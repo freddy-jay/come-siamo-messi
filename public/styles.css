@@ -623,8 +623,10 @@ dialog h3 { margin-top: 30px; font-family: var(--font-display); }
   .data-bubble { --size: 125px; }
   .bubble-columns { flex-direction: column; align-items: stretch; gap: 26px; }
   .bubble-columns > .bubble-group:first-child:not(:last-child) { padding-right: 0; padding-bottom: 20px; border-right: 0; border-bottom: 1px dashed var(--line); }
-  .stack-bar { min-height: 85px; border-radius: 20px; }
-  .stack-slice span { writing-mode: vertical-rl; }
+  /* Le etichette dentro i tasselli ruotate in verticale erano illeggibili sul telefono:
+     i nomi stanno già nella legenda sotto la barra. */
+  .stack-bar { min-height: 64px; border-radius: 20px; }
+  .stack-slice span { display: none; }
   .big-story-number { text-align: center; }
   .sankey-detail { padding: 28px 20px; grid-template-columns: 1fr; }
   .detail-breakdown { grid-column: auto; }
