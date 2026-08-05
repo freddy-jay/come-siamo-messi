@@ -60,7 +60,7 @@ function renderSiteHeader() {
   const path = window.location.pathname.replace(/\/index\.html$/, "/");
   const isHome = path === "/";
   header.innerHTML = `
-    <a class="brand" href="${isHome ? "#top" : "/"}" aria-label="${isHome ? "Come siamo messi, torna all'inizio" : "Come siamo messi, torna alla home"}">
+    <a class="brand" href="${isHome ? "#top" : "/"}" aria-label="${isHome ? "Come siamo messi, torna all’inizio" : "Come siamo messi, torna alla home"}">
       <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
       <span>Come siamo messi?</span>
     </a>
@@ -910,7 +910,7 @@ function renderTaxReceipt() {
     elements.taxContrib.innerHTML = income > 0 ? `
       <p class="eyebrow"><span></span> E la pensione?</p>
       <h3>I contributi viaggiano su un altro binario.</h3>
-      <p>Oltre all’IRPEF, da uno stipendio lordo di ${escapeHtml(euroFormatter.format(income))} escono circa <b>${escapeHtml(euroFormatter.format(workerShare))}</b> l’anno di contributi previdenziali a tuo carico (il 9,19%), e il datore di lavoro ne versa altri <b>${escapeHtml(euroFormatter.format(employerShare))}</b> (il 23,81%). Questi soldi non entrano nello scontrino qui sopra: non finanziano il bilancio dello Stato, ma il sistema pensionistico, cioè le pensioni di chi è in pensione oggi. Stima valida per il lavoro dipendente; artigiani, commercianti e autonomi hanno aliquote diverse.</p>
+      <p>Oltre all’IRPEF, da un reddito da lavoro dipendente di ${escapeHtml(euroFormatter.format(income))} escono circa <b>${escapeHtml(euroFormatter.format(workerShare))}</b> l’anno di contributi previdenziali a tuo carico (il 9,19%), e il datore di lavoro ne versa altri <b>${escapeHtml(euroFormatter.format(employerShare))}</b> (il 23,81%). Questi soldi non entrano nello scontrino qui sopra: non finanziano il bilancio dello Stato, ma il sistema pensionistico, cioè le pensioni di chi è in pensione oggi. Stima valida per il lavoro dipendente; artigiani, commercianti e autonomi hanno aliquote diverse.</p>
       <a href="/pensioni.html">Come funziona il sistema pensionistico →</a>
     ` : "";
   }
@@ -1167,7 +1167,7 @@ function renderDrivers(row, previous) {
   const direction = totalDelta >= 0 ? "aumentate" : "diminuite";
   const inflationRate = state.valueMode === "real" ? inflationRateBetween(previous.year, row.year) : null;
   const inflationNote = Number.isFinite(inflationRate)
-    ? ` Tra il ${previous.year} e il ${row.year} i prezzi sono ${inflationRate >= 0 ? "saliti" : "scesi"} del ${decimalFormatter.format(Math.abs(inflationRate))}% (indice ISTAT): i valori qui sopra sono già rivalutati a euro di oggi, per confrontare a parità di potere d’acquisto.`
+    ? ` Tra il ${previous.year} e il ${row.year} i prezzi sono ${inflationRate >= 0 ? "saliti" : "scesi"} del ${decimalFormatter.format(Math.abs(inflationRate))}% (indice ISTAT): i valori qui sotto sono già rivalutati a euro di oggi, per confrontare a parità di potere d’acquisto.`
     : "";
 
   elements.driverExplanation.textContent = `${config.label} ${direction} di ${formatBillions(Math.abs(totalDelta))}. Le barre mostrano quali voci hanno spinto il cambiamento in alto o in basso.${inflationNote}`;
@@ -1278,7 +1278,7 @@ function renderAnalyses() {
 
 const explorerQuestions = [
   { id: "budget", short: "Previsto o incassato?", title: "Lo Stato ha speso quanto aveva previsto?", lead: "Seguiamo i soldi dal piano di inizio anno fino ai pagamenti effettivi." },
-  { id: "taxes", short: "Quali imposte?", title: "Quali imposte sostengono le entrate?", lead: "Ogni blocco è un'imposta: toccalo per vedere quanto porta allo Stato e come sta cambiando." },
+  { id: "taxes", short: "Quali imposte?", title: "Quali imposte sostengono le entrate?", lead: "Ogni blocco è un’imposta: toccalo per vedere quanto porta allo Stato e come sta cambiando." },
   { id: "rigidity", short: "Spese rigide", title: "Quali spese sono meno modificabili nel breve?", lead: "Dividiamo la spesa tra ciò che è difficile toccare e ciò che si può cambiare, e proviamo uno scenario sulla carta." },
   { id: "governments", short: "Confronta periodi", title: "Come si confrontano due periodi di governo?", lead: "Confrontiamo i numeri di due periodi di governo, senza dare pagelle." },
   { id: "households", short: "Come stanno le famiglie?", title: "Come stanno famiglie, occupazione e redditi?", lead: "Reddito, occupazione e rischio di povertà arrivano da Eurostat, non da BDAP: stipendi individuali e patrimoni restano fuori." }
@@ -1570,8 +1570,8 @@ function renderAnomaliesExplorer() {
     : null;
   return {
     lead: headline
-      ? `Nel ${selection.year}, «${headline.label}»: ${formatCompactMoney(headline.delta, { signed: true })}, ${headlineClaim}.`
-      : "Qui mettiamo in evidenza le voci che quest'anno sono cambiate molto più del loro solito.",
+      ? `Nel ${selection.year}, “${headline.label}”: ${formatCompactMoney(headline.delta, { signed: true })}, ${headlineClaim}.`
+      : "Qui mettiamo in evidenza le voci che quest’anno sono cambiate molto più del loro solito.",
     controls: controlSelect("year", "Anno", [...years].reverse(), selection.year) + controlSelect("measure", "Conto", [{ value: "finalSpending", label: "Spese finali" }, { value: "finalRevenue", label: "Entrate finali" }], selection.measure),
     stage: bubbles,
     readout: focus ? metric("Movimento", formatCompactMoney(focus.delta, { signed: true }), focus.label) + metric("Quanto è insolito", tier, `${decimalFormatter.format(focus.score)}× la variazione tipica di questa voce`) + metric("Peso sul totale", `${decimalFormatter.format(focus.share * 100)}%`, "dimensione del movimento") : metric("Risultato", "Nessun segnale", "storia insufficiente"),
@@ -1631,7 +1631,7 @@ function taxItems(row) {
 const taxCategoryExplainers = {
   irpef: "La principale imposta sul reddito delle persone: si paga a scaglioni su stipendi, pensioni e altri redditi individuali.",
   ires: "L’imposta sul reddito delle società: colpisce l’utile di imprese e altri enti, non i redditi delle persone fisiche.",
-  "sostitutive-redditi": "Imposte che sostituiscono l’IRPEF o l’IRES ordinaria per specifici redditi, come cedolari secche o regimi agevolati.",
+  "sostitutive-redditi": "Imposte che sostituiscono l’IRPEF o l’IRES ordinarie per specifici redditi, come cedolari secche o regimi agevolati.",
   "altre-redditi": "Altre imposte dirette minori su patrimonio e reddito, raggruppate perché singolarmente di peso ridotto.",
   "condoni-redditi": "Gettito da sanatorie e condoni fiscali su imposte dirette: un’entrata straordinaria, non strutturale.",
   iva: "L’imposta sul valore aggiunto: si paga sulla maggior parte degli acquisti di beni e servizi, non solo sui redditi.",
@@ -2122,7 +2122,7 @@ function renderDebtStockScene() {
     const factor = isGdp ? 1 : inflationFactor(row.year);
     return { year: row.year, value: row[selection.unit] * factor, flag: null };
   });
-  if (!points.length) return debtUnavailableScene("dello stock");
+  if (!points.length) return unavailableScene("Nessun anno di questa serie è disponibile in questo snapshot.", debtDatasetSource(isGdp ? "stockGdpShare" : "stockEuro"));
   const latest = points.at(-1);
   const first = points[0];
   const selectedYear = Number(selection.focus) || latest.year;
