@@ -6,9 +6,9 @@
     <meta name="description" content="Debito pubblico italiano: stock, composizione per strumento e detentore, durata all’emissione e costo per interessi, con dati Eurostat trasmessi tramite ISTAT.">
     <title>Debito pubblico — Come siamo messi?</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23164f36'/%3E%3Crect x='7' y='17' width='4' height='9' rx='1.5' fill='%23c9f06a'/%3E%3Crect x='14' y='11' width='4' height='15' rx='1.5' fill='%23c9f06a'/%3E%3Crect x='21' y='6' width='4' height='20' rx='1.5' fill='%23c9f06a'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="/styles.css?v=81">
-    <script defer src="/vendor/echarts.min.js?v=81"></script>
-    <script type="module" src="/app.js?v=81"></script>
+    <link rel="stylesheet" href="/styles.css?v=83">
+    <script defer src="/vendor/echarts.min.js?v=83"></script>
+    <script type="module" src="/app.js?v=83"></script>
   </head>
   <body>
     <a class="skip-link" href="#contenuto">Vai al contenuto</a>
@@ -18,7 +18,7 @@
       <section class="analysis-section" id="debito">
         <div class="section-heading">
           <div>
-            <p class="eyebrow"><span></span> Uno stock, quattro domande</p>
+            <p class="eyebrow"><span></span> Quanto debito c’è, in quattro domande</p>
             <h2>Debito pubblico:<br>quanto, come, di chi.</h2>
           </div>
           <p>Nel conto dello Stato si vede solo quanto paghiamo di interessi ogni anno, non quanto debito abbiamo in totale. Qui usiamo i dati Eurostat (trasmessi dall’Italia via ISTAT) per rispondere a quattro domande: quanto debito c’è, in che forma, chi lo possiede e per quanto tempo è stato preso in prestito.</p>
@@ -31,6 +31,7 @@
             <button type="button" data-value-mode="real" aria-pressed="false">Rivalutato a oggi</button>
           </div>
         </div>
+        <p class="value-switch-note">“Come pubblicato” = le cifre così come la fonte le ha registrate all’epoca. “Rivalutato a oggi” = le stesse cifre tradotte in euro di oggi con l’indice ISTAT dei prezzi, per confrontare anni lontani.</p>
 
         <div class="analysis-pair">
           <article class="analysis-card analysis-card-dark" aria-labelledby="interest-title">
@@ -40,7 +41,7 @@
             <p class="analysis-play-hint"><span aria-hidden="true">↔</span> Tocca un anno per sceglierlo · trascina da un anno all’altro per confrontarli</p>
             <div id="interest-chart" class="analysis-play-chart analysis-echart" role="img" aria-label="Andamento della spesa per interessi"></div>
             <p class="visually-hidden" id="interest-summary"></p>
-            <p class="analysis-boundary">Interessi e saldi misurano quanto il debito ci costa anno per anno nel conto dello Stato. Per sapere quanto debito c’è, com’è fatto e chi lo possiede, guarda le schede qui sotto.</p>
+            <p class="analysis-boundary" id="interest-story"></p>
           </article>
         </div>
 
@@ -63,6 +64,7 @@
             <footer class="playground-foot"><p id="debt-playground-boundary"></p><p id="debt-playground-source"></p></footer>
           </article>
         </div>
+        <p class="next-chapter"><a href="/le-mie-tasse.html">Continua: quanto di quello che paghi di tasse finisce in interessi →</a></p>
       </section>
     </main>
 

@@ -149,6 +149,7 @@ const elements = {
   pensionChart: document.querySelector("#pension-chart"),
   pensionSummary: document.querySelector("#pension-summary"),
   interestValue: document.querySelector("#interest-value"),
+  interestStory: document.querySelector("#interest-story"),
   interestChart: document.querySelector("#interest-chart"),
   interestSummary: document.querySelector("#interest-summary"),
   analysisProvenance: document.querySelector("#analysis-provenance"),
@@ -175,6 +176,7 @@ const elements = {
   taxFacts: document.querySelector("#tax-facts"),
   taxContrib: document.querySelector("#tax-contrib"),
   taxBoundary: document.querySelector("#tax-boundary"),
+  heroIntro: document.querySelector("#hero-intro"),
   homeAnomaliesLead: document.querySelector("#home-anomalies-lead"),
   homeAnomaliesControls: document.querySelector("#home-anomalies-controls"),
   homeAnomaliesStage: document.querySelector("#home-anomalies-stage"),
@@ -802,7 +804,7 @@ function renderHistory() {
   elements.historyComparison.innerHTML = `
     <div><span>${row.year}, rendiconto</span><b>${escapeHtml(formatBillions(row.actual[measure.id]))}</b><small>${state.valueMode === "real" ? `in euro ${state.inflationBaseYear}` : "dato pubblicato"}</small></div>
     <div><span>Rispetto al ${previous?.year ?? "—"}</span><b>${yearDelta === null ? "—" : escapeHtml(formatBillions(yearDelta, { signed: true }))}</b><small>${previous ? formatPercent(changePercent(row.actual[measure.id], previous.actual[measure.id])) : "nessun confronto"}</small></div>
-    <div><span>Rispetto alla legge</span><b>${budgetDelta === null ? "—" : escapeHtml(formatBillions(budgetDelta, { signed: true }))}</b><small>${budgetDelta === null ? "dato non disponibile" : "risultato meno previsione"}</small></div>
+    <div><span>Rispetto alla legge</span><b>${budgetDelta === null ? "—" : escapeHtml(formatBillions(budgetDelta, { signed: true }))}</b><small>${budgetDelta === null ? "dato non disponibile" : Math.abs(budgetDelta) < 50_000_000 ? "il risultato ha centrato la previsione della legge di bilancio" : "risultato meno previsione"}</small></div>
   `;
 }
 
@@ -1063,7 +1065,7 @@ function renderTaxReceipt() {
         <article>
           <span>Interessi sul debito</span>
           <h4>${escapeHtml(euroFormatter.format(userInterest))} non comprano niente</h4>
-          <p>Lo Stato paga ${escapeHtml(formatBillions(interest))} l’anno di interessi sul debito: circa ${escapeHtml(numberFormatter.format(Math.round(interest / secondsPerYear)))} € al secondo. Questa parte della tua quota non paga strade, scuole o stipendi: salda i prestiti già fatti.</p>
+          <p>Lo Stato paga ${escapeHtml(formatBillions(interest))} l’anno di interessi sul debito: circa ${escapeHtml(numberFormatter.format(Math.round(interest / secondsPerYear)))} € al secondo. Questa parte della tua quota non paga strade, scuole o stipendi: salda i prestiti già fatti. <a href="/debito-pubblico.html">Quanto debito abbiamo in tutto, e chi lo possiede →</a></p>
         </article>
         <article>
           <span>Velocità della spesa</span>
@@ -1110,6 +1112,7 @@ function renderTaxReceipt() {
           <p>li versa il datore di lavoro all’INPS, in aggiunta al tuo lordo.</p>
         </div>
       </div>
+      ${employerShare > amount ? `<p class="tax-contrib-punch">Messi uno accanto all’altro: il tuo datore di lavoro versa per la tua pensione ${escapeHtml(euroFormatter.format(employerShare))} l’anno, più dei ${escapeHtml(euroFormatter.format(amount))} che tu paghi di IRPEF. È un costo del tuo lavoro che in busta paga non vedi.</p>` : ""}
       <p class="tax-contrib-note">Stima per il lavoro dipendente su ${escapeHtml(euroFormatter.format(income))} di reddito; artigiani, commercianti e autonomi hanno aliquote diverse. <a href="/pensioni.html">Come funziona il sistema pensionistico →</a></p>
     ` : "";
   }
@@ -1581,8 +1584,17 @@ function renderInterestAnalysis(row) {
   const share = (value / row.actual.finalSpending) * 100;
   elements.interestValue.innerHTML = `
     <div><span>${row.year}, interessi</span><b>${escapeHtml(formatBillions(value))}</b><small>${escapeHtml(decimalFormatter.format(share))}% delle spese finali</small></div>
-    <div><span>Saldo primario</span><b>${escapeHtml(formatBillions(row.actual.primaryBalance))}</b><small>saldo netto ${escapeHtml(formatBillions(row.actual.netBalance))}</small></div>
+    <div><span>Il conto senza gli interessi</span><b>${escapeHtml(formatBillions(row.actual.primaryBalance))}</b><small>in gergo: saldo primario</small></div>
   `;
+  // La storia che i tre numeri raccontano insieme, invece di lasciarla alla sottrazione
+  // del lettore: il conto sarebbe in rosso comunque, gli interessi lo raddoppiano.
+  if (elements.interestStory) {
+    const primary = row.actual.primaryBalance;
+    const net = row.actual.netBalance;
+    elements.interestStory.textContent = primary < 0
+      ? `Nel ${row.year} gli interessi sul debito sono costati ${formatBillions(value)}, il ${decimalFormatter.format(share)}% delle spese finali. Anche senza contare gli interessi il conto sarebbe già in rosso di ${formatBillions(Math.abs(primary))}: con gli interessi si arriva a ${formatBillions(Math.abs(net))} da finanziare. Per sapere quanto debito c’è in tutto, com’è fatto e chi lo possiede, guarda le schede qui sotto.`
+      : `Nel ${row.year} gli interessi sul debito sono costati ${formatBillions(value)}, il ${decimalFormatter.format(share)}% delle spese finali. Senza contare gli interessi il conto sarebbe in attivo di ${formatBillions(primary)}: sono gli interessi a portarlo a ${formatBillions(net)}. Per sapere quanto debito c’è in tutto, com’è fatto e chi lo possiede, guarda le schede qui sotto.`;
+  }
   renderEchartsTimeLine(elements.interestChart, missionSeriesPoints(series, item => item.actual.interestSpending), row.year, {
     formatValue: formatBillions,
     shortFormat: amount => `${decimalFormatter.format(amount / 1_000_000_000)} mld`,
@@ -1647,7 +1659,10 @@ function formatCompactMoney(value, { signed = false } = {}) {
 }
 
 function metric(label, value, note = "") {
-  return `<div><span>${escapeLabel(label)}</span><b>${escapeLabel(value)}</b>${note ? `<small>${escapeLabel(note)}</small>` : ""}</div>`;
+  // Alcune metriche riportano una frase e non una cifra (il nome di un'opera, una
+  // definizione): col corpo da numerone finirebbero su tre righe, più grandi del titolo.
+  const wordy = String(value).length > 18 ? " class=\"wordy\"" : "";
+  return `<div><span>${escapeLabel(label)}</span><b${wordy}>${escapeLabel(value)}</b>${note ? `<small>${escapeLabel(note)}</small>` : ""}</div>`;
 }
 
 function controlSelect(key, label, options, selected) {
@@ -1824,6 +1839,44 @@ function mountCategoryBars(stage, items, selectedKey, onSelectKey) {
   }
 }
 
+// Le categorie economiche del bilancio hanno nomi da contabilità pubblica, in maiuscolo.
+// Nel menu diventano leggibili; il nome ufficiale resta nei dati e nella fonte collegata.
+const BUDGET_CATEGORY_LABELS = {
+  "1": "Stipendi dei dipendenti pubblici",
+  "2": "Acquisti di beni e servizi",
+  "3": "Imposte che lo Stato paga a sé stesso",
+  "4": "Soldi girati a Regioni, Comuni e altri enti",
+  "5": "Sussidi e trasferimenti alle famiglie",
+  "6": "Trasferimenti alle imprese",
+  "7": "Trasferimenti all’estero",
+  "8": "Contributo dell’Italia al bilancio europeo",
+  "9": "Interessi sul debito",
+  "10": "Rimborsi d’imposta ai contribuenti",
+  "12": "Altre spese correnti",
+  "13": "Fondi non ancora assegnati (spesa corrente)",
+  "21": "Opere, immobili e terreni",
+  "22": "Contributi agli investimenti di enti pubblici",
+  "23": "Contributi agli investimenti delle imprese",
+  "24": "Contributi a investimenti di famiglie e no profit",
+  "25": "Contributi a investimenti all’estero",
+  "26": "Altri trasferimenti per investimenti",
+  "27": "Fondi non ancora assegnati (investimenti)",
+  "31": "Acquisto di partecipazioni e crediti",
+  "61": "Rimborso di prestiti in scadenza"
+};
+
+const REVENUE_CATEGORY_LABELS = {
+  "1": "Imposte e tasse",
+  "2": "Entrate non tributarie",
+  "3": "Vendita di beni pubblici e crediti riscossi",
+  "4": "Nuovi prestiti accesi dallo Stato"
+};
+
+function budgetCategoryLabel(item, isSpesa) {
+  const map = isSpesa ? BUDGET_CATEGORY_LABELS : REVENUE_CATEGORY_LABELS;
+  return map[String(item.code)] ?? tidyLabel(item.label);
+}
+
 function renderBudgetExplorer() {
   const defaults = { year: state.analyses.budgetExecution.at(-1).year, category: "total", mode: "spesa" };
   const selection = explorerSelection("budget", defaults);
@@ -1834,9 +1887,10 @@ function renderBudgetExplorer() {
   const data = selection.category === "total" ? row : categories.find(item => item.code === selection.category) ?? row;
   const controls = controlSelect("mode", "Ambito", [{ value: "spesa", label: "Spesa" }, { value: "entrate", label: "Entrate" }], selection.mode)
     + controlSelect("year", "Anno", [...rows].reverse().map(item => item.year), row.year)
-    + controlSelect("category", isSpesa ? "Voce" : "Entrata", [{ value: "total", label: isSpesa ? "Tutte le spese" : "Tutte le entrate" }, ...categories.map(item => ({ value: item.code, label: item.label }))], selection.category);
+    + controlSelect("category", isSpesa ? "Voce" : "Entrata", [{ value: "total", label: isSpesa ? "Tutte le spese" : "Tutte le entrate" }, ...categories.map(item => ({ value: item.code, label: budgetCategoryLabel(item, isSpesa) }))], selection.category);
   if (isSpesa) {
     const realization = data.definitive ? data.paidCompetence / data.definitive * 100 : null;
+    const unspent = data.definitive - data.paidCompetence;
     return {
       title: "Lo Stato ha speso quanto aveva previsto?",
       lead: "Seguiamo i soldi dal piano di inizio anno fino ai pagamenti effettivi.",
@@ -1845,10 +1899,14 @@ function renderBudgetExplorer() {
         { label: "Previsione iniziale", value: formatCompactMoney(data.initial) },
         { label: "Variazioni", value: formatCompactMoney(data.variations, { signed: true }), note: data.variations >= 0 ? "aggiunte durante l’anno" : "riduzioni durante l’anno" },
         { label: "Previsione definitiva", value: formatCompactMoney(data.definitive) },
-        { label: "Pagato in competenza", value: formatCompactMoney(data.paidCompetence), accent: true }
+        { label: "Pagato nell’anno", value: formatCompactMoney(data.paidCompetence), accent: true }
       ]),
-      readout: metric("Quota pagata", Number.isFinite(realization) ? `${decimalFormatter.format(realization)}%` : "—", "sulla previsione definitiva") + metric("Scarto finale", formatCompactMoney(data.paidCompetence - data.definitive, { signed: true }), "pagato meno previsto") + metric("Pagamenti su residui", formatCompactMoney(data.paidResiduals), "impegni di anni precedenti"),
-      boundary: "Spendere meno del previsto non significa automaticamente risparmiare: può indicare efficienza, rinvio o mancata attuazione."
+      readout: metric("Quota pagata", Number.isFinite(realization) ? `${decimalFormatter.format(realization)}%` : "—", "sulla previsione definitiva") + metric("Rimasto sulla carta", formatCompactMoney(unspent, { signed: false }), "previsto ma non pagato nell’anno") + metric("Arretrati pagati", formatCompactMoney(data.paidResiduals), "impegni presi negli anni scorsi e saldati adesso: si sommano al pagato nell’anno, non lo sostituiscono"),
+      // La frase che il lettore cercherebbe da solo con una sottrazione: la facciamo noi.
+      boundary: (unspent > 0 && data.definitive > 0
+        ? `Di ${formatCompactMoney(data.definitive)} previsti a fine anno ne sono stati pagati ${formatCompactMoney(data.paidCompetence)}: ${decimalFormatter.format(unspent / data.definitive * 100)} euro ogni 100 sono rimasti sulla carta. `
+        : "")
+        + "Spendere meno del previsto non significa automaticamente risparmiare: può indicare efficienza, rinvio o mancata attuazione."
         + (selection.category === "total" ? " “Tutte le spese” include anche il rimborso di prestiti in scadenza, non solo spesa corrente e investimenti: per questo il totale supera le spese finali mostrate nel resto del sito." : ""),
       source: sourceMarkup("budget-execution")
     };
@@ -1913,12 +1971,12 @@ function renderAnomaliesExplorer() {
   const headline = items[0];
   const headlineClaim = headline
     ? headline.score >= 2
-      ? "un movimento molto lontano dal solito di questa voce"
-      : "il movimento più marcato dell’anno, anche se resta vicino alla sua variazione tipica"
+      ? `Un movimento molto lontano dal solito di questa voce: ${decimalFormatter.format(headline.score)} volte la sua oscillazione abituale.`
+      : `Grande in euro, ma nella norma per questa voce: ${decimalFormatter.format(headline.score)} volte la sua oscillazione abituale.`
     : null;
   return {
     lead: headline
-      ? `Nel ${selection.year}, “${headline.label}”: ${formatCompactMoney(headline.delta, { signed: true })}, ${headlineClaim}.`
+      ? `Nel ${selection.year} la voce che si è mossa di più è “${headline.label}”: ${formatCompactMoney(headline.delta, { signed: true })}. ${headlineClaim}`
       : "Qui mettiamo in evidenza le voci che quest’anno sono cambiate molto più del loro solito.",
     controls: controlSelect("year", "Anno", [...years].reverse(), selection.year) + controlSelect("measure", "Conto", [{ value: "finalSpending", label: "Spese finali" }, { value: "finalRevenue", label: "Entrate finali" }], selection.measure),
     stage: bubbles,
@@ -2292,7 +2350,14 @@ function renderPensionSpendScene() {
     readout: metric(`${selected.year}`, formatCompactMoney(selected.value), "spesa pensionistica totale (ESSPROS)")
       + metric("Quota vecchiaia", oldAgeShare != null ? `${decimalFormatter.format(oldAgeShare)}%` : "—", "il resto è superstiti e invalidità")
       + metric(`Dal ${first.year} al ${selected.year}`, formatCompactMoney(delta, { signed: true }), pensionValueModeNote()),
-    boundary: `${pensionLagNote(latest.year)} Include tutte le prestazioni pensionistiche italiane rilevate da Eurostat (INPS e altri enti), non solo la quota che compare nel bilancio dello Stato: per quella, vedi la scheda “Quanto pesano le pensioni sul bilancio dello Stato?” qui sopra.${inflationTrimNote(trimmed, available[0].year, first.year)}`,
+    // Il lettore ha appena visto 122 mld nella scheda sopra e ora ne legge 331: il ponte
+    // fra i due numeri deve stare qui, non in fondo, o il sito sembra contraddirsi.
+    boundary: `${(() => {
+      const budgetRow = state.displaySeries.at(-1);
+      const budgetAmount = budgetRow ? missionValue(budgetRow, "025") : null;
+      if (!budgetAmount || !selected.value) return "";
+      return `Sono ${decimalFormatter.format(selected.value / budgetAmount)} volte i ${formatBillions(budgetAmount)} che si vedono nel bilancio dello Stato (scheda qui sopra, anno ${budgetRow.year}): il bilancio statale ne copre poco più di un ${Math.round(selected.value / budgetAmount)}, il resto passa dall’INPS e dagli altri enti previdenziali. `;
+    })()}${pensionLagNote(latest.year)} Include tutte le prestazioni pensionistiche italiane rilevate da Eurostat (INPS e altri enti), non solo la quota che compare nel bilancio dello Stato.${inflationTrimNote(trimmed, available[0].year, first.year)}`,
     source: pensionDatasetSource("expenditureTotal", { via: "Eurostat (ESSPROS)" })
   };
 }
@@ -2420,7 +2485,7 @@ function renderRetirementWaveScene() {
 }
 
 const debtScenes = [
-  { id: "stock", short: "Quanto debito", title: "Quanto debito pubblico abbiamo?", lead: "Lo stock del debito consolidato delle amministrazioni pubbliche, in valore assoluto o come quota del PIL." },
+  { id: "stock", short: "Quanto debito", title: "Quanto debito pubblico abbiamo?", lead: "Quanto debito ha in tutto il settore pubblico italiano, in euro o come quota del PIL." },
   { id: "instruments", short: "In che forma", title: "In che forma è il debito?", lead: "Titoli di Stato, prestiti, valuta e depositi: la scomposizione per strumento finanziario." },
   { id: "holders", short: "Chi lo possiede", title: "Chi possiede il debito pubblico italiano?", lead: "Banca d’Italia, banche e assicurazioni italiane, famiglie, investitori esteri: chi detiene i titoli." },
   { id: "maturity", short: "Con che durata", title: "Con quale durata è emesso il debito?", lead: "La distribuzione per scadenza originaria: la durata con cui il debito è stato emesso, non quanto manca al rimborso." }
@@ -2493,8 +2558,8 @@ function renderDebtStockScene() {
     }),
     readout: metric(`${selected.year}`, formatValue(selected.value), (isGdp ? "quota del debito pubblico sul PIL" : "stock del debito pubblico consolidato") + debtProvisionalNote(available.find(item => item.year === selected.year), [selection.unit]))
       + metric(`Dal ${first.year} al ${selected.year}`, isGdp ? `${delta >= 0 ? "+" : ""}${decimalFormatter.format(delta)} punti` : formatCompactMoney(delta, { signed: true }), isGdp ? "variazione della quota sul PIL" : pensionValueModeNote())
-      + metric("Definizione", "Debito di Maastricht", "consolidato tra i sotto-settori delle amministrazioni pubbliche"),
-    boundary: "Include il debito consolidato di Stato, enti locali ed enti di previdenza: la definizione usata per confrontare il debito tra i paesi europei. Non equivale al fabbisogno annuale né alla nuova emissione di titoli nell’anno: uno stock, non un flusso."
+      + metric("Che debito è", "Il debito di tutto il settore pubblico", "Stato, Regioni, Comuni ed enti di previdenza messi insieme"),
+    boundary: "È il debito di tutto il settore pubblico italiano messo insieme — Stato, Regioni, Comuni, enti di previdenza — contando una sola volta i debiti che questi enti hanno tra loro. È la misura che l’Europa usa per confrontare i paesi: in gergo si chiama debito di Maastricht. Attenzione: è il totale accumulato in decenni, non quanto lo Stato prende in prestito quest’anno, e non coincide con i titoli emessi nell’anno."
       + inflationTrimNote(trimmedYears, available[0].year, first.year),
     source: debtDatasetSource(isGdp ? "stockGdpShare" : "stockEuro")
   };
@@ -2782,6 +2847,13 @@ function renderAccounts() {
   elements.historyMeasure.value = state.historyMeasure;
   const sourceLabels = { actual: "Rendiconto", budget: "Legge di bilancio", "spending-detail": "Dettaglio spese", "revenue-detail": "Dettaglio entrate", "spending-deep": "Spese per missione", "revenue-deep": "Entrate analitiche" };
   elements.accountSourceLinks.innerHTML = state.accounts.source.datasets.map(source => `<a href="${escapeHtml(source.apiUrl)}" target="_blank" rel="noreferrer">${sourceLabels[source.role] ?? "Fonte"} · ${escapeHtml(source.code)} ↗</a>`).join("");
+  if (elements.heroIntro) {
+    const latest = state.accounts.series.at(-1);
+    const missing = Math.max(0, -latest.actual.netBalance);
+    elements.heroIntro.textContent = missing > 0
+      ? `Nel ${latest.year} lo Stato ha incassato ${formatBillions(latest.actual.finalRevenue)} e ne ha spesi ${formatBillions(latest.actual.finalSpending)}: ${formatBillions(missing)} sono mancati all’appello. Qui vedi da dove arrivano quei soldi e dove finiscono, voce per voce.`
+      : `Nel ${latest.year} lo Stato ha incassato ${formatBillions(latest.actual.finalRevenue)} e ne ha spesi ${formatBillions(latest.actual.finalSpending)}. Qui vedi da dove arrivano quei soldi e dove finiscono, voce per voce.`;
+  }
   renderInflationNote();
   renderSankey();
   renderHistory();
