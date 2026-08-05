@@ -876,6 +876,9 @@ function renderEchartsTimeLine(container, points, selectedYear, options) {
   const breakLines = points
     .map((item, index) => item.flag ? { xAxis: index, label: { show: false } } : null)
     .filter(Boolean);
+  // Gli anni previsti (non osservati) hanno una fascia di sfondo dedicata e ogni
+  // punto lo dichiara nel tooltip: un dato stimato non deve sembrare un dato rilevato.
+  const firstProjected = points.findIndex(item => item.projected);
   container._timeline = { years, selectedYear, onSelectYear };
   container.setAttribute("aria-label", ariaTitle);
   chart.setOption({
@@ -888,7 +891,7 @@ function renderEchartsTimeLine(container, points, selectedYear, options) {
       formatter: params => {
         const point = points[params[0].dataIndex];
         if (!point || !Number.isFinite(point.value)) return `${params[0].axisValue}: dato non disponibile`;
-        return `${params[0].axisValue}: ${formatValue(point.value)}${point.flag ? `<br>${breakLabel}` : ""}`;
+        return `${params[0].axisValue}: ${formatValue(point.value)}${point.projected ? "<br>previsione, non dato osservato" : ""}${point.flag ? `<br>${breakLabel}` : ""}`;
       },
       backgroundColor: "#0b3524",
       borderWidth: 0,
@@ -913,7 +916,7 @@ function renderEchartsTimeLine(container, points, selectedYear, options) {
       data: points.map(item => ({
         value: Number.isFinite(item.value) ? item.value : null,
         symbolSize: item.year === selectedYear ? 11 : 6,
-        itemStyle: item.year === selectedYear ? palette.selected : { color: palette.line }
+        itemStyle: item.year === selectedYear ? palette.selected : { color: item.projected ? "#ef7754" : palette.line }
       })),
       lineStyle: { color: palette.line, width: 2.5 },
       areaStyle: zeroBased ? { color: palette.area } : undefined,
@@ -921,6 +924,12 @@ function renderEchartsTimeLine(container, points, selectedYear, options) {
         silent: true, symbol: "none",
         lineStyle: { color: "#ef7754", type: "dashed", width: 1.5, opacity: .6 },
         data: breakLines
+      } : undefined,
+      markArea: firstProjected >= 0 ? {
+        silent: true,
+        itemStyle: { color: "rgba(239,119,84,.09)" },
+        label: { show: true, position: "insideTop", color: "#b05c3f", fontSize: 11, fontWeight: 700 },
+        data: [[{ name: "Previsione", xAxis: Math.max(firstProjected - 1, 0) }, { xAxis: points.length - 1 }]]
       } : undefined
     }]
   });
@@ -1155,18 +1164,63 @@ function stackMarkup(items, total, selected, key = "focus") {
   }).join("")}</div><div class="stack-legend">${items.map(item => `<button type="button" class="${item.key === selected ? "selected" : ""}" data-stage-key="${key}" data-stage-value="${escapeHtml(item.key)}">${escapeHtml(item.short ?? item.label)}</button>`).join("")}</div></div>`;
 }
 
-function barListMarkup(items, selected, key = "focus") {
-  const safeMax = Math.max(...items.map(item => item.value), 1);
-  const total = items.reduce((sum, item) => sum + item.value, 0);
-  return `<div class="bar-list">${items.map(item => {
-    const width = Math.max(0, item.value / safeMax * 100);
-    const share = total > 0 ? item.value / total * 100 : 0;
-    return `<button class="bar-list-row${item.key === selected ? " selected" : ""}" type="button" data-stage-key="${key}" data-stage-value="${escapeHtml(item.key)}" title="${escapeHtml(item.label)}">
-      <span class="bar-list-label">${escapeHtml(item.short ?? item.label)}</span>
-      <span class="bar-list-track"><span class="bar-list-fill" style="width:${width}%"></span></span>
-      <span class="bar-list-value">${escapeHtml(formatCompactMoney(item.value))} <small>${escapeHtml(decimalFormatter.format(share))}%</small></span>
-    </button>`;
-  }).join("")}</div>`;
+// Barre orizzontali ECharts per la scomposizione in categorie (finanziamento pensioni,
+// strumenti/detentori/durate del debito). Il tocco su una barra o sulla sua etichetta
+// apre la spiegazione nel riquadro sotto il grafico.
+function categoryBarStage(items, selected, ariaLabel) {
+  return `<div class="stage-echart analysis-echart stage-echart-bars" role="img" aria-label="${escapeHtml(ariaLabel)}" style="height:${items.length * 52 + 30}px"></div><div class="bar-list-detail"><b>${escapeHtml(selected.short)}</b><p>${escapeHtml(selected.label)}</p></div>`;
+}
+
+function mountCategoryBars(stage, items, selectedKey, onSelectKey) {
+  const container = stage.querySelector(".stage-echart");
+  if (!window.echarts || !container) return;
+  const chart = window.echarts.getInstanceByDom(container) ?? window.echarts.init(container, null, { renderer: "svg" });
+  const total = items.reduce((sum, item) => sum + item.value, 0) || 1;
+  const longest = Math.max(...items.map(item => item.value), 1);
+  chart.setOption({
+    animation: false,
+    grid: { left: 8, right: 12, top: 6, bottom: 6, containLabel: true },
+    xAxis: { type: "value", show: false },
+    yAxis: {
+      type: "category", inverse: true, triggerEvent: true,
+      data: items.map(item => item.short ?? item.label),
+      axisLine: { show: false }, axisTick: { show: false },
+      axisLabel: { color: "#17251e", fontWeight: 700, fontSize: 12 }
+    },
+    tooltip: { show: false },
+    series: [{
+      type: "bar",
+      barWidth: 24,
+      cursor: "pointer",
+      showBackground: true,
+      backgroundStyle: { color: "rgba(23,37,30,.06)", borderRadius: 999 },
+      data: items.map(item => {
+        // Sulle barre lunghe l'etichetta sta dentro (bianca), sulle corte fuori a destra:
+        // così su mobile il valore non finisce mai tagliato dal bordo.
+        const inside = item.value / longest > 0.55;
+        return {
+          value: item.value,
+          itemStyle: { color: item.key === selectedKey ? "#b64b3e" : "#164f36", borderRadius: 999 },
+          label: { position: inside ? "insideRight" : "right", color: inside ? "#ffffff" : "#17251e", distance: inside ? 10 : 5 }
+        };
+      }),
+      label: {
+        show: true, fontWeight: 700, fontSize: 11,
+        formatter: params => `${formatCompactMoney(items[params.dataIndex].value)} · ${decimalFormatter.format(items[params.dataIndex].value / total * 100)}%`
+      }
+    }]
+  });
+  container._bars = { items, onSelectKey };
+  if (!container.dataset.barsBound) {
+    container.dataset.barsBound = "1";
+    chart.on("click", params => {
+      const meta = container._bars;
+      const index = params.componentType === "yAxis" ? meta.items.findIndex(item => (item.short ?? item.label) === params.value) : params.dataIndex;
+      const item = meta.items[index];
+      if (item) meta.onSelectKey(item.key);
+    });
+    new ResizeObserver(() => chart.resize()).observe(container);
+  }
 }
 
 function renderBudgetExplorer() {
@@ -1664,7 +1718,11 @@ function renderPensionFundingScene() {
   const missionAmount = accountRow ? missionValue(accountRow, "025") : null;
   return {
     controls: controlSelect("year", "Anno", [...rows].reverse().map(item => item.year), row.year),
-    stage: `${barListMarkup(items, selected.key, "slice")}<div class="bar-list-detail"><b>${escapeHtml(selected.short)}</b><p>${escapeHtml(selected.label)}</p></div>`,
+    stage: categoryBarStage(items, selected, "Da dove arrivano le entrate della protezione sociale"),
+    mount: stage => mountCategoryBars(stage, items, selected.key, key => {
+      selection.slice = key;
+      renderPensionsExplorer();
+    }),
     readout: metric(`${row.year}`, formatCompactMoney(total), "entrate totali della protezione sociale, non solo pensioni")
       + metric(`${selected.short}`, `${decimalFormatter.format(selected.value / total * 100)}%`, "quota sul totale delle entrate")
       + metric("Bilancio dello Stato", missionAmount ? formatCompactMoney(missionAmount) : "—", "missione “Politiche previdenziali”: parte della fiscalità generale qui sopra, non un importo separato"),
@@ -1718,7 +1776,7 @@ function renderRetirementWaveScene() {
   const windowEnd = Math.min(data.coverage.cohortLatestProjectedYear, lastObserved + 10);
   const points = data.cohorts
     .filter(row => row.year >= windowStart && row.year <= windowEnd && row[ageKey] != null)
-    .map(row => ({ year: row.year, value: row[ageKey], flag: row.projected && row.year === lastObserved + 1 ? "b" : null }));
+    .map(row => ({ year: row.year, value: row[ageKey], projected: Boolean(row.projected), flag: row.projected && row.year === lastObserved + 1 ? "b" : null }));
   const latest = points.at(-1);
   const first = points[0];
   const selectedYear = Number(selection.focus) || latest.year;
@@ -1857,7 +1915,11 @@ function renderDebtInstrumentScene() {
   const selected = items.find(item => item.key === selection.slice) ?? items[0];
   return {
     controls: controlSelect("year", "Anno", [...rows].reverse().map(item => item.year), row.year),
-    stage: `${barListMarkup(items, selected.key, "slice")}<div class="bar-list-detail"><b>${escapeHtml(selected.short)}</b><p>${escapeHtml(selected.label)}</p></div>`,
+    stage: categoryBarStage(items, selected, "Composizione del debito per strumento"),
+    mount: stage => mountCategoryBars(stage, items, selected.key, key => {
+      selection.slice = key;
+      renderDebtExplorer();
+    }),
     readout: metric(`${row.year}`, formatCompactMoney(total), "stock totale nella scomposizione per strumento" + debtProvisionalNote(row, ["securities", "loans", "currencyDeposits"]))
       + metric(`${selected.short}`, `${decimalFormatter.format(selected.value / total * 100)}%`, "quota sul totale")
       + metric("Copertura", `dal ${data.coverage.compositionStartYear}`, `lo stock totale copre dal ${data.coverage.startYear}, la scomposizione per strumento solo da qui`),
@@ -1917,7 +1979,11 @@ function renderDebtHolderScene() {
   const domesticShare = (total - items.find(item => item.key === "restOfWorld").value) / total * 100;
   return {
     controls: controlSelect("year", "Anno", [...rows].reverse().map(item => item.year), row.year),
-    stage: `${barListMarkup(items, selected.key, "slice")}<div class="bar-list-detail"><b>${escapeHtml(selected.short)}</b><p>${escapeHtml(selected.label)}</p></div>`,
+    stage: categoryBarStage(items, selected, "Chi possiede il debito pubblico"),
+    mount: stage => mountCategoryBars(stage, items, selected.key, key => {
+      selection.slice = key;
+      renderDebtExplorer();
+    }),
     readout: metric(`${row.year}`, formatCompactMoney(total), "stock totale nella scomposizione per detentore" + debtProvisionalNote(row, ["centralBank", "otherBanks", "otherFinancial", "householdsOther", "nonFinancialCorp", "restOfWorld"]))
       + metric(`${selected.short}`, `${decimalFormatter.format(selected.value / total * 100)}%`, "quota sul totale")
       + metric("Detenuto in Italia", `${decimalFormatter.format(domesticShare)}%`, "il resto è in mano a investitori esteri"),
@@ -1946,7 +2012,11 @@ function renderDebtMaturityScene() {
   const shortTermShare = items[0].value / total * 100;
   return {
     controls: controlSelect("year", "Anno", [...rows].reverse().map(item => item.year), row.year),
-    stage: `${barListMarkup(items, selected.key, "slice")}<div class="bar-list-detail"><b>${escapeHtml(selected.short)}</b><p>${escapeHtml(selected.label)}</p></div>`,
+    stage: categoryBarStage(items, selected, "Durata all’emissione del debito"),
+    mount: stage => mountCategoryBars(stage, items, selected.key, key => {
+      selection.slice = key;
+      renderDebtExplorer();
+    }),
     readout: metric(`${row.year}`, formatCompactMoney(total), "stock totale nella scomposizione per durata all’emissione" + debtProvisionalNote(row, ["upTo1", "y1to5", "y5to10", "y10to30", "over30"]))
       + metric(`${selected.short}`, `${decimalFormatter.format(selected.value / total * 100)}%`, "quota sul totale")
       + metric("Debito a breve termine", `${decimalFormatter.format(shortTermShare)}%`, "emesso con durata originaria entro l’anno"),
