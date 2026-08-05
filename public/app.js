@@ -275,11 +275,18 @@ function formatPercent(value) {
   return `${sign}${decimalFormatter.format(value)}%`;
 }
 
-function inflationFactor(year) {
-  if (state.valueMode !== "real" || !state.inflationIndex) return 1;
+// Quanto vale un euro di quell'anno in euro di oggi, secondo l'indice ISTAT.
+// null quando l'anno non è coperto dall'indice: chi lo usa deve dirlo, non arrotondare a 1.
+function realFactor(year) {
+  if (!state.inflationIndex) return null;
   const base = state.inflationIndex[state.inflationBaseYear];
   const at = state.inflationIndex[year];
-  return Number.isFinite(base) && Number.isFinite(at) && at > 0 ? base / at : 1;
+  return Number.isFinite(base) && Number.isFinite(at) && at > 0 ? base / at : null;
+}
+
+function inflationFactor(year) {
+  if (state.valueMode !== "real") return 1;
+  return realFactor(year) ?? 1;
 }
 
 // L'indice ISTAT parte dal 2003, come il conto dello Stato. Le serie Eurostat però risalgono
@@ -671,6 +678,7 @@ function renderDetailChart(config) {
     formatValue: formatBillions,
     shortFormat: value => `${decimalFormatter.format(value / 1_000_000_000)} mld`,
     zeroBased: false,
+    money: true,
     ariaTitle: `Andamento di ${config.label}`
   });
 }
@@ -773,6 +781,7 @@ function renderHistory() {
     shortFormat: value => `${decimalFormatter.format(value / 1_000_000_000)} mld`,
     zeroBased: false,
     dark: true,
+    money: true,
     ariaTitle: `${measure.label.it}: andamento dal ${series[0].year} al ${series.at(-1).year}`,
     onSelectYear: year => {
       state.accountYear = year;
@@ -1201,12 +1210,59 @@ function mountPlayground({ deckEl, deckAttr, urlParam, deckScenes, deepScenes = 
 // niente npm né build: un solo file statico). Le schede-missione usano la libreria; gli altri
 // grafici seguiranno. L'istanza vive sul contenitore e si aggiorna con setOption; la selezione
 // dell'anno passa da onSelectYear, così lo stato resta l'unica fonte di verità come per l'SVG.
+// Confronto fra due anni: si trascina da un punto all'altro del grafico e sotto compare
+// la differenza. Per gli importi in euro aggiungiamo anche il confronto a parità di potere
+// d'acquisto, perché fra il 2003 e oggi metà della crescita nominale è inflazione.
+function compareSummary(points, fromIndex, toIndex, { formatValue, money }) {
+  const [start, end] = fromIndex <= toIndex ? [points[fromIndex], points[toIndex]] : [points[toIndex], points[fromIndex]];
+  if (!start || !end || !Number.isFinite(start.value) || !Number.isFinite(end.value)) return null;
+  const delta = end.value - start.value;
+  const sign = delta > 0 ? "+" : "";
+  // Su una serie di saldi negativi (il fabbisogno) una percentuale col segno mentirebbe:
+  // un disavanzo che raddoppia è "+100%" di disavanzo, non un calo. Quando i due valori
+  // hanno segno diverso la percentuale non significa niente e non la mostriamo.
+  const bothPositive = start.value > 0 && end.value > 0;
+  const bothNegative = start.value < 0 && end.value < 0;
+  const percent = bothPositive ? changePercent(end.value, start.value)
+    : bothNegative ? changePercent(Math.abs(end.value), Math.abs(start.value))
+      : null;
+  const lines = [`<b>${start.year} → ${end.year}</b><span>${escapeHtml(`${sign}${formatValue(delta)}`)}</span>${percent === null ? "" : `<span>${escapeHtml(formatPercent(percent))}</span>`}`];
+  if (bothNegative) lines.push("<small>La percentuale misura quanto è cresciuto o calato il saldo negativo, non un guadagno.</small>");
+  if (percent === null) lines.push("<small>Il valore cambia segno tra i due anni: una variazione percentuale qui non direbbe nulla.</small>");
+  if (points.slice(Math.min(fromIndex, toIndex), Math.max(fromIndex, toIndex) + 1).some(item => item.projected)) {
+    lines.push("<small>Nell’intervallo scelto ci sono anni di previsione, non solo dati osservati.</small>");
+  }
+  if (money) {
+    if (state.valueMode === "real") {
+      lines.push(`<small>Valori già rivalutati a euro ${state.inflationBaseYear}: la differenza è al netto dell’inflazione.</small>`);
+    } else {
+      const startFactor = realFactor(start.year);
+      const endFactor = realFactor(end.year);
+      if (startFactor && endFactor) {
+        const realStart = start.value * startFactor;
+        const realEnd = end.value * endFactor;
+        const realDelta = realEnd - realStart;
+        const realSign = realDelta > 0 ? "+" : "";
+        // Stessa regola di sopra: su valori negativi la percentuale si legge sulla grandezza.
+        const realPercent = bothPositive ? changePercent(realEnd, realStart)
+          : bothNegative ? changePercent(Math.abs(realEnd), Math.abs(realStart))
+            : null;
+        lines.push(`<small>In euro di oggi il ${start.year} vale ${escapeHtml(formatValue(realStart))}: al netto dell’inflazione la differenza è ${escapeHtml(`${realSign}${formatValue(realDelta)}`)}${realPercent === null ? "" : ` (${escapeHtml(formatPercent(realPercent))})`}.</small>`);
+      } else {
+        lines.push(`<small>L’indice ISTAT non copre uno dei due anni: qui il confronto resta in euro come pubblicati.</small>`);
+      }
+    }
+  }
+  return lines.join("");
+}
+
 function renderEchartsTimeLine(container, points, selectedYear, options) {
   const {
     formatValue, ariaTitle, onSelectYear = null,
     shortFormat = formatValue,
     zeroBased = true,
     dark = false,
+    money = false,
     breakLabel = "interruzione di serie"
   } = options;
   if (!window.echarts || !container) return;
@@ -1225,8 +1281,32 @@ function renderEchartsTimeLine(container, points, selectedYear, options) {
   // Gli anni previsti (non osservati) hanno una fascia di sfondo dedicata e ogni
   // punto lo dichiara nel tooltip: un dato stimato non deve sembrare un dato rilevato.
   const firstProjected = points.findIndex(item => item.projected);
-  container._timeline = { years, selectedYear, onSelectYear };
+  // Cambiando misura o scena la serie non è più la stessa: un confronto ereditato
+  // punterebbe ad anni che non ci sono più.
+  const signature = years.join(",");
+  if (container._compareSignature !== signature) {
+    container._compareSignature = signature;
+    container._compare = null;
+  }
+  container._timeline = { years, selectedYear, onSelectYear, points, formatValue, money, dark };
   container.setAttribute("aria-label", ariaTitle);
+  const markAreas = () => {
+    const ranges = [];
+    if (firstProjected >= 0) ranges.push([
+      { name: "Previsione", xAxis: Math.max(firstProjected - 1, 0), itemStyle: { color: "rgba(239,119,84,.09)" } },
+      { xAxis: points.length - 1 }
+    ]);
+    const compare = container._compare;
+    if (compare) ranges.push([
+      { xAxis: Math.min(compare.from, compare.to), itemStyle: { color: dark ? "rgba(201,240,106,.14)" : "rgba(22,79,54,.1)" } },
+      { xAxis: Math.max(compare.from, compare.to) }
+    ]);
+    return ranges.length ? {
+      silent: true,
+      label: { show: true, position: "insideTop", color: dark ? "rgba(255,255,255,.75)" : "#b05c3f", fontSize: 11, fontWeight: 700 },
+      data: ranges
+    } : undefined;
+  };
   chart.setOption({
     animation: false,
     grid: { left: 10, right: 16, top: 26, bottom: 6, containLabel: true },
@@ -1271,22 +1351,78 @@ function renderEchartsTimeLine(container, points, selectedYear, options) {
         lineStyle: { color: "#ef7754", type: "dashed", width: 1.5, opacity: .6 },
         data: breakLines
       } : undefined,
-      markArea: firstProjected >= 0 ? {
-        silent: true,
-        itemStyle: { color: "rgba(239,119,84,.09)" },
-        label: { show: true, position: "insideTop", color: "#b05c3f", fontSize: 11, fontWeight: 700 },
-        data: [[{ name: "Previsione", xAxis: Math.max(firstProjected - 1, 0) }, { xAxis: points.length - 1 }]]
-      } : undefined
+      markArea: markAreas()
     }]
   });
+  // Il pannello del confronto vive accanto al grafico: così ogni serie del sito lo eredita
+  // senza che ciascuna pagina debba aggiungerlo al proprio markup.
+  let panel = container.nextElementSibling?.classList.contains("timeline-compare") ? container.nextElementSibling : null;
+  if (!panel) {
+    panel = document.createElement("div");
+    panel.className = "timeline-compare";
+    panel.hidden = true;
+    container.insertAdjacentElement("afterend", panel);
+    panel.addEventListener("click", event => {
+      if (!event.target.closest("[data-compare-clear]")) return;
+      container._compare = null;
+      container._renderCompare?.();
+    });
+  }
+  if (dark) panel.classList.add("dark");
+  container._renderCompare = () => {
+    const meta = container._timeline;
+    const compare = container._compare;
+    const summary = compare ? compareSummary(meta.points, compare.from, compare.to, meta) : null;
+    panel.hidden = !summary;
+    if (summary) panel.innerHTML = `<div>${summary}</div><button type="button" data-compare-clear aria-label="Azzera il confronto">×</button>`;
+    chart.setOption({ series: [{ markArea: markAreas() }] });
+  };
+  container._renderCompare();
   if (!container.dataset.timelineBound) {
     container.dataset.timelineBound = "1";
-    // updateAxisPointer copre sia il tocco singolo sia il trascinamento sul grafico:
+    // Trascinando da un punto all'altro si confrontano due anni; mentre il dito o il mouse
+    // sono giù la selezione dell'anno resta ferma, altrimenti il grafico farebbe due cose
+    // insieme e l'anno finirebbe sempre sull'estremo del trascinamento.
+    let dragOrigin = null;
+    const indexAt = event => {
+      const box = container.getBoundingClientRect();
+      const point = chart.convertFromPixel({ seriesIndex: 0 }, [event.clientX - box.left, event.clientY - box.top]);
+      const total = container._timeline?.years.length ?? 0;
+      if (!point || !total) return null;
+      return Math.max(0, Math.min(total - 1, Math.round(point[0])));
+    };
+    container.addEventListener("pointerdown", event => {
+      if (event.button != null && event.button !== 0) return;
+      dragOrigin = indexAt(event);
+      container._dragging = false;
+    });
+    container.addEventListener("pointermove", event => {
+      if (dragOrigin === null) return;
+      const index = indexAt(event);
+      if (index === null || index === dragOrigin) return;
+      container._dragging = true;
+      container._compare = { from: dragOrigin, to: index };
+      container._renderCompare();
+    });
+    const endDrag = () => {
+      // Una pressione senza trascinamento è un tocco: azzera il confronto e lascia che
+      // sia la selezione dell'anno a rispondere.
+      if (dragOrigin !== null && !container._dragging && container._compare) {
+        container._compare = null;
+        container._renderCompare();
+      }
+      dragOrigin = null;
+      container._dragging = false;
+    };
+    container.addEventListener("pointerup", endDrag);
+    container.addEventListener("pointercancel", endDrag);
+    container.addEventListener("pointerleave", endDrag);
+    // updateAxisPointer copre sia il tocco singolo sia il passaggio sul grafico:
     // sostituisce il vecchio scrub manuale. Il confronto con selectedYear evita re-render a vuoto.
     chart.on("updateAxisPointer", event => {
       const meta = container._timeline;
       const axisInfo = event.axesInfo?.[0];
-      if (!meta || !meta.onSelectYear || !axisInfo) return;
+      if (!meta || !meta.onSelectYear || !axisInfo || container._dragging) return;
       const year = meta.years[axisInfo.value];
       if (year != null && year !== meta.selectedYear) meta.onSelectYear(year);
     });
@@ -1299,6 +1435,24 @@ function renderEchartsTimeLine(container, points, selectedYear, options) {
         const meta = container._timeline;
         if (!meta?.onSelectYear) return;
         const index = meta.years.indexOf(meta.selectedYear);
+        // Con Maiusc le frecce allargano il confronto invece di spostare l'anno: è
+        // l'equivalente da tastiera del trascinamento fra due punti. Esc lo azzera.
+        if (event.key === "Escape" && container._compare) {
+          event.preventDefault();
+          container._compare = null;
+          container._renderCompare();
+          return;
+        }
+        if (event.shiftKey && ["ArrowLeft", "ArrowRight"].includes(event.key)) {
+          event.preventDefault();
+          const from = container._compare?.from ?? index;
+          const current = container._compare?.to ?? index;
+          const to = event.key === "ArrowLeft" ? Math.max(0, current - 1) : Math.min(meta.years.length - 1, current + 1);
+          if (to === from && !container._compare) return;
+          container._compare = { from, to };
+          container._renderCompare();
+          return;
+        }
         let next = null;
         if (event.key === "ArrowLeft" || event.key === "ArrowDown") next = Math.max(0, index - 1);
         else if (event.key === "ArrowRight" || event.key === "ArrowUp") next = Math.min(meta.years.length - 1, index + 1);
@@ -1317,7 +1471,7 @@ function renderEchartsTimeLine(container, points, selectedYear, options) {
 // Stage dei playground basato su ECharts: il markup resta stabile tra i render della stessa
 // scena, così il factory riusa il contenitore e l'istanza si aggiorna con setOption.
 function echartsStage(ariaLabel) {
-  return `<p class="analysis-play-hint"><span aria-hidden="true">↔</span> Tocca o trascina per viaggiare nel tempo</p><div class="stage-echart analysis-echart" role="img" aria-label="${escapeHtml(ariaLabel)}"></div>`;
+  return `<p class="analysis-play-hint"><span aria-hidden="true">↔</span> Tocca un anno per sceglierlo · trascina da un anno all’altro per confrontarli</p><div class="stage-echart analysis-echart" role="img" aria-label="${escapeHtml(ariaLabel)}"></div>`;
 }
 
 function mountStageTimeLine(stage, points, selectedYear, options) {
@@ -1401,6 +1555,7 @@ function renderPensionAnalysis(row) {
   renderEchartsTimeLine(elements.pensionChart, missionSeriesPoints(series, item => missionValue(item, "025") || null), row.year, {
     formatValue: formatBillions,
     shortFormat: amount => `${decimalFormatter.format(amount / 1_000_000_000)} mld`,
+    money: true,
     ariaTitle: "Politiche previdenziali nel bilancio dello Stato",
     onSelectYear: year => {
       state.pensionCardYear = year;
@@ -1432,6 +1587,7 @@ function renderInterestAnalysis(row) {
     formatValue: formatBillions,
     shortFormat: amount => `${decimalFormatter.format(amount / 1_000_000_000)} mld`,
     dark: true,
+    money: true,
     ariaTitle: "Spesa per interessi del conto dello Stato",
     onSelectYear: year => {
       state.interestCardYear = year;
@@ -2126,6 +2282,7 @@ function renderPensionSpendScene() {
     mount: stage => mountStageTimeLine(stage, points, selected.year, {
       formatValue: value => formatCompactMoney(value),
       zeroBased: false,
+      money: true,
       ariaTitle: `Spesa pensionistica dal ${first.year} al ${latest.year}`,
       onSelectYear: year => {
         selection.focus = String(year);
@@ -2327,6 +2484,7 @@ function renderDebtStockScene() {
     mount: stage => mountStageTimeLine(stage, points, selected.year, {
       formatValue,
       zeroBased: false,
+      money: !isGdp,
       ariaTitle: `Debito pubblico dal ${first.year} al ${latest.year}`,
       onSelectYear: year => {
         selection.focus = String(year);

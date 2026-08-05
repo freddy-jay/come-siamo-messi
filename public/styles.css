@@ -239,7 +239,29 @@ a { color: inherit; }
 .analysis-echart svg { width: 100% !important; height: 100% !important; max-width: none !important; -webkit-mask-image: none !important; mask-image: none !important; }
 /* I grafici sono raggiungibili da tastiera (frecce per l'anno): il focus va visto. */
 .analysis-echart:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; border-radius: 10px; }
-.analysis-play-hint { width: max-content; margin: 13px auto -13px; padding: 6px 11px; color: var(--green); border: 1px solid rgba(22,79,54,.16); border-radius: 999px; background: rgba(255,255,255,.54); font-size: .65rem; font-weight: 800; }
+/* Confronto fra due anni: compare sotto al grafico dopo un trascinamento da un punto
+   all'altro, e resta finché non lo si azzera. */
+.timeline-compare {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+  margin: 10px 0 0; padding: 10px 12px; border-left: 4px solid var(--green); border-radius: 0 12px 12px 0;
+  background: rgba(22,79,54,.06);
+}
+.timeline-compare[hidden] { display: none; }
+.timeline-compare > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; min-width: 0; }
+.timeline-compare b { font-family: var(--font-display); font-size: .84rem; letter-spacing: -.02em; }
+.timeline-compare span { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .84rem; font-weight: 700; color: var(--green); }
+.timeline-compare small { flex-basis: 100%; color: var(--muted); font-size: .72rem; line-height: 1.45; }
+.timeline-compare button { flex: none; width: 24px; height: 24px; padding: 0; border: 1px solid var(--line); border-radius: 50%; color: var(--muted); background: var(--card); font-size: .95rem; line-height: 1; cursor: pointer; }
+.timeline-compare button:hover { color: var(--ink); }
+.timeline-compare.dark { border-left-color: var(--lime); background: rgba(255,255,255,.06); }
+.timeline-compare.dark b { color: white; }
+.timeline-compare.dark span { color: var(--lime); }
+.timeline-compare.dark small { color: rgba(255,255,255,.62); }
+.timeline-compare.dark button { border-color: rgba(255,255,255,.2); color: rgba(255,255,255,.72); background: transparent; }
+/* Il trascinamento orizzontale sul grafico serve al confronto: lo scorrimento verticale
+   della pagina resta libero, quello orizzontale lo prende il grafico. */
+.analysis-echart { touch-action: pan-y; }
+.analysis-play-hint { width: max-content; max-width: 100%; margin: 13px auto -13px; padding: 6px 11px; color: var(--green); border: 1px solid rgba(22,79,54,.16); border-radius: 999px; background: rgba(255,255,255,.54); font-size: .65rem; font-weight: 800; text-align: center; }
 .analysis-play-hint span { display: inline-block; margin-right: 4px; animation: nudge 1.8s ease-in-out infinite; }
 .analysis-play-chart { touch-action: manipulation; }
 .analysis-card .analysis-boundary { margin: 0 -32px; background: rgba(255,255,255,.36); }
