@@ -2356,7 +2356,7 @@ function renderPensionSpendScene() {
       const budgetRow = state.displaySeries.at(-1);
       const budgetAmount = budgetRow ? missionValue(budgetRow, "025") : null;
       if (!budgetAmount || !selected.value) return "";
-      return `Sono ${decimalFormatter.format(selected.value / budgetAmount)} volte i ${formatBillions(budgetAmount)} che si vedono nel bilancio dello Stato (scheda qui sopra, anno ${budgetRow.year}): il bilancio statale ne copre poco più di un ${Math.round(selected.value / budgetAmount)}, il resto passa dall’INPS e dagli altri enti previdenziali. `;
+      return `Nel bilancio dello Stato se ne vede il ${decimalFormatter.format(budgetAmount / selected.value * 100)}%: ${formatBillions(budgetAmount)} sui ${formatBillions(selected.value)} che l’Italia spende in pensioni (la scheda qui sopra, anno ${budgetRow.year}). Il resto passa dall’INPS e dagli altri enti previdenziali. `;
     })()}${pensionLagNote(latest.year)} Include tutte le prestazioni pensionistiche italiane rilevate da Eurostat (INPS e altri enti), non solo la quota che compare nel bilancio dello Stato.${inflationTrimNote(trimmed, available[0].year, first.year)}`,
     source: pensionDatasetSource("expenditureTotal", { via: "Eurostat (ESSPROS)" })
   };
