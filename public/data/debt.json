@@ -3,7 +3,7 @@
     "label": "Eurostat — stock, composizione per strumento, detentore e scadenza del debito pubblico italiano",
     "note": "Serie esterna dichiarata: non proviene da BDAP. Eurostat raccoglie e pubblica, in formato armonizzato, i dati che l'Italia trasmette tramite ISTAT nell'ambito della procedura per i disavanzi eccessivi (EDP) e delle statistiche finanziarie delle amministrazioni pubbliche. Il conto dello Stato (BDAP) copre solo interessi, saldo primario e saldo netto: non contiene lo stock del debito né la sua composizione.",
     "url": "https://ec.europa.eu/eurostat/databrowser/",
-    "retrievedAt": "2026-08-05T13:04:32.461Z",
+    "retrievedAt": "2026-08-05T14:14:05.356Z",
     "datasets": [
       {
         "id": "stockEuro",
@@ -301,7 +301,12 @@
       "year": 2025,
       "securities": 2605807700000,
       "loans": 319420300000,
-      "currencyDeposits": 170659600000
+      "currencyDeposits": 170659600000,
+      "flags": {
+        "securities": "p",
+        "loans": "p",
+        "currencyDeposits": "p"
+      }
     }
   ],
   "holders": [
@@ -357,7 +362,15 @@
       "otherFinancial": 392715400000,
       "householdsOther": 365302600000,
       "nonFinancialCorp": 82502800000,
-      "restOfWorld": 1063227500000
+      "restOfWorld": 1063227500000,
+      "flags": {
+        "centralBank": "p",
+        "otherBanks": "p",
+        "otherFinancial": "p",
+        "householdsOther": "p",
+        "nonFinancialCorp": "p",
+        "restOfWorld": "p"
+      }
     }
   ],
   "maturity": [
@@ -399,7 +412,13 @@
       "y1to5": 188091500000,
       "y5to10": 773442800000,
       "y10to30": 1064866500000,
-      "over30": 596414600000
+      "over30": 596414600000,
+      "flags": {
+        "y1to5": "p",
+        "y5to10": "p",
+        "y10to30": "p",
+        "over30": "p"
+      }
     },
     {
       "year": 2025,
@@ -407,7 +426,14 @@
       "y1to5": 203609100000,
       "y5to10": 818899200000,
       "y10to30": 1105683300000,
-      "over30": 630959800000
+      "over30": 630959800000,
+      "flags": {
+        "upTo1": "p",
+        "y1to5": "p",
+        "y5to10": "p",
+        "y10to30": "p",
+        "over30": "p"
+      }
     }
   ]
 }

@@ -44,12 +44,11 @@ function eurostatUrl({ code, key }) {
   return url.href;
 }
 
-function toEuro(rows) {
-  return rows.map(row => ({ ...row, value: row.value * 1_000_000 }));
-}
-
-function seriesToRows(rows, key) {
-  return Object.fromEntries(rows.map(row => [row.year, row[key]]));
+// scale: le serie in MIO_EUR vanno portate in euro; la quota sul PIL è già una percentuale.
+// Il flag di Eurostat viene trasportato insieme al valore: "p" segnala un dato provvisorio,
+// che la fonte può ancora rivedere, e va dichiarato invece di essere mostrato come definitivo.
+function seriesToRows(rows, { scale = 1 } = {}) {
+  return Object.fromEntries(rows.map(row => [row.year, { value: row.value * scale, flag: row.flag ?? null }]));
 }
 
 export function mergeYearRows(columns) {
@@ -57,37 +56,42 @@ export function mergeYearRows(columns) {
   for (const byYear of Object.values(columns)) for (const year of Object.keys(byYear)) years.add(Number(year));
   return [...years].sort((left, right) => left - right).map(year => {
     const row = { year };
+    const flags = {};
     for (const [columnId, byYear] of Object.entries(columns)) {
-      if (byYear[year] !== undefined) row[columnId] = byYear[year];
+      const cell = byYear[year];
+      if (cell === undefined) continue;
+      row[columnId] = cell.value;
+      if (cell.flag) flags[columnId] = cell.flag;
     }
+    if (Object.keys(flags).length) row.flags = flags;
     return row;
   });
 }
 
 export function buildSnapshot(seriesByMeasure) {
   const stock = mergeYearRows({
-    euro: seriesToRows(toEuro(seriesByMeasure.stockEuro), "value"),
-    gdpShare: seriesToRows(seriesByMeasure.stockGdpShare, "value")
+    euro: seriesToRows(seriesByMeasure.stockEuro, { scale: 1_000_000 }),
+    gdpShare: seriesToRows(seriesByMeasure.stockGdpShare)
   });
   const instruments = mergeYearRows({
-    securities: seriesToRows(toEuro(seriesByMeasure.instrumentSecurities), "value"),
-    loans: seriesToRows(toEuro(seriesByMeasure.instrumentLoans), "value"),
-    currencyDeposits: seriesToRows(toEuro(seriesByMeasure.instrumentCurrencyDeposits), "value")
+    securities: seriesToRows(seriesByMeasure.instrumentSecurities, { scale: 1_000_000 }),
+    loans: seriesToRows(seriesByMeasure.instrumentLoans, { scale: 1_000_000 }),
+    currencyDeposits: seriesToRows(seriesByMeasure.instrumentCurrencyDeposits, { scale: 1_000_000 })
   });
   const holders = mergeYearRows({
-    centralBank: seriesToRows(toEuro(seriesByMeasure.holderCentralBank), "value"),
-    otherBanks: seriesToRows(toEuro(seriesByMeasure.holderOtherBanks), "value"),
-    otherFinancial: seriesToRows(toEuro(seriesByMeasure.holderOtherFinancial), "value"),
-    householdsOther: seriesToRows(toEuro(seriesByMeasure.holderHouseholdsOther), "value"),
-    nonFinancialCorp: seriesToRows(toEuro(seriesByMeasure.holderNonFinancialCorp), "value"),
-    restOfWorld: seriesToRows(toEuro(seriesByMeasure.holderRestOfWorld), "value")
+    centralBank: seriesToRows(seriesByMeasure.holderCentralBank, { scale: 1_000_000 }),
+    otherBanks: seriesToRows(seriesByMeasure.holderOtherBanks, { scale: 1_000_000 }),
+    otherFinancial: seriesToRows(seriesByMeasure.holderOtherFinancial, { scale: 1_000_000 }),
+    householdsOther: seriesToRows(seriesByMeasure.holderHouseholdsOther, { scale: 1_000_000 }),
+    nonFinancialCorp: seriesToRows(seriesByMeasure.holderNonFinancialCorp, { scale: 1_000_000 }),
+    restOfWorld: seriesToRows(seriesByMeasure.holderRestOfWorld, { scale: 1_000_000 })
   });
   const maturity = mergeYearRows({
-    upTo1: seriesToRows(toEuro(seriesByMeasure.maturityUpTo1), "value"),
-    y1to5: seriesToRows(toEuro(seriesByMeasure.maturity1to5), "value"),
-    y5to10: seriesToRows(toEuro(seriesByMeasure.maturity5to10), "value"),
-    y10to30: seriesToRows(toEuro(seriesByMeasure.maturity10to30), "value"),
-    over30: seriesToRows(toEuro(seriesByMeasure.maturityOver30), "value")
+    upTo1: seriesToRows(seriesByMeasure.maturityUpTo1, { scale: 1_000_000 }),
+    y1to5: seriesToRows(seriesByMeasure.maturity1to5, { scale: 1_000_000 }),
+    y5to10: seriesToRows(seriesByMeasure.maturity5to10, { scale: 1_000_000 }),
+    y10to30: seriesToRows(seriesByMeasure.maturity10to30, { scale: 1_000_000 }),
+    over30: seriesToRows(seriesByMeasure.maturityOver30, { scale: 1_000_000 })
   });
   const stockYears = stock.map(row => row.year);
   const compositionYears = [...instruments, ...holders, ...maturity].map(row => row.year);

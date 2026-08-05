@@ -27,13 +27,19 @@ test("parseEurostatCsv (condivisa con households) legge le serie del debito pubb
 
 test("mergeYearRows unisce colonne per anno senza inventare zeri per gli anni mancanti", () => {
   const merged = mergeYearRows({
-    euro: { 2024: 2967004100000, 2025: 3095887600000 },
-    gdpShare: { 2025: 137.1 }
+    euro: { 2024: { value: 2967004100000, flag: null }, 2025: { value: 3095887600000, flag: "p" } },
+    gdpShare: { 2025: { value: 137.1, flag: "p" } }
   });
   assert.deepEqual(merged, [
     { year: 2024, euro: 2967004100000 },
-    { year: 2025, euro: 3095887600000, gdpShare: 137.1 }
+    { year: 2025, euro: 3095887600000, gdpShare: 137.1, flags: { euro: "p", gdpShare: "p" } }
   ]);
+});
+
+test("mergeYearRows conserva il flag provvisorio di Eurostat, senza inventarne uno", () => {
+  const merged = mergeYearRows({ euro: { 2023: { value: 10, flag: null }, 2024: { value: 20, flag: "p" } } });
+  assert.equal(merged[0].flags, undefined, "un anno definitivo non deve portare flag");
+  assert.deepEqual(merged[1].flags, { euro: "p" });
 });
 
 test("buildSnapshot copre il periodo dichiarato e cita Eurostat, non BDAP", () => {

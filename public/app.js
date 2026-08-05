@@ -1808,6 +1808,13 @@ function debtSelection(id, defaults) {
 // no). Filtrare su una sola chiave lascerebbe passare la riga incompleta e le quote sul totale
 // diventerebbero "NaN%": si tengono solo gli anni in cui la scomposizione è completa, così
 // quello che resta somma sempre allo stock.
+// Eurostat marca con "p" i dati ancora provvisori: l'anno più recente lo è quasi sempre.
+// Mostrarli come definitivi sarebbe la stessa scorciatoia che il portale evita altrove, e
+// households.json li dichiara già — qui vale la stessa regola.
+function debtProvisionalNote(row, keys) {
+  return keys.some(key => row?.flags?.[key] === "p") ? " · dato provvisorio, Eurostat può ancora rivederlo" : "";
+}
+
 function debtCompositionRows(rows, keys) {
   return rows.filter(row => keys.every(key => Number.isFinite(row[key])));
 }
@@ -1852,7 +1859,7 @@ function renderDebtStockScene() {
   return {
     controls: controlSelect("unit", "Misura", [{ value: "gdpShare", label: "Quota sul PIL" }, { value: "euro", label: "Valore assoluto" }], selection.unit),
     stage: svgChartStage(chart, `Debito pubblico dal ${first.year} al ${latest.year}`),
-    readout: metric(`${selected.year}`, formatValue(selected.value), isGdp ? "quota del debito pubblico sul PIL" : "stock del debito pubblico consolidato")
+    readout: metric(`${selected.year}`, formatValue(selected.value), (isGdp ? "quota del debito pubblico sul PIL" : "stock del debito pubblico consolidato") + debtProvisionalNote(available.find(item => item.year === selected.year), [selection.unit]))
       + metric(`Dal ${first.year} al ${selected.year}`, isGdp ? `${delta >= 0 ? "+" : ""}${decimalFormatter.format(delta)} punti` : formatCompactMoney(delta, { signed: true }), isGdp ? "variazione della quota sul PIL" : pensionValueModeNote())
       + metric("Definizione", "Debito di Maastricht", "consolidato tra i sotto-settori delle amministrazioni pubbliche"),
     boundary: "Include il debito consolidato di Stato, enti locali ed enti di previdenza: la definizione usata per i confronti europei (procedura per i disavanzi eccessivi). Non equivale al fabbisogno annuale né alla nuova emissione di titoli nell’anno: uno stock, non un flusso."
@@ -1894,7 +1901,7 @@ function renderDebtInstrumentScene() {
   return {
     controls: controlSelect("year", "Anno", [...rows].reverse().map(item => item.year), row.year),
     stage: `${barListMarkup(items, selected.key, "slice")}<div class="bar-list-detail"><b>${escapeHtml(selected.short)}</b><p>${escapeHtml(selected.label)}</p></div>`,
-    readout: metric(`${row.year}`, formatCompactMoney(total), "stock totale nella scomposizione per strumento")
+    readout: metric(`${row.year}`, formatCompactMoney(total), "stock totale nella scomposizione per strumento" + debtProvisionalNote(row, ["securities", "loans", "currencyDeposits"]))
       + metric(`${selected.short}`, `${decimalFormatter.format(selected.value / total * 100)}%`, "quota sul totale")
       + metric("Copertura", `dal ${data.coverage.compositionStartYear}`, `lo stock totale copre dal ${data.coverage.startYear}, la scomposizione per strumento solo da qui`),
     boundary: "La scomposizione per strumento è disponibile su un periodo più corto dello stock totale: Eurostat la pubblica dal 2020. I titoli di Stato dominano per costruzione del mercato italiano, non per una scelta recente di finanziamento.",
@@ -1954,7 +1961,7 @@ function renderDebtHolderScene() {
   return {
     controls: controlSelect("year", "Anno", [...rows].reverse().map(item => item.year), row.year),
     stage: `${barListMarkup(items, selected.key, "slice")}<div class="bar-list-detail"><b>${escapeHtml(selected.short)}</b><p>${escapeHtml(selected.label)}</p></div>`,
-    readout: metric(`${row.year}`, formatCompactMoney(total), "stock totale nella scomposizione per detentore")
+    readout: metric(`${row.year}`, formatCompactMoney(total), "stock totale nella scomposizione per detentore" + debtProvisionalNote(row, ["centralBank", "otherBanks", "otherFinancial", "householdsOther", "nonFinancialCorp", "restOfWorld"]))
       + metric(`${selected.short}`, `${decimalFormatter.format(selected.value / total * 100)}%`, "quota sul totale")
       + metric("Detenuto in Italia", `${decimalFormatter.format(domesticShare)}%`, "il resto è in mano a investitori esteri"),
     boundary: "La classificazione per detentore segue la residenza del proprietario finale dichiarata a Eurostat, non chi ha collocato il titolo sul mercato. Banca d’Italia è qui separata dalle altre banche perché i suoi acquisti rispondono alla politica monetaria comune, non a una scelta di investimento.",
@@ -1983,7 +1990,7 @@ function renderDebtMaturityScene() {
   return {
     controls: controlSelect("year", "Anno", [...rows].reverse().map(item => item.year), row.year),
     stage: `${barListMarkup(items, selected.key, "slice")}<div class="bar-list-detail"><b>${escapeHtml(selected.short)}</b><p>${escapeHtml(selected.label)}</p></div>`,
-    readout: metric(`${row.year}`, formatCompactMoney(total), "stock totale nella scomposizione per durata all’emissione")
+    readout: metric(`${row.year}`, formatCompactMoney(total), "stock totale nella scomposizione per durata all’emissione" + debtProvisionalNote(row, ["upTo1", "y1to5", "y5to10", "y10to30", "over30"]))
       + metric(`${selected.short}`, `${decimalFormatter.format(selected.value / total * 100)}%`, "quota sul totale")
       + metric("Debito a breve termine", `${decimalFormatter.format(shortTermShare)}%`, "emesso con durata originaria entro l’anno"),
     boundary: "Eurostat classifica il debito per scadenza originaria — la durata con cui è stato emesso — non per scadenza residua: un BTP trentennale emesso anni fa resta in “oltre 30 anni” anche quando manca poco al rimborso. Questa scheda non dice quindi quanto debito va rifinanziato nei prossimi dodici mesi: quella è la vita media residua, una misura diversa che questa serie non contiene. Una quota più alta a breve termine espone a rifinanziamenti più frequenti, non necessariamente a un costo maggiore: il tasso pagato dipende dalle condizioni di mercato al momento dell’emissione.",
