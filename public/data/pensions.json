@@ -1,0 +1,1704 @@
+{
+  "source": {
+    "label": "Eurostat — spesa, entrate e beneficiari della protezione sociale; popolazione e previsioni demografiche per l'Italia",
+    "note": "Serie esterna dichiarata: non proviene da BDAP. Eurostat raccoglie e pubblica, in formato armonizzato, i dati che l'Italia trasmette tramite ISTAT nell'ambito di ESSPROS (Sistema europeo di statistiche integrate della protezione sociale) ed EUROPOP (previsioni di popolazione). Le entrate coprono l'intera protezione sociale, non le sole pensioni: il finanziamento è comune a tutte le prestazioni sociali, non tracciabile per singola prestazione.",
+    "url": "https://ec.europa.eu/eurostat/databrowser/",
+    "retrievedAt": "2026-08-05T07:49:27.385Z",
+    "datasets": [
+      {
+        "id": "expenditureTotal",
+        "code": "spr_exp_pens",
+        "label": "Spesa pensionistica, totale",
+        "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/spr_exp_pens/A.TOTAL.TOTAL.MIO_EUR.IT?format=SDMX-CSV"
+      },
+      {
+        "id": "expenditureOldAge",
+        "code": "spr_exp_pens",
+        "label": "Spesa pensionistica, vecchiaia",
+        "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/spr_exp_pens/A.OLD.TOTAL.MIO_EUR.IT?format=SDMX-CSV"
+      },
+      {
+        "id": "expenditureSurvivors",
+        "code": "spr_exp_pens",
+        "label": "Spesa pensionistica, superstiti",
+        "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/spr_exp_pens/A.SRV.TOTAL.MIO_EUR.IT?format=SDMX-CSV"
+      },
+      {
+        "id": "expenditureDisability",
+        "code": "spr_exp_pens",
+        "label": "Spesa pensionistica, invalidità",
+        "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/spr_exp_pens/A.DIS.TOTAL.MIO_EUR.IT?format=SDMX-CSV"
+      },
+      {
+        "id": "receiptsTotal",
+        "code": "spr_rec_sumt",
+        "label": "Entrate della protezione sociale, totale",
+        "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/spr_rec_sumt/A.TOTAL.MIO_EUR.IT?format=SDMX-CSV"
+      },
+      {
+        "id": "receiptsContributions",
+        "code": "spr_rec_sumt",
+        "label": "Entrate della protezione sociale, contributi sociali",
+        "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/spr_rec_sumt/A.SCO.MIO_EUR.IT?format=SDMX-CSV"
+      },
+      {
+        "id": "receiptsGeneralGovernment",
+        "code": "spr_rec_sumt",
+        "label": "Entrate della protezione sociale, fiscalità generale",
+        "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/spr_rec_sumt/A.GOV_GEN.MIO_EUR.IT?format=SDMX-CSV"
+      },
+      {
+        "id": "receiptsOther",
+        "code": "spr_rec_sumt",
+        "label": "Entrate della protezione sociale, altre entrate",
+        "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/spr_rec_sumt/A.REC_OTH.MIO_EUR.IT?format=SDMX-CSV"
+      },
+      {
+        "id": "beneficiariesOldAge",
+        "code": "spr_pns_ben",
+        "label": "Beneficiari di pensione, vecchiaia",
+        "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/spr_pns_ben/A.TOTAL.TOTAL.OLD.T.PER.IT?format=SDMX-CSV"
+      },
+      {
+        "id": "beneficiariesSurvivors",
+        "code": "spr_pns_ben",
+        "label": "Beneficiari di pensione, superstiti",
+        "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/spr_pns_ben/A.TOTAL.TOTAL.SRV.T.PER.IT?format=SDMX-CSV"
+      },
+      {
+        "id": "beneficiariesDisability",
+        "code": "spr_pns_ben",
+        "label": "Beneficiari di pensione, invalidità",
+        "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/spr_pns_ben/A.TOTAL.TOTAL.DIS.T.PER.IT?format=SDMX-CSV"
+      },
+      {
+        "id": "population65",
+        "code": "demo_pjan",
+        "label": "Popolazione residente, 65 anni",
+        "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/demo_pjan/A.NR.Y65.T.IT?format=SDMX-CSV"
+      },
+      {
+        "id": "population66",
+        "code": "demo_pjan",
+        "label": "Popolazione residente, 66 anni",
+        "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/demo_pjan/A.NR.Y66.T.IT?format=SDMX-CSV"
+      },
+      {
+        "id": "population67",
+        "code": "demo_pjan",
+        "label": "Popolazione residente, 67 anni",
+        "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/demo_pjan/A.NR.Y67.T.IT?format=SDMX-CSV"
+      },
+      {
+        "id": "projection65",
+        "code": "proj_23np",
+        "label": "Previsione di popolazione (scenario base), 65 anni",
+        "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/proj_23np/A.BSL.T.Y65.PER.IT?format=SDMX-CSV"
+      },
+      {
+        "id": "projection66",
+        "code": "proj_23np",
+        "label": "Previsione di popolazione (scenario base), 66 anni",
+        "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/proj_23np/A.BSL.T.Y66.PER.IT?format=SDMX-CSV"
+      },
+      {
+        "id": "projection67",
+        "code": "proj_23np",
+        "label": "Previsione di popolazione (scenario base), 67 anni",
+        "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/proj_23np/A.BSL.T.Y67.PER.IT?format=SDMX-CSV"
+      }
+    ]
+  },
+  "coverage": {
+    "startYear": 1990,
+    "latestYear": 2024,
+    "cohortStartYear": 1960,
+    "cohortLatestObservedYear": 2025,
+    "cohortLatestProjectedYear": 2100
+  },
+  "expenditure": [
+    {
+      "year": 1990,
+      "total": 114709350000,
+      "oldAge": 81548140000,
+      "survivors": 20711450000,
+      "disability": 4155010000
+    },
+    {
+      "year": 1991,
+      "total": 126204470000,
+      "oldAge": 89967810000,
+      "survivors": 22913430000,
+      "disability": 4244490000
+    },
+    {
+      "year": 1992,
+      "total": 135567980000.00002,
+      "oldAge": 97277400000,
+      "survivors": 24545680000,
+      "disability": 4447740000
+    },
+    {
+      "year": 1993,
+      "total": 124884950000,
+      "oldAge": 89901810000,
+      "survivors": 22744400000,
+      "disability": 4507240000
+    },
+    {
+      "year": 1994,
+      "total": 129297390000,
+      "oldAge": 92874400000,
+      "survivors": 24186960000,
+      "disability": 4584220000
+    },
+    {
+      "year": 1995,
+      "total": 120400660000,
+      "oldAge": 61962850000,
+      "survivors": 21465710000,
+      "disability": 6375630000
+    },
+    {
+      "year": 1996,
+      "total": 143203030000,
+      "oldAge": 77815210000,
+      "survivors": 26427340000,
+      "disability": 7278710000
+    },
+    {
+      "year": 1997,
+      "total": 157103280000,
+      "oldAge": 85342080000,
+      "survivors": 28840770000,
+      "disability": 8062010000
+    },
+    {
+      "year": 1998,
+      "total": 157577820000,
+      "oldAge": 88378380000,
+      "survivors": 28005330000,
+      "disability": 7292230000
+    },
+    {
+      "year": 1999,
+      "total": 167193000000,
+      "oldAge": 93370000000,
+      "survivors": 30189000000,
+      "disability": 7627000000
+    },
+    {
+      "year": 2000,
+      "total": 171274000000,
+      "oldAge": 97133000000,
+      "survivors": 30049000000,
+      "disability": 7152000000
+    },
+    {
+      "year": 2001,
+      "total": 178874000000,
+      "oldAge": 101802000000,
+      "survivors": 31466000000,
+      "disability": 7042000000
+    },
+    {
+      "year": 2002,
+      "total": 188663000000,
+      "oldAge": 106707000000,
+      "survivors": 32834000000,
+      "disability": 8469000000
+    },
+    {
+      "year": 2003,
+      "total": 195708000000,
+      "oldAge": 111632000000,
+      "survivors": 33763000000,
+      "disability": 8063000000
+    },
+    {
+      "year": 2004,
+      "total": 203269000000,
+      "oldAge": 116151000000,
+      "survivors": 34919000000,
+      "disability": 7755000000
+    },
+    {
+      "year": 2005,
+      "total": 210038000000,
+      "oldAge": 120270000000,
+      "survivors": 36062000000,
+      "disability": 7529000000
+    },
+    {
+      "year": 2006,
+      "total": 217160000000,
+      "oldAge": 124624000000,
+      "survivors": 36778000000,
+      "disability": 7533000000
+    },
+    {
+      "year": 2007,
+      "total": 225104000000,
+      "oldAge": 130911000000,
+      "survivors": 37613000000,
+      "disability": 7637000000
+    },
+    {
+      "year": 2008,
+      "total": 233841000000,
+      "oldAge": 137228000000,
+      "survivors": 38500000000,
+      "disability": 7914000000
+    },
+    {
+      "year": 2009,
+      "total": 243066000000,
+      "oldAge": 144212000000,
+      "survivors": 40059000000,
+      "disability": 8359000000
+    },
+    {
+      "year": 2010,
+      "total": 248597000000,
+      "oldAge": 149135000000,
+      "survivors": 40583000000,
+      "disability": 8069000000
+    },
+    {
+      "year": 2011,
+      "total": 254347000000,
+      "oldAge": 156340000000,
+      "survivors": 41171000000,
+      "disability": 7700000000
+    },
+    {
+      "year": 2012,
+      "total": 260102000000,
+      "oldAge": 163679000000,
+      "survivors": 42070000000,
+      "disability": 9824000000
+    },
+    {
+      "year": 2013,
+      "total": 265657000000,
+      "oldAge": 173092000000,
+      "survivors": 43147000000,
+      "disability": 10048000000
+    },
+    {
+      "year": 2014,
+      "total": 267592000000,
+      "oldAge": 179589000000,
+      "survivors": 43544000000,
+      "disability": 10194000000
+    },
+    {
+      "year": 2015,
+      "total": 271890000000,
+      "oldAge": 186235000000,
+      "survivors": 43872000000,
+      "disability": 10277000000
+    },
+    {
+      "year": 2016,
+      "total": 271484000000,
+      "oldAge": 189212000000,
+      "survivors": 43671000000,
+      "disability": 10427000000
+    },
+    {
+      "year": 2017,
+      "total": 274178000000,
+      "oldAge": 193511000000,
+      "survivors": 43826000000,
+      "disability": 10299000000
+    },
+    {
+      "year": 2018,
+      "total": 279234000000,
+      "oldAge": 197293000000,
+      "survivors": 44123000000,
+      "disability": 10471000000
+    },
+    {
+      "year": 2019,
+      "total": 285612000000,
+      "oldAge": 189689000000,
+      "survivors": 44393000000,
+      "disability": 10652000000
+    },
+    {
+      "year": 2020,
+      "total": 292692000000,
+      "oldAge": 196026000000,
+      "survivors": 44749000000,
+      "disability": 10973000000
+    },
+    {
+      "year": 2021,
+      "total": 298337000000,
+      "oldAge": 201284000000,
+      "survivors": 44869000000,
+      "disability": 11614000000
+    },
+    {
+      "year": 2022,
+      "total": 309254000000,
+      "oldAge": 211575000000,
+      "survivors": 46052000000,
+      "disability": 11828000000
+    },
+    {
+      "year": 2023,
+      "total": 331851000000,
+      "oldAge": 229901000000,
+      "survivors": 49311000000,
+      "disability": 12770000000
+    }
+  ],
+  "receipts": [
+    {
+      "year": 1990,
+      "total": 215592420000,
+      "contributions": 148469780000,
+      "generalGovernment": 62342980000,
+      "other": 4779660000
+    },
+    {
+      "year": 1991,
+      "total": 239858590000,
+      "contributions": 164375850000,
+      "generalGovernment": 70566400000,
+      "other": 4916340000
+    },
+    {
+      "year": 1992,
+      "total": 252187260000,
+      "contributions": 169037040000,
+      "generalGovernment": 77635750000,
+      "other": 5514460000
+    },
+    {
+      "year": 1993,
+      "total": 227295760000,
+      "contributions": 152539360000,
+      "generalGovernment": 69119730000,
+      "other": 5636670000
+    },
+    {
+      "year": 1994,
+      "total": 235248030000,
+      "contributions": 151598690000,
+      "generalGovernment": 78418030000,
+      "other": 5231310000
+    },
+    {
+      "year": 1995,
+      "total": 209915780000,
+      "contributions": 143124400000,
+      "generalGovernment": 62211910000,
+      "other": 4579470000
+    },
+    {
+      "year": 1996,
+      "total": 245707940000,
+      "contributions": 167931280000,
+      "generalGovernment": 72121920000,
+      "other": 5654740000
+    },
+    {
+      "year": 1997,
+      "total": 263043479999.99997,
+      "contributions": 178561490000,
+      "generalGovernment": 78750360000,
+      "other": 5731620000
+    },
+    {
+      "year": 1998,
+      "total": 268133729999.99997,
+      "contributions": 159252440000,
+      "generalGovernment": 102036360000,
+      "other": 6844930000
+    },
+    {
+      "year": 1999,
+      "total": 288339000000,
+      "contributions": 165995000000,
+      "generalGovernment": 112794000000,
+      "other": 9550000000
+    },
+    {
+      "year": 2000,
+      "total": 300948000000,
+      "contributions": 169311000000,
+      "generalGovernment": 123821000000,
+      "other": 7816000000
+    },
+    {
+      "year": 2001,
+      "total": 316839000000,
+      "contributions": 178111000000,
+      "generalGovernment": 130312000000,
+      "other": 8416000000
+    },
+    {
+      "year": 2002,
+      "total": 333149000000,
+      "contributions": 187264000000,
+      "generalGovernment": 138681000000,
+      "other": 7204000000
+    },
+    {
+      "year": 2003,
+      "total": 339253000000,
+      "contributions": 195193000000,
+      "generalGovernment": 136628000000,
+      "other": 7432000000
+    },
+    {
+      "year": 2004,
+      "total": 369288000000,
+      "contributions": 203666000000,
+      "generalGovernment": 157718000000,
+      "other": 7904000000
+    },
+    {
+      "year": 2005,
+      "total": 379573000000,
+      "contributions": 210606000000,
+      "generalGovernment": 159638000000,
+      "other": 9329000000
+    },
+    {
+      "year": 2006,
+      "total": 397668000000,
+      "contributions": 214626000000,
+      "generalGovernment": 174657000000,
+      "other": 8385000000
+    },
+    {
+      "year": 2007,
+      "total": 419519000000,
+      "contributions": 228591000000,
+      "generalGovernment": 182509000000,
+      "other": 8419000000
+    },
+    {
+      "year": 2008,
+      "total": 434811000000,
+      "contributions": 240633000000,
+      "generalGovernment": 185146000000,
+      "other": 9032000000
+    },
+    {
+      "year": 2009,
+      "total": 445079000000,
+      "contributions": 238640000000,
+      "generalGovernment": 196853000000,
+      "other": 9586000000
+    },
+    {
+      "year": 2010,
+      "total": 463378000000,
+      "contributions": 241305000000,
+      "generalGovernment": 212523000000,
+      "other": 9550000000
+    },
+    {
+      "year": 2011,
+      "total": 468670000000,
+      "contributions": 244927000000,
+      "generalGovernment": 214772000000,
+      "other": 8971000000
+    },
+    {
+      "year": 2012,
+      "total": 476373000000,
+      "contributions": 243557000000,
+      "generalGovernment": 222999000000,
+      "other": 9817000000
+    },
+    {
+      "year": 2013,
+      "total": 485463000000,
+      "contributions": 242778000000,
+      "generalGovernment": 233566000000,
+      "other": 9119000000
+    },
+    {
+      "year": 2014,
+      "total": 495504000000,
+      "contributions": 241949000000,
+      "generalGovernment": 244121000000,
+      "other": 9434000000
+    },
+    {
+      "year": 2015,
+      "total": 502328000000,
+      "contributions": 247122000000,
+      "generalGovernment": 245725000000,
+      "other": 9481000000
+    },
+    {
+      "year": 2016,
+      "total": 507773000000,
+      "contributions": 250137000000,
+      "generalGovernment": 248401000000,
+      "other": 9235000000
+    },
+    {
+      "year": 2017,
+      "total": 512647000000,
+      "contributions": 256786000000,
+      "generalGovernment": 246330000000,
+      "other": 9531000000
+    },
+    {
+      "year": 2018,
+      "total": 523109000000,
+      "contributions": 266601000000,
+      "generalGovernment": 247082000000,
+      "other": 9426000000
+    },
+    {
+      "year": 2019,
+      "total": 535658000000,
+      "contributions": 274884000000,
+      "generalGovernment": 251162000000,
+      "other": 9612000000
+    },
+    {
+      "year": 2020,
+      "total": 578629000000,
+      "contributions": 262205000000,
+      "generalGovernment": 307422000000,
+      "other": 9002000000
+    },
+    {
+      "year": 2021,
+      "total": 592421000000,
+      "contributions": 282639000000,
+      "generalGovernment": 301015000000,
+      "other": 8767000000
+    },
+    {
+      "year": 2022,
+      "total": 605113000000,
+      "contributions": 298241000000,
+      "generalGovernment": 296508000000,
+      "other": 10364000000
+    },
+    {
+      "year": 2023,
+      "total": 637508000000,
+      "contributions": 308109000000,
+      "generalGovernment": 318093000000,
+      "other": 11306000000
+    }
+  ],
+  "beneficiaries": [
+    {
+      "year": 2006,
+      "oldAge": 10182041,
+      "survivors": 4665694,
+      "disability": 1552041
+    },
+    {
+      "year": 2007,
+      "oldAge": 10299339,
+      "survivors": 4668130,
+      "disability": 1554793
+    },
+    {
+      "year": 2008,
+      "oldAge": 10386817,
+      "survivors": 4650179,
+      "disability": 1560191
+    },
+    {
+      "year": 2009,
+      "oldAge": 10472111,
+      "survivors": 4641755,
+      "disability": 1549151
+    },
+    {
+      "year": 2010,
+      "oldAge": 10530011,
+      "survivors": 4628572,
+      "disability": 1519072
+    },
+    {
+      "year": 2011,
+      "oldAge": 10714305,
+      "survivors": 4611984,
+      "disability": 1496892
+    },
+    {
+      "year": 2012,
+      "oldAge": 10885365,
+      "survivors": 4591420,
+      "disability": 1432752
+    },
+    {
+      "year": 2013,
+      "oldAge": 11013542,
+      "survivors": 4546408,
+      "disability": 1424196
+    },
+    {
+      "year": 2014,
+      "oldAge": 11178560,
+      "survivors": 4530609,
+      "disability": 1426503
+    },
+    {
+      "year": 2015,
+      "oldAge": 11278076,
+      "survivors": 4493878,
+      "disability": 1437208
+    },
+    {
+      "year": 2016,
+      "oldAge": 11331189,
+      "survivors": 4462416,
+      "disability": 1448798
+    },
+    {
+      "year": 2017,
+      "oldAge": 11378474,
+      "survivors": 4449006,
+      "disability": 1452201
+    },
+    {
+      "year": 2018,
+      "oldAge": 11013316,
+      "survivors": 4416203,
+      "disability": 1537405
+    },
+    {
+      "year": 2019,
+      "oldAge": 10628317,
+      "survivors": 4382919,
+      "disability": 1618685
+    },
+    {
+      "year": 2020,
+      "oldAge": 10650627,
+      "survivors": 4345509,
+      "disability": 1599649
+    },
+    {
+      "year": 2021,
+      "oldAge": 10707828,
+      "survivors": 4314396,
+      "disability": 1581753
+    },
+    {
+      "year": 2022,
+      "oldAge": 10776026,
+      "survivors": 4265870,
+      "disability": 1583993
+    },
+    {
+      "year": 2023,
+      "oldAge": 10903647,
+      "survivors": 4229003,
+      "disability": 1602946
+    },
+    {
+      "year": 2024,
+      "oldAge": 11056527,
+      "survivors": 4186539,
+      "disability": 1613888
+    }
+  ],
+  "cohorts": [
+    {
+      "year": 1960,
+      "projected": false,
+      "age65": 367300,
+      "age66": 362100,
+      "age67": 346400
+    },
+    {
+      "year": 1961,
+      "projected": false,
+      "age65": 370000,
+      "age66": 358900,
+      "age67": 352800
+    },
+    {
+      "year": 1962,
+      "projected": false,
+      "age65": 395000,
+      "age66": 361400,
+      "age67": 349500
+    },
+    {
+      "year": 1963,
+      "projected": false,
+      "age65": 404100,
+      "age66": 384600,
+      "age67": 351600
+    },
+    {
+      "year": 1964,
+      "projected": false,
+      "age65": 402500,
+      "age66": 393200,
+      "age67": 373400
+    },
+    {
+      "year": 1965,
+      "projected": false,
+      "age65": 418700,
+      "age66": 392600,
+      "age67": 383200
+    },
+    {
+      "year": 1966,
+      "projected": false,
+      "age65": 451800,
+      "age66": 407900,
+      "age67": 381800
+    },
+    {
+      "year": 1967,
+      "projected": false,
+      "age65": 443700,
+      "age66": 443400,
+      "age67": 397100
+    },
+    {
+      "year": 1968,
+      "projected": false,
+      "age65": 464700,
+      "age66": 436200,
+      "age67": 435000
+    },
+    {
+      "year": 1969,
+      "projected": false,
+      "age65": 452300,
+      "age66": 455800,
+      "age67": 427100
+    },
+    {
+      "year": 1970,
+      "projected": false,
+      "age65": 486800,
+      "age66": 443400,
+      "age67": 444800
+    },
+    {
+      "year": 1971,
+      "projected": false,
+      "age65": 497200,
+      "age66": 477700,
+      "age67": 434600
+    },
+    {
+      "year": 1972,
+      "projected": false,
+      "age65": 512266,
+      "age66": 487833,
+      "age67": 468191
+    },
+    {
+      "year": 1973,
+      "projected": false,
+      "age65": 513203,
+      "age66": 499096,
+      "age67": 474247
+    },
+    {
+      "year": 1974,
+      "projected": false,
+      "age65": 554877,
+      "age66": 500255,
+      "age67": 485325
+    },
+    {
+      "year": 1975,
+      "projected": false,
+      "age65": 549879,
+      "age66": 540863,
+      "age67": 486743
+    },
+    {
+      "year": 1976,
+      "projected": false,
+      "age65": 573055,
+      "age66": 536257,
+      "age67": 525725
+    },
+    {
+      "year": 1977,
+      "projected": false,
+      "age65": 555524,
+      "age66": 559688,
+      "age67": 521980
+    },
+    {
+      "year": 1978,
+      "projected": false,
+      "age65": 579903,
+      "age66": 543045,
+      "age67": 545986
+    },
+    {
+      "year": 1979,
+      "projected": false,
+      "age65": 575452,
+      "age66": 569200,
+      "age67": 530079
+    },
+    {
+      "year": 1980,
+      "projected": false,
+      "age65": 564560,
+      "age66": 565318,
+      "age67": 557341
+    },
+    {
+      "year": 1981,
+      "projected": false,
+      "age65": 542452,
+      "age66": 554317,
+      "age67": 554062
+    },
+    {
+      "year": 1982,
+      "projected": false,
+      "age65": 427387,
+      "age66": 532473,
+      "age67": 543002
+    },
+    {
+      "year": 1983,
+      "projected": false,
+      "age65": 338116,
+      "age66": 418509,
+      "age67": 520435
+    },
+    {
+      "year": 1984,
+      "projected": false,
+      "age65": 317340,
+      "age66": 330910,
+      "age67": 409077
+    },
+    {
+      "year": 1985,
+      "projected": false,
+      "age65": 404874,
+      "age66": 310871,
+      "age67": 323769
+    },
+    {
+      "year": 1986,
+      "projected": false,
+      "age65": 615383,
+      "age66": 396619,
+      "age67": 304120
+    },
+    {
+      "year": 1987,
+      "projected": false,
+      "age65": 609670,
+      "age66": 603999,
+      "age67": 388301
+    },
+    {
+      "year": 1988,
+      "projected": false,
+      "age65": 614493,
+      "age66": 599213,
+      "age67": 592411
+    },
+    {
+      "year": 1989,
+      "projected": false,
+      "age65": 620578,
+      "age66": 604453,
+      "age67": 588434
+    },
+    {
+      "year": 1990,
+      "projected": false,
+      "age65": 617442,
+      "age66": 610876,
+      "age67": 594093
+    },
+    {
+      "year": 1991,
+      "projected": false,
+      "age65": 621109,
+      "age66": 607945,
+      "age67": 600308
+    },
+    {
+      "year": 1992,
+      "projected": false,
+      "age65": 626693,
+      "age66": 614437,
+      "age67": 600286
+    },
+    {
+      "year": 1993,
+      "projected": false,
+      "age65": 632671,
+      "age66": 616490,
+      "age67": 603830
+    },
+    {
+      "year": 1994,
+      "projected": false,
+      "age65": 628592,
+      "age66": 622690,
+      "age67": 605761
+    },
+    {
+      "year": 1995,
+      "projected": false,
+      "age65": 624806,
+      "age66": 619220,
+      "age67": 612048
+    },
+    {
+      "year": 1996,
+      "projected": false,
+      "age65": 673226,
+      "age66": 615685,
+      "age67": 609127
+    },
+    {
+      "year": 1997,
+      "projected": false,
+      "age65": 639458,
+      "age66": 663707,
+      "age67": 606123
+    },
+    {
+      "year": 1998,
+      "projected": false,
+      "age65": 625343,
+      "age66": 631272,
+      "age67": 653952
+    },
+    {
+      "year": 1999,
+      "projected": false,
+      "age65": 632591,
+      "age66": 617220,
+      "age67": 622243
+    },
+    {
+      "year": 2000,
+      "projected": false,
+      "age65": 635878,
+      "age66": 624404,
+      "age67": 608604
+    },
+    {
+      "year": 2001,
+      "projected": false,
+      "age65": 645524,
+      "age66": 628161,
+      "age67": 616052
+    },
+    {
+      "year": 2002,
+      "projected": false,
+      "age65": 621927,
+      "age66": 638148,
+      "age67": 620010
+    },
+    {
+      "year": 2003,
+      "projected": false,
+      "age65": 643935,
+      "age66": 616249,
+      "age67": 631560
+    },
+    {
+      "year": 2004,
+      "projected": false,
+      "age65": 689912,
+      "age66": 639211,
+      "age67": 609823
+    },
+    {
+      "year": 2005,
+      "projected": false,
+      "age65": 705341,
+      "age66": 684862,
+      "age67": 633847
+    },
+    {
+      "year": 2006,
+      "projected": false,
+      "age65": 709970,
+      "age66": 699451,
+      "age67": 678546
+    },
+    {
+      "year": 2007,
+      "projected": false,
+      "age65": 639784,
+      "age66": 703867,
+      "age67": 692926
+    },
+    {
+      "year": 2008,
+      "projected": false,
+      "age65": 629213,
+      "age66": 634525,
+      "age67": 697351
+    },
+    {
+      "year": 2009,
+      "projected": false,
+      "age65": 627782,
+      "age66": 624651,
+      "age67": 628926
+    },
+    {
+      "year": 2010,
+      "projected": false,
+      "age65": 615886,
+      "age66": 623149,
+      "age67": 619153
+    },
+    {
+      "year": 2011,
+      "projected": false,
+      "age65": 594956,
+      "age66": 611422,
+      "age67": 617482
+    },
+    {
+      "year": 2012,
+      "projected": false,
+      "age65": 765230,
+      "age66": 590318,
+      "age67": 606259
+    },
+    {
+      "year": 2013,
+      "projected": false,
+      "age65": 758494,
+      "age66": 758422,
+      "age67": 584348
+    },
+    {
+      "year": 2014,
+      "projected": false,
+      "age65": 769765,
+      "age66": 751469,
+      "age67": 750428
+    },
+    {
+      "year": 2015,
+      "projected": false,
+      "age65": 732105,
+      "age66": 762719,
+      "age67": 744050
+    },
+    {
+      "year": 2016,
+      "projected": false,
+      "age65": 722535,
+      "age66": 725284,
+      "age67": 754814
+    },
+    {
+      "year": 2017,
+      "projected": false,
+      "age65": 692446,
+      "age66": 716222,
+      "age67": 717997
+    },
+    {
+      "year": 2018,
+      "projected": false,
+      "age65": 690949,
+      "age66": 686750,
+      "age67": 709213
+    },
+    {
+      "year": 2019,
+      "projected": false,
+      "age65": 698687,
+      "age66": 685459,
+      "age67": 680430
+    },
+    {
+      "year": 2020,
+      "projected": false,
+      "age65": 729584,
+      "age66": 693488,
+      "age67": 679502
+    },
+    {
+      "year": 2021,
+      "projected": false,
+      "age65": 732932,
+      "age66": 719124,
+      "age67": 682607
+    },
+    {
+      "year": 2022,
+      "projected": false,
+      "age65": 745177,
+      "age66": 728265,
+      "age67": 713134
+    },
+    {
+      "year": 2023,
+      "projected": false,
+      "age65": 759377,
+      "age66": 740517,
+      "age67": 722914
+    },
+    {
+      "year": 2024,
+      "projected": false,
+      "age65": 765585,
+      "age66": 754012,
+      "age67": 734510
+    },
+    {
+      "year": 2025,
+      "projected": false,
+      "age65": 800944,
+      "age66": 760740,
+      "age67": 748090
+    },
+    {
+      "year": 2026,
+      "projected": true,
+      "age65": 821171,
+      "age66": 796059,
+      "age67": 755557
+    },
+    {
+      "year": 2027,
+      "projected": true,
+      "age65": 847068,
+      "age66": 815873,
+      "age67": 790143
+    },
+    {
+      "year": 2028,
+      "projected": true,
+      "age65": 864420,
+      "age66": 841742,
+      "age67": 809963
+    },
+    {
+      "year": 2029,
+      "projected": true,
+      "age65": 895114,
+      "age66": 859092,
+      "age67": 835751
+    },
+    {
+      "year": 2030,
+      "projected": true,
+      "age65": 953783,
+      "age66": 889690,
+      "age67": 853095
+    },
+    {
+      "year": 2031,
+      "projected": true,
+      "age65": 941963,
+      "age66": 948043,
+      "age67": 883560
+    },
+    {
+      "year": 2032,
+      "projected": true,
+      "age65": 944501,
+      "age66": 936427,
+      "age67": 941577
+    },
+    {
+      "year": 2033,
+      "projected": true,
+      "age65": 936589,
+      "age66": 939060,
+      "age67": 930172
+    },
+    {
+      "year": 2034,
+      "projected": true,
+      "age65": 933596,
+      "age66": 931325,
+      "age67": 932907
+    },
+    {
+      "year": 2035,
+      "projected": true,
+      "age65": 941853,
+      "age66": 928521,
+      "age67": 925422
+    },
+    {
+      "year": 2036,
+      "projected": true,
+      "age65": 919378,
+      "age66": 936813,
+      "age67": 922734
+    },
+    {
+      "year": 2037,
+      "projected": true,
+      "age65": 928921,
+      "age66": 914581,
+      "age67": 931073
+    },
+    {
+      "year": 2038,
+      "projected": true,
+      "age65": 921853,
+      "age66": 924154,
+      "age67": 909094
+    },
+    {
+      "year": 2039,
+      "projected": true,
+      "age65": 915167,
+      "age66": 917210,
+      "age67": 918698
+    },
+    {
+      "year": 2040,
+      "projected": true,
+      "age65": 922183,
+      "age66": 910658,
+      "age67": 911892
+    },
+    {
+      "year": 2041,
+      "projected": true,
+      "age65": 889934,
+      "age66": 917699,
+      "age67": 905469
+    },
+    {
+      "year": 2042,
+      "projected": true,
+      "age65": 853210,
+      "age66": 885711,
+      "age67": 912538
+    },
+    {
+      "year": 2043,
+      "projected": true,
+      "age65": 821635,
+      "age66": 849268,
+      "age67": 880835
+    },
+    {
+      "year": 2044,
+      "projected": true,
+      "age65": 799150,
+      "age66": 817941,
+      "age67": 844700
+    },
+    {
+      "year": 2045,
+      "projected": true,
+      "age65": 763516,
+      "age66": 795635,
+      "age67": 813637
+    },
+    {
+      "year": 2046,
+      "projected": true,
+      "age65": 744623,
+      "age66": 760261,
+      "age67": 791532
+    },
+    {
+      "year": 2047,
+      "projected": true,
+      "age65": 730372,
+      "age66": 741521,
+      "age67": 756442
+    },
+    {
+      "year": 2048,
+      "projected": true,
+      "age65": 729679,
+      "age66": 727413,
+      "age67": 737874
+    },
+    {
+      "year": 2049,
+      "projected": true,
+      "age65": 710403,
+      "age66": 726768,
+      "age67": 723910
+    },
+    {
+      "year": 2050,
+      "projected": true,
+      "age65": 702806,
+      "age66": 707645,
+      "age67": 723327
+    },
+    {
+      "year": 2051,
+      "projected": true,
+      "age65": 694712,
+      "age66": 700139,
+      "age67": 704369
+    },
+    {
+      "year": 2052,
+      "projected": true,
+      "age65": 680140,
+      "age66": 692132,
+      "age67": 696957
+    },
+    {
+      "year": 2053,
+      "projected": true,
+      "age65": 681869,
+      "age66": 677681,
+      "age67": 689053
+    },
+    {
+      "year": 2054,
+      "projected": true,
+      "age65": 699778,
+      "age66": 679456,
+      "age67": 674738
+    },
+    {
+      "year": 2055,
+      "projected": true,
+      "age65": 689564,
+      "age66": 697321,
+      "age67": 676552
+    },
+    {
+      "year": 2056,
+      "projected": true,
+      "age65": 696652,
+      "age66": 687209,
+      "age67": 694375
+    },
+    {
+      "year": 2057,
+      "projected": true,
+      "age65": 691035,
+      "age66": 694303,
+      "age67": 684369
+    },
+    {
+      "year": 2058,
+      "projected": true,
+      "age65": 699709,
+      "age66": 688764,
+      "age67": 691475
+    },
+    {
+      "year": 2059,
+      "projected": true,
+      "age65": 682638,
+      "age66": 697436,
+      "age67": 686013
+    },
+    {
+      "year": 2060,
+      "projected": true,
+      "age65": 680395,
+      "age66": 680488,
+      "age67": 694689
+    },
+    {
+      "year": 2061,
+      "projected": true,
+      "age65": 682846,
+      "age66": 678296,
+      "age67": 677873
+    },
+    {
+      "year": 2062,
+      "projected": true,
+      "age65": 693520,
+      "age66": 680781,
+      "age67": 675741
+    },
+    {
+      "year": 2063,
+      "projected": true,
+      "age65": 700825,
+      "age66": 691455,
+      "age67": 678262
+    },
+    {
+      "year": 2064,
+      "projected": true,
+      "age65": 711313,
+      "age66": 698775,
+      "age67": 688935
+    },
+    {
+      "year": 2065,
+      "projected": true,
+      "age65": 714821,
+      "age66": 709262,
+      "age67": 696270
+    },
+    {
+      "year": 2066,
+      "projected": true,
+      "age65": 727542,
+      "age66": 712809,
+      "age67": 706757
+    },
+    {
+      "year": 2067,
+      "projected": true,
+      "age65": 723392,
+      "age66": 725525,
+      "age67": 710340
+    },
+    {
+      "year": 2068,
+      "projected": true,
+      "age65": 723574,
+      "age66": 721440,
+      "age67": 723052
+    },
+    {
+      "year": 2069,
+      "projected": true,
+      "age65": 734886,
+      "age66": 721668,
+      "age67": 719039
+    },
+    {
+      "year": 2070,
+      "projected": true,
+      "age65": 752392,
+      "age66": 732984,
+      "age67": 719320
+    },
+    {
+      "year": 2071,
+      "projected": true,
+      "age65": 749937,
+      "age66": 750464,
+      "age67": 730630
+    },
+    {
+      "year": 2072,
+      "projected": true,
+      "age65": 755101,
+      "age66": 748059,
+      "age67": 748084
+    },
+    {
+      "year": 2073,
+      "projected": true,
+      "age65": 756004,
+      "age66": 753247,
+      "age67": 745733
+    },
+    {
+      "year": 2074,
+      "projected": true,
+      "age65": 759251,
+      "age66": 754189,
+      "age67": 750947
+    },
+    {
+      "year": 2075,
+      "projected": true,
+      "age65": 754794,
+      "age66": 757465,
+      "age67": 751929
+    },
+    {
+      "year": 2076,
+      "projected": true,
+      "age65": 747929,
+      "age66": 753059,
+      "age67": 755235
+    },
+    {
+      "year": 2077,
+      "projected": true,
+      "age65": 734281,
+      "age66": 746249,
+      "age67": 750883
+    },
+    {
+      "year": 2078,
+      "projected": true,
+      "age65": 726884,
+      "age66": 732682,
+      "age67": 744137
+    },
+    {
+      "year": 2079,
+      "projected": true,
+      "age65": 707005,
+      "age66": 725338,
+      "age67": 730654
+    },
+    {
+      "year": 2080,
+      "projected": true,
+      "age65": 701376,
+      "age66": 705557,
+      "age67": 723374
+    },
+    {
+      "year": 2081,
+      "projected": true,
+      "age65": 688433,
+      "age66": 699973,
+      "age67": 703696
+    },
+    {
+      "year": 2082,
+      "projected": true,
+      "age65": 678228,
+      "age66": 687099,
+      "age67": 698165
+    },
+    {
+      "year": 2083,
+      "projected": true,
+      "age65": 666158,
+      "age66": 676953,
+      "age67": 685367
+    },
+    {
+      "year": 2084,
+      "projected": true,
+      "age65": 648736,
+      "age66": 664942,
+      "age67": 675284
+    },
+    {
+      "year": 2085,
+      "projected": true,
+      "age65": 632038,
+      "age66": 647596,
+      "age67": 663339
+    },
+    {
+      "year": 2086,
+      "projected": true,
+      "age65": 617499,
+      "age66": 630971,
+      "age67": 646076
+    },
+    {
+      "year": 2087,
+      "projected": true,
+      "age65": 612915,
+      "age66": 616497,
+      "age67": 629535
+    },
+    {
+      "year": 2088,
+      "projected": true,
+      "age65": 605873,
+      "age66": 611951,
+      "age67": 615133
+    },
+    {
+      "year": 2089,
+      "projected": true,
+      "age65": 601192,
+      "age66": 604951,
+      "age67": 610630
+    },
+    {
+      "year": 2090,
+      "projected": true,
+      "age65": 601465,
+      "age66": 600306,
+      "age67": 603678
+    },
+    {
+      "year": 2091,
+      "projected": true,
+      "age65": 601400,
+      "age66": 600604,
+      "age67": 599074
+    },
+    {
+      "year": 2092,
+      "projected": true,
+      "age65": 601916,
+      "age66": 600562,
+      "age67": 599397
+    },
+    {
+      "year": 2093,
+      "projected": true,
+      "age65": 603020,
+      "age66": 601101,
+      "age67": 599383
+    },
+    {
+      "year": 2094,
+      "projected": true,
+      "age65": 604572,
+      "age66": 602225,
+      "age67": 599945
+    },
+    {
+      "year": 2095,
+      "projected": true,
+      "age65": 606563,
+      "age66": 603797,
+      "age67": 601093
+    },
+    {
+      "year": 2096,
+      "projected": true,
+      "age65": 608889,
+      "age66": 605805,
+      "age67": 602686
+    },
+    {
+      "year": 2097,
+      "projected": true,
+      "age65": 611469,
+      "age66": 608149,
+      "age67": 604715
+    },
+    {
+      "year": 2098,
+      "projected": true,
+      "age65": 614221,
+      "age66": 610746,
+      "age67": 607078
+    },
+    {
+      "year": 2099,
+      "projected": true,
+      "age65": 617049,
+      "age66": 613513,
+      "age67": 609693
+    },
+    {
+      "year": 2100,
+      "projected": true,
+      "age65": 619886,
+      "age66": 616356,
+      "age67": 612477
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Pensioni in Italia: spesa, finanziamento, beneficiari e demografia, con dati Eurostat trasmessi tramite ISTAT.">
+    <title>Pensioni — Come siamo messi?</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23164f36'/%3E%3Crect x='7' y='17' width='4' height='9' rx='1.5' fill='%23c9f06a'/%3E%3Crect x='14' y='11' width='4' height='15' rx='1.5' fill='%23c9f06a'/%3E%3Crect x='21' y='6' width='4' height='20' rx='1.5' fill='%23c9f06a'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="/styles.css?v=24">
+    <script type="module" src="/app.js?v=24"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#contenuto">Vai al contenuto</a>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Come siamo messi, torna alla home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>Come siamo messi?</span>
+      </a>
+      <nav aria-label="Navigazione principale" id="primary-nav">
+        <a href="/#conti">I conti</a>
+        <a href="/#temi">Argomenti</a>
+        <a href="/analisi.html">Analisi</a>
+        <a href="/pensioni.html" aria-current="page">Pensioni</a>
+        <a href="/#catalogo">Catalogo</a>
+        <a href="/#atlante">Atlante</a>
+      </nav>
+      <a class="source-link" href="https://bdap-opendata.rgs.mef.gov.it/content/api" target="_blank" rel="noreferrer">Fonte: MEF <span aria-hidden="true">↗</span></a>
+      <button type="button" class="nav-toggle" aria-label="Apri il menu" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span><span></span></button>
+    </header>
+
+    <main id="contenuto">
+      <section class="analysis-section" id="pensioni">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow"><span></span> Un tema, quattro domande</p>
+            <h2>Pensioni:<br>spesa, finanziamento, persone.</h2>
+          </div>
+          <p>Il bilancio dello Stato mostra solo una parte della spesa pensionistica. Qui usiamo Eurostat, dati trasmessi dall’Italia tramite ISTAT, per vedere il sistema nel suo complesso: quanto costa, da dove arrivano i soldi, chi riceve una pensione e chi si avvicina all’età pensionabile.</p>
+        </div>
+
+        <div class="analysis-toolbar">
+          <span>Leggi i valori</span>
+          <div class="view-switch value-switch" id="value-mode-switch" role="group" aria-label="Correggi i valori per l’inflazione">
+            <button type="button" class="active" data-value-mode="nominal" aria-pressed="true">Come pubblicato</button>
+            <button type="button" data-value-mode="real" aria-pressed="false">Rivalutato a oggi</button>
+          </div>
+        </div>
+
+        <div class="analysis-explorer" id="pensioni-esplora">
+          <div class="explorer-intro">
+            <div>
+              <p class="eyebrow"><span></span> Tocca a te</p>
+              <h3>Una domanda alla volta.</h3>
+            </div>
+            <p>Scegli una carta. Il tavolo cambia forma per raccontare quella risposta, senza sovrapporre grafici e definizioni.</p>
+          </div>
+          <div class="question-deck" id="pensions-deck" role="tablist" aria-label="Domande sulle pensioni"></div>
+          <article class="analysis-playground" id="pensions-playground" aria-live="polite">
+            <header class="playground-head">
+              <div><p class="analysis-number" id="pensions-playground-number"></p><h3 id="pensions-playground-title"></h3><p id="pensions-playground-lead"></p></div>
+              <div class="playground-controls" id="pensions-playground-controls"></div>
+            </header>
+            <div class="playground-stage" id="pensions-playground-stage"></div>
+            <div class="playground-readout" id="pensions-playground-readout"></div>
+            <footer class="playground-foot"><p id="pensions-playground-boundary"></p><p id="pensions-playground-source"></p></footer>
+          </article>
+        </div>
+
+        <p class="analysis-boundary">Per la quota di spesa previdenziale che compare nel bilancio dello Stato, vedi la scheda “Quanto pesano le pensioni?” nelle <a href="/analisi.html">Analisi</a>.</p>
+      </section>
+    </main>
+
+    <footer>
+      <a class="brand footer-brand" href="/"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
+      <p>Un progetto esplorativo costruito sui dati pubblici della Ragioneria Generale dello Stato.</p>
+      <a href="https://bdap-opendata.rgs.mef.gov.it/content/api" target="_blank" rel="noreferrer">API ufficiali BDAP ↗</a>
+    </footer>
+    <div class="toast" id="error-toast" role="alert" hidden>Non è stato possibile caricare i dati sulle pensioni.</div>
+  </body>
+</html>

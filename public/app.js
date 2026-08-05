@@ -9,6 +9,7 @@ const state = {
   accounts: null,
   analyses: null,
   households: null,
+  pensions: null,
   inflation: null,
   inflationIndex: null,
   inflationBaseYear: null,
@@ -21,6 +22,8 @@ const state = {
   driverMeasure: "finalSpending",
   explorerId: "budget",
   explorerSelections: {},
+  pensionSceneId: "spend",
+  pensionSelections: {},
   historyMeasure: "netBalance",
   accountDetail: null,
   accountChild: null,
@@ -100,6 +103,16 @@ const elements = {
   playgroundReadout: document.querySelector("#playground-readout"),
   playgroundBoundary: document.querySelector("#playground-boundary"),
   playgroundSource: document.querySelector("#playground-source"),
+  pensionsDeck: document.querySelector("#pensions-deck"),
+  pensionsPlayground: document.querySelector("#pensions-playground"),
+  pensionsPlaygroundNumber: document.querySelector("#pensions-playground-number"),
+  pensionsPlaygroundTitle: document.querySelector("#pensions-playground-title"),
+  pensionsPlaygroundLead: document.querySelector("#pensions-playground-lead"),
+  pensionsPlaygroundControls: document.querySelector("#pensions-playground-controls"),
+  pensionsPlaygroundStage: document.querySelector("#pensions-playground-stage"),
+  pensionsPlaygroundReadout: document.querySelector("#pensions-playground-readout"),
+  pensionsPlaygroundBoundary: document.querySelector("#pensions-playground-boundary"),
+  pensionsPlaygroundSource: document.querySelector("#pensions-playground-source"),
   error: document.querySelector("#error-toast")
 };
 
@@ -742,7 +755,7 @@ function analysisLineMarkup(series, valueForRow, selectedYear, { title, titleId 
   return `<title id="${titleId}">${escapeHtml(title)}, ${data[0].year}–${data.at(-1).year}</title><line class="analysis-zero" x1="${margin.left}" y1="${baseline}" x2="${width - margin.right}" y2="${baseline}"></line><text class="analysis-axis" x="${margin.left}" y="${baseline - 6}">0</text><path class="analysis-area" d="${area}"></path><polyline class="analysis-line" points="${points}"></polyline>${markers}<text class="analysis-axis" x="${margin.left}" y="${height - 9}">${data[0].year}</text><text class="analysis-axis" x="${width - margin.right}" y="${height - 9}" text-anchor="end">${data.at(-1).year}</text>`;
 }
 
-function householdsLineMarkup(points, selectedYear, { title, titleId, formatValue }) {
+function householdsLineMarkup(points, selectedYear, { title, titleId, formatValue, breakLabel = ", interruzione di serie segnalata" }) {
   if (!points.length) return `<title id="${titleId}">${escapeHtml(title)}: dati non disponibili</title><text class="detail-axis-label" x="310" y="130" text-anchor="middle">Dati non disponibili</text>`;
   const width = 620;
   const height = 260;
@@ -771,7 +784,7 @@ function householdsLineMarkup(points, selectedYear, { title, titleId, formatValu
     : "").join("");
   const selectedIndex = Math.max(0, points.findIndex(item => item.year === selectedYear));
   const selected = points[selectedIndex];
-  const markers = points.map((item, index) => `<g class="analysis-time-point${index === selectedIndex ? " selected" : ""}" role="button" tabindex="0" data-stage-key="focus" data-stage-value="${item.year}" aria-label="${item.year}: ${escapeHtml(formatValue(item.value))}${item.flag ? ", interruzione di serie segnalata" : ""}"><circle class="analysis-hit" cx="${x(index)}" cy="${y(item.value)}" r="14"></circle><circle class="detail-dot" cx="${x(index)}" cy="${y(item.value)}" r="${index === selectedIndex ? 6 : 3}"></circle><title>${item.year}: ${escapeHtml(formatValue(item.value))}</title></g>`).join("");
+  const markers = points.map((item, index) => `<g class="analysis-time-point${index === selectedIndex ? " selected" : ""}" role="button" tabindex="0" data-stage-key="focus" data-stage-value="${item.year}" aria-label="${item.year}: ${escapeHtml(formatValue(item.value))}${item.flag ? breakLabel : ""}"><circle class="analysis-hit" cx="${x(index)}" cy="${y(item.value)}" r="14"></circle><circle class="detail-dot" cx="${x(index)}" cy="${y(item.value)}" r="${index === selectedIndex ? 6 : 3}"></circle><title>${item.year}: ${escapeHtml(formatValue(item.value))}</title></g>`).join("");
   return `
     <title id="${titleId}">${escapeHtml(title)} dal ${points[0].year} al ${points.at(-1).year}</title>
     ${grid}${breakMarks}<polyline class="detail-line" points="${linePoints}"></polyline>
@@ -1357,6 +1370,182 @@ function renderExplorer() {
   elements.playgroundSource.innerHTML = view.source;
 }
 
+const pensionScenes = [
+  { id: "spend", short: "Quanto spendiamo", title: "Quanto spende l’Italia in pensioni?", lead: "La spesa pensionistica complessiva rilevata da Eurostat, non solo la quota che compare nel bilancio dello Stato." },
+  { id: "funding", short: "Come si finanzia", title: "Da dove arrivano i soldi delle pensioni?", lead: "Contributi di lavoratori e datori di lavoro, fiscalità generale e altre entrate: il finanziamento è comune a tutta la protezione sociale, non solo alle pensioni." },
+  { id: "pensioners", short: "Chi le riceve", title: "Quante persone ricevono una pensione?", lead: "Beneficiari per tipo di prestazione, a confronto con la popolazione in età pensionabile." },
+  { id: "retirement", short: "Chi si avvicina", title: "Quante persone si avvicinano alla pensione?", lead: "Le coorti che raggiungono l’età pensionabile, osservate e previste da Eurostat." }
+];
+
+function pensionSelection(id, defaults) {
+  state.pensionSelections[id] = { ...defaults, ...(state.pensionSelections[id] ?? {}) };
+  return state.pensionSelections[id];
+}
+
+function formatPersonCount(value) {
+  return Number.isFinite(value) ? numberFormatter.format(Math.round(value)) : "—";
+}
+
+function pensionValueModeNote() {
+  return state.valueMode === "real" ? `euro rivalutati a oggi (${state.inflationBaseYear}), corretti per l’inflazione` : "euro come pubblicati da Eurostat, senza rivalutazione";
+}
+
+function pensionDatasetSource(id, { via = "Eurostat" } = {}) {
+  const dataset = state.pensions.source.datasets.find(item => item.id === id);
+  return dataset
+    ? `Fonte: ${via}, dati trasmessi dall’Italia tramite ISTAT · <a href="${escapeHtml(dataset.apiUrl)}" target="_blank" rel="noreferrer">apri la serie ↗</a>`
+    : `Fonte: ${via}, dati trasmessi dall’Italia tramite ISTAT.`;
+}
+
+function renderPensionSpendScene() {
+  const data = state.pensions;
+  const selection = pensionSelection("spend", { focus: null });
+  const points = data.expenditure
+    .filter(row => row.total != null)
+    .map(row => {
+      const factor = inflationFactor(row.year);
+      return {
+        year: row.year,
+        value: row.total * factor,
+        oldAge: row.oldAge != null ? row.oldAge * factor : null,
+        flag: null
+      };
+    });
+  const latest = points.at(-1);
+  const first = points[0];
+  const selectedYear = Number(selection.focus) || latest.year;
+  const selected = points.find(item => item.year === selectedYear) ?? latest;
+  const delta = selected.value - first.value;
+  const oldAgeShare = selected.oldAge != null ? (selected.oldAge / selected.value) * 100 : null;
+  return {
+    controls: "",
+    stage: `<svg class="households-chart" viewBox="0 0 620 260" role="img" aria-label="Spesa pensionistica dal ${first.year} al ${latest.year}">${householdsLineMarkup(points, selectedYear, {
+      title: "Spesa pensionistica",
+      titleId: "pension-spend-chart-title",
+      formatValue: value => formatCompactMoney(value)
+    })}</svg>`,
+    readout: metric(`${selected.year}`, formatCompactMoney(selected.value), "spesa pensionistica totale (ESSPROS)")
+      + metric("Quota vecchiaia", oldAgeShare != null ? `${decimalFormatter.format(oldAgeShare)}%` : "—", "il resto è superstiti e invalidità")
+      + metric(`Dal ${first.year} al ${selected.year}`, formatCompactMoney(delta, { signed: true }), pensionValueModeNote()),
+    boundary: "Include tutte le prestazioni pensionistiche italiane rilevate da Eurostat (INPS e altri enti), non solo la quota che compare nel bilancio dello Stato: per quella, vedi la scheda “Quanto pesano le pensioni?” nelle Analisi.",
+    source: pensionDatasetSource("expenditureTotal", { via: "Eurostat (ESSPROS)" })
+  };
+}
+
+function renderPensionFundingScene() {
+  const data = state.pensions;
+  const rows = data.receipts.filter(row => row.total != null);
+  const latest = rows.at(-1);
+  const selection = pensionSelection("funding", { year: String(latest.year), slice: "contributions" });
+  const row = rows.find(item => item.year === Number(selection.year)) ?? latest;
+  const factor = inflationFactor(row.year);
+  const items = [
+    { key: "contributions", label: "Contributi sociali di lavoratori e datori di lavoro", short: "Contributi", value: row.contributions * factor },
+    { key: "generalGovernment", label: "Fiscalità generale (trasferimenti dello Stato)", short: "Fiscalità generale", value: row.generalGovernment * factor },
+    { key: "other", label: "Altre entrate (proprietà e altro)", short: "Altro", value: row.other * factor }
+  ];
+  const total = row.total * factor;
+  const selected = items.find(item => item.key === selection.slice) ?? items[0];
+  const accountRow = state.displaySeries.find(item => item.year === row.year);
+  const missionAmount = accountRow ? missionValue(accountRow, "025") : null;
+  return {
+    controls: controlSelect("year", "Anno", [...rows].reverse().map(item => item.year), row.year),
+    stage: stackMarkup(items, total, selected.key, "slice"),
+    readout: metric(`${row.year}`, formatCompactMoney(total), "entrate totali della protezione sociale, non solo pensioni")
+      + metric(selected.short, formatCompactMoney(selected.value), `${decimalFormatter.format(selected.value / total * 100)}% del totale`)
+      + metric("Bilancio dello Stato", missionAmount ? formatCompactMoney(missionAmount) : "—", "missione “Politiche previdenziali”: parte della fiscalità generale qui sopra, non un importo separato"),
+    boundary: "Le entrate mostrate coprono l’intera protezione sociale (pensioni, sanità, disoccupazione, famiglia…), non le sole pensioni: il finanziamento è comune, non tracciabile prestazione per prestazione. La fiscalità generale qui sopra include, ma non coincide con, la missione “Politiche previdenziali” del bilancio dello Stato: quest’ultima è una posta del bilancio statale, la prima è l’intero trasferimento ricevuto dal sistema di protezione sociale.",
+    source: pensionDatasetSource("receiptsTotal", { via: "Eurostat (ESSPROS)" })
+  };
+}
+
+function renderPensionersScene() {
+  const data = state.pensions;
+  const selection = pensionSelection("pensioners", { focus: null });
+  const points = data.beneficiaries
+    .filter(row => row.oldAge != null)
+    .map(row => ({
+      year: row.year,
+      value: (row.oldAge ?? 0) + (row.survivors ?? 0) + (row.disability ?? 0),
+      oldAge: row.oldAge,
+      flag: null
+    }));
+  const latest = points.at(-1);
+  const first = points[0];
+  const selectedYear = Number(selection.focus) || latest.year;
+  const selected = points.find(item => item.year === selectedYear) ?? latest;
+  const population65 = data.cohorts.find(item => item.year === selected.year && !item.projected)?.age65 ?? null;
+  return {
+    controls: "",
+    stage: `<svg class="households-chart" viewBox="0 0 620 260" role="img" aria-label="Beneficiari di pensione dal ${first.year} al ${latest.year}">${householdsLineMarkup(points, selectedYear, {
+      title: "Beneficiari di pensione",
+      titleId: "pensioners-chart-title",
+      formatValue: value => numberFormatter.format(Math.round(value))
+    })}</svg>`,
+    readout: metric(`${selected.year}`, formatPersonCount(selected.value), "pensioni per vecchiaia, superstiti e invalidità")
+      + metric("Di cui vecchiaia", formatPersonCount(selected.oldAge), "la componente più numerosa")
+      + metric("Popolazione 65+", population65 != null ? formatPersonCount(population65) : "—", "non coincide con i beneficiari: si può andare in pensione prima o dopo i 65 anni"),
+    boundary: "I beneficiari sono conteggiati per tipo di prestazione, non per persona: chi riceve più pensioni (per esempio vecchiaia e superstiti insieme) può comparire in più conteggi. Il confronto con la popolazione 65+ è solo illustrativo: l’età pensionabile effettiva varia in base alla storia contributiva.",
+    source: pensionDatasetSource("beneficiariesOldAge")
+  };
+}
+
+function renderRetirementWaveScene() {
+  const data = state.pensions;
+  const selection = pensionSelection("retirement", { age: "67", focus: null });
+  const ageKey = `age${selection.age}`;
+  const lastObserved = data.coverage.cohortLatestObservedYear;
+  const windowStart = lastObserved - 14;
+  const windowEnd = Math.min(data.coverage.cohortLatestProjectedYear, lastObserved + 10);
+  const points = data.cohorts
+    .filter(row => row.year >= windowStart && row.year <= windowEnd && row[ageKey] != null)
+    .map(row => ({ year: row.year, value: row[ageKey], flag: row.projected && row.year === lastObserved + 1 ? "b" : null }));
+  const latest = points.at(-1);
+  const first = points[0];
+  const selectedYear = Number(selection.focus) || latest.year;
+  const selected = points.find(item => item.year === selectedYear) ?? latest;
+  const isProjected = selected.year > lastObserved;
+  return {
+    controls: controlSelect("age", "Età", [{ value: "65", label: "65 anni" }, { value: "66", label: "66 anni" }, { value: "67", label: "67 anni" }], selection.age),
+    stage: `<svg class="households-chart" viewBox="0 0 620 260" role="img" aria-label="Persone che compiono ${escapeHtml(selection.age)} anni dal ${first.year} al ${latest.year}">${householdsLineMarkup(points, selectedYear, {
+      title: `Persone che compiono ${selection.age} anni`,
+      titleId: "retirement-chart-title",
+      formatValue: value => numberFormatter.format(Math.round(value)),
+      breakLabel: ", da qui in poi previsione Eurostat"
+    })}</svg>`,
+    readout: metric(`${selected.year}`, formatPersonCount(selected.value), isProjected ? "previsione Eurostat (scenario base)" : "dato osservato")
+      + metric("Ultimo anno osservato", String(lastObserved), "da qui in poi: previsione, non dato rilevato")
+      + metric(`Dal ${first.year} al ${latest.year}`, `${formatPersonCount(first.value)} → ${formatPersonCount(latest.value)}`, "andamento della coorte, non della spesa pensionistica"),
+    boundary: `L’età pensionabile effettiva non è un singolo numero: dipende dalla storia contributiva. Questa scheda mostra quante persone compiono ${escapeHtml(selection.age)} anni ogni anno, come indicazione approssimativa di chi si avvicina alla pensione — non una previsione di quante pensioni verranno effettivamente liquidate. Gli anni dopo il ${lastObserved} sono la previsione di popolazione di Eurostat (scenario base), non un dato osservato né una stima del portale.`,
+    source: pensionDatasetSource(`projection${selection.age}`, { via: "Eurostat (EUROPOP)" })
+  };
+}
+
+function renderPensionsExplorer() {
+  if (!elements.pensionsDeck || !state.pensions) return;
+  const scene = pensionScenes.find(item => item.id === state.pensionSceneId) ?? pensionScenes[0];
+  if (!elements.pensionsDeck.children.length) {
+    elements.pensionsDeck.innerHTML = pensionScenes.map(item => `<button class="question-card" type="button" role="tab" aria-controls="pensions-playground" aria-selected="${item.id === scene.id}" data-pension-scene-id="${item.id}"><b>${escapeHtml(item.short)}</b></button>`).join("");
+  } else {
+    elements.pensionsDeck.querySelectorAll("[data-pension-scene-id]").forEach(button => button.setAttribute("aria-selected", String(button.dataset.pensionSceneId === scene.id)));
+  }
+  const renderers = {
+    spend: renderPensionSpendScene,
+    funding: renderPensionFundingScene,
+    pensioners: renderPensionersScene,
+    retirement: renderRetirementWaveScene
+  };
+  const view = renderers[scene.id]();
+  elements.pensionsPlaygroundNumber.textContent = "Analisi interattiva";
+  elements.pensionsPlaygroundTitle.textContent = view.title ?? scene.title;
+  elements.pensionsPlaygroundLead.textContent = view.lead ?? scene.lead;
+  elements.pensionsPlaygroundControls.innerHTML = view.controls;
+  elements.pensionsPlaygroundStage.innerHTML = view.stage;
+  elements.pensionsPlaygroundReadout.innerHTML = view.readout;
+  elements.pensionsPlaygroundBoundary.textContent = view.boundary;
+  elements.pensionsPlaygroundSource.innerHTML = view.source;
+}
+
 function renderInflationNote() {
   if (elements.valueModeSwitch) {
     elements.valueModeSwitch.querySelectorAll("[data-value-mode]").forEach(button => {
@@ -1615,6 +1804,7 @@ function bindEvents() {
       renderDriverPanel();
       renderExplorer();
     }
+    if (elements.pensionsDeck) renderPensionsExplorer();
   });
   if (elements.accountSankey) {
     elements.sankeyBack.addEventListener("click", closeAccountDetail);
@@ -1715,6 +1905,41 @@ function bindEvents() {
     };
     elements.playgroundStage.addEventListener("click", selectStageTarget);
     elements.playgroundStage.addEventListener("keydown", selectStageTarget);
+  }
+  if (elements.pensionsDeck) {
+    elements.pensionsDeck.addEventListener("click", event => {
+      const button = event.target.closest("[data-pension-scene-id]");
+      if (!button) return;
+      state.pensionSceneId = button.dataset.pensionSceneId;
+      const url = new URL(window.location.href);
+      url.searchParams.set("scene", state.pensionSceneId);
+      window.history.replaceState(null, "", url);
+      renderPensionsExplorer();
+      elements.pensionsPlayground.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+    const changePensionControl = event => {
+      const control = event.target.closest("[data-control]");
+      if (!control) return;
+      const selection = state.pensionSelections[state.pensionSceneId] ?? {};
+      selection[control.dataset.control] = control.value;
+      if (state.pensionSceneId === "funding" && control.dataset.control === "year") delete selection.slice;
+      if (state.pensionSceneId === "retirement" && control.dataset.control === "age") delete selection.focus;
+      state.pensionSelections[state.pensionSceneId] = selection;
+      renderPensionsExplorer();
+    };
+    elements.pensionsPlaygroundControls.addEventListener("input", changePensionControl);
+    elements.pensionsPlaygroundControls.addEventListener("change", changePensionControl);
+    const selectPensionStageTarget = event => {
+      const target = event.target.closest("[data-stage-key]");
+      if (!target || (event.type === "keydown" && !["Enter", " "].includes(event.key))) return;
+      if (event.type === "keydown") event.preventDefault();
+      const selection = state.pensionSelections[state.pensionSceneId] ?? {};
+      selection[target.dataset.stageKey] = target.dataset.stageValue;
+      state.pensionSelections[state.pensionSceneId] = selection;
+      renderPensionsExplorer();
+    };
+    elements.pensionsPlaygroundStage.addEventListener("click", selectPensionStageTarget);
+    elements.pensionsPlaygroundStage.addEventListener("keydown", selectPensionStageTarget);
   }
   if (elements.grid) {
     elements.form.addEventListener("input", readFilters);
@@ -1819,9 +2044,30 @@ async function initializeAnalysis() {
   if (requestedAnalysis) requestAnimationFrame(() => elements.analysisPlayground.scrollIntoView({ block: "center" }));
 }
 
+async function initializePensions() {
+  const [accounts, inflation, pensions] = await Promise.all([
+    fetchJson("/data/state-account.json"),
+    fetchJson("/data/inflation.json"),
+    fetchJson("/data/pensions.json")
+  ]);
+  state.accounts = accounts;
+  state.inflation = inflation;
+  state.pensions = pensions;
+  state.inflationIndex = inflation.index;
+  state.inflationBaseYear = accounts.coverage.latestActualYear;
+  rebuildDisplaySeries();
+  const requestedScene = new URLSearchParams(window.location.search).get("scene");
+  if (pensionScenes.some(item => item.id === requestedScene)) state.pensionSceneId = requestedScene;
+  renderInflationNote();
+  bindEvents();
+  renderPensionsExplorer();
+  if (requestedScene) requestAnimationFrame(() => elements.pensionsPlayground.scrollIntoView({ block: "center" }));
+}
+
 async function initialize() {
   try {
-    if (elements.analysisDeck) await initializeAnalysis();
+    if (elements.pensionsDeck) await initializePensions();
+    else if (elements.analysisDeck) await initializeAnalysis();
     else await initializeHome();
   } catch (error) {
     console.error(error);
