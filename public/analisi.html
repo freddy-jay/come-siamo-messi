@@ -6,8 +6,8 @@
     <meta name="description" content="Domande sui conti pubblici italiani, una alla volta: grafici interattivi costruiti sui dati MEF, Eurostat e ISTAT.">
     <title>Analisi — Come siamo messi?</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23164f36'/%3E%3Crect x='7' y='17' width='4' height='9' rx='1.5' fill='%23c9f06a'/%3E%3Crect x='14' y='11' width='4' height='15' rx='1.5' fill='%23c9f06a'/%3E%3Crect x='21' y='6' width='4' height='20' rx='1.5' fill='%23c9f06a'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="/styles.css?v=44">
-    <script type="module" src="/app.js?v=44"></script>
+    <link rel="stylesheet" href="/styles.css?v=45">
+    <script type="module" src="/app.js?v=45"></script>
   </head>
   <body>
     <a class="skip-link" href="#contenuto">Vai al contenuto</a>
@@ -34,7 +34,7 @@
             <p class="eyebrow"><span></span> Le prime risposte</p>
             <h2>Dove sono finiti<br>i soldi in più?</h2>
           </div>
-          <p>Non basta sapere che il totale è salito o sceso: qui vediamo quali voci lo hanno spinto, con un mazzo di domande da esplorare una alla volta.</p>
+          <p>Sapere che la spesa è salita o scesa non basta: qui vedi quali voci l’hanno fatta muovere, una domanda alla volta.</p>
         </div>
 
         <div class="analysis-toolbar">
@@ -50,7 +50,7 @@
             <div>
               <p class="analysis-number">Variazione annuale</p>
               <h3 id="driver-title">Dove sono finiti i soldi in più (o in meno)?</h3>
-              <p id="driver-explanation">Le voci sono ordinate per contributo assoluto al cambiamento.</p>
+              <p id="driver-explanation">Le voci che hanno pesato di più stanno in cima.</p>
             </div>
             <div class="analysis-controls">
               <label for="analysis-year"><span>Anno</span><select id="analysis-year"></select></label>
@@ -60,7 +60,7 @@
           </div>
           <div class="driver-summary" id="driver-summary" aria-live="polite"></div>
           <ol class="driver-list" id="driver-list"></ol>
-          <p class="analysis-boundary">Una variazione grande segnala dove guardare: da sola non dimostra spreco, efficienza o una scelta politica specifica. Per confrontare anni lontani a parità di potere d’acquisto, usa “Rivalutato a oggi” qui sopra.</p>
+          <p class="analysis-boundary">Una variazione grande dice solo dove guardare: da sola non dimostra né uno spreco né una scelta politica. Per confrontare anni lontani ad armi pari, attiva “Rivalutato a oggi” qui sopra.</p>
         </article>
 
         <p class="analysis-provenance" id="analysis-provenance"></p>
@@ -71,7 +71,7 @@
               <p class="eyebrow"><span></span> Tocca a te</p>
               <h3>Una domanda alla volta.</h3>
             </div>
-            <p>Scegli una carta. Il tavolo cambia forma per raccontare quella risposta, senza sovrapporre grafici e definizioni.</p>
+            <p>Scegli una domanda: il grafico e i numeri qui sotto cambiano per risponderti.</p>
           </div>
           <div class="question-deck" id="analysis-deck" role="tablist" aria-label="Domande sui dati pubblici"></div>
           <article class="analysis-playground" id="analysis-playground" aria-live="polite">

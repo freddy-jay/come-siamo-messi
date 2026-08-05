@@ -6,8 +6,8 @@
     <meta name="description" content="Esplora e collega i dati pubblici del MEF per capire i conti dello Stato.">
     <title>Come siamo messi? — I conti pubblici, leggibili</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23164f36'/%3E%3Crect x='7' y='17' width='4' height='9' rx='1.5' fill='%23c9f06a'/%3E%3Crect x='14' y='11' width='4' height='15' rx='1.5' fill='%23c9f06a'/%3E%3Crect x='21' y='6' width='4' height='20' rx='1.5' fill='%23c9f06a'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="/styles.css?v=44">
-    <script type="module" src="/app.js?v=44"></script>
+    <link rel="stylesheet" href="/styles.css?v=45">
+    <script type="module" src="/app.js?v=45"></script>
   </head>
   <body>
     <a class="skip-link" href="#contenuto">Vai al contenuto</a>
@@ -32,7 +32,7 @@
         <div class="hero-copy">
           <p class="eyebrow"><span></span> I dati del MEF, spiegati</p>
           <h1>Segui il denaro<br><em>pubblico.</em></h1>
-          <p class="hero-intro">Quanto entra, quanto viene speso e che cosa rimane da finanziare? Partiamo dal conto complessivo dello Stato, poi apriamo ogni numero fino ai dati originali.</p>
+          <p class="hero-intro">Quanti soldi entrano nelle casse dello Stato? Dove vanno a finire? E quanto ne manca? Qui lo vedi con i numeri ufficiali, spiegati passo passo.</p>
         </div>
       </section>
 
@@ -46,7 +46,7 @@
                 <button type="button" class="active" data-value-mode="nominal" aria-pressed="true">Come pubblicato</button>
                 <button type="button" data-value-mode="real" aria-pressed="false">Rivalutato a oggi</button>
               </div>
-              <span class="sankey-hint">Clicca un flusso · miliardi di euro</span>
+              <span class="sankey-hint">Tocca un flusso per aprirlo · miliardi di euro</span>
               <button id="sankey-back" type="button" hidden>← Indietro</button>
             </div>
           </div>
@@ -55,7 +55,7 @@
             <div class="inflation-note-copy">
               <p class="eyebrow"><span></span> Un numero, due letture</p>
               <h3>100 euro di ieri non sono 100 euro di oggi.</h3>
-              <p>I prezzi salgono nel tempo: un euro del 2003 comprava più cose di un euro di oggi. “Come pubblicato” mostra il dato del MEF, l’anno in cui è stato registrato. “Rivalutato a oggi” lo ricalcola con l’indice ISTAT dei prezzi al consumo, così anni lontani si confrontano a parità di potere d’acquisto.</p>
+              <p>Con gli anni i prezzi salgono, quindi con gli stessi euro si comprano meno cose. “Come pubblicato” mostra le cifre così come il MEF le ha registrate all’epoca. “Rivalutato a oggi” le traduce in euro di oggi con l’indice ISTAT dei prezzi: così puoi confrontare anni lontani senza farti ingannare dall’inflazione.</p>
               <p class="inflation-note-source" id="inflation-source"></p>
             </div>
             <div class="inflation-note-demo" id="inflation-example" aria-label="Esempio di rivalutazione monetaria"></div>
@@ -81,7 +81,7 @@
         </div>
 
         <div class="account-source-note">
-          <p><b>In breve.</b> La larghezza rappresenta gli importi. “Da finanziare” è la distanza tra entrate e spese: non è una tassa e non coincide automaticamente con nuovo debito. Con “Rivalutato a oggi” attivo, gli anni passati sono ricalcolati ai prezzi più recenti: la fonte MEF resta “come pubblicato”.</p>
+          <p><b>In breve.</b> Più una striscia è larga, più soldi passano di lì. “Da finanziare” è la differenza tra quello che entra e quello che esce: non è una tassa in più e non diventa automaticamente nuovo debito. Con “Rivalutato a oggi” attivo, gli anni passati sono tradotti in euro di oggi; il dato originale del MEF resta quello “come pubblicato”.</p>
           <div id="account-source-links"></div>
         </div>
       </section>
@@ -92,7 +92,7 @@
             <p class="eyebrow"><span></span> Cosa guardare</p>
             <h2>Quali movimenti<br>meritano attenzione?</h2>
           </div>
-          <p id="home-anomalies-lead">Un radar segnala i cambiamenti lontani dalla storia della stessa voce.</p>
+          <p id="home-anomalies-lead">Qui mettiamo in evidenza le voci che quest’anno sono cambiate molto più del loro solito.</p>
         </div>
         <article class="analysis-playground" id="home-anomalies-playground" aria-live="polite">
           <header class="playground-head">
@@ -134,7 +134,7 @@
               <span><b id="theme-count">—</b> temi</span>
             </div>
           </div>
-          <p>Ogni scheda conserva descrizione, tema, periodo, formato e collegamento alla risorsa ufficiale. Le categorie di contenuto sono una nostra lettura dichiarata dei metadati MEF.</p>
+          <p>Per ogni dataset trovi descrizione, tema, periodo, formato e il collegamento alla fonte ufficiale. Le etichette di contenuto le aggiungiamo noi, e lo diciamo chiaramente.</p>
         </div>
 
         <div class="theme-strip" id="theme-strip" aria-label="Principali temi del catalogo"></div>
@@ -192,7 +192,7 @@
             <p class="eyebrow"><span></span> Dentro i file</p>
             <h2>Dieci sistemi,<br>campo per campo.</h2>
           </div>
-          <p id="atlas-method">Le schede non si fermano ai titoli: descrivono grana, dimensioni, misure, chiavi e limiti osservati nei CSV rappresentativi.</p>
+          <p id="atlas-method">Per i dieci sistemi di dati principali spieghiamo che cosa c’è davvero nei file: quali colonne contengono, che cosa misurano e quali limiti hanno.</p>
         </div>
         <div class="atlas-grid" id="atlas-grid"></div>
       </section>
@@ -203,7 +203,7 @@
             <p class="eyebrow"><span></span> Incroci possibili</p>
             <h2>Un dataset dice un fatto.<br>Più dataset raccontano una storia.</h2>
           </div>
-          <p>Queste sono le prime connessioni analitiche rese possibili dalle chiavi e dalle serie presenti nel catalogo. Sono ipotesi di lavoro, non conclusioni.</p>
+          <p>Alcune domande trovano risposta solo incrociando più dataset. Queste sono le prime piste che i dati permettono di seguire: idee di lavoro, non conclusioni.</p>
         </div>
         <div class="connection-board">
           <article class="connection-card featured">
@@ -241,7 +241,7 @@
             <p class="eyebrow"><span></span> Confini dell’analisi</p>
             <h2>Quali domande reggono i dati?</h2>
           </div>
-          <p>BDAP resta la fonte primaria: un vincolo utile che impedisce di promettere risposte che i dati non contengono. Quando serve, alcune domande usano comunque una fonte esterna dichiarata — mai in silenzio. La matrice sarà raffinata man mano che verifichiamo campi e serie.</p>
+          <p>Partiamo sempre dai dati ufficiali BDAP: se una risposta non è nei dati, non la promettiamo. Quando serve una fonte esterna (ISTAT, Eurostat) lo scriviamo sempre. Questa tabella dice a quali domande possiamo rispondere, e come.</p>
         </div>
         <div class="coverage-table" role="table" aria-label="Copertura delle domande del progetto">
           <div class="coverage-row coverage-head" role="row"><span>Domanda</span><span>Copertura</span><span>Come</span></div>
@@ -259,7 +259,7 @@
         <div class="method-grid">
           <h2>Una fonte primaria.<br>Ogni eccezione dichiarata.</h2>
           <div class="method-copy">
-            <p>Il catalogo è una fotografia riproducibile delle API CKAN pubblicate da BDAP. Titoli, descrizioni, date, tag e risorse arrivano dal MEF; le etichette “contenuto” e “copertura” sono inferenze del portale e restano distinguibili dai metadati originali. Due schede usano dati ISTAT ed Eurostat non presenti in BDAP: sempre citati a parte, mai mescolati in silenzio.</p>
+            <p>Il catalogo è una copia fedele e verificabile di ciò che il MEF pubblica su BDAP. Titoli, descrizioni, date e collegamenti arrivano dal MEF; le etichette “contenuto” e “copertura” le aggiungiamo noi, e restano sempre riconoscibili. Alcune schede usano dati ISTAT ed Eurostat che non stanno in BDAP: li citiamo sempre a parte, mai in silenzio.</p>
             <dl>
               <div><dt>Ultimo aggiornamento locale</dt><dd id="retrieved-at">—</dd></div>
               <div><dt>Licenza dichiarata</dt><dd id="license">—</dd></div>

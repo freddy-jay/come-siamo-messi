@@ -159,7 +159,9 @@ function scrollChartToLatest(container) {
     const containerBox = container.getBoundingClientRect();
     const targetBox = selected.getBoundingClientRect();
     const alreadyVisible = targetBox.left >= containerBox.left - 1 && targetBox.right <= containerBox.right + 1;
-    if (!alreadyVisible) selected.scrollIntoView({ inline: "center", block: "nearest" });
+    // Solo scroll orizzontale del contenitore: scrollIntoView sposterebbe anche la pagina
+    // in verticale, facendola saltare fino al grafico appena aperta.
+    if (!alreadyVisible) container.scrollLeft += targetBox.left + targetBox.width / 2 - (containerBox.left + containerBox.width / 2);
   });
 }
 
@@ -176,6 +178,7 @@ function bindChartScrub(container) {
     let nearest = null;
     let nearestDistance = Infinity;
     for (const marker of container.querySelectorAll(CHART_MARKER_SELECTOR)) {
+      if (!(marker instanceof SVGElement)) continue;
       const box = marker.getBoundingClientRect();
       const distance = Math.abs(box.left + box.width / 2 - clientX);
       if (distance < nearestDistance) {
@@ -199,7 +202,11 @@ function bindChartScrub(container) {
     lastMarker = null;
   };
   container.addEventListener("pointerdown", event => {
-    if (!event.target.closest(CHART_MARKER_SELECTOR)) return;
+    const origin = event.target.closest(CHART_MARKER_SELECTOR);
+    // Lo scrub "seleziona il più vicino in orizzontale" ha senso solo sui punti dei grafici
+    // temporali in SVG. I marcatori HTML (bolle, tasselli) sono bottoni veri e propri:
+    // qui il più vicino in orizzontale può essere un elemento diverso da quello toccato.
+    if (!origin || !(origin instanceof SVGElement)) return;
     selectNearest(event.clientX);
     document.addEventListener("pointermove", handleMove, { passive: false });
     document.addEventListener("pointerup", stop);
@@ -368,6 +375,10 @@ function shortLabel(value, maximum = 31) {
   return value.length <= maximum ? value : `${value.slice(0, maximum - 1).trim()}…`;
 }
 
+// Sotto questa soglia il sankey passa a una geometria compatta che sta tutta nello schermo,
+// invece di allargarsi oltre il bordo e costringere allo scroll orizzontale.
+const compactSankeyQuery = window.matchMedia("(max-width: 760px)");
+
 function expandedSankeyItems(items, selected, side) {
   const palettes = {
     taxRevenue: ["#1e6748", "#347b5c", "#4e8e70", "#69a187", "#88b6a0", "#a5c9b8"],
@@ -385,7 +396,7 @@ function expandedSankeyItems(items, selected, side) {
         id: item.id,
         childCode: detail.code,
         leafCode: child.code,
-        label: shortLabel(child.label, side === "destination" ? 47 : 31),
+        label: shortLabel(child.label, compactSankeyQuery.matches ? 18 : side === "destination" ? 47 : 31),
         fullLabel: child.label,
         value: child.value,
         color: palettes[item.id]?.[childIndex % palettes[item.id].length] ?? item.color,
@@ -396,7 +407,7 @@ function expandedSankeyItems(items, selected, side) {
       return {
         id: item.id,
         childCode: detail.code === "other" ? null : detail.code,
-        label: shortLabel(detail.label),
+        label: shortLabel(detail.label, compactSankeyQuery.matches ? 18 : 31),
         fullLabel: detail.label,
         value: detail.value,
         color: palettes[item.id]?.[index % palettes[item.id].length] ?? item.color,
@@ -428,9 +439,10 @@ function renderSankey() {
     ...(surplus ? [{ id: "surplus", label: "Avanzo", value: surplus, color: "#9ebc66" }] : [])
   ], selected, "destination");
   const maximumItems = Math.max(sourceItems.length, destinationItems.length);
+  const compact = compactSankeyQuery.matches;
   const laneGap = maximumItems > 14 ? 30 : maximumItems > 7 ? 24 : 27;
   const chartHeight = Math.max(540, 350 + (maximumItems - 1) * laneGap + 140);
-  const chartWidth = maximumItems > 14 ? 1250 : 1100;
+  const chartWidth = compact ? 620 : maximumItems > 14 ? 1250 : 1100;
   const layout = items => {
     const contentHeight = 350 + Math.max(0, items.length - 1) * laneGap;
     return spacedNodes(items, total, { start: (chartHeight - contentHeight) / 2, height: 350, gap: laneGap });
@@ -438,11 +450,14 @@ function renderSankey() {
   const sources = layout(sourceItems);
   const destinations = layout(destinationItems);
 
-  const leftX = 245;
-  const middleX = 522;
-  const middleWidth = 56;
-  const rightX = 862;
-  const nodeWidth = 18;
+  const leftX = compact ? 150 : 245;
+  const middleX = compact ? 294 : 522;
+  const middleWidth = compact ? 44 : 56;
+  const rightX = compact ? 452 : 862;
+  const nodeWidth = compact ? 14 : 18;
+  const centerX = middleX + middleWidth / 2;
+  const leftLabelX = compact ? 142 : 225;
+  const rightLabelX = compact ? 474 : 895;
   const centerY = (chartHeight - 350) / 2;
   const centerHeight = 350;
   let incomingY = centerY;
@@ -460,30 +475,31 @@ function renderSankey() {
   const sourceNodes = sources.map(node => `
     <g class="sankey-target${node.expanded ? " expanded" : ""}${node.leafCode === state.accountLeaf ? " selected" : ""}" role="button" tabindex="0" data-detail="${node.id}"${node.childCode ? ` data-child="${escapeHtml(node.childCode)}"` : ""}${node.leafCode ? ` data-leaf="${escapeHtml(node.leafCode)}"` : ""} aria-label="${node.expanded ? "Dettaglio" : "Apri"} ${escapeHtml(node.fullLabel ?? node.label)}">
       <rect class="node" x="${leftX}" y="${node.y}" width="${nodeWidth}" height="${Math.max(node.height, 2)}" fill="${node.color}"></rect>
-      <text class="node-label" x="225" y="${node.y + node.height / 2 - 3}" text-anchor="end">${escapeHtml(node.label)}</text>
-      <text class="node-value" x="225" y="${node.y + node.height / 2 + 15}" text-anchor="end">${escapeHtml(formatBillions(node.value))}</text>
+      <text class="node-label" x="${leftLabelX}" y="${node.y + node.height / 2 - 3}" text-anchor="end">${escapeHtml(node.label)}</text>
+      <text class="node-value" x="${leftLabelX}" y="${node.y + node.height / 2 + 15}" text-anchor="end">${escapeHtml(formatBillions(node.value))}</text>
     </g>
   `).join("");
   const destinationNodes = destinations.map(node => `
     <g class="sankey-target${node.expanded ? " expanded" : ""}${node.leafCode === state.accountLeaf ? " selected" : ""}" role="button" tabindex="0" data-detail="${node.id}"${node.childCode ? ` data-child="${escapeHtml(node.childCode)}"` : ""}${node.leafCode ? ` data-leaf="${escapeHtml(node.leafCode)}"` : ""} aria-label="${node.expanded ? "Dettaglio" : "Apri"} ${escapeHtml(node.fullLabel ?? node.label)}">
       <rect class="node" x="${rightX}" y="${node.y}" width="${nodeWidth}" height="${Math.max(node.height, 2)}" fill="${node.color}"></rect>
-      <text class="node-label" x="895" y="${node.y + node.height / 2 - 3}">${escapeHtml(node.label)}</text>
-      <text class="node-value" x="895" y="${node.y + node.height / 2 + 15}">${escapeHtml(formatBillions(node.value))}</text>
+      <text class="node-label" x="${rightLabelX}" y="${node.y + node.height / 2 - 3}">${escapeHtml(node.label)}</text>
+      <text class="node-value" x="${rightLabelX}" y="${node.y + node.height / 2 + 15}">${escapeHtml(formatBillions(node.value))}</text>
     </g>
   `).join("");
 
   elements.accountSankey.setAttribute("viewBox", `0 0 ${chartWidth} ${chartHeight}`);
-  elements.accountSankey.style.setProperty("--chart-width", `${chartWidth}px`);
+  elements.accountSankey.classList.toggle("sankey--compact", compact);
+  elements.accountSankey.style.setProperty("--chart-width", compact ? "100%" : `${chartWidth}px`);
   elements.accountSankey.innerHTML = `
     <title id="sankey-title">Flusso dalle entrate alle spese dello Stato nel ${selected.year}</title>
-    <text class="column-label" x="245" y="38" text-anchor="middle">DA DOVE ARRIVANO</text>
-    <text class="column-label" x="550" y="38" text-anchor="middle">CONTO DELLO STATO</text>
-    <text class="column-label" x="871" y="38" text-anchor="middle">DOVE VANNO</text>
+    <text class="column-label" x="${leftX}" y="38" text-anchor="middle">DA DOVE ARRIVANO</text>
+    <text class="column-label" x="${centerX}" y="38" text-anchor="middle">CONTO DELLO STATO</text>
+    <text class="column-label" x="${compact ? 545 : 871}" y="38" text-anchor="middle">DOVE VANNO</text>
     ${incoming}${outgoing}${sourceNodes}${destinationNodes}
     <g class="sankey-target" role="button" tabindex="0" data-detail="total" aria-label="Apri il totale del conto dello Stato">
       <rect class="node" x="${middleX}" y="${centerY}" width="${middleWidth}" height="${centerHeight}" fill="#0b3524"></rect>
-      <text class="center-label" x="550" y="${centerY + 156}"><tspan x="550">Conto</tspan><tspan x="550" dy="22">dello Stato</tspan></text>
-      <text class="center-value" x="550" y="${centerY + 209}">${escapeHtml(formatBillions(total))}</text>
+      <text class="center-label" x="${centerX}" y="${centerY + 156}"><tspan x="${centerX}">Conto</tspan><tspan x="${centerX}" dy="22">dello Stato</tspan></text>
+      <text class="center-value" x="${centerX}" y="${centerY + 209}">${escapeHtml(formatBillions(total))}</text>
     </g>
   `;
   elements.accountEdition.textContent = `Rendiconto ${selected.year}`;
@@ -505,6 +521,10 @@ function renderSankey() {
   }).join("");
   if (state.accountDetail) renderAccountDetail(state.accountDetail);
 }
+
+compactSankeyQuery.addEventListener("change", () => {
+  if (elements.accountSankey && state.displaySeries?.length) renderSankey();
+});
 
 const accountDetailConfig = {
   taxRevenue: {
@@ -1156,19 +1176,19 @@ function renderAnalyses() {
 }
 
 const explorerQuestions = [
-  { id: "budget", short: "Previsto o incassato?", title: "Lo Stato ha speso quanto aveva previsto?", lead: "Seguiamo il denaro dalla previsione iniziale al pagamento registrato." },
-  { id: "taxes", short: "Quali imposte?", title: "Quali imposte sostengono le entrate?", lead: "Ogni tassello è una parte del gettito: toccalo per leggere peso e variazione." },
-  { id: "rigidity", short: "Spese rigide", title: "Quali spese sono meno modificabili nel breve?", lead: "Separiamo i grandi blocchi e proviamo uno scenario puramente contabile." },
-  { id: "governments", short: "Confronta periodi", title: "Come si confrontano due periodi di governo?", lead: "Confrontiamo anni fiscali e velocità di cambiamento, non assegniamo voti." },
-  { id: "households", short: "Come stanno le famiglie?", title: "Come stanno famiglie, occupazione e redditi?", lead: "Reddito, povertà e occupazione arrivano da Eurostat, non da BDAP: stipendi individuali e patrimonio restano fuori portata." }
+  { id: "budget", short: "Previsto o incassato?", title: "Lo Stato ha speso quanto aveva previsto?", lead: "Seguiamo i soldi dal piano di inizio anno fino ai pagamenti effettivi." },
+  { id: "taxes", short: "Quali imposte?", title: "Quali imposte sostengono le entrate?", lead: "Ogni blocco è un'imposta: toccalo per vedere quanto porta allo Stato e come sta cambiando." },
+  { id: "rigidity", short: "Spese rigide", title: "Quali spese sono meno modificabili nel breve?", lead: "Dividiamo la spesa tra ciò che è difficile toccare e ciò che si può cambiare, e proviamo uno scenario sulla carta." },
+  { id: "governments", short: "Confronta periodi", title: "Come si confrontano due periodi di governo?", lead: "Confrontiamo i numeri di due periodi di governo, senza dare pagelle." },
+  { id: "households", short: "Come stanno le famiglie?", title: "Come stanno famiglie, occupazione e redditi?", lead: "Reddito, occupazione e rischio di povertà arrivano da Eurostat, non da BDAP: stipendi individuali e patrimoni restano fuori." }
 ];
 
 // Non fanno parte del mazzo minimo "Tocca a te": si raggiungono solo in link diretto
 // (percorsi tematici in home, parametro ?analysis=), non compaiono come schede del mazzo.
 const deepDiveQuestions = [
-  { id: "works", short: "Opere pubbliche", title: "Le opere finanziate vengono realizzate e pagate?", lead: "Dal finanziamento al pagamento: una staffetta costruita collegando i progetti tramite CUP." },
-  { id: "territories", short: "Il mio Comune", title: "Il mio Comune spende più o meno dei suoi pari?", lead: "Posizioniamo il Comune solo tra enti della stessa fascia di popolazione." },
-  { id: "health", short: "Costi della sanità", title: "Come sono composti i costi della sanità?", lead: "Un unico nastro mostra il peso delle principali voci contabili regionali." }
+  { id: "works", short: "Opere pubbliche", title: "Le opere finanziate vengono realizzate e pagate?", lead: "Dal finanziamento al pagamento: seguiamo ogni opera attraverso il suo codice di progetto (CUP)." },
+  { id: "territories", short: "Il mio Comune", title: "Il mio Comune spende più o meno dei suoi pari?", lead: "Confrontiamo il tuo Comune solo con Comuni di dimensioni simili." },
+  { id: "health", short: "Costi della sanità", title: "Come sono composti i costi della sanità?", lead: "Una barra unica mostra quanto pesa ogni voce di costo della sanità regionale." }
 ];
 
 function formatCompactMoney(value, { signed = false } = {}) {
@@ -1248,7 +1268,7 @@ function renderBudgetExplorer() {
     const realization = data.definitive ? data.paidCompetence / data.definitive * 100 : null;
     return {
       title: "Lo Stato ha speso quanto aveva previsto?",
-      lead: "Seguiamo il denaro dalla previsione iniziale al pagamento registrato.",
+      lead: "Seguiamo i soldi dal piano di inizio anno fino ai pagamenti effettivi.",
       controls,
       stage: flowMarkup([
         { label: "Previsione iniziale", value: formatCompactMoney(data.initial) },
@@ -1326,7 +1346,7 @@ function renderAnomaliesExplorer() {
   return {
     lead: headline
       ? `Nel ${selection.year}, «${headline.label}»: ${formatCompactMoney(headline.delta, { signed: true })}, ${headlineClaim}.`
-      : "Un radar segnala i cambiamenti lontani dalla storia della stessa voce.",
+      : "Qui mettiamo in evidenza le voci che quest'anno sono cambiate molto più del loro solito.",
     controls: controlSelect("year", "Anno", [...years].reverse(), selection.year) + controlSelect("measure", "Conto", [{ value: "finalSpending", label: "Spese finali" }, { value: "finalRevenue", label: "Entrate finali" }], selection.measure),
     stage: bubbles,
     readout: focus ? metric("Movimento", formatCompactMoney(focus.delta, { signed: true }), focus.label) + metric("Quanto è insolito", tier, `${decimalFormatter.format(focus.score)}× la variazione tipica di questa voce`) + metric("Peso sul totale", `${decimalFormatter.format(focus.share * 100)}%`, "dimensione del movimento") : metric("Risultato", "Nessun segnale", "storia insufficiente"),
@@ -1613,7 +1633,7 @@ const pensionScenes = [
   { id: "spend", short: "Quanto spendiamo", title: "Quanto spende l’Italia in pensioni?", lead: "La spesa pensionistica complessiva rilevata da Eurostat, non solo la quota che compare nel bilancio dello Stato." },
   { id: "funding", short: "Come si finanzia", title: "Da dove arrivano i soldi delle pensioni?", lead: "Contributi di lavoratori e datori di lavoro, fiscalità generale e altre entrate: il finanziamento è comune a tutta la protezione sociale, non solo alle pensioni." },
   { id: "pensioners", short: "Chi le riceve", title: "Quante persone ricevono una pensione?", lead: "Beneficiari per tipo di prestazione, a confronto con la popolazione in età pensionabile." },
-  { id: "retirement", short: "Chi si avvicina", title: "Quante persone si avvicinano alla pensione?", lead: "Le coorti che raggiungono l’età pensionabile, osservate e previste da Eurostat." }
+  { id: "retirement", short: "Chi si avvicina", title: "Quante persone si avvicinano alla pensione?", lead: "Quante persone raggiungono l’età della pensione ogni anno, oggi e nei prossimi decenni, secondo Eurostat." }
 ];
 
 function pensionSelection(id, defaults) {
@@ -2339,6 +2359,20 @@ function bindEvents() {
     if (event.target.closest("#primary-nav") || event.target.closest(".nav-toggle")) return;
     closeNav();
   });
+  // Su mobile l'header è sticky ma si ritira scendendo, per non coprire i contenuti;
+  // riappare appena si scrolla verso l'alto, così menu e navigazione restano a un tocco.
+  const header = document.querySelector(".site-header");
+  if (header) {
+    let lastScrollY = window.scrollY;
+    window.addEventListener("scroll", () => {
+      const y = window.scrollY;
+      const delta = y - lastScrollY;
+      lastScrollY = y;
+      if (elements.primaryNav?.classList.contains("open")) return;
+      if (y < 60 || delta < -4) header.classList.remove("header-hidden");
+      else if (delta > 4 && y > 120) header.classList.add("header-hidden");
+    }, { passive: true });
+  }
   elements.valueModeSwitch?.addEventListener("click", event => {
     const button = event.target.closest("[data-value-mode]");
     if (!button || button.dataset.valueMode === state.valueMode) return;
