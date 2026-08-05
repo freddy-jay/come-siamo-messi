@@ -59,7 +59,7 @@ test("la pagina espone il flusso e le sole pagine già pubblicate", async () => 
   assert.match(html, /id="movimenti"/);
   assert.match(html, /id="home-anomalies-stage"/);
   assert.match(html, /id="home-anomalies-readout"/);
-  assert.match(html, /href="\/catalogo\.html"/);
+  assert.match(html, /<footer data-footer>/);
   assert.doesNotMatch(html, /data-catalog-theme/);
 });
 
@@ -74,6 +74,7 @@ test("l'header è un componente unico e il menu porta alle pagine pubblicate", a
   for (const target of ["/le-mie-tasse.html", "/pensioni.html", "/debito-pubblico.html"]) {
     assert.ok(app.includes(`"${target}"`), `NAV_LINKS deve includere ${target}`);
   }
+  assert.ok(app.includes('href="/catalogo.html"'), "il footer condiviso deve linkare il catalogo");
   assert.doesNotMatch(app, /NAV_LINKS[^;]*analisi\.html/s, "il menu non deve linkare Analisi finché non è pubblicata");
 });
 

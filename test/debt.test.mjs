@@ -125,10 +125,11 @@ test("il client non carica asset da servizi esterni sulla pagina del debito pubb
 test("la pagina del debito pubblico cita Eurostat, non solo BDAP", async () => {
   const html = await readFile(new URL("../public/debito-pubblico.html", import.meta.url), "utf8");
   const externalUrls = (html.match(/https:\/\/[^\s"']+/g) ?? []).map(value => new URL(value).hostname);
-  assert.ok(externalUrls.length > 0, "Manca il collegamento alla fonte ufficiale");
   for (const hostname of externalUrls) {
     assert.match(hostname, /(^|\.)(rgs\.mef\.gov\.it|ec\.europa\.eu)$/, `fonte non dichiarata: ${hostname}`);
   }
-  assert.ok(externalUrls.some(hostname => /(^|\.)ec\.europa\.eu$/.test(hostname)), "la fonte Eurostat deve essere raggiungibile dalla pagina");
+  // Il collegamento alla fonte arriva dal componente header/footer condiviso,
+  // pilotato dal placeholder: la pagina deve dichiararsi "eurostat".
+  assert.match(html, /class="site-header" data-source="eurostat"/);
   assert.match(html, /Eurostat/, "Eurostat va nominata nel testo, non solo nei link");
 });

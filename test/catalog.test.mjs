@@ -70,11 +70,15 @@ test("il client non carica dati o asset da servizi esterni", async () => {
   for (const page of ["index.html", "catalogo.html"]) {
     const html = await readFile(new URL(`../public/${page}`, import.meta.url), "utf8");
     const externalUrls = html.match(/https:\/\/[^\s\"']+/g) ?? [];
-    assert.ok(externalUrls.length > 0, `Manca il collegamento alla fonte ufficiale in ${page}`);
     for (const value of externalUrls) {
       assert.match(new URL(value).hostname, /(^|\.)rgs\.mef\.gov\.it$/, `${page}: ${value}`);
     }
+    // Il collegamento alla fonte ufficiale arriva dal componente condiviso (data-source).
+    assert.match(html, /class="site-header" data-source="mef"/, `${page} deve dichiarare la fonte MEF`);
   }
+  const app = await readFile(new URL("../public/app.js", import.meta.url), "utf8");
+  assert.ok(app.includes("bdap-opendata.rgs.mef.gov.it"), "il componente deve linkare BDAP");
+  assert.ok(app.includes("ec.europa.eu/eurostat"), "il componente deve linkare Eurostat");
 });
 
 test("collassa mese, territorio e anno in famiglie di prodotto", () => {

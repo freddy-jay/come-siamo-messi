@@ -75,7 +75,25 @@ function renderSiteHeader() {
   `;
 }
 
+// Stessa logica per il footer: la pagina fornisce solo il paragrafo descrittivo,
+// marchio e collegamenti comuni (catalogo, atlante, copertura, fonte) arrivano da qui.
+function renderSiteFooter() {
+  const footer = document.querySelector("footer[data-footer]");
+  if (!footer) return;
+  const sourceKey = document.querySelector(".site-header[data-source]")?.dataset.source ?? "mef";
+  const sourceLink = sourceKey === "eurostat"
+    ? `<a href="${NAV_SOURCES.eurostat.href}" target="_blank" rel="noreferrer">Banca dati Eurostat ↗</a>`
+    : `<a href="${NAV_SOURCES.mef.href}" target="_blank" rel="noreferrer">API ufficiali BDAP ↗</a>`;
+  footer.insertAdjacentHTML("afterbegin", `<a class="brand footer-brand" href="/"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>`);
+  footer.insertAdjacentHTML("beforeend", `
+      <a href="/catalogo.html">Catalogo dei dati</a>
+      <a href="/catalogo.html#atlante">Atlante dei sistemi</a>
+      <a href="/catalogo.html#copertura">Quali domande reggono i dati</a>
+      ${sourceLink}`);
+}
+
 renderSiteHeader();
+renderSiteFooter();
 
 const elements = {
   navToggle: document.querySelector(".nav-toggle"),
