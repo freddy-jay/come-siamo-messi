@@ -120,14 +120,11 @@ a { color: inherit; }
 .sankey-toolbar-actions .value-switch button { font-size: .65rem; }
 .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 4px rgba(201,240,106,.23); }
 .sankey-scroll { padding: 14px 14px 0; overflow-x: auto; }
-.sankey {
-  width: 100%; min-width: var(--chart-width, 1100px); height: auto; display: block;
-  -webkit-mask-image: linear-gradient(to right, transparent, black 16px, black calc(100% - 16px), transparent);
-  mask-image: linear-gradient(to right, transparent, black 16px, black calc(100% - 16px), transparent);
-}
+/* Il diagramma si adatta sempre alla larghezza disponibile: niente scroll orizzontale
+   nemmeno su tablet. Sotto i 760px passa in più alla geometria compatta. */
+.sankey { width: 100%; height: auto; display: block; }
 /* Variante compatta: su schermi piccoli il diagramma sta intero nella larghezza dello
    schermo (niente scroll orizzontale) e i caratteri crescono in proporzione. */
-.sankey--compact { min-width: 0; -webkit-mask-image: none; mask-image: none; }
 .sankey--compact .node-label { font-size: 16px; }
 .sankey--compact .node-value { font-size: 13.5px; }
 .sankey--compact .column-label { font-size: 11px; letter-spacing: 1px; }
