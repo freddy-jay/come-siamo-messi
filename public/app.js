@@ -1017,22 +1017,70 @@ function mountPlayground({ deckEl, deckAttr, urlParam, deckScenes, deepScenes = 
   return { render, bind };
 }
 
-function analysisLineMarkup(series, valueForRow, selectedYear, { title, titleId }) {
-  const points = series
-    .map(row => ({ year: row.year, value: valueForRow(row), flag: null }))
-    .filter(item => Number.isFinite(item.value) && item.value > 0);
-  return lineChartMarkup(points, selectedYear, {
-    title, titleId,
-    formatValue: formatBillions,
-    gridFormat: formatBillions,
-    theme: "analysis",
-    height: 240,
-    zeroBased: true,
-    showArea: true,
-    showZero: true,
-    yearBubble: true,
-    markerAttrs: year => `data-analysis-year="${year}"`
+// Primo passo della migrazione dei grafici a ECharts (vendorizzato in /vendor/echarts.min.js,
+// niente npm né build: un solo file statico). Le schede-missione usano la libreria; gli altri
+// grafici seguiranno. L'istanza vive sul contenitore e si aggiorna con setOption; la selezione
+// dell'anno passa da onSelectYear, così lo stato resta l'unica fonte di verità come per l'SVG.
+function renderEchartsTimeLine(container, points, selectedYear, { formatValue, shortFormat, ariaTitle, onSelectYear }) {
+  if (!window.echarts || !container) return;
+  const chart = window.echarts.getInstanceByDom(container) ?? window.echarts.init(container, null, { renderer: "svg" });
+  const years = points.map(item => item.year);
+  container._timeline = { years, selectedYear, onSelectYear };
+  container.setAttribute("aria-label", ariaTitle);
+  chart.setOption({
+    animation: false,
+    grid: { left: 10, right: 16, top: 26, bottom: 6, containLabel: true },
+    tooltip: {
+      trigger: "axis",
+      triggerOn: "mousemove|click",
+      axisPointer: { type: "line", lineStyle: { color: "#b64b3e", width: 1 } },
+      formatter: params => `${params[0].axisValue}: ${formatValue(params[0].value)}`,
+      backgroundColor: "#0b3524",
+      borderWidth: 0,
+      textStyle: { color: "#ffffff", fontSize: 12 }
+    },
+    xAxis: {
+      type: "category", data: years, boundaryGap: false,
+      axisLine: { lineStyle: { color: "#cbd4ca" } }, axisTick: { show: false },
+      axisLabel: { color: "#77847c", fontSize: 11 }
+    },
+    yAxis: {
+      type: "value", min: 0,
+      axisLabel: { color: "#77847c", fontSize: 11, formatter: value => shortFormat(value) },
+      splitLine: { lineStyle: { color: "rgba(23,37,30,.09)" } }
+    },
+    series: [{
+      type: "line", symbol: "circle",
+      data: points.map(item => ({
+        value: item.value,
+        symbolSize: item.year === selectedYear ? 11 : 6,
+        itemStyle: item.year === selectedYear
+          ? { color: "#b64b3e", borderColor: "#ffffff", borderWidth: 2 }
+          : { color: "#164f36" }
+      })),
+      lineStyle: { color: "#164f36", width: 2.5 },
+      areaStyle: { color: "rgba(22,79,54,.11)" }
+    }]
   });
+  if (!container.dataset.timelineBound) {
+    container.dataset.timelineBound = "1";
+    // updateAxisPointer copre sia il tocco singolo sia il trascinamento sul grafico:
+    // sostituisce il vecchio scrub manuale. Il confronto con selectedYear evita re-render a vuoto.
+    chart.on("updateAxisPointer", event => {
+      const meta = container._timeline;
+      const axisInfo = event.axesInfo?.[0];
+      if (!meta || !axisInfo) return;
+      const year = meta.years[axisInfo.value];
+      if (year != null && year !== meta.selectedYear) meta.onSelectYear(year);
+    });
+    new ResizeObserver(() => chart.resize()).observe(container);
+  }
+}
+
+function missionSeriesPoints(series, valueForRow) {
+  return series
+    .map(row => ({ year: row.year, value: valueForRow(row) }))
+    .filter(item => Number.isFinite(item.value) && item.value > 0);
 }
 
 function householdsLineMarkup(points, selectedYear, { title, titleId, formatValue, breakLabel = ", interruzione di serie segnalata" }) {
@@ -1116,11 +1164,15 @@ function renderPensionAnalysis(row) {
     <div><span>${row.year}, bilancio dello Stato</span><b>${escapeHtml(formatBillions(value))}</b><small>${escapeHtml(decimalFormatter.format(share))}% delle spese finali</small></div>
     <div><span>Dal ${firstRow?.year ?? "—"}</span><b>${Number.isFinite(longDelta) ? escapeHtml(formatBillions(longDelta, { signed: true })) : "—"}</b><small>${Number.isFinite(firstValue) ? escapeHtml(formatPercent(changePercent(value, firstValue))) : "serie non disponibile"}</small></div>
   `;
-  sizeChartSvg(elements.pensionChart, analysisLineMarkup(series, item => missionValue(item, "025") || null, row.year, {
-    title: "Politiche previdenziali nel bilancio dello Stato",
-    titleId: "pension-chart-title"
-  }));
-  scrollChartToLatest(elements.pensionChart.closest(".analysis-card"));
+  renderEchartsTimeLine(elements.pensionChart, missionSeriesPoints(series, item => missionValue(item, "025") || null), row.year, {
+    formatValue: formatBillions,
+    shortFormat: amount => `${decimalFormatter.format(amount / 1_000_000_000)} mld`,
+    ariaTitle: "Politiche previdenziali nel bilancio dello Stato",
+    onSelectYear: year => {
+      state.pensionCardYear = year;
+      renderPensionMissionCard();
+    }
+  });
   elements.pensionSummary.textContent = `Politiche previdenziali: ${formatBillions(value)} nel ${row.year}, pari al ${decimalFormatter.format(share)}% delle spese finali${firstRow ? `; ${formatBillions(longDelta, { signed: true })} dal ${firstRow.year}` : ""}.`;
 }
 
@@ -1142,11 +1194,15 @@ function renderInterestAnalysis(row) {
     <div><span>${row.year}, interessi</span><b>${escapeHtml(formatBillions(value))}</b><small>${escapeHtml(decimalFormatter.format(share))}% delle spese finali</small></div>
     <div><span>Saldo primario</span><b>${escapeHtml(formatBillions(row.actual.primaryBalance))}</b><small>saldo netto ${escapeHtml(formatBillions(row.actual.netBalance))}</small></div>
   `;
-  sizeChartSvg(elements.interestChart, analysisLineMarkup(series, item => item.actual.interestSpending, row.year, {
-    title: "Spesa per interessi del conto dello Stato",
-    titleId: "interest-chart-title"
-  }));
-  scrollChartToLatest(elements.interestChart.closest(".analysis-card"));
+  renderEchartsTimeLine(elements.interestChart, missionSeriesPoints(series, item => item.actual.interestSpending), row.year, {
+    formatValue: formatBillions,
+    shortFormat: amount => `${decimalFormatter.format(amount / 1_000_000_000)} mld`,
+    ariaTitle: "Spesa per interessi del conto dello Stato",
+    onSelectYear: year => {
+      state.interestCardYear = year;
+      renderInterestMissionCard();
+    }
+  });
   elements.interestSummary.textContent = `Spesa per interessi: ${formatBillions(value)} nel ${row.year}, pari al ${decimalFormatter.format(share)}% delle spese finali. Il MEF pubblica inoltre un saldo primario di ${formatBillions(row.actual.primaryBalance)} e un saldo netto di ${formatBillions(row.actual.netBalance)}.`;
 }
 
@@ -2453,30 +2509,8 @@ function bindEvents() {
   pensionsPlaygroundCtl.bind();
   debtPlaygroundCtl.bind();
   homeAnomaliesPlaygroundCtl.bind();
-  if (elements.pensionValue) {
-    const selectPensionCardYear = event => {
-      const target = event.target.closest("[data-analysis-year]");
-      if (!target || (event.type === "keydown" && !["Enter", " "].includes(event.key))) return;
-      if (event.type === "keydown") event.preventDefault();
-      state.pensionCardYear = Number(target.dataset.analysisYear);
-      renderPensionMissionCard();
-    };
-    elements.pensionChart.addEventListener("click", selectPensionCardYear);
-    elements.pensionChart.addEventListener("keydown", selectPensionCardYear);
-    bindChartScrub(elements.pensionChart.closest(".analysis-card"));
-  }
-  if (elements.interestValue) {
-    const selectInterestCardYear = event => {
-      const target = event.target.closest("[data-analysis-year]");
-      if (!target || (event.type === "keydown" && !["Enter", " "].includes(event.key))) return;
-      if (event.type === "keydown") event.preventDefault();
-      state.interestCardYear = Number(target.dataset.analysisYear);
-      renderInterestMissionCard();
-    };
-    elements.interestChart.addEventListener("click", selectInterestCardYear);
-    elements.interestChart.addEventListener("keydown", selectInterestCardYear);
-    bindChartScrub(elements.interestChart.closest(".analysis-card"));
-  }
+  // Le schede-missione (pensioni e interessi) sono gestite da ECharts:
+  // click, trascinamento e tooltip arrivano dagli eventi della libreria.
   if (elements.grid) {
     elements.form.addEventListener("input", readFilters);
     elements.form.addEventListener("submit", event => event.preventDefault());
