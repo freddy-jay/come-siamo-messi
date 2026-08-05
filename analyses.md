@@ -20,6 +20,12 @@ La sezione era cresciuta a 18 domande (3 carte fisse + 14 schede a tema), oltre 
 
 Il set risultante: 4 analisi fisse in apertura di sezione (Sankey, chi ha mosso il totale, pensioni, interessi) più 6 schede interattive, una per ciascuna delle 6 domande del brief.
 
+## 2026 — lo scontrino fiscale (“Le mie tasse”) e il catalogo in pagina dedicata
+
+Su richiesta del proprietario, nello stile di wherethefuckdidmytaxesgo.com: `/le-mie-tasse.html` stima l’IRPEF dal reddito inserito (tre scaglioni 2025, senza detrazioni — dichiarato, e correggibile a mano) e la ripartisce nelle proporzioni delle missioni di spesa del rendiconto BDAP, in uno scontrino voce per voce. Un riquadro separato mostra i contributi previdenziali stimati (9,19% lavoratore, 23,81% datore) spiegando che finanziano il sistema pensionistico, non il bilancio dello Stato: mescolarli allo scontrino sarebbe stato scorretto. La ripartizione è un esercizio illustrativo — l’IRPEF finanzia il bilancio insieme alle altre entrate — e il testo di confine spiega anche perché la sanità appare piccola (passa dai trasferimenti alle Regioni).
+
+Nello stesso giro, catalogo e atlante sono usciti da navbar e homepage verso `/catalogo.html` (link nel footer): la home resta focalizzata sul racconto — conto dello Stato, movimenti insoliti, andamento storico — e la navigazione a quattro voci.
+
 ## 2026 — il radar delle anomalie si sposta in home
 
 La scheda “Quali movimenti meritano attenzione?” rispondeva a una domanda generale (“che cosa è cambiato quest’anno”) più vicina al resto della sezione “I conti” — Sankey e andamento storico — che al mazzo di domande interattive dell’Analisi, che nel frattempo si era specializzato su confronti più mirati (imposte, rigidità, governi…). È stata quindi promossa a sezione fissa della homepage, subito sotto il Sankey: stessa scena, stessi controlli, nessun dato nuovo. Il mazzo minimo “Tocca a te” su Analisi resta a 5 schede.

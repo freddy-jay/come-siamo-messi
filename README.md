@@ -2,7 +2,9 @@
 
 Un primo portale per capire che cosa si può davvero raccontare usando come unica fonte dati il catalogo pubblico BDAP del Ministero dell’Economia e delle Finanze.
 
-La prima milestone realizza il prerequisito indicato in `program.md`: un catalogo completo, navigabile e riproducibile dei dataset. La pagina iniziale parte dal conto dello Stato: ogni flusso del Sankey è apribile su più livelli e mostra l’andamento storico della voce selezionata. Un esploratore a carte raccoglie poi le altre domande su bilancio, imposte, governi, territori, opere, sanità, lavoro pubblico e fondi europei. Mostra una sola scena interattiva alla volta, con dettagli progressivi e limiti della fonte sempre visibili.
+La prima milestone realizza il prerequisito indicato in `program.md`: un catalogo completo, navigabile e riproducibile dei dataset. La pagina iniziale parte dal conto dello Stato: ogni flusso del Sankey è apribile su più livelli e mostra l’andamento storico della voce selezionata. Le pagine dedicate rispondono una domanda alla volta: “Le mie tasse” (lo scontrino fiscale personale, con IRPEF stimata e ripartita come le missioni di spesa del rendiconto), “Pensioni”, “Debito pubblico”, e il catalogo con l’atlante dei sistemi di dati, raggiungibile dal footer. Ogni scena interattiva mostra dettagli progressivi con i limiti della fonte sempre visibili.
+
+I grafici usano Apache ECharts, vendorizzato come singolo file statico in `public/vendor/` — niente npm, niente build; il Sankey resta un componente proprio. Tutte le viste si adattano alla larghezza del dispositivo, dal telefono al desktop.
 
 ## Avvio
 
