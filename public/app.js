@@ -366,26 +366,6 @@ function renderSummary() {
   `).join("");
 }
 
-function flowPath(fromX, fromY, height, toX, toY) {
-  const bend = (toX - fromX) * 0.52;
-  return [
-    `M ${fromX} ${fromY}`,
-    `C ${fromX + bend} ${fromY}, ${toX - bend} ${toY}, ${toX} ${toY}`,
-    `L ${toX} ${toY + height}`,
-    `C ${toX - bend} ${toY + height}, ${fromX + bend} ${fromY + height}, ${fromX} ${fromY + height}`,
-    "Z"
-  ].join(" ");
-}
-
-function spacedNodes(items, total, { start = 94, height = 350, gap = 27 } = {}) {
-  let cursor = start;
-  return items.map(item => {
-    const node = { ...item, y: cursor, height: (item.value / total) * height };
-    cursor += node.height + gap;
-    return node;
-  });
-}
-
 function shortLabel(value, maximum = 31) {
   return value.length <= maximum ? value : `${value.slice(0, maximum - 1).trim()}…`;
 }
@@ -455,68 +435,89 @@ function renderSankey() {
   ], selected, "destination");
   const maximumItems = Math.max(sourceItems.length, destinationItems.length);
   const compact = compactSankeyQuery.matches;
-  const laneGap = maximumItems > 14 ? 30 : maximumItems > 7 ? 24 : 27;
-  const chartHeight = Math.max(540, 350 + (maximumItems - 1) * laneGap + 140);
-  const chartWidth = compact ? 620 : maximumItems > 14 ? 1250 : 1100;
-  const layout = items => {
-    const contentHeight = 350 + Math.max(0, items.length - 1) * laneGap;
-    return spacedNodes(items, total, { start: (chartHeight - contentHeight) / 2, height: 350, gap: laneGap });
-  };
-  const sources = layout(sourceItems);
-  const destinations = layout(destinationItems);
-
-  const leftX = compact ? 150 : 245;
-  const middleX = compact ? 294 : 522;
-  const middleWidth = compact ? 44 : 56;
-  const rightX = compact ? 452 : 862;
-  const nodeWidth = compact ? 14 : 18;
-  const centerX = middleX + middleWidth / 2;
-  const leftLabelX = compact ? 142 : 225;
-  const rightLabelX = compact ? 474 : 895;
-  const centerY = (chartHeight - 350) / 2;
-  const centerHeight = 350;
-  let incomingY = centerY;
-  const incoming = sources.map(node => {
-    const path = flowPath(leftX + nodeWidth, node.y, node.height, middleX, incomingY);
-    incomingY += node.height;
-    return `<path class="flow sankey-target${node.expanded ? " expanded" : ""}${node.leafCode === state.accountLeaf ? " selected" : ""}" data-detail="${node.id}"${node.childCode ? ` data-child="${escapeHtml(node.childCode)}"` : ""}${node.leafCode ? ` data-leaf="${escapeHtml(node.leafCode)}"` : ""} d="${path}" fill="${node.color}"><title>${escapeHtml(node.fullLabel ?? node.label)}: ${escapeHtml(formatBillions(node.value))}</title></path>`;
-  }).join("");
-  let outgoingY = centerY;
-  const outgoing = destinations.map(node => {
-    const path = flowPath(middleX + middleWidth, outgoingY, node.height, rightX, node.y);
-    outgoingY += node.height;
-    return `<path class="flow sankey-target${node.expanded ? " expanded" : ""}${node.leafCode === state.accountLeaf ? " selected" : ""}" data-detail="${node.id}"${node.childCode ? ` data-child="${escapeHtml(node.childCode)}"` : ""}${node.leafCode ? ` data-leaf="${escapeHtml(node.leafCode)}"` : ""} d="${path}" fill="${node.color}"><title>${escapeHtml(node.fullLabel ?? node.label)}: ${escapeHtml(formatBillions(node.value))}</title></path>`;
-  }).join("");
-  const sourceNodes = sources.map(node => `
-    <g class="sankey-target${node.expanded ? " expanded" : ""}${node.leafCode === state.accountLeaf ? " selected" : ""}" role="button" tabindex="0" data-detail="${node.id}"${node.childCode ? ` data-child="${escapeHtml(node.childCode)}"` : ""}${node.leafCode ? ` data-leaf="${escapeHtml(node.leafCode)}"` : ""} aria-label="${node.expanded ? "Dettaglio" : "Apri"} ${escapeHtml(node.fullLabel ?? node.label)}">
-      <rect class="node" x="${leftX}" y="${node.y}" width="${nodeWidth}" height="${Math.max(node.height, 2)}" fill="${node.color}"></rect>
-      <text class="node-label" x="${leftLabelX}" y="${node.y + node.height / 2 - 3}" text-anchor="end">${escapeHtml(node.label)}</text>
-      <text class="node-value" x="${leftLabelX}" y="${node.y + node.height / 2 + 15}" text-anchor="end">${escapeHtml(formatBillions(node.value))}</text>
-    </g>
-  `).join("");
-  const destinationNodes = destinations.map(node => `
-    <g class="sankey-target${node.expanded ? " expanded" : ""}${node.leafCode === state.accountLeaf ? " selected" : ""}" role="button" tabindex="0" data-detail="${node.id}"${node.childCode ? ` data-child="${escapeHtml(node.childCode)}"` : ""}${node.leafCode ? ` data-leaf="${escapeHtml(node.leafCode)}"` : ""} aria-label="${node.expanded ? "Dettaglio" : "Apri"} ${escapeHtml(node.fullLabel ?? node.label)}">
-      <rect class="node" x="${rightX}" y="${node.y}" width="${nodeWidth}" height="${Math.max(node.height, 2)}" fill="${node.color}"></rect>
-      <text class="node-label" x="${rightLabelX}" y="${node.y + node.height / 2 - 3}">${escapeHtml(node.label)}</text>
-      <text class="node-value" x="${rightLabelX}" y="${node.y + node.height / 2 + 15}">${escapeHtml(formatBillions(node.value))}</text>
-    </g>
-  `).join("");
-
-  elements.accountSankey.setAttribute("viewBox", `0 0 ${chartWidth} ${chartHeight}`);
-  elements.accountSankey.classList.toggle("sankey--compact", compact);
-  elements.accountSankey.style.setProperty("--chart-width", compact ? "100%" : `${chartWidth}px`);
-  elements.accountSankey.innerHTML = `
-    <title id="sankey-title">Flusso dalle entrate alle spese dello Stato nel ${selected.year}</title>
-    <text class="column-label" x="${leftX}" y="38" text-anchor="middle">DA DOVE ARRIVANO</text>
-    <text class="column-label" x="${centerX}" y="38" text-anchor="middle">CONTO DELLO STATO</text>
-    <text class="column-label" x="${compact ? 545 : 871}" y="38" text-anchor="middle">DOVE VANNO</text>
-    ${incoming}${outgoing}${sourceNodes}${destinationNodes}
-    <g class="sankey-target" role="button" tabindex="0" data-detail="total" aria-label="Apri il totale del conto dello Stato">
-      <rect class="node" x="${middleX}" y="${centerY}" width="${middleWidth}" height="${centerHeight}" fill="#0b3524"></rect>
-      <text class="center-label" x="${centerX}" y="${centerY + 156}"><tspan x="${centerX}">Conto</tspan><tspan x="${centerX}" dy="22">dello Stato</tspan></text>
-      <text class="center-value" x="${centerX}" y="${centerY + 209}">${escapeHtml(formatBillions(total))}</text>
-    </g>
-  `;
+  const container = elements.accountSankey;
+  if (!window.echarts || !container) return;
+  const chart = window.echarts.getInstanceByDom(container) ?? window.echarts.init(container, null, { renderer: "svg" });
+  // L'altezza cresce con le corsie del drill-down, così le etichette non si accavallano.
+  container.style.height = `${Math.max(compact ? 400 : 500, maximumItems * (compact ? 36 : 44) + 130)}px`;
+  container.setAttribute("aria-label", `Flusso dalle entrate alle spese dello Stato nel ${selected.year}`);
+  chart.resize();
+  const nodeLabel = side => ({
+    position: side === "source" ? "left" : "right",
+    fontSize: compact ? 10 : 12,
+    fontWeight: 700,
+    color: "#17251e",
+    lineHeight: compact ? 13 : 16,
+    width: compact ? 88 : 175,
+    overflow: "truncate",
+    formatter: params => `${params.data._meta.label}\n{value|${formatBillions(params.data._meta.value)}}`,
+    rich: { value: { color: "#66736c", fontSize: compact ? 9 : 11, fontWeight: 600 } }
+  });
+  const selectedBorder = item => item.leafCode && item.leafCode === state.accountLeaf
+    ? { borderColor: "#b64b3e", borderWidth: 2 }
+    : {};
+  const nodes = [
+    ...sourceItems.map((item, position) => ({ name: `s${position}`, itemStyle: { color: item.color, ...selectedBorder(item) }, label: nodeLabel("source"), _meta: item })),
+    {
+      name: "centro",
+      itemStyle: { color: "#0b3524" },
+      label: {
+        position: "inside", color: "#ffffff", fontWeight: 800,
+        fontSize: compact ? 11 : 15, lineHeight: compact ? 14 : 20,
+        formatter: () => `Conto\ndello Stato\n{value|${formatBillions(total)}}`,
+        rich: { value: { color: "#c9f06a", fontSize: compact ? 9 : 12, fontWeight: 800 } }
+      },
+      _meta: { id: "total", label: "Conto dello Stato", fullLabel: "Conto dello Stato", value: total }
+    },
+    ...destinationItems.map((item, position) => ({ name: `d${position}`, itemStyle: { color: item.color, ...selectedBorder(item) }, label: nodeLabel("destination"), _meta: item }))
+  ];
+  const links = [
+    ...sourceItems.map((item, position) => ({ source: `s${position}`, target: "centro", value: Math.max(item.value, 1), lineStyle: { color: item.color, opacity: 0.42 }, _meta: item })),
+    ...destinationItems.map((item, position) => ({ source: "centro", target: `d${position}`, value: Math.max(item.value, 1), lineStyle: { color: item.color, opacity: 0.42 }, _meta: item }))
+  ];
+  const columnTitle = (text, align) => ({
+    type: "text",
+    top: 2,
+    ...(align === "left" ? { left: 4 } : align === "right" ? { right: 4 } : { left: "center" }),
+    style: { text, fill: "#829087", fontSize: compact ? 8 : 10, fontWeight: 800 },
+    silent: true
+  });
+  chart.setOption({
+    animation: false,
+    graphic: [columnTitle("DA DOVE ARRIVANO", "left"), columnTitle("CONTO DELLO STATO", "center"), columnTitle("DOVE VANNO", "right")],
+    tooltip: {
+      trigger: "item", confine: true,
+      backgroundColor: "#0b3524", borderWidth: 0, textStyle: { color: "#ffffff", fontSize: 12 },
+      formatter: params => {
+        const meta = params.data?._meta;
+        return meta ? `${escapeHtml(meta.fullLabel ?? meta.label)}: ${formatBillions(meta.value)}` : "";
+      }
+    },
+    series: [{
+      type: "sankey",
+      left: compact ? 98 : 190, right: compact ? 104 : 200, top: 20, bottom: 10,
+      nodeWidth: compact ? 12 : 18,
+      nodeGap: compact ? 10 : 16,
+      nodeAlign: "justify",
+      // Zero iterazioni di layout: i nodi restano nell'ordine dei dati
+      // (entrate sopra, "da finanziare" in fondo), come nel sankey originale.
+      layoutIterations: 0,
+      draggable: false,
+      cursor: "pointer",
+      emphasis: { focus: "adjacency" },
+      data: nodes,
+      links
+    }]
+  }, { notMerge: true });
+  if (!container.dataset.sankeyBound) {
+    container.dataset.sankeyBound = "1";
+    chart.on("click", params => {
+      const meta = params.data?._meta;
+      if (!meta?.id) return;
+      openAccountDetail(meta.id, meta.childCode ?? null, meta.leafCode ?? null);
+    });
+    new ResizeObserver(() => chart.resize()).observe(container);
+  }
   elements.accountEdition.textContent = `Rendiconto ${selected.year}`;
   elements.sankeyBack.hidden = !state.accountDetail;
   elements.sankeyBack.textContent = state.accountChild ? "← Torna alle categorie" : "× Chiudi dettaglio";
@@ -2668,18 +2669,8 @@ function bindEvents() {
     if (elements.homeAnomaliesStage) renderHomeAnomalies();
   });
   if (elements.accountSankey) {
+    // Il click sui nodi/flussi del sankey passa dagli eventi ECharts (in renderSankey).
     elements.sankeyBack.addEventListener("click", closeAccountDetail);
-    elements.accountSankey.addEventListener("click", event => {
-      const target = event.target.closest("[data-detail]");
-      if (target) openAccountDetail(target.dataset.detail, target.dataset.child ?? null, target.dataset.leaf ?? null);
-    });
-    elements.accountSankey.addEventListener("keydown", event => {
-      const target = event.target.closest("[data-detail]");
-      if (target && (event.key === "Enter" || event.key === " ")) {
-        event.preventDefault();
-        openAccountDetail(target.dataset.detail, target.dataset.child ?? null, target.dataset.leaf ?? null);
-      }
-    });
     elements.detailClose.addEventListener("click", closeAccountDetail);
     elements.accountYear.addEventListener("change", () => {
       state.accountYear = Number(elements.accountYear.value);

@@ -119,30 +119,10 @@ a { color: inherit; }
 .sankey-toolbar-actions .value-switch { border-color: #cbd4ca; }
 .sankey-toolbar-actions .value-switch button { font-size: .65rem; }
 .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 4px rgba(201,240,106,.23); }
-.sankey-scroll { padding: 14px 14px 0; overflow-x: auto; }
-/* Il diagramma si adatta sempre alla larghezza disponibile: niente scroll orizzontale
+.sankey-scroll { padding: 14px 14px 0; }
+.sankey-echart { width: 100%; }
    nemmeno su tablet. Sotto i 760px passa in più alla geometria compatta. */
-.sankey { width: 100%; height: auto; display: block; }
-/* Variante compatta: su schermi piccoli il diagramma sta intero nella larghezza dello
    schermo (niente scroll orizzontale) e i caratteri crescono in proporzione. */
-.sankey--compact .node-label { font-size: 16px; }
-.sankey--compact .node-value { font-size: 13.5px; }
-.sankey--compact .column-label { font-size: 11px; letter-spacing: 1px; }
-.sankey--compact .center-label { font-size: 17px; }
-.sankey--compact .center-value { font-size: 13px; }
-.sankey .flow { opacity: .72; transition: opacity .2s; }
-.sankey .flow:hover { opacity: .94; }
-.sankey .flow.selected { opacity: 1; stroke: var(--italy-red); stroke-width: 2px; }
-.sankey-target { cursor: pointer; }
-.sankey g.sankey-target:hover .node, .sankey g.sankey-target:focus .node { filter: brightness(.88); stroke: #fff; stroke-width: 2px; }
-.sankey g.sankey-target.selected .node { stroke: var(--italy-red); stroke-width: 3px; }
-.sankey g.sankey-target:focus { outline: none; }
-.sankey .node { rx: 5px; }
-.sankey .node-label { fill: var(--ink); font-family: var(--font-sans); font-size: 13px; font-weight: 800; }
-.sankey .node-value { fill: #66736c; font-family: var(--font-sans); font-size: 12px; font-weight: 600; }
-.sankey .column-label { fill: #829087; font-family: var(--font-sans); font-size: 10px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; }
-.sankey .center-label { fill: white; font-family: var(--font-display); font-size: 18px; font-weight: 800; text-anchor: middle; }
-.sankey .center-value { fill: var(--lime); font-family: var(--font-sans); font-size: 13px; font-weight: 800; text-anchor: middle; }
 .sankey-detail { position: relative; padding: 36px; display: grid; grid-template-columns: .34fr .66fr; gap: 35px 48px; border-top: 1px solid var(--line); background: #f2f5ee; }
 .sankey-detail[hidden] { display: none; }
 .detail-close { position: absolute; z-index: 2; right: 18px; top: 16px; width: 34px; height: 34px; border: 1px solid #cbd5cb; border-radius: 50%; color: var(--ink); background: white; font-size: 1.25rem; cursor: pointer; }
