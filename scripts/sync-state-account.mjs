@@ -179,6 +179,14 @@ export function normalizeRows(text) {
     if (!closeEnough(result.finalRevenue, result.taxRevenue + result.nonTaxRevenue + result.assetSaleRevenue)) {
       throw new Error(`Composizione delle entrate finali non rispettata per il ${year}.`);
     }
+    if (!closeEnough(result.primaryBalance, result.netBalance + result.interestSpending)) {
+      // La cella "Spese per Interessi" del riepilogo MEF occasionalmente non riconcilia con
+      // saldo netto/primario (osservato: consuntivo 2023, previsione 2023 e 2024). In questi
+      // casi il valore ricavato dai due saldi coincide esattamente con la categoria "Interessi
+      // passivi" pubblicata separatamente nel rendiconto/bilancio per lo stesso anno, quindi
+      // trattiamo la cella di riepilogo come quella errata.
+      result.interestSpending = result.primaryBalance - result.netBalance;
+    }
     return result;
   });
 

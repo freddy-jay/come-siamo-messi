@@ -1,0 +1,56 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this is
+
+"Come siamo messi?" is a civic-education portal that explains Italy's public accounts using only data from BDAP (Banca Dati delle Amministrazioni Pubbliche, MEF's open data catalog), plus a small number of explicitly declared external sources (ISTAT inflation index, Eurostat household indicators). It's a zero-dependency Node.js static server + vanilla JS frontend — no build step, no framework, no npm packages beyond Node itself. All UI copy is Italian.
+
+The product's core discipline: **strictly separate what BDAP actually says from what the portal infers.** Declared inferences (content type, cadence, grouping) are labeled as such in the UI and never silently presented as source data. External sources (ISTAT, Eurostat) are cited separately, everywhere they're used. See `README.md` ("Che cosa è fonte e che cosa è inferenza") and `docs/catalogo-dati.md` for the full reasoning.
+
+## Commands
+
+```sh
+npm start              # serve public/ on http://127.0.0.1:4173 (node server.mjs)
+npm run dev             # same, with --watch
+npm run sync            # re-run all sync scripts in order (catalog → state-account → analyses → inflation → households)
+npm run sync:catalog    # re-fetch and normalize the BDAP dataset catalog
+npm run sync:accounts   # rebuild state-account.json from catalog.json (no network catalog re-fetch)
+npm run sync:analyses   # rebuild analyses.json from catalog.json
+npm run sync:inflation  # rebuild inflation.json (hand-curated ISTAT NIC series)
+npm run sync:households # rebuild households.json from Eurostat SDMX API
+npm run enrich          # node scripts/enrich-catalog.mjs
+npm test                # node --test (runs test/*.test.mjs)
+npm run check           # node --check on every server/script file + npm test — run this before considering work done
+```
+
+Run a single test file: `node --test test/state-account.test.mjs`.
+
+Node.js >= 20 required, no install step.
+
+## Architecture
+
+**Pipeline: sync scripts → JSON snapshots → static frontend.**
+
+1. `scripts/sync-catalog.mjs` hits the BDAP CKAN API (`bdap-opendata.rgs.mef.gov.it`), normalizes ~3,659 dataset records into ~207 "families" (grouping monthly/regional/annual copies of the same product), infers a `contentType` per dataset, and writes `public/data/catalog.json`. Every accepted URL is validated against `OFFICIAL_HOST = /(^|\.)rgs\.mef\.gov\.it$/i` — this is the mechanism that keeps unofficial sources out.
+2. `scripts/sync-state-account.mjs` reads `catalog.json`, downloads the specific CSV resources for the State's balance sheet (revenue, spending, deficit/surplus series by year, `SOURCE_CODES`), reconciles totals (e.g. `netBalance = finalRevenue - finalSpending`), and writes `public/data/state-account.json`. Exports `parseDelimited` (semicolon-delimited CSV parser, windows-1252 decoded) and `SOURCE_CODES`, reused by `sync-analyses.mjs` and tested directly in `test/state-account.test.mjs`.
+3. `scripts/sync-analyses.mjs` builds the deeper cross-cutting datasets (drivers of change, pensions/interest analysis, taxes, rigidity, public works, governments timeline, territories, health, public workforce, EU funds) into `public/data/analyses.json`. It hardcodes `GOVERNMENTS` (Italian cabinets with start/end dates) used to attribute budget years to governments.
+4. `scripts/sync-inflation.mjs` and `scripts/sync-households.mjs` write `inflation.json` (hand-maintained ISTAT NIC index, NOT from BDAP) and `households.json` (Eurostat SDMX 2.1 API, NOT from BDAP) — both are explicitly out-of-band sources, kept separate from the MEF pipeline on purpose.
+5. `scripts/enrich-catalog.mjs` is a small standalone enrichment step over the catalog.
+
+All sync scripts follow the same safe-write pattern: build the new snapshot in memory, validate it, write to a temp file, then `rename()` over the target — so `public/data/*.json` is only ever replaced by a fully-validated snapshot, never partially written. When adding a new sync script, follow this pattern and reuse `officialDataUrl`-style host validation rather than trusting URLs embedded in fetched data.
+
+**Frontend (`public/app.js`, single file, no build):** fetches the JSON snapshots and renders two pages:
+- `index.html` — homepage: interactive Sankey diagram of the State account (`renderSankey`, `openAccountDetail`, drill-down by node), catalog browser (`renderCatalog`, `renderAtlas`), theme/family cards.
+- `analisi.html` — a series of independent "explorer" scenes, each showing one question at a time with progressive detail (`renderBudgetExplorer`, `renderAnomaliesExplorer`, `renderTaxesExplorer`, `renderRigidityExplorer`, `renderGovernmentsExplorer`, `renderWorksExplorer`, `renderTerritoriesExplorer`, `renderHealthExplorer`, `renderHouseholdsExplorer`). `renderExplorer()` dispatches to the active one based on selection state.
+
+Nominal vs. inflation-adjusted values are a global toggle: `scaleAmounts`/`scaleItemList`/`scaleDeepDetails`/`scaleAccountRow` rescale already-rendered data using `inflationFactor(year)` rather than refetching — "Come pubblicato" (nominal, as MEF published it) vs. "Rivalutato a oggi" (real, ISTAT-adjusted) must always be clearly labeled per `README.md`'s source/inference distinction.
+
+`server.mjs` is a minimal static file server (no routing framework): serves `public/`, resolves paths safely (rejects traversal outside `root`), sets `Cache-Control: no-cache` for `.json`/`.html` and `max-age=300` for other static assets.
+
+## Working in this repo
+
+- Any new claim rendered in the UI must be traceable to either a BDAP dataset (validated via the `rgs.mef.gov.it` host check) or one of the two declared external sources (ISTAT inflation, Eurostat households) — never mix inferred/derived numbers into the UI without labeling them as such.
+- `test/*.test.mjs` largely test the *output snapshots* in `public/data/*.json` (schema shape, host allowlist, accounting identities like `netBalance = finalRevenue - finalSpending`), not just the sync script logic — running `npm test` requires the JSON snapshots to already exist (run `npm run sync` first if they're missing or stale).
+- `docs/catalogo-dati.md` documents catalog quirks worth knowing before touching sync scripts: e.g. all 3,659 records report frequency "Sconosciuta" regardless of actual periodicity, some monthly families have gaps (Jan 2016, Jul 2021 missing for one family), SIOPE resources lack a `Id_Ente` BDAP key for the anagrafe crosswalk, and linked resource data exceeds 53GB total — the portal must select specific products/columns, not replicate the data lake.
+- `analyses.md` tracks which analyses are shipped vs. planned; `questions.md` tracks open questions the data may or may not be able to answer. Check both before adding a new analysis to avoid duplicating in-flight work.

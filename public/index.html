@@ -5,8 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Esplora e collega i dati pubblici del MEF per capire i conti dello Stato.">
     <title>Come siamo messi? — I conti pubblici, leggibili</title>
-    <link rel="stylesheet" href="/styles.css?v=10">
-    <script type="module" src="/app.js?v=10"></script>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23164f36'/%3E%3Crect x='7' y='17' width='4' height='9' rx='1.5' fill='%23c9f06a'/%3E%3Crect x='14' y='11' width='4' height='15' rx='1.5' fill='%23c9f06a'/%3E%3Crect x='21' y='6' width='4' height='20' rx='1.5' fill='%23c9f06a'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="/styles.css?v=22">
+    <script type="module" src="/app.js?v=22"></script>
   </head>
   <body>
     <a class="skip-link" href="#contenuto">Vai al contenuto</a>
@@ -15,13 +16,15 @@
         <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
         <span>Come siamo messi?</span>
       </a>
-      <nav aria-label="Navigazione principale">
+      <nav aria-label="Navigazione principale" id="primary-nav">
         <a href="#conti">I conti</a>
         <a href="#temi">Argomenti</a>
+        <a href="/analisi.html">Analisi</a>
         <a href="#catalogo">Catalogo</a>
         <a href="#atlante">Atlante</a>
       </nav>
       <a class="source-link" href="https://bdap-opendata.rgs.mef.gov.it/content/api" target="_blank" rel="noreferrer">Fonte: MEF <span aria-hidden="true">↗</span></a>
+      <button type="button" class="nav-toggle" aria-label="Apri il menu" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span><span></span></button>
     </header>
 
     <main id="contenuto">
@@ -39,9 +42,23 @@
             <div><span class="live-dot"></span><strong id="account-edition">Rendiconto —</strong></div>
             <div class="sankey-toolbar-actions">
               <label class="sankey-year" for="account-year"><span>Anno</span><select id="account-year"></select></label>
+              <div class="view-switch value-switch" id="value-mode-switch" role="group" aria-label="Correggi i valori per l’inflazione">
+                <button type="button" class="active" data-value-mode="nominal" aria-pressed="true">Come pubblicato</button>
+                <button type="button" data-value-mode="real" aria-pressed="false">Rivalutato a oggi</button>
+              </div>
               <span class="sankey-hint">Clicca un flusso · miliardi di euro</span>
               <button id="sankey-back" type="button" hidden>← Indietro</button>
             </div>
+          </div>
+          <div class="inflation-panel" id="inflation-panel" hidden>
+            <button class="inflation-panel-close" id="inflation-panel-close" type="button" aria-label="Chiudi la spiegazione">×</button>
+            <div class="inflation-note-copy">
+              <p class="eyebrow"><span></span> Un numero, due letture</p>
+              <h3>100 euro di ieri non sono 100 euro di oggi.</h3>
+              <p>I prezzi salgono nel tempo: un euro del 2003 comprava più cose di un euro di oggi. “Come pubblicato” mostra il dato del MEF, l’anno in cui è stato registrato. “Rivalutato a oggi” lo ricalcola con l’indice ISTAT dei prezzi al consumo, così anni lontani si confrontano a parità di potere d’acquisto.</p>
+              <p class="inflation-note-source" id="inflation-source"></p>
+            </div>
+            <div class="inflation-note-demo" id="inflation-example" aria-label="Esempio di rivalutazione monetaria"></div>
           </div>
           <div class="sankey-scroll">
             <svg id="account-sankey" class="sankey" viewBox="0 0 1100 540" role="img" aria-labelledby="sankey-title sankey-summary">
@@ -64,7 +81,7 @@
         </div>
 
         <div class="account-source-note">
-          <p><b>In breve.</b> La larghezza rappresenta gli importi. “Da finanziare” è la distanza tra entrate e spese: non è una tassa e non coincide automaticamente con nuovo debito.</p>
+          <p><b>In breve.</b> La larghezza rappresenta gli importi. “Da finanziare” è la distanza tra entrate e spese: non è una tassa e non coincide automaticamente con nuovo debito. Con “Rivalutato a oggi” attivo, gli anni passati sono ricalcolati ai prezzi più recenti: la fonte MEF resta “come pubblicato”.</p>
           <div id="account-source-links"></div>
         </div>
       </section>
@@ -78,24 +95,23 @@
           <p>I dati indicizzati indicano dove possiamo fare analisi solide e dove serve cautela. Ogni percorso porta alla famiglia di dati che lo sostiene.</p>
         </div>
         <div class="topic-grid">
-          <a class="topic-card topic-featured" href="#andamento">
-            <span class="topic-number">01</span>
-            <div><small>Conto dello Stato</small><h3>Previsioni, risultati e cambiamenti nel tempo</h3><p>Confronta Legge di bilancio e rendiconto dal 2003, senza confondere programmi e risultati.</p><b>Apri l’andamento <span aria-hidden="true">↘</span></b></div>
+          <a class="topic-card topic-featured" href="/analisi.html">
+            <small>Nuove analisi</small><h3>Che cosa è cambiato, pensioni e costo degli interessi</h3><p>Partiamo dalle domande più comuni e mostriamo insieme valori, variazioni e limiti della fonte.</p><b>Apri le analisi <span aria-hidden="true">↘</span></b>
           </a>
-          <a class="topic-card" href="#catalogo" data-catalog-theme="Gestione delle spese dello Stato">
-            <span class="topic-number">02</span><small>Spesa</small><h3>Dove vanno i pagamenti</h3><p>Missioni, amministrazioni e categorie economiche, anche su base mensile.</p><b>Esplora i dati <span aria-hidden="true">→</span></b>
+          <a class="topic-card" href="/analisi.html?analysis=budget">
+            <small>Spesa</small><h3>Dove vanno i pagamenti</h3><p>Previsione, variazioni e pagamenti per missione, con l’andamento mensile.</p><b>Apri l’analisi <span aria-hidden="true">↘</span></b>
           </a>
-          <a class="topic-card" href="#catalogo" data-catalog-theme="Opere pubbliche">
-            <span class="topic-number">03</span><small>Investimenti</small><h3>Dagli stanziamenti alle opere</h3><p>Costi, tempi, gare e pagamenti collegati tramite CUP e CIG.</p><b>Esplora i dati <span aria-hidden="true">→</span></b>
+          <a class="topic-card" href="/analisi.html?analysis=works">
+            <small>Investimenti</small><h3>Dagli stanziamenti alle opere</h3><p>Costi, tempi, gare e pagamenti collegati tramite CUP e CIG.</p><b>Apri l’analisi <span aria-hidden="true">↘</span></b>
           </a>
-          <a class="topic-card" href="#catalogo" data-catalog-theme="Gestione di cassa degli enti della PA">
-            <span class="topic-number">04</span><small>Territori</small><h3>La cassa degli enti</h3><p>Incassi e pagamenti SIOPE per confrontare enti e territori con la giusta grana.</p><b>Esplora i dati <span aria-hidden="true">→</span></b>
+          <a class="topic-card" href="/analisi.html?analysis=territories">
+            <small>Territori</small><h3>La cassa degli enti</h3><p>Incassi e pagamenti SIOPE per confrontare enti e territori con la giusta grana.</p><b>Apri l’analisi <span aria-hidden="true">↘</span></b>
           </a>
-          <a class="topic-card" href="#catalogo" data-catalog-theme="Sanità">
-            <span class="topic-number">05</span><small>Sanità</small><h3>Conti e livelli di assistenza</h3><p>Costi, patrimonio e voci LEA per ente e regione; non esiti clinici.</p><b>Esplora i dati <span aria-hidden="true">→</span></b>
+          <a class="topic-card" href="/analisi.html?analysis=health">
+            <small>Sanità</small><h3>Conti e livelli di assistenza</h3><p>Costi, patrimonio e voci LEA per ente e regione; non esiti clinici.</p><b>Apri l’analisi <span aria-hidden="true">↘</span></b>
           </a>
-          <a class="topic-card" href="#catalogo" data-catalog-theme="Pubblico impiego">
-            <span class="topic-number">06</span><small>Lavoro pubblico</small><h3>Organici e ricambio</h3><p>Dipendenti, assunzioni, cessazioni, genere e forme contrattuali nella PA.</p><b>Esplora i dati <span aria-hidden="true">→</span></b>
+          <a class="topic-card" href="/analisi.html?analysis=households">
+            <small>Lavoro pubblico</small><h3>Organici e ricambio</h3><p>Occupazione, disoccupazione e ricambio della PA, dai dati Eurostat e MEF.</p><b>Apri l’analisi <span aria-hidden="true">↘</span></b>
           </a>
         </div>
       </section>
@@ -104,7 +120,7 @@
         <div class="history-panel">
           <div class="history-copy">
             <p class="eyebrow"><span></span> Approfondimento</p>
-            <h3>Che cosa è cambiato?</h3>
+            <h3>Un dato, tanti anni.</h3>
             <p id="history-explanation"></p>
             <label for="history-measure"><span>Scegli il dato</span><select id="history-measure"></select></label>
           </div>
@@ -202,34 +218,27 @@
         </div>
         <div class="connection-board">
           <article class="connection-card featured">
-            <span class="connection-number">01</span>
-            <div>
-              <p class="card-kicker">Conto dello Stato</p>
-              <h3>Previsione → variazioni → rendiconto</h3>
-              <p>Collegare Legge di bilancio, note di variazione e rendiconto per misurare lo scarto tra quanto programmato e quanto effettivamente realizzato.</p>
-              <div class="connection-tags"><span>Bilancio</span><b>+</b><span>Rendiconto</span><b>+</b><span>Pagamenti</span></div>
-            </div>
+            <p class="card-kicker">Conto dello Stato</p>
+            <h3>Previsione → variazioni → rendiconto</h3>
+            <p>Collegare Legge di bilancio, note di variazione e rendiconto per misurare lo scarto tra quanto programmato e quanto effettivamente realizzato.</p>
+            <div class="connection-tags"><span>Bilancio</span><b>+</b><span>Rendiconto</span><b>+</b><span>Pagamenti</span></div>
           </article>
           <article class="connection-card">
-            <span class="connection-number">02</span>
             <p class="card-kicker">Anomalie</p>
             <h3>Spesa nel tempo, alla stessa granularità</h3>
             <p>Confrontare missione, programma e classificazione economica tra anni omogenei per segnalare salti, persistenze e riclassificazioni.</p>
           </article>
           <article class="connection-card">
-            <span class="connection-number">03</span>
             <p class="card-kicker">Territori</p>
             <h3>Enti, cassa, debito e opere</h3>
             <p>Usare anagrafiche e codici territoriali come ponte tra bilanci locali, flussi di cassa, debito e avanzamento delle opere pubbliche.</p>
           </article>
           <article class="connection-card">
-            <span class="connection-number">04</span>
             <p class="card-kicker">Pubblico impiego</p>
             <h3>Persone, ricambio e composizione</h3>
             <p>Leggere insieme organici, assunzioni e cessazioni per contratto, sesso e forma del rapporto di lavoro.</p>
           </article>
           <article class="connection-card">
-            <span class="connection-number">05</span>
             <p class="card-kicker">Nuovo argomento</p>
             <h3>Capacità di realizzare investimenti</h3>
             <p>Affiancare stanziamenti, pagamenti e stato delle opere per distinguere l’annuncio della spesa dalla sua esecuzione concreta.</p>
@@ -243,25 +252,25 @@
             <p class="eyebrow"><span></span> Confini dell’analisi</p>
             <h2>Quali domande reggono i dati?</h2>
           </div>
-          <p>“Unica fonte MEF” è un vincolo utile: impedisce di promettere risposte che i dati non contengono. La matrice sarà raffinata man mano che verifichiamo campi e serie.</p>
+          <p>BDAP resta la fonte primaria: un vincolo utile che impedisce di promettere risposte che i dati non contengono. Quando serve, alcune domande usano comunque una fonte esterna dichiarata — mai in silenzio. La matrice sarà raffinata man mano che verifichiamo campi e serie.</p>
         </div>
         <div class="coverage-table" role="table" aria-label="Copertura delle domande del progetto">
           <div class="coverage-row coverage-head" role="row"><span>Domanda</span><span>Copertura</span><span>Come</span></div>
           <div class="coverage-row" role="row"><strong>Come è messo il conto dello Stato?</strong><span class="status direct">Diretta</span><p>Entrate, spese, saldi, previsioni e rendiconti.</p></div>
           <div class="coverage-row" role="row"><strong>Cosa è cambiato negli anni?</strong><span class="status direct">Diretta</span><p>Serie storiche e confronti per classificazioni omogenee.</p></div>
           <div class="coverage-row" role="row"><strong>Ci sono anomalie di spesa?</strong><span class="status derived">Derivata</span><p>Segnali statistici da validare contro cambi di perimetro e classificazione.</p></div>
-          <div class="coverage-row" role="row"><strong>Come stanno le famiglie?</strong><span class="status limited">Parziale</span><p>Solo effetti indiretti di spesa e servizi pubblici; non bilanci familiari.</p></div>
+          <div class="coverage-row" role="row"><strong>Come stanno le famiglie?</strong><span class="status limited">Parziale</span><p>Reddito, occupazione, disoccupazione e rischio di povertà da Eurostat (dati ISTAT), aggiornati al 2025; la definizione di rischio di povertà è cambiata nel 2021, interruzione segnalata in scheda. Non bilanci familiari dettagliati.</p></div>
           <div class="coverage-row" role="row"><strong>Quali spese sono tagliabili?</strong><span class="status limited">Non normativa</span><p>I dati mostrano rigidità e scenari, ma non decidono cosa sia necessario.</p></div>
-          <div class="coverage-row" role="row"><strong>Impiego, stipendi e ricchezza?</strong><span class="status limited">Parziale</span><p>Buona copertura del pubblico impiego; non dell’intero lavoro o patrimonio privato.</p></div>
+          <div class="coverage-row" role="row"><strong>Impiego, stipendi e ricchezza?</strong><span class="status limited">Parziale</span><p>Buona copertura di occupazione, disoccupazione e pubblico impiego; non stipendi individuali né patrimonio privato.</p></div>
         </div>
       </section>
 
       <section class="method-section" id="metodo">
         <p class="eyebrow"><span></span> Metodo e provenienza</p>
         <div class="method-grid">
-          <h2>Una fonte sola.<br>Ogni inferenza visibile.</h2>
+          <h2>Una fonte primaria.<br>Ogni eccezione dichiarata.</h2>
           <div class="method-copy">
-            <p>Il catalogo è una fotografia riproducibile delle API CKAN pubblicate da BDAP. Titoli, descrizioni, date, tag e risorse arrivano dal MEF; le etichette “contenuto” e “copertura” sono inferenze del portale e restano distinguibili dai metadati originali.</p>
+            <p>Il catalogo è una fotografia riproducibile delle API CKAN pubblicate da BDAP. Titoli, descrizioni, date, tag e risorse arrivano dal MEF; le etichette “contenuto” e “copertura” sono inferenze del portale e restano distinguibili dai metadati originali. Due schede usano dati ISTAT ed Eurostat non presenti in BDAP: sempre citati a parte, mai mescolati in silenzio.</p>
             <dl>
               <div><dt>Ultimo aggiornamento locale</dt><dd id="retrieved-at">—</dd></div>
               <div><dt>Licenza dichiarata</dt><dd id="license">—</dd></div>

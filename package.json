@@ -7,12 +7,15 @@
   "scripts": {
     "start": "node server.mjs",
     "dev": "node --watch server.mjs",
-    "sync": "node scripts/sync-catalog.mjs && node scripts/sync-state-account.mjs",
+    "sync": "node scripts/sync-catalog.mjs && node scripts/sync-state-account.mjs && node scripts/sync-analyses.mjs && node scripts/sync-inflation.mjs && node scripts/sync-households.mjs",
     "sync:catalog": "node scripts/sync-catalog.mjs",
     "sync:accounts": "node scripts/sync-state-account.mjs",
+    "sync:analyses": "node scripts/sync-analyses.mjs",
+    "sync:inflation": "node scripts/sync-inflation.mjs",
+    "sync:households": "node scripts/sync-households.mjs",
     "enrich": "node scripts/enrich-catalog.mjs",
     "test": "node --test",
-    "check": "node --check server.mjs && node --check public/app.js && node --check scripts/sync-catalog.mjs && node --check scripts/sync-state-account.mjs && node --check scripts/enrich-catalog.mjs && npm test"
+    "check": "node --check server.mjs && node --check public/app.js && node --check scripts/sync-catalog.mjs && node --check scripts/sync-state-account.mjs && node --check scripts/sync-analyses.mjs && node --check scripts/sync-inflation.mjs && node --check scripts/sync-households.mjs && node --check scripts/enrich-catalog.mjs && npm test"
   },
   "engines": {
     "node": ">=20"

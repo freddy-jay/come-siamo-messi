@@ -1,0 +1,130 @@
+{
+  "source": {
+    "label": "ISTAT — indice NIC dei prezzi al consumo per l'intera collettività",
+    "note": "Variazione percentuale media annua rispetto all'anno precedente. Serie esterna dichiarata, non proviene da BDAP; curata a mano e aggiornata quando ISTAT pubblica il dato definitivo dell'anno.",
+    "url": "https://www.istat.it/tavole-di-dati/prezzi-al-consumo-dati/",
+    "maintained": "manual"
+  },
+  "unit": "index",
+  "startYear": 2003,
+  "latestYear": 2025,
+  "rates": [
+    {
+      "year": 2003,
+      "rate": 2.7
+    },
+    {
+      "year": 2004,
+      "rate": 2.2
+    },
+    {
+      "year": 2005,
+      "rate": 2
+    },
+    {
+      "year": 2006,
+      "rate": 2.1
+    },
+    {
+      "year": 2007,
+      "rate": 1.8
+    },
+    {
+      "year": 2008,
+      "rate": 3.3
+    },
+    {
+      "year": 2009,
+      "rate": 0.8
+    },
+    {
+      "year": 2010,
+      "rate": 1.5
+    },
+    {
+      "year": 2011,
+      "rate": 2.8
+    },
+    {
+      "year": 2012,
+      "rate": 3
+    },
+    {
+      "year": 2013,
+      "rate": 1.2
+    },
+    {
+      "year": 2014,
+      "rate": 0.2
+    },
+    {
+      "year": 2015,
+      "rate": 0
+    },
+    {
+      "year": 2016,
+      "rate": -0.1
+    },
+    {
+      "year": 2017,
+      "rate": 1.2
+    },
+    {
+      "year": 2018,
+      "rate": 1.1
+    },
+    {
+      "year": 2019,
+      "rate": 0.6
+    },
+    {
+      "year": 2020,
+      "rate": -0.1
+    },
+    {
+      "year": 2021,
+      "rate": 1.9
+    },
+    {
+      "year": 2022,
+      "rate": 8.1
+    },
+    {
+      "year": 2023,
+      "rate": 5.7
+    },
+    {
+      "year": 2024,
+      "rate": 1
+    },
+    {
+      "year": 2025,
+      "rate": 1.5
+    }
+  ],
+  "index": {
+    "2003": 100,
+    "2004": 102.2,
+    "2005": 104.244,
+    "2006": 106.43312399999999,
+    "2007": 108.348920232,
+    "2008": 111.92443459965598,
+    "2009": 112.81983007645323,
+    "2010": 114.51212752760001,
+    "2011": 117.71846709837281,
+    "2012": 121.250021111324,
+    "2013": 122.7050213646599,
+    "2014": 122.95043140738922,
+    "2015": 122.95043140738922,
+    "2016": 122.82748097598183,
+    "2017": 124.30141074769361,
+    "2018": 125.66872626591822,
+    "2019": 126.42273862351374,
+    "2020": 126.29631588489022,
+    "2021": 128.69594588670313,
+    "2022": 139.12031750352608,
+    "2023": 147.05017560122707,
+    "2024": 148.52067735723935,
+    "2025": 150.74848751759794
+  }
+}

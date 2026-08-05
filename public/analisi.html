@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Domande sui conti pubblici italiani, una alla volta: grafici interattivi costruiti sui dati MEF, Eurostat e ISTAT.">
+    <title>Analisi — Come siamo messi?</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23164f36'/%3E%3Crect x='7' y='17' width='4' height='9' rx='1.5' fill='%23c9f06a'/%3E%3Crect x='14' y='11' width='4' height='15' rx='1.5' fill='%23c9f06a'/%3E%3Crect x='21' y='6' width='4' height='20' rx='1.5' fill='%23c9f06a'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="/styles.css?v=22">
+    <script type="module" src="/app.js?v=22"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#contenuto">Vai al contenuto</a>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Come siamo messi, torna alla home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>Come siamo messi?</span>
+      </a>
+      <nav aria-label="Navigazione principale" id="primary-nav">
+        <a href="/#conti">I conti</a>
+        <a href="/#temi">Argomenti</a>
+        <a href="/analisi.html" aria-current="page">Analisi</a>
+        <a href="/#catalogo">Catalogo</a>
+        <a href="/#atlante">Atlante</a>
+      </nav>
+      <a class="source-link" href="https://bdap-opendata.rgs.mef.gov.it/content/api" target="_blank" rel="noreferrer">Fonte: MEF <span aria-hidden="true">↗</span></a>
+      <button type="button" class="nav-toggle" aria-label="Apri il menu" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span><span></span></button>
+    </header>
+
+    <main id="contenuto">
+      <section class="analysis-section" id="analisi">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow"><span></span> Le prime risposte</p>
+            <h2>Dove sono finiti<br>i soldi in più?</h2>
+          </div>
+          <p>Non basta sapere che il totale è salito o sceso: qui vediamo quali voci lo hanno spinto, e quanto pesano due domande ricorrenti, pensioni e interessi.</p>
+        </div>
+
+        <div class="analysis-toolbar">
+          <span>Leggi i valori</span>
+          <div class="view-switch value-switch" id="value-mode-switch" role="group" aria-label="Correggi i valori per l’inflazione">
+            <button type="button" class="active" data-value-mode="nominal" aria-pressed="true">Come pubblicato</button>
+            <button type="button" data-value-mode="real" aria-pressed="false">Rivalutato a oggi</button>
+          </div>
+        </div>
+
+        <article class="driver-panel" aria-labelledby="driver-title">
+          <div class="driver-head">
+            <div>
+              <p class="analysis-number">Variazione annuale</p>
+              <h3 id="driver-title">Dove sono finiti i soldi in più (o in meno)?</h3>
+              <p id="driver-explanation">Le voci sono ordinate per contributo assoluto al cambiamento.</p>
+            </div>
+            <div class="analysis-controls">
+              <label for="analysis-year"><span>Anno</span><select id="analysis-year"></select></label>
+              <label for="analysis-compare-year"><span>Rispetto a</span><select id="analysis-compare-year"></select></label>
+              <label for="driver-measure"><span>Scegli il conto</span><select id="driver-measure"><option value="finalSpending">Spese finali</option><option value="finalRevenue">Entrate finali</option></select></label>
+            </div>
+          </div>
+          <div class="driver-summary" id="driver-summary" aria-live="polite"></div>
+          <ol class="driver-list" id="driver-list"></ol>
+          <p class="analysis-boundary">Una variazione grande segnala dove guardare: da sola non dimostra spreco, efficienza o una scelta politica specifica. Per confrontare anni lontani a parità di potere d’acquisto, usa “Rivalutato a oggi” qui sopra.</p>
+        </article>
+
+        <div class="analysis-pair">
+          <article class="analysis-card" aria-labelledby="pension-title">
+            <p class="analysis-number">Politiche previdenziali</p>
+            <h3 id="pension-title">Quanto pesano le pensioni?</h3>
+            <div class="analysis-card-value" id="pension-value"></div>
+            <p class="analysis-play-hint"><span aria-hidden="true">↔</span> Tocca un punto per viaggiare nel tempo</p>
+            <svg id="pension-chart" class="analysis-play-chart" viewBox="0 0 560 240" role="img" aria-labelledby="pension-chart-title pension-summary"><title id="pension-chart-title">Andamento delle politiche previdenziali</title></svg>
+            <p class="visually-hidden" id="pension-summary"></p>
+            <p class="analysis-boundary">Misura la missione “Politiche previdenziali” nel bilancio dello Stato, non il costo complessivo del sistema pensionistico. Le entrate generali non finanziano una missione una per una.</p>
+          </article>
+
+          <article class="analysis-card analysis-card-dark" aria-labelledby="interest-title">
+            <p class="analysis-number">Oneri finanziari</p>
+            <h3 id="interest-title">Quanto ci costano gli interessi?</h3>
+            <div class="analysis-card-value" id="interest-value"></div>
+            <p class="analysis-play-hint"><span aria-hidden="true">↔</span> Tocca un punto per viaggiare nel tempo</p>
+            <svg id="interest-chart" class="analysis-play-chart" viewBox="0 0 560 240" role="img" aria-labelledby="interest-chart-title interest-summary"><title id="interest-chart-title">Andamento della spesa per interessi</title></svg>
+            <p class="visually-hidden" id="interest-summary"></p>
+            <p class="analysis-boundary">Interessi, saldo primario e saldo netto sono misure pubblicate separatamente. Descrivono il conto annuale, non lo stock totale del debito né il costo futuro del rifinanziamento.</p>
+          </article>
+        </div>
+        <p class="analysis-provenance" id="analysis-provenance"></p>
+
+        <div class="analysis-explorer" id="altre-analisi">
+          <div class="explorer-intro">
+            <div>
+              <p class="eyebrow"><span></span> Tocca a te</p>
+              <h3>Una domanda alla volta.</h3>
+            </div>
+            <p>Scegli una carta. Il tavolo cambia forma per raccontare quella risposta, senza sovrapporre grafici e definizioni.</p>
+          </div>
+          <div class="question-deck" id="analysis-deck" role="tablist" aria-label="Domande sui dati pubblici"></div>
+          <article class="analysis-playground" id="analysis-playground" aria-live="polite">
+            <header class="playground-head">
+              <div><p class="analysis-number" id="playground-number"></p><h3 id="playground-title"></h3><p id="playground-lead"></p></div>
+              <div class="playground-controls" id="playground-controls"></div>
+            </header>
+            <div class="playground-stage" id="playground-stage"></div>
+            <div class="playground-readout" id="playground-readout"></div>
+            <footer class="playground-foot"><p id="playground-boundary"></p><p id="playground-source"></p></footer>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <a class="brand footer-brand" href="/"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
+      <p>Un progetto esplorativo costruito sui dati pubblici della Ragioneria Generale dello Stato.</p>
+      <a href="https://bdap-opendata.rgs.mef.gov.it/content/api" target="_blank" rel="noreferrer">API ufficiali BDAP ↗</a>
+    </footer>
+    <div class="toast" id="error-toast" role="alert" hidden>Non è stato possibile caricare le analisi.</div>
+  </body>
+</html>

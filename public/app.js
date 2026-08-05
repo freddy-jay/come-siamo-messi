@@ -7,7 +7,20 @@ const state = {
   catalog: null,
   atlas: null,
   accounts: null,
+  analyses: null,
+  households: null,
+  inflation: null,
+  inflationIndex: null,
+  inflationBaseYear: null,
+  displaySeries: [],
+  valueMode: "nominal",
   accountYear: null,
+  analysisYear: null,
+  driverCompareYear: null,
+  inflationPanelDismissed: true,
+  driverMeasure: "finalSpending",
+  explorerId: "budget",
+  explorerSelections: {},
   historyMeasure: "netBalance",
   accountDetail: null,
   accountChild: null,
@@ -18,6 +31,8 @@ const state = {
 };
 
 const elements = {
+  navToggle: document.querySelector(".nav-toggle"),
+  primaryNav: document.querySelector("#primary-nav"),
   datasetCount: document.querySelector("#dataset-count"),
   familyCount: document.querySelector("#family-count"),
   themeCount: document.querySelector("#theme-count"),
@@ -41,6 +56,7 @@ const elements = {
   atlasMethod: document.querySelector("#atlas-method"),
   accountYear: document.querySelector("#account-year"),
   accountEdition: document.querySelector("#account-edition"),
+  valueModeSwitch: document.querySelector("#value-mode-switch"),
   sankeyBack: document.querySelector("#sankey-back"),
   accountSankey: document.querySelector("#account-sankey"),
   sankeySummary: document.querySelector("#sankey-summary"),
@@ -57,6 +73,33 @@ const elements = {
   historyChart: document.querySelector("#history-chart"),
   historySummary: document.querySelector("#history-summary"),
   historyComparison: document.querySelector("#history-comparison"),
+  analysisYear: document.querySelector("#analysis-year"),
+  analysisCompareYear: document.querySelector("#analysis-compare-year"),
+  driverMeasure: document.querySelector("#driver-measure"),
+  driverExplanation: document.querySelector("#driver-explanation"),
+  driverSummary: document.querySelector("#driver-summary"),
+  driverList: document.querySelector("#driver-list"),
+  pensionValue: document.querySelector("#pension-value"),
+  pensionChart: document.querySelector("#pension-chart"),
+  pensionSummary: document.querySelector("#pension-summary"),
+  interestValue: document.querySelector("#interest-value"),
+  interestChart: document.querySelector("#interest-chart"),
+  interestSummary: document.querySelector("#interest-summary"),
+  analysisProvenance: document.querySelector("#analysis-provenance"),
+  inflationExample: document.querySelector("#inflation-example"),
+  inflationSource: document.querySelector("#inflation-source"),
+  inflationPanel: document.querySelector("#inflation-panel"),
+  inflationPanelClose: document.querySelector("#inflation-panel-close"),
+  analysisDeck: document.querySelector("#analysis-deck"),
+  analysisPlayground: document.querySelector("#analysis-playground"),
+  playgroundNumber: document.querySelector("#playground-number"),
+  playgroundTitle: document.querySelector("#playground-title"),
+  playgroundLead: document.querySelector("#playground-lead"),
+  playgroundControls: document.querySelector("#playground-controls"),
+  playgroundStage: document.querySelector("#playground-stage"),
+  playgroundReadout: document.querySelector("#playground-readout"),
+  playgroundBoundary: document.querySelector("#playground-boundary"),
+  playgroundSource: document.querySelector("#playground-source"),
   error: document.querySelector("#error-toast")
 };
 
@@ -96,6 +139,50 @@ function formatPercent(value) {
   if (!Number.isFinite(value)) return "—";
   const sign = value > 0 ? "+" : "";
   return `${sign}${decimalFormatter.format(value)}%`;
+}
+
+function inflationFactor(year) {
+  if (state.valueMode !== "real" || !state.inflationIndex) return 1;
+  const base = state.inflationIndex[state.inflationBaseYear];
+  const at = state.inflationIndex[year];
+  return Number.isFinite(base) && Number.isFinite(at) && at > 0 ? base / at : 1;
+}
+
+function scaleAmounts(values, factor) {
+  if (factor === 1) return values;
+  return Object.fromEntries(Object.entries(values).map(([key, value]) => [key, Number.isFinite(value) ? value * factor : value]));
+}
+
+function scaleItemList(items, factor) {
+  if (!items || factor === 1) return items;
+  return items.map(item => ({ ...item, value: item.value * factor }));
+}
+
+function scaleDeepDetails(deepDetails, factor) {
+  if (!deepDetails || factor === 1) return deepDetails;
+  return Object.fromEntries(Object.entries(deepDetails).map(([group, byCode]) =>
+    [group, Object.fromEntries(Object.entries(byCode).map(([code, items]) => [code, scaleItemList(items, factor)]))]
+  ));
+}
+
+function scaleAccountRow(row) {
+  const factor = inflationFactor(row.year);
+  if (factor === 1) return row;
+  return {
+    ...row,
+    actual: scaleAmounts(row.actual, factor),
+    budget: row.budget ? scaleAmounts(row.budget, factor) : row.budget,
+    details: Object.fromEntries(Object.entries(row.details ?? {}).map(([key, items]) => [key, scaleItemList(items, factor)])),
+    deepDetails: scaleDeepDetails(row.deepDetails, factor)
+  };
+}
+
+function rebuildDisplaySeries() {
+  state.displaySeries = (state.accounts?.series ?? []).map(scaleAccountRow);
+}
+
+function valueModeNote() {
+  return state.valueMode === "real" ? `euro rivalutati a oggi (${state.inflationBaseYear}), corretti per l’inflazione` : "euro come pubblicati dal MEF, senza rivalutazione";
 }
 
 function populateSelect(select, values) {
@@ -156,10 +243,11 @@ function expandedSankeyItems(items, selected, side) {
   };
   return items.flatMap(item => {
     if (item.id !== state.accountDetail || !selected.details?.[item.id]) return item;
-    return compactBreakdown(selected.details[item.id]).filter(detail => detail.value > 0).flatMap((detail, index) => {
-      const children = selected.deepDetails?.[item.id]?.[detail.code];
+    return compactBreakdown(netGroupItems(selected.details[item.id])).flatMap((detail, index) => {
+      const rawChildren = selected.deepDetails?.[item.id]?.[detail.code];
+      const children = rawChildren ? netGroupItems(rawChildren) : rawChildren;
       const drillThisNode = state.accountChild?.parentId === item.id && state.accountChild.code === detail.code && children?.length;
-      if (drillThisNode) return children.filter(child => child.value > 0).map((child, childIndex) => ({
+      if (drillThisNode) return children.map((child, childIndex) => ({
         id: item.id,
         childCode: detail.code,
         leafCode: child.code,
@@ -187,9 +275,9 @@ function expandedSankeyItems(items, selected, side) {
 }
 
 function renderSankey() {
-  const index = state.accounts.series.findIndex(item => item.year === state.accountYear);
-  const selected = state.accounts.series[index];
-  const previous = state.accounts.series[index - 1] ?? null;
+  const index = state.displaySeries.findIndex(item => item.year === state.accountYear);
+  const selected = state.displaySeries[index];
+  const previous = state.displaySeries[index - 1] ?? null;
   if (!selected) return;
   const values = selected.actual;
   const financingGap = Math.max(0, -values.netBalance);
@@ -266,7 +354,8 @@ function renderSankey() {
   elements.accountEdition.textContent = `Rendiconto ${selected.year}`;
   elements.sankeyBack.hidden = !state.accountDetail;
   elements.sankeyBack.textContent = state.accountChild ? "← Torna alle categorie" : "× Chiudi dettaglio";
-  elements.sankeySummary.textContent = `Nel ${selected.year}, ${formatBillions(values.finalRevenue)} di entrate finali e ${formatBillions(financingGap)} da finanziare coprono ${formatBillions(values.finalSpending)} di spese finali.`;
+  const realMode = state.valueMode === "real";
+  elements.sankeySummary.textContent = `Nel ${selected.year}, ${formatBillions(values.finalRevenue)} di entrate finali e ${formatBillions(financingGap)} da finanziare coprono ${formatBillions(values.finalSpending)} di spese finali.${realMode ? ` Importi rivalutati a euro ${state.inflationBaseYear}.` : ""}`;
 
   const previousValues = previous?.actual;
   const kpis = [
@@ -276,7 +365,7 @@ function renderSankey() {
   ];
   elements.accountKpis.innerHTML = kpis.map(item => {
     const change = changePercent(item.value, item.previous);
-    const comparison = previous ? `${formatPercent(change)} rispetto al ${previous.year}` : "Primo anno disponibile";
+    const comparison = previous ? `${formatPercent(change)} rispetto al ${previous.year}${realMode ? " · al netto dell’inflazione" : ""}` : "Primo anno disponibile";
     return `<div class="account-kpi"><small>${item.label}</small><strong class="${item.tone ?? ""}">${escapeHtml(formatBillions(item.value))}</strong><p>${escapeHtml(comparison)}</p></div>`;
   }).join("");
   if (state.accountDetail) renderAccountDetail(state.accountDetail);
@@ -345,15 +434,20 @@ function compactBreakdown(items, limit = 7) {
   }, ...inferred];
 }
 
+function netDeepChildren(row, id, code) {
+  const raw = row.deepDetails?.[id]?.[code];
+  return raw ? netGroupItems(raw) : [];
+}
+
 function resolvedAccountDetail(id) {
   const parent = accountDetailConfig[id];
   if (!parent || state.accountChild?.parentId !== id) return parent;
-  const selectedRow = state.accounts.series.find(item => item.year === state.accountYear);
-  const child = selectedRow?.details?.[id]?.find(item => item.code === state.accountChild.code);
+  const selectedRow = state.displaySeries.find(item => item.year === state.accountYear);
+  const child = selectedRow?.details?.[id] && netGroupItems(selectedRow.details[id]).find(item => item.code === state.accountChild.code);
   if (!child) return parent;
   const spending = id.endsWith("Spending");
   const leaf = state.accountLeaf
-    ? selectedRow.deepDetails?.[id]?.[state.accountChild.code]?.find(item => item.code === state.accountLeaf)
+    ? netDeepChildren(selectedRow, id, state.accountChild.code).find(item => item.code === state.accountLeaf)
     : null;
   if (leaf) return {
     label: leaf.label,
@@ -361,7 +455,7 @@ function resolvedAccountDetail(id) {
     description: spending
       ? `Questa missione fa parte di “${child.label}”. Il grafico mostra solo la sua evoluzione.`
       : `Questa classificazione fa parte di “${child.label}”. Il grafico mostra solo la sua evoluzione.`,
-    getRowValue: row => row.deepDetails?.[id]?.[state.accountChild.code]?.find(item => item.code === state.accountLeaf)?.value ?? null,
+    getRowValue: row => netDeepChildren(row, id, state.accountChild.code).find(item => item.code === state.accountLeaf)?.value ?? null,
     getBreakdown: () => []
   };
   return {
@@ -370,8 +464,8 @@ function resolvedAccountDetail(id) {
     description: spending
       ? `Dentro “${parent.label}”, questa voce è distribuita tra le missioni dello Stato.`
       : `Dentro “${parent.label}”, questa voce è distribuita nelle classificazioni di entrata più specifiche.`,
-    getRowValue: row => row.details?.[id]?.find(item => item.code === state.accountChild.code)?.value ?? null,
-    getBreakdown: row => row.deepDetails?.[id]?.[state.accountChild.code] ?? []
+    getRowValue: row => (row.details?.[id] ? netGroupItems(row.details[id]) : []).find(item => item.code === state.accountChild.code)?.value ?? null,
+    getBreakdown: row => netDeepChildren(row, id, state.accountChild.code)
   };
 }
 
@@ -381,7 +475,7 @@ function accountSeriesValue(config, row) {
 }
 
 function detailChartMarkup(config) {
-  const series = state.accounts.series;
+  const series = state.displaySeries;
   const values = series.map(item => {
     const value = accountSeriesValue(config, item);
     return Number.isFinite(value) ? value / 1_000_000_000 : null;
@@ -426,10 +520,10 @@ function detailChartMarkup(config) {
 
 function renderAccountDetail(id) {
   const config = resolvedAccountDetail(id);
-  const row = state.accounts.series.find(item => item.year === state.accountYear);
+  const row = state.displaySeries.find(item => item.year === state.accountYear);
   if (!config || !row) return;
   const value = accountSeriesValue(config, row);
-  const firstRow = state.accounts.series.find(item => Number.isFinite(accountSeriesValue(config, item)));
+  const firstRow = state.displaySeries.find(item => Number.isFinite(accountSeriesValue(config, item)));
   if (!firstRow) return;
   const firstValue = accountSeriesValue(config, firstRow);
   const hasValue = Number.isFinite(value);
@@ -454,7 +548,7 @@ function renderAccountDetail(id) {
     <h3>${escapeHtml(config.label)}</h3>
     <strong>${hasValue ? escapeHtml(formatBillions(value)) : "Dato non disponibile"}</strong>
     <p>${escapeHtml(config.description)}</p>
-    <div class="detail-change"><span>Serie disponibile dal ${firstRow.year}</span><b>${hasValue ? `${escapeHtml(formatBillions(longChange, { signed: true }))} · ${escapeHtml(formatPercent(longChangePercent))}` : `Nessun dato per il ${row.year}`}</b></div>
+    <div class="detail-change"><span>Serie disponibile dal ${firstRow.year}${state.valueMode === "real" ? " · rivalutato a oggi" : ""}</span><b>${hasValue ? `${escapeHtml(formatBillions(longChange, { signed: true }))} · ${escapeHtml(formatPercent(longChangePercent))}` : `Nessun dato per il ${row.year}`}</b></div>
     ${source ? `<a href="${escapeHtml(source.apiUrl)}" target="_blank" rel="noreferrer">Apri i dati MEF ↗</a>` : ""}
   `;
   elements.detailClose.textContent = state.accountChild ? "←" : "×";
@@ -513,7 +607,7 @@ function closeAccountDetail() {
 
 function renderHistory() {
   const measure = state.accounts.measures.find(item => item.id === state.historyMeasure);
-  const series = state.accounts.series;
+  const series = state.displaySeries;
   if (!measure || !series.length) return;
   const values = series.map(item => item.actual[measure.id] / 1_000_000_000);
   const width = 760;
@@ -531,27 +625,23 @@ function renderHistory() {
   const zeroY = y(0);
   const points = values.map((value, index) => `${x(index)},${y(value)}`).join(" ");
   const area = `M ${x(0)} ${zeroY} L ${points.replaceAll(" ", " L ")} L ${x(values.length - 1)} ${zeroY} Z`;
-  const grid = Array.from({ length: 5 }, (_, index) => {
-    const value = maximum - (index / 4) * (maximum - minimum);
-    const position = y(value);
-    return `<line class="history-grid" x1="${margin.left}" y1="${position}" x2="${width - margin.right}" y2="${position}"></line><text class="history-axis-label" x="${margin.left - 9}" y="${position + 4}" text-anchor="end">${Math.round(value)}</text>`;
-  }).join("");
-  const yearLabels = series.map((item, index) => (item.year === series[0].year || item.year === series.at(-1).year || item.year % 5 === 0)
+  const yearLabels = series.map((item, index) => (item.year === series[0].year || item.year === series.at(-1).year)
     ? `<text class="history-axis-label" x="${x(index)}" y="${height - 13}" text-anchor="middle">${item.year}</text>`
     : "").join("");
   const selectedIndex = series.findIndex(item => item.year === state.accountYear);
   const selectedValue = values[selectedIndex];
+  const markers = series.map((item, index) => `<g class="history-time-point${index === selectedIndex ? " selected" : ""}" role="button" tabindex="0" data-history-year="${item.year}" aria-label="${item.year}: ${escapeHtml(formatBillions(item.actual[measure.id]))}"><circle class="history-hit" cx="${x(index)}" cy="${y(values[index])}" r="14"></circle><circle class="history-point" cx="${x(index)}" cy="${y(values[index])}" r="${index === selectedIndex ? 6 : 3}"></circle><title>${item.year}: ${escapeHtml(formatBillions(item.actual[measure.id]))}</title></g>`).join("");
 
   elements.historyChart.innerHTML = `
     <title id="history-title">${escapeHtml(measure.label.it)} dal ${series[0].year} al ${series.at(-1).year}</title>
     <defs><linearGradient id="history-area-gradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9f06a" stop-opacity=".28"></stop><stop offset="1" stop-color="#c9f06a" stop-opacity="0"></stop></linearGradient></defs>
-    ${grid}<line class="history-zero" x1="${margin.left}" y1="${zeroY}" x2="${width - margin.right}" y2="${zeroY}"></line>
+    <line class="history-zero" x1="${margin.left}" y1="${zeroY}" x2="${width - margin.right}" y2="${zeroY}"></line><text class="history-axis-label" x="${margin.left}" y="${zeroY - 7}">0</text>
     <path class="history-area" d="${area}"></path><polyline class="history-line" points="${points}"></polyline>
-    <circle class="history-dot" cx="${x(selectedIndex)}" cy="${y(selectedValue)}" r="6"></circle>
+    ${markers}
     <text class="history-value-label" x="${x(selectedIndex)}" y="${y(selectedValue) - 13}" text-anchor="middle">${escapeHtml(decimalFormatter.format(selectedValue))}</text>
     ${yearLabels}
   `;
-  elements.historyExplanation.textContent = measure.description.it;
+  elements.historyExplanation.textContent = `${measure.description.it} Tocca un punto per cambiare anno.${state.valueMode === "real" ? ` Serie in euro ${state.inflationBaseYear}, corretta per l’inflazione.` : ""}`;
   elements.historySummary.textContent = `${measure.label.it}: ${formatBillions(series[0].actual[measure.id])} nel ${series[0].year} e ${formatBillions(series.at(-1).actual[measure.id])} nel ${series.at(-1).year}.`;
 
   const row = series[selectedIndex];
@@ -560,10 +650,734 @@ function renderHistory() {
   const yearDelta = previous ? row.actual[measure.id] - previous.actual[measure.id] : null;
   const budgetDelta = Number.isFinite(budget) ? row.actual[measure.id] - budget : null;
   elements.historyComparison.innerHTML = `
-    <div><span>${row.year}, rendiconto</span><b>${escapeHtml(formatBillions(row.actual[measure.id]))}</b><small>dato pubblicato</small></div>
+    <div><span>${row.year}, rendiconto</span><b>${escapeHtml(formatBillions(row.actual[measure.id]))}</b><small>${state.valueMode === "real" ? `in euro ${state.inflationBaseYear}` : "dato pubblicato"}</small></div>
     <div><span>Rispetto al ${previous?.year ?? "—"}</span><b>${yearDelta === null ? "—" : escapeHtml(formatBillions(yearDelta, { signed: true }))}</b><small>${previous ? formatPercent(changePercent(row.actual[measure.id], previous.actual[measure.id])) : "nessun confronto"}</small></div>
     <div><span>Rispetto alla legge</span><b>${budgetDelta === null ? "—" : escapeHtml(formatBillions(budgetDelta, { signed: true }))}</b><small>${budgetDelta === null ? "dato non disponibile" : "risultato meno previsione"}</small></div>
   `;
+}
+
+const driverMeasureConfig = {
+  finalSpending: {
+    label: "Spese finali",
+    parts(row) {
+      return ["currentSpending", "capitalSpending"].flatMap(group => (row.details?.[group] ?? []).map(item => ({
+        key: `${group}:${item.code}`,
+        label: item.label,
+        value: item.value
+      })));
+    }
+  },
+  finalRevenue: {
+    label: "Entrate finali",
+    parts(row) {
+      return [
+        ...(row.details?.taxRevenue ?? []).map(item => ({ key: `tax:${item.code}`, label: item.label, value: item.value })),
+        {
+          key: "other-revenue",
+          label: "Entrate extra-tributarie e patrimoniali",
+          value: row.actual.nonTaxRevenue + row.actual.assetSaleRevenue
+        }
+      ];
+    }
+  }
+};
+
+function driverChanges(row, previous, measureId) {
+  const config = driverMeasureConfig[measureId];
+  const current = new Map(config.parts(row).map(item => [item.key, item]));
+  const prior = new Map(config.parts(previous).map(item => [item.key, item]));
+  return [...new Set([...current.keys(), ...prior.keys()])].map(key => {
+    const currentItem = current.get(key);
+    const previousItem = prior.get(key);
+    const currentValue = currentItem?.value ?? 0;
+    const previousValue = previousItem?.value ?? 0;
+    return {
+      key,
+      label: currentItem?.label ?? previousItem?.label ?? key,
+      currentValue,
+      previousValue,
+      delta: currentValue - previousValue
+    };
+  }).sort((left, right) => Math.abs(right.delta) - Math.abs(left.delta));
+}
+
+function missionValue(row, missionCode) {
+  return ["currentSpending", "capitalSpending"].reduce((total, group) => total + Object.values(row.deepDetails?.[group] ?? {})
+    .flat()
+    .filter(item => item.code === missionCode)
+    .reduce((sum, item) => sum + item.value, 0), 0);
+}
+
+function analysisLineMarkup(series, valueForRow, selectedYear, { title, titleId }) {
+  const data = series.map(row => ({ year: row.year, value: valueForRow(row) }))
+    .filter(item => Number.isFinite(item.value) && item.value > 0);
+  if (!data.length) return `<title id="${titleId}">${escapeHtml(title)}</title><text class="analysis-axis" x="280" y="110" text-anchor="middle">Dati non disponibili</text>`;
+
+  const width = 560;
+  const height = 240;
+  const margin = { top: 35, right: 18, bottom: 34, left: 18 };
+  const plotWidth = width - margin.left - margin.right;
+  const plotHeight = height - margin.top - margin.bottom;
+  const values = data.map(item => item.value / 1_000_000_000);
+  const rawMaximum = Math.max(...values);
+  const maximum = rawMaximum * 1.08;
+  const x = index => margin.left + (index / Math.max(data.length - 1, 1)) * plotWidth;
+  const y = value => margin.top + ((maximum - value) / maximum) * plotHeight;
+  const points = values.map((value, index) => `${x(index)},${y(value)}`).join(" ");
+  const baseline = margin.top + plotHeight;
+  const area = `M ${x(0)} ${baseline} L ${points.replaceAll(" ", " L ")} L ${x(data.length - 1)} ${baseline} Z`;
+  const markers = data.map((item, index) => {
+    const isSelected = item.year === selectedYear;
+    const value = values[index];
+    const labelX = Math.max(32, Math.min(width - 32, x(index)));
+    const bubbleX = labelX - 29;
+    const bubbleY = Math.max(2, y(value) - 32);
+    return `<g class="analysis-time-point${isSelected ? " selected" : ""}" role="button" tabindex="0" data-analysis-year="${item.year}" aria-label="${item.year}: ${escapeHtml(formatBillions(item.value))}">
+      <circle class="analysis-hit" cx="${x(index)}" cy="${y(value)}" r="14"></circle>
+      <circle class="analysis-dot" cx="${x(index)}" cy="${y(value)}" r="${isSelected ? 7 : 3.5}"></circle>
+      <title>${item.year}: ${escapeHtml(formatBillions(item.value))}</title>
+      ${isSelected ? `<rect class="analysis-year-bubble" x="${bubbleX}" y="${bubbleY}" width="58" height="23" rx="11.5"></rect><text class="analysis-year-label" x="${labelX}" y="${bubbleY + 16}" text-anchor="middle">${item.year}</text>` : ""}
+    </g>`;
+  }).join("");
+  return `<title id="${titleId}">${escapeHtml(title)}, ${data[0].year}–${data.at(-1).year}</title><line class="analysis-zero" x1="${margin.left}" y1="${baseline}" x2="${width - margin.right}" y2="${baseline}"></line><text class="analysis-axis" x="${margin.left}" y="${baseline - 6}">0</text><path class="analysis-area" d="${area}"></path><polyline class="analysis-line" points="${points}"></polyline>${markers}<text class="analysis-axis" x="${margin.left}" y="${height - 9}">${data[0].year}</text><text class="analysis-axis" x="${width - margin.right}" y="${height - 9}" text-anchor="end">${data.at(-1).year}</text>`;
+}
+
+function householdsLineMarkup(points, selectedYear, { title, titleId, formatValue }) {
+  if (!points.length) return `<title id="${titleId}">${escapeHtml(title)}: dati non disponibili</title><text class="detail-axis-label" x="310" y="130" text-anchor="middle">Dati non disponibili</text>`;
+  const width = 620;
+  const height = 260;
+  const margin = { top: 24, right: 18, bottom: 37, left: 53 };
+  const plotWidth = width - margin.left - margin.right;
+  const plotHeight = height - margin.top - margin.bottom;
+  const values = points.map(item => item.value);
+  const rawMinimum = Math.min(...values);
+  const rawMaximum = Math.max(...values);
+  const padding = Math.max((rawMaximum - rawMinimum) * 0.18, rawMaximum * 0.02, 0.5);
+  const minimum = Math.max(0, rawMinimum - padding);
+  const maximum = rawMaximum + padding;
+  const x = index => margin.left + (index / Math.max(points.length - 1, 1)) * plotWidth;
+  const y = value => margin.top + ((maximum - value) / (maximum - minimum)) * plotHeight;
+  const linePoints = points.map((item, index) => `${x(index)},${y(item.value)}`).join(" ");
+  const grid = Array.from({ length: 4 }, (_, index) => {
+    const value = maximum - (index / 3) * (maximum - minimum);
+    const position = y(value);
+    return `<line class="detail-grid" x1="${margin.left}" y1="${position}" x2="${width - margin.right}" y2="${position}"></line><text class="detail-axis-label" x="${margin.left - 8}" y="${position + 4}" text-anchor="end">${escapeHtml(formatValue(value))}</text>`;
+  }).join("");
+  const years = points.map((item, index) => (index === 0 || index === points.length - 1 || (item.year % 5 === 0))
+    ? `<text class="detail-axis-label" x="${x(index)}" y="${height - 10}" text-anchor="middle">${item.year}</text>`
+    : "").join("");
+  const breakMarks = points.map((item, index) => item.flag
+    ? `<line class="households-break" x1="${x(index)}" y1="${margin.top}" x2="${x(index)}" y2="${margin.top + plotHeight}"></line>`
+    : "").join("");
+  const selectedIndex = Math.max(0, points.findIndex(item => item.year === selectedYear));
+  const selected = points[selectedIndex];
+  const markers = points.map((item, index) => `<g class="analysis-time-point${index === selectedIndex ? " selected" : ""}" role="button" tabindex="0" data-stage-key="focus" data-stage-value="${item.year}" aria-label="${item.year}: ${escapeHtml(formatValue(item.value))}${item.flag ? ", interruzione di serie segnalata" : ""}"><circle class="analysis-hit" cx="${x(index)}" cy="${y(item.value)}" r="14"></circle><circle class="detail-dot" cx="${x(index)}" cy="${y(item.value)}" r="${index === selectedIndex ? 6 : 3}"></circle><title>${item.year}: ${escapeHtml(formatValue(item.value))}</title></g>`).join("");
+  return `
+    <title id="${titleId}">${escapeHtml(title)} dal ${points[0].year} al ${points.at(-1).year}</title>
+    ${grid}${breakMarks}<polyline class="detail-line" points="${linePoints}"></polyline>
+    ${markers}
+    <text class="detail-value-label" x="${x(selectedIndex)}" y="${y(selected.value) - 12}" text-anchor="middle">${escapeHtml(formatValue(selected.value))}</text>
+    ${years}
+  `;
+}
+
+function inflationRateBetween(yearA, yearB) {
+  if (!state.inflationIndex) return null;
+  const a = state.inflationIndex[yearA];
+  const b = state.inflationIndex[yearB];
+  return Number.isFinite(a) && Number.isFinite(b) && a > 0 ? (b / a - 1) * 100 : null;
+}
+
+function renderDrivers(row, previous) {
+  const config = driverMeasureConfig[state.driverMeasure];
+  const drivers = driverChanges(row, previous, state.driverMeasure);
+  const total = row.actual[state.driverMeasure];
+  const previousTotal = previous.actual[state.driverMeasure];
+  const totalDelta = total - previousTotal;
+  const largest = drivers[0];
+  const displayedDrivers = drivers.length > 5
+    ? [...drivers.slice(0, 4), {
+      key: "other-drivers",
+      label: "Tutte le altre voci",
+      currentValue: drivers.slice(4).reduce((sum, item) => sum + item.currentValue, 0),
+      previousValue: drivers.slice(4).reduce((sum, item) => sum + item.previousValue, 0),
+      delta: drivers.slice(4).reduce((sum, item) => sum + item.delta, 0)
+    }]
+    : drivers;
+  const maximum = Math.max(...displayedDrivers.map(item => Math.abs(item.delta)), 1);
+  const direction = totalDelta >= 0 ? "aumentate" : "diminuite";
+  const inflationRate = state.valueMode === "real" ? inflationRateBetween(previous.year, row.year) : null;
+  const inflationNote = Number.isFinite(inflationRate)
+    ? ` Tra il ${previous.year} e il ${row.year} i prezzi sono ${inflationRate >= 0 ? "saliti" : "scesi"} del ${decimalFormatter.format(Math.abs(inflationRate))}% (indice ISTAT): i valori qui sopra sono già rivalutati a euro di oggi, per confrontare a parità di potere d’acquisto.`
+    : "";
+
+  elements.driverExplanation.textContent = `${config.label} ${direction} di ${formatBillions(Math.abs(totalDelta))}. Le barre mostrano quali voci hanno spinto il cambiamento in alto o in basso.${inflationNote}`;
+  elements.driverSummary.innerHTML = `
+    <div><span>${row.year}, rendiconto</span><b>${escapeHtml(formatBillions(total))}</b><small>${escapeHtml(config.label.toLocaleLowerCase("it"))}</small></div>
+    <div><span>Rispetto al ${previous.year}</span><b>${escapeHtml(formatBillions(totalDelta, { signed: true }))}</b><small>${escapeHtml(formatPercent(changePercent(total, previousTotal)))}</small></div>
+    <div><span>Impatto maggiore</span><b>${escapeHtml(formatBillions(largest.delta, { signed: true }))}</b><small>${escapeHtml(largest.label)}</small></div>
+  `;
+  elements.driverList.innerHTML = displayedDrivers.map(item => {
+    const percent = changePercent(item.currentValue, item.previousValue);
+    const width = Math.max(1.5, (Math.abs(item.delta) / maximum) * 49.5);
+    return `
+      <li title="${escapeHtml(item.label)}">
+        <div class="driver-row"><span>${escapeHtml(item.label)}</span><b>${escapeHtml(formatBillions(item.delta, { signed: true }))}</b><small>${Number.isFinite(percent) ? `${escapeHtml(formatPercent(percent))} sulla voce` : "base precedente non confrontabile"}</small></div>
+        <div class="driver-track" aria-hidden="true"><i class="${item.delta >= 0 ? "positive" : "negative"}" style="width:${width}%"></i></div>
+      </li>`;
+  }).join("");
+}
+
+function renderPensionAnalysis(row) {
+  const series = state.displaySeries;
+  const value = missionValue(row, "025");
+  const firstRow = series.find(item => missionValue(item, "025") > 0);
+  const firstValue = firstRow ? missionValue(firstRow, "025") : null;
+  const longDelta = Number.isFinite(firstValue) ? value - firstValue : null;
+  const share = (value / row.actual.finalSpending) * 100;
+  elements.pensionValue.innerHTML = `
+    <div><span>${row.year}, bilancio dello Stato</span><b>${escapeHtml(formatBillions(value))}</b><small>${escapeHtml(decimalFormatter.format(share))}% delle spese finali</small></div>
+    <div><span>Dal ${firstRow?.year ?? "—"}</span><b>${Number.isFinite(longDelta) ? escapeHtml(formatBillions(longDelta, { signed: true })) : "—"}</b><small>${Number.isFinite(firstValue) ? escapeHtml(formatPercent(changePercent(value, firstValue))) : "serie non disponibile"}</small></div>
+  `;
+  elements.pensionChart.innerHTML = analysisLineMarkup(series, item => missionValue(item, "025") || null, row.year, {
+    title: "Politiche previdenziali nel bilancio dello Stato",
+    titleId: "pension-chart-title"
+  });
+  elements.pensionSummary.textContent = `Politiche previdenziali: ${formatBillions(value)} nel ${row.year}, pari al ${decimalFormatter.format(share)}% delle spese finali${firstRow ? `; ${formatBillions(longDelta, { signed: true })} dal ${firstRow.year}` : ""}.`;
+}
+
+function renderInterestAnalysis(row) {
+  const series = state.displaySeries;
+  const value = row.actual.interestSpending;
+  const share = (value / row.actual.finalSpending) * 100;
+  elements.interestValue.innerHTML = `
+    <div><span>${row.year}, interessi</span><b>${escapeHtml(formatBillions(value))}</b><small>${escapeHtml(decimalFormatter.format(share))}% delle spese finali</small></div>
+    <div><span>Saldo primario</span><b>${escapeHtml(formatBillions(row.actual.primaryBalance))}</b><small>saldo netto ${escapeHtml(formatBillions(row.actual.netBalance))}</small></div>
+  `;
+  elements.interestChart.innerHTML = analysisLineMarkup(series, item => item.actual.interestSpending, row.year, {
+    title: "Spesa per interessi del conto dello Stato",
+    titleId: "interest-chart-title"
+  });
+  elements.interestSummary.textContent = `Spesa per interessi: ${formatBillions(value)} nel ${row.year}, pari al ${decimalFormatter.format(share)}% delle spese finali. Il MEF pubblica inoltre un saldo primario di ${formatBillions(row.actual.primaryBalance)} e un saldo netto di ${formatBillions(row.actual.netBalance)}.`;
+}
+
+function renderAnalyses() {
+  const series = state.displaySeries;
+  const index = series.findIndex(item => item.year === state.analysisYear);
+  const row = series[index];
+  if (!row) return;
+  const compareOptions = series.filter(item => item.year !== row.year);
+  if (!compareOptions.length) return;
+  const autoPrevious = series[index - 1] ?? compareOptions.at(-1);
+  const requestedCompare = state.driverCompareYear != null ? compareOptions.find(item => item.year === state.driverCompareYear) : null;
+  const previous = requestedCompare ?? autoPrevious;
+  if (elements.analysisCompareYear) {
+    const optionsHtml = [`<option value="">Anno precedente (${autoPrevious.year})</option>`, ...[...compareOptions].reverse().map(item => `<option value="${item.year}">${item.year}</option>`)].join("");
+    if (elements.analysisCompareYear.dataset.forYear !== String(row.year)) {
+      elements.analysisCompareYear.innerHTML = optionsHtml;
+      elements.analysisCompareYear.dataset.forYear = String(row.year);
+    }
+    elements.analysisCompareYear.value = requestedCompare ? String(requestedCompare.year) : "";
+  }
+  renderDrivers(row, previous);
+  renderPensionAnalysis(row);
+  renderInterestAnalysis(row);
+  const actualSource = state.accounts.source.datasets.find(item => item.role === "actual");
+  elements.analysisProvenance.innerHTML = actualSource
+    ? `Fonte comune: Rendiconto generale dello Stato · <a href="${escapeHtml(actualSource.apiUrl)}" target="_blank" rel="noreferrer">${escapeHtml(actualSource.code)} ↗</a>. Valori in ${escapeHtml(valueModeNote())}.`
+    : `Fonte comune: Rendiconto generale dello Stato. Valori in ${escapeHtml(valueModeNote())}.`;
+}
+
+const explorerQuestions = [
+  { id: "budget", short: "Previsto o incassato?", title: "Lo Stato ha speso quanto aveva previsto?", lead: "Seguiamo il denaro dalla previsione iniziale al pagamento registrato." },
+  { id: "anomalies", short: "Cosa è insolito?", title: "Quali movimenti meritano attenzione?", lead: "Un radar segnala i cambiamenti lontani dalla storia della stessa voce." },
+  { id: "taxes", short: "Quali imposte?", title: "Quali imposte sostengono le entrate?", lead: "Ogni tassello è una parte del gettito: toccalo per leggere peso e variazione." },
+  { id: "rigidity", short: "Spese rigide", title: "Quali spese sono meno modificabili nel breve?", lead: "Separiamo i grandi blocchi e proviamo uno scenario puramente contabile." },
+  { id: "governments", short: "Confronta periodi", title: "Come si confrontano due periodi di governo?", lead: "Confrontiamo anni fiscali e velocità di cambiamento, non assegniamo voti." },
+  { id: "households", short: "Come stanno le famiglie?", title: "Come stanno famiglie, occupazione e redditi?", lead: "Reddito, povertà e occupazione arrivano da Eurostat, non da BDAP: stipendi individuali e patrimonio restano fuori portata." }
+];
+
+// Non fanno parte del mazzo minimo "Tocca a te": si raggiungono solo in link diretto
+// (percorsi tematici in home, parametro ?analysis=), non compaiono come schede del mazzo.
+const deepDiveQuestions = [
+  { id: "works", short: "Opere pubbliche", title: "Le opere finanziate vengono realizzate e pagate?", lead: "Dal finanziamento al pagamento: una staffetta costruita collegando i progetti tramite CUP." },
+  { id: "territories", short: "Il mio Comune", title: "Il mio Comune spende più o meno dei suoi pari?", lead: "Posizioniamo il Comune solo tra enti della stessa fascia di popolazione." },
+  { id: "health", short: "Costi della sanità", title: "Come sono composti i costi della sanità?", lead: "Un unico nastro mostra il peso delle principali voci contabili regionali." }
+];
+
+function formatCompactMoney(value, { signed = false } = {}) {
+  if (!Number.isFinite(value)) return "—";
+  const sign = signed && value > 0 ? "+" : "";
+  if (Math.abs(value) >= 1_000_000_000) return `${sign}${decimalFormatter.format(value / 1_000_000_000)} mld €`;
+  if (Math.abs(value) >= 1_000_000) return `${sign}${decimalFormatter.format(value / 1_000_000)} mln €`;
+  return `${sign}${numberFormatter.format(Math.round(value))} €`;
+}
+
+function metric(label, value, note = "") {
+  return `<div><span>${escapeHtml(label)}</span><b>${escapeHtml(value)}</b>${note ? `<small>${escapeHtml(note)}</small>` : ""}</div>`;
+}
+
+function controlSelect(key, label, options, selected) {
+  return `<label><span>${escapeHtml(label)}</span><select data-control="${escapeHtml(key)}">${options.map(option => {
+    const value = typeof option === "object" ? option.value : option;
+    const text = typeof option === "object" ? option.label : option;
+    return `<option value="${escapeHtml(value)}"${String(value) === String(selected) ? " selected" : ""}>${escapeHtml(text)}</option>`;
+  }).join("")}</select></label>`;
+}
+
+function explorerSelection(id, defaults) {
+  state.explorerSelections[id] = { ...defaults, ...(state.explorerSelections[id] ?? {}) };
+  return state.explorerSelections[id];
+}
+
+function analysisSource(role) {
+  return state.analyses.source.datasets.filter(item => item.role === role).at(-1);
+}
+
+function sourceMarkup(role, customText = "Fonte: BDAP — Ragioneria Generale dello Stato", { respectsMode = false } = {}) {
+  const source = analysisSource(role);
+  const base = source ? `${escapeHtml(customText)} · <a href="${escapeHtml(source.apiUrl)}" target="_blank" rel="noreferrer">apri la pubblicazione ↗</a>` : escapeHtml(customText);
+  const note = !respectsMode && state.valueMode === "real" ? " Questa scheda resta come pubblicata, senza rivalutazione." : "";
+  return base + note;
+}
+
+function flowMarkup(steps) {
+  return `<div class="flow-steps" style="--steps:${steps.length}">${steps.map((step, index) => `<div class="flow-step${step.accent ? " accent" : ""}"><span>${escapeHtml(step.label)}</span><b>${escapeHtml(step.value)}</b><small>${escapeHtml(step.note ?? (index < steps.length - 1 ? "passaggio successivo" : "dato osservato"))}</small></div>`).join("")}</div>`;
+}
+
+function stackMarkup(items, total, selected, key = "focus") {
+  const safeTotal = Math.max(total, 1);
+  return `<div class="stack-board"><div class="stack-total"><b>${escapeHtml(formatCompactMoney(total))}</b><span>tocca un colore per aprirlo</span></div><div class="stack-bar">${items.map(item => {
+    const share = Math.max(0, item.value / safeTotal * 100);
+    return `<button class="stack-slice${item.key === selected ? " selected" : ""}" type="button" style="width:${share}%" data-stage-key="${key}" data-stage-value="${escapeHtml(item.key)}" title="${escapeHtml(item.label)}: ${escapeHtml(decimalFormatter.format(share))}%"><span>${share >= 10 ? escapeHtml(item.short ?? item.label) : ""}</span></button>`;
+  }).join("")}</div><div class="stack-legend">${items.map(item => `<button type="button" class="${item.key === selected ? "selected" : ""}" data-stage-key="${key}" data-stage-value="${escapeHtml(item.key)}">${escapeHtml(item.short ?? item.label)}</button>`).join("")}</div></div>`;
+}
+
+function renderBudgetExplorer() {
+  const defaults = { year: state.analyses.budgetExecution.at(-1).year, category: "total", mode: "spesa" };
+  const selection = explorerSelection("budget", defaults);
+  const isSpesa = selection.mode !== "entrate";
+  const rows = isSpesa ? state.analyses.budgetExecution : state.analyses.revenueCollection;
+  const row = rows.find(item => item.year === Number(selection.year)) ?? rows.at(-1);
+  const categories = row.categories.filter(item => isSpesa ? item.definitive > 0 : (item.definitive > 0 || item.assessed > 0));
+  const data = selection.category === "total" ? row : categories.find(item => item.code === selection.category) ?? row;
+  const controls = controlSelect("mode", "Ambito", [{ value: "spesa", label: "Spesa" }, { value: "entrate", label: "Entrate" }], selection.mode)
+    + controlSelect("year", "Anno", [...rows].reverse().map(item => item.year), row.year)
+    + controlSelect("category", isSpesa ? "Voce" : "Entrata", [{ value: "total", label: isSpesa ? "Tutte le spese" : "Tutte le entrate" }, ...categories.map(item => ({ value: item.code, label: item.label }))], selection.category);
+  if (isSpesa) {
+    const realization = data.definitive ? data.paidCompetence / data.definitive * 100 : null;
+    return {
+      title: "Lo Stato ha speso quanto aveva previsto?",
+      lead: "Seguiamo il denaro dalla previsione iniziale al pagamento registrato.",
+      controls,
+      stage: flowMarkup([
+        { label: "Previsione iniziale", value: formatCompactMoney(data.initial) },
+        { label: "Variazioni", value: formatCompactMoney(data.variations, { signed: true }), note: data.variations >= 0 ? "aggiunte durante l’anno" : "riduzioni durante l’anno" },
+        { label: "Previsione definitiva", value: formatCompactMoney(data.definitive) },
+        { label: "Pagato in competenza", value: formatCompactMoney(data.paidCompetence), accent: true }
+      ]),
+      readout: metric("Quota pagata", Number.isFinite(realization) ? `${decimalFormatter.format(realization)}%` : "—", "sulla previsione definitiva") + metric("Scarto finale", formatCompactMoney(data.paidCompetence - data.definitive, { signed: true }), "pagato meno previsto") + metric("Pagamenti su residui", formatCompactMoney(data.paidResiduals), "impegni di anni precedenti"),
+      boundary: "Spendere meno del previsto non significa automaticamente risparmiare: può indicare efficienza, rinvio o mancata attuazione."
+        + (selection.category === "total" ? " “Tutte le spese” include anche il rimborso di prestiti in scadenza, non solo spesa corrente e investimenti: per questo il totale supera le spese finali mostrate nel resto del sito." : ""),
+      source: sourceMarkup("budget-execution")
+    };
+  }
+  return {
+    title: "Lo Stato incassa ciò che accerta di dover incassare?",
+    lead: "Accertato, riscosso, versato: quanto resta sulla carta a ogni passaggio.",
+    controls,
+    stage: flowMarkup([
+      { label: "Previsione definitiva", value: formatCompactMoney(data.definitive) },
+      { label: "Accertato", value: formatCompactMoney(data.assessed) },
+      { label: "Riscosso", value: formatCompactMoney(data.collected) },
+      { label: "Versato", value: formatCompactMoney(data.paidToTreasury), accent: true }
+    ]),
+    readout: metric("Accertato ma non riscosso", formatCompactMoney(data.awaitingCollection), "resta da riscuotere") + metric("Riscosso ma non versato", formatCompactMoney(data.awaitingTransfer), "già incassato, non ancora in Tesoreria") + metric("Riscosso / accertato", data.assessed ? `${decimalFormatter.format(data.collected / data.assessed * 100)}%` : "—", "rapporto contabile"),
+    boundary: "Le somme da riscuotere non coincidono con l’evasione: contano tempi, residui e regole di contabilizzazione."
+      + (selection.category === "total" ? " “Tutte le entrate” include anche nuovi prestiti accesi dallo Stato, non solo entrate tributarie ed extra-tributarie: per questo il totale supera le entrate finali mostrate nel resto del sito." : ""),
+    source: sourceMarkup("revenue-collection")
+  };
+}
+
+function anomalyRows(year, measure) {
+  const series = state.displaySeries;
+  const index = series.findIndex(row => row.year === year);
+  if (index < 1) return [];
+  const currentDrivers = driverChanges(series[index], series[index - 1], measure);
+  return currentDrivers.map(driver => {
+    const history = [];
+    for (let cursor = 1; cursor < index; cursor += 1) {
+      const found = driverChanges(series[cursor], series[cursor - 1], measure).find(item => item.key === driver.key);
+      if (found) history.push(found.delta);
+    }
+    const mean = history.length ? history.reduce((sum, value) => sum + value, 0) / history.length : 0;
+    const variance = history.length ? history.reduce((sum, value) => sum + (value - mean) ** 2, 0) / history.length : 0;
+    const deviation = Math.sqrt(variance);
+    const score = deviation > 0 ? Math.abs(driver.delta - mean) / deviation : 0;
+    const share = Math.abs(driver.delta) / Math.max(series[index].actual[measure], 1);
+    return { ...driver, score, share, historyCount: history.length, attention: score * Math.sqrt(share * 100) };
+  }).filter(item => item.historyCount >= 3).sort((a, b) => b.attention - a.attention);
+}
+
+function renderAnomaliesExplorer() {
+  const years = state.displaySeries.slice(4).map(item => item.year);
+  const selection = explorerSelection("anomalies", { year: years.at(-1), measure: "finalSpending", focus: null });
+  const items = anomalyRows(Number(selection.year), selection.measure).slice(0, 7);
+  const focus = items.find(item => item.key === selection.focus) ?? items[0];
+  const maximum = Math.max(...items.map(item => item.attention), 1);
+  const bubbleMarkup = item => {
+    const size = 95 + item.attention / maximum * 75;
+    return `<button type="button" class="data-bubble ${item.delta >= 0 ? "up" : "down"}${item.key === focus?.key ? " selected" : ""}" style="--size:${size}px" data-stage-key="focus" data-stage-value="${escapeHtml(item.key)}"><b>${escapeHtml(formatCompactMoney(item.delta, { signed: true }))}</b><span>${escapeHtml(item.label)}</span></button>`;
+  };
+  const increases = items.filter(item => item.delta >= 0);
+  const decreases = items.filter(item => item.delta < 0);
+  const bubbleGroup = (label, group) => group.length
+    ? `<div class="bubble-group"><p>${label}</p><div class="bubble-field">${group.map(bubbleMarkup).join("")}</div></div>`
+    : "";
+  const bubbles = `<div class="bubble-columns">${bubbleGroup("In aumento", increases)}${bubbleGroup("In calo", decreases)}</div>`;
+  const tierFor = item => item.score >= 3 ? "Molto insolito" : item.score >= 2 ? "Piuttosto insolito" : "Vicino al solito";
+  const tier = focus ? tierFor(focus) : null;
+  const headline = items[0];
+  const headlineClaim = headline
+    ? headline.score >= 2
+      ? "un movimento mai visto così nella sua storia recente"
+      : "il movimento più marcato dell’anno, anche se resta vicino alla sua variazione tipica"
+    : null;
+  return {
+    lead: headline
+      ? `Nel ${selection.year}, «${headline.label}»: ${formatCompactMoney(headline.delta, { signed: true })}, ${headlineClaim}.`
+      : "Un radar segnala i cambiamenti lontani dalla storia della stessa voce.",
+    controls: controlSelect("year", "Anno", [...years].reverse(), selection.year) + controlSelect("measure", "Conto", [{ value: "finalSpending", label: "Spese finali" }, { value: "finalRevenue", label: "Entrate finali" }], selection.measure),
+    stage: bubbles,
+    readout: focus ? metric("Movimento", formatCompactMoney(focus.delta, { signed: true }), focus.label) + metric("Quanto è insolito", tier, `${decimalFormatter.format(focus.score)}× la variazione tipica di questa voce`) + metric("Peso sul totale", `${decimalFormatter.format(focus.share * 100)}%`, "dimensione del movimento") : metric("Risultato", "Nessun segnale", "storia insufficiente"),
+    boundary: `Insolito non significa sbagliato o sprecato. Il radar combina distanza dalla storia e peso sul bilancio; i cambi di classificazione possono ancora influire.${state.valueMode === "real" ? " Valori corretti per l’inflazione." : " Un’inflazione alta può far sembrare insolito un anno che non lo è: prova “Rivalutato a oggi” qui sopra."}`,
+    source: sourceMarkup("budget-execution", "Elaborazione su Rendiconto generale dello Stato", { respectsMode: true })
+  };
+}
+
+function netGroupItems(items) {
+  const EPS = 1;
+  const byKey = new Map();
+  for (const item of items) {
+    const key = `${item.code}:${item.label}`;
+    if (!byKey.has(key)) byKey.set(key, { key, code: item.code, label: item.label, inferred: Boolean(item.inferred), value: 0 });
+    byKey.get(key).value += item.value;
+  }
+  const entries = [...byKey.values()];
+  // MEF sometimes republishes a category through two files; the sync script marks its own
+  // reconciliation line with code "reconciliation" so it nets here without label-matching.
+  const negatives = entries.filter(item => item.value < -EPS).sort((a, b) => a.value - b.value);
+  const positiveCandidate = () => entries.filter(item => !item.inferred && item.value > EPS).sort((a, b) => b.value - a.value)[0];
+  for (const negative of negatives) {
+    const tolerance = Math.max(2, Math.abs(negative.value) * 1e-6);
+    const exactMatch = entries.find(item => !item.inferred && Math.abs(item.value + negative.value) <= tolerance);
+    if (exactMatch) {
+      exactMatch.value = 0;
+      negative.value = 0;
+      continue;
+    }
+    let residual = -negative.value;
+    while (residual > EPS) {
+      const top = positiveCandidate();
+      if (!top) break;
+      const cut = Math.min(top.value, residual);
+      top.value -= cut;
+      residual -= cut;
+    }
+    negative.value = -residual;
+  }
+  return entries.filter(item => item.value > EPS).map(({ key, code, label, value, inferred }) => ({ key, code, label, value, inferred }));
+}
+
+function netTaxGroups(taxGroups) {
+  const netted = [];
+  for (const [group, values] of Object.entries(taxGroups)) {
+    netted.push(...netGroupItems(values).map(item => ({ ...item, group })));
+  }
+  return netted;
+}
+
+function taxItems(row) {
+  const items = netTaxGroups(row.deepDetails?.taxRevenue ?? {}).sort((a, b) => b.value - a.value);
+  if (items.length) return items;
+  return (row.details?.taxRevenue ?? []).map(item => ({ key: item.code, ...item }));
+}
+
+const taxCategoryExplainers = {
+  irpef: "La principale imposta sul reddito delle persone: si paga a scaglioni su stipendi, pensioni e altri redditi individuali.",
+  ires: "L’imposta sul reddito delle società: colpisce l’utile di imprese e altri enti, non i redditi delle persone fisiche.",
+  "sostitutive-redditi": "Imposte che sostituiscono l’IRPEF o l’IRES ordinaria per specifici redditi, come cedolari secche o regimi agevolati.",
+  "altre-redditi": "Altre imposte dirette minori su patrimonio e reddito, raggruppate perché singolarmente di peso ridotto.",
+  "condoni-redditi": "Gettito da sanatorie e condoni fiscali su imposte dirette: un’entrata straordinaria, non strutturale.",
+  iva: "L’imposta sul valore aggiunto: si paga sulla maggior parte degli acquisti di beni e servizi, non solo sui redditi.",
+  "registro-bollo": "Imposte su atti, contratti e documenti: registrazione di compravendite, bolli su conti e documenti ufficiali.",
+  "altre-affari": "Altre imposte indirette minori sugli scambi economici, raggruppate perché singolarmente di peso ridotto.",
+  "condoni-affari": "Gettito da sanatorie e condoni fiscali su imposte indirette: un’entrata straordinaria, non strutturale.",
+  "accise-energia": "Accise su benzina, gasolio e altri prodotti energetici: incluse nel prezzo pagato alla pompa o in bolletta.",
+  "altre-accise": "Altre accise su produzione e consumi (es. tabacchi, alcolici), raggruppate perché singolarmente di peso ridotto.",
+  monopoli: "Gettito dai monopoli di Stato, storicamente legato a tabacchi e gestioni riservate.",
+  giochi: "Prelievo su scommesse, lotterie e apparecchi da intrattenimento.",
+  "5:tasse-e-imposte-da-attivita-di-gioco": "Prelievo su scommesse, lotterie e apparecchi da intrattenimento."
+};
+
+
+function renderTaxesExplorer() {
+  const series = state.accounts.series;
+  const selection = explorerSelection("taxes", { year: series.at(-1).year, focus: null });
+  const index = series.findIndex(item => item.year === Number(selection.year));
+  const row = series[index] ?? series.at(-1);
+  const previous = series[index - 1];
+  const allItems = taxItems(row);
+  const items = allItems.length > 9
+    ? [...allItems.slice(0, 8), { key: "other-taxes", code: "other-taxes", label: "Altre imposte", value: allItems.slice(8).reduce((sum, item) => sum + item.value, 0) }]
+    : allItems;
+  const focus = items.find(item => item.key === selection.focus) ?? items[0];
+  const previousFocus = previous && focus?.key !== "other-taxes" ? taxItems(previous).find(item => item.code === focus?.code || item.label === focus?.label) : null;
+  const parentCategory = focus?.group ? row.details.taxRevenue.find(item => item.code === focus.group) : null;
+  const explainer = focus ? taxCategoryExplainers[focus.code] : null;
+  const categoryPanel = focus && (parentCategory || explainer) ? `<div class="tax-category-panel">${parentCategory ? `<p class="tax-category-label">${escapeHtml(parentCategory.label)} <span>${escapeHtml(formatCompactMoney(parentCategory.value))}</span></p>` : ""}${explainer ? `<p>${escapeHtml(explainer)}</p>` : ""}</div>` : "";
+  return {
+    controls: controlSelect("year", "Anno", [...series].reverse().map(item => item.year), row.year),
+    stage: stackMarkup(items, row.actual.taxRevenue, focus?.key) + categoryPanel,
+    readout: focus ? metric("Voce scelta", formatCompactMoney(focus.value), focus.label) + metric("Peso", `${decimalFormatter.format(focus.value / row.actual.taxRevenue * 100)}%`, "delle entrate tributarie") + metric(`Dal ${previous?.year ?? "—"}`, previousFocus ? formatCompactMoney(focus.value - previousFocus.value, { signed: true }) : "—", previousFocus ? formatPercent(changePercent(focus.value, previousFocus.value)) : "non confrontabile") : "",
+    boundary: "La composizione del gettito non dice chi sostiene davvero il carico fiscale: per famiglie e imprese servono microdati diversi.",
+    source: sourceMarkup("revenue-collection", "Rendiconto generale dello Stato")
+  };
+}
+
+function spendingBlocks(row) {
+  const items = [...(row.details?.currentSpending ?? []), ...(row.details?.capitalSpending ?? [])];
+  const blocks = [
+    { key: "operations", label: "Funzionamento", pattern: /^funzionamento$/i },
+    { key: "transfers", label: "Trasferimenti", pattern: /^interventi$/i },
+    { key: "interest", label: "Interessi", pattern: /oneri del debito/i },
+    { key: "investment", label: "Investimenti", pattern: /^investimenti$/i }
+  ].map(block => ({ ...block, value: 0 }));
+  let other = 0;
+  for (const item of items) {
+    const block = blocks.find(candidate => candidate.pattern.test(item.label));
+    if (block) block.value += item.value;
+    else other += item.value;
+  }
+  return [...blocks, { key: "other", label: "Altre voci", value: other }].filter(item => item.value > 0);
+}
+
+function renderRigidityExplorer() {
+  const series = state.accounts.series;
+  const selection = explorerSelection("rigidity", { year: series.at(-1).year, rate: 5, focus: "operations" });
+  const row = series.find(item => item.year === Number(selection.year)) ?? series.at(-1);
+  const items = spendingBlocks(row);
+  const focus = items.find(item => item.key === selection.focus) ?? items[0];
+  const lessFlexible = items.filter(item => ["operations", "transfers", "interest"].includes(item.key)).reduce((sum, item) => sum + item.value, 0);
+  const scenarioBase = row.actual.finalSpending - lessFlexible;
+  const scenarioSaving = scenarioBase * Number(selection.rate) / 100;
+  const controls = controlSelect("year", "Anno", [...series].reverse().map(item => item.year), row.year) + `<label><span>Scenario: −${escapeHtml(selection.rate)}%</span><input type="range" min="0" max="20" step="1" value="${escapeHtml(selection.rate)}" data-control="rate"></label>`;
+  return {
+    controls,
+    stage: stackMarkup(items, row.actual.finalSpending, focus.key),
+    readout: metric("Meno flessibili", `${decimalFormatter.format(lessFlexible / row.actual.finalSpending * 100)}%`, "già impegnati in funzionamento, interessi e trasferimenti, prima di ogni decisione") + metric("Blocco scelto", formatCompactMoney(focus.value), focus.label) + metric("Effetto dello scenario", formatCompactMoney(-scenarioSaving, { signed: true }), `tagliando solo la spesa flessibile (${decimalFormatter.format(scenarioBase / row.actual.finalSpending * 100)}% del totale)`),
+    boundary: "È una lente contabile, non un elenco di spese buone o cattive. Lo scenario applica la stessa percentuale al blocco restante e non è una proposta di taglio. Quanto costeranno in futuro pensioni e interessi non è stimabile con questi soli dati: servirebbero demografia, occupazione e regole non presenti nel rendiconto.",
+    source: sourceMarkup("budget-execution", "Elaborazione sul Rendiconto generale dello Stato")
+  };
+}
+
+function overlapDays(government, year) {
+  const start = Math.max(Date.parse(government.start), Date.parse(`${year}-01-01T00:00:00Z`));
+  const end = Math.min(government.end ? Date.parse(government.end) : Date.now(), Date.parse(`${year + 1}-01-01T00:00:00Z`));
+  return Math.max(0, end - start);
+}
+
+function governmentRows(government) {
+  return state.displaySeries.filter(row => overlapDays(government, row.year) === Math.max(...state.analyses.governments.map(item => overlapDays(item, row.year))));
+}
+
+function governmentCard(government, measure) {
+  const rows = governmentRows(government);
+  if (!rows.length) return { government, rows, first: null, last: null, cagr: null };
+  const first = rows[0].actual[measure];
+  const last = rows.at(-1).actual[measure];
+  const cagr = rows.length > 1 && first > 0 ? (Math.pow(last / first, 1 / (rows.length - 1)) - 1) * 100 : null;
+  return { government, rows, first, last, cagr };
+}
+
+function renderGovernmentsExplorer() {
+  const available = state.analyses.governments.filter(item => governmentRows(item).length);
+  const defaults = { first: available.at(-2)?.id ?? available[0].id, second: available.at(-1).id, measure: "finalSpending" };
+  const selection = explorerSelection("governments", defaults);
+  const firstGovernment = available.find(item => item.id === selection.first) ?? available.at(-2);
+  const secondGovernment = available.find(item => item.id === selection.second) ?? available.at(-1);
+  const first = governmentCard(firstGovernment, selection.measure);
+  const second = governmentCard(secondGovernment, selection.measure);
+  const options = available.map(item => ({ value: item.id, label: item.name }));
+  const card = item => `<div class="flow-step${item === second ? " accent" : ""}"><span>${escapeHtml(item.government.name)} · ${item.rows[0]?.year ?? "—"}–${item.rows.at(-1)?.year ?? "—"}</span><b>${escapeHtml(formatCompactMoney(item.last))}</b><small>${Number.isFinite(item.cagr) ? `${escapeHtml(formatPercent(item.cagr))} medio annuo` : "un solo anno fiscale"}</small></div>`;
+  return {
+    controls: controlSelect("first", "Primo periodo", options, firstGovernment.id) + controlSelect("second", "Secondo periodo", options, secondGovernment.id) + controlSelect("measure", "Misura", [{ value: "finalSpending", label: "Spese finali" }, { value: "finalRevenue", label: "Entrate finali" }, { value: "interestSpending", label: "Interessi" }], selection.measure),
+    stage: `<div class="flow-steps" style="--steps:2">${card(first)}${card(second)}</div>`,
+    readout: metric(firstGovernment.name, Number.isFinite(first.cagr) ? formatPercent(first.cagr) : "—", "variazione media annua") + metric(secondGovernment.name, Number.isFinite(second.cagr) ? formatPercent(second.cagr) : "—", "variazione media annua") + metric("Differenza finale", formatCompactMoney((second.last ?? 0) - (first.last ?? 0), { signed: true }), valueModeNote()),
+    boundary: `Ogni anno è assegnato al governo in carica per più giorni. Il primo bilancio può essere ereditato; shock esterni e composizione del Parlamento non sono attribuiti automaticamente al governo.${state.valueMode === "real" ? " Valori corretti per l’inflazione: periodi lontani nel tempo restano confrontabili a parità di potere d’acquisto." : " Sono euro come pubblicati: per periodi con inflazione molto diversa, prova “Rivalutato a oggi” qui sopra."}`,
+    source: `Rendiconto generale dello Stato · <a href="${escapeHtml(state.analyses.source.governments[0])}" target="_blank" rel="noreferrer">cronologia ufficiale dei governi ↗</a>`
+  };
+}
+
+function renderWorksExplorer() {
+  const regions = state.analyses.works;
+  const selection = explorerSelection("works", { region: regions[0].code, project: "total" });
+  const region = regions.find(item => item.code === selection.region) ?? regions[0];
+  const project = selection.project === "total" ? null : region.topProjects.find(item => item.key === selection.project);
+  const data = project ?? region;
+  const realizedBase = project ? project.realized + project.remaining : region.realized + region.remaining;
+  return {
+    controls: controlSelect("region", "Territorio", regions.map(item => ({ value: item.code, label: item.label })), region.code) + controlSelect("project", "Opera", [{ value: "total", label: "Tutte le opere" }, ...region.topProjects.map(item => ({ value: item.key, label: item.title }))], project?.key ?? "total"),
+    stage: flowMarkup([
+      { label: "Finanziamenti", value: formatCompactMoney(data.funding) },
+      { label: "Costo pianificato", value: formatCompactMoney(data.plannedCost) },
+      { label: "Realizzato", value: formatCompactMoney(data.realized) },
+      { label: "Pagato", value: formatCompactMoney(data.paid), accent: true }
+    ]),
+    readout: project
+      ? metric("Opera", project.title, project.cup ? `CUP ${project.cup}` : project.status) + metric("Avanzamento", realizedBase ? `${decimalFormatter.format(project.realized / realizedBase * 100)}%` : "—", "realizzato sul quadro disponibile") + metric("Fine", project.actualEnd || project.expectedEnd || "—", project.actualEnd ? "data effettiva" : "data prevista")
+      : metric("Progetti collegati", numberFormatter.format(region.projectCount), "tramite CUP") + metric("Conclusi", numberFormatter.format(region.completedCount), `${region.projectCount ? decimalFormatter.format(region.completedCount / region.projectCount * 100) : "0"}%`) + metric("Oltre la data prevista", numberFormatter.format(region.delayedCount), "senza fine effettiva registrata"),
+    boundary: "Gli aggregati collegano programmazione, avanzamento e pagamenti. Una data superata non dimostra da sola un ritardo imputabile all’amministrazione.",
+    source: sourceMarkup("works-projects", "Monitoraggio opere pubbliche")
+  };
+}
+
+function municipalityKey(item) {
+  return `${item.provinceCode}-${item.municipalityCode}`;
+}
+
+function renderTerritoriesExplorer() {
+  const data = state.analyses.territories;
+  const defaultMunicipality = data.municipalities.find(item => item.name.toUpperCase() === "ROMA CAPITALE") ?? data.municipalities[0];
+  const selection = explorerSelection("territories", { region: defaultMunicipality.regionCode, municipality: municipalityKey(defaultMunicipality) });
+  const municipalities = data.municipalities.filter(item => item.regionCode === selection.region).sort((a, b) => a.name.localeCompare(b.name, "it"));
+  const municipality = municipalities.find(item => municipalityKey(item) === selection.municipality) ?? municipalities[0];
+  const position = Math.max(1, Math.min(99, municipality.percentile));
+  const regionOptions = data.regions.map(value => ({ value, label: data.regionLabels?.[value] ?? state.analyses.works.find(item => item.code === value)?.label ?? `Regione ${value}` }));
+  const unavailable = data.coverage?.unavailableRegionCodes.map(code => data.regionLabels?.[code] ?? code).join(", ");
+  return {
+    controls: controlSelect("region", "Regione", regionOptions, selection.region) + controlSelect("municipality", "Comune", municipalities.map(item => ({ value: municipalityKey(item), label: item.name })), municipalityKey(municipality)),
+    stage: `<div class="meter-board"><div class="big-story-number"><b>${escapeHtml(formatCompactMoney(municipality.perCapita))}</b><span>pagamenti per abitante nel ${data.year}</span></div><div class="meter-line"><div class="meter-marker" style="left:${position}%"><b>${Math.round(municipality.percentile)}°</b></div></div><div class="meter-labels"><span>meno dei pari</span><span>${escapeHtml(municipality.band)}</span><span>più dei pari</span></div></div>`,
+    readout: metric("Comune", municipality.name, municipality.provinceShort) + metric("Pagamenti", formatCompactMoney(municipality.total), `${numberFormatter.format(municipality.population)} abitanti`) + metric("Posizione", `${Math.round(municipality.percentile)}° percentile`, municipality.band),
+    boundary: `Il confronto usa Comuni della stessa fascia di popolazione. Più spesa non significa automaticamente servizi migliori; qui osserviamo solo i pagamenti di cassa. Copertura ${data.coverage?.includedRegions ?? data.regions.length}/${data.coverage?.requestedRegions ?? data.regions.length} regioni${unavailable ? `; escluse per dati di dicembre o popolazione mancanti: ${unavailable}` : ""}.`,
+    source: sourceMarkup("territories", "SIOPE — pagamenti dei Comuni")
+  };
+}
+
+function renderHealthExplorer() {
+  const data = state.analyses.health;
+  const selection = explorerSelection("health", { region: data.regions[0].code, focus: "personnel" });
+  const region = data.regions.find(item => item.code === selection.region) ?? data.regions[0];
+  const definitions = [
+    { key: "personnel", label: "Personale" },
+    { key: "services", label: "Servizi" },
+    { key: "pharmaceuticals", label: "Farmaci" },
+    { key: "depreciation", label: "Ammortamenti" },
+    { key: "other", label: "Altri costi" }
+  ];
+  const items = definitions.map(item => ({ ...item, value: Math.max(0, region[item.key]) })).filter(item => item.value > 0);
+  const focus = items.find(item => item.key === selection.focus) ?? items[0];
+  const national = data.series.at(-1);
+  const firstNational = data.series[0];
+  return {
+    controls: controlSelect("region", "Regione", data.regions.map(item => ({ value: item.code, label: item.label })), region.code),
+    stage: stackMarkup(items, region.total, focus.key),
+    readout: metric(focus.label, formatCompactMoney(focus.value), `${decimalFormatter.format(focus.value / region.total * 100)}% dei costi regionali`) + metric("Totale regionale", formatCompactMoney(region.total), "valore contabile, non pro capite") + metric(`Italia ${firstNational.year}–${national.year}`, formatCompactMoney(national.total - firstNational.total, { signed: true }), formatPercent(changePercent(national.total, firstNational.total))),
+    boundary: "Sono costi contabili del Servizio sanitario. Senza popolazione, bisogni ed esiti clinici non misurano da soli efficienza o qualità delle cure.",
+    source: sourceMarkup("health-regional", "Conti economici degli enti sanitari")
+  };
+}
+
+function formatHouseholdValue(value, unit) {
+  return unit === "index" ? decimalFormatter.format(value) : `${decimalFormatter.format(value)}%`;
+}
+
+function formatHouseholdDelta(value, unit) {
+  const sign = value > 0 ? "+" : "";
+  return `${sign}${decimalFormatter.format(value)} ${unit === "index" ? "punti indice" : "punti"}`;
+}
+
+function renderHouseholdsExplorer() {
+  const data = state.households;
+  const selection = explorerSelection("households", { measure: "employmentRate", focus: null });
+  const measure = data.measures.find(item => item.id === selection.measure) ?? data.measures[0];
+  const points = data.series
+    .filter(row => row[measure.id] != null)
+    .map(row => ({ year: row.year, value: row[measure.id], flag: row.flags?.[measure.id] ?? null }));
+  const latest = points.at(-1);
+  const first = points[0];
+  const selectedYear = Number(selection.focus) || latest.year;
+  const selected = points.find(item => item.year === selectedYear) ?? latest;
+  const delta = selected.value - first.value;
+  const crossesBreak = points.some(item => item.year > first.year && item.year <= selected.year && item.flag);
+  const currentYearLag = state.accounts.coverage.latestActualYear - latest.year;
+  const dataset = data.source.datasets.find(item => item.id === measure.id);
+  return {
+    controls: controlSelect("measure", "Indicatore", data.measures.map(item => ({ value: item.id, label: item.label.it })), measure.id),
+    stage: `<svg class="households-chart" viewBox="0 0 620 260" role="img" aria-label="${escapeHtml(measure.label.it)} dal ${first.year} al ${latest.year}">${householdsLineMarkup(points, selectedYear, {
+      title: measure.label.it,
+      titleId: "households-chart-title",
+      formatValue: value => formatHouseholdValue(value, measure.unit)
+    })}</svg>`,
+    readout: metric(`${selected.year}`, formatHouseholdValue(selected.value, measure.unit), selected.flag ? "interruzione di serie segnalata da Eurostat" : "dato Eurostat") +
+      metric(`Dal ${first.year} al ${selected.year}`, formatHouseholdDelta(delta, measure.unit), crossesBreak ? `attraversa una o più interruzioni di serie segnalate da Eurostat` : `${first.year} è il primo anno pubblicato per questo indicatore`) +
+      metric("Copertura", `${first.year}–${latest.year}`, currentYearLag > 0 ? `dato più recente con ${currentYearLag} ${currentYearLag === 1 ? "anno" : "anni"} di ritardo rispetto al conto dello Stato` : "aggiornato all’ultimo anno del conto"),
+    boundary: `${measure.description.it} Non misura salari individuali né patrimonio delle famiglie: servirebbero rispettivamente dati INPS e l’indagine sui bilanci delle famiglie di Banca d’Italia, fonti diverse da questa e non ancora integrate.`,
+    source: dataset ? `Fonte: Eurostat, dati trasmessi dall’Italia tramite ISTAT · <a href="${escapeHtml(dataset.apiUrl)}" target="_blank" rel="noreferrer">apri la serie ↗</a>` : "Fonte: Eurostat, dati trasmessi dall’Italia tramite ISTAT."
+  };
+}
+
+function renderExplorer() {
+  if (!elements.analysisDeck || !state.analyses || !state.households) return;
+  const question = explorerQuestions.find(item => item.id === state.explorerId) ?? deepDiveQuestions.find(item => item.id === state.explorerId) ?? explorerQuestions[0];
+  if (!elements.analysisDeck.children.length) {
+    elements.analysisDeck.innerHTML = explorerQuestions.map(item => `<button class="question-card" type="button" role="tab" aria-controls="analysis-playground" aria-selected="${item.id === question.id}" data-explorer-id="${item.id}"><b>${escapeHtml(item.short)}</b></button>`).join("");
+  } else {
+    elements.analysisDeck.querySelectorAll("[data-explorer-id]").forEach(button => button.setAttribute("aria-selected", String(button.dataset.explorerId === question.id)));
+  }
+  const renderers = {
+    budget: renderBudgetExplorer,
+    anomalies: renderAnomaliesExplorer,
+    taxes: renderTaxesExplorer,
+    rigidity: renderRigidityExplorer,
+    governments: renderGovernmentsExplorer,
+    households: renderHouseholdsExplorer,
+    works: renderWorksExplorer,
+    territories: renderTerritoriesExplorer,
+    health: renderHealthExplorer
+  };
+  const view = renderers[question.id]();
+  elements.playgroundNumber.textContent = "Analisi interattiva";
+  elements.playgroundTitle.textContent = view.title ?? question.title;
+  elements.playgroundLead.textContent = view.lead ?? question.lead;
+  elements.playgroundControls.innerHTML = view.controls;
+  elements.playgroundStage.innerHTML = view.stage;
+  elements.playgroundReadout.innerHTML = view.readout;
+  elements.playgroundBoundary.textContent = view.boundary;
+  elements.playgroundSource.innerHTML = view.source;
+}
+
+function renderInflationNote() {
+  if (elements.valueModeSwitch) {
+    elements.valueModeSwitch.querySelectorAll("[data-value-mode]").forEach(button => {
+      button.classList.toggle("active", button.dataset.valueMode === state.valueMode);
+      button.setAttribute("aria-pressed", String(button.dataset.valueMode === state.valueMode));
+    });
+  }
+  if (!elements.inflationExample || !state.inflation || !state.inflationIndex) return;
+  const exampleYear = state.accounts.coverage.startYear;
+  const baseYear = state.inflationBaseYear;
+  const todayValue = 100 * (state.inflationIndex[baseYear] / state.inflationIndex[exampleYear]);
+  elements.inflationExample.innerHTML = flowMarkup([
+    { label: `${exampleYear}`, value: "100 €", note: "prezzo di riferimento" },
+    { label: `${baseYear}`, value: `≈ ${decimalFormatter.format(todayValue)} €`, note: "stesso potere d’acquisto", accent: true }
+  ]);
+  elements.inflationSource.innerHTML = `Fonte: <a href="${escapeHtml(state.inflation.source.url)}" target="_blank" rel="noreferrer">${escapeHtml(state.inflation.source.label)} ↗</a>. Serie esterna dichiarata, non proviene da BDAP.`;
+  if (elements.inflationPanel) {
+    elements.inflationPanel.hidden = false;
+    const open = state.valueMode === "real" && !state.inflationPanelDismissed;
+    elements.inflationPanel.classList.toggle("open", open);
+  }
 }
 
 function renderAccounts() {
@@ -585,8 +1399,20 @@ function renderAccounts() {
   elements.historyMeasure.value = state.historyMeasure;
   const sourceLabels = { actual: "Rendiconto", budget: "Legge di bilancio", "spending-detail": "Dettaglio spese", "revenue-detail": "Dettaglio entrate", "spending-deep": "Spese per missione", "revenue-deep": "Entrate analitiche" };
   elements.accountSourceLinks.innerHTML = state.accounts.source.datasets.map(source => `<a href="${escapeHtml(source.apiUrl)}" target="_blank" rel="noreferrer">${sourceLabels[source.role] ?? "Fonte"} · ${escapeHtml(source.code)} ↗</a>`).join("");
+  renderInflationNote();
   renderSankey();
   renderHistory();
+}
+
+function renderDriverPanel() {
+  state.analysisYear = state.accounts.coverage.latestActualYear;
+  elements.analysisYear.innerHTML = [...state.accounts.series]
+    .filter((item, index) => index > 0 && missionValue(item, "025") > 0)
+    .reverse()
+    .map(item => `<option value="${item.year}">${item.year}</option>`).join("");
+  elements.analysisYear.value = String(state.analysisYear);
+  elements.driverMeasure.value = state.driverMeasure;
+  renderAnalyses();
 }
 
 function filteredItems() {
@@ -753,96 +1579,253 @@ function readFilters() {
 }
 
 function bindEvents() {
-  elements.sankeyBack.addEventListener("click", closeAccountDetail);
-  elements.accountSankey.addEventListener("click", event => {
-    const target = event.target.closest("[data-detail]");
-    if (target) openAccountDetail(target.dataset.detail, target.dataset.child ?? null, target.dataset.leaf ?? null);
+  const closeNav = () => {
+    elements.primaryNav.classList.remove("open");
+    elements.navToggle.setAttribute("aria-expanded", "false");
+    elements.navToggle.setAttribute("aria-label", "Apri il menu");
+  };
+  elements.navToggle?.addEventListener("click", () => {
+    const open = elements.primaryNav.classList.toggle("open");
+    elements.navToggle.setAttribute("aria-expanded", String(open));
+    elements.navToggle.setAttribute("aria-label", open ? "Chiudi il menu" : "Apri il menu");
   });
-  elements.accountSankey.addEventListener("keydown", event => {
-    const target = event.target.closest("[data-detail]");
-    if (target && (event.key === "Enter" || event.key === " ")) {
-      event.preventDefault();
-      openAccountDetail(target.dataset.detail, target.dataset.child ?? null, target.dataset.leaf ?? null);
-    }
-  });
-  elements.detailClose.addEventListener("click", closeAccountDetail);
-  elements.accountYear.addEventListener("change", () => {
-    state.accountYear = Number(elements.accountYear.value);
-    renderSankey();
-    renderHistory();
-  });
-  elements.historyMeasure.addEventListener("change", () => {
-    state.historyMeasure = elements.historyMeasure.value;
-    renderHistory();
-  });
-  elements.form.addEventListener("input", readFilters);
-  elements.form.addEventListener("submit", event => event.preventDefault());
-  elements.loadMore.addEventListener("click", () => {
-    state.visible += PAGE_SIZE;
-    renderCatalog();
-  });
-  elements.reset.addEventListener("click", () => {
-    elements.form.reset();
-    readFilters();
-  });
-  elements.themeStrip.addEventListener("click", event => {
-    const button = event.target.closest("[data-theme]");
-    if (!button) return;
-    elements.themeFilter.value = button.dataset.theme;
-    readFilters();
-    elements.grid.scrollIntoView({ behavior: "smooth", block: "start" });
-  });
-  document.querySelectorAll("[data-catalog-theme]").forEach(link => link.addEventListener("click", () => {
-    elements.themeFilter.value = link.dataset.catalogTheme;
-    readFilters();
-  }));
-  elements.grid.addEventListener("click", event => {
-    const familyButton = event.target.closest("[data-family-id]");
-    if (familyButton) {
-      openFamily(familyButton.dataset.familyId);
-      return;
-    }
-    const button = event.target.closest("[data-dataset-id]");
-    if (button) openDataset(button.dataset.datasetId);
-  });
-  document.querySelectorAll("[data-mode]").forEach(button => button.addEventListener("click", () => {
-    state.mode = button.dataset.mode;
-    document.querySelectorAll("[data-mode]").forEach(item => item.classList.toggle("active", item === button));
-    renderCatalog({ resetVisible: true });
-  }));
-  document.querySelector(".dialog-close").addEventListener("click", () => elements.dialog.close());
-  elements.dialogContent.addEventListener("click", event => {
-    const button = event.target.closest("[data-dialog-dataset]");
-    if (button) openDataset(button.dataset.dialogDataset);
-  });
-  elements.dialog.addEventListener("click", event => {
-    if (event.target === elements.dialog) elements.dialog.close();
+  elements.primaryNav?.addEventListener("click", event => {
+    if (event.target.closest("a")) closeNav();
   });
   document.addEventListener("keydown", event => {
-    if ((event.metaKey || event.ctrlKey) && event.key.toLocaleLowerCase() === "k") {
-      event.preventDefault();
-      elements.search.focus();
+    if (event.key === "Escape" && elements.primaryNav.classList.contains("open")) closeNav();
+  });
+  document.addEventListener("click", event => {
+    if (!elements.primaryNav.classList.contains("open")) return;
+    if (event.target.closest("#primary-nav") || event.target.closest(".nav-toggle")) return;
+    closeNav();
+  });
+  elements.valueModeSwitch?.addEventListener("click", event => {
+    const button = event.target.closest("[data-value-mode]");
+    if (!button || button.dataset.valueMode === state.valueMode) return;
+    state.valueMode = button.dataset.valueMode;
+    if (state.valueMode === "real") state.inflationPanelDismissed = false;
+    rebuildDisplaySeries();
+    renderInflationNote();
+    if (elements.accountSankey) {
+      renderSankey();
+      renderHistory();
+    }
+    if (elements.analysisDeck) {
+      renderDriverPanel();
+      renderExplorer();
     }
   });
+  if (elements.accountSankey) {
+    elements.sankeyBack.addEventListener("click", closeAccountDetail);
+    elements.accountSankey.addEventListener("click", event => {
+      const target = event.target.closest("[data-detail]");
+      if (target) openAccountDetail(target.dataset.detail, target.dataset.child ?? null, target.dataset.leaf ?? null);
+    });
+    elements.accountSankey.addEventListener("keydown", event => {
+      const target = event.target.closest("[data-detail]");
+      if (target && (event.key === "Enter" || event.key === " ")) {
+        event.preventDefault();
+        openAccountDetail(target.dataset.detail, target.dataset.child ?? null, target.dataset.leaf ?? null);
+      }
+    });
+    elements.detailClose.addEventListener("click", closeAccountDetail);
+    elements.accountYear.addEventListener("change", () => {
+      state.accountYear = Number(elements.accountYear.value);
+      renderSankey();
+      renderHistory();
+    });
+    elements.inflationPanelClose?.addEventListener("click", () => {
+      state.inflationPanelDismissed = true;
+      renderInflationNote();
+    });
+    elements.historyMeasure.addEventListener("change", () => {
+      state.historyMeasure = elements.historyMeasure.value;
+      renderHistory();
+    });
+    const selectHistoryYear = event => {
+      const target = event.target.closest("[data-history-year]");
+      if (!target || (event.type === "keydown" && !["Enter", " "].includes(event.key))) return;
+      if (event.type === "keydown") event.preventDefault();
+      state.accountYear = Number(target.dataset.historyYear);
+      elements.accountYear.value = String(state.accountYear);
+      renderSankey();
+      renderHistory();
+    };
+    elements.historyChart.addEventListener("click", selectHistoryYear);
+    elements.historyChart.addEventListener("keydown", selectHistoryYear);
+  }
+  if (elements.analysisDeck) {
+    elements.analysisYear.addEventListener("change", () => {
+      state.analysisYear = Number(elements.analysisYear.value);
+      state.driverCompareYear = null;
+      renderAnalyses();
+    });
+    elements.analysisCompareYear.addEventListener("change", () => {
+      state.driverCompareYear = elements.analysisCompareYear.value ? Number(elements.analysisCompareYear.value) : null;
+      renderAnalyses();
+    });
+    elements.driverMeasure.addEventListener("change", () => {
+      state.driverMeasure = elements.driverMeasure.value;
+      renderAnalyses();
+    });
+    [elements.pensionChart, elements.interestChart].forEach(chart => {
+      const selectYear = event => {
+        const target = event.target.closest("[data-analysis-year]");
+        if (!target || (event.type === "keydown" && !["Enter", " "].includes(event.key))) return;
+        if (event.type === "keydown") event.preventDefault();
+        state.analysisYear = Number(target.dataset.analysisYear);
+        elements.analysisYear.value = String(state.analysisYear);
+        renderAnalyses();
+      };
+      chart.addEventListener("click", selectYear);
+      chart.addEventListener("keydown", selectYear);
+    });
+    elements.analysisDeck.addEventListener("click", event => {
+      const button = event.target.closest("[data-explorer-id]");
+      if (!button) return;
+      state.explorerId = button.dataset.explorerId;
+      const url = new URL(window.location.href);
+      url.searchParams.set("analysis", state.explorerId);
+      window.history.replaceState(null, "", url);
+      renderExplorer();
+      elements.analysisPlayground.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+    const changeExplorerControl = event => {
+      const control = event.target.closest("[data-control]");
+      if (!control) return;
+      const selection = state.explorerSelections[state.explorerId] ?? {};
+      selection[control.dataset.control] = control.value;
+      if (state.explorerId === "territories" && control.dataset.control === "region") delete selection.municipality;
+      if (state.explorerId === "works" && control.dataset.control === "region") selection.project = "total";
+      if (state.explorerId === "households" && control.dataset.control === "measure") delete selection.focus;
+      state.explorerSelections[state.explorerId] = selection;
+      renderExplorer();
+    };
+    elements.playgroundControls.addEventListener("input", changeExplorerControl);
+    elements.playgroundControls.addEventListener("change", changeExplorerControl);
+    const selectStageTarget = event => {
+      const target = event.target.closest("[data-stage-key]");
+      if (!target || (event.type === "keydown" && !["Enter", " "].includes(event.key))) return;
+      if (event.type === "keydown") event.preventDefault();
+      const selection = state.explorerSelections[state.explorerId] ?? {};
+      selection[target.dataset.stageKey] = target.dataset.stageValue;
+      state.explorerSelections[state.explorerId] = selection;
+      renderExplorer();
+    };
+    elements.playgroundStage.addEventListener("click", selectStageTarget);
+    elements.playgroundStage.addEventListener("keydown", selectStageTarget);
+  }
+  if (elements.grid) {
+    elements.form.addEventListener("input", readFilters);
+    elements.form.addEventListener("submit", event => event.preventDefault());
+    elements.loadMore.addEventListener("click", () => {
+      state.visible += PAGE_SIZE;
+      renderCatalog();
+    });
+    elements.reset.addEventListener("click", () => {
+      elements.form.reset();
+      readFilters();
+    });
+    elements.themeStrip.addEventListener("click", event => {
+      const button = event.target.closest("[data-theme]");
+      if (!button) return;
+      elements.themeFilter.value = button.dataset.theme;
+      readFilters();
+      elements.grid.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    elements.grid.addEventListener("click", event => {
+      const familyButton = event.target.closest("[data-family-id]");
+      if (familyButton) {
+        openFamily(familyButton.dataset.familyId);
+        return;
+      }
+      const button = event.target.closest("[data-dataset-id]");
+      if (button) openDataset(button.dataset.datasetId);
+    });
+    document.querySelectorAll("[data-mode]").forEach(button => button.addEventListener("click", () => {
+      state.mode = button.dataset.mode;
+      document.querySelectorAll("[data-mode]").forEach(item => item.classList.toggle("active", item === button));
+      renderCatalog({ resetVisible: true });
+    }));
+    document.querySelector(".dialog-close").addEventListener("click", () => elements.dialog.close());
+    elements.dialogContent.addEventListener("click", event => {
+      const button = event.target.closest("[data-dialog-dataset]");
+      if (button) openDataset(button.dataset.dialogDataset);
+    });
+    elements.dialog.addEventListener("click", event => {
+      if (event.target === elements.dialog) elements.dialog.close();
+    });
+    document.addEventListener("keydown", event => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLocaleLowerCase() === "k") {
+        event.preventDefault();
+        elements.search.focus();
+      }
+    });
+  }
+}
+
+async function fetchJson(path) {
+  const response = await fetch(path, { cache: "no-store" });
+  if (!response.ok) throw new Error(`HTTP ${response.status} da ${path}`);
+  return response.json();
+}
+
+async function initializeHome() {
+  const [catalog, atlas, accounts, inflation] = await Promise.all([
+    fetchJson("/data/catalog.json"),
+    fetchJson("/data/atlas.json"),
+    fetchJson("/data/state-account.json"),
+    fetchJson("/data/inflation.json")
+  ]);
+  state.catalog = catalog;
+  state.atlas = atlas;
+  state.accounts = accounts;
+  state.inflation = inflation;
+  state.inflationIndex = inflation.index;
+  state.inflationBaseYear = accounts.coverage.latestActualYear;
+  rebuildDisplaySeries();
+  renderSummary();
+  renderAccounts();
+  renderCatalog();
+  renderAtlas();
+  bindEvents();
+  if (window.location.hash) {
+    const anchor = document.querySelector(window.location.hash);
+    if (anchor) requestAnimationFrame(() => anchor.scrollIntoView({ block: "start" }));
+  }
+}
+
+async function initializeAnalysis() {
+  const analysesRequest = fetchJson("/data/analyses.json");
+  const [accounts, inflation, households] = await Promise.all([
+    fetchJson("/data/state-account.json"),
+    fetchJson("/data/inflation.json"),
+    fetchJson("/data/households.json")
+  ]);
+  state.accounts = accounts;
+  state.inflation = inflation;
+  state.households = households;
+  state.inflationIndex = inflation.index;
+  state.inflationBaseYear = accounts.coverage.latestActualYear;
+  rebuildDisplaySeries();
+  const requestedAnalysis = new URLSearchParams(window.location.search).get("analysis");
+  if (explorerQuestions.some(item => item.id === requestedAnalysis) || deepDiveQuestions.some(item => item.id === requestedAnalysis)) state.explorerId = requestedAnalysis;
+  renderInflationNote();
+  renderDriverPanel();
+  bindEvents();
+  state.analyses = await analysesRequest;
+  renderExplorer();
+  if (requestedAnalysis) requestAnimationFrame(() => elements.analysisPlayground.scrollIntoView({ block: "center" }));
 }
 
 async function initialize() {
   try {
-    const [catalogResponse, atlasResponse, accountsResponse] = await Promise.all([
-      fetch("/data/catalog.json", { cache: "no-store" }),
-      fetch("/data/atlas.json", { cache: "no-store" }),
-      fetch("/data/state-account.json", { cache: "no-store" })
-    ]);
-    if (!catalogResponse.ok || !atlasResponse.ok || !accountsResponse.ok) throw new Error(`HTTP ${catalogResponse.status}/${atlasResponse.status}/${accountsResponse.status}`);
-    [state.catalog, state.atlas, state.accounts] = await Promise.all([catalogResponse.json(), atlasResponse.json(), accountsResponse.json()]);
-    renderSummary();
-    renderAccounts();
-    renderCatalog();
-    renderAtlas();
-    bindEvents();
+    if (elements.analysisDeck) await initializeAnalysis();
+    else await initializeHome();
   } catch (error) {
     console.error(error);
-    elements.grid.setAttribute("aria-busy", "false");
+    if (elements.grid) elements.grid.setAttribute("aria-busy", "false");
     elements.error.hidden = false;
   }
 }
