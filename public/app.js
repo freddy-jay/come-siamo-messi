@@ -38,6 +38,45 @@ const state = {
   filters: { search: "", content: "", theme: "", cadence: "" }
 };
 
+// La barra di navigazione è un componente unico: le pagine contengono solo
+// <header class="site-header" data-source="mef|eurostat"></header> e ogni voce,
+// etichetta od ordine si cambia in un posto solo, qui.
+const NAV_LINKS = [
+  { href: "/#conti", label: "I conti" },
+  { href: "/le-mie-tasse.html", label: "Le mie tasse" },
+  { href: "/pensioni.html", label: "Pensioni" },
+  { href: "/debito-pubblico.html", label: "Debito pubblico" }
+];
+
+const NAV_SOURCES = {
+  mef: { href: "https://bdap-opendata.rgs.mef.gov.it/content/api", label: "MEF" },
+  eurostat: { href: "https://ec.europa.eu/eurostat/databrowser/", label: "Eurostat" }
+};
+
+function renderSiteHeader() {
+  const header = document.querySelector(".site-header[data-source]");
+  if (!header) return;
+  const source = NAV_SOURCES[header.dataset.source] ?? NAV_SOURCES.mef;
+  const path = window.location.pathname.replace(/\/index\.html$/, "/");
+  const isHome = path === "/";
+  header.innerHTML = `
+    <a class="brand" href="${isHome ? "#top" : "/"}" aria-label="${isHome ? "Come siamo messi, torna all'inizio" : "Come siamo messi, torna alla home"}">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>Come siamo messi?</span>
+    </a>
+    <nav aria-label="Navigazione principale" id="primary-nav">
+      ${NAV_LINKS.map(link => {
+        const href = isHome && link.href.startsWith("/#") ? link.href.slice(1) : link.href;
+        return `<a href="${href}"${link.href === path ? ' aria-current="page"' : ""}>${link.label}</a>`;
+      }).join("\n      ")}
+    </nav>
+    <a class="source-link" href="${source.href}" target="_blank" rel="noreferrer">Fonte: ${source.label} <span aria-hidden="true">↗</span></a>
+    <button type="button" class="nav-toggle" aria-label="Apri il menu" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span><span></span></button>
+  `;
+}
+
+renderSiteHeader();
+
 const elements = {
   navToggle: document.querySelector(".nav-toggle"),
   primaryNav: document.querySelector("#primary-nav"),

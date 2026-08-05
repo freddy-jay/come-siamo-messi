@@ -59,11 +59,22 @@ test("la pagina espone il flusso e le sole pagine già pubblicate", async () => 
   assert.match(html, /id="movimenti"/);
   assert.match(html, /id="home-anomalies-stage"/);
   assert.match(html, /id="home-anomalies-readout"/);
-  assert.match(html, /href="\/pensioni\.html"/);
-  assert.match(html, /href="\/debito-pubblico\.html"/);
-  assert.match(html, /href="\/le-mie-tasse\.html"/);
   assert.match(html, /href="\/catalogo\.html"/);
   assert.doesNotMatch(html, /data-catalog-theme/);
+});
+
+// La barra di navigazione è un componente unico renderizzato da app.js: ogni pagina
+// pubblicata espone solo il placeholder, e le voci del menu vivono in NAV_LINKS.
+test("l'header è un componente unico e il menu porta alle pagine pubblicate", async () => {
+  for (const page of ["index.html", "pensioni.html", "debito-pubblico.html", "le-mie-tasse.html", "catalogo.html"]) {
+    const html = await readFile(new URL(`../public/${page}`, import.meta.url), "utf8");
+    assert.match(html, /<header class="site-header" data-source="(mef|eurostat)"><\/header>/, `${page} deve usare il placeholder dell'header`);
+  }
+  const app = await readFile(new URL("../public/app.js", import.meta.url), "utf8");
+  for (const target of ["/le-mie-tasse.html", "/pensioni.html", "/debito-pubblico.html"]) {
+    assert.ok(app.includes(`"${target}"`), `NAV_LINKS deve includere ${target}`);
+  }
+  assert.doesNotMatch(app, /NAV_LINKS[^;]*analisi\.html/s, "il menu non deve linkare Analisi finché non è pubblicata");
 });
 
 // Catalogo e atlante vivono in una pagina dedicata: la home non deve più contenerli
