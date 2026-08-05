@@ -717,6 +717,7 @@ function renderAccountDetail(id) {
     <p>${escapeLabel(config.description)}</p>
     <div class="detail-change"><span>Serie disponibile dal ${firstRow.year}${state.valueMode === "real" ? " · rivalutato a oggi" : ""}</span><b>${hasValue ? `${escapeHtml(formatBillions(longChange, { signed: true }))} · ${escapeHtml(formatPercent(longChangePercent))}` : `Nessun dato per il ${row.year}`}</b></div>
     ${source ? `<a href="${escapeHtml(source.apiUrl)}" target="_blank" rel="noreferrer">Apri i dati MEF ↗</a>` : ""}
+    ${/debito/i.test(config.label) ? `<p class="detail-next"><a href="/debito-pubblico.html">Questo è il costo di un anno solo. Quanto debito abbiamo in tutto? →</a></p>` : ""}
   `;
   elements.detailClose.textContent = state.accountChild ? "←" : "×";
   elements.detailClose.setAttribute("aria-label", state.accountChild ? "Torna al livello precedente" : "Chiudi approfondimento");
