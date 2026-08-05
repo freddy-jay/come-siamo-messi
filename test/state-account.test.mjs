@@ -61,13 +61,23 @@ test("la pagina espone il flusso e le sole pagine già pubblicate", async () => 
   assert.match(html, /id="home-anomalies-readout"/);
   assert.match(html, /href="\/pensioni\.html"/);
   assert.match(html, /href="\/debito-pubblico\.html"/);
+  assert.match(html, /href="\/le-mie-tasse\.html"/);
   assert.doesNotMatch(html, /data-catalog-theme/);
+});
+
+test("la pagina delle tasse espone lo scontrino e le sue avvertenze", async () => {
+  const html = await readFile(new URL("../public/le-mie-tasse.html", import.meta.url), "utf8");
+  assert.match(html, /id="tax-income"/);
+  assert.match(html, /id="tax-amount"/);
+  assert.match(html, /id="tax-receipt"/);
+  assert.match(html, /id="tax-contrib"/);
+  assert.match(html, /id="tax-boundary"/);
 });
 
 // Analisi e la sezione "Argomenti" non sono ancora pubblicate: le pagine restano nel
 // repository ma nessuna pagina deve linkarle, altrimenti tornano raggiungibili per sbaglio.
 test("nessuna pagina pubblicata rimanda ad Analisi o alla sezione Argomenti", async () => {
-  for (const page of ["index.html", "pensioni.html", "debito-pubblico.html"]) {
+  for (const page of ["index.html", "pensioni.html", "debito-pubblico.html", "le-mie-tasse.html"]) {
     const html = await readFile(new URL(`../public/${page}`, import.meta.url), "utf8");
     assert.doesNotMatch(html, /href="[^"]*analisi\.html/, `${page} non deve linkare Analisi`);
     assert.doesNotMatch(html, /href="[^"]*#temi"/, `${page} non deve linkare la sezione Argomenti`);

@@ -370,6 +370,13 @@ a { color: inherit; }
 .tax-receipt li span { min-width: 0; font-size: .82rem; line-height: 1.3; }
 .tax-receipt li b { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .88rem; white-space: nowrap; }
 .tax-receipt li small { min-width: 48px; color: var(--muted); font-size: .7rem; text-align: right; }
+.tax-contrib { margin: 34px 0 0; padding: 26px 30px; border: 1px solid #cad3c9; border-radius: 20px; background: var(--card); }
+.tax-contrib:empty { display: none; }
+.tax-contrib .eyebrow { margin-bottom: 10px; }
+.tax-contrib h3 { margin: 0 0 10px; font-family: var(--font-display); font-size: clamp(1.3rem, 2.4vw, 1.8rem); letter-spacing: -.04em; line-height: 1.1; }
+.tax-contrib p:not(.eyebrow) { margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.6; }
+.tax-contrib p b { color: var(--ink); }
+.tax-contrib a { display: inline-block; margin-top: 12px; color: var(--green); font-weight: 800; font-size: .85rem; }
 .tax-boundary { max-width: 980px; margin: 26px 0 0; color: var(--muted); font-size: .78rem; line-height: 1.6; }
 .tax-boundary b { color: var(--ink); }
 .trend-section { padding: 0 max(32px, calc((100% - 1320px) / 2)) 110px; background: var(--paper); }

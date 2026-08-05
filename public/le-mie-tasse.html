@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Dove finiscono le mie tasse? Stima la tua IRPEF e guarda come si distribuisce tra le voci di spesa dello Stato, con i dati del rendiconto MEF.">
+    <title>Le mie tasse — Come siamo messi?</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23164f36'/%3E%3Crect x='7' y='17' width='4' height='9' rx='1.5' fill='%23c9f06a'/%3E%3Crect x='14' y='11' width='4' height='15' rx='1.5' fill='%23c9f06a'/%3E%3Crect x='21' y='6' width='4' height='20' rx='1.5' fill='%23c9f06a'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="/styles.css?v=59">
+    <script type="module" src="/app.js?v=59"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#contenuto">Vai al contenuto</a>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Come siamo messi, torna alla home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>Come siamo messi?</span>
+      </a>
+      <nav aria-label="Navigazione principale" id="primary-nav">
+        <a href="/#conti">I conti</a>
+        <a href="/le-mie-tasse.html" aria-current="page">Le mie tasse</a>
+        <a href="/pensioni.html">Pensioni</a>
+        <a href="/debito-pubblico.html">Debito pubblico</a>
+        <a href="/#catalogo">Catalogo</a>
+        <a href="/#atlante">Atlante</a>
+      </nav>
+      <a class="source-link" href="https://bdap-opendata.rgs.mef.gov.it/content/api" target="_blank" rel="noreferrer">Fonte: MEF <span aria-hidden="true">↗</span></a>
+      <button type="button" class="nav-toggle" aria-label="Apri il menu" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span><span></span></button>
+    </header>
+
+    <main id="contenuto">
+      <section class="taxes-section" id="mie-tasse">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow"><span></span> Il tuo contributo</p>
+            <h2>Dove finiscono<br>le mie tasse?</h2>
+          </div>
+          <p>Scrivi il tuo reddito: stimiamo l’IRPEF che paghi in un anno e la dividiamo tra le voci di spesa dello Stato, nelle stesse proporzioni del rendiconto. Il tuo scontrino fiscale, voce per voce.</p>
+        </div>
+        <div class="tax-receipt-layout">
+          <form class="tax-inputs" id="tax-form">
+            <label for="tax-income">
+              <span>Reddito imponibile annuo</span>
+              <div class="tax-input-field"><input type="number" id="tax-income" min="0" max="10000000" step="500" value="30000" inputmode="numeric"><b>€</b></div>
+            </label>
+            <label for="tax-amount">
+              <span>IRPEF stimata — puoi correggerla</span>
+              <div class="tax-input-field"><input type="number" id="tax-amount" min="0" max="10000000" step="50" inputmode="numeric"><b>€</b></div>
+            </label>
+            <p class="tax-inputs-note" id="tax-note"></p>
+          </form>
+          <div class="tax-receipt" id="tax-receipt" aria-live="polite"></div>
+        </div>
+        <div class="tax-contrib" id="tax-contrib"></div>
+        <p class="tax-boundary" id="tax-boundary"></p>
+      </section>
+    </main>
+
+    <footer>
+      <a class="brand footer-brand" href="/"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
+      <p>Le proporzioni di spesa vengono dal Rendiconto generale dello Stato pubblicato da BDAP; la stima IRPEF e quella dei contributi sono calcoli del portale, dichiarati come tali.</p>
+      <a href="https://bdap-opendata.rgs.mef.gov.it/content/api" target="_blank" rel="noreferrer">API ufficiali BDAP ↗</a>
+    </footer>
+    <div class="toast" id="error-toast" role="alert" hidden>Non è stato possibile caricare i dati del rendiconto.</div>
+  </body>
+</html>

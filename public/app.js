@@ -113,6 +113,7 @@ const elements = {
   taxAmount: document.querySelector("#tax-amount"),
   taxNote: document.querySelector("#tax-note"),
   taxReceipt: document.querySelector("#tax-receipt"),
+  taxContrib: document.querySelector("#tax-contrib"),
   taxBoundary: document.querySelector("#tax-boundary"),
   homeAnomaliesLead: document.querySelector("#home-anomalies-lead"),
   homeAnomaliesControls: document.querySelector("#home-anomalies-controls"),
@@ -843,6 +844,18 @@ function renderTaxReceipt() {
     }).join("")}</ul>
   `;
   elements.taxBoundary.innerHTML = `<b>Come leggerlo.</b> La stima usa i tre scaglioni IRPEF (23% fino a 28.000 €, 35% fino a 50.000 €, 43% oltre) senza detrazioni, addizionali né bonus: la tua imposta reale può essere diversa. La ripartizione segue le proporzioni delle missioni di spesa del rendiconto ${row.year} pubblicato dal MEF: è un esercizio illustrativo, perché l’IRPEF finanzia il bilancio insieme a tutte le altre entrate. Una sorpresa frequente: la sanità qui appare piccola perché lo Stato la finanzia soprattutto con i trasferimenti alle Regioni, dentro “Relazioni finanziarie con le autonomie territoriali”.`;
+  if (elements.taxContrib) {
+    // I contributi previdenziali non passano dal bilancio dello Stato ripartito qui
+    // sopra: vanno al sistema pensionistico. Vanno mostrati, ma su un binario separato.
+    const workerShare = income * 0.0919;
+    const employerShare = income * 0.2381;
+    elements.taxContrib.innerHTML = income > 0 ? `
+      <p class="eyebrow"><span></span> E la pensione?</p>
+      <h3>I contributi viaggiano su un altro binario.</h3>
+      <p>Oltre all’IRPEF, da uno stipendio lordo di ${escapeHtml(euroFormatter.format(income))} escono circa <b>${escapeHtml(euroFormatter.format(workerShare))}</b> l’anno di contributi previdenziali a tuo carico (il 9,19%), e il datore di lavoro ne versa altri <b>${escapeHtml(euroFormatter.format(employerShare))}</b> (il 23,81%). Questi soldi non entrano nello scontrino qui sopra: non finanziano il bilancio dello Stato, ma il sistema pensionistico, cioè le pensioni di chi è in pensione oggi. Stima valida per il lavoro dipendente; artigiani, commercianti e autonomi hanno aliquote diverse.</p>
+      <a href="/pensioni.html">Come funziona il sistema pensionistico →</a>
+    ` : "";
+  }
 }
 
 function missionValue(row, missionCode) {
@@ -1029,8 +1042,28 @@ function renderEchartsTimeLine(container, points, selectedYear, options) {
       const year = meta.years[axisInfo.value];
       if (year != null && year !== meta.selectedYear) meta.onSelectYear(year);
     });
+    // Da tastiera: frecce per muoversi di anno in anno, Home/End per gli estremi.
+    // Con l'SVG fatto a mano ogni punto era tabbabile; qui il grafico è un unico stop.
+    if (onSelectYear) {
+      container.tabIndex = 0;
+      container.setAttribute("role", "slider");
+      container.addEventListener("keydown", event => {
+        const meta = container._timeline;
+        if (!meta?.onSelectYear) return;
+        const index = meta.years.indexOf(meta.selectedYear);
+        let next = null;
+        if (event.key === "ArrowLeft" || event.key === "ArrowDown") next = Math.max(0, index - 1);
+        else if (event.key === "ArrowRight" || event.key === "ArrowUp") next = Math.min(meta.years.length - 1, index + 1);
+        else if (event.key === "Home") next = 0;
+        else if (event.key === "End") next = meta.years.length - 1;
+        if (next === null || meta.years[next] === meta.selectedYear) return;
+        event.preventDefault();
+        meta.onSelectYear(meta.years[next]);
+      });
+    }
     new ResizeObserver(() => chart.resize()).observe(container);
   }
+  container.setAttribute("aria-valuetext", `${selectedYear}: ${(() => { const current = points.find(item => item.year === selectedYear); return current && Number.isFinite(current.value) ? formatValue(current.value) : "dato non disponibile"; })()}`);
 }
 
 // Stage dei playground basato su ECharts: il markup resta stabile tra i render della stessa
@@ -2641,7 +2674,6 @@ async function initializeHome() {
   rebuildDisplaySeries();
   renderSummary();
   renderAccounts();
-  renderTaxReceipt();
   renderCatalog();
   renderAtlas();
   bindEvents();
@@ -2718,11 +2750,18 @@ async function initializeDebt() {
   if (requestedScene) requestAnimationFrame(() => elements.debtPlayground.scrollIntoView({ block: "center" }));
 }
 
+async function initializeTaxes() {
+  state.accounts = await fetchJson("/data/state-account.json");
+  bindEvents();
+  renderTaxReceipt();
+}
+
 async function initialize() {
   try {
     if (elements.pensionsDeck) await initializePensions();
     else if (elements.debtDeck) await initializeDebt();
     else if (elements.analysisDeck) await initializeAnalysis();
+    else if (elements.taxForm) await initializeTaxes();
     else await initializeHome();
   } catch (error) {
     console.error(error);
