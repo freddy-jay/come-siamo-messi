@@ -255,6 +255,8 @@ a { color: inherit; }
 /* !important: le regole storiche ".analysis-card svg" (larghezza fissa + sfumatura ai bordi)
    non devono toccare l'SVG interno generato da ECharts. */
 .analysis-echart svg { width: 100% !important; height: 100% !important; max-width: none !important; -webkit-mask-image: none !important; mask-image: none !important; }
+/* I grafici sono raggiungibili da tastiera (frecce per l'anno): il focus va visto. */
+.analysis-echart:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; border-radius: 10px; }
 .analysis-play-hint { width: max-content; margin: 13px auto -13px; padding: 6px 11px; color: var(--green); border: 1px solid rgba(22,79,54,.16); border-radius: 999px; background: rgba(255,255,255,.54); font-size: .65rem; font-weight: 800; }
 .analysis-play-hint span { display: inline-block; margin-right: 4px; animation: nudge 1.8s ease-in-out infinite; }
 .analysis-play-chart { touch-action: manipulation; }

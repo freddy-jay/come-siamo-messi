@@ -67,11 +67,13 @@ test("l'atlante copre tutti i temi e cita solo prodotti presenti", async () => {
 });
 
 test("il client non carica dati o asset da servizi esterni", async () => {
-  const html = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
-  const externalUrls = html.match(/https:\/\/[^\s\"']+/g) ?? [];
-  assert.ok(externalUrls.length > 0, "Manca il collegamento alla fonte ufficiale");
-  for (const value of externalUrls) {
-    assert.match(new URL(value).hostname, /(^|\.)rgs\.mef\.gov\.it$/);
+  for (const page of ["index.html", "catalogo.html"]) {
+    const html = await readFile(new URL(`../public/${page}`, import.meta.url), "utf8");
+    const externalUrls = html.match(/https:\/\/[^\s\"']+/g) ?? [];
+    assert.ok(externalUrls.length > 0, `Manca il collegamento alla fonte ufficiale in ${page}`);
+    for (const value of externalUrls) {
+      assert.match(new URL(value).hostname, /(^|\.)rgs\.mef\.gov\.it$/, `${page}: ${value}`);
+    }
   }
 });
 

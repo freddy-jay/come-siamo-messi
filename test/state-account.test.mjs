@@ -62,7 +62,23 @@ test("la pagina espone il flusso e le sole pagine già pubblicate", async () => 
   assert.match(html, /href="\/pensioni\.html"/);
   assert.match(html, /href="\/debito-pubblico\.html"/);
   assert.match(html, /href="\/le-mie-tasse\.html"/);
+  assert.match(html, /href="\/catalogo\.html"/);
   assert.doesNotMatch(html, /data-catalog-theme/);
+});
+
+// Catalogo e atlante vivono in una pagina dedicata: la home non deve più contenerli
+// né linkarli dalla barra di navigazione (il footer sì).
+test("catalogo e atlante stanno nella pagina dedicata, non in home", async () => {
+  const home = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
+  assert.doesNotMatch(home, /id="dataset-grid"/);
+  assert.doesNotMatch(home, /id="atlas-grid"/);
+  assert.doesNotMatch(home, /href="#catalogo"/);
+  assert.doesNotMatch(home, /href="#atlante"/);
+  const catalog = await readFile(new URL("../public/catalogo.html", import.meta.url), "utf8");
+  assert.match(catalog, /id="dataset-grid"/);
+  assert.match(catalog, /id="atlas-grid"/);
+  assert.match(catalog, /id="retrieved-at"/);
+  assert.match(catalog, /id="dataset-dialog"/);
 });
 
 test("la pagina delle tasse espone lo scontrino e le sue avvertenze", async () => {
@@ -77,7 +93,7 @@ test("la pagina delle tasse espone lo scontrino e le sue avvertenze", async () =
 // Analisi e la sezione "Argomenti" non sono ancora pubblicate: le pagine restano nel
 // repository ma nessuna pagina deve linkarle, altrimenti tornano raggiungibili per sbaglio.
 test("nessuna pagina pubblicata rimanda ad Analisi o alla sezione Argomenti", async () => {
-  for (const page of ["index.html", "pensioni.html", "debito-pubblico.html", "le-mie-tasse.html"]) {
+  for (const page of ["index.html", "pensioni.html", "debito-pubblico.html", "le-mie-tasse.html", "catalogo.html"]) {
     const html = await readFile(new URL(`../public/${page}`, import.meta.url), "utf8");
     assert.doesNotMatch(html, /href="[^"]*analisi\.html/, `${page} non deve linkare Analisi`);
     assert.doesNotMatch(html, /href="[^"]*#temi"/, `${page} non deve linkare la sezione Argomenti`);

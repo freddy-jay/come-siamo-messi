@@ -6,9 +6,9 @@
     <meta name="description" content="Esplora e collega i dati pubblici del MEF per capire i conti dello Stato.">
     <title>Come siamo messi? — I conti pubblici, leggibili</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23164f36'/%3E%3Crect x='7' y='17' width='4' height='9' rx='1.5' fill='%23c9f06a'/%3E%3Crect x='14' y='11' width='4' height='15' rx='1.5' fill='%23c9f06a'/%3E%3Crect x='21' y='6' width='4' height='20' rx='1.5' fill='%23c9f06a'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="/styles.css?v=62">
-    <script src="/vendor/echarts.min.js?v=62"></script>
-    <script type="module" src="/app.js?v=62"></script>
+    <link rel="stylesheet" href="/styles.css?v=64">
+    <script src="/vendor/echarts.min.js?v=64"></script>
+    <script type="module" src="/app.js?v=64"></script>
   </head>
   <body>
     <a class="skip-link" href="#contenuto">Vai al contenuto</a>
@@ -22,8 +22,6 @@
         <a href="/le-mie-tasse.html">Le mie tasse</a>
         <a href="/pensioni.html">Pensioni</a>
         <a href="/debito-pubblico.html">Debito pubblico</a>
-        <a href="#catalogo">Catalogo</a>
-        <a href="#atlante">Atlante</a>
       </nav>
       <a class="source-link" href="https://bdap-opendata.rgs.mef.gov.it/content/api" target="_blank" rel="noreferrer">Fonte: MEF <span aria-hidden="true">↗</span></a>
       <button type="button" class="nav-toggle" aria-label="Apri il menu" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span><span></span></button>
@@ -121,118 +119,6 @@
         </div>
       </section>
 
-      <section class="catalog-section" id="catalogo">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow"><span></span> Catalogo ragionato</p>
-            <h2>Che cosa c’è dentro?</h2>
-            <div class="hero-proof" aria-label="Copertura dei dati indicizzati">
-              <span><b id="dataset-count">—</b> pubblicazioni MEF</span>
-              <span><b id="family-count">—</b> famiglie di dati</span>
-              <span><b id="theme-count">—</b> temi</span>
-            </div>
-          </div>
-          <p>Per ogni dataset trovi descrizione, tema, periodo, formato e il collegamento alla fonte ufficiale. Le etichette di contenuto le aggiungiamo noi, e lo diciamo chiaramente.</p>
-        </div>
-
-        <div class="theme-strip" id="theme-strip" aria-label="Principali temi del catalogo"></div>
-
-        <form class="catalog-tools" id="catalog-form" role="search">
-          <label class="search-field">
-            <span class="visually-hidden">Cerca nel catalogo</span>
-            <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
-            <input id="search" type="search" placeholder="Cerca: rendiconto, stipendi, sanità…" autocomplete="off">
-            <kbd>⌘ K</kbd>
-          </label>
-          <label>
-            <span>Contenuto</span>
-            <select id="content-filter"><option value="">Tutti</option></select>
-          </label>
-          <label>
-            <span>Tema MEF</span>
-            <select id="theme-filter"><option value="">Tutti</option></select>
-          </label>
-          <label>
-            <span>Copertura</span>
-            <select id="cadence-filter">
-              <option value="">Tutte</option>
-              <option>Serie storica</option>
-              <option>Mensile</option>
-              <option>Annuale</option>
-              <option>Fotografia</option>
-              <option>Non dichiarata</option>
-            </select>
-          </label>
-        </form>
-
-        <div class="results-line" aria-live="polite">
-          <p><strong id="result-count">—</strong> <span id="result-label">famiglie</span></p>
-          <div class="result-actions">
-            <div class="view-switch" aria-label="Livello del catalogo">
-              <button class="active" type="button" data-mode="families">Famiglie</button>
-              <button type="button" data-mode="datasets">Pubblicazioni</button>
-            </div>
-            <button class="reset-button" id="reset-filters" type="button">Azzera filtri</button>
-          </div>
-        </div>
-        <div class="dataset-grid" id="dataset-grid" aria-busy="true"></div>
-        <div class="empty-state" id="empty-state" hidden>
-          <span>∅</span>
-          <h3>Nessun dataset trovato</h3>
-          <p>Prova una parola più generale o rimuovi uno dei filtri.</p>
-        </div>
-        <button class="button load-more" id="load-more" type="button" hidden>Mostra altri dataset</button>
-      </section>
-
-      <section class="atlas-section" id="atlante">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow"><span></span> Dentro i file</p>
-            <h2>Dieci sistemi,<br>campo per campo.</h2>
-          </div>
-          <p id="atlas-method">Per i dieci sistemi di dati principali spieghiamo che cosa c’è davvero nei file: quali colonne contengono, che cosa misurano e quali limiti hanno.</p>
-        </div>
-        <div class="atlas-grid" id="atlas-grid"></div>
-      </section>
-
-      <section class="connections-section" id="collegamenti">
-        <div class="section-heading light">
-          <div>
-            <p class="eyebrow"><span></span> Incroci possibili</p>
-            <h2>Un dataset dice un fatto.<br>Più dataset raccontano una storia.</h2>
-          </div>
-          <p>Alcune domande trovano risposta solo incrociando più dataset. Queste sono le prime piste che i dati permettono di seguire: idee di lavoro, non conclusioni.</p>
-        </div>
-        <div class="connection-board">
-          <article class="connection-card featured">
-            <p class="card-kicker">Conto dello Stato</p>
-            <h3>Previsione → variazioni → rendiconto</h3>
-            <p>Collegare Legge di bilancio, note di variazione e rendiconto per misurare lo scarto tra quanto programmato e quanto effettivamente realizzato.</p>
-            <div class="connection-tags"><span>Bilancio</span><b>+</b><span>Rendiconto</span><b>+</b><span>Pagamenti</span></div>
-          </article>
-          <article class="connection-card">
-            <p class="card-kicker">Anomalie</p>
-            <h3>Spesa nel tempo, alla stessa granularità</h3>
-            <p>Confrontare missione, programma e classificazione economica tra anni omogenei per segnalare salti, persistenze e riclassificazioni.</p>
-          </article>
-          <article class="connection-card">
-            <p class="card-kicker">Territori</p>
-            <h3>Enti, cassa, debito e opere</h3>
-            <p>Usare anagrafiche e codici territoriali come ponte tra bilanci locali, flussi di cassa, debito e avanzamento delle opere pubbliche.</p>
-          </article>
-          <article class="connection-card">
-            <p class="card-kicker">Pubblico impiego</p>
-            <h3>Persone, ricambio e composizione</h3>
-            <p>Leggere insieme organici, assunzioni e cessazioni per contratto, sesso e forma del rapporto di lavoro.</p>
-          </article>
-          <article class="connection-card">
-            <p class="card-kicker">Nuovo argomento</p>
-            <h3>Capacità di realizzare investimenti</h3>
-            <p>Affiancare stanziamenti, pagamenti e stato delle opere per distinguere l’annuncio della spesa dalla sua esecuzione concreta.</p>
-          </article>
-        </div>
-      </section>
-
       <section class="coverage-section" id="copertura">
         <div class="section-heading">
           <div>
@@ -252,31 +138,16 @@
         </div>
       </section>
 
-      <section class="method-section" id="metodo">
-        <p class="eyebrow"><span></span> Metodo e provenienza</p>
-        <div class="method-grid">
-          <h2>Una fonte primaria.<br>Ogni eccezione dichiarata.</h2>
-          <div class="method-copy">
-            <p>Il catalogo è una copia fedele e verificabile di ciò che il MEF pubblica su BDAP. Titoli, descrizioni, date e collegamenti arrivano dal MEF; le etichette “contenuto” e “copertura” le aggiungiamo noi, e restano sempre riconoscibili. Alcune schede usano dati ISTAT ed Eurostat che non stanno in BDAP: li citiamo sempre a parte, mai in silenzio.</p>
-            <dl>
-              <div><dt>Ultimo aggiornamento locale</dt><dd id="retrieved-at">—</dd></div>
-              <div><dt>Licenza dichiarata</dt><dd id="license">—</dd></div>
-            </dl>
-          </div>
-        </div>
-      </section>
     </main>
 
     <footer>
       <a class="brand footer-brand" href="#top"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
       <p>Un progetto esplorativo costruito sui dati pubblici della Ragioneria Generale dello Stato.</p>
+      <a href="/catalogo.html">Catalogo dei dati</a>
+      <a href="/catalogo.html#atlante">Atlante dei sistemi</a>
       <a href="https://bdap-opendata.rgs.mef.gov.it/content/api" target="_blank" rel="noreferrer">API ufficiali BDAP ↗</a>
     </footer>
 
-    <dialog id="dataset-dialog">
-      <button class="dialog-close" type="button" aria-label="Chiudi">×</button>
-      <div id="dialog-content"></div>
-    </dialog>
-    <div class="toast" id="error-toast" role="alert" hidden>Non è stato possibile caricare il catalogo.</div>
+    <div class="toast" id="error-toast" role="alert" hidden>Non è stato possibile caricare i dati.</div>
   </body>
 </html>

@@ -2729,23 +2729,16 @@ async function fetchJson(path) {
 
 async function initializeHome() {
   const analysesRequest = fetchJson("/data/analyses.json");
-  const [catalog, atlas, accounts, inflation] = await Promise.all([
-    fetchJson("/data/catalog.json"),
-    fetchJson("/data/atlas.json"),
+  const [accounts, inflation] = await Promise.all([
     fetchJson("/data/state-account.json"),
     fetchJson("/data/inflation.json")
   ]);
-  state.catalog = catalog;
-  state.atlas = atlas;
   state.accounts = accounts;
   state.inflation = inflation;
   state.inflationIndex = inflation.index;
   state.inflationBaseYear = accounts.coverage.latestActualYear;
   rebuildDisplaySeries();
-  renderSummary();
   renderAccounts();
-  renderCatalog();
-  renderAtlas();
   bindEvents();
   if (window.location.hash) {
     const anchor = document.querySelector(window.location.hash);
@@ -2753,6 +2746,23 @@ async function initializeHome() {
   }
   state.analyses = await analysesRequest;
   renderHomeAnomalies();
+}
+
+async function initializeCatalog() {
+  const [catalog, atlas] = await Promise.all([
+    fetchJson("/data/catalog.json"),
+    fetchJson("/data/atlas.json")
+  ]);
+  state.catalog = catalog;
+  state.atlas = atlas;
+  renderSummary();
+  renderCatalog();
+  renderAtlas();
+  bindEvents();
+  if (window.location.hash) {
+    const anchor = document.querySelector(window.location.hash);
+    if (anchor) requestAnimationFrame(() => anchor.scrollIntoView({ block: "start" }));
+  }
 }
 
 async function initializeAnalysis() {
@@ -2832,6 +2842,7 @@ async function initialize() {
     else if (elements.debtDeck) await initializeDebt();
     else if (elements.analysisDeck) await initializeAnalysis();
     else if (elements.taxForm) await initializeTaxes();
+    else if (elements.grid) await initializeCatalog();
     else await initializeHome();
   } catch (error) {
     console.error(error);
