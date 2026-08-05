@@ -1274,12 +1274,70 @@ function flowMarkup(steps) {
   return `<div class="flow-steps" style="--steps:${steps.length}">${steps.map((step, index) => `<div class="flow-step${step.accent ? " accent" : ""}"><span>${escapeHtml(step.label)}</span><b>${escapeHtml(step.value)}</b><small>${escapeHtml(step.note ?? (index < steps.length - 1 ? "passaggio successivo" : "dato osservato"))}</small></div>`).join("")}</div>`;
 }
 
-function stackMarkup(items, total, selected, key = "focus") {
-  const safeTotal = Math.max(total, 1);
-  return `<div class="stack-board"><div class="stack-total"><b>${escapeHtml(formatCompactMoney(total))}</b><span>tocca un colore per aprirlo</span></div><div class="stack-bar">${items.map(item => {
-    const share = Math.max(0, item.value / safeTotal * 100);
-    return `<button class="stack-slice${item.key === selected ? " selected" : ""}" type="button" style="width:${share}%" data-stage-key="${key}" data-stage-value="${escapeHtml(item.key)}" title="${escapeHtml(item.label)}: ${escapeHtml(decimalFormatter.format(share))}%"><span>${share >= 10 ? escapeHtml(item.short ?? item.label) : ""}</span></button>`;
-  }).join("")}</div><div class="stack-legend">${items.map(item => `<button type="button" class="${item.key === selected ? "selected" : ""}" data-stage-key="${key}" data-stage-value="${escapeHtml(item.key)}">${escapeHtml(item.short ?? item.label)}</button>`).join("")}</div></div>`;
+// Barra unica a tasselli in ECharts (imposte, blocchi di spesa, costi sanità): ogni
+// tassello è cliccabile con tooltip; la legenda sotto resta in HTML e continua a passare
+// dal click del factory (data-stage-key), così tutte le voci hanno un bersaglio comodo.
+const STACK_COLORS = ["#164f36", "#558c78", "#b9dfe4"];
+
+function stackedBarStage(items, total, selected, key = "focus") {
+  return `<div class="stack-board"><div class="stack-total"><b>${escapeHtml(formatCompactMoney(total))}</b><span>tocca un colore per aprirlo</span></div><div class="stage-echart stack-echart" role="img" aria-label="Composizione per voce"></div><div class="stack-legend">${items.map(item => `<button type="button" class="${item.key === selected ? "selected" : ""}" data-stage-key="${key}" data-stage-value="${escapeHtml(item.key)}">${escapeHtml(item.short ?? item.label)}</button>`).join("")}</div></div>`;
+}
+
+function mountStackedBar(stage, items, selectedKey, onSelectKey) {
+  const container = stage.querySelector(".stack-echart");
+  if (!window.echarts || !container) return;
+  const chart = window.echarts.getInstanceByDom(container) ?? window.echarts.init(container, null, { renderer: "svg" });
+  const total = items.reduce((sum, item) => sum + item.value, 0) || 1;
+  // Sui contenitori stretti i nomi non stanno dentro i tasselli e si accavallano:
+  // lì restano solo colori e tooltip, i nomi sono già tutti nella legenda sotto.
+  const narrow = container.clientWidth > 0 && container.clientWidth < 560;
+  chart.setOption({
+    animation: false,
+    grid: { left: 0, right: 0, top: 4, bottom: 4 },
+    xAxis: { type: "value", show: false, max: total },
+    yAxis: { type: "category", show: false, data: [""] },
+    tooltip: {
+      trigger: "item", confine: true,
+      formatter: params => { const item = items[params.seriesIndex]; return `${escapeHtml(item.short ?? item.label)}: ${formatCompactMoney(item.value)} · ${decimalFormatter.format(item.value / total * 100)}%`; },
+      backgroundColor: "#0b3524", borderWidth: 0, textStyle: { color: "#ffffff", fontSize: 12 }
+    },
+    series: items.map((item, index) => {
+      const share = item.value / total;
+      return {
+        name: item.short ?? item.label,
+        type: "bar", stack: "totale", barWidth: 72, cursor: "pointer",
+        data: [item.value],
+        itemStyle: {
+          color: STACK_COLORS[index % STACK_COLORS.length],
+          borderColor: item.key === selectedKey ? "#ffffff" : "rgba(255,255,255,.4)",
+          borderWidth: item.key === selectedKey ? 3 : 1,
+          borderRadius: items.length === 1 ? 18 : index === 0 ? [18, 0, 0, 18] : index === items.length - 1 ? [0, 18, 18, 0] : 0
+        },
+        label: {
+          show: !narrow && share >= 0.16,
+          color: index % STACK_COLORS.length === 2 ? "#17251e" : "#ffffff",
+          fontSize: 11, fontWeight: 700,
+          overflow: "truncate", width: 150,
+          formatter: () => item.short ?? item.label
+        }
+      };
+    })
+  });
+  container._stack = { items, onSelectKey, narrow };
+  container._remount = () => mountStackedBar(stage, items, selectedKey, onSelectKey);
+  if (!container.dataset.stackBound) {
+    container.dataset.stackBound = "1";
+    chart.on("click", params => {
+      const meta = container._stack;
+      const item = meta.items[params.seriesIndex];
+      if (item) meta.onSelectKey(item.key);
+    });
+    new ResizeObserver(() => {
+      chart.resize();
+      const isNarrow = container.clientWidth > 0 && container.clientWidth < 560;
+      if (isNarrow !== container._stack?.narrow) container._remount?.();
+    }).observe(container);
+  }
 }
 
 // Barre orizzontali ECharts per la scomposizione in categorie (finanziamento pensioni,
@@ -1547,7 +1605,11 @@ function renderTaxesExplorer() {
   const categoryPanel = focus && (parentCategory || explainer) ? `<div class="tax-category-panel">${parentCategory ? `<p class="tax-category-label">${escapeHtml(parentCategory.label)} <span>${escapeHtml(formatCompactMoney(parentCategory.value))}</span></p>` : ""}${explainer ? `<p>${escapeHtml(explainer)}</p>` : ""}</div>` : "";
   return {
     controls: controlSelect("year", "Anno", [...series].reverse().map(item => item.year), row.year),
-    stage: stackMarkup(items, row.actual.taxRevenue, focus?.key) + categoryPanel,
+    stage: stackedBarStage(items, row.actual.taxRevenue, focus?.key) + categoryPanel,
+    mount: stage => mountStackedBar(stage, items, focus?.key, key => {
+      selection.focus = key;
+      renderExplorer();
+    }),
     readout: focus ? metric("Voce scelta", formatCompactMoney(focus.value), focus.label) + metric("Peso", `${decimalFormatter.format(focus.value / row.actual.taxRevenue * 100)}%`, "delle entrate tributarie") + metric(`Dal ${previous?.year ?? "—"}`, previousFocus ? formatCompactMoney(focus.value - previousFocus.value, { signed: true }) : "—", previousFocus ? formatPercent(changePercent(focus.value, previousFocus.value)) : "non confrontabile") : "",
     boundary: "La composizione del gettito non dice chi sostiene davvero il carico fiscale: per famiglie e imprese servono microdati diversi.",
     source: sourceMarkup("revenue-collection", "Rendiconto generale dello Stato")
@@ -1583,7 +1645,11 @@ function renderRigidityExplorer() {
   const controls = controlSelect("year", "Anno", [...series].reverse().map(item => item.year), row.year) + `<label><span>Scenario: −${escapeHtml(selection.rate)}%</span><input type="range" min="0" max="20" step="1" value="${escapeHtml(selection.rate)}" data-control="rate"></label>`;
   return {
     controls,
-    stage: stackMarkup(items, row.actual.finalSpending, focus.key),
+    stage: stackedBarStage(items, row.actual.finalSpending, focus.key),
+    mount: stage => mountStackedBar(stage, items, focus.key, key => {
+      selection.focus = key;
+      renderExplorer();
+    }),
     readout: metric("Meno flessibili", `${decimalFormatter.format(lessFlexible / row.actual.finalSpending * 100)}%`, "già impegnati in funzionamento, interessi e trasferimenti, prima di ogni decisione") + metric("Blocco scelto", formatCompactMoney(focus.value), focus.label) + metric("Effetto dello scenario", formatCompactMoney(-scenarioSaving, { signed: true }), `tagliando solo la spesa flessibile (${decimalFormatter.format(scenarioBase / row.actual.finalSpending * 100)}% del totale)`),
     boundary: "È una lente contabile, non un elenco di spese buone o cattive. Lo scenario applica la stessa percentuale al blocco restante e non è una proposta di taglio. Quanto costeranno in futuro pensioni e interessi non è stimabile con questi soli dati: servirebbero demografia, occupazione e regole non presenti nel rendiconto.",
     source: sourceMarkup("budget-execution", "Elaborazione sul Rendiconto generale dello Stato")
@@ -1690,7 +1756,11 @@ function renderHealthExplorer() {
   const firstNational = data.series[0];
   return {
     controls: controlSelect("region", "Regione", data.regions.map(item => ({ value: item.code, label: item.label })), region.code),
-    stage: stackMarkup(items, region.total, focus.key),
+    stage: stackedBarStage(items, region.total, focus.key),
+    mount: stage => mountStackedBar(stage, items, focus.key, key => {
+      selection.focus = key;
+      renderExplorer();
+    }),
     readout: metric(focus.label, formatCompactMoney(focus.value), `${decimalFormatter.format(focus.value / region.total * 100)}% dei costi regionali`) + metric("Totale regionale", formatCompactMoney(region.total), "valore contabile, non pro capite") + metric(`Italia ${firstNational.year}–${national.year}`, formatCompactMoney(national.total - firstNational.total, { signed: true }), formatPercent(changePercent(national.total, firstNational.total))),
     boundary: "Sono costi contabili del Servizio sanitario. Senza popolazione, bisogni ed esiti clinici non misurano da soli efficienza o qualità delle cure.",
     source: sourceMarkup("health-regional", "Conti economici degli enti sanitari")

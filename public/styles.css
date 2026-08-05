@@ -249,6 +249,7 @@ a { color: inherit; }
 /* L'altezza dei grafici segue lo schermo: compatta su mobile, ampia su desktop. */
 .analysis-echart { width: 100%; height: clamp(250px, 34vw, 380px); }
 .stage-echart { max-width: 780px; height: 300px; margin-inline: auto; }
+.stack-echart { max-width: none; height: 96px; }
 .history-echart { height: 330px; }
 .detail-echart { height: 260px; }
 /* !important: le regole storiche ".analysis-card svg" (larghezza fissa + sfumatura ai bordi)
