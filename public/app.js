@@ -1299,6 +1299,13 @@ function mountCategoryBars(stage, items, selectedKey, onSelectKey) {
           return narrow ? share : `${formatCompactMoney(items[params.dataIndex].value)} · ${share}`;
         }
       }
+    }, {
+      // Zona di tocco invisibile larga quanto tutta la riga: una barra dell'1,8%
+      // sarebbe altrimenti quasi impossibile da centrare col dito.
+      type: "bar", barWidth: 24, barGap: "-100%", z: 10, cursor: "pointer",
+      itemStyle: { color: "rgba(0,0,0,0)" },
+      label: { show: false },
+      data: items.map(() => longest)
     }]
   });
   container._bars = { items, onSelectKey };

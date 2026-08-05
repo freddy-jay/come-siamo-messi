@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-"Come siamo messi?" is a civic-education portal that explains Italy's public accounts using only data from BDAP (Banca Dati delle Amministrazioni Pubbliche, MEF's open data catalog), plus a small number of explicitly declared external sources (ISTAT inflation index, Eurostat household indicators). It's a zero-dependency Node.js static server + vanilla JS frontend — no build step, no framework, no npm packages beyond Node itself. All UI copy is Italian.
+"Come siamo messi?" is a civic-education portal that explains Italy's public accounts using only data from BDAP (Banca Dati delle Amministrazioni Pubbliche, MEF's open data catalog), plus a small number of explicitly declared external sources (ISTAT inflation index, Eurostat household indicators). It's a Node.js static server + vanilla JS frontend — no build step, no UI framework, no npm packages beyond Node itself. The only frontend dependency is Apache ECharts, vendored as a single static file in `public/vendor/echarts.min.js` (loaded via a classic `<script>` tag, exposed as `window.echarts`). All UI copy is Italian.
 
 The product's core discipline: **strictly separate what BDAP actually says from what the portal infers.** Declared inferences (content type, cadence, grouping) are labeled as such in the UI and never silently presented as source data. External sources (ISTAT, Eurostat) are cited separately, everywhere they're used. See `README.md` ("Che cosa è fonte e che cosa è inferenza") and `docs/catalogo-dati.md` for the full reasoning.
 
@@ -40,9 +40,11 @@ Node.js >= 20 required, no install step.
 
 All sync scripts follow the same safe-write pattern: build the new snapshot in memory, validate it, write to a temp file, then `rename()` over the target — so `public/data/*.json` is only ever replaced by a fully-validated snapshot, never partially written. When adding a new sync script, follow this pattern and reuse `officialDataUrl`-style host validation rather than trusting URLs embedded in fetched data.
 
-**Frontend (`public/app.js`, single file, no build):** fetches the JSON snapshots and renders two pages:
-- `index.html` — homepage: interactive Sankey diagram of the State account (`renderSankey`, `openAccountDetail`, drill-down by node), catalog browser (`renderCatalog`, `renderAtlas`), theme/family cards.
-- `analisi.html` — a series of independent "explorer" scenes, each showing one question at a time with progressive detail (`renderBudgetExplorer`, `renderAnomaliesExplorer`, `renderTaxesExplorer`, `renderRigidityExplorer`, `renderGovernmentsExplorer`, `renderWorksExplorer`, `renderTerritoriesExplorer`, `renderHealthExplorer`, `renderHouseholdsExplorer`). `renderExplorer()` dispatches to the active one based on selection state.
+**Frontend (`public/app.js`, single file, no build):** fetches the JSON snapshots and renders four pages:
+- `index.html` — homepage: interactive Sankey diagram of the State account (`renderSankey`, `openAccountDetail`, drill-down by node; custom SVG, with a compact geometry under 760px so it always fits the screen), the "Dove finiscono le mie tasse?" personal tax receipt (`renderTaxReceipt`, IRPEF bracket estimate split across spending missions), catalog browser (`renderCatalog`, `renderAtlas`), history and drill-down detail charts.
+- `analisi.html`, `pensioni.html`, `debito-pubblico.html` — "explorer" scenes, one question at a time, built by the shared `mountPlayground` factory (`renderExplorer()` dispatches on selection state).
+
+**Charts are Apache ECharts** (except the custom Sankey): time series go through `renderEchartsTimeLine` (light/dark palette, "Previsione" band for projected points via `projected`, markLine for series breaks via `flag`, year selection via the `updateAxisPointer` event feeding `onSelectYear` back into app state), categorical breakdowns through `mountCategoryBars` (horizontal bars; labels move inside long bars, and drop to percent-only under 520px container width). Scene views may return a `mount(stageEl)` hook; the playground factory keeps the stage DOM when the markup string is unchanged so ECharts instances survive re-renders and update via `setOption`. Charts must fit the viewport width on every device — no horizontal scrolling or clipped labels.
 
 Nominal vs. inflation-adjusted values are a global toggle: `scaleAmounts`/`scaleItemList`/`scaleDeepDetails`/`scaleAccountRow` rescale already-rendered data using `inflationFactor(year)` rather than refetching — "Come pubblicato" (nominal, as MEF published it) vs. "Rivalutato a oggi" (real, ISTAT-adjusted) must always be clearly labeled per `README.md`'s source/inference distinction.
 
