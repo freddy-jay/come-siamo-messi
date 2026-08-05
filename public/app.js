@@ -585,7 +585,7 @@ const accountDetailConfig = {
     getValue: values => values.currentSpending,
     breakdown: "currentSpending",
     sourceRole: "spending-detail",
-    description: "La gestione ordinaria dello Stato: funzionamento, interventi, oneri comuni e oneri del debito."
+    description: "La gestione ordinaria dello Stato: stipendi e funzionamento della macchina pubblica, interventi economici e sociali, spese comuni a più amministrazioni e interessi sul debito."
   },
   capitalSpending: {
     label: "Spesa in conto capitale",
@@ -719,7 +719,7 @@ function renderAccountDetail(id) {
     <ul>${breakdownItems.map(item => `
       <li><div><span>${escapeLabel(item.label)}${item.inferred ? " <em>raccordo</em>" : ""}</span><b>${escapeHtml(formatBillions(item.value))}</b></div><i><span style="width:${Math.max(2, (Math.abs(item.value) / maximum) * 100)}%"></span></i></li>
     `).join("")}</ul>
-    ${items.length ? "<p>Voci del rendiconto, previsioni definitive di competenza.</p>" : ""}
+    ${items.length ? `<p>Sono gli importi definitivi autorizzati per l’anno, non i pagamenti effettivamente usciti.${breakdownItems.some(item => item.inferred) ? " La riga “raccordo” la aggiungiamo noi per far quadrare il totale: non è pubblicata così dal MEF." : ""}</p>` : ""}
   ` : "";
   elements.sankeyDetail.hidden = false;
 }
@@ -1003,9 +1003,13 @@ function renderTaxReceipt() {
     ...(rest.length ? [{ code: "others", label: `Tutte le altre voci (${rest.length})`, value: rest.reduce((sum, item) => sum + item.value, 0) }] : [])
   ];
   const monthly = amount / 12;
-  elements.taxNote.textContent = income > 0
-    ? `Su ${euroFormatter.format(income)} di reddito, la stima con i tre scaglioni IRPEF è ${euroFormatter.format(amount)} l’anno (circa ${euroFormatter.format(monthly)} al mese). Se conosci la tua IRPEF reale, scrivila qui sopra.`
-    : "Scrivi un reddito, oppure direttamente l’IRPEF che paghi.";
+  // Quando l'importo è scritto a mano, la nota non può continuare a chiamarlo "la nostra
+  // stima": è un numero dell'utente, e il portale non spaccia per proprio un dato altrui.
+  elements.taxNote.textContent = income <= 0
+    ? "Scrivi un reddito, oppure direttamente l’IRPEF che paghi."
+    : elements.taxAmount.dataset.manual === "1"
+      ? `Stai usando ${euroFormatter.format(amount)} l’anno (circa ${euroFormatter.format(monthly)} al mese), l’importo che hai scritto tu. Su ${euroFormatter.format(income)} di reddito la nostra stima a scaglioni sarebbe ${euroFormatter.format(Math.round(estimateIrpef(income)))}.`
+      : `Su ${euroFormatter.format(income)} di reddito, la stima con i tre scaglioni IRPEF è ${euroFormatter.format(amount)} l’anno (circa ${euroFormatter.format(monthly)} al mese). Se conosci la tua IRPEF reale, scrivila qui sopra.`;
   elements.taxReceipt.innerHTML = `
     <header>
       <p>La spesa pubblica fatta a tuo nome · rendiconto ${row.year}</p>
@@ -1069,7 +1073,7 @@ function renderTaxReceipt() {
         </article>
       </div>` : "";
   }
-  elements.taxBoundary.innerHTML = `<b>Come leggerlo.</b> La stima usa i tre scaglioni IRPEF (23% fino a 28.000 €, 35% fino a 50.000 €, 43% oltre) senza detrazioni, addizionali né bonus: la tua imposta reale può essere diversa, e il “reddito medio” del pulsante è il reddito imponibile medio dichiarato ai fini IRPEF, arrotondato. Lo scontrino ripartisce la spesa fatta a tuo nome — la tua IRPEF più la parte presa in prestito, nella proporzione del rendiconto ${row.year} pubblicato dal MEF — ed è un esercizio illustrativo, perché l’IRPEF finanzia il bilancio insieme a tutte le altre entrate. I nomi delle voci sono riscritti in italiano corrente: quello ufficiale del rendiconto compare quando apri la riga.`;
+  elements.taxBoundary.innerHTML = `<b>Come leggerlo.</b> La stima usa i tre scaglioni IRPEF (23% fino a 28.000 €, 35% fino a 50.000 €, 43% oltre), senza detrazioni, addizionali o bonus: la tua imposta reale può essere diversa. Il “reddito medio” del pulsante è il reddito imponibile medio dichiarato ai fini IRPEF, arrotondato. Lo scontrino divide la spesa fatta a tuo nome — la tua IRPEF più la parte presa in prestito — nelle proporzioni del rendiconto ${row.year} pubblicato dal MEF. È un esercizio illustrativo: l’IRPEF finanzia il bilancio insieme a tutte le altre entrate. I nomi delle voci sono riscritti in italiano corrente: quello ufficiale del rendiconto compare quando apri la riga.`;
   if (elements.taxContrib) {
     // I contributi previdenziali non passano dal bilancio dello Stato ripartito qui
     // sopra: vanno al sistema pensionistico. Tre carte separate rendono visibile
@@ -1474,7 +1478,7 @@ const explorerQuestions = [
 // (percorsi tematici in home, parametro ?analysis=), non compaiono come schede del mazzo.
 const deepDiveQuestions = [
   { id: "works", short: "Opere pubbliche", title: "Le opere finanziate vengono realizzate e pagate?", lead: "Dal finanziamento al pagamento: seguiamo ogni opera attraverso il suo codice di progetto (CUP)." },
-  { id: "territories", short: "Il mio Comune", title: "Il mio Comune spende più o meno dei suoi pari?", lead: "Confrontiamo il tuo Comune solo con Comuni di dimensioni simili." },
+  { id: "territories", short: "Il mio Comune", title: "Il tuo Comune spende più o meno dei suoi pari?", lead: "Confrontiamo il tuo Comune solo con Comuni di dimensioni simili." },
   { id: "health", short: "Costi della sanità", title: "Come sono composti i costi della sanità?", lead: "Una barra unica mostra quanto pesa ogni voce di costo della sanità regionale." }
 ];
 
@@ -1753,7 +1757,7 @@ function renderAnomaliesExplorer() {
   const headline = items[0];
   const headlineClaim = headline
     ? headline.score >= 2
-      ? "un movimento mai visto così nella sua storia recente"
+      ? "un movimento molto lontano dal solito di questa voce"
       : "il movimento più marcato dell’anno, anche se resta vicino alla sua variazione tipica"
     : null;
   return {
@@ -1762,8 +1766,8 @@ function renderAnomaliesExplorer() {
       : "Qui mettiamo in evidenza le voci che quest’anno sono cambiate molto più del loro solito.",
     controls: controlSelect("year", "Anno", [...years].reverse(), selection.year) + controlSelect("measure", "Conto", [{ value: "finalSpending", label: "Spese finali" }, { value: "finalRevenue", label: "Entrate finali" }], selection.measure),
     stage: bubbles,
-    readout: focus ? metric("Movimento", formatCompactMoney(focus.delta, { signed: true }), focus.label) + metric("Quanto è insolito", tier, `${decimalFormatter.format(focus.score)}× la variazione tipica di questa voce`) + metric("Peso sul totale", `${decimalFormatter.format(focus.share * 100)}%`, "dimensione del movimento") : metric("Risultato", "Nessun segnale", "storia insufficiente"),
-    boundary: `Insolito non significa sbagliato o sprecato. Il radar combina distanza dalla storia e peso sul bilancio; i cambi di classificazione possono ancora influire.${state.valueMode === "real" ? " Valori corretti per l’inflazione." : " Un’inflazione alta può far sembrare insolito un anno che non lo è: prova “Rivalutato a oggi” qui sopra."}`,
+    readout: focus ? metric("Movimento", formatCompactMoney(focus.delta, { signed: true }), focus.label) + metric("Quanto è insolito", tier, `${decimalFormatter.format(focus.score)}× la variazione tipica di questa voce`) + metric("Peso sul totale", `${decimalFormatter.format(focus.share * 100)}%`, "quanto pesa il movimento sul totale del conto scelto") : metric("Risultato", "Nessun segnale", "storia insufficiente"),
+    boundary: `Insolito non significa sbagliato o sprecato. Il punteggio combina la distanza dalla storia della voce e il suo peso sul bilancio; i cambi di classificazione possono ancora influire.${state.valueMode === "real" ? " Valori corretti per l’inflazione." : " Un’inflazione alta può far sembrare insolito un anno che non lo è: prova “Rivalutato a oggi” qui sopra."}`,
     source: sourceMarkup("budget-execution", "Elaborazione su Rendiconto generale dello Stato", { respectsMode: true })
   };
 }
@@ -1857,7 +1861,7 @@ function renderTaxesExplorer() {
       renderExplorer();
     }),
     readout: focus ? metric("Voce scelta", formatCompactMoney(focus.value), focus.label) + metric("Peso", `${decimalFormatter.format(focus.value / row.actual.taxRevenue * 100)}%`, "delle entrate tributarie") + metric(`Dal ${previous?.year ?? "—"}`, previousFocus ? formatCompactMoney(focus.value - previousFocus.value, { signed: true }) : "—", previousFocus ? formatPercent(changePercent(focus.value, previousFocus.value)) : "non confrontabile") : "",
-    boundary: "La composizione del gettito non dice chi sostiene davvero il carico fiscale: per famiglie e imprese servono microdati diversi.",
+    boundary: "La composizione del gettito non dice chi sostiene davvero il carico fiscale: per famiglie e imprese servirebbero dati più dettagliati, che qui non ci sono.",
     source: sourceMarkup("revenue-collection", "Rendiconto generale dello Stato")
   };
 }
@@ -1956,9 +1960,9 @@ function renderWorksExplorer() {
       { label: "Pagato", value: formatCompactMoney(data.paid), accent: true }
     ]),
     readout: project
-      ? metric("Opera", project.title, project.cup ? `CUP ${project.cup}` : project.status) + metric("Avanzamento", realizedBase ? `${decimalFormatter.format(project.realized / realizedBase * 100)}%` : "—", "realizzato sul quadro disponibile") + metric("Fine", project.actualEnd || project.expectedEnd || "—", project.actualEnd ? "data effettiva" : "data prevista")
+      ? metric("Opera", project.title, project.cup ? `CUP ${project.cup}` : project.status) + metric("Avanzamento", realizedBase ? `${decimalFormatter.format(project.realized / realizedBase * 100)}%` : "—", "quota già realizzata sul totale dell’opera (fatto più da fare)") + metric("Fine", project.actualEnd || project.expectedEnd || "—", project.actualEnd ? "data effettiva" : "data prevista")
       : metric("Progetti collegati", numberFormatter.format(region.projectCount), "tramite CUP") + metric("Conclusi", numberFormatter.format(region.completedCount), `${region.projectCount ? decimalFormatter.format(region.completedCount / region.projectCount * 100) : "0"}%`) + metric("Oltre la data prevista", numberFormatter.format(region.delayedCount), "senza fine effettiva registrata"),
-    boundary: "Gli aggregati collegano programmazione, avanzamento e pagamenti. Una data superata non dimostra da sola un ritardo imputabile all’amministrazione.",
+    boundary: "Gli aggregati collegano programmazione, avanzamento e pagamenti. Una data superata non basta a dire che il ritardo sia colpa dell’amministrazione.",
     source: sourceMarkup("works-projects", "Monitoraggio opere pubbliche")
   };
 }
@@ -2008,7 +2012,7 @@ function renderHealthExplorer() {
       renderExplorer();
     }),
     readout: metric(focus.label, formatCompactMoney(focus.value), `${decimalFormatter.format(focus.value / region.total * 100)}% dei costi regionali`) + metric("Totale regionale", formatCompactMoney(region.total), "valore contabile, non pro capite") + metric(`Italia ${firstNational.year}–${national.year}`, formatCompactMoney(national.total - firstNational.total, { signed: true }), formatPercent(changePercent(national.total, firstNational.total))),
-    boundary: "Sono costi contabili del Servizio sanitario. Senza popolazione, bisogni ed esiti clinici non misurano da soli efficienza o qualità delle cure.",
+    boundary: "Sono costi contabili del Servizio sanitario: da soli, senza dati su popolazione, bisogni ed esiti clinici, non dicono nulla sull’efficienza o sulla qualità delle cure.",
     source: sourceMarkup("health-regional", "Conti economici degli enti sanitari")
   };
 }
@@ -2151,7 +2155,7 @@ function renderPensionFundingScene() {
     {
       key: "contributions",
       short: "Contributi",
-      label: "Contributi obbligatori versati da lavoratori e datori di lavoro, calcolati sul reddito da lavoro (i contributi previdenziali)",
+      label: "Contributi obbligatori versati da lavoratori e datori di lavoro, calcolati sul reddito da lavoro: finanziano tutta la protezione sociale, non solo le pensioni",
       value: row.contributions * factor
     },
     {
@@ -2181,7 +2185,7 @@ function renderPensionFundingScene() {
     readout: metric(`${row.year}`, formatCompactMoney(total), "entrate totali della protezione sociale, non solo pensioni")
       + metric(`${selected.short}`, `${decimalFormatter.format(selected.value / total * 100)}%`, "quota sul totale delle entrate")
       + metric("Bilancio dello Stato", missionAmount ? formatCompactMoney(missionAmount) : "—", "missione “Politiche previdenziali”: parte della fiscalità generale qui sopra, non un importo separato"),
-    boundary: `${pensionLagNote(latest.year)} Le entrate mostrate coprono l’intera protezione sociale (pensioni, sanità, disoccupazione, famiglia…), non le sole pensioni: il finanziamento è comune, non tracciabile prestazione per prestazione. La fiscalità generale qui sopra include, ma non coincide con, la missione “Politiche previdenziali” del bilancio dello Stato: quest’ultima è una posta del bilancio statale, la prima è l’intero trasferimento ricevuto dal sistema di protezione sociale.${inflationTrimNote(trimmed, available[0].year, rows[0].year)}`,
+    boundary: `${pensionLagNote(latest.year)} Le entrate mostrate coprono l’intera protezione sociale (pensioni, sanità, disoccupazione, famiglia…), non le sole pensioni: il finanziamento è comune, non tracciabile prestazione per prestazione. La fiscalità generale qui sopra comprende la missione “Politiche previdenziali” del bilancio dello Stato, ma è più ampia: la missione è una singola voce di spesa statale, la fiscalità generale è tutto quello che le amministrazioni pubbliche trasferiscono al sistema di protezione sociale.${inflationTrimNote(trimmed, available[0].year, rows[0].year)}`,
     source: pensionDatasetSource("receiptsTotal", { via: "Eurostat (ESSPROS)" })
   };
 }
@@ -2216,8 +2220,8 @@ function renderPensionersScene() {
     }),
     readout: metric(`${selected.year}`, formatPersonCount(selected.value), "pensioni per vecchiaia, superstiti e invalidità")
       + metric("Di cui vecchiaia", formatPersonCount(selected.oldAge), "la componente più numerosa")
-      + metric("Popolazione 65+", population65 != null ? formatPersonCount(population65) : "—", "non coincide con i beneficiari: si può andare in pensione prima o dopo i 65 anni"),
-    boundary: "I beneficiari sono conteggiati per tipo di prestazione, non per persona: chi riceve più pensioni (per esempio vecchiaia e superstiti insieme) può comparire in più conteggi. Il confronto con la popolazione 65+ è solo illustrativo: l’età pensionabile effettiva varia in base alla storia contributiva.",
+      + metric("Persone di 65 anni", population65 != null ? formatPersonCount(population65) : "—", "quante ne compiono in un anno: non coincide con i beneficiari, si può andare in pensione prima o dopo"),
+    boundary: "I beneficiari sono conteggiati per tipo di prestazione, non per persona: chi riceve più pensioni (per esempio vecchiaia e superstiti insieme) può comparire in più conteggi. Il confronto con le persone che compiono 65 anni in un anno è solo illustrativo: l’età pensionabile effettiva varia in base alla storia contributiva.",
     source: pensionDatasetSource("beneficiariesOldAge")
   };
 }
@@ -2286,7 +2290,7 @@ function debtCompositionRows(rows, keys) {
 }
 
 function debtUnavailableScene(what) {
-  const view = unavailableScene(`Nessun anno con la scomposizione ${what} completa in questo snapshot.`, debtDatasetSource(null));
+  const view = unavailableScene(`Nessun anno con la scomposizione ${what} completa in questi dati.`, debtDatasetSource(null));
   view.boundary = "La scomposizione viene mostrata solo per gli anni in cui Eurostat pubblica tutte le sue componenti: una riga incompleta darebbe quote che non sommano al totale.";
   return view;
 }
@@ -2310,7 +2314,7 @@ function renderDebtStockScene() {
     const factor = isGdp ? 1 : inflationFactor(row.year);
     return { year: row.year, value: row[selection.unit] * factor, flag: null };
   });
-  if (!points.length) return unavailableScene("Nessun anno di questa serie è disponibile in questo snapshot.", debtDatasetSource(isGdp ? "stockGdpShare" : "stockEuro"));
+  if (!points.length) return unavailableScene("Nessun anno di questa serie è disponibile in questi dati.", debtDatasetSource(isGdp ? "stockGdpShare" : "stockEuro"));
   const latest = points.at(-1);
   const first = points[0];
   const selectedYear = Number(selection.focus) || latest.year;
@@ -2332,7 +2336,7 @@ function renderDebtStockScene() {
     readout: metric(`${selected.year}`, formatValue(selected.value), (isGdp ? "quota del debito pubblico sul PIL" : "stock del debito pubblico consolidato") + debtProvisionalNote(available.find(item => item.year === selected.year), [selection.unit]))
       + metric(`Dal ${first.year} al ${selected.year}`, isGdp ? `${delta >= 0 ? "+" : ""}${decimalFormatter.format(delta)} punti` : formatCompactMoney(delta, { signed: true }), isGdp ? "variazione della quota sul PIL" : pensionValueModeNote())
       + metric("Definizione", "Debito di Maastricht", "consolidato tra i sotto-settori delle amministrazioni pubbliche"),
-    boundary: "Include il debito consolidato di Stato, enti locali ed enti di previdenza: la definizione usata per i confronti europei (procedura per i disavanzi eccessivi). Non equivale al fabbisogno annuale né alla nuova emissione di titoli nell’anno: uno stock, non un flusso."
+    boundary: "Include il debito consolidato di Stato, enti locali ed enti di previdenza: la definizione usata per confrontare il debito tra i paesi europei. Non equivale al fabbisogno annuale né alla nuova emissione di titoli nell’anno: uno stock, non un flusso."
       + inflationTrimNote(trimmedYears, available[0].year, first.year),
     source: debtDatasetSource(isGdp ? "stockGdpShare" : "stockEuro")
   };
@@ -2378,7 +2382,7 @@ function renderDebtInstrumentScene() {
     readout: metric(`${row.year}`, formatCompactMoney(total), "stock totale nella scomposizione per strumento" + debtProvisionalNote(row, ["securities", "loans", "currencyDeposits"]))
       + metric(`${selected.short}`, `${decimalFormatter.format(selected.value / total * 100)}%`, "quota sul totale")
       + metric("Copertura", `dal ${data.coverage.compositionStartYear}`, `lo stock totale copre dal ${data.coverage.startYear}, la scomposizione per strumento solo da qui`),
-    boundary: "La scomposizione per strumento è disponibile su un periodo più corto dello stock totale: Eurostat la pubblica dal 2020. I titoli di Stato dominano per costruzione del mercato italiano, non per una scelta recente di finanziamento.",
+    boundary: "La scomposizione per strumento è disponibile su un periodo più corto dello stock totale: Eurostat la pubblica dal 2020. I titoli di Stato dominano perché il mercato del debito italiano è organizzato così da sempre, non per una scelta recente di finanziamento.",
     source: debtDatasetSource("instrumentSecurities")
   };
 }
@@ -2779,7 +2783,7 @@ function renderAtlas() {
       <div class="atlas-card-head"><span>${String(index + 1).padStart(2, "0")}</span><p>${escapeHtml(profile.theme)}</p></div>
       <h3>${escapeHtml(profile.title)}</h3>
       <dl>
-        <div><dt>Grana</dt><dd>${escapeHtml(profile.grain)}</dd></div>
+        <div><dt>Livello di dettaglio</dt><dd>${escapeHtml(profile.grain)}</dd></div>
         <div><dt>Copertura</dt><dd>${escapeHtml(profile.coverage)}</dd></div>
         <div><dt>Misure osservate</dt><dd>${escapeHtml(profile.measures.join(" · "))}</dd></div>
         <div><dt>Chiavi</dt><dd>${escapeHtml(profile.keys.join(" · "))}</dd></div>
