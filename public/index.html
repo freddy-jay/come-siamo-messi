@@ -6,9 +6,9 @@
     <meta name="description" content="Esplora e collega i dati pubblici del MEF per capire i conti dello Stato.">
     <title>Come siamo messi? — I conti pubblici, leggibili</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23164f36'/%3E%3Crect x='7' y='17' width='4' height='9' rx='1.5' fill='%23c9f06a'/%3E%3Crect x='14' y='11' width='4' height='15' rx='1.5' fill='%23c9f06a'/%3E%3Crect x='21' y='6' width='4' height='20' rx='1.5' fill='%23c9f06a'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="/styles.css?v=52">
-    <script src="/vendor/echarts.min.js?v=52"></script>
-    <script type="module" src="/app.js?v=52"></script>
+    <link rel="stylesheet" href="/styles.css?v=53">
+    <script src="/vendor/echarts.min.js?v=53"></script>
+    <script type="module" src="/app.js?v=53"></script>
   </head>
   <body>
     <a class="skip-link" href="#contenuto">Vai al contenuto</a>
@@ -19,6 +19,7 @@
       </a>
       <nav aria-label="Navigazione principale" id="primary-nav">
         <a href="#conti">I conti</a>
+        <a href="#mie-tasse">Le mie tasse</a>
         <a href="/pensioni.html">Pensioni</a>
         <a href="/debito-pubblico.html">Debito pubblico</a>
         <a href="#catalogo">Catalogo</a>
@@ -102,6 +103,31 @@
           <div class="playground-readout" id="home-anomalies-readout"></div>
           <footer class="playground-foot"><p id="home-anomalies-boundary"></p><p id="home-anomalies-source"></p></footer>
         </article>
+      </section>
+
+      <section class="taxes-section" id="mie-tasse">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow"><span></span> Il tuo contributo</p>
+            <h2>Dove finiscono<br>le mie tasse?</h2>
+          </div>
+          <p>Scrivi il tuo reddito: stimiamo l’IRPEF che paghi in un anno e la dividiamo tra le voci di spesa dello Stato, nelle stesse proporzioni del rendiconto. Il tuo scontrino fiscale, voce per voce.</p>
+        </div>
+        <div class="tax-receipt-layout">
+          <form class="tax-inputs" id="tax-form">
+            <label for="tax-income">
+              <span>Reddito imponibile annuo</span>
+              <div class="tax-input-field"><input type="number" id="tax-income" min="0" max="10000000" step="500" value="30000" inputmode="numeric"><b>€</b></div>
+            </label>
+            <label for="tax-amount">
+              <span>IRPEF stimata — puoi correggerla</span>
+              <div class="tax-input-field"><input type="number" id="tax-amount" min="0" max="10000000" step="50" inputmode="numeric"><b>€</b></div>
+            </label>
+            <p class="tax-inputs-note" id="tax-note"></p>
+          </form>
+          <div class="tax-receipt" id="tax-receipt" aria-live="polite"></div>
+        </div>
+        <p class="tax-boundary" id="tax-boundary"></p>
       </section>
 
       <section class="trend-section" id="andamento">

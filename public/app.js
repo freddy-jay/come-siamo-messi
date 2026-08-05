@@ -108,6 +108,12 @@ const elements = {
   playgroundReadout: document.querySelector("#playground-readout"),
   playgroundBoundary: document.querySelector("#playground-boundary"),
   playgroundSource: document.querySelector("#playground-source"),
+  taxForm: document.querySelector("#tax-form"),
+  taxIncome: document.querySelector("#tax-income"),
+  taxAmount: document.querySelector("#tax-amount"),
+  taxNote: document.querySelector("#tax-note"),
+  taxReceipt: document.querySelector("#tax-receipt"),
+  taxBoundary: document.querySelector("#tax-boundary"),
   homeAnomaliesLead: document.querySelector("#home-anomalies-lead"),
   homeAnomaliesControls: document.querySelector("#home-anomalies-controls"),
   homeAnomaliesStage: document.querySelector("#home-anomalies-stage"),
@@ -758,6 +764,85 @@ function driverChanges(row, previous, measureId) {
       delta: currentValue - previousValue
     };
   }).sort((left, right) => Math.abs(right.delta) - Math.abs(left.delta));
+}
+
+// "Dove finiscono le mie tasse": stima IRPEF a scaglioni (2025) e scontrino che
+// ripartisce l'importo sulle missioni di spesa del rendiconto. La stima è dichiarata
+// tale nel testo a fianco; la ripartizione è un esercizio illustrativo, perché
+// l'IRPEF finanzia il bilancio insieme a tutte le altre entrate.
+const IRPEF_BRACKETS = [
+  { upTo: 28_000, rate: 0.23 },
+  { upTo: 50_000, rate: 0.35 },
+  { upTo: Infinity, rate: 0.43 }
+];
+
+function estimateIrpef(income) {
+  let remaining = Math.max(0, income);
+  let previousCap = 0;
+  let tax = 0;
+  for (const bracket of IRPEF_BRACKETS) {
+    const slice = Math.min(remaining, bracket.upTo - previousCap);
+    if (slice <= 0) break;
+    tax += slice * bracket.rate;
+    remaining -= slice;
+    previousCap = bracket.upTo;
+  }
+  return tax;
+}
+
+function stateMissions(row) {
+  const missions = new Map();
+  for (const group of ["currentSpending", "capitalSpending"]) {
+    for (const items of Object.values(row.deepDetails?.[group] ?? {})) {
+      for (const item of items) {
+        const key = `${item.code}|${item.label}`;
+        missions.set(key, (missions.get(key) ?? 0) + item.value);
+      }
+    }
+  }
+  return [...missions.entries()]
+    .map(([key, value]) => ({ label: key.split("|")[1], value }))
+    .filter(item => item.value > 0)
+    .sort((a, b) => b.value - a.value);
+}
+
+const euroFormatter = new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+
+function renderTaxReceipt() {
+  if (!elements.taxReceipt || !state.accounts) return;
+  const row = state.accounts.series.at(-1);
+  const missions = stateMissions(row);
+  const total = missions.reduce((sum, item) => sum + item.value, 0);
+  if (!missions.length || total <= 0) return;
+  const income = Math.max(0, Number(elements.taxIncome.value) || 0);
+  if (elements.taxAmount.dataset.manual !== "1") elements.taxAmount.value = String(Math.round(estimateIrpef(income)));
+  const amount = Math.max(0, Number(elements.taxAmount.value) || 0);
+  const shown = missions.slice(0, 12);
+  const rest = missions.slice(12);
+  const lines = [
+    ...shown,
+    ...(rest.length ? [{ label: `Tutte le altre voci (${rest.length})`, value: rest.reduce((sum, item) => sum + item.value, 0) }] : [])
+  ];
+  const monthly = amount / 12;
+  elements.taxNote.textContent = income > 0
+    ? `Su ${euroFormatter.format(income)} di reddito, la stima con i tre scaglioni IRPEF è ${euroFormatter.format(amount)} l’anno (circa ${euroFormatter.format(monthly)} al mese). Se conosci la tua IRPEF reale, scrivila qui sopra.`
+    : "Scrivi un reddito, oppure direttamente l’IRPEF che paghi.";
+  elements.taxReceipt.innerHTML = `
+    <header>
+      <p>Scontrino fiscale · rendiconto ${row.year}</p>
+      <b>${euroFormatter.format(amount)}</b>
+      <small>la tua IRPEF in un anno, divisa come la spesa dello Stato</small>
+    </header>
+    <ul>${lines.map(item => {
+      const share = item.value / total;
+      return `<li style="--share:${(share * 100).toFixed(2)}%">
+        <span>${escapeHtml(item.label)}</span>
+        <b>${euroFormatter.format(amount * share)}</b>
+        <small>${decimalFormatter.format(share * 100)}%</small>
+      </li>`;
+    }).join("")}</ul>
+  `;
+  elements.taxBoundary.innerHTML = `<b>Come leggerlo.</b> La stima usa i tre scaglioni IRPEF (23% fino a 28.000 €, 35% fino a 50.000 €, 43% oltre) senza detrazioni, addizionali né bonus: la tua imposta reale può essere diversa. La ripartizione segue le proporzioni delle missioni di spesa del rendiconto ${row.year} pubblicato dal MEF: è un esercizio illustrativo, perché l’IRPEF finanzia il bilancio insieme a tutte le altre entrate. Una sorpresa frequente: la sanità qui appare piccola perché lo Stato la finanzia soprattutto con i trasferimenti alle Regioni, dentro “Relazioni finanziarie con le autonomie territoriali”.`;
 }
 
 function missionValue(row, missionCode) {
@@ -2451,6 +2536,18 @@ function bindEvents() {
   homeAnomaliesPlaygroundCtl.bind();
   // Le schede-missione (pensioni e interessi) sono gestite da ECharts:
   // click, trascinamento e tooltip arrivano dagli eventi della libreria.
+  if (elements.taxForm) {
+    elements.taxForm.addEventListener("submit", event => event.preventDefault());
+    elements.taxIncome.addEventListener("input", () => {
+      // Cambiare il reddito riattiva la stima automatica dell'IRPEF.
+      elements.taxAmount.dataset.manual = "0";
+      renderTaxReceipt();
+    });
+    elements.taxAmount.addEventListener("input", () => {
+      elements.taxAmount.dataset.manual = "1";
+      renderTaxReceipt();
+    });
+  }
   if (elements.grid) {
     elements.form.addEventListener("input", readFilters);
     elements.form.addEventListener("submit", event => event.preventDefault());
@@ -2523,6 +2620,7 @@ async function initializeHome() {
   rebuildDisplaySeries();
   renderSummary();
   renderAccounts();
+  renderTaxReceipt();
   renderCatalog();
   renderAtlas();
   bindEvents();
