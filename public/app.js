@@ -391,6 +391,10 @@ function renderSummary() {
   `).join("");
 }
 
+function countLabel(count, singular, plural) {
+  return `${numberFormatter.format(count)} ${count === 1 ? singular : plural}`;
+}
+
 function shortLabel(rawValue, maximum = 31) {
   const value = tidyLabel(rawValue);
   return value.length <= maximum ? value : `${value.slice(0, maximum - 1).trim()}…`;
@@ -626,7 +630,7 @@ function compactBreakdown(items, limit = 7) {
   const remaining = reported.slice(visibleCount);
   return [...visible, {
     code: "other",
-    label: `Altre ${remaining.length} voci`,
+    label: remaining.length === 1 ? "Un’altra voce" : `Altre ${remaining.length} voci`,
     value: remaining.reduce((total, item) => total + item.value, 0)
   }, ...inferred];
 }
@@ -2901,7 +2905,7 @@ function familyCard(family) {
     <article class="dataset-card family-card">
       <div class="dataset-meta">
         <span class="content-badge">${escapeHtml(family.contentType)}</span>
-        <span class="edition-count">${numberFormatter.format(family.datasetCount)} pubblicazioni</span>
+        <span class="edition-count">${countLabel(family.datasetCount, "pubblicazione", "pubblicazioni")}</span>
       </div>
       <h3>${escapeLabel(family.title)}</h3>
       <p>${escapeLabel(family.description || "Descrizione non disponibile nei metadati.")}</p>
@@ -2944,7 +2948,14 @@ function renderCatalog({ resetVisible = false } = {}) {
   elements.grid.setAttribute("aria-busy", "false");
   elements.empty.hidden = items.length !== 0;
   elements.loadMore.hidden = items.length <= state.visible;
-  elements.loadMore.textContent = `Mostra altre ${numberFormatter.format(Math.min(PAGE_SIZE, items.length - state.visible))} ${state.mode === "families" ? "famiglie" : "pubblicazioni"}`;
+  // Solo quando il pulsante si vede: con i filtri stretti la sottrazione va sotto zero
+  // e l'etichetta diventerebbe "Mostra altre -6 famiglie".
+  if (!elements.loadMore.hidden) {
+    const remaining = Math.min(PAGE_SIZE, items.length - state.visible);
+    elements.loadMore.textContent = remaining === 1
+      ? `Mostra un’altra ${state.mode === "families" ? "famiglia" : "pubblicazione"}`
+      : `Mostra altre ${numberFormatter.format(remaining)} ${state.mode === "families" ? "famiglie" : "pubblicazioni"}`;
+  }
 }
 
 function resourceList(resources) {
@@ -3001,7 +3012,7 @@ function openFamily(id) {
     <ul class="edition-list">${members.slice(0, 8).map(member => `
       <li><button type="button" data-dialog-dataset="${escapeHtml(member.id)}"><span>${escapeLabel(member.title)}</span><small>${escapeHtml(formatDate(member.updated))} ↗</small></button></li>
     `).join("")}</ul>
-    ${members.length > 8 ? `<p class="edition-note">Altre ${numberFormatter.format(members.length - 8)} pubblicazioni della stessa famiglia sono ricercabili nel catalogo.</p>` : ""}
+    ${members.length > 8 ? `<p class="edition-note">${members.length - 8 === 1 ? "Un’altra pubblicazione della stessa famiglia è ricercabile" : `Altre ${numberFormatter.format(members.length - 8)} pubblicazioni della stessa famiglia sono ricercabili`} nel catalogo.</p>` : ""}
     <a class="api-link" href="${escapeHtml(representative.apiUrl)}" target="_blank" rel="noreferrer">Apri un record rappresentativo nell’API BDAP ↗</a>
   `;
   if (!elements.dialog.open) elements.dialog.showModal();
