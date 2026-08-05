@@ -1745,7 +1745,9 @@ function renderAnomaliesExplorer() {
   const bubbleGroup = (label, group) => group.length
     ? `<div class="bubble-group"><p>${label}</p><div class="bubble-field">${group.map(bubbleMarkup).join("")}</div></div>`
     : "";
-  const bubbles = `<div class="bubble-columns">${bubbleGroup("In aumento", increases)}${bubbleGroup("In calo", decreases)}</div>`;
+  // La bolla è grande quanto il movimento è *insolito*, non quanto è grande in euro:
+  // senza dirlo, un cerchio più largo con dentro una cifra più piccola sembra un errore.
+  const bubbles = `<p class="bubble-note">Il cerchio è tanto più grande quanto il movimento si allontana dal solito di quella voce: non è la sua dimensione in euro. Tocca una bolla per aprirla.</p><div class="bubble-columns">${bubbleGroup("In aumento", increases)}${bubbleGroup("In calo", decreases)}</div>`;
   const tierFor = item => item.score >= 3 ? "Molto insolito" : item.score >= 2 ? "Piuttosto insolito" : "Vicino al solito";
   const tier = focus ? tierFor(focus) : null;
   const headline = items[0];

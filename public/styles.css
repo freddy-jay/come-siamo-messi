@@ -228,7 +228,9 @@ a { color: inherit; }
    (la libreria ridisegna alla larghezza disponibile, anche su mobile). */
 /* L'altezza dei grafici segue lo schermo: compatta su mobile, ampia su desktop. */
 .analysis-echart { width: 100%; height: clamp(250px, 34vw, 380px); }
-.stage-echart { max-width: 780px; height: 300px; margin-inline: auto; }
+/* Il grafico di scena segue la larghezza del palco come gli altri widget (flow-steps,
+   stack-board): a 780px fissi restava una scatolina centrata con mezzo schermo vuoto. */
+.stage-echart { width: min(100%, 1020px); max-width: none; height: clamp(280px, 24vw, 360px); margin-inline: auto; }
 .stack-echart { max-width: none; height: 96px; }
 .history-echart { height: 330px; }
 .detail-echart { height: 260px; }
@@ -265,6 +267,9 @@ a { color: inherit; }
 .playground-head h3 { max-width: 720px; margin: 0; font-family: var(--font-display); font-size: clamp(1.9rem, 3.5vw, 3.3rem); letter-spacing: -.055em; line-height: 1; }
 .playground-head > div:first-child > p:last-child { max-width: 700px; margin: 11px 0 0; color: var(--muted); font-size: .82rem; }
 .playground-controls { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+/* In home la scheda non ha titolo proprio (sta nell'intestazione della sezione): senza
+   questa regola la testata resterebbe una fascia bianca vuota sopra ai controlli. */
+#home-anomalies-playground .playground-head { padding: 18px 34px; justify-content: flex-end; }
 .playground-controls label { min-width: 150px; max-width: 290px; padding: 7px 11px 6px; display: flex; flex-direction: column; border: 1px solid #cad3c9; border-radius: 12px; background: white; }
 .playground-controls span { color: #78847d; font-size: .56rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .playground-controls select, .playground-controls input { width: 100%; min-width: 0; border: 0; outline: 0; color: var(--ink); background: transparent; font-size: .76rem; font-weight: 800; cursor: pointer; }
@@ -290,6 +295,7 @@ a { color: inherit; }
 .flow-step small { color: var(--muted); font-size: .68rem; }
 .flow-step.accent { color: white; border-color: var(--green); background: var(--green); transform: rotate(-1deg) scale(1.03); }
 .flow-step.accent span, .flow-step.accent small { color: rgba(255,255,255,.66); }
+.bubble-note { max-width: 62ch; margin: 0 0 4px; color: var(--muted); font-size: .72rem; text-align: center; }
 .bubble-columns { width: 100%; display: flex; gap: 30px; align-items: flex-start; justify-content: center; }
 .bubble-columns > .bubble-group { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; }
 .bubble-columns > .bubble-group:first-child:not(:last-child) { padding-right: 30px; border-right: 1px dashed var(--line); }
@@ -517,7 +523,8 @@ a { color: inherit; }
 .method-copy dd { margin: 0; font-size: .78rem; font-weight: 700; text-align: right; }
 
 footer { padding: 30px max(32px, calc((100% - 1320px) / 2)); display: flex; align-items: center; justify-content: space-between; gap: 25px; color: rgba(255,255,255,.55); background: #0a1610; font-size: .75rem; }
-.footer-brand { color: white; }
+.footer-brand { flex: none; color: white; }
+.footer-brand span:last-child { white-space: nowrap; }
 footer p { margin: 0; }
 footer > a:last-child { color: var(--lime); text-decoration: none; }
 
