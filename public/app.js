@@ -1302,6 +1302,8 @@ function mountCategoryBars(stage, items, selectedKey, onSelectKey) {
     }]
   });
   container._bars = { items, onSelectKey };
+  container._narrow = narrow;
+  container._remount = () => mountCategoryBars(stage, items, selectedKey, onSelectKey);
   if (!container.dataset.barsBound) {
     container.dataset.barsBound = "1";
     chart.on("click", params => {
@@ -1310,7 +1312,13 @@ function mountCategoryBars(stage, items, selectedKey, onSelectKey) {
       const item = meta.items[index];
       if (item) meta.onSelectKey(item.key);
     });
-    new ResizeObserver(() => chart.resize()).observe(container);
+    new ResizeObserver(() => {
+      chart.resize();
+      // Ruotando il telefono o ridimensionando la finestra il formato delle etichette
+      // (solo percentuale vs importo completo) va ricalcolato.
+      const isNarrow = container.clientWidth > 0 && container.clientWidth < 520;
+      if (isNarrow !== container._narrow) container._remount?.();
+    }).observe(container);
   }
 }
 
