@@ -1253,7 +1253,7 @@ function stackMarkup(items, total, selected, key = "focus") {
 // strumenti/detentori/durate del debito). Il tocco su una barra o sulla sua etichetta
 // apre la spiegazione nel riquadro sotto il grafico.
 function categoryBarStage(items, selected, ariaLabel) {
-  return `<div class="stage-echart analysis-echart stage-echart-bars" role="img" aria-label="${escapeHtml(ariaLabel)}" style="height:${items.length * 52 + 30}px"></div><div class="bar-list-detail"><b>${escapeHtml(selected.short)}</b><p>${escapeHtml(selected.label)}</p></div>`;
+  return `<div class="stage-echart analysis-echart stage-echart-bars" role="img" aria-label="${escapeHtml(ariaLabel)}" style="height:${items.length * 52 + 30}px"></div><div class="bar-list-detail"><b>${escapeHtml(selected.short)} · ${escapeHtml(formatCompactMoney(selected.value))}</b><p>${escapeHtml(selected.label)}</p></div>`;
 }
 
 function mountCategoryBars(stage, items, selectedKey, onSelectKey) {
@@ -1262,6 +1262,9 @@ function mountCategoryBars(stage, items, selectedKey, onSelectKey) {
   const chart = window.echarts.getInstanceByDom(container) ?? window.echarts.init(container, null, { renderer: "svg" });
   const total = items.reduce((sum, item) => sum + item.value, 0) || 1;
   const longest = Math.max(...items.map(item => item.value), 1);
+  // Su contenitori stretti "1063,2 mld € · 34,3%" non sta né dentro né fuori dalla barra:
+  // resta solo la percentuale, l'importo completo è nel riquadro di spiegazione e nei numeri sotto.
+  const narrow = container.clientWidth > 0 && container.clientWidth < 520;
   chart.setOption({
     animation: false,
     grid: { left: 8, right: 12, top: 6, bottom: 6, containLabel: true },
@@ -1291,7 +1294,10 @@ function mountCategoryBars(stage, items, selectedKey, onSelectKey) {
       }),
       label: {
         show: true, fontWeight: 700, fontSize: 11,
-        formatter: params => `${formatCompactMoney(items[params.dataIndex].value)} · ${decimalFormatter.format(items[params.dataIndex].value / total * 100)}%`
+        formatter: params => {
+          const share = `${decimalFormatter.format(items[params.dataIndex].value / total * 100)}%`;
+          return narrow ? share : `${formatCompactMoney(items[params.dataIndex].value)} · ${share}`;
+        }
       }
     }]
   });
