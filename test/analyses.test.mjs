@@ -76,11 +76,12 @@ test("l’interfaccia presenta una sola scena interattiva per tutte le domande",
   ]);
   assert.match(html, /id="analysis-deck"/);
   assert.match(html, /id="analysis-playground"/);
-  assert.match(html, /class="analysis-play-chart"/);
+  assert.doesNotMatch(html, /class="analysis-play-chart"/, "le schede fisse (pensioni, interessi) sono state spostate sulle rispettive pagine dedicate");
   const deckSource = app.slice(app.indexOf("const explorerQuestions = ["), app.indexOf("const deepDiveQuestions = ["));
-  for (const id of ["budget", "anomalies", "taxes", "rigidity", "governments", "households"]) {
+  for (const id of ["budget", "taxes", "rigidity", "governments", "households"]) {
     assert.match(deckSource, new RegExp(`id: "${id}"`), `${id} deve far parte del mazzo minimo "Tocca a te"`);
   }
+  assert.doesNotMatch(deckSource, /id: "anomalies"/, "anomalies è stata spostata in home, sotto il Sankey, non è più una scheda del mazzo minimo di Analisi");
   for (const id of ["collection", "monthly", "employment", "eu", "future-pensions"]) {
     assert.doesNotMatch(app, new RegExp(`id: "${id}"`), `${id} non deve più esistere: accorpata o rimossa`);
   }

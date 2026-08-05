@@ -3,3 +3,7 @@ node_modules/
 *.log
 .catalog-*.tmp
 .playwright-mcp/
+
+# Immagini e sorgenti per la condivisione del progetto: non fanno parte del sito
+# (server.mjs serve solo public/) e non sono codice.
+marketing/

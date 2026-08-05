@@ -6,8 +6,8 @@
     <meta name="description" content="Esplora e collega i dati pubblici del MEF per capire i conti dello Stato.">
     <title>Come siamo messi? — I conti pubblici, leggibili</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23164f36'/%3E%3Crect x='7' y='17' width='4' height='9' rx='1.5' fill='%23c9f06a'/%3E%3Crect x='14' y='11' width='4' height='15' rx='1.5' fill='%23c9f06a'/%3E%3Crect x='21' y='6' width='4' height='20' rx='1.5' fill='%23c9f06a'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="/styles.css?v=24">
-    <script type="module" src="/app.js?v=24"></script>
+    <link rel="stylesheet" href="/styles.css?v=44">
+    <script type="module" src="/app.js?v=44"></script>
   </head>
   <body>
     <a class="skip-link" href="#contenuto">Vai al contenuto</a>
@@ -18,9 +18,8 @@
       </a>
       <nav aria-label="Navigazione principale" id="primary-nav">
         <a href="#conti">I conti</a>
-        <a href="#temi">Argomenti</a>
-        <a href="/analisi.html">Analisi</a>
         <a href="/pensioni.html">Pensioni</a>
+        <a href="/debito-pubblico.html">Debito pubblico</a>
         <a href="#catalogo">Catalogo</a>
         <a href="#atlante">Atlante</a>
       </nav>
@@ -87,37 +86,23 @@
         </div>
       </section>
 
-      <section class="topics-section" id="temi">
+      <section class="analysis-section" id="movimenti">
         <div class="section-heading">
           <div>
-            <p class="eyebrow"><span></span> Scegli un percorso</p>
-            <h2>Un numero è solo<br>l’inizio.</h2>
+            <p class="eyebrow"><span></span> Cosa guardare</p>
+            <h2>Quali movimenti<br>meritano attenzione?</h2>
           </div>
-          <p>I dati indicizzati indicano dove possiamo fare analisi solide e dove serve cautela. Ogni percorso porta alla famiglia di dati che lo sostiene.</p>
+          <p id="home-anomalies-lead">Un radar segnala i cambiamenti lontani dalla storia della stessa voce.</p>
         </div>
-        <div class="topic-grid">
-          <a class="topic-card topic-featured" href="/analisi.html">
-            <small>Nuove analisi</small><h3>Che cosa è cambiato, pensioni e costo degli interessi</h3><p>Partiamo dalle domande più comuni e mostriamo insieme valori, variazioni e limiti della fonte.</p><b>Apri le analisi <span aria-hidden="true">↘</span></b>
-          </a>
-          <a class="topic-card" href="/analisi.html?analysis=budget">
-            <small>Spesa</small><h3>Dove vanno i pagamenti</h3><p>Previsione, variazioni e pagamenti per missione, con l’andamento mensile.</p><b>Apri l’analisi <span aria-hidden="true">↘</span></b>
-          </a>
-          <a class="topic-card" href="/analisi.html?analysis=works">
-            <small>Investimenti</small><h3>Dagli stanziamenti alle opere</h3><p>Costi, tempi, gare e pagamenti collegati tramite CUP e CIG.</p><b>Apri l’analisi <span aria-hidden="true">↘</span></b>
-          </a>
-          <a class="topic-card" href="/analisi.html?analysis=territories">
-            <small>Territori</small><h3>La cassa degli enti</h3><p>Incassi e pagamenti SIOPE per confrontare enti e territori con la giusta grana.</p><b>Apri l’analisi <span aria-hidden="true">↘</span></b>
-          </a>
-          <a class="topic-card" href="/analisi.html?analysis=health">
-            <small>Sanità</small><h3>Conti e livelli di assistenza</h3><p>Costi, patrimonio e voci LEA per ente e regione; non esiti clinici.</p><b>Apri l’analisi <span aria-hidden="true">↘</span></b>
-          </a>
-          <a class="topic-card" href="/analisi.html?analysis=households">
-            <small>Lavoro pubblico</small><h3>Organici e ricambio</h3><p>Occupazione, disoccupazione e ricambio della PA, dai dati Eurostat e MEF.</p><b>Apri l’analisi <span aria-hidden="true">↘</span></b>
-          </a>
-          <a class="topic-card" href="/pensioni.html">
-            <small>Pensioni</small><h3>Spesa, finanziamento, persone</h3><p>Beneficiari e coorti in avvicinamento all’età pensionabile, dai dati Eurostat.</p><b>Apri le pensioni <span aria-hidden="true">↘</span></b>
-          </a>
-        </div>
+        <article class="analysis-playground" id="home-anomalies-playground" aria-live="polite">
+          <header class="playground-head">
+            <div></div>
+            <div class="playground-controls" id="home-anomalies-controls"></div>
+          </header>
+          <div class="playground-stage" id="home-anomalies-stage"></div>
+          <div class="playground-readout" id="home-anomalies-readout"></div>
+          <footer class="playground-foot"><p id="home-anomalies-boundary"></p><p id="home-anomalies-source"></p></footer>
+        </article>
       </section>
 
       <section class="trend-section" id="andamento">

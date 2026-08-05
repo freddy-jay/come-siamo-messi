@@ -49,17 +49,30 @@ test("lo snapshot del conto usa solo serie ufficiali e riconcilia i totali", asy
   }
 });
 
-test("la pagina espone il flusso e i percorsi tematici verso le analisi", async () => {
+test("la pagina espone il flusso e le sole pagine già pubblicate", async () => {
   const html = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
   assert.match(html, /id="account-sankey"/);
   assert.match(html, /id="account-year"/);
   assert.match(html, /id="sankey-detail"/);
   assert.match(html, /id="detail-chart"/);
   assert.match(html, /id="andamento"/);
-  assert.match(html, /href="\/analisi\.html\?analysis=works"/);
-  assert.match(html, /href="\/analisi\.html\?analysis=health"/);
-  assert.match(html, /href="\/analisi\.html\?analysis=households"/);
+  assert.match(html, /id="movimenti"/);
+  assert.match(html, /id="home-anomalies-stage"/);
+  assert.match(html, /id="home-anomalies-readout"/);
+  assert.match(html, /href="\/pensioni\.html"/);
+  assert.match(html, /href="\/debito-pubblico\.html"/);
   assert.doesNotMatch(html, /data-catalog-theme/);
+});
+
+// Analisi e la sezione "Argomenti" non sono ancora pubblicate: le pagine restano nel
+// repository ma nessuna pagina deve linkarle, altrimenti tornano raggiungibili per sbaglio.
+test("nessuna pagina pubblicata rimanda ad Analisi o alla sezione Argomenti", async () => {
+  for (const page of ["index.html", "pensioni.html", "debito-pubblico.html"]) {
+    const html = await readFile(new URL(`../public/${page}`, import.meta.url), "utf8");
+    assert.doesNotMatch(html, /href="[^"]*analisi\.html/, `${page} non deve linkare Analisi`);
+    assert.doesNotMatch(html, /href="[^"]*#temi"/, `${page} non deve linkare la sezione Argomenti`);
+    assert.doesNotMatch(html, /id="temi"/, `${page} non deve contenere la sezione Argomenti`);
+  }
 });
 
 test("la pagina delle analisi espone il mazzo di domande e il pannello interattivo", async () => {
@@ -68,8 +81,8 @@ test("la pagina delle analisi espone il mazzo di domande e il pannello interatti
   assert.match(html, /id="analysis-year"/);
   assert.match(html, /id="driver-measure"/);
   assert.match(html, /id="driver-list"/);
-  assert.match(html, /id="pension-chart"/);
-  assert.match(html, /id="interest-chart"/);
+  assert.doesNotMatch(html, /id="pension-chart"/);
+  assert.doesNotMatch(html, /id="interest-chart"/);
   assert.match(html, /id="analysis-deck"/);
   assert.match(html, /id="analysis-playground"/);
 });

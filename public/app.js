@@ -10,6 +10,7 @@ const state = {
   analyses: null,
   households: null,
   pensions: null,
+  debt: null,
   inflation: null,
   inflationIndex: null,
   inflationBaseYear: null,
@@ -24,6 +25,10 @@ const state = {
   explorerSelections: {},
   pensionSceneId: "spend",
   pensionSelections: {},
+  pensionCardYear: null,
+  interestCardYear: null,
+  debtSceneId: "stock",
+  debtSelections: {},
   historyMeasure: "netBalance",
   accountDetail: null,
   accountChild: null,
@@ -103,6 +108,22 @@ const elements = {
   playgroundReadout: document.querySelector("#playground-readout"),
   playgroundBoundary: document.querySelector("#playground-boundary"),
   playgroundSource: document.querySelector("#playground-source"),
+  homeAnomaliesLead: document.querySelector("#home-anomalies-lead"),
+  homeAnomaliesControls: document.querySelector("#home-anomalies-controls"),
+  homeAnomaliesStage: document.querySelector("#home-anomalies-stage"),
+  homeAnomaliesReadout: document.querySelector("#home-anomalies-readout"),
+  homeAnomaliesBoundary: document.querySelector("#home-anomalies-boundary"),
+  homeAnomaliesSource: document.querySelector("#home-anomalies-source"),
+  debtDeck: document.querySelector("#debt-deck"),
+  debtPlayground: document.querySelector("#debt-playground"),
+  debtPlaygroundNumber: document.querySelector("#debt-playground-number"),
+  debtPlaygroundTitle: document.querySelector("#debt-playground-title"),
+  debtPlaygroundLead: document.querySelector("#debt-playground-lead"),
+  debtPlaygroundControls: document.querySelector("#debt-playground-controls"),
+  debtPlaygroundStage: document.querySelector("#debt-playground-stage"),
+  debtPlaygroundReadout: document.querySelector("#debt-playground-readout"),
+  debtPlaygroundBoundary: document.querySelector("#debt-playground-boundary"),
+  debtPlaygroundSource: document.querySelector("#debt-playground-source"),
   pensionsDeck: document.querySelector("#pensions-deck"),
   pensionsPlayground: document.querySelector("#pensions-playground"),
   pensionsPlaygroundNumber: document.querySelector("#pensions-playground-number"),
@@ -122,6 +143,68 @@ function normalizeSearch(value) {
 
 function escapeHtml(value = "") {
   return String(value).replace(/[&<>"]/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[character]);
+}
+
+// Chiamata a ogni render, non solo al primo: se il punto selezionato è già visibile
+// (per esempio dopo un tocco su un punto già a schermo) non tocchiamo lo scroll, altrimenti
+// la vista scatterebbe sotto il dito dell'utente a ogni interazione.
+function scrollChartToLatest(container) {
+  if (!container) return;
+  requestAnimationFrame(() => {
+    const selected = container.querySelector(".selected");
+    if (!selected) {
+      container.scrollLeft = container.scrollWidth;
+      return;
+    }
+    const containerBox = container.getBoundingClientRect();
+    const targetBox = selected.getBoundingClientRect();
+    const alreadyVisible = targetBox.left >= containerBox.left - 1 && targetBox.right <= containerBox.right + 1;
+    if (!alreadyVisible) selected.scrollIntoView({ inline: "center", block: "nearest" });
+  });
+}
+
+const CHART_MARKER_SELECTOR = "[data-stage-key], [data-analysis-year], [data-history-year]";
+
+// Trascinare sopra un grafico sposta la selezione al punto più vicino, come in un'app di
+// borsa: più preciso del tocco su un pallino da 3px, specie su schermi piccoli. Il gesto parte
+// solo da un pointerdown su un marcatore (non sullo sfondo), così non ruba lo swipe di
+// scorrimento orizzontale del contenitore quando l'utente vuole solo scorrere il grafico.
+function bindChartScrub(container) {
+  if (!container) return;
+  let lastMarker = null;
+  const selectNearest = clientX => {
+    let nearest = null;
+    let nearestDistance = Infinity;
+    for (const marker of container.querySelectorAll(CHART_MARKER_SELECTOR)) {
+      const box = marker.getBoundingClientRect();
+      const distance = Math.abs(box.left + box.width / 2 - clientX);
+      if (distance < nearestDistance) {
+        nearestDistance = distance;
+        nearest = marker;
+      }
+    }
+    if (nearest && nearest !== lastMarker) {
+      lastMarker = nearest;
+      nearest.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+    }
+  };
+  const handleMove = event => {
+    event.preventDefault();
+    selectNearest(event.clientX);
+  };
+  const stop = () => {
+    document.removeEventListener("pointermove", handleMove);
+    document.removeEventListener("pointerup", stop);
+    document.removeEventListener("pointercancel", stop);
+    lastMarker = null;
+  };
+  container.addEventListener("pointerdown", event => {
+    if (!event.target.closest(CHART_MARKER_SELECTOR)) return;
+    selectNearest(event.clientX);
+    document.addEventListener("pointermove", handleMove, { passive: false });
+    document.addEventListener("pointerup", stop);
+    document.addEventListener("pointercancel", stop);
+  });
 }
 
 function formatDate(value) {
@@ -159,6 +242,44 @@ function inflationFactor(year) {
   const base = state.inflationIndex[state.inflationBaseYear];
   const at = state.inflationIndex[year];
   return Number.isFinite(base) && Number.isFinite(at) && at > 0 ? base / at : 1;
+}
+
+// L'indice ISTAT parte dal 2003, come il conto dello Stato. Le serie Eurostat però risalgono
+// più indietro (il debito pubblico parte dal 1995): per quegli anni un fattore non esiste, e
+// il fallback a 1 di inflationFactor mescolerebbe valori nominali e rivalutati nella stessa
+// serie, inventando un salto che nei dati non c'è. Chi disegna serie più lunghe del 2003 deve
+// tagliarle qui e dirlo, invece di lasciar credere che siano tutte "rivalutate a oggi".
+function inflationCoverageStartYear() {
+  if (!state.inflationIndex) return null;
+  const years = Object.keys(state.inflationIndex).map(Number).filter(Number.isFinite);
+  return years.length ? Math.min(...years) : null;
+}
+
+// Taglia una serie al primo anno coperto dall'indice, ma solo in modalità "rivalutato":
+// "come pubblicato" deve continuare a mostrare tutto quello che la fonte pubblica.
+function trimToInflationCoverage(rows) {
+  if (state.valueMode !== "real") return { rows, trimmed: 0 };
+  const start = inflationCoverageStartYear();
+  if (start === null) return { rows, trimmed: 0 };
+  const kept = rows.filter(row => row.year >= start);
+  return { rows: kept, trimmed: rows.length - kept.length };
+}
+
+// Ogni renderer di scena deve restituire una view completa: render() legge view.title,
+// view.stage e compagnia senza guardie, quindi un null farebbe saltare l'intero pannello.
+function unavailableScene(message, source) {
+  return {
+    controls: "",
+    stage: `<p class="playground-empty">${escapeHtml(message)}</p>`,
+    readout: metric("Dati", "—", "serie non disponibile"),
+    boundary: "",
+    source
+  };
+}
+
+function inflationTrimNote(trimmed, sourceStartYear, shownStartYear) {
+  if (!trimmed) return "";
+  return ` Con “Rivalutato a oggi” la serie parte dal ${shownStartYear}: l’indice ISTAT dei prezzi al consumo che usiamo comincia da lì, e gli anni precedenti (dal ${sourceStartYear} al ${shownStartYear - 1}) sono nascosti invece di comparire non rivalutati accanto a quelli rivalutati. Per l’intera serie, usa “Come pubblicato”.`;
 }
 
 function scaleAmounts(values, factor) {
@@ -352,6 +473,7 @@ function renderSankey() {
   `).join("");
 
   elements.accountSankey.setAttribute("viewBox", `0 0 ${chartWidth} ${chartHeight}`);
+  elements.accountSankey.style.setProperty("--chart-width", `${chartWidth}px`);
   elements.accountSankey.innerHTML = `
     <title id="sankey-title">Flusso dalle entrate alle spese dello Stato nel ${selected.year}</title>
     <text class="column-label" x="245" y="38" text-anchor="middle">DA DOVE ARRIVANO</text>
@@ -488,47 +610,21 @@ function accountSeriesValue(config, row) {
 }
 
 function detailChartMarkup(config) {
-  const series = state.displaySeries;
-  const values = series.map(item => {
+  const points = state.displaySeries.map(item => {
     const value = accountSeriesValue(config, item);
-    return Number.isFinite(value) ? value / 1_000_000_000 : null;
+    return { year: item.year, value: Number.isFinite(value) ? value : null, flag: null };
   });
-  const available = values.map((value, index) => ({ value, index })).filter(item => Number.isFinite(item.value));
-  const width = 620;
-  const height = 260;
-  const margin = { top: 24, right: 18, bottom: 37, left: 53 };
-  if (!available.length) return `<title id="detail-chart-title">${escapeHtml(config.label)}: dati non disponibili</title><text class="detail-axis-label" x="310" y="130" text-anchor="middle">Dati non disponibili per questa serie</text>`;
-  const plotWidth = width - margin.left - margin.right;
-  const plotHeight = height - margin.top - margin.bottom;
-  const rawMinimum = Math.min(...available.map(item => item.value));
-  const rawMaximum = Math.max(...available.map(item => item.value));
-  const padding = Math.max((rawMaximum - rawMinimum) * 0.08, 1);
-  const minimum = rawMinimum < 0 ? rawMinimum - padding : 0;
-  const maximum = rawMaximum > 0 ? rawMaximum + padding : Math.max(padding, 1);
-  const x = index => margin.left + (index / (series.length - 1)) * plotWidth;
-  const y = value => margin.top + ((maximum - value) / (maximum - minimum)) * plotHeight;
-  const points = available.map(item => `${x(item.index)},${y(item.value)}`).join(" ");
-  const grid = Array.from({ length: 4 }, (_, index) => {
-    const value = maximum - (index / 3) * (maximum - minimum);
-    const position = y(value);
-    return `<line class="detail-grid" x1="${margin.left}" y1="${position}" x2="${width - margin.right}" y2="${position}"></line><text class="detail-axis-label" x="${margin.left - 8}" y="${position + 4}" text-anchor="end">${Math.round(value)}</text>`;
-  }).join("");
-  const firstAvailableYear = series[available[0].index].year;
-  const lastAvailableYear = series[available.at(-1).index].year;
-  const years = series.map((item, index) => (item.year === firstAvailableYear || item.year === lastAvailableYear || (item.year % 5 === 0 && Number.isFinite(values[index])))
-    ? `<text class="detail-axis-label" x="${x(index)}" y="${height - 10}" text-anchor="middle">${item.year}</text>`
-    : "").join("");
-  const selectedIndex = series.findIndex(item => item.year === state.accountYear);
-  const selected = values[selectedIndex];
-  const selectedMarker = Number.isFinite(selected) ? `
-    <circle class="detail-dot" cx="${x(selectedIndex)}" cy="${y(selected)}" r="6"></circle>
-    <text class="detail-value-label" x="${x(selectedIndex)}" y="${y(selected) - 12}" text-anchor="middle">${escapeHtml(decimalFormatter.format(selected))}</text>` : "";
-  return `
-    <title id="detail-chart-title">${escapeHtml(config.label)} dal ${firstAvailableYear} al ${lastAvailableYear}</title>
-    ${grid}<polyline class="detail-line" points="${points}"></polyline>
-    ${selectedMarker}
-    ${years}
-  `;
+  return lineChartMarkup(points, state.accountYear, {
+    title: config.label,
+    titleId: "detail-chart-title",
+    formatValue: value => decimalFormatter.format(value / 1_000_000_000),
+    gridFormat: value => String(Math.round(value / 1_000_000_000)),
+    theme: "detail",
+    interactive: false,
+    allowNegative: true,
+    paddingRatio: 0.08,
+    paddingFloor: 1_000_000_000
+  });
 }
 
 function renderAccountDetail(id) {
@@ -566,7 +662,8 @@ function renderAccountDetail(id) {
   `;
   elements.detailClose.textContent = state.accountChild ? "←" : "×";
   elements.detailClose.setAttribute("aria-label", state.accountChild ? "Torna al livello precedente" : "Chiudi approfondimento");
-  elements.detailChart.innerHTML = detailChartMarkup(config);
+  sizeChartSvg(elements.detailChart, detailChartMarkup(config));
+  scrollChartToLatest(elements.detailChart.closest(".detail-history"));
   elements.detailChartSummary.textContent = hasValue
     ? `${config.label}: ${formatBillions(firstValue)} nel ${firstRow.year} e ${formatBillions(value)} nel ${row.year}, una variazione di ${formatBillions(longChange, { signed: true })}.`
     : `${config.label}: serie disponibile dal ${firstRow.year}; dato non disponibile per il ${row.year}.`;
@@ -618,45 +715,35 @@ function closeAccountDetail() {
   window.history.replaceState(null, "", url);
 }
 
+const HISTORY_AREA_GRADIENT = `<defs><linearGradient id="history-area-gradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9f06a" stop-opacity=".28"></stop><stop offset="1" stop-color="#c9f06a" stop-opacity="0"></stop></linearGradient></defs>`;
+
 function renderHistory() {
   const measure = state.accounts.measures.find(item => item.id === state.historyMeasure);
   const series = state.displaySeries;
   if (!measure || !series.length) return;
-  const values = series.map(item => item.actual[measure.id] / 1_000_000_000);
-  const width = 760;
-  const height = 330;
-  const margin = { top: 25, right: 24, bottom: 43, left: 58 };
-  const plotWidth = width - margin.left - margin.right;
-  const plotHeight = height - margin.top - margin.bottom;
-  const rawMin = Math.min(...values);
-  const rawMax = Math.max(...values);
-  const padding = Math.max((rawMax - rawMin) * 0.08, 1);
-  const minimum = rawMin < 0 ? rawMin - padding : 0;
-  const maximum = rawMax > 0 ? rawMax + padding : 0;
-  const x = index => margin.left + (index / (series.length - 1)) * plotWidth;
-  const y = value => margin.top + ((maximum - value) / (maximum - minimum)) * plotHeight;
-  const zeroY = y(0);
-  const points = values.map((value, index) => `${x(index)},${y(value)}`).join(" ");
-  const area = `M ${x(0)} ${zeroY} L ${points.replaceAll(" ", " L ")} L ${x(values.length - 1)} ${zeroY} Z`;
-  const yearLabels = series.map((item, index) => (item.year === series[0].year || item.year === series.at(-1).year)
-    ? `<text class="history-axis-label" x="${x(index)}" y="${height - 13}" text-anchor="middle">${item.year}</text>`
-    : "").join("");
-  const selectedIndex = series.findIndex(item => item.year === state.accountYear);
-  const selectedValue = values[selectedIndex];
-  const markers = series.map((item, index) => `<g class="history-time-point${index === selectedIndex ? " selected" : ""}" role="button" tabindex="0" data-history-year="${item.year}" aria-label="${item.year}: ${escapeHtml(formatBillions(item.actual[measure.id]))}"><circle class="history-hit" cx="${x(index)}" cy="${y(values[index])}" r="14"></circle><circle class="history-point" cx="${x(index)}" cy="${y(values[index])}" r="${index === selectedIndex ? 6 : 3}"></circle><title>${item.year}: ${escapeHtml(formatBillions(item.actual[measure.id]))}</title></g>`).join("");
-
-  elements.historyChart.innerHTML = `
-    <title id="history-title">${escapeHtml(measure.label.it)} dal ${series[0].year} al ${series.at(-1).year}</title>
-    <defs><linearGradient id="history-area-gradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9f06a" stop-opacity=".28"></stop><stop offset="1" stop-color="#c9f06a" stop-opacity="0"></stop></linearGradient></defs>
-    <line class="history-zero" x1="${margin.left}" y1="${zeroY}" x2="${width - margin.right}" y2="${zeroY}"></line><text class="history-axis-label" x="${margin.left}" y="${zeroY - 7}">0</text>
-    <path class="history-area" d="${area}"></path><polyline class="history-line" points="${points}"></polyline>
-    ${markers}
-    <text class="history-value-label" x="${x(selectedIndex)}" y="${y(selectedValue) - 13}" text-anchor="middle">${escapeHtml(decimalFormatter.format(selectedValue))}</text>
-    ${yearLabels}
-  `;
+  const points = series.map(item => ({ year: item.year, value: item.actual[measure.id], flag: null }));
+  const chart = lineChartMarkup(points, state.accountYear, {
+    title: measure.label.it,
+    titleId: "history-title",
+    formatValue: value => decimalFormatter.format(value / 1_000_000_000),
+    gridFormat: value => String(Math.round(value / 1_000_000_000)),
+    theme: "history",
+    height: 330,
+    allowNegative: true,
+    showArea: true,
+    showZero: true,
+    paddingRatio: 0.08,
+    paddingFloor: 1_000_000_000,
+    markerAttrs: year => `data-history-year="${year}"`
+  });
+  elements.historyChart.setAttribute("viewBox", `0 0 ${chart.width} ${chart.height}`);
+  elements.historyChart.style.setProperty("--chart-width", `${chart.width}px`);
+  elements.historyChart.innerHTML = HISTORY_AREA_GRADIENT + chart.markup;
+  scrollChartToLatest(elements.historyChart.closest(".history-visual"));
   elements.historyExplanation.textContent = `${measure.description.it} Tocca un punto per cambiare anno.${state.valueMode === "real" ? ` Serie in euro ${state.inflationBaseYear}, corretta per l’inflazione.` : ""}`;
   elements.historySummary.textContent = `${measure.label.it}: ${formatBillions(series[0].actual[measure.id])} nel ${series[0].year} e ${formatBillions(series.at(-1).actual[measure.id])} nel ${series.at(-1).year}.`;
 
+  const selectedIndex = series.findIndex(item => item.year === state.accountYear);
   const row = series[selectedIndex];
   const previous = series[selectedIndex - 1];
   const budget = row.budget?.[measure.id];
@@ -721,77 +808,224 @@ function missionValue(row, missionCode) {
     .reduce((sum, item) => sum + item.value, 0), 0);
 }
 
-function analysisLineMarkup(series, valueForRow, selectedYear, { title, titleId }) {
-  const data = series.map(row => ({ year: row.year, value: valueForRow(row) }))
-    .filter(item => Number.isFinite(item.value) && item.value > 0);
-  if (!data.length) return `<title id="${titleId}">${escapeHtml(title)}</title><text class="analysis-axis" x="280" y="110" text-anchor="middle">Dati non disponibili</text>`;
+const LINE_CHART_THEMES = {
+  detail: { line: "detail-line", area: "detail-area", zero: "detail-zero", dot: "detail-dot", dotRadius: [6, 3], hit: "analysis-hit", point: "analysis-time-point", grid: "detail-grid", axis: "detail-axis-label", value: "detail-value-label" },
+  analysis: { line: "analysis-line", area: "analysis-area", zero: "analysis-zero", dot: "analysis-dot", dotRadius: [7, 3.5], hit: "analysis-hit", point: "analysis-time-point", grid: "analysis-grid", axis: "analysis-axis", value: null },
+  history: { line: "history-line", area: "history-area", zero: "history-zero", dot: "history-point", dotRadius: [6, 3], hit: "history-hit", point: "history-time-point", grid: "history-grid", axis: "history-axis-label", value: "history-value-label" }
+};
 
-  const width = 560;
-  const height = 240;
-  const margin = { top: 35, right: 18, bottom: 34, left: 18 };
+// Larghezza dinamica: ogni punto ha bisogno di ~26px per restare toccabile (il bersaglio di
+// tocco .analysis-hit è r=14, cioè 28px di diametro) — una serie di 30+ anni compressa in una
+// larghezza fissa produceva punti sovrapposti e testo illeggibile su mobile.
+function lineChartMarkup(points, selectedYear, options) {
+  const {
+    title, titleId, formatValue, gridFormat = formatValue, height = 260, theme = "detail",
+    interactive = true, showArea = false, showZero = false, zeroBased = false, allowNegative = false,
+    paddingRatio = 0.08, paddingMaxRatio = 0, paddingFloor = 0, yearBubble = false,
+    breakLabel = ", interruzione di serie segnalata",
+    markerAttrs = year => `data-stage-key="focus" data-stage-value="${year}"`
+  } = options;
+  const style = LINE_CHART_THEMES[theme];
+  const width = Math.max(560, 70 + points.length * 26);
+  const margin = { top: 24, right: 18, bottom: 37, left: 60 };
+
+  if (!points.some(item => Number.isFinite(item.value))) {
+    return { width, height, markup: `<title id="${titleId}">${escapeHtml(title)}: dati non disponibili</title><text class="${style.axis}" x="${width / 2}" y="${height / 2}" text-anchor="middle">Dati non disponibili</text>` };
+  }
+
   const plotWidth = width - margin.left - margin.right;
   const plotHeight = height - margin.top - margin.bottom;
-  const values = data.map(item => item.value / 1_000_000_000);
-  const rawMaximum = Math.max(...values);
-  const maximum = rawMaximum * 1.08;
-  const x = index => margin.left + (index / Math.max(data.length - 1, 1)) * plotWidth;
-  const y = value => margin.top + ((maximum - value) / maximum) * plotHeight;
-  const points = values.map((value, index) => `${x(index)},${y(value)}`).join(" ");
-  const baseline = margin.top + plotHeight;
-  const area = `M ${x(0)} ${baseline} L ${points.replaceAll(" ", " L ")} L ${x(data.length - 1)} ${baseline} Z`;
-  const markers = data.map((item, index) => {
-    const isSelected = item.year === selectedYear;
-    const value = values[index];
-    const labelX = Math.max(32, Math.min(width - 32, x(index)));
-    const bubbleX = labelX - 29;
-    const bubbleY = Math.max(2, y(value) - 32);
-    return `<g class="analysis-time-point${isSelected ? " selected" : ""}" role="button" tabindex="0" data-analysis-year="${item.year}" aria-label="${item.year}: ${escapeHtml(formatBillions(item.value))}">
-      <circle class="analysis-hit" cx="${x(index)}" cy="${y(value)}" r="14"></circle>
-      <circle class="analysis-dot" cx="${x(index)}" cy="${y(value)}" r="${isSelected ? 7 : 3.5}"></circle>
-      <title>${item.year}: ${escapeHtml(formatBillions(item.value))}</title>
-      ${isSelected ? `<rect class="analysis-year-bubble" x="${bubbleX}" y="${bubbleY}" width="58" height="23" rx="11.5"></rect><text class="analysis-year-label" x="${labelX}" y="${bubbleY + 16}" text-anchor="middle">${item.year}</text>` : ""}
-    </g>`;
-  }).join("");
-  return `<title id="${titleId}">${escapeHtml(title)}, ${data[0].year}–${data.at(-1).year}</title><line class="analysis-zero" x1="${margin.left}" y1="${baseline}" x2="${width - margin.right}" y2="${baseline}"></line><text class="analysis-axis" x="${margin.left}" y="${baseline - 6}">0</text><path class="analysis-area" d="${area}"></path><polyline class="analysis-line" points="${points}"></polyline>${markers}<text class="analysis-axis" x="${margin.left}" y="${height - 9}">${data[0].year}</text><text class="analysis-axis" x="${width - margin.right}" y="${height - 9}" text-anchor="end">${data.at(-1).year}</text>`;
-}
-
-function householdsLineMarkup(points, selectedYear, { title, titleId, formatValue, breakLabel = ", interruzione di serie segnalata" }) {
-  if (!points.length) return `<title id="${titleId}">${escapeHtml(title)}: dati non disponibili</title><text class="detail-axis-label" x="310" y="130" text-anchor="middle">Dati non disponibili</text>`;
-  const width = 620;
-  const height = 260;
-  const margin = { top: 24, right: 18, bottom: 37, left: 53 };
-  const plotWidth = width - margin.left - margin.right;
-  const plotHeight = height - margin.top - margin.bottom;
-  const values = points.map(item => item.value);
-  const rawMinimum = Math.min(...values);
-  const rawMaximum = Math.max(...values);
-  const padding = Math.max((rawMaximum - rawMinimum) * 0.18, rawMaximum * 0.02, 0.5);
-  const minimum = Math.max(0, rawMinimum - padding);
-  const maximum = rawMaximum + padding;
+  const finiteValues = points.map(item => item.value).filter(Number.isFinite);
+  const rawMinimum = Math.min(...finiteValues);
+  const rawMaximum = Math.max(...finiteValues);
+  let minimum, maximum;
+  if (zeroBased) {
+    minimum = 0;
+    maximum = rawMaximum * 1.08;
+  } else {
+    const padding = Math.max((rawMaximum - rawMinimum) * paddingRatio, rawMaximum * paddingMaxRatio, paddingFloor);
+    minimum = allowNegative ? (rawMinimum < 0 ? rawMinimum - padding : 0) : Math.max(0, rawMinimum - padding);
+    maximum = rawMaximum > 0 ? rawMaximum + padding : (allowNegative ? 0 : Math.max(padding, 1));
+  }
+  const range = Math.max(maximum - minimum, 1e-9);
   const x = index => margin.left + (index / Math.max(points.length - 1, 1)) * plotWidth;
-  const y = value => margin.top + ((maximum - value) / (maximum - minimum)) * plotHeight;
-  const linePoints = points.map((item, index) => `${x(index)},${y(item.value)}`).join(" ");
-  const grid = Array.from({ length: 4 }, (_, index) => {
-    const value = maximum - (index / 3) * (maximum - minimum);
+  const y = value => margin.top + ((maximum - value) / range) * plotHeight;
+  const zeroY = y(0);
+
+  const availableIndexed = points.map((item, index) => ({ ...item, index })).filter(item => Number.isFinite(item.value));
+  const linePoints = availableIndexed.map(item => `${x(item.index)},${y(item.value)}`).join(" ");
+  const firstAvailable = availableIndexed[0];
+  const lastAvailable = availableIndexed.at(-1);
+
+  const area = showArea
+    ? `<path class="${style.area}" d="M ${x(firstAvailable.index)} ${zeroY} L ${linePoints.replaceAll(" ", " L ")} L ${x(lastAvailable.index)} ${zeroY} Z"></path>`
+    : "";
+  const zeroLine = showZero
+    ? `<line class="${style.zero}" x1="${margin.left}" y1="${zeroY}" x2="${width - margin.right}" y2="${zeroY}"></line><text class="${style.axis}" x="${margin.left - 8}" y="${zeroY + 4}" text-anchor="end">0</text>`
+    : "";
+  const gridSteps = zeroBased ? [0, 1, 2] : [0, 1, 2, 3];
+  const gridLines = gridSteps.map(index => {
+    const value = maximum - (index / 3) * range;
     const position = y(value);
-    return `<line class="detail-grid" x1="${margin.left}" y1="${position}" x2="${width - margin.right}" y2="${position}"></line><text class="detail-axis-label" x="${margin.left - 8}" y="${position + 4}" text-anchor="end">${escapeHtml(formatValue(value))}</text>`;
+    return `<line class="${style.grid}" x1="${margin.left}" y1="${position}" x2="${width - margin.right}" y2="${position}"></line><text class="${style.axis}" x="${margin.left - 8}" y="${position + 4}" text-anchor="end">${escapeHtml(gridFormat(value))}</text>`;
   }).join("");
-  const years = points.map((item, index) => (index === 0 || index === points.length - 1 || (item.year % 5 === 0))
-    ? `<text class="detail-axis-label" x="${x(index)}" y="${height - 10}" text-anchor="middle">${item.year}</text>`
+  const yearLabels = points.map((item, index) => (index === firstAvailable.index || index === lastAvailable.index || (item.year % 5 === 0 && Number.isFinite(item.value)))
+    ? `<text class="${style.axis}" x="${x(index)}" y="${height - 10}" text-anchor="middle">${item.year}</text>`
     : "").join("");
   const breakMarks = points.map((item, index) => item.flag
     ? `<line class="households-break" x1="${x(index)}" y1="${margin.top}" x2="${x(index)}" y2="${margin.top + plotHeight}"></line>`
     : "").join("");
-  const selectedIndex = Math.max(0, points.findIndex(item => item.year === selectedYear));
-  const selected = points[selectedIndex];
-  const markers = points.map((item, index) => `<g class="analysis-time-point${index === selectedIndex ? " selected" : ""}" role="button" tabindex="0" data-stage-key="focus" data-stage-value="${item.year}" aria-label="${item.year}: ${escapeHtml(formatValue(item.value))}${item.flag ? breakLabel : ""}"><circle class="analysis-hit" cx="${x(index)}" cy="${y(item.value)}" r="14"></circle><circle class="detail-dot" cx="${x(index)}" cy="${y(item.value)}" r="${index === selectedIndex ? 6 : 3}"></circle><title>${item.year}: ${escapeHtml(formatValue(item.value))}</title></g>`).join("");
-  return `
-    <title id="${titleId}">${escapeHtml(title)} dal ${points[0].year} al ${points.at(-1).year}</title>
-    ${grid}${breakMarks}<polyline class="detail-line" points="${linePoints}"></polyline>
-    ${markers}
-    <text class="detail-value-label" x="${x(selectedIndex)}" y="${y(selected.value) - 12}" text-anchor="middle">${escapeHtml(formatValue(selected.value))}</text>
-    ${years}
-  `;
+
+  const selectedIndex = points.findIndex(item => item.year === selectedYear);
+  const selectedEntry = selectedIndex >= 0 && Number.isFinite(points[selectedIndex].value)
+    ? { ...points[selectedIndex], index: selectedIndex }
+    : lastAvailable;
+
+  const markers = interactive
+    ? points.map((item, index) => {
+        if (!Number.isFinite(item.value)) return "";
+        const isSelected = index === selectedEntry.index;
+        const [selectedRadius, normalRadius] = style.dotRadius;
+        const bubble = yearBubble && isSelected ? (() => {
+          const labelX = Math.max(32 + margin.left - 18, Math.min(width - 32, x(index)));
+          const bubbleX = labelX - 29;
+          const bubbleY = Math.max(2, y(item.value) - 32);
+          return `<rect class="analysis-year-bubble" x="${bubbleX}" y="${bubbleY}" width="58" height="23" rx="11.5"></rect><text class="analysis-year-label" x="${labelX}" y="${bubbleY + 16}" text-anchor="middle">${item.year}</text>`;
+        })() : "";
+        return `<g class="${style.point}${isSelected ? " selected" : ""}" role="button" tabindex="0" ${markerAttrs(item.year)} aria-label="${item.year}: ${escapeHtml(formatValue(item.value))}${item.flag ? breakLabel : ""}">
+          <circle class="${style.hit}" cx="${x(index)}" cy="${y(item.value)}" r="14"></circle>
+          <circle class="${style.dot}" cx="${x(index)}" cy="${y(item.value)}" r="${isSelected ? selectedRadius : normalRadius}"></circle>
+          <title>${item.year}: ${escapeHtml(formatValue(item.value))}</title>
+          ${bubble}
+        </g>`;
+      }).join("")
+    : (Number.isFinite(selectedEntry.value) ? `<circle class="${style.dot}" cx="${x(selectedEntry.index)}" cy="${y(selectedEntry.value)}" r="6"></circle>` : "");
+
+  const valueLabel = style.value && Number.isFinite(selectedEntry.value)
+    ? `<text class="${style.value}" x="${x(selectedEntry.index)}" y="${y(selectedEntry.value) - 12}" text-anchor="middle">${escapeHtml(formatValue(selectedEntry.value))}</text>`
+    : "";
+
+  const markup = `<title id="${titleId}">${escapeHtml(title)} dal ${points[firstAvailable.index].year} al ${points[lastAvailable.index].year}</title>${gridLines}${zeroLine}${area}${breakMarks}<polyline class="${style.line}" points="${linePoints}"></polyline>${markers}${valueLabel}${yearLabels}`;
+  return { width, height, markup };
+}
+
+function sizeChartSvg(svgElement, chart) {
+  svgElement.setAttribute("viewBox", `0 0 ${chart.width} ${chart.height}`);
+  svgElement.style.setProperty("--chart-width", `${chart.width}px`);
+  svgElement.innerHTML = chart.markup;
+}
+
+function svgChartStage(chart, ariaLabel) {
+  return `<p class="analysis-play-hint"><span aria-hidden="true">↔</span> Tocca o trascina per viaggiare nel tempo</p><svg class="households-chart" viewBox="0 0 ${chart.width} ${chart.height}" style="--chart-width:${chart.width}px" role="img" aria-label="${escapeHtml(ariaLabel)}">${chart.markup}</svg>`;
+}
+
+// Fabbrica condivisa da analisi/pensioni/debito/anomalie in home: stessa struttura
+// (mazzo di schede opzionale, controlli, stage, readout) dietro nomi di elementi diversi.
+// deckScenes finiscono nel mazzo cliccabile; deepScenes restano raggiungibili solo da URL.
+function mountPlayground({ deckEl, deckAttr, urlParam, deckScenes, deepScenes = [], sceneField, selectionsField, renderers, els, guard, onControlChange }) {
+  const allScenes = [...deckScenes, ...deepScenes];
+
+  function activeSceneId() {
+    if (!sceneField) return allScenes[0].id;
+    return allScenes.some(item => item.id === state[sceneField]) ? state[sceneField] : allScenes[0].id;
+  }
+
+  function render() {
+    if (!els.stage || !guard()) return;
+    const sceneId = activeSceneId();
+    const scene = allScenes.find(item => item.id === sceneId) ?? allScenes[0];
+    if (deckEl) {
+      if (!deckEl.children.length) {
+        deckEl.innerHTML = deckScenes.map(item => `<button class="question-card" type="button" role="tab" aria-controls="${els.playground.id}" aria-selected="${item.id === scene.id}" data-${deckAttr}="${item.id}"><b>${escapeHtml(item.short)}</b></button>`).join("");
+      } else {
+        deckEl.querySelectorAll(`[data-${deckAttr}]`).forEach(button => button.setAttribute("aria-selected", String(button.getAttribute(`data-${deckAttr}`) === scene.id)));
+      }
+    }
+    const view = renderers[scene.id]();
+    if (els.number) els.number.textContent = "Analisi interattiva";
+    if (els.title) els.title.textContent = view.title ?? scene.title;
+    if (els.lead) els.lead.textContent = view.lead ?? scene.lead;
+    els.controls.innerHTML = view.controls;
+    els.stage.innerHTML = view.stage;
+    scrollChartToLatest(els.stage);
+    els.readout.innerHTML = view.readout;
+    els.boundary.textContent = view.boundary;
+    els.source.innerHTML = view.source;
+  }
+
+  function bind() {
+    if (!els.stage) return;
+    bindChartScrub(els.stage);
+    if (deckEl) {
+      deckEl.addEventListener("click", event => {
+        const button = event.target.closest(`[data-${deckAttr}]`);
+        if (!button) return;
+        state[sceneField] = button.getAttribute(`data-${deckAttr}`);
+        const url = new URL(window.location.href);
+        url.searchParams.set(urlParam, state[sceneField]);
+        window.history.replaceState(null, "", url);
+        render();
+        els.playground.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    }
+    const changeControl = event => {
+      const control = event.target.closest("[data-control]");
+      if (!control) return;
+      const sceneId = activeSceneId();
+      const selection = state[selectionsField][sceneId] ?? {};
+      selection[control.dataset.control] = control.value;
+      onControlChange?.(sceneId, control.dataset.control, selection);
+      state[selectionsField][sceneId] = selection;
+      render();
+    };
+    els.controls.addEventListener("input", changeControl);
+    els.controls.addEventListener("change", changeControl);
+    const selectStageTarget = event => {
+      const target = event.target.closest("[data-stage-key]");
+      if (!target || (event.type === "keydown" && !["Enter", " "].includes(event.key))) return;
+      if (event.type === "keydown") event.preventDefault();
+      const sceneId = activeSceneId();
+      const selection = state[selectionsField][sceneId] ?? {};
+      selection[target.dataset.stageKey] = target.dataset.stageValue;
+      state[selectionsField][sceneId] = selection;
+      render();
+    };
+    els.stage.addEventListener("click", selectStageTarget);
+    els.stage.addEventListener("keydown", selectStageTarget);
+  }
+
+  return { render, bind };
+}
+
+function analysisLineMarkup(series, valueForRow, selectedYear, { title, titleId }) {
+  const points = series
+    .map(row => ({ year: row.year, value: valueForRow(row), flag: null }))
+    .filter(item => Number.isFinite(item.value) && item.value > 0);
+  return lineChartMarkup(points, selectedYear, {
+    title, titleId,
+    formatValue: formatBillions,
+    gridFormat: formatBillions,
+    theme: "analysis",
+    height: 240,
+    zeroBased: true,
+    showArea: true,
+    showZero: true,
+    yearBubble: true,
+    markerAttrs: year => `data-analysis-year="${year}"`
+  });
+}
+
+function householdsLineMarkup(points, selectedYear, { title, titleId, formatValue, breakLabel = ", interruzione di serie segnalata" }) {
+  return lineChartMarkup(points, selectedYear, {
+    title, titleId, formatValue,
+    gridFormat: formatValue,
+    theme: "detail",
+    paddingRatio: 0.18,
+    paddingMaxRatio: 0.02,
+    paddingFloor: 0.5,
+    breakLabel,
+    markerAttrs: year => `data-stage-key="focus" data-stage-value="${year}"`
+  });
 }
 
 function inflationRateBetween(yearA, yearB) {
@@ -841,7 +1075,17 @@ function renderDrivers(row, previous) {
   }).join("");
 }
 
+function renderPensionMissionCard() {
+  if (!elements.pensionValue) return;
+  const series = state.displaySeries;
+  if (!series.length) return;
+  const selectedYear = state.pensionCardYear ?? series.at(-1).year;
+  const row = series.find(item => item.year === selectedYear) ?? series.at(-1);
+  renderPensionAnalysis(row);
+}
+
 function renderPensionAnalysis(row) {
+  if (!elements.pensionValue) return;
   const series = state.displaySeries;
   const value = missionValue(row, "025");
   const firstRow = series.find(item => missionValue(item, "025") > 0);
@@ -852,14 +1096,25 @@ function renderPensionAnalysis(row) {
     <div><span>${row.year}, bilancio dello Stato</span><b>${escapeHtml(formatBillions(value))}</b><small>${escapeHtml(decimalFormatter.format(share))}% delle spese finali</small></div>
     <div><span>Dal ${firstRow?.year ?? "—"}</span><b>${Number.isFinite(longDelta) ? escapeHtml(formatBillions(longDelta, { signed: true })) : "—"}</b><small>${Number.isFinite(firstValue) ? escapeHtml(formatPercent(changePercent(value, firstValue))) : "serie non disponibile"}</small></div>
   `;
-  elements.pensionChart.innerHTML = analysisLineMarkup(series, item => missionValue(item, "025") || null, row.year, {
+  sizeChartSvg(elements.pensionChart, analysisLineMarkup(series, item => missionValue(item, "025") || null, row.year, {
     title: "Politiche previdenziali nel bilancio dello Stato",
     titleId: "pension-chart-title"
-  });
+  }));
+  scrollChartToLatest(elements.pensionChart.closest(".analysis-card"));
   elements.pensionSummary.textContent = `Politiche previdenziali: ${formatBillions(value)} nel ${row.year}, pari al ${decimalFormatter.format(share)}% delle spese finali${firstRow ? `; ${formatBillions(longDelta, { signed: true })} dal ${firstRow.year}` : ""}.`;
 }
 
+function renderInterestMissionCard() {
+  if (!elements.interestValue) return;
+  const series = state.displaySeries;
+  if (!series.length) return;
+  const selectedYear = state.interestCardYear ?? series.at(-1).year;
+  const row = series.find(item => item.year === selectedYear) ?? series.at(-1);
+  renderInterestAnalysis(row);
+}
+
 function renderInterestAnalysis(row) {
+  if (!elements.interestValue) return;
   const series = state.displaySeries;
   const value = row.actual.interestSpending;
   const share = (value / row.actual.finalSpending) * 100;
@@ -867,10 +1122,11 @@ function renderInterestAnalysis(row) {
     <div><span>${row.year}, interessi</span><b>${escapeHtml(formatBillions(value))}</b><small>${escapeHtml(decimalFormatter.format(share))}% delle spese finali</small></div>
     <div><span>Saldo primario</span><b>${escapeHtml(formatBillions(row.actual.primaryBalance))}</b><small>saldo netto ${escapeHtml(formatBillions(row.actual.netBalance))}</small></div>
   `;
-  elements.interestChart.innerHTML = analysisLineMarkup(series, item => item.actual.interestSpending, row.year, {
+  sizeChartSvg(elements.interestChart, analysisLineMarkup(series, item => item.actual.interestSpending, row.year, {
     title: "Spesa per interessi del conto dello Stato",
     titleId: "interest-chart-title"
-  });
+  }));
+  scrollChartToLatest(elements.interestChart.closest(".analysis-card"));
   elements.interestSummary.textContent = `Spesa per interessi: ${formatBillions(value)} nel ${row.year}, pari al ${decimalFormatter.format(share)}% delle spese finali. Il MEF pubblica inoltre un saldo primario di ${formatBillions(row.actual.primaryBalance)} e un saldo netto di ${formatBillions(row.actual.netBalance)}.`;
 }
 
@@ -893,8 +1149,6 @@ function renderAnalyses() {
     elements.analysisCompareYear.value = requestedCompare ? String(requestedCompare.year) : "";
   }
   renderDrivers(row, previous);
-  renderPensionAnalysis(row);
-  renderInterestAnalysis(row);
   const actualSource = state.accounts.source.datasets.find(item => item.role === "actual");
   elements.analysisProvenance.innerHTML = actualSource
     ? `Fonte comune: Rendiconto generale dello Stato · <a href="${escapeHtml(actualSource.apiUrl)}" target="_blank" rel="noreferrer">${escapeHtml(actualSource.code)} ↗</a>. Valori in ${escapeHtml(valueModeNote())}.`
@@ -903,7 +1157,6 @@ function renderAnalyses() {
 
 const explorerQuestions = [
   { id: "budget", short: "Previsto o incassato?", title: "Lo Stato ha speso quanto aveva previsto?", lead: "Seguiamo il denaro dalla previsione iniziale al pagamento registrato." },
-  { id: "anomalies", short: "Cosa è insolito?", title: "Quali movimenti meritano attenzione?", lead: "Un radar segnala i cambiamenti lontani dalla storia della stessa voce." },
   { id: "taxes", short: "Quali imposte?", title: "Quali imposte sostengono le entrate?", lead: "Ogni tassello è una parte del gettito: toccalo per leggere peso e variazione." },
   { id: "rigidity", short: "Spese rigide", title: "Quali spese sono meno modificabili nel breve?", lead: "Separiamo i grandi blocchi e proviamo uno scenario puramente contabile." },
   { id: "governments", short: "Confronta periodi", title: "Come si confrontano due periodi di governo?", lead: "Confrontiamo anni fiscali e velocità di cambiamento, non assegniamo voti." },
@@ -964,6 +1217,20 @@ function stackMarkup(items, total, selected, key = "focus") {
     const share = Math.max(0, item.value / safeTotal * 100);
     return `<button class="stack-slice${item.key === selected ? " selected" : ""}" type="button" style="width:${share}%" data-stage-key="${key}" data-stage-value="${escapeHtml(item.key)}" title="${escapeHtml(item.label)}: ${escapeHtml(decimalFormatter.format(share))}%"><span>${share >= 10 ? escapeHtml(item.short ?? item.label) : ""}</span></button>`;
   }).join("")}</div><div class="stack-legend">${items.map(item => `<button type="button" class="${item.key === selected ? "selected" : ""}" data-stage-key="${key}" data-stage-value="${escapeHtml(item.key)}">${escapeHtml(item.short ?? item.label)}</button>`).join("")}</div></div>`;
+}
+
+function barListMarkup(items, selected, key = "focus") {
+  const safeMax = Math.max(...items.map(item => item.value), 1);
+  const total = items.reduce((sum, item) => sum + item.value, 0);
+  return `<div class="bar-list">${items.map(item => {
+    const width = Math.max(0, item.value / safeMax * 100);
+    const share = total > 0 ? item.value / total * 100 : 0;
+    return `<button class="bar-list-row${item.key === selected ? " selected" : ""}" type="button" data-stage-key="${key}" data-stage-value="${escapeHtml(item.key)}" title="${escapeHtml(item.label)}">
+      <span class="bar-list-label">${escapeHtml(item.short ?? item.label)}</span>
+      <span class="bar-list-track"><span class="bar-list-fill" style="width:${width}%"></span></span>
+      <span class="bar-list-value">${escapeHtml(formatCompactMoney(item.value))} <small>${escapeHtml(decimalFormatter.format(share))}%</small></span>
+    </button>`;
+  }).join("")}</div>`;
 }
 
 function renderBudgetExplorer() {
@@ -1325,13 +1592,14 @@ function renderHouseholdsExplorer() {
   const crossesBreak = points.some(item => item.year > first.year && item.year <= selected.year && item.flag);
   const currentYearLag = state.accounts.coverage.latestActualYear - latest.year;
   const dataset = data.source.datasets.find(item => item.id === measure.id);
+  const chart = householdsLineMarkup(points, selectedYear, {
+    title: measure.label.it,
+    titleId: "households-chart-title",
+    formatValue: value => formatHouseholdValue(value, measure.unit)
+  });
   return {
     controls: controlSelect("measure", "Indicatore", data.measures.map(item => ({ value: item.id, label: item.label.it })), measure.id),
-    stage: `<svg class="households-chart" viewBox="0 0 620 260" role="img" aria-label="${escapeHtml(measure.label.it)} dal ${first.year} al ${latest.year}">${householdsLineMarkup(points, selectedYear, {
-      title: measure.label.it,
-      titleId: "households-chart-title",
-      formatValue: value => formatHouseholdValue(value, measure.unit)
-    })}</svg>`,
+    stage: svgChartStage(chart, `${measure.label.it} dal ${first.year} al ${latest.year}`),
     readout: metric(`${selected.year}`, formatHouseholdValue(selected.value, measure.unit), selected.flag ? "interruzione di serie segnalata da Eurostat" : "dato Eurostat") +
       metric(`Dal ${first.year} al ${selected.year}`, formatHouseholdDelta(delta, measure.unit), crossesBreak ? `attraversa una o più interruzioni di serie segnalate da Eurostat` : `${first.year} è il primo anno pubblicato per questo indicatore`) +
       metric("Copertura", `${first.year}–${latest.year}`, currentYearLag > 0 ? `dato più recente con ${currentYearLag} ${currentYearLag === 1 ? "anno" : "anni"} di ritardo rispetto al conto dello Stato` : "aggiornato all’ultimo anno del conto"),
@@ -1340,35 +1608,6 @@ function renderHouseholdsExplorer() {
   };
 }
 
-function renderExplorer() {
-  if (!elements.analysisDeck || !state.analyses || !state.households) return;
-  const question = explorerQuestions.find(item => item.id === state.explorerId) ?? deepDiveQuestions.find(item => item.id === state.explorerId) ?? explorerQuestions[0];
-  if (!elements.analysisDeck.children.length) {
-    elements.analysisDeck.innerHTML = explorerQuestions.map(item => `<button class="question-card" type="button" role="tab" aria-controls="analysis-playground" aria-selected="${item.id === question.id}" data-explorer-id="${item.id}"><b>${escapeHtml(item.short)}</b></button>`).join("");
-  } else {
-    elements.analysisDeck.querySelectorAll("[data-explorer-id]").forEach(button => button.setAttribute("aria-selected", String(button.dataset.explorerId === question.id)));
-  }
-  const renderers = {
-    budget: renderBudgetExplorer,
-    anomalies: renderAnomaliesExplorer,
-    taxes: renderTaxesExplorer,
-    rigidity: renderRigidityExplorer,
-    governments: renderGovernmentsExplorer,
-    households: renderHouseholdsExplorer,
-    works: renderWorksExplorer,
-    territories: renderTerritoriesExplorer,
-    health: renderHealthExplorer
-  };
-  const view = renderers[question.id]();
-  elements.playgroundNumber.textContent = "Analisi interattiva";
-  elements.playgroundTitle.textContent = view.title ?? question.title;
-  elements.playgroundLead.textContent = view.lead ?? question.lead;
-  elements.playgroundControls.innerHTML = view.controls;
-  elements.playgroundStage.innerHTML = view.stage;
-  elements.playgroundReadout.innerHTML = view.readout;
-  elements.playgroundBoundary.textContent = view.boundary;
-  elements.playgroundSource.innerHTML = view.source;
-}
 
 const pensionScenes = [
   { id: "spend", short: "Quanto spendiamo", title: "Quanto spende l’Italia in pensioni?", lead: "La spesa pensionistica complessiva rilevata da Eurostat, non solo la quota che compare nel bilancio dello Stato." },
@@ -1386,6 +1625,13 @@ function formatPersonCount(value) {
   return Number.isFinite(value) ? numberFormatter.format(Math.round(value)) : "—";
 }
 
+function pensionLagNote(latestYear) {
+  const lag = state.accounts.coverage.latestActualYear - latestYear;
+  return lag > 0
+    ? `Eurostat pubblica questi dati con un ritardo di ${lag} ${lag === 1 ? "anno" : "anni"} rispetto al conto dello Stato: il ${latestYear} è l’anno più recente disponibile.`
+    : `Il ${latestYear} è l’anno più recente pubblicato da Eurostat.`;
+}
+
 function pensionValueModeNote() {
   return state.valueMode === "real" ? `euro rivalutati a oggi (${state.inflationBaseYear}), corretti per l’inflazione` : "euro come pubblicati da Eurostat, senza rivalutazione";
 }
@@ -1400,49 +1646,72 @@ function pensionDatasetSource(id, { via = "Eurostat" } = {}) {
 function renderPensionSpendScene() {
   const data = state.pensions;
   const selection = pensionSelection("spend", { focus: null });
-  const points = data.expenditure
-    .filter(row => row.total != null)
-    .map(row => {
-      const factor = inflationFactor(row.year);
-      return {
-        year: row.year,
-        value: row.total * factor,
-        oldAge: row.oldAge != null ? row.oldAge * factor : null,
-        flag: null
-      };
-    });
+  const available = data.expenditure.filter(row => row.total != null);
+  // ESSPROS parte dal 1990, l'indice ISTAT dal 2003: senza taglio la modalità "rivalutato"
+  // affiancherebbe anni nominali e anni corretti, inventando un salto che nei dati non c'è.
+  const { rows: covered, trimmed } = trimToInflationCoverage(available);
+  const points = covered.map(row => {
+    const factor = inflationFactor(row.year);
+    return {
+      year: row.year,
+      value: row.total * factor,
+      oldAge: row.oldAge != null ? row.oldAge * factor : null,
+      flag: null
+    };
+  });
+  if (!points.length) return unavailableScene("Nessun anno di questa serie è coperto dall’indice ISTAT: passa a “Come pubblicato” per vederla intera.", pensionDatasetSource("expenditureTotal", { via: "Eurostat (ESSPROS)" }));
   const latest = points.at(-1);
   const first = points[0];
   const selectedYear = Number(selection.focus) || latest.year;
   const selected = points.find(item => item.year === selectedYear) ?? latest;
   const delta = selected.value - first.value;
   const oldAgeShare = selected.oldAge != null ? (selected.oldAge / selected.value) * 100 : null;
+  const chart = householdsLineMarkup(points, selectedYear, {
+    title: "Spesa pensionistica",
+    titleId: "pension-spend-chart-title",
+    formatValue: value => formatCompactMoney(value)
+  });
   return {
     controls: "",
-    stage: `<svg class="households-chart" viewBox="0 0 620 260" role="img" aria-label="Spesa pensionistica dal ${first.year} al ${latest.year}">${householdsLineMarkup(points, selectedYear, {
-      title: "Spesa pensionistica",
-      titleId: "pension-spend-chart-title",
-      formatValue: value => formatCompactMoney(value)
-    })}</svg>`,
+    stage: svgChartStage(chart, `Spesa pensionistica dal ${first.year} al ${latest.year}`),
     readout: metric(`${selected.year}`, formatCompactMoney(selected.value), "spesa pensionistica totale (ESSPROS)")
       + metric("Quota vecchiaia", oldAgeShare != null ? `${decimalFormatter.format(oldAgeShare)}%` : "—", "il resto è superstiti e invalidità")
       + metric(`Dal ${first.year} al ${selected.year}`, formatCompactMoney(delta, { signed: true }), pensionValueModeNote()),
-    boundary: "Include tutte le prestazioni pensionistiche italiane rilevate da Eurostat (INPS e altri enti), non solo la quota che compare nel bilancio dello Stato: per quella, vedi la scheda “Quanto pesano le pensioni?” nelle Analisi.",
+    boundary: `${pensionLagNote(latest.year)} Include tutte le prestazioni pensionistiche italiane rilevate da Eurostat (INPS e altri enti), non solo la quota che compare nel bilancio dello Stato: per quella, vedi la scheda “Quanto pesano le pensioni sul bilancio dello Stato?” qui sopra.${inflationTrimNote(trimmed, available[0].year, first.year)}`,
     source: pensionDatasetSource("expenditureTotal", { via: "Eurostat (ESSPROS)" })
   };
 }
 
 function renderPensionFundingScene() {
   const data = state.pensions;
-  const rows = data.receipts.filter(row => row.total != null);
+  const available = data.receipts.filter(row => row.total != null);
+  // Stessa ragione della scheda sulla spesa: in "rivalutato" il selettore non deve offrire
+  // anni per cui un fattore di rivalutazione non esiste.
+  const { rows, trimmed } = trimToInflationCoverage(available);
+  if (!rows.length) return unavailableScene("Nessun anno di questa serie è coperto dall’indice ISTAT: passa a “Come pubblicato” per vederla intera.", pensionDatasetSource("receiptsTotal", { via: "Eurostat (ESSPROS)" }));
   const latest = rows.at(-1);
   const selection = pensionSelection("funding", { year: String(latest.year), slice: "contributions" });
   const row = rows.find(item => item.year === Number(selection.year)) ?? latest;
   const factor = inflationFactor(row.year);
   const items = [
-    { key: "contributions", label: "Contributi sociali di lavoratori e datori di lavoro", short: "Contributi", value: row.contributions * factor },
-    { key: "generalGovernment", label: "Fiscalità generale (trasferimenti dello Stato)", short: "Fiscalità generale", value: row.generalGovernment * factor },
-    { key: "other", label: "Altre entrate (proprietà e altro)", short: "Altro", value: row.other * factor }
+    {
+      key: "contributions",
+      short: "Contributi",
+      label: "Contributi obbligatori versati da lavoratori e datori di lavoro, calcolati sul reddito da lavoro (i contributi previdenziali)",
+      value: row.contributions * factor
+    },
+    {
+      key: "generalGovernment",
+      short: "Fiscalità generale",
+      label: "Fondi trasferiti dalle amministrazioni pubbliche, finanziati dalle imposte generali (IRPEF, IVA e altre), non da un contributo specifico legato al lavoro",
+      value: row.generalGovernment * factor
+    },
+    {
+      key: "other",
+      short: "Altro",
+      label: "Rendimenti da investimenti e altre entrate minori dei sistemi di protezione sociale",
+      value: row.other * factor
+    }
   ];
   const total = row.total * factor;
   const selected = items.find(item => item.key === selection.slice) ?? items[0];
@@ -1450,11 +1719,11 @@ function renderPensionFundingScene() {
   const missionAmount = accountRow ? missionValue(accountRow, "025") : null;
   return {
     controls: controlSelect("year", "Anno", [...rows].reverse().map(item => item.year), row.year),
-    stage: stackMarkup(items, total, selected.key, "slice"),
+    stage: `${barListMarkup(items, selected.key, "slice")}<div class="bar-list-detail"><b>${escapeHtml(selected.short)}</b><p>${escapeHtml(selected.label)}</p></div>`,
     readout: metric(`${row.year}`, formatCompactMoney(total), "entrate totali della protezione sociale, non solo pensioni")
-      + metric(selected.short, formatCompactMoney(selected.value), `${decimalFormatter.format(selected.value / total * 100)}% del totale`)
+      + metric(`${selected.short}`, `${decimalFormatter.format(selected.value / total * 100)}%`, "quota sul totale delle entrate")
       + metric("Bilancio dello Stato", missionAmount ? formatCompactMoney(missionAmount) : "—", "missione “Politiche previdenziali”: parte della fiscalità generale qui sopra, non un importo separato"),
-    boundary: "Le entrate mostrate coprono l’intera protezione sociale (pensioni, sanità, disoccupazione, famiglia…), non le sole pensioni: il finanziamento è comune, non tracciabile prestazione per prestazione. La fiscalità generale qui sopra include, ma non coincide con, la missione “Politiche previdenziali” del bilancio dello Stato: quest’ultima è una posta del bilancio statale, la prima è l’intero trasferimento ricevuto dal sistema di protezione sociale.",
+    boundary: `${pensionLagNote(latest.year)} Le entrate mostrate coprono l’intera protezione sociale (pensioni, sanità, disoccupazione, famiglia…), non le sole pensioni: il finanziamento è comune, non tracciabile prestazione per prestazione. La fiscalità generale qui sopra include, ma non coincide con, la missione “Politiche previdenziali” del bilancio dello Stato: quest’ultima è una posta del bilancio statale, la prima è l’intero trasferimento ricevuto dal sistema di protezione sociale.${inflationTrimNote(trimmed, available[0].year, rows[0].year)}`,
     source: pensionDatasetSource("receiptsTotal", { via: "Eurostat (ESSPROS)" })
   };
 }
@@ -1475,13 +1744,14 @@ function renderPensionersScene() {
   const selectedYear = Number(selection.focus) || latest.year;
   const selected = points.find(item => item.year === selectedYear) ?? latest;
   const population65 = data.cohorts.find(item => item.year === selected.year && !item.projected)?.age65 ?? null;
+  const chart = householdsLineMarkup(points, selectedYear, {
+    title: "Beneficiari di pensione",
+    titleId: "pensioners-chart-title",
+    formatValue: value => numberFormatter.format(Math.round(value))
+  });
   return {
     controls: "",
-    stage: `<svg class="households-chart" viewBox="0 0 620 260" role="img" aria-label="Beneficiari di pensione dal ${first.year} al ${latest.year}">${householdsLineMarkup(points, selectedYear, {
-      title: "Beneficiari di pensione",
-      titleId: "pensioners-chart-title",
-      formatValue: value => numberFormatter.format(Math.round(value))
-    })}</svg>`,
+    stage: svgChartStage(chart, `Beneficiari di pensione dal ${first.year} al ${latest.year}`),
     readout: metric(`${selected.year}`, formatPersonCount(selected.value), "pensioni per vecchiaia, superstiti e invalidità")
       + metric("Di cui vecchiaia", formatPersonCount(selected.oldAge), "la componente più numerosa")
       + metric("Popolazione 65+", population65 != null ? formatPersonCount(population65) : "—", "non coincide con i beneficiari: si può andare in pensione prima o dopo i 65 anni"),
@@ -1505,14 +1775,15 @@ function renderRetirementWaveScene() {
   const selectedYear = Number(selection.focus) || latest.year;
   const selected = points.find(item => item.year === selectedYear) ?? latest;
   const isProjected = selected.year > lastObserved;
+  const chart = householdsLineMarkup(points, selectedYear, {
+    title: `Persone che compiono ${selection.age} anni`,
+    titleId: "retirement-chart-title",
+    formatValue: value => numberFormatter.format(Math.round(value)),
+    breakLabel: ", da qui in poi previsione Eurostat"
+  });
   return {
     controls: controlSelect("age", "Età", [{ value: "65", label: "65 anni" }, { value: "66", label: "66 anni" }, { value: "67", label: "67 anni" }], selection.age),
-    stage: `<svg class="households-chart" viewBox="0 0 620 260" role="img" aria-label="Persone che compiono ${escapeHtml(selection.age)} anni dal ${first.year} al ${latest.year}">${householdsLineMarkup(points, selectedYear, {
-      title: `Persone che compiono ${selection.age} anni`,
-      titleId: "retirement-chart-title",
-      formatValue: value => numberFormatter.format(Math.round(value)),
-      breakLabel: ", da qui in poi previsione Eurostat"
-    })}</svg>`,
+    stage: svgChartStage(chart, `Persone che compiono ${selection.age} anni dal ${first.year} al ${latest.year}`),
     readout: metric(`${selected.year}`, formatPersonCount(selected.value), isProjected ? "previsione Eurostat (scenario base)" : "dato osservato")
       + metric("Ultimo anno osservato", String(lastObserved), "da qui in poi: previsione, non dato rilevato")
       + metric(`Dal ${first.year} al ${latest.year}`, `${formatPersonCount(first.value)} → ${formatPersonCount(latest.value)}`, "andamento della coorte, non della spesa pensionistica"),
@@ -1521,30 +1792,302 @@ function renderRetirementWaveScene() {
   };
 }
 
-function renderPensionsExplorer() {
-  if (!elements.pensionsDeck || !state.pensions) return;
-  const scene = pensionScenes.find(item => item.id === state.pensionSceneId) ?? pensionScenes[0];
-  if (!elements.pensionsDeck.children.length) {
-    elements.pensionsDeck.innerHTML = pensionScenes.map(item => `<button class="question-card" type="button" role="tab" aria-controls="pensions-playground" aria-selected="${item.id === scene.id}" data-pension-scene-id="${item.id}"><b>${escapeHtml(item.short)}</b></button>`).join("");
-  } else {
-    elements.pensionsDeck.querySelectorAll("[data-pension-scene-id]").forEach(button => button.setAttribute("aria-selected", String(button.dataset.pensionSceneId === scene.id)));
+const debtScenes = [
+  { id: "stock", short: "Quanto debito", title: "Quanto debito pubblico abbiamo?", lead: "Lo stock del debito consolidato delle amministrazioni pubbliche, in valore assoluto o come quota del PIL." },
+  { id: "instruments", short: "In che forma", title: "In che forma è il debito?", lead: "Titoli di Stato, prestiti, valuta e depositi: la scomposizione per strumento finanziario." },
+  { id: "holders", short: "Chi lo possiede", title: "Chi possiede il debito pubblico italiano?", lead: "Banca d’Italia, banche e assicurazioni italiane, famiglie, investitori esteri: chi detiene i titoli." },
+  { id: "maturity", short: "Con che durata", title: "Con quale durata è emesso il debito?", lead: "La distribuzione per scadenza originaria: la durata con cui il debito è stato emesso, non quanto manca al rimborso." }
+];
+
+function debtSelection(id, defaults) {
+  state.debtSelections[id] = { ...defaults, ...(state.debtSelections[id] ?? {}) };
+  return state.debtSelections[id];
+}
+
+// Eurostat può pubblicare un anno di scomposizione a pezzi (una controparte sospesa, le altre
+// no). Filtrare su una sola chiave lascerebbe passare la riga incompleta e le quote sul totale
+// diventerebbero "NaN%": si tengono solo gli anni in cui la scomposizione è completa, così
+// quello che resta somma sempre allo stock.
+function debtCompositionRows(rows, keys) {
+  return rows.filter(row => keys.every(key => Number.isFinite(row[key])));
+}
+
+function debtUnavailableScene(what) {
+  const view = unavailableScene(`Nessun anno con la scomposizione ${what} completa in questo snapshot.`, debtDatasetSource(null));
+  view.boundary = "La scomposizione viene mostrata solo per gli anni in cui Eurostat pubblica tutte le sue componenti: una riga incompleta darebbe quote che non sommano al totale.";
+  return view;
+}
+
+function debtDatasetSource(id, { via = "Eurostat" } = {}) {
+  const dataset = state.debt.source.datasets.find(item => item.id === id);
+  return dataset
+    ? `Fonte: ${via}, dati trasmessi dall’Italia tramite ISTAT · <a href="${escapeHtml(dataset.apiUrl)}" target="_blank" rel="noreferrer">apri la serie ↗</a>`
+    : `Fonte: ${via}, dati trasmessi dall’Italia tramite ISTAT.`;
+}
+
+function renderDebtStockScene() {
+  const data = state.debt;
+  const selection = debtSelection("stock", { unit: "gdpShare", focus: null });
+  const isGdp = selection.unit === "gdpShare";
+  // La quota sul PIL è già un rapporto: rivalutarla non ha senso e resta identica nei due modi.
+  // Il valore assoluto invece sì, ma solo dagli anni coperti dall'indice ISTAT.
+  const available = data.stock.filter(row => row[selection.unit] != null);
+  const { rows: covered, trimmed: trimmedYears } = isGdp ? { rows: available, trimmed: 0 } : trimToInflationCoverage(available);
+  const points = covered.map(row => {
+    const factor = isGdp ? 1 : inflationFactor(row.year);
+    return { year: row.year, value: row[selection.unit] * factor, flag: null };
+  });
+  if (!points.length) return debtUnavailableScene("dello stock");
+  const latest = points.at(-1);
+  const first = points[0];
+  const selectedYear = Number(selection.focus) || latest.year;
+  const selected = points.find(item => item.year === selectedYear) ?? latest;
+  const delta = selected.value - first.value;
+  const formatValue = value => isGdp ? `${decimalFormatter.format(value)}%` : formatCompactMoney(value);
+  const chart = householdsLineMarkup(points, selectedYear, {
+    title: "Debito pubblico",
+    titleId: "debt-stock-chart-title",
+    formatValue
+  });
+  return {
+    controls: controlSelect("unit", "Misura", [{ value: "gdpShare", label: "Quota sul PIL" }, { value: "euro", label: "Valore assoluto" }], selection.unit),
+    stage: svgChartStage(chart, `Debito pubblico dal ${first.year} al ${latest.year}`),
+    readout: metric(`${selected.year}`, formatValue(selected.value), isGdp ? "quota del debito pubblico sul PIL" : "stock del debito pubblico consolidato")
+      + metric(`Dal ${first.year} al ${selected.year}`, isGdp ? `${delta >= 0 ? "+" : ""}${decimalFormatter.format(delta)} punti` : formatCompactMoney(delta, { signed: true }), isGdp ? "variazione della quota sul PIL" : pensionValueModeNote())
+      + metric("Definizione", "Debito di Maastricht", "consolidato tra i sotto-settori delle amministrazioni pubbliche"),
+    boundary: "Include il debito consolidato di Stato, enti locali ed enti di previdenza: la definizione usata per i confronti europei (procedura per i disavanzi eccessivi). Non equivale al fabbisogno annuale né alla nuova emissione di titoli nell’anno: uno stock, non un flusso."
+      + inflationTrimNote(trimmedYears, available[0].year, first.year),
+    source: debtDatasetSource(isGdp ? "stockGdpShare" : "stockEuro")
+  };
+}
+
+function renderDebtInstrumentScene() {
+  const data = state.debt;
+  const rows = debtCompositionRows(data.instruments, ["securities", "loans", "currencyDeposits"]);
+  if (!rows.length) return debtUnavailableScene("per strumento");
+  const latest = rows.at(-1);
+  const selection = debtSelection("instruments", { year: String(latest.year), slice: "securities" });
+  const row = rows.find(item => item.year === Number(selection.year)) ?? latest;
+  const factor = inflationFactor(row.year);
+  const items = [
+    {
+      key: "securities",
+      short: "Titoli di Stato",
+      label: "BTP, BOT, CCT e altri titoli negoziabili emessi sul mercato: la grande maggioranza del debito italiano.",
+      value: row.securities * factor
+    },
+    {
+      key: "loans",
+      short: "Prestiti",
+      label: "Prestiti ricevuti da banche, altri Stati o istituzioni internazionali (per esempio i fondi europei), non negoziati come titoli.",
+      value: row.loans * factor
+    },
+    {
+      key: "currencyDeposits",
+      short: "Valuta e depositi",
+      label: "Banconote, monete e depositi che rientrano nella definizione statistica di debito pubblico.",
+      value: row.currencyDeposits * factor
+    }
+  ];
+  const total = items.reduce((sum, item) => sum + item.value, 0);
+  const selected = items.find(item => item.key === selection.slice) ?? items[0];
+  return {
+    controls: controlSelect("year", "Anno", [...rows].reverse().map(item => item.year), row.year),
+    stage: `${barListMarkup(items, selected.key, "slice")}<div class="bar-list-detail"><b>${escapeHtml(selected.short)}</b><p>${escapeHtml(selected.label)}</p></div>`,
+    readout: metric(`${row.year}`, formatCompactMoney(total), "stock totale nella scomposizione per strumento")
+      + metric(`${selected.short}`, `${decimalFormatter.format(selected.value / total * 100)}%`, "quota sul totale")
+      + metric("Copertura", `dal ${data.coverage.compositionStartYear}`, `lo stock totale copre dal ${data.coverage.startYear}, la scomposizione per strumento solo da qui`),
+    boundary: "La scomposizione per strumento è disponibile su un periodo più corto dello stock totale: Eurostat la pubblica dal 2020. I titoli di Stato dominano per costruzione del mercato italiano, non per una scelta recente di finanziamento.",
+    source: debtDatasetSource("instrumentSecurities")
+  };
+}
+
+function renderDebtHolderScene() {
+  const data = state.debt;
+  const rows = debtCompositionRows(data.holders, ["centralBank", "otherBanks", "otherFinancial", "householdsOther", "nonFinancialCorp", "restOfWorld"]);
+  if (!rows.length) return debtUnavailableScene("per detentore");
+  const latest = rows.at(-1);
+  const selection = debtSelection("holders", { year: String(latest.year), slice: null });
+  const row = rows.find(item => item.year === Number(selection.year)) ?? latest;
+  const factor = inflationFactor(row.year);
+  const items = [
+    {
+      key: "centralBank",
+      short: "Banca d’Italia",
+      label: "Banca d’Italia, come parte dell’Eurosistema: titoli acquistati nell’ambito dei programmi di politica monetaria della BCE.",
+      value: row.centralBank * factor
+    },
+    {
+      key: "otherBanks",
+      short: "Banche italiane",
+      label: "Banche italiane e altre istituzioni finanziarie monetarie.",
+      value: row.otherBanks * factor
+    },
+    {
+      key: "otherFinancial",
+      short: "Assicurazioni e fondi",
+      label: "Assicurazioni, fondi pensione, fondi comuni e altri intermediari finanziari italiani.",
+      value: row.otherFinancial * factor
+    },
+    {
+      key: "householdsOther",
+      short: "Famiglie italiane",
+      label: "Famiglie italiane e istituzioni senza scopo di lucro, compresi i risparmiatori che comprano BTP direttamente.",
+      value: row.householdsOther * factor
+    },
+    {
+      key: "nonFinancialCorp",
+      short: "Imprese italiane",
+      label: "Società italiane non finanziarie.",
+      value: row.nonFinancialCorp * factor
+    },
+    {
+      key: "restOfWorld",
+      short: "Investitori esteri",
+      label: "Governi, banche centrali, fondi e altri investitori fuori dall’Italia.",
+      value: row.restOfWorld * factor
+    }
+  ].sort((left, right) => right.value - left.value);
+  const total = items.reduce((sum, item) => sum + item.value, 0);
+  const selected = items.find(item => item.key === selection.slice) ?? items[0];
+  const domesticShare = (total - items.find(item => item.key === "restOfWorld").value) / total * 100;
+  return {
+    controls: controlSelect("year", "Anno", [...rows].reverse().map(item => item.year), row.year),
+    stage: `${barListMarkup(items, selected.key, "slice")}<div class="bar-list-detail"><b>${escapeHtml(selected.short)}</b><p>${escapeHtml(selected.label)}</p></div>`,
+    readout: metric(`${row.year}`, formatCompactMoney(total), "stock totale nella scomposizione per detentore")
+      + metric(`${selected.short}`, `${decimalFormatter.format(selected.value / total * 100)}%`, "quota sul totale")
+      + metric("Detenuto in Italia", `${decimalFormatter.format(domesticShare)}%`, "il resto è in mano a investitori esteri"),
+    boundary: "La classificazione per detentore segue la residenza del proprietario finale dichiarata a Eurostat, non chi ha collocato il titolo sul mercato. Banca d’Italia è qui separata dalle altre banche perché i suoi acquisti rispondono alla politica monetaria comune, non a una scelta di investimento.",
+    source: debtDatasetSource("holderCentralBank")
+  };
+}
+
+function renderDebtMaturityScene() {
+  const data = state.debt;
+  const rows = debtCompositionRows(data.maturity, ["upTo1", "y1to5", "y5to10", "y10to30", "over30"]);
+  if (!rows.length) return debtUnavailableScene("per durata all’emissione");
+  const latest = rows.at(-1);
+  const selection = debtSelection("maturity", { year: String(latest.year), slice: "upTo1" });
+  const row = rows.find(item => item.year === Number(selection.year)) ?? latest;
+  const factor = inflationFactor(row.year);
+  const items = [
+    { key: "upTo1", short: "Fino a 1 anno", label: "Emesso con durata originaria non superiore a un anno: BOT e altri strumenti a breve. Nella classificazione europea è la definizione di “debito a breve termine”.", value: row.upTo1 * factor },
+    { key: "y1to5", short: "1-5 anni", label: "Emesso con durata originaria tra 1 e 5 anni.", value: row.y1to5 * factor },
+    { key: "y5to10", short: "5-10 anni", label: "Emesso con durata originaria tra 5 e 10 anni: la classe in cui rientra il BTP decennale, il titolo di riferimento del debito italiano.", value: row.y5to10 * factor },
+    { key: "y10to30", short: "10-30 anni", label: "Emesso con durata originaria tra 10 e 30 anni.", value: row.y10to30 * factor },
+    { key: "over30", short: "Oltre 30 anni", label: "Emesso con durata originaria superiore a 30 anni: la parte più lontana nel tempo al momento dell’emissione.", value: row.over30 * factor }
+  ];
+  const total = items.reduce((sum, item) => sum + item.value, 0);
+  const selected = items.find(item => item.key === selection.slice) ?? items[0];
+  const shortTermShare = items[0].value / total * 100;
+  return {
+    controls: controlSelect("year", "Anno", [...rows].reverse().map(item => item.year), row.year),
+    stage: `${barListMarkup(items, selected.key, "slice")}<div class="bar-list-detail"><b>${escapeHtml(selected.short)}</b><p>${escapeHtml(selected.label)}</p></div>`,
+    readout: metric(`${row.year}`, formatCompactMoney(total), "stock totale nella scomposizione per durata all’emissione")
+      + metric(`${selected.short}`, `${decimalFormatter.format(selected.value / total * 100)}%`, "quota sul totale")
+      + metric("Debito a breve termine", `${decimalFormatter.format(shortTermShare)}%`, "emesso con durata originaria entro l’anno"),
+    boundary: "Eurostat classifica il debito per scadenza originaria — la durata con cui è stato emesso — non per scadenza residua: un BTP trentennale emesso anni fa resta in “oltre 30 anni” anche quando manca poco al rimborso. Questa scheda non dice quindi quanto debito va rifinanziato nei prossimi dodici mesi: quella è la vita media residua, una misura diversa che questa serie non contiene. Una quota più alta a breve termine espone a rifinanziamenti più frequenti, non necessariamente a un costo maggiore: il tasso pagato dipende dalle condizioni di mercato al momento dell’emissione.",
+    source: debtDatasetSource("maturityUpTo1")
+  };
+}
+
+const analysisPlaygroundCtl = mountPlayground({
+  deckEl: elements.analysisDeck,
+  deckAttr: "explorer-id",
+  urlParam: "analysis",
+  deckScenes: explorerQuestions,
+  deepScenes: deepDiveQuestions,
+  sceneField: "explorerId",
+  selectionsField: "explorerSelections",
+  renderers: {
+    budget: renderBudgetExplorer,
+    taxes: renderTaxesExplorer,
+    rigidity: renderRigidityExplorer,
+    governments: renderGovernmentsExplorer,
+    households: renderHouseholdsExplorer,
+    works: renderWorksExplorer,
+    territories: renderTerritoriesExplorer,
+    health: renderHealthExplorer
+  },
+  els: {
+    number: elements.playgroundNumber, title: elements.playgroundTitle, lead: elements.playgroundLead,
+    controls: elements.playgroundControls, stage: elements.playgroundStage, readout: elements.playgroundReadout,
+    boundary: elements.playgroundBoundary, source: elements.playgroundSource, playground: elements.analysisPlayground
+  },
+  guard: () => !!(state.analyses && state.households),
+  onControlChange: (sceneId, key, selection) => {
+    if (sceneId === "territories" && key === "region") delete selection.municipality;
+    if (sceneId === "works" && key === "region") selection.project = "total";
+    if (sceneId === "households" && key === "measure") delete selection.focus;
   }
-  const renderers = {
+});
+function renderExplorer() { analysisPlaygroundCtl.render(); }
+
+const pensionsPlaygroundCtl = mountPlayground({
+  deckEl: elements.pensionsDeck,
+  deckAttr: "pension-scene-id",
+  urlParam: "scene",
+  deckScenes: pensionScenes,
+  sceneField: "pensionSceneId",
+  selectionsField: "pensionSelections",
+  renderers: {
     spend: renderPensionSpendScene,
     funding: renderPensionFundingScene,
     pensioners: renderPensionersScene,
     retirement: renderRetirementWaveScene
-  };
-  const view = renderers[scene.id]();
-  elements.pensionsPlaygroundNumber.textContent = "Analisi interattiva";
-  elements.pensionsPlaygroundTitle.textContent = view.title ?? scene.title;
-  elements.pensionsPlaygroundLead.textContent = view.lead ?? scene.lead;
-  elements.pensionsPlaygroundControls.innerHTML = view.controls;
-  elements.pensionsPlaygroundStage.innerHTML = view.stage;
-  elements.pensionsPlaygroundReadout.innerHTML = view.readout;
-  elements.pensionsPlaygroundBoundary.textContent = view.boundary;
-  elements.pensionsPlaygroundSource.innerHTML = view.source;
-}
+  },
+  els: {
+    number: elements.pensionsPlaygroundNumber, title: elements.pensionsPlaygroundTitle, lead: elements.pensionsPlaygroundLead,
+    controls: elements.pensionsPlaygroundControls, stage: elements.pensionsPlaygroundStage, readout: elements.pensionsPlaygroundReadout,
+    boundary: elements.pensionsPlaygroundBoundary, source: elements.pensionsPlaygroundSource, playground: elements.pensionsPlayground
+  },
+  guard: () => !!state.pensions,
+  onControlChange: (sceneId, key, selection) => {
+    if (sceneId === "funding" && key === "year") delete selection.slice;
+    if (sceneId === "retirement" && key === "age") delete selection.focus;
+  }
+});
+function renderPensionsExplorer() { pensionsPlaygroundCtl.render(); }
+
+const debtPlaygroundCtl = mountPlayground({
+  deckEl: elements.debtDeck,
+  deckAttr: "debt-scene-id",
+  urlParam: "scene",
+  deckScenes: debtScenes,
+  sceneField: "debtSceneId",
+  selectionsField: "debtSelections",
+  renderers: {
+    stock: renderDebtStockScene,
+    instruments: renderDebtInstrumentScene,
+    holders: renderDebtHolderScene,
+    maturity: renderDebtMaturityScene
+  },
+  els: {
+    number: elements.debtPlaygroundNumber, title: elements.debtPlaygroundTitle, lead: elements.debtPlaygroundLead,
+    controls: elements.debtPlaygroundControls, stage: elements.debtPlaygroundStage, readout: elements.debtPlaygroundReadout,
+    boundary: elements.debtPlaygroundBoundary, source: elements.debtPlaygroundSource, playground: elements.debtPlayground
+  },
+  guard: () => !!state.debt,
+  onControlChange: (sceneId, key, selection) => {
+    if (key === "year") delete selection.slice;
+    if (sceneId === "stock" && key === "unit") delete selection.focus;
+  }
+});
+function renderDebtExplorer() { debtPlaygroundCtl.render(); }
+
+const homeAnomaliesPlaygroundCtl = mountPlayground({
+  deckEl: null,
+  deckScenes: [{ id: "anomalies" }],
+  selectionsField: "explorerSelections",
+  renderers: { anomalies: renderAnomaliesExplorer },
+  els: {
+    lead: elements.homeAnomaliesLead,
+    controls: elements.homeAnomaliesControls, stage: elements.homeAnomaliesStage, readout: elements.homeAnomaliesReadout,
+    boundary: elements.homeAnomaliesBoundary, source: elements.homeAnomaliesSource
+  },
+  guard: () => !!state.analyses
+});
+function renderHomeAnomalies() { homeAnomaliesPlaygroundCtl.render(); }
 
 function renderInflationNote() {
   if (elements.valueModeSwitch) {
@@ -1804,7 +2347,11 @@ function bindEvents() {
       renderDriverPanel();
       renderExplorer();
     }
+    if (elements.pensionValue) renderPensionMissionCard();
     if (elements.pensionsDeck) renderPensionsExplorer();
+    if (elements.interestValue) renderInterestMissionCard();
+    if (elements.debtDeck) renderDebtExplorer();
+    if (elements.homeAnomaliesStage) renderHomeAnomalies();
   });
   if (elements.accountSankey) {
     elements.sankeyBack.addEventListener("click", closeAccountDetail);
@@ -1844,6 +2391,7 @@ function bindEvents() {
     };
     elements.historyChart.addEventListener("click", selectHistoryYear);
     elements.historyChart.addEventListener("keydown", selectHistoryYear);
+    bindChartScrub(elements.historyChart.closest(".history-visual"));
   }
   if (elements.analysisDeck) {
     elements.analysisYear.addEventListener("change", () => {
@@ -1859,87 +2407,34 @@ function bindEvents() {
       state.driverMeasure = elements.driverMeasure.value;
       renderAnalyses();
     });
-    [elements.pensionChart, elements.interestChart].forEach(chart => {
-      const selectYear = event => {
-        const target = event.target.closest("[data-analysis-year]");
-        if (!target || (event.type === "keydown" && !["Enter", " "].includes(event.key))) return;
-        if (event.type === "keydown") event.preventDefault();
-        state.analysisYear = Number(target.dataset.analysisYear);
-        elements.analysisYear.value = String(state.analysisYear);
-        renderAnalyses();
-      };
-      chart.addEventListener("click", selectYear);
-      chart.addEventListener("keydown", selectYear);
-    });
-    elements.analysisDeck.addEventListener("click", event => {
-      const button = event.target.closest("[data-explorer-id]");
-      if (!button) return;
-      state.explorerId = button.dataset.explorerId;
-      const url = new URL(window.location.href);
-      url.searchParams.set("analysis", state.explorerId);
-      window.history.replaceState(null, "", url);
-      renderExplorer();
-      elements.analysisPlayground.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    });
-    const changeExplorerControl = event => {
-      const control = event.target.closest("[data-control]");
-      if (!control) return;
-      const selection = state.explorerSelections[state.explorerId] ?? {};
-      selection[control.dataset.control] = control.value;
-      if (state.explorerId === "territories" && control.dataset.control === "region") delete selection.municipality;
-      if (state.explorerId === "works" && control.dataset.control === "region") selection.project = "total";
-      if (state.explorerId === "households" && control.dataset.control === "measure") delete selection.focus;
-      state.explorerSelections[state.explorerId] = selection;
-      renderExplorer();
-    };
-    elements.playgroundControls.addEventListener("input", changeExplorerControl);
-    elements.playgroundControls.addEventListener("change", changeExplorerControl);
-    const selectStageTarget = event => {
-      const target = event.target.closest("[data-stage-key]");
-      if (!target || (event.type === "keydown" && !["Enter", " "].includes(event.key))) return;
-      if (event.type === "keydown") event.preventDefault();
-      const selection = state.explorerSelections[state.explorerId] ?? {};
-      selection[target.dataset.stageKey] = target.dataset.stageValue;
-      state.explorerSelections[state.explorerId] = selection;
-      renderExplorer();
-    };
-    elements.playgroundStage.addEventListener("click", selectStageTarget);
-    elements.playgroundStage.addEventListener("keydown", selectStageTarget);
   }
-  if (elements.pensionsDeck) {
-    elements.pensionsDeck.addEventListener("click", event => {
-      const button = event.target.closest("[data-pension-scene-id]");
-      if (!button) return;
-      state.pensionSceneId = button.dataset.pensionSceneId;
-      const url = new URL(window.location.href);
-      url.searchParams.set("scene", state.pensionSceneId);
-      window.history.replaceState(null, "", url);
-      renderPensionsExplorer();
-      elements.pensionsPlayground.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    });
-    const changePensionControl = event => {
-      const control = event.target.closest("[data-control]");
-      if (!control) return;
-      const selection = state.pensionSelections[state.pensionSceneId] ?? {};
-      selection[control.dataset.control] = control.value;
-      if (state.pensionSceneId === "funding" && control.dataset.control === "year") delete selection.slice;
-      if (state.pensionSceneId === "retirement" && control.dataset.control === "age") delete selection.focus;
-      state.pensionSelections[state.pensionSceneId] = selection;
-      renderPensionsExplorer();
-    };
-    elements.pensionsPlaygroundControls.addEventListener("input", changePensionControl);
-    elements.pensionsPlaygroundControls.addEventListener("change", changePensionControl);
-    const selectPensionStageTarget = event => {
-      const target = event.target.closest("[data-stage-key]");
+  analysisPlaygroundCtl.bind();
+  pensionsPlaygroundCtl.bind();
+  debtPlaygroundCtl.bind();
+  homeAnomaliesPlaygroundCtl.bind();
+  if (elements.pensionValue) {
+    const selectPensionCardYear = event => {
+      const target = event.target.closest("[data-analysis-year]");
       if (!target || (event.type === "keydown" && !["Enter", " "].includes(event.key))) return;
       if (event.type === "keydown") event.preventDefault();
-      const selection = state.pensionSelections[state.pensionSceneId] ?? {};
-      selection[target.dataset.stageKey] = target.dataset.stageValue;
-      state.pensionSelections[state.pensionSceneId] = selection;
-      renderPensionsExplorer();
+      state.pensionCardYear = Number(target.dataset.analysisYear);
+      renderPensionMissionCard();
     };
-    elements.pensionsPlaygroundStage.addEventListener("click", selectPensionStageTarget);
-    elements.pensionsPlaygroundStage.addEventListener("keydown", selectPensionStageTarget);
+    elements.pensionChart.addEventListener("click", selectPensionCardYear);
+    elements.pensionChart.addEventListener("keydown", selectPensionCardYear);
+    bindChartScrub(elements.pensionChart.closest(".analysis-card"));
+  }
+  if (elements.interestValue) {
+    const selectInterestCardYear = event => {
+      const target = event.target.closest("[data-analysis-year]");
+      if (!target || (event.type === "keydown" && !["Enter", " "].includes(event.key))) return;
+      if (event.type === "keydown") event.preventDefault();
+      state.interestCardYear = Number(target.dataset.analysisYear);
+      renderInterestMissionCard();
+    };
+    elements.interestChart.addEventListener("click", selectInterestCardYear);
+    elements.interestChart.addEventListener("keydown", selectInterestCardYear);
+    bindChartScrub(elements.interestChart.closest(".analysis-card"));
   }
   if (elements.grid) {
     elements.form.addEventListener("input", readFilters);
@@ -1997,6 +2492,7 @@ async function fetchJson(path) {
 }
 
 async function initializeHome() {
+  const analysesRequest = fetchJson("/data/analyses.json");
   const [catalog, atlas, accounts, inflation] = await Promise.all([
     fetchJson("/data/catalog.json"),
     fetchJson("/data/atlas.json"),
@@ -2019,6 +2515,8 @@ async function initializeHome() {
     const anchor = document.querySelector(window.location.hash);
     if (anchor) requestAnimationFrame(() => anchor.scrollIntoView({ block: "start" }));
   }
+  state.analyses = await analysesRequest;
+  renderHomeAnomalies();
 }
 
 async function initializeAnalysis() {
@@ -2060,13 +2558,36 @@ async function initializePensions() {
   if (pensionScenes.some(item => item.id === requestedScene)) state.pensionSceneId = requestedScene;
   renderInflationNote();
   bindEvents();
+  renderPensionMissionCard();
   renderPensionsExplorer();
   if (requestedScene) requestAnimationFrame(() => elements.pensionsPlayground.scrollIntoView({ block: "center" }));
+}
+
+async function initializeDebt() {
+  const [accounts, inflation, debt] = await Promise.all([
+    fetchJson("/data/state-account.json"),
+    fetchJson("/data/inflation.json"),
+    fetchJson("/data/debt.json")
+  ]);
+  state.accounts = accounts;
+  state.inflation = inflation;
+  state.debt = debt;
+  state.inflationIndex = inflation.index;
+  state.inflationBaseYear = accounts.coverage.latestActualYear;
+  rebuildDisplaySeries();
+  const requestedScene = new URLSearchParams(window.location.search).get("scene");
+  if (debtScenes.some(item => item.id === requestedScene)) state.debtSceneId = requestedScene;
+  renderInflationNote();
+  bindEvents();
+  renderInterestMissionCard();
+  renderDebtExplorer();
+  if (requestedScene) requestAnimationFrame(() => elements.debtPlayground.scrollIntoView({ block: "center" }));
 }
 
 async function initialize() {
   try {
     if (elements.pensionsDeck) await initializePensions();
+    else if (elements.debtDeck) await initializeDebt();
     else if (elements.analysisDeck) await initializeAnalysis();
     else await initializeHome();
   } catch (error) {

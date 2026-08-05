@@ -20,6 +20,10 @@ La sezione era cresciuta a 18 domande (3 carte fisse + 14 schede a tema), oltre 
 
 Il set risultante: 4 analisi fisse in apertura di sezione (Sankey, chi ha mosso il totale, pensioni, interessi) più 6 schede interattive, una per ciascuna delle 6 domande del brief.
 
+## 2026 — il radar delle anomalie si sposta in home
+
+La scheda “Quali movimenti meritano attenzione?” rispondeva a una domanda generale (“che cosa è cambiato quest’anno”) più vicina al resto della sezione “I conti” — Sankey e andamento storico — che al mazzo di domande interattive dell’Analisi, che nel frattempo si era specializzato su confronti più mirati (imposte, rigidità, governi…). È stata quindi promossa a sezione fissa della homepage, subito sotto il Sankey: stessa scena, stessi controlli, nessun dato nuovo. Il mazzo minimo “Tocca a te” su Analisi resta a 5 schede.
+
 ## Analisi già scelta
 
 ### 1. Da dove arriva e dove va il denaro?
@@ -32,11 +36,11 @@ Il set risultante: 4 analisi fisse in apertura di sezione (Sankey, chi ha mosso 
 
 ### 3. Quanto pesano le pensioni?
 
-**Scelta: pubblicata come esposizione del bilancio dello Stato, non costo totale del sistema pensionistico.** La missione “Politiche previdenziali” mostra importo, quota della spesa e cambiamento dal 2008 su una timeline cliccabile, sommando le sue diverse categorie economiche. Non colleghiamo una specifica tassa alle pensioni: nel bilancio generale le entrate non hanno un rapporto uno-a-uno con una missione.
+**Scelta: pubblicata come esposizione del bilancio dello Stato, non costo totale del sistema pensionistico — ora in cima a `/pensioni.html`, non più su Analisi.** La missione “Politiche previdenziali” mostra importo, quota della spesa e cambiamento dal 2008 su una timeline cliccabile, sommando le sue diverse categorie economiche. Non colleghiamo una specifica tassa alle pensioni: nel bilancio generale le entrate non hanno un rapporto uno-a-uno con una missione. La scheda è stata spostata sulla pagina dedicata alle pensioni per stare accanto alle quattro scene Eurostat che rispondono alla stessa domanda da un altro punto di vista (sistema intero, non solo bilancio dello Stato), invece di restare isolata su Analisi con solo un link di rimando.
 
 ### 4. Quanto ci costa il debito?
 
-**Scelta: pubblicata come costo corrente, senza fingere di avere l’intero stock.** Una timeline cliccabile per oneri da interessi, saldo primario e saldo netto mostra quanto il servizio del debito modifica il risultato annuale. Non usiamo questi dati per stimare da soli debito pubblico complessivo, scadenze o costo futuro di rifinanziamento.
+**Scelta: pubblicata come costo corrente, senza fingere di avere l’intero stock — ora in cima a `/debito-pubblico.html`, non più su Analisi.** Una timeline cliccabile per oneri da interessi, saldo primario e saldo netto mostra quanto il servizio del debito modifica il risultato annuale. Non usiamo questi dati BDAP da soli per lo stock del debito, la sua composizione o le scadenze: per quello la pagina dedicata usa Eurostat (vedi sotto). La scheda è stata spostata per stare accanto alle quattro scene che rispondono da un altro punto di vista, invece di restare isolata su Analisi.
 
 ### 5. Lo Stato fa quello che promette, in spesa e in entrata?
 
@@ -44,7 +48,7 @@ Il set risultante: 4 analisi fisse in apertura di sezione (Sankey, chi ha mosso 
 
 ### 6. Quali movimenti meritano attenzione?
 
-**Scelta: pubblicata come segnalatore, non come verdetto.** Bolle proporzionali evidenziano i cambiamenti grandi rispetto alla storia della stessa voce e al loro peso sul bilancio; il testo apre con il movimento più insolito dell’anno selezionato invece di descrivere per prima il meccanismo del radar. Il linguaggio non suggerisce frode o spreco; le discontinuità di classificazione restano un limite dichiarato.
+**Scelta: pubblicata come segnalatore, non come verdetto — ora in homepage, sotto il Sankey, non più nel mazzo di Analisi.** Bolle proporzionali evidenziano i cambiamenti grandi rispetto alla storia della stessa voce e al loro peso sul bilancio; il testo apre con il movimento più insolito dell’anno selezionato invece di descrivere per prima il meccanismo del radar. Il linguaggio non suggerisce frode o spreco; le discontinuità di classificazione restano un limite dichiarato.
 
 ### 7. Quali imposte sostengono maggiormente le entrate?
 
@@ -70,6 +74,22 @@ Il set risultante: 4 analisi fisse in apertura di sezione (Sankey, chi ha mosso 
 
 La scheda “Da dove arrivano i soldi” mostra la composizione delle entrate (contributi, fiscalità generale, altro) e non le presenta come due pentole separate: la fiscalità generale include, ma non coincide con, la missione “Politiche previdenziali” del bilancio dello Stato, mostrata come riferimento nello stesso riquadro. Le entrate coprono l’intera protezione sociale, non le sole pensioni — dichiarato esplicitamente, coerente con la regola “non colleghiamo una specifica tassa alle pensioni” già adottata per la scheda fissa (vedi punto 3). La scheda sulle coorti in avvicinamento alla pensione usa le previsioni ufficiali di popolazione di Eurostat (scenario base), etichettate come previsione della fonte e non come stima del portale; l’età pensionabile effettiva non è un singolo numero, quindi si mostrano le coorti che compiono 65, 66 o 67 anni come indicazione approssimativa, non una previsione di pensioni liquidate.
 
+## Pagina dedicata: debito pubblico
+
+**Debito pubblico: quanto, come, di chi.**
+
+**Scelta: pubblicata come pagina separata, ancora con Eurostat come unica fonte esterna dichiarata.** BDAP copre solo il costo annuale del debito (interessi, saldo primario, saldo netto), già pubblicato nella scheda fissa spostata qui da Analisi (vedi punto 4): non contiene lo stock, la composizione per strumento o detentore, né le scadenze. Le stesse serie Eurostat (EDP, la procedura per i disavanzi eccessivi, e le statistiche finanziarie delle amministrazioni pubbliche) già verificate affidabili per le pensioni forniscono tutto il resto, dal 1995 per lo stock e dal 2020 per le scomposizioni: nessuna nuova istituzione, nessuna nuova verifica di affidabilità necessaria.
+
+La scheda “Chi possiede il debito pubblico italiano?” è quella pensata per essere la più sorprendente: la maggioranza del debito è in mano a soggetti italiani (banche, Banca d’Italia come parte dell’Eurosistema, assicurazioni, famiglie), non a investitori esteri come talvolta si presume. Banca d’Italia è tenuta distinta dalle altre banche perché i suoi acquisti rispondono alla politica monetaria comune della BCE, non a una scelta di investimento — una distinzione che evita di far leggere gli acquisti dell’Eurosistema come un giudizio di mercato sul debito italiano.
+
+**La scheda sulle durate parla di scadenza originaria, non residua.** La dimensione `maturity` di `gov_10dd_ggd` ripartisce il debito per la durata con cui è stato *emesso*: in ESA 2010 `Y_LE1` + `Y_GT1` = totale è proprio la definizione europea di breve e lungo termine, e le classi `Y1-5`…`Y_GT30` suddividono a loro volta il lungo termine. Una prima versione della scheda la presentava come scadenza residua: sbagliato, e verificabile: pesando i bucket per i loro punti medi si otterrebbe una vita media intorno ai 16 anni, mentre la vita media residua del debito italiano è meno della metà. La scheda ora dichiara la differenza e dice esplicitamente che non risponde alla domanda “quanto debito va rifinanziato nei prossimi dodici mesi”: quella misura, la vita media residua, questa serie non la contiene. Resta il chiarimento che una quota alta a breve termine segnala frequenza di rifinanziamento, non necessariamente un costo maggiore, perché il tasso pagato dipende dalle condizioni di mercato al momento dell’emissione.
+
+**L’indice ISTAT parte dal 2003, lo stock del debito dal 1995.** Con “Rivalutato a oggi” la serie del debito viene tagliata al primo anno coperto dall’indice e il taglio è dichiarato in scheda. L’alternativa — lasciare gli anni scoperti al loro valore nominale accanto a quelli rivalutati — produceva un salto del 50% tra 2002 e 2003 che nei dati non esiste.
+
 ## Domande ridotte a percorso tematico, non più a scheda interattiva
 
-Restano dati validi e raggiungibili dai percorsi tematici in homepage (`#catalogo` con tema pre-filtrato), ma non fanno più parte del set minimo di schede interattive: **opere pubbliche**, **il mio Comune**, **sanità**, **dentro l’anno (pacing mensile)**, **fondi europei**. Erano fuori dalle 6 domande del brief originario e la sezione "Le prime risposte" doveva restare un set minimo, non un catalogo di tutto ciò che i dati permettono di mostrare.
+Restano dati validi, ma non fanno più parte del set minimo di schede interattive: **opere pubbliche**, **il mio Comune**, **sanità**, **dentro l’anno (pacing mensile)**, **fondi europei**. Erano fuori dalle 6 domande del brief originario e la sezione "Le prime risposte" doveva restare un set minimo, non un catalogo di tutto ciò che i dati permettono di mostrare.
+
+## 2026 — Analisi e “Argomenti” tolti dalla navigazione
+
+`analisi.html` e la sezione `#temi` della homepage non sono ancora pronte per il pubblico: i link sono stati rimossi da tutte le pagine e la griglia dei percorsi tematici è stata eliminata dalla homepage. Le pagine restano nel repository e continuano a funzionare digitando l’URL, ma nessuna pagina pubblicata le raggiunge — un test lo verifica. Di conseguenza le analisi elencate qui sopra (opere, territori, sanità, lavoro pubblico) al momento non sono raggiungibili dall’interfaccia: torneranno quando la sezione verrà pubblicata.

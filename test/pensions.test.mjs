@@ -109,13 +109,26 @@ test("la pagina delle pensioni espone il mazzo di domande e il pannello interatt
   assert.match(html, /id="pensions-playground-stage"/);
   assert.match(html, /id="pensions-playground-readout"/);
   assert.match(html, /id="pensions-playground-source"/);
+  assert.match(html, /id="pension-chart"/, "la scheda fissa «Quanto pesano le pensioni?» deve vivere qui, non più su Analisi");
 });
 
-test("il client non carica dati o asset da servizi esterni sulla pagina delle pensioni", async () => {
+// Come per il debito: gli asset restano locali, ma la citazione deve poter puntare alla fonte
+// reale. Questa pagina è costruita quasi tutta su Eurostat, non su BDAP.
+test("il client non carica asset da servizi esterni sulla pagina delle pensioni", async () => {
   const html = await readFile(new URL("../public/pensioni.html", import.meta.url), "utf8");
-  const externalUrls = html.match(/https:\/\/[^\s"']+/g) ?? [];
-  assert.ok(externalUrls.length > 0, "Manca il collegamento alla fonte ufficiale");
-  for (const value of externalUrls) {
-    assert.match(new URL(value).hostname, /(^|\.)rgs\.mef\.gov\.it$/);
+  const loaded = [...html.matchAll(/<(?:link|script|img|iframe)[^>]*?(?:src|href)="([^"]+)"/g)].map(match => match[1]);
+  for (const value of loaded) {
+    assert.ok(value.startsWith("/") || value.startsWith("data:"), `asset non locale: ${value}`);
   }
+});
+
+test("la pagina delle pensioni cita Eurostat, non solo BDAP", async () => {
+  const html = await readFile(new URL("../public/pensioni.html", import.meta.url), "utf8");
+  const externalUrls = (html.match(/https:\/\/[^\s"']+/g) ?? []).map(value => new URL(value).hostname);
+  assert.ok(externalUrls.length > 0, "Manca il collegamento alla fonte ufficiale");
+  for (const hostname of externalUrls) {
+    assert.match(hostname, /(^|\.)(rgs\.mef\.gov\.it|ec\.europa\.eu)$/, `fonte non dichiarata: ${hostname}`);
+  }
+  assert.ok(externalUrls.some(hostname => /(^|\.)ec\.europa\.eu$/.test(hostname)), "la fonte Eurostat deve essere raggiungibile dalla pagina");
+  assert.match(html, /Eurostat/, "Eurostat va nominata nel testo, non solo nei link");
 });
