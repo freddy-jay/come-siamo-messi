@@ -120,9 +120,9 @@ a { color: inherit; }
 .sankey-toolbar-actions .value-switch button { font-size: .65rem; }
 .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 4px rgba(201,240,106,.23); }
 .sankey-scroll { padding: 14px 14px 0; }
+/* Il sankey si adatta sempre alla larghezza disponibile: niente scroll orizzontale,
+   nemmeno su tablet. Sotto i 760px passa in più alla geometria compatta (vedi app.js). */
 .sankey-echart { width: 100%; }
-   nemmeno su tablet. Sotto i 760px passa in più alla geometria compatta. */
-   schermo (niente scroll orizzontale) e i caratteri crescono in proporzione. */
 .sankey-detail { position: relative; padding: 36px; display: grid; grid-template-columns: .34fr .66fr; gap: 35px 48px; border-top: 1px solid var(--line); background: #f2f5ee; }
 .sankey-detail[hidden] { display: none; }
 .detail-close { position: absolute; z-index: 2; right: 18px; top: 16px; width: 34px; height: 34px; border: 1px solid #cbd5cb; border-radius: 50%; color: var(--ink); background: white; font-size: 1.25rem; cursor: pointer; }
@@ -333,8 +333,21 @@ a { color: inherit; }
 /* Scontrino fiscale: input a sinistra, ricevuta a destra; su ogni riga una traccia
    proporzionale alla quota (variabile --share impostata dal render). */
 .taxes-section { padding: 90px max(32px, calc((100% - 1320px) / 2)) 100px; background: #fffefa; }
-.tax-receipt-layout { display: grid; grid-template-columns: .36fr .64fr; gap: 46px; align-items: start; }
-.tax-inputs { position: sticky; top: 90px; display: flex; flex-direction: column; gap: 14px; }
+/* Su desktop: dati a sinistra (input sopra, contributi sotto), scontrino a destra su
+   tutta l'altezza. Su mobile diventa una colonna sola nell'ordine di lettura giusto:
+   input → scontrino → contributi. */
+.tax-receipt-layout {
+  display: grid; gap: 20px 46px; align-items: start;
+  grid-template-columns: .36fr .64fr;
+  grid-template-areas: "input scontrino" "contributi scontrino";
+  align-content: start;
+}
+.tax-inputs { grid-area: input; }
+.tax-receipt { grid-area: scontrino; }
+.tax-contrib { grid-area: contributi; }
+.tax-inputs { display: flex; flex-direction: column; gap: 14px; }
+.tax-average { align-self: flex-start; padding: 8px 14px; border: 1px solid #cbd4ca; border-radius: 999px; color: var(--green); background: white; font-size: .78rem; font-weight: 800; cursor: pointer; }
+.tax-average:hover { border-color: var(--green); }
 .tax-inputs label { display: flex; flex-direction: column; padding: 10px 14px 9px; border: 1px solid #cad3c9; border-radius: 14px; background: white; }
 .tax-inputs label span { color: #78847d; font-size: .62rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .tax-input-field { display: flex; align-items: baseline; gap: 6px; }
@@ -347,19 +360,44 @@ a { color: inherit; }
 .tax-receipt header b { display: block; margin-top: 6px; font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -.05em; line-height: 1; }
 .tax-receipt header small { color: var(--muted); font-size: .74rem; }
 .tax-receipt ul { margin: 0; padding: 6px 0 0; list-style: none; }
-.tax-receipt li { position: relative; display: grid; grid-template-columns: 1fr auto auto; align-items: baseline; gap: 12px; padding: 9px 6px; border-bottom: 1px dashed var(--line); }
+.tax-receipt li { position: relative; display: block; border-bottom: 1px dashed var(--line); }
 .tax-receipt li::before { content: ""; position: absolute; inset: auto 0 0 0; height: 3px; width: var(--share, 0%); border-radius: 999px; background: #d8e6d4; }
 .tax-receipt li:last-child { border-bottom: 0; }
-.tax-receipt li span { min-width: 0; font-size: .82rem; line-height: 1.3; }
+.tax-receipt li > button { width: 100%; display: grid; grid-template-columns: 1fr auto auto; align-items: baseline; gap: 12px; padding: 9px 6px; border: 0; border-radius: 8px; background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.tax-receipt li > button:hover, .tax-receipt li.open > button { background: #f4f7ef; }
+/* Il sottolineato tratteggiato dice "questa riga si apre": vale solo per la voce
+   cliccabile, non per le sottovoci elencate dentro al dettaglio. */
+.tax-receipt li > button span { min-width: 0; font-size: .82rem; line-height: 1.3; text-decoration: underline dashed rgba(23,37,30,.3); text-underline-offset: 3px; }
 .tax-receipt li b { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .88rem; white-space: nowrap; }
 .tax-receipt li small { min-width: 48px; color: var(--muted); font-size: .7rem; text-align: right; }
-.tax-contrib { margin: 34px 0 0; padding: 26px 30px; border: 1px solid #cad3c9; border-radius: 20px; background: var(--card); }
+.tax-line-detail { margin: 2px 6px 12px; padding: 11px 15px; border-left: 3px solid var(--green); border-radius: 0 10px 10px 0; background: #f4f7ef; }
+.tax-line-detail p { margin: 0; color: var(--ink); font-size: .8rem; line-height: 1.55; }
+.tax-line-official { margin: 8px 0 0 !important; color: var(--muted) !important; font-size: .72rem !important; font-style: italic; }
+.tax-line-sub-title { margin-top: 10px !important; color: var(--muted) !important; font-size: .66rem !important; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.tax-line-sub { margin: 6px 0 0; padding: 0; list-style: none; }
+.tax-line-sub li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 3px 0; }
+.tax-line-sub span { color: var(--muted); font-size: .76rem; }
+.tax-line-sub b { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .76rem; white-space: nowrap; }
+.tax-contrib { margin: 0; padding: 20px; border: 1px solid #cad3c9; border-radius: 16px; background: var(--card); }
 .tax-contrib:empty { display: none; }
-.tax-contrib .eyebrow { margin-bottom: 10px; }
-.tax-contrib h3 { margin: 0 0 10px; font-family: var(--font-display); font-size: clamp(1.3rem, 2.4vw, 1.8rem); letter-spacing: -.04em; line-height: 1.1; }
-.tax-contrib p:not(.eyebrow) { margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.6; }
-.tax-contrib p b { color: var(--ink); }
-.tax-contrib a { display: inline-block; margin-top: 12px; color: var(--green); font-weight: 800; font-size: .85rem; }
+.tax-contrib .eyebrow { margin-bottom: 8px; }
+.tax-contrib h3 { margin: 0 0 8px; font-family: var(--font-display); font-size: 1.2rem; letter-spacing: -.03em; line-height: 1.15; }
+.tax-contrib-intro { margin: 0; color: var(--muted); font-size: .82rem; line-height: 1.55; }
+.tax-contrib-cards { margin-top: 14px; display: grid; grid-template-columns: 1fr; gap: 10px; }
+.tax-contrib-cards > div { padding: 15px 17px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
+.tax-contrib-cards span { display: block; color: #78847d; font-size: .62rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+.tax-contrib-cards b { display: block; margin: 6px 0 4px; font-family: var(--font-display); font-size: clamp(1.25rem, 2.2vw, 1.7rem); letter-spacing: -.04em; }
+.tax-contrib-cards p { margin: 0; color: var(--muted); font-size: .78rem; line-height: 1.5; }
+.tax-contrib-note { margin: 16px 0 0; color: var(--muted); font-size: .78rem; line-height: 1.6; }
+.tax-contrib-note a { color: var(--green); font-weight: 800; }
+.tax-facts { margin: 40px 0 0; }
+.tax-facts:empty { display: none; }
+.tax-facts .eyebrow { margin-bottom: 16px; }
+.tax-facts-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.tax-facts-grid article { padding: 20px 22px; border: 1px solid #cad3c9; border-radius: 18px; background: var(--card); }
+.tax-facts-grid span { display: block; color: var(--green); font-size: .62rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.tax-facts-grid h4 { margin: 8px 0 6px; font-family: var(--font-display); font-size: clamp(1.05rem, 1.8vw, 1.35rem); letter-spacing: -.03em; line-height: 1.2; }
+.tax-facts-grid p { margin: 0; color: var(--muted); font-size: .8rem; line-height: 1.55; }
 .tax-boundary { max-width: 980px; margin: 26px 0 0; color: var(--muted); font-size: .78rem; line-height: 1.6; }
 .tax-boundary b { color: var(--ink); }
 .trend-section { padding: 0 max(32px, calc((100% - 1320px) / 2)) 110px; background: var(--paper); }
@@ -563,9 +601,10 @@ dialog h3 { margin-top: 30px; font-family: var(--font-display); }
   .hero-copy, .hero-intro { width: 100%; max-width: calc(100vw - 32px); overflow-wrap: break-word; }
   .accounts-section, .topics-section, .analysis-section, .catalog-section, .atlas-section, .coverage-section, .method-section, .connections-section { padding: 75px 16px; }
   .taxes-section { padding: 70px 16px; }
-  .tax-receipt-layout { grid-template-columns: 1fr; gap: 22px; }
+  .tax-receipt-layout { grid-template-columns: 1fr; grid-template-areas: "input" "scontrino" "contributi"; gap: 22px; }
   .tax-inputs { position: static; }
   .tax-receipt { padding: 22px 18px 14px; }
+  .tax-facts-grid { grid-template-columns: 1fr; }
   .accounts-section { padding-top: 16px; }
   .analysis-section { padding-top: 0; }
   .trend-section { padding: 0 16px 75px; }

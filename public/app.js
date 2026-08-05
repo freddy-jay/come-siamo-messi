@@ -27,6 +27,7 @@ const state = {
   pensionSelections: {},
   pensionCardYear: null,
   interestCardYear: null,
+  taxFocus: null,
   debtSceneId: "stock",
   debtSelections: {},
   historyMeasure: "netBalance",
@@ -170,6 +171,8 @@ const elements = {
   taxAmount: document.querySelector("#tax-amount"),
   taxNote: document.querySelector("#tax-note"),
   taxReceipt: document.querySelector("#tax-receipt"),
+  taxAverage: document.querySelector("#tax-average"),
+  taxFacts: document.querySelector("#tax-facts"),
   taxContrib: document.querySelector("#tax-contrib"),
   taxBoundary: document.querySelector("#tax-boundary"),
   homeAnomaliesLead: document.querySelector("#home-anomalies-lead"),
@@ -207,6 +210,19 @@ function normalizeSearch(value) {
 
 function escapeHtml(value = "") {
   return String(value).replace(/[&<>"]/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[character]);
+}
+
+// BDAP pubblica le etichette senza accenti: "Competitivita'", "mobilita'", "MONDOVI'".
+// Qui rimettiamo l'accento giusto — è lo stesso testo della fonte, scritto in italiano
+// corretto. Solo a, i, o, u: in italiano il loro accento non è ambiguo, mentre per la e
+// servirebbe scegliere fra è ed é (perché, né) e non possiamo indovinarlo.
+const VOWEL_ACCENTS = { a: "à", i: "ì", o: "ò", u: "ù", A: "À", I: "Ì", O: "Ò", U: "Ù" };
+function tidyLabel(value = "") {
+  return String(value).replace(/([aiouAIOU])'(?=$|[\s,.;:)\]])/g, (_, vowel) => VOWEL_ACCENTS[vowel]);
+}
+
+function escapeLabel(value = "") {
+  return escapeHtml(tidyLabel(value));
 }
 
 // Chiamata a ogni render, non solo al primo: se il punto selezionato è già visibile
@@ -366,7 +382,8 @@ function renderSummary() {
   `).join("");
 }
 
-function shortLabel(value, maximum = 31) {
+function shortLabel(rawValue, maximum = 31) {
+  const value = tidyLabel(rawValue);
   return value.length <= maximum ? value : `${value.slice(0, maximum - 1).trim()}…`;
 }
 
@@ -490,7 +507,7 @@ function renderSankey() {
       backgroundColor: "#0b3524", borderWidth: 0, textStyle: { color: "#ffffff", fontSize: 12 },
       formatter: params => {
         const meta = params.data?._meta;
-        return meta ? `${escapeHtml(meta.fullLabel ?? meta.label)}: ${formatBillions(meta.value)}` : "";
+        return meta ? `${escapeLabel(meta.fullLabel ?? meta.label)}: ${formatBillions(meta.value)}` : "";
       }
     },
     series: [{
@@ -685,9 +702,9 @@ function renderAccountDetail(id) {
 
   elements.detailCopy.innerHTML = `
     <p class="detail-kicker">${row.year} · rendiconto</p>
-    <h3>${escapeHtml(config.label)}</h3>
+    <h3>${escapeLabel(config.label)}</h3>
     <strong>${hasValue ? escapeHtml(formatBillions(value)) : "Dato non disponibile"}</strong>
-    <p>${escapeHtml(config.description)}</p>
+    <p>${escapeLabel(config.description)}</p>
     <div class="detail-change"><span>Serie disponibile dal ${firstRow.year}${state.valueMode === "real" ? " · rivalutato a oggi" : ""}</span><b>${hasValue ? `${escapeHtml(formatBillions(longChange, { signed: true }))} · ${escapeHtml(formatPercent(longChangePercent))}` : `Nessun dato per il ${row.year}`}</b></div>
     ${source ? `<a href="${escapeHtml(source.apiUrl)}" target="_blank" rel="noreferrer">Apri i dati MEF ↗</a>` : ""}
   `;
@@ -700,7 +717,7 @@ function renderAccountDetail(id) {
   elements.detailBreakdown.innerHTML = breakdownItems.length ? `
     <h4>${items.length ? `Dentro i ${formatBillions(value)}` : "Il confronto"}</h4>
     <ul>${breakdownItems.map(item => `
-      <li><div><span>${escapeHtml(item.label)}${item.inferred ? " <em>raccordo</em>" : ""}</span><b>${escapeHtml(formatBillions(item.value))}</b></div><i><span style="width:${Math.max(2, (Math.abs(item.value) / maximum) * 100)}%"></span></i></li>
+      <li><div><span>${escapeLabel(item.label)}${item.inferred ? " <em>raccordo</em>" : ""}</span><b>${escapeHtml(formatBillions(item.value))}</b></div><i><span style="width:${Math.max(2, (Math.abs(item.value) / maximum) * 100)}%"></span></i></li>
     `).join("")}</ul>
     ${items.length ? "<p>Voci del rendiconto, previsioni definitive di competenza.</p>" : ""}
   ` : "";
@@ -860,12 +877,109 @@ function stateMissions(row) {
     }
   }
   return [...missions.entries()]
-    .map(([key, value]) => ({ label: key.split("|")[1], value }))
+    .map(([key, value]) => ({ code: key.split("|")[0], label: key.split("|")[1], value }))
     .filter(item => item.value > 0)
     .sort((a, b) => b.value - a.value);
 }
 
+// I nomi ufficiali delle missioni sono scritti per la contabilità pubblica
+// ("Relazioni finanziarie con le autonomie territoriali"), non per chi legge lo
+// scontrino. Qui ognuna ha un nome in italiano corrente; il nome ufficiale resta
+// visibile quando si apre la voce, così la riga del rendiconto è sempre ritrovabile.
+const MISSION_LABELS = {
+  "001": "Presidenza, Parlamento e organi dello Stato",
+  "002": "Prefetture e uffici dello Stato sul territorio",
+  "003": "Soldi a Regioni e Comuni (dentro c’è la sanità)",
+  "004": "Unione europea, ambasciate e cooperazione",
+  "005": "Difesa e Forze armate",
+  "006": "Giustizia: tribunali e carceri",
+  "007": "Polizia e Carabinieri",
+  "008": "Vigili del fuoco e Protezione civile",
+  "009": "Agricoltura e pesca",
+  "010": "Energia",
+  "011": "Incentivi e sostegni alle imprese",
+  "012": "Regole e vigilanza sui mercati",
+  "013": "Treni, autobus e strade",
+  "014": "Opere pubbliche e infrastrutture",
+  "015": "Poste, editoria e banda larga",
+  "016": "Export e imprese italiane all’estero",
+  "017": "Ricerca e innovazione",
+  "018": "Ambiente e difesa del territorio",
+  "019": "Casa e riqualificazione delle città",
+  "020": "Sanità gestita direttamente dallo Stato",
+  "021": "Cultura, musei e spettacolo",
+  "022": "Scuola",
+  "023": "Università e diritto allo studio",
+  "024": "Assegno unico, povertà e disabilità",
+  "025": "Pensioni: i trasferimenti dello Stato all’INPS",
+  "026": "Lavoro: cassa integrazione e disoccupazione",
+  "027": "Immigrazione e accoglienza",
+  "028": "Fondi per il Sud e le aree in ritardo",
+  "029": "Fisco, rimborsi d’imposta e macchina finanziaria",
+  "030": "Giovani e sport",
+  "031": "Turismo",
+  "032": "Funzionamento dei ministeri",
+  "033": "Fondi ancora da assegnare",
+  "034": "Interessi sul debito pubblico"
+};
+
+// Esempi concreti per ogni missione di spesa: linguaggio quotidiano, dichiaratamente
+// indicativi (le missioni contengono centinaia di capitoli). Le chiavi sono i codici
+// missione del rendiconto.
+const MISSION_EXAMPLES = {
+  "001": "Il funzionamento delle istituzioni: Parlamento, Presidenza della Repubblica, Corte costituzionale, Presidenza del Consiglio.",
+  "002": "La presenza dello Stato sul territorio: prefetture e uffici territoriali del Governo.",
+  "003": "I soldi che lo Stato gira a Regioni e Comuni. Qui dentro c’è soprattutto il finanziamento della sanità regionale — ospedali, medici di famiglia, farmaci — più i fondi per i servizi dei Comuni.",
+  "004": "Il contributo dell’Italia al bilancio dell’Unione europea, le ambasciate e i consolati, la cooperazione allo sviluppo.",
+  "005": "Gli stipendi dei militari, i mezzi e le missioni delle Forze armate.",
+  "006": "Tribunali e processi: stipendi di giudici e personale, funzionamento delle carceri.",
+  "007": "Polizia e Carabinieri: stipendi, volanti, commissariati, sicurezza nelle città.",
+  "008": "Vigili del fuoco e Protezione civile: soccorsi, emergenze, terremoti e alluvioni.",
+  "009": "Sostegni all’agricoltura e alla pesca, controlli sulla qualità del cibo.",
+  "010": "Politiche per l’energia: sicurezza degli approvvigionamenti e transizione energetica.",
+  "011": "Incentivi alle imprese: crediti d’imposta, fondi di garanzia per i prestiti, sostegni a settori in crisi o strategici.",
+  "012": "La regolazione dei mercati: tutela dei consumatori e vigilanza sulla concorrenza.",
+  "013": "Treni, autobus e strade: i contratti con le ferrovie, il fondo per il trasporto pubblico locale, la sicurezza stradale.",
+  "014": "Opere pubbliche: cantieri di strade, dighe, edilizia pubblica e caserme.",
+  "015": "Poste e comunicazioni: contributi all’editoria, banda larga, servizi postali.",
+  "016": "Il sostegno alle esportazioni e alle imprese italiane all’estero.",
+  "017": "La ricerca: enti come il CNR, progetti scientifici e tecnologici.",
+  "018": "L’ambiente: parchi nazionali, difesa del suolo, lotta al dissesto idrogeologico.",
+  "019": "Le politiche per la casa e la riqualificazione delle città.",
+  "020": "La quota di sanità gestita direttamente dallo Stato: è piccola perché quasi tutta la sanità passa dai trasferimenti alle Regioni (vedi la prima voce dello scontrino).",
+  "021": "Musei, siti archeologici, biblioteche, cinema e spettacolo dal vivo.",
+  "022": "La scuola: gli stipendi di maestri e professori, il funzionamento degli istituti, il sostegno agli alunni con disabilità.",
+  "023": "L’università: il fondo di finanziamento degli atenei, le borse di studio, il diritto allo studio.",
+  "024": "I sostegni alle persone: assegno unico per i figli, misure contro la povertà come l’assegno di inclusione, sostegni per la disabilità e la non autosufficienza.",
+  "025": "I trasferimenti dello Stato all’INPS: coprono la parte di pensioni e assegni sociali che i contributi dei lavoratori non bastano a pagare.",
+  "026": "Il lavoro: cassa integrazione e NASpI (la disoccupazione), incentivi alle assunzioni, formazione.",
+  "027": "L’accoglienza dei migranti e la gestione delle domande di asilo.",
+  "028": "I fondi per ridurre il divario tra Nord e Sud: coesione territoriale e investimenti nelle aree in ritardo.",
+  "029": "La macchina fiscale e finanziaria dello Stato: Agenzia delle Entrate e riscossione, rimborsi d’imposta ai contribuenti, gestione delle partecipazioni pubbliche.",
+  "030": "Politiche per i giovani e per lo sport: impianti sportivi, servizio civile.",
+  "031": "La promozione del turismo.",
+  "032": "Il funzionamento quotidiano dei ministeri: personale amministrativo, sedi, acquisti.",
+  "033": "Accantonamenti ancora da distribuire: per esempio i fondi messi da parte per i rinnovi dei contratti pubblici, in attesa di essere assegnati ai ministeri.",
+  "034": "Gli interessi pagati a chi ha prestato soldi allo Stato comprando BTP, BOT e altri titoli.",
+  others: "Le voci più piccole del bilancio: agricoltura, energia, turismo, sport, casa, comunicazioni e altre ancora. Tocca le voci principali qui sopra per gli esempi."
+};
+
 const euroFormatter = new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+
+// Sottovoci di una missione: quanto passa da ciascuna categoria economica del
+// rendiconto (interventi, funzionamento, investimenti…). Dati BDAP, non stime.
+function missionBreakdown(row, missionCode) {
+  const parts = new Map();
+  for (const group of ["currentSpending", "capitalSpending"]) {
+    for (const [detailCode, items] of Object.entries(row.deepDetails?.[group] ?? {})) {
+      const value = items.filter(item => item.code === missionCode).reduce((sum, item) => sum + item.value, 0);
+      if (value <= 0) continue;
+      const label = (row.details?.[group] ?? []).find(item => item.code === detailCode)?.label ?? detailCode;
+      parts.set(label, (parts.get(label) ?? 0) + value);
+    }
+  }
+  return [...parts.entries()].map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value);
+}
 
 function renderTaxReceipt() {
   if (!elements.taxReceipt || !state.accounts) return;
@@ -876,11 +990,17 @@ function renderTaxReceipt() {
   const income = Math.max(0, Number(elements.taxIncome.value) || 0);
   if (elements.taxAmount.dataset.manual !== "1") elements.taxAmount.value = String(Math.round(estimateIrpef(income)));
   const amount = Math.max(0, Number(elements.taxAmount.value) || 0);
+  // Come nel sito che ha ispirato la pagina: lo Stato spende più di quanto incassa,
+  // quindi la spesa fatta "a tuo nome" è la tua IRPEF più una parte presa in prestito,
+  // nella stessa proporzione del rendiconto (spese finali / entrate finali).
+  const spendRatio = row.actual.finalRevenue > 0 ? row.actual.finalSpending / row.actual.finalRevenue : 1;
+  const spendShare = amount * spendRatio;
+  const borrowed = Math.max(0, spendShare - amount);
   const shown = missions.slice(0, 12);
   const rest = missions.slice(12);
   const lines = [
     ...shown,
-    ...(rest.length ? [{ label: `Tutte le altre voci (${rest.length})`, value: rest.reduce((sum, item) => sum + item.value, 0) }] : [])
+    ...(rest.length ? [{ code: "others", label: `Tutte le altre voci (${rest.length})`, value: rest.reduce((sum, item) => sum + item.value, 0) }] : [])
   ];
   const monthly = amount / 12;
   elements.taxNote.textContent = income > 0
@@ -888,30 +1008,96 @@ function renderTaxReceipt() {
     : "Scrivi un reddito, oppure direttamente l’IRPEF che paghi.";
   elements.taxReceipt.innerHTML = `
     <header>
-      <p>Scontrino fiscale · rendiconto ${row.year}</p>
-      <b>${euroFormatter.format(amount)}</b>
-      <small>la tua IRPEF in un anno, divisa come la spesa dello Stato</small>
+      <p>La spesa pubblica fatta a tuo nome · rendiconto ${row.year}</p>
+      <b>${euroFormatter.format(spendShare)}</b>
+      <small>${borrowed > 0
+        ? `la tua IRPEF (${euroFormatter.format(amount)}) più ${euroFormatter.format(borrowed)} presi in prestito: lo Stato ha speso ${formatBillions(row.actual.finalSpending)} incassandone ${formatBillions(row.actual.finalRevenue)}`
+        : "la tua IRPEF, divisa come la spesa dello Stato"} · tocca una voce per capire che cosa contiene</small>
     </header>
     <ul>${lines.map(item => {
       const share = item.value / total;
-      return `<li style="--share:${(share * 100).toFixed(2)}%">
-        <span>${escapeHtml(item.label)}</span>
-        <b>${euroFormatter.format(amount * share)}</b>
-        <small>${decimalFormatter.format(share * 100)}%</small>
+      const open = state.taxFocus === item.code;
+      return `<li style="--share:${(share * 100).toFixed(2)}%" class="${open ? "open" : ""}">
+        <button type="button" data-mission="${escapeHtml(item.code)}" aria-expanded="${open}">
+          <span>${escapeLabel(MISSION_LABELS[item.code] ?? item.label)}</span>
+          <b>${euroFormatter.format(spendShare * share)}</b>
+          <small>${decimalFormatter.format(share * 100)}%</small>
+        </button>
+        ${open ? (() => {
+          const parts = item.code === "others" ? [] : missionBreakdown(row, item.code);
+          const subList = parts.length > 1 ? `<p class="tax-line-sub-title">Com’è composta nel rendiconto:</p><ul class="tax-line-sub">${parts.slice(0, 5).map(part => `<li><span>${escapeLabel(part.label)}</span><b>${euroFormatter.format(spendShare * part.value / total)}</b></li>`).join("")}</ul>` : "";
+          // Il nome che il rendiconto usa davvero: senza, la riga riscritta in italiano
+          // corrente non sarebbe più ritrovabile nella fonte.
+          const official = MISSION_LABELS[item.code] ? `<p class="tax-line-official">Nel rendiconto: “${escapeLabel(item.label)}”</p>` : "";
+          return `<div class="tax-line-detail"><p>${escapeHtml(MISSION_EXAMPLES[item.code] ?? "Una delle voci più specifiche del bilancio: la trovi per esteso nel rendiconto, dal catalogo dei dati.")}</p>${official}${subList}</div>`;
+        })() : ""}
       </li>`;
     }).join("")}</ul>
   `;
-  elements.taxBoundary.innerHTML = `<b>Come leggerlo.</b> La stima usa i tre scaglioni IRPEF (23% fino a 28.000 €, 35% fino a 50.000 €, 43% oltre) senza detrazioni, addizionali né bonus: la tua imposta reale può essere diversa. La ripartizione segue le proporzioni delle missioni di spesa del rendiconto ${row.year} pubblicato dal MEF: è un esercizio illustrativo, perché l’IRPEF finanzia il bilancio insieme a tutte le altre entrate. Una sorpresa frequente: la sanità qui appare piccola perché lo Stato la finanzia soprattutto con i trasferimenti alle Regioni, dentro “Relazioni finanziarie con le autonomie territoriali”.`;
+  if (elements.taxFacts) {
+    // Equivalenze concrete calcolate solo dai dati del rendiconto già caricati.
+    const secondsPerYear = 365 * 24 * 3600;
+    // Gli interessi vengono presi dalla missione "Debito pubblico", la stessa riga che
+    // compare nello scontrino: usare qui l'aggregato "Spese per interessi" darebbe due
+    // numeri diversi per la stessa cosa nella stessa pagina.
+    const interest = missions.find(item => item.code === "034")?.value ?? row.actual.interestSpending;
+    const spendPerSecond = row.actual.finalSpending / secondsPerYear;
+    const userInterest = spendShare * (interest / total);
+    const burnSeconds = spendShare / spendPerSecond;
+    elements.taxFacts.innerHTML = amount > 0 ? `
+      <p class="eyebrow"><span></span> Lo sapevi?</p>
+      <div class="tax-facts-grid">
+        <article>
+          <span>Interessi sul debito</span>
+          <h4>${escapeHtml(euroFormatter.format(userInterest))} non comprano niente</h4>
+          <p>Lo Stato paga ${escapeHtml(formatBillions(interest))} l’anno di interessi sul debito: circa ${escapeHtml(numberFormatter.format(Math.round(interest / secondsPerYear)))} € al secondo. Questa parte della tua quota non paga strade, scuole o stipendi: salda i prestiti già fatti.</p>
+        </article>
+        <article>
+          <span>Velocità della spesa</span>
+          <h4>Il tuo versamento dura ${escapeHtml(decimalFormatter.format(burnSeconds))} secondi</h4>
+          <p>Lo Stato spende circa ${escapeHtml(numberFormatter.format(Math.round(spendPerSecond)))} € al secondo: l’intera spesa fatta a tuo nome (${escapeHtml(euroFormatter.format(spendShare))}) si esaurisce in ${escapeHtml(decimalFormatter.format(burnSeconds))} secondi.</p>
+        </article>
+        <article>
+          <span>Giorno per giorno</span>
+          <h4>${escapeHtml(euroFormatter.format(spendShare / 365))} al giorno</h4>
+          <p>Spalmata sull’anno, la spesa pubblica a tuo nome vale ${escapeHtml(euroFormatter.format(spendShare / 365))} al giorno, circa ${escapeHtml(euroFormatter.format(spendShare / 12))} al mese.</p>
+        </article>
+        <article>
+          <span>Dov’è la sanità?</span>
+          <h4>La sanità non ha una riga sua</h4>
+          <p>Ospedali, medici di famiglia e farmaci non compaiono come voce a sé: lo Stato finanzia la sanità girando i soldi alle Regioni, quindi stanno quasi tutti dentro la prima riga dello scontrino. La riga “Sanità gestita direttamente dallo Stato” è piccola per questo, non perché la sanità costi poco.</p>
+        </article>
+      </div>` : "";
+  }
+  elements.taxBoundary.innerHTML = `<b>Come leggerlo.</b> La stima usa i tre scaglioni IRPEF (23% fino a 28.000 €, 35% fino a 50.000 €, 43% oltre) senza detrazioni, addizionali né bonus: la tua imposta reale può essere diversa, e il “reddito medio” del pulsante è il reddito imponibile medio dichiarato ai fini IRPEF, arrotondato. Lo scontrino ripartisce la spesa fatta a tuo nome — la tua IRPEF più la parte presa in prestito, nella proporzione del rendiconto ${row.year} pubblicato dal MEF — ed è un esercizio illustrativo, perché l’IRPEF finanzia il bilancio insieme a tutte le altre entrate. I nomi delle voci sono riscritti in italiano corrente: quello ufficiale del rendiconto compare quando apri la riga.`;
   if (elements.taxContrib) {
     // I contributi previdenziali non passano dal bilancio dello Stato ripartito qui
-    // sopra: vanno al sistema pensionistico. Vanno mostrati, ma su un binario separato.
+    // sopra: vanno al sistema pensionistico. Tre carte separate rendono visibile
+    // il doppio binario, che a parole restava confuso.
     const workerShare = income * 0.0919;
     const employerShare = income * 0.2381;
     elements.taxContrib.innerHTML = income > 0 ? `
       <p class="eyebrow"><span></span> E la pensione?</p>
-      <h3>I contributi viaggiano su un altro binario.</h3>
-      <p>Oltre all’IRPEF, da un reddito da lavoro dipendente di ${escapeHtml(euroFormatter.format(income))} escono circa <b>${escapeHtml(euroFormatter.format(workerShare))}</b> l’anno di contributi previdenziali a tuo carico (il 9,19%), e il datore di lavoro ne versa altri <b>${escapeHtml(euroFormatter.format(employerShare))}</b> (il 23,81%). Questi soldi non entrano nello scontrino qui sopra: non finanziano il bilancio dello Stato, ma il sistema pensionistico, cioè le pensioni di chi è in pensione oggi. Stima valida per il lavoro dipendente; artigiani, commercianti e autonomi hanno aliquote diverse.</p>
-      <a href="/pensioni.html">Come funziona il sistema pensionistico →</a>
+      <h3>Dal tuo lavoro escono due prelievi diversi.</h3>
+      <p class="tax-contrib-intro">Lo scontrino qui sopra riguarda solo l’IRPEF. I contributi previdenziali sono un’altra cosa: non vanno allo Stato ma all’INPS, e pagano le pensioni di chi è in pensione oggi, costruendo intanto il tuo diritto alla pensione di domani.</p>
+      <div class="tax-contrib-cards">
+        <div>
+          <span>IRPEF</span>
+          <b>${escapeHtml(euroFormatter.format(amount))}</b>
+          <p>va allo Stato e finanzia le voci dello scontrino qui sopra.</p>
+        </div>
+        <div>
+          <span>Contributi · tua quota (9,19%)</span>
+          <b>${escapeHtml(euroFormatter.format(workerShare))}</b>
+          <p>trattenuti in busta paga e versati all’INPS a tuo nome.</p>
+        </div>
+        <div>
+          <span>Contributi · quota del datore (23,81%)</span>
+          <b>${escapeHtml(euroFormatter.format(employerShare))}</b>
+          <p>li versa il datore di lavoro all’INPS, in aggiunta al tuo lordo.</p>
+        </div>
+      </div>
+      <p class="tax-contrib-note">Stima per il lavoro dipendente su ${escapeHtml(euroFormatter.format(income))} di reddito; artigiani, commercianti e autonomi hanno aliquote diverse. <a href="/pensioni.html">Come funziona il sistema pensionistico →</a></p>
     ` : "";
   }
 }
@@ -1174,14 +1360,14 @@ function renderDrivers(row, previous) {
   elements.driverSummary.innerHTML = `
     <div><span>${row.year}, rendiconto</span><b>${escapeHtml(formatBillions(total))}</b><small>${escapeHtml(config.label.toLocaleLowerCase("it"))}</small></div>
     <div><span>Rispetto al ${previous.year}</span><b>${escapeHtml(formatBillions(totalDelta, { signed: true }))}</b><small>${escapeHtml(formatPercent(changePercent(total, previousTotal)))}</small></div>
-    <div><span>Impatto maggiore</span><b>${escapeHtml(formatBillions(largest.delta, { signed: true }))}</b><small>${escapeHtml(largest.label)}</small></div>
+    <div><span>Impatto maggiore</span><b>${escapeHtml(formatBillions(largest.delta, { signed: true }))}</b><small>${escapeLabel(largest.label)}</small></div>
   `;
   elements.driverList.innerHTML = displayedDrivers.map(item => {
     const percent = changePercent(item.currentValue, item.previousValue);
     const width = Math.max(1.5, (Math.abs(item.delta) / maximum) * 49.5);
     return `
-      <li title="${escapeHtml(item.label)}">
-        <div class="driver-row"><span>${escapeHtml(item.label)}</span><b>${escapeHtml(formatBillions(item.delta, { signed: true }))}</b><small>${Number.isFinite(percent) ? `${escapeHtml(formatPercent(percent))} sulla voce` : "base precedente non confrontabile"}</small></div>
+      <li title="${escapeLabel(item.label)}">
+        <div class="driver-row"><span>${escapeLabel(item.label)}</span><b>${escapeHtml(formatBillions(item.delta, { signed: true }))}</b><small>${Number.isFinite(percent) ? `${escapeHtml(formatPercent(percent))} sulla voce` : "base precedente non confrontabile"}</small></div>
         <div class="driver-track" aria-hidden="true"><i class="${item.delta >= 0 ? "positive" : "negative"}" style="width:${width}%"></i></div>
       </li>`;
   }).join("");
@@ -1301,14 +1487,14 @@ function formatCompactMoney(value, { signed = false } = {}) {
 }
 
 function metric(label, value, note = "") {
-  return `<div><span>${escapeHtml(label)}</span><b>${escapeHtml(value)}</b>${note ? `<small>${escapeHtml(note)}</small>` : ""}</div>`;
+  return `<div><span>${escapeLabel(label)}</span><b>${escapeLabel(value)}</b>${note ? `<small>${escapeLabel(note)}</small>` : ""}</div>`;
 }
 
 function controlSelect(key, label, options, selected) {
   return `<label><span>${escapeHtml(label)}</span><select data-control="${escapeHtml(key)}">${options.map(option => {
     const value = typeof option === "object" ? option.value : option;
     const text = typeof option === "object" ? option.label : option;
-    return `<option value="${escapeHtml(value)}"${String(value) === String(selected) ? " selected" : ""}>${escapeHtml(text)}</option>`;
+    return `<option value="${escapeHtml(value)}"${String(value) === String(selected) ? " selected" : ""}>${escapeLabel(text)}</option>`;
   }).join("")}</select></label>`;
 }
 
@@ -1338,7 +1524,7 @@ function flowMarkup(steps) {
 const STACK_COLORS = ["#164f36", "#558c78", "#b9dfe4"];
 
 function stackedBarStage(items, total, selected, key = "focus") {
-  return `<div class="stack-board"><div class="stack-total"><b>${escapeHtml(formatCompactMoney(total))}</b><span>tocca un colore per aprirlo</span></div><div class="stage-echart stack-echart" role="img" aria-label="Composizione per voce"></div><div class="stack-legend">${items.map(item => `<button type="button" class="${item.key === selected ? "selected" : ""}" data-stage-key="${key}" data-stage-value="${escapeHtml(item.key)}">${escapeHtml(item.short ?? item.label)}</button>`).join("")}</div></div>`;
+  return `<div class="stack-board"><div class="stack-total"><b>${escapeHtml(formatCompactMoney(total))}</b><span>tocca un colore per aprirlo</span></div><div class="stage-echart stack-echart" role="img" aria-label="Composizione per voce"></div><div class="stack-legend">${items.map(item => `<button type="button" class="${item.key === selected ? "selected" : ""}" data-stage-key="${key}" data-stage-value="${escapeHtml(item.key)}">${escapeLabel(item.short ?? item.label)}</button>`).join("")}</div></div>`;
 }
 
 function mountStackedBar(stage, items, selectedKey, onSelectKey) {
@@ -1356,7 +1542,7 @@ function mountStackedBar(stage, items, selectedKey, onSelectKey) {
     yAxis: { type: "category", show: false, data: [""] },
     tooltip: {
       trigger: "item", confine: true,
-      formatter: params => { const item = items[params.seriesIndex]; return `${escapeHtml(item.short ?? item.label)}: ${formatCompactMoney(item.value)} · ${decimalFormatter.format(item.value / total * 100)}%`; },
+      formatter: params => { const item = items[params.seriesIndex]; return `${escapeLabel(item.short ?? item.label)}: ${formatCompactMoney(item.value)} · ${decimalFormatter.format(item.value / total * 100)}%`; },
       backgroundColor: "#0b3524", borderWidth: 0, textStyle: { color: "#ffffff", fontSize: 12 }
     },
     series: items.map((item, index) => {
@@ -1552,7 +1738,7 @@ function renderAnomaliesExplorer() {
   const maximum = Math.max(...items.map(item => item.attention), 1);
   const bubbleMarkup = item => {
     const size = 95 + item.attention / maximum * 75;
-    return `<button type="button" class="data-bubble ${item.delta >= 0 ? "up" : "down"}${item.key === focus?.key ? " selected" : ""}" style="--size:${size}px" data-stage-key="focus" data-stage-value="${escapeHtml(item.key)}"><b>${escapeHtml(formatCompactMoney(item.delta, { signed: true }))}</b><span>${escapeHtml(item.label)}</span></button>`;
+    return `<button type="button" class="data-bubble ${item.delta >= 0 ? "up" : "down"}${item.key === focus?.key ? " selected" : ""}" style="--size:${size}px" data-stage-key="focus" data-stage-value="${escapeHtml(item.key)}"><b>${escapeHtml(formatCompactMoney(item.delta, { signed: true }))}</b><span>${escapeLabel(item.label)}</span></button>`;
   };
   const increases = items.filter(item => item.delta >= 0);
   const decreases = items.filter(item => item.delta < 0);
@@ -2480,8 +2666,8 @@ function familyCard(family) {
         <span class="content-badge">${escapeHtml(family.contentType)}</span>
         <span class="edition-count">${numberFormatter.format(family.datasetCount)} pubblicazioni</span>
       </div>
-      <h3>${escapeHtml(family.title)}</h3>
-      <p>${escapeHtml(family.description || "Descrizione non disponibile nei metadati.")}</p>
+      <h3>${escapeLabel(family.title)}</h3>
+      <p>${escapeLabel(family.description || "Descrizione non disponibile nei metadati.")}</p>
       <div class="dataset-facts">
         <span><b>Periodo catalogo</b>${escapeHtml(String(period || "—"))}</span>
         <span><b>Formato</b>${escapeHtml(family.formats.join(", ") || "—")}</span>
@@ -2501,8 +2687,8 @@ function datasetCard(dataset) {
         <span class="content-badge">${escapeHtml(dataset.contentType)}</span>
         <time datetime="${escapeHtml(dataset.updated ?? "")}">${escapeHtml(formatDate(dataset.updated))}</time>
       </div>
-      <h3>${escapeHtml(dataset.title)}</h3>
-      <p>${escapeHtml(dataset.description || "Descrizione non disponibile nei metadati.")}</p>
+      <h3>${escapeLabel(dataset.title)}</h3>
+      <p>${escapeLabel(dataset.description || "Descrizione non disponibile nei metadati.")}</p>
       <div class="dataset-facts">
         <span><b>Periodo</b>${escapeHtml(String(period))}</span>
         <span><b>Formato</b>${escapeHtml(formats.join(", ") || "—")}</span>
@@ -2541,9 +2727,9 @@ function openDataset(id) {
   const yearLabel = dataset.temporal.years.length ? dataset.temporal.years.join(", ") : "Non esplicitato";
   elements.dialogContent.innerHTML = `
     <p class="dialog-theme">${escapeHtml(dataset.theme)}</p>
-    <h2>${escapeHtml(dataset.title)}</h2>
+    <h2>${escapeLabel(dataset.title)}</h2>
     ${dataset.code ? `<p class="dataset-code">${escapeHtml(dataset.code)}</p>` : ""}
-    <p class="dialog-description">${escapeHtml(dataset.description || "Descrizione non disponibile nei metadati MEF.")}</p>
+    <p class="dialog-description">${escapeLabel(dataset.description || "Descrizione non disponibile nei metadati MEF.")}</p>
     <div class="dialog-facts">
       <div><span>Contenuto <i>inferenza</i></span><b>${escapeHtml(dataset.contentType)}</b></div>
       <div><span>Copertura <i>inferenza</i></span><b>${escapeHtml(dataset.temporal.cadence)}</b></div>
@@ -2566,8 +2752,8 @@ function openFamily(id) {
   const period = family.yearStart ? `${family.yearStart}${family.yearEnd !== family.yearStart ? `–${family.yearEnd}` : ""}` : "Non espresso nei titoli";
   elements.dialogContent.innerHTML = `
     <p class="dialog-theme">${escapeHtml(family.theme)} · Famiglia di prodotto</p>
-    <h2>${escapeHtml(family.title)}</h2>
-    <p class="dialog-description">${escapeHtml(family.description || "Descrizione non disponibile nei metadati MEF.")}</p>
+    <h2>${escapeLabel(family.title)}</h2>
+    <p class="dialog-description">${escapeLabel(family.description || "Descrizione non disponibile nei metadati MEF.")}</p>
     <div class="dialog-facts">
       <div><span>Pubblicazioni collegate</span><b>${numberFormatter.format(family.datasetCount)}</b></div>
       <div><span>Periodo nei titoli</span><b>${escapeHtml(period)}</b></div>
@@ -2576,7 +2762,7 @@ function openFamily(id) {
     </div>
     <h3>Pubblicazioni più recenti</h3>
     <ul class="edition-list">${members.slice(0, 8).map(member => `
-      <li><button type="button" data-dialog-dataset="${escapeHtml(member.id)}"><span>${escapeHtml(member.title)}</span><small>${escapeHtml(formatDate(member.updated))} ↗</small></button></li>
+      <li><button type="button" data-dialog-dataset="${escapeHtml(member.id)}"><span>${escapeLabel(member.title)}</span><small>${escapeHtml(formatDate(member.updated))} ↗</small></button></li>
     `).join("")}</ul>
     ${members.length > 8 ? `<p class="edition-note">Altre ${numberFormatter.format(members.length - 8)} pubblicazioni della stessa famiglia sono ricercabili nel catalogo.</p>` : ""}
     <a class="api-link" href="${escapeHtml(representative.apiUrl)}" target="_blank" rel="noreferrer">Apri un record rappresentativo nell’API BDAP ↗</a>
@@ -2717,6 +2903,17 @@ function bindEvents() {
     });
     elements.taxAmount.addEventListener("input", () => {
       elements.taxAmount.dataset.manual = "1";
+      renderTaxReceipt();
+    });
+    elements.taxReceipt.addEventListener("click", event => {
+      const line = event.target.closest("[data-mission]");
+      if (!line) return;
+      state.taxFocus = state.taxFocus === line.dataset.mission ? null : line.dataset.mission;
+      renderTaxReceipt();
+    });
+    elements.taxAverage?.addEventListener("click", () => {
+      elements.taxIncome.value = "23000";
+      elements.taxAmount.dataset.manual = "0";
       renderTaxReceipt();
     });
   }
