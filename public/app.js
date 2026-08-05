@@ -165,55 +165,6 @@ function scrollChartToLatest(container) {
   });
 }
 
-const CHART_MARKER_SELECTOR = "[data-stage-key], [data-analysis-year], [data-history-year]";
-
-// Trascinare sopra un grafico sposta la selezione al punto più vicino, come in un'app di
-// borsa: più preciso del tocco su un pallino da 3px, specie su schermi piccoli. Il gesto parte
-// solo da un pointerdown su un marcatore (non sullo sfondo), così non ruba lo swipe di
-// scorrimento orizzontale del contenitore quando l'utente vuole solo scorrere il grafico.
-function bindChartScrub(container) {
-  if (!container) return;
-  let lastMarker = null;
-  const selectNearest = clientX => {
-    let nearest = null;
-    let nearestDistance = Infinity;
-    for (const marker of container.querySelectorAll(CHART_MARKER_SELECTOR)) {
-      if (!(marker instanceof SVGElement)) continue;
-      const box = marker.getBoundingClientRect();
-      const distance = Math.abs(box.left + box.width / 2 - clientX);
-      if (distance < nearestDistance) {
-        nearestDistance = distance;
-        nearest = marker;
-      }
-    }
-    if (nearest && nearest !== lastMarker) {
-      lastMarker = nearest;
-      nearest.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
-    }
-  };
-  const handleMove = event => {
-    event.preventDefault();
-    selectNearest(event.clientX);
-  };
-  const stop = () => {
-    document.removeEventListener("pointermove", handleMove);
-    document.removeEventListener("pointerup", stop);
-    document.removeEventListener("pointercancel", stop);
-    lastMarker = null;
-  };
-  container.addEventListener("pointerdown", event => {
-    const origin = event.target.closest(CHART_MARKER_SELECTOR);
-    // Lo scrub "seleziona il più vicino in orizzontale" ha senso solo sui punti dei grafici
-    // temporali in SVG. I marcatori HTML (bolle, tasselli) sono bottoni veri e propri:
-    // qui il più vicino in orizzontale può essere un elemento diverso da quello toccato.
-    if (!origin || !(origin instanceof SVGElement)) return;
-    selectNearest(event.clientX);
-    document.addEventListener("pointermove", handleMove, { passive: false });
-    document.addEventListener("pointerup", stop);
-    document.addEventListener("pointercancel", stop);
-  });
-}
-
 function formatDate(value) {
   if (!value) return "Non dichiarata";
   const date = new Date(value);
@@ -629,21 +580,16 @@ function accountSeriesValue(config, row) {
   return Number.isFinite(value) ? value : null;
 }
 
-function detailChartMarkup(config) {
+function renderDetailChart(config) {
   const points = state.displaySeries.map(item => {
     const value = accountSeriesValue(config, item);
     return { year: item.year, value: Number.isFinite(value) ? value : null, flag: null };
   });
-  return lineChartMarkup(points, state.accountYear, {
-    title: config.label,
-    titleId: "detail-chart-title",
-    formatValue: value => decimalFormatter.format(value / 1_000_000_000),
-    gridFormat: value => String(Math.round(value / 1_000_000_000)),
-    theme: "detail",
-    interactive: false,
-    allowNegative: true,
-    paddingRatio: 0.08,
-    paddingFloor: 1_000_000_000
+  renderEchartsTimeLine(elements.detailChart, points, state.accountYear, {
+    formatValue: formatBillions,
+    shortFormat: value => `${decimalFormatter.format(value / 1_000_000_000)} mld`,
+    zeroBased: false,
+    ariaTitle: `Andamento di ${config.label}`
   });
 }
 
@@ -682,8 +628,7 @@ function renderAccountDetail(id) {
   `;
   elements.detailClose.textContent = state.accountChild ? "←" : "×";
   elements.detailClose.setAttribute("aria-label", state.accountChild ? "Torna al livello precedente" : "Chiudi approfondimento");
-  sizeChartSvg(elements.detailChart, detailChartMarkup(config));
-  scrollChartToLatest(elements.detailChart.closest(".detail-history"));
+  renderDetailChart(config);
   elements.detailChartSummary.textContent = hasValue
     ? `${config.label}: ${formatBillions(firstValue)} nel ${firstRow.year} e ${formatBillions(value)} nel ${row.year}, una variazione di ${formatBillions(longChange, { signed: true })}.`
     : `${config.label}: serie disponibile dal ${firstRow.year}; dato non disponibile per il ${row.year}.`;
@@ -714,7 +659,8 @@ function openAccountDetail(id, childCode = null, leafCode = null) {
   if (state.accountLeaf) url.searchParams.set("leaf", state.accountLeaf);
   else url.searchParams.delete("leaf");
   window.history.replaceState(null, "", url);
-  requestAnimationFrame(() => elements.sankeyDetail.scrollIntoView({ behavior: "smooth", block: "nearest" }));
+  // Niente scroll automatico verso il dettaglio: la vista resta sul sankey,
+  // il pannello che si apre subito sotto si nota da solo.
 }
 
 function closeAccountDetail() {
@@ -735,31 +681,24 @@ function closeAccountDetail() {
   window.history.replaceState(null, "", url);
 }
 
-const HISTORY_AREA_GRADIENT = `<defs><linearGradient id="history-area-gradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9f06a" stop-opacity=".28"></stop><stop offset="1" stop-color="#c9f06a" stop-opacity="0"></stop></linearGradient></defs>`;
-
 function renderHistory() {
   const measure = state.accounts.measures.find(item => item.id === state.historyMeasure);
   const series = state.displaySeries;
   if (!measure || !series.length) return;
   const points = series.map(item => ({ year: item.year, value: item.actual[measure.id], flag: null }));
-  const chart = lineChartMarkup(points, state.accountYear, {
-    title: measure.label.it,
-    titleId: "history-title",
-    formatValue: value => decimalFormatter.format(value / 1_000_000_000),
-    gridFormat: value => String(Math.round(value / 1_000_000_000)),
-    theme: "history",
-    height: 330,
-    allowNegative: true,
-    showArea: true,
-    showZero: true,
-    paddingRatio: 0.08,
-    paddingFloor: 1_000_000_000,
-    markerAttrs: year => `data-history-year="${year}"`
+  renderEchartsTimeLine(elements.historyChart, points, state.accountYear, {
+    formatValue: formatBillions,
+    shortFormat: value => `${decimalFormatter.format(value / 1_000_000_000)} mld`,
+    zeroBased: false,
+    dark: true,
+    ariaTitle: `${measure.label.it}: andamento dal ${series[0].year} al ${series.at(-1).year}`,
+    onSelectYear: year => {
+      state.accountYear = year;
+      elements.accountYear.value = String(year);
+      renderSankey();
+      renderHistory();
+    }
   });
-  elements.historyChart.setAttribute("viewBox", `0 0 ${chart.width} ${chart.height}`);
-  elements.historyChart.style.setProperty("--chart-width", `${chart.width}px`);
-  elements.historyChart.innerHTML = HISTORY_AREA_GRADIENT + chart.markup;
-  scrollChartToLatest(elements.historyChart.closest(".history-visual"));
   elements.historyExplanation.textContent = `${measure.description.it} Tocca un punto per cambiare anno.${state.valueMode === "real" ? ` Serie in euro ${state.inflationBaseYear}, corretta per l’inflazione.` : ""}`;
   elements.historySummary.textContent = `${measure.label.it}: ${formatBillions(series[0].actual[measure.id])} nel ${series[0].year} e ${formatBillions(series.at(-1).actual[measure.id])} nel ${series.at(-1).year}.`;
 
@@ -828,117 +767,6 @@ function missionValue(row, missionCode) {
     .reduce((sum, item) => sum + item.value, 0), 0);
 }
 
-const LINE_CHART_THEMES = {
-  detail: { line: "detail-line", area: "detail-area", zero: "detail-zero", dot: "detail-dot", dotRadius: [6, 3], hit: "analysis-hit", point: "analysis-time-point", grid: "detail-grid", axis: "detail-axis-label", value: "detail-value-label" },
-  analysis: { line: "analysis-line", area: "analysis-area", zero: "analysis-zero", dot: "analysis-dot", dotRadius: [7, 3.5], hit: "analysis-hit", point: "analysis-time-point", grid: "analysis-grid", axis: "analysis-axis", value: null },
-  history: { line: "history-line", area: "history-area", zero: "history-zero", dot: "history-point", dotRadius: [6, 3], hit: "history-hit", point: "history-time-point", grid: "history-grid", axis: "history-axis-label", value: "history-value-label" }
-};
-
-// Larghezza dinamica: ogni punto ha bisogno di ~26px per restare toccabile (il bersaglio di
-// tocco .analysis-hit è r=14, cioè 28px di diametro) — una serie di 30+ anni compressa in una
-// larghezza fissa produceva punti sovrapposti e testo illeggibile su mobile.
-function lineChartMarkup(points, selectedYear, options) {
-  const {
-    title, titleId, formatValue, gridFormat = formatValue, height = 260, theme = "detail",
-    interactive = true, showArea = false, showZero = false, zeroBased = false, allowNegative = false,
-    paddingRatio = 0.08, paddingMaxRatio = 0, paddingFloor = 0, yearBubble = false,
-    breakLabel = ", interruzione di serie segnalata",
-    markerAttrs = year => `data-stage-key="focus" data-stage-value="${year}"`
-  } = options;
-  const style = LINE_CHART_THEMES[theme];
-  const width = Math.max(560, 70 + points.length * 26);
-  const margin = { top: 24, right: 18, bottom: 37, left: 60 };
-
-  if (!points.some(item => Number.isFinite(item.value))) {
-    return { width, height, markup: `<title id="${titleId}">${escapeHtml(title)}: dati non disponibili</title><text class="${style.axis}" x="${width / 2}" y="${height / 2}" text-anchor="middle">Dati non disponibili</text>` };
-  }
-
-  const plotWidth = width - margin.left - margin.right;
-  const plotHeight = height - margin.top - margin.bottom;
-  const finiteValues = points.map(item => item.value).filter(Number.isFinite);
-  const rawMinimum = Math.min(...finiteValues);
-  const rawMaximum = Math.max(...finiteValues);
-  let minimum, maximum;
-  if (zeroBased) {
-    minimum = 0;
-    maximum = rawMaximum * 1.08;
-  } else {
-    const padding = Math.max((rawMaximum - rawMinimum) * paddingRatio, rawMaximum * paddingMaxRatio, paddingFloor);
-    minimum = allowNegative ? (rawMinimum < 0 ? rawMinimum - padding : 0) : Math.max(0, rawMinimum - padding);
-    maximum = rawMaximum > 0 ? rawMaximum + padding : (allowNegative ? 0 : Math.max(padding, 1));
-  }
-  const range = Math.max(maximum - minimum, 1e-9);
-  const x = index => margin.left + (index / Math.max(points.length - 1, 1)) * plotWidth;
-  const y = value => margin.top + ((maximum - value) / range) * plotHeight;
-  const zeroY = y(0);
-
-  const availableIndexed = points.map((item, index) => ({ ...item, index })).filter(item => Number.isFinite(item.value));
-  const linePoints = availableIndexed.map(item => `${x(item.index)},${y(item.value)}`).join(" ");
-  const firstAvailable = availableIndexed[0];
-  const lastAvailable = availableIndexed.at(-1);
-
-  const area = showArea
-    ? `<path class="${style.area}" d="M ${x(firstAvailable.index)} ${zeroY} L ${linePoints.replaceAll(" ", " L ")} L ${x(lastAvailable.index)} ${zeroY} Z"></path>`
-    : "";
-  const zeroLine = showZero
-    ? `<line class="${style.zero}" x1="${margin.left}" y1="${zeroY}" x2="${width - margin.right}" y2="${zeroY}"></line><text class="${style.axis}" x="${margin.left - 8}" y="${zeroY + 4}" text-anchor="end">0</text>`
-    : "";
-  const gridSteps = zeroBased ? [0, 1, 2] : [0, 1, 2, 3];
-  const gridLines = gridSteps.map(index => {
-    const value = maximum - (index / 3) * range;
-    const position = y(value);
-    return `<line class="${style.grid}" x1="${margin.left}" y1="${position}" x2="${width - margin.right}" y2="${position}"></line><text class="${style.axis}" x="${margin.left - 8}" y="${position + 4}" text-anchor="end">${escapeHtml(gridFormat(value))}</text>`;
-  }).join("");
-  const yearLabels = points.map((item, index) => (index === firstAvailable.index || index === lastAvailable.index || (item.year % 5 === 0 && Number.isFinite(item.value)))
-    ? `<text class="${style.axis}" x="${x(index)}" y="${height - 10}" text-anchor="middle">${item.year}</text>`
-    : "").join("");
-  const breakMarks = points.map((item, index) => item.flag
-    ? `<line class="households-break" x1="${x(index)}" y1="${margin.top}" x2="${x(index)}" y2="${margin.top + plotHeight}"></line>`
-    : "").join("");
-
-  const selectedIndex = points.findIndex(item => item.year === selectedYear);
-  const selectedEntry = selectedIndex >= 0 && Number.isFinite(points[selectedIndex].value)
-    ? { ...points[selectedIndex], index: selectedIndex }
-    : lastAvailable;
-
-  const markers = interactive
-    ? points.map((item, index) => {
-        if (!Number.isFinite(item.value)) return "";
-        const isSelected = index === selectedEntry.index;
-        const [selectedRadius, normalRadius] = style.dotRadius;
-        const bubble = yearBubble && isSelected ? (() => {
-          const labelX = Math.max(32 + margin.left - 18, Math.min(width - 32, x(index)));
-          const bubbleX = labelX - 29;
-          const bubbleY = Math.max(2, y(item.value) - 32);
-          return `<rect class="analysis-year-bubble" x="${bubbleX}" y="${bubbleY}" width="58" height="23" rx="11.5"></rect><text class="analysis-year-label" x="${labelX}" y="${bubbleY + 16}" text-anchor="middle">${item.year}</text>`;
-        })() : "";
-        return `<g class="${style.point}${isSelected ? " selected" : ""}" role="button" tabindex="0" ${markerAttrs(item.year)} aria-label="${item.year}: ${escapeHtml(formatValue(item.value))}${item.flag ? breakLabel : ""}">
-          <circle class="${style.hit}" cx="${x(index)}" cy="${y(item.value)}" r="14"></circle>
-          <circle class="${style.dot}" cx="${x(index)}" cy="${y(item.value)}" r="${isSelected ? selectedRadius : normalRadius}"></circle>
-          <title>${item.year}: ${escapeHtml(formatValue(item.value))}</title>
-          ${bubble}
-        </g>`;
-      }).join("")
-    : (Number.isFinite(selectedEntry.value) ? `<circle class="${style.dot}" cx="${x(selectedEntry.index)}" cy="${y(selectedEntry.value)}" r="6"></circle>` : "");
-
-  const valueLabel = style.value && Number.isFinite(selectedEntry.value)
-    ? `<text class="${style.value}" x="${x(selectedEntry.index)}" y="${y(selectedEntry.value) - 12}" text-anchor="middle">${escapeHtml(formatValue(selectedEntry.value))}</text>`
-    : "";
-
-  const markup = `<title id="${titleId}">${escapeHtml(title)} dal ${points[firstAvailable.index].year} al ${points[lastAvailable.index].year}</title>${gridLines}${zeroLine}${area}${breakMarks}<polyline class="${style.line}" points="${linePoints}"></polyline>${markers}${valueLabel}${yearLabels}`;
-  return { width, height, markup };
-}
-
-function sizeChartSvg(svgElement, chart) {
-  svgElement.setAttribute("viewBox", `0 0 ${chart.width} ${chart.height}`);
-  svgElement.style.setProperty("--chart-width", `${chart.width}px`);
-  svgElement.innerHTML = chart.markup;
-}
-
-function svgChartStage(chart, ariaLabel) {
-  return `<p class="analysis-play-hint"><span aria-hidden="true">↔</span> Tocca o trascina per viaggiare nel tempo</p><svg class="households-chart" viewBox="0 0 ${chart.width} ${chart.height}" style="--chart-width:${chart.width}px" role="img" aria-label="${escapeHtml(ariaLabel)}">${chart.markup}</svg>`;
-}
-
 // Fabbrica condivisa da analisi/pensioni/debito/anomalie in home: stessa struttura
 // (mazzo di schede opzionale, controlli, stage, readout) dietro nomi di elementi diversi.
 // deckScenes finiscono nel mazzo cliccabile; deepScenes restano raggiungibili solo da URL.
@@ -966,8 +794,15 @@ function mountPlayground({ deckEl, deckAttr, urlParam, deckScenes, deepScenes = 
     if (els.title) els.title.textContent = view.title ?? scene.title;
     if (els.lead) els.lead.textContent = view.lead ?? scene.lead;
     els.controls.innerHTML = view.controls;
-    els.stage.innerHTML = view.stage;
-    scrollChartToLatest(els.stage);
+    // Se il markup dello stage non cambia (scene ECharts: contenitore stabile, dati via
+    // setOption) il DOM resta al suo posto e l'istanza del grafico sopravvive al render.
+    if (els.stage._markup !== view.stage) {
+      els.stage.querySelectorAll(".stage-echart").forEach(node => window.echarts?.getInstanceByDom(node)?.dispose());
+      els.stage.innerHTML = view.stage;
+      els.stage._markup = view.stage;
+      scrollChartToLatest(els.stage);
+    }
+    view.mount?.(els.stage);
     els.readout.innerHTML = view.readout;
     els.boundary.textContent = view.boundary;
     els.source.innerHTML = view.source;
@@ -975,7 +810,6 @@ function mountPlayground({ deckEl, deckAttr, urlParam, deckScenes, deepScenes = 
 
   function bind() {
     if (!els.stage) return;
-    bindChartScrub(els.stage);
     if (deckEl) {
       deckEl.addEventListener("click", event => {
         const button = event.target.closest(`[data-${deckAttr}]`);
@@ -1021,10 +855,27 @@ function mountPlayground({ deckEl, deckAttr, urlParam, deckScenes, deepScenes = 
 // niente npm né build: un solo file statico). Le schede-missione usano la libreria; gli altri
 // grafici seguiranno. L'istanza vive sul contenitore e si aggiorna con setOption; la selezione
 // dell'anno passa da onSelectYear, così lo stato resta l'unica fonte di verità come per l'SVG.
-function renderEchartsTimeLine(container, points, selectedYear, { formatValue, shortFormat, ariaTitle, onSelectYear }) {
+function renderEchartsTimeLine(container, points, selectedYear, options) {
+  const {
+    formatValue, ariaTitle, onSelectYear = null,
+    shortFormat = formatValue,
+    zeroBased = true,
+    dark = false,
+    breakLabel = "interruzione di serie"
+  } = options;
   if (!window.echarts || !container) return;
+  // Su fondi scuri (pannello storico, scheda interessi) la palette si inverte:
+  // linea lime, testi bianchi attenuati, punto selezionato bianco.
+  const palette = dark
+    ? { line: "#c9f06a", area: "rgba(201,240,106,.12)", axis: "rgba(255,255,255,.55)", axisLine: "rgba(255,255,255,.3)", grid: "rgba(255,255,255,.13)", selected: { color: "#ffffff", borderColor: "#b64b3e", borderWidth: 2 } }
+    : { line: "#164f36", area: "rgba(22,79,54,.11)", axis: "#77847c", axisLine: "#cbd4ca", grid: "rgba(23,37,30,.09)", selected: { color: "#b64b3e", borderColor: "#ffffff", borderWidth: 2 } };
   const chart = window.echarts.getInstanceByDom(container) ?? window.echarts.init(container, null, { renderer: "svg" });
   const years = points.map(item => item.year);
+  // Interruzioni di serie (cambi di definizione, inizio delle previsioni): una linea
+  // verticale tratteggiata, come nella versione SVG fatta a mano.
+  const breakLines = points
+    .map((item, index) => item.flag ? { xAxis: index, label: { show: false } } : null)
+    .filter(Boolean);
   container._timeline = { years, selectedYear, onSelectYear };
   container.setAttribute("aria-label", ariaTitle);
   chart.setOption({
@@ -1034,32 +885,43 @@ function renderEchartsTimeLine(container, points, selectedYear, { formatValue, s
       trigger: "axis",
       triggerOn: "mousemove|click",
       axisPointer: { type: "line", lineStyle: { color: "#b64b3e", width: 1 } },
-      formatter: params => `${params[0].axisValue}: ${formatValue(params[0].value)}`,
+      formatter: params => {
+        const point = points[params[0].dataIndex];
+        if (!point || !Number.isFinite(point.value)) return `${params[0].axisValue}: dato non disponibile`;
+        return `${params[0].axisValue}: ${formatValue(point.value)}${point.flag ? `<br>${breakLabel}` : ""}`;
+      },
       backgroundColor: "#0b3524",
       borderWidth: 0,
       textStyle: { color: "#ffffff", fontSize: 12 }
     },
     xAxis: {
       type: "category", data: years, boundaryGap: false,
-      axisLine: { lineStyle: { color: "#cbd4ca" } }, axisTick: { show: false },
-      axisLabel: { color: "#77847c", fontSize: 11 }
+      axisLine: { lineStyle: { color: palette.axisLine } }, axisTick: { show: false },
+      axisLabel: { color: palette.axis, fontSize: 11 }
     },
     yAxis: {
-      type: "value", min: 0,
-      axisLabel: { color: "#77847c", fontSize: 11, formatter: value => shortFormat(value) },
-      splitLine: { lineStyle: { color: "rgba(23,37,30,.09)" } }
+      type: "value",
+      // Con serie lontane dallo zero (tassi, quote sul PIL) l'asse si adatta ai dati;
+      // per gli importi di bilancio invece lo zero resta il riferimento.
+      min: zeroBased ? 0 : undefined,
+      scale: !zeroBased,
+      axisLabel: { color: palette.axis, fontSize: 11, formatter: value => shortFormat(value) },
+      splitLine: { lineStyle: { color: palette.grid } }
     },
     series: [{
       type: "line", symbol: "circle",
       data: points.map(item => ({
-        value: item.value,
+        value: Number.isFinite(item.value) ? item.value : null,
         symbolSize: item.year === selectedYear ? 11 : 6,
-        itemStyle: item.year === selectedYear
-          ? { color: "#b64b3e", borderColor: "#ffffff", borderWidth: 2 }
-          : { color: "#164f36" }
+        itemStyle: item.year === selectedYear ? palette.selected : { color: palette.line }
       })),
-      lineStyle: { color: "#164f36", width: 2.5 },
-      areaStyle: { color: "rgba(22,79,54,.11)" }
+      lineStyle: { color: palette.line, width: 2.5 },
+      areaStyle: zeroBased ? { color: palette.area } : undefined,
+      markLine: breakLines.length ? {
+        silent: true, symbol: "none",
+        lineStyle: { color: "#ef7754", type: "dashed", width: 1.5, opacity: .6 },
+        data: breakLines
+      } : undefined
     }]
   });
   if (!container.dataset.timelineBound) {
@@ -1069,7 +931,7 @@ function renderEchartsTimeLine(container, points, selectedYear, { formatValue, s
     chart.on("updateAxisPointer", event => {
       const meta = container._timeline;
       const axisInfo = event.axesInfo?.[0];
-      if (!meta || !axisInfo) return;
+      if (!meta || !meta.onSelectYear || !axisInfo) return;
       const year = meta.years[axisInfo.value];
       if (year != null && year !== meta.selectedYear) meta.onSelectYear(year);
     });
@@ -1077,23 +939,20 @@ function renderEchartsTimeLine(container, points, selectedYear, { formatValue, s
   }
 }
 
+// Stage dei playground basato su ECharts: il markup resta stabile tra i render della stessa
+// scena, così il factory riusa il contenitore e l'istanza si aggiorna con setOption.
+function echartsStage(ariaLabel) {
+  return `<p class="analysis-play-hint"><span aria-hidden="true">↔</span> Tocca o trascina per viaggiare nel tempo</p><div class="stage-echart analysis-echart" role="img" aria-label="${escapeHtml(ariaLabel)}"></div>`;
+}
+
+function mountStageTimeLine(stage, points, selectedYear, options) {
+  renderEchartsTimeLine(stage.querySelector(".stage-echart"), points, selectedYear, options);
+}
+
 function missionSeriesPoints(series, valueForRow) {
   return series
     .map(row => ({ year: row.year, value: valueForRow(row) }))
     .filter(item => Number.isFinite(item.value) && item.value > 0);
-}
-
-function householdsLineMarkup(points, selectedYear, { title, titleId, formatValue, breakLabel = ", interruzione di serie segnalata" }) {
-  return lineChartMarkup(points, selectedYear, {
-    title, titleId, formatValue,
-    gridFormat: formatValue,
-    theme: "detail",
-    paddingRatio: 0.18,
-    paddingMaxRatio: 0.02,
-    paddingFloor: 0.5,
-    breakLabel,
-    markerAttrs: year => `data-stage-key="focus" data-stage-value="${year}"`
-  });
 }
 
 function inflationRateBetween(yearA, yearB) {
@@ -1197,6 +1056,7 @@ function renderInterestAnalysis(row) {
   renderEchartsTimeLine(elements.interestChart, missionSeriesPoints(series, item => item.actual.interestSpending), row.year, {
     formatValue: formatBillions,
     shortFormat: amount => `${decimalFormatter.format(amount / 1_000_000_000)} mld`,
+    dark: true,
     ariaTitle: "Spesa per interessi del conto dello Stato",
     onSelectYear: year => {
       state.interestCardYear = year;
@@ -1668,14 +1528,19 @@ function renderHouseholdsExplorer() {
   const crossesBreak = points.some(item => item.year > first.year && item.year <= selected.year && item.flag);
   const currentYearLag = state.accounts.coverage.latestActualYear - latest.year;
   const dataset = data.source.datasets.find(item => item.id === measure.id);
-  const chart = householdsLineMarkup(points, selectedYear, {
-    title: measure.label.it,
-    titleId: "households-chart-title",
-    formatValue: value => formatHouseholdValue(value, measure.unit)
-  });
   return {
     controls: controlSelect("measure", "Indicatore", data.measures.map(item => ({ value: item.id, label: item.label.it })), measure.id),
-    stage: svgChartStage(chart, `${measure.label.it} dal ${first.year} al ${latest.year}`),
+    stage: echartsStage(`${measure.label.it} dal ${first.year} al ${latest.year}`),
+    mount: stage => mountStageTimeLine(stage, points, selected.year, {
+      formatValue: value => formatHouseholdValue(value, measure.unit),
+      zeroBased: false,
+      breakLabel: "interruzione di serie segnalata da Eurostat",
+      ariaTitle: `${measure.label.it} dal ${first.year} al ${latest.year}`,
+      onSelectYear: year => {
+        selection.focus = String(year);
+        renderExplorer();
+      }
+    }),
     readout: metric(`${selected.year}`, formatHouseholdValue(selected.value, measure.unit), selected.flag ? "interruzione di serie segnalata da Eurostat" : "dato Eurostat") +
       metric(`Dal ${first.year} al ${selected.year}`, formatHouseholdDelta(delta, measure.unit), crossesBreak ? `attraversa una o più interruzioni di serie segnalate da Eurostat` : `${first.year} è il primo anno pubblicato per questo indicatore`) +
       metric("Copertura", `${first.year}–${latest.year}`, currentYearLag > 0 ? `dato più recente con ${currentYearLag} ${currentYearLag === 1 ? "anno" : "anni"} di ritardo rispetto al conto dello Stato` : "aggiornato all’ultimo anno del conto"),
@@ -1742,14 +1607,18 @@ function renderPensionSpendScene() {
   const selected = points.find(item => item.year === selectedYear) ?? latest;
   const delta = selected.value - first.value;
   const oldAgeShare = selected.oldAge != null ? (selected.oldAge / selected.value) * 100 : null;
-  const chart = householdsLineMarkup(points, selectedYear, {
-    title: "Spesa pensionistica",
-    titleId: "pension-spend-chart-title",
-    formatValue: value => formatCompactMoney(value)
-  });
   return {
     controls: "",
-    stage: svgChartStage(chart, `Spesa pensionistica dal ${first.year} al ${latest.year}`),
+    stage: echartsStage(`Spesa pensionistica dal ${first.year} al ${latest.year}`),
+    mount: stage => mountStageTimeLine(stage, points, selected.year, {
+      formatValue: value => formatCompactMoney(value),
+      zeroBased: false,
+      ariaTitle: `Spesa pensionistica dal ${first.year} al ${latest.year}`,
+      onSelectYear: year => {
+        selection.focus = String(year);
+        renderPensionsExplorer();
+      }
+    }),
     readout: metric(`${selected.year}`, formatCompactMoney(selected.value), "spesa pensionistica totale (ESSPROS)")
       + metric("Quota vecchiaia", oldAgeShare != null ? `${decimalFormatter.format(oldAgeShare)}%` : "—", "il resto è superstiti e invalidità")
       + metric(`Dal ${first.year} al ${selected.year}`, formatCompactMoney(delta, { signed: true }), pensionValueModeNote()),
@@ -1820,14 +1689,18 @@ function renderPensionersScene() {
   const selectedYear = Number(selection.focus) || latest.year;
   const selected = points.find(item => item.year === selectedYear) ?? latest;
   const population65 = data.cohorts.find(item => item.year === selected.year && !item.projected)?.age65 ?? null;
-  const chart = householdsLineMarkup(points, selectedYear, {
-    title: "Beneficiari di pensione",
-    titleId: "pensioners-chart-title",
-    formatValue: value => numberFormatter.format(Math.round(value))
-  });
   return {
     controls: "",
-    stage: svgChartStage(chart, `Beneficiari di pensione dal ${first.year} al ${latest.year}`),
+    stage: echartsStage(`Beneficiari di pensione dal ${first.year} al ${latest.year}`),
+    mount: stage => mountStageTimeLine(stage, points, selected.year, {
+      formatValue: value => formatPersonCount(value),
+      zeroBased: false,
+      ariaTitle: `Beneficiari di pensione dal ${first.year} al ${latest.year}`,
+      onSelectYear: year => {
+        selection.focus = String(year);
+        renderPensionsExplorer();
+      }
+    }),
     readout: metric(`${selected.year}`, formatPersonCount(selected.value), "pensioni per vecchiaia, superstiti e invalidità")
       + metric("Di cui vecchiaia", formatPersonCount(selected.oldAge), "la componente più numerosa")
       + metric("Popolazione 65+", population65 != null ? formatPersonCount(population65) : "—", "non coincide con i beneficiari: si può andare in pensione prima o dopo i 65 anni"),
@@ -1851,15 +1724,19 @@ function renderRetirementWaveScene() {
   const selectedYear = Number(selection.focus) || latest.year;
   const selected = points.find(item => item.year === selectedYear) ?? latest;
   const isProjected = selected.year > lastObserved;
-  const chart = householdsLineMarkup(points, selectedYear, {
-    title: `Persone che compiono ${selection.age} anni`,
-    titleId: "retirement-chart-title",
-    formatValue: value => numberFormatter.format(Math.round(value)),
-    breakLabel: ", da qui in poi previsione Eurostat"
-  });
   return {
     controls: controlSelect("age", "Età", [{ value: "65", label: "65 anni" }, { value: "66", label: "66 anni" }, { value: "67", label: "67 anni" }], selection.age),
-    stage: svgChartStage(chart, `Persone che compiono ${selection.age} anni dal ${first.year} al ${latest.year}`),
+    stage: echartsStage(`Persone che compiono ${selection.age} anni dal ${first.year} al ${latest.year}`),
+    mount: stage => mountStageTimeLine(stage, points, selected.year, {
+      formatValue: value => formatPersonCount(value),
+      zeroBased: false,
+      breakLabel: "da qui in poi previsione Eurostat",
+      ariaTitle: `Persone che compiono ${selection.age} anni dal ${first.year} al ${latest.year}`,
+      onSelectYear: year => {
+        selection.focus = String(year);
+        renderPensionsExplorer();
+      }
+    }),
     readout: metric(`${selected.year}`, formatPersonCount(selected.value), isProjected ? "previsione Eurostat (scenario base)" : "dato osservato")
       + metric("Ultimo anno osservato", String(lastObserved), "da qui in poi: previsione, non dato rilevato")
       + metric(`Dal ${first.year} al ${latest.year}`, `${formatPersonCount(first.value)} → ${formatPersonCount(latest.value)}`, "andamento della coorte, non della spesa pensionistica"),
@@ -1927,14 +1804,18 @@ function renderDebtStockScene() {
   const selected = points.find(item => item.year === selectedYear) ?? latest;
   const delta = selected.value - first.value;
   const formatValue = value => isGdp ? `${decimalFormatter.format(value)}%` : formatCompactMoney(value);
-  const chart = householdsLineMarkup(points, selectedYear, {
-    title: "Debito pubblico",
-    titleId: "debt-stock-chart-title",
-    formatValue
-  });
   return {
     controls: controlSelect("unit", "Misura", [{ value: "gdpShare", label: "Quota sul PIL" }, { value: "euro", label: "Valore assoluto" }], selection.unit),
-    stage: svgChartStage(chart, `Debito pubblico dal ${first.year} al ${latest.year}`),
+    stage: echartsStage(`Debito pubblico dal ${first.year} al ${latest.year} (${isGdp ? "quota sul PIL" : "valore assoluto"})`),
+    mount: stage => mountStageTimeLine(stage, points, selected.year, {
+      formatValue,
+      zeroBased: false,
+      ariaTitle: `Debito pubblico dal ${first.year} al ${latest.year}`,
+      onSelectYear: year => {
+        selection.focus = String(year);
+        renderDebtExplorer();
+      }
+    }),
     readout: metric(`${selected.year}`, formatValue(selected.value), (isGdp ? "quota del debito pubblico sul PIL" : "stock del debito pubblico consolidato") + debtProvisionalNote(available.find(item => item.year === selected.year), [selection.unit]))
       + metric(`Dal ${first.year} al ${selected.year}`, isGdp ? `${delta >= 0 ? "+" : ""}${decimalFormatter.format(delta)} punti` : formatCompactMoney(delta, { signed: true }), isGdp ? "variazione della quota sul PIL" : pensionValueModeNote())
       + metric("Definizione", "Debito di Maastricht", "consolidato tra i sotto-settori delle amministrazioni pubbliche"),
@@ -2477,18 +2358,7 @@ function bindEvents() {
       state.historyMeasure = elements.historyMeasure.value;
       renderHistory();
     });
-    const selectHistoryYear = event => {
-      const target = event.target.closest("[data-history-year]");
-      if (!target || (event.type === "keydown" && !["Enter", " "].includes(event.key))) return;
-      if (event.type === "keydown") event.preventDefault();
-      state.accountYear = Number(target.dataset.historyYear);
-      elements.accountYear.value = String(state.accountYear);
-      renderSankey();
-      renderHistory();
-    };
-    elements.historyChart.addEventListener("click", selectHistoryYear);
-    elements.historyChart.addEventListener("keydown", selectHistoryYear);
-    bindChartScrub(elements.historyChart.closest(".history-visual"));
+    // Il grafico storico è gestito da ECharts: selezione anno via updateAxisPointer.
   }
   if (elements.analysisDeck) {
     elements.analysisYear.addEventListener("change", () => {

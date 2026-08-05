@@ -6,8 +6,9 @@
     <meta name="description" content="Esplora e collega i dati pubblici del MEF per capire i conti dello Stato.">
     <title>Come siamo messi? — I conti pubblici, leggibili</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23164f36'/%3E%3Crect x='7' y='17' width='4' height='9' rx='1.5' fill='%23c9f06a'/%3E%3Crect x='14' y='11' width='4' height='15' rx='1.5' fill='%23c9f06a'/%3E%3Crect x='21' y='6' width='4' height='20' rx='1.5' fill='%23c9f06a'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="/styles.css?v=47">
-    <script type="module" src="/app.js?v=47"></script>
+    <link rel="stylesheet" href="/styles.css?v=49">
+    <script src="/vendor/echarts.min.js?v=49"></script>
+    <script type="module" src="/app.js?v=49"></script>
   </head>
   <body>
     <a class="skip-link" href="#contenuto">Vai al contenuto</a>
@@ -70,9 +71,7 @@
             <button class="detail-close" id="detail-close" type="button" aria-label="Chiudi approfondimento">×</button>
             <div class="detail-copy" id="detail-copy"></div>
             <div class="detail-history">
-              <svg id="detail-chart" viewBox="0 0 620 260" role="img" aria-labelledby="detail-chart-title detail-chart-summary">
-                <title id="detail-chart-title">Andamento della categoria selezionata</title>
-              </svg>
+              <div id="detail-chart" class="analysis-echart detail-echart" role="img" aria-label="Andamento della categoria selezionata"></div>
               <p class="visually-hidden" id="detail-chart-summary"></p>
             </div>
             <div class="detail-breakdown" id="detail-breakdown"></div>
@@ -114,9 +113,7 @@
             <label for="history-measure"><span>Scegli il dato</span><select id="history-measure"></select></label>
           </div>
           <div class="history-visual">
-            <svg id="history-chart" viewBox="0 0 760 330" role="img" aria-labelledby="history-title history-summary">
-              <title id="history-title">Andamento storico del conto dello Stato</title>
-            </svg>
+            <div id="history-chart" class="analysis-echart history-echart" role="img" aria-label="Andamento storico del conto dello Stato"></div>
             <p class="visually-hidden" id="history-summary"></p>
             <div class="history-comparison" id="history-comparison"></div>
           </div>

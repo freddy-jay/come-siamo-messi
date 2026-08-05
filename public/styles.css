@@ -266,6 +266,9 @@ a { color: inherit; }
 /* Grafici ECharts: riempiono il contenitore, niente scroll orizzontale né sfumature ai bordi
    (la libreria ridisegna alla larghezza disponibile, anche su mobile). */
 .analysis-echart { width: 100%; height: 250px; }
+.stage-echart { max-width: 780px; height: 300px; margin-inline: auto; }
+.history-echart { height: 330px; }
+.detail-echart { height: 260px; }
 /* !important: le regole storiche ".analysis-card svg" (larghezza fissa + sfumatura ai bordi)
    non devono toccare l'SVG interno generato da ECharts. */
 .analysis-echart svg { width: 100% !important; height: 100% !important; max-width: none !important; -webkit-mask-image: none !important; mask-image: none !important; }
