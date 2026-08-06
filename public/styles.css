@@ -270,6 +270,22 @@ a { color: inherit; }
    della pagina resta libero, quello orizzontale lo prende il grafico. */
 .analysis-echart { touch-action: pan-y; }
 .analysis-play-hint { width: max-content; max-width: 100%; margin: 13px auto -13px; padding: 6px 11px; color: var(--green); border: 1px solid rgba(22,79,54,.16); border-radius: 999px; background: rgba(255,255,255,.54); font-size: .65rem; font-weight: 800; text-align: center; }
+/* Riga di comandi sopra al grafico: il suggerimento e l'interruttore euro/quota stanno
+   sulla stessa linea su desktop e vanno a capo, centrati, quando lo spazio finisce. */
+.chart-toolbar { margin: 13px 0 4px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; }
+.chart-toolbar .analysis-play-hint { margin: 0; }
+/* L'interruttore sta su una riga sua: dentro alla riga del suggerimento la nota avrebbe
+   la larghezza dei due pulsanti e si spezzerebbe una parola per riga. */
+.chart-units { flex-basis: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.unit-switch { flex: none; }
+/* Bersaglio comodo anche col pollice: col padding del gruppo si arriva a ~39px. */
+.unit-switch button { padding: 8px 13px; font-size: .66rem; }
+.unit-note { max-width: 62ch; margin: 0; color: var(--muted); font-size: .68rem; line-height: 1.45; text-align: center; }
+.unit-note[hidden] { display: none; }
+.analysis-card-dark .unit-note { color: rgba(255,255,255,.62); }
+.analysis-card-dark .unit-switch { border-color: rgba(255,255,255,.22); background: rgba(255,255,255,.06); }
+.analysis-card-dark .unit-switch button { color: rgba(255,255,255,.7); }
+.analysis-card-dark .unit-switch button.active { color: var(--green-dark); background: var(--lime); }
 .analysis-play-hint span { display: inline-block; margin-right: 4px; animation: nudge 1.8s ease-in-out infinite; }
 .analysis-play-chart { touch-action: manipulation; }
 .analysis-card .analysis-boundary { margin: 0 -32px; background: rgba(255,255,255,.36); }

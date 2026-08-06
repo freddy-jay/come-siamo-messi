@@ -146,6 +146,8 @@ const elements = {
   driverSummary: document.querySelector("#driver-summary"),
   driverList: document.querySelector("#driver-list"),
   pensionValue: document.querySelector("#pension-value"),
+  pensionUnits: document.querySelector("#pension-units"),
+  interestUnits: document.querySelector("#interest-units"),
   pensionChart: document.querySelector("#pension-chart"),
   pensionSummary: document.querySelector("#pension-summary"),
   interestValue: document.querySelector("#interest-value"),
@@ -1221,11 +1223,21 @@ function mountPlayground({ deckEl, deckAttr, urlParam, deckScenes, deepScenes = 
 // Confronto fra due anni: si trascina da un punto all'altro del grafico e sotto compare
 // la differenza. Per gli importi in euro aggiungiamo anche il confronto a parità di potere
 // d'acquisto, perché fra il 2003 e oggi metà della crescita nominale è inflazione.
-function compareSummary(points, fromIndex, toIndex, { formatValue, money }) {
+function compareSummary(points, fromIndex, toIndex, { formatValue, money, share }) {
   const [start, end] = fromIndex <= toIndex ? [points[fromIndex], points[toIndex]] : [points[toIndex], points[fromIndex]];
   if (!start || !end || !Number.isFinite(start.value) || !Number.isFinite(end.value)) return null;
   const delta = end.value - start.value;
   const sign = delta > 0 ? "+" : "";
+  // Su una serie di quote la differenza si misura in punti percentuali, non in percentuale:
+  // dal 12,3% al 13,0% sono 0,7 punti, non "+5,7%" — che sarebbe la variazione della quota.
+  const projectedNote = points.slice(Math.min(fromIndex, toIndex), Math.max(fromIndex, toIndex) + 1).some(item => item.projected)
+    ? "<small>Nell’intervallo scelto ci sono anni di previsione, non solo dati osservati.</small>"
+    : "";
+  if (share) {
+    return `<b>${start.year} → ${end.year}</b><span>${escapeHtml(`${sign}${decimalFormatter.format(delta)} punti`)}</span>`
+      + `<small>La quota passa da ${escapeHtml(formatValue(start.value))} a ${escapeHtml(formatValue(end.value))}. Essendo un rapporto, non cambia con la rivalutazione per l’inflazione.</small>`
+      + projectedNote;
+  }
   // Su una serie di saldi negativi (il fabbisogno) una percentuale col segno mentirebbe:
   // un disavanzo che raddoppia è "+100%" di disavanzo, non un calo. Quando i due valori
   // hanno segno diverso la percentuale non significa niente e non la mostriamo.
@@ -1237,9 +1249,7 @@ function compareSummary(points, fromIndex, toIndex, { formatValue, money }) {
   const lines = [`<b>${start.year} → ${end.year}</b><span>${escapeHtml(`${sign}${formatValue(delta)}`)}</span>${percent === null ? "" : `<span>${escapeHtml(formatPercent(percent))}</span>`}`];
   if (bothNegative) lines.push("<small>La percentuale misura quanto è cresciuto o calato il saldo negativo, non un guadagno.</small>");
   if (percent === null) lines.push("<small>Il valore cambia segno tra i due anni: una variazione percentuale qui non direbbe nulla.</small>");
-  if (points.slice(Math.min(fromIndex, toIndex), Math.max(fromIndex, toIndex) + 1).some(item => item.projected)) {
-    lines.push("<small>Nell’intervallo scelto ci sono anni di previsione, non solo dati osservati.</small>");
-  }
+  if (projectedNote) lines.push(projectedNote);
   if (money) {
     if (state.valueMode === "real") {
       lines.push(`<small>Valori già rivalutati a euro ${state.inflationBaseYear}: la differenza è al netto dell’inflazione.</small>`);
@@ -1271,6 +1281,7 @@ function renderEchartsTimeLine(container, points, selectedYear, options) {
     zeroBased = true,
     dark = false,
     money = false,
+    share = false,
     breakLabel = "interruzione di serie"
   } = options;
   if (!window.echarts || !container) return;
@@ -1296,7 +1307,7 @@ function renderEchartsTimeLine(container, points, selectedYear, options) {
     container._compareSignature = signature;
     container._compare = null;
   }
-  container._timeline = { years, selectedYear, onSelectYear, points, formatValue, money, dark };
+  container._timeline = { years, selectedYear, onSelectYear, points, formatValue, money, share, dark };
   container.setAttribute("aria-label", ariaTitle);
   const markAreas = () => {
     const ranges = [];
@@ -1403,6 +1414,10 @@ function renderEchartsTimeLine(container, points, selectedYear, options) {
       if (event.button != null && event.button !== 0) return;
       dragOrigin = indexAt(event);
       container._dragging = false;
+      // Con la cattura del puntatore il trascinamento sopravvive anche se il dito esce dal
+      // grafico o se la libreria ridisegna l'SVG sotto di lui: senza, un pointerleave a
+      // metà corsa interromperebbe il confronto a un anno a caso.
+      try { container.setPointerCapture(event.pointerId); } catch { /* niente cattura: si continua con gli eventi normali */ }
     });
     container.addEventListener("pointermove", event => {
       if (dragOrigin === null) return;
@@ -1412,7 +1427,7 @@ function renderEchartsTimeLine(container, points, selectedYear, options) {
       container._compare = { from: dragOrigin, to: index };
       container._renderCompare();
     });
-    const endDrag = () => {
+    const endDrag = event => {
       // Una pressione senza trascinamento è un tocco: azzera il confronto e lascia che
       // sia la selezione dell'anno a rispondere.
       if (dragOrigin !== null && !container._dragging && container._compare) {
@@ -1421,10 +1436,12 @@ function renderEchartsTimeLine(container, points, selectedYear, options) {
       }
       dragOrigin = null;
       container._dragging = false;
+      if (event?.pointerId != null && container.hasPointerCapture?.(event.pointerId)) {
+        container.releasePointerCapture(event.pointerId);
+      }
     };
     container.addEventListener("pointerup", endDrag);
     container.addEventListener("pointercancel", endDrag);
-    container.addEventListener("pointerleave", endDrag);
     // updateAxisPointer copre sia il tocco singolo sia il passaggio sul grafico:
     // sostituisce il vecchio scrub manuale. Il confronto con selectedYear evita re-render a vuoto.
     chart.on("updateAxisPointer", event => {
@@ -1555,22 +1572,46 @@ function renderPensionAnalysis(row) {
   const firstRow = series.find(item => missionValue(item, "025") > 0);
   const firstValue = firstRow ? missionValue(firstRow, "025") : null;
   const longDelta = Number.isFinite(firstValue) ? value - firstValue : null;
-  const share = (value / row.actual.finalSpending) * 100;
-  elements.pensionValue.innerHTML = `
+  const share = shareOf(value, row.actual.finalSpending);
+  const firstShare = firstRow ? shareOf(firstValue, firstRow.actual.finalSpending) : null;
+  const shareDelta = Number.isFinite(share) && Number.isFinite(firstShare) ? share - firstShare : null;
+  // In euro la spesa previdenziale sale sempre; in quota sulle spese finali si vede
+  // un'altra cosa, cioè se sta prendendo più o meno posto nel bilancio.
+  const view = unitView("pension", "finalSpending");
+  mountUnitSwitch(elements.pensionUnits, { key: "pension", baseId: "finalSpending", onChange: renderPensionMissionCard });
+  elements.pensionValue.innerHTML = view.isShare
+    ? `
+    <div><span>${row.year}, bilancio dello Stato</span><b>${escapeHtml(view.formatValue(share))}</b><small>delle spese finali · ${escapeHtml(formatBillions(value))}</small></div>
+    <div><span>Dal ${firstRow?.year ?? "—"}</span><b>${Number.isFinite(shareDelta) ? escapeHtml(`${shareDelta > 0 ? "+" : ""}${decimalFormatter.format(shareDelta)} punti`) : "—"}</b><small>${Number.isFinite(firstShare) ? `dal ${escapeHtml(view.formatValue(firstShare))} di allora` : "serie non disponibile"}</small></div>
+  `
+    : `
     <div><span>${row.year}, bilancio dello Stato</span><b>${escapeHtml(formatBillions(value))}</b><small>${escapeHtml(decimalFormatter.format(share))}% delle spese finali</small></div>
     <div><span>Dal ${firstRow?.year ?? "—"}</span><b>${Number.isFinite(longDelta) ? escapeHtml(formatBillions(longDelta, { signed: true })) : "—"}</b><small>${Number.isFinite(firstValue) ? escapeHtml(formatPercent(changePercent(value, firstValue))) : "serie non disponibile"}</small></div>
   `;
-  renderEchartsTimeLine(elements.pensionChart, missionSeriesPoints(series, item => missionValue(item, "025") || null), row.year, {
-    formatValue: formatBillions,
-    shortFormat: amount => `${decimalFormatter.format(amount / 1_000_000_000)} mld`,
-    money: true,
-    ariaTitle: "Politiche previdenziali nel bilancio dello Stato",
+  // La missione 025 vale zero fino al 2007: in quota deve sparire negli stessi anni in cui
+  // sparisce in euro, o i due modi coprirebbero anni diversi e il confronto trascinato si
+  // azzererebbe a ogni pressione dell'interruttore.
+  const points = missionSeriesPoints(series, item => {
+    const amount = missionValue(item, "025");
+    return amount ? view.value(amount, item) : null;
+  });
+  renderEchartsTimeLine(elements.pensionChart, points, row.year, {
+    formatValue: view.formatValue,
+    shortFormat: view.shortFormat,
+    zeroBased: view.zeroBased,
+    money: view.money,
+    share: view.share,
+    ariaTitle: view.isShare
+      ? "Quota delle politiche previdenziali sulle spese finali dello Stato"
+      : "Politiche previdenziali nel bilancio dello Stato",
     onSelectYear: year => {
       state.pensionCardYear = year;
       renderPensionMissionCard();
     }
   });
-  elements.pensionSummary.textContent = `Politiche previdenziali: ${formatBillions(value)} nel ${row.year}, pari al ${decimalFormatter.format(share)}% delle spese finali${firstRow ? `; ${formatBillions(longDelta, { signed: true })} dal ${firstRow.year}` : ""}.`;
+  elements.pensionSummary.textContent = view.isShare
+    ? `Politiche previdenziali: ${view.formatValue(share)} delle spese finali nel ${row.year}, pari a ${formatBillions(value)}${firstRow ? `; era il ${view.formatValue(firstShare)} nel ${firstRow.year}` : ""}.`
+    : `Politiche previdenziali: ${formatBillions(value)} nel ${row.year}, pari al ${decimalFormatter.format(share)}% delle spese finali${firstRow ? `; ${formatBillions(longDelta, { signed: true })} dal ${firstRow.year}` : ""}.`;
 }
 
 function renderInterestMissionCard() {
@@ -1586,11 +1627,17 @@ function renderInterestAnalysis(row) {
   if (!elements.interestValue) return;
   const series = state.displaySeries;
   const value = row.actual.interestSpending;
-  const share = (value / row.actual.finalSpending) * 100;
-  elements.interestValue.innerHTML = `
-    <div><span>${row.year}, interessi</span><b>${escapeHtml(formatBillions(value))}</b><small>${escapeHtml(decimalFormatter.format(share))}% delle spese finali</small></div>
-    <div><span>Il conto senza gli interessi</span><b>${escapeHtml(formatBillions(row.actual.primaryBalance))}</b><small>in gergo: saldo primario</small></div>
-  `;
+  const share = shareOf(value, row.actual.finalSpending);
+  // Gli interessi in euro sono tornati sopra i livelli di vent'anni fa, ma la quota che si
+  // prendono del bilancio no: senza l'interruttore le due letture non si vedono insieme.
+  const view = unitView("interest", "finalSpending");
+  mountUnitSwitch(elements.interestUnits, { key: "interest", baseId: "finalSpending", onChange: renderInterestMissionCard });
+  // Il secondo riquadro resta in euro nei due modi: il saldo primario non è una variante
+  // della voce ma un'altra grandezza, e su un saldo negativo una quota non vuol dire nulla.
+  const primaryBox = `<div><span>Il conto senza gli interessi</span><b>${escapeHtml(formatBillions(row.actual.primaryBalance))}</b><small>in gergo: saldo primario</small></div>`;
+  elements.interestValue.innerHTML = view.isShare
+    ? `<div><span>${row.year}, interessi</span><b>${escapeHtml(view.formatValue(share))}</b><small>delle spese finali · ${escapeHtml(formatBillions(value))}</small></div>${primaryBox}`
+    : `<div><span>${row.year}, interessi</span><b>${escapeHtml(formatBillions(value))}</b><small>${escapeHtml(decimalFormatter.format(share))}% delle spese finali</small></div>${primaryBox}`;
   // La storia che i tre numeri raccontano insieme, invece di lasciarla alla sottrazione
   // del lettore: il conto sarebbe in rosso comunque, gli interessi lo raddoppiano.
   if (elements.interestStory) {
@@ -1600,18 +1647,25 @@ function renderInterestAnalysis(row) {
       ? `Nel ${row.year} gli interessi sul debito sono costati ${formatBillions(value)}, il ${decimalFormatter.format(share)}% delle spese finali. Anche senza contare gli interessi il conto sarebbe già in rosso di ${formatBillions(Math.abs(primary))}: con gli interessi si arriva a ${formatBillions(Math.abs(net))} da finanziare. Per sapere quanto debito c’è in tutto, com’è fatto e chi lo possiede, guarda le schede qui sotto.`
       : `Nel ${row.year} gli interessi sul debito sono costati ${formatBillions(value)}, il ${decimalFormatter.format(share)}% delle spese finali. Senza contare gli interessi il conto sarebbe in attivo di ${formatBillions(primary)}: sono gli interessi a portarlo a ${formatBillions(net)}. Per sapere quanto debito c’è in tutto, com’è fatto e chi lo possiede, guarda le schede qui sotto.`;
   }
-  renderEchartsTimeLine(elements.interestChart, missionSeriesPoints(series, item => item.actual.interestSpending), row.year, {
-    formatValue: formatBillions,
-    shortFormat: amount => `${decimalFormatter.format(amount / 1_000_000_000)} mld`,
+  const interestPoints = missionSeriesPoints(series, item => view.value(item.actual.interestSpending, item));
+  renderEchartsTimeLine(elements.interestChart, interestPoints, row.year, {
+    formatValue: view.formatValue,
+    shortFormat: view.shortFormat,
+    zeroBased: view.zeroBased,
+    money: view.money,
+    share: view.share,
     dark: true,
-    money: true,
-    ariaTitle: "Spesa per interessi del conto dello Stato",
+    ariaTitle: view.isShare
+      ? "Quota degli interessi sulle spese finali dello Stato"
+      : "Spesa per interessi del conto dello Stato",
     onSelectYear: year => {
       state.interestCardYear = year;
       renderInterestMissionCard();
     }
   });
-  elements.interestSummary.textContent = `Spesa per interessi: ${formatBillions(value)} nel ${row.year}, pari al ${decimalFormatter.format(share)}% delle spese finali. Il MEF pubblica inoltre un saldo primario di ${formatBillions(row.actual.primaryBalance)} e un saldo netto di ${formatBillions(row.actual.netBalance)}.`;
+  elements.interestSummary.textContent = `${view.isShare
+    ? `Spesa per interessi: ${view.formatValue(share)} delle spese finali nel ${row.year}, pari a ${formatBillions(value)}.`
+    : `Spesa per interessi: ${formatBillions(value)} nel ${row.year}, pari al ${decimalFormatter.format(share)}% delle spese finali.`} Il MEF pubblica inoltre un saldo primario di ${formatBillions(row.actual.primaryBalance)} e un saldo netto di ${formatBillions(row.actual.netBalance)}.`;
 }
 
 function renderAnalyses() {
@@ -1661,6 +1715,88 @@ function formatCompactMoney(value, { signed = false } = {}) {
   if (Math.abs(value) >= 1_000_000_000) return `${sign}${decimalFormatter.format(value / 1_000_000_000)} mld €`;
   if (Math.abs(value) >= 1_000_000) return `${sign}${decimalFormatter.format(value / 1_000_000)} mln €`;
   return `${sign}${numberFormatter.format(Math.round(value))} €`;
+}
+
+// "In quota" significa una cosa sola in tutto il sito: quanto pesa una voce sul totale
+// del suo stesso conto, nello stesso anno e nella stessa riga di dati. Il denominatore
+// non si deduce, sta scritto qui ed è nominato sul pulsante: due schede o usano la stessa
+// base o la dichiarano da sole, e nessuno somma quote costruite su basi diverse.
+const SHARE_BASES = {
+  finalSpending: {
+    button: "In % delle spese finali",
+    of: row => row.actual.finalSpending,
+    long: "delle spese finali dello Stato",
+    // Numeratore e denominatore escono dalla stessa riga, che scaleAccountRow scala con
+    // lo stesso fattore: in quota "Come pubblicato" e "Rivalutato a oggi" danno la stessa
+    // curva. Se non lo diciamo, il lettore prova l'altro interruttore e lo crede rotto.
+    note: "La quota mette a rapporto due importi dello stesso anno: non cambia se scegli “Rivalutato a oggi”. E può scendere anche quando la spesa in euro sale, se il resto del bilancio cresce di più — è successo nel 2020."
+  }
+};
+
+const unitModes = {};
+const unitRenderers = {};
+
+function unitMode(key) {
+  return unitModes[key] === "share" ? "share" : "absolute";
+}
+
+// Quota in punti percentuali, oppure null quando il totale manca o non è positivo: su un
+// saldo (netBalance, saldo primario, "da finanziare") una quota non significa niente, e
+// la guardia sta qui una volta sola invece che in ogni scheda.
+function shareOf(amount, total) {
+  if (!Number.isFinite(amount) || !Number.isFinite(total) || total <= 0) return null;
+  return (amount / total) * 100;
+}
+
+// Tutto quello che cambia fra i due modi in un oggetto solo, così una scheda non tiene
+// due rami di opzioni copiati che col tempo divergono.
+// zeroBased anche in quota è una scelta di merito, non estetica: con l'asse adattivo la
+// quota delle pensioni (12,3–17,0%) diventa una montagna russa, mentre la storia vera è
+// che è quasi ferma. Qui l'asse deciderebbe la conclusione di chi legge.
+function shareView(base) {
+  return {
+    isShare: true, base, share: true, money: false, zeroBased: true,
+    value: (amount, row) => shareOf(amount, base.of(row)),
+    formatValue: value => `${decimalFormatter.format(value)}%`,
+    shortFormat: value => `${Number.isInteger(value) ? value : decimalFormatter.format(value)}%`
+  };
+}
+
+function euroView() {
+  return {
+    isShare: false, base: null, share: false, money: true, zeroBased: true,
+    value: amount => amount,
+    formatValue: formatBillions,
+    shortFormat: amount => `${decimalFormatter.format(amount / 1_000_000_000)} mld`
+  };
+}
+
+function unitView(key, baseId) {
+  return unitMode(key) === "share" ? shareView(SHARE_BASES[baseId]) : euroView();
+}
+
+// L'interruttore si disegna una volta sola. Le schede si ridisegnano a ogni cambio d'anno,
+// che parte da updateAxisPointer, cioè a ogni passaggio del puntatore sul grafico:
+// riscrivere l'innerHTML porterebbe via il focus dal pulsante appena premuto e farebbe
+// cadere nel vuoto un tocco arrivato fra due ridisegni.
+function mountUnitSwitch(container, { key, baseId, absoluteLabel = "In euro", onChange }) {
+  if (!container) return;
+  const base = SHARE_BASES[baseId];
+  unitRenderers[key] = onChange;
+  if (container.dataset.unitHost !== key) {
+    container.dataset.unitHost = key;
+    const button = (mode, text) => `<button type="button" data-unit-key="${escapeHtml(key)}" data-unit="${mode}">${escapeHtml(text)}</button>`;
+    container.innerHTML = `<div class="view-switch unit-switch" role="group" aria-label="Unità di misura del grafico: in euro o in quota ${escapeHtml(base.long)}">${button("absolute", absoluteLabel)}${button("share", base.button)}</div><p class="unit-note" hidden></p>`;
+  }
+  const isShare = unitMode(key) === "share";
+  container.querySelectorAll("button[data-unit]").forEach(item => {
+    const active = (item.dataset.unit === "share") === isShare;
+    item.classList.toggle("active", active);
+    item.setAttribute("aria-pressed", String(active));
+  });
+  const note = container.querySelector(".unit-note");
+  note.textContent = isShare ? base.note : "";
+  note.hidden = !isShare;
 }
 
 function metric(label, value, note = "") {
@@ -3081,6 +3217,16 @@ function bindEvents() {
       else if (delta > 4 && y > 120) header.classList.add("header-hidden");
     }, { passive: true });
   }
+  // Un solo ascoltatore per tutti gli interruttori euro/quota, anche per quelli disegnati
+  // dopo (le schede si ridisegnano di continuo e riscrivono il proprio markup).
+  document.addEventListener("click", event => {
+    const button = event.target.closest("button[data-unit]");
+    if (!button) return;
+    const key = button.dataset.unitKey;
+    if (!key || unitMode(key) === button.dataset.unit) return;
+    unitModes[key] = button.dataset.unit;
+    unitRenderers[key]?.();
+  });
   elements.valueModeSwitch?.addEventListener("click", event => {
     const button = event.target.closest("[data-value-mode]");
     if (!button || button.dataset.valueMode === state.valueMode) return;
