@@ -66,12 +66,12 @@ test("la pagina espone il flusso e le sole pagine già pubblicate", async () => 
 // La barra di navigazione è un componente unico renderizzato da app.js: ogni pagina
 // pubblicata espone solo il placeholder, e le voci del menu vivono in NAV_LINKS.
 test("l'header è un componente unico e il menu porta alle pagine pubblicate", async () => {
-  for (const page of ["index.html", "pensioni.html", "debito-pubblico.html", "le-mie-tasse.html", "catalogo.html"]) {
+  for (const page of ["index.html", "pensioni.html", "debito-pubblico.html", "ricchezza.html", "le-mie-tasse.html", "catalogo.html"]) {
     const html = await readFile(new URL(`../public/${page}`, import.meta.url), "utf8");
-    assert.match(html, /<header class="site-header" data-source="(mef|eurostat)"><\/header>/, `${page} deve usare il placeholder dell'header`);
+    assert.match(html, /<header class="site-header" data-source="(mef|eurostat|bancaditalia)"><\/header>/, `${page} deve usare il placeholder dell'header`);
   }
   const app = await readFile(new URL("../public/app.js", import.meta.url), "utf8");
-  for (const target of ["/le-mie-tasse.html", "/pensioni.html", "/debito-pubblico.html"]) {
+  for (const target of ["/le-mie-tasse.html", "/pensioni.html", "/debito-pubblico.html", "/ricchezza.html"]) {
     assert.ok(app.includes(`"${target}"`), `NAV_LINKS deve includere ${target}`);
   }
   assert.ok(app.includes('href="/catalogo.html"'), "il footer condiviso deve linkare il catalogo");
@@ -105,7 +105,7 @@ test("la pagina delle tasse espone lo scontrino e le sue avvertenze", async () =
 // Analisi e la sezione "Argomenti" non sono ancora pubblicate: le pagine restano nel
 // repository ma nessuna pagina deve linkarle, altrimenti tornano raggiungibili per sbaglio.
 test("nessuna pagina pubblicata rimanda ad Analisi o alla sezione Argomenti", async () => {
-  for (const page of ["index.html", "pensioni.html", "debito-pubblico.html", "le-mie-tasse.html", "catalogo.html"]) {
+  for (const page of ["index.html", "pensioni.html", "debito-pubblico.html", "ricchezza.html", "le-mie-tasse.html", "catalogo.html"]) {
     const html = await readFile(new URL(`../public/${page}`, import.meta.url), "utf8");
     assert.doesNotMatch(html, /href="[^"]*analisi\.html/, `${page} non deve linkare Analisi`);
     assert.doesNotMatch(html, /href="[^"]*#temi"/, `${page} non deve linkare la sezione Argomenti`);

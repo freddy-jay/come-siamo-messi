@@ -294,6 +294,29 @@ a { color: inherit; }
 .analysis-card-dark .analysis-card-value span, .analysis-card-dark .analysis-card-value small { color: rgba(255,255,255,.6); }
 .analysis-card-dark .analysis-play-hint { color: var(--lime); border-color: rgba(201,240,106,.25); background: rgba(255,255,255,.05); }
 .analysis-card-dark .analysis-boundary { color: rgba(255,255,255,.64); border-color: rgba(255,255,255,.14); background: rgba(255,255,255,.035); }
+/* Ricchezza: la card "Dove ti collochi?" — input a sinistra, risposta a destra.
+   Riusa i campi dello scontrino fiscale, scuriti per stare nella card scura. */
+.wealth-locator { margin-top: 22px; display: grid; grid-template-columns: .38fr .62fr; gap: 20px 36px; align-items: start; }
+/* I campi arrivano dallo scontrino fiscale, che li posiziona con grid-area "input":
+   qui quell'area non esiste e va azzerata, o il form finisce in una colonna implicita. */
+.wealth-locator .tax-inputs { grid-area: auto; grid-column: 1; }
+.wealth-locator .wealth-placement { grid-column: 2; }
+.wealth-locator .tax-inputs label { border-color: rgba(255,255,255,.25); }
+.wealth-locator .wealth-field-note { color: rgba(255,255,255,.6); }
+.wealth-locator .tax-average { border-color: rgba(255,255,255,.3); background: rgba(255,255,255,.08); color: var(--lime); }
+.wealth-locator .tax-average:hover { border-color: var(--lime); }
+.wealth-placement { display: flex; flex-direction: column; gap: 16px; }
+.wealth-placement-headline span { color: rgba(255,255,255,.6); font-size: .62rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.wealth-placement-headline b { display: block; margin-top: 4px; font-family: var(--font-display); font-size: clamp(1.35rem, 2.5vw, 2rem); line-height: 1.08; letter-spacing: -.04em; }
+.wealth-placement-headline small { display: block; margin-top: 8px; color: rgba(255,255,255,.66); font-size: .8rem; line-height: 1.5; }
+.wealth-placement-group { padding: 14px 16px 15px; border: 1px solid rgba(255,255,255,.16); border-radius: 14px; background: rgba(255,255,255,.05); }
+.wealth-placement-group b { color: var(--lime); font-size: .78rem; letter-spacing: .02em; }
+.wealth-placement-group p { margin: 6px 0 0; color: rgba(255,255,255,.82); font-size: .84rem; line-height: 1.55; }
+.wealth-placement-empty { margin: 0; color: rgba(255,255,255,.7); font-size: .9rem; }
+@media (max-width: 760px) {
+  .wealth-locator { grid-template-columns: 1fr; }
+  .wealth-locator .tax-inputs, .wealth-locator .wealth-placement { grid-column: 1; }
+}
 .analysis-provenance { margin: 16px 4px 0; color: var(--muted); font-size: .68rem; }
 .analysis-provenance a { color: var(--green); font-weight: 800; }
 @keyframes nudge { 0%, 100% { transform: translateX(-2px); } 50% { transform: translateX(3px); } }

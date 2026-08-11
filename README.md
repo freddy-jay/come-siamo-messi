@@ -48,13 +48,21 @@ Per aggiornare gli indicatori su reddito, povertà e lavoro (fonte Eurostat):
 npm run sync:households
 ```
 
+Per aggiornare la ricchezza delle famiglie (fonte Banca d'Italia):
+
+```sh
+npm run sync:wealth
+```
+
 ## Che cosa è fonte e che cosa è inferenza
 
 Provengono dal MEF: titolo, descrizione, tema, tag, data di modifica, frequenza, risorse, licenza e valori del conto. Sono inferenze dichiarate del portale: tipo di contenuto, cadenza, anni estratti dal testo e raggruppamenti visivi del diagramma. Queste ultime servono per orientarsi e non modificano i dati originali, che restano raggiungibili da ogni scheda.
 
 Il pulsante "Rivalutato a oggi" usa una terza categoria: una **fonte esterna dichiarata**. L'indice NIC dei prezzi al consumo pubblicato da ISTAT non proviene da BDAP; è una serie curata a mano in `scripts/sync-inflation.mjs`, aggiornata quando ISTAT pubblica il dato definitivo dell'anno, e citata separatamente ovunque venga usata. Il valore nominale — quello davvero pubblicato dal MEF — resta sempre disponibile passando a "Come pubblicato".
 
-La scheda "Come stanno famiglie, occupazione e redditi?" usa una quarta fonte esterna dichiarata: indicatori Eurostat su disuguaglianza, povertà, occupazione e disoccupazione, sincronizzati in `scripts/sync-households.mjs` direttamente dall'API SDMX 2.1 di Eurostat. Sono dati che l'Italia trasmette tramite ISTAT, non pubblicazioni BDAP; salari individuali e patrimonio delle famiglie restano fuori portata.
+La scheda "Come stanno famiglie, occupazione e redditi?" usa una quarta fonte esterna dichiarata: indicatori Eurostat su disuguaglianza, povertà, occupazione e disoccupazione, sincronizzati in `scripts/sync-households.mjs` direttamente dall'API SDMX 2.1 di Eurostat. Sono dati che l'Italia trasmette tramite ISTAT, non pubblicazioni BDAP; i salari individuali restano fuori portata.
+
+La pagina "Ricchezza delle famiglie" usa una quinta fonte esterna dichiarata: i Conti distributivi sulla ricchezza delle famiglie italiane (Distributional Wealth Accounts) della Banca d'Italia, statistiche sperimentali trimestrali sincronizzate in `scripts/sync-wealth.mjs` dal file ufficiale pubblicato su bancaditalia.it. Le soglie dei decili sono della fonte; la posizione stimata di una famiglia fra due soglie è un'interpolazione del portale, dichiarata come tale.
 
 ## Verifica
 
@@ -68,7 +76,7 @@ I test controllano la normalizzazione, il vincolo sui domini ufficiali e l’int
 
 Il prodotto pubblica ora i principali collegamenti emersi dal catalogo: ciclo previsione–variazioni–rendiconto, composizione e riscossione delle entrate, confronti storici, pagamenti mensili, opere, territori, sanità, pubblico impiego e accrediti europei.
 
-Disuguaglianza del reddito, rischio di povertà o esclusione sociale, occupazione e disoccupazione arrivano da Eurostat, dichiarata separatamente da BDAP. Restano invece solo parzialmente osservabili salari individuali e patrimonio delle famiglie, che richiederebbero rispettivamente dati INPS e l’indagine sui bilanci delle famiglie di Banca d’Italia. Anche la “tagliabilità” di una spesa non è un fatto contenuto nei dati: il portale potrà descrivere rigidità, beneficiari e scenari, lasciando esplicito il giudizio normativo.
+Disuguaglianza del reddito, rischio di povertà o esclusione sociale, occupazione e disoccupazione arrivano da Eurostat, dichiarata separatamente da BDAP; il patrimonio delle famiglie e la sua distribuzione arrivano dai conti distributivi della Banca d'Italia. Restano invece solo parzialmente osservabili i salari individuali, che richiederebbero dati INPS. Anche la “tagliabilità” di una spesa non è un fatto contenuto nei dati: il portale potrà descrivere rigidità, beneficiari e scenari, lasciando esplicito il giudizio normativo.
 
 La lettura approfondita di famiglie, campi, collegamenti e limiti è documentata in [`docs/catalogo-dati.md`](docs/catalogo-dati.md).
 

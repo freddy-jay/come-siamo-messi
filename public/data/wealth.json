@@ -1,0 +1,2517 @@
+{
+  "source": {
+    "label": "Banca d'Italia — Conti distributivi sulla ricchezza delle famiglie italiane (DWA)",
+    "note": "Serie esterna dichiarata: non proviene da BDAP. La Banca d'Italia ripartisce la ricchezza dei conti patrimoniali nazionali per decile di ricchezza netta famigliare, integrando l'indagine campionaria europea HFCS con i totali di contabilità nazionale (metodologia concordata nel Sistema europeo di banche centrali). Statistiche classificate dalla fonte come sperimentali.",
+    "url": "https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html",
+    "fileUrl": "https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/Conti-Distributivi-della-Ricchezza-2010q4-2025q4.xlsx",
+    "retrievedAt": "2026-08-11T12:30:53.607Z"
+  },
+  "coverage": {
+    "startYear": 2010,
+    "latestYear": 2025,
+    "latestQuarter": 4,
+    "note": "Per ogni anno usiamo l'ultimo trimestre pubblicato: il quarto, salvo l'anno più recente se la serie si ferma prima."
+  },
+  "series": [
+    {
+      "year": 2010,
+      "quarter": 4,
+      "netWealth": 8932479767903,
+      "totalAssets": 9623294517903,
+      "totalLiabilities": 690814750000,
+      "housing": 5360590963729,
+      "deposits": 985657360000,
+      "debtSecurities": 724175080000,
+      "listedShares": 87209140000,
+      "fundShares": 324581030000,
+      "insurance": 434633000000,
+      "financialBusiness": 652163967991,
+      "nonFinancialBusiness": 1054283976184,
+      "mortgages": 404739090600,
+      "otherDebt": 286075659400,
+      "perHousehold": {
+        "netWealth": 374961,
+        "housing": 225023,
+        "deposits": 41375
+      },
+      "meanWealth": 374961,
+      "medianWealth": 200120,
+      "gini": 66.4,
+      "top5Share": 39.9,
+      "top10Share": 52.1,
+      "bottom50Share": 8.5,
+      "households": 23822424
+    },
+    {
+      "year": 2011,
+      "quarter": 4,
+      "netWealth": 8973764105702,
+      "totalAssets": 9681350735702,
+      "totalLiabilities": 707586630000,
+      "housing": 5491129553472,
+      "deposits": 982768910000,
+      "debtSecurities": 741283670000,
+      "listedShares": 74725380000,
+      "fundShares": 305989480000,
+      "insurance": 433583000000,
+      "financialBusiness": 587981041498,
+      "nonFinancialBusiness": 1063889700731,
+      "mortgages": 415482450283,
+      "otherDebt": 292104179717,
+      "perHousehold": {
+        "netWealth": 373180,
+        "housing": 228353,
+        "deposits": 40869
+      },
+      "meanWealth": 373180,
+      "medianWealth": 197186,
+      "gini": 66.5,
+      "top5Share": 40,
+      "top10Share": 52,
+      "bottom50Share": 8.3,
+      "households": 24046744
+    },
+    {
+      "year": 2012,
+      "quarter": 4,
+      "netWealth": 9117528142837,
+      "totalAssets": 9816972302837,
+      "totalLiabilities": 699444160000,
+      "housing": 5448380457574,
+      "deposits": 1038339110000,
+      "debtSecurities": 726358560000,
+      "listedShares": 73075390000,
+      "fundShares": 384956590000,
+      "insurance": 441705000000,
+      "financialBusiness": 648636360278,
+      "nonFinancialBusiness": 1055520834985,
+      "mortgages": 413916194896,
+      "otherDebt": 285527965104,
+      "perHousehold": {
+        "netWealth": 375655,
+        "housing": 224481,
+        "deposits": 42781
+      },
+      "meanWealth": 375655,
+      "medianWealth": 193681,
+      "gini": 67.4,
+      "top5Share": 41.4,
+      "top10Share": 53,
+      "bottom50Share": 8,
+      "households": 24271015
+    },
+    {
+      "year": 2013,
+      "quarter": 4,
+      "netWealth": 9195481174773,
+      "totalAssets": 9883263544773,
+      "totalLiabilities": 687782370000,
+      "housing": 5342000916823,
+      "deposits": 1063639630000,
+      "debtSecurities": 675444180000,
+      "listedShares": 79027440000,
+      "fundShares": 437897010000,
+      "insurance": 475847210000,
+      "financialBusiness": 782044650000,
+      "nonFinancialBusiness": 1027362507950,
+      "mortgages": 408264792861,
+      "otherDebt": 279517577139,
+      "perHousehold": {
+        "netWealth": 375397,
+        "housing": 218082,
+        "deposits": 43422
+      },
+      "meanWealth": 375397,
+      "medianWealth": 188035,
+      "gini": 68.3,
+      "top5Share": 43.1,
+      "top10Share": 54.2,
+      "bottom50Share": 7.7,
+      "households": 24495351
+    },
+    {
+      "year": 2014,
+      "quarter": 4,
+      "netWealth": 9226769567876,
+      "totalAssets": 9909797627876,
+      "totalLiabilities": 683028060000,
+      "housing": 5255362653969,
+      "deposits": 1092104140000,
+      "debtSecurities": 580613280000,
+      "listedShares": 98881800000,
+      "fundShares": 516757180000,
+      "insurance": 537061140000,
+      "financialBusiness": 825620420000,
+      "nonFinancialBusiness": 1003397013907,
+      "mortgages": 402837563074,
+      "otherDebt": 280190496926,
+      "perHousehold": {
+        "netWealth": 373256,
+        "housing": 212598,
+        "deposits": 44180
+      },
+      "meanWealth": 373256,
+      "medianWealth": 181463,
+      "gini": 69.1,
+      "top5Share": 44.4,
+      "top10Share": 55.1,
+      "bottom50Share": 7.4,
+      "households": 24719682
+    },
+    {
+      "year": 2015,
+      "quarter": 4,
+      "netWealth": 9230943533554,
+      "totalAssets": 9914247743554,
+      "totalLiabilities": 683304210000,
+      "housing": 5164798456801,
+      "deposits": 1111882890000,
+      "debtSecurities": 477535410000,
+      "listedShares": 102441200000,
+      "fundShares": 572823290000,
+      "insurance": 591312920000,
+      "financialBusiness": 912276900000,
+      "nonFinancialBusiness": 981176676753,
+      "mortgages": 389956505186,
+      "otherDebt": 293347704814,
+      "perHousehold": {
+        "netWealth": 366987,
+        "housing": 205332,
+        "deposits": 44204
+      },
+      "meanWealth": 366987,
+      "medianWealth": 168340,
+      "gini": 70.4,
+      "top5Share": 46.6,
+      "top10Share": 57.1,
+      "bottom50Share": 7.1,
+      "households": 25153326
+    },
+    {
+      "year": 2016,
+      "quarter": 4,
+      "netWealth": 9109209982899,
+      "totalAssets": 9801245122899,
+      "totalLiabilities": 692035140000,
+      "housing": 5116065537314,
+      "deposits": 1155932790000,
+      "debtSecurities": 381750420000,
+      "listedShares": 87182130000,
+      "fundShares": 604737710000,
+      "insurance": 637479150000,
+      "financialBusiness": 849302740000,
+      "nonFinancialBusiness": 968794645584,
+      "mortgages": 398511810424,
+      "otherDebt": 293523329576,
+      "perHousehold": {
+        "netWealth": 356009,
+        "housing": 199947,
+        "deposits": 45176
+      },
+      "meanWealth": 356009,
+      "medianWealth": 156396,
+      "gini": 71.2,
+      "top5Share": 47.8,
+      "top10Share": 58.2,
+      "bottom50Share": 7,
+      "households": 25587022
+    },
+    {
+      "year": 2017,
+      "quarter": 4,
+      "netWealth": 9244387210732,
+      "totalAssets": 9946923270732,
+      "totalLiabilities": 702536060000,
+      "housing": 5109536848053,
+      "deposits": 1178523470000,
+      "debtSecurities": 318133210000,
+      "listedShares": 103966140000,
+      "fundShares": 678140380000,
+      "insurance": 693220560000,
+      "financialBusiness": 902648790000,
+      "nonFinancialBusiness": 962753872679,
+      "mortgages": 404997649246,
+      "otherDebt": 297538410754,
+      "perHousehold": {
+        "netWealth": 362498,
+        "housing": 200359,
+        "deposits": 46213
+      },
+      "meanWealth": 362498,
+      "medianWealth": 157828,
+      "gini": 70.9,
+      "top5Share": 47.2,
+      "top10Share": 57.8,
+      "bottom50Share": 7.1,
+      "households": 25501899
+    },
+    {
+      "year": 2018,
+      "quarter": 4,
+      "netWealth": 9029326226868,
+      "totalAssets": 9746171016868,
+      "totalLiabilities": 716844790000,
+      "housing": 5102361333480,
+      "deposits": 1194398300000,
+      "debtSecurities": 302489870000,
+      "listedShares": 88737550000,
+      "fundShares": 596512050000,
+      "insurance": 694357600000,
+      "financialBusiness": 815225160000,
+      "nonFinancialBusiness": 952089153388,
+      "mortgages": 412503010399,
+      "otherDebt": 304341779601,
+      "perHousehold": {
+        "netWealth": 355250,
+        "housing": 200748,
+        "deposits": 46992
+      },
+      "meanWealth": 355250,
+      "medianWealth": 159269,
+      "gini": 69.7,
+      "top5Share": 45,
+      "top10Share": 56.2,
+      "bottom50Share": 7.4,
+      "households": 25416823
+    },
+    {
+      "year": 2019,
+      "quarter": 4,
+      "netWealth": 9327192280884,
+      "totalAssets": 10060918350884,
+      "totalLiabilities": 733726070000,
+      "housing": 5105318344072,
+      "deposits": 1250156060000,
+      "debtSecurities": 279131810000,
+      "listedShares": 104331470000,
+      "fundShares": 654881510000,
+      "insurance": 780347510000,
+      "financialBusiness": 944232130000,
+      "nonFinancialBusiness": 942519516812,
+      "mortgages": 424147887148,
+      "otherDebt": 309578182852,
+      "perHousehold": {
+        "netWealth": 368203,
+        "housing": 201539,
+        "deposits": 49352
+      },
+      "meanWealth": 368203,
+      "medianWealth": 162651,
+      "gini": 69.7,
+      "top5Share": 44.7,
+      "top10Share": 56.2,
+      "bottom50Share": 7.5,
+      "households": 25331657
+    },
+    {
+      "year": 2020,
+      "quarter": 4,
+      "netWealth": 9508587457943,
+      "totalAssets": 10249849287943,
+      "totalLiabilities": 741261830000,
+      "housing": 5105158977183,
+      "deposits": 1327853150000,
+      "debtSecurities": 259479100000,
+      "listedShares": 116000690000,
+      "fundShares": 677443400000,
+      "insurance": 839423030000,
+      "financialBusiness": 990152840000,
+      "nonFinancialBusiness": 934338100759,
+      "mortgages": 429929609447,
+      "otherDebt": 311332220553,
+      "perHousehold": {
+        "netWealth": 376629,
+        "housing": 202212,
+        "deposits": 52595
+      },
+      "meanWealth": 376629,
+      "medianWealth": 165261,
+      "gini": 69.1,
+      "top5Share": 43.7,
+      "top10Share": 55.5,
+      "bottom50Share": 7.6,
+      "households": 25246562
+    },
+    {
+      "year": 2021,
+      "quarter": 4,
+      "netWealth": 9953022098956,
+      "totalAssets": 10721858588956,
+      "totalLiabilities": 768836490000,
+      "housing": 5126961449455,
+      "deposits": 1383355140000,
+      "debtSecurities": 228964580000,
+      "listedShares": 143883700000,
+      "fundShares": 793536660000,
+      "insurance": 858115250000,
+      "financialBusiness": 1264312080000,
+      "nonFinancialBusiness": 922729729501,
+      "mortgages": 451729029366,
+      "otherDebt": 317107460634,
+      "perHousehold": {
+        "netWealth": 395721,
+        "housing": 203842,
+        "deposits": 55001
+      },
+      "meanWealth": 395721,
+      "medianWealth": 164882,
+      "gini": 70.5,
+      "top5Share": 46.6,
+      "top10Share": 57.8,
+      "bottom50Share": 7.5,
+      "households": 25151615
+    },
+    {
+      "year": 2022,
+      "quarter": 4,
+      "netWealth": 9928944198214,
+      "totalAssets": 10719853618214,
+      "totalLiabilities": 790909420000,
+      "housing": 5248305728247,
+      "deposits": 1389714080000,
+      "debtSecurities": 260553210000,
+      "listedShares": 127480650000,
+      "fundShares": 699222100000,
+      "insurance": 720678080000,
+      "financialBusiness": 1343666780000,
+      "nonFinancialBusiness": 930232989966,
+      "mortgages": 492173332007,
+      "otherDebt": 298736087993,
+      "perHousehold": {
+        "netWealth": 396260,
+        "housing": 209458,
+        "deposits": 55463
+      },
+      "meanWealth": 396260,
+      "medianWealth": 167709,
+      "gini": 70.5,
+      "top5Share": 47.6,
+      "top10Share": 58.2,
+      "bottom50Share": 7.8,
+      "households": 25056640
+    },
+    {
+      "year": 2023,
+      "quarter": 4,
+      "netWealth": 10404787774030,
+      "totalAssets": 11188006044030,
+      "totalLiabilities": 783218270000,
+      "housing": 5341995400628,
+      "deposits": 1332006210000,
+      "debtSecurities": 428053360000,
+      "listedShares": 145845420000,
+      "fundShares": 741849010000,
+      "insurance": 748277990000,
+      "financialBusiness": 1512329750100,
+      "nonFinancialBusiness": 937648903302,
+      "mortgages": 491897522189,
+      "otherDebt": 291320747811,
+      "perHousehold": {
+        "netWealth": 415251,
+        "housing": 213197,
+        "deposits": 53160
+      },
+      "meanWealth": 415251,
+      "medianWealth": 170541,
+      "gini": 71.2,
+      "top5Share": 48.7,
+      "top10Share": 59.2,
+      "bottom50Share": 7.5,
+      "households": 25056623
+    },
+    {
+      "year": 2024,
+      "quarter": 4,
+      "netWealth": 10800608931862,
+      "totalAssets": 11586049171862,
+      "totalLiabilities": 785440240000,
+      "housing": 5457071842244,
+      "deposits": 1338453700000,
+      "debtSecurities": 487839560000,
+      "listedShares": 164875850000,
+      "fundShares": 835387570000,
+      "insurance": 778858420000,
+      "financialBusiness": 1582826004571,
+      "nonFinancialBusiness": 940736225047,
+      "mortgages": 497959408831,
+      "otherDebt": 287480831169,
+      "perHousehold": {
+        "netWealth": 431048,
+        "housing": 217789,
+        "deposits": 53417
+      },
+      "meanWealth": 431048,
+      "medianWealth": 173952,
+      "gini": 71.5,
+      "top5Share": 49.1,
+      "top10Share": 59.7,
+      "bottom50Share": 7.4,
+      "households": 25056627
+    },
+    {
+      "year": 2025,
+      "quarter": 4,
+      "netWealth": 11338804861343,
+      "totalAssets": 12143505891343,
+      "totalLiabilities": 804701030000,
+      "housing": 5590506395568,
+      "deposits": 1360360580000,
+      "debtSecurities": 514944970000,
+      "listedShares": 188008210000,
+      "fundShares": 892918450000,
+      "insurance": 809161630000,
+      "financialBusiness": 1849370676042,
+      "nonFinancialBusiness": 938234979733,
+      "mortgages": 516490078389,
+      "otherDebt": 288210951611,
+      "perHousehold": {
+        "netWealth": 452527,
+        "housing": 223115,
+        "deposits": 54291
+      },
+      "meanWealth": 452527,
+      "medianWealth": 178112,
+      "gini": 72.2,
+      "top5Share": 50.3,
+      "top10Share": 60.6,
+      "bottom50Share": 7.2,
+      "households": 25056637
+    }
+  ],
+  "thresholds": [
+    {
+      "year": 2010,
+      "p20": 16596,
+      "p40": 135841,
+      "p50": 200155,
+      "p60": 255748,
+      "p70": 329823,
+      "p80": 454819,
+      "p90": 750740
+    },
+    {
+      "year": 2011,
+      "p20": 15145,
+      "p40": 132948,
+      "p50": 197187,
+      "p60": 256638,
+      "p70": 333962,
+      "p80": 456202,
+      "p90": 734187
+    },
+    {
+      "year": 2012,
+      "p20": 14433,
+      "p40": 129292,
+      "p50": 193729,
+      "p60": 254287,
+      "p70": 332210,
+      "p80": 452727,
+      "p90": 715338
+    },
+    {
+      "year": 2013,
+      "p20": 13766,
+      "p40": 124095,
+      "p50": 188039,
+      "p60": 248723,
+      "p70": 326078,
+      "p80": 442898,
+      "p90": 690132
+    },
+    {
+      "year": 2014,
+      "p20": 10388,
+      "p40": 119205,
+      "p50": 181463,
+      "p60": 243094,
+      "p70": 320537,
+      "p80": 433640,
+      "p90": 660704
+    },
+    {
+      "year": 2015,
+      "p20": 13758,
+      "p40": 114951,
+      "p50": 168340,
+      "p60": 226611,
+      "p70": 297905,
+      "p80": 409143,
+      "p90": 642125
+    },
+    {
+      "year": 2016,
+      "p20": 15500,
+      "p40": 107525,
+      "p50": 156396,
+      "p60": 211682,
+      "p70": 276667,
+      "p80": 378971,
+      "p90": 619738
+    },
+    {
+      "year": 2017,
+      "p20": 15953,
+      "p40": 110506,
+      "p50": 157828,
+      "p60": 213787,
+      "p70": 283259,
+      "p80": 394926,
+      "p90": 653535
+    },
+    {
+      "year": 2018,
+      "p20": 16484,
+      "p40": 111489,
+      "p50": 159269,
+      "p60": 215027,
+      "p70": 287156,
+      "p80": 405682,
+      "p90": 670172
+    },
+    {
+      "year": 2019,
+      "p20": 18344,
+      "p40": 113278,
+      "p50": 162734,
+      "p60": 219582,
+      "p70": 296074,
+      "p80": 423981,
+      "p90": 712467
+    },
+    {
+      "year": 2020,
+      "p20": 20721,
+      "p40": 115352,
+      "p50": 165288,
+      "p60": 224878,
+      "p70": 304970,
+      "p80": 445746,
+      "p90": 747231
+    },
+    {
+      "year": 2021,
+      "p20": 22360,
+      "p40": 118302,
+      "p50": 164895,
+      "p60": 219702,
+      "p70": 301938,
+      "p80": 436525,
+      "p90": 738709
+    },
+    {
+      "year": 2022,
+      "p20": 24996,
+      "p40": 121526,
+      "p50": 167749,
+      "p60": 217451,
+      "p70": 298164,
+      "p80": 429581,
+      "p90": 707398
+    },
+    {
+      "year": 2023,
+      "p20": 25028,
+      "p40": 123762,
+      "p50": 170541,
+      "p60": 222079,
+      "p70": 304863,
+      "p80": 437651,
+      "p90": 728029
+    },
+    {
+      "year": 2024,
+      "p20": 25529,
+      "p40": 126882,
+      "p50": 174211,
+      "p60": 228234,
+      "p70": 312804,
+      "p80": 448298,
+      "p90": 746047
+    },
+    {
+      "year": 2025,
+      "p20": 26094,
+      "p40": 129423,
+      "p50": 178112,
+      "p60": 233762,
+      "p70": 320309,
+      "p80": 462737,
+      "p90": 767296
+    }
+  ],
+  "groups": [
+    {
+      "key": "b50",
+      "label": "La metà meno ricca",
+      "fromPercentile": 0,
+      "toPercentile": 50,
+      "years": [
+        {
+          "year": 2010,
+          "shareOfNetWealth": 8.5,
+          "perHousehold": {
+            "netWealth": 63675,
+            "totalAssets": 83736,
+            "totalLiabilities": 20062,
+            "housing": 58041,
+            "deposits": 13737,
+            "debtSecurities": 1452,
+            "listedShares": 148,
+            "fundShares": 695,
+            "insurance": 3937,
+            "financialBusiness": 334,
+            "nonFinancialBusiness": 5392,
+            "mortgages": 16167,
+            "otherDebt": 3895
+          }
+        },
+        {
+          "year": 2011,
+          "shareOfNetWealth": 8.3,
+          "perHousehold": {
+            "netWealth": 62201,
+            "totalAssets": 82706,
+            "totalLiabilities": 20505,
+            "housing": 58262,
+            "deposits": 13122,
+            "debtSecurities": 1550,
+            "listedShares": 131,
+            "fundShares": 618,
+            "insurance": 3433,
+            "financialBusiness": 565,
+            "nonFinancialBusiness": 5025,
+            "mortgages": 16658,
+            "otherDebt": 3846
+          }
+        },
+        {
+          "year": 2012,
+          "shareOfNetWealth": 8,
+          "perHousehold": {
+            "netWealth": 60373,
+            "totalAssets": 80562,
+            "totalLiabilities": 20189,
+            "housing": 57041,
+            "deposits": 13154,
+            "debtSecurities": 1475,
+            "listedShares": 97,
+            "fundShares": 546,
+            "insurance": 2930,
+            "financialBusiness": 814,
+            "nonFinancialBusiness": 4506,
+            "mortgages": 16559,
+            "otherDebt": 3629
+          }
+        },
+        {
+          "year": 2013,
+          "shareOfNetWealth": 7.8,
+          "perHousehold": {
+            "netWealth": 58092,
+            "totalAssets": 77853,
+            "totalLiabilities": 19762,
+            "housing": 55442,
+            "deposits": 12686,
+            "debtSecurities": 1428,
+            "listedShares": 56,
+            "fundShares": 579,
+            "insurance": 2372,
+            "financialBusiness": 1163,
+            "nonFinancialBusiness": 4128,
+            "mortgages": 16301,
+            "otherDebt": 3461
+          }
+        },
+        {
+          "year": 2014,
+          "shareOfNetWealth": 7.4,
+          "perHousehold": {
+            "netWealth": 55292,
+            "totalAssets": 74429,
+            "totalLiabilities": 19136,
+            "housing": 53090,
+            "deposits": 12399,
+            "debtSecurities": 1275,
+            "listedShares": 40,
+            "fundShares": 624,
+            "insurance": 1905,
+            "financialBusiness": 1281,
+            "nonFinancialBusiness": 3814,
+            "mortgages": 16008,
+            "otherDebt": 3128
+          }
+        },
+        {
+          "year": 2015,
+          "shareOfNetWealth": 7.1,
+          "perHousehold": {
+            "netWealth": 52438,
+            "totalAssets": 69041,
+            "totalLiabilities": 16603,
+            "housing": 49218,
+            "deposits": 12784,
+            "debtSecurities": 771,
+            "listedShares": 58,
+            "fundShares": 489,
+            "insurance": 1516,
+            "financialBusiness": 733,
+            "nonFinancialBusiness": 3472,
+            "mortgages": 13568,
+            "otherDebt": 3035
+          }
+        },
+        {
+          "year": 2016,
+          "shareOfNetWealth": 7,
+          "perHousehold": {
+            "netWealth": 49802,
+            "totalAssets": 65009,
+            "totalLiabilities": 15207,
+            "housing": 46273,
+            "deposits": 13420,
+            "debtSecurities": 392,
+            "listedShares": 65,
+            "fundShares": 395,
+            "insurance": 1135,
+            "financialBusiness": 193,
+            "nonFinancialBusiness": 3136,
+            "mortgages": 12360,
+            "otherDebt": 2847
+          }
+        },
+        {
+          "year": 2017,
+          "shareOfNetWealth": 7.1,
+          "perHousehold": {
+            "netWealth": 51559,
+            "totalAssets": 68053,
+            "totalLiabilities": 16494,
+            "housing": 48870,
+            "deposits": 13724,
+            "debtSecurities": 384,
+            "listedShares": 78,
+            "fundShares": 403,
+            "insurance": 1211,
+            "financialBusiness": 198,
+            "nonFinancialBusiness": 3186,
+            "mortgages": 13049,
+            "otherDebt": 3445
+          }
+        },
+        {
+          "year": 2018,
+          "shareOfNetWealth": 7.4,
+          "perHousehold": {
+            "netWealth": 52903,
+            "totalAssets": 71205,
+            "totalLiabilities": 18302,
+            "housing": 51623,
+            "deposits": 13966,
+            "debtSecurities": 424,
+            "listedShares": 66,
+            "fundShares": 399,
+            "insurance": 1260,
+            "financialBusiness": 172,
+            "nonFinancialBusiness": 3294,
+            "mortgages": 14171,
+            "otherDebt": 4131
+          }
+        },
+        {
+          "year": 2019,
+          "shareOfNetWealth": 7.5,
+          "perHousehold": {
+            "netWealth": 54963,
+            "totalAssets": 75217,
+            "totalLiabilities": 20254,
+            "housing": 54752,
+            "deposits": 14678,
+            "debtSecurities": 392,
+            "listedShares": 78,
+            "fundShares": 436,
+            "insurance": 1445,
+            "financialBusiness": 192,
+            "nonFinancialBusiness": 3245,
+            "mortgages": 15450,
+            "otherDebt": 4804
+          }
+        },
+        {
+          "year": 2020,
+          "shareOfNetWealth": 7.6,
+          "perHousehold": {
+            "netWealth": 57406,
+            "totalAssets": 79233,
+            "totalLiabilities": 21827,
+            "housing": 57756,
+            "deposits": 15587,
+            "debtSecurities": 397,
+            "listedShares": 90,
+            "fundShares": 443,
+            "insurance": 1626,
+            "financialBusiness": 193,
+            "nonFinancialBusiness": 3142,
+            "mortgages": 16411,
+            "otherDebt": 5416
+          }
+        },
+        {
+          "year": 2021,
+          "shareOfNetWealth": 7.5,
+          "perHousehold": {
+            "netWealth": 59280,
+            "totalAssets": 82487,
+            "totalLiabilities": 23207,
+            "housing": 59550,
+            "deposits": 16092,
+            "debtSecurities": 500,
+            "listedShares": 84,
+            "fundShares": 677,
+            "insurance": 1769,
+            "financialBusiness": 250,
+            "nonFinancialBusiness": 3565,
+            "mortgages": 16313,
+            "otherDebt": 6894
+          }
+        },
+        {
+          "year": 2022,
+          "shareOfNetWealth": 7.8,
+          "perHousehold": {
+            "netWealth": 61603,
+            "totalAssets": 85832,
+            "totalLiabilities": 24229,
+            "housing": 61988,
+            "deposits": 15957,
+            "debtSecurities": 558,
+            "listedShares": 53,
+            "fundShares": 872,
+            "insurance": 1892,
+            "financialBusiness": 432,
+            "nonFinancialBusiness": 4080,
+            "mortgages": 16643,
+            "otherDebt": 7586
+          }
+        },
+        {
+          "year": 2023,
+          "shareOfNetWealth": 7.5,
+          "perHousehold": {
+            "netWealth": 62564,
+            "totalAssets": 86278,
+            "totalLiabilities": 23714,
+            "housing": 63194,
+            "deposits": 15480,
+            "debtSecurities": 546,
+            "listedShares": 54,
+            "fundShares": 837,
+            "insurance": 1958,
+            "financialBusiness": 146,
+            "nonFinancialBusiness": 4062,
+            "mortgages": 16602,
+            "otherDebt": 7112
+          }
+        },
+        {
+          "year": 2024,
+          "shareOfNetWealth": 7.4,
+          "perHousehold": {
+            "netWealth": 64220,
+            "totalAssets": 87974,
+            "totalLiabilities": 23754,
+            "housing": 64565,
+            "deposits": 15557,
+            "debtSecurities": 607,
+            "listedShares": 61,
+            "fundShares": 902,
+            "insurance": 2028,
+            "financialBusiness": 153,
+            "nonFinancialBusiness": 4101,
+            "mortgages": 16749,
+            "otherDebt": 7005
+          }
+        },
+        {
+          "year": 2025,
+          "shareOfNetWealth": 7.2,
+          "perHousehold": {
+            "netWealth": 65598,
+            "totalAssets": 89971,
+            "totalLiabilities": 24373,
+            "housing": 66177,
+            "deposits": 15776,
+            "debtSecurities": 636,
+            "listedShares": 70,
+            "fundShares": 957,
+            "insurance": 2107,
+            "financialBusiness": 167,
+            "nonFinancialBusiness": 4081,
+            "mortgages": 17429,
+            "otherDebt": 6943
+          }
+        }
+      ]
+    },
+    {
+      "key": "d6",
+      "label": "Sesto decile",
+      "fromPercentile": 50,
+      "toPercentile": 60,
+      "years": [
+        {
+          "year": 2010,
+          "shareOfNetWealth": 6,
+          "perHousehold": {
+            "netWealth": 225382,
+            "totalAssets": 241679,
+            "totalLiabilities": 16297,
+            "housing": 185626,
+            "deposits": 22648,
+            "debtSecurities": 8049,
+            "listedShares": 397,
+            "fundShares": 1121,
+            "insurance": 6635,
+            "financialBusiness": 981,
+            "nonFinancialBusiness": 16221,
+            "mortgages": 10176,
+            "otherDebt": 6121
+          }
+        },
+        {
+          "year": 2011,
+          "shareOfNetWealth": 6,
+          "perHousehold": {
+            "netWealth": 226163,
+            "totalAssets": 242034,
+            "totalLiabilities": 15871,
+            "housing": 186874,
+            "deposits": 24516,
+            "debtSecurities": 6804,
+            "listedShares": 204,
+            "fundShares": 940,
+            "insurance": 5959,
+            "financialBusiness": 1154,
+            "nonFinancialBusiness": 15583,
+            "mortgages": 9916,
+            "otherDebt": 5955
+          }
+        },
+        {
+          "year": 2012,
+          "shareOfNetWealth": 5.9,
+          "perHousehold": {
+            "netWealth": 222817,
+            "totalAssets": 237511,
+            "totalLiabilities": 14694,
+            "housing": 184690,
+            "deposits": 25001,
+            "debtSecurities": 5983,
+            "listedShares": 257,
+            "fundShares": 1504,
+            "insurance": 5262,
+            "financialBusiness": 1340,
+            "nonFinancialBusiness": 13474,
+            "mortgages": 9529,
+            "otherDebt": 5165
+          }
+        },
+        {
+          "year": 2013,
+          "shareOfNetWealth": 5.7,
+          "perHousehold": {
+            "netWealth": 217081,
+            "totalAssets": 230407,
+            "totalLiabilities": 13326,
+            "housing": 180377,
+            "deposits": 26739,
+            "debtSecurities": 4628,
+            "listedShares": 350,
+            "fundShares": 1255,
+            "insurance": 5009,
+            "financialBusiness": 1239,
+            "nonFinancialBusiness": 10809,
+            "mortgages": 8945,
+            "otherDebt": 4381
+          }
+        },
+        {
+          "year": 2014,
+          "shareOfNetWealth": 5.7,
+          "perHousehold": {
+            "netWealth": 211333,
+            "totalAssets": 224220,
+            "totalLiabilities": 12887,
+            "housing": 178701,
+            "deposits": 27259,
+            "debtSecurities": 3514,
+            "listedShares": 335,
+            "fundShares": 1080,
+            "insurance": 3621,
+            "financialBusiness": 1301,
+            "nonFinancialBusiness": 8409,
+            "mortgages": 9224,
+            "otherDebt": 3663
+          }
+        },
+        {
+          "year": 2015,
+          "shareOfNetWealth": 5.4,
+          "perHousehold": {
+            "netWealth": 196743,
+            "totalAssets": 209510,
+            "totalLiabilities": 12767,
+            "housing": 167753,
+            "deposits": 23200,
+            "debtSecurities": 2589,
+            "listedShares": 219,
+            "fundShares": 1967,
+            "insurance": 2821,
+            "financialBusiness": 1134,
+            "nonFinancialBusiness": 9827,
+            "mortgages": 8478,
+            "otherDebt": 4288
+          }
+        },
+        {
+          "year": 2016,
+          "shareOfNetWealth": 5.2,
+          "perHousehold": {
+            "netWealth": 184313,
+            "totalAssets": 196093,
+            "totalLiabilities": 11780,
+            "housing": 157010,
+            "deposits": 22350,
+            "debtSecurities": 1688,
+            "listedShares": 190,
+            "fundShares": 832,
+            "insurance": 2413,
+            "financialBusiness": 1211,
+            "nonFinancialBusiness": 10399,
+            "mortgages": 7703,
+            "otherDebt": 4077
+          }
+        },
+        {
+          "year": 2017,
+          "shareOfNetWealth": 5.1,
+          "perHousehold": {
+            "netWealth": 186156,
+            "totalAssets": 200006,
+            "totalLiabilities": 13850,
+            "housing": 159781,
+            "deposits": 23784,
+            "debtSecurities": 1660,
+            "listedShares": 225,
+            "fundShares": 1071,
+            "insurance": 3134,
+            "financialBusiness": 184,
+            "nonFinancialBusiness": 10168,
+            "mortgages": 9459,
+            "otherDebt": 4391
+          }
+        },
+        {
+          "year": 2018,
+          "shareOfNetWealth": 5.3,
+          "perHousehold": {
+            "netWealth": 187303,
+            "totalAssets": 202459,
+            "totalLiabilities": 15157,
+            "housing": 161159,
+            "deposits": 24581,
+            "debtSecurities": 1664,
+            "listedShares": 173,
+            "fundShares": 1574,
+            "insurance": 3377,
+            "financialBusiness": 741,
+            "nonFinancialBusiness": 9191,
+            "mortgages": 10315,
+            "otherDebt": 4841
+          }
+        },
+        {
+          "year": 2019,
+          "shareOfNetWealth": 5.2,
+          "perHousehold": {
+            "netWealth": 190351,
+            "totalAssets": 204664,
+            "totalLiabilities": 14313,
+            "housing": 164416,
+            "deposits": 26535,
+            "debtSecurities": 1733,
+            "listedShares": 169,
+            "fundShares": 935,
+            "insurance": 2230,
+            "financialBusiness": 155,
+            "nonFinancialBusiness": 8490,
+            "mortgages": 9634,
+            "otherDebt": 4679
+          }
+        },
+        {
+          "year": 2020,
+          "shareOfNetWealth": 5.1,
+          "perHousehold": {
+            "netWealth": 193445,
+            "totalAssets": 207049,
+            "totalLiabilities": 13604,
+            "housing": 167155,
+            "deposits": 26390,
+            "debtSecurities": 1918,
+            "listedShares": 140,
+            "fundShares": 996,
+            "insurance": 2010,
+            "financialBusiness": 0,
+            "nonFinancialBusiness": 8441,
+            "mortgages": 8941,
+            "otherDebt": 4663
+          }
+        },
+        {
+          "year": 2021,
+          "shareOfNetWealth": 4.8,
+          "perHousehold": {
+            "netWealth": 191071,
+            "totalAssets": 207556,
+            "totalLiabilities": 16485,
+            "housing": 162364,
+            "deposits": 27412,
+            "debtSecurities": 2013,
+            "listedShares": 274,
+            "fundShares": 2772,
+            "insurance": 2950,
+            "financialBusiness": 604,
+            "nonFinancialBusiness": 9166,
+            "mortgages": 8848,
+            "otherDebt": 7637
+          }
+        },
+        {
+          "year": 2022,
+          "shareOfNetWealth": 4.8,
+          "perHousehold": {
+            "netWealth": 191176,
+            "totalAssets": 209809,
+            "totalLiabilities": 18633,
+            "housing": 161170,
+            "deposits": 27727,
+            "debtSecurities": 3152,
+            "listedShares": 352,
+            "fundShares": 4064,
+            "insurance": 3784,
+            "financialBusiness": 148,
+            "nonFinancialBusiness": 9414,
+            "mortgages": 10381,
+            "otherDebt": 8252
+          }
+        },
+        {
+          "year": 2023,
+          "shareOfNetWealth": 4.7,
+          "perHousehold": {
+            "netWealth": 195000,
+            "totalAssets": 214300,
+            "totalLiabilities": 19300,
+            "housing": 162265,
+            "deposits": 28288,
+            "debtSecurities": 3762,
+            "listedShares": 433,
+            "fundShares": 4492,
+            "insurance": 3655,
+            "financialBusiness": 1386,
+            "nonFinancialBusiness": 10020,
+            "mortgages": 9970,
+            "otherDebt": 9330
+          }
+        },
+        {
+          "year": 2024,
+          "shareOfNetWealth": 4.6,
+          "perHousehold": {
+            "netWealth": 199951,
+            "totalAssets": 217002,
+            "totalLiabilities": 17050,
+            "housing": 165282,
+            "deposits": 28751,
+            "debtSecurities": 3873,
+            "listedShares": 471,
+            "fundShares": 3290,
+            "insurance": 3667,
+            "financialBusiness": 1453,
+            "nonFinancialBusiness": 10214,
+            "mortgages": 8708,
+            "otherDebt": 8342
+          }
+        },
+        {
+          "year": 2025,
+          "shareOfNetWealth": 4.5,
+          "perHousehold": {
+            "netWealth": 204939,
+            "totalAssets": 223134,
+            "totalLiabilities": 18195,
+            "housing": 170739,
+            "deposits": 29249,
+            "debtSecurities": 2610,
+            "listedShares": 525,
+            "fundShares": 3367,
+            "insurance": 3814,
+            "financialBusiness": 1718,
+            "nonFinancialBusiness": 11113,
+            "mortgages": 9669,
+            "otherDebt": 8526
+          }
+        }
+      ]
+    },
+    {
+      "key": "d7",
+      "label": "Settimo decile",
+      "fromPercentile": 60,
+      "toPercentile": 70,
+      "years": [
+        {
+          "year": 2010,
+          "shareOfNetWealth": 7.7,
+          "perHousehold": {
+            "netWealth": 289899,
+            "totalAssets": 308999,
+            "totalLiabilities": 19101,
+            "housing": 229597,
+            "deposits": 33648,
+            "debtSecurities": 8102,
+            "listedShares": 524,
+            "fundShares": 1726,
+            "insurance": 13563,
+            "financialBusiness": 1488,
+            "nonFinancialBusiness": 20350,
+            "mortgages": 12786,
+            "otherDebt": 6314
+          }
+        },
+        {
+          "year": 2011,
+          "shareOfNetWealth": 7.9,
+          "perHousehold": {
+            "netWealth": 292523,
+            "totalAssets": 310421,
+            "totalLiabilities": 17899,
+            "housing": 236627,
+            "deposits": 32164,
+            "debtSecurities": 9282,
+            "listedShares": 401,
+            "fundShares": 2185,
+            "insurance": 11419,
+            "financialBusiness": 1025,
+            "nonFinancialBusiness": 17318,
+            "mortgages": 12301,
+            "otherDebt": 5597
+          }
+        },
+        {
+          "year": 2012,
+          "shareOfNetWealth": 7.7,
+          "perHousehold": {
+            "netWealth": 290182,
+            "totalAssets": 307076,
+            "totalLiabilities": 16893,
+            "housing": 234456,
+            "deposits": 34347,
+            "debtSecurities": 8789,
+            "listedShares": 341,
+            "fundShares": 2528,
+            "insurance": 9644,
+            "financialBusiness": 1059,
+            "nonFinancialBusiness": 15912,
+            "mortgages": 11776,
+            "otherDebt": 5117
+          }
+        },
+        {
+          "year": 2013,
+          "shareOfNetWealth": 7.6,
+          "perHousehold": {
+            "netWealth": 284231,
+            "totalAssets": 298827,
+            "totalLiabilities": 14595,
+            "housing": 230426,
+            "deposits": 34524,
+            "debtSecurities": 8828,
+            "listedShares": 404,
+            "fundShares": 2432,
+            "insurance": 7845,
+            "financialBusiness": 1441,
+            "nonFinancialBusiness": 12928,
+            "mortgages": 10221,
+            "otherDebt": 4374
+          }
+        },
+        {
+          "year": 2014,
+          "shareOfNetWealth": 7.4,
+          "perHousehold": {
+            "netWealth": 278598,
+            "totalAssets": 292310,
+            "totalLiabilities": 13713,
+            "housing": 224298,
+            "deposits": 34449,
+            "debtSecurities": 9324,
+            "listedShares": 549,
+            "fundShares": 2783,
+            "insurance": 7660,
+            "financialBusiness": 2767,
+            "nonFinancialBusiness": 10480,
+            "mortgages": 8524,
+            "otherDebt": 5189
+          }
+        },
+        {
+          "year": 2015,
+          "shareOfNetWealth": 7.1,
+          "perHousehold": {
+            "netWealth": 258933,
+            "totalAssets": 271727,
+            "totalLiabilities": 12795,
+            "housing": 212387,
+            "deposits": 31730,
+            "debtSecurities": 5906,
+            "listedShares": 354,
+            "fundShares": 2256,
+            "insurance": 5999,
+            "financialBusiness": 1946,
+            "nonFinancialBusiness": 11149,
+            "mortgages": 8674,
+            "otherDebt": 4120
+          }
+        },
+        {
+          "year": 2016,
+          "shareOfNetWealth": 6.8,
+          "perHousehold": {
+            "netWealth": 241982,
+            "totalAssets": 254954,
+            "totalLiabilities": 12972,
+            "housing": 205185,
+            "deposits": 26141,
+            "debtSecurities": 3415,
+            "listedShares": 78,
+            "fundShares": 3343,
+            "insurance": 3295,
+            "financialBusiness": 1139,
+            "nonFinancialBusiness": 12359,
+            "mortgages": 8363,
+            "otherDebt": 4609
+          }
+        },
+        {
+          "year": 2017,
+          "shareOfNetWealth": 6.8,
+          "perHousehold": {
+            "netWealth": 245444,
+            "totalAssets": 258087,
+            "totalLiabilities": 12643,
+            "housing": 206801,
+            "deposits": 26599,
+            "debtSecurities": 2931,
+            "listedShares": 328,
+            "fundShares": 3872,
+            "insurance": 4330,
+            "financialBusiness": 1828,
+            "nonFinancialBusiness": 11399,
+            "mortgages": 8258,
+            "otherDebt": 4385
+          }
+        },
+        {
+          "year": 2018,
+          "shareOfNetWealth": 7,
+          "perHousehold": {
+            "netWealth": 247922,
+            "totalAssets": 259311,
+            "totalLiabilities": 11389,
+            "housing": 206744,
+            "deposits": 27489,
+            "debtSecurities": 3310,
+            "listedShares": 581,
+            "fundShares": 3403,
+            "insurance": 5828,
+            "financialBusiness": 869,
+            "nonFinancialBusiness": 11087,
+            "mortgages": 7258,
+            "otherDebt": 4131
+          }
+        },
+        {
+          "year": 2019,
+          "shareOfNetWealth": 6.9,
+          "perHousehold": {
+            "netWealth": 253649,
+            "totalAssets": 266371,
+            "totalLiabilities": 12722,
+            "housing": 208075,
+            "deposits": 28507,
+            "debtSecurities": 3011,
+            "listedShares": 883,
+            "fundShares": 4955,
+            "insurance": 8512,
+            "financialBusiness": 999,
+            "nonFinancialBusiness": 11430,
+            "mortgages": 8112,
+            "otherDebt": 4610
+          }
+        },
+        {
+          "year": 2020,
+          "shareOfNetWealth": 6.9,
+          "perHousehold": {
+            "netWealth": 259888,
+            "totalAssets": 274166,
+            "totalLiabilities": 14278,
+            "housing": 208728,
+            "deposits": 33590,
+            "debtSecurities": 2884,
+            "listedShares": 1283,
+            "fundShares": 5621,
+            "insurance": 9775,
+            "financialBusiness": 757,
+            "nonFinancialBusiness": 11526,
+            "mortgages": 9811,
+            "otherDebt": 4466
+          }
+        },
+        {
+          "year": 2021,
+          "shareOfNetWealth": 6.5,
+          "perHousehold": {
+            "netWealth": 256068,
+            "totalAssets": 271833,
+            "totalLiabilities": 15765,
+            "housing": 205636,
+            "deposits": 36972,
+            "debtSecurities": 2698,
+            "listedShares": 842,
+            "fundShares": 4232,
+            "insurance": 8260,
+            "financialBusiness": 1211,
+            "nonFinancialBusiness": 11982,
+            "mortgages": 10474,
+            "otherDebt": 5291
+          }
+        },
+        {
+          "year": 2022,
+          "shareOfNetWealth": 6.4,
+          "perHousehold": {
+            "netWealth": 252700,
+            "totalAssets": 272162,
+            "totalLiabilities": 19462,
+            "housing": 205634,
+            "deposits": 39492,
+            "debtSecurities": 3652,
+            "listedShares": 312,
+            "fundShares": 4221,
+            "insurance": 5325,
+            "financialBusiness": 1994,
+            "nonFinancialBusiness": 11532,
+            "mortgages": 12950,
+            "otherDebt": 6512
+          }
+        },
+        {
+          "year": 2023,
+          "shareOfNetWealth": 6.2,
+          "perHousehold": {
+            "netWealth": 258788,
+            "totalAssets": 276479,
+            "totalLiabilities": 17691,
+            "housing": 211305,
+            "deposits": 35972,
+            "debtSecurities": 6519,
+            "listedShares": 353,
+            "fundShares": 4362,
+            "insurance": 4603,
+            "financialBusiness": 755,
+            "nonFinancialBusiness": 12610,
+            "mortgages": 11535,
+            "otherDebt": 6157
+          }
+        },
+        {
+          "year": 2024,
+          "shareOfNetWealth": 6.2,
+          "perHousehold": {
+            "netWealth": 265400,
+            "totalAssets": 285367,
+            "totalLiabilities": 19967,
+            "housing": 217322,
+            "deposits": 36306,
+            "debtSecurities": 6901,
+            "listedShares": 398,
+            "fundShares": 6464,
+            "insurance": 4900,
+            "financialBusiness": 820,
+            "nonFinancialBusiness": 12256,
+            "mortgages": 13010,
+            "otherDebt": 6957
+          }
+        },
+        {
+          "year": 2025,
+          "shareOfNetWealth": 6,
+          "perHousehold": {
+            "netWealth": 271859,
+            "totalAssets": 291171,
+            "totalLiabilities": 19312,
+            "housing": 221013,
+            "deposits": 36856,
+            "debtSecurities": 7845,
+            "listedShares": 468,
+            "fundShares": 7027,
+            "insurance": 4986,
+            "financialBusiness": 380,
+            "nonFinancialBusiness": 12595,
+            "mortgages": 12645,
+            "otherDebt": 6667
+          }
+        }
+      ]
+    },
+    {
+      "key": "d8",
+      "label": "Ottavo decile",
+      "fromPercentile": 70,
+      "toPercentile": 80,
+      "years": [
+        {
+          "year": 2010,
+          "shareOfNetWealth": 10.4,
+          "perHousehold": {
+            "netWealth": 389091,
+            "totalAssets": 409090,
+            "totalLiabilities": 19998,
+            "housing": 298964,
+            "deposits": 36880,
+            "debtSecurities": 20626,
+            "listedShares": 677,
+            "fundShares": 6744,
+            "insurance": 19205,
+            "financialBusiness": 2076,
+            "nonFinancialBusiness": 23918,
+            "mortgages": 10900,
+            "otherDebt": 9098
+          }
+        },
+        {
+          "year": 2011,
+          "shareOfNetWealth": 10.5,
+          "perHousehold": {
+            "netWealth": 391662,
+            "totalAssets": 411851,
+            "totalLiabilities": 20188,
+            "housing": 300807,
+            "deposits": 42674,
+            "debtSecurities": 18153,
+            "listedShares": 544,
+            "fundShares": 5175,
+            "insurance": 16393,
+            "financialBusiness": 2648,
+            "nonFinancialBusiness": 25455,
+            "mortgages": 11200,
+            "otherDebt": 8989
+          }
+        },
+        {
+          "year": 2012,
+          "shareOfNetWealth": 10.4,
+          "perHousehold": {
+            "netWealth": 389118,
+            "totalAssets": 408168,
+            "totalLiabilities": 19049,
+            "housing": 297123,
+            "deposits": 48131,
+            "debtSecurities": 15972,
+            "listedShares": 450,
+            "fundShares": 5406,
+            "insurance": 13622,
+            "financialBusiness": 3057,
+            "nonFinancialBusiness": 24407,
+            "mortgages": 11048,
+            "otherDebt": 8001
+          }
+        },
+        {
+          "year": 2013,
+          "shareOfNetWealth": 10.2,
+          "perHousehold": {
+            "netWealth": 381653,
+            "totalAssets": 400921,
+            "totalLiabilities": 19268,
+            "housing": 287986,
+            "deposits": 52284,
+            "debtSecurities": 13621,
+            "listedShares": 375,
+            "fundShares": 5411,
+            "insurance": 12640,
+            "financialBusiness": 3489,
+            "nonFinancialBusiness": 25114,
+            "mortgages": 11755,
+            "otherDebt": 7513
+          }
+        },
+        {
+          "year": 2014,
+          "shareOfNetWealth": 10,
+          "perHousehold": {
+            "netWealth": 375189,
+            "totalAssets": 393601,
+            "totalLiabilities": 18411,
+            "housing": 282789,
+            "deposits": 56095,
+            "debtSecurities": 10792,
+            "listedShares": 397,
+            "fundShares": 6074,
+            "insurance": 10060,
+            "financialBusiness": 3318,
+            "nonFinancialBusiness": 24076,
+            "mortgages": 11633,
+            "otherDebt": 6778
+          }
+        },
+        {
+          "year": 2015,
+          "shareOfNetWealth": 9.5,
+          "perHousehold": {
+            "netWealth": 348119,
+            "totalAssets": 365061,
+            "totalLiabilities": 16943,
+            "housing": 270070,
+            "deposits": 44865,
+            "debtSecurities": 8527,
+            "listedShares": 526,
+            "fundShares": 6534,
+            "insurance": 8685,
+            "financialBusiness": 2715,
+            "nonFinancialBusiness": 23139,
+            "mortgages": 8996,
+            "otherDebt": 7946
+          }
+        },
+        {
+          "year": 2016,
+          "shareOfNetWealth": 9.1,
+          "perHousehold": {
+            "netWealth": 323533,
+            "totalAssets": 338385,
+            "totalLiabilities": 14853,
+            "housing": 257622,
+            "deposits": 38525,
+            "debtSecurities": 6353,
+            "listedShares": 497,
+            "fundShares": 6673,
+            "insurance": 8143,
+            "financialBusiness": 899,
+            "nonFinancialBusiness": 19674,
+            "mortgages": 8184,
+            "otherDebt": 6669
+          }
+        },
+        {
+          "year": 2017,
+          "shareOfNetWealth": 9.2,
+          "perHousehold": {
+            "netWealth": 331492,
+            "totalAssets": 347307,
+            "totalLiabilities": 15814,
+            "housing": 257741,
+            "deposits": 41634,
+            "debtSecurities": 6373,
+            "listedShares": 684,
+            "fundShares": 6650,
+            "insurance": 9346,
+            "financialBusiness": 989,
+            "nonFinancialBusiness": 23891,
+            "mortgages": 8383,
+            "otherDebt": 7431
+          }
+        },
+        {
+          "year": 2018,
+          "shareOfNetWealth": 9.5,
+          "perHousehold": {
+            "netWealth": 337964,
+            "totalAssets": 355379,
+            "totalLiabilities": 17414,
+            "housing": 259606,
+            "deposits": 44113,
+            "debtSecurities": 6380,
+            "listedShares": 592,
+            "fundShares": 7523,
+            "insurance": 11411,
+            "financialBusiness": 922,
+            "nonFinancialBusiness": 24831,
+            "mortgages": 9974,
+            "otherDebt": 7440
+          }
+        },
+        {
+          "year": 2019,
+          "shareOfNetWealth": 9.5,
+          "perHousehold": {
+            "netWealth": 349877,
+            "totalAssets": 368953,
+            "totalLiabilities": 19077,
+            "housing": 260730,
+            "deposits": 49350,
+            "debtSecurities": 8188,
+            "listedShares": 878,
+            "fundShares": 8565,
+            "insurance": 12289,
+            "financialBusiness": 1397,
+            "nonFinancialBusiness": 27558,
+            "mortgages": 11549,
+            "otherDebt": 7528
+          }
+        },
+        {
+          "year": 2020,
+          "shareOfNetWealth": 9.7,
+          "perHousehold": {
+            "netWealth": 363363,
+            "totalAssets": 384878,
+            "totalLiabilities": 21515,
+            "housing": 267038,
+            "deposits": 54222,
+            "debtSecurities": 9525,
+            "listedShares": 1079,
+            "fundShares": 9428,
+            "insurance": 15401,
+            "financialBusiness": 1502,
+            "nonFinancialBusiness": 26684,
+            "mortgages": 13631,
+            "otherDebt": 7884
+          }
+        },
+        {
+          "year": 2021,
+          "shareOfNetWealth": 9.1,
+          "perHousehold": {
+            "netWealth": 360715,
+            "totalAssets": 383116,
+            "totalLiabilities": 22401,
+            "housing": 263059,
+            "deposits": 55406,
+            "debtSecurities": 7601,
+            "listedShares": 1446,
+            "fundShares": 12518,
+            "insurance": 14283,
+            "financialBusiness": 1625,
+            "nonFinancialBusiness": 27178,
+            "mortgages": 14349,
+            "otherDebt": 8052
+          }
+        },
+        {
+          "year": 2022,
+          "shareOfNetWealth": 9,
+          "perHousehold": {
+            "netWealth": 356770,
+            "totalAssets": 381626,
+            "totalLiabilities": 24856,
+            "housing": 259720,
+            "deposits": 55840,
+            "debtSecurities": 5641,
+            "listedShares": 1443,
+            "fundShares": 11853,
+            "insurance": 13718,
+            "financialBusiness": 2738,
+            "nonFinancialBusiness": 30672,
+            "mortgages": 14714,
+            "otherDebt": 10143
+          }
+        },
+        {
+          "year": 2023,
+          "shareOfNetWealth": 8.8,
+          "perHousehold": {
+            "netWealth": 365120,
+            "totalAssets": 390905,
+            "totalLiabilities": 25785,
+            "housing": 262173,
+            "deposits": 58394,
+            "debtSecurities": 8663,
+            "listedShares": 1084,
+            "fundShares": 12571,
+            "insurance": 14990,
+            "financialBusiness": 4765,
+            "nonFinancialBusiness": 28266,
+            "mortgages": 16564,
+            "otherDebt": 9221
+          }
+        },
+        {
+          "year": 2024,
+          "shareOfNetWealth": 8.6,
+          "perHousehold": {
+            "netWealth": 375044,
+            "totalAssets": 401271,
+            "totalLiabilities": 26227,
+            "housing": 267626,
+            "deposits": 59202,
+            "debtSecurities": 10391,
+            "listedShares": 1238,
+            "fundShares": 13374,
+            "insurance": 15606,
+            "financialBusiness": 4835,
+            "nonFinancialBusiness": 28998,
+            "mortgages": 17191,
+            "otherDebt": 9036
+          }
+        },
+        {
+          "year": 2025,
+          "shareOfNetWealth": 8.5,
+          "perHousehold": {
+            "netWealth": 384325,
+            "totalAssets": 411295,
+            "totalLiabilities": 26970,
+            "housing": 276326,
+            "deposits": 61107,
+            "debtSecurities": 10634,
+            "listedShares": 1162,
+            "fundShares": 13297,
+            "insurance": 15900,
+            "financialBusiness": 5243,
+            "nonFinancialBusiness": 27625,
+            "mortgages": 18005,
+            "otherDebt": 8964
+          }
+        }
+      ]
+    },
+    {
+      "key": "d9",
+      "label": "Nono decile",
+      "fromPercentile": 80,
+      "toPercentile": 90,
+      "years": [
+        {
+          "year": 2010,
+          "shareOfNetWealth": 15.4,
+          "perHousehold": {
+            "netWealth": 575678,
+            "totalAssets": 602705,
+            "totalLiabilities": 27027,
+            "housing": 392105,
+            "deposits": 69443,
+            "debtSecurities": 32575,
+            "listedShares": 2055,
+            "fundShares": 15709,
+            "insurance": 32325,
+            "financialBusiness": 8014,
+            "nonFinancialBusiness": 50479,
+            "mortgages": 14763,
+            "otherDebt": 12265
+          }
+        },
+        {
+          "year": 2011,
+          "shareOfNetWealth": 15.3,
+          "perHousehold": {
+            "netWealth": 570522,
+            "totalAssets": 595541,
+            "totalLiabilities": 25019,
+            "housing": 398143,
+            "deposits": 67074,
+            "debtSecurities": 32165,
+            "listedShares": 1471,
+            "fundShares": 13570,
+            "insurance": 27310,
+            "financialBusiness": 6640,
+            "nonFinancialBusiness": 49168,
+            "mortgages": 12870,
+            "otherDebt": 12149
+          }
+        },
+        {
+          "year": 2012,
+          "shareOfNetWealth": 15,
+          "perHousehold": {
+            "netWealth": 562871,
+            "totalAssets": 586402,
+            "totalLiabilities": 23532,
+            "housing": 390679,
+            "deposits": 72258,
+            "debtSecurities": 29873,
+            "listedShares": 1242,
+            "fundShares": 14254,
+            "insurance": 25782,
+            "financialBusiness": 5950,
+            "nonFinancialBusiness": 46364,
+            "mortgages": 12003,
+            "otherDebt": 11529
+          }
+        },
+        {
+          "year": 2013,
+          "shareOfNetWealth": 14.6,
+          "perHousehold": {
+            "netWealth": 547003,
+            "totalAssets": 569270,
+            "totalLiabilities": 22267,
+            "housing": 381609,
+            "deposits": 74357,
+            "debtSecurities": 25536,
+            "listedShares": 1026,
+            "fundShares": 13659,
+            "insurance": 24022,
+            "financialBusiness": 5110,
+            "nonFinancialBusiness": 43950,
+            "mortgages": 11039,
+            "otherDebt": 11228
+          }
+        },
+        {
+          "year": 2014,
+          "shareOfNetWealth": 14.3,
+          "perHousehold": {
+            "netWealth": 532415,
+            "totalAssets": 555332,
+            "totalLiabilities": 22917,
+            "housing": 370979,
+            "deposits": 78827,
+            "debtSecurities": 19815,
+            "listedShares": 879,
+            "fundShares": 12832,
+            "insurance": 23789,
+            "financialBusiness": 5510,
+            "nonFinancialBusiness": 42701,
+            "mortgages": 11390,
+            "otherDebt": 11527
+          }
+        },
+        {
+          "year": 2015,
+          "shareOfNetWealth": 13.9,
+          "perHousehold": {
+            "netWealth": 510117,
+            "totalAssets": 534797,
+            "totalLiabilities": 24680,
+            "housing": 361664,
+            "deposits": 80143,
+            "debtSecurities": 12795,
+            "listedShares": 948,
+            "fundShares": 12784,
+            "insurance": 17901,
+            "financialBusiness": 4369,
+            "nonFinancialBusiness": 44195,
+            "mortgages": 12395,
+            "otherDebt": 12285
+          }
+        },
+        {
+          "year": 2016,
+          "shareOfNetWealth": 13.7,
+          "perHousehold": {
+            "netWealth": 489276,
+            "totalAssets": 514469,
+            "totalLiabilities": 25193,
+            "housing": 353451,
+            "deposits": 77513,
+            "debtSecurities": 7952,
+            "listedShares": 879,
+            "fundShares": 12885,
+            "insurance": 11318,
+            "financialBusiness": 2806,
+            "nonFinancialBusiness": 47664,
+            "mortgages": 12525,
+            "otherDebt": 12668
+          }
+        },
+        {
+          "year": 2017,
+          "shareOfNetWealth": 14,
+          "perHousehold": {
+            "netWealth": 507292,
+            "totalAssets": 534309,
+            "totalLiabilities": 27017,
+            "housing": 358006,
+            "deposits": 82979,
+            "debtSecurities": 8664,
+            "listedShares": 1530,
+            "fundShares": 16735,
+            "insurance": 16562,
+            "financialBusiness": 4618,
+            "nonFinancialBusiness": 45215,
+            "mortgages": 14155,
+            "otherDebt": 12862
+          }
+        },
+        {
+          "year": 2018,
+          "shareOfNetWealth": 14.6,
+          "perHousehold": {
+            "netWealth": 519704,
+            "totalAssets": 548237,
+            "totalLiabilities": 28533,
+            "housing": 359589,
+            "deposits": 84536,
+            "debtSecurities": 11136,
+            "listedShares": 1676,
+            "fundShares": 17612,
+            "insurance": 21866,
+            "financialBusiness": 5800,
+            "nonFinancialBusiness": 46021,
+            "mortgages": 14797,
+            "otherDebt": 13736
+          }
+        },
+        {
+          "year": 2019,
+          "shareOfNetWealth": 14.8,
+          "perHousehold": {
+            "netWealth": 545394,
+            "totalAssets": 577404,
+            "totalLiabilities": 32010,
+            "housing": 363818,
+            "deposits": 88766,
+            "debtSecurities": 12393,
+            "listedShares": 2380,
+            "fundShares": 22525,
+            "insurance": 35075,
+            "financialBusiness": 8163,
+            "nonFinancialBusiness": 44285,
+            "mortgages": 17833,
+            "otherDebt": 14177
+          }
+        },
+        {
+          "year": 2020,
+          "shareOfNetWealth": 15.2,
+          "perHousehold": {
+            "netWealth": 572988,
+            "totalAssets": 604480,
+            "totalLiabilities": 31493,
+            "housing": 364945,
+            "deposits": 95767,
+            "debtSecurities": 16275,
+            "listedShares": 3028,
+            "fundShares": 27683,
+            "insurance": 44096,
+            "financialBusiness": 10319,
+            "nonFinancialBusiness": 42367,
+            "mortgages": 18083,
+            "otherDebt": 13410
+          }
+        },
+        {
+          "year": 2021,
+          "shareOfNetWealth": 14.3,
+          "perHousehold": {
+            "netWealth": 565588,
+            "totalAssets": 596135,
+            "totalLiabilities": 30547,
+            "housing": 349056,
+            "deposits": 104517,
+            "debtSecurities": 12260,
+            "listedShares": 2439,
+            "fundShares": 27807,
+            "insurance": 44863,
+            "financialBusiness": 11951,
+            "nonFinancialBusiness": 43243,
+            "mortgages": 18327,
+            "otherDebt": 12220
+          }
+        },
+        {
+          "year": 2022,
+          "shareOfNetWealth": 13.8,
+          "perHousehold": {
+            "netWealth": 547637,
+            "totalAssets": 576006,
+            "totalLiabilities": 28368,
+            "housing": 343416,
+            "deposits": 106209,
+            "debtSecurities": 12235,
+            "listedShares": 1179,
+            "fundShares": 25393,
+            "insurance": 35783,
+            "financialBusiness": 8831,
+            "nonFinancialBusiness": 42960,
+            "mortgages": 18949,
+            "otherDebt": 9419
+          }
+        },
+        {
+          "year": 2023,
+          "shareOfNetWealth": 13.5,
+          "perHousehold": {
+            "netWealth": 562309,
+            "totalAssets": 591163,
+            "totalLiabilities": 28854,
+            "housing": 351934,
+            "deposits": 100203,
+            "debtSecurities": 18519,
+            "listedShares": 1841,
+            "fundShares": 26858,
+            "insurance": 37935,
+            "financialBusiness": 8835,
+            "nonFinancialBusiness": 45038,
+            "mortgages": 18917,
+            "otherDebt": 9938
+          }
+        },
+        {
+          "year": 2024,
+          "shareOfNetWealth": 13.5,
+          "perHousehold": {
+            "netWealth": 578577,
+            "totalAssets": 606560,
+            "totalLiabilities": 27984,
+            "housing": 360815,
+            "deposits": 100090,
+            "debtSecurities": 20580,
+            "listedShares": 2057,
+            "fundShares": 30833,
+            "insurance": 39195,
+            "financialBusiness": 7948,
+            "nonFinancialBusiness": 45044,
+            "mortgages": 18885,
+            "otherDebt": 9098
+          }
+        },
+        {
+          "year": 2025,
+          "shareOfNetWealth": 13.1,
+          "perHousehold": {
+            "netWealth": 593914,
+            "totalAssets": 623495,
+            "totalLiabilities": 29581,
+            "housing": 371295,
+            "deposits": 101172,
+            "debtSecurities": 23515,
+            "listedShares": 2494,
+            "fundShares": 33815,
+            "insurance": 39350,
+            "financialBusiness": 4588,
+            "nonFinancialBusiness": 47268,
+            "mortgages": 19904,
+            "otherDebt": 9677
+          }
+        }
+      ]
+    },
+    {
+      "key": "d10",
+      "label": "Il 10% più ricco",
+      "fromPercentile": 90,
+      "toPercentile": 100,
+      "years": [
+        {
+          "year": 2010,
+          "shareOfNetWealth": 52,
+          "perHousehold": {
+            "netWealth": 1955005,
+            "totalAssets": 2062480,
+            "totalLiabilities": 107475,
+            "housing": 855013,
+            "deposits": 182770,
+            "debtSecurities": 227906,
+            "listedShares": 32301,
+            "fundShares": 107725,
+            "insurance": 91195,
+            "financialBusiness": 260226,
+            "nonFinancialBusiness": 305344,
+            "mortgages": 40512,
+            "otherDebt": 66963
+          }
+        },
+        {
+          "year": 2011,
+          "shareOfNetWealth": 52,
+          "perHousehold": {
+            "netWealth": 1939762,
+            "totalAssets": 2052485,
+            "totalLiabilities": 112723,
+            "housing": 869793,
+            "deposits": 176613,
+            "debtSecurities": 234075,
+            "listedShares": 27793,
+            "fundShares": 102261,
+            "insurance": 102036,
+            "financialBusiness": 230192,
+            "nonFinancialBusiness": 309722,
+            "mortgages": 43177,
+            "otherDebt": 69545
+          }
+        },
+        {
+          "year": 2012,
+          "shareOfNetWealth": 53,
+          "perHousehold": {
+            "netWealth": 1989521,
+            "totalAssets": 2102576,
+            "totalLiabilities": 113055,
+            "housing": 852588,
+            "deposits": 182289,
+            "debtSecurities": 231255,
+            "listedShares": 27331,
+            "fundShares": 132176,
+            "insurance": 113016,
+            "financialBusiness": 251743,
+            "nonFinancialBusiness": 312178,
+            "mortgages": 43378,
+            "otherDebt": 69676
+          }
+        },
+        {
+          "year": 2013,
+          "shareOfNetWealth": 54.2,
+          "perHousehold": {
+            "netWealth": 2035418,
+            "totalAssets": 2147885,
+            "totalLiabilities": 112467,
+            "housing": 824590,
+            "deposits": 183048,
+            "debtSecurities": 216056,
+            "listedShares": 29832,
+            "fundShares": 153142,
+            "insurance": 132929,
+            "financialBusiness": 302213,
+            "nonFinancialBusiness": 306075,
+            "mortgages": 43140,
+            "otherDebt": 69327
+          }
+        },
+        {
+          "year": 2014,
+          "shareOfNetWealth": 55.1,
+          "perHousehold": {
+            "netWealth": 2057480,
+            "totalAssets": 2170186,
+            "totalLiabilities": 112706,
+            "housing": 803018,
+            "deposits": 183033,
+            "debtSecurities": 185030,
+            "listedShares": 37637,
+            "fundShares": 183131,
+            "insurance": 162565,
+            "financialBusiness": 314682,
+            "nonFinancialBusiness": 301089,
+            "mortgages": 42173,
+            "otherDebt": 70533
+          }
+        },
+        {
+          "year": 2015,
+          "shareOfNetWealth": 57,
+          "perHousehold": {
+            "netWealth": 2095955,
+            "totalAssets": 2217552,
+            "totalLiabilities": 121597,
+            "housing": 795905,
+            "deposits": 198348,
+            "debtSecurities": 156382,
+            "listedShares": 38444,
+            "fundShares": 202019,
+            "insurance": 192350,
+            "financialBusiness": 349356,
+            "nonFinancialBusiness": 284749,
+            "mortgages": 48702,
+            "otherDebt": 72895
+          }
+        },
+        {
+          "year": 2016,
+          "shareOfNetWealth": 58.2,
+          "perHousehold": {
+            "netWealth": 2071463,
+            "totalAssets": 2201079,
+            "totalLiabilities": 129617,
+            "housing": 794594,
+            "deposits": 220103,
+            "debtSecurities": 127801,
+            "listedShares": 32096,
+            "fundShares": 210598,
+            "insurance": 218252,
+            "financialBusiness": 324838,
+            "nonFinancialBusiness": 272797,
+            "mortgages": 57172,
+            "otherDebt": 72445
+          }
+        },
+        {
+          "year": 2017,
+          "shareOfNetWealth": 57.8,
+          "perHousehold": {
+            "netWealth": 2099050,
+            "totalAssets": 2222885,
+            "totalLiabilities": 123835,
+            "housing": 777423,
+            "deposits": 218688,
+            "debtSecurities": 103342,
+            "listedShares": 37669,
+            "fundShares": 235908,
+            "insurance": 232731,
+            "financialBusiness": 345878,
+            "nonFinancialBusiness": 271246,
+            "mortgages": 53372,
+            "otherDebt": 70463
+          }
+        },
+        {
+          "year": 2018,
+          "shareOfNetWealth": 56.2,
+          "perHousehold": {
+            "netWealth": 1994474,
+            "totalAssets": 2112471,
+            "totalLiabilities": 117997,
+            "housing": 762104,
+            "deposits": 219321,
+            "debtSecurities": 94367,
+            "listedShares": 31545,
+            "fundShares": 202503,
+            "insurance": 224319,
+            "financialBusiness": 311416,
+            "nonFinancialBusiness": 266895,
+            "mortgages": 49081,
+            "otherDebt": 68915
+          }
+        },
+        {
+          "year": 2019,
+          "shareOfNetWealth": 56.2,
+          "perHousehold": {
+            "netWealth": 2066838,
+            "totalAssets": 2177019,
+            "totalLiabilities": 110181,
+            "housing": 744468,
+            "deposits": 226877,
+            "debtSecurities": 82839,
+            "listedShares": 36455,
+            "fundShares": 219195,
+            "insurance": 242554,
+            "financialBusiness": 360746,
+            "nonFinancialBusiness": 263885,
+            "mortgages": 43031,
+            "otherDebt": 67151
+          }
+        },
+        {
+          "year": 2020,
+          "shareOfNetWealth": 55.4,
+          "perHousehold": {
+            "netWealth": 2091583,
+            "totalAssets": 2195266,
+            "totalLiabilities": 103683,
+            "housing": 725723,
+            "deposits": 238201,
+            "debtSecurities": 70261,
+            "listedShares": 40028,
+            "fundShares": 222693,
+            "insurance": 253386,
+            "financialBusiness": 379288,
+            "nonFinancialBusiness": 265686,
+            "mortgages": 37787,
+            "otherDebt": 65896
+          }
+        },
+        {
+          "year": 2021,
+          "shareOfNetWealth": 57.8,
+          "perHousehold": {
+            "netWealth": 2287423,
+            "totalAssets": 2391873,
+            "totalLiabilities": 104450,
+            "housing": 760443,
+            "deposits": 245210,
+            "debtSecurities": 63961,
+            "listedShares": 51796,
+            "fundShares": 264826,
+            "insurance": 262005,
+            "financialBusiness": 486148,
+            "nonFinancialBusiness": 257484,
+            "mortgages": 46033,
+            "otherDebt": 58418
+          }
+        },
+        {
+          "year": 2022,
+          "shareOfNetWealth": 58.2,
+          "perHousehold": {
+            "netWealth": 2306279,
+            "totalAssets": 2409396,
+            "totalLiabilities": 103116,
+            "housing": 815038,
+            "deposits": 245528,
+            "debtSecurities": 76506,
+            "listedShares": 47315,
+            "fundShares": 229102,
+            "insurance": 219474,
+            "financialBusiness": 520219,
+            "nonFinancialBusiness": 256213,
+            "mortgages": 56156,
+            "otherDebt": 46960
+          }
+        },
+        {
+          "year": 2023,
+          "shareOfNetWealth": 59.2,
+          "perHousehold": {
+            "netWealth": 2460572,
+            "totalAssets": 2563046,
+            "totalLiabilities": 102473,
+            "housing": 828808,
+            "deposits": 231522,
+            "debtSecurities": 130767,
+            "listedShares": 54280,
+            "fundShares": 243845,
+            "insurance": 227892,
+            "financialBusiness": 587716,
+            "nonFinancialBusiness": 258214,
+            "mortgages": 56379,
+            "otherDebt": 46095
+          }
+        },
+        {
+          "year": 2024,
+          "shareOfNetWealth": 59.6,
+          "perHousehold": {
+            "netWealth": 2575462,
+            "totalAssets": 2679132,
+            "totalLiabilities": 103670,
+            "housing": 845366,
+            "deposits": 232450,
+            "debtSecurities": 150223,
+            "listedShares": 61470,
+            "fundShares": 275514,
+            "insurance": 237829,
+            "financialBusiness": 617280,
+            "nonFinancialBusiness": 259001,
+            "mortgages": 57300,
+            "otherDebt": 46370
+          }
+        },
+        {
+          "year": 2025,
+          "shareOfNetWealth": 60.6,
+          "perHousehold": {
+            "netWealth": 2739357,
+            "totalAssets": 2844509,
+            "totalLiabilities": 105152,
+            "housing": 860028,
+            "deposits": 235395,
+            "debtSecurities": 157546,
+            "listedShares": 69963,
+            "fundShares": 293742,
+            "insurance": 248071,
+            "financialBusiness": 724588,
+            "nonFinancialBusiness": 255177,
+            "mortgages": 58714,
+            "otherDebt": 46438
+          }
+        }
+      ]
+    }
+  ]
+}
