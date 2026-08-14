@@ -1,9 +1,9 @@
 {
   "source": {
-    "label": "Eurostat — indicatori su reddito, povertà e lavoro per l’Italia",
+    "label": "Eurostat — indicatori su reddito, povertà, casa e lavoro per l’Italia",
     "note": "Serie esterna dichiarata: non proviene da BDAP. Eurostat raccoglie e pubblica, in formato armonizzato, i dati che l’Italia trasmette tramite ISTAT nell’ambito di EU-SILC e della Rilevazione europea sulle forze di lavoro.",
     "url": "https://ec.europa.eu/eurostat/databrowser/",
-    "retrievedAt": "2026-08-04T15:12:41.275Z",
+    "retrievedAt": "2026-08-14T18:07:39.646Z",
     "datasets": [
       {
         "id": "gini",
@@ -34,6 +34,36 @@
         "code": "une_rt_a",
         "label": "Tasso di disoccupazione, 15-74 anni",
         "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/une_rt_a/A.Y15-74.PC_ACT.T.IT?format=SDMX-CSV"
+      },
+      {
+        "id": "housingCostTotal",
+        "code": "ilc_lvho07c",
+        "label": "Sovraccarico dei costi abitativi, totale popolazione",
+        "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/ilc_lvho07c/A.PC.TOTAL.IT?format=SDMX-CSV"
+      },
+      {
+        "id": "housingCostRentMarket",
+        "code": "ilc_lvho07c",
+        "label": "Sovraccarico dei costi abitativi, affittuari a prezzo di mercato",
+        "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/ilc_lvho07c/A.PC.RENT_MKT.IT?format=SDMX-CSV"
+      },
+      {
+        "id": "housingCostRentReduced",
+        "code": "ilc_lvho07c",
+        "label": "Sovraccarico dei costi abitativi, affittuari a canone ridotto o gratuito",
+        "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/ilc_lvho07c/A.PC.RENT_FR.IT?format=SDMX-CSV"
+      },
+      {
+        "id": "housingCostOwnerMortgage",
+        "code": "ilc_lvho07c",
+        "label": "Sovraccarico dei costi abitativi, proprietari con mutuo",
+        "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/ilc_lvho07c/A.PC.OWN_L.IT?format=SDMX-CSV"
+      },
+      {
+        "id": "housingCostOwnerOutright",
+        "code": "ilc_lvho07c",
+        "label": "Sovraccarico dei costi abitativi, proprietari senza mutuo",
+        "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/ilc_lvho07c/A.PC.OWN_NL.IT?format=SDMX-CSV"
       }
     ]
   },
@@ -85,6 +115,66 @@
         "it": "Quota di forza lavoro tra 15 e 74 anni in cerca di occupazione.",
         "en": "Share of the labour force aged 15-74 who are unemployed and looking for work."
       }
+    },
+    {
+      "id": "housingCostTotal",
+      "unit": "percent",
+      "label": {
+        "it": "Casa oltre il 40% del reddito — tutti",
+        "en": "Housing cost overburden — total population"
+      },
+      "description": {
+        "it": "Quota di persone che vivono in famiglie dove i costi dell’abitazione (affitto o mutuo, utenze, manutenzione) superano il 40% del reddito disponibile: la soglia che Eurostat chiama “sovraccarico dei costi abitativi”.",
+        "en": "Share of people living in households whose housing costs (rent or mortgage, utilities, maintenance) exceed 40% of disposable income — Eurostat's \"housing cost overburden\" threshold."
+      }
+    },
+    {
+      "id": "housingCostRentMarket",
+      "unit": "percent",
+      "label": {
+        "it": "Casa oltre il 40% del reddito — affitto a prezzo di mercato",
+        "en": "Housing cost overburden — market-price tenants"
+      },
+      "description": {
+        "it": "Quota di persone in affitto a prezzo di mercato con costi dell’abitazione oltre il 40% del reddito disponibile.",
+        "en": "Share of people renting at market price whose housing costs exceed 40% of disposable income."
+      }
+    },
+    {
+      "id": "housingCostRentReduced",
+      "unit": "percent",
+      "label": {
+        "it": "Casa oltre il 40% del reddito — affitto ridotto o gratuito",
+        "en": "Housing cost overburden — reduced or free rent"
+      },
+      "description": {
+        "it": "Quota di persone in affitto a canone ridotto o in alloggio gratuito (case popolari, comodato) con costi dell’abitazione oltre il 40% del reddito disponibile.",
+        "en": "Share of people in reduced-rent or free housing whose housing costs exceed 40% of disposable income."
+      }
+    },
+    {
+      "id": "housingCostOwnerMortgage",
+      "unit": "percent",
+      "label": {
+        "it": "Casa oltre il 40% del reddito — proprietari con mutuo",
+        "en": "Housing cost overburden — owners with mortgage"
+      },
+      "description": {
+        "it": "Quota di persone proprietarie della casa in cui vivono, con un mutuo ancora in corso, e costi dell’abitazione oltre il 40% del reddito disponibile.",
+        "en": "Share of owner-occupiers with an outstanding mortgage whose housing costs exceed 40% of disposable income."
+      }
+    },
+    {
+      "id": "housingCostOwnerOutright",
+      "unit": "percent",
+      "label": {
+        "it": "Casa oltre il 40% del reddito — proprietari senza mutuo",
+        "en": "Housing cost overburden — outright owners"
+      },
+      "description": {
+        "it": "Quota di persone proprietarie della casa in cui vivono, senza mutuo, e costi dell’abitazione oltre il 40% del reddito disponibile.",
+        "en": "Share of outright owner-occupiers whose housing costs exceed 40% of disposable income."
+      }
     }
   ],
   "coverage": {
@@ -132,6 +222,11 @@
       "year": 2004,
       "povertyOrExclusion": 26.2,
       "employmentRate": 57.8,
+      "housingCostTotal": 12.2,
+      "housingCostRentMarket": 26.4,
+      "housingCostRentReduced": 35.5,
+      "housingCostOwnerMortgage": 4.9,
+      "housingCostOwnerOutright": 5.1,
       "flags": {
         "employmentRate": "b"
       }
@@ -140,6 +235,11 @@
       "year": 2005,
       "povertyOrExclusion": 25.6,
       "employmentRate": 57.6,
+      "housingCostTotal": 12.6,
+      "housingCostRentMarket": 26.3,
+      "housingCostRentReduced": 37.4,
+      "housingCostOwnerMortgage": 4.1,
+      "housingCostOwnerOutright": 5.5,
       "flags": {
         "employmentRate": "b"
       }
@@ -147,75 +247,135 @@
     {
       "year": 2006,
       "povertyOrExclusion": 25.9,
-      "employmentRate": 58.3
+      "employmentRate": 58.3,
+      "housingCostTotal": 12.2,
+      "housingCostRentMarket": 27.6,
+      "housingCostRentReduced": 34.6,
+      "housingCostOwnerMortgage": 5.2,
+      "housingCostOwnerOutright": 5.1
     },
     {
       "year": 2007,
       "povertyOrExclusion": 26,
-      "employmentRate": 58.6
+      "employmentRate": 58.6,
+      "housingCostTotal": 7.5,
+      "housingCostRentMarket": 28.3,
+      "housingCostRentReduced": 8.2,
+      "housingCostOwnerMortgage": 6.6,
+      "housingCostOwnerOutright": 3.3
     },
     {
       "year": 2008,
       "povertyOrExclusion": 25.5,
-      "employmentRate": 58.6
+      "employmentRate": 58.6,
+      "housingCostTotal": 8.3,
+      "housingCostRentMarket": 30.3,
+      "housingCostRentReduced": 8.5,
+      "housingCostOwnerMortgage": 9,
+      "housingCostOwnerOutright": 3.2
     },
     {
       "year": 2009,
       "povertyOrExclusion": 24.9,
       "employmentRate": 57.4,
-      "unemploymentRate": 7.9
+      "unemploymentRate": 7.9,
+      "housingCostTotal": 7.8,
+      "housingCostRentMarket": 29.1,
+      "housingCostRentReduced": 8.8,
+      "housingCostOwnerMortgage": 8.2,
+      "housingCostOwnerOutright": 2.7
     },
     {
       "year": 2010,
       "povertyOrExclusion": 25,
       "employmentRate": 56.8,
-      "unemploymentRate": 8.5
+      "unemploymentRate": 8.5,
+      "housingCostTotal": 7.7,
+      "housingCostRentMarket": 32.6,
+      "housingCostRentReduced": 7.8,
+      "housingCostOwnerMortgage": 5.5,
+      "housingCostOwnerOutright": 2.3
     },
     {
       "year": 2011,
       "povertyOrExclusion": 28.1,
       "employmentRate": 56.8,
-      "unemploymentRate": 8.5
+      "unemploymentRate": 8.5,
+      "housingCostTotal": 8.7,
+      "housingCostRentMarket": 34.6,
+      "housingCostRentReduced": 10.1,
+      "housingCostOwnerMortgage": 6.6,
+      "housingCostOwnerOutright": 2.9
     },
     {
       "year": 2012,
       "povertyOrExclusion": 29.9,
       "employmentRate": 56.6,
-      "unemploymentRate": 10.9
+      "unemploymentRate": 10.9,
+      "housingCostTotal": 8.1,
+      "housingCostRentMarket": 34.2,
+      "housingCostRentReduced": 10,
+      "housingCostOwnerMortgage": 6.3,
+      "housingCostOwnerOutright": 2.3
     },
     {
       "year": 2013,
       "povertyOrExclusion": 28.5,
       "employmentRate": 55.5,
-      "unemploymentRate": 12.4
+      "unemploymentRate": 12.4,
+      "housingCostTotal": 8.9,
+      "housingCostRentMarket": 34.2,
+      "housingCostRentReduced": 10.9,
+      "housingCostOwnerMortgage": 6.7,
+      "housingCostOwnerOutright": 2.8
     },
     {
       "year": 2014,
       "gini": 32.4,
       "povertyOrExclusion": 28.3,
       "employmentRate": 55.7,
-      "unemploymentRate": 12.9
+      "unemploymentRate": 12.9,
+      "housingCostTotal": 8.5,
+      "housingCostRentMarket": 32.4,
+      "housingCostRentReduced": 10.5,
+      "housingCostOwnerMortgage": 5.5,
+      "housingCostOwnerOutright": 2.9
     },
     {
       "year": 2015,
       "gini": 32.4,
       "povertyOrExclusion": 28.7,
       "employmentRate": 56.3,
-      "unemploymentRate": 12
+      "unemploymentRate": 12,
+      "housingCostTotal": 8.6,
+      "housingCostRentMarket": 32.7,
+      "housingCostRentReduced": 9.9,
+      "housingCostOwnerMortgage": 4.8,
+      "housingCostOwnerOutright": 2.8
     },
     {
       "year": 2016,
       "gini": 33.1,
       "povertyOrExclusion": 30,
       "employmentRate": 57.2,
-      "unemploymentRate": 11.7
+      "unemploymentRate": 11.7,
+      "housingCostTotal": 9.6,
+      "housingCostRentMarket": 32.2,
+      "housingCostRentReduced": 12.7,
+      "housingCostOwnerMortgage": 4.6,
+      "housingCostOwnerOutright": 3.6
     },
     {
       "year": 2017,
       "gini": 32.7,
       "povertyOrExclusion": 28.9,
       "employmentRate": 58,
-      "unemploymentRate": 11.3
+      "unemploymentRate": 11.3,
+      "housingCostTotal": 8.2,
+      "housingCostRentMarket": 28.2,
+      "housingCostRentReduced": 10.7,
+      "housingCostOwnerMortgage": 3.6,
+      "housingCostOwnerOutright": 2.7
     },
     {
       "year": 2018,
@@ -223,6 +383,11 @@
       "povertyOrExclusion": 27.3,
       "employmentRate": 58.6,
       "unemploymentRate": 10.6,
+      "housingCostTotal": 8.2,
+      "housingCostRentMarket": 29.1,
+      "housingCostRentReduced": 8.3,
+      "housingCostOwnerMortgage": 3.3,
+      "housingCostOwnerOutright": 2.6,
       "flags": {
         "employmentRate": "b",
         "unemploymentRate": "b"
@@ -233,14 +398,24 @@
       "gini": 32.8,
       "povertyOrExclusion": 25.6,
       "employmentRate": 59.1,
-      "unemploymentRate": 9.9
+      "unemploymentRate": 9.9,
+      "housingCostTotal": 8.7,
+      "housingCostRentMarket": 29.2,
+      "housingCostRentReduced": 9.6,
+      "housingCostOwnerMortgage": 3.2,
+      "housingCostOwnerOutright": 3.2
     },
     {
       "year": 2020,
       "gini": 32.5,
       "povertyOrExclusion": 25.3,
       "employmentRate": 58.1,
-      "unemploymentRate": 9.3
+      "unemploymentRate": 9.3,
+      "housingCostTotal": 7.2,
+      "housingCostRentMarket": 28.1,
+      "housingCostRentReduced": 7.3,
+      "housingCostOwnerMortgage": 1.9,
+      "housingCostOwnerOutright": 2.7
     },
     {
       "year": 2021,
@@ -248,6 +423,11 @@
       "povertyOrExclusion": 25.2,
       "employmentRate": 58.2,
       "unemploymentRate": 9.5,
+      "housingCostTotal": 7.2,
+      "housingCostRentMarket": 26.2,
+      "housingCostRentReduced": 7.5,
+      "housingCostOwnerMortgage": 2.2,
+      "housingCostOwnerOutright": 2.8,
       "flags": {
         "povertyOrExclusion": "b",
         "employmentRate": "b"
@@ -258,28 +438,48 @@
       "gini": 32.7,
       "povertyOrExclusion": 24.4,
       "employmentRate": 60.1,
-      "unemploymentRate": 8.1
+      "unemploymentRate": 8.1,
+      "housingCostTotal": 6.6,
+      "housingCostRentMarket": 25.9,
+      "housingCostRentReduced": 5.1,
+      "housingCostOwnerMortgage": 2.1,
+      "housingCostOwnerOutright": 2.6
     },
     {
       "year": 2023,
       "gini": 31.5,
       "povertyOrExclusion": 22.8,
       "employmentRate": 61.5,
-      "unemploymentRate": 7.7
+      "unemploymentRate": 7.7,
+      "housingCostTotal": 5.7,
+      "housingCostRentMarket": 21.9,
+      "housingCostRentReduced": 5.5,
+      "housingCostOwnerMortgage": 1.6,
+      "housingCostOwnerOutright": 2.2
     },
     {
       "year": 2024,
       "gini": 32.2,
       "povertyOrExclusion": 23.1,
       "employmentRate": 62.2,
-      "unemploymentRate": 6.5
+      "unemploymentRate": 6.5,
+      "housingCostTotal": 5.1,
+      "housingCostRentMarket": 19.4,
+      "housingCostRentReduced": 4.8,
+      "housingCostOwnerMortgage": 1.7,
+      "housingCostOwnerOutright": 2.2
     },
     {
       "year": 2025,
       "gini": 31,
       "povertyOrExclusion": 22.6,
       "employmentRate": 62.5,
-      "unemploymentRate": 6.1
+      "unemploymentRate": 6.1,
+      "housingCostTotal": 5,
+      "housingCostRentMarket": 22.3,
+      "housingCostRentReduced": 6,
+      "housingCostOwnerMortgage": 1.3,
+      "housingCostOwnerOutright": 2.1
     }
   ]
 }

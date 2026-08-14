@@ -39,6 +39,41 @@ export const SOURCE_DATASETS = [
     code: "une_rt_a",
     key: "A.Y15-74.PC_ACT.T.IT",
     label: "Tasso di disoccupazione, 15-74 anni"
+  },
+  // Il "sovraccarico dei costi abitativi" di Eurostat: quota di persone in famiglie
+  // dove la casa costa più del 40% del reddito disponibile. Lo stesso indicatore,
+  // ripartito per titolo di godimento dell'abitazione, alimenta la scena "il primo
+  // gradino" della pagina sulla ricchezza: chi è in affitto a prezzo di mercato
+  // fatica molto più spesso di chi una casa la possiede già.
+  {
+    id: "housingCostTotal",
+    code: "ilc_lvho07c",
+    key: "A.PC.TOTAL.IT",
+    label: "Sovraccarico dei costi abitativi, totale popolazione"
+  },
+  {
+    id: "housingCostRentMarket",
+    code: "ilc_lvho07c",
+    key: "A.PC.RENT_MKT.IT",
+    label: "Sovraccarico dei costi abitativi, affittuari a prezzo di mercato"
+  },
+  {
+    id: "housingCostRentReduced",
+    code: "ilc_lvho07c",
+    key: "A.PC.RENT_FR.IT",
+    label: "Sovraccarico dei costi abitativi, affittuari a canone ridotto o gratuito"
+  },
+  {
+    id: "housingCostOwnerMortgage",
+    code: "ilc_lvho07c",
+    key: "A.PC.OWN_L.IT",
+    label: "Sovraccarico dei costi abitativi, proprietari con mutuo"
+  },
+  {
+    id: "housingCostOwnerOutright",
+    code: "ilc_lvho07c",
+    key: "A.PC.OWN_NL.IT",
+    label: "Sovraccarico dei costi abitativi, proprietari senza mutuo"
   }
 ];
 
@@ -77,6 +112,51 @@ export const MEASURES = [
     description: {
       it: "Quota di forza lavoro tra 15 e 74 anni in cerca di occupazione.",
       en: "Share of the labour force aged 15-74 who are unemployed and looking for work."
+    }
+  },
+  {
+    id: "housingCostTotal",
+    unit: "percent",
+    label: { it: "Casa oltre il 40% del reddito — tutti", en: "Housing cost overburden — total population" },
+    description: {
+      it: "Quota di persone che vivono in famiglie dove i costi dell’abitazione (affitto o mutuo, utenze, manutenzione) superano il 40% del reddito disponibile: la soglia che Eurostat chiama “sovraccarico dei costi abitativi”.",
+      en: "Share of people living in households whose housing costs (rent or mortgage, utilities, maintenance) exceed 40% of disposable income — Eurostat's \"housing cost overburden\" threshold."
+    }
+  },
+  {
+    id: "housingCostRentMarket",
+    unit: "percent",
+    label: { it: "Casa oltre il 40% del reddito — affitto a prezzo di mercato", en: "Housing cost overburden — market-price tenants" },
+    description: {
+      it: "Quota di persone in affitto a prezzo di mercato con costi dell’abitazione oltre il 40% del reddito disponibile.",
+      en: "Share of people renting at market price whose housing costs exceed 40% of disposable income."
+    }
+  },
+  {
+    id: "housingCostRentReduced",
+    unit: "percent",
+    label: { it: "Casa oltre il 40% del reddito — affitto ridotto o gratuito", en: "Housing cost overburden — reduced or free rent" },
+    description: {
+      it: "Quota di persone in affitto a canone ridotto o in alloggio gratuito (case popolari, comodato) con costi dell’abitazione oltre il 40% del reddito disponibile.",
+      en: "Share of people in reduced-rent or free housing whose housing costs exceed 40% of disposable income."
+    }
+  },
+  {
+    id: "housingCostOwnerMortgage",
+    unit: "percent",
+    label: { it: "Casa oltre il 40% del reddito — proprietari con mutuo", en: "Housing cost overburden — owners with mortgage" },
+    description: {
+      it: "Quota di persone proprietarie della casa in cui vivono, con un mutuo ancora in corso, e costi dell’abitazione oltre il 40% del reddito disponibile.",
+      en: "Share of owner-occupiers with an outstanding mortgage whose housing costs exceed 40% of disposable income."
+    }
+  },
+  {
+    id: "housingCostOwnerOutright",
+    unit: "percent",
+    label: { it: "Casa oltre il 40% del reddito — proprietari senza mutuo", en: "Housing cost overburden — outright owners" },
+    description: {
+      it: "Quota di persone proprietarie della casa in cui vivono, senza mutuo, e costi dell’abitazione oltre il 40% del reddito disponibile.",
+      en: "Share of outright owner-occupiers whose housing costs exceed 40% of disposable income."
     }
   }
 ];
@@ -132,7 +212,7 @@ export function buildSnapshot(seriesByMeasure) {
   const series = mergeSeries(seriesByMeasure);
   return {
     source: {
-      label: "Eurostat — indicatori su reddito, povertà e lavoro per l’Italia",
+      label: "Eurostat — indicatori su reddito, povertà, casa e lavoro per l’Italia",
       note: "Serie esterna dichiarata: non proviene da BDAP. Eurostat raccoglie e pubblica, in formato armonizzato, i dati che l’Italia trasmette tramite ISTAT nell’ambito di EU-SILC e della Rilevazione europea sulle forze di lavoro.",
       url: "https://ec.europa.eu/eurostat/databrowser/",
       retrievedAt: new Date().toISOString(),
