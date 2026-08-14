@@ -305,7 +305,7 @@ export async function syncCatalog({ pageSize = DEFAULT_PAGE_SIZE, concurrency = 
   );
   const catalog = enrichCatalog({
     source: {
-      name: "BDAP Open Data — Ragioneria Generale dello Stato",
+      name: "BDAP Open Data · Ragioneria Generale dello Stato",
       organization: "Ministero dell'Economia e delle Finanze",
       documentationUrl: API_DOCUMENTATION,
       apiUrl: API_ROOT,

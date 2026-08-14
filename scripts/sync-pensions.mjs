@@ -107,7 +107,7 @@ export function buildSnapshot(seriesByMeasure) {
 
   return {
     source: {
-      label: "Eurostat — spesa, entrate e beneficiari della protezione sociale; popolazione e previsioni demografiche per l'Italia",
+      label: "Eurostat · spesa, entrate e beneficiari della protezione sociale; popolazione e previsioni demografiche per l'Italia",
       note: "Serie esterna dichiarata: non proviene da BDAP. Eurostat raccoglie e pubblica, in formato armonizzato, i dati che l'Italia trasmette tramite ISTAT nell'ambito di ESSPROS (Sistema europeo di statistiche integrate della protezione sociale) ed EUROPOP (previsioni di popolazione). Le entrate coprono l'intera protezione sociale, non le sole pensioni: il finanziamento è comune a tutte le prestazioni sociali, non tracciabile per singola prestazione.",
       url: "https://ec.europa.eu/eurostat/databrowser/",
       retrievedAt: new Date().toISOString(),

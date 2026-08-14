@@ -93,7 +93,7 @@ export const MEASURES = [
     label: { it: "Rischio di povertà o esclusione sociale", en: "At risk of poverty or social exclusion" },
     description: {
       it: "Quota di popolazione a rischio di povertà, in grave deprivazione materiale o in famiglie a bassissima intensità di lavoro: l’indicatore europeo di riferimento, più ampio della sola soglia di povertà relativa. Eurostat ha cambiato definizione nel 2021: uniamo la serie precedente (ilc_peps01) e quella nuova (ilc_peps01n), segnalando l’anno di passaggio come interruzione di serie.",
-      en: "Share of the population at risk of poverty, severely materially deprived, or living in very low work-intensity households — the EU's headline social-inclusion indicator. Eurostat redefined the indicator in 2021: we splice the legacy series (ilc_peps01) with the new one (ilc_peps01n), flagging the transition year as a series break."
+      en: "Share of the population at risk of poverty, severely materially deprived, or living in very low work-intensity households: the EU's headline social-inclusion indicator. Eurostat redefined the indicator in 2021: we splice the legacy series (ilc_peps01) with the new one (ilc_peps01n), flagging the transition year as a series break."
     }
   },
   {
@@ -117,16 +117,16 @@ export const MEASURES = [
   {
     id: "housingCostTotal",
     unit: "percent",
-    label: { it: "Casa oltre il 40% del reddito — tutti", en: "Housing cost overburden — total population" },
+    label: { it: "Casa oltre il 40% del reddito: tutti", en: "Housing cost overburden: total population" },
     description: {
       it: "Quota di persone che vivono in famiglie dove i costi dell’abitazione (affitto o mutuo, utenze, manutenzione) superano il 40% del reddito disponibile: la soglia che Eurostat chiama “sovraccarico dei costi abitativi”.",
-      en: "Share of people living in households whose housing costs (rent or mortgage, utilities, maintenance) exceed 40% of disposable income — Eurostat's \"housing cost overburden\" threshold."
+      en: "Share of people living in households whose housing costs (rent or mortgage, utilities, maintenance) exceed 40% of disposable income: Eurostat's \"housing cost overburden\" threshold."
     }
   },
   {
     id: "housingCostRentMarket",
     unit: "percent",
-    label: { it: "Casa oltre il 40% del reddito — affitto a prezzo di mercato", en: "Housing cost overburden — market-price tenants" },
+    label: { it: "Casa oltre il 40% del reddito: affitto a prezzo di mercato", en: "Housing cost overburden: market-price tenants" },
     description: {
       it: "Quota di persone in affitto a prezzo di mercato con costi dell’abitazione oltre il 40% del reddito disponibile.",
       en: "Share of people renting at market price whose housing costs exceed 40% of disposable income."
@@ -135,7 +135,7 @@ export const MEASURES = [
   {
     id: "housingCostRentReduced",
     unit: "percent",
-    label: { it: "Casa oltre il 40% del reddito — affitto ridotto o gratuito", en: "Housing cost overburden — reduced or free rent" },
+    label: { it: "Casa oltre il 40% del reddito: affitto ridotto o gratuito", en: "Housing cost overburden: reduced or free rent" },
     description: {
       it: "Quota di persone in affitto a canone ridotto o in alloggio gratuito (case popolari, comodato) con costi dell’abitazione oltre il 40% del reddito disponibile.",
       en: "Share of people in reduced-rent or free housing whose housing costs exceed 40% of disposable income."
@@ -144,7 +144,7 @@ export const MEASURES = [
   {
     id: "housingCostOwnerMortgage",
     unit: "percent",
-    label: { it: "Casa oltre il 40% del reddito — proprietari con mutuo", en: "Housing cost overburden — owners with mortgage" },
+    label: { it: "Casa oltre il 40% del reddito: proprietari con mutuo", en: "Housing cost overburden: owners with mortgage" },
     description: {
       it: "Quota di persone proprietarie della casa in cui vivono, con un mutuo ancora in corso, e costi dell’abitazione oltre il 40% del reddito disponibile.",
       en: "Share of owner-occupiers with an outstanding mortgage whose housing costs exceed 40% of disposable income."
@@ -153,7 +153,7 @@ export const MEASURES = [
   {
     id: "housingCostOwnerOutright",
     unit: "percent",
-    label: { it: "Casa oltre il 40% del reddito — proprietari senza mutuo", en: "Housing cost overburden — outright owners" },
+    label: { it: "Casa oltre il 40% del reddito: proprietari senza mutuo", en: "Housing cost overburden: outright owners" },
     description: {
       it: "Quota di persone proprietarie della casa in cui vivono, senza mutuo, e costi dell’abitazione oltre il 40% del reddito disponibile.",
       en: "Share of outright owner-occupiers whose housing costs exceed 40% of disposable income."
@@ -212,7 +212,7 @@ export function buildSnapshot(seriesByMeasure) {
   const series = mergeSeries(seriesByMeasure);
   return {
     source: {
-      label: "Eurostat — indicatori su reddito, povertà, casa e lavoro per l’Italia",
+      label: "Eurostat · indicatori su reddito, povertà, casa e lavoro per l’Italia",
       note: "Serie esterna dichiarata: non proviene da BDAP. Eurostat raccoglie e pubblica, in formato armonizzato, i dati che l’Italia trasmette tramite ISTAT nell’ambito di EU-SILC e della Rilevazione europea sulle forze di lavoro.",
       url: "https://ec.europa.eu/eurostat/databrowser/",
       retrievedAt: new Date().toISOString(),

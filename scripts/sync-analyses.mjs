@@ -576,7 +576,7 @@ export async function syncAnalyses({ catalogPath = DEFAULT_CATALOG, output = DEF
   const territories = await syncTerritories(catalog, sources);
   const snapshot = {
     source: {
-      name: "BDAP Open Data — Ragioneria Generale dello Stato",
+      name: "BDAP Open Data · Ragioneria Generale dello Stato",
       retrievedAt: new Date().toISOString(),
       datasets: deduplicateSources(sources),
       governments: [

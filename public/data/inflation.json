@@ -1,6 +1,6 @@
 {
   "source": {
-    "label": "ISTAT — indice NIC dei prezzi al consumo per l'intera collettività",
+    "label": "ISTAT · indice NIC dei prezzi al consumo per l'intera collettività",
     "note": "Variazione percentuale media annua rispetto all'anno precedente. Serie esterna dichiarata, non proviene da BDAP; curata a mano e aggiornata quando ISTAT pubblica il dato definitivo dell'anno.",
     "url": "https://www.istat.it/tavole-di-dati/prezzi-al-consumo-dati/",
     "maintained": "manual"

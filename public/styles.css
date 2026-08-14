@@ -294,7 +294,7 @@ a { color: inherit; }
 .analysis-card-dark .analysis-card-value span, .analysis-card-dark .analysis-card-value small { color: rgba(255,255,255,.6); }
 .analysis-card-dark .analysis-play-hint { color: var(--lime); border-color: rgba(201,240,106,.25); background: rgba(255,255,255,.05); }
 .analysis-card-dark .analysis-boundary { color: rgba(255,255,255,.64); border-color: rgba(255,255,255,.14); background: rgba(255,255,255,.035); }
-/* Ricchezza: la card "Dove ti collochi?" — input a sinistra, risposta a destra.
+/* Ricchezza: la card "Dove ti collochi?": input a sinistra, risposta a destra.
    Riusa i campi dello scontrino fiscale, scuriti per stare nella card scura. */
 .wealth-locator { margin-top: 22px; display: grid; grid-template-columns: .38fr .62fr; gap: 20px 36px; align-items: start; }
 /* I campi arrivano dallo scontrino fiscale, che li posiziona con grid-area "input":
@@ -689,7 +689,7 @@ dialog h3 { margin-top: 30px; font-family: var(--font-display); }
 }
 
 /* Con sei voci più la fonte, la barra di navigazione estesa sta comoda solo oltre i
-   ~1020px: sotto si passa all'hamburger, sticky ma discreto — si ritira scorrendo in
+   ~1020px: sotto si passa all'hamburger, sticky ma discreto: si ritira scorrendo in
    giù e riappare appena si torna su (classe .header-hidden gestita da app.js). */
 @media (max-width: 1020px) {
   .site-header {

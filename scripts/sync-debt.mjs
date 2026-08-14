@@ -14,7 +14,7 @@ const EUROSTAT_HOST = /(^|\.)ec\.europa\.eu$/i;
 // il conto dello Stato copre solo interessi, saldo primario e saldo netto (voci di bilancio).
 //
 // Attenzione sulla dimensione "maturity": in ESA 2010 Y_LE1/Y_GT1 partizionano il debito per
-// scadenza ORIGINARIA (la durata all'emissione), non residua — Y_LE1 + Y_GT1 = TOTAL, ed è la
+// scadenza ORIGINARIA (la durata all'emissione), non residua: Y_LE1 + Y_GT1 = TOTAL, ed è la
 // definizione europea di breve/lungo termine. Le classi Y1-5…Y_GT30 ripartiscono a loro volta
 // Y_GT1. La vita media residua del debito è un'altra misura e questa serie non la contiene:
 // leggere questi bucket come "quanto manca al rimborso" sovrastima di molto la durata.
@@ -98,7 +98,7 @@ export function buildSnapshot(seriesByMeasure) {
 
   return {
     source: {
-      label: "Eurostat — stock, composizione per strumento, detentore e scadenza del debito pubblico italiano",
+      label: "Eurostat · stock, composizione per strumento, detentore e scadenza del debito pubblico italiano",
       note: "Serie esterna dichiarata: non proviene da BDAP. Eurostat raccoglie e pubblica, in formato armonizzato, i dati che l'Italia trasmette tramite ISTAT nell'ambito della procedura per i disavanzi eccessivi (EDP) e delle statistiche finanziarie delle amministrazioni pubbliche. Il conto dello Stato (BDAP) copre solo interessi, saldo primario e saldo netto: non contiene lo stock del debito né la sua composizione.",
       url: "https://ec.europa.eu/eurostat/databrowser/",
       retrievedAt: new Date().toISOString(),

@@ -240,7 +240,7 @@ function escapeHtml(value = "") {
 }
 
 // BDAP pubblica le etichette senza accenti: "Competitivita'", "mobilita'", "MONDOVI'".
-// Qui rimettiamo l'accento giusto — è lo stesso testo della fonte, scritto in italiano
+// Qui rimettiamo l'accento giusto: è lo stesso testo della fonte, scritto in italiano
 // corretto. Solo a, i, o, u: in italiano il loro accento non è ambiguo, mentre per la e
 // servirebbe scegliere fra è ed é (perché, né) e non possiamo indovinarlo.
 const VOWEL_ACCENTS = { a: "à", i: "ì", o: "ò", u: "ù", A: "À", I: "Ì", O: "Ò", U: "Ù" };
@@ -297,7 +297,7 @@ function changePercent(current, previous) {
 }
 
 function formatPercent(value) {
-  if (!Number.isFinite(value)) return "—";
+  if (!Number.isFinite(value)) return "n.d.";
   const sign = value > 0 ? "+" : "";
   return `${sign}${decimalFormatter.format(value)}%`;
 }
@@ -343,7 +343,7 @@ function unavailableScene(message, source) {
   return {
     controls: "",
     stage: `<p class="playground-empty">${escapeHtml(message)}</p>`,
-    readout: metric("Dati", "—", "serie non disponibile"),
+    readout: metric("Dati", "n.d.", "serie non disponibile"),
     boundary: "",
     source
   };
@@ -833,8 +833,8 @@ function renderHistory() {
   const budgetDelta = Number.isFinite(budget) ? row.actual[measure.id] - budget : null;
   elements.historyComparison.innerHTML = `
     <div><span>${row.year}, rendiconto</span><b>${escapeHtml(formatBillions(row.actual[measure.id]))}</b><small>${state.valueMode === "real" ? `in euro ${state.inflationBaseYear}` : "dato pubblicato"}</small></div>
-    <div><span>Rispetto al ${previous?.year ?? "—"}</span><b>${yearDelta === null ? "—" : escapeHtml(formatBillions(yearDelta, { signed: true }))}</b><small>${previous ? formatPercent(changePercent(row.actual[measure.id], previous.actual[measure.id])) : "nessun confronto"}</small></div>
-    <div><span>Rispetto alla legge</span><b>${budgetDelta === null ? "—" : escapeHtml(formatBillions(budgetDelta, { signed: true }))}</b><small>${budgetDelta === null ? "dato non disponibile" : Math.abs(budgetDelta) < 50_000_000 ? "il risultato ha centrato la previsione della legge di bilancio" : "risultato meno previsione"}</small></div>
+    <div><span>Rispetto al ${previous?.year ?? "n.d."}</span><b>${yearDelta === null ? "n.d." : escapeHtml(formatBillions(yearDelta, { signed: true }))}</b><small>${previous ? formatPercent(changePercent(row.actual[measure.id], previous.actual[measure.id])) : "nessun confronto"}</small></div>
+    <div><span>Rispetto alla legge</span><b>${budgetDelta === null ? "n.d." : escapeHtml(formatBillions(budgetDelta, { signed: true }))}</b><small>${budgetDelta === null ? "dato non disponibile" : Math.abs(budgetDelta) < 50_000_000 ? "il risultato ha centrato la previsione della legge di bilancio" : "risultato meno previsione"}</small></div>
   `;
 }
 
@@ -970,7 +970,7 @@ const MISSION_LABELS = {
 const MISSION_EXAMPLES = {
   "001": "Il funzionamento delle istituzioni: Parlamento, Presidenza della Repubblica, Corte costituzionale, Presidenza del Consiglio.",
   "002": "La presenza dello Stato sul territorio: prefetture e uffici territoriali del Governo.",
-  "003": "I soldi che lo Stato gira a Regioni e Comuni. Qui dentro c’è soprattutto il finanziamento della sanità regionale — ospedali, medici di famiglia, farmaci — più i fondi per i servizi dei Comuni.",
+  "003": "I soldi che lo Stato gira a Regioni e Comuni. Qui dentro c’è soprattutto il finanziamento della sanità regionale (ospedali, medici di famiglia, farmaci), più i fondi per i servizi dei Comuni.",
   "004": "Il contributo dell’Italia al bilancio dell’Unione europea, le ambasciate e i consolati, la cooperazione allo sviluppo.",
   "005": "Gli stipendi dei militari, i mezzi e le missioni delle Forze armate.",
   "006": "Tribunali e processi: stipendi di giudici e personale, funzionamento delle carceri.",
@@ -1114,7 +1114,7 @@ function renderTaxReceipt() {
         </article>
       </div>` : "";
   }
-  elements.taxBoundary.innerHTML = `<b>Come leggerlo.</b> La stima usa i tre scaglioni IRPEF (23% fino a 28.000 €, 35% fino a 50.000 €, 43% oltre), senza detrazioni, addizionali o bonus: la tua imposta reale può essere diversa. Il “reddito medio” del pulsante è il reddito imponibile medio dichiarato ai fini IRPEF, arrotondato. Lo scontrino divide la spesa fatta a tuo nome — la tua IRPEF più la parte presa in prestito — nelle proporzioni del rendiconto ${row.year} pubblicato dal MEF. È un esercizio illustrativo: l’IRPEF finanzia il bilancio insieme a tutte le altre entrate. I nomi delle voci sono riscritti in italiano corrente: quello ufficiale del rendiconto compare quando apri la riga.`;
+  elements.taxBoundary.innerHTML = `<b>Come leggerlo.</b> La stima usa i tre scaglioni IRPEF (23% fino a 28.000 €, 35% fino a 50.000 €, 43% oltre), senza detrazioni, addizionali o bonus: la tua imposta reale può essere diversa. Il “reddito medio” del pulsante è il reddito imponibile medio dichiarato ai fini IRPEF, arrotondato. Lo scontrino divide la spesa fatta a tuo nome (la tua IRPEF più la parte presa in prestito) nelle proporzioni del rendiconto ${row.year} pubblicato dal MEF. È un esercizio illustrativo: l’IRPEF finanzia il bilancio insieme a tutte le altre entrate. I nomi delle voci sono riscritti in italiano corrente: quello ufficiale del rendiconto compare quando apri la riga.`;
   if (elements.taxContrib) {
     // I contributi previdenziali non passano dal bilancio dello Stato ripartito qui
     // sopra: vanno al sistema pensionistico. Tre carte separate rendono visibile
@@ -1252,7 +1252,7 @@ function compareSummary(points, fromIndex, toIndex, { formatValue, money, share 
   const delta = end.value - start.value;
   const sign = delta > 0 ? "+" : "";
   // Su una serie di quote la differenza si misura in punti percentuali, non in percentuale:
-  // dal 12,3% al 13,0% sono 0,7 punti, non "+5,7%" — che sarebbe la variazione della quota.
+  // dal 12,3% al 13,0% sono 0,7 punti, non "+5,7%", che sarebbe la variazione della quota.
   const projectedNote = points.slice(Math.min(fromIndex, toIndex), Math.max(fromIndex, toIndex) + 1).some(item => item.projected)
     ? "<small>Nell’intervallo scelto ci sono anni di previsione, non solo dati osservati.</small>"
     : "";
@@ -1605,11 +1605,11 @@ function renderPensionAnalysis(row) {
   elements.pensionValue.innerHTML = view.isShare
     ? `
     <div><span>${row.year}, bilancio dello Stato</span><b>${escapeHtml(view.formatValue(share))}</b><small>delle spese finali · ${escapeHtml(formatBillions(value))}</small></div>
-    <div><span>Dal ${firstRow?.year ?? "—"}</span><b>${Number.isFinite(shareDelta) ? escapeHtml(`${shareDelta > 0 ? "+" : ""}${decimalFormatter.format(shareDelta)} punti`) : "—"}</b><small>${Number.isFinite(firstShare) ? `dal ${escapeHtml(view.formatValue(firstShare))} di allora` : "serie non disponibile"}</small></div>
+    <div><span>Dal ${firstRow?.year ?? "n.d."}</span><b>${Number.isFinite(shareDelta) ? escapeHtml(`${shareDelta > 0 ? "+" : ""}${decimalFormatter.format(shareDelta)} punti`) : "n.d."}</b><small>${Number.isFinite(firstShare) ? `dal ${escapeHtml(view.formatValue(firstShare))} di allora` : "serie non disponibile"}</small></div>
   `
     : `
     <div><span>${row.year}, bilancio dello Stato</span><b>${escapeHtml(formatBillions(value))}</b><small>${escapeHtml(decimalFormatter.format(share))}% delle spese finali</small></div>
-    <div><span>Dal ${firstRow?.year ?? "—"}</span><b>${Number.isFinite(longDelta) ? escapeHtml(formatBillions(longDelta, { signed: true })) : "—"}</b><small>${Number.isFinite(firstValue) ? escapeHtml(formatPercent(changePercent(value, firstValue))) : "serie non disponibile"}</small></div>
+    <div><span>Dal ${firstRow?.year ?? "n.d."}</span><b>${Number.isFinite(longDelta) ? escapeHtml(formatBillions(longDelta, { signed: true })) : "n.d."}</b><small>${Number.isFinite(firstValue) ? escapeHtml(formatPercent(changePercent(value, firstValue))) : "serie non disponibile"}</small></div>
   `;
   // La missione 025 vale zero fino al 2007: in quota deve sparire negli stessi anni in cui
   // sparisce in euro, o i due modi coprirebbero anni diversi e il confronto trascinato si
@@ -1733,7 +1733,7 @@ const deepDiveQuestions = [
 ];
 
 function formatCompactMoney(value, { signed = false } = {}) {
-  if (!Number.isFinite(value)) return "—";
+  if (!Number.isFinite(value)) return "n.d.";
   const sign = signed && value > 0 ? "+" : "";
   if (Math.abs(value) >= 1_000_000_000) return `${sign}${decimalFormatter.format(value / 1_000_000_000)} mld €`;
   if (Math.abs(value) >= 1_000_000) return `${sign}${decimalFormatter.format(value / 1_000_000)} mln €`;
@@ -1752,7 +1752,7 @@ const SHARE_BASES = {
     // Numeratore e denominatore escono dalla stessa riga, che scaleAccountRow scala con
     // lo stesso fattore: in quota "Come pubblicato" e "Rivalutato a oggi" danno la stessa
     // curva. Se non lo diciamo, il lettore prova l'altro interruttore e lo crede rotto.
-    note: "La quota mette a rapporto due importi dello stesso anno: non cambia se scegli “Rivalutato a oggi”. E può scendere anche quando la spesa in euro sale, se il resto del bilancio cresce di più — è successo nel 2020."
+    note: "La quota mette a rapporto due importi dello stesso anno: non cambia se scegli “Rivalutato a oggi”. E può scendere anche quando la spesa in euro sale, se il resto del bilancio cresce di più: è successo nel 2020."
   }
 };
 
@@ -1846,7 +1846,7 @@ function analysisSource(role) {
   return state.analyses.source.datasets.filter(item => item.role === role).at(-1);
 }
 
-function sourceMarkup(role, customText = "Fonte: BDAP — Ragioneria Generale dello Stato", { respectsMode = false } = {}) {
+function sourceMarkup(role, customText = "Fonte: BDAP · Ragioneria Generale dello Stato", { respectsMode = false } = {}) {
   const source = analysisSource(role);
   const base = source ? `${escapeHtml(customText)} · <a href="${escapeHtml(source.apiUrl)}" target="_blank" rel="noreferrer">apri la pubblicazione ↗</a>` : escapeHtml(customText);
   const note = !respectsMode && state.valueMode === "real" ? " Questa scheda resta come pubblicata, senza rivalutazione." : "";
@@ -2072,7 +2072,7 @@ function renderBudgetExplorer() {
         { label: "Previsione definitiva", value: formatCompactMoney(data.definitive) },
         { label: "Pagato nell’anno", value: formatCompactMoney(data.paidCompetence), accent: true }
       ]),
-      readout: metric("Quota pagata", Number.isFinite(realization) ? `${decimalFormatter.format(realization)}%` : "—", "sulla previsione definitiva") + metric("Rimasto sulla carta", formatCompactMoney(unspent, { signed: false }), "previsto ma non pagato nell’anno") + metric("Arretrati pagati", formatCompactMoney(data.paidResiduals), "impegni presi negli anni scorsi e saldati adesso: si sommano al pagato nell’anno, non lo sostituiscono"),
+      readout: metric("Quota pagata", Number.isFinite(realization) ? `${decimalFormatter.format(realization)}%` : "n.d.", "sulla previsione definitiva") + metric("Rimasto sulla carta", formatCompactMoney(unspent, { signed: false }), "previsto ma non pagato nell’anno") + metric("Arretrati pagati", formatCompactMoney(data.paidResiduals), "impegni presi negli anni scorsi e saldati adesso: si sommano al pagato nell’anno, non lo sostituiscono"),
       // La frase che il lettore cercherebbe da solo con una sottrazione: la facciamo noi.
       boundary: (unspent > 0 && data.definitive > 0
         ? `Di ${formatCompactMoney(data.definitive)} previsti a fine anno ne sono stati pagati ${formatCompactMoney(data.paidCompetence)}: ${decimalFormatter.format(unspent / data.definitive * 100)} euro ogni 100 sono rimasti sulla carta. `
@@ -2092,7 +2092,7 @@ function renderBudgetExplorer() {
       { label: "Riscosso", value: formatCompactMoney(data.collected) },
       { label: "Versato", value: formatCompactMoney(data.paidToTreasury), accent: true }
     ]),
-    readout: metric("Accertato ma non riscosso", formatCompactMoney(data.awaitingCollection), "resta da riscuotere") + metric("Riscosso ma non versato", formatCompactMoney(data.awaitingTransfer), "già incassato, non ancora in Tesoreria") + metric("Riscosso / accertato", data.assessed ? `${decimalFormatter.format(data.collected / data.assessed * 100)}%` : "—", "rapporto contabile"),
+    readout: metric("Accertato ma non riscosso", formatCompactMoney(data.awaitingCollection), "resta da riscuotere") + metric("Riscosso ma non versato", formatCompactMoney(data.awaitingTransfer), "già incassato, non ancora in Tesoreria") + metric("Riscosso / accertato", data.assessed ? `${decimalFormatter.format(data.collected / data.assessed * 100)}%` : "n.d.", "rapporto contabile"),
     boundary: "Le somme da riscuotere non coincidono con l’evasione: contano tempi, residui e regole di contabilizzazione."
       + (selection.category === "total" ? " “Tutte le entrate” include anche nuovi prestiti accesi dallo Stato, non solo entrate tributarie ed extra-tributarie: per questo il totale supera le entrate finali mostrate nel resto del sito." : ""),
     source: sourceMarkup("revenue-collection")
@@ -2245,7 +2245,7 @@ function renderTaxesExplorer() {
       selection.focus = key;
       renderExplorer();
     }),
-    readout: focus ? metric("Voce scelta", formatCompactMoney(focus.value), focus.label) + metric("Peso", `${decimalFormatter.format(focus.value / row.actual.taxRevenue * 100)}%`, "delle entrate tributarie") + metric(`Dal ${previous?.year ?? "—"}`, previousFocus ? formatCompactMoney(focus.value - previousFocus.value, { signed: true }) : "—", previousFocus ? formatPercent(changePercent(focus.value, previousFocus.value)) : "non confrontabile") : "",
+    readout: focus ? metric("Voce scelta", formatCompactMoney(focus.value), focus.label) + metric("Peso", `${decimalFormatter.format(focus.value / row.actual.taxRevenue * 100)}%`, "delle entrate tributarie") + metric(`Dal ${previous?.year ?? "n.d."}`, previousFocus ? formatCompactMoney(focus.value - previousFocus.value, { signed: true }) : "n.d.", previousFocus ? formatPercent(changePercent(focus.value, previousFocus.value)) : "non confrontabile") : "",
     boundary: "La composizione del gettito non dice chi sostiene davvero il carico fiscale: per famiglie e imprese servirebbero dati più dettagliati, che qui non ci sono.",
     source: sourceMarkup("revenue-collection", "Rendiconto generale dello Stato")
   };
@@ -2319,11 +2319,11 @@ function renderGovernmentsExplorer() {
   const first = governmentCard(firstGovernment, selection.measure);
   const second = governmentCard(secondGovernment, selection.measure);
   const options = available.map(item => ({ value: item.id, label: item.name }));
-  const card = item => `<div class="flow-step${item === second ? " accent" : ""}"><span>${escapeHtml(item.government.name)} · ${item.rows[0]?.year ?? "—"}–${item.rows.at(-1)?.year ?? "—"}</span><b>${escapeHtml(formatCompactMoney(item.last))}</b><small>${Number.isFinite(item.cagr) ? `${escapeHtml(formatPercent(item.cagr))} medio annuo` : "un solo anno fiscale"}</small></div>`;
+  const card = item => `<div class="flow-step${item === second ? " accent" : ""}"><span>${escapeHtml(item.government.name)} · ${item.rows[0]?.year ?? "n.d."}–${item.rows.at(-1)?.year ?? "n.d."}</span><b>${escapeHtml(formatCompactMoney(item.last))}</b><small>${Number.isFinite(item.cagr) ? `${escapeHtml(formatPercent(item.cagr))} medio annuo` : "un solo anno fiscale"}</small></div>`;
   return {
     controls: controlSelect("first", "Primo periodo", options, firstGovernment.id) + controlSelect("second", "Secondo periodo", options, secondGovernment.id) + controlSelect("measure", "Misura", [{ value: "finalSpending", label: "Spese finali" }, { value: "finalRevenue", label: "Entrate finali" }, { value: "interestSpending", label: "Interessi" }], selection.measure),
     stage: `<div class="flow-steps" style="--steps:2">${card(first)}${card(second)}</div>`,
-    readout: metric(firstGovernment.name, Number.isFinite(first.cagr) ? formatPercent(first.cagr) : "—", "variazione media annua") + metric(secondGovernment.name, Number.isFinite(second.cagr) ? formatPercent(second.cagr) : "—", "variazione media annua") + metric("Differenza finale", formatCompactMoney((second.last ?? 0) - (first.last ?? 0), { signed: true }), valueModeNote()),
+    readout: metric(firstGovernment.name, Number.isFinite(first.cagr) ? formatPercent(first.cagr) : "n.d.", "variazione media annua") + metric(secondGovernment.name, Number.isFinite(second.cagr) ? formatPercent(second.cagr) : "n.d.", "variazione media annua") + metric("Differenza finale", formatCompactMoney((second.last ?? 0) - (first.last ?? 0), { signed: true }), valueModeNote()),
     boundary: `Ogni anno è assegnato al governo in carica per più giorni. Il primo bilancio può essere ereditato; shock esterni e composizione del Parlamento non sono attribuiti automaticamente al governo.${state.valueMode === "real" ? " Valori corretti per l’inflazione: periodi lontani nel tempo restano confrontabili a parità di potere d’acquisto." : " Sono euro come pubblicati: per periodi con inflazione molto diversa, prova “Rivalutato a oggi” qui sopra."}`,
     source: `Rendiconto generale dello Stato · <a href="${escapeHtml(state.analyses.source.governments[0])}" target="_blank" rel="noreferrer">cronologia ufficiale dei governi ↗</a>`
   };
@@ -2345,7 +2345,7 @@ function renderWorksExplorer() {
       { label: "Pagato", value: formatCompactMoney(data.paid), accent: true }
     ]),
     readout: project
-      ? metric("Opera", project.title, project.cup ? `CUP ${project.cup}` : project.status) + metric("Avanzamento", realizedBase ? `${decimalFormatter.format(project.realized / realizedBase * 100)}%` : "—", "quota già realizzata sul totale dell’opera (fatto più da fare)") + metric("Fine", project.actualEnd || project.expectedEnd || "—", project.actualEnd ? "data effettiva" : "data prevista")
+      ? metric("Opera", project.title, project.cup ? `CUP ${project.cup}` : project.status) + metric("Avanzamento", realizedBase ? `${decimalFormatter.format(project.realized / realizedBase * 100)}%` : "n.d.", "quota già realizzata sul totale dell’opera (fatto più da fare)") + metric("Fine", project.actualEnd || project.expectedEnd || "n.d.", project.actualEnd ? "data effettiva" : "data prevista")
       : metric("Progetti collegati", numberFormatter.format(region.projectCount), "tramite CUP") + metric("Conclusi", numberFormatter.format(region.completedCount), `${region.projectCount ? decimalFormatter.format(region.completedCount / region.projectCount * 100) : "0"}%`) + metric("Oltre la data prevista", numberFormatter.format(region.delayedCount), "senza fine effettiva registrata"),
     boundary: "Gli aggregati collegano programmazione, avanzamento e pagamenti. Una data superata non basta a dire che il ritardo sia colpa dell’amministrazione.",
     source: sourceMarkup("works-projects", "Monitoraggio opere pubbliche")
@@ -2370,7 +2370,7 @@ function renderTerritoriesExplorer() {
     stage: `<div class="meter-board"><div class="big-story-number"><b>${escapeHtml(formatCompactMoney(municipality.perCapita))}</b><span>pagamenti per abitante nel ${data.year}</span></div><div class="meter-line"><div class="meter-marker" style="left:${position}%"><b>${Math.round(municipality.percentile)}°</b></div></div><div class="meter-labels"><span>meno dei pari</span><span>${escapeHtml(municipality.band)}</span><span>più dei pari</span></div></div>`,
     readout: metric("Comune", municipality.name, municipality.provinceShort) + metric("Pagamenti", formatCompactMoney(municipality.total), `${numberFormatter.format(municipality.population)} abitanti`) + metric("Posizione", `${Math.round(municipality.percentile)}° percentile`, municipality.band),
     boundary: `Il confronto usa Comuni della stessa fascia di popolazione. Più spesa non significa automaticamente servizi migliori; qui osserviamo solo i pagamenti di cassa. Copertura ${data.coverage?.includedRegions ?? data.regions.length}/${data.coverage?.requestedRegions ?? data.regions.length} regioni${unavailable ? `; escluse per dati di dicembre o popolazione mancanti: ${unavailable}` : ""}.`,
-    source: sourceMarkup("territories", "SIOPE — pagamenti dei Comuni")
+    source: sourceMarkup("territories", "SIOPE · pagamenti dei Comuni")
   };
 }
 
@@ -2461,7 +2461,7 @@ function pensionSelection(id, defaults) {
 }
 
 function formatPersonCount(value) {
-  return Number.isFinite(value) ? numberFormatter.format(Math.round(value)) : "—";
+  return Number.isFinite(value) ? numberFormatter.format(Math.round(value)) : "n.d.";
 }
 
 function pensionLagNote(latestYear) {
@@ -2519,7 +2519,7 @@ function renderPensionSpendScene() {
       }
     }),
     readout: metric(`${selected.year}`, formatCompactMoney(selected.value), "spesa pensionistica totale (ESSPROS)")
-      + metric("Quota vecchiaia", oldAgeShare != null ? `${decimalFormatter.format(oldAgeShare)}%` : "—", "il resto è superstiti e invalidità")
+      + metric("Quota vecchiaia", oldAgeShare != null ? `${decimalFormatter.format(oldAgeShare)}%` : "n.d.", "il resto è superstiti e invalidità")
       + metric(`Dal ${first.year} al ${selected.year}`, formatCompactMoney(delta, { signed: true }), pensionValueModeNote()),
     // Il lettore ha appena visto 122 mld nella scheda sopra e ora ne legge 331: il ponte
     // fra i due numeri deve stare qui, non in fondo, o il sito sembra contraddirsi.
@@ -2577,7 +2577,7 @@ function renderPensionFundingScene() {
     }),
     readout: metric(`${row.year}`, formatCompactMoney(total), "entrate totali della protezione sociale, non solo pensioni")
       + metric(`${selected.short}`, `${decimalFormatter.format(selected.value / total * 100)}%`, "quota sul totale delle entrate")
-      + metric("Bilancio dello Stato", missionAmount ? formatCompactMoney(missionAmount) : "—", "missione “Politiche previdenziali”: parte della fiscalità generale qui sopra, non un importo separato"),
+      + metric("Bilancio dello Stato", missionAmount ? formatCompactMoney(missionAmount) : "n.d.", "missione “Politiche previdenziali”: parte della fiscalità generale qui sopra, non un importo separato"),
     boundary: `${pensionLagNote(latest.year)} Le entrate mostrate coprono l’intera protezione sociale (pensioni, sanità, disoccupazione, famiglia…), non le sole pensioni: il finanziamento è comune, non tracciabile prestazione per prestazione. La fiscalità generale qui sopra comprende la missione “Politiche previdenziali” del bilancio dello Stato, ma è più ampia: la missione è una singola voce di spesa statale, la fiscalità generale è tutto quello che le amministrazioni pubbliche trasferiscono al sistema di protezione sociale.${inflationTrimNote(trimmed, available[0].year, rows[0].year)}`,
     source: pensionDatasetSource("receiptsTotal", { via: "Eurostat (ESSPROS)" })
   };
@@ -2613,7 +2613,7 @@ function renderPensionersScene() {
     }),
     readout: metric(`${selected.year}`, formatPersonCount(selected.value), "pensioni per vecchiaia, superstiti e invalidità")
       + metric("Di cui vecchiaia", formatPersonCount(selected.oldAge), "la componente più numerosa")
-      + metric("Persone di 65 anni", population65 != null ? formatPersonCount(population65) : "—", "quante ne compiono in un anno: non coincide con i beneficiari, si può andare in pensione prima o dopo"),
+      + metric("Persone di 65 anni", population65 != null ? formatPersonCount(population65) : "n.d.", "quante ne compiono in un anno: non coincide con i beneficiari, si può andare in pensione prima o dopo"),
     boundary: "I beneficiari sono conteggiati per tipo di prestazione, non per persona: chi riceve più pensioni (per esempio vecchiaia e superstiti insieme) può comparire in più conteggi. Il confronto con le persone che compiono 65 anni in un anno è solo illustrativo: l’età pensionabile effettiva varia in base alla storia contributiva.",
     source: pensionDatasetSource("beneficiariesOldAge")
   };
@@ -2650,7 +2650,7 @@ function renderRetirementWaveScene() {
     readout: metric(`${selected.year}`, formatPersonCount(selected.value), isProjected ? "previsione Eurostat (scenario base)" : "dato osservato")
       + metric("Ultimo anno osservato", String(lastObserved), "da qui in poi: previsione, non dato rilevato")
       + metric(`Dal ${first.year} al ${latest.year}`, `${formatPersonCount(first.value)} → ${formatPersonCount(latest.value)}`, "andamento della coorte, non della spesa pensionistica"),
-    boundary: `L’età pensionabile effettiva non è un singolo numero: dipende dalla storia contributiva. Questa scheda mostra quante persone compiono ${escapeHtml(selection.age)} anni ogni anno, come indicazione approssimativa di chi si avvicina alla pensione — non una previsione di quante pensioni verranno effettivamente liquidate. Gli anni dopo il ${lastObserved} sono la previsione di popolazione di Eurostat (scenario base), non un dato osservato né una stima del portale.`,
+    boundary: `L’età pensionabile effettiva non è un singolo numero: dipende dalla storia contributiva. Questa scheda mostra quante persone compiono ${escapeHtml(selection.age)} anni ogni anno, come indicazione approssimativa di chi si avvicina alla pensione, non una previsione di quante pensioni verranno effettivamente liquidate. Gli anni dopo il ${lastObserved} sono la previsione di popolazione di Eurostat (scenario base), non un dato osservato né una stima del portale.`,
     source: pensionDatasetSource(`projection${selection.age}`, { via: "Eurostat (EUROPOP)" })
   };
 }
@@ -2673,7 +2673,7 @@ function debtSelection(id, defaults) {
 // quello che resta somma sempre allo stock.
 // Eurostat marca con "p" i dati ancora provvisori: l'anno più recente lo è quasi sempre.
 // Mostrarli come definitivi sarebbe la stessa scorciatoia che il portale evita altrove, e
-// households.json li dichiara già — qui vale la stessa regola.
+// households.json li dichiara già: qui vale la stessa regola.
 function debtProvisionalNote(row, keys) {
   return keys.some(key => row?.flags?.[key] === "p") ? " · dato provvisorio, Eurostat può ancora rivederlo" : "";
 }
@@ -2730,7 +2730,7 @@ function renderDebtStockScene() {
     readout: metric(`${selected.year}`, formatValue(selected.value), (isGdp ? "quota del debito pubblico sul PIL" : "stock del debito pubblico consolidato") + debtProvisionalNote(available.find(item => item.year === selected.year), [selection.unit]))
       + metric(`Dal ${first.year} al ${selected.year}`, isGdp ? `${delta >= 0 ? "+" : ""}${decimalFormatter.format(delta)} punti` : formatCompactMoney(delta, { signed: true }), isGdp ? "variazione della quota sul PIL" : pensionValueModeNote())
       + metric("Che debito è", "Il debito di tutto il settore pubblico", "Stato, Regioni, Comuni ed enti di previdenza messi insieme"),
-    boundary: "È il debito di tutto il settore pubblico italiano messo insieme — Stato, Regioni, Comuni, enti di previdenza — contando una sola volta i debiti che questi enti hanno tra loro. È la misura che l’Europa usa per confrontare i paesi: in gergo si chiama debito di Maastricht. Attenzione: è il totale accumulato in decenni, non quanto lo Stato prende in prestito quest’anno, e non coincide con i titoli emessi nell’anno."
+    boundary: "È il debito di tutto il settore pubblico italiano messo insieme (Stato, Regioni, Comuni, enti di previdenza), contando una sola volta i debiti che questi enti hanno tra loro. È la misura che l’Europa usa per confrontare i paesi: in gergo si chiama debito di Maastricht. Attenzione: è il totale accumulato in decenni, non quanto lo Stato prende in prestito quest’anno, e non coincide con i titoli emessi nell’anno."
       + inflationTrimNote(trimmedYears, available[0].year, first.year),
     source: debtDatasetSource(isGdp ? "stockGdpShare" : "stockEuro")
   };
@@ -2873,7 +2873,7 @@ function renderDebtMaturityScene() {
     readout: metric(`${row.year}`, formatCompactMoney(total), "stock totale nella scomposizione per durata all’emissione" + debtProvisionalNote(row, ["upTo1", "y1to5", "y5to10", "y10to30", "over30"]))
       + metric(`${selected.short}`, `${decimalFormatter.format(selected.value / total * 100)}%`, "quota sul totale")
       + metric("Debito a breve termine", `${decimalFormatter.format(shortTermShare)}%`, "emesso con durata originaria entro l’anno"),
-    boundary: "Eurostat classifica il debito per scadenza originaria — la durata con cui è stato emesso — non per scadenza residua: un BTP trentennale emesso anni fa resta in “oltre 30 anni” anche quando manca poco al rimborso. Questa scheda non dice quindi quanto debito va rifinanziato nei prossimi dodici mesi: quella è la vita media residua, una misura diversa che questa serie non contiene. Una quota più alta a breve termine espone a rifinanziamenti più frequenti, non necessariamente a un costo maggiore: il tasso pagato dipende dalle condizioni di mercato al momento dell’emissione.",
+    boundary: "Eurostat classifica il debito per scadenza originaria, cioè la durata con cui è stato emesso, non per scadenza residua: un BTP trentennale emesso anni fa resta in “oltre 30 anni” anche quando manca poco al rimborso. Questa scheda non dice quindi quanto debito va rifinanziato nei prossimi dodici mesi: quella è la vita media residua, una misura diversa che questa serie non contiene. Una quota più alta a breve termine espone a rifinanziamenti più frequenti, non necessariamente a un costo maggiore: il tasso pagato dipende dalle condizioni di mercato al momento dell’emissione.",
     source: debtDatasetSource("maturityUpTo1")
   };
 }
@@ -2968,11 +2968,11 @@ function renderDebtExplorer() { debtPlaygroundCtl.render(); }
 // una soglia e l'altra è una stima del portale per interpolazione, detta come tale.
 
 const wealthScenes = [
-  { id: "quanto", short: "Quanta ricchezza", title: "Quanto possiedono le famiglie italiane?", lead: "Il patrimonio netto — tutto ciò che le famiglie possiedono, meno i debiti — nel tempo: mediana, media e totale nazionale." },
+  { id: "quanto", short: "Quanta ricchezza", title: "Quanto possiedono le famiglie italiane?", lead: "Il patrimonio netto, cioè tutto quello che le famiglie possiedono meno i debiti, nel tempo: mediana (la famiglia di mezzo), media (totale diviso famiglie) e totale nazionale." },
   { id: "composizione", short: "Com’è fatta", title: "Com’è fatta questa ricchezza?", lead: "Case, conti, titoli, imprese: di che cosa è composto il patrimonio delle famiglie, e quanto pesano i debiti." },
   { id: "distribuzione", short: "Chi ha quanto", title: "Come è divisa tra le famiglie?", lead: "La ricchezza ripartita per fasce: quanto possiede la metà meno ricca e quanto il 10% più ricco." },
   { id: "distanza", short: "Le distanze", title: "Quanto è lontana la cima?", lead: "La distanza in euro fra una famiglia media del 10% più ricco e una della metà meno ricca, anno per anno: un altro modo, oltre all’indice di Gini, di leggere la stessa disuguaglianza." },
-  { id: "scenario", short: "E se le case…", title: "E se le case valessero di più?", lead: "Una simulazione del portale: rivalutiamo solo le abitazioni, teniamo fermo tutto il resto e guardiamo come cambierebbero le quote di ricchezza delle fasce." },
+  { id: "scenario", short: "E se le case…", title: "E se le case valessero di più?", lead: "Una simulazione del portale: se tutte le case valessero il 10, 20 o 30% in più, quanto guadagnerebbe la famiglia media di ogni fascia, e chi ci guadagnerebbe davvero?" },
   { id: "gradino", short: "Il primo gradino", title: "Chi fatica a pagare la casa?", lead: "Comprare casa è il primo gradino della scala della ricchezza. Eurostat conta chi spende più del 40% del reddito per l’abitazione: in affitto capita molto più spesso che in una casa di proprietà." },
   { id: "conti", short: "Conti e depositi", title: "Quanto c’è su conti e depositi?", lead: "I soldi che le famiglie tengono liquidi: quanti sono in tutto, quanti in media a famiglia, e come sono distribuiti." }
 ];
@@ -3058,13 +3058,13 @@ function renderWealthPlacement() {
   let detail;
   if (position.kind === "top") {
     headline = "La tua famiglia è nel 10% più ricco";
-    detail = `Possiede più del 90% delle famiglie italiane — circa ${millions(90)} milioni. Oltre la soglia dei ${formatCompactMoney(thresholds.p90)} i dati pubblici non distinguono di più.`;
+    detail = `Possiede più del 90% delle famiglie italiane, circa ${millions(90)} milioni. Oltre la soglia dei ${formatCompactMoney(thresholds.p90)} i dati pubblici non distinguono di più.`;
   } else if (position.kind === "bottom") {
     headline = "La tua famiglia è nel 20% meno ricco";
-    detail = `Almeno l’80% delle famiglie — circa ${millions(80)} milioni — possiede più della tua. Sotto la soglia dei ${formatCompactMoney(thresholds.p20)} i dati pubblici non distinguono di più.`;
+    detail = `Almeno l’80% delle famiglie, circa ${millions(80)} milioni, possiede più della tua. Sotto la soglia dei ${formatCompactMoney(thresholds.p20)} i dati pubblici non distinguono di più.`;
   } else {
     headline = `Più ricca di circa ${percentText(percentile)} delle famiglie`;
-    detail = `E circa ${percentText(100 - percentile)} — ${millions(100 - percentile)} milioni di famiglie — possiede più della tua.`;
+    detail = `E circa ${percentText(100 - percentile)} (${millions(100 - percentile)} milioni di famiglie) possiede più della tua.`;
   }
   const group = wealthGroupForPercentile(position.percentile);
   const groupRow = group.years.at(-1);
@@ -3077,8 +3077,8 @@ function renderWealthPlacement() {
     : `il patrimonio medio scende sotto zero: mutui e altri debiti superano tutto il resto`;
   elements.wealthPlacement.innerHTML = `
     <div class="wealth-placement-headline"><span>Con ${escapeHtml(formatCompactMoney(amount))}</span><b>${escapeHtml(headline)}</b><small>${escapeHtml(detail)}</small></div>
-    <div class="wealth-placement-group"><b>E senza contare la casa?</b><p>${escapeHtml(`Una classifica ufficiale senza gli immobili non esiste: le soglie valgono solo sul patrimonio totale. Ma nel tuo gruppo — ${groupName} — una famiglia possiede in media ${formatCompactMoney(averages.netWealth)}, e case e immobili ne valgono ${formatCompactMoney(averages.housing)} (${housingShare === null ? "—" : `${decimalFormatter.format(housingShare)}%`} delle attività). Tolti gli immobili, ${withoutHousingText}.`)}</p></div>`;
-  elements.wealthLocatorBoundary.textContent = `Le soglie sono pubblicate dalla Banca d’Italia (${wealthQuarterLabel(data.coverage)}) e valgono per il patrimonio netto dell’intera famiglia, non della singola persona. Fra una soglia e l’altra la posizione è stimata dal portale per interpolazione: per questo diciamo “circa”. Le medie di gruppo vengono dalla stessa fonte.`;
+    <div class="wealth-placement-group"><b>E senza contare la casa?</b><p>${escapeHtml(`Una classifica ufficiale senza gli immobili non esiste: le soglie valgono solo sul patrimonio totale. Ma nel tuo gruppo (${groupName}) una famiglia possiede in media ${formatCompactMoney(averages.netWealth)}, e case e immobili ne valgono ${formatCompactMoney(averages.housing)} (${housingShare === null ? "n.d." : `${decimalFormatter.format(housingShare)}%`} delle attività). Tolti gli immobili, ${withoutHousingText}.`)}</p></div>`;
+  elements.wealthLocatorBoundary.textContent = `Le soglie sono pubblicate dalla Banca d’Italia (${wealthQuarterLabel(data.coverage)}) e valgono per il patrimonio netto dell’intera famiglia, non della singola persona. Il patrimonio mediano del pulsante è quello della famiglia a metà classifica: metà delle famiglie possiede meno, metà possiede di più. Fra una soglia e l’altra la posizione è stimata dal portale per interpolazione: per questo diciamo “circa”. Le medie di gruppo vengono dalla stessa fonte.`;
 }
 
 function renderWealthTotalScene() {
@@ -3102,9 +3102,9 @@ function renderWealthTotalScene() {
   const meanOverMedian = row.medianWealth ? row.perHousehold.netWealth / row.medianWealth : null;
   return {
     controls: controlSelect("measure", "Misura", [
-      { value: "median", label: "Mediana per famiglia" },
-      { value: "mean", label: "Media per famiglia" },
-      { value: "total", label: "Totale nazionale" }
+      { value: "median", label: "Mediana per famiglia (quella di mezzo)" },
+      { value: "mean", label: "Media per famiglia (totale diviso famiglie)" },
+      { value: "total", label: "Totale nazionale (tutte insieme)" }
     ], selection.measure),
     stage: echartsStage(`Patrimonio netto delle famiglie dal ${points[0].year} al ${latestPoint.year} (${measure.label.toLocaleLowerCase("it")})`),
     mount: stage => mountStageTimeLine(stage, points, selected.year, {
@@ -3117,9 +3117,9 @@ function renderWealthTotalScene() {
       }
     }),
     readout: metric(`${selected.year}`, formatCompactMoney(selected.value), `${measure.note} · ${wealthValueModeNote()}`)
-      + metric("Media contro mediana", meanOverMedian === null ? "—" : `${decimalFormatter.format(meanOverMedian)} volte`, "la media è molto più alta della mediana: i patrimoni grandi la trascinano in su")
+      + metric("Media contro mediana", meanOverMedian === null ? "n.d." : `${decimalFormatter.format(meanOverMedian)} volte`, "la media è molto più alta della mediana: i patrimoni grandi la trascinano in su")
       + metric("Famiglie", `${decimalFormatter.format(row.households / 1_000_000)} milioni`, "numero ricavato dal rapporto fra totale e valore per famiglia"),
-    boundary: "Patrimonio netto: tutto quello che le famiglie possiedono — case e immobili a valore di mercato, conti, titoli, imprese — meno mutui e altri debiti. Ogni anno mostra il valore di fine anno (ultimo trimestre pubblicato). La mediana dice com’è messa la famiglia “di mezzo”; la media risente dei patrimoni più grandi, e la distanza fra le due è già una misura di quanto la ricchezza è concentrata.",
+    boundary: "Patrimonio netto: tutto quello che le famiglie possiedono (case e immobili a valore di mercato, conti, titoli, imprese) meno mutui e altri debiti. Ogni anno mostra il valore di fine anno (ultimo trimestre pubblicato). La mediana dice com’è messa la famiglia “di mezzo”; la media risente dei patrimoni più grandi, e la distanza fra le due è già una misura di quanto la ricchezza è concentrata.",
     source: wealthSource()
   };
 }
@@ -3208,7 +3208,7 @@ function renderWealthCompositionScene() {
     }),
     readout: group
       ? metric(`${row.year}`, formatCompactMoney(values.totalAssets * factor), `attività in media per una famiglia della fascia · ${wealthValueModeNote()}`)
-        + metric("Di cui case e immobili", housingShare === null ? "—" : `${decimalFormatter.format(housingShare)}%`, "quota delle attività della fascia, come pubblicata")
+        + metric("Di cui case e immobili", housingShare === null ? "n.d." : `${decimalFormatter.format(housingShare)}%`, "quota delle attività della fascia, come pubblicata")
         + metric("Patrimonio netto", formatCompactMoney(values.netWealth * factor), "attività meno debiti, in media per famiglia della fascia")
       : metric(`${row.year}`, formatCompactMoney(values.totalAssets * factor), `tutte le attività delle famiglie · ${wealthValueModeNote()}`)
         + metric("Debiti", `−${formatCompactMoney(debts)}`, "mutui e altri debiti, già sottratti nel patrimonio netto")
@@ -3247,19 +3247,32 @@ function renderWealthDistributionScene() {
       renderWealthExplorer();
     }),
     readout: metric(selected.short, `${decimalFormatter.format(selected.share)}%`, `quota di tutta la ricchezza netta nel ${year}`)
-      + metric("Il 5% più ricco", row.top5Share === null ? "—" : `${decimalFormatter.format(row.top5Share)}%`, "possiede da solo questa quota del totale")
-      + metric("Indice di Gini", row.gini === null ? "—" : decimalFormatter.format(row.gini), "da 0 (patrimoni tutti uguali) a 100 (tutto a una famiglia sola)"),
+      + metric("Il 5% più ricco", row.top5Share === null ? "n.d." : `${decimalFormatter.format(row.top5Share)}%`, "possiede da solo questa quota del totale")
+      + metric("Indice di Gini", row.gini === null ? "n.d." : decimalFormatter.format(row.gini), "da 0 (patrimoni tutti uguali) a 100 (tutto a una famiglia sola)"),
     boundary: "Ogni fascia contiene lo stesso numero di famiglie: la metà meno ricca ne raggruppa cinquanta su cento, le altre dieci ciascuna. Se la ricchezza fosse distribuita in parti uguali, la metà meno ricca ne avrebbe il 50% e il 10% più ricco il 10%: le barre mostrano quanto la realtà si discosta da lì. Le fasce sono ordinate per patrimonio, non per reddito: una famiglia con stipendio alto e casa in affitto può stare in basso.",
     source: wealthSource()
   };
 }
 
+// Le viste per fascia rispondono a "quanto tiene sui conti chi sta in cima?":
+// il 10% più ricco è pubblicato come decile, la parte bassa solo come metà
+// meno ricca in blocco: un "10% meno ricco" in questi dati non esiste.
+const WEALTH_DEPOSIT_VIEWS = [
+  { key: "perFamily", label: "Media per famiglia", note: "in media per famiglia" },
+  { key: "total", label: "Totale nazionale", note: "in tutto, su conti e depositi" },
+  { key: "d10", label: "Media nel 10% più ricco", note: "in media per una famiglia del 10% più ricco" },
+  { key: "b50", label: "Media nella metà meno ricca", note: "in media per una famiglia della metà meno ricca" }
+];
+
 function renderWealthDepositsScene() {
   const data = state.wealth;
-  const selection = wealthSelection("conti", { measure: "total", focus: null });
-  const perFamily = selection.measure === "perFamily";
-  const points = data.series
-    .map(row => ({ year: row.year, value: perFamily ? row.perHousehold.deposits : row.deposits }))
+  const selection = wealthSelection("conti", { measure: "perFamily", focus: null });
+  const view = WEALTH_DEPOSIT_VIEWS.find(item => item.key === selection.measure) ?? WEALTH_DEPOSIT_VIEWS[0];
+  const group = data.groups.find(item => item.key === view.key);
+  const baseRows = group
+    ? group.years.map(item => ({ year: item.year, value: item.perHousehold.deposits }))
+    : data.series.map(row => ({ year: row.year, value: view.key === "perFamily" ? row.perHousehold.deposits : row.deposits }));
+  const points = baseRows
     .filter(item => Number.isFinite(item.value))
     .map(item => ({ ...item, value: item.value * inflationFactor(item.year) }));
   if (!points.length) return unavailableScene("Nessun anno di questa serie è disponibile in questi dati.", wealthSource());
@@ -3268,13 +3281,15 @@ function renderWealthDepositsScene() {
   const selected = points.find(item => item.year === selectedYear) ?? latestPoint;
   const row = data.series.find(item => item.year === selected.year);
   const factor = inflationFactor(selected.year);
-  const topGroup = data.groups.find(group => group.key === "d10")?.years.find(item => item.year === selected.year);
-  const bottomGroup = data.groups.find(group => group.key === "b50")?.years.find(item => item.year === selected.year);
+  const topGroup = data.groups.find(item => item.key === "d10")?.years.find(item => item.year === selected.year);
+  const bottomGroup = data.groups.find(item => item.key === "b50")?.years.find(item => item.year === selected.year);
+  // "Il 10% più ricco ha solo 235.000 €?" No: qui si contano solo i depositi.
+  // Titoli, fondi, azioni e polizze della stessa famiglia stanno in questa cifra,
+  // mostrata accanto per non far leggere i conti correnti come tutta la liquidità.
+  const investmentsOf = groupRow => groupRow ? (groupRow.perHousehold.debtSecurities + groupRow.perHousehold.listedShares + groupRow.perHousehold.fundShares + groupRow.perHousehold.insurance) * factor : null;
+  const bandInvestments = view.key === "d10" ? investmentsOf(topGroup) : view.key === "b50" ? investmentsOf(bottomGroup) : null;
   return {
-    controls: controlSelect("measure", "Misura", [
-      { value: "total", label: "Totale nazionale" },
-      { value: "perFamily", label: "Media per famiglia" }
-    ], selection.measure),
+    controls: controlSelect("measure", "Misura", WEALTH_DEPOSIT_VIEWS.map(item => ({ value: item.key, label: item.label })), view.key),
     stage: echartsStage(`Conti e depositi delle famiglie dal ${points[0].year} al ${latestPoint.year}`),
     mount: stage => mountStageTimeLine(stage, points, selected.year, {
       formatValue: formatCompactMoney,
@@ -3285,10 +3300,12 @@ function renderWealthDepositsScene() {
         renderWealthExplorer();
       }
     }),
-    readout: metric(`${selected.year}`, formatCompactMoney(selected.value), `${perFamily ? "in media per famiglia" : "in tutto, su conti e depositi"} · ${wealthValueModeNote()}`)
-      + metric("Nel 10% più ricco", topGroup ? formatCompactMoney(topGroup.perHousehold.deposits * factor) : "—", "depositi medi per famiglia in quella fascia")
-      + metric("Nella metà meno ricca", bottomGroup ? formatCompactMoney(bottomGroup.perHousehold.deposits * factor) : "—", "depositi medi per famiglia in quella fascia"),
-    boundary: "Sono i soldi tenuti liquidi: conti correnti, depositi a risparmio e strumenti simili (la voce “Depositi” dei conti finanziari). La media nasconde distanze grandi: una famiglia del 10% più ricco tiene sui conti molte volte quello che tiene una famiglia della metà meno ricca. E i depositi sono valori nominali: l’inflazione ne erode il potere d’acquisto, come mostra l’interruttore “Rivalutato a oggi”.",
+    readout: metric(`${selected.year}`, formatCompactMoney(selected.value), `${view.note} · ${wealthValueModeNote()}`)
+      + (bandInvestments !== null
+        ? metric("In titoli, fondi e polizze", formatCompactMoney(bandInvestments), "la stessa famiglia media, oltre ai conti: il quadro completo è in «Com’è fatta questa ricchezza?»")
+        : metric("Nel 10% più ricco", topGroup ? formatCompactMoney(topGroup.perHousehold.deposits * factor) : "n.d.", "solo depositi medi per famiglia della fascia: i suoi investimenti sono contati a parte"))
+      + (view.key === "b50" ? metric("Nel 10% più ricco", topGroup ? formatCompactMoney(topGroup.perHousehold.deposits * factor) : "n.d.", "depositi medi per famiglia della fascia") : metric("Nella metà meno ricca", bottomGroup ? formatCompactMoney(bottomGroup.perHousehold.deposits * factor) : "n.d.", "depositi medi per famiglia della fascia")),
+    boundary: "Qui si contano solo i soldi tenuti liquidi: conti correnti, depositi a risparmio e strumenti simili (la voce “Depositi” dei conti finanziari). Titoli, fondi, azioni e polizze non ci sono: sono contati a parte, e per le fasce si vedono in «Com’è fatta questa ricchezza?» scegliendo chi guardare. La media nasconde distanze grandi: una famiglia del 10% più ricco tiene sui conti molte volte quello che tiene una famiglia della metà meno ricca. Un “10% meno ricco” non esiste in questi dati: la fonte pubblica la parte bassa della classifica come metà meno ricca, in blocco unico. E i depositi sono valori nominali: l’inflazione ne erode il potere d’acquisto, come mostra l’interruttore “Rivalutato a oggi”.",
     source: wealthSource()
   };
 }
@@ -3296,7 +3313,7 @@ function renderWealthDepositsScene() {
 // La distanza in euro fra le medie di due fasce è aritmetica su valori pubblicati
 // (la sottrazione è del portale, detta come tale). Va letta accanto al Gini: il
 // Gini guarda le proporzioni, la distanza gli euro, e possono muoversi in
-// direzioni diverse — idea ripresa da un'analisi del Tesoro neozelandese (AN 21/01).
+// direzioni diverse; idea ripresa da un'analisi del Tesoro neozelandese (AN 21/01).
 function renderWealthGapScene() {
   const data = state.wealth;
   const selection = wealthSelection("distanza", { focus: null });
@@ -3329,8 +3346,8 @@ function renderWealthGapScene() {
       }
     }),
     readout: metric(`${selected.year}`, formatCompactMoney(selected.value), `distanza fra il patrimonio medio delle due fasce · ${wealthValueModeNote()}`)
-      + metric("In proporzione", ratio === null ? "—" : `${decimalFormatter.format(ratio)} volte`, "il patrimonio medio del 10% più ricco rispetto a quello della metà meno ricca")
-      + metric("Indice di Gini", row?.gini == null ? "—" : decimalFormatter.format(row.gini), "la misura ufficiale di concentrazione nello stesso anno"),
+      + metric("In proporzione", ratio === null ? "n.d." : `${decimalFormatter.format(ratio)} volte`, "il patrimonio medio del 10% più ricco rispetto a quello della metà meno ricca")
+      + metric("Indice di Gini", row?.gini == null ? "n.d." : decimalFormatter.format(row.gini), "la misura ufficiale di concentrazione nello stesso anno"),
     boundary: "Gini e distanza in euro rispondono a domande diverse: il Gini guarda le proporzioni (se tutti i patrimoni raddoppiassero non si muoverebbe), la distanza guarda gli euro (raddoppierebbe anche lei). Per questo possono raccontare storie diverse sullo stesso anno. In Italia dal 2010 sono saliti entrambi. Le medie per fascia sono pubblicate dalla fonte; la sottrazione è un calcolo del portale.",
     source: wealthSource()
   };
@@ -3362,18 +3379,21 @@ function renderWealthScenarioScene() {
   if (!bands.length) return unavailableScene("Nessun anno con la ripartizione per fasce completa in questi dati.", wealthSource());
   const housingTotal = bands.reduce((sum, band) => sum + band.housing, 0);
   const newTotal = row.netWealth + housingTotal * pct / 100;
-  for (const band of bands) band.newShare = (band.netWealth + band.housing * pct / 100) / newTotal * 100;
+  const factor = inflationFactor(row.year);
+  for (const band of bands) {
+    band.newShare = (band.netWealth + band.housing * pct / 100) / newTotal * 100;
+    band.gain = band.perHousehold.housing * pct / 100 * factor;
+    band.relGain = band.perHousehold.netWealth > 0 ? band.perHousehold.housing * pct / 100 / band.perHousehold.netWealth * 100 : null;
+  }
   const topBand = bands.find(band => band.key === "d10");
   const bottomBand = bands.find(band => band.key === "b50");
-  const factor = inflationFactor(row.year);
-  const gapDelta = (topBand.perHousehold.housing - bottomBand.perHousehold.housing) * pct / 100 * factor;
-  const widest = Math.max(...bands.map(band => Math.max(band.share, band.newShare)));
-  const stage = `<div class="scenario-board" role="img" aria-label="Quote di ricchezza per fascia, oggi e con le case rincarate del ${pct}%">
-    <p class="scenario-legend"><span><i class="now"></i>Oggi (${row.year})</span><span><i class="after"></i>Con le case a +${pct}%</span></p>
+  const biggestGain = Math.max(...bands.map(band => band.gain));
+  const stage = `<div class="scenario-board" role="img" aria-label="Guadagno simulato per la famiglia media di ogni fascia, con le case a +${pct}%">
+    <p class="scenario-legend"><span>Quanto guadagnerebbe la famiglia media di ogni fascia, in euro e in rapporto al patrimonio che ha già (${row.year})</span></p>
     ${bands.map(band => `<div class="scenario-row">
       <span>${escapeLabel(band.short)}</span>
-      <div class="scenario-bars"><i class="now" style="width:${Math.max(band.share / widest * 100, 1)}%"></i><i class="after" style="width:${Math.max(band.newShare / widest * 100, 1)}%"></i></div>
-      <b>${decimalFormatter.format(band.share)}% → ${decimalFormatter.format(band.newShare)}%</b>
+      <div class="scenario-bars"><i class="after" style="width:${Math.max(band.gain / biggestGain * 100, 1)}%"></i></div>
+      <b>+${formatCompactMoney(band.gain)}${band.relGain === null ? "" : ` · +${decimalFormatter.format(band.relGain)}% del suo patrimonio`}</b>
     </div>`).join("")}
   </div>`;
   return {
@@ -3383,11 +3403,11 @@ function renderWealthScenarioScene() {
       { value: "30", label: "Case a +30%" }
     ], String(pct)),
     stage,
-    readout: metric("Il 10% più ricco", `${decimalFormatter.format(topBand.share)}% → ${decimalFormatter.format(topBand.newShare)}%`, "la sua quota scende: le case sono la parte piccola dei suoi patrimoni")
-      + metric("La metà meno ricca", `${decimalFormatter.format(bottomBand.share)}% → ${decimalFormatter.format(bottomBand.newShare)}%`, "la sua quota sale: quel poco che ha è fatto soprattutto di case")
-      + metric("Ma la distanza cresce", `+${formatCompactMoney(gapDelta)}`, `di quanto si allargherebbe il divario in euro fra una famiglia media del 10% più ricco e una della metà meno ricca · ${wealthValueModeNote()}`),
-    boundary: "È una simulazione del portale, non un dato pubblicato: prendiamo l’ultimo anno disponibile, aumentiamo solo il valore delle abitazioni e teniamo fermo tutto il resto — niente effetti su affitti, mutui, altri prezzi o comportamenti. Il risultato ricalca quello che il Tesoro della Nuova Zelanda ha trovato simulando il suo mercato: quando le case rincarano le quote si riavvicinano un po’, perché la ricchezza di mezzo è fatta di case, ma le distanze in euro si allargano. E queste fasce non distinguono chi la casa la possiede da chi è in affitto: per chi non possiede nulla, ogni rincaro allontana il primo gradino della scala.",
-    source: `${wealthSource()} · quote simulate: calcolo del portale`
+    readout: metric("La metà meno ricca", `+${formatCompactMoney(bottomBand.gain)}`, bottomBand.relGain === null ? "per la famiglia media della fascia" : `pochi euro ma pari a +${decimalFormatter.format(bottomBand.relGain)}% del patrimonio della famiglia media: quel poco che ha è quasi tutto casa`)
+      + metric("Il 10% più ricco", `+${formatCompactMoney(topBand.gain)}`, topBand.relGain === null ? "per la famiglia media della fascia" : `molti euro ma solo +${decimalFormatter.format(topBand.relGain)}% del patrimonio della famiglia media: il grosso non è in case`)
+      + metric("Le quote", `${decimalFormatter.format(topBand.share)}% → ${decimalFormatter.format(topBand.newShare)}%`, "la fetta del totale in mano al 10% più ricco scenderebbe un po': in proporzione guadagna meno delle altre fasce"),
+    boundary: "È una simulazione del portale, non un dato pubblicato: prendiamo l'ultimo anno disponibile e aumentiamo solo il valore delle abitazioni, tenendo fermo tutto il resto (affitti, mutui, altri prezzi, comportamenti). Chi ha quasi tutto in case guadagna pochi euro ma tanto in proporzione; chi ha molto altro guadagna molti euro ma pochi punti. Per questo un rincaro allarga le distanze in euro mentre avvicina le quote: lo stesso risultato trovato dal Tesoro della Nuova Zelanda, da cui viene l'idea. E le fasce non distinguono chi la casa la possiede da chi è in affitto: per chi non possiede nulla, ogni rincaro allontana il primo gradino della scala.",
+    source: `${wealthSource()} · guadagni simulati: calcolo del portale`
   };
 }
 
@@ -3435,9 +3455,9 @@ function renderWealthLadderScene() {
       }
     }),
     readout: metric(`${selected.year}`, `${decimalFormatter.format(selected.value)}%`, `${tenure.note} con costi della casa oltre il 40% del reddito disponibile`)
-      + metric("Il divario", gapRatio === null ? "—" : `${decimalFormatter.format(gapRatio)} volte`, `quanto più spesso capita a chi è in affitto a prezzo di mercato rispetto ai proprietari senza mutuo, nel ${selected.year}`)
-      + metric("Copertura", `${first.year}–${latestPoint.year}`, "serie EU-SILC per l’Italia"),
-    boundary: "Nei costi dell’abitazione Eurostat conta affitto o interessi del mutuo, utenze e manutenzione; sopra il 40% del reddito disponibile parla di “sovraccarico”. Il legame con il resto della pagina: chi è già sul primo gradino della scala — una casa di proprietà — raramente supera quella soglia, chi è in affitto a prezzo di mercato ci finisce molte volte più spesso, e intanto non accumula il patrimonio che per le altre famiglie è fatto proprio di case. Questa scena usa Eurostat, non la Banca d’Italia: il patrimonio delle persone in affitto non si può incrociare con i decili delle altre domande di questa pagina.",
+      + metric("Il divario", gapRatio === null ? "n.d." : `${decimalFormatter.format(gapRatio)} volte`, `quanto più spesso capita a chi è in affitto a prezzo di mercato rispetto ai proprietari senza mutuo, nel ${selected.year}`)
+      + metric(`Dal ${first.year}`, `${selected.value - first.value >= 0 ? "+" : "−"}${decimalFormatter.format(Math.abs(selected.value - first.value))} punti`, `variazione della quota dal primo anno pubblicato al ${selected.year}`),
+    boundary: "Nei costi dell’abitazione Eurostat conta quanto si spende per abitare (affitto o interessi del mutuo, utenze, manutenzione), non il prezzo per comprare casa, né la parte di rata che ripaga il capitale. Le curve in discesa dicono solo questo: anno dopo anno meno persone spendono oltre il 40% del proprio reddito per abitare. Da questi dati non si legge il perché (redditi, canoni e tassi dei mutui si muovono insieme), e non significa che comprare la prima casa sia diventato più facile: il prezzo d’acquisto qui non entra. Il divario però resta: chi una casa la possiede già raramente supera la soglia, chi è in affitto a prezzo di mercato ci finisce molte volte più spesso, e intanto non accumula il patrimonio che per le altre famiglie è fatto proprio di case. Questa scena usa Eurostat, non la Banca d’Italia: il patrimonio delle persone in affitto non si può incrociare con i decili delle altre domande di questa pagina.",
     source: dataset ? `Fonte: Eurostat, EU-SILC, dati trasmessi dall’Italia tramite ISTAT · <a href="${escapeHtml(dataset.apiUrl)}" target="_blank" rel="noreferrer">apri la serie ↗</a>` : "Fonte: Eurostat, EU-SILC, dati trasmessi dall’Italia tramite ISTAT"
   };
 }
@@ -3586,8 +3606,8 @@ function familyCard(family) {
       <h3>${escapeLabel(family.title)}</h3>
       <p>${escapeLabel(family.description || "Descrizione non disponibile nei metadati.")}</p>
       <div class="dataset-facts">
-        <span><b>Periodo catalogo</b>${escapeHtml(String(period || "—"))}</span>
-        <span><b>Formato</b>${escapeHtml(family.formats.join(", ") || "—")}</span>
+        <span><b>Periodo catalogo</b>${escapeHtml(String(period || "n.d."))}</span>
+        <span><b>Formato</b>${escapeHtml(family.formats.join(", ") || "n.d.")}</span>
       </div>
       <button type="button" class="card-link" data-family-id="${escapeHtml(family.id)}">Capire questa famiglia <span aria-hidden="true">↗</span></button>
     </article>
@@ -3608,7 +3628,7 @@ function datasetCard(dataset) {
       <p>${escapeLabel(dataset.description || "Descrizione non disponibile nei metadati.")}</p>
       <div class="dataset-facts">
         <span><b>Periodo</b>${escapeHtml(String(period))}</span>
-        <span><b>Formato</b>${escapeHtml(formats.join(", ") || "—")}</span>
+        <span><b>Formato</b>${escapeHtml(formats.join(", ") || "n.d.")}</span>
       </div>
       <button type="button" class="card-link" data-dataset-id="${escapeHtml(dataset.id)}">Apri la scheda <span aria-hidden="true">↗</span></button>
     </article>
@@ -3682,7 +3702,7 @@ function openFamily(id) {
       <div><span>Pubblicazioni collegate</span><b>${numberFormatter.format(family.datasetCount)}</b></div>
       <div><span>Periodo nei titoli</span><b>${escapeHtml(period)}</b></div>
       <div><span>Contenuto <i>inferenza</i></span><b>${escapeHtml(family.contentType)}</b></div>
-      <div><span>Formati dati</span><b>${escapeHtml(family.formats.join(", ") || "—")}</b></div>
+      <div><span>Formati dati</span><b>${escapeHtml(family.formats.join(", ") || "n.d.")}</b></div>
     </div>
     <h3>Pubblicazioni più recenti</h3>
     <ul class="edition-list">${members.slice(0, 8).map(member => `

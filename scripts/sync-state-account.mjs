@@ -392,7 +392,7 @@ export function buildSnapshot({ actualRows, budgetRows, spendingRows, revenueRow
 
   return {
     source: {
-      name: "BDAP Open Data — Ragioneria Generale dello Stato",
+      name: "BDAP Open Data · Ragioneria Generale dello Stato",
       organization: "Ministero dell'Economia e delle Finanze",
       retrievedAt,
       datasets: [

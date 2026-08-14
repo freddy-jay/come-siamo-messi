@@ -275,7 +275,7 @@ export function buildSnapshot(sheets, { fileUrl = null, retrievedAt = new Date()
   const latest = series.at(-1);
   const snapshot = {
     source: {
-      label: "Banca d'Italia — Conti distributivi sulla ricchezza delle famiglie italiane (DWA)",
+      label: "Banca d'Italia · Conti distributivi sulla ricchezza delle famiglie italiane (DWA)",
       note: "Serie esterna dichiarata: non proviene da BDAP. La Banca d'Italia ripartisce la ricchezza dei conti patrimoniali nazionali per decile di ricchezza netta famigliare, integrando l'indagine campionaria europea HFCS con i totali di contabilità nazionale (metodologia concordata nel Sistema europeo di banche centrali). Statistiche classificate dalla fonte come sperimentali.",
       url: INDEX_URL,
       fileUrl,
