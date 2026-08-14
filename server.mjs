@@ -14,7 +14,9 @@ const contentTypes = {
   ".ico": "image/x-icon",
   ".js": "text/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8",
-  ".svg": "image/svg+xml"
+  ".svg": "image/svg+xml",
+  ".txt": "text/plain; charset=utf-8",
+  ".xml": "application/xml; charset=utf-8"
 };
 
 const PLAIN_TEXT = { "Content-Type": "text/plain; charset=utf-8" };
@@ -30,7 +32,10 @@ export function publicPath(urlPath) {
   } catch {
     return null; // percent-encoding malformato (es. "/%"): richiesta non servibile, non un crash
   }
-  const requested = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
+  let requested = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "").replace(/\/+$/, "");
+  // Indirizzi puliti come in produzione (Vercel, cleanUrls): "/ricchezza" serve
+  // ricchezza.html. Una directory senza estensione finisce comunque in 404, come prima.
+  if (requested && !extname(requested)) requested += ".html";
   const resolved = normalize(join(root, requested));
   return resolved.startsWith(root) ? resolved : null;
 }
@@ -81,6 +86,16 @@ function notFound(response) {
 async function respond(request, response) {
   if (request.method !== "GET" && request.method !== "HEAD") {
     response.writeHead(405, { Allow: "GET, HEAD", ...PLAIN_TEXT }).end("Metodo non consentito");
+    return;
+  }
+
+  // Come in produzione (Vercel, cleanUrls): chi arriva su "/ricchezza.html" viene
+  // rimandato una volta per tutte su "/ricchezza", con la query intatta.
+  const rawPath = (request.url ?? "/").split("?")[0];
+  if (/\.html$/i.test(rawPath)) {
+    const query = (request.url ?? "").slice(rawPath.length);
+    const clean = rawPath.replace(/index\.html$/i, "").replace(/\.html$/i, "") || "/";
+    response.writeHead(308, { Location: clean + query, ...PLAIN_TEXT }).end("Indirizzo spostato");
     return;
   }
 

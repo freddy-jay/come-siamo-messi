@@ -80,7 +80,7 @@ test("comprime quando il client lo accetta e il corpo si decomprime intatto", as
   const identity = await fetch(`${origin}/index.html`, { headers: { "Accept-Encoding": "identity" } });
   const plain = await identity.text();
 
-  const raw = await rawGet("/index.html", { "Accept-Encoding": "gzip" });
+  const raw = await rawGet("/", { "Accept-Encoding": "gzip" });
   assert.equal(raw.headers["content-encoding"], "gzip");
   assert.equal(raw.headers["content-length"], undefined, "con gzip la lunghezza non è nota in anticipo");
   assert.ok(raw.body.length < Buffer.byteLength(plain), "il corpo sul filo deve essere più corto dell'originale");
@@ -88,9 +88,25 @@ test("comprime quando il client lo accetta e il corpo si decomprime intatto", as
 });
 
 test("chi rifiuta gzip riceve il corpo in chiaro", async () => {
-  const raw = await rawGet("/index.html", { "Accept-Encoding": "gzip;q=0, identity" });
+  const raw = await rawGet("/", { "Accept-Encoding": "gzip;q=0, identity" });
   assert.equal(raw.headers["content-encoding"], undefined);
   assert.match(raw.body.toString("utf8"), /<!doctype html>/i);
+});
+
+// Indirizzi puliti come in produzione (Vercel, cleanUrls): ".html" reindirizza
+// una volta per tutte, l'indirizzo senza estensione serve la pagina.
+test("gli indirizzi .html reindirizzano alla versione pulita, che viene servita", async () => {
+  const redirected = await fetch(`${origin}/ricchezza.html?scene=conti`, { redirect: "manual" });
+  assert.equal(redirected.status, 308);
+  assert.equal(redirected.headers.get("location"), "/ricchezza?scene=conti");
+
+  const home = await fetch(`${origin}/index.html`, { redirect: "manual" });
+  assert.equal(home.status, 308);
+  assert.equal(home.headers.get("location"), "/");
+
+  const clean = await fetch(`${origin}/ricchezza`);
+  assert.equal(clean.status, 200);
+  assert.match(clean.headers.get("content-type"), /text\/html/);
 });
 
 test("gzip e identità non condividono lo stesso ETag", async () => {

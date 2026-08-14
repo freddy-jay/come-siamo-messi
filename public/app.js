@@ -48,10 +48,10 @@ const state = {
 // etichetta od ordine si cambia in un posto solo, qui.
 const NAV_LINKS = [
   { href: "/#conti", label: "I conti" },
-  { href: "/le-mie-tasse.html", label: "Le mie tasse" },
-  { href: "/pensioni.html", label: "Pensioni" },
-  { href: "/debito-pubblico.html", label: "Debito pubblico" },
-  { href: "/ricchezza.html", label: "Ricchezza" }
+  { href: "/le-mie-tasse", label: "Le mie tasse" },
+  { href: "/pensioni", label: "Pensioni" },
+  { href: "/debito-pubblico", label: "Debito pubblico" },
+  { href: "/ricchezza", label: "Ricchezza" }
 ];
 
 const NAV_SOURCES = {
@@ -64,7 +64,7 @@ function renderSiteHeader() {
   const header = document.querySelector(".site-header[data-source]");
   if (!header) return;
   const source = NAV_SOURCES[header.dataset.source] ?? NAV_SOURCES.mef;
-  const path = window.location.pathname.replace(/\/index\.html$/, "/");
+  const path = window.location.pathname.replace(/\/index\.html$/, "/").replace(/\.html$/, "");
   const isHome = path === "/";
   header.innerHTML = `
     <a class="brand" href="${isHome ? "#top" : "/"}" aria-label="${isHome ? "Come siamo messi, torna all’inizio" : "Come siamo messi, torna alla home"}">
@@ -95,9 +95,9 @@ function renderSiteFooter() {
       : `<a href="${NAV_SOURCES.mef.href}" target="_blank" rel="noreferrer">API ufficiali BDAP ↗</a>`;
   footer.insertAdjacentHTML("afterbegin", `<a class="brand footer-brand" href="/"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>`);
   footer.insertAdjacentHTML("beforeend", `
-      <a href="/catalogo.html">Catalogo dei dati</a>
-      <a href="/catalogo.html#atlante">Atlante dei sistemi</a>
-      <a href="/catalogo.html#copertura">Quali domande reggono i dati</a>
+      <a href="/catalogo">Catalogo dei dati</a>
+      <a href="/catalogo#atlante">Atlante dei sistemi</a>
+      <a href="/catalogo#copertura">Quali domande reggono i dati</a>
       ${sourceLink}`);
 }
 
@@ -746,7 +746,7 @@ function renderAccountDetail(id) {
     <p>${escapeLabel(config.description)}</p>
     <div class="detail-change"><span>Serie disponibile dal ${firstRow.year}${state.valueMode === "real" ? " · rivalutato a oggi" : ""}</span><b>${hasValue ? `${escapeHtml(formatBillions(longChange, { signed: true }))} · ${escapeHtml(formatPercent(longChangePercent))}` : `Nessun dato per il ${row.year}`}</b></div>
     ${source ? `<a href="${escapeHtml(source.apiUrl)}" target="_blank" rel="noreferrer">Apri i dati MEF ↗</a>` : ""}
-    ${/debito/i.test(config.label) ? `<p class="detail-next"><a href="/debito-pubblico.html">Questo è il costo di un anno solo. Quanto debito abbiamo in tutto? →</a></p>` : ""}
+    ${/debito/i.test(config.label) ? `<p class="detail-next"><a href="/debito-pubblico">Questo è il costo di un anno solo. Quanto debito abbiamo in tutto? →</a></p>` : ""}
   `;
   elements.detailClose.textContent = state.accountChild ? "←" : "×";
   elements.detailClose.setAttribute("aria-label", state.accountChild ? "Torna al livello precedente" : "Chiudi approfondimento");
@@ -1095,7 +1095,7 @@ function renderTaxReceipt() {
         <article>
           <span>Interessi sul debito</span>
           <h4>${escapeHtml(euroFormatter.format(userInterest))} non comprano niente</h4>
-          <p>Lo Stato paga ${escapeHtml(formatBillions(interest))} l’anno di interessi sul debito: circa ${escapeHtml(numberFormatter.format(Math.round(interest / secondsPerYear)))} € al secondo. Questa parte della tua quota non paga strade, scuole o stipendi: salda i prestiti già fatti. <a href="/debito-pubblico.html">Quanto debito abbiamo in tutto, e chi lo possiede →</a></p>
+          <p>Lo Stato paga ${escapeHtml(formatBillions(interest))} l’anno di interessi sul debito: circa ${escapeHtml(numberFormatter.format(Math.round(interest / secondsPerYear)))} € al secondo. Questa parte della tua quota non paga strade, scuole o stipendi: salda i prestiti già fatti. <a href="/debito-pubblico">Quanto debito abbiamo in tutto, e chi lo possiede →</a></p>
         </article>
         <article>
           <span>Velocità della spesa</span>
@@ -1143,7 +1143,7 @@ function renderTaxReceipt() {
         </div>
       </div>
       ${employerShare > amount ? `<p class="tax-contrib-punch">Messi uno accanto all’altro: il tuo datore di lavoro versa per la tua pensione ${escapeHtml(euroFormatter.format(employerShare))} l’anno, più dei ${escapeHtml(euroFormatter.format(amount))} che tu paghi di IRPEF. È un costo del tuo lavoro che in busta paga non vedi.</p>` : ""}
-      <p class="tax-contrib-note">Stima per il lavoro dipendente su ${escapeHtml(euroFormatter.format(income))} di reddito; artigiani, commercianti e autonomi hanno aliquote diverse. <a href="/pensioni.html">Come funziona il sistema pensionistico →</a></p>
+      <p class="tax-contrib-note">Stima per il lavoro dipendente su ${escapeHtml(euroFormatter.format(income))} di reddito; artigiani, commercianti e autonomi hanno aliquote diverse. <a href="/pensioni">Come funziona il sistema pensionistico →</a></p>
     ` : "";
   }
 }

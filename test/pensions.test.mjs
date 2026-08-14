@@ -126,7 +126,7 @@ test("la pagina delle pensioni cita Eurostat, non solo BDAP", async () => {
   const html = await readFile(new URL("../public/pensioni.html", import.meta.url), "utf8");
   const externalUrls = (html.match(/https:\/\/[^\s"']+/g) ?? []).map(value => new URL(value).hostname);
   for (const hostname of externalUrls) {
-    assert.match(hostname, /(^|\.)(rgs\.mef\.gov\.it|ec\.europa\.eu)$/, `fonte non dichiarata: ${hostname}`);
+    assert.match(hostname, /(^|\.)(rgs\.mef\.gov\.it|ec\.europa\.eu|comesiamomessi\.it)$/, `fonte non dichiarata: ${hostname}`);
   }
   // Il collegamento alla fonte arriva dal componente header/footer condiviso,
   // pilotato dal placeholder: la pagina deve dichiararsi "eurostat".

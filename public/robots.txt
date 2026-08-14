@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /analisi
+
+Sitemap: https://www.comesiamomessi.it/sitemap.xml

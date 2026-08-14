@@ -71,7 +71,8 @@ test("il client non carica dati o asset da servizi esterni", async () => {
     const html = await readFile(new URL(`../public/${page}`, import.meta.url), "utf8");
     const externalUrls = html.match(/https:\/\/[^\s\"']+/g) ?? [];
     for (const value of externalUrls) {
-      assert.match(new URL(value).hostname, /(^|\.)rgs\.mef\.gov\.it$/, `${page}: ${value}`);
+      // schema.org è l'identificatore del vocabolario JSON-LD, non un asset caricato.
+      assert.match(new URL(value).hostname, /(^|\.)(rgs\.mef\.gov\.it|comesiamomessi\.it|schema\.org)$/, `${page}: ${value}`);
     }
     // Il collegamento alla fonte ufficiale arriva dal componente condiviso (data-source).
     assert.match(html, /class="site-header" data-source="mef"/, `${page} deve dichiarare la fonte MEF`);

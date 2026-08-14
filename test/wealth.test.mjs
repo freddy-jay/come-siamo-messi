@@ -94,12 +94,14 @@ test("la pagina della ricchezza espone la card di collocamento, il mazzo e il pa
 });
 
 // Il vincolo è che il browser non carichi nulla da terzi: gli asset devono restare locali.
-// Le citazioni invece devono poter puntare alla fonte reale — qui la Banca d'Italia.
+// Le citazioni invece devono poter puntare alla fonte reale (qui la Banca d'Italia), e il
+// canonical punta per forza all'indirizzo pubblico del sito stesso.
 test("il client non carica asset da servizi esterni sulla pagina della ricchezza", async () => {
   const html = await readFile(new URL("../public/ricchezza.html", import.meta.url), "utf8");
   const loaded = [...html.matchAll(/<(?:link|script|img|iframe)[^>]*?(?:src|href)="([^"]+)"/g)].map(match => match[1]);
   for (const value of loaded) {
-    assert.ok(value.startsWith("/") || value.startsWith("data:"), `asset non locale: ${value}`);
+    const local = value.startsWith("/") || value.startsWith("data:") || value.startsWith("https://www.comesiamomessi.it/");
+    assert.ok(local, `asset non locale: ${value}`);
   }
 });
 
@@ -107,7 +109,7 @@ test("la pagina della ricchezza cita la Banca d'Italia, non solo BDAP", async ()
   const html = await readFile(new URL("../public/ricchezza.html", import.meta.url), "utf8");
   const externalUrls = (html.match(/https:\/\/[^\s"']+/g) ?? []).map(value => new URL(value).hostname);
   for (const hostname of externalUrls) {
-    assert.match(hostname, /(^|\.)(rgs\.mef\.gov\.it|ec\.europa\.eu|bancaditalia\.it)$/, `fonte non dichiarata: ${hostname}`);
+    assert.match(hostname, /(^|\.)(rgs\.mef\.gov\.it|ec\.europa\.eu|bancaditalia\.it|comesiamomessi\.it)$/, `fonte non dichiarata: ${hostname}`);
   }
   assert.match(html, /class="site-header" data-source="bancaditalia"/);
   assert.match(html, /Banca d’Italia/, "la Banca d'Italia va nominata nel testo, non solo nei link");

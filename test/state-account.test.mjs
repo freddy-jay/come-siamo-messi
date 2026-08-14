@@ -71,11 +71,11 @@ test("l'header è un componente unico e il menu porta alle pagine pubblicate", a
     assert.match(html, /<header class="site-header" data-source="(mef|eurostat|bancaditalia)"><\/header>/, `${page} deve usare il placeholder dell'header`);
   }
   const app = await readFile(new URL("../public/app.js", import.meta.url), "utf8");
-  for (const target of ["/le-mie-tasse.html", "/pensioni.html", "/debito-pubblico.html", "/ricchezza.html"]) {
+  for (const target of ["/le-mie-tasse", "/pensioni", "/debito-pubblico", "/ricchezza"]) {
     assert.ok(app.includes(`"${target}"`), `NAV_LINKS deve includere ${target}`);
   }
-  assert.ok(app.includes('href="/catalogo.html"'), "il footer condiviso deve linkare il catalogo");
-  assert.doesNotMatch(app, /NAV_LINKS[^;]*analisi\.html/s, "il menu non deve linkare Analisi finché non è pubblicata");
+  assert.ok(app.includes('href="/catalogo"'), "il footer condiviso deve linkare il catalogo");
+  assert.doesNotMatch(app, /NAV_LINKS[^;]*\/analisi/s, "il menu non deve linkare Analisi finché non è pubblicata");
 });
 
 // Catalogo e atlante vivono in una pagina dedicata: la home non deve più contenerli
@@ -107,7 +107,7 @@ test("la pagina delle tasse espone lo scontrino e le sue avvertenze", async () =
 test("nessuna pagina pubblicata rimanda ad Analisi o alla sezione Argomenti", async () => {
   for (const page of ["index.html", "pensioni.html", "debito-pubblico.html", "ricchezza.html", "le-mie-tasse.html", "catalogo.html"]) {
     const html = await readFile(new URL(`../public/${page}`, import.meta.url), "utf8");
-    assert.doesNotMatch(html, /href="[^"]*analisi\.html/, `${page} non deve linkare Analisi`);
+    assert.doesNotMatch(html, /href="[^"]*\/analisi(\.html)?"/, `${page} non deve linkare Analisi`);
     assert.doesNotMatch(html, /href="[^"]*#temi"/, `${page} non deve linkare la sezione Argomenti`);
     assert.doesNotMatch(html, /id="temi"/, `${page} non deve contenere la sezione Argomenti`);
   }
