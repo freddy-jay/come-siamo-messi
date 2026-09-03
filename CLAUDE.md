@@ -58,6 +58,12 @@ Nominal vs. inflation-adjusted values are a global toggle: `scaleAmounts`/`scale
 
 `server.mjs` is a minimal static file server (no routing framework): serves `public/`, resolves paths safely (rejects traversal outside `root`), sets `Cache-Control: no-cache` for `.json`/`.html` and `max-age=300` for other static assets.
 
+## Versione inglese (i18n)
+
+The site ships in Italian (source) and English. **Italian is the source text and the translation key**: in `public/app.js` every reader-facing string is written as ``t`Testo italiano con ${valore}` ``; `t` turns it into the key `"Testo italiano con {0}"`, looks it up in `public/i18n/en.js` (loaded only when `<html lang="en">`) and re-inserts the values, so English can reorder them. In Italian `t` is the identity. Internal links go through `localHref("/pensioni")` (`/en/pensioni` in English). Static pages have an English clone under `public/en/` (same ids, classes and data attributes; `lang="en"`, canonical and `hreflang` both ways; the EN home is `/en`, no trailing slash, because `vercel.json` has `trailingSlash: false`). The IT/EN toggle is rendered by `renderSiteHeader`.
+
+Rules enforced by `test/i18n.test.mjs`: every ``t`…` `` key in `app.js` has an entry in `en.js` with the same `{n}` placeholders, `en.js` has no stale keys, only the tagged form is used (`t("…")` would escape the extractor), and every EN page mirrors the ids of its IT page. When you add or change copy in `app.js`: wrap it in ``t`…` ``, then run `node scripts/i18n-keys.mjs --missing` and add the English to `en.js`. When you change a static page, mirror the change in `public/en/`.
+
 ## Working in this repo
 
 - Any new claim rendered in the UI must be traceable to either a BDAP dataset (validated via the `rgs.mef.gov.it` host check) or one of the two declared external sources (ISTAT inflation, Eurostat households) — never mix inferred/derived numbers into the UI without labeling them as such.

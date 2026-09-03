@@ -1,3 +1,4 @@
+import { existsSync, statSync } from "node:fs";
 import { open } from "node:fs/promises";
 import { createServer } from "node:http";
 import { extname, join, normalize } from "node:path";
@@ -34,8 +35,13 @@ export function publicPath(urlPath) {
   }
   let requested = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "").replace(/\/+$/, "");
   // Indirizzi puliti come in produzione (Vercel, cleanUrls): "/ricchezza" serve
-  // ricchezza.html. Una directory senza estensione finisce comunque in 404, come prima.
-  if (requested && !extname(requested)) requested += ".html";
+  // ricchezza.html e "/en" (una cartella) serve en/index.html.
+  if (requested && !extname(requested)) {
+    const directory = normalize(join(root, requested));
+    requested = directory.startsWith(root) && existsSync(directory) && statSync(directory).isDirectory()
+      ? join(requested, "index.html")
+      : `${requested}.html`;
+  }
   const resolved = normalize(join(root, requested));
   return resolved.startsWith(root) ? resolved : null;
 }

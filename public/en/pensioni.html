@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Pensions in Italy: spending, funding, beneficiaries and demographics, using Eurostat data transmitted through ISTAT (the national statistics institute).">
+    <link rel="canonical" href="https://www.comesiamomessi.it/en/pensioni">
+    <link rel="alternate" hreflang="it" href="https://www.comesiamomessi.it/pensioni">
+    <link rel="alternate" hreflang="en" href="https://www.comesiamomessi.it/en/pensioni">
+    <link rel="alternate" hreflang="x-default" href="https://www.comesiamomessi.it/pensioni">
+    <meta property="og:site_name" content="Come siamo messi?">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Pensions · Come siamo messi?">
+    <meta property="og:description" content="Pensions in Italy: spending, funding, beneficiaries and demographics, using Eurostat data transmitted through ISTAT (the national statistics institute).">
+    <meta property="og:url" content="https://www.comesiamomessi.it/en/pensioni">
+    <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="627">
+    <meta property="og:image:alt" content="Come siamo messi? Follow the public money: the State account with official data from MEF (Italy’s Ministry of Economy and Finance)">
+    <meta name="twitter:card" content="summary_large_image">
+    <title>Pensions · Come siamo messi?</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23164f36'/%3E%3Crect x='7' y='17' width='4' height='9' rx='1.5' fill='%2300a550'/%3E%3Crect x='14' y='11' width='4' height='15' rx='1.5' fill='%23f4f5f0'/%3E%3Crect x='21' y='6' width='4' height='20' rx='1.5' fill='%23e03a44'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="/styles.css?v=104">
+    <script defer src="/vendor/echarts.min.js?v=104"></script>
+    <script type="module" src="/app.js?v=104"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#contenuto">Skip to content</a>
+    <header class="site-header" data-source="eurostat"></header>
+
+    <main id="contenuto">
+      <section class="analysis-section" id="pensioni">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow"><span></span> One topic, four questions</p>
+            <h2>Pensions:<br>spending, funding, people.</h2>
+          </div>
+          <p>The State budget shows only part of pension spending. Here we use Eurostat data (transmitted by Italy via ISTAT) to look at the whole system: how much it costs, who pays for it, who receives a pension, and how many people are approaching retirement age.</p>
+        </div>
+
+        <div class="analysis-toolbar">
+          <span>Read the values</span>
+          <div class="view-switch value-switch" id="value-mode-switch" role="group" aria-label="Adjust the values for inflation">
+            <button type="button" class="active" data-value-mode="nominal" aria-pressed="true">As published</button>
+            <button type="button" data-value-mode="real" aria-pressed="false">In today’s euros</button>
+          </div>
+        </div>
+        <p class="value-switch-note">“As published” means the figures exactly as the source recorded them at the time. “In today’s euros” means the same figures converted into today’s euros using the ISTAT price index, so distant years can be compared.</p>
+
+        <div class="analysis-pair">
+          <article class="analysis-card" aria-labelledby="pension-title">
+            <p class="analysis-number">Pension policy</p>
+            <h3 id="pension-title">How much do pensions weigh on the State budget?</h3>
+            <div class="analysis-card-value" id="pension-value"></div>
+            <div class="chart-toolbar">
+              <p class="analysis-play-hint"><span aria-hidden="true">↔</span> Tap a year to select it · drag from one year to another to compare them</p>
+              <div class="chart-units" id="pension-units"></div>
+            </div>
+            <div id="pension-chart" class="analysis-play-chart analysis-echart" role="img" aria-label="Pension policy spending over time"></div>
+            <p class="visually-hidden" id="pension-summary"></p>
+            <p class="analysis-boundary">This chart measures only the “Pension policy” line item in the State budget, not the cost of the whole pension system: for that, see the cards below.</p>
+          </article>
+        </div>
+
+        <div class="analysis-explorer" id="pensioni-esplora">
+          <div class="explorer-intro">
+            <div>
+              <p class="eyebrow"><span></span> Your turn</p>
+              <h3>One question at a time.</h3>
+            </div>
+            <p>Choose a question: the chart and the numbers below change to answer it.</p>
+          </div>
+          <div class="question-deck" id="pensions-deck" role="tablist" aria-label="Questions about pensions"></div>
+          <article class="analysis-playground" id="pensions-playground" aria-live="polite">
+            <header class="playground-head">
+              <div><p class="analysis-number" id="pensions-playground-number"></p><h3 id="pensions-playground-title"></h3><p id="pensions-playground-lead"></p></div>
+              <div class="playground-controls" id="pensions-playground-controls"></div>
+            </header>
+            <div class="playground-stage" id="pensions-playground-stage"></div>
+            <div class="playground-readout" id="pensions-playground-readout"></div>
+            <footer class="playground-foot"><p id="pensions-playground-boundary"></p><p id="pensions-playground-source"></p></footer>
+          </article>
+        </div>
+        <p class="next-chapter"><a href="/en/debito-pubblico">Continue: how much debt we have, who holds it, and how much it costs us each year →</a></p>
+      </section>
+    </main>
+
+    <footer data-footer>
+      <p>Pension spending, funding and beneficiaries come from Eurostat, data transmitted by Italy through ISTAT; the card on the “Pension policy” mission comes from the State budget published by BDAP (the MEF open-data portal).</p>
+    </footer>
+    <div class="toast" id="error-toast" role="alert" hidden>We couldn’t load the pension data.</div>
+  </body>
+</html>

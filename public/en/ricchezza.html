@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="How wealthy are Italian households? Net wealth, the breakdown by decile, current accounts and deposits, from Banca d’Italia’s distributional wealth accounts. Find out where you stand.">
+    <link rel="canonical" href="https://www.comesiamomessi.it/en/ricchezza">
+    <link rel="alternate" hreflang="it" href="https://www.comesiamomessi.it/ricchezza">
+    <link rel="alternate" hreflang="en" href="https://www.comesiamomessi.it/en/ricchezza">
+    <link rel="alternate" hreflang="x-default" href="https://www.comesiamomessi.it/ricchezza">
+    <meta property="og:site_name" content="Come siamo messi?">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Wealth · Come siamo messi?">
+    <meta property="og:description" content="How wealthy are Italian households? Net wealth, the breakdown by decile, current accounts and deposits, from Banca d’Italia’s distributional wealth accounts. Find out where you stand.">
+    <meta property="og:url" content="https://www.comesiamomessi.it/en/ricchezza">
+    <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="627">
+    <meta property="og:image:alt" content="Come siamo messi? Follow the public money: the State account, with official MEF data">
+    <meta name="twitter:card" content="summary_large_image">
+    <title>Wealth · Come siamo messi?</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23164f36'/%3E%3Crect x='7' y='17' width='4' height='9' rx='1.5' fill='%2300a550'/%3E%3Crect x='14' y='11' width='4' height='15' rx='1.5' fill='%23f4f5f0'/%3E%3Crect x='21' y='6' width='4' height='20' rx='1.5' fill='%23e03a44'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="/styles.css?v=104">
+    <script defer src="/vendor/echarts.min.js?v=104"></script>
+    <script type="module" src="/app.js?v=104"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#contenuto">Skip to content</a>
+    <header class="site-header" data-source="bancaditalia"></header>
+
+    <main id="contenuto">
+      <section class="analysis-section" id="ricchezza">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow"><span></span> Households' wealth, measured by Banca d’Italia</p>
+            <h2>Household wealth:<br>how much, whose, and what it’s made of.</h2>
+          </div>
+          <p>Homes, current accounts, securities, businesses, debts: Banca d’Italia adds it all up and shares it out across households, from the least wealthy to the wealthiest. Here you can see how much wealth there is, how it’s divided, and where you stand.</p>
+        </div>
+
+        <div class="analysis-pair">
+          <article class="analysis-card analysis-card-dark" aria-labelledby="wealth-locator-title">
+            <p class="analysis-number">Where do you stand?</p>
+            <h3 id="wealth-locator-title">How many households are richer than yours?</h3>
+            <div class="wealth-locator">
+              <form class="tax-inputs" id="wealth-form">
+                <label for="wealth-amount">
+                  <span>Your household’s net wealth</span>
+                  <div class="tax-input-field"><input type="number" id="wealth-amount" min="0" max="1000000000" step="1000" inputmode="numeric"><b>€</b></div>
+                </label>
+                <p class="tax-field-note wealth-field-note">This includes everything the household owns (home at market value, accounts, securities, businesses) minus mortgages and other debts.</p>
+                <button type="button" class="tax-average" id="wealth-median"></button>
+              </form>
+              <div class="wealth-placement" id="wealth-placement" aria-live="polite"></div>
+            </div>
+            <p class="analysis-boundary" id="wealth-locator-boundary"></p>
+          </article>
+        </div>
+
+        <div class="analysis-toolbar">
+          <span>Read the values</span>
+          <div class="view-switch value-switch" id="value-mode-switch" role="group" aria-label="Adjust the values for inflation">
+            <button type="button" class="active" data-value-mode="nominal" aria-pressed="true">As published</button>
+            <button type="button" data-value-mode="real" aria-pressed="false">In today’s euros</button>
+          </div>
+        </div>
+        <p class="value-switch-note">"As published" means the figures exactly as the source recorded them at the time. "In today’s euros" means the same figures converted into today’s euros using the price index published by ISTAT (the national statistics institute), so you can compare distant years.</p>
+
+        <div class="analysis-explorer" id="ricchezza-esplora">
+          <div class="explorer-intro">
+            <div>
+              <p class="eyebrow"><span></span> Your turn</p>
+              <h3>One question at a time.</h3>
+            </div>
+            <p>Choose a question: the chart and numbers below change to answer it.</p>
+          </div>
+          <div class="question-deck" id="wealth-deck" role="tablist" aria-label="Questions about household wealth"></div>
+          <article class="analysis-playground" id="wealth-playground" aria-live="polite">
+            <header class="playground-head">
+              <div><p class="analysis-number" id="wealth-playground-number"></p><h3 id="wealth-playground-title"></h3><p id="wealth-playground-lead"></p></div>
+              <div class="playground-controls" id="wealth-playground-controls"></div>
+            </header>
+            <div class="playground-stage" id="wealth-playground-stage"></div>
+            <div class="playground-readout" id="wealth-playground-readout"></div>
+            <footer class="playground-foot"><p id="wealth-playground-boundary"></p><p id="wealth-playground-source"></p></footer>
+          </article>
+        </div>
+        <p class="next-chapter"><a href="/en/debito-pubblico">Next: and how big is the public debt? →</a></p>
+      </section>
+    </main>
+
+    <footer data-footer>
+      <p>Net wealth, the breakdown by decile, thresholds and deposits come from the Distributional Wealth Accounts published by Banca d’Italia (experimental statistics); the scene on housing costs uses Eurostat (EU-SILC) and states so. The estimated ranking position, the distance between groups and the simulation of rising house prices are calculations made by the portal, and stated as such.</p>
+    </footer>
+    <div class="toast" id="error-toast" role="alert" hidden>It was not possible to load the data on household wealth.</div>
+  </body>
+</html>

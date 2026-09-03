@@ -151,3 +151,14 @@ test("una directory o un file assente danno 404, non un crash", async () => {
   assert.equal((await fetch(`${origin}/manca.html`)).status, 404);
   assert.equal((await fetch(`${origin}/index.html`)).status, 200);
 });
+
+test("una cartella come /en serve il suo index.html, con o senza barra finale", async () => {
+  for (const path of ["/en", "/en/"]) {
+    const response = await fetch(`${origin}${path}`);
+    assert.equal(response.status, 200, path);
+    assert.match(await response.text(), /<html lang="en">/, `${path} deve servire public/en/index.html`);
+  }
+  const page = await fetch(`${origin}/en/pensioni`);
+  assert.equal(page.status, 200);
+  assert.match(await page.text(), /<html lang="en">/);
+});

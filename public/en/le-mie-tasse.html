@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Where do my taxes go? Estimate your IRPEF and see how it splits across the State’s spending items, using data from the MEF’s final accounts (the Rendiconto).">
+    <link rel="canonical" href="https://www.comesiamomessi.it/en/le-mie-tasse">
+    <link rel="alternate" hreflang="it" href="https://www.comesiamomessi.it/le-mie-tasse">
+    <link rel="alternate" hreflang="en" href="https://www.comesiamomessi.it/en/le-mie-tasse">
+    <link rel="alternate" hreflang="x-default" href="https://www.comesiamomessi.it/le-mie-tasse">
+    <meta property="og:site_name" content="Come siamo messi?">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="My taxes · Come siamo messi?">
+    <meta property="og:description" content="Where do my taxes go? Estimate your IRPEF and see how it splits across the State’s spending items, using data from the MEF’s final accounts (the Rendiconto).">
+    <meta property="og:url" content="https://www.comesiamomessi.it/en/le-mie-tasse">
+    <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="627">
+    <meta property="og:image:alt" content="Come siamo messi? Follow the public money: the State account, with official MEF data">
+    <meta name="twitter:card" content="summary_large_image">
+    <title>My taxes · Come siamo messi?</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23164f36'/%3E%3Crect x='7' y='17' width='4' height='9' rx='1.5' fill='%2300a550'/%3E%3Crect x='14' y='11' width='4' height='15' rx='1.5' fill='%23f4f5f0'/%3E%3Crect x='21' y='6' width='4' height='20' rx='1.5' fill='%23e03a44'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="/styles.css?v=104">
+    <script type="module" src="/app.js?v=104"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#contenuto">Skip to content</a>
+    <header class="site-header" data-source="mef"></header>
+
+    <main id="contenuto">
+      <section class="taxes-section" id="mie-tasse">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow"><span></span> Your contribution</p>
+            <h2>Where do<br>my taxes go?</h2>
+          </div>
+          <p>Enter your income: we estimate the IRPEF (personal income tax) you pay in a year and split it across the State’s spending items, in the same proportions as the final accounts (the Rendiconto). Your tax receipt, item by item.</p>
+        </div>
+        <div class="tax-receipt-layout">
+          <form class="tax-inputs" id="tax-form">
+            <label for="tax-income">
+              <span>Annual taxable income</span>
+              <div class="tax-input-field"><input type="number" id="tax-income" min="0" max="10000000" step="500" value="30000" inputmode="numeric"><b>€</b></div>
+            </label>
+            <p class="tax-field-note">We start from €30,000 as an example. Enter your taxable income, or use the button below for the average income declared in Italy.</p>
+            <button type="button" class="tax-average" id="tax-average">Use an average income (€23,000)</button>
+            <label for="tax-amount">
+              <span>Estimated IRPEF: you can adjust it</span>
+              <div class="tax-input-field"><input type="number" id="tax-amount" min="0" max="10000000" step="50" inputmode="numeric"><b>€</b></div>
+            </label>
+            <p class="tax-inputs-note" id="tax-note"></p>
+          </form>
+          <div class="tax-receipt" id="tax-receipt" aria-live="polite"></div>
+          <!-- Fuori dal form: su mobile la colonna diventa una sola e i contributi devono
+               restare *dopo* lo scontrino, altrimenti il loro "qui sopra" indica il nulla. -->
+          <div class="tax-contrib" id="tax-contrib"></div>
+        </div>
+        <div class="tax-facts" id="tax-facts"></div>
+        <p class="tax-boundary" id="tax-boundary"></p>
+      </section>
+    </main>
+
+    <footer data-footer>
+      <p>The spending proportions come from the State’s final accounts (the Rendiconto) published by BDAP (the MEF open-data portal); the IRPEF and social-contributions estimates are calculations made by the portal, and stated as such.</p>
+    </footer>
+    <div class="toast" id="error-toast" role="alert" hidden>It was not possible to load the final accounts (Rendiconto) data.</div>
+  </body>
+</html>
