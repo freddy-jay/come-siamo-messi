@@ -561,7 +561,14 @@ function renderSankey() {
   if (!window.echarts || !container) return;
   const chart = window.echarts.getInstanceByDom(container) ?? window.echarts.init(container, null, { renderer: "svg" });
   // L'altezza cresce con le corsie del drill-down, così le etichette non si accavallano.
-  container.style.height = `${Math.max(compact ? 400 : 500, maximumItems * (compact ? 36 : 44) + 130)}px`;
+  const containerHeight = Math.max(compact ? 400 : 500, maximumItems * (compact ? 40 : 48) + 130);
+  container.style.height = `${containerHeight}px`;
+  // Una voce piccolissima diventerebbe una striscia di pochi pixel con l'etichetta sopra
+  // quella accanto: nel layout ogni voce vale almeno quanto serve a un'altezza leggibile.
+  // Etichette e tooltip mostrano sempre il valore vero (_meta.value), non quello del layout.
+  const usableHeight = containerHeight - 30 - (compact ? 10 : 16) * Math.max(0, maximumItems - 1);
+  const layoutFloor = total * (compact ? 28 : 34) / usableHeight;
+  const layoutValue = item => Math.max(item.value, layoutFloor, 1);
   container.setAttribute("aria-label", t`Flusso dalle entrate alle spese dello Stato nel ${selected.year}`);
   chart.resize();
   const nodeLabel = side => ({
@@ -584,8 +591,11 @@ function renderSankey() {
       name: "centro",
       itemStyle: { color: "#0b3524" },
       label: {
+        // Il nodo centrale è largo pochi pixel: la scritta sta in una scatola verde tutta sua,
+        // così resta leggibile anche sopra i flussi chiari.
         position: "inside", color: "#ffffff", fontWeight: 800,
         fontSize: compact ? 11 : 15, lineHeight: compact ? 14 : 20,
+        backgroundColor: "#0b3524", padding: compact ? [6, 8] : [10, 14], borderRadius: 12,
         formatter: () => `${t`Conto\ndello Stato`}\n{value|${formatBillions(total)}}`,
         rich: { value: { color: "#c9f06a", fontSize: compact ? 9 : 12, fontWeight: 800 } }
       },
@@ -594,8 +604,8 @@ function renderSankey() {
     ...destinationItems.map((item, position) => ({ name: `d${position}`, itemStyle: { color: item.color, ...selectedBorder(item) }, label: nodeLabel("destination"), _meta: item }))
   ];
   const links = [
-    ...sourceItems.map((item, position) => ({ source: `s${position}`, target: "centro", value: Math.max(item.value, 1), lineStyle: { color: item.color, opacity: 0.42 }, _meta: item })),
-    ...destinationItems.map((item, position) => ({ source: "centro", target: `d${position}`, value: Math.max(item.value, 1), lineStyle: { color: item.color, opacity: 0.42 }, _meta: item }))
+    ...sourceItems.map((item, position) => ({ source: `s${position}`, target: "centro", value: layoutValue(item), lineStyle: { color: item.color, opacity: 0.42 }, _meta: item })),
+    ...destinationItems.map((item, position) => ({ source: "centro", target: `d${position}`, value: layoutValue(item), lineStyle: { color: item.color, opacity: 0.42 }, _meta: item }))
   ];
   const columnTitle = (text, align) => ({
     type: "text",
