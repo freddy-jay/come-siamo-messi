@@ -646,8 +646,8 @@ function renderSankey() {
 
   const previousValues = previous?.actual;
   const kpis = [
-    { label: t`Entrano`, value: values.finalRevenue, previous: previousValues?.finalRevenue },
-    { label: t`Escono`, value: values.finalSpending, previous: previousValues?.finalSpending },
+    { label: t`Entrate previste`, value: values.finalRevenue, previous: previousValues?.finalRevenue },
+    { label: t`Spese autorizzate`, value: values.finalSpending, previous: previousValues?.finalSpending },
     { label: financingGap ? t`Da finanziare` : t`Avanzo`, value: financingGap || surplus, previous: previousValues ? Math.abs(previousValues.netBalance) : null, tone: financingGap ? "negative" : "positive" }
   ];
   elements.accountKpis.innerHTML = kpis.map(item => {
@@ -903,8 +903,8 @@ function renderHistory() {
   const yearDeltaText = yearDelta === null ? t`n.d.` : escapeHtml(formatBillions(yearDelta, { signed: true }));
   const yearCompareNote = previous ? formatPercent(changePercent(row.actual[measure.id], previous.actual[measure.id])) : t`nessun confronto`;
   const budgetDeltaText = budgetDelta === null ? t`n.d.` : escapeHtml(formatBillions(budgetDelta, { signed: true }));
-  const budgetNote = budgetDelta === null ? t`dato non disponibile` : Math.abs(budgetDelta) < 50_000_000 ? t`il risultato ha centrato la previsione della legge di bilancio` : t`risultato meno previsione`;
-  const publishedNote = state.valueMode === "real" ? t`in euro ${state.inflationBaseYear}` : t`dato pubblicato`;
+  const budgetNote = budgetDelta === null ? t`dato non disponibile` : Math.abs(budgetDelta) < 50_000_000 ? t`la previsione definitiva coincide con la legge di bilancio` : t`previsione definitiva meno legge di bilancio`;
+  const publishedNote = state.valueMode === "real" ? t`in euro ${state.inflationBaseYear}` : t`previsione definitiva`;
   elements.historyComparison.innerHTML = `
     <div><span>${t`${row.year}, rendiconto`}</span><b>${escapeHtml(formatBillions(row.actual[measure.id]))}</b><small>${publishedNote}</small></div>
     <div><span>${t`Rispetto al ${previousYearLabel}`}</span><b>${yearDeltaText}</b><small>${yearCompareNote}</small></div>
@@ -1130,7 +1130,7 @@ function renderTaxReceipt() {
       <p>${t`La spesa pubblica fatta a tuo nome · rendiconto ${row.year}`}</p>
       <b>${euroFormatter.format(spendShare)}</b>
       <small>${borrowed > 0
-        ? t`la tua IRPEF (${euroFormatter.format(amount)}) più ${euroFormatter.format(borrowed)} presi in prestito: lo Stato ha speso ${formatBillions(row.actual.finalSpending)} incassandone ${formatBillions(row.actual.finalRevenue)}`
+        ? t`la tua IRPEF (${euroFormatter.format(amount)}) più ${euroFormatter.format(borrowed)} presi in prestito: il bilancio autorizzava ${formatBillions(row.actual.finalSpending)} di spese a fronte di ${formatBillions(row.actual.finalRevenue)} di entrate previste`
         : t`la tua IRPEF, divisa come la spesa dello Stato`} · ${t`tocca una voce per capire che cosa contiene`}</small>
     </header>
     <ul>${lines.map(item => {
@@ -1707,8 +1707,8 @@ function renderPensionAnalysis(row) {
     }
   });
   elements.pensionSummary.textContent = view.isShare
-    ? t`Politiche previdenziali: ${view.formatValue(share)} delle spese finali nel ${row.year}, pari a ${formatBillions(value)}${firstRow ? t`; era il ${view.formatValue(firstShare)} nel ${firstRow.year}` : ""}.`
-    : t`Politiche previdenziali: ${formatBillions(value)} nel ${row.year}, pari al ${decimalFormatter.format(share)}% delle spese finali${firstRow ? t`; ${formatBillions(longDelta, { signed: true })} dal ${firstRow.year}` : ""}.`;
+    ? t`Politiche previdenziali: stanziamento pari al ${view.formatValue(share)} delle spese finali nel ${row.year}, cioè ${formatBillions(value)}${firstRow ? t`; era il ${view.formatValue(firstShare)} nel ${firstRow.year}` : ""}.`
+    : t`Politiche previdenziali: stanziati ${formatBillions(value)} nel ${row.year}, pari al ${decimalFormatter.format(share)}% delle spese finali${firstRow ? t`; ${formatBillions(longDelta, { signed: true })} dal ${firstRow.year}` : ""}.`;
 }
 
 function renderInterestMissionCard() {
@@ -1741,8 +1741,8 @@ function renderInterestAnalysis(row) {
     const primary = row.actual.primaryBalance;
     const net = row.actual.netBalance;
     elements.interestStory.textContent = primary < 0
-      ? t`Nel ${row.year} gli interessi sul debito sono costati ${formatBillions(value)}, il ${decimalFormatter.format(share)}% delle spese finali. Anche senza contare gli interessi il conto sarebbe già in rosso di ${formatBillions(Math.abs(primary))}: con gli interessi si arriva a ${formatBillions(Math.abs(net))} da finanziare. Per sapere quanto debito c’è in tutto, com’è fatto e chi lo possiede, guarda le schede qui sotto.`
-      : t`Nel ${row.year} gli interessi sul debito sono costati ${formatBillions(value)}, il ${decimalFormatter.format(share)}% delle spese finali. Senza contare gli interessi il conto sarebbe in attivo di ${formatBillions(primary)}: sono gli interessi a portarlo a ${formatBillions(net)}. Per sapere quanto debito c’è in tutto, com’è fatto e chi lo possiede, guarda le schede qui sotto.`;
+      ? t`Nel ${row.year} per gli interessi sul debito erano stanziati ${formatBillions(value)}, il ${decimalFormatter.format(share)}% delle spese finali autorizzate. Anche senza contare gli interessi il conto sarebbe già in rosso di ${formatBillions(Math.abs(primary))}: con gli interessi si arriva a ${formatBillions(Math.abs(net))} da finanziare. Per sapere quanto debito c’è in tutto, com’è fatto e chi lo possiede, guarda le schede qui sotto.`
+      : t`Nel ${row.year} per gli interessi sul debito erano stanziati ${formatBillions(value)}, il ${decimalFormatter.format(share)}% delle spese finali autorizzate. Senza contare gli interessi il conto sarebbe in attivo di ${formatBillions(primary)}: sono gli interessi a portarlo a ${formatBillions(net)}. Per sapere quanto debito c’è in tutto, com’è fatto e chi lo possiede, guarda le schede qui sotto.`;
   }
   const interestPoints = missionSeriesPoints(series, item => view.value(item.actual.interestSpending, item));
   renderEchartsTimeLine(elements.interestChart, interestPoints, row.year, {
@@ -3632,8 +3632,8 @@ function renderAccounts() {
     const latest = state.accounts.series.at(-1);
     const missing = Math.max(0, -latest.actual.netBalance);
     elements.heroIntro.textContent = missing > 0
-      ? t`Nel ${latest.year} lo Stato ha incassato ${formatBillions(latest.actual.finalRevenue)} e ne ha spesi ${formatBillions(latest.actual.finalSpending)}: ${formatBillions(missing)} sono mancati all’appello. Qui vedi da dove arrivano quei soldi e dove finiscono, voce per voce.`
-      : t`Nel ${latest.year} lo Stato ha incassato ${formatBillions(latest.actual.finalRevenue)} e ne ha spesi ${formatBillions(latest.actual.finalSpending)}. Qui vedi da dove arrivano quei soldi e dove finiscono, voce per voce.`;
+      ? t`Nel ${latest.year} il bilancio dello Stato autorizzava ${formatBillions(latest.actual.finalSpending)} di spese a fronte di ${formatBillions(latest.actual.finalRevenue)} di entrate previste: ${formatBillions(missing)} da coprire con nuovo debito. Qui vedi da dove arrivano quei soldi e dove finiscono, voce per voce.`
+      : t`Nel ${latest.year} il bilancio dello Stato prevedeva ${formatBillions(latest.actual.finalRevenue)} di entrate e autorizzava ${formatBillions(latest.actual.finalSpending)} di spese. Qui vedi da dove arrivano quei soldi e dove finiscono, voce per voce.`;
   }
   renderInflationNote();
   renderSankey();

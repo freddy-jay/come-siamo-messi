@@ -45,24 +45,24 @@ export const MEASURES = [
     id: "finalRevenue",
     label: { it: "Entrate finali", en: "Final revenue" },
     description: {
-      it: "Entrate tributarie, extra-tributarie e da alienazioni; non include i prestiti accesi.",
-      en: "Tax, non-tax and asset-sale revenue; new borrowing is excluded."
+      it: "Entrate tributarie, extra-tributarie e da alienazioni; non include i prestiti accesi. Previsione definitiva di competenza del rendiconto, non l’incassato.",
+      en: "Tax, non-tax and asset-sale revenue; new borrowing is excluded. Final accruals forecast from the final accounts, not the amount collected."
     }
   },
   {
     id: "finalSpending",
     label: { it: "Spese finali", en: "Final expenditure" },
     description: {
-      it: "Spesa corrente e in conto capitale; non include il rimborso dei prestiti.",
-      en: "Current and capital expenditure; loan repayments are excluded."
+      it: "Spesa corrente e in conto capitale; non include il rimborso dei prestiti. Previsione definitiva di competenza del rendiconto, cioè la spesa autorizzata, non il pagato.",
+      en: "Current and capital expenditure; loan repayments are excluded. Final accruals forecast from the final accounts, that is authorised spending, not payments."
     }
   },
   {
     id: "netBalance",
     label: { it: "Saldo netto", en: "Net balance" },
     description: {
-      it: "Entrate finali meno spese finali. Un valore negativo indica fabbisogno da finanziare.",
-      en: "Final revenue minus final expenditure. A negative value is a financing requirement."
+      it: "Entrate finali meno spese finali. Un valore negativo indica fabbisogno da finanziare. Calcolato sulle previsioni definitive.",
+      en: "Final revenue minus final expenditure. A negative value is a financing requirement. Calculated on the final forecasts."
     }
   },
   {
