@@ -957,13 +957,13 @@ function driverChanges(row, previous, measureId) {
   }).sort((left, right) => Math.abs(right.delta) - Math.abs(left.delta));
 }
 
-// "Dove finiscono le mie tasse": stima IRPEF a scaglioni (2025) e scontrino che
+// "Dove finiscono le mie tasse": stima IRPEF con gli scaglioni in vigore dal 2026 e scontrino che
 // ripartisce l'importo sulle missioni di spesa del rendiconto. La stima è dichiarata
 // tale nel testo a fianco; la ripartizione è un esercizio illustrativo, perché
 // l'IRPEF finanzia il bilancio insieme a tutte le altre entrate.
 const IRPEF_BRACKETS = [
   { upTo: 28_000, rate: 0.23 },
-  { upTo: 50_000, rate: 0.35 },
+  { upTo: 50_000, rate: 0.33 },
   { upTo: Infinity, rate: 0.43 }
 ];
 
@@ -1188,7 +1188,7 @@ function renderTaxReceipt() {
         </article>
       </div>` : "";
   }
-  elements.taxBoundary.innerHTML = t`<b>Come leggerlo.</b> La stima usa i tre scaglioni IRPEF (23% fino a 28.000 €, 35% fino a 50.000 €, 43% oltre), senza detrazioni, addizionali o bonus: la tua imposta reale può essere diversa. Il “reddito medio” del pulsante è il reddito imponibile medio dichiarato ai fini IRPEF, arrotondato. Lo scontrino divide la spesa fatta a tuo nome (la tua IRPEF più la parte presa in prestito) nelle proporzioni del rendiconto ${row.year} pubblicato dal MEF. È un esercizio illustrativo: l’IRPEF finanzia il bilancio insieme a tutte le altre entrate. I nomi delle voci sono riscritti in italiano corrente: quello ufficiale del rendiconto compare quando apri la riga.`;
+  elements.taxBoundary.innerHTML = t`<b>Come leggerlo.</b> La stima usa i tre scaglioni IRPEF in vigore dal 2026 (23% fino a 28.000 €, 33% fino a 50.000 €, 43% oltre), senza detrazioni, addizionali o bonus: la tua imposta reale può essere diversa. Il “reddito medio” del pulsante è il reddito complessivo medio dichiarato ai fini IRPEF: 25.820 €, statistiche del MEF sulle dichiarazioni 2025 (redditi 2024). Lo scontrino divide la spesa fatta a tuo nome (la tua IRPEF più la parte presa in prestito) nelle proporzioni del rendiconto ${row.year} pubblicato dal MEF. È un esercizio illustrativo: l’IRPEF finanzia il bilancio insieme a tutte le altre entrate. I nomi delle voci sono riscritti in italiano corrente: quello ufficiale del rendiconto compare quando apri la riga.`;
   if (elements.taxContrib) {
     // I contributi previdenziali non passano dal bilancio dello Stato ripartito qui
     // sopra: vanno al sistema pensionistico. Tre carte separate rendono visibile
@@ -3964,7 +3964,7 @@ function bindEvents() {
       renderTaxReceipt();
     });
     elements.taxAverage?.addEventListener("click", () => {
-      elements.taxIncome.value = "23000";
+      elements.taxIncome.value = "25820";
       elements.taxAmount.dataset.manual = "0";
       renderTaxReceipt();
     });
