@@ -1357,7 +1357,7 @@ function renderEchartsTimeLine(container, points, selectedYear, options) {
     dark = false,
     money = false,
     share = false,
-    breakLabel = "interruzione di serie"
+    breakLabel = t`interruzione di serie`
   } = options;
   if (!window.echarts || !container) return;
   // Su fondi scuri (pannello storico, scheda interessi) la palette si inverte:
@@ -1387,7 +1387,7 @@ function renderEchartsTimeLine(container, points, selectedYear, options) {
   const markAreas = () => {
     const ranges = [];
     if (firstProjected >= 0) ranges.push([
-      { name: "Previsione", xAxis: Math.max(firstProjected - 1, 0), itemStyle: { color: "rgba(239,119,84,.09)" } },
+      { name: t`Previsione`, xAxis: Math.max(firstProjected - 1, 0), itemStyle: { color: "rgba(239,119,84,.09)" } },
       { xAxis: points.length - 1 }
     ]);
     const compare = container._compare;
@@ -1410,8 +1410,8 @@ function renderEchartsTimeLine(container, points, selectedYear, options) {
       axisPointer: { type: "line", lineStyle: { color: "#b64b3e", width: 1 } },
       formatter: params => {
         const point = points[params[0].dataIndex];
-        if (!point || !Number.isFinite(point.value)) return `${params[0].axisValue}: dato non disponibile`;
-        return `${params[0].axisValue}: ${formatValue(point.value)}${point.projected ? "<br>previsione, non dato osservato" : ""}${point.flag ? `<br>${breakLabel}` : ""}`;
+        if (!point || !Number.isFinite(point.value)) return t`${params[0].axisValue}: dato non disponibile`;
+        return `${params[0].axisValue}: ${formatValue(point.value)}${point.projected ? `<br>${t`previsione, non dato osservato`}` : ""}${point.flag ? `<br>${breakLabel}` : ""}`;
       },
       backgroundColor: "#0b3524",
       borderWidth: 0,
@@ -1468,7 +1468,7 @@ function renderEchartsTimeLine(container, points, selectedYear, options) {
     const compare = container._compare;
     const summary = compare ? compareSummary(meta.points, compare.from, compare.to, meta) : null;
     panel.hidden = !summary;
-    if (summary) panel.innerHTML = `<div>${summary}</div><button type="button" data-compare-clear aria-label="Azzera il confronto">×</button>`;
+    if (summary) panel.innerHTML = `<div>${summary}</div><button type="button" data-compare-clear aria-label="${t`Azzera il confronto`}">×</button>`;
     chart.setOption({ series: [{ markArea: markAreas() }] });
   };
   container._renderCompare();
@@ -1565,13 +1565,13 @@ function renderEchartsTimeLine(container, points, selectedYear, options) {
     }
     new ResizeObserver(() => chart.resize()).observe(container);
   }
-  container.setAttribute("aria-valuetext", `${selectedYear}: ${(() => { const current = points.find(item => item.year === selectedYear); return current && Number.isFinite(current.value) ? formatValue(current.value) : "dato non disponibile"; })()}`);
+  container.setAttribute("aria-valuetext", `${selectedYear}: ${(() => { const current = points.find(item => item.year === selectedYear); return current && Number.isFinite(current.value) ? formatValue(current.value) : t`dato non disponibile`; })()}`);
 }
 
 // Stage dei playground basato su ECharts: il markup resta stabile tra i render della stessa
 // scena, così il factory riusa il contenitore e l'istanza si aggiorna con setOption.
 function echartsStage(ariaLabel) {
-  return `<p class="analysis-play-hint"><span aria-hidden="true">↔</span> Tocca un anno per sceglierlo · trascina da un anno all’altro per confrontarli</p><div class="stage-echart analysis-echart" role="img" aria-label="${escapeHtml(ariaLabel)}"></div>`;
+  return `<p class="analysis-play-hint"><span aria-hidden="true">↔</span> ${t`Tocca un anno per sceglierlo · trascina da un anno all’altro per confrontarli`}</p><div class="stage-echart analysis-echart" role="img" aria-label="${escapeHtml(ariaLabel)}"></div>`;
 }
 
 function mountStageTimeLine(stage, points, selectedYear, options) {
@@ -1601,31 +1601,31 @@ function renderDrivers(row, previous) {
   const displayedDrivers = drivers.length > 5
     ? [...drivers.slice(0, 4), {
       key: "other-drivers",
-      label: "Tutte le altre voci",
+      label: t`Tutte le altre voci`,
       currentValue: drivers.slice(4).reduce((sum, item) => sum + item.currentValue, 0),
       previousValue: drivers.slice(4).reduce((sum, item) => sum + item.previousValue, 0),
       delta: drivers.slice(4).reduce((sum, item) => sum + item.delta, 0)
     }]
     : drivers;
   const maximum = Math.max(...displayedDrivers.map(item => Math.abs(item.delta)), 1);
-  const direction = totalDelta >= 0 ? "aumentate" : "diminuite";
+  const direction = totalDelta >= 0 ? t`aumentate` : t`diminuite`;
   const inflationRate = state.valueMode === "real" ? inflationRateBetween(previous.year, row.year) : null;
   const inflationNote = Number.isFinite(inflationRate)
-    ? ` Tra il ${previous.year} e il ${row.year} i prezzi sono ${inflationRate >= 0 ? "saliti" : "scesi"} del ${decimalFormatter.format(Math.abs(inflationRate))}% (indice ISTAT): i valori qui sotto sono già rivalutati a euro di oggi, per confrontare a parità di potere d’acquisto.`
+    ? t` Tra il ${previous.year} e il ${row.year} i prezzi sono ${inflationRate >= 0 ? t`saliti` : t`scesi`} del ${decimalFormatter.format(Math.abs(inflationRate))}% (indice ISTAT): i valori qui sotto sono già rivalutati a euro di oggi, per confrontare a parità di potere d’acquisto.`
     : "";
 
-  elements.driverExplanation.textContent = `${config.label} ${direction} di ${formatBillions(Math.abs(totalDelta))}. Le barre mostrano quali voci hanno spinto il cambiamento in alto o in basso.${inflationNote}`;
+  elements.driverExplanation.textContent = t`${config.label} ${direction} di ${formatBillions(Math.abs(totalDelta))}. Le barre mostrano quali voci hanno spinto il cambiamento in alto o in basso.${inflationNote}`;
   elements.driverSummary.innerHTML = `
-    <div><span>${row.year}, rendiconto</span><b>${escapeHtml(formatBillions(total))}</b><small>${escapeHtml(config.label.toLocaleLowerCase(LANG))}</small></div>
-    <div><span>Rispetto al ${previous.year}</span><b>${escapeHtml(formatBillions(totalDelta, { signed: true }))}</b><small>${escapeHtml(formatPercent(changePercent(total, previousTotal)))}</small></div>
-    <div><span>Impatto maggiore</span><b>${escapeHtml(formatBillions(largest.delta, { signed: true }))}</b><small>${escapeLabel(largest.label)}</small></div>
+    <div><span>${t`${row.year}, rendiconto`}</span><b>${escapeHtml(formatBillions(total))}</b><small>${escapeHtml(config.label.toLocaleLowerCase(LANG))}</small></div>
+    <div><span>${t`Rispetto al ${previous.year}`}</span><b>${escapeHtml(formatBillions(totalDelta, { signed: true }))}</b><small>${escapeHtml(formatPercent(changePercent(total, previousTotal)))}</small></div>
+    <div><span>${t`Impatto maggiore`}</span><b>${escapeHtml(formatBillions(largest.delta, { signed: true }))}</b><small>${escapeLabel(largest.label)}</small></div>
   `;
   elements.driverList.innerHTML = displayedDrivers.map(item => {
     const percent = changePercent(item.currentValue, item.previousValue);
     const width = Math.max(1.5, (Math.abs(item.delta) / maximum) * 49.5);
     return `
       <li title="${escapeLabel(item.label)}">
-        <div class="driver-row"><span>${escapeLabel(item.label)}</span><b>${escapeHtml(formatBillions(item.delta, { signed: true }))}</b><small>${Number.isFinite(percent) ? `${escapeHtml(formatPercent(percent))} sulla voce` : "base precedente non confrontabile"}</small></div>
+        <div class="driver-row"><span>${escapeLabel(item.label)}</span><b>${escapeHtml(formatBillions(item.delta, { signed: true }))}</b><small>${Number.isFinite(percent) ? t`${escapeHtml(formatPercent(percent))} sulla voce` : t`base precedente non confrontabile`}</small></div>
         <div class="driver-track" aria-hidden="true"><i class="${item.delta >= 0 ? "positive" : "negative"}" style="width:${width}%"></i></div>
       </li>`;
   }).join("");
@@ -1656,12 +1656,12 @@ function renderPensionAnalysis(row) {
   mountUnitSwitch(elements.pensionUnits, { key: "pension", baseId: "finalSpending", onChange: renderPensionMissionCard });
   elements.pensionValue.innerHTML = view.isShare
     ? `
-    <div><span>${row.year}, bilancio dello Stato</span><b>${escapeHtml(view.formatValue(share))}</b><small>delle spese finali · ${escapeHtml(formatBillions(value))}</small></div>
-    <div><span>Dal ${firstRow?.year ?? "n.d."}</span><b>${Number.isFinite(shareDelta) ? escapeHtml(`${shareDelta > 0 ? "+" : ""}${decimalFormatter.format(shareDelta)} punti`) : "n.d."}</b><small>${Number.isFinite(firstShare) ? `dal ${escapeHtml(view.formatValue(firstShare))} di allora` : "serie non disponibile"}</small></div>
+    <div><span>${t`${row.year}, bilancio dello Stato`}</span><b>${escapeHtml(view.formatValue(share))}</b><small>${t`delle spese finali · ${escapeHtml(formatBillions(value))}`}</small></div>
+    <div><span>${t`Dal ${firstRow?.year ?? t`n.d.`}`}</span><b>${Number.isFinite(shareDelta) ? escapeHtml(t`${shareDelta > 0 ? "+" : ""}${decimalFormatter.format(shareDelta)} punti`) : t`n.d.`}</b><small>${Number.isFinite(firstShare) ? t`dal ${escapeHtml(view.formatValue(firstShare))} di allora` : t`serie non disponibile`}</small></div>
   `
     : `
-    <div><span>${row.year}, bilancio dello Stato</span><b>${escapeHtml(formatBillions(value))}</b><small>${escapeHtml(decimalFormatter.format(share))}% delle spese finali</small></div>
-    <div><span>Dal ${firstRow?.year ?? "n.d."}</span><b>${Number.isFinite(longDelta) ? escapeHtml(formatBillions(longDelta, { signed: true })) : "n.d."}</b><small>${Number.isFinite(firstValue) ? escapeHtml(formatPercent(changePercent(value, firstValue))) : "serie non disponibile"}</small></div>
+    <div><span>${t`${row.year}, bilancio dello Stato`}</span><b>${escapeHtml(formatBillions(value))}</b><small>${t`${escapeHtml(decimalFormatter.format(share))}% delle spese finali`}</small></div>
+    <div><span>${t`Dal ${firstRow?.year ?? t`n.d.`}`}</span><b>${Number.isFinite(longDelta) ? escapeHtml(formatBillions(longDelta, { signed: true })) : t`n.d.`}</b><small>${Number.isFinite(firstValue) ? escapeHtml(formatPercent(changePercent(value, firstValue))) : t`serie non disponibile`}</small></div>
   `;
   // La missione 025 vale zero fino al 2007: in quota deve sparire negli stessi anni in cui
   // sparisce in euro, o i due modi coprirebbero anni diversi e il confronto trascinato si
@@ -1677,16 +1677,16 @@ function renderPensionAnalysis(row) {
     money: view.money,
     share: view.share,
     ariaTitle: view.isShare
-      ? "Quota delle politiche previdenziali sulle spese finali dello Stato"
-      : "Politiche previdenziali nel bilancio dello Stato",
+      ? t`Quota delle politiche previdenziali sulle spese finali dello Stato`
+      : t`Politiche previdenziali nel bilancio dello Stato`,
     onSelectYear: year => {
       state.pensionCardYear = year;
       renderPensionMissionCard();
     }
   });
   elements.pensionSummary.textContent = view.isShare
-    ? `Politiche previdenziali: ${view.formatValue(share)} delle spese finali nel ${row.year}, pari a ${formatBillions(value)}${firstRow ? `; era il ${view.formatValue(firstShare)} nel ${firstRow.year}` : ""}.`
-    : `Politiche previdenziali: ${formatBillions(value)} nel ${row.year}, pari al ${decimalFormatter.format(share)}% delle spese finali${firstRow ? `; ${formatBillions(longDelta, { signed: true })} dal ${firstRow.year}` : ""}.`;
+    ? t`Politiche previdenziali: ${view.formatValue(share)} delle spese finali nel ${row.year}, pari a ${formatBillions(value)}${firstRow ? t`; era il ${view.formatValue(firstShare)} nel ${firstRow.year}` : ""}.`
+    : t`Politiche previdenziali: ${formatBillions(value)} nel ${row.year}, pari al ${decimalFormatter.format(share)}% delle spese finali${firstRow ? t`; ${formatBillions(longDelta, { signed: true })} dal ${firstRow.year}` : ""}.`;
 }
 
 function renderInterestMissionCard() {
@@ -1709,18 +1709,18 @@ function renderInterestAnalysis(row) {
   mountUnitSwitch(elements.interestUnits, { key: "interest", baseId: "finalSpending", onChange: renderInterestMissionCard });
   // Il secondo riquadro resta in euro nei due modi: il saldo primario non è una variante
   // della voce ma un'altra grandezza, e su un saldo negativo una quota non vuol dire nulla.
-  const primaryBox = `<div><span>Il conto senza gli interessi</span><b>${escapeHtml(formatBillions(row.actual.primaryBalance))}</b><small>in gergo: saldo primario</small></div>`;
+  const primaryBox = `<div><span>${t`Il conto senza gli interessi`}</span><b>${escapeHtml(formatBillions(row.actual.primaryBalance))}</b><small>${t`in gergo: saldo primario`}</small></div>`;
   elements.interestValue.innerHTML = view.isShare
-    ? `<div><span>${row.year}, interessi</span><b>${escapeHtml(view.formatValue(share))}</b><small>delle spese finali · ${escapeHtml(formatBillions(value))}</small></div>${primaryBox}`
-    : `<div><span>${row.year}, interessi</span><b>${escapeHtml(formatBillions(value))}</b><small>${escapeHtml(decimalFormatter.format(share))}% delle spese finali</small></div>${primaryBox}`;
+    ? `<div><span>${t`${row.year}, interessi`}</span><b>${escapeHtml(view.formatValue(share))}</b><small>${t`delle spese finali · ${escapeHtml(formatBillions(value))}`}</small></div>${primaryBox}`
+    : `<div><span>${t`${row.year}, interessi`}</span><b>${escapeHtml(formatBillions(value))}</b><small>${t`${escapeHtml(decimalFormatter.format(share))}% delle spese finali`}</small></div>${primaryBox}`;
   // La storia che i tre numeri raccontano insieme, invece di lasciarla alla sottrazione
   // del lettore: il conto sarebbe in rosso comunque, gli interessi lo raddoppiano.
   if (elements.interestStory) {
     const primary = row.actual.primaryBalance;
     const net = row.actual.netBalance;
     elements.interestStory.textContent = primary < 0
-      ? `Nel ${row.year} gli interessi sul debito sono costati ${formatBillions(value)}, il ${decimalFormatter.format(share)}% delle spese finali. Anche senza contare gli interessi il conto sarebbe già in rosso di ${formatBillions(Math.abs(primary))}: con gli interessi si arriva a ${formatBillions(Math.abs(net))} da finanziare. Per sapere quanto debito c’è in tutto, com’è fatto e chi lo possiede, guarda le schede qui sotto.`
-      : `Nel ${row.year} gli interessi sul debito sono costati ${formatBillions(value)}, il ${decimalFormatter.format(share)}% delle spese finali. Senza contare gli interessi il conto sarebbe in attivo di ${formatBillions(primary)}: sono gli interessi a portarlo a ${formatBillions(net)}. Per sapere quanto debito c’è in tutto, com’è fatto e chi lo possiede, guarda le schede qui sotto.`;
+      ? t`Nel ${row.year} gli interessi sul debito sono costati ${formatBillions(value)}, il ${decimalFormatter.format(share)}% delle spese finali. Anche senza contare gli interessi il conto sarebbe già in rosso di ${formatBillions(Math.abs(primary))}: con gli interessi si arriva a ${formatBillions(Math.abs(net))} da finanziare. Per sapere quanto debito c’è in tutto, com’è fatto e chi lo possiede, guarda le schede qui sotto.`
+      : t`Nel ${row.year} gli interessi sul debito sono costati ${formatBillions(value)}, il ${decimalFormatter.format(share)}% delle spese finali. Senza contare gli interessi il conto sarebbe in attivo di ${formatBillions(primary)}: sono gli interessi a portarlo a ${formatBillions(net)}. Per sapere quanto debito c’è in tutto, com’è fatto e chi lo possiede, guarda le schede qui sotto.`;
   }
   const interestPoints = missionSeriesPoints(series, item => view.value(item.actual.interestSpending, item));
   renderEchartsTimeLine(elements.interestChart, interestPoints, row.year, {
@@ -1731,16 +1731,16 @@ function renderInterestAnalysis(row) {
     share: view.share,
     dark: true,
     ariaTitle: view.isShare
-      ? "Quota degli interessi sulle spese finali dello Stato"
-      : "Spesa per interessi del conto dello Stato",
+      ? t`Quota degli interessi sulle spese finali dello Stato`
+      : t`Spesa per interessi del conto dello Stato`,
     onSelectYear: year => {
       state.interestCardYear = year;
       renderInterestMissionCard();
     }
   });
   elements.interestSummary.textContent = `${view.isShare
-    ? `Spesa per interessi: ${view.formatValue(share)} delle spese finali nel ${row.year}, pari a ${formatBillions(value)}.`
-    : `Spesa per interessi: ${formatBillions(value)} nel ${row.year}, pari al ${decimalFormatter.format(share)}% delle spese finali.`} Il MEF pubblica inoltre un saldo primario di ${formatBillions(row.actual.primaryBalance)} e un saldo netto di ${formatBillions(row.actual.netBalance)}.`;
+    ? t`Spesa per interessi: ${view.formatValue(share)} delle spese finali nel ${row.year}, pari a ${formatBillions(value)}.`
+    : t`Spesa per interessi: ${formatBillions(value)} nel ${row.year}, pari al ${decimalFormatter.format(share)}% delle spese finali.`} ${t`Il MEF pubblica inoltre un saldo primario di ${formatBillions(row.actual.primaryBalance)} e un saldo netto di ${formatBillions(row.actual.netBalance)}.`}`;
 }
 
 function renderAnalyses() {
@@ -1754,7 +1754,7 @@ function renderAnalyses() {
   const requestedCompare = state.driverCompareYear != null ? compareOptions.find(item => item.year === state.driverCompareYear) : null;
   const previous = requestedCompare ?? autoPrevious;
   if (elements.analysisCompareYear) {
-    const optionsHtml = [`<option value="">Anno precedente (${autoPrevious.year})</option>`, ...[...compareOptions].reverse().map(item => `<option value="${item.year}">${item.year}</option>`)].join("");
+    const optionsHtml = [`<option value="">${t`Anno precedente (${autoPrevious.year})`}</option>`, ...[...compareOptions].reverse().map(item => `<option value="${item.year}">${item.year}</option>`)].join("");
     if (elements.analysisCompareYear.dataset.forYear !== String(row.year)) {
       elements.analysisCompareYear.innerHTML = optionsHtml;
       elements.analysisCompareYear.dataset.forYear = String(row.year);
@@ -1764,32 +1764,32 @@ function renderAnalyses() {
   renderDrivers(row, previous);
   const actualSource = state.accounts.source.datasets.find(item => item.role === "actual");
   elements.analysisProvenance.innerHTML = actualSource
-    ? `Fonte comune: Rendiconto generale dello Stato · <a href="${escapeHtml(actualSource.apiUrl)}" target="_blank" rel="noreferrer">${escapeHtml(actualSource.code)} ↗</a>. Valori in ${escapeHtml(valueModeNote())}.`
-    : `Fonte comune: Rendiconto generale dello Stato. Valori in ${escapeHtml(valueModeNote())}.`;
+    ? t`Fonte comune: Rendiconto generale dello Stato · <a href="${escapeHtml(actualSource.apiUrl)}" target="_blank" rel="noreferrer">${escapeHtml(actualSource.code)} ↗</a>. Valori in ${escapeHtml(valueModeNote())}.`
+    : t`Fonte comune: Rendiconto generale dello Stato. Valori in ${escapeHtml(valueModeNote())}.`;
 }
 
 const explorerQuestions = [
-  { id: "budget", short: "Previsto o incassato?", title: "Lo Stato ha speso quanto aveva previsto?", lead: "Seguiamo i soldi dal piano di inizio anno fino ai pagamenti effettivi." },
-  { id: "taxes", short: "Quali imposte?", title: "Quali imposte sostengono le entrate?", lead: "Ogni blocco è un’imposta: toccalo per vedere quanto porta allo Stato e come sta cambiando." },
-  { id: "rigidity", short: "Spese rigide", title: "Quali spese sono meno modificabili nel breve?", lead: "Dividiamo la spesa tra ciò che è difficile toccare e ciò che si può cambiare, e proviamo uno scenario sulla carta." },
-  { id: "governments", short: "Confronta periodi", title: "Come si confrontano due periodi di governo?", lead: "Confrontiamo i numeri di due periodi di governo, senza dare pagelle." },
-  { id: "households", short: "Come stanno le famiglie?", title: "Come stanno famiglie, occupazione e redditi?", lead: "Reddito, occupazione e rischio di povertà arrivano da Eurostat, non da BDAP: stipendi individuali e patrimoni restano fuori." }
+  { id: "budget", short: t`Previsto o incassato?`, title: t`Lo Stato ha speso quanto aveva previsto?`, lead: t`Seguiamo i soldi dal piano di inizio anno fino ai pagamenti effettivi.` },
+  { id: "taxes", short: t`Quali imposte?`, title: t`Quali imposte sostengono le entrate?`, lead: t`Ogni blocco è un’imposta: toccalo per vedere quanto porta allo Stato e come sta cambiando.` },
+  { id: "rigidity", short: t`Spese rigide`, title: t`Quali spese sono meno modificabili nel breve?`, lead: t`Dividiamo la spesa tra ciò che è difficile toccare e ciò che si può cambiare, e proviamo uno scenario sulla carta.` },
+  { id: "governments", short: t`Confronta periodi`, title: t`Come si confrontano due periodi di governo?`, lead: t`Confrontiamo i numeri di due periodi di governo, senza dare pagelle.` },
+  { id: "households", short: t`Come stanno le famiglie?`, title: t`Come stanno famiglie, occupazione e redditi?`, lead: t`Reddito, occupazione e rischio di povertà arrivano da Eurostat, non da BDAP: stipendi individuali e patrimoni restano fuori.` }
 ];
 
 // Non fanno parte del mazzo minimo "Tocca a te": si raggiungono solo in link diretto
 // (percorsi tematici in home, parametro ?analysis=), non compaiono come schede del mazzo.
 const deepDiveQuestions = [
-  { id: "works", short: "Opere pubbliche", title: "Le opere finanziate vengono realizzate e pagate?", lead: "Dal finanziamento al pagamento: seguiamo ogni opera attraverso il suo codice di progetto (CUP)." },
-  { id: "territories", short: "Il mio Comune", title: "Il tuo Comune spende più o meno dei suoi pari?", lead: "Confrontiamo il tuo Comune solo con Comuni di dimensioni simili." },
-  { id: "health", short: "Costi della sanità", title: "Come sono composti i costi della sanità?", lead: "Una barra unica mostra quanto pesa ogni voce di costo della sanità regionale." }
+  { id: "works", short: t`Opere pubbliche`, title: t`Le opere finanziate vengono realizzate e pagate?`, lead: t`Dal finanziamento al pagamento: seguiamo ogni opera attraverso il suo codice di progetto (CUP).` },
+  { id: "territories", short: t`Il mio Comune`, title: t`Il tuo Comune spende più o meno dei suoi pari?`, lead: t`Confrontiamo il tuo Comune solo con Comuni di dimensioni simili.` },
+  { id: "health", short: t`Costi della sanità`, title: t`Come sono composti i costi della sanità?`, lead: t`Una barra unica mostra quanto pesa ogni voce di costo della sanità regionale.` }
 ];
 
 function formatCompactMoney(value, { signed = false } = {}) {
-  if (!Number.isFinite(value)) return "n.d.";
+  if (!Number.isFinite(value)) return t`n.d.`;
   const sign = signed && value > 0 ? "+" : "";
-  if (Math.abs(value) >= 1_000_000_000) return `${sign}${decimalFormatter.format(value / 1_000_000_000)} mld €`;
-  if (Math.abs(value) >= 1_000_000) return `${sign}${decimalFormatter.format(value / 1_000_000)} mln €`;
-  return `${sign}${numberFormatter.format(Math.round(value))} €`;
+  if (Math.abs(value) >= 1_000_000_000) return t`${sign}${decimalFormatter.format(value / 1_000_000_000)} mld €`;
+  if (Math.abs(value) >= 1_000_000) return t`${sign}${decimalFormatter.format(value / 1_000_000)} mln €`;
+  return t`${sign}${numberFormatter.format(Math.round(value))} €`;
 }
 
 // "In quota" significa una cosa sola in tutto il sito: quanto pesa una voce sul totale
@@ -1798,13 +1798,13 @@ function formatCompactMoney(value, { signed = false } = {}) {
 // base o la dichiarano da sole, e nessuno somma quote costruite su basi diverse.
 const SHARE_BASES = {
   finalSpending: {
-    button: "In % delle spese finali",
+    button: t`In % delle spese finali`,
     of: row => row.actual.finalSpending,
-    long: "delle spese finali dello Stato",
+    long: t`delle spese finali dello Stato`,
     // Numeratore e denominatore escono dalla stessa riga, che scaleAccountRow scala con
     // lo stesso fattore: in quota "Come pubblicato" e "Rivalutato a oggi" danno la stessa
     // curva. Se non lo diciamo, il lettore prova l'altro interruttore e lo crede rotto.
-    note: "La quota mette a rapporto due importi dello stesso anno: non cambia se scegli “Rivalutato a oggi”. E può scendere anche quando la spesa in euro sale, se il resto del bilancio cresce di più: è successo nel 2020."
+    note: t`La quota mette a rapporto due importi dello stesso anno: non cambia se scegli “Rivalutato a oggi”. E può scendere anche quando la spesa in euro sale, se il resto del bilancio cresce di più: è successo nel 2020.`
   }
 };
 
@@ -1842,7 +1842,7 @@ function euroView() {
     isShare: false, base: null, share: false, money: true, zeroBased: true,
     value: amount => amount,
     formatValue: formatBillions,
-    shortFormat: amount => `${decimalFormatter.format(amount / 1_000_000_000)} mld`
+    shortFormat: amount => t`${decimalFormatter.format(amount / 1_000_000_000)} mld`
   };
 }
 
@@ -1854,14 +1854,14 @@ function unitView(key, baseId) {
 // che parte da updateAxisPointer, cioè a ogni passaggio del puntatore sul grafico:
 // riscrivere l'innerHTML porterebbe via il focus dal pulsante appena premuto e farebbe
 // cadere nel vuoto un tocco arrivato fra due ridisegni.
-function mountUnitSwitch(container, { key, baseId, absoluteLabel = "In euro", onChange }) {
+function mountUnitSwitch(container, { key, baseId, absoluteLabel = t`In euro`, onChange }) {
   if (!container) return;
   const base = SHARE_BASES[baseId];
   unitRenderers[key] = onChange;
   if (container.dataset.unitHost !== key) {
     container.dataset.unitHost = key;
     const button = (mode, text) => `<button type="button" data-unit-key="${escapeHtml(key)}" data-unit="${mode}">${escapeHtml(text)}</button>`;
-    container.innerHTML = `<div class="view-switch unit-switch" role="group" aria-label="Unità di misura del grafico: in euro o in quota ${escapeHtml(base.long)}">${button("absolute", absoluteLabel)}${button("share", base.button)}</div><p class="unit-note" hidden></p>`;
+    container.innerHTML = `<div class="view-switch unit-switch" role="group" aria-label="${t`Unità di misura del grafico: in euro o in quota ${escapeHtml(base.long)}`}">${button("absolute", absoluteLabel)}${button("share", base.button)}</div><p class="unit-note" hidden></p>`;
   }
   const isShare = unitMode(key) === "share";
   container.querySelectorAll("button[data-unit]").forEach(item => {
@@ -1898,15 +1898,15 @@ function analysisSource(role) {
   return state.analyses.source.datasets.filter(item => item.role === role).at(-1);
 }
 
-function sourceMarkup(role, customText = "Fonte: BDAP · Ragioneria Generale dello Stato", { respectsMode = false } = {}) {
+function sourceMarkup(role, customText = t`Fonte: BDAP · Ragioneria Generale dello Stato`, { respectsMode = false } = {}) {
   const source = analysisSource(role);
-  const base = source ? `${escapeHtml(customText)} · <a href="${escapeHtml(source.apiUrl)}" target="_blank" rel="noreferrer">apri la pubblicazione ↗</a>` : escapeHtml(customText);
-  const note = !respectsMode && state.valueMode === "real" ? " Questa scheda resta come pubblicata, senza rivalutazione." : "";
+  const base = source ? `${escapeHtml(customText)} · <a href="${escapeHtml(source.apiUrl)}" target="_blank" rel="noreferrer">${t`apri la pubblicazione ↗`}</a>` : escapeHtml(customText);
+  const note = !respectsMode && state.valueMode === "real" ? t` Questa scheda resta come pubblicata, senza rivalutazione.` : "";
   return base + note;
 }
 
 function flowMarkup(steps) {
-  return `<div class="flow-steps" style="--steps:${steps.length}">${steps.map((step, index) => `<div class="flow-step${step.accent ? " accent" : ""}"><span>${escapeHtml(step.label)}</span><b>${escapeHtml(step.value)}</b><small>${escapeHtml(step.note ?? (index < steps.length - 1 ? "passaggio successivo" : "dato osservato"))}</small></div>`).join("")}</div>`;
+  return `<div class="flow-steps" style="--steps:${steps.length}">${steps.map((step, index) => `<div class="flow-step${step.accent ? " accent" : ""}"><span>${escapeHtml(step.label)}</span><b>${escapeHtml(step.value)}</b><small>${escapeHtml(step.note ?? (index < steps.length - 1 ? t`passaggio successivo` : t`dato osservato`))}</small></div>`).join("")}</div>`;
 }
 
 // Barra unica a tasselli in ECharts (imposte, blocchi di spesa, costi sanità): ogni
@@ -1915,7 +1915,7 @@ function flowMarkup(steps) {
 const STACK_COLORS = ["#164f36", "#558c78", "#b9dfe4"];
 
 function stackedBarStage(items, total, selected, key = "focus") {
-  return `<div class="stack-board"><div class="stack-total"><b>${escapeHtml(formatCompactMoney(total))}</b><span>tocca un colore per aprirlo</span></div><div class="stage-echart stack-echart" role="img" aria-label="Composizione per voce"></div><div class="stack-legend">${items.map(item => `<button type="button" class="${item.key === selected ? "selected" : ""}" data-stage-key="${key}" data-stage-value="${escapeHtml(item.key)}">${escapeLabel(item.short ?? item.label)}</button>`).join("")}</div></div>`;
+  return `<div class="stack-board"><div class="stack-total"><b>${escapeHtml(formatCompactMoney(total))}</b><span>${t`tocca un colore per aprirlo`}</span></div><div class="stage-echart stack-echart" role="img" aria-label="${t`Composizione per voce`}"></div><div class="stack-legend">${items.map(item => `<button type="button" class="${item.key === selected ? "selected" : ""}" data-stage-key="${key}" data-stage-value="${escapeHtml(item.key)}">${escapeLabel(item.short ?? item.label)}</button>`).join("")}</div></div>`;
 }
 
 function mountStackedBar(stage, items, selectedKey, onSelectKey) {
@@ -2065,34 +2065,34 @@ function mountCategoryBars(stage, items, selectedKey, onSelectKey) {
 // Le categorie economiche del bilancio hanno nomi da contabilità pubblica, in maiuscolo.
 // Nel menu diventano leggibili; il nome ufficiale resta nei dati e nella fonte collegata.
 const BUDGET_CATEGORY_LABELS = {
-  "1": "Stipendi dei dipendenti pubblici",
-  "2": "Acquisti di beni e servizi",
-  "3": "Imposte che lo Stato paga a sé stesso",
-  "4": "Soldi girati a Regioni, Comuni e altri enti",
-  "5": "Sussidi e trasferimenti alle famiglie",
-  "6": "Trasferimenti alle imprese",
-  "7": "Trasferimenti all’estero",
-  "8": "Contributo dell’Italia al bilancio europeo",
-  "9": "Interessi sul debito",
-  "10": "Rimborsi d’imposta ai contribuenti",
-  "12": "Altre spese correnti",
-  "13": "Fondi non ancora assegnati (spesa corrente)",
-  "21": "Opere, immobili e terreni",
-  "22": "Contributi agli investimenti di enti pubblici",
-  "23": "Contributi agli investimenti delle imprese",
-  "24": "Contributi a investimenti di famiglie e no profit",
-  "25": "Contributi a investimenti all’estero",
-  "26": "Altri trasferimenti per investimenti",
-  "27": "Fondi non ancora assegnati (investimenti)",
-  "31": "Acquisto di partecipazioni e crediti",
-  "61": "Rimborso di prestiti in scadenza"
+  "1": t`Stipendi dei dipendenti pubblici`,
+  "2": t`Acquisti di beni e servizi`,
+  "3": t`Imposte che lo Stato paga a sé stesso`,
+  "4": t`Soldi girati a Regioni, Comuni e altri enti`,
+  "5": t`Sussidi e trasferimenti alle famiglie`,
+  "6": t`Trasferimenti alle imprese`,
+  "7": t`Trasferimenti all’estero`,
+  "8": t`Contributo dell’Italia al bilancio europeo`,
+  "9": t`Interessi sul debito`,
+  "10": t`Rimborsi d’imposta ai contribuenti`,
+  "12": t`Altre spese correnti`,
+  "13": t`Fondi non ancora assegnati (spesa corrente)`,
+  "21": t`Opere, immobili e terreni`,
+  "22": t`Contributi agli investimenti di enti pubblici`,
+  "23": t`Contributi agli investimenti delle imprese`,
+  "24": t`Contributi a investimenti di famiglie e no profit`,
+  "25": t`Contributi a investimenti all’estero`,
+  "26": t`Altri trasferimenti per investimenti`,
+  "27": t`Fondi non ancora assegnati (investimenti)`,
+  "31": t`Acquisto di partecipazioni e crediti`,
+  "61": t`Rimborso di prestiti in scadenza`
 };
 
 const REVENUE_CATEGORY_LABELS = {
-  "1": "Imposte e tasse",
-  "2": "Entrate non tributarie",
-  "3": "Vendita di beni pubblici e crediti riscossi",
-  "4": "Nuovi prestiti accesi dallo Stato"
+  "1": t`Imposte e tasse`,
+  "2": t`Entrate non tributarie`,
+  "3": t`Vendita di beni pubblici e crediti riscossi`,
+  "4": t`Nuovi prestiti accesi dallo Stato`
 };
 
 function budgetCategoryLabel(item, isSpesa) {
@@ -2108,45 +2108,45 @@ function renderBudgetExplorer() {
   const row = rows.find(item => item.year === Number(selection.year)) ?? rows.at(-1);
   const categories = row.categories.filter(item => isSpesa ? item.definitive > 0 : (item.definitive > 0 || item.assessed > 0));
   const data = selection.category === "total" ? row : categories.find(item => item.code === selection.category) ?? row;
-  const controls = controlSelect("mode", "Ambito", [{ value: "spesa", label: "Spesa" }, { value: "entrate", label: "Entrate" }], selection.mode)
-    + controlSelect("year", "Anno", [...rows].reverse().map(item => item.year), row.year)
-    + controlSelect("category", isSpesa ? "Voce" : "Entrata", [{ value: "total", label: isSpesa ? "Tutte le spese" : "Tutte le entrate" }, ...categories.map(item => ({ value: item.code, label: budgetCategoryLabel(item, isSpesa) }))], selection.category);
+  const controls = controlSelect("mode", t`Ambito`, [{ value: "spesa", label: t`Spesa` }, { value: "entrate", label: t`Entrate` }], selection.mode)
+    + controlSelect("year", t`Anno`, [...rows].reverse().map(item => item.year), row.year)
+    + controlSelect("category", isSpesa ? t`Voce` : t`Entrata`, [{ value: "total", label: isSpesa ? t`Tutte le spese` : t`Tutte le entrate` }, ...categories.map(item => ({ value: item.code, label: budgetCategoryLabel(item, isSpesa) }))], selection.category);
   if (isSpesa) {
     const realization = data.definitive ? data.paidCompetence / data.definitive * 100 : null;
     const unspent = data.definitive - data.paidCompetence;
     return {
-      title: "Lo Stato ha speso quanto aveva previsto?",
-      lead: "Seguiamo i soldi dal piano di inizio anno fino ai pagamenti effettivi.",
+      title: t`Lo Stato ha speso quanto aveva previsto?`,
+      lead: t`Seguiamo i soldi dal piano di inizio anno fino ai pagamenti effettivi.`,
       controls,
       stage: flowMarkup([
-        { label: "Previsione iniziale", value: formatCompactMoney(data.initial) },
-        { label: "Variazioni", value: formatCompactMoney(data.variations, { signed: true }), note: data.variations >= 0 ? "aggiunte durante l’anno" : "riduzioni durante l’anno" },
-        { label: "Previsione definitiva", value: formatCompactMoney(data.definitive) },
-        { label: "Pagato nell’anno", value: formatCompactMoney(data.paidCompetence), accent: true }
+        { label: t`Previsione iniziale`, value: formatCompactMoney(data.initial) },
+        { label: t`Variazioni`, value: formatCompactMoney(data.variations, { signed: true }), note: data.variations >= 0 ? t`aggiunte durante l’anno` : t`riduzioni durante l’anno` },
+        { label: t`Previsione definitiva`, value: formatCompactMoney(data.definitive) },
+        { label: t`Pagato nell’anno`, value: formatCompactMoney(data.paidCompetence), accent: true }
       ]),
-      readout: metric("Quota pagata", Number.isFinite(realization) ? `${decimalFormatter.format(realization)}%` : "n.d.", "sulla previsione definitiva") + metric("Rimasto sulla carta", formatCompactMoney(unspent, { signed: false }), "previsto ma non pagato nell’anno") + metric("Arretrati pagati", formatCompactMoney(data.paidResiduals), "impegni presi negli anni scorsi e saldati adesso: si sommano al pagato nell’anno, non lo sostituiscono"),
+      readout: metric(t`Quota pagata`, Number.isFinite(realization) ? `${decimalFormatter.format(realization)}%` : t`n.d.`, t`sulla previsione definitiva`) + metric(t`Rimasto sulla carta`, formatCompactMoney(unspent, { signed: false }), t`previsto ma non pagato nell’anno`) + metric(t`Arretrati pagati`, formatCompactMoney(data.paidResiduals), t`impegni presi negli anni scorsi e saldati adesso: si sommano al pagato nell’anno, non lo sostituiscono`),
       // La frase che il lettore cercherebbe da solo con una sottrazione: la facciamo noi.
       boundary: (unspent > 0 && data.definitive > 0
-        ? `Di ${formatCompactMoney(data.definitive)} previsti a fine anno ne sono stati pagati ${formatCompactMoney(data.paidCompetence)}: ${decimalFormatter.format(unspent / data.definitive * 100)} euro ogni 100 sono rimasti sulla carta. `
+        ? t`Di ${formatCompactMoney(data.definitive)} previsti a fine anno ne sono stati pagati ${formatCompactMoney(data.paidCompetence)}: ${decimalFormatter.format(unspent / data.definitive * 100)} euro ogni 100 sono rimasti sulla carta. `
         : "")
-        + "Spendere meno del previsto non significa automaticamente risparmiare: può indicare efficienza, rinvio o mancata attuazione."
-        + (selection.category === "total" ? " “Tutte le spese” include anche il rimborso di prestiti in scadenza, non solo spesa corrente e investimenti: per questo il totale supera le spese finali mostrate nel resto del sito." : ""),
+        + t`Spendere meno del previsto non significa automaticamente risparmiare: può indicare efficienza, rinvio o mancata attuazione.`
+        + (selection.category === "total" ? t` “Tutte le spese” include anche il rimborso di prestiti in scadenza, non solo spesa corrente e investimenti: per questo il totale supera le spese finali mostrate nel resto del sito.` : ""),
       source: sourceMarkup("budget-execution")
     };
   }
   return {
-    title: "Lo Stato incassa ciò che accerta di dover incassare?",
-    lead: "Accertato, riscosso, versato: quanto resta sulla carta a ogni passaggio.",
+    title: t`Lo Stato incassa ciò che accerta di dover incassare?`,
+    lead: t`Accertato, riscosso, versato: quanto resta sulla carta a ogni passaggio.`,
     controls,
     stage: flowMarkup([
-      { label: "Previsione definitiva", value: formatCompactMoney(data.definitive) },
-      { label: "Accertato", value: formatCompactMoney(data.assessed) },
-      { label: "Riscosso", value: formatCompactMoney(data.collected) },
-      { label: "Versato", value: formatCompactMoney(data.paidToTreasury), accent: true }
+      { label: t`Previsione definitiva`, value: formatCompactMoney(data.definitive) },
+      { label: t`Accertato`, value: formatCompactMoney(data.assessed) },
+      { label: t`Riscosso`, value: formatCompactMoney(data.collected) },
+      { label: t`Versato`, value: formatCompactMoney(data.paidToTreasury), accent: true }
     ]),
-    readout: metric("Accertato ma non riscosso", formatCompactMoney(data.awaitingCollection), "resta da riscuotere") + metric("Riscosso ma non versato", formatCompactMoney(data.awaitingTransfer), "già incassato, non ancora in Tesoreria") + metric("Riscosso / accertato", data.assessed ? `${decimalFormatter.format(data.collected / data.assessed * 100)}%` : "n.d.", "rapporto contabile"),
-    boundary: "Le somme da riscuotere non coincidono con l’evasione: contano tempi, residui e regole di contabilizzazione."
-      + (selection.category === "total" ? " “Tutte le entrate” include anche nuovi prestiti accesi dallo Stato, non solo entrate tributarie ed extra-tributarie: per questo il totale supera le entrate finali mostrate nel resto del sito." : ""),
+    readout: metric(t`Accertato ma non riscosso`, formatCompactMoney(data.awaitingCollection), t`resta da riscuotere`) + metric(t`Riscosso ma non versato`, formatCompactMoney(data.awaitingTransfer), t`già incassato, non ancora in Tesoreria`) + metric(t`Riscosso / accertato`, data.assessed ? `${decimalFormatter.format(data.collected / data.assessed * 100)}%` : t`n.d.`, t`rapporto contabile`),
+    boundary: t`Le somme da riscuotere non coincidono con l’evasione: contano tempi, residui e regole di contabilizzazione.`
+      + (selection.category === "total" ? t` “Tutte le entrate” include anche nuovi prestiti accesi dallo Stato, non solo entrate tributarie ed extra-tributarie: per questo il totale supera le entrate finali mostrate nel resto del sito.` : ""),
     source: sourceMarkup("revenue-collection")
   };
 }
@@ -2188,24 +2188,24 @@ function renderAnomaliesExplorer() {
     : "";
   // La bolla è grande quanto il movimento è *insolito*, non quanto è grande in euro:
   // senza dirlo, un cerchio più largo con dentro una cifra più piccola sembra un errore.
-  const bubbles = `<p class="bubble-note">Il cerchio è tanto più grande quanto il movimento si allontana dal solito di quella voce: non è la sua dimensione in euro. Tocca una bolla per aprirla.</p><div class="bubble-columns">${bubbleGroup("In aumento", increases)}${bubbleGroup("In calo", decreases)}</div>`;
-  const tierFor = item => item.score >= 3 ? "Molto insolito" : item.score >= 2 ? "Piuttosto insolito" : "Vicino al solito";
+  const bubbles = `<p class="bubble-note">${t`Il cerchio è tanto più grande quanto il movimento si allontana dal solito di quella voce: non è la sua dimensione in euro. Tocca una bolla per aprirla.`}</p><div class="bubble-columns">${bubbleGroup(t`In aumento`, increases)}${bubbleGroup(t`In calo`, decreases)}</div>`;
+  const tierFor = item => item.score >= 3 ? t`Molto insolito` : item.score >= 2 ? t`Piuttosto insolito` : t`Vicino al solito`;
   const tier = focus ? tierFor(focus) : null;
   const headline = items[0];
   const headlineClaim = headline
     ? headline.score >= 2
-      ? `Un movimento molto lontano dal solito di questa voce: ${decimalFormatter.format(headline.score)} volte la sua oscillazione abituale.`
-      : `Grande in euro, ma nella norma per questa voce: ${decimalFormatter.format(headline.score)} volte la sua oscillazione abituale.`
+      ? t`Un movimento molto lontano dal solito di questa voce: ${decimalFormatter.format(headline.score)} volte la sua oscillazione abituale.`
+      : t`Grande in euro, ma nella norma per questa voce: ${decimalFormatter.format(headline.score)} volte la sua oscillazione abituale.`
     : null;
   return {
     lead: headline
-      ? `Nel ${selection.year} la voce che si è mossa di più è “${headline.label}”: ${formatCompactMoney(headline.delta, { signed: true })}. ${headlineClaim}`
-      : "Qui mettiamo in evidenza le voci che quest’anno sono cambiate molto più del loro solito.",
-    controls: controlSelect("year", "Anno", [...years].reverse(), selection.year) + controlSelect("measure", "Conto", [{ value: "finalSpending", label: "Spese finali" }, { value: "finalRevenue", label: "Entrate finali" }], selection.measure),
+      ? t`Nel ${selection.year} la voce che si è mossa di più è “${headline.label}”: ${formatCompactMoney(headline.delta, { signed: true })}. ${headlineClaim}`
+      : t`Qui mettiamo in evidenza le voci che quest’anno sono cambiate molto più del loro solito.`,
+    controls: controlSelect("year", t`Anno`, [...years].reverse(), selection.year) + controlSelect("measure", t`Conto`, [{ value: "finalSpending", label: t`Spese finali` }, { value: "finalRevenue", label: t`Entrate finali` }], selection.measure),
     stage: bubbles,
-    readout: focus ? metric("Movimento", formatCompactMoney(focus.delta, { signed: true }), focus.label) + metric("Quanto è insolito", tier, `${decimalFormatter.format(focus.score)}× la variazione tipica di questa voce`) + metric("Peso sul totale", `${decimalFormatter.format(focus.share * 100)}%`, "quanto pesa il movimento sul totale del conto scelto") : metric("Risultato", "Nessun segnale", "storia insufficiente"),
-    boundary: `Insolito non significa sbagliato o sprecato. Il punteggio combina la distanza dalla storia della voce e il suo peso sul bilancio; i cambi di classificazione possono ancora influire.${state.valueMode === "real" ? " Valori corretti per l’inflazione." : " Un’inflazione alta può far sembrare insolito un anno che non lo è: prova “Rivalutato a oggi” qui sopra."}`,
-    source: sourceMarkup("budget-execution", "Elaborazione su Rendiconto generale dello Stato", { respectsMode: true })
+    readout: focus ? metric(t`Movimento`, formatCompactMoney(focus.delta, { signed: true }), focus.label) + metric(t`Quanto è insolito`, tier, t`${decimalFormatter.format(focus.score)}× la variazione tipica di questa voce`) + metric(t`Peso sul totale`, `${decimalFormatter.format(focus.share * 100)}%`, t`quanto pesa il movimento sul totale del conto scelto`) : metric(t`Risultato`, t`Nessun segnale`, t`storia insufficiente`),
+    boundary: t`Insolito non significa sbagliato o sprecato. Il punteggio combina la distanza dalla storia della voce e il suo peso sul bilancio; i cambi di classificazione possono ancora influire.${state.valueMode === "real" ? t` Valori corretti per l’inflazione.` : t` Un’inflazione alta può far sembrare insolito un anno che non lo è: prova “Rivalutato a oggi” qui sopra.`}`,
+    source: sourceMarkup("budget-execution", t`Elaborazione su Rendiconto generale dello Stato`, { respectsMode: true })
   };
 }
 
@@ -2258,20 +2258,20 @@ function taxItems(row) {
 }
 
 const taxCategoryExplainers = {
-  irpef: "La principale imposta sul reddito delle persone: si paga a scaglioni su stipendi, pensioni e altri redditi individuali.",
-  ires: "L’imposta sul reddito delle società: colpisce l’utile di imprese e altri enti, non i redditi delle persone fisiche.",
-  "sostitutive-redditi": "Imposte che sostituiscono l’IRPEF o l’IRES ordinarie per specifici redditi, come cedolari secche o regimi agevolati.",
-  "altre-redditi": "Altre imposte dirette minori su patrimonio e reddito, raggruppate perché singolarmente di peso ridotto.",
-  "condoni-redditi": "Gettito da sanatorie e condoni fiscali su imposte dirette: un’entrata straordinaria, non strutturale.",
-  iva: "L’imposta sul valore aggiunto: si paga sulla maggior parte degli acquisti di beni e servizi, non solo sui redditi.",
-  "registro-bollo": "Imposte su atti, contratti e documenti: registrazione di compravendite, bolli su conti e documenti ufficiali.",
-  "altre-affari": "Altre imposte indirette minori sugli scambi economici, raggruppate perché singolarmente di peso ridotto.",
-  "condoni-affari": "Gettito da sanatorie e condoni fiscali su imposte indirette: un’entrata straordinaria, non strutturale.",
-  "accise-energia": "Accise su benzina, gasolio e altri prodotti energetici: incluse nel prezzo pagato alla pompa o in bolletta.",
-  "altre-accise": "Altre accise su produzione e consumi (es. tabacchi, alcolici), raggruppate perché singolarmente di peso ridotto.",
-  monopoli: "Gettito dai monopoli di Stato, storicamente legato a tabacchi e gestioni riservate.",
-  giochi: "Prelievo su scommesse, lotterie e apparecchi da intrattenimento.",
-  "5:tasse-e-imposte-da-attivita-di-gioco": "Prelievo su scommesse, lotterie e apparecchi da intrattenimento."
+  irpef: t`La principale imposta sul reddito delle persone: si paga a scaglioni su stipendi, pensioni e altri redditi individuali.`,
+  ires: t`L’imposta sul reddito delle società: colpisce l’utile di imprese e altri enti, non i redditi delle persone fisiche.`,
+  "sostitutive-redditi": t`Imposte che sostituiscono l’IRPEF o l’IRES ordinarie per specifici redditi, come cedolari secche o regimi agevolati.`,
+  "altre-redditi": t`Altre imposte dirette minori su patrimonio e reddito, raggruppate perché singolarmente di peso ridotto.`,
+  "condoni-redditi": t`Gettito da sanatorie e condoni fiscali su imposte dirette: un’entrata straordinaria, non strutturale.`,
+  iva: t`L’imposta sul valore aggiunto: si paga sulla maggior parte degli acquisti di beni e servizi, non solo sui redditi.`,
+  "registro-bollo": t`Imposte su atti, contratti e documenti: registrazione di compravendite, bolli su conti e documenti ufficiali.`,
+  "altre-affari": t`Altre imposte indirette minori sugli scambi economici, raggruppate perché singolarmente di peso ridotto.`,
+  "condoni-affari": t`Gettito da sanatorie e condoni fiscali su imposte indirette: un’entrata straordinaria, non strutturale.`,
+  "accise-energia": t`Accise su benzina, gasolio e altri prodotti energetici: incluse nel prezzo pagato alla pompa o in bolletta.`,
+  "altre-accise": t`Altre accise su produzione e consumi (es. tabacchi, alcolici), raggruppate perché singolarmente di peso ridotto.`,
+  monopoli: t`Gettito dai monopoli di Stato, storicamente legato a tabacchi e gestioni riservate.`,
+  giochi: t`Prelievo su scommesse, lotterie e apparecchi da intrattenimento.`,
+  "5:tasse-e-imposte-da-attivita-di-gioco": t`Prelievo su scommesse, lotterie e apparecchi da intrattenimento.`
 };
 
 
@@ -2283,7 +2283,7 @@ function renderTaxesExplorer() {
   const previous = series[index - 1];
   const allItems = taxItems(row);
   const items = allItems.length > 9
-    ? [...allItems.slice(0, 8), { key: "other-taxes", code: "other-taxes", label: "Altre imposte", value: allItems.slice(8).reduce((sum, item) => sum + item.value, 0) }]
+    ? [...allItems.slice(0, 8), { key: "other-taxes", code: "other-taxes", label: t`Altre imposte`, value: allItems.slice(8).reduce((sum, item) => sum + item.value, 0) }]
     : allItems;
   const focus = items.find(item => item.key === selection.focus) ?? items[0];
   const previousFocus = previous && focus?.key !== "other-taxes" ? taxItems(previous).find(item => item.code === focus?.code || item.label === focus?.label) : null;
@@ -2291,25 +2291,25 @@ function renderTaxesExplorer() {
   const explainer = focus ? taxCategoryExplainers[focus.code] : null;
   const categoryPanel = focus && (parentCategory || explainer) ? `<div class="tax-category-panel">${parentCategory ? `<p class="tax-category-label">${escapeHtml(parentCategory.label)} <span>${escapeHtml(formatCompactMoney(parentCategory.value))}</span></p>` : ""}${explainer ? `<p>${escapeHtml(explainer)}</p>` : ""}</div>` : "";
   return {
-    controls: controlSelect("year", "Anno", [...series].reverse().map(item => item.year), row.year),
+    controls: controlSelect("year", t`Anno`, [...series].reverse().map(item => item.year), row.year),
     stage: stackedBarStage(items, row.actual.taxRevenue, focus?.key) + categoryPanel,
     mount: stage => mountStackedBar(stage, items, focus?.key, key => {
       selection.focus = key;
       renderExplorer();
     }),
-    readout: focus ? metric("Voce scelta", formatCompactMoney(focus.value), focus.label) + metric("Peso", `${decimalFormatter.format(focus.value / row.actual.taxRevenue * 100)}%`, "delle entrate tributarie") + metric(`Dal ${previous?.year ?? "n.d."}`, previousFocus ? formatCompactMoney(focus.value - previousFocus.value, { signed: true }) : "n.d.", previousFocus ? formatPercent(changePercent(focus.value, previousFocus.value)) : "non confrontabile") : "",
-    boundary: "La composizione del gettito non dice chi sostiene davvero il carico fiscale: per famiglie e imprese servirebbero dati più dettagliati, che qui non ci sono.",
-    source: sourceMarkup("revenue-collection", "Rendiconto generale dello Stato")
+    readout: focus ? metric(t`Voce scelta`, formatCompactMoney(focus.value), focus.label) + metric(t`Peso`, `${decimalFormatter.format(focus.value / row.actual.taxRevenue * 100)}%`, t`delle entrate tributarie`) + metric(t`Dal ${previous?.year ?? t`n.d.`}`, previousFocus ? formatCompactMoney(focus.value - previousFocus.value, { signed: true }) : t`n.d.`, previousFocus ? formatPercent(changePercent(focus.value, previousFocus.value)) : t`non confrontabile`) : "",
+    boundary: t`La composizione del gettito non dice chi sostiene davvero il carico fiscale: per famiglie e imprese servirebbero dati più dettagliati, che qui non ci sono.`,
+    source: sourceMarkup("revenue-collection", t`Rendiconto generale dello Stato`)
   };
 }
 
 function spendingBlocks(row) {
   const items = [...(row.details?.currentSpending ?? []), ...(row.details?.capitalSpending ?? [])];
   const blocks = [
-    { key: "operations", label: "Funzionamento", pattern: /^funzionamento$/i },
-    { key: "transfers", label: "Trasferimenti", pattern: /^interventi$/i },
-    { key: "interest", label: "Interessi", pattern: /oneri del debito/i },
-    { key: "investment", label: "Investimenti", pattern: /^investimenti$/i }
+    { key: "operations", label: t`Funzionamento`, pattern: /^funzionamento$/i },
+    { key: "transfers", label: t`Trasferimenti`, pattern: /^interventi$/i },
+    { key: "interest", label: t`Interessi`, pattern: /oneri del debito/i },
+    { key: "investment", label: t`Investimenti`, pattern: /^investimenti$/i }
   ].map(block => ({ ...block, value: 0 }));
   let other = 0;
   for (const item of items) {
@@ -2317,7 +2317,7 @@ function spendingBlocks(row) {
     if (block) block.value += item.value;
     else other += item.value;
   }
-  return [...blocks, { key: "other", label: "Altre voci", value: other }].filter(item => item.value > 0);
+  return [...blocks, { key: "other", label: t`Altre voci`, value: other }].filter(item => item.value > 0);
 }
 
 function renderRigidityExplorer() {
@@ -2329,7 +2329,7 @@ function renderRigidityExplorer() {
   const lessFlexible = items.filter(item => ["operations", "transfers", "interest"].includes(item.key)).reduce((sum, item) => sum + item.value, 0);
   const scenarioBase = row.actual.finalSpending - lessFlexible;
   const scenarioSaving = scenarioBase * Number(selection.rate) / 100;
-  const controls = controlSelect("year", "Anno", [...series].reverse().map(item => item.year), row.year) + `<label><span>Scenario: −${escapeHtml(selection.rate)}%</span><input type="range" min="0" max="20" step="1" value="${escapeHtml(selection.rate)}" data-control="rate"></label>`;
+  const controls = controlSelect("year", t`Anno`, [...series].reverse().map(item => item.year), row.year) + `<label><span>${t`Scenario: −${escapeHtml(selection.rate)}%`}</span><input type="range" min="0" max="20" step="1" value="${escapeHtml(selection.rate)}" data-control="rate"></label>`;
   return {
     controls,
     stage: stackedBarStage(items, row.actual.finalSpending, focus.key),
@@ -2337,9 +2337,9 @@ function renderRigidityExplorer() {
       selection.focus = key;
       renderExplorer();
     }),
-    readout: metric("Meno flessibili", `${decimalFormatter.format(lessFlexible / row.actual.finalSpending * 100)}%`, "già impegnati in funzionamento, interessi e trasferimenti, prima di ogni decisione") + metric("Blocco scelto", formatCompactMoney(focus.value), focus.label) + metric("Effetto dello scenario", formatCompactMoney(-scenarioSaving, { signed: true }), `tagliando solo la spesa flessibile (${decimalFormatter.format(scenarioBase / row.actual.finalSpending * 100)}% del totale)`),
-    boundary: "È una lente contabile, non un elenco di spese buone o cattive. Lo scenario applica la stessa percentuale al blocco restante e non è una proposta di taglio. Quanto costeranno in futuro pensioni e interessi non è stimabile con questi soli dati: servirebbero demografia, occupazione e regole non presenti nel rendiconto.",
-    source: sourceMarkup("budget-execution", "Elaborazione sul Rendiconto generale dello Stato")
+    readout: metric(t`Meno flessibili`, `${decimalFormatter.format(lessFlexible / row.actual.finalSpending * 100)}%`, t`già impegnati in funzionamento, interessi e trasferimenti, prima di ogni decisione`) + metric(t`Blocco scelto`, formatCompactMoney(focus.value), focus.label) + metric(t`Effetto dello scenario`, formatCompactMoney(-scenarioSaving, { signed: true }), t`tagliando solo la spesa flessibile (${decimalFormatter.format(scenarioBase / row.actual.finalSpending * 100)}% del totale)`),
+    boundary: t`È una lente contabile, non un elenco di spese buone o cattive. Lo scenario applica la stessa percentuale al blocco restante e non è una proposta di taglio. Quanto costeranno in futuro pensioni e interessi non è stimabile con questi soli dati: servirebbero demografia, occupazione e regole non presenti nel rendiconto.`,
+    source: sourceMarkup("budget-execution", t`Elaborazione sul Rendiconto generale dello Stato`)
   };
 }
 
@@ -2371,13 +2371,13 @@ function renderGovernmentsExplorer() {
   const first = governmentCard(firstGovernment, selection.measure);
   const second = governmentCard(secondGovernment, selection.measure);
   const options = available.map(item => ({ value: item.id, label: item.name }));
-  const card = item => `<div class="flow-step${item === second ? " accent" : ""}"><span>${escapeHtml(item.government.name)} · ${item.rows[0]?.year ?? "n.d."}–${item.rows.at(-1)?.year ?? "n.d."}</span><b>${escapeHtml(formatCompactMoney(item.last))}</b><small>${Number.isFinite(item.cagr) ? `${escapeHtml(formatPercent(item.cagr))} medio annuo` : "un solo anno fiscale"}</small></div>`;
+  const card = item => `<div class="flow-step${item === second ? " accent" : ""}"><span>${escapeHtml(item.government.name)} · ${item.rows[0]?.year ?? t`n.d.`}–${item.rows.at(-1)?.year ?? t`n.d.`}</span><b>${escapeHtml(formatCompactMoney(item.last))}</b><small>${Number.isFinite(item.cagr) ? t`${escapeHtml(formatPercent(item.cagr))} medio annuo` : t`un solo anno fiscale`}</small></div>`;
   return {
-    controls: controlSelect("first", "Primo periodo", options, firstGovernment.id) + controlSelect("second", "Secondo periodo", options, secondGovernment.id) + controlSelect("measure", "Misura", [{ value: "finalSpending", label: "Spese finali" }, { value: "finalRevenue", label: "Entrate finali" }, { value: "interestSpending", label: "Interessi" }], selection.measure),
+    controls: controlSelect("first", t`Primo periodo`, options, firstGovernment.id) + controlSelect("second", t`Secondo periodo`, options, secondGovernment.id) + controlSelect("measure", t`Misura`, [{ value: "finalSpending", label: t`Spese finali` }, { value: "finalRevenue", label: t`Entrate finali` }, { value: "interestSpending", label: t`Interessi` }], selection.measure),
     stage: `<div class="flow-steps" style="--steps:2">${card(first)}${card(second)}</div>`,
-    readout: metric(firstGovernment.name, Number.isFinite(first.cagr) ? formatPercent(first.cagr) : "n.d.", "variazione media annua") + metric(secondGovernment.name, Number.isFinite(second.cagr) ? formatPercent(second.cagr) : "n.d.", "variazione media annua") + metric("Differenza finale", formatCompactMoney((second.last ?? 0) - (first.last ?? 0), { signed: true }), valueModeNote()),
-    boundary: `Ogni anno è assegnato al governo in carica per più giorni. Il primo bilancio può essere ereditato; shock esterni e composizione del Parlamento non sono attribuiti automaticamente al governo.${state.valueMode === "real" ? " Valori corretti per l’inflazione: periodi lontani nel tempo restano confrontabili a parità di potere d’acquisto." : " Sono euro come pubblicati: per periodi con inflazione molto diversa, prova “Rivalutato a oggi” qui sopra."}`,
-    source: `Rendiconto generale dello Stato · <a href="${escapeHtml(state.analyses.source.governments[0])}" target="_blank" rel="noreferrer">cronologia ufficiale dei governi ↗</a>`
+    readout: metric(firstGovernment.name, Number.isFinite(first.cagr) ? formatPercent(first.cagr) : t`n.d.`, t`variazione media annua`) + metric(secondGovernment.name, Number.isFinite(second.cagr) ? formatPercent(second.cagr) : t`n.d.`, t`variazione media annua`) + metric(t`Differenza finale`, formatCompactMoney((second.last ?? 0) - (first.last ?? 0), { signed: true }), valueModeNote()),
+    boundary: t`Ogni anno è assegnato al governo in carica per più giorni. Il primo bilancio può essere ereditato; shock esterni e composizione del Parlamento non sono attribuiti automaticamente al governo.${state.valueMode === "real" ? t` Valori corretti per l’inflazione: periodi lontani nel tempo restano confrontabili a parità di potere d’acquisto.` : t` Sono euro come pubblicati: per periodi con inflazione molto diversa, prova “Rivalutato a oggi” qui sopra.`}`,
+    source: t`Rendiconto generale dello Stato · <a href="${escapeHtml(state.analyses.source.governments[0])}" target="_blank" rel="noreferrer">cronologia ufficiale dei governi ↗</a>`
   };
 }
 
@@ -2389,18 +2389,18 @@ function renderWorksExplorer() {
   const data = project ?? region;
   const realizedBase = project ? project.realized + project.remaining : region.realized + region.remaining;
   return {
-    controls: controlSelect("region", "Territorio", regions.map(item => ({ value: item.code, label: item.label })), region.code) + controlSelect("project", "Opera", [{ value: "total", label: "Tutte le opere" }, ...region.topProjects.map(item => ({ value: item.key, label: item.title }))], project?.key ?? "total"),
+    controls: controlSelect("region", t`Territorio`, regions.map(item => ({ value: item.code, label: item.label })), region.code) + controlSelect("project", t`Opera`, [{ value: "total", label: t`Tutte le opere` }, ...region.topProjects.map(item => ({ value: item.key, label: item.title }))], project?.key ?? "total"),
     stage: flowMarkup([
-      { label: "Finanziamenti", value: formatCompactMoney(data.funding) },
-      { label: "Costo pianificato", value: formatCompactMoney(data.plannedCost) },
-      { label: "Realizzato", value: formatCompactMoney(data.realized) },
-      { label: "Pagato", value: formatCompactMoney(data.paid), accent: true }
+      { label: t`Finanziamenti`, value: formatCompactMoney(data.funding) },
+      { label: t`Costo pianificato`, value: formatCompactMoney(data.plannedCost) },
+      { label: t`Realizzato`, value: formatCompactMoney(data.realized) },
+      { label: t`Pagato`, value: formatCompactMoney(data.paid), accent: true }
     ]),
     readout: project
-      ? metric("Opera", project.title, project.cup ? `CUP ${project.cup}` : project.status) + metric("Avanzamento", realizedBase ? `${decimalFormatter.format(project.realized / realizedBase * 100)}%` : "n.d.", "quota già realizzata sul totale dell’opera (fatto più da fare)") + metric("Fine", project.actualEnd || project.expectedEnd || "n.d.", project.actualEnd ? "data effettiva" : "data prevista")
-      : metric("Progetti collegati", numberFormatter.format(region.projectCount), "tramite CUP") + metric("Conclusi", numberFormatter.format(region.completedCount), `${region.projectCount ? decimalFormatter.format(region.completedCount / region.projectCount * 100) : "0"}%`) + metric("Oltre la data prevista", numberFormatter.format(region.delayedCount), "senza fine effettiva registrata"),
-    boundary: "Gli aggregati collegano programmazione, avanzamento e pagamenti. Una data superata non basta a dire che il ritardo sia colpa dell’amministrazione.",
-    source: sourceMarkup("works-projects", "Monitoraggio opere pubbliche")
+      ? metric(t`Opera`, project.title, project.cup ? t`CUP ${project.cup}` : project.status) + metric(t`Avanzamento`, realizedBase ? `${decimalFormatter.format(project.realized / realizedBase * 100)}%` : t`n.d.`, t`quota già realizzata sul totale dell’opera (fatto più da fare)`) + metric(t`Fine`, project.actualEnd || project.expectedEnd || t`n.d.`, project.actualEnd ? t`data effettiva` : t`data prevista`)
+      : metric(t`Progetti collegati`, numberFormatter.format(region.projectCount), t`tramite CUP`) + metric(t`Conclusi`, numberFormatter.format(region.completedCount), `${region.projectCount ? decimalFormatter.format(region.completedCount / region.projectCount * 100) : "0"}%`) + metric(t`Oltre la data prevista`, numberFormatter.format(region.delayedCount), t`senza fine effettiva registrata`),
+    boundary: t`Gli aggregati collegano programmazione, avanzamento e pagamenti. Una data superata non basta a dire che il ritardo sia colpa dell’amministrazione.`,
+    source: sourceMarkup("works-projects", t`Monitoraggio opere pubbliche`)
   };
 }
 
@@ -2415,14 +2415,14 @@ function renderTerritoriesExplorer() {
   const municipalities = data.municipalities.filter(item => item.regionCode === selection.region).sort((a, b) => a.name.localeCompare(b.name, "it"));
   const municipality = municipalities.find(item => municipalityKey(item) === selection.municipality) ?? municipalities[0];
   const position = Math.max(1, Math.min(99, municipality.percentile));
-  const regionOptions = data.regions.map(value => ({ value, label: data.regionLabels?.[value] ?? state.analyses.works.find(item => item.code === value)?.label ?? `Regione ${value}` }));
+  const regionOptions = data.regions.map(value => ({ value, label: data.regionLabels?.[value] ?? state.analyses.works.find(item => item.code === value)?.label ?? t`Regione ${value}` }));
   const unavailable = data.coverage?.unavailableRegionCodes.map(code => data.regionLabels?.[code] ?? code).join(", ");
   return {
-    controls: controlSelect("region", "Regione", regionOptions, selection.region) + controlSelect("municipality", "Comune", municipalities.map(item => ({ value: municipalityKey(item), label: item.name })), municipalityKey(municipality)),
-    stage: `<div class="meter-board"><div class="big-story-number"><b>${escapeHtml(formatCompactMoney(municipality.perCapita))}</b><span>pagamenti per abitante nel ${data.year}</span></div><div class="meter-line"><div class="meter-marker" style="left:${position}%"><b>${Math.round(municipality.percentile)}°</b></div></div><div class="meter-labels"><span>meno dei pari</span><span>${escapeHtml(municipality.band)}</span><span>più dei pari</span></div></div>`,
-    readout: metric("Comune", municipality.name, municipality.provinceShort) + metric("Pagamenti", formatCompactMoney(municipality.total), `${numberFormatter.format(municipality.population)} abitanti`) + metric("Posizione", `${Math.round(municipality.percentile)}° percentile`, municipality.band),
-    boundary: `Il confronto usa Comuni della stessa fascia di popolazione. Più spesa non significa automaticamente servizi migliori; qui osserviamo solo i pagamenti di cassa. Copertura ${data.coverage?.includedRegions ?? data.regions.length}/${data.coverage?.requestedRegions ?? data.regions.length} regioni${unavailable ? `; escluse per dati di dicembre o popolazione mancanti: ${unavailable}` : ""}.`,
-    source: sourceMarkup("territories", "SIOPE · pagamenti dei Comuni")
+    controls: controlSelect("region", t`Regione`, regionOptions, selection.region) + controlSelect("municipality", t`Comune`, municipalities.map(item => ({ value: municipalityKey(item), label: item.name })), municipalityKey(municipality)),
+    stage: `<div class="meter-board"><div class="big-story-number"><b>${escapeHtml(formatCompactMoney(municipality.perCapita))}</b><span>${t`pagamenti per abitante nel ${data.year}`}</span></div><div class="meter-line"><div class="meter-marker" style="left:${position}%"><b>${t`${Math.round(municipality.percentile)}°`}</b></div></div><div class="meter-labels"><span>${t`meno dei pari`}</span><span>${escapeHtml(municipality.band)}</span><span>${t`più dei pari`}</span></div></div>`,
+    readout: metric(t`Comune`, municipality.name, municipality.provinceShort) + metric(t`Pagamenti`, formatCompactMoney(municipality.total), t`${numberFormatter.format(municipality.population)} abitanti`) + metric(t`Posizione`, t`${Math.round(municipality.percentile)}° percentile`, municipality.band),
+    boundary: t`Il confronto usa Comuni della stessa fascia di popolazione. Più spesa non significa automaticamente servizi migliori; qui osserviamo solo i pagamenti di cassa. Copertura ${data.coverage?.includedRegions ?? data.regions.length}/${data.coverage?.requestedRegions ?? data.regions.length} regioni${unavailable ? t`; escluse per dati di dicembre o popolazione mancanti: ${unavailable}` : ""}.`,
+    source: sourceMarkup("territories", t`SIOPE · pagamenti dei Comuni`)
   };
 }
 
@@ -2431,26 +2431,26 @@ function renderHealthExplorer() {
   const selection = explorerSelection("health", { region: data.regions[0].code, focus: "personnel" });
   const region = data.regions.find(item => item.code === selection.region) ?? data.regions[0];
   const definitions = [
-    { key: "personnel", label: "Personale" },
-    { key: "services", label: "Servizi" },
-    { key: "pharmaceuticals", label: "Farmaci" },
-    { key: "depreciation", label: "Ammortamenti" },
-    { key: "other", label: "Altri costi" }
+    { key: "personnel", label: t`Personale` },
+    { key: "services", label: t`Servizi` },
+    { key: "pharmaceuticals", label: t`Farmaci` },
+    { key: "depreciation", label: t`Ammortamenti` },
+    { key: "other", label: t`Altri costi` }
   ];
   const items = definitions.map(item => ({ ...item, value: Math.max(0, region[item.key]) })).filter(item => item.value > 0);
   const focus = items.find(item => item.key === selection.focus) ?? items[0];
   const national = data.series.at(-1);
   const firstNational = data.series[0];
   return {
-    controls: controlSelect("region", "Regione", data.regions.map(item => ({ value: item.code, label: item.label })), region.code),
+    controls: controlSelect("region", t`Regione`, data.regions.map(item => ({ value: item.code, label: item.label })), region.code),
     stage: stackedBarStage(items, region.total, focus.key),
     mount: stage => mountStackedBar(stage, items, focus.key, key => {
       selection.focus = key;
       renderExplorer();
     }),
-    readout: metric(focus.label, formatCompactMoney(focus.value), `${decimalFormatter.format(focus.value / region.total * 100)}% dei costi regionali`) + metric("Totale regionale", formatCompactMoney(region.total), "valore contabile, non pro capite") + metric(`Italia ${firstNational.year}–${national.year}`, formatCompactMoney(national.total - firstNational.total, { signed: true }), formatPercent(changePercent(national.total, firstNational.total))),
-    boundary: "Sono costi contabili del Servizio sanitario: da soli, senza dati su popolazione, bisogni ed esiti clinici, non dicono nulla sull’efficienza o sulla qualità delle cure.",
-    source: sourceMarkup("health-regional", "Conti economici degli enti sanitari")
+    readout: metric(focus.label, formatCompactMoney(focus.value), t`${decimalFormatter.format(focus.value / region.total * 100)}% dei costi regionali`) + metric(t`Totale regionale`, formatCompactMoney(region.total), t`valore contabile, non pro capite`) + metric(t`Italia ${firstNational.year}–${national.year}`, formatCompactMoney(national.total - firstNational.total, { signed: true }), formatPercent(changePercent(national.total, firstNational.total))),
+    boundary: t`Sono costi contabili del Servizio sanitario: da soli, senza dati su popolazione, bisogni ed esiti clinici, non dicono nulla sull’efficienza o sulla qualità delle cure.`,
+    source: sourceMarkup("health-regional", t`Conti economici degli enti sanitari`)
   };
 }
 
@@ -2460,7 +2460,7 @@ function formatHouseholdValue(value, unit) {
 
 function formatHouseholdDelta(value, unit) {
   const sign = value > 0 ? "+" : "";
-  return `${sign}${decimalFormatter.format(value)} ${unit === "index" ? "punti indice" : "punti"}`;
+  return t`${sign}${decimalFormatter.format(value)} ${unit === "index" ? t`punti indice` : t`punti`}`;
 }
 
 function renderHouseholdsExplorer() {
@@ -2479,32 +2479,32 @@ function renderHouseholdsExplorer() {
   const currentYearLag = state.accounts.coverage.latestActualYear - latest.year;
   const dataset = data.source.datasets.find(item => item.id === measure.id);
   return {
-    controls: controlSelect("measure", "Indicatore", data.measures.map(item => ({ value: item.id, label: item.label.it })), measure.id),
-    stage: echartsStage(`${measure.label.it} dal ${first.year} al ${latest.year}`),
+    controls: controlSelect("measure", t`Indicatore`, data.measures.map(item => ({ value: item.id, label: item.label.it })), measure.id),
+    stage: echartsStage(t`${measure.label.it} dal ${first.year} al ${latest.year}`),
     mount: stage => mountStageTimeLine(stage, points, selected.year, {
       formatValue: value => formatHouseholdValue(value, measure.unit),
       zeroBased: false,
-      breakLabel: "interruzione di serie segnalata da Eurostat",
-      ariaTitle: `${measure.label.it} dal ${first.year} al ${latest.year}`,
+      breakLabel: t`interruzione di serie segnalata da Eurostat`,
+      ariaTitle: t`${measure.label.it} dal ${first.year} al ${latest.year}`,
       onSelectYear: year => {
         selection.focus = String(year);
         renderExplorer();
       }
     }),
-    readout: metric(`${selected.year}`, formatHouseholdValue(selected.value, measure.unit), selected.flag ? "interruzione di serie segnalata da Eurostat" : "dato Eurostat") +
-      metric(`Dal ${first.year} al ${selected.year}`, formatHouseholdDelta(delta, measure.unit), crossesBreak ? `attraversa una o più interruzioni di serie segnalate da Eurostat` : `${first.year} è il primo anno pubblicato per questo indicatore`) +
-      metric("Copertura", `${first.year}–${latest.year}`, currentYearLag > 0 ? `dato più recente con ${currentYearLag} ${currentYearLag === 1 ? "anno" : "anni"} di ritardo rispetto al conto dello Stato` : "aggiornato all’ultimo anno del conto"),
-    boundary: `${measure.description.it} Non misura salari individuali né patrimonio delle famiglie: servirebbero rispettivamente dati INPS e l’indagine sui bilanci delle famiglie di Banca d’Italia, fonti diverse da questa e non ancora integrate.`,
-    source: dataset ? `Fonte: Eurostat, dati trasmessi dall’Italia tramite ISTAT · <a href="${escapeHtml(dataset.apiUrl)}" target="_blank" rel="noreferrer">apri la serie ↗</a>` : "Fonte: Eurostat, dati trasmessi dall’Italia tramite ISTAT."
+    readout: metric(`${selected.year}`, formatHouseholdValue(selected.value, measure.unit), selected.flag ? t`interruzione di serie segnalata da Eurostat` : t`dato Eurostat`) +
+      metric(t`Dal ${first.year} al ${selected.year}`, formatHouseholdDelta(delta, measure.unit), crossesBreak ? t`attraversa una o più interruzioni di serie segnalate da Eurostat` : t`${first.year} è il primo anno pubblicato per questo indicatore`) +
+      metric(t`Copertura`, `${first.year}–${latest.year}`, currentYearLag > 0 ? t`dato più recente con ${currentYearLag} ${currentYearLag === 1 ? t`anno` : t`anni`} di ritardo rispetto al conto dello Stato` : t`aggiornato all’ultimo anno del conto`),
+    boundary: t`${measure.description.it} Non misura salari individuali né patrimonio delle famiglie: servirebbero rispettivamente dati INPS e l’indagine sui bilanci delle famiglie di Banca d’Italia, fonti diverse da questa e non ancora integrate.`,
+    source: dataset ? t`Fonte: Eurostat, dati trasmessi dall’Italia tramite ISTAT · <a href="${escapeHtml(dataset.apiUrl)}" target="_blank" rel="noreferrer">apri la serie ↗</a>` : t`Fonte: Eurostat, dati trasmessi dall’Italia tramite ISTAT.`
   };
 }
 
 
 const pensionScenes = [
-  { id: "spend", short: "Quanto spendiamo", title: "Quanto spende l’Italia in pensioni?", lead: "La spesa pensionistica complessiva rilevata da Eurostat, non solo la quota che compare nel bilancio dello Stato." },
-  { id: "funding", short: "Come si finanzia", title: "Da dove arrivano i soldi delle pensioni?", lead: "Contributi di lavoratori e datori di lavoro, fiscalità generale e altre entrate: il finanziamento è comune a tutta la protezione sociale, non solo alle pensioni." },
-  { id: "pensioners", short: "Chi le riceve", title: "Quante persone ricevono una pensione?", lead: "Beneficiari per tipo di prestazione, a confronto con la popolazione in età pensionabile." },
-  { id: "retirement", short: "Chi si avvicina", title: "Quante persone si avvicinano alla pensione?", lead: "Quante persone raggiungono l’età della pensione ogni anno, oggi e nei prossimi decenni, secondo Eurostat." }
+  { id: "spend", short: t`Quanto spendiamo`, title: t`Quanto spende l’Italia in pensioni?`, lead: t`La spesa pensionistica complessiva rilevata da Eurostat, non solo la quota che compare nel bilancio dello Stato.` },
+  { id: "funding", short: t`Come si finanzia`, title: t`Da dove arrivano i soldi delle pensioni?`, lead: t`Contributi di lavoratori e datori di lavoro, fiscalità generale e altre entrate: il finanziamento è comune a tutta la protezione sociale, non solo alle pensioni.` },
+  { id: "pensioners", short: t`Chi le riceve`, title: t`Quante persone ricevono una pensione?`, lead: t`Beneficiari per tipo di prestazione, a confronto con la popolazione in età pensionabile.` },
+  { id: "retirement", short: t`Chi si avvicina`, title: t`Quante persone si avvicinano alla pensione?`, lead: t`Quante persone raggiungono l’età della pensione ogni anno, oggi e nei prossimi decenni, secondo Eurostat.` }
 ];
 
 function pensionSelection(id, defaults) {
@@ -2513,25 +2513,25 @@ function pensionSelection(id, defaults) {
 }
 
 function formatPersonCount(value) {
-  return Number.isFinite(value) ? numberFormatter.format(Math.round(value)) : "n.d.";
+  return Number.isFinite(value) ? numberFormatter.format(Math.round(value)) : t`n.d.`;
 }
 
 function pensionLagNote(latestYear) {
   const lag = state.accounts.coverage.latestActualYear - latestYear;
   return lag > 0
-    ? `Eurostat pubblica questi dati con un ritardo di ${lag} ${lag === 1 ? "anno" : "anni"} rispetto al conto dello Stato: il ${latestYear} è l’anno più recente disponibile.`
-    : `Il ${latestYear} è l’anno più recente pubblicato da Eurostat.`;
+    ? t`Eurostat pubblica questi dati con un ritardo di ${lag} ${lag === 1 ? t`anno` : t`anni`} rispetto al conto dello Stato: il ${latestYear} è l’anno più recente disponibile.`
+    : t`Il ${latestYear} è l’anno più recente pubblicato da Eurostat.`;
 }
 
 function pensionValueModeNote() {
-  return state.valueMode === "real" ? `euro rivalutati a oggi (${state.inflationBaseYear}), corretti per l’inflazione` : "euro come pubblicati da Eurostat, senza rivalutazione";
+  return state.valueMode === "real" ? t`euro rivalutati a oggi (${state.inflationBaseYear}), corretti per l’inflazione` : t`euro come pubblicati da Eurostat, senza rivalutazione`;
 }
 
 function pensionDatasetSource(id, { via = "Eurostat" } = {}) {
   const dataset = state.pensions.source.datasets.find(item => item.id === id);
   return dataset
-    ? `Fonte: ${via}, dati trasmessi dall’Italia tramite ISTAT · <a href="${escapeHtml(dataset.apiUrl)}" target="_blank" rel="noreferrer">apri la serie ↗</a>`
-    : `Fonte: ${via}, dati trasmessi dall’Italia tramite ISTAT.`;
+    ? t`Fonte: ${via}, dati trasmessi dall’Italia tramite ISTAT · <a href="${escapeHtml(dataset.apiUrl)}" target="_blank" rel="noreferrer">apri la serie ↗</a>`
+    : t`Fonte: ${via}, dati trasmessi dall’Italia tramite ISTAT.`;
 }
 
 function renderPensionSpendScene() {
@@ -2550,7 +2550,7 @@ function renderPensionSpendScene() {
       flag: null
     };
   });
-  if (!points.length) return unavailableScene("Nessun anno di questa serie è coperto dall’indice ISTAT: passa a “Come pubblicato” per vederla intera.", pensionDatasetSource("expenditureTotal", { via: "Eurostat (ESSPROS)" }));
+  if (!points.length) return unavailableScene(t`Nessun anno di questa serie è coperto dall’indice ISTAT: passa a “Come pubblicato” per vederla intera.`, pensionDatasetSource("expenditureTotal", { via: "Eurostat (ESSPROS)" }));
   const latest = points.at(-1);
   const first = points[0];
   const selectedYear = Number(selection.focus) || latest.year;
@@ -2559,28 +2559,28 @@ function renderPensionSpendScene() {
   const oldAgeShare = selected.oldAge != null ? (selected.oldAge / selected.value) * 100 : null;
   return {
     controls: "",
-    stage: echartsStage(`Spesa pensionistica dal ${first.year} al ${latest.year}`),
+    stage: echartsStage(t`Spesa pensionistica dal ${first.year} al ${latest.year}`),
     mount: stage => mountStageTimeLine(stage, points, selected.year, {
       formatValue: value => formatCompactMoney(value),
       zeroBased: false,
       money: true,
-      ariaTitle: `Spesa pensionistica dal ${first.year} al ${latest.year}`,
+      ariaTitle: t`Spesa pensionistica dal ${first.year} al ${latest.year}`,
       onSelectYear: year => {
         selection.focus = String(year);
         renderPensionsExplorer();
       }
     }),
-    readout: metric(`${selected.year}`, formatCompactMoney(selected.value), "spesa pensionistica totale (ESSPROS)")
-      + metric("Quota vecchiaia", oldAgeShare != null ? `${decimalFormatter.format(oldAgeShare)}%` : "n.d.", "il resto è superstiti e invalidità")
-      + metric(`Dal ${first.year} al ${selected.year}`, formatCompactMoney(delta, { signed: true }), pensionValueModeNote()),
+    readout: metric(`${selected.year}`, formatCompactMoney(selected.value), t`spesa pensionistica totale (ESSPROS)`)
+      + metric(t`Quota vecchiaia`, oldAgeShare != null ? `${decimalFormatter.format(oldAgeShare)}%` : t`n.d.`, t`il resto è superstiti e invalidità`)
+      + metric(t`Dal ${first.year} al ${selected.year}`, formatCompactMoney(delta, { signed: true }), pensionValueModeNote()),
     // Il lettore ha appena visto 122 mld nella scheda sopra e ora ne legge 331: il ponte
     // fra i due numeri deve stare qui, non in fondo, o il sito sembra contraddirsi.
     boundary: `${(() => {
       const budgetRow = state.displaySeries.at(-1);
       const budgetAmount = budgetRow ? missionValue(budgetRow, "025") : null;
       if (!budgetAmount || !selected.value) return "";
-      return `Nel bilancio dello Stato se ne vede il ${decimalFormatter.format(budgetAmount / selected.value * 100)}%: ${formatBillions(budgetAmount)} sui ${formatBillions(selected.value)} che l’Italia spende in pensioni (la scheda qui sopra, anno ${budgetRow.year}). Il resto passa dall’INPS e dagli altri enti previdenziali. `;
-    })()}${pensionLagNote(latest.year)} Include tutte le prestazioni pensionistiche italiane rilevate da Eurostat (INPS e altri enti), non solo la quota che compare nel bilancio dello Stato.${inflationTrimNote(trimmed, available[0].year, first.year)}`,
+      return t`Nel bilancio dello Stato se ne vede il ${decimalFormatter.format(budgetAmount / selected.value * 100)}%: ${formatBillions(budgetAmount)} sui ${formatBillions(selected.value)} che l’Italia spende in pensioni (la scheda qui sopra, anno ${budgetRow.year}). Il resto passa dall’INPS e dagli altri enti previdenziali. `;
+    })()}${pensionLagNote(latest.year)} ${t`Include tutte le prestazioni pensionistiche italiane rilevate da Eurostat (INPS e altri enti), non solo la quota che compare nel bilancio dello Stato.`}${inflationTrimNote(trimmed, available[0].year, first.year)}`,
     source: pensionDatasetSource("expenditureTotal", { via: "Eurostat (ESSPROS)" })
   };
 }
@@ -2591,7 +2591,7 @@ function renderPensionFundingScene() {
   // Stessa ragione della scheda sulla spesa: in "rivalutato" il selettore non deve offrire
   // anni per cui un fattore di rivalutazione non esiste.
   const { rows, trimmed } = trimToInflationCoverage(available);
-  if (!rows.length) return unavailableScene("Nessun anno di questa serie è coperto dall’indice ISTAT: passa a “Come pubblicato” per vederla intera.", pensionDatasetSource("receiptsTotal", { via: "Eurostat (ESSPROS)" }));
+  if (!rows.length) return unavailableScene(t`Nessun anno di questa serie è coperto dall’indice ISTAT: passa a “Come pubblicato” per vederla intera.`, pensionDatasetSource("receiptsTotal", { via: "Eurostat (ESSPROS)" }));
   const latest = rows.at(-1);
   const selection = pensionSelection("funding", { year: String(latest.year), slice: "contributions" });
   const row = rows.find(item => item.year === Number(selection.year)) ?? latest;
@@ -2599,20 +2599,20 @@ function renderPensionFundingScene() {
   const items = [
     {
       key: "contributions",
-      short: "Contributi",
-      label: "Contributi obbligatori versati da lavoratori e datori di lavoro, calcolati sul reddito da lavoro: finanziano tutta la protezione sociale, non solo le pensioni",
+      short: t`Contributi`,
+      label: t`Contributi obbligatori versati da lavoratori e datori di lavoro, calcolati sul reddito da lavoro: finanziano tutta la protezione sociale, non solo le pensioni`,
       value: row.contributions * factor
     },
     {
       key: "generalGovernment",
-      short: "Fiscalità generale",
-      label: "Fondi trasferiti dalle amministrazioni pubbliche, finanziati dalle imposte generali (IRPEF, IVA e altre), non da un contributo specifico legato al lavoro",
+      short: t`Fiscalità generale`,
+      label: t`Fondi trasferiti dalle amministrazioni pubbliche, finanziati dalle imposte generali (IRPEF, IVA e altre), non da un contributo specifico legato al lavoro`,
       value: row.generalGovernment * factor
     },
     {
       key: "other",
-      short: "Altro",
-      label: "Rendimenti da investimenti e altre entrate minori dei sistemi di protezione sociale",
+      short: t`Altro`,
+      label: t`Rendimenti da investimenti e altre entrate minori dei sistemi di protezione sociale`,
       value: row.other * factor
     }
   ];
@@ -2621,16 +2621,16 @@ function renderPensionFundingScene() {
   const accountRow = state.displaySeries.find(item => item.year === row.year);
   const missionAmount = accountRow ? missionValue(accountRow, "025") : null;
   return {
-    controls: controlSelect("year", "Anno", [...rows].reverse().map(item => item.year), row.year),
-    stage: categoryBarStage(items, selected, "Da dove arrivano le entrate della protezione sociale"),
+    controls: controlSelect("year", t`Anno`, [...rows].reverse().map(item => item.year), row.year),
+    stage: categoryBarStage(items, selected, t`Da dove arrivano le entrate della protezione sociale`),
     mount: stage => mountCategoryBars(stage, items, selected.key, key => {
       selection.slice = key;
       renderPensionsExplorer();
     }),
-    readout: metric(`${row.year}`, formatCompactMoney(total), "entrate totali della protezione sociale, non solo pensioni")
-      + metric(`${selected.short}`, `${decimalFormatter.format(selected.value / total * 100)}%`, "quota sul totale delle entrate")
-      + metric("Bilancio dello Stato", missionAmount ? formatCompactMoney(missionAmount) : "n.d.", "missione “Politiche previdenziali”: parte della fiscalità generale qui sopra, non un importo separato"),
-    boundary: `${pensionLagNote(latest.year)} Le entrate mostrate coprono l’intera protezione sociale (pensioni, sanità, disoccupazione, famiglia…), non le sole pensioni: il finanziamento è comune, non tracciabile prestazione per prestazione. La fiscalità generale qui sopra comprende la missione “Politiche previdenziali” del bilancio dello Stato, ma è più ampia: la missione è una singola voce di spesa statale, la fiscalità generale è tutto quello che le amministrazioni pubbliche trasferiscono al sistema di protezione sociale.${inflationTrimNote(trimmed, available[0].year, rows[0].year)}`,
+    readout: metric(`${row.year}`, formatCompactMoney(total), t`entrate totali della protezione sociale, non solo pensioni`)
+      + metric(`${selected.short}`, `${decimalFormatter.format(selected.value / total * 100)}%`, t`quota sul totale delle entrate`)
+      + metric(t`Bilancio dello Stato`, missionAmount ? formatCompactMoney(missionAmount) : t`n.d.`, t`missione “Politiche previdenziali”: parte della fiscalità generale qui sopra, non un importo separato`),
+    boundary: `${pensionLagNote(latest.year)} ${t`Le entrate mostrate coprono l’intera protezione sociale (pensioni, sanità, disoccupazione, famiglia…), non le sole pensioni: il finanziamento è comune, non tracciabile prestazione per prestazione. La fiscalità generale qui sopra comprende la missione “Politiche previdenziali” del bilancio dello Stato, ma è più ampia: la missione è una singola voce di spesa statale, la fiscalità generale è tutto quello che le amministrazioni pubbliche trasferiscono al sistema di protezione sociale.`}${inflationTrimNote(trimmed, available[0].year, rows[0].year)}`,
     source: pensionDatasetSource("receiptsTotal", { via: "Eurostat (ESSPROS)" })
   };
 }
@@ -2653,20 +2653,20 @@ function renderPensionersScene() {
   const population65 = data.cohorts.find(item => item.year === selected.year && !item.projected)?.age65 ?? null;
   return {
     controls: "",
-    stage: echartsStage(`Beneficiari di pensione dal ${first.year} al ${latest.year}`),
+    stage: echartsStage(t`Beneficiari di pensione dal ${first.year} al ${latest.year}`),
     mount: stage => mountStageTimeLine(stage, points, selected.year, {
       formatValue: value => formatPersonCount(value),
       zeroBased: false,
-      ariaTitle: `Beneficiari di pensione dal ${first.year} al ${latest.year}`,
+      ariaTitle: t`Beneficiari di pensione dal ${first.year} al ${latest.year}`,
       onSelectYear: year => {
         selection.focus = String(year);
         renderPensionsExplorer();
       }
     }),
-    readout: metric(`${selected.year}`, formatPersonCount(selected.value), "pensioni per vecchiaia, superstiti e invalidità")
-      + metric("Di cui vecchiaia", formatPersonCount(selected.oldAge), "la componente più numerosa")
-      + metric("Persone di 65 anni", population65 != null ? formatPersonCount(population65) : "n.d.", "quante ne compiono in un anno: non coincide con i beneficiari, si può andare in pensione prima o dopo"),
-    boundary: "I beneficiari sono conteggiati per tipo di prestazione, non per persona: chi riceve più pensioni (per esempio vecchiaia e superstiti insieme) può comparire in più conteggi. Il confronto con le persone che compiono 65 anni in un anno è solo illustrativo: l’età pensionabile effettiva varia in base alla storia contributiva.",
+    readout: metric(`${selected.year}`, formatPersonCount(selected.value), t`pensioni per vecchiaia, superstiti e invalidità`)
+      + metric(t`Di cui vecchiaia`, formatPersonCount(selected.oldAge), t`la componente più numerosa`)
+      + metric(t`Persone di 65 anni`, population65 != null ? formatPersonCount(population65) : t`n.d.`, t`quante ne compiono in un anno: non coincide con i beneficiari, si può andare in pensione prima o dopo`),
+    boundary: t`I beneficiari sono conteggiati per tipo di prestazione, non per persona: chi riceve più pensioni (per esempio vecchiaia e superstiti insieme) può comparire in più conteggi. Il confronto con le persone che compiono 65 anni in un anno è solo illustrativo: l’età pensionabile effettiva varia in base alla storia contributiva.`,
     source: pensionDatasetSource("beneficiariesOldAge")
   };
 }
@@ -2687,31 +2687,31 @@ function renderRetirementWaveScene() {
   const selected = points.find(item => item.year === selectedYear) ?? latest;
   const isProjected = selected.year > lastObserved;
   return {
-    controls: controlSelect("age", "Età", [{ value: "65", label: "65 anni" }, { value: "66", label: "66 anni" }, { value: "67", label: "67 anni" }], selection.age),
-    stage: echartsStage(`Persone che compiono ${selection.age} anni dal ${first.year} al ${latest.year}`),
+    controls: controlSelect("age", t`Età`, [{ value: "65", label: t`65 anni` }, { value: "66", label: t`66 anni` }, { value: "67", label: t`67 anni` }], selection.age),
+    stage: echartsStage(t`Persone che compiono ${selection.age} anni dal ${first.year} al ${latest.year}`),
     mount: stage => mountStageTimeLine(stage, points, selected.year, {
       formatValue: value => formatPersonCount(value),
       zeroBased: false,
-      breakLabel: "da qui in poi previsione Eurostat",
-      ariaTitle: `Persone che compiono ${selection.age} anni dal ${first.year} al ${latest.year}`,
+      breakLabel: t`da qui in poi previsione Eurostat`,
+      ariaTitle: t`Persone che compiono ${selection.age} anni dal ${first.year} al ${latest.year}`,
       onSelectYear: year => {
         selection.focus = String(year);
         renderPensionsExplorer();
       }
     }),
-    readout: metric(`${selected.year}`, formatPersonCount(selected.value), isProjected ? "previsione Eurostat (scenario base)" : "dato osservato")
-      + metric("Ultimo anno osservato", String(lastObserved), "da qui in poi: previsione, non dato rilevato")
-      + metric(`Dal ${first.year} al ${latest.year}`, `${formatPersonCount(first.value)} → ${formatPersonCount(latest.value)}`, "andamento della coorte, non della spesa pensionistica"),
-    boundary: `L’età pensionabile effettiva non è un singolo numero: dipende dalla storia contributiva. Questa scheda mostra quante persone compiono ${escapeHtml(selection.age)} anni ogni anno, come indicazione approssimativa di chi si avvicina alla pensione, non una previsione di quante pensioni verranno effettivamente liquidate. Gli anni dopo il ${lastObserved} sono la previsione di popolazione di Eurostat (scenario base), non un dato osservato né una stima del portale.`,
+    readout: metric(`${selected.year}`, formatPersonCount(selected.value), isProjected ? t`previsione Eurostat (scenario base)` : t`dato osservato`)
+      + metric(t`Ultimo anno osservato`, String(lastObserved), t`da qui in poi: previsione, non dato rilevato`)
+      + metric(t`Dal ${first.year} al ${latest.year}`, `${formatPersonCount(first.value)} → ${formatPersonCount(latest.value)}`, t`andamento della coorte, non della spesa pensionistica`),
+    boundary: t`L’età pensionabile effettiva non è un singolo numero: dipende dalla storia contributiva. Questa scheda mostra quante persone compiono ${escapeHtml(selection.age)} anni ogni anno, come indicazione approssimativa di chi si avvicina alla pensione, non una previsione di quante pensioni verranno effettivamente liquidate. Gli anni dopo il ${lastObserved} sono la previsione di popolazione di Eurostat (scenario base), non un dato osservato né una stima del portale.`,
     source: pensionDatasetSource(`projection${selection.age}`, { via: "Eurostat (EUROPOP)" })
   };
 }
 
 const debtScenes = [
-  { id: "stock", short: "Quanto debito", title: "Quanto debito pubblico abbiamo?", lead: "Quanto debito ha in tutto il settore pubblico italiano, in euro o come quota del PIL." },
-  { id: "instruments", short: "In che forma", title: "In che forma è il debito?", lead: "Titoli di Stato, prestiti, valuta e depositi: la scomposizione per strumento finanziario." },
-  { id: "holders", short: "Chi lo possiede", title: "Chi possiede il debito pubblico italiano?", lead: "Banca d’Italia, banche e assicurazioni italiane, famiglie, investitori esteri: chi detiene i titoli." },
-  { id: "maturity", short: "Con che durata", title: "Con quale durata è emesso il debito?", lead: "La distribuzione per scadenza originaria: la durata con cui il debito è stato emesso, non quanto manca al rimborso." }
+  { id: "stock", short: t`Quanto debito`, title: t`Quanto debito pubblico abbiamo?`, lead: t`Quanto debito ha in tutto il settore pubblico italiano, in euro o come quota del PIL.` },
+  { id: "instruments", short: t`In che forma`, title: t`In che forma è il debito?`, lead: t`Titoli di Stato, prestiti, valuta e depositi: la scomposizione per strumento finanziario.` },
+  { id: "holders", short: t`Chi lo possiede`, title: t`Chi possiede il debito pubblico italiano?`, lead: t`Banca d’Italia, banche e assicurazioni italiane, famiglie, investitori esteri: chi detiene i titoli.` },
+  { id: "maturity", short: t`Con che durata`, title: t`Con quale durata è emesso il debito?`, lead: t`La distribuzione per scadenza originaria: la durata con cui il debito è stato emesso, non quanto manca al rimborso.` }
 ];
 
 function debtSelection(id, defaults) {
