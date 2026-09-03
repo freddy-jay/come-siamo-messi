@@ -22,6 +22,26 @@ function localHref(path) {
   return path === "/" ? "/en/" : `/en${path}`;
 }
 
+// Numero ordinale: "12°" in italiano, "12th" in inglese (st/nd/rd secondo la regola inglese).
+function ordinal(value) {
+  const number = Math.round(value);
+  if (LANG !== "en") return `${number}°`;
+  const tens = number % 100;
+  const suffix = tens >= 11 && tens <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" }[number % 10] ?? "th");
+  return `${number}${suffix}`;
+}
+
+// Etichette bilingui negli snapshot ({ it, en }): la lingua della pagina, altrimenti l'italiano.
+function localized(text) {
+  return text?.[LANG] ?? text?.it ?? "";
+}
+
+// Etichette inferite dal portale nel catalogo (tema, tipo di contenuto, cadenza): parole
+// scelte da sync-catalog.mjs, non testo BDAP, quindi si traducono come il resto della copia.
+function dataLabel(text) {
+  return TRANSLATIONS[text] ?? text;
+}
+
 function pagePath() {
   const path = window.location.pathname.replace(/\/index\.html$/, "/").replace(/\.html$/, "");
   return path.replace(/^\/en(?=\/|$)/, "") || "/";
@@ -330,7 +350,7 @@ function formatBytes(value) {
 function formatBillions(value, { signed = false } = {}) {
   const amount = value / 1_000_000_000;
   const sign = signed && amount > 0 ? "+" : "";
-  return `${sign}${decimalFormatter.format(amount)} mld €`;
+  return t`${sign}${decimalFormatter.format(amount)} mld €`;
 }
 
 function changePercent(current, previous) {
@@ -435,7 +455,7 @@ function valueModeNote() {
 
 function populateSelect(select, values) {
   select.insertAdjacentHTML("beforeend", values.map(({ name, count }) =>
-    `<option value="${escapeHtml(name)}">${escapeHtml(name)} · ${numberFormatter.format(count)}</option>`
+    `<option value="${escapeHtml(name)}">${escapeHtml(dataLabel(name))} · ${numberFormatter.format(count)}</option>`
   ).join(""));
 }
 
@@ -450,9 +470,9 @@ function renderSummary() {
   populateSelect(elements.themeFilter, stats.themes);
 
   elements.themeStrip.innerHTML = stats.themes.slice(0, 6).map((theme, index) => `
-    <button class="theme-pill" type="button" data-theme="${escapeHtml(theme.name)}">
+    <button class="theme-pill" type="button" data-theme="${escapeHtml(dataLabel(theme.name))}">
       <span>0${index + 1}</span>
-      <strong>${escapeHtml(theme.name)}</strong>
+      <strong>${escapeHtml(dataLabel(theme.name))}</strong>
       <small>${numberFormatter.format(theme.count)}</small>
     </button>
   `).join("");
@@ -859,7 +879,7 @@ function renderHistory() {
     zeroBased: false,
     dark: true,
     money: true,
-    ariaTitle: `${measure.label.it}: ${t`andamento dal ${series[0].year} al ${series.at(-1).year}`}`,
+    ariaTitle: `${localized(measure.label)}: ${t`andamento dal ${series[0].year} al ${series.at(-1).year}`}`,
     onSelectYear: year => {
       state.accountYear = year;
       elements.accountYear.value = String(year);
@@ -868,8 +888,8 @@ function renderHistory() {
     }
   });
   const realSeriesNote = state.valueMode === "real" ? ` ${t`Serie in euro ${state.inflationBaseYear}, corretta per l’inflazione.`}` : "";
-  elements.historyExplanation.textContent = `${measure.description.it} ${t`Tocca un punto per cambiare anno.`}${realSeriesNote}`;
-  elements.historySummary.textContent = `${measure.label.it}: ${t`${formatBillions(series[0].actual[measure.id])} nel ${series[0].year} e ${formatBillions(series.at(-1).actual[measure.id])} nel ${series.at(-1).year}.`}`;
+  elements.historyExplanation.textContent = `${localized(measure.description)} ${t`Tocca un punto per cambiare anno.`}${realSeriesNote}`;
+  elements.historySummary.textContent = `${localized(measure.label)}: ${t`${formatBillions(series[0].actual[measure.id])} nel ${series[0].year} e ${formatBillions(series.at(-1).actual[measure.id])} nel ${series.at(-1).year}.`}`;
 
   const selectedIndex = series.findIndex(item => item.year === state.accountYear);
   const row = series[selectedIndex];
@@ -2419,8 +2439,8 @@ function renderTerritoriesExplorer() {
   const unavailable = data.coverage?.unavailableRegionCodes.map(code => data.regionLabels?.[code] ?? code).join(", ");
   return {
     controls: controlSelect("region", t`Regione`, regionOptions, selection.region) + controlSelect("municipality", t`Comune`, municipalities.map(item => ({ value: municipalityKey(item), label: item.name })), municipalityKey(municipality)),
-    stage: `<div class="meter-board"><div class="big-story-number"><b>${escapeHtml(formatCompactMoney(municipality.perCapita))}</b><span>${t`pagamenti per abitante nel ${data.year}`}</span></div><div class="meter-line"><div class="meter-marker" style="left:${position}%"><b>${t`${Math.round(municipality.percentile)}°`}</b></div></div><div class="meter-labels"><span>${t`meno dei pari`}</span><span>${escapeHtml(municipality.band)}</span><span>${t`più dei pari`}</span></div></div>`,
-    readout: metric(t`Comune`, municipality.name, municipality.provinceShort) + metric(t`Pagamenti`, formatCompactMoney(municipality.total), t`${numberFormatter.format(municipality.population)} abitanti`) + metric(t`Posizione`, t`${Math.round(municipality.percentile)}° percentile`, municipality.band),
+    stage: `<div class="meter-board"><div class="big-story-number"><b>${escapeHtml(formatCompactMoney(municipality.perCapita))}</b><span>${t`pagamenti per abitante nel ${data.year}`}</span></div><div class="meter-line"><div class="meter-marker" style="left:${position}%"><b>${ordinal(municipality.percentile)}</b></div></div><div class="meter-labels"><span>${t`meno dei pari`}</span><span>${escapeHtml(municipality.band)}</span><span>${t`più dei pari`}</span></div></div>`,
+    readout: metric(t`Comune`, municipality.name, municipality.provinceShort) + metric(t`Pagamenti`, formatCompactMoney(municipality.total), t`${numberFormatter.format(municipality.population)} abitanti`) + metric(t`Posizione`, t`${ordinal(municipality.percentile)} percentile`, municipality.band),
     boundary: t`Il confronto usa Comuni della stessa fascia di popolazione. Più spesa non significa automaticamente servizi migliori; qui osserviamo solo i pagamenti di cassa. Copertura ${data.coverage?.includedRegions ?? data.regions.length}/${data.coverage?.requestedRegions ?? data.regions.length} regioni${unavailable ? t`; escluse per dati di dicembre o popolazione mancanti: ${unavailable}` : ""}.`,
     source: sourceMarkup("territories", t`SIOPE · pagamenti dei Comuni`)
   };
@@ -2479,13 +2499,13 @@ function renderHouseholdsExplorer() {
   const currentYearLag = state.accounts.coverage.latestActualYear - latest.year;
   const dataset = data.source.datasets.find(item => item.id === measure.id);
   return {
-    controls: controlSelect("measure", t`Indicatore`, data.measures.map(item => ({ value: item.id, label: item.label.it })), measure.id),
-    stage: echartsStage(t`${measure.label.it} dal ${first.year} al ${latest.year}`),
+    controls: controlSelect("measure", t`Indicatore`, data.measures.map(item => ({ value: item.id, label: localized(item.label) })), measure.id),
+    stage: echartsStage(t`${localized(measure.label)} dal ${first.year} al ${latest.year}`),
     mount: stage => mountStageTimeLine(stage, points, selected.year, {
       formatValue: value => formatHouseholdValue(value, measure.unit),
       zeroBased: false,
       breakLabel: t`interruzione di serie segnalata da Eurostat`,
-      ariaTitle: t`${measure.label.it} dal ${first.year} al ${latest.year}`,
+      ariaTitle: t`${localized(measure.label)} dal ${first.year} al ${latest.year}`,
       onSelectYear: year => {
         selection.focus = String(year);
         renderExplorer();
@@ -2494,7 +2514,7 @@ function renderHouseholdsExplorer() {
     readout: metric(`${selected.year}`, formatHouseholdValue(selected.value, measure.unit), selected.flag ? t`interruzione di serie segnalata da Eurostat` : t`dato Eurostat`) +
       metric(t`Dal ${first.year} al ${selected.year}`, formatHouseholdDelta(delta, measure.unit), crossesBreak ? t`attraversa una o più interruzioni di serie segnalate da Eurostat` : t`${first.year} è il primo anno pubblicato per questo indicatore`) +
       metric(t`Copertura`, `${first.year}–${latest.year}`, currentYearLag > 0 ? t`dato più recente con ${currentYearLag} ${currentYearLag === 1 ? t`anno` : t`anni`} di ritardo rispetto al conto dello Stato` : t`aggiornato all’ultimo anno del conto`),
-    boundary: t`${measure.description.it} Non misura salari individuali né patrimonio delle famiglie: servirebbero rispettivamente dati INPS e l’indagine sui bilanci delle famiglie di Banca d’Italia, fonti diverse da questa e non ancora integrate.`,
+    boundary: t`${localized(measure.description)} Non misura salari individuali né patrimonio delle famiglie: servirebbero rispettivamente dati INPS e l’indagine sui bilanci delle famiglie di Banca d’Italia, fonti diverse da questa e non ancora integrate.`,
     source: dataset ? t`Fonte: Eurostat, dati trasmessi dall’Italia tramite ISTAT · <a href="${escapeHtml(dataset.apiUrl)}" target="_blank" rel="noreferrer">apri la serie ↗</a>` : t`Fonte: Eurostat, dati trasmessi dall’Italia tramite ISTAT.`
   };
 }
@@ -3602,7 +3622,7 @@ function renderAccounts() {
   }
   elements.accountYear.innerHTML = [...state.accounts.series].reverse().map(item => `<option value="${item.year}">${item.year}</option>`).join("");
   elements.accountYear.value = String(state.accountYear);
-  elements.historyMeasure.innerHTML = state.accounts.measures.map(measure => `<option value="${escapeHtml(measure.id)}">${escapeHtml(measure.label.it)}</option>`).join("");
+  elements.historyMeasure.innerHTML = state.accounts.measures.map(measure => `<option value="${escapeHtml(measure.id)}">${escapeHtml(localized(measure.label))}</option>`).join("");
   elements.historyMeasure.value = state.historyMeasure;
   const sourceLabels = { actual: t`Rendiconto`, budget: t`Legge di bilancio`, "spending-detail": t`Dettaglio spese`, "revenue-detail": t`Dettaglio entrate`, "spending-deep": t`Spese per missione`, "revenue-deep": t`Entrate analitiche` };
   elements.accountSourceLinks.innerHTML = state.accounts.source.datasets.map(source => `<a href="${escapeHtml(source.apiUrl)}" target="_blank" rel="noreferrer">${sourceLabels[source.role] ?? t`Fonte`} · ${escapeHtml(source.code)} ↗</a>`).join("");
@@ -3654,11 +3674,11 @@ function filteredItems() {
 function familyCard(family) {
   const period = family.yearStart && family.yearEnd
     ? (family.yearStart === family.yearEnd ? family.yearStart : `${family.yearStart}–${family.yearEnd}`)
-    : family.cadences.join(", ");
+    : family.cadences.map(dataLabel).join(", ");
   return `
     <article class="dataset-card family-card">
       <div class="dataset-meta">
-        <span class="content-badge">${escapeHtml(family.contentType)}</span>
+        <span class="content-badge">${escapeHtml(dataLabel(family.contentType))}</span>
         <span class="edition-count">${countLabel(family.datasetCount, t`pubblicazione`, t`pubblicazioni`)}</span>
       </div>
       <h3>${escapeLabel(family.title)}</h3>
@@ -3679,7 +3699,7 @@ function datasetCard(dataset) {
   return `
     <article class="dataset-card">
       <div class="dataset-meta">
-        <span class="content-badge">${escapeHtml(dataset.contentType)}</span>
+        <span class="content-badge">${escapeHtml(dataLabel(dataset.contentType))}</span>
         <time datetime="${escapeHtml(dataset.updated ?? "")}">${escapeHtml(formatDate(dataset.updated))}</time>
       </div>
       <h3>${escapeLabel(dataset.title)}</h3>
@@ -3730,13 +3750,13 @@ function openDataset(id) {
   if (!dataset) return;
   const yearLabel = dataset.temporal.years.length ? dataset.temporal.years.join(", ") : t`Non esplicitato`;
   elements.dialogContent.innerHTML = `
-    <p class="dialog-theme">${escapeHtml(dataset.theme)}</p>
+    <p class="dialog-theme">${escapeHtml(dataLabel(dataset.theme))}</p>
     <h2>${escapeLabel(dataset.title)}</h2>
     ${dataset.code ? `<p class="dataset-code">${escapeHtml(dataset.code)}</p>` : ""}
     <p class="dialog-description">${escapeLabel(dataset.description || t`Descrizione non disponibile nei metadati MEF.`)}</p>
     <div class="dialog-facts">
-      <div><span>${t`Contenuto`} <i>${t`inferenza`}</i></span><b>${escapeHtml(dataset.contentType)}</b></div>
-      <div><span>${t`Copertura`} <i>${t`inferenza`}</i></span><b>${escapeHtml(dataset.temporal.cadence)}</b></div>
+      <div><span>${t`Contenuto`} <i>${t`inferenza`}</i></span><b>${escapeHtml(dataLabel(dataset.contentType))}</b></div>
+      <div><span>${t`Copertura`} <i>${t`inferenza`}</i></span><b>${escapeHtml(dataLabel(dataset.temporal.cadence))}</b></div>
       <div><span>${t`Anni nei metadati`}</span><b>${escapeHtml(yearLabel)}</b></div>
       <div><span>${t`Aggiornato`}</span><b>${escapeHtml(formatDate(dataset.updated))}</b></div>
     </div>
@@ -3755,13 +3775,13 @@ function openFamily(id) {
   const representative = members.find(dataset => dataset.id === family.representativeId) ?? members[0];
   const period = family.yearStart ? `${family.yearStart}${family.yearEnd !== family.yearStart ? `–${family.yearEnd}` : ""}` : t`Non espresso nei titoli`;
   elements.dialogContent.innerHTML = `
-    <p class="dialog-theme">${escapeHtml(family.theme)} · ${t`Famiglia di prodotto`}</p>
+    <p class="dialog-theme">${escapeHtml(dataLabel(family.theme))} · ${t`Famiglia di prodotto`}</p>
     <h2>${escapeLabel(family.title)}</h2>
     <p class="dialog-description">${escapeLabel(family.description || t`Descrizione non disponibile nei metadati MEF.`)}</p>
     <div class="dialog-facts">
       <div><span>${t`Pubblicazioni collegate`}</span><b>${numberFormatter.format(family.datasetCount)}</b></div>
       <div><span>${t`Periodo nei titoli`}</span><b>${escapeHtml(period)}</b></div>
-      <div><span>${t`Contenuto`} <i>${t`inferenza`}</i></span><b>${escapeHtml(family.contentType)}</b></div>
+      <div><span>${t`Contenuto`} <i>${t`inferenza`}</i></span><b>${escapeHtml(dataLabel(family.contentType))}</b></div>
       <div><span>${t`Formati dati`}</span><b>${escapeHtml(family.formats.join(", ") || t`n.d.`)}</b></div>
     </div>
     <h3>${t`Pubblicazioni più recenti`}</h3>
@@ -4026,7 +4046,8 @@ async function initializeHome() {
 async function initializeCatalog() {
   const [catalog, atlas] = await Promise.all([
     fetchJson("/data/catalog.json"),
-    fetchJson("/data/atlas.json")
+    // L'atlante è testo scritto dal portale: in inglese c'è la copia tradotta atlas.en.json.
+    fetchJson(LANG === "en" ? "/data/atlas.en.json" : "/data/atlas.json")
   ]);
   state.catalog = catalog;
   state.atlas = atlas;

@@ -60,8 +60,6 @@ a { color: inherit; }
 .lang-toggle a, .lang-toggle span { padding: 7px 10px; border-radius: 999px; line-height: 1; color: var(--muted); text-decoration: none; }
 .lang-toggle span { background: var(--green); color: var(--lime); }
 .lang-toggle a:hover, .lang-toggle a:focus-visible { color: var(--ink); background: var(--paper); }
-/* lang-toggle-nascosto: il selettore resta spento finché i testi di app.js non sono tradotti (public/i18n/en.js). */
-.lang-toggle { display: none; }
 .source-link { padding: 9px 14px; border: 1px solid var(--line); border-radius: 999px; font-size: .82rem; font-weight: 700; text-decoration: none; }
 .nav-toggle { display: none; width: 40px; height: 40px; padding: 0; align-items: center; justify-content: center; gap: 5px; flex-direction: column; border: 1px solid var(--line); border-radius: 10px; background: var(--card); cursor: pointer; }
 .nav-toggle span { width: 18px; height: 2px; border-radius: 2px; background: var(--ink); transition: transform .2s, opacity .2s; }
