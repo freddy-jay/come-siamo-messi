@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Planned, authorised, paid: the three figures of Italy’s State budget side by side, for the total and for every spending and revenue item, using the MEF’s final accounts data.">
+    <link rel="canonical" href="https://www.comesiamomessi.it/en/previsto-e-speso">
+    <link rel="alternate" hreflang="it" href="https://www.comesiamomessi.it/previsto-e-speso">
+    <link rel="alternate" hreflang="en" href="https://www.comesiamomessi.it/en/previsto-e-speso">
+    <link rel="alternate" hreflang="x-default" href="https://www.comesiamomessi.it/previsto-e-speso">
+    <meta property="og:site_name" content="Come siamo messi?">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Planned, authorised, paid: Italy’s State budget side by side · Come siamo messi?">
+    <meta property="og:description" content="Planned, authorised, paid: the three figures of Italy’s State budget side by side, for the total and for every spending and revenue item, using the MEF’s final accounts data.">
+    <meta property="og:url" content="https://www.comesiamomessi.it/en/previsto-e-speso">
+    <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="627">
+    <meta property="og:image:alt" content="Come siamo messi? Follow the public money: the State account with official MEF data">
+    <meta name="twitter:card" content="summary_large_image">
+    <title>Planned, authorised, paid: Italy’s State budget side by side · Come siamo messi?</title>
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
+    <link rel="apple-touch-icon" href="/favicon.png">
+    <link rel="stylesheet" href="/styles.css?v=112">
+    <script defer src="/vendor/echarts.min.js?v=112"></script>
+    <script type="module" src="/app.js?v=112"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#contenuto">Skip to content</a>
+    <header class="site-header" data-source="mef">
+      <a class="brand" href="/en"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
+      <nav aria-label="Main navigation">
+        <a href="/en#conti">The accounts</a>
+        <a href="/en/previsto-e-speso">Planned vs spent</a>
+        <a href="/en/le-mie-tasse">My taxes</a>
+        <a href="/en/pensioni">Pensions</a>
+        <a href="/en/debito-pubblico">Public debt</a>
+        <a href="/en/ricchezza">Wealth</a>
+        <a href="/previsto-e-speso" hreflang="it" lang="it">Italiano</a>
+      </nav>
+    </header>
+
+    <main id="contenuto">
+      <section class="analysis-section" id="tre-numeri">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow"><span></span> Three figures for every item</p>
+            <h2>Planned, authorised,<br>paid.</h2>
+          </div>
+          <p>The State budget has three figures for the same item: what the budget law planned, what was authorised by year end, and what was actually paid or collected. The rest of the site shows the second one; here you see them side by side.</p>
+        </div>
+
+        <div id="execution-summary" class="execution-summary" aria-live="polite"></div>
+        <p class="analysis-boundary" id="execution-boundary"></p>
+
+        <div class="analysis-explorer" id="voce-per-voce">
+          <div class="explorer-intro">
+            <div>
+              <p class="eyebrow"><span></span> Item by item</p>
+              <h3>Where does most stay on paper?</h3>
+            </div>
+            <p>Choose spending or revenue, the year and the item: the path below runs from the initial forecast to the money actually moved.</p>
+          </div>
+          <article class="analysis-playground" id="analysis-playground" aria-live="polite">
+            <header class="playground-head">
+              <div><p class="analysis-number" id="playground-number"></p><h3 id="playground-title"></h3><p id="playground-lead"></p></div>
+              <div class="playground-controls" id="playground-controls"></div>
+            </header>
+            <div class="playground-stage" id="playground-stage"></div>
+            <div class="playground-readout" id="playground-readout"></div>
+            <footer class="playground-foot"><p id="playground-boundary"></p><p id="playground-source"></p></footer>
+          </article>
+        </div>
+        <p class="next-chapter"><a href="/en">Back to the State account: where the money comes from and where it goes →</a></p>
+      </section>
+    </main>
+
+    <footer data-footer>
+      <p>The three figures come from the chapter-level final accounts published by the MEF on BDAP; the sums by item and the comparisons are calculations made by the portal, and stated as such.</p>
+      <nav class="footer-links" data-static-links>
+        <a href="/en/catalogo">Data catalogue</a>
+        <a href="/en/catalogo#atlante">Atlas of the systems</a>
+        <a href="/en/catalogo#copertura">Which questions the data can answer</a>
+      </nav>
+    </footer>
+    <div class="toast" id="error-toast" role="alert" hidden>We couldn’t load the data.</div>
+  </body>
+</html>

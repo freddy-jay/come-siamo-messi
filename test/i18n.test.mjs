@@ -35,7 +35,7 @@ test("app.js usa solo la forma t`…`: t(\"…\") sfuggirebbe all'estrattore e r
   assert.doesNotMatch(app, /(^|[^\w$.])t\(["']/, "usa t`testo` al posto di t(\"testo\")");
 });
 
-const EN_PAGES = ["index", "le-mie-tasse", "pensioni", "debito-pubblico", "ricchezza", "catalogo"];
+const EN_PAGES = ["index", "previsto-e-speso", "le-mie-tasse", "pensioni", "debito-pubblico", "ricchezza", "catalogo"];
 
 test("ogni pagina pubblicata ha il clone inglese: stessi id, lang, canonical e hreflang in entrambe le direzioni", async () => {
   const { readFile } = await import("node:fs/promises");

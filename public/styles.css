@@ -512,6 +512,17 @@ i.mix-financial { background: #b9dfe4; }
 .tax-boundary { max-width: 980px; margin: 26px 0 0; color: var(--muted); font-size: .78rem; line-height: 1.6; }
 .tax-boundary b { color: var(--ink); }
 .trend-section { padding: 0 max(32px, calc((100% - 1320px) / 2)) 110px; background: var(--paper); }
+/* Previsto e speso: i tre numeri di spese ed entrate, uno accanto all'altro. */
+.execution-summary { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+.execution-card { padding: 26px 28px 22px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+.execution-card .analysis-number { margin: 0 0 14px; }
+.execution-card > p:last-child { margin: 16px 0 0; color: var(--muted); font-size: .85rem; line-height: 1.5; }
+.execution-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.execution-grid div { padding: 14px 16px; border: 1px solid #cad3c9; border-radius: 16px; background: var(--paper); }
+.execution-grid span { display: block; color: var(--green); font-size: .62rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.execution-grid b { display: block; margin: 6px 0 4px; font-family: var(--font-display); font-size: clamp(1.2rem, 1.6vw, 1.55rem); letter-spacing: -.04em; line-height: 1; white-space: nowrap; }
+.execution-grid small { color: var(--muted); font-size: .74rem; line-height: 1.45; }
+#execution-boundary { margin: 14px 0 44px; padding: 0 4px; border-top: 0; }
 /* Le altre domande: quattro schede-link alle pagine, in fondo alla home. */
 .next-section { padding: 0 max(32px, calc((100% - 1320px) / 2)) 110px; background: var(--paper); }
 .next-section .section-heading { margin-bottom: 30px; }
@@ -708,6 +719,7 @@ dialog h3 { margin-top: 30px; font-family: var(--font-display); }
    giù e riappare appena si torna su (classe .header-hidden gestita da app.js). */
 @media (max-width: 1020px) {
   .next-grid { grid-template-columns: repeat(2, 1fr); }
+  .execution-summary { grid-template-columns: 1fr; }
   .site-header {
     width: 100%; height: 70px; padding: 0 16px;
     position: sticky; top: 0; z-index: 90;
@@ -736,6 +748,7 @@ dialog h3 { margin-top: 30px; font-family: var(--font-display); }
   .tax-receipt { padding: 22px 18px 14px; }
   .tax-facts-grid { grid-template-columns: 1fr; }
   .next-grid { grid-template-columns: 1fr; }
+  .execution-grid { grid-template-columns: 1fr; }
   .accounts-section { padding-top: 16px; }
   .analysis-section { padding-top: 0; }
   .trend-section { padding: 0 16px 75px; }

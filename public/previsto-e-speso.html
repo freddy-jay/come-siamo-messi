@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Previsto, autorizzato, pagato: i tre numeri del bilancio dello Stato italiano a confronto, per il totale e per ogni voce di spesa e di entrata, con i dati del rendiconto MEF.">
+    <link rel="canonical" href="https://www.comesiamomessi.it/previsto-e-speso">
+    <link rel="alternate" hreflang="it" href="https://www.comesiamomessi.it/previsto-e-speso">
+    <link rel="alternate" hreflang="en" href="https://www.comesiamomessi.it/en/previsto-e-speso">
+    <link rel="alternate" hreflang="x-default" href="https://www.comesiamomessi.it/previsto-e-speso">
+    <meta property="og:site_name" content="Come siamo messi?">
+    <meta property="og:locale" content="it_IT">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Previsto, autorizzato, pagato: il bilancio dello Stato italiano a confronto · Come siamo messi?">
+    <meta property="og:description" content="Previsto, autorizzato, pagato: i tre numeri del bilancio dello Stato italiano a confronto, per il totale e per ogni voce di spesa e di entrata, con i dati del rendiconto MEF.">
+    <meta property="og:url" content="https://www.comesiamomessi.it/previsto-e-speso">
+    <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="627">
+    <meta property="og:image:alt" content="Come siamo messi? Segui il denaro pubblico: il conto dello Stato con i dati ufficiali del MEF">
+    <meta name="twitter:card" content="summary_large_image">
+    <title>Previsto, autorizzato, pagato: il bilancio dello Stato italiano a confronto · Come siamo messi?</title>
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
+    <link rel="apple-touch-icon" href="/favicon.png">
+    <link rel="stylesheet" href="/styles.css?v=112">
+    <script defer src="/vendor/echarts.min.js?v=112"></script>
+    <script type="module" src="/app.js?v=112"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#contenuto">Vai al contenuto</a>
+    <header class="site-header" data-source="mef">
+      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
+      <nav aria-label="Navigazione principale">
+        <a href="/#conti">I conti</a>
+        <a href="/previsto-e-speso">Previsto e speso</a>
+        <a href="/le-mie-tasse">Le mie tasse</a>
+        <a href="/pensioni">Pensioni</a>
+        <a href="/debito-pubblico">Debito pubblico</a>
+        <a href="/ricchezza">Ricchezza</a>
+        <a href="/en/previsto-e-speso" hreflang="en" lang="en">English</a>
+      </nav>
+    </header>
+
+    <main id="contenuto">
+      <section class="analysis-section" id="tre-numeri">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow"><span></span> Tre numeri per ogni voce</p>
+            <h2>Previsto, autorizzato,<br>pagato.</h2>
+          </div>
+          <p>Il bilancio dello Stato ha tre numeri per la stessa voce: quanto prevedeva la legge di bilancio, quanto era autorizzato a fine anno e quanto è stato davvero pagato o incassato. Nel resto del sito vedi il secondo; qui li metti uno accanto all’altro.</p>
+        </div>
+
+        <div id="execution-summary" class="execution-summary" aria-live="polite"></div>
+        <p class="analysis-boundary" id="execution-boundary"></p>
+
+        <div class="analysis-explorer" id="voce-per-voce">
+          <div class="explorer-intro">
+            <div>
+              <p class="eyebrow"><span></span> Voce per voce</p>
+              <h3>Dove resta di più sulla carta?</h3>
+            </div>
+            <p>Scegli spesa o entrate, l’anno e la voce: il percorso qui sotto va dalla previsione iniziale ai soldi davvero mossi.</p>
+          </div>
+          <article class="analysis-playground" id="analysis-playground" aria-live="polite">
+            <header class="playground-head">
+              <div><p class="analysis-number" id="playground-number"></p><h3 id="playground-title"></h3><p id="playground-lead"></p></div>
+              <div class="playground-controls" id="playground-controls"></div>
+            </header>
+            <div class="playground-stage" id="playground-stage"></div>
+            <div class="playground-readout" id="playground-readout"></div>
+            <footer class="playground-foot"><p id="playground-boundary"></p><p id="playground-source"></p></footer>
+          </article>
+        </div>
+        <p class="next-chapter"><a href="/">Torna al conto dello Stato: da dove arrivano i soldi e dove finiscono →</a></p>
+      </section>
+    </main>
+
+    <footer data-footer>
+      <p>I tre numeri vengono dal rendiconto per capitolo pubblicato dal MEF su BDAP; le somme per voce e i confronti sono calcoli del portale, dichiarati come tali.</p>
+      <nav class="footer-links" data-static-links>
+        <a href="/catalogo">Catalogo dei dati</a>
+        <a href="/catalogo#atlante">Atlante dei sistemi</a>
+        <a href="/catalogo#copertura">Quali domande reggono i dati</a>
+      </nav>
+    </footer>
+    <div class="toast" id="error-toast" role="alert" hidden>Non è stato possibile caricare i dati.</div>
+  </body>
+</html>

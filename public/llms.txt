@@ -7,6 +7,7 @@
 Ogni pagina esiste anche in inglese sotto /en (per esempio https://www.comesiamomessi.it/en e https://www.comesiamomessi.it/en/pensioni), con gli stessi dati e le stesse fonti.
 
 - [I conti](https://www.comesiamomessi.it/): il conto dello Stato anno per anno (entrate, spese, saldo) con diagramma interattivo, movimenti insoliti e serie storica
+- [Previsto e speso](https://www.comesiamomessi.it/previsto-e-speso): legge di bilancio, autorizzato a fine anno e pagato (o accertato e riscosso), per il totale e per ogni voce del rendiconto
 - [Le mie tasse](https://www.comesiamomessi.it/le-mie-tasse): stima la tua IRPEF e la ripartisce tra le missioni di spesa del rendiconto
 - [Pensioni](https://www.comesiamomessi.it/pensioni): spesa pensionistica, finanziamento, beneficiari e demografia (Eurostat ESSPROS)
 - [Debito pubblico](https://www.comesiamomessi.it/debito-pubblico): stock, strumenti, detentori, scadenze e costo per interessi

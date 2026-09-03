@@ -102,6 +102,7 @@ const state = {
 // etichetta od ordine si cambia in un posto solo, qui.
 const NAV_LINKS = [
   { href: "/#conti", label: t`I conti` },
+  { href: "/previsto-e-speso", label: t`Previsto e speso` },
   { href: "/le-mie-tasse", label: t`Le mie tasse` },
   { href: "/pensioni", label: t`Pensioni` },
   { href: "/debito-pubblico", label: t`Debito pubblico` },
@@ -233,6 +234,8 @@ const elements = {
   inflationPanelClose: document.querySelector("#inflation-panel-close"),
   analysisDeck: document.querySelector("#analysis-deck"),
   analysisPlayground: document.querySelector("#analysis-playground"),
+  executionSummary: document.querySelector("#execution-summary"),
+  executionBoundary: document.querySelector("#execution-boundary"),
   playgroundNumber: document.querySelector("#playground-number"),
   playgroundTitle: document.querySelector("#playground-title"),
   playgroundLead: document.querySelector("#playground-lead"),
@@ -2122,6 +2125,55 @@ function budgetCategoryLabel(item, isSpesa) {
   return map[String(item.code)] ?? tidyLabel(item.label);
 }
 
+// Spese finali ed entrate finali dai capitoli: il rendiconto per capitolo include anche
+// il rimborso dei prestiti (categoria 61) e i nuovi prestiti (titolo IV), che nel resto
+// del sito restano fuori dai totali "finali". Qui si sommano le voci senza quelle due.
+const EXECUTION_EXCLUDED = { spesa: ["61"], entrate: ["4"] };
+
+function executionTotals(row, isSpesa) {
+  const excluded = EXECUTION_EXCLUDED[isSpesa ? "spesa" : "entrate"];
+  const fields = isSpesa
+    ? ["initial", "variations", "definitive", "paidCompetence", "paidResiduals"]
+    : ["initial", "variations", "definitive", "assessed", "paidToTreasury", "awaitingTransfer", "awaitingCollection", "collected"];
+  const totals = Object.fromEntries(fields.map(field => [field, 0]));
+  for (const item of row.categories) {
+    if (excluded.includes(String(item.code))) continue;
+    for (const field of fields) totals[field] += item[field] ?? 0;
+  }
+  return totals;
+}
+
+// Pagina "Previsto e speso": i tre numeri dell'ultimo anno, per spese finali ed entrate finali.
+function renderExecutionSummary() {
+  const spending = state.analyses.budgetExecution.at(-1);
+  const revenue = state.analyses.revenueCollection.find(row => row.year === spending.year) ?? state.analyses.revenueCollection.at(-1);
+  const out = executionTotals(spending, true);
+  const inc = executionTotals(revenue, false);
+  const paid = out.paidCompetence + out.paidResiduals;
+  const unspent = out.definitive - out.paidCompetence;
+  const unspentShare = out.definitive ? unspent / out.definitive * 100 : null;
+  const uncollected = inc.assessed - inc.collected;
+  const card = (kicker, cells, note) => `<article class="execution-card"><p class="analysis-number">${kicker}</p><div class="execution-grid">${cells.map(([label, value, small]) => `<div><span>${label}</span><b>${escapeHtml(value)}</b><small>${small}</small></div>`).join("")}</div><p>${note}</p></article>`;
+  elements.executionSummary.innerHTML = card(
+    t`Spese finali · ${spending.year}`,
+    [
+      [t`Legge di bilancio`, formatBillions(out.initial), t`previsione iniziale, votata dal Parlamento`],
+      [t`Autorizzato`, formatBillions(out.definitive), t`previsione definitiva, dopo le variazioni in corso d’anno`],
+      [t`Pagato`, formatBillions(paid), t`di cui ${formatBillions(out.paidResiduals)} per impegni di anni precedenti`]
+    ],
+    unspentShare === null ? "" : t`Rimasto sulla carta: ${formatBillions(unspent)}, cioè ${decimalFormatter.format(unspentShare)} euro ogni 100 autorizzati non sono stati pagati nell’anno.`
+  ) + card(
+    t`Entrate finali · ${revenue.year}`,
+    [
+      [t`Legge di bilancio`, formatBillions(inc.initial), t`previsione iniziale`],
+      [t`Accertato`, formatBillions(inc.assessed), t`il diritto a incassare maturato nell’anno`],
+      [t`Riscosso`, formatBillions(inc.collected), t`incassato davvero; versato in Tesoreria ${formatBillions(inc.paidToTreasury)}`]
+    ],
+    t`Previsto a fine anno: ${formatBillions(inc.definitive)}. Accertato ma non ancora riscosso: ${formatBillions(uncollected)}.`
+  );
+  elements.executionBoundary.textContent = t`Somme dei capitoli del rendiconto ${spending.year} pubblicato dal MEF; spese finali ed entrate finali come nel resto del sito (senza rimborso e accensione di prestiti). “Pagato” conta anche i residui, cioè impegni di anni precedenti saldati quest’anno: per questo può superare la spesa autorizzata dell’anno per una singola voce.`;
+}
+
 function renderBudgetExplorer() {
   const defaults = { year: state.analyses.budgetExecution.at(-1).year, category: "total", mode: "spesa" };
   const selection = explorerSelection("budget", defaults);
@@ -2129,10 +2181,10 @@ function renderBudgetExplorer() {
   const rows = isSpesa ? state.analyses.budgetExecution : state.analyses.revenueCollection;
   const row = rows.find(item => item.year === Number(selection.year)) ?? rows.at(-1);
   const categories = row.categories.filter(item => isSpesa ? item.definitive > 0 : (item.definitive > 0 || item.assessed > 0));
-  const data = selection.category === "total" ? row : categories.find(item => item.code === selection.category) ?? row;
+  const data = selection.category === "total" ? executionTotals(row, isSpesa) : categories.find(item => item.code === selection.category) ?? executionTotals(row, isSpesa);
   const controls = controlSelect("mode", t`Ambito`, [{ value: "spesa", label: t`Spesa` }, { value: "entrate", label: t`Entrate` }], selection.mode)
     + controlSelect("year", t`Anno`, [...rows].reverse().map(item => item.year), row.year)
-    + controlSelect("category", isSpesa ? t`Voce` : t`Entrata`, [{ value: "total", label: isSpesa ? t`Tutte le spese` : t`Tutte le entrate` }, ...categories.map(item => ({ value: item.code, label: budgetCategoryLabel(item, isSpesa) }))], selection.category);
+    + controlSelect("category", isSpesa ? t`Voce` : t`Entrata`, [{ value: "total", label: isSpesa ? t`Tutte le spese finali` : t`Tutte le entrate finali` }, ...categories.map(item => ({ value: item.code, label: budgetCategoryLabel(item, isSpesa) }))], selection.category);
   if (isSpesa) {
     const realization = data.definitive ? data.paidCompetence / data.definitive * 100 : null;
     const unspent = data.definitive - data.paidCompetence;
@@ -2152,7 +2204,7 @@ function renderBudgetExplorer() {
         ? t`Di ${formatCompactMoney(data.definitive)} previsti a fine anno ne sono stati pagati ${formatCompactMoney(data.paidCompetence)}: ${decimalFormatter.format(unspent / data.definitive * 100)} euro ogni 100 sono rimasti sulla carta. `
         : "")
         + t`Spendere meno del previsto non significa automaticamente risparmiare: può indicare efficienza, rinvio o mancata attuazione.`
-        + (selection.category === "total" ? t` “Tutte le spese” include anche il rimborso di prestiti in scadenza, non solo spesa corrente e investimenti: per questo il totale supera le spese finali mostrate nel resto del sito.` : ""),
+        + (selection.category === "total" ? t` “Tutte le spese finali” lascia fuori il rimborso dei prestiti in scadenza, che trovi come voce a sé: sono le stesse spese finali del resto del sito.` : ""),
       source: sourceMarkup("budget-execution")
     };
   }
@@ -2168,7 +2220,7 @@ function renderBudgetExplorer() {
     ]),
     readout: metric(t`Accertato ma non riscosso`, formatCompactMoney(data.awaitingCollection), t`resta da riscuotere`) + metric(t`Riscosso ma non versato`, formatCompactMoney(data.awaitingTransfer), t`già incassato, non ancora in Tesoreria`) + metric(t`Riscosso / accertato`, data.assessed ? `${decimalFormatter.format(data.collected / data.assessed * 100)}%` : t`n.d.`, t`rapporto contabile`),
     boundary: t`Le somme da riscuotere non coincidono con l’evasione: contano tempi, residui e regole di contabilizzazione.`
-      + (selection.category === "total" ? t` “Tutte le entrate” include anche nuovi prestiti accesi dallo Stato, non solo entrate tributarie ed extra-tributarie: per questo il totale supera le entrate finali mostrate nel resto del sito.` : ""),
+      + (selection.category === "total" ? t` “Tutte le entrate finali” lascia fuori i nuovi prestiti accesi dallo Stato, che trovi come voce a sé: sono le stesse entrate finali del resto del sito.` : ""),
     source: sourceMarkup("revenue-collection")
   };
 }
@@ -4063,6 +4115,26 @@ async function initializeCatalog() {
   }
 }
 
+async function initializeExecution() {
+  const [accounts, inflation, households, analyses] = await Promise.all([
+    fetchJson("/data/state-account.json"),
+    fetchJson("/data/inflation.json"),
+    fetchJson("/data/households.json"),
+    fetchJson("/data/analyses.json")
+  ]);
+  state.accounts = accounts;
+  state.inflation = inflation;
+  state.households = households;
+  state.inflationIndex = inflation.index;
+  state.inflationBaseYear = accounts.coverage.latestActualYear;
+  rebuildDisplaySeries();
+  state.analyses = analyses;
+  state.explorerId = "budget";
+  renderExecutionSummary();
+  bindEvents();
+  renderExplorer();
+}
+
 async function initializeAnalysis() {
   const analysesRequest = fetchJson("/data/analyses.json");
   const [accounts, inflation, households] = await Promise.all([
@@ -4162,6 +4234,7 @@ async function initialize() {
     if (elements.pensionsDeck) await initializePensions();
     else if (elements.debtDeck) await initializeDebt();
     else if (elements.wealthDeck) await initializeWealth();
+    else if (elements.executionSummary) await initializeExecution();
     else if (elements.analysisDeck) await initializeAnalysis();
     else if (elements.taxForm) await initializeTaxes();
     else if (elements.grid) await initializeCatalog();
