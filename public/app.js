@@ -100,7 +100,7 @@ function renderSiteHeader() {
   const source = NAV_SOURCES[header.dataset.source] ?? NAV_SOURCES.mef;
   const path = pagePath();
   const isHome = path === "/";
-  const otherLang = LANG === "en" ? "it" : "en";
+  const switchHref = otherLanguageHref(path);
   header.innerHTML = `
     <a class="brand" href="${isHome ? "#top" : localHref("/")}" aria-label="${isHome ? t`Come siamo messi, torna all’inizio` : t`Come siamo messi, torna alla home`}">
       <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -111,10 +111,16 @@ function renderSiteHeader() {
         const href = isHome && link.href.startsWith("/#") ? link.href.slice(1) : localHref(link.href);
         return `<a href="${href}"${link.href === path ? ' aria-current="page"' : ""}>${link.label}</a>`;
       }).join("\n      ")}
-      <a class="lang-switch" href="${otherLanguageHref(path)}" hreflang="${otherLang}" lang="${otherLang}">${LANG === "en" ? "Italiano" : "English"}</a>
     </nav>
-    <a class="source-link" href="${source.href}" target="_blank" rel="noreferrer">${t`Fonte:`} ${source.label} <span aria-hidden="true">↗</span></a>
-    <button type="button" class="nav-toggle" aria-label="${t`Apri il menu`}" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span><span></span></button>
+    <div class="header-tools">
+      <div class="lang-toggle" role="group" aria-label="Lingua / Language">
+        ${LANG === "en"
+          ? `<a href="${switchHref}" hreflang="it" lang="it" title="Versione italiana">IT</a><span aria-current="true" lang="en">EN</span>`
+          : `<span aria-current="true" lang="it">IT</span><a href="${switchHref}" hreflang="en" lang="en" title="English version">EN</a>`}
+      </div>
+      <a class="source-link" href="${source.href}" target="_blank" rel="noreferrer">${t`Fonte:`} ${source.label} <span aria-hidden="true">↗</span></a>
+      <button type="button" class="nav-toggle" aria-label="${t`Apri il menu`}" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span><span></span></button>
+    </div>
   `;
 }
 
