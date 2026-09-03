@@ -315,9 +315,9 @@ function scrollChartToLatest(container) {
 }
 
 function formatDate(value) {
-  if (!value) return "Non dichiarata";
+  if (!value) return t`Non dichiarata`;
   const date = new Date(value);
-  return Number.isNaN(date.valueOf()) ? "Non dichiarata" : dateFormatter.format(date);
+  return Number.isNaN(date.valueOf()) ? t`Non dichiarata` : dateFormatter.format(date);
 }
 
 function formatBytes(value) {
@@ -339,7 +339,7 @@ function changePercent(current, previous) {
 }
 
 function formatPercent(value) {
-  if (!Number.isFinite(value)) return "n.d.";
+  if (!Number.isFinite(value)) return t`n.d.`;
   const sign = value > 0 ? "+" : "";
   return `${sign}${decimalFormatter.format(value)}%`;
 }
@@ -385,7 +385,7 @@ function unavailableScene(message, source) {
   return {
     controls: "",
     stage: `<p class="playground-empty">${escapeHtml(message)}</p>`,
-    readout: metric("Dati", "n.d.", "serie non disponibile"),
+    readout: metric(t`Dati`, t`n.d.`, t`serie non disponibile`),
     boundary: "",
     source
   };
@@ -393,7 +393,7 @@ function unavailableScene(message, source) {
 
 function inflationTrimNote(trimmed, sourceStartYear, shownStartYear) {
   if (!trimmed) return "";
-  return ` Con “Rivalutato a oggi” la serie parte dal ${shownStartYear}: l’indice ISTAT dei prezzi al consumo che usiamo comincia da lì, e gli anni precedenti (dal ${sourceStartYear} al ${shownStartYear - 1}) sono nascosti invece di comparire non rivalutati accanto a quelli rivalutati. Per l’intera serie, usa “Come pubblicato”.`;
+  return ` ${t`Con “Rivalutato a oggi” la serie parte dal ${shownStartYear}: l’indice ISTAT dei prezzi al consumo che usiamo comincia da lì, e gli anni precedenti (dal ${sourceStartYear} al ${shownStartYear - 1}) sono nascosti invece di comparire non rivalutati accanto a quelli rivalutati. Per l’intera serie, usa “Come pubblicato”.`}`;
 }
 
 function scaleAmounts(values, factor) {
@@ -430,7 +430,7 @@ function rebuildDisplaySeries() {
 }
 
 function valueModeNote() {
-  return state.valueMode === "real" ? `euro rivalutati a oggi (${state.inflationBaseYear}), corretti per l’inflazione` : "euro come pubblicati dal MEF, senza rivalutazione";
+  return state.valueMode === "real" ? t`euro rivalutati a oggi (${state.inflationBaseYear}), corretti per l’inflazione` : t`euro come pubblicati dal MEF, senza rivalutazione`;
 }
 
 function populateSelect(select, values) {
@@ -444,7 +444,7 @@ function renderSummary() {
   elements.datasetCount.textContent = numberFormatter.format(stats.totalDatasets);
   elements.familyCount.textContent = numberFormatter.format(stats.totalFamilies);
   elements.themeCount.textContent = numberFormatter.format(stats.themes.length);
-  elements.retrievedAt.textContent = source.retrievedAt ? formatDate(source.retrievedAt) : "Snapshot non ancora sincronizzato";
+  elements.retrievedAt.textContent = source.retrievedAt ? formatDate(source.retrievedAt) : t`Snapshot non ancora sincronizzato`;
   elements.license.textContent = source.license;
   populateSelect(elements.contentFilter, stats.contentTypes);
   populateSelect(elements.themeFilter, stats.themes);
@@ -521,14 +521,14 @@ function renderSankey() {
   const surplus = Math.max(0, values.netBalance);
   const total = Math.max(values.finalRevenue, values.finalSpending);
   const sourceItems = expandedSankeyItems([
-    { id: "taxRevenue", label: "Entrate tributarie", value: values.taxRevenue, color: "#287354" },
-    { id: "otherRevenue", label: "Altre entrate", value: values.nonTaxRevenue + values.assetSaleRevenue, color: "#7eaa91" },
-    ...(financingGap ? [{ id: "financingGap", label: "Da finanziare", value: financingGap, color: "#b64b3e" }] : [])
+    { id: "taxRevenue", label: t`Entrate tributarie`, value: values.taxRevenue, color: "#287354" },
+    { id: "otherRevenue", label: t`Altre entrate`, value: values.nonTaxRevenue + values.assetSaleRevenue, color: "#7eaa91" },
+    ...(financingGap ? [{ id: "financingGap", label: t`Da finanziare`, value: financingGap, color: "#b64b3e" }] : [])
   ], selected, "source");
   const destinationItems = expandedSankeyItems([
-    { id: "currentSpending", label: "Spesa corrente", value: values.currentSpending, color: "#397b5d" },
-    { id: "capitalSpending", label: "Spesa in conto capitale", value: values.capitalSpending, color: "#8bb8bd" },
-    ...(surplus ? [{ id: "surplus", label: "Avanzo", value: surplus, color: "#9ebc66" }] : [])
+    { id: "currentSpending", label: t`Spesa corrente`, value: values.currentSpending, color: "#397b5d" },
+    { id: "capitalSpending", label: t`Spesa in conto capitale`, value: values.capitalSpending, color: "#8bb8bd" },
+    ...(surplus ? [{ id: "surplus", label: t`Avanzo`, value: surplus, color: "#9ebc66" }] : [])
   ], selected, "destination");
   const maximumItems = Math.max(sourceItems.length, destinationItems.length);
   const compact = compactSankeyQuery.matches;
@@ -537,7 +537,7 @@ function renderSankey() {
   const chart = window.echarts.getInstanceByDom(container) ?? window.echarts.init(container, null, { renderer: "svg" });
   // L'altezza cresce con le corsie del drill-down, così le etichette non si accavallano.
   container.style.height = `${Math.max(compact ? 400 : 500, maximumItems * (compact ? 36 : 44) + 130)}px`;
-  container.setAttribute("aria-label", `Flusso dalle entrate alle spese dello Stato nel ${selected.year}`);
+  container.setAttribute("aria-label", t`Flusso dalle entrate alle spese dello Stato nel ${selected.year}`);
   chart.resize();
   const nodeLabel = side => ({
     position: side === "source" ? "left" : "right",
@@ -561,10 +561,10 @@ function renderSankey() {
       label: {
         position: "inside", color: "#ffffff", fontWeight: 800,
         fontSize: compact ? 11 : 15, lineHeight: compact ? 14 : 20,
-        formatter: () => `Conto\ndello Stato\n{value|${formatBillions(total)}}`,
+        formatter: () => `${t`Conto\ndello Stato`}\n{value|${formatBillions(total)}}`,
         rich: { value: { color: "#c9f06a", fontSize: compact ? 9 : 12, fontWeight: 800 } }
       },
-      _meta: { id: "total", label: "Conto dello Stato", fullLabel: "Conto dello Stato", value: total }
+      _meta: { id: "total", label: t`Conto dello Stato`, fullLabel: t`Conto dello Stato`, value: total }
     },
     ...destinationItems.map((item, position) => ({ name: `d${position}`, itemStyle: { color: item.color, ...selectedBorder(item) }, label: nodeLabel("destination"), _meta: item }))
   ];
@@ -581,7 +581,7 @@ function renderSankey() {
   });
   chart.setOption({
     animation: false,
-    graphic: [columnTitle("DA DOVE ARRIVANO", "left"), columnTitle("CONTO DELLO STATO", "center"), columnTitle("DOVE VANNO", "right")],
+    graphic: [columnTitle(t`DA DOVE ARRIVANO`, "left"), columnTitle(t`CONTO DELLO STATO`, "center"), columnTitle(t`DOVE VANNO`, "right")],
     tooltip: {
       trigger: "item", confine: true,
       backgroundColor: "#0b3524", borderWidth: 0, textStyle: { color: "#ffffff", fontSize: 12 },
@@ -615,21 +615,23 @@ function renderSankey() {
     });
     new ResizeObserver(() => chart.resize()).observe(container);
   }
-  elements.accountEdition.textContent = `Rendiconto ${selected.year}`;
+  elements.accountEdition.textContent = t`Rendiconto ${selected.year}`;
   elements.sankeyBack.hidden = !state.accountDetail;
-  elements.sankeyBack.textContent = state.accountChild ? "← Torna alle categorie" : "× Chiudi dettaglio";
+  elements.sankeyBack.textContent = state.accountChild ? t`← Torna alle categorie` : t`× Chiudi dettaglio`;
   const realMode = state.valueMode === "real";
-  elements.sankeySummary.textContent = `Nel ${selected.year}, ${formatBillions(values.finalRevenue)} di entrate finali e ${formatBillions(financingGap)} da finanziare coprono ${formatBillions(values.finalSpending)} di spese finali.${realMode ? ` Importi rivalutati a euro ${state.inflationBaseYear}.` : ""}`;
+  const revaluedNote = realMode ? ` ${t`Importi rivalutati a euro ${state.inflationBaseYear}.`}` : "";
+  elements.sankeySummary.textContent = `${t`Nel ${selected.year}, ${formatBillions(values.finalRevenue)} di entrate finali e ${formatBillions(financingGap)} da finanziare coprono ${formatBillions(values.finalSpending)} di spese finali.`}${revaluedNote}`;
 
   const previousValues = previous?.actual;
   const kpis = [
-    { label: "Entrano", value: values.finalRevenue, previous: previousValues?.finalRevenue },
-    { label: "Escono", value: values.finalSpending, previous: previousValues?.finalSpending },
-    { label: financingGap ? "Da finanziare" : "Avanzo", value: financingGap || surplus, previous: previousValues ? Math.abs(previousValues.netBalance) : null, tone: financingGap ? "negative" : "positive" }
+    { label: t`Entrano`, value: values.finalRevenue, previous: previousValues?.finalRevenue },
+    { label: t`Escono`, value: values.finalSpending, previous: previousValues?.finalSpending },
+    { label: financingGap ? t`Da finanziare` : t`Avanzo`, value: financingGap || surplus, previous: previousValues ? Math.abs(previousValues.netBalance) : null, tone: financingGap ? "negative" : "positive" }
   ];
   elements.accountKpis.innerHTML = kpis.map(item => {
     const change = changePercent(item.value, item.previous);
-    const comparison = previous ? `${formatPercent(change)} rispetto al ${previous.year}${realMode ? " · al netto dell’inflazione" : ""}` : "Primo anno disponibile";
+    const realNote = realMode ? ` · ${t`al netto dell’inflazione`}` : "";
+    const comparison = previous ? `${t`${formatPercent(change)} rispetto al ${previous.year}`}${realNote}` : t`Primo anno disponibile`;
     return `<div class="account-kpi"><small>${item.label}</small><strong class="${item.tone ?? ""}">${escapeHtml(formatBillions(item.value))}</strong><p>${escapeHtml(comparison)}</p></div>`;
   }).join("");
   if (state.accountDetail) renderAccountDetail(state.accountDetail);
@@ -641,50 +643,50 @@ compactSankeyQuery.addEventListener("change", () => {
 
 const accountDetailConfig = {
   taxRevenue: {
-    label: "Entrate tributarie",
+    label: t`Entrate tributarie`,
     getValue: values => values.taxRevenue,
     breakdown: "taxRevenue",
     sourceRole: "revenue-detail",
-    description: "Imposte e tasse che finanziano la parte più grande del conto dello Stato."
+    description: t`Imposte e tasse che finanziano la parte più grande del conto dello Stato.`
   },
   otherRevenue: {
-    label: "Altre entrate",
+    label: t`Altre entrate`,
     getValue: values => values.nonTaxRevenue + values.assetSaleRevenue,
     breakdown: "otherRevenue",
     sourceRole: "revenue-detail",
-    description: "Entrate non tributarie, recuperi, rimborsi, contributi e proventi del patrimonio pubblico."
+    description: t`Entrate non tributarie, recuperi, rimborsi, contributi e proventi del patrimonio pubblico.`
   },
   financingGap: {
-    label: "Da finanziare",
+    label: t`Da finanziare`,
     getValue: values => Math.max(0, -values.netBalance),
     sourceRole: "actual",
-    description: "È la distanza tra entrate finali e spese finali. Indica quanto del conto non è coperto dalle entrate dell’anno."
+    description: t`È la distanza tra entrate finali e spese finali. Indica quanto del conto non è coperto dalle entrate dell’anno.`
   },
   currentSpending: {
-    label: "Spesa corrente",
+    label: t`Spesa corrente`,
     getValue: values => values.currentSpending,
     breakdown: "currentSpending",
     sourceRole: "spending-detail",
-    description: "La gestione ordinaria dello Stato: stipendi e funzionamento della macchina pubblica, interventi economici e sociali, spese comuni a più amministrazioni e interessi sul debito."
+    description: t`La gestione ordinaria dello Stato: stipendi e funzionamento della macchina pubblica, interventi economici e sociali, spese comuni a più amministrazioni e interessi sul debito.`
   },
   capitalSpending: {
-    label: "Spesa in conto capitale",
+    label: t`Spesa in conto capitale`,
     getValue: values => values.capitalSpending,
     breakdown: "capitalSpending",
     sourceRole: "spending-detail",
-    description: "Risorse destinate a investimenti e ad altre operazioni che incidono sul patrimonio pubblico."
+    description: t`Risorse destinate a investimenti e ad altre operazioni che incidono sul patrimonio pubblico.`
   },
   total: {
-    label: "Conto dello Stato",
+    label: t`Conto dello Stato`,
     getValue: values => values.finalSpending,
     sourceRole: "actual",
-    description: "Il totale delle spese finali: spesa corrente più spesa in conto capitale, senza i rimborsi dei prestiti."
+    description: t`Il totale delle spese finali: spesa corrente più spesa in conto capitale, senza i rimborsi dei prestiti.`
   },
   surplus: {
-    label: "Avanzo",
+    label: t`Avanzo`,
     getValue: values => Math.max(0, values.netBalance),
     sourceRole: "actual",
-    description: "La parte delle entrate finali che supera le spese finali nell’anno selezionato."
+    description: t`La parte delle entrate finali che supera le spese finali nell’anno selezionato.`
   }
 };
 
@@ -697,7 +699,7 @@ function compactBreakdown(items, limit = 7) {
   const remaining = reported.slice(visibleCount);
   return [...visible, {
     code: "other",
-    label: remaining.length === 1 ? "Un’altra voce" : `Altre ${remaining.length} voci`,
+    label: remaining.length === 1 ? t`Un’altra voce` : t`Altre ${remaining.length} voci`,
     value: remaining.reduce((total, item) => total + item.value, 0)
   }, ...inferred];
 }
@@ -721,8 +723,8 @@ function resolvedAccountDetail(id) {
     label: leaf.label,
     sourceRole: spending ? "spending-deep" : "revenue-deep",
     description: spending
-      ? `Questa missione fa parte di “${child.label}”. Il grafico mostra solo la sua evoluzione.`
-      : `Questa classificazione fa parte di “${child.label}”. Il grafico mostra solo la sua evoluzione.`,
+      ? t`Questa missione fa parte di “${child.label}”. Il grafico mostra solo la sua evoluzione.`
+      : t`Questa classificazione fa parte di “${child.label}”. Il grafico mostra solo la sua evoluzione.`,
     getRowValue: row => netDeepChildren(row, id, state.accountChild.code).find(item => item.code === state.accountLeaf)?.value ?? null,
     getBreakdown: () => []
   };
@@ -730,8 +732,8 @@ function resolvedAccountDetail(id) {
     label: child.label,
     sourceRole: spending ? "spending-deep" : "revenue-deep",
     description: spending
-      ? `Dentro “${parent.label}”, questa voce è distribuita tra le missioni dello Stato.`
-      : `Dentro “${parent.label}”, questa voce è distribuita nelle classificazioni di entrata più specifiche.`,
+      ? t`Dentro “${parent.label}”, questa voce è distribuita tra le missioni dello Stato.`
+      : t`Dentro “${parent.label}”, questa voce è distribuita nelle classificazioni di entrata più specifiche.`,
     getRowValue: row => (row.details?.[id] ? netGroupItems(row.details[id]) : []).find(item => item.code === state.accountChild.code)?.value ?? null,
     getBreakdown: row => netDeepChildren(row, id, state.accountChild.code)
   };
@@ -749,10 +751,10 @@ function renderDetailChart(config) {
   });
   renderEchartsTimeLine(elements.detailChart, points, state.accountYear, {
     formatValue: formatBillions,
-    shortFormat: value => `${decimalFormatter.format(value / 1_000_000_000)} mld`,
+    shortFormat: value => t`${decimalFormatter.format(value / 1_000_000_000)} mld`,
     zeroBased: false,
     money: true,
-    ariaTitle: `Andamento di ${config.label}`
+    ariaTitle: t`Andamento di ${config.label}`
   });
 }
 
@@ -771,37 +773,38 @@ function renderAccountDetail(id) {
     ? compactBreakdown(config.getBreakdown(row))
     : config.breakdown ? compactBreakdown(row.details?.[config.breakdown] ?? []) : [];
   const fallbackItems = id === "total" ? [
-    { label: "Spesa corrente", value: row.actual.currentSpending },
-    { label: "Spesa in conto capitale", value: row.actual.capitalSpending }
+    { label: t`Spesa corrente`, value: row.actual.currentSpending },
+    { label: t`Spesa in conto capitale`, value: row.actual.capitalSpending }
   ] : id === "financingGap" ? [
-    { label: "Entrate finali", value: row.actual.finalRevenue },
-    { label: "Spese finali", value: row.actual.finalSpending }
+    { label: t`Entrate finali`, value: row.actual.finalRevenue },
+    { label: t`Spese finali`, value: row.actual.finalSpending }
   ] : [];
   const breakdownItems = items.length ? items : fallbackItems;
   const maximum = Math.max(...breakdownItems.map(item => Math.abs(item.value)), 1);
   const source = state.accounts.source.datasets.find(item => item.role === config.sourceRole);
 
+  const realSuffix = state.valueMode === "real" ? ` · ${t`rivalutato a oggi`}` : "";
   elements.detailCopy.innerHTML = `
-    <p class="detail-kicker">${row.year} · rendiconto</p>
+    <p class="detail-kicker">${t`${row.year} · rendiconto`}</p>
     <h3>${escapeLabel(config.label)}</h3>
-    <strong>${hasValue ? escapeHtml(formatBillions(value)) : "Dato non disponibile"}</strong>
+    <strong>${hasValue ? escapeHtml(formatBillions(value)) : t`Dato non disponibile`}</strong>
     <p>${escapeLabel(config.description)}</p>
-    <div class="detail-change"><span>Serie disponibile dal ${firstRow.year}${state.valueMode === "real" ? " · rivalutato a oggi" : ""}</span><b>${hasValue ? `${escapeHtml(formatBillions(longChange, { signed: true }))} · ${escapeHtml(formatPercent(longChangePercent))}` : `Nessun dato per il ${row.year}`}</b></div>
-    ${source ? `<a href="${escapeHtml(source.apiUrl)}" target="_blank" rel="noreferrer">Apri i dati MEF ↗</a>` : ""}
-    ${/debito/i.test(config.label) ? `<p class="detail-next"><a href="/debito-pubblico">Questo è il costo di un anno solo. Quanto debito abbiamo in tutto? →</a></p>` : ""}
+    <div class="detail-change"><span>${t`Serie disponibile dal ${firstRow.year}`}${realSuffix}</span><b>${hasValue ? `${escapeHtml(formatBillions(longChange, { signed: true }))} · ${escapeHtml(formatPercent(longChangePercent))}` : t`Nessun dato per il ${row.year}`}</b></div>
+    ${source ? `<a href="${escapeHtml(source.apiUrl)}" target="_blank" rel="noreferrer">${t`Apri i dati MEF`} ↗</a>` : ""}
+    ${/debito/i.test(config.label) ? `<p class="detail-next"><a href="${localHref("/debito-pubblico")}">${t`Questo è il costo di un anno solo. Quanto debito abbiamo in tutto?`} →</a></p>` : ""}
   `;
   elements.detailClose.textContent = state.accountChild ? "←" : "×";
-  elements.detailClose.setAttribute("aria-label", state.accountChild ? "Torna al livello precedente" : "Chiudi approfondimento");
+  elements.detailClose.setAttribute("aria-label", state.accountChild ? t`Torna al livello precedente` : t`Chiudi approfondimento`);
   renderDetailChart(config);
   elements.detailChartSummary.textContent = hasValue
-    ? `${config.label}: ${formatBillions(firstValue)} nel ${firstRow.year} e ${formatBillions(value)} nel ${row.year}, una variazione di ${formatBillions(longChange, { signed: true })}.`
-    : `${config.label}: serie disponibile dal ${firstRow.year}; dato non disponibile per il ${row.year}.`;
+    ? `${config.label}: ${t`${formatBillions(firstValue)} nel ${firstRow.year} e ${formatBillions(value)} nel ${row.year}, una variazione di ${formatBillions(longChange, { signed: true })}.`}`
+    : `${config.label}: ${t`serie disponibile dal ${firstRow.year}; dato non disponibile per il ${row.year}.`}`;
   elements.detailBreakdown.innerHTML = breakdownItems.length ? `
-    <h4>${items.length ? `Dentro i ${formatBillions(value)}` : "Il confronto"}</h4>
+    <h4>${items.length ? t`Dentro i ${formatBillions(value)}` : t`Il confronto`}</h4>
     <ul>${breakdownItems.map(item => `
-      <li><div><span>${escapeLabel(item.label)}${item.inferred ? " <em>raccordo</em>" : ""}</span><b>${escapeHtml(formatBillions(item.value))}</b></div><i><span style="width:${Math.max(2, (Math.abs(item.value) / maximum) * 100)}%"></span></i></li>
+      <li><div><span>${escapeLabel(item.label)}${item.inferred ? ` <em>${t`raccordo`}</em>` : ""}</span><b>${escapeHtml(formatBillions(item.value))}</b></div><i><span style="width:${Math.max(2, (Math.abs(item.value) / maximum) * 100)}%"></span></i></li>
     `).join("")}</ul>
-    ${items.length ? `<p>Sono gli importi definitivi autorizzati per l’anno, non i pagamenti effettivamente usciti.${breakdownItems.some(item => item.inferred) ? " La riga “raccordo” la aggiungiamo noi per far quadrare il totale: non è pubblicata così dal MEF." : ""}</p>` : ""}
+    ${items.length ? `<p>${t`Sono gli importi definitivi autorizzati per l’anno, non i pagamenti effettivamente usciti.`}${breakdownItems.some(item => item.inferred) ? ` ${t`La riga “raccordo” la aggiungiamo noi per far quadrare il totale: non è pubblicata così dal MEF.`}` : ""}</p>` : ""}
   ` : "";
   elements.sankeyDetail.hidden = false;
 }
@@ -852,11 +855,11 @@ function renderHistory() {
   const points = series.map(item => ({ year: item.year, value: item.actual[measure.id], flag: null }));
   renderEchartsTimeLine(elements.historyChart, points, state.accountYear, {
     formatValue: formatBillions,
-    shortFormat: value => `${decimalFormatter.format(value / 1_000_000_000)} mld`,
+    shortFormat: value => t`${decimalFormatter.format(value / 1_000_000_000)} mld`,
     zeroBased: false,
     dark: true,
     money: true,
-    ariaTitle: `${measure.label.it}: andamento dal ${series[0].year} al ${series.at(-1).year}`,
+    ariaTitle: `${measure.label.it}: ${t`andamento dal ${series[0].year} al ${series.at(-1).year}`}`,
     onSelectYear: year => {
       state.accountYear = year;
       elements.accountYear.value = String(year);
@@ -864,8 +867,9 @@ function renderHistory() {
       renderHistory();
     }
   });
-  elements.historyExplanation.textContent = `${measure.description.it} Tocca un punto per cambiare anno.${state.valueMode === "real" ? ` Serie in euro ${state.inflationBaseYear}, corretta per l’inflazione.` : ""}`;
-  elements.historySummary.textContent = `${measure.label.it}: ${formatBillions(series[0].actual[measure.id])} nel ${series[0].year} e ${formatBillions(series.at(-1).actual[measure.id])} nel ${series.at(-1).year}.`;
+  const realSeriesNote = state.valueMode === "real" ? ` ${t`Serie in euro ${state.inflationBaseYear}, corretta per l’inflazione.`}` : "";
+  elements.historyExplanation.textContent = `${measure.description.it} ${t`Tocca un punto per cambiare anno.`}${realSeriesNote}`;
+  elements.historySummary.textContent = `${measure.label.it}: ${t`${formatBillions(series[0].actual[measure.id])} nel ${series[0].year} e ${formatBillions(series.at(-1).actual[measure.id])} nel ${series.at(-1).year}.`}`;
 
   const selectedIndex = series.findIndex(item => item.year === state.accountYear);
   const row = series[selectedIndex];
@@ -873,16 +877,22 @@ function renderHistory() {
   const budget = row.budget?.[measure.id];
   const yearDelta = previous ? row.actual[measure.id] - previous.actual[measure.id] : null;
   const budgetDelta = Number.isFinite(budget) ? row.actual[measure.id] - budget : null;
+  const previousYearLabel = previous?.year ?? t`n.d.`;
+  const yearDeltaText = yearDelta === null ? t`n.d.` : escapeHtml(formatBillions(yearDelta, { signed: true }));
+  const yearCompareNote = previous ? formatPercent(changePercent(row.actual[measure.id], previous.actual[measure.id])) : t`nessun confronto`;
+  const budgetDeltaText = budgetDelta === null ? t`n.d.` : escapeHtml(formatBillions(budgetDelta, { signed: true }));
+  const budgetNote = budgetDelta === null ? t`dato non disponibile` : Math.abs(budgetDelta) < 50_000_000 ? t`il risultato ha centrato la previsione della legge di bilancio` : t`risultato meno previsione`;
+  const publishedNote = state.valueMode === "real" ? t`in euro ${state.inflationBaseYear}` : t`dato pubblicato`;
   elements.historyComparison.innerHTML = `
-    <div><span>${row.year}, rendiconto</span><b>${escapeHtml(formatBillions(row.actual[measure.id]))}</b><small>${state.valueMode === "real" ? `in euro ${state.inflationBaseYear}` : "dato pubblicato"}</small></div>
-    <div><span>Rispetto al ${previous?.year ?? "n.d."}</span><b>${yearDelta === null ? "n.d." : escapeHtml(formatBillions(yearDelta, { signed: true }))}</b><small>${previous ? formatPercent(changePercent(row.actual[measure.id], previous.actual[measure.id])) : "nessun confronto"}</small></div>
-    <div><span>Rispetto alla legge</span><b>${budgetDelta === null ? "n.d." : escapeHtml(formatBillions(budgetDelta, { signed: true }))}</b><small>${budgetDelta === null ? "dato non disponibile" : Math.abs(budgetDelta) < 50_000_000 ? "il risultato ha centrato la previsione della legge di bilancio" : "risultato meno previsione"}</small></div>
+    <div><span>${t`${row.year}, rendiconto`}</span><b>${escapeHtml(formatBillions(row.actual[measure.id]))}</b><small>${publishedNote}</small></div>
+    <div><span>${t`Rispetto al ${previousYearLabel}`}</span><b>${yearDeltaText}</b><small>${yearCompareNote}</small></div>
+    <div><span>${t`Rispetto alla legge`}</span><b>${budgetDeltaText}</b><small>${budgetNote}</small></div>
   `;
 }
 
 const driverMeasureConfig = {
   finalSpending: {
-    label: "Spese finali",
+    label: t`Spese finali`,
     parts(row) {
       return ["currentSpending", "capitalSpending"].flatMap(group => (row.details?.[group] ?? []).map(item => ({
         key: `${group}:${item.code}`,
@@ -892,13 +902,13 @@ const driverMeasureConfig = {
     }
   },
   finalRevenue: {
-    label: "Entrate finali",
+    label: t`Entrate finali`,
     parts(row) {
       return [
         ...(row.details?.taxRevenue ?? []).map(item => ({ key: `tax:${item.code}`, label: item.label, value: item.value })),
         {
           key: "other-revenue",
-          label: "Entrate extra-tributarie e patrimoniali",
+          label: t`Entrate extra-tributarie e patrimoniali`,
           value: row.actual.nonTaxRevenue + row.actual.assetSaleRevenue
         }
       ];
@@ -970,81 +980,81 @@ function stateMissions(row) {
 // scontrino. Qui ognuna ha un nome in italiano corrente; il nome ufficiale resta
 // visibile quando si apre la voce, così la riga del rendiconto è sempre ritrovabile.
 const MISSION_LABELS = {
-  "001": "Presidenza, Parlamento e organi dello Stato",
-  "002": "Prefetture e uffici dello Stato sul territorio",
-  "003": "Soldi a Regioni e Comuni (dentro c’è la sanità)",
-  "004": "Unione europea, ambasciate e cooperazione",
-  "005": "Difesa e Forze armate",
-  "006": "Giustizia: tribunali e carceri",
-  "007": "Polizia e Carabinieri",
-  "008": "Vigili del fuoco e Protezione civile",
-  "009": "Agricoltura e pesca",
-  "010": "Energia",
-  "011": "Incentivi e sostegni alle imprese",
-  "012": "Regole e vigilanza sui mercati",
-  "013": "Treni, autobus e strade",
-  "014": "Opere pubbliche e infrastrutture",
-  "015": "Poste, editoria e banda larga",
-  "016": "Export e imprese italiane all’estero",
-  "017": "Ricerca e innovazione",
-  "018": "Ambiente e difesa del territorio",
-  "019": "Casa e riqualificazione delle città",
-  "020": "Sanità gestita direttamente dallo Stato",
-  "021": "Cultura, musei e spettacolo",
-  "022": "Scuola",
-  "023": "Università e diritto allo studio",
-  "024": "Assegno unico, povertà e disabilità",
-  "025": "Pensioni: i trasferimenti dello Stato all’INPS",
-  "026": "Lavoro: cassa integrazione e disoccupazione",
-  "027": "Immigrazione e accoglienza",
-  "028": "Fondi per il Sud e le aree in ritardo",
-  "029": "Fisco, rimborsi d’imposta e macchina finanziaria",
-  "030": "Giovani e sport",
-  "031": "Turismo",
-  "032": "Funzionamento dei ministeri",
-  "033": "Fondi ancora da assegnare",
-  "034": "Interessi sul debito pubblico"
+  "001": t`Presidenza, Parlamento e organi dello Stato`,
+  "002": t`Prefetture e uffici dello Stato sul territorio`,
+  "003": t`Soldi a Regioni e Comuni (dentro c’è la sanità)`,
+  "004": t`Unione europea, ambasciate e cooperazione`,
+  "005": t`Difesa e Forze armate`,
+  "006": t`Giustizia: tribunali e carceri`,
+  "007": t`Polizia e Carabinieri`,
+  "008": t`Vigili del fuoco e Protezione civile`,
+  "009": t`Agricoltura e pesca`,
+  "010": t`Energia`,
+  "011": t`Incentivi e sostegni alle imprese`,
+  "012": t`Regole e vigilanza sui mercati`,
+  "013": t`Treni, autobus e strade`,
+  "014": t`Opere pubbliche e infrastrutture`,
+  "015": t`Poste, editoria e banda larga`,
+  "016": t`Export e imprese italiane all’estero`,
+  "017": t`Ricerca e innovazione`,
+  "018": t`Ambiente e difesa del territorio`,
+  "019": t`Casa e riqualificazione delle città`,
+  "020": t`Sanità gestita direttamente dallo Stato`,
+  "021": t`Cultura, musei e spettacolo`,
+  "022": t`Scuola`,
+  "023": t`Università e diritto allo studio`,
+  "024": t`Assegno unico, povertà e disabilità`,
+  "025": t`Pensioni: i trasferimenti dello Stato all’INPS`,
+  "026": t`Lavoro: cassa integrazione e disoccupazione`,
+  "027": t`Immigrazione e accoglienza`,
+  "028": t`Fondi per il Sud e le aree in ritardo`,
+  "029": t`Fisco, rimborsi d’imposta e macchina finanziaria`,
+  "030": t`Giovani e sport`,
+  "031": t`Turismo`,
+  "032": t`Funzionamento dei ministeri`,
+  "033": t`Fondi ancora da assegnare`,
+  "034": t`Interessi sul debito pubblico`
 };
 
 // Esempi concreti per ogni missione di spesa: linguaggio quotidiano, dichiaratamente
 // indicativi (le missioni contengono centinaia di capitoli). Le chiavi sono i codici
 // missione del rendiconto.
 const MISSION_EXAMPLES = {
-  "001": "Il funzionamento delle istituzioni: Parlamento, Presidenza della Repubblica, Corte costituzionale, Presidenza del Consiglio.",
-  "002": "La presenza dello Stato sul territorio: prefetture e uffici territoriali del Governo.",
-  "003": "I soldi che lo Stato gira a Regioni e Comuni. Qui dentro c’è soprattutto il finanziamento della sanità regionale (ospedali, medici di famiglia, farmaci), più i fondi per i servizi dei Comuni.",
-  "004": "Il contributo dell’Italia al bilancio dell’Unione europea, le ambasciate e i consolati, la cooperazione allo sviluppo.",
-  "005": "Gli stipendi dei militari, i mezzi e le missioni delle Forze armate.",
-  "006": "Tribunali e processi: stipendi di giudici e personale, funzionamento delle carceri.",
-  "007": "Polizia e Carabinieri: stipendi, volanti, commissariati, sicurezza nelle città.",
-  "008": "Vigili del fuoco e Protezione civile: soccorsi, emergenze, terremoti e alluvioni.",
-  "009": "Sostegni all’agricoltura e alla pesca, controlli sulla qualità del cibo.",
-  "010": "Politiche per l’energia: sicurezza degli approvvigionamenti e transizione energetica.",
-  "011": "Incentivi alle imprese: crediti d’imposta, fondi di garanzia per i prestiti, sostegni a settori in crisi o strategici.",
-  "012": "La regolazione dei mercati: tutela dei consumatori e vigilanza sulla concorrenza.",
-  "013": "Treni, autobus e strade: i contratti con le ferrovie, il fondo per il trasporto pubblico locale, la sicurezza stradale.",
-  "014": "Opere pubbliche: cantieri di strade, dighe, edilizia pubblica e caserme.",
-  "015": "Poste e comunicazioni: contributi all’editoria, banda larga, servizi postali.",
-  "016": "Il sostegno alle esportazioni e alle imprese italiane all’estero.",
-  "017": "La ricerca: enti come il CNR, progetti scientifici e tecnologici.",
-  "018": "L’ambiente: parchi nazionali, difesa del suolo, lotta al dissesto idrogeologico.",
-  "019": "Le politiche per la casa e la riqualificazione delle città.",
-  "020": "La quota di sanità gestita direttamente dallo Stato: è piccola perché quasi tutta la sanità passa dai trasferimenti alle Regioni (vedi la prima voce dello scontrino).",
-  "021": "Musei, siti archeologici, biblioteche, cinema e spettacolo dal vivo.",
-  "022": "La scuola: gli stipendi di maestri e professori, il funzionamento degli istituti, il sostegno agli alunni con disabilità.",
-  "023": "L’università: il fondo di finanziamento degli atenei, le borse di studio, il diritto allo studio.",
-  "024": "I sostegni alle persone: assegno unico per i figli, misure contro la povertà come l’assegno di inclusione, sostegni per la disabilità e la non autosufficienza.",
-  "025": "I trasferimenti dello Stato all’INPS: coprono la parte di pensioni e assegni sociali che i contributi dei lavoratori non bastano a pagare.",
-  "026": "Il lavoro: cassa integrazione e NASpI (la disoccupazione), incentivi alle assunzioni, formazione.",
-  "027": "L’accoglienza dei migranti e la gestione delle domande di asilo.",
-  "028": "I fondi per ridurre il divario tra Nord e Sud: coesione territoriale e investimenti nelle aree in ritardo.",
-  "029": "La macchina fiscale e finanziaria dello Stato: Agenzia delle Entrate e riscossione, rimborsi d’imposta ai contribuenti, gestione delle partecipazioni pubbliche.",
-  "030": "Politiche per i giovani e per lo sport: impianti sportivi, servizio civile.",
-  "031": "La promozione del turismo.",
-  "032": "Il funzionamento quotidiano dei ministeri: personale amministrativo, sedi, acquisti.",
-  "033": "Accantonamenti ancora da distribuire: per esempio i fondi messi da parte per i rinnovi dei contratti pubblici, in attesa di essere assegnati ai ministeri.",
-  "034": "Gli interessi pagati a chi ha prestato soldi allo Stato comprando BTP, BOT e altri titoli.",
-  others: "Le voci più piccole del bilancio: agricoltura, energia, turismo, sport, casa, comunicazioni e altre ancora. Tocca le voci principali qui sopra per gli esempi."
+  "001": t`Il funzionamento delle istituzioni: Parlamento, Presidenza della Repubblica, Corte costituzionale, Presidenza del Consiglio.`,
+  "002": t`La presenza dello Stato sul territorio: prefetture e uffici territoriali del Governo.`,
+  "003": t`I soldi che lo Stato gira a Regioni e Comuni. Qui dentro c’è soprattutto il finanziamento della sanità regionale (ospedali, medici di famiglia, farmaci), più i fondi per i servizi dei Comuni.`,
+  "004": t`Il contributo dell’Italia al bilancio dell’Unione europea, le ambasciate e i consolati, la cooperazione allo sviluppo.`,
+  "005": t`Gli stipendi dei militari, i mezzi e le missioni delle Forze armate.`,
+  "006": t`Tribunali e processi: stipendi di giudici e personale, funzionamento delle carceri.`,
+  "007": t`Polizia e Carabinieri: stipendi, volanti, commissariati, sicurezza nelle città.`,
+  "008": t`Vigili del fuoco e Protezione civile: soccorsi, emergenze, terremoti e alluvioni.`,
+  "009": t`Sostegni all’agricoltura e alla pesca, controlli sulla qualità del cibo.`,
+  "010": t`Politiche per l’energia: sicurezza degli approvvigionamenti e transizione energetica.`,
+  "011": t`Incentivi alle imprese: crediti d’imposta, fondi di garanzia per i prestiti, sostegni a settori in crisi o strategici.`,
+  "012": t`La regolazione dei mercati: tutela dei consumatori e vigilanza sulla concorrenza.`,
+  "013": t`Treni, autobus e strade: i contratti con le ferrovie, il fondo per il trasporto pubblico locale, la sicurezza stradale.`,
+  "014": t`Opere pubbliche: cantieri di strade, dighe, edilizia pubblica e caserme.`,
+  "015": t`Poste e comunicazioni: contributi all’editoria, banda larga, servizi postali.`,
+  "016": t`Il sostegno alle esportazioni e alle imprese italiane all’estero.`,
+  "017": t`La ricerca: enti come il CNR, progetti scientifici e tecnologici.`,
+  "018": t`L’ambiente: parchi nazionali, difesa del suolo, lotta al dissesto idrogeologico.`,
+  "019": t`Le politiche per la casa e la riqualificazione delle città.`,
+  "020": t`La quota di sanità gestita direttamente dallo Stato: è piccola perché quasi tutta la sanità passa dai trasferimenti alle Regioni (vedi la prima voce dello scontrino).`,
+  "021": t`Musei, siti archeologici, biblioteche, cinema e spettacolo dal vivo.`,
+  "022": t`La scuola: gli stipendi di maestri e professori, il funzionamento degli istituti, il sostegno agli alunni con disabilità.`,
+  "023": t`L’università: il fondo di finanziamento degli atenei, le borse di studio, il diritto allo studio.`,
+  "024": t`I sostegni alle persone: assegno unico per i figli, misure contro la povertà come l’assegno di inclusione, sostegni per la disabilità e la non autosufficienza.`,
+  "025": t`I trasferimenti dello Stato all’INPS: coprono la parte di pensioni e assegni sociali che i contributi dei lavoratori non bastano a pagare.`,
+  "026": t`Il lavoro: cassa integrazione e NASpI (la disoccupazione), incentivi alle assunzioni, formazione.`,
+  "027": t`L’accoglienza dei migranti e la gestione delle domande di asilo.`,
+  "028": t`I fondi per ridurre il divario tra Nord e Sud: coesione territoriale e investimenti nelle aree in ritardo.`,
+  "029": t`La macchina fiscale e finanziaria dello Stato: Agenzia delle Entrate e riscossione, rimborsi d’imposta ai contribuenti, gestione delle partecipazioni pubbliche.`,
+  "030": t`Politiche per i giovani e per lo sport: impianti sportivi, servizio civile.`,
+  "031": t`La promozione del turismo.`,
+  "032": t`Il funzionamento quotidiano dei ministeri: personale amministrativo, sedi, acquisti.`,
+  "033": t`Accantonamenti ancora da distribuire: per esempio i fondi messi da parte per i rinnovi dei contratti pubblici, in attesa di essere assegnati ai ministeri.`,
+  "034": t`Gli interessi pagati a chi ha prestato soldi allo Stato comprando BTP, BOT e altri titoli.`,
+  others: t`Le voci più piccole del bilancio: agricoltura, energia, turismo, sport, casa, comunicazioni e altre ancora. Tocca le voci principali qui sopra per gli esempi.`
 };
 
 const euroFormatter = new Intl.NumberFormat(LOCALE_TAG, { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
@@ -1083,23 +1093,23 @@ function renderTaxReceipt() {
   const rest = missions.slice(12);
   const lines = [
     ...shown,
-    ...(rest.length ? [{ code: "others", label: `Tutte le altre voci (${rest.length})`, value: rest.reduce((sum, item) => sum + item.value, 0) }] : [])
+    ...(rest.length ? [{ code: "others", label: t`Tutte le altre voci (${rest.length})`, value: rest.reduce((sum, item) => sum + item.value, 0) }] : [])
   ];
   const monthly = amount / 12;
   // Quando l'importo è scritto a mano, la nota non può continuare a chiamarlo "la nostra
   // stima": è un numero dell'utente, e il portale non spaccia per proprio un dato altrui.
   elements.taxNote.textContent = income <= 0
-    ? "Scrivi un reddito, oppure direttamente l’IRPEF che paghi."
+    ? t`Scrivi un reddito, oppure direttamente l’IRPEF che paghi.`
     : elements.taxAmount.dataset.manual === "1"
-      ? `Stai usando ${euroFormatter.format(amount)} l’anno (circa ${euroFormatter.format(monthly)} al mese), l’importo che hai scritto tu. Su ${euroFormatter.format(income)} di reddito la nostra stima a scaglioni sarebbe ${euroFormatter.format(Math.round(estimateIrpef(income)))}.`
-      : `Su ${euroFormatter.format(income)} di reddito, la stima con i tre scaglioni IRPEF è ${euroFormatter.format(amount)} l’anno (circa ${euroFormatter.format(monthly)} al mese). Se conosci la tua IRPEF reale, scrivila qui sopra.`;
+      ? t`Stai usando ${euroFormatter.format(amount)} l’anno (circa ${euroFormatter.format(monthly)} al mese), l’importo che hai scritto tu. Su ${euroFormatter.format(income)} di reddito la nostra stima a scaglioni sarebbe ${euroFormatter.format(Math.round(estimateIrpef(income)))}.`
+      : t`Su ${euroFormatter.format(income)} di reddito, la stima con i tre scaglioni IRPEF è ${euroFormatter.format(amount)} l’anno (circa ${euroFormatter.format(monthly)} al mese). Se conosci la tua IRPEF reale, scrivila qui sopra.`;
   elements.taxReceipt.innerHTML = `
     <header>
-      <p>La spesa pubblica fatta a tuo nome · rendiconto ${row.year}</p>
+      <p>${t`La spesa pubblica fatta a tuo nome · rendiconto ${row.year}`}</p>
       <b>${euroFormatter.format(spendShare)}</b>
       <small>${borrowed > 0
-        ? `la tua IRPEF (${euroFormatter.format(amount)}) più ${euroFormatter.format(borrowed)} presi in prestito: lo Stato ha speso ${formatBillions(row.actual.finalSpending)} incassandone ${formatBillions(row.actual.finalRevenue)}`
-        : "la tua IRPEF, divisa come la spesa dello Stato"} · tocca una voce per capire che cosa contiene</small>
+        ? t`la tua IRPEF (${euroFormatter.format(amount)}) più ${euroFormatter.format(borrowed)} presi in prestito: lo Stato ha speso ${formatBillions(row.actual.finalSpending)} incassandone ${formatBillions(row.actual.finalRevenue)}`
+        : t`la tua IRPEF, divisa come la spesa dello Stato`} · ${t`tocca una voce per capire che cosa contiene`}</small>
     </header>
     <ul>${lines.map(item => {
       const share = item.value / total;
@@ -1112,11 +1122,11 @@ function renderTaxReceipt() {
         </button>
         ${open ? (() => {
           const parts = item.code === "others" ? [] : missionBreakdown(row, item.code);
-          const subList = parts.length > 1 ? `<p class="tax-line-sub-title">Com’è composta nel rendiconto:</p><ul class="tax-line-sub">${parts.slice(0, 5).map(part => `<li><span>${escapeLabel(part.label)}</span><b>${euroFormatter.format(spendShare * part.value / total)}</b></li>`).join("")}</ul>` : "";
+          const subList = parts.length > 1 ? `<p class="tax-line-sub-title">${t`Com’è composta nel rendiconto:`}</p><ul class="tax-line-sub">${parts.slice(0, 5).map(part => `<li><span>${escapeLabel(part.label)}</span><b>${euroFormatter.format(spendShare * part.value / total)}</b></li>`).join("")}</ul>` : "";
           // Il nome che il rendiconto usa davvero: senza, la riga riscritta in italiano
           // corrente non sarebbe più ritrovabile nella fonte.
-          const official = MISSION_LABELS[item.code] ? `<p class="tax-line-official">Nel rendiconto: “${escapeLabel(item.label)}”</p>` : "";
-          return `<div class="tax-line-detail"><p>${escapeHtml(MISSION_EXAMPLES[item.code] ?? "Una delle voci più specifiche del bilancio: la trovi per esteso nel rendiconto, dal catalogo dei dati.")}</p>${official}${subList}</div>`;
+          const official = MISSION_LABELS[item.code] ? `<p class="tax-line-official">${t`Nel rendiconto: “${escapeLabel(item.label)}”`}</p>` : "";
+          return `<div class="tax-line-detail"><p>${escapeHtml(MISSION_EXAMPLES[item.code] ?? t`Una delle voci più specifiche del bilancio: la trovi per esteso nel rendiconto, dal catalogo dei dati.`)}</p>${official}${subList}</div>`;
         })() : ""}
       </li>`;
     }).join("")}</ul>
@@ -1132,31 +1142,31 @@ function renderTaxReceipt() {
     const userInterest = spendShare * (interest / total);
     const burnSeconds = spendShare / spendPerSecond;
     elements.taxFacts.innerHTML = amount > 0 ? `
-      <p class="eyebrow"><span></span> Lo sapevi?</p>
+      <p class="eyebrow"><span></span> ${t`Lo sapevi?`}</p>
       <div class="tax-facts-grid">
         <article>
-          <span>Interessi sul debito</span>
-          <h4>${escapeHtml(euroFormatter.format(userInterest))} non comprano niente</h4>
-          <p>Lo Stato paga ${escapeHtml(formatBillions(interest))} l’anno di interessi sul debito: circa ${escapeHtml(numberFormatter.format(Math.round(interest / secondsPerYear)))} € al secondo. Questa parte della tua quota non paga strade, scuole o stipendi: salda i prestiti già fatti. <a href="/debito-pubblico">Quanto debito abbiamo in tutto, e chi lo possiede →</a></p>
+          <span>${t`Interessi sul debito`}</span>
+          <h4>${t`${escapeHtml(euroFormatter.format(userInterest))} non comprano niente`}</h4>
+          <p>${t`Lo Stato paga ${escapeHtml(formatBillions(interest))} l’anno di interessi sul debito: circa ${escapeHtml(numberFormatter.format(Math.round(interest / secondsPerYear)))} € al secondo. Questa parte della tua quota non paga strade, scuole o stipendi: salda i prestiti già fatti.`} <a href="${localHref("/debito-pubblico")}">${t`Quanto debito abbiamo in tutto, e chi lo possiede`} →</a></p>
         </article>
         <article>
-          <span>Velocità della spesa</span>
-          <h4>Il tuo versamento dura ${escapeHtml(decimalFormatter.format(burnSeconds))} secondi</h4>
-          <p>Lo Stato spende circa ${escapeHtml(numberFormatter.format(Math.round(spendPerSecond)))} € al secondo: l’intera spesa fatta a tuo nome (${escapeHtml(euroFormatter.format(spendShare))}) si esaurisce in ${escapeHtml(decimalFormatter.format(burnSeconds))} secondi.</p>
+          <span>${t`Velocità della spesa`}</span>
+          <h4>${t`Il tuo versamento dura ${escapeHtml(decimalFormatter.format(burnSeconds))} secondi`}</h4>
+          <p>${t`Lo Stato spende circa ${escapeHtml(numberFormatter.format(Math.round(spendPerSecond)))} € al secondo: l’intera spesa fatta a tuo nome (${escapeHtml(euroFormatter.format(spendShare))}) si esaurisce in ${escapeHtml(decimalFormatter.format(burnSeconds))} secondi.`}</p>
         </article>
         <article>
-          <span>Giorno per giorno</span>
-          <h4>${escapeHtml(euroFormatter.format(spendShare / 365))} al giorno</h4>
-          <p>Spalmata sull’anno, la spesa pubblica a tuo nome vale ${escapeHtml(euroFormatter.format(spendShare / 365))} al giorno, circa ${escapeHtml(euroFormatter.format(spendShare / 12))} al mese.</p>
+          <span>${t`Giorno per giorno`}</span>
+          <h4>${t`${escapeHtml(euroFormatter.format(spendShare / 365))} al giorno`}</h4>
+          <p>${t`Spalmata sull’anno, la spesa pubblica a tuo nome vale ${escapeHtml(euroFormatter.format(spendShare / 365))} al giorno, circa ${escapeHtml(euroFormatter.format(spendShare / 12))} al mese.`}</p>
         </article>
         <article>
-          <span>Dov’è la sanità?</span>
-          <h4>La sanità non ha una riga sua</h4>
-          <p>Ospedali, medici di famiglia e farmaci non compaiono come voce a sé: lo Stato finanzia la sanità girando i soldi alle Regioni, quindi stanno quasi tutti dentro la prima riga dello scontrino. La riga “Sanità gestita direttamente dallo Stato” è piccola per questo, non perché la sanità costi poco.</p>
+          <span>${t`Dov’è la sanità?`}</span>
+          <h4>${t`La sanità non ha una riga sua`}</h4>
+          <p>${t`Ospedali, medici di famiglia e farmaci non compaiono come voce a sé: lo Stato finanzia la sanità girando i soldi alle Regioni, quindi stanno quasi tutti dentro la prima riga dello scontrino. La riga “Sanità gestita direttamente dallo Stato” è piccola per questo, non perché la sanità costi poco.`}</p>
         </article>
       </div>` : "";
   }
-  elements.taxBoundary.innerHTML = `<b>Come leggerlo.</b> La stima usa i tre scaglioni IRPEF (23% fino a 28.000 €, 35% fino a 50.000 €, 43% oltre), senza detrazioni, addizionali o bonus: la tua imposta reale può essere diversa. Il “reddito medio” del pulsante è il reddito imponibile medio dichiarato ai fini IRPEF, arrotondato. Lo scontrino divide la spesa fatta a tuo nome (la tua IRPEF più la parte presa in prestito) nelle proporzioni del rendiconto ${row.year} pubblicato dal MEF. È un esercizio illustrativo: l’IRPEF finanzia il bilancio insieme a tutte le altre entrate. I nomi delle voci sono riscritti in italiano corrente: quello ufficiale del rendiconto compare quando apri la riga.`;
+  elements.taxBoundary.innerHTML = t`<b>Come leggerlo.</b> La stima usa i tre scaglioni IRPEF (23% fino a 28.000 €, 35% fino a 50.000 €, 43% oltre), senza detrazioni, addizionali o bonus: la tua imposta reale può essere diversa. Il “reddito medio” del pulsante è il reddito imponibile medio dichiarato ai fini IRPEF, arrotondato. Lo scontrino divide la spesa fatta a tuo nome (la tua IRPEF più la parte presa in prestito) nelle proporzioni del rendiconto ${row.year} pubblicato dal MEF. È un esercizio illustrativo: l’IRPEF finanzia il bilancio insieme a tutte le altre entrate. I nomi delle voci sono riscritti in italiano corrente: quello ufficiale del rendiconto compare quando apri la riga.`;
   if (elements.taxContrib) {
     // I contributi previdenziali non passano dal bilancio dello Stato ripartito qui
     // sopra: vanno al sistema pensionistico. Tre carte separate rendono visibile
@@ -1164,28 +1174,28 @@ function renderTaxReceipt() {
     const workerShare = income * 0.0919;
     const employerShare = income * 0.2381;
     elements.taxContrib.innerHTML = income > 0 ? `
-      <p class="eyebrow"><span></span> E la pensione?</p>
-      <h3>Dal tuo lavoro escono due prelievi diversi.</h3>
-      <p class="tax-contrib-intro">Lo scontrino qui sopra riguarda solo l’IRPEF. I contributi previdenziali sono un’altra cosa: non vanno allo Stato ma all’INPS, e pagano le pensioni di chi è in pensione oggi, costruendo intanto il tuo diritto alla pensione di domani.</p>
+      <p class="eyebrow"><span></span> ${t`E la pensione?`}</p>
+      <h3>${t`Dal tuo lavoro escono due prelievi diversi.`}</h3>
+      <p class="tax-contrib-intro">${t`Lo scontrino qui sopra riguarda solo l’IRPEF. I contributi previdenziali sono un’altra cosa: non vanno allo Stato ma all’INPS, e pagano le pensioni di chi è in pensione oggi, costruendo intanto il tuo diritto alla pensione di domani.`}</p>
       <div class="tax-contrib-cards">
         <div>
           <span>IRPEF</span>
           <b>${escapeHtml(euroFormatter.format(amount))}</b>
-          <p>va allo Stato e finanzia le voci dello scontrino qui sopra.</p>
+          <p>${t`va allo Stato e finanzia le voci dello scontrino qui sopra.`}</p>
         </div>
         <div>
-          <span>Contributi · tua quota (9,19%)</span>
+          <span>${t`Contributi · tua quota (9,19%)`}</span>
           <b>${escapeHtml(euroFormatter.format(workerShare))}</b>
-          <p>trattenuti in busta paga e versati all’INPS a tuo nome.</p>
+          <p>${t`trattenuti in busta paga e versati all’INPS a tuo nome.`}</p>
         </div>
         <div>
-          <span>Contributi · quota del datore (23,81%)</span>
+          <span>${t`Contributi · quota del datore (23,81%)`}</span>
           <b>${escapeHtml(euroFormatter.format(employerShare))}</b>
-          <p>li versa il datore di lavoro all’INPS, in aggiunta al tuo lordo.</p>
+          <p>${t`li versa il datore di lavoro all’INPS, in aggiunta al tuo lordo.`}</p>
         </div>
       </div>
-      ${employerShare > amount ? `<p class="tax-contrib-punch">Messi uno accanto all’altro: il tuo datore di lavoro versa per la tua pensione ${escapeHtml(euroFormatter.format(employerShare))} l’anno, più dei ${escapeHtml(euroFormatter.format(amount))} che tu paghi di IRPEF. È un costo del tuo lavoro che in busta paga non vedi.</p>` : ""}
-      <p class="tax-contrib-note">Stima per il lavoro dipendente su ${escapeHtml(euroFormatter.format(income))} di reddito; artigiani, commercianti e autonomi hanno aliquote diverse. <a href="/pensioni">Come funziona il sistema pensionistico →</a></p>
+      ${employerShare > amount ? `<p class="tax-contrib-punch">${t`Messi uno accanto all’altro: il tuo datore di lavoro versa per la tua pensione ${escapeHtml(euroFormatter.format(employerShare))} l’anno, più dei ${escapeHtml(euroFormatter.format(amount))} che tu paghi di IRPEF. È un costo del tuo lavoro che in busta paga non vedi.`}</p>` : ""}
+      <p class="tax-contrib-note">${t`Stima per il lavoro dipendente su ${escapeHtml(euroFormatter.format(income))} di reddito; artigiani, commercianti e autonomi hanno aliquote diverse.`} <a href="${localHref("/pensioni")}">${t`Come funziona il sistema pensionistico`} →</a></p>
     ` : "";
   }
 }
@@ -1220,7 +1230,7 @@ function mountPlayground({ deckEl, deckAttr, urlParam, deckScenes, deepScenes = 
       }
     }
     const view = renderers[scene.id]();
-    if (els.number) els.number.textContent = "Analisi interattiva";
+    if (els.number) els.number.textContent = t`Analisi interattiva`;
     if (els.title) els.title.textContent = view.title ?? scene.title;
     if (els.lead) els.lead.textContent = view.lead ?? scene.lead;
     els.controls.innerHTML = view.controls;
@@ -1296,11 +1306,11 @@ function compareSummary(points, fromIndex, toIndex, { formatValue, money, share 
   // Su una serie di quote la differenza si misura in punti percentuali, non in percentuale:
   // dal 12,3% al 13,0% sono 0,7 punti, non "+5,7%", che sarebbe la variazione della quota.
   const projectedNote = points.slice(Math.min(fromIndex, toIndex), Math.max(fromIndex, toIndex) + 1).some(item => item.projected)
-    ? "<small>Nell’intervallo scelto ci sono anni di previsione, non solo dati osservati.</small>"
+    ? `<small>${t`Nell’intervallo scelto ci sono anni di previsione, non solo dati osservati.`}</small>`
     : "";
   if (share) {
-    return `<b>${start.year} → ${end.year}</b><span>${escapeHtml(`${sign}${decimalFormatter.format(delta)} punti`)}</span>`
-      + `<small>La quota passa da ${escapeHtml(formatValue(start.value))} a ${escapeHtml(formatValue(end.value))}. Essendo un rapporto, non cambia con la rivalutazione per l’inflazione.</small>`
+    return `<b>${start.year} → ${end.year}</b><span>${escapeHtml(t`${sign}${decimalFormatter.format(delta)} punti`)}</span>`
+      + `<small>${t`La quota passa da ${escapeHtml(formatValue(start.value))} a ${escapeHtml(formatValue(end.value))}. Essendo un rapporto, non cambia con la rivalutazione per l’inflazione.`}</small>`
       + projectedNote;
   }
   // Su una serie di saldi negativi (il fabbisogno) una percentuale col segno mentirebbe:
@@ -1312,12 +1322,12 @@ function compareSummary(points, fromIndex, toIndex, { formatValue, money, share 
     : bothNegative ? changePercent(Math.abs(end.value), Math.abs(start.value))
       : null;
   const lines = [`<b>${start.year} → ${end.year}</b><span>${escapeHtml(`${sign}${formatValue(delta)}`)}</span>${percent === null ? "" : `<span>${escapeHtml(formatPercent(percent))}</span>`}`];
-  if (bothNegative) lines.push("<small>La percentuale misura quanto è cresciuto o calato il saldo negativo, non un guadagno.</small>");
-  if (percent === null) lines.push("<small>Il valore cambia segno tra i due anni: una variazione percentuale qui non direbbe nulla.</small>");
+  if (bothNegative) lines.push(`<small>${t`La percentuale misura quanto è cresciuto o calato il saldo negativo, non un guadagno.`}</small>`);
+  if (percent === null) lines.push(`<small>${t`Il valore cambia segno tra i due anni: una variazione percentuale qui non direbbe nulla.`}</small>`);
   if (projectedNote) lines.push(projectedNote);
   if (money) {
     if (state.valueMode === "real") {
-      lines.push(`<small>Valori già rivalutati a euro ${state.inflationBaseYear}: la differenza è al netto dell’inflazione.</small>`);
+      lines.push(`<small>${t`Valori già rivalutati a euro ${state.inflationBaseYear}: la differenza è al netto dell’inflazione.`}</small>`);
     } else {
       const startFactor = realFactor(start.year);
       const endFactor = realFactor(end.year);
@@ -1330,9 +1340,9 @@ function compareSummary(points, fromIndex, toIndex, { formatValue, money, share 
         const realPercent = bothPositive ? changePercent(realEnd, realStart)
           : bothNegative ? changePercent(Math.abs(realEnd), Math.abs(realStart))
             : null;
-        lines.push(`<small>In euro di oggi il ${start.year} vale ${escapeHtml(formatValue(realStart))}: al netto dell’inflazione la differenza è ${escapeHtml(`${realSign}${formatValue(realDelta)}`)}${realPercent === null ? "" : ` (${escapeHtml(formatPercent(realPercent))})`}.</small>`);
+        lines.push(`<small>${t`In euro di oggi il ${start.year} vale ${escapeHtml(formatValue(realStart))}: al netto dell’inflazione la differenza è ${escapeHtml(`${realSign}${formatValue(realDelta)}`)}${realPercent === null ? "" : ` (${escapeHtml(formatPercent(realPercent))})`}.`}</small>`);
       } else {
-        lines.push(`<small>L’indice ISTAT non copre uno dei due anni: qui il confronto resta in euro come pubblicati.</small>`);
+        lines.push(`<small>${t`L’indice ISTAT non copre uno dei due anni: qui il confronto resta in euro come pubblicati.`}</small>`);
       }
     }
   }
