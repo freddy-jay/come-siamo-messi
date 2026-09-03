@@ -52,7 +52,8 @@ test("ogni pagina pubblicata ha il clone inglese: stessi id, lang, canonical e h
       assert.ok(html.includes(`hreflang="en" href="https://www.comesiamomessi.it/en${path}"`), `${name}: hreflang en`);
     }
     // I link interni della pagina inglese restano in inglese: /en/pensioni, /en#conti, mai /pensioni.
-    const stray = [...en.matchAll(/href="(\/[^"]*)"/g)].map(match => match[1])
+    // Il solo link italiano ammesso è il selettore lingua statico (hreflang="it").
+    const stray = [...en.matchAll(/<a [^>]*href="(\/[^"]*)"[^>]*>/g)].filter(match => !match[0].includes('hreflang="it"')).map(match => match[1])
       .filter(href => !/^\/en(\/|#|$)/.test(href) && !/\.(css|js|png|xml|txt|svg)(\?|$)/.test(href));
     assert.deepEqual(stray, [], `${name}: link interni senza /en`);
     assert.doesNotMatch(en, /[—–]/, `${name}: niente trattini lunghi nei testi`);

@@ -22,13 +22,23 @@
     <title>Pension spending in Italy: data, costs, who pays · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/favicon.png">
-    <link rel="stylesheet" href="/styles.css?v=106">
-    <script defer src="/vendor/echarts.min.js?v=106"></script>
-    <script type="module" src="/app.js?v=106"></script>
+    <link rel="stylesheet" href="/styles.css?v=108">
+    <script defer src="/vendor/echarts.min.js?v=108"></script>
+    <script type="module" src="/app.js?v=108"></script>
   </head>
   <body>
     <a class="skip-link" href="#contenuto">Skip to content</a>
-    <header class="site-header" data-source="eurostat"></header>
+    <header class="site-header" data-source="eurostat">
+      <a class="brand" href="/en"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
+      <nav aria-label="Main navigation">
+        <a href="/en#conti">The accounts</a>
+        <a href="/en/le-mie-tasse">My taxes</a>
+        <a href="/en/pensioni">Pensions</a>
+        <a href="/en/debito-pubblico">Public debt</a>
+        <a href="/en/ricchezza">Wealth</a>
+        <a href="/pensioni" hreflang="it" lang="it">Italiano</a>
+      </nav>
+    </header>
 
     <main id="contenuto">
       <section class="analysis-section" id="pensioni">
@@ -89,6 +99,11 @@
 
     <footer data-footer>
       <p>Pension spending, funding and beneficiaries come from Eurostat, data transmitted by Italy through ISTAT; the card on the “Pension policy” mission comes from the State budget published by BDAP (the MEF open-data portal).</p>
+      <nav class="footer-links" data-static-links>
+        <a href="/en/catalogo">Data catalogue</a>
+        <a href="/en/catalogo#atlante">Atlas of the systems</a>
+        <a href="/en/catalogo#copertura">Which questions the data can answer</a>
+      </nav>
     </footer>
     <div class="toast" id="error-toast" role="alert" hidden>We couldn’t load the pension data.</div>
   </body>

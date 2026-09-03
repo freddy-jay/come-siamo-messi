@@ -22,15 +22,25 @@
     <title>Bilancio dello Stato italiano spiegato con i dati · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/favicon.png">
-    <link rel="stylesheet" href="/styles.css?v=106">
-    <script defer src="/vendor/echarts.min.js?v=106"></script>
-    <script type="module" src="/app.js?v=106"></script>
+    <link rel="stylesheet" href="/styles.css?v=108">
+    <script defer src="/vendor/echarts.min.js?v=108"></script>
+    <script type="module" src="/app.js?v=108"></script>
     <script type="application/ld+json">{"@context":"https://schema.org",$1I dati del bilancio dello Stato italiano, spiegati in modo semplice: entrate e spese, debito pubblico, tasse e ricchezza delle famiglie. Solo fonti ufficiali: MEF, ISTAT, Eurostat, Banca d’Italia.$2,"inLanguage":"it"}</script>
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Come siamo messi?","url":"https://www.comesiamomessi.it/","logo":"https://www.comesiamomessi.it/logo.png"}</script>
   </head>
   <body>
     <a class="skip-link" href="#contenuto">Vai al contenuto</a>
-    <header class="site-header" data-source="mef"></header>
+    <header class="site-header" data-source="mef">
+      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
+      <nav aria-label="Navigazione principale">
+        <a href="/#conti">I conti</a>
+        <a href="/le-mie-tasse">Le mie tasse</a>
+        <a href="/pensioni">Pensioni</a>
+        <a href="/debito-pubblico">Debito pubblico</a>
+        <a href="/ricchezza">Ricchezza</a>
+        <a href="/en" hreflang="en" lang="en">English</a>
+      </nav>
+    </header>
 
     <main id="contenuto">
       <section class="hero" id="top">
@@ -123,10 +133,31 @@
         </div>
       </section>
 
+      <section class="next-section" id="domande">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow"><span></span> Le altre domande</p>
+            <h2>Tasse, pensioni,<br>debito, ricchezza.</h2>
+          </div>
+          <p>Il conto dello Stato è solo l’inizio. Ogni pagina risponde a una domanda con dati ufficiali: MEF e ISTAT per il bilancio e l’inflazione, Eurostat per pensioni e debito, Banca d’Italia per la ricchezza delle famiglie.</p>
+        </div>
+        <div class="next-grid">
+          <a href="/le-mie-tasse"><span>Le mie tasse</span><h4>Dove vanno le mie tasse?</h4><p>Stima la tua IRPEF e vedi come si divide tra le voci di spesa del bilancio dello Stato.</p></a>
+          <a href="/pensioni"><span>Pensioni</span><h4>Quanto costano le pensioni e chi le paga?</h4><p>Spesa pensionistica, finanziamento e beneficiari, con i dati Eurostat trasmessi da ISTAT.</p></a>
+          <a href="/debito-pubblico"><span>Debito pubblico</span><h4>Quanto debito abbiamo e chi lo possiede?</h4><p>Quanto è, in che forma, chi lo detiene e quanto costa in interessi, con i dati Eurostat.</p></a>
+          <a href="/ricchezza"><span>Ricchezza</span><h4>Quanto sono ricche le famiglie italiane?</h4><p>Patrimonio per decili e dove ti collochi, con i conti distributivi della Banca d’Italia.</p></a>
+        </div>
+      </section>
+
     </main>
 
     <footer data-footer>
       <p>Un progetto esplorativo costruito sui dati pubblici della Ragioneria Generale dello Stato.</p>
+      <nav class="footer-links" data-static-links>
+        <a href="/catalogo">Catalogo dei dati</a>
+        <a href="/catalogo#atlante">Atlante dei sistemi</a>
+        <a href="/catalogo#copertura">Quali domande reggono i dati</a>
+      </nav>
     </footer>
 
     <div class="toast" id="error-toast" role="alert" hidden>Non è stato possibile caricare i dati.</div>

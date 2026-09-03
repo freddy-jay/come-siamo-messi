@@ -22,12 +22,22 @@
     <title>Dove vanno le mie tasse? Il bilancio dello Stato nel tuo scontrino · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/favicon.png">
-    <link rel="stylesheet" href="/styles.css?v=106">
-    <script type="module" src="/app.js?v=106"></script>
+    <link rel="stylesheet" href="/styles.css?v=108">
+    <script type="module" src="/app.js?v=108"></script>
   </head>
   <body>
     <a class="skip-link" href="#contenuto">Vai al contenuto</a>
-    <header class="site-header" data-source="mef"></header>
+    <header class="site-header" data-source="mef">
+      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
+      <nav aria-label="Navigazione principale">
+        <a href="/#conti">I conti</a>
+        <a href="/le-mie-tasse">Le mie tasse</a>
+        <a href="/pensioni">Pensioni</a>
+        <a href="/debito-pubblico">Debito pubblico</a>
+        <a href="/ricchezza">Ricchezza</a>
+        <a href="/en/le-mie-tasse" hreflang="en" lang="en">English</a>
+      </nav>
+    </header>
 
     <main id="contenuto">
       <section class="taxes-section" id="mie-tasse">
@@ -64,6 +74,11 @@
 
     <footer data-footer>
       <p>Le proporzioni di spesa vengono dal Rendiconto generale dello Stato pubblicato da BDAP; la stima IRPEF e quella dei contributi sono calcoli del portale, dichiarati come tali.</p>
+      <nav class="footer-links" data-static-links>
+        <a href="/catalogo">Catalogo dei dati</a>
+        <a href="/catalogo#atlante">Atlante dei sistemi</a>
+        <a href="/catalogo#copertura">Quali domande reggono i dati</a>
+      </nav>
     </footer>
     <div class="toast" id="error-toast" role="alert" hidden>Non è stato possibile caricare i dati del rendiconto.</div>
   </body>

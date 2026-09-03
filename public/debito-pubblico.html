@@ -22,13 +22,23 @@
     <title>Debito pubblico italiano: quanto è, chi lo detiene, quanto costa · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/favicon.png">
-    <link rel="stylesheet" href="/styles.css?v=106">
-    <script defer src="/vendor/echarts.min.js?v=106"></script>
-    <script type="module" src="/app.js?v=106"></script>
+    <link rel="stylesheet" href="/styles.css?v=108">
+    <script defer src="/vendor/echarts.min.js?v=108"></script>
+    <script type="module" src="/app.js?v=108"></script>
   </head>
   <body>
     <a class="skip-link" href="#contenuto">Vai al contenuto</a>
-    <header class="site-header" data-source="eurostat"></header>
+    <header class="site-header" data-source="eurostat">
+      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
+      <nav aria-label="Navigazione principale">
+        <a href="/#conti">I conti</a>
+        <a href="/le-mie-tasse">Le mie tasse</a>
+        <a href="/pensioni">Pensioni</a>
+        <a href="/debito-pubblico">Debito pubblico</a>
+        <a href="/ricchezza">Ricchezza</a>
+        <a href="/en/debito-pubblico" hreflang="en" lang="en">English</a>
+      </nav>
+    </header>
 
     <main id="contenuto">
       <section class="analysis-section" id="debito">
@@ -89,6 +99,11 @@
 
     <footer data-footer>
       <p>Stock, composizione e scadenze vengono da Eurostat, dati trasmessi dall’Italia tramite ISTAT; la scheda sugli interessi dal conto dello Stato pubblicato da BDAP.</p>
+      <nav class="footer-links" data-static-links>
+        <a href="/catalogo">Catalogo dei dati</a>
+        <a href="/catalogo#atlante">Atlante dei sistemi</a>
+        <a href="/catalogo#copertura">Quali domande reggono i dati</a>
+      </nav>
     </footer>
     <div class="toast" id="error-toast" role="alert" hidden>Non è stato possibile caricare i dati sul debito pubblico.</div>
   </body>

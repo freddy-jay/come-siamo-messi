@@ -22,12 +22,22 @@
     <title>Where do my taxes go? Italy’s State budget as your receipt · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/favicon.png">
-    <link rel="stylesheet" href="/styles.css?v=106">
-    <script type="module" src="/app.js?v=106"></script>
+    <link rel="stylesheet" href="/styles.css?v=108">
+    <script type="module" src="/app.js?v=108"></script>
   </head>
   <body>
     <a class="skip-link" href="#contenuto">Skip to content</a>
-    <header class="site-header" data-source="mef"></header>
+    <header class="site-header" data-source="mef">
+      <a class="brand" href="/en"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
+      <nav aria-label="Main navigation">
+        <a href="/en#conti">The accounts</a>
+        <a href="/en/le-mie-tasse">My taxes</a>
+        <a href="/en/pensioni">Pensions</a>
+        <a href="/en/debito-pubblico">Public debt</a>
+        <a href="/en/ricchezza">Wealth</a>
+        <a href="/le-mie-tasse" hreflang="it" lang="it">Italiano</a>
+      </nav>
+    </header>
 
     <main id="contenuto">
       <section class="taxes-section" id="mie-tasse">
@@ -64,6 +74,11 @@
 
     <footer data-footer>
       <p>The spending proportions come from the State’s final accounts (the Rendiconto) published by BDAP (the MEF open-data portal); the IRPEF and social-contributions estimates are calculations made by the portal, and stated as such.</p>
+      <nav class="footer-links" data-static-links>
+        <a href="/en/catalogo">Data catalogue</a>
+        <a href="/en/catalogo#atlante">Atlas of the systems</a>
+        <a href="/en/catalogo#copertura">Which questions the data can answer</a>
+      </nav>
     </footer>
     <div class="toast" id="error-toast" role="alert" hidden>It was not possible to load the final accounts (Rendiconto) data.</div>
   </body>

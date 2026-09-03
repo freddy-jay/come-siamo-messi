@@ -512,6 +512,15 @@ i.mix-financial { background: #b9dfe4; }
 .tax-boundary { max-width: 980px; margin: 26px 0 0; color: var(--muted); font-size: .78rem; line-height: 1.6; }
 .tax-boundary b { color: var(--ink); }
 .trend-section { padding: 0 max(32px, calc((100% - 1320px) / 2)) 110px; background: var(--paper); }
+/* Le altre domande: quattro schede-link alle pagine, in fondo alla home. */
+.next-section { padding: 0 max(32px, calc((100% - 1320px) / 2)) 110px; background: var(--paper); }
+.next-section .section-heading { margin-bottom: 30px; }
+.next-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.next-grid a { display: block; padding: 20px 22px; border: 1px solid #cad3c9; border-radius: 18px; background: var(--card); color: inherit; text-decoration: none; transition: border-color .15s; }
+.next-grid a:hover, .next-grid a:focus-visible { border-color: var(--green); }
+.next-grid span { display: block; color: var(--green); font-size: .62rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.next-grid h4 { margin: 8px 0 6px; font-family: var(--font-display); font-size: clamp(1.05rem, 1.6vw, 1.3rem); letter-spacing: -.03em; line-height: 1.2; }
+.next-grid p { margin: 0; color: var(--muted); font-size: .8rem; line-height: 1.55; }
 .inflation-panel {
   position: relative; margin: 0 25px; padding: 0 44px 0 40px; display: grid; grid-template-columns: .56fr .44fr; gap: 42px; align-items: center;
   max-height: 0; opacity: 0; overflow: hidden; border: 1px solid transparent; border-radius: 22px; background: var(--card);
@@ -698,6 +707,7 @@ dialog h3 { margin-top: 30px; font-family: var(--font-display); }
    ~1020px: sotto si passa all'hamburger, sticky ma discreto: si ritira scorrendo in
    giù e riappare appena si torna su (classe .header-hidden gestita da app.js). */
 @media (max-width: 1020px) {
+  .next-grid { grid-template-columns: repeat(2, 1fr); }
   .site-header {
     width: 100%; height: 70px; padding: 0 16px;
     position: sticky; top: 0; z-index: 90;
@@ -725,6 +735,7 @@ dialog h3 { margin-top: 30px; font-family: var(--font-display); }
   .tax-inputs { position: static; }
   .tax-receipt { padding: 22px 18px 14px; }
   .tax-facts-grid { grid-template-columns: 1fr; }
+  .next-grid { grid-template-columns: 1fr; }
   .accounts-section { padding-top: 16px; }
   .analysis-section { padding-top: 0; }
   .trend-section { padding: 0 16px 75px; }

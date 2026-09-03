@@ -68,7 +68,7 @@ test("la pagina espone il flusso e le sole pagine già pubblicate", async () => 
 test("l'header è un componente unico e il menu porta alle pagine pubblicate", async () => {
   for (const page of ["index.html", "pensioni.html", "debito-pubblico.html", "ricchezza.html", "le-mie-tasse.html", "catalogo.html"]) {
     const html = await readFile(new URL(`../public/${page}`, import.meta.url), "utf8");
-    assert.match(html, /<header class="site-header" data-source="(mef|eurostat|bancaditalia)"><\/header>/, `${page} deve usare il placeholder dell'header`);
+    assert.match(html, /<header class="site-header" data-source="(mef|eurostat|bancaditalia)">/, `${page} deve usare il placeholder dell'header (app.js lo riscrive; dentro c'è solo il menu statico per i crawler)`);
   }
   const app = await readFile(new URL("../public/app.js", import.meta.url), "utf8");
   for (const target of ["/le-mie-tasse", "/pensioni", "/debito-pubblico", "/ricchezza"]) {

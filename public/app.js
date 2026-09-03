@@ -149,6 +149,8 @@ function renderSiteHeader() {
 function renderSiteFooter() {
   const footer = document.querySelector("footer[data-footer]");
   if (!footer) return;
+  // I link statici nell'HTML servono a chi non esegue JavaScript: qui li sostituiamo.
+  footer.querySelector("[data-static-links]")?.remove();
   const sourceKey = document.querySelector(".site-header[data-source]")?.dataset.source ?? "mef";
   const sourceLink = sourceKey === "eurostat"
     ? `<a href="${NAV_SOURCES.eurostat.href}" target="_blank" rel="noreferrer">${t`Banca dati Eurostat`} ↗</a>`
