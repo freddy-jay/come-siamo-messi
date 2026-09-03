@@ -536,6 +536,27 @@ function expandedSankeyItems(items, selected, side) {
   });
 }
 
+// La frase sotto il titolo: prima le cifre autorizzate (subito disponibili), poi, appena
+// arrivano i capitoli del rendiconto (analyses.json), anche i soldi mossi davvero.
+function renderHeroIntro() {
+  if (!elements.heroIntro) return;
+  const latest = state.accounts.series.at(-1);
+  const missing = Math.max(0, -latest.actual.netBalance);
+  const authorised = missing > 0
+    ? t`Nel ${latest.year} il bilancio dello Stato autorizzava ${formatBillions(latest.actual.finalSpending)} di spese a fronte di ${formatBillions(latest.actual.finalRevenue)} di entrate previste: ${formatBillions(missing)} da coprire con nuovo debito.`
+    : t`Nel ${latest.year} il bilancio dello Stato prevedeva ${formatBillions(latest.actual.finalRevenue)} di entrate e autorizzava ${formatBillions(latest.actual.finalSpending)} di spese.`;
+  const execution = state.analyses?.budgetExecution.find(row => row.year === latest.year);
+  const collection = state.analyses?.revenueCollection.find(row => row.year === latest.year);
+  let moved = "";
+  if (execution && collection) {
+    const spent = executionTotals(execution, true);
+    const collected = executionTotals(collection, false);
+    moved = ` ${t`Alla fine ne sono usciti davvero ${formatBillions(spent.paidCompetence + spent.paidResiduals)} e ne sono entrati ${formatBillions(collected.collected)}.`}`;
+  }
+  elements.heroIntro.textContent = `${authorised}${moved} ${t`Qui vedi da dove arrivano quei soldi e dove finiscono, voce per voce.`}`;
+}
+
+
 function renderSankey() {
   const index = state.displaySeries.findIndex(item => item.year === state.accountYear);
   const selected = state.displaySeries[index];
@@ -3690,13 +3711,7 @@ function renderAccounts() {
   elements.historyMeasure.value = state.historyMeasure;
   const sourceLabels = { actual: t`Rendiconto`, budget: t`Legge di bilancio`, "spending-detail": t`Dettaglio spese`, "revenue-detail": t`Dettaglio entrate`, "spending-deep": t`Spese per missione`, "revenue-deep": t`Entrate analitiche` };
   elements.accountSourceLinks.innerHTML = state.accounts.source.datasets.map(source => `<a href="${escapeHtml(source.apiUrl)}" target="_blank" rel="noreferrer">${sourceLabels[source.role] ?? t`Fonte`} · ${escapeHtml(source.code)} ↗</a>`).join("");
-  if (elements.heroIntro) {
-    const latest = state.accounts.series.at(-1);
-    const missing = Math.max(0, -latest.actual.netBalance);
-    elements.heroIntro.textContent = missing > 0
-      ? t`Nel ${latest.year} il bilancio dello Stato autorizzava ${formatBillions(latest.actual.finalSpending)} di spese a fronte di ${formatBillions(latest.actual.finalRevenue)} di entrate previste: ${formatBillions(missing)} da coprire con nuovo debito. Qui vedi da dove arrivano quei soldi e dove finiscono, voce per voce.`
-      : t`Nel ${latest.year} il bilancio dello Stato prevedeva ${formatBillions(latest.actual.finalRevenue)} di entrate e autorizzava ${formatBillions(latest.actual.finalSpending)} di spese. Qui vedi da dove arrivano quei soldi e dove finiscono, voce per voce.`;
-  }
+  renderHeroIntro();
   renderInflationNote();
   renderSankey();
   renderHistory();
@@ -4104,6 +4119,7 @@ async function initializeHome() {
     if (anchor) requestAnimationFrame(() => anchor.scrollIntoView({ block: "start" }));
   }
   state.analyses = await analysesRequest;
+  renderHeroIntro();
   renderHomeAnomalies();
 }
 
