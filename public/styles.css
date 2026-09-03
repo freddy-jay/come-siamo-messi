@@ -47,10 +47,10 @@ a { color: inherit; }
 }
 .brand { display: inline-flex; align-items: center; gap: 11px; font-family: var(--font-display); font-weight: 800; text-decoration: none; letter-spacing: -.04em; }
 .brand-mark { width: 31px; height: 27px; display: flex; align-items: flex-end; gap: 3px; padding: 4px; border-radius: 8px; background: var(--green); transform: rotate(-2deg); }
-.brand-mark i { width: 5px; display: block; border-radius: 3px 3px 1px 1px; background: var(--lime); }
-.brand-mark i:nth-child(1) { height: 8px; }
-.brand-mark i:nth-child(2) { height: 14px; }
-.brand-mark i:nth-child(3) { height: 19px; }
+.brand-mark i { width: 5px; display: block; border-radius: 3px 3px 1px 1px; }
+.brand-mark i:nth-child(1) { height: 8px; background: #00a550; }
+.brand-mark i:nth-child(2) { height: 14px; background: #f4f5f0; }
+.brand-mark i:nth-child(3) { height: 19px; background: #e03a44; }
 .site-header nav { display: flex; gap: 32px; }
 .site-header nav a { color: var(--muted); font-size: .9rem; font-weight: 600; text-decoration: none; }
 .site-header nav a:hover { color: var(--ink); }
