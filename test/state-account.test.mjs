@@ -74,7 +74,7 @@ test("l'header è un componente unico e il menu porta alle pagine pubblicate", a
   for (const target of ["/le-mie-tasse", "/pensioni", "/debito-pubblico", "/ricchezza"]) {
     assert.ok(app.includes(`"${target}"`), `NAV_LINKS deve includere ${target}`);
   }
-  assert.ok(app.includes('href="/catalogo"'), "il footer condiviso deve linkare il catalogo");
+  assert.ok(app.includes('href="${localHref("/catalogo")}"'), "il footer condiviso deve linkare il catalogo (sotto /en in inglese)");
   assert.doesNotMatch(app, /NAV_LINKS[^;]*\/analisi/s, "il menu non deve linkare Analisi finché non è pubblicata");
 });
 

@@ -1,6 +1,40 @@
-const numberFormatter = new Intl.NumberFormat("it-IT");
-const dateFormatter = new Intl.DateTimeFormat("it-IT", { day: "2-digit", month: "short", year: "numeric" });
-const decimalFormatter = new Intl.NumberFormat("it-IT", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+// La lingua la decide <html lang>. L'italiano è il testo sorgente: in inglese
+// ogni t`…` cerca la traduzione in /i18n/en.js e, se manca, resta in italiano
+// (la copertura la controlla test/i18n.test.mjs). Il file inglese viene caricato
+// solo sulle pagine /en/, con lo stesso ?v= di app.js.
+const LANG = document.documentElement.lang === "en" ? "en" : "it";
+const LOCALE_TAG = LANG === "en" ? "en-GB" : "it-IT";
+const TRANSLATIONS = LANG === "en" ? (await import(`/i18n/en.js${new URL(import.meta.url).search}`)).EN : {};
+
+// t`Altre ${n} pubblicazioni` → chiave "Altre {0} pubblicazioni", tradotta con i
+// valori rimessi al loro posto (anche in ordine diverso, se l'inglese lo richiede).
+function t(strings, ...values) {
+  const key = strings.reduce((text, part, index) => text + (index ? `{${index - 1}}` : "") + part, "");
+  const template = TRANSLATIONS[key] ?? key;
+  return template.replace(/\{(\d+)\}/g, (_, index) => String(values[Number(index)] ?? ""));
+}
+
+// I collegamenti interni sono scritti una volta sola, in italiano (/pensioni):
+// in inglese vanno sotto /en (/en/pensioni). pagePath toglie quel prefisso, così
+// menu e selettore lingua ragionano sullo stesso indirizzo in entrambe le lingue.
+function localHref(path) {
+  if (LANG !== "en" || !path.startsWith("/") || path.startsWith("//")) return path;
+  return path === "/" ? "/en/" : `/en${path}`;
+}
+
+function pagePath() {
+  const path = window.location.pathname.replace(/\/index\.html$/, "/").replace(/\.html$/, "");
+  return path.replace(/^\/en(?=\/|$)/, "") || "/";
+}
+
+function otherLanguageHref(path) {
+  if (LANG === "en") return path;
+  return path === "/" ? "/en/" : `/en${path}`;
+}
+
+const numberFormatter = new Intl.NumberFormat(LOCALE_TAG);
+const dateFormatter = new Intl.DateTimeFormat(LOCALE_TAG, { day: "2-digit", month: "short", year: "numeric" });
+const decimalFormatter = new Intl.NumberFormat(LOCALE_TAG, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const PAGE_SIZE = 12;
 
 const state = {
@@ -47,11 +81,11 @@ const state = {
 // <header class="site-header" data-source="mef|eurostat"></header> e ogni voce,
 // etichetta od ordine si cambia in un posto solo, qui.
 const NAV_LINKS = [
-  { href: "/#conti", label: "I conti" },
-  { href: "/le-mie-tasse", label: "Le mie tasse" },
-  { href: "/pensioni", label: "Pensioni" },
-  { href: "/debito-pubblico", label: "Debito pubblico" },
-  { href: "/ricchezza", label: "Ricchezza" }
+  { href: "/#conti", label: t`I conti` },
+  { href: "/le-mie-tasse", label: t`Le mie tasse` },
+  { href: "/pensioni", label: t`Pensioni` },
+  { href: "/debito-pubblico", label: t`Debito pubblico` },
+  { href: "/ricchezza", label: t`Ricchezza` }
 ];
 
 const NAV_SOURCES = {
@@ -64,21 +98,23 @@ function renderSiteHeader() {
   const header = document.querySelector(".site-header[data-source]");
   if (!header) return;
   const source = NAV_SOURCES[header.dataset.source] ?? NAV_SOURCES.mef;
-  const path = window.location.pathname.replace(/\/index\.html$/, "/").replace(/\.html$/, "");
+  const path = pagePath();
   const isHome = path === "/";
+  const otherLang = LANG === "en" ? "it" : "en";
   header.innerHTML = `
-    <a class="brand" href="${isHome ? "#top" : "/"}" aria-label="${isHome ? "Come siamo messi, torna all’inizio" : "Come siamo messi, torna alla home"}">
+    <a class="brand" href="${isHome ? "#top" : localHref("/")}" aria-label="${isHome ? t`Come siamo messi, torna all’inizio` : t`Come siamo messi, torna alla home`}">
       <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
       <span>Come siamo messi?</span>
     </a>
-    <nav aria-label="Navigazione principale" id="primary-nav">
+    <nav aria-label="${t`Navigazione principale`}" id="primary-nav">
       ${NAV_LINKS.map(link => {
-        const href = isHome && link.href.startsWith("/#") ? link.href.slice(1) : link.href;
+        const href = isHome && link.href.startsWith("/#") ? link.href.slice(1) : localHref(link.href);
         return `<a href="${href}"${link.href === path ? ' aria-current="page"' : ""}>${link.label}</a>`;
       }).join("\n      ")}
+      <a class="lang-switch" href="${otherLanguageHref(path)}" hreflang="${otherLang}" lang="${otherLang}">${LANG === "en" ? "Italiano" : "English"}</a>
     </nav>
-    <a class="source-link" href="${source.href}" target="_blank" rel="noreferrer">Fonte: ${source.label} <span aria-hidden="true">↗</span></a>
-    <button type="button" class="nav-toggle" aria-label="Apri il menu" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span><span></span></button>
+    <a class="source-link" href="${source.href}" target="_blank" rel="noreferrer">${t`Fonte:`} ${source.label} <span aria-hidden="true">↗</span></a>
+    <button type="button" class="nav-toggle" aria-label="${t`Apri il menu`}" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span><span></span></button>
   `;
 }
 
@@ -89,15 +125,15 @@ function renderSiteFooter() {
   if (!footer) return;
   const sourceKey = document.querySelector(".site-header[data-source]")?.dataset.source ?? "mef";
   const sourceLink = sourceKey === "eurostat"
-    ? `<a href="${NAV_SOURCES.eurostat.href}" target="_blank" rel="noreferrer">Banca dati Eurostat ↗</a>`
+    ? `<a href="${NAV_SOURCES.eurostat.href}" target="_blank" rel="noreferrer">${t`Banca dati Eurostat`} ↗</a>`
     : sourceKey === "bancaditalia"
-      ? `<a href="${NAV_SOURCES.bancaditalia.href}" target="_blank" rel="noreferrer">Conti distributivi Banca d’Italia ↗</a>`
-      : `<a href="${NAV_SOURCES.mef.href}" target="_blank" rel="noreferrer">API ufficiali BDAP ↗</a>`;
-  footer.insertAdjacentHTML("afterbegin", `<a class="brand footer-brand" href="/"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>`);
+      ? `<a href="${NAV_SOURCES.bancaditalia.href}" target="_blank" rel="noreferrer">${t`Conti distributivi Banca d’Italia`} ↗</a>`
+      : `<a href="${NAV_SOURCES.mef.href}" target="_blank" rel="noreferrer">${t`API ufficiali BDAP`} ↗</a>`;
+  footer.insertAdjacentHTML("afterbegin", `<a class="brand footer-brand" href="${localHref("/")}"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>`);
   footer.insertAdjacentHTML("beforeend", `
-      <a href="/catalogo">Catalogo dei dati</a>
-      <a href="/catalogo#atlante">Atlante dei sistemi</a>
-      <a href="/catalogo#copertura">Quali domande reggono i dati</a>
+      <a href="${localHref("/catalogo")}">${t`Catalogo dei dati`}</a>
+      <a href="${localHref("/catalogo#atlante")}">${t`Atlante dei sistemi`}</a>
+      <a href="${localHref("/catalogo#copertura")}">${t`Quali domande reggono i dati`}</a>
       ${sourceLink}`);
 }
 
@@ -282,7 +318,7 @@ function formatBytes(value) {
   if (!value) return null;
   const units = ["B", "KB", "MB", "GB"];
   const exponent = Math.min(Math.floor(Math.log(value) / Math.log(1024)), units.length - 1);
-  return `${new Intl.NumberFormat("it-IT", { maximumFractionDigits: 1 }).format(value / 1024 ** exponent)} ${units[exponent]}`;
+  return `${new Intl.NumberFormat(LOCALE_TAG, { maximumFractionDigits: 1 }).format(value / 1024 ** exponent)} ${units[exponent]}`;
 }
 
 function formatBillions(value, { signed = false } = {}) {
@@ -1005,7 +1041,7 @@ const MISSION_EXAMPLES = {
   others: "Le voci più piccole del bilancio: agricoltura, energia, turismo, sport, casa, comunicazioni e altre ancora. Tocca le voci principali qui sopra per gli esempi."
 };
 
-const euroFormatter = new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+const euroFormatter = new Intl.NumberFormat(LOCALE_TAG, { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
 
 // Sottovoci di una missione: quanto passa da ciascuna categoria economica del
 // rendiconto (interventi, funzionamento, investimenti…). Dati BDAP, non stime.
@@ -1564,7 +1600,7 @@ function renderDrivers(row, previous) {
 
   elements.driverExplanation.textContent = `${config.label} ${direction} di ${formatBillions(Math.abs(totalDelta))}. Le barre mostrano quali voci hanno spinto il cambiamento in alto o in basso.${inflationNote}`;
   elements.driverSummary.innerHTML = `
-    <div><span>${row.year}, rendiconto</span><b>${escapeHtml(formatBillions(total))}</b><small>${escapeHtml(config.label.toLocaleLowerCase("it"))}</small></div>
+    <div><span>${row.year}, rendiconto</span><b>${escapeHtml(formatBillions(total))}</b><small>${escapeHtml(config.label.toLocaleLowerCase(LANG))}</small></div>
     <div><span>Rispetto al ${previous.year}</span><b>${escapeHtml(formatBillions(totalDelta, { signed: true }))}</b><small>${escapeHtml(formatPercent(changePercent(total, previousTotal)))}</small></div>
     <div><span>Impatto maggiore</span><b>${escapeHtml(formatBillions(largest.delta, { signed: true }))}</b><small>${escapeLabel(largest.label)}</small></div>
   `;
@@ -3106,7 +3142,7 @@ function renderWealthTotalScene() {
       { value: "mean", label: "Media per famiglia (totale diviso famiglie)" },
       { value: "total", label: "Totale nazionale (tutte insieme)" }
     ], selection.measure),
-    stage: echartsStage(`Patrimonio netto delle famiglie dal ${points[0].year} al ${latestPoint.year} (${measure.label.toLocaleLowerCase("it")})`),
+    stage: echartsStage(`Patrimonio netto delle famiglie dal ${points[0].year} al ${latestPoint.year} (${measure.label.toLocaleLowerCase(LANG)})`),
     mount: stage => mountStageTimeLine(stage, points, selected.year, {
       formatValue: formatCompactMoney,
       money: true,

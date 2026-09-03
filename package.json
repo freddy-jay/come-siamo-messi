@@ -18,7 +18,7 @@
     "sync:wealth": "node scripts/sync-wealth.mjs",
     "enrich": "node scripts/enrich-catalog.mjs",
     "test": "node --test",
-    "check": "node --check server.mjs && node --check public/app.js && node --check scripts/sync-catalog.mjs && node --check scripts/sync-state-account.mjs && node --check scripts/sync-analyses.mjs && node --check scripts/sync-inflation.mjs && node --check scripts/sync-households.mjs && node --check scripts/sync-pensions.mjs && node --check scripts/sync-debt.mjs && node --check scripts/sync-wealth.mjs && node --check scripts/enrich-catalog.mjs && npm test"
+    "check": "node --check server.mjs && node --check public/app.js && node --check scripts/sync-catalog.mjs && node --check scripts/sync-state-account.mjs && node --check scripts/sync-analyses.mjs && node --check scripts/sync-inflation.mjs && node --check scripts/sync-households.mjs && node --check scripts/sync-pensions.mjs && node --check scripts/sync-debt.mjs && node --check scripts/sync-wealth.mjs && node --check scripts/enrich-catalog.mjs && node --check scripts/i18n-keys.mjs && npm test"
   },
   "engines": {
     "node": ">=20"
