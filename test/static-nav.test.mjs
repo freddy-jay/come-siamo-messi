@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 
 // Il menu e i link del piè di pagina esistono anche come HTML statico: app.js li
 // riscrive, ma un crawler che non esegue JavaScript deve trovare le altre pagine.
@@ -32,5 +32,16 @@ test("ogni pagina pubblicata contiene il menu statico con le stesse mete di NAV_
       assert.ok(footer && footer[1].includes("data-static-links"), `${file}: mancano i link statici del piè di pagina`);
       assert.ok(footer[1].includes(lang === "it" ? 'href="/catalogo"' : 'href="/en/catalogo"'), `${file}: il piè di pagina statico deve linkare il catalogo`);
     }
+  }
+});
+
+test("ogni pagina HTML carica Vercel Web Analytics", async () => {
+  const publicDir = new URL("../public/", import.meta.url);
+  const files = (await readdir(publicDir, { recursive: true })).filter(file => file.endsWith(".html"));
+
+  for (const file of files) {
+    const html = await readFile(new URL(file.replaceAll("\\", "/"), publicDir), "utf8");
+    assert.match(html, /window\.va = window\.va \|\| function/, `${file}: manca la coda degli eventi Analytics`);
+    assert.match(html, /<script defer src="\/_vercel\/insights\/script\.js"><\/script>/, `${file}: manca lo script Vercel Analytics`);
   }
 });
