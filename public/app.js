@@ -106,7 +106,8 @@ const NAV_LINKS = [
   { href: "/le-mie-tasse", label: t`Le mie tasse` },
   { href: "/pensioni", label: t`Pensioni` },
   { href: "/debito-pubblico", label: t`Debito pubblico` },
-  { href: "/ricchezza", label: t`Ricchezza` }
+  { href: "/ricchezza", label: t`Ricchezza` },
+  { href: "/europa", label: t`Europa` }
 ];
 
 const NAV_SOURCES = {
@@ -4280,7 +4281,7 @@ async function initializeEuropeComparison() {
   if (!root) return;
   try {
     const [snapshot, { mountEuropeComparison }] = await Promise.all([
-      fetchJson("/data/europe.json"), import("./europe.js?v=117")
+      fetchJson("/data/europe.json"), import("./europe.js?v=120")
     ]);
     mountEuropeComparison(root, snapshot, { t, locale: LOCALE_TAG });
   } catch (error) {

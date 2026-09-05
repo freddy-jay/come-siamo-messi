@@ -26,3 +26,11 @@ Verified in code and screenshots:
 ## Validation
 
 npm run check: 90 tests passed. Optional Playwright checks passed in IT/EN for all metrics and units, 320/390px and desktop, compact/full ranking, adding/removing history countries including empty selection, common-year changes, missing coverage, failed-fetch isolation and mobile-home actions. Screenshots inspected for Italian mobile home, English 320px home and pension/per-capita charts. git diff --check passed.
+
+## User-requested UX/UI review and final refinements
+
+Fable evaluated actual mobile and desktop screenshots separately from code correctness. Findings: repeated small-text explanations, weak result hierarchy, overly wide desktop controls, paginated historical legend, overloaded blue semantics, poorly located year control and redundant full-coverage text. Implemented a compact accented result, capped inline filters, year next to ranking, cleaner bar axes, explained benchmark swatch, explicit top-four-plus-Italy note, open history with wrapping removable country chips and a two-column desktop chart layout. Italy remains removable in history, following the user rather than the reviewer’s proposed lock. Mobile title stays compact to preserve immediate access to filters.
+
+Inline-filter amendment: Fable reported no blockers. Both selects share a row and baseline at 320/390px, have 46px minimum height and 16px input text. Europe was added to the shared and static IT/EN navbar, with current-page state verified in the browser.
+
+Final UX follow-up: **APPROVED**, no blockers. Fable verified cohort seeding/reset, matching stable chip/series colors, benchmark value and exclusion from ranking, focus restoration and persistent picker disclosure. Non-blocking limits: very long country names can truncate in chart axes (full names in tooltip/table), and colors repeat beyond seven non-Italy history countries. The site currently has one light palette.

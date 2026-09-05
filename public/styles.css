@@ -25,18 +25,12 @@
 .europe-page h1 { margin: 0 0 8px !important; font-size: 2rem !important; }
 .europe-chart-hint { font-size: .85rem; color: var(--muted); margin: 6px 0; }
 .europe-history-panel > summary { color: var(--green); font-weight: 700; cursor: pointer; }
-.europe-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.europe-controls label { display: grid; gap: 5px; min-width: 0; font-size: .8rem; font-weight: 700; }
-.europe-controls label { grid-column: 1 / -1; }
-.europe-controls select, .europe-year select { width: 100%; min-width: 0; padding: 12px 9px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); min-height: 46px; }
+.europe-controls { max-width: 720px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.europe-controls label { display: flex; flex-direction: column; justify-content: flex-end; gap: 5px; min-width: 0; font-size: .8rem; font-weight: 700; }
+.europe-controls select, .europe-year select { font-size: 1rem; width: 100%; min-width: 0; padding: 12px 9px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); min-height: 46px; }
 [data-europe] :is(select, button, input, summary):focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
 .europe-announcement, .europe-unit-help { color: var(--muted); font-size: .85rem; }
 .europe-announcement:empty { display: none; }
-.europe-answer { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding: 18px 0; border-block: 1px solid var(--line); margin: 16px 0; }
-.europe-answer > div:last-child { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 5px; }
-.europe-answer span, .europe-answer small { display: block; color: var(--muted); font-size: .85rem; }
-.europe-answer strong { display: block; color: var(--green); font-size: 1.55rem; line-height: 1.3; margin-top: 5px; }
-.europe-answer > div:last-child strong { font-size: 1.05rem; }
 .europe-panel { min-width: 0; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
 .europe-panel h3 { font-size: 1.05rem; margin: 0 0 12px; }
 .europe-bars { height: 290px; width: 100%; }
@@ -55,11 +49,6 @@
 .europe-method summary { cursor: pointer; color: var(--green); font-weight: 700; }
 .europe-method h3 { color: var(--ink); }
 @media (min-width: 821px) {
-  .europe-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .europe-controls label:has([data-control]) { grid-column: auto; order: 0; }
-  .europe-answer { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 22px 0; }
-  .europe-answer > div:last-child { grid-column: auto; display: block; }
-  .europe-answer strong, .europe-answer > div:last-child strong { font-size: 1.65rem; }
   .europe-panel { padding: 22px; }
 }
 
@@ -762,12 +751,12 @@ dialog h3 { margin-top: 30px; font-family: var(--font-display); }
   .flow-step:not(:last-child)::after { right: -17px; }
 }
 
-/* Con sei voci più la fonte, la barra di navigazione estesa sta comoda solo oltre i
-   ~1020px: sotto si passa all'hamburger, sticky ma discreto: si ritira scorrendo in
-   giù e riappare appena si torna su (classe .header-hidden gestita da app.js). */
+/* Seven navigation links plus language and source need room before the menu expands. */
 @media (max-width: 1020px) {
   .next-grid { grid-template-columns: repeat(2, 1fr); }
   .execution-summary { grid-template-columns: 1fr; }
+}
+@media (max-width: 1240px) {
   .site-header {
     width: 100%; height: 70px; padding: 0 16px;
     position: sticky; top: 0; z-index: 90;
@@ -904,7 +893,28 @@ dialog h3 { margin-top: 30px; font-family: var(--font-display); }
 .europe-year { margin-top: 10px; font-size: .85rem; }
 .europe-year summary, .europe-country-picker summary { cursor: pointer; padding: 10px 0; color: var(--green); }
 .europe-year label { display: grid; gap: 5px; max-width: 220px; }
-.europe-expand { width: 100%; min-height: 46px; padding: 10px; background: var(--green); color: white; border: 0; border-radius: 10px; font: inherit; font-weight: 700; cursor: pointer; }
+.europe-expand { width: 100%; min-height: 46px; padding: 10px; background: transparent; color: var(--green); border: 1px solid var(--green); border-radius: 10px; font: inherit; font-weight: 700; cursor: pointer; }
 .europe-country-picker fieldset { border: 0; padding: 8px 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
 .europe-country-picker label { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: .85rem; }
 .europe-country-picker input { width: 20px; height: 20px; accent-color: var(--green); }
+
+.europe-answer { display: grid; grid-template-columns: .75fr 1.25fr; gap: 14px; margin: 16px 0; padding: 16px; background: #eef3e5; border-left: 4px solid var(--green); border-radius: 0 16px 16px 0; }
+.europe-result-main > span, .europe-result-context > span { display: block; font-size: .82rem; color: var(--muted); }
+.europe-result-main > strong { display: block; color: var(--green); font-size: clamp(1.7rem, 6vw, 2.4rem); line-height: 1.2; margin: 6px 0; }
+.europe-result-context > strong { display: block; color: var(--ink); font-size: 1.5rem; line-height: 1.2; margin: 5px 0; }
+.europe-result-context p { font-size: .82rem; margin: 8px 0 0; }
+.europe-result-note { grid-column: 1 / -1; font-size: .82rem; color: var(--muted); margin: 0; }
+.europe-chart-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.europe-chart-heading h3 { margin: 0; font-size: 1.25rem; }
+.europe-year-label select { min-height: 44px; font: inherit; font-size: 1rem; border: 1px solid var(--line); border-radius: 8px; padding: 8px; background: var(--paper); color: var(--ink); }
+.europe-benchmark::before { content: ''; display: inline-block; width: 22px; margin-right: 6px; vertical-align: middle; border-top: 2px dashed #356aa0; }
+.europe-history-legend { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.europe-history-legend button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); cursor: pointer; font-size: .85rem; }
+.europe-history-legend i { width: 10px; height: 10px; border-radius: 50%; }
+[data-coverage]:empty, [data-missing]:empty, [data-flags]:empty, [data-history-empty]:empty { display: none; }
+@media (min-width: 1000px) {
+  .europe-visuals { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+  .europe-history-panel { margin-top: 0; }
+  .europe-answer { grid-template-columns: 1fr 2fr; }
+  .europe-page h1 { font-size: 3rem !important; }
+}

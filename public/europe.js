@@ -1,4 +1,4 @@
-import { COUNTRIES, AGGREGATES, FUNCTIONS, observation, availableYears, historyYears, ranking, featuredCountries } from "./europe-model.js?v=117";
+import { COUNTRIES, AGGREGATES, FUNCTIONS, observation, availableYears, historyYears, ranking, featuredCountries } from "./europe-model.js?v=120";
 
 const escape = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
 
@@ -11,6 +11,13 @@ export function mountEuropeComparison(root, snapshot, { t, locale }) {
     pensions: t`Pensioni`, debt: t`Debito pubblico`, TOTAL: t`Spesa pubblica totale`, GF01: t`Servizi pubblici generali`, GF02: t`Difesa`, GF03: t`Ordine pubblico e sicurezza`,
     GF04: t`Affari economici`, GF05: t`Protezione dell’ambiente`, GF06: t`Abitazioni e servizi collettivi`, GF07: t`Sanità`,
     GF08: t`Cultura, ricreazione e religione`, GF09: t`Istruzione`, GF10: t`Protezione sociale`
+  };
+  const historyColors = new Map();
+  const historyPalette = ["#b64b3e", "#875e18", "#775899", "#168179", "#9c4679", "#6d6a28", "#685746"];
+  const historyColor = geo => {
+    if (geo === "IT") return "#164f36";
+    if (!historyColors.has(geo)) historyColors.set(geo, historyPalette[historyColors.size % historyPalette.length]);
+    return historyColors.get(geo);
   };
   const units = { gdp: t`% del PIL`, spending: t`% della spesa pubblica totale`, perCapita: t`Euro per abitante` };
   const label = geo => {
@@ -38,15 +45,14 @@ export function mountEuropeComparison(root, snapshot, { t, locale }) {
       ${full ? `<label>${escape(t`Che cosa confrontiamo`)}<select data-control="metric">${["debt", "pensions", ...FUNCTIONS].sort((a, b) => metricNames[a].localeCompare(metricNames[b], locale)).map(metric => option(metric, metricNames[metric])).join("")}</select></label>` : ""}
       <label>${escape(t`Misura`)}<select data-control="unit">${Object.entries(units).map(([id, name]) => option(id, name)).join("")}</select></label>
     </div>
-    <details class="europe-year"><summary>${escape(t`Cambia anno`)}</summary><label>${escape(t`Anno comune`)}<select data-control="year"></select></label></details>
-    <p class="europe-unit-help" data-unit-help></p>
+
     <p class="europe-announcement" role="status" data-announcement></p>
     <div data-output>
       <div class="europe-answer" data-answer aria-live="polite"></div>
-      <section class="europe-panel europe-ranking">
-        <h3 data-heading></h3>
-        <p class="europe-chart-hint">${escape(t`Dal valore più alto al più basso, non dal migliore al peggiore.`)}</p>
-        <p class="europe-chart-hint" data-benchmark></p>
+      <div class="europe-visuals"><section class="europe-panel europe-ranking">
+        <div class="europe-chart-heading"><h3 data-heading></h3><label class="europe-year-label"><span class="visually-hidden">${escape(t`Anno comune`)}</span><select data-control="year"></select></label></div>
+        <p class="europe-chart-hint" data-ranking-note></p>
+        <p class="europe-chart-hint europe-benchmark" data-benchmark></p>
         <div class="europe-bars" data-bars role="img"></div>
         <button type="button" class="europe-expand" data-expand aria-expanded="false">${escape(t`Vedi classifica completa`)}</button>
         <p data-coverage></p>
@@ -54,12 +60,14 @@ export function mountEuropeComparison(root, snapshot, { t, locale }) {
         <p class="europe-chart-hint" data-missing></p>
         <details class="europe-history-details"><summary>${escape(t`Tutti i valori in tabella`)}</summary><div data-ranking></div></details>
       </section>
-      <details class="europe-panel europe-history-panel" data-history-disclosure><summary>${escape(t`Come è cambiato nel tempo`)}</summary>
+      <details class="europe-panel europe-history-panel" data-history-disclosure open><summary>${escape(t`Come è cambiato nel tempo`)}</summary>
         <p>${escape(t`Gli stessi paesi della classifica, seguiti nel tempo.`)}</p>
         <details class="europe-country-picker"><summary>${escape(t`Aggiungi o rimuovi paesi`)}</summary><fieldset data-history-countries><legend>${escape(t`Paesi nella serie storica`)}</legend></fieldset></details>
+        <div class="europe-history-legend" data-history-legend></div>
+        <p data-history-empty></p>
         <div class="europe-history" data-history role="img"></div>
         <details class="europe-history-details"><summary>${escape(t`Leggi tutti i valori storici`)}</summary><div class="europe-table-scroll" data-history-table></div></details>
-      </details>
+      </details></div>
     </div>
     <details class="europe-method"><summary>${escape(t`Fonti e metodo di calcolo`)}</summary><div data-method></div></details>`;
 
@@ -91,8 +99,8 @@ export function mountEuropeComparison(root, snapshot, { t, locale }) {
     el("[data-announcement]").textContent = !years.length ? t`Nessun anno comune disponibile per questo confronto. Prova un’altra misura.` : oldYear !== null && oldYear !== state.year ? t`Anno aggiornato da ${oldYear} a ${state.year}: è l’ultimo anno comune disponibile per questa selezione.` : "";
     if (oldUnit !== state.unit) el("[data-announcement]").textContent += " " + t`Misura aggiornata a % del PIL: la quota sulla spesa totale non si applica a questo indicatore.`;
     el("[data-output]").hidden = !years.length;
-    el("[data-unit-help]").textContent = state.unit === "gdp" ? t`Quanto pesa sull’economia del Paese. Fonte: Eurostat.` : state.unit === "spending" ? t`Su 100 euro di spesa pubblica, quanti vanno a questa voce. Fonte: Eurostat.` : t`Euro nominali per abitante, senza correzione per il costo della vita. Fonte: Eurostat; calcolo del portale.`;
-    if (state.metric === "pensions") el("[data-unit-help]").textContent += " " + t`Pensioni: regimi collettivi pubblici e privati (ESSPROS).`;
+    const unitHelp = state.unit === "gdp" ? t`Quanto pesa sull’economia del Paese. Fonte: Eurostat.` : state.unit === "spending" ? t`Su 100 euro di spesa pubblica, quanti vanno a questa voce. Fonte: Eurostat.` : t`Euro nominali per abitante, senza correzione per il costo della vita. Fonte: Eurostat; calcolo del portale.`;
+
     renderMethod();
     if (!years.length) return;
     const data = geos.map(geo => ({ geo, ...observation(snapshot, state.metric, state.unit, geo, state.year) })).sort((a, b) => b.value - a.value || label(a.geo).localeCompare(label(b.geo), locale));
@@ -107,14 +115,18 @@ export function mountEuropeComparison(root, snapshot, { t, locale }) {
     el("[data-history-countries]").innerHTML = `<legend>${escape(t`Paesi nella serie storica`)}</legend>${[...COUNTRIES].sort((a,b) => label(a).localeCompare(label(b), locale)).map(geo => `<label><input type="checkbox" data-history-geo="${geo}" ${historyGeos.includes(geo) ? "checked" : ""}>${escape(label(geo))}</label>`).join("")}`;
     el("[data-flags]").textContent = [...new Set(visibleRows.filter(row => row.flag).map(row => `[${row.flag}]: ${flags(row.flag)}`))].join(" · ");
     const italy = data.find(row => row.geo === "IT"), aggregate = data.find(row => row.geo === state.aggregate);
-    el("[data-heading]").textContent = `${metricNames[state.metric]} · ${units[state.unit]} · ${state.year}`;
-    el("[data-answer]").innerHTML = `<div><span>${escape(t`Italia`)}</span><strong>${showCell(italy)}</strong></div>
-      <div><span>${escape(t`Posizione fra i valori più alti`)}</span><strong>${escape(italyRank ? t`${italyRank.rank}ª su ${ranks.rows.length}` : t`Non disponibile`)}</strong>${italyRank?.tied ? `<small>${escape(t`a pari merito`)}</small>` : ""}</div>
-      <div><span>${escape(label(state.aggregate))}</span><strong>${showCell(aggregate)}</strong><small>${escape(t`Scarto Italia`)}: ${escape(gap(italy.value, aggregate.value))}</small></div>`;
-    el("[data-benchmark]").textContent = t`Linea tratteggiata: totale dei 27 paesi UE, Italia inclusa, ${format(aggregate.value)}.`;
+    el("[data-heading]").textContent = t`Classifica`;
+    el("[data-ranking-note]").textContent = !state.expanded && featured.at(-1)?.rank > 5 ? t`I primi 4 paesi e l’Italia, con la sua posizione reale.` : t`Dal valore più alto al più basso, non dal migliore al peggiore.`;
+    el("[data-answer]").innerHTML = `<div class="europe-result-main"><span>${escape(t`Italia`)} · ${escape(metricNames[state.metric])}</span><strong>${showCell(italy)}</strong><span>${escape(units[state.unit])}</span></div>
+      <div class="europe-result-context"><strong>${escape(italyRank ? t`${italyRank.rank}ª su ${ranks.rows.length}` : t`Non disponibile`)}</strong><span>${escape(t`Posizione fra i valori più alti`)}${italyRank?.tied ? ` · ${escape(t`a pari merito`)}` : ""}</span><p>${escape(t`Scarto Italia`)}: <b>${escape(gap(italy.value, aggregate.value))}</b> · ${escape(t`UE-27`)} ${escape(format(aggregate.value))}</p></div>
+      <p class="europe-result-note">${escape(unitHelp)}${state.metric === "pensions" ? ` ${escape(t`Pensioni: regimi collettivi pubblici e privati (ESSPROS).`)}` : ""}</p>`;
+    el("[data-benchmark]").textContent = t`Riferimento UE-27: ${format(aggregate.value)}, Italia inclusa.`;
     el("[data-missing]").textContent = ranks.missing.length ? t`Dati non disponibili` + ": " + ranks.missing.map(label).join(", ") : "";
-    el("[data-coverage]").textContent = t`${ranks.rows.length} paesi su 27 con dati nel ${state.year}. Aggregati esclusi dalla classifica.`;
+    el("[data-coverage]").textContent = ranks.rows.length < 27 ? t`${ranks.rows.length} paesi su 27 con dati nel ${state.year}. Aggregati esclusi dalla classifica.` : "";
     el("[data-ranking]").innerHTML = `<table class="europe-table"><caption>${escape(metricNames[state.metric])} · ${escape(units[state.unit])} · ${state.year}</caption><thead><tr><th scope="col">#</th><th scope="col">${escape(t`Paese`)}</th><th scope="col">${escape(t`Valore`)}</th></tr></thead><tbody>${ranks.rows.map(row => `<tr class="${row.geo === "IT" ? "is-italy" : geos.includes(row.geo) ? "is-peer" : ""}"><td>${row.rank}${row.tied ? ` <span title="${escape(t`a pari merito`)}">=</span>` : ""}</td><th scope="row">${escape(label(row.geo))}</th><td>${showCell(row)}</td></tr>`).join("")}</tbody></table>${ranks.missing.length ? `<p>${escape(t`Dati non disponibili`)}: ${escape(ranks.missing.map(label).join(", "))}</p>` : ""}`;
+    el("[data-history-legend]").innerHTML = historyGeos.map(geo => `<button type="button" data-remove-geo="${geo}" aria-label="${escape(t`Rimuovi ${label(geo)}`)}"><i aria-hidden="true" style="background:${historyColor(geo)}"></i>${escape(label(geo))}<span aria-hidden="true">×</span></button>`).join("");
+    el("[data-history-empty]").textContent = historyGeos.length ? "" : t`Aggiungi un paese per vedere la serie storica.`;
+    el("[data-history]").hidden = !historyGeos.length;
     const historyYearsList = historyYears(snapshot, state.metric, state.unit, historyGeos);
     el("[data-history-table]").innerHTML = `<table class="europe-table"><caption>${escape(metricNames[state.metric])} · ${escape(units[state.unit])}</caption><thead><tr><th scope="col">${escape(t`Anno`)}</th>${historyGeos.map(geo => `<th scope="col">${escape(label(geo))}</th>`).join("")}</tr></thead><tbody>${[...historyYearsList].reverse().map(year => `<tr><th scope="row">${year}</th>${historyGeos.map(geo => `<td>${showCell(observation(snapshot, state.metric, state.unit, geo, year))}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
     const tooltip = { trigger: "axis", confine: true, formatter: params => params.map(p => {
@@ -123,16 +135,16 @@ export function mountEuropeComparison(root, snapshot, { t, locale }) {
     }).join("<br>") };
     el("[data-bars]").style.height = `${visibleRows.length * 42 + 55}px`;
     bars?.resize();
-    bars?.setOption({ animation: false, grid: { left: 8, right: 78, top: 28, bottom: 28, containLabel: true },
+    bars?.setOption({ animation: false, grid: { left: 8, right: 78, top: 28, bottom: 8, containLabel: true },
       tooltip: { ...tooltip, trigger: "item", formatter: p => `${escape(label(visibleRows[p.dataIndex].geo))}: ${showCell(visibleRows[p.dataIndex])}` },
-      xAxis: { type: "value", min: Math.min(0, ...visibleRows.map(row => row.value)), axisLabel: { hideOverlap: true, formatter: value => format(value) } },
+      xAxis: { type: "value", min: Math.min(0, ...visibleRows.map(row => row.value)), axisLabel: { show: false }, splitLine: { show: false } },
       yAxis: { type: "category", inverse: true, data: visibleRows.map(row => ({ value: `${row.rank}${row.tied ? "=" : ""}  ${label(row.geo)}`, textStyle: { fontWeight: row.geo === "IT" ? 800 : 400 } })), axisLabel: { width: 106, overflow: "truncate", fontSize: 13 }, axisTick: { show: false }, axisLine: { show: false } },
       series: [{ type: "bar", data: visibleRows.map(row => ({ value: row.value, itemStyle: { color: row.geo === "IT" ? "#164f36" : "#889990" } })), barMaxWidth: 22,
         label: { show: true, position: "right", backgroundColor: "#fffef9", padding: [1, 3], borderRadius: 3, color: "#17251e", fontSize: 12, formatter: p => format(p.value) + (visibleRows[p.dataIndex].flag ? ` [${visibleRows[p.dataIndex].flag}]` : "") },
         markLine: { z: 0, silent: true, symbol: "none", label: { show: false }, lineStyle: { color: "#356aa0", type: "dashed", width: 2 }, data: [{ xAxis: aggregate.value }] }
       }]
     }, true);
-    historyOption = { animation: false, color: historyGeos.map((geo, i) => geo === "IT" ? "#164f36" : ["#356aa0", "#b64b3e", "#8c651d", "#775899", "#008080", "#9f426d"][i % 6]), legend: { type: "scroll", bottom: 0 }, grid: { left: 5, right: 12, top: 16, bottom: 60, containLabel: true }, tooltip: { ...tooltip, formatter: params => `${escape(params[0]?.axisValue ?? "")}<br>${tooltip.formatter(params)}` },
+    historyOption = { animation: false, color: historyGeos.map(historyColor), legend: { show: false }, grid: { left: 5, right: 12, top: 16, bottom: 24, containLabel: true }, tooltip: { ...tooltip, formatter: params => `${escape(params[0]?.axisValue ?? "")}<br>${tooltip.formatter(params)}` },
       xAxis: { type: "category", data: historyYearsList }, yAxis: { type: "value", axisLabel: { formatter: value => format(value) } },
       series: historyGeos.map(geo => ({ type: "line", name: AGGREGATES.includes(geo) ? geo === "EA21" ? t`Area euro` : t`UE-27` : label(geo), connectNulls: false, symbol: "circle", symbolSize: 5, lineStyle: { width: geo === "IT" ? 3 : 2, type: AGGREGATES.includes(geo) ? "dashed" : "solid" }, data: historyYearsList.map(year => observation(snapshot, state.metric, state.unit, geo, year)) }))
     };
@@ -172,6 +184,14 @@ export function mountEuropeComparison(root, snapshot, { t, locale }) {
     state[control] = control === "year" ? Number(event.target.value) : event.target.value;
     render();
   });
+  el("[data-history-legend]").addEventListener("click", event => {
+    const button = event.target.closest("[data-remove-geo]");
+    if (!button) return;
+    const geo = button.dataset.removeGeo;
+    state.historyGeos = state.historyGeos.filter(item => item !== geo);
+    render();
+    (el("[data-history-legend] button") ?? el(".europe-country-picker summary")).focus();
+  });
   el("[data-expand]").addEventListener("click", () => { state.expanded = !state.expanded; render(); });
   el("[data-history-disclosure]").addEventListener("toggle", () => {
     if (!el("[data-history-disclosure]").open) return;
@@ -182,5 +202,7 @@ export function mountEuropeComparison(root, snapshot, { t, locale }) {
   const resize = new ResizeObserver(() => charts.forEach(chart => chart.resize()));
   resize.observe(root);
   render();
+  history = initChart("[data-history]");
+  if (historyOption) history?.setOption(historyOption, true);
   return () => { resize.disconnect(); charts.forEach(chart => chart.dispose()); };
 }
