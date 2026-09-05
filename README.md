@@ -54,6 +54,24 @@ Per aggiornare la ricchezza delle famiglie (fonte Banca d'Italia):
 npm run sync:wealth
 ```
 
+Per aggiornare il confronto fra Italia, tutti i 27 Stati UE e aggregati europei:
+
+```sh
+npm run sync:europe
+```
+
+La pagina `/europa` (anche `/en/europa`) presenta due filtri principali: voce, in ordine alfabetico, e misura. La classifica mostra i primi cinque paesi, oppure i primi quattro più l’Italia, conservando la posizione reale. «Vedi classifica completa» mostra tutti i 27 Stati. La linea UE-27 è un riferimento spiegato, non un paese in classifica; non ci sono selettori di confronto diretto o di area euro. Lo storico parte dagli stessi cinque paesi e permette di aggiungerli/rimuoverli; la selezione si reimposta quando cambiano voce, misura o anno. Anno, tabelle e metodo sono approfondimenti facoltativi. La pagina Debito include lo stesso confronto per il debito.
+
+La fonte è esclusivamente **Eurostat, Commissione europea**: `gov_10dd_edpt1` per il debito lordo consolidato di Maastricht (`S13`, `GD`), `gov_10a_exp` per la spesa delle amministrazioni pubbliche (`S13`, `TE`, dieci divisioni COFOG e totale). `% PIL` (`PC_GDP`) e `% della spesa totale` (`PC_TOT`) sono percentuali ufficiali. Pensioni usa `spr_exp_pens` (`spdepb=TOTAL`, `spdepm=TOTAL`): regimi collettivi pubblici e privati ESSPROS, inclusi vecchiaia, invalidità, superstiti e pensionamento anticipato. Non equivale alle sole pensioni INPS. La quota sulla spesa pubblica totale non è proposta per debito, pensioni o spesa totale.
+
+Gli euro per abitante sono un’elaborazione dichiarata: importo ufficiale `MIO_EUR × 1.000.000 / popolazione`. Spesa e pensioni usano la popolazione media dello stesso anno (`demo_gind`, `AVG`); lo stock del debito a fine anno usa la popolazione al 1° gennaio successivo (`demo_pjan`, `NR`, `TOTAL`, `T`). Numeratore e denominatore devono avere lo stesso territorio; nessun valore viene calcolato con popolazione assente o non positiva. Sono euro nominali, non corretti per potere d’acquisto; il debito pro capite non è un debito personale.
+
+Lo snapshot conserva UE-27 e area euro a 21 paesi come aggregati ufficiali a composizione fissa, incluse le serie storiche, non medie aritmetiche nazionali. Le etichette della fonte sono verificate durante la sincronizzazione. La vista usa UE-27 come unico riferimento e un anno comune a Italia e UE-27; gli altri paesi senza dato in quell’anno sono dichiarati mancanti. Il confronto non mescola anni e dichiara se una selezione richiede un anno diverso. La classifica esclude gli aggregati, indica quanti Stati hanno dati e assegna pari merito sui valori visualizzati (un decimale per le percentuali, euro interi pro capite). Primo significa valore più alto, non migliore.
+
+La spesa COFOG usa la contabilità nazionale di tutte le amministrazioni pubbliche: non è un confronto diretto con le missioni BDAP del bilancio dello Stato. I flag di fonte e le date di acquisizione/aggiornamento restano disponibili. Lo script accetta solo HTTPS sull’API ufficiale `ec.europa.eu`, controlla ogni redirect e sostituisce lo snapshot solo dopo validazione.
+
+Per il controllo browser opzionale, avvia il sito sulla porta 4174 e usa `node scripts/check-europe-browser.mjs` con Playwright disponibile. `EUROPE_ORIGIN` cambia l’indirizzo e `PLAYWRIGHT_MODULE` può indicare l’URL `file:///…/playwright/index.mjs` di un runtime locale. Non occorrono dipendenze aggiuntive in produzione.
+
 ## Che cosa è fonte e che cosa è inferenza
 
 Provengono dal MEF: titolo, descrizione, tema, tag, data di modifica, frequenza, risorse, licenza e valori del conto. Sono inferenze dichiarate del portale: tipo di contenuto, cadenza, anni estratti dal testo e raggruppamenti visivi del diagramma. Queste ultime servono per orientarsi e non modificano i dati originali, che restano raggiungibili da ogni scheda.

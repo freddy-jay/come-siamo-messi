@@ -4264,7 +4264,7 @@ async function initialize() {
     else if (elements.analysisDeck) await initializeAnalysis();
     else if (elements.taxForm) await initializeTaxes();
     else if (elements.grid) await initializeCatalog();
-    else await initializeHome();
+    else if (!document.querySelector("[data-europe]")) await initializeHome();
   } catch (error) {
     console.error(error);
     if (elements.grid) elements.grid.setAttribute("aria-busy", "false");
@@ -4273,3 +4273,20 @@ async function initialize() {
 }
 
 initialize();
+
+// Independent loading keeps the domestic debt explorer available if Europe data fails.
+async function initializeEuropeComparison() {
+  const root = document.querySelector("[data-europe]");
+  if (!root) return;
+  try {
+    const [snapshot, { mountEuropeComparison }] = await Promise.all([
+      fetchJson("/data/europe.json"), import("./europe.js?v=117")
+    ]);
+    mountEuropeComparison(root, snapshot, { t, locale: LOCALE_TAG });
+  } catch (error) {
+    console.error(error);
+    root.textContent = t`Il confronto europeo non è disponibile in questo momento. Riprova ricaricando la pagina.`;
+    root.setAttribute("role", "alert");
+  }
+}
+initializeEuropeComparison();
