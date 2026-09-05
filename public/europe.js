@@ -1,4 +1,4 @@
-import { COUNTRIES, AGGREGATES, FUNCTIONS, observation, availableYears, historyYears, ranking, featuredCountries } from "./europe-model.js?v=120";
+import { COUNTRIES, AGGREGATES, FUNCTIONS, observation, availableYears, historyYears, ranking, featuredCountries } from "./europe-model.js?v=123";
 
 const escape = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
 
@@ -40,12 +40,14 @@ export function mountEuropeComparison(root, snapshot, { t, locale }) {
   };
   const showCell = (cell, unit = state.unit) => `${escape(format(cell.value, unit))}${cell.flag ? ` <abbr class="europe-flag" title="${escape(flags(cell.flag))}" aria-label="${escape(flags(cell.flag))}">${escape(flags(cell.flag))}</abbr>` : ""}`;
   const option = (value, name) => `<option value="${escape(value)}">${escape(name)}</option>`;
+  const shareHelpId = `${root.id || "europe"}-share-help`;
   root.innerHTML = `
     <div class="europe-controls">
       ${full ? `<label>${escape(t`Che cosa confrontiamo`)}<select data-control="metric">${["debt", "pensions", ...FUNCTIONS].sort((a, b) => metricNames[a].localeCompare(metricNames[b], locale)).map(metric => option(metric, metricNames[metric])).join("")}</select></label>` : ""}
-      <label>${escape(t`Misura`)}<select data-control="unit">${Object.entries(units).map(([id, name]) => option(id, name)).join("")}</select></label>
+      <label>${escape(t`Misura`)}<select data-control="unit" aria-describedby="${escape(shareHelpId)}">${Object.entries(units).map(([id, name]) => option(id, name)).join("")}</select></label>
     </div>
 
+    <p class="europe-chart-hint" id="${escape(shareHelpId)}" data-share-help hidden></p>
     <p class="europe-announcement" role="status" data-announcement></p>
     <div data-output>
       <div class="europe-answer" data-answer aria-live="polite"></div>
@@ -89,6 +91,13 @@ export function mountEuropeComparison(root, snapshot, { t, locale }) {
     const oldUnit = state.unit;
     const shareOption = el('[data-control="unit"] option[value="spending"]');
     shareOption.disabled = ["debt", "TOTAL", "pensions"].includes(state.metric);
+    const shareHelp = {
+      debt: t`% della spesa non disponibile: il debito si accumula negli anni, non è una spesa annuale.`,
+      pensions: t`% della spesa non disponibile: queste pensioni includono regimi pubblici e privati.`,
+      TOTAL: t`% della spesa non disponibile: il totale sarebbe sempre 100% per ogni paese.`
+    }[state.metric];
+    el("[data-share-help]").textContent = shareHelp ?? "";
+    el("[data-share-help]").hidden = !shareHelp;
     if (shareOption.disabled && state.unit === "spending") state.unit = "gdp";
     el('[data-control="unit"]').value = state.unit;
     const years = availableYears(snapshot, state.metric, state.unit, geos);

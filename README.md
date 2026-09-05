@@ -99,3 +99,5 @@ Disuguaglianza del reddito, rischio di povertà o esclusione sociale, occupazion
 La lettura approfondita di famiglie, campi, collegamenti e limiti è documentata in [`docs/catalogo-dati.md`](docs/catalogo-dati.md).
 
 Le analisi scelte, quelle da sviluppare e le domande che BDAP non può risolvere da sola sono riassunte in [`analyses.md`](analyses.md).
+
+Su mobile la home mostra un elenco leggibile di entrate previste e spese autorizzate, con barre sulla stessa scala e saldo da finanziare separato. «Vedi il flusso completo» apre il Sankey; i dettagli restano accessibili toccando le voci. Anno e rivalutazione restano condivisi, mentre il desktop mantiene il Sankey iniziale. Verifica opzionale: `node scripts/check-home-mobile.mjs` con lo stesso runtime Playwright.

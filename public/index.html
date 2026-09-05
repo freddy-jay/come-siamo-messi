@@ -22,9 +22,9 @@
     <title>Bilancio dello Stato italiano spiegato con i dati · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/favicon.png">
-    <link rel="stylesheet" href="/styles.css?v=120">
-    <script defer src="/vendor/echarts.min.js?v=120"></script>
-    <script type="module" src="/app.js?v=120"></script>
+    <link rel="stylesheet" href="/styles.css?v=123">
+    <script defer src="/vendor/echarts.min.js?v=123"></script>
+    <script type="module" src="/app.js?v=123"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -92,7 +92,9 @@
             </div>
             <div class="inflation-note-demo" id="inflation-example" aria-label="Esempio di rivalutazione monetaria"></div>
           </div>
-          <div class="sankey-scroll">
+          <div class="account-ledger" data-account-ledger></div>
+          <button class="account-flow-toggle" type="button" data-flow-toggle aria-controls="account-flow-visual" aria-expanded="false">Vedi il flusso completo</button>
+          <div class="sankey-scroll account-flow-visual" id="account-flow-visual">
             <div id="account-sankey" class="sankey-echart" role="img" aria-label="Flusso dalle entrate alle spese dello Stato"></div>
           </div>
           <p class="visually-hidden" id="sankey-summary"></p>

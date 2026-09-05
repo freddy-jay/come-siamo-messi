@@ -34,3 +34,9 @@ Fable evaluated actual mobile and desktop screenshots separately from code corre
 Inline-filter amendment: Fable reported no blockers. Both selects share a row and baseline at 320/390px, have 46px minimum height and 16px input text. Europe was added to the shared and static IT/EN navbar, with current-page state verified in the browser.
 
 Final UX follow-up: **APPROVED**, no blockers. Fable verified cohort seeding/reset, matching stable chip/series colors, benchmark value and exclusion from ranking, focus restoration and persistent picker disclosure. Non-blocking limits: very long country names can truncate in chart axes (full names in tooltip/table), and colors repeat beyond seven non-Italy history countries. The site currently has one light palette.
+
+## Mobile accounts / Sankey follow-up
+
+The user explicitly asked Fable to evaluate the mobile Sankey. Fable recommended a two-group ledger (expected revenue and authorised spending), a separate finance gap, full-flow toggle and no duplicate mobile KPI cards. Implemented using native full-row buttons with ECharts bars on a shared scale; existing arrays, year, inflation, drilldown and deep links are reused. Desktop flow remains the default. The misleading pre-existing hero reference to automatically financing the gap with new debt was corrected.
+
+Final Fable review: APPROVED with one requested fix, applied: real-mode year-over-year changes now retain the existing inflation-adjustment suffix. Reviewer verified chart disposal/resize, drilldown/focus, sources, IT/EN parity and the accessible metric-specific explanations for disabled Europe spending share. A collapsed inflation panel also retained 44px padding on mobile; closed state now occupies zero height. Browser checks cover IT/EN, 320/390/820/1280, year, inflation, details, flow toggle, and deep-link rendering.
