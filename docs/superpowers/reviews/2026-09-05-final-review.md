@@ -40,3 +40,11 @@ Final UX follow-up: **APPROVED**, no blockers. Fable verified cohort seeding/res
 The user explicitly asked Fable to evaluate the mobile Sankey. Fable recommended a two-group ledger (expected revenue and authorised spending), a separate finance gap, full-flow toggle and no duplicate mobile KPI cards. Implemented using native full-row buttons with ECharts bars on a shared scale; existing arrays, year, inflation, drilldown and deep links are reused. Desktop flow remains the default. The misleading pre-existing hero reference to automatically financing the gap with new debt was corrected.
 
 Final Fable review: APPROVED with one requested fix, applied: real-mode year-over-year changes now retain the existing inflation-adjustment suffix. Reviewer verified chart disposal/resize, drilldown/focus, sources, IT/EN parity and the accessible metric-specific explanations for disabled Europe spending share. A collapsed inflation panel also retained 44px padding on mobile; closed state now occupies zero height. Browser checks cover IT/EN, 320/390/820/1280, year, inflation, details, flow toggle, and deep-link rendering.
+
+## Discoverability of mobile ledger rows
+
+User questioned whether readers would discover tappable rows. Consulted Nielsen Norman Group, https://www.nngroup.com/articles/clickable-elements/ and https://www.nngroup.com/articles/button-states-communicate-interaction/, plus GOV.UK https://design-system.service.gov.uk/components/button/. These sources recommend visible interaction signifiers and action-describing button labels; they did not evaluate this app.
+
+Fable approved the plan: retain one native button per row, add visible border/background and action text (Vedi dettaglio; Come si calcola for balance), mobile-only. Implemented IT/EN text in the accessible name, aria-controls, pressed/focus states, full-row touch target. Existing browser checks passed, including a direct tap on the ECharts bar area. No claim of user-study validation is made.
+
+Final Fable review: Approved, no blocker; verified markup/accessibility, touch delegation, visual signifiers and screenshot.

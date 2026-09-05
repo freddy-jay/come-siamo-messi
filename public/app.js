@@ -582,9 +582,9 @@ function renderAccountLedger(selected, previous, sourceItems, destinationItems, 
     const change = previous ? t`${formatPercent(changePercent(group.value, group.previous))} rispetto al ${previous.year}` + realNote : "";
     return `<section class="account-ledger-group"><h3>${escapeHtml(group.label)} <strong>${escapeHtml(formatBillions(group.value))}</strong></h3><p class="account-ledger-change">${escapeHtml(change)}</p>${group.items.map(item => {
       const index = items.push(item) - 1;
-      return `<button type="button" data-ledger-row="${index}" data-account-id="${escapeHtml(item.id)}"><span>${escapeHtml(item.fullLabel ?? item.label)} <b>${escapeHtml(formatBillions(item.value))} <i aria-hidden="true">›</i></b></span><span data-ledger-bar="${index}" aria-hidden="true"></span></button>`;
+      return `<button type="button" data-ledger-row="${index}" data-account-id="${escapeHtml(item.id)}" aria-controls="sankey-detail"><span>${escapeHtml(item.fullLabel ?? item.label)} <b>${escapeHtml(formatBillions(item.value))}</b></span><span data-ledger-bar="${index}" aria-hidden="true"></span><span class="account-ledger-action">${t`Vedi dettaglio`} <i aria-hidden="true">→</i></span></button>`;
     }).join("")}</section>`;
-  }).join("") + `<div class="account-ledger-balance"><button type="button" data-ledger-balance><span>${escapeHtml(gap ? t`Da finanziare` : t`Avanzo`)}</span><strong>${escapeHtml(formatBillions(gap || surplus))} <i aria-hidden="true">›</i></strong></button><p>${escapeHtml(gap ? t`Differenza tra spese autorizzate ed entrate previste: non è automaticamente nuovo debito.` : t`Le entrate previste superano le spese autorizzate.`)}</p></div>`;
+  }).join("") + `<div class="account-ledger-balance"><button type="button" data-ledger-balance aria-controls="sankey-detail"><span>${escapeHtml(gap ? t`Da finanziare` : t`Avanzo`)}</span><strong>${escapeHtml(formatBillions(gap || surplus))}</strong><span class="account-ledger-action">${t`Come si calcola`} <i aria-hidden="true">→</i></span></button><p>${escapeHtml(gap ? t`Differenza tra spese autorizzate ed entrate previste: non è automaticamente nuovo debito.` : t`Le entrate previste superano le spese autorizzate.`)}</p></div>`;
   if (window.echarts) for (const node of ledger.querySelectorAll("[data-ledger-bar]")) {
     const item = items[Number(node.dataset.ledgerBar)];
     const chart = window.echarts.init(node, null, { renderer: "svg" });
@@ -4335,7 +4335,7 @@ async function initializeEuropeComparison() {
   if (!root) return;
   try {
     const [snapshot, { mountEuropeComparison }] = await Promise.all([
-      fetchJson("/data/europe.json"), import("./europe.js?v=123")
+      fetchJson("/data/europe.json"), import("./europe.js?v=124")
     ]);
     mountEuropeComparison(root, snapshot, { t, locale: LOCALE_TAG });
   } catch (error) {

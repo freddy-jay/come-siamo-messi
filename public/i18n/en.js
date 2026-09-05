@@ -1,5 +1,7 @@
 // English translations of Italian app and catalogue strings.
 export const EN = {
+  "Vedi dettaglio": "View details",
+  "Come si calcola": "How it is calculated",
   "I conti": "The accounts",
   "Previsto e speso": "Planned vs spent",
   "Le mie tasse": "My taxes",

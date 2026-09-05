@@ -942,3 +942,11 @@ dialog h3 { margin-top: 30px; font-family: var(--font-display); }
   .account-ledger button:focus-visible, .account-flow-toggle:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
   #sankey-detail { scroll-margin-top: 80px; }
 }
+
+@media (max-width: 760px) {
+  .account-ledger [data-ledger-row], .account-ledger [data-ledger-balance] { padding: 10px; margin: 6px 0; border: 1px solid #b8c8b9; border-radius: 10px; background: #f1f5eb; }
+  .account-ledger [data-ledger-row]:active, .account-ledger [data-ledger-balance]:active { background: #dfeacf; }
+  .account-ledger-action { display: block; width: fit-content; margin: 7px 0 0 auto; color: var(--green); font-size: .82rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  .account-ledger-balance button { flex-wrap: wrap; }
+  .account-ledger-balance .account-ledger-action { flex-basis: 100%; text-align: right; }
+}
