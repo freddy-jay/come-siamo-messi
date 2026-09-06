@@ -77,3 +77,7 @@ Gli accrediti UE hanno una struttura semplice e pulita: anno, trimestre, fonte, 
 La prima analisi da implementare dovrebbe essere il **conto dello Stato** basato sulle serie storiche ufficiali di saldi, entrate e spese, con un drill-down controllato verso missioni e classificazione economica. È la domanda meglio coperta, usa file relativamente piccoli e permette di stabilire il modello di raccordo temporale. In parallelo può partire il monitoraggio MOP, che è la connessione nuova più ricca ma richiede una pipeline più pesante.
 
 Famiglie, schemi e limiti sono inferenze documentate del progetto; i metadati e le risorse sottostanti restano sempre raggiungibili tramite l’API BDAP ufficiale.
+
+## Confronti europei
+
+`public/data/europe.json` usa esclusivamente Eurostat (Commissione europea): `gov_10dd_edpt1` (debito Maastricht), `gov_10a_exp` (spesa S13 per COFOG), `spr_exp_pens` (pensioni ESSPROS TOTAL/TOTAL, regimi collettivi pubblici e privati), `demo_gind` (popolazione media annua) e `demo_pjan` (popolazione al 1° gennaio). Percentuali pubblicate dalla fonte; euro per abitante calcolati da MIO_EUR e popolazione dello stesso territorio. Per pensioni il valore pro capite non indica la pensione media. Fonti, date e flag sono conservati nello snapshot.

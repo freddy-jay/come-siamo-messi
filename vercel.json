@@ -1,4 +1,8 @@
 {
+  "framework": null,
+  "buildCommand": "node scripts/build-site.mjs",
+  "installCommand": "",
+  "outputDirectory": "dist",
   "cleanUrls": true,
   "trailingSlash": false
 }

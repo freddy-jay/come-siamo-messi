@@ -22,3 +22,5 @@ Ogni pagina esiste anche in inglese sotto /en (per esempio https://www.comesiamo
 - Banca d'Italia, Conti distributivi sulla ricchezza delle famiglie (DWA)
 
 I dati serviti dal sito sono snapshot JSON statici sotto /data/ (per esempio /data/state-account.json, /data/wealth.json): riusabili, con le stesse fonti dichiarate nei campi "source".
+
+- [Italia ed Europa](https://www.comesiamomessi.it/europa): confronto di debito, spesa per funzione COFOG e pensioni ESSPROS fra i 27 Stati UE, con riferimento UE-27; % PIL, % spesa totale e euro per abitante, ranking descrittivo. Solo Eurostat (gov_10dd_edpt1, gov_10a_exp, spr_exp_pens, demo_gind, demo_pjan).

@@ -71,6 +71,7 @@ const state = {
   displaySeries: [],
   valueMode: "nominal",
   accountYear: null,
+  accountFlowOpen: false,
   analysisYear: null,
   driverCompareYear: null,
   inflationPanelDismissed: true,
@@ -106,7 +107,8 @@ const NAV_LINKS = [
   { href: "/le-mie-tasse", label: t`Le mie tasse` },
   { href: "/pensioni", label: t`Pensioni` },
   { href: "/debito-pubblico", label: t`Debito pubblico` },
-  { href: "/ricchezza", label: t`Ricchezza` }
+  { href: "/ricchezza", label: t`Ricchezza` },
+  { href: "/europa", label: t`Europa` }
 ];
 
 const NAV_SOURCES = {
@@ -543,7 +545,7 @@ function renderHeroIntro() {
   const latest = state.accounts.series.at(-1);
   const missing = Math.max(0, -latest.actual.netBalance);
   const authorised = missing > 0
-    ? t`Nel ${latest.year} il bilancio dello Stato autorizzava ${formatBillions(latest.actual.finalSpending)} di spese a fronte di ${formatBillions(latest.actual.finalRevenue)} di entrate previste: ${formatBillions(missing)} da coprire con nuovo debito.`
+    ? t`Nel ${latest.year} il bilancio dello Stato autorizzava ${formatBillions(latest.actual.finalSpending)} di spese a fronte di ${formatBillions(latest.actual.finalRevenue)} di entrate previste: ${formatBillions(missing)} da finanziare.`
     : t`Nel ${latest.year} il bilancio dello Stato prevedeva ${formatBillions(latest.actual.finalRevenue)} di entrate e autorizzava ${formatBillions(latest.actual.finalSpending)} di spese.`;
   const execution = state.analyses?.budgetExecution.find(row => row.year === latest.year);
   const collection = state.analyses?.revenueCollection.find(row => row.year === latest.year);
@@ -556,6 +558,56 @@ function renderHeroIntro() {
   elements.heroIntro.textContent = `${authorised}${moved} ${t`Qui vedi da dove arrivano quei soldi e dove finiscono, voce per voce.`}`;
 }
 
+
+
+function renderAccountLedger(selected, previous, sourceItems, destinationItems, total) {
+  const ledger = document.querySelector("[data-account-ledger]");
+  if (!ledger) return;
+  const toggle = document.querySelector("[data-flow-toggle]");
+  ledger.closest(".sankey-shell").classList.toggle("show-full-flow", state.accountFlowOpen);
+  toggle.textContent = state.accountFlowOpen ? t`Torna all’elenco` : t`Vedi il flusso completo`;
+  toggle.setAttribute("aria-expanded", String(state.accountFlowOpen));
+  toggle.onclick = () => { state.accountFlowOpen = !state.accountFlowOpen; renderSankey(); };
+  for (const node of ledger.querySelectorAll("[data-ledger-bar]")) window.echarts?.getInstanceByDom(node)?.dispose();
+  if (!compactSankeyQuery.matches || state.accountFlowOpen) return;
+  const values = selected.actual;
+  const gap = Math.max(0, -values.netBalance), surplus = Math.max(0, values.netBalance);
+  const groups = [
+    { label: t`Entrate previste`, value: values.finalRevenue, previous: previous?.actual.finalRevenue, items: sourceItems.filter(item => item.id !== "financingGap") },
+    { label: t`Spese autorizzate`, value: values.finalSpending, previous: previous?.actual.finalSpending, items: destinationItems.filter(item => item.id !== "surplus") }
+  ];
+  const items = [];
+  ledger.innerHTML = groups.map(group => {
+    const realNote = state.valueMode === "real" ? ` · ${t`al netto dell’inflazione`}` : "";
+    const change = previous ? t`${formatPercent(changePercent(group.value, group.previous))} rispetto al ${previous.year}` + realNote : "";
+    return `<section class="account-ledger-group"><h3>${escapeHtml(group.label)} <strong>${escapeHtml(formatBillions(group.value))}</strong></h3><p class="account-ledger-change">${escapeHtml(change)}</p>${group.items.map(item => {
+      const index = items.push(item) - 1;
+      return `<button type="button" data-ledger-row="${index}" data-account-id="${escapeHtml(item.id)}" aria-controls="sankey-detail"><span>${escapeHtml(item.fullLabel ?? item.label)} <b>${escapeHtml(formatBillions(item.value))}</b></span><span data-ledger-bar="${index}" aria-hidden="true"></span><span class="account-ledger-action">${t`Vedi dettaglio`} <i aria-hidden="true">→</i></span></button>`;
+    }).join("")}</section>`;
+  }).join("") + `<div class="account-ledger-balance"><button type="button" data-ledger-balance aria-controls="sankey-detail"><span>${escapeHtml(gap ? t`Da finanziare` : t`Avanzo`)}</span><strong>${escapeHtml(formatBillions(gap || surplus))}</strong><span class="account-ledger-action">${t`Come si calcola`} <i aria-hidden="true">→</i></span></button><p>${escapeHtml(gap ? t`Differenza tra spese autorizzate ed entrate previste: non è automaticamente nuovo debito.` : t`Le entrate previste superano le spese autorizzate.`)}</p></div>`;
+  if (window.echarts) for (const node of ledger.querySelectorAll("[data-ledger-bar]")) {
+    const item = items[Number(node.dataset.ledgerBar)];
+    const chart = window.echarts.init(node, null, { renderer: "svg" });
+    chart.setOption({ animation: false, grid: { left: 0, right: 0, top: 0, bottom: 0 },
+      xAxis: { type: "value", min: 0, max: Math.max(total, 1), show: false }, yAxis: { type: "category", data: [""], show: false },
+      series: [{ type: "bar", silent: true, data: [item.value], barWidth: 6, showBackground: true, backgroundStyle: { color: "#edf0e8" }, itemStyle: { color: item.color, borderRadius: 3 } }]
+    });
+  }
+  ledger.onclick = event => {
+    const row = event.target.closest("[data-ledger-row], [data-ledger-balance]");
+    if (!row) return;
+    const item = row.hasAttribute("data-ledger-balance") ? { id: gap ? "financingGap" : "surplus" } : items[Number(row.dataset.ledgerRow)];
+    openAccountDetail(item.id, item.childCode ?? null, item.leafCode ?? null);
+    elements.sankeyDetail.scrollIntoView({ block: "start", behavior: "instant" });
+    elements.detailClose.focus({ preventScroll: true });
+  };
+  if (!ledger.accountResizeObserver) {
+    ledger.accountResizeObserver = new ResizeObserver(() => {
+      if (ledger.getBoundingClientRect().width) for (const node of ledger.querySelectorAll("[data-ledger-bar]")) window.echarts?.getInstanceByDom(node)?.resize();
+    });
+    ledger.accountResizeObserver.observe(ledger);
+  }
+}
 
 function renderSankey() {
   const index = state.displaySeries.findIndex(item => item.year === state.accountYear);
@@ -578,8 +630,10 @@ function renderSankey() {
   ], selected, "destination");
   const maximumItems = Math.max(sourceItems.length, destinationItems.length);
   const compact = compactSankeyQuery.matches;
+  renderAccountLedger(selected, previous, sourceItems, destinationItems, total);
   const container = elements.accountSankey;
   if (!window.echarts || !container) return;
+  if (!compact || state.accountFlowOpen) {
   const chart = window.echarts.getInstanceByDom(container) ?? window.echarts.init(container, null, { renderer: "svg" });
   // L'altezza cresce con le corsie del drill-down, così le etichette non si accavallano.
   const containerHeight = Math.max(compact ? 400 : 500, maximumItems * (compact ? 40 : 48) + 130);
@@ -670,6 +724,7 @@ function renderSankey() {
       openAccountDetail(meta.id, meta.childCode ?? null, meta.leafCode ?? null);
     });
     new ResizeObserver(() => chart.resize()).observe(container);
+  }
   }
   elements.accountEdition.textContent = t`Rendiconto ${selected.year}`;
   elements.sankeyBack.hidden = !state.accountDetail;
@@ -4264,7 +4319,7 @@ async function initialize() {
     else if (elements.analysisDeck) await initializeAnalysis();
     else if (elements.taxForm) await initializeTaxes();
     else if (elements.grid) await initializeCatalog();
-    else await initializeHome();
+    else if (!document.querySelector("[data-europe]")) await initializeHome();
   } catch (error) {
     console.error(error);
     if (elements.grid) elements.grid.setAttribute("aria-busy", "false");
@@ -4273,3 +4328,20 @@ async function initialize() {
 }
 
 initialize();
+
+// Independent loading keeps the domestic debt explorer available if Europe data fails.
+async function initializeEuropeComparison() {
+  const root = document.querySelector("[data-europe]");
+  if (!root) return;
+  try {
+    const [snapshot, { mountEuropeComparison }] = await Promise.all([
+      fetchJson("/data/europe.json"), import("./europe.js?v=125")
+    ]);
+    mountEuropeComparison(root, snapshot, { t, locale: LOCALE_TAG });
+  } catch (error) {
+    console.error(error);
+    root.textContent = t`Il confronto europeo non è disponibile in questo momento. Riprova ricaricando la pagina.`;
+    root.setAttribute("role", "alert");
+  }
+}
+initializeEuropeComparison();

@@ -1,4 +1,7 @@
 node_modules/
+dist/
+.vercel/
+/*.png
 .DS_Store
 *.log
 .catalog-*.tmp

@@ -4,7 +4,7 @@ Un primo portale per capire che cosa si può davvero raccontare usando come unic
 
 La prima milestone realizza il prerequisito indicato in `program.md`: un catalogo completo, navigabile e riproducibile dei dataset. La pagina iniziale parte dal conto dello Stato: ogni flusso del Sankey è apribile su più livelli e mostra l’andamento storico della voce selezionata. Le pagine dedicate rispondono una domanda alla volta: “Le mie tasse” (lo scontrino fiscale personale, con IRPEF stimata e ripartita come le missioni di spesa del rendiconto), “Pensioni”, “Debito pubblico”, e il catalogo con l’atlante dei sistemi di dati, raggiungibile dal footer. Ogni scena interattiva mostra dettagli progressivi con i limiti della fonte sempre visibili.
 
-I grafici usano Apache ECharts, vendorizzato come singolo file statico in `public/vendor/` — niente npm, niente build; il Sankey resta un componente proprio. Tutte le viste si adattano alla larghezza del dispositivo, dal telefono al desktop.
+I grafici usano Apache ECharts, vendorizzato come singolo file statico in `public/vendor/` — nessuna compilazione necessaria per lo sviluppo locale; il Sankey resta un componente proprio. Tutte le viste si adattano alla larghezza del dispositivo, dal telefono al desktop.
 
 ## Avvio
 
@@ -15,6 +15,14 @@ npm start
 ```
 
 Il portale sarà disponibile su `http://127.0.0.1:4173`.
+
+## Pubblicazione su Vercel
+
+`npm run build` genera `dist/` usando esclusivamente i file elencati in `site-assets.json`. Vercel esegue questo comando senza installare dipendenze e pubblica soltanto `dist/`. I JSON vengono compattati senza modificare i valori; gli snapshot leggibili in `public/data/` restano intatti. `npm run check` verifica anche che il pacchetto reale conservi tutti i contenuti.
+
+Per aggiungere un asset pubblico, inserirlo sia in `site-assets.json` sia nelle eccezioni di `.vercelignore`. Quest’ultimo limita gli upload della CLI ai soli input della build; i deploy collegati a Git possono comunque clonare il repository. Screenshot, documenti, script e materiale marketing non fanno parte dell’output web. Logo, favicon e immagine di anteprima social sono inclusi esplicitamente.
+
+Questa separazione riguarda il sito: non rende privati file già disponibili in un repository GitHub pubblico o in vecchi deployment. In locale `npm start` continua a servire `public/`; conservare materiale privato fuori da questa cartella.
 
 Per ricreare lo snapshot del catalogo direttamente dalle API ufficiali:
 
@@ -54,6 +62,24 @@ Per aggiornare la ricchezza delle famiglie (fonte Banca d'Italia):
 npm run sync:wealth
 ```
 
+Per aggiornare il confronto fra Italia, tutti i 27 Stati UE e aggregati europei:
+
+```sh
+npm run sync:europe
+```
+
+La pagina `/europa` (anche `/en/europa`) presenta due filtri principali: voce, in ordine alfabetico, e misura. La classifica mostra i primi cinque paesi, oppure i primi quattro più l’Italia, conservando la posizione reale. «Vedi classifica completa» mostra tutti i 27 Stati. La linea UE-27 è un riferimento spiegato, non un paese in classifica; non ci sono selettori di confronto diretto o di area euro. Lo storico è aperto, con tutti i nomi visibili e pulsanti per rimuovere i paesi, e parte dagli stessi cinque paesi; la selezione si reimposta quando cambiano voce, misura o anno. L’anno si sceglie accanto alla classifica; tabelle e metodo sono approfondimenti facoltativi. Su desktop classifica e storico sono affiancati. Europa è raggiungibile dal menu di tutte le pagine. La pagina Debito include lo stesso confronto per il debito.
+
+La fonte è esclusivamente **Eurostat, Commissione europea**: `gov_10dd_edpt1` per il debito lordo consolidato di Maastricht (`S13`, `GD`), `gov_10a_exp` per la spesa delle amministrazioni pubbliche (`S13`, `TE`, dieci divisioni COFOG e totale). `% PIL` (`PC_GDP`) e `% della spesa totale` (`PC_TOT`) sono percentuali ufficiali. Pensioni usa `spr_exp_pens` (`spdepb=TOTAL`, `spdepm=TOTAL`): regimi collettivi pubblici e privati ESSPROS, inclusi vecchiaia, invalidità, superstiti e pensionamento anticipato. Non equivale alle sole pensioni INPS. La quota sulla spesa pubblica totale non è proposta per debito, pensioni o spesa totale.
+
+Gli euro per abitante sono un’elaborazione dichiarata: importo ufficiale `MIO_EUR × 1.000.000 / popolazione`. Spesa e pensioni usano la popolazione media dello stesso anno (`demo_gind`, `AVG`); lo stock del debito a fine anno usa la popolazione al 1° gennaio successivo (`demo_pjan`, `NR`, `TOTAL`, `T`). Numeratore e denominatore devono avere lo stesso territorio; nessun valore viene calcolato con popolazione assente o non positiva. Sono euro nominali, non corretti per potere d’acquisto; il debito pro capite non è un debito personale.
+
+Lo snapshot conserva UE-27 e area euro a 21 paesi come aggregati ufficiali a composizione fissa, incluse le serie storiche, non medie aritmetiche nazionali. Le etichette della fonte sono verificate durante la sincronizzazione. La vista usa UE-27 come unico riferimento e un anno comune a Italia e UE-27; gli altri paesi senza dato in quell’anno sono dichiarati mancanti. Il confronto non mescola anni e dichiara se una selezione richiede un anno diverso. La classifica esclude gli aggregati, indica quanti Stati hanno dati e assegna pari merito sui valori visualizzati (un decimale per le percentuali, euro interi pro capite). Primo significa valore più alto, non migliore.
+
+La spesa COFOG usa la contabilità nazionale di tutte le amministrazioni pubbliche: non è un confronto diretto con le missioni BDAP del bilancio dello Stato. I flag di fonte e le date di acquisizione/aggiornamento restano disponibili. Lo script accetta solo HTTPS sull’API ufficiale `ec.europa.eu`, controlla ogni redirect e sostituisce lo snapshot solo dopo validazione.
+
+Per il controllo browser opzionale, avvia il sito sulla porta 4174 e usa `node scripts/check-europe-browser.mjs` con Playwright disponibile. `EUROPE_ORIGIN` cambia l’indirizzo e `PLAYWRIGHT_MODULE` può indicare l’URL `file:///…/playwright/index.mjs` di un runtime locale. Non occorrono dipendenze aggiuntive in produzione.
+
 ## Che cosa è fonte e che cosa è inferenza
 
 Provengono dal MEF: titolo, descrizione, tema, tag, data di modifica, frequenza, risorse, licenza e valori del conto. Sono inferenze dichiarate del portale: tipo di contenuto, cadenza, anni estratti dal testo e raggruppamenti visivi del diagramma. Queste ultime servono per orientarsi e non modificano i dati originali, che restano raggiungibili da ogni scheda.
@@ -81,3 +107,5 @@ Disuguaglianza del reddito, rischio di povertà o esclusione sociale, occupazion
 La lettura approfondita di famiglie, campi, collegamenti e limiti è documentata in [`docs/catalogo-dati.md`](docs/catalogo-dati.md).
 
 Le analisi scelte, quelle da sviluppare e le domande che BDAP non può risolvere da sola sono riassunte in [`analyses.md`](analyses.md).
+
+Su mobile la home mostra un elenco leggibile di entrate previste e spese autorizzate, con barre sulla stessa scala e saldo da finanziare separato. «Vedi il flusso completo» apre il Sankey; i dettagli restano accessibili toccando le voci. Anno e rivalutazione restano condivisi, mentre il desktop mantiene il Sankey iniziale. Verifica opzionale: `node scripts/check-home-mobile.mjs` con lo stesso runtime Playwright.

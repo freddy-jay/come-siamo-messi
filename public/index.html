@@ -22,9 +22,9 @@
     <title>Bilancio dello Stato italiano spiegato con i dati · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/favicon.png">
-    <link rel="stylesheet" href="/styles.css?v=114">
-    <script defer src="/vendor/echarts.min.js?v=114"></script>
-    <script type="module" src="/app.js?v=114"></script>
+    <link rel="stylesheet" href="/styles.css?v=125">
+    <script defer src="/vendor/echarts.min.js?v=125"></script>
+    <script type="module" src="/app.js?v=125"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -43,6 +43,7 @@
         <a href="/pensioni">Pensioni</a>
         <a href="/debito-pubblico">Debito pubblico</a>
         <a href="/ricchezza">Ricchezza</a>
+        <a href="/europa">Europa</a>
         <a href="/en" hreflang="en" lang="en">English</a>
       </nav>
     </header>
@@ -55,6 +56,15 @@
           <!-- Testo di riserva: appena i dati arrivano, app.js lo sostituisce con le
                cifre dell'ultimo rendiconto, così l'attacco è un fatto e non una promessa. -->
           <p class="hero-intro" id="hero-intro">Lo Stato incassa e spende ogni anno centinaia di miliardi. Qui vedi da dove arrivano quei soldi e dove finiscono, voce per voce, con i numeri ufficiali del MEF.</p>
+          <div class="home-mobile-explore">
+            <p>I tuoi soldi, i conti del Paese. Da dove partiamo?</p>
+            <div class="home-mobile-links">
+              <a href="/le-mie-tasse">Dove vanno le mie tasse? <span aria-hidden="true">→</span></a>
+              <a href="/europa">Come siamo messi in Europa? <span aria-hidden="true">→</span></a>
+              <a href="/pensioni">Quanto spendiamo per le pensioni? <span aria-hidden="true">→</span></a>
+            </div>
+            <a class="home-scroll-cue" href="#conti">Esplora entrate e spese dello Stato <span aria-hidden="true">↓</span></a>
+          </div>
         </div>
       </section>
 
@@ -82,7 +92,9 @@
             </div>
             <div class="inflation-note-demo" id="inflation-example" aria-label="Esempio di rivalutazione monetaria"></div>
           </div>
-          <div class="sankey-scroll">
+          <div class="account-ledger" data-account-ledger></div>
+          <button class="account-flow-toggle" type="button" data-flow-toggle aria-controls="account-flow-visual" aria-expanded="false">Vedi il flusso completo</button>
+          <div class="sankey-scroll account-flow-visual" id="account-flow-visual">
             <div id="account-sankey" class="sankey-echart" role="img" aria-label="Flusso dalle entrate alle spese dello Stato"></div>
           </div>
           <p class="visually-hidden" id="sankey-summary"></p>
@@ -146,7 +158,7 @@
           </div>
           <p>Il conto dello Stato è solo l’inizio. Ogni pagina risponde a una domanda con dati ufficiali: MEF e ISTAT per il bilancio e l’inflazione, Eurostat per pensioni e debito, Banca d’Italia per la ricchezza delle famiglie.</p>
         </div>
-        <div class="next-grid">
+        <div class="next-grid"><a href="/europa"><span>Europa</span><h4>E rispetto ai francesi? Ai tedeschi?</h4><p>Debito, sanità, scuola: confronta tutti i 27 Stati UE, con classifica e valori per abitante.</p></a>
           <a href="/le-mie-tasse"><span>Le mie tasse</span><h4>Dove vanno le mie tasse?</h4><p>Stima la tua IRPEF e vedi come si divide tra le voci di spesa del bilancio dello Stato.</p></a>
           <a href="/pensioni"><span>Pensioni</span><h4>Quanto costano le pensioni e chi le paga?</h4><p>Spesa pensionistica, finanziamento e beneficiari, con i dati Eurostat trasmessi da ISTAT.</p></a>
           <a href="/debito-pubblico"><span>Debito pubblico</span><h4>Quanto debito abbiamo e chi lo possiede?</h4><p>Quanto è, in che forma, chi lo detiene e quanto costa in interessi, con i dati Eurostat.</p></a>

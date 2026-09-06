@@ -16,6 +16,42 @@
   --font-display: "Arial", "Helvetica Neue", sans-serif;
 }
 
+/* European comparisons: mobile first, one visual decision at a time. */
+#europa h1 { font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3.5rem); letter-spacing: -.045em; line-height: 1.08; margin: .5rem 0; }
+[data-europe] { min-width: 0; }
+.analysis-section.europe-page { padding-top: 14px; }
+.analysis-section.europe-page .section-heading { display: block; margin-bottom: 16px; }
+.analysis-section.europe-page .section-heading > p { font-size: .9rem; max-width: none; }
+.europe-page h1 { margin: 0 0 8px !important; font-size: 2rem !important; }
+.europe-chart-hint { font-size: .85rem; color: var(--muted); margin: 6px 0; }
+.europe-history-panel > summary { color: var(--green); font-weight: 700; cursor: pointer; }
+.europe-controls { max-width: 720px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.europe-controls label { display: flex; flex-direction: column; justify-content: flex-end; gap: 5px; min-width: 0; font-size: .8rem; font-weight: 700; }
+.europe-controls select, .europe-year select { font-size: 1rem; width: 100%; min-width: 0; padding: 12px 9px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); min-height: 46px; }
+[data-europe] :is(select, button, input, summary):focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+.europe-announcement, .europe-unit-help { color: var(--muted); font-size: .85rem; }
+.europe-announcement:empty { display: none; }
+.europe-panel { min-width: 0; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+.europe-panel h3 { font-size: 1.05rem; margin: 0 0 12px; }
+.europe-bars { height: 290px; width: 100%; }
+.europe-history { height: 320px; width: 100%; }
+.europe-history-panel { margin-top: 16px; }
+.europe-table { border-collapse: collapse; width: 100%; font-size: .85rem; margin: 12px 0; }
+.europe-table caption { text-align: left; color: var(--muted); padding-bottom: 8px; font-size: .8rem; }
+.europe-table td, .europe-table th { padding: 10px 5px; border-bottom: 1px solid var(--line); text-align: right; overflow-wrap: anywhere; }
+.europe-table th[scope="row"], .europe-table th:first-child { text-align: left; }
+.europe-table .is-italy { background: #e2edce; color: var(--green-dark); font-weight: 800; }
+.europe-table .is-peer { background: #f1f4ee; }
+.europe-flag { font-size: .7rem; font-weight: 400; color: var(--muted); text-decoration: none; }
+.europe-table-scroll { max-width: 100%; overflow-x: auto; }
+.europe-history-details summary { cursor: pointer; color: var(--green); font-weight: 700; font-size: .88rem; padding: 12px 0; }
+.europe-method { margin-top: 20px; padding: 16px; border-top: 1px solid var(--line); font-size: .87rem; color: var(--muted); overflow-wrap: anywhere; }
+.europe-method summary { cursor: pointer; color: var(--green); font-weight: 700; }
+.europe-method h3 { color: var(--ink); }
+@media (min-width: 821px) {
+  .europe-panel { padding: 22px; }
+}
+
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {
@@ -82,6 +118,7 @@ a { color: inherit; }
 .hero h1 { max-width: 930px; font-size: clamp(4rem, 7vw, 6.8rem); }
 .hero h1 em { color: var(--green); font-style: normal; }
 .hero-intro { max-width: 760px; margin: 26px 0; color: var(--muted); font-size: 1.08rem; line-height: 1.65; }
+.home-mobile-explore { display: none; }
 .hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; }
 .hero-proof { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 12px 28px; color: var(--muted); font-size: .76rem; }
 .hero-proof span { display: flex; align-items: baseline; gap: 6px; }
@@ -714,12 +751,12 @@ dialog h3 { margin-top: 30px; font-family: var(--font-display); }
   .flow-step:not(:last-child)::after { right: -17px; }
 }
 
-/* Con sei voci più la fonte, la barra di navigazione estesa sta comoda solo oltre i
-   ~1020px: sotto si passa all'hamburger, sticky ma discreto: si ritira scorrendo in
-   giù e riappare appena si torna su (classe .header-hidden gestita da app.js). */
+/* Seven navigation links plus language and source need room before the menu expands. */
 @media (max-width: 1020px) {
   .next-grid { grid-template-columns: repeat(2, 1fr); }
   .execution-summary { grid-template-columns: 1fr; }
+}
+@media (max-width: 1240px) {
   .site-header {
     width: 100%; height: 70px; padding: 0 16px;
     position: sticky; top: 0; z-index: 90;
@@ -737,8 +774,17 @@ dialog h3 { margin-top: 30px; font-family: var(--font-display); }
 }
 
 @media (max-width: 760px) {
-  .hero { width: calc(100% - 32px); min-height: auto; padding: 45px 0 32px; }
-  .hero h1 { font-size: clamp(2.9rem, 13vw, 4.4rem); }
+  .hero { width: calc(100% - 32px); min-height: auto; padding: 22px 0 14px; }
+  .hero h1 { font-size: clamp(2.4rem, 10vw, 3.2rem); }
+  .hero .eyebrow { margin-bottom: 14px; }
+  .hero #hero-intro { display: none; }
+  .home-mobile-explore { display: block; }
+  .home-mobile-explore > p { margin: 18px 0 14px; font-size: 1rem; color: var(--muted); }
+  .home-mobile-links { display: grid; gap: 8px; }
+  .home-mobile-links a { min-height: 48px; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); font-size: .95rem; font-weight: 700; text-decoration: none; }
+  .home-mobile-links a:first-child { background: var(--green); color: white; border-color: var(--green); }
+  .home-scroll-cue { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; margin-top: 8px; color: var(--green); font-size: .85rem; font-weight: 700; text-decoration: none; }
+  .home-mobile-explore a:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
   .hero-intro { font-size: 1rem; }
   .hero-copy, .hero-intro { width: 100%; max-width: calc(100vw - 32px); overflow-wrap: break-word; }
   .accounts-section, .topics-section, .analysis-section, .catalog-section, .atlas-section, .coverage-section, .method-section, .connections-section { padding: 75px 16px; }
@@ -842,4 +888,65 @@ dialog h3 { margin-top: 30px; font-family: var(--font-display); }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: .01ms !important; }
+}
+
+.europe-year { margin-top: 10px; font-size: .85rem; }
+.europe-year summary, .europe-country-picker summary { cursor: pointer; padding: 10px 0; color: var(--green); }
+.europe-year label { display: grid; gap: 5px; max-width: 220px; }
+.europe-expand { width: 100%; min-height: 46px; padding: 10px; background: transparent; color: var(--green); border: 1px solid var(--green); border-radius: 10px; font: inherit; font-weight: 700; cursor: pointer; }
+.europe-country-picker fieldset { border: 0; padding: 8px 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.europe-country-picker label { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: .85rem; }
+.europe-country-picker input { width: 20px; height: 20px; accent-color: var(--green); }
+
+.europe-answer { display: grid; grid-template-columns: .75fr 1.25fr; gap: 14px; margin: 16px 0; padding: 16px; background: #eef3e5; border-left: 4px solid var(--green); border-radius: 0 16px 16px 0; }
+.europe-result-main > span, .europe-result-context > span { display: block; font-size: .82rem; color: var(--muted); }
+.europe-result-main > strong { display: block; color: var(--green); font-size: clamp(1.7rem, 6vw, 2.4rem); line-height: 1.2; margin: 6px 0; }
+.europe-result-context > strong { display: block; color: var(--ink); font-size: 1.5rem; line-height: 1.2; margin: 5px 0; }
+.europe-result-context p { font-size: .82rem; margin: 8px 0 0; }
+.europe-result-note { grid-column: 1 / -1; font-size: .82rem; color: var(--muted); margin: 0; }
+.europe-chart-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.europe-chart-heading h3 { margin: 0; font-size: 1.25rem; }
+.europe-year-label select { min-height: 44px; font: inherit; font-size: 1rem; border: 1px solid var(--line); border-radius: 8px; padding: 8px; background: var(--paper); color: var(--ink); }
+.europe-benchmark::before { content: ''; display: inline-block; width: 22px; margin-right: 6px; vertical-align: middle; border-top: 2px dashed #356aa0; }
+.europe-history-legend { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.europe-history-legend button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); cursor: pointer; font-size: .85rem; }
+.europe-history-legend i { width: 10px; height: 10px; border-radius: 50%; }
+[data-coverage]:empty, [data-missing]:empty, [data-flags]:empty, [data-history-empty]:empty { display: none; }
+@media (min-width: 1000px) {
+  .europe-visuals { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+  .europe-history-panel { margin-top: 0; }
+  .europe-answer { grid-template-columns: 1fr 2fr; }
+  .europe-page h1 { font-size: 3rem !important; }
+}
+
+.account-ledger, .account-flow-toggle { display: none; }
+@media (max-width: 760px) {
+  .account-ledger { display: block; padding: 14px; }
+  .sankey-shell .inflation-panel:not(.open) { padding-block: 0; border-width: 0; }
+  .sankey-shell .account-flow-visual, .sankey-shell .account-kpis { display: none; }
+  .sankey-shell.show-full-flow .account-flow-visual { display: block; }
+  .sankey-shell.show-full-flow .account-ledger { display: none; }
+  .account-flow-toggle { display: block; width: calc(100% - 28px); margin: 0 14px 14px; min-height: 46px; border: 1px solid var(--green); border-radius: 9px; background: transparent; color: var(--green); font: inherit; font-weight: 700; cursor: pointer; }
+  .account-ledger-group + .account-ledger-group { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 14px; }
+  .account-ledger-group h3 { font-size: 1rem; margin: 0; }
+  .account-ledger-group h3 strong { display: block; font-size: 1.55rem; color: var(--green); }
+  .account-ledger-change { margin: 1px 0 8px; font-size: .8rem; color: var(--muted); }
+  .account-ledger button { width: 100%; min-height: 48px; border: 0; padding: 8px 0; background: transparent; color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
+  [data-ledger-row] > span:first-child { display: flex; justify-content: space-between; gap: 10px; font-size: .88rem; }
+  [data-ledger-row] b { flex-shrink: 0; font-size: .82rem; }
+  [data-ledger-bar] { display: block; width: 100%; height: 6px; margin-top: 5px; pointer-events: none; }
+  .account-ledger i { font-style: normal; color: var(--green); }
+  .account-ledger-balance { margin-top: 12px; border-top: 1px solid var(--line); }
+  .account-ledger-balance button { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .account-ledger-balance p { margin: 0; color: var(--muted); font-size: .8rem; }
+  .account-ledger button:focus-visible, .account-flow-toggle:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+  #sankey-detail { scroll-margin-top: 80px; }
+}
+
+@media (max-width: 760px) {
+  .account-ledger [data-ledger-row], .account-ledger [data-ledger-balance] { padding: 10px; margin: 6px 0; border: 1px solid #b8c8b9; border-radius: 10px; background: #f1f5eb; }
+  .account-ledger [data-ledger-row]:active, .account-ledger [data-ledger-balance]:active { background: #dfeacf; }
+  .account-ledger-action { display: block; width: fit-content; margin: 7px 0 0 auto; color: var(--green); font-size: .82rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  .account-ledger-balance button { flex-wrap: wrap; }
+  .account-ledger-balance .account-ledger-action { flex-basis: 100%; text-align: right; }
 }
