@@ -5,6 +5,7 @@
   "type": "module",
   "description": "Un catalogo leggibile dei dati pubblici BDAP del MEF.",
   "scripts": {
+    "build": "node scripts/build-site.mjs",
     "start": "node server.mjs",
     "dev": "node --watch server.mjs",
     "sync": "node scripts/sync-catalog.mjs && node scripts/sync-state-account.mjs && node scripts/sync-analyses.mjs && node scripts/sync-inflation.mjs && node scripts/sync-households.mjs && node scripts/sync-pensions.mjs && node scripts/sync-debt.mjs && node scripts/sync-wealth.mjs && node scripts/sync-europe.mjs",

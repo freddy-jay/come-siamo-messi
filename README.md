@@ -4,7 +4,7 @@ Un primo portale per capire che cosa si può davvero raccontare usando come unic
 
 La prima milestone realizza il prerequisito indicato in `program.md`: un catalogo completo, navigabile e riproducibile dei dataset. La pagina iniziale parte dal conto dello Stato: ogni flusso del Sankey è apribile su più livelli e mostra l’andamento storico della voce selezionata. Le pagine dedicate rispondono una domanda alla volta: “Le mie tasse” (lo scontrino fiscale personale, con IRPEF stimata e ripartita come le missioni di spesa del rendiconto), “Pensioni”, “Debito pubblico”, e il catalogo con l’atlante dei sistemi di dati, raggiungibile dal footer. Ogni scena interattiva mostra dettagli progressivi con i limiti della fonte sempre visibili.
 
-I grafici usano Apache ECharts, vendorizzato come singolo file statico in `public/vendor/` — niente npm, niente build; il Sankey resta un componente proprio. Tutte le viste si adattano alla larghezza del dispositivo, dal telefono al desktop.
+I grafici usano Apache ECharts, vendorizzato come singolo file statico in `public/vendor/` — nessuna compilazione necessaria per lo sviluppo locale; il Sankey resta un componente proprio. Tutte le viste si adattano alla larghezza del dispositivo, dal telefono al desktop.
 
 ## Avvio
 
@@ -15,6 +15,14 @@ npm start
 ```
 
 Il portale sarà disponibile su `http://127.0.0.1:4173`.
+
+## Pubblicazione su Vercel
+
+`npm run build` genera `dist/` usando esclusivamente i file elencati in `site-assets.json`. Vercel esegue questo comando senza installare dipendenze e pubblica soltanto `dist/`. I JSON vengono compattati senza modificare i valori; gli snapshot leggibili in `public/data/` restano intatti. `npm run check` verifica anche che il pacchetto reale conservi tutti i contenuti.
+
+Per aggiungere un asset pubblico, inserirlo sia in `site-assets.json` sia nelle eccezioni di `.vercelignore`. Quest’ultimo limita gli upload della CLI ai soli input della build; i deploy collegati a Git possono comunque clonare il repository. Screenshot, documenti, script e materiale marketing non fanno parte dell’output web. Logo, favicon e immagine di anteprima social sono inclusi esplicitamente.
+
+Questa separazione riguarda il sito: non rende privati file già disponibili in un repository GitHub pubblico o in vecchi deployment. In locale `npm start` continua a servire `public/`; conservare materiale privato fuori da questa cartella.
 
 Per ricreare lo snapshot del catalogo direttamente dalle API ufficiali:
 
