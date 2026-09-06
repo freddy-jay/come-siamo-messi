@@ -4335,7 +4335,7 @@ async function initializeEuropeComparison() {
   if (!root) return;
   try {
     const [snapshot, { mountEuropeComparison }] = await Promise.all([
-      fetchJson("/data/europe.json"), import("./europe.js?v=124")
+      fetchJson("/data/europe.json"), import("./europe.js?v=125")
     ]);
     mountEuropeComparison(root, snapshot, { t, locale: LOCALE_TAG });
   } catch (error) {

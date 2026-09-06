@@ -48,3 +48,7 @@ User questioned whether readers would discover tappable rows. Consulted Nielsen 
 Fable approved the plan: retain one native button per row, add visible border/background and action text (Vedi dettaglio; Come si calcola for balance), mobile-only. Implemented IT/EN text in the accessible name, aria-controls, pressed/focus states, full-row touch target. Existing browser checks passed, including a direct tap on the ECharts bar area. No claim of user-study validation is made.
 
 Final Fable review: Approved, no blocker; verified markup/accessibility, touch delegation, visual signifiers and screenshot.
+
+## English translation audit
+
+Checked PR-added English copy against Italian, all 952 translation entries for duplicate/missing/empty keys and placeholder parity, plus static page metadata, error copy and links. Fable independently identified the wrong Europe toast, stale euro-area metadata, debt intro drift, pension home question drift and awkward ranking/scope wording. Corrected these, consistent per-person terminology, calculation grammar and several natural-English phrases. Metadata uses EU-27 reference rather than the reviewer’s proposed unqualified average, to avoid suggesting an arithmetic country mean. Kept Common year rather than promising coverage for all countries: recent missing-country data can be excluded from a given ranking. Translation asset cache version advanced so refreshed English pages load the corrected dictionary.
