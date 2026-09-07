@@ -952,6 +952,7 @@ export const EN = {
   "Annuale": "Annual",
   "Lo Stato": "The State",
   "Dove ti collochi?": "Where do you stand?",
+  "E rispetto agli altri?": "Compared with others?",
   "Tutte le pagine": "All pages",
   "Da dove arrivano i soldi e dove finiscono?": "Where does the money come from, and where does it go?",
   "Entrate previste e spese autorizzate del bilancio dello Stato, voce per voce, con i dati del MEF.": "Expected revenue and authorised spending of the State budget, item by item, with MEF data.",

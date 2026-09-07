@@ -107,7 +107,8 @@ const state = {
 // statico per i crawler: app.js lo riscrive.
 const NAV_GROUPS = [
   { id: "stato", label: t`Lo Stato` },
-  { id: "tu", label: t`Dove ti collochi?` }
+  { id: "tu", label: t`Dove ti collochi?` },
+  { id: "confronti", label: t`E rispetto agli altri?` }
 ];
 
 const NAV_LINKS = [
@@ -115,7 +116,7 @@ const NAV_LINKS = [
   { href: "/previsto-e-speso", group: "stato", label: t`Previsto e speso`, question: t`Quanto era previsto e quanto è uscito davvero?`, blurb: t`Legge di bilancio, spese autorizzate e pagamenti a confronto, anno per anno.` },
   { href: "/debito-pubblico", group: "stato", label: t`Debito pubblico`, question: t`Quanto debito abbiamo e chi lo possiede?`, blurb: t`Quanto è, in che forma, chi lo detiene e quanto costa in interessi, con i dati Eurostat.` },
   { href: "/pensioni", group: "stato", label: t`Pensioni`, question: t`Quanto costano le pensioni e chi le paga?`, blurb: t`Spesa pensionistica, finanziamento e beneficiari, con i dati Eurostat trasmessi da ISTAT.` },
-  { href: "/europa", group: "stato", label: t`Europa`, question: t`E rispetto ai francesi? Ai tedeschi?`, blurb: t`Debito, sanità, scuola: confronta tutti i 27 Stati UE, con classifica e valori per abitante.` },
+  { href: "/europa", group: "confronti", label: t`Europa`, question: t`E rispetto ai francesi? Ai tedeschi?`, blurb: t`Debito, sanità, scuola: confronta tutti i 27 Stati UE, con classifica e valori per abitante.` },
   { href: "/le-mie-tasse", group: "tu", label: t`Le mie tasse`, question: t`Dove vanno le mie tasse?`, blurb: t`Stima la tua IRPEF e vedi come si divide tra le voci di spesa del bilancio dello Stato.` },
   { href: "/redditi", group: "tu", label: t`Redditi`, question: t`Quanto dichiarano gli italiani, e tu dove ti collochi?`, blurb: t`Le classi di reddito per fascia d’età nelle dichiarazioni raccolte dal MEF, con il tuo confronto.` },
   { href: "/ricchezza", group: "tu", label: t`Ricchezza`, question: t`Quanto sono ricche le famiglie italiane?`, blurb: t`Patrimonio per decili e dove ti collochi, con i conti distributivi della Banca d’Italia.` }
@@ -4386,7 +4387,10 @@ async function initialize() {
     else if (elements.analysisDeck) await initializeAnalysis();
     else if (elements.taxForm) await initializeTaxes();
     else if (elements.grid) await initializeCatalog();
-    else if (!document.querySelector("[data-europe]")) await initializeHome();
+    // La pagina Europa monta il suo modulo a parte (initializeEuropeComparison), ma menu,
+    // hamburger e tasti condivisi vivono in bindEvents: senza questa riga il menu resta muto.
+    else if (document.querySelector("[data-europe]")) bindEvents();
+    else await initializeHome();
   } catch (error) {
     console.error(error);
     if (elements.grid) elements.grid.setAttribute("aria-busy", "false");
