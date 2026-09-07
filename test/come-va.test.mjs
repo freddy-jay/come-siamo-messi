@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { buildSnapshot, validateSnapshot, parseSdmxCsv, isoUpdated, officialEurostatUrl, queryUrl, SOURCE_DATASETS, GEOS } from "../scripts/sync-come-va.mjs";
 import { GOVERNMENTS, GOVERNMENT_SOURCES } from "../scripts/sync-analyses.mjs";
+import { governmentFor, governmentSpan, quarterPeriod, yearPeriod } from "../public/come-va.js";
 
 const snapshotFile = new URL("../public/data/come-va.json", import.meta.url);
 const analysesFile = new URL("../public/data/analyses.json", import.meta.url);
@@ -56,4 +57,25 @@ test("lo snapshot dichiara Eurostat come fonte, con la stessa cronologia dei gov
   assert.equal(snapshot.labour.unemployed.length, snapshot.labour.quarters.length);
   assert.equal(snapshot.labour.inactive.length, snapshot.labour.quarters.length);
   assert.ok(snapshot.gdp.series.IT.every(Number.isFinite) && snapshot.taxes.series.IT.every(Number.isFinite), "l'Italia non ha buchi");
+});
+
+// Le regole del portale per attribuire i periodi ai governi: un periodo va al governo in carica
+// per più giorni, il punto zero è il periodo precedente al primo attribuito. Meloni si insedia il
+// 22 ottobre 2022: il 2022 resta a Draghi (base annuale = 2022), il T4 2022 è suo (base = T3 2022).
+test("governmentSpan: punto zero = ultimo periodo concluso prima dell'insediamento, per anni e trimestri", async () => {
+  const snapshot = JSON.parse(await readFile(snapshotFile, "utf8"));
+  const meloni = GOVERNMENTS.find(item => item.id === "meloni"), draghi = GOVERNMENTS.find(item => item.id === "draghi");
+  const years = snapshot.taxes.years.map(yearPeriod), quarters = snapshot.labour.quarters.map(quarterPeriod);
+  assert.equal(governmentFor(GOVERNMENTS, yearPeriod(2022)), draghi);
+  assert.equal(governmentFor(GOVERNMENTS, quarterPeriod("2022-Q4")), meloni);
+  const annual = governmentSpan(GOVERNMENTS, years, meloni);
+  assert.equal(years[annual.base].key, "2022");
+  assert.equal(years[annual.end].key, snapshot.taxes.years.at(-1));
+  const quarterly = governmentSpan(GOVERNMENTS, quarters, meloni);
+  assert.equal(quarters[quarterly.base].key, "2022-Q3");
+  assert.equal(quarterly.truncated, false);
+  // Governi interamente prima della serie non hanno un tratto; il primo coperto parte dal primo dato.
+  assert.equal(governmentSpan(GOVERNMENTS, quarters, GOVERNMENTS.find(item => item.id === "berlusconi-ii")), null);
+  const first = governmentSpan(GOVERNMENTS, quarters, GOVERNMENTS.find(item => item.id === "berlusconi-iv"));
+  assert.deepEqual([first.base, first.truncated], [0, true]);
 });
