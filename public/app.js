@@ -57,6 +57,14 @@ const dateFormatter = new Intl.DateTimeFormat(LOCALE_TAG, { day: "2-digit", mont
 const decimalFormatter = new Intl.NumberFormat(LOCALE_TAG, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const PAGE_SIZE = 12;
 
+// Quante schede alla volta nel catalogo. Sul telefono la griglia è a una colonna e dodici
+// schede sono già quattro schermate; su desktop sono tre colonne, quindi dodici riempiono
+// quattro righe e il pulsante "Mostra altre" arriva subito. La funzione è dichiarata (non
+// una const) perché lo stato iniziale si costruisce prima che questa riga venga eseguita.
+function pageSize() {
+  return window.innerWidth >= 1050 ? PAGE_SIZE * 2 : PAGE_SIZE;
+}
+
 const state = {
   catalog: null,
   atlas: null,
@@ -544,8 +552,12 @@ function renderSummary() {
   populateSelect(elements.contentFilter, stats.contentTypes);
   populateSelect(elements.themeFilter, stats.themes);
 
+  // data-theme porta il nome grezzo del tema, non quello tradotto: è il valore con cui
+  // populateSelect riempie #theme-filter ed è il campo su cui filtra filteredItems. In
+  // inglese la tessera scriveva l'etichetta tradotta, nessuna opzione combaciava e il
+  // filtro si azzerava invece di applicarsi. La traduzione resta solo nel testo visibile.
   elements.themeStrip.innerHTML = stats.themes.slice(0, 6).map((theme, index) => `
-    <button class="theme-pill" type="button" data-theme="${escapeHtml(dataLabel(theme.name))}">
+    <button class="theme-pill" type="button" data-theme="${escapeHtml(theme.name)}">
       <span>0${index + 1}</span>
       <strong>${escapeHtml(dataLabel(theme.name))}</strong>
       <small>${numberFormatter.format(theme.count)}</small>
@@ -4071,18 +4083,36 @@ function filteredItems() {
   });
 }
 
+// La descrizione della famiglia è quella di un solo membro del gruppo (sync-catalog.mjs
+// prende members[0], che non è né il più recente né una sintesi), quindi può nominare una
+// sola regione o un solo anno mentre accanto sta il conteggio di tutto il gruppo: "260
+// pubblicazioni" sopra un testo che parla solo della Puglia. Sulla scheda togliamo la coda
+// tecnica ("- Dati osservati al GG/MM/AAAA. - [CODICE]") e diciamo da dove viene il testo;
+// la finestra di dettaglio continua a mostrare la descrizione MEF intera, non tagliata.
+function familyDescription(family) {
+  const raw = (family.description || "").trim();
+  const cleaned = raw
+    .replace(/\s*-\s*Dati osservati al\s*\d{1,2}\/\d{1,2}\/\d{4}\.?/i, "")
+    .replace(/\s*-?\s*\[[A-Za-z0-9_]+\]\s*$/, "")
+    .trim();
+  return cleaned || raw;
+}
+
 function familyCard(family) {
   const period = family.yearStart && family.yearEnd
     ? (family.yearStart === family.yearEnd ? family.yearStart : `${family.yearStart}–${family.yearEnd}`)
     : family.cadences.map(dataLabel).join(", ");
+  const description = familyDescription(family);
   return `
     <article class="dataset-card family-card">
       <div class="dataset-meta">
         <span class="content-badge">${escapeHtml(dataLabel(family.contentType))}</span>
         <span class="edition-count">${countLabel(family.datasetCount, t`pubblicazione`, t`pubblicazioni`)}</span>
       </div>
+      <p class="dataset-theme">${escapeHtml(dataLabel(family.theme))}</p>
       <h3>${escapeLabel(family.title)}</h3>
-      <p>${escapeLabel(family.description || t`Descrizione non disponibile nei metadati.`)}</p>
+      <p>${description ? escapeLabel(description) : t`Descrizione non disponibile nei metadati.`}</p>
+      ${family.datasetCount > 1 ? `<p class="card-provenance">${t`Descrizione di una sola pubblicazione del gruppo, non di tutte.`}</p>` : ""}
       <div class="dataset-facts">
         <span><b>${t`Periodo catalogo`}</b>${escapeHtml(String(period || t`n.d.`))}</span>
         <span><b>${t`Formato`}</b>${escapeHtml(family.formats.join(", ") || t`n.d.`)}</span>
@@ -4102,6 +4132,7 @@ function datasetCard(dataset) {
         <span class="content-badge">${escapeHtml(dataLabel(dataset.contentType))}</span>
         <time datetime="${escapeHtml(dataset.updated ?? "")}">${escapeHtml(formatDate(dataset.updated))}</time>
       </div>
+      <p class="dataset-theme">${escapeHtml(dataLabel(dataset.theme))}</p>
       <h3>${escapeLabel(dataset.title)}</h3>
       <p>${escapeLabel(dataset.description || t`Descrizione non disponibile nei metadati.`)}</p>
       <div class="dataset-facts">
@@ -4114,10 +4145,18 @@ function datasetCard(dataset) {
 }
 
 function renderCatalog({ resetVisible = false } = {}) {
-  if (resetVisible) state.visible = PAGE_SIZE;
+  if (resetVisible) state.visible = pageSize();
   const items = filteredItems();
-  elements.resultCount.textContent = numberFormatter.format(items.length);
-  elements.resultLabel.textContent = state.mode === "families" ? t`famiglie` : t`pubblicazioni`;
+  const shown = Math.min(state.visible, items.length);
+  const singular = state.mode === "families" ? t`famiglia` : t`pubblicazione`;
+  const plural = state.mode === "families" ? t`famiglie` : t`pubblicazioni`;
+  // La riga diceva "207 famiglie" sopra dodici schede: il lettore contava le schede e non
+  // capiva se la pagina fosse rotta. Quando le schede disegnate sono meno del totale la
+  // riga li dichiara entrambi; quando coincidono torna alla forma semplice.
+  elements.resultCount.textContent = shown < items.length
+    ? t`${numberFormatter.format(shown)} di ${numberFormatter.format(items.length)}`
+    : numberFormatter.format(items.length);
+  elements.resultLabel.textContent = items.length === 1 ? singular : plural;
   elements.grid.innerHTML = items.slice(0, state.visible).map(item => state.mode === "families" ? familyCard(item) : datasetCard(item)).join("");
   elements.grid.setAttribute("aria-busy", "false");
   elements.empty.hidden = items.length !== 0;
@@ -4125,9 +4164,7 @@ function renderCatalog({ resetVisible = false } = {}) {
   // Solo quando il pulsante si vede: con i filtri stretti la sottrazione va sotto zero
   // e l'etichetta diventerebbe "Mostra altre -6 famiglie".
   if (!elements.loadMore.hidden) {
-    const remaining = Math.min(PAGE_SIZE, items.length - state.visible);
-    const singular = state.mode === "families" ? t`famiglia` : t`pubblicazione`;
-    const plural = state.mode === "families" ? t`famiglie` : t`pubblicazioni`;
+    const remaining = Math.min(pageSize(), items.length - state.visible);
     elements.loadMore.textContent = remaining === 1
       ? t`Mostra un’altra ${singular}`
       : t`Mostra altre ${numberFormatter.format(remaining)} ${plural}`;
@@ -4175,7 +4212,7 @@ function openFamily(id) {
   const representative = members.find(dataset => dataset.id === family.representativeId) ?? members[0];
   const period = family.yearStart ? `${family.yearStart}${family.yearEnd !== family.yearStart ? `–${family.yearEnd}` : ""}` : t`Non espresso nei titoli`;
   elements.dialogContent.innerHTML = `
-    <p class="dialog-theme">${escapeHtml(dataLabel(family.theme))} · ${t`Famiglia di prodotto`}</p>
+    <p class="dialog-theme">${escapeHtml(dataLabel(family.theme))} · ${t`Famiglia di dati`}</p>
     <h2>${escapeLabel(family.title)}</h2>
     <p class="dialog-description">${escapeLabel(family.description || t`Descrizione non disponibile nei metadati MEF.`)}</p>
     <div class="dialog-facts">
@@ -4395,7 +4432,7 @@ function bindEvents() {
     elements.form.addEventListener("input", readFilters);
     elements.form.addEventListener("submit", event => event.preventDefault());
     elements.loadMore.addEventListener("click", () => {
-      state.visible += PAGE_SIZE;
+      state.visible += pageSize();
       renderCatalog();
     });
     elements.reset.addEventListener("click", () => {
@@ -4418,9 +4455,14 @@ function bindEvents() {
       const button = event.target.closest("[data-dataset-id]");
       if (button) openDataset(button.dataset.datasetId);
     });
+    // L'interruttore Famiglie/Pubblicazioni cambiava solo la classe .active: al lettore di
+    // schermo i due pulsanti sembravano identici e nessuno dei due risultava premuto.
     document.querySelectorAll("[data-mode]").forEach(button => button.addEventListener("click", () => {
       state.mode = button.dataset.mode;
-      document.querySelectorAll("[data-mode]").forEach(item => item.classList.toggle("active", item === button));
+      document.querySelectorAll("[data-mode]").forEach(item => {
+        item.classList.toggle("active", item === button);
+        item.setAttribute("aria-pressed", String(item === button));
+      });
       renderCatalog({ resetVisible: true });
     }));
     document.querySelector(".dialog-close").addEventListener("click", () => elements.dialog.close());
@@ -4477,7 +4519,9 @@ async function initializeCatalog() {
   state.catalog = catalog;
   state.atlas = atlas;
   renderSummary();
-  renderCatalog();
+  // resetVisible allinea state.visible a pageSize(): lo stato iniziale nasce a modulo
+  // caricato, quando la larghezza dello schermo non è ancora stata guardata.
+  renderCatalog({ resetVisible: true });
   renderAtlas();
   bindEvents();
   if (window.location.hash) {
@@ -4620,7 +4664,18 @@ async function initialize() {
     else await initializeHome();
   } catch (error) {
     console.error(error);
-    if (elements.grid) elements.grid.setAttribute("aria-busy", "false");
+    // Sul catalogo il solo riquadro rosso in basso a destra lasciava i puntini nei
+    // contatori sopra una griglia vuota: chi ha la connessione lenta non distingue "sta
+    // caricando" da "è rotto", e il riquadro non dice cosa fare. Il messaggio va dentro la
+    // griglia, dove il lettore sta già guardando, e le righe che resterebbero a "…"
+    // spariscono. Sulle altre pagine il riquadro resta l'unico segnale, come prima.
+    if (elements.grid) {
+      elements.grid.setAttribute("aria-busy", "false");
+      elements.grid.innerHTML = `<p class="grid-error" role="alert">${t`Il catalogo non è disponibile in questo momento. Riprova ricaricando la pagina.`}</p>`;
+      elements.loadMore.hidden = true;
+      document.querySelectorAll(".hero-proof, .results-line, .view-switch-note, .catalog-tools, .theme-strip").forEach(node => { node.hidden = true; });
+      return;
+    }
     elements.error.hidden = false;
   }
 }
