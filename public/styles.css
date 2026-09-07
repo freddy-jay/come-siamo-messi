@@ -473,8 +473,9 @@ i.mix-financial { background: #b9dfe4; }
 .meter-labels { display: flex; justify-content: space-between; color: var(--muted); font-size: .68rem; font-weight: 700; }
 .big-story-number b { display: block; font-family: var(--font-display); font-size: clamp(3rem, 7vw, 6.5rem); letter-spacing: -.075em; line-height: .86; }
 .big-story-number span { color: var(--muted); }
-/* Scontrino fiscale: input a sinistra, ricevuta a destra; su ogni riga una traccia
-   proporzionale alla quota (variabile --share impostata dal render). */
+/* Scontrino fiscale: input a sinistra, ricevuta a destra; su ogni riga una barra
+   proporzionale alla quota, disegnata dentro il pulsante (.tax-line-bar) con il fondo
+   scala sulla voce più grande, come mountCategoryBars. */
 .taxes-section { padding: 90px max(32px, calc((100% - 1320px) / 2)) 100px; background: #fffefa; }
 /* Su desktop: dati a sinistra (input sopra, contributi sotto), scontrino a destra su
    tutta l'altezza. Su mobile diventa una colonna sola nell'ordine di lettura giusto:
@@ -489,9 +490,15 @@ i.mix-financial { background: #b9dfe4; }
 .tax-receipt { grid-area: scontrino; }
 .tax-contrib { grid-area: contributi; }
 .tax-inputs { display: flex; flex-direction: column; gap: 14px; }
-.tax-average { align-self: flex-start; padding: 8px 14px; border: 1px solid #cbd4ca; border-radius: 999px; color: var(--green); background: white; font-size: .78rem; font-weight: 800; cursor: pointer; }
+/* Bersaglio da 44px: era il pulsante più piccolo della pagina pur essendo la scorciatoia
+   più utile. Stessa ragione per le righe dello scontrino, più sotto. */
+.tax-average { align-self: flex-start; min-height: 44px; display: inline-flex; align-items: center; padding: 12px 18px; border: 1px solid #cbd4ca; border-radius: 999px; color: var(--green); background: white; font-size: .78rem; font-weight: 800; cursor: pointer; }
 .tax-average:hover { border-color: var(--green); }
 .tax-inputs label { display: flex; flex-direction: column; padding: 10px 14px 9px; border: 1px solid #cad3c9; border-radius: 14px; background: white; }
+/* Il campo dentro l'etichetta non ha contorno di fuoco (outline: 0 qui sotto): l'anello
+   lo disegna l'etichetta, come fa .income-input:focus-within nella pagina Redditi.
+   Senza, mettere il fuoco su uno dei due campi non cambiava niente a schermo. */
+.tax-inputs label:focus-within { outline: 3px solid var(--green); outline-offset: 3px; }
 .tax-inputs label span { color: var(--muted); font-size: .68rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .tax-input-field { display: flex; align-items: baseline; gap: 6px; }
 .tax-input-field input { width: 100%; min-width: 0; border: 0; outline: 0; color: var(--ink); background: transparent; font-family: var(--font-display); font-size: 1.4rem; font-weight: 800; letter-spacing: -.03em; }
@@ -504,16 +511,28 @@ i.mix-financial { background: #b9dfe4; }
 .tax-receipt header b { display: block; margin-top: 6px; font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -.05em; line-height: 1; }
 .tax-receipt header small { color: var(--muted); font-size: .74rem; }
 .tax-receipt ul { margin: 0; padding: 6px 0 0; list-style: none; }
-.tax-receipt li { position: relative; display: block; border-bottom: 1px dashed var(--line); }
-.tax-receipt li::before { content: ""; position: absolute; inset: auto 0 0 0; height: 3px; width: var(--share, 0%); border-radius: 999px; background: #d8e6d4; }
+/* Separatore pieno a un pixel: il tratteggio si confondeva con la barra e insieme
+   formavano un'unica striscia da 4px. */
+.tax-receipt li { display: block; border-bottom: 1px solid var(--line); }
 .tax-receipt li:last-child { border-bottom: 0; }
-.tax-receipt li > button { width: 100%; display: grid; grid-template-columns: 1fr auto auto; align-items: baseline; gap: 12px; padding: 9px 6px; border: 0; border-radius: 8px; background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.tax-receipt li > button { width: 100%; min-height: 44px; display: grid; grid-template-columns: 1fr auto auto; align-items: baseline; gap: 6px 12px; padding: 10px 6px; border: 0; border-radius: 8px; background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
 .tax-receipt li > button:hover, .tax-receipt li.open > button { background: #f4f7ef; }
 /* Il sottolineato tratteggiato dice "questa riga si apre": vale solo per la voce
    cliccabile, non per le sottovoci elencate dentro al dettaglio. */
 .tax-receipt li > button span { min-width: 0; font-size: .82rem; line-height: 1.3; text-decoration: underline dashed rgba(23,37,30,.3); text-underline-offset: 3px; }
 .tax-receipt li b { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .88rem; white-space: nowrap; }
 .tax-receipt li small { min-width: 48px; color: var(--muted); font-size: .7rem; text-align: right; }
+/* Barra dentro il pulsante, non in fondo al <li>: con il dettaglio aperto restava
+   agganciata alla riga invece di scivolare sotto il pannello di spiegazione. Pista,
+   riempimento verde pieno e rosso sulla riga aperta sono gli stessi di mountCategoryBars,
+   così le barre orizzontali del sito si leggono tutte allo stesso modo. */
+.tax-receipt li > button .tax-line-bar { grid-column: 1 / -1; align-self: center; min-width: 0; height: 6px; margin-top: 2px; border-radius: 999px; background: rgba(23,37,30,.06); text-decoration: none; }
+.tax-receipt li > button .tax-line-bar i { display: block; height: 100%; border-radius: 999px; background: var(--green); }
+.tax-receipt li.open > button .tax-line-bar i { background: var(--italy-red); }
+/* Testo di riserva e scontrino vuoto: l'altezza minima tiene il posto della ricevuta,
+   così la card non è una scatoletta bianca da 50px che al caricamento allunga la pagina
+   di colpo, e svuotare il campo del reddito non fa sgonfiare la pagina sotto le dita. */
+.tax-receipt-empty { min-height: 520px; display: grid; align-content: start; margin: 0; color: var(--muted); font-size: .95rem; line-height: 1.6; }
 .tax-line-detail { margin: 2px 6px 12px; padding: 11px 15px; border-left: 3px solid var(--green); border-radius: 0 10px 10px 0; background: #f4f7ef; }
 .tax-line-detail p { margin: 0; color: var(--ink); font-size: .8rem; line-height: 1.55; }
 .tax-line-official { margin: 8px 0 0 !important; color: var(--muted) !important; font-size: .72rem !important; font-style: italic; }
@@ -545,6 +564,13 @@ i.mix-financial { background: #b9dfe4; }
 .tax-facts-grid p { margin: 0; color: var(--muted); font-size: .8rem; line-height: 1.55; }
 .tax-boundary { max-width: 980px; margin: 26px 0 0; color: var(--muted); font-size: .78rem; line-height: 1.6; }
 .tax-boundary b { color: var(--ink); }
+.tax-boundary p { margin: 0 0 10px; }
+/* Fonte in fondo alla pagina, nella stessa forma di .income-sources in Redditi: prima
+   qui non c'era né l'intestazione "Fonte" né un collegamento per risalire ai dati. */
+.tax-sources { margin-top: 18px; font-size: .875rem; }
+.tax-sources strong { color: var(--ink); }
+.tax-sources p { margin: 4px 0 10px; }
+.tax-sources a { display: inline-block; margin: 0 24px 8px 0; color: var(--green); font-weight: 800; text-underline-offset: 4px; }
 .trend-section { padding: 0 max(32px, calc((100% - 1320px) / 2)) 110px; background: var(--paper); }
 /* Previsto e speso: i tre numeri di spese ed entrate, uno accanto all'altro. */
 .execution-summary { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
@@ -803,9 +829,12 @@ dialog h3 { margin-top: 30px; font-family: var(--font-display); }
   .hero-copy, .hero-intro { width: 100%; max-width: calc(100vw - 32px); overflow-wrap: break-word; }
   .accounts-section, .topics-section, .analysis-section, .catalog-section, .atlas-section, .coverage-section, .method-section, .connections-section { padding: 75px 16px; }
   .taxes-section { padding: 70px 16px; }
-  .tax-receipt-layout { grid-template-columns: 1fr; grid-template-areas: "input" "scontrino" "contributi"; gap: 22px; }
-  .tax-inputs { position: static; }
-  .tax-receipt { padding: 22px 18px 14px; }
+  /* Spazi stretti sul telefono perché la cifra che risponde alla domanda (la spesa fatta
+     a tuo nome) entri nel primo schermo da 844px invece di restare tagliata sulla piega. */
+  .tax-receipt-layout { grid-template-columns: 1fr; grid-template-areas: "input" "scontrino" "contributi"; gap: 18px; }
+  .tax-inputs { position: static; gap: 12px; }
+  .tax-receipt { padding: 16px 18px 14px; }
+  .tax-receipt-empty { min-height: 440px; }
   .tax-facts-grid { grid-template-columns: 1fr; }
   .next-grid { grid-template-columns: 1fr; }
   .execution-grid { grid-template-columns: 1fr; }
