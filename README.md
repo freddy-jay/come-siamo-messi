@@ -92,7 +92,7 @@ Per passare a un nuovo anno va aggiornato esplicitamente `scripts/sync-income.mj
 
 ## Navigazione e pagine nuove
 
-Le pagine vivono in un registro unico, `NAV_LINKS` in `public/app.js` (gruppo, etichetta, domanda, riga di presentazione). Da lì nascono il menu a gruppi dell’header (pulsanti «Lo Stato» e «Le famiglie» che aprono l’elenco delle pagine con la loro domanda; su telefono il pannello mostra tutti i gruppi aperti), la griglia «Le altre domande» in home e i controlli dei test. La lista completa dei file da toccare per una pagina nuova è in `AGENTS.md`; `npm test` segnala ogni dimenticanza, compresa la riga in `site-assets.json` senza cui la pagina risponde 404 su Vercel.
+Le pagine vivono in un registro unico, `NAV_LINKS` in `public/app.js` (gruppo, etichetta, domanda, riga di presentazione). Da lì nascono il menu a gruppi dell’header (pulsanti «Lo Stato» e «Dove ti collochi?» che aprono l’elenco delle pagine con la loro domanda; su telefono il pannello mostra tutti i gruppi aperti), la griglia «Le altre domande» in home e i controlli dei test. La lista completa dei file da toccare per una pagina nuova è in `AGENTS.md`; `npm test` segnala ogni dimenticanza, compresa la riga in `site-assets.json` senza cui la pagina risponde 404 su Vercel.
 
 ## Che cosa è fonte e che cosa è inferenza
 

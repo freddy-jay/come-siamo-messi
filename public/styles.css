@@ -664,7 +664,14 @@ i.mix-financial { background: #b9dfe4; }
 .method-copy dt { color: rgba(255,255,255,.5); font-size: .78rem; }
 .method-copy dd { margin: 0; font-size: .78rem; font-weight: 700; text-align: right; }
 
-footer { padding: 30px max(32px, calc((100% - 1320px) / 2)); display: flex; align-items: center; justify-content: space-between; gap: 25px; color: rgba(255,255,255,.55); background: #0a1610; font-size: .75rem; }
+footer { padding: 30px max(32px, calc((100% - 1320px) / 2)); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 25px; color: rgba(255,255,255,.55); background: #0a1610; font-size: .75rem; }
+/* Elenco completo delle pagine, per gruppo, prima della riga con marchio e fonti. */
+.footer-pages { flex-basis: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 48px; padding-bottom: 26px; border-bottom: 1px solid rgba(255,255,255,.12); }
+.footer-group > p { margin: 0 0 10px; color: var(--lime); font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.footer-group a { display: block; padding: 6px 0; color: white; font-size: .9rem; font-weight: 700; text-decoration: none; }
+.footer-group a span { display: block; margin-top: 2px; color: rgba(255,255,255,.55); font-size: .78rem; font-weight: 400; }
+.footer-group a:hover, .footer-group a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+.footer-group a[aria-current="page"] { color: var(--lime); }
 .footer-brand { flex: none; color: white; }
 .footer-brand span:last-child { white-space: nowrap; }
 footer p { margin: 0; }
@@ -866,6 +873,7 @@ dialog h3 { margin-top: 30px; font-family: var(--font-display); }
   .coverage-row { padding-block: 22px; grid-template-columns: 1fr; gap: 8px; }
   .method-grid { grid-template-columns: 1fr; gap: 40px; }
   footer { padding: 35px 16px; flex-direction: column; align-items: flex-start; }
+  .footer-pages { grid-template-columns: 1fr; gap: 18px; }
   #dialog-content { padding: 34px 23px; }
   dialog h2 { font-size: 1.65rem; }
   .dialog-facts { grid-template-columns: 1fr; }

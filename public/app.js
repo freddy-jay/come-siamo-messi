@@ -107,7 +107,7 @@ const state = {
 // statico per i crawler: app.js lo riscrive.
 const NAV_GROUPS = [
   { id: "stato", label: t`Lo Stato` },
-  { id: "famiglie", label: t`Le famiglie` }
+  { id: "tu", label: t`Dove ti collochi?` }
 ];
 
 const NAV_LINKS = [
@@ -116,9 +116,9 @@ const NAV_LINKS = [
   { href: "/debito-pubblico", group: "stato", label: t`Debito pubblico`, question: t`Quanto debito abbiamo e chi lo possiede?`, blurb: t`Quanto è, in che forma, chi lo detiene e quanto costa in interessi, con i dati Eurostat.` },
   { href: "/pensioni", group: "stato", label: t`Pensioni`, question: t`Quanto costano le pensioni e chi le paga?`, blurb: t`Spesa pensionistica, finanziamento e beneficiari, con i dati Eurostat trasmessi da ISTAT.` },
   { href: "/europa", group: "stato", label: t`Europa`, question: t`E rispetto ai francesi? Ai tedeschi?`, blurb: t`Debito, sanità, scuola: confronta tutti i 27 Stati UE, con classifica e valori per abitante.` },
-  { href: "/le-mie-tasse", group: "famiglie", label: t`Le mie tasse`, question: t`Dove vanno le mie tasse?`, blurb: t`Stima la tua IRPEF e vedi come si divide tra le voci di spesa del bilancio dello Stato.` },
-  { href: "/redditi", group: "famiglie", label: t`Redditi`, question: t`Quanto dichiarano gli italiani, e tu dove ti collochi?`, blurb: t`Le classi di reddito per fascia d’età nelle dichiarazioni raccolte dal MEF, con il tuo confronto.` },
-  { href: "/ricchezza", group: "famiglie", label: t`Ricchezza`, question: t`Quanto sono ricche le famiglie italiane?`, blurb: t`Patrimonio per decili e dove ti collochi, con i conti distributivi della Banca d’Italia.` }
+  { href: "/le-mie-tasse", group: "tu", label: t`Le mie tasse`, question: t`Dove vanno le mie tasse?`, blurb: t`Stima la tua IRPEF e vedi come si divide tra le voci di spesa del bilancio dello Stato.` },
+  { href: "/redditi", group: "tu", label: t`Redditi`, question: t`Quanto dichiarano gli italiani, e tu dove ti collochi?`, blurb: t`Le classi di reddito per fascia d’età nelle dichiarazioni raccolte dal MEF, con il tuo confronto.` },
+  { href: "/ricchezza", group: "tu", label: t`Ricchezza`, question: t`Quanto sono ricche le famiglie italiane?`, blurb: t`Patrimonio per decili e dove ti collochi, con i conti distributivi della Banca d’Italia.` }
 ];
 
 const NAV_SOURCES = {
@@ -183,7 +183,11 @@ function renderSiteFooter() {
     : sourceKey === "bancaditalia"
       ? `<a href="${NAV_SOURCES.bancaditalia.href}" target="_blank" rel="noreferrer">${t`Conti distributivi Banca d’Italia`} ↗</a>`
       : `<a href="${NAV_SOURCES.mef.href}" target="_blank" rel="noreferrer">${t`API ufficiali BDAP`} ↗</a>`;
-  footer.insertAdjacentHTML("afterbegin", `<a class="brand footer-brand" href="${localHref("/")}"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>`);
+  // In fondo a ogni pagina, l'elenco completo delle pagine per gruppo, dallo stesso registro del menu.
+  const path = pagePath();
+  const pages = NAV_GROUPS.map(group => `<div class="footer-group"><p>${group.label}</p>${NAV_LINKS.filter(link => link.group === group.id).map(link =>
+    `<a href="${localHref(link.href)}"${link.href === path ? ' aria-current="page"' : ""}>${link.label}<span>${link.question}</span></a>`).join("")}</div>`).join("");
+  footer.insertAdjacentHTML("afterbegin", `<nav class="footer-pages" aria-label="${t`Tutte le pagine`}">${pages}</nav><a class="brand footer-brand" href="${localHref("/")}"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>`);
   footer.insertAdjacentHTML("beforeend", `
       <a href="${localHref("/catalogo")}">${t`Catalogo dei dati`}</a>
       <a href="${localHref("/catalogo#atlante")}">${t`Atlante dei sistemi`}</a>
