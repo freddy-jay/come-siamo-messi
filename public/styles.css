@@ -1229,3 +1229,44 @@ dialog h3 { margin-top: 30px; font-family: var(--font-display); }
   .related-questions .next-grid { grid-template-columns: 1fr; gap: 10px; }
   .related-questions .next-grid a { padding: 16px 18px; }
 }
+
+/* ── Pagina Ricchezza (/ricchezza) ──────────────────────────────────────────────
+   Regole della sola pagina della ricchezza, aggiunte dopo la critica di design.
+   Le regole condivise restano quelle scritte sopra: qui non si riscrive niente. */
+
+/* Il titolo di sezione è passato da <h2> a <h1> (la pagina non aveva nessun h1), quindi
+   i titoli interni scendono a <h2> per non saltare un livello. Le misure condivise sono
+   scritte sugli <h3>: queste tre righe le ridanno agli <h2> della sola pagina. */
+#ricchezza .analysis-card h2 { margin: 0; font-family: var(--font-display); font-size: clamp(1.7rem, 3vw, 2.6rem); line-height: 1.02; letter-spacing: -.05em; }
+#ricchezza .explorer-intro h2 { margin: 0; font-family: var(--font-display); font-size: clamp(2.4rem, 5vw, 4.8rem); letter-spacing: -.06em; line-height: .98; }
+#ricchezza .playground-head h2 { max-width: 720px; margin: 0; font-family: var(--font-display); font-size: clamp(1.9rem, 3.5vw, 3.3rem); letter-spacing: -.055em; line-height: 1; }
+
+/* Il pulsante "Usa il patrimonio mediano" era alto 37px: sotto il minimo da dito di 44px,
+   ed è uno dei due comandi principali della prima metà della pagina. Da disattivato resta
+   leggibile (porta il numero della mediana) ma non risponde. */
+.wealth-locator .tax-average { min-height: 44px; padding: 11px 16px; }
+.wealth-locator .tax-average:disabled { cursor: default; opacity: .55; }
+.wealth-locator .tax-average:disabled:hover { border-color: rgba(255,255,255,.3); }
+
+/* Vista "Confronta le fasce": le tre quote sono l'unico testo dei segmenti (la barra è
+   alta 14px e non ci sta un'etichetta dentro), quindi vanno scritte tutte e tre e devono
+   poter andare a capo sul telefono. */
+.bandmix-row b { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 10px; white-space: normal; }
+.bandmix-legend-note { color: var(--muted); font-weight: 400; }
+/* Le pastiglie della legenda erano 16×8px: a quella dimensione l'azzurro chiarissimo non
+   si distingueva dal fondo. Ora sono 22×12px con un contorno sottile, così ogni tinta ha
+   comunque un bordo a contrasto contro la carta. */
+.scenario-legend i { width: 22px; height: 12px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(23,37,30,.45); }
+i.mix-financial { background: #4f9bb5; }
+
+/* Scena "E se le case valessero di più?": la barra parte da una base dritta (arrotondata
+   solo alla punta) e ha dietro la traccia grigia a tutta larghezza, così si vede da dove
+   parte la misura e quanto manca al fondo scala. */
+.scenario-bars { background: rgba(23,37,30,.12); border-radius: 0 4px 4px 0; }
+.scenario-bars i, .scenario-bars i.after { border-radius: 0 4px 4px 0; }
+/* Unità, anno e modalità dei valori stavano nel testo più piccolo della scheda. */
+.scenario-board .scenario-legend { color: var(--ink); font-size: .78rem; font-weight: 600; }
+/* La percentuale non è la grandezza disegnata dalla barra: va su una riga a sé, non
+   attaccata all'importo con un punto medio come nelle scene dove le due cose coincidono. */
+.scenario-row b { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
+.scenario-row b span:last-child { color: var(--muted); font-weight: 600; }
