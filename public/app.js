@@ -3437,11 +3437,11 @@ function renderWealthTotalScene() {
   const row = data.series.find(item => item.year === selected.year);
   const meanOverMedian = row.medianWealth ? row.perHousehold.netWealth / row.medianWealth : null;
   return {
-    controls: controlSelect("measure", t`Misura`, [
-      { value: "median", label: t`Mediana per famiglia (quella di mezzo)` },
-      { value: "mean", label: t`Media per famiglia (totale diviso famiglie)` },
-      { value: "total", label: t`Totale nazionale (tutte insieme)` }
-    ], selection.measure),
+    // Le voci portano il nome della misura e basta: la glossa fra parentesi ("quella di
+    // mezzo") non entrava nel selettore chiuso, che è quello che il lettore vede quasi
+    // sempre, e restava "Mediana per famig". Le tre glosse sono già nell'introduzione
+    // della scena e nella nota sotto il numero grande, dove hanno tutta la riga.
+    controls: controlSelect("measure", t`Misura`, Object.entries(measures).map(([value, item]) => ({ value, label: item.label })), selection.measure),
     stage: echartsStage(t`Patrimonio netto delle famiglie dal ${points[0].year} al ${latestPoint.year} (${measure.label.toLocaleLowerCase(LANG)})`),
     mount: stage => mountStageTimeLine(stage, points, selected.year, {
       formatValue: formatCompactMoney,

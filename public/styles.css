@@ -1272,9 +1272,23 @@ i.mix-financial { background: #4f9bb5; }
 .scenario-row b span:last-child { color: var(--muted); font-weight: 600; }
 
 /* Sette domande, più che su ogni altra pagina: con la larghezza minima condivisa di 172px
-   la settima ("Conti e depositi") finiva mezzo pixel oltre il bordo destro e restava
-   tagliata di netto a 1280px, dove nessuno si aspetta di dover scorrere in orizzontale.
-   Sopra i 1100px le sette schede si dividono la riga; sotto resta lo scorrimento previsto. */
+   la settima ("Conti e depositi") finiva 42px oltre il bordo destro e restava tagliata di
+   netto a 1280px, dove nessuno si aspetta di dover scorrere in orizzontale. Sopra i 1100px
+   le sette schede si dividono la riga; sotto resta lo scorrimento già previsto. */
 @media (min-width: 1100px) {
   #ricchezza-esplora .question-deck { grid-auto-columns: minmax(0, 1fr); }
+}
+
+/* I selettori di questa pagina portano nomi lunghi ("In affitto a prezzo di mercato",
+   "Tutte le famiglie (totale)"): con la larghezza minima condivisa di 150px il valore
+   restava tagliato a metà parola sotto la freccetta, e sul tablet lo era in quattro scene
+   su sette. Sopra i 1100px le etichette hanno lo spazio che chiedono; fra 761 e 1099px i
+   comandi scendono sotto il titolo a tutta larghezza, come già fanno sotto i 760px. */
+@media (min-width: 1100px) {
+  #ricchezza .playground-controls label { min-width: 230px; }
+}
+@media (min-width: 761px) and (max-width: 1099px) {
+  #ricchezza .playground-head { flex-direction: column; align-items: stretch; }
+  #ricchezza .playground-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); justify-content: stretch; }
+  #ricchezza .playground-controls label { min-width: 0; max-width: none; }
 }
