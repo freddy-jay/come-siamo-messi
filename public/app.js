@@ -2342,7 +2342,7 @@ function renderExecutionSummary() {
   // quanto previsto. Accertato e versato stanno nella riga di lettura, dove c'è spazio per
   // spiegarli invece di infilarli nel testo piccolo di una casella.
   const revenueNote = t`Accertato, cioè il diritto a incassare maturato nell’anno: ${formatBillions(inc.assessed)}. `
-    + (uncollectedShare === null ? "" : t`Ne sono stati riscossi ${formatBillions(inc.collected)}: ${decimalFormatter.format(uncollectedShare)} euro ogni 100 accertati non sono ancora entrati in cassa. `)
+    + (uncollectedShare === null ? "" : t`Di questi, ${decimalFormatter.format(uncollectedShare)} euro ogni 100 non sono ancora entrati in cassa. `)
     + (shortfall >= 0
       ? t`La riscossione resta ${formatBillions(shortfall)} sotto quanto il bilancio prevedeva a fine anno. `
       : t`La riscossione supera di ${formatBillions(-shortfall)} quanto il bilancio prevedeva a fine anno. `)
@@ -2364,7 +2364,16 @@ function renderExecutionSummary() {
     ],
     revenueNote
   );
-  elements.executionBoundary.innerHTML = escapeHtml(t`Somme dei capitoli del rendiconto ${spending.year} pubblicato dal MEF; spese finali ed entrate finali come nel resto del sito (senza rimborso e accensione di prestiti). Le somme, gli scarti e le percentuali sono calcoli del portale, fatti sui valori pieni: una sottrazione fra i numeri arrotondati qui sopra può discostarsi di 0,1.`) + " " + sourceMarkup("budget-execution");
+  // Due schede, due pubblicazioni: chi vuole verificare i numeri delle entrate non deve
+  // finire sul rendiconto delle spese, quindi i link stanno tutti e due qui.
+  const publicationLink = (role, label) => {
+    const source = analysisSource(role);
+    return source ? ` · <a href="${escapeHtml(source.apiUrl)}" target="_blank" rel="noreferrer">${escapeHtml(label)}</a>` : "";
+  };
+  elements.executionBoundary.innerHTML = escapeHtml(t`Somme dei capitoli del rendiconto ${spending.year} pubblicato dal MEF; spese finali ed entrate finali come nel resto del sito (senza rimborso e accensione di prestiti). Le somme, gli scarti e le percentuali sono calcoli del portale, fatti sui valori pieni: una sottrazione fra i numeri arrotondati qui sopra può discostarsi di 0,1.`)
+    + " " + escapeHtml(t`Fonte: BDAP · Ragioneria Generale dello Stato`)
+    + publicationLink("budget-execution", t`apri la pubblicazione sulle spese ↗`)
+    + publicationLink("revenue-collection", t`apri la pubblicazione sulle entrate ↗`);
 }
 
 function renderBudgetExplorer() {
