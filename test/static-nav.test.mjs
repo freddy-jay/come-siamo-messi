@@ -1,20 +1,20 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
+import { siteSource } from "../scripts/site-modules.mjs";
 
-// Il menu e i link del piè di pagina esistono anche come HTML statico: app.js li
+// Il menu e i link del piè di pagina esistono anche come HTML statico: il modulo del menu li
 // riscrive, ma un crawler che non esegue JavaScript deve trovare le altre pagine.
 const PAGES = ["index", "previsto-e-speso", "le-mie-tasse", "pensioni", "debito-pubblico", "ricchezza", "europa", "redditi", "regioni", "lavoro", "crescita", "pressione-fiscale", "catalogo"];
 
-async function navTargets() {
-  const app = await readFile(new URL("../public/app.js", import.meta.url), "utf8");
-  const block = app.match(/const NAV_LINKS = \[([\s\S]*?)\];/);
-  assert.ok(block, "NAV_LINKS non trovato in app.js");
+function navTargets() {
+  const block = siteSource().match(/(?:export )?const NAV_LINKS = \[([\s\S]*?)\];/);
+  assert.ok(block, "NAV_LINKS non trovato nei moduli del sito");
   return [...block[1].matchAll(/href: "([^"]+)"/g)].map(match => match[1]);
 }
 
 test("ogni pagina pubblicata contiene il menu statico con le stesse mete di NAV_LINKS, in entrambe le lingue", async () => {
-  const targets = await navTargets();
+  const targets = navTargets();
   assert.ok(targets.length >= 5);
   for (const page of PAGES) {
     for (const lang of ["it", "en"]) {
@@ -38,7 +38,7 @@ test("ogni pagina pubblicata contiene il menu statico con le stesse mete di NAV_
 // Ogni pagina del registro è raggiungibile anche dalla home ("Le altre domande", copia statica
 // della griglia che app.js riscrive) e sta nella sitemap in entrambe le lingue.
 test("ogni pagina del registro sta nella griglia della home e nella sitemap, in entrambe le lingue", async () => {
-  const pages = (await navTargets()).filter(target => !target.startsWith("/#"));
+  const pages = navTargets().filter(target => !target.startsWith("/#"));
   const home = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
   const homeEn = await readFile(new URL("../public/en/index.html", import.meta.url), "utf8");
   const sitemap = await readFile(new URL("../public/sitemap.xml", import.meta.url), "utf8");

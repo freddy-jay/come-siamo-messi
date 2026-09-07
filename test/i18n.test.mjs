@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { allKeys, catalogKeys, extractKeys } from "../scripts/i18n-keys.mjs";
+import { readSiteModule, siteModules } from "../scripts/site-modules.mjs";
 import { EN } from "../public/i18n/en.js";
 
 const placeholders = text => (text.match(/\{\d+\}/g) ?? []).sort();
@@ -10,7 +11,7 @@ test("extractKeys legge i template con valori, annidamenti ed escape come fa t()
   assert.deepEqual(extractKeys(source), ["Ciao", "Altre {0} voci di {1}", "con `backtick`"]);
 });
 
-test("ogni t`…` di app.js e ogni etichetta inferita del catalogo ha la traduzione inglese in public/i18n/en.js", () => {
+test("ogni t`…` dei moduli del sito e ogni etichetta inferita del catalogo ha la traduzione inglese in public/i18n/en.js", () => {
   const missing = allKeys().filter(key => !(key in EN));
   assert.deepEqual(missing, [], "chiavi senza traduzione: node scripts/i18n-keys.mjs --missing");
 });
@@ -23,16 +24,16 @@ test("le traduzioni inglesi usano gli stessi segnaposto della chiave italiana", 
   }
 });
 
-test("public/i18n/en.js non contiene chiavi che app.js non usa più", () => {
+test("public/i18n/en.js non contiene chiavi che i moduli del sito non usano più", () => {
   const used = new Set(allKeys());
   const stale = Object.keys(EN).filter(key => !used.has(key));
   assert.deepEqual(stale, []);
 });
 
-test("app.js usa solo la forma t`…`: t(\"…\") sfuggirebbe all'estrattore e resterebbe in italiano", async () => {
-  const { readFile } = await import("node:fs/promises");
-  const app = await readFile(new URL("../public/app.js", import.meta.url), "utf8");
-  assert.doesNotMatch(app, /(^|[^\w$.])t\(["']/, "usa t`testo` al posto di t(\"testo\")");
+test("i moduli del sito usano solo la forma t`…`: t(\"…\") sfuggirebbe all'estrattore e resterebbe in italiano", () => {
+  for (const file of siteModules()) {
+    assert.doesNotMatch(readSiteModule(file), /(^|[^\w$.])t\(["']/, `${file}: usa t\`testo\` al posto di t("testo")`);
+  }
 });
 
 const EN_PAGES = ["index", "previsto-e-speso", "le-mie-tasse", "pensioni", "debito-pubblico", "ricchezza", "europa", "redditi", "regioni", "lavoro", "crescita", "pressione-fiscale", "catalogo"];

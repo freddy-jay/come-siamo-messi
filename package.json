@@ -19,7 +19,7 @@
     "sync:wealth": "node scripts/sync-wealth.mjs",
     "enrich": "node scripts/enrich-catalog.mjs",
     "test": "node --test",
-    "check": "node --check server.mjs && node --check public/app.js && node --check scripts/sync-catalog.mjs && node --check scripts/sync-state-account.mjs && node --check scripts/sync-analyses.mjs && node --check scripts/sync-inflation.mjs && node --check scripts/sync-households.mjs && node --check scripts/sync-pensions.mjs && node --check scripts/sync-debt.mjs && node --check scripts/sync-wealth.mjs && node --check scripts/enrich-catalog.mjs && node --check scripts/i18n-keys.mjs && node --check scripts/sync-europe.mjs && node --check public/europe.js && node --check public/europe-model.js && node --check scripts/sync-income.mjs && node --check public/redditi.js && node --check public/income-model.js && node --check scripts/sync-come-va.mjs && node --check public/come-va.js && node --check public/theme.js && node --check public/regioni.js && npm test",
+    "check": "node scripts/check-syntax.mjs && npm test",
     "sync:europe": "node scripts/sync-europe.mjs",
     "sync:income": "node scripts/sync-income.mjs",
     "sync:come-va": "node scripts/sync-come-va.mjs"

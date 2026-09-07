@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { parseDelimited, SOURCE_CODES } from "../scripts/sync-state-account.mjs";
+import { siteSource } from "../scripts/site-modules.mjs";
 
 function closeEnough(left, right) {
   return Math.abs(left - right) <= Math.max(1, Math.abs(left) * 1e-10);
@@ -63,14 +64,14 @@ test("la pagina espone il flusso e le sole pagine già pubblicate", async () => 
   assert.doesNotMatch(html, /data-catalog-theme/);
 });
 
-// La barra di navigazione è un componente unico renderizzato da app.js: ogni pagina
+// La barra di navigazione è un componente unico renderizzato dal modulo del menu: ogni pagina
 // pubblicata espone solo il placeholder, e le voci del menu vivono in NAV_LINKS.
 test("l'header è un componente unico e il menu porta alle pagine pubblicate", async () => {
   for (const page of ["index.html", "pensioni.html", "debito-pubblico.html", "ricchezza.html", "le-mie-tasse.html", "catalogo.html"]) {
     const html = await readFile(new URL(`../public/${page}`, import.meta.url), "utf8");
     assert.match(html, /<header class="site-header" data-source="(mef|eurostat|bancaditalia)">/, `${page} deve usare il placeholder dell'header (app.js lo riscrive; dentro c'è solo il menu statico per i crawler)`);
   }
-  const app = await readFile(new URL("../public/app.js", import.meta.url), "utf8");
+  const app = siteSource();
   for (const target of ["/le-mie-tasse", "/pensioni", "/debito-pubblico", "/ricchezza"]) {
     assert.ok(app.includes(`"${target}"`), `NAV_LINKS deve includere ${target}`);
   }

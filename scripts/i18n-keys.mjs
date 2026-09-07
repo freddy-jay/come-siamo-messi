@@ -1,9 +1,10 @@
-// Elenca le chiavi di traduzione di public/app.js: ogni t`…` diventa la chiave
+// Elenca le chiavi di traduzione dei moduli del sito: ogni t`…` diventa la chiave
 // che calcola t() a runtime (parti fisse unite da {0}, {1}…). Lo usa
 // test/i18n.test.mjs per verificare che public/i18n/en.js le copra tutte;
 // da riga di comando stampa le chiavi (o solo quelle mancanti, con --missing).
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
+import { siteSource } from "./site-modules.mjs";
 
 const IDENTIFIER_CHAR = /[\w$.]/;
 
@@ -105,12 +106,11 @@ function skipString(source, start) {
 }
 
 export function appKeys() {
-  const source = ["app.js", "europe.js", "redditi.js", "regioni.js", "come-va.js"].map(file => readFileSync(new URL(`../public/${file}`, import.meta.url), "utf8")).join("\n");
-  return [...new Set(extractKeys(source))];
+  return [...new Set(extractKeys(siteSource()))];
 }
 
 // Etichette inferite dal portale in catalog.json (temi, tipi di contenuto, cadenze):
-// app.js le mostra tramite dataLabel(), quindi vanno tradotte come la copia.
+// il portale le mostra tramite dataLabel(), quindi vanno tradotte come la copia.
 export function catalogKeys() {
   const catalog = JSON.parse(readFileSync(new URL("../public/data/catalog.json", import.meta.url), "utf8"));
   const keys = new Set();

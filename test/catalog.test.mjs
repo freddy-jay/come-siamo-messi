@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { enrichCatalog, normalizeDataset } from "../scripts/sync-catalog.mjs";
+import { siteSource } from "../scripts/site-modules.mjs";
 
 const fixture = {
   id: "dataset-1",
@@ -77,7 +78,7 @@ test("il client non carica dati o asset da servizi esterni", async () => {
     // Il collegamento alla fonte ufficiale arriva dal componente condiviso (data-source).
     assert.match(html, /class="site-header" data-source="mef"/, `${page} deve dichiarare la fonte MEF`);
   }
-  const app = await readFile(new URL("../public/app.js", import.meta.url), "utf8");
+  const app = siteSource();
   assert.ok(app.includes("bdap-opendata.rgs.mef.gov.it"), "il componente deve linkare BDAP");
   assert.ok(app.includes("ec.europa.eu/eurostat"), "il componente deve linkare Eurostat");
 });

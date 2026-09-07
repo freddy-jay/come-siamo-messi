@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { siteSource } from "../scripts/site-modules.mjs";
 
 function closeEnough(left, right) {
   return Math.abs(left - right) <= Math.max(1, Math.abs(left) * 1e-8);
@@ -69,9 +70,9 @@ test("sanità, lavoro pubblico e fondi UE espongono serie coerenti", async () =>
 });
 
 test("l’interfaccia presenta una sola scena interattiva per tutte le domande", async () => {
-  const [html, app, register] = await Promise.all([
+  const app = siteSource();
+  const [html, register] = await Promise.all([
     readFile(new URL("../public/analisi.html", import.meta.url), "utf8"),
-    readFile(new URL("../public/app.js", import.meta.url), "utf8"),
     readFile(new URL("../analyses.md", import.meta.url), "utf8")
   ]);
   assert.match(html, /id="analysis-deck"/);
