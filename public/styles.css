@@ -507,14 +507,14 @@ a { color: inherit; }
 .bubble-columns > .bubble-group:first-child:not(:last-child) { padding-right: 30px; border-right: 1px dashed var(--line); }
 .bubble-group > p { margin: 0 0 18px; color: var(--muted); font-size: .68rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .bubble-field { width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px; }
-.data-bubble { --size: 150px; width: var(--size); height: var(--size); padding: 15px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 0; border-radius: 50%; color: var(--ink); background: #dce9d2; text-align: center; cursor: pointer; transition: transform .18s, box-shadow .18s; }
+.data-bubble { --size: 150px; width: var(--size); height: var(--size); padding: calc(var(--size) * .16); display: flex; flex-direction: column; align-items: center; justify-content: center; border: 0; border-radius: 50%; color: var(--ink); background: #dce9d2; text-align: center; cursor: pointer; transition: transform .18s, box-shadow .18s; }
 .data-bubble.down { background: #f2d9cf; }
 .data-bubble:hover, .data-bubble:focus, .data-bubble.selected { z-index: 2; outline: 0; transform: translateY(-7px) rotate(2deg); box-shadow: 0 15px 28px rgba(23,37,30,.14); }
 .data-bubble.up.selected { color: white; background: var(--green); }
 .data-bubble.down.selected { color: white; background: var(--italy-red); }
 /* L'importo non va spezzato: andando a capo lasciava il simbolo euro da solo su una riga. */
-.data-bubble b { font-family: var(--font-display); font-size: clamp(.95rem, 1.8vw, 1.4rem); letter-spacing: -.035em; line-height: 1; white-space: nowrap; }
-.data-bubble span { max-width: calc(var(--size) - 26px); margin-top: 6px; font-size: .74rem; font-weight: 700; line-height: 1.15; }
+.data-bubble b { max-width: 100%; font-family: var(--font-display); font-size: clamp(.9rem, calc(var(--size) * .13), 1.4rem); letter-spacing: -.035em; line-height: 1; white-space: nowrap; }
+.data-bubble span { max-width: 100%; margin-top: 6px; font-size: clamp(.62rem, calc(var(--size) * .066), .74rem); font-weight: 700; line-height: 1.15; }
 .stack-board { width: min(100%, 980px); }
 .stack-total { margin-bottom: 15px; display: flex; align-items: baseline; justify-content: space-between; gap: 15px; }
 .stack-total b { font-family: var(--font-display); font-size: clamp(2rem, 5vw, 4.5rem); letter-spacing: -.06em; line-height: 1; }
