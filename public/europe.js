@@ -1,4 +1,5 @@
-import { COUNTRIES, AGGREGATES, FUNCTIONS, observation, availableYears, historyYears, ranking, featuredCountries } from "./europe-model.js?v=125";
+// Il modello puro sta in europe-model.js; la versione (?v=) è quella con cui è stato caricato questo file.
+const { COUNTRIES, AGGREGATES, FUNCTIONS, observation, availableYears, historyYears, ranking, featuredCountries } = await import(`./europe-model.js${new URL(import.meta.url).search}`);
 
 const escape = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
 
@@ -32,6 +33,8 @@ export function mountEuropeComparison(root, snapshot, { t, locale }) {
   const format = (value, unit = state.unit) => Number.isFinite(value)
     ? new Intl.NumberFormat(locale, { minimumFractionDigits: unit === "perCapita" ? 0 : 1, maximumFractionDigits: unit === "perCapita" ? 0 : 1 }).format(value) + (unit === "perCapita" ? " €" : "%")
     : t`Non disponibile`;
+  // Sugli assi bastano i numeri interi: i decimali restano nelle etichette e nelle tabelle.
+  const formatAxis = value => new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(value) + (state.unit === "perCapita" ? " €" : "%");
   const gap = (a, b, unit = state.unit) => {
     if (!Number.isFinite(a) || !Number.isFinite(b)) return t`Non disponibile`;
     const decimals = unit === "perCapita" ? 0 : 1;
@@ -47,10 +50,10 @@ export function mountEuropeComparison(root, snapshot, { t, locale }) {
       <label>${escape(t`Misura`)}<select data-control="unit" aria-describedby="${escape(shareHelpId)}">${Object.entries(units).map(([id, name]) => option(id, name)).join("")}</select></label>
     </div>
 
-    <p class="europe-chart-hint" id="${escape(shareHelpId)}" data-share-help hidden></p>
     <p class="europe-announcement" role="status" data-announcement></p>
     <div data-output>
       <div class="europe-answer" data-answer aria-live="polite"></div>
+      <p class="europe-chart-hint" id="${escape(shareHelpId)}" data-share-help hidden></p>
       <div class="europe-visuals"><section class="europe-panel europe-ranking">
         <div class="europe-chart-heading"><h3 data-heading></h3><label class="europe-year-label"><span class="visually-hidden">${escape(t`Anno comune`)}</span><select data-control="year"></select></label></div>
         <p class="europe-chart-hint" data-ranking-note></p>
@@ -126,9 +129,10 @@ export function mountEuropeComparison(root, snapshot, { t, locale }) {
     const italy = data.find(row => row.geo === "IT"), aggregate = data.find(row => row.geo === state.aggregate);
     el("[data-heading]").textContent = t`Classifica`;
     el("[data-ranking-note]").textContent = !state.expanded && featured.at(-1)?.rank > 5 ? t`I primi 4 paesi e l’Italia, con la sua posizione reale.` : t`Dal valore più alto al più basso, non dal migliore al peggiore.`;
-    el("[data-answer]").innerHTML = `<div class="europe-result-main"><span>${escape(t`Italia`)} · ${escape(metricNames[state.metric])}</span><strong>${showCell(italy)}</strong><span>${escape(units[state.unit])}</span></div>
-      <div class="europe-result-context"><strong>${escape(italyRank ? t`${italyRank.rank}ª su ${ranks.rows.length}` : t`Non disponibile`)}</strong><span>${escape(t`Posizione fra i valori più alti`)}${italyRank?.tied ? ` · ${escape(t`a pari merito`)}` : ""}</span><p>${escape(t`Scarto Italia`)}: <b>${escape(gap(italy.value, aggregate.value))}</b> · ${escape(t`UE-27`)} ${escape(format(aggregate.value))}</p></div>
+    el("[data-answer]").innerHTML = `<div class="europe-result-main"><span>${escape(t`Italia`)} · ${escape(metricNames[state.metric])} · ${state.year}</span><strong>${showCell(italy)}</strong><span>${escape(units[state.unit])}</span></div>
+      <div class="europe-result-context"><strong>${escape(italyRank ? t`${italyRank.rank}ª su ${ranks.rows.length}` : t`Non disponibile`)}</strong><span>${escape(t`tra gli Stati UE con dati, dal valore più alto al più basso`)}${italyRank?.tied ? ` · ${escape(t`a pari merito`)}` : ""}</span><p>${escape(t`UE-27 nel complesso`)}: ${escape(format(aggregate.value))} · ${escape(t`Italia`)} <b>${escape(gap(italy.value, aggregate.value))}</b></p></div>
       <p class="europe-result-note">${escape(unitHelp)}${state.metric === "pensions" ? ` ${escape(t`Pensioni: regimi collettivi pubblici e privati (ESSPROS).`)}` : ""}</p>`;
+    renderLead(italy, italyRank, ranks, aggregate);
     el("[data-benchmark]").textContent = t`Riferimento UE-27: ${format(aggregate.value)}, Italia inclusa.`;
     el("[data-missing]").textContent = ranks.missing.length ? t`Dati non disponibili` + ": " + ranks.missing.map(label).join(", ") : "";
     el("[data-coverage]").textContent = ranks.rows.length < 27 ? t`${ranks.rows.length} paesi su 27 con dati nel ${state.year}. Aggregati esclusi dalla classifica.` : "";
@@ -154,12 +158,35 @@ export function mountEuropeComparison(root, snapshot, { t, locale }) {
       }]
     }, true);
     historyOption = { animation: false, color: historyGeos.map(historyColor), legend: { show: false }, grid: { left: 5, right: 12, top: 16, bottom: 24, containLabel: true }, tooltip: { ...tooltip, formatter: params => `${escape(params[0]?.axisValue ?? "")}<br>${tooltip.formatter(params)}` },
-      xAxis: { type: "category", data: historyYearsList }, yAxis: { type: "value", axisLabel: { formatter: value => format(value) } },
+      xAxis: { type: "category", data: historyYearsList }, yAxis: { type: "value", axisLabel: { formatter: value => formatAxis(value) } },
       series: historyGeos.map(geo => ({ type: "line", name: AGGREGATES.includes(geo) ? geo === "EA21" ? t`Area euro` : t`UE-27` : label(geo), connectNulls: false, symbol: "circle", symbolSize: 5, lineStyle: { width: geo === "IT" ? 3 : 2, type: AGGREGATES.includes(geo) ? "dashed" : "solid" }, data: historyYearsList.map(year => observation(snapshot, state.metric, state.unit, geo, year)) }))
     };
     history?.setOption(historyOption, true);
     for (const node of [el("[data-bars]"), el("[data-history]")]) node.setAttribute("aria-label", t`${metricNames[state.metric]} in ${units[state.unit]}. I valori sono disponibili nelle tabelle.`);
     charts.forEach(chart => chart.resize());
+  }
+
+  // La frase d'apertura della pagina Europa: la risposta con i numeri della selezione corrente,
+  // riscritta a ogni cambio di voce, misura o anno. Sulla pagina Debito non c'è.
+  function renderLead(italy, italyRank, ranks, aggregate) {
+    const lead = document.querySelector("[data-europe-lead]");
+    if (!lead || !Number.isFinite(italy.value)) return;
+    const name = metricNames[state.metric];
+    const subject = state.metric === "debt" ? t`il debito pubblico italiano`
+      : state.metric === "pensions" ? t`la spesa per le pensioni in Italia`
+      : state.metric === "TOTAL" ? t`la spesa pubblica italiana`
+      : t`la spesa pubblica italiana per ${name.toLocaleLowerCase(locale)}`;
+    const measure = state.unit === "gdp" ? t`vale il ${format(italy.value)} del PIL`
+      : state.unit === "spending" ? t`assorbe il ${format(italy.value)} della spesa pubblica`
+      : t`vale ${format(italy.value)} per abitante`;
+    const count = ranks.rows.length;
+    const first = ranks.rows[0] && ranks.rows[0].geo !== "IT" ? label(ranks.rows[0].geo) : "";
+    const position = !italyRank ? ""
+      : italyRank.rank === 1 ? t`il valore più alto tra i ${count} Stati UE con dati`
+      : italyRank.rank === 2 ? t`il secondo valore più alto tra i ${count} Stati UE (il più alto: ${first})`
+      : t`al ${italyRank.rank}° posto su ${count} Stati UE, dal valore più alto al più basso`;
+    const tied = italyRank?.tied ? ` (${t`a pari merito`})` : "";
+    lead.textContent = `${t`Nel ${state.year} ${subject} ${measure}: ${position}${tied}.`} ${t`UE-27 nel complesso: ${format(aggregate.value)}.`} ${t`Cambia voce e misura qui sotto: sanità, scuola, difesa, pensioni.`}`;
   }
 
   function renderMethod() {

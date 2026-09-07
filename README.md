@@ -80,6 +80,20 @@ La spesa COFOG usa la contabilità nazionale di tutte le amministrazioni pubblic
 
 Per il controllo browser opzionale, avvia il sito sulla porta 4174 e usa `node scripts/check-europe-browser.mjs` con Playwright disponibile. `EUROPE_ORIGIN` cambia l’indirizzo e `PLAYWRIGHT_MODULE` può indicare l’URL `file:///…/playwright/index.mjs` di un runtime locale. Non occorrono dipendenze aggiuntive in produzione.
 
+La pagina **Redditi** (`/redditi`, anche `/en/redditi`) mostra tutte le classi di reddito e le fasce d’età prima di qualsiasi input: una tabella a calore con nove fasce riassuntive (le 34 classi MEF originali su richiesta) e, sotto, un confronto facoltativo che colloca un reddito complessivo dichiarato nella distribuzione nazionale o nella fascia d’età scelta. Non converte RAL o netto e non interpola percentili dentro le classi: il risultato è un intervallo. La frase d’apertura riporta due fatti calcolati dallo snapshot (quota sotto i 20.000 euro, quota sopra i 50.000).
+
+Fonte: **MEF, Dipartimento delle Finanze** (`www1.finanze.gov.it`), dichiarazioni 2025 relative all’anno d’imposta 2024, aggiornamento 23 aprile 2026; è una fonte distinta da BDAP e dichiarata come tale nella pagina. Lo snapshot `public/data/income.json` conserva i conteggi non pubblicati come `null`; gli intervalli usano il residuo rispetto ai totali ufficiali per età, senza ricostruire le celle mancanti. Ogni colonna usa come denominatore i contribuenti della rispettiva età. Lo script accetta solo HTTPS sul dominio ufficiale.
+
+```sh
+npm run sync:income
+```
+
+Per passare a un nuovo anno va aggiornato esplicitamente `scripts/sync-income.mjs`, insieme ai riferimenti nelle pagine.
+
+## Navigazione e pagine nuove
+
+Le pagine vivono in un registro unico, `NAV_LINKS` in `public/app.js` (gruppo, etichetta, domanda, riga di presentazione). Da lì nascono il menu a gruppi dell’header (pulsanti «Lo Stato» e «Le famiglie» che aprono l’elenco delle pagine con la loro domanda; su telefono il pannello mostra tutti i gruppi aperti), la griglia «Le altre domande» in home e i controlli dei test. La lista completa dei file da toccare per una pagina nuova è in `AGENTS.md`; `npm test` segnala ogni dimenticanza, compresa la riga in `site-assets.json` senza cui la pagina risponde 404 su Vercel.
+
 ## Che cosa è fonte e che cosa è inferenza
 
 Provengono dal MEF: titolo, descrizione, tema, tag, data di modifica, frequenza, risorse, licenza e valori del conto. Sono inferenze dichiarate del portale: tipo di contenuto, cadenza, anni estratti dal testo e raggruppamenti visivi del diagramma. Queste ultime servono per orientarsi e non modificano i dati originali, che restano raggiungibili da ogni scheda.

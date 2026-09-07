@@ -114,3 +114,7 @@ Restano dati validi, ma non fanno più parte del set minimo di schede interattiv
 # Confronti europei
 
 La pagina `/europa` confronta debito e spesa per funzione COFOG in tutti i 27 Stati UE, con aggregati UE-27 e area euro a composizione fissa. Espone % PIL, quota ufficiale sulla spesa totale e euro nominali per abitante; classifica descrittiva, anni comuni, fonti e flag espliciti. Il confronto sul debito è integrato anche in `/debito-pubblico`. Fonti esclusivamente Eurostat: `gov_10dd_edpt1`, `gov_10a_exp`, `demo_gind`, `demo_pjan`. La metodologia è documentata in README.
+
+# Redditi dichiarati per età
+
+La pagina `/redditi` mostra la distribuzione dei redditi complessivi dichiarati (34 classi MEF per 5 fasce d’età, anno d’imposta 2024) e colloca un reddito inserito dal lettore come intervallo, senza interpolare dentro la classe. Fonte: MEF, Dipartimento delle Finanze, distinta da BDAP; celle non pubblicate conservate come `null`. Metodo e limiti nel README.

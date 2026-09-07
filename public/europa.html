@@ -22,9 +22,9 @@
     <title>Italia ed Europa: debito, spesa e classifiche · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/favicon.png">
-    <link rel="stylesheet" href="/styles.css?v=125">
-    <script defer src="/vendor/echarts.min.js?v=125"></script>
-    <script type="module" src="/app.js?v=125"></script>
+    <link rel="stylesheet" href="/styles.css?v=126">
+    <script defer src="/vendor/echarts.min.js?v=126"></script>
+    <script type="module" src="/app.js?v=126"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -42,11 +42,26 @@
         <a href="/debito-pubblico">Debito pubblico</a>
         <a href="/ricchezza">Ricchezza</a>
         <a href="/europa">Europa</a>
+        <a href="/redditi">Redditi</a>
         <a href="/en/europa" hreflang="en" lang="en">English</a>
       </nav>
     </header>
 
-    <main id="contenuto"><section class="analysis-section europe-page" id="europa"><div class="section-heading"><div><h1>Italia vs Europa</h1></div><p>Scegli cosa confrontare. Tutti i 27 Stati UE, solo dati Eurostat.</p></div><div id="europe-comparison" data-europe="all"><p>Caricamento dei dati ufficiali Eurostat…</p></div><noscript><p>Attiva JavaScript per esplorare i confronti. <a href="https://ec.europa.eu/eurostat/databrowser/">Eurostat</a></p></noscript></section></main>
+    <main id="contenuto">
+      <section class="analysis-section" id="europa">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow"><span></span> Eurostat · 27 Stati UE</p>
+            <h1>Come siamo messi<br>in Europa?</h1>
+          </div>
+          <!-- Testo di riserva: appena i dati arrivano, europe.js lo sostituisce con la risposta
+               per la voce, la misura e l'anno scelti, così l'attacco è un fatto e non una promessa. -->
+          <p data-europe-lead>Debito, sanità, scuola, pensioni: l’Italia a confronto con gli altri 26 Stati UE, con la stessa definizione e lo stesso anno per tutti. Solo dati Eurostat. Cambia voce e misura qui sotto.</p>
+        </div>
+        <div id="europe-comparison" data-europe="all"><p>Caricamento dei dati ufficiali Eurostat…</p></div>
+        <noscript><p>Attiva JavaScript per esplorare i confronti. <a href="https://ec.europa.eu/eurostat/databrowser/">Eurostat</a></p></noscript>
+      </section>
+    </main>
 
     <footer data-footer><p>Dati ufficiali: Eurostat, Commissione europea. Gli importi per abitante sono elaborazioni dichiarate del portale.</p>
       <nav class="footer-links" data-static-links>
