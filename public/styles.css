@@ -1194,3 +1194,15 @@ dialog h3 { margin-top: 30px; font-family: var(--font-display); }
   .come-va-chart.tall { height: 500px; }
   .come-va-card .europe-method { margin: 0 -20px; padding: 14px 20px; }
 }
+
+/* "Altre domande" in fondo a ogni pagina: le pagine dello stesso gruppo del menu, sopra
+   il footer. Una colonna sul telefono, tante colonne quante le domande sul desktop. */
+.related-questions { width: min(1320px, calc(100% - 64px)); margin: 0 auto; padding: 8px 0 56px; }
+.related-questions .eyebrow { margin-bottom: 14px; }
+.related-questions .next-grid { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.related-questions .next-grid h4 { margin-bottom: 0; }
+@media (max-width: 760px) {
+  .related-questions { width: calc(100% - 32px); padding: 0 0 40px; }
+  .related-questions .next-grid { grid-template-columns: 1fr; gap: 10px; }
+  .related-questions .next-grid a { padding: 16px 18px; }
+}

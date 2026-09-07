@@ -218,6 +218,25 @@ renderSiteHeader();
 renderHomeQuestions();
 renderSiteFooter();
 
+// In fondo a ogni pagina (home esclusa: ha già la griglia), sopra il footer, le altre
+// domande dello stesso gruppo del menu. Chi arriva da un link esterno non vede mai la
+// home: a fine lettura trova il passo successivo senza aprire il menu.
+function renderRelatedQuestions() {
+  const footer = document.querySelector("footer[data-footer]");
+  const path = pagePath();
+  if (!footer || path === "/") return;
+  const current = NAV_LINKS.find(link => link.href === path);
+  if (!current) return;
+  const group = NAV_GROUPS.find(item => item.id === current.group);
+  const others = NAV_LINKS.filter(link => link.group === current.group && link.href !== path);
+  if (!group || !others.length) return;
+  footer.insertAdjacentHTML("beforebegin", `<section class="related-questions" aria-label="${t`Altre domande`}">
+      <p class="eyebrow"><span></span> ${t`Altre domande`} · ${group.label}</p>
+      <div class="next-grid">${others.map(link => `<a href="${localHref(link.href)}"><span>${link.label}</span><h4>${link.question}</h4></a>`).join("")}</div>
+    </section>`);
+}
+renderRelatedQuestions();
+
 const elements = {
   navToggle: document.querySelector(".nav-toggle"),
   primaryNav: document.querySelector("#primary-nav"),

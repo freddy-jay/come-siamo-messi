@@ -1184,5 +1184,6 @@ export const EN = {
   "{0} punti in meno": "{0} points less",
   "invariata": "unchanged",
   "Con il {0} la pressione fiscale è passata da {1} nel {2} a {3} nel {4}: {5}.": "Under the {0} the tax burden went from {1} in {2} to {3} in {4}: {5}.",
-  "Nella UE-27, nello stesso periodo, da {0} a {1}.": "In the EU-27, over the same period, from {0} to {1}."
+  "Nella UE-27, nello stesso periodo, da {0} a {1}.": "In the EU-27, over the same period, from {0} to {1}.",
+  "Altre domande": "Other questions"
 };
