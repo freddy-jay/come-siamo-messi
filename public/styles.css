@@ -1751,13 +1751,18 @@ i.mix-financial { background: #4f9bb5; }
 }
 
 /* Tabella dei redditi: i due assi hanno un nome fuori dalla griglia, come in un grafico.
-   Prima nulla diceva che le colonne fossero fasce d'eta' e le righe fasce di reddito: chi
+   Prima nulla diceva che le colonne fossero fasce d’eta’ e le righe fasce di reddito: chi
    arrivava sulla tabella vedeva sei colonne di numeri senza sapere che cosa le distinguesse.
-   Il nome verticale usa writing-mode invece di una rotazione, cosi' occupa davvero la sua
-   colonna e resta allineato anche quando le fasce diventano trentaquattro. */
-.income-axes { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: ". x" "y table"; gap: 4px 6px; }
-.income-axis-x { grid-area: x; margin: 0; padding-bottom: 2px; color: var(--muted); font-size: .64rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; text-align: center; }
-.income-axis-y { grid-area: y; margin: 0; display: flex; align-items: center; justify-content: center; gap: 8px; writing-mode: vertical-rl; transform: rotate(180deg); color: var(--muted); font-size: .64rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
-.income-axis-y small { font-size: .62rem; font-weight: 700; letter-spacing: .04em; text-transform: none; }
+   I due nomi sono fasce piene, non scritte grigie in un angolo: devono leggersi prima dei
+   numeri, non dopo. Il nome verticale usa writing-mode invece di una rotazione, cosi’ occupa
+   davvero la sua colonna e resta allineato anche quando le fasce diventano trentaquattro. */
+.income-axes { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: ". x" "y table"; gap: 6px; }
+.income-axis-x, .income-axis-y { margin: 0; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 8px; background: var(--green); color: #fff; font-size: .72rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+.income-axis-x { grid-area: x; padding: 6px 10px; }
+.income-axis-y { grid-area: y; padding: 10px 6px; writing-mode: vertical-rl; transform: rotate(180deg); }
+.income-axis-y small { font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: none; opacity: .85; }
 .income-axes .income-table-scroll { grid-area: table; }
-.income-table .income-corner small { display: block; color: var(--muted); font-weight: 700; }
+@media (max-width: 480px) {
+  .income-axis-x, .income-axis-y { font-size: .66rem; letter-spacing: .1em; }
+  .income-axis-y { padding: 8px 4px; }
+}
