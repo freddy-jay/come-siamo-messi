@@ -12,7 +12,10 @@ const { AGGREGATES, ITALY_COLOR, AGGREGATE_COLOR, COUNTRY_PALETTE, assignCountry
 const escape = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
 // green e' il colore del sito: su /lavoro, dove altri paesi non ci sono, resta il colore degli
 // occupati. Dove ci sono altri paesi l'Italia usa ITALY_COLOR.
-const C = { green: "#164f36", red: "#b64b3e", blue: "#3f6fb5", eu: AGGREGATE_COLOR, axis: "#77847c", axisLine: "#cbd4ca", grid: "rgba(23,37,30,.09)", ink: "#17251e", dark: "#0b3524" };
+// pointer e' il grigio del cursore verticale del tooltip: prima era C.red, cioe' il rosso dei
+// disoccupati su /lavoro e il rosso di "evidenza" del resto del sito. Un cursore del colore di
+// una serie si scambia per la serie stessa.
+const C = { green: "#164f36", red: "#b64b3e", blue: "#3f6fb5", eu: AGGREGATE_COLOR, axis: "#77847c", axisLine: "#cbd4ca", grid: "rgba(23,37,30,.09)", ink: "#17251e", dark: "#0b3524", pointer: "rgba(23,37,30,.5)" };
 // I quattro colori dei paesi arrivano da europe-model.js: la palette locale che stava qui
 // duplicava le tinte e dava alla Germania un colore su /crescita e un altro su /europa.
 const COUNTRY_SLOTS = COUNTRY_PALETTE.length;
@@ -148,13 +151,22 @@ export function mountComeVa(root, snapshot, { t, locale }) {
       })) } : {})
     });
   };
-  const axes = () => ({
-    xAxis: { type: "time", axisLine: { lineStyle: { color: C.axisLine } }, axisTick: { show: false }, axisLabel: { color: C.axis, fontSize: 11, formatter: value => String(new Date(value).getUTCFullYear()), hideOverlap: true }, splitLine: { show: false } },
-    yAxis: { type: "value", scale: true, boundaryGap: ["4%", "30%"], axisLabel: { color: C.axis, fontSize: 11 }, splitLine: { lineStyle: { color: C.grid } } }
+  // topGap: lo spazio lasciato libero sopra la serie. Serve solo al pannello che porta i nomi
+  // dei governi; negli altri il trenta per cento di vuoto schiacciava la linea per niente.
+  // splitNumber: su schermo largo si chiedono piu' tacche sull'asse degli anni, altrimenti
+  // ECharts ne mette sei su trent'anni e il lettore deve contare a occhio.
+  const axes = ({ topGap = "30%", splitNumber = null } = {}) => ({
+    xAxis: { type: "time", ...(splitNumber ? { splitNumber } : {}), axisLine: { lineStyle: { color: C.axisLine } }, axisTick: { show: false }, axisLabel: { color: C.axis, fontSize: 11, formatter: value => String(new Date(value).getUTCFullYear()), hideOverlap: true }, splitLine: { show: false } },
+    yAxis: { type: "value", scale: true, boundaryGap: ["4%", topGap], axisLabel: { color: C.axis, fontSize: 11 }, splitLine: { lineStyle: { color: C.grid } } }
   });
-  const tooltipBase = { trigger: "axis", triggerOn: "mousemove|click", axisPointer: { type: "line", lineStyle: { color: C.red, width: 1 } }, backgroundColor: C.dark, borderWidth: 0, textStyle: { color: "#fff", fontSize: 12 }, confine: true };
-  const bindTap = (chart, onGovernment) => chart.getZr().on("click", event => {
-    const time = chart.convertFromPixel({ xAxisIndex: 0 }, event.offsetX);
+  const tooltipBase = { trigger: "axis", triggerOn: "mousemove|click", axisPointer: { type: "line", lineStyle: { color: C.pointer, width: 1 } }, backgroundColor: C.dark, borderWidth: 0, textStyle: { color: "#fff", fontSize: 12 }, confine: true };
+  // Con piu' pannelli il pixel toccato va convertito con l'asse del pannello che lo contiene:
+  // i tre riquadri non hanno lo stesso margine sinistro e convertire sempre con il primo
+  // sposta il confine di qualche pixel, accendendo il governo accanto a quello toccato.
+  const bindTap = (chart, onGovernment, grids = () => 1) => chart.getZr().on("click", event => {
+    let index = 0;
+    for (let i = 0; i < grids(); i += 1) if (chart.containPixel({ gridIndex: i }, [event.offsetX, event.offsetY])) { index = i; break; }
+    const time = chart.convertFromPixel({ xAxisIndex: index }, event.offsetX);
     const government = Number.isFinite(time) ? governmentAt(governments, time) : null;
     if (government) onGovernment(government.id);
   });
@@ -164,7 +176,9 @@ export function mountComeVa(root, snapshot, { t, locale }) {
   const initChart = node => window.echarts?.init(node, null, { renderer: "svg" });
 
   const shared = {
-    hint: `<div class="chart-toolbar"><p class="analysis-play-hint"><span aria-hidden="true">↔</span> ${t`Tocca una fascia per evidenziare quel governo`}</p></div>`,
+    // Niente freccia bidirezionale: nel resto del sito annuncia il trascinamento per confrontare
+    // due anni, qui il gesto e' un tocco secco su una fascia e la freccia prometteva altro.
+    hint: `<div class="chart-toolbar"><p class="analysis-play-hint">${t`Tocca (o clicca) una fascia per evidenziare quel governo`}</p></div>`,
     select: key => `<label class="come-va-select"><span>${t`Evidenzia un governo`}</span><select data-government="${key}"></select></label>`,
     method: (id, note) => `<details class="europe-method"><summary>${t`Fonte e metodo`}</summary>
       <p>${note}</p>
@@ -189,23 +203,24 @@ export function mountComeVa(root, snapshot, { t, locale }) {
     root.innerHTML = `<article class="analysis-card come-va-card" aria-labelledby="come-va-title">
       <p class="analysis-number">${t`Lavoro · dal 2009, ogni trimestre`}</p>
       <h2 id="come-va-title">${t`Quante persone lavorano, cercano lavoro o non lo cercano?`}</h2>
-      <div class="come-va-tools">
+      <div class="come-va-tools come-va-tools-start">
         <div class="view-switch" role="group" aria-label="${t`Come leggere le serie`}">
           <button type="button" class="active" data-view="levels" aria-pressed="true">${t`Quante persone`}</button>
           <button type="button" data-view="delta" aria-pressed="false">${t`Dall’inizio di ogni governo`}</button>
         </div>
         ${shared.select("lavoro")}
       </div>
-      <div class="analysis-card-value come-va-values values-3" data-values></div>
+      <p class="come-va-values-head" data-values-head></p>
+      <div class="analysis-card-value come-va-values values-3" data-values role="status" aria-live="polite"></div>
       ${shared.hint}
       <div class="analysis-echart come-va-chart tall" data-chart role="img" aria-label="${t`Occupati, disoccupati e inattivi in Italia, trimestre per trimestre, con i governi in carica`}"></div>
       <div class="come-va-legend">${MEASURES.map(([, name, color]) => `<span><i style="color:${color}"></i>${name}</span>`).join("")}</div>
-      <p class="come-va-note" data-note></p>
-      <details class="europe-history-details"><summary>${t`Leggi tutti i valori`}</summary><div class="europe-table-scroll" data-table></div></details>
+      <p class="come-va-note" data-note aria-live="polite"></p>
+      <details class="europe-history-details"><summary>${t`Leggi tutti i valori (${periods.length} trimestri, dal ${periods[0].year})`}</summary><div class="europe-table-scroll" data-table></div></details>
       <p class="analysis-boundary">${t`Occupati (15–64 anni) e disoccupati (15–74 anni) sono destagionalizzati: Eurostat toglie l’effetto delle stagioni. Gli inattivi (15–64 anni) no, perché la serie destagionalizzata non è pubblicata. Sono le serie trimestrali di Eurostat, non i dati mensili ISTAT citati dai giornali: i totali possono differire di qualche decina di migliaia.`}</p>
       ${shared.method(["employed", "unemployed", "inactive"], t`Fonte: Eurostat, indagine sulle forze di lavoro. Le variazioni “durante il governo” sono calcolate dal portale come differenza tra l’ultimo trimestre attribuito al governo e l’ultimo trimestre concluso prima del suo insediamento.`)}
     </article>`;
-    const chartNode = root.querySelector("[data-chart]"), select = root.querySelector("[data-government]"), values = root.querySelector("[data-values]"), note = root.querySelector("[data-note]"), table = root.querySelector("[data-table]");
+    const chartNode = root.querySelector("[data-chart]"), select = root.querySelector("[data-government]"), values = root.querySelector("[data-values]"), valuesHead = root.querySelector("[data-values-head]"), note = root.querySelector("[data-note]"), table = root.querySelector("[data-table]");
     select.innerHTML = governmentOptions(periods);
     select.value = highlight;
     const chart = initChart(chartNode);
@@ -224,17 +239,30 @@ export function mountComeVa(root, snapshot, { t, locale }) {
     };
     const render = () => {
       if (!chart) return;
+      // La classe "tall" e' l'altezza dei tre pannelli impilati: nella vista a pannello unico
+      // schiacciava diciassette anni in un riquadro piu' alto che largo. ECharts non si accorge
+      // del cambio di altezza da solo, va rimisurato prima di ridisegnare.
+      const wasTall = chartNode.classList.contains("tall");
+      chartNode.classList.toggle("tall", view === "levels");
+      if (wasTall !== (view === "levels")) chart.resize();
+      chartNode.setAttribute("aria-label", view === "levels"
+        ? t`Occupati, disoccupati e inattivi in Italia, trimestre per trimestre, con i governi in carica`
+        : t`Occupati, disoccupati e inattivi: persone in più o in meno rispetto all’ultimo trimestre prima dell’insediamento, governo per governo`);
       chart.clear();
-      const ax = axes();
       if (view === "levels") {
+        // Solo il primo pannello porta i nomi dei governi: agli altri due basta un margine
+        // normale sopra la serie. Il margine sinistro e' fisso e uguale per i tre riquadri,
+        // perche' containLabel lo adattava alla larghezza dell'etichetta ("4 mln" e' piu' corta
+        // di "25 mln") e disallineava di cinque pixel le fasce di uno stesso anno.
+        const ax = i => axes({ topGap: i === 0 ? "30%" : "10%" });
         chart.setOption({
           animation: false,
-          grid: MEASURES.map((_, i) => ({ left: 8, right: 16, top: `${6 + i * 32}%`, height: "21%", containLabel: true })),
-          title: MEASURES.map(([, name], i) => ({ text: name, left: 12, top: `${i * 32}%`, textStyle: { fontSize: 12, fontWeight: 700, color: C.ink, fontFamily: "Arial, Helvetica, sans-serif" } })),
+          grid: MEASURES.map((_, i) => ({ left: 54, right: 16, top: `${6 + i * 32}%`, height: "19%", containLabel: false })),
+          title: MEASURES.map(([, name], i) => ({ text: i === 2 ? t`Inattivi (non destagionalizzati)` : name, left: 12, top: `${i * 32}%`, textStyle: { fontSize: 12, fontWeight: 700, color: C.ink, fontFamily: "Arial, Helvetica, sans-serif" } })),
           tooltip: { ...tooltipBase, formatter: tooltip },
           axisPointer: { link: [{ xAxisIndex: "all" }] },
-          xAxis: MEASURES.map((_, i) => ({ ...ax.xAxis, gridIndex: i, min: xmin, max: xmax })),
-          yAxis: MEASURES.map((_, i) => ({ ...ax.yAxis, gridIndex: i, splitNumber: 3, axisLabel: { ...ax.yAxis.axisLabel, formatter: axisPeople } })),
+          xAxis: MEASURES.map((_, i) => ({ ...ax(i).xAxis, gridIndex: i, min: xmin, max: xmax })),
+          yAxis: MEASURES.map((_, i) => ({ ...ax(i).yAxis, gridIndex: i, splitNumber: 3, axisLabel: { ...ax(i).yAxis.axisLabel, formatter: axisPeople } })),
           series: MEASURES.map(([key, name, color], i) => ({
             id: `level-${key}`, name, type: "line", xAxisIndex: i, yAxisIndex: i, showSymbol: false,
             data: periods.map((period, index) => [period.mid, L[key][index]]), lineStyle: { color, width: 2.2 }, itemStyle: { color },
@@ -242,8 +270,9 @@ export function mountComeVa(root, snapshot, { t, locale }) {
           }))
         });
         MEASURES.forEach(([key], i) => relabel(chart, `level-${key}`, i, xmin, xmax, highlight, i === 0));
-        note.textContent = t`Tre scale diverse: ogni pannello si adatta ai propri numeri, così si vede il movimento, non il totale.`;
+        note.textContent = t`Tre scale diverse: ogni pannello si adatta ai propri numeri, così si vede il movimento e non il totale. Per lo stesso motivo le pendenze non si confrontano da un pannello all’altro.`;
       } else {
+        const ax = axes();
         const series = [];
         for (const government of governments) {
           const span = governmentSpan(governments, periods, government);
@@ -264,23 +293,61 @@ export function mountComeVa(root, snapshot, { t, locale }) {
           series
         });
         relabel(chart, series[0].id, 0, xmin, xmax, highlight, true);
-        note.textContent = t`Ogni governo riparte da zero: la linea dice quante persone in più o in meno rispetto all’ultimo trimestre prima dell’insediamento.`;
+        // Il colore qui e' identita' (verde occupati, rosso disoccupati, blu inattivi), non
+        // giudizio: sull'asse con lo zero al centro la direzione dice gia' "piu'" o "meno",
+        // e per disoccupati e inattivi scendere vuol dire meno persone in quella condizione.
+        note.textContent = t`Ogni governo riparte da zero: la linea dice quante persone in più o in meno rispetto all’ultimo trimestre prima dell’insediamento. Per disoccupati e inattivi una linea che scende vuol dire meno persone in quella condizione.`;
       }
       const government = governments.find(item => item.id === highlight), span = governmentSpan(governments, periods, government);
-      const when = span ? `${t`dal ${periodLabel(periods[span.base])} al ${periodLabel(periods[span.end])}`}${span.truncated ? ` · ${t`primo dato disponibile`}` : ""}` : "";
-      values.innerHTML = span ? MEASURES.map(([key, name]) => `<div><span>${name} · ${governmentName(government)}</span><b>${peopleDelta(L[key][span.end] - L[key][span.base])}</b><small>${when}</small></div>`).join("") : "";
+      const when = span ? t`dal ${periodLabel(periods[span.base])} al ${periodLabel(periods[span.end])}` : "";
+      // Il confine fonte/inferenza sta sopra i numeri, non dentro "Fonte e metodo": i livelli
+      // sono di Eurostat, l'attribuzione dei trimestri a un governo e le differenze le calcola
+      // il portale. La riga unica toglie anche il nome del governo e il periodo ripetuti tre
+      // volte dentro tessere larghe ottantasei pixel sul telefono.
+      valuesHead.textContent = span
+        ? `${t`Variazioni durante il ${governmentName(government)}, ${when}: le calcola il portale sui livelli di Eurostat.`}${span.truncated ? ` ${t`Il conteggio parte dal primo trimestre disponibile, non dall’insediamento.`}` : ""}`
+        : "";
+      // Accanto al numero assoluto la variazione in percentuale: +987 mila occupati e −804 mila
+      // disoccupati sembrano confrontabili, ma valgono +4,4% e −39,1% di due basi molto diverse.
+      // Le basi sono sempre positive, quindi la percentuale e' lecita.
+      values.innerHTML = span ? MEASURES.map(([key, name, color]) => {
+        const base = L[key][span.base], delta = L[key][span.end] - base;
+        return `<div><span><i style="color:${color}" aria-hidden="true"></i>${name}</span><b>${peopleDelta(delta)}</b><small>${base > 0 ? percentDelta(delta / base * 100) : ""}</small></div>`;
+      }).join("") : "";
       if (lead && span) {
         const delta = key => L[key][span.end] - L[key][span.base];
         const say = (value, more, less, same) => value > 0 ? more(people(value)) : value < 0 ? less(people(value)) : same;
         const range = t`dal ${periodLabel(periods[span.base])} al ${periodLabel(periods[span.end])}`;
         const employed = say(delta("employed"), n => t`${n} in più`, n => t`${n} in meno`, t`rimasti fermi`), unemployed = say(delta("unemployed"), n => t`${n} in più`, n => t`${n} in meno`, t`fermi`), inactive = say(delta("inactive"), n => t`${n} in più`, n => t`${n} in meno`, t`fermi`);
-        lead.textContent = `${t`Con il ${governmentName(government)}, ${range}, gli occupati sono ${employed}, i disoccupati ${unemployed} e gli inattivi ${inactive}.`} ${t`Tocca una fascia del grafico per leggere gli altri governi.`}`;
+        // L'invito a toccare sta nella pillola accanto al grafico: qui era la stessa frase
+        // ripetuta settecento pixel piu' in alto, dove il grafico non si vede nemmeno.
+        lead.textContent = t`Con il ${governmentName(government)}, ${range}, gli occupati sono ${employed}, i disoccupati ${unemployed} e gli inattivi ${inactive}.`;
       }
-      table.innerHTML = `<table class="europe-table"><caption>${t`Migliaia di persone, per trimestre`}</caption><thead><tr><th scope="col">${t`Trimestre`}</th><th scope="col">${t`Governo`}</th>${MEASURES.map(([, name]) => `<th scope="col">${name}</th>`).join("")}</tr></thead><tbody>${[...periods].map((period, index) => ({ period, index })).reverse().map(({ period, index }) => `<tr><th scope="row">${periodLabel(period)}</th><td>${escape(governmentFor(governments, period)?.name ?? "–")}</td>${MEASURES.map(([key]) => `<td>${whole.format(L[key][index])}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+      // La tabella segue la vista scelta: in "Dall'inizio di ogni governo" il grafico disegna
+      // differenze dal punto zero del governo e la tabella pubblicava comunque i livelli, cosi'
+      // i numeri della curva vivevano solo dentro il tooltip.
+      const spans = new Map(governments.map(item => [item.id, governmentSpan(governments, periods, item)]));
+      const rows = [...periods].map((period, index) => ({ period, index })).reverse().map(({ period, index }) => {
+        const government = governmentFor(governments, period), span = spans.get(government?.id);
+        const cells = MEASURES.map(([key]) => {
+          if (view === "levels") return whole.format(L[key][index]);
+          if (!span) return "–";
+          const delta = L[key][index] - L[key][span.base];
+          return delta === 0 ? "0" : `${sign(delta)}${whole.format(Math.abs(delta))}`;
+        });
+        return `<tr class="${government && government.id === highlight ? "is-highlight" : ""}"><th scope="row">${periodLabel(period)}</th><td>${escape(government?.name ?? "–")}</td>${cells.map(cell => `<td>${cell}</td>`).join("")}</tr>`;
+      }).join("");
+      // L'unita' sta nelle intestazioni e non solo nella didascalia: dopo dieci righe di
+      // scorrimento la didascalia e' fuori schermo e "1250" si legge come milleduecentocinquanta
+      // persone invece che come un milione e duecentocinquantamila.
+      const caption = view === "levels"
+        ? t`Migliaia di persone, per trimestre. Il governo di ogni trimestre è un’attribuzione del portale.`
+        : t`Persone in più o in meno rispetto all’ultimo trimestre prima dell’insediamento del governo di quel trimestre, in migliaia. Attribuzione e differenze sono calcoli del portale.`;
+      table.innerHTML = `<table class="europe-table"><caption>${caption}</caption><thead><tr><th scope="col">${t`Trimestre`}</th><th scope="col">${t`Governo`}</th>${MEASURES.map(([, name]) => `<th scope="col">${name}<small>${t`migliaia`}</small></th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>`;
     };
     const setGovernment = id => { highlight = id; select.value = id; render(); };
     select.addEventListener("change", () => setGovernment(select.value));
-    if (chart) bindTap(chart, setGovernment);
+    if (chart) bindTap(chart, setGovernment, () => view === "levels" ? MEASURES.length : 1);
     root.querySelectorAll("[data-view]").forEach(button => button.addEventListener("click", () => {
       view = button.dataset.view;
       root.querySelectorAll("[data-view]").forEach(item => { const on = item === button; item.classList.toggle("active", on); item.setAttribute("aria-pressed", String(on)); });
@@ -293,7 +360,7 @@ export function mountComeVa(root, snapshot, { t, locale }) {
   // ============================================================================================
   // Crescita e pressione fiscale: Italia in evidenza, gli altri paesi si aggiungono e si tolgono
   // ============================================================================================
-  const europeCard = ({ block, periods, annual, title, number, chartLabel, format, axisFormat, boundary, methodNote, datasets, valuesFor, leadFor, tableCaption }) => {
+  const europeCard = ({ block, periods, annual, title, number, chartLabel, format, axisFormat, boundary, methodNote, datasets, valuesFor, leadFor, tableCaption, baseline = null }) => {
     const series = block.series;
     const xmin = periods[0].start, xmax = periods.at(-1).end + (annual ? 120 : 45) * DAY;
     let highlight = current.id, geos = ["IT", "EU27_2020", "DE", "FR", "ES"];
@@ -313,16 +380,17 @@ export function mountComeVa(root, snapshot, { t, locale }) {
       <p class="analysis-number">${number}</p>
       <h2 id="come-va-title">${title}</h2>
       <div class="come-va-tools"><p class="come-va-note">${chartLabel}</p>${shared.select("paesi")}</div>
-      <div class="analysis-card-value come-va-values values-2" data-values></div>
+      <p class="come-va-values-head" data-values-head></p>
+      <div class="analysis-card-value come-va-values values-2" data-values role="status" aria-live="polite"></div>
       <div class="europe-history-legend" data-legend></div>
       ${shared.hint}
       <div class="analysis-echart come-va-chart" data-chart role="img" aria-label="${escape(title)}"></div>
       <details class="europe-country-picker"><summary>${t`Aggiungi o rimuovi paesi`}</summary><p class="come-va-note" data-picker-note hidden></p><fieldset data-picker><legend class="visually-hidden">${t`Paesi nella serie storica`}</legend>${[...AGGREGATES, ...countries].map(geo => `<label><input type="checkbox" data-geo="${geo}" ${geos.includes(geo) ? "checked" : ""}>${escape(geoLabel(geo))}</label>`).join("")}</fieldset></details>
-      <details class="europe-history-details"><summary>${t`Leggi tutti i valori`}</summary><div class="europe-table-scroll" data-table></div></details>
+      <details class="europe-history-details"><summary>${annual ? t`Leggi tutti i valori (${periods.length} anni, dal ${periods[0].year})` : t`Leggi tutti i valori (${periods.length} trimestri, dal ${periods[0].year})`}</summary><div class="europe-table-scroll" data-table></div></details>
       <p class="analysis-boundary">${boundary}</p>
       ${shared.method(datasets, methodNote)}
     </article>`;
-    const chartNode = root.querySelector("[data-chart]"), select = root.querySelector("[data-government]"), values = root.querySelector("[data-values]"), legend = root.querySelector("[data-legend]"), picker = root.querySelector("[data-picker]"), pickerNote = root.querySelector("[data-picker-note]"), table = root.querySelector("[data-table]");
+    const chartNode = root.querySelector("[data-chart]"), select = root.querySelector("[data-government]"), values = root.querySelector("[data-values]"), valuesHead = root.querySelector("[data-values-head]"), legend = root.querySelector("[data-legend]"), picker = root.querySelector("[data-picker]"), pickerNote = root.querySelector("[data-picker-note]"), table = root.querySelector("[data-table]");
     select.innerHTML = governmentOptions(periods);
     select.value = highlight;
     const chart = initChart(chartNode);
@@ -348,7 +416,13 @@ export function mountComeVa(root, snapshot, { t, locale }) {
       });
       if (chart) {
         chart.clear();
-        const ax = axes();
+        // Su schermo largo l'asse degli anni chiedeva sei tacche su trent'anni: hideOverlap
+        // toglie comunque quelle che si sovrappongono, quindi chiederne di piu' non rischia.
+        const wide = chartNode.clientWidth >= 700;
+        const ax = axes({ splitNumber: wide ? 11 : null });
+        // La riga orizzontale sul valore di riferimento (indice 2015 = 100): senza, il numero
+        // che tutto il grafico usa come metro e' una linea di griglia uguale alle altre.
+        const marks = markLine(xmin, xmax);
         chart.setOption({
           animation: false, grid: { left: 8, right: 16, top: 30, bottom: 6, containLabel: true },
           tooltip: { ...tooltipBase, formatter: tooltip },
@@ -360,7 +434,7 @@ export function mountComeVa(root, snapshot, { t, locale }) {
           // leggibili sotto l'azzurro invece di sparirci dentro. I marcatori (solo sulle serie
           // annuali) sono 6 contro 4, piu' piccoli dei 7 e 5 di /europa perche' qui i punti sono
           // trenta anni invece di venticinque e a 390 px si toccherebbero.
-          series: [{ id: "_bands", type: "line", data: [], silent: true, markArea: markArea(xmin, xmax, highlight), markLine: markLine(xmin, xmax) }, ...visible().map(geo => ({
+          series: [{ id: "_bands", type: "line", data: [], silent: true, markArea: markArea(xmin, xmax, highlight), markLine: baseline ? { ...marks, data: [...marks.data, { yAxis: baseline.value, lineStyle: { color: "rgba(23,37,30,.4)" }, label: { show: wide, position: "insideEndTop", distance: 4, formatter: baseline.label, color: C.eu, fontSize: 11, fontWeight: 700 } }] } : marks }, ...visible().map(geo => ({
             id: geo, name: geoLabel(geo), type: "line", z: geo === "IT" ? 6 : 3, showSymbol: annual, symbol: "circle", symbolSize: geo === "IT" ? 6 : 4, connectNulls: false, emphasis: { disabled: true },
             data: periods.map((period, index) => [period.mid, series[geo][index]]),
             lineStyle: { color: colorOf(geo), width: geo === "IT" ? 4 : 1.75, type: geo === "EA21" ? "dotted" : AGGREGATES.includes(geo) ? "dashed" : "solid" }, itemStyle: { color: colorOf(geo) }
@@ -373,9 +447,22 @@ export function mountComeVa(root, snapshot, { t, locale }) {
       // grigio quella della UE-27. Senza, il numero dell'Italia restava verde (il verde del sito,
       // che qui non e' il colore dell'Italia) e non si legava piu' alla linea del grafico.
       // Il verde di .come-va-values b in styles.css resta per /lavoro, che non ha altri paesi.
-      values.innerHTML = span ? valuesFor(government, span, colorOf) : "";
+      // shown dice se la linea di quel paese e' davvero nel grafico: le tessere parlano di
+      // Italia e UE-27 anche quando la pastiglia della legenda le ha spente, e senza avviso
+      // restava a schermo un numero senza la linea corrispondente.
+      const shown = geo => geos.includes(geo) && !hidden.has(geo);
+      const tiles = span ? valuesFor(government, span, colorOf, shown) : { head: "", html: "" };
+      valuesHead.textContent = tiles.head;
+      values.innerHTML = tiles.html;
       if (lead && span) lead.textContent = leadFor(government, span);
-      table.innerHTML = `<table class="europe-table"><caption>${tableCaption}</caption><thead><tr><th scope="col">${annual ? t`Anno` : t`Trimestre`}</th><th scope="col">${t`Governo`}</th>${geos.map(geo => `<th scope="col">${escape(geoLabel(geo))}</th>`).join("")}</tr></thead><tbody>${[...periods].map((period, index) => ({ period, index })).reverse().map(({ period, index }) => `<tr><th scope="row">${periodLabel(period)}</th><td>${escape(governmentFor(governments, period)?.name ?? "–")}</td>${geos.map(geo => `<td class="${geo === "IT" ? "is-italy" : ""}">${series[geo][index] == null ? t`n.d.` : format(series[geo][index])}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+      // Le righe del governo evidenziato sono marcate anche in tabella: e' il governo che
+      // comanda tendina, fascia lime e tessere, e cercarlo a mano fra decine di righe era
+      // l'unico pezzo della scheda che non teneva la promessa "governo per governo".
+      const rows = [...periods].map((period, index) => ({ period, index })).reverse().map(({ period, index }) => {
+        const rowGovernment = governmentFor(governments, period);
+        return `<tr class="${rowGovernment && rowGovernment.id === highlight ? "is-highlight" : ""}"><th scope="row">${periodLabel(period)}</th><td>${escape(rowGovernment?.name ?? "–")}</td>${geos.map(geo => `<td class="${geo === "IT" ? "is-italy" : ""}">${series[geo][index] == null ? t`n.d.` : format(series[geo][index])}</td>`).join("")}</tr>`;
+      }).join("");
+      table.innerHTML = `<table class="europe-table"><caption>${tableCaption} ${t`Il governo di ogni periodo è un’attribuzione del portale.`}</caption><thead><tr><th scope="col">${annual ? t`Anno` : t`Trimestre`}</th><th scope="col">${t`Governo`}</th>${geos.map(geo => `<th scope="col" class="${geo === "IT" ? "is-italy" : ""}">${escape(geoLabel(geo))}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>`;
     };
     const setGovernment = id => { highlight = id; select.value = id; render(); };
     select.addEventListener("change", () => setGovernment(select.value));
@@ -401,14 +488,34 @@ export function mountComeVa(root, snapshot, { t, locale }) {
     const grewF = value => value > 0 ? t`è cresciuta ${ofArticle(value)}${percent(Math.abs(value))}` : value < 0 ? t`è calata ${ofArticle(value)}${percent(Math.abs(value))}` : t`è rimasta ferma`;
     europeCard({
       block: G, periods, annual: false, datasets: ["gdp"],
-      number: t`Crescita · dal 2000, ogni trimestre`, title: t`Il PIL italiano cresce come quello europeo?`,
-      chartLabel: t`PIL a prezzi costanti, indice: 2015 = 100. Sopra 100 l’economia è più grande che nel 2015.`,
-      format: value => new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(value), axisFormat: value => String(value),
-      boundary: t`Il PIL (prodotto interno lordo: il valore di tutto ciò che un paese produce in un anno) è a prezzi costanti, cioè senza l’effetto dell’inflazione, e destagionalizzato. L’indice è quello pubblicato da Eurostat, con il 2015 fissato a 100.`,
+      number: t`Crescita · dal 2000, ogni trimestre`, title: t`L’Italia cresce meno degli altri?`,
+      // La glossa del PIL sta al primo incontro, sotto il titolo: prima compariva quattro volte
+      // prima di essere spiegata, e la spiegazione stava seicento pixel piu' in basso.
+      chartLabel: t`Il PIL (prodotto interno lordo: il valore di tutto ciò che un paese produce in un anno) è a prezzi costanti, cioè senza l’effetto dell’inflazione. Indice: 2015 = 100, sopra 100 l’economia è più grande che nel 2015.`,
+      // Un decimale sempre: senza il minimo la stessa colonna alternava "102" e "102,2" e le
+      // unita' finivano incolonnate sotto i decimi.
+      format: value => new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value), axisFormat: value => String(value),
+      baseline: { value: 100, label: t`2015 = 100` },
+      boundary: t`L’indice del PIL è quello pubblicato da Eurostat, a prezzi costanti e destagionalizzato, con il 2015 fissato a 100. La cronologia dei governi del portale parte da giugno 2001: i periodi precedenti restano senza fascia e, in tabella, senza governo.`,
       methodNote: t`Fonte: Eurostat, conti nazionali trimestrali. La percentuale accanto al governo è calcolata dal portale tra l’ultimo trimestre concluso prima dell’insediamento e l’ultimo trimestre attribuito al governo.`,
-      tableCaption: t`PIL a prezzi costanti, indice 2015 = 100`,
-      valuesFor: (government, span, colorOf) => ["IT", "EU27_2020"].map(geo => { const item = change(geo, span); return item ? `<div><span>${escape(geoLabel(geo))} · ${governmentName(government)}</span><b style="color:${colorOf(geo)}">${percentDelta(item.value)}</b><small>${t`PIL reale dal ${periodLabel(periods[span.base])} al ${periodLabel(periods[item.end])}`}</small></div>` : ""; }).join(""),
-      leadFor: (government, span) => { const it = change("IT", span), eu = change("EU27_2020", span); if (!it) return ""; const range = t`dal ${periodLabel(periods[span.base])} al ${periodLabel(periods[it.end])}`; const italy = grew(it.value); const europe = eu ? t`; la media UE-27 ${grewF(eu.value)}` : ""; const sentence = t`${range}, con il ${governmentName(government)}, il PIL italiano ${italy}${europe}.`; return `${sentence.charAt(0).toLocaleUpperCase(locale)}${sentence.slice(1)} ${t`Tocca una fascia del grafico per leggere gli altri governi.`}`; }
+      tableCaption: t`PIL a prezzi costanti, indice 2015 = 100.`,
+      valuesFor: (government, span, colorOf, shown) => {
+        const items = ["IT", "EU27_2020"].map(geo => [geo, change(geo, span)]).filter(([, item]) => item);
+        if (!items.length) return { head: "", html: "" };
+        // Il periodo va sotto ogni tessera solo quando i due finiscono in trimestri diversi:
+        // stamparlo due volte identico era la ripetizione segnalata, ometterlo quando differisce
+        // farebbe passare per stesso periodo un confronto sbilanciato.
+        const same = items.every(([, item]) => item.end === items[0][1].end);
+        const range = end => t`dal ${periodLabel(periods[span.base])} al ${periodLabel(periods[end])}`;
+        const head = same
+          ? t`Variazione del PIL durante il ${governmentName(government)}, ${range(items[0][1].end)}: la calcola il portale sull’indice di Eurostat.`
+          : t`Variazione del PIL durante il ${governmentName(government)}: la calcola il portale sull’indice di Eurostat.`;
+        return { head, html: items.map(([geo, item]) => {
+          const notes = [same ? "" : range(item.end), shown(geo) ? "" : t`linea spenta nel grafico`].filter(Boolean);
+          return `<div><span>${escape(geoLabel(geo))}</span><b style="color:${colorOf(geo)}">${percentDelta(item.value)}</b><small>${notes.join(" · ")}</small></div>`;
+        }).join("") };
+      },
+      leadFor: (government, span) => { const it = change("IT", span), eu = change("EU27_2020", span); if (!it) return ""; const range = t`dal ${periodLabel(periods[span.base])} al ${periodLabel(periods[it.end])}`; const italy = grew(it.value); const europe = eu ? t`; la media UE-27 ${grewF(eu.value)}` : ""; const sentence = t`${range}, con il ${governmentName(government)}, il PIL italiano ${italy}${europe}.`; return `${sentence.charAt(0).toLocaleUpperCase(locale)}${sentence.slice(1)}`; }
     });
   }
 
@@ -418,24 +525,34 @@ export function mountComeVa(root, snapshot, { t, locale }) {
     europeCard({
       block: T, periods, annual: true, datasets: ["taxes"],
       number: t`Tasse · dal 1995, ogni anno`, title: t`Quanto pesano tasse e contributi sul PIL?`,
-      chartLabel: t`Pressione fiscale: tutte le tasse e i contributi sociali incassati, divisi per il PIL dell’anno.`,
+      chartLabel: t`Pressione fiscale: tutte le tasse e i contributi sociali incassati, divisi per il PIL (prodotto interno lordo: il valore di tutto ciò che il paese produce in un anno).`,
       format: percent, axisFormat: value => `${value}%`,
-      boundary: t`È la pressione fiscale come la calcola Eurostat per tutti i paesi con le stesse regole; il dato ISTAT usato nei documenti del governo italiano può differire di qualche decimale. Prima del giugno 2001 la cronologia del portale non copre i governi.`,
+      boundary: t`È la pressione fiscale come la calcola Eurostat per tutti i paesi con le stesse regole; il dato ISTAT usato nei documenti del governo italiano può differire di qualche decimale. La cronologia dei governi del portale parte da giugno 2001: i periodi precedenti restano senza fascia e, in tabella, senza governo.`,
       methodNote: t`Fonte: Eurostat, entrate fiscali e contributive delle amministrazioni pubbliche. I due valori accanto al governo sono l’ultimo anno concluso prima dell’insediamento e l’ultimo anno attribuito al governo.`,
-      tableCaption: t`Pressione fiscale, % del PIL`,
-      valuesFor: (government, span, colorOf) => {
-        const it = between("IT", span), eu = between("EU27_2020", span);
-        if (!it) return "";
-        const diff = it.to - it.from;
-        return `<div><span>${escape(geoLabel("IT"))} · ${governmentName(government)}</span><b style="color:${colorOf("IT")}">${t`da ${percent(it.from)} a ${percent(it.to)}`}</b><small>${t`${sign(diff)}${one.format(Math.abs(diff))} punti dal ${periods[span.base].year} al ${periods[it.end].year}`}</small></div>` +
-          (eu ? `<div><span>${escape(geoLabel("EU27_2020"))} · ${t`stesso periodo`}</span><b style="color:${colorOf("EU27_2020")}">${t`da ${percent(eu.from)} a ${percent(eu.to)}`}</b><small>${periods[span.base].year} – ${periods[eu.end].year}</small></div>` : "");
+      tableCaption: t`Pressione fiscale, % del PIL.`,
+      // Ogni tessera porta i propri anni. L'etichetta "stesso periodo" era falsa: l'Italia
+      // arriva al 2025, la UE-27 si ferma al 2024, e l'anno in piu' raddoppiava il divario.
+      // Il numero grande e' la differenza in punti, non piu' la frase "da 41,7% a 43,1%", che
+      // a 390 px andava a capo dentro la percentuale.
+      valuesFor: (government, span, colorOf, shown) => {
+        const items = ["IT", "EU27_2020"].map(geo => [geo, between(geo, span)]).filter(([, item]) => item);
+        if (!items.length) return { head: "", html: "" };
+        return {
+          head: t`Pressione fiscale durante il ${governmentName(government)}: i livelli sono di Eurostat, l’attribuzione degli anni al governo e la differenza in punti le calcola il portale.`,
+          html: items.map(([geo, item]) => {
+            const diff = item.to - item.from;
+            const move = diff === 0 ? t`invariata` : t`${sign(diff)}${one.format(Math.abs(diff))} punti`;
+            const notes = [t`da ${percent(item.from)} nel ${periods[span.base].year} a ${percent(item.to)} nel ${periods[item.end].year}`, shown(geo) ? "" : t`linea spenta nel grafico`].filter(Boolean);
+            return `<div><span>${escape(geoLabel(geo))}</span><b style="color:${colorOf(geo)}">${move}</b><small>${notes.join(" · ")}</small></div>`;
+          }).join("")
+        };
       },
       leadFor: (government, span) => {
         const it = between("IT", span), eu = between("EU27_2020", span);
         if (!it) return "";
         const diff = it.to - it.from;
         const move = diff > 0 ? t`${one.format(Math.abs(diff))} punti in più` : diff < 0 ? t`${one.format(Math.abs(diff))} punti in meno` : t`invariata`;
-        return `${t`Con il ${governmentName(government)} la pressione fiscale è passata da ${percent(it.from)} nel ${periods[span.base].year} a ${percent(it.to)} nel ${periods[it.end].year}: ${move}.`}${eu ? ` ${t`Nella UE-27, nello stesso periodo, da ${percent(eu.from)} a ${percent(eu.to)}.`}` : ""} ${t`Tocca una fascia del grafico per leggere gli altri governi.`}`;
+        return `${t`Con il ${governmentName(government)} la pressione fiscale è passata da ${percent(it.from)} nel ${periods[span.base].year} a ${percent(it.to)} nel ${periods[it.end].year}: ${move}.`}${eu ? ` ${t`Nella UE-27 è passata da ${percent(eu.from)} nel ${periods[span.base].year} a ${percent(eu.to)} nel ${periods[eu.end].year}.`}` : ""}`;
       }
     });
   }
