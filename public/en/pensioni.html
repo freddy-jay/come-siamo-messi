@@ -53,7 +53,7 @@
         <div class="section-heading">
           <div>
             <p class="eyebrow"><span></span> One topic, four questions</p>
-            <h2>Pensions:<br>spending, funding, people.</h2>
+            <h1>Pensions:<br>spending, funding, people.</h1>
           </div>
           <p>The State budget shows only part of pension spending. Here we use Eurostat data (transmitted by Italy via ISTAT) to look at the whole system: how much it costs, who pays for it, who receives a pension, and how many people are approaching retirement age.</p>
         </div>
@@ -70,15 +70,16 @@
         <div class="analysis-pair">
           <article class="analysis-card" aria-labelledby="pension-title">
             <p class="analysis-number">Pension policy</p>
-            <h3 id="pension-title">How much do pensions weigh on the State budget?</h3>
-            <div class="analysis-card-value" id="pension-value"></div>
+            <h3 id="pension-title">How much do pensions cost in the State budget?</h3>
+            <div class="analysis-card-value" id="pension-value" aria-busy="true"><div class="value-skeleton"></div><div class="value-skeleton"></div></div>
             <div class="chart-toolbar">
               <p class="analysis-play-hint"><span aria-hidden="true">↔</span> Tap a year to select it · drag from one year to another to compare them</p>
               <div class="chart-units" id="pension-units"></div>
             </div>
-            <div id="pension-chart" class="analysis-play-chart analysis-echart" role="img" aria-label="Pension policy spending over time"></div>
+            <div id="pension-chart" class="analysis-play-chart analysis-echart is-loading" role="img" aria-label="Pension policy spending over time" aria-busy="true"></div>
             <p class="visually-hidden" id="pension-summary"></p>
-            <p class="analysis-boundary">This chart measures only the “Pension policy” line item in the State budget, not the cost of the whole pension system: for that, see the cards below.</p>
+            <p class="analysis-card-source" id="pension-source">Source: BDAP, State budget, mission 025 “Politiche previdenziali”.</p>
+            <p class="analysis-boundary" id="pension-story">This chart measures only the “Pension policy” line item in the State budget, not the cost of the whole pension system: for that, see the cards below.</p>
           </article>
         </div>
 
@@ -90,10 +91,10 @@
             </div>
             <p>Choose a question: the chart and the numbers below change to answer it.</p>
           </div>
-          <div class="question-deck" id="pensions-deck" role="tablist" aria-label="Questions about pensions"></div>
-          <article class="analysis-playground" id="pensions-playground" aria-live="polite">
+          <div class="question-deck" id="pensions-deck" role="tablist" aria-label="Questions about pensions" aria-busy="true"></div>
+          <article class="analysis-playground" id="pensions-playground" aria-live="polite" aria-busy="true">
             <header class="playground-head">
-              <div><p class="analysis-number" id="pensions-playground-number"></p><h3 id="pensions-playground-title"></h3><p id="pensions-playground-lead"></p></div>
+              <div><p class="analysis-number" id="pensions-playground-number">Interactive analysis</p><h3 id="pensions-playground-title">How much does Italy spend on pensions?</h3><p id="pensions-playground-lead">The total pension spending recorded by Eurostat, not just the share shown in the State budget.</p></div>
               <div class="playground-controls" id="pensions-playground-controls"></div>
             </header>
             <div class="playground-stage" id="pensions-playground-stage"></div>

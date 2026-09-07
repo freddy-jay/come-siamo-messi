@@ -291,6 +291,8 @@ const elements = {
   interestUnits: document.querySelector("#interest-units"),
   pensionChart: document.querySelector("#pension-chart"),
   pensionSummary: document.querySelector("#pension-summary"),
+  pensionStory: document.querySelector("#pension-story"),
+  pensionSource: document.querySelector("#pension-source"),
   interestValue: document.querySelector("#interest-value"),
   interestStory: document.querySelector("#interest-story"),
   interestChart: document.querySelector("#interest-chart"),
@@ -1849,14 +1851,27 @@ function renderPensionAnalysis(row) {
   // un'altra cosa, cioè se sta prendendo più o meno posto nel bilancio.
   const view = unitView("pension", "finalSpending");
   mountUnitSwitch(elements.pensionUnits, { key: "pension", baseId: "finalSpending", onChange: renderPensionMissionCard });
+  // "+78,7% dal 2008" in euro come pubblicati dice più del doppio della crescita reale
+  // (+32,6%). Il pannello del confronto trascinato lo sa già dire, ma solo a chi scopre il
+  // gesto: qui la riga piccola lo dice a tutti, con la stessa formula.
+  const realChangeNote = (() => {
+    if (state.valueMode === "real") return t`già in euro di oggi, corretti per l’inflazione`;
+    if (!firstRow || !Number.isFinite(firstValue) || !Number.isFinite(value)) return "";
+    const factorNow = realFactor(row.year);
+    const factorThen = realFactor(firstRow.year);
+    if (!Number.isFinite(factorNow) || !Number.isFinite(factorThen)) return "";
+    const realDelta = value * factorNow - firstValue * factorThen;
+    const realPercent = changePercent(value * factorNow, firstValue * factorThen);
+    return t`euro come pubblicati: in euro di oggi sono ${escapeHtml(formatBillions(realDelta, { signed: true }))} (${escapeHtml(formatPercent(realPercent))})`;
+  })();
   elements.pensionValue.innerHTML = view.isShare
     ? `
-    <div><span>${t`${row.year}, bilancio dello Stato`}</span><b>${escapeHtml(view.formatValue(share))}</b><small>${t`delle spese finali · ${escapeHtml(formatBillions(value))}`}</small></div>
+    <div><span>${t`${row.year}, stanziato nel bilancio dello Stato`}</span><b>${escapeHtml(view.formatValue(share))}</b><small>${t`delle spese finali autorizzate · ${escapeHtml(formatBillions(value))}`}</small></div>
     <div><span>${t`Dal ${firstRow?.year ?? t`n.d.`}`}</span><b>${Number.isFinite(shareDelta) ? escapeHtml(t`${shareDelta > 0 ? "+" : ""}${decimalFormatter.format(shareDelta)} punti`) : t`n.d.`}</b><small>${Number.isFinite(firstShare) ? t`dal ${escapeHtml(view.formatValue(firstShare))} di allora` : t`serie non disponibile`}</small></div>
   `
     : `
-    <div><span>${t`${row.year}, bilancio dello Stato`}</span><b>${escapeHtml(formatBillions(value))}</b><small>${t`${escapeHtml(decimalFormatter.format(share))}% delle spese finali`}</small></div>
-    <div><span>${t`Dal ${firstRow?.year ?? t`n.d.`}`}</span><b>${Number.isFinite(longDelta) ? escapeHtml(formatBillions(longDelta, { signed: true })) : t`n.d.`}</b><small>${Number.isFinite(firstValue) ? escapeHtml(formatPercent(changePercent(value, firstValue))) : t`serie non disponibile`}</small></div>
+    <div><span>${t`${row.year}, stanziato nel bilancio dello Stato`}</span><b>${escapeHtml(formatBillions(value))}</b><small>${t`${escapeHtml(decimalFormatter.format(share))}% delle spese finali autorizzate`}</small></div>
+    <div><span>${t`Dal ${firstRow?.year ?? t`n.d.`}`}</span><b>${Number.isFinite(longDelta) ? escapeHtml(formatBillions(longDelta, { signed: true })) : t`n.d.`}</b><small>${Number.isFinite(firstValue) ? escapeHtml(formatPercent(changePercent(value, firstValue))) : t`serie non disponibile`}${realChangeNote ? ` · ${realChangeNote}` : ""}</small></div>
   `;
   // La missione 025 vale zero fino al 2007: in quota deve sparire negli stessi anni in cui
   // sparisce in euro, o i due modi coprirebbero anni diversi e il confronto trascinato si
@@ -1882,6 +1897,30 @@ function renderPensionAnalysis(row) {
   elements.pensionSummary.textContent = view.isShare
     ? t`Politiche previdenziali: stanziamento pari al ${view.formatValue(share)} delle spese finali nel ${row.year}, cioè ${formatBillions(value)}${firstRow ? t`; era il ${view.formatValue(firstShare)} nel ${firstRow.year}` : ""}.`
     : t`Politiche previdenziali: stanziati ${formatBillions(value)} nel ${row.year}, pari al ${decimalFormatter.format(share)}% delle spese finali${firstRow ? t`; ${formatBillions(longDelta, { signed: true })} dal ${firstRow.year}` : ""}.`;
+  // La parola "stanziati" viveva solo nel riassunto per lo screen reader: chi vede lo schermo
+  // leggeva 122,2 mld senza sapere che è spesa autorizzata, e poche schermate sotto trovava
+  // 331,9 mld di spesa davvero sostenuta. La stessa frase, in chiaro, come nella scheda interessi.
+  if (elements.pensionStory) {
+    const opening = t`Nel ${row.year} per la missione “Politiche previdenziali” erano stanziati ${formatBillions(value)}, il ${decimalFormatter.format(share)}% delle spese finali autorizzate: è spesa che il bilancio autorizza, non spesa già sostenuta.`;
+    // Il titolo della scheda chiede quanto pesano le pensioni sul bilancio, ma la vista che si
+    // apre per prima è in euro: la riga dice subito com'è andata la quota, senza obbligare a
+    // premere l'interruttore.
+    const bothViews = firstRow && Number.isFinite(firstShare) && Number.isFinite(share) && firstRow.year !== row.year
+      ? ` ${t`In euro la voce sale; in quota sulle spese finali è passata dal ${decimalFormatter.format(firstShare)}% del ${firstRow.year} al ${decimalFormatter.format(share)}% del ${row.year}: le due letture stanno nell’interruttore qui sopra.`}`
+      : "";
+    elements.pensionStory.textContent = `${opening}${bothViews} ${t`Questo grafico misura solo la voce “Politiche previdenziali” del bilancio dello Stato, non il costo dell’intero sistema pensionistico: per quello, guarda le schede qui sotto.`}`;
+  }
+  // È l'unico grafico della pagina senza fonte accanto: sul telefono il piè di pagina è a
+  // diverse schermate di distanza, quindi lì la fonte in pratica non è raggiungibile.
+  if (elements.pensionSource) {
+    const dataset = state.accounts?.source?.datasets?.find(item => item.role === "spending-deep");
+    elements.pensionSource.innerHTML = dataset
+      ? t`Fonte: BDAP, bilancio dello Stato, missione 025 “Politiche previdenziali” · <a href="${escapeHtml(dataset.apiUrl)}" target="_blank" rel="noreferrer">apri il dataset ↗</a>`
+      : t`Fonte: BDAP, bilancio dello Stato, missione 025 “Politiche previdenziali”.`;
+  }
+  elements.pensionValue.removeAttribute("aria-busy");
+  elements.pensionChart?.removeAttribute("aria-busy");
+  elements.pensionChart?.classList.remove("is-loading");
 }
 
 function renderInterestMissionCard() {
@@ -2037,7 +2076,9 @@ function euroView() {
     isShare: false, base: null, share: false, money: true, zeroBased: true,
     value: amount => amount,
     formatValue: formatBillions,
-    shortFormat: amount => t`${decimalFormatter.format(amount / 1_000_000_000)} mld`
+    // Stessa regola già usata da shareView: niente decimale sui valori interi. "150,0 mld"
+    // ripete su ogni tacca un decimale sempre a zero, cioè precisione che non c'è.
+    shortFormat: billionsAxisLabel
   };
 }
 
@@ -2807,8 +2848,13 @@ function renderHouseholdsExplorer() {
 const pensionScenes = [
   { id: "spend", short: t`Quanto spendiamo`, title: t`Quanto spende l’Italia in pensioni?`, lead: t`La spesa pensionistica complessiva rilevata da Eurostat, non solo la quota che compare nel bilancio dello Stato.` },
   { id: "funding", short: t`Come si finanzia`, title: t`Da dove arrivano i soldi delle pensioni?`, lead: t`Contributi di lavoratori e datori di lavoro, fiscalità generale e altre entrate: il finanziamento è comune a tutta la protezione sociale, non solo alle pensioni.` },
-  { id: "pensioners", short: t`Chi le riceve`, title: t`Quante persone ricevono una pensione?`, lead: t`Beneficiari per tipo di prestazione, a confronto con la popolazione in età pensionabile.` },
-  { id: "retirement", short: t`Chi si avvicina`, title: t`Quante persone si avvicinano alla pensione?`, lead: t`Quante persone raggiungono l’età della pensione ogni anno, oggi e nei prossimi decenni, secondo Eurostat.` }
+  // Il titolo chiedeva "quante persone" ma il dato conta prestazioni: chi prende due pensioni
+  // conta due volte. La frase di lettura dice quello che il grafico disegna davvero (una sola
+  // linea, la somma) e chiama il flusso dei 65 anni per quello che è.
+  { id: "pensioners", short: t`Chi le riceve`, title: t`Quanti beneficiari, per tipo di pensione?`, lead: t`Quanti beneficiari, sommando vecchiaia, superstiti e invalidità: chi riceve due pensioni conta due volte. Accanto, quante persone compiono 65 anni ogni anno: è un flusso annuale, non la popolazione già in pensione.` },
+  // "L'età della pensione" era un'inferenza del portale, smentita dalla nota di confine della
+  // stessa scheda; il grafico mostra un decennio, non "i prossimi decenni".
+  { id: "retirement", short: t`Chi si avvicina`, title: t`Quante persone si avvicinano alla pensione?`, lead: t`Quante persone compiono l’età scelta ogni anno, oggi e nel prossimo decennio, secondo le previsioni di popolazione di Eurostat. È un’indicazione di chi si avvicina alla pensione, non il numero di pensioni che verranno liquidate.` }
 ];
 
 function pensionSelection(id, defaults) {
@@ -2818,6 +2864,29 @@ function pensionSelection(id, defaults) {
 
 function formatPersonCount(value) {
   return Number.isFinite(value) ? numberFormatter.format(Math.round(value)) : t`n.d.`;
+}
+
+// "16.856.954" va letto cifra per cifra e promette una precisione che il dato non ha: i
+// beneficiari sono contati per prestazione. Nei riquadri sta il numero arrotondato, il
+// conteggio esatto resta nella riga sotto.
+function formatPersonRound(value) {
+  if (!Number.isFinite(value)) return t`n.d.`;
+  if (Math.abs(value) >= 1_000_000) return t`${decimalFormatter.format(value / 1_000_000)} milioni`;
+  if (Math.abs(value) >= 10_000) return t`${numberFormatter.format(Math.round(value / 1000))} mila`;
+  return numberFormatter.format(Math.round(value));
+}
+
+// Le tacche dell'asse di un conteggio di persone: per esteso ("17.400.000") si prendono un
+// quinto della larghezza a 390px e dicono l'unità da nessuna parte.
+function personAxisLabel(value) {
+  return t`${decimalFormatter.format(value / 1_000_000)} mln`;
+}
+
+// Le tacche degli importi devono essere numeri tondi: "350,0 mld €" ripete sette volte un
+// decimale sempre a zero e l'unità, e a 390px quella colonna è larghezza rubata al disegno.
+function billionsAxisLabel(value) {
+  const billions = value / 1_000_000_000;
+  return t`${Number.isInteger(billions) ? billions : decimalFormatter.format(billions)} mld`;
 }
 
 function pensionLagNote(latestYear) {
@@ -2851,6 +2920,8 @@ function renderPensionSpendScene() {
       year: row.year,
       value: row.total * factor,
       oldAge: row.oldAge != null ? row.oldAge * factor : null,
+      survivors: row.survivors != null ? row.survivors * factor : null,
+      disability: row.disability != null ? row.disability * factor : null,
       flag: null
     };
   });
@@ -2861,12 +2932,24 @@ function renderPensionSpendScene() {
   const selected = points.find(item => item.year === selectedYear) ?? latest;
   const delta = selected.value - first.value;
   const oldAgeShare = selected.oldAge != null ? (selected.oldAge / selected.value) * 100 : null;
+  const survivorsShare = selected.survivors != null ? (selected.survivors / selected.value) * 100 : null;
+  const disabilityShare = selected.disability != null ? (selected.disability / selected.value) * 100 : null;
+  // Vecchiaia, superstiti e invalidità non fanno il totale: nel 2023 restano fuori 12 punti
+  // di altre prestazioni pensionistiche rilevate da ESSPROS. Dire "il resto è superstiti e
+  // invalidità" faceva concludere che valessero il 30,7% invece del 18,7%.
+  const otherShare = [oldAgeShare, survivorsShare, disabilityShare].every(Number.isFinite)
+    ? 100 - oldAgeShare - survivorsShare - disabilityShare
+    : null;
   return {
     controls: "",
     stage: echartsStage(t`Spesa pensionistica dal ${first.year} al ${latest.year}`),
     mount: stage => mountStageTimeLine(stage, points, selected.year, {
       formatValue: value => formatCompactMoney(value),
-      zeroBased: false,
+      // Stessa convenzione del grafico in cima alla pagina: con l'asse tagliato a 100 mld la
+      // salita 1990-2023 sembrava molto più ripida di quella della scheda "Politiche
+      // previdenziali", e le due pendenze non erano confrontabili.
+      zeroBased: true,
+      shortFormat: billionsAxisLabel,
       money: true,
       ariaTitle: t`Spesa pensionistica dal ${first.year} al ${latest.year}`,
       onSelectYear: year => {
@@ -2875,16 +2958,29 @@ function renderPensionSpendScene() {
       }
     }),
     readout: metric(`${selected.year}`, formatCompactMoney(selected.value), t`spesa pensionistica totale (ESSPROS)`)
-      + metric(t`Quota vecchiaia`, oldAgeShare != null ? `${decimalFormatter.format(oldAgeShare)}%` : t`n.d.`, t`il resto è superstiti e invalidità`)
+      + metric(t`Quota vecchiaia`, oldAgeShare != null ? `${decimalFormatter.format(oldAgeShare)}%` : t`n.d.`, Number.isFinite(otherShare)
+        ? t`calcolo del portale sul totale ESSPROS: superstiti ${decimalFormatter.format(survivorsShare)}%, invalidità ${decimalFormatter.format(disabilityShare)}%, altre prestazioni pensionistiche ${decimalFormatter.format(otherShare)}%`
+        : t`calcolo del portale sul totale ESSPROS`)
       + metric(t`Dal ${first.year} al ${selected.year}`, formatCompactMoney(delta, { signed: true }), pensionValueModeNote()),
     // Il lettore ha appena visto 122 mld nella scheda sopra e ora ne legge 331: il ponte
     // fra i due numeri deve stare qui, non in fondo, o il sito sembra contraddirsi.
     boundary: `${(() => {
-      const budgetRow = state.displaySeries.at(-1);
+      // Il numeratore stava fisso sull'ultimo anno del bilancio mentre il denominatore
+      // seguiva l'anno toccato sul grafico: sul 1990 la frase diceva "se ne vede il 106,4%".
+      // Ora i due termini sono dello stesso anno, e se per quell'anno il bilancio non c'è
+      // la percentuale non si stampa.
+      const budgetRow = state.displaySeries.find(item => item.year === selected.year);
       const budgetAmount = budgetRow ? missionValue(budgetRow, "025") : null;
-      if (!budgetAmount || !selected.value) return "";
-      return t`Nel bilancio dello Stato se ne vede il ${decimalFormatter.format(budgetAmount / selected.value * 100)}%: ${formatBillions(budgetAmount)} sui ${formatBillions(selected.value)} che l’Italia spende in pensioni (la scheda qui sopra, anno ${budgetRow.year}). Il resto passa dall’INPS e dagli altri enti previdenziali. `;
-    })()}${pensionLagNote(latest.year)} ${t`Include tutte le prestazioni pensionistiche italiane rilevate da Eurostat (INPS e altri enti), non solo la quota che compare nel bilancio dello Stato.`}${inflationTrimNote(trimmed, available[0].year, first.year)}`,
+      if (!budgetAmount || !(selected.value > 0)) return "";
+      return t`Calcolo del portale: nel bilancio dello Stato se ne vede il ${decimalFormatter.format(budgetAmount / selected.value * 100)}%, cioè ${formatBillions(budgetAmount)} stanziati nel ${budgetRow.year} sui ${formatBillions(selected.value)} spesi nel ${selected.year} secondo Eurostat. Al numeratore c’è una spesa autorizzata dal bilancio, al denominatore una spesa rilevata: il resto passa dall’INPS e dagli altri enti previdenziali. `;
+    })()}${pensionLagNote(latest.year)} ${t`Include tutte le prestazioni pensionistiche italiane rilevate da Eurostat (INPS e altri enti), non solo la quota che compare nel bilancio dello Stato.`}${(() => {
+      // +217,1 mld dal 1990 è in buona parte aumento dei prezzi, e il portale non può
+      // correggerlo: l'indice ISTAT parte dal 2003. "Senza rivalutazione" non basta, non
+      // dice la conseguenza.
+      const indexStart = inflationCoverageStartYear();
+      if (state.valueMode === "real" || indexStart === null || first.year >= indexStart) return "";
+      return ` ${t`Una parte dell’aumento dal ${first.year} è aumento dei prezzi, non più pensioni pagate: l’indice ISTAT del portale parte dal ${indexStart}, quindi per gli anni precedenti non possiamo tradurre gli importi in euro di oggi.`}`;
+    })()}${inflationTrimNote(trimmed, available[0].year, first.year)}`,
     source: pensionDatasetSource("expenditureTotal", { via: "Eurostat (ESSPROS)" })
   };
 }
@@ -2926,13 +3022,15 @@ function renderPensionFundingScene() {
   const missionAmount = accountRow ? missionValue(accountRow, "025") : null;
   return {
     controls: controlSelect("year", t`Anno`, [...rows].reverse().map(item => item.year), row.year),
-    stage: categoryBarStage(items, selected, t`Da dove arrivano le entrate della protezione sociale`),
+    // Con una frase fissa il grafico era muto per chi usa uno screen reader: role="img"
+    // nasconde l'SVG sotto, e due voci su tre non erano raggiungibili in nessun modo.
+    stage: categoryBarStage(items, selected, t`Entrate della protezione sociale nel ${row.year}, ${formatCompactMoney(total)} in tutto: ${items.map(item => t`${item.short} ${formatCompactMoney(item.value)} (${decimalFormatter.format(item.value / total * 100)}%)`).join(", ")}`),
     mount: stage => mountCategoryBars(stage, items, selected.key, key => {
       selection.slice = key;
       renderPensionsExplorer();
     }),
     readout: metric(`${row.year}`, formatCompactMoney(total), t`entrate totali della protezione sociale, non solo pensioni`)
-      + metric(`${selected.short}`, `${decimalFormatter.format(selected.value / total * 100)}%`, t`quota sul totale delle entrate`)
+      + metric(`${selected.short}`, `${decimalFormatter.format(selected.value / total * 100)}%`, t`quota sul totale delle entrate, calcolo del portale`)
       + metric(t`Bilancio dello Stato`, missionAmount ? formatCompactMoney(missionAmount) : t`n.d.`, t`missione “Politiche previdenziali”: parte della fiscalità generale qui sopra, non un importo separato`),
     boundary: `${pensionLagNote(latest.year)} ${t`Le entrate mostrate coprono l’intera protezione sociale (pensioni, sanità, disoccupazione, famiglia…), non le sole pensioni: il finanziamento è comune, non tracciabile prestazione per prestazione. La fiscalità generale qui sopra comprende la missione “Politiche previdenziali” del bilancio dello Stato, ma è più ampia: la missione è una singola voce di spesa statale, la fiscalità generale è tutto quello che le amministrazioni pubbliche trasferiscono al sistema di protezione sociale.`}${inflationTrimNote(trimmed, available[0].year, rows[0].year)}`,
     source: pensionDatasetSource("receiptsTotal", { via: "Eurostat (ESSPROS)" })
@@ -2942,11 +3040,13 @@ function renderPensionFundingScene() {
 function renderPensionersScene() {
   const data = state.pensions;
   const selection = pensionSelection("pensioners", { focus: null });
+  // Senza le tre componenti la somma non si può fare: con `?? 0` un anno a cui ne mancasse
+  // una verrebbe disegnato come un crollo invece che come un buco.
   const points = data.beneficiaries
-    .filter(row => row.oldAge != null)
+    .filter(row => row.oldAge != null && row.survivors != null && row.disability != null)
     .map(row => ({
       year: row.year,
-      value: (row.oldAge ?? 0) + (row.survivors ?? 0) + (row.disability ?? 0),
+      value: row.oldAge + row.survivors + row.disability,
       oldAge: row.oldAge,
       flag: null
     }));
@@ -2960,18 +3060,24 @@ function renderPensionersScene() {
     stage: echartsStage(t`Beneficiari di pensione dal ${first.year} al ${latest.year}`),
     mount: stage => mountStageTimeLine(stage, points, selected.year, {
       formatValue: value => formatPersonCount(value),
-      zeroBased: false,
+      // Un conteggio di persone è una quantità come un importo, non un tasso: con l'asse
+      // adattivo un'escursione del 5,4% riempiva tutta l'altezza e la serie, che è quasi
+      // ferma, sembrava un boom seguito da un crollo.
+      zeroBased: true,
+      shortFormat: personAxisLabel,
       ariaTitle: t`Beneficiari di pensione dal ${first.year} al ${latest.year}`,
       onSelectYear: year => {
         selection.focus = String(year);
         renderPensionsExplorer();
       }
     }),
-    readout: metric(`${selected.year}`, formatPersonCount(selected.value), t`pensioni per vecchiaia, superstiti e invalidità`)
-      + metric(t`Di cui vecchiaia`, formatPersonCount(selected.oldAge), t`la componente più numerosa`)
-      + metric(t`Persone di 65 anni`, population65 != null ? formatPersonCount(population65) : t`n.d.`, t`quante ne compiono in un anno: non coincide con i beneficiari, si può andare in pensione prima o dopo`),
-    boundary: t`I beneficiari sono conteggiati per tipo di prestazione, non per persona: chi riceve più pensioni (per esempio vecchiaia e superstiti insieme) può comparire in più conteggi. Il confronto con le persone che compiono 65 anni in un anno è solo illustrativo: l’età pensionabile effettiva varia in base alla storia contributiva.`,
-    source: pensionDatasetSource("beneficiariesOldAge")
+    readout: metric(`${selected.year}`, formatPersonRound(selected.value), t`pensioni per vecchiaia, superstiti e invalidità: ${formatPersonCount(selected.value)} in tutto, somma calcolata dal portale`)
+      + metric(t`Di cui vecchiaia`, formatPersonRound(selected.oldAge), t`la componente più numerosa: ${formatPersonCount(selected.oldAge)} prestazioni`)
+      + metric(t`Persone di 65 anni`, population65 != null ? formatPersonRound(population65) : t`n.d.`, t`quante ne compiono in un anno: è un flusso annuale, non coincide con i beneficiari, si può andare in pensione prima o dopo`),
+    boundary: t`I beneficiari sono conteggiati per tipo di prestazione, non per persona: chi riceve più pensioni (per esempio vecchiaia e superstiti insieme) può comparire in più conteggi. Il confronto con le persone che compiono 65 anni in un anno è solo illustrativo: l’età pensionabile effettiva varia in base alla storia contributiva. Questa scheda conta persone, non euro: l’interruttore “Rivalutato a oggi” non la cambia.`,
+    // La linea non è una serie pubblicata da Eurostat: è la somma di tre serie distinte,
+    // e il collegamento portava a una sola delle tre.
+    source: `${pensionDatasetSource("beneficiariesOldAge")} ${t`La linea è la somma, calcolata dal portale, delle tre serie Eurostat vecchiaia, superstiti e invalidità: il collegamento apre la prima.`}`
   };
 }
 
@@ -2990,12 +3096,17 @@ function renderRetirementWaveScene() {
   const selectedYear = Number(selection.focus) || latest.year;
   const selected = points.find(item => item.year === selectedYear) ?? latest;
   const isProjected = selected.year > lastObserved;
+  const peak = points.reduce((best, item) => (best === null || item.value > best.value ? item : best), null);
   return {
     controls: controlSelect("age", t`Età`, [{ value: "65", label: t`65 anni` }, { value: "66", label: t`66 anni` }, { value: "67", label: t`67 anni` }], selection.age),
     stage: echartsStage(t`Persone che compiono ${selection.age} anni dal ${first.year} al ${latest.year}`),
     mount: stage => mountStageTimeLine(stage, points, selected.year, {
       formatValue: value => formatPersonCount(value),
-      zeroBased: false,
+      // Con l'asse tagliato a 500.000 la distanza fra il minimo e il massimo era cinque volte
+      // quella vera: la serie cresce del 61%, non del 400%. Un conteggio di persone è una
+      // quantità, non un tasso, quindi lo zero resta il riferimento.
+      zeroBased: true,
+      shortFormat: personAxisLabel,
       breakLabel: t`da qui in poi previsione Eurostat`,
       ariaTitle: t`Persone che compiono ${selection.age} anni dal ${first.year} al ${latest.year}`,
       onSelectYear: year => {
@@ -3003,9 +3114,14 @@ function renderRetirementWaveScene() {
         renderPensionsExplorer();
       }
     }),
-    readout: metric(`${selected.year}`, formatPersonCount(selected.value), isProjected ? t`previsione Eurostat (scenario base)` : t`dato osservato`)
+    readout: metric(`${selected.year}`, formatPersonCount(selected.value), isProjected ? t`persone che compiono ${selection.age} anni · previsione Eurostat, scenario base` : t`persone che compiono ${selection.age} anni · dato osservato`)
       + metric(t`Ultimo anno osservato`, String(lastObserved), t`da qui in poi: previsione, non dato rilevato`)
-      + metric(t`Dal ${first.year} al ${latest.year}`, `${formatPersonCount(first.value)} → ${formatPersonCount(latest.value)}`, t`andamento della coorte, non della spesa pensionistica`),
+      // La finestra si ferma dieci anni dopo l'ultimo osservato: il colmo dell'onda cade
+      // dentro la finestra ma prima dell'ultimo anno, e il confronto fra i due estremi da
+      // solo faceva leggere una salita continua dove il grafico mostra già la discesa.
+      + metric(t`Dal ${first.year} al ${latest.year}`, `${formatPersonCount(first.value)} → ${formatPersonCount(latest.value)}`, peak && peak.year !== latest.year
+        ? t`persone che compiono ${selection.age} anni: l’anno più alto della finestra è il ${peak.year}, con ${formatPersonCount(peak.value)}`
+        : t`persone che compiono ${selection.age} anni, non spesa pensionistica`),
     boundary: t`L’età pensionabile effettiva non è un singolo numero: dipende dalla storia contributiva. Questa scheda mostra quante persone compiono ${escapeHtml(selection.age)} anni ogni anno, come indicazione approssimativa di chi si avvicina alla pensione, non una previsione di quante pensioni verranno effettivamente liquidate. Gli anni dopo il ${lastObserved} sono la previsione di popolazione di Eurostat (scenario base), non un dato osservato né una stima del portale.`,
     source: pensionDatasetSource(`projection${selection.age}`, { via: "Eurostat (EUROPOP)" })
   };
@@ -3291,7 +3407,13 @@ const pensionsPlaygroundCtl = mountPlayground({
     if (sceneId === "retirement" && key === "age") delete selection.focus;
   }
 });
-function renderPensionsExplorer() { pensionsPlaygroundCtl.render(); }
+function renderPensionsExplorer() {
+  pensionsPlaygroundCtl.render();
+  // L'HTML spedisce mazzo e pannello con le sagome di attesa e aria-busy: su rete lenta la
+  // pagina dice che sta caricando invece di restare vuota sotto la domanda.
+  elements.pensionsDeck?.removeAttribute("aria-busy");
+  elements.pensionsPlayground?.removeAttribute("aria-busy");
+}
 
 const debtPlaygroundCtl = mountPlayground({
   deckEl: elements.debtDeck,
