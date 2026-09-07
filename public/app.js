@@ -100,7 +100,11 @@ const state = {
   wealthSceneId: "quanto",
   wealthSelections: {},
   wealthAmountTouched: false,
-  historyMeasure: "netBalance",
+  // La scheda "Un dato, tanti anni" apre sulle spese finali: e' la grandezza di cui parla
+  // il resto della home, si legge senza sapere che cos'e' un saldo e non cambia segno, quindi
+  // la variazione in percentuale sotto al grafico ha una base sempre valida. Il saldo netto
+  // resta la seconda voce del menu.
+  historyMeasure: "finalSpending",
   accountDetail: null,
   accountChild: null,
   accountLeaf: null,
