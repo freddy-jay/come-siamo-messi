@@ -4472,12 +4472,15 @@ async function initializeRegions() {
   const root = document.querySelector("[data-regions]");
   if (!root) return;
   try {
-    const [accounts, stateSpending, { mountRegionsExplorer }] = await Promise.all([
+    // L'indice ISTAT serve solo per dire di quanto sono saliti i prezzi nel periodo del
+    // grafico: i valori restano quelli pubblicati, non li rivalutiamo.
+    const [accounts, stateSpending, inflation, { mountRegionsExplorer }] = await Promise.all([
       fetchJson("/data/territorial-accounts.json"),
       fetchJson("/data/state-spending-regions.json").catch(error => { console.error(error); return null; }),
+      fetchJson("/data/inflation.json").catch(error => { console.error(error); return null; }),
       import(`./regioni.js${new URL(import.meta.url).search}`)
     ]);
-    mountRegionsExplorer(root, { accounts, stateSpending }, { t, locale: LOCALE_TAG });
+    mountRegionsExplorer(root, { accounts, stateSpending, inflation }, { t, locale: LOCALE_TAG });
   } catch (error) {
     console.error(error);
     root.textContent = t`I dati sulle regioni non sono disponibili in questo momento. Riprova ricaricando la pagina.`;

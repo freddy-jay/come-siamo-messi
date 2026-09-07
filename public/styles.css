@@ -1229,3 +1229,34 @@ dialog h3 { margin-top: 30px; font-family: var(--font-display); }
   .related-questions .next-grid { grid-template-columns: 1fr; gap: 10px; }
   .related-questions .next-grid a { padding: 16px 18px; }
 }
+
+/* Pagina /regioni: correzioni della critica di design. Regole solo di questa pagina,
+   aggiunte in coda per non riscrivere quelle condivise. */
+
+/* L'intestazione del sito e' fissa e alta 70px sotto i 1020px: senza questo margine il
+   salto dalla domanda 1 alla domanda 2 nasconde l'occhiello e la prima riga del titolo,
+   cioe' il nome della regione appena scelta, che e' la conferma di quel che e' successo. */
+.regions-playground { scroll-margin-top: 80px; }
+
+/* Il testo non indossa mai il colore del dato: la tinta sta nella pastiglia, la parola
+   resta nel colore del testo. Il teal #5d999f come testo dava 3,2:1, sotto il minimo AA. */
+.regions-hint .regions-key { display: inline-flex; align-items: center; gap: 5px; color: var(--ink); font-weight: 700; white-space: nowrap; }
+.regions-hint .regions-key i { width: 14px; height: 6px; border-radius: 3px; }
+/* L'avvertenza sul cambio di perimetro della domanda 3 e' il testo piu' importante sopra
+   quel grafico: in verde (il .regions-hint b condiviso) direbbe "va tutto bene". */
+.regions-hint .regions-alert { color: var(--ink); }
+
+/* Ventuno righe con barre da 18px invece di 12 hanno bisogno di piu' altezza,
+   altrimenti le barre si toccano e la traccia di fondo non si distingue. */
+.regions-chart.tall { height: 760px; }
+
+@media (max-width: 760px) {
+  /* Tre schede da 145px non entrano nei 358px utili: la terza restava visibile per 48px
+     e il testo era tagliato a meta' parola ("Quan / lo Sta / abitan"). A due schede per
+     schermo la terza sporge e si legge come "c'e' dell'altro", che e' quel che deve dire. */
+  [data-regions] .question-deck { grid-auto-columns: minmax(0, 47%); }
+}
+
+@media (min-width: 821px) {
+  .regions-chart.tall { height: 860px; }
+}
