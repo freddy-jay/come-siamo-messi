@@ -25,7 +25,7 @@ import { BALANCE_MEASURES, balanceChangeNote, balanceDirectionNote, shareOf, sta
 
 // I colori dei grafici stanno nel blocco :root di styles.css e li legge theme.js: qui dentro non
 // si scrive nessun esadecimale, cosi' pagina e grafico non possono piu' scivolare l'uno dall'altro.
-import { THEME } from "./theme.ts";
+import { THEME } from "../theme.ts";
 
 // Sotto questa soglia il sankey passa a una geometria compatta che sta tutta nello schermo,
 // invece di allargarsi oltre il bordo e costringere allo scroll orizzontale.
