@@ -22,7 +22,7 @@ const contentTypes = {
 
 const PLAIN_TEXT = { "Content-Type": "text/plain; charset=utf-8" };
 
-// .json/.html sono serviti "no-cache" (rivalidare sempre), non "non salvare mai": con
+// .json/.html/.js sono serviti "no-cache" (rivalidare sempre), non "non salvare mai": con
 // ETag/Last-Modified il browser può rivalidare con un 304 invece di riscaricare il corpo.
 const COMPRESSIBLE = new Set([".css", ".html", ".js", ".json", ".svg"]);
 
@@ -138,7 +138,7 @@ async function respond(request, response) {
 
     const headers = {
       "Content-Type": contentTypes[extension] ?? "application/octet-stream",
-      "Cache-Control": extension === ".json" || extension === ".html" ? "no-cache" : "public, max-age=300",
+      "Cache-Control": [".json", ".html", ".js"].includes(extension) ? "no-cache" : "public, max-age=300",
       "X-Content-Type-Options": "nosniff",
       ETag: etag,
       "Last-Modified": stats.mtime.toUTCString(),
