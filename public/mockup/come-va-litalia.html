@@ -233,6 +233,7 @@
       xAxis: { type: "time", axisLine: { lineStyle: { color: C.axisLine } }, axisTick: { show: false }, axisLabel: { color: C.axis, fontSize: 11, formatter: v => String(new Date(v).getUTCFullYear()), hideOverlap: true }, splitLine: { show: false } },
       yAxis: { type: "value", scale: true, boundaryGap: ["4%", "30%"], axisLabel: { color: C.axis, fontSize: 11 }, splitLine: { lineStyle: { color: C.grid } } }
     });
+    const dot = color => `<i style="display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:50%;background:${color};vertical-align:middle"></i>`;
     const tooltipBase = { trigger: "axis", triggerOn: "mousemove|click", axisPointer: { type: "line", lineStyle: { color: "#b64b3e", width: 1 } }, backgroundColor: "#0b3524", borderWidth: 0, textStyle: { color: "#fff", fontSize: 12 }, confine: true };
     // Un tocco sul grafico evidenzia il governo di quel punto: su telefono è il modo per leggere i nomi.
     function bindTap(chart, onGov) {
@@ -263,10 +264,10 @@
       function tooltip(params) {
         const i = nearest(periods, params[0].axisValue), p = periods[i], g = govFor(p);
         let html = `<b>${p.label}</b> · governo ${g ? g.name : "–"}`;
-        if (view === "levels") for (const [k, name] of MEASURES) html += `<br>${name}: ${fmtPeople(L[k][i])}`;
+        if (view === "levels") for (const [k, name, color] of MEASURES) html += `<br>${dot(color)}${name}: ${fmtPeople(L[k][i])}`;
         else {
           const s = g && span(periods, g);
-          if (s) { html += `<br><span style="opacity:.75">dal ${periods[s.base].label}${s.truncated ? " (primo dato disponibile)" : ""}</span>`; for (const [k, name] of MEASURES) html += `<br>${name}: ${fmtDelta(L[k][i] - L[k][s.base])}`; }
+          if (s) { html += `<br><span style="opacity:.75">dal ${periods[s.base].label}${s.truncated ? " (primo dato disponibile)" : ""}</span>`; for (const [k, name, color] of MEASURES) html += `<br>${dot(color)}${name}: ${fmtDelta(L[k][i] - L[k][s.base])}`; }
         }
         return html;
       }
@@ -354,7 +355,8 @@
       function tooltip(params) {
         const i = nearest(periods, params[0].axisValue), p = periods[i], g = govFor(p);
         let html = `<b>${p.label}</b> · governo ${g ? g.name : "–"}`;
-        for (const geo of geos) { const v = series[geo][i]; html += `<br>${geoLabel(geo)}: ${v == null ? "n.d." : format(v)}`; }
+        const rows = geos.map(geo => [geo, series[geo][i]]).sort((a, b) => (b[1] ?? -Infinity) - (a[1] ?? -Infinity));
+        for (const [geo, v] of rows) html += `<br>${dot(historyColor(geo))}${geo === "IT" ? "<b>Italia</b>" : geoLabel(geo)}: ${v == null ? "n.d." : format(v)}`;
         return html;
       }
       function render() {
