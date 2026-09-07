@@ -131,6 +131,9 @@ export async function initializeIncome({ t, locale }) {
     // sapere che cosa significa il verde più scuro, e il massimo cambia fra 9 fasce e 34 classi.
     tableRoot.setAttribute("aria-busy", "false");
     detail.setAttribute("aria-pressed", String(detailed));
+    // Il nome dell'asse verticale sale in alto solo nella vista lunga a 34 classi.
+    // Il contenitore .income-axes e' il genitore diretto; il guard serve al finto DOM dei test.
+    if (tableRoot.parentElement?.classList) tableRoot.parentElement.classList.toggle("is-detailed", detailed);
     detail.textContent = detailed ? t`Torna alle 9 fasce` : t`Mostra tutte le 34 classi MEF`;
   }
 

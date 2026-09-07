@@ -1758,10 +1758,12 @@ i.mix-financial { background: #4f9bb5; }
 .income-axes { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: ". x" "y table"; gap: 6px; }
 .income-axis-x, .income-axis-y { margin: 0; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 8px; background: #e2edce; color: var(--green-dark); font-size: .72rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
 .income-axis-x { grid-area: x; padding: 6px 10px; margin-left: 100px; }
-/* Con writing-mode verticale e la rotazione, flex-end porta il testo in ALTO: nella vista a 34 classi
-   la fascia e' alta 1700 px e con il testo centrato il nome dell'asse compariva 790 px sotto l'inizio
-   della tabella, coperto dall'intestazione del sito. */
-.income-axis-y { grid-area: y; padding: 10px 6px; writing-mode: vertical-rl; transform: rotate(180deg); justify-content: flex-end; }
+/* Nome centrato nella vista a 9 fasce (la fascia e' alta 500 px e si vede tutta). Con le 34 classi la
+   fascia arriva a 1700 px e il nome centrato finiva 790 px sotto l'inizio della tabella, coperto
+   dall'intestazione del sito: li' sale in alto. Con writing-mode verticale e la rotazione, e' flex-end
+   a portare il testo in ALTO. */
+.income-axis-y { grid-area: y; padding: 10px 6px; writing-mode: vertical-rl; transform: rotate(180deg); }
+.income-axes.is-detailed .income-axis-y { justify-content: flex-end; }
 .income-axis-y small { font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: none; }
 .income-axes .income-table-scroll { grid-area: table; }
 @media (max-width: 480px) {
