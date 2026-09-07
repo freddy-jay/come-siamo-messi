@@ -1411,6 +1411,11 @@ function mountPlayground({ deckEl, deckAttr, urlParam, deckScenes, deepScenes = 
     if (els.title) els.title.textContent = view.title ?? scene.title;
     if (els.lead) els.lead.textContent = view.lead ?? scene.lead;
     els.controls.innerHTML = view.controls;
+    // Premendo Invio su un pulsante dello stage il markup viene riscritto e quel pulsante
+    // sparisce: il fuoco tornerebbe al body a ogni scelta. Ce lo ricordiamo per rimetterlo
+    // sull'equivalente nel markup nuovo.
+    const focused = document.activeElement;
+    const focusedValue = focused && els.stage.contains(focused) ? focused.dataset?.stageValue ?? null : null;
     // Se il markup dello stage non cambia (scene ECharts: contenitore stabile, dati via
     // setOption) il DOM resta al suo posto e l'istanza del grafico sopravvive al render.
     if (els.stage._markup !== view.stage) {
@@ -1420,6 +1425,10 @@ function mountPlayground({ deckEl, deckAttr, urlParam, deckScenes, deepScenes = 
       scrollChartToLatest(els.stage);
     }
     view.mount?.(els.stage);
+    if (focusedValue !== null) {
+      const selector = window.CSS?.escape ? window.CSS.escape(focusedValue) : focusedValue;
+      els.stage.querySelector(`[data-stage-value="${selector}"]`)?.focus({ preventScroll: true });
+    }
     els.readout.innerHTML = view.readout;
     els.boundary.textContent = view.boundary;
     els.source.innerHTML = view.source;
@@ -1742,7 +1751,16 @@ function renderEchartsTimeLine(container, points, selectedYear, options) {
     }
     new ResizeObserver(() => chart.resize()).observe(container);
   }
-  container.setAttribute("aria-valuetext", `${selectedYear}: ${(() => { const current = points.find(item => item.year === selectedYear); return current && Number.isFinite(current.value) ? formatValue(current.value) : t`dato non disponibile`; })()}`);
+  const currentPoint = points.find(item => item.year === selectedYear);
+  container.setAttribute("aria-valuetext", `${selectedYear}: ${currentPoint && Number.isFinite(currentPoint.value) ? formatValue(currentPoint.value) : t`dato non disponibile`}`);
+  // Con role="slider" lo screen reader annuncia una posizione: senza aria-valuenow e senza gli
+  // estremi resta un cursore che non dice su quale anno si trova ne' quanti anni ha davanti.
+  if (onSelectYear && years.length && Number.isFinite(selectedYear)) {
+    container.setAttribute("aria-orientation", "horizontal");
+    container.setAttribute("aria-valuemin", String(years[0]));
+    container.setAttribute("aria-valuemax", String(years.at(-1)));
+    container.setAttribute("aria-valuenow", String(selectedYear));
+  }
 }
 
 // Stage dei playground basato su ECharts: il markup resta stabile tra i render della stessa
@@ -2158,8 +2176,12 @@ function mountStackedBar(stage, items, selectedKey, onSelectKey) {
 // Barre orizzontali ECharts per la scomposizione in categorie (finanziamento pensioni,
 // strumenti/detentori/durate del debito). Il tocco su una barra o sulla sua etichetta
 // apre la spiegazione nel riquadro sotto il grafico.
-function categoryBarStage(items, selected, ariaLabel) {
-  return `<div class="stage-echart analysis-echart stage-echart-bars" role="img" aria-label="${escapeHtml(ariaLabel)}" style="height:${items.length * 52 + 30}px"></div><div class="bar-list-detail"><b>${escapeHtml(selected.short)} · ${escapeHtml(formatCompactMoney(selected.value))}</b><p>${escapeHtml(selected.label)}</p></div>`;
+function categoryBarStage(items, selected, ariaLabel, key = "slice") {
+  const total = items.reduce((sum, item) => sum + item.value, 0) || 1;
+  // Il grafico ECharts e' un'immagine sola: senza questi pulsanti la scelta di una voce
+  // passerebbe solo dal click, e su schermo stretto la barra mostra la sola percentuale.
+  const legend = items.map(item => `<button type="button" data-stage-key="${escapeHtml(key)}" data-stage-value="${escapeHtml(item.key)}" aria-pressed="${item.key === selected.key}"><b>${escapeHtml(item.short)}</b><span>${escapeHtml(formatCompactMoney(item.value))} · ${escapeHtml(decimalFormatter.format(item.value / total * 100))}%</span></button>`).join("");
+  return `<div class="stage-echart analysis-echart stage-echart-bars" role="img" aria-label="${escapeHtml(ariaLabel)}. ${escapeHtml(t`Ogni voce è anche un pulsante qui sotto, con importo e quota.`)}" style="height:${items.length * 52 + 30}px"></div><div class="bar-list-legend">${legend}</div><div class="bar-list-detail"><b>${escapeHtml(selected.short)} · ${escapeHtml(formatCompactMoney(selected.value))}</b><p>${escapeHtml(selected.label)}</p></div>`;
 }
 
 function mountCategoryBars(stage, items, selectedKey, onSelectKey) {
@@ -2174,7 +2196,7 @@ function mountCategoryBars(stage, items, selectedKey, onSelectKey) {
   chart.setOption({
     animation: false,
     grid: { left: 8, right: 12, top: 6, bottom: 6, containLabel: true },
-    xAxis: { type: "value", show: false },
+    xAxis: { type: "value", show: false, max: total },
     yAxis: {
       type: "category", inverse: true, triggerEvent: true,
       data: items.map(item => item.short ?? item.label),
@@ -2211,7 +2233,7 @@ function mountCategoryBars(stage, items, selectedKey, onSelectKey) {
       type: "bar", barWidth: 24, barGap: "-100%", z: 10, cursor: "pointer",
       itemStyle: { color: "rgba(0,0,0,0)" },
       label: { show: false },
-      data: items.map(() => longest)
+      data: items.map(() => total)
     }]
   });
   container._bars = { items, onSelectKey };

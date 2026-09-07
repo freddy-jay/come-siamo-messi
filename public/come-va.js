@@ -9,6 +9,16 @@ const C = { green: "#164f36", red: "#b64b3e", blue: "#3f6fb5", eu: "#5f6c65", ax
 const AGGREGATES = ["EU27_2020", "EA21"];
 const DAY = 864e5;
 const date = text => Date.parse(`${text}T00:00:00Z`);
+// La larghezza vera del nome di un governo: serve per sapere se ci sta disteso nella fascia
+// o, ruotato di novanta gradi, nell'altezza del pannello. Stimarla sul numero di lettere
+// sbagliava di dieci pixel e lasciava senza nome proprio le fasce piu' larghe.
+const BAND_FONT = "11px Arial, Helvetica, sans-serif";
+const measureContext = typeof document === "undefined" ? null : document.createElement("canvas").getContext("2d");
+const nameWidth = (name, bold) => {
+  if (!measureContext) return name.length * 6.4;
+  measureContext.font = `${bold ? 800 : 700} ${BAND_FONT}`;
+  return measureContext.measureText(name).width;
+};
 
 // --- periodi e governi (puri, testati) -------------------------------------------------------
 export function quarterPeriod(quarter) {
@@ -78,20 +88,56 @@ export function mountComeVa(root, snapshot, { t, locale }) {
     if (end <= start) return [];
     const selected = government.id === highlight;
     const fill = selected ? "rgba(201,240,106,.5)" : index % 2 ? "rgba(22,79,54,.065)" : "rgba(22,79,54,0)";
-    return [[{ name: government.name, xAxis: start, itemStyle: { color: fill }, label: { show: false, fontWeight: selected ? 800 : 700, color: selected ? C.dark : "#6f7d75" } }, { xAxis: end }]];
+    return [[{ name: government.name, xAxis: start, itemStyle: { color: fill }, label: { show: false, fontWeight: selected ? 800 : 700, color: selected ? C.dark : C.eu } }, { xAxis: end }]];
   });
   const boundaryLines = (xmin, xmax) => governments.filter(government => date(government.start) > xmin && date(government.start) < xmax).map(government => ({ xAxis: date(government.start) }));
-  const markLine = (xmin, xmax) => ({ silent: true, symbol: "none", label: { show: false }, lineStyle: { color: "rgba(23,37,30,.16)", width: 1 }, data: boundaryLines(xmin, xmax) });
-  const markArea = (xmin, xmax, highlight) => ({ silent: true, label: { show: false, position: "insideTop", fontSize: 11, fontFamily: "Arial, Helvetica, sans-serif", distance: 6 }, data: bandData(xmin, xmax, highlight) });
-  // Il nome compare se la fascia è abbastanza larga o se è quella evidenziata; per le altre
-  // parla il tooltip, e su telefono un tocco sulla fascia la evidenzia.
+  const markLine = (xmin, xmax) => ({ silent: true, symbol: "none", label: { show: false }, lineStyle: { color: "rgba(23,37,30,.16)", width: 1, type: "solid" }, data: boundaryLines(xmin, xmax) });
+  const markArea = (xmin, xmax, highlight) => ({ silent: true, label: { show: false, position: "insideTop", fontSize: 11, fontFamily: "Arial, Helvetica, sans-serif", distance: 6, overflow: "none", textBorderColor: "rgba(238,243,235,.9)", textBorderWidth: 3 }, data: bandData(xmin, xmax, highlight) });
+  // L'altezza dell'area di disegno: ECharts non la espone, si trova chiedendo quali punti
+  // verticali di quella colonna cadono dentro la griglia.
+  const plotBand = (chart, gridIndex, x) => {
+    let top = null, bottom = null;
+    for (let y = 0; y <= chart.getHeight(); y += 2) {
+      if (!chart.containPixel({ gridIndex }, [x, y])) continue;
+      if (top === null) top = y;
+      bottom = y;
+    }
+    return top === null ? null : { top, bottom };
+  };
+  // Il nome sta disteso solo se la fascia e' larga abbastanza. Su telefono nessuna fascia lo e'
+  // (nove governi in trecento pixel) e prima restavano otto strisce grigie senza nome: sotto
+  // quella soglia il nome si scrive in verticale, che nell'altezza del grafico ci sta.
+  // In verticale non si usa l'etichetta della fascia ma un elemento di testo a se': dentro la
+  // fascia ECharts taglia il nome alla larghezza della fascia stessa ("Draghi" diventava "Drag").
+  // Sotto i quindici pixel di fascia non ci sta nemmeno cosi' e parla solo il tooltip.
   const relabel = (chart, carrierId, xAxisIndex, xmin, xmax, highlight, withLabels) => {
+    const names = [];
     const data = bandData(xmin, xmax, highlight).map(([a, b]) => {
-      const width = chart.convertToPixel({ xAxisIndex }, b.xAxis) - chart.convertToPixel({ xAxisIndex }, a.xAxis);
-      a.label.show = withLabels && (a.name === governments.find(government => government.id === highlight)?.name || width >= a.name.length * 6.6 + 14);
+      const left = chart.convertToPixel({ xAxisIndex }, a.xAxis), right = chart.convertToPixel({ xAxisIndex }, b.xAxis);
+      const run = nameWidth(a.name, a.label.fontWeight === 800);
+      const wide = right - left >= run + 14;
+      a.label.show = withLabels && wide;
+      if (withLabels && !wide && right - left >= 15) {
+        const plot = plotBand(chart, xAxisIndex, (left + right) / 2);
+        // Il nome parte dall'alto della griglia, dove le linee passano di rado: al centro
+        // finirebbe sotto le serie anche con l'alone.
+        if (plot && plot.bottom - plot.top >= run + 14) {
+          names.push({ name: a.name, x: (left + right) / 2, y: plot.top + run / 2 + 8, selected: a.label.fontWeight === 800 });
+        }
+      }
       return [a, b];
     });
-    chart.setOption({ series: [{ id: carrierId, markArea: { data } }] });
+    chart.setOption({
+      series: [{ id: carrierId, markArea: { data } }],
+      ...(withLabels ? { graphic: names.map(item => ({
+        type: "text", z: 10, silent: true, x: item.x, y: item.y, rotation: Math.PI / 2,
+        style: {
+          text: item.name, fill: item.selected ? C.dark : C.eu, align: "center", verticalAlign: "middle",
+          font: `${item.selected ? 800 : 700} ${BAND_FONT}`,
+          stroke: "rgba(238,243,235,.9)", lineWidth: 3
+        }
+      })) } : {})
+    });
   };
   const axes = () => ({
     xAxis: { type: "time", axisLine: { lineStyle: { color: C.axisLine } }, axisTick: { show: false }, axisLabel: { color: C.axis, fontSize: 11, formatter: value => String(new Date(value).getUTCFullYear()), hideOverlap: true }, splitLine: { show: false } },
@@ -237,10 +283,28 @@ export function mountComeVa(root, snapshot, { t, locale }) {
     const series = block.series;
     const xmin = periods[0].start, xmax = periods.at(-1).end + (annual ? 120 : 45) * DAY;
     let highlight = current.id, geos = ["IT", "EU27_2020", "DE", "FR", "ES"];
-    // Il colore segue il paese, non la posizione: aggiungere o togliere una linea non ricolora le altre.
-    const palette = ["#b64b3e", "#875e18", "#775899", "#168179", "#9c4679", "#6d6a28", "#685746"];
+    // Le linee spente restano nella legenda: nasconderle e’ reversibile, toglierle no.
+    const hidden = new Set();
+    const visible = () => geos.filter(geo => !hidden.has(geo));
+    // Cinque tinte, verificate separabili fra loro, dal verde Italia e dal grigio degli aggregati
+    // anche in simulazione di daltonismo (deuteranopia). Il rosso #b64b3e non entra: nel sito e’
+    // il rosso della bandiera, non il colore di un paese qualsiasi.
+    const palette = ["#1f4fa8", "#d35400", "#a83f8c", "#8a6d00", "#6b4a2a"];
     const colors = new Map();
-    const colorOf = geo => { if (geo === "IT") return C.green; if (!colors.has(geo)) colors.set(geo, palette[colors.size % palette.length]); return colors.get(geo); };
+    // Il colore segue il paese, non la posizione: aggiungere o togliere una linea non ricolora
+    // le altre. Finite le tinte non si ricomincia da capo: il selettore blocca l’aggiunta.
+    const assignColors = () => {
+      for (const geo of [...colors.keys()]) if (!geos.includes(geo)) colors.delete(geo);
+      for (const geo of geos) {
+        if (geo === "IT" || AGGREGATES.includes(geo) || colors.has(geo)) continue;
+        const used = new Set(colors.values());
+        const free = palette.find(color => !used.has(color));
+        if (free) colors.set(geo, free);
+      }
+    };
+    // Gli aggregati (UE-27, area euro) stanno sul grigio neutro e si distinguono dal tratto:
+    // non sono paesi, e il rosso della bandiera non si presta a una media europea.
+    const colorOf = geo => geo === "IT" ? C.green : AGGREGATES.includes(geo) ? C.eu : colors.get(geo) ?? C.axis;
     const countries = snapshot.geographies.filter(geo => !AGGREGATES.includes(geo)).sort((a, b) => geoLabel(a).localeCompare(geoLabel(b), locale));
     root.innerHTML = `<article class="analysis-card come-va-card" aria-labelledby="come-va-title">
       <p class="analysis-number">${number}</p>
@@ -250,24 +314,35 @@ export function mountComeVa(root, snapshot, { t, locale }) {
       <div class="europe-history-legend" data-legend></div>
       ${shared.hint}
       <div class="analysis-echart come-va-chart" data-chart role="img" aria-label="${escape(title)}"></div>
-      <details class="europe-country-picker"><summary>${t`Aggiungi o rimuovi paesi`}</summary><fieldset data-picker><legend class="visually-hidden">${t`Paesi nella serie storica`}</legend>${[...AGGREGATES, ...countries].map(geo => `<label><input type="checkbox" data-geo="${geo}" ${geos.includes(geo) ? "checked" : ""}>${escape(geoLabel(geo))}</label>`).join("")}</fieldset></details>
+      <details class="europe-country-picker"><summary>${t`Aggiungi o rimuovi paesi`}</summary><p class="come-va-note" data-picker-note hidden></p><fieldset data-picker><legend class="visually-hidden">${t`Paesi nella serie storica`}</legend>${[...AGGREGATES, ...countries].map(geo => `<label><input type="checkbox" data-geo="${geo}" ${geos.includes(geo) ? "checked" : ""}>${escape(geoLabel(geo))}</label>`).join("")}</fieldset></details>
       <details class="europe-history-details"><summary>${t`Leggi tutti i valori`}</summary><div class="europe-table-scroll" data-table></div></details>
       <p class="analysis-boundary">${boundary}</p>
       ${shared.method(datasets, methodNote)}
     </article>`;
-    const chartNode = root.querySelector("[data-chart]"), select = root.querySelector("[data-government]"), values = root.querySelector("[data-values]"), legend = root.querySelector("[data-legend]"), picker = root.querySelector("[data-picker]"), table = root.querySelector("[data-table]");
+    const chartNode = root.querySelector("[data-chart]"), select = root.querySelector("[data-government]"), values = root.querySelector("[data-values]"), legend = root.querySelector("[data-legend]"), picker = root.querySelector("[data-picker]"), pickerNote = root.querySelector("[data-picker-note]"), table = root.querySelector("[data-table]");
     select.innerHTML = governmentOptions(periods);
     select.value = highlight;
     const chart = initChart(chartNode);
     const tooltip = params => {
       const index = nearest(periods, params[0].axisValue), period = periods[index], government = governmentFor(governments, period);
       let html = `<b>${periodLabel(period)}</b> · ${government ? governmentName(government) : "–"}`;
-      const rows = geos.map(geo => [geo, series[geo][index]]).sort((a, b) => (b[1] ?? -Infinity) - (a[1] ?? -Infinity));
+      const rows = visible().map(geo => [geo, series[geo][index]]).sort((a, b) => (b[1] ?? -Infinity) - (a[1] ?? -Infinity));
       for (const [geo, value] of rows) html += `<br>${dot(colorOf(geo))}${geo === "IT" ? `<b>${escape(geoLabel(geo))}</b>` : escape(geoLabel(geo))}: ${value == null ? t`n.d.` : format(value)}`;
       return html;
     };
     const render = () => {
-      legend.innerHTML = geos.map(geo => `<button type="button" data-remove-geo="${geo}" aria-label="${escape(t`Rimuovi ${geoLabel(geo)}`)}"><i aria-hidden="true" style="background:${colorOf(geo)}"></i>${escape(geoLabel(geo))}<span aria-hidden="true">×</span></button>`).join("") || `<p class="come-va-note">${t`Aggiungi un paese per vedere la serie storica.`}</p>`;
+      assignColors();
+      legend.innerHTML = geos.map(geo => {
+        const on = !hidden.has(geo);
+        return `<button type="button" data-toggle-geo="${geo}" aria-pressed="${on}" aria-label="${escape(on ? t`Nascondi ${geoLabel(geo)} dal grafico` : t`Mostra ${geoLabel(geo)} nel grafico`)}" style="--chip:${colorOf(geo)}"><i aria-hidden="true"></i>${escape(geoLabel(geo))}</button>`;
+      }).join("") || `<p class="come-va-note">${t`Aggiungi un paese per vedere la serie storica.`}</p>`;
+      const picked = geos.filter(geo => geo !== "IT" && !AGGREGATES.includes(geo)).length;
+      pickerNote.textContent = picked >= palette.length ? t`Puoi confrontare fino a ${palette.length} paesi oltre all’Italia: per aggiungerne un altro togline uno.` : "";
+      pickerNote.hidden = picked < palette.length;
+      picker.querySelectorAll("[data-geo]").forEach(box => {
+        const geo = box.dataset.geo;
+        box.disabled = !box.checked && geo !== "IT" && !AGGREGATES.includes(geo) && picked >= palette.length;
+      });
       if (chart) {
         chart.clear();
         const ax = axes();
@@ -276,10 +351,10 @@ export function mountComeVa(root, snapshot, { t, locale }) {
           tooltip: { ...tooltipBase, formatter: tooltip },
           xAxis: { ...ax.xAxis, min: xmin, max: xmax },
           yAxis: { ...ax.yAxis, axisLabel: { ...ax.yAxis.axisLabel, formatter: axisFormat } },
-          series: [{ id: "_bands", type: "line", data: [], silent: true, markArea: markArea(xmin, xmax, highlight), markLine: markLine(xmin, xmax) }, ...geos.map(geo => ({
+          series: [{ id: "_bands", type: "line", data: [], silent: true, markArea: markArea(xmin, xmax, highlight), markLine: markLine(xmin, xmax) }, ...visible().map(geo => ({
             id: geo, name: geoLabel(geo), type: "line", z: geo === "IT" ? 5 : 3, showSymbol: annual, symbol: "circle", symbolSize: 4, connectNulls: false, emphasis: { disabled: true },
             data: periods.map((period, index) => [period.mid, series[geo][index]]),
-            lineStyle: { color: colorOf(geo), width: geo === "IT" ? 3 : 2, type: AGGREGATES.includes(geo) ? "dashed" : "solid" }, itemStyle: { color: colorOf(geo) }
+            lineStyle: { color: colorOf(geo), width: geo === "IT" ? 3 : 2, type: geo === "EA21" ? "dotted" : AGGREGATES.includes(geo) ? "dashed" : "solid" }, itemStyle: { color: colorOf(geo) }
           }))]
         });
         relabel(chart, "_bands", 0, xmin, xmax, highlight, true);
@@ -292,14 +367,15 @@ export function mountComeVa(root, snapshot, { t, locale }) {
     const setGovernment = id => { highlight = id; select.value = id; render(); };
     select.addEventListener("change", () => setGovernment(select.value));
     if (chart) bindTap(chart, setGovernment);
-    picker.addEventListener("change", event => { const geo = event.target.dataset.geo; if (!geo) return; geos = event.target.checked ? [...geos, geo] : geos.filter(item => item !== geo); render(); });
+    picker.addEventListener("change", event => { const geo = event.target.dataset.geo; if (!geo) return; hidden.delete(geo); geos = event.target.checked ? [...geos, geo] : geos.filter(item => item !== geo); render(); });
     legend.addEventListener("click", event => {
-      const button = event.target.closest("[data-remove-geo]");
+      const button = event.target.closest("[data-toggle-geo]");
       if (!button) return;
-      geos = geos.filter(item => item !== button.dataset.removeGeo);
-      picker.querySelector(`[data-geo="${button.dataset.removeGeo}"]`).checked = false;
+      const geo = button.dataset.toggleGeo;
+      hidden.has(geo) ? hidden.delete(geo) : hidden.add(geo);
       render();
-      (legend.querySelector("button") ?? root.querySelector(".europe-country-picker summary")).focus();
+      // La legenda viene riscritta: il fuoco torna sulla stessa pastiglia, non sulla prima.
+      legend.querySelector(`[data-toggle-geo="${geo}"]`)?.focus({ preventScroll: true });
     });
     render();
     if (chart) charts.push({ chart, render });

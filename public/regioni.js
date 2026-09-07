@@ -120,7 +120,9 @@ export function mountRegionsExplorer(root, { accounts, stateSpending = null }, {
         type: "bar", barWidth: compact() ? 12 : 15, cursor: "pointer",
         data: ascending.map(row => ({ value: Number(billions(row.residual).toFixed(2)), itemStyle: { color: row.residual >= 0 ? GREEN : RED, borderRadius: row.residual >= 0 ? [0, 4, 4, 0] : [4, 0, 0, 4] } })),
         label: { show: true, position: "right", color: INK, fontSize: compact() ? 10.5 : 12, fontWeight: 700, formatter: params => number(params.value, 1, true) },
-        markLine: { silent: true, symbol: "none", label: { show: false }, lineStyle: { color: INK, width: 1 }, data: [{ xAxis: 0 }] }
+        // Lo zero e’ una linea di struttura, non un dato incerto: senza type ECharts la disegna
+        // tratteggiata, e il tratteggio nel sito significa gia’ altro.
+        markLine: { silent: true, symbol: "none", label: { show: false }, lineStyle: { color: INK, width: 1, type: "solid" }, data: [{ xAxis: 0 }] }
       }]
     }, true);
     const top = rows[0], bottom = rows.at(-1);
@@ -163,7 +165,8 @@ export function mountRegionsExplorer(root, { accounts, stateSpending = null }, {
         name: t`Residuo`, type: "line", data: residuals, symbol: "circle", symbolSize: 7, showSymbol: false, cursor: "pointer",
         lineStyle: { color: GREEN, width: 2.5 }, itemStyle: { color: GREEN }, areaStyle: { color: "rgba(22,79,54,.11)", origin: 0 }, emphasis: { focus: "none" },
         markPoint: { data: [{ coord: [index, residuals[index]], symbol: "circle", symbolSize: 12, itemStyle: { color: RED, borderColor: "#ffffff", borderWidth: 2 }, label: { show: true, position: residuals[index] >= 0 ? "top" : "bottom", distance: 10, color: INK, fontWeight: 800, fontSize: 12, formatter: number(residuals[index], 1, true) } }] },
-        markLine: { silent: true, symbol: "none", label: { show: false }, lineStyle: { color: INK, width: 1 }, data: [{ yAxis: 0 }] }
+        // Come sopra: lo zero e’ continuo, non tratteggiato.
+        markLine: { silent: true, symbol: "none", label: { show: false }, lineStyle: { color: INK, width: 1, type: "solid" }, data: [{ yAxis: 0 }] }
       }];
     chart?.resize();
     chart?.setOption({
@@ -218,7 +221,9 @@ export function mountRegionsExplorer(root, { accounts, stateSpending = null }, {
       series: [{
         type: "bar", barWidth: compact() ? 12 : 15, data: ascending.map(row => Number(row.value.toFixed(2))), itemStyle: { color: GREEN, borderRadius: [0, 4, 4, 0] },
         label: { show: true, position: "right", color: INK, fontSize: compact() ? 10.5 : 12, fontWeight: 700, formatter: params => format(params.value) },
-        markLine: italyValue === null || measure === "total" ? undefined : { silent: true, symbol: "none", lineStyle: { color: RED, width: 1.5 }, label: { position: "end", color: RED, fontWeight: 800, fontSize: 11, formatter: `${t`Italia`} ${format(italyValue)}` }, data: [{ xAxis: Number(italyValue.toFixed(2)) }] }
+        // Qui il tratteggio e’ voluto e dichiarato: e’ un riferimento (il valore Italia), non una
+        // linea di struttura, e in questo grafico nessun’altra serie usa il tratteggio.
+        markLine: italyValue === null || measure === "total" ? undefined : { silent: true, symbol: "none", lineStyle: { color: RED, width: 1.5, type: "dashed" }, label: { position: "end", color: RED, fontWeight: 800, fontSize: 11, formatter: `${t`Italia`} ${format(italyValue)}` }, data: [{ xAxis: Number(italyValue.toFixed(2)) }] }
       }]
     }, true);
     readout([
