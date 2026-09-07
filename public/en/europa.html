@@ -22,9 +22,9 @@
     <title>Italy vs Europe: debt, expenditure and rankings · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/favicon.png">
-    <link rel="stylesheet" href="/styles.css?v=125">
-    <script defer src="/vendor/echarts.min.js?v=125"></script>
-    <script type="module" src="/app.js?v=125"></script>
+    <link rel="stylesheet" href="/styles.css?v=132">
+    <script defer src="/vendor/echarts.min.js?v=132"></script>
+    <script type="module" src="/app.js?v=132"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -41,12 +41,28 @@
         <a href="/en/pensioni">Pensions</a>
         <a href="/en/debito-pubblico">Public debt</a>
         <a href="/en/ricchezza">Wealth</a>
-        <a href="/en/europa">Europe</a>
+        <a href="/en/regioni">Regions</a>
+        <a href="/en/europa">Europe</a><a href="/en/lavoro">Jobs</a><a href="/en/crescita">Growth</a><a href="/en/pressione-fiscale">Tax burden</a>
+        <a href="/en/redditi">Income</a>
         <a href="/europa" hreflang="it" lang="it">Italiano</a>
       </nav>
     </header>
 
-    <main id="contenuto"><section class="analysis-section europe-page" id="europa"><div class="section-heading"><div><h1>Italy vs Europe</h1></div><p>Choose what to compare. All 27 EU countries, Eurostat data only.</p></div><div id="europe-comparison" data-europe="all"><p>Loading official Eurostat data…</p></div><noscript><p>Enable JavaScript to explore the comparisons. <a href="https://ec.europa.eu/eurostat/databrowser/">Eurostat</a></p></noscript></section></main>
+    <main id="contenuto">
+      <section class="analysis-section" id="europa">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow"><span></span> Eurostat · 27 EU countries</p>
+            <h1>How does Italy<br>compare in Europe?</h1>
+          </div>
+          <!-- Fallback text: as soon as the data arrives, europe.js replaces it with the answer
+               for the selected indicator, measure and year, so the opening is a fact, not a promise. -->
+          <p data-europe-lead>Debt, health, education, pensions: Italy compared with the other 26 EU countries, using the same definition and the same year for everyone. Eurostat data only. Change the indicator and the measure below.</p>
+        </div>
+        <div id="europe-comparison" data-europe="all"><p>Loading official Eurostat data…</p></div>
+        <noscript><p>Enable JavaScript to explore the comparisons. <a href="https://ec.europa.eu/eurostat/databrowser/">Eurostat</a></p></noscript>
+      </section>
+    </main>
 
     <footer data-footer><p>Official data: Eurostat, European Commission. Per-person amounts are calculations by this portal.</p>
       <nav class="footer-links" data-static-links>

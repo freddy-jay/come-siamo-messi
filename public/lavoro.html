@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Occupati, disoccupati e inattivi in Italia trimestre per trimestre dal 2009, con i governi in carica sullo sfondo. Dati Eurostat, variazioni per governo calcolate dal portale.">
+    <link rel="canonical" href="https://www.comesiamomessi.it/lavoro">
+    <link rel="alternate" hreflang="it" href="https://www.comesiamomessi.it/lavoro">
+    <link rel="alternate" hreflang="en" href="https://www.comesiamomessi.it/en/lavoro">
+    <link rel="alternate" hreflang="x-default" href="https://www.comesiamomessi.it/lavoro">
+    <meta property="og:site_name" content="Come siamo messi?">
+    <meta property="og:locale" content="it_IT">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Lavoro, governo per governo: occupati, disoccupati e inattivi · Come siamo messi?">
+    <meta property="og:description" content="Occupati, disoccupati e inattivi in Italia trimestre per trimestre dal 2009, con i governi in carica sullo sfondo. Dati Eurostat, variazioni per governo calcolate dal portale.">
+    <meta property="og:url" content="https://www.comesiamomessi.it/lavoro">
+    <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
+    <meta property="og:image:width" content="2400">
+    <meta property="og:image:height" content="1260">
+    <meta name="twitter:card" content="summary_large_image">
+    <title>Lavoro, governo per governo: occupati, disoccupati e inattivi · Come siamo messi?</title>
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
+    <link rel="apple-touch-icon" href="/favicon.png">
+    <link rel="stylesheet" href="/styles.css?v=132">
+    <script defer src="/vendor/echarts.min.js?v=132"></script>
+    <script type="module" src="/app.js?v=132"></script>
+    <script>
+      window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    </script>
+    <script defer src="/_vercel/insights/script.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#contenuto">Vai al contenuto</a>
+    <header class="site-header" data-source="eurostat">
+      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
+      <nav aria-label="Navigazione principale">
+        <a href="/#conti">I conti</a>
+        <a href="/previsto-e-speso">Previsto e speso</a>
+        <a href="/le-mie-tasse">Le mie tasse</a>
+        <a href="/pensioni">Pensioni</a>
+        <a href="/debito-pubblico">Debito pubblico</a>
+        <a href="/ricchezza">Ricchezza</a>
+        <a href="/regioni">Regioni</a>
+        <a href="/europa">Europa</a>
+        <a href="/lavoro">Lavoro</a>
+        <a href="/crescita">Crescita</a>
+        <a href="/pressione-fiscale">Pressione fiscale</a>
+        <a href="/redditi">Redditi</a>
+        <a href="/en/regioni" hreflang="en" lang="en">English</a>
+      </nav>
+    </header>
+
+    <main id="contenuto">
+      <section class="analysis-section come-va-page" id="lavoro">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow"><span></span> Eurostat · Indagine sulle forze di lavoro</p>
+            <h1>Il lavoro,<br>governo per governo.</h1>
+          </div>
+          <!-- Testo di riserva con i numeri dello snapshot: come-va.js lo riscrive a ogni governo scelto. -->
+          <p data-come-va-lead>Con il governo Meloni, dal T3 2022 al T1 2026, gli occupati sono 987 mila in più, i disoccupati 804 mila in meno e gli inattivi 324 mila in meno. Tocca una fascia del grafico per leggere gli altri governi.</p>
+        </div>
+        <div id="come-va" data-come-va="lavoro" aria-busy="true"><p>Caricamento dei dati Eurostat…</p></div>
+        <noscript><p>Attiva JavaScript per esplorare i dati. <a href="https://ec.europa.eu/eurostat/databrowser/">Eurostat</a></p></noscript>
+        <p class="next-chapter"><a href="/crescita">E il PIL? Vedi se l’Italia cresce come l’Europa →</a></p>
+      </section>
+    </main>
+
+    <footer data-footer>
+      <p>Occupati, disoccupati e inattivi: Eurostat, indagine sulle forze di lavoro. La cronologia dei governi è della Presidenza del Consiglio; l’attribuzione dei trimestri e le variazioni per governo sono calcoli dichiarati del portale.</p>
+      <nav class="footer-links" data-static-links>
+        <a href="/catalogo">Catalogo dei dati</a>
+        <a href="/catalogo#atlante">Atlante dei sistemi</a>
+        <a href="/catalogo#copertura">Quali domande reggono i dati</a>
+      </nav>
+    </footer>
+    <div class="toast" id="error-toast" role="alert" hidden>Non è stato possibile caricare i dati sul lavoro.</div>
+  </body>
+</html>

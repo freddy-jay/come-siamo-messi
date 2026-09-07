@@ -35,7 +35,7 @@ test("app.js usa solo la forma t`…`: t(\"…\") sfuggirebbe all'estrattore e r
   assert.doesNotMatch(app, /(^|[^\w$.])t\(["']/, "usa t`testo` al posto di t(\"testo\")");
 });
 
-const EN_PAGES = ["index", "previsto-e-speso", "le-mie-tasse", "pensioni", "debito-pubblico", "ricchezza", "catalogo", "europa"];
+const EN_PAGES = ["index", "previsto-e-speso", "le-mie-tasse", "pensioni", "debito-pubblico", "ricchezza", "europa", "redditi", "regioni", "lavoro", "crescita", "pressione-fiscale", "catalogo"];
 
 test("ogni pagina pubblicata ha il clone inglese: stessi id, lang, canonical e hreflang in entrambe le direzioni", async () => {
   const { readFile } = await import("node:fs/promises");
@@ -54,7 +54,7 @@ test("ogni pagina pubblicata ha il clone inglese: stessi id, lang, canonical e h
     // I link interni della pagina inglese restano in inglese: /en/pensioni, /en#conti, mai /pensioni.
     // Il solo link italiano ammesso è il selettore lingua statico (hreflang="it").
     const stray = [...en.matchAll(/<a [^>]*href="(\/[^"]*)"[^>]*>/g)].filter(match => !match[0].includes('hreflang="it"')).map(match => match[1])
-      .filter(href => !/^\/en(\/|#|$)/.test(href) && !/\.(css|js|png|xml|txt|svg)(\?|$)/.test(href));
+      .filter(href => !/^\/en(\/|#|$)/.test(href) && !/\.(css|js|json|png|xml|txt|svg)(\?|$)/.test(href));
     assert.deepEqual(stray, [], `${name}: link interni senza /en`);
     assert.doesNotMatch(en, /[—–]/, `${name}: niente trattini lunghi nei testi`);
     assert.ok(en.includes(`?v=${(it.match(/\?v=(\d+)/) ?? [])[1]}`), `${name}: stessa versione degli asset della pagina italiana`);

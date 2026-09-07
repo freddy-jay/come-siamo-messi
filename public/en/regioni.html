@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Fiscal residual region by region: which Italian regions pay in more than they receive and how that has changed since 2000, using the Territorial Public Accounts of the Prime Minister’s Office and the State spending by region published by BDAP.">
+    <link rel="canonical" href="https://www.comesiamomessi.it/en/regioni">
+    <link rel="alternate" hreflang="it" href="https://www.comesiamomessi.it/regioni">
+    <link rel="alternate" hreflang="en" href="https://www.comesiamomessi.it/en/regioni">
+    <link rel="alternate" hreflang="x-default" href="https://www.comesiamomessi.it/regioni">
+    <meta property="og:site_name" content="Come siamo messi?">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Fiscal residual by region: who pays in and who receives · Come siamo messi?">
+    <meta property="og:description" content="Fiscal residual region by region: which Italian regions pay in more than they receive and how that has changed since 2000, using the Territorial Public Accounts of the Prime Minister’s Office and the State spending by region published by BDAP.">
+    <meta property="og:url" content="https://www.comesiamomessi.it/en/regioni">
+    <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
+    <meta property="og:image:width" content="2400">
+    <meta property="og:image:height" content="1260">
+    <meta property="og:image:alt" content="Come siamo messi? Follow the public money: the public accounts with official data from MEF, ISTAT, Eurostat and Banca d’Italia">
+    <meta name="twitter:card" content="summary_large_image">
+    <title>Fiscal residual by region: who pays in and who receives · Come siamo messi?</title>
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
+    <link rel="apple-touch-icon" href="/favicon.png">
+    <link rel="stylesheet" href="/styles.css?v=132">
+    <script defer src="/vendor/echarts.min.js?v=132"></script>
+    <script type="module" src="/app.js?v=132"></script>
+    <script>
+      window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    </script>
+    <script defer src="/_vercel/insights/script.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#contenuto">Skip to content</a>
+    <header class="site-header" data-source="cpt">
+      <a class="brand" href="/en"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
+      <nav aria-label="Main navigation">
+        <a href="/en#conti">The accounts</a>
+        <a href="/en/previsto-e-speso">Planned vs spent</a>
+        <a href="/en/le-mie-tasse">My taxes</a>
+        <a href="/en/pensioni">Pensions</a>
+        <a href="/en/debito-pubblico">Public debt</a>
+        <a href="/en/ricchezza">Wealth</a>
+        <a href="/en/regioni">Regions</a>
+        <a href="/en/europa">Europe</a><a href="/en/lavoro">Jobs</a><a href="/en/crescita">Growth</a><a href="/en/pressione-fiscale">Tax burden</a>
+        <a href="/en/redditi">Income</a>
+        <a href="/regioni" hreflang="it" lang="it">Italiano</a>
+      </nav>
+    </header>
+
+    <main id="contenuto">
+      <section class="analysis-section regions-page" id="regioni">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow"><span></span> Territorial Public Accounts · Prime Minister’s Office</p>
+            <h1>The regions: who pays in and who receives.</h1>
+          </div>
+          <p>Every region pays taxes and contributions and receives public spending: schools, pensions, hospitals, roads. The difference is called the <b>fiscal residual</b>. Here we calculate it from the Territorial Public Accounts (Conti Pubblici Territoriali), the official database of the Prime Minister’s Office, and set it beside the State spending by region published by BDAP.</p>
+        </div>
+        <div id="regions-explorer" data-regions><p>Loading official data…</p></div>
+        <noscript><p>Enable JavaScript to explore the data. <a href="https://politichecoesione.governo.it/it/politica-di-coesione/misurazione-valutazione-e-trasparenza/la-misurazione-delle-politiche-di-coesione/conti-pubblici-territoriali-cpt/i-dati/catalogo-open-cpt/">Open CPT catalogue</a></p></noscript>
+        <p class="next-chapter"><a href="/en/europa">And compared with other European countries? Compare debt and spending across Europe →</a></p>
+      </section>
+    </main>
+
+    <footer data-footer>
+      <p>Fiscal residual from the Territorial Public Accounts (Prime Minister’s Office, Department for Cohesion Policies, CC BY 3.0 licence): revenue and spending come from the source, the difference is a calculation by this portal. State spending by region comes from the Spesa Statale Regionalizzata published by BDAP (MEF).</p>
+      <nav class="footer-links" data-static-links>
+        <a href="/en/catalogo">Data catalogue</a>
+        <a href="/en/catalogo#atlante">Atlas of the systems</a>
+        <a href="/en/catalogo#copertura">Which questions the data can answer</a>
+      </nav>
+    </footer>
+    <div class="toast" id="error-toast" role="alert" hidden>We couldn’t load the regional data.</div>
+  </body>
+</html>

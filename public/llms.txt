@@ -1,6 +1,6 @@
 # Come siamo messi?
 
-> Portale di educazione civica sui conti pubblici italiani. Spiega bilancio dello Stato, tasse, pensioni, debito pubblico e ricchezza delle famiglie usando solo dati ufficiali: BDAP (il catalogo open data del MEF, Ragioneria Generale dello Stato) più tre fonti esterne dichiarate (ISTAT per l'inflazione, Eurostat per famiglie, pensioni e debito, Banca d'Italia per la ricchezza). Tutto in italiano, pensato per chi non è del mestiere. Ogni numero mostrato è tracciabile alla fonte; le elaborazioni del portale (rivalutazioni, stime, simulazioni) sono sempre dichiarate come tali.
+> Portale di educazione civica sui conti pubblici italiani. Spiega bilancio dello Stato, tasse, pensioni, debito pubblico e ricchezza delle famiglie usando solo dati ufficiali: BDAP (il catalogo open data del MEF, Ragioneria Generale dello Stato) più quattro fonti esterne dichiarate (ISTAT per l'inflazione, Eurostat per famiglie, pensioni, debito ed Europa, Banca d'Italia per la ricchezza, Presidenza del Consiglio per i Conti Pubblici Territoriali delle regioni). Tutto in italiano, pensato per chi non è del mestiere. Ogni numero mostrato è tracciabile alla fonte; le elaborazioni del portale (rivalutazioni, stime, simulazioni) sono sempre dichiarate come tali.
 
 ## Pagine
 
@@ -12,6 +12,7 @@ Ogni pagina esiste anche in inglese sotto /en (per esempio https://www.comesiamo
 - [Pensioni](https://www.comesiamomessi.it/pensioni): spesa pensionistica, finanziamento, beneficiari e demografia (Eurostat ESSPROS)
 - [Debito pubblico](https://www.comesiamomessi.it/debito-pubblico): stock, strumenti, detentori, scadenze e costo per interessi
 - [Ricchezza](https://www.comesiamomessi.it/ricchezza): patrimonio delle famiglie per decili, composizione, conti e depositi, costi della casa; con la card "Dove ti collochi?" (Banca d'Italia, Conti distributivi sulla ricchezza)
+- [Regioni](https://www.comesiamomessi.it/regioni): residuo fiscale regione per regione dal 2000 (entrate meno spese pubbliche, calcolo del portale sui Conti Pubblici Territoriali della Presidenza del Consiglio) e spesa dello Stato per regione (BDAP, Spesa Statale Regionalizzata)
 - [Catalogo dei dati](https://www.comesiamomessi.it/catalogo): le ~3.700 pubblicazioni BDAP raggruppate in famiglie leggibili, con l'atlante dei sistemi di dati
 
 ## Fonti
@@ -20,7 +21,12 @@ Ogni pagina esiste anche in inglese sotto /en (per esempio https://www.comesiamo
 - ISTAT, indice NIC dei prezzi al consumo (per la rivalutazione all'inflazione)
 - Eurostat (EU-SILC, ESSPROS, debito di Maastricht, forze di lavoro)
 - Banca d'Italia, Conti distributivi sulla ricchezza delle famiglie (DWA)
+- Presidenza del Consiglio dei Ministri, Dipartimento per le politiche di coesione: Conti Pubblici Territoriali (CPT), catalogo open su politichecoesione.governo.it, licenza CC BY 3.0
 
 I dati serviti dal sito sono snapshot JSON statici sotto /data/ (per esempio /data/state-account.json, /data/wealth.json): riusabili, con le stesse fonti dichiarate nei campi "source".
 
 - [Italia ed Europa](https://www.comesiamomessi.it/europa): confronto di debito, spesa per funzione COFOG e pensioni ESSPROS fra i 27 Stati UE, con riferimento UE-27; % PIL, % spesa totale e euro per abitante, ranking descrittivo. Solo Eurostat (gov_10dd_edpt1, gov_10a_exp, spr_exp_pens, demo_gind, demo_pjan).
+- [Redditi](https://www.comesiamomessi.it/redditi): distribuzione dei redditi dichiarati per classe e fascia d’età (34 classi per 5 fasce) e confronto personale come intervallo. Fonte MEF, Dipartimento delle Finanze (dichiarazioni 2025, anno d’imposta 2024), distinta da BDAP.
+- [Lavoro](https://www.comesiamomessi.it/lavoro): occupati, disoccupati e inattivi in Italia trimestre per trimestre dal 2009 (Eurostat lfsi_emp_q, une_rt_q, lfsq_igan), con i governi in carica come fasce sullo sfondo; le variazioni per governo sono calcoli dichiarati del portale.
+- [Crescita](https://www.comesiamomessi.it/crescita): PIL a prezzi costanti (indice 2015 = 100) dell’Italia contro UE-27, area euro e i 27 Stati UE dal 2000 (Eurostat namq_10_gdp), con i governi in carica sullo sfondo.
+- [Pressione fiscale](https://www.comesiamomessi.it/pressione-fiscale): imposte e contributi sociali in % del PIL dal 1995, Italia contro UE-27 e gli altri Stati UE (Eurostat gov_10a_taxag), con i governi in carica sullo sfondo.

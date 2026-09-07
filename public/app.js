@@ -98,23 +98,41 @@ const state = {
   filters: { search: "", content: "", theme: "", cadence: "" }
 };
 
-// La barra di navigazione è un componente unico: le pagine contengono solo
-// <header class="site-header" data-source="mef|eurostat"></header> e ogni voce,
-// etichetta od ordine si cambia in un posto solo, qui.
+// Il registro delle pagine: ogni pagina pubblicata è una voce qui, con il gruppo del
+// menu, la domanda a cui risponde e una riga di presentazione. Da questo elenco nascono
+// il menu a gruppi dell'header, la griglia "Le altre domande" in home e i controlli dei
+// test (menu statico, sitemap, manifest di pubblicazione). Aggiungere una pagina =
+// aggiungere una voce qui, poi allineare i file elencati in AGENTS.md.
+// Le pagine contengono solo <header class="site-header" data-source="…"> con il menu
+// statico per i crawler: app.js lo riscrive.
+const NAV_GROUPS = [
+  { id: "stato", label: t`Lo Stato` },
+  { id: "tu", label: t`Dove ti collochi?` },
+  { id: "confronti", label: t`E rispetto agli altri?` }
+];
+
 const NAV_LINKS = [
-  { href: "/#conti", label: t`I conti` },
-  { href: "/previsto-e-speso", label: t`Previsto e speso` },
-  { href: "/le-mie-tasse", label: t`Le mie tasse` },
-  { href: "/pensioni", label: t`Pensioni` },
-  { href: "/debito-pubblico", label: t`Debito pubblico` },
-  { href: "/ricchezza", label: t`Ricchezza` },
-  { href: "/europa", label: t`Europa` }
+  { href: "/#conti", group: "stato", label: t`I conti`, question: t`Da dove arrivano i soldi e dove finiscono?`, blurb: t`Entrate previste e spese autorizzate del bilancio dello Stato, voce per voce, con i dati del MEF.` },
+  { href: "/previsto-e-speso", group: "stato", label: t`Previsto e speso`, question: t`Quanto era previsto e quanto è uscito davvero?`, blurb: t`Legge di bilancio, spese autorizzate e pagamenti a confronto, anno per anno.` },
+  { href: "/debito-pubblico", group: "stato", label: t`Debito pubblico`, question: t`Quanto debito abbiamo e chi lo possiede?`, blurb: t`Quanto è, in che forma, chi lo detiene e quanto costa in interessi, con i dati Eurostat.` },
+  { href: "/pensioni", group: "stato", label: t`Pensioni`, question: t`Quanto costano le pensioni e chi le paga?`, blurb: t`Spesa pensionistica, finanziamento e beneficiari, con i dati Eurostat trasmessi da ISTAT.` },
+  { href: "/regioni", group: "confronti", label: t`Regioni`, question: t`Quali regioni versano più di quanto ricevono?`, blurb: t`Residuo fiscale regione per regione dal 2000, con i Conti Pubblici Territoriali della Presidenza del Consiglio.` },
+  { href: "/europa", group: "confronti", label: t`Europa`, question: t`E rispetto ai francesi? Ai tedeschi?`, blurb: t`Debito, sanità, scuola: confronta tutti i 27 Stati UE, con classifica e valori per abitante.` },
+  { href: "/lavoro", group: "stato", label: t`Lavoro`, question: t`Chi ha creato più posti di lavoro?`, blurb: t`Occupati, disoccupati e inattivi trimestre per trimestre dal 2009, con i governi in carica sullo sfondo. Dati Eurostat.` },
+  { href: "/crescita", group: "confronti", label: t`Crescita`, question: t`L’Italia cresce meno degli altri?`, blurb: t`Il PIL italiano contro la media europea e gli altri paesi dal 2000, governo per governo. Dati Eurostat.` },
+  { href: "/pressione-fiscale", group: "confronti", label: t`Pressione fiscale`, question: t`Le tasse sono salite o scese, e con chi al governo?`, blurb: t`Tasse e contributi in rapporto al PIL dal 1995, Italia ed Europa, con i governi in carica sullo sfondo. Dati Eurostat.` },
+  { href: "/le-mie-tasse", group: "tu", label: t`Le mie tasse`, question: t`Dove vanno le mie tasse?`, blurb: t`Stima la tua IRPEF e vedi come si divide tra le voci di spesa del bilancio dello Stato.` },
+  { href: "/redditi", group: "tu", label: t`Redditi`, question: t`Quanto dichiarano gli italiani, e tu dove ti collochi?`, blurb: t`Le classi di reddito per fascia d’età nelle dichiarazioni raccolte dal MEF, con il tuo confronto.` },
+  { href: "/ricchezza", group: "tu", label: t`Ricchezza`, question: t`Quanto sono ricche le famiglie italiane?`, blurb: t`Patrimonio per decili e dove ti collochi, con i conti distributivi della Banca d’Italia.` }
 ];
 
 const NAV_SOURCES = {
+  finanze: { href: "https://www1.finanze.gov.it/finanze/analisi_stat/public/index.php?opendata=yes", label: "MEF · Finanze" },
   mef: { href: "https://bdap-opendata.rgs.mef.gov.it/content/api", label: "MEF" },
   eurostat: { href: "https://ec.europa.eu/eurostat/databrowser/", label: "Eurostat" },
-  bancaditalia: { href: "https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html", label: "Banca d’Italia" }
+  bancaditalia: { href: "https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html", label: "Banca d’Italia" },
+  // Conti Pubblici Territoriali: Presidenza del Consiglio, Dipartimento per le politiche di coesione.
+  cpt: { href: "https://politichecoesione.governo.it/it/politica-di-coesione/misurazione-valutazione-e-trasparenza/la-misurazione-delle-politiche-di-coesione/conti-pubblici-territoriali-cpt/i-dati/catalogo-open-cpt/", label: "Palazzo Chigi" }
 };
 
 function renderSiteHeader() {
@@ -124,16 +142,26 @@ function renderSiteHeader() {
   const path = pagePath();
   const isHome = path === "/";
   const switchHref = otherLanguageHref(path);
+  const isCurrent = link => link.href === path || (isHome && link.href === "/#conti");
+  const navHref = link => isHome && link.href.startsWith("/#") ? link.href.slice(1) : localHref(link.href);
+  // Il menu è a gruppi: ogni gruppo è un pulsante che apre l'elenco delle sue pagine,
+  // con la domanda accanto al nome. Così la barra resta corta anche quando le pagine crescono.
+  const groups = NAV_GROUPS.map(group => {
+    const links = NAV_LINKS.filter(link => link.group === group.id);
+    return `<div class="nav-group">
+        <button type="button" class="nav-group-toggle${links.some(isCurrent) ? " is-current" : ""}" aria-expanded="false" aria-controls="nav-group-${group.id}">${group.label} <span aria-hidden="true">▾</span></button>
+        <div class="nav-group-links" id="nav-group-${group.id}" hidden>
+          ${links.map(link => `<a href="${navHref(link)}"${isCurrent(link) ? ' aria-current="page"' : ""}><strong>${link.label}</strong><span>${link.question}</span></a>`).join("\n          ")}
+        </div>
+      </div>`;
+  }).join("\n      ");
   header.innerHTML = `
     <a class="brand" href="${isHome ? "#top" : localHref("/")}" aria-label="${isHome ? t`Come siamo messi, torna all’inizio` : t`Come siamo messi, torna alla home`}">
       <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
       <span>Come siamo messi?</span>
     </a>
     <nav aria-label="${t`Navigazione principale`}" id="primary-nav">
-      ${NAV_LINKS.map(link => {
-        const href = isHome && link.href.startsWith("/#") ? link.href.slice(1) : localHref(link.href);
-        return `<a href="${href}"${link.href === path ? ' aria-current="page"' : ""}>${link.label}</a>`;
-      }).join("\n      ")}
+      ${groups}
     </nav>
     <div class="header-tools">
       <div class="lang-toggle" role="group" aria-label="Lingua / Language">
@@ -155,12 +183,20 @@ function renderSiteFooter() {
   // I link statici nell'HTML servono a chi non esegue JavaScript: qui li sostituiamo.
   footer.querySelector("[data-static-links]")?.remove();
   const sourceKey = document.querySelector(".site-header[data-source]")?.dataset.source ?? "mef";
-  const sourceLink = sourceKey === "eurostat"
+  const sourceLink = sourceKey === "finanze"
+    ? `<a href="${NAV_SOURCES.finanze.href}" target="_blank" rel="noreferrer">${t`Statistiche fiscali del Dipartimento delle Finanze`} ↗</a>`
+    : sourceKey === "eurostat"
     ? `<a href="${NAV_SOURCES.eurostat.href}" target="_blank" rel="noreferrer">${t`Banca dati Eurostat`} ↗</a>`
     : sourceKey === "bancaditalia"
       ? `<a href="${NAV_SOURCES.bancaditalia.href}" target="_blank" rel="noreferrer">${t`Conti distributivi Banca d’Italia`} ↗</a>`
-      : `<a href="${NAV_SOURCES.mef.href}" target="_blank" rel="noreferrer">${t`API ufficiali BDAP`} ↗</a>`;
-  footer.insertAdjacentHTML("afterbegin", `<a class="brand footer-brand" href="${localHref("/")}"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>`);
+      : sourceKey === "cpt"
+        ? `<a href="${NAV_SOURCES.cpt.href}" target="_blank" rel="noreferrer">${t`Catalogo open dei Conti Pubblici Territoriali`} ↗</a>`
+        : `<a href="${NAV_SOURCES.mef.href}" target="_blank" rel="noreferrer">${t`API ufficiali BDAP`} ↗</a>`;
+  // In fondo a ogni pagina, l'elenco completo delle pagine per gruppo, dallo stesso registro del menu.
+  const path = pagePath();
+  const pages = NAV_GROUPS.map(group => `<div class="footer-group"><p>${group.label}</p>${NAV_LINKS.filter(link => link.group === group.id).map(link =>
+    `<a href="${localHref(link.href)}"${link.href === path ? ' aria-current="page"' : ""}>${link.label}<span>${link.question}</span></a>`).join("")}</div>`).join("");
+  footer.insertAdjacentHTML("afterbegin", `<nav class="footer-pages" aria-label="${t`Tutte le pagine`}">${pages}</nav><a class="brand footer-brand" href="${localHref("/")}"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>`);
   footer.insertAdjacentHTML("beforeend", `
       <a href="${localHref("/catalogo")}">${t`Catalogo dei dati`}</a>
       <a href="${localHref("/catalogo#atlante")}">${t`Atlante dei sistemi`}</a>
@@ -168,8 +204,38 @@ function renderSiteFooter() {
       ${sourceLink}`);
 }
 
+// La griglia "Le altre domande" in home elenca tutte le pagine del registro: l'HTML ne
+// contiene una copia statica per i crawler, riscritta qui così resta allineata al menu.
+function renderHomeQuestions() {
+  const grid = document.querySelector(".next-grid");
+  if (!grid) return;
+  grid.innerHTML = NAV_LINKS.filter(link => !link.href.startsWith("/#")).map(link =>
+    `<a href="${localHref(link.href)}"><span>${link.label}</span><h4>${link.question}</h4><p>${link.blurb}</p></a>`
+  ).join("\n");
+}
+
 renderSiteHeader();
+renderHomeQuestions();
 renderSiteFooter();
+
+// In fondo a ogni pagina (home esclusa: ha già la griglia), sopra il footer, le altre
+// domande dello stesso gruppo del menu. Chi arriva da un link esterno non vede mai la
+// home: a fine lettura trova il passo successivo senza aprire il menu.
+function renderRelatedQuestions() {
+  const footer = document.querySelector("footer[data-footer]");
+  const path = pagePath();
+  if (!footer || path === "/") return;
+  const current = NAV_LINKS.find(link => link.href === path);
+  if (!current) return;
+  const group = NAV_GROUPS.find(item => item.id === current.group);
+  const others = NAV_LINKS.filter(link => link.group === current.group && link.href !== path);
+  if (!group || !others.length) return;
+  footer.insertAdjacentHTML("beforebegin", `<section class="related-questions" aria-label="${t`Altre domande`}">
+      <p class="eyebrow"><span></span> ${t`Altre domande`} · ${group.label}</p>
+      <div class="next-grid">${others.map(link => `<a href="${localHref(link.href)}"><span>${link.label}</span><h4>${link.question}</h4></a>`).join("")}</div>
+    </section>`);
+}
+renderRelatedQuestions();
 
 const elements = {
   navToggle: document.querySelector(".nav-toggle"),
@@ -3956,26 +4022,50 @@ function readFilters() {
 }
 
 function bindEvents() {
+  const groupToggles = () => [...document.querySelectorAll(".nav-group-toggle")];
+  const setGroup = (button, open) => {
+    button.setAttribute("aria-expanded", String(open));
+    const panel = document.getElementById(button.getAttribute("aria-controls"));
+    if (panel) panel.hidden = !open;
+  };
+  const closeGroups = () => {
+    const open = groupToggles().find(button => button.getAttribute("aria-expanded") === "true");
+    groupToggles().forEach(button => setGroup(button, false));
+    return open;
+  };
   const closeNav = () => {
     elements.primaryNav.classList.remove("open");
     elements.navToggle.setAttribute("aria-expanded", "false");
     elements.navToggle.setAttribute("aria-label", t`Apri il menu`);
+    closeGroups();
   };
   elements.navToggle?.addEventListener("click", () => {
     const open = elements.primaryNav.classList.toggle("open");
     elements.navToggle.setAttribute("aria-expanded", String(open));
     elements.navToggle.setAttribute("aria-label", open ? t`Chiudi il menu` : t`Apri il menu`);
+    // Nel pannello mobile i gruppi partono tutti aperti: l'elenco completo è a un tocco.
+    groupToggles().forEach(button => setGroup(button, open));
   });
   elements.primaryNav?.addEventListener("click", event => {
+    const toggle = event.target.closest(".nav-group-toggle");
+    if (toggle) {
+      const open = toggle.getAttribute("aria-expanded") !== "true";
+      // Su desktop si apre un gruppo alla volta; nel pannello mobile ogni gruppo si piega da solo.
+      if (!elements.primaryNav.classList.contains("open")) closeGroups();
+      setGroup(toggle, open);
+      return;
+    }
     if (event.target.closest("a")) closeNav();
   });
   document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && elements.primaryNav.classList.contains("open")) closeNav();
+    if (event.key !== "Escape") return;
+    if (elements.primaryNav.classList.contains("open")) { closeNav(); elements.navToggle.focus(); return; }
+    closeGroups()?.focus();
   });
   document.addEventListener("click", event => {
-    if (!elements.primaryNav.classList.contains("open")) return;
     if (event.target.closest("#primary-nav") || event.target.closest(".nav-toggle")) return;
-    closeNav();
+    if (elements.primaryNav.classList.contains("open")) closeNav();
+    else closeGroups();
   });
   // Su mobile l'header è sticky ma si ritira scendendo, per non coprire i contenuti;
   // riappare appena si scrolla verso l'alto, così menu e navigazione restano a un tocco.
@@ -4312,14 +4402,22 @@ async function initializeWealth() {
 
 async function initialize() {
   try {
-    if (elements.pensionsDeck) await initializePensions();
+    if (document.getElementById("income-form")) {
+      bindEvents();
+      const { initializeIncome } = await import(`./redditi.js${new URL(import.meta.url).search}`);
+      await initializeIncome({ t, locale: LOCALE_TAG });
+    }
+    else if (elements.pensionsDeck) await initializePensions();
     else if (elements.debtDeck) await initializeDebt();
     else if (elements.wealthDeck) await initializeWealth();
     else if (elements.executionSummary) await initializeExecution();
     else if (elements.analysisDeck) await initializeAnalysis();
     else if (elements.taxForm) await initializeTaxes();
     else if (elements.grid) await initializeCatalog();
-    else if (!document.querySelector("[data-europe]")) await initializeHome();
+    // La pagina Europa monta il suo modulo a parte (initializeEuropeComparison), ma menu,
+    // hamburger e tasti condivisi vivono in bindEvents: senza questa riga il menu resta muto.
+    else if (document.querySelector("[data-europe], [data-regions], [data-come-va]")) bindEvents();
+    else await initializeHome();
   } catch (error) {
     console.error(error);
     if (elements.grid) elements.grid.setAttribute("aria-busy", "false");
@@ -4335,7 +4433,7 @@ async function initializeEuropeComparison() {
   if (!root) return;
   try {
     const [snapshot, { mountEuropeComparison }] = await Promise.all([
-      fetchJson("/data/europe.json"), import("./europe.js?v=125")
+      fetchJson("/data/europe.json"), import(`./europe.js${new URL(import.meta.url).search}`)
     ]);
     mountEuropeComparison(root, snapshot, { t, locale: LOCALE_TAG });
   } catch (error) {
@@ -4345,3 +4443,39 @@ async function initializeEuropeComparison() {
   }
 }
 initializeEuropeComparison();
+
+// Pagina Regioni: residuo fiscale (CPT, Presidenza del Consiglio) e spesa dello
+// Stato per regione (BDAP). Il modulo è caricato solo qui, come per Europa.
+async function initializeRegions() {
+  const root = document.querySelector("[data-regions]");
+  if (!root) return;
+  try {
+    const [accounts, stateSpending, { mountRegionsExplorer }] = await Promise.all([
+      fetchJson("/data/territorial-accounts.json"),
+      fetchJson("/data/state-spending-regions.json").catch(error => { console.error(error); return null; }),
+      import(`./regioni.js${new URL(import.meta.url).search}`)
+    ]);
+    mountRegionsExplorer(root, { accounts, stateSpending }, { t, locale: LOCALE_TAG });
+  } catch (error) {
+    console.error(error);
+    root.textContent = t`I dati sulle regioni non sono disponibili in questo momento. Riprova ricaricando la pagina.`;
+    root.setAttribute("role", "alert");
+  }
+}
+initializeRegions();
+
+// Pagine "Come va l'Italia?" (lavoro, crescita, pressione fiscale): un solo modulo, montato
+// sull'elemento [data-come-va] con lo snapshot Eurostat, come per Europa e Regioni.
+async function initializeComeVa() {
+  const root = document.querySelector("[data-come-va]");
+  if (!root) return;
+  try {
+    const [snapshot, { mountComeVa }] = await Promise.all([fetchJson("/data/come-va.json"), import(`./come-va.js${new URL(import.meta.url).search}`)]);
+    mountComeVa(root, snapshot, { t, locale: LOCALE_TAG });
+  } catch (error) {
+    console.error(error);
+    root.textContent = t`I dati su lavoro, crescita e tasse non sono disponibili in questo momento. Riprova ricaricando la pagina.`;
+    root.setAttribute("role", "alert");
+  }
+}
+initializeComeVa();
