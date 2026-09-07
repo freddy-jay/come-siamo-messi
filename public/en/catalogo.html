@@ -59,7 +59,7 @@
               <span><b id="theme-count">…</b> themes</span>
             </div>
           </div>
-          <p>For each dataset you’ll find a description, theme, period, format and a link to the official source. The content and coverage labels are added by the portal, and we say so clearly.</p>
+          <p>Every card carries a theme, description, period and format; the link to the official MEF source opens together with the card. The content and coverage labels are added by the portal, and we say so clearly.</p>
         </div>
 
         <div class="theme-strip" id="theme-strip" aria-label="Main themes in the catalogue"></div>
@@ -95,20 +95,27 @@
         <div class="results-line" aria-live="polite">
           <p><strong id="result-count">…</strong> <span id="result-label">families</span></p>
           <div class="result-actions">
-            <div class="view-switch" aria-label="Catalogue level">
-              <button class="active" type="button" data-mode="families">Families</button>
-              <button type="button" data-mode="datasets">Publications</button>
+            <div class="view-switch" role="group" aria-label="Catalogue level">
+              <button class="active" type="button" data-mode="families" aria-pressed="true">Families</button>
+              <button type="button" data-mode="datasets" aria-pressed="false">Publications</button>
             </div>
             <button class="reset-button" id="reset-filters" type="button">Clear filters</button>
           </div>
         </div>
-        <div class="dataset-grid" id="dataset-grid" aria-busy="true"></div>
+        <p class="view-switch-note">Families: the publications the MEF repeats every month or for every region, grouped by the portal. Publications: every single file, exactly as the MEF publishes it.</p>
+        <!-- Grey waiting cards: without them, before catalog.json arrives all you see is empty
+             space under the dotted counters. renderCatalog replaces them by rewriting the grid. -->
+        <div class="dataset-grid" id="dataset-grid" aria-busy="true">
+          <article class="dataset-card dataset-card-skeleton" aria-hidden="true"></article>
+          <article class="dataset-card dataset-card-skeleton" aria-hidden="true"></article>
+          <article class="dataset-card dataset-card-skeleton" aria-hidden="true"></article>
+        </div>
         <div class="empty-state" id="empty-state" hidden>
           <span>∅</span>
-          <h3>No dataset found</h3>
+          <h3>No publication found</h3>
           <p>Try a more general word, or remove one of the filters.</p>
         </div>
-        <button class="button load-more" id="load-more" type="button" hidden>Show more datasets</button>
+        <button class="button load-more" id="load-more" type="button" hidden>Show more publications</button>
       </section>
 
       <section class="atlas-section" id="atlante">
@@ -126,9 +133,9 @@
         <div class="section-heading light">
           <div>
             <p class="eyebrow"><span></span> Possible connections</p>
-            <h2>One dataset states a fact.<br>Several datasets tell a story.</h2>
+            <h2>One publication states a fact.<br>Several publications tell a story.</h2>
           </div>
-          <p>Some questions can only be answered by cross-referencing several datasets. These are the first leads the data allows us to follow: working ideas, not conclusions.</p>
+          <p>Some questions can only be answered by cross-referencing several publications. These are the first leads the data allows us to follow: working ideas, not conclusions.</p>
         </div>
         <div class="connection-board">
           <article class="connection-card featured">
@@ -169,13 +176,13 @@
           <p>We always start from the official BDAP data: if an answer isn’t in the data, we don’t promise it. When an external source is needed (ISTAT, the national statistics institute, or Eurostat) we always say so. This table shows which questions we can answer, and how.</p>
         </div>
         <div class="coverage-table" role="table" aria-label="Coverage of the project’s questions">
-          <div class="coverage-row coverage-head" role="row"><span>Question</span><span>Coverage</span><span>How</span></div>
-          <div class="coverage-row" role="row"><strong>What’s the state of the State account?</strong><span class="status direct">Direct</span><p>Revenue, spending, balances, forecasts and final accounts.</p></div>
-          <div class="coverage-row" role="row"><strong>What’s changed over the years?</strong><span class="status direct">Direct</span><p>Historical series and comparisons using consistent classifications.</p></div>
-          <div class="coverage-row" role="row"><strong>Are there any spending anomalies?</strong><span class="status derived">Derived</span><p>Statistical signals that need checking: a jump can come from a change in classification rules or in what an item includes, not from genuinely unusual spending.</p></div>
-          <div class="coverage-row" role="row"><strong>How are households doing?</strong><span class="status limited">Partial</span><p>Income, employment, unemployment and poverty risk from Eurostat, using data Italy transmits via ISTAT, updated to 2025. The definition of poverty risk changed in 2021, and we flag this on the card. There’s no detailed household budget data.</p></div>
-          <div class="coverage-row" role="row"><strong>Which spending could be cut?</strong><span class="status limited">Not prescriptive</span><p>The data shows rigidity and scenarios, but doesn’t decide what’s necessary.</p></div>
-          <div class="coverage-row" role="row"><strong>Employment, salaries and wealth?</strong><span class="status limited">Partial</span><p>Good coverage of employment, unemployment and the public workforce; not individual salaries or private wealth.</p></div>
+          <div class="coverage-row coverage-head" role="row"><span role="columnheader">Question</span><span role="columnheader">Coverage</span><span role="columnheader">How</span></div>
+          <div class="coverage-row" role="row"><strong role="cell">What’s the state of the State account?</strong><span class="coverage-cell" role="cell" data-label="Coverage"><span class="status direct">Direct</span></span><p role="cell">Revenue, spending, balances, forecasts and final accounts.</p></div>
+          <div class="coverage-row" role="row"><strong role="cell">What’s changed over the years?</strong><span class="coverage-cell" role="cell" data-label="Coverage"><span class="status direct">Direct</span></span><p role="cell">Historical series and comparisons using consistent classifications.</p></div>
+          <div class="coverage-row" role="row"><strong role="cell">Are there any spending anomalies?</strong><span class="coverage-cell" role="cell" data-label="Coverage"><span class="status derived">Derived</span></span><p role="cell">Statistical signals that need checking: a jump can come from a change in classification rules or in what an item includes, not from genuinely unusual spending.</p></div>
+          <div class="coverage-row" role="row"><strong role="cell">How are Italian households doing?</strong><span class="coverage-cell" role="cell" data-label="Coverage"><span class="status limited">Partial</span></span><p role="cell">Income, employment, unemployment and poverty risk from Eurostat, using data Italy transmits via ISTAT, updated to 2025. The definition of poverty risk changed in 2021, and we flag this on the card. There’s no detailed household budget data.</p></div>
+          <div class="coverage-row" role="row"><strong role="cell">Which spending could be cut?</strong><span class="coverage-cell" role="cell" data-label="Coverage"><span class="status limited">Not prescriptive</span></span><p role="cell">The data shows rigidity and scenarios, but doesn’t decide what’s necessary.</p></div>
+          <div class="coverage-row" role="row"><strong role="cell">Employment, salaries and wealth?</strong><span class="coverage-cell" role="cell" data-label="Coverage"><span class="status limited">Partial</span></span><p role="cell">Good coverage of employment, unemployment and the public workforce; not individual salaries or private wealth.</p></div>
         </div>
       </section>
 
