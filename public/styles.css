@@ -1328,8 +1328,13 @@ dialog h3 { margin-top: 30px; font-family: var(--font-display); }
 .come-va-select select { width: 100%; min-width: 0; padding: 3px 0; border: 0; outline: 0; color: var(--ink); background: transparent; font: inherit; font-size: .82rem; font-weight: 800; cursor: pointer; }
 .come-va-select:focus-within { outline: 3px solid var(--green); outline-offset: 2px; }
 .come-va-values.values-3 { grid-template-columns: repeat(3, 1fr); }
-.come-va-values.values-2 { grid-template-columns: 1fr 1fr; }
-.come-va-values b { font-variant-numeric: tabular-nums; color: var(--green-dark); }
+/* Le due cifre da confrontare restano vicine anche su monitor larghi: distese sull'intera
+   larghezza della scheda distavano quasi seicento pixel e non si leggevano piu' come coppia. */
+.come-va-values.values-2 { grid-template-columns: 1fr 1fr; max-width: 560px; }
+/* Niente cifre a larghezza fissa: qui i numeri non si incolonnano (sono tessere affiancate)
+   e le larghezze uguali facevano leggere un valore grande come una serie di cifre slegate.
+   Restano nella tabella e sulle tacche, dove i numeri si incolonnano davvero. */
+.come-va-values b { color: var(--green-dark); }
 .come-va-chart { height: clamp(300px, 34vw, 380px); }
 .come-va-chart.tall { height: clamp(470px, 52vw, 540px); }
 .come-va-legend { margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--muted); font-size: .76rem; }
@@ -1693,3 +1698,53 @@ i.mix-financial { background: #4f9bb5; }
 /* Il riquadro di confine della scheda "Con quale durata" è lungo: due paragrafi invece di
    nove righe di seguito. Il testo arriva da textContent, quindi lo stacco è un a capo. */
 #debt-playground-boundary { white-space: pre-line; }
+
+/* --- /lavoro, /crescita, /pressione-fiscale (public/come-va.js) ------------------------- */
+
+/* Riga unica sopra le tessere: governo, periodo e "lo calcola il portale". Prima il nome del
+   governo e il periodo erano ripetuti dentro ogni tessera, e in colonne larghe ottantasei
+   pixel sul telefono ogni tessera diventava alta cinque righe per un solo numero. */
+.come-va-values-head { margin: 18px 0 0; color: var(--muted); font-size: .76rem; line-height: 1.45; }
+.come-va-values-head:empty { display: none; }
+.come-va-values-head + .come-va-values { margin-top: 8px; }
+
+/* Il trattino colorato della legenda anche davanti all'etichetta della tessera: a 390px le tre
+   colonne sono strette e il colore e' il modo piu' rapido per sapere quale numero e' quale. */
+.come-va-values span i { display: inline-block; width: 14px; height: 0; margin-right: 6px; border-top: 3px solid currentColor; border-radius: 2px; vertical-align: middle; }
+/* In tre colonne da cento pixel "— DISOCCUPATI" non ci sta: il trattino restava da solo su una
+   riga e quella tessera scivolava giù, sfalsando i tre numeri che vanno letti insieme. Un filo
+   di spaziatura in meno e un trattino più corto bastano, senza rimpicciolire l'etichetta. */
+@media (max-width: 760px) {
+  .come-va-values.values-3 span { letter-spacing: .04em; }
+  .come-va-values.values-3 span i { width: 10px; margin-right: 5px; }
+}
+
+/* Su /lavoro i due comandi (interruttore di lettura e tendina dei governi) governano gli stessi
+   numeri: su desktop space-between li spingeva a seicento pixel di distanza, agli angoli
+   opposti della scheda. Sulle altre due pagine la riga porta una nota lunga e resta distesa. */
+@media (min-width: 761px) {
+  .come-va-tools-start { justify-content: flex-start; gap: 10px 20px; }
+}
+
+/* L'unita' di misura sotto il nome della colonna, su una riga sua: nella didascalia sparisce
+   dopo dieci righe di scorrimento e "1250" si legge come milleduecentocinquanta persone invece
+   che come un milione e duecentocinquantamila. A capo, perche' "Occupati (migliaia)" su una
+   riga sola allargava le tre colonne e spingeva i numeri fuori dallo schermo del telefono. */
+.europe-table thead th small { display: block; color: var(--muted); font-size: .78em; font-weight: 400; }
+
+/* Le righe del governo evidenziato, per ritrovarlo in tabella senza contare a occhio. Tinta
+   piu' tenue della colonna Italia, che resta l'evidenza principale. */
+.europe-table tr.is-highlight > th[scope="row"], .europe-table tr.is-highlight > td:not(.is-italy) { background: #e6efdf; }
+
+/* Spazio riservato al posto della scheda mentre i dati Eurostat arrivano: prima il segnaposto
+   era una riga di testo e, a caricamento finito, tutto quello che sta sotto (link, altre
+   domande, piè di pagina) scivolava giù di intere schermate sotto il dito del lettore.
+   Le altezze stanno sotto a quelle vere della scheda caricata (misurate: 1390 e 1153 px su
+   /lavoro, 1167 e 998 su /crescita): meglio riservare un po' meno e far scendere il resto di
+   qualche decina di pixel che riservare troppo e farlo risalire sotto il dito. */
+#come-va[aria-busy="true"] { display: block; min-height: 1050px; padding: 26px 20px; border: 1px solid #cad3c9; border-radius: 26px; background: #eef3eb; color: var(--muted); }
+#come-va[aria-busy="true"][data-come-va="lavoro"] { min-height: 1280px; }
+@media (min-width: 761px) {
+  #come-va[aria-busy="true"] { min-height: 900px; padding: 26px 34px; }
+  #come-va[aria-busy="true"][data-come-va="lavoro"] { min-height: 1050px; }
+}
