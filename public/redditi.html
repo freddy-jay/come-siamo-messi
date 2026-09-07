@@ -18,9 +18,9 @@
     <meta name="twitter:card" content="summary_large_image">
     <title>Redditi in Italia: dove ti collochi? · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
-    <link rel="apple-touch-icon" href="/favicon.png">
-    <link rel="stylesheet" href="/styles.css?v=132">
-    <script type="module" src="/app.js?v=132"></script>
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="stylesheet" href="/styles.css?v=135">
+    <script type="module" src="/app.js?v=135"></script>
     <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
     <script defer src="/_vercel/insights/script.js"></script>
   </head>
@@ -42,21 +42,28 @@
 
       <section class="income-overview" aria-labelledby="distribution-title">
         <h2 id="distribution-title">Tutti i redditi, tutte le età.</h2>
-        <p class="income-reading">Ogni colonna d’età somma al <strong>100%</strong>. Redditi in <strong>migliaia di euro</strong>.</p>
-        <div class="income-grid-legend"><span class="income-key"><i aria-hidden="true"></i> Meno → più persone</span><span class="income-mobile-only">% arrotondate · * intervallo</span></div>
-        <p class="income-tap-hint">Tocca una fascia per leggere i valori dettagliati.</p>
-        <div id="income-distribution" class="income-table-scroll" role="region" aria-label="Distribuzione dei redditi per età" aria-busy="true"><p>Caricamento dei dati MEF…</p></div>
+        <p class="income-reading">Ogni colonna d’età somma al <strong>100%</strong> dei contribuenti 2024. Redditi in <strong>migliaia di euro</strong>.</p>
+        <div class="income-grid-legend"><span class="income-key">In ogni colonna: dalla fascia meno numerosa <i aria-hidden="true"></i> alla più numerosa</span></div>
+        <p class="income-tap-hint">Tocca o clicca una fascia per leggere i valori dettagliati.</p>
+        <div class="income-axes">
+          <p class="income-axis-x" aria-hidden="true">Età</p>
+          <p class="income-axis-y" aria-hidden="true">Reddito<small>mila €</small></p>
+          <div id="income-distribution" class="income-table-scroll" role="region" aria-label="Distribuzione dei redditi per età" aria-busy="true"><p>Caricamento dei dati MEF…</p></div>
+        </div>
+        <p class="income-source-note"><span class="income-mobile-only">% arrotondate · * intervallo · </span>Fonte: MEF, Dipartimento delle Finanze, anno d’imposta 2024 (dichiarazioni 2025). La fonte pubblica 34 classi di reddito: le percentuali e il raggruppamento in 9 fasce sono calcoli del portale.</p>
         <div class="income-overview-tools"><button type="button" id="income-detail" class="button" aria-pressed="false" aria-controls="income-distribution" disabled>Mostra tutte le 34 classi MEF</button><a href="#personal-title">Il tuo confronto ↓</a></div>
       </section>
 
       <section class="income-personal" aria-labelledby="personal-title">
         <div class="income-section-head"><div><p class="eyebrow">Il tuo confronto</p><h2 id="personal-title">E il tuo reddito, dove si colloca?</h2></div><p>Confronta con tutti i contribuenti<br>o con la tua fascia d’età.</p></div>
+        <!-- La nota su quale cifra usare sta prima del modulo: se arriva dopo il pulsante,
+             il lettore ha già confrontato il numero sbagliato quando legge come farlo giusto. -->
+        <p id="income-help" class="income-note">Usa il reddito complessivo 2024 prima dell’IRPEF, <strong>includendo gli affitti soggetti a cedolare secca</strong> (l’imposta fissa sugli affitti). La misura MEF esclude i redditi del quadro LM (forfetario e regime di vantaggio). RAL (retribuzione annua lorda), netto in busta, fatturato e patrimonio sono grandezze diverse.</p>
         <form id="income-form" class="income-form">
           <label for="income-amount">Reddito complessivo annuo dichiarato<div class="income-input"><input id="income-amount" type="number" step="any" inputmode="decimal" placeholder="Es. 30000" aria-describedby="income-help income-input-error" required disabled><span>€/anno</span></div></label>
           <label for="income-age">Con chi vuoi confrontarti?<select id="income-age" disabled><option value="all">Tutte le età</option><option value="0 - 14">0–14 anni</option><option value="15 - 24">15–24 anni</option><option value="25 - 44">25–44 anni</option><option value="45 - 64">45–64 anni</option><option value="oltre 64">65 anni e oltre</option></select></label>
           <button type="submit" class="button button-primary" id="income-submit" disabled>Confronta →</button>
         </form>
-        <p id="income-help" class="income-note">Usa il reddito complessivo 2024 prima dell’IRPEF, <strong>includendo gli affitti soggetti a cedolare secca</strong>. La misura MEF esclude i redditi del quadro LM (forfetario e regime di vantaggio). RAL, netto, fatturato e patrimonio sono grandezze diverse.</p>
         <p id="income-input-error" class="income-input-error" role="alert" hidden></p>
         <div id="income-result" aria-live="polite"><p class="income-empty">Inserisci un importo per vedere quante persone dichiarano meno, quante di più e quante si trovano nella tua stessa fascia.</p></div>
       </section>
@@ -64,7 +71,7 @@
       <section id="fonti-redditi" class="income-method" aria-labelledby="income-method-title">
         <p class="eyebrow">Che cosa stai confrontando</p><h2 id="income-method-title">I numeri, con il loro contesto.</h2>
         <div class="income-method-grid">
-          <article><h3>Persone che dichiarano redditi</h3><p>Il confronto riguarda i contribuenti IRPEF, inclusi quelli rilevati tramite Certificazione Unica. Non rappresenta tutti i residenti né soltanto i lavoratori: comprende anche pensionati e persone con altre fonti di reddito.</p></article>
+          <article><h3>Persone che dichiarano redditi</h3><p>Il confronto riguarda i contribuenti IRPEF, inclusi quelli rilevati tramite Certificazione Unica (il modello che il datore di lavoro o l’ente pensionistico invia ogni anno). Non rappresenta tutti i residenti né soltanto i lavoratori: comprende anche pensionati e persone con altre fonti di reddito.</p></article>
           <article><h3>Fasce d’età, non età singole</h3><p>La fonte distingue 0–14, 15–24, 25–44, 45–64 e 65+ anni. Un trentenne viene confrontato con la fascia 25–44. Non è possibile ricavare da questa tabella una classifica per i soli under 35.</p></article>
           <article><h3>Un intervallo, non una posizione inventata</h3><p>Il MEF pubblica classi di reddito, non ogni singolo importo. Conosciamo le persone nelle classi inferiori e superiori, ma non il loro ordine dentro la tua classe. Per questo il risultato mostra un minimo e un massimo, senza interpolare.</p></article>
           <article><h3>Reddito dichiarato, non ricchezza</h3><p>Il reddito complessivo MEF include la cedolare secca, ma esclude i redditi del quadro LM dei regimi forfetario e di vantaggio. Non coincide quindi con il solo totale al netto della cedolare secca riportato in dichiarazione e non misura il patrimonio accumulato. Il confronto descrive questi dati dichiarati e non stima somme non dichiarate.</p></article>

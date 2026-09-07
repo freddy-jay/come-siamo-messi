@@ -21,10 +21,10 @@
     <meta name="twitter:card" content="summary_large_image">
     <title>Bilancio dello Stato italiano spiegato con i dati · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
-    <link rel="apple-touch-icon" href="/favicon.png">
-    <link rel="stylesheet" href="/styles.css?v=132">
-    <script defer src="/vendor/echarts.min.js?v=132"></script>
-    <script type="module" src="/app.js?v=132"></script>
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="stylesheet" href="/styles.css?v=135">
+    <script defer src="/vendor/echarts.min.js?v=135"></script>
+    <script type="module" src="/app.js?v=135"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -62,8 +62,8 @@
             <p>I tuoi soldi, i conti del Paese. Da dove partiamo?</p>
             <div class="home-mobile-links">
               <a href="/le-mie-tasse">Dove vanno le mie tasse? <span aria-hidden="true">→</span></a>
-              <a href="/europa">Come siamo messi in Europa? <span aria-hidden="true">→</span></a>
-              <a href="/pensioni">Quanto spendiamo per le pensioni? <span aria-hidden="true">→</span></a>
+              <a href="/europa">E rispetto ai francesi? Ai tedeschi? <span aria-hidden="true">→</span></a>
+              <a href="/pensioni">Quanto costano le pensioni e chi le paga? <span aria-hidden="true">→</span></a>
             </div>
             <a class="home-scroll-cue" href="#conti">Esplora entrate e spese dello Stato <span aria-hidden="true">↓</span></a>
           </div>
@@ -80,7 +80,7 @@
                 <button type="button" class="active" data-value-mode="nominal" aria-pressed="true">Come pubblicato</button>
                 <button type="button" data-value-mode="real" aria-pressed="false">Rivalutato a oggi</button>
               </div>
-              <span class="sankey-hint">Tocca un flusso per aprirlo · miliardi di euro</span>
+              <span class="sankey-hint">Apri un flusso per vedere il dettaglio · miliardi di euro</span>
               <button id="sankey-back" type="button" hidden>← Indietro</button>
             </div>
           </div>
@@ -100,12 +100,12 @@
             <div id="account-sankey" class="sankey-echart" role="img" aria-label="Flusso dalle entrate alle spese dello Stato"></div>
           </div>
           <p class="visually-hidden" id="sankey-summary"></p>
-          <section class="sankey-detail" id="sankey-detail" aria-live="polite" hidden>
+          <section class="sankey-detail" id="sankey-detail" hidden>
             <button class="detail-close" id="detail-close" type="button" aria-label="Chiudi approfondimento">×</button>
             <div class="detail-copy" id="detail-copy"></div>
             <div class="detail-history">
               <div id="detail-chart" class="analysis-echart detail-echart" role="img" aria-label="Andamento della categoria selezionata"></div>
-              <p class="visually-hidden" id="detail-chart-summary"></p>
+              <p class="visually-hidden" id="detail-chart-summary" aria-live="polite"></p>
             </div>
             <div class="detail-breakdown" id="detail-breakdown"></div>
           </section>
@@ -113,7 +113,7 @@
         </div>
 
         <div class="account-source-note">
-          <p><b>In breve.</b> Più una striscia è larga, più soldi passano di lì. “Da finanziare” è la differenza tra quello che entra e quello che esce: non è una tassa in più e non diventa automaticamente nuovo debito. Con “Rivalutato a oggi” attivo, gli anni passati sono tradotti in euro di oggi; il dato originale del MEF resta quello “Come pubblicato”. Le cifre sono le previsioni definitive di competenza del rendiconto: quanto era autorizzato a fine anno, non quanto è stato davvero pagato o incassato: <a href="/previsto-e-speso">il confronto è in Previsto e speso →</a></p>
+          <p><b>In breve.</b> Più una barra è lunga, o una striscia è larga, più soldi passano di lì. Quando apri una voce, le strisce più sottili sono disegnate a una larghezza minima per restare leggibili: il numero scritto accanto resta quello vero. “Da finanziare” è la differenza tra quello che entra e quello che esce: non è una tassa in più e non diventa automaticamente nuovo debito. Con “Rivalutato a oggi” attivo, gli anni passati sono tradotti in euro di oggi; il dato originale del MEF resta quello “Come pubblicato”. Le cifre sono le previsioni definitive di competenza del rendiconto: quanto era autorizzato a fine anno, non quanto è stato davvero pagato o incassato: <a href="/previsto-e-speso">il confronto è in Previsto e speso →</a></p>
           <div id="account-source-links"></div>
         </div>
       </section>
@@ -126,12 +126,12 @@
           </div>
           <p id="home-anomalies-lead">Qui mettiamo in evidenza le voci che quest’anno sono cambiate molto più del loro solito.</p>
         </div>
-        <article class="analysis-playground" id="home-anomalies-playground" aria-live="polite">
+        <article class="analysis-playground" id="home-anomalies-playground">
           <header class="playground-head">
             <div class="playground-controls" id="home-anomalies-controls"></div>
           </header>
           <div class="playground-stage" id="home-anomalies-stage"></div>
-          <div class="playground-readout" id="home-anomalies-readout"></div>
+          <div class="playground-readout" id="home-anomalies-readout" aria-live="polite"></div>
           <footer class="playground-foot"><p id="home-anomalies-boundary"></p><p id="home-anomalies-source"></p></footer>
         </article>
       </section>
@@ -146,7 +146,7 @@
           </div>
           <div class="history-visual">
             <div id="history-chart" class="analysis-echart history-echart" role="img" aria-label="Andamento storico del conto dello Stato"></div>
-            <p class="visually-hidden" id="history-summary"></p>
+            <p class="history-summary-note" id="history-summary"></p>
             <div class="history-comparison" id="history-comparison"></div>
           </div>
         </div>

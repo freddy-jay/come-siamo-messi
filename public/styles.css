@@ -1,15 +1,117 @@
+/* Questo blocco e' la sola fonte dei colori del sito. Nessun esadecimale e nessun rgba() vive
+   altrove: il CSS li usa con var(), i moduli JavaScript li leggono una volta sola da qui
+   attraverso public/theme.js. Un colore si cambia qui e cambia ovunque, pagine e grafici.
+   Fuori di qui restano solo le tinte usate una volta sola, cioe' quelle che non possono
+   scivolare l'una dall'altra (le fermate di un gradiente, il fondo di una sola scheda). */
 :root {
+  /* Superfici: la carta della pagina, quella delle schede e le fasce di sfondo delle sezioni. */
+  --paper: #f7f5ef;
+  --card: #fffef9;          /* fondo delle schede; anche le fasce "tasse" e "catalogo", che
+                               scrivevano #fffefa, un punto di blu piu' chiaro e indistinguibile */
+  --white: #ffffff;         /* bianco pieno: bandiera, testo dentro i nodi scuri, bordi di selezione */
+  --section-green: #e9eee7; /* fascia piena fra una sezione e l'altra */
+  --panel-green: #eef3eb;   /* fondo delle schede-analisi e del segnaposto delle pagine "Come va" */
+  --detail-green: #f2f5ee;  /* pannello di dettaglio che si apre sotto il sankey */
+  --wash-green: #f1f5ec;    /* verde palissimo: base della rampa di calore dei redditi e riga del
+                               ledger, che scrivevano #f1f5eb e #f1f5ed */
+  --tint-cream: #f4f7ef;    /* fondo delle voci aperte nella ricevuta fiscale */
+  --track-grey: #edf0ea;    /* binario della barra di variazione */
+
+  /* Inchiostri. */
   --ink: #17251e;
   --muted: #5f6c65;
-  --paper: #f7f5ef;
-  --card: #fffef9;
+  --on-dark-soft: #d8e4d9;  /* testo secondario sopra le schede verde scuro */
+
+  /* Verde del sito e sue varianti. */
   --green: #164f36;
-  --green-dark: #0b3524;
+  --green-dark: #0b3524;    /* fondo dei tooltip e delle schede scure */
+  --green-mid: #558c78;     /* seconda fetta delle barre a proporzioni */
   --lime: #c9f06a;
-  --line: #d9ddd5;
-  --orange: #ef7754;
-  --italy-red: #b64b3e;
-  --blue: #b9dfe4;
+
+  /* Rossi, arancio, teal, azzurri. */
+  --italy-red: #b64b3e;     /* rosso della bandiera: evidenza, saldo negativo, cursore */
+  --error-red: #9c3526;     /* rosso scuro dei messaggi di errore, leggibile sul fondo carta */
+  --orange: #ef7754;        /* previsioni: punti e tratteggio della parte proiettata */
+  --forecast-label: #b05c3f;/* scritta "Previsione" sopra la fascia arancione */
+  --teal: #5d999f;          /* spesa in conto capitale e residuo fiscale */
+  --blue: #b9dfe4;          /* terza fetta delle barre a proporzioni */
+
+  /* Linee, assi, griglie. */
+  --line: #d9ddd5;          /* separatore fra due blocchi di pagina */
+  --line-soft: #d5ddd3;     /* separatore interno a un pannello */
+  --hairline: #cad3c9;      /* bordo di 1px delle schede e linea degli assi dei grafici; assorbe
+                               #cbd4ca e #cbd5cb, due grigi a un punto per canale da questo */
+  --axis-text: #77847c;     /* numeri e anni sugli assi */
+  --grid: rgba(23,37,30,.09);        /* righe orizzontali dentro i grafici chiari */
+  --track-fill: rgba(23,37,30,.06);  /* binario delle barre orizzontali; le barre delle regioni
+                                        usavano .05, la stessa cosa con un'ombra in meno */
+  --pointer: rgba(23,37,30,.5);      /* cursore verticale del tooltip */
+  --zero-line: rgba(23,37,30,.45);   /* linea dello zero */
+  --baseline: rgba(23,37,30,.4);     /* linea di riferimento UE-27 */
+  --band-boundary: rgba(23,37,30,.16); /* stacco fra una fascia di governo e l'altra */
+
+  /* Aloni e riempimenti trasparenti dei grafici. */
+  --green-area: rgba(22,79,54,.11);   /* area sotto la linea verde */
+  --green-fill: rgba(22,79,54,.18);   /* riempimento del residuo positivo */
+  --red-fill: rgba(182,75,62,.18);    /* riempimento del residuo negativo */
+  --compare-band: rgba(22,79,54,.1);  /* intervallo trascinato sul grafico chiaro */
+  --band-alt: rgba(22,79,54,.065);    /* fasce di governo, una si' e una no */
+  --band-selected: rgba(201,240,106,.5); /* fascia del governo selezionato */
+  --band-halo: rgba(238,243,235,.9);  /* alone dietro il nome di un governo */
+  --forecast-band: rgba(239,119,84,.09); /* fascia degli anni previsti */
+  --lime-area: rgba(201,240,106,.12); /* area sotto la linea lime, sui grafici scuri */
+  --compare-band-dark: rgba(201,240,106,.14);
+  --on-dark-axis: rgba(255,255,255,.55);
+  --on-dark-axis-line: rgba(255,255,255,.3);
+  --on-dark-grid: rgba(255,255,255,.13);
+  --on-dark-label: rgba(255,255,255,.75);
+  --on-dark-border: rgba(255,255,255,.4);
+
+  /* Confronti fra paesi. Dove in pagina ci sono altri paesi l'Italia si disegna in azzurro,
+     "siamo gli Azzurri": e' il Blu Italia del design system della Pubblica Amministrazione
+     (Designers Italia, scala Blu Italia, tinta 7). Il verde del sito e' il colore del sito, non
+     il colore dell'Italia, e resta dove altri paesi non compaiono. La motivazione delle quattro
+     tinte dei paesi, con la verifica sui daltonismi, sta in public/theme.js. */
+  --italy-blue: #0066cc;
+  --aggregate-grey: var(--muted); /* UE-27 e area euro: non sono paesi, stanno sul grigio neutro */
+  --country-1: #76388d;     /* viola, Germania */
+  --country-2: #8d2e12;     /* mattone, Francia */
+  --country-3: #c17501;     /* ocra, Spagna */
+  --country-4: #0da26b;     /* verde smeraldo, Paesi Bassi */
+  --bar-grey: #7d8f86;      /* barre degli altri paesi nella classifica di /europa */
+
+  /* Serie di /lavoro: tre misure dello stesso paese, quindi i colori del sito. */
+  --employed: var(--green);
+  --unemployed: var(--italy-red);
+  --inactive: #3f6fb5;      /* blu del portale, non il colore di un paese */
+
+  /* Sankey del conto dello Stato. Quattro gradini per famiglia, tutti sopra 3:1 sul fondo
+     var(--card): il colore non porta informazione, l'identita' della voce sta nell'etichetta
+     accanto al nodo, quindi i toni si riciclano fra una famiglia e l'altra. */
+  --sankey-tax: #287354;
+  --sankey-tax-1: #1e6748;
+  --sankey-tax-2: #347b5c;
+  --sankey-tax-3: #4e8e70;
+  --sankey-tax-4: #5d9a7d;
+  --sankey-other: #7eaa91;
+  --sankey-other-1: #2f6b58;
+  --sankey-other-2: #3f7c67;
+  --sankey-other-3: #5c8f7c;
+  --sankey-other-4: #6b9c8a;
+  --sankey-current-1: var(--sankey-tax-1); /* tono riciclato: le due voci grandi partono uguali */
+  --sankey-current-2: #397b5d;
+  --sankey-current-3: #4a876a;
+  --sankey-current-4: #5b9275;
+  --sankey-current: var(--sankey-current-2);
+  --sankey-capital: #8bb8bd;
+  --sankey-capital-1: #2d666d;
+  --sankey-capital-2: #3a747b;
+  --sankey-capital-3: #487f86;
+  --sankey-capital-4: var(--teal);
+  --sankey-surplus: #9ebc66;
+  --sankey-note: #66736c;   /* il numero sotto il nome di un nodo */
+
+  /* Misure che non sono colori. */
   --radius: 22px;
   --shadow: 0 24px 60px rgba(23, 37, 30, 0.1);
   --font-sans: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -27,7 +129,7 @@ body {
   font-size: 16px;
   line-height: 1.55;
 }
-body::before { content: ""; position: absolute; z-index: 200; inset: 0 0 auto; height: 3px; background: linear-gradient(90deg, #16834d 0 33.33%, #fff 33.33% 66.66%, var(--italy-red) 66.66%); }
+body::before { content: ""; position: absolute; z-index: 200; inset: 0 0 auto; height: 3px; background: linear-gradient(90deg, #16834d 0 33.33%, var(--white) 33.33% 66.66%, var(--italy-red) 66.66%); }
 .hero-copy, .section-heading > *, .method-grid > *, .history-panel > * { min-width: 0; }
 button, input, select { font: inherit; }
 button, a { -webkit-tap-highlight-color: transparent; }
@@ -127,52 +229,60 @@ a { color: inherit; }
 .source-seal span { font-size: .48rem; letter-spacing: .08em; }
 
 .accounts-section, .topics-section, .analysis-section, .catalog-section, .atlas-section, .coverage-section, .method-section { padding: 110px max(32px, calc((100% - 1320px) / 2)); }
-.accounts-section { padding-top: 20px; background: #e9eee7; }
+.accounts-section { padding-top: 20px; background: var(--section-green); }
 .history-copy label { width: fit-content; min-width: 220px; padding: 8px 13px 7px; display: flex; flex-direction: column; border: 1px solid #bdc9be; border-radius: 12px; background: rgba(255,255,255,.65); }
 .history-copy label span { color: #76827b; font-size: .61rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
 .history-copy select { border: 0; outline: 0; color: var(--ink); background: transparent; font-weight: 800; cursor: pointer; }
-.sankey-shell { overflow: hidden; border: 1px solid #cad3c9; border-radius: 30px; background: var(--card); box-shadow: 0 18px 55px rgba(23,37,30,.07); }
-.sankey-toolbar { min-height: 52px; padding: 0 25px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); color: #77847c; font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.sankey-shell { overflow: hidden; border: 1px solid var(--hairline); border-radius: 30px; background: var(--card); box-shadow: 0 18px 55px rgba(23,37,30,.07); }
+.sankey-toolbar { min-height: 52px; padding: 0 25px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); color: var(--muted); font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
 .sankey-toolbar > div { display: flex; align-items: center; gap: 8px; color: var(--ink); }
-.sankey-toolbar .sankey-toolbar-actions { gap: 15px; color: #77847c; }
-.sankey-year { padding: 3px 9px; display: flex; align-items: center; gap: 6px; border: 1px solid #cbd4ca; border-radius: 999px; background: white; }
-.sankey-year span { color: #77847c; font-size: .59rem; }
+.sankey-toolbar .sankey-toolbar-actions { gap: 15px; color: var(--muted); }
+.sankey-year { padding: 3px 9px; display: flex; align-items: center; gap: 6px; border: 1px solid var(--hairline); border-radius: 999px; background: white; }
+.sankey-year span { color: var(--muted); font-size: .68rem; }
 .sankey-year select { border: 0; outline: 0; color: var(--ink); background: transparent; font-size: .7rem; font-weight: 800; cursor: pointer; }
-.sankey-toolbar-actions button { padding: 5px 9px; border: 1px solid #cbd4ca; border-radius: 999px; color: var(--green); background: white; font-size: .65rem; font-weight: 800; cursor: pointer; }
-.sankey-toolbar-actions .value-switch { border-color: #cbd4ca; }
+.sankey-toolbar-actions button { padding: 5px 9px; border: 1px solid var(--hairline); border-radius: 999px; color: var(--green); background: white; font-size: .65rem; font-weight: 800; cursor: pointer; }
+.sankey-toolbar-actions .value-switch { border-color: var(--hairline); }
 .sankey-toolbar-actions .value-switch button { font-size: .65rem; }
 .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 4px rgba(201,240,106,.23); }
 .sankey-scroll { padding: 14px 14px 0; }
 /* Il sankey si adatta sempre alla larghezza disponibile: niente scroll orizzontale,
    nemmeno su tablet. Sotto i 760px passa in più alla geometria compatta (vedi app.js). */
 .sankey-echart { width: 100%; }
-.sankey-detail { position: relative; padding: 36px; display: grid; grid-template-columns: .34fr .66fr; gap: 35px 48px; border-top: 1px solid var(--line); background: #f2f5ee; }
+.sankey-detail { position: relative; padding: 36px; display: grid; grid-template-columns: .34fr .66fr; gap: 35px 48px; border-top: 1px solid var(--line); background: var(--detail-green); }
 .sankey-detail[hidden] { display: none; }
-.detail-close { position: absolute; z-index: 2; right: 18px; top: 16px; width: 34px; height: 34px; border: 1px solid #cbd5cb; border-radius: 50%; color: var(--ink); background: white; font-size: 1.25rem; cursor: pointer; }
+.detail-close { position: absolute; z-index: 2; right: 18px; top: 16px; width: 34px; height: 34px; border: 1px solid var(--hairline); border-radius: 50%; color: var(--ink); background: white; font-size: 1.25rem; cursor: pointer; }
 .detail-copy { padding-right: 12px; }
 .detail-kicker { margin: 0 0 7px; color: var(--green); font-size: .63rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
 .detail-copy h3 { margin: 0; font-family: var(--font-display); font-size: 2rem; line-height: 1.05; letter-spacing: -.05em; }
 .detail-copy > strong { margin: 12px 0; display: block; color: var(--green); font-family: var(--font-display); font-size: 2.25rem; line-height: 1; letter-spacing: -.05em; }
 .detail-copy > p:not(.detail-kicker) { margin: 0 0 14px; color: var(--muted); font-size: .78rem; }
-.detail-change { margin: 16px 0; padding: 11px 0; display: flex; flex-direction: column; border-block: 1px solid #d5ddd3; }
+.detail-change { margin: 16px 0; padding: 11px 0; display: flex; flex-direction: column; border-block: 1px solid var(--line-soft); }
 .detail-change span { color: #78867d; font-size: .6rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .detail-change b { color: var(--ink); font-size: .82rem; }
 .detail-copy a { color: var(--green); font-size: .7rem; font-weight: 800; }
-.detail-next { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid #d5ddd3; }
+.detail-next { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--line-soft); }
 .detail-next a { font-size: .78rem !important; }
-.detail-breakdown { grid-column: 1 / -1; padding-top: 25px; border-top: 1px solid #d5ddd3; }
+.detail-breakdown { grid-column: 1 / -1; padding-top: 25px; border-top: 1px solid var(--line-soft); }
 .detail-breakdown h4 { margin: 0 0 16px; font-family: var(--font-display); font-size: 1rem; }
 .detail-breakdown ul { margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 13px 32px; list-style: none; }
 .detail-breakdown li > div { display: flex; justify-content: space-between; gap: 18px; font-size: .72rem; }
 .detail-breakdown li b { flex: none; }
-.detail-breakdown li em { padding: 2px 4px; border-radius: 4px; color: #8a4d39; background: #f3ddd6; font-size: .55rem; font-style: normal; font-weight: 800; text-transform: uppercase; }
+.detail-breakdown li em { padding: 2px 5px; border-radius: 4px; color: #8a4d39; background: #f3ddd6; font-size: .62rem; font-style: normal; font-weight: 800; text-transform: uppercase; }
 .detail-breakdown li > i { height: 5px; margin-top: 5px; display: block; overflow: hidden; border-radius: 999px; background: #dde4dc; }
 .detail-breakdown li > i span { height: 100%; display: block; border-radius: inherit; background: var(--green); }
-.detail-breakdown > p { margin: 15px 0 0; color: #7d8981; font-size: .65rem; }
+/* La riga aggregata "Altre N voci" e la parte non coperta non sono categorie del
+   rendiconto: restano nella stessa famiglia di colore ma si distinguono a colpo d'occhio. */
+.detail-breakdown li > i.aggregate span { background: #6f9b85; }
+.detail-breakdown li > i.uncovered span { background: var(--italy-red); }
+.detail-breakdown li em.sum { color: #33604a; background: #dfeadf; }
+.detail-single { margin: 0; color: var(--muted); font-size: .8rem; }
+/* È la riga che distingue la fonte dal calcolo del portale: il grigio piu' chiaro di prima dava
+   3,3:1 su var(--detail-green), sotto il minimo AA. */
+.detail-breakdown > p { margin: 15px 0 0; color: var(--muted); font-size: .72rem; }
 .account-kpis { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); }
 .account-kpi { min-height: 145px; padding: 22px 24px; border-right: 1px solid var(--line); }
 .account-kpi:last-child { border-right: 0; }
-.account-kpi small { color: #78847d; font-size: .66rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.account-kpi small { color: var(--muted); font-size: .68rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
 .account-kpi strong { margin: 9px 0 3px; display: block; font-family: var(--font-display); font-size: clamp(1.5rem, 2.5vw, 2.25rem); line-height: 1; letter-spacing: -.05em; }
 .account-kpi p { margin: 0; color: var(--muted); font-size: .72rem; }
 .account-kpi .positive { color: var(--green); }
@@ -211,7 +321,7 @@ a { color: inherit; }
 .analysis-section { padding-top: 20px; background: var(--paper); }
 .analysis-section .section-heading { margin-bottom: 38px; }
 .analysis-toolbar { margin-bottom: 24px; display: flex; align-items: center; gap: 11px; }
-.analysis-toolbar > span { color: #77847c; font-size: .68rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.analysis-toolbar > span { color: var(--muted); font-size: .68rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
 .analysis-toolbar .value-switch { border: 1px solid var(--line); }
 /* L'interruttore cambia tutti i numeri della pagina: chi arriva da un link condiviso
    non è passato dalla home, dove finora stava l'unica spiegazione. */
@@ -219,20 +329,20 @@ a { color: inherit; }
 .next-chapter { margin: 34px 0 0; padding-top: 22px; border-top: 1px solid var(--line); }
 .next-chapter a { color: var(--green); font-family: var(--font-display); font-size: clamp(1rem, 2vw, 1.3rem); font-weight: 700; letter-spacing: -.02em; text-decoration: none; }
 .next-chapter a:hover { text-decoration: underline; }
-.driver-panel { overflow: hidden; border: 1px solid #cad3c9; border-radius: 30px; background: var(--card); box-shadow: 0 18px 55px rgba(23,37,30,.06); }
+.driver-panel { overflow: hidden; border: 1px solid var(--hairline); border-radius: 30px; background: var(--card); box-shadow: 0 18px 55px rgba(23,37,30,.06); }
 .driver-head { padding: 31px 34px 25px; display: flex; align-items: end; justify-content: space-between; gap: 35px; border-bottom: 1px solid var(--line); }
 .analysis-number { margin: 0 0 9px; color: var(--green); font-size: .66rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
 .driver-head h3, .analysis-card h3 { margin: 0; font-family: var(--font-display); font-size: clamp(1.7rem, 3vw, 2.6rem); line-height: 1.02; letter-spacing: -.05em; }
 .driver-head > div:first-child > p:last-child { margin: 9px 0 0; color: var(--muted); font-size: .79rem; }
 .analysis-controls { display: flex; flex-wrap: wrap; gap: 10px; }
-.analysis-controls label { min-width: 155px; padding: 7px 11px 6px; display: flex; flex-direction: column; border: 1px solid #cad3c9; border-radius: 12px; background: white; }
-.analysis-controls span { color: #78847d; font-size: .57rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.analysis-controls label { min-width: 155px; padding: 7px 11px 6px; display: flex; flex-direction: column; border: 1px solid var(--hairline); border-radius: 12px; background: white; }
+.analysis-controls span { color: var(--muted); font-size: .68rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .analysis-controls select { border: 0; outline: 0; color: var(--ink); background: transparent; font-size: .78rem; font-weight: 800; cursor: pointer; }
-.driver-summary { padding: 24px 34px; display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--line); background: #f1f5ed; }
-.driver-summary div { padding: 0 20px; display: flex; flex-direction: column; border-right: 1px solid #d5ddd3; }
+.driver-summary { padding: 24px 34px; display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--line); background: var(--wash-green); }
+.driver-summary div { padding: 0 20px; display: flex; flex-direction: column; border-right: 1px solid var(--line-soft); }
 .driver-summary div:first-child { padding-left: 0; }
 .driver-summary div:last-child { padding-right: 0; border-right: 0; }
-.driver-summary span { color: #77847c; font-size: .61rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.driver-summary span { color: var(--muted); font-size: .68rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .driver-summary b { font-family: var(--font-display); font-size: 1.35rem; letter-spacing: -.04em; }
 .driver-summary small { color: var(--muted); font-size: .7rem; }
 .driver-list { margin: 0; padding: 28px 34px 17px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px 42px; list-style: none; counter-reset: drivers; }
@@ -241,18 +351,18 @@ a { color: inherit; }
 .driver-row span { min-width: 0; overflow: hidden; font-size: .76rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
 .driver-row b { font-size: .76rem; }
 .driver-row small { grid-column: 1 / -1; color: var(--muted); font-size: .64rem; }
-.driver-track { position: relative; height: 7px; margin-top: 7px; overflow: hidden; border-radius: 999px; background: linear-gradient(90deg, #edf0ea 0 49.6%, #bcc6bc 49.6% 50.4%, #edf0ea 50.4%); }
+.driver-track { position: relative; height: 7px; margin-top: 7px; overflow: hidden; border-radius: 999px; background: linear-gradient(90deg, var(--track-grey) 0 49.6%, #bcc6bc 49.6% 50.4%, var(--track-grey) 50.4%); }
 .driver-track i { position: absolute; top: 0; bottom: 0; max-width: 49.5%; background: var(--green); }
 .driver-track i.positive { left: 50%; border-radius: 0 999px 999px 0; }
 .driver-track i.negative { right: 50%; border-radius: 999px 0 0 999px; background: var(--italy-red); }
-.analysis-boundary { margin: 0; padding: 17px 34px 20px; color: #6f7d74; font-size: .7rem; border-top: 1px solid var(--line); }
+.analysis-boundary { margin: 0; padding: 17px 34px 20px; color: var(--muted); font-size: .7rem; border-top: 1px solid var(--line); }
 .analysis-pair { margin-top: 12px; display: grid; grid-template-columns: 1fr; gap: 14px; }
 /* Le schede occupano tutta la larghezza disponibile: su desktop niente "scatolina"
    centrata, il grafico cresce insieme allo schermo. */
-.analysis-card { width: 100%; min-width: 0; margin-inline: auto; padding: 26px 34px 0; overflow: hidden; border: 1px solid #cad3c9; border-radius: 26px; background: #eef3eb; }
+.analysis-card { width: 100%; min-width: 0; margin-inline: auto; padding: 26px 34px 0; overflow: hidden; border: 1px solid var(--hairline); border-radius: 26px; background: var(--panel-green); }
 .analysis-card-value { margin: 23px 0 8px; display: grid; grid-template-columns: 1.2fr .8fr; gap: 12px; }
 .analysis-card-value div { display: flex; flex-direction: column; }
-.analysis-card-value span { color: #77847c; font-size: .59rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.analysis-card-value span { color: var(--muted); font-size: .68rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .analysis-card-value b { font-family: var(--font-display); font-size: clamp(1.35rem, 2.5vw, 2.15rem); line-height: 1.05; letter-spacing: -.05em; }
 .analysis-card-value small { color: var(--muted); font-size: .68rem; }
 /* Grafici ECharts: riempiono il contenitore, niente scroll orizzontale né sfumature ai bordi
@@ -362,11 +472,11 @@ a { color: inherit; }
 /* In home la scheda non ha titolo proprio (sta nell'intestazione della sezione): senza
    questa regola la testata resterebbe una fascia bianca vuota sopra ai controlli. */
 #home-anomalies-playground .playground-head { padding: 18px 34px; justify-content: flex-end; }
-.playground-controls label { min-width: 150px; max-width: 290px; padding: 7px 11px 6px; display: flex; flex-direction: column; border: 1px solid #cad3c9; border-radius: 12px; background: white; }
-.playground-controls span { color: #78847d; font-size: .56rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.playground-controls label { min-width: 150px; max-width: 290px; min-height: 44px; padding: 7px 11px 6px; display: flex; flex-direction: column; justify-content: center; border: 1px solid var(--hairline); border-radius: 12px; background: white; }
+.playground-controls span { color: var(--muted); font-size: .68rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .playground-controls select, .playground-controls input { width: 100%; min-width: 0; border: 0; outline: 0; color: var(--ink); background: transparent; font-size: .76rem; font-weight: 800; cursor: pointer; }
 .playground-controls input[type="range"] { width: 155px; accent-color: var(--green); }
-.playground-stage { min-height: 430px; padding: 36px 34px; display: grid; place-items: center; background: radial-gradient(circle at 12% 12%, rgba(201,240,106,.14), transparent 25%), linear-gradient(155deg, #f4f7ef, #fffef9 58%, #f8eee8); }
+.playground-stage { min-height: 430px; padding: 36px 34px; display: grid; place-items: center; background: radial-gradient(circle at 12% 12%, rgba(201,240,106,.14), transparent 25%), linear-gradient(155deg, var(--tint-cream), var(--card) 58%, #f8eee8); }
 .playground-stage > * { animation: stage-in .32s ease-out both; }
 .playground-empty { max-width: 42ch; margin: 0; color: var(--muted); text-align: center; font-size: .95rem; }
 .playground-readout { padding: 23px 34px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; border-top: 1px solid var(--line); background: var(--line); }
@@ -395,29 +505,39 @@ a { color: inherit; }
 .bubble-columns { width: 100%; display: flex; gap: 30px; align-items: flex-start; justify-content: center; }
 .bubble-columns > .bubble-group { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; }
 .bubble-columns > .bubble-group:first-child:not(:last-child) { padding-right: 30px; border-right: 1px dashed var(--line); }
-.bubble-group > p { margin: 0 0 18px; color: #77847c; font-size: .68rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.bubble-group > p { margin: 0 0 18px; color: var(--muted); font-size: .68rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .bubble-field { width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px; }
-.data-bubble { --size: 150px; width: var(--size); height: var(--size); padding: 15px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 0; border-radius: 50%; color: var(--ink); background: #dce9d2; text-align: center; cursor: pointer; transition: transform .18s, box-shadow .18s; }
+.data-bubble { --size: 150px; width: var(--size); height: var(--size); padding: calc(var(--size) * .16); display: flex; flex-direction: column; align-items: center; justify-content: center; border: 0; border-radius: 50%; color: var(--ink); background: #dce9d2; text-align: center; cursor: pointer; transition: transform .18s, box-shadow .18s; }
 .data-bubble.down { background: #f2d9cf; }
 .data-bubble:hover, .data-bubble:focus, .data-bubble.selected { z-index: 2; outline: 0; transform: translateY(-7px) rotate(2deg); box-shadow: 0 15px 28px rgba(23,37,30,.14); }
 .data-bubble.up.selected { color: white; background: var(--green); }
 .data-bubble.down.selected { color: white; background: var(--italy-red); }
-.data-bubble b { font-family: var(--font-display); font-size: clamp(.95rem, 1.8vw, 1.4rem); letter-spacing: -.035em; line-height: 1; }
-.data-bubble span { max-width: calc(var(--size) - 30px); margin-top: 6px; font-size: .64rem; font-weight: 700; line-height: 1.15; }
+/* L'importo non va spezzato: andando a capo lasciava il simbolo euro da solo su una riga. */
+.data-bubble b { max-width: 100%; font-family: var(--font-display); font-size: clamp(.9rem, calc(var(--size) * .13), 1.4rem); letter-spacing: -.035em; line-height: 1; white-space: nowrap; }
+.data-bubble span { max-width: 100%; margin-top: 6px; font-size: clamp(.62rem, calc(var(--size) * .066), .74rem); font-weight: 700; line-height: 1.15; }
 .stack-board { width: min(100%, 980px); }
 .stack-total { margin-bottom: 15px; display: flex; align-items: baseline; justify-content: space-between; gap: 15px; }
 .stack-total b { font-family: var(--font-display); font-size: clamp(2rem, 5vw, 4.5rem); letter-spacing: -.06em; line-height: 1; }
 .stack-total span { color: var(--muted); font-size: .74rem; }
 .stack-bar { min-height: 105px; display: flex; overflow: hidden; border-radius: 28px; background: #e6e9e3; box-shadow: inset 0 0 0 1px rgba(23,37,30,.08); }
 .stack-slice { min-width: 14px; padding: 14px 8px; display: flex; align-items: center; justify-content: center; color: white; border: 0; background: var(--green); font-weight: 800; cursor: pointer; transition: filter .16s, min-width .16s; }
-.stack-slice:nth-child(3n+2) { background: #558c78; }
+.stack-slice:nth-child(3n+2) { background: var(--green-mid); }
 .stack-slice:nth-child(3n) { color: var(--ink); background: var(--blue); }
 .stack-slice:hover, .stack-slice:focus, .stack-slice.selected { z-index: 1; outline: 3px solid white; outline-offset: -5px; filter: brightness(1.12); }
 .stack-slice span { overflow: hidden; font-size: .67rem; text-overflow: ellipsis; white-space: nowrap; }
 .stack-legend { margin-top: 15px; display: flex; flex-wrap: wrap; gap: 8px; }
 .stack-legend button { padding: 7px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); background: white; font-size: .65rem; font-weight: 800; cursor: pointer; }
 .stack-legend button.selected { color: white; border-color: var(--green); background: var(--green); }
-.bar-list-detail { margin-top: 4px; padding: 16px 20px; border-left: 4px solid var(--green); border-radius: 0 14px 14px 0; background: white; box-shadow: var(--shadow); }
+/* I pulsanti sotto le barre categoriali: stessa scelta che si fa toccando una barra, ma
+   raggiungibile con Tab, con un bersaglio da 44px e con l'importo in euro sempre scritto,
+   anche sotto i 520px dove sulla barra resta la sola percentuale. */
+.bar-list-legend { width: min(100%, 1020px); margin-top: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 6px; }
+.bar-list-legend button { min-height: 44px; padding: 8px 12px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); font: inherit; font-size: .78rem; text-align: left; cursor: pointer; }
+.bar-list-legend button b { font-weight: 800; }
+.bar-list-legend button span { color: var(--muted); font-variant-numeric: tabular-nums; }
+.bar-list-legend button[aria-pressed="true"] { color: white; border-color: var(--italy-red); background: var(--italy-red); }
+.bar-list-legend button[aria-pressed="true"] span { color: rgba(255,255,255,.88); }
+.bar-list-detail { width: min(100%, 1020px); margin-top: 4px; padding: 16px 20px; border-left: 4px solid var(--green); border-radius: 0 14px 14px 0; background: white; box-shadow: var(--shadow); }
 .bar-list-detail b { display: block; margin-bottom: 4px; color: var(--green); font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
 .bar-list-detail p { margin: 0; color: var(--ink); font-size: .88rem; line-height: 1.4; }
 /* Scena "E se le case valessero di più?": per ogni fascia due barrette, la quota di
@@ -442,8 +562,8 @@ a { color: inherit; }
 .bandmix-bar i { display: block; min-width: 3px; }
 .bandmix-row b { font-size: .76rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 i.mix-housing { background: var(--green); }
-i.mix-business { background: #558c78; }
-i.mix-financial { background: #b9dfe4; }
+i.mix-business { background: var(--green-mid); }
+i.mix-financial { background: var(--blue); }
 .tax-category-panel { margin-top: 18px; padding: 14px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
 .tax-category-panel p { margin: 0; color: var(--muted); font-size: .78rem; line-height: 1.5; }
 .tax-category-panel p + p { margin-top: 6px; }
@@ -456,9 +576,10 @@ i.mix-financial { background: #b9dfe4; }
 .meter-labels { display: flex; justify-content: space-between; color: var(--muted); font-size: .68rem; font-weight: 700; }
 .big-story-number b { display: block; font-family: var(--font-display); font-size: clamp(3rem, 7vw, 6.5rem); letter-spacing: -.075em; line-height: .86; }
 .big-story-number span { color: var(--muted); }
-/* Scontrino fiscale: input a sinistra, ricevuta a destra; su ogni riga una traccia
-   proporzionale alla quota (variabile --share impostata dal render). */
-.taxes-section { padding: 90px max(32px, calc((100% - 1320px) / 2)) 100px; background: #fffefa; }
+/* Scontrino fiscale: input a sinistra, ricevuta a destra; su ogni riga una barra
+   proporzionale alla quota, disegnata dentro il pulsante (.tax-line-bar) con il fondo
+   scala sulla voce più grande, come mountCategoryBars. */
+.taxes-section { padding: 90px max(32px, calc((100% - 1320px) / 2)) 100px; background: var(--card); }
 /* Su desktop: dati a sinistra (input sopra, contributi sotto), scontrino a destra su
    tutta l'altezza. Su mobile diventa una colonna sola nell'ordine di lettura giusto:
    input → scontrino → contributi. */
@@ -472,10 +593,16 @@ i.mix-financial { background: #b9dfe4; }
 .tax-receipt { grid-area: scontrino; }
 .tax-contrib { grid-area: contributi; }
 .tax-inputs { display: flex; flex-direction: column; gap: 14px; }
-.tax-average { align-self: flex-start; padding: 8px 14px; border: 1px solid #cbd4ca; border-radius: 999px; color: var(--green); background: white; font-size: .78rem; font-weight: 800; cursor: pointer; }
+/* Bersaglio da 44px: era il pulsante più piccolo della pagina pur essendo la scorciatoia
+   più utile. Stessa ragione per le righe dello scontrino, più sotto. */
+.tax-average { align-self: flex-start; min-height: 44px; display: inline-flex; align-items: center; padding: 12px 18px; border: 1px solid var(--hairline); border-radius: 999px; color: var(--green); background: white; font-size: .78rem; font-weight: 800; cursor: pointer; }
 .tax-average:hover { border-color: var(--green); }
-.tax-inputs label { display: flex; flex-direction: column; padding: 10px 14px 9px; border: 1px solid #cad3c9; border-radius: 14px; background: white; }
-.tax-inputs label span { color: #78847d; font-size: .62rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.tax-inputs label { display: flex; flex-direction: column; padding: 10px 14px 9px; border: 1px solid var(--hairline); border-radius: 14px; background: white; }
+/* Il campo dentro l'etichetta non ha contorno di fuoco (outline: 0 qui sotto): l'anello
+   lo disegna l'etichetta, come fa .income-input:focus-within nella pagina Redditi.
+   Senza, mettere il fuoco su uno dei due campi non cambiava niente a schermo. */
+.tax-inputs label:focus-within { outline: 3px solid var(--green); outline-offset: 3px; }
+.tax-inputs label span { color: var(--muted); font-size: .68rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .tax-input-field { display: flex; align-items: baseline; gap: 6px; }
 .tax-input-field input { width: 100%; min-width: 0; border: 0; outline: 0; color: var(--ink); background: transparent; font-family: var(--font-display); font-size: 1.4rem; font-weight: 800; letter-spacing: -.03em; }
 .tax-input-field b { color: var(--muted); }
@@ -487,17 +614,29 @@ i.mix-financial { background: #b9dfe4; }
 .tax-receipt header b { display: block; margin-top: 6px; font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -.05em; line-height: 1; }
 .tax-receipt header small { color: var(--muted); font-size: .74rem; }
 .tax-receipt ul { margin: 0; padding: 6px 0 0; list-style: none; }
-.tax-receipt li { position: relative; display: block; border-bottom: 1px dashed var(--line); }
-.tax-receipt li::before { content: ""; position: absolute; inset: auto 0 0 0; height: 3px; width: var(--share, 0%); border-radius: 999px; background: #d8e6d4; }
+/* Separatore pieno a un pixel: il tratteggio si confondeva con la barra e insieme
+   formavano un'unica striscia da 4px. */
+.tax-receipt li { display: block; border-bottom: 1px solid var(--line); }
 .tax-receipt li:last-child { border-bottom: 0; }
-.tax-receipt li > button { width: 100%; display: grid; grid-template-columns: 1fr auto auto; align-items: baseline; gap: 12px; padding: 9px 6px; border: 0; border-radius: 8px; background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
-.tax-receipt li > button:hover, .tax-receipt li.open > button { background: #f4f7ef; }
+.tax-receipt li > button { width: 100%; min-height: 44px; display: grid; grid-template-columns: 1fr auto auto; align-items: baseline; gap: 6px 12px; padding: 10px 6px; border: 0; border-radius: 8px; background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.tax-receipt li > button:hover, .tax-receipt li.open > button { background: var(--tint-cream); }
 /* Il sottolineato tratteggiato dice "questa riga si apre": vale solo per la voce
    cliccabile, non per le sottovoci elencate dentro al dettaglio. */
 .tax-receipt li > button span { min-width: 0; font-size: .82rem; line-height: 1.3; text-decoration: underline dashed rgba(23,37,30,.3); text-underline-offset: 3px; }
 .tax-receipt li b { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .88rem; white-space: nowrap; }
 .tax-receipt li small { min-width: 48px; color: var(--muted); font-size: .7rem; text-align: right; }
-.tax-line-detail { margin: 2px 6px 12px; padding: 11px 15px; border-left: 3px solid var(--green); border-radius: 0 10px 10px 0; background: #f4f7ef; }
+/* Barra dentro il pulsante, non in fondo al <li>: con il dettaglio aperto restava
+   agganciata alla riga invece di scivolare sotto il pannello di spiegazione. Pista,
+   riempimento verde pieno e rosso sulla riga aperta sono gli stessi di mountCategoryBars,
+   così le barre orizzontali del sito si leggono tutte allo stesso modo. */
+.tax-receipt li > button .tax-line-bar { grid-column: 1 / -1; align-self: center; min-width: 0; height: 6px; margin-top: 2px; border-radius: 999px; background: rgba(23,37,30,.06); text-decoration: none; }
+.tax-receipt li > button .tax-line-bar i { display: block; height: 100%; border-radius: 999px; background: var(--green); }
+.tax-receipt li.open > button .tax-line-bar i { background: var(--italy-red); }
+/* Testo di riserva e scontrino vuoto: l'altezza minima tiene il posto della ricevuta,
+   così la card non è una scatoletta bianca da 50px che al caricamento allunga la pagina
+   di colpo, e svuotare il campo del reddito non fa sgonfiare la pagina sotto le dita. */
+.tax-receipt-empty { min-height: 520px; display: grid; align-content: start; margin: 0; color: var(--muted); font-size: .95rem; line-height: 1.6; }
+.tax-line-detail { margin: 2px 6px 12px; padding: 11px 15px; border-left: 3px solid var(--green); border-radius: 0 10px 10px 0; background: var(--tint-cream); }
 .tax-line-detail p { margin: 0; color: var(--ink); font-size: .8rem; line-height: 1.55; }
 .tax-line-official { margin: 8px 0 0 !important; color: var(--muted) !important; font-size: .72rem !important; font-style: italic; }
 .tax-line-sub-title { margin-top: 10px !important; color: var(--muted) !important; font-size: .66rem !important; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
@@ -505,29 +644,36 @@ i.mix-financial { background: #b9dfe4; }
 .tax-line-sub li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 3px 0; }
 .tax-line-sub span { color: var(--muted); font-size: .76rem; }
 .tax-line-sub b { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .76rem; white-space: nowrap; }
-.tax-contrib { margin: 0; padding: 20px; border: 1px solid #cad3c9; border-radius: 16px; background: var(--card); }
+.tax-contrib { margin: 0; padding: 20px; border: 1px solid var(--hairline); border-radius: 16px; background: var(--card); }
 .tax-contrib:empty { display: none; }
 .tax-contrib .eyebrow { margin-bottom: 8px; }
 .tax-contrib h3 { margin: 0 0 8px; font-family: var(--font-display); font-size: 1.2rem; letter-spacing: -.03em; line-height: 1.15; }
 .tax-contrib-intro { margin: 0; color: var(--muted); font-size: .82rem; line-height: 1.55; }
 .tax-contrib-cards { margin-top: 14px; display: grid; grid-template-columns: 1fr; gap: 10px; }
 .tax-contrib-cards > div { padding: 15px 17px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
-.tax-contrib-cards span { display: block; color: #78847d; font-size: .62rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+.tax-contrib-cards span { display: block; color: var(--muted); font-size: .68rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
 .tax-contrib-cards b { display: block; margin: 6px 0 4px; font-family: var(--font-display); font-size: clamp(1.25rem, 2.2vw, 1.7rem); letter-spacing: -.04em; }
 .tax-contrib-cards p { margin: 0; color: var(--muted); font-size: .78rem; line-height: 1.5; }
-.tax-contrib-punch { margin: 14px 0 0; padding: 12px 14px; border-left: 3px solid var(--green); border-radius: 0 10px 10px 0; background: #f4f7ef; color: var(--ink); font-size: .82rem; line-height: 1.55; }
+.tax-contrib-punch { margin: 14px 0 0; padding: 12px 14px; border-left: 3px solid var(--green); border-radius: 0 10px 10px 0; background: var(--tint-cream); color: var(--ink); font-size: .82rem; line-height: 1.55; }
 .tax-contrib-note { margin: 16px 0 0; color: var(--muted); font-size: .78rem; line-height: 1.6; }
 .tax-contrib-note a { color: var(--green); font-weight: 800; }
 .tax-facts { margin: 40px 0 0; }
 .tax-facts:empty { display: none; }
 .tax-facts .eyebrow { margin-bottom: 16px; }
 .tax-facts-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
-.tax-facts-grid article { padding: 20px 22px; border: 1px solid #cad3c9; border-radius: 18px; background: var(--card); }
+.tax-facts-grid article { padding: 20px 22px; border: 1px solid var(--hairline); border-radius: 18px; background: var(--card); }
 .tax-facts-grid span { display: block; color: var(--green); font-size: .62rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .tax-facts-grid h4 { margin: 8px 0 6px; font-family: var(--font-display); font-size: clamp(1.05rem, 1.8vw, 1.35rem); letter-spacing: -.03em; line-height: 1.2; }
 .tax-facts-grid p { margin: 0; color: var(--muted); font-size: .8rem; line-height: 1.55; }
 .tax-boundary { max-width: 980px; margin: 26px 0 0; color: var(--muted); font-size: .78rem; line-height: 1.6; }
 .tax-boundary b { color: var(--ink); }
+.tax-boundary p { margin: 0 0 10px; }
+/* Fonte in fondo alla pagina, nella stessa forma di .income-sources in Redditi: prima
+   qui non c'era né l'intestazione "Fonte" né un collegamento per risalire ai dati. */
+.tax-sources { margin-top: 18px; font-size: .875rem; }
+.tax-sources strong { color: var(--ink); }
+.tax-sources p { margin: 4px 0 10px; }
+.tax-sources a { display: inline-block; margin: 0 24px 8px 0; color: var(--green); font-weight: 800; text-underline-offset: 4px; }
 .trend-section { padding: 0 max(32px, calc((100% - 1320px) / 2)) 110px; background: var(--paper); }
 /* Previsto e speso: i tre numeri di spese ed entrate, uno accanto all'altro. */
 .execution-summary { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
@@ -535,7 +681,7 @@ i.mix-financial { background: #b9dfe4; }
 .execution-card .analysis-number { margin: 0 0 14px; }
 .execution-card > p:last-child { margin: 16px 0 0; color: var(--muted); font-size: .85rem; line-height: 1.5; }
 .execution-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-.execution-grid div { padding: 14px 16px; border: 1px solid #cad3c9; border-radius: 16px; background: var(--paper); }
+.execution-grid div { padding: 14px 16px; border: 1px solid var(--hairline); border-radius: 16px; background: var(--paper); }
 .execution-grid span { display: block; color: var(--green); font-size: .62rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .execution-grid b { display: block; margin: 6px 0 4px; font-family: var(--font-display); font-size: clamp(1.2rem, 1.6vw, 1.55rem); letter-spacing: -.04em; line-height: 1; white-space: nowrap; }
 .execution-grid small { color: var(--muted); font-size: .74rem; line-height: 1.45; }
@@ -544,7 +690,7 @@ i.mix-financial { background: #b9dfe4; }
 .next-section { padding: 0 max(32px, calc((100% - 1320px) / 2)) 110px; background: var(--paper); }
 .next-section .section-heading { margin-bottom: 30px; }
 .next-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
-.next-grid a { display: block; padding: 20px 22px; border: 1px solid #cad3c9; border-radius: 18px; background: var(--card); color: inherit; text-decoration: none; transition: border-color .15s; }
+.next-grid a { display: block; padding: 20px 22px; border: 1px solid var(--hairline); border-radius: 18px; background: var(--card); color: inherit; text-decoration: none; transition: border-color .15s; }
 .next-grid a:hover, .next-grid a:focus-visible { border-color: var(--green); }
 .next-grid span { display: block; color: var(--green); font-size: .62rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .next-grid h4 { margin: 8px 0 6px; font-family: var(--font-display); font-size: clamp(1.05rem, 1.6vw, 1.3rem); letter-spacing: -.03em; line-height: 1.2; }
@@ -554,7 +700,7 @@ i.mix-financial { background: #b9dfe4; }
   max-height: 0; opacity: 0; overflow: hidden; border: 1px solid transparent; border-radius: 22px; background: var(--card);
   transition: max-height .4s ease, opacity .3s ease, padding .4s ease, margin .4s ease, border-color .3s ease;
 }
-.inflation-panel.open { max-height: 640px; opacity: 1; margin: 18px 25px; padding: 28px 44px 28px 40px; border-color: #cad3c9; }
+.inflation-panel.open { max-height: 640px; opacity: 1; margin: 18px 25px; padding: 28px 44px 28px 40px; border-color: var(--hairline); }
 .inflation-panel > * { min-width: 0; }
 .inflation-panel-close { position: absolute; top: 12px; right: 12px; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--muted); font-size: 1.1rem; line-height: 1; cursor: pointer; }
 .inflation-panel-close:hover { color: var(--ink); }
@@ -565,7 +711,7 @@ i.mix-financial { background: #b9dfe4; }
 .inflation-note-source a { color: var(--green); font-weight: 800; }
 .inflation-note-demo .flow-steps { width: 100%; }
 
-.catalog-section { background: #fffefa; }
+.catalog-section { background: var(--card); }
 .section-heading { margin-bottom: 52px; display: grid; grid-template-columns: 1.35fr .65fr; gap: 60px; align-items: end; }
 .section-heading h2, .method-grid h2 { font-size: clamp(2.8rem, 5vw, 5rem); }
 .section-heading > p { max-width: 500px; margin: 0; color: var(--muted); }
@@ -573,61 +719,65 @@ i.mix-financial { background: #b9dfe4; }
 .theme-pill { min-height: 138px; padding: 19px 14px; display: flex; flex-direction: column; align-items: flex-start; border: 0; border-right: 1px solid var(--line); color: var(--ink); background: transparent; text-align: left; cursor: pointer; }
 .theme-pill:last-child { border-right: 0; }
 .theme-pill:hover { background: #f4f6ed; }
-.theme-pill span { color: #89938d; font-size: .68rem; }
+.theme-pill span { color: var(--muted); font-size: .68rem; }
 .theme-pill strong { margin: auto 0; font-family: var(--font-display); font-size: .9rem; line-height: 1.25; }
 .theme-pill small { color: var(--green); font-weight: 800; }
 .catalog-tools { margin: 48px 0 21px; display: grid; grid-template-columns: 1.7fr repeat(3, .65fr); gap: 12px; }
 .catalog-tools > label:not(.search-field) { position: relative; display: flex; flex-direction: column; padding: 9px 14px 7px; border: 1px solid var(--line); border-radius: 14px; background: white; }
-.catalog-tools label > span { color: #849087; font-size: .65rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+.catalog-tools label > span { color: var(--muted); font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
 .catalog-tools select { width: 100%; border: 0; outline: 0; color: var(--ink); background: transparent; font-size: .86rem; font-weight: 700; cursor: pointer; }
 .search-field { height: 59px; display: flex; align-items: center; gap: 13px; padding: 0 16px; border: 1px solid var(--line); border-radius: 14px; background: white; }
 .search-field:focus-within { border-color: var(--green); box-shadow: 0 0 0 3px rgba(22,79,54,.1); }
 .search-field svg { width: 20px; fill: none; stroke: var(--green); stroke-width: 1.8; }
 .search-field input { min-width: 0; flex: 1; border: 0; outline: 0; color: var(--ink); background: transparent; }
-.search-field kbd { padding: 3px 7px; border: 1px solid var(--line); border-radius: 6px; color: #869188; background: var(--paper); font-family: inherit; font-size: .7rem; }
+.search-field kbd { padding: 3px 7px; border: 1px solid var(--line); border-radius: 6px; color: var(--muted); background: var(--paper); font-family: inherit; font-size: .7rem; }
 .results-line { margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: .85rem; }
 .results-line p { margin: 0; }
 .results-line strong { color: var(--ink); }
-.reset-button { border: 0; color: var(--green); background: transparent; font-size: .8rem; font-weight: 700; cursor: pointer; }
+.reset-button { min-height: 44px; padding: 6px 4px; border: 0; color: var(--green); background: transparent; font-size: .8rem; font-weight: 700; cursor: pointer; }
 .result-actions { display: flex; align-items: center; gap: 14px; }
 .view-switch { padding: 3px; display: flex; border: 1px solid var(--line); border-radius: 999px; background: white; }
-.view-switch button { padding: 5px 10px; border: 0; border-radius: 999px; color: var(--muted); background: transparent; font-size: .7rem; font-weight: 800; cursor: pointer; }
+.view-switch button { min-height: 44px; padding: 5px 14px; border: 0; border-radius: 999px; color: var(--muted); background: transparent; font-size: .78rem; font-weight: 800; cursor: pointer; }
 .view-switch button.active { color: white; background: var(--green); }
 .dataset-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-.dataset-card { min-height: 365px; padding: 25px; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); transition: transform .2s, box-shadow .2s, border-color .2s; }
+.dataset-card { position: relative; min-height: 365px; padding: 25px; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); transition: transform .2s, box-shadow .2s, border-color .2s; }
 .dataset-card:hover { transform: translateY(-3px); border-color: #bdc8bf; box-shadow: 0 16px 35px rgba(23,37,30,.08); }
 .dataset-meta { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .content-badge { padding: 5px 9px; border-radius: 999px; color: var(--green); background: #e7f0e9; font-size: .65rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
-.dataset-meta time { color: #7d8982; font-size: .7rem; }
-.edition-count { color: #7d8982; font-size: .7rem; font-weight: 700; }
+.dataset-meta time { color: var(--muted); font-size: .7rem; }
+.edition-count { color: var(--muted); font-size: .7rem; font-weight: 700; }
 .dataset-card h3 { margin: 22px 0 12px; font-family: var(--font-display); font-size: 1.15rem; line-height: 1.25; letter-spacing: -.03em; }
 .dataset-card > p { margin: 0; display: -webkit-box; overflow: hidden; color: var(--muted); font-size: .86rem; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
 .dataset-facts { margin-top: auto; padding-top: 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; border-top: 1px solid var(--line); }
 .dataset-facts span { display: flex; flex-direction: column; color: var(--muted); font-size: .75rem; }
-.dataset-facts b { color: #89928d; font-size: .59rem; letter-spacing: .08em; text-transform: uppercase; }
-.card-link { margin-top: 18px; padding: 0; display: flex; justify-content: space-between; border: 0; color: var(--green); background: transparent; font-size: .82rem; font-weight: 800; cursor: pointer; text-align: left; }
+.dataset-facts b { color: var(--muted); font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; }
+.card-link { min-height: 44px; margin-top: 14px; padding: 0; display: flex; align-items: center; justify-content: space-between; border: 0; color: var(--green); background: transparent; font-size: .82rem; font-weight: 800; cursor: pointer; text-align: left; }
+/* Il pulsante resta senza position, cosi' il riquadro invisibile si aggancia a .dataset-card
+   (l'unico antenato posizionato) e copre la scheda intera, non la sola riga del pulsante. */
+.card-link::after { content: ""; position: absolute; inset: 0; }
+.dataset-card:focus-within { border-color: var(--green); }
 .load-more { margin: 34px auto 0; background: white; }
 .empty-state { padding: 70px 20px; border: 1px dashed var(--line); border-radius: var(--radius); text-align: center; }
 .empty-state span { font-size: 2rem; }
 .empty-state h3 { margin-bottom: 0; font-family: var(--font-display); }
 .empty-state p { margin-top: 4px; color: var(--muted); }
 
-.atlas-section { background: #e9eee7; }
+.atlas-section { background: var(--section-green); }
 .atlas-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.atlas-card { padding: 30px; border: 1px solid #cad3c9; border-radius: var(--radius); background: rgba(255,255,255,.55); }
+.atlas-card { padding: 30px; border: 1px solid var(--hairline); border-radius: var(--radius); background: rgba(255,255,255,.55); }
 .atlas-card-head { display: flex; justify-content: space-between; align-items: center; }
 .atlas-card-head span { color: var(--green); font-family: var(--font-display); font-size: 1.55rem; font-weight: 800; }
-.atlas-card-head p { max-width: 60%; margin: 0; color: #718078; font-size: .66rem; font-weight: 800; letter-spacing: .07em; text-align: right; text-transform: uppercase; }
+.atlas-card-head p { max-width: 60%; margin: 0; color: var(--muted); font-size: .68rem; font-weight: 800; letter-spacing: .07em; text-align: right; text-transform: uppercase; }
 .atlas-card h3 { margin: 22px 0 25px; font-family: var(--font-display); font-size: 1.55rem; line-height: 1.15; letter-spacing: -.045em; }
-.atlas-card dl { margin: 0; border-top: 1px solid #cad3c9; }
-.atlas-card dl div { padding: 12px 0; display: grid; grid-template-columns: 120px 1fr; gap: 15px; border-bottom: 1px solid #cad3c9; }
-.atlas-card dt { color: #75827b; font-size: .67rem; font-weight: 800; text-transform: uppercase; }
+.atlas-card dl { margin: 0; border-top: 1px solid var(--hairline); }
+.atlas-card dl div { padding: 12px 0; display: grid; grid-template-columns: 120px 1fr; gap: 15px; border-bottom: 1px solid var(--hairline); }
+.atlas-card dt { color: var(--muted); font-size: .68rem; font-weight: 800; text-transform: uppercase; }
 .atlas-card dd { margin: 0; font-size: .78rem; }
 .atlas-use, .atlas-limit { margin: 20px 0 0; font-size: .8rem; }
 .atlas-use b, .atlas-limit b { display: block; color: var(--green); font-size: .65rem; letter-spacing: .06em; text-transform: uppercase; }
 .atlas-limit { color: #79513d; }
 .atlas-limit b { color: var(--orange); }
-.atlas-evidence { margin-top: 20px; color: #75827b; font-size: .65rem; }
+.atlas-evidence { margin-top: 20px; color: var(--muted); font-size: .68rem; }
 .atlas-evidence code { display: inline-block; margin: 3px 2px; padding: 2px 4px; border-radius: 4px; color: var(--green); background: #dce5dc; font-size: .6rem; }
 
 .connections-section { padding: 110px max(32px, calc((100% - 1320px) / 2)); color: white; background: var(--green-dark); }
@@ -649,7 +799,7 @@ i.mix-financial { background: #b9dfe4; }
 .coverage-row { min-height: 88px; padding: 20px 7px; display: grid; grid-template-columns: 1.25fr .45fr 1fr; gap: 30px; align-items: center; border-bottom: 1px solid var(--line); }
 .coverage-row > strong { font-family: var(--font-display); font-size: 1rem; }
 .coverage-row p { margin: 0; color: var(--muted); font-size: .87rem; }
-.coverage-head { min-height: auto; padding-block: 12px; color: #7d8881; font-size: .68rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.coverage-head { min-height: auto; padding-block: 12px; color: var(--muted); font-size: .68rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .status { width: fit-content; padding: 5px 10px; border-radius: 999px; font-size: .67rem; font-weight: 800; }
 .status.direct { color: #1f6844; background: #dcebdd; }
 .status.derived { color: #7a5421; background: #f5e6c2; }
@@ -782,9 +932,12 @@ dialog h3 { margin-top: 30px; font-family: var(--font-display); }
   .hero-copy, .hero-intro { width: 100%; max-width: calc(100vw - 32px); overflow-wrap: break-word; }
   .accounts-section, .topics-section, .analysis-section, .catalog-section, .atlas-section, .coverage-section, .method-section, .connections-section { padding: 75px 16px; }
   .taxes-section { padding: 70px 16px; }
-  .tax-receipt-layout { grid-template-columns: 1fr; grid-template-areas: "input" "scontrino" "contributi"; gap: 22px; }
-  .tax-inputs { position: static; }
-  .tax-receipt { padding: 22px 18px 14px; }
+  /* Spazi stretti sul telefono perché la cifra che risponde alla domanda (la spesa fatta
+     a tuo nome) entri nel primo schermo da 844px invece di restare tagliata sulla piega. */
+  .tax-receipt-layout { grid-template-columns: 1fr; grid-template-areas: "input" "scontrino" "contributi"; gap: 18px; }
+  .tax-inputs { position: static; gap: 12px; }
+  .tax-receipt { padding: 16px 18px 14px; }
+  .tax-receipt-empty { min-height: 440px; }
   .tax-facts-grid { grid-template-columns: 1fr; }
   .next-grid { grid-template-columns: 1fr; }
   .execution-grid { grid-template-columns: 1fr; }
@@ -794,6 +947,10 @@ dialog h3 { margin-top: 30px; font-family: var(--font-display); }
   .sankey-toolbar { padding: 10px 14px; flex-wrap: wrap; gap: 8px 14px; }
   .sankey-toolbar .sankey-toolbar-actions { flex-wrap: wrap; }
   .sankey-hint { display: none; }
+  /* Il suggerimento torna quando il diagramma è davvero in pagina (flusso completo aperto). */
+  .sankey-shell.show-full-flow .sankey-hint { display: inline; }
+  /* I due comandi della scheda del conto arrivano al bersaglio da 44px. */
+  .sankey-year { min-height: 44px; padding: 6px 12px; }
   .sankey-scroll { padding: 10px 8px 0; }
   .account-kpis { grid-template-columns: 1fr; }
   .account-kpi { min-height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
@@ -819,7 +976,9 @@ dialog h3 { margin-top: 30px; font-family: var(--font-display); }
   .playground-head { padding: 25px 20px 20px; align-items: stretch; flex-direction: column; }
   .playground-head h3 { font-size: 1.5rem; }
   .playground-head > div:first-child > p:last-child { font-size: .85rem; }
-  .playground-controls { display: grid; grid-template-columns: 1fr 1fr; justify-content: stretch; }
+  /* Una colonna sola sul telefono: a due colonne fisse il nome della voce ("Tutte le spese
+     finali", "Mediana per famiglia") finiva tagliato a meta' parola sotto la freccetta. */
+  .playground-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); justify-content: stretch; }
   .playground-controls label { min-width: 0; max-width: none; }
   .playground-controls input[type="range"] { width: 100%; }
   .playground-stage {
@@ -869,7 +1028,7 @@ dialog h3 { margin-top: 30px; font-family: var(--font-display); }
   .dataset-card { min-height: 340px; }
   .connection-board { grid-template-columns: 1fr; }
   .connection-card.featured { grid-column: span 1; }
-  .coverage-head { display: none; }
+  .coverage-head { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
   .coverage-row { padding-block: 22px; grid-template-columns: 1fr; gap: 8px; }
   .method-grid { grid-template-columns: 1fr; gap: 40px; }
   footer { padding: 35px 16px; flex-direction: column; align-items: flex-start; }
@@ -889,7 +1048,12 @@ dialog h3 { margin-top: 30px; font-family: var(--font-display); }
 .section-heading h1 { margin: 0; font-family: var(--font-display); font-weight: 700; letter-spacing: -.065em; line-height: .98; font-size: clamp(2.8rem, 5vw, 5rem); }
 [data-europe] { min-width: 0; }
 .europe-chart-hint { font-size: .85rem; color: var(--muted); margin: 6px 0; }
-.europe-history-panel > summary { color: var(--green); font-weight: 700; cursor: pointer; }
+/* Le due schede affiancate ("Classifica" e "Come e' cambiato nel tempo") sono le due meta' della
+   stessa risposta: stesso corpo e stesso colore del titolo, cosi' nessuna delle due sembra un
+   allegato dell'altra. I 10px sopra e sotto portano la riga a 44px di area toccabile e mettono il
+   testo alla stessa altezza dell'<h3> di sinistra, che sta in una riga alta 44px per via del
+   menu dell'anno. */
+.europe-history-panel > summary { color: var(--ink); font-size: 1.25rem; font-weight: 700; padding: 10px 0; min-height: 44px; cursor: pointer; }
 .europe-controls { max-width: 720px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .europe-controls label { display: flex; flex-direction: column; justify-content: flex-end; gap: 5px; min-width: 0; font-size: .8rem; font-weight: 700; }
 .europe-controls select, .europe-year select { font-size: 1rem; width: 100%; min-width: 0; padding: 12px 9px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); min-height: 46px; }
@@ -901,17 +1065,29 @@ dialog h3 { margin-top: 30px; font-family: var(--font-display); }
 .europe-bars { height: 290px; width: 100%; }
 .europe-history { height: 320px; width: 100%; }
 .europe-history-panel { margin-top: 16px; }
-.europe-table { border-collapse: collapse; width: 100%; font-size: .85rem; margin: 12px 0; }
+.europe-table { border-collapse: collapse; width: 100%; font-size: .85rem; margin: 12px 0; font-variant-numeric: tabular-nums; }
 .europe-table caption { text-align: left; color: var(--muted); padding-bottom: 8px; font-size: .8rem; }
-.europe-table td, .europe-table th { padding: 10px 5px; border-bottom: 1px solid var(--line); text-align: right; overflow-wrap: anywhere; }
+.europe-table td, .europe-table th { padding: 10px 5px; border-bottom: 1px solid var(--line); text-align: right; overflow-wrap: break-word; }
+/* Con "anywhere" il browser spezzava i numeri a meta' ("111," sopra "8") pur di far stare la
+   tabella nella colonna, quindi overflow-x non entrava mai in funzione. Ora le celle restano
+   intere, la tabella scorre dentro il proprio riquadro e l'intestazione resta agganciata anche
+   dopo venti righe. La prima colonna puo' andare a capo: regioni.js ci mette il nome ufficiale. */
+.europe-table td, .europe-table thead th { white-space: nowrap; }
+.europe-table thead th { position: sticky; top: 0; z-index: 1; background: var(--card); }
 .europe-table th[scope="row"], .europe-table th:first-child { text-align: left; }
-.europe-table .is-italy { background: #e2edce; color: var(--green-dark); font-weight: 800; }
-.europe-table .is-peer { background: #f1f4ee; }
+/* La riga (o la colonna) dell'Italia nelle tabelle dei confronti fra paesi: azzurra come la sua
+   linea nei grafici, non verde. Il verde e' il colore del sito, non il colore dell'Italia: quando
+   in pagina ci sono altri paesi l'Italia si disegna nel Blu Italia var(--italy-blue) del design system della
+   PA, e la tabella deve dire la stessa cosa del grafico: la riga dell'Italia ha lo sfondo
+   azzurro chiaro. Il testo resta nel colore del sito, perche' nel portale nessun numero prende
+   il colore di una serie. */
+.europe-table .is-italy { background: #dcebfb; color: var(--ink); font-weight: 800; }
 .europe-flag { font-size: .7rem; font-weight: 400; color: var(--muted); text-decoration: none; }
-.europe-table-scroll { max-width: 100%; overflow-x: auto; }
+.europe-table-scroll, [data-ranking] { max-width: 100%; max-height: 70vh; overflow: auto; overscroll-behavior: contain; }
+.europe-table-scroll .europe-table, [data-ranking] .europe-table { width: auto; min-width: 100%; }
 .europe-history-details summary { cursor: pointer; color: var(--green); font-weight: 700; font-size: .88rem; padding: 12px 0; }
 .europe-method { margin-top: 20px; padding: 16px; border-top: 1px solid var(--line); font-size: .87rem; color: var(--muted); overflow-wrap: anywhere; }
-.europe-method summary { cursor: pointer; color: var(--green); font-weight: 700; }
+.europe-method summary { min-height: 44px; padding: 12px 0; cursor: pointer; color: var(--green); font-weight: 700; }
 .europe-method h3 { color: var(--ink); }
 @media (min-width: 821px) {
   .europe-panel { padding: 22px; }
@@ -925,24 +1101,76 @@ dialog h3 { margin-top: 30px; font-family: var(--font-display); }
 .europe-country-picker label { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: .85rem; }
 .europe-country-picker input { width: 20px; height: 20px; accent-color: var(--green); }
 
-.europe-answer { display: grid; grid-template-columns: .75fr 1.25fr; gap: 14px; margin: 16px 0; padding: 16px; background: #eef3e5; border-left: 4px solid var(--green); border-radius: 0 16px 16px 0; }
+/* Il riquadro della risposta sta in colonna unica fino ai 1000px: sul telefono due colonnine da
+   115px spezzavano l'etichetta accanto al numero. Il numero e' il protagonista, la posizione in
+   classifica e' un dato di contorno: sotto i 1000px il numero era solo il 13% piu' grande della
+   classifica e l'occhio prendeva prima la classifica. */
+.europe-answer { display: grid; grid-template-columns: 1fr; gap: 14px; margin: 16px 0; padding: 16px; background: #eef3e5; border-left: 4px solid var(--green); border-radius: 0 16px 16px 0; }
 .europe-result-main > span, .europe-result-context > span { display: block; font-size: .82rem; color: var(--muted); }
-.europe-result-main > strong { display: block; color: var(--green); font-size: clamp(1.7rem, 6vw, 2.4rem); line-height: 1.2; margin: 6px 0; }
-.europe-result-context > strong { display: block; color: var(--ink); font-size: 1.5rem; line-height: 1.2; margin: 5px 0; }
+/* Il numero grande resta nel verde del sito: nel portale nessun numero prende il colore di
+   una serie. L'azzurro dell'Italia sta nelle linee, nelle barre e nelle pastiglie. */
+.europe-result-main > strong { display: block; color: var(--green); font-size: clamp(2.4rem, 9vw, 2.6rem); line-height: 1.2; margin: 6px 0; }
+.europe-result-context > strong { display: block; color: var(--ink); font-size: 1.25rem; line-height: 1.2; margin: 5px 0; }
 .europe-result-context p { font-size: .82rem; margin: 8px 0 0; }
 .europe-result-note { grid-column: 1 / -1; font-size: .82rem; color: var(--muted); margin: 0; }
 .europe-chart-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
 .europe-chart-heading h3 { margin: 0; font-size: 1.25rem; }
 .europe-year-label select { min-height: 44px; font: inherit; font-size: 1rem; border: 1px solid var(--line); border-radius: 8px; padding: 8px; background: var(--paper); color: var(--ink); }
-.europe-benchmark::before { content: ''; display: inline-block; width: 22px; margin-right: 6px; vertical-align: middle; border-top: 2px dashed #356aa0; }
+/* Il trattino della frase e' il campione della linea di riferimento nel grafico: stesso grigio
+   degli aggregati (AGGREGATE_COLOR in europe-model.js), altrimenti la frase promette una linea
+   blu che nel grafico non c'e' piu'. */
+.europe-benchmark::before { content: ''; display: inline-block; width: 22px; margin-right: 6px; vertical-align: middle; border-top: 2px dashed var(--muted); }
 .europe-history-legend { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+/* La pastiglia non cancella piu’ la serie: la accende e la spegne. Da spenta resta al suo
+   posto, attenuata e con il pallino vuoto, cosi’ il gesto si annulla dove e’ avvenuto. */
 .europe-history-legend button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); cursor: pointer; font-size: .85rem; }
-.europe-history-legend i { width: 10px; height: 10px; border-radius: 50%; }
+.europe-history-legend button[aria-pressed="false"] { color: var(--muted); border-style: dashed; }
+.europe-history-legend i { width: 10px; height: 10px; border-radius: 50%; background: var(--chip, currentColor); }
+.europe-history-legend button[aria-pressed="false"] i { background: transparent; box-shadow: inset 0 0 0 2px var(--chip, currentColor); }
+.europe-country-picker fieldset p { grid-column: 1 / -1; margin: 6px 0 0; color: var(--muted); font-size: .8rem; }
 [data-coverage]:empty, [data-missing]:empty, [data-flags]:empty, [data-history-empty]:empty { display: none; }
+[data-ranking-subject]:empty, [data-history-subject]:empty, [data-history-flags]:empty, [data-ranking-table-note]:empty, [data-history-table-note]:empty { display: none; }
 @media (min-width: 1000px) {
   .europe-visuals { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
   .europe-history-panel { margin-top: 0; }
   .europe-answer { grid-template-columns: 1fr 2fr; }
+}
+
+/* --- pagina Europa (e riquadro europeo dentro /debito-pubblico): correzioni della critica --- */
+/* La nota sulla misura sta dentro il blocco dei controlli, a tutta larghezza sotto le tendine. */
+.europe-controls .europe-chart-hint { grid-column: 1 / -1; margin: 0; }
+/* Il menu dell'anno aveva l'etichetta nascosta: era l'unico controllo della pagina senza nome
+   scritto, e cambia anche il numero grande e la frase d'apertura, non solo le barre accanto. */
+.europe-year-label { display: flex; align-items: center; gap: 6px; font-size: .8rem; font-weight: 700; }
+/* Piè di scheda con la fonte, come le altre schede del sito: chi legge o condivide solo la
+   classifica deve vedere da dove vengono i numeri senza aprire il pannello del metodo. */
+.europe-panel-foot { margin: 14px 0 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: .78rem; color: var(--muted); }
+.europe-panel-foot a { color: inherit; }
+/* Intestazioni della tabella della classifica sopra la colonna che descrivono: il rango sta in
+   <td> (a destra per la regola generale) sotto un "#" a sinistra, e "Paese" finiva a destra sopra
+   nomi allineati a sinistra. La regola e' su una classe propria perche' .europe-table serve anche
+   regioni.js e come-va.js, dove la seconda colonna e' numerica. */
+.europe-ranking-table td:first-child, .europe-ranking-table thead th:nth-child(2) { text-align: left; }
+/* Tabella storica: la colonna Anno resta ferma mentre si scorre di lato (con molti paesi la
+   tabella e' piu' larga del pannello), altrimenti a meta' scorrimento non si sa piu' che riga si
+   sta leggendo. L'angolo in alto a sinistra deve stare sopra entrambe le direzioni. */
+.europe-history-table th[scope="row"] { position: sticky; left: 0; background: var(--card); }
+/* L'angolo in alto a sinistra ("Anno") deve restare fermo in tutte e due le direzioni, altrimenti
+   scorrendo di lato sopra la colonna degli anni compare il nome di un paese. */
+.europe-history-table thead th:first-child { left: 0; z-index: 2; }
+/* L'annuncio per i lettori di schermo può essere solo testo nascosto: senza questo margine ridotto
+   il paragrafo vuoto lascerebbe uno stacco sopra il riquadro della risposta. */
+.europe-announcement { margin: 4px 0 0; }
+/* Il pallino colorato nell'intestazione ripete il colore della linea: dal grafico alla tabella il
+   paese si ritrova con lo stesso segnale. Il testo resta nel colore del testo. */
+.europe-history-table thead i { display: inline-block; width: 9px; height: 9px; margin-right: 5px; border-radius: 50%; background: var(--chip, currentColor); }
+@media (max-width: 760px) {
+  /* Una tendina per riga: a due colonne il testo utile era 135px e 8 voci su 13 non ci stavano
+     ("Cultura, ricreazione e religione" ne misura 211). */
+  .europe-controls { grid-template-columns: 1fr; }
+  /* Il titolo della pagina Europa andava su tre righe con "messi" da solo: gli altri titoli di
+     sezione scendono gia' a 2.25rem sotto i 760px. Vale solo qui per non toccare le altre pagine. */
+  #europa .section-heading h1 { font-size: 2.25rem; }
 }
 
 .account-ledger, .account-flow-toggle { display: none; }
@@ -960,21 +1188,27 @@ dialog h3 { margin-top: 30px; font-family: var(--font-display); }
   .account-ledger button { width: 100%; min-height: 48px; border: 0; padding: 8px 0; background: transparent; color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
   [data-ledger-row] > span:first-child { display: flex; justify-content: space-between; gap: 10px; font-size: .88rem; }
   [data-ledger-row] b { flex-shrink: 0; font-size: .82rem; }
-  [data-ledger-bar] { display: block; width: 100%; height: 6px; margin-top: 5px; pointer-events: none; }
+  /* Home, elenco del conto su telefono: una tinta sola per le barre (il verde del sito),
+     rossa per la parte non coperta. La traccia deve staccare dalla card var(--wash-green). */
+  .account-ledger-lead { margin: 0 0 14px; font-size: .92rem; }
+  .account-ledger-base { margin: 0 0 10px; color: var(--muted); font-size: .76rem; }
+  /* Niente vaschetta di sfondo: nessun grigio arriva a 3:1 sia sulla card sia sul rosso,
+     e il 100% ora è scritto (quota accanto all'importo, base dichiarata sopra l'elenco). */
+  .account-ledger-bar { display: block; width: 100%; height: 8px; margin-top: 6px; pointer-events: none; }
+  .account-ledger-bar i { display: block; min-width: 3px; height: 100%; border-radius: inherit; background: var(--green); }
+  .account-ledger-bar.uncovered i { background: var(--italy-red); }
+  .account-ledger-bar.surplus i { background: #4d7a2a; }
   .account-ledger i { font-style: normal; color: var(--green); }
-  .account-ledger-balance { margin-top: 12px; border-top: 1px solid var(--line); }
-  .account-ledger-balance button { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .account-ledger-balance { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
   .account-ledger-balance p { margin: 0; color: var(--muted); font-size: .8rem; }
   .account-ledger button:focus-visible, .account-flow-toggle:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
   #sankey-detail { scroll-margin-top: 80px; }
 }
 
 @media (max-width: 760px) {
-  .account-ledger [data-ledger-row], .account-ledger [data-ledger-balance] { padding: 10px; margin: 6px 0; border: 1px solid #b8c8b9; border-radius: 10px; background: #f1f5eb; }
-  .account-ledger [data-ledger-row]:active, .account-ledger [data-ledger-balance]:active { background: #dfeacf; }
+  .account-ledger [data-ledger-row] { padding: 10px; margin: 6px 0; border: 1px solid #b8c8b9; border-radius: 10px; background: var(--wash-green); }
+  .account-ledger [data-ledger-row]:active { background: #dfeacf; }
   .account-ledger-action { display: block; width: fit-content; margin: 7px 0 0 auto; color: var(--green); font-size: .82rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
-  .account-ledger-balance button { flex-wrap: wrap; }
-  .account-ledger-balance .account-ledger-action { flex-basis: 100%; text-align: right; }
 }
 
 /* Pagina Redditi: distribuzione per età e confronto personale (fonte MEF, Dipartimento delle Finanze). */
@@ -999,11 +1233,13 @@ dialog h3 { margin-top: 30px; font-family: var(--font-display); }
 .income-table { border-collapse: separate; border-spacing: 4px; width: 100%; table-layout: fixed; font-variant-numeric: tabular-nums; }
 .income-table caption { text-align: left; margin-bottom: 10px; color: var(--muted); font-size: .875rem; }
 .income-table th, .income-table td { padding: 12px 8px; text-align: center; font-size: .9rem; border-radius: 4px; }
-.income-table thead th { vertical-align: bottom; background: var(--paper); }
+.income-table thead th { vertical-align: bottom; background: var(--paper); position: sticky; top: 70px; z-index: 2; }
+/* L'anello di fuoco con offset 4 px sbordava sulle celle vicine (border-spacing 2 px). */
+.income-table button:focus-visible { outline-offset: 1px; }
 .income-table th:first-child { width: 160px; text-align: left; }
 .income-table th small { display: block; font-size: .8rem; color: var(--muted); font-weight: 400; margin-top: 4px; }
 .income-table tbody th { font-weight: 600; background: var(--card); }
-.income-table td { font-weight: 600; background: color-mix(in srgb, var(--green) var(--heat), #f1f5ec); color: #000; }
+.income-table td { font-weight: 600; background: color-mix(in srgb, var(--green) var(--heat), var(--wash-green)); color: #000; }
 .income-table td.heat-dark { color: white; }
 .income-table .income-total-col { outline: 1px solid var(--line); }
 .income-compact-value, .income-mobile-only { display: none; }
@@ -1013,12 +1249,17 @@ dialog h3 { margin-top: 30px; font-family: var(--font-display); }
 .income-tap-hint { color: var(--green); font-size: .875rem; margin: 10px 0 12px; }
 .income-overview-tools { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 12px 0 0; font-size: .875rem; }
 .income-overview-tools .button { font-size: .875rem; padding: 10px 14px; min-height: 44px; }
-.income-overview-tools a { padding: 10px 0; }
-.income-cell-button, .income-band-button { width: 100%; min-height: 44px; display: block; color: inherit; border: 0; background: none; padding: 8px 2px; font: inherit; font-weight: 650; cursor: pointer; }
+.income-overview-tools a { min-height: 44px; padding: 12px 0; display: inline-flex; align-items: center; }
+.income-cell-button, .income-band-button { width: 100%; min-height: 44px; display: block; color: inherit; border: 0; background: none; padding: 8px 5px; font: inherit; font-weight: 650; cursor: pointer; }
 .income-band-button { text-align: left; }
-.income-table tbody :is(td, th) { padding: 0 5px; }
+.income-table tbody :is(td, th) { padding: 0; }
 .income-table thead th:first-child { width: 100px; }
 .income-table :is(th, td):nth-child(2) { border-right: 3px solid var(--card); }
+/* Su desktop nessuno «tocca»: senza una risposta al passaggio del mouse la tabella
+   sembra statica e il pannello di dettaglio non viene mai scoperto. */
+@media (hover: hover) {
+  .income-cell-button:hover, .income-band-button:hover { box-shadow: inset 0 0 0 2px var(--green); border-radius: 4px; }
+}
 .income-table button[aria-expanded="true"] { box-shadow: inset 0 -3px 0 var(--green); }
 .income-table .income-detail-row[hidden] { display: none; }
 .income-table .income-detail-row > td { color: var(--ink); background: var(--paper); padding: 20px; text-align: left; border: 1px solid var(--line); }
@@ -1036,8 +1277,11 @@ dialog h3 { margin-top: 30px; font-family: var(--font-display); }
 .income-table tfoot th, .income-table tfoot td { background: var(--paper); font-weight: 700; }
 .income-table-foot { display: flex; justify-content: space-between; gap: 24px; align-items: center; margin-top: 16px; color: var(--muted); font-size: .875rem; }
 .income-table-foot > span:last-child { max-width: 520px; }
-.income-key { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
-.income-key i { width: 55px; height: 14px; border-radius: 3px; background: linear-gradient(90deg, #f1f5ec, var(--green)); }
+/* La legenda del colore e’ una frase, non piu’ due numeri: va a capo invece di sforare. */
+.income-key { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; }
+.income-key b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.income-key i { width: 55px; height: 14px; border-radius: 3px; background: linear-gradient(90deg, var(--wash-green), var(--green)); }
+.income-source-note { margin: 14px 0 0; color: var(--muted); font-size: .8rem; line-height: 1.5; }
 .income-note { color: var(--muted); font-size: .875rem; line-height: 1.6; }
 .income-personal { padding: 44px 0; }
 .income-form { display: grid; grid-template-columns: 1fr 1fr auto; gap: 18px; align-items: end; margin-top: 26px; }
@@ -1051,19 +1295,30 @@ dialog h3 { margin-top: 30px; font-family: var(--font-display); }
 .income-input input:focus { outline: none; }
 .income-page :is(button, select, a, summary, [tabindex]):focus-visible { outline: 3px solid var(--green); outline-offset: 4px; }
 .income-page button:disabled { opacity: .5; cursor: wait; }
-.income-input-error { color: #9c3526; }
+/* Dati non caricati: i controlli restano spenti ma non fingono di stare caricando. */
+.income-page.income-unavailable button:disabled { cursor: not-allowed; }
+.income-load-error { margin: 0; padding: 18px; border: 1px dashed var(--error-red); border-radius: 12px; color: var(--ink); }
+.income-load-error a { color: var(--green); font-weight: 700; white-space: nowrap; }
+.income-lead-fallback { display: block; margin-top: 8px; font-size: .85rem; color: var(--error-red); }
+.income-input-error { color: var(--error-red); }
 .income-empty { border: 1px dashed #9aa89d; border-radius: 16px; padding: 28px; color: var(--muted); text-align: center; }
 .income-result-card { background: var(--green-dark); color: white; border-radius: var(--radius); padding: 30px; margin-top: 24px; }
 .income-result-card .eyebrow { color: var(--lime); }
 .income-result-card h3 { font-size: 1.3rem; font-weight: 500; }
 .income-result-card h3 strong { display: block; margin: 8px 0; color: var(--lime); font: 700 clamp(2.5rem, 6vw, 4.5rem)/1 var(--font-display); letter-spacing: -.055em; }
-.income-result-card > p { max-width: 850px; color: #d8e4d9; }
-.income-rank { height: 22px; background: #f1f5ec; border-radius: 5px; margin: 24px 0 8px; position: relative; overflow: hidden; }
-.income-rank-band { position: absolute; height: 100%; background: repeating-linear-gradient(135deg, var(--lime) 0 6px, #90b446 6px 8px); min-width: 2px; }
-.income-rank-axis { display: flex; justify-content: space-between; gap: 12px; font-size: .875rem; color: #d8e4d9; }
+.income-result-card > p { max-width: 850px; color: var(--on-dark-soft); }
+/* Binario scuro invece che chiaro: il lime su var(--wash-green) aveva 1,18:1 di contrasto e il
+   segmento spariva in scala di grigi. Su bianco al 14% il rapporto sale sopra 6:1. */
+.income-rank { height: 22px; background: rgba(255, 255, 255, .14); border-radius: 5px; margin: 24px 0 8px; position: relative; }
+.income-rank-band { position: absolute; height: 100%; border-radius: 5px; background: repeating-linear-gradient(135deg, var(--lime) 0 6px, #90b446 6px 8px); min-width: 8px; }
+/* Tacca a metà scala: senza un riferimento la posizione del segmento si stima a occhio. */
+.income-rank-half { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: rgba(255, 255, 255, .5); }
+.income-rank-axis { position: relative; display: flex; justify-content: space-between; gap: 12px; font-size: .875rem; color: var(--on-dark-soft); }
+.income-rank-mid { position: absolute; left: 50%; transform: translateX(-50%); }
+.income-rank-source { margin: 6px 0 0; font-size: .8rem; color: var(--on-dark-soft); }
 .income-result-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 26px; padding-top: 22px; border-top: 1px solid #52715c; }
 .income-result-metrics strong { display: block; font-size: 1.55rem; color: white; }
-.income-result-metrics span { font-size: .95rem; color: #d8e4d9; }
+.income-result-metrics span { font-size: .95rem; color: var(--on-dark-soft); }
 .income-national { background: var(--card); padding: 22px 28px; margin-top: 12px; border: 1px solid var(--line); border-radius: 16px; }
 .income-method { border-top: 1px solid var(--line); padding-top: 36px; }
 .income-method-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 48px; margin-top: 28px; }
@@ -1091,9 +1346,12 @@ dialog h3 { margin-top: 30px; font-family: var(--font-display); }
   .income-key { gap: 5px; }
   .income-table-scroll { overflow: visible; border-radius: 0; }
   .income-table { border-spacing: 2px; width: 100%; }
-  .income-table .income-wide-value, .income-table thead th small { display: none; }
+  .income-table .income-wide-value { display: none; }
   .income-table .income-compact-value, .income-mobile-only { display: inline; }
   .income-table thead th:first-child { width: 51px; }
+  /* Il conteggio della colonna resta anche a 390px, in forma corta («45 mila», «15,1 mln»):
+     senza, la colonna 0–14 sembra grande quanto le altre pur valendo lo 0,1% dei contribuenti. */
+  .income-table thead th small { font-size: .68rem; margin-top: 2px; line-height: 1.2; }
   .income-table thead th:first-child small { display: block; font-size: .875rem; }
   .income-table :is(th, td) { font-size: .875rem; padding: 0; overflow-wrap: normal; }
   .income-table thead th { padding: 8px 0; font-weight: 650; }
@@ -1104,7 +1362,9 @@ dialog h3 { margin-top: 30px; font-family: var(--font-display); }
   .income-table .income-detail-row > td { padding: 12px; }
   .income-row-panel dl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .income-row-panel dl > div { padding: 10px; }
-  .income-overview-tools { position: sticky; bottom: 0; background: var(--card); z-index: 2; padding: 10px 0; flex-wrap: wrap; }
+  /* Niente barra appiccicata al fondo: aveva lo stesso fondo della card e copriva due righe
+     intere della tabella (20–35 e 35–50, il 45% dei contribuenti) senza che si vedesse. */
+  .income-overview-tools { padding: 10px 0; flex-wrap: wrap; }
   .income-section-head { align-items: flex-start; flex-direction: column; gap: 8px; }
   .income-section-head > p { margin: 0; }
   .income-form { grid-template-columns: 1fr 1fr; }
@@ -1166,13 +1426,18 @@ dialog h3 { margin-top: 30px; font-family: var(--font-display); }
 .come-va-page h1 { margin: .5rem 0; font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3.5rem); letter-spacing: -.045em; line-height: 1.08; }
 .come-va-tools { margin-top: 16px; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px; }
 .come-va-tools .come-va-note { margin: 0; max-width: 640px; }
-.come-va-select { min-width: 210px; padding: 7px 11px 6px; display: flex; flex-direction: column; border: 1px solid #cad3c9; border-radius: 12px; background: white; }
-.come-va-select span { color: #78847d; font-size: .56rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.come-va-select { min-width: 210px; padding: 7px 11px 6px; display: flex; flex-direction: column; border: 1px solid var(--hairline); border-radius: 12px; background: white; }
+.come-va-select span { color: var(--muted); font-size: .68rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .come-va-select select { width: 100%; min-width: 0; padding: 3px 0; border: 0; outline: 0; color: var(--ink); background: transparent; font: inherit; font-size: .82rem; font-weight: 800; cursor: pointer; }
 .come-va-select:focus-within { outline: 3px solid var(--green); outline-offset: 2px; }
 .come-va-values.values-3 { grid-template-columns: repeat(3, 1fr); }
-.come-va-values.values-2 { grid-template-columns: 1fr 1fr; }
-.come-va-values b { font-variant-numeric: tabular-nums; color: var(--green-dark); }
+/* Le due cifre da confrontare restano vicine anche su monitor larghi: distese sull'intera
+   larghezza della scheda distavano quasi seicento pixel e non si leggevano piu' come coppia. */
+.come-va-values.values-2 { grid-template-columns: 1fr 1fr; max-width: 560px; }
+/* Niente cifre a larghezza fissa: qui i numeri non si incolonnano (sono tessere affiancate)
+   e le larghezze uguali facevano leggere un valore grande come una serie di cifre slegate.
+   Restano nella tabella e sulle tacche, dove i numeri si incolonnano davvero. */
+.come-va-values b { color: var(--green-dark); }
 .come-va-chart { height: clamp(300px, 34vw, 380px); }
 .come-va-chart.tall { height: clamp(470px, 52vw, 540px); }
 .come-va-legend { margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--muted); font-size: .76rem; }
@@ -1205,4 +1470,409 @@ dialog h3 { margin-top: 30px; font-family: var(--font-display); }
   .related-questions { width: calc(100% - 32px); padding: 0 0 40px; }
   .related-questions .next-grid { grid-template-columns: 1fr; gap: 10px; }
   .related-questions .next-grid a { padding: 16px 18px; }
+}
+
+/* Pagina "Previsto e speso" (#voce-per-voce): il percorso a caselle e le tre cifre sotto.
+   Le regole restano circoscritte a questa pagina perché .flow-step e .playground-readout
+   servono anche alla home e alle altre schede. */
+/* Le frecce fra le caselle sono cromatura, non un dato: nel rosso Italia (che altrove nel
+   sito significa "valore negativo") facevano leggere una perdita a ogni passaggio, anche
+   dove il passaggio è un aumento (variazioni +25,8 mld, accertato sopra il previsto). */
+#voce-per-voce .flow-step:not(:last-child)::after { color: var(--muted); font-weight: 700; }
+/* L'unica casella ingrandita e inclinata era quella con il valore più piccolo della serie:
+   la dimensione diceva il contrario del numero. Il fondo pieno basta a indicarla. */
+#voce-per-voce .flow-step.accent { transform: none; }
+/* Il titolo di pagina è l'h1, quindi la domanda della sottosezione scende di un gradino:
+   fuori dalla regola condivisa .explorer-intro h3, e più piccola del titolo di pagina, che
+   a 1280px cadeva sullo stesso valore centrale (5vw) e sembrava di pari grado. */
+#voce-per-voce .explorer-intro h2 { margin: 0; font-family: var(--font-display); font-size: clamp(2.1rem, 4.2vw, 3.8rem); letter-spacing: -.06em; line-height: .98; }
+@media (max-width: 760px) {
+  /* Il titolo di pagina passa da h2 a h1 e tiene il corpo che aveva: la regola condivisa
+     che rimpicciolisce le intestazioni sul telefono nomina solo gli h2. */
+  #tre-numeri .section-heading h1 { font-size: 2.25rem; }
+}
+@media (min-width: 761px) {
+  /* Le tre cifre si leggono in orizzontale: allineate in alto, con la nota appesa in basso,
+     restano sulla stessa linea di base anche quando una nota va a capo su due righe. */
+  #voce-per-voce .playground-readout > div { justify-content: flex-start; }
+  #voce-per-voce .playground-readout small { margin-top: auto; }
+  /* Quattro caselle alte circa 130px dentro un palco da 430px lasciavano trecento pixel di
+     sfondo vuoto e spingevano la frase di lettura sotto la piega. */
+  #voce-per-voce .playground-stage { min-height: 300px; }
+}
+
+/* Pagina /pensioni: regole della sola scheda "Politiche previdenziali" e del suo mazzo di
+   domande. Le componenti condivise (.question-deck, .analysis-echart) restano come sono:
+   qui si aggiunge solo quello che serve a questa pagina. */
+
+/* Il titolo della pagina è passato da <h2> a <h1> per avere un primo livello: sotto i 760px
+   deve rimpicciolirsi come faceva l'<h2>, o "spesa, finanziamento, persone." esce dalla
+   colonna del telefono. */
+@media (max-width: 760px) {
+  .section-heading h1 { font-size: 2.25rem; }
+}
+
+/* La fonte accanto al grafico della scheda, come nelle quattro domande: sul telefono il
+   piè di pagina è a diverse schermate di distanza, quindi lì la fonte non è raggiungibile. */
+.analysis-card-source { margin: 14px 0 0; color: var(--muted); font-size: .72rem; line-height: 1.45; }
+.analysis-card-source a { color: var(--green); font-weight: 800; }
+
+/* Il pannello viene portato in vista dopo ogni domanda scelta, ma l'intestazione appiccicosa
+   è alta 70px e copriva l'inizio della risposta. */
+#pensions-playground { scroll-margin-top: 86px; }
+
+/* Il grafico della scheda porta anche .analysis-play-chart, che ridichiara
+   touch-action: manipulation e annullava il pan-y di .analysis-echart: era l'unico dei
+   cinque grafici della pagina senza il trascinamento per confrontare due anni. */
+#pension-chart.analysis-play-chart { touch-action: pan-y; }
+
+/* Sagome di attesa: finché pensions.json e state-account.json non arrivano, la pagina
+   mostrava il titolo, un interruttore e sotto il vuoto. */
+.value-skeleton, .analysis-echart.is-loading, #pensions-deck[aria-busy="true"] {
+  border-radius: 14px;
+  background: linear-gradient(100deg, rgba(23,37,30,.05) 30%, rgba(23,37,30,.09) 50%, rgba(23,37,30,.05) 70%);
+  background-size: 300% 100%;
+  animation: skeleton-sweep 1.5s linear infinite;
+}
+.value-skeleton { min-height: 62px; }
+#pensions-deck[aria-busy="true"] { min-height: 76px; }
+@media (prefers-reduced-motion: reduce) {
+  .value-skeleton, .analysis-echart.is-loading, #pensions-deck[aria-busy="true"] { animation: none; }
+}
+@keyframes skeleton-sweep { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+
+/* Sotto i 760px il mazzo passa a due righe di due card: a 390px le quattro card da 145px
+   ne facevano vedere due e mezza, con la terza tagliata a metà parola ("Chi le") e nessun
+   segnale che il mazzo scorresse. */
+@media (max-width: 760px) {
+  #pensions-deck { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-columns: auto; overflow-x: visible; }
+  #pensions-deck .question-card { min-height: 66px; padding: 12px 13px; }
+  #pensions-deck .question-card b { font-size: .8rem; }
+}
+
+/* Pagina Catalogo (/catalogo, /en/catalogo): regole aggiunte dalla revisione di design. */
+
+/* Il tema e' il campo su cui agiscono la tendina "Tema MEF" e le tessere in cima, ma sulla
+   scheda non compariva: dopo aver filtrato non si vedeva perche' quella scheda fosse li'.
+   Riga propria e non dentro .dataset-meta, che e' a due estremi e sul telefono taglierebbe
+   i nomi di tema lunghi. */
+.dataset-card > .dataset-theme { display: block; margin: 15px 0 0; color: var(--muted); font-size: .7rem; font-weight: 800; letter-spacing: .06em; line-height: 1.35; text-transform: uppercase; }
+.dataset-theme + h3 { margin-top: 7px; }
+/* Da dove viene il testo della scheda famiglia: la descrizione e' di un membro solo, il
+   conteggio accanto e' di tutto il gruppo. */
+.dataset-card > .card-provenance { display: block; margin: 12px 0 0; padding-top: 10px; border-top: 1px dashed var(--line); color: var(--muted); font-size: .71rem; line-height: 1.45; }
+/* Che cosa distingue le due viste dell'interruttore: "famiglia" e' un raggruppamento del
+   portale, non una parola del MEF, e finora non era spiegata da nessuna parte. */
+.view-switch-note { max-width: 660px; margin: 0 0 20px; color: var(--muted); font-size: .78rem; line-height: 1.55; }
+
+/* Attesa e guasto: prima del caricamento restavano i puntini sopra una griglia vuota.
+   Le due barrette usano ::before/::after perche' .dataset-card e' gia' un flex in colonna,
+   quindi non serve markup in piu' nelle due pagine statiche. */
+.dataset-card-skeleton { gap: 14px; border-style: dashed; }
+.dataset-card-skeleton::before { content: ""; height: 24px; border-radius: 999px; background: #ecefe9; }
+.dataset-card-skeleton::after { content: ""; flex: 1; border-radius: 14px; background: #f3f5f1; }
+.grid-error { grid-column: 1 / -1; margin: 0; padding: 56px 24px; border: 1px dashed var(--line); border-radius: var(--radius); color: var(--ink); font-size: .95rem; line-height: 1.5; text-align: center; }
+
+/* Queste regole dichiarano un display esplicito, che nel foglio d'autore batte il
+   [hidden] del browser: senza una riga dedicata l'attributo non nasconde niente. Stessa
+   forma gia' usata da .sankey-detail[hidden] e .unit-note[hidden]. Vale anche per
+   .load-more, che eredita display: inline-flex da .button e finora restava in pagina
+   anche quando renderCatalog lo dichiarava nascosto. */
+.hero-proof[hidden], .theme-strip[hidden], .catalog-tools[hidden], .results-line[hidden],
+.view-switch-note[hidden], .load-more[hidden] { display: none; }
+
+/* La pastiglia di copertura ora vive dentro una cella, per poterle premettere il nome
+   della colonna quando l'intestazione non si vede (vedi il blocco mobile qui sotto). */
+.coverage-cell .status { display: inline-block; }
+
+@media (max-width: 760px) {
+  /* Il campo di ricerca cadeva sotto la piega: sei tessere alte 115px occupano da sole il
+     primo schermo, e questa e' la pagina che serve a cercare un dato. Sotto i 760px la
+     ricerca sale sopra le tessere. Il contenitore diventa flex, quindi i margini non si
+     accorpano piu': .catalog-tools perde quello in alto, gia' dato da .section-heading. */
+  .catalog-section { display: flex; flex-direction: column; }
+  .catalog-section > .section-heading { order: 1; }
+  .catalog-section > .catalog-tools { order: 2; margin-top: 0; }
+  .catalog-section > .theme-strip { order: 3; margin-bottom: 20px; }
+  .catalog-section > .results-line,
+  .catalog-section > .view-switch-note,
+  .catalog-section > .dataset-grid,
+  .catalog-section > .empty-state,
+  .catalog-section > .load-more { order: 4; }
+  /* "Copertura: Non normativa": senza l'intestazione la pastiglia da sola non dice di che
+     cosa sia il valore. L'etichetta arriva da data-label, tradotto nella pagina inglese,
+     non da una stringa scritta nel CSS. */
+  .coverage-cell::before { content: attr(data-label) ": "; color: var(--muted); font-weight: 800; }
+}
+
+/* Home (index.html): correzioni della critica di design sulla scheda del conto,
+   sul pannello storico e sulla scheda delle bolle. */
+/* I quattro menu a tendina della home azzeravano l'anello di messa a fuoco con
+   outline: 0 senza rimetterlo: da tastiera si perdeva il segnaposto sui comandi
+   che pilotano tutta la pagina. Stessa forma usata da .come-va-select. */
+.sankey-year:focus-within, .history-copy label:focus-within, #home-anomalies-controls label:focus-within { outline: 3px solid var(--green); outline-offset: 2px; }
+/* La frase di lettura del grafico storico era solo per i lettori di schermo: senza
+   toccare il grafico nessun valore era leggibile in nessun altro modo. */
+.history-summary-note { margin: 10px 0 0; color: rgba(255,255,255,.72); font-size: .78rem; }
+/* I due confronti sotto il grafico sono calcoli del portale, non righe della fonte. */
+.history-comparison-note { grid-column: 1 / -1; margin: 0; color: rgba(255,255,255,.58); font-size: .7rem; }
+@media (max-width: 760px) {
+  /* Il testo di confine della scheda delle bolle è il punto in cui il portale dichiara
+     i limiti del proprio calcolo: a 10,9px sul telefono non lo legge nessuno. */
+  #home-anomalies-playground .playground-foot { font-size: .78rem; }
+}
+
+/* Home: elenco delle fonti della scheda del conto, richiudibile. */
+.account-sources summary { min-height: 44px; display: flex; align-items: center; justify-content: flex-end; color: var(--green); font-weight: 800; cursor: pointer; }
+.account-sources summary:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+.account-sources ul { margin: 4px 0 0; padding: 0; display: grid; gap: 12px; justify-items: end; list-style: none; }
+.account-source-note .account-sources a { display: inline; text-align: right; }
+.account-sources small { display: block; color: var(--muted); font-size: .7rem; text-align: right; }
+@media (max-width: 760px) {
+  .account-sources summary { justify-content: flex-start; }
+  .account-sources ul { justify-items: start; }
+  .account-sources small { text-align: left; }
+}
+
+/* Home: il diagramma di flusso è raggiungibile con Tab, frecce per scorrere le voci. */
+#account-sankey:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+
+/* Pagina /regioni: correzioni della critica di design. Regole solo di questa pagina,
+   aggiunte in coda per non riscrivere quelle condivise. */
+
+/* L'intestazione del sito e' fissa e alta 70px sotto i 1020px: senza questo margine il
+   salto dalla domanda 1 alla domanda 2 nasconde l'occhiello e la prima riga del titolo,
+   cioe' il nome della regione appena scelta, che e' la conferma di quel che e' successo. */
+.regions-playground { scroll-margin-top: 80px; }
+
+/* Il testo non indossa mai il colore del dato: la tinta sta nella pastiglia, la parola
+   resta nel colore del testo. Il teal var(--teal) come testo dava 3,2:1, sotto il minimo AA. */
+.regions-hint .regions-key { display: inline-flex; align-items: center; gap: 5px; color: var(--ink); font-weight: 700; white-space: nowrap; }
+.regions-hint .regions-key i { width: 14px; height: 6px; border-radius: 3px; }
+/* L'avvertenza sul cambio di perimetro della domanda 3 e' il testo piu' importante sopra
+   quel grafico: in verde (il .regions-hint b condiviso) direbbe "va tutto bene". */
+.regions-hint .regions-alert { color: var(--ink); }
+
+/* Ventuno righe con barre da 18px invece di 12 hanno bisogno di piu' altezza,
+   altrimenti le barre si toccano e la traccia di fondo non si distingue. */
+.regions-chart.tall { height: 760px; }
+
+@media (max-width: 760px) {
+  /* Tre schede da 145px non entrano nei 358px utili: la terza restava visibile per 48px
+     e il testo era tagliato a meta' parola ("Quan / lo Sta / abitan"). A due schede per
+     schermo la terza sporge e si legge come "c'e' dell'altro", che e' quel che deve dire. */
+  [data-regions] .question-deck { grid-auto-columns: minmax(0, 47%); }
+}
+
+@media (min-width: 821px) {
+  .regions-chart.tall { height: 860px; }
+}
+
+/* ── Pagina Ricchezza (/ricchezza) ──────────────────────────────────────────────
+   Regole della sola pagina della ricchezza, aggiunte dopo la critica di design.
+   Le regole condivise restano quelle scritte sopra: qui non si riscrive niente. */
+
+/* Il titolo di sezione è passato da <h2> a <h1> (la pagina non aveva nessun h1), quindi
+   i titoli interni scendono a <h2> per non saltare un livello. Le misure condivise sono
+   scritte sugli <h3>: queste tre righe le ridanno agli <h2> della sola pagina. */
+#ricchezza .analysis-card h2 { margin: 0; font-family: var(--font-display); font-size: clamp(1.7rem, 3vw, 2.6rem); line-height: 1.02; letter-spacing: -.05em; }
+#ricchezza .explorer-intro h2 { margin: 0; font-family: var(--font-display); font-size: clamp(2.4rem, 5vw, 4.8rem); letter-spacing: -.06em; line-height: .98; }
+#ricchezza .playground-head h2 { max-width: 720px; margin: 0; font-family: var(--font-display); font-size: clamp(1.9rem, 3.5vw, 3.3rem); letter-spacing: -.055em; line-height: 1; }
+
+/* Il pulsante "Usa il patrimonio mediano" era alto 37px: sotto il minimo da dito di 44px,
+   ed è uno dei due comandi principali della prima metà della pagina. Da disattivato resta
+   leggibile (porta il numero della mediana) ma non risponde. */
+.wealth-locator .tax-average { min-height: 44px; padding: 11px 16px; }
+.wealth-locator .tax-average:disabled { cursor: default; opacity: .55; }
+.wealth-locator .tax-average:disabled:hover { border-color: rgba(255,255,255,.3); }
+
+/* Vista "Confronta le fasce": le tre quote sono l'unico testo dei segmenti (la barra è
+   alta 14px e non ci sta un'etichetta dentro), quindi vanno scritte tutte e tre e devono
+   poter andare a capo sul telefono. */
+.bandmix-row b { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 10px; white-space: normal; }
+.bandmix-legend-note { color: var(--muted); font-weight: 400; }
+/* Le pastiglie della legenda erano 16×8px: a quella dimensione l'azzurro chiarissimo non
+   si distingueva dal fondo. Ora sono 22×12px con un contorno sottile, così ogni tinta ha
+   comunque un bordo a contrasto contro la carta. */
+.scenario-legend i { width: 22px; height: 12px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(23,37,30,.45); }
+i.mix-financial { background: #4f9bb5; }
+
+/* Scena "E se le case valessero di più?": la barra parte da una base dritta (arrotondata
+   solo alla punta) e ha dietro la traccia grigia a tutta larghezza, così si vede da dove
+   parte la misura e quanto manca al fondo scala. */
+.scenario-bars { background: rgba(23,37,30,.12); border-radius: 0 4px 4px 0; }
+.scenario-bars i, .scenario-bars i.after { border-radius: 0 4px 4px 0; }
+/* Unità, anno e modalità dei valori stavano nel testo più piccolo della scheda. */
+.scenario-board .scenario-legend { color: var(--ink); font-size: .78rem; font-weight: 600; }
+/* La percentuale non è la grandezza disegnata dalla barra: va su una riga a sé, non
+   attaccata all'importo con un punto medio come nelle scene dove le due cose coincidono. */
+.scenario-row b { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
+.scenario-row b span:last-child { color: var(--muted); font-weight: 600; }
+
+/* Sette domande, più che su ogni altra pagina: con la larghezza minima condivisa di 172px
+   la settima ("Conti e depositi") finiva 42px oltre il bordo destro e restava tagliata di
+   netto a 1280px, dove nessuno si aspetta di dover scorrere in orizzontale. Sopra i 1100px
+   le sette schede si dividono la riga; sotto resta lo scorrimento già previsto. */
+@media (min-width: 1100px) {
+  #ricchezza-esplora .question-deck { grid-auto-columns: minmax(0, 1fr); }
+}
+
+/* I selettori di questa pagina portano nomi lunghi ("In affitto a prezzo di mercato",
+   "Tutte le famiglie (totale)"): con la larghezza minima condivisa di 150px il valore
+   restava tagliato a metà parola sotto la freccetta, e sul tablet lo era in quattro scene
+   su sette. Sopra i 1100px le etichette hanno lo spazio che chiedono; fra 761 e 1099px i
+   comandi scendono sotto il titolo a tutta larghezza, come già fanno sotto i 760px. */
+@media (min-width: 1100px) {
+  #ricchezza .playground-controls label { min-width: 230px; }
+}
+@media (min-width: 761px) and (max-width: 1099px) {
+  #ricchezza .playground-head { flex-direction: column; align-items: stretch; }
+  #ricchezza .playground-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); justify-content: stretch; }
+  #ricchezza .playground-controls label { min-width: 0; max-width: none; }
+}
+
+/* ── Pagina /debito-pubblico ──────────────────────────────────────────────────
+   Solo quello che serve a questa pagina: le componenti condivise (.question-deck,
+   .analysis-echart, .analysis-card-value) restano come sono. */
+
+/* La risposta in cifre apre il paragrafo della sezione: il resto della frase resta grigio,
+   così la prima cosa che si legge è quanto debito c'è. La scrive app.js dai dati. */
+#debito-intro-answer { color: var(--ink); font-weight: 700; }
+#debito-intro-answer:empty { display: none; }
+
+/* Il pannello viene portato in vista dopo ogni domanda scelta: l'intestazione appiccicosa
+   è alta 70px e il mazzo delle quattro domande ne occupa altri ~120, quindi senza margine
+   di scorrimento sparivano insieme e il lettore non vedeva più quale domanda aveva scelto. */
+@media (max-width: 1020px) {
+  /* 70px di intestazione più l'altezza del mazzo: una riga sola sopra i 760px, due sotto. */
+  #debt-playground { scroll-margin-top: 172px; }
+  /* Il collegamento "come stiamo rispetto agli altri paesi UE" salta qui dentro la pagina:
+     senza margine il titolo della sezione finiva sotto l'intestazione appiccicosa. */
+  #confronto-europeo { scroll-margin-top: 78px; }
+}
+@media (max-width: 760px) {
+  #debt-playground { scroll-margin-top: 240px; }
+}
+
+/* Sotto i 760px il mazzo passa a due righe di due schede: a 390px le quattro schede da
+   145px ne mostravano due e mezza, e "Chi lo possiede" e "Con che durata" non esistevano. */
+@media (max-width: 760px) {
+  #debt-deck { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-columns: auto; overflow-x: visible; }
+  #debt-deck .question-card { min-height: 66px; padding: 12px 13px; }
+}
+
+/* Sagome di attesa: finché debt.json non arriva il mazzo è vuoto e il pannello è alto
+   450px senza una parola. Stesse animazioni della scheda pensioni. */
+#debt-deck[aria-busy="true"] {
+  min-height: 76px; border-radius: 14px;
+  background: linear-gradient(100deg, rgba(23,37,30,.05) 30%, rgba(23,37,30,.09) 50%, rgba(23,37,30,.05) 70%);
+  background-size: 300% 100%;
+  animation: skeleton-sweep 1.5s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  #debt-deck[aria-busy="true"] { animation: none; }
+}
+.playground-loading { margin: 0; padding: 34px; color: var(--muted); font-size: .82rem; }
+
+/* Il grafico della scheda porta anche .analysis-play-chart, che ridichiara
+   touch-action: manipulation e annullava il pan-y di .analysis-echart: era l'unico
+   grafico della pagina senza il trascinamento per confrontare due anni. */
+#interest-chart.analysis-play-chart { touch-action: pan-y; }
+
+/* La fonte accanto al grafico, dentro al cartoncino scuro: var(--muted) qui non si legge. */
+#interest-source { color: rgba(255,255,255,.68); }
+#interest-source a { color: var(--lime); font-weight: 800; }
+
+/* "In rosso di 82,2 mld €" è una frase, non una cifra: col corpo da numerone andrebbe su
+   tre righe e sembrerebbe più importante del titolo della scheda. */
+#interest-value b.wordy { font-family: var(--font-sans); font-size: clamp(1.05rem, 2vw, 1.5rem); font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
+
+/* A 1280px la scheda occupa tutti i 1216px della colonna: i due numeri chiave finivano a
+   690px l'uno dall'altro e la frase di chiusura correva su righe da ~240 caratteri.
+   Vanno letti insieme (con e senza interessi), quindi stanno accostati appena c'è spazio
+   per due colonne vere; a 390px restano quelle condivise, che il telefono stringe da sé. */
+@media (min-width: 761px) {
+  #interest-value { grid-template-columns: repeat(2, minmax(0, max-content)); gap: 12px 56px; }
+  /* La fascia chiara resta larga quanto la scheda (un max-width la troncherebbe a metà
+     cartoncino): a fermarsi è solo il testo. */
+  #interest-story { padding-right: max(34px, calc(100% - 74ch)); }
+}
+
+/* Il riquadro di confine della scheda "Con quale durata" è lungo: due paragrafi invece di
+   nove righe di seguito. Il testo arriva da textContent, quindi lo stacco è un a capo. */
+#debt-playground-boundary { white-space: pre-line; }
+
+/* --- /lavoro, /crescita, /pressione-fiscale (public/come-va.js) ------------------------- */
+
+/* Riga unica sopra le tessere: governo, periodo e "lo calcola il portale". Prima il nome del
+   governo e il periodo erano ripetuti dentro ogni tessera, e in colonne larghe ottantasei
+   pixel sul telefono ogni tessera diventava alta cinque righe per un solo numero. */
+.come-va-values-head { margin: 18px 0 0; color: var(--muted); font-size: .76rem; line-height: 1.45; }
+.come-va-values-head:empty { display: none; }
+.come-va-values-head + .come-va-values { margin-top: 8px; }
+
+/* Il trattino colorato della legenda anche davanti all'etichetta della tessera: a 390px le tre
+   colonne sono strette e il colore e' il modo piu' rapido per sapere quale numero e' quale. */
+.come-va-values span i { display: inline-block; width: 14px; height: 0; margin-right: 6px; border-top: 3px solid currentColor; border-radius: 2px; vertical-align: middle; }
+/* In tre colonne da cento pixel "— DISOCCUPATI" non ci sta: il trattino restava da solo su una
+   riga e quella tessera scivolava giù, sfalsando i tre numeri che vanno letti insieme. Un filo
+   di spaziatura in meno e un trattino più corto bastano, senza rimpicciolire l'etichetta. */
+@media (max-width: 760px) {
+  .come-va-values.values-3 span { letter-spacing: .04em; }
+  .come-va-values.values-3 span i { width: 10px; margin-right: 5px; }
+}
+
+/* Su /lavoro i due comandi (interruttore di lettura e tendina dei governi) governano gli stessi
+   numeri: su desktop space-between li spingeva a seicento pixel di distanza, agli angoli
+   opposti della scheda. Sulle altre due pagine la riga porta una nota lunga e resta distesa. */
+@media (min-width: 761px) {
+  .come-va-tools-start { justify-content: flex-start; gap: 10px 20px; }
+}
+
+/* L'unita' di misura sotto il nome della colonna, su una riga sua: nella didascalia sparisce
+   dopo dieci righe di scorrimento e "1250" si legge come milleduecentocinquanta persone invece
+   che come un milione e duecentocinquantamila. A capo, perche' "Occupati (migliaia)" su una
+   riga sola allargava le tre colonne e spingeva i numeri fuori dallo schermo del telefono. */
+.europe-table thead th small { display: block; color: var(--muted); font-size: .78em; font-weight: 400; }
+
+/* Le righe del governo evidenziato, per ritrovarlo in tabella senza contare a occhio. Tinta
+   piu' tenue della colonna Italia, che resta l'evidenza principale. */
+.europe-table tr.is-highlight > th[scope="row"], .europe-table tr.is-highlight > td:not(.is-italy) { background: #e6efdf; }
+
+/* Spazio riservato al posto della scheda mentre i dati Eurostat arrivano: prima il segnaposto
+   era una riga di testo e, a caricamento finito, tutto quello che sta sotto (link, altre
+   domande, piè di pagina) scivolava giù di intere schermate sotto il dito del lettore.
+   Le altezze stanno sotto a quelle vere della scheda caricata (misurate: 1390 e 1153 px su
+   /lavoro, 1167 e 998 su /crescita): meglio riservare un po' meno e far scendere il resto di
+   qualche decina di pixel che riservare troppo e farlo risalire sotto il dito. */
+#come-va[aria-busy="true"] { display: block; min-height: 1050px; padding: 26px 20px; border: 1px solid var(--hairline); border-radius: 26px; background: var(--panel-green); color: var(--muted); }
+#come-va[aria-busy="true"][data-come-va="lavoro"] { min-height: 1280px; }
+@media (min-width: 761px) {
+  #come-va[aria-busy="true"] { min-height: 900px; padding: 26px 34px; }
+  #come-va[aria-busy="true"][data-come-va="lavoro"] { min-height: 1050px; }
+}
+
+/* Tabella dei redditi: i due assi hanno un nome fuori dalla griglia, come in un grafico.
+   Prima nulla diceva che le colonne fossero fasce d’eta’ e le righe fasce di reddito: chi
+   arrivava sulla tabella vedeva sei colonne di numeri senza sapere che cosa le distinguesse.
+   I due nomi sono fasce piene, non scritte grigie in un angolo: devono leggersi prima dei
+   numeri, non dopo. Il nome verticale usa writing-mode invece di una rotazione, cosi’ occupa
+   davvero la sua colonna e resta allineato anche quando le fasce diventano trentaquattro. */
+.income-axes { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: ". x" "y table"; gap: 6px; }
+.income-axis-x, .income-axis-y { margin: 0; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 8px; background: #e2edce; color: var(--green-dark); font-size: .72rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+.income-axis-x { grid-area: x; padding: 6px 10px; margin-left: 100px; }
+/* Nome centrato nella vista a 9 fasce (la fascia e' alta 500 px e si vede tutta). Con le 34 classi la
+   fascia arriva a 1700 px e il nome centrato finiva 790 px sotto l'inizio della tabella, coperto
+   dall'intestazione del sito: li' sale in alto. Con writing-mode verticale e la rotazione, e' flex-end
+   a portare il testo in ALTO. */
+.income-axis-y { grid-area: y; padding: 10px 6px; writing-mode: vertical-rl; transform: rotate(180deg); }
+.income-axes.is-detailed .income-axis-y { justify-content: flex-end; }
+.income-axis-y small { font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: none; }
+.income-axes .income-table-scroll { grid-area: table; }
+@media (max-width: 480px) {
+  .income-axis-x, .income-axis-y { font-size: .66rem; letter-spacing: .1em; }
+  .income-axis-x { margin-left: 51px; }
+  /* «42,8 mln» chiedeva 41,1 px in una cella da 40: andava a capo da solo fra sei intestazioni. */
+  .income-table thead th small .income-compact-value { white-space: nowrap; letter-spacing: -.02em; }
+  .income-axis-y { padding: 8px 4px; }
 }

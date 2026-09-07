@@ -1,6 +1,7 @@
 [
   "analisi.html",
   "app.js",
+  "apple-touch-icon.png",
   "catalogo.html",
   "come-va.js",
   "crescita.html",
@@ -56,5 +57,6 @@
   "robots.txt",
   "sitemap.xml",
   "styles.css",
+  "theme.js",
   "vendor/echarts.min.js"
 ]

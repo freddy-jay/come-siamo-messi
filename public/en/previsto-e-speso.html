@@ -21,10 +21,10 @@
     <meta name="twitter:card" content="summary_large_image">
     <title>Planned, authorised, paid: Italy’s State budget side by side · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
-    <link rel="apple-touch-icon" href="/favicon.png">
-    <link rel="stylesheet" href="/styles.css?v=132">
-    <script defer src="/vendor/echarts.min.js?v=132"></script>
-    <script type="module" src="/app.js?v=132"></script>
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="stylesheet" href="/styles.css?v=135">
+    <script defer src="/vendor/echarts.min.js?v=135"></script>
+    <script type="module" src="/app.js?v=135"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -53,33 +53,32 @@
         <div class="section-heading">
           <div>
             <p class="eyebrow"><span></span> Three figures for every item</p>
-            <h2>Planned, authorised,<br>paid.</h2>
+            <h1>Planned, authorised,<br>paid.</h1>
           </div>
-          <p>The State budget has three figures for the same item: what the budget law planned, what was authorised by year end, and what was actually paid or collected. The rest of the site shows the second one; here you see them side by side.</p>
+          <p>The State budget has three figures for the same item: what the budget law planned, what was authorised by year end, and what was actually paid or collected. The rest of the site shows the second one; here you see them in a row.</p>
         </div>
 
-        <div id="execution-summary" class="execution-summary" aria-live="polite"></div>
+        <div id="execution-summary" class="execution-summary"><p class="playground-empty">The three figures from the final accounts are on their way from the BDAP data…</p></div>
         <p class="analysis-boundary" id="execution-boundary"></p>
 
         <div class="analysis-explorer" id="voce-per-voce">
           <div class="explorer-intro">
             <div>
               <p class="eyebrow"><span></span> Item by item</p>
-              <h3>Where does most stay on paper?</h3>
+              <h2>Where does most stay on paper?</h2>
             </div>
-            <p>Choose spending or revenue, the year and the item: the path below runs from the initial forecast to the money actually moved.</p>
+            <p>Choose spending or revenue, the year and the item: the path below runs from the starting plan to the money actually moved.</p>
           </div>
           <article class="analysis-playground" id="analysis-playground" aria-live="polite">
             <header class="playground-head">
-              <div><p class="analysis-number" id="playground-number"></p><h3 id="playground-title"></h3><p id="playground-lead"></p></div>
+              <div><h3 id="playground-title"></h3><p id="playground-lead"></p></div>
               <div class="playground-controls" id="playground-controls"></div>
             </header>
-            <div class="playground-stage" id="playground-stage"></div>
+            <div class="playground-stage" id="playground-stage"><p class="playground-empty">The path of the money is on its way from the BDAP data…</p></div>
             <div class="playground-readout" id="playground-readout"></div>
             <footer class="playground-foot"><p id="playground-boundary"></p><p id="playground-source"></p></footer>
           </article>
         </div>
-        <p class="next-chapter"><a href="/en">Back to the State account: where the money comes from and where it goes →</a></p>
       </section>
     </main>
 

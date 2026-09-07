@@ -41,6 +41,7 @@
 !/public/europa.html
 !/public/europe-model.js
 !/public/europe.js
+!/public/apple-touch-icon.png
 !/public/favicon.png
 !/public/i18n/en.js
 !/public/income-model.js
@@ -57,6 +58,7 @@
 !/public/robots.txt
 !/public/sitemap.xml
 !/public/styles.css
+!/public/theme.js
 !/public/vendor/echarts.min.js
 !/public/regioni.html
 !/public/en/regioni.html

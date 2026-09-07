@@ -41,3 +41,27 @@ export function featuredCountries(rows) {
   const italy = rows.find(row => row.geo === "IT");
   return italy && !first.some(row => row.geo === "IT") ? [...first.slice(0, 4), italy] : first;
 }
+
+// --- colori dei confronti fra paesi ------------------------------------------------------------
+// Le tinte non stanno piu' qui: questo file e' un modello puro, importato anche dagli script di
+// sync e dai test, dove non c'e' un DOM da cui leggere il CSS. I colori (azzurro dell'Italia,
+// grigio degli aggregati, le quattro tinte dei paesi e la mappa paese-tinta) stanno in
+// public/theme.js, che li legge dal blocco :root di public/styles.css.
+//
+// Assegna una tinta a ogni paese selezionato, data la palette. I paesi con una tinta fissa
+// (`fixed`, la mappa DE/FR/ES/NL di theme.js) prendono sempre la loro, anche se la teneva un
+// paese senza tinta fissa: e' l'unico caso in cui una linea gia' disegnata cambia colore. Gli
+// altri tengono quella che avevano e chi resta prende la prima libera, cosi' aggiungere o
+// togliere una linea non ricolora le altre. Italia e aggregati hanno colori propri e non
+// consumano la palette; finite le tinte il selettore blocca l'aggiunta (il limite e' la
+// lunghezza di `palette`).
+export function assignCountryColors(geos, previous, palette, fixed) {
+  const colors = new Map();
+  const pool = [...palette];
+  const take = color => { pool.splice(pool.indexOf(color), 1); return color; };
+  const list = geos.filter(geo => geo !== "IT" && !AGGREGATES.includes(geo));
+  for (const geo of list) if (pool.includes(fixed[geo])) colors.set(geo, take(fixed[geo]));
+  for (const geo of list) if (!colors.has(geo) && pool.includes(previous.get(geo))) colors.set(geo, take(previous.get(geo)));
+  for (const geo of list) if (!colors.has(geo) && pool.length) colors.set(geo, pool.shift());
+  return colors;
+}

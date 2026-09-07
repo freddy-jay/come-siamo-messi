@@ -21,10 +21,10 @@
     <meta name="twitter:card" content="summary_large_image">
     <title>Debito pubblico italiano: quanto è, chi lo detiene, quanto costa · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
-    <link rel="apple-touch-icon" href="/favicon.png">
-    <link rel="stylesheet" href="/styles.css?v=132">
-    <script defer src="/vendor/echarts.min.js?v=132"></script>
-    <script type="module" src="/app.js?v=132"></script>
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="stylesheet" href="/styles.css?v=135">
+    <script defer src="/vendor/echarts.min.js?v=135"></script>
+    <script type="module" src="/app.js?v=135"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -55,7 +55,7 @@
             <p class="eyebrow"><span></span> Quanto debito c’è, in quattro domande</p>
             <h2>Debito pubblico:<br>quanto, come, di chi.</h2>
           </div>
-          <p>Nel conto dello Stato si vede solo quanto paghiamo di interessi ogni anno, non quanto debito abbiamo in totale. Qui usiamo i dati Eurostat (trasmessi dall’Italia via ISTAT) per rispondere a quattro domande: quanto debito c’è, in che forma, chi lo possiede e per quanto tempo è stato preso in prestito.</p>
+          <p><b id="debito-intro-answer"></b> Nel conto dello Stato si vede solo quanto paghiamo di interessi ogni anno, non quanto debito abbiamo in totale. Qui usiamo i dati Eurostat (trasmessi dall’Italia via ISTAT) per rispondere a quattro domande: quanto debito c’è, in che forma, chi lo possiede e per quanto tempo è stato preso in prestito.</p>
         </div>
 
         <div class="analysis-toolbar">
@@ -78,6 +78,7 @@
             </div>
             <div id="interest-chart" class="analysis-play-chart analysis-echart" role="img" aria-label="Andamento della spesa per interessi"></div>
             <p class="visually-hidden" id="interest-summary"></p>
+            <p class="analysis-card-source" id="interest-source">Fonte: BDAP, conto dello Stato (solo amministrazione centrale, non Regioni, Comuni ed enti di previdenza).</p>
             <p class="analysis-boundary" id="interest-story"></p>
           </article>
         </div>
@@ -90,18 +91,18 @@
             </div>
             <p>Scegli una domanda: il grafico e i numeri qui sotto cambiano per risponderti.</p>
           </div>
-          <div class="question-deck" id="debt-deck" role="tablist" aria-label="Domande sul debito pubblico"></div>
-          <article class="analysis-playground" id="debt-playground" aria-live="polite">
+          <div class="question-deck" id="debt-deck" role="tablist" aria-label="Domande sul debito pubblico" aria-busy="true"></div>
+          <article class="analysis-playground" id="debt-playground" aria-live="polite" aria-busy="true">
             <header class="playground-head">
-              <div><p class="analysis-number" id="debt-playground-number"></p><h3 id="debt-playground-title"></h3><p id="debt-playground-lead"></p></div>
+              <div><p class="analysis-number" id="debt-playground-number">Analisi interattiva</p><h3 id="debt-playground-title">Quanto debito pubblico abbiamo?</h3><p id="debt-playground-lead">Quanto debito ha in tutto il settore pubblico italiano, in valore assoluto o in % del PIL.</p></div>
               <div class="playground-controls" id="debt-playground-controls"></div>
             </header>
-            <div class="playground-stage" id="debt-playground-stage"></div>
+            <div class="playground-stage" id="debt-playground-stage"><p class="playground-loading">Caricamento dei dati Eurostat sul debito…</p></div>
             <div class="playground-readout" id="debt-playground-readout"></div>
             <footer class="playground-foot"><p id="debt-playground-boundary"></p><p id="debt-playground-source"></p></footer>
           </article>
         </div>
-        <p class="next-chapter"><a href="/le-mie-tasse">Continua: quanto di quello che paghi di tasse finisce in interessi →</a></p>
+        <p class="next-chapter"><a href="#confronto-europeo">Prima: come stiamo rispetto agli altri paesi UE ↓</a></p>
       </section>
 
       <section class="analysis-section" id="confronto-europeo">

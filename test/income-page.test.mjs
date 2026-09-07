@@ -21,16 +21,21 @@ async function pageHarness(lang, run) {
     if (!elements.has(id)) elements.set(id, {
       innerHTML: "", textContent: "", disabled: true, hidden: true,
       value: id === "income-age" ? "all" : "", valueAsNumber: NaN,
-      attrs: {}, events: {},
+      attrs: {}, events: {}, classes: new Set(),
       setAttribute(name, value) { this.attrs[name] = value; },
       addEventListener(name, callback) { this.events[name] = callback; },
-      replaceChildren() { this.innerHTML = ""; }
+      replaceChildren() { this.innerHTML = ""; },
+      insertAdjacentHTML(_position, html) { this.innerHTML += html; },
+      get classList() { return { add: name => this.classes.add(name) }; }
     });
     return elements.get(id);
   };
+  // I selettori usati da redditi.js: la frase d'apertura, il massimo della scala di
+  // colore nella legenda e la pagina, che prende una classe se i dati non arrivano.
+  const SELECTORS = { "[data-income-lead]": "income-lead", ".income-page": "income-page" };
   const originalDocument = globalThis.document;
   const originalFetch = globalThis.fetch;
-  globalThis.document = { documentElement: { lang }, getElementById: get, querySelector: selector => selector === "[data-income-lead]" ? get("income-lead") : null };
+  globalThis.document = { documentElement: { lang }, getElementById: get, querySelector: selector => SELECTORS[selector] ? get(SELECTORS[selector]) : null };
   globalThis.fetch = async path => {
     assert.equal(path, "/data/income.json");
     return { ok: true, json: async () => snapshot };
@@ -64,10 +69,15 @@ test("the first view shows every age and all incomes without personal input", as
     assert.equal(get("income-amount").value, "");
     assert.equal(get("income-result").innerHTML, "");
     assert.equal(get("income-detail").disabled, false);
+    // Il colore confronta le fasce dentro la stessa colonna: ogni colonna ha una e una sola
+    // cella al massimo della rampa, quindi la colonna 0–14 (45 mila persone) non domina piu’
+    // la tabella con le due celle piu’ scure.
+    assert.equal((table.innerHTML.match(/--heat:100%/g) ?? []).length, snapshot.groups.length + 1);
     get("income-detail").events.click();
     assert.equal((table.innerHTML.match(/scope="row"/g) ?? []).length, 35);
     assert.equal((table.innerHTML.match(/data-label="Tutte le età"/g) ?? []).length, 34);
     assert.equal(get("income-detail").attrs["aria-pressed"], "true");
+    assert.equal((table.innerHTML.match(/--heat:100%/g) ?? []).length, snapshot.groups.length + 1);
     get("income-detail").events.click();
     assert.equal((table.innerHTML.match(/scope="row"/g) ?? []).length, 10);
   });
@@ -92,22 +102,47 @@ test("comparison responds to age changes, zero, negative, large and invalid inco
     for (const value of [0, -5000, 1e9]) {
       input.value = String(value);
       input.valueAsNumber = value;
-      input.events.input();
+      input.events.change();
       assert.equal(get("income-input-error").hidden, true);
       assert.doesNotMatch(get("income-result").innerHTML, /NaN|undefined|Infinity/);
+      // Il segmento resta dentro il binario anche per i redditi altissimi.
+      assert.match(get("income-result").innerHTML, /left:clamp\(0%, [\d.]+%, calc\(100% - 8px\)\)/);
     }
     input.value = "";
     input.valueAsNumber = NaN;
-    input.events.input();
+    input.events.change();
     assert.equal(get("income-input-error").hidden, false);
     assert.equal(get("income-result").innerHTML, "");
     assert.equal(input.attrs["aria-invalid"], "true");
   });
 });
 
+test("digitare non riscrive la scheda a ogni tasto: l'aggiornamento aspetta la fine della battuta", async () => {
+  await pageHarness("it", async get => {
+    const input = get("income-amount");
+    input.value = "30000";
+    input.valueAsNumber = 30000;
+    get("income-form").events.submit({ preventDefault() {} });
+    const first = get("income-result").innerHTML;
+    assert.match(first, /30\.000 €/);
+    input.value = "3";
+    input.valueAsNumber = 3;
+    input.events.input();
+    // La regione aria-live non annuncia 3 €, 30 €, 300 € mentre si scrive.
+    assert.equal(get("income-result").innerHTML, first);
+    await new Promise(resolve => setTimeout(resolve, 700));
+    assert.match(get("income-result").innerHTML, /^(?!.*30\.000 €).*3 €/s);
+  });
+});
+
 test("a failed data request is propagated to the shared page error handler", async () => {
-  await pageHarness("it", async (_get, _data, initializeIncome) => {
+  await pageHarness("it", async (get, _data, initializeIncome) => {
     globalThis.fetch = async () => ({ ok: false, status: 503 });
     await assert.rejects(initializeIncome(), /HTTP 503/);
+    // Prima di rilanciare, la pagina smette di dire che sta caricando e lo spiega in linea.
+    assert.equal(get("income-distribution").attrs["aria-busy"], "false");
+    assert.match(get("income-distribution").innerHTML, /Non siamo riusciti a caricare i dati MEF/);
+    assert.ok(get("income-page").classes.has("income-unavailable"));
+    assert.match(get("income-lead").innerHTML, /income-lead-fallback/);
   });
 });

@@ -21,10 +21,10 @@
     <meta name="twitter:card" content="summary_large_image">
     <title>Ricchezza delle famiglie italiane: i dati della Banca d’Italia · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
-    <link rel="apple-touch-icon" href="/favicon.png">
-    <link rel="stylesheet" href="/styles.css?v=132">
-    <script defer src="/vendor/echarts.min.js?v=132"></script>
-    <script type="module" src="/app.js?v=132"></script>
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="stylesheet" href="/styles.css?v=135">
+    <script defer src="/vendor/echarts.min.js?v=135"></script>
+    <script type="module" src="/app.js?v=135"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -53,17 +53,18 @@
         <div class="section-heading">
           <div>
             <p class="eyebrow"><span></span> Il patrimonio delle famiglie, misurato dalla Banca d’Italia</p>
-            <h2>Ricchezza delle famiglie:<br>quanta, di chi, com’è fatta.</h2>
+            <h1>Ricchezza delle famiglie:<br>quanta, di chi, com’è fatta.</h1>
           </div>
-          <p>Case, conti correnti, titoli, imprese, debiti: la Banca d’Italia somma tutto e lo ripartisce tra le famiglie, dalle meno ricche alle più ricche. Qui puoi vedere quanta ricchezza c’è, come è divisa, e dove ti collochi tu.</p>
+          <!-- Testo di riserva con i numeri dello snapshot: app.js lo riscrive quando wealth.json arriva. -->
+          <p data-wealth-lead>La famiglia italiana a metà classifica possiede 178.112 € fra casa, conti e titoli, tolti i debiti. Il 10% più ricco possiede il 60,6% di tutta la ricchezza netta, la metà meno ricca il 7,2%. Qui puoi vedere quanta ricchezza c’è, come è divisa, e dove ti collochi tu.</p>
         </div>
 
         <div class="analysis-pair">
           <article class="analysis-card analysis-card-dark" aria-labelledby="wealth-locator-title">
-            <p class="analysis-number">Dove ti collochi?</p>
-            <h3 id="wealth-locator-title">Quante famiglie sono più ricche della tua?</h3>
+            <p class="analysis-number">Calcola la tua posizione</p>
+            <h2 id="wealth-locator-title">Dove si colloca la tua famiglia nella classifica?</h2>
             <div class="wealth-locator">
-              <form class="tax-inputs" id="wealth-form">
+              <form class="tax-inputs" id="wealth-form" novalidate>
                 <label for="wealth-amount">
                   <span>Patrimonio netto della tua famiglia</span>
                   <div class="tax-input-field"><input type="number" id="wealth-amount" min="0" max="1000000000" step="1000" inputmode="numeric"><b>€</b></div>
@@ -71,7 +72,10 @@
                 <p class="tax-field-note wealth-field-note">Conta tutto quello che la famiglia possiede (casa al valore di mercato, conti, titoli, imprese) meno mutui e altri debiti.</p>
                 <button type="button" class="tax-average" id="wealth-median"></button>
               </form>
-              <div class="wealth-placement" id="wealth-placement" aria-live="polite"></div>
+              <div class="wealth-placement" id="wealth-placement">
+                <div class="wealth-placement-headline" id="wealth-placement-headline" aria-live="polite" aria-atomic="true"></div>
+                <div class="wealth-placement-group" id="wealth-placement-group" hidden></div>
+              </div>
             </div>
             <p class="analysis-boundary" id="wealth-locator-boundary"></p>
           </article>
@@ -90,14 +94,14 @@
           <div class="explorer-intro">
             <div>
               <p class="eyebrow"><span></span> Tocca a te</p>
-              <h3>Una domanda alla volta.</h3>
+              <h2>Una domanda alla volta.</h2>
             </div>
             <p>Scegli una domanda: il grafico e i numeri qui sotto cambiano per risponderti.</p>
           </div>
           <div class="question-deck" id="wealth-deck" role="tablist" aria-label="Domande sulla ricchezza delle famiglie"></div>
           <article class="analysis-playground" id="wealth-playground" aria-live="polite">
             <header class="playground-head">
-              <div><p class="analysis-number" id="wealth-playground-number"></p><h3 id="wealth-playground-title"></h3><p id="wealth-playground-lead"></p></div>
+              <div><p class="analysis-number" id="wealth-playground-number"></p><h2 id="wealth-playground-title"></h2><p id="wealth-playground-lead"></p></div>
               <div class="playground-controls" id="wealth-playground-controls"></div>
             </header>
             <div class="playground-stage" id="wealth-playground-stage"></div>

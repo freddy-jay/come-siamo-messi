@@ -21,10 +21,10 @@
     <meta name="twitter:card" content="summary_large_image">
     <title>Previsto, autorizzato, pagato: il bilancio dello Stato italiano a confronto · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
-    <link rel="apple-touch-icon" href="/favicon.png">
-    <link rel="stylesheet" href="/styles.css?v=132">
-    <script defer src="/vendor/echarts.min.js?v=132"></script>
-    <script type="module" src="/app.js?v=132"></script>
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="stylesheet" href="/styles.css?v=135">
+    <script defer src="/vendor/echarts.min.js?v=135"></script>
+    <script type="module" src="/app.js?v=135"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -53,33 +53,32 @@
         <div class="section-heading">
           <div>
             <p class="eyebrow"><span></span> Tre numeri per ogni voce</p>
-            <h2>Previsto, autorizzato,<br>pagato.</h2>
+            <h1>Previsto, autorizzato,<br>pagato.</h1>
           </div>
-          <p>Il bilancio dello Stato ha tre numeri per la stessa voce: quanto prevedeva la legge di bilancio, quanto era autorizzato a fine anno e quanto è stato davvero pagato o incassato. Nel resto del sito vedi il secondo; qui li metti uno accanto all’altro.</p>
+          <p>Il bilancio dello Stato ha tre numeri per la stessa voce: quanto prevedeva la legge di bilancio, quanto era autorizzato a fine anno e quanto è stato davvero pagato o incassato. Nel resto del sito vedi il secondo; qui li vedi in fila.</p>
         </div>
 
-        <div id="execution-summary" class="execution-summary" aria-live="polite"></div>
+        <div id="execution-summary" class="execution-summary"><p class="playground-empty">I tre numeri del rendiconto stanno arrivando dai dati BDAP…</p></div>
         <p class="analysis-boundary" id="execution-boundary"></p>
 
         <div class="analysis-explorer" id="voce-per-voce">
           <div class="explorer-intro">
             <div>
               <p class="eyebrow"><span></span> Voce per voce</p>
-              <h3>Dove resta di più sulla carta?</h3>
+              <h2>Dove resta di più sulla carta?</h2>
             </div>
-            <p>Scegli spesa o entrate, l’anno e la voce: il percorso qui sotto va dalla previsione iniziale ai soldi davvero mossi.</p>
+            <p>Scegli spesa o entrate, l’anno e la voce: il percorso qui sotto va dal piano di partenza ai soldi davvero mossi.</p>
           </div>
           <article class="analysis-playground" id="analysis-playground" aria-live="polite">
             <header class="playground-head">
-              <div><p class="analysis-number" id="playground-number"></p><h3 id="playground-title"></h3><p id="playground-lead"></p></div>
+              <div><h3 id="playground-title"></h3><p id="playground-lead"></p></div>
               <div class="playground-controls" id="playground-controls"></div>
             </header>
-            <div class="playground-stage" id="playground-stage"></div>
+            <div class="playground-stage" id="playground-stage"><p class="playground-empty">Il percorso dei soldi sta arrivando dai dati BDAP…</p></div>
             <div class="playground-readout" id="playground-readout"></div>
             <footer class="playground-foot"><p id="playground-boundary"></p><p id="playground-source"></p></footer>
           </article>
         </div>
-        <p class="next-chapter"><a href="/">Torna al conto dello Stato: da dove arrivano i soldi e dove finiscono →</a></p>
       </section>
     </main>
 

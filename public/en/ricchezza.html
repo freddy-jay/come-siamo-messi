@@ -21,10 +21,10 @@
     <meta name="twitter:card" content="summary_large_image">
     <title>Italian household wealth: Banca d’Italia data · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
-    <link rel="apple-touch-icon" href="/favicon.png">
-    <link rel="stylesheet" href="/styles.css?v=132">
-    <script defer src="/vendor/echarts.min.js?v=132"></script>
-    <script type="module" src="/app.js?v=132"></script>
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="stylesheet" href="/styles.css?v=135">
+    <script defer src="/vendor/echarts.min.js?v=135"></script>
+    <script type="module" src="/app.js?v=135"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -53,17 +53,18 @@
         <div class="section-heading">
           <div>
             <p class="eyebrow"><span></span> Households' wealth, measured by Banca d’Italia</p>
-            <h2>Household wealth:<br>how much, whose, and what it’s made of.</h2>
+            <h1>Household wealth:<br>how much, whose, and what it’s made of.</h1>
           </div>
-          <p>Homes, current accounts, securities, businesses, debts: Banca d’Italia adds it all up and shares it out across households, from the least wealthy to the wealthiest. Here you can see how much wealth there is, how it’s divided, and where you stand.</p>
+          <!-- Fallback text with the snapshot figures: app.js replaces it once wealth.json arrives. -->
+          <p data-wealth-lead>The Italian household halfway up the ranking owns €178,112 in home, accounts and securities, after debts. The wealthiest 10% own 60.6% of all net wealth, the less wealthy half own 7.2%. Here you can see how much wealth there is, how it’s divided, and where you stand.</p>
         </div>
 
         <div class="analysis-pair">
           <article class="analysis-card analysis-card-dark" aria-labelledby="wealth-locator-title">
-            <p class="analysis-number">Where do you stand?</p>
-            <h3 id="wealth-locator-title">How many households are richer than yours?</h3>
+            <p class="analysis-number">Work out your position</p>
+            <h2 id="wealth-locator-title">Where does your household sit in the ranking?</h2>
             <div class="wealth-locator">
-              <form class="tax-inputs" id="wealth-form">
+              <form class="tax-inputs" id="wealth-form" novalidate>
                 <label for="wealth-amount">
                   <span>Your household’s net wealth</span>
                   <div class="tax-input-field"><input type="number" id="wealth-amount" min="0" max="1000000000" step="1000" inputmode="numeric"><b>€</b></div>
@@ -71,7 +72,10 @@
                 <p class="tax-field-note wealth-field-note">This includes everything the household owns (home at market value, accounts, securities, businesses) minus mortgages and other debts.</p>
                 <button type="button" class="tax-average" id="wealth-median"></button>
               </form>
-              <div class="wealth-placement" id="wealth-placement" aria-live="polite"></div>
+              <div class="wealth-placement" id="wealth-placement">
+                <div class="wealth-placement-headline" id="wealth-placement-headline" aria-live="polite" aria-atomic="true"></div>
+                <div class="wealth-placement-group" id="wealth-placement-group" hidden></div>
+              </div>
             </div>
             <p class="analysis-boundary" id="wealth-locator-boundary"></p>
           </article>
@@ -90,14 +94,14 @@
           <div class="explorer-intro">
             <div>
               <p class="eyebrow"><span></span> Your turn</p>
-              <h3>One question at a time.</h3>
+              <h2>One question at a time.</h2>
             </div>
             <p>Choose a question: the chart and numbers below change to answer it.</p>
           </div>
           <div class="question-deck" id="wealth-deck" role="tablist" aria-label="Questions about household wealth"></div>
           <article class="analysis-playground" id="wealth-playground" aria-live="polite">
             <header class="playground-head">
-              <div><p class="analysis-number" id="wealth-playground-number"></p><h3 id="wealth-playground-title"></h3><p id="wealth-playground-lead"></p></div>
+              <div><p class="analysis-number" id="wealth-playground-number"></p><h2 id="wealth-playground-title"></h2><p id="wealth-playground-lead"></p></div>
               <div class="playground-controls" id="wealth-playground-controls"></div>
             </header>
             <div class="playground-stage" id="wealth-playground-stage"></div>
