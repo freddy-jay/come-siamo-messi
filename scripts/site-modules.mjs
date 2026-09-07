@@ -1,21 +1,28 @@
-// Quali file compongono il codice del sito: tutti i .js sotto public/, meno la libreria
-// vendorizzata (echarts) e il file delle traduzioni. Sta scritto qui una volta sola perché
-// più controlli lo chiedono (chiavi di traduzione, registro delle pagine, link delle fonti)
+// Quali file compongono il codice del sito: i sorgenti TypeScript sotto src/site/, che
+// tsc emette in public/ (npm run build:site). Sta scritto qui una volta sola perché più
+// controlli lo chiedono (chiavi di traduzione, registro delle pagine, link delle fonti)
 // e un elenco copiato in ogni file lascerebbe fuori i moduli nuovi senza dirlo.
 import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-const EXCLUDED_MODULE_DIRECTORIES = ["vendor/", "i18n/"];
+const SOURCE_ROOT = new URL("../src/site/", import.meta.url);
 
+// Percorsi relativi a src/site/, con la barra come separatore anche su Windows.
 export function siteModules() {
-  return readdirSync(fileURLToPath(new URL("../public/", import.meta.url)), { recursive: true })
+  return readdirSync(fileURLToPath(SOURCE_ROOT), { recursive: true })
     .map(file => file.replaceAll("\\", "/"))
-    .filter(file => file.endsWith(".js") && !EXCLUDED_MODULE_DIRECTORIES.some(directory => file.startsWith(directory)))
+    .filter(file => file.endsWith(".ts"))
     .sort();
 }
 
 export function readSiteModule(file) {
-  return readFileSync(new URL(`../public/${file}`, import.meta.url), "utf8");
+  return readFileSync(new URL(file, SOURCE_ROOT), "utf8");
+}
+
+// Dove finisce un sorgente una volta emesso: src/site/app/nav.ts -> public/app/nav.js.
+// I test sul manifest di pubblicazione ragionano sui file emessi, non sui sorgenti.
+export function emittedPath(file) {
+  return file.replace(/\.ts$/, ".js");
 }
 
 // Il codice del sito come testo unico: serve ai controlli che cercano una dichiarazione

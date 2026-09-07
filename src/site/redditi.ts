@@ -1,7 +1,7 @@
 // Pagina Redditi: la distribuzione dei redditi dichiarati per fascia d'età e il confronto
 // personale. I calcoli (classi, intervalli, celle non pubblicate) stanno in income-model.js;
 // qui c'è solo la presentazione. I testi sono in t`…` come in app.js, che passa t e la lingua.
-const { compareIncome, countBounds, nationalBounds, nationalComparison, compactShare } = await import(`./income-model.js${new URL(import.meta.url).search}`);
+import { compareIncome, countBounds, nationalBounds, nationalComparison, compactShare } from "./income-model.ts";
 
 const escape = text => String(text).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 

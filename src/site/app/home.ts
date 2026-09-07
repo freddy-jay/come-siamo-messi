@@ -1,19 +1,19 @@
 // La home: il diagramma del conto dello Stato, il libro mastro con le quattro righe, il
 // dettaglio di una voce, "Un dato, tanti anni", i motori del cambiamento e le anomalie.
 
-import { netGroupItems } from "./analyses.js";
-import { SPENDING_MACRO_LABELS, executionTotals, missionValue } from "./budget.js";
-import { renderEchartsTimeLine } from "./charts.js";
-import { elements } from "./dom.js";
-import { axisNumberFormatter, changePercent, countLabel, decimalFormatter, escapeHtml, escapeLabel, formatBillions, formatCompactMoney, formatPercent, shortLabel, tidyLabel } from "./format.js";
-import { LANG, localHref, localized, t } from "./i18n.js";
-import { inflationRateBetween, valueModeNote } from "./inflation.js";
-import { controlSelect, explorerSelection, flowMarkup, metric, mountPlayground, sourceMarkup } from "./playground.js";
-import { BALANCE_MEASURES, balanceChangeNote, balanceDirectionNote, shareOf, state } from "./state.js";
+import { netGroupItems } from "./analyses.ts";
+import { SPENDING_MACRO_LABELS, executionTotals, missionValue } from "./budget.ts";
+import { renderEchartsTimeLine } from "./charts.ts";
+import { elements } from "./dom.ts";
+import { axisNumberFormatter, changePercent, countLabel, decimalFormatter, escapeHtml, escapeLabel, formatBillions, formatCompactMoney, formatPercent, shortLabel, tidyLabel } from "./format.ts";
+import { LANG, localHref, localized, t } from "./i18n.ts";
+import { inflationRateBetween, valueModeNote } from "./inflation.ts";
+import { controlSelect, explorerSelection, flowMarkup, metric, mountPlayground, sourceMarkup } from "./playground.ts";
+import { BALANCE_MEASURES, balanceChangeNote, balanceDirectionNote, shareOf, state } from "./state.ts";
 
 // I colori dei grafici stanno nel blocco :root di styles.css e li legge theme.js: qui dentro non
 // si scrive nessun esadecimale, cosi' pagina e grafico non possono piu' scivolare l'uno dall'altro.
-const { THEME } = await import(`./theme.js${new URL(import.meta.url).search}`);
+import { THEME } from "./theme.ts";
 
 // Sotto questa soglia il sankey passa a una geometria compatta che sta tutta nello schermo,
 // invece di allargarsi oltre il bordo e costringere allo scroll orizzontale.

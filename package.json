@@ -5,8 +5,8 @@
   "type": "module",
   "description": "Un catalogo leggibile dei dati pubblici BDAP del MEF.",
   "scripts": {
-    "build": "node scripts/build-site.mjs",
-    "start": "node server.mjs",
+    "build": "npm run build:site && node scripts/build-site.mjs",
+    "start": "npm run build:site && node server.mjs",
     "dev": "node --watch server.mjs",
     "sync": "node scripts/sync-catalog.mjs && node scripts/sync-state-account.mjs && node scripts/sync-analyses.mjs && node scripts/sync-inflation.mjs && node scripts/sync-households.mjs && node scripts/sync-pensions.mjs && node scripts/sync-debt.mjs && node scripts/sync-wealth.mjs && node scripts/sync-europe.mjs && node scripts/sync-income.mjs && node scripts/sync-come-va.mjs",
     "sync:catalog": "node scripts/sync-catalog.mjs",
@@ -19,10 +19,13 @@
     "sync:wealth": "node scripts/sync-wealth.mjs",
     "enrich": "node scripts/enrich-catalog.mjs",
     "test": "node --test",
-    "check": "node scripts/check-syntax.mjs && npm test",
+    "check": "npm run build:site && node scripts/check-syntax.mjs && npm test",
     "sync:europe": "node scripts/sync-europe.mjs",
     "sync:income": "node scripts/sync-income.mjs",
-    "sync:come-va": "node scripts/sync-come-va.mjs"
+    "sync:come-va": "node scripts/sync-come-va.mjs",
+    "build:site": "tsc -p tsconfig.site.json --noCheck",
+    "typecheck": "tsc -b --noEmit",
+    "dev:site": "tsc -p tsconfig.site.json --noCheck --watch"
   },
   "engines": {
     "node": ">=22.18"

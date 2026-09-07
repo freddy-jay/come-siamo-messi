@@ -2,11 +2,11 @@
 // confronto fra due anni trascinando, la barra a tasselli e le barre orizzontali per le
 // scomposizioni. I moduli delle pagine descrivono i dati, il disegno sta qui.
 
-import { changePercent, decimalFormatter, escapeHtml, escapeLabel, formatCompactMoney, formatPercent } from "./format.js";
-import { THEME } from "./home.js";
-import { t } from "./i18n.js";
-import { realFactor } from "./inflation.js";
-import { state } from "./state.js";
+import { changePercent, decimalFormatter, escapeHtml, escapeLabel, formatCompactMoney, formatPercent } from "./format.ts";
+import { THEME } from "./home.ts";
+import { t } from "./i18n.ts";
+import { realFactor } from "./inflation.ts";
+import { state } from "./state.ts";
 
 // Chiamata a ogni render, non solo al primo: se il punto selezionato è già visibile
 // (per esempio dopo un tocco su un punto già a schermo) non tocchiamo lo scroll, altrimenti

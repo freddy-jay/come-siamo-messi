@@ -10,8 +10,8 @@
 // bisogno del DOM, e questo file viene importato anche in Node (i test prendono da qui le
 // funzioni pure sui governi), quindi si carica solo nel browser. Stesso guardiano di
 // measureContext qui sotto.
-const { AGGREGATES, assignCountryColors } = await import(`./europe-model.js${new URL(import.meta.url).search}`);
-const { THEME } = typeof document === "undefined" ? { THEME: null } : await import(`./theme.js${new URL(import.meta.url).search}`);
+import { AGGREGATES, assignCountryColors } from "./europe-model.ts";
+const { THEME } = typeof document === "undefined" ? { THEME: null } : await import("./theme.ts");
 
 const escape = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
 // Le tinte brevi del grafico, prese da THEME. Si costruiscono dentro mountComeVa e non qui,

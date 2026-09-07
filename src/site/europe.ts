@@ -1,7 +1,7 @@
 // Il modello puro sta in europe-model.js, i colori in theme.js (letti dal :root di styles.css);
 // la versione (?v=) è quella con cui è stato caricato questo file.
-const { COUNTRIES, AGGREGATES, FUNCTIONS, observation, availableYears, historyYears, ranking, featuredCountries, assignCountryColors } = await import(`./europe-model.js${new URL(import.meta.url).search}`);
-const { THEME } = await import(`./theme.js${new URL(import.meta.url).search}`);
+import { COUNTRIES, AGGREGATES, FUNCTIONS, observation, availableYears, historyYears, ranking, featuredCountries, assignCountryColors } from "./europe-model.ts";
+import { THEME } from "./theme.ts";
 
 const escape = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
 

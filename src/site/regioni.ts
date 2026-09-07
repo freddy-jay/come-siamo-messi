@@ -10,7 +10,7 @@ const escape = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&": 
 // una linea o una barra, altrimenti il tratto del grafico taglia le cifre.
 // I colori arrivano tutti da theme.js, che li legge una volta sola dal blocco :root di
 // styles.css: qui restano solo i nomi brevi con cui li usa il grafico.
-const { THEME } = await import(`./theme.js${new URL(import.meta.url).search}`);
+import { THEME } from "./theme.ts";
 const GREEN = THEME.green, RED = THEME.italyRed, TEAL = THEME.teal, INK = THEME.ink, AXIS = THEME.axisText, GRID = THEME.grid, DARK = THEME.greenDark, SURFACE = THEME.card;
 
 // Residuo fiscale in milioni di euro: entrate meno spese dello stesso anno.
