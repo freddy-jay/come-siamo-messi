@@ -55,6 +55,9 @@ function otherLanguageHref(path) {
 const numberFormatter = new Intl.NumberFormat(LOCALE_TAG);
 const dateFormatter = new Intl.DateTimeFormat(LOCALE_TAG, { day: "2-digit", month: "short", year: "numeric" });
 const decimalFormatter = new Intl.NumberFormat(LOCALE_TAG, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+// Le tacche dell'asse verticale sono numeri di riferimento, non misure: il decimale
+// sempre a zero ("0,0 mld", "350,0 mld") è rumore ripetuto su ogni riga della griglia.
+const axisNumberFormatter = new Intl.NumberFormat(LOCALE_TAG, { maximumFractionDigits: 1 });
 const PAGE_SIZE = 12;
 
 const state = {
@@ -437,6 +440,48 @@ function formatPercent(value) {
   return `${sign}${decimalFormatter.format(value)}%`;
 }
 
+// Su un saldo (entrate meno spese) la percentuale non significa niente: la base cambia
+// segno da un anno all'altro e un disavanzo che raddoppia non è "+100%". Sono le tre
+// misure del menu "Scegli il dato" che possono attraversare lo zero.
+const BALANCE_MEASURES = new Set(["netBalance", "primaryBalance", "publicSaving"]);
+
+// La variazione di un saldo si scrive in euro e a parole, mai in percentuale.
+function balanceChangeNote(current, previous, previousYear) {
+  if (!Number.isFinite(current) || !Number.isFinite(previous)) return t`nessun confronto`;
+  const currentGap = current < 0;
+  const previousGap = previous < 0;
+  if (currentGap !== previousGap) {
+    return previousGap
+      ? t`nel ${previousYear} c’erano ${formatBillions(-previous)} da finanziare`
+      : t`nel ${previousYear} c’era un avanzo di ${formatBillions(previous)}`;
+  }
+  const difference = Math.abs(current) - Math.abs(previous);
+  const amount = formatBillions(Math.abs(difference));
+  if (currentGap) {
+    return difference < 0
+      ? t`${amount} in meno da finanziare rispetto al ${previousYear}`
+      : t`${amount} in più da finanziare rispetto al ${previousYear}`;
+  }
+  return difference < 0
+    ? t`${amount} di avanzo in meno rispetto al ${previousYear}`
+    : t`${amount} di avanzo in più rispetto al ${previousYear}`;
+}
+
+// Solo la direzione, senza ripetere la cifra già stampata in grande accanto.
+function balanceDirectionNote(current, previous) {
+  if (!Number.isFinite(current) || !Number.isFinite(previous)) return t`nessun confronto`;
+  const currentBelow = current < 0;
+  const previousBelow = previous < 0;
+  if (currentBelow !== previousBelow) {
+    return currentBelow ? t`passa da sopra zero a sotto zero` : t`passa da sotto zero a sopra zero`;
+  }
+  const difference = Math.abs(current) - Math.abs(previous);
+  if (currentBelow) {
+    return difference < 0 ? t`resta sotto zero, ma più vicino al pareggio` : difference > 0 ? t`resta sotto zero, e più lontano dal pareggio` : t`resta sotto zero, allo stesso livello`;
+  }
+  return difference < 0 ? t`resta sopra zero, ma è calato` : difference > 0 ? t`resta sopra zero, ed è cresciuto` : t`resta sopra zero, allo stesso livello`;
+}
+
 // Quanto vale un euro di quell'anno in euro di oggi, secondo l'indice ISTAT.
 // null quando l'anno non è coperto dall'indice: chi lo usa deve dirlo, non arrotondare a 1.
 function realFactor(year) {
@@ -565,11 +610,15 @@ function shortLabel(rawValue, maximum = 31) {
 const compactSankeyQuery = window.matchMedia("(max-width: 760px)");
 
 function expandedSankeyItems(items, selected, side) {
+  // Quattro gradini per famiglia, tutti sopra 3:1 sul fondo carta (#fffef9): la scala
+  // lunga arrivava a toni quasi bianchi (#d2e4dd, 1,3:1) proprio sulle voci più piccole,
+  // che il pavimento del layout disegna già larghe. Il colore non porta informazione,
+  // l'identità della voce sta nell'etichetta accanto al nodo, quindi i toni si riciclano.
   const palettes = {
-    taxRevenue: ["#1e6748", "#347b5c", "#4e8e70", "#69a187", "#88b6a0", "#a5c9b8"],
-    otherRevenue: ["#4e8370", "#609482", "#76a594", "#8db6a7", "#a5c7bb", "#bdd8cf", "#d2e4dd"],
-    currentSpending: ["#1e6748", "#397b5d", "#5b9275", "#80aa91", "#a4c3b1"],
-    capitalSpending: ["#5d999f", "#78aab0", "#98bec2", "#b4d0d3"]
+    taxRevenue: ["#1e6748", "#347b5c", "#4e8e70", "#5d9a7d"],
+    otherRevenue: ["#2f6b58", "#3f7c67", "#5c8f7c", "#6b9c8a"],
+    currentSpending: ["#1e6748", "#397b5d", "#4a876a", "#5b9275"],
+    capitalSpending: ["#2d666d", "#3a747b", "#487f86", "#5d999f"]
   };
   return items.flatMap(item => {
     if (item.id !== state.accountDetail || !selected.details?.[item.id]) return item;
@@ -634,45 +683,44 @@ function renderAccountLedger(selected, previous, sourceItems, destinationItems, 
   toggle.textContent = state.accountFlowOpen ? t`Torna all’elenco` : t`Vedi il flusso completo`;
   toggle.setAttribute("aria-expanded", String(state.accountFlowOpen));
   toggle.onclick = () => { state.accountFlowOpen = !state.accountFlowOpen; renderSankey(); };
-  for (const node of ledger.querySelectorAll("[data-ledger-bar]")) window.echarts?.getInstanceByDom(node)?.dispose();
   if (!compactSankeyQuery.matches || state.accountFlowOpen) return;
   const values = selected.actual;
   const gap = Math.max(0, -values.netBalance), surplus = Math.max(0, values.netBalance);
+  // "Da finanziare" chiude la colonna delle entrate: senza quella riga le due colonne
+  // non quadrano a vista e la barra più lunga delle entrate sembrava fermarsi all'80%
+  // per un errore. Resta rossa, come nel diagramma di flusso, e non è un'entrata.
   const groups = [
-    { label: t`Entrate previste`, value: values.finalRevenue, previous: previous?.actual.finalRevenue, items: sourceItems.filter(item => item.id !== "financingGap") },
-    { label: t`Spese autorizzate`, value: values.finalSpending, previous: previous?.actual.finalSpending, items: destinationItems.filter(item => item.id !== "surplus") }
+    { label: t`Entrate previste`, value: values.finalRevenue, previous: previous?.actual.finalRevenue, items: sourceItems.filter(item => item.id !== "financingGap"), tail: sourceItems.filter(item => item.id === "financingGap") },
+    { label: t`Spese autorizzate`, value: values.finalSpending, previous: previous?.actual.finalSpending, items: destinationItems.filter(item => item.id !== "surplus"), tail: destinationItems.filter(item => item.id === "surplus") }
   ];
   const items = [];
-  ledger.innerHTML = groups.map(group => {
+  const rowMarkup = (item, tail) => {
+    const index = items.push(item) - 1;
+    const share = shareOf(item.value, total);
+    const shareText = share === null ? "" : ` · ${decimalFormatter.format(share)}%`;
+    // Una sola tinta per tutte le barre (il verde del sito), rossa solo per la parte
+    // non coperta: le tinte chiare del sankey non arrivavano a 3:1 su un segno alto 6 px.
+    return `<button type="button" data-ledger-row="${index}" data-account-id="${escapeHtml(item.id)}" aria-controls="sankey-detail"><span>${escapeHtml(item.fullLabel ?? item.label)} <b>${escapeHtml(formatBillions(item.value))}${escapeHtml(shareText)}</b></span><span class="account-ledger-bar${tail ? (item.id === "surplus" ? " surplus" : " uncovered") : ""}" aria-hidden="true"><i style="width:${share === null ? 0 : share}%"></i></span><span class="account-ledger-action">${tail ? t`Come si calcola` : t`Vedi dettaglio`} <i aria-hidden="true">→</i></span></button>`;
+  };
+  // Su telefono la frase dell'attacco è nascosta e il sankey non c'è: senza questa riga
+  // il lettore arriva su "Entrate previste 754,6 mld €" senza sapere che cosa sta guardando.
+  const lead = `<p class="account-ledger-lead">${escapeHtml(t`Nel ${selected.year} il bilancio dello Stato autorizzava ${formatBillions(values.finalSpending)} di spese a fronte di ${formatBillions(values.finalRevenue)} di entrate previste. Tocca una voce per vedere che cosa c’è dentro.`)}</p>`;
+  ledger.innerHTML = lead + groups.map((group, groupIndex) => {
     const realNote = state.valueMode === "real" ? ` · ${t`al netto dell’inflazione`}` : "";
     const change = previous ? t`${formatPercent(changePercent(group.value, group.previous))} rispetto al ${previous.year}` + realNote : "";
-    return `<section class="account-ledger-group"><h3>${escapeHtml(group.label)} <strong>${escapeHtml(formatBillions(group.value))}</strong></h3><p class="account-ledger-change">${escapeHtml(change)}</p>${group.items.map(item => {
-      const index = items.push(item) - 1;
-      return `<button type="button" data-ledger-row="${index}" data-account-id="${escapeHtml(item.id)}" aria-controls="sankey-detail"><span>${escapeHtml(item.fullLabel ?? item.label)} <b>${escapeHtml(formatBillions(item.value))}</b></span><span data-ledger-bar="${index}" aria-hidden="true"></span><span class="account-ledger-action">${t`Vedi dettaglio`} <i aria-hidden="true">→</i></span></button>`;
-    }).join("")}</section>`;
-  }).join("") + `<div class="account-ledger-balance"><button type="button" data-ledger-balance aria-controls="sankey-detail"><span>${escapeHtml(gap ? t`Da finanziare` : t`Avanzo`)}</span><strong>${escapeHtml(formatBillions(gap || surplus))}</strong><span class="account-ledger-action">${t`Come si calcola`} <i aria-hidden="true">→</i></span></button><p>${escapeHtml(gap ? t`Differenza tra spese autorizzate ed entrate previste: non è automaticamente nuovo debito.` : t`Le entrate previste superano le spese autorizzate.`)}</p></div>`;
-  if (window.echarts) for (const node of ledger.querySelectorAll("[data-ledger-bar]")) {
-    const item = items[Number(node.dataset.ledgerBar)];
-    const chart = window.echarts.init(node, null, { renderer: "svg" });
-    chart.setOption({ animation: false, grid: { left: 0, right: 0, top: 0, bottom: 0 },
-      xAxis: { type: "value", min: 0, max: Math.max(total, 1), show: false }, yAxis: { type: "category", data: [""], show: false },
-      series: [{ type: "bar", silent: true, data: [item.value], barWidth: 6, showBackground: true, backgroundStyle: { color: "#edf0e8" }, itemStyle: { color: item.color, borderRadius: 3 } }]
-    });
-  }
+    // Il denominatore delle barre è dichiarato una volta sola, sopra la prima colonna:
+    // è il totale del conto, non il totale del gruppo, così le due colonne si confrontano.
+    const base = groupIndex === 0 ? `<p class="account-ledger-base">${escapeHtml(t`Ogni barra è in proporzione al totale del conto, ${formatBillions(total)}: le due colonne si leggono sulla stessa scala.`)}</p>` : "";
+    return `<section class="account-ledger-group"><h3>${escapeHtml(group.label)} <strong>${escapeHtml(formatBillions(group.value))}</strong></h3><p class="account-ledger-change">${escapeHtml(change)}</p>${base}${group.items.map(item => rowMarkup(item, false)).join("")}${group.tail.map(item => rowMarkup(item, true)).join("")}</section>`;
+  }).join("") + `<div class="account-ledger-balance"><p>${escapeHtml(gap ? t`“Da finanziare” è la differenza tra spese autorizzate ed entrate previste: non è un’entrata e non è automaticamente nuovo debito.` : t`Le entrate previste superano le spese autorizzate: la differenza è l’avanzo.`)}</p></div>`;
   ledger.onclick = event => {
-    const row = event.target.closest("[data-ledger-row], [data-ledger-balance]");
+    const row = event.target.closest("[data-ledger-row]");
     if (!row) return;
-    const item = row.hasAttribute("data-ledger-balance") ? { id: gap ? "financingGap" : "surplus" } : items[Number(row.dataset.ledgerRow)];
+    const item = items[Number(row.dataset.ledgerRow)];
     openAccountDetail(item.id, item.childCode ?? null, item.leafCode ?? null);
     elements.sankeyDetail.scrollIntoView({ block: "start", behavior: "instant" });
     elements.detailClose.focus({ preventScroll: true });
   };
-  if (!ledger.accountResizeObserver) {
-    ledger.accountResizeObserver = new ResizeObserver(() => {
-      if (ledger.getBoundingClientRect().width) for (const node of ledger.querySelectorAll("[data-ledger-bar]")) window.echarts?.getInstanceByDom(node)?.resize();
-    });
-    ledger.accountResizeObserver.observe(ledger);
-  }
 }
 
 function renderSankey() {
@@ -737,7 +785,10 @@ function renderSankey() {
         position: "inside", color: "#ffffff", fontWeight: 800,
         fontSize: compact ? 11 : 15, lineHeight: compact ? 14 : 20,
         backgroundColor: "#0b3524", padding: compact ? [6, 8] : [10, 14], borderRadius: 12,
-        formatter: () => `${t`Conto\ndello Stato`}\n{value|${formatBillions(total)}}`,
+        // Il numero al centro è il massimo fra entrate previste e spese autorizzate, cioè
+        // tutto quello che attraversa il conto: ripetere qui il nome del grafico lo faceva
+        // sembrare un terzo totale, uguale alla tessera "Spese autorizzate" ma con altro nome.
+        formatter: () => `${t`Quanto passa\ndal conto`}\n{value|${formatBillions(total)}}`,
         rich: { value: { color: "#c9f06a", fontSize: compact ? 9 : 12, fontWeight: 800 } }
       },
       _meta: { id: "total", label: t`Conto dello Stato`, fullLabel: t`Conto dello Stato`, value: total }
@@ -745,19 +796,26 @@ function renderSankey() {
     ...destinationItems.map((item, position) => ({ name: `d${position}`, itemStyle: { color: item.color, ...selectedBorder(item) }, label: nodeLabel("destination"), _meta: item }))
   ];
   const links = [
-    ...sourceItems.map((item, position) => ({ source: `s${position}`, target: "centro", value: layoutValue(item), lineStyle: { color: item.color, opacity: 0.42 }, _meta: item })),
-    ...destinationItems.map((item, position) => ({ source: "centro", target: `d${position}`, value: layoutValue(item), lineStyle: { color: item.color, opacity: 0.42 }, _meta: item }))
+    ...sourceItems.map((item, position) => ({ source: `s${position}`, target: "centro", value: layoutValue(item), lineStyle: { color: item.color, opacity: 0.58 }, _meta: item })),
+    ...destinationItems.map((item, position) => ({ source: "centro", target: `d${position}`, value: layoutValue(item), lineStyle: { color: item.color, opacity: 0.58 }, _meta: item }))
   ];
   const columnTitle = (text, align) => ({
     type: "text",
     top: 2,
     ...(align === "left" ? { left: 4 } : align === "right" ? { right: 4 } : { left: "center" }),
-    style: { text, fill: "#829087", fontSize: compact ? 8 : 10, fontWeight: 800 },
+    // #829087 a 8-10px dava 3,3:1 sul fondo carta: sono i testi che spiegano la
+    // grammatica del disegno, quindi passano al grigio verde dei testi secondari.
+    style: { text, fill: "#5f6c65", fontSize: compact ? 10 : 11, fontWeight: 800 },
     silent: true
   });
   chart.setOption({
     animation: false,
-    graphic: [columnTitle(t`DA DOVE ARRIVANO`, "left"), columnTitle(t`CONTO DELLO STATO`, "center"), columnTitle(t`DOVE VANNO`, "right")],
+    // "Da dove arrivano / dove vanno" al presente faceva credere a soldi già incassati e
+    // già usciti: sono previsioni definitive di competenza. Sul telefono le tre scritte
+    // non stanno affiancate, e quella centrale ripete il nodo che le sta sotto.
+    graphic: compact
+      ? [columnTitle(t`ENTRATE PREVISTE`, "left"), columnTitle(t`SPESE AUTORIZZATE`, "right")]
+      : [columnTitle(t`ENTRATE PREVISTE`, "left"), columnTitle(t`CONTO DELLO STATO`, "center"), columnTitle(t`SPESE AUTORIZZATE`, "right")],
     tooltip: {
       trigger: "item", confine: true,
       backgroundColor: "#0b3524", borderWidth: 0, textStyle: { color: "#ffffff", fontSize: 12 },
@@ -782,15 +840,46 @@ function renderSankey() {
       links
     }]
   }, { notMerge: true });
+  // Il diagramma è governabile anche da tastiera: senza questo blocco l'unico modo di
+  // aprire una voce era il click del mouse, e tutto il secondo livello della home restava
+  // fuori portata per chi naviga con Tab e frecce.
+  container._sankeyNodes = nodes.map((node, dataIndex) => ({ meta: node._meta, dataIndex }));
+  const focusSankeyNode = position => {
+    const list = container._sankeyNodes ?? [];
+    if (!list.length) return;
+    const index = Math.min(Math.max(position, 0), list.length - 1);
+    container._sankeyFocus = index;
+    const entry = list[index];
+    chart.dispatchAction({ type: "downplay", seriesIndex: 0 });
+    chart.dispatchAction({ type: "highlight", seriesIndex: 0, dataIndex: entry.dataIndex });
+    container.setAttribute("aria-label", t`${tidyLabel(entry.meta.fullLabel ?? entry.meta.label)}: ${formatBillions(entry.meta.value)}. Frecce per scorrere le voci, Invio per aprire il dettaglio.`);
+  };
   if (!container.dataset.sankeyBound) {
     container.dataset.sankeyBound = "1";
+    container.tabIndex = 0;
     chart.on("click", params => {
       const meta = params.data?._meta;
       if (!meta?.id) return;
       openAccountDetail(meta.id, meta.childCode ?? null, meta.leafCode ?? null);
     });
+    container.addEventListener("keydown", event => {
+      const list = container._sankeyNodes ?? [];
+      if (!list.length) return;
+      const current = container._sankeyFocus ?? 0;
+      if (event.key === "ArrowDown" || event.key === "ArrowRight") { event.preventDefault(); focusSankeyNode(current + 1); return; }
+      if (event.key === "ArrowUp" || event.key === "ArrowLeft") { event.preventDefault(); focusSankeyNode(current - 1); return; }
+      if (event.key === "Home") { event.preventDefault(); focusSankeyNode(0); return; }
+      if (event.key === "End") { event.preventDefault(); focusSankeyNode(list.length - 1); return; }
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        const meta = list[Math.min(current, list.length - 1)]?.meta;
+        if (meta?.id) openAccountDetail(meta.id, meta.childCode ?? null, meta.leafCode ?? null);
+      }
+    });
+    container.addEventListener("focus", () => focusSankeyNode(container._sankeyFocus ?? 0));
     new ResizeObserver(() => chart.resize()).observe(container);
   }
+  if (document.activeElement === container) focusSankeyNode(container._sankeyFocus ?? 0);
   }
   elements.accountEdition.textContent = t`Rendiconto ${selected.year}`;
   elements.sankeyBack.hidden = !state.accountDetail;
@@ -803,12 +892,17 @@ function renderSankey() {
   const kpis = [
     { label: t`Entrate previste`, value: values.finalRevenue, previous: previousValues?.finalRevenue },
     { label: t`Spese autorizzate`, value: values.finalSpending, previous: previousValues?.finalSpending },
-    { label: financingGap ? t`Da finanziare` : t`Avanzo`, value: financingGap || surplus, previous: previousValues ? Math.abs(previousValues.netBalance) : null, tone: financingGap ? "negative" : "positive" }
+    // Il saldo non porta percentuale: la base cambia segno e la scheda storica più in basso
+    // parlerebbe dello stesso anno con il segno opposto. Qui la differenza si scrive in euro.
+    { label: financingGap ? t`Da finanziare` : t`Avanzo`, value: financingGap || surplus, previous: previousValues?.netBalance ?? null, tone: financingGap ? "negative" : "positive", balance: true }
   ];
   elements.accountKpis.innerHTML = kpis.map(item => {
     const change = changePercent(item.value, item.previous);
     const realNote = realMode ? ` · ${t`al netto dell’inflazione`}` : "";
-    const comparison = previous ? `${t`${formatPercent(change)} rispetto al ${previous.year}`}${realNote}` : t`Primo anno disponibile`;
+    const comparison = !previous ? t`Primo anno disponibile`
+      : item.balance
+        ? `${balanceChangeNote(values.netBalance, item.previous, previous.year)}${realNote}`
+        : `${t`${formatPercent(change)} rispetto al ${previous.year}`}${realNote}`;
     return `<div class="account-kpi"><small>${item.label}</small><strong class="${item.tone ?? ""}">${escapeHtml(formatBillions(item.value))}</strong><p>${escapeHtml(comparison)}</p></div>`;
   }).join("");
   if (state.accountDetail) renderAccountDetail(state.accountDetail);
@@ -877,7 +971,11 @@ function compactBreakdown(items, limit = 7) {
   return [...visible, {
     code: "other",
     label: remaining.length === 1 ? t`Un’altra voce` : t`Altre ${remaining.length} voci`,
-    value: remaining.reduce((total, item) => total + item.value, 0)
+    value: remaining.reduce((total, item) => total + item.value, 0),
+    // La riga aggregata è una somma costruita dal portale, non una categoria del
+    // rendiconto: chi la disegna deve poterla marcare come tale.
+    aggregate: true,
+    aggregateCount: remaining.length
   }, ...inferred];
 }
 
@@ -903,7 +1001,8 @@ function resolvedAccountDetail(id) {
       ? t`Questa missione fa parte di “${child.label}”. Il grafico mostra solo la sua evoluzione.`
       : t`Questa classificazione fa parte di “${child.label}”. Il grafico mostra solo la sua evoluzione.`,
     getRowValue: row => netDeepChildren(row, id, state.accountChild.code).find(item => item.code === state.accountLeaf)?.value ?? null,
-    getBreakdown: () => []
+    getBreakdown: () => [],
+    getRawBreakdown: () => []
   };
   return {
     label: child.label,
@@ -912,7 +1011,10 @@ function resolvedAccountDetail(id) {
       ? t`Dentro “${parent.label}”, questa voce è distribuita tra le missioni dello Stato.`
       : t`Dentro “${parent.label}”, questa voce è distribuita nelle classificazioni di entrata più specifiche.`,
     getRowValue: row => (row.details?.[id] ? netGroupItems(row.details[id]) : []).find(item => item.code === state.accountChild.code)?.value ?? null,
-    getBreakdown: row => netDeepChildren(row, id, state.accountChild.code)
+    getBreakdown: row => netDeepChildren(row, id, state.accountChild.code),
+    // Le righe come le pubblica il MEF, prima del raccordo del portale: servono a dire
+    // quale voce pubblicata il netting ha azzerato, invece di farla sparire in silenzio.
+    getRawBreakdown: row => row.deepDetails?.[id]?.[state.accountChild.code] ?? []
   };
 }
 
@@ -928,10 +1030,20 @@ function renderDetailChart(config) {
   });
   renderEchartsTimeLine(elements.detailChart, points, state.accountYear, {
     formatValue: formatBillions,
-    shortFormat: value => t`${decimalFormatter.format(value / 1_000_000_000)} mld`,
+    shortFormat: value => t`${axisNumberFormatter.format(value / 1_000_000_000)} mld`,
     zeroBased: false,
     money: true,
-    ariaTitle: t`Andamento di ${config.label}`
+    ariaTitle: t`Andamento di ${config.label}`,
+    // Senza onSelectYear tutto il blocco tastiera di renderEchartsTimeLine (tabIndex,
+    // frecce, Home/End, Maiusc+frecce per il confronto, Esc) resta spento: il grafico
+    // sarebbe governabile solo con un puntatore, mentre il gemello storico no.
+    onSelectYear: year => {
+      if (state.accountYear === year) return;
+      state.accountYear = year;
+      elements.accountYear.value = String(year);
+      renderSankey();
+      renderHistory();
+    }
   });
 }
 
@@ -949,16 +1061,34 @@ function renderAccountDetail(id) {
   const items = config.getBreakdown
     ? compactBreakdown(config.getBreakdown(row))
     : config.breakdown ? compactBreakdown(row.details?.[config.breakdown] ?? []) : [];
+  // "Da finanziare" mostrava solo entrate e spese finali, cioè due barre quasi uguali:
+  // la storia è la differenza, quindi la differenza è una riga con il rosso del sankey.
   const fallbackItems = id === "total" ? [
     { label: t`Spesa corrente`, value: row.actual.currentSpending },
     { label: t`Spesa in conto capitale`, value: row.actual.capitalSpending }
   ] : id === "financingGap" ? [
+    { label: t`Spese finali`, value: row.actual.finalSpending },
     { label: t`Entrate finali`, value: row.actual.finalRevenue },
-    { label: t`Spese finali`, value: row.actual.finalSpending }
+    { label: t`Da finanziare`, value: Math.max(0, -row.actual.netBalance), uncovered: true }
   ] : [];
+  const fallbackTitle = id === "total" ? t`Com’è divisa la spesa` : id === "financingGap" ? t`Spese autorizzate, entrate previste e differenza` : t`Il confronto`;
   const breakdownItems = items.length ? items : fallbackItems;
   const maximum = Math.max(...breakdownItems.map(item => Math.abs(item.value)), 1);
   const source = state.accounts.source.datasets.find(item => item.role === config.sourceRole);
+  // Il netting azzera una riga pubblicata dal MEF quando lo stesso importo compare in due
+  // file: senza questa nota la riga sparirebbe dall'elenco senza che nulla lo dica.
+  const rawBreakdown = config.getRawBreakdown ? config.getRawBreakdown(row) : [];
+  const rawTotals = new Map();
+  for (const raw of rawBreakdown) {
+    if (raw.inferred) continue;
+    const key = `${raw.code}:${raw.label}`;
+    rawTotals.set(key, { label: raw.label, value: (rawTotals.get(key)?.value ?? 0) + raw.value });
+  }
+  const keptKeys = new Set((config.getBreakdown ? config.getBreakdown(row) : []).map(item => `${item.code}:${item.label}`));
+  const nettedAway = [...rawTotals.entries()].filter(([key, entry]) => entry.value > 1 && !keptKeys.has(key)).map(([, entry]) => entry);
+  // Una sola sotto-voce che vale l'intero titolo non è un grafico: è lo stesso numero,
+  // disegnato come barra piena, con quasi lo stesso nome.
+  const singleRow = items.length === 1 && hasValue && Math.abs(items[0].value - value) <= Math.max(1_000_000, Math.abs(value) * 1e-6);
 
   const realSuffix = state.valueMode === "real" ? ` · ${t`rivalutato a oggi`}` : "";
   elements.detailCopy.innerHTML = `
@@ -966,7 +1096,7 @@ function renderAccountDetail(id) {
     <h3>${escapeLabel(config.label)}</h3>
     <strong>${hasValue ? escapeHtml(formatBillions(value)) : t`Dato non disponibile`}</strong>
     <p>${escapeLabel(config.description)}</p>
-    <div class="detail-change"><span>${t`Serie disponibile dal ${firstRow.year}`}${realSuffix}</span><b>${hasValue ? `${escapeHtml(formatBillions(longChange, { signed: true }))} · ${escapeHtml(formatPercent(longChangePercent))}` : t`Nessun dato per il ${row.year}`}</b></div>
+    <div class="detail-change"><span>${t`Dal ${firstRow.year} al ${row.year}`}${realSuffix}</span><b>${hasValue ? `${escapeHtml(formatBillions(longChange, { signed: true }))} · ${escapeHtml(formatPercent(longChangePercent))}` : t`Nessun dato per il ${row.year}`}</b></div>
     ${source ? `<a href="${escapeHtml(source.apiUrl)}" target="_blank" rel="noreferrer">${t`Apri i dati MEF`} ↗</a>` : ""}
     ${/debito/i.test(config.label) ? `<p class="detail-next"><a href="${localHref("/debito-pubblico")}">${t`Questo è il costo di un anno solo. Quanto debito abbiamo in tutto?`} →</a></p>` : ""}
   `;
@@ -976,12 +1106,29 @@ function renderAccountDetail(id) {
   elements.detailChartSummary.textContent = hasValue
     ? `${config.label}: ${t`${formatBillions(firstValue)} nel ${firstRow.year} e ${formatBillions(value)} nel ${row.year}, una variazione di ${formatBillions(longChange, { signed: true })}.`}`
     : `${config.label}: ${t`serie disponibile dal ${firstRow.year}; dato non disponibile per il ${row.year}.`}`;
+  // La nota di confine vale su tutte le viste, anche su "Da finanziare" e "Conto dello
+  // Stato" dove non c'è un ripartito: sono proprio le due voci che si leggono come soldi
+  // spesi e soldi mancati davvero, quindi la nota lì serve di più, non di meno.
+  const aggregate = breakdownItems.find(item => item.aggregate);
+  const boundaryNote = [
+    t`Sono gli importi definitivi autorizzati per l’anno, non i pagamenti effettivamente usciti.`,
+    items.length && !singleRow ? t`Le quote sono calcolate dal portale sul totale della voce aperta.` : "",
+    aggregate ? t`“${aggregate.label}” è una somma che facciamo noi: ${countLabel(aggregate.aggregateCount, t`riga minore accorpata`, t`righe minori accorpate`)}, non una categoria del rendiconto.` : "",
+    breakdownItems.some(item => item.inferred) ? t`La riga “raccordo” la aggiungiamo noi per far quadrare il totale: non è pubblicata così dal MEF.` : "",
+    nettedAway.length ? t`Abbiamo tolto ${nettedAway.map(entry => `“${escapeLabel(entry.label)}” (${formatBillions(entry.value)})`).join(", ")}: il MEF pubblica lo stesso importo in due file diversi. È un calcolo del portale, nel rendiconto quella riga c’è.` : ""
+  ].filter(Boolean).join(" ");
   elements.detailBreakdown.innerHTML = breakdownItems.length ? `
-    <h4>${items.length ? t`Dentro i ${formatBillions(value)}` : t`Il confronto`}</h4>
-    <ul>${breakdownItems.map(item => `
-      <li><div><span>${escapeLabel(item.label)}${item.inferred ? ` <em>${t`raccordo`}</em>` : ""}</span><b>${escapeHtml(formatBillions(item.value))}</b></div><i><span style="width:${Math.max(2, (Math.abs(item.value) / maximum) * 100)}%"></span></i></li>
-    `).join("")}</ul>
-    ${items.length ? `<p>${t`Sono gli importi definitivi autorizzati per l’anno, non i pagamenti effettivamente usciti.`}${breakdownItems.some(item => item.inferred) ? ` ${t`La riga “raccordo” la aggiungiamo noi per far quadrare il totale: non è pubblicata così dal MEF.`}` : ""}</p>` : ""}
+    <h4>${items.length ? t`Dentro i ${formatBillions(value)}` : escapeHtml(fallbackTitle)}</h4>
+    ${singleRow
+      ? `<p class="detail-single">${t`Questa voce non è scomposta oltre nel rendiconto: l’unica riga pubblicata è “${escapeLabel(items[0].label)}” e vale l’intero importo.`}</p>`
+      : `<ul>${breakdownItems.map(item => {
+        const share = items.length ? shareOf(Math.abs(item.value), Math.abs(value)) : null;
+        const shareText = share === null ? "" : ` · ${decimalFormatter.format(share)}%`;
+        const chip = item.inferred ? ` <em>${t`raccordo`}</em>` : item.aggregate ? ` <em class="sum">${t`somma`}</em>` : "";
+        const barClass = item.aggregate ? " class=\"aggregate\"" : item.uncovered ? " class=\"uncovered\"" : "";
+        return `<li><div><span>${escapeLabel(item.label)}${chip}</span><b>${escapeHtml(formatBillions(item.value))}${escapeHtml(shareText)}</b></div><i${barClass}><span style="width:${Math.max(2, (Math.abs(item.value) / maximum) * 100)}%"></span></i></li>`;
+      }).join("")}</ul>`}
+    <p>${boundaryNote}</p>
   ` : "";
   elements.sankeyDetail.hidden = false;
 }
@@ -1032,7 +1179,7 @@ function renderHistory() {
   const points = series.map(item => ({ year: item.year, value: item.actual[measure.id], flag: null }));
   renderEchartsTimeLine(elements.historyChart, points, state.accountYear, {
     formatValue: formatBillions,
-    shortFormat: value => t`${decimalFormatter.format(value / 1_000_000_000)} mld`,
+    shortFormat: value => t`${axisNumberFormatter.format(value / 1_000_000_000)} mld`,
     zeroBased: false,
     dark: true,
     money: true,
@@ -1045,7 +1192,9 @@ function renderHistory() {
     }
   });
   const realSeriesNote = state.valueMode === "real" ? ` ${t`Serie in euro ${state.inflationBaseYear}, corretta per l’inflazione.`}` : "";
-  elements.historyExplanation.textContent = `${localized(measure.description)} ${t`Tocca un punto per cambiare anno.`}${realSeriesNote}`;
+  // Un verbo che vale sia col dito sia col mouse, e il gesto del confronto dichiarato:
+  // il trascinamento è già attivo su questo grafico ma nessuna scritta lo diceva.
+  elements.historyExplanation.textContent = `${localized(measure.description)} ${t`Scegli un anno sul grafico, oppure trascina da un anno all’altro per confrontarli.`}${realSeriesNote}`;
   elements.historySummary.textContent = `${localized(measure.label)}: ${t`${formatBillions(series[0].actual[measure.id])} nel ${series[0].year} e ${formatBillions(series.at(-1).actual[measure.id])} nel ${series.at(-1).year}.`}`;
 
   const selectedIndex = series.findIndex(item => item.year === state.accountYear);
@@ -1056,14 +1205,25 @@ function renderHistory() {
   const budgetDelta = Number.isFinite(budget) ? row.actual[measure.id] - budget : null;
   const previousYearLabel = previous?.year ?? t`n.d.`;
   const yearDeltaText = yearDelta === null ? t`n.d.` : escapeHtml(formatBillions(yearDelta, { signed: true }));
-  const yearCompareNote = previous ? formatPercent(changePercent(row.actual[measure.id], previous.actual[measure.id])) : t`nessun confronto`;
-  const budgetDeltaText = budgetDelta === null ? t`n.d.` : escapeHtml(formatBillions(budgetDelta, { signed: true }));
-  const budgetNote = budgetDelta === null ? t`dato non disponibile` : Math.abs(budgetDelta) < 50_000_000 ? t`la previsione definitiva coincide con la legge di bilancio` : t`previsione definitiva meno legge di bilancio`;
-  const publishedNote = state.valueMode === "real" ? t`in euro ${state.inflationBaseYear}` : t`previsione definitiva`;
+  // Saldo netto, saldo primario e risparmio pubblico attraversano lo zero: la percentuale
+  // sarebbe calcolata su una base che cambia segno, quindi si scrive la direzione a parole.
+  const isBalance = BALANCE_MEASURES.has(measure.id);
+  const yearCompareNote = !previous ? t`nessun confronto`
+    : isBalance ? balanceDirectionNote(row.actual[measure.id], previous.actual[measure.id])
+    : formatPercent(changePercent(row.actual[measure.id], previous.actual[measure.id]));
+  // Sotto i 50 milioni la differenza con la legge di bilancio sparisce nell'arrotondamento
+  // ai decimi di miliardo: stampare "+0,0 mld €" sembra un dato non caricato.
+  const budgetTiny = budgetDelta !== null && Math.abs(budgetDelta) < 50_000_000;
+  const budgetDeltaText = budgetDelta === null ? t`n.d.` : budgetTiny ? t`nessuna differenza` : escapeHtml(formatBillions(budgetDelta, { signed: true }));
+  const budgetNote = budgetDelta === null ? t`dato non disponibile`
+    : budgetTiny ? t`scarto di ${formatCompactMoney(Math.abs(budgetDelta))}, sotto la soglia di 50 milioni che usiamo noi`
+    : t`previsione definitiva meno legge di bilancio`;
+  const publishedNote = state.valueMode === "real" ? t`rendiconto MEF · in euro ${state.inflationBaseYear}` : t`rendiconto MEF, competenza`;
   elements.historyComparison.innerHTML = `
-    <div><span>${t`${row.year}, rendiconto`}</span><b>${escapeHtml(formatBillions(row.actual[measure.id]))}</b><small>${publishedNote}</small></div>
+    <div><span>${t`${row.year}, previsione definitiva`}</span><b>${escapeHtml(formatBillions(row.actual[measure.id]))}</b><small>${publishedNote}</small></div>
     <div><span>${t`Rispetto al ${previousYearLabel}`}</span><b>${yearDeltaText}</b><small>${yearCompareNote}</small></div>
     <div><span>${t`Rispetto alla legge`}</span><b>${budgetDeltaText}</b><small>${budgetNote}</small></div>
+    <p class="history-comparison-note">${t`I due confronti sono calcoli del portale sulle cifre del rendiconto: differenza con l’anno prima e con la legge di bilancio.`}</p>
   `;
 }
 
@@ -2399,6 +2559,19 @@ function renderBudgetExplorer() {
   };
 }
 
+// I macroaggregati del rendiconto arrivano col nome tecnico e con l'abbreviazione
+// "c/capitale": nelle bolle li scriviamo in italiano corrente, e la riga di lettura
+// tiene visibile il nome ufficiale ("Nel rendiconto: …") come nella ricevuta delle tasse.
+const SPENDING_MACRO_LABELS = {
+  "currentSpending:1": t`Funzionamento dello Stato`,
+  "currentSpending:2": t`Interventi e trasferimenti`,
+  "currentSpending:5": t`Oneri comuni di parte corrente`,
+  "currentSpending:7": t`Interessi e oneri sul debito`,
+  "capitalSpending:3": t`Investimenti`,
+  "capitalSpending:4": t`Altre spese in conto capitale`,
+  "capitalSpending:10": t`Oneri comuni in conto capitale`
+};
+
 function anomalyRows(year, measure) {
   const series = state.displaySeries;
   const index = series.findIndex(row => row.year === year);
@@ -2415,7 +2588,8 @@ function anomalyRows(year, measure) {
     const deviation = Math.sqrt(variance);
     const score = deviation > 0 ? Math.abs(driver.delta - mean) / deviation : 0;
     const share = Math.abs(driver.delta) / Math.max(series[index].actual[measure], 1);
-    return { ...driver, score, share, historyCount: history.length, attention: score * Math.sqrt(share * 100) };
+    const readableLabel = SPENDING_MACRO_LABELS[driver.key];
+    return { ...driver, officialLabel: driver.label, label: readableLabel ?? driver.label, score, share, historyCount: history.length, attention: score * Math.sqrt(share * 100) };
   }).filter(item => item.historyCount >= 3).sort((a, b) => b.attention - a.attention);
 }
 
@@ -2426,7 +2600,9 @@ function renderAnomaliesExplorer() {
   const focus = items.find(item => item.key === selection.focus) ?? items[0];
   const maximum = Math.max(...items.map(item => item.attention), 1);
   const bubbleMarkup = item => {
-    const size = 95 + item.attention / maximum * 75;
+    // Pavimento più alto del cerchio: il nome della voce sta dentro la bolla e a 95px,
+    // con il corpo del testo portato a una misura leggibile, usciva dal bordo.
+    const size = 110 + item.attention / maximum * 75;
     return `<button type="button" class="data-bubble ${item.delta >= 0 ? "up" : "down"}${item.key === focus?.key ? " selected" : ""}" style="--size:${size}px" data-stage-key="focus" data-stage-value="${escapeHtml(item.key)}"><b>${escapeHtml(formatCompactMoney(item.delta, { signed: true }))}</b><span>${escapeLabel(item.label)}</span></button>`;
   };
   const increases = items.filter(item => item.delta >= 0);
@@ -2434,9 +2610,10 @@ function renderAnomaliesExplorer() {
   const bubbleGroup = (label, group) => group.length
     ? `<div class="bubble-group"><p>${label}</p><div class="bubble-field">${group.map(bubbleMarkup).join("")}</div></div>`
     : "";
-  // La bolla è grande quanto il movimento è *insolito*, non quanto è grande in euro:
-  // senza dirlo, un cerchio più largo con dentro una cifra più piccola sembra un errore.
-  const bubbles = `<p class="bubble-note">${t`Il cerchio è tanto più grande quanto il movimento si allontana dal solito di quella voce: non è la sua dimensione in euro. Tocca una bolla per aprirla.`}</p><div class="bubble-columns">${bubbleGroup(t`In aumento`, increases)}${bubbleGroup(t`In calo`, decreases)}</div>`;
+  // Il diametro non misura solo lo scostamento: è attention = scostamento × peso sul conto.
+  // Dirne solo metà faceva sembrare rotta la scheda, perché la bolla più grande può essere
+  // quella che il riquadro di lettura dichiara "vicino al solito".
+  const bubbles = `<p class="bubble-note">${t`Il cerchio è grande quanto il movimento è insolito per quella voce e quanto pesa sul bilancio: è un punteggio calcolato dal portale, non la cifra in euro. Apri una bolla per leggerne i numeri.`} ${t`Mostriamo le sette voci col punteggio più alto, fra quelle che hanno alle spalle almeno tre variazioni annuali.`}</p><div class="bubble-columns">${bubbleGroup(t`In aumento`, increases)}${bubbleGroup(t`In calo`, decreases)}</div>`;
   const tierFor = item => item.score >= 3 ? t`Molto insolito` : item.score >= 2 ? t`Piuttosto insolito` : t`Vicino al solito`;
   const tier = focus ? tierFor(focus) : null;
   const headline = items[0];
@@ -2446,13 +2623,15 @@ function renderAnomaliesExplorer() {
       : t`Grande in euro, ma nella norma per questa voce: ${decimalFormatter.format(headline.score)} volte la sua oscillazione abituale.`
     : null;
   return {
+    // headline è items[0], cioè la voce col punteggio più alto: non è quasi mai la voce
+    // che si è mossa di più in euro, e dirlo era un'affermazione falsa stampata come fatto.
     lead: headline
-      ? t`Nel ${selection.year} la voce che si è mossa di più è “${headline.label}”: ${formatCompactMoney(headline.delta, { signed: true })}. ${headlineClaim}`
+      ? t`Nel ${selection.year} la voce col punteggio più alto è “${headline.label}”: ${formatCompactMoney(headline.delta, { signed: true })}. ${headlineClaim}`
       : t`Qui mettiamo in evidenza le voci che quest’anno sono cambiate molto più del loro solito.`,
     controls: controlSelect("year", t`Anno`, [...years].reverse(), selection.year) + controlSelect("measure", t`Conto`, [{ value: "finalSpending", label: t`Spese finali` }, { value: "finalRevenue", label: t`Entrate finali` }], selection.measure),
     stage: bubbles,
-    readout: focus ? metric(t`Movimento`, formatCompactMoney(focus.delta, { signed: true }), focus.label) + metric(t`Quanto è insolito`, tier, t`${decimalFormatter.format(focus.score)}× la variazione tipica di questa voce`) + metric(t`Peso sul totale`, `${decimalFormatter.format(focus.share * 100)}%`, t`quanto pesa il movimento sul totale del conto scelto`) : metric(t`Risultato`, t`Nessun segnale`, t`storia insufficiente`),
-    boundary: t`Insolito non significa sbagliato o sprecato. Il punteggio combina la distanza dalla storia della voce e il suo peso sul bilancio; i cambi di classificazione possono ancora influire.${state.valueMode === "real" ? t` Valori corretti per l’inflazione.` : t` Un’inflazione alta può far sembrare insolito un anno che non lo è: prova “Rivalutato a oggi” qui sopra.`}`,
+    readout: focus ? metric(t`Movimento`, formatCompactMoney(focus.delta, { signed: true }), focus.officialLabel !== focus.label ? t`Nel rendiconto: ${focus.officialLabel}` : focus.label) + metric(t`Quanto è insolito`, tier, t`${decimalFormatter.format(focus.score)}× la variazione tipica di questa voce · punteggio della bolla ${decimalFormatter.format(focus.attention)}`) + metric(t`Peso sul totale`, `${decimalFormatter.format(focus.share * 100)}%`, t`quanto pesa il movimento sul totale del conto scelto`) : metric(t`Risultato`, t`Nessun segnale`, t`storia insufficiente`),
+    boundary: t`Insolito non significa sbagliato o sprecato. Il punteggio è un calcolo del portale: combina la distanza dalla storia della voce e il suo peso sul bilancio. Nei primi anni disponibili nasce da pochissime variazioni ed è quindi poco affidabile, e i cambi di classificazione possono ancora influire.${state.valueMode === "real" ? t` Valori corretti per l’inflazione.` : t` Un’inflazione alta può far sembrare insolito un anno che non lo è: prova “Rivalutato a oggi”, l’interruttore nella barra della scheda del rendiconto, in cima alla pagina.`}`,
     source: sourceMarkup("budget-execution", t`Elaborazione su Rendiconto generale dello Stato`, { respectsMode: true })
   };
 }
@@ -3853,7 +4032,11 @@ function renderAccounts() {
   elements.historyMeasure.innerHTML = state.accounts.measures.map(measure => `<option value="${escapeHtml(measure.id)}">${escapeHtml(localized(measure.label))}</option>`).join("");
   elements.historyMeasure.value = state.historyMeasure;
   const sourceLabels = { actual: t`Rendiconto`, budget: t`Legge di bilancio`, "spending-detail": t`Dettaglio spese`, "revenue-detail": t`Dettaglio entrate`, "spending-deep": t`Spese per missione`, "revenue-deep": t`Entrate analitiche` };
-  elements.accountSourceLinks.innerHTML = state.accounts.source.datasets.map(source => `<a href="${escapeHtml(source.apiUrl)}" target="_blank" rel="noreferrer">${sourceLabels[source.role] ?? t`Fonte`} · ${escapeHtml(source.code)} ↗</a>`).join("");
+  // Sei righe di codici BDAP in grassetto erano il blocco più insistente della sezione e
+  // non dicevano niente al lettore. Ora il nome leggibile sta in prima riga, il codice
+  // sotto in piccolo, e l'elenco si apre solo a chi lo chiede. L'indirizzo è la risposta
+  // JSON dell'API CKAN, non una pagina: la riga piccola lo dice.
+  elements.accountSourceLinks.innerHTML = `<details class="account-sources"><summary>${t`Le fonti di questa scheda`}</summary><ul>${state.accounts.source.datasets.map(source => `<li><a href="${escapeHtml(source.apiUrl)}" target="_blank" rel="noreferrer">${sourceLabels[source.role] ?? t`Fonte`} ↗</a><small>${t`scheda del dataset in formato JSON`} · ${escapeHtml(source.code)}</small></li>`).join("")}</ul></details>`;
   renderHeroIntro();
   renderInflationNote();
   renderSankey();

@@ -62,8 +62,8 @@
             <p>Your money, the public accounts. Where shall we start?</p>
             <div class="home-mobile-links">
               <a href="/en/le-mie-tasse">Where do my taxes go? <span aria-hidden="true">→</span></a>
-              <a href="/en/europa">How does Italy compare in Europe? <span aria-hidden="true">→</span></a>
-              <a href="/en/pensioni">How much do we spend on pensions? <span aria-hidden="true">→</span></a>
+              <a href="/en/europa">And compared with the French? The Germans? <span aria-hidden="true">→</span></a>
+              <a href="/en/pensioni">How much do pensions cost, and who pays? <span aria-hidden="true">→</span></a>
             </div>
             <a class="home-scroll-cue" href="#conti">Explore the State’s revenue and spending <span aria-hidden="true">↓</span></a>
           </div>
@@ -80,7 +80,7 @@
                 <button type="button" class="active" data-value-mode="nominal" aria-pressed="true">As published</button>
                 <button type="button" data-value-mode="real" aria-pressed="false">In today’s euros</button>
               </div>
-              <span class="sankey-hint">Tap a flow to open it · billions of euros</span>
+              <span class="sankey-hint">Open a flow to see the detail · billions of euros</span>
               <button id="sankey-back" type="button" hidden>← Back</button>
             </div>
           </div>
@@ -100,12 +100,12 @@
             <div id="account-sankey" class="sankey-echart" role="img" aria-label="Flow from the State’s revenue to its spending"></div>
           </div>
           <p class="visually-hidden" id="sankey-summary"></p>
-          <section class="sankey-detail" id="sankey-detail" aria-live="polite" hidden>
+          <section class="sankey-detail" id="sankey-detail" hidden>
             <button class="detail-close" id="detail-close" type="button" aria-label="Close details">×</button>
             <div class="detail-copy" id="detail-copy"></div>
             <div class="detail-history">
               <div id="detail-chart" class="analysis-echart detail-echart" role="img" aria-label="Trend of the selected category"></div>
-              <p class="visually-hidden" id="detail-chart-summary"></p>
+              <p class="visually-hidden" id="detail-chart-summary" aria-live="polite"></p>
             </div>
             <div class="detail-breakdown" id="detail-breakdown"></div>
           </section>
@@ -113,7 +113,7 @@
         </div>
 
         <div class="account-source-note">
-          <p><b>In brief.</b> The wider a band, the more money flows through it. “To be financed” is the difference between what comes in and what goes out: it isn’t an extra tax and it doesn’t automatically become new debt. With “In today’s euros” switched on, past years are converted into today’s euros; the MEF’s original figure is always the “As published” one. The figures are the final accruals forecasts of the final accounts: what was authorised by year end, not what was actually paid or collected: <a href="/en/previsto-e-speso">the comparison is in Planned vs spent →</a></p>
+          <p><b>In brief.</b> The longer a bar, or the wider a band, the more money flows through it. When you open an item, the thinnest bands are drawn at a minimum width so they stay readable: the figure written next to them is still the real one. “To be financed” is the difference between what comes in and what goes out: it isn’t an extra tax and it doesn’t automatically become new debt. With “In today’s euros” switched on, past years are converted into today’s euros; the MEF’s original figure is always the “As published” one. The figures are the final accruals forecasts of the final accounts: what was authorised by year end, not what was actually paid or collected: <a href="/en/previsto-e-speso">the comparison is in Planned vs spent →</a></p>
           <div id="account-source-links"></div>
         </div>
       </section>
@@ -126,12 +126,12 @@
           </div>
           <p id="home-anomalies-lead">Here we highlight the items that changed much more than usual this year.</p>
         </div>
-        <article class="analysis-playground" id="home-anomalies-playground" aria-live="polite">
+        <article class="analysis-playground" id="home-anomalies-playground">
           <header class="playground-head">
             <div class="playground-controls" id="home-anomalies-controls"></div>
           </header>
           <div class="playground-stage" id="home-anomalies-stage"></div>
-          <div class="playground-readout" id="home-anomalies-readout"></div>
+          <div class="playground-readout" id="home-anomalies-readout" aria-live="polite"></div>
           <footer class="playground-foot"><p id="home-anomalies-boundary"></p><p id="home-anomalies-source"></p></footer>
         </article>
       </section>
@@ -146,7 +146,7 @@
           </div>
           <div class="history-visual">
             <div id="history-chart" class="analysis-echart history-echart" role="img" aria-label="Historical trend of the State account"></div>
-            <p class="visually-hidden" id="history-summary"></p>
+            <p class="history-summary-note" id="history-summary"></p>
             <div class="history-comparison" id="history-comparison"></div>
           </div>
         </div>

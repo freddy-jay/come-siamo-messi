@@ -165,10 +165,17 @@ a { color: inherit; }
 .detail-breakdown ul { margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 13px 32px; list-style: none; }
 .detail-breakdown li > div { display: flex; justify-content: space-between; gap: 18px; font-size: .72rem; }
 .detail-breakdown li b { flex: none; }
-.detail-breakdown li em { padding: 2px 4px; border-radius: 4px; color: #8a4d39; background: #f3ddd6; font-size: .55rem; font-style: normal; font-weight: 800; text-transform: uppercase; }
+.detail-breakdown li em { padding: 2px 5px; border-radius: 4px; color: #8a4d39; background: #f3ddd6; font-size: .62rem; font-style: normal; font-weight: 800; text-transform: uppercase; }
 .detail-breakdown li > i { height: 5px; margin-top: 5px; display: block; overflow: hidden; border-radius: 999px; background: #dde4dc; }
 .detail-breakdown li > i span { height: 100%; display: block; border-radius: inherit; background: var(--green); }
-.detail-breakdown > p { margin: 15px 0 0; color: #7d8981; font-size: .65rem; }
+/* La riga aggregata "Altre N voci" e la parte non coperta non sono categorie del
+   rendiconto: restano nella stessa famiglia di colore ma si distinguono a colpo d'occhio. */
+.detail-breakdown li > i.aggregate span { background: #6f9b85; }
+.detail-breakdown li > i.uncovered span { background: var(--italy-red); }
+.detail-breakdown li em.sum { color: #33604a; background: #dfeadf; }
+.detail-single { margin: 0; color: var(--muted); font-size: .8rem; }
+/* È la riga che distingue la fonte dal calcolo del portale: #7d8981 dava 3,3:1 su #f2f5ee. */
+.detail-breakdown > p { margin: 15px 0 0; color: var(--muted); font-size: .72rem; }
 .account-kpis { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); }
 .account-kpi { min-height: 145px; padding: 22px 24px; border-right: 1px solid var(--line); }
 .account-kpi:last-child { border-right: 0; }
@@ -402,8 +409,9 @@ a { color: inherit; }
 .data-bubble:hover, .data-bubble:focus, .data-bubble.selected { z-index: 2; outline: 0; transform: translateY(-7px) rotate(2deg); box-shadow: 0 15px 28px rgba(23,37,30,.14); }
 .data-bubble.up.selected { color: white; background: var(--green); }
 .data-bubble.down.selected { color: white; background: var(--italy-red); }
-.data-bubble b { font-family: var(--font-display); font-size: clamp(.95rem, 1.8vw, 1.4rem); letter-spacing: -.035em; line-height: 1; }
-.data-bubble span { max-width: calc(var(--size) - 30px); margin-top: 6px; font-size: .64rem; font-weight: 700; line-height: 1.15; }
+/* L'importo non va spezzato: andando a capo lasciava il simbolo euro da solo su una riga. */
+.data-bubble b { font-family: var(--font-display); font-size: clamp(.95rem, 1.8vw, 1.4rem); letter-spacing: -.035em; line-height: 1; white-space: nowrap; }
+.data-bubble span { max-width: calc(var(--size) - 26px); margin-top: 6px; font-size: .74rem; font-weight: 700; line-height: 1.15; }
 .stack-board { width: min(100%, 980px); }
 .stack-total { margin-bottom: 15px; display: flex; align-items: baseline; justify-content: space-between; gap: 15px; }
 .stack-total b { font-family: var(--font-display); font-size: clamp(2rem, 5vw, 4.5rem); letter-spacing: -.06em; line-height: 1; }
@@ -803,6 +811,10 @@ dialog h3 { margin-top: 30px; font-family: var(--font-display); }
   .sankey-toolbar { padding: 10px 14px; flex-wrap: wrap; gap: 8px 14px; }
   .sankey-toolbar .sankey-toolbar-actions { flex-wrap: wrap; }
   .sankey-hint { display: none; }
+  /* Il suggerimento torna quando il diagramma è davvero in pagina (flusso completo aperto). */
+  .sankey-shell.show-full-flow .sankey-hint { display: inline; }
+  /* I due comandi della scheda del conto arrivano al bersaglio da 44px. */
+  .sankey-year { min-height: 44px; padding: 6px 12px; }
   .sankey-scroll { padding: 10px 8px 0; }
   .account-kpis { grid-template-columns: 1fr; }
   .account-kpi { min-height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
@@ -983,21 +995,27 @@ dialog h3 { margin-top: 30px; font-family: var(--font-display); }
   .account-ledger button { width: 100%; min-height: 48px; border: 0; padding: 8px 0; background: transparent; color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
   [data-ledger-row] > span:first-child { display: flex; justify-content: space-between; gap: 10px; font-size: .88rem; }
   [data-ledger-row] b { flex-shrink: 0; font-size: .82rem; }
-  [data-ledger-bar] { display: block; width: 100%; height: 6px; margin-top: 5px; pointer-events: none; }
+  /* Home, elenco del conto su telefono: una tinta sola per le barre (il verde del sito),
+     rossa per la parte non coperta. La traccia deve staccare dalla card #f1f5eb. */
+  .account-ledger-lead { margin: 0 0 14px; font-size: .92rem; }
+  .account-ledger-base { margin: 0 0 10px; color: var(--muted); font-size: .76rem; }
+  /* Niente vaschetta di sfondo: nessun grigio arriva a 3:1 sia sulla card sia sul rosso,
+     e il 100% ora è scritto (quota accanto all'importo, base dichiarata sopra l'elenco). */
+  .account-ledger-bar { display: block; width: 100%; height: 8px; margin-top: 6px; pointer-events: none; }
+  .account-ledger-bar i { display: block; min-width: 3px; height: 100%; border-radius: inherit; background: var(--green); }
+  .account-ledger-bar.uncovered i { background: var(--italy-red); }
+  .account-ledger-bar.surplus i { background: #4d7a2a; }
   .account-ledger i { font-style: normal; color: var(--green); }
-  .account-ledger-balance { margin-top: 12px; border-top: 1px solid var(--line); }
-  .account-ledger-balance button { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .account-ledger-balance { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
   .account-ledger-balance p { margin: 0; color: var(--muted); font-size: .8rem; }
   .account-ledger button:focus-visible, .account-flow-toggle:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
   #sankey-detail { scroll-margin-top: 80px; }
 }
 
 @media (max-width: 760px) {
-  .account-ledger [data-ledger-row], .account-ledger [data-ledger-balance] { padding: 10px; margin: 6px 0; border: 1px solid #b8c8b9; border-radius: 10px; background: #f1f5eb; }
-  .account-ledger [data-ledger-row]:active, .account-ledger [data-ledger-balance]:active { background: #dfeacf; }
+  .account-ledger [data-ledger-row] { padding: 10px; margin: 6px 0; border: 1px solid #b8c8b9; border-radius: 10px; background: #f1f5eb; }
+  .account-ledger [data-ledger-row]:active { background: #dfeacf; }
   .account-ledger-action { display: block; width: fit-content; margin: 7px 0 0 auto; color: var(--green); font-size: .82rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
-  .account-ledger-balance button { flex-wrap: wrap; }
-  .account-ledger-balance .account-ledger-action { flex-basis: 100%; text-align: right; }
 }
 
 /* Pagina Redditi: distribuzione per età e confronto personale (fonte MEF, Dipartimento delle Finanze). */
@@ -1229,3 +1247,35 @@ dialog h3 { margin-top: 30px; font-family: var(--font-display); }
   .related-questions .next-grid { grid-template-columns: 1fr; gap: 10px; }
   .related-questions .next-grid a { padding: 16px 18px; }
 }
+
+/* Home (index.html): correzioni della critica di design sulla scheda del conto,
+   sul pannello storico e sulla scheda delle bolle. */
+/* I quattro menu a tendina della home azzeravano l'anello di messa a fuoco con
+   outline: 0 senza rimetterlo: da tastiera si perdeva il segnaposto sui comandi
+   che pilotano tutta la pagina. Stessa forma usata da .come-va-select. */
+.sankey-year:focus-within, .history-copy label:focus-within, #home-anomalies-controls label:focus-within { outline: 3px solid var(--green); outline-offset: 2px; }
+/* La frase di lettura del grafico storico era solo per i lettori di schermo: senza
+   toccare il grafico nessun valore era leggibile in nessun altro modo. */
+.history-summary-note { margin: 10px 0 0; color: rgba(255,255,255,.72); font-size: .78rem; }
+/* I due confronti sotto il grafico sono calcoli del portale, non righe della fonte. */
+.history-comparison-note { grid-column: 1 / -1; margin: 0; color: rgba(255,255,255,.58); font-size: .7rem; }
+@media (max-width: 760px) {
+  /* Il testo di confine della scheda delle bolle è il punto in cui il portale dichiara
+     i limiti del proprio calcolo: a 10,9px sul telefono non lo legge nessuno. */
+  #home-anomalies-playground .playground-foot { font-size: .78rem; }
+}
+
+/* Home: elenco delle fonti della scheda del conto, richiudibile. */
+.account-sources summary { min-height: 44px; display: flex; align-items: center; justify-content: flex-end; color: var(--green); font-weight: 800; cursor: pointer; }
+.account-sources summary:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+.account-sources ul { margin: 4px 0 0; padding: 0; display: grid; gap: 12px; justify-items: end; list-style: none; }
+.account-source-note .account-sources a { display: inline; text-align: right; }
+.account-sources small { display: block; color: var(--muted); font-size: .7rem; text-align: right; }
+@media (max-width: 760px) {
+  .account-sources summary { justify-content: flex-start; }
+  .account-sources ul { justify-items: start; }
+  .account-sources small { text-align: left; }
+}
+
+/* Home: il diagramma di flusso è raggiungibile con Tab, frecce per scorrere le voci. */
+#account-sankey:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
