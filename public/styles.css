@@ -1229,3 +1229,32 @@ dialog h3 { margin-top: 30px; font-family: var(--font-display); }
   .related-questions .next-grid { grid-template-columns: 1fr; gap: 10px; }
   .related-questions .next-grid a { padding: 16px 18px; }
 }
+
+/* Pagina "Previsto e speso" (#voce-per-voce): il percorso a caselle e le tre cifre sotto.
+   Le regole restano circoscritte a questa pagina perché .flow-step e .playground-readout
+   servono anche alla home e alle altre schede. */
+/* Le frecce fra le caselle sono cromatura, non un dato: nel rosso Italia (che altrove nel
+   sito significa "valore negativo") facevano leggere una perdita a ogni passaggio, anche
+   dove il passaggio è un aumento (variazioni +25,8 mld, accertato sopra il previsto). */
+#voce-per-voce .flow-step:not(:last-child)::after { color: var(--muted); font-weight: 700; }
+/* L'unica casella ingrandita e inclinata era quella con il valore più piccolo della serie:
+   la dimensione diceva il contrario del numero. Il fondo pieno basta a indicarla. */
+#voce-per-voce .flow-step.accent { transform: none; }
+/* Il titolo di pagina è l'h1, quindi la domanda della sottosezione scende di un gradino:
+   fuori dalla regola condivisa .explorer-intro h3, e più piccola del titolo di pagina, che
+   a 1280px cadeva sullo stesso valore centrale (5vw) e sembrava di pari grado. */
+#voce-per-voce .explorer-intro h2 { margin: 0; font-family: var(--font-display); font-size: clamp(2.1rem, 4.2vw, 3.8rem); letter-spacing: -.06em; line-height: .98; }
+@media (max-width: 760px) {
+  /* Il titolo di pagina passa da h2 a h1 e tiene il corpo che aveva: la regola condivisa
+     che rimpicciolisce le intestazioni sul telefono nomina solo gli h2. */
+  #tre-numeri .section-heading h1 { font-size: 2.25rem; }
+}
+@media (min-width: 761px) {
+  /* Le tre cifre si leggono in orizzontale: allineate in alto, con la nota appesa in basso,
+     restano sulla stessa linea di base anche quando una nota va a capo su due righe. */
+  #voce-per-voce .playground-readout > div { justify-content: flex-start; }
+  #voce-per-voce .playground-readout small { margin-top: auto; }
+  /* Quattro caselle alte circa 130px dentro un palco da 430px lasciavano trecento pixel di
+     sfondo vuoto e spingevano la frase di lettura sotto la piega. */
+  #voce-per-voce .playground-stage { min-height: 300px; }
+}

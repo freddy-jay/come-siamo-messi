@@ -2323,29 +2323,57 @@ function renderExecutionSummary() {
   const revenue = state.analyses.revenueCollection.find(row => row.year === spending.year) ?? state.analyses.revenueCollection.at(-1);
   const out = executionTotals(spending, true);
   const inc = executionTotals(revenue, false);
+  // La terza tessera porta il pagato di sola competenza, cioè la stessa base su cui è calcolato
+  // "rimasto sulla carta": con il pagato comprensivo di arretrati la sottrazione che il lettore
+  // fa a mente non tornava (941,6 meno 884,3 fa 57,3, ma la riga sotto dichiarava 97,6). Gli
+  // arretrati e il totale di cassa restano, dichiarati, nel sottotitolo della tessera.
   const paid = out.paidCompetence + out.paidResiduals;
   const unspent = out.definitive - out.paidCompetence;
   const unspentShare = out.definitive ? unspent / out.definitive * 100 : null;
   const uncollected = inc.assessed - inc.collected;
+  const uncollectedShare = inc.assessed ? uncollected / inc.assessed * 100 : null;
+  const shortfall = inc.definitive - inc.collected;
   const card = (kicker, cells, note) => `<article class="execution-card"><p class="analysis-number">${kicker}</p><div class="execution-grid">${cells.map(([label, value, small]) => `<div><span>${label}</span><b>${escapeHtml(value)}</b><small>${small}</small></div>`).join("")}</div><p>${note}</p></article>`;
+  const spendingNote = (unspentShare === null ? "" : t`Rimasto sulla carta: ${formatBillions(unspent)}, cioè ${decimalFormatter.format(unspentShare)} euro ogni 100 autorizzati non sono stati pagati nell’anno. `)
+    + t`Somme e scarti sono calcoli del portale.`;
+  // Le entrate usano la stessa terna della spesa (legge di bilancio, autorizzato, incassato).
+  // Con l'accertato al centro la sequenza a schermo era 728,8 poi 783,2 poi 728,4: primo e
+  // ultimo numero quasi uguali, e il lettore ne ricavava che lo Stato ha incassato esattamente
+  // quanto previsto. Accertato e versato stanno nella riga di lettura, dove c'è spazio per
+  // spiegarli invece di infilarli nel testo piccolo di una casella.
+  const revenueNote = t`Accertato, cioè il diritto a incassare maturato nell’anno: ${formatBillions(inc.assessed)}. `
+    + (uncollectedShare === null ? "" : t`Di questi, ${decimalFormatter.format(uncollectedShare)} euro ogni 100 non sono ancora entrati in cassa. `)
+    + (shortfall >= 0
+      ? t`La riscossione resta ${formatBillions(shortfall)} sotto quanto il bilancio prevedeva a fine anno. `
+      : t`La riscossione supera di ${formatBillions(-shortfall)} quanto il bilancio prevedeva a fine anno. `)
+    + t`Dei soldi riscossi, ${formatBillions(inc.paidToTreasury)} sono già arrivati in Tesoreria (il conto dello Stato in Banca d’Italia) e ${formatBillions(inc.awaitingTransfer)} sono ancora per strada. Somme e scarti sono calcoli del portale.`;
   elements.executionSummary.innerHTML = card(
     t`Spese finali · ${spending.year}`,
     [
       [t`Legge di bilancio`, formatBillions(out.initial), t`previsione iniziale, votata dal Parlamento`],
       [t`Autorizzato`, formatBillions(out.definitive), t`previsione definitiva, dopo le variazioni in corso d’anno`],
-      [t`Pagato`, formatBillions(paid), t`di cui ${formatBillions(out.paidResiduals)} per impegni di anni precedenti`]
+      [t`Pagato nell’anno`, formatBillions(out.paidCompetence), t`più ${formatBillions(out.paidResiduals)} di impegni di anni precedenti saldati adesso: ${formatBillions(paid)} in tutto`]
     ],
-    unspentShare === null ? "" : t`Rimasto sulla carta: ${formatBillions(unspent)}, cioè ${decimalFormatter.format(unspentShare)} euro ogni 100 autorizzati non sono stati pagati nell’anno.`
+    spendingNote
   ) + card(
     t`Entrate finali · ${revenue.year}`,
     [
-      [t`Legge di bilancio`, formatBillions(inc.initial), t`previsione iniziale`],
-      [t`Accertato`, formatBillions(inc.assessed), t`il diritto a incassare maturato nell’anno`],
-      [t`Riscosso`, formatBillions(inc.collected), t`incassato davvero; versato in Tesoreria ${formatBillions(inc.paidToTreasury)}`]
+      [t`Legge di bilancio`, formatBillions(inc.initial), t`previsione iniziale, votata dal Parlamento`],
+      [t`Autorizzato`, formatBillions(inc.definitive), t`previsione definitiva, dopo le variazioni in corso d’anno`],
+      [t`Riscosso`, formatBillions(inc.collected), t`incassato davvero nell’anno`]
     ],
-    t`Previsto a fine anno: ${formatBillions(inc.definitive)}. Accertato ma non ancora riscosso: ${formatBillions(uncollected)}.`
+    revenueNote
   );
-  elements.executionBoundary.textContent = t`Somme dei capitoli del rendiconto ${spending.year} pubblicato dal MEF; spese finali ed entrate finali come nel resto del sito (senza rimborso e accensione di prestiti). “Pagato” conta anche i residui, cioè impegni di anni precedenti saldati quest’anno: per questo può superare la spesa autorizzata dell’anno per una singola voce.`;
+  // Due schede, due pubblicazioni: chi vuole verificare i numeri delle entrate non deve
+  // finire sul rendiconto delle spese, quindi i link stanno tutti e due qui.
+  const publicationLink = (role, label) => {
+    const source = analysisSource(role);
+    return source ? ` · <a href="${escapeHtml(source.apiUrl)}" target="_blank" rel="noreferrer">${escapeHtml(label)}</a>` : "";
+  };
+  elements.executionBoundary.innerHTML = escapeHtml(t`Somme dei capitoli del rendiconto ${spending.year} pubblicato dal MEF; spese finali ed entrate finali come nel resto del sito (senza rimborso e accensione di prestiti). Le somme, gli scarti e le percentuali sono calcoli del portale, fatti sui valori pieni: una sottrazione fra i numeri arrotondati qui sopra può discostarsi di 0,1.`)
+    + " " + escapeHtml(t`Fonte: BDAP · Ragioneria Generale dello Stato`)
+    + publicationLink("budget-execution", t`apri la pubblicazione sulle spese ↗`)
+    + publicationLink("revenue-collection", t`apri la pubblicazione sulle entrate ↗`);
 }
 
 function renderBudgetExplorer() {
@@ -2359,6 +2387,15 @@ function renderBudgetExplorer() {
   const controls = controlSelect("mode", t`Ambito`, [{ value: "spesa", label: t`Spesa` }, { value: "entrate", label: t`Entrate` }], selection.mode)
     + controlSelect("year", t`Anno`, [...rows].reverse().map(item => item.year), row.year)
     + controlSelect("category", isSpesa ? t`Voce` : t`Entrata`, [{ value: "total", label: isSpesa ? t`Tutte le spese finali` : t`Tutte le entrate finali` }, ...categories.map(item => ({ value: item.code, label: budgetCategoryLabel(item, isSpesa) }))], selection.category);
+  // Le tessere sotto il percorso vanno lette anche da sole: sul telefono il menu che sceglie
+  // anno e voce è già fuori schermo quando si arriva ai numeri, quindi l'anno entra
+  // nell'etichetta e la voce nella nota della prima tessera.
+  const scopeItem = selection.category === "total" ? null : categories.find(item => item.code === selection.category);
+  const scopeLabel = scopeItem ? budgetCategoryLabel(scopeItem, isSpesa) : (isSpesa ? t`tutte le spese finali` : t`tutte le entrate finali`);
+  // Una differenza calcolata sui valori pieni e stampata arrotondata non coincide sempre con
+  // la sottrazione dei due numeri arrotondati a schermo: lo diciamo invece di far dubitare
+  // il lettore, e non ricalcoliamo lo scarto sugli arrotondati (falserebbe la cifra vera).
+  const roundingNote = t` Le differenze sono calcolate sui valori pieni: una sottrazione fra i numeri arrotondati a schermo può discostarsi di 0,1.`;
   if (isSpesa) {
     const realization = data.definitive ? data.paidCompetence / data.definitive * 100 : null;
     const unspent = data.definitive - data.paidCompetence;
@@ -2366,36 +2403,55 @@ function renderBudgetExplorer() {
       title: t`Lo Stato ha speso quanto aveva previsto?`,
       lead: t`Seguiamo i soldi dal piano di inizio anno fino ai pagamenti effettivi.`,
       controls,
+      // Ogni tappa porta una nota vera: il ripiego "passaggio successivo" descriveva la
+      // freccia e non la cifra sopra, e "dato osservato" sulla sola ultima casella faceva
+      // sembrare previsioni anche le altre.
       stage: flowMarkup([
-        { label: t`Previsione iniziale`, value: formatCompactMoney(data.initial) },
+        { label: t`Previsione iniziale`, value: formatCompactMoney(data.initial), note: t`votata dal Parlamento` },
         { label: t`Variazioni`, value: formatCompactMoney(data.variations, { signed: true }), note: data.variations >= 0 ? t`aggiunte durante l’anno` : t`riduzioni durante l’anno` },
-        { label: t`Previsione definitiva`, value: formatCompactMoney(data.definitive) },
-        { label: t`Pagato nell’anno`, value: formatCompactMoney(data.paidCompetence), accent: true }
+        { label: t`Previsione definitiva`, value: formatCompactMoney(data.definitive), note: t`dopo le variazioni in corso d’anno` },
+        { label: t`Pagato nell’anno`, value: formatCompactMoney(data.paidCompetence), note: t`uscito davvero dalle casse`, accent: true }
       ]),
-      readout: metric(t`Quota pagata`, Number.isFinite(realization) ? `${decimalFormatter.format(realization)}%` : t`n.d.`, t`sulla previsione definitiva`) + metric(t`Rimasto sulla carta`, formatCompactMoney(unspent, { signed: false }), t`previsto ma non pagato nell’anno`) + metric(t`Arretrati pagati`, formatCompactMoney(data.paidResiduals), t`impegni presi negli anni scorsi e saldati adesso: si sommano al pagato nell’anno, non lo sostituiscono`),
+      readout: metric(t`Quota pagata · ${row.year}`, Number.isFinite(realization) ? `${decimalFormatter.format(realization)}%` : t`n.d.`, t`pagato diviso previsione definitiva su ${scopeLabel}: calcolo del portale`) + metric(t`Rimasto sulla carta · ${row.year}`, formatCompactMoney(unspent, { signed: false }), t`previsione definitiva meno pagato nell’anno: calcolo del portale`) + metric(t`Arretrati pagati · ${row.year}`, formatCompactMoney(data.paidResiduals), t`impegni presi negli anni scorsi e saldati adesso: si sommano al pagato nell’anno, che con loro arriva a ${formatCompactMoney(data.paidCompetence + data.paidResiduals)}`),
       // La frase che il lettore cercherebbe da solo con una sottrazione: la facciamo noi.
       boundary: (unspent > 0 && data.definitive > 0
         ? t`Di ${formatCompactMoney(data.definitive)} previsti a fine anno ne sono stati pagati ${formatCompactMoney(data.paidCompetence)}: ${decimalFormatter.format(unspent / data.definitive * 100)} euro ogni 100 sono rimasti sulla carta. `
         : "")
         + t`Spendere meno del previsto non significa automaticamente risparmiare: può indicare efficienza, rinvio o mancata attuazione.`
-        + (selection.category === "total" ? t` “Tutte le spese finali” lascia fuori il rimborso dei prestiti in scadenza, che trovi come voce a sé: sono le stesse spese finali del resto del sito.` : ""),
-      source: sourceMarkup("budget-execution")
+        + (selection.category === "total" ? t` “Tutte le spese finali” lascia fuori il rimborso dei prestiti in scadenza, che trovi come voce a sé: sono le stesse spese finali del resto del sito.` : "")
+        + roundingNote,
+      source: sourceMarkup("budget-execution", t`Fonte: BDAP · Ragioneria Generale dello Stato; quota pagata e rimasto sulla carta sono calcoli del portale`)
     };
   }
+  const collectionShare = data.assessed ? data.collected / data.assessed * 100 : null;
+  const assessedGap = data.assessed - data.definitive;
   return {
     title: t`Lo Stato incassa ciò che accerta di dover incassare?`,
     lead: t`Accertato, riscosso, versato: quanto resta sulla carta a ogni passaggio.`,
     controls,
     stage: flowMarkup([
-      { label: t`Previsione definitiva`, value: formatCompactMoney(data.definitive) },
-      { label: t`Accertato`, value: formatCompactMoney(data.assessed) },
-      { label: t`Riscosso`, value: formatCompactMoney(data.collected) },
-      { label: t`Versato`, value: formatCompactMoney(data.paidToTreasury), accent: true }
+      { label: t`Previsione definitiva`, value: formatCompactMoney(data.definitive), note: t`quanto il bilancio prevedeva a fine anno` },
+      { label: t`Accertato`, value: formatCompactMoney(data.assessed), note: t`il diritto a incassare maturato nell’anno` },
+      { label: t`Riscosso`, value: formatCompactMoney(data.collected), note: t`incassato davvero nell’anno` },
+      { label: t`Versato`, value: formatCompactMoney(data.paidToTreasury), note: t`arrivato in Tesoreria`, accent: true }
     ]),
-    readout: metric(t`Accertato ma non riscosso`, formatCompactMoney(data.awaitingCollection), t`resta da riscuotere`) + metric(t`Riscosso ma non versato`, formatCompactMoney(data.awaitingTransfer), t`già incassato, non ancora in Tesoreria`) + metric(t`Riscosso / accertato`, data.assessed ? `${decimalFormatter.format(data.collected / data.assessed * 100)}%` : t`n.d.`, t`rapporto contabile`),
-    boundary: t`Le somme da riscuotere non coincidono con l’evasione: contano tempi, residui e regole di contabilizzazione.`
-      + (selection.category === "total" ? t` “Tutte le entrate finali” lascia fuori i nuovi prestiti accesi dallo Stato, che trovi come voce a sé: sono le stesse entrate finali del resto del sito.` : ""),
-    source: sourceMarkup("revenue-collection")
+    // Stesso ordine e stessa grammatica del ramo Spesa: il rapporto per primo, con un nome
+    // e non una formula, così cambiando Ambito il numero confrontabile resta al suo posto.
+    readout: metric(t`Quota riscossa · ${row.year}`, collectionShare === null ? t`n.d.` : `${decimalFormatter.format(collectionShare)}%`, t`riscosso diviso accertato su ${scopeLabel}: calcolo del portale`) + metric(t`Accertato ma non riscosso · ${row.year}`, formatCompactMoney(data.awaitingCollection), t`maturato nell’anno e non ancora entrato in cassa`) + metric(t`Riscosso ma non versato · ${row.year}`, formatCompactMoney(data.awaitingTransfer), t`già incassato, non ancora in Tesoreria (il conto dello Stato in Banca d’Italia)`),
+    boundary: (collectionShare === null
+      ? ""
+      : t`Di ${formatCompactMoney(data.assessed)} accertati ne sono stati riscossi ${formatCompactMoney(data.collected)}: ${decimalFormatter.format(100 - collectionShare)} euro ogni 100 non sono stati riscossi nell’anno. `)
+      // Il primo passaggio del percorso sale invece di scendere, e succede quasi ogni anno:
+      // se non lo diciamo la freccia fa credere che a ogni tappa si perda qualcosa.
+      + (data.definitive > 0 && assessedGap !== 0
+        ? (assessedGap > 0
+          ? t`L’accertato supera di ${formatCompactMoney(assessedGap)} la previsione definitiva: il diritto a incassare maturato nell’anno non è un tetto di bilancio, quindi il primo passaggio del percorso può salire. `
+          : t`L’accertato resta ${formatCompactMoney(-assessedGap)} sotto la previsione definitiva. `)
+        : "")
+      + t`Le somme da riscuotere non coincidono con l’evasione: contano tempi, residui e regole di contabilizzazione.`
+      + (selection.category === "total" ? t` “Tutte le entrate finali” lascia fuori i nuovi prestiti accesi dallo Stato, che trovi come voce a sé: sono le stesse entrate finali del resto del sito.` : "")
+      + roundingNote,
+    source: sourceMarkup("revenue-collection", t`Fonte: BDAP · Ragioneria Generale dello Stato; il riscosso è la somma di versato e rimasto da versare, e la quota riscossa è un calcolo del portale`)
   };
 }
 
