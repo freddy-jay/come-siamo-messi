@@ -10,6 +10,23 @@ import { analysisPlaygroundCtl, deepDiveQuestions, explorerQuestions, renderExpl
 import { openDataset, openFamily, readFilters, renderAtlas, renderCatalog, renderSummary } from "./app/catalog.ts";
 import { debtPlaygroundCtl, debtScenes, renderDebtExplorer, renderInterestMissionCard } from "./app/debt.ts";
 import { collectElements, elements } from "./app/dom.ts";
+import {
+  type SnapshotGuard,
+  isAnalysesSnapshot,
+  isAtlasSnapshot,
+  isCatalogSnapshot,
+  isComeVaSnapshot,
+  isDebtSnapshot,
+  isEuropeSnapshot,
+  isHouseholdsSnapshot,
+  isInflationSnapshot,
+  isPensionsSnapshot,
+  isStateAccountSnapshot,
+  isStateSpendingRegionsSnapshot,
+  isTerritorialAccountsSnapshot,
+  isWealthSnapshot
+} from "./types.ts";
+import { SnapshotError } from "./errors.ts";
 import { renderExecutionSummary } from "./app/execution.ts";
 import {
   closeAccountDetail,
@@ -286,15 +303,23 @@ function bindEvents() {
   }
 }
 
-async function fetchJson(path) {
+// Il confine dei dati: nessuno snapshot entra nel sito senza la sua guardia. La guardia
+// controlla le chiavi di primo livello (la validazione profonda l'ha gia' fatta lo script
+// di sync) e chi chiama riceve un valore gia' del tipo giusto, senza asserzioni.
+export async function fetchJson<T>(path: string, guard: SnapshotGuard<T>): Promise<T> {
   const response = await fetch(path, { cache: "no-store" });
-  if (!response.ok) throw new Error(`HTTP ${response.status} da ${path}`);
-  return response.json();
+  if (!response.ok) throw new SnapshotError(path, `HTTP ${response.status} da ${path}`);
+  const payload: unknown = await response.json();
+  if (!guard(payload)) throw new SnapshotError(path, `Struttura inattesa nello snapshot ${path}`);
+  return payload;
 }
 
 async function initializeHome() {
-  const analysesRequest = fetchJson("/data/analyses.json");
-  const [accounts, inflation] = await Promise.all([fetchJson("/data/state-account.json"), fetchJson("/data/inflation.json")]);
+  const analysesRequest = fetchJson("/data/analyses.json", isAnalysesSnapshot);
+  const [accounts, inflation] = await Promise.all([
+    fetchJson("/data/state-account.json", isStateAccountSnapshot),
+    fetchJson("/data/inflation.json", isInflationSnapshot)
+  ]);
   state.accounts = accounts;
   state.inflation = inflation;
   state.inflationIndex = inflation.index;
@@ -313,9 +338,9 @@ async function initializeHome() {
 
 async function initializeCatalog() {
   const [catalog, atlas] = await Promise.all([
-    fetchJson("/data/catalog.json"),
+    fetchJson("/data/catalog.json", isCatalogSnapshot),
     // L'atlante è testo scritto dal portale: in inglese c'è la copia tradotta atlas.en.json.
-    fetchJson(LANG === "en" ? "/data/atlas.en.json" : "/data/atlas.json")
+    fetchJson(LANG === "en" ? "/data/atlas.en.json" : "/data/atlas.json", isAtlasSnapshot)
   ]);
   state.catalog = catalog;
   state.atlas = atlas;
@@ -333,10 +358,10 @@ async function initializeCatalog() {
 
 async function initializeExecution() {
   const [accounts, inflation, households, analyses] = await Promise.all([
-    fetchJson("/data/state-account.json"),
-    fetchJson("/data/inflation.json"),
-    fetchJson("/data/households.json"),
-    fetchJson("/data/analyses.json")
+    fetchJson("/data/state-account.json", isStateAccountSnapshot),
+    fetchJson("/data/inflation.json", isInflationSnapshot),
+    fetchJson("/data/households.json", isHouseholdsSnapshot),
+    fetchJson("/data/analyses.json", isAnalysesSnapshot)
   ]);
   state.accounts = accounts;
   state.inflation = inflation;
@@ -352,11 +377,11 @@ async function initializeExecution() {
 }
 
 async function initializeAnalysis() {
-  const analysesRequest = fetchJson("/data/analyses.json");
+  const analysesRequest = fetchJson("/data/analyses.json", isAnalysesSnapshot);
   const [accounts, inflation, households] = await Promise.all([
-    fetchJson("/data/state-account.json"),
-    fetchJson("/data/inflation.json"),
-    fetchJson("/data/households.json")
+    fetchJson("/data/state-account.json", isStateAccountSnapshot),
+    fetchJson("/data/inflation.json", isInflationSnapshot),
+    fetchJson("/data/households.json", isHouseholdsSnapshot)
   ]);
   state.accounts = accounts;
   state.inflation = inflation;
@@ -377,9 +402,9 @@ async function initializeAnalysis() {
 
 async function initializePensions() {
   const [accounts, inflation, pensions] = await Promise.all([
-    fetchJson("/data/state-account.json"),
-    fetchJson("/data/inflation.json"),
-    fetchJson("/data/pensions.json")
+    fetchJson("/data/state-account.json", isStateAccountSnapshot),
+    fetchJson("/data/inflation.json", isInflationSnapshot),
+    fetchJson("/data/pensions.json", isPensionsSnapshot)
   ]);
   state.accounts = accounts;
   state.inflation = inflation;
@@ -398,9 +423,9 @@ async function initializePensions() {
 
 async function initializeDebt() {
   const [accounts, inflation, debt] = await Promise.all([
-    fetchJson("/data/state-account.json"),
-    fetchJson("/data/inflation.json"),
-    fetchJson("/data/debt.json")
+    fetchJson("/data/state-account.json", isStateAccountSnapshot),
+    fetchJson("/data/inflation.json", isInflationSnapshot),
+    fetchJson("/data/debt.json", isDebtSnapshot)
   ]);
   state.accounts = accounts;
   state.inflation = inflation;
@@ -418,17 +443,17 @@ async function initializeDebt() {
 }
 
 async function initializeTaxes() {
-  state.accounts = await fetchJson("/data/state-account.json");
+  state.accounts = await fetchJson("/data/state-account.json", isStateAccountSnapshot);
   bindEvents();
   renderTaxReceipt();
 }
 
 async function initializeWealth() {
   const [accounts, inflation, wealth, households] = await Promise.all([
-    fetchJson("/data/state-account.json"),
-    fetchJson("/data/inflation.json"),
-    fetchJson("/data/wealth.json"),
-    fetchJson("/data/households.json")
+    fetchJson("/data/state-account.json", isStateAccountSnapshot),
+    fetchJson("/data/inflation.json", isInflationSnapshot),
+    fetchJson("/data/wealth.json", isWealthSnapshot),
+    fetchJson("/data/households.json", isHouseholdsSnapshot)
   ]);
   state.accounts = accounts;
   state.inflation = inflation;
@@ -490,7 +515,7 @@ async function initializeEuropeComparison() {
   const root = document.querySelector("[data-europe]");
   if (!root) return;
   try {
-    const [snapshot, { mountEuropeComparison }] = await Promise.all([fetchJson("/data/europe.json"), import("./europe.ts")]);
+    const [snapshot, { mountEuropeComparison }] = await Promise.all([fetchJson("/data/europe.json", isEuropeSnapshot), import("./europe.ts")]);
     mountEuropeComparison(root, snapshot, { t, locale: LOCALE_TAG });
   } catch (error) {
     console.error(error);
@@ -510,12 +535,12 @@ async function initializeRegions() {
     // L'indice ISTAT serve solo per dire di quanto sono saliti i prezzi nel periodo del
     // grafico: i valori restano quelli pubblicati, non li rivalutiamo.
     const [accounts, stateSpending, inflation, { mountRegionsExplorer }] = await Promise.all([
-      fetchJson("/data/territorial-accounts.json"),
-      fetchJson("/data/state-spending-regions.json").catch(error => {
+      fetchJson("/data/territorial-accounts.json", isTerritorialAccountsSnapshot),
+      fetchJson("/data/state-spending-regions.json", isStateSpendingRegionsSnapshot).catch(error => {
         console.error(error);
         return null;
       }),
-      fetchJson("/data/inflation.json").catch(error => {
+      fetchJson("/data/inflation.json", isInflationSnapshot).catch(error => {
         console.error(error);
         return null;
       }),
@@ -537,7 +562,7 @@ async function initializeComeVa() {
   const root = document.querySelector("[data-come-va]");
   if (!root) return;
   try {
-    const [snapshot, { mountComeVa }] = await Promise.all([fetchJson("/data/come-va.json"), import("./come-va.ts")]);
+    const [snapshot, { mountComeVa }] = await Promise.all([fetchJson("/data/come-va.json", isComeVaSnapshot), import("./come-va.ts")]);
     mountComeVa(root, snapshot, { t, locale: LOCALE_TAG });
   } catch (error) {
     console.error(error);

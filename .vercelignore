@@ -39,6 +39,9 @@
 !/public/app/tax-receipt.js
 !/public/app/wealth.js
 !/public/app.js
+!/public/context.js
+!/public/errors.js
+!/public/types.js
 !/public/catalogo.html
 !/public/data/analyses.json
 !/public/data/atlas.en.json
