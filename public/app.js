@@ -6,6 +6,10 @@ const LANG = document.documentElement.lang === "en" ? "en" : "it";
 const LOCALE_TAG = LANG === "en" ? "en-GB" : "it-IT";
 const TRANSLATIONS = LANG === "en" ? (await import(`/i18n/en.js${new URL(import.meta.url).search}`)).EN : {};
 
+// I colori dei grafici stanno nel blocco :root di styles.css e li legge theme.js: qui dentro non
+// si scrive nessun esadecimale, cosi' pagina e grafico non possono piu' scivolare l'uno dall'altro.
+const { THEME } = await import(`./theme.js${new URL(import.meta.url).search}`);
+
 // t`Altre ${n} pubblicazioni` → chiave "Altre {0} pubblicazioni", tradotta con i
 // valori rimessi al loro posto (anche in ordine diverso, se l'inglese lo richiede).
 function t(strings, ...values) {
@@ -646,16 +650,11 @@ function shortLabel(rawValue, maximum = 31) {
 const compactSankeyQuery = window.matchMedia("(max-width: 760px)");
 
 function expandedSankeyItems(items, selected, side) {
-  // Quattro gradini per famiglia, tutti sopra 3:1 sul fondo carta (#fffef9): la scala
-  // lunga arrivava a toni quasi bianchi (#d2e4dd, 1,3:1) proprio sulle voci più piccole,
-  // che il pavimento del layout disegna già larghe. Il colore non porta informazione,
-  // l'identità della voce sta nell'etichetta accanto al nodo, quindi i toni si riciclano.
-  const palettes = {
-    taxRevenue: ["#1e6748", "#347b5c", "#4e8e70", "#5d9a7d"],
-    otherRevenue: ["#2f6b58", "#3f7c67", "#5c8f7c", "#6b9c8a"],
-    currentSpending: ["#1e6748", "#397b5d", "#4a876a", "#5b9275"],
-    capitalSpending: ["#2d666d", "#3a747b", "#487f86", "#5d999f"]
-  };
+  // Quattro gradini per famiglia, tutti sopra 3:1 sul fondo var(--card): la scala lunga
+  // arrivava a toni quasi bianchi (1,3:1) proprio sulle voci più piccole, che il pavimento del
+  // layout disegna già larghe. Il colore non porta informazione, l'identità della voce sta
+  // nell'etichetta accanto al nodo, quindi i toni si riciclano. Le tinte stanno in :root.
+  const palettes = THEME.sankey.ramp;
   return items.flatMap(item => {
     if (item.id !== state.accountDetail || !selected.details?.[item.id]) return item;
     return compactBreakdown(netGroupItems(selected.details[item.id])).flatMap((detail, index) => {
@@ -769,14 +768,14 @@ function renderSankey() {
   const surplus = Math.max(0, values.netBalance);
   const total = Math.max(values.finalRevenue, values.finalSpending);
   const sourceItems = expandedSankeyItems([
-    { id: "taxRevenue", label: t`Entrate tributarie`, value: values.taxRevenue, color: "#287354" },
-    { id: "otherRevenue", label: t`Altre entrate`, value: values.nonTaxRevenue + values.assetSaleRevenue, color: "#7eaa91" },
-    ...(financingGap ? [{ id: "financingGap", label: t`Da finanziare`, value: financingGap, color: "#b64b3e" }] : [])
+    { id: "taxRevenue", label: t`Entrate tributarie`, value: values.taxRevenue, color: THEME.sankey.node.taxRevenue },
+    { id: "otherRevenue", label: t`Altre entrate`, value: values.nonTaxRevenue + values.assetSaleRevenue, color: THEME.sankey.node.otherRevenue },
+    ...(financingGap ? [{ id: "financingGap", label: t`Da finanziare`, value: financingGap, color: THEME.italyRed }] : [])
   ], selected, "source");
   const destinationItems = expandedSankeyItems([
-    { id: "currentSpending", label: t`Spesa corrente`, value: values.currentSpending, color: "#397b5d" },
-    { id: "capitalSpending", label: t`Spesa in conto capitale`, value: values.capitalSpending, color: "#8bb8bd" },
-    ...(surplus ? [{ id: "surplus", label: t`Avanzo`, value: surplus, color: "#9ebc66" }] : [])
+    { id: "currentSpending", label: t`Spesa corrente`, value: values.currentSpending, color: THEME.sankey.node.currentSpending },
+    { id: "capitalSpending", label: t`Spesa in conto capitale`, value: values.capitalSpending, color: THEME.sankey.node.capitalSpending },
+    ...(surplus ? [{ id: "surplus", label: t`Avanzo`, value: surplus, color: THEME.sankey.node.surplus }] : [])
   ], selected, "destination");
   const maximumItems = Math.max(sourceItems.length, destinationItems.length);
   const compact = compactSankeyQuery.matches;
@@ -800,32 +799,32 @@ function renderSankey() {
     position: side === "source" ? "left" : "right",
     fontSize: compact ? 10 : 12,
     fontWeight: 700,
-    color: "#17251e",
+    color: THEME.ink,
     lineHeight: compact ? 13 : 16,
     width: compact ? 88 : 175,
     overflow: "truncate",
     formatter: params => `${params.data._meta.label}\n{value|${formatBillions(params.data._meta.value)}}`,
-    rich: { value: { color: "#66736c", fontSize: compact ? 9 : 11, fontWeight: 600 } }
+    rich: { value: { color: THEME.sankey.note, fontSize: compact ? 9 : 11, fontWeight: 600 } }
   });
   const selectedBorder = item => item.leafCode && item.leafCode === state.accountLeaf
-    ? { borderColor: "#b64b3e", borderWidth: 2 }
+    ? { borderColor: THEME.italyRed, borderWidth: 2 }
     : {};
   const nodes = [
     ...sourceItems.map((item, position) => ({ name: `s${position}`, itemStyle: { color: item.color, ...selectedBorder(item) }, label: nodeLabel("source"), _meta: item })),
     {
       name: "centro",
-      itemStyle: { color: "#0b3524" },
+      itemStyle: { color: THEME.greenDark },
       label: {
         // Il nodo centrale è largo pochi pixel: la scritta sta in una scatola verde tutta sua,
         // così resta leggibile anche sopra i flussi chiari.
-        position: "inside", color: "#ffffff", fontWeight: 800,
+        position: "inside", color: THEME.white, fontWeight: 800,
         fontSize: compact ? 11 : 15, lineHeight: compact ? 14 : 20,
-        backgroundColor: "#0b3524", padding: compact ? [6, 8] : [10, 14], borderRadius: 12,
+        backgroundColor: THEME.greenDark, padding: compact ? [6, 8] : [10, 14], borderRadius: 12,
         // Il numero al centro è il massimo fra entrate previste e spese autorizzate, cioè
         // tutto quello che attraversa il conto: ripetere qui il nome del grafico lo faceva
         // sembrare un terzo totale, uguale alla tessera "Spese autorizzate" ma con altro nome.
         formatter: () => `${t`Quanto passa\ndal conto`}\n{value|${formatBillions(total)}}`,
-        rich: { value: { color: "#c9f06a", fontSize: compact ? 9 : 12, fontWeight: 800 } }
+        rich: { value: { color: THEME.lime, fontSize: compact ? 9 : 12, fontWeight: 800 } }
       },
       _meta: { id: "total", label: t`Conto dello Stato`, fullLabel: t`Conto dello Stato`, value: total }
     },
@@ -839,9 +838,9 @@ function renderSankey() {
     type: "text",
     top: 2,
     ...(align === "left" ? { left: 4 } : align === "right" ? { right: 4 } : { left: "center" }),
-    // #829087 a 8-10px dava 3,3:1 sul fondo carta: sono i testi che spiegano la
-    // grammatica del disegno, quindi passano al grigio verde dei testi secondari.
-    style: { text, fill: "#5f6c65", fontSize: compact ? 10 : 11, fontWeight: 800 },
+    // Il grigio piu' chiaro di prima, a 8-10px, dava 3,3:1 sul fondo carta: sono i testi che
+    // spiegano la grammatica del disegno, quindi passano al grigio verde dei testi secondari.
+    style: { text, fill: THEME.muted, fontSize: compact ? 10 : 11, fontWeight: 800 },
     silent: true
   });
   chart.setOption({
@@ -854,7 +853,7 @@ function renderSankey() {
       : [columnTitle(t`ENTRATE PREVISTE`, "left"), columnTitle(t`CONTO DELLO STATO`, "center"), columnTitle(t`SPESE AUTORIZZATE`, "right")],
     tooltip: {
       trigger: "item", confine: true,
-      backgroundColor: "#0b3524", borderWidth: 0, textStyle: { color: "#ffffff", fontSize: 12 },
+      backgroundColor: THEME.greenDark, borderWidth: 0, textStyle: { color: THEME.white, fontSize: 12 },
       formatter: params => {
         const meta = params.data?._meta;
         return meta ? `${escapeLabel(meta.fullLabel ?? meta.label)}: ${formatBillions(meta.value)}` : "";
@@ -1795,8 +1794,8 @@ function renderEchartsTimeLine(container, points, selectedYear, options) {
   // Su fondi scuri (pannello storico, scheda interessi) la palette si inverte:
   // linea lime, testi bianchi attenuati, punto selezionato bianco.
   const palette = dark
-    ? { line: "#c9f06a", area: "rgba(201,240,106,.12)", axis: "rgba(255,255,255,.55)", axisLine: "rgba(255,255,255,.3)", grid: "rgba(255,255,255,.13)", selected: { color: "#ffffff", borderColor: "#b64b3e", borderWidth: 2 } }
-    : { line: "#164f36", area: "rgba(22,79,54,.11)", axis: "#77847c", axisLine: "#cbd4ca", grid: "rgba(23,37,30,.09)", selected: { color: "#b64b3e", borderColor: "#ffffff", borderWidth: 2 } };
+    ? { line: THEME.lime, area: THEME.limeArea, axis: THEME.onDarkAxis, axisLine: THEME.onDarkAxisLine, grid: THEME.onDarkGrid, selected: { color: THEME.white, borderColor: THEME.italyRed, borderWidth: 2 } }
+    : { line: THEME.green, area: THEME.greenArea, axis: THEME.axisText, axisLine: THEME.hairline, grid: THEME.grid, selected: { color: THEME.italyRed, borderColor: THEME.white, borderWidth: 2 } };
   const chart = window.echarts.getInstanceByDom(container) ?? window.echarts.init(container, null, { renderer: "svg" });
   const years = points.map(item => item.year);
   // Interruzioni di serie (cambi di definizione, inizio delle previsioni): una linea
@@ -1819,17 +1818,17 @@ function renderEchartsTimeLine(container, points, selectedYear, options) {
   const markAreas = () => {
     const ranges = [];
     if (firstProjected >= 0) ranges.push([
-      { name: t`Previsione`, xAxis: Math.max(firstProjected - 1, 0), itemStyle: { color: "rgba(239,119,84,.09)" } },
+      { name: t`Previsione`, xAxis: Math.max(firstProjected - 1, 0), itemStyle: { color: THEME.forecastBand } },
       { xAxis: points.length - 1 }
     ]);
     const compare = container._compare;
     if (compare) ranges.push([
-      { xAxis: Math.min(compare.from, compare.to), itemStyle: { color: dark ? "rgba(201,240,106,.14)" : "rgba(22,79,54,.1)" } },
+      { xAxis: Math.min(compare.from, compare.to), itemStyle: { color: dark ? THEME.compareBandDark : THEME.compareBand } },
       { xAxis: Math.max(compare.from, compare.to) }
     ]);
     return ranges.length ? {
       silent: true,
-      label: { show: true, position: "insideTop", color: dark ? "rgba(255,255,255,.75)" : "#b05c3f", fontSize: 11, fontWeight: 700 },
+      label: { show: true, position: "insideTop", color: dark ? THEME.onDarkLabel : THEME.forecastLabel, fontSize: 11, fontWeight: 700 },
       data: ranges
     } : undefined;
   };
@@ -1839,15 +1838,15 @@ function renderEchartsTimeLine(container, points, selectedYear, options) {
     tooltip: {
       trigger: "axis",
       triggerOn: "mousemove|click",
-      axisPointer: { type: "line", lineStyle: { color: "#b64b3e", width: 1 } },
+      axisPointer: { type: "line", lineStyle: { color: THEME.italyRed, width: 1 } },
       formatter: params => {
         const point = points[params[0].dataIndex];
         if (!point || !Number.isFinite(point.value)) return t`${params[0].axisValue}: dato non disponibile`;
         return `${params[0].axisValue}: ${formatValue(point.value)}${point.projected ? `<br>${t`previsione, non dato osservato`}` : ""}${point.flag ? `<br>${breakLabel}` : ""}`;
       },
-      backgroundColor: "#0b3524",
+      backgroundColor: THEME.greenDark,
       borderWidth: 0,
-      textStyle: { color: "#ffffff", fontSize: 12 }
+      textStyle: { color: THEME.white, fontSize: 12 }
     },
     xAxis: {
       type: "category", data: years, boundaryGap: false,
@@ -1868,13 +1867,13 @@ function renderEchartsTimeLine(container, points, selectedYear, options) {
       data: points.map(item => ({
         value: Number.isFinite(item.value) ? item.value : null,
         symbolSize: item.year === selectedYear ? 11 : 6,
-        itemStyle: item.year === selectedYear ? palette.selected : { color: item.projected ? "#ef7754" : palette.line }
+        itemStyle: item.year === selectedYear ? palette.selected : { color: item.projected ? THEME.orange : palette.line }
       })),
       lineStyle: { color: palette.line, width: 2.5 },
       areaStyle: zeroBased ? { color: palette.area } : undefined,
       markLine: breakLines.length ? {
         silent: true, symbol: "none",
-        lineStyle: { color: "#ef7754", type: "dashed", width: 1.5, opacity: .6 },
+        lineStyle: { color: THEME.orange, type: "dashed", width: 1.5, opacity: .6 },
         data: breakLines
       } : undefined,
       markArea: markAreas()
@@ -2411,7 +2410,7 @@ function flowMarkup(steps) {
 // Barra unica a tasselli in ECharts (imposte, blocchi di spesa, costi sanità): ogni
 // tassello è cliccabile con tooltip; la legenda sotto resta in HTML e continua a passare
 // dal click del factory (data-stage-key), così tutte le voci hanno un bersaglio comodo.
-const STACK_COLORS = ["#164f36", "#558c78", "#b9dfe4"];
+const STACK_COLORS = [THEME.green, THEME.greenMid, THEME.blue];
 
 function stackedBarStage(items, total, selected, key = "focus") {
   return `<div class="stack-board"><div class="stack-total"><b>${escapeHtml(formatCompactMoney(total))}</b><span>${t`tocca un colore per aprirlo`}</span></div><div class="stage-echart stack-echart" role="img" aria-label="${t`Composizione per voce`}"></div><div class="stack-legend">${items.map(item => `<button type="button" class="${item.key === selected ? "selected" : ""}" data-stage-key="${key}" data-stage-value="${escapeHtml(item.key)}">${escapeLabel(item.short ?? item.label)}</button>`).join("")}</div></div>`;
@@ -2433,7 +2432,7 @@ function mountStackedBar(stage, items, selectedKey, onSelectKey) {
     tooltip: {
       trigger: "item", confine: true,
       formatter: params => { const item = items[params.seriesIndex]; return `${escapeLabel(item.short ?? item.label)}: ${formatCompactMoney(item.value)} · ${decimalFormatter.format(item.value / total * 100)}%`; },
-      backgroundColor: "#0b3524", borderWidth: 0, textStyle: { color: "#ffffff", fontSize: 12 }
+      backgroundColor: THEME.greenDark, borderWidth: 0, textStyle: { color: THEME.white, fontSize: 12 }
     },
     series: items.map((item, index) => {
       const share = item.value / total;
@@ -2443,13 +2442,13 @@ function mountStackedBar(stage, items, selectedKey, onSelectKey) {
         data: [item.value],
         itemStyle: {
           color: STACK_COLORS[index % STACK_COLORS.length],
-          borderColor: item.key === selectedKey ? "#ffffff" : "rgba(255,255,255,.4)",
+          borderColor: item.key === selectedKey ? THEME.white : THEME.onDarkBorder,
           borderWidth: item.key === selectedKey ? 3 : 1,
           borderRadius: items.length === 1 ? 18 : index === 0 ? [18, 0, 0, 18] : index === items.length - 1 ? [0, 18, 18, 0] : 0
         },
         label: {
           show: !narrow && share >= 0.16,
-          color: index % STACK_COLORS.length === 2 ? "#17251e" : "#ffffff",
+          color: index % STACK_COLORS.length === 2 ? THEME.ink : THEME.white,
           fontSize: 11, fontWeight: 700,
           overflow: "truncate", width: 150,
           formatter: () => item.short ?? item.label
@@ -2504,7 +2503,7 @@ function mountCategoryBars(stage, items, selectedKey, onSelectKey) {
       type: "category", inverse: true, triggerEvent: true,
       data: items.map(item => item.short ?? item.label),
       axisLine: { show: false }, axisTick: { show: false },
-      axisLabel: { color: "#17251e", fontWeight: 700, fontSize: 12 }
+      axisLabel: { color: THEME.ink, fontWeight: 700, fontSize: 12 }
     },
     tooltip: { show: false },
     series: [{
@@ -2512,7 +2511,7 @@ function mountCategoryBars(stage, items, selectedKey, onSelectKey) {
       barWidth: 24,
       cursor: "pointer",
       showBackground: true,
-      backgroundStyle: { color: "rgba(23,37,30,.06)", borderRadius: 999 },
+      backgroundStyle: { color: THEME.trackFill, borderRadius: 999 },
       data: items.map(item => {
         // L'etichetta sta fuori a destra, tranne sulle barre che occupano quasi tutta la
         // traccia, dove fuori non ci starebbe. Il confronto e' sul totale, cioe' sul fondo
@@ -2522,8 +2521,8 @@ function mountCategoryBars(stage, items, selectedKey, onSelectKey) {
         const inside = item.value / total > 0.72;
         return {
           value: item.value,
-          itemStyle: { color: item.key === selectedKey ? "#b64b3e" : "#164f36", borderRadius: 999 },
-          label: { position: inside ? "insideRight" : "right", color: inside ? "#ffffff" : "#17251e", distance: inside ? 10 : 5 }
+          itemStyle: { color: item.key === selectedKey ? THEME.italyRed : THEME.green, borderRadius: 999 },
+          label: { position: inside ? "insideRight" : "right", color: inside ? THEME.white : THEME.ink, distance: inside ? 10 : 5 }
         };
       }),
       label: {
@@ -2537,7 +2536,7 @@ function mountCategoryBars(stage, items, selectedKey, onSelectKey) {
       // Zona di tocco invisibile larga quanto tutta la riga: una barra dell'1,8%
       // sarebbe altrimenti quasi impossibile da centrare col dito.
       type: "bar", barWidth: 24, barGap: "-100%", z: 10, cursor: "pointer",
-      itemStyle: { color: "rgba(0,0,0,0)" },
+      itemStyle: { color: "transparent" },
       label: { show: false },
       data: items.map(() => total)
     }]

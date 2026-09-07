@@ -1,5 +1,7 @@
-// Il modello puro sta in europe-model.js; la versione (?v=) è quella con cui è stato caricato questo file.
-const { COUNTRIES, AGGREGATES, FUNCTIONS, observation, availableYears, historyYears, ranking, featuredCountries, ITALY_COLOR, AGGREGATE_COLOR, COUNTRY_PALETTE, assignCountryColors } = await import(`./europe-model.js${new URL(import.meta.url).search}`);
+// Il modello puro sta in europe-model.js, i colori in theme.js (letti dal :root di styles.css);
+// la versione (?v=) è quella con cui è stato caricato questo file.
+const { COUNTRIES, AGGREGATES, FUNCTIONS, observation, availableYears, historyYears, ranking, featuredCountries, assignCountryColors } = await import(`./europe-model.js${new URL(import.meta.url).search}`);
+const { THEME } = await import(`./theme.js${new URL(import.meta.url).search}`);
 
 const escape = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
 
@@ -13,12 +15,13 @@ export function mountEuropeComparison(root, snapshot, { t, locale }) {
     GF04: t`Affari economici`, GF05: t`Protezione dell’ambiente`, GF06: t`Abitazioni e servizi collettivi`, GF07: t`Sanità`,
     GF08: t`Cultura, ricreazione e religione`, GF09: t`Istruzione`, GF10: t`Protezione sociale`
   };
-  // Colori e regola di assegnazione stanno in europe-model.js, condivisi con le pagine "Come va
+  // I colori stanno in theme.js e la regola di assegnazione in europe-model.js, condivisi con le
+  // pagine "Come va
   // l'Italia?": lo stesso paese ha la stessa tinta ovunque, l'Italia e' l'unica azzurra e finite
   // le tinte le caselle in eccesso si disattivano.
   let historyColors = new Map();
-  const historyPalette = COUNTRY_PALETTE;
-  const historyColor = geo => geo === "IT" ? ITALY_COLOR : AGGREGATES.includes(geo) ? AGGREGATE_COLOR : historyColors.get(geo) ?? AGGREGATE_COLOR;
+  const historyPalette = THEME.countryPalette;
+  const historyColor = geo => geo === "IT" ? THEME.italyBlue : AGGREGATES.includes(geo) ? THEME.aggregateGrey : historyColors.get(geo) ?? THEME.aggregateGrey;
   const units = { gdp: t`% del PIL`, spending: t`% della spesa pubblica totale`, perCapita: t`Euro per abitante` };
   const label = geo => {
     if (!AGGREGATES.includes(geo)) return names.of(geo === "EL" ? "GR" : geo);
@@ -152,7 +155,7 @@ export function mountEuropeComparison(root, snapshot, { t, locale }) {
     const visibleRows = state.expanded ? ranks.rows : featured;
     state.historyGeos ??= featured.map(row => row.geo);
     const historyGeos = state.historyGeos;
-    historyColors = assignCountryColors(historyGeos, historyColors);
+    historyColors = assignCountryColors(historyGeos, historyColors, THEME.countryPalette, THEME.countryColors);
     // Le linee spente restano nella legenda: spegnerle e’ reversibile con lo stesso tocco.
     const visibleGeos = historyGeos.filter(geo => !state.historyHidden.includes(geo));
     // Italia e aggregati hanno un colore proprio e non consumano la tavolozza: il limite vale solo
@@ -273,19 +276,19 @@ export function mountEuropeComparison(root, snapshot, { t, locale }) {
       // 32px bastano al numero più lungo con il segno di pari merito ("27="), 84 al nome più lungo
       // ("Lussemburgo"): insieme fanno i 116 riservati da grid.left, meno gli 8 di margine.
       }), axisLabel: { fontSize: 13, rich: {
-        rn: { width: 32, align: "left", color: "#17251e" }, rb: { width: 32, align: "left", fontWeight: 800, color: "#17251e" },
-        n: { width: 84, align: "left", overflow: "truncate", color: "#17251e" }, b: { width: 84, align: "left", fontWeight: 800, overflow: "truncate", color: "#17251e" }
+        rn: { width: 32, align: "left", color: THEME.ink }, rb: { width: 32, align: "left", fontWeight: 800, color: THEME.ink },
+        n: { width: 84, align: "left", overflow: "truncate", color: THEME.ink }, b: { width: 84, align: "left", fontWeight: 800, overflow: "truncate", color: THEME.ink }
       } }, axisTick: { show: false }, axisLine: { show: false } },
-      series: [{ type: "bar", data: visibleRows.map(row => ({ value: row.value, itemStyle: { color: row.geo === "IT" ? ITALY_COLOR : "#7d8f86" } })), barMaxWidth: 22,
+      series: [{ type: "bar", data: visibleRows.map(row => ({ value: row.value, itemStyle: { color: row.geo === "IT" ? THEME.italyBlue : THEME.barGrey } })), barMaxWidth: 22,
         // Il riferimento UE-27 e' un aggregato, non un paese: grigio tratteggiato come le sue
         // linee nella serie storica. Azzurro resta solo l'Italia. Passa sopra le barre (prima
         // stava sotto con z: 0 e si vedeva solo negli spazi fra una riga e l'altra), su un alone
         // chiaro perche' il grigio su una barra scura sparirebbe, e porta scritto che cos'e', cosi'
         // il tratteggio resta leggibile anche alla ventesima riga della classifica completa.
         markLine: { z: 6, silent: true, symbol: "none", label: { show: false }, data: [
-          { xAxis: aggregate.value, lineStyle: { color: "#fffef9", type: "solid", width: 6 } },
-          { xAxis: aggregate.value, lineStyle: { color: AGGREGATE_COLOR, type: "dashed", width: 2 },
-            label: { show: true, position: "start", formatter: t`UE-27`, color: "#17251e", fontSize: 11, backgroundColor: "#fffef9", padding: [1, 3], borderRadius: 3 } }
+          { xAxis: aggregate.value, lineStyle: { color: THEME.card, type: "solid", width: 6 } },
+          { xAxis: aggregate.value, lineStyle: { color: THEME.aggregateGrey, type: "dashed", width: 2 },
+            label: { show: true, position: "start", formatter: t`UE-27`, color: THEME.ink, fontSize: 11, backgroundColor: THEME.card, padding: [1, 3], borderRadius: 3 } }
         ] }
       },
       // Le etichette dei valori stanno in una serie gemella trasparente e sovrapposta (barGap
@@ -294,7 +297,7 @@ export function mountEuropeComparison(root, snapshot, { t, locale }) {
       // riferimento (istruzione, sanita', difesa) il tratteggio passava proprio sul suo numero.
       // La serie e' silent, quindi il tooltip resta quello delle barre.
       { type: "bar", silent: true, z: 7, barGap: "-100%", barMaxWidth: 22, itemStyle: { color: "transparent" }, data: visibleRows.map(row => row.value),
-        label: { show: true, position: "right", backgroundColor: "#fffef9", padding: [1, 3], borderRadius: 3, color: "#17251e", fontSize: 12, formatter: p => format(p.value) + (visibleRows[p.dataIndex].flag ? ` [${visibleRows[p.dataIndex].flag}]` : "") }
+        label: { show: true, position: "right", backgroundColor: THEME.card, padding: [1, 3], borderRadius: 3, color: THEME.ink, fontSize: 12, formatter: p => format(p.value) + (visibleRows[p.dataIndex].flag ? ` [${visibleRows[p.dataIndex].flag}]` : "") }
       }]
     }, true);
     const shownFlags = [];
@@ -308,7 +311,7 @@ export function mountEuropeComparison(root, snapshot, { t, locale }) {
         data: historyYearsList.map(year => {
           const cell = observation(snapshot, state.metric, state.unit, geo, year);
           if (cell.flag) shownFlags.push(cell);
-          return cell.flag ? { ...cell, symbolSize: geo === "IT" ? 8 : 6, itemStyle: { color: "#fffef9", borderColor: historyColor(geo), borderWidth: 2 } } : cell;
+          return cell.flag ? { ...cell, symbolSize: geo === "IT" ? 8 : 6, itemStyle: { color: THEME.card, borderColor: historyColor(geo), borderWidth: 2 } } : cell;
         }) }))
     };
     // Le stesse sigle della classifica, ma calcolate sulle linee accese: prima la riga delle
