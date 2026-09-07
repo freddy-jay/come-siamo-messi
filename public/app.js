@@ -344,6 +344,7 @@ const elements = {
   homeAnomaliesBoundary: document.querySelector("#home-anomalies-boundary"),
   homeAnomaliesSource: document.querySelector("#home-anomalies-source"),
   debtDeck: document.querySelector("#debt-deck"),
+  debtIntroAnswer: document.querySelector("#debito-intro-answer"),
   debtPlayground: document.querySelector("#debt-playground"),
   debtPlaygroundNumber: document.querySelector("#debt-playground-number"),
   debtPlaygroundTitle: document.querySelector("#debt-playground-title"),
@@ -3494,10 +3495,13 @@ function renderDebtStockScene() {
   const selectedGdp = Number.isFinite(stockRow?.gdpShare) ? stockRow.gdpShare : null;
   const peakRow = data.stock.reduce((best, item) => Number.isFinite(item.gdpShare) && (!best || item.gdpShare > best.gdpShare) ? item : best, null);
   const peakEuro = peakRow ? euroAt(peakRow.year) : null;
+  // Con l'interruttore su "Rivalutato a oggi" le cifre in euro della frase sono corrette per
+  // l'inflazione: dirlo qui, non solo nelle tessere, o sono numeri Eurostat solo all'aspetto.
+  const euroModeNote = state.valueMode === "real" ? t` Gli importi in euro sono rivalutati a oggi con l’indice ISTAT dei prezzi.` : "";
   const lead = selectedGdp != null && peakRow && selected.year > peakRow.year && peakRow.gdpShare > selectedGdp && selectedEuro != null && peakEuro != null && selectedEuro > peakEuro
-    ? t`Nel ${selected.year} il debito pubblico vale ${numberArticle(selectedGdp)}${decimalFormatter.format(selectedGdp)}% del PIL: ${decimalFormatter.format(peakRow.gdpShare - selectedGdp)} punti percentuali sotto il massimo del ${peakRow.year}, mentre in euro nello stesso periodo è cresciuto di ${formatCompactMoney(selectedEuro - peakEuro)}. La quota scende quando il PIL cresce più del debito: le due differenze sono un calcolo del portale.`
+    ? t`Nel ${selected.year} il debito pubblico vale ${numberArticle(selectedGdp)}${decimalFormatter.format(selectedGdp)}% del PIL: ${decimalFormatter.format(peakRow.gdpShare - selectedGdp)} punti percentuali sotto il massimo del ${peakRow.year}, mentre in euro nello stesso periodo è cresciuto di ${formatCompactMoney(selectedEuro - peakEuro)}. La quota scende quando il PIL cresce più del debito: le due differenze sono un calcolo del portale.${euroModeNote}`
     : selectedGdp != null && selectedEuro != null
-      ? t`Nel ${selected.year} il debito pubblico vale ${numberArticle(selectedGdp)}${decimalFormatter.format(selectedGdp)}% del PIL, pari a ${formatCompactMoney(selectedEuro)}.`
+      ? t`Nel ${selected.year} il debito pubblico vale ${numberArticle(selectedGdp)}${decimalFormatter.format(selectedGdp)}% del PIL, pari a ${formatCompactMoney(selectedEuro)}.${euroModeNote}`
       : undefined;
   // La terza tessera portava una definizione che il riquadro di confine, due righe sotto,
   // ripete quasi parola per parola: qui dice l'altra misura dello stesso anno, così le due
@@ -3798,7 +3802,21 @@ const debtPlaygroundCtl = mountPlayground({
     if (sceneId === "stock" && key === "unit") delete selection.focus;
   }
 });
+// La domanda del titolo ("quanto debito?") ha la sua risposta nella prima frase della
+// sezione: senza, il primo numero grande della pagina è quello degli interessi e un lettore
+// che scorre legge 104,8 mld € come se fosse il debito. Lo scrive il codice dai dati, non
+// l'HTML, così non resta indietro quando Eurostat pubblica un anno nuovo.
+function renderDebtIntroAnswer() {
+  if (!elements.debtIntroAnswer || !state.debt) return;
+  const row = [...state.debt.stock].reverse().find(item => Number.isFinite(item.euro) && Number.isFinite(item.gdpShare));
+  const factor = row ? (state.valueMode === "real" ? realFactor(row.year) : 1) : null;
+  elements.debtIntroAnswer.textContent = row && factor != null
+    ? t`A fine ${row.year} il debito pubblico italiano vale ${formatCompactMoney(row.euro * factor)}, ${numberArticle(row.gdpShare)}${decimalFormatter.format(row.gdpShare)}% del PIL.`
+    : "";
+}
+
 function renderDebtExplorer() {
+  renderDebtIntroAnswer();
   debtPlaygroundCtl.render();
   // L'HTML spedisce mazzo e pannello già scritti, con la prima domanda e la riga di attesa:
   // finché debt.json non arriva al posto del cuore della pagina c'era un rettangolo bianco
