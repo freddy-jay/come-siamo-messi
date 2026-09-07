@@ -3398,7 +3398,10 @@ function renderWealthPlacement() {
   const averages = groupRow.perHousehold;
   const withoutHousing = averages.netWealth - averages.housing;
   const housingShare = shareOf(averages.housing, averages.totalAssets);
-  const groupName = group.key === "b50" ? t`la metà meno ricca` : group.key === "d10" ? t`il 10% più ricco` : t`la fascia ${group.fromPercentile}–${group.toPercentile}% della classifica`;
+  // Il nome del gruppo entra nella frase come complemento ("le famiglie della metà meno
+  // ricca"), quindi porta con sé la preposizione articolata: con l'articolo semplice la
+  // frase leggeva "le famiglie di la metà meno ricca".
+  const groupName = group.key === "b50" ? t`della metà meno ricca` : group.key === "d10" ? t`del 10% più ricco` : t`della fascia ${group.fromPercentile}–${group.toPercentile}% della classifica`;
   const withoutHousingText = withoutHousing >= 0
     ? t`la media della fascia scende a ${formatCompactMoney(withoutHousing)} a famiglia, di cui ${formatCompactMoney(averages.deposits)} su conti e depositi`
     : t`la media della fascia scende sotto zero: mutui e altri debiti superano tutto il resto`;
@@ -3410,7 +3413,7 @@ function renderWealthPlacement() {
     : "";
   elements.wealthPlacementHeadline.innerHTML = `<span>${t`Con ${escapeHtml(formatCompactMoney(amount))}`}</span><b>${escapeHtml(headline)}</b><small>${escapeHtml(detail)}</small>`;
   elements.wealthPlacementGroup.hidden = false;
-  elements.wealthPlacementGroup.innerHTML = `<b>${t`E senza contare la casa?`}</b><p>${escapeHtml(t`Una classifica ufficiale senza gli immobili non esiste: le soglie valgono solo sul patrimonio totale. Le famiglie di ${groupName} possiedono in media ${formatCompactMoney(averages.totalAssets)} fra casa, conti, titoli e imprese, e di questi ${formatCompactMoney(averages.housing)} sono case e immobili: il ${housingShareText}. Tolti mutui e altri debiti restano in media ${formatCompactMoney(averages.netWealth)} a famiglia; tolti anche gli immobili, ${withoutHousingText}.${wideNote}`)}</p>`;
+  elements.wealthPlacementGroup.innerHTML = `<b>${t`E senza contare la casa?`}</b><p>${escapeHtml(t`Una classifica ufficiale senza gli immobili non esiste: le soglie valgono solo sul patrimonio totale. Le famiglie ${groupName} possiedono in media ${formatCompactMoney(averages.totalAssets)} fra casa, conti, titoli e imprese, e di questi ${formatCompactMoney(averages.housing)} sono case e immobili: il ${housingShareText}. Tolti mutui e altri debiti restano in media ${formatCompactMoney(averages.netWealth)} a famiglia; tolti anche gli immobili, ${withoutHousingText}.${wideNote}`)}</p>`;
   elements.wealthLocatorBoundary.textContent = t`Le soglie sono pubblicate dalla Banca d’Italia (${wealthQuarterLabel(data.coverage)}) e valgono per il patrimonio netto dell’intera famiglia, non della singola persona. Il patrimonio mediano del pulsante è quello della famiglia a metà classifica: metà delle famiglie possiede meno, metà possiede di più. Fra una soglia e l’altra la posizione è stimata dal portale per interpolazione: per questo diciamo “circa”. Le medie di gruppo vengono dalla stessa fonte; la quota della casa e il patrimonio senza immobili sono calcoli del portale su quelle medie. Questa scheda resta come pubblicata, senza rivalutazione: soglie e medie sono dell’ultimo anno disponibile, quindi l’interruttore “Rivalutato a oggi” non le cambia.`;
 }
 
