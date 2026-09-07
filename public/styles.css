@@ -1270,3 +1270,11 @@ i.mix-financial { background: #4f9bb5; }
    attaccata all'importo con un punto medio come nelle scene dove le due cose coincidono. */
 .scenario-row b { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
 .scenario-row b span:last-child { color: var(--muted); font-weight: 600; }
+
+/* Sette domande, più che su ogni altra pagina: con la larghezza minima condivisa di 172px
+   la settima ("Conti e depositi") finiva mezzo pixel oltre il bordo destro e restava
+   tagliata di netto a 1280px, dove nessuno si aspetta di dover scorrere in orizzontale.
+   Sopra i 1100px le sette schede si dividono la riga; sotto resta lo scorrimento previsto. */
+@media (min-width: 1100px) {
+  #ricchezza-esplora .question-deck { grid-auto-columns: minmax(0, 1fr); }
+}

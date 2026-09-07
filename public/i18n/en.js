@@ -750,7 +750,7 @@ export const EN = {
   "Case a +30%": "Homes up 30%",
   "per la famiglia media della fascia": "for the average household in the group",
   "Le quote": "The shares",
-  "la fetta del totale in mano al 10% più ricco scenderebbe un po': in proporzione guadagna meno delle altre fasce": "the slice of the total held by the richest 10% would fall slightly: in proportion, it gains less than the other groups",
+  "la fetta del totale in mano al 10% più ricco scenderebbe un po’: in proporzione guadagna meno delle altre fasce": "the slice of the total held by the richest 10% would fall slightly: in proportion, it gains less than the other groups",
   "guadagni simulati: calcolo del portale": "simulated gains: portal calculation",
   "In affitto a prezzo di mercato": "Renting at market price",
   "persone in affitto a prezzo di mercato": "people renting at market price",
