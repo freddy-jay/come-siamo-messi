@@ -373,7 +373,7 @@ export function mountComeVa(root, snapshot, { t, locale }) {
       // grigio quella della UE-27. Senza, il numero dell'Italia restava verde (il verde del sito,
       // che qui non e' il colore dell'Italia) e non si legava piu' alla linea del grafico.
       // Il verde di .come-va-values b in styles.css resta per /lavoro, che non ha altri paesi.
-      values.innerHTML = span ? valuesFor(government, span, colorOf) : "";
+      values.innerHTML = span ? valuesFor(government, span) : "";
       if (lead && span) lead.textContent = leadFor(government, span);
       table.innerHTML = `<table class="europe-table"><caption>${tableCaption}</caption><thead><tr><th scope="col">${annual ? t`Anno` : t`Trimestre`}</th><th scope="col">${t`Governo`}</th>${geos.map(geo => `<th scope="col">${escape(geoLabel(geo))}</th>`).join("")}</tr></thead><tbody>${[...periods].map((period, index) => ({ period, index })).reverse().map(({ period, index }) => `<tr><th scope="row">${periodLabel(period)}</th><td>${escape(governmentFor(governments, period)?.name ?? "–")}</td>${geos.map(geo => `<td class="${geo === "IT" ? "is-italy" : ""}">${series[geo][index] == null ? t`n.d.` : format(series[geo][index])}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
     };
@@ -407,7 +407,7 @@ export function mountComeVa(root, snapshot, { t, locale }) {
       boundary: t`Il PIL (prodotto interno lordo: il valore di tutto ciò che un paese produce in un anno) è a prezzi costanti, cioè senza l’effetto dell’inflazione, e destagionalizzato. L’indice è quello pubblicato da Eurostat, con il 2015 fissato a 100.`,
       methodNote: t`Fonte: Eurostat, conti nazionali trimestrali. La percentuale accanto al governo è calcolata dal portale tra l’ultimo trimestre concluso prima dell’insediamento e l’ultimo trimestre attribuito al governo.`,
       tableCaption: t`PIL a prezzi costanti, indice 2015 = 100`,
-      valuesFor: (government, span, colorOf) => ["IT", "EU27_2020"].map(geo => { const item = change(geo, span); return item ? `<div><span>${escape(geoLabel(geo))} · ${governmentName(government)}</span><b style="color:${colorOf(geo)}">${percentDelta(item.value)}</b><small>${t`PIL reale dal ${periodLabel(periods[span.base])} al ${periodLabel(periods[item.end])}`}</small></div>` : ""; }).join(""),
+      valuesFor: (government, span) => ["IT", "EU27_2020"].map(geo => { const item = change(geo, span); return item ? `<div><span>${escape(geoLabel(geo))} · ${governmentName(government)}</span><b>${percentDelta(item.value)}</b><small>${t`PIL reale dal ${periodLabel(periods[span.base])} al ${periodLabel(periods[item.end])}`}</small></div>` : ""; }).join(""),
       leadFor: (government, span) => { const it = change("IT", span), eu = change("EU27_2020", span); if (!it) return ""; const range = t`dal ${periodLabel(periods[span.base])} al ${periodLabel(periods[it.end])}`; const italy = grew(it.value); const europe = eu ? t`; la media UE-27 ${grewF(eu.value)}` : ""; const sentence = t`${range}, con il ${governmentName(government)}, il PIL italiano ${italy}${europe}.`; return `${sentence.charAt(0).toLocaleUpperCase(locale)}${sentence.slice(1)} ${t`Tocca una fascia del grafico per leggere gli altri governi.`}`; }
     });
   }
@@ -423,12 +423,12 @@ export function mountComeVa(root, snapshot, { t, locale }) {
       boundary: t`È la pressione fiscale come la calcola Eurostat per tutti i paesi con le stesse regole; il dato ISTAT usato nei documenti del governo italiano può differire di qualche decimale. Prima del giugno 2001 la cronologia del portale non copre i governi.`,
       methodNote: t`Fonte: Eurostat, entrate fiscali e contributive delle amministrazioni pubbliche. I due valori accanto al governo sono l’ultimo anno concluso prima dell’insediamento e l’ultimo anno attribuito al governo.`,
       tableCaption: t`Pressione fiscale, % del PIL`,
-      valuesFor: (government, span, colorOf) => {
+      valuesFor: (government, span) => {
         const it = between("IT", span), eu = between("EU27_2020", span);
         if (!it) return "";
         const diff = it.to - it.from;
-        return `<div><span>${escape(geoLabel("IT"))} · ${governmentName(government)}</span><b style="color:${colorOf("IT")}">${t`da ${percent(it.from)} a ${percent(it.to)}`}</b><small>${t`${sign(diff)}${one.format(Math.abs(diff))} punti dal ${periods[span.base].year} al ${periods[it.end].year}`}</small></div>` +
-          (eu ? `<div><span>${escape(geoLabel("EU27_2020"))} · ${t`stesso periodo`}</span><b style="color:${colorOf("EU27_2020")}">${t`da ${percent(eu.from)} a ${percent(eu.to)}`}</b><small>${periods[span.base].year} – ${periods[eu.end].year}</small></div>` : "");
+        return `<div><span>${escape(geoLabel("IT"))} · ${governmentName(government)}</span><b>${t`da ${percent(it.from)} a ${percent(it.to)}`}</b><small>${t`${sign(diff)}${one.format(Math.abs(diff))} punti dal ${periods[span.base].year} al ${periods[it.end].year}`}</small></div>` +
+          (eu ? `<div><span>${escape(geoLabel("EU27_2020"))} · ${t`stesso periodo`}</span><b>${t`da ${percent(eu.from)} a ${percent(eu.to)}`}</b><small>${periods[span.base].year} – ${periods[eu.end].year}</small></div>` : "");
       },
       leadFor: (government, span) => {
         const it = between("IT", span), eu = between("EU27_2020", span);
