@@ -1,56 +1,34 @@
 # Stato delle correzioni della critica di design (2026-09-07)
 
-Riferimenti: `docs/superpowers/reviews/2026-09-07-critica-design.md` (rapporto) e `.json` (470 rilievi confermati).
-Branch di lavoro: `claude/critica-design`, PR #6 impilata su `claude/menu-redditi-italia-regioni` (PR #5).
+Riferimenti: `docs/superpowers/reviews/2026-09-07-critica-design.md` (rapporto) e `.json` (470 rilievi confermati su 13 pagine e 52 grafici).
+Branch: `claude/critica-design`, PR #6 impilata su `claude/menu-redditi-italia-regioni` (PR #5).
 
-## Fatto e spinto su `claude/critica-design`
+## Fatto
 
-| Commit | Contenuto |
-| --- | --- |
-| `3d37b64` | Componenti condivise: R1 micro-etichette leggibili, R2 slider con `aria-valuenow`/`min`/`max`, R3 barre categoriali governabili da tastiera, R4 `xAxis.max` sulle barre, R5 importi leggibili sotto 520 px, R6 comandi da 44 px, R7 select a una colonna sul telefono, R8 nomi dei governi in verticale, R9 pastiglie di legenda che spengono invece di cancellare, R11 `markLine` continui, R12 tabelle `.europe-table` con intestazione agganciata, R13 palette storica senza rosso bandiera e senza riciclo dei colori. `npm run check` verde, 125 test. |
-| `e75b56a` | `public/favicon.png` rigenerata con angoli trasparenti (era senza canale alpha, angoli bianchi nella barra delle schede) e nuovo `public/apple-touch-icon.png` opaco 180x180, con `site-assets.json` e `.vercelignore` aggiornati. |
+Tutte e tredici le pagine sono state riviste e unite nel branch. `npm run check` verde (126 test), `node scripts/i18n-keys.mjs --missing` stampa `{}`, versione degli asset alzata a `?v=133`.
 
-## Deciso e non ancora applicato: l'Italia è azzurra
+**Componenti condivise** (i tredici problemi ricorrenti): micro-etichette sopra la soglia di contrasto AA; cursore degli anni con `aria-valuenow`, `aria-valuemin` e `aria-valuemax`; barre categoriali scegliibili da tastiera; fondo scala delle barre pari al totale; importi leggibili sotto i 520 px; comandi da 44 px; selettori a una colonna sul telefono; nomi dei governi in verticale nelle fasce strette; pastiglie di legenda che spengono invece di cancellare; linee di struttura continue; tabelle europee con intestazione agganciata.
 
-Decisione del proprietario del 2026-09-07: nei grafici dove compaiono altri paesi l'Italia va in **`#0066cc`**, il blu primario "Blu Italia" del design system della PA (https://designers.italia.it/design-system/fondamenti/colori/). Il verde `#164f36` resta il colore del sito ovunque non ci siano altri paesi.
+**L'Italia e' azzurra nei confronti fra paesi**: `#0066cc`, il blu primario "Blu Italia" del design system della pubblica amministrazione, linea piu' spessa e sempre sopra le altre. I colori dei paesi vengono da una mappa unica in `public/europe-model.js`, quindi lo stesso paese ha lo stesso colore su ogni pagina. Il verde `#164f36` resta il colore del sito dove non ci sono altri paesi, e nessun numero prende il colore di una serie.
 
-Da applicare in `public/europe.js`, `public/come-va.js`, `public/europe-model.js` e nella riga `.europe-table .is-italy` di `public/styles.css`:
+**Pagine corrette**: index, previsto e speso, le mie tasse, pensioni, debito pubblico, ricchezza, regioni, europa, lavoro, crescita, pressione fiscale, redditi, catalogo.
 
-1. Italia `#0066cc` su linee, barra della classifica, `markPoint`, pastiglie di legenda.
-2. Linea dell'Italia nettamente più spessa delle altre e sopra le altre.
-3. Colori fissi per paese, uguali su tutte le pagine (mappa condivisa in `europe-model.js`); nessun altro blu o azzurro nella palette; UE-27 e area euro in grigio `#5f6c65` con tratto diverso.
-4. Palette verificata con il validatore della skill `dataviz`:
-   `node validate_palette.js "#0066cc,<tinte>,#5f6c65" --mode light --pairs all --surface "#f7f5ef"`.
-   La palette attuale (`#1f4fa8,#d35400,#a83f8c,#8a6d00,#6b4a2a`) **non passa**: `#8a6d00` contro `#d35400` ΔE 0,6 in protanopia, `#5f6c65` contro `#6b4a2a` ΔE 10,6 a vista normale.
+**Icona**: `public/favicon.png` rigenerata con gli angoli trasparenti (erano bianchi nella barra delle schede) e nuovo `public/apple-touch-icon.png` opaco per iOS.
 
-Lavoro iniziato e salvato, non verificato, sul branch `worktree-agent-a96829e7f1e30a5a5` (commit `611e987`).
+**Home**: la scheda "Un dato, tanti anni" apre sulle spese finali invece che sul saldo netto.
 
-## Correzioni per pagina: lavoro interrotto a metà
+**Una regressione nostra, chiusa**: il fondo scala portato al totale faceva finire l'importo sopra il nome della voce a 390 px, con risultati come ")0,0%" su "Banche italiane".
 
-Ogni pagina aveva un agente in un worktree separato, con i rilievi confermati estratti pagina per pagina. La sessione è finita prima della verifica e del merge. Nessuno di questi branch è stato unito a `claude/critica-design`.
+## Da fare
 
-| Pagina | Branch locale | Stato |
-| --- | --- | --- |
-| previsto-e-speso | `worktree-agent-aeed15d64261d65b7` | commit `6d552af` più salvataggio `87d7706` |
-| pensioni | `worktree-agent-a09935b658ca5552d` | commit `c8302b8`, completo secondo l'agente |
-| catalogo | `worktree-agent-aac7470e04916ab13` | commit `d1237ce`, completo secondo l'agente |
-| redditi | `worktree-agent-af2b0e3dfcdbb8dd3` | commit `26a892d`, completo secondo l'agente |
-| index | `worktree-agent-ab303f70b1ab091c3` | salvataggio `00e0f2d`, non verificato |
-| le-mie-tasse | `worktree-agent-a70999ffe5bfd5db4` | salvataggio `eaad13f`, non verificato |
-| ricchezza | `worktree-agent-a1cd51c4866cbc566` | salvataggio `508b460`, non verificato |
-| regioni | `worktree-agent-a446a0afd4394cdd2` | salvataggio `8ccf19b`, non verificato |
-| europa, debito-pubblico, lavoro, crescita, pressione-fiscale | nessuno | non iniziate: aspettavano il merge dell'azzurro, perché toccano gli stessi due file |
+1. **Centralizzare i colori.** Oggi ci sono circa 350 valori scritti a mano fra `public/styles.css` e i moduli JS, con 85 tinte diverse nel solo CSS e due grigi quasi identici gia' in circolazione (`#cad3c9` e `#cbd4ca`). Proposta: il blocco `:root` di `styles.css` come sola fonte, un `public/theme.js` che lo legge una volta all'avvio con `getComputedStyle`, e un test che impedisce esadecimali sparsi nei moduli.
+2. **Giudizio estetico sulla palette dei paesi.** Passa il validatore per il daltonismo ma non e' stata sottoposta a una critica di design. Vincolo emerso dalla ricerca: con sette linee contemporanee su fondo chiaro, su 4845 combinazioni provate ne passano solo due, entrambe cupe. Con tre paesi invece di cinque le combinazioni promosse diventano dieci e si possono usare tinte vive.
+3. **Rilievi che restano nelle componenti condivise**, segnalati dagli agenti e non applicati per non cambiare cinque pagine insieme: `role="tab"` senza `role="tabpanel"` ne' frecce in `mountPlayground`; `aria-live` sull'intera scheda invece che sui soli numeri; raggio delle barre arrotondato anche sul lato zero in `mountCategoryBars`; zona di tocco alta 24 px dentro righe da 52 px; il rosso della selezione uguale al rosso che altrove significa valore negativo.
+4. **Proposte di ridisegno**, da decidere e non applicate: mazzo di domande al posto dei due menu su europa, serie storiche per detentore sul debito, media mobile sugli inattivi, secondo pannello per la simulazione sulle case.
+5. **Rilievi esclusi perche' richiedono dati nuovi**: nessuno degli agenti ne ha trovati di applicabili senza toccare gli snapshot.
 
-## Come riprendere
+## Come lavorare qui
 
-1. Applicare l'azzurro (`worktree-agent-a96829e7f1e30a5a5`), verificarlo a 390 e 1280 px, unirlo a `claude/critica-design`.
-2. Unire un branch per volta con `npm run check` dopo ogni merge; conflitti attesi in coda a `public/styles.css` e `public/i18n/en.js` (attenzione: `en.js` ha fine riga CRLF).
-3. Rifare le pagine mancanti (europa, debito-pubblico, lavoro, crescita, pressione-fiscale) con lo stesso schema: istruzioni in `wave1-prompt.md` dello scratchpad di sessione, rilievi in `findings/<pagina>.md`.
-4. Alzare `?v=` da 132 a 133 in tutte le pagine una volta sola, rifare gli screenshot a 390 e 1280 px, poi aggiornare la descrizione di PR #6.
-
-## Rimasto fuori per scelta
-
-- Rilievi che richiedono dati nuovi (esempio: segnalare la rottura di serie 1994-1995 delle pensioni, che vorrebbe un campo in `pensions.json`).
-- Ridisegni di struttura (mazzi di domande nuovi, grafici in più, serie aggiunte a una scena): vanno proposti al proprietario, non applicati di iniziativa.
-- Governi con fascia più stretta di 15 px a 390 px (Letta, Gentiloni, Conte I e II): restano senza nome scritto, raggiungibili dal tooltip e dal menu di evidenziazione.
-- Su `/crescita` e `/pressione-fiscale` le due tessere numeriche restano sull'Italia anche quando si spegne la linea dell'Italia: è una scelta editoriale, non un difetto della legenda.
+- Conflitti attesi in coda a `public/styles.css` e `public/i18n/en.js`: si risolvono come unione dei due lati. `en.js` ha fine riga CRLF e vuole una virgola sola fra le due liste.
+- Ogni testo nuovo o cambiato va in `` t`…` `` con la traduzione in `public/i18n/en.js`, e le chiavi orfane vanno rimosse o i test falliscono.
+- `public/app.js` non e' piu' in lavorazione: una PR che lo divide in moduli puo' partire da qui.
