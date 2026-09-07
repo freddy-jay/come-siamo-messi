@@ -175,16 +175,25 @@ export function mountEuropeComparison(root, snapshot, { t, locale }) {
     const subject = state.metric === "debt" ? t`il debito pubblico italiano`
       : state.metric === "pensions" ? t`la spesa per le pensioni in Italia`
       : state.metric === "TOTAL" ? t`la spesa pubblica italiana`
-      : t`la spesa pubblica italiana per ${name.toLocaleLowerCase(locale)}`;
-    const measure = state.unit === "gdp" ? t`vale il ${format(italy.value)} del PIL`
-      : state.unit === "spending" ? t`assorbe il ${format(italy.value)} della spesa pubblica`
+      : t`la spesa pubblica italiana in ${name.toLocaleLowerCase(locale)}`;
+    // L'articolo davanti a un numero segue la pronuncia: "lo 0,9%", "l'8%", "l'11%", "l'81,7%", "il 137,1%".
+    // In inglese la traduzione lascia cadere il segnaposto dell'articolo.
+    const article = value => {
+      if (!locale.startsWith("it")) return "";
+      const n = Math.floor(Math.abs(value));
+      if (n === 0) return "lo ";
+      const vowel = n === 1 || n === 8 || n === 11 || (n >= 80 && n <= 89) || (n >= 800 && n <= 899) || (n >= 8000 && n <= 8999) || (n >= 11000 && n <= 11999) || (n >= 80000 && n <= 89999);
+      return vowel ? "l’" : "il ";
+    };
+    const measure = state.unit === "gdp" ? t`vale ${article(italy.value)}${format(italy.value)} del PIL`
+      : state.unit === "spending" ? t`assorbe ${article(italy.value)}${format(italy.value)} della spesa pubblica`
       : t`vale ${format(italy.value)} per abitante`;
     const count = ranks.rows.length;
     const first = ranks.rows[0] && ranks.rows[0].geo !== "IT" ? label(ranks.rows[0].geo) : "";
     const position = !italyRank ? ""
       : italyRank.rank === 1 ? t`il valore più alto tra i ${count} Stati UE con dati`
       : italyRank.rank === 2 ? t`il secondo valore più alto tra i ${count} Stati UE (il più alto: ${first})`
-      : t`al ${italyRank.rank}° posto su ${count} Stati UE, dal valore più alto al più basso`;
+      : t`${italyRank.rank}ª su ${count} Stati UE, dal valore più alto al più basso`;
     const tied = italyRank?.tied ? ` (${t`a pari merito`})` : "";
     lead.textContent = `${t`Nel ${state.year} ${subject} ${measure}: ${position}${tied}.`} ${t`UE-27 nel complesso: ${format(aggregate.value)}.`} ${t`Cambia voce e misura qui sotto: sanità, scuola, difesa, pensioni.`}`;
   }
