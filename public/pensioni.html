@@ -53,7 +53,7 @@
         <div class="section-heading">
           <div>
             <p class="eyebrow"><span></span> Un tema, quattro domande</p>
-            <h2>Pensioni:<br>spesa, finanziamento, persone.</h2>
+            <h1>Pensioni:<br>spesa, finanziamento, persone.</h1>
           </div>
           <p>Nel bilancio dello Stato si vede solo una parte della spesa per le pensioni. Qui usiamo i dati Eurostat (trasmessi dall’Italia via ISTAT) per guardare il sistema intero: quanto costa, chi lo paga, chi riceve una pensione e quante persone si stanno avvicinando all’età per andarci.</p>
         </div>
@@ -70,15 +70,16 @@
         <div class="analysis-pair">
           <article class="analysis-card" aria-labelledby="pension-title">
             <p class="analysis-number">Politiche previdenziali</p>
-            <h3 id="pension-title">Quanto pesano le pensioni sul bilancio dello Stato?</h3>
-            <div class="analysis-card-value" id="pension-value"></div>
+            <h3 id="pension-title">Quanto costano le pensioni nel bilancio dello Stato?</h3>
+            <div class="analysis-card-value" id="pension-value" aria-busy="true"><div class="value-skeleton"></div><div class="value-skeleton"></div></div>
             <div class="chart-toolbar">
               <p class="analysis-play-hint"><span aria-hidden="true">↔</span> Tocca un anno per sceglierlo · trascina da un anno all’altro per confrontarli</p>
               <div class="chart-units" id="pension-units"></div>
             </div>
-            <div id="pension-chart" class="analysis-play-chart analysis-echart" role="img" aria-label="Andamento delle politiche previdenziali"></div>
+            <div id="pension-chart" class="analysis-play-chart analysis-echart is-loading" role="img" aria-label="Andamento delle politiche previdenziali" aria-busy="true"></div>
             <p class="visually-hidden" id="pension-summary"></p>
-            <p class="analysis-boundary">Questo grafico misura solo la voce “Politiche previdenziali” del bilancio dello Stato, non il costo dell’intero sistema pensionistico: per quello, guarda le schede qui sotto.</p>
+            <p class="analysis-card-source" id="pension-source">Fonte: BDAP, bilancio dello Stato, missione 025 “Politiche previdenziali”.</p>
+            <p class="analysis-boundary" id="pension-story">Questo grafico misura solo la voce “Politiche previdenziali” del bilancio dello Stato, non il costo dell’intero sistema pensionistico: per quello, guarda le schede qui sotto.</p>
           </article>
         </div>
 
@@ -90,10 +91,10 @@
             </div>
             <p>Scegli una domanda: il grafico e i numeri qui sotto cambiano per risponderti.</p>
           </div>
-          <div class="question-deck" id="pensions-deck" role="tablist" aria-label="Domande sulle pensioni"></div>
-          <article class="analysis-playground" id="pensions-playground" aria-live="polite">
+          <div class="question-deck" id="pensions-deck" role="tablist" aria-label="Domande sulle pensioni" aria-busy="true"></div>
+          <article class="analysis-playground" id="pensions-playground" aria-live="polite" aria-busy="true">
             <header class="playground-head">
-              <div><p class="analysis-number" id="pensions-playground-number"></p><h3 id="pensions-playground-title"></h3><p id="pensions-playground-lead"></p></div>
+              <div><p class="analysis-number" id="pensions-playground-number">Analisi interattiva</p><h3 id="pensions-playground-title">Quanto spende l’Italia in pensioni?</h3><p id="pensions-playground-lead">La spesa pensionistica complessiva rilevata da Eurostat, non solo la quota che compare nel bilancio dello Stato.</p></div>
               <div class="playground-controls" id="pensions-playground-controls"></div>
             </header>
             <div class="playground-stage" id="pensions-playground-stage"></div>

@@ -1229,3 +1229,52 @@ dialog h3 { margin-top: 30px; font-family: var(--font-display); }
   .related-questions .next-grid { grid-template-columns: 1fr; gap: 10px; }
   .related-questions .next-grid a { padding: 16px 18px; }
 }
+
+/* Pagina /pensioni: regole della sola scheda "Politiche previdenziali" e del suo mazzo di
+   domande. Le componenti condivise (.question-deck, .analysis-echart) restano come sono:
+   qui si aggiunge solo quello che serve a questa pagina. */
+
+/* Il titolo della pagina è passato da <h2> a <h1> per avere un primo livello: sotto i 760px
+   deve rimpicciolirsi come faceva l'<h2>, o "spesa, finanziamento, persone." esce dalla
+   colonna del telefono. */
+@media (max-width: 760px) {
+  .section-heading h1 { font-size: 2.25rem; }
+}
+
+/* La fonte accanto al grafico della scheda, come nelle quattro domande: sul telefono il
+   piè di pagina è a diverse schermate di distanza, quindi lì la fonte non è raggiungibile. */
+.analysis-card-source { margin: 14px 0 0; color: var(--muted); font-size: .72rem; line-height: 1.45; }
+.analysis-card-source a { color: var(--green); font-weight: 800; }
+
+/* Il pannello viene portato in vista dopo ogni domanda scelta, ma l'intestazione appiccicosa
+   è alta 70px e copriva l'inizio della risposta. */
+#pensions-playground { scroll-margin-top: 86px; }
+
+/* Il grafico della scheda porta anche .analysis-play-chart, che ridichiara
+   touch-action: manipulation e annullava il pan-y di .analysis-echart: era l'unico dei
+   cinque grafici della pagina senza il trascinamento per confrontare due anni. */
+#pension-chart.analysis-play-chart { touch-action: pan-y; }
+
+/* Sagome di attesa: finché pensions.json e state-account.json non arrivano, la pagina
+   mostrava il titolo, un interruttore e sotto il vuoto. */
+.value-skeleton, .analysis-echart.is-loading, #pensions-deck[aria-busy="true"] {
+  border-radius: 14px;
+  background: linear-gradient(100deg, rgba(23,37,30,.05) 30%, rgba(23,37,30,.09) 50%, rgba(23,37,30,.05) 70%);
+  background-size: 300% 100%;
+  animation: skeleton-sweep 1.5s linear infinite;
+}
+.value-skeleton { min-height: 62px; }
+#pensions-deck[aria-busy="true"] { min-height: 76px; }
+@media (prefers-reduced-motion: reduce) {
+  .value-skeleton, .analysis-echart.is-loading, #pensions-deck[aria-busy="true"] { animation: none; }
+}
+@keyframes skeleton-sweep { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+
+/* Sotto i 760px il mazzo passa a due righe di due card: a 390px le quattro card da 145px
+   ne facevano vedere due e mezza, con la terza tagliata a metà parola ("Chi le") e nessun
+   segnale che il mazzo scorresse. */
+@media (max-width: 760px) {
+  #pensions-deck { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-columns: auto; overflow-x: visible; }
+  #pensions-deck .question-card { min-height: 66px; padding: 12px 13px; }
+  #pensions-deck .question-card b { font-size: .8rem; }
+}
