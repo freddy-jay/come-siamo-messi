@@ -44,7 +44,10 @@ test("lo snapshot locale non contiene duplicati o fonti dati esterne", async () 
   assert.equal(catalog.quality.searchableDatasetCount, catalog.datasets.length);
   assert.equal(catalog.stats.totalFamilies, catalog.families.length);
   assert.ok(catalog.families.length < catalog.datasets.length);
-  assert.equal(catalog.stats.themes.reduce((sum, theme) => sum + theme.count, 0), catalog.datasets.length);
+  assert.equal(
+    catalog.stats.themes.reduce((sum, theme) => sum + theme.count, 0),
+    catalog.datasets.length
+  );
   for (const dataset of catalog.datasets) {
     assert.match(dataset.apiUrl, /^https:\/\/bdap-opendata\.rgs\.mef\.gov\.it/);
     for (const resource of dataset.resources) assert.match(new URL(resource.url).hostname, /(^|\.)rgs\.mef\.gov\.it$/);
@@ -56,10 +59,7 @@ test("l'atlante copre tutti i temi e cita solo prodotti presenti", async () => {
     readFile(new URL("../public/data/catalog.json", import.meta.url), "utf8").then(JSON.parse),
     readFile(new URL("../public/data/atlas.json", import.meta.url), "utf8").then(JSON.parse)
   ]);
-  assert.deepEqual(
-    new Set(atlas.profiles.map(profile => profile.theme)),
-    new Set(catalog.stats.themes.map(theme => theme.name))
-  );
+  assert.deepEqual(new Set(atlas.profiles.map(profile => profile.theme)), new Set(catalog.stats.themes.map(theme => theme.name)));
   const codes = new Set(catalog.datasets.map(dataset => dataset.code).filter(Boolean));
   for (const profile of atlas.profiles) {
     assert.ok(profile.grain && profile.measures.length && profile.keys.length && profile.limit);
@@ -84,8 +84,20 @@ test("il client non carica dati o asset da servizi esterni", async () => {
 });
 
 test("collassa mese, territorio e anno in famiglie di prodotto", () => {
-  const first = normalizeDataset({ ...fixture, id: "a", code: undefined, notes: "[PBS_SPE_M01_MISS_001]", title: "2025/01 - Pagamenti Bilancio dello Stato per Missione" });
-  const second = normalizeDataset({ ...fixture, id: "b", code: undefined, notes: "[PBS_SPE_M02_MISS_001]", title: "2025/02 - Pagamenti Bilancio dello Stato per Missione" });
+  const first = normalizeDataset({
+    ...fixture,
+    id: "a",
+    code: undefined,
+    notes: "[PBS_SPE_M01_MISS_001]",
+    title: "2025/01 - Pagamenti Bilancio dello Stato per Missione"
+  });
+  const second = normalizeDataset({
+    ...fixture,
+    id: "b",
+    code: undefined,
+    notes: "[PBS_SPE_M02_MISS_001]",
+    title: "2025/02 - Pagamenti Bilancio dello Stato per Missione"
+  });
   const catalog = enrichCatalog({ datasets: [first, second] });
   assert.equal(catalog.families.length, 1);
   assert.equal(catalog.families[0].datasetCount, 2);

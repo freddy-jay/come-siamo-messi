@@ -7,7 +7,7 @@ import { EN } from "../src/site/i18n/en.ts";
 function makeT(lang) {
   return (strings, ...values) => {
     const key = strings.reduce((text, part, index) => text + (index ? `{${index - 1}}` : "") + part, "");
-    const template = lang === "en" ? EN[key] ?? key : key;
+    const template = lang === "en" ? (EN[key] ?? key) : key;
     return template.replace(/\{(\d+)\}/g, (_, index) => String(values[Number(index)] ?? ""));
   };
 }
@@ -18,16 +18,33 @@ async function pageHarness(lang, run) {
   const snapshot = JSON.parse(await readFile(new URL("../public/data/income.json", import.meta.url), "utf8"));
   const elements = new Map();
   const get = id => {
-    if (!elements.has(id)) elements.set(id, {
-      innerHTML: "", textContent: "", disabled: true, hidden: true,
-      value: id === "income-age" ? "all" : "", valueAsNumber: NaN,
-      attrs: {}, events: {}, classes: new Set(),
-      setAttribute(name, value) { this.attrs[name] = value; },
-      addEventListener(name, callback) { this.events[name] = callback; },
-      replaceChildren() { this.innerHTML = ""; },
-      insertAdjacentHTML(_position, html) { this.innerHTML += html; },
-      get classList() { return { add: name => this.classes.add(name) }; }
-    });
+    if (!elements.has(id))
+      elements.set(id, {
+        innerHTML: "",
+        textContent: "",
+        disabled: true,
+        hidden: true,
+        value: id === "income-age" ? "all" : "",
+        valueAsNumber: NaN,
+        attrs: {},
+        events: {},
+        classes: new Set(),
+        setAttribute(name, value) {
+          this.attrs[name] = value;
+        },
+        addEventListener(name, callback) {
+          this.events[name] = callback;
+        },
+        replaceChildren() {
+          this.innerHTML = "";
+        },
+        insertAdjacentHTML(_position, html) {
+          this.innerHTML += html;
+        },
+        get classList() {
+          return { add: name => this.classes.add(name) };
+        }
+      });
     return elements.get(id);
   };
   // I selettori usati da redditi.js: la frase d'apertura, il massimo della scala di
@@ -35,7 +52,7 @@ async function pageHarness(lang, run) {
   const SELECTORS = { "[data-income-lead]": "income-lead", ".income-page": "income-page" };
   const originalDocument = globalThis.document;
   const originalFetch = globalThis.fetch;
-  globalThis.document = { documentElement: { lang }, getElementById: get, querySelector: selector => SELECTORS[selector] ? get(SELECTORS[selector]) : null };
+  globalThis.document = { documentElement: { lang }, getElementById: get, querySelector: selector => (SELECTORS[selector] ? get(SELECTORS[selector]) : null) };
   globalThis.fetch = async path => {
     assert.equal(path, "/data/income.json");
     return { ok: true, json: async () => snapshot };
@@ -65,7 +82,10 @@ test("the first view shows every age and all incomes without personal input", as
     }
     for (const group of snapshot.groups) assert.ok(table.innerHTML.includes(new Intl.NumberFormat("it-IT").format(group.total)));
     // La frase d'apertura riporta i numeri dello snapshot, non una promessa.
-    assert.match(get("income-lead").textContent, /^Nel 2024 hanno dichiarato un reddito 42,8 milioni di persone\. Sotto i 20\.000 euro l’anno: \d+% di loro\. Sopra i 50\.000: \d+%\./);
+    assert.match(
+      get("income-lead").textContent,
+      /^Nel 2024 hanno dichiarato un reddito 42,8 milioni di persone\. Sotto i 20\.000 euro l’anno: \d+% di loro\. Sopra i 50\.000: \d+%\./
+    );
     assert.equal(get("income-amount").value, "");
     assert.equal(get("income-result").innerHTML, "");
     assert.equal(get("income-detail").disabled, false);
@@ -89,7 +109,11 @@ test("comparison responds to age changes, zero, negative, large and invalid inco
     input.value = "30000";
     input.valueAsNumber = 30000;
     let prevented = false;
-    get("income-form").events.submit({ preventDefault() { prevented = true; } });
+    get("income-form").events.submit({
+      preventDefault() {
+        prevented = true;
+      }
+    });
     assert.ok(prevented);
     assert.match(get("income-result").innerHTML, /All ages/);
     // La classe MEF resta con il suo nome ufficiale, in italiano, anche in inglese.

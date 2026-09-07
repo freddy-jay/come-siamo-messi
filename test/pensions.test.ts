@@ -39,12 +39,30 @@ test("mergeYearRows unisce colonne per anno senza inventare zeri per gli anni ma
 
 test("buildCohorts usa la popolazione osservata fino all'ultimo anno rilevato e la previsione da lì in poi", () => {
   const cohorts = buildCohorts({
-    population65: [{ year: 2024, value: 765585, flag: null }, { year: 2025, value: 800944, flag: null }],
-    projection65: [{ year: 2025, value: 801371, flag: null }, { year: 2026, value: 821171, flag: null }],
-    population66: [{ year: 2024, value: 754012, flag: null }, { year: 2025, value: 760740, flag: null }],
-    projection66: [{ year: 2025, value: 761200, flag: null }, { year: 2026, value: 796059, flag: null }],
-    population67: [{ year: 2024, value: 734510, flag: null }, { year: 2025, value: 748090, flag: null }],
-    projection67: [{ year: 2025, value: 748600, flag: null }, { year: 2026, value: 755557, flag: null }]
+    population65: [
+      { year: 2024, value: 765585, flag: null },
+      { year: 2025, value: 800944, flag: null }
+    ],
+    projection65: [
+      { year: 2025, value: 801371, flag: null },
+      { year: 2026, value: 821171, flag: null }
+    ],
+    population66: [
+      { year: 2024, value: 754012, flag: null },
+      { year: 2025, value: 760740, flag: null }
+    ],
+    projection66: [
+      { year: 2025, value: 761200, flag: null },
+      { year: 2026, value: 796059, flag: null }
+    ],
+    population67: [
+      { year: 2024, value: 734510, flag: null },
+      { year: 2025, value: 748090, flag: null }
+    ],
+    projection67: [
+      { year: 2025, value: 748600, flag: null },
+      { year: 2026, value: 755557, flag: null }
+    ]
   });
   assert.deepEqual(cohorts, [
     { year: 2024, projected: false, age65: 765585, age66: 754012, age67: 734510 },
@@ -54,7 +72,15 @@ test("buildCohorts usa la popolazione osservata fino all'ultimo anno rilevato e 
 });
 
 test("buildSnapshot copre il periodo dichiarato e cita Eurostat, non BDAP", () => {
-  const seriesByMeasure = Object.fromEntries(SOURCE_DATASETS.map(item => [item.id, [{ year: 2022, value: 100, flag: null }, { year: 2023, value: 110, flag: null }]]));
+  const seriesByMeasure = Object.fromEntries(
+    SOURCE_DATASETS.map(item => [
+      item.id,
+      [
+        { year: 2022, value: 100, flag: null },
+        { year: 2023, value: 110, flag: null }
+      ]
+    ])
+  );
   const snapshot = buildSnapshot(seriesByMeasure);
   assert.equal(snapshot.coverage.startYear, 2022);
   assert.equal(snapshot.coverage.latestYear, 2023);
@@ -76,7 +102,10 @@ test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP", as
 
   for (const series of [data.expenditure, data.receipts, data.beneficiaries]) {
     const years = series.map(row => row.year);
-    assert.deepEqual(years, [...years].sort((left, right) => left - right));
+    assert.deepEqual(
+      years,
+      [...years].sort((left, right) => left - right)
+    );
     assert.equal(new Set(years).size, years.length);
   }
   assert.equal(data.expenditure[0].year >= data.coverage.startYear, true);
@@ -85,7 +114,10 @@ test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP", as
 
   for (const row of data.receipts) {
     if (row.total == null || row.contributions == null || row.generalGovernment == null || row.other == null) continue;
-    assert.ok(closeEnough(row.total, row.contributions + row.generalGovernment + row.other), `Le entrate del ${row.year} non tornano: ${row.total} vs ${row.contributions + row.generalGovernment + row.other}`);
+    assert.ok(
+      closeEnough(row.total, row.contributions + row.generalGovernment + row.other),
+      `Le entrate del ${row.year} non tornano: ${row.total} vs ${row.contributions + row.generalGovernment + row.other}`
+    );
   }
 
   for (const row of data.expenditure) {
@@ -97,7 +129,10 @@ test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP", as
   const projectedCohorts = data.cohorts.filter(row => row.projected);
   assert.ok(observedCohorts.length > 0, "Manca almeno un anno di coorti osservate");
   assert.ok(projectedCohorts.length > 0, "Manca almeno un anno di coorti previste");
-  assert.ok(Math.max(...observedCohorts.map(row => row.year)) < Math.min(...projectedCohorts.map(row => row.year)), "Le coorti previste devono seguire, non sovrapporsi, a quelle osservate");
+  assert.ok(
+    Math.max(...observedCohorts.map(row => row.year)) < Math.min(...projectedCohorts.map(row => row.year)),
+    "Le coorti previste devono seguire, non sovrapporsi, a quelle osservate"
+  );
 });
 
 test("la pagina delle pensioni espone il mazzo di domande e il pannello interattivo", async () => {

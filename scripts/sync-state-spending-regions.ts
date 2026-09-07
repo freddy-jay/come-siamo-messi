@@ -62,7 +62,11 @@ export function selectDatasets(catalog) {
 
 // Alcune annate (2008 compresa) chiudono ogni riga con un ";" in più: il campo
 // vuoto finale non è un dato e viene tolto prima di ogni controllo.
-const trimTrailing = cells => { const copy = [...cells]; while (copy.length && copy.at(-1) === "") copy.pop(); return copy; };
+const trimTrailing = cells => {
+  const copy = [...cells];
+  while (copy.length && copy.at(-1) === "") copy.pop();
+  return copy;
+};
 
 export function parseRegionalSpending(text, year) {
   const rows = parseDelimited(text).map(trimTrailing);
@@ -77,7 +81,8 @@ export function parseRegionalSpending(text, year) {
     const measure = wanted.get(measureLabel);
     if (!measure) continue;
     const value = Number(valueRaw);
-    if (!territory || !/^-?\d+(\.\d+)?$/.test(valueRaw) || !Number.isFinite(value) || value < 0) throw new Error(`${year}, riga ${index + 2}: valore non riconosciuto (${cells.join(";")})`);
+    if (!territory || !/^-?\d+(\.\d+)?$/.test(valueRaw) || !Number.isFinite(value) || value < 0)
+      throw new Error(`${year}, riga ${index + 2}: valore non riconosciuto (${cells.join(";")})`);
     parsed.push({ territory, measure, value });
   }
   if (!parsed.length) throw new Error(`${year}: nessuna riga utile`);
@@ -96,7 +101,12 @@ export function buildSnapshot({ datasets, rowsByYear, retrievedAt = new Date().t
     const rows = rowsByYear[dataset.year];
     if (!rows) throw new Error(`Mancano le righe del ${dataset.year}`);
     for (const row of rows) {
-      if (!territories.has(row.territory)) territories.set(row.territory, { name: row.territory, kind: territoryKind(row.territory), values: Object.fromEntries(Object.keys(MEASURES).map(id => [id, {}])) });
+      if (!territories.has(row.territory))
+        territories.set(row.territory, {
+          name: row.territory,
+          kind: territoryKind(row.territory),
+          values: Object.fromEntries(Object.keys(MEASURES).map(id => [id, {}]))
+        });
       const slot = territories.get(row.territory).values[row.measure];
       if (dataset.year in slot) throw new Error(`Valore duplicato: ${row.territory} ${row.measure} ${dataset.year}`);
       slot[dataset.year] = row.value;
@@ -105,7 +115,7 @@ export function buildSnapshot({ datasets, rowsByYear, retrievedAt = new Date().t
   const snapshot = {
     source: {
       label: "BDAP · Ragioneria Generale dello Stato, Spesa Statale Regionalizzata",
-      note: "Spesa del bilancio dello Stato attribuita ai territori (quota regionalizzata, al netto degli interessi sul debito pubblico), come pubblicata da BDAP nella tavola \"Territorio destinatario finale della spesa consolidata\". È spesa dello Stato, non spesa pubblica: non comprende Regioni, enti locali e previdenza e non è confrontabile con i Conti Pubblici Territoriali.",
+      note: 'Spesa del bilancio dello Stato attribuita ai territori (quota regionalizzata, al netto degli interessi sul debito pubblico), come pubblicata da BDAP nella tavola "Territorio destinatario finale della spesa consolidata". È spesa dello Stato, non spesa pubblica: non comprende Regioni, enti locali e previdenza e non è confrontabile con i Conti Pubblici Territoriali.',
       catalogUrl: "https://bdap-opendata.rgs.mef.gov.it/",
       retrievedAt,
       datasets
@@ -124,8 +134,10 @@ export function validateSnapshot(snapshot) {
   if (!Array.isArray(snapshot.source.datasets) || !snapshot.source.datasets.length) throw new Error("Dataset di origine mancanti");
   for (const dataset of snapshot.source.datasets) {
     officialDataUrl(dataset.url);
-    if (!TITLE_PATTERN.test(dataset.title) || Number(TITLE_PATTERN.exec(dataset.title)[1]) !== dataset.year) throw new Error(`Dataset incoerente: ${dataset.title}`);
-    if (dataset.observedAt !== null && !/^\d{4}-\d{2}-\d{2}$/.test(dataset.observedAt)) throw new Error(`Data di osservazione non valida: ${dataset.observedAt}`);
+    if (!TITLE_PATTERN.test(dataset.title) || Number(TITLE_PATTERN.exec(dataset.title)[1]) !== dataset.year)
+      throw new Error(`Dataset incoerente: ${dataset.title}`);
+    if (dataset.observedAt !== null && !/^\d{4}-\d{2}-\d{2}$/.test(dataset.observedAt))
+      throw new Error(`Data di osservazione non valida: ${dataset.observedAt}`);
   }
   const years = snapshot.years;
   if (!Array.isArray(years) || years.length < 5 || years.some((year, index) => index && year !== years[index - 1] + 1)) throw new Error("Anni non contigui");

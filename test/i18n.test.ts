@@ -7,7 +7,7 @@ import { EN } from "../src/site/i18n/en.ts";
 const placeholders = text => (text.match(/\{\d+\}/g) ?? []).sort();
 
 test("extractKeys legge i template con valori, annidamenti ed escape come fa t()", () => {
-  const source = "a(t`Ciao`); b(t`Altre ${n} voci di ${x ? `${y}` : \"z\"}`); obj.t`no`; fmt`no`; t`con \\`backtick\\``";
+  const source = 'a(t`Ciao`); b(t`Altre ${n} voci di ${x ? `${y}` : "z"}`); obj.t`no`; fmt`no`; t`con \\`backtick\\``';
   assert.deepEqual(extractKeys(source), ["Ciao", "Altre {0} voci di {1}", "con `backtick`"]);
 });
 
@@ -30,13 +30,27 @@ test("public/i18n/en.js non contiene chiavi che i moduli del sito non usano più
   assert.deepEqual(stale, []);
 });
 
-test("i moduli del sito usano solo la forma t`…`: t(\"…\") sfuggirebbe all'estrattore e resterebbe in italiano", () => {
+test('i moduli del sito usano solo la forma t`…`: t("…") sfuggirebbe all\'estrattore e resterebbe in italiano', () => {
   for (const file of siteModules()) {
     assert.doesNotMatch(readSiteModule(file), /(^|[^\w$.])t\(["']/, `${file}: usa t\`testo\` al posto di t("testo")`);
   }
 });
 
-const EN_PAGES = ["index", "previsto-e-speso", "le-mie-tasse", "pensioni", "debito-pubblico", "ricchezza", "europa", "redditi", "regioni", "lavoro", "crescita", "pressione-fiscale", "catalogo"];
+const EN_PAGES = [
+  "index",
+  "previsto-e-speso",
+  "le-mie-tasse",
+  "pensioni",
+  "debito-pubblico",
+  "ricchezza",
+  "europa",
+  "redditi",
+  "regioni",
+  "lavoro",
+  "crescita",
+  "pressione-fiscale",
+  "catalogo"
+];
 
 test("ogni pagina pubblicata ha il clone inglese: stessi id, lang, canonical e hreflang in entrambe le direzioni", async () => {
   const { readFile } = await import("node:fs/promises");
@@ -54,7 +68,9 @@ test("ogni pagina pubblicata ha il clone inglese: stessi id, lang, canonical e h
     }
     // I link interni della pagina inglese restano in inglese: /en/pensioni, /en#conti, mai /pensioni.
     // Il solo link italiano ammesso è il selettore lingua statico (hreflang="it").
-    const stray = [...en.matchAll(/<a [^>]*href="(\/[^"]*)"[^>]*>/g)].filter(match => !match[0].includes('hreflang="it"')).map(match => match[1])
+    const stray = [...en.matchAll(/<a [^>]*href="(\/[^"]*)"[^>]*>/g)]
+      .filter(match => !match[0].includes('hreflang="it"'))
+      .map(match => match[1])
       .filter(href => !/^\/en(\/|#|$)/.test(href) && !/\.(css|js|json|png|xml|txt|svg)(\?|$)/.test(href));
     assert.deepEqual(stray, [], `${name}: link interni senza /en`);
     assert.doesNotMatch(en, /[—–]/, `${name}: niente trattini lunghi nei testi`);
@@ -100,5 +116,8 @@ test("atlas.en.json rispecchia atlas.json: stessa struttura, stessi id e codici,
     }
   };
   walk(it, en, "atlas");
-  assert.deepEqual(en.profiles.map(profile => profile.id), it.profiles.map(profile => profile.id));
+  assert.deepEqual(
+    en.profiles.map(profile => profile.id),
+    it.profiles.map(profile => profile.id)
+  );
 });

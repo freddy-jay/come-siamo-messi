@@ -10,7 +10,10 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 
 const files = [
   "server.ts",
-  ...readdirSync(fileURLToPath(new URL("../scripts/", import.meta.url))).filter(file => file.endsWith(".ts")).sort().map(file => `scripts/${file}`)
+  ...readdirSync(fileURLToPath(new URL("../scripts/", import.meta.url)))
+    .filter(file => file.endsWith(".ts"))
+    .sort()
+    .map(file => `scripts/${file}`)
 ];
 
 for (const file of files) execFileSync(process.execPath, ["--check", file], { cwd: root, stdio: "inherit" });

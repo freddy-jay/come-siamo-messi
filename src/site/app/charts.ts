@@ -46,19 +46,21 @@ function compareSummary(points, fromIndex, toIndex, { formatValue, money, share 
     ? `<small>${t`Nell’intervallo scelto ci sono anni di previsione, non solo dati osservati.`}</small>`
     : "";
   if (share) {
-    return `<b>${start.year} → ${end.year}</b><span>${escapeHtml(t`${sign}${decimalFormatter.format(delta)} punti`)}</span>`
-      + `<small>${t`La quota passa da ${escapeHtml(formatValue(start.value))} a ${escapeHtml(formatValue(end.value))}. Essendo un rapporto, non cambia con la rivalutazione per l’inflazione.`}</small>`
-      + projectedNote;
+    return (
+      `<b>${start.year} → ${end.year}</b><span>${escapeHtml(t`${sign}${decimalFormatter.format(delta)} punti`)}</span>` +
+      `<small>${t`La quota passa da ${escapeHtml(formatValue(start.value))} a ${escapeHtml(formatValue(end.value))}. Essendo un rapporto, non cambia con la rivalutazione per l’inflazione.`}</small>` +
+      projectedNote
+    );
   }
   // Su una serie di saldi negativi (il fabbisogno) una percentuale col segno mentirebbe:
   // un disavanzo che raddoppia è "+100%" di disavanzo, non un calo. Quando i due valori
   // hanno segno diverso la percentuale non significa niente e non la mostriamo.
   const bothPositive = start.value > 0 && end.value > 0;
   const bothNegative = start.value < 0 && end.value < 0;
-  const percent = bothPositive ? changePercent(end.value, start.value)
-    : bothNegative ? changePercent(Math.abs(end.value), Math.abs(start.value))
-      : null;
-  const lines = [`<b>${start.year} → ${end.year}</b><span>${escapeHtml(`${sign}${formatValue(delta)}`)}</span>${percent === null ? "" : `<span>${escapeHtml(formatPercent(percent))}</span>`}`];
+  const percent = bothPositive ? changePercent(end.value, start.value) : bothNegative ? changePercent(Math.abs(end.value), Math.abs(start.value)) : null;
+  const lines = [
+    `<b>${start.year} → ${end.year}</b><span>${escapeHtml(`${sign}${formatValue(delta)}`)}</span>${percent === null ? "" : `<span>${escapeHtml(formatPercent(percent))}</span>`}`
+  ];
   if (bothNegative) lines.push(`<small>${t`La percentuale misura quanto è cresciuto o calato il saldo negativo, non un guadagno.`}</small>`);
   if (percent === null) lines.push(`<small>${t`Il valore cambia segno tra i due anni: una variazione percentuale qui non direbbe nulla.`}</small>`);
   if (projectedNote) lines.push(projectedNote);
@@ -74,10 +76,10 @@ function compareSummary(points, fromIndex, toIndex, { formatValue, money, share 
         const realDelta = realEnd - realStart;
         const realSign = realDelta > 0 ? "+" : "";
         // Stessa regola di sopra: su valori negativi la percentuale si legge sulla grandezza.
-        const realPercent = bothPositive ? changePercent(realEnd, realStart)
-          : bothNegative ? changePercent(Math.abs(realEnd), Math.abs(realStart))
-            : null;
-        lines.push(`<small>${t`In euro di oggi il ${start.year} vale ${escapeHtml(formatValue(realStart))}: al netto dell’inflazione la differenza è ${escapeHtml(`${realSign}${formatValue(realDelta)}`)}${realPercent === null ? "" : ` (${escapeHtml(formatPercent(realPercent))})`}.`}</small>`);
+        const realPercent = bothPositive ? changePercent(realEnd, realStart) : bothNegative ? changePercent(Math.abs(realEnd), Math.abs(realStart)) : null;
+        lines.push(
+          `<small>${t`In euro di oggi il ${start.year} vale ${escapeHtml(formatValue(realStart))}: al netto dell’inflazione la differenza è ${escapeHtml(`${realSign}${formatValue(realDelta)}`)}${realPercent === null ? "" : ` (${escapeHtml(formatPercent(realPercent))})`}.`}</small>`
+        );
       } else {
         lines.push(`<small>${t`L’indice ISTAT non copre uno dei due anni: qui il confronto resta in euro come pubblicati.`}</small>`);
       }
@@ -88,7 +90,9 @@ function compareSummary(points, fromIndex, toIndex, { formatValue, money, share 
 
 export function renderEchartsTimeLine(container, points, selectedYear, options) {
   const {
-    formatValue, ariaTitle, onSelectYear = null,
+    formatValue,
+    ariaTitle,
+    onSelectYear = null,
     shortFormat = formatValue,
     zeroBased = true,
     dark = false,
@@ -100,15 +104,27 @@ export function renderEchartsTimeLine(container, points, selectedYear, options) 
   // Su fondi scuri (pannello storico, scheda interessi) la palette si inverte:
   // linea lime, testi bianchi attenuati, punto selezionato bianco.
   const palette = dark
-    ? { line: THEME.lime, area: THEME.limeArea, axis: THEME.onDarkAxis, axisLine: THEME.onDarkAxisLine, grid: THEME.onDarkGrid, selected: { color: THEME.white, borderColor: THEME.italyRed, borderWidth: 2 } }
-    : { line: THEME.green, area: THEME.greenArea, axis: THEME.axisText, axisLine: THEME.hairline, grid: THEME.grid, selected: { color: THEME.italyRed, borderColor: THEME.white, borderWidth: 2 } };
+    ? {
+        line: THEME.lime,
+        area: THEME.limeArea,
+        axis: THEME.onDarkAxis,
+        axisLine: THEME.onDarkAxisLine,
+        grid: THEME.onDarkGrid,
+        selected: { color: THEME.white, borderColor: THEME.italyRed, borderWidth: 2 }
+      }
+    : {
+        line: THEME.green,
+        area: THEME.greenArea,
+        axis: THEME.axisText,
+        axisLine: THEME.hairline,
+        grid: THEME.grid,
+        selected: { color: THEME.italyRed, borderColor: THEME.white, borderWidth: 2 }
+      };
   const chart = window.echarts.getInstanceByDom(container) ?? window.echarts.init(container, null, { renderer: "svg" });
   const years = points.map(item => item.year);
   // Interruzioni di serie (cambi di definizione, inizio delle previsioni): una linea
   // verticale tratteggiata, come nella versione SVG fatta a mano.
-  const breakLines = points
-    .map((item, index) => item.flag ? { xAxis: index, label: { show: false } } : null)
-    .filter(Boolean);
+  const breakLines = points.map((item, index) => (item.flag ? { xAxis: index, label: { show: false } } : null)).filter(Boolean);
   // Gli anni previsti (non osservati) hanno una fascia di sfondo dedicata e ogni
   // punto lo dichiara nel tooltip: un dato stimato non deve sembrare un dato rilevato.
   const firstProjected = points.findIndex(item => item.projected);
@@ -123,20 +139,21 @@ export function renderEchartsTimeLine(container, points, selectedYear, options) 
   container.setAttribute("aria-label", ariaTitle);
   const markAreas = () => {
     const ranges = [];
-    if (firstProjected >= 0) ranges.push([
-      { name: t`Previsione`, xAxis: Math.max(firstProjected - 1, 0), itemStyle: { color: THEME.forecastBand } },
-      { xAxis: points.length - 1 }
-    ]);
+    if (firstProjected >= 0)
+      ranges.push([{ name: t`Previsione`, xAxis: Math.max(firstProjected - 1, 0), itemStyle: { color: THEME.forecastBand } }, { xAxis: points.length - 1 }]);
     const compare = container._compare;
-    if (compare) ranges.push([
-      { xAxis: Math.min(compare.from, compare.to), itemStyle: { color: dark ? THEME.compareBandDark : THEME.compareBand } },
-      { xAxis: Math.max(compare.from, compare.to) }
-    ]);
-    return ranges.length ? {
-      silent: true,
-      label: { show: true, position: "insideTop", color: dark ? THEME.onDarkLabel : THEME.forecastLabel, fontSize: 11, fontWeight: 700 },
-      data: ranges
-    } : undefined;
+    if (compare)
+      ranges.push([
+        { xAxis: Math.min(compare.from, compare.to), itemStyle: { color: dark ? THEME.compareBandDark : THEME.compareBand } },
+        { xAxis: Math.max(compare.from, compare.to) }
+      ]);
+    return ranges.length
+      ? {
+          silent: true,
+          label: { show: true, position: "insideTop", color: dark ? THEME.onDarkLabel : THEME.forecastLabel, fontSize: 11, fontWeight: 700 },
+          data: ranges
+        }
+      : undefined;
   };
   chart.setOption({
     animation: false,
@@ -155,8 +172,11 @@ export function renderEchartsTimeLine(container, points, selectedYear, options) 
       textStyle: { color: THEME.white, fontSize: 12 }
     },
     xAxis: {
-      type: "category", data: years, boundaryGap: false,
-      axisLine: { lineStyle: { color: palette.axisLine } }, axisTick: { show: false },
+      type: "category",
+      data: years,
+      boundaryGap: false,
+      axisLine: { lineStyle: { color: palette.axisLine } },
+      axisTick: { show: false },
       axisLabel: { color: palette.axis, fontSize: 11 }
     },
     yAxis: {
@@ -168,22 +188,28 @@ export function renderEchartsTimeLine(container, points, selectedYear, options) 
       axisLabel: { color: palette.axis, fontSize: 11, formatter: value => shortFormat(value) },
       splitLine: { lineStyle: { color: palette.grid } }
     },
-    series: [{
-      type: "line", symbol: "circle",
-      data: points.map(item => ({
-        value: Number.isFinite(item.value) ? item.value : null,
-        symbolSize: item.year === selectedYear ? 11 : 6,
-        itemStyle: item.year === selectedYear ? palette.selected : { color: item.projected ? THEME.orange : palette.line }
-      })),
-      lineStyle: { color: palette.line, width: 2.5 },
-      areaStyle: zeroBased ? { color: palette.area } : undefined,
-      markLine: breakLines.length ? {
-        silent: true, symbol: "none",
-        lineStyle: { color: THEME.orange, type: "dashed", width: 1.5, opacity: .6 },
-        data: breakLines
-      } : undefined,
-      markArea: markAreas()
-    }]
+    series: [
+      {
+        type: "line",
+        symbol: "circle",
+        data: points.map(item => ({
+          value: Number.isFinite(item.value) ? item.value : null,
+          symbolSize: item.year === selectedYear ? 11 : 6,
+          itemStyle: item.year === selectedYear ? palette.selected : { color: item.projected ? THEME.orange : palette.line }
+        })),
+        lineStyle: { color: palette.line, width: 2.5 },
+        areaStyle: zeroBased ? { color: palette.area } : undefined,
+        markLine: breakLines.length
+          ? {
+              silent: true,
+              symbol: "none",
+              lineStyle: { color: THEME.orange, type: "dashed", width: 1.5, opacity: 0.6 },
+              data: breakLines
+            }
+          : undefined,
+        markArea: markAreas()
+      }
+    ]
   });
   // Il pannello del confronto vive accanto al grafico: così ogni serie del sito lo eredita
   // senza che ciascuna pagina debba aggiungerlo al proprio markup.
@@ -229,7 +255,11 @@ export function renderEchartsTimeLine(container, points, selectedYear, options) 
       // Con la cattura del puntatore il trascinamento sopravvive anche se il dito esce dal
       // grafico o se la libreria ridisegna l'SVG sotto di lui: senza, un pointerleave a
       // metà corsa interromperebbe il confronto a un anno a caso.
-      try { container.setPointerCapture(event.pointerId); } catch { /* niente cattura: si continua con gli eventi normali */ }
+      try {
+        container.setPointerCapture(event.pointerId);
+      } catch {
+        /* niente cattura: si continua con gli eventi normali */
+      }
     });
     container.addEventListener("pointermove", event => {
       if (dragOrigin === null) return;
@@ -303,7 +333,10 @@ export function renderEchartsTimeLine(container, points, selectedYear, options) 
     new ResizeObserver(() => chart.resize()).observe(container);
   }
   const currentPoint = points.find(item => item.year === selectedYear);
-  container.setAttribute("aria-valuetext", `${selectedYear}: ${currentPoint && Number.isFinite(currentPoint.value) ? formatValue(currentPoint.value) : t`dato non disponibile`}`);
+  container.setAttribute(
+    "aria-valuetext",
+    `${selectedYear}: ${currentPoint && Number.isFinite(currentPoint.value) ? formatValue(currentPoint.value) : t`dato non disponibile`}`
+  );
   // Con role="slider" lo screen reader annuncia una posizione: senza aria-valuenow e senza gli
   // estremi resta un cursore che non dice su quale anno si trova ne' quanti anni ha davanti.
   if (onSelectYear && years.length && Number.isFinite(selectedYear)) {
@@ -347,15 +380,24 @@ export function mountStackedBar(stage, items, selectedKey, onSelectKey) {
     xAxis: { type: "value", show: false, max: total },
     yAxis: { type: "category", show: false, data: [""] },
     tooltip: {
-      trigger: "item", confine: true,
-      formatter: params => { const item = items[params.seriesIndex]; return `${escapeLabel(item.short ?? item.label)}: ${formatCompactMoney(item.value)} · ${decimalFormatter.format(item.value / total * 100)}%`; },
-      backgroundColor: THEME.greenDark, borderWidth: 0, textStyle: { color: THEME.white, fontSize: 12 }
+      trigger: "item",
+      confine: true,
+      formatter: params => {
+        const item = items[params.seriesIndex];
+        return `${escapeLabel(item.short ?? item.label)}: ${formatCompactMoney(item.value)} · ${decimalFormatter.format((item.value / total) * 100)}%`;
+      },
+      backgroundColor: THEME.greenDark,
+      borderWidth: 0,
+      textStyle: { color: THEME.white, fontSize: 12 }
     },
     series: items.map((item, index) => {
       const share = item.value / total;
       return {
         name: item.short ?? item.label,
-        type: "bar", stack: "totale", barWidth: 72, cursor: "pointer",
+        type: "bar",
+        stack: "totale",
+        barWidth: 72,
+        cursor: "pointer",
         data: [item.value],
         itemStyle: {
           color: STACK_COLORS[index % STACK_COLORS.length],
@@ -366,8 +408,10 @@ export function mountStackedBar(stage, items, selectedKey, onSelectKey) {
         label: {
           show: !narrow && share >= 0.16,
           color: index % STACK_COLORS.length === 2 ? THEME.ink : THEME.white,
-          fontSize: 11, fontWeight: 700,
-          overflow: "truncate", width: 150,
+          fontSize: 11,
+          fontWeight: 700,
+          overflow: "truncate",
+          width: 150,
           formatter: () => item.short ?? item.label
         }
       };
@@ -400,7 +444,12 @@ export function categoryBarStage(items, selected, ariaLabel, key = "slice") {
   const total = items.reduce((sum, item) => sum + item.value, 0) || 1;
   // Il grafico ECharts e' un'immagine sola: senza questi pulsanti la scelta di una voce
   // passerebbe solo dal click, e su schermo stretto la barra mostra la sola percentuale.
-  const legend = items.map(item => `<button type="button" data-stage-key="${escapeHtml(key)}" data-stage-value="${escapeHtml(item.key)}" aria-pressed="${item.key === selected.key}"><b>${escapeHtml(item.short)}</b><span>${escapeHtml(formatCompactMoney(item.value))} · ${escapeHtml(decimalFormatter.format(item.value / total * 100))}%</span></button>`).join("");
+  const legend = items
+    .map(
+      item =>
+        `<button type="button" data-stage-key="${escapeHtml(key)}" data-stage-value="${escapeHtml(item.key)}" aria-pressed="${item.key === selected.key}"><b>${escapeHtml(item.short)}</b><span>${escapeHtml(formatCompactMoney(item.value))} · ${escapeHtml(decimalFormatter.format((item.value / total) * 100))}%</span></button>`
+    )
+    .join("");
   return `<div class="stage-echart analysis-echart stage-echart-bars" role="img" aria-label="${escapeHtml(ariaLabel)}. ${escapeHtml(t`Ogni voce è anche un pulsante qui sotto, con importo e quota.`)}" style="height:${items.length * 52 + 30}px"></div><div class="bar-list-legend">${legend}</div><div class="bar-list-detail"><b>${escapeHtml(selected.short)} · ${escapeHtml(formatCompactMoney(selected.value))}</b><p>${escapeHtml(selected.label)}</p></div>`;
 }
 
@@ -417,46 +466,58 @@ export function mountCategoryBars(stage, items, selectedKey, onSelectKey) {
     grid: { left: 8, right: 12, top: 6, bottom: 6, containLabel: true },
     xAxis: { type: "value", show: false, max: total },
     yAxis: {
-      type: "category", inverse: true, triggerEvent: true,
+      type: "category",
+      inverse: true,
+      triggerEvent: true,
       data: items.map(item => item.short ?? item.label),
-      axisLine: { show: false }, axisTick: { show: false },
+      axisLine: { show: false },
+      axisTick: { show: false },
       axisLabel: { color: THEME.ink, fontWeight: 700, fontSize: 12 }
     },
     tooltip: { show: false },
-    series: [{
-      type: "bar",
-      barWidth: 24,
-      cursor: "pointer",
-      showBackground: true,
-      backgroundStyle: { color: THEME.trackFill, borderRadius: 999 },
-      data: items.map(item => {
-        // L'etichetta sta fuori a destra, tranne sulle barre che occupano quasi tutta la
-        // traccia, dove fuori non ci starebbe. Il confronto e' sul totale, cioe' sul fondo
-        // scala dell'asse: misurandolo sulla barra piu' lunga, una barra al 20% del totale
-        // finiva "dentro" pur essendo lunga pochi pixel, e a 390px l'importo si sovrapponeva
-        // al nome della voce (")0,0%" su "Banche italiane").
-        const inside = item.value / total > 0.72;
-        return {
-          value: item.value,
-          itemStyle: { color: item.key === selectedKey ? THEME.italyRed : THEME.green, borderRadius: 999 },
-          label: { position: inside ? "insideRight" : "right", color: inside ? THEME.white : THEME.ink, distance: inside ? 10 : 5 }
-        };
-      }),
-      label: {
-        show: true, fontWeight: 700, fontSize: 11,
-        formatter: params => {
-          const share = `${decimalFormatter.format(items[params.dataIndex].value / total * 100)}%`;
-          return narrow ? share : `${formatCompactMoney(items[params.dataIndex].value)} · ${share}`;
+    series: [
+      {
+        type: "bar",
+        barWidth: 24,
+        cursor: "pointer",
+        showBackground: true,
+        backgroundStyle: { color: THEME.trackFill, borderRadius: 999 },
+        data: items.map(item => {
+          // L'etichetta sta fuori a destra, tranne sulle barre che occupano quasi tutta la
+          // traccia, dove fuori non ci starebbe. Il confronto e' sul totale, cioe' sul fondo
+          // scala dell'asse: misurandolo sulla barra piu' lunga, una barra al 20% del totale
+          // finiva "dentro" pur essendo lunga pochi pixel, e a 390px l'importo si sovrapponeva
+          // al nome della voce (")0,0%" su "Banche italiane").
+          const inside = item.value / total > 0.72;
+          return {
+            value: item.value,
+            itemStyle: { color: item.key === selectedKey ? THEME.italyRed : THEME.green, borderRadius: 999 },
+            label: { position: inside ? "insideRight" : "right", color: inside ? THEME.white : THEME.ink, distance: inside ? 10 : 5 }
+          };
+        }),
+        label: {
+          show: true,
+          fontWeight: 700,
+          fontSize: 11,
+          formatter: params => {
+            const share = `${decimalFormatter.format((items[params.dataIndex].value / total) * 100)}%`;
+            return narrow ? share : `${formatCompactMoney(items[params.dataIndex].value)} · ${share}`;
+          }
         }
+      },
+      {
+        // Zona di tocco invisibile larga quanto tutta la riga: una barra dell'1,8%
+        // sarebbe altrimenti quasi impossibile da centrare col dito.
+        type: "bar",
+        barWidth: 24,
+        barGap: "-100%",
+        z: 10,
+        cursor: "pointer",
+        itemStyle: { color: "transparent" },
+        label: { show: false },
+        data: items.map(() => total)
       }
-    }, {
-      // Zona di tocco invisibile larga quanto tutta la riga: una barra dell'1,8%
-      // sarebbe altrimenti quasi impossibile da centrare col dito.
-      type: "bar", barWidth: 24, barGap: "-100%", z: 10, cursor: "pointer",
-      itemStyle: { color: "transparent" },
-      label: { show: false },
-      data: items.map(() => total)
-    }]
+    ]
   });
   container._bars = { items, onSelectKey };
   container._narrow = narrow;

@@ -48,8 +48,11 @@ const THRESHOLD_CODES = { Q2: 20, Q3: 40, D6: 50, D7: 60, D8: 70, D9: 80, D10: 9
 
 function decodeXml(text) {
   return text
-    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"')
-    .replace(/&apos;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
     .replace(/&amp;/g, "&");
 }
 
@@ -58,7 +61,10 @@ function decodeXml(text) {
 export function readZipEntries(buffer) {
   let eocd = -1;
   for (let i = buffer.length - 22; i >= 0; i -= 1) {
-    if (buffer.readUInt32LE(i) === 0x06054b50) { eocd = i; break; }
+    if (buffer.readUInt32LE(i) === 0x06054b50) {
+      eocd = i;
+      break;
+    }
   }
   if (eocd === -1) throw new Error("Archivio ZIP non riconosciuto: manca la end of central directory");
   const count = buffer.readUInt16LE(eocd + 10);
@@ -198,8 +204,14 @@ export function buildSnapshot(sheets, { fileUrl = null, retrievedAt = new Date()
 
   const series = years.map(year => {
     const quarter = totals.get(totalKey("N", "NWA"))?.get(year)?.quarter ?? null;
-    const millions = key => { const value = pick(totals, key, year); return value === null ? null : round(value * 1e6); };
-    const thousands = key => { const value = pick(totals, key, year); return value === null ? null : round(value * 1e3); };
+    const millions = key => {
+      const value = pick(totals, key, year);
+      return value === null ? null : round(value * 1e6);
+    };
+    const thousands = key => {
+      const value = pick(totals, key, year);
+      return value === null ? null : round(value * 1e3);
+    };
     const netWealth = millions(totalKey("N", "NWA"));
     const perHouseholdNet = thousands(perHouseholdKey("N", "NWA"));
     const row = {
@@ -236,40 +248,44 @@ export function buildSnapshot(sheets, { fileUrl = null, retrievedAt = new Date()
     return row;
   });
 
-  const thresholds = years.map(year => {
-    const row = { year };
-    for (const [code, percentile] of Object.entries(THRESHOLD_CODES)) {
-      const value = pick(thresholdRows, `DWA.Q.IT.S14.N.TH.NWA.${code}.EUR.S.N`, year);
-      row[`p${percentile}`] = value === null ? null : round(value * 1e3);
-    }
-    return row;
-  }).filter(row => Object.keys(THRESHOLD_CODES).every(code => row[`p${THRESHOLD_CODES[code]}`] !== null));
+  const thresholds = years
+    .map(year => {
+      const row = { year };
+      for (const [code, percentile] of Object.entries(THRESHOLD_CODES)) {
+        const value = pick(thresholdRows, `DWA.Q.IT.S14.N.TH.NWA.${code}.EUR.S.N`, year);
+        row[`p${percentile}`] = value === null ? null : round(value * 1e3);
+      }
+      return row;
+    })
+    .filter(row => Object.keys(THRESHOLD_CODES).every(code => row[`p${THRESHOLD_CODES[code]}`] !== null));
 
   const groups = GROUPS.map(group => ({
     key: group.key,
     label: group.label,
     fromPercentile: group.fromPercentile,
     toPercentile: group.toPercentile,
-    years: years.map(year => {
-      const total = pick(byDecile, `DWA.Q.IT.S14.N.LE.NWA.${group.code}.EUR.S.N`, year);
-      const netWealthAll = pick(totals, totalKey("N", "NWA"), year);
-      const perHousehold = {};
-      for (const [code, name] of Object.entries(INSTRUMENTS)) {
-        if (code === "F_NNA") {
-          perHousehold.totalAssets = round((pick(byDecile, `DWA.Q.IT.S14.A.LE.F_NNA.${group.code}.EUR_R_NH.S.N`, year) ?? 0) * 1e3);
-          perHousehold.totalLiabilities = round((pick(byDecile, `DWA.Q.IT.S14.L.LE.F_NNA.${group.code}.EUR_R_NH.S.N`, year) ?? 0) * 1e3);
-          continue;
+    years: years
+      .map(year => {
+        const total = pick(byDecile, `DWA.Q.IT.S14.N.LE.NWA.${group.code}.EUR.S.N`, year);
+        const netWealthAll = pick(totals, totalKey("N", "NWA"), year);
+        const perHousehold = {};
+        for (const [code, name] of Object.entries(INSTRUMENTS)) {
+          if (code === "F_NNA") {
+            perHousehold.totalAssets = round((pick(byDecile, `DWA.Q.IT.S14.A.LE.F_NNA.${group.code}.EUR_R_NH.S.N`, year) ?? 0) * 1e3);
+            perHousehold.totalLiabilities = round((pick(byDecile, `DWA.Q.IT.S14.L.LE.F_NNA.${group.code}.EUR_R_NH.S.N`, year) ?? 0) * 1e3);
+            continue;
+          }
+          const side = code === "F4B" || code === "F4X" ? "L" : code === "NWA" ? "N" : "A";
+          const value = pick(byDecile, `DWA.Q.IT.S14.${side}.LE.${code}.${group.code}.EUR_R_NH.S.N`, year);
+          perHousehold[name] = value === null ? null : round(value * 1e3);
         }
-        const side = code === "F4B" || code === "F4X" ? "L" : code === "NWA" ? "N" : "A";
-        const value = pick(byDecile, `DWA.Q.IT.S14.${side}.LE.${code}.${group.code}.EUR_R_NH.S.N`, year);
-        perHousehold[name] = value === null ? null : round(value * 1e3);
-      }
-      return {
-        year,
-        shareOfNetWealth: total !== null && netWealthAll ? round1(total / netWealthAll * 100) : null,
-        perHousehold
-      };
-    }).filter(row => row.perHousehold.netWealth !== null)
+        return {
+          year,
+          shareOfNetWealth: total !== null && netWealthAll ? round1((total / netWealthAll) * 100) : null,
+          perHousehold
+        };
+      })
+      .filter(row => row.perHousehold.netWealth !== null)
   }));
 
   const latest = series.at(-1);
@@ -314,7 +330,9 @@ export function validateSnapshot(snapshot) {
     if (median && Math.abs(row.p50 - median) / median > 0.02) throw new Error(`La soglia del 50° percentile non coincide con la mediana nel ${row.year}`);
   }
   for (const row of series) {
-    const shares = groups.map(group => group.years.find(item => item.year === row.year)?.shareOfNetWealth).filter(value => value !== null && value !== undefined);
+    const shares = groups
+      .map(group => group.years.find(item => item.year === row.year)?.shareOfNetWealth)
+      .filter(value => value !== null && value !== undefined);
     if (groups.length && shares.length === groups.length) {
       const sum = shares.reduce((total, value) => total + value, 0);
       if (Math.abs(sum - 100) > 1.5) throw new Error(`Le quote dei gruppi non sommano a 100 nel ${row.year} (${sum})`);
@@ -343,8 +361,7 @@ async function fetchOfficial(url, { binary = false } = {}) {
 // Il nome del file cambia a ogni trimestre (…2010q4-2025q4.xlsx): lo ricaviamo
 // dalla pagina ufficiale invece di fissarlo nel codice.
 export function findWorkbookUrl(html) {
-  const matches = [...html.matchAll(/href=['"]\s*([^'"]*Conti-Distributivi-della-Ricchezza[^'"]*?\.xlsx)\s*['"]/gi)]
-    .map(match => match[1].trim());
+  const matches = [...html.matchAll(/href=['"]\s*([^'"]*Conti-Distributivi-della-Ricchezza[^'"]*?\.xlsx)\s*['"]/gi)].map(match => match[1].trim());
   if (!matches.length) throw new Error("Nessun file dei Conti distributivi trovato nella pagina ufficiale");
   const stamp = url => {
     const period = url.match(/(\d{4})q([1-4])\.xlsx$/i);

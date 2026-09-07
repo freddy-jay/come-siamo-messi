@@ -38,9 +38,7 @@ export function publicPath(urlPath) {
   // ricchezza.html e "/en" (una cartella) serve en/index.html.
   if (requested && !extname(requested)) {
     const directory = normalize(join(root, requested));
-    requested = directory.startsWith(root) && existsSync(directory) && statSync(directory).isDirectory()
-      ? join(requested, "index.html")
-      : `${requested}.html`;
+    requested = directory.startsWith(root) && existsSync(directory) && statSync(directory).isDirectory() ? join(requested, "index.html") : `${requested}.html`;
   }
   const resolved = normalize(join(root, requested));
   return resolved.startsWith(root) ? resolved : null;

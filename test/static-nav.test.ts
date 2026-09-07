@@ -5,7 +5,21 @@ import { siteSource } from "../scripts/site-modules.ts";
 
 // Il menu e i link del piè di pagina esistono anche come HTML statico: il modulo del menu li
 // riscrive, ma un crawler che non esegue JavaScript deve trovare le altre pagine.
-const PAGES = ["index", "previsto-e-speso", "le-mie-tasse", "pensioni", "debito-pubblico", "ricchezza", "europa", "redditi", "regioni", "lavoro", "crescita", "pressione-fiscale", "catalogo"];
+const PAGES = [
+  "index",
+  "previsto-e-speso",
+  "le-mie-tasse",
+  "pensioni",
+  "debito-pubblico",
+  "ricchezza",
+  "europa",
+  "redditi",
+  "regioni",
+  "lavoro",
+  "crescita",
+  "pressione-fiscale",
+  "catalogo"
+];
 
 function navTargets() {
   const block = siteSource().match(/(?:export )?const NAV_LINKS = \[([\s\S]*?)\];/);
@@ -23,7 +37,7 @@ test("ogni pagina pubblicata contiene il menu statico con le stesse mete di NAV_
       const header = html.match(/<header class="site-header"[^>]*>([\s\S]*?)<\/header>/);
       assert.ok(header && header[1].includes("<nav"), `${file}: manca il menu statico nell'header`);
       for (const target of targets) {
-        const href = lang === "it" ? target : (target.startsWith("/#") ? `/en${target.slice(1)}` : `/en${target}`);
+        const href = lang === "it" ? target : target.startsWith("/#") ? `/en${target.slice(1)}` : `/en${target}`;
         assert.ok(header[1].includes(`href="${href}"`), `${file}: manca il link statico a ${href}`);
       }
       const otherLang = lang === "it" ? 'hreflang="en"' : 'hreflang="it"';

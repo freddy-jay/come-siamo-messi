@@ -141,11 +141,13 @@ function datasetForCode(catalog, code) {
 }
 
 function columnMap(headers) {
-  return new Map(FIELDS.map(([key, aliases]) => {
-    const index = headers.findIndex(header => aliases.includes(header));
-    if (index < 0) throw new Error(`Colonna mancante per ${key}: ${aliases.join(" / ")}`);
-    return [key, index];
-  }));
+  return new Map(
+    FIELDS.map(([key, aliases]) => {
+      const index = headers.findIndex(header => aliases.includes(header));
+      if (index < 0) throw new Error(`Colonna mancante per ${key}: ${aliases.join(" / ")}`);
+      return [key, index];
+    })
+  );
 }
 
 function numberFrom(value, field, year) {
@@ -209,7 +211,10 @@ function friendlyLabel(value) {
 }
 
 function revenueDetailIdentity(rawCode, rawLabel) {
-  const normalized = rawLabel.toLocaleLowerCase("it").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const normalized = rawLabel
+    .toLocaleLowerCase("it")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
   const rules = [
     ["1", "irpef", "Imposta sul reddito delle persone fisiche", /imposta sui redditi$|imposta sul reddito delle persone fisiche/],
     ["1", "ires", "Imposta sul reddito delle società", /imposta sul reddito delle societa/],
@@ -235,19 +240,22 @@ function revenueDetailIdentity(rawCode, rawLabel) {
 export function normalizeBreakdownRows(text, kind) {
   const [headers, ...records] = parseDelimited(text.replace(/^\uFEFF/, ""));
   if (!headers || records.length === 0) throw new Error(`Il CSV di dettaglio ${kind} non contiene righe dati.`);
-  const config = kind === "spending" ? {
-    year: "Esercizio Finanziario",
-    titleCode: "Codice Titolo",
-    itemCode: "Codice Macroaggregato",
-    label: "Macroaggregato",
-    value: "Previsioni Definitive CP"
-  } : {
-    year: "Esercizio Finanziario",
-    titleCode: "Codice Titolo",
-    itemCode: "Codice Categoria",
-    label: "Categoria",
-    value: "Previsioni Definitive CP A1"
-  };
+  const config =
+    kind === "spending"
+      ? {
+          year: "Esercizio Finanziario",
+          titleCode: "Codice Titolo",
+          itemCode: "Codice Macroaggregato",
+          label: "Macroaggregato",
+          value: "Previsioni Definitive CP"
+        }
+      : {
+          year: "Esercizio Finanziario",
+          titleCode: "Codice Titolo",
+          itemCode: "Codice Categoria",
+          label: "Categoria",
+          value: "Previsioni Definitive CP A1"
+        };
   const columns = Object.fromEntries(Object.entries(config).map(([key, name]) => [key, requiredColumn(headers, name)]));
   return records.map(record => {
     const year = numberFrom(record[columns.year], "year", "sconosciuto");
@@ -265,19 +273,21 @@ export function normalizeDeepBreakdownRows(text, kind) {
   const [headers, ...records] = parseDelimited(text.replace(/^\uFEFF/, ""));
   if (!headers || records.length === 0) throw new Error(`Il CSV di secondo livello ${kind} non contiene righe dati.`);
   const spending = kind === "spending";
-  const columns = spending ? {
-    year: requiredColumn(headers, "Esercizio Finanziario"),
-    parentCode: requiredColumn(headers, "Codice Macroaggregato"),
-    code: requiredColumn(headers, "Codice Missione"),
-    label: requiredColumn(headers, "Missione"),
-    value: requiredColumn(headers, "Previsioni Definitive CP")
-  } : {
-    year: requiredColumn(headers, "Esercizio Finanziario"),
-    parentCode: requiredColumn(headers, "Codice Tipologia"),
-    code: requiredColumn(headers, "Codice Tipologia"),
-    label: requiredColumn(headers, "Tipologia"),
-    value: requiredColumn(headers, "Previsioni Definitive CP A1")
-  };
+  const columns = spending
+    ? {
+        year: requiredColumn(headers, "Esercizio Finanziario"),
+        parentCode: requiredColumn(headers, "Codice Macroaggregato"),
+        code: requiredColumn(headers, "Codice Missione"),
+        label: requiredColumn(headers, "Missione"),
+        value: requiredColumn(headers, "Previsioni Definitive CP")
+      }
+    : {
+        year: requiredColumn(headers, "Esercizio Finanziario"),
+        parentCode: requiredColumn(headers, "Codice Tipologia"),
+        code: requiredColumn(headers, "Codice Tipologia"),
+        label: requiredColumn(headers, "Tipologia"),
+        value: requiredColumn(headers, "Previsioni Definitive CP A1")
+      };
   const grouped = new Map();
   for (const record of records) {
     const year = numberFrom(record[columns.year], "year", "sconosciuto");
@@ -312,7 +322,21 @@ async function fetchCsv(url, attempt = 1) {
 }
 
 function pickPublicMeasures(row) {
-  return Object.fromEntries(["finalRevenue", "finalSpending", "netBalance", "primaryBalance", "publicSaving", "currentSpending", "interestSpending", "capitalSpending", "taxRevenue", "nonTaxRevenue", "assetSaleRevenue"].map(key => [key, row[key]]));
+  return Object.fromEntries(
+    [
+      "finalRevenue",
+      "finalSpending",
+      "netBalance",
+      "primaryBalance",
+      "publicSaving",
+      "currentSpending",
+      "interestSpending",
+      "capitalSpending",
+      "taxRevenue",
+      "nonTaxRevenue",
+      "assetSaleRevenue"
+    ].map(key => [key, row[key]])
+  );
 }
 
 function breakdown(rows, year, titleCodes) {
@@ -334,7 +358,21 @@ function deepBreakdown(rows, year, parentCode) {
     .sort((left, right) => right.value - left.value || left.label.localeCompare(right.label, "it"));
 }
 
-export function buildSnapshot({ actualRows, budgetRows, spendingRows, revenueRows, spendingDeepRows, revenueDeepRows, actualSource, budgetSource, spendingSource, revenueSource, spendingDeepSource, revenueDeepSource, retrievedAt = new Date().toISOString() }) {
+export function buildSnapshot({
+  actualRows,
+  budgetRows,
+  spendingRows,
+  revenueRows,
+  spendingDeepRows,
+  revenueDeepRows,
+  actualSource,
+  budgetSource,
+  spendingSource,
+  revenueSource,
+  spendingDeepSource,
+  revenueDeepSource,
+  retrievedAt = new Date().toISOString()
+}) {
   if (actualRows.length < 2) throw new Error("Servono almeno due anni di rendiconto per mostrare un andamento.");
   const budgetByYear = new Map(budgetRows.map(row => [row.year, row]));
   const series = actualRows.map(actual => {
@@ -353,12 +391,13 @@ export function buildSnapshot({ actualRows, budgetRows, spendingRows, revenueRow
     for (const [key, items] of Object.entries(details)) {
       if (!items.length) throw new Error(`Il dettaglio ${key} è vuoto per il ${actual.year}.`);
       const difference = expected[key] - breakdownTotal(items);
-      if (!closeEnough(difference, 0)) items.push({
-        code: "reconciliation",
-        label: difference > 0 ? "Somme non separate nel file di dettaglio" : "Rettifica tra i file MEF",
-        value: difference,
-        inferred: true
-      });
+      if (!closeEnough(difference, 0))
+        items.push({
+          code: "reconciliation",
+          label: difference > 0 ? "Somme non separate nel file di dettaglio" : "Rettifica tra i file MEF",
+          value: difference,
+          inferred: true
+        });
       if (!closeEnough(breakdownTotal(items), expected[key])) throw new Error(`Il dettaglio ${key} non riconcilia con i saldi per il ${actual.year}.`);
     }
     const deepDetails = {};
@@ -369,12 +408,13 @@ export function buildSnapshot({ actualRows, budgetRows, spendingRows, revenueRow
         const children = deepBreakdown(rows, actual.year, item.code);
         if (!children.length) continue;
         const difference = item.value - breakdownTotal(children);
-        if (!closeEnough(difference, 0)) children.push({
-          code: "reconciliation",
-          label: difference > 0 ? "Somme non separate nel secondo livello" : "Rettifica tra i file MEF",
-          value: difference,
-          inferred: true
-        });
+        if (!closeEnough(difference, 0))
+          children.push({
+            code: "reconciliation",
+            label: difference > 0 ? "Somme non separate nel secondo livello" : "Rettifica tra i file MEF",
+            value: difference,
+            inferred: true
+          });
         if (!closeEnough(breakdownTotal(children), item.value)) throw new Error(`Il secondo livello ${key}/${item.code} non riconcilia per il ${actual.year}.`);
         deepDetails[key][item.code] = children;
       }

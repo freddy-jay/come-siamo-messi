@@ -12,8 +12,10 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const DEFAULT_OUTPUT = fileURLToPath(new URL("../public/data/territorial-accounts.json", import.meta.url));
 
 export const OFFICIAL_HOST = /(^|\.)politichecoesione\.governo\.it$/i;
-export const CATALOG_URL = "https://politichecoesione.governo.it/it/politica-di-coesione/misurazione-valutazione-e-trasparenza/la-misurazione-delle-politiche-di-coesione/conti-pubblici-territoriali-cpt/i-dati/catalogo-open-cpt/";
-export const METHOD_URL = "https://politichecoesione.governo.it/it/politica-di-coesione/misurazione-valutazione-e-trasparenza/la-misurazione-delle-politiche-di-coesione/conti-pubblici-territoriali-cpt/";
+export const CATALOG_URL =
+  "https://politichecoesione.governo.it/it/politica-di-coesione/misurazione-valutazione-e-trasparenza/la-misurazione-delle-politiche-di-coesione/conti-pubblici-territoriali-cpt/i-dati/catalogo-open-cpt/";
+export const METHOD_URL =
+  "https://politichecoesione.governo.it/it/politica-di-coesione/misurazione-valutazione-e-trasparenza/la-misurazione-delle-politiche-di-coesione/conti-pubblici-territoriali-cpt/";
 // Note legali del sito (verificate il 2026-09-07): contenuti con licenza CC BY 3.0 IT,
 // riutilizzabili citando la fonte e, ove possibile, l'indirizzo della pagina originale.
 export const LICENSE = {
@@ -26,8 +28,22 @@ export const LICENSE = {
 // Gli indirizzi dei file cambiano quando il Dipartimento ripubblica il catalogo:
 // aggiornare qui, mai accettare indirizzi letti dai dati.
 export const SOURCE_FILES = [
-  { id: "revenue", code: "EN_PA_TS_CETOT", url: "https://politichecoesione.governo.it/media/qmdjfuxf/en_pa_ts_cetot.csv", categoryColumn: "Categoria Entrate", category: "E - 163 - TOTALE ENTRATE", valueColumn: "E - Consolidato PA" },
-  { id: "spending", code: "SP_PA_TS_CETOT", url: "https://politichecoesione.governo.it/media/iw1jis2a/sp_pa_ts_cetot.csv", categoryColumn: "Categoria Spese", category: "S - 445 - TOTALE SPESA", valueColumn: "S - Consolidato PA" }
+  {
+    id: "revenue",
+    code: "EN_PA_TS_CETOT",
+    url: "https://politichecoesione.governo.it/media/qmdjfuxf/en_pa_ts_cetot.csv",
+    categoryColumn: "Categoria Entrate",
+    category: "E - 163 - TOTALE ENTRATE",
+    valueColumn: "E - Consolidato PA"
+  },
+  {
+    id: "spending",
+    code: "SP_PA_TS_CETOT",
+    url: "https://politichecoesione.governo.it/media/iw1jis2a/sp_pa_ts_cetot.csv",
+    categoryColumn: "Categoria Spese",
+    category: "S - 445 - TOTALE SPESA",
+    valueColumn: "S - Consolidato PA"
+  }
 ];
 
 export const LEVELS = {
@@ -101,12 +117,16 @@ export function buildSnapshot({ revenueRows, spendingRows, retrievedAt = new Dat
   const years = [...new Set([...revenueRows, ...spendingRows].map(row => row.year))].sort((a, b) => a - b);
   const regions = new Map();
   const ensure = row => {
-    if (!regions.has(row.code)) regions.set(row.code, { code: row.code, name: row.name, macro: row.macro, revenue: emptySeries(years), spending: emptySeries(years) });
+    if (!regions.has(row.code))
+      regions.set(row.code, { code: row.code, name: row.name, macro: row.macro, revenue: emptySeries(years), spending: emptySeries(years) });
     const region = regions.get(row.code);
     if (region.name !== row.name || region.macro !== row.macro) throw new Error(`Nome o area incoerente per il territorio ${row.code}`);
     return region;
   };
-  for (const [field, rows] of [["revenue", revenueRows], ["spending", spendingRows]]) {
+  for (const [field, rows] of [
+    ["revenue", revenueRows],
+    ["spending", spendingRows]
+  ]) {
     for (const row of rows) {
       const series = ensure(row)[field];
       const index = years.indexOf(row.year);
@@ -134,7 +154,13 @@ export function buildSnapshot({ revenueRows, spendingRows, retrievedAt = new Dat
       universe: "PA",
       unit: "MIO_EUR",
       retrievedAt,
-      datasets: SOURCE_FILES.map(spec => ({ id: spec.id, code: spec.code, url: spec.url, category: spec.category, rows: (spec.id === "revenue" ? revenueRows : spendingRows).length }))
+      datasets: SOURCE_FILES.map(spec => ({
+        id: spec.id,
+        code: spec.code,
+        url: spec.url,
+        category: spec.category,
+        rows: (spec.id === "revenue" ? revenueRows : spendingRows).length
+      }))
     },
     years,
     levels: LEVEL_IDS,
@@ -156,19 +182,23 @@ export function validateSnapshot(snapshot) {
   if (!Array.isArray(snapshot.source.datasets) || snapshot.source.datasets.length !== SOURCE_FILES.length) throw new Error("Tavole di origine incomplete");
   for (const spec of SOURCE_FILES) {
     const dataset = snapshot.source.datasets.find(item => item.id === spec.id);
-    if (!dataset || dataset.code !== spec.code || officialCptUrl(dataset.url).href !== spec.url || dataset.category !== spec.category) throw new Error(`Tavola di origine non ufficiale: ${spec.id}`);
+    if (!dataset || dataset.code !== spec.code || officialCptUrl(dataset.url).href !== spec.url || dataset.category !== spec.category)
+      throw new Error(`Tavola di origine non ufficiale: ${spec.id}`);
   }
   const years = snapshot.years;
-  if (!Array.isArray(years) || years.length < 10 || years[0] !== FIRST_YEAR || years.some((year, index) => year !== FIRST_YEAR + index)) throw new Error("Anni non contigui dal 2000");
+  if (!Array.isArray(years) || years.length < 10 || years[0] !== FIRST_YEAR || years.some((year, index) => year !== FIRST_YEAR + index))
+    throw new Error("Anni non contigui dal 2000");
   if (!Array.isArray(snapshot.levels) || snapshot.levels.join() !== LEVEL_IDS.join()) throw new Error("Livelli di amministrazione inattesi");
   const codes = snapshot.regions.map(region => region.code);
   if (codes.join() !== REGION_CODES.join()) throw new Error(`Territori inattesi: ${codes.join(",")}`);
   for (const region of snapshot.regions) {
-    if (typeof region.name !== "string" || !region.name.trim() || !["Centro-Nord", "Mezzogiorno"].includes(region.macro)) throw new Error(`Territorio non valido: ${region.code}`);
+    if (typeof region.name !== "string" || !region.name.trim() || !["Centro-Nord", "Mezzogiorno"].includes(region.macro))
+      throw new Error(`Territorio non valido: ${region.code}`);
     for (const field of ["revenue", "spending"]) {
       const series = region[field];
       for (const key of ["total", ...LEVEL_IDS]) {
-        if (!Array.isArray(series?.[key]) || series[key].length !== years.length || series[key].some(value => !Number.isFinite(value))) throw new Error(`Serie incompleta: ${field}.${key} per ${region.name}`);
+        if (!Array.isArray(series?.[key]) || series[key].length !== years.length || series[key].some(value => !Number.isFinite(value)))
+          throw new Error(`Serie incompleta: ${field}.${key} per ${region.name}`);
       }
       series.total.forEach((total, index) => {
         const sum = LEVEL_IDS.reduce((acc, level) => acc + series[level][index], 0);

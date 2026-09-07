@@ -30,7 +30,12 @@ test("previsioni, variazioni e riscossione si riconciliano", async () => {
   for (const row of data.budgetExecution) {
     assert.ok(closeEnough(row.definitive, row.initial + row.variations));
     assert.ok(row.paidCompetence >= 0);
-    assert.ok(closeEnough(row.categories.reduce((sum, item) => sum + item.definitive, 0), row.definitive));
+    assert.ok(
+      closeEnough(
+        row.categories.reduce((sum, item) => sum + item.definitive, 0),
+        row.definitive
+      )
+    );
   }
   for (const row of data.revenueCollection) {
     assert.ok(closeEnough(row.definitive, row.initial + row.variations));
@@ -65,7 +70,12 @@ test("sanità, lavoro pubblico e fondi UE espongono serie coerenti", async () =>
 
   assert.ok(data.europeanFunds.years.length >= 8);
   for (const year of data.europeanFunds.years) {
-    assert.ok(closeEnough(year.total, year.quarters.reduce((sum, item) => sum + item.total, 0)));
+    assert.ok(
+      closeEnough(
+        year.total,
+        year.quarters.reduce((sum, item) => sum + item.total, 0)
+      )
+    );
   }
 });
 

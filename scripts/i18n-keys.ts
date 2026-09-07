@@ -80,7 +80,7 @@ function skipExpression(source, start, keys) {
       index = template.end;
       continue;
     }
-    if (char === "\"" || char === "'") {
+    if (char === '"' || char === "'") {
       index = skipString(source, index);
       continue;
     }

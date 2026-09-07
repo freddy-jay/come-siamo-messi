@@ -26,7 +26,18 @@ export function unavailableScene(message, source) {
 // solo dopo che app.js ha disegnato l'intestazione e chiamato collectElements(), mentre
 // questa chiamata avviene quando il modulo della pagina viene valutato, cioè prima.
 // Cercarli qui darebbe undefined su ogni scena.
-export function mountPlayground({ deckAttr, urlParam, deckScenes, deepScenes = [], sceneField, selectionsField, renderers, elementsFor, guard, onControlChange }) {
+export function mountPlayground({
+  deckAttr,
+  urlParam,
+  deckScenes,
+  deepScenes = [],
+  sceneField,
+  selectionsField,
+  renderers,
+  elementsFor,
+  guard,
+  onControlChange
+}) {
   const allScenes = [...deckScenes, ...deepScenes];
 
   function activeSceneId() {
@@ -41,9 +52,16 @@ export function mountPlayground({ deckAttr, urlParam, deckScenes, deepScenes = [
     const scene = allScenes.find(item => item.id === sceneId) ?? allScenes[0];
     if (els.deck) {
       if (!els.deck.children.length) {
-        els.deck.innerHTML = deckScenes.map(item => `<button class="question-card" type="button" role="tab" aria-controls="${els.playground.id}" aria-selected="${item.id === scene.id}" data-${deckAttr}="${item.id}"><b>${escapeHtml(item.short)}</b></button>`).join("");
+        els.deck.innerHTML = deckScenes
+          .map(
+            item =>
+              `<button class="question-card" type="button" role="tab" aria-controls="${els.playground.id}" aria-selected="${item.id === scene.id}" data-${deckAttr}="${item.id}"><b>${escapeHtml(item.short)}</b></button>`
+          )
+          .join("");
       } else {
-        els.deck.querySelectorAll(`[data-${deckAttr}]`).forEach(button => button.setAttribute("aria-selected", String(button.getAttribute(`data-${deckAttr}`) === scene.id)));
+        els.deck
+          .querySelectorAll(`[data-${deckAttr}]`)
+          .forEach(button => button.setAttribute("aria-selected", String(button.getAttribute(`data-${deckAttr}`) === scene.id)));
       }
     }
     const view = renderers[scene.id]();
@@ -55,7 +73,7 @@ export function mountPlayground({ deckAttr, urlParam, deckScenes, deepScenes = [
     // sparisce: il fuoco tornerebbe al body a ogni scelta. Ce lo ricordiamo per rimetterlo
     // sull'equivalente nel markup nuovo.
     const focused = document.activeElement;
-    const focusedValue = focused && els.stage.contains(focused) ? focused.dataset?.stageValue ?? null : null;
+    const focusedValue = focused && els.stage.contains(focused) ? (focused.dataset?.stageValue ?? null) : null;
     // Se il markup dello stage non cambia (scene ECharts: contenitore stabile, dati via
     // setOption) il DOM resta al suo posto e l'istanza del grafico sopravvive al render.
     if (els.stage._markup !== view.stage) {
@@ -145,16 +163,18 @@ export function mountUnitSwitch(container, { key, baseId, absoluteLabel = t`In e
 export function metric(label, value, note = "") {
   // Alcune metriche riportano una frase e non una cifra (il nome di un'opera, una
   // definizione): col corpo da numerone finirebbero su tre righe, più grandi del titolo.
-  const wordy = String(value).length > 18 ? " class=\"wordy\"" : "";
+  const wordy = String(value).length > 18 ? ' class="wordy"' : "";
   return `<div><span>${escapeLabel(label)}</span><b${wordy}>${escapeLabel(value)}</b>${note ? `<small>${escapeLabel(note)}</small>` : ""}</div>`;
 }
 
 export function controlSelect(key, label, options, selected) {
-  return `<label><span>${escapeHtml(label)}</span><select data-control="${escapeHtml(key)}">${options.map(option => {
-    const value = typeof option === "object" ? option.value : option;
-    const text = typeof option === "object" ? option.label : option;
-    return `<option value="${escapeHtml(value)}"${String(value) === String(selected) ? " selected" : ""}>${escapeLabel(text)}</option>`;
-  }).join("")}</select></label>`;
+  return `<label><span>${escapeHtml(label)}</span><select data-control="${escapeHtml(key)}">${options
+    .map(option => {
+      const value = typeof option === "object" ? option.value : option;
+      const text = typeof option === "object" ? option.label : option;
+      return `<option value="${escapeHtml(value)}"${String(value) === String(selected) ? " selected" : ""}>${escapeLabel(text)}</option>`;
+    })
+    .join("")}</select></label>`;
 }
 
 export function explorerSelection(id, defaults) {
@@ -168,7 +188,9 @@ export function analysisSource(role) {
 
 export function sourceMarkup(role, customText = t`Fonte: BDAP · Ragioneria Generale dello Stato`, { respectsMode = false } = {}) {
   const source = analysisSource(role);
-  const base = source ? `${escapeHtml(customText)} · <a href="${escapeHtml(source.apiUrl)}" target="_blank" rel="noreferrer">${t`apri la pubblicazione ↗`}</a>` : escapeHtml(customText);
+  const base = source
+    ? `${escapeHtml(customText)} · <a href="${escapeHtml(source.apiUrl)}" target="_blank" rel="noreferrer">${t`apri la pubblicazione ↗`}</a>`
+    : escapeHtml(customText);
   const note = !respectsMode && state.valueMode === "real" ? t` Questa scheda resta come pubblicata, senza rivalutazione.` : "";
   return base + note;
 }

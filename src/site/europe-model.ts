@@ -1,5 +1,33 @@
 // Pure model shared by the static client and pipeline tests. Missing is never zero.
-export const COUNTRIES = ["AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "EL", "HU", "IE", "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE"];
+export const COUNTRIES = [
+  "AT",
+  "BE",
+  "BG",
+  "HR",
+  "CY",
+  "CZ",
+  "DK",
+  "EE",
+  "FI",
+  "FR",
+  "DE",
+  "EL",
+  "HU",
+  "IE",
+  "IT",
+  "LV",
+  "LT",
+  "LU",
+  "MT",
+  "NL",
+  "PL",
+  "PT",
+  "RO",
+  "SK",
+  "SI",
+  "ES",
+  "SE"
+];
 export const AGGREGATES = ["EU27_2020", "EA21"];
 export const FUNCTIONS = ["TOTAL", ...Array.from({ length: 10 }, (_, i) => `GF${String(i + 1).padStart(2, "0")}`)];
 const missing = () => ({ value: null, flag: "" });
@@ -10,13 +38,17 @@ export function observation(snapshot, metric, unit, geo, year) {
   const amount = cell(snapshot, metric, "MIO_EUR", geo, year);
   const population = cell(snapshot, metric === "debt" ? "populationJanuary" : "populationAverage", "NR", geo, Number(year) + (metric === "debt" ? 1 : 0));
   const flag = [...new Set(`${amount.flag}${population.flag}`.replaceAll(" ", ""))].sort().join("");
-  return { value: Number.isFinite(amount.value) && Number.isFinite(population.value) && population.value > 0 ? amount.value * 1_000_000 / population.value : null, flag };
+  return {
+    value: Number.isFinite(amount.value) && Number.isFinite(population.value) && population.value > 0 ? (amount.value * 1_000_000) / population.value : null,
+    flag
+  };
 }
 export function historyYears(snapshot, metric, unit, geos) {
   const sourceUnit = unit === "perCapita" ? "MIO_EUR" : unit === "gdp" ? "PC_GDP" : "PC_TOT";
   const years = geos.flatMap(geo => Object.keys(snapshot.series?.[metric]?.[sourceUnit]?.[geo] ?? {}).map(Number));
   if (!years.length) return [];
-  const start = Math.min(...years), end = Math.max(...years);
+  const start = Math.min(...years),
+    end = Math.max(...years);
   return Array.from({ length: end - start + 1 }, (_, i) => start + i);
 }
 export function availableYears(snapshot, metric, unit, geos) {
@@ -29,10 +61,13 @@ export function ranking(snapshot, metric, unit, year) {
   const key = row => Math.round(row.value * scale);
   const rows = all.filter(row => Number.isFinite(row.value)).sort((a, b) => key(b) - key(a) || a.geo.localeCompare(b.geo));
   let rank = 0;
-  return { rows: rows.map((row, i) => {
-    if (i === 0 || key(row) !== key(rows[i - 1])) rank = i + 1;
-    return { ...row, rank, tied: rows.some((other, j) => j !== i && key(other) === key(row)) };
-  }), missing: all.filter(row => !Number.isFinite(row.value)).map(row => row.geo) };
+  return {
+    rows: rows.map((row, i) => {
+      if (i === 0 || key(row) !== key(rows[i - 1])) rank = i + 1;
+      return { ...row, rank, tied: rows.some((other, j) => j !== i && key(other) === key(row)) };
+    }),
+    missing: all.filter(row => !Number.isFinite(row.value)).map(row => row.geo)
+  };
 }
 
 // Keep the original EU positions when Italy sits outside the first five.
@@ -58,7 +93,10 @@ export function featuredCountries(rows) {
 export function assignCountryColors(geos, previous, palette, fixed) {
   const colors = new Map();
   const pool = [...palette];
-  const take = color => { pool.splice(pool.indexOf(color), 1); return color; };
+  const take = color => {
+    pool.splice(pool.indexOf(color), 1);
+    return color;
+  };
   const list = geos.filter(geo => geo !== "IT" && !AGGREGATES.includes(geo));
   for (const geo of list) if (pool.includes(fixed[geo])) colors.set(geo, take(fixed[geo]));
   for (const geo of list) if (!colors.has(geo) && pool.includes(previous.get(geo))) colors.set(geo, take(previous.get(geo)));

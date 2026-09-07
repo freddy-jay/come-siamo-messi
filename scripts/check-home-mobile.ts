@@ -16,9 +16,15 @@ try {
     const before = await page.locator("[data-account-ledger]").innerText();
     await page.locator("#account-year").selectOption("2020");
     assert.notEqual(await page.locator("[data-account-ledger]").innerText(), before);
-    const nominal = await page.locator('[data-ledger-bar]').first().evaluate(node => window.echarts.getInstanceByDom(node).getOption().series[0].data[0]);
+    const nominal = await page
+      .locator("[data-ledger-bar]")
+      .first()
+      .evaluate(node => window.echarts.getInstanceByDom(node).getOption().series[0].data[0]);
     await page.locator('[data-value-mode="real"]').click();
-    const adjusted = await page.locator('[data-ledger-bar]').first().evaluate(node => window.echarts.getInstanceByDom(node).getOption().series[0].data[0]);
+    const adjusted = await page
+      .locator("[data-ledger-bar]")
+      .first()
+      .evaluate(node => window.echarts.getInstanceByDom(node).getOption().series[0].data[0]);
     assert.notEqual(adjusted, nominal);
     assert.match(await page.locator(".account-ledger-change").first().innerText(), language ? /inflation/i : /inflazione/i);
     await page.locator('[data-value-mode="nominal"]').click();
@@ -45,4 +51,6 @@ try {
     await page.close();
   }
   console.log("Mobile accounts passed: IT/EN ledger, year, drilldown, full-flow toggle, 320/390 and unchanged 820/1280 desktop.");
-} finally { await browser.close(); }
+} finally {
+  await browser.close();
+}

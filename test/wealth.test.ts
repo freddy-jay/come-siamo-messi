@@ -39,14 +39,20 @@ test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP", as
   assert.ok(data.source.note.toLowerCase().includes("sperimentali"), "la fonte le classifica sperimentali e va detto");
 
   const years = data.series.map(row => row.year);
-  assert.deepEqual(years, [...years].sort((left, right) => left - right));
+  assert.deepEqual(
+    years,
+    [...years].sort((left, right) => left - right)
+  );
   assert.equal(new Set(years).size, years.length);
   assert.equal(data.coverage.startYear, 2010, "i conti distributivi partono dal quarto trimestre 2010");
   assert.ok(data.coverage.latestYear >= 2024);
 
   for (const row of data.series) {
     assert.ok(row.netWealth > 5e12 && row.netWealth < 30e12, `Ricchezza netta fuori scala nel ${row.year}: ${row.netWealth}`);
-    assert.ok(Math.abs(row.totalAssets - row.totalLiabilities - row.netWealth) <= row.netWealth * 0.005, `Identità attività−passività≠netto violata nel ${row.year}`);
+    assert.ok(
+      Math.abs(row.totalAssets - row.totalLiabilities - row.netWealth) <= row.netWealth * 0.005,
+      `Identità attività−passività≠netto violata nel ${row.year}`
+    );
     assert.ok(row.deposits > 5e11 && row.deposits < 5e12, `Depositi fuori scala nel ${row.year}: ${row.deposits}`);
     assert.ok(row.housing > row.netWealth * 0.3, `Le case dovrebbero essere la voce più grande, nel ${row.year} non tornano`);
     assert.ok(row.medianWealth > 0 && row.medianWealth < row.perHousehold.netWealth, `La mediana deve stare sotto la media nel ${row.year}`);
@@ -66,7 +72,10 @@ test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP", as
 
   // Le sei fasce (metà meno ricca + decili dal sesto al decimo) coprono tutte le famiglie:
   // le loro quote di ricchezza devono sommare al totale.
-  assert.deepEqual(data.groups.map(group => group.key), GROUPS.map(group => group.key));
+  assert.deepEqual(
+    data.groups.map(group => group.key),
+    GROUPS.map(group => group.key)
+  );
   for (const row of data.series) {
     const shares = data.groups.map(group => group.years.find(item => item.year === row.year)?.shareOfNetWealth).filter(value => value != null);
     if (shares.length !== data.groups.length) continue;

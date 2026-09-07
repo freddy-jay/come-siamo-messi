@@ -43,7 +43,15 @@ test("mergeYearRows conserva il flag provvisorio di Eurostat, senza inventarne u
 });
 
 test("buildSnapshot copre il periodo dichiarato e cita Eurostat, non BDAP", () => {
-  const seriesByMeasure = Object.fromEntries(SOURCE_DATASETS.map(item => [item.id, [{ year: 2022, value: 100, flag: null }, { year: 2023, value: 110, flag: null }]]));
+  const seriesByMeasure = Object.fromEntries(
+    SOURCE_DATASETS.map(item => [
+      item.id,
+      [
+        { year: 2022, value: 100, flag: null },
+        { year: 2023, value: 110, flag: null }
+      ]
+    ])
+  );
   const snapshot = buildSnapshot(seriesByMeasure);
   assert.equal(snapshot.coverage.startYear, 2022);
   assert.equal(snapshot.coverage.latestYear, 2023);
@@ -65,7 +73,10 @@ test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP", as
 
   for (const series of [data.stock, data.instruments, data.holders, data.maturity]) {
     const years = series.map(row => row.year);
-    assert.deepEqual(years, [...years].sort((left, right) => left - right));
+    assert.deepEqual(
+      years,
+      [...years].sort((left, right) => left - right)
+    );
     assert.equal(new Set(years).size, years.length);
   }
   assert.ok(data.stock.length >= 20);
@@ -87,7 +98,13 @@ test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP", as
     if (!stockRow) continue;
     const values = [row.centralBank, row.otherBanks, row.otherFinancial, row.householdsOther, row.nonFinancialCorp, row.restOfWorld];
     if (values.some(value => value == null)) continue;
-    assert.ok(closeEnough(stockRow.euro, values.reduce((sum, value) => sum + value, 0)), `Composizione per detentore incoerente nel ${row.year}`);
+    assert.ok(
+      closeEnough(
+        stockRow.euro,
+        values.reduce((sum, value) => sum + value, 0)
+      ),
+      `Composizione per detentore incoerente nel ${row.year}`
+    );
   }
 
   for (const row of data.maturity) {
@@ -95,7 +112,13 @@ test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP", as
     if (!stockRow) continue;
     const values = [row.upTo1, row.y1to5, row.y5to10, row.y10to30, row.over30];
     if (values.some(value => value == null)) continue;
-    assert.ok(closeEnough(stockRow.euro, values.reduce((sum, value) => sum + value, 0)), `Composizione per scadenza incoerente nel ${row.year}`);
+    assert.ok(
+      closeEnough(
+        stockRow.euro,
+        values.reduce((sum, value) => sum + value, 0)
+      ),
+      `Composizione per scadenza incoerente nel ${row.year}`
+    );
   }
 });
 

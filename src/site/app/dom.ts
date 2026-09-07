@@ -2,7 +2,6 @@
 // collectElements(), che app.js chiama dopo aver disegnato l'intestazione: due voci
 // (il pulsante del menu e la navigazione) esistono solo dopo quel momento.
 
-
 export const elements = {};
 
 // Il pulsante del menu e la navigazione principale li scrive renderSiteHeader(): cercarli

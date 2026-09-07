@@ -8,10 +8,29 @@ const DEFAULT_PAGE_SIZE = 50;
 const DEFAULT_CONCURRENCY = 4;
 const OFFICIAL_HOST = /(^|\.)rgs\.mef\.gov\.it$/i;
 const REGIONS = [
-  "Abruzzo", "Basilicata", "Calabria", "Campania", "Emilia-Romagna", "Friuli-Venezia Giulia",
-  "Lazio", "Liguria", "Lombardia", "Marche", "Molise", "Piemonte", "Puglia", "Sardegna",
-  "Sicilia", "Toscana", "Trentino-Alto Adige", "Umbria", "Valle d'Aosta", "Valle D'Aosta",
-  "Valle d’Aosta", "Veneto", "Territorio Nazionale"
+  "Abruzzo",
+  "Basilicata",
+  "Calabria",
+  "Campania",
+  "Emilia-Romagna",
+  "Friuli-Venezia Giulia",
+  "Lazio",
+  "Liguria",
+  "Lombardia",
+  "Marche",
+  "Molise",
+  "Piemonte",
+  "Puglia",
+  "Sardegna",
+  "Sicilia",
+  "Toscana",
+  "Trentino-Alto Adige",
+  "Umbria",
+  "Valle d'Aosta",
+  "Valle D'Aosta",
+  "Valle d’Aosta",
+  "Veneto",
+  "Territorio Nazionale"
 ];
 
 const themeLabels = {
@@ -24,9 +43,9 @@ const themeLabels = {
   "litalia-e-lunione-europea": "Italia e Unione europea",
   "opere-pubbliche": "Opere pubbliche",
   "pubblico-impiego": "Pubblico impiego",
-  "rendiconto": "Rendiconto",
-  "sanit": "Sanità",
-  "tesoreria": "Tesoreria"
+  rendiconto: "Rendiconto",
+  sanit: "Sanità",
+  tesoreria: "Tesoreria"
 };
 
 function plainText(value = "") {
@@ -95,13 +114,13 @@ function resourceKind(resource) {
   const url = String(resource.url ?? "").toLowerCase();
   const mimetype = String(resource.mimetype ?? "").toLowerCase();
   const name = String(resource.name ?? "").toLocaleLowerCase("it");
-  return mimetype.includes("pdf") || /\.(?:pdf|xls|xlsx)(?:$|\?)/.test(url) || /metadat|tracciato|schema/.test(name)
-    ? "Metadati"
-    : "Dati";
+  return mimetype.includes("pdf") || /\.(?:pdf|xls|xlsx)(?:$|\?)/.test(url) || /metadat|tracciato|schema/.test(name) ? "Metadati" : "Dati";
 }
 
 function resourceFormat(resource) {
-  const url = String(resource.url ?? "").split("?")[0].toLowerCase();
+  const url = String(resource.url ?? "")
+    .split("?")[0]
+    .toLowerCase();
   const declared = String(resource.format ?? "").toLowerCase();
   const name = String(resource.name ?? "").toLowerCase();
   for (const format of ["csv", "json", "xml", "xlsx", "xls", "pdf"]) {
@@ -193,10 +212,15 @@ async function mapConcurrent(items, concurrency, mapper) {
 }
 
 function buildStats(datasets) {
-  const countBy = field => Object.entries(datasets.reduce((counts, item) => {
-    counts[item[field]] = (counts[item[field]] ?? 0) + 1;
-    return counts;
-  }, {})).map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "it"));
+  const countBy = field =>
+    Object.entries(
+      datasets.reduce((counts, item) => {
+        counts[item[field]] = (counts[item[field]] ?? 0) + 1;
+        return counts;
+      }, {})
+    )
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "it"));
 
   const formats = {};
   for (const dataset of datasets) {
@@ -207,21 +231,26 @@ function buildStats(datasets) {
     totalResources: datasets.reduce((sum, dataset) => sum + dataset.resources.length, 0),
     themes: countBy("theme"),
     contentTypes: countBy("contentType"),
-    formats: Object.entries(formats).map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count)
+    formats: Object.entries(formats)
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count)
   };
 }
 
 function familyCode(dataset) {
   if (!dataset.code && dataset.title === "Progetti Opere Pubbliche MOP - Totale") return "MOP_PRG_MON_REGXX_001";
   if (dataset.code) {
-    return dataset.code.toUpperCase()
+    return dataset.code
+      .toUpperCase()
       .replace(/^20\d{2}_/, "")
       .replace(/_M\d{2}_/g, "_MXX_")
       .replace(/_T\d{2}_/g, "_TXX_")
       .replace(/_REG\d{2}_/g, "_REGXX_");
   }
-  return dataset.title.toLocaleLowerCase("it")
-    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+  return dataset.title
+    .toLocaleLowerCase("it")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
     .replace(/\b(?:19|20)\d{2}\b/g, "anno")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
@@ -249,24 +278,29 @@ function buildFamilies(datasets) {
     if (!grouped.has(id)) grouped.set(id, []);
     grouped.get(id).push(dataset);
   }
-  return [...grouped].map(([id, members]) => {
-    const representative = members[0];
-    const years = members.map(member => publicationYear(member.title)).filter(Boolean).sort((a, b) => a - b);
-    return {
-      id,
-      title: familyTitle(representative.title),
-      description: representative.description,
-      theme: representative.theme,
-      contentType: representative.contentType,
-      datasetCount: members.length,
-      representativeId: representative.id,
-      yearStart: years[0] ?? null,
-      yearEnd: years.at(-1) ?? null,
-      cadences: [...new Set(members.map(member => member.temporal.cadence))],
-      formats: [...new Set(members.flatMap(member => member.formats))].sort(),
-      tags: [...new Set(members.flatMap(member => member.tags))].slice(0, 20)
-    };
-  }).sort((a, b) => b.datasetCount - a.datasetCount || a.title.localeCompare(b.title, "it"));
+  return [...grouped]
+    .map(([id, members]) => {
+      const representative = members[0];
+      const years = members
+        .map(member => publicationYear(member.title))
+        .filter(Boolean)
+        .sort((a, b) => a - b);
+      return {
+        id,
+        title: familyTitle(representative.title),
+        description: representative.description,
+        theme: representative.theme,
+        contentType: representative.contentType,
+        datasetCount: members.length,
+        representativeId: representative.id,
+        yearStart: years[0] ?? null,
+        yearEnd: years.at(-1) ?? null,
+        cadences: [...new Set(members.map(member => member.temporal.cadence))],
+        formats: [...new Set(members.flatMap(member => member.formats))].sort(),
+        tags: [...new Set(members.flatMap(member => member.tags))].slice(0, 20)
+      };
+    })
+    .sort((a, b) => b.datasetCount - a.datasetCount || a.title.localeCompare(b.title, "it"));
 }
 
 export function enrichCatalog(catalog) {
@@ -300,9 +334,9 @@ export async function syncCatalog({ pageSize = DEFAULT_PAGE_SIZE, concurrency = 
   }
   const unindexedIdentifiers = ids.length - unique.size;
 
-  const datasets = [...unique.values()].map(normalizeDataset).sort((a, b) =>
-    Date.parse(b.updated ?? 0) - Date.parse(a.updated ?? 0) || a.title.localeCompare(b.title, "it")
-  );
+  const datasets = [...unique.values()]
+    .map(normalizeDataset)
+    .sort((a, b) => Date.parse(b.updated ?? 0) - Date.parse(a.updated ?? 0) || a.title.localeCompare(b.title, "it"));
   const catalog = enrichCatalog({
     source: {
       name: "BDAP Open Data · Ragioneria Generale dello Stato",

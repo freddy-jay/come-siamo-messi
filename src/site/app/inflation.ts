@@ -57,9 +57,12 @@ function scaleItemList(items, factor) {
 
 function scaleDeepDetails(deepDetails, factor) {
   if (!deepDetails || factor === 1) return deepDetails;
-  return Object.fromEntries(Object.entries(deepDetails).map(([group, byCode]) =>
-    [group, Object.fromEntries(Object.entries(byCode).map(([code, items]) => [code, scaleItemList(items, factor)]))]
-  ));
+  return Object.fromEntries(
+    Object.entries(deepDetails).map(([group, byCode]) => [
+      group,
+      Object.fromEntries(Object.entries(byCode).map(([code, items]) => [code, scaleItemList(items, factor)]))
+    ])
+  );
 }
 
 function scaleAccountRow(row) {
@@ -79,7 +82,9 @@ export function rebuildDisplaySeries() {
 }
 
 export function valueModeNote() {
-  return state.valueMode === "real" ? t`euro rivalutati a oggi (${state.inflationBaseYear}), corretti per l’inflazione` : t`euro come pubblicati dal MEF, senza rivalutazione`;
+  return state.valueMode === "real"
+    ? t`euro rivalutati a oggi (${state.inflationBaseYear}), corretti per l’inflazione`
+    : t`euro come pubblicati dal MEF, senza rivalutazione`;
 }
 
 export function inflationRateBetween(yearA, yearB) {

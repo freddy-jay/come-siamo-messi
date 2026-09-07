@@ -7,9 +7,10 @@ import { dataLabel, t } from "./i18n.ts";
 import { pageSize, state } from "./state.ts";
 
 function populateSelect(select, values) {
-  select.insertAdjacentHTML("beforeend", values.map(({ name, count }) =>
-    `<option value="${escapeHtml(name)}">${escapeHtml(dataLabel(name))} · ${numberFormatter.format(count)}</option>`
-  ).join(""));
+  select.insertAdjacentHTML(
+    "beforeend",
+    values.map(({ name, count }) => `<option value="${escapeHtml(name)}">${escapeHtml(dataLabel(name))} · ${numberFormatter.format(count)}</option>`).join("")
+  );
 }
 
 export function renderSummary() {
@@ -26,13 +27,18 @@ export function renderSummary() {
   // populateSelect riempie #theme-filter ed è il campo su cui filtra filteredItems. In
   // inglese la tessera scriveva l'etichetta tradotta, nessuna opzione combaciava e il
   // filtro si azzerava invece di applicarsi. La traduzione resta solo nel testo visibile.
-  elements.themeStrip.innerHTML = stats.themes.slice(0, 6).map((theme, index) => `
+  elements.themeStrip.innerHTML = stats.themes
+    .slice(0, 6)
+    .map(
+      (theme, index) => `
     <button class="theme-pill" type="button" data-theme="${escapeHtml(theme.name)}">
       <span>0${index + 1}</span>
       <strong>${escapeHtml(dataLabel(theme.name))}</strong>
       <small>${numberFormatter.format(theme.count)}</small>
     </button>
-  `).join("");
+  `
+    )
+    .join("");
 }
 
 function filteredItems() {
@@ -45,14 +51,7 @@ function filteredItems() {
     const cadences = state.mode === "families" ? item.cadences : [item.temporal.cadence];
     if (state.filters.cadence && !cadences.includes(state.filters.cadence)) return false;
     if (!tokens.length) return true;
-    const haystack = normalizeSearch([
-      item.title,
-      item.description,
-      item.code,
-      item.theme,
-      item.contentType,
-      ...item.tags
-    ].join(" "));
+    const haystack = normalizeSearch([item.title, item.description, item.code, item.theme, item.contentType, ...item.tags].join(" "));
     return tokens.every(token => haystack.includes(token));
   });
 }
@@ -73,9 +72,12 @@ function familyDescription(family) {
 }
 
 function familyCard(family) {
-  const period = family.yearStart && family.yearEnd
-    ? (family.yearStart === family.yearEnd ? family.yearStart : `${family.yearStart}–${family.yearEnd}`)
-    : family.cadences.map(dataLabel).join(", ");
+  const period =
+    family.yearStart && family.yearEnd
+      ? family.yearStart === family.yearEnd
+        ? family.yearStart
+        : `${family.yearStart}–${family.yearEnd}`
+      : family.cadences.map(dataLabel).join(", ");
   const description = familyDescription(family);
   return `
     <article class="dataset-card family-card">
@@ -98,7 +100,7 @@ function familyCard(family) {
 
 function datasetCard(dataset) {
   const years = dataset.temporal.years;
-  const period = years.length > 1 ? `${years[0]}–${years.at(-1)}` : years[0] ?? dataset.temporal.cadence;
+  const period = years.length > 1 ? `${years[0]}–${years.at(-1)}` : (years[0] ?? dataset.temporal.cadence);
   const formats = dataset.formats.slice(0, 3);
   return `
     <article class="dataset-card">
@@ -127,11 +129,13 @@ export function renderCatalog({ resetVisible = false } = {}) {
   // La riga diceva "207 famiglie" sopra dodici schede: il lettore contava le schede e non
   // capiva se la pagina fosse rotta. Quando le schede disegnate sono meno del totale la
   // riga li dichiara entrambi; quando coincidono torna alla forma semplice.
-  elements.resultCount.textContent = shown < items.length
-    ? t`${numberFormatter.format(shown)} di ${numberFormatter.format(items.length)}`
-    : numberFormatter.format(items.length);
+  elements.resultCount.textContent =
+    shown < items.length ? t`${numberFormatter.format(shown)} di ${numberFormatter.format(items.length)}` : numberFormatter.format(items.length);
   elements.resultLabel.textContent = items.length === 1 ? singular : plural;
-  elements.grid.innerHTML = items.slice(0, state.visible).map(item => state.mode === "families" ? familyCard(item) : datasetCard(item)).join("");
+  elements.grid.innerHTML = items
+    .slice(0, state.visible)
+    .map(item => (state.mode === "families" ? familyCard(item) : datasetCard(item)))
+    .join("");
   elements.grid.setAttribute("aria-busy", "false");
   elements.empty.hidden = items.length !== 0;
   elements.loadMore.hidden = items.length <= state.visible;
@@ -139,21 +143,23 @@ export function renderCatalog({ resetVisible = false } = {}) {
   // e l'etichetta diventerebbe "Mostra altre -6 famiglie".
   if (!elements.loadMore.hidden) {
     const remaining = Math.min(pageSize(), items.length - state.visible);
-    elements.loadMore.textContent = remaining === 1
-      ? t`Mostra un’altra ${singular}`
-      : t`Mostra altre ${numberFormatter.format(remaining)} ${plural}`;
+    elements.loadMore.textContent = remaining === 1 ? t`Mostra un’altra ${singular}` : t`Mostra altre ${numberFormatter.format(remaining)} ${plural}`;
   }
 }
 
 function resourceList(resources) {
   if (!resources.length) return `<p class="no-resources">${t`Nessuna risorsa ufficiale collegata nei metadati.`}</p>`;
-  return `<ul class="resource-list">${resources.map(resource => `
+  return `<ul class="resource-list">${resources
+    .map(
+      resource => `
     <li>
       <span class="format-icon">${escapeHtml(resource.format.slice(0, 4))}</span>
       <span><b>${escapeHtml(resource.name)}</b><small>${escapeHtml(resource.kind)}${formatBytes(resource.size) ? ` · ${formatBytes(resource.size)}` : ""}</small></span>
       <a href="${escapeHtml(resource.url)}" target="_blank" rel="noreferrer" aria-label="${t`Apri ${escapeHtml(resource.name)}`}">↗</a>
     </li>
-  `).join("")}</ul>`;
+  `
+    )
+    .join("")}</ul>`;
 }
 
 export function openDataset(id) {
@@ -196,9 +202,14 @@ export function openFamily(id) {
       <div><span>${t`Formati dati`}</span><b>${escapeHtml(family.formats.join(", ") || t`n.d.`)}</b></div>
     </div>
     <h3>${t`Pubblicazioni più recenti`}</h3>
-    <ul class="edition-list">${members.slice(0, 8).map(member => `
+    <ul class="edition-list">${members
+      .slice(0, 8)
+      .map(
+        member => `
       <li><button type="button" data-dialog-dataset="${escapeHtml(member.id)}"><span>${escapeLabel(member.title)}</span><small>${escapeHtml(formatDate(member.updated))} ↗</small></button></li>
-    `).join("")}</ul>
+    `
+      )
+      .join("")}</ul>
     ${members.length > 8 ? `<p class="edition-note">${members.length - 8 === 1 ? t`Un’altra pubblicazione della stessa famiglia è ricercabile nel catalogo.` : t`Altre ${numberFormatter.format(members.length - 8)} pubblicazioni della stessa famiglia sono ricercabili nel catalogo.`}</p>` : ""}
     <a class="api-link" href="${escapeHtml(representative.apiUrl)}" target="_blank" rel="noreferrer">${t`Apri un record rappresentativo nell’API BDAP`} ↗</a>
   `;
@@ -207,7 +218,9 @@ export function openFamily(id) {
 
 export function renderAtlas() {
   elements.atlasMethod.textContent = state.atlas.method;
-  elements.atlasGrid.innerHTML = state.atlas.profiles.map((profile, index) => `
+  elements.atlasGrid.innerHTML = state.atlas.profiles
+    .map(
+      (profile, index) => `
     <article class="atlas-card">
       <div class="atlas-card-head"><span>${String(index + 1).padStart(2, "0")}</span><p>${escapeHtml(profile.theme)}</p></div>
       <h3>${escapeHtml(profile.title)}</h3>
@@ -221,7 +234,9 @@ export function renderAtlas() {
       <p class="atlas-limit"><b>${t`Attenzione`}</b> ${escapeHtml(profile.limit)}</p>
       <div class="atlas-evidence">${t`Schemi verificati:`} ${profile.evidence.map(code => `<code>${escapeHtml(code)}</code>`).join(" ")}</div>
     </article>
-  `).join("");
+  `
+    )
+    .join("");
 }
 
 export function readFilters() {

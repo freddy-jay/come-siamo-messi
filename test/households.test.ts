@@ -25,7 +25,10 @@ test("parseEurostatCsv segnala un formato inatteso invece di restituire dati sba
 test("mergeSeries unisce le misure per anno senza inventare zeri per gli anni mancanti", () => {
   const merged = mergeSeries({
     gini: [{ year: 2020, value: 33, flag: null }],
-    employmentRate: [{ year: 2019, value: 59, flag: null }, { year: 2020, value: 58, flag: "b" }]
+    employmentRate: [
+      { year: 2019, value: 59, flag: null },
+      { year: 2020, value: 58, flag: "b" }
+    ]
   });
   assert.deepEqual(merged, [
     { year: 2019, employmentRate: 59 },
@@ -34,8 +37,15 @@ test("mergeSeries unisce le misure per anno senza inventare zeri per gli anni ma
 });
 
 test("spliceAtBreak preferisce la serie legacy prima della rottura e quella nuova da lì in poi", () => {
-  const legacy = [{ year: 2019, value: 20, flag: null }, { year: 2020, value: 19, flag: null }, { year: 2021, value: 99, flag: null }];
-  const modern = [{ year: 2021, value: 25.6, flag: null }, { year: 2022, value: 24.4, flag: null }];
+  const legacy = [
+    { year: 2019, value: 20, flag: null },
+    { year: 2020, value: 19, flag: null },
+    { year: 2021, value: 99, flag: null }
+  ];
+  const modern = [
+    { year: 2021, value: 25.6, flag: null },
+    { year: 2022, value: 24.4, flag: null }
+  ];
   assert.deepEqual(spliceAtBreak(legacy, modern, 2021), [
     { year: 2019, value: 20, flag: null },
     { year: 2020, value: 19, flag: null },
@@ -63,7 +73,10 @@ test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP", as
   assert.ok(data.series.length >= 20);
 
   const years = data.series.map(row => row.year);
-  assert.deepEqual(years, [...years].sort((left, right) => left - right));
+  assert.deepEqual(
+    years,
+    [...years].sort((left, right) => left - right)
+  );
   assert.equal(new Set(years).size, years.length);
   assert.equal(data.series[0].year, data.coverage.startYear);
   assert.equal(data.series.at(-1).year, data.coverage.latestYear);

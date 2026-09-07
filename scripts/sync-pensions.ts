@@ -56,13 +56,15 @@ function seriesToRows(rows, key) {
 export function mergeYearRows(columns) {
   const years = new Set();
   for (const byYear of Object.values(columns)) for (const year of Object.keys(byYear)) years.add(Number(year));
-  return [...years].sort((left, right) => left - right).map(year => {
-    const row = { year };
-    for (const [columnId, byYear] of Object.entries(columns)) {
-      if (byYear[year] !== undefined) row[columnId] = byYear[year];
-    }
-    return row;
-  });
+  return [...years]
+    .sort((left, right) => left - right)
+    .map(year => {
+      const row = { year };
+      for (const [columnId, byYear] of Object.entries(columns)) {
+        if (byYear[year] !== undefined) row[columnId] = byYear[year];
+      }
+      return row;
+    });
 }
 
 export function buildCohorts(seriesByMeasure) {
@@ -70,17 +72,21 @@ export function buildCohorts(seriesByMeasure) {
   const projectedByAge = Object.fromEntries(COHORT_AGES.map(age => [age, seriesToRows(seriesByMeasure[`projection${age}`], "value")]));
   const lastObservedYear = Math.max(...Object.values(observedByAge).flatMap(byYear => Object.keys(byYear).map(Number)));
   const years = new Set();
-  for (const byAge of [observedByAge, projectedByAge]) for (const byYear of Object.values(byAge)) for (const year of Object.keys(byYear)) years.add(Number(year));
-  return [...years].sort((left, right) => left - right).map(year => {
-    const projected = year > lastObservedYear;
-    const source = projected ? projectedByAge : observedByAge;
-    const row = { year, projected };
-    for (const age of COHORT_AGES) {
-      const value = source[age][year];
-      if (value !== undefined) row[`age${age}`] = value;
-    }
-    return row;
-  }).filter(row => COHORT_AGES.some(age => row[`age${age}`] !== undefined));
+  for (const byAge of [observedByAge, projectedByAge])
+    for (const byYear of Object.values(byAge)) for (const year of Object.keys(byYear)) years.add(Number(year));
+  return [...years]
+    .sort((left, right) => left - right)
+    .map(year => {
+      const projected = year > lastObservedYear;
+      const source = projected ? projectedByAge : observedByAge;
+      const row = { year, projected };
+      for (const age of COHORT_AGES) {
+        const value = source[age][year];
+        if (value !== undefined) row[`age${age}`] = value;
+      }
+      return row;
+    })
+    .filter(row => COHORT_AGES.some(age => row[`age${age}`] !== undefined));
 }
 
 export function buildSnapshot(seriesByMeasure) {
@@ -144,17 +150,21 @@ async function fetchEurostatCsv(url, attempt = 1) {
 
 export async function syncPensions({ output = DEFAULT_OUTPUT } = {}) {
   console.log("Lettura di spesa, entrate, beneficiari e demografia pensionistica da Eurostat…");
-  const results = await Promise.all(SOURCE_DATASETS.map(async item => {
-    const text = await fetchEurostatCsv(eurostatUrl(item));
-    return [item.id, parseEurostatCsv(text)];
-  }));
+  const results = await Promise.all(
+    SOURCE_DATASETS.map(async item => {
+      const text = await fetchEurostatCsv(eurostatUrl(item));
+      return [item.id, parseEurostatCsv(text)];
+    })
+  );
   const snapshot = buildSnapshot(Object.fromEntries(results));
 
   await mkdir(dirname(output), { recursive: true });
   const temporary = `${output}.tmp`;
   await writeFile(temporary, `${JSON.stringify(snapshot, null, 2)}\n`);
   await rename(temporary, output);
-  console.log(`Dati pensionistici scritti in ${output}: ${snapshot.coverage.startYear}–${snapshot.coverage.latestYear} (coorti fino al ${snapshot.coverage.cohortLatestProjectedYear}).`);
+  console.log(
+    `Dati pensionistici scritti in ${output}: ${snapshot.coverage.startYear}–${snapshot.coverage.latestYear} (coorti fino al ${snapshot.coverage.cohortLatestProjectedYear}).`
+  );
   return snapshot;
 }
 

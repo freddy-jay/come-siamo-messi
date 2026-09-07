@@ -24,13 +24,38 @@ export const SOURCE_DATASETS = [
   { id: "instrumentSecurities", code: "gov_10dd_ggd", key: "A.GD_F3.S1_S2.S13.TOTAL.MIO_EUR.IT", label: "Debito in titoli (BTP, BOT, CCT e altri titoli)" },
   { id: "instrumentLoans", code: "gov_10dd_ggd", key: "A.GD_F4.S1_S2.S13.TOTAL.MIO_EUR.IT", label: "Debito in prestiti" },
   { id: "instrumentCurrencyDeposits", code: "gov_10dd_ggd", key: "A.GD_F2.S1_S2.S13.TOTAL.MIO_EUR.IT", label: "Debito in valuta e depositi" },
-  { id: "holderCentralBank", code: "gov_10dd_ggd", key: "A.GD.S121.S13.TOTAL.MIO_EUR.IT", label: "Debito detenuto dalla Banca centrale (Banca d'Italia/Eurosistema)" },
-  { id: "holderOtherBanks", code: "gov_10dd_ggd", key: "A.GD.S122_S123.S13.TOTAL.MIO_EUR.IT", label: "Debito detenuto da altre istituzioni finanziarie monetarie (banche)" },
-  { id: "holderOtherFinancial", code: "gov_10dd_ggd", key: "A.GD.S124-S129.S13.TOTAL.MIO_EUR.IT", label: "Debito detenuto da altri intermediari finanziari, assicurazioni e fondi pensione" },
-  { id: "holderHouseholdsOther", code: "gov_10dd_ggd", key: "A.GD.S14_S15.S13.TOTAL.MIO_EUR.IT", label: "Debito detenuto da famiglie e istituzioni senza scopo di lucro" },
+  {
+    id: "holderCentralBank",
+    code: "gov_10dd_ggd",
+    key: "A.GD.S121.S13.TOTAL.MIO_EUR.IT",
+    label: "Debito detenuto dalla Banca centrale (Banca d'Italia/Eurosistema)"
+  },
+  {
+    id: "holderOtherBanks",
+    code: "gov_10dd_ggd",
+    key: "A.GD.S122_S123.S13.TOTAL.MIO_EUR.IT",
+    label: "Debito detenuto da altre istituzioni finanziarie monetarie (banche)"
+  },
+  {
+    id: "holderOtherFinancial",
+    code: "gov_10dd_ggd",
+    key: "A.GD.S124-S129.S13.TOTAL.MIO_EUR.IT",
+    label: "Debito detenuto da altri intermediari finanziari, assicurazioni e fondi pensione"
+  },
+  {
+    id: "holderHouseholdsOther",
+    code: "gov_10dd_ggd",
+    key: "A.GD.S14_S15.S13.TOTAL.MIO_EUR.IT",
+    label: "Debito detenuto da famiglie e istituzioni senza scopo di lucro"
+  },
   { id: "holderNonFinancialCorp", code: "gov_10dd_ggd", key: "A.GD.S11.S13.TOTAL.MIO_EUR.IT", label: "Debito detenuto da società non finanziarie" },
   { id: "holderRestOfWorld", code: "gov_10dd_ggd", key: "A.GD.S2.S13.TOTAL.MIO_EUR.IT", label: "Debito detenuto dal resto del mondo (investitori esteri)" },
-  { id: "maturityUpTo1", code: "gov_10dd_ggd", key: "A.GD.S1_S2.S13.Y_LE1.MIO_EUR.IT", label: "Debito emesso con durata originaria fino a 1 anno (breve termine)" },
+  {
+    id: "maturityUpTo1",
+    code: "gov_10dd_ggd",
+    key: "A.GD.S1_S2.S13.Y_LE1.MIO_EUR.IT",
+    label: "Debito emesso con durata originaria fino a 1 anno (breve termine)"
+  },
   { id: "maturity1to5", code: "gov_10dd_ggd", key: "A.GD.S1_S2.S13.Y1-5.MIO_EUR.IT", label: "Debito emesso con durata originaria tra 1 e 5 anni" },
   { id: "maturity5to10", code: "gov_10dd_ggd", key: "A.GD.S1_S2.S13.Y5-10.MIO_EUR.IT", label: "Debito emesso con durata originaria tra 5 e 10 anni" },
   { id: "maturity10to30", code: "gov_10dd_ggd", key: "A.GD.S1_S2.S13.Y10-30.MIO_EUR.IT", label: "Debito emesso con durata originaria tra 10 e 30 anni" },
@@ -54,18 +79,20 @@ function seriesToRows(rows, { scale = 1 } = {}) {
 export function mergeYearRows(columns) {
   const years = new Set();
   for (const byYear of Object.values(columns)) for (const year of Object.keys(byYear)) years.add(Number(year));
-  return [...years].sort((left, right) => left - right).map(year => {
-    const row = { year };
-    const flags = {};
-    for (const [columnId, byYear] of Object.entries(columns)) {
-      const cell = byYear[year];
-      if (cell === undefined) continue;
-      row[columnId] = cell.value;
-      if (cell.flag) flags[columnId] = cell.flag;
-    }
-    if (Object.keys(flags).length) row.flags = flags;
-    return row;
-  });
+  return [...years]
+    .sort((left, right) => left - right)
+    .map(year => {
+      const row = { year };
+      const flags = {};
+      for (const [columnId, byYear] of Object.entries(columns)) {
+        const cell = byYear[year];
+        if (cell === undefined) continue;
+        row[columnId] = cell.value;
+        if (cell.flag) flags[columnId] = cell.flag;
+      }
+      if (Object.keys(flags).length) row.flags = flags;
+      return row;
+    });
 }
 
 export function buildSnapshot(seriesByMeasure) {
@@ -134,17 +161,21 @@ async function fetchEurostatCsv(url, attempt = 1) {
 
 export async function syncDebt({ output = DEFAULT_OUTPUT } = {}) {
   console.log("Lettura di stock, composizione e scadenze del debito pubblico da Eurostat…");
-  const results = await Promise.all(SOURCE_DATASETS.map(async item => {
-    const text = await fetchEurostatCsv(eurostatUrl(item));
-    return [item.id, parseEurostatCsv(text)];
-  }));
+  const results = await Promise.all(
+    SOURCE_DATASETS.map(async item => {
+      const text = await fetchEurostatCsv(eurostatUrl(item));
+      return [item.id, parseEurostatCsv(text)];
+    })
+  );
   const snapshot = buildSnapshot(Object.fromEntries(results));
 
   await mkdir(dirname(output), { recursive: true });
   const temporary = `${output}.tmp`;
   await writeFile(temporary, `${JSON.stringify(snapshot, null, 2)}\n`);
   await rename(temporary, output);
-  console.log(`Dati sul debito pubblico scritti in ${output}: ${snapshot.coverage.startYear}–${snapshot.coverage.latestYear} (composizione dal ${snapshot.coverage.compositionStartYear}).`);
+  console.log(
+    `Dati sul debito pubblico scritti in ${output}: ${snapshot.coverage.startYear}–${snapshot.coverage.latestYear} (composizione dal ${snapshot.coverage.compositionStartYear}).`
+  );
   return snapshot;
 }
 

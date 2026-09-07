@@ -15,7 +15,10 @@ export const decimalFormatter = new Intl.NumberFormat(LOCALE_TAG, { minimumFract
 export const axisNumberFormatter = new Intl.NumberFormat(LOCALE_TAG, { maximumFractionDigits: 1 });
 
 export function normalizeSearch(value) {
-  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("it");
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLocaleLowerCase("it");
 }
 
 export function escapeHtml(value = "") {
@@ -63,7 +66,14 @@ export function numberArticle(value) {
   if (LANG !== "it" || !Number.isFinite(value)) return "";
   const whole = Math.floor(Math.abs(value));
   if (whole === 0) return "lo ";
-  const vowelSound = whole === 1 || whole === 8 || whole === 11 || (whole >= 80 && whole <= 89) || (whole >= 800 && whole <= 899) || (whole >= 8000 && whole <= 8999) || (whole >= 11000 && whole <= 11999);
+  const vowelSound =
+    whole === 1 ||
+    whole === 8 ||
+    whole === 11 ||
+    (whole >= 80 && whole <= 89) ||
+    (whole >= 800 && whole <= 899) ||
+    (whole >= 8000 && whole <= 8999) ||
+    (whole >= 11000 && whole <= 11999);
   return vowelSound ? "l’" : "il ";
 }
 

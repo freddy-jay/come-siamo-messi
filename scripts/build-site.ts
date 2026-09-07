@@ -7,8 +7,16 @@ const projectRoot = fileURLToPath(new URL("../", import.meta.url));
 export async function buildSite(root = projectRoot) {
   root = await realpath(root);
   const files = JSON.parse(await readFile(resolve(root, "site-assets.json"), "utf8"));
-  if (!Array.isArray(files) || files.some(file => typeof file !== "string" ||
-      !/^[a-zA-Z0-9_./-]+\.[a-z0-9]+$/.test(file) || isAbsolute(file) || file.split("/").some(part => !part || part.startsWith(".")))) {
+  if (
+    !Array.isArray(files) ||
+    files.some(
+      file =>
+        typeof file !== "string" ||
+        !/^[a-zA-Z0-9_./-]+\.[a-z0-9]+$/.test(file) ||
+        isAbsolute(file) ||
+        file.split("/").some(part => !part || part.startsWith("."))
+    )
+  ) {
     throw new Error("Invalid asset manifest: use paths within public/");
   }
   const source = resolve(root, "public");
@@ -39,5 +47,7 @@ export async function buildSite(root = projectRoot) {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const result = await buildSite();
-  console.log(`Published ${result.files} assets: ${result.originalBytes} → ${result.deployedBytes} bytes (${((1 - result.deployedBytes / result.originalBytes) * 100).toFixed(1)}% smaller).`);
+  console.log(
+    `Published ${result.files} assets: ${result.originalBytes} → ${result.deployedBytes} bytes (${((1 - result.deployedBytes / result.originalBytes) * 100).toFixed(1)}% smaller).`
+  );
 }

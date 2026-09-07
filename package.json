@@ -19,13 +19,18 @@
     "sync:wealth": "node scripts/sync-wealth.ts",
     "enrich": "node scripts/enrich-catalog.ts",
     "test": "node --test \"test/**/*.test.ts\"",
-    "check": "npm run build:site && node scripts/check-syntax.ts && npm test",
+    "check": "npm run build:site && npm run typecheck && npm run lint && npm run format:check && npm run check:escapes && npm test",
     "sync:europe": "node scripts/sync-europe.ts",
     "sync:income": "node scripts/sync-income.ts",
     "sync:come-va": "node scripts/sync-come-va.ts",
     "build:site": "tsc -p tsconfig.site.json --noCheck",
     "typecheck": "tsc -b --noEmit",
-    "dev:site": "tsc -p tsconfig.site.json --noCheck --watch"
+    "dev:site": "tsc -p tsconfig.site.json --noCheck --watch",
+    "lint": "eslint .",
+    "format": "prettier --write \"src/**/*.ts\" \"scripts/**/*.ts\" \"test/**/*.ts\" server.ts eslint.config.js",
+    "format:check": "prettier --check \"src/**/*.ts\" \"scripts/**/*.ts\" \"test/**/*.ts\" server.ts eslint.config.js",
+    "check:escapes": "node scripts/check-no-any.ts",
+    "check:transition": "npm run build:site && node scripts/check-syntax.ts && npm run format:check && npm run check:escapes && npm test"
   },
   "engines": {
     "node": ">=22.18"

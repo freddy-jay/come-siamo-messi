@@ -1,0 +1,14 @@
+# Prettier formatta solo il TypeScript del progetto (src/, scripts/, test/, server.ts,
+# eslint.config.js). Il resto ha regole proprie: l'HTML e' controllato dai test sul menu
+# statico, gli snapshot JSON sono dati, public/ e' emesso da tsc.
+public/
+dist/
+node_modules/
+docs/
+marketing/
+*.md
+*.html
+*.css
+*.json
+*.xml
+*.txt

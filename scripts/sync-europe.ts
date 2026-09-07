@@ -16,7 +16,15 @@ export const SOURCE_DATASETS = [
 
 export function officialEurostatUrl(value) {
   const url = new URL(value);
-  if (url.protocol !== "https:" || url.hostname !== "ec.europa.eu" || url.port || url.username || url.password || !url.pathname.startsWith(new URL(API).pathname)) throw new Error(`Non-official Eurostat API URL: ${url.origin}${url.pathname}`);
+  if (
+    url.protocol !== "https:" ||
+    url.hostname !== "ec.europa.eu" ||
+    url.port ||
+    url.username ||
+    url.password ||
+    !url.pathname.startsWith(new URL(API).pathname)
+  )
+    throw new Error(`Non-official Eurostat API URL: ${url.origin}${url.pathname}`);
   return url;
 }
 function queryUrl(spec) {
@@ -42,11 +50,25 @@ export async function fetchOfficialJson(value, fetchImpl = fetch) {
 
 export function decodeDataset(data, spec) {
   const expectedIds = [...Object.keys(spec.filters), ...(spec.code === "gov_10a_exp" ? ["cofog99"] : []), "geo", "time"];
-  if (data.extension?.id?.toLowerCase() !== spec.code || !Array.isArray(data.id) || new Set(data.id).size !== data.id.length || [...data.id].sort().join() !== expectedIds.sort().join() || data.size?.length !== data.id.length) throw new Error(`Unexpected dimensions or dataset: ${spec.code}`);
+  if (
+    data.extension?.id?.toLowerCase() !== spec.code ||
+    !Array.isArray(data.id) ||
+    new Set(data.id).size !== data.id.length ||
+    [...data.id].sort().join() !== expectedIds.sort().join() ||
+    data.size?.length !== data.id.length
+  )
+    throw new Error(`Unexpected dimensions or dataset: ${spec.code}`);
   const codes = data.id.map((id, i) => {
     const index = data.dimension?.[id]?.category?.index;
     const size = data.size[i];
-    if (!Number.isInteger(size) || size < 1 || !index || Object.keys(index).length !== size || [...Object.values(index)].sort((a, b) => a - b).some((v, j) => v !== j)) throw new Error(`Invalid dimension ${id}`);
+    if (
+      !Number.isInteger(size) ||
+      size < 1 ||
+      !index ||
+      Object.keys(index).length !== size ||
+      [...Object.values(index)].sort((a, b) => a - b).some((v, j) => v !== j)
+    )
+      throw new Error(`Invalid dimension ${id}`);
     const ordered = Object.keys(index).sort((a, b) => index[a] - index[b]);
     if (spec.filters[id] && (ordered.length !== 1 || ordered[0] !== spec.filters[id])) throw new Error(`Unexpected filter ${id}`);
     return ordered;
@@ -58,10 +80,16 @@ export function decodeDataset(data, spec) {
     let offset = Number(index);
     if (!Number.isInteger(offset) || offset < 0 || offset >= total) throw new Error("Invalid observation index");
     const dimensions = {};
-    for (let i = data.id.length - 1; i >= 0; i--) { dimensions[data.id[i]] = codes[i][offset % data.size[i]]; offset = Math.floor(offset / data.size[i]); }
-    const value = data.value[index] ?? null, flag = data.status?.[index] ?? "";
-    if ((value !== null && !Number.isFinite(value)) || typeof flag !== "string" || !/^[a-z ]*$/.test(flag) || !/^\d{4}$/.test(dimensions.time)) throw new Error("Invalid observation value/flag/year");
-    const metric = spec.code === "gov_10a_exp" ? dimensions.cofog99 : spec.code === "gov_10dd_edpt1" ? "debt" : spec.code === "spr_exp_pens" ? "pensions" : spec.id;
+    for (let i = data.id.length - 1; i >= 0; i--) {
+      dimensions[data.id[i]] = codes[i][offset % data.size[i]];
+      offset = Math.floor(offset / data.size[i]);
+    }
+    const value = data.value[index] ?? null,
+      flag = data.status?.[index] ?? "";
+    if ((value !== null && !Number.isFinite(value)) || typeof flag !== "string" || !/^[a-z ]*$/.test(flag) || !/^\d{4}$/.test(dimensions.time))
+      throw new Error("Invalid observation value/flag/year");
+    const metric =
+      spec.code === "gov_10a_exp" ? dimensions.cofog99 : spec.code === "gov_10dd_edpt1" ? "debt" : spec.code === "spr_exp_pens" ? "pensions" : spec.id;
     return { metric, geo: dimensions.geo, year: Number(dimensions.time), value, flag };
   });
 }
@@ -92,15 +120,28 @@ export function buildSnapshot(datasets) {
 }
 
 export function validateSnapshot(snapshot) {
-  if (!snapshot.source?.retrievedAt || !Number.isFinite(Date.parse(snapshot.source.retrievedAt)) || snapshot.source.datasets?.length !== SOURCE_DATASETS.length) throw new Error("Invalid source metadata");
+  if (!snapshot.source?.retrievedAt || !Number.isFinite(Date.parse(snapshot.source.retrievedAt)) || snapshot.source.datasets?.length !== SOURCE_DATASETS.length)
+    throw new Error("Invalid source metadata");
   for (const spec of SOURCE_DATASETS) {
     const source = snapshot.source.datasets.find(source => source.id === spec.id);
-    if (!source || officialEurostatUrl(source.apiUrl).href !== queryUrl(spec) || source.code !== spec.code || !Number.isFinite(Date.parse(source.updated))) throw new Error("Invalid official source");
+    if (!source || officialEurostatUrl(source.apiUrl).href !== queryUrl(spec) || source.code !== spec.code || !Number.isFinite(Date.parse(source.updated)))
+      throw new Error("Invalid official source");
   }
   for (const geo of GEOS) if (!snapshot.geographies?.[geo]) throw new Error(`Missing geography ${geo}`);
-  for (const [metric, units] of Object.entries(snapshot.series)) for (const [unit, geos] of Object.entries(units)) for (const [geo, years] of Object.entries(geos)) for (const [year, cell] of Object.entries(years)) {
-    if (!["debt", "pensions", "populationAverage", "populationJanuary", ...FUNCTIONS].includes(metric) || !["PC_GDP", "PC_TOT", "MIO_EUR", "NR"].includes(unit) || !GEOS.includes(geo) || !/^\d{4}$/.test(year) || (cell.value !== null && !Number.isFinite(cell.value)) || typeof cell.flag !== "string") throw new Error("Invalid snapshot observation");
-  }
+  for (const [metric, units] of Object.entries(snapshot.series))
+    for (const [unit, geos] of Object.entries(units))
+      for (const [geo, years] of Object.entries(geos))
+        for (const [year, cell] of Object.entries(years)) {
+          if (
+            !["debt", "pensions", "populationAverage", "populationJanuary", ...FUNCTIONS].includes(metric) ||
+            !["PC_GDP", "PC_TOT", "MIO_EUR", "NR"].includes(unit) ||
+            !GEOS.includes(geo) ||
+            !/^\d{4}$/.test(year) ||
+            (cell.value !== null && !Number.isFinite(cell.value)) ||
+            typeof cell.flag !== "string"
+          )
+            throw new Error("Invalid snapshot observation");
+        }
   for (const metric of ["debt", "pensions", ...FUNCTIONS]) {
     for (const unit of ["gdp", "perCapita", ...(["debt", "TOTAL", "pensions"].includes(metric) ? [] : ["spending"])]) {
       if (!availableYears(snapshot, metric, unit, GEOS).length) throw new Error(`No common EU coverage: ${metric}/${unit}`);
@@ -111,7 +152,10 @@ export function validateSnapshot(snapshot) {
 export async function syncEurope(output = OUTPUT) {
   const datasets = {};
   // A few bounded requests, not a browser-side API dependency.
-  for (const spec of SOURCE_DATASETS) { datasets[spec.id] = await fetchOfficialJson(queryUrl(spec)); console.log(`Eurostat: ${spec.id}`); }
+  for (const spec of SOURCE_DATASETS) {
+    datasets[spec.id] = await fetchOfficialJson(queryUrl(spec));
+    console.log(`Eurostat: ${spec.id}`);
+  }
   const snapshot = buildSnapshot(datasets);
   await mkdir(dirname(output), { recursive: true });
   const temporary = `${output}.${process.pid}.tmp`;
@@ -119,4 +163,8 @@ export async function syncEurope(output = OUTPUT) {
   await rename(temporary, output);
   console.log(`Validated Eurostat snapshot: ${output}`);
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) syncEurope().catch(error => { console.error(error.message); process.exitCode = 1; });
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href)
+  syncEurope().catch(error => {
+    console.error(error.message);
+    process.exitCode = 1;
+  });

@@ -18,18 +18,90 @@ const NAV_GROUPS = [
 ];
 
 const NAV_LINKS = [
-  { href: "/#conti", group: "stato", label: t`I conti`, question: t`Da dove arrivano i soldi e dove finiscono?`, blurb: t`Entrate previste e spese autorizzate del bilancio dello Stato, voce per voce, con i dati del MEF.` },
-  { href: "/previsto-e-speso", group: "stato", label: t`Previsto e speso`, question: t`Quanto era previsto e quanto è uscito davvero?`, blurb: t`Legge di bilancio, spese autorizzate e pagamenti a confronto, anno per anno.` },
-  { href: "/debito-pubblico", group: "stato", label: t`Debito pubblico`, question: t`Quanto debito abbiamo e chi lo possiede?`, blurb: t`Quanto è, in che forma, chi lo detiene e quanto costa in interessi, con i dati Eurostat.` },
-  { href: "/pensioni", group: "stato", label: t`Pensioni`, question: t`Quanto costano le pensioni e chi le paga?`, blurb: t`Spesa pensionistica, finanziamento e beneficiari, con i dati Eurostat trasmessi da ISTAT.` },
-  { href: "/regioni", group: "confronti", label: t`Regioni`, question: t`Quali regioni versano più di quanto ricevono?`, blurb: t`Residuo fiscale regione per regione dal 2000, con i Conti Pubblici Territoriali della Presidenza del Consiglio.` },
-  { href: "/europa", group: "confronti", label: t`Europa`, question: t`E rispetto ai francesi? Ai tedeschi?`, blurb: t`Debito, sanità, scuola: confronta tutti i 27 Stati UE, con classifica e valori per abitante.` },
-  { href: "/lavoro", group: "stato", label: t`Lavoro`, question: t`Chi ha creato più posti di lavoro?`, blurb: t`Occupati, disoccupati e inattivi trimestre per trimestre dal 2009, con i governi in carica sullo sfondo. Dati Eurostat.` },
-  { href: "/crescita", group: "confronti", label: t`Crescita`, question: t`L’Italia cresce meno degli altri?`, blurb: t`Il PIL italiano contro la media europea e gli altri paesi dal 2000, governo per governo. Dati Eurostat.` },
-  { href: "/pressione-fiscale", group: "confronti", label: t`Pressione fiscale`, question: t`Le tasse sono salite o scese, e con chi al governo?`, blurb: t`Tasse e contributi in rapporto al PIL dal 1995, Italia ed Europa, con i governi in carica sullo sfondo. Dati Eurostat.` },
-  { href: "/le-mie-tasse", group: "tu", label: t`Le mie tasse`, question: t`Dove vanno le mie tasse?`, blurb: t`Stima la tua IRPEF e vedi come si divide tra le voci di spesa del bilancio dello Stato.` },
-  { href: "/redditi", group: "tu", label: t`Redditi`, question: t`Quanto dichiarano gli italiani, e tu dove ti collochi?`, blurb: t`Le classi di reddito per fascia d’età nelle dichiarazioni raccolte dal MEF, con il tuo confronto.` },
-  { href: "/ricchezza", group: "tu", label: t`Ricchezza`, question: t`Quanto sono ricche le famiglie italiane?`, blurb: t`Patrimonio per decili e dove ti collochi, con i conti distributivi della Banca d’Italia.` }
+  {
+    href: "/#conti",
+    group: "stato",
+    label: t`I conti`,
+    question: t`Da dove arrivano i soldi e dove finiscono?`,
+    blurb: t`Entrate previste e spese autorizzate del bilancio dello Stato, voce per voce, con i dati del MEF.`
+  },
+  {
+    href: "/previsto-e-speso",
+    group: "stato",
+    label: t`Previsto e speso`,
+    question: t`Quanto era previsto e quanto è uscito davvero?`,
+    blurb: t`Legge di bilancio, spese autorizzate e pagamenti a confronto, anno per anno.`
+  },
+  {
+    href: "/debito-pubblico",
+    group: "stato",
+    label: t`Debito pubblico`,
+    question: t`Quanto debito abbiamo e chi lo possiede?`,
+    blurb: t`Quanto è, in che forma, chi lo detiene e quanto costa in interessi, con i dati Eurostat.`
+  },
+  {
+    href: "/pensioni",
+    group: "stato",
+    label: t`Pensioni`,
+    question: t`Quanto costano le pensioni e chi le paga?`,
+    blurb: t`Spesa pensionistica, finanziamento e beneficiari, con i dati Eurostat trasmessi da ISTAT.`
+  },
+  {
+    href: "/regioni",
+    group: "confronti",
+    label: t`Regioni`,
+    question: t`Quali regioni versano più di quanto ricevono?`,
+    blurb: t`Residuo fiscale regione per regione dal 2000, con i Conti Pubblici Territoriali della Presidenza del Consiglio.`
+  },
+  {
+    href: "/europa",
+    group: "confronti",
+    label: t`Europa`,
+    question: t`E rispetto ai francesi? Ai tedeschi?`,
+    blurb: t`Debito, sanità, scuola: confronta tutti i 27 Stati UE, con classifica e valori per abitante.`
+  },
+  {
+    href: "/lavoro",
+    group: "stato",
+    label: t`Lavoro`,
+    question: t`Chi ha creato più posti di lavoro?`,
+    blurb: t`Occupati, disoccupati e inattivi trimestre per trimestre dal 2009, con i governi in carica sullo sfondo. Dati Eurostat.`
+  },
+  {
+    href: "/crescita",
+    group: "confronti",
+    label: t`Crescita`,
+    question: t`L’Italia cresce meno degli altri?`,
+    blurb: t`Il PIL italiano contro la media europea e gli altri paesi dal 2000, governo per governo. Dati Eurostat.`
+  },
+  {
+    href: "/pressione-fiscale",
+    group: "confronti",
+    label: t`Pressione fiscale`,
+    question: t`Le tasse sono salite o scese, e con chi al governo?`,
+    blurb: t`Tasse e contributi in rapporto al PIL dal 1995, Italia ed Europa, con i governi in carica sullo sfondo. Dati Eurostat.`
+  },
+  {
+    href: "/le-mie-tasse",
+    group: "tu",
+    label: t`Le mie tasse`,
+    question: t`Dove vanno le mie tasse?`,
+    blurb: t`Stima la tua IRPEF e vedi come si divide tra le voci di spesa del bilancio dello Stato.`
+  },
+  {
+    href: "/redditi",
+    group: "tu",
+    label: t`Redditi`,
+    question: t`Quanto dichiarano gli italiani, e tu dove ti collochi?`,
+    blurb: t`Le classi di reddito per fascia d’età nelle dichiarazioni raccolte dal MEF, con il tuo confronto.`
+  },
+  {
+    href: "/ricchezza",
+    group: "tu",
+    label: t`Ricchezza`,
+    question: t`Quanto sono ricche le famiglie italiane?`,
+    blurb: t`Patrimonio per decili e dove ti collochi, con i conti distributivi della Banca d’Italia.`
+  }
 ];
 
 const NAV_SOURCES = {
@@ -38,7 +110,10 @@ const NAV_SOURCES = {
   eurostat: { href: "https://ec.europa.eu/eurostat/databrowser/", label: "Eurostat" },
   bancaditalia: { href: "https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html", label: "Banca d’Italia" },
   // Conti Pubblici Territoriali: Presidenza del Consiglio, Dipartimento per le politiche di coesione.
-  cpt: { href: "https://politichecoesione.governo.it/it/politica-di-coesione/misurazione-valutazione-e-trasparenza/la-misurazione-delle-politiche-di-coesione/conti-pubblici-territoriali-cpt/i-dati/catalogo-open-cpt/", label: "Palazzo Chigi" }
+  cpt: {
+    href: "https://politichecoesione.governo.it/it/politica-di-coesione/misurazione-valutazione-e-trasparenza/la-misurazione-delle-politiche-di-coesione/conti-pubblici-territoriali-cpt/i-dati/catalogo-open-cpt/",
+    label: "Palazzo Chigi"
+  }
 };
 
 export function renderSiteHeader() {
@@ -49,7 +124,7 @@ export function renderSiteHeader() {
   const isHome = path === "/";
   const switchHref = otherLanguageHref(path);
   const isCurrent = link => link.href === path || (isHome && link.href === "/#conti");
-  const navHref = link => isHome && link.href.startsWith("/#") ? link.href.slice(1) : localHref(link.href);
+  const navHref = link => (isHome && link.href.startsWith("/#") ? link.href.slice(1) : localHref(link.href));
   // Il menu è a gruppi: ogni gruppo è un pulsante che apre l'elenco delle sue pagine,
   // con la domanda accanto al nome. Così la barra resta corta anche quando le pagine crescono.
   const groups = NAV_GROUPS.map(group => {
@@ -71,9 +146,11 @@ export function renderSiteHeader() {
     </nav>
     <div class="header-tools">
       <div class="lang-toggle" role="group" aria-label="Lingua / Language">
-        ${LANG === "en"
-          ? `<a href="${switchHref}" hreflang="it" lang="it" title="Versione italiana">IT</a><span aria-current="true" lang="en">EN</span>`
-          : `<span aria-current="true" lang="it">IT</span><a href="${switchHref}" hreflang="en" lang="en" title="English version">EN</a>`}
+        ${
+          LANG === "en"
+            ? `<a href="${switchHref}" hreflang="it" lang="it" title="Versione italiana">IT</a><span aria-current="true" lang="en">EN</span>`
+            : `<span aria-current="true" lang="it">IT</span><a href="${switchHref}" hreflang="en" lang="en" title="English version">EN</a>`
+        }
       </div>
       <a class="source-link" href="${source.href}" target="_blank" rel="noreferrer">${t`Fonte:`} ${source.label} <span aria-hidden="true">↗</span></a>
       <button type="button" class="nav-toggle" aria-label="${t`Apri il menu`}" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span><span></span></button>
@@ -89,25 +166,36 @@ export function renderSiteFooter() {
   // I link statici nell'HTML servono a chi non esegue JavaScript: qui li sostituiamo.
   footer.querySelector("[data-static-links]")?.remove();
   const sourceKey = document.querySelector(".site-header[data-source]")?.dataset.source ?? "mef";
-  const sourceLink = sourceKey === "finanze"
-    ? `<a href="${NAV_SOURCES.finanze.href}" target="_blank" rel="noreferrer">${t`Statistiche fiscali del Dipartimento delle Finanze`} ↗</a>`
-    : sourceKey === "eurostat"
-    ? `<a href="${NAV_SOURCES.eurostat.href}" target="_blank" rel="noreferrer">${t`Banca dati Eurostat`} ↗</a>`
-    : sourceKey === "bancaditalia"
-      ? `<a href="${NAV_SOURCES.bancaditalia.href}" target="_blank" rel="noreferrer">${t`Conti distributivi Banca d’Italia`} ↗</a>`
-      : sourceKey === "cpt"
-        ? `<a href="${NAV_SOURCES.cpt.href}" target="_blank" rel="noreferrer">${t`Catalogo open dei Conti Pubblici Territoriali`} ↗</a>`
-        : `<a href="${NAV_SOURCES.mef.href}" target="_blank" rel="noreferrer">${t`API ufficiali BDAP`} ↗</a>`;
+  const sourceLink =
+    sourceKey === "finanze"
+      ? `<a href="${NAV_SOURCES.finanze.href}" target="_blank" rel="noreferrer">${t`Statistiche fiscali del Dipartimento delle Finanze`} ↗</a>`
+      : sourceKey === "eurostat"
+        ? `<a href="${NAV_SOURCES.eurostat.href}" target="_blank" rel="noreferrer">${t`Banca dati Eurostat`} ↗</a>`
+        : sourceKey === "bancaditalia"
+          ? `<a href="${NAV_SOURCES.bancaditalia.href}" target="_blank" rel="noreferrer">${t`Conti distributivi Banca d’Italia`} ↗</a>`
+          : sourceKey === "cpt"
+            ? `<a href="${NAV_SOURCES.cpt.href}" target="_blank" rel="noreferrer">${t`Catalogo open dei Conti Pubblici Territoriali`} ↗</a>`
+            : `<a href="${NAV_SOURCES.mef.href}" target="_blank" rel="noreferrer">${t`API ufficiali BDAP`} ↗</a>`;
   // In fondo a ogni pagina, l'elenco completo delle pagine per gruppo, dallo stesso registro del menu.
   const path = pagePath();
-  const pages = NAV_GROUPS.map(group => `<div class="footer-group"><p>${group.label}</p>${NAV_LINKS.filter(link => link.group === group.id).map(link =>
-    `<a href="${localHref(link.href)}"${link.href === path ? ' aria-current="page"' : ""}>${link.label}<span>${link.question}</span></a>`).join("")}</div>`).join("");
-  footer.insertAdjacentHTML("afterbegin", `<nav class="footer-pages" aria-label="${t`Tutte le pagine`}">${pages}</nav><a class="brand footer-brand" href="${localHref("/")}"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>`);
-  footer.insertAdjacentHTML("beforeend", `
+  const pages = NAV_GROUPS.map(
+    group =>
+      `<div class="footer-group"><p>${group.label}</p>${NAV_LINKS.filter(link => link.group === group.id)
+        .map(link => `<a href="${localHref(link.href)}"${link.href === path ? ' aria-current="page"' : ""}>${link.label}<span>${link.question}</span></a>`)
+        .join("")}</div>`
+  ).join("");
+  footer.insertAdjacentHTML(
+    "afterbegin",
+    `<nav class="footer-pages" aria-label="${t`Tutte le pagine`}">${pages}</nav><a class="brand footer-brand" href="${localHref("/")}"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>`
+  );
+  footer.insertAdjacentHTML(
+    "beforeend",
+    `
       <a href="${localHref("/catalogo")}">${t`Catalogo dei dati`}</a>
       <a href="${localHref("/catalogo#atlante")}">${t`Atlante dei sistemi`}</a>
       <a href="${localHref("/catalogo#copertura")}">${t`Quali domande reggono i dati`}</a>
-      ${sourceLink}`);
+      ${sourceLink}`
+  );
 }
 
 // La griglia "Le altre domande" in home elenca tutte le pagine del registro: l'HTML ne
@@ -115,9 +203,9 @@ export function renderSiteFooter() {
 export function renderHomeQuestions() {
   const grid = document.querySelector(".next-grid");
   if (!grid) return;
-  grid.innerHTML = NAV_LINKS.filter(link => !link.href.startsWith("/#")).map(link =>
-    `<a href="${localHref(link.href)}"><span>${link.label}</span><h4>${link.question}</h4><p>${link.blurb}</p></a>`
-  ).join("\n");
+  grid.innerHTML = NAV_LINKS.filter(link => !link.href.startsWith("/#"))
+    .map(link => `<a href="${localHref(link.href)}"><span>${link.label}</span><h4>${link.question}</h4><p>${link.blurb}</p></a>`)
+    .join("\n");
 }
 
 // In fondo a ogni pagina (home esclusa: ha già la griglia), sopra il footer, le altre
@@ -132,8 +220,11 @@ export function renderRelatedQuestions() {
   const group = NAV_GROUPS.find(item => item.id === current.group);
   const others = NAV_LINKS.filter(link => link.group === current.group && link.href !== path);
   if (!group || !others.length) return;
-  footer.insertAdjacentHTML("beforebegin", `<section class="related-questions" aria-label="${t`Altre domande`}">
+  footer.insertAdjacentHTML(
+    "beforebegin",
+    `<section class="related-questions" aria-label="${t`Altre domande`}">
       <p class="eyebrow"><span></span> ${t`Altre domande`} · ${group.label}</p>
       <div class="next-grid">${others.map(link => `<a href="${localHref(link.href)}"><span>${link.label}</span><h4>${link.question}</h4></a>`).join("")}</div>
-    </section>`);
+    </section>`
+  );
 }

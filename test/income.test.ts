@@ -5,9 +5,12 @@ import { locateIncome, countBounds, compareIncome, nationalBounds, nationalCompa
 import { parseIncomeCsv, parseAgeTotals, validateIncomeSnapshot, officialFinanceUrl, SOURCES } from "../scripts/sync-income.ts";
 
 const bands = [
-  { lower: null, upper: -1000 }, { lower: -1000, upper: 0 },
-  { lower: 0, upper: 0 }, { lower: 0, upper: 1000 },
-  { lower: 1000, upper: 2000 }, { lower: 2000, upper: null }
+  { lower: null, upper: -1000 },
+  { lower: -1000, upper: 0 },
+  { lower: 0, upper: 0 },
+  { lower: 0, upper: 1000 },
+  { lower: 1000, upper: 2000 },
+  { lower: 2000, upper: null }
 ];
 const group = { total: 100, counts: [0, 2, 8, 40, 30, 20] };
 
@@ -23,7 +26,17 @@ test("compact percentages distinguish zero, small shares and unpublished ranges"
 });
 
 test("income classes cover losses, zero, boundaries and open upper tail", () => {
-  for (const [amount, expected] of [[-2000, 0], [-1000, 1], [-1, 1], [0, 2], [1, 3], [1000, 3], [1001, 4], [2000, 4], [1e12, 5]]) {
+  for (const [amount, expected] of [
+    [-2000, 0],
+    [-1000, 1],
+    [-1, 1],
+    [0, 2],
+    [1, 3],
+    [1000, 3],
+    [1001, 4],
+    [2000, 4],
+    [1e12, 5]
+  ]) {
     assert.equal(locateIncome(bands, amount), expected);
   }
   for (const invalid of [NaN, Infinity, -Infinity, "30000", null]) assert.throws(() => locateIncome(bands, invalid));
@@ -53,22 +66,27 @@ test("unpublished cells are not zero and their residual is never counted twice",
 });
 
 test("CSV reads Italian integers and preserves suppressed cells", () => {
-  const rows = parseIncomeCsv('"Classi di reddito complessivo in euro";"Classi di eta\'";"Numero contribuenti"\r\nda 0 a 1.000;15 - 24;1.234\r\nda 1.000 a 1.500;15 - 24;\r\n');
+  const rows = parseIncomeCsv(
+    '"Classi di reddito complessivo in euro";"Classi di eta\'";"Numero contribuenti"\r\nda 0 a 1.000;15 - 24;1.234\r\nda 1.000 a 1.500;15 - 24;\r\n'
+  );
   assert.equal(rows[0].count, 1234);
   assert.equal(rows[1].count, null);
-  assert.throws(() => parseIncomeCsv('wrong;columns\na;b'), /schema/i);
+  assert.throws(() => parseIncomeCsv("wrong;columns\na;b"), /schema/i);
   assert.throws(() => parseIncomeCsv('"Classi di reddito complessivo in euro";"Classi di eta\'";"Numero contribuenti"\na;b;bad'), /numero/i);
   const totals = parseAgeTotals("metadata\nClassi di eta';Codice;Numero contribuenti - Frequenza;\n15 - 24;15 - 24;2.165.187;\nTOTALE;0;42.837.963;\n");
-  assert.equal(totals['15 - 24'], 2165187);
+  assert.equal(totals["15 - 24"], 2165187);
 });
 
 test("official snapshot reconciles age totals and preserves data coverage", async () => {
-  const data = JSON.parse(await readFile(new URL('../public/data/income.json', import.meta.url), 'utf8'));
+  const data = JSON.parse(await readFile(new URL("../public/data/income.json", import.meta.url), "utf8"));
   validateIncomeSnapshot(data);
   assert.equal(data.total, 42837963);
   assert.equal(data.bands.length, 34);
   assert.equal(data.groups.length, 5);
-  assert.equal(data.groups.reduce((n, g) => n + g.total, 0), data.total);
+  assert.equal(
+    data.groups.reduce((n, g) => n + g.total, 0),
+    data.total
+  );
   assert.equal(data.groups.flatMap(g => g.counts).filter(c => c === null).length, 10);
   assert.throws(() => validateIncomeSnapshot({ ...data, total: data.total + 1 }), /totale/i);
   const broken = structuredClone(data);
@@ -78,7 +96,13 @@ test("official snapshot reconciles age totals and preserves data coverage", asyn
   [unordered.bands[5], unordered.bands[6]] = [unordered.bands[6], unordered.bands[5]];
   assert.throws(() => validateIncomeSnapshot(unordered), /classi/i);
   assert.throws(() => validateIncomeSnapshot({ ...data, sources: {} }), /fonte/i);
-  assert.deepEqual(nationalBounds(data, data.bands.map((_, i) => i)), [data.total, data.total]);
+  assert.deepEqual(
+    nationalBounds(
+      data,
+      data.bands.map((_, i) => i)
+    ),
+    [data.total, data.total]
+  );
   for (const amount of [-1e6, -1000, 0, 500, 30000, 35000, 100000, 300000, 1e9]) {
     const result = nationalComparison(data, amount);
     for (const [low, high] of [result.below, result.above, result.sameBand]) assert.ok(0 <= low && low <= high && high <= data.total);
@@ -87,5 +111,11 @@ test("official snapshot reconciles age totals and preserves data coverage", asyn
 
 test("accetta solo il dominio ufficiale finanze.gov.it in HTTPS", () => {
   for (const url of Object.values(SOURCES)) assert.equal(officialFinanceUrl(url), url);
-  for (const url of ["http://www1.finanze.gov.it/x.csv", "https://finanze.gov.it.evil.test/x.csv", "https://user@www1.finanze.gov.it/x.csv", "https://example.org/finanze.gov.it"]) assert.throws(() => officialFinanceUrl(url));
+  for (const url of [
+    "http://www1.finanze.gov.it/x.csv",
+    "https://finanze.gov.it.evil.test/x.csv",
+    "https://user@www1.finanze.gov.it/x.csv",
+    "https://example.org/finanze.gov.it"
+  ])
+    assert.throws(() => officialFinanceUrl(url));
 });

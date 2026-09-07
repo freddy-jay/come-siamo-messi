@@ -11,7 +11,18 @@ import { openDataset, openFamily, readFilters, renderAtlas, renderCatalog, rende
 import { debtPlaygroundCtl, debtScenes, renderDebtExplorer, renderInterestMissionCard } from "./app/debt.ts";
 import { collectElements, elements } from "./app/dom.ts";
 import { renderExecutionSummary } from "./app/execution.ts";
-import { closeAccountDetail, homeAnomaliesPlaygroundCtl, renderAccounts, renderAnalyses, renderDriverPanel, renderHeroIntro, renderHistory, renderHomeAnomalies, renderInflationNote, renderSankey } from "./app/home.ts";
+import {
+  closeAccountDetail,
+  homeAnomaliesPlaygroundCtl,
+  renderAccounts,
+  renderAnalyses,
+  renderDriverPanel,
+  renderHeroIntro,
+  renderHistory,
+  renderHomeAnomalies,
+  renderInflationNote,
+  renderSankey
+} from "./app/home.ts";
 import { LANG, LOCALE_TAG, t } from "./app/i18n.ts";
 import { rebuildDisplaySeries } from "./app/inflation.ts";
 import { renderHomeQuestions, renderRelatedQuestions, renderSiteFooter, renderSiteHeader } from "./app/nav.ts";
@@ -65,7 +76,11 @@ function bindEvents() {
   });
   document.addEventListener("keydown", event => {
     if (event.key !== "Escape") return;
-    if (elements.primaryNav.classList.contains("open")) { closeNav(); elements.navToggle.focus(); return; }
+    if (elements.primaryNav.classList.contains("open")) {
+      closeNav();
+      elements.navToggle.focus();
+      return;
+    }
     closeGroups()?.focus();
   });
   document.addEventListener("click", event => {
@@ -78,14 +93,18 @@ function bindEvents() {
   const header = document.querySelector(".site-header");
   if (header) {
     let lastScrollY = window.scrollY;
-    window.addEventListener("scroll", () => {
-      const y = window.scrollY;
-      const delta = y - lastScrollY;
-      lastScrollY = y;
-      if (elements.primaryNav?.classList.contains("open")) return;
-      if (y < 60 || delta < -4) header.classList.remove("header-hidden");
-      else if (delta > 4 && y > 120) header.classList.add("header-hidden");
-    }, { passive: true });
+    window.addEventListener(
+      "scroll",
+      () => {
+        const y = window.scrollY;
+        const delta = y - lastScrollY;
+        lastScrollY = y;
+        if (elements.primaryNav?.classList.contains("open")) return;
+        if (y < 60 || delta < -4) header.classList.remove("header-hidden");
+        else if (delta > 4 && y > 120) header.classList.add("header-hidden");
+      },
+      { passive: true }
+    );
   }
   // Un solo ascoltatore per tutti gli interruttori euro/quota, anche per quelli disegnati
   // dopo (le schede si ridisegnano di continuo e riscrivono il proprio markup).
@@ -240,14 +259,16 @@ function bindEvents() {
     });
     // L'interruttore Famiglie/Pubblicazioni cambiava solo la classe .active: al lettore di
     // schermo i due pulsanti sembravano identici e nessuno dei due risultava premuto.
-    document.querySelectorAll("[data-mode]").forEach(button => button.addEventListener("click", () => {
-      state.mode = button.dataset.mode;
-      document.querySelectorAll("[data-mode]").forEach(item => {
-        item.classList.toggle("active", item === button);
-        item.setAttribute("aria-pressed", String(item === button));
-      });
-      renderCatalog({ resetVisible: true });
-    }));
+    document.querySelectorAll("[data-mode]").forEach(button =>
+      button.addEventListener("click", () => {
+        state.mode = button.dataset.mode;
+        document.querySelectorAll("[data-mode]").forEach(item => {
+          item.classList.toggle("active", item === button);
+          item.setAttribute("aria-pressed", String(item === button));
+        });
+        renderCatalog({ resetVisible: true });
+      })
+    );
     document.querySelector(".dialog-close").addEventListener("click", () => elements.dialog.close());
     elements.dialogContent.addEventListener("click", event => {
       const button = event.target.closest("[data-dialog-dataset]");
@@ -273,10 +294,7 @@ async function fetchJson(path) {
 
 async function initializeHome() {
   const analysesRequest = fetchJson("/data/analyses.json");
-  const [accounts, inflation] = await Promise.all([
-    fetchJson("/data/state-account.json"),
-    fetchJson("/data/inflation.json")
-  ]);
+  const [accounts, inflation] = await Promise.all([fetchJson("/data/state-account.json"), fetchJson("/data/inflation.json")]);
   state.accounts = accounts;
   state.inflation = inflation;
   state.inflationIndex = inflation.index;
@@ -347,7 +365,8 @@ async function initializeAnalysis() {
   state.inflationBaseYear = accounts.coverage.latestActualYear;
   rebuildDisplaySeries();
   const requestedAnalysis = new URLSearchParams(window.location.search).get("analysis");
-  if (explorerQuestions.some(item => item.id === requestedAnalysis) || deepDiveQuestions.some(item => item.id === requestedAnalysis)) state.explorerId = requestedAnalysis;
+  if (explorerQuestions.some(item => item.id === requestedAnalysis) || deepDiveQuestions.some(item => item.id === requestedAnalysis))
+    state.explorerId = requestedAnalysis;
   renderInflationNote();
   renderDriverPanel();
   bindEvents();
@@ -433,8 +452,7 @@ async function initialize() {
       bindEvents();
       const { initializeIncome } = await import("./redditi.ts");
       await initializeIncome({ t, locale: LOCALE_TAG });
-    }
-    else if (elements.pensionsDeck) await initializePensions();
+    } else if (elements.pensionsDeck) await initializePensions();
     else if (elements.debtDeck) await initializeDebt();
     else if (elements.wealthDeck) await initializeWealth();
     else if (elements.executionSummary) await initializeExecution();
@@ -456,7 +474,9 @@ async function initialize() {
       elements.grid.setAttribute("aria-busy", "false");
       elements.grid.innerHTML = `<p class="grid-error" role="alert">${t`Il catalogo non è disponibile in questo momento. Riprova ricaricando la pagina.`}</p>`;
       elements.loadMore.hidden = true;
-      document.querySelectorAll(".hero-proof, .results-line, .view-switch-note, .catalog-tools, .theme-strip").forEach(node => { node.hidden = true; });
+      document.querySelectorAll(".hero-proof, .results-line, .view-switch-note, .catalog-tools, .theme-strip").forEach(node => {
+        node.hidden = true;
+      });
       return;
     }
     elements.error.hidden = false;
@@ -470,9 +490,7 @@ async function initializeEuropeComparison() {
   const root = document.querySelector("[data-europe]");
   if (!root) return;
   try {
-    const [snapshot, { mountEuropeComparison }] = await Promise.all([
-      fetchJson("/data/europe.json"), import("./europe.ts")
-    ]);
+    const [snapshot, { mountEuropeComparison }] = await Promise.all([fetchJson("/data/europe.json"), import("./europe.ts")]);
     mountEuropeComparison(root, snapshot, { t, locale: LOCALE_TAG });
   } catch (error) {
     console.error(error);
@@ -493,8 +511,14 @@ async function initializeRegions() {
     // grafico: i valori restano quelli pubblicati, non li rivalutiamo.
     const [accounts, stateSpending, inflation, { mountRegionsExplorer }] = await Promise.all([
       fetchJson("/data/territorial-accounts.json"),
-      fetchJson("/data/state-spending-regions.json").catch(error => { console.error(error); return null; }),
-      fetchJson("/data/inflation.json").catch(error => { console.error(error); return null; }),
+      fetchJson("/data/state-spending-regions.json").catch(error => {
+        console.error(error);
+        return null;
+      }),
+      fetchJson("/data/inflation.json").catch(error => {
+        console.error(error);
+        return null;
+      }),
       import("./regioni.ts")
     ]);
     mountRegionsExplorer(root, { accounts, stateSpending, inflation }, { t, locale: LOCALE_TAG });

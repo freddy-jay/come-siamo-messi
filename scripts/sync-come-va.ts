@@ -25,7 +25,14 @@ export const SOURCE_DATASETS = [
 
 export function officialEurostatUrl(value) {
   const url = new URL(value);
-  if (url.protocol !== "https:" || url.hostname !== "ec.europa.eu" || url.port || url.username || url.password || !url.pathname.startsWith(new URL(API).pathname)) {
+  if (
+    url.protocol !== "https:" ||
+    url.hostname !== "ec.europa.eu" ||
+    url.port ||
+    url.username ||
+    url.password ||
+    !url.pathname.startsWith(new URL(API).pathname)
+  ) {
     throw new Error(`URL Eurostat non ufficiale: ${url.origin}${url.pathname}`);
   }
   return url;
@@ -45,14 +52,30 @@ export function parseSdmxCsv(text) {
   const lines = text.replace(/^﻿/, "").trim().split(/\r?\n/).filter(Boolean);
   if (lines.length < 2) throw new Error("CSV Eurostat vuoto");
   const header = lines[0].split(",").map(cell => cell.trim());
-  const column = name => { const index = header.indexOf(name); if (index < 0) throw new Error(`Colonna ${name} mancante nel CSV Eurostat`); return index; };
-  const geo = column("geo"), time = column("TIME_PERIOD"), value = column("OBS_VALUE"), updated = column("LAST UPDATE");
+  const column = name => {
+    const index = header.indexOf(name);
+    if (index < 0) throw new Error(`Colonna ${name} mancante nel CSV Eurostat`);
+    return index;
+  };
+  const geo = column("geo"),
+    time = column("TIME_PERIOD"),
+    value = column("OBS_VALUE"),
+    updated = column("LAST UPDATE");
   const flag = header.indexOf("OBS_FLAG");
-  return lines.slice(1).map(line => {
-    const cells = line.split(",");
-    const number = cells[value] === undefined || cells[value] === "" ? null : Number(cells[value]);
-    return { geo: cells[geo], period: cells[time], value: Number.isFinite(number) ? number : null, flag: flag < 0 ? "" : (cells[flag] ?? ""), updated: cells[updated] };
-  }).filter(row => row.value !== null);
+  return lines
+    .slice(1)
+    .map(line => {
+      const cells = line.split(",");
+      const number = cells[value] === undefined || cells[value] === "" ? null : Number(cells[value]);
+      return {
+        geo: cells[geo],
+        period: cells[time],
+        value: Number.isFinite(number) ? number : null,
+        flag: flag < 0 ? "" : (cells[flag] ?? ""),
+        updated: cells[updated]
+      };
+    })
+    .filter(row => row.value !== null);
 }
 
 // "21/07/26 11:00:00" → "2026-07-21": la data di aggiornamento dichiarata da Eurostat.
@@ -72,14 +95,19 @@ function table(rows, geos, periods) {
 }
 
 export function buildSnapshot(csvByDataset, retrievedAt = new Date().toISOString()) {
-  const parsed = Object.fromEntries(SOURCE_DATASETS.map(spec => {
-    const rows = parseSdmxCsv(csvByDataset[spec.id]).filter(row => row.period >= spec.since && (!spec.geo || row.geo === spec.geo));
-    if (!rows.length) throw new Error(`Nessuna osservazione per ${spec.code}`);
-    return [spec.id, rows];
-  }));
+  const parsed = Object.fromEntries(
+    SOURCE_DATASETS.map(spec => {
+      const rows = parseSdmxCsv(csvByDataset[spec.id]).filter(row => row.period >= spec.since && (!spec.geo || row.geo === spec.geo));
+      if (!rows.length) throw new Error(`Nessuna osservazione per ${spec.code}`);
+      return [spec.id, rows];
+    })
+  );
   const quarters = ["employed", "unemployed", "inactive"].map(id => new Set(parsed[id].map(row => row.period)));
   const labourQuarters = [...quarters[0]].filter(q => quarters[1].has(q) && quarters[2].has(q) && isQuarter(q)).sort();
-  const series = id => { const byPeriod = new Map(parsed[id].map(row => [row.period, row.value])); return labourQuarters.map(q => byPeriod.get(q)); };
+  const series = id => {
+    const byPeriod = new Map(parsed[id].map(row => [row.period, row.value]));
+    return labourQuarters.map(q => byPeriod.get(q));
+  };
   const gdpQuarters = [...new Set(parsed.gdp.filter(row => row.geo === "IT").map(row => row.period))].filter(isQuarter).sort();
   const taxYears = [...new Set(parsed.taxes.filter(row => row.geo === "IT").map(row => row.period))].filter(isYear).sort();
   const snapshot = {
@@ -104,7 +132,8 @@ export function validateSnapshot(snapshot) {
   if (snapshot.source.datasets?.length !== SOURCE_DATASETS.length) throw new Error("Elenco dataset incompleto");
   for (const spec of SOURCE_DATASETS) {
     const dataset = snapshot.source.datasets.find(item => item.id === spec.id);
-    if (!dataset || dataset.code !== spec.code || officialEurostatUrl(dataset.apiUrl).href !== queryUrl(spec) || !/^\d{4}-\d{2}-\d{2}$/.test(dataset.updated)) throw new Error(`Fonte non valida: ${spec.id}`);
+    if (!dataset || dataset.code !== spec.code || officialEurostatUrl(dataset.apiUrl).href !== queryUrl(spec) || !/^\d{4}-\d{2}-\d{2}$/.test(dataset.updated))
+      throw new Error(`Fonte non valida: ${spec.id}`);
   }
   if (JSON.stringify(snapshot.source.governments) !== JSON.stringify(GOVERNMENT_SOURCES)) throw new Error("Fonti dei governi diverse da sync-analyses");
   if (JSON.stringify(snapshot.governments) !== JSON.stringify(GOVERNMENTS)) throw new Error("Cronologia dei governi diversa da sync-analyses");
@@ -117,18 +146,26 @@ export function validateSnapshot(snapshot) {
   const { labour, gdp, taxes } = snapshot;
   if (!labour.quarters.length || !labour.quarters.every(isQuarter) || !ordered(labour.quarters)) throw new Error("Trimestri del lavoro non validi");
   for (const key of ["employed", "unemployed", "inactive"]) {
-    if (labour[key].length !== labour.quarters.length || !labour[key].every(value => Number.isFinite(value) && value > 0)) throw new Error(`Serie ${key} incompleta`);
+    if (labour[key].length !== labour.quarters.length || !labour[key].every(value => Number.isFinite(value) && value > 0))
+      throw new Error(`Serie ${key} incompleta`);
   }
   if (labour.quarters.length < 60 || labour.quarters[0] !== "2009-Q1") throw new Error("Copertura del lavoro cambiata");
-  if (!gdp.quarters.every(isQuarter) || !ordered(gdp.quarters) || gdp.quarters.length < 100 || gdp.quarters[0] !== "2000-Q1") throw new Error("Trimestri del PIL non validi");
-  if (!taxes.years.every(isYear) || !ordered(taxes.years) || taxes.years.length < 25 || taxes.years[0] !== "1995") throw new Error("Anni della pressione fiscale non validi");
+  if (!gdp.quarters.every(isQuarter) || !ordered(gdp.quarters) || gdp.quarters.length < 100 || gdp.quarters[0] !== "2000-Q1")
+    throw new Error("Trimestri del PIL non validi");
+  if (!taxes.years.every(isYear) || !ordered(taxes.years) || taxes.years.length < 25 || taxes.years[0] !== "1995")
+    throw new Error("Anni della pressione fiscale non validi");
   if (JSON.stringify(snapshot.geographies) !== JSON.stringify(GEOS)) throw new Error("Elenco dei paesi cambiato");
-  for (const [name, block, periods] of [["gdp", gdp.series, gdp.quarters], ["taxes", taxes.series, taxes.years]]) {
+  for (const [name, block, periods] of [
+    ["gdp", gdp.series, gdp.quarters],
+    ["taxes", taxes.series, taxes.years]
+  ]) {
     for (const geo of GEOS) {
       const values = block[geo];
-      if (!Array.isArray(values) || values.length !== periods.length || !values.every(value => value === null || Number.isFinite(value))) throw new Error(`Serie ${name} non valida per ${geo}`);
+      if (!Array.isArray(values) || values.length !== periods.length || !values.every(value => value === null || Number.isFinite(value)))
+        throw new Error(`Serie ${name} non valida per ${geo}`);
     }
-    if (block.IT.some(value => value === null) || block.EU27_2020.filter(value => value !== null).length < periods.length - 2) throw new Error(`Italia o UE-27 incompleta in ${name}`);
+    if (block.IT.some(value => value === null) || block.EU27_2020.filter(value => value !== null).length < periods.length - 2)
+      throw new Error(`Italia o UE-27 incompleta in ${name}`);
   }
 }
 
@@ -150,9 +187,14 @@ export async function syncComeVa({ output = OUTPUT, fetchImpl = fetch } = {}) {
   const temporary = `${output}.${process.pid}.tmp`;
   await writeFile(temporary, `${JSON.stringify(snapshot)}\n`, "utf8");
   await rename(temporary, output);
-  console.log(`Come va l'Italia: lavoro ${snapshot.labour.quarters.at(-1)}, PIL ${snapshot.gdp.quarters.at(-1)}, pressione fiscale ${snapshot.taxes.years.at(-1)} → ${output}`);
+  console.log(
+    `Come va l'Italia: lavoro ${snapshot.labour.quarters.at(-1)}, PIL ${snapshot.gdp.quarters.at(-1)}, pressione fiscale ${snapshot.taxes.years.at(-1)} → ${output}`
+  );
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  syncComeVa().catch(error => { console.error(error.message); process.exitCode = 1; });
+  syncComeVa().catch(error => {
+    console.error(error.message);
+    process.exitCode = 1;
+  });
 }

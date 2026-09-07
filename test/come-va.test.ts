@@ -16,7 +16,13 @@ test("parseSdmxCsv legge geo, periodo, valore e data di aggiornamento e scarta i
     "ESTAT:NAMQ_10_GDP(1.0),07/09/26 11:00:00,Q,CLV_I15,SCA,B1GQ,DE,2000-Q1,83.654,p,"
   ].join("\n");
   const rows = parseSdmxCsv(csv);
-  assert.deepEqual(rows.map(row => [row.geo, row.period, row.value, row.flag]), [["IT", "2000-Q1", 99.536, ""], ["DE", "2000-Q1", 83.654, "p"]]);
+  assert.deepEqual(
+    rows.map(row => [row.geo, row.period, row.value, row.flag]),
+    [
+      ["IT", "2000-Q1", 99.536, ""],
+      ["DE", "2000-Q1", 83.654, "p"]
+    ]
+  );
   assert.equal(isoUpdated(rows[0].updated), "2026-09-07");
   assert.throws(() => parseSdmxCsv("DATAFLOW,geo\nx,IT"), /TIME_PERIOD/);
 });
@@ -64,8 +70,10 @@ test("lo snapshot dichiara Eurostat come fonte, con la stessa cronologia dei gov
 // 22 ottobre 2022: il 2022 resta a Draghi (base annuale = 2022), il T4 2022 è suo (base = T3 2022).
 test("governmentSpan: punto zero = ultimo periodo concluso prima dell'insediamento, per anni e trimestri", async () => {
   const snapshot = JSON.parse(await readFile(snapshotFile, "utf8"));
-  const meloni = GOVERNMENTS.find(item => item.id === "meloni"), draghi = GOVERNMENTS.find(item => item.id === "draghi");
-  const years = snapshot.taxes.years.map(yearPeriod), quarters = snapshot.labour.quarters.map(quarterPeriod);
+  const meloni = GOVERNMENTS.find(item => item.id === "meloni"),
+    draghi = GOVERNMENTS.find(item => item.id === "draghi");
+  const years = snapshot.taxes.years.map(yearPeriod),
+    quarters = snapshot.labour.quarters.map(quarterPeriod);
   assert.equal(governmentFor(GOVERNMENTS, yearPeriod(2022)), draghi);
   assert.equal(governmentFor(GOVERNMENTS, quarterPeriod("2022-Q4")), meloni);
   const annual = governmentSpan(GOVERNMENTS, years, meloni);
@@ -75,7 +83,18 @@ test("governmentSpan: punto zero = ultimo periodo concluso prima dell'insediamen
   assert.equal(quarters[quarterly.base].key, "2022-Q3");
   assert.equal(quarterly.truncated, false);
   // Governi interamente prima della serie non hanno un tratto; il primo coperto parte dal primo dato.
-  assert.equal(governmentSpan(GOVERNMENTS, quarters, GOVERNMENTS.find(item => item.id === "berlusconi-ii")), null);
-  const first = governmentSpan(GOVERNMENTS, quarters, GOVERNMENTS.find(item => item.id === "berlusconi-iv"));
+  assert.equal(
+    governmentSpan(
+      GOVERNMENTS,
+      quarters,
+      GOVERNMENTS.find(item => item.id === "berlusconi-ii")
+    ),
+    null
+  );
+  const first = governmentSpan(
+    GOVERNMENTS,
+    quarters,
+    GOVERNMENTS.find(item => item.id === "berlusconi-iv")
+  );
   assert.deepEqual([first.base, first.truncated], [0, true]);
 });

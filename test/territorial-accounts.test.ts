@@ -1,7 +1,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { officialCptUrl, fetchOfficialText, parseCptCsv, buildSnapshot, validateSnapshot, SOURCE_FILES, REGION_CODES, LEVEL_IDS, FIRST_YEAR } from "../scripts/sync-territorial-accounts.ts";
+import {
+  officialCptUrl,
+  fetchOfficialText,
+  parseCptCsv,
+  buildSnapshot,
+  validateSnapshot,
+  SOURCE_FILES,
+  REGION_CODES,
+  LEVEL_IDS,
+  FIRST_YEAR
+} from "../scripts/sync-territorial-accounts.ts";
 
 const REVENUE = SOURCE_FILES[0];
 const SPENDING = SOURCE_FILES[1];
@@ -15,13 +25,23 @@ test("accetta solo HTTPS sul dominio della Presidenza del Consiglio, senza crede
     REVENUE.url.replace("https://", "https://user:pw@"),
     REVENUE.url.replace("governo.it/", "governo.it:8443/"),
     "https://politichecoesione.gov.it/media/x.csv"
-  ]) assert.throws(() => officialCptUrl(url), url);
+  ])
+    assert.throws(() => officialCptUrl(url), url);
 });
 
 test("rifiuta i redirect verso altri domini e gli errori HTTP prima di leggere il file", async () => {
-  await assert.rejects(fetchOfficialText(REVENUE.url, async () => new Response(null, { status: 302, headers: { location: "https://evil.test/file.csv" } })), /non ufficiale/);
-  await assert.rejects(fetchOfficialText(REVENUE.url, async () => new Response("no", { status: 404 })), /404/);
-  await assert.rejects(fetchOfficialText(REVENUE.url, async () => new Response(null, { status: 302, headers: { location: REVENUE.url } })), /redirect/i);
+  await assert.rejects(
+    fetchOfficialText(REVENUE.url, async () => new Response(null, { status: 302, headers: { location: "https://evil.test/file.csv" } })),
+    /non ufficiale/
+  );
+  await assert.rejects(
+    fetchOfficialText(REVENUE.url, async () => new Response("no", { status: 404 })),
+    /404/
+  );
+  await assert.rejects(
+    fetchOfficialText(REVENUE.url, async () => new Response(null, { status: 302, headers: { location: REVENUE.url } })),
+    /redirect/i
+  );
   assert.equal(await fetchOfficialText(REVENUE.url, async () => new Response("a;b")), "a;b");
 });
 
@@ -29,7 +49,13 @@ const HEADER = "Territorio;Regione per Dettaglio;Tipologia di Soggetti;Categoria
 const row = (region, level, year, value, macro = "91 - Centro-Nord") => `${macro};${region};${level};E - 163 - TOTALE ENTRATE;${year};${value}`;
 
 test("parseCptCsv legge separatore, decimali con la virgola e ignora la riga vuota del file ufficiale", () => {
-  const text = [HEADER, row("03 - Lombardia", "Amministrazioni Centrali", 2023, "123456,789"), ";;;;;", row("19 - Sicilia", "Amministrazioni Locali", 2000, "10", "92 - Mezzogiorno"), ""].join("\r\n");
+  const text = [
+    HEADER,
+    row("03 - Lombardia", "Amministrazioni Centrali", 2023, "123456,789"),
+    ";;;;;",
+    row("19 - Sicilia", "Amministrazioni Locali", 2000, "10", "92 - Mezzogiorno"),
+    ""
+  ].join("\r\n");
   assert.deepEqual(parseCptCsv(text, REVENUE), [
     { macro: "Centro-Nord", code: "03", name: "Lombardia", level: "central", year: 2023, value: 123456.789 },
     { macro: "Mezzogiorno", code: "19", name: "Sicilia", level: "local", year: 2000, value: 10 }
@@ -37,8 +63,15 @@ test("parseCptCsv legge separatore, decimali con la virgola e ignora la riga vuo
 });
 
 test("parseCptCsv rifiuta intestazioni, categorie, livelli e numeri che non riconosce", () => {
-  assert.throws(() => parseCptCsv([HEADER.replace("Anno", "Year"), row("03 - Lombardia", "Amministrazioni Centrali", 2023, "1")].join("\n"), REVENUE), /Intestazione/);
-  assert.throws(() => parseCptCsv([HEADER, row("03 - Lombardia", "Amministrazioni Centrali", 2023, "1").replace("163 - TOTALE ENTRATE", "100 - TRIBUTI")].join("\n"), REVENUE), /categoria/);
+  assert.throws(
+    () => parseCptCsv([HEADER.replace("Anno", "Year"), row("03 - Lombardia", "Amministrazioni Centrali", 2023, "1")].join("\n"), REVENUE),
+    /Intestazione/
+  );
+  assert.throws(
+    () =>
+      parseCptCsv([HEADER, row("03 - Lombardia", "Amministrazioni Centrali", 2023, "1").replace("163 - TOTALE ENTRATE", "100 - TRIBUTI")].join("\n"), REVENUE),
+    /categoria/
+  );
   assert.throws(() => parseCptCsv([HEADER, row("03 - Lombardia", "Imprese Pubbliche", 2023, "1")].join("\n"), REVENUE), /non riconosciuti/);
   assert.throws(() => parseCptCsv([HEADER, row("03 - Lombardia", "Amministrazioni Centrali", 2023, "1.234,5")].join("\n"), REVENUE), /non riconosciuti/);
   assert.throws(() => parseCptCsv([HEADER, row("Lombardia", "Amministrazioni Centrali", 2023, "1")].join("\n"), REVENUE), /non riconosciuti/);
@@ -63,7 +96,10 @@ test("buildSnapshot somma i tre livelli di amministrazione e conserva anni, terr
   const rows = fixtureRows();
   const snapshot = buildSnapshot({ revenueRows: rows.revenue, spendingRows: rows.spending, retrievedAt: "2026-09-07T10:00:00.000Z" });
   assert.equal(snapshot.years.length, 24);
-  assert.deepEqual(snapshot.regions.map(region => region.code), REGION_CODES);
+  assert.deepEqual(
+    snapshot.regions.map(region => region.code),
+    REGION_CODES
+  );
   const lombardia = snapshot.regions.find(region => region.code === "03");
   assert.equal(lombardia.revenue.total[0], lombardia.revenue.central[0] + lombardia.revenue.regional[0] + lombardia.revenue.local[0]);
   assert.equal(lombardia.spending.total.length, 24);
@@ -77,13 +113,17 @@ test("validateSnapshot rifiuta livelli mancanti, identità violate, territori in
   assert.doesNotThrow(() => validateSnapshot(good));
   assert.throws(() => buildSnapshot({ revenueRows: rows.revenue.slice(1), spendingRows: rows.spending }), /Manca un livello/);
   assert.throws(() => buildSnapshot({ revenueRows: [...rows.revenue, rows.revenue[0]], spendingRows: rows.spending }), /duplicato/);
-  const identity = structuredClone(good); identity.regions[0].spending.total[3] += 1;
+  const identity = structuredClone(good);
+  identity.regions[0].spending.total[3] += 1;
   assert.throws(() => validateSnapshot(identity), /Identità/);
-  const territories = structuredClone(good); territories.regions[0].code = "04";
+  const territories = structuredClone(good);
+  territories.regions[0].code = "04";
   assert.throws(() => validateSnapshot(territories), /Territori/);
-  const foreign = structuredClone(good); foreign.source.datasets[1].url = "https://evil.test/sp.csv";
+  const foreign = structuredClone(good);
+  foreign.source.datasets[1].url = "https://evil.test/sp.csv";
   assert.throws(() => validateSnapshot(foreign), /non ufficiale/);
-  const gap = structuredClone(good); gap.years[5] = 2099;
+  const gap = structuredClone(good);
+  gap.years[5] = 2099;
   assert.throws(() => validateSnapshot(gap), /Anni/);
 });
 
@@ -96,7 +136,10 @@ test("lo snapshot locale è coerente, dichiarato come fonte esterna a BDAP e cop
   assert.equal(snapshot.source.license.name, "CC BY 3.0 IT");
   assert.ok(snapshot.years.at(-1) >= 2023);
   const latest = snapshot.years.length - 1;
-  const totals = snapshot.regions.reduce((acc, region) => ({ revenue: acc.revenue + region.revenue.total[latest], spending: acc.spending + region.spending.total[latest] }), { revenue: 0, spending: 0 });
+  const totals = snapshot.regions.reduce(
+    (acc, region) => ({ revenue: acc.revenue + region.revenue.total[latest], spending: acc.spending + region.spending.total[latest] }),
+    { revenue: 0, spending: 0 }
+  );
   // Entrate e spese pubbliche italiane superano i mille miliardi: un totale più
   // basso vuol dire che il file è cambiato di unità o di universo.
   assert.ok(totals.revenue > 800_000 && totals.spending > 800_000, `totali ${JSON.stringify(totals)} in milioni: unità o universo cambiati?`);

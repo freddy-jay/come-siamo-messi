@@ -9,15 +9,18 @@ function closeEnough(left, right) {
 }
 
 test("legge correttamente il CSV separato da punto e virgola", () => {
-  assert.deepEqual(
-    parseDelimited('"anno";"descrizione"\r\n"2025";"testo; con separatore"\r\n'),
-    [["anno", "descrizione"], ["2025", "testo; con separatore"]]
-  );
+  assert.deepEqual(parseDelimited('"anno";"descrizione"\r\n"2025";"testo; con separatore"\r\n'), [
+    ["anno", "descrizione"],
+    ["2025", "testo; con separatore"]
+  ]);
 });
 
 test("lo snapshot del conto usa solo serie ufficiali e riconcilia i totali", async () => {
   const account = JSON.parse(await readFile(new URL("../public/data/state-account.json", import.meta.url), "utf8"));
-  assert.deepEqual(account.source.datasets.map(source => source.code), Object.values(SOURCE_CODES));
+  assert.deepEqual(
+    account.source.datasets.map(source => source.code),
+    Object.values(SOURCE_CODES)
+  );
   assert.equal(account.series[0].year, account.coverage.startYear);
   assert.equal(account.series.at(-1).year, account.coverage.latestActualYear);
   assert.ok(account.series.length >= 20);
@@ -32,12 +35,35 @@ test("lo snapshot del conto usa solo serie ufficiali e riconcilia i totali", asy
       assert.ok(closeEnough(values.netBalance, values.finalRevenue - values.finalSpending));
       assert.ok(closeEnough(values.finalSpending, values.currentSpending + values.capitalSpending));
       assert.ok(closeEnough(values.finalRevenue, values.taxRevenue + values.nonTaxRevenue + values.assetSaleRevenue));
-      assert.ok(closeEnough(values.primaryBalance, values.netBalance + values.interestSpending), `saldo primario non riconciliato per il ${account.series.find(row => row.actual === values || row.budget === values)?.year}`);
+      assert.ok(
+        closeEnough(values.primaryBalance, values.netBalance + values.interestSpending),
+        `saldo primario non riconciliato per il ${account.series.find(row => row.actual === values || row.budget === values)?.year}`
+      );
     }
-    assert.ok(closeEnough(details.taxRevenue.reduce((sum, item) => sum + item.value, 0), actual.taxRevenue));
-    assert.ok(closeEnough(details.otherRevenue.reduce((sum, item) => sum + item.value, 0), actual.nonTaxRevenue + actual.assetSaleRevenue));
-    assert.ok(closeEnough(details.currentSpending.reduce((sum, item) => sum + item.value, 0), actual.currentSpending));
-    assert.ok(closeEnough(details.capitalSpending.reduce((sum, item) => sum + item.value, 0), actual.capitalSpending));
+    assert.ok(
+      closeEnough(
+        details.taxRevenue.reduce((sum, item) => sum + item.value, 0),
+        actual.taxRevenue
+      )
+    );
+    assert.ok(
+      closeEnough(
+        details.otherRevenue.reduce((sum, item) => sum + item.value, 0),
+        actual.nonTaxRevenue + actual.assetSaleRevenue
+      )
+    );
+    assert.ok(
+      closeEnough(
+        details.currentSpending.reduce((sum, item) => sum + item.value, 0),
+        actual.currentSpending
+      )
+    );
+    assert.ok(
+      closeEnough(
+        details.capitalSpending.reduce((sum, item) => sum + item.value, 0),
+        actual.capitalSpending
+      )
+    );
   }
 
   for (const { details, deepDetails } of account.series) {
@@ -69,7 +95,11 @@ test("la pagina espone il flusso e le sole pagine già pubblicate", async () => 
 test("l'header è un componente unico e il menu porta alle pagine pubblicate", async () => {
   for (const page of ["index.html", "pensioni.html", "debito-pubblico.html", "ricchezza.html", "le-mie-tasse.html", "catalogo.html"]) {
     const html = await readFile(new URL(`../public/${page}`, import.meta.url), "utf8");
-    assert.match(html, /<header class="site-header" data-source="(mef|eurostat|bancaditalia)">/, `${page} deve usare il placeholder dell'header (app.js lo riscrive; dentro c'è solo il menu statico per i crawler)`);
+    assert.match(
+      html,
+      /<header class="site-header" data-source="(mef|eurostat|bancaditalia)">/,
+      `${page} deve usare il placeholder dell'header (app.js lo riscrive; dentro c'è solo il menu statico per i crawler)`
+    );
   }
   const app = siteSource();
   for (const target of ["/le-mie-tasse", "/pensioni", "/debito-pubblico", "/ricchezza"]) {
@@ -128,10 +158,11 @@ test("la pagina delle analisi espone il mazzo di domande e il pannello interatti
 
 test("le prime analisi riconciliano variazioni, previdenza e interessi", async () => {
   const account = JSON.parse(await readFile(new URL("../public/data/state-account.json", import.meta.url), "utf8"));
-  const missionValue = (row, missionCode) => ["currentSpending", "capitalSpending"]
-    .flatMap(group => Object.values(row.deepDetails?.[group] ?? {}).flat())
-    .filter(item => item.code === missionCode)
-    .reduce((sum, item) => sum + item.value, 0);
+  const missionValue = (row, missionCode) =>
+    ["currentSpending", "capitalSpending"]
+      .flatMap(group => Object.values(row.deepDetails?.[group] ?? {}).flat())
+      .filter(item => item.code === missionCode)
+      .reduce((sum, item) => sum + item.value, 0);
 
   for (let index = 1; index < account.series.length; index += 1) {
     const row = account.series[index];
@@ -147,10 +178,11 @@ test("le prime analisi riconciliano variazioni, previdenza e interessi", async (
 
     const currentTax = new Map(row.details.taxRevenue.map(item => [item.code, item.value]));
     const priorTax = new Map(previous.details.taxRevenue.map(item => [item.code, item.value]));
-    const taxDelta = [...new Set([...currentTax.keys(), ...priorTax.keys()])]
-      .reduce((sum, key) => sum + (currentTax.get(key) ?? 0) - (priorTax.get(key) ?? 0), 0);
-    const otherDelta = (row.actual.nonTaxRevenue + row.actual.assetSaleRevenue)
-      - (previous.actual.nonTaxRevenue + previous.actual.assetSaleRevenue);
+    const taxDelta = [...new Set([...currentTax.keys(), ...priorTax.keys()])].reduce(
+      (sum, key) => sum + (currentTax.get(key) ?? 0) - (priorTax.get(key) ?? 0),
+      0
+    );
+    const otherDelta = row.actual.nonTaxRevenue + row.actual.assetSaleRevenue - (previous.actual.nonTaxRevenue + previous.actual.assetSaleRevenue);
     assert.ok(closeEnough(taxDelta + otherDelta, row.actual.finalRevenue - previous.actual.finalRevenue));
     assert.ok(Number.isFinite(row.actual.interestSpending));
     assert.ok(Number.isFinite(row.actual.primaryBalance));
@@ -177,10 +209,7 @@ test("le rettifiche tra file MEF nel dettaglio entrate tributarie riconciliano p
 
 test("la serie IRPEF resta semanticamente continua oltre il cambio di classificazione", async () => {
   const account = JSON.parse(await readFile(new URL("../public/data/state-account.json", import.meta.url), "utf8"));
-  const irpef = year => account.series
-    .find(item => item.year === year)
-    ?.deepDetails?.taxRevenue?.["1"]
-    ?.find(item => item.code === "irpef");
+  const irpef = year => account.series.find(item => item.year === year)?.deepDetails?.taxRevenue?.["1"]?.find(item => item.code === "irpef");
 
   assert.equal(irpef(2022)?.label, "Imposta sul reddito delle persone fisiche");
   assert.equal(irpef(2023)?.label, "Imposta sul reddito delle persone fisiche");

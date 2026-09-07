@@ -120,7 +120,7 @@ export const MEASURES = [
     label: { it: "Casa oltre il 40% del reddito: tutti", en: "Housing cost overburden: total population" },
     description: {
       it: "Quota di persone che vivono in famiglie dove i costi dell’abitazione (affitto o mutuo, utenze, manutenzione) superano il 40% del reddito disponibile: la soglia che Eurostat chiama “sovraccarico dei costi abitativi”.",
-      en: "Share of people living in households whose housing costs (rent or mortgage, utilities, maintenance) exceed 40% of disposable income: Eurostat's \"housing cost overburden\" threshold."
+      en: 'Share of people living in households whose housing costs (rent or mortgage, utilities, maintenance) exceed 40% of disposable income: Eurostat\'s "housing cost overburden" threshold.'
     }
   },
   {
@@ -173,14 +173,17 @@ export function parseEurostatCsv(text) {
   const valueIndex = header.indexOf("OBS_VALUE");
   const flagIndex = header.indexOf("OBS_FLAG");
   if (timeIndex === -1 || valueIndex === -1) throw new Error("Formato SDMX-CSV inatteso: colonne TIME_PERIOD/OBS_VALUE mancanti");
-  return lines.slice(1).map(line => {
-    const cells = line.split(",");
-    const year = Number.parseInt(cells[timeIndex], 10);
-    const rawValue = cells[valueIndex];
-    const value = rawValue === undefined || rawValue === "" ? null : Number.parseFloat(rawValue);
-    const flag = flagIndex === -1 ? null : (cells[flagIndex] || null);
-    return { year, value: Number.isFinite(value) ? value : null, flag };
-  }).filter(item => Number.isFinite(item.year) && item.value !== null);
+  return lines
+    .slice(1)
+    .map(line => {
+      const cells = line.split(",");
+      const year = Number.parseInt(cells[timeIndex], 10);
+      const rawValue = cells[valueIndex];
+      const value = rawValue === undefined || rawValue === "" ? null : Number.parseFloat(rawValue);
+      const flag = flagIndex === -1 ? null : cells[flagIndex] || null;
+      return { year, value: Number.isFinite(value) ? value : null, flag };
+    })
+    .filter(item => Number.isFinite(item.year) && item.value !== null);
 }
 
 export function spliceAtBreak(legacyRows, newRows, breakYear) {
@@ -194,18 +197,20 @@ export function spliceAtBreak(legacyRows, newRows, breakYear) {
 export function mergeSeries(seriesByMeasure) {
   const years = new Set();
   for (const rows of Object.values(seriesByMeasure)) for (const row of rows) years.add(row.year);
-  return [...years].sort((left, right) => left - right).map(year => {
-    const row = { year };
-    const flags = {};
-    for (const [measureId, rows] of Object.entries(seriesByMeasure)) {
-      const match = rows.find(item => item.year === year);
-      if (!match) continue;
-      row[measureId] = match.value;
-      if (match.flag) flags[measureId] = match.flag;
-    }
-    if (Object.keys(flags).length) row.flags = flags;
-    return row;
-  });
+  return [...years]
+    .sort((left, right) => left - right)
+    .map(year => {
+      const row = { year };
+      const flags = {};
+      for (const [measureId, rows] of Object.entries(seriesByMeasure)) {
+        const match = rows.find(item => item.year === year);
+        if (!match) continue;
+        row[measureId] = match.value;
+        if (match.flag) flags[measureId] = match.flag;
+      }
+      if (Object.keys(flags).length) row.flags = flags;
+      return row;
+    });
 }
 
 export function buildSnapshot(seriesByMeasure) {
@@ -241,10 +246,12 @@ async function fetchEurostatCsv(url, attempt = 1) {
 
 export async function syncHouseholds({ output = DEFAULT_OUTPUT } = {}) {
   console.log("Lettura degli indicatori Eurostat su reddito, povertà e lavoro…");
-  const results = await Promise.all(SOURCE_DATASETS.map(async item => {
-    const text = await fetchEurostatCsv(eurostatUrl(item));
-    return [item.id, parseEurostatCsv(text)];
-  }));
+  const results = await Promise.all(
+    SOURCE_DATASETS.map(async item => {
+      const text = await fetchEurostatCsv(eurostatUrl(item));
+      return [item.id, parseEurostatCsv(text)];
+    })
+  );
   const seriesByMeasure = Object.fromEntries(results);
   seriesByMeasure.povertyOrExclusion = spliceAtBreak(seriesByMeasure.povertyOrExclusion, seriesByMeasure.povertyOrExclusionNew, 2021);
   delete seriesByMeasure.povertyOrExclusionNew;

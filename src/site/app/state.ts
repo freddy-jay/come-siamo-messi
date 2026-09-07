@@ -78,13 +78,9 @@ export function balanceChangeNote(current, previous, previousYear) {
   const difference = Math.abs(current) - Math.abs(previous);
   const amount = formatBillions(Math.abs(difference));
   if (currentGap) {
-    return difference < 0
-      ? t`${amount} in meno da finanziare rispetto al ${previousYear}`
-      : t`${amount} in più da finanziare rispetto al ${previousYear}`;
+    return difference < 0 ? t`${amount} in meno da finanziare rispetto al ${previousYear}` : t`${amount} in più da finanziare rispetto al ${previousYear}`;
   }
-  return difference < 0
-    ? t`${amount} di avanzo in meno rispetto al ${previousYear}`
-    : t`${amount} di avanzo in più rispetto al ${previousYear}`;
+  return difference < 0 ? t`${amount} di avanzo in meno rispetto al ${previousYear}` : t`${amount} di avanzo in più rispetto al ${previousYear}`;
 }
 
 // Solo la direzione, senza ripetere la cifra già stampata in grande accanto.
@@ -97,7 +93,11 @@ export function balanceDirectionNote(current, previous) {
   }
   const difference = Math.abs(current) - Math.abs(previous);
   if (currentBelow) {
-    return difference < 0 ? t`resta sotto zero, ma più vicino al pareggio` : difference > 0 ? t`resta sotto zero, e più lontano dal pareggio` : t`resta sotto zero, allo stesso livello`;
+    return difference < 0
+      ? t`resta sotto zero, ma più vicino al pareggio`
+      : difference > 0
+        ? t`resta sotto zero, e più lontano dal pareggio`
+        : t`resta sotto zero, allo stesso livello`;
   }
   return difference < 0 ? t`resta sopra zero, ma è calato` : difference > 0 ? t`resta sopra zero, ed è cresciuto` : t`resta sopra zero, allo stesso livello`;
 }
@@ -141,7 +141,11 @@ export function shareOf(amount, total) {
 // che è quasi ferma. Qui l'asse deciderebbe la conclusione di chi legge.
 function shareView(base) {
   return {
-    isShare: true, base, share: true, money: false, zeroBased: true,
+    isShare: true,
+    base,
+    share: true,
+    money: false,
+    zeroBased: true,
     value: (amount, row) => shareOf(amount, base.of(row)),
     formatValue: value => `${decimalFormatter.format(value)}%`,
     shortFormat: value => `${Number.isInteger(value) ? value : decimalFormatter.format(value)}%`
@@ -150,7 +154,11 @@ function shareView(base) {
 
 function euroView() {
   return {
-    isShare: false, base: null, share: false, money: true, zeroBased: true,
+    isShare: false,
+    base: null,
+    share: false,
+    money: true,
+    zeroBased: true,
     value: amount => amount,
     formatValue: formatBillions,
     // Stessa regola già usata da shareView: niente decimale sui valori interi. "150,0 mld"

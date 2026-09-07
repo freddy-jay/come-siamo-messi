@@ -78,7 +78,7 @@ Lo snapshot conserva UE-27 e area euro a 21 paesi come aggregati ufficiali a com
 
 La spesa COFOG usa la contabilità nazionale di tutte le amministrazioni pubbliche: non è un confronto diretto con le missioni BDAP del bilancio dello Stato. I flag di fonte e le date di acquisizione/aggiornamento restano disponibili. Lo script accetta solo HTTPS sull’API ufficiale `ec.europa.eu`, controlla ogni redirect e sostituisce lo snapshot solo dopo validazione.
 
-Per il controllo browser opzionale, avvia il sito sulla porta 4174 e usa `node scripts/check-europe-browser.mjs` con Playwright disponibile. `EUROPE_ORIGIN` cambia l’indirizzo e `PLAYWRIGHT_MODULE` può indicare l’URL `file:///…/playwright/index.mjs` di un runtime locale. Non occorrono dipendenze aggiuntive in produzione.
+Per il controllo browser opzionale, avvia il sito sulla porta 4174 e usa `node scripts/check-europe-browser.ts` con Playwright disponibile. `EUROPE_ORIGIN` cambia l’indirizzo e `PLAYWRIGHT_MODULE` può indicare l’URL `file:///…/playwright/index.mjs` di un runtime locale. Non occorrono dipendenze aggiuntive in produzione.
 
 La pagina **Redditi** (`/redditi`, anche `/en/redditi`) mostra tutte le classi di reddito e le fasce d’età prima di qualsiasi input: una tabella a calore con nove fasce riassuntive (le 34 classi MEF originali su richiesta) e, sotto, un confronto facoltativo che colloca un reddito complessivo dichiarato nella distribuzione nazionale o nella fascia d’età scelta. Non converte RAL o netto e non interpola percentili dentro le classi: il risultato è un intervallo. La frase d’apertura riporta due fatti calcolati dallo snapshot (quota sotto i 20.000 euro, quota sopra i 50.000).
 
@@ -88,7 +88,7 @@ Fonte: **MEF, Dipartimento delle Finanze** (`www1.finanze.gov.it`), dichiarazion
 npm run sync:income
 ```
 
-Per passare a un nuovo anno va aggiornato esplicitamente `scripts/sync-income.mjs`, insieme ai riferimenti nelle pagine.
+Per passare a un nuovo anno va aggiornato esplicitamente `scripts/sync-income.ts`, insieme ai riferimenti nelle pagine.
 
 ## Navigazione e pagine nuove
 
@@ -98,13 +98,13 @@ Le pagine vivono in un registro unico, `NAV_LINKS` in `public/app.js` (gruppo, e
 
 Provengono dal MEF: titolo, descrizione, tema, tag, data di modifica, frequenza, risorse, licenza e valori del conto. Sono inferenze dichiarate del portale: tipo di contenuto, cadenza, anni estratti dal testo e raggruppamenti visivi del diagramma. Queste ultime servono per orientarsi e non modificano i dati originali, che restano raggiungibili da ogni scheda.
 
-Il pulsante "Rivalutato a oggi" usa una terza categoria: una **fonte esterna dichiarata**. L'indice NIC dei prezzi al consumo pubblicato da ISTAT non proviene da BDAP; è una serie curata a mano in `scripts/sync-inflation.mjs`, aggiornata quando ISTAT pubblica il dato definitivo dell'anno, e citata separatamente ovunque venga usata. Il valore nominale — quello davvero pubblicato dal MEF — resta sempre disponibile passando a "Come pubblicato".
+Il pulsante "Rivalutato a oggi" usa una terza categoria: una **fonte esterna dichiarata**. L'indice NIC dei prezzi al consumo pubblicato da ISTAT non proviene da BDAP; è una serie curata a mano in `scripts/sync-inflation.ts`, aggiornata quando ISTAT pubblica il dato definitivo dell'anno, e citata separatamente ovunque venga usata. Il valore nominale — quello davvero pubblicato dal MEF — resta sempre disponibile passando a "Come pubblicato".
 
-La scheda "Come stanno famiglie, occupazione e redditi?" usa una quarta fonte esterna dichiarata: indicatori Eurostat su disuguaglianza, povertà, occupazione e disoccupazione, sincronizzati in `scripts/sync-households.mjs` direttamente dall'API SDMX 2.1 di Eurostat. Sono dati che l'Italia trasmette tramite ISTAT, non pubblicazioni BDAP; i salari individuali restano fuori portata.
+La scheda "Come stanno famiglie, occupazione e redditi?" usa una quarta fonte esterna dichiarata: indicatori Eurostat su disuguaglianza, povertà, occupazione e disoccupazione, sincronizzati in `scripts/sync-households.ts` direttamente dall'API SDMX 2.1 di Eurostat. Sono dati che l'Italia trasmette tramite ISTAT, non pubblicazioni BDAP; i salari individuali restano fuori portata.
 
-La pagina "Ricchezza delle famiglie" usa una quinta fonte esterna dichiarata: i Conti distributivi sulla ricchezza delle famiglie italiane (Distributional Wealth Accounts) della Banca d'Italia, statistiche sperimentali trimestrali sincronizzate in `scripts/sync-wealth.mjs` dal file ufficiale pubblicato su bancaditalia.it. Le soglie dei decili sono della fonte; la posizione stimata di una famiglia fra due soglie è un'interpolazione del portale, dichiarata come tale.
+La pagina "Ricchezza delle famiglie" usa una quinta fonte esterna dichiarata: i Conti distributivi sulla ricchezza delle famiglie italiane (Distributional Wealth Accounts) della Banca d'Italia, statistiche sperimentali trimestrali sincronizzate in `scripts/sync-wealth.ts` dal file ufficiale pubblicato su bancaditalia.it. Le soglie dei decili sono della fonte; la posizione stimata di una famiglia fra due soglie è un'interpolazione del portale, dichiarata come tale.
 
-La pagina "Regioni" usa una sesta fonte esterna dichiarata: i Conti Pubblici Territoriali (CPT) della Presidenza del Consiglio dei Ministri, Dipartimento per le politiche di coesione, sincronizzati in `scripts/sync-territorial-accounts.mjs` dal catalogo open nazionale su `politichecoesione.governo.it` (licenza CC BY 3.0 IT, tavole `EN_PA_TS_CETOT` e `SP_PA_TS_CETOT`, settore PA consolidato, milioni di euro correnti, 2000–2023). Entrate e spese di ogni regione sono della fonte; il **residuo fiscale** (entrate meno spese) non è pubblicato dai CPT: lo calcola il portale, lo etichetta come calcolo e non ne mostra mai una percentuale, perché cambia segno da regione a regione. La stessa pagina affianca la Spesa Statale Regionalizzata di BDAP (`scripts/sync-state-spending-regions.mjs`, snapshot separato `state-spending-regions.json`): è spesa del solo bilancio dello Stato, al netto degli interessi, e la pagina dice che i due perimetri non si sommano né si confrontano.
+La pagina "Regioni" usa una sesta fonte esterna dichiarata: i Conti Pubblici Territoriali (CPT) della Presidenza del Consiglio dei Ministri, Dipartimento per le politiche di coesione, sincronizzati in `scripts/sync-territorial-accounts.ts` dal catalogo open nazionale su `politichecoesione.governo.it` (licenza CC BY 3.0 IT, tavole `EN_PA_TS_CETOT` e `SP_PA_TS_CETOT`, settore PA consolidato, milioni di euro correnti, 2000–2023). Entrate e spese di ogni regione sono della fonte; il **residuo fiscale** (entrate meno spese) non è pubblicato dai CPT: lo calcola il portale, lo etichetta come calcolo e non ne mostra mai una percentuale, perché cambia segno da regione a regione. La stessa pagina affianca la Spesa Statale Regionalizzata di BDAP (`scripts/sync-state-spending-regions.ts`, snapshot separato `state-spending-regions.json`): è spesa del solo bilancio dello Stato, al netto degli interessi, e la pagina dice che i due perimetri non si sommano né si confrontano.
 
 ## Verifica
 
@@ -124,4 +124,4 @@ La lettura approfondita di famiglie, campi, collegamenti e limiti è documentata
 
 Le analisi scelte, quelle da sviluppare e le domande che BDAP non può risolvere da sola sono riassunte in [`analyses.md`](analyses.md).
 
-Su mobile la home mostra un elenco leggibile di entrate previste e spese autorizzate, con barre sulla stessa scala e saldo da finanziare separato. «Vedi il flusso completo» apre il Sankey; i dettagli restano accessibili toccando le voci. Anno e rivalutazione restano condivisi, mentre il desktop mantiene il Sankey iniziale. Verifica opzionale: `node scripts/check-home-mobile.mjs` con lo stesso runtime Playwright.
+Su mobile la home mostra un elenco leggibile di entrate previste e spese autorizzate, con barre sulla stessa scala e saldo da finanziare separato. «Vedi il flusso completo» apre il Sankey; i dettagli restano accessibili toccando le voci. Anno e rivalutazione restano condivisi, mentre il desktop mantiene il Sankey iniziale. Verifica opzionale: `node scripts/check-home-mobile.ts` con lo stesso runtime Playwright.

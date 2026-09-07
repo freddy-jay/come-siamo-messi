@@ -119,16 +119,19 @@ export function missionBreakdown(row, missionCode) {
 }
 
 export function missionValue(row, missionCode) {
-  return ["currentSpending", "capitalSpending"].reduce((total, group) => total + Object.values(row.deepDetails?.[group] ?? {})
-    .flat()
-    .filter(item => item.code === missionCode)
-    .reduce((sum, item) => sum + item.value, 0), 0);
+  return ["currentSpending", "capitalSpending"].reduce(
+    (total, group) =>
+      total +
+      Object.values(row.deepDetails?.[group] ?? {})
+        .flat()
+        .filter(item => item.code === missionCode)
+        .reduce((sum, item) => sum + item.value, 0),
+    0
+  );
 }
 
 export function missionSeriesPoints(series, valueForRow) {
-  return series
-    .map(row => ({ year: row.year, value: valueForRow(row) }))
-    .filter(item => Number.isFinite(item.value) && item.value > 0);
+  return series.map(row => ({ year: row.year, value: valueForRow(row) })).filter(item => Number.isFinite(item.value) && item.value > 0);
 }
 
 // Le categorie economiche del bilancio hanno nomi da contabilità pubblica, in maiuscolo.

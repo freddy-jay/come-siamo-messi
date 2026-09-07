@@ -18,7 +18,10 @@ try {
     assert.equal(await page.locator(".europe-question").count(), 0);
     assert.equal(await page.locator('[data-control="extra"], [data-control="aggregate"]').count(), 0);
     const labels = await page.locator('[data-control="metric"] option').allTextContents();
-    assert.deepEqual(labels, [...labels].sort((a,b) => a.localeCompare(b, lang ? "en" : "it")));
+    assert.deepEqual(
+      labels,
+      [...labels].sort((a, b) => a.localeCompare(b, lang ? "en" : "it"))
+    );
     await page.setViewportSize({ width: 390, height: 844 });
     await page.locator('[data-control="metric"]').focus();
     for (const expected of ["unit"]) {
@@ -33,14 +36,24 @@ try {
         await page.locator('[data-control="unit"]').selectOption(unit);
         assert.equal(await page.locator("[data-output]").isVisible(), true, `${metric}/${unit}`);
         assert.equal(await page.locator("[data-bars]").evaluate(node => window.echarts.getInstanceByDom(node).getOption().series[0].data.length), 5);
-        const barValues = await page.locator("[data-bars]").evaluate(node => window.echarts.getInstanceByDom(node).getOption().series[0].data.map(row => row.value));
-        assert.ok(barValues.every((value, i) => i === 0 || Math.round(barValues[i - 1] * (unit === "perCapita" ? 1 : 10)) >= Math.round(value * (unit === "perCapita" ? 1 : 10))), `${metric}/${unit}: comparison bars must be sorted from highest to lowest`);
+        const barValues = await page.locator("[data-bars]").evaluate(node =>
+          window.echarts
+            .getInstanceByDom(node)
+            .getOption()
+            .series[0].data.map(row => row.value)
+        );
+        assert.ok(
+          barValues.every(
+            (value, i) => i === 0 || Math.round(barValues[i - 1] * (unit === "perCapita" ? 1 : 10)) >= Math.round(value * (unit === "perCapita" ? 1 : 10))
+          ),
+          `${metric}/${unit}: comparison bars must be sorted from highest to lowest`
+        );
         assert.doesNotMatch(await page.locator("[data-answer]").innerText(), /NaN|undefined/);
       }
     }
-    await page.locator('[data-expand]').click();
-    assert.equal(await page.locator('[data-bars]').evaluate(node => window.echarts.getInstanceByDom(node).getOption().series[0].data.length), 27);
-    await page.locator('[data-expand]').click();
+    await page.locator("[data-expand]").click();
+    assert.equal(await page.locator("[data-bars]").evaluate(node => window.echarts.getInstanceByDom(node).getOption().series[0].data.length), 27);
+    await page.locator("[data-expand]").click();
 
     await page.locator('[data-control="year"]').focus();
     await page.locator('[data-control="year"]').selectOption("2020");
@@ -50,50 +63,53 @@ try {
     await page.locator('[data-control="unit"]').selectOption("spending");
     await page.locator('[data-control="metric"]').selectOption("debt");
     assert.match(await page.locator("[data-announcement]").innerText(), /% (del PIL|of GDP)/);
-    await page.locator('[data-history] svg').waitFor();
-    const selected = await page.locator('[data-history-geo]:checked').evaluateAll(nodes => nodes.map(node => node.dataset.historyGeo));
-    assert.equal(selected.length, 5); assert.ok(selected.includes('IT'));
-    assert.equal(await page.locator('[data-history]').evaluate(node => window.echarts.getInstanceByDom(node).getOption().series.length), 5);
-    await page.locator('.europe-country-picker > summary').click();
-    const unchecked = page.locator('[data-history-geo]:not(:checked)').first();
-    const extra = await unchecked.getAttribute('data-history-geo');
-    await page.locator('[data-history-geo="'+extra+'"]').check();
-    assert.equal(await page.locator('[data-history]').evaluate(node => window.echarts.getInstanceByDom(node).getOption().series.length), 6);
-    await page.locator('[data-history-geo="'+extra+'"]').uncheck();
-    assert.equal(await page.locator('[data-history]').evaluate(node => window.echarts.getInstanceByDom(node).getOption().series.length), 5);
+    await page.locator("[data-history] svg").waitFor();
+    const selected = await page.locator("[data-history-geo]:checked").evaluateAll(nodes => nodes.map(node => node.dataset.historyGeo));
+    assert.equal(selected.length, 5);
+    assert.ok(selected.includes("IT"));
+    assert.equal(await page.locator("[data-history]").evaluate(node => window.echarts.getInstanceByDom(node).getOption().series.length), 5);
+    await page.locator(".europe-country-picker > summary").click();
+    const unchecked = page.locator("[data-history-geo]:not(:checked)").first();
+    const extra = await unchecked.getAttribute("data-history-geo");
+    await page.locator('[data-history-geo="' + extra + '"]').check();
+    assert.equal(await page.locator("[data-history]").evaluate(node => window.echarts.getInstanceByDom(node).getOption().series.length), 6);
+    await page.locator('[data-history-geo="' + extra + '"]').uncheck();
+    assert.equal(await page.locator("[data-history]").evaluate(node => window.echarts.getInstanceByDom(node).getOption().series.length), 5);
     await page.locator('[data-remove-geo="IT"]').click();
     assert.equal(await page.locator('[data-history-geo="IT"]').isChecked(), false);
-    assert.equal(await page.locator('[data-history-legend] button').count(), 4);
+    assert.equal(await page.locator("[data-history-legend] button").count(), 4);
     await page.locator('[data-history-geo="IT"]').check();
-    for (const geo of selected) await page.locator('[data-history-geo="'+geo+'"]').uncheck();
-    assert.equal(await page.locator('[data-history]').evaluate(node => window.echarts.getInstanceByDom(node).getOption().series.length), 0);
+    for (const geo of selected) await page.locator('[data-history-geo="' + geo + '"]').uncheck();
+    assert.equal(await page.locator("[data-history]").evaluate(node => window.echarts.getInstanceByDom(node).getOption().series.length), 0);
     await page.locator('[data-history-geo="IT"]').check();
-    await page.locator('[data-history-disclosure] > summary').click();
+    await page.locator("[data-history-disclosure] > summary").click();
     for (const width of [390, 320]) {
       await page.setViewportSize({ width, height: 844 });
       await page.waitForFunction(() => document.documentElement.scrollWidth <= window.innerWidth);
       await page.evaluate(() => window.scrollTo(0, 0));
       const controlsBottom = await page.locator(".europe-controls").evaluate(node => node.getBoundingClientRect().bottom);
-      const positions = await page.locator('.europe-controls select').evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().top));
-      assert.ok(Math.abs(positions[0] - positions[1]) < 1, 'primary filters align inline on mobile');
+      const positions = await page.locator(".europe-controls select").evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().top));
+      assert.ok(Math.abs(positions[0] - positions[1]) < 1, "primary filters align inline on mobile");
       assert.ok(controlsBottom < 650, `filters must be reachable in first mobile viewport: ${controlsBottom}`);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, `${lang}/${width}: page overflow`);
     }
-    await page.goto(lang ? origin+'/en' : origin+'/');
-    await page.waitForFunction(() => document.querySelector('#hero-intro').textContent.includes('2025'));
+    await page.goto(lang ? origin + "/en" : origin + "/");
+    await page.waitForFunction(() => document.querySelector("#hero-intro").textContent.includes("2025"));
     for (const width of [390, 320]) {
       await page.setViewportSize({ width, height: 844 });
-      await page.evaluate(() => window.scrollTo(0,0));
-      for (const box of await page.locator('.home-mobile-explore a').evaluateAll(nodes => nodes.map(node => ({bottom:node.getBoundingClientRect().bottom,height:node.getBoundingClientRect().height})))) {
-        assert.ok(box.bottom <= 844 && box.height >= 44, 'home actions fit first mobile viewport');
+      await page.evaluate(() => window.scrollTo(0, 0));
+      for (const box of await page
+        .locator(".home-mobile-explore a")
+        .evaluateAll(nodes => nodes.map(node => ({ bottom: node.getBoundingClientRect().bottom, height: node.getBoundingClientRect().height })))) {
+        assert.ok(box.bottom <= 844 && box.height >= 44, "home actions fit first mobile viewport");
       }
-      assert.equal(await page.locator('#hero-intro').isVisible(), false);
+      assert.equal(await page.locator("#hero-intro").isVisible(), false);
     }
-    await page.locator('.home-scroll-cue').click();
-    await page.waitForFunction(() => location.hash === '#conti');
-    await page.setViewportSize({width:1280,height:900});
-    assert.equal(await page.locator('.home-mobile-explore').isVisible(),false);
-    assert.equal(await page.locator('#hero-intro').isVisible(),true);
+    await page.locator(".home-scroll-cue").click();
+    await page.waitForFunction(() => location.hash === "#conti");
+    await page.setViewportSize({ width: 1280, height: 900 });
+    assert.equal(await page.locator(".home-mobile-explore").isVisible(), false);
+    assert.equal(await page.locator("#hero-intro").isVisible(), true);
     await page.goto(`${origin}${lang}/debito-pubblico`);
     await page.locator("[data-bars] svg").first().waitFor();
     assert.equal(await page.locator("#debt-playground-stage").isVisible(), true);
@@ -113,7 +129,8 @@ try {
   assert.ok(Number(await page.locator('[data-control="year"]').inputValue()) < latest);
   assert.match(await page.locator("[data-announcement]").innerText(), /Anno aggiornato/);
   await page.unroute("**/data/europe.json");
-  const empty = structuredClone(snapshot); delete empty.series.debt.PC_GDP.IT;
+  const empty = structuredClone(snapshot);
+  delete empty.series.debt.PC_GDP.IT;
   await page.route("**/data/europe.json", route => route.fulfill({ json: empty }));
   await page.reload();
   await page.locator("[data-announcement]").waitFor();
@@ -126,5 +143,9 @@ try {
   await page.locator("#debt-playground-stage svg").first().waitFor();
   assert.match(await page.locator("[data-europe]").innerText(), /non è disponibile/);
   await page.close();
-  console.log("Browser checks passed: IT/EN, all metrics and units, top five/full ranking, editable history countries, year next to chart, filters in first viewport, 390/320px, coverage gaps and isolated fetch failure.");
-} finally { await browser.close(); }
+  console.log(
+    "Browser checks passed: IT/EN, all metrics and units, top five/full ranking, editable history countries, year next to chart, filters in first viewport, 390/320px, coverage gaps and isolated fetch failure."
+  );
+} finally {
+  await browser.close();
+}

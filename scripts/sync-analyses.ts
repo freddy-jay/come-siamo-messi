@@ -168,28 +168,35 @@ async function syncBudgetAndCollection(catalog, sources) {
   return mapLimit(years, 3, async ({ year, dataset: spendingDataset }) => {
     const revenueDataset = revenue.get(year);
     sources.push(sourceRecord(spendingDataset, "budget-execution"), sourceRecord(revenueDataset, "revenue-collection"));
-    const [spendingText, revenueText] = await Promise.all([
-      fetchText(csvResource(spendingDataset).url),
-      fetchText(csvResource(revenueDataset).url)
-    ]);
+    const [spendingText, revenueText] = await Promise.all([fetchText(csvResource(spendingDataset).url), fetchText(csvResource(revenueDataset).url)]);
     const spendingTable = table(spendingText);
     const revenueTable = table(revenueText);
-    const spendingStages = aggregateStages(spendingTable.records, spendingTable.columns, {
-      initial: "Previsioni Iniziali CP",
-      variations: "Variazioni CP",
-      definitive: "Previsioni Definitive CP",
-      paidCompetence: "Pagato CP",
-      paidResiduals: "Pagato RS"
-    }, { code: "Codice Categoria", label: "Categoria" });
-    const collection = aggregateStages(revenueTable.records, revenueTable.columns, {
-      initial: "Previsioni Iniziali CP",
-      variations: "Variazioni CP",
-      definitive: "Previsioni Definitive CP",
-      assessed: "Totale CP",
-      paidToTreasury: "Versato CP",
-      awaitingTransfer: "Rimasto da Versare CP",
-      awaitingCollection: "Rimasto da Riscuotere CP"
-    }, { code: "Codice Titolo", label: "Titolo" });
+    const spendingStages = aggregateStages(
+      spendingTable.records,
+      spendingTable.columns,
+      {
+        initial: "Previsioni Iniziali CP",
+        variations: "Variazioni CP",
+        definitive: "Previsioni Definitive CP",
+        paidCompetence: "Pagato CP",
+        paidResiduals: "Pagato RS"
+      },
+      { code: "Codice Categoria", label: "Categoria" }
+    );
+    const collection = aggregateStages(
+      revenueTable.records,
+      revenueTable.columns,
+      {
+        initial: "Previsioni Iniziali CP",
+        variations: "Variazioni CP",
+        definitive: "Previsioni Definitive CP",
+        assessed: "Totale CP",
+        paidToTreasury: "Versato CP",
+        awaitingTransfer: "Rimasto da Versare CP",
+        awaitingCollection: "Rimasto da Riscuotere CP"
+      },
+      { code: "Codice Titolo", label: "Titolo" }
+    );
     collection.collected = collection.paidToTreasury + collection.awaitingTransfer;
     for (const category of collection.categories) category.collected = category.paidToTreasury + category.awaitingTransfer;
     return { year, spending: spendingStages, collection };
@@ -211,15 +218,23 @@ async function syncMonthly(catalog, sources) {
     const totalIndex = required(columns, "Totale Pagato");
     const codeIndex = required(columns, "Codice Missione");
     const labelIndex = required(columns, "Missione");
-    const missions = records.map(record => ({
-      code: record[codeIndex],
-      label: record[labelIndex],
-      value: numeric(record[totalIndex])
-    })).sort((left, right) => right.value - left.value);
+    const missions = records
+      .map(record => ({
+        code: record[codeIndex],
+        label: record[labelIndex],
+        value: numeric(record[totalIndex])
+      }))
+      .sort((left, right) => right.value - left.value);
     return { year: item.year, month: item.month, total: missions.reduce((sum, mission) => sum + mission.value, 0), missions };
   });
   const years = [...new Set(rows.map(row => row.year))].map(year => ({ year, months: rows.filter(row => row.year === year) }));
-  return { years, missing: [{ year: 2016, months: [1] }, { year: 2021, months: [7] }] };
+  return {
+    years,
+    missing: [
+      { year: 2016, months: [1] },
+      { year: 2021, months: [7] }
+    ]
+  };
 }
 
 function validDate(value) {
@@ -236,9 +251,16 @@ async function syncWorks(catalog, sources) {
     costs: "MOP_PDC_MON_REGXX_001",
     payments: "MOP_SAL_MON_REGXX_001"
   };
-  const byType = Object.fromEntries(Object.entries(families).map(([type, family]) => [type, new Map(
-    datasetsForFamily(catalog, family).filter(item => regionCode(item) && regionCode(item) !== "00").map(item => [regionCode(item), item])
-  )]));
+  const byType = Object.fromEntries(
+    Object.entries(families).map(([type, family]) => [
+      type,
+      new Map(
+        datasetsForFamily(catalog, family)
+          .filter(item => regionCode(item) && regionCode(item) !== "00")
+          .map(item => [regionCode(item), item])
+      )
+    ])
+  );
   const codes = [...byType.projects.keys()].filter(code => byType.costs.has(code) && byType.payments.has(code)).sort();
   console.log(`Opere pubbliche: aggregazione di ${codes.length} regioni…`);
   return mapLimit(codes, 4, async code => {
@@ -254,7 +276,13 @@ async function syncWorks(catalog, sources) {
     const paymentsTable = table(paymentText);
     const p = projectsTable.columns;
     const projectMap = new Map();
-    const fundingColumns = ["Finanziamenti Statali", "Finanziamenti Europei", "Finanziamenti Enti Territorial", "Finanziamenti Privati", "Altre fonti di finanziamento"];
+    const fundingColumns = [
+      "Finanziamenti Statali",
+      "Finanziamenti Europei",
+      "Finanziamenti Enti Territorial",
+      "Finanziamenti Privati",
+      "Altre fonti di finanziamento"
+    ];
     for (const record of projectsTable.records) {
       const key = record[required(p, "Codice Locale Progetto")];
       const funding = fundingColumns.reduce((sum, name) => sum + numeric(record[required(p, name)]), 0);
@@ -266,8 +294,14 @@ async function syncWorks(catalog, sources) {
         sector: record[required(p, "Settore Interv Inv")] || "Non classificato",
         funding,
         fundingGap: numeric(record[required(p, "Finanziamenti da reperire")]),
-        plannedCost: ["Costo Lavori Previsto", "Somme a disposizione Previste", "Oneri Investimento Previsti"].reduce((sum, name) => sum + numeric(record[required(p, name)]), 0),
-        effectiveCost: ["Costo Lavori Effettivo", "Somme a disposizione Effettive", "Oneri Investimento Effettivi"].reduce((sum, name) => sum + numeric(record[required(p, name)]), 0),
+        plannedCost: ["Costo Lavori Previsto", "Somme a disposizione Previste", "Oneri Investimento Previsti"].reduce(
+          (sum, name) => sum + numeric(record[required(p, name)]),
+          0
+        ),
+        effectiveCost: ["Costo Lavori Effettivo", "Somme a disposizione Effettive", "Oneri Investimento Effettivi"].reduce(
+          (sum, name) => sum + numeric(record[required(p, name)]),
+          0
+        ),
         expectedEnd: record[required(p, "Fine esecuzione prevista")],
         actualEnd: record[required(p, "Fine esecuzione effettiva")],
         realized: 0,
@@ -331,7 +365,8 @@ async function fetchSiopeDecember(dataset, year) {
   const sample = first.d.results[0];
   const keys = Object.keys(sample).filter(key => key !== "row_id" && !key.startsWith("__"));
   if (keys.length !== 17) throw new Error(`Schema SIOPE inatteso per ${dataset.title}.`);
-  const [provinceCode, provinceShort, province, municipalityCode, entityType, , entityName, , , monthKey, , titleCode, titleLabel, , , population, amount] = keys;
+  const [provinceCode, provinceShort, province, municipalityCode, entityType, , entityName, , , monthKey, , titleCode, titleLabel, , , population, amount] =
+    keys;
   const results = [];
   for (let skip = 0; ; skip += 1000) {
     const url = new URL(officialDataUrl(resource.url));
@@ -339,17 +374,19 @@ async function fetchSiopeDecember(dataset, year) {
     url.searchParams.set("$top", "1000");
     url.searchParams.set("$skip", String(skip));
     const page = await fetchJson(url);
-    results.push(...page.d.results.map(record => ({
-      provinceCode: record[provinceCode],
-      provinceShort: record[provinceShort],
-      province: record[province],
-      municipalityCode: record[municipalityCode],
-      name: record[entityName],
-      titleCode: record[titleCode],
-      titleLabel: record[titleLabel],
-      population: numeric(record[population]),
-      amount: numeric(record[amount])
-    })));
+    results.push(
+      ...page.d.results.map(record => ({
+        provinceCode: record[provinceCode],
+        provinceShort: record[provinceShort],
+        province: record[province],
+        municipalityCode: record[municipalityCode],
+        name: record[entityName],
+        titleCode: record[titleCode],
+        titleLabel: record[titleLabel],
+        population: numeric(record[population]),
+        amount: numeric(record[amount])
+      }))
+    );
     if (page.d.results.length < 1000) break;
   }
   return results;
@@ -380,7 +417,18 @@ async function syncTerritories(catalog, sources) {
     const grouped = new Map();
     for (const row of region.rows) {
       const key = `${row.provinceCode}:${row.municipalityCode}:${row.name}`;
-      if (!grouped.has(key)) grouped.set(key, { regionCode: region.code, provinceCode: row.provinceCode, province: row.province, provinceShort: row.provinceShort, municipalityCode: row.municipalityCode, name: row.name, population: row.population, total: 0, titles: new Map() });
+      if (!grouped.has(key))
+        grouped.set(key, {
+          regionCode: region.code,
+          provinceCode: row.provinceCode,
+          province: row.province,
+          provinceShort: row.provinceShort,
+          municipalityCode: row.municipalityCode,
+          name: row.name,
+          population: row.population,
+          total: 0,
+          titles: new Map()
+        });
       const municipality = grouped.get(key);
       municipality.population = Math.max(municipality.population, row.population);
       municipality.total += row.amount;
@@ -407,7 +455,9 @@ async function syncTerritories(catalog, sources) {
   }
   for (const band of new Set(municipalities.map(item => item.band))) {
     const peers = municipalities.filter(item => item.band === band).sort((left, right) => left.perCapita - right.perCapita);
-    peers.forEach((item, index) => { item.percentile = peers.length > 1 ? (index / (peers.length - 1)) * 100 : 50; });
+    peers.forEach((item, index) => {
+      item.percentile = peers.length > 1 ? (index / (peers.length - 1)) * 100 : 50;
+    });
   }
   const regions = [...new Set(municipalities.map(item => item.regionCode))].sort();
   const requestedCodes = datasets.map(item => regionCode(item));
@@ -456,14 +506,26 @@ async function syncHealth(catalog, sources) {
     if (!regional.has(code)) regional.set(code, { code, label: record[regionLabelIndex], values: new Map() });
     regional.get(code).values.set(record[voiceIndex], numeric(record[valueIndex]));
   }
-  const regions = [...regional.values()].map(region => {
-    const total = region.values.get("BZ9999") ?? 0;
-    const personnel = region.values.get("BA2080") ?? 0;
-    const services = region.values.get("BA0390") ?? 0;
-    const pharmaceuticals = region.values.get("BA0030") ?? 0;
-    const depreciation = region.values.get("BA2560") ?? 0;
-    return { code: region.code, label: region.label, total, personnel, services, pharmaceuticals, depreciation, other: total - personnel - services - pharmaceuticals - depreciation };
-  }).filter(region => region.total > 0).sort((left, right) => left.label.localeCompare(right.label, "it"));
+  const regions = [...regional.values()]
+    .map(region => {
+      const total = region.values.get("BZ9999") ?? 0;
+      const personnel = region.values.get("BA2080") ?? 0;
+      const services = region.values.get("BA0390") ?? 0;
+      const pharmaceuticals = region.values.get("BA0030") ?? 0;
+      const depreciation = region.values.get("BA2560") ?? 0;
+      return {
+        code: region.code,
+        label: region.label,
+        total,
+        personnel,
+        services,
+        pharmaceuticals,
+        depreciation,
+        other: total - personnel - services - pharmaceuticals - depreciation
+      };
+    })
+    .filter(region => region.total > 0)
+    .sort((left, right) => left.label.localeCompare(right.label, "it"));
   const pharmaTable = table(await fetchText(csvResource(pharmaDataset).url));
   const pc = pharmaTable.columns;
   const pharma = pharmaTable.records.map(record => ({
@@ -476,13 +538,22 @@ async function syncHealth(catalog, sources) {
 }
 
 async function syncEmployment(catalog, sources) {
-  const familyIds = ["PCA_OCC_DIP_STOR_001", "PCA_OCC_DIP_STPT_001", "PCA_LVF_DIP_STOR_001", "PCA_ASS_STO_CONTR_001", "PCA_CES_STO_CONTR_001", "PCA_ANZ_DIP_STOR_001"];
+  const familyIds = [
+    "PCA_OCC_DIP_STOR_001",
+    "PCA_OCC_DIP_STPT_001",
+    "PCA_LVF_DIP_STOR_001",
+    "PCA_ASS_STO_CONTR_001",
+    "PCA_CES_STO_CONTR_001",
+    "PCA_ANZ_DIP_STOR_001"
+  ];
   const datasets = Object.fromEntries(familyIds.map(id => [id, datasetsForFamily(catalog, id)[0]]));
   console.log("Pubblico impiego: occupazione, ricambio e anzianità…");
-  const texts = await Promise.all(familyIds.map(async id => {
-    sources.push(sourceRecord(datasets[id], "employment"));
-    return fetchText(csvResource(datasets[id]).url);
-  }));
+  const texts = await Promise.all(
+    familyIds.map(async id => {
+      sources.push(sourceRecord(datasets[id], "employment"));
+      return fetchText(csvResource(datasets[id]).url);
+    })
+  );
   const tables = Object.fromEntries(familyIds.map((id, index) => [id, table(texts[index])]));
   const yearly = new Map();
   const ensure = year => {
@@ -502,16 +573,28 @@ async function syncEmployment(catalog, sources) {
     latestContracts.set(key, (latestContracts.get(key) ?? 0) + numeric(record[required(full.columns, "Numero Dipendenti Tempo Pieno")]));
   }
   const part = tables.PCA_OCC_DIP_STPT_001;
-  for (const record of part.records) ensure(numeric(record[required(part.columns, "Anno Rilevazione")])).partTime += numeric(record[required(part.columns, "Numero Dipendenti Part Time")]);
+  for (const record of part.records)
+    ensure(numeric(record[required(part.columns, "Anno Rilevazione")])).partTime += numeric(record[required(part.columns, "Numero Dipendenti Part Time")]);
   const flexible = tables.PCA_LVF_DIP_STOR_001;
-  const flexibleFields = ["Numero Dipendenti Tempo Determinato", "Numero Dipendenti Formazione Lavoro", "Numero Dipendenti Contratto Interinale", "Numero Dipendenti Contratto Socialmete Utile"];
-  for (const record of flexible.records) ensure(numeric(record[required(flexible.columns, "Anno Rilevazione")])).flexible += flexibleFields.reduce((sum, name) => sum + numeric(record[required(flexible.columns, name)]), 0);
+  const flexibleFields = [
+    "Numero Dipendenti Tempo Determinato",
+    "Numero Dipendenti Formazione Lavoro",
+    "Numero Dipendenti Contratto Interinale",
+    "Numero Dipendenti Contratto Socialmete Utile"
+  ];
+  for (const record of flexible.records)
+    ensure(numeric(record[required(flexible.columns, "Anno Rilevazione")])).flexible += flexibleFields.reduce(
+      (sum, name) => sum + numeric(record[required(flexible.columns, name)]),
+      0
+    );
   for (const [id, key, womenField, menField] of [
     ["PCA_ASS_STO_CONTR_001", "hires", "Numero Dipendenti Donne Assunte", "Numero Dipendenti Uomini Assunti"],
     ["PCA_CES_STO_CONTR_001", "exits", "Numero Dipendenti Donne Cessate", "Numero Dipendenti Uomini Cessati"]
   ]) {
     const source = tables[id];
-    for (const record of source.records) ensure(numeric(record[required(source.columns, "Anno Rilevazione")]))[key] += numeric(record[required(source.columns, womenField)]) + numeric(record[required(source.columns, menField)]);
+    for (const record of source.records)
+      ensure(numeric(record[required(source.columns, "Anno Rilevazione")]))[key] +=
+        numeric(record[required(source.columns, womenField)]) + numeric(record[required(source.columns, menField)]);
   }
   const ages = tables.PCA_ANZ_DIP_STOR_001;
   for (const record of ages.records) {
@@ -535,7 +618,7 @@ async function syncEuropeanFunds(catalog, sources) {
   const datasets = datasetsForFamily(catalog, "UEU_ENT_TXX_QUIET_001")
     .map(dataset => {
       const match = dataset.title.match(/(20\d{2})\/(I{1,3}|IV) Trim/);
-      const quarter = match ? ({ I: 1, II: 2, III: 3, IV: 4 })[match[2]] : null;
+      const quarter = match ? { I: 1, II: 2, III: 3, IV: 4 }[match[2]] : null;
       return match ? { dataset, year: Number(match[1]), quarter } : null;
     })
     .filter(Boolean)
@@ -554,9 +637,18 @@ async function syncEuropeanFunds(catalog, sources) {
       const label = record[sourceIndex] || "Non classificato";
       sourceTotals.set(label, (sourceTotals.get(label) ?? 0) + value);
     }
-    return { year: item.year, quarter: item.quarter, total, sources: [...sourceTotals.entries()].map(([label, value]) => ({ label, value })).sort((left, right) => right.value - left.value) };
+    return {
+      year: item.year,
+      quarter: item.quarter,
+      total,
+      sources: [...sourceTotals.entries()].map(([label, value]) => ({ label, value })).sort((left, right) => right.value - left.value)
+    };
   });
-  const years = [...new Set(quarters.map(item => item.year))].map(year => ({ year, total: quarters.filter(item => item.year === year).reduce((sum, item) => sum + item.total, 0), quarters: quarters.filter(item => item.year === year) }));
+  const years = [...new Set(quarters.map(item => item.year))].map(year => ({
+    year,
+    total: quarters.filter(item => item.year === year).reduce((sum, item) => sum + item.total, 0),
+    quarters: quarters.filter(item => item.year === year)
+  }));
   return { years };
 }
 
@@ -606,4 +698,8 @@ export async function syncAnalyses({ catalogPath = DEFAULT_CATALOG, output = DEF
 }
 
 const isDirectRun = process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href;
-if (isDirectRun) syncAnalyses().catch(error => { console.error(error); process.exitCode = 1; });
+if (isDirectRun)
+  syncAnalyses().catch(error => {
+    console.error(error);
+    process.exitCode = 1;
+  });
