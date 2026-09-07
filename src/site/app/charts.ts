@@ -3,7 +3,7 @@
 // scomposizioni. I moduli delle pagine descrivono i dati, il disegno sta qui.
 
 import { changePercent, decimalFormatter, escapeHtml, escapeLabel, formatCompactMoney, formatPercent } from "./format.ts";
-import { THEME } from "./home.ts";
+import { THEME } from "../theme.ts";
 import { t } from "./i18n.ts";
 import { realFactor } from "./inflation.ts";
 import { state } from "./state.ts";
