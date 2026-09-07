@@ -1,20 +1,130 @@
+// Scarica da Eurostat le serie dei confronti europei (debito, pensioni, spesa per funzione,
+// popolazione) e le riscrive in public/data/europe.json. Il JSON che arriva dalla rete entra
+// come unknown e diventa una serie solo dopo i controlli di forma: qui sotto nessun campo si
+// da' per buono, e ogni guasto si ferma con un errore tipizzato di scripts/errors.ts.
 import { mkdir, writeFile, rename } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { COUNTRIES, AGGREGATES, FUNCTIONS, availableYears } from "../src/site/europe-model.ts";
+import { COUNTRIES, AGGREGATES, FUNCTIONS, availableYears, type EuropeDisplayUnit } from "../src/site/europe-model.ts";
+import { isEuropeSnapshot } from "../src/site/types.ts";
+import type { EuropeDataset, EuropeMetric, EuropeObservation, EuropeSnapshot, EuropeUnit, EurostatFlags } from "../src/site/types.ts";
+import { OfficialHostError, ScriptError, SnapshotShapeError } from "./errors.ts";
 
 const API = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/";
-const GEOS = [...COUNTRIES, ...AGGREGATES];
+const GEOS = [...COUNTRIES, ...AGGREGATES] as const;
 const OUTPUT = fileURLToPath(new URL("../public/data/europe.json", import.meta.url));
-export const SOURCE_DATASETS = [
-  ...["PC_GDP", "MIO_EUR"].map(unit => ({ id: `pensions_${unit}`, code: "spr_exp_pens", filters: { freq: "A", spdepb: "TOTAL", spdepm: "TOTAL", unit } })),
-  ...["PC_GDP", "MIO_EUR"].map(unit => ({ id: `debt_${unit}`, code: "gov_10dd_edpt1", filters: { freq: "A", unit, sector: "S13", na_item: "GD" } })),
-  ...["PC_GDP", "PC_TOT", "MIO_EUR"].map(unit => ({ id: `spending_${unit}`, code: "gov_10a_exp", filters: { freq: "A", unit, sector: "S13", na_item: "TE" } })),
+
+// Le grandezze che lo snapshot pubblica: le quattro serie dirette piu' le funzioni COFOG.
+// E' l'elenco che il validatore usava scritto a mano dentro la condizione.
+const METRICS = ["debt", "pensions", "populationAverage", "populationJanuary", ...FUNCTIONS] as const;
+
+// Le grandezze di cui si pretende una copertura comune a tutti i paesi: la popolazione serve
+// solo come denominatore, quindi non entra.
+const COVERAGE_METRICS = ["debt", "pensions", ...FUNCTIONS] as const;
+
+// I filtri fissati nella query: chiavi e valori sono quelli dell'API Eurostat. `unit` e'
+// dichiarata a parte perche' non e' solo un filtro, e' anche l'unita' con cui la serie
+// finisce nello snapshot.
+export type EurostatFilters = Readonly<Record<string, string>> & { readonly unit?: EuropeUnit };
+
+// Una tavola Eurostat da scaricare: l'id con cui il portale la chiama, il codice della
+// tavola e i filtri della query.
+export interface EurostatSpec {
+  readonly id: string;
+  readonly code: string;
+  readonly filters: EurostatFilters;
+}
+
+// Una singola osservazione decodificata. `metric` resta una stringa: per la spesa per
+// funzione e' il codice COFOG grezzo, che puo' essere piu' fine di quelli pubblicati.
+export interface EurostatObservation {
+  readonly metric: string;
+  readonly geo: string;
+  readonly year: number;
+  readonly value: number | null;
+  readonly flag: string;
+}
+
+// Una dimensione della tavola dopo i controlli: quante posizioni ha e in che ordine.
+interface EurostatAxis {
+  readonly id: string;
+  readonly size: number;
+  readonly codes: readonly string[];
+}
+
+// Lo snapshot mentre lo si costruisce: qui le mappe si riempiono voce per voce, poi esce
+// come EuropeSnapshot, che e' di sola lettura.
+interface EuropeSnapshotDraft {
+  readonly source: { readonly label: string; readonly retrievedAt: string; readonly datasets: EuropeDataset[] };
+  readonly geographies: Record<string, string>;
+  readonly series: Partial<Record<EuropeMetric, Partial<Record<EuropeUnit, Record<string, Record<string, EuropeObservation>>>>>>;
+}
+
+// Il fetch da usare: i test ne passano uno finto, la sincronizzazione vera usa quello di Node.
+export type FetchLike = (input: URL, init: RequestInit) => Promise<Response>;
+
+export const SOURCE_DATASETS: readonly EurostatSpec[] = [
+  ...(["PC_GDP", "MIO_EUR"] as const).map(unit => ({
+    id: `pensions_${unit}`,
+    code: "spr_exp_pens",
+    filters: { freq: "A", spdepb: "TOTAL", spdepm: "TOTAL", unit }
+  })),
+  ...(["PC_GDP", "MIO_EUR"] as const).map(unit => ({ id: `debt_${unit}`, code: "gov_10dd_edpt1", filters: { freq: "A", unit, sector: "S13", na_item: "GD" } })),
+  ...(["PC_GDP", "PC_TOT", "MIO_EUR"] as const).map(unit => ({
+    id: `spending_${unit}`,
+    code: "gov_10a_exp",
+    filters: { freq: "A", unit, sector: "S13", na_item: "TE" }
+  })),
   { id: "populationAverage", code: "demo_gind", filters: { freq: "A", indic_de: "AVG" } },
   { id: "populationJanuary", code: "demo_pjan", filters: { freq: "A", unit: "NR", age: "TOTAL", sex: "T" } }
 ];
 
-export function officialEurostatUrl(value) {
+// --- porte sul JSON non fidato ------------------------------------------------------------
+// Il payload di Eurostat entra come unknown: queste sono le uniche porte per guardarci dentro,
+// cosi' ogni controllo che c'era prima resta un controllo vero e non una formalita'.
+function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
+  return typeof value === "object" && value !== null;
+}
+function isUnknownArray(value: unknown): value is readonly unknown[] {
+  return Array.isArray(value);
+}
+function isStringArray(value: unknown): value is readonly string[] {
+  return isUnknownArray(value) && value.every(item => typeof item === "string");
+}
+function isStringRecord(value: unknown): value is Readonly<Record<string, string>> {
+  return isRecord(value) && Object.values(value).every(item => typeof item === "string");
+}
+function isPositionRecord(value: unknown): value is Readonly<Record<string, number>> {
+  return isRecord(value) && Object.values(value).every(item => typeof item === "number");
+}
+// La dimensione dichiarata da Eurostat: un intero maggiore di zero.
+function isDimensionSize(value: unknown): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value >= 1;
+}
+// Il valore di un'osservazione: manca (null) oppure e' un numero finito.
+function isObservationValue(value: unknown): value is number | null {
+  return value === null || Number.isFinite(value);
+}
+function isEuropeMetric(value: string): value is EuropeMetric {
+  return METRICS.some(metric => metric === value);
+}
+
+// Quello che il codice dava gia' per scontato, detto una volta sola: se manca ci si ferma qui
+// con il nome del campo, invece di proseguire con un undefined.
+function mustHave<T>(value: T | undefined, what: string): T {
+  if (value === undefined) throw new SnapshotShapeError(OUTPUT, what);
+  return value;
+}
+function mustRecord(value: unknown, what: string): Readonly<Record<string, unknown>> {
+  if (!isRecord(value)) throw new SnapshotShapeError(OUTPUT, what);
+  return value;
+}
+function mustStringRecord(value: unknown, what: string): Readonly<Record<string, string>> {
+  if (!isStringRecord(value)) throw new SnapshotShapeError(OUTPUT, what);
+  return value;
+}
+
+export function officialEurostatUrl(value: string | URL): URL {
   const url = new URL(value);
   if (
     url.protocol !== "https:" ||
@@ -24,134 +134,220 @@ export function officialEurostatUrl(value) {
     url.password ||
     !url.pathname.startsWith(new URL(API).pathname)
   )
-    throw new Error(`Non-official Eurostat API URL: ${url.origin}${url.pathname}`);
+    throw new OfficialHostError(url.href, `Non-official Eurostat API URL: ${url.origin}${url.pathname}`);
   return url;
 }
-function queryUrl(spec) {
+function queryUrl(spec: EurostatSpec): string {
   const url = officialEurostatUrl(API + spec.code);
   for (const [key, value] of Object.entries({ lang: "EN", ...spec.filters, sinceTimePeriod: "2000" })) url.searchParams.set(key, value);
   return url.href;
 }
-export async function fetchOfficialJson(value, fetchImpl = fetch) {
+export async function fetchOfficialJson(value: string | URL, fetchImpl: FetchLike = fetch): Promise<unknown> {
   let url = officialEurostatUrl(value);
   for (let redirects = 0; redirects <= 3; redirects++) {
     const response = await fetchImpl(url, { redirect: "manual", signal: AbortSignal.timeout(60_000) });
     if ([301, 302, 303, 307, 308].includes(response.status)) {
       const location = response.headers.get("location");
-      if (!location) throw new Error("Eurostat redirect without location");
+      if (!location) throw new ScriptError("Eurostat redirect without location");
       url = officialEurostatUrl(new URL(location, url));
       continue;
     }
-    if (!response.ok) throw new Error(`Eurostat HTTP ${response.status}`);
-    return response.json();
+    if (!response.ok) throw new ScriptError(`Eurostat HTTP ${response.status}`);
+    const payload: unknown = await response.json();
+    return payload;
   }
-  throw new Error("Too many Eurostat redirects");
+  throw new ScriptError("Too many Eurostat redirects");
 }
 
-export function decodeDataset(data, spec) {
+export function decodeDataset(data: unknown, spec: EurostatSpec): readonly EurostatObservation[] {
   const expectedIds = [...Object.keys(spec.filters), ...(spec.code === "gov_10a_exp" ? ["cofog99"] : []), "geo", "time"];
+  const dataset = mustRecord(data, `Unexpected dimensions or dataset: ${spec.code}`);
+  const extension = dataset["extension"];
+  const extensionId = isRecord(extension) ? extension["id"] : undefined;
+  const ids = dataset["id"];
+  const sizes = dataset["size"];
   if (
-    data.extension?.id?.toLowerCase() !== spec.code ||
-    !Array.isArray(data.id) ||
-    new Set(data.id).size !== data.id.length ||
-    [...data.id].sort().join() !== expectedIds.sort().join() ||
-    data.size?.length !== data.id.length
+    typeof extensionId !== "string" ||
+    extensionId.toLowerCase() !== spec.code ||
+    !isStringArray(ids) ||
+    !isUnknownArray(sizes) ||
+    new Set(ids).size !== ids.length ||
+    [...ids].sort().join() !== expectedIds.sort().join() ||
+    sizes.length !== ids.length
   )
-    throw new Error(`Unexpected dimensions or dataset: ${spec.code}`);
-  const codes = data.id.map((id, i) => {
-    const index = data.dimension?.[id]?.category?.index;
-    const size = data.size[i];
+    throw new SnapshotShapeError(OUTPUT, `Unexpected dimensions or dataset: ${spec.code}`);
+  const dimension = dataset["dimension"];
+  const dimensions = isRecord(dimension) ? dimension : undefined;
+  const axes: readonly EurostatAxis[] = ids.map((id, i) => {
+    const entry = dimensions?.[id];
+    const category = isRecord(entry) ? entry["category"] : undefined;
+    const positions = isRecord(category) ? category["index"] : undefined;
+    const size = sizes[i];
     if (
-      !Number.isInteger(size) ||
-      size < 1 ||
-      !index ||
-      Object.keys(index).length !== size ||
-      [...Object.values(index)].sort((a, b) => a - b).some((v, j) => v !== j)
+      !isDimensionSize(size) ||
+      !isPositionRecord(positions) ||
+      Object.keys(positions).length !== size ||
+      [...Object.values(positions)].sort((a, b) => a - b).some((v, j) => v !== j)
     )
-      throw new Error(`Invalid dimension ${id}`);
-    const ordered = Object.keys(index).sort((a, b) => index[a] - index[b]);
-    if (spec.filters[id] && (ordered.length !== 1 || ordered[0] !== spec.filters[id])) throw new Error(`Unexpected filter ${id}`);
-    return ordered;
+      throw new SnapshotShapeError(OUTPUT, `Invalid dimension ${id}`);
+    // Object.entries invece di Object.keys: cosi' la posizione arriva al comparatore senza
+    // dover rileggere l'indice, che con noUncheckedIndexedAccess sarebbe number | undefined.
+    const ordered = Object.entries(positions)
+      .sort((a, b) => a[1] - b[1])
+      .map(([code]) => code);
+    const filter = spec.filters[id];
+    if (filter && (ordered.length !== 1 || ordered[0] !== filter)) throw new SnapshotShapeError(OUTPUT, `Unexpected filter ${id}`);
+    return { id, size, codes: ordered };
   });
-  if (!data.value || typeof data.value !== "object") throw new Error("Missing Eurostat values");
-  const total = data.size.reduce((a, b) => a * b, 1);
-  const entries = [...new Set([...Object.keys(data.value), ...Object.keys(data.status ?? {})])].sort((a, b) => Number(a) - Number(b));
+  const values = dataset["value"];
+  if (!isRecord(values)) throw new SnapshotShapeError(OUTPUT, "Missing Eurostat values");
+  const statusValue = dataset["status"];
+  const status = isRecord(statusValue) ? statusValue : undefined;
+  const total = axes.reduce((product, axis) => product * axis.size, 1);
+  const entries = [...new Set([...Object.keys(values), ...Object.keys(status ?? {})])].sort((a, b) => Number(a) - Number(b));
   return entries.map(index => {
     let offset = Number(index);
-    if (!Number.isInteger(offset) || offset < 0 || offset >= total) throw new Error("Invalid observation index");
-    const dimensions = {};
-    for (let i = data.id.length - 1; i >= 0; i--) {
-      dimensions[data.id[i]] = codes[i][offset % data.size[i]];
-      offset = Math.floor(offset / data.size[i]);
+    if (!Number.isInteger(offset) || offset < 0 || offset >= total) throw new SnapshotShapeError(OUTPUT, "Invalid observation index");
+    // Le dimensioni si srotolano dall'ultima alla prima, come faceva il ciclo all'indietro.
+    const codes = new Map<string, string>();
+    for (const axis of [...axes].reverse()) {
+      codes.set(axis.id, mustHave(axis.codes[offset % axis.size], `Missing code for dimension ${axis.id}`));
+      offset = Math.floor(offset / axis.size);
     }
-    const value = data.value[index] ?? null,
-      flag = data.status?.[index] ?? "";
-    if ((value !== null && !Number.isFinite(value)) || typeof flag !== "string" || !/^[a-z ]*$/.test(flag) || !/^\d{4}$/.test(dimensions.time))
-      throw new Error("Invalid observation value/flag/year");
+    const value = values[index] ?? null;
+    const flag = status?.[index] ?? "";
+    const time = mustHave(codes.get("time"), "Missing time dimension");
+    const geo = mustHave(codes.get("geo"), "Missing geo dimension");
+    if (!isObservationValue(value) || typeof flag !== "string" || !/^[a-z ]*$/.test(flag) || !/^\d{4}$/.test(time))
+      throw new SnapshotShapeError(OUTPUT, "Invalid observation value/flag/year");
     const metric =
-      spec.code === "gov_10a_exp" ? dimensions.cofog99 : spec.code === "gov_10dd_edpt1" ? "debt" : spec.code === "spr_exp_pens" ? "pensions" : spec.id;
-    return { metric, geo: dimensions.geo, year: Number(dimensions.time), value, flag };
+      spec.code === "gov_10a_exp"
+        ? mustHave(codes.get("cofog99"), "Missing cofog99 dimension")
+        : spec.code === "gov_10dd_edpt1"
+          ? "debt"
+          : spec.code === "spr_exp_pens"
+            ? "pensions"
+            : spec.id;
+    return { metric, geo, year: Number(time), value, flag };
   });
 }
 
-export function buildSnapshot(datasets) {
-  const snapshot = { source: { label: "Eurostat · European Commission", retrievedAt: new Date().toISOString(), datasets: [] }, geographies: {}, series: {} };
+export function buildSnapshot(datasets: Readonly<Record<string, unknown>>): EuropeSnapshot {
+  const snapshot: EuropeSnapshotDraft = {
+    source: { label: "Eurostat · European Commission", retrievedAt: new Date().toISOString(), datasets: [] },
+    geographies: {},
+    series: {}
+  };
   for (const spec of SOURCE_DATASETS) {
     const data = datasets[spec.id];
     const rows = decodeDataset(data, spec);
+    // decodeDataset si e' gia' fermato se il payload non era un oggetto: qui si rilegge solo
+    // per dirlo al compilatore.
+    const dataset = mustRecord(data, `Unexpected dimensions or dataset: ${spec.code}`);
+    const dimension = dataset["dimension"];
+    const geoDimension = isRecord(dimension) ? dimension["geo"] : undefined;
+    const geoCategory = mustRecord(isRecord(geoDimension) ? geoDimension["category"] : undefined, `Missing official geography dimension: ${spec.id}`);
+    const geoIndex = geoCategory["index"];
+    const geoLabels = geoCategory["label"];
     for (const geo of GEOS) {
-      const label = data.dimension.geo.category.label?.[geo];
-      if (!(geo in data.dimension.geo.category.index) || !label) throw new Error(`Missing official geography: ${geo}`);
-      if (snapshot.geographies[geo] && snapshot.geographies[geo] !== label) throw new Error(`Geography label mismatch: ${geo}`);
+      const label = isRecord(geoLabels) ? geoLabels[geo] : undefined;
+      if (!isRecord(geoIndex) || !(geo in geoIndex) || typeof label !== "string" || !label)
+        throw new SnapshotShapeError(OUTPUT, `Missing official geography: ${geo}`);
+      const known = snapshot.geographies[geo];
+      if (known !== undefined && known !== label) throw new SnapshotShapeError(OUTPUT, `Geography label mismatch: ${geo}`);
       snapshot.geographies[geo] = label;
     }
-    snapshot.source.datasets.push({ id: spec.id, code: spec.code, apiUrl: queryUrl(spec), updated: data.updated, flags: data.extension?.status?.label ?? {} });
+    const extension = dataset["extension"];
+    const status = isRecord(extension) ? extension["status"] : undefined;
+    const flagLabels = isRecord(status) ? status["label"] : undefined;
+    const flags: EurostatFlags =
+      flagLabels === undefined || flagLabels === null ? {} : mustStringRecord(flagLabels, `Invalid Eurostat flag labels: ${spec.id}`);
+    const updated = dataset["updated"];
+    snapshot.source.datasets.push({
+      id: spec.id,
+      code: spec.code,
+      apiUrl: queryUrl(spec),
+      updated: mustHave(typeof updated === "string" ? updated : undefined, `Missing update date: ${spec.id}`),
+      flags
+    });
     for (const { metric, geo, year, value, flag } of rows) {
-      if (!GEOS.includes(geo) || year < 2000 || (spec.code === "gov_10a_exp" && !FUNCTIONS.includes(metric))) continue;
+      if (!GEOS.includes(geo) || year < 2000 || (spec.code === "gov_10a_exp" && !FUNCTIONS.some(code => code === metric))) continue;
+      // Le grandezze fuori elenco si fermavano piu' avanti, dentro validateSnapshot: si
+      // fermano qui, con lo stesso esito.
+      if (!isEuropeMetric(metric)) throw new SnapshotShapeError(OUTPUT, "Invalid snapshot observation");
       const unit = spec.filters.unit ?? "NR";
-      snapshot.series[metric] ??= {};
-      snapshot.series[metric][unit] ??= {};
-      snapshot.series[metric][unit][geo] ??= {};
-      snapshot.series[metric][unit][geo][year] = { value, flag };
+      const units = (snapshot.series[metric] ??= {});
+      const geos = (units[unit] ??= {});
+      const years = (geos[geo] ??= {});
+      years[year] = { value, flag };
     }
   }
   validateSnapshot(snapshot);
   return snapshot;
 }
 
-export function validateSnapshot(snapshot) {
-  if (!snapshot.source?.retrievedAt || !Number.isFinite(Date.parse(snapshot.source.retrievedAt)) || snapshot.source.datasets?.length !== SOURCE_DATASETS.length)
-    throw new Error("Invalid source metadata");
+export function validateSnapshot(snapshot: unknown): void {
+  const root = mustRecord(snapshot, "Invalid source metadata");
+  const source = root["source"];
+  const sourceRecord = isRecord(source) ? source : undefined;
+  const retrievedAt = sourceRecord?.["retrievedAt"];
+  const datasets = sourceRecord?.["datasets"];
+  if (
+    !retrievedAt ||
+    typeof retrievedAt !== "string" ||
+    !Number.isFinite(Date.parse(retrievedAt)) ||
+    !isUnknownArray(datasets) ||
+    datasets.length !== SOURCE_DATASETS.length
+  )
+    throw new SnapshotShapeError(OUTPUT, "Invalid source metadata");
   for (const spec of SOURCE_DATASETS) {
-    const source = snapshot.source.datasets.find(source => source.id === spec.id);
-    if (!source || officialEurostatUrl(source.apiUrl).href !== queryUrl(spec) || source.code !== spec.code || !Number.isFinite(Date.parse(source.updated)))
-      throw new Error("Invalid official source");
+    const found = datasets.find(candidate => isRecord(candidate) && candidate["id"] === spec.id);
+    const dataset = isRecord(found) ? found : undefined;
+    const apiUrl = dataset?.["apiUrl"];
+    const updated = dataset?.["updated"];
+    if (
+      !dataset ||
+      typeof apiUrl !== "string" ||
+      officialEurostatUrl(apiUrl).href !== queryUrl(spec) ||
+      dataset["code"] !== spec.code ||
+      typeof updated !== "string" ||
+      !Number.isFinite(Date.parse(updated))
+    )
+      throw new SnapshotShapeError(OUTPUT, "Invalid official source");
   }
-  for (const geo of GEOS) if (!snapshot.geographies?.[geo]) throw new Error(`Missing geography ${geo}`);
-  for (const [metric, units] of Object.entries(snapshot.series))
-    for (const [unit, geos] of Object.entries(units))
-      for (const [geo, years] of Object.entries(geos))
-        for (const [year, cell] of Object.entries(years)) {
+  const geographies = root["geographies"];
+  const geographiesRecord = isRecord(geographies) ? geographies : undefined;
+  for (const geo of GEOS) if (!geographiesRecord?.[geo]) throw new SnapshotShapeError(OUTPUT, `Missing geography ${geo}`);
+  for (const [metric, units] of Object.entries(mustRecord(root["series"], "Invalid snapshot observation")))
+    for (const [unit, geos] of Object.entries(mustRecord(units, "Invalid snapshot observation")))
+      for (const [geo, years] of Object.entries(mustRecord(geos, "Invalid snapshot observation")))
+        for (const [year, cell] of Object.entries(mustRecord(years, "Invalid snapshot observation"))) {
+          const observation = mustRecord(cell, "Invalid snapshot observation");
+          const value = observation["value"];
           if (
-            !["debt", "pensions", "populationAverage", "populationJanuary", ...FUNCTIONS].includes(metric) ||
+            !METRICS.some(known => known === metric) ||
             !["PC_GDP", "PC_TOT", "MIO_EUR", "NR"].includes(unit) ||
             !GEOS.includes(geo) ||
             !/^\d{4}$/.test(year) ||
-            (cell.value !== null && !Number.isFinite(cell.value)) ||
-            typeof cell.flag !== "string"
+            (value !== null && !Number.isFinite(value)) ||
+            typeof observation["flag"] !== "string"
           )
-            throw new Error("Invalid snapshot observation");
+            throw new SnapshotShapeError(OUTPUT, "Invalid snapshot observation");
         }
-  for (const metric of ["debt", "pensions", ...FUNCTIONS]) {
-    for (const unit of ["gdp", "perCapita", ...(["debt", "TOTAL", "pensions"].includes(metric) ? [] : ["spending"])]) {
-      if (!availableYears(snapshot, metric, unit, GEOS).length) throw new Error(`No common EU coverage: ${metric}/${unit}`);
+  // I controlli di forma sono finiti: da qui in poi lo snapshot si legge con il modello
+  // condiviso, che vuole il tipo pubblicato.
+  if (!isEuropeSnapshot(snapshot)) throw new SnapshotShapeError(OUTPUT, "Invalid snapshot observation");
+  for (const metric of COVERAGE_METRICS) {
+    const units: readonly EuropeDisplayUnit[] = ["gdp", "perCapita", ...(["debt", "TOTAL", "pensions"].includes(metric) ? [] : (["spending"] as const))];
+    for (const unit of units) {
+      if (!availableYears(snapshot, metric, unit, GEOS).length) throw new SnapshotShapeError(OUTPUT, `No common EU coverage: ${metric}/${unit}`);
     }
   }
 }
 
-export async function syncEurope(output = OUTPUT) {
-  const datasets = {};
-  // A few bounded requests, not a browser-side API dependency.
+export async function syncEurope(output: string = OUTPUT): Promise<void> {
+  const datasets: Record<string, unknown> = {};
+  // Poche richieste delimitate, non una dipendenza dall'API lato browser.
   for (const spec of SOURCE_DATASETS) {
     datasets[spec.id] = await fetchOfficialJson(queryUrl(spec));
     console.log(`Eurostat: ${spec.id}`);
@@ -163,8 +359,9 @@ export async function syncEurope(output = OUTPUT) {
   await rename(temporary, output);
   console.log(`Validated Eurostat snapshot: ${output}`);
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href)
-  syncEurope().catch(error => {
-    console.error(error.message);
+const entryPoint = process.argv[1];
+if (entryPoint && import.meta.url === pathToFileURL(resolve(entryPoint)).href)
+  syncEurope().catch((error: unknown) => {
+    console.error(error instanceof Error ? error.message : error);
     process.exitCode = 1;
   });

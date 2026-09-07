@@ -6,7 +6,14 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildSite } from "../scripts/build-site.ts";
 
-test("deployment includes only listed assets and preserves JSON values", async () => {
+// site-assets.json e' un elenco di percorsi: qui si controlla solo la forma, cosi'
+// come faceva implicitamente il codice non tipizzato (un elemento non stringa avrebbe
+// comunque fatto fallire una readFile piu' sotto).
+function isStringArray(value: unknown): value is readonly string[] {
+  return Array.isArray(value) && value.every(item => typeof item === "string");
+}
+
+void test("deployment includes only listed assets and preserves JSON values", async () => {
   const root = await mkdtemp(join(tmpdir(), "site-build-"));
   await mkdir(join(root, "public/data"), { recursive: true });
   await writeFile(join(root, "public/index.html"), "<h1>Site</h1>");
@@ -27,20 +34,21 @@ test("deployment includes only listed assets and preserves JSON values", async (
   assert.ok(!(await readdir(join(root, "dist"))).includes("stale.png"));
 });
 
-test("deployment rejects paths outside the public directory", async () => {
+void test("deployment rejects paths outside the public directory", async () => {
   const root = await mkdtemp(join(tmpdir(), "site-build-"));
   await writeFile(join(root, "site-assets.json"), '["../secret.txt"]');
   await assert.rejects(buildSite(root), /Invalid asset/);
 });
 
-test("the real deployment builds every listed asset without changing its contents", async () => {
+void test("the real deployment builds every listed asset without changing its contents", async () => {
   const root = fileURLToPath(new URL("../", import.meta.url));
   await buildSite(root);
-  const files = JSON.parse(await readFile(join(root, "site-assets.json"), "utf8"));
-  for (const file of files) {
+  const manifest: unknown = JSON.parse(await readFile(join(root, "site-assets.json"), "utf8"));
+  if (!isStringArray(manifest)) throw new Error("site-assets.json must contain a list of strings");
+  for (const file of manifest) {
     const source = await readFile(join(root, "public", file));
     const output = await readFile(join(root, "dist", file));
-    if (file.endsWith(".json")) assert.deepEqual(JSON.parse(output), JSON.parse(source), file);
+    if (file.endsWith(".json")) assert.deepEqual(JSON.parse(output.toString("utf8")), JSON.parse(source.toString("utf8")), file);
     else assert.deepEqual(output, source, file);
   }
 });

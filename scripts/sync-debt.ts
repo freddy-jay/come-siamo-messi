@@ -2,9 +2,77 @@ import { mkdir, writeFile, rename } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseEurostatCsv } from "./sync-households.ts";
+import { OfficialHostError, SnapshotShapeError } from "./errors.ts";
 
 const DEFAULT_OUTPUT = resolve(dirname(fileURLToPath(import.meta.url)), "../public/data/debt.json");
 const EUROSTAT_HOST = /(^|\.)ec\.europa\.eu$/i;
+
+// Un'osservazione annuale come esce dal CSV SDMX di Eurostat: l'anno, il valore e la nota
+// di qualita' della fonte. Il valore e' dichiarato annullabile perche' il lettore del CSV
+// lo tratta cosi'; le righe senza valore vengono pero' scartate all'origine.
+export interface EurostatObservation {
+  readonly year: number;
+  readonly value: number | null;
+  readonly flag: string | null;
+}
+
+// Una cella di colonna dopo la conversione di scala: il valore e il flag che lo accompagna.
+export interface SeriesCell {
+  readonly value: number;
+  readonly flag: string | null;
+}
+
+// Le celle di una colonna, indicizzate per anno.
+export type SeriesByYear = Readonly<Record<number, SeriesCell>>;
+
+// Le note di qualita' di Eurostat per le voci di un anno ("p" provvisorio, "b" rottura di
+// serie): la mappa e' aperta perche' non tutte le voci ne hanno una.
+export type EurostatFlagMap = Record<string, string>;
+
+// Una riga per anno con una colonna per misura. Le colonne cambiano da tabella a tabella
+// (euro e quota sul PIL per lo stock, gli strumenti per la composizione), percio' la riga
+// ha una chiave aperta: quello che resta fisso e' l'anno, e i flag quando ce ne sono.
+export interface MergedYearRow {
+  year: number;
+  flags?: EurostatFlagMap;
+  [column: string]: number | EurostatFlagMap | undefined;
+}
+
+// Le serie scaricate, indicizzate per id di dataset (le chiavi di SOURCE_DATASETS).
+export type DebtSeriesByMeasure = Readonly<Record<string, readonly EurostatObservation[]>>;
+
+export interface DebtDatasetRef {
+  readonly id: string;
+  readonly code: string;
+  readonly label: string;
+  readonly apiUrl: string;
+}
+
+export interface DebtSnapshotSource {
+  readonly label: string;
+  readonly note: string;
+  readonly url: string;
+  readonly retrievedAt: string;
+  readonly datasets: readonly DebtDatasetRef[];
+}
+
+// Gli estremi restano annullabili: se una serie arrivasse vuota, lo snapshot lo dichiara
+// invece di far finta di conoscere il periodo coperto.
+export interface DebtSnapshotCoverage {
+  readonly startYear: number | null;
+  readonly latestYear: number | null;
+  readonly compositionStartYear: number | null;
+  readonly compositionLatestYear: number | null;
+}
+
+export interface DebtSnapshot {
+  readonly source: DebtSnapshotSource;
+  readonly coverage: DebtSnapshotCoverage;
+  readonly stock: readonly MergedYearRow[];
+  readonly instruments: readonly MergedYearRow[];
+  readonly holders: readonly MergedYearRow[];
+  readonly maturity: readonly MergedYearRow[];
+}
 
 // Serie esterna dichiarata: non proviene da BDAP. Eurostat raccoglie e pubblica, in formato
 // armonizzato, i dati che l'Italia trasmette tramite ISTAT nell'ambito della procedura per
@@ -60,30 +128,57 @@ export const SOURCE_DATASETS = [
   { id: "maturity5to10", code: "gov_10dd_ggd", key: "A.GD.S1_S2.S13.Y5-10.MIO_EUR.IT", label: "Debito emesso con durata originaria tra 5 e 10 anni" },
   { id: "maturity10to30", code: "gov_10dd_ggd", key: "A.GD.S1_S2.S13.Y10-30.MIO_EUR.IT", label: "Debito emesso con durata originaria tra 10 e 30 anni" },
   { id: "maturityOver30", code: "gov_10dd_ggd", key: "A.GD.S1_S2.S13.Y_GT30.MIO_EUR.IT", label: "Debito emesso con durata originaria oltre 30 anni" }
-];
+] as const;
 
-function eurostatUrl({ code, key }) {
+// L'id di una delle serie qui sopra: l'insieme e' chiuso e la tabella lo definisce.
+export type DebtSeriesId = (typeof SOURCE_DATASETS)[number]["id"];
+
+interface EurostatQuery {
+  readonly code: string;
+  readonly key: string;
+}
+
+function eurostatUrl({ code, key }: EurostatQuery): string {
   const url = new URL(`https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/${code}/${key}`);
   url.searchParams.set("format", "SDMX-CSV");
-  if (!EUROSTAT_HOST.test(url.hostname)) throw new Error(`Fonte non ufficiale rifiutata: ${url.href}`);
+  if (!EUROSTAT_HOST.test(url.hostname)) throw new OfficialHostError(url.href, `Fonte non ufficiale rifiutata: ${url.href}`);
   return url.href;
+}
+
+interface SeriesScaleOptions {
+  readonly scale?: number;
 }
 
 // scale: le serie in MIO_EUR vanno portate in euro; la quota sul PIL è già una percentuale.
 // Il flag di Eurostat viene trasportato insieme al valore: "p" segnala un dato provvisorio,
 // che la fonte può ancora rivedere, e va dichiarato invece di essere mostrato come definitivo.
-function seriesToRows(rows, { scale = 1 } = {}) {
-  return Object.fromEntries(rows.map(row => [row.year, { value: row.value * scale, flag: row.flag ?? null }]));
+function seriesToRows(rows: readonly EurostatObservation[], { scale = 1 }: SeriesScaleOptions = {}): SeriesByYear {
+  return Object.fromEntries(
+    rows.map((row): readonly [number, SeriesCell] => {
+      // Il lettore del CSV scarta gia' le osservazioni senza valore: se ne arrivasse una
+      // qui, la sincronizzazione si ferma invece di scrivere uno zero inventato.
+      if (row.value === null) throw new SnapshotShapeError(DEFAULT_OUTPUT, `Osservazione Eurostat senza valore nell'anno ${row.year}`);
+      return [row.year, { value: row.value * scale, flag: row.flag ?? null }];
+    })
+  );
 }
 
-export function mergeYearRows(columns) {
-  const years = new Set();
+// La serie chiesta deve esserci: se manca, lo snapshot avrebbe una colonna muta e nessuno
+// se ne accorgerebbe leggendo il file.
+function seriesFor(seriesByMeasure: DebtSeriesByMeasure, id: DebtSeriesId): readonly EurostatObservation[] {
+  const series = seriesByMeasure[id];
+  if (series === undefined) throw new SnapshotShapeError(DEFAULT_OUTPUT, `Serie Eurostat mancante: ${id}`);
+  return series;
+}
+
+export function mergeYearRows(columns: Readonly<Record<string, SeriesByYear>>): MergedYearRow[] {
+  const years = new Set<number>();
   for (const byYear of Object.values(columns)) for (const year of Object.keys(byYear)) years.add(Number(year));
   return [...years]
     .sort((left, right) => left - right)
     .map(year => {
-      const row = { year };
-      const flags = {};
+      const row: MergedYearRow = { year };
+      const flags: EurostatFlagMap = {};
       for (const [columnId, byYear] of Object.entries(columns)) {
         const cell = byYear[year];
         if (cell === undefined) continue;
@@ -95,30 +190,30 @@ export function mergeYearRows(columns) {
     });
 }
 
-export function buildSnapshot(seriesByMeasure) {
+export function buildSnapshot(seriesByMeasure: DebtSeriesByMeasure): DebtSnapshot {
   const stock = mergeYearRows({
-    euro: seriesToRows(seriesByMeasure.stockEuro, { scale: 1_000_000 }),
-    gdpShare: seriesToRows(seriesByMeasure.stockGdpShare)
+    euro: seriesToRows(seriesFor(seriesByMeasure, "stockEuro"), { scale: 1_000_000 }),
+    gdpShare: seriesToRows(seriesFor(seriesByMeasure, "stockGdpShare"))
   });
   const instruments = mergeYearRows({
-    securities: seriesToRows(seriesByMeasure.instrumentSecurities, { scale: 1_000_000 }),
-    loans: seriesToRows(seriesByMeasure.instrumentLoans, { scale: 1_000_000 }),
-    currencyDeposits: seriesToRows(seriesByMeasure.instrumentCurrencyDeposits, { scale: 1_000_000 })
+    securities: seriesToRows(seriesFor(seriesByMeasure, "instrumentSecurities"), { scale: 1_000_000 }),
+    loans: seriesToRows(seriesFor(seriesByMeasure, "instrumentLoans"), { scale: 1_000_000 }),
+    currencyDeposits: seriesToRows(seriesFor(seriesByMeasure, "instrumentCurrencyDeposits"), { scale: 1_000_000 })
   });
   const holders = mergeYearRows({
-    centralBank: seriesToRows(seriesByMeasure.holderCentralBank, { scale: 1_000_000 }),
-    otherBanks: seriesToRows(seriesByMeasure.holderOtherBanks, { scale: 1_000_000 }),
-    otherFinancial: seriesToRows(seriesByMeasure.holderOtherFinancial, { scale: 1_000_000 }),
-    householdsOther: seriesToRows(seriesByMeasure.holderHouseholdsOther, { scale: 1_000_000 }),
-    nonFinancialCorp: seriesToRows(seriesByMeasure.holderNonFinancialCorp, { scale: 1_000_000 }),
-    restOfWorld: seriesToRows(seriesByMeasure.holderRestOfWorld, { scale: 1_000_000 })
+    centralBank: seriesToRows(seriesFor(seriesByMeasure, "holderCentralBank"), { scale: 1_000_000 }),
+    otherBanks: seriesToRows(seriesFor(seriesByMeasure, "holderOtherBanks"), { scale: 1_000_000 }),
+    otherFinancial: seriesToRows(seriesFor(seriesByMeasure, "holderOtherFinancial"), { scale: 1_000_000 }),
+    householdsOther: seriesToRows(seriesFor(seriesByMeasure, "holderHouseholdsOther"), { scale: 1_000_000 }),
+    nonFinancialCorp: seriesToRows(seriesFor(seriesByMeasure, "holderNonFinancialCorp"), { scale: 1_000_000 }),
+    restOfWorld: seriesToRows(seriesFor(seriesByMeasure, "holderRestOfWorld"), { scale: 1_000_000 })
   });
   const maturity = mergeYearRows({
-    upTo1: seriesToRows(seriesByMeasure.maturityUpTo1, { scale: 1_000_000 }),
-    y1to5: seriesToRows(seriesByMeasure.maturity1to5, { scale: 1_000_000 }),
-    y5to10: seriesToRows(seriesByMeasure.maturity5to10, { scale: 1_000_000 }),
-    y10to30: seriesToRows(seriesByMeasure.maturity10to30, { scale: 1_000_000 }),
-    over30: seriesToRows(seriesByMeasure.maturityOver30, { scale: 1_000_000 })
+    upTo1: seriesToRows(seriesFor(seriesByMeasure, "maturityUpTo1"), { scale: 1_000_000 }),
+    y1to5: seriesToRows(seriesFor(seriesByMeasure, "maturity1to5"), { scale: 1_000_000 }),
+    y5to10: seriesToRows(seriesFor(seriesByMeasure, "maturity5to10"), { scale: 1_000_000 }),
+    y10to30: seriesToRows(seriesFor(seriesByMeasure, "maturity10to30"), { scale: 1_000_000 }),
+    over30: seriesToRows(seriesFor(seriesByMeasure, "maturityOver30"), { scale: 1_000_000 })
   });
   const stockYears = stock.map(row => row.year);
   const compositionYears = [...instruments, ...holders, ...maturity].map(row => row.year);
@@ -144,7 +239,7 @@ export function buildSnapshot(seriesByMeasure) {
   };
 }
 
-async function fetchEurostatCsv(url, attempt = 1) {
+async function fetchEurostatCsv(url: string, attempt = 1): Promise<string> {
   try {
     const response = await fetch(url, {
       headers: { Accept: "*/*", "User-Agent": "come-siamo-messi/0.2" },
@@ -159,10 +254,14 @@ async function fetchEurostatCsv(url, attempt = 1) {
   }
 }
 
-export async function syncDebt({ output = DEFAULT_OUTPUT } = {}) {
+export interface SyncDebtOptions {
+  readonly output?: string;
+}
+
+export async function syncDebt({ output = DEFAULT_OUTPUT }: SyncDebtOptions = {}): Promise<DebtSnapshot> {
   console.log("Lettura di stock, composizione e scadenze del debito pubblico da Eurostat…");
   const results = await Promise.all(
-    SOURCE_DATASETS.map(async item => {
+    SOURCE_DATASETS.map(async (item): Promise<readonly [DebtSeriesId, readonly EurostatObservation[]]> => {
       const text = await fetchEurostatCsv(eurostatUrl(item));
       return [item.id, parseEurostatCsv(text)];
     })
@@ -174,14 +273,14 @@ export async function syncDebt({ output = DEFAULT_OUTPUT } = {}) {
   await writeFile(temporary, `${JSON.stringify(snapshot, null, 2)}\n`);
   await rename(temporary, output);
   console.log(
-    `Dati sul debito pubblico scritti in ${output}: ${snapshot.coverage.startYear}–${snapshot.coverage.latestYear} (composizione dal ${snapshot.coverage.compositionStartYear}).`
+    `Dati sul debito pubblico scritti in ${output}: ${String(snapshot.coverage.startYear)}–${String(snapshot.coverage.latestYear)} (composizione dal ${String(snapshot.coverage.compositionStartYear)}).`
   );
   return snapshot;
 }
 
-const isDirectRun = process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href;
+const isDirectRun = process.argv[1] !== undefined && import.meta.url === pathToFileURL(resolve(process.argv[1])).href;
 if (isDirectRun) {
-  syncDebt().catch(error => {
+  syncDebt().catch((error: unknown) => {
     console.error(error);
     process.exitCode = 1;
   });

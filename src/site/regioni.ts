@@ -4,13 +4,37 @@
 // Regola della pagina: i valori sono quelli pubblicati; il residuo è l'unica
 // grandezza calcolata qui e ogni scheda lo dice.
 
-const escape = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
-
 // SURFACE è il fondo della scheda: serve da alone dietro le etichette scritte sopra
 // una linea o una barra, altrimenti il tratto del grafico taglia le cifre.
 // I colori arrivano tutti da theme.js, che li legge una volta sola dal blocco :root di
 // styles.css: qui restano solo i nomi brevi con cui li usa il grafico.
+import { assertNever, must, mustBe } from "./errors.ts";
 import { THEME } from "./theme.ts";
+import type { InflationSnapshot, StateSpendingRegionsSnapshot, TerritorialAccountsSnapshot, TerritorialRegion, Translate } from "./types.ts";
+
+// Le cinque entita' HTML che questa pagina scrive a mano. Il carattere arriva dal regex
+// di escape(), quindi l'ultimo ramo non si raggiunge: e' la stessa forma di format.ts.
+function htmlEntity(character: string): string {
+  switch (character) {
+    case "&":
+      return "&amp;";
+    case "<":
+      return "&lt;";
+    case ">":
+      return "&gt;";
+    case '"':
+      return "&quot;";
+    case "'":
+      return "&#39;";
+    default:
+      return character;
+  }
+}
+
+function escape(value: string | number | null | undefined): string {
+  return String(value ?? "").replace(/[&<>"']/g, htmlEntity);
+}
+
 const GREEN = THEME.green,
   RED = THEME.italyRed,
   TEAL = THEME.teal,
@@ -20,22 +44,296 @@ const GREEN = THEME.green,
   DARK = THEME.greenDark,
   SURFACE = THEME.card;
 
+// Gli insiemi chiusi della pagina: la domanda aperta, la vista della domanda 2, la misura
+// della domanda 3 e i nomi dei menu. Sono scritti una volta sola e i menu li ripescano,
+// cosi' un valore fuori elenco non puo' entrare nello stato.
+const QUESTION_IDS = ["residuo", "tempo", "stato"] as const;
+type QuestionId = (typeof QUESTION_IDS)[number];
+
+const SHOW_MODES = ["residuo", "flussi"] as const;
+type ShowMode = (typeof SHOW_MODES)[number];
+
+const STATE_MEASURES = ["perCapita", "total", "gdpShare"] as const;
+type StateMeasure = (typeof STATE_MEASURES)[number];
+
+const CONTROL_IDS = ["year", "region", "show", "measure", "stateYear"] as const;
+type ControlId = (typeof CONTROL_IDS)[number];
+
+// Il valore arriva sempre da un <option> o da un data-question scritti qui sotto: se non e'
+// nell'insieme chiuso, il markup e lo stato si sono disallineati e ci si ferma subito.
+function toQuestionId(value: string | undefined): QuestionId {
+  return must(
+    QUESTION_IDS.find(id => id === value),
+    `domanda ${String(value)}`
+  );
+}
+
+function toShowMode(value: string): ShowMode {
+  return must(
+    SHOW_MODES.find(id => id === value),
+    `vista ${value}`
+  );
+}
+
+function toStateMeasure(value: string): StateMeasure {
+  return must(
+    STATE_MEASURES.find(id => id === value),
+    `misura ${value}`
+  );
+}
+
+// Un valore della serie all'indice dato. Gli indici arrivano sempre da years o dall'asse
+// disegnato con years: un buco qui vorrebbe dire che serie e asse si sono disallineati.
+function seriesValue(list: readonly number[], index: number): number {
+  return must(list[index], `valore della serie all'indice ${index}`);
+}
+
+// ---------------------------------------------------------------------------
+// ECharts arriva su window da un <script> classico e non porta tipi con se': qui si
+// dichiara solo quello che questa pagina usa davvero, cosi' una chiamata sbagliata si vede
+// a compilazione invece che a schermo.
+// ---------------------------------------------------------------------------
+
+interface RegionsTextStyle {
+  readonly color?: string | undefined;
+  readonly fontSize?: number | undefined;
+  readonly fontWeight?: number | undefined;
+  readonly align?: string | undefined;
+}
+
+interface RegionsLineStyle {
+  readonly color?: string | undefined;
+  readonly width?: number | undefined;
+  readonly type?: string | undefined;
+  readonly opacity?: number | undefined;
+}
+
+interface RegionsItemStyle {
+  readonly color?: string | undefined;
+  readonly borderColor?: string | undefined;
+  readonly borderWidth?: number | undefined;
+  readonly borderRadius?: readonly number[] | undefined;
+}
+
+interface RegionsLabel {
+  readonly show?: boolean | undefined;
+  readonly position?: string | undefined;
+  readonly distance?: number | undefined;
+  readonly color?: string | undefined;
+  readonly fontWeight?: number | undefined;
+  readonly fontSize?: number | undefined;
+  readonly formatter?: string | undefined;
+  readonly textBorderColor?: string | undefined;
+  readonly textBorderWidth?: number | undefined;
+}
+
+interface RegionsMarkLineItem {
+  readonly xAxis?: number | undefined;
+  readonly yAxis?: number | undefined;
+}
+
+interface RegionsMarkLine {
+  readonly silent: boolean;
+  readonly symbol: string;
+  readonly label?: RegionsLabel | undefined;
+  readonly lineStyle: RegionsLineStyle;
+  readonly data: readonly RegionsMarkLineItem[];
+}
+
+interface RegionsMarkPointItem {
+  readonly coord: readonly [number, number];
+  readonly symbol: string;
+  readonly symbolSize: number;
+  readonly itemStyle: RegionsItemStyle;
+  readonly label: RegionsLabel;
+}
+
+interface RegionsMarkPoint {
+  readonly data: readonly RegionsMarkPointItem[];
+}
+
+interface RegionsDataPoint {
+  readonly value: number;
+  readonly itemStyle: RegionsItemStyle;
+}
+
+interface RegionsSeries {
+  readonly name?: string | undefined;
+  readonly type: string;
+  readonly yAxisIndex?: number | undefined;
+  readonly barWidth?: number | undefined;
+  readonly cursor?: string | undefined;
+  readonly showBackground?: boolean | undefined;
+  readonly backgroundStyle?: RegionsItemStyle | undefined;
+  readonly data: readonly (RegionsDataPoint | number)[];
+  readonly itemStyle?: RegionsItemStyle | undefined;
+  readonly lineStyle?: RegionsLineStyle | undefined;
+  readonly areaStyle?: { readonly color: string; readonly origin: number } | undefined;
+  readonly symbol?: string | undefined;
+  readonly symbolSize?: number | undefined;
+  readonly showSymbol?: boolean | undefined;
+  readonly silent?: boolean | undefined;
+  readonly emphasis?: { readonly focus: string } | undefined;
+  readonly z?: number | undefined;
+  readonly markPoint?: RegionsMarkPoint | undefined;
+  readonly markLine?: RegionsMarkLine | undefined;
+}
+
+// Il formatter di un'etichetta d'asse cambia forma fra asse dei valori (un numero) e asse
+// delle categorie (il testo e la posizione): i parametri sono dichiarati never e ogni
+// funzione scrive i propri, cosi' nessuno resta senza tipo.
+interface RegionsAxisLabel {
+  readonly color?: string | undefined;
+  readonly fontSize?: number | undefined;
+  readonly fontWeight?: number | undefined;
+  readonly width?: number | undefined;
+  readonly overflow?: string | undefined;
+  readonly hideOverlap?: boolean | undefined;
+  readonly interval?: ((index: number) => boolean) | undefined;
+  readonly formatter?: ((value: never, index: never) => string) | undefined;
+}
+
+interface RegionsAxis {
+  readonly type: string;
+  readonly position?: string | undefined;
+  readonly data?: readonly (string | number)[] | undefined;
+  readonly boundaryGap?: boolean | undefined;
+  readonly triggerEvent?: boolean | undefined;
+  readonly min?: number | undefined;
+  readonly max?: number | undefined;
+  readonly scale?: boolean | undefined;
+  readonly splitNumber?: number | undefined;
+  readonly name?: string | undefined;
+  readonly nameLocation?: string | undefined;
+  readonly nameGap?: number | undefined;
+  readonly nameTextStyle?: RegionsTextStyle | undefined;
+  readonly axisLabel?: RegionsAxisLabel | undefined;
+  readonly splitLine?: { readonly lineStyle: RegionsLineStyle } | undefined;
+  readonly axisLine?: { readonly show?: boolean | undefined; readonly lineStyle?: RegionsLineStyle | undefined } | undefined;
+  readonly axisTick?: { readonly show: boolean } | undefined;
+}
+
+interface RegionsGrid {
+  readonly left: number;
+  readonly right: number;
+  readonly top: number;
+  readonly bottom: number;
+}
+
+interface RegionsTooltipStyle {
+  readonly backgroundColor: string;
+  readonly borderWidth: number;
+  readonly textStyle: RegionsTextStyle;
+  readonly confine: boolean;
+}
+
+interface RegionsTooltip extends RegionsTooltipStyle {
+  readonly trigger: string;
+  readonly axisPointer?: { readonly type: string; readonly lineStyle: RegionsLineStyle } | undefined;
+  readonly formatter: (params: never) => string;
+}
+
+interface RegionsLegend {
+  readonly top: number;
+  readonly right: number;
+  readonly icon: string;
+  readonly itemWidth: number;
+  readonly itemHeight: number;
+  readonly textStyle: RegionsTextStyle;
+  readonly data: readonly string[];
+}
+
+interface RegionsChartOption {
+  readonly animationDuration: number;
+  readonly grid: RegionsGrid;
+  readonly legend?: RegionsLegend | undefined;
+  readonly tooltip: RegionsTooltip;
+  readonly xAxis: RegionsAxis;
+  readonly yAxis: RegionsAxis | readonly RegionsAxis[];
+  readonly series: readonly RegionsSeries[];
+}
+
+// Il tooltip a "item" riceve un elemento solo (la barra toccata), quello ad "axis" un
+// elenco con un elemento per serie, tutti sullo stesso anno.
+interface RegionsItemParams {
+  readonly dataIndex: number;
+  readonly value: number;
+}
+
+interface RegionsAxisParams {
+  readonly dataIndex: number;
+}
+
+interface RegionsClickParams {
+  readonly componentType: string;
+  readonly value: unknown;
+}
+
+interface RegionsZRenderEvent {
+  readonly offsetX: number;
+  readonly offsetY: number;
+}
+
+interface RegionsZRender {
+  on(eventName: "click", handler: (event: RegionsZRenderEvent) => void): void;
+}
+
+interface RegionsChartInstance {
+  setOption(option: RegionsChartOption, notMerge: boolean): void;
+  on(eventName: "click", handler: (params: RegionsClickParams) => void): void;
+  getZr(): RegionsZRender;
+  containPixel(finder: { readonly gridIndex: number }, point: readonly [number, number]): boolean;
+  // Su una griglia cartesiana ECharts restituisce sempre la coppia [x, y], o null se il
+  // punto cade fuori: la coppia e' dichiarata come tale, cosi' i due indici sono numeri.
+  convertFromPixel(finder: { readonly seriesIndex: number }, point: readonly [number, number]): readonly [number, number] | null;
+  resize(): void;
+  dispose(): void;
+}
+
+interface RegionsEChartsLibrary {
+  init(container: HTMLElement, theme: null, options: { readonly renderer: string }): RegionsChartInstance;
+}
+
+// La libreria e' un file statico caricato con un <script> classico: se non e' arrivata i
+// grafici non si disegnano e la pagina resta leggibile con la tabella aperta.
+function isRegionsEChartsLibrary(value: unknown): value is RegionsEChartsLibrary {
+  if (typeof value !== "object" || value === null) return false;
+  if (!("init" in value)) return false;
+  return typeof value.init === "function";
+}
+
+// ---------------------------------------------------------------------------
+// Il modello: residuo, classifica, nomi dei territori, massimo dell'asse
+// ---------------------------------------------------------------------------
+
 // Residuo fiscale in milioni di euro: entrate meno spese dello stesso anno.
 // Calcolo del portale, non un dato della fonte.
-export function residual(region, index) {
-  return region.revenue.total[index] - region.spending.total[index];
+export function residual(region: TerritorialRegion, index: number): number {
+  return (
+    must(region.revenue.total[index], `entrate di ${region.code} all'indice ${index}`) -
+    must(region.spending.total[index], `spese di ${region.code} all'indice ${index}`)
+  );
+}
+
+// Una riga della classifica: i due valori pubblicati e la differenza calcolata dal portale.
+export interface ResidualRow {
+  readonly code: string;
+  readonly name: string;
+  readonly revenue: number;
+  readonly spending: number;
+  readonly residual: number;
 }
 
 // Classifica per residuo, dal più alto al più basso (miliardi, un decimale).
-export function rankByResidual(accounts, year) {
+export function rankByResidual(accounts: TerritorialAccountsSnapshot, year: number): ResidualRow[] {
   const index = accounts.years.indexOf(year);
   if (index === -1) return [];
   return accounts.regions
     .map(region => ({
       code: region.code,
       name: region.name,
-      revenue: region.revenue.total[index],
-      spending: region.spending.total[index],
+      revenue: must(region.revenue.total[index], `entrate di ${region.code} all'indice ${index}`),
+      spending: must(region.spending.total[index], `spese di ${region.code} all'indice ${index}`),
       residual: residual(region, index)
     }))
     .sort((a, b) => b.residual - a.residual || a.name.localeCompare(b.name, "it"));
@@ -44,60 +342,114 @@ export function rankByResidual(accounts, year) {
 // I nomi dei territori come pubblicati (BDAP li scrive in maiuscolo, con la
 // versione bilingue dopo la barra): riscritti per la lettura, l'originale resta
 // nella tabella.
-export function displayTerritory(name) {
-  const base = name.split("/")[0].trim().toLowerCase();
+export function displayTerritory(name: string): string {
+  const base = must(name.split("/")[0], `nome del territorio ${name}`).trim().toLowerCase();
   return base
-    .replace(/(^|[\s'-])(\p{L})/gu, (match, before, letter) => before + letter.toUpperCase())
+    .replace(/(^|[\s'-])(\p{L})/gu, (_match: string, before: string, letter: string) => before + letter.toUpperCase())
     .replace(/ D'/g, " d'")
     .replace(/-Alto/, "-Alto");
 }
 
 // Massimo dell'asse arrotondato per eccesso al primo passo leggibile: lasciato a
 // ECharts, un massimo di 20.394 diventa 25.000 e un quinto del grafico resta vuoto.
-export function niceMax(value) {
+export function niceMax(value: number): number | undefined {
   if (!(value > 0)) return undefined;
   const step = Math.pow(10, Math.floor(Math.log10(value)) - 1);
   return Number((Math.ceil(value / step) * step).toPrecision(12));
 }
 
-export function mountRegionsExplorer(root, { accounts, stateSpending = null, inflation = null }, { t, locale }) {
+// ---------------------------------------------------------------------------
+// La scheda interattiva
+// ---------------------------------------------------------------------------
+
+// Gli snapshot della pagina: i Conti Pubblici Territoriali sono obbligatori, gli altri due
+// arrivano solo se la richiesta e' andata a buon fine e valgono null quando mancano.
+export interface RegionsData {
+  readonly accounts: TerritorialAccountsSnapshot;
+  readonly stateSpending?: StateSpendingRegionsSnapshot | null;
+  readonly inflation?: InflationSnapshot | null;
+}
+
+// La lingua della pagina: la funzione di traduzione e il tag di locale per Intl.
+export interface RegionsI18n {
+  readonly t: Translate;
+  readonly locale: string;
+}
+
+// Lo stato della scheda: la domanda aperta e le scelte dei menu.
+interface RegionsState {
+  question: QuestionId;
+  year: number;
+  region: string;
+  show: ShowMode;
+  measure: StateMeasure;
+  stateYear: number | null;
+}
+
+interface RegionsQuestion {
+  readonly id: QuestionId;
+  readonly title: string;
+  readonly hint: string;
+}
+
+interface SelectOption {
+  readonly value: string | number;
+  readonly label: string;
+}
+
+interface ReadoutItem {
+  readonly label: string;
+  readonly value: string;
+  readonly tone?: string | undefined;
+  readonly note?: string | undefined;
+}
+
+interface StateSpendingRow {
+  readonly name: string;
+  readonly official: string;
+  readonly value: number;
+}
+
+export function mountRegionsExplorer(root: Element, { accounts, stateSpending = null, inflation = null }: RegionsData, { t, locale }: RegionsI18n): () => void {
   const years = accounts.years;
-  const state = {
+  const firstYear = must(years[0], "primo anno dei Conti Pubblici Territoriali");
+  const lastYear = must(years.at(-1), "ultimo anno dei Conti Pubblici Territoriali");
+  const state: RegionsState = {
     question: "residuo",
-    year: years.at(-1),
+    year: lastYear,
     region: "03",
     show: "residuo",
     measure: "perCapita",
     stateYear: stateSpending?.years.at(-1) ?? null
   };
-  const byCode = Object.fromEntries(accounts.regions.map(region => [region.code, region]));
-  const compact = () => window.innerWidth < 600;
+  const byCode = new Map(accounts.regions.map(region => [region.code, region]));
+  const compact = (): boolean => window.innerWidth < 600;
   // Etichette dell'asse: il nome ufficiale resta nel selettore, nella tabella e
   // nei riquadri; qui basta che stia nella colonna. Le stesse abbreviazioni valgono
   // per tutti e due i grafici a barre, altrimenti la stessa regione ha due nomi.
-  const shortName = name => {
+  const shortName = (name: string): string => {
     const base = name.replace("Provincia Autonoma di ", compact() ? "Prov. aut. " : "Prov. aut. di ");
     return compact() ? base.replace(/Friuli[ -]Venezia Giulia/, "Friuli V. G.").replace("Trentino-Alto Adige", "Trentino-A. A.") : base;
   };
 
-  const number = (value, decimals = 1, signed = false) =>
+  const number = (value: number, decimals = 1, signed = false): string =>
     new Intl.NumberFormat(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals, signDisplay: signed ? "exceptZero" : "auto" }).format(
       value
     );
   // Intl in italiano non separa le migliaia sotto le cinque cifre ("5000" ma "10.000"):
   // sullo stesso asse i due formati sembrano due unità diverse.
-  const grouped = (value, decimals = 0) =>
+  const grouped = (value: number, decimals = 0): string =>
     new Intl.NumberFormat(locale, { useGrouping: "always", minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(value);
-  const billions = value => value / 1000;
-  const mld = (value, signed = false) => `${number(billions(value), 1, signed)} ${t`mld €`}`;
-  const date = value => new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(new Date(value));
+  const billions = (value: number): number => value / 1000;
+  const mld = (value: number, signed = false): string => `${number(billions(value), 1, signed)} ${t`mld €`}`;
+  const date = (value: string): string => new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(new Date(value));
 
-  const questions = [
+  const questions: readonly RegionsQuestion[] = [
     { id: "residuo", title: t`Chi versa più di quanto riceve?`, hint: t`Residuo fiscale, tutte le regioni` },
-    { id: "tempo", title: t`Com’è cambiato dal ${years[0]}?`, hint: t`Una regione alla volta` },
+    { id: "tempo", title: t`Com’è cambiato dal ${firstYear}?`, hint: t`Una regione alla volta` },
     // Il pulsante ripete la domanda del titolo della scena: la misura la sceglie il
     // lettore dal menu, quindi non può stare nel testo del pulsante.
-    ...(stateSpending ? [{ id: "stato", title: t`Quanto spende lo Stato in ogni regione?`, hint: t`Solo bilancio dello Stato, dati BDAP` }] : [])
+    ...(stateSpending ? [{ id: "stato", title: t`Quanto spende lo Stato in ogni regione?`, hint: t`Solo bilancio dello Stato, dati BDAP` } as const] : [])
   ];
 
   root.innerHTML = `
@@ -121,29 +473,38 @@ export function mountRegionsExplorer(root, { accounts, stateSpending = null, inf
     </article>
     <details class="europe-method regions-method"><summary>${escape(t`Come leggere questi numeri`)}</summary><div data-method></div></details>`;
 
-  const el = selector => root.querySelector(selector);
+  // I nodi scritti qui sopra ci sono sempre; il menu di un controllo, invece, sparisce
+  // quando la domanda cambia, e il fuoco lo cerca solo per rimettercelo.
+  const el = (selector: string): HTMLElement => mustBe(root.querySelector(selector), HTMLElement, selector);
+  const optionalEl = (selector: string): HTMLElement | null => {
+    const node = root.querySelector(selector);
+    return node === null ? null : mustBe(node, HTMLElement, selector);
+  };
   const chartNode = el("[data-chart]");
-  const chart = window.echarts ? window.echarts.init(chartNode, null, { renderer: "svg" }) : null;
+  const library: unknown = window.echarts;
+  const chart: RegionsChartInstance | null = isRegionsEChartsLibrary(library) ? library.init(chartNode, null, { renderer: "svg" }) : null;
   if (!chart) {
     chartNode.hidden = true;
-    el("[data-table-details]").open = true;
+    mustBe(root.querySelector("[data-table-details]"), HTMLDetailsElement, "[data-table-details]").open = true;
   }
 
-  const select = (label, control, options, value) =>
+  const select = (label: string, control: ControlId, options: readonly SelectOption[], value: string | number): string =>
     `<label><span>${escape(label)}</span><select data-control="${control}">${options.map(option => `<option value="${escape(option.value)}"${String(option.value) === String(value) ? " selected" : ""}>${escape(option.label)}</option>`).join("")}</select></label>`;
-  const yearOptions = [...years].reverse().map(year => ({ value: year, label: String(year) }));
-  const regionOptions = [...accounts.regions].sort((a, b) => a.name.localeCompare(b.name, locale)).map(region => ({ value: region.code, label: region.name }));
+  const yearOptions: readonly SelectOption[] = [...years].reverse().map(year => ({ value: year, label: String(year) }));
+  const regionOptions: readonly SelectOption[] = [...accounts.regions]
+    .sort((a, b) => a.name.localeCompare(b.name, locale))
+    .map(region => ({ value: region.code, label: region.name }));
   // Pastiglia di colore accanto alla parola: il testo non indossa mai il colore del
   // dato, una tinta pensata per una linea da 2,5px non regge il contrasto come testo.
-  const key = (color, text) => `<span class="regions-key"><i style="background:${color}"></i>${escape(text)}</span>`;
+  const key = (color: string, text: string): string => `<span class="regions-key"><i style="background:${color}"></i>${escape(text)}</span>`;
 
-  const head = (numberText, title, lead, controls) => {
+  const head = (numberText: string, title: string, lead: string, controls: string): void => {
     el("[data-number]").textContent = numberText;
     el("[data-title]").textContent = title;
     el("[data-lead]").textContent = lead;
     el("[data-controls]").innerHTML = controls;
   };
-  const readout = items => {
+  const readout = (items: readonly ReadoutItem[]): void => {
     el("[data-readout]").innerHTML = items
       .map(
         item =>
@@ -151,40 +512,42 @@ export function mountRegionsExplorer(root, { accounts, stateSpending = null, inf
       )
       .join("");
   };
-  const tone = value => (value > 0 ? "pos" : value < 0 ? "neg" : "");
-  const table = (caption, columns, rows) =>
+  const tone = (value: number): string => (value > 0 ? "pos" : value < 0 ? "neg" : "");
+  const table = (caption: string, columns: readonly string[], rows: readonly (readonly string[])[]): string =>
     `<table class="europe-table"><caption>${escape(caption)}</caption><thead><tr>${columns.map(column => `<th scope="col">${escape(column)}</th>`).join("")}</tr></thead><tbody>${rows.map(cells => `<tr>${cells.map((cell, index) => (index === 0 ? `<th scope="row">${cell}</th>` : `<td>${escape(cell)}</td>`)).join("")}</tr>`).join("")}</tbody></table>`;
 
   const cptBoundary = t`Il residuo è una differenza calcolata dal portale: i Conti Pubblici Territoriali pubblicano entrate e spese di Stato, Regioni, Comuni ed enti di previdenza (settore PA consolidato), non il residuo. Restano fuori le imprese pubbliche. Niente percentuali: il segno cambia da regione a regione.`;
-  const cptSource = `${escape(t`Fonte: Conti Pubblici Territoriali (CPT), Presidenza del Consiglio dei Ministri, Dipartimento per le politiche di coesione. Tavole ${accounts.source.datasets.map(dataset => dataset.code).join(" e ")}, settore PA consolidato, milioni di euro dell’anno, serie dal ${years[0]} al ${years.at(-1)}, acquisite il ${date(accounts.source.retrievedAt)}.`)} <b>${escape(t`Residuo = entrate meno spese: calcolo del portale.`)}</b> <a href="${escape(accounts.source.catalogUrl)}" target="_blank" rel="noreferrer">${escape(t`Catalogo open CPT`)} ↗</a>`;
+  const cptSource = `${escape(t`Fonte: Conti Pubblici Territoriali (CPT), Presidenza del Consiglio dei Ministri, Dipartimento per le politiche di coesione. Tavole ${accounts.source.datasets.map(dataset => dataset.code).join(" e ")}, settore PA consolidato, milioni di euro dell’anno, serie dal ${firstYear} al ${lastYear}, acquisite il ${date(accounts.source.retrievedAt)}.`)} <b>${escape(t`Residuo = entrate meno spese: calcolo del portale.`)}</b> <a href="${escape(accounts.source.catalogUrl)}" target="_blank" rel="noreferrer">${escape(t`Catalogo open CPT`)} ↗</a>`;
 
   // I valori sono in euro dell'anno: su ventiquattro anni l'inflazione è più grande
   // della variazione mostrata, quindi la salita della curva non è tutta residuo.
   // L'indice ISTAT del portale parte dal 2003, la serie CPT dal 2000: la frase copre
   // solo gli anni coperti dall'indice e lo dice.
-  const inflationSentence = () => {
+  const inflationSentence = (): string => {
     const index = inflation?.index;
-    const from = Math.max(Number(inflation?.startYear ?? NaN), years[0]);
-    const to = years.at(-1);
-    if (!index || !index[from] || !index[to]) return t`Miliardi di euro dell’anno, come pubblicati.`;
-    const rise = Math.round((index[to] / index[from] - 1) * 100);
+    const from = Math.max(inflation?.startYear ?? NaN, firstYear);
+    const to = lastYear;
+    const fromIndex = index === undefined ? undefined : index[from];
+    const toIndex = index === undefined ? undefined : index[to];
+    if (!fromIndex || !toIndex) return t`Miliardi di euro dell’anno, come pubblicati.`;
+    const rise = Math.round((toIndex / fromIndex - 1) * 100);
     return t`Miliardi di euro dell’anno, come pubblicati: dal ${from} al ${to} i prezzi sono saliti di circa il ${rise}%, quindi una parte della salita è aumento dei prezzi. Confronto con l’indice ISTAT dei prezzi al consumo, calcolo del portale.`;
   };
 
-  const baseGrid = tall => ({ left: compact() ? 122 : 176, right: compact() ? 50 : 62, top: tall ? 8 : 30, bottom: 30 });
-  const tooltipStyle = { backgroundColor: DARK, borderWidth: 0, textStyle: { color: THEME.white, fontSize: 12 }, confine: true };
+  const baseGrid = (tall: boolean): RegionsGrid => ({ left: compact() ? 122 : 176, right: compact() ? 50 : 62, top: tall ? 8 : 30, bottom: 30 });
+  const tooltipStyle: RegionsTooltipStyle = { backgroundColor: DARK, borderWidth: 0, textStyle: { color: THEME.white, fontSize: 12 }, confine: true };
 
   // L'attacco della pagina è un fatto, non una definizione: appena i dati arrivano
   // sostituiamo il testo di riserva con la risposta per l'anno scelto, come su Europa.
-  function renderLead() {
+  function renderLead(): void {
     const lead = document.querySelector("[data-regions-lead]");
     if (!lead) return;
     const rows = rankByResidual(accounts, state.year);
     if (!rows.length) return;
     const positive = rows.filter(row => row.residual > 0).length,
       total = rows.length;
-    const top = rows[0],
-      bottom = rows.at(-1);
+    const top = must(rows[0], "prima riga della classifica per residuo"),
+      bottom = must(rows.at(-1), "ultima riga della classifica per residuo");
     const count =
       positive === 1
         ? t`Nel ${state.year} un territorio su ${total} ha versato più di quanto ha ricevuto.`
@@ -196,7 +559,7 @@ export function mountRegionsExplorer(root, { accounts, stateSpending = null, inf
     lead.textContent = `${count} ${ends} ${t`La differenza fra quanto un territorio versa e quanto riceve si chiama residuo fiscale: è un calcolo del portale sui Conti Pubblici Territoriali della Presidenza del Consiglio.`}`;
   }
 
-  function renderResidual() {
+  function renderResidual(): void {
     const year = state.year;
     const rows = rankByResidual(accounts, year);
     const ascending = [...rows].reverse();
@@ -211,7 +574,7 @@ export function mountRegionsExplorer(root, { accounts, stateSpending = null, inf
       select(t`Anno`, "year", yearOptions, year)
     );
     el("[data-hint]").innerHTML =
-      `<b>${escape(t`Tocca una regione`)}</b> ${escape(t`per vedere com’è cambiata dal ${years[0]}.`)} ${key(GREEN, t`versa più di quanto riceve`)} ${key(RED, t`riceve più di quanto versa`)}`;
+      `<b>${escape(t`Tocca una regione`)}</b> ${escape(t`per vedere com’è cambiata dal ${firstYear}.`)} ${key(GREEN, t`versa più di quanto riceve`)} ${key(RED, t`riceve più di quanto versa`)}`;
     chartNode.className = "regions-chart tall";
     chartNode.setAttribute("aria-label", t`Residuo fiscale per territorio nel ${year}. I valori sono nella tabella.`);
     chart?.resize();
@@ -222,13 +585,13 @@ export function mountRegionsExplorer(root, { accounts, stateSpending = null, inf
         tooltip: {
           ...tooltipStyle,
           trigger: "item",
-          formatter: params =>
-            `<b>${escape(ascending[params.dataIndex].name)}</b> · ${year}<br>${escape(t`Residuo`)}: ${escape(mld(ascending[params.dataIndex].residual, true))}`
+          formatter: (params: RegionsItemParams) =>
+            `<b>${escape(must(ascending[params.dataIndex], `riga ${params.dataIndex} della classifica`).name)}</b> · ${year}<br>${escape(t`Residuo`)}: ${escape(mld(must(ascending[params.dataIndex], `riga ${params.dataIndex} della classifica`).residual, true))}`
         },
         xAxis: {
           type: "value",
           splitNumber: compact() ? 3 : 6,
-          axisLabel: { color: AXIS, fontSize: 11, hideOverlap: true, formatter: value => number(value, 0, true) },
+          axisLabel: { color: AXIS, fontSize: 11, hideOverlap: true, formatter: (value: number) => number(value, 0, true) },
           splitLine: { lineStyle: { color: GRID } },
           axisLine: { show: false },
           axisTick: { show: false }
@@ -251,7 +614,12 @@ export function mountRegionsExplorer(root, { accounts, stateSpending = null, inf
             data: ascending.map(row => shortName(row.name)),
             axisTick: { show: false },
             axisLine: { show: false },
-            axisLabel: { color: INK, fontSize: compact() ? 10.5 : 12, fontWeight: 700, formatter: (value, index) => number(values[index], 1, true) }
+            axisLabel: {
+              color: INK,
+              fontSize: compact() ? 10.5 : 12,
+              fontWeight: 700,
+              formatter: (_value: string, index: number) => number(seriesValue(values, index), 1, true)
+            }
           }
         ],
         series: [
@@ -276,8 +644,8 @@ export function mountRegionsExplorer(root, { accounts, stateSpending = null, inf
       },
       true
     );
-    const top = rows[0],
-      bottom = rows.at(-1);
+    const top = must(rows[0], "prima riga della classifica per residuo"),
+      bottom = must(rows.at(-1), "ultima riga della classifica per residuo");
     readout([
       // La fonte pubblica ventuno voci: diciannove regioni più Trento e Bolzano. Le
       // regioni italiane sono venti, quindi la tessera dice "territori", non "regioni".
@@ -298,18 +666,18 @@ export function mountRegionsExplorer(root, { accounts, stateSpending = null, inf
     el("[data-source]").innerHTML = cptSource;
   }
 
-  function renderHistory() {
-    const region = byCode[state.region];
+  function renderHistory(): void {
+    const region = must(byCode.get(state.region), `territorio ${state.region}`);
     const year = state.year;
     const index = years.indexOf(year);
     const last = years.length - 1;
     const residuals = years.map((_, k) => Number(billions(residual(region, k)).toFixed(2)));
-    const revenue = years.map((_, k) => Number(billions(region.revenue.total[k]).toFixed(2)));
-    const spending = years.map((_, k) => Number(billions(region.spending.total[k]).toFixed(2)));
+    const revenue = years.map((_, k) => Number(billions(must(region.revenue.total[k], `entrate di ${region.code} all'indice ${k}`)).toFixed(2)));
+    const spending = years.map((_, k) => Number(billions(must(region.spending.total[k], `spese di ${region.code} all'indice ${k}`)).toFixed(2)));
     const flows = state.show === "flussi";
     head(
       t`Domanda 2 di ${questions.length} · Conti Pubblici Territoriali`,
-      t`${region.name}: com’è cambiato dal ${years[0]}?`,
+      t`${region.name}: com’è cambiato dal ${firstYear}?`,
       `${t`Scegli l’anno dal menu Anno o toccalo sul grafico: i riquadri seguono.`} ${inflationSentence()}`,
       `<button type="button" class="regions-back" data-back>← ${escape(t`Tutte le regioni`)}</button>` +
         select(t`Regione`, "region", regionOptions, region.code) +
@@ -333,14 +701,14 @@ export function mountRegionsExplorer(root, { accounts, stateSpending = null, inf
     chartNode.setAttribute(
       "aria-label",
       flows
-        ? t`${region.name}: entrate e spese pubbliche dal ${years[0]} al ${years.at(-1)}. I valori sono nella tabella.`
-        : t`${region.name}: residuo fiscale dal ${years[0]} al ${years.at(-1)}. I valori sono nella tabella.`
+        ? t`${region.name}: entrate e spese pubbliche dal ${firstYear} al ${lastYear}. I valori sono nella tabella.`
+        : t`${region.name}: residuo fiscale dal ${firstYear} al ${lastYear}. I valori sono nella tabella.`
     );
     // L'etichetta del punto attivo non deve mai finire sul segmento che entra nel punto:
     // sull'ultimo anno non c'è segmento a destra, prima si guarda l'anno precedente.
-    const activeLabel = (data, formatter) => ({
+    const activeLabel = (data: readonly number[], formatter: string): RegionsLabel => ({
       show: true,
-      position: index === last ? "right" : index > 0 && data[index - 1] > data[index] ? "bottom" : "top",
+      position: index === last ? "right" : index > 0 && seriesValue(data, index - 1) > seriesValue(data, index) ? "bottom" : "top",
       distance: 8,
       color: INK,
       fontWeight: 800,
@@ -351,19 +719,25 @@ export function mountRegionsExplorer(root, { accounts, stateSpending = null, inf
       textBorderColor: SURFACE,
       textBorderWidth: 3
     });
-    const marker = (data, color, above) => ({
+    const marker = (data: readonly number[], color: string, above: boolean): RegionsMarkPoint => ({
       data: [
         {
-          coord: [index, data[index]],
+          coord: [index, seriesValue(data, index)],
           symbol: "circle",
           symbolSize: 12,
           itemStyle: { color, borderColor: SURFACE, borderWidth: 2 },
-          label: { ...activeLabel(data, number(data[index], 1)), position: above ? "top" : "bottom" }
+          label: { ...activeLabel(data, number(seriesValue(data, index), 1)), position: above ? "top" : "bottom" }
         }
       ]
     });
-    const zeroLine = { silent: true, symbol: "none", label: { show: false }, lineStyle: { color: INK, width: 1, type: "solid" }, data: [{ yAxis: 0 }] };
-    const series = flows
+    const zeroLine: RegionsMarkLine = {
+      silent: true,
+      symbol: "none",
+      label: { show: false },
+      lineStyle: { color: INK, width: 1, type: "solid" },
+      data: [{ yAxis: 0 }]
+    };
+    const series: readonly RegionsSeries[] = flows
       ? // Niente endLabel: ECharts non gestisce le collisioni fra etichette di fine linea di
         // serie diverse e per quattro regioni (Piemonte, Bolzano, Marche, Umbria) le due
         // finivano una dentro l'altra. Il numero sta sull'anno scelto, come nella vista Residuo.
@@ -378,7 +752,7 @@ export function mountRegionsExplorer(root, { accounts, stateSpending = null, inf
             lineStyle: { color: GREEN, width: 2.5 },
             itemStyle: { color: GREEN },
             emphasis: { focus: "none" },
-            markPoint: marker(revenue, GREEN, revenue[index] >= spending[index])
+            markPoint: marker(revenue, GREEN, seriesValue(revenue, index) >= seriesValue(spending, index))
           },
           {
             name: t`Spese`,
@@ -390,7 +764,7 @@ export function mountRegionsExplorer(root, { accounts, stateSpending = null, inf
             lineStyle: { color: TEAL, width: 2.5 },
             itemStyle: { color: TEAL },
             emphasis: { focus: "none" },
-            markPoint: marker(spending, TEAL, spending[index] > revenue[index])
+            markPoint: marker(spending, TEAL, seriesValue(spending, index) > seriesValue(revenue, index))
           }
         ]
       : // Verde sopra lo zero, rosso sotto: la domanda 1 insegna quel codice colore una
@@ -413,11 +787,14 @@ export function mountRegionsExplorer(root, { accounts, stateSpending = null, inf
             markPoint: {
               data: [
                 {
-                  coord: [index, residuals[index]],
+                  coord: [index, seriesValue(residuals, index)],
                   symbol: "circle",
                   symbolSize: 12,
                   itemStyle: { color: INK, borderColor: SURFACE, borderWidth: 2 },
-                  label: activeLabel(residuals, compact() ? number(residuals[index], 1, true) : `${number(residuals[index], 1, true)} ${t`mld`}`)
+                  label: activeLabel(
+                    residuals,
+                    compact() ? number(seriesValue(residuals, index), 1, true) : `${number(seriesValue(residuals, index), 1, true)} ${t`mld`}`
+                  )
                 }
               ]
             },
@@ -457,9 +834,9 @@ export function mountRegionsExplorer(root, { accounts, stateSpending = null, inf
           ...tooltipStyle,
           trigger: "axis",
           axisPointer: { type: "line", lineStyle: { color: INK, width: 1 } },
-          formatter: params => {
-            const k = params[0].dataIndex;
-            return `<b>${escape(region.name)}</b> · ${years[k]}<br>${escape(t`Entrate`)} ${escape(number(revenue[k]))} ${escape(t`mld €`)} · ${escape(t`Spese`)} ${escape(number(spending[k]))} ${escape(t`mld €`)}<br>${escape(t`Residuo`)} ${escape(number(residuals[k], 1, true))} ${escape(t`mld €`)}`;
+          formatter: (params: readonly RegionsAxisParams[]) => {
+            const k = must(params[0], "primo elemento del tooltip").dataIndex;
+            return `<b>${escape(region.name)}</b> · ${years[k]}<br>${escape(t`Entrate`)} ${escape(number(seriesValue(revenue, k)))} ${escape(t`mld €`)} · ${escape(t`Spese`)} ${escape(number(seriesValue(spending, k)))} ${escape(t`mld €`)}<br>${escape(t`Residuo`)} ${escape(number(seriesValue(residuals, k), 1, true))} ${escape(t`mld €`)}`;
           }
         },
         // L'ultimo anno è l'informazione più cercata di una serie storica ed era l'unica che
@@ -471,7 +848,7 @@ export function mountRegionsExplorer(root, { accounts, stateSpending = null, inf
           axisLabel: {
             color: AXIS,
             fontSize: 11,
-            interval: index => {
+            interval: (index: number) => {
               const step = compact() ? 6 : 3;
               return index === last || (index % step === 0 && last - index >= step / 2);
             }
@@ -486,7 +863,7 @@ export function mountRegionsExplorer(root, { accounts, stateSpending = null, inf
           nameLocation: "end",
           nameGap: 8,
           nameTextStyle: { color: AXIS, fontSize: 10, align: "left" },
-          axisLabel: { color: AXIS, fontSize: 11, formatter: value => number(value, 0) },
+          axisLabel: { color: AXIS, fontSize: 11, formatter: (value: number) => number(value, 0) },
           splitLine: { lineStyle: { color: GRID } },
           axisLine: { show: false }
         },
@@ -496,8 +873,16 @@ export function mountRegionsExplorer(root, { accounts, stateSpending = null, inf
     );
     const value = residual(region, index);
     readout([
-      { label: t`Entrate pubbliche nella regione`, value: mld(region.revenue.total[index]), note: t`${year}, settore PA consolidato` },
-      { label: t`Spese pubbliche nella regione`, value: mld(region.spending.total[index]), note: t`${year}, settore PA consolidato` },
+      {
+        label: t`Entrate pubbliche nella regione`,
+        value: mld(must(region.revenue.total[index], `entrate di ${region.code} all'indice ${index}`)),
+        note: t`${year}, settore PA consolidato`
+      },
+      {
+        label: t`Spese pubbliche nella regione`,
+        value: mld(must(region.spending.total[index], `spese di ${region.code} all'indice ${index}`)),
+        note: t`${year}, settore PA consolidato`
+      },
       {
         label: t`Residuo fiscale (calcolo del portale)`,
         value: mld(value, true),
@@ -510,26 +895,36 @@ export function mountRegionsExplorer(root, { accounts, stateSpending = null, inf
       [t`Anno`, t`Entrate`, t`Spese`, t`Residuo (calcolo del portale)`],
       [...years].reverse().map(item => {
         const k = years.indexOf(item);
-        return [String(item), mld(region.revenue.total[k]), mld(region.spending.total[k]), mld(residual(region, k), true)];
+        return [
+          String(item),
+          mld(must(region.revenue.total[k], `entrate di ${region.code} all'indice ${k}`)),
+          mld(must(region.spending.total[k], `spese di ${region.code} all'indice ${k}`)),
+          mld(residual(region, k), true)
+        ];
       })
     );
     el("[data-boundary]").textContent = cptBoundary;
     el("[data-source]").innerHTML = cptSource;
   }
 
-  function renderStateSpending() {
-    const snapshot = stateSpending;
-    const year = state.stateYear;
+  function renderStateSpending(): void {
+    const snapshot = must(stateSpending, "snapshot della spesa statale regionalizzata");
+    const year = must(state.stateYear, "anno della spesa statale regionalizzata");
     const measure = state.measure;
     const unit = { perCapita: t`€ per abitante`, total: t`mld €`, gdpShare: t`% del PIL regionale` }[measure];
-    const convert = value => (measure === "total" ? billions(value) : value);
-    const format = value => (measure === "perCapita" ? grouped(value, 0) : number(value, 1));
-    const rows = snapshot.territories
-      .filter(territory => territory.kind === "region" && Number.isFinite(territory.values[measure]?.[year]))
-      .map(territory => ({ name: displayTerritory(territory.name), official: territory.name, value: convert(territory.values[measure][year]) }))
+    const convert = (value: number): number => (measure === "total" ? billions(value) : value);
+    const format = (value: number): string => (measure === "perCapita" ? grouped(value, 0) : number(value, 1));
+    const rows: StateSpendingRow[] = snapshot.territories
+      .flatMap(territory => {
+        if (territory.kind !== "region") return [];
+        const published = territory.values[measure][year];
+        if (published === undefined || !Number.isFinite(published)) return [];
+        return [{ name: displayTerritory(territory.name), official: territory.name, value: convert(published) }];
+      })
       .sort((a, b) => b.value - a.value || a.name.localeCompare(b.name, locale));
     const italy = snapshot.territories.find(territory => territory.kind === "country");
-    const italyValue = Number.isFinite(italy?.values[measure]?.[year]) ? convert(italy.values[measure][year]) : null;
+    const italyPublished = italy === undefined ? undefined : italy.values[measure][year];
+    const italyValue = italyPublished !== undefined && Number.isFinite(italyPublished) ? convert(italyPublished) : null;
     const dataset = snapshot.source.datasets.find(item => item.year === year);
     const ascending = [...rows].reverse();
     head(
@@ -565,7 +960,9 @@ export function mountRegionsExplorer(root, { accounts, stateSpending = null, inf
           : `${warning} ${escape(t`La linea grigia tratteggiata segna il valore Italia.`)}`;
     chartNode.className = "regions-chart tall";
     chartNode.setAttribute("aria-label", t`Spesa dello Stato per regione nel ${year}, ${unit}. I valori sono nella tabella.`);
-    const axisMax = niceMax(Math.max(rows[0].value, italyValue ?? 0));
+    const highest = must(rows[0], "regione con il valore più alto"),
+      lowest = must(rows.at(-1), "regione con il valore più basso");
+    const axisMax = niceMax(Math.max(highest.value, italyValue ?? 0));
     chart?.resize();
     chart?.setOption(
       {
@@ -574,7 +971,8 @@ export function mountRegionsExplorer(root, { accounts, stateSpending = null, inf
         tooltip: {
           ...tooltipStyle,
           trigger: "item",
-          formatter: params => `<b>${escape(ascending[params.dataIndex].name)}</b> · ${year}<br>${escape(format(params.value))} ${escape(unit)}`
+          formatter: (params: RegionsItemParams) =>
+            `<b>${escape(must(ascending[params.dataIndex], `riga ${params.dataIndex} della classifica`).name)}</b> · ${year}<br>${escape(format(params.value))} ${escape(unit)}`
         },
         // Massimo esplicito: con l'arrotondamento automatico l'asse arrivava a 25.000 con un
         // massimo di 20.394 e un quinto della zona di disegno restava vuoto.
@@ -583,7 +981,12 @@ export function mountRegionsExplorer(root, { accounts, stateSpending = null, inf
           min: 0,
           max: axisMax,
           splitNumber: compact() ? 3 : 5,
-          axisLabel: { color: AXIS, fontSize: 11, hideOverlap: true, formatter: value => (measure === "perCapita" ? grouped(value, 0) : format(value)) },
+          axisLabel: {
+            color: AXIS,
+            fontSize: 11,
+            hideOverlap: true,
+            formatter: (value: number) => (measure === "perCapita" ? grouped(value, 0) : format(value))
+          },
           splitLine: { lineStyle: { color: GRID } },
           axisLine: { show: false },
           axisTick: { show: false }
@@ -604,7 +1007,12 @@ export function mountRegionsExplorer(root, { accounts, stateSpending = null, inf
             data: ascending.map(row => shortName(row.name)),
             axisTick: { show: false },
             axisLine: { show: false },
-            axisLabel: { color: INK, fontSize: compact() ? 10.5 : 12, fontWeight: 700, formatter: (value, index) => format(ascending[index].value) }
+            axisLabel: {
+              color: INK,
+              fontSize: compact() ? 10.5 : 12,
+              fontWeight: 700,
+              formatter: (_value: string, index: number) => format(must(ascending[index], `riga ${index} della classifica`).value)
+            }
           }
         ],
         series: [
@@ -644,8 +1052,8 @@ export function mountRegionsExplorer(root, { accounts, stateSpending = null, inf
     );
     readout([
       { label: t`Italia`, value: italyValue === null ? t`Non disponibile` : `${format(italyValue)} ${unit}`, note: t`${year}, bilancio dello Stato` },
-      { label: t`Valore più alto`, value: `${format(rows[0].value)} ${unit}`, note: rows[0].name },
-      { label: t`Valore più basso`, value: `${format(rows.at(-1).value)} ${unit}`, note: rows.at(-1).name }
+      { label: t`Valore più alto`, value: `${format(highest.value)} ${unit}`, note: highest.name },
+      { label: t`Valore più basso`, value: `${format(lowest.value)} ${unit}`, note: lowest.name }
     ]);
     el("[data-table]").innerHTML = table(
       t`Spesa dello Stato per regione nel ${year}, ${unit}`,
@@ -658,7 +1066,7 @@ export function mountRegionsExplorer(root, { accounts, stateSpending = null, inf
       `${escape(t`Fonte: BDAP (MEF), Spesa Statale Regionalizzata, tavola “Territorio destinatario finale della spesa consolidata”, anno ${year}.`)} ${dataset?.observedAt ? escape(t`Dati osservati dalla fonte al ${date(dataset.observedAt)}.`) : ""} ${dataset ? `<a href="${escape(dataset.url)}" target="_blank" rel="noreferrer">${escape(t`Tavola BDAP`)} ↗</a>` : ""}`;
   }
 
-  function renderMethod() {
+  function renderMethod(): void {
     el("[data-method]").innerHTML = `
       <p><b>${escape(t`Che cosa c’è dentro.`)}</b> ${escape(t`Entrate e spese di Stato, Regioni, Province, Comuni ed enti di previdenza: i Conti Pubblici Territoriali lo chiamano “settore Pubblica Amministrazione consolidato”. Restano fuori le imprese pubbliche (per esempio Ferrovie o Poste), che i CPT contano in un insieme più largo, il “settore pubblico allargato”, non usato qui.`)}</p>
       <p><b>${escape(t`Il residuo lo calcoliamo noi.`)}</b> ${escape(t`I CPT pubblicano le entrate e le spese di ogni regione; la sottrazione è del portale ed è etichettata come tale. Dice dove i soldi pubblici entrano e dove escono in un anno, non chi “mantiene” chi.`)}</p>
@@ -668,8 +1076,11 @@ export function mountRegionsExplorer(root, { accounts, stateSpending = null, inf
       <p>${escape(t`Dati acquisiti il ${date(accounts.source.retrievedAt)}.`)} ${escape(t`Licenza ${accounts.source.license.name}: riutilizzo libero citando la fonte.`)} <a href="${escape(accounts.source.license.termsUrl)}" target="_blank" rel="noreferrer">${escape(t`Note legali della fonte`)} ↗</a></p>`;
   }
 
-  function render() {
-    root.querySelectorAll("[data-question]").forEach(button => button.setAttribute("aria-selected", String(button.dataset.question === state.question)));
+  function render(): void {
+    root.querySelectorAll("[data-question]").forEach(node => {
+      const button = mustBe(node, HTMLElement, "[data-question]");
+      button.setAttribute("aria-selected", String(button.dataset["question"] === state.question));
+    });
     el("#regions-panel").setAttribute("aria-labelledby", `regions-tab-${state.question}`);
     renderLead();
     if (state.question === "tempo") renderHistory();
@@ -677,58 +1088,88 @@ export function mountRegionsExplorer(root, { accounts, stateSpending = null, inf
     else renderResidual();
   }
 
+  // Il nome del menu arriva dal data-control scritto da select(): ogni voce dell'insieme
+  // chiuso ha il proprio campo dello stato, e un nome fuori elenco non tocca nulla.
+  function applyControl(control: string, value: string): void {
+    const id = CONTROL_IDS.find(item => item === control);
+    if (id === undefined) return;
+    switch (id) {
+      case "year":
+        state.year = Number(value);
+        return;
+      case "stateYear":
+        state.stateYear = Number(value);
+        return;
+      case "region":
+        state.region = value;
+        return;
+      case "show":
+        state.show = toShowMode(value);
+        return;
+      case "measure":
+        state.measure = toStateMeasure(value);
+        return;
+      default:
+        return assertNever(id, "applyControl");
+    }
+  }
+
   el("[data-deck]").addEventListener("click", event => {
-    const button = event.target.closest("[data-question]");
+    const button = mustBe(event.target, Element, "bersaglio del clic sul mazzo delle domande").closest("[data-question]");
     if (!button) return;
-    state.question = button.dataset.question;
+    state.question = toQuestionId(mustBe(button, HTMLElement, "[data-question]").dataset["question"]);
     render();
   });
   el("[data-controls]").addEventListener("change", event => {
-    const control = event.target.dataset.control;
+    const target = mustBe(event.target, HTMLElement, "controllo della scheda regioni");
+    const control = target.dataset["control"];
     if (!control) return;
-    state[control] = ["year", "stateYear"].includes(control) ? Number(event.target.value) : event.target.value;
+    applyControl(control, mustBe(target, HTMLSelectElement, `menu ${control}`).value);
     render();
-    el(`[data-control="${control}"]`)?.focus();
+    optionalEl(`[data-control="${control}"]`)?.focus();
   });
   el("[data-controls]").addEventListener("click", event => {
-    if (!event.target.closest("[data-back]")) return;
+    if (!mustBe(event.target, Element, "bersaglio del clic sui controlli").closest("[data-back]")) return;
     state.question = "residuo";
     render();
     el('[data-question="residuo"]').focus();
   });
 
-  function openRegion(region) {
+  function openRegion(region: TerritorialRegion | undefined): void {
     if (!region || state.question !== "residuo") return;
     state.region = region.code;
     state.question = "tempo";
     render();
-    root.querySelector(".regions-playground").scrollIntoView({ block: "start", behavior: "smooth" });
+    el(".regions-playground").scrollIntoView({ block: "start", behavior: "smooth" });
   }
-  // Il nome sull'asse sta fuori dalla griglia, quindi lo raccoglie l'evento di ECharts.
-  chart?.on("click", params => {
-    if (params.componentType !== "yAxis") return;
-    openRegion(accounts.regions.find(item => shortName(item.name) === params.value));
-  });
-  // Dentro la griglia basta toccare un punto qualsiasi della riga (domanda 1) o della
-  // colonna dell'anno (domanda 2): con barre da 1-3px e anni larghi 12px il bersaglio
-  // esatto non è centrabile col dito. Fuori dalla griglia non succede niente, altrimenti
-  // toccare la legenda della vista flussi cambierebbe l'anno.
-  chart?.getZr().on("click", event => {
-    const point = [event.offsetX, event.offsetY];
-    if (!chart.containPixel({ gridIndex: 0 }, point)) return;
-    const coords = chart.convertFromPixel({ seriesIndex: 0 }, point);
-    if (!coords) return;
-    if (state.question === "residuo") {
-      const ascending = [...rankByResidual(accounts, state.year)].reverse();
-      openRegion(byCode[ascending[Math.round(coords[1])]?.code]);
-      return;
-    }
-    if (state.question !== "tempo") return;
-    const index = Math.round(coords[0]);
-    if (index < 0 || index >= years.length || years[index] === state.year) return;
-    state.year = years[index];
-    render();
-  });
+  if (chart) {
+    // Il nome sull'asse sta fuori dalla griglia, quindi lo raccoglie l'evento di ECharts.
+    chart.on("click", params => {
+      if (params.componentType !== "yAxis") return;
+      openRegion(accounts.regions.find(item => shortName(item.name) === params.value));
+    });
+    // Dentro la griglia basta toccare un punto qualsiasi della riga (domanda 1) o della
+    // colonna dell'anno (domanda 2): con barre da 1-3px e anni larghi 12px il bersaglio
+    // esatto non è centrabile col dito. Fuori dalla griglia non succede niente, altrimenti
+    // toccare la legenda della vista flussi cambierebbe l'anno.
+    chart.getZr().on("click", event => {
+      const point: readonly [number, number] = [event.offsetX, event.offsetY];
+      if (!chart.containPixel({ gridIndex: 0 }, point)) return;
+      const coords = chart.convertFromPixel({ seriesIndex: 0 }, point);
+      if (!coords) return;
+      if (state.question === "residuo") {
+        const ascending = [...rankByResidual(accounts, state.year)].reverse();
+        const row = ascending[Math.round(coords[1])];
+        openRegion(row === undefined ? undefined : byCode.get(row.code));
+        return;
+      }
+      if (state.question !== "tempo") return;
+      const index = Math.round(coords[0]);
+      if (index < 0 || index >= years.length || years[index] === state.year) return;
+      state.year = must(years[index], `anno all'indice ${index}`);
+      render();
+    });
+  }
   const resize = new ResizeObserver(() => {
     chart?.resize();
   });

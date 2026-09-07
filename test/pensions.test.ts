@@ -1,10 +1,37 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 import { parseEurostatCsv } from "../scripts/sync-households.ts";
-import { SOURCE_DATASETS, mergeYearRows, buildCohorts, buildSnapshot } from "../scripts/sync-pensions.ts";
+import {
+  SOURCE_DATASETS,
+  mergeYearRows,
+  buildCohorts,
+  buildSnapshot,
+  type EurostatObservation,
+  type PensionSeriesByMeasure
+} from "../scripts/sync-pensions.ts";
+import { isPensionsSnapshot, type PensionsSnapshot, type PensionReceiptsRow, type PensionExpenditureRow } from "../src/site/types.ts";
+import { SnapshotShapeError } from "../scripts/errors.ts";
+import { must } from "../src/site/errors.ts";
 
-function closeEnough(left, right) {
+// Lo snapshot su disco ha colonne (entrate, spesa) che possono mancare per un anno:
+// mergeYearRows aggiunge una colonna solo quando la serie Eurostat ha quell'anno. Il tipo
+// condiviso in src/site/types.ts le dichiara sempre presenti (il sito, una volta caricato lo
+// snapshot, non deve mostrare un buco silenzioso); qui, per verificare la ricostruzione,
+// servono facoltative com'è la realtà dei dati — vedi missingSharedTypes nel report.
+type PartialReceiptsRow = Omit<PensionReceiptsRow, "total" | "contributions" | "generalGovernment" | "other"> & {
+  readonly total?: number;
+  readonly contributions?: number;
+  readonly generalGovernment?: number;
+  readonly other?: number;
+};
+
+type PartialExpenditureRow = Omit<PensionExpenditureRow, "total"> & {
+  readonly total?: number;
+};
+
+function closeEnough(left: number, right: number): boolean {
   // Eurostat pubblica i valori arrotondati al milione di euro (MIO_EUR): dopo la
   // conversione in euro, la somma delle componenti può discostarsi dal totale per
   // arrotondamento di origine, non per un errore di ricostruzione.
@@ -18,7 +45,7 @@ const SAMPLE_CSV = [
   "ESTAT:SPR_EXP_PENS(1.0),30/07/26 23:00:00,A,TOTAL,TOTAL,MIO_EUR,IT,2023,,,"
 ].join("\n");
 
-test("parseEurostatCsv (condivisa con households) legge le serie ESSPROS", () => {
+void test("parseEurostatCsv (condivisa con households) legge le serie ESSPROS", () => {
   const rows = parseEurostatCsv(SAMPLE_CSV);
   assert.deepEqual(rows, [
     { year: 2021, value: 298337, flag: "p" },
@@ -26,7 +53,7 @@ test("parseEurostatCsv (condivisa con households) legge le serie ESSPROS", () =>
   ]);
 });
 
-test("mergeYearRows unisce colonne per anno senza inventare zeri per gli anni mancanti", () => {
+void test("mergeYearRows unisce colonne per anno senza inventare zeri per gli anni mancanti", () => {
   const merged = mergeYearRows({
     total: { 2021: 592421, 2022: 605113 },
     contributions: { 2022: 298241 }
@@ -37,8 +64,8 @@ test("mergeYearRows unisce colonne per anno senza inventare zeri per gli anni ma
   ]);
 });
 
-test("buildCohorts usa la popolazione osservata fino all'ultimo anno rilevato e la previsione da lì in poi", () => {
-  const cohorts = buildCohorts({
+void test("buildCohorts usa la popolazione osservata fino all'ultimo anno rilevato e la previsione da lì in poi", () => {
+  const seriesByMeasure: PensionSeriesByMeasure = {
     population65: [
       { year: 2024, value: 765585, flag: null },
       { year: 2025, value: 800944, flag: null }
@@ -63,7 +90,8 @@ test("buildCohorts usa la popolazione osservata fino all'ultimo anno rilevato e 
       { year: 2025, value: 748600, flag: null },
       { year: 2026, value: 755557, flag: null }
     ]
-  });
+  };
+  const cohorts = buildCohorts(seriesByMeasure);
   assert.deepEqual(cohorts, [
     { year: 2024, projected: false, age65: 765585, age66: 754012, age67: 734510 },
     { year: 2025, projected: false, age65: 800944, age66: 760740, age67: 748090 },
@@ -71,9 +99,9 @@ test("buildCohorts usa la popolazione osservata fino all'ultimo anno rilevato e 
   ]);
 });
 
-test("buildSnapshot copre il periodo dichiarato e cita Eurostat, non BDAP", () => {
-  const seriesByMeasure = Object.fromEntries(
-    SOURCE_DATASETS.map(item => [
+void test("buildSnapshot copre il periodo dichiarato e cita Eurostat, non BDAP", () => {
+  const seriesByMeasure: PensionSeriesByMeasure = Object.fromEntries(
+    SOURCE_DATASETS.map((item): readonly [string, readonly EurostatObservation[]] => [
       item.id,
       [
         { year: 2022, value: 100, flag: null },
@@ -91,8 +119,15 @@ test("buildSnapshot copre il periodo dichiarato e cita Eurostat, non BDAP", () =
   }
 });
 
-test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP", async () => {
-  const data = JSON.parse(await readFile(new URL("../public/data/pensions.json", import.meta.url), "utf8"));
+async function readPensionsSnapshot(): Promise<PensionsSnapshot> {
+  const path = fileURLToPath(new URL("../public/data/pensions.json", import.meta.url));
+  const parsed: unknown = JSON.parse(await readFile(path, "utf8"));
+  if (!isPensionsSnapshot(parsed)) throw new SnapshotShapeError(path, "Snapshot pensions.json non nella forma attesa");
+  return parsed;
+}
+
+void test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP", async () => {
+  const data = await readPensionsSnapshot();
   assert.match(new URL(data.source.url).hostname, /(^|\.)ec\.europa\.eu$/);
   assert.ok(data.source.note.toLowerCase().includes("non proviene da bdap"));
   for (const dataset of data.source.datasets) {
@@ -108,11 +143,12 @@ test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP", as
     );
     assert.equal(new Set(years).size, years.length);
   }
-  assert.equal(data.expenditure[0].year >= data.coverage.startYear, true);
+  assert.equal(must(data.expenditure[0], "data.expenditure[0]").year >= data.coverage.startYear, true);
   assert.ok(data.expenditure.length >= 10);
   assert.ok(data.cohorts.length >= 10);
 
-  for (const row of data.receipts) {
+  const receiptRows: readonly PartialReceiptsRow[] = data.receipts;
+  for (const row of receiptRows) {
     if (row.total == null || row.contributions == null || row.generalGovernment == null || row.other == null) continue;
     assert.ok(
       closeEnough(row.total, row.contributions + row.generalGovernment + row.other),
@@ -120,7 +156,8 @@ test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP", as
     );
   }
 
-  for (const row of data.expenditure) {
+  const expenditureRows: readonly PartialExpenditureRow[] = data.expenditure;
+  for (const row of expenditureRows) {
     if (row.total == null) continue;
     assert.ok(row.total > 100_000_000_000 && row.total < 1_000_000_000_000, `Spesa pensionistica fuori scala nel ${row.year}: ${row.total}`);
   }
@@ -135,7 +172,7 @@ test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP", as
   );
 });
 
-test("la pagina delle pensioni espone il mazzo di domande e il pannello interattivo", async () => {
+void test("la pagina delle pensioni espone il mazzo di domande e il pannello interattivo", async () => {
   const html = await readFile(new URL("../public/pensioni.html", import.meta.url), "utf8");
   assert.match(html, /id="pensioni"/);
   assert.match(html, /id="value-mode-switch"/);
@@ -149,15 +186,16 @@ test("la pagina delle pensioni espone il mazzo di domande e il pannello interatt
 
 // Come per il debito: gli asset restano locali, ma la citazione deve poter puntare alla fonte
 // reale. Questa pagina è costruita quasi tutta su Eurostat, non su BDAP.
-test("il client non carica asset da servizi esterni sulla pagina delle pensioni", async () => {
+void test("il client non carica asset da servizi esterni sulla pagina delle pensioni", async () => {
   const html = await readFile(new URL("../public/pensioni.html", import.meta.url), "utf8");
-  const loaded = [...html.matchAll(/<(?:link|script|img|iframe)[^>]*?(?:src|href)="([^"]+)"/g)].map(match => match[1]);
+  const loaded = [...html.matchAll(/<(?:link|script|img|iframe)\b[^>]*?\b(?:src|href)="([^"]+)"/g)].map(match => must(match[1], "gruppo src/href"));
   for (const value of loaded) {
-    assert.ok(value.startsWith("/") || value.startsWith("data:"), `asset non locale: ${value}`);
+    const local = value.startsWith("/") || value.startsWith("data:") || value.startsWith("https://www.comesiamomessi.it/");
+    assert.ok(local, `asset non locale: ${value}`);
   }
 });
 
-test("la pagina delle pensioni cita Eurostat, non solo BDAP", async () => {
+void test("la pagina delle pensioni cita Eurostat, non solo BDAP", async () => {
   const html = await readFile(new URL("../public/pensioni.html", import.meta.url), "utf8");
   const externalUrls = (html.match(/https:\/\/[^\s"']+/g) ?? []).map(value => new URL(value).hostname);
   for (const hostname of externalUrls) {

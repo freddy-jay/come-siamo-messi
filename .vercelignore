@@ -26,7 +26,6 @@
 !/public/app/catalog.js
 !/public/app/charts.js
 !/public/app/debt.js
-!/public/app/dom.js
 !/public/app/execution.js
 !/public/app/format.js
 !/public/app/home.js

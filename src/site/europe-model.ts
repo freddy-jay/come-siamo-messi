@@ -1,5 +1,42 @@
-// Pure model shared by the static client and pipeline tests. Missing is never zero.
-export const COUNTRIES = [
+// Modello puro, condiviso dal client statico e dai test della pipeline: qui non c'e' DOM.
+// Un dato che manca resta mancante, non diventa mai uno zero.
+import type { EuropeMetric, EuropeObservation, EuropeSnapshot, EuropeUnit } from "./types.ts";
+
+// L'unita' scelta dal lettore, che non e' quella pubblicata da Eurostat: "gdp" legge PC_GDP,
+// "spending" legge PC_TOT e "perCapita" e' un calcolo del portale (milioni di euro divisi per
+// la popolazione). Le unita' dello snapshot stanno in EuropeUnit, dentro types.ts.
+export type EuropeDisplayUnit = "perCapita" | "gdp" | "spending";
+
+// Una riga della classifica: qui il valore c'e' per forza, i paesi senza dato finiscono in
+// `missing`.
+export interface EuropeRankedRow {
+  readonly geo: string;
+  readonly value: number;
+  readonly flag: string;
+  readonly rank: number;
+  readonly tied: boolean;
+}
+
+export interface EuropeRanking {
+  readonly rows: readonly EuropeRankedRow[];
+  readonly missing: readonly string[];
+}
+
+// Una riga prima della classifica: il valore puo' mancare.
+interface EuropeCountryRow {
+  readonly geo: string;
+  readonly value: number | null;
+  readonly flag: string;
+}
+
+// La stessa riga dopo il filtro, con il valore garantito.
+interface EuropeValuedRow {
+  readonly geo: string;
+  readonly value: number;
+  readonly flag: string;
+}
+
+export const COUNTRIES: readonly string[] = [
   "AT",
   "BE",
   "BG",
@@ -27,51 +64,62 @@ export const COUNTRIES = [
   "SI",
   "ES",
   "SE"
-];
-export const AGGREGATES = ["EU27_2020", "EA21"];
-export const FUNCTIONS = ["TOTAL", ...Array.from({ length: 10 }, (_, i) => `GF${String(i + 1).padStart(2, "0")}`)];
-const missing = () => ({ value: null, flag: "" });
-const cell = (snapshot, metric, unit, geo, year) => snapshot.series?.[metric]?.[unit]?.[geo]?.[year] ?? missing();
-export function observation(snapshot, metric, unit, geo, year) {
+] as const;
+export const AGGREGATES: readonly string[] = ["EU27_2020", "EA21"] as const;
+// Le funzioni di spesa COFOG, scritte per esteso invece che generate: cosi' l'elenco e' un
+// insieme chiuso di EuropeMetric, non un elenco di stringhe qualsiasi.
+export const FUNCTIONS: readonly EuropeMetric[] = ["TOTAL", "GF01", "GF02", "GF03", "GF04", "GF05", "GF06", "GF07", "GF08", "GF09", "GF10"] as const;
+const missing = (): EuropeObservation => ({ value: null, flag: "" });
+// Un valore vale solo se c'e' ed e' finito: null e NaN restano fuori.
+const isFiniteNumber = (value: number | null): value is number => Number.isFinite(value);
+const cell = (snapshot: EuropeSnapshot, metric: EuropeMetric, unit: EuropeUnit, geo: string, year: number): EuropeObservation =>
+  snapshot.series[metric]?.[unit]?.[geo]?.[year] ?? missing();
+export function observation(snapshot: EuropeSnapshot, metric: EuropeMetric, unit: EuropeDisplayUnit, geo: string, year: number): EuropeObservation {
   if (unit === "spending" && ["debt", "TOTAL", "pensions"].includes(metric)) return missing();
   if (unit !== "perCapita") return cell(snapshot, metric, unit === "gdp" ? "PC_GDP" : "PC_TOT", geo, year);
   const amount = cell(snapshot, metric, "MIO_EUR", geo, year);
-  const population = cell(snapshot, metric === "debt" ? "populationJanuary" : "populationAverage", "NR", geo, Number(year) + (metric === "debt" ? 1 : 0));
+  const population = cell(snapshot, metric === "debt" ? "populationJanuary" : "populationAverage", "NR", geo, year + (metric === "debt" ? 1 : 0));
   const flag = [...new Set(`${amount.flag}${population.flag}`.replaceAll(" ", ""))].sort().join("");
   return {
-    value: Number.isFinite(amount.value) && Number.isFinite(population.value) && population.value > 0 ? (amount.value * 1_000_000) / population.value : null,
+    value: isFiniteNumber(amount.value) && isFiniteNumber(population.value) && population.value > 0 ? (amount.value * 1_000_000) / population.value : null,
     flag
   };
 }
-export function historyYears(snapshot, metric, unit, geos) {
+export function historyYears(snapshot: EuropeSnapshot, metric: EuropeMetric, unit: EuropeDisplayUnit, geos: readonly string[]): number[] {
   const sourceUnit = unit === "perCapita" ? "MIO_EUR" : unit === "gdp" ? "PC_GDP" : "PC_TOT";
-  const years = geos.flatMap(geo => Object.keys(snapshot.series?.[metric]?.[sourceUnit]?.[geo] ?? {}).map(Number));
+  const years = geos.flatMap(geo => Object.keys(snapshot.series[metric]?.[sourceUnit]?.[geo] ?? {}).map(Number));
   if (!years.length) return [];
   const start = Math.min(...years),
     end = Math.max(...years);
   return Array.from({ length: end - start + 1 }, (_, i) => start + i);
 }
-export function availableYears(snapshot, metric, unit, geos) {
+export function availableYears(snapshot: EuropeSnapshot, metric: EuropeMetric, unit: EuropeDisplayUnit, geos: readonly string[]): number[] {
   return historyYears(snapshot, metric, unit, geos).filter(year => geos.every(geo => Number.isFinite(observation(snapshot, metric, unit, geo, year).value)));
 }
-export function ranking(snapshot, metric, unit, year) {
-  const all = COUNTRIES.map(geo => ({ geo, ...observation(snapshot, metric, unit, geo, year) }));
-  // Rank at the displayed precision, so two equal displayed numbers cannot get different ranks.
+export function ranking(snapshot: EuropeSnapshot, metric: EuropeMetric, unit: EuropeDisplayUnit, year: number): EuropeRanking {
+  const all: EuropeCountryRow[] = COUNTRIES.map(geo => ({ geo, ...observation(snapshot, metric, unit, geo, year) }));
+  // La posizione si calcola sulla cifra mostrata: due numeri che il lettore vede uguali non
+  // possono finire in due posizioni diverse per un decimale che nessuno legge.
   const scale = unit === "perCapita" ? 1 : 10;
-  const key = row => Math.round(row.value * scale);
-  const rows = all.filter(row => Number.isFinite(row.value)).sort((a, b) => key(b) - key(a) || a.geo.localeCompare(b.geo));
+  const key = (row: EuropeValuedRow) => Math.round(row.value * scale);
+  const rows = all.filter((row): row is EuropeValuedRow => isFiniteNumber(row.value)).sort((a, b) => key(b) - key(a) || a.geo.localeCompare(b.geo));
   let rank = 0;
+  // La chiave della riga precedente al posto di rows[i - 1]: e' nulla solo alla prima riga.
+  let previousKey: number | null = null;
   return {
     rows: rows.map((row, i) => {
-      if (i === 0 || key(row) !== key(rows[i - 1])) rank = i + 1;
-      return { ...row, rank, tied: rows.some((other, j) => j !== i && key(other) === key(row)) };
+      const rowKey = key(row);
+      if (previousKey === null || rowKey !== previousKey) rank = i + 1;
+      previousKey = rowKey;
+      return { ...row, rank, tied: rows.some((other, j) => j !== i && key(other) === rowKey) };
     }),
     missing: all.filter(row => !Number.isFinite(row.value)).map(row => row.geo)
   };
 }
 
-// Keep the original EU positions when Italy sits outside the first five.
-export function featuredCountries(rows) {
+// I primi cinque della classifica restano quelli veri; se l'Italia non c'e', prende il posto
+// del quinto, cosi' le altre quattro posizioni non cambiano.
+export function featuredCountries<Row extends { readonly geo: string }>(rows: readonly Row[]): readonly Row[] {
   const first = rows.slice(0, 5);
   const italy = rows.find(row => row.geo === "IT");
   return italy && !first.some(row => row.geo === "IT") ? [...first.slice(0, 4), italy] : first;
@@ -90,16 +138,33 @@ export function featuredCountries(rows) {
 // togliere una linea non ricolora le altre. Italia e aggregati hanno colori propri e non
 // consumano la palette; finite le tinte il selettore blocca l'aggiunta (il limite e' la
 // lunghezza di `palette`).
-export function assignCountryColors(geos, previous, palette, fixed) {
-  const colors = new Map();
+export function assignCountryColors(
+  geos: readonly string[],
+  previous: ReadonlyMap<string, string>,
+  palette: readonly string[],
+  fixed: Readonly<Record<string, string>>
+): Map<string, string> {
+  const colors = new Map<string, string>();
   const pool = [...palette];
-  const take = color => {
+  const take = (color: string) => {
     pool.splice(pool.indexOf(color), 1);
     return color;
   };
   const list = geos.filter(geo => geo !== "IT" && !AGGREGATES.includes(geo));
-  for (const geo of list) if (pool.includes(fixed[geo])) colors.set(geo, take(fixed[geo]));
-  for (const geo of list) if (!colors.has(geo) && pool.includes(previous.get(geo))) colors.set(geo, take(previous.get(geo)));
-  for (const geo of list) if (!colors.has(geo) && pool.length) colors.set(geo, pool.shift());
+  for (const geo of list) {
+    const fixedColor = fixed[geo];
+    if (fixedColor !== undefined && pool.includes(fixedColor)) colors.set(geo, take(fixedColor));
+  }
+  for (const geo of list) {
+    const previousColor = previous.get(geo);
+    if (!colors.has(geo) && previousColor !== undefined && pool.includes(previousColor)) colors.set(geo, take(previousColor));
+  }
+  // pool.shift() su una palette esaurita restituisce undefined e non toglie nulla: il paese
+  // resta senza tinta, come quando si controllava pool.length prima di servirlo.
+  for (const geo of list) {
+    if (colors.has(geo)) continue;
+    const free = pool.shift();
+    if (free !== undefined) colors.set(geo, free);
+  }
   return colors;
 }

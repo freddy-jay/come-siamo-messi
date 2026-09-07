@@ -3,7 +3,7 @@
   "compilerOptions": {
     "module": "es2022",
     "moduleResolution": "bundler",
-    "lib": ["es2022", "dom", "dom.iterable"],
+    "lib": ["es2022", "es2023.intl", "dom", "dom.iterable"],
     "types": [],
     "rootDir": "src/site",
     "outDir": "public",

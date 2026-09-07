@@ -11,14 +11,14 @@ export interface EscapeHatch {
   readonly text: string;
 }
 
-const RULES: ReadonlyArray<{ readonly rule: string; readonly pattern: RegExp }> = [
+const RULES: readonly { readonly rule: string; readonly pattern: RegExp }[] = [
   { rule: "@ts-ignore", pattern: /@ts-ignore\b/ },
   { rule: "@ts-nocheck", pattern: /@ts-nocheck\b/ },
   { rule: "@ts-expect-error senza motivo (' -- perché')", pattern: /@ts-expect-error(?!.*\s--\s\S)/ },
   { rule: "any in JSDoc", pattern: /\{\s*(any|\*|Object|Function)\s*\}/ },
   { rule: "any esplicito", pattern: /(?<![\w$])any(?![\w$])(?!\s*[:=]\s*["'`])/ },
   { rule: "doppio cast as unknown as", pattern: /\bas unknown as\b/ }
-];
+] as const;
 
 // Le stringhe non contano: "any" dentro un testo per il lettore non e' un tipo.
 function withoutStrings(line: string): string {

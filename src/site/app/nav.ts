@@ -4,6 +4,31 @@
 
 import { LANG, localHref, otherLanguageHref, pagePath, t } from "./i18n.ts";
 
+// I gruppi del menu: l'id lega ogni pagina al suo gruppo, l'etichetta e' la domanda
+// scritta sul pulsante che apre la tendina.
+export type NavGroupId = "stato" | "tu" | "confronti";
+
+export interface NavGroup {
+  readonly id: NavGroupId;
+  readonly label: string;
+}
+
+// Una pagina del registro: dove porta, in quale gruppo sta, come si chiama, a quale
+// domanda risponde e la riga di presentazione usata nelle griglie.
+export interface NavLink {
+  readonly href: string;
+  readonly group: NavGroupId;
+  readonly label: string;
+  readonly question: string;
+  readonly blurb: string;
+}
+
+// La fonte dichiarata da una pagina in data-source: indirizzo ufficiale ed etichetta.
+export interface NavSource {
+  readonly href: string;
+  readonly label: string;
+}
+
 // Il registro delle pagine: ogni pagina pubblicata è una voce qui, con il gruppo del
 // menu, la domanda a cui risponde e una riga di presentazione. Da questo elenco nascono
 // il menu a gruppi dell'header, la griglia "Le altre domande" in home e i controlli dei
@@ -15,8 +40,11 @@ const NAV_GROUPS = [
   { id: "stato", label: t`Lo Stato` },
   { id: "tu", label: t`Dove ti collochi?` },
   { id: "confronti", label: t`E rispetto agli altri?` }
-];
+] as const satisfies readonly NavGroup[];
 
+// La riga di apertura e quella di chiusura di questo elenco vanno lasciate come sono:
+// test/static-nav.test.ts legge le mete con un'espressione regolare sul sorgente e le
+// confronta con il menu statico delle pagine HTML.
 const NAV_LINKS = [
   {
     href: "/#conti",
@@ -102,7 +130,7 @@ const NAV_LINKS = [
     question: t`Quanto sono ricche le famiglie italiane?`,
     blurb: t`Patrimonio per decili e dove ti collochi, con i conti distributivi della Banca d’Italia.`
   }
-];
+] as const satisfies readonly NavLink[];
 
 const NAV_SOURCES = {
   finanze: { href: "https://www1.finanze.gov.it/finanze/analisi_stat/public/index.php?opendata=yes", label: "MEF · Finanze" },
@@ -114,17 +142,27 @@ const NAV_SOURCES = {
     href: "https://politichecoesione.governo.it/it/politica-di-coesione/misurazione-valutazione-e-trasparenza/la-misurazione-delle-politiche-di-coesione/conti-pubblici-territoriali-cpt/i-dati/catalogo-open-cpt/",
     label: "Palazzo Chigi"
   }
-};
+} as const satisfies Record<string, NavSource>;
 
-export function renderSiteHeader() {
+// Le fonti dichiarabili in data-source sono solo le chiavi della tabella qui sopra.
+export type NavSourceKey = keyof typeof NAV_SOURCES;
+
+// data-source arriva dall'HTML: e' una stringa qualsiasi finche' non si controlla che sia
+// una delle fonti in tabella. Chi non la dichiara (o la sbaglia) resta sul MEF.
+function isNavSourceKey(key: string | null): key is NavSourceKey {
+  return key !== null && Object.hasOwn(NAV_SOURCES, key);
+}
+
+export function renderSiteHeader(): void {
   const header = document.querySelector(".site-header[data-source]");
   if (!header) return;
-  const source = NAV_SOURCES[header.dataset.source] ?? NAV_SOURCES.mef;
+  const sourceKey = header.getAttribute("data-source");
+  const source: NavSource = isNavSourceKey(sourceKey) ? NAV_SOURCES[sourceKey] : NAV_SOURCES.mef;
   const path = pagePath();
   const isHome = path === "/";
   const switchHref = otherLanguageHref(path);
-  const isCurrent = link => link.href === path || (isHome && link.href === "/#conti");
-  const navHref = link => (isHome && link.href.startsWith("/#") ? link.href.slice(1) : localHref(link.href));
+  const isCurrent = (link: NavLink): boolean => link.href === path || (isHome && link.href === "/#conti");
+  const navHref = (link: NavLink): string => (isHome && link.href.startsWith("/#") ? link.href.slice(1) : localHref(link.href));
   // Il menu è a gruppi: ogni gruppo è un pulsante che apre l'elenco delle sue pagine,
   // con la domanda accanto al nome. Così la barra resta corta anche quando le pagine crescono.
   const groups = NAV_GROUPS.map(group => {
@@ -160,12 +198,12 @@ export function renderSiteHeader() {
 
 // Stessa logica per il footer: la pagina fornisce solo il paragrafo descrittivo,
 // marchio e collegamenti comuni (catalogo, atlante, copertura, fonte) arrivano da qui.
-export function renderSiteFooter() {
+export function renderSiteFooter(): void {
   const footer = document.querySelector("footer[data-footer]");
   if (!footer) return;
   // I link statici nell'HTML servono a chi non esegue JavaScript: qui li sostituiamo.
   footer.querySelector("[data-static-links]")?.remove();
-  const sourceKey = document.querySelector(".site-header[data-source]")?.dataset.source ?? "mef";
+  const sourceKey = document.querySelector(".site-header[data-source]")?.getAttribute("data-source") ?? "mef";
   const sourceLink =
     sourceKey === "finanze"
       ? `<a href="${NAV_SOURCES.finanze.href}" target="_blank" rel="noreferrer">${t`Statistiche fiscali del Dipartimento delle Finanze`} ↗</a>`
@@ -200,7 +238,7 @@ export function renderSiteFooter() {
 
 // La griglia "Le altre domande" in home elenca tutte le pagine del registro: l'HTML ne
 // contiene una copia statica per i crawler, riscritta qui così resta allineata al menu.
-export function renderHomeQuestions() {
+export function renderHomeQuestions(): void {
   const grid = document.querySelector(".next-grid");
   if (!grid) return;
   grid.innerHTML = NAV_LINKS.filter(link => !link.href.startsWith("/#"))
@@ -211,7 +249,7 @@ export function renderHomeQuestions() {
 // In fondo a ogni pagina (home esclusa: ha già la griglia), sopra il footer, le altre
 // domande dello stesso gruppo del menu. Chi arriva da un link esterno non vede mai la
 // home: a fine lettura trova il passo successivo senza aprire il menu.
-export function renderRelatedQuestions() {
+export function renderRelatedQuestions(): void {
   const footer = document.querySelector("footer[data-footer]");
   const path = pagePath();
   if (!footer || path === "/") return;

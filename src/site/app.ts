@@ -1,17 +1,23 @@
 // Punto d'ingresso di ogni pagina del sito. Qui si mettono insieme i moduli, si disegna
-// l'intestazione condivisa, si raccolgono i nodi della pagina e si carica lo snapshot che
-// serve: ogni pagina ha la sua funzione initialize*, chiamata in fondo al file.
+// l'intestazione condivisa, si costruisce il contesto e si carica lo snapshot che serve:
+// ogni pagina ha la sua funzione initialize*, chiamata in fondo al file.
 //
-// I moduli stanno in public/app/ e si importano staticamente: il browser scarica tutto il
-// grafo in parallelo e li rivalida a ogni caricamento (Cache-Control su .js), quindi non
-// serve propagare il ?v= della pagina fin dentro ogni file.
+// I moduli stanno in src/site/app/ e si importano staticamente: il browser scarica tutto
+// il grafo in parallelo e li rivalida a ogni caricamento (Cache-Control su .js), quindi
+// non serve propagare il ?v= della pagina fin dentro ogni file.
 
-import { analysisPlaygroundCtl, deepDiveQuestions, explorerQuestions, renderExplorer } from "./app/analyses.ts";
+import { createAnalysisPlayground, deepDiveQuestions, explorerQuestions, renderExplorer } from "./app/analyses.ts";
 import { openDataset, openFamily, readFilters, renderAtlas, renderCatalog, renderSummary } from "./app/catalog.ts";
-import { debtPlaygroundCtl, debtScenes, renderDebtExplorer, renderInterestMissionCard } from "./app/debt.ts";
-import { collectElements, elements } from "./app/dom.ts";
+import { createDebtPlayground, debtScenes, renderDebtExplorer, renderInterestMissionCard } from "./app/debt.ts";
+import { type AppContext, createAppContext, playground } from "./context.ts";
 import {
+  type AccountMeasure,
+  type CatalogMode,
+  type DriverMeasure,
   type SnapshotGuard,
+  type UnitKey,
+  type UnitMode,
+  type ValueMode,
   isAnalysesSnapshot,
   isAtlasSnapshot,
   isCatalogSnapshot,
@@ -26,11 +32,12 @@ import {
   isTerritorialAccountsSnapshot,
   isWealthSnapshot
 } from "./types.ts";
-import { SnapshotError } from "./errors.ts";
+import { PortalError, SnapshotError, must, mustBe } from "./errors.ts";
 import { renderExecutionSummary } from "./app/execution.ts";
 import {
+  bindHomeMedia,
   closeAccountDetail,
-  homeAnomaliesPlaygroundCtl,
+  createHomeAnomaliesPlayground,
   renderAccounts,
   renderAnalyses,
   renderDriverPanel,
@@ -43,66 +50,106 @@ import {
 import { LANG, LOCALE_TAG, t } from "./app/i18n.ts";
 import { rebuildDisplaySeries } from "./app/inflation.ts";
 import { renderHomeQuestions, renderRelatedQuestions, renderSiteFooter, renderSiteHeader } from "./app/nav.ts";
-import { pensionScenes, pensionsPlaygroundCtl, renderPensionMissionCard, renderPensionsExplorer } from "./app/pensions.ts";
-import { pageSize, state, unitMode, unitModes, unitRenderers } from "./app/state.ts";
+import { createPensionsPlayground, pensionScenes, renderPensionMissionCard, renderPensionsExplorer } from "./app/pensions.ts";
+import { pageSize, unitMode } from "./app/state.ts";
 import { renderTaxReceipt } from "./app/tax-receipt.ts";
-import { renderWealthExplorer, renderWealthPlacement, wealthPlaygroundCtl, wealthScenes } from "./app/wealth.ts";
+import { createWealthPlayground, renderWealthExplorer, renderWealthPlacement, wealthScenes } from "./app/wealth.ts";
+
+// Gli insiemi chiusi che arrivano dal DOM (il valore di un menu a tendina, un data-*
+// scritto nel markup) elencati una volta sola, per poterli restringere senza asserzioni.
+const ACCOUNT_MEASURES = ["finalRevenue", "finalSpending", "netBalance", "primaryBalance", "publicSaving"] as const satisfies readonly AccountMeasure[];
+const DRIVER_MEASURES = ["finalSpending", "finalRevenue"] as const satisfies readonly DriverMeasure[];
+const CATALOG_MODES = ["families", "datasets"] as const satisfies readonly CatalogMode[];
+const VALUE_MODES = ["nominal", "real"] as const satisfies readonly ValueMode[];
+const UNIT_KEYS = ["pension", "interest"] as const satisfies readonly UnitKey[];
+const UNIT_MODES = ["absolute", "share"] as const satisfies readonly UnitMode[];
+
+// Una stringa presa dal DOM ristretta all'insieme che il markup promette. Se il valore non
+// e' fra quelli previsti ci si ferma qui dicendo quale controllo lo ha prodotto: vuol dire
+// che il markup e il codice non parlano piu' della stessa cosa.
+function mustBeOneOf<T extends string>(value: string | undefined, allowed: readonly T[], what: string): T {
+  const match = allowed.find(item => item === value);
+  if (match === undefined) throw new PortalError(`Valore inatteso per ${what}: ${String(value)}`);
+  return match;
+}
 
 renderSiteHeader();
 renderHomeQuestions();
 renderSiteFooter();
 renderRelatedQuestions();
-// Dopo l'intestazione: il pulsante del menu e la navigazione esistono solo da adesso.
-collectElements();
+// Il contesto dell'applicazione nasce qui, una volta sola, dopo l'intestazione: il pulsante
+// del menu e la navigazione principale li scrive renderSiteHeader(), e prima non esistono.
+// Stato condiviso, nodi della pagina, interruttori euro/quota e pannelli interattivi
+// viaggiano da qui in giu' come parametro, invece di stare in cima a un modulo.
+const ctx = createAppContext(document);
+// I pannelli interattivi vivono nel contesto: nascono qui, con il contesto in mano, e le
+// pagine li ritrovano con playground(ctx, ...). Nascono tutti e cinque al caricamento, come
+// prima, perche' bindEvents() li lega tutti su ogni pagina.
+ctx.playgrounds.set("analysis", createAnalysisPlayground(ctx));
+ctx.playgrounds.set("pensions", createPensionsPlayground(ctx));
+ctx.playgrounds.set("debt", createDebtPlayground(ctx));
+ctx.playgrounds.set("wealth", createWealthPlayground(ctx));
+ctx.playgrounds.set("homeAnomalies", createHomeAnomaliesPlayground(ctx));
 
-function bindEvents() {
-  const groupToggles = () => [...document.querySelectorAll(".nav-group-toggle")];
-  const setGroup = (button, open) => {
+function bindEvents(context: AppContext): void {
+  const { elements, state } = context;
+  // La soglia compatta del diagramma di flusso: era un ascolto registrato all'import di
+  // home.ts, cioe' un effetto del modulo. Ora nasce qui, con il contesto in mano.
+  bindHomeMedia(context);
+  const groupToggles = (): HTMLElement[] => [...document.querySelectorAll(".nav-group-toggle")].map(node => mustBe(node, HTMLElement, ".nav-group-toggle"));
+  const setGroup = (button: HTMLElement, open: boolean): void => {
     button.setAttribute("aria-expanded", String(open));
-    const panel = document.getElementById(button.getAttribute("aria-controls"));
+    const panel = document.getElementById(must(button.getAttribute("aria-controls"), "aria-controls di .nav-group-toggle"));
     if (panel) panel.hidden = !open;
   };
-  const closeGroups = () => {
+  const closeGroups = (): HTMLElement | undefined => {
     const open = groupToggles().find(button => button.getAttribute("aria-expanded") === "true");
-    groupToggles().forEach(button => setGroup(button, false));
+    groupToggles().forEach(button => {
+      setGroup(button, false);
+    });
     return open;
   };
-  const closeNav = () => {
-    elements.primaryNav.classList.remove("open");
-    elements.navToggle.setAttribute("aria-expanded", "false");
-    elements.navToggle.setAttribute("aria-label", t`Apri il menu`);
+  const closeNav = (): void => {
+    must(elements.primaryNav, "#primary-nav").classList.remove("open");
+    must(elements.navToggle, ".nav-toggle").setAttribute("aria-expanded", "false");
+    must(elements.navToggle, ".nav-toggle").setAttribute("aria-label", t`Apri il menu`);
     closeGroups();
   };
   elements.navToggle?.addEventListener("click", () => {
-    const open = elements.primaryNav.classList.toggle("open");
-    elements.navToggle.setAttribute("aria-expanded", String(open));
-    elements.navToggle.setAttribute("aria-label", open ? t`Chiudi il menu` : t`Apri il menu`);
+    const open = must(elements.primaryNav, "#primary-nav").classList.toggle("open");
+    const toggle = must(elements.navToggle, ".nav-toggle");
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.setAttribute("aria-label", open ? t`Chiudi il menu` : t`Apri il menu`);
     // Nel pannello mobile i gruppi partono tutti aperti: l'elenco completo è a un tocco.
-    groupToggles().forEach(button => setGroup(button, open));
+    groupToggles().forEach(button => {
+      setGroup(button, open);
+    });
   });
   elements.primaryNav?.addEventListener("click", event => {
-    const toggle = event.target.closest(".nav-group-toggle");
+    const target = mustBe(event.target, Element, "bersaglio del click sul menu");
+    const toggle = target.closest(".nav-group-toggle");
     if (toggle) {
       const open = toggle.getAttribute("aria-expanded") !== "true";
       // Su desktop si apre un gruppo alla volta; nel pannello mobile ogni gruppo si piega da solo.
-      if (!elements.primaryNav.classList.contains("open")) closeGroups();
-      setGroup(toggle, open);
+      if (!must(elements.primaryNav, "#primary-nav").classList.contains("open")) closeGroups();
+      setGroup(mustBe(toggle, HTMLElement, ".nav-group-toggle"), open);
       return;
     }
-    if (event.target.closest("a")) closeNav();
+    if (target.closest("a")) closeNav();
   });
   document.addEventListener("keydown", event => {
     if (event.key !== "Escape") return;
-    if (elements.primaryNav.classList.contains("open")) {
+    if (must(elements.primaryNav, "#primary-nav").classList.contains("open")) {
       closeNav();
-      elements.navToggle.focus();
+      must(elements.navToggle, ".nav-toggle").focus();
       return;
     }
     closeGroups()?.focus();
   });
   document.addEventListener("click", event => {
-    if (event.target.closest("#primary-nav") || event.target.closest(".nav-toggle")) return;
-    if (elements.primaryNav.classList.contains("open")) closeNav();
+    const target = mustBe(event.target, Element, "bersaglio del click sulla pagina");
+    if (target.closest("#primary-nav") || target.closest(".nav-toggle")) return;
+    if (must(elements.primaryNav, "#primary-nav").classList.contains("open")) closeNav();
     else closeGroups();
   });
   // Su mobile l'header è sticky ma si ritira scendendo, per non coprire i contenuti;
@@ -126,178 +173,215 @@ function bindEvents() {
   // Un solo ascoltatore per tutti gli interruttori euro/quota, anche per quelli disegnati
   // dopo (le schede si ridisegnano di continuo e riscrivono il proprio markup).
   document.addEventListener("click", event => {
-    const button = event.target.closest("button[data-unit]");
-    if (!button) return;
-    const key = button.dataset.unitKey;
-    if (!key || unitMode(key) === button.dataset.unit) return;
-    unitModes[key] = button.dataset.unit;
-    unitRenderers[key]?.();
+    const node = mustBe(event.target, Element, "bersaglio del click sugli interruttori").closest("button[data-unit]");
+    if (!node) return;
+    const button = mustBe(node, HTMLElement, "button[data-unit]");
+    const key = button.dataset["unitKey"];
+    if (!key) return;
+    const unitKey = mustBeOneOf(key, UNIT_KEYS, "data-unit-key");
+    const mode = mustBeOneOf(button.dataset["unit"], UNIT_MODES, "data-unit");
+    if (unitMode(context, unitKey) === mode) return;
+    context.units.modes.set(unitKey, mode);
+    context.units.renderers.get(unitKey)?.();
   });
   elements.valueModeSwitch?.addEventListener("click", event => {
-    const button = event.target.closest("[data-value-mode]");
-    if (!button || button.dataset.valueMode === state.valueMode) return;
-    state.valueMode = button.dataset.valueMode;
+    const node = mustBe(event.target, Element, "bersaglio del click su Come pubblicato/Rivalutato").closest("[data-value-mode]");
+    if (!node) return;
+    const mode = mustBeOneOf(mustBe(node, HTMLElement, "[data-value-mode]").dataset["valueMode"], VALUE_MODES, "data-value-mode");
+    if (mode === state.valueMode) return;
+    state.valueMode = mode;
     if (state.valueMode === "real") state.inflationPanelDismissed = false;
-    rebuildDisplaySeries();
-    renderInflationNote();
+    rebuildDisplaySeries(context);
+    renderInflationNote(context);
     if (elements.accountSankey) {
-      renderSankey();
-      renderHistory();
+      renderSankey(context);
+      renderHistory(context);
     }
     if (elements.analysisDeck) {
-      renderDriverPanel();
-      renderExplorer();
+      renderDriverPanel(context);
+      renderExplorer(context);
     }
-    if (elements.pensionValue) renderPensionMissionCard();
-    if (elements.pensionsDeck) renderPensionsExplorer();
-    if (elements.interestValue) renderInterestMissionCard();
-    if (elements.debtDeck) renderDebtExplorer();
-    if (elements.wealthDeck) renderWealthExplorer();
-    if (elements.homeAnomaliesStage) renderHomeAnomalies();
+    if (elements.pensionValue) renderPensionMissionCard(context);
+    if (elements.pensionsDeck) renderPensionsExplorer(context);
+    if (elements.interestValue) renderInterestMissionCard(context);
+    if (elements.debtDeck) renderDebtExplorer(context);
+    if (elements.wealthDeck) renderWealthExplorer(context);
+    if (elements.homeAnomaliesStage) renderHomeAnomalies(context);
   });
   if (elements.accountSankey) {
     // Il click sui nodi/flussi del sankey passa dagli eventi ECharts (in renderSankey).
-    elements.sankeyBack.addEventListener("click", closeAccountDetail);
-    elements.detailClose.addEventListener("click", closeAccountDetail);
-    elements.accountYear.addEventListener("change", () => {
-      state.accountYear = Number(elements.accountYear.value);
-      renderSankey();
-      renderHistory();
+    must(elements.sankeyBack, "#sankey-back").addEventListener("click", () => {
+      closeAccountDetail(context);
+    });
+    must(elements.detailClose, "#detail-close").addEventListener("click", () => {
+      closeAccountDetail(context);
+    });
+    const accountYear = must(elements.accountYear, "#account-year");
+    accountYear.addEventListener("change", () => {
+      state.accountYear = Number(accountYear.value);
+      renderSankey(context);
+      renderHistory(context);
     });
     elements.inflationPanelClose?.addEventListener("click", () => {
       state.inflationPanelDismissed = true;
-      renderInflationNote();
+      renderInflationNote(context);
     });
-    elements.historyMeasure.addEventListener("change", () => {
-      state.historyMeasure = elements.historyMeasure.value;
-      renderHistory();
+    const historyMeasure = must(elements.historyMeasure, "#history-measure");
+    historyMeasure.addEventListener("change", () => {
+      state.historyMeasure = mustBeOneOf(historyMeasure.value, ACCOUNT_MEASURES, "#history-measure");
+      renderHistory(context);
     });
     // Il grafico storico è gestito da ECharts: selezione anno via updateAxisPointer.
   }
   if (elements.analysisDeck) {
-    elements.analysisYear.addEventListener("change", () => {
-      state.analysisYear = Number(elements.analysisYear.value);
+    const analysisYear = must(elements.analysisYear, "#analysis-year");
+    analysisYear.addEventListener("change", () => {
+      state.analysisYear = Number(analysisYear.value);
       state.driverCompareYear = null;
-      renderAnalyses();
+      renderAnalyses(context);
     });
-    elements.analysisCompareYear.addEventListener("change", () => {
-      state.driverCompareYear = elements.analysisCompareYear.value ? Number(elements.analysisCompareYear.value) : null;
-      renderAnalyses();
+    const analysisCompareYear = must(elements.analysisCompareYear, "#analysis-compare-year");
+    analysisCompareYear.addEventListener("change", () => {
+      state.driverCompareYear = analysisCompareYear.value ? Number(analysisCompareYear.value) : null;
+      renderAnalyses(context);
     });
-    elements.driverMeasure.addEventListener("change", () => {
-      state.driverMeasure = elements.driverMeasure.value;
-      renderAnalyses();
+    const driverMeasure = must(elements.driverMeasure, "#driver-measure");
+    driverMeasure.addEventListener("change", () => {
+      state.driverMeasure = mustBeOneOf(driverMeasure.value, DRIVER_MEASURES, "#driver-measure");
+      renderAnalyses(context);
     });
   }
-  analysisPlaygroundCtl.bind();
-  pensionsPlaygroundCtl.bind();
-  debtPlaygroundCtl.bind();
-  wealthPlaygroundCtl.bind();
-  homeAnomaliesPlaygroundCtl.bind();
+  playground(context, "analysis").bind();
+  playground(context, "pensions").bind();
+  playground(context, "debt").bind();
+  playground(context, "wealth").bind();
+  playground(context, "homeAnomalies").bind();
   if (elements.wealthForm) {
-    elements.wealthForm.addEventListener("submit", event => event.preventDefault());
+    elements.wealthForm.addEventListener("submit", event => {
+      event.preventDefault();
+    });
     // La riga di risposta è una regione aria-live: ridisegnarla a ogni tasto premuto la
     // faceva rileggere per intero sei volte mentre si scrive "178112". Aspettiamo mezzo
     // secondo dall'ultima cifra; il tocco sul pulsante resta invece immediato.
-    let placementTimer = null;
-    elements.wealthAmount.addEventListener("input", () => {
+    let placementTimer: number | undefined;
+    const wealthAmount = must(elements.wealthAmount, "#wealth-amount");
+    wealthAmount.addEventListener("input", () => {
       state.wealthAmountTouched = true;
       window.clearTimeout(placementTimer);
-      placementTimer = window.setTimeout(renderWealthPlacement, 500);
+      placementTimer = window.setTimeout(() => {
+        renderWealthPlacement(context);
+      }, 500);
     });
-    elements.wealthMedian.addEventListener("click", () => {
+    must(elements.wealthMedian, "#wealth-median").addEventListener("click", () => {
       // Stessa mediana esatta del campo precaricato: arrotondata al migliaio finiva sotto
       // la soglia p50 e il pulsante spingeva il lettore nella metà meno ricca.
       const median = state.wealth?.series.at(-1)?.medianWealth;
       if (!median) return;
       window.clearTimeout(placementTimer);
-      elements.wealthAmount.value = String(median);
+      wealthAmount.value = String(median);
       state.wealthAmountTouched = true;
-      renderWealthPlacement();
+      renderWealthPlacement(context);
     });
   }
   // Le schede-missione (pensioni e interessi) sono gestite da ECharts:
   // click, trascinamento e tooltip arrivano dagli eventi della libreria.
   if (elements.taxForm) {
-    elements.taxForm.addEventListener("submit", event => event.preventDefault());
-    elements.taxIncome.addEventListener("input", () => {
+    elements.taxForm.addEventListener("submit", event => {
+      event.preventDefault();
+    });
+    const taxIncome = must(elements.taxIncome, "#tax-income");
+    const taxAmount = must(elements.taxAmount, "#tax-amount");
+    const taxReceipt = must(elements.taxReceipt, "#tax-receipt");
+    taxIncome.addEventListener("input", () => {
       // Cambiare il reddito riattiva la stima automatica dell'IRPEF.
-      elements.taxAmount.dataset.manual = "0";
-      renderTaxReceipt();
+      taxAmount.dataset["manual"] = "0";
+      renderTaxReceipt(context);
     });
-    elements.taxAmount.addEventListener("input", () => {
-      elements.taxAmount.dataset.manual = "1";
-      renderTaxReceipt();
+    taxAmount.addEventListener("input", () => {
+      taxAmount.dataset["manual"] = "1";
+      renderTaxReceipt(context);
     });
-    elements.taxReceipt.addEventListener("click", event => {
-      const line = event.target.closest("[data-mission]");
+    taxReceipt.addEventListener("click", event => {
+      const line = mustBe(event.target, Element, "bersaglio del click sullo scontrino").closest("[data-mission]");
       if (!line) return;
-      const code = line.dataset.mission;
+      const code = must(mustBe(line, HTMLElement, "[data-mission]").dataset["mission"], "data-mission");
       state.taxFocus = state.taxFocus === code ? null : code;
-      renderTaxReceipt();
+      renderTaxReceipt(context);
       // Il render riscrive l'intero scontrino: il pulsante appena premuto viene distrutto
       // e ricreato, quindi senza questa riga il fuoco tornerebbe al body e il nuovo
       // aria-expanded non verrebbe mai annunciato. preventScroll perché la pagina non
       // deve saltare a ogni apertura.
-      elements.taxReceipt.querySelector(`[data-mission="${CSS.escape(code)}"]`)?.focus({ preventScroll: true });
+      const reopened = taxReceipt.querySelector(`[data-mission="${CSS.escape(code)}"]`);
+      if (reopened) mustBe(reopened, HTMLElement, "[data-mission]").focus({ preventScroll: true });
     });
     elements.taxAverage?.addEventListener("click", () => {
-      elements.taxIncome.value = "25820";
-      elements.taxAmount.dataset.manual = "0";
-      renderTaxReceipt();
+      taxIncome.value = "25820";
+      taxAmount.dataset["manual"] = "0";
+      renderTaxReceipt(context);
     });
   }
   if (elements.grid) {
-    elements.form.addEventListener("input", readFilters);
-    elements.form.addEventListener("submit", event => event.preventDefault());
-    elements.loadMore.addEventListener("click", () => {
+    const grid = elements.grid;
+    const form = must(elements.form, "#catalog-form");
+    form.addEventListener("input", () => {
+      readFilters(context);
+    });
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+    });
+    must(elements.loadMore, "#load-more").addEventListener("click", () => {
       state.visible += pageSize();
-      renderCatalog();
+      renderCatalog(context);
     });
-    elements.reset.addEventListener("click", () => {
-      elements.form.reset();
-      readFilters();
+    must(elements.reset, "#reset-filters").addEventListener("click", () => {
+      form.reset();
+      readFilters(context);
     });
-    elements.themeStrip.addEventListener("click", event => {
-      const button = event.target.closest("[data-theme]");
-      if (!button) return;
-      elements.themeFilter.value = button.dataset.theme;
-      readFilters();
-      elements.grid.scrollIntoView({ behavior: "smooth", block: "start" });
+    must(elements.themeStrip, "#theme-strip").addEventListener("click", event => {
+      const node = mustBe(event.target, Element, "bersaglio del click sui temi").closest("[data-theme]");
+      if (!node) return;
+      must(elements.themeFilter, "#theme-filter").value = must(mustBe(node, HTMLElement, "[data-theme]").dataset["theme"], "data-theme");
+      readFilters(context);
+      grid.scrollIntoView({ behavior: "smooth", block: "start" });
     });
-    elements.grid.addEventListener("click", event => {
-      const familyButton = event.target.closest("[data-family-id]");
-      if (familyButton) {
-        openFamily(familyButton.dataset.familyId);
+    grid.addEventListener("click", event => {
+      const target = mustBe(event.target, Element, "bersaglio del click sulla griglia");
+      const familyNode = target.closest("[data-family-id]");
+      if (familyNode) {
+        openFamily(context, mustBe(familyNode, HTMLElement, "[data-family-id]").dataset["familyId"]);
         return;
       }
-      const button = event.target.closest("[data-dataset-id]");
-      if (button) openDataset(button.dataset.datasetId);
+      const datasetNode = target.closest("[data-dataset-id]");
+      if (datasetNode) openDataset(context, mustBe(datasetNode, HTMLElement, "[data-dataset-id]").dataset["datasetId"]);
     });
     // L'interruttore Famiglie/Pubblicazioni cambiava solo la classe .active: al lettore di
     // schermo i due pulsanti sembravano identici e nessuno dei due risultava premuto.
-    document.querySelectorAll("[data-mode]").forEach(button =>
+    document.querySelectorAll("[data-mode]").forEach(node => {
+      const button = mustBe(node, HTMLElement, "[data-mode]");
       button.addEventListener("click", () => {
-        state.mode = button.dataset.mode;
+        state.mode = mustBeOneOf(button.dataset["mode"], CATALOG_MODES, "data-mode");
         document.querySelectorAll("[data-mode]").forEach(item => {
           item.classList.toggle("active", item === button);
           item.setAttribute("aria-pressed", String(item === button));
         });
-        renderCatalog({ resetVisible: true });
-      })
-    );
-    document.querySelector(".dialog-close").addEventListener("click", () => elements.dialog.close());
-    elements.dialogContent.addEventListener("click", event => {
-      const button = event.target.closest("[data-dialog-dataset]");
-      if (button) openDataset(button.dataset.dialogDataset);
+        renderCatalog(context, { resetVisible: true });
+      });
     });
-    elements.dialog.addEventListener("click", event => {
-      if (event.target === elements.dialog) elements.dialog.close();
+    must(document.querySelector(".dialog-close"), ".dialog-close").addEventListener("click", () => {
+      must(elements.dialog, "#dataset-dialog").close();
+    });
+    must(elements.dialogContent, "#dialog-content").addEventListener("click", event => {
+      const node = mustBe(event.target, Element, "bersaglio del click nella scheda").closest("[data-dialog-dataset]");
+      if (node) openDataset(context, mustBe(node, HTMLElement, "[data-dialog-dataset]").dataset["dialogDataset"]);
+    });
+    const dialog = must(elements.dialog, "#dataset-dialog");
+    dialog.addEventListener("click", event => {
+      if (event.target === dialog) dialog.close();
     });
     document.addEventListener("keydown", event => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLocaleLowerCase() === "k") {
         event.preventDefault();
-        elements.search.focus();
+        must(elements.search, "#search").focus();
       }
     });
   }
@@ -314,7 +398,8 @@ export async function fetchJson<T>(path: string, guard: SnapshotGuard<T>): Promi
   return payload;
 }
 
-async function initializeHome() {
+async function initializeHome(context: AppContext): Promise<void> {
+  const { state } = context;
   const analysesRequest = fetchJson("/data/analyses.json", isAnalysesSnapshot);
   const [accounts, inflation] = await Promise.all([
     fetchJson("/data/state-account.json", isStateAccountSnapshot),
@@ -324,19 +409,23 @@ async function initializeHome() {
   state.inflation = inflation;
   state.inflationIndex = inflation.index;
   state.inflationBaseYear = accounts.coverage.latestActualYear;
-  rebuildDisplaySeries();
-  renderAccounts();
-  bindEvents();
+  rebuildDisplaySeries(context);
+  renderAccounts(context);
+  bindEvents(context);
   if (window.location.hash) {
     const anchor = document.querySelector(window.location.hash);
-    if (anchor) requestAnimationFrame(() => anchor.scrollIntoView({ block: "start" }));
+    if (anchor)
+      requestAnimationFrame(() => {
+        anchor.scrollIntoView({ block: "start" });
+      });
   }
   state.analyses = await analysesRequest;
-  renderHeroIntro();
-  renderHomeAnomalies();
+  renderHeroIntro(context);
+  renderHomeAnomalies(context);
 }
 
-async function initializeCatalog() {
+async function initializeCatalog(context: AppContext): Promise<void> {
+  const { state } = context;
   const [catalog, atlas] = await Promise.all([
     fetchJson("/data/catalog.json", isCatalogSnapshot),
     // L'atlante è testo scritto dal portale: in inglese c'è la copia tradotta atlas.en.json.
@@ -344,19 +433,23 @@ async function initializeCatalog() {
   ]);
   state.catalog = catalog;
   state.atlas = atlas;
-  renderSummary();
+  renderSummary(context);
   // resetVisible allinea state.visible a pageSize(): lo stato iniziale nasce a modulo
   // caricato, quando la larghezza dello schermo non è ancora stata guardata.
-  renderCatalog({ resetVisible: true });
-  renderAtlas();
-  bindEvents();
+  renderCatalog(context, { resetVisible: true });
+  renderAtlas(context);
+  bindEvents(context);
   if (window.location.hash) {
     const anchor = document.querySelector(window.location.hash);
-    if (anchor) requestAnimationFrame(() => anchor.scrollIntoView({ block: "start" }));
+    if (anchor)
+      requestAnimationFrame(() => {
+        anchor.scrollIntoView({ block: "start" });
+      });
   }
 }
 
-async function initializeExecution() {
+async function initializeExecution(context: AppContext): Promise<void> {
+  const { state } = context;
   const [accounts, inflation, households, analyses] = await Promise.all([
     fetchJson("/data/state-account.json", isStateAccountSnapshot),
     fetchJson("/data/inflation.json", isInflationSnapshot),
@@ -368,15 +461,16 @@ async function initializeExecution() {
   state.households = households;
   state.inflationIndex = inflation.index;
   state.inflationBaseYear = accounts.coverage.latestActualYear;
-  rebuildDisplaySeries();
+  rebuildDisplaySeries(context);
   state.analyses = analyses;
   state.explorerId = "budget";
-  renderExecutionSummary();
-  bindEvents();
-  renderExplorer();
+  renderExecutionSummary(context);
+  bindEvents(context);
+  renderExplorer(context);
 }
 
-async function initializeAnalysis() {
+async function initializeAnalysis(context: AppContext): Promise<void> {
+  const { elements, state } = context;
   const analysesRequest = fetchJson("/data/analyses.json", isAnalysesSnapshot);
   const [accounts, inflation, households] = await Promise.all([
     fetchJson("/data/state-account.json", isStateAccountSnapshot),
@@ -388,19 +482,23 @@ async function initializeAnalysis() {
   state.households = households;
   state.inflationIndex = inflation.index;
   state.inflationBaseYear = accounts.coverage.latestActualYear;
-  rebuildDisplaySeries();
+  rebuildDisplaySeries(context);
   const requestedAnalysis = new URLSearchParams(window.location.search).get("analysis");
-  if (explorerQuestions.some(item => item.id === requestedAnalysis) || deepDiveQuestions.some(item => item.id === requestedAnalysis))
-    state.explorerId = requestedAnalysis;
-  renderInflationNote();
-  renderDriverPanel();
-  bindEvents();
+  const requestedQuestion = explorerQuestions.find(item => item.id === requestedAnalysis) ?? deepDiveQuestions.find(item => item.id === requestedAnalysis);
+  if (requestedQuestion) state.explorerId = requestedQuestion.id;
+  renderInflationNote(context);
+  renderDriverPanel(context);
+  bindEvents(context);
   state.analyses = await analysesRequest;
-  renderExplorer();
-  if (requestedAnalysis) requestAnimationFrame(() => elements.analysisPlayground.scrollIntoView({ block: "center" }));
+  renderExplorer(context);
+  if (requestedAnalysis)
+    requestAnimationFrame(() => {
+      must(elements.analysisPlayground, "#analysis-playground").scrollIntoView({ block: "center" });
+    });
 }
 
-async function initializePensions() {
+async function initializePensions(context: AppContext): Promise<void> {
+  const { elements, state } = context;
   const [accounts, inflation, pensions] = await Promise.all([
     fetchJson("/data/state-account.json", isStateAccountSnapshot),
     fetchJson("/data/inflation.json", isInflationSnapshot),
@@ -411,17 +509,22 @@ async function initializePensions() {
   state.pensions = pensions;
   state.inflationIndex = inflation.index;
   state.inflationBaseYear = accounts.coverage.latestActualYear;
-  rebuildDisplaySeries();
+  rebuildDisplaySeries(context);
   const requestedScene = new URLSearchParams(window.location.search).get("scene");
-  if (pensionScenes.some(item => item.id === requestedScene)) state.pensionSceneId = requestedScene;
-  renderInflationNote();
-  bindEvents();
-  renderPensionMissionCard();
-  renderPensionsExplorer();
-  if (requestedScene) requestAnimationFrame(() => elements.pensionsPlayground.scrollIntoView({ block: "center" }));
+  const pensionScene = pensionScenes.find(item => item.id === requestedScene);
+  if (pensionScene) state.pensionSceneId = pensionScene.id;
+  renderInflationNote(context);
+  bindEvents(context);
+  renderPensionMissionCard(context);
+  renderPensionsExplorer(context);
+  if (requestedScene)
+    requestAnimationFrame(() => {
+      must(elements.pensionsPlayground, "#pensions-playground").scrollIntoView({ block: "center" });
+    });
 }
 
-async function initializeDebt() {
+async function initializeDebt(context: AppContext): Promise<void> {
+  const { elements, state } = context;
   const [accounts, inflation, debt] = await Promise.all([
     fetchJson("/data/state-account.json", isStateAccountSnapshot),
     fetchJson("/data/inflation.json", isInflationSnapshot),
@@ -432,23 +535,28 @@ async function initializeDebt() {
   state.debt = debt;
   state.inflationIndex = inflation.index;
   state.inflationBaseYear = accounts.coverage.latestActualYear;
-  rebuildDisplaySeries();
+  rebuildDisplaySeries(context);
   const requestedScene = new URLSearchParams(window.location.search).get("scene");
-  if (debtScenes.some(item => item.id === requestedScene)) state.debtSceneId = requestedScene;
-  renderInflationNote();
-  bindEvents();
-  renderInterestMissionCard();
-  renderDebtExplorer();
-  if (requestedScene) requestAnimationFrame(() => elements.debtPlayground.scrollIntoView({ block: "center" }));
+  const debtScene = debtScenes.find(item => item.id === requestedScene);
+  if (debtScene) state.debtSceneId = debtScene.id;
+  renderInflationNote(context);
+  bindEvents(context);
+  renderInterestMissionCard(context);
+  renderDebtExplorer(context);
+  if (requestedScene)
+    requestAnimationFrame(() => {
+      must(elements.debtPlayground, "#debt-playground").scrollIntoView({ block: "center" });
+    });
 }
 
-async function initializeTaxes() {
-  state.accounts = await fetchJson("/data/state-account.json", isStateAccountSnapshot);
-  bindEvents();
-  renderTaxReceipt();
+async function initializeTaxes(context: AppContext): Promise<void> {
+  context.state.accounts = await fetchJson("/data/state-account.json", isStateAccountSnapshot);
+  bindEvents(context);
+  renderTaxReceipt(context);
 }
 
-async function initializeWealth() {
+async function initializeWealth(context: AppContext): Promise<void> {
+  const { elements, state } = context;
   const [accounts, inflation, wealth, households] = await Promise.all([
     fetchJson("/data/state-account.json", isStateAccountSnapshot),
     fetchJson("/data/inflation.json", isInflationSnapshot),
@@ -461,33 +569,38 @@ async function initializeWealth() {
   state.households = households;
   state.inflationIndex = inflation.index;
   state.inflationBaseYear = accounts.coverage.latestActualYear;
-  rebuildDisplaySeries();
+  rebuildDisplaySeries(context);
   const requestedScene = new URLSearchParams(window.location.search).get("scene");
-  if (wealthScenes.some(item => item.id === requestedScene)) state.wealthSceneId = requestedScene;
-  renderInflationNote();
-  bindEvents();
-  renderWealthPlacement();
-  renderWealthExplorer();
-  if (requestedScene) requestAnimationFrame(() => elements.wealthPlayground.scrollIntoView({ block: "center" }));
+  const wealthScene = wealthScenes.find(item => item.id === requestedScene);
+  if (wealthScene) state.wealthSceneId = wealthScene.id;
+  renderInflationNote(context);
+  bindEvents(context);
+  renderWealthPlacement(context);
+  renderWealthExplorer(context);
+  if (requestedScene)
+    requestAnimationFrame(() => {
+      must(elements.wealthPlayground, "#wealth-playground").scrollIntoView({ block: "center" });
+    });
 }
 
-async function initialize() {
+async function initialize(context: AppContext): Promise<void> {
+  const { elements } = context;
   try {
     if (document.getElementById("income-form")) {
-      bindEvents();
+      bindEvents(context);
       const { initializeIncome } = await import("./redditi.ts");
       await initializeIncome({ t, locale: LOCALE_TAG });
-    } else if (elements.pensionsDeck) await initializePensions();
-    else if (elements.debtDeck) await initializeDebt();
-    else if (elements.wealthDeck) await initializeWealth();
-    else if (elements.executionSummary) await initializeExecution();
-    else if (elements.analysisDeck) await initializeAnalysis();
-    else if (elements.taxForm) await initializeTaxes();
-    else if (elements.grid) await initializeCatalog();
+    } else if (elements.pensionsDeck) await initializePensions(context);
+    else if (elements.debtDeck) await initializeDebt(context);
+    else if (elements.wealthDeck) await initializeWealth(context);
+    else if (elements.executionSummary) await initializeExecution(context);
+    else if (elements.analysisDeck) await initializeAnalysis(context);
+    else if (elements.taxForm) await initializeTaxes(context);
+    else if (elements.grid) await initializeCatalog(context);
     // La pagina Europa monta il suo modulo a parte (initializeEuropeComparison), ma menu,
     // hamburger e tasti condivisi vivono in bindEvents: senza questa riga il menu resta muto.
-    else if (document.querySelector("[data-europe], [data-regions], [data-come-va]")) bindEvents();
-    else await initializeHome();
+    else if (document.querySelector("[data-europe], [data-regions], [data-come-va]")) bindEvents(context);
+    else await initializeHome(context);
   } catch (error) {
     console.error(error);
     // Sul catalogo il solo riquadro rosso in basso a destra lasciava i puntini nei
@@ -498,25 +611,29 @@ async function initialize() {
     if (elements.grid) {
       elements.grid.setAttribute("aria-busy", "false");
       elements.grid.innerHTML = `<p class="grid-error" role="alert">${t`Il catalogo non è disponibile in questo momento. Riprova ricaricando la pagina.`}</p>`;
-      elements.loadMore.hidden = true;
+      must(elements.loadMore, "#load-more").hidden = true;
       document.querySelectorAll(".hero-proof, .results-line, .view-switch-note, .catalog-tools, .theme-strip").forEach(node => {
-        node.hidden = true;
+        mustBe(node, HTMLElement, "sezione del catalogo").hidden = true;
       });
       return;
     }
-    elements.error.hidden = false;
+    must(elements.error, "#error-toast").hidden = false;
   }
 }
 
-initialize();
+void initialize(ctx);
 
-// Independent loading keeps the domestic debt explorer available if Europe data fails.
-async function initializeEuropeComparison() {
+// Il confronto europeo si carica per conto suo: se i dati Eurostat non arrivano, la pagina
+// del debito pubblico resta comunque utilizzabile con i soli dati italiani.
+async function initializeEuropeComparison(): Promise<void> {
   const root = document.querySelector("[data-europe]");
   if (!root) return;
   try {
     const [snapshot, { mountEuropeComparison }] = await Promise.all([fetchJson("/data/europe.json", isEuropeSnapshot), import("./europe.ts")]);
-    mountEuropeComparison(root, snapshot, { t, locale: LOCALE_TAG });
+    // Il restringimento sta dentro il try apposta: se [data-europe] non fosse un nodo HTML
+    // il codice di prima falliva qui su root.dataset, e il catch mostrava il messaggio di
+    // ripiego. Con mustBe cambia il tipo dell'errore, non la strada che prende.
+    mountEuropeComparison(mustBe(root, HTMLElement, "[data-europe]"), snapshot, { t, locale: LOCALE_TAG });
   } catch (error) {
     console.error(error);
     root.textContent = t`Il confronto europeo non è disponibile in questo momento. Riprova ricaricando la pagina.`;
@@ -524,11 +641,11 @@ async function initializeEuropeComparison() {
   }
 }
 
-initializeEuropeComparison();
+void initializeEuropeComparison();
 
 // Pagina Regioni: residuo fiscale (CPT, Presidenza del Consiglio) e spesa dello
 // Stato per regione (BDAP). Il modulo è caricato solo qui, come per Europa.
-async function initializeRegions() {
+async function initializeRegions(): Promise<void> {
   const root = document.querySelector("[data-regions]");
   if (!root) return;
   try {
@@ -536,11 +653,11 @@ async function initializeRegions() {
     // grafico: i valori restano quelli pubblicati, non li rivalutiamo.
     const [accounts, stateSpending, inflation, { mountRegionsExplorer }] = await Promise.all([
       fetchJson("/data/territorial-accounts.json", isTerritorialAccountsSnapshot),
-      fetchJson("/data/state-spending-regions.json", isStateSpendingRegionsSnapshot).catch(error => {
+      fetchJson("/data/state-spending-regions.json", isStateSpendingRegionsSnapshot).catch((error: unknown) => {
         console.error(error);
         return null;
       }),
-      fetchJson("/data/inflation.json", isInflationSnapshot).catch(error => {
+      fetchJson("/data/inflation.json", isInflationSnapshot).catch((error: unknown) => {
         console.error(error);
         return null;
       }),
@@ -554,11 +671,11 @@ async function initializeRegions() {
   }
 }
 
-initializeRegions();
+void initializeRegions();
 
 // Pagine "Come va l'Italia?" (lavoro, crescita, pressione fiscale): un solo modulo, montato
 // sull'elemento [data-come-va] con lo snapshot Eurostat, come per Europa e Regioni.
-async function initializeComeVa() {
+async function initializeComeVa(): Promise<void> {
   const root = document.querySelector("[data-come-va]");
   if (!root) return;
   try {
@@ -571,4 +688,4 @@ async function initializeComeVa() {
   }
 }
 
-initializeComeVa();
+void initializeComeVa();

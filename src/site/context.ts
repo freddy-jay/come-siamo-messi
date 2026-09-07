@@ -3,7 +3,7 @@
 // e viaggia esplicitamente da una funzione all'altra, cosi' nessun modulo tiene stato
 // mutabile in cima al file e chi legge una funzione vede da dove arriva quello che tocca.
 
-import { mustBe } from "./errors.ts";
+import { must, mustBe } from "./errors.ts";
 import type { AppState, PageElements, PlaygroundController, PlaygroundId, UnitKey, UnitMode } from "./types.ts";
 
 // Quante schede alla volta nel catalogo: e' il valore di partenza di state.visible, che
@@ -17,11 +17,24 @@ export interface UnitRegistry {
   readonly renderers: Map<UnitKey, () => void>;
 }
 
+// I due anni scelti trascinando su un grafico, come indici nella serie disegnata. Il tipo
+// vive qui e non in charts.ts perche' il contesto non puo' dipendere dai grafici: sarebbe
+// un ciclo di import fra i due moduli.
+export interface CompareRange {
+  readonly from: number;
+  readonly to: number;
+}
+
 export interface AppContext {
   readonly state: AppState;
   readonly elements: PageElements;
   readonly units: UnitRegistry;
   readonly playgrounds: Map<PlaygroundId, PlaygroundController>;
+  // Stato appeso ai nodi del DOM, non al modulo: il confronto aperto su ogni grafico e il
+  // markup con cui e' stato disegnato ogni palco. Erano proprieta' inventate sui nodi
+  // (container._compare, stage._markup), che nessun tipo copriva.
+  readonly chartCompare: WeakMap<HTMLElement, CompareRange>;
+  readonly stageMarkup: WeakMap<HTMLElement, string>;
 }
 
 // Lo stato di partenza, con gli stessi valori che il sito ha sempre avuto al primo
@@ -230,6 +243,16 @@ export function createAppContext(root: Document): AppContext {
     state: createAppState(),
     elements: collectElements(root),
     units: { modes: new Map(), renderers: new Map() },
-    playgrounds: new Map()
+    playgrounds: new Map(),
+    chartCompare: new WeakMap(),
+    stageMarkup: new WeakMap()
   };
+}
+
+// Il pannello interattivo di una pagina, preso dal contesto. Erano cinque controller a
+// livello di modulo (uno per pagina): chi li usava dava per scontato che esistessero, e un
+// undefined sarebbe esploso alla prima chiamata a render(). Qui ci si ferma subito, dicendo
+// quale pannello non e' stato registrato da initialize*().
+export function playground(ctx: AppContext, id: PlaygroundId): PlaygroundController {
+  return must(ctx.playgrounds.get(id), `pannello interattivo ${id}`);
 }

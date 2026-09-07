@@ -1,17 +1,119 @@
 // Pagina Redditi: la distribuzione dei redditi dichiarati per fascia d'età e il confronto
-// personale. I calcoli (classi, intervalli, celle non pubblicate) stanno in income-model.js;
-// qui c'è solo la presentazione. I testi sono in t`…` come in app.js, che passa t e la lingua.
+// personale. I calcoli (classi, intervalli, celle non pubblicate) stanno in income-model.ts;
+// qui c'è solo la presentazione. I testi sono in t`…` come in app.ts, che passa t e la lingua.
 import { compareIncome, countBounds, nationalBounds, nationalComparison, compactShare } from "./income-model.ts";
+import type { CountBounds } from "./income-model.ts";
+import { isIncomeSnapshot } from "./types.ts";
+import type { IncomeBand, IncomeGroup, IncomeSnapshot, Translate } from "./types.ts";
+import { MissingElementError, must, mustBe, PortalError, SnapshotError } from "./errors.ts";
 
-const escape = text => String(text).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+// Le cinque sostituzioni HTML. La regex di escape() lascia passare solo questi caratteri:
+// l'ultimo ramo non e' raggiungibile, e se lo diventasse e' meglio fermarsi che scrivere
+// «undefined» dentro la pagina.
+function escapeChar(char: string): string {
+  switch (char) {
+    case "&":
+      return "&amp;";
+    case "<":
+      return "&lt;";
+    case ">":
+      return "&gt;";
+    case '"':
+      return "&quot;";
+    case "'":
+      return "&#39;";
+    default:
+      throw new PortalError(`Carattere fuori dalla regex di escape: ${char}`);
+  }
+}
 
-export async function initializeIncome({ t, locale }) {
+function escape(text: string): string {
+  return text.replace(/[&<>"']/g, escapeChar);
+}
+
+// Una riga della tabella: l'etichetta della fascia e gli indici delle classi della fonte
+// che ci finiscono dentro (una sola nella vista a 34 classi, piu' d'una in quella a 9).
+interface BandRow {
+  readonly label: string;
+  readonly indices: readonly number[];
+}
+
+// La colonna «Tutte le età» non e' un gruppo pubblicato: ha solo il totale nazionale.
+interface NationalCohort {
+  readonly key: "all";
+  readonly total: number;
+}
+
+type Cohort = NationalCohort | IncomeGroup;
+
+// La colonna nazionale si riconosce dalla chiave, come ha sempre fatto il codice. Serve un
+// predicato e non un confronto in linea perché IncomeGroup dichiara key come stringa
+// qualsiasi: senza, il compilatore non sa che nel ramo «non è all» restano i gruppi d'età.
+function isNationalCohort(cohort: Cohort): cohort is NationalCohort {
+  return cohort.key === "all";
+}
+
+// I nodi della pagina. Qui non si restringe con instanceof come altrove: il finto DOM dei
+// test non costruisce veri HTMLInputElement, quindi le proprietà che il codice scrive sono
+// opzionali nel tipo e quelle che legge si controllano con `in`, che il finto DOM soddisfa.
+interface ControlNode extends HTMLElement {
+  disabled?: boolean;
+}
+
+interface FormNode extends HTMLElement {
+  noValidate?: boolean;
+}
+
+interface ValueNode extends ControlNode {
+  readonly value: string;
+}
+
+interface AmountNode extends ValueNode {
+  readonly valueAsNumber: number;
+}
+
+// Il genitore della tabella: nel browser ha sempre una classList, nel finto DOM dei test no.
+interface MaybeClassed {
+  readonly classList?: DOMTokenList;
+}
+
+function isValueNode(node: HTMLElement): node is ValueNode {
+  return "value" in node;
+}
+
+function isAmountNode(node: HTMLElement): node is AmountNode {
+  return "valueAsNumber" in node;
+}
+
+function pageNode(id: string): HTMLElement {
+  return must(document.getElementById(id), `#${id}`);
+}
+
+function valueNode(id: string): ValueNode {
+  const node = pageNode(id);
+  if (!isValueNode(node)) throw new MissingElementError(`#${id}`);
+  return node;
+}
+
+function amountNode(id: string): AmountNode {
+  const node = pageNode(id);
+  if (!isAmountNode(node)) throw new MissingElementError(`#${id}`);
+  return node;
+}
+
+// Quello che app.ts passa alla pagina: la funzione di traduzione e la lingua dei numeri.
+export interface InitializeIncomeOptions {
+  readonly t: Translate;
+  readonly locale: string;
+}
+
+export async function initializeIncome({ t, locale }: InitializeIncomeOptions): Promise<void> {
   const integer = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
   const decimal = new Intl.NumberFormat(locale, { maximumFractionDigits: 1, minimumFractionDigits: 1 });
-  const money = value => `${integer.format(value)} €`;
-  const ageName = key => (key === "oltre 64" ? t`65 anni e oltre` : t`${key.replaceAll(" - ", "–")} anni`);
-  const numberRange = ([low, high]) => (low === high ? integer.format(low) : `${integer.format(low)}–${integer.format(high)}`);
-  const percentRange = ([low, high], total) => {
+  const money = (value: number): string => `${integer.format(value)} €`;
+  const ageName = (key: string): string => (key === "oltre 64" ? t`65 anni e oltre` : t`${key.replaceAll(" - ", "–")} anni`);
+  const numberRange = ([low, high]: CountBounds): string => (low === high ? integer.format(low) : `${integer.format(low)}–${integer.format(high)}`);
+  const percentRange = ([low, high]: CountBounds, total: number): string => {
     if (low === high) {
       if (low > 0 && (low / total) * 100 < 0.1) return `<${decimal.format(0.1)}%`;
       return `${decimal.format((low / total) * 100)}%`;
@@ -20,9 +122,9 @@ export async function initializeIncome({ t, locale }) {
     return `${decimal.format(Math.floor((low / total) * 1000) / 10)}–${decimal.format(Math.ceil((high / total) * 1000) / 10)}%`;
   };
   // La classe MEF resta leggibile con il suo nome ufficiale: «da 29.000 a 35.000».
-  const bandName = band =>
+  const bandName = (band: IncomeBand): string =>
     band.lower === null
-      ? t`meno di ${money(band.upper)}`
+      ? t`meno di ${money(must(band.upper, "limite superiore della prima classe di reddito"))}`
       : band.upper === null
         ? t`oltre ${money(band.lower)}`
         : band.lower === 0 && band.upper === 0
@@ -31,22 +133,24 @@ export async function initializeIncome({ t, locale }) {
             ? t`da ${money(band.lower)} a 0 €`
             : t`da ${money(band.lower)} a ${money(band.upper)}`;
 
-  const tableRoot = document.getElementById("income-distribution");
-  const detail = document.getElementById("income-detail");
-  const form = document.getElementById("income-form");
-  const amount = document.getElementById("income-amount");
-  const age = document.getElementById("income-age");
-  const resultRoot = document.getElementById("income-result");
-  const error = document.getElementById("income-input-error");
+  const tableRoot = pageNode("income-distribution");
+  const detail: ControlNode = pageNode("income-detail");
+  const form: FormNode = pageNode("income-form");
+  const amount = amountNode("income-amount");
+  const age = valueNode("income-age");
+  const resultRoot = pageNode("income-result");
+  const error = pageNode("income-input-error");
 
   // Senza lo snapshot la tabella resterebbe «in caricamento» per sempre, i controlli spenti
   // senza spiegazione e le cifre di riserva scritte a mano nell'HTML sembrerebbero dati della
   // fonte. Il messaggio è in linea, dove il lettore sta guardando, non solo nel toast in basso.
-  let data;
+  let data: IncomeSnapshot;
   try {
     const response = await fetch("/data/income.json", { cache: "no-cache" });
     if (!response.ok) throw new Error(`Redditi: HTTP ${response.status}`);
-    data = await response.json();
+    const payload: unknown = await response.json();
+    if (!isIncomeSnapshot(payload)) throw new SnapshotError("/data/income.json", "Snapshot dei redditi fuori forma");
+    data = payload;
   } catch (failure) {
     tableRoot.setAttribute("aria-busy", "false");
     tableRoot.innerHTML =
@@ -68,18 +172,19 @@ export async function initializeIncome({ t, locale }) {
   }
   let detailed = false;
   let submitted = false;
-  const broadBands = [
+  const broadRanges = [
+    [0, 10000],
+    [10000, 20000],
+    [20000, 35000],
+    [35000, 50000],
+    [50000, 75000],
+    [75000, 100000],
+    [100000, 200000],
+    [200000, null]
+  ] as const;
+  const broadBands: readonly BandRow[] = [
     { label: "≤ 0 €", indices: [0, 1, 2] },
-    ...[
-      [0, 10000],
-      [10000, 20000],
-      [20000, 35000],
-      [35000, 50000],
-      [50000, 75000],
-      [75000, 100000],
-      [100000, 200000],
-      [200000, null]
-    ].map(([lower, upper]) => ({
+    ...broadRanges.map(([lower, upper]) => ({
       label: upper === null ? t`oltre ${money(200000)}` : t`${lower / 1000}–${upper / 1000} mila €`,
       indices: data.bands.flatMap((band, i) =>
         band.lower !== null && band.lower >= lower && band.upper !== 0 && (upper === null || (band.upper !== null && band.upper <= upper)) ? [i] : []
@@ -88,14 +193,15 @@ export async function initializeIncome({ t, locale }) {
   ];
 
   // La frase d'apertura: due fatti dalla distribuzione nazionale, con i numeri dello snapshot.
-  function renderLead() {
+  function renderLead(): void {
     const lead = document.querySelector("[data-income-lead]");
     if (!lead) return;
-    const indices = test => data.bands.flatMap((band, i) => (test(band) ? [i] : []));
+    const indices = (test: (band: IncomeBand) => boolean): number[] => data.bands.flatMap((band, i) => (test(band) ? [i] : []));
     // Nella frase d'apertura bastano i numeri interi: se l'intervallo (celle non pubblicate)
     // cade dentro lo stesso intero si mostra un solo numero, altrimenti "tra X% e Y%".
-    const rough = ([low, high]) => {
-      const [a, b] = [Math.floor((low / data.total) * 100), Math.ceil((high / data.total) * 100)];
+    const rough = ([low, high]: CountBounds): string => {
+      const a = Math.floor((low / data.total) * 100);
+      const b = Math.ceil((high / data.total) * 100);
       return a === b || Math.round((low / data.total) * 100) === Math.round((high / data.total) * 100)
         ? `${Math.round((low / data.total) * 100)}%`
         : t`tra ${a}% e ${b}%`;
@@ -116,11 +222,11 @@ export async function initializeIncome({ t, locale }) {
     lead.textContent = `${t`Nel ${data.taxYear} hanno dichiarato un reddito ${millions} milioni di persone. Sotto i 20.000 euro l’anno: ${under} di loro. Sopra i 50.000: ${over}.`} ${t`Qui vedi come si distribuiscono i redditi, fascia d’età per fascia d’età, e dove ti collochi tu.`}`;
   }
 
-  let openRow = null;
-  const compactBand = row => {
-    const first = data.bands[row.indices[0]];
-    const last = data.bands[row.indices.at(-1)];
-    const fmt = n => new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(n / 1000);
+  let openRow: number | null = null;
+  const compactBand = (row: BandRow): string => {
+    const first = must(data.bands[must(row.indices[0], "prima classe della fascia")], "classe di reddito della fascia");
+    const last = must(data.bands[must(row.indices.at(-1), "ultima classe della fascia")], "classe di reddito della fascia");
+    const fmt = (n: number): string => new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(n / 1000);
     if (first.lower === null && last.upper === 0) return "≤ 0";
     if (first.lower === null) return "< −1";
     if (last.upper === null) return "> " + fmt(first.lower);
@@ -128,22 +234,23 @@ export async function initializeIncome({ t, locale }) {
     return fmt(first.lower) + "–" + fmt(last.upper);
   };
 
-  function renderTable() {
+  function renderTable(): void {
     openRow = null;
-    const rows = detailed ? data.bands.map((band, i) => ({ label: bandName(band), indices: [i] })) : broadBands;
-    const cohorts = [{ key: "all", total: data.total }, ...data.groups];
-    const cohortName = group => (group.key === "all" ? t`Tutte le età` : ageName(group.key));
-    const boundsFor = (group, row) => (group.key === "all" ? nationalBounds(data, row.indices) : countBounds(group, row.indices));
+    const rows: readonly BandRow[] = detailed ? data.bands.map((band, i) => ({ label: bandName(band), indices: [i] })) : broadBands;
+    const cohorts: readonly Cohort[] = [{ key: "all", total: data.total }, ...data.groups];
+    const cohortName = (group: Cohort): string => (group.key === "all" ? t`Tutte le età` : ageName(group.key));
+    const boundsFor = (group: Cohort, row: BandRow): CountBounds =>
+      isNationalCohort(group) ? nationalBounds(data, row.indices) : countBounds(group, row.indices);
     // Un conteggio per colonna anche sul telefono: senza, la colonna 0–14 (45 mila persone
     // su 42,8 milioni) sembra grande quanto le altre proprio dove ha la cella più scura.
-    const compactCount = total =>
+    const compactCount = (total: number): string =>
       total >= 1_000_000
         ? t`${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(total / 1_000_000)} mln`
         : t`${integer.format(Math.round(total / 1000))} mila`;
     // Il segno di percentuale anche nella vista stretta: "23" da solo non dice di che cosa
     // sia il 23. L'asterisco delle celle non pubblicate dalla fonte resta in coda.
-    const withPercent = value => (value.endsWith("*") ? value.slice(0, -1) + "%*" : value + "%");
-    const toggleAttributes = i => 'data-income-row="' + i + '" aria-expanded="false" aria-controls="income-row-detail-' + i + '"';
+    const withPercent = (value: string): string => (value.endsWith("*") ? value.slice(0, -1) + "%*" : value + "%");
+    const toggleAttributes = (i: number): string => `data-income-row="${i}" aria-expanded="false" aria-controls="income-row-detail-${i}"`;
     // Le quote servono due volte (colore e legenda): si calcolano una volta sola.
     const matrix = rows.map(row => cohorts.map(group => boundsFor(group, row)));
     // Il colore misura la quota della colonna, con una rampa lineare fino al valore più alto
@@ -153,9 +260,9 @@ export async function initializeIncome({ t, locale }) {
     // sopra la griglia (ogni colonna somma a 100). Con una rampa unica per tutta la tabella
     // la colonna 0–14, che sono 45 mila persone su 42,8 milioni, aveva da sola le due celle
     // piu’ scure e sembrava la piu’ importante.
-    const columnPeak = cohorts.map((group, j) => Math.max(...matrix.map(row => row[j][0] / group.total), 0.01));
-    const cell = (group, bounds, row, i, j) => {
-      const heat = (bounds[0] / group.total / columnPeak[j]) * 100;
+    const columnPeak = cohorts.map((group, j) => Math.max(...matrix.map(row => must(row[j], "cella della matrice delle quote")[0] / group.total), 0.01));
+    const cell = (group: Cohort, bounds: CountBounds, row: BandRow, i: number, j: number): string => {
+      const heat = (bounds[0] / group.total / must(columnPeak[j], "massimo della colonna")) * 100;
       const label = cohortName(group);
       const accessible = label + ": " + percentRange(bounds, group.total) + " · " + row.label + ". " + t`Apri i dettagli`;
       return (
@@ -164,9 +271,7 @@ export async function initializeIncome({ t, locale }) {
         '" class="' +
         (heat > 72 ? "heat-dark" : "") +
         (group.key === "all" ? " income-total-col" : "") +
-        '" style="--heat:' +
-        heat +
-        '%"><button type="button" class="income-cell-button" ' +
+        `" style="--heat:${heat}%"><button type="button" class="income-cell-button" ` +
         toggleAttributes(i) +
         ' aria-label="' +
         escape(accessible) +
@@ -177,7 +282,7 @@ export async function initializeIncome({ t, locale }) {
         "</span></button></td>"
       );
     };
-    const header = group => {
+    const header = (group: Cohort): string => {
       const short = group.key === "all" ? t`Tutti` : group.key === "oltre 64" ? "65+" : group.key.replace(" - ", "–<wbr>");
       return (
         '<th scope="col"' +
@@ -205,19 +310,18 @@ export async function initializeIncome({ t, locale }) {
       "</tr></thead><tbody>" +
       rows
         .map((row, i) => {
+          const rowBounds = must(matrix[i], "riga della matrice delle quote");
           const detailBody =
             '<div class="income-row-panel"><div class="income-row-panel-head"><h3>' +
             escape(row.label) +
-            '</h3><button type="button" class="income-row-close" data-income-row="' +
-            i +
-            '" aria-label="' +
+            `</h3><button type="button" class="income-row-close" data-income-row="${i}" aria-label="` +
             t`Chiudi i dettagli della fascia` +
             '">×</button></div><p>' +
             t`Quota e numero di contribuenti in questa fascia di reddito, per età.` +
             "</p><dl>" +
             cohorts
               .map((group, j) => {
-                const bounds = matrix[i][j];
+                const bounds = must(rowBounds[j], "cella della matrice delle quote");
                 return (
                   "<div><dt>" +
                   cohortName(group) +
@@ -244,10 +348,8 @@ export async function initializeIncome({ t, locale }) {
             '"><span aria-hidden="true">' +
             escape(compactBand(row)).replace("–", "–<wbr>") +
             "</span></button></th>" +
-            cohorts.map((group, j) => cell(group, matrix[i][j], row, i, j)).join("") +
-            '</tr><tr class="income-detail-row" id="income-row-detail-' +
-            i +
-            '" hidden><td colspan="7">' +
+            cohorts.map((group, j) => cell(group, must(rowBounds[j], "cella della matrice delle quote"), row, i, j)).join("") +
+            `</tr><tr class="income-detail-row" id="income-row-detail-${i}" hidden><td colspan="7">` +
             detailBody +
             "</td></tr>"
           );
@@ -264,29 +366,36 @@ export async function initializeIncome({ t, locale }) {
     detail.setAttribute("aria-pressed", String(detailed));
     // Il nome dell'asse verticale sale in alto solo nella vista lunga a 34 classi.
     // Il contenitore .income-axes e' il genitore diretto; il guard serve al finto DOM dei test.
-    if (tableRoot.parentElement?.classList) tableRoot.parentElement.classList.toggle("is-detailed", detailed);
+    const axes: MaybeClassed | null = tableRoot.parentElement;
+    if (axes?.classList) axes.classList.toggle("is-detailed", detailed);
     detail.textContent = detailed ? t`Torna alle 9 fasce` : t`Mostra tutte le 34 classi MEF`;
   }
 
   tableRoot.addEventListener("click", event => {
-    const button = event.target.closest("button[data-income-row]");
+    const button = mustBe(event.target, Element, "bersaglio del click sulla tabella dei redditi").closest("button[data-income-row]");
     if (!button) return;
-    const index = Number(button.dataset.incomeRow);
+    const node = mustBe(button, HTMLElement, "button[data-income-row]");
+    const index = Number(node.dataset["incomeRow"]);
     if (!Number.isInteger(index)) return;
-    const panel = document.getElementById("income-row-detail-" + index);
+    const panel = document.getElementById(`income-row-detail-${index}`);
     if (!panel) return;
     const opening = panel.hidden;
     if (openRow !== null) {
-      document.getElementById("income-row-detail-" + openRow).hidden = true;
-      tableRoot.querySelectorAll('[data-income-row="' + openRow + '"]').forEach(item => item.setAttribute("aria-expanded", "false"));
+      must(document.getElementById(`income-row-detail-${openRow}`), `#income-row-detail-${openRow}`).hidden = true;
+      tableRoot.querySelectorAll(`[data-income-row="${openRow}"]`).forEach(item => {
+        item.setAttribute("aria-expanded", "false");
+      });
     }
     panel.hidden = !opening;
-    tableRoot.querySelectorAll('[data-income-row="' + index + '"]').forEach(item => item.setAttribute("aria-expanded", String(opening)));
+    tableRoot.querySelectorAll(`[data-income-row="${index}"]`).forEach(item => {
+      item.setAttribute("aria-expanded", String(opening));
+    });
     openRow = opening ? index : null;
-    if (!opening && button.classList.contains("income-row-close")) tableRoot.querySelector('.income-band-button[data-income-row="' + index + '"]').focus();
+    if (!opening && node.classList.contains("income-row-close"))
+      mustBe(tableRoot.querySelector(`.income-band-button[data-income-row="${index}"]`), HTMLElement, ".income-band-button").focus();
   });
 
-  function renderComparison() {
+  function renderComparison(): void {
     if (!submitted) return;
     const value = amount.valueAsNumber;
     const valid = amount.value.trim() !== "" && Number.isFinite(value);
@@ -303,7 +412,7 @@ export async function initializeIncome({ t, locale }) {
     const label = group ? ageName(group.key) : t`Tutte le età`;
     const low = (comparison.below[0] / comparison.total) * 100;
     const high = (comparison.below[1] / comparison.total) * 100;
-    const band = data.bands[comparison.index];
+    const band = must(data.bands[comparison.index], "classe di reddito del confronto");
     // Il numero grande apre la frase, senza articolo: "il 69%" ma "l'81%" non si può decidere a priori.
     const who = group ? t`dei contribuenti di ${label} dichiara meno di te` : t`dei contribuenti italiani dichiara meno di te`;
     resultRoot.innerHTML = `<article class="income-result-card">
@@ -320,7 +429,8 @@ export async function initializeIncome({ t, locale }) {
 
   renderLead();
   renderTable();
-  for (const control of [detail, amount, age, document.getElementById("income-submit")]) control.disabled = false;
+  const controls: readonly ControlNode[] = [detail, amount, age, pageNode("income-submit")];
+  for (const control of controls) control.disabled = false;
   detail.addEventListener("click", () => {
     detailed = !detailed;
     renderTable();
@@ -328,8 +438,8 @@ export async function initializeIncome({ t, locale }) {
   form.noValidate = true;
   // Il risultato vive in aria-live: ricostruirlo a ogni tasto faceva annunciare 3 €, 30 €,
   // 300 €… mentre si scrive 30.000. Si aspetta mezzo secondo dall'ultima battuta.
-  let pending = null;
-  const comparisonNow = () => {
+  let pending: ReturnType<typeof setTimeout> | undefined;
+  const comparisonNow = (): void => {
     clearTimeout(pending);
     renderComparison();
   };

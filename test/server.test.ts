@@ -1,21 +1,44 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { get as httpGet } from "node:http";
+import type { IncomingHttpHeaders, OutgoingHttpHeaders } from "node:http";
+import type { AddressInfo } from "node:net";
 import { gunzipSync } from "node:zlib";
+import { must } from "../src/site/errors.ts";
 
-process.env.COME_SIAMO_MESSI_NO_LISTEN = "1";
+process.env["COME_SIAMO_MESSI_NO_LISTEN"] = "1";
 const { server, acceptsGzip, matchesEtag, publicPath } = await import("../server.ts");
 
-let origin;
+// Niente variabile mutabile a livello di modulo per l'indirizzo: si legge server.address()
+// al bisogno, una volta che before() ha messo il server in ascolto.
+function serverAddress(): AddressInfo {
+  const address = server.address();
+  if (address === null || typeof address === "string") throw new Error("il server di test non è in ascolto su una porta TCP");
+  return address;
+}
+
+function origin(): string {
+  return `http://127.0.0.1:${serverAddress().port}`;
+}
 
 before(async () => {
-  await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
-  origin = `http://127.0.0.1:${server.address().port}`;
+  await new Promise<void>(resolve => {
+    server.listen(0, "127.0.0.1", () => {
+      resolve();
+    });
+  });
 });
 
-after(() => new Promise(resolve => server.close(resolve)));
+after(
+  () =>
+    new Promise<void>(resolve => {
+      server.close(() => {
+        resolve();
+      });
+    })
+);
 
-test("acceptsGzip rispetta q=0 e il carattere jolly", () => {
+void test("acceptsGzip rispetta q=0 e il carattere jolly", () => {
   assert.equal(acceptsGzip("gzip"), true);
   assert.equal(acceptsGzip("gzip, deflate, br"), true);
   assert.equal(acceptsGzip("gzip;q=0.8"), true);
@@ -28,7 +51,7 @@ test("acceptsGzip rispetta q=0 e il carattere jolly", () => {
   assert.equal(acceptsGzip(undefined), false);
 });
 
-test("matchesEtag gestisce «*», le liste e i validatori deboli", () => {
+void test("matchesEtag gestisce «*», le liste e i validatori deboli", () => {
   const etag = '"abc-123"';
   assert.equal(matchesEtag('"abc-123"', etag), true);
   assert.equal(matchesEtag("*", etag), true);
@@ -37,24 +60,24 @@ test("matchesEtag gestisce «*», le liste e i validatori deboli", () => {
   assert.equal(matchesEtag('"altro"', etag), false);
 });
 
-test("publicPath non esce da public/ e non esplode sul percent-encoding malformato", () => {
+void test("publicPath non esce da public/ e non esplode sul percent-encoding malformato", () => {
   assert.equal(publicPath("/%"), null, "un percent-encoding rotto non deve lanciare");
   assert.equal(publicPath("/../server.mjs"), null);
   assert.equal(publicPath("/%2e%2e/%2e%2e/etc/passwd"), null);
   assert.ok(publicPath("/index.html"));
 });
 
-test("una richiesta malformata risponde 404 e lascia il server in piedi", async () => {
-  const broken = await fetch(`${origin}/%`);
+void test("una richiesta malformata risponde 404 e lascia il server in piedi", async () => {
+  const broken = await fetch(`${origin()}/%`);
   assert.equal(broken.status, 404);
-  const after = await fetch(`${origin}/index.html`);
+  const after = await fetch(`${origin()}/index.html`);
   assert.equal(after.status, 200, "il processo deve essere sopravvissuto alla richiesta precedente");
 });
 
-test("serve index.html con ETag, Content-Length e nessuna compressione non richiesta", async () => {
-  const response = await fetch(`${origin}/`, { headers: { "Accept-Encoding": "identity" } });
+void test("serve index.html con ETag, Content-Length e nessuna compressione non richiesta", async () => {
+  const response = await fetch(`${origin()}/`, { headers: { "Accept-Encoding": "identity" } });
   assert.equal(response.status, 200);
-  assert.match(response.headers.get("content-type"), /text\/html/);
+  assert.match(must(response.headers.get("content-type"), "content-type"), /text\/html/);
   assert.equal(response.headers.get("cache-control"), "no-cache");
   assert.equal(response.headers.get("vary"), "Accept-Encoding");
   assert.ok(response.headers.get("etag"));
@@ -63,21 +86,28 @@ test("serve index.html con ETag, Content-Length e nessuna compressione non richi
   assert.equal(Number(response.headers.get("content-length")), Buffer.byteLength(body));
 });
 
+interface RawResponse {
+  headers: IncomingHttpHeaders;
+  body: Buffer;
+}
+
 // fetch() decomprime da solo: per verificare che i byte sul filo siano davvero gzip serve
 // una richiesta grezza, altrimenti il test passerebbe anche senza compressione.
-function rawGet(path, headers) {
+function rawGet(path: string, headers: OutgoingHttpHeaders): Promise<RawResponse> {
   return new Promise((resolve, reject) => {
-    const request = httpGet({ host: "127.0.0.1", port: server.address().port, path, headers }, response => {
-      const chunks = [];
-      response.on("data", chunk => chunks.push(chunk));
-      response.on("end", () => resolve({ headers: response.headers, body: Buffer.concat(chunks) }));
+    const request = httpGet({ host: "127.0.0.1", port: serverAddress().port, path, headers }, response => {
+      const chunks: Buffer[] = [];
+      response.on("data", (chunk: Buffer) => chunks.push(chunk));
+      response.on("end", () => {
+        resolve({ headers: response.headers, body: Buffer.concat(chunks) });
+      });
     });
     request.on("error", reject);
   });
 }
 
-test("comprime quando il client lo accetta e il corpo si decomprime intatto", async () => {
-  const identity = await fetch(`${origin}/index.html`, { headers: { "Accept-Encoding": "identity" } });
+void test("comprime quando il client lo accetta e il corpo si decomprime intatto", async () => {
+  const identity = await fetch(`${origin()}/index.html`, { headers: { "Accept-Encoding": "identity" } });
   const plain = await identity.text();
 
   const raw = await rawGet("/", { "Accept-Encoding": "gzip" });
@@ -87,7 +117,7 @@ test("comprime quando il client lo accetta e il corpo si decomprime intatto", as
   assert.equal(gunzipSync(raw.body).toString("utf8"), plain);
 });
 
-test("chi rifiuta gzip riceve il corpo in chiaro", async () => {
+void test("chi rifiuta gzip riceve il corpo in chiaro", async () => {
   const raw = await rawGet("/", { "Accept-Encoding": "gzip;q=0, identity" });
   assert.equal(raw.headers["content-encoding"], undefined);
   assert.match(raw.body.toString("utf8"), /<!doctype html>/i);
@@ -95,33 +125,33 @@ test("chi rifiuta gzip riceve il corpo in chiaro", async () => {
 
 // Indirizzi puliti come in produzione (Vercel, cleanUrls): ".html" reindirizza
 // una volta per tutte, l'indirizzo senza estensione serve la pagina.
-test("gli indirizzi .html reindirizzano alla versione pulita, che viene servita", async () => {
-  const redirected = await fetch(`${origin}/ricchezza.html?scene=conti`, { redirect: "manual" });
+void test("gli indirizzi .html reindirizzano alla versione pulita, che viene servita", async () => {
+  const redirected = await fetch(`${origin()}/ricchezza.html?scene=conti`, { redirect: "manual" });
   assert.equal(redirected.status, 308);
   assert.equal(redirected.headers.get("location"), "/ricchezza?scene=conti");
 
-  const home = await fetch(`${origin}/index.html`, { redirect: "manual" });
+  const home = await fetch(`${origin()}/index.html`, { redirect: "manual" });
   assert.equal(home.status, 308);
   assert.equal(home.headers.get("location"), "/");
 
-  const clean = await fetch(`${origin}/ricchezza`);
+  const clean = await fetch(`${origin()}/ricchezza`);
   assert.equal(clean.status, 200);
-  assert.match(clean.headers.get("content-type"), /text\/html/);
+  assert.match(must(clean.headers.get("content-type"), "content-type"), /text\/html/);
 });
 
-test("gzip e identità non condividono lo stesso ETag", async () => {
-  const identity = await fetch(`${origin}/index.html`, { headers: { "Accept-Encoding": "identity" } });
-  const gzipped = await fetch(`${origin}/index.html`, { headers: { "Accept-Encoding": "gzip" } });
+void test("gzip e identità non condividono lo stesso ETag", async () => {
+  const identity = await fetch(`${origin()}/index.html`, { headers: { "Accept-Encoding": "identity" } });
+  const gzipped = await fetch(`${origin()}/index.html`, { headers: { "Accept-Encoding": "gzip" } });
   assert.notEqual(identity.headers.get("etag"), gzipped.headers.get("etag"));
 });
 
-test("rivalida con 304 su If-None-Match, senza corpo né Content-Encoding", async () => {
-  const first = await fetch(`${origin}/index.html`, { headers: { "Accept-Encoding": "gzip" } });
+void test("rivalida con 304 su If-None-Match, senza corpo né Content-Encoding", async () => {
+  const first = await fetch(`${origin()}/index.html`, { headers: { "Accept-Encoding": "gzip" } });
   await first.arrayBuffer();
-  const etag = first.headers.get("etag");
+  const etag = must(first.headers.get("etag"), "etag");
 
   for (const value of [etag, "*", `W/${etag}`, `"vecchio", ${etag}`]) {
-    const revalidated = await fetch(`${origin}/index.html`, {
+    const revalidated = await fetch(`${origin()}/index.html`, {
       headers: { "Accept-Encoding": "gzip", "If-None-Match": value }
     });
     assert.equal(revalidated.status, 304, `If-None-Match: ${value} doveva dare 304`);
@@ -130,35 +160,35 @@ test("rivalida con 304 su If-None-Match, senza corpo né Content-Encoding", asyn
   }
 });
 
-test("un ETag che non corrisponde riceve di nuovo il corpo completo", async () => {
-  const response = await fetch(`${origin}/index.html`, { headers: { "If-None-Match": '"non-esiste"' } });
+void test("un ETag che non corrisponde riceve di nuovo il corpo completo", async () => {
+  const response = await fetch(`${origin()}/index.html`, { headers: { "If-None-Match": '"non-esiste"' } });
   assert.equal(response.status, 200);
   assert.ok((await response.text()).length > 0);
 });
 
-test("HEAD non manda corpo e i metodi di scrittura sono rifiutati", async () => {
-  const head = await fetch(`${origin}/index.html`, { method: "HEAD" });
+void test("HEAD non manda corpo e i metodi di scrittura sono rifiutati", async () => {
+  const head = await fetch(`${origin()}/index.html`, { method: "HEAD" });
   assert.equal(head.status, 200);
   assert.equal((await head.text()).length, 0);
 
-  const post = await fetch(`${origin}/index.html`, { method: "POST" });
+  const post = await fetch(`${origin()}/index.html`, { method: "POST" });
   assert.equal(post.status, 405);
   assert.equal(post.headers.get("allow"), "GET, HEAD");
 });
 
-test("una directory o un file assente danno 404, non un crash", async () => {
-  assert.equal((await fetch(`${origin}/data`)).status, 404);
-  assert.equal((await fetch(`${origin}/manca.html`)).status, 404);
-  assert.equal((await fetch(`${origin}/index.html`)).status, 200);
+void test("una directory o un file assente danno 404, non un crash", async () => {
+  assert.equal((await fetch(`${origin()}/data`)).status, 404);
+  assert.equal((await fetch(`${origin()}/manca.html`)).status, 404);
+  assert.equal((await fetch(`${origin()}/index.html`)).status, 200);
 });
 
-test("una cartella come /en serve il suo index.html, con o senza barra finale", async () => {
+void test("una cartella come /en serve il suo index.html, con o senza barra finale", async () => {
   for (const path of ["/en", "/en/"]) {
-    const response = await fetch(`${origin}${path}`);
+    const response = await fetch(`${origin()}${path}`);
     assert.equal(response.status, 200, path);
     assert.match(await response.text(), /<html lang="en">/, `${path} deve servire public/en/index.html`);
   }
-  const page = await fetch(`${origin}/en/pensioni`);
+  const page = await fetch(`${origin()}/en/pensioni`);
   assert.equal(page.status, 200);
   assert.match(await page.text(), /<html lang="en">/);
 });

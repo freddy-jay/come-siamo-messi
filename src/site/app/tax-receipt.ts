@@ -2,11 +2,12 @@
 // scontrino che ripartisce l'importo sulle missioni di spesa del rendiconto. La stima e'
 // dichiarata tale; la ripartizione e' un esercizio illustrativo, non un rendiconto.
 
-import { MISSION_EXAMPLES, MISSION_LABELS, missionBreakdown, stateMissions } from "./budget.ts";
-import { elements } from "./dom.ts";
+import type { AppContext } from "../context.ts";
+import { must } from "../errors.ts";
+import type { MissionBreakdownPart, MissionTotal } from "./budget.ts";
+import { missionBreakdown, missionExample, missionLabel, stateMissions } from "./budget.ts";
 import { decimalFormatter, escapeHtml, escapeLabel, formatBillions, formatDate, numberFormatter } from "./format.ts";
 import { LOCALE_TAG, localHref, t } from "./i18n.ts";
-import { state } from "./state.ts";
 
 // "Dove finiscono le mie tasse": stima IRPEF con gli scaglioni in vigore dal 2026 e scontrino che
 // ripartisce l'importo sulle missioni di spesa del rendiconto. La stima è dichiarata
@@ -16,9 +17,9 @@ const IRPEF_BRACKETS = [
   { upTo: 28_000, rate: 0.23 },
   { upTo: 50_000, rate: 0.33 },
   { upTo: Infinity, rate: 0.43 }
-];
+] as const;
 
-function estimateIrpef(income) {
+function estimateIrpef(income: number): number {
   let remaining = Math.max(0, income);
   let previousCap = 0;
   let tax = 0;
@@ -34,15 +35,18 @@ function estimateIrpef(income) {
 
 const euroFormatter = new Intl.NumberFormat(LOCALE_TAG, { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
 
-export function renderTaxReceipt() {
-  if (!elements.taxReceipt || !state.accounts) return;
-  const row = state.accounts.series.at(-1);
+export function renderTaxReceipt(ctx: AppContext): void {
+  const receipt = ctx.elements.taxReceipt;
+  const accounts = ctx.state.accounts;
+  if (!receipt || !accounts) return;
+  const row = must(accounts.series.at(-1), "ultimo anno del rendiconto");
   const missions = stateMissions(row);
   const total = missions.reduce((sum, item) => sum + item.value, 0);
   if (!missions.length || total <= 0) return;
-  const income = Math.max(0, Number(elements.taxIncome.value) || 0);
-  if (elements.taxAmount.dataset.manual !== "1") elements.taxAmount.value = String(Math.round(estimateIrpef(income)));
-  const amount = Math.max(0, Number(elements.taxAmount.value) || 0);
+  const income = Math.max(0, Number(must(ctx.elements.taxIncome, "#tax-income").value) || 0);
+  const amountField = must(ctx.elements.taxAmount, "#tax-amount");
+  if (amountField.dataset["manual"] !== "1") amountField.value = String(Math.round(estimateIrpef(income)));
+  const amount = Math.max(0, Number(amountField.value) || 0);
   // Come nel sito che ha ispirato la pagina: lo Stato spende più di quanto incassa,
   // quindi la spesa fatta "a tuo nome" è la tua IRPEF più una parte presa in prestito,
   // nella stessa proporzione del rendiconto (spese finali / entrate finali).
@@ -51,7 +55,7 @@ export function renderTaxReceipt() {
   const borrowed = Math.max(0, spendShare - amount);
   const shown = missions.slice(0, 12);
   const rest = missions.slice(12);
-  const lines = [
+  const lines: MissionTotal[] = [
     ...shown,
     ...(rest.length ? [{ code: "others", label: t`Tutte le altre voci (${rest.length})`, value: rest.reduce((sum, item) => sum + item.value, 0) }] : [])
   ];
@@ -63,17 +67,17 @@ export function renderTaxReceipt() {
   const monthly = amount / 12;
   // Quando l'importo è scritto a mano, la nota non può continuare a chiamarlo "la nostra
   // stima": è un numero dell'utente, e il portale non spaccia per proprio un dato altrui.
-  elements.taxNote.textContent =
+  must(ctx.elements.taxNote, "#tax-note").textContent =
     income <= 0
       ? t`Scrivi un reddito, oppure direttamente l’IRPEF che paghi.`
-      : elements.taxAmount.dataset.manual === "1"
+      : amountField.dataset["manual"] === "1"
         ? t`Stai usando ${euroFormatter.format(amount)} l’anno, l’importo scritto da te. La nostra stima a scaglioni sarebbe ${euroFormatter.format(Math.round(estimateIrpef(income)))}.`
         : t`Stima a scaglioni: ${euroFormatter.format(amount)} l’anno, circa ${euroFormatter.format(monthly)} al mese. Se conosci la tua IRPEF, correggila nel campo qui sopra.`;
   // Con l'IRPEF a zero (campo svuotato per scrivere il proprio importo) l'elenco
   // diventerebbe tredici righe da 0 €, con le loro percentuali, mentre il resto della
   // pagina sparisce: una frase sola dentro la stessa card è più onesta e non fa
   // sgonfiare la pagina sotto le dita.
-  elements.taxReceipt.innerHTML =
+  receipt.innerHTML =
     amount <= 0
       ? `
     <p class="tax-receipt-empty">${t`Scrivi il tuo reddito e lo scontrino si compila da solo.`}</p>
@@ -91,10 +95,10 @@ export function renderTaxReceipt() {
     <ul>${lines
       .map(item => {
         const share = item.value / total;
-        const open = state.taxFocus === item.code;
+        const open = ctx.state.taxFocus === item.code;
         return `<li class="${open ? "open" : ""}">
         <button type="button" data-mission="${escapeHtml(item.code)}" aria-expanded="${open}">
-          <span>${escapeLabel(MISSION_LABELS[item.code] ?? item.label)}</span>
+          <span>${escapeLabel(missionLabel(item.code) ?? item.label)}</span>
           <b>${euroFormatter.format(spendShare * share)}</b>
           <small>${decimalFormatter.format(share * 100)}%</small>
           <span class="tax-line-bar" aria-hidden="true"><i style="width:${((item.value / maxValue) * 100).toFixed(2)}%"></i></span>
@@ -105,9 +109,9 @@ export function renderTaxReceipt() {
                 // Per il gruppo "tutte le altre voci" le sottovoci sono le missioni escluse
                 // dalle prime dodici: senza, la quarta riga per importo restava l'unica muta,
                 // e polizia, giustizia e università sparivano dalla pagina.
-                const parts =
+                const parts: MissionBreakdownPart[] =
                   item.code === "others"
-                    ? rest.map(mission => ({ label: MISSION_LABELS[mission.code] ?? mission.label, value: mission.value }))
+                    ? rest.map(mission => ({ label: missionLabel(mission.code) ?? mission.label, value: mission.value }))
                     : missionBreakdown(row, item.code);
                 const subList =
                   parts.length > 1
@@ -118,8 +122,8 @@ export function renderTaxReceipt() {
                     : "";
                 // Il nome che il rendiconto usa davvero: senza, la riga riscritta in italiano
                 // corrente non sarebbe più ritrovabile nella fonte.
-                const official = MISSION_LABELS[item.code] ? `<p class="tax-line-official">${t`Nel rendiconto: “${escapeLabel(item.label)}”`}</p>` : "";
-                return `<div class="tax-line-detail"><p>${escapeHtml(MISSION_EXAMPLES[item.code] ?? t`Una delle voci più specifiche del bilancio: la trovi per esteso nel rendiconto, dal catalogo dei dati.`)}</p>${official}${subList}</div>`;
+                const official = missionLabel(item.code) ? `<p class="tax-line-official">${t`Nel rendiconto: “${escapeLabel(item.label)}”`}</p>` : "";
+                return `<div class="tax-line-detail"><p>${escapeHtml(missionExample(item.code) ?? t`Una delle voci più specifiche del bilancio: la trovi per esteso nel rendiconto, dal catalogo dei dati.`)}</p>${official}${subList}</div>`;
               })()
             : ""
         }
@@ -129,13 +133,15 @@ export function renderTaxReceipt() {
   `;
   // Area viva ridotta al solo totale: prima l'annuncio copriva tutto lo scontrino e a
   // ogni cifra digitata il lettore di schermo rileggeva titolo, totale e tredici voci.
-  if (elements.taxLive) {
-    elements.taxLive.textContent =
+  const live = ctx.elements.taxLive;
+  if (live) {
+    live.textContent =
       amount > 0
         ? t`Spesa pubblica fatta a tuo nome: ${euroFormatter.format(spendShare)} l’anno.`
         : t`Scrivi il tuo reddito e lo scontrino si compila da solo.`;
   }
-  if (elements.taxFacts) {
+  const facts = ctx.elements.taxFacts;
+  if (facts) {
     // Equivalenze concrete calcolate solo dai dati del rendiconto già caricati.
     const secondsPerYear = 365 * 24 * 3600;
     // Gli interessi vengono presi dalla missione "Debito pubblico", la stessa riga che
@@ -154,7 +160,7 @@ export function renderTaxReceipt() {
     // qualcosa che nell'elenco non c'è.
     const healthShare = ((missions.find(item => item.code === "020")?.value ?? 0) / total) * 100;
     const healthShown = shown.some(item => item.code === "020");
-    elements.taxFacts.innerHTML =
+    facts.innerHTML =
       amount > 0
         ? `
       <p class="eyebrow"><span></span> ${t`Lo sapevi?`}</p>
@@ -189,24 +195,25 @@ export function renderTaxReceipt() {
   // Fonte e metodo come nella pagina Redditi: la fonte dichiarata in grassetto, la data di
   // acquisizione, i collegamenti al CSV originale e al JSON della pagina. Prima erano dodici
   // righe di grigio senza un solo link per risalire ai dati.
-  const spendingDataset = state.accounts.source.datasets.find(item => item.role === "spending-deep");
-  elements.taxBoundary.innerHTML = `
+  const spendingDataset = accounts.source.datasets.find(item => item.role === "spending-deep");
+  must(ctx.elements.taxBoundary, "#tax-boundary").innerHTML = `
     <p>${t`<b>Come leggerlo.</b> La stima dell’IRPEF usa i tre scaglioni in vigore dal 2026 (23% fino a 28.000 €, 33% fino a 50.000 €, 43% oltre), senza detrazioni, addizionali o bonus: la tua imposta reale può essere diversa.`}</p>
     <p>${t`Il “reddito medio” del pulsante è il reddito complessivo medio dichiarato ai fini IRPEF: 25.820 €, statistiche del MEF sulle dichiarazioni 2025 (redditi 2024).`}</p>
     <p>${t`Lo scontrino divide la spesa fatta a tuo nome (la tua IRPEF più la parte presa in prestito) nelle proporzioni del rendiconto ${row.year}: le proporzioni sono del MEF, la divisione è un calcolo del portale. È un esercizio illustrativo, perché l’IRPEF finanzia il bilancio insieme a tutte le altre entrate. I nomi delle voci sono riscritti in italiano corrente: quello ufficiale del rendiconto compare quando apri la riga.`}</p>
     <div class="tax-sources" id="tax-fonti">
       <strong>${t`MEF · Rendiconto generale dello Stato ${row.year}`}</strong>
-      <p>${t`BDAP · Ragioneria Generale dello Stato · dati acquisiti il ${formatDate(state.accounts.source.retrievedAt)}.`}</p>
+      <p>${t`BDAP · Ragioneria Generale dello Stato · dati acquisiti il ${formatDate(accounts.source.retrievedAt)}.`}</p>
       ${spendingDataset ? `<a href="${escapeHtml(spendingDataset.resourceUrl)}">${t`Spese per missione: CSV originale`} ↗</a>` : ""}
       <a href="/data/state-account.json" download>${t`Scarica i dati della pagina (JSON)`} ↓</a>
     </div>`;
-  if (elements.taxContrib) {
+  const contrib = ctx.elements.taxContrib;
+  if (contrib) {
     // I contributi previdenziali non passano dal bilancio dello Stato ripartito qui
     // sopra: vanno al sistema pensionistico. Tre carte separate rendono visibile
     // il doppio binario, che a parole restava confuso.
     const workerShare = income * 0.0919;
     const employerShare = income * 0.2381;
-    elements.taxContrib.innerHTML =
+    contrib.innerHTML =
       income > 0
         ? `
       <p class="eyebrow"><span></span> ${t`E la pensione?`}</p>

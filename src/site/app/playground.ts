@@ -2,14 +2,27 @@
 // dalle anomalie in home: mazzo di schede, controlli, palco e riga di lettura sotto.
 // Qui stanno anche l'interruttore euro/quota e i pezzi di markup comuni a ogni scena.
 
-import { scrollChartToLatest } from "./charts.ts";
+import type { AppContext } from "../context.ts";
+import { MissingElementError, must, mustBe } from "../errors.ts";
+import type {
+  AnalysesDataset,
+  AppState,
+  ExplorerSelectionId,
+  PlaygroundController,
+  SceneSelection,
+  SceneView,
+  ShareBaseId,
+  UnitKey,
+  UnitMode
+} from "../types.ts";
+import { echartsLibrary, scrollChartToLatest } from "./charts.ts";
 import { escapeHtml, escapeLabel } from "./format.ts";
 import { t } from "./i18n.ts";
-import { SHARE_BASES, state, unitMode, unitRenderers } from "./state.ts";
+import { SHARE_BASES, unitMode } from "./state.ts";
 
 // Ogni renderer di scena deve restituire una view completa: render() legge view.title,
 // view.stage e compagnia senza guardie, quindi un null farebbe saltare l'intero pannello.
-export function unavailableScene(message, source) {
+export function unavailableScene(message: string, source: string): SceneView {
   return {
     controls: "",
     stage: `<p class="playground-empty">${escapeHtml(message)}</p>`,
@@ -19,182 +32,315 @@ export function unavailableScene(message, source) {
   };
 }
 
+// Una scena del pannello. id e' quello che finisce nell'URL e nello stato; short e' il
+// testo della scheda nel mazzo; title e lead sono i ripieghi per quando la view non li
+// riscrive (le anomalie in home hanno solo l'id, perche' li scrive sempre la view).
+export interface PlaygroundScene<SceneId extends string> {
+  readonly id: SceneId;
+  readonly short?: string;
+  readonly title?: string;
+  readonly lead?: string;
+}
+
+// I nodi del pannello, cercati a ogni render. null vuol dire "questa pagina non ha quella
+// parte": la home non ha ne' mazzo ne' titolo, e le sue schede infatti non li usano.
+export interface PlaygroundElements {
+  readonly deck: HTMLElement | null;
+  readonly number: HTMLElement | null;
+  readonly title: HTMLElement | null;
+  readonly lead: HTMLElement | null;
+  readonly controls: HTMLElement | null;
+  readonly stage: HTMLElement | null;
+  readonly readout: HTMLElement | null;
+  readonly boundary: HTMLElement | null;
+  readonly source: HTMLElement | null;
+  readonly playground: HTMLElement | null;
+}
+
+// Il mazzo di schede c'e' solo dove le scene sono piu' d'una: attributo dei pulsanti,
+// nome del parametro nell'URL e i due accessi allo stato che tengono la scena scelta.
+// Stanno insieme perche' o ci sono tutti o non serve nessuno.
+export interface PlaygroundDeck<SceneId extends string> {
+  readonly attr: string;
+  readonly urlParam: string;
+  readonly readSceneId: (state: AppState) => SceneId;
+  readonly writeSceneId: (state: AppState, sceneId: SceneId) => void;
+}
+
+export interface PlaygroundOptions<SceneId extends string> {
+  readonly deck?: PlaygroundDeck<SceneId>;
+  readonly deckScenes: readonly PlaygroundScene<SceneId>[];
+  readonly deepScenes?: readonly PlaygroundScene<SceneId>[];
+  readonly renderers: Readonly<Record<SceneId, () => SceneView>>;
+  readonly readSelections: (state: AppState) => Partial<Record<SceneId, SceneSelection>>;
+  readonly elementsFor: () => PlaygroundElements;
+  readonly guard: () => boolean;
+  readonly onControlChange?: (sceneId: SceneId, key: string, selection: SceneSelection) => void;
+}
+
+// Nome e valore di un controllo della scena, letti dal nodo che ha data-control.
+interface ControlField {
+  readonly name: string;
+  readonly value: string;
+}
+
+// I controlli disegnati dalle scene sono i <select> di controlSelect e l'<input type=range>
+// dello scenario sulle spese rigide: un altro tag qui vorrebbe dire markup cambiato sotto
+// al codice, e ci si ferma invece di leggere un valore che non c'e'.
+function controlField(node: Element): ControlField {
+  if (!(node instanceof HTMLSelectElement) && !(node instanceof HTMLInputElement)) throw new MissingElementError("[data-control]");
+  return { name: must(node.dataset["control"], "data-control"), value: node.value };
+}
+
+// window.CSS.escape: le definizioni del DOM lo danno per sempre presente, i browser vecchi
+// no. Il tipo dichiarato qui dice come stanno le cose, e il ripiego usa il valore grezzo
+// esattamente come faceva il controllo con l'optional chaining.
+function optionalCssApi(): { readonly escape?: (value: string) => string } | undefined {
+  return window.CSS;
+}
+
+function cssEscape(value: string): string {
+  const api = optionalCssApi();
+  return api?.escape ? api.escape(value) : value;
+}
+
 // Fabbrica condivisa da analisi/pensioni/debito/anomalie in home: stessa struttura
 // (mazzo di schede opzionale, controlli, stage, readout) dietro nomi di elementi diversi.
 // deckScenes finiscono nel mazzo cliccabile; deepScenes restano raggiungibili solo da URL.
 // elementsFor() è una funzione, non un oggetto già pronto: i nodi della pagina esistono
-// solo dopo che app.js ha disegnato l'intestazione e chiamato collectElements(), mentre
+// solo dopo che app.ts ha disegnato l'intestazione e creato il contesto, mentre
 // questa chiamata avviene quando il modulo della pagina viene valutato, cioè prima.
 // Cercarli qui darebbe undefined su ogni scena.
-export function mountPlayground({
-  deckAttr,
-  urlParam,
-  deckScenes,
-  deepScenes = [],
-  sceneField,
-  selectionsField,
-  renderers,
-  elementsFor,
-  guard,
-  onControlChange
-}) {
-  const allScenes = [...deckScenes, ...deepScenes];
+export function mountPlayground<SceneId extends string>(ctx: AppContext, options: PlaygroundOptions<SceneId>): PlaygroundController {
+  const { deck, deckScenes, deepScenes = [], renderers, readSelections, elementsFor, guard, onControlChange } = options;
+  const allScenes: readonly PlaygroundScene<SceneId>[] = [...deckScenes, ...deepScenes];
+  // Il markup già disegnato sul palco, tenuto per nodo: era una proprietà appesa al nodo
+  // stesso (_markup) e la mappa debole si comporta allo stesso modo, senza inventare un
+  // campo che il DOM non ha. Se il palco viene sostituito, il nodo nuovo non ha voce.
+  const stageMarkup = new WeakMap<HTMLElement, string>();
 
-  function activeSceneId() {
-    if (!sceneField) return allScenes[0].id;
-    return allScenes.some(item => item.id === state[sceneField]) ? state[sceneField] : allScenes[0].id;
+  function firstSceneId(): SceneId {
+    return must(allScenes[0], "prima scena del pannello").id;
   }
 
-  function render() {
+  function activeSceneId(): SceneId {
+    if (!deck) return firstSceneId();
+    const current = deck.readSceneId(ctx.state);
+    return allScenes.some(item => item.id === current) ? current : firstSceneId();
+  }
+
+  function render(): void {
     const els = elementsFor();
-    if (!els.stage || !guard()) return;
+    const stage = els.stage;
+    if (!stage || !guard()) return;
     const sceneId = activeSceneId();
-    const scene = allScenes.find(item => item.id === sceneId) ?? allScenes[0];
-    if (els.deck) {
-      if (!els.deck.children.length) {
-        els.deck.innerHTML = deckScenes
+    const scene = allScenes.find(item => item.id === sceneId) ?? must(allScenes[0], "prima scena del pannello");
+    const deckNode = els.deck;
+    if (deckNode) {
+      const attr = must(deck, "opzioni del mazzo di schede").attr;
+      if (!deckNode.children.length) {
+        deckNode.innerHTML = deckScenes
           .map(
             item =>
-              `<button class="question-card" type="button" role="tab" aria-controls="${els.playground.id}" aria-selected="${item.id === scene.id}" data-${deckAttr}="${item.id}"><b>${escapeHtml(item.short)}</b></button>`
+              `<button class="question-card" type="button" role="tab" aria-controls="${must(els.playground, "pannello della scena").id}" aria-selected="${item.id === scene.id}" data-${attr}="${item.id}"><b>${escapeHtml(item.short)}</b></button>`
           )
           .join("");
       } else {
-        els.deck
-          .querySelectorAll(`[data-${deckAttr}]`)
-          .forEach(button => button.setAttribute("aria-selected", String(button.getAttribute(`data-${deckAttr}`) === scene.id)));
+        deckNode.querySelectorAll(`[data-${attr}]`).forEach(button => {
+          button.setAttribute("aria-selected", String(button.getAttribute(`data-${attr}`) === scene.id));
+        });
       }
     }
     const view = renderers[scene.id]();
     if (els.number) els.number.textContent = t`Analisi interattiva`;
-    if (els.title) els.title.textContent = view.title ?? scene.title;
-    if (els.lead) els.lead.textContent = view.lead ?? scene.lead;
-    els.controls.innerHTML = view.controls;
+    if (els.title) els.title.textContent = must(view.title ?? scene.title, "titolo della scena");
+    if (els.lead) els.lead.textContent = must(view.lead ?? scene.lead, "occhiello della scena");
+    must(els.controls, "controlli del pannello").innerHTML = view.controls;
     // Premendo Invio su un pulsante dello stage il markup viene riscritto e quel pulsante
     // sparisce: il fuoco tornerebbe al body a ogni scelta. Ce lo ricordiamo per rimetterlo
     // sull'equivalente nel markup nuovo.
     const focused = document.activeElement;
-    const focusedValue = focused && els.stage.contains(focused) ? (focused.dataset?.stageValue ?? null) : null;
+    const focusedValue = focused instanceof HTMLElement && stage.contains(focused) ? (focused.dataset["stageValue"] ?? null) : null;
     // Se il markup dello stage non cambia (scene ECharts: contenitore stabile, dati via
     // setOption) il DOM resta al suo posto e l'istanza del grafico sopravvive al render.
-    if (els.stage._markup !== view.stage) {
-      els.stage.querySelectorAll(".stage-echart").forEach(node => window.echarts?.getInstanceByDom(node)?.dispose());
-      els.stage.innerHTML = view.stage;
-      els.stage._markup = view.stage;
-      scrollChartToLatest(els.stage);
+    if (stageMarkup.get(stage) !== view.stage) {
+      stage.querySelectorAll(".stage-echart").forEach(node => {
+        if (node instanceof HTMLElement) echartsLibrary()?.getInstanceByDom(node)?.dispose();
+      });
+      stage.innerHTML = view.stage;
+      stageMarkup.set(stage, view.stage);
+      scrollChartToLatest(stage);
     }
-    view.mount?.(els.stage);
+    view.mount?.(stage);
     if (focusedValue !== null) {
-      const selector = window.CSS?.escape ? window.CSS.escape(focusedValue) : focusedValue;
-      els.stage.querySelector(`[data-stage-value="${selector}"]`)?.focus({ preventScroll: true });
+      const target = stage.querySelector(`[data-stage-value="${cssEscape(focusedValue)}"]`);
+      if (target !== null) mustBe(target, HTMLElement, "[data-stage-value]").focus({ preventScroll: true });
     }
-    els.readout.innerHTML = view.readout;
-    els.boundary.textContent = view.boundary;
-    els.source.innerHTML = view.source;
+    must(els.readout, "riga di lettura del pannello").innerHTML = view.readout;
+    must(els.boundary, "confini del pannello").textContent = view.boundary;
+    must(els.source, "fonte del pannello").innerHTML = view.source;
   }
 
-  function bind() {
+  function bind(): void {
     const els = elementsFor();
-    if (!els.stage) return;
-    if (els.deck) {
-      els.deck.addEventListener("click", event => {
-        const button = event.target.closest(`[data-${deckAttr}]`);
+    const stage = els.stage;
+    if (!stage) return;
+    const deckNode = els.deck;
+    if (deckNode) {
+      const deckOptions = must(deck, "opzioni del mazzo di schede");
+      deckNode.addEventListener("click", event => {
+        const button = mustBe(event.target, Element, "bersaglio del click sul mazzo").closest(`[data-${deckOptions.attr}]`);
         if (!button) return;
-        state[sceneField] = button.getAttribute(`data-${deckAttr}`);
+        const chosen = button.getAttribute(`data-${deckOptions.attr}`);
+        const scene = must(
+          allScenes.find(item => item.id === chosen),
+          `scena del mazzo: ${chosen ?? "senza id"}`
+        );
+        deckOptions.writeSceneId(ctx.state, scene.id);
         const url = new URL(window.location.href);
-        url.searchParams.set(urlParam, state[sceneField]);
+        url.searchParams.set(deckOptions.urlParam, scene.id);
         window.history.replaceState(null, "", url);
         render();
-        els.playground.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        must(els.playground, "pannello della scena").scrollIntoView({ behavior: "smooth", block: "nearest" });
       });
     }
-    const changeControl = event => {
-      const control = event.target.closest("[data-control]");
+    const changeControl = (event: Event): void => {
+      const control = mustBe(event.target, Element, "bersaglio del controllo della scena").closest("[data-control]");
       if (!control) return;
+      const field = controlField(control);
       const sceneId = activeSceneId();
-      const selection = state[selectionsField][sceneId] ?? {};
-      selection[control.dataset.control] = control.value;
-      onControlChange?.(sceneId, control.dataset.control, selection);
-      state[selectionsField][sceneId] = selection;
+      const selections = readSelections(ctx.state);
+      const selection = selections[sceneId] ?? {};
+      selection[field.name] = field.value;
+      onControlChange?.(sceneId, field.name, selection);
+      selections[sceneId] = selection;
       render();
     };
-    els.controls.addEventListener("input", changeControl);
-    els.controls.addEventListener("change", changeControl);
-    const selectStageTarget = event => {
-      const target = event.target.closest("[data-stage-key]");
-      if (!target || (event.type === "keydown" && !["Enter", " "].includes(event.key))) return;
-      if (event.type === "keydown") event.preventDefault();
+    const controls = must(els.controls, "controlli del pannello");
+    controls.addEventListener("input", changeControl);
+    controls.addEventListener("change", changeControl);
+    const selectStageTarget = (event: Event): void => {
+      const node = mustBe(event.target, Element, "bersaglio dello stage").closest("[data-stage-key]");
+      if (!node) return;
+      if (event.type === "keydown") {
+        const key = event instanceof KeyboardEvent ? event.key : null;
+        if (key === null || !["Enter", " "].includes(key)) return;
+        event.preventDefault();
+      }
+      const target = mustBe(node, HTMLElement, "[data-stage-key]");
       const sceneId = activeSceneId();
-      const selection = state[selectionsField][sceneId] ?? {};
-      selection[target.dataset.stageKey] = target.dataset.stageValue;
-      state[selectionsField][sceneId] = selection;
+      const selections = readSelections(ctx.state);
+      const selection = selections[sceneId] ?? {};
+      selection[must(target.dataset["stageKey"], "data-stage-key")] = must(target.dataset["stageValue"], "data-stage-value");
+      selections[sceneId] = selection;
       render();
     };
-    els.stage.addEventListener("click", selectStageTarget);
-    els.stage.addEventListener("keydown", selectStageTarget);
+    stage.addEventListener("click", selectStageTarget);
+    stage.addEventListener("keydown", selectStageTarget);
   }
 
   return { render, bind };
+}
+
+export interface UnitSwitchOptions {
+  readonly key: UnitKey;
+  readonly baseId: ShareBaseId;
+  readonly absoluteLabel?: string;
+  readonly onChange: () => void;
 }
 
 // L'interruttore si disegna una volta sola. Le schede si ridisegnano a ogni cambio d'anno,
 // che parte da updateAxisPointer, cioè a ogni passaggio del puntatore sul grafico:
 // riscrivere l'innerHTML porterebbe via il focus dal pulsante appena premuto e farebbe
 // cadere nel vuoto un tocco arrivato fra due ridisegni.
-export function mountUnitSwitch(container, { key, baseId, absoluteLabel = t`In euro`, onChange }) {
+export function mountUnitSwitch(ctx: AppContext, container: HTMLElement | null, options: UnitSwitchOptions): void {
   if (!container) return;
+  const { key, baseId, absoluteLabel = t`In euro`, onChange } = options;
   const base = SHARE_BASES[baseId];
-  unitRenderers[key] = onChange;
-  if (container.dataset.unitHost !== key) {
-    container.dataset.unitHost = key;
-    const button = (mode, text) => `<button type="button" data-unit-key="${escapeHtml(key)}" data-unit="${mode}">${escapeHtml(text)}</button>`;
+  ctx.units.renderers.set(key, onChange);
+  if (container.dataset["unitHost"] !== key) {
+    container.dataset["unitHost"] = key;
+    const button = (mode: UnitMode, text: string): string =>
+      `<button type="button" data-unit-key="${escapeHtml(key)}" data-unit="${mode}">${escapeHtml(text)}</button>`;
     container.innerHTML = `<div class="view-switch unit-switch" role="group" aria-label="${t`Unità di misura del grafico: in euro o in quota ${escapeHtml(base.long)}`}">${button("absolute", absoluteLabel)}${button("share", base.button)}</div><p class="unit-note" hidden></p>`;
   }
-  const isShare = unitMode(key) === "share";
+  const isShare = unitMode(ctx, key) === "share";
   container.querySelectorAll("button[data-unit]").forEach(item => {
-    const active = (item.dataset.unit === "share") === isShare;
-    item.classList.toggle("active", active);
-    item.setAttribute("aria-pressed", String(active));
+    const node = mustBe(item, HTMLButtonElement, "button[data-unit]");
+    const active = (node.dataset["unit"] === "share") === isShare;
+    node.classList.toggle("active", active);
+    node.setAttribute("aria-pressed", String(active));
   });
-  const note = container.querySelector(".unit-note");
+  const note = mustBe(container.querySelector(".unit-note"), HTMLElement, ".unit-note");
   note.textContent = isShare ? base.note : "";
   note.hidden = !isShare;
 }
 
-export function metric(label, value, note = "") {
+export function metric(label: string, value: string | null, note = ""): string {
   // Alcune metriche riportano una frase e non una cifra (il nome di un'opera, una
   // definizione): col corpo da numerone finirebbero su tre righe, più grandi del titolo.
   const wordy = String(value).length > 18 ? ' class="wordy"' : "";
   return `<div><span>${escapeLabel(label)}</span><b${wordy}>${escapeLabel(value)}</b>${note ? `<small>${escapeLabel(note)}</small>` : ""}</div>`;
 }
 
-export function controlSelect(key, label, options, selected) {
+// Una voce del menu di una scena: o direttamente il valore (gli anni sono numeri) oppure
+// valore ed etichetta separati, quando quello che si legge non è quello che si sceglie.
+export interface ControlOption {
+  readonly value: string | number;
+  readonly label: string;
+}
+
+export type ControlChoice = string | number | ControlOption;
+
+export function controlSelect(key: string, label: string, options: readonly ControlChoice[], selected: string | number | null): string {
   return `<label><span>${escapeHtml(label)}</span><select data-control="${escapeHtml(key)}">${options
     .map(option => {
       const value = typeof option === "object" ? option.value : option;
       const text = typeof option === "object" ? option.label : option;
-      return `<option value="${escapeHtml(value)}"${String(value) === String(selected) ? " selected" : ""}>${escapeLabel(text)}</option>`;
+      return `<option value="${escapeHtml(value)}"${String(value) === String(selected) ? " selected" : ""}>${escapeLabel(String(text))}</option>`;
     })
     .join("")}</select></label>`;
 }
 
-export function explorerSelection(id, defaults) {
-  state.explorerSelections[id] = { ...defaults, ...(state.explorerSelections[id] ?? {}) };
-  return state.explorerSelections[id];
+export function explorerSelection(ctx: AppContext, id: ExplorerSelectionId, defaults: SceneSelection): SceneSelection {
+  const selection: SceneSelection = { ...defaults, ...(ctx.state.explorerSelections[id] ?? {}) };
+  ctx.state.explorerSelections[id] = selection;
+  return selection;
 }
 
-export function analysisSource(role) {
-  return state.analyses.source.datasets.filter(item => item.role === role).at(-1);
+export function analysisSource(ctx: AppContext, role: string): AnalysesDataset | undefined {
+  return must(ctx.state.analyses, "analyses.json")
+    .source.datasets.filter(item => item.role === role)
+    .at(-1);
 }
 
-export function sourceMarkup(role, customText = t`Fonte: BDAP · Ragioneria Generale dello Stato`, { respectsMode = false } = {}) {
-  const source = analysisSource(role);
+export interface SourceMarkupOptions {
+  readonly respectsMode?: boolean;
+}
+
+export function sourceMarkup(
+  ctx: AppContext,
+  role: string,
+  customText: string = t`Fonte: BDAP · Ragioneria Generale dello Stato`,
+  { respectsMode = false }: SourceMarkupOptions = {}
+): string {
+  const source = analysisSource(ctx, role);
   const base = source
     ? `${escapeHtml(customText)} · <a href="${escapeHtml(source.apiUrl)}" target="_blank" rel="noreferrer">${t`apri la pubblicazione ↗`}</a>`
     : escapeHtml(customText);
-  const note = !respectsMode && state.valueMode === "real" ? t` Questa scheda resta come pubblicata, senza rivalutazione.` : "";
+  const note = !respectsMode && ctx.state.valueMode === "real" ? t` Questa scheda resta come pubblicata, senza rivalutazione.` : "";
   return base + note;
 }
 
-export function flowMarkup(steps) {
+// Una tappa del percorso "previsto → pagato": etichetta, cifra e una nota che dice che
+// cos'è quella cifra. accent segna l'ultima casella, quella che porta il dato osservato.
+export interface FlowStep {
+  readonly label: string;
+  readonly value: string;
+  readonly note?: string;
+  readonly accent?: boolean;
+}
+
+export function flowMarkup(steps: readonly FlowStep[]): string {
   return `<div class="flow-steps" style="--steps:${steps.length}">${steps.map((step, index) => `<div class="flow-step${step.accent ? " accent" : ""}"><span>${escapeHtml(step.label)}</span><b>${escapeHtml(step.value)}</b><small>${escapeHtml(step.note ?? (index < steps.length - 1 ? t`passaggio successivo` : t`dato osservato`))}</small></div>`).join("")}</div>`;
 }

@@ -14,7 +14,7 @@ const files = [
     .filter(file => file.endsWith(".ts"))
     .sort()
     .map(file => `scripts/${file}`)
-];
+] as const;
 
 for (const file of files) execFileSync(process.execPath, ["--check", file], { cwd: root, stdio: "inherit" });
 process.stdout.write(`sintassi verificata su ${files.length} file\n`);

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { scanForEscapes } from "../scripts/check-no-any.ts";
 
-test("scanForEscapes trova @ts-ignore, any esplicito, doppio cast e any nei JSDoc", () => {
+void test("scanForEscapes trova @ts-ignore, any esplicito, doppio cast e any nei JSDoc", () => {
   const source = [
     "// @ts-ignore",
     "const a: any = 1;",
@@ -23,11 +23,11 @@ test("scanForEscapes trova @ts-ignore, any esplicito, doppio cast e any nei JSDo
   );
 });
 
-test("@ts-expect-error passa solo con il motivo dopo ' -- '", () => {
+void test("@ts-expect-error passa solo con il motivo dopo ' -- '", () => {
   assert.deepEqual(scanForEscapes("// @ts-expect-error -- la libreria dichiara il tipo sbagliato").length, 0);
   assert.equal(scanForEscapes("// @ts-expect-error")[0]?.rule, "@ts-expect-error senza motivo (' -- perché')");
 });
 
-test("la parola any dentro una stringa non e' un tipo", () => {
+void test("la parola any dentro una stringa non e' un tipo", () => {
   assert.deepEqual(scanForEscapes('const label = t`Any year`; const s = "any";'), []);
 });

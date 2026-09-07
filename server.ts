@@ -1,13 +1,14 @@
 import { existsSync, statSync } from "node:fs";
 import { open } from "node:fs/promises";
 import { createServer } from "node:http";
+import type { IncomingMessage, OutgoingHttpHeaders, ServerResponse } from "node:http";
 import { extname, join, normalize } from "node:path";
 import { pipeline } from "node:stream/promises";
 import { fileURLToPath } from "node:url";
 import { createGzip } from "node:zlib";
 
 const root = fileURLToPath(new URL("./public/", import.meta.url));
-const port = Number.parseInt(process.env.PORT ?? "4173", 10);
+const port = Number.parseInt(process.env["PORT"] ?? "4173", 10);
 
 const contentTypes = {
   ".css": "text/css; charset=utf-8",
@@ -18,18 +19,35 @@ const contentTypes = {
   ".svg": "image/svg+xml",
   ".txt": "text/plain; charset=utf-8",
   ".xml": "application/xml; charset=utf-8"
-};
+} as const;
 
-const PLAIN_TEXT = { "Content-Type": "text/plain; charset=utf-8" };
+// L'estensione arriva dalla richiesta, quindi non e' una chiave nota al compilatore: la
+// tabella viene letta come dizionario di sole stringhe, con lo stesso ripiego di prima.
+function contentTypeFor(extension: string): string {
+  const table: Readonly<Record<string, string>> = contentTypes;
+  return table[extension] ?? "application/octet-stream";
+}
+
+const PLAIN_TEXT = { "Content-Type": "text/plain; charset=utf-8" } as const;
 
 // .json/.html/.js sono serviti "no-cache" (rivalidare sempre), non "non salvare mai": con
 // ETag/Last-Modified il browser può rivalidare con un 304 invece di riscaricare il corpo.
-const COMPRESSIBLE = new Set([".css", ".html", ".js", ".json", ".svg"]);
+const COMPRESSIBLE = [".css", ".html", ".js", ".json", ".svg"] as const;
 
-export function publicPath(urlPath) {
-  let pathname;
+// I codici che un flusso emette quando è il client a chiudere per primo.
+const CLIENT_ABORT_CODES = ["ERR_STREAM_PREMATURE_CLOSE", "EPIPE", "ECONNRESET", "ERR_STREAM_DESTROYED"] as const;
+
+// split("?")[0] a runtime c'è sempre, ma il compilatore non lo sa: indexOf dice la stessa
+// cosa senza indicizzare, quindi senza inventare un ramo che prima non c'era.
+function beforeQuery(urlPath: string): string {
+  const queryStart = urlPath.indexOf("?");
+  return queryStart === -1 ? urlPath : urlPath.slice(0, queryStart);
+}
+
+export function publicPath(urlPath: string): string | null {
+  let pathname: string;
   try {
-    pathname = decodeURIComponent(urlPath.split("?")[0]);
+    pathname = decodeURIComponent(beforeQuery(urlPath));
   } catch {
     return null; // percent-encoding malformato (es. "/%"): richiesta non servibile, non un crash
   }
@@ -46,13 +64,14 @@ export function publicPath(urlPath) {
 
 // "gzip;q=0" significa che il client rifiuta gzip: cercare la sottostringa "gzip" non basta.
 // Una voce esplicita per gzip vince sempre sul carattere jolly, in qualunque ordine compaia.
-export function acceptsGzip(header) {
+export function acceptsGzip(header: string | undefined): boolean {
   if (!header) return false;
   let wildcard = false;
   for (const part of header.split(",")) {
-    const [rawToken, ...params] = part.split(";");
-    const token = rawToken.trim().toLowerCase();
+    const separator = part.indexOf(";");
+    const token = (separator === -1 ? part : part.slice(0, separator)).trim().toLowerCase();
     if (token !== "gzip" && token !== "*") continue;
+    const params = separator === -1 ? [] : part.slice(separator + 1).split(";");
     const quality = params.map(param => param.trim().toLowerCase()).find(param => param.startsWith("q="));
     const acceptable = !quality || Number.parseFloat(quality.slice(2)) > 0;
     if (token === "gzip") return acceptable;
@@ -63,13 +82,13 @@ export function acceptsGzip(header) {
 
 // If-None-Match ammette "*", più tag separati da virgola e il prefisso "W/" per i validatori
 // deboli: su GET il confronto richiesto è quello debole, quindi "W/" va ignorato nel match.
-export function matchesEtag(ifNoneMatch, etag) {
+export function matchesEtag(ifNoneMatch: string, etag: string): boolean {
   if (ifNoneMatch.trim() === "*") return true;
-  const bare = tag => tag.trim().replace(/^W\//i, "");
+  const bare = (tag: string): string => tag.trim().replace(/^W\//i, "");
   return ifNoneMatch.split(",").some(candidate => bare(candidate) === bare(etag));
 }
 
-export function isNotModified(request, etag, mtimeMs) {
+export function isNotModified(request: IncomingMessage, etag: string, mtimeMs: number): boolean {
   const ifNoneMatch = request.headers["if-none-match"];
   if (ifNoneMatch) return matchesEtag(ifNoneMatch, etag);
   const ifModifiedSince = request.headers["if-modified-since"];
@@ -79,15 +98,17 @@ export function isNotModified(request, etag, mtimeMs) {
 }
 
 // Un client che chiude la connessione a metà risposta è normale, non un errore da segnalare.
-function isClientAbort(error) {
-  return ["ERR_STREAM_PREMATURE_CLOSE", "EPIPE", "ECONNRESET", "ERR_STREAM_DESTROYED"].includes(error?.code);
+function isClientAbort(error: unknown): boolean {
+  if (typeof error !== "object" || error === null || !("code" in error)) return false;
+  const { code } = error;
+  return typeof code === "string" && CLIENT_ABORT_CODES.some(candidate => candidate === code);
 }
 
-function notFound(response) {
+function notFound(response: ServerResponse): void {
   response.writeHead(404, PLAIN_TEXT).end("Pagina non trovata");
 }
 
-async function respond(request, response) {
+async function respond(request: IncomingMessage, response: ServerResponse): Promise<void> {
   if (request.method !== "GET" && request.method !== "HEAD") {
     response.writeHead(405, { Allow: "GET, HEAD", ...PLAIN_TEXT }).end("Metodo non consentito");
     return;
@@ -95,7 +116,7 @@ async function respond(request, response) {
 
   // Come in produzione (Vercel, cleanUrls): chi arriva su "/ricchezza.html" viene
   // rimandato una volta per tutte su "/ricchezza", con la query intatta.
-  const rawPath = (request.url ?? "/").split("?")[0];
+  const rawPath = beforeQuery(request.url ?? "/");
   if (/\.html$/i.test(rawPath)) {
     const query = (request.url ?? "").slice(rawPath.length);
     const clean = rawPath.replace(/index\.html$/i, "").replace(/\.html$/i, "") || "/";
@@ -128,14 +149,14 @@ async function respond(request, response) {
     }
 
     const extension = extname(filePath).toLowerCase();
-    const canGzip = COMPRESSIBLE.has(extension) && acceptsGzip(request.headers["accept-encoding"]);
+    const canGzip = COMPRESSIBLE.some(candidate => candidate === extension) && acceptsGzip(request.headers["accept-encoding"]);
     // Il content-coding fa parte della rappresentazione: gzip e identità non possono
     // condividere lo stesso ETag forte, o un intermediario servirebbe la variante sbagliata.
     const version = `${stats.size.toString(16)}-${Math.trunc(stats.mtimeMs).toString(16)}`;
     const etag = `"${version}${canGzip ? "-gzip" : ""}"`;
 
-    const headers = {
-      "Content-Type": contentTypes[extension] ?? "application/octet-stream",
+    const headers: OutgoingHttpHeaders = {
+      "Content-Type": contentTypeFor(extension),
       "Cache-Control": [".json", ".html", ".js"].includes(extension) ? "no-cache" : "public, max-age=300",
       "X-Content-Type-Options": "nosniff",
       ETag: etag,
@@ -165,21 +186,23 @@ async function respond(request, response) {
       if (!isClientAbort(error)) throw error;
     }
   } finally {
-    await file.close().catch(() => {});
+    // Se anche la chiusura fallisce non c'è più niente da dire al client: la risposta è già
+    // partita, e rilanciare da qui coprirebbe l'errore vero.
+    await file.close().catch(() => undefined);
   }
 }
 
 // pipeline() e open() possono fallire (EMFILE sotto carico, file sostituito, permessi): senza
 // questo catch l'eccezione resterebbe non gestita e il processo — singolo — porterebbe giù il sito.
 export const server = createServer((request, response) => {
-  respond(request, response).catch(error => {
+  respond(request, response).catch((error: unknown) => {
     console.error(error);
     if (response.headersSent) response.destroy();
     else response.writeHead(500, PLAIN_TEXT).end("Errore interno");
   });
 });
 
-if (!process.env.COME_SIAMO_MESSI_NO_LISTEN) {
+if (!process.env["COME_SIAMO_MESSI_NO_LISTEN"]) {
   server.listen(port, "127.0.0.1", () => {
     console.log(`Come siamo messi è disponibile su http://127.0.0.1:${port}`);
   });

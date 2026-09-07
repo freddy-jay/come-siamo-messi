@@ -1,5 +1,6 @@
 // English translations of Italian app and catalogue strings.
-export const EN = {
+// Tabella di sola lettura testo italiano → testo inglese: le chiavi sono i testi t`…`.
+export const EN: Readonly<Record<string, string>> = {
   "Vedi dettaglio": "View details",
   "Come si calcola": "How it is calculated",
   "I conti": "The accounts",
@@ -1456,7 +1457,6 @@ export const EN = {
     "Unusual does not mean wrong or wasteful. The score is a calculation by this site: it combines the distance from the item’s own history and its weight on the budget. In the earliest years available it comes from very few changes and is therefore not very reliable, and reclassifications can still play a part.{0}",
   "Le fonti di questa scheda": "The sources for this card",
   "scheda del dataset in formato JSON": "dataset record in JSON format",
-  "Altre domande": "Other questions",
   "Miliardi di euro dell’anno, come pubblicati.": "Billions of euro of the year, as published.",
   "Miliardi di euro dell’anno, come pubblicati: dal {0} al {1} i prezzi sono saliti di circa il {2}%, quindi una parte della salita è aumento dei prezzi. Confronto con l’indice ISTAT dei prezzi al consumo, calcolo del portale.":
     "Billions of euro of the year, as published: from {0} to {1} prices rose by about {2}%, so part of the rise is higher prices, not a higher residual. Compared with the ISTAT consumer price index, a calculation by this portal.",

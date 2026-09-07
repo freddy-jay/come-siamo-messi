@@ -70,9 +70,19 @@ export default tseslint.config(
     }
   },
   {
-    // eslint.config.js stesso e' JavaScript senza progetto tsc.
+    // eslint.config.js stesso e' JavaScript senza progetto tsc: le regole che chiedono i
+    // tipi vanno spente una per una. Il loro elenco sta dentro disableTypeChecked.rules e
+    // va copiato qui dentro: scrivere `rules` dopo lo spread sostituirebbe l'intero
+    // oggetto, lasciando accese proprio le regole che qui non possono funzionare.
     files: ["eslint.config.js"],
     ...tseslint.configs.disableTypeChecked,
-    rules: { "import/no-default-export": "off", "no-restricted-exports": "off" }
+    rules: {
+      ...tseslint.configs.disableTypeChecked.rules,
+      "import/no-default-export": "off",
+      "no-restricted-exports": "off",
+      // Il pacchetto typescript-eslint dichiara solo "exports", che il risolutore storico
+      // di eslint-plugin-import non legge: e' installato, ma lui non lo trova.
+      "import/no-unresolved": ["error", { ignore: ["^typescript-eslint$"] }]
+    }
   }
 );

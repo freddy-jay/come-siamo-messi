@@ -1,49 +1,60 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
+import { must } from "../src/site/errors.ts";
 
 // Vercel pubblica solo i file elencati in site-assets.json (e .vercelignore limita gli upload
 // agli stessi file). Una pagina nuova che non sta nel manifest risponde 404 in produzione
 // pur funzionando in locale: questi controlli lo dicono prima del deploy.
 const root = new URL("../", import.meta.url);
-const readText = path => readFile(new URL(path, root), "utf8");
+const readText = (path: string): Promise<string> => readFile(new URL(path, root), "utf8");
 
-async function manifest() {
-  return JSON.parse(await readText("site-assets.json"));
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every(item => typeof item === "string");
 }
 
-async function publicFiles(extension) {
+async function manifest(): Promise<string[]> {
+  const parsed: unknown = JSON.parse(await readText("site-assets.json"));
+  assert.ok(isStringArray(parsed), "site-assets.json deve essere un array di stringhe");
+  return parsed;
+}
+
+async function publicFiles(extension: string): Promise<string[]> {
   return (await readdir(new URL("public/", root), { recursive: true })).map(file => file.replaceAll("\\", "/")).filter(file => file.endsWith(extension));
 }
 
-test("ogni pagina HTML e ogni asset che carica stanno nel manifest di pubblicazione", async () => {
+void test("ogni pagina HTML e ogni asset che carica stanno nel manifest di pubblicazione", async () => {
   const files = await manifest();
   for (const page of await publicFiles(".html")) {
     assert.ok(files.includes(page), `${page} manca in site-assets.json`);
     const html = await readText(`public/${page}`);
-    for (const [, asset] of html.matchAll(/(?:href|src)="\/([^"#?]+\.(?:css|js|png|json|xml|txt|svg|ico))(?:\?[^"]*)?"/g)) {
+    for (const match of html.matchAll(/(?:href|src)="\/([^"#?]+\.(?:css|js|png|json|xml|txt|svg|ico))(?:\?[^"]*)?"/g)) {
+      const asset = must(match[1], "gruppo href/src dell'asset");
       if (asset.startsWith("_vercel/")) continue;
       assert.ok(files.includes(asset), `${page} carica /${asset}, che manca in site-assets.json`);
     }
   }
 });
 
-test("i moduli JS pubblicati importano solo file pubblicati e leggono solo snapshot pubblicati", async () => {
+void test("i moduli JS pubblicati importano solo file pubblicati e leggono solo snapshot pubblicati", async () => {
   const files = await manifest();
   for (const file of files.filter(name => name.endsWith(".js") && !name.startsWith("vendor/"))) {
     const source = await readText(`public/${file}`);
     const directory = file.includes("/") ? file.slice(0, file.lastIndexOf("/") + 1) : "";
-    for (const [, relative, absolute] of source.matchAll(/(?:from "|import\(`)(?:\.\/([\w./-]+\.js)|\/([\w./-]+\.js))/g)) {
-      const dependency = absolute ?? `${directory}${relative}`;
+    for (const match of source.matchAll(/(?:from "|import\(`)(?:\.\/([\w./-]+\.js)|\/([\w./-]+\.js))/g)) {
+      const relative = match[1];
+      const absolute = match[2];
+      const dependency = absolute ?? `${directory}${must(relative, "gruppo relativo dell'import")}`;
       assert.ok(files.includes(dependency), `${file} importa ${dependency}, che manca in site-assets.json`);
     }
-    for (const [, snapshot] of source.matchAll(/["`]\/data\/([\w.-]+\.json)/g)) {
+    for (const match of source.matchAll(/["`]\/data\/([\w.-]+\.json)/g)) {
+      const snapshot = must(match[1], "gruppo nome dello snapshot");
       assert.ok(files.includes(`data/${snapshot}`), `${file} legge /data/${snapshot}, che manca in site-assets.json`);
     }
   }
 });
 
-test("ogni file del manifest esiste ed è escluso dall'ignore di Vercel", async () => {
+void test("ogni file del manifest esiste ed è escluso dall'ignore di Vercel", async () => {
   const files = await manifest();
   const ignore = (await readText(".vercelignore")).split(/\r?\n/).map(line => line.trim());
   assert.deepEqual(files, [...files].sort(), "site-assets.json va tenuto in ordine alfabetico");

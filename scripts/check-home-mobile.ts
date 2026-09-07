@@ -1,13 +1,54 @@
-// Optional browser check; use the same Playwright runtime as check-europe-browser.mjs.
+// Optional browser check; use the same Playwright runtime as check-europe-browser.ts.
 import assert from "node:assert/strict";
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? "playwright");
+import { ScriptError } from "./errors.ts";
+
+// Eseguita dentro la pagina via evaluate: nessun riferimento esterno oltre a window/Error,
+// cosi' Playwright puo' serializzare la funzione ed eseguirla nel browser cosi' com'e'.
+function readFirstSeriesValue(node: Element): unknown {
+  interface EchartsInstanceLike {
+    getOption(): { series: readonly { data: readonly unknown[] }[] };
+  }
+  interface EchartsLibraryLike {
+    getInstanceByDom(container: Element): EchartsInstanceLike;
+  }
+  function isEchartsLibrary(value: unknown): value is EchartsLibraryLike {
+    if (typeof value !== "object" || value === null) return false;
+    if (!("getInstanceByDom" in value)) return false;
+    return typeof value.getInstanceByDom === "function";
+  }
+  const echarts = window.echarts;
+  if (!isEchartsLibrary(echarts)) throw new Error("echarts non disponibile su window");
+  const firstSeries = echarts.getInstanceByDom(node).getOption().series[0];
+  if (!firstSeries) throw new Error("nessuna serie nel grafico");
+  return firstSeries.data[0];
+}
+
+// Stessa ragione: solo document/Error/innerHeight, niente chiusure sullo scope di Node.
+function sankeyDetailReachedTop(): boolean {
+  const node = document.querySelector("#sankey-detail");
+  if (!node) throw new Error("#sankey-detail non trovato");
+  return node.getBoundingClientRect().top < innerHeight;
+}
+
+// import() con un percorso non letterale restituisce una promessa senza tipo: si passa
+// da unknown, mai da un valore non tipizzato, per arrivare al modulo Playwright con un
+// tipo verificato.
+function isPlaywrightModule(value: unknown): value is typeof import("playwright") {
+  if (typeof value !== "object" || value === null) return false;
+  if (!("chromium" in value)) return false;
+  return typeof value.chromium === "object" && value.chromium !== null;
+}
+
+const playwrightModule: unknown = await import(process.env["PLAYWRIGHT_MODULE"] ?? "playwright");
+if (!isPlaywrightModule(playwrightModule)) throw new ScriptError("modulo playwright non disponibile");
+const { chromium } = playwrightModule;
 const browser = await chromium.launch();
 try {
   for (const language of ["", "/en"]) {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-    const errors = [];
+    const errors: string[] = [];
     page.on("pageerror", error => errors.push(error.message));
-    await page.goto(`${process.env.EUROPE_ORIGIN ?? "http://127.0.0.1:4174"}${language}/`);
+    await page.goto(`${process.env["EUROPE_ORIGIN"] ?? "http://127.0.0.1:4174"}${language}/`);
     await page.locator("[data-account-ledger] button").first().waitFor({ timeout: 5000 });
     assert.equal(await page.locator("#account-sankey").isVisible(), false);
     assert.equal(await page.locator("#account-kpis").isVisible(), false);
@@ -16,21 +57,15 @@ try {
     const before = await page.locator("[data-account-ledger]").innerText();
     await page.locator("#account-year").selectOption("2020");
     assert.notEqual(await page.locator("[data-account-ledger]").innerText(), before);
-    const nominal = await page
-      .locator("[data-ledger-bar]")
-      .first()
-      .evaluate(node => window.echarts.getInstanceByDom(node).getOption().series[0].data[0]);
+    const nominal = await page.locator("[data-ledger-bar]").first().evaluate(readFirstSeriesValue);
     await page.locator('[data-value-mode="real"]').click();
-    const adjusted = await page
-      .locator("[data-ledger-bar]")
-      .first()
-      .evaluate(node => window.echarts.getInstanceByDom(node).getOption().series[0].data[0]);
+    const adjusted = await page.locator("[data-ledger-bar]").first().evaluate(readFirstSeriesValue);
     assert.notEqual(adjusted, nominal);
     assert.match(await page.locator(".account-ledger-change").first().innerText(), language ? /inflation/i : /inflazione/i);
     await page.locator('[data-value-mode="nominal"]').click();
     await page.locator('[data-ledger-row][data-account-id="taxRevenue"]').click();
     assert.ok(await page.locator("#sankey-detail").isVisible());
-    await page.waitForFunction(() => document.querySelector("#sankey-detail").getBoundingClientRect().top < innerHeight);
+    await page.waitForFunction(sankeyDetailReachedTop);
     await page.locator("#detail-close").click();
     await page.locator("[data-flow-toggle]").click();
     assert.ok(await page.locator("#account-sankey svg").isVisible());

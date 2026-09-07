@@ -8,14 +8,21 @@ import {
   buildSnapshot,
   validateSnapshot,
   MEASURES,
+  MEASURE_IDS,
   AREAS,
   COUNTRY,
-  REGION_COUNT
+  REGION_COUNT,
+  type SpendingCatalog,
+  type SpendingCatalogDataset,
+  type SpendingDatasetRef,
+  type SpendingRow,
+  type BuildSnapshotOptions
 } from "../scripts/sync-state-spending-regions.ts";
+import { isStateSpendingRegionsSnapshot } from "../src/site/types.ts";
 
 const URL_2023 = "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/75132685-9595-45d1-882d-80a912ca017b.csv";
 
-test("accetta solo HTTPS su rgs.mef.gov.it, senza credenziali, porte o domini simili", () => {
+void test("accetta solo HTTPS su rgs.mef.gov.it, senza credenziali, porte o domini simili", () => {
   assert.equal(officialDataUrl(URL_2023).href, URL_2023);
   for (const url of [
     URL_2023.replace("https:", "http:"),
@@ -26,31 +33,28 @@ test("accetta solo HTTPS su rgs.mef.gov.it, senza credenziali, porte o domini si
     assert.throws(() => officialDataUrl(url), url);
 });
 
-test("selectDatasets prende un dataset per anno dal catalogo, con CSV ufficiale e data di osservazione", () => {
-  const catalog = {
-    datasets: [
-      {
-        id: "a",
-        title: "2023 - Territorio destinatario finale della spesa consolidata - Spesa Statale Regionalizzata",
-        description: "Quote regionalizzate. - Dati osservati al 03/09/2025. - [X]",
-        resources: [
-          { format: "PDF", url: "https://bdap-opendata.rgs.mef.gov.it/x.pdf" },
-          { format: "CSV", url: URL_2023 }
-        ]
-      },
-      {
-        id: "b",
-        title: "2022 - Territorio destinatario finale della spesa consolidata - Spesa Statale Regionalizzata",
-        description: "",
-        resources: [{ format: "CSV", url: URL_2023.replace("75132685", "00000000") }]
-      },
-      {
-        id: "c",
-        title: "2023 - Distribuzione territoriale della spesa del bilancio dello Stato - Spesa Statale Regionalizzata",
-        resources: [{ format: "CSV", url: URL_2023 }]
-      }
+void test("selectDatasets prende un dataset per anno dal catalogo, con CSV ufficiale e data di osservazione", () => {
+  const datasetA: SpendingCatalogDataset = {
+    id: "a",
+    title: "2023 - Territorio destinatario finale della spesa consolidata - Spesa Statale Regionalizzata",
+    description: "Quote regionalizzate. - Dati osservati al 03/09/2025. - [X]",
+    resources: [
+      { format: "PDF", url: "https://bdap-opendata.rgs.mef.gov.it/x.pdf" },
+      { format: "CSV", url: URL_2023 }
     ]
   };
+  const datasetB: SpendingCatalogDataset = {
+    id: "b",
+    title: "2022 - Territorio destinatario finale della spesa consolidata - Spesa Statale Regionalizzata",
+    description: "",
+    resources: [{ format: "CSV", url: URL_2023.replace("75132685", "00000000") }]
+  };
+  const datasetC: SpendingCatalogDataset = {
+    id: "c",
+    title: "2023 - Distribuzione territoriale della spesa del bilancio dello Stato - Spesa Statale Regionalizzata",
+    resources: [{ format: "CSV", url: URL_2023 }]
+  };
+  const catalog: SpendingCatalog = { datasets: [datasetA, datasetB, datasetC] };
   const selected = selectDatasets(catalog);
   assert.deepEqual(
     selected.map(item => [item.year, item.observedAt]),
@@ -59,21 +63,18 @@ test("selectDatasets prende un dataset per anno dal catalogo, con CSV ufficiale 
       [2023, "2025-09-03"]
     ]
   );
-  assert.throws(() => selectDatasets({ datasets: [{ ...catalog.datasets[0], resources: [] }] }), /CSV/);
-  assert.throws(() => selectDatasets({ datasets: [catalog.datasets[0], catalog.datasets[0]] }), /duplicati/);
-  assert.throws(
-    () => selectDatasets({ datasets: [{ ...catalog.datasets[0], resources: [{ format: "CSV", url: "https://evil.test/x.csv" }] }] }),
-    /non ufficiale/
-  );
+  assert.throws(() => selectDatasets({ datasets: [{ ...datasetA, resources: [] }] }), /CSV/);
+  assert.throws(() => selectDatasets({ datasets: [datasetA, datasetA] }), /duplicati/);
+  assert.throws(() => selectDatasets({ datasets: [{ ...datasetA, resources: [{ format: "CSV", url: "https://evil.test/x.csv" }] }] }), /non ufficiale/);
 });
 
-const csv = (year, rows) =>
+const csv = (year: number, rows: readonly (readonly [string, string, string])[]): string =>
   [
     '"Anno di Interesse";"Territorio";"Tipo Misura";"Importo"',
     ...rows.map(([territory, measure, value]) => `"${year}";"${territory}";"${measure}";"${value}"`)
   ].join("\n");
 
-test("parseRegionalSpending legge le tre misure pubblicate e scarta la spesa per chilometro quadrato", () => {
+void test("parseRegionalSpending legge le tre misure pubblicate e scarta la spesa per chilometro quadrato", () => {
   const rows = parseRegionalSpending(
     csv(2023, [
       ["ABRUZZO", MEASURES.perCapita, "13232.01"],
@@ -91,8 +92,8 @@ test("parseRegionalSpending legge le tre misure pubblicate e scarta la spesa per
   assert.throws(() => parseRegionalSpending('"Anno";"Territorio";"Tipo Misura";"Importo"\n"2023";"ABRUZZO";"x";"1"', 2023), /Intestazione/);
 });
 
-function fixture() {
-  const regions = [
+function fixture(): BuildSnapshotOptions {
+  const regions: readonly string[] = [
     "ABRUZZO",
     "BASILICATA",
     "CALABRIA",
@@ -114,51 +115,97 @@ function fixture() {
     "VALLE D'AOSTA/VALLÉE D'AOSTE",
     "VENETO"
   ];
-  const years = [2019, 2020, 2021, 2022, 2023];
-  const datasets = years.map(year => ({
+  const years: readonly number[] = [2019, 2020, 2021, 2022, 2023];
+  const datasets: SpendingDatasetRef[] = years.map((year): SpendingDatasetRef => ({
     year,
     id: `d${year}`,
     title: `${year} - Territorio destinatario finale della spesa consolidata - Spesa Statale Regionalizzata`,
     url: URL_2023,
     observedAt: "2025-09-03"
   }));
-  const rowsByYear = Object.fromEntries(
-    years.map(year => [
-      year,
-      [...regions, ...AREAS, COUNTRY].flatMap((territory, index) =>
-        Object.keys(MEASURES).map(measure => ({ territory, measure, value: 1000 + index + year - 2019 }))
+  const rowsByYear: Record<string, readonly SpendingRow[]> = Object.fromEntries(
+    years.map((year): readonly [string, readonly SpendingRow[]] => [
+      `${year}`,
+      [...regions, ...AREAS, COUNTRY].flatMap((territory, index): SpendingRow[] =>
+        MEASURE_IDS.map((measure): SpendingRow => ({ territory, measure, value: 1000 + index + year - 2019 }))
       )
     ])
   );
   return { datasets, rowsByYear };
 }
 
-test("buildSnapshot classifica regioni, ripartizioni e Italia e validateSnapshot rifiuta buchi e fonti non ufficiali", () => {
+// Le tre funzioni sotto leggono un JSON generico senza cast: servono solo ai test che
+// rompono di proposito uno snapshot valido per controllare che validateSnapshot se ne accorga.
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function isUnknownArray(value: unknown): value is readonly unknown[] {
+  return Array.isArray(value);
+}
+
+function recordField(source: Record<string, unknown>, key: string): Record<string, unknown> {
+  const field = source[key];
+  assert.ok(isRecord(field), `${key} non è un oggetto`);
+  return field;
+}
+
+void test("buildSnapshot classifica regioni, ripartizioni e Italia e validateSnapshot rifiuta buchi e fonti non ufficiali", () => {
   const snapshot = buildSnapshot(fixture());
   assert.equal(snapshot.territories.filter(territory => territory.kind === "region").length, REGION_COUNT);
   assert.equal(snapshot.territories.filter(territory => territory.kind === "area").length, AREAS.length);
-  assert.equal(snapshot.territories.find(territory => territory.kind === "country").name, COUNTRY);
+  const country = snapshot.territories.find(territory => territory.kind === "country");
+  assert.ok(country);
+  assert.equal(country.name, COUNTRY);
   assert.deepEqual(snapshot.years, [2019, 2020, 2021, 2022, 2023]);
-  const missing = structuredClone(snapshot);
-  delete missing.territories.find(territory => territory.name === "LAZIO").values.total[2021];
-  assert.throws(() => validateSnapshot(missing), /Manca/);
-  const foreign = structuredClone(snapshot);
-  foreign.source.datasets[0].url = "https://evil.test/x.csv";
-  assert.throws(() => validateSnapshot(foreign), /non ufficiale/);
-  const gap = structuredClone(snapshot);
-  gap.years = [2019, 2020, 2022, 2023, 2024];
-  assert.throws(() => validateSnapshot(gap), /contigui/);
+
+  const missing: unknown = JSON.parse(JSON.stringify(snapshot));
+  assert.ok(isRecord(missing));
+  const missingTerritories = missing["territories"];
+  assert.ok(isUnknownArray(missingTerritories));
+  const lazio = missingTerritories.find((territory): territory is Record<string, unknown> => isRecord(territory) && territory["name"] === "LAZIO");
+  assert.ok(lazio);
+  const lazioTotal = recordField(recordField(lazio, "values"), "total");
+  delete lazioTotal["2021"];
+  assert.throws(() => {
+    validateSnapshot(missing);
+  }, /Manca/);
+
+  const foreign: unknown = JSON.parse(JSON.stringify(snapshot));
+  assert.ok(isRecord(foreign));
+  const foreignDatasets = recordField(foreign, "source")["datasets"];
+  assert.ok(isUnknownArray(foreignDatasets));
+  const foreignDataset = foreignDatasets[0];
+  assert.ok(isRecord(foreignDataset));
+  foreignDataset["url"] = "https://evil.test/x.csv";
+  assert.throws(() => {
+    validateSnapshot(foreign);
+  }, /non ufficiale/);
+
+  const gap: unknown = JSON.parse(JSON.stringify(snapshot));
+  assert.ok(isRecord(gap));
+  gap["years"] = [2019, 2020, 2022, 2023, 2024];
+  assert.throws(() => {
+    validateSnapshot(gap);
+  }, /contigui/);
 });
 
-test("lo snapshot locale è coerente, dichiara il perimetro (spesa dello Stato) e copre ogni regione per ogni anno", async () => {
-  const snapshot = JSON.parse(await readFile(new URL("../public/data/state-spending-regions.json", import.meta.url), "utf8"));
+void test("lo snapshot locale è coerente, dichiara il perimetro (spesa dello Stato) e copre ogni regione per ogni anno", async () => {
+  const snapshot: unknown = JSON.parse(await readFile(new URL("../public/data/state-spending-regions.json", import.meta.url), "utf8"));
   validateSnapshot(snapshot);
+  assert.ok(isStateSpendingRegionsSnapshot(snapshot));
   for (const dataset of snapshot.source.datasets) assert.match(new URL(dataset.url).hostname, /(^|\.)rgs\.mef\.gov\.it$/);
-  assert.ok(snapshot.years.at(-1) >= 2023);
-  const italy = snapshot.territories.find(territory => territory.kind === "country");
   const latest = snapshot.years.at(-1);
+  assert.ok(latest !== undefined);
+  assert.ok(latest >= 2023);
+  const italy = snapshot.territories.find(territory => territory.kind === "country");
+  assert.ok(italy);
+  const italyTotal = italy.values.total[latest];
+  const italyPerCapita = italy.values.perCapita[latest];
+  const italyGdpShare = italy.values.gdpShare[latest];
+  assert.ok(italyTotal !== undefined && italyPerCapita !== undefined && italyGdpShare !== undefined);
   // La spesa dello Stato attribuita ai territori supera i 500 miliardi: un totale
   // più basso vuol dire unità o tavola cambiate.
-  assert.ok(italy.values.total[latest] > 500_000, `Italia ${latest}: ${italy.values.total[latest]} milioni`);
-  assert.ok(italy.values.perCapita[latest] > 5_000 && italy.values.gdpShare[latest] > 10);
+  assert.ok(italyTotal > 500_000, `Italia ${latest}: ${italyTotal} milioni`);
+  assert.ok(italyPerCapita > 5_000 && italyGdpShare > 10);
 });

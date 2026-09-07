@@ -3,26 +3,46 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { parseDelimited, SOURCE_CODES } from "../scripts/sync-state-account.ts";
 import { siteSource } from "../scripts/site-modules.ts";
+import { SnapshotShapeError } from "../scripts/errors.ts";
+import { must } from "../src/site/errors.ts";
+import { isStateAccountSnapshot } from "../src/site/types.ts";
+import type { AccountDetails, StateAccountRow, StateAccountSnapshot } from "../src/site/types.ts";
 
-function closeEnough(left, right) {
+function closeEnough(left: number, right: number): boolean {
   return Math.abs(left - right) <= Math.max(1, Math.abs(left) * 1e-10);
 }
 
-test("legge correttamente il CSV separato da punto e virgola", () => {
+// Le due voci di missione (pensioni, codice "025") su currentSpending e capitalSpending,
+// sommate dal secondo livello di dettaglio: usata solo dal test sulla continuità delle serie.
+function missionValue(row: StateAccountRow, missionCode: string): number {
+  return (["currentSpending", "capitalSpending"] as const)
+    .flatMap(group => Object.values(row.deepDetails[group]).flat())
+    .filter(item => item.code === missionCode)
+    .reduce((sum, item) => sum + item.value, 0);
+}
+
+async function readStateAccount(): Promise<StateAccountSnapshot> {
+  const path = new URL("../public/data/state-account.json", import.meta.url);
+  const raw: unknown = JSON.parse(await readFile(path, "utf8"));
+  if (!isStateAccountSnapshot(raw)) throw new SnapshotShapeError(path.pathname, "forma inattesa per state-account.json");
+  return raw;
+}
+
+void test("legge correttamente il CSV separato da punto e virgola", () => {
   assert.deepEqual(parseDelimited('"anno";"descrizione"\r\n"2025";"testo; con separatore"\r\n'), [
     ["anno", "descrizione"],
     ["2025", "testo; con separatore"]
   ]);
 });
 
-test("lo snapshot del conto usa solo serie ufficiali e riconcilia i totali", async () => {
-  const account = JSON.parse(await readFile(new URL("../public/data/state-account.json", import.meta.url), "utf8"));
+void test("lo snapshot del conto usa solo serie ufficiali e riconcilia i totali", async () => {
+  const account = await readStateAccount();
   assert.deepEqual(
     account.source.datasets.map(source => source.code),
     Object.values(SOURCE_CODES)
   );
-  assert.equal(account.series[0].year, account.coverage.startYear);
-  assert.equal(account.series.at(-1).year, account.coverage.latestActualYear);
+  assert.equal(must(account.series[0], "account.series[0]").year, account.coverage.startYear);
+  assert.equal(must(account.series.at(-1), "account.series.at(-1)").year, account.coverage.latestActualYear);
   assert.ok(account.series.length >= 20);
 
   for (const source of account.source.datasets) {
@@ -30,15 +50,12 @@ test("lo snapshot del conto usa solo serie ufficiali e riconcilia i totali", asy
     assert.match(new URL(source.resourceUrl).hostname, /(^|\.)rgs\.mef\.gov\.it$/);
   }
 
-  for (const { actual, budget, details } of account.series) {
+  for (const { actual, budget, details, year } of account.series) {
     for (const values of [actual, budget].filter(Boolean)) {
       assert.ok(closeEnough(values.netBalance, values.finalRevenue - values.finalSpending));
       assert.ok(closeEnough(values.finalSpending, values.currentSpending + values.capitalSpending));
       assert.ok(closeEnough(values.finalRevenue, values.taxRevenue + values.nonTaxRevenue + values.assetSaleRevenue));
-      assert.ok(
-        closeEnough(values.primaryBalance, values.netBalance + values.interestSpending),
-        `saldo primario non riconciliato per il ${account.series.find(row => row.actual === values || row.budget === values)?.year}`
-      );
+      assert.ok(closeEnough(values.primaryBalance, values.netBalance + values.interestSpending), `saldo primario non riconciliato per il ${year}`);
     }
     assert.ok(
       closeEnough(
@@ -67,16 +84,17 @@ test("lo snapshot del conto usa solo serie ufficiali e riconcilia i totali", asy
   }
 
   for (const { details, deepDetails } of account.series) {
-    for (const [parent, items] of Object.entries(details)) {
-      for (const item of items.filter(value => !value.inferred && deepDetails[parent]?.[value.code])) {
-        const childTotal = deepDetails[parent][item.code].reduce((sum, child) => sum + child.value, 0);
+    const detailGroups = ["taxRevenue", "otherRevenue", "currentSpending", "capitalSpending"] as const satisfies readonly (keyof AccountDetails)[];
+    for (const parent of detailGroups) {
+      for (const item of details[parent].filter(value => !value.inferred && deepDetails[parent][value.code])) {
+        const childTotal = must(deepDetails[parent][item.code], `${parent}/${item.code}`).reduce((sum, child) => sum + child.value, 0);
         assert.ok(closeEnough(childTotal, item.value), `${parent}/${item.code} non riconciliato`);
       }
     }
   }
 });
 
-test("la pagina espone il flusso e le sole pagine già pubblicate", async () => {
+void test("la pagina espone il flusso e le sole pagine già pubblicate", async () => {
   const html = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
   assert.match(html, /id="account-sankey"/);
   assert.match(html, /id="account-year"/);
@@ -92,7 +110,7 @@ test("la pagina espone il flusso e le sole pagine già pubblicate", async () => 
 
 // La barra di navigazione è un componente unico renderizzato dal modulo del menu: ogni pagina
 // pubblicata espone solo il placeholder, e le voci del menu vivono in NAV_LINKS.
-test("l'header è un componente unico e il menu porta alle pagine pubblicate", async () => {
+void test("l'header è un componente unico e il menu porta alle pagine pubblicate", async () => {
   for (const page of ["index.html", "pensioni.html", "debito-pubblico.html", "ricchezza.html", "le-mie-tasse.html", "catalogo.html"]) {
     const html = await readFile(new URL(`../public/${page}`, import.meta.url), "utf8");
     assert.match(
@@ -111,7 +129,7 @@ test("l'header è un componente unico e il menu porta alle pagine pubblicate", a
 
 // Catalogo e atlante vivono in una pagina dedicata: la home non deve più contenerli
 // né linkarli dalla barra di navigazione (il footer sì).
-test("catalogo e atlante stanno nella pagina dedicata, non in home", async () => {
+void test("catalogo e atlante stanno nella pagina dedicata, non in home", async () => {
   const home = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
   assert.doesNotMatch(home, /id="dataset-grid"/);
   assert.doesNotMatch(home, /id="atlas-grid"/);
@@ -124,7 +142,7 @@ test("catalogo e atlante stanno nella pagina dedicata, non in home", async () =>
   assert.match(catalog, /id="dataset-dialog"/);
 });
 
-test("la pagina delle tasse espone lo scontrino e le sue avvertenze", async () => {
+void test("la pagina delle tasse espone lo scontrino e le sue avvertenze", async () => {
   const html = await readFile(new URL("../public/le-mie-tasse.html", import.meta.url), "utf8");
   assert.match(html, /id="tax-income"/);
   assert.match(html, /id="tax-amount"/);
@@ -135,7 +153,7 @@ test("la pagina delle tasse espone lo scontrino e le sue avvertenze", async () =
 
 // Analisi e la sezione "Argomenti" non sono ancora pubblicate: le pagine restano nel
 // repository ma nessuna pagina deve linkarle, altrimenti tornano raggiungibili per sbaglio.
-test("nessuna pagina pubblicata rimanda ad Analisi o alla sezione Argomenti", async () => {
+void test("nessuna pagina pubblicata rimanda ad Analisi o alla sezione Argomenti", async () => {
   for (const page of ["index.html", "pensioni.html", "debito-pubblico.html", "ricchezza.html", "le-mie-tasse.html", "catalogo.html"]) {
     const html = await readFile(new URL(`../public/${page}`, import.meta.url), "utf8");
     assert.doesNotMatch(html, /href="[^"]*\/analisi(\.html)?"/, `${page} non deve linkare Analisi`);
@@ -144,7 +162,7 @@ test("nessuna pagina pubblicata rimanda ad Analisi o alla sezione Argomenti", as
   }
 });
 
-test("la pagina delle analisi espone il mazzo di domande e il pannello interattivo", async () => {
+void test("la pagina delle analisi espone il mazzo di domande e il pannello interattivo", async () => {
   const html = await readFile(new URL("../public/analisi.html", import.meta.url), "utf8");
   assert.match(html, /id="analisi"/);
   assert.match(html, /id="analysis-year"/);
@@ -156,28 +174,23 @@ test("la pagina delle analisi espone il mazzo di domande e il pannello interatti
   assert.match(html, /id="analysis-playground"/);
 });
 
-test("le prime analisi riconciliano variazioni, previdenza e interessi", async () => {
-  const account = JSON.parse(await readFile(new URL("../public/data/state-account.json", import.meta.url), "utf8"));
-  const missionValue = (row, missionCode) =>
-    ["currentSpending", "capitalSpending"]
-      .flatMap(group => Object.values(row.deepDetails?.[group] ?? {}).flat())
-      .filter(item => item.code === missionCode)
-      .reduce((sum, item) => sum + item.value, 0);
+void test("le prime analisi riconciliano variazioni, previdenza e interessi", async () => {
+  const account = await readStateAccount();
 
   for (let index = 1; index < account.series.length; index += 1) {
-    const row = account.series[index];
-    const previous = account.series[index - 1];
-    const spendingDelta = ["currentSpending", "capitalSpending"]
+    const row = must(account.series[index], `account.series[${index}]`);
+    const previous = must(account.series[index - 1], `account.series[${index - 1}]`);
+    const spendingDelta = (["currentSpending", "capitalSpending"] as const)
       .flatMap(group => {
-        const current = new Map(row.details[group].map(item => [`${group}:${item.code}`, item.value]));
-        const prior = new Map(previous.details[group].map(item => [`${group}:${item.code}`, item.value]));
+        const current = new Map(row.details[group].map(item => [`${group}:${item.code}`, item.value] as const));
+        const prior = new Map(previous.details[group].map(item => [`${group}:${item.code}`, item.value] as const));
         return [...new Set([...current.keys(), ...prior.keys()])].map(key => (current.get(key) ?? 0) - (prior.get(key) ?? 0));
       })
       .reduce((sum, value) => sum + value, 0);
     assert.ok(closeEnough(spendingDelta, row.actual.finalSpending - previous.actual.finalSpending));
 
-    const currentTax = new Map(row.details.taxRevenue.map(item => [item.code, item.value]));
-    const priorTax = new Map(previous.details.taxRevenue.map(item => [item.code, item.value]));
+    const currentTax = new Map(row.details.taxRevenue.map(item => [item.code, item.value] as const));
+    const priorTax = new Map(previous.details.taxRevenue.map(item => [item.code, item.value] as const));
     const taxDelta = [...new Set([...currentTax.keys(), ...priorTax.keys()])].reduce(
       (sum, key) => sum + (currentTax.get(key) ?? 0) - (priorTax.get(key) ?? 0),
       0
@@ -190,14 +203,14 @@ test("le prime analisi riconciliano variazioni, previdenza e interessi", async (
   }
 
   const pensionSeries = account.series.map(row => ({ year: row.year, value: missionValue(row, "025") })).filter(item => item.value > 0);
-  assert.equal(pensionSeries[0].year, 2008);
-  assert.ok(pensionSeries.at(-1).value > 100_000_000_000);
+  assert.equal(must(pensionSeries[0], "pensionSeries[0]").year, 2008);
+  assert.ok(must(pensionSeries.at(-1), "pensionSeries.at(-1)").value > 100_000_000_000);
 });
 
-test("le rettifiche tra file MEF nel dettaglio entrate tributarie riconciliano per categoria", async () => {
-  const account = JSON.parse(await readFile(new URL("../public/data/state-account.json", import.meta.url), "utf8"));
+void test("le rettifiche tra file MEF nel dettaglio entrate tributarie riconciliano per categoria", async () => {
+  const account = await readStateAccount();
   for (const row of account.series) {
-    const deep = row.deepDetails?.taxRevenue ?? {};
+    const deep = row.deepDetails.taxRevenue;
     for (const [code, items] of Object.entries(deep)) {
       const official = row.details.taxRevenue.find(item => item.code === code);
       if (!official || !items.length) continue;
@@ -207,12 +220,14 @@ test("le rettifiche tra file MEF nel dettaglio entrate tributarie riconciliano p
   }
 });
 
-test("la serie IRPEF resta semanticamente continua oltre il cambio di classificazione", async () => {
-  const account = JSON.parse(await readFile(new URL("../public/data/state-account.json", import.meta.url), "utf8"));
-  const irpef = year => account.series.find(item => item.year === year)?.deepDetails?.taxRevenue?.["1"]?.find(item => item.code === "irpef");
+void test("la serie IRPEF resta semanticamente continua oltre il cambio di classificazione", async () => {
+  const account = await readStateAccount();
+  const irpef = (year: number) => account.series.find(item => item.year === year)?.deepDetails.taxRevenue["1"]?.find(item => item.code === "irpef");
 
   assert.equal(irpef(2022)?.label, "Imposta sul reddito delle persone fisiche");
   assert.equal(irpef(2023)?.label, "Imposta sul reddito delle persone fisiche");
-  assert.ok(irpef(2022)?.value > 100_000_000_000);
-  assert.ok(irpef(2023)?.value > 100_000_000_000);
+  // ?? 0 solo per il tipo: se irpef(anno) manca, il confronto resta falso come nell'originale
+  // (undefined > N e' gia' falso in JS), senza far lanciare l'assert prima del previsto.
+  assert.ok((irpef(2022)?.value ?? 0) > 100_000_000_000);
+  assert.ok((irpef(2023)?.value ?? 0) > 100_000_000_000);
 });

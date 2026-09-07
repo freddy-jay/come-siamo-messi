@@ -6,7 +6,6 @@
   "app/catalog.js",
   "app/charts.js",
   "app/debt.js",
-  "app/dom.js",
   "app/execution.js",
   "app/format.js",
   "app/home.js",

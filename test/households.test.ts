@@ -2,6 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { parseEurostatCsv, mergeSeries, buildSnapshot, spliceAtBreak, SOURCE_DATASETS, MEASURES } from "../scripts/sync-households.ts";
+import { SnapshotShapeError } from "../scripts/errors.ts";
+import { must } from "../src/site/errors.ts";
+import { isHouseholdsSnapshot } from "../src/site/types.ts";
 
 const SAMPLE_CSV = [
   "DATAFLOW,LAST UPDATE,freq,unit,sex,age,citizen,geo,TIME_PERIOD,OBS_VALUE,OBS_FLAG,CONF_STATUS",
@@ -10,7 +13,7 @@ const SAMPLE_CSV = [
   "ESTAT:LFSA_ERGAN(1.0),30/06/26 11:00:00,A,PC,T,Y15-64,TOTAL,IT,2022,,,"
 ].join("\n");
 
-test("parseEurostatCsv legge valore, anno e segnalazione di rottura di serie", () => {
+void test("parseEurostatCsv legge valore, anno e segnalazione di rottura di serie", () => {
   const rows = parseEurostatCsv(SAMPLE_CSV);
   assert.deepEqual(rows, [
     { year: 2020, value: 58.1, flag: "b" },
@@ -18,11 +21,11 @@ test("parseEurostatCsv legge valore, anno e segnalazione di rottura di serie", (
   ]);
 });
 
-test("parseEurostatCsv segnala un formato inatteso invece di restituire dati sbagliati", () => {
+void test("parseEurostatCsv segnala un formato inatteso invece di restituire dati sbagliati", () => {
   assert.throws(() => parseEurostatCsv("A,B,C\n1,2,3"));
 });
 
-test("mergeSeries unisce le misure per anno senza inventare zeri per gli anni mancanti", () => {
+void test("mergeSeries unisce le misure per anno senza inventare zeri per gli anni mancanti", () => {
   const merged = mergeSeries({
     gini: [{ year: 2020, value: 33, flag: null }],
     employmentRate: [
@@ -36,7 +39,7 @@ test("mergeSeries unisce le misure per anno senza inventare zeri per gli anni ma
   ]);
 });
 
-test("spliceAtBreak preferisce la serie legacy prima della rottura e quella nuova da lì in poi", () => {
+void test("spliceAtBreak preferisce la serie legacy prima della rottura e quella nuova da lì in poi", () => {
   const legacy = [
     { year: 2019, value: 20, flag: null },
     { year: 2020, value: 19, flag: null },
@@ -54,7 +57,7 @@ test("spliceAtBreak preferisce la serie legacy prima della rottura e quella nuov
   ]);
 });
 
-test("buildSnapshot copre il periodo dichiarato e cita Eurostat, non BDAP", () => {
+void test("buildSnapshot copre il periodo dichiarato e cita Eurostat, non BDAP", () => {
   const snapshot = buildSnapshot({ gini: [{ year: 2020, value: 33, flag: null }] });
   assert.equal(snapshot.coverage.startYear, 2020);
   assert.equal(snapshot.coverage.latestYear, 2020);
@@ -62,8 +65,11 @@ test("buildSnapshot copre il periodo dichiarato e cita Eurostat, non BDAP", () =
   for (const dataset of snapshot.source.datasets) assert.match(new URL(dataset.apiUrl).hostname, /(^|\.)ec\.europa\.eu$/);
 });
 
-test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP", async () => {
-  const data = JSON.parse(await readFile(new URL("../public/data/households.json", import.meta.url), "utf8"));
+void test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP", async () => {
+  const path = new URL("../public/data/households.json", import.meta.url);
+  const raw: unknown = JSON.parse(await readFile(path, "utf8"));
+  if (!isHouseholdsSnapshot(raw)) throw new SnapshotShapeError(path.pathname, "forma inattesa per households.json");
+  const data = raw;
   assert.match(new URL(data.source.url).hostname, /(^|\.)ec\.europa\.eu$/);
   for (const dataset of data.source.datasets) {
     assert.match(new URL(dataset.apiUrl).hostname, /(^|\.)ec\.europa\.eu$/);
@@ -78,16 +84,17 @@ test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP", as
     [...years].sort((left, right) => left - right)
   );
   assert.equal(new Set(years).size, years.length);
-  assert.equal(data.series[0].year, data.coverage.startYear);
-  assert.equal(data.series.at(-1).year, data.coverage.latestYear);
+  assert.equal(must(data.series[0], "data.series[0]").year, data.coverage.startYear);
+  assert.equal(must(data.series.at(-1), "data.series.at(-1)").year, data.coverage.latestYear);
 
   const measureIds = MEASURES.map(measure => measure.id);
   for (const row of data.series) {
     for (const id of measureIds) {
-      if (row[id] === undefined) continue;
-      assert.ok(Number.isFinite(row[id]), `${id} nel ${row.year} non è un numero`);
-      if (id === "gini") assert.ok(row[id] > 0 && row[id] < 100, `Gini fuori scala nel ${row.year}: ${row[id]}`);
-      else assert.ok(row[id] >= 0 && row[id] <= 100, `${id} fuori scala percentuale nel ${row.year}: ${row[id]}`);
+      const value = row[id];
+      if (value === undefined) continue;
+      assert.ok(Number.isFinite(value), `${id} nel ${row.year} non è un numero`);
+      if (id === "gini") assert.ok(value > 0 && value < 100, `Gini fuori scala nel ${row.year}: ${value}`);
+      else assert.ok(value >= 0 && value <= 100, `${id} fuori scala percentuale nel ${row.year}: ${value}`);
     }
   }
 });

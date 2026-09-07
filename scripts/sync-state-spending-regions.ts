@@ -8,111 +8,265 @@
 import { readFile, mkdir, writeFile, rename } from "node:fs/promises";
 import { dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { isCatalogSnapshot, type StateSpendingKind, type StateSpendingMeasures, type StateSpendingTerritory } from "../src/site/types.ts";
 import { parseDelimited } from "./sync-state-account.ts";
+import { OfficialHostError, ScriptError, SnapshotShapeError } from "./errors.ts";
 
 const OFFICIAL_HOST = /(^|\.)rgs\.mef\.gov\.it$/i;
 const DEFAULT_CATALOG = fileURLToPath(new URL("../public/data/catalog.json", import.meta.url));
 const DEFAULT_OUTPUT = fileURLToPath(new URL("../public/data/state-spending-regions.json", import.meta.url));
 
 export const TITLE_PATTERN = /^(\d{4}) - Territorio destinatario finale della spesa consolidata - Spesa Statale Regionalizzata$/;
-export const HEADER = ["Anno di Interesse", "Territorio", "Tipo Misura", "Importo"];
+export const HEADER = ["Anno di Interesse", "Territorio", "Tipo Misura", "Importo"] as const;
+// Le tre misure che teniamo, nell'ordine in cui compaiono nello snapshot.
+export const MEASURE_IDS = ["perCapita", "total", "gdpShare"] as const;
+// L'id di una delle misure qui sopra: l'insieme è chiuso e la tabella lo definisce.
+export type SpendingMeasureId = (typeof MEASURE_IDS)[number];
 // Le misure pubblicate che teniamo; "per Kmq" resta fuori perché non risponde a
 // nessuna domanda della pagina.
 export const MEASURES = {
   perCapita: "Spesa Complessiva - per abitante (Euro)",
   total: "Spesa Complessiva - Valori Assoluti (mln)",
   gdpShare: "Spesa Complessiva - in rapporto al PIL (%)"
-};
-export const AREAS = ["NORD-OVEST", "NORD-EST", "CENTRO", "SUD", "ISOLE"];
+} as const satisfies StateSpendingMeasures;
+export const AREAS = ["NORD-OVEST", "NORD-EST", "CENTRO", "SUD", "ISOLE"] as const;
 export const COUNTRY = "ITALIA";
 export const REGION_COUNT = 20;
 
-export function officialDataUrl(value) {
+// ---------------------------------------------------------------------------
+// Le forme che questo script legge e scrive
+// ---------------------------------------------------------------------------
+
+// Il catalogo BDAP visto da qui: solo i campi che questo script legge, e tutti
+// facoltativi come li tratta il codice (`?? ""`), perché CKAN può non darli.
+export interface SpendingCatalogResource {
+  readonly format?: string | undefined;
+  readonly url: string;
+}
+
+export interface SpendingCatalogDataset {
+  readonly id?: string | undefined;
+  readonly title?: string | undefined;
+  readonly description?: string | undefined;
+  readonly resources?: readonly SpendingCatalogResource[] | undefined;
+}
+
+export interface SpendingCatalog {
+  readonly datasets?: readonly SpendingCatalogDataset[] | undefined;
+}
+
+// Il dataset di un anno come lo scegliamo dal catalogo e come finisce dentro
+// source.datasets. id è nullo quando il catalogo non dichiara l'identificativo,
+// observedAt quando la descrizione non dice a quando risalgono i dati.
+export interface SpendingDatasetRef {
+  readonly year: number;
+  readonly id: string | null;
+  readonly title: string;
+  readonly url: string;
+  readonly observedAt: string | null;
+}
+
+// Una riga utile del CSV: territorio, misura riconosciuta e valore.
+export interface SpendingRow {
+  readonly territory: string;
+  readonly measure: SpendingMeasureId;
+  readonly value: number;
+}
+
+export interface SpendingSource {
+  readonly label: string;
+  readonly note: string;
+  readonly catalogUrl: string;
+  readonly retrievedAt: string;
+  readonly datasets: readonly SpendingDatasetRef[];
+}
+
+export interface SpendingSnapshot {
+  readonly source: SpendingSource;
+  readonly years: readonly number[];
+  readonly measures: StateSpendingMeasures;
+  readonly territories: readonly StateSpendingTerritory[];
+}
+
+export interface BuildSnapshotOptions {
+  readonly datasets: readonly SpendingDatasetRef[];
+  readonly rowsByYear: Readonly<Record<string, readonly SpendingRow[]>>;
+  readonly retrievedAt?: string;
+}
+
+export interface SyncStateSpendingRegionsOptions {
+  readonly catalogPath?: string;
+  readonly output?: string;
+  readonly fetchImpl?: typeof fetch;
+}
+
+// Il territorio mentre lo costruiamo: gli anni si aggiungono uno alla volta, perciò
+// qui i valori sono scrivibili. Nello snapshot diventa StateSpendingTerritory.
+interface DraftTerritory {
+  readonly name: string;
+  readonly kind: StateSpendingKind;
+  readonly values: Record<SpendingMeasureId, Record<string, number>>;
+}
+
+// Un territorio dello snapshot dopo il controllo di forma: i valori restano ignoti
+// perché è validateSnapshot a guardarli misura per misura.
+interface CheckedTerritory {
+  readonly name: string;
+  readonly kind: string;
+  readonly values: Readonly<Record<string, unknown>>;
+}
+
+function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
+  return typeof value === "object" && value !== null;
+}
+
+function isUnknownArray(value: unknown): value is readonly unknown[] {
+  return Array.isArray(value);
+}
+
+function isNumberArray(value: unknown): value is readonly number[] {
+  return isUnknownArray(value) && value.every(item => typeof item === "number");
+}
+
+// Il valore rifiutato finisce nel messaggio d'errore com'era scritto nel file, anche
+// quando non e' testo: un oggetto si legge meglio come JSON che come "[object Object]".
+function describe(value: unknown): string {
+  if (typeof value === "string") return value;
+  if (value === undefined) return "undefined";
+  return JSON.stringify(value);
+}
+
+// ---------------------------------------------------------------------------
+// Lettura e scelta dei dataset
+// ---------------------------------------------------------------------------
+
+export function officialDataUrl(value: string): URL {
   const url = new URL(value);
   if (url.protocol !== "https:" || !OFFICIAL_HOST.test(url.hostname) || url.port || url.username || url.password) {
-    throw new Error(`Fonte non ufficiale rifiutata: ${url.origin}${url.pathname}`);
+    throw new OfficialHostError(url.href, `Fonte non ufficiale rifiutata: ${url.origin}${url.pathname}`);
   }
   return url;
 }
 
+// Il catalogo entra come valore ignoto e passa dalla guardia condivisa prima che il
+// resto del file dia per buoni i suoi campi.
+async function readCatalog(path: string): Promise<SpendingCatalog> {
+  const parsed: unknown = JSON.parse(await readFile(path, "utf8"));
+  if (!isCatalogSnapshot(parsed)) {
+    throw new SnapshotShapeError(path, "Il catalogo BDAP non ha la forma attesa: servono source, quality, stats, datasets e families.");
+  }
+  return parsed;
+}
+
 // Dal catalogo BDAP: un dataset per anno, con la risorsa CSV e la data in cui la
 // fonte dichiara di aver osservato i dati ("Dati osservati al gg/mm/aaaa").
-export function selectDatasets(catalog) {
-  const selected = [];
+export function selectDatasets(catalog: SpendingCatalog): SpendingDatasetRef[] {
+  const selected: SpendingDatasetRef[] = [];
   for (const dataset of catalog.datasets ?? []) {
-    const match = TITLE_PATTERN.exec(dataset.title ?? "");
+    const title = dataset.title ?? "";
+    const match = TITLE_PATTERN.exec(title);
     if (!match) continue;
     const csv = (dataset.resources ?? []).find(resource => /^csv$/i.test(resource.format ?? ""));
-    if (!csv) throw new Error(`Manca la risorsa CSV per ${dataset.title}`);
+    if (!csv) throw new ScriptError(`Manca la risorsa CSV per ${title}`);
     const observed = /Dati osservati al (\d{2})\/(\d{2})\/(\d{4})/.exec(dataset.description ?? "");
     selected.push({
       year: Number(match[1]),
       id: dataset.id ?? null,
-      title: dataset.title,
+      title,
       url: officialDataUrl(csv.url).href,
-      observedAt: observed ? `${observed[3]}-${observed[2]}-${observed[1]}` : null
+      observedAt: observed ? `${String(observed[3])}-${String(observed[2])}-${String(observed[1])}` : null
     });
   }
   selected.sort((a, b) => a.year - b.year);
   const years = selected.map(item => item.year);
-  if (new Set(years).size !== years.length) throw new Error("Anni duplicati nella Spesa Statale Regionalizzata");
-  if (!selected.length) throw new Error("Nessun dataset di Spesa Statale Regionalizzata nel catalogo");
+  if (new Set(years).size !== years.length) throw new ScriptError("Anni duplicati nella Spesa Statale Regionalizzata");
+  if (!selected.length) throw new ScriptError("Nessun dataset di Spesa Statale Regionalizzata nel catalogo");
   return selected;
 }
 
+// ---------------------------------------------------------------------------
+// Lettura del CSV di un anno
+// ---------------------------------------------------------------------------
+
 // Alcune annate (2008 compresa) chiudono ogni riga con un ";" in più: il campo
 // vuoto finale non è un dato e viene tolto prima di ogni controllo.
-const trimTrailing = cells => {
+const trimTrailing = (cells: readonly string[]): string[] => {
   const copy = [...cells];
   while (copy.length && copy.at(-1) === "") copy.pop();
   return copy;
 };
 
-export function parseRegionalSpending(text, year) {
-  const rows = parseDelimited(text).map(trimTrailing);
+// parseDelimited vive in sync-state-account.ts, che non è ancora tipizzato: la sua
+// risposta rientra qui come valore ignoto e viene riconosciuta come righe di testo
+// prima dell'uso.
+function delimitedRows(text: string): string[][] {
+  const rows: unknown = parseDelimited(text);
+  if (!isUnknownArray(rows)) throw new ScriptError("Il lettore CSV non ha restituito un elenco di righe");
+  return rows.map(row => {
+    if (!isUnknownArray(row)) throw new ScriptError("Il lettore CSV ha restituito una riga che non è un elenco di campi");
+    return row.map(cell => {
+      if (typeof cell !== "string") throw new ScriptError("Il lettore CSV ha restituito un campo che non è testo");
+      return cell;
+    });
+  });
+}
+
+// Una riga con tutti e quattro i campi dell'intestazione: il controllo è quello di
+// prima, ma detto in modo che i quattro campi risultino presenti.
+function hasHeaderCells(cells: readonly string[]): cells is readonly [string, string, string, string] {
+  return cells.length === HEADER.length;
+}
+
+export function parseRegionalSpending(text: string, year: number): SpendingRow[] {
+  const rows = delimitedRows(text).map(trimTrailing);
   const header = rows[0] ?? [];
-  if (header.join("|") !== HEADER.join("|")) throw new Error(`Intestazione inattesa per il ${year}: ${header.join(";")}`);
-  const wanted = new Map(Object.entries(MEASURES).map(([id, label]) => [label, id]));
-  const parsed = [];
+  if (header.join("|") !== HEADER.join("|")) throw new ScriptError(`Intestazione inattesa per il ${year}: ${header.join(";")}`);
+  const wanted = new Map<string, SpendingMeasureId>(MEASURE_IDS.map((id): readonly [string, SpendingMeasureId] => [MEASURES[id], id]));
+  const parsed: SpendingRow[] = [];
   for (const [index, cells] of rows.slice(1).entries()) {
-    if (cells.length !== HEADER.length) throw new Error(`${year}, riga ${index + 2}: ${cells.length} campi invece di ${HEADER.length}`);
+    if (!hasHeaderCells(cells)) throw new ScriptError(`${year}, riga ${index + 2}: ${cells.length} campi invece di ${HEADER.length}`);
     const [rowYear, territory, measureLabel, valueRaw] = cells;
-    if (Number(rowYear) !== year) throw new Error(`${year}, riga ${index + 2}: anno ${rowYear}`);
+    if (Number(rowYear) !== year) throw new ScriptError(`${year}, riga ${index + 2}: anno ${rowYear}`);
     const measure = wanted.get(measureLabel);
     if (!measure) continue;
     const value = Number(valueRaw);
     if (!territory || !/^-?\d+(\.\d+)?$/.test(valueRaw) || !Number.isFinite(value) || value < 0)
-      throw new Error(`${year}, riga ${index + 2}: valore non riconosciuto (${cells.join(";")})`);
+      throw new ScriptError(`${year}, riga ${index + 2}: valore non riconosciuto (${cells.join(";")})`);
     parsed.push({ territory, measure, value });
   }
-  if (!parsed.length) throw new Error(`${year}: nessuna riga utile`);
+  if (!parsed.length) throw new ScriptError(`${year}: nessuna riga utile`);
   return parsed;
 }
 
-export function territoryKind(name) {
+export function territoryKind(name: string): StateSpendingKind {
   if (name === COUNTRY) return "country";
-  if (AREAS.includes(name)) return "area";
+  if (AREAS.some(area => area === name)) return "area";
   return "region";
 }
 
-export function buildSnapshot({ datasets, rowsByYear, retrievedAt = new Date().toISOString() }) {
-  const territories = new Map();
+// ---------------------------------------------------------------------------
+// Costruzione e validazione dello snapshot
+// ---------------------------------------------------------------------------
+
+export function buildSnapshot({ datasets, rowsByYear, retrievedAt = new Date().toISOString() }: BuildSnapshotOptions): SpendingSnapshot {
+  const territories = new Map<string, DraftTerritory>();
   for (const dataset of datasets) {
     const rows = rowsByYear[dataset.year];
-    if (!rows) throw new Error(`Mancano le righe del ${dataset.year}`);
+    if (!rows) throw new SnapshotShapeError(DEFAULT_OUTPUT, `Mancano le righe del ${dataset.year}`);
     for (const row of rows) {
-      if (!territories.has(row.territory))
-        territories.set(row.territory, {
-          name: row.territory,
-          kind: territoryKind(row.territory),
-          values: Object.fromEntries(Object.keys(MEASURES).map(id => [id, {}]))
-        });
-      const slot = territories.get(row.territory).values[row.measure];
-      if (dataset.year in slot) throw new Error(`Valore duplicato: ${row.territory} ${row.measure} ${dataset.year}`);
+      const existing = territories.get(row.territory);
+      const territory: DraftTerritory = existing ?? {
+        name: row.territory,
+        kind: territoryKind(row.territory),
+        values: { perCapita: {}, total: {}, gdpShare: {} }
+      };
+      if (!existing) territories.set(row.territory, territory);
+      const slot = territory.values[row.measure];
+      if (dataset.year in slot) throw new SnapshotShapeError(DEFAULT_OUTPUT, `Valore duplicato: ${row.territory} ${row.measure} ${dataset.year}`);
       slot[dataset.year] = row.value;
     }
   }
-  const snapshot = {
+  const snapshot: SpendingSnapshot = {
     source: {
       label: "BDAP · Ragioneria Generale dello Stato, Spesa Statale Regionalizzata",
       note: 'Spesa del bilancio dello Stato attribuita ai territori (quota regionalizzata, al netto degli interessi sul debito pubblico), come pubblicata da BDAP nella tavola "Territorio destinatario finale della spesa consolidata". È spesa dello Stato, non spesa pubblica: non comprende Regioni, enti locali e previdenza e non è confrontabile con i Conti Pubblici Territoriali.',
@@ -128,41 +282,75 @@ export function buildSnapshot({ datasets, rowsByYear, retrievedAt = new Date().t
   return snapshot;
 }
 
-export function validateSnapshot(snapshot) {
-  if (!snapshot.source?.retrievedAt || !Number.isFinite(Date.parse(snapshot.source.retrievedAt))) throw new Error("Data di acquisizione mancante");
-  if (!snapshot.source.note?.includes("spesa dello Stato, non spesa pubblica")) throw new Error("Il perimetro va dichiarato");
-  if (!Array.isArray(snapshot.source.datasets) || !snapshot.source.datasets.length) throw new Error("Dataset di origine mancanti");
-  for (const dataset of snapshot.source.datasets) {
-    officialDataUrl(dataset.url);
-    if (!TITLE_PATTERN.test(dataset.title) || Number(TITLE_PATTERN.exec(dataset.title)[1]) !== dataset.year)
-      throw new Error(`Dataset incoerente: ${dataset.title}`);
-    if (dataset.observedAt !== null && !/^\d{4}-\d{2}-\d{2}$/.test(dataset.observedAt))
-      throw new Error(`Data di osservazione non valida: ${dataset.observedAt}`);
+// Lo snapshot arriva anche dal disco, dove nessuno garantisce la forma: entra come
+// valore ignoto e ogni controllo dice cosa manca, come prima.
+function checkedTerritory(value: unknown): CheckedTerritory {
+  if (!isRecord(value) || typeof value["name"] !== "string" || typeof value["kind"] !== "string" || !isRecord(value["values"]))
+    throw new SnapshotShapeError(DEFAULT_OUTPUT, "Territorio fuori forma");
+  return { name: value["name"], kind: value["kind"], values: value["values"] };
+}
+
+export function validateSnapshot(value: unknown): void {
+  if (!isRecord(value)) throw new SnapshotShapeError(DEFAULT_OUTPUT, "Snapshot fuori forma");
+  const source = value["source"];
+  if (!isRecord(source)) throw new SnapshotShapeError(DEFAULT_OUTPUT, "Data di acquisizione mancante");
+  const retrievedAt = source["retrievedAt"];
+  if (typeof retrievedAt !== "string" || !retrievedAt || !Number.isFinite(Date.parse(retrievedAt)))
+    throw new SnapshotShapeError(DEFAULT_OUTPUT, "Data di acquisizione mancante");
+  const note = source["note"];
+  if (typeof note !== "string" || !note.includes("spesa dello Stato, non spesa pubblica"))
+    throw new SnapshotShapeError(DEFAULT_OUTPUT, "Il perimetro va dichiarato");
+  const datasets = source["datasets"];
+  if (!isUnknownArray(datasets) || !datasets.length) throw new SnapshotShapeError(DEFAULT_OUTPUT, "Dataset di origine mancanti");
+  for (const dataset of datasets) {
+    if (!isRecord(dataset)) throw new SnapshotShapeError(DEFAULT_OUTPUT, "Dataset di origine fuori forma");
+    const url = dataset["url"];
+    if (typeof url !== "string") throw new SnapshotShapeError(DEFAULT_OUTPUT, "Dataset di origine senza indirizzo");
+    officialDataUrl(url);
+    const title = dataset["title"];
+    const titleMatch = typeof title === "string" ? TITLE_PATTERN.exec(title) : null;
+    const year = dataset["year"];
+    if (!titleMatch || typeof year !== "number" || Number(titleMatch[1]) !== year)
+      throw new SnapshotShapeError(DEFAULT_OUTPUT, `Dataset incoerente: ${describe(title)}`);
+    const observedAt = dataset["observedAt"];
+    if (observedAt !== null && (typeof observedAt !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(observedAt)))
+      throw new SnapshotShapeError(DEFAULT_OUTPUT, `Data di osservazione non valida: ${describe(observedAt)}`);
   }
-  const years = snapshot.years;
-  if (!Array.isArray(years) || years.length < 5 || years.some((year, index) => index && year !== years[index - 1] + 1)) throw new Error("Anni non contigui");
-  if (JSON.stringify(snapshot.measures) !== JSON.stringify(MEASURES)) throw new Error("Misure inattese");
-  const regions = snapshot.territories.filter(territory => territory.kind === "region");
-  const country = snapshot.territories.find(territory => territory.kind === "country");
-  if (regions.length !== REGION_COUNT || !country) throw new Error(`Territori inattesi: ${regions.length} regioni, Italia ${country ? "presente" : "assente"}`);
-  for (const territory of snapshot.territories) {
-    if (territoryKind(territory.name) !== territory.kind) throw new Error(`Tipo di territorio incoerente: ${territory.name}`);
-    for (const measure of Object.keys(MEASURES)) {
+  const years = value["years"];
+  if (!isNumberArray(years) || years.length < 5 || years.some((year, index) => index > 0 && year - 1 !== years[index - 1]))
+    throw new SnapshotShapeError(DEFAULT_OUTPUT, "Anni non contigui");
+  if (JSON.stringify(value["measures"]) !== JSON.stringify(MEASURES)) throw new SnapshotShapeError(DEFAULT_OUTPUT, "Misure inattese");
+  const listed = value["territories"];
+  if (!isUnknownArray(listed)) throw new SnapshotShapeError(DEFAULT_OUTPUT, "Territori mancanti");
+  const territories = listed.map(checkedTerritory);
+  const regions = territories.filter(territory => territory.kind === "region");
+  const country = territories.find(territory => territory.kind === "country");
+  if (regions.length !== REGION_COUNT || !country)
+    throw new SnapshotShapeError(DEFAULT_OUTPUT, `Territori inattesi: ${regions.length} regioni, Italia ${country ? "presente" : "assente"}`);
+  for (const territory of territories) {
+    if (territoryKind(territory.name) !== territory.kind) throw new SnapshotShapeError(DEFAULT_OUTPUT, `Tipo di territorio incoerente: ${territory.name}`);
+    for (const measure of MEASURE_IDS) {
       const values = territory.values[measure];
-      if (!values || typeof values !== "object") throw new Error(`Misura mancante: ${territory.name} ${measure}`);
-      for (const [year, value] of Object.entries(values)) {
-        if (!years.includes(Number(year)) || !Number.isFinite(value) || value < 0) throw new Error(`Valore non valido: ${territory.name} ${measure} ${year}`);
+      if (!isRecord(values)) throw new SnapshotShapeError(DEFAULT_OUTPUT, `Misura mancante: ${territory.name} ${measure}`);
+      for (const [year, amount] of Object.entries(values)) {
+        if (!years.includes(Number(year)) || typeof amount !== "number" || !Number.isFinite(amount) || amount < 0)
+          throw new SnapshotShapeError(DEFAULT_OUTPUT, `Valore non valido: ${territory.name} ${measure} ${year}`);
       }
-      if (territory.kind !== "area") for (const year of years) if (!(year in values)) throw new Error(`Manca ${measure} per ${territory.name} nel ${year}`);
+      if (territory.kind !== "area")
+        for (const year of years) if (!(year in values)) throw new SnapshotShapeError(DEFAULT_OUTPUT, `Manca ${measure} per ${territory.name} nel ${year}`);
     }
   }
 }
 
-async function fetchCsv(value, fetchImpl = fetch, attempt = 1) {
+// ---------------------------------------------------------------------------
+// Sincronizzazione
+// ---------------------------------------------------------------------------
+
+async function fetchCsv(value: string, fetchImpl: typeof fetch = fetch, attempt = 1): Promise<string> {
   const url = officialDataUrl(value);
   try {
     const response = await fetchImpl(url, { redirect: "manual", signal: AbortSignal.timeout(120_000) });
-    if (!response.ok) throw new Error(`BDAP HTTP ${response.status} per ${url.pathname}`);
+    if (!response.ok) throw new ScriptError(`BDAP HTTP ${response.status} per ${url.pathname}`);
     return new TextDecoder("windows-1252").decode(await response.arrayBuffer());
   } catch (error) {
     if (attempt >= 3) throw error;
@@ -171,23 +359,29 @@ async function fetchCsv(value, fetchImpl = fetch, attempt = 1) {
   }
 }
 
-export async function syncStateSpendingRegions({ catalogPath = DEFAULT_CATALOG, output = DEFAULT_OUTPUT, fetchImpl = fetch } = {}) {
-  const catalog = JSON.parse(await readFile(catalogPath, "utf8"));
+export async function syncStateSpendingRegions({
+  catalogPath = DEFAULT_CATALOG,
+  output = DEFAULT_OUTPUT,
+  fetchImpl = fetch
+}: SyncStateSpendingRegionsOptions = {}): Promise<SpendingSnapshot> {
+  const catalog = await readCatalog(catalogPath);
   const datasets = selectDatasets(catalog);
-  const rowsByYear = {};
+  const rowsByYear: Record<string, readonly SpendingRow[]> = {};
   for (const dataset of datasets) {
-    rowsByYear[dataset.year] = parseRegionalSpending(await fetchCsv(dataset.url, fetchImpl), dataset.year);
-    console.log(`BDAP Spesa Statale Regionalizzata: ${dataset.year} (${rowsByYear[dataset.year].length} valori)`);
+    const rows = parseRegionalSpending(await fetchCsv(dataset.url, fetchImpl), dataset.year);
+    rowsByYear[dataset.year] = rows;
+    console.log(`BDAP Spesa Statale Regionalizzata: ${dataset.year} (${rows.length} valori)`);
   }
   const snapshot = buildSnapshot({ datasets, rowsByYear });
   await mkdir(dirname(output), { recursive: true });
   const temporary = `${output}.${process.pid}.tmp`;
   await writeFile(temporary, JSON.stringify(snapshot) + "\n", "utf8");
   await rename(temporary, output);
-  console.log(`Snapshot Spesa Statale Regionalizzata validato: ${output} (${snapshot.years[0]}-${snapshot.years.at(-1)})`);
+  console.log(`Snapshot Spesa Statale Regionalizzata validato: ${output} (${String(snapshot.years[0])}-${String(snapshot.years.at(-1))})`);
   return snapshot;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+const entryPoint = process.argv[1];
+if (entryPoint && import.meta.url === pathToFileURL(entryPoint).href) {
   await syncStateSpendingRegions();
 }

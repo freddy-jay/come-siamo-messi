@@ -2,21 +2,40 @@
 // (missioni, categorie economiche, macroaggregati) e le somme prese dai capitoli del
 // rendiconto. Il nome ufficiale resta sempre raggiungibile accanto a quello riscritto.
 
+import { must } from "../errors.ts";
+import type { BudgetExecutionYear, RevenueCollectionYear, StateAccountRow } from "../types.ts";
 import { tidyLabel } from "./format.ts";
 import { t } from "./i18n.ts";
 
-export function stateMissions(row) {
-  const missions = new Map();
-  for (const group of ["currentSpending", "capitalSpending"]) {
-    for (const items of Object.values(row.deepDetails?.[group] ?? {})) {
+// I due gruppi di spesa del rendiconto: le missioni si sommano su entrambi.
+const SPENDING_GROUPS = ["currentSpending", "capitalSpending"] as const;
+
+// Una missione di spesa con il suo codice del rendiconto e il totale dell'anno.
+export interface MissionTotal {
+  readonly code: string;
+  readonly label: string;
+  readonly value: number;
+}
+
+// La chiave della mappa e' "codice|nome ufficiale", come nell'originale: il nome viaggia
+// insieme al codice, cosi' ogni voce esce con il nome del rendiconto da cui e' stata presa.
+const MISSION_KEY_SEPARATOR = "|";
+
+export function stateMissions(row: StateAccountRow): MissionTotal[] {
+  const missions = new Map<string, number>();
+  for (const group of SPENDING_GROUPS) {
+    for (const items of Object.values(row.deepDetails[group])) {
       for (const item of items) {
-        const key = `${item.code}|${item.label}`;
+        const key = `${item.code}${MISSION_KEY_SEPARATOR}${item.label}`;
         missions.set(key, (missions.get(key) ?? 0) + item.value);
       }
     }
   }
   return [...missions.entries()]
-    .map(([key, value]) => ({ code: key.split("|")[0], label: key.split("|")[1], value }))
+    .map(([key, value]) => {
+      const parts = key.split(MISSION_KEY_SEPARATOR);
+      return { code: must(parts[0], `codice della missione in ${key}`), label: must(parts[1], `nome della missione in ${key}`), value };
+    })
     .filter(item => item.value > 0)
     .sort((a, b) => b.value - a.value);
 }
@@ -60,7 +79,23 @@ export const MISSION_LABELS = {
   "032": t`Funzionamento dei ministeri`,
   "033": t`Fondi ancora da assegnare`,
   "034": t`Interessi sul debito pubblico`
-};
+} as const;
+
+// I codici missione che il portale sa riscrivere: derivati dalla tabella qui sopra, cosi'
+// aggiungere una riga aggiunge anche il codice all'insieme chiuso.
+export type MissionCode = keyof typeof MISSION_LABELS;
+
+// I codici arrivano dai dati, quindi sono stringhe qualsiasi: hasCode dice se una di
+// quelle stringhe e' davvero una chiave della tabella, senza asserzioni di tipo.
+function hasCode<K extends string>(table: Record<K, string>, code: string): code is K {
+  return Object.hasOwn(table, code);
+}
+
+// Il nome in italiano corrente di una missione, oppure niente se il codice non e' fra
+// quelli riscritti: chi chiama tiene il nome ufficiale come ripiego.
+export function missionLabel(code: string): string | undefined {
+  return hasCode(MISSION_LABELS, code) ? MISSION_LABELS[code] : undefined;
+}
 
 // Esempi concreti per ogni missione di spesa: linguaggio quotidiano, dichiaratamente
 // indicativi (le missioni contengono centinaia di capitoli). Le chiavi sono i codici
@@ -101,28 +136,39 @@ export const MISSION_EXAMPLES = {
   "033": t`Accantonamenti ancora da distribuire: per esempio i fondi messi da parte per i rinnovi dei contratti pubblici, in attesa di essere assegnati ai ministeri.`,
   "034": t`Gli interessi pagati a chi ha prestato soldi allo Stato comprando BTP, BOT e altri titoli.`,
   others: t`Le voci più piccole del bilancio messe insieme. Dentro ci sono anche polizia e carabinieri, tribunali e università, che da sole non entrano nelle prime dodici righe. Le maggiori sono elencate sotto con il loro importo.`
-};
+} as const;
+
+// L'esempio concreto di una missione (o della riga "others" che raccoglie le minori),
+// oppure niente se il codice non ne ha uno.
+export function missionExample(code: string): string | undefined {
+  return hasCode(MISSION_EXAMPLES, code) ? MISSION_EXAMPLES[code] : undefined;
+}
 
 // Sottovoci di una missione: quanto passa da ciascuna categoria economica del
 // rendiconto (interventi, funzionamento, investimenti…). Dati BDAP, non stime.
-export function missionBreakdown(row, missionCode) {
-  const parts = new Map();
-  for (const group of ["currentSpending", "capitalSpending"]) {
-    for (const [detailCode, items] of Object.entries(row.deepDetails?.[group] ?? {})) {
+export interface MissionBreakdownPart {
+  readonly label: string;
+  readonly value: number;
+}
+
+export function missionBreakdown(row: StateAccountRow, missionCode: string): MissionBreakdownPart[] {
+  const parts = new Map<string, number>();
+  for (const group of SPENDING_GROUPS) {
+    for (const [detailCode, items] of Object.entries(row.deepDetails[group])) {
       const value = items.filter(item => item.code === missionCode).reduce((sum, item) => sum + item.value, 0);
       if (value <= 0) continue;
-      const label = (row.details?.[group] ?? []).find(item => item.code === detailCode)?.label ?? detailCode;
+      const label = row.details[group].find(item => item.code === detailCode)?.label ?? detailCode;
       parts.set(label, (parts.get(label) ?? 0) + value);
     }
   }
   return [...parts.entries()].map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value);
 }
 
-export function missionValue(row, missionCode) {
-  return ["currentSpending", "capitalSpending"].reduce(
-    (total, group) =>
+export function missionValue(row: StateAccountRow, missionCode: string): number {
+  return SPENDING_GROUPS.reduce(
+    (total: number, group) =>
       total +
-      Object.values(row.deepDetails?.[group] ?? {})
+      Object.values(row.deepDetails[group])
         .flat()
         .filter(item => item.code === missionCode)
         .reduce((sum, item) => sum + item.value, 0),
@@ -130,8 +176,17 @@ export function missionValue(row, missionCode) {
   );
 }
 
-export function missionSeriesPoints(series, valueForRow) {
-  return series.map(row => ({ year: row.year, value: valueForRow(row) })).filter(item => Number.isFinite(item.value) && item.value > 0);
+// Un punto della serie storica di una missione. valueForRow puo' rispondere null quando
+// per quell'anno la voce non c'e': i punti senza valore restano fuori dal grafico.
+export interface MissionSeriesPoint {
+  readonly year: number;
+  readonly value: number;
+}
+
+export function missionSeriesPoints(series: readonly StateAccountRow[], valueForRow: (row: StateAccountRow) => number | null): MissionSeriesPoint[] {
+  return series
+    .map(row => ({ year: row.year, value: valueForRow(row) }))
+    .filter((item): item is MissionSeriesPoint => item.value !== null && Number.isFinite(item.value) && item.value > 0);
 }
 
 // Le categorie economiche del bilancio hanno nomi da contabilità pubblica, in maiuscolo.
@@ -158,34 +213,96 @@ const BUDGET_CATEGORY_LABELS = {
   "27": t`Fondi non ancora assegnati (investimenti)`,
   "31": t`Acquisto di partecipazioni e crediti`,
   "61": t`Rimborso di prestiti in scadenza`
-};
+} as const;
+
+export type BudgetCategoryCode = keyof typeof BUDGET_CATEGORY_LABELS;
 
 const REVENUE_CATEGORY_LABELS = {
   "1": t`Imposte e tasse`,
   "2": t`Entrate non tributarie`,
   "3": t`Vendita di beni pubblici e crediti riscossi`,
   "4": t`Nuovi prestiti accesi dallo Stato`
-};
+} as const;
 
-export function budgetCategoryLabel(item, isSpesa) {
-  const map = isSpesa ? BUDGET_CATEGORY_LABELS : REVENUE_CATEGORY_LABELS;
-  return map[String(item.code)] ?? tidyLabel(item.label);
+export type RevenueCategoryCode = keyof typeof REVENUE_CATEGORY_LABELS;
+
+// La riga di menu di una categoria del rendiconto: bastano codice e nome ufficiale, che
+// hanno la stessa forma per la spesa e per le entrate.
+export interface BudgetCategoryLike {
+  readonly code: string;
+  readonly label: string;
+}
+
+export function budgetCategoryLabel(item: BudgetCategoryLike, isSpesa: boolean): string {
+  const readable = isSpesa
+    ? hasCode(BUDGET_CATEGORY_LABELS, item.code)
+      ? BUDGET_CATEGORY_LABELS[item.code]
+      : undefined
+    : hasCode(REVENUE_CATEGORY_LABELS, item.code)
+      ? REVENUE_CATEGORY_LABELS[item.code]
+      : undefined;
+  return readable ?? tidyLabel(item.label);
 }
 
 // Spese finali ed entrate finali dai capitoli: il rendiconto per capitolo include anche
 // il rimborso dei prestiti (categoria 61) e i nuovi prestiti (titolo IV), che nel resto
 // del sito restano fuori dai totali "finali". Qui si sommano le voci senza quelle due.
-const EXECUTION_EXCLUDED = { spesa: ["61"], entrate: ["4"] };
+const EXCLUDED_SPENDING_CODE = "61";
+const EXCLUDED_REVENUE_CODE = "4";
 
-export function executionTotals(row, isSpesa) {
-  const excluded = EXECUTION_EXCLUDED[isSpesa ? "spesa" : "entrate"];
-  const fields = isSpesa
-    ? ["initial", "variations", "definitive", "paidCompetence", "paidResiduals"]
-    : ["initial", "variations", "definitive", "assessed", "paidToTreasury", "awaitingTransfer", "awaitingCollection", "collected"];
-  const totals = Object.fromEntries(fields.map(field => [field, 0]));
+export interface SpendingExecutionTotals {
+  initial: number;
+  variations: number;
+  definitive: number;
+  paidCompetence: number;
+  paidResiduals: number;
+}
+
+export interface RevenueCollectionTotals {
+  initial: number;
+  variations: number;
+  definitive: number;
+  assessed: number;
+  paidToTreasury: number;
+  awaitingTransfer: number;
+  awaitingCollection: number;
+  collected: number;
+}
+
+export function spendingExecutionTotals(row: BudgetExecutionYear): SpendingExecutionTotals {
+  const totals: SpendingExecutionTotals = { initial: 0, variations: 0, definitive: 0, paidCompetence: 0, paidResiduals: 0 };
   for (const item of row.categories) {
-    if (excluded.includes(String(item.code))) continue;
-    for (const field of fields) totals[field] += item[field] ?? 0;
+    if (item.code === EXCLUDED_SPENDING_CODE) continue;
+    totals.initial += item.initial;
+    totals.variations += item.variations;
+    totals.definitive += item.definitive;
+    totals.paidCompetence += item.paidCompetence;
+    totals.paidResiduals += item.paidResiduals;
+  }
+  return totals;
+}
+
+export function revenueCollectionTotals(row: RevenueCollectionYear): RevenueCollectionTotals {
+  const totals: RevenueCollectionTotals = {
+    initial: 0,
+    variations: 0,
+    definitive: 0,
+    assessed: 0,
+    paidToTreasury: 0,
+    awaitingTransfer: 0,
+    awaitingCollection: 0,
+    collected: 0
+  };
+  for (const item of row.categories) {
+    if (item.code === EXCLUDED_REVENUE_CODE) continue;
+    totals.initial += item.initial;
+    totals.variations += item.variations;
+    totals.definitive += item.definitive;
+    totals.assessed += item.assessed;
+    totals.paidToTreasury += item.paidToTreasury;
+    totals.awaitingTransfer += item.awaitingTransfer;
+    totals.awaitingCollection += item.awaitingCollection;
+    totals.collected += item.collected;
   }
   return totals;
 }
@@ -201,4 +318,12 @@ export const SPENDING_MACRO_LABELS = {
   "capitalSpending:3": t`Investimenti`,
   "capitalSpending:4": t`Altre spese in conto capitale`,
   "capitalSpending:10": t`Oneri comuni in conto capitale`
-};
+} as const;
+
+export type SpendingMacroKey = keyof typeof SPENDING_MACRO_LABELS;
+
+// Il nome in italiano corrente di un macroaggregato ("gruppo:codice"), oppure niente:
+// chi chiama tiene il nome ufficiale del rendiconto come ripiego.
+export function spendingMacroLabel(key: string): string | undefined {
+  return hasCode(SPENDING_MACRO_LABELS, key) ? SPENDING_MACRO_LABELS[key] : undefined;
+}

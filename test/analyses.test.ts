@@ -1,17 +1,26 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 import { siteSource } from "../scripts/site-modules.ts";
+import { isAnalysesSnapshot, type AnalysesSnapshot } from "../src/site/types.ts";
+import { SnapshotShapeError } from "../scripts/errors.ts";
 
-function closeEnough(left, right) {
+function closeEnough(left: number, right: number): boolean {
   return Math.abs(left - right) <= Math.max(1, Math.abs(left) * 1e-8);
 }
 
-async function snapshot() {
-  return JSON.parse(await readFile(new URL("../public/data/analyses.json", import.meta.url), "utf8"));
+const SNAPSHOT_PATH = fileURLToPath(new URL("../public/data/analyses.json", import.meta.url));
+
+async function snapshot(): Promise<AnalysesSnapshot> {
+  const parsed: unknown = JSON.parse(await readFile(SNAPSHOT_PATH, "utf8"));
+  if (!isAnalysesSnapshot(parsed)) {
+    throw new SnapshotShapeError(SNAPSHOT_PATH, "Snapshot analyses.json non nella forma attesa");
+  }
+  return parsed;
 }
 
-test("lo snapshot esteso conserva fonti pubbliche e cronologia ufficiale", async () => {
+void test("lo snapshot esteso conserva fonti pubbliche e cronologia ufficiale", async () => {
   const data = await snapshot();
   assert.ok(data.source.datasets.length > 50);
   for (const source of data.source.datasets) {
@@ -22,7 +31,7 @@ test("lo snapshot esteso conserva fonti pubbliche e cronologia ufficiale", async
   assert.ok(data.governments.some(item => item.id === "meloni" && item.end === null));
 });
 
-test("previsioni, variazioni e riscossione si riconciliano", async () => {
+void test("previsioni, variazioni e riscossione si riconciliano", async () => {
   const data = await snapshot();
   assert.ok(data.budgetExecution.length >= 10);
   assert.equal(data.budgetExecution.length, data.revenueCollection.length);
@@ -44,7 +53,7 @@ test("previsioni, variazioni e riscossione si riconciliano", async () => {
   }
 });
 
-test("le serie operative hanno grana e copertura utili", async () => {
+void test("le serie operative hanno grana e copertura utili", async () => {
   const data = await snapshot();
   assert.ok(data.monthly.years.length >= 2);
   for (const year of data.monthly.years) {
@@ -59,7 +68,7 @@ test("le serie operative hanno grana e copertura utili", async () => {
   assert.ok(data.territories.municipalities.every(item => item.percentile >= 0 && item.percentile <= 100));
 });
 
-test("sanità, lavoro pubblico e fondi UE espongono serie coerenti", async () => {
+void test("sanità, lavoro pubblico e fondi UE espongono serie coerenti", async () => {
   const data = await snapshot();
   assert.ok(data.health.series.length >= 10);
   assert.ok(data.health.regions.length >= 19);
@@ -79,7 +88,7 @@ test("sanità, lavoro pubblico e fondi UE espongono serie coerenti", async () =>
   }
 });
 
-test("l’interfaccia presenta una sola scena interattiva per tutte le domande", async () => {
+void test("l’interfaccia presenta una sola scena interattiva per tutte le domande", async () => {
   const app = siteSource();
   const [html, register] = await Promise.all([
     readFile(new URL("../public/analisi.html", import.meta.url), "utf8"),

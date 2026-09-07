@@ -2,13 +2,26 @@
 // fonte esterna dichiarata del portale, accanto a ISTAT ed Eurostat. Le soglie dei decili
 // sono pubblicate dalla fonte; la posizione fra due soglie e' una stima del portale.
 
-import { categoryBarStage, echartsStage, mountCategoryBars, mountStageTimeLine } from "./charts.ts";
-import { elements } from "./dom.ts";
+import { type AppContext, playground } from "../context.ts";
+import { must } from "../errors.ts";
+import type {
+  PlaygroundController,
+  SceneSelection,
+  SceneView,
+  WealthCoverage,
+  WealthGroup,
+  WealthGroupPerHousehold,
+  WealthSceneId,
+  WealthSeriesRow,
+  WealthSnapshot,
+  WealthThresholdsRow
+} from "../types.ts";
+import { type CategoryBarItem, categoryBarStage, echartsStage, mountCategoryBars, mountStageTimeLine } from "./charts.ts";
 import { changePercent, decimalFormatter, escapeHtml, escapeLabel, formatCompactMoney, formatPercent, percentText } from "./format.ts";
 import { LANG, t } from "./i18n.ts";
 import { inflationFactor, realFactor } from "./inflation.ts";
-import { controlSelect, metric, mountPlayground, unavailableScene } from "./playground.ts";
-import { shareOf, state } from "./state.ts";
+import { type PlaygroundScene, controlSelect, metric, mountPlayground, unavailableScene } from "./playground.ts";
+import { shareOf } from "./state.ts";
 
 export const wealthScenes = [
   {
@@ -53,103 +66,153 @@ export const wealthScenes = [
     title: t`Quanto c’è su conti e depositi?`,
     lead: t`I soldi che le famiglie tengono liquidi: quanti sono in tutto, quanti in media a famiglia, e come sono distribuiti.`
   }
-];
+] as const satisfies readonly PlaygroundScene<WealthSceneId>[];
 
-function wealthSelection(id, defaults) {
-  state.wealthSelections[id] = { ...defaults, ...(state.wealthSelections[id] ?? {}) };
-  return state.wealthSelections[id];
+// Lo snapshot della Banca d'Italia. Le scene non vengono disegnate senza (lo controlla la
+// guard del pannello), quindi qui un null vorrebbe dire che qualcuno ha saltato quel
+// controllo, non che la pagina e' ancora in caricamento.
+function wealthData(ctx: AppContext): WealthSnapshot {
+  return must(ctx.state.wealth, "wealth.json");
 }
 
-function wealthSource() {
-  const source = state.wealth.source;
+function wealthSelection(ctx: AppContext, id: WealthSceneId, defaults: SceneSelection): SceneSelection {
+  const selection: SceneSelection = { ...defaults, ...(ctx.state.wealthSelections[id] ?? {}) };
+  ctx.state.wealthSelections[id] = selection;
+  return selection;
+}
+
+// Il valore di un controllo come lo vuole controlSelect: nello stato una scelta assente e'
+// null, e una chiave non ancora scritta e' undefined. Sono la stessa cosa, "non scelto", e
+// nessuna delle due combacia con una voce del menu.
+function chosen(selection: SceneSelection, key: string): string | number | null {
+  return selection[key] ?? null;
+}
+
+// Gini, quota del 5% piu' ricco, mediana e numero di famiglie possono mancare in un anno:
+// sync-wealth.ts scrive null quando la cella non c'e' nel foglio della Banca d'Italia. Il
+// tipo condiviso in types.ts li dichiara sempre presenti, quindi il null si legge passando
+// da qui invece che con un'asserzione: la funzione non tocca il valore, allarga il tipo.
+function optionalNumber(value: number | null): number | null {
+  return value;
+}
+
+function wealthSource(ctx: AppContext): string {
+  const source = wealthData(ctx).source;
   const link = source.fileUrl ? ` · <a href="${escapeHtml(source.fileUrl)}" target="_blank" rel="noreferrer">${t`apri i dati`} ↗</a>` : "";
   return `${t`Fonte: Banca d’Italia, Conti distributivi sulla ricchezza delle famiglie (statistiche sperimentali)`}${link}`;
 }
 
-function wealthValueModeNote() {
-  return state.valueMode === "real"
-    ? t`euro rivalutati a oggi (${state.inflationBaseYear}), corretti per l’inflazione`
+function wealthValueModeNote(ctx: AppContext): string {
+  return ctx.state.valueMode === "real"
+    ? t`euro rivalutati a oggi (${ctx.state.inflationBaseYear}), corretti per l’inflazione`
     : t`euro come pubblicati dalla Banca d’Italia, senza rivalutazione`;
 }
 
 // Le fasce della classifica come le pubblica la fonte: la metà meno ricca in un
 // blocco unico, poi un gradino per ogni decile dal sesto in su.
-function wealthGroupShort(group) {
+function wealthGroupShort(group: WealthGroup): string {
   if (group.key === "b50") return t`Metà meno ricca`;
   if (group.key === "d10") return t`10% più ricco`;
   return t`Fascia ${group.fromPercentile}–${group.toPercentile}%`;
 }
 
-const WEALTH_PERCENTILES = [20, 40, 50, 60, 70, 80, 90];
+// La fascia si cerca per chiave scritta a mano nei controlli, che e' una stringa qualunque:
+// il confronto sta qui una volta sola, invece di allargare il tipo a ogni chiamata.
+function findWealthGroup(data: WealthSnapshot, key: string | number | null): WealthGroup | undefined {
+  return data.groups.find(item => item.key === key);
+}
+
+const WEALTH_PERCENTILES = [20, 40, 50, 60, 70, 80, 90] as const;
+
+type WealthPercentile = (typeof WEALTH_PERCENTILES)[number];
+
+// Dal percentile al nome del campo pubblicato: una mappa sola, leggibile con un grep.
+const WEALTH_THRESHOLD_KEYS = { 20: "p20", 40: "p40", 50: "p50", 60: "p60", 70: "p70", 80: "p80", 90: "p90" } as const;
+
+function thresholdAt(thresholds: WealthThresholdsRow, percentile: WealthPercentile): number {
+  return thresholds[WEALTH_THRESHOLD_KEYS[percentile]];
+}
+
+type WealthPlacementKind = "bottom" | "mid" | "top";
+
+interface WealthPlacement {
+  readonly kind: WealthPlacementKind;
+  readonly percentile: number;
+}
 
 // Posizione nella classifica ufficiale: sopra o sotto ogni soglia pubblicata il dato
 // è della fonte; fra due soglie interpoliamo linearmente, ed è una stima del portale.
-function wealthPercentileFor(amount, thresholds) {
+function wealthPercentileFor(amount: number, thresholds: WealthThresholdsRow): WealthPlacement | null {
   if (!Number.isFinite(amount)) return null;
   if (amount < thresholds.p20) return { kind: "bottom", percentile: 20 };
   if (amount >= thresholds.p90) return { kind: "top", percentile: 90 };
-  for (let i = 1; i < WEALTH_PERCENTILES.length; i += 1) {
-    const lower = WEALTH_PERCENTILES[i - 1];
-    const upper = WEALTH_PERCENTILES[i];
-    const lowerValue = thresholds[`p${lower}`];
-    const upperValue = thresholds[`p${upper}`];
+  for (let index = 1; index < WEALTH_PERCENTILES.length; index += 1) {
+    const lower = must(WEALTH_PERCENTILES[index - 1], "percentile inferiore");
+    const upper = must(WEALTH_PERCENTILES[index], "percentile superiore");
+    const lowerValue = thresholdAt(thresholds, lower);
+    const upperValue = thresholdAt(thresholds, upper);
     if (amount >= lowerValue && amount < upperValue) {
-      const t = (amount - lowerValue) / (upperValue - lowerValue);
-      return { kind: "mid", percentile: lower + t * (upper - lower) };
+      const ratio = (amount - lowerValue) / (upperValue - lowerValue);
+      return { kind: "mid", percentile: lower + ratio * (upper - lower) };
     }
   }
   return null;
 }
 
-function wealthGroupForPercentile(percentile) {
-  const groups = state.wealth.groups;
+function wealthGroupForPercentile(ctx: AppContext, percentile: number): WealthGroup | undefined {
+  const groups = wealthData(ctx).groups;
   if (percentile < 50) return groups.find(group => group.key === "b50");
   return groups.find(group => percentile >= group.fromPercentile && percentile < group.toPercentile) ?? groups.find(group => group.key === "d10");
 }
 
-function wealthQuarterLabel(coverage) {
+function wealthQuarterLabel(coverage: WealthCoverage): string {
   return coverage.latestQuarter ? t`${coverage.latestQuarter}° trimestre ${coverage.latestYear}` : `${coverage.latestYear}`;
 }
 
 // La frase di apertura della pagina: nel sorgente c'e' una copia con i numeri dello
 // snapshot (per chi legge prima che i dati arrivino), qui la riscriviamo dai dati veri.
-function renderWealthLead() {
-  if (!elements.wealthLead || !state.wealth) return;
-  const data = state.wealth;
+function renderWealthLead(ctx: AppContext): void {
+  const lead = ctx.elements.wealthLead;
+  if (!lead || !ctx.state.wealth) return;
+  const data = ctx.state.wealth;
   const latest = data.series.at(-1);
   const top = data.groups.find(group => group.key === "d10")?.years.at(-1);
   const bottom = data.groups.find(group => group.key === "b50")?.years.at(-1);
   if (!latest || top?.shareOfNetWealth == null || bottom?.shareOfNetWealth == null) return;
-  elements.wealthLead.textContent = t`La famiglia italiana a metà classifica possiede ${formatCompactMoney(latest.medianWealth)} fra casa, conti e titoli, tolti i debiti. Il 10% più ricco possiede il ${decimalFormatter.format(top.shareOfNetWealth)}% di tutta la ricchezza netta, la metà meno ricca il ${decimalFormatter.format(bottom.shareOfNetWealth)}%. Qui puoi vedere quanta ricchezza c’è, come è divisa, e dove ti collochi tu.`;
+  lead.textContent = t`La famiglia italiana a metà classifica possiede ${formatCompactMoney(latest.medianWealth)} fra casa, conti e titoli, tolti i debiti. Il 10% più ricco possiede il ${decimalFormatter.format(top.shareOfNetWealth)}% di tutta la ricchezza netta, la metà meno ricca il ${decimalFormatter.format(bottom.shareOfNetWealth)}%. Qui puoi vedere quanta ricchezza c’è, come è divisa, e dove ti collochi tu.`;
 }
 
-export function renderWealthPlacement() {
-  if (!elements.wealthPlacement || !state.wealth) return;
-  renderWealthLead();
-  const data = state.wealth;
-  const thresholds = data.thresholds.at(-1);
-  const latest = data.series.find(row => row.year === thresholds.year) ?? data.series.at(-1);
+export function renderWealthPlacement(ctx: AppContext): void {
+  if (!ctx.elements.wealthPlacement || !ctx.state.wealth) return;
+  renderWealthLead(ctx);
+  const data = ctx.state.wealth;
+  const thresholds = must(data.thresholds.at(-1), "ultime soglie dei decili");
+  const latest = data.series.find(row => row.year === thresholds.year) ?? must(data.series.at(-1), "ultimo anno della serie");
   // La mediana va usata esatta: arrotondata al migliaio per difetto cadeva 112 € sotto la
   // soglia p50 pubblicata, quindi il caso base della pagina finiva nella metà meno ricca
   // mentre il titolo grande diceva “circa il 50%”.
   const median = latest.medianWealth;
-  elements.wealthMedian.textContent = t`Usa il patrimonio mediano (${formatCompactMoney(median)})`;
-  if (!state.wealthAmountTouched && elements.wealthAmount.value === "") elements.wealthAmount.value = String(median);
-  const amount = Number.parseFloat(elements.wealthAmount.value);
+  const medianButton = must(ctx.elements.wealthMedian, "#wealth-median");
+  const amountField = must(ctx.elements.wealthAmount, "#wealth-amount");
+  medianButton.textContent = t`Usa il patrimonio mediano (${formatCompactMoney(median)})`;
+  if (!ctx.state.wealthAmountTouched && amountField.value === "") amountField.value = String(median);
+  const amount = Number.parseFloat(amountField.value);
   // Un pulsante che riscrive il numero già presente nel campo non fa niente: resta in
   // pagina, perché è anche il modo in cui il lettore legge la mediana, ma disattivato.
-  elements.wealthMedian.disabled = amount === median;
+  medianButton.disabled = amount === median;
   const position = wealthPercentileFor(amount, thresholds);
   if (!position) {
-    elements.wealthPlacementHeadline.innerHTML = `<p class="wealth-placement-empty">${t`Scrivi il patrimonio netto della tua famiglia per vedere dove si colloca.`}</p>`;
-    elements.wealthPlacementGroup.hidden = true;
-    elements.wealthPlacementGroup.innerHTML = "";
+    must(ctx.elements.wealthPlacementHeadline, "#wealth-placement-headline").innerHTML =
+      `<p class="wealth-placement-empty">${t`Scrivi il patrimonio netto della tua famiglia per vedere dove si colloca.`}</p>`;
+    const emptyGroup = must(ctx.elements.wealthPlacementGroup, "#wealth-placement-group");
+    emptyGroup.hidden = true;
+    emptyGroup.innerHTML = "";
     return;
   }
   const percentile = Math.round(position.percentile);
-  const millions = share => decimalFormatter.format((latest.households * share) / 100 / 1_000_000);
-  let headline;
-  let detail;
+  const millions = (share: number): string => decimalFormatter.format((latest.households * share) / 100 / 1_000_000);
+  let headline: string;
+  let detail: string;
   if (position.kind === "top") {
     headline = t`La tua famiglia è nel 10% più ricco`;
     detail = t`Possiede più del 90% delle famiglie italiane, circa ${millions(90)} milioni. Oltre la soglia dei ${formatCompactMoney(thresholds.p90)} i dati pubblici non distinguono di più.`;
@@ -162,8 +225,8 @@ export function renderWealthPlacement() {
   }
   // Il gruppo si legge sullo stesso percentile arrotondato che scrive il titolo grande: con
   // quello grezzo (49,977) titolo e riquadro potevano cadere in due fasce diverse.
-  const group = wealthGroupForPercentile(percentile);
-  const groupRow = group.years.at(-1);
+  const group = must(wealthGroupForPercentile(ctx, percentile), "fascia della classifica");
+  const groupRow = must(group.years.at(-1), "ultimo anno della fascia");
   const averages = groupRow.perHousehold;
   const withoutHousing = averages.netWealth - averages.housing;
   const housingShare = shareOf(averages.housing, averages.totalAssets);
@@ -187,30 +250,85 @@ export function renderWealthPlacement() {
     group.key === "b50"
       ? ` ${t`Questa fascia è larghissima, da 0 a ${formatCompactMoney(thresholds.p50)}: la media vale per l’insieme, non per una singola famiglia.`}`
       : "";
-  elements.wealthPlacementHeadline.innerHTML = `<span>${t`Con ${escapeHtml(formatCompactMoney(amount))}`}</span><b>${escapeHtml(headline)}</b><small>${escapeHtml(detail)}</small>`;
-  elements.wealthPlacementGroup.hidden = false;
-  elements.wealthPlacementGroup.innerHTML = `<b>${t`E senza contare la casa?`}</b><p>${escapeHtml(t`Una classifica ufficiale senza gli immobili non esiste: le soglie valgono solo sul patrimonio totale. Le famiglie ${groupName} possiedono in media ${formatCompactMoney(averages.totalAssets)} fra casa, conti, titoli e imprese, e di questi ${formatCompactMoney(averages.housing)} sono case e immobili: il ${housingShareText}. Tolti mutui e altri debiti restano in media ${formatCompactMoney(averages.netWealth)} a famiglia; tolti anche gli immobili, ${withoutHousingText}.${wideNote}`)}</p>`;
-  elements.wealthLocatorBoundary.textContent = t`Le soglie sono pubblicate dalla Banca d’Italia (${wealthQuarterLabel(data.coverage)}) e valgono per il patrimonio netto dell’intera famiglia, non della singola persona. Il patrimonio mediano del pulsante è quello della famiglia a metà classifica: metà delle famiglie possiede meno, metà possiede di più. Fra una soglia e l’altra la posizione è stimata dal portale per interpolazione: per questo diciamo “circa”. Le medie di gruppo vengono dalla stessa fonte; la quota della casa e il patrimonio senza immobili sono calcoli del portale su quelle medie. Questa scheda resta come pubblicata, senza rivalutazione: soglie e medie sono dell’ultimo anno disponibile, quindi l’interruttore “Rivalutato a oggi” non le cambia.`;
+  must(ctx.elements.wealthPlacementHeadline, "#wealth-placement-headline").innerHTML =
+    `<span>${t`Con ${escapeHtml(formatCompactMoney(amount))}`}</span><b>${escapeHtml(headline)}</b><small>${escapeHtml(detail)}</small>`;
+  const groupNode = must(ctx.elements.wealthPlacementGroup, "#wealth-placement-group");
+  groupNode.hidden = false;
+  groupNode.innerHTML = `<b>${t`E senza contare la casa?`}</b><p>${escapeHtml(t`Una classifica ufficiale senza gli immobili non esiste: le soglie valgono solo sul patrimonio totale. Le famiglie ${groupName} possiedono in media ${formatCompactMoney(averages.totalAssets)} fra casa, conti, titoli e imprese, e di questi ${formatCompactMoney(averages.housing)} sono case e immobili: il ${housingShareText}. Tolti mutui e altri debiti restano in media ${formatCompactMoney(averages.netWealth)} a famiglia; tolti anche gli immobili, ${withoutHousingText}.${wideNote}`)}</p>`;
+  must(ctx.elements.wealthLocatorBoundary, "#wealth-locator-boundary").textContent =
+    t`Le soglie sono pubblicate dalla Banca d’Italia (${wealthQuarterLabel(data.coverage)}) e valgono per il patrimonio netto dell’intera famiglia, non della singola persona. Il patrimonio mediano del pulsante è quello della famiglia a metà classifica: metà delle famiglie possiede meno, metà possiede di più. Fra una soglia e l’altra la posizione è stimata dal portale per interpolazione: per questo diciamo “circa”. Le medie di gruppo vengono dalla stessa fonte; la quota della casa e il patrimonio senza immobili sono calcoli del portale su quelle medie. Questa scheda resta come pubblicata, senza rivalutazione: soglie e medie sono dell’ultimo anno disponibile, quindi l’interruttore “Rivalutato a oggi” non le cambia.`;
 }
 
-function renderWealthTotalScene() {
-  const data = state.wealth;
-  const selection = wealthSelection("quanto", { measure: "median", focus: null });
-  const measures = {
+// Un punto della linea del tempo di questa pagina: l'anno e il valore già rivalutato. Il
+// gemello "grezzo" tiene il valore ancora nullabile, prima del filtro.
+interface WealthTimePoint {
+  readonly year: number;
+  readonly value: number;
+}
+
+interface WealthRawPoint {
+  readonly year: number;
+  readonly value: number | null;
+}
+
+function hasFiniteValue(point: WealthRawPoint): point is WealthTimePoint {
+  return Number.isFinite(point.value);
+}
+
+// Le righe della serie in cui i totali ci sono davvero: sono i due filtri che le scene
+// applicavano già, scritti come restringimenti di tipo perché il valore resti un numero
+// anche dopo il filtro.
+interface WealthSeriesRowWithNetWealth extends WealthSeriesRow {
+  readonly netWealth: number;
+}
+
+interface WealthSeriesRowWithAssets extends WealthSeriesRow {
+  readonly totalAssets: number;
+}
+
+function hasNetWealth(row: WealthSeriesRow): row is WealthSeriesRowWithNetWealth {
+  return Number.isFinite(row.netWealth);
+}
+
+function hasTotalAssets(row: WealthSeriesRow): row is WealthSeriesRowWithAssets {
+  return Number.isFinite(row.totalAssets);
+}
+
+type WealthTotalMeasureId = "mean" | "median" | "total";
+
+interface WealthTotalMeasure {
+  readonly label: string;
+  readonly note: string;
+  readonly value: (row: WealthSeriesRow) => number | null;
+}
+
+function isWealthTotalMeasureId(value: string | number | null): value is WealthTotalMeasureId {
+  return value === "median" || value === "mean" || value === "total";
+}
+
+function renderWealthTotalScene(ctx: AppContext): SceneView {
+  const data = wealthData(ctx);
+  const selection = wealthSelection(ctx, "quanto", { measure: "median", focus: null });
+  const measures: Readonly<Record<WealthTotalMeasureId, WealthTotalMeasure>> = {
     median: { label: t`Mediana per famiglia`, note: t`metà delle famiglie possiede meno, metà possiede di più`, value: row => row.medianWealth },
     mean: { label: t`Media per famiglia`, note: t`il totale nazionale diviso per il numero di famiglie`, value: row => row.perHousehold.netWealth },
     total: { label: t`Totale nazionale`, note: t`il patrimonio netto di tutte le famiglie messe insieme`, value: row => row.netWealth }
   };
-  const measure = measures[selection.measure] ?? measures.median;
-  const points = data.series
+  const measureId = chosen(selection, "measure");
+  const measure = isWealthTotalMeasureId(measureId) ? measures[measureId] : measures.median;
+  const points: readonly WealthTimePoint[] = data.series
     .map(row => ({ year: row.year, value: measure.value(row) }))
-    .filter(item => Number.isFinite(item.value))
-    .map(item => ({ ...item, value: item.value * inflationFactor(item.year) }));
-  if (!points.length) return unavailableScene(t`Nessun anno di questa serie è disponibile in questi dati.`, wealthSource());
-  const latestPoint = points.at(-1);
-  const selectedYear = Number(selection.focus) || latestPoint.year;
+    .filter(hasFiniteValue)
+    .map(item => ({ year: item.year, value: item.value * inflationFactor(ctx, item.year) }));
+  if (!points.length) return unavailableScene(t`Nessun anno di questa serie è disponibile in questi dati.`, wealthSource(ctx));
+  const firstPoint = must(points[0], "primo anno della serie");
+  const latestPoint = must(points.at(-1), "ultimo anno della serie");
+  const selectedYear = Number(selection["focus"]) || latestPoint.year;
   const selected = points.find(item => item.year === selectedYear) ?? latestPoint;
-  const row = data.series.find(item => item.year === selected.year);
+  const row = must(
+    data.series.find(item => item.year === selected.year),
+    `riga della serie per il ${selected.year}`
+  );
   const meanOverMedian = row.medianWealth ? row.perHousehold.netWealth / row.medianWealth : null;
   return {
     // Le voci portano il nome della misura e basta: la glossa fra parentesi ("quella di
@@ -221,23 +339,24 @@ function renderWealthTotalScene() {
       "measure",
       t`Misura`,
       Object.entries(measures).map(([value, item]) => ({ value, label: item.label })),
-      selection.measure
+      measureId
     ),
-    stage: echartsStage(t`Patrimonio netto delle famiglie dal ${points[0].year} al ${latestPoint.year} (${measure.label.toLocaleLowerCase(LANG)})`),
-    mount: stage =>
-      mountStageTimeLine(stage, points, selected.year, {
+    stage: echartsStage(t`Patrimonio netto delle famiglie dal ${firstPoint.year} al ${latestPoint.year} (${measure.label.toLocaleLowerCase(LANG)})`),
+    mount: stage => {
+      mountStageTimeLine(ctx, stage, points, selected.year, {
         formatValue: formatCompactMoney,
         money: true,
         // Stesso testo dello stage, misura compresa: senza, lo screen reader sentiva lo stesso
         // nome per una serie in euro per famiglia e per una in miliardi nazionali.
-        ariaTitle: t`Patrimonio netto delle famiglie dal ${points[0].year} al ${latestPoint.year} (${measure.label.toLocaleLowerCase(LANG)})`,
+        ariaTitle: t`Patrimonio netto delle famiglie dal ${firstPoint.year} al ${latestPoint.year} (${measure.label.toLocaleLowerCase(LANG)})`,
         onSelectYear: year => {
-          selection.focus = String(year);
-          renderWealthExplorer();
+          selection["focus"] = String(year);
+          renderWealthExplorer(ctx);
         }
-      }),
+      });
+    },
     readout:
-      metric(`${measure.label}, ${selected.year}`, formatCompactMoney(selected.value), `${measure.note} · ${wealthValueModeNote()}`) +
+      metric(`${measure.label}, ${selected.year}`, formatCompactMoney(selected.value), `${measure.note} · ${wealthValueModeNote(ctx)}`) +
       metric(
         t`Media contro mediana`,
         meanOverMedian === null ? t`n.d.` : t`${decimalFormatter.format(meanOverMedian)} volte`,
@@ -245,14 +364,27 @@ function renderWealthTotalScene() {
       ) +
       metric(t`Famiglie`, t`${decimalFormatter.format(row.households / 1_000_000)} milioni`, t`numero ricavato dal rapporto fra totale e valore per famiglia`),
     boundary: t`Patrimonio netto: tutto quello che le famiglie possiedono (case e immobili a valore di mercato, conti, titoli, imprese) meno mutui e altri debiti. Ogni anno mostra il valore di fine anno (ultimo trimestre pubblicato). La mediana dice com’è messa la famiglia “di mezzo”; la media risente dei patrimoni più grandi, e la distanza fra le due è già una misura di quanto la ricchezza è concentrata.`,
-    source: wealthSource()
+    source: wealthSource(ctx)
   };
+}
+
+// Le sette voci pubblicate dalla fonte, le stesse in un totale nazionale e in una media per
+// famiglia di fascia: il selettore "Chi guardiamo" cambia solo la riga di dati.
+interface WealthInstrumentValues {
+  readonly housing: number;
+  readonly deposits: number;
+  readonly debtSecurities: number;
+  readonly listedShares: number;
+  readonly fundShares: number;
+  readonly insurance: number;
+  readonly financialBusiness: number;
+  readonly nonFinancialBusiness: number;
 }
 
 // La stessa scomposizione per voce vale per il totale nazionale e, in media per
 // famiglia, per ogni fascia della classifica: il selettore "Chi guardiamo" cambia
 // solo la riga di dati, le voci restano quelle pubblicate dalla fonte.
-function wealthCompositionItems(values, factor) {
+function wealthCompositionItems(values: WealthInstrumentValues, factor: number): readonly CategoryBarItem[] {
   return [
     {
       key: "housing",
@@ -289,27 +421,35 @@ function wealthCompositionItems(values, factor) {
   ].sort((left, right) => right.value - left.value);
 }
 
+// Una barra al 100% per fascia: quanto pesano case, finanza e imprese sulle attività medie.
+interface WealthBandMix {
+  readonly short: string;
+  readonly housing: number;
+  readonly business: number;
+  readonly financial: number;
+}
+
 // La vista "Confronta le fasce" è la figura più efficace dell'analisi neozelandese
 // rifatta sui dati italiani: una barra al 100% per fascia, e si vede a colpo
 // d'occhio che la ricchezza di mezzo sta nel mattone e quella in cima altrove.
-function renderWealthBandMixScene(data, rows, selection) {
-  const row = rows.find(item => item.year === Number(selection.year)) ?? rows.at(-1);
-  const mixes = data.groups
-    .map(group => {
-      const groupRow = group.years.find(item => item.year === row.year);
-      if (!groupRow || !(groupRow.perHousehold.totalAssets > 0)) return null;
-      const values = groupRow.perHousehold;
-      return {
+function renderWealthBandMixScene(ctx: AppContext, data: WealthSnapshot, rows: readonly WealthSeriesRowWithAssets[], selection: SceneSelection): SceneView {
+  const row = rows.find(item => item.year === Number(selection["year"])) ?? must(rows.at(-1), "ultimo anno con le attività totali");
+  const mixes: readonly WealthBandMix[] = data.groups.flatMap(group => {
+    const groupRow = group.years.find(item => item.year === row.year);
+    if (!groupRow || !(groupRow.perHousehold.totalAssets > 0)) return [];
+    const values = groupRow.perHousehold;
+    return [
+      {
         short: wealthGroupShort(group),
         housing: (values.housing / values.totalAssets) * 100,
         business: ((values.financialBusiness + values.nonFinancialBusiness) / values.totalAssets) * 100,
         financial: ((values.deposits + values.debtSecurities + values.listedShares + values.fundShares + values.insurance) / values.totalAssets) * 100
-      };
-    })
-    .filter(Boolean);
-  if (!mixes.length) return unavailableScene(t`Nessun anno con le medie di tutte le fasce in questi dati.`, wealthSource());
+      }
+    ];
+  });
+  if (!mixes.length) return unavailableScene(t`Nessun anno con le medie di tutte le fasce in questi dati.`, wealthSource(ctx));
   const national = { housing: (row.housing / row.totalAssets) * 100 };
-  const last = mixes.at(-1);
+  const last = must(mixes.at(-1), "ultima fascia della classifica");
   // La fascia con la quota più alta in case non è la prima barra: nel 2025 è la 50–60%.
   // Dire "la metà meno ricca" davanti a un grafico che mostra un picco altrove sembrava
   // un errore di calcolo.
@@ -329,7 +469,9 @@ function renderWealthBandMixScene(data, rows, selection) {
       .join("")}
   </div>`;
   return {
-    controls: null,
+    // I controlli li riscrive sempre la scena che chiama questa, subito dopo lo spread:
+    // qui resta il vuoto, non un null che il tipo della view non ammette.
+    controls: "",
     lead: t`Di che cosa sono fatte le attività di ogni fascia: il mattone in mezzo alla classifica, imprese e finanza in cima. Qui i debiti non entrano: si confrontano le attività.`,
     stage,
     readout:
@@ -341,18 +483,19 @@ function renderWealthBandMixScene(data, rows, selection) {
         t`totale nazionale nel ${row.year}: è una media pesata sul patrimonio, e il 10% più ricco, che possiede la fetta più grande, la tira verso il basso`
       ),
     boundary: t`Ogni barra somma al 100% le attività medie di una famiglia della fascia; le quote sono rapporti fra le voci pubblicate, calcolati dal portale. “Imprese e partecipazioni” somma due voci della fonte, dichiarandolo; “conti, titoli, fondi e assicurazioni” raggruppa le attività finanziarie restanti. I debiti qui non compaiono: si confrontano le attività, il patrimonio netto li sottrae. È il motivo per cui un rincaro delle case ridistribuisce le quote: la ricchezza di mezzo sta nel mattone, quella in cima nelle imprese e nella finanza. Sono quote, cioè rapporti fra voci dello stesso anno: l’interruttore “Rivalutato a oggi” non le cambia.`,
-    source: wealthSource()
+    source: wealthSource(ctx)
   };
 }
 
-function renderWealthCompositionScene() {
-  const data = state.wealth;
-  const rows = data.series.filter(row => Number.isFinite(row.totalAssets));
-  const latest = rows.at(-1);
-  const selection = wealthSelection("composizione", { year: String(latest.year), band: "all", slice: "housing" });
-  const row = rows.find(item => item.year === Number(selection.year)) ?? latest;
-  const factor = inflationFactor(row.year);
-  const group = data.groups.find(item => item.key === selection.band);
+function renderWealthCompositionScene(ctx: AppContext): SceneView {
+  const data = wealthData(ctx);
+  const rows = data.series.filter(hasTotalAssets);
+  const latest = must(rows.at(-1), "ultimo anno con le attività totali");
+  const selection = wealthSelection(ctx, "composizione", { year: String(latest.year), band: "all", slice: "housing" });
+  const row = rows.find(item => item.year === Number(selection["year"])) ?? latest;
+  const factor = inflationFactor(ctx, row.year);
+  const band = chosen(selection, "band");
+  const group = findWealthGroup(data, band);
   const bandControl = controlSelect(
     "band",
     t`Chi guardiamo`,
@@ -361,7 +504,7 @@ function renderWealthCompositionScene() {
       { value: "confronto", label: t`Confronta le fasce` },
       ...data.groups.map(item => ({ value: item.key, label: item.label }))
     ],
-    group ? group.key : selection.band === "confronto" ? "confronto" : "all"
+    group ? group.key : band === "confronto" ? "confronto" : "all"
   );
   const yearControl = controlSelect(
     "year",
@@ -369,19 +512,20 @@ function renderWealthCompositionScene() {
     [...rows].reverse().map(item => item.year),
     row.year
   );
-  if (selection.band === "confronto") return { ...renderWealthBandMixScene(data, rows, selection), controls: bandControl + yearControl };
+  if (band === "confronto") return { ...renderWealthBandMixScene(ctx, data, rows, selection), controls: bandControl + yearControl };
   const groupRow = group?.years.find(item => item.year === row.year);
-  const values = groupRow ? groupRow.perHousehold : row;
+  const values: WealthGroupPerHousehold | WealthSeriesRowWithAssets = groupRow ? groupRow.perHousehold : row;
   const items = wealthCompositionItems(values, factor);
   const debts = (values.mortgages + values.otherDebt) * factor;
-  const selected = items.find(item => item.key === selection.slice) ?? items[0];
+  const selected = items.find(item => item.key === selection["slice"]) ?? must(items[0], "prima voce della composizione");
   const housingShare = shareOf(values.housing, values.totalAssets);
+  const netWealth = must(values.netWealth, "patrimonio netto della riga");
   // La frase di lettura diceva “più di metà della ricchezza è nelle case”: vero nel 2010
   // (55,7%), falso dal 2021 in poi (46,0% nel 2025), e sotto una barra etichettata 46,0%.
   // Ora la quota si calcola e si dice accanto a quella del primo anno pubblicato.
-  const firstRow = rows[0];
+  const firstRow = must(rows[0], "primo anno con le attività totali");
   const firstShare = shareOf(firstRow.housing, firstRow.totalAssets);
-  const shareText = value => (value === null ? t`n.d.` : `${decimalFormatter.format(value)}%`);
+  const shareText = (value: number | null): string => (value === null ? t`n.d.` : `${decimalFormatter.format(value)}%`);
   const housingTrend =
     firstShare === null || housingShare === null || firstRow.year === row.year
       ? t`Le case e gli altri immobili sono la voce più grande: da soli pesano ${shareText(housingShare)} delle attività delle famiglie nel ${row.year}.`
@@ -393,56 +537,74 @@ function renderWealthCompositionScene() {
       selected,
       group ? t`Composizione del patrimonio, in media per famiglia: ${group.label}` : t`Composizione del patrimonio delle famiglie`
     ),
-    mount: stage =>
+    mount: stage => {
       mountCategoryBars(stage, items, selected.key, key => {
-        selection.slice = key;
-        renderWealthExplorer();
-      }),
+        selection["slice"] = key;
+        renderWealthExplorer(ctx);
+      });
+    },
     readout: group
-      ? metric(`${row.year}`, formatCompactMoney(values.totalAssets * factor), t`attività in media per una famiglia della fascia · ${wealthValueModeNote()}`) +
+      ? metric(
+          `${row.year}`,
+          formatCompactMoney(values.totalAssets * factor),
+          t`attività in media per una famiglia della fascia · ${wealthValueModeNote(ctx)}`
+        ) +
         metric(
           t`Di cui case e immobili`,
           housingShare === null ? t`n.d.` : `${decimalFormatter.format(housingShare)}%`,
           t`rapporto fra due voci pubblicate, calcolato dal portale`
         ) +
-        metric(t`Patrimonio netto`, formatCompactMoney(values.netWealth * factor), t`attività meno debiti, in media per famiglia della fascia`)
-      : metric(`${row.year}`, formatCompactMoney(values.totalAssets * factor), t`tutte le attività delle famiglie · ${wealthValueModeNote()}`) +
+        metric(t`Patrimonio netto`, formatCompactMoney(netWealth * factor), t`attività meno debiti, in media per famiglia della fascia`)
+      : metric(`${row.year}`, formatCompactMoney(values.totalAssets * factor), t`tutte le attività delle famiglie · ${wealthValueModeNote(ctx)}`) +
         metric(t`Debiti`, `−${formatCompactMoney(debts)}`, t`mutui e altri debiti, già sottratti nel patrimonio netto`) +
-        metric(t`Patrimonio netto`, formatCompactMoney(values.netWealth * factor), t`attività meno debiti`),
+        metric(t`Patrimonio netto`, formatCompactMoney(netWealth * factor), t`attività meno debiti`),
     boundary: group
       ? t`${housingTrend} Il patrimonio cambia faccia lungo la classifica: dalla metà meno ricca fino al nono decile la voce più grande è quella delle case, mentre per il 10% più ricco la maggior parte sta in imprese, partecipazioni e attività finanziarie. È la chiave della domanda «E se le case valessero di più?». I valori sono medie per famiglia della fascia; “Imprese e partecipazioni” somma due voci della fonte (partecipazioni finanziarie e ricchezza d’impresa non finanziaria), le altre voci sono come pubblicate. Gli importi sono come pubblicati; le percentuali sono il loro rapporto sul totale delle sette voci, calcolato dal portale.`
       : t`${housingTrend} Per questo la domanda “e senza la casa?” cambia così tanto le classifiche. “Imprese e partecipazioni” somma due voci della fonte (partecipazioni finanziarie e ricchezza d’impresa non finanziaria); le altre voci sono come pubblicate. I depositi comprendono conti correnti e depositi a risparmio. Gli importi sono come pubblicati; le percentuali sono il loro rapporto sul totale delle sette voci, calcolato dal portale.`,
-    source: wealthSource()
+    source: wealthSource(ctx)
   };
 }
 
-function renderWealthDistributionScene() {
-  const data = state.wealth;
-  const years = data.series.filter(row => Number.isFinite(row.netWealth)).map(row => row.year);
-  const selection = wealthSelection("distribuzione", { year: String(years.at(-1)), slice: "d10" });
-  const year = years.includes(Number(selection.year)) ? Number(selection.year) : years.at(-1);
-  const row = data.series.find(item => item.year === year);
-  const factor = inflationFactor(year);
-  const items = data.groups
-    .map(group => {
-      const groupRow = group.years.find(item => item.year === year);
-      if (!(groupRow && groupRow.shareOfNetWealth !== null)) return null;
-      const who =
-        group.key === "b50"
-          ? t`Le famiglie dalla prima alla 50ª su cento nella classifica del patrimonio`
-          : t`Le famiglie fra la ${group.fromPercentile}ª e la ${group.toPercentile}ª posizione su cento`;
-      return {
+// Una fascia della classifica nel grafico a barre: la voce di categoryBarStage più la quota
+// pubblicata, che il riquadro sotto stampa così com'è.
+interface WealthDistributionItem extends CategoryBarItem {
+  // Il nome corto qui c'e' sempre (lo scrive wealthGroupShort) e finisce anche nel riquadro
+  // di lettura, che vuole una stringa: nel tipo condiviso e' invece facoltativo.
+  readonly short: string;
+  readonly share: number;
+}
+
+function renderWealthDistributionScene(ctx: AppContext): SceneView {
+  const data = wealthData(ctx);
+  const rows = data.series.filter(hasNetWealth);
+  const years = rows.map(row => row.year);
+  const selection = wealthSelection(ctx, "distribuzione", { year: String(years.at(-1)), slice: "d10" });
+  const year = years.includes(Number(selection["year"])) ? Number(selection["year"]) : must(years.at(-1), "ultimo anno con la ricchezza netta");
+  const row = must(
+    rows.find(item => item.year === year),
+    `riga della serie per il ${year}`
+  );
+  const factor = inflationFactor(ctx, year);
+  const items: readonly WealthDistributionItem[] = data.groups.flatMap(group => {
+    const groupRow = group.years.find(item => item.year === year);
+    if (groupRow?.shareOfNetWealth == null) return [];
+    const who =
+      group.key === "b50"
+        ? t`Le famiglie dalla prima alla 50ª su cento nella classifica del patrimonio`
+        : t`Le famiglie fra la ${group.fromPercentile}ª e la ${group.toPercentile}ª posizione su cento`;
+    return [
+      {
         key: group.key,
         short: wealthGroupShort(group),
         label: t`${who}: in media ${formatCompactMoney(groupRow.perHousehold.netWealth * factor)} a famiglia.`,
         value: ((row.netWealth * groupRow.shareOfNetWealth) / 100) * factor,
         share: groupRow.shareOfNetWealth
-      };
-    })
-    .filter(Boolean);
-  if (!items.length) return unavailableScene(t`Nessun anno con la ripartizione per fasce completa in questi dati.`, wealthSource());
-  const selected = items.find(item => item.key === selection.slice) ?? items.at(-1);
-  const topShare = items.at(-1).share;
+      }
+    ];
+  });
+  if (!items.length) return unavailableScene(t`Nessun anno con la ripartizione per fasce completa in questi dati.`, wealthSource(ctx));
+  const selected = items.find(item => item.key === selection["slice"]) ?? must(items.at(-1), "ultima fascia della classifica");
+  const topShare = must(items.at(-1), "ultima fascia della classifica").share;
   // Le quote pubblicate sono arrotondate a un decimale e sommano a 99,9, non a 100: la
   // percentuale stampata sulla barra (rapporto sul totale delle sei fasce) e quella del
   // riquadro (la quota pubblicata) possono quindi differire di un decimo. Se un anno
@@ -452,28 +614,27 @@ function renderWealthDistributionScene() {
     Math.abs(shareSum - 100) < 0.05
       ? ""
       : ` ${t`Le quote pubblicate sono arrotondate a un decimale e sommano a ${decimalFormatter.format(shareSum)}: la percentuale scritta sulla barra, che è il rapporto sul totale delle sei fasce, può differire di un decimo dalla quota pubblicata qui sotto.`}`;
+  const top5Share = optionalNumber(row.top5Share);
+  const gini = optionalNumber(row.gini);
   return {
     controls: controlSelect("year", t`Anno`, [...years].reverse(), year),
     stage: categoryBarStage(items, selected, t`Ricchezza netta per fascia di famiglie`),
-    mount: stage =>
+    mount: stage => {
       mountCategoryBars(stage, items, selected.key, key => {
-        selection.slice = key;
-        renderWealthExplorer();
-      }),
+        selection["slice"] = key;
+        renderWealthExplorer(ctx);
+      });
+    },
     readout:
       metric(selected.short, `${decimalFormatter.format(selected.share)}%`, t`quota di tutta la ricchezza netta nel ${year}`) +
       metric(
         t`Il 5% più ricco`,
-        row.top5Share === null ? t`n.d.` : `${decimalFormatter.format(row.top5Share)}%`,
+        top5Share === null ? t`n.d.` : `${decimalFormatter.format(top5Share)}%`,
         t`cinque famiglie su cento, cioè la metà di sopra del 10% più ricco: da sole hanno quasi tutto quel ${decimalFormatter.format(topShare)}%`
       ) +
-      metric(
-        t`Indice di Gini`,
-        row.gini === null ? t`n.d.` : decimalFormatter.format(row.gini),
-        t`da 0 (patrimoni tutti uguali) a 100 (tutto a una famiglia sola)`
-      ),
+      metric(t`Indice di Gini`, gini === null ? t`n.d.` : decimalFormatter.format(gini), t`da 0 (patrimoni tutti uguali) a 100 (tutto a una famiglia sola)`),
     boundary: t`Le fasce non contengono lo stesso numero di famiglie: la metà meno ricca ne raggruppa cinquanta su cento, le altre dieci ciascuna. Per questo la prima barra va confrontata con la somma delle altre cinque, non con una sola. Se la ricchezza fosse distribuita in parti uguali, la metà meno ricca ne avrebbe il 50% e il 10% più ricco il 10%: le barre mostrano quanto la realtà si discosta da lì.${roundingNote} Le fasce sono ordinate per patrimonio, non per reddito: una famiglia con stipendio alto e casa in affitto può stare in basso.`,
-    source: wealthSource()
+    source: wealthSource(ctx)
   };
 }
 
@@ -485,29 +646,31 @@ const WEALTH_DEPOSIT_VIEWS = [
   { key: "total", label: t`Totale nazionale`, note: t`in tutto, su conti e depositi` },
   { key: "d10", label: t`Media nel 10% più ricco`, note: t`in media per una famiglia del 10% più ricco` },
   { key: "b50", label: t`Media nella metà meno ricca`, note: t`in media per una famiglia della metà meno ricca` }
-];
+] as const;
 
-function renderWealthDepositsScene() {
-  const data = state.wealth;
-  const selection = wealthSelection("conti", { measure: "perFamily", focus: null });
-  const view = WEALTH_DEPOSIT_VIEWS.find(item => item.key === selection.measure) ?? WEALTH_DEPOSIT_VIEWS[0];
-  const group = data.groups.find(item => item.key === view.key);
-  const baseRows = group
+function renderWealthDepositsScene(ctx: AppContext): SceneView {
+  const data = wealthData(ctx);
+  const selection = wealthSelection(ctx, "conti", { measure: "perFamily", focus: null });
+  const view = WEALTH_DEPOSIT_VIEWS.find(item => item.key === selection["measure"]) ?? WEALTH_DEPOSIT_VIEWS[0];
+  const group = findWealthGroup(data, view.key);
+  const baseRows: readonly WealthTimePoint[] = group
     ? group.years.map(item => ({ year: item.year, value: item.perHousehold.deposits }))
     : data.series.map(row => ({ year: row.year, value: view.key === "perFamily" ? row.perHousehold.deposits : row.deposits }));
-  const points = baseRows.filter(item => Number.isFinite(item.value)).map(item => ({ ...item, value: item.value * inflationFactor(item.year) }));
-  if (!points.length) return unavailableScene(t`Nessun anno di questa serie è disponibile in questi dati.`, wealthSource());
-  const latestPoint = points.at(-1);
-  const selectedYear = Number(selection.focus) || latestPoint.year;
+  const points: readonly WealthTimePoint[] = baseRows
+    .filter(item => Number.isFinite(item.value))
+    .map(item => ({ year: item.year, value: item.value * inflationFactor(ctx, item.year) }));
+  if (!points.length) return unavailableScene(t`Nessun anno di questa serie è disponibile in questi dati.`, wealthSource(ctx));
+  const firstPoint = must(points[0], "primo anno della serie");
+  const latestPoint = must(points.at(-1), "ultimo anno della serie");
+  const selectedYear = Number(selection["focus"]) || latestPoint.year;
   const selected = points.find(item => item.year === selectedYear) ?? latestPoint;
-  const row = data.series.find(item => item.year === selected.year);
-  const factor = inflationFactor(selected.year);
+  const factor = inflationFactor(ctx, selected.year);
   const topGroup = data.groups.find(item => item.key === "d10")?.years.find(item => item.year === selected.year);
   const bottomGroup = data.groups.find(item => item.key === "b50")?.years.find(item => item.year === selected.year);
   // "Il 10% più ricco ha solo 235.000 €?" No: qui si contano solo i depositi.
   // Titoli, fondi, azioni e polizze della stessa famiglia stanno in questa cifra,
   // mostrata accanto per non far leggere i conti correnti come tutta la liquidità.
-  const investmentsOf = groupRow =>
+  const investmentsOf = (groupRow: { readonly perHousehold: WealthGroupPerHousehold } | undefined): number | null =>
     groupRow
       ? (groupRow.perHousehold.debtSecurities + groupRow.perHousehold.listedShares + groupRow.perHousehold.fundShares + groupRow.perHousehold.insurance) *
         factor
@@ -516,10 +679,9 @@ function renderWealthDepositsScene() {
   // In "Come pubblicato" la linea sale e chi non tocca niente conclude che le famiglie
   // tengono sempre più soldi sul conto. In euro di oggi la stessa serie è quasi ferma:
   // la nota lo dice con i numeri, invece di lasciarlo scoprire all'interruttore.
-  const firstPoint = points[0];
-  const inTodayEuros = point => {
-    if (state.valueMode === "real") return point.value;
-    const factorAt = realFactor(point.year);
+  const inTodayEuros = (point: WealthTimePoint): number | null => {
+    if (ctx.state.valueMode === "real") return point.value;
+    const factorAt = realFactor(ctx, point.year);
     return factorAt === null ? null : point.value * factorAt;
   };
   const realStart = inTodayEuros(firstPoint);
@@ -528,8 +690,8 @@ function renderWealthDepositsScene() {
   const inflationNote =
     realChange === null
       ? t`L’indice ISTAT non copre tutti gli anni della serie: qui il confronto resta in euro come pubblicati.`
-      : state.valueMode === "real"
-        ? t`I valori sono già corretti per l’inflazione, in euro ${state.inflationBaseYear}: dal ${firstPoint.year} al ${latestPoint.year} la variazione è ${formatPercent(realChange)}.`
+      : ctx.state.valueMode === "real"
+        ? t`I valori sono già corretti per l’inflazione, in euro ${ctx.state.inflationBaseYear}: dal ${firstPoint.year} al ${latestPoint.year} la variazione è ${formatPercent(realChange)}.`
         : t`Sono euro come pubblicati: in euro di oggi il ${firstPoint.year} varrebbe ${formatCompactMoney(realStart)}, quindi dal ${firstPoint.year} al ${latestPoint.year} la variazione al netto dell’inflazione è ${formatPercent(realChange)}. Per vederla sul grafico usa “Rivalutato a oggi”, nella barra “Leggi i valori” in cima alla pagina.`;
   return {
     controls: controlSelect(
@@ -538,21 +700,22 @@ function renderWealthDepositsScene() {
       WEALTH_DEPOSIT_VIEWS.map(item => ({ value: item.key, label: item.label })),
       view.key
     ),
-    stage: echartsStage(t`Conti e depositi delle famiglie dal ${points[0].year} al ${latestPoint.year} (${view.label.toLocaleLowerCase(LANG)})`),
-    mount: stage =>
-      mountStageTimeLine(stage, points, selected.year, {
+    stage: echartsStage(t`Conti e depositi delle famiglie dal ${firstPoint.year} al ${latestPoint.year} (${view.label.toLocaleLowerCase(LANG)})`),
+    mount: stage => {
+      mountStageTimeLine(ctx, stage, points, selected.year, {
         formatValue: formatCompactMoney,
         money: true,
         // Con la misura nel nome: le quattro viste vanno da 54 mila euro per famiglia a
         // 1.360 miliardi nazionali, e senza dirlo lo screen reader le annuncia uguali.
-        ariaTitle: t`Conti e depositi delle famiglie dal ${points[0].year} al ${latestPoint.year} (${view.label.toLocaleLowerCase(LANG)})`,
+        ariaTitle: t`Conti e depositi delle famiglie dal ${firstPoint.year} al ${latestPoint.year} (${view.label.toLocaleLowerCase(LANG)})`,
         onSelectYear: year => {
-          selection.focus = String(year);
-          renderWealthExplorer();
+          selection["focus"] = String(year);
+          renderWealthExplorer(ctx);
         }
-      }),
+      });
+    },
     readout:
-      metric(`${selected.year}`, formatCompactMoney(selected.value), `${view.note} · ${wealthValueModeNote()}`) +
+      metric(`${selected.year}`, formatCompactMoney(selected.value), `${view.note} · ${wealthValueModeNote(ctx)}`) +
       (bandInvestments !== null
         ? metric(
             t`In titoli, fondi e polizze`,
@@ -576,7 +739,7 @@ function renderWealthDepositsScene() {
             t`depositi medi per famiglia della fascia`
           )),
     boundary: t`Qui si contano solo i soldi tenuti liquidi: conti correnti, depositi a risparmio e strumenti simili (la voce “Depositi” dei conti finanziari). Titoli, fondi, azioni e polizze non ci sono: sono contati a parte, e per le fasce si vedono in «Com’è fatta questa ricchezza?» scegliendo chi guardare. La media nasconde distanze grandi: una famiglia del 10% più ricco tiene sui conti molte volte quello che tiene una famiglia della metà meno ricca. Un “10% meno ricco” non esiste in questi dati: la fonte pubblica la parte bassa della classifica come metà meno ricca, in blocco unico. ${inflationNote}`,
-    source: wealthSource()
+    source: wealthSource(ctx)
   };
 }
 
@@ -584,45 +747,51 @@ function renderWealthDepositsScene() {
 // (la sottrazione è del portale, detta come tale). Va letta accanto al Gini: il
 // Gini guarda le proporzioni, la distanza gli euro, e possono muoversi in
 // direzioni diverse; idea ripresa da un'analisi del Tesoro neozelandese (AN 21/01).
-function renderWealthGapScene() {
-  const data = state.wealth;
-  const selection = wealthSelection("distanza", { focus: null });
+function renderWealthGapScene(ctx: AppContext): SceneView {
+  const data = wealthData(ctx);
+  const selection = wealthSelection(ctx, "distanza", { focus: null });
   const top = data.groups.find(item => item.key === "d10");
   const bottom = data.groups.find(item => item.key === "b50");
-  const points = data.series
-    .map(row => {
-      const topRow = top?.years.find(item => item.year === row.year);
-      const bottomRow = bottom?.years.find(item => item.year === row.year);
-      if (!topRow || !bottomRow) return null;
-      return { year: row.year, value: (topRow.perHousehold.netWealth - bottomRow.perHousehold.netWealth) * inflationFactor(row.year) };
-    })
-    .filter(Boolean);
-  if (!points.length) return unavailableScene(t`Nessun anno con le medie di entrambe le fasce in questi dati.`, wealthSource());
-  const latestPoint = points.at(-1);
-  const selectedYear = Number(selection.focus) || latestPoint.year;
+  const points: readonly WealthTimePoint[] = data.series.flatMap(row => {
+    const topRow = top?.years.find(item => item.year === row.year);
+    const bottomRow = bottom?.years.find(item => item.year === row.year);
+    if (!topRow || !bottomRow) return [];
+    return [{ year: row.year, value: (topRow.perHousehold.netWealth - bottomRow.perHousehold.netWealth) * inflationFactor(ctx, row.year) }];
+  });
+  if (!points.length) return unavailableScene(t`Nessun anno con le medie di entrambe le fasce in questi dati.`, wealthSource(ctx));
+  const firstPoint = must(points[0], "primo anno della serie");
+  const latestPoint = must(points.at(-1), "ultimo anno della serie");
+  const selectedYear = Number(selection["focus"]) || latestPoint.year;
   const selected = points.find(item => item.year === selectedYear) ?? latestPoint;
   const row = data.series.find(item => item.year === selected.year);
-  const topRow = top.years.find(item => item.year === selected.year);
-  const bottomRow = bottom.years.find(item => item.year === selected.year);
+  const topRow = must(
+    must(top, "fascia del 10% più ricco").years.find(item => item.year === selected.year),
+    `anno ${selected.year} del 10% più ricco`
+  );
+  const bottomRow = must(
+    must(bottom, "fascia della metà meno ricca").years.find(item => item.year === selected.year),
+    `anno ${selected.year} della metà meno ricca`
+  );
   const ratio = bottomRow.perHousehold.netWealth > 0 ? topRow.perHousehold.netWealth / bottomRow.perHousehold.netWealth : null;
   return {
     controls: "",
-    stage: echartsStage(t`Distanza fra il patrimonio medio del 10% più ricco e quello della metà meno ricca, dal ${points[0].year} al ${latestPoint.year}`),
-    mount: stage =>
-      mountStageTimeLine(stage, points, selected.year, {
+    stage: echartsStage(t`Distanza fra il patrimonio medio del 10% più ricco e quello della metà meno ricca, dal ${firstPoint.year} al ${latestPoint.year}`),
+    mount: stage => {
+      mountStageTimeLine(ctx, stage, points, selected.year, {
         formatValue: formatCompactMoney,
         // Senza un formato d'asse fisso le tacche sopra il milione leggono "3,0 mln €" e
         // quelle sotto "500.000 €": stessa colonna, due unità di misura.
         shortFormat: value => t`${decimalFormatter.format(value / 1_000_000)} mln €`,
         money: true,
-        ariaTitle: t`Distanza fra il patrimonio medio del 10% più ricco e quello della metà meno ricca, dal ${points[0].year} al ${latestPoint.year}`,
+        ariaTitle: t`Distanza fra il patrimonio medio del 10% più ricco e quello della metà meno ricca, dal ${firstPoint.year} al ${latestPoint.year}`,
         onSelectYear: year => {
-          selection.focus = String(year);
-          renderWealthExplorer();
+          selection["focus"] = String(year);
+          renderWealthExplorer(ctx);
         }
-      }),
+      });
+    },
     readout:
-      metric(`${selected.year}`, formatCompactMoney(selected.value), t`distanza fra il patrimonio medio delle due fasce · ${wealthValueModeNote()}`) +
+      metric(`${selected.year}`, formatCompactMoney(selected.value), t`distanza fra il patrimonio medio delle due fasce · ${wealthValueModeNote(ctx)}`) +
       metric(
         t`In proporzione`,
         ratio === null ? t`n.d.` : t`${decimalFormatter.format(ratio)} volte`,
@@ -630,53 +799,80 @@ function renderWealthGapScene() {
       ) +
       metric(t`Indice di Gini`, row?.gini == null ? t`n.d.` : decimalFormatter.format(row.gini), t`la misura ufficiale di concentrazione nello stesso anno`),
     boundary: t`Gini e distanza in euro rispondono a domande diverse: il Gini guarda le proporzioni (se tutti i patrimoni raddoppiassero non si muoverebbe), la distanza guarda gli euro (raddoppierebbe anche lei). Per questo possono raccontare storie diverse sullo stesso anno. In Italia dal 2010 sono saliti entrambi. Ogni anno è fotografato al quarto trimestre, come pubblica la Banca d’Italia. Le medie per fascia sono pubblicate dalla fonte; la sottrazione e il rapporto in volte sono calcoli del portale.`,
-    source: wealthSource()
+    source: wealthSource(ctx)
   };
+}
+
+// Una fascia nello scenario del rincaro: prima i valori pubblicati, poi quelli simulati.
+interface WealthScenarioBand {
+  readonly key: WealthGroup["key"];
+  readonly short: string;
+  readonly share: number;
+  readonly netWealth: number;
+  readonly housing: number;
+  readonly perHousehold: WealthGroupPerHousehold;
+}
+
+interface WealthScenarioGain extends WealthScenarioBand {
+  readonly newShare: number;
+  readonly gain: number;
+  readonly relGain: number | null;
+}
+
+function hasScenarioTotals(row: WealthSeriesRow): row is WealthSeriesRowWithNetWealth {
+  return Number.isFinite(row.netWealth) && Number.isFinite(row.households);
 }
 
 // Simulazione dichiarata, ispirata all'analisi del Tesoro neozelandese "The Wealth
 // Ladder" (AN 21/01): rincariamo solo le abitazioni sull'ultimo anno pubblicato e
 // ripartiamo di nuovo il totale. Niente Gini qui: dalle sei fasce non si può
 // ricalcolare l'indice ufficiale, quindi mostriamo solo quote e distanze.
-function renderWealthScenarioScene() {
-  const data = state.wealth;
-  const years = data.series.filter(row => Number.isFinite(row.netWealth) && Number.isFinite(row.households));
-  const row = years.at(-1);
-  const selection = wealthSelection("scenario", { pct: "10" });
-  const pct = [10, 20, 30].includes(Number(selection.pct)) ? Number(selection.pct) : 10;
-  const bands = data.groups
-    .map(group => {
-      const groupRow = group.years.find(item => item.year === row.year);
-      if (!groupRow || groupRow.shareOfNetWealth === null) return null;
-      const weight = (group.toPercentile - group.fromPercentile) / 100;
-      return {
+function renderWealthScenarioScene(ctx: AppContext): SceneView {
+  const data = wealthData(ctx);
+  const years = data.series.filter(hasScenarioTotals);
+  const row = must(years.at(-1), "ultimo anno con i totali della serie");
+  const selection = wealthSelection(ctx, "scenario", { pct: "10" });
+  const pct = [10, 20, 30].includes(Number(selection["pct"])) ? Number(selection["pct"]) : 10;
+  const bands: readonly WealthScenarioBand[] = data.groups.flatMap(group => {
+    const groupRow = group.years.find(item => item.year === row.year);
+    if (groupRow?.shareOfNetWealth == null) return [];
+    const weight = (group.toPercentile - group.fromPercentile) / 100;
+    return [
+      {
         key: group.key,
         short: wealthGroupShort(group),
         share: groupRow.shareOfNetWealth,
         netWealth: (row.netWealth * groupRow.shareOfNetWealth) / 100,
         housing: groupRow.perHousehold.housing * row.households * weight,
         perHousehold: groupRow.perHousehold
-      };
-    })
-    .filter(Boolean);
-  if (!bands.length) return unavailableScene(t`Nessun anno con la ripartizione per fasce completa in questi dati.`, wealthSource());
+      }
+    ];
+  });
+  if (!bands.length) return unavailableScene(t`Nessun anno con la ripartizione per fasce completa in questi dati.`, wealthSource(ctx));
   const housingTotal = bands.reduce((sum, band) => sum + band.housing, 0);
   const newTotal = row.netWealth + (housingTotal * pct) / 100;
-  const factor = inflationFactor(row.year);
-  for (const band of bands) {
-    band.newShare = ((band.netWealth + (band.housing * pct) / 100) / newTotal) * 100;
-    band.gain = ((band.perHousehold.housing * pct) / 100) * factor;
-    band.relGain = band.perHousehold.netWealth > 0 ? ((band.perHousehold.housing * pct) / 100 / band.perHousehold.netWealth) * 100 : null;
-  }
-  const topBand = bands.find(band => band.key === "d10");
-  const bottomBand = bands.find(band => band.key === "b50");
+  const factor = inflationFactor(ctx, row.year);
+  const gains: readonly WealthScenarioGain[] = bands.map(band => ({
+    ...band,
+    newShare: ((band.netWealth + (band.housing * pct) / 100) / newTotal) * 100,
+    gain: ((band.perHousehold.housing * pct) / 100) * factor,
+    relGain: band.perHousehold.netWealth > 0 ? ((band.perHousehold.housing * pct) / 100 / band.perHousehold.netWealth) * 100 : null
+  }));
+  const topBand = must(
+    gains.find(band => band.key === "d10"),
+    "fascia del 10% più ricco"
+  );
+  const bottomBand = must(
+    gains.find(band => band.key === "b50"),
+    "fascia della metà meno ricca"
+  );
   // Fondo scala fisso sul rincaro più alto simulabile (+30%): normalizzando sul massimo
   // dello scenario scelto la percentuale si semplificava e il disegno restava identico
   // passando da +10% a +30%, cioè il comando principale della scena sembrava rotto.
-  const fullScaleGain = Math.max(...bands.map(band => band.perHousehold.housing * 0.3 * factor));
+  const fullScaleGain = Math.max(...gains.map(band => band.perHousehold.housing * 0.3 * factor));
   const stage = `<div class="scenario-board">
-    <p class="scenario-legend"><span>${t`Quanto guadagnerebbe la famiglia media di ogni fascia nel ${row.year}, in euro (${wealthValueModeNote()})`}</span><span>${t`fondo scala: il guadagno più alto con le case a +30%, ${formatCompactMoney(fullScaleGain)}`}</span></p>
-    ${bands
+    <p class="scenario-legend"><span>${t`Quanto guadagnerebbe la famiglia media di ogni fascia nel ${row.year}, in euro (${wealthValueModeNote(ctx)})`}</span><span>${t`fondo scala: il guadagno più alto con le case a +30%, ${formatCompactMoney(fullScaleGain)}`}</span></p>
+    ${gains
       .map(
         band => `<div class="scenario-row">
       <span>${escapeLabel(band.short)}</span>
@@ -703,8 +899,8 @@ function renderWealthScenarioScene() {
         t`La metà meno ricca`,
         `+${formatCompactMoney(bottomBand.gain)}`,
         bottomBand.relGain === null
-          ? t`per la famiglia media della fascia · ${wealthValueModeNote()}`
-          : t`pochi euro ma pari a +${decimalFormatter.format(bottomBand.relGain)}% del patrimonio netto della famiglia media: quel poco che le resta, tolti i debiti, è quasi tutto casa · ${wealthValueModeNote()}`
+          ? t`per la famiglia media della fascia · ${wealthValueModeNote(ctx)}`
+          : t`pochi euro ma pari a +${decimalFormatter.format(bottomBand.relGain)}% del patrimonio netto della famiglia media: quel poco che le resta, tolti i debiti, è quasi tutto casa · ${wealthValueModeNote(ctx)}`
       ) +
       metric(
         t`Il 10% più ricco`,
@@ -721,7 +917,7 @@ function renderWealthScenarioScene() {
         t`la fetta del totale in mano al 10% più ricco scenderebbe un po’: in proporzione guadagna meno delle altre fasce`
       ),
     boundary: t`È una simulazione del portale, non un dato pubblicato: prendiamo l'ultimo anno disponibile e aumentiamo solo il valore delle abitazioni, tenendo fermo tutto il resto (affitti, mutui, altri prezzi, comportamenti). Chi ha quasi tutto in case guadagna pochi euro ma tanto in proporzione; chi ha molto altro guadagna molti euro ma pochi punti. Per questo un rincaro allarga le distanze in euro mentre avvicina le quote: lo stesso risultato trovato dal Tesoro della Nuova Zelanda, da cui viene l'idea. La percentuale è calcolata sul patrimonio netto, cioè dopo aver tolto mutui e altri debiti: per la metà meno ricca la casa da sola vale già più di tutto il patrimonio netto della fascia, quindi quel numero misura anche quanto la fascia è indebitata. Nella domanda «Com'è fatta questa ricchezza?» lo stesso rapporto è calcolato sulle attività totali, e viene più basso. E le fasce non distinguono chi la casa la possiede da chi è in affitto: per chi non possiede nulla, ogni rincaro allontana il primo gradino della scala.`,
-    source: `${wealthSource()} · ${t`guadagni simulati: calcolo del portale`}`
+    source: `${wealthSource(ctx)} · ${t`guadagni simulati: calcolo del portale`}`
   };
 }
 
@@ -735,30 +931,40 @@ const WEALTH_LADDER_TENURES = [
   { id: "housingCostOwnerMortgage", label: t`Proprietari con mutuo`, note: t`persone in case di proprietà con un mutuo in corso` },
   { id: "housingCostOwnerOutright", label: t`Proprietari senza mutuo`, note: t`persone in case di proprietà senza mutuo` },
   { id: "housingCostTotal", label: t`Tutta la popolazione`, note: t`tutte le persone, qualunque sia il titolo di godimento` }
-];
+] as const;
 
-function renderWealthLadderScene() {
-  const data = state.households;
+// Un anno della curva Eurostat: quota di persone oltre la soglia e la sigla con cui la
+// fonte segnala un'interruzione di serie.
+interface WealthLadderPoint {
+  readonly year: number;
+  readonly value: number;
+  readonly flag: string | null;
+}
+
+function renderWealthLadderScene(ctx: AppContext): SceneView {
+  const data = ctx.state.households;
   if (!data)
     return unavailableScene(t`Gli indicatori Eurostat su chi fatica a pagare la casa non sono disponibili in questi dati.`, t`Fonte: Eurostat, EU-SILC`);
-  const selection = wealthSelection("gradino", { tenure: "housingCostRentMarket", focus: null });
-  const tenure = WEALTH_LADDER_TENURES.find(item => item.id === selection.tenure) ?? WEALTH_LADDER_TENURES[0];
-  const points = data.series
-    .filter(row => row[tenure.id] != null)
-    .map(row => ({ year: row.year, value: row[tenure.id], flag: row.flags?.[tenure.id] ?? null }));
+  const selection = wealthSelection(ctx, "gradino", { tenure: "housingCostRentMarket", focus: null });
+  const tenure = WEALTH_LADDER_TENURES.find(item => item.id === selection["tenure"]) ?? WEALTH_LADDER_TENURES[0];
+  const points: readonly WealthLadderPoint[] = data.series.flatMap(row => {
+    const value = row[tenure.id];
+    if (value == null) return [];
+    return [{ year: row.year, value, flag: row.flags?.[tenure.id] ?? null }];
+  });
   if (!points.length) return unavailableScene(t`Nessun anno di questa serie è disponibile in questi dati.`, t`Fonte: Eurostat, EU-SILC`);
-  const first = points[0];
-  const latestPoint = points.at(-1);
-  const selectedYear = Number(selection.focus) || latestPoint.year;
+  const first = must(points[0], "primo anno della serie");
+  const latestPoint = must(points.at(-1), "ultimo anno della serie");
+  const selectedYear = Number(selection["focus"]) || latestPoint.year;
   const selected = points.find(item => item.year === selectedYear) ?? latestPoint;
-  const sameYear = data.series.find(item => item.year === selected.year) ?? {};
+  const sameYear = data.series.find(item => item.year === selected.year);
   // Il divario si misura sul gruppo scelto, non sempre sugli affittuari: con "Proprietari
   // con mutuo" selezionato il riquadro continuava a parlare di affittuari mentre il
   // grafico disegnava un'altra curva.
-  const owners = sameYear.housingCostOwnerOutright;
+  const owners = sameYear?.housingCostOwnerOutright;
   const isReference = tenure.id === "housingCostOwnerOutright";
-  const gapRatio = !isReference && selected.value != null && owners > 0 ? selected.value / owners : null;
-  const percent = value => `${decimalFormatter.format(value)}%`;
+  const gapRatio = !isReference && owners !== undefined && owners > 0 ? selected.value / owners : null;
+  const percent = (value: number): string => `${decimalFormatter.format(value)}%`;
   const peak = points.reduce((best, item) => (item.value > best.value ? item : best));
   const dataset = data.source.datasets.find(item => item.id === tenure.id);
   return {
@@ -769,8 +975,8 @@ function renderWealthLadderScene() {
       tenure.id
     ),
     stage: echartsStage(t`Quota di persone con costi della casa oltre il 40% del reddito, dal ${first.year} al ${latestPoint.year}: ${tenure.label}`),
-    mount: stage =>
-      mountStageTimeLine(stage, points, selected.year, {
+    mount: stage => {
+      mountStageTimeLine(ctx, stage, points, selected.year, {
         formatValue: percent,
         // Sull'asse le tacche sono multipli di cinque: il decimale ("35,0%") allargava la
         // colonna senza aggiungere niente, e la larghezza andava via al grafico.
@@ -781,10 +987,11 @@ function renderWealthLadderScene() {
         breakLabel: t`interruzione di serie segnalata da Eurostat`,
         ariaTitle: t`Quota di persone con costi della casa oltre il 40% del reddito, dal ${first.year} al ${latestPoint.year}: ${tenure.label}`,
         onSelectYear: year => {
-          selection.focus = String(year);
-          renderWealthExplorer();
+          selection["focus"] = String(year);
+          renderWealthExplorer(ctx);
         }
-      }),
+      });
+    },
     readout:
       metric(`${selected.year}`, percent(selected.value), t`${tenure.note} con costi della casa oltre il 40% del reddito disponibile`) +
       (isReference
@@ -808,41 +1015,50 @@ function renderWealthLadderScene() {
   };
 }
 
-export const wealthPlaygroundCtl = mountPlayground({
-  deckAttr: "wealth-scene-id",
-  urlParam: "scene",
-  deckScenes: wealthScenes,
-  sceneField: "wealthSceneId",
-  selectionsField: "wealthSelections",
-  renderers: {
-    quanto: renderWealthTotalScene,
-    composizione: renderWealthCompositionScene,
-    distribuzione: renderWealthDistributionScene,
-    distanza: renderWealthGapScene,
-    scenario: renderWealthScenarioScene,
-    gradino: renderWealthLadderScene,
-    conti: renderWealthDepositsScene
-  },
-  elementsFor: () => ({
-    deck: elements.wealthDeck,
-    number: elements.wealthPlaygroundNumber,
-    title: elements.wealthPlaygroundTitle,
-    lead: elements.wealthPlaygroundLead,
-    controls: elements.wealthPlaygroundControls,
-    stage: elements.wealthPlaygroundStage,
-    readout: elements.wealthPlaygroundReadout,
-    boundary: elements.wealthPlaygroundBoundary,
-    source: elements.wealthPlaygroundSource,
-    playground: elements.wealthPlayground
-  }),
-  guard: () => !!(state.wealth && state.households),
-  onControlChange: (sceneId, key, selection) => {
-    if (key === "year") delete selection.slice;
-    if (key === "measure") delete selection.focus;
-    if (key === "tenure") delete selection.focus;
-  }
-});
+// Il pannello della ricchezza nasce con il contesto in mano, come quelli di debito e
+// pensioni: niente controller costruito all'import.
+export function createWealthPlayground(ctx: AppContext): PlaygroundController {
+  return mountPlayground<WealthSceneId>(ctx, {
+    deck: {
+      attr: "wealth-scene-id",
+      urlParam: "scene",
+      readSceneId: state => state.wealthSceneId,
+      writeSceneId: (state, sceneId) => {
+        state.wealthSceneId = sceneId;
+      }
+    },
+    deckScenes: wealthScenes,
+    readSelections: state => state.wealthSelections,
+    renderers: {
+      quanto: () => renderWealthTotalScene(ctx),
+      composizione: () => renderWealthCompositionScene(ctx),
+      distribuzione: () => renderWealthDistributionScene(ctx),
+      distanza: () => renderWealthGapScene(ctx),
+      scenario: () => renderWealthScenarioScene(ctx),
+      gradino: () => renderWealthLadderScene(ctx),
+      conti: () => renderWealthDepositsScene(ctx)
+    },
+    elementsFor: () => ({
+      deck: ctx.elements.wealthDeck,
+      number: ctx.elements.wealthPlaygroundNumber,
+      title: ctx.elements.wealthPlaygroundTitle,
+      lead: ctx.elements.wealthPlaygroundLead,
+      controls: ctx.elements.wealthPlaygroundControls,
+      stage: ctx.elements.wealthPlaygroundStage,
+      readout: ctx.elements.wealthPlaygroundReadout,
+      boundary: ctx.elements.wealthPlaygroundBoundary,
+      source: ctx.elements.wealthPlaygroundSource,
+      playground: ctx.elements.wealthPlayground
+    }),
+    guard: () => !!(ctx.state.wealth && ctx.state.households),
+    onControlChange: (_sceneId, key, selection) => {
+      if (key === "year") delete selection["slice"];
+      if (key === "measure") delete selection["focus"];
+      if (key === "tenure") delete selection["focus"];
+    }
+  });
+}
 
-export function renderWealthExplorer() {
-  wealthPlaygroundCtl.render();
+export function renderWealthExplorer(ctx: AppContext): void {
+  playground(ctx, "wealth").render();
 }

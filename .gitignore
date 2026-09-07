@@ -19,3 +19,6 @@ marketing/
 
 # Impostazioni personali di Claude Code (permessi locali): non fanno parte del progetto.
 .claude/settings.local.json
+
+# Cache incrementale di tsc (npm run typecheck): si rigenera da sola.
+*.tsbuildinfo

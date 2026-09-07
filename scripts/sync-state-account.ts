@@ -1,6 +1,23 @@
+// Costruisce public/data/state-account.json a partire dal catalogo BDAP gia' scaricato:
+// scarica i CSV ufficiali del conto dello Stato, li normalizza, verifica le identita'
+// contabili e riscrive lo snapshot con la solita scrittura atomica (file temporaneo poi
+// rinominato). Ogni indirizzo passa da officialUrl(): fuori da rgs.mef.gov.it non si scarica
+// nulla.
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import type {
+  AccountAmounts,
+  AccountDetailItem,
+  AccountDetails,
+  AccountMeasureInfo,
+  CatalogSnapshot,
+  StateAccountDataset,
+  StateAccountRow,
+  StateAccountSnapshot
+} from "../src/site/types.ts";
+import { isCatalogSnapshot } from "../src/site/types.ts";
+import { OfficialHostError, ScriptError, SnapshotShapeError } from "./errors.ts";
 
 const OFFICIAL_HOST = /(^|\.)rgs\.mef\.gov\.it$/i;
 const DEFAULT_OUTPUT = resolve(dirname(fileURLToPath(import.meta.url)), "../public/data/state-account.json");
@@ -13,34 +30,105 @@ export const SOURCE_CODES = {
   revenueDetail: "RND_ENT_CRU_TITCA_001",
   spendingDeep: "RND_SPE_CRU_MPMAC_001",
   revenueDeep: "RND_ENT_CRU_TNTPR_001"
-};
+} as const;
 
-const FIELDS = [
-  ["year", ["ANNO", "Esercizio Finanziario"]],
-  ["publicSaving", ["RISPARMIO_PUBBLICO", "Risparmio Pubblico"]],
-  ["netBalance", ["SALDO_NETTO", "Saldo Netto da Finanziare"]],
-  ["netBorrowing", ["INDEBITAMENTO_NETTO", "Indebitamento Netto"]],
-  ["marketBorrowing", ["RICORSO_MERCATO", "Ricorso al Mercato"]],
-  ["primaryBalance", ["AVANZO_PRIMARIO", "Avanzo Primario"]],
-  ["currentSpending", ["SPESE_CORRENTI", "Spese Correnti"]],
-  ["interestSpending", ["SPESE_INTERESSI", "Spese per Interessi"]],
-  ["capitalSpending", ["SPESE_CONTO_CAPITALE", "Spese in Conto Capitale"]],
-  ["financialAssetPurchases", ["SPESE_ACQ_ATT_FINE", "Spese Acquis, Attività Finanz,"]],
-  ["loanRepayments", ["SPESE_RIMBORSO_PRESTITI", "Spese per Rimborso Prestiti"]],
-  ["totalSpending", ["SPESE_COMPLESSIVE", "Spese Complessive [2 digits]"]],
-  ["finalSpending", ["SPESE_FINALI", "Spese Finali"]],
-  ["finalSpendingNetFinancialAssets", ["SPESE_FIN_NETTO_ATT_FIN", "Spese Finali netto Att. Fin."]],
-  ["taxRevenue", ["ENTRATE_TRIBUTARIE", "Entrate Tributarie"]],
-  ["nonTaxRevenue", ["ENTRATE_EXTRA_TRIBUTARIE", "Entrate Extra-Tributarie"]],
-  ["assetSaleRevenue", ["ENTR_ALIEN_PATR_RISCOS", "Entrate Alien Patr e Riscos"]],
-  ["creditCollections", ["RISCOSSIONE_CREDITI", "Riscossione Crediti"]],
-  ["borrowingRevenue", ["ENTR_ACCENSIONE_PRESTITI", "Entrate Accensione Prestiti"]],
-  ["finalRevenue", ["ENTRATE_FINALI", "Entrate Finali"]],
-  ["finalRevenueNetCreditCollections", ["ENTR_FIN_NETTO_RISCO_CRED", "Entrate Fin netto Riscos Cred"]],
-  ["currentRevenue", ["ENTRATE_CORRENTI", "Entrate Correnti"]]
-];
+// I nomi di colonna con cui BDAP pubblica ogni grandezza: il primo e' quello del dump CSV,
+// il secondo quello dell'intestazione leggibile. L'ordine delle chiavi e' quello in cui i
+// campi vengono cercati e convertiti, quindi decide quale errore si legge per primo.
+const FIELD_ALIASES = {
+  year: ["ANNO", "Esercizio Finanziario"],
+  publicSaving: ["RISPARMIO_PUBBLICO", "Risparmio Pubblico"],
+  netBalance: ["SALDO_NETTO", "Saldo Netto da Finanziare"],
+  netBorrowing: ["INDEBITAMENTO_NETTO", "Indebitamento Netto"],
+  marketBorrowing: ["RICORSO_MERCATO", "Ricorso al Mercato"],
+  primaryBalance: ["AVANZO_PRIMARIO", "Avanzo Primario"],
+  currentSpending: ["SPESE_CORRENTI", "Spese Correnti"],
+  interestSpending: ["SPESE_INTERESSI", "Spese per Interessi"],
+  capitalSpending: ["SPESE_CONTO_CAPITALE", "Spese in Conto Capitale"],
+  financialAssetPurchases: ["SPESE_ACQ_ATT_FINE", "Spese Acquis, Attività Finanz,"],
+  loanRepayments: ["SPESE_RIMBORSO_PRESTITI", "Spese per Rimborso Prestiti"],
+  totalSpending: ["SPESE_COMPLESSIVE", "Spese Complessive [2 digits]"],
+  finalSpending: ["SPESE_FINALI", "Spese Finali"],
+  finalSpendingNetFinancialAssets: ["SPESE_FIN_NETTO_ATT_FIN", "Spese Finali netto Att. Fin."],
+  taxRevenue: ["ENTRATE_TRIBUTARIE", "Entrate Tributarie"],
+  nonTaxRevenue: ["ENTRATE_EXTRA_TRIBUTARIE", "Entrate Extra-Tributarie"],
+  assetSaleRevenue: ["ENTR_ALIEN_PATR_RISCOS", "Entrate Alien Patr e Riscos"],
+  creditCollections: ["RISCOSSIONE_CREDITI", "Riscossione Crediti"],
+  borrowingRevenue: ["ENTR_ACCENSIONE_PRESTITI", "Entrate Accensione Prestiti"],
+  finalRevenue: ["ENTRATE_FINALI", "Entrate Finali"],
+  finalRevenueNetCreditCollections: ["ENTR_FIN_NETTO_RISCO_CRED", "Entrate Fin netto Riscos Cred"],
+  currentRevenue: ["ENTRATE_CORRENTI", "Entrate Correnti"]
+} as const;
 
-export const MEASURES = [
+// Le grandezze di una riga del conto: le chiavi sono quelle di FIELD_ALIASES, niente di piu'.
+export type AccountFieldKey = keyof typeof FIELD_ALIASES;
+
+// Una riga normalizzata del CSV dei saldi. interestSpending viene riscritto quando la cella
+// di riepilogo non riconcilia (vedi normalizeRows), quindi la riga non e' di sola lettura.
+export type NormalizedAccountRow = Record<AccountFieldKey, number>;
+
+// La posizione di ogni colonna nell'intestazione del CSV dei saldi.
+type ColumnIndexes = Record<AccountFieldKey, number>;
+
+// Le quattro voci di primo livello del conto: entrate tributarie, altre entrate, spesa
+// corrente, spesa in conto capitale.
+type DetailKey = keyof AccountDetails;
+
+const DETAIL_KEYS = ["taxRevenue", "otherRevenue", "currentSpending", "capitalSpending"] as const;
+
+// I due file di dettaglio hanno colonne diverse ma la stessa struttura.
+type BreakdownKind = "spending" | "revenue";
+
+// Il dataset BDAP scelto per un ruolo, prima che buildSnapshot gli aggiunga il ruolo stesso.
+type AccountDatasetSource = Omit<StateAccountDataset, "role">;
+
+// Una riga del file di dettaglio di primo livello.
+interface BreakdownRow {
+  readonly year: number;
+  readonly titleCode: string;
+  readonly code: string;
+  readonly label: string;
+  readonly value: number;
+}
+
+// Una riga del secondo livello: gli importi delle righe con la stessa identita' si sommano,
+// quindi value e' mutabile.
+interface DeepBreakdownRow {
+  readonly year: number;
+  readonly parentCode: string;
+  readonly code: string;
+  readonly label: string;
+  value: number;
+}
+
+// L'identita' di una voce di secondo livello: a quale voce padre appartiene, con quale
+// codice e con quale etichetta viene pubblicata.
+interface DetailIdentity {
+  readonly parentCode: string;
+  readonly code: string;
+  readonly label: string;
+}
+
+// La posizione delle colonne nei file di secondo livello.
+interface DeepColumnIndexes {
+  readonly year: number;
+  readonly parentCode: number;
+  readonly code: number;
+  readonly label: number;
+  readonly value: number;
+}
+
+// Lo snapshot come lo scrive questo script: identico a StateAccountSnapshot, ma budget puo'
+// essere null per gli anni in cui il bilancio di previsione non copre l'anno del rendiconto.
+export interface BuiltAccountRow extends Omit<StateAccountRow, "budget"> {
+  readonly budget: AccountAmounts | null;
+}
+
+export interface BuiltStateAccountSnapshot extends Omit<StateAccountSnapshot, "series"> {
+  readonly series: readonly BuiltAccountRow[];
+}
+
+export const MEASURES: readonly AccountMeasureInfo[] = [
   {
     id: "finalRevenue",
     label: { it: "Entrate finali", en: "Final revenue" },
@@ -81,18 +169,18 @@ export const MEASURES = [
       en: "Current revenue minus current expenditure, showing whether ordinary operations fund themselves."
     }
   }
-];
+] as const;
 
-export function parseDelimited(text, delimiter = ";") {
-  const rows = [];
-  let row = [];
+export function parseDelimited(text: string, delimiter = ";"): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
   let field = "";
   let quoted = false;
 
   for (let index = 0; index < text.length; index += 1) {
-    const character = text[index];
+    const character = text.charAt(index);
     if (quoted) {
-      if (character === '"' && text[index + 1] === '"') {
+      if (character === '"' && text.charAt(index + 1) === '"') {
         field += '"';
         index += 1;
       } else if (character === '"') {
@@ -119,18 +207,18 @@ export function parseDelimited(text, delimiter = ";") {
   return rows;
 }
 
-function officialUrl(value) {
+function officialUrl(value: string): string {
   const url = new URL(value);
-  if (!OFFICIAL_HOST.test(url.hostname)) throw new Error(`Fonte non ufficiale rifiutata: ${value}`);
+  if (!OFFICIAL_HOST.test(url.hostname)) throw new OfficialHostError(value, `Fonte non ufficiale rifiutata: ${value}`);
   url.protocol = "https:";
   return url.href;
 }
 
-function datasetForCode(catalog, code) {
+function datasetForCode(catalog: CatalogSnapshot, code: string): AccountDatasetSource {
   const dataset = catalog.datasets.find(item => item.code === code);
-  if (!dataset) throw new Error(`Dataset ${code} non trovato nel catalogo locale.`);
+  if (!dataset) throw new ScriptError(`Dataset ${code} non trovato nel catalogo locale.`);
   const resource = dataset.resources.find(item => item.kind === "Dati" && item.format === "CSV");
-  if (!resource) throw new Error(`Risorsa CSV non trovata per ${code}.`);
+  if (!resource) throw new ScriptError(`Risorsa CSV non trovata per ${code}.`);
   return {
     code,
     title: dataset.title,
@@ -140,46 +228,108 @@ function datasetForCode(catalog, code) {
   };
 }
 
-function columnMap(headers) {
-  return new Map(
-    FIELDS.map(([key, aliases]) => {
-      const index = headers.findIndex(header => aliases.includes(header));
-      if (index < 0) throw new Error(`Colonna mancante per ${key}: ${aliases.join(" / ")}`);
-      return [key, index];
-    })
-  );
+// La colonna di una grandezza, cercata con gli alias di FIELD_ALIASES.
+function columnFor(headers: readonly string[], key: AccountFieldKey): number {
+  const aliases: readonly string[] = FIELD_ALIASES[key];
+  const index = headers.findIndex(header => aliases.some(alias => alias === header));
+  if (index < 0) throw new ScriptError(`Colonna mancante per ${key}: ${aliases.join(" / ")}`);
+  return index;
 }
 
-function numberFrom(value, field, year) {
+// Le colonne sono elencate una per una, nell'ordine di FIELD_ALIASES: cosi' il tipo sa che
+// ci sono tutte e la prima colonna mancante segnalata resta la stessa di prima.
+function columnIndexes(headers: readonly string[]): ColumnIndexes {
+  return {
+    year: columnFor(headers, "year"),
+    publicSaving: columnFor(headers, "publicSaving"),
+    netBalance: columnFor(headers, "netBalance"),
+    netBorrowing: columnFor(headers, "netBorrowing"),
+    marketBorrowing: columnFor(headers, "marketBorrowing"),
+    primaryBalance: columnFor(headers, "primaryBalance"),
+    currentSpending: columnFor(headers, "currentSpending"),
+    interestSpending: columnFor(headers, "interestSpending"),
+    capitalSpending: columnFor(headers, "capitalSpending"),
+    financialAssetPurchases: columnFor(headers, "financialAssetPurchases"),
+    loanRepayments: columnFor(headers, "loanRepayments"),
+    totalSpending: columnFor(headers, "totalSpending"),
+    finalSpending: columnFor(headers, "finalSpending"),
+    finalSpendingNetFinancialAssets: columnFor(headers, "finalSpendingNetFinancialAssets"),
+    taxRevenue: columnFor(headers, "taxRevenue"),
+    nonTaxRevenue: columnFor(headers, "nonTaxRevenue"),
+    assetSaleRevenue: columnFor(headers, "assetSaleRevenue"),
+    creditCollections: columnFor(headers, "creditCollections"),
+    borrowingRevenue: columnFor(headers, "borrowingRevenue"),
+    finalRevenue: columnFor(headers, "finalRevenue"),
+    finalRevenueNetCreditCollections: columnFor(headers, "finalRevenueNetCreditCollections"),
+    currentRevenue: columnFor(headers, "currentRevenue")
+  };
+}
+
+function numberFrom(value: string | undefined, field: string, year: number | string): number {
   const number = Number(value);
-  if (!Number.isFinite(number)) throw new Error(`Valore non numerico in ${field}, anno ${year}: ${value}`);
+  if (!Number.isFinite(number)) throw new ScriptError(`Valore non numerico in ${field}, anno ${year}: ${String(value)}`);
   return number;
 }
 
-function closeEnough(left, right) {
+// Una cella di testo della riga: il CSV BDAP e' rettangolare, ma il tipo non lo sa.
+function cell(record: readonly string[], index: number, what: string): string {
+  const value = record[index];
+  if (value === undefined) throw new ScriptError(`Cella mancante per ${what} alla colonna ${index}.`);
+  return value;
+}
+
+// La riga che il tipo non puo' garantire esistere (serie gia' contate a monte).
+function requireRow<T>(row: T | undefined, what: string): T {
+  if (row === undefined) throw new ScriptError(`Riga mancante: ${what}.`);
+  return row;
+}
+
+function closeEnough(left: number, right: number): boolean {
   return Math.abs(left - right) <= Math.max(1, Math.abs(left) * 1e-10);
 }
 
-export function normalizeRows(text) {
+export function normalizeRows(text: string): NormalizedAccountRow[] {
   const [headers, ...records] = parseDelimited(text.replace(/^\uFEFF/, ""));
-  if (!headers || records.length === 0) throw new Error("Il CSV non contiene righe dati.");
-  const columns = columnMap(headers);
+  if (!headers || records.length === 0) throw new ScriptError("Il CSV non contiene righe dati.");
+  const columns = columnIndexes(headers);
   const normalized = records.map(record => {
-    const year = numberFrom(record[columns.get("year")], "year", "sconosciuto");
-    const result = { year };
-    for (const [key] of FIELDS.slice(1)) result[key] = numberFrom(record[columns.get(key)], key, year);
+    const year = numberFrom(record[columns.year], "year", "sconosciuto");
+    const result: NormalizedAccountRow = {
+      year,
+      publicSaving: numberFrom(record[columns.publicSaving], "publicSaving", year),
+      netBalance: numberFrom(record[columns.netBalance], "netBalance", year),
+      netBorrowing: numberFrom(record[columns.netBorrowing], "netBorrowing", year),
+      marketBorrowing: numberFrom(record[columns.marketBorrowing], "marketBorrowing", year),
+      primaryBalance: numberFrom(record[columns.primaryBalance], "primaryBalance", year),
+      currentSpending: numberFrom(record[columns.currentSpending], "currentSpending", year),
+      interestSpending: numberFrom(record[columns.interestSpending], "interestSpending", year),
+      capitalSpending: numberFrom(record[columns.capitalSpending], "capitalSpending", year),
+      financialAssetPurchases: numberFrom(record[columns.financialAssetPurchases], "financialAssetPurchases", year),
+      loanRepayments: numberFrom(record[columns.loanRepayments], "loanRepayments", year),
+      totalSpending: numberFrom(record[columns.totalSpending], "totalSpending", year),
+      finalSpending: numberFrom(record[columns.finalSpending], "finalSpending", year),
+      finalSpendingNetFinancialAssets: numberFrom(record[columns.finalSpendingNetFinancialAssets], "finalSpendingNetFinancialAssets", year),
+      taxRevenue: numberFrom(record[columns.taxRevenue], "taxRevenue", year),
+      nonTaxRevenue: numberFrom(record[columns.nonTaxRevenue], "nonTaxRevenue", year),
+      assetSaleRevenue: numberFrom(record[columns.assetSaleRevenue], "assetSaleRevenue", year),
+      creditCollections: numberFrom(record[columns.creditCollections], "creditCollections", year),
+      borrowingRevenue: numberFrom(record[columns.borrowingRevenue], "borrowingRevenue", year),
+      finalRevenue: numberFrom(record[columns.finalRevenue], "finalRevenue", year),
+      finalRevenueNetCreditCollections: numberFrom(record[columns.finalRevenueNetCreditCollections], "finalRevenueNetCreditCollections", year),
+      currentRevenue: numberFrom(record[columns.currentRevenue], "currentRevenue", year)
+    };
 
     if (!closeEnough(result.netBalance, result.finalRevenue - result.finalSpending)) {
-      throw new Error(`Identità del saldo netto non rispettata per il ${year}.`);
+      throw new ScriptError(`Identità del saldo netto non rispettata per il ${year}.`);
     }
     if (!closeEnough(result.publicSaving, result.currentRevenue - result.currentSpending)) {
-      throw new Error(`Identità del risparmio pubblico non rispettata per il ${year}.`);
+      throw new ScriptError(`Identità del risparmio pubblico non rispettata per il ${year}.`);
     }
     if (!closeEnough(result.finalSpending, result.currentSpending + result.capitalSpending)) {
-      throw new Error(`Composizione delle spese finali non rispettata per il ${year}.`);
+      throw new ScriptError(`Composizione delle spese finali non rispettata per il ${year}.`);
     }
     if (!closeEnough(result.finalRevenue, result.taxRevenue + result.nonTaxRevenue + result.assetSaleRevenue)) {
-      throw new Error(`Composizione delle entrate finali non rispettata per il ${year}.`);
+      throw new ScriptError(`Composizione delle entrate finali non rispettata per il ${year}.`);
     }
     if (!closeEnough(result.primaryBalance, result.netBalance + result.interestSpending)) {
       // La cella "Spese per Interessi" del riepilogo MEF occasionalmente non riconcilia con
@@ -193,29 +343,29 @@ export function normalizeRows(text) {
   });
 
   normalized.sort((left, right) => left.year - right.year);
-  if (new Set(normalized.map(row => row.year)).size !== normalized.length) throw new Error("La serie contiene anni duplicati.");
+  if (new Set(normalized.map(row => row.year)).size !== normalized.length) throw new ScriptError("La serie contiene anni duplicati.");
   return normalized;
 }
 
-function requiredColumn(headers, name) {
+function requiredColumn(headers: readonly string[], name: string): number {
   const index = headers.indexOf(name);
-  if (index < 0) throw new Error(`Colonna mancante: ${name}`);
+  if (index < 0) throw new ScriptError(`Colonna mancante: ${name}`);
   return index;
 }
 
-function friendlyLabel(value) {
+function friendlyLabel(value: string): string {
   const label = value.replace(/^CATEGORIA\s+[IVXLCDM]+\s*-\s*/i, "").trim();
   if (label !== label.toLocaleUpperCase("it")) return label;
   const lower = label.toLocaleLowerCase("it");
   return lower.replace(/^./, character => character.toLocaleUpperCase("it"));
 }
 
-function revenueDetailIdentity(rawCode, rawLabel) {
+function revenueDetailIdentity(rawCode: string, rawLabel: string): DetailIdentity {
   const normalized = rawLabel
     .toLocaleLowerCase("it")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "");
-  const rules = [
+  const rules: readonly (readonly [string, string, string, RegExp])[] = [
     ["1", "irpef", "Imposta sul reddito delle persone fisiche", /imposta sui redditi$|imposta sul reddito delle persone fisiche/],
     ["1", "ires", "Imposta sul reddito delle società", /imposta sul reddito delle societa/],
     ["1", "sostitutive-redditi", "Imposte sostitutive sui redditi", /^sostitutive$|imposte sostitutive di imposte sui redditi/],
@@ -237,9 +387,9 @@ function revenueDetailIdentity(rawCode, rawLabel) {
   return { parentCode, code: `${parentCode}:${slug}`, label: friendlyLabel(rawLabel) };
 }
 
-export function normalizeBreakdownRows(text, kind) {
+export function normalizeBreakdownRows(text: string, kind: BreakdownKind): BreakdownRow[] {
   const [headers, ...records] = parseDelimited(text.replace(/^\uFEFF/, ""));
-  if (!headers || records.length === 0) throw new Error(`Il CSV di dettaglio ${kind} non contiene righe dati.`);
+  if (!headers || records.length === 0) throw new ScriptError(`Il CSV di dettaglio ${kind} non contiene righe dati.`);
   const config =
     kind === "spending"
       ? {
@@ -256,24 +406,30 @@ export function normalizeBreakdownRows(text, kind) {
           label: "Categoria",
           value: "Previsioni Definitive CP A1"
         };
-  const columns = Object.fromEntries(Object.entries(config).map(([key, name]) => [key, requiredColumn(headers, name)]));
+  const columns = {
+    year: requiredColumn(headers, config.year),
+    titleCode: requiredColumn(headers, config.titleCode),
+    itemCode: requiredColumn(headers, config.itemCode),
+    label: requiredColumn(headers, config.label),
+    value: requiredColumn(headers, config.value)
+  };
   return records.map(record => {
     const year = numberFrom(record[columns.year], "year", "sconosciuto");
     return {
       year,
-      titleCode: record[columns.titleCode],
-      code: record[columns.itemCode],
-      label: friendlyLabel(record[columns.label]),
+      titleCode: cell(record, columns.titleCode, config.titleCode),
+      code: cell(record, columns.itemCode, config.itemCode),
+      label: friendlyLabel(cell(record, columns.label, config.label)),
       value: numberFrom(record[columns.value], config.value, year)
     };
   });
 }
 
-export function normalizeDeepBreakdownRows(text, kind) {
+export function normalizeDeepBreakdownRows(text: string, kind: BreakdownKind): DeepBreakdownRow[] {
   const [headers, ...records] = parseDelimited(text.replace(/^\uFEFF/, ""));
-  if (!headers || records.length === 0) throw new Error(`Il CSV di secondo livello ${kind} non contiene righe dati.`);
+  if (!headers || records.length === 0) throw new ScriptError(`Il CSV di secondo livello ${kind} non contiene righe dati.`);
   const spending = kind === "spending";
-  const columns = spending
+  const columns: DeepColumnIndexes = spending
     ? {
         year: requiredColumn(headers, "Esercizio Finanziario"),
         parentCode: requiredColumn(headers, "Codice Macroaggregato"),
@@ -288,13 +444,13 @@ export function normalizeDeepBreakdownRows(text, kind) {
         label: requiredColumn(headers, "Tipologia"),
         value: requiredColumn(headers, "Previsioni Definitive CP A1")
       };
-  const grouped = new Map();
+  const grouped = new Map<string, DeepBreakdownRow>();
   for (const record of records) {
     const year = numberFrom(record[columns.year], "year", "sconosciuto");
-    const rawCode = record[columns.code];
-    const rawLabel = record[columns.label];
+    const rawCode = cell(record, columns.code, "codice di secondo livello");
+    const rawLabel = cell(record, columns.label, "etichetta di secondo livello");
     const identity = spending
-      ? { parentCode: record[columns.parentCode], code: rawCode, label: friendlyLabel(rawLabel) }
+      ? { parentCode: cell(record, columns.parentCode, "codice della voce padre"), code: rawCode, label: friendlyLabel(rawLabel) }
       : revenueDetailIdentity(rawCode, rawLabel);
     const { parentCode, code, label } = identity;
     const value = numberFrom(record[columns.value], "previsioni definitive", year);
@@ -306,40 +462,40 @@ export function normalizeDeepBreakdownRows(text, kind) {
   return [...grouped.values()];
 }
 
-async function fetchCsv(url, attempt = 1) {
+async function fetchCsv(url: string, attempt = 1): Promise<string> {
   try {
     const response = await fetch(url, {
       headers: { Accept: "text/csv", "User-Agent": "come-siamo-messi/0.2" },
       signal: AbortSignal.timeout(15_000)
     });
-    if (!response.ok) throw new Error(`HTTP ${response.status} da ${url}`);
+    if (!response.ok) throw new ScriptError(`HTTP ${response.status} da ${url}`);
     return new TextDecoder("windows-1252").decode(await response.arrayBuffer());
   } catch (error) {
-    if (attempt >= 3) throw error;
+    if (attempt >= 3) throw new ScriptError(`Scaricamento fallito da ${url}.`, { cause: error });
     await new Promise(resolvePromise => setTimeout(resolvePromise, attempt * 500));
     return fetchCsv(url, attempt + 1);
   }
 }
 
-function pickPublicMeasures(row) {
-  return Object.fromEntries(
-    [
-      "finalRevenue",
-      "finalSpending",
-      "netBalance",
-      "primaryBalance",
-      "publicSaving",
-      "currentSpending",
-      "interestSpending",
-      "capitalSpending",
-      "taxRevenue",
-      "nonTaxRevenue",
-      "assetSaleRevenue"
-    ].map(key => [key, row[key]])
-  );
+// Le sole grandezze che finiscono nello snapshot pubblicato, nell'ordine in cui il JSON le
+// scrive.
+function pickPublicMeasures(row: NormalizedAccountRow): AccountAmounts {
+  return {
+    finalRevenue: row.finalRevenue,
+    finalSpending: row.finalSpending,
+    netBalance: row.netBalance,
+    primaryBalance: row.primaryBalance,
+    publicSaving: row.publicSaving,
+    currentSpending: row.currentSpending,
+    interestSpending: row.interestSpending,
+    capitalSpending: row.capitalSpending,
+    taxRevenue: row.taxRevenue,
+    nonTaxRevenue: row.nonTaxRevenue,
+    assetSaleRevenue: row.assetSaleRevenue
+  };
 }
 
-function breakdown(rows, year, titleCodes) {
+function breakdown(rows: readonly BreakdownRow[], year: number, titleCodes: readonly string[]): AccountDetailItem[] {
   const allowed = new Set(titleCodes);
   return rows
     .filter(row => row.year === year && allowed.has(row.titleCode))
@@ -347,15 +503,31 @@ function breakdown(rows, year, titleCodes) {
     .sort((left, right) => right.value - left.value || left.label.localeCompare(right.label, "it"));
 }
 
-function breakdownTotal(items) {
+function breakdownTotal(items: readonly AccountDetailItem[]): number {
   return items.reduce((total, item) => total + item.value, 0);
 }
 
-function deepBreakdown(rows, year, parentCode) {
+function deepBreakdown(rows: readonly DeepBreakdownRow[], year: number, parentCode: string): AccountDetailItem[] {
   return rows
     .filter(row => row.year === year && row.parentCode === parentCode && row.value !== 0)
     .map(({ code, label, value }) => ({ code, label, value }))
     .sort((left, right) => right.value - left.value || left.label.localeCompare(right.label, "it"));
+}
+
+export interface BuildSnapshotOptions {
+  readonly actualRows: readonly NormalizedAccountRow[];
+  readonly budgetRows: readonly NormalizedAccountRow[];
+  readonly spendingRows: readonly BreakdownRow[];
+  readonly revenueRows: readonly BreakdownRow[];
+  readonly spendingDeepRows: readonly DeepBreakdownRow[];
+  readonly revenueDeepRows: readonly DeepBreakdownRow[];
+  readonly actualSource: AccountDatasetSource;
+  readonly budgetSource: AccountDatasetSource;
+  readonly spendingSource: AccountDatasetSource;
+  readonly revenueSource: AccountDatasetSource;
+  readonly spendingDeepSource: AccountDatasetSource;
+  readonly revenueDeepSource: AccountDatasetSource;
+  readonly retrievedAt?: string;
 }
 
 export function buildSnapshot({
@@ -372,24 +544,25 @@ export function buildSnapshot({
   spendingDeepSource,
   revenueDeepSource,
   retrievedAt = new Date().toISOString()
-}) {
-  if (actualRows.length < 2) throw new Error("Servono almeno due anni di rendiconto per mostrare un andamento.");
-  const budgetByYear = new Map(budgetRows.map(row => [row.year, row]));
-  const series = actualRows.map(actual => {
-    const details = {
+}: BuildSnapshotOptions): BuiltStateAccountSnapshot {
+  if (actualRows.length < 2) throw new ScriptError("Servono almeno due anni di rendiconto per mostrare un andamento.");
+  const budgetByYear = new Map(budgetRows.map((row): [number, NormalizedAccountRow] => [row.year, row]));
+  const series = actualRows.map((actual): BuiltAccountRow => {
+    const details: Record<DetailKey, AccountDetailItem[]> = {
       taxRevenue: breakdown(revenueRows, actual.year, ["1"]),
       otherRevenue: breakdown(revenueRows, actual.year, ["2", "3"]),
       currentSpending: breakdown(spendingRows, actual.year, ["1"]),
       capitalSpending: breakdown(spendingRows, actual.year, ["2"])
     };
-    const expected = {
+    const expected: Record<DetailKey, number> = {
       taxRevenue: actual.taxRevenue,
       otherRevenue: actual.nonTaxRevenue + actual.assetSaleRevenue,
       currentSpending: actual.currentSpending,
       capitalSpending: actual.capitalSpending
     };
-    for (const [key, items] of Object.entries(details)) {
-      if (!items.length) throw new Error(`Il dettaglio ${key} è vuoto per il ${actual.year}.`);
+    for (const key of DETAIL_KEYS) {
+      const items = details[key];
+      if (!items.length) throw new ScriptError(`Il dettaglio ${key} è vuoto per il ${actual.year}.`);
       const difference = expected[key] - breakdownTotal(items);
       if (!closeEnough(difference, 0))
         items.push({
@@ -398,12 +571,17 @@ export function buildSnapshot({
           value: difference,
           inferred: true
         });
-      if (!closeEnough(breakdownTotal(items), expected[key])) throw new Error(`Il dettaglio ${key} non riconcilia con i saldi per il ${actual.year}.`);
+      if (!closeEnough(breakdownTotal(items), expected[key])) throw new ScriptError(`Il dettaglio ${key} non riconcilia con i saldi per il ${actual.year}.`);
     }
-    const deepDetails = {};
-    for (const [key, items] of Object.entries(details)) {
+    const deepDetails: Record<DetailKey, Record<string, AccountDetailItem[]>> = {
+      taxRevenue: {},
+      otherRevenue: {},
+      currentSpending: {},
+      capitalSpending: {}
+    };
+    for (const key of DETAIL_KEYS) {
+      const items = details[key];
       const rows = key.endsWith("Spending") ? spendingDeepRows : revenueDeepRows;
-      deepDetails[key] = {};
       for (const item of items.filter(detail => !detail.inferred)) {
         const children = deepBreakdown(rows, actual.year, item.code);
         if (!children.length) continue;
@@ -415,20 +593,22 @@ export function buildSnapshot({
             value: difference,
             inferred: true
           });
-        if (!closeEnough(breakdownTotal(children), item.value)) throw new Error(`Il secondo livello ${key}/${item.code} non riconcilia per il ${actual.year}.`);
+        if (!closeEnough(breakdownTotal(children), item.value))
+          throw new ScriptError(`Il secondo livello ${key}/${item.code} non riconcilia per il ${actual.year}.`);
         deepDetails[key][item.code] = children;
       }
     }
+    const budgetRow = budgetByYear.get(actual.year);
     return {
       year: actual.year,
       actual: pickPublicMeasures(actual),
-      budget: budgetByYear.has(actual.year) ? pickPublicMeasures(budgetByYear.get(actual.year)) : null,
+      budget: budgetRow === undefined ? null : pickPublicMeasures(budgetRow),
       details,
       deepDetails
     };
   });
-  const latestActualYear = series.at(-1).year;
-  const latestBudgetYear = budgetRows.at(-1).year;
+  const latestActualYear = requireRow(series.at(-1), "ultimo anno del rendiconto").year;
+  const latestBudgetYear = requireRow(budgetRows.at(-1), "ultimo anno del bilancio").year;
 
   return {
     source: {
@@ -446,7 +626,7 @@ export function buildSnapshot({
     },
     unit: "EUR",
     coverage: {
-      startYear: series[0].year,
+      startYear: requireRow(series[0], "primo anno della serie").year,
       latestActualYear,
       latestBudgetYear
     },
@@ -455,8 +635,21 @@ export function buildSnapshot({
   };
 }
 
-export async function syncStateAccount({ catalogPath = DEFAULT_CATALOG, output = DEFAULT_OUTPUT } = {}) {
-  const catalog = JSON.parse(await readFile(catalogPath, "utf8"));
+export interface SyncStateAccountOptions {
+  readonly catalogPath?: string;
+  readonly output?: string;
+}
+
+export async function syncStateAccount({
+  catalogPath = DEFAULT_CATALOG,
+  output = DEFAULT_OUTPUT
+}: SyncStateAccountOptions = {}): Promise<BuiltStateAccountSnapshot> {
+  // Il catalogo letto dal disco entra come unknown: la guardia condivisa controlla le chiavi
+  // di primo livello prima che i dataset vengano cercati.
+  const catalog: unknown = JSON.parse(await readFile(catalogPath, "utf8"));
+  if (!isCatalogSnapshot(catalog)) {
+    throw new SnapshotShapeError(catalogPath, "Il catalogo locale non ha la forma attesa: servono source, quality, stats, datasets e families.");
+  }
   const actualSource = datasetForCode(catalog, SOURCE_CODES.actual);
   const budgetSource = datasetForCode(catalog, SOURCE_CODES.budget);
   const spendingSource = datasetForCode(catalog, SOURCE_CODES.spendingDetail);
@@ -495,9 +688,10 @@ export async function syncStateAccount({ catalogPath = DEFAULT_CATALOG, output =
   return snapshot;
 }
 
-const isDirectRun = process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href;
+const entryPoint = process.argv[1];
+const isDirectRun = entryPoint !== undefined && entryPoint !== "" && import.meta.url === pathToFileURL(resolve(entryPoint)).href;
 if (isDirectRun) {
-  syncStateAccount().catch(error => {
+  syncStateAccount().catch((error: unknown) => {
     console.error(error);
     process.exitCode = 1;
   });

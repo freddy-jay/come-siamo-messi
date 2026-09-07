@@ -1,6 +1,8 @@
 import { mkdir, writeFile, rename } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import type { InflationRate, InflationSnapshot, InflationSource } from "../src/site/types.ts";
+import { ScriptError } from "./errors.ts";
 
 const DEFAULT_OUTPUT = resolve(dirname(fileURLToPath(import.meta.url)), "../public/data/inflation.json");
 
@@ -35,18 +37,20 @@ export const NIC_ANNUAL_CHANGE = [
   { year: 2023, rate: 5.7 },
   { year: 2024, rate: 1.0 },
   { year: 2025, rate: 1.5 }
-];
+] as const;
 
 const SOURCE = {
   label: "ISTAT · indice NIC dei prezzi al consumo per l'intera collettività",
   note: "Variazione percentuale media annua rispetto all'anno precedente. Serie esterna dichiarata, non proviene da BDAP; curata a mano e aggiornata quando ISTAT pubblica il dato definitivo dell'anno.",
   url: "https://www.istat.it/tavole-di-dati/prezzi-al-consumo-dati/",
   maintained: "manual"
-};
+} as const satisfies InflationSource;
 
-export function buildIndex(rates = NIC_ANNUAL_CHANGE) {
+// L'indice incatenato: il primo anno della serie vale 100 e ogni anno successivo moltiplica
+// il livello precedente per la sua variazione. Le chiavi sono gli anni, come nel JSON.
+export function buildIndex(rates: readonly InflationRate[] = NIC_ANNUAL_CHANGE): Record<string, number> {
   const sorted = [...rates].sort((a, b) => a.year - b.year);
-  const index = {};
+  const index: Record<string, number> = {};
   let level = 100;
   sorted.forEach((entry, position) => {
     if (position > 0) level *= 1 + entry.rate / 100;
@@ -55,19 +59,32 @@ export function buildIndex(rates = NIC_ANNUAL_CHANGE) {
   return index;
 }
 
-export function buildSnapshot({ rates = NIC_ANNUAL_CHANGE } = {}) {
+export interface BuildSnapshotOptions {
+  readonly rates?: readonly InflationRate[];
+}
+
+export function buildSnapshot({ rates = NIC_ANNUAL_CHANGE }: BuildSnapshotOptions = {}): InflationSnapshot {
   const index = buildIndex(rates);
+  const first = rates[0];
+  const last = rates.at(-1);
+  // Senza un primo e un ultimo anno la serie non ha estremi da pubblicare: meglio fermarsi
+  // qui che scrivere uno snapshot senza startYear e latestYear.
+  if (first === undefined || last === undefined) throw new ScriptError("La serie NIC è vuota: servono almeno un anno di partenza e un anno finale.");
   return {
     source: SOURCE,
     unit: "index",
-    startYear: rates[0].year,
-    latestYear: rates.at(-1).year,
+    startYear: first.year,
+    latestYear: last.year,
     rates,
     index
   };
 }
 
-export async function syncInflation({ output = DEFAULT_OUTPUT } = {}) {
+export interface SyncInflationOptions {
+  readonly output?: string;
+}
+
+export async function syncInflation({ output = DEFAULT_OUTPUT }: SyncInflationOptions = {}): Promise<InflationSnapshot> {
   const snapshot = buildSnapshot();
   await mkdir(dirname(output), { recursive: true });
   const temporary = `${output}.tmp`;
@@ -77,9 +94,10 @@ export async function syncInflation({ output = DEFAULT_OUTPUT } = {}) {
   return snapshot;
 }
 
-const isDirectRun = process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href;
+const entryPath = process.argv[1];
+const isDirectRun = entryPath !== undefined && entryPath !== "" && import.meta.url === pathToFileURL(resolve(entryPath)).href;
 if (isDirectRun) {
-  syncInflation().catch(error => {
+  syncInflation().catch((error: unknown) => {
     console.error(error);
     process.exitCode = 1;
   });

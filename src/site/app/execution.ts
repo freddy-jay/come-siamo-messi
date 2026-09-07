@@ -1,19 +1,23 @@
 // Pagina "Previsto e speso": quanto era autorizzato, quanto e' stato impegnato e quanto
 // pagato davvero, per spese finali ed entrate finali dell'ultimo anno pubblicato.
 
-import { executionTotals } from "./budget.ts";
-import { elements } from "./dom.ts";
+import { revenueCollectionTotals, spendingExecutionTotals } from "./budget.ts";
 import { decimalFormatter, escapeHtml, formatBillions } from "./format.ts";
 import { t } from "./i18n.ts";
+import type { AppContext } from "../context.ts";
+import { must } from "../errors.ts";
 import { analysisSource } from "./playground.ts";
-import { state } from "./state.ts";
+
+// Una casella della tessera: etichetta in alto, cifra al centro, testo piccolo sotto.
+type ExecutionCell = readonly [label: string, value: string, small: string];
 
 // Pagina "Previsto e speso": i tre numeri dell'ultimo anno, per spese finali ed entrate finali.
-export function renderExecutionSummary() {
-  const spending = state.analyses.budgetExecution.at(-1);
-  const revenue = state.analyses.revenueCollection.find(row => row.year === spending.year) ?? state.analyses.revenueCollection.at(-1);
-  const out = executionTotals(spending, true);
-  const inc = executionTotals(revenue, false);
+export function renderExecutionSummary(ctx: AppContext): void {
+  const analyses = must(ctx.state.analyses, "analyses.json");
+  const spending = must(analyses.budgetExecution.at(-1), "budgetExecution");
+  const revenue = must(analyses.revenueCollection.find(row => row.year === spending.year) ?? analyses.revenueCollection.at(-1), "revenueCollection");
+  const out = spendingExecutionTotals(spending);
+  const inc = revenueCollectionTotals(revenue);
   // La terza tessera porta il pagato di sola competenza, cioè la stessa base su cui è calcolato
   // "rimasto sulla carta": con il pagato comprensivo di arretrati la sottrazione che il lettore
   // fa a mente non tornava (941,6 meno 884,3 fa 57,3, ma la riga sotto dichiarava 97,6). Gli
@@ -24,7 +28,7 @@ export function renderExecutionSummary() {
   const uncollected = inc.assessed - inc.collected;
   const uncollectedShare = inc.assessed ? (uncollected / inc.assessed) * 100 : null;
   const shortfall = inc.definitive - inc.collected;
-  const card = (kicker, cells, note) =>
+  const card = (kicker: string, cells: readonly ExecutionCell[], note: string): string =>
     `<article class="execution-card"><p class="analysis-number">${kicker}</p><div class="execution-grid">${cells.map(([label, value, small]) => `<div><span>${label}</span><b>${escapeHtml(value)}</b><small>${small}</small></div>`).join("")}</div><p>${note}</p></article>`;
   const spendingNote =
     (unspentShare === null
@@ -43,7 +47,7 @@ export function renderExecutionSummary() {
       ? t`La riscossione resta ${formatBillions(shortfall)} sotto quanto il bilancio prevedeva a fine anno. `
       : t`La riscossione supera di ${formatBillions(-shortfall)} quanto il bilancio prevedeva a fine anno. `) +
     t`Dei soldi riscossi, ${formatBillions(inc.paidToTreasury)} sono già arrivati in Tesoreria (il conto dello Stato in Banca d’Italia) e ${formatBillions(inc.awaitingTransfer)} sono ancora per strada. Somme e scarti sono calcoli del portale.`;
-  elements.executionSummary.innerHTML =
+  must(ctx.elements.executionSummary, "#execution-summary").innerHTML =
     card(
       t`Spese finali · ${spending.year}`,
       [
@@ -68,11 +72,11 @@ export function renderExecutionSummary() {
     );
   // Due schede, due pubblicazioni: chi vuole verificare i numeri delle entrate non deve
   // finire sul rendiconto delle spese, quindi i link stanno tutti e due qui.
-  const publicationLink = (role, label) => {
-    const source = analysisSource(role);
+  const publicationLink = (role: string, label: string): string => {
+    const source = analysisSource(ctx, role);
     return source ? ` · <a href="${escapeHtml(source.apiUrl)}" target="_blank" rel="noreferrer">${escapeHtml(label)}</a>` : "";
   };
-  elements.executionBoundary.innerHTML =
+  must(ctx.elements.executionBoundary, "#execution-boundary").innerHTML =
     escapeHtml(
       t`Somme dei capitoli del rendiconto ${spending.year} pubblicato dal MEF; spese finali ed entrate finali come nel resto del sito (senza rimborso e accensione di prestiti). Le somme, gli scarti e le percentuali sono calcoli del portale, fatti sui valori pieni: una sottrazione fra i numeri arrotondati qui sopra può discostarsi di 0,1.`
     ) +

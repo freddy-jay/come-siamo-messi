@@ -1,14 +1,53 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 import { parseEurostatCsv } from "../scripts/sync-households.ts";
 import { SOURCE_DATASETS, mergeYearRows, buildSnapshot } from "../scripts/sync-debt.ts";
+import { isDebtSnapshot, type DebtSnapshot, type DebtInstrumentsRow, type DebtHoldersRow, type DebtMaturityRow } from "../src/site/types.ts";
+import { SnapshotShapeError } from "../scripts/errors.ts";
+import { must } from "../src/site/errors.ts";
 
-function closeEnough(left, right) {
+function closeEnough(left: number, right: number): boolean {
   // Eurostat pubblica i valori arrotondati al milione di euro (MIO_EUR): dopo la
   // conversione in euro, la somma delle componenti può discostarsi dal totale per
   // arrotondamento di origine, non per un errore di ricostruzione.
   return Math.abs(left - right) <= Math.max(2_000_000, Math.abs(left) * 1e-6);
+}
+
+// Lo snapshot su disco ha colonne di composizione (per strumento, per detentore, per
+// scadenza) che possono mancare per un anno: mergeYearRows aggiunge una colonna solo
+// quando la serie Eurostat ha quell'anno. Il tipo condiviso in src/site/types.ts le
+// dichiara sempre presenti (il sito, una volta caricato lo snapshot, non deve mostrare un
+// buco silenzioso); qui, per verificare la ricostruzione, servono facoltative com'è la
+// realtà dei dati — vedi missingSharedTypes nel report.
+type PartialInstrumentsRow = Omit<DebtInstrumentsRow, "securities" | "loans" | "currencyDeposits"> & {
+  readonly securities?: number;
+  readonly loans?: number;
+  readonly currencyDeposits?: number;
+};
+
+type PartialHoldersRow = Omit<DebtHoldersRow, "centralBank" | "otherBanks" | "otherFinancial" | "householdsOther" | "nonFinancialCorp" | "restOfWorld"> & {
+  readonly centralBank?: number;
+  readonly otherBanks?: number;
+  readonly otherFinancial?: number;
+  readonly householdsOther?: number;
+  readonly nonFinancialCorp?: number;
+  readonly restOfWorld?: number;
+};
+
+type PartialMaturityRow = Omit<DebtMaturityRow, "upTo1" | "y1to5" | "y5to10" | "y10to30" | "over30"> & {
+  readonly upTo1?: number;
+  readonly y1to5?: number;
+  readonly y5to10?: number;
+  readonly y10to30?: number;
+  readonly over30?: number;
+};
+
+// Restringe l'array a "tutti i valori presenti": .some(v => v == null) non fa restringere
+// TypeScript sugli elementi, un predicato dedicato sì.
+function allDefined(values: readonly (number | undefined)[]): values is readonly number[] {
+  return values.every(value => value != null);
 }
 
 const SAMPLE_CSV = [
@@ -17,7 +56,7 @@ const SAMPLE_CSV = [
   "ESTAT:GOV_10DD_EDPT1(1.0),22/04/26 11:00:00,A,MIO_EUR,S13,GD,IT,2025,3095887.6,,"
 ].join("\n");
 
-test("parseEurostatCsv (condivisa con households) legge le serie del debito pubblico", () => {
+void test("parseEurostatCsv (condivisa con households) legge le serie del debito pubblico", () => {
   const rows = parseEurostatCsv(SAMPLE_CSV);
   assert.deepEqual(rows, [
     { year: 2024, value: 2967004.1, flag: null },
@@ -25,7 +64,7 @@ test("parseEurostatCsv (condivisa con households) legge le serie del debito pubb
   ]);
 });
 
-test("mergeYearRows unisce colonne per anno senza inventare zeri per gli anni mancanti", () => {
+void test("mergeYearRows unisce colonne per anno senza inventare zeri per gli anni mancanti", () => {
   const merged = mergeYearRows({
     euro: { 2024: { value: 2967004100000, flag: null }, 2025: { value: 3095887600000, flag: "p" } },
     gdpShare: { 2025: { value: 137.1, flag: "p" } }
@@ -36,13 +75,13 @@ test("mergeYearRows unisce colonne per anno senza inventare zeri per gli anni ma
   ]);
 });
 
-test("mergeYearRows conserva il flag provvisorio di Eurostat, senza inventarne uno", () => {
+void test("mergeYearRows conserva il flag provvisorio di Eurostat, senza inventarne uno", () => {
   const merged = mergeYearRows({ euro: { 2023: { value: 10, flag: null }, 2024: { value: 20, flag: "p" } } });
-  assert.equal(merged[0].flags, undefined, "un anno definitivo non deve portare flag");
-  assert.deepEqual(merged[1].flags, { euro: "p" });
+  assert.equal(must(merged[0], "merged[0]").flags, undefined, "un anno definitivo non deve portare flag");
+  assert.deepEqual(must(merged[1], "merged[1]").flags, { euro: "p" });
 });
 
-test("buildSnapshot copre il periodo dichiarato e cita Eurostat, non BDAP", () => {
+void test("buildSnapshot copre il periodo dichiarato e cita Eurostat, non BDAP", () => {
   const seriesByMeasure = Object.fromEntries(
     SOURCE_DATASETS.map(item => [
       item.id,
@@ -62,8 +101,15 @@ test("buildSnapshot copre il periodo dichiarato e cita Eurostat, non BDAP", () =
   }
 });
 
-test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP", async () => {
-  const data = JSON.parse(await readFile(new URL("../public/data/debt.json", import.meta.url), "utf8"));
+async function readDebtSnapshot(): Promise<DebtSnapshot> {
+  const path = fileURLToPath(new URL("../public/data/debt.json", import.meta.url));
+  const parsed: unknown = JSON.parse(await readFile(path, "utf8"));
+  if (!isDebtSnapshot(parsed)) throw new SnapshotShapeError(path, "Snapshot debt.json non nella forma attesa");
+  return parsed;
+}
+
+void test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP", async () => {
+  const data = await readDebtSnapshot();
   assert.match(new URL(data.source.url).hostname, /(^|\.)ec\.europa\.eu$/);
   assert.ok(data.source.note.toLowerCase().includes("non proviene da bdap"));
   for (const dataset of data.source.datasets) {
@@ -71,7 +117,8 @@ test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP", as
     assert.doesNotMatch(dataset.apiUrl, /rgs\.mef\.gov\.it/);
   }
 
-  for (const series of [data.stock, data.instruments, data.holders, data.maturity]) {
+  const seriesList: readonly (readonly { readonly year: number }[])[] = [data.stock, data.instruments, data.holders, data.maturity];
+  for (const series of seriesList) {
     const years = series.map(row => row.year);
     assert.deepEqual(
       years,
@@ -87,42 +134,45 @@ test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP", as
     assert.ok(row.gdpShare > 50 && row.gdpShare < 250, `Debito/PIL fuori scala nel ${row.year}: ${row.gdpShare}`);
   }
 
-  for (const row of data.instruments) {
+  const instrumentRows: readonly PartialInstrumentsRow[] = data.instruments;
+  for (const row of instrumentRows) {
     const stockRow = data.stock.find(item => item.year === row.year);
     if (!stockRow || row.securities == null || row.loans == null || row.currencyDeposits == null) continue;
     assert.ok(closeEnough(stockRow.euro, row.securities + row.loans + row.currencyDeposits), `Composizione per strumento incoerente nel ${row.year}`);
   }
 
-  for (const row of data.holders) {
+  const holderRows: readonly PartialHoldersRow[] = data.holders;
+  for (const row of holderRows) {
     const stockRow = data.stock.find(item => item.year === row.year);
     if (!stockRow) continue;
     const values = [row.centralBank, row.otherBanks, row.otherFinancial, row.householdsOther, row.nonFinancialCorp, row.restOfWorld];
-    if (values.some(value => value == null)) continue;
+    if (!allDefined(values)) continue;
     assert.ok(
       closeEnough(
         stockRow.euro,
-        values.reduce((sum, value) => sum + value, 0)
+        values.reduce((sum: number, value: number) => sum + value, 0)
       ),
       `Composizione per detentore incoerente nel ${row.year}`
     );
   }
 
-  for (const row of data.maturity) {
+  const maturityRows: readonly PartialMaturityRow[] = data.maturity;
+  for (const row of maturityRows) {
     const stockRow = data.stock.find(item => item.year === row.year);
     if (!stockRow) continue;
     const values = [row.upTo1, row.y1to5, row.y5to10, row.y10to30, row.over30];
-    if (values.some(value => value == null)) continue;
+    if (!allDefined(values)) continue;
     assert.ok(
       closeEnough(
         stockRow.euro,
-        values.reduce((sum, value) => sum + value, 0)
+        values.reduce((sum: number, value: number) => sum + value, 0)
       ),
       `Composizione per scadenza incoerente nel ${row.year}`
     );
   }
 });
 
-test("la pagina del debito pubblico espone il mazzo di domande e il pannello interattivo", async () => {
+void test("la pagina del debito pubblico espone il mazzo di domande e il pannello interattivo", async () => {
   const html = await readFile(new URL("../public/debito-pubblico.html", import.meta.url), "utf8");
   assert.match(html, /id="debito"/);
   assert.match(html, /id="value-mode-switch"/);
@@ -137,15 +187,16 @@ test("la pagina del debito pubblico espone il mazzo di domande e il pannello int
 // Il vincolo è che il browser non carichi nulla da terzi: gli asset (src/href di stylesheet)
 // devono restare locali. Le citazioni, invece, devono poter puntare alla fonte reale — questa
 // pagina è costruita su Eurostat, non su BDAP, e vietarne il link nasconderebbe la provenienza.
-test("il client non carica asset da servizi esterni sulla pagina del debito pubblico", async () => {
+void test("il client non carica asset da servizi esterni sulla pagina del debito pubblico", async () => {
   const html = await readFile(new URL("../public/debito-pubblico.html", import.meta.url), "utf8");
-  const loaded = [...html.matchAll(/<(?:link|script|img|iframe)[^>]*?(?:src|href)="([^"]+)"/g)].map(match => match[1]);
+  const loaded = [...html.matchAll(/<(?:link|script|img|iframe)[^>]*?(?:src|href)="([^"]+)"/g)].map(match => must(match[1], "gruppo src/href"));
   for (const value of loaded) {
-    assert.ok(value.startsWith("/") || value.startsWith("data:"), `asset non locale: ${value}`);
+    const local = value.startsWith("/") || value.startsWith("data:") || value.startsWith("https://www.comesiamomessi.it/");
+    assert.ok(local, `asset non locale: ${value}`);
   }
 });
 
-test("la pagina del debito pubblico cita Eurostat, non solo BDAP", async () => {
+void test("la pagina del debito pubblico cita Eurostat, non solo BDAP", async () => {
   const html = await readFile(new URL("../public/debito-pubblico.html", import.meta.url), "utf8");
   const externalUrls = (html.match(/https:\/\/[^\s"']+/g) ?? []).map(value => new URL(value).hostname);
   for (const hostname of externalUrls) {
