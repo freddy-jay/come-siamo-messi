@@ -13,6 +13,9 @@ const escape = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&": 
 // green e' il colore del sito: su /lavoro, dove altri paesi non ci sono, resta il colore degli
 // occupati. Dove ci sono altri paesi l'Italia usa ITALY_COLOR.
 const C = { green: "#164f36", red: "#b64b3e", blue: "#3f6fb5", eu: AGGREGATE_COLOR, axis: "#77847c", axisLine: "#cbd4ca", grid: "rgba(23,37,30,.09)", ink: "#17251e", dark: "#0b3524" };
+// I quattro colori dei paesi arrivano da europe-model.js: la palette locale che stava qui
+// duplicava le tinte e dava alla Germania un colore su /crescita e un altro su /europa.
+const COUNTRY_SLOTS = COUNTRY_PALETTE.length;
 const DAY = 864e5;
 const date = text => Date.parse(`${text}T00:00:00Z`);
 // La larghezza vera del nome di un governo: serve per sapere se ci sta disteso nella fascia
@@ -176,6 +179,11 @@ export function mountComeVa(root, snapshot, { t, locale }) {
   if (page === "lavoro") {
     const L = snapshot.labour, periods = L.quarters.map(quarterPeriod);
     const xmin = periods[0].start, xmax = periods.at(-1).end + 45 * DAY;
+    // Qui non ci sono altri paesi: occupati, disoccupati e inattivi sono tre misure dello stesso
+    // paese, quindi restano i colori del sito (verde, rosso, blu del portale). L'azzurro
+    // dell'Italia serve solo dove l'Italia va distinta da altri paesi, cioe' su /crescita e
+    // /pressione-fiscale: qui non distinguerebbe niente. Il blu C.blue e' il blu del sito per gli
+    // inattivi, non il colore di un paese.
     const MEASURES = [["employed", t`Occupati`, C.green], ["unemployed", t`Disoccupati`, C.red], ["inactive", t`Inattivi`, C.blue]];
     let view = "levels", highlight = current.id;
     root.innerHTML = `<article class="analysis-card come-va-card" aria-labelledby="come-va-title">
@@ -292,25 +300,14 @@ export function mountComeVa(root, snapshot, { t, locale }) {
     // Le linee spente restano nella legenda: nasconderle e’ reversibile, toglierle no.
     const hidden = new Set();
     const visible = () => geos.filter(geo => !hidden.has(geo));
-    // Cinque tinte, verificate separabili fra loro, dal verde Italia e dal grigio degli aggregati
-    // anche in simulazione di daltonismo (deuteranopia). Il rosso #b64b3e non entra: nel sito e’
-    // il rosso della bandiera, non il colore di un paese qualsiasi.
-    const palette = ["#1f4fa8", "#d35400", "#a83f8c", "#8a6d00", "#6b4a2a"];
-    const colors = new Map();
-    // Il colore segue il paese, non la posizione: aggiungere o togliere una linea non ricolora
-    // le altre. Finite le tinte non si ricomincia da capo: il selettore blocca l’aggiunta.
-    const assignColors = () => {
-      for (const geo of [...colors.keys()]) if (!geos.includes(geo)) colors.delete(geo);
-      for (const geo of geos) {
-        if (geo === "IT" || AGGREGATES.includes(geo) || colors.has(geo)) continue;
-        const used = new Set(colors.values());
-        const free = palette.find(color => !used.has(color));
-        if (free) colors.set(geo, free);
-      }
-    };
-    // Gli aggregati (UE-27, area euro) stanno sul grigio neutro e si distinguono dal tratto:
-    // non sono paesi, e il rosso della bandiera non si presta a una media europea.
-    const colorOf = geo => geo === "IT" ? C.green : AGGREGATES.includes(geo) ? C.eu : colors.get(geo) ?? C.axis;
+    // Le tinte dei paesi e la regola di assegnazione stanno in europe-model.js, le stesse che usa
+    // /europa: la Francia e' mattone e la Spagna ocra su tutte e tre le pagine, cosi' chi passa da
+    // /europa a /crescita non deve rileggere la legenda.
+    let colors = new Map();
+    // Qui l'Italia va distinta da altri paesi: prende l'azzurro ITALY_COLOR (Blu Italia del design
+    // system della PA), non il verde del sito. Gli aggregati (UE-27, area euro) stanno sul grigio
+    // neutro e si distinguono dal tratto: non sono paesi. Il ripiego e' il grigio, come su /europa.
+    const colorOf = geo => geo === "IT" ? ITALY_COLOR : AGGREGATES.includes(geo) ? AGGREGATE_COLOR : colors.get(geo) ?? AGGREGATE_COLOR;
     const countries = snapshot.geographies.filter(geo => !AGGREGATES.includes(geo)).sort((a, b) => geoLabel(a).localeCompare(geoLabel(b), locale));
     root.innerHTML = `<article class="analysis-card come-va-card" aria-labelledby="come-va-title">
       <p class="analysis-number">${number}</p>
@@ -337,17 +334,17 @@ export function mountComeVa(root, snapshot, { t, locale }) {
       return html;
     };
     const render = () => {
-      assignColors();
+      colors = assignCountryColors(geos, colors);
       legend.innerHTML = geos.map(geo => {
         const on = !hidden.has(geo);
         return `<button type="button" data-toggle-geo="${geo}" aria-pressed="${on}" aria-label="${escape(on ? t`Nascondi ${geoLabel(geo)} dal grafico` : t`Mostra ${geoLabel(geo)} nel grafico`)}" style="--chip:${colorOf(geo)}"><i aria-hidden="true"></i>${escape(geoLabel(geo))}</button>`;
       }).join("") || `<p class="come-va-note">${t`Aggiungi un paese per vedere la serie storica.`}</p>`;
       const picked = geos.filter(geo => geo !== "IT" && !AGGREGATES.includes(geo)).length;
-      pickerNote.textContent = picked >= palette.length ? t`Puoi confrontare fino a ${palette.length} paesi oltre all’Italia: per aggiungerne un altro togline uno.` : "";
-      pickerNote.hidden = picked < palette.length;
+      pickerNote.textContent = picked >= COUNTRY_SLOTS ? t`Puoi confrontare fino a ${COUNTRY_SLOTS} paesi oltre all’Italia: per aggiungerne un altro togline uno.` : "";
+      pickerNote.hidden = picked < COUNTRY_SLOTS;
       picker.querySelectorAll("[data-geo]").forEach(box => {
         const geo = box.dataset.geo;
-        box.disabled = !box.checked && geo !== "IT" && !AGGREGATES.includes(geo) && picked >= palette.length;
+        box.disabled = !box.checked && geo !== "IT" && !AGGREGATES.includes(geo) && picked >= COUNTRY_SLOTS;
       });
       if (chart) {
         chart.clear();
@@ -357,16 +354,26 @@ export function mountComeVa(root, snapshot, { t, locale }) {
           tooltip: { ...tooltipBase, formatter: tooltip },
           xAxis: { ...ax.xAxis, min: xmin, max: xmax },
           yAxis: { ...ax.yAxis, axisLabel: { ...ax.yAxis.axisLabel, formatter: axisFormat } },
+          // La linea dell'Italia e' nettamente piu' spessa delle altre e passa sopra (z piu' alto):
+          // e' il paese di cui parla la pagina, si deve trovare senza cercare la legenda. Spessori
+          // uguali a quelli di /europa, 4 contro 1,75: a 390 px le altre restano sottili e
+          // leggibili sotto l'azzurro invece di sparirci dentro. I marcatori (solo sulle serie
+          // annuali) sono 6 contro 4, piu' piccoli dei 7 e 5 di /europa perche' qui i punti sono
+          // trenta anni invece di venticinque e a 390 px si toccherebbero.
           series: [{ id: "_bands", type: "line", data: [], silent: true, markArea: markArea(xmin, xmax, highlight), markLine: markLine(xmin, xmax) }, ...visible().map(geo => ({
-            id: geo, name: geoLabel(geo), type: "line", z: geo === "IT" ? 5 : 3, showSymbol: annual, symbol: "circle", symbolSize: 4, connectNulls: false, emphasis: { disabled: true },
+            id: geo, name: geoLabel(geo), type: "line", z: geo === "IT" ? 6 : 3, showSymbol: annual, symbol: "circle", symbolSize: geo === "IT" ? 6 : 4, connectNulls: false, emphasis: { disabled: true },
             data: periods.map((period, index) => [period.mid, series[geo][index]]),
-            lineStyle: { color: colorOf(geo), width: geo === "IT" ? 3 : 2, type: geo === "EA21" ? "dotted" : AGGREGATES.includes(geo) ? "dashed" : "solid" }, itemStyle: { color: colorOf(geo) }
+            lineStyle: { color: colorOf(geo), width: geo === "IT" ? 4 : 1.75, type: geo === "EA21" ? "dotted" : AGGREGATES.includes(geo) ? "dashed" : "solid" }, itemStyle: { color: colorOf(geo) }
           }))]
         });
         relabel(chart, "_bands", 0, xmin, xmax, highlight, true);
       }
       const government = governments.find(item => item.id === highlight), span = governmentSpan(governments, periods, government);
-      values.innerHTML = span ? valuesFor(government, span) : "";
+      // La tessera numerica prende il colore della propria linea: azzurro quella dell'Italia,
+      // grigio quella della UE-27. Senza, il numero dell'Italia restava verde (il verde del sito,
+      // che qui non e' il colore dell'Italia) e non si legava piu' alla linea del grafico.
+      // Il verde di .come-va-values b in styles.css resta per /lavoro, che non ha altri paesi.
+      values.innerHTML = span ? valuesFor(government, span, colorOf) : "";
       if (lead && span) lead.textContent = leadFor(government, span);
       table.innerHTML = `<table class="europe-table"><caption>${tableCaption}</caption><thead><tr><th scope="col">${annual ? t`Anno` : t`Trimestre`}</th><th scope="col">${t`Governo`}</th>${geos.map(geo => `<th scope="col">${escape(geoLabel(geo))}</th>`).join("")}</tr></thead><tbody>${[...periods].map((period, index) => ({ period, index })).reverse().map(({ period, index }) => `<tr><th scope="row">${periodLabel(period)}</th><td>${escape(governmentFor(governments, period)?.name ?? "–")}</td>${geos.map(geo => `<td class="${geo === "IT" ? "is-italy" : ""}">${series[geo][index] == null ? t`n.d.` : format(series[geo][index])}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
     };
@@ -400,7 +407,7 @@ export function mountComeVa(root, snapshot, { t, locale }) {
       boundary: t`Il PIL (prodotto interno lordo: il valore di tutto ciò che un paese produce in un anno) è a prezzi costanti, cioè senza l’effetto dell’inflazione, e destagionalizzato. L’indice è quello pubblicato da Eurostat, con il 2015 fissato a 100.`,
       methodNote: t`Fonte: Eurostat, conti nazionali trimestrali. La percentuale accanto al governo è calcolata dal portale tra l’ultimo trimestre concluso prima dell’insediamento e l’ultimo trimestre attribuito al governo.`,
       tableCaption: t`PIL a prezzi costanti, indice 2015 = 100`,
-      valuesFor: (government, span) => ["IT", "EU27_2020"].map(geo => { const item = change(geo, span); return item ? `<div><span>${escape(geoLabel(geo))} · ${governmentName(government)}</span><b>${percentDelta(item.value)}</b><small>${t`PIL reale dal ${periodLabel(periods[span.base])} al ${periodLabel(periods[item.end])}`}</small></div>` : ""; }).join(""),
+      valuesFor: (government, span, colorOf) => ["IT", "EU27_2020"].map(geo => { const item = change(geo, span); return item ? `<div><span>${escape(geoLabel(geo))} · ${governmentName(government)}</span><b style="color:${colorOf(geo)}">${percentDelta(item.value)}</b><small>${t`PIL reale dal ${periodLabel(periods[span.base])} al ${periodLabel(periods[item.end])}`}</small></div>` : ""; }).join(""),
       leadFor: (government, span) => { const it = change("IT", span), eu = change("EU27_2020", span); if (!it) return ""; const range = t`dal ${periodLabel(periods[span.base])} al ${periodLabel(periods[it.end])}`; const italy = grew(it.value); const europe = eu ? t`; la media UE-27 ${grewF(eu.value)}` : ""; const sentence = t`${range}, con il ${governmentName(government)}, il PIL italiano ${italy}${europe}.`; return `${sentence.charAt(0).toLocaleUpperCase(locale)}${sentence.slice(1)} ${t`Tocca una fascia del grafico per leggere gli altri governi.`}`; }
     });
   }
@@ -416,12 +423,12 @@ export function mountComeVa(root, snapshot, { t, locale }) {
       boundary: t`È la pressione fiscale come la calcola Eurostat per tutti i paesi con le stesse regole; il dato ISTAT usato nei documenti del governo italiano può differire di qualche decimale. Prima del giugno 2001 la cronologia del portale non copre i governi.`,
       methodNote: t`Fonte: Eurostat, entrate fiscali e contributive delle amministrazioni pubbliche. I due valori accanto al governo sono l’ultimo anno concluso prima dell’insediamento e l’ultimo anno attribuito al governo.`,
       tableCaption: t`Pressione fiscale, % del PIL`,
-      valuesFor: (government, span) => {
+      valuesFor: (government, span, colorOf) => {
         const it = between("IT", span), eu = between("EU27_2020", span);
         if (!it) return "";
         const diff = it.to - it.from;
-        return `<div><span>${escape(geoLabel("IT"))} · ${governmentName(government)}</span><b>${t`da ${percent(it.from)} a ${percent(it.to)}`}</b><small>${t`${sign(diff)}${one.format(Math.abs(diff))} punti dal ${periods[span.base].year} al ${periods[it.end].year}`}</small></div>` +
-          (eu ? `<div><span>${escape(geoLabel("EU27_2020"))} · ${t`stesso periodo`}</span><b>${t`da ${percent(eu.from)} a ${percent(eu.to)}`}</b><small>${periods[span.base].year} – ${periods[eu.end].year}</small></div>` : "");
+        return `<div><span>${escape(geoLabel("IT"))} · ${governmentName(government)}</span><b style="color:${colorOf("IT")}">${t`da ${percent(it.from)} a ${percent(it.to)}`}</b><small>${t`${sign(diff)}${one.format(Math.abs(diff))} punti dal ${periods[span.base].year} al ${periods[it.end].year}`}</small></div>` +
+          (eu ? `<div><span>${escape(geoLabel("EU27_2020"))} · ${t`stesso periodo`}</span><b style="color:${colorOf("EU27_2020")}">${t`da ${percent(eu.from)} a ${percent(eu.to)}`}</b><small>${periods[span.base].year} – ${periods[eu.end].year}</small></div>` : "");
       },
       leadFor: (government, span) => {
         const it = between("IT", span), eu = between("EU27_2020", span);

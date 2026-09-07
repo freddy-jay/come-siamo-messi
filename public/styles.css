@@ -967,7 +967,14 @@ dialog h3 { margin-top: 30px; font-family: var(--font-display); }
 .europe-table td, .europe-table thead th { white-space: nowrap; }
 .europe-table thead th { position: sticky; top: 0; z-index: 1; background: var(--card); }
 .europe-table th[scope="row"], .europe-table th:first-child { text-align: left; }
-.europe-table .is-italy { background: #e2edce; color: var(--green-dark); font-weight: 800; }
+/* La riga (o la colonna) dell'Italia nelle tabelle dei confronti fra paesi: azzurra come la sua
+   linea nei grafici, non verde. Il verde e' il colore del sito, non il colore dell'Italia: quando
+   in pagina ci sono altri paesi l'Italia si disegna nel Blu Italia #0066cc del design system della
+   PA, e la tabella deve dire la stessa cosa del grafico. Sfondo e testo sono una tinta chiara e
+   una scura dello stesso azzurro; contrasto misurato #004080 su #bfdfff = 8,1:1, oltre il 4,5:1
+   richiesto. Chiarezza quasi identica al verde che c'era prima (#e2edce), quindi la tabella non
+   cambia peso. .is-peer resta neutro: segnala un paese di riferimento, non l'Italia. */
+.europe-table .is-italy { background: #bfdfff; color: #004080; font-weight: 800; }
 .europe-table .is-peer { background: #f1f4ee; }
 .europe-flag { font-size: .7rem; font-weight: 400; color: var(--muted); text-decoration: none; }
 .europe-table-scroll, [data-ranking] { max-width: 100%; max-height: 70vh; overflow: auto; overscroll-behavior: contain; }
