@@ -1130,7 +1130,9 @@ dialog h3 { margin-top: 30px; font-family: var(--font-display); }
 .income-table { border-collapse: separate; border-spacing: 4px; width: 100%; table-layout: fixed; font-variant-numeric: tabular-nums; }
 .income-table caption { text-align: left; margin-bottom: 10px; color: var(--muted); font-size: .875rem; }
 .income-table th, .income-table td { padding: 12px 8px; text-align: center; font-size: .9rem; border-radius: 4px; }
-.income-table thead th { vertical-align: bottom; background: var(--paper); }
+.income-table thead th { vertical-align: bottom; background: var(--paper); position: sticky; top: 70px; z-index: 2; }
+/* L'anello di fuoco con offset 4 px sbordava sulle celle vicine (border-spacing 2 px). */
+.income-table button:focus-visible { outline-offset: 1px; }
 .income-table th:first-child { width: 160px; text-align: left; }
 .income-table th small { display: block; font-size: .8rem; color: var(--muted); font-weight: 400; margin-top: 4px; }
 .income-table tbody th { font-weight: 600; background: var(--card); }
@@ -1145,9 +1147,9 @@ dialog h3 { margin-top: 30px; font-family: var(--font-display); }
 .income-overview-tools { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 12px 0 0; font-size: .875rem; }
 .income-overview-tools .button { font-size: .875rem; padding: 10px 14px; min-height: 44px; }
 .income-overview-tools a { min-height: 44px; padding: 12px 0; display: inline-flex; align-items: center; }
-.income-cell-button, .income-band-button { width: 100%; min-height: 44px; display: block; color: inherit; border: 0; background: none; padding: 8px 2px; font: inherit; font-weight: 650; cursor: pointer; }
+.income-cell-button, .income-band-button { width: 100%; min-height: 44px; display: block; color: inherit; border: 0; background: none; padding: 8px 5px; font: inherit; font-weight: 650; cursor: pointer; }
 .income-band-button { text-align: left; }
-.income-table tbody :is(td, th) { padding: 0 5px; }
+.income-table tbody :is(td, th) { padding: 0; }
 .income-table thead th:first-child { width: 100px; }
 .income-table :is(th, td):nth-child(2) { border-right: 3px solid var(--card); }
 /* Su desktop nessuno «tocca»: senza una risposta al passaggio del mouse la tabella
@@ -1755,11 +1757,17 @@ i.mix-financial { background: #4f9bb5; }
    davvero la sua colonna e resta allineato anche quando le fasce diventano trentaquattro. */
 .income-axes { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: ". x" "y table"; gap: 6px; }
 .income-axis-x, .income-axis-y { margin: 0; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 8px; background: #e2edce; color: var(--green-dark); font-size: .72rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
-.income-axis-x { grid-area: x; padding: 6px 10px; }
-.income-axis-y { grid-area: y; padding: 10px 6px; writing-mode: vertical-rl; transform: rotate(180deg); }
-.income-axis-y small { font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: none; color: var(--muted); }
+.income-axis-x { grid-area: x; padding: 6px 10px; margin-left: 100px; }
+/* Con writing-mode verticale e la rotazione, flex-end porta il testo in ALTO: nella vista a 34 classi
+   la fascia e' alta 1700 px e con il testo centrato il nome dell'asse compariva 790 px sotto l'inizio
+   della tabella, coperto dall'intestazione del sito. */
+.income-axis-y { grid-area: y; padding: 10px 6px; writing-mode: vertical-rl; transform: rotate(180deg); justify-content: flex-end; }
+.income-axis-y small { font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: none; }
 .income-axes .income-table-scroll { grid-area: table; }
 @media (max-width: 480px) {
   .income-axis-x, .income-axis-y { font-size: .66rem; letter-spacing: .1em; }
+  .income-axis-x { margin-left: 51px; }
+  /* «42,8 mln» chiedeva 41,1 px in una cella da 40: andava a capo da solo fra sei intestazioni. */
+  .income-table thead th small .income-compact-value { white-space: nowrap; letter-spacing: -.02em; }
   .income-axis-y { padding: 8px 4px; }
 }
