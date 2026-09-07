@@ -107,6 +107,9 @@ const state = {
 // statico per i crawler: app.js lo riscrive.
 const NAV_GROUPS = [
   { id: "stato", label: t`Lo Stato` },
+  // Lavoro, crescita e pressione fiscale governo per governo: parlano dell'Italia nel
+  // tempo, non del confronto con gli altri paesi.
+  { id: "italia", label: t`Come va l’Italia?` },
   { id: "tu", label: t`Dove ti collochi?` },
   { id: "confronti", label: t`E rispetto agli altri?` }
 ];
@@ -118,9 +121,9 @@ const NAV_LINKS = [
   { href: "/pensioni", group: "stato", label: t`Pensioni`, question: t`Quanto costano le pensioni e chi le paga?`, blurb: t`Spesa pensionistica, finanziamento e beneficiari, con i dati Eurostat trasmessi da ISTAT.` },
   { href: "/regioni", group: "confronti", label: t`Regioni`, question: t`Quali regioni versano più di quanto ricevono?`, blurb: t`Residuo fiscale regione per regione dal 2000, con i Conti Pubblici Territoriali della Presidenza del Consiglio.` },
   { href: "/europa", group: "confronti", label: t`Europa`, question: t`E rispetto ai francesi? Ai tedeschi?`, blurb: t`Debito, sanità, scuola: confronta tutti i 27 Stati UE, con classifica e valori per abitante.` },
-  { href: "/lavoro", group: "confronti", label: t`Lavoro`, question: t`Chi ha creato più posti di lavoro?`, blurb: t`Occupati, disoccupati e inattivi trimestre per trimestre dal 2009, con i governi in carica sullo sfondo. Dati Eurostat.` },
-  { href: "/crescita", group: "confronti", label: t`Crescita`, question: t`L’Italia cresce meno degli altri?`, blurb: t`Il PIL italiano contro la media europea e gli altri paesi dal 2000, governo per governo. Dati Eurostat.` },
-  { href: "/pressione-fiscale", group: "confronti", label: t`Pressione fiscale`, question: t`Le tasse sono salite o scese, e con chi al governo?`, blurb: t`Tasse e contributi in rapporto al PIL dal 1995, Italia ed Europa, con i governi in carica sullo sfondo. Dati Eurostat.` },
+  { href: "/lavoro", group: "italia", label: t`Lavoro`, question: t`Chi ha creato più posti di lavoro?`, blurb: t`Occupati, disoccupati e inattivi trimestre per trimestre dal 2009, con i governi in carica sullo sfondo. Dati Eurostat.` },
+  { href: "/crescita", group: "italia", label: t`Crescita`, question: t`L’Italia cresce meno degli altri?`, blurb: t`Il PIL italiano contro la media europea e gli altri paesi dal 2000, governo per governo. Dati Eurostat.` },
+  { href: "/pressione-fiscale", group: "italia", label: t`Pressione fiscale`, question: t`Le tasse sono salite o scese, e con chi al governo?`, blurb: t`Tasse e contributi in rapporto al PIL dal 1995, Italia ed Europa, con i governi in carica sullo sfondo. Dati Eurostat.` },
   { href: "/le-mie-tasse", group: "tu", label: t`Le mie tasse`, question: t`Dove vanno le mie tasse?`, blurb: t`Stima la tua IRPEF e vedi come si divide tra le voci di spesa del bilancio dello Stato.` },
   { href: "/redditi", group: "tu", label: t`Redditi`, question: t`Quanto dichiarano gli italiani, e tu dove ti collochi?`, blurb: t`Le classi di reddito per fascia d’età nelle dichiarazioni raccolte dal MEF, con il tuo confronto.` },
   { href: "/ricchezza", group: "tu", label: t`Ricchezza`, question: t`Quanto sono ricche le famiglie italiane?`, blurb: t`Patrimonio per decili e dove ti collochi, con i conti distributivi della Banca d’Italia.` }
