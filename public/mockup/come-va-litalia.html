@@ -6,7 +6,7 @@
     <meta name="robots" content="noindex, nofollow">
     <title>Come va l’Italia? · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
-    <link rel="stylesheet" href="/styles.css?v=125">
+    <link rel="stylesheet" href="/styles.css?v=130">
     <style>
       /* Pagina "Come va l'Italia?": usa le schede del sito, qui solo ciò che le manca. */
       .come-va-section .section-heading > p { max-width: 560px; }
@@ -51,13 +51,29 @@
     <header class="site-header" data-source="eurostat">
       <a class="brand" href="/" aria-label="Come siamo messi, torna alla home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
       <nav aria-label="Navigazione principale" id="primary-nav">
-        <a href="/#conti">I conti</a>
-        <a href="/previsto-e-speso">Previsto e speso</a>
-        <a href="/le-mie-tasse">Le mie tasse</a>
-        <a href="/pensioni">Pensioni</a>
-        <a href="/debito-pubblico">Debito pubblico</a>
-        <a href="/ricchezza">Ricchezza</a>
-        <a href="/europa">Europa</a>
+        <div class="nav-group">
+          <button type="button" class="nav-group-toggle" aria-expanded="false" aria-controls="nav-group-stato">Lo Stato <span aria-hidden="true">▾</span></button>
+          <div class="nav-group-links" id="nav-group-stato" hidden>
+            <a href="/#conti"><strong>I conti</strong><span>Da dove arrivano i soldi e dove finiscono?</span></a>
+            <a href="/previsto-e-speso"><strong>Previsto e speso</strong><span>Quanto era previsto e quanto è uscito davvero?</span></a>
+            <a href="/debito-pubblico"><strong>Debito pubblico</strong><span>Quanto debito abbiamo e chi lo possiede?</span></a>
+            <a href="/pensioni"><strong>Pensioni</strong><span>Quanto costano le pensioni e chi le paga?</span></a>
+          </div>
+        </div>
+        <div class="nav-group">
+          <button type="button" class="nav-group-toggle" aria-expanded="false" aria-controls="nav-group-tu">Dove ti collochi? <span aria-hidden="true">▾</span></button>
+          <div class="nav-group-links" id="nav-group-tu" hidden>
+            <a href="/le-mie-tasse"><strong>Le mie tasse</strong><span>Dove vanno le mie tasse?</span></a>
+            <a href="/redditi"><strong>Redditi</strong><span>Quanto dichiarano gli italiani, e tu dove ti collochi?</span></a>
+            <a href="/ricchezza"><strong>Ricchezza</strong><span>Quanto sono ricche le famiglie italiane?</span></a>
+          </div>
+        </div>
+        <div class="nav-group">
+          <button type="button" class="nav-group-toggle" aria-expanded="false" aria-controls="nav-group-confronti">E rispetto agli altri? <span aria-hidden="true">▾</span></button>
+          <div class="nav-group-links" id="nav-group-confronti" hidden>
+            <a href="/europa"><strong>Europa</strong><span>E rispetto ai francesi? Ai tedeschi?</span></a>
+          </div>
+        </div>
       </nav>
       <div class="header-tools">
         <a class="source-link" href="https://ec.europa.eu/eurostat/databrowser/" target="_blank" rel="noreferrer">Fonte: Eurostat <span aria-hidden="true">↗</span></a>
@@ -142,11 +158,29 @@
     (() => {
     // --- intestazione e piè di pagina: stesso comportamento di app.js ------------------
     const nav = document.querySelector("#primary-nav"), toggle = document.querySelector(".nav-toggle"), header = document.querySelector(".site-header");
-    const closeNav = () => { nav.classList.remove("open"); toggle.setAttribute("aria-expanded", "false"); toggle.setAttribute("aria-label", "Apri il menu"); };
-    toggle.addEventListener("click", () => { const open = nav.classList.toggle("open"); toggle.setAttribute("aria-expanded", String(open)); toggle.setAttribute("aria-label", open ? "Chiudi il menu" : "Apri il menu"); });
-    nav.addEventListener("click", event => { if (event.target.closest("a")) closeNav(); });
-    document.addEventListener("keydown", event => { if (event.key === "Escape" && nav.classList.contains("open")) closeNav(); });
-    document.addEventListener("click", event => { if (nav.classList.contains("open") && !event.target.closest("#primary-nav") && !event.target.closest(".nav-toggle")) closeNav(); });
+    const groupToggles = () => [...document.querySelectorAll(".nav-group-toggle")];
+    const setGroup = (button, open) => { button.setAttribute("aria-expanded", String(open)); const panel = document.getElementById(button.getAttribute("aria-controls")); if (panel) panel.hidden = !open; };
+    const closeGroups = () => { const open = groupToggles().find(b => b.getAttribute("aria-expanded") === "true"); groupToggles().forEach(b => setGroup(b, false)); return open; };
+    const closeNav = () => { nav.classList.remove("open"); toggle.setAttribute("aria-expanded", "false"); toggle.setAttribute("aria-label", "Apri il menu"); closeGroups(); };
+    toggle.addEventListener("click", () => {
+      const open = nav.classList.toggle("open");
+      toggle.setAttribute("aria-expanded", String(open)); toggle.setAttribute("aria-label", open ? "Chiudi il menu" : "Apri il menu");
+      groupToggles().forEach(b => setGroup(b, open));
+    });
+    nav.addEventListener("click", event => {
+      const groupToggle = event.target.closest(".nav-group-toggle");
+      if (groupToggle) { const open = groupToggle.getAttribute("aria-expanded") !== "true"; if (!nav.classList.contains("open")) closeGroups(); setGroup(groupToggle, open); return; }
+      if (event.target.closest("a")) closeNav();
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key !== "Escape") return;
+      if (nav.classList.contains("open")) { closeNav(); toggle.focus(); return; }
+      closeGroups()?.focus();
+    });
+    document.addEventListener("click", event => {
+      if (event.target.closest("#primary-nav") || event.target.closest(".nav-toggle")) return;
+      if (nav.classList.contains("open")) closeNav(); else closeGroups();
+    });
     let lastScrollY = window.scrollY;
     window.addEventListener("scroll", () => {
       const y = window.scrollY, delta = y - lastScrollY; lastScrollY = y;
@@ -154,9 +188,11 @@
       if (y < 60 || delta < -4) header.classList.remove("header-hidden");
       else if (delta > 6) header.classList.add("header-hidden");
     }, { passive: true });
+    const PAGES = {"groups":[["stato","Lo Stato"],["tu","Dove ti collochi?"],["confronti","E rispetto agli altri?"]],"links":[["/#conti","stato","I conti","Da dove arrivano i soldi e dove finiscono?"],["/previsto-e-speso","stato","Previsto e speso","Quanto era previsto e quanto è uscito davvero?"],["/debito-pubblico","stato","Debito pubblico","Quanto debito abbiamo e chi lo possiede?"],["/pensioni","stato","Pensioni","Quanto costano le pensioni e chi le paga?"],["/europa","confronti","Europa","E rispetto ai francesi? Ai tedeschi?"],["/le-mie-tasse","tu","Le mie tasse","Dove vanno le mie tasse?"],["/redditi","tu","Redditi","Quanto dichiarano gli italiani, e tu dove ti collochi?"],["/ricchezza","tu","Ricchezza","Quanto sono ricche le famiglie italiane?"]]};
     const footer = document.querySelector("footer[data-footer]");
     footer.querySelector("[data-static-links]")?.remove();
-    footer.insertAdjacentHTML("afterbegin", `<a class="brand footer-brand" href="/"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>`);
+    const footerPages = PAGES.groups.map(([id, label]) => `<div class="footer-group"><p>${label}</p>${PAGES.links.filter(l => l[1] === id).map(([href, , name, q]) => `<a href="${href}">${name}<span>${q}</span></a>`).join("")}</div>`).join("");
+    footer.insertAdjacentHTML("afterbegin", `<nav class="footer-pages" aria-label="Tutte le pagine">${footerPages}</nav><a class="brand footer-brand" href="/"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>`);
     footer.insertAdjacentHTML("beforeend", `<a href="/catalogo">Catalogo dei dati</a><a href="/catalogo#atlante">Atlante dei sistemi</a><a href="/catalogo#copertura">Quali domande reggono i dati</a><a href="https://ec.europa.eu/eurostat/databrowser/" target="_blank" rel="noreferrer">Banca dati Eurostat ↗</a>`);
 
     // --- dati e governi ----------------------------------------------------------------
