@@ -118,3 +118,11 @@ La pagina `/europa` confronta debito e spesa per funzione COFOG in tutti i 27 St
 # Redditi dichiarati per età
 
 La pagina `/redditi` mostra la distribuzione dei redditi complessivi dichiarati (34 classi MEF per 5 fasce d’età, anno d’imposta 2024) e colloca un reddito inserito dal lettore come intervallo, senza interpolare dentro la classe. Fonte: MEF, Dipartimento delle Finanze, distinta da BDAP; celle non pubblicate conservate come `null`. Metodo e limiti nel README.
+
+## Pagina dedicata: regioni e residuo fiscale
+
+**Le regioni: chi versa e chi riceve.**
+
+**Scelta: pubblicata come pagina separata (`/regioni`, anche `/en/regioni`), con una nuova fonte esterna dichiarata: i Conti Pubblici Territoriali (CPT) della Presidenza del Consiglio dei Ministri.** La domanda dell'utente, il residuo fiscale regione per regione come nei grafici virali, non è rispondibile con BDAP: il catalogo MEF ha solo il lato spesa (la Spesa Statale Regionalizzata, 2008–2023) e nessuna entrata per regione (SIOPE riporta gli incassi degli enti locali, non le tasse versate dai residenti). I CPT pubblicano entrate e spese consolidate del settore PA (Stato, Regioni, enti locali, previdenza) per 21 territori dal 2000, in open data con licenza CC BY 3.0: il portale scarica le due tavole dei totali per tipologia di amministrazione (`EN_PA_TS_CETOT`, `SP_PA_TS_CETOT`), verifica che il totale sia la somma dei tre livelli e conserva i valori come pubblicati.
+
+Il residuo (entrate meno spese) lo calcola il portale ed è etichettato così in ogni scheda; non compare mai come percentuale perché cambia segno da regione a regione. La pagina non spiega perché una regione risulta in negativo: rimanda alla guida metodologica del Sistema CPT per le regole con cui la spesa delle amministrazioni centrali viene attribuita ai territori. Tre domande: la classifica del residuo in un anno (barre a destra e a sinistra dello zero, tocco su una regione per aprirne la storia), la serie storica di una regione dal 2000 (linea del residuo, oppure entrate e spese), e la spesa dello Stato per regione da BDAP (per abitante, totale, quota sul PIL regionale), dichiarata come perimetro diverso e non confrontabile con i CPT. Ogni grafico ha la tabella dei valori; la pagina è disegnata a 390px prima che a 1280px.

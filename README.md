@@ -104,6 +104,8 @@ La scheda "Come stanno famiglie, occupazione e redditi?" usa una quarta fonte es
 
 La pagina "Ricchezza delle famiglie" usa una quinta fonte esterna dichiarata: i Conti distributivi sulla ricchezza delle famiglie italiane (Distributional Wealth Accounts) della Banca d'Italia, statistiche sperimentali trimestrali sincronizzate in `scripts/sync-wealth.mjs` dal file ufficiale pubblicato su bancaditalia.it. Le soglie dei decili sono della fonte; la posizione stimata di una famiglia fra due soglie è un'interpolazione del portale, dichiarata come tale.
 
+La pagina "Regioni" usa una sesta fonte esterna dichiarata: i Conti Pubblici Territoriali (CPT) della Presidenza del Consiglio dei Ministri, Dipartimento per le politiche di coesione, sincronizzati in `scripts/sync-territorial-accounts.mjs` dal catalogo open nazionale su `politichecoesione.governo.it` (licenza CC BY 3.0 IT, tavole `EN_PA_TS_CETOT` e `SP_PA_TS_CETOT`, settore PA consolidato, milioni di euro correnti, 2000–2023). Entrate e spese di ogni regione sono della fonte; il **residuo fiscale** (entrate meno spese) non è pubblicato dai CPT: lo calcola il portale, lo etichetta come calcolo e non ne mostra mai una percentuale, perché cambia segno da regione a regione. La stessa pagina affianca la Spesa Statale Regionalizzata di BDAP (`scripts/sync-state-spending-regions.mjs`, snapshot separato `state-spending-regions.json`): è spesa del solo bilancio dello Stato, al netto degli interessi, e la pagina dice che i due perimetri non si sommano né si confrontano.
+
 ## Verifica
 
 ```sh

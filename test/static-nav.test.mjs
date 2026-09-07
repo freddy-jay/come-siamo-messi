@@ -4,7 +4,7 @@ import { readFile, readdir } from "node:fs/promises";
 
 // Il menu e i link del piè di pagina esistono anche come HTML statico: app.js li
 // riscrive, ma un crawler che non esegue JavaScript deve trovare le altre pagine.
-const PAGES = ["index", "previsto-e-speso", "le-mie-tasse", "pensioni", "debito-pubblico", "ricchezza", "europa", "redditi", "catalogo"];
+const PAGES = ["index", "previsto-e-speso", "le-mie-tasse", "pensioni", "debito-pubblico", "ricchezza", "europa", "redditi", "regioni", "catalogo"];
 
 async function navTargets() {
   const app = await readFile(new URL("../public/app.js", import.meta.url), "utf8");

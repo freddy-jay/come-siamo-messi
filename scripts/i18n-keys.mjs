@@ -105,7 +105,7 @@ function skipString(source, start) {
 }
 
 export function appKeys() {
-  const source = ["app.js", "europe.js", "redditi.js"].map(file => readFileSync(new URL(`../public/${file}`, import.meta.url), "utf8")).join("\n");
+  const source = ["app.js", "europe.js", "redditi.js", "regioni.js"].map(file => readFileSync(new URL(`../public/${file}`, import.meta.url), "utf8")).join("\n");
   return [...new Set(extractKeys(source))];
 }
 

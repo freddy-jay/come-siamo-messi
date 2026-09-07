@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Residuo fiscale regione per regione: quali regioni versano più di quanto ricevono e come è cambiato dal 2000, con i Conti Pubblici Territoriali della Presidenza del Consiglio e la spesa dello Stato per regione pubblicata da BDAP.">
+    <link rel="canonical" href="https://www.comesiamomessi.it/regioni">
+    <link rel="alternate" hreflang="it" href="https://www.comesiamomessi.it/regioni">
+    <link rel="alternate" hreflang="en" href="https://www.comesiamomessi.it/en/regioni">
+    <link rel="alternate" hreflang="x-default" href="https://www.comesiamomessi.it/regioni">
+    <meta property="og:site_name" content="Come siamo messi?">
+    <meta property="og:locale" content="it_IT">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Residuo fiscale per regione: chi versa e chi riceve · Come siamo messi?">
+    <meta property="og:description" content="Residuo fiscale regione per regione: quali regioni versano più di quanto ricevono e come è cambiato dal 2000, con i Conti Pubblici Territoriali della Presidenza del Consiglio e la spesa dello Stato per regione pubblicata da BDAP.">
+    <meta property="og:url" content="https://www.comesiamomessi.it/regioni">
+    <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
+    <meta property="og:image:width" content="2400">
+    <meta property="og:image:height" content="1260">
+    <meta property="og:image:alt" content="Come siamo messi? Segui il denaro pubblico: i conti pubblici con i dati ufficiali di MEF, ISTAT, Eurostat e Banca d'Italia">
+    <meta name="twitter:card" content="summary_large_image">
+    <title>Residuo fiscale per regione: chi versa e chi riceve · Come siamo messi?</title>
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
+    <link rel="apple-touch-icon" href="/favicon.png">
+    <link rel="stylesheet" href="/styles.css?v=131">
+    <script defer src="/vendor/echarts.min.js?v=131"></script>
+    <script type="module" src="/app.js?v=131"></script>
+    <script>
+      window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    </script>
+    <script defer src="/_vercel/insights/script.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#contenuto">Vai al contenuto</a>
+    <header class="site-header" data-source="cpt">
+      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
+      <nav aria-label="Navigazione principale">
+        <a href="/#conti">I conti</a>
+        <a href="/previsto-e-speso">Previsto e speso</a>
+        <a href="/le-mie-tasse">Le mie tasse</a>
+        <a href="/pensioni">Pensioni</a>
+        <a href="/debito-pubblico">Debito pubblico</a>
+        <a href="/ricchezza">Ricchezza</a>
+        <a href="/regioni">Regioni</a>
+        <a href="/europa">Europa</a>
+        <a href="/redditi">Redditi</a>
+        <a href="/en/regioni" hreflang="en" lang="en">English</a>
+      </nav>
+    </header>
+
+    <main id="contenuto">
+      <section class="analysis-section regions-page" id="regioni">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow"><span></span> Conti Pubblici Territoriali · Presidenza del Consiglio</p>
+            <h1>Le regioni: chi versa e chi riceve.</h1>
+          </div>
+          <p>Ogni regione versa tasse e contributi e riceve spesa pubblica: scuole, pensioni, ospedali, strade. La differenza si chiama <b>residuo fiscale</b>. Qui la calcoliamo dai Conti Pubblici Territoriali, la banca dati ufficiale della Presidenza del Consiglio, e la mettiamo accanto alla spesa dello Stato per regione pubblicata da BDAP.</p>
+        </div>
+        <div id="regions-explorer" data-regions><p>Caricamento dei dati ufficiali…</p></div>
+        <noscript><p>Attiva JavaScript per esplorare i dati. <a href="https://politichecoesione.governo.it/it/politica-di-coesione/misurazione-valutazione-e-trasparenza/la-misurazione-delle-politiche-di-coesione/conti-pubblici-territoriali-cpt/i-dati/catalogo-open-cpt/">Catalogo open CPT</a></p></noscript>
+        <p class="next-chapter"><a href="/europa">E rispetto agli altri paesi europei? Confronta debito e spesa in Europa →</a></p>
+      </section>
+    </main>
+
+    <footer data-footer>
+      <p>Residuo fiscale dai Conti Pubblici Territoriali (Presidenza del Consiglio dei Ministri, Dipartimento per le politiche di coesione, licenza CC BY 3.0): entrate e spese sono della fonte, la differenza è un calcolo del portale. La spesa dello Stato per regione viene dalla Spesa Statale Regionalizzata pubblicata da BDAP (MEF).</p>
+      <nav class="footer-links" data-static-links>
+        <a href="/catalogo">Catalogo dei dati</a>
+        <a href="/catalogo#atlante">Atlante dei sistemi</a>
+        <a href="/catalogo#copertura">Quali domande reggono i dati</a>
+      </nav>
+    </footer>
+    <div class="toast" id="error-toast" role="alert" hidden>Non è stato possibile caricare i dati sulle regioni.</div>
+  </body>
+</html>
