@@ -268,33 +268,30 @@ interface TimeLineBinding {
   readonly dark: boolean;
 }
 
-interface TimeLineState {
+export interface TimeLineState {
   binding: TimeLineBinding;
   signature: string | null;
   dragging: boolean;
   renderCompare: () => void;
 }
 
-interface StackState {
+export interface StackState {
   readonly items: readonly StackItem[];
   readonly onSelectKey: (key: string) => void;
   readonly narrow: boolean;
   readonly remount: () => void;
 }
 
-interface CategoryBarsState {
+export interface CategoryBarsState {
   readonly items: readonly CategoryBarItem[];
   readonly onSelectKey: (key: string) => void;
   readonly narrow: boolean;
   readonly remount: () => void;
 }
 
-// Stato per nodo del DOM, non stato del modulo: la chiave e' il contenitore stesso, il
-// valore muore con lui e nessun'altra parte del sito puo' leggerlo. Sostituisce le
+// Lo stato per nodo del DOM (chiave: il contenitore, valore che muore con lui) vive nel
+// contesto (ctx.chartTimeLines, ctx.chartStacks, ctx.chartCategoryBars): sostituisce le
 // proprieta' _timeline/_stack/_bars appiccicate ai nodi, che nessun tipo copriva.
-const TIME_LINE_STATE = new WeakMap<HTMLElement, TimeLineState>();
-const STACK_STATE = new WeakMap<HTMLElement, StackState>();
-const CATEGORY_BARS_STATE = new WeakMap<HTMLElement, CategoryBarsState>();
 
 // Number.isFinite non restringe il tipo: qui lo fa, con la stessa risposta (null e NaN
 // sono entrambi "non disegnabile").
@@ -408,7 +405,7 @@ function createComparePanel(ctx: AppContext, container: HTMLElement): HTMLElemen
   panel.addEventListener("click", event => {
     if (!mustBe(event.target, Element, "bersaglio del click sul pannello di confronto").closest("[data-compare-clear]")) return;
     ctx.chartCompare.delete(container);
-    TIME_LINE_STATE.get(container)?.renderCompare();
+    ctx.chartTimeLines.get(container)?.renderCompare();
   });
   return panel;
 }
@@ -464,9 +461,9 @@ export function renderEchartsTimeLine(
   // punterebbe ad anni che non ci sono più.
   const signature = years.join(",");
   const binding: TimeLineBinding = { years, selectedYear, onSelectYear, points, formatValue, money, share, dark };
-  const existing = TIME_LINE_STATE.get(container);
+  const existing = ctx.chartTimeLines.get(container);
   const chartState: TimeLineState = existing ?? { binding, signature: null, dragging: false, renderCompare: () => undefined };
-  if (!existing) TIME_LINE_STATE.set(container, chartState);
+  if (!existing) ctx.chartTimeLines.set(container, chartState);
   if (chartState.signature !== signature) {
     chartState.signature = signature;
     ctx.chartCompare.delete(container);
@@ -569,7 +566,7 @@ export function renderEchartsTimeLine(
     const indexAt = (event: PointerEvent): number | null => {
       const box = container.getBoundingClientRect();
       const point = chart.convertFromPixel({ seriesIndex: 0 }, [event.clientX - box.left, event.clientY - box.top]);
-      const total = TIME_LINE_STATE.get(container)?.binding.years.length ?? 0;
+      const total = ctx.chartTimeLines.get(container)?.binding.years.length ?? 0;
       if (!point || !total) return null;
       return Math.max(0, Math.min(total - 1, Math.round(must(point[0], "coordinata del puntatore sul grafico"))));
     };
@@ -719,7 +716,13 @@ export function stackedBarStage(items: readonly StackItem[], total: number, sele
   return `<div class="stack-board"><div class="stack-total"><b>${escapeHtml(formatCompactMoney(total))}</b><span>${t`tocca un colore per aprirlo`}</span></div><div class="stage-echart stack-echart" role="img" aria-label="${t`Composizione per voce`}"></div><div class="stack-legend">${items.map(item => `<button type="button" class="${item.key === selected ? "selected" : ""}" data-stage-key="${key}" data-stage-value="${escapeHtml(item.key)}">${escapeLabel(item.short ?? item.label)}</button>`).join("")}</div></div>`;
 }
 
-export function mountStackedBar(stage: HTMLElement, items: readonly StackItem[], selectedKey: string | undefined, onSelectKey: (key: string) => void): void {
+export function mountStackedBar(
+  ctx: AppContext,
+  stage: HTMLElement,
+  items: readonly StackItem[],
+  selectedKey: string | undefined,
+  onSelectKey: (key: string) => void
+): void {
   const node = stage.querySelector(".stack-echart");
   const library = echartsLibrary();
   if (!library || node === null) return;
@@ -772,18 +775,18 @@ export function mountStackedBar(stage: HTMLElement, items: readonly StackItem[],
       };
     })
   });
-  STACK_STATE.set(container, {
+  ctx.chartStacks.set(container, {
     items,
     onSelectKey,
     narrow,
     remount: () => {
-      mountStackedBar(stage, items, selectedKey, onSelectKey);
+      mountStackedBar(ctx, stage, items, selectedKey, onSelectKey);
     }
   });
   if (!container.dataset["stackBound"]) {
     container.dataset["stackBound"] = "1";
     chart.on("click", params => {
-      const meta = must(STACK_STATE.get(container), "stato della barra a tasselli");
+      const meta = must(ctx.chartStacks.get(container), "stato della barra a tasselli");
       const item = meta.items[params.seriesIndex];
       if (item) meta.onSelectKey(item.key);
     });
@@ -793,7 +796,7 @@ export function mountStackedBar(stage: HTMLElement, items: readonly StackItem[],
       if (!container.isConnected) return;
       chart.resize();
       const isNarrow = container.clientWidth > 0 && container.clientWidth < 560;
-      const meta = STACK_STATE.get(container);
+      const meta = ctx.chartStacks.get(container);
       if (isNarrow !== meta?.narrow) meta?.remount();
     }).observe(container);
   }
@@ -816,6 +819,7 @@ export function categoryBarStage(items: readonly CategoryBarItem[], selected: Ca
 }
 
 export function mountCategoryBars(
+  ctx: AppContext,
   stage: HTMLElement,
   items: readonly CategoryBarItem[],
   selectedKey: string | undefined,
@@ -889,18 +893,18 @@ export function mountCategoryBars(
       }
     ]
   });
-  CATEGORY_BARS_STATE.set(container, {
+  ctx.chartCategoryBars.set(container, {
     items,
     onSelectKey,
     narrow,
     remount: () => {
-      mountCategoryBars(stage, items, selectedKey, onSelectKey);
+      mountCategoryBars(ctx, stage, items, selectedKey, onSelectKey);
     }
   });
   if (!container.dataset["barsBound"]) {
     container.dataset["barsBound"] = "1";
     chart.on("click", params => {
-      const meta = must(CATEGORY_BARS_STATE.get(container), "stato delle barre orizzontali");
+      const meta = must(ctx.chartCategoryBars.get(container), "stato delle barre orizzontali");
       const index = params.componentType === "yAxis" ? meta.items.findIndex(item => (item.short ?? item.label) === params.value) : params.dataIndex;
       const item = meta.items[index];
       if (item) meta.onSelectKey(item.key);
@@ -914,7 +918,7 @@ export function mountCategoryBars(
       // Ruotando il telefono o ridimensionando la finestra il formato delle etichette
       // (solo percentuale vs importo completo) va ricalcolato.
       const isNarrow = container.clientWidth > 0 && container.clientWidth < 520;
-      const meta = CATEGORY_BARS_STATE.get(container);
+      const meta = ctx.chartCategoryBars.get(container);
       if (isNarrow !== meta?.narrow) meta?.remount();
     }).observe(container);
   }

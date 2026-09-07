@@ -379,7 +379,7 @@ function renderPensionFundingScene(ctx: AppContext): SceneView {
       t`Entrate della protezione sociale nel ${row.year}, ${formatCompactMoney(total)} in tutto: ${items.map(item => t`${item.short} ${formatCompactMoney(item.value)} (${decimalFormatter.format((item.value / total) * 100)}%)`).join(", ")}`
     ),
     mount: stage => {
-      mountCategoryBars(stage, items, selected.key, key => {
+      mountCategoryBars(ctx, stage, items, selected.key, key => {
         selection["slice"] = key;
         renderPensionsExplorer(ctx);
       });

@@ -495,12 +495,10 @@ interface SankeyNodeEntry {
   readonly dataIndex: number;
 }
 
-interface SankeyKeyboardState {
+export interface SankeyKeyboardState {
   nodes: readonly SankeyNodeEntry[];
   focus: number;
 }
-
-const SANKEY_STATE = new WeakMap<HTMLElement, SankeyKeyboardState>();
 
 export function renderSankey(ctx: AppContext): void {
   const { elements, state } = ctx;
@@ -673,12 +671,12 @@ export function renderSankey(ctx: AppContext): void {
     // Il diagramma è governabile anche da tastiera: senza questo blocco l'unico modo di
     // aprire una voce era il click del mouse, e tutto il secondo livello della home restava
     // fuori portata per chi naviga con Tab e frecce.
-    SANKEY_STATE.set(container, {
+    ctx.sankeyKeyboard.set(container, {
       nodes: nodes.map((node, dataIndex) => ({ meta: node._meta, dataIndex })),
-      focus: SANKEY_STATE.get(container)?.focus ?? 0
+      focus: ctx.sankeyKeyboard.get(container)?.focus ?? 0
     });
     const focusSankeyNode = (position: number): void => {
-      const keyboard = SANKEY_STATE.get(container);
+      const keyboard = ctx.sankeyKeyboard.get(container);
       if (!keyboard?.nodes.length) return;
       const focusIndex = Math.min(Math.max(position, 0), keyboard.nodes.length - 1);
       keyboard.focus = focusIndex;
@@ -699,7 +697,7 @@ export function renderSankey(ctx: AppContext): void {
         openAccountDetail(ctx, meta.id, meta.childCode ?? null, meta.leafCode ?? null);
       });
       container.addEventListener("keydown", event => {
-        const keyboard = SANKEY_STATE.get(container);
+        const keyboard = ctx.sankeyKeyboard.get(container);
         const list = keyboard?.nodes ?? [];
         if (!list.length) return;
         const current = keyboard?.focus ?? 0;
@@ -730,13 +728,13 @@ export function renderSankey(ctx: AppContext): void {
         }
       });
       container.addEventListener("focus", () => {
-        focusSankeyNode(SANKEY_STATE.get(container)?.focus ?? 0);
+        focusSankeyNode(ctx.sankeyKeyboard.get(container)?.focus ?? 0);
       });
       new ResizeObserver(() => {
         chart.resize();
       }).observe(container);
     }
-    if (document.activeElement === container) focusSankeyNode(SANKEY_STATE.get(container)?.focus ?? 0);
+    if (document.activeElement === container) focusSankeyNode(ctx.sankeyKeyboard.get(container)?.focus ?? 0);
   }
   must(elements.accountEdition, "#account-edition").textContent = t`Rendiconto ${selected.year}`;
   const sankeyBack = must(elements.sankeyBack, "#sankey-back");

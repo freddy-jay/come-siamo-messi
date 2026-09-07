@@ -46,6 +46,9 @@ export default tseslint.config(
       "@typescript-eslint/only-throw-error": "error",
       // Moduli ES con export con nome, niente barrel, niente cicli.
       "import/no-default-export": "error",
+      // Un ciclo fatto solo di `import type` non esiste a runtime (verbatimModuleSyntax lo toglie)
+      // e la regola lo ignora da sola: context.ts dichiara lo stato per nodo con i tipi di
+      // charts.ts e home.ts, che a loro volta importano il contesto.
       "import/no-cycle": ["error", { maxDepth: Infinity }],
       "import/no-unresolved": ["error", { ignore: ["^/", "^node:"] }],
       "import/extensions": ["error", "always", { ignorePackages: true }],

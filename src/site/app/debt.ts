@@ -416,7 +416,7 @@ function renderDebtInstrumentScene(ctx: AppContext): SceneView {
     ),
     stage: categoryBarStage(items, selected, t`Composizione del debito per strumento`),
     mount: (stage: HTMLElement) => {
-      mountCategoryBars(stage, items, selected.key, key => {
+      mountCategoryBars(ctx, stage, items, selected.key, key => {
         selection["slice"] = key;
         renderDebtExplorer(ctx);
       });
@@ -515,7 +515,7 @@ function renderDebtHolderScene(ctx: AppContext): SceneView {
     ),
     stage: categoryBarStage(items, selected, t`Chi possiede il debito pubblico`),
     mount: (stage: HTMLElement) => {
-      mountCategoryBars(stage, items, selected.key, key => {
+      mountCategoryBars(ctx, stage, items, selected.key, key => {
         selection["slice"] = key;
         renderDebtExplorer(ctx);
       });
@@ -591,7 +591,7 @@ function renderDebtMaturityScene(ctx: AppContext): SceneView {
     ),
     stage: categoryBarStage(items, selected, t`Durata all’emissione del debito`),
     mount: (stage: HTMLElement) => {
-      mountCategoryBars(stage, items, selected.key, key => {
+      mountCategoryBars(ctx, stage, items, selected.key, key => {
         selection["slice"] = key;
         renderDebtExplorer(ctx);
       });

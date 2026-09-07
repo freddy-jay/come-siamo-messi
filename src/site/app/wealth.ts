@@ -538,7 +538,7 @@ function renderWealthCompositionScene(ctx: AppContext): SceneView {
       group ? t`Composizione del patrimonio, in media per famiglia: ${group.label}` : t`Composizione del patrimonio delle famiglie`
     ),
     mount: stage => {
-      mountCategoryBars(stage, items, selected.key, key => {
+      mountCategoryBars(ctx, stage, items, selected.key, key => {
         selection["slice"] = key;
         renderWealthExplorer(ctx);
       });
@@ -620,7 +620,7 @@ function renderWealthDistributionScene(ctx: AppContext): SceneView {
     controls: controlSelect("year", t`Anno`, [...years].reverse(), year),
     stage: categoryBarStage(items, selected, t`Ricchezza netta per fascia di famiglie`),
     mount: stage => {
-      mountCategoryBars(stage, items, selected.key, key => {
+      mountCategoryBars(ctx, stage, items, selected.key, key => {
         selection["slice"] = key;
         renderWealthExplorer(ctx);
       });

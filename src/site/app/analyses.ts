@@ -392,7 +392,7 @@ function renderTaxesExplorer(ctx: AppContext): SceneView {
     ),
     stage: stackedBarStage(items, row.actual.taxRevenue, focus?.key) + categoryPanel,
     mount: stage => {
-      mountStackedBar(stage, items, focus?.key, key => {
+      mountStackedBar(ctx, stage, items, focus?.key, key => {
         selection["focus"] = key;
         renderExplorer(ctx);
       });
@@ -461,7 +461,7 @@ function renderRigidityExplorer(ctx: AppContext): SceneView {
     controls,
     stage: stackedBarStage(items, row.actual.finalSpending, focus.key),
     mount: stage => {
-      mountStackedBar(stage, items, focus.key, key => {
+      mountStackedBar(ctx, stage, items, focus.key, key => {
         selection["focus"] = key;
         renderExplorer(ctx);
       });
@@ -683,7 +683,7 @@ function renderHealthExplorer(ctx: AppContext): SceneView {
     ),
     stage: stackedBarStage(items, region.total, focus.key),
     mount: stage => {
-      mountStackedBar(stage, items, focus.key, key => {
+      mountStackedBar(ctx, stage, items, focus.key, key => {
         selection["focus"] = key;
         renderExplorer(ctx);
       });

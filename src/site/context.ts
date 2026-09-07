@@ -5,6 +5,9 @@
 
 import { must, mustBe } from "./errors.ts";
 import type { AppState, PageElements, PlaygroundController, PlaygroundId, UnitKey, UnitMode } from "./types.ts";
+// Solo tipi: a runtime charts.ts e home.ts importano il contesto, non il contrario.
+import type { CategoryBarsState, StackState, TimeLineState } from "./app/charts.ts";
+import type { SankeyKeyboardState } from "./app/home.ts";
 
 // Quante schede alla volta nel catalogo: e' il valore di partenza di state.visible, che
 // poi pageSize() adegua alla larghezza della finestra.
@@ -30,11 +33,13 @@ export interface AppContext {
   readonly elements: PageElements;
   readonly units: UnitRegistry;
   readonly playgrounds: Map<PlaygroundId, PlaygroundController>;
-  // Stato appeso ai nodi del DOM, non al modulo: il confronto aperto su ogni grafico e il
-  // markup con cui e' stato disegnato ogni palco. Erano proprieta' inventate sui nodi
-  // (container._compare, stage._markup), che nessun tipo copriva.
+  // Stato appeso ai nodi del DOM, non al modulo: il confronto aperto su ogni grafico. Era
+  // una proprieta' inventata sul nodo (container._compare), che nessun tipo copriva.
   readonly chartCompare: WeakMap<HTMLElement, CompareRange>;
-  readonly stageMarkup: WeakMap<HTMLElement, string>;
+  readonly chartTimeLines: WeakMap<HTMLElement, TimeLineState>;
+  readonly chartStacks: WeakMap<HTMLElement, StackState>;
+  readonly chartCategoryBars: WeakMap<HTMLElement, CategoryBarsState>;
+  readonly sankeyKeyboard: WeakMap<HTMLElement, SankeyKeyboardState>;
 }
 
 // Lo stato di partenza, con gli stessi valori che il sito ha sempre avuto al primo
@@ -245,7 +250,10 @@ export function createAppContext(root: Document): AppContext {
     units: { modes: new Map(), renderers: new Map() },
     playgrounds: new Map(),
     chartCompare: new WeakMap(),
-    stageMarkup: new WeakMap()
+    chartTimeLines: new WeakMap(),
+    chartStacks: new WeakMap(),
+    chartCategoryBars: new WeakMap(),
+    sankeyKeyboard: new WeakMap()
   };
 }
 
