@@ -55,7 +55,7 @@
             <p class="eyebrow"><span></span> How much debt there is, in four questions</p>
             <h2>Public debt:<br>how much, what form, whose.</h2>
           </div>
-          <p>The State account only shows how much we pay in interest each year, not how much debt we have in total. Here we use Eurostat data (transmitted by Italy via ISTAT) to answer four questions: how much debt there is, in what form, who holds it, and for how long it was borrowed.</p>
+          <p><b id="debito-intro-answer"></b> The State account only shows how much we pay in interest each year, not how much debt we have in total. Here we use Eurostat data (transmitted by Italy via ISTAT) to answer four questions: how much debt there is, in what form, who holds it, and for how long it was borrowed.</p>
         </div>
 
         <div class="analysis-toolbar">
@@ -78,6 +78,7 @@
             </div>
             <div id="interest-chart" class="analysis-play-chart analysis-echart" role="img" aria-label="Interest spending over time"></div>
             <p class="visually-hidden" id="interest-summary"></p>
+            <p class="analysis-card-source" id="interest-source">Source: BDAP, the State account (central government only, not regions, municipalities and social security bodies).</p>
             <p class="analysis-boundary" id="interest-story"></p>
           </article>
         </div>
@@ -90,18 +91,18 @@
             </div>
             <p>Choose a question: the chart and the numbers below change to answer it.</p>
           </div>
-          <div class="question-deck" id="debt-deck" role="tablist" aria-label="Questions about public debt"></div>
-          <article class="analysis-playground" id="debt-playground" aria-live="polite">
+          <div class="question-deck" id="debt-deck" role="tablist" aria-label="Questions about public debt" aria-busy="true"></div>
+          <article class="analysis-playground" id="debt-playground" aria-live="polite" aria-busy="true">
             <header class="playground-head">
-              <div><p class="analysis-number" id="debt-playground-number"></p><h3 id="debt-playground-title"></h3><p id="debt-playground-lead"></p></div>
+              <div><p class="analysis-number" id="debt-playground-number">Interactive analysis</p><h3 id="debt-playground-title">How much public debt do we have?</h3><p id="debt-playground-lead">How much debt the whole Italian public sector has, in absolute value or as a % of GDP.</p></div>
               <div class="playground-controls" id="debt-playground-controls"></div>
             </header>
-            <div class="playground-stage" id="debt-playground-stage"></div>
+            <div class="playground-stage" id="debt-playground-stage"><p class="playground-loading">Loading the Eurostat debt data…</p></div>
             <div class="playground-readout" id="debt-playground-readout"></div>
             <footer class="playground-foot"><p id="debt-playground-boundary"></p><p id="debt-playground-source"></p></footer>
           </article>
         </div>
-        <p class="next-chapter"><a href="/en/le-mie-tasse">Continue: how much of the tax you pay goes on interest →</a></p>
+        <p class="next-chapter"><a href="#confronto-europeo">First: how we compare with the other EU countries ↓</a></p>
       </section>
 
       <section class="analysis-section" id="confronto-europeo">

@@ -1569,3 +1569,74 @@ i.mix-financial { background: #4f9bb5; }
   #ricchezza .playground-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); justify-content: stretch; }
   #ricchezza .playground-controls label { min-width: 0; max-width: none; }
 }
+
+/* ── Pagina /debito-pubblico ──────────────────────────────────────────────────
+   Solo quello che serve a questa pagina: le componenti condivise (.question-deck,
+   .analysis-echart, .analysis-card-value) restano come sono. */
+
+/* La risposta in cifre apre il paragrafo della sezione: il resto della frase resta grigio,
+   così la prima cosa che si legge è quanto debito c'è. La scrive app.js dai dati. */
+#debito-intro-answer { color: var(--ink); font-weight: 700; }
+#debito-intro-answer:empty { display: none; }
+
+/* Il pannello viene portato in vista dopo ogni domanda scelta: l'intestazione appiccicosa
+   è alta 70px e il mazzo delle quattro domande ne occupa altri ~120, quindi senza margine
+   di scorrimento sparivano insieme e il lettore non vedeva più quale domanda aveva scelto. */
+@media (max-width: 1020px) {
+  /* 70px di intestazione più l'altezza del mazzo: una riga sola sopra i 760px, due sotto. */
+  #debt-playground { scroll-margin-top: 172px; }
+  /* Il collegamento "come stiamo rispetto agli altri paesi UE" salta qui dentro la pagina:
+     senza margine il titolo della sezione finiva sotto l'intestazione appiccicosa. */
+  #confronto-europeo { scroll-margin-top: 78px; }
+}
+@media (max-width: 760px) {
+  #debt-playground { scroll-margin-top: 240px; }
+}
+
+/* Sotto i 760px il mazzo passa a due righe di due schede: a 390px le quattro schede da
+   145px ne mostravano due e mezza, e "Chi lo possiede" e "Con che durata" non esistevano. */
+@media (max-width: 760px) {
+  #debt-deck { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-columns: auto; overflow-x: visible; }
+  #debt-deck .question-card { min-height: 66px; padding: 12px 13px; }
+}
+
+/* Sagome di attesa: finché debt.json non arriva il mazzo è vuoto e il pannello è alto
+   450px senza una parola. Stesse animazioni della scheda pensioni. */
+#debt-deck[aria-busy="true"] {
+  min-height: 76px; border-radius: 14px;
+  background: linear-gradient(100deg, rgba(23,37,30,.05) 30%, rgba(23,37,30,.09) 50%, rgba(23,37,30,.05) 70%);
+  background-size: 300% 100%;
+  animation: skeleton-sweep 1.5s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  #debt-deck[aria-busy="true"] { animation: none; }
+}
+.playground-loading { margin: 0; padding: 34px; color: var(--muted); font-size: .82rem; }
+
+/* Il grafico della scheda porta anche .analysis-play-chart, che ridichiara
+   touch-action: manipulation e annullava il pan-y di .analysis-echart: era l'unico
+   grafico della pagina senza il trascinamento per confrontare due anni. */
+#interest-chart.analysis-play-chart { touch-action: pan-y; }
+
+/* La fonte accanto al grafico, dentro al cartoncino scuro: var(--muted) qui non si legge. */
+#interest-source { color: rgba(255,255,255,.68); }
+#interest-source a { color: var(--lime); font-weight: 800; }
+
+/* "In rosso di 82,2 mld €" è una frase, non una cifra: col corpo da numerone andrebbe su
+   tre righe e sembrerebbe più importante del titolo della scheda. */
+#interest-value b.wordy { font-family: var(--font-sans); font-size: clamp(1.05rem, 2vw, 1.5rem); font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
+
+/* A 1280px la scheda occupa tutti i 1216px della colonna: i due numeri chiave finivano a
+   690px l'uno dall'altro e la frase di chiusura correva su righe da ~240 caratteri.
+   Vanno letti insieme (con e senza interessi), quindi stanno accostati appena c'è spazio
+   per due colonne vere; a 390px restano quelle condivise, che il telefono stringe da sé. */
+@media (min-width: 761px) {
+  #interest-value { grid-template-columns: repeat(2, minmax(0, max-content)); gap: 12px 56px; }
+  /* La fascia chiara resta larga quanto la scheda (un max-width la troncherebbe a metà
+     cartoncino): a fermarsi è solo il testo. */
+  #interest-story { padding-right: max(34px, calc(100% - 74ch)); }
+}
+
+/* Il riquadro di confine della scheda "Con quale durata" è lungo: due paragrafi invece di
+   nove righe di seguito. Il testo arriva da textContent, quindi lo stacco è un a capo. */
+#debt-playground-boundary { white-space: pre-line; }
