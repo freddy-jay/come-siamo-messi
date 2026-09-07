@@ -2493,7 +2493,6 @@ function mountCategoryBars(stage, items, selectedKey, onSelectKey) {
   if (!window.echarts || !container) return;
   const chart = window.echarts.getInstanceByDom(container) ?? window.echarts.init(container, null, { renderer: "svg" });
   const total = items.reduce((sum, item) => sum + item.value, 0) || 1;
-  const longest = Math.max(...items.map(item => item.value), 1);
   // Su contenitori stretti "1063,2 mld € · 34,3%" non sta né dentro né fuori dalla barra:
   // resta solo la percentuale, l'importo completo è nel riquadro di spiegazione e nei numeri sotto.
   const narrow = container.clientWidth > 0 && container.clientWidth < 520;
@@ -2515,9 +2514,12 @@ function mountCategoryBars(stage, items, selectedKey, onSelectKey) {
       showBackground: true,
       backgroundStyle: { color: "rgba(23,37,30,.06)", borderRadius: 999 },
       data: items.map(item => {
-        // Sulle barre lunghe l'etichetta sta dentro (bianca), sulle corte fuori a destra:
-        // così su mobile il valore non finisce mai tagliato dal bordo.
-        const inside = item.value / longest > 0.55;
+        // L'etichetta sta fuori a destra, tranne sulle barre che occupano quasi tutta la
+        // traccia, dove fuori non ci starebbe. Il confronto e' sul totale, cioe' sul fondo
+        // scala dell'asse: misurandolo sulla barra piu' lunga, una barra al 20% del totale
+        // finiva "dentro" pur essendo lunga pochi pixel, e a 390px l'importo si sovrapponeva
+        // al nome della voce (")0,0%" su "Banche italiane").
+        const inside = item.value / total > 0.72;
         return {
           value: item.value,
           itemStyle: { color: item.key === selectedKey ? "#b64b3e" : "#164f36", borderRadius: 999 },
