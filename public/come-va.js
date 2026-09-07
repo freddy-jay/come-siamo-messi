@@ -4,21 +4,22 @@
 // stessa di analyses.json. Regola della pagina: i livelli sono della fonte; l'attribuzione di un
 // periodo a un governo e ogni variazione "durante il governo X" sono calcoli dichiarati del portale.
 
-// Colori dei confronti fra paesi (azzurro dell'Italia, tinte fisse per paese, grigio degli
-// aggregati) e regola di assegnazione: stanno in europe-model.js, condivisi con /europa, cosi'
-// la Germania e' viola su tutte le pagine. La ricerca della query (?v=) viene passata al modulo.
-const { AGGREGATES, ITALY_COLOR, AGGREGATE_COLOR, COUNTRY_PALETTE, assignCountryColors } = await import(`./europe-model.js${new URL(import.meta.url).search}`);
+// La regola di assegnazione delle tinte ai paesi sta in europe-model.js, condivisa con /europa,
+// cosi' la Germania e' viola su tutte le pagine. La ricerca della query (?v=) viene passata al
+// modulo. I colori stanno in theme.js, che li legge dal blocco :root di styles.css: theme.js ha
+// bisogno del DOM, e questo file viene importato anche in Node (i test prendono da qui le
+// funzioni pure sui governi), quindi si carica solo nel browser. Stesso guardiano di
+// measureContext qui sotto.
+const { AGGREGATES, assignCountryColors } = await import(`./europe-model.js${new URL(import.meta.url).search}`);
+const { THEME } = typeof document === "undefined" ? { THEME: null } : await import(`./theme.js${new URL(import.meta.url).search}`);
 
 const escape = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
-// green e' il colore del sito: su /lavoro, dove altri paesi non ci sono, resta il colore degli
-// occupati. Dove ci sono altri paesi l'Italia usa ITALY_COLOR.
-// pointer e' il grigio del cursore verticale del tooltip: prima era C.red, cioe' il rosso dei
-// disoccupati su /lavoro e il rosso di "evidenza" del resto del sito. Un cursore del colore di
-// una serie si scambia per la serie stessa.
-const C = { green: "#164f36", red: "#b64b3e", blue: "#3f6fb5", eu: AGGREGATE_COLOR, axis: "#77847c", axisLine: "#cbd4ca", grid: "rgba(23,37,30,.09)", ink: "#17251e", dark: "#0b3524", pointer: "rgba(23,37,30,.5)" };
-// I quattro colori dei paesi arrivano da europe-model.js: la palette locale che stava qui
-// duplicava le tinte e dava alla Germania un colore su /crescita e un altro su /europa.
-const COUNTRY_SLOTS = COUNTRY_PALETTE.length;
+// Le tinte brevi del grafico, prese da THEME. Si costruiscono dentro mountComeVa e non qui,
+// perche' THEME e' nullo in Node, dove il file viene importato solo per le funzioni pure.
+// pointer e' il grigio del cursore verticale del tooltip: prima era il rosso dei disoccupati su
+// /lavoro, cioe' il rosso di "evidenza" del resto del sito. Un cursore del colore di una serie
+// si scambia per la serie stessa.
+const chartColors = () => ({ eu: THEME.aggregateGrey, axis: THEME.axisText, axisLine: THEME.hairline, grid: THEME.grid, ink: THEME.ink, dark: THEME.greenDark, pointer: THEME.pointer });
 const DAY = 864e5;
 const date = text => Date.parse(`${text}T00:00:00Z`);
 // La larghezza vera del nome di un governo: serve per sapere se ci sta disteso nella fascia
@@ -66,6 +67,9 @@ const nearest = (periods, time) => periods.reduce((best, period, index) => Math.
 const lastIndex = (values, end) => { let index = end; while (index >= 0 && values[index] == null) index -= 1; return index; };
 
 export function mountComeVa(root, snapshot, { t, locale }) {
+  const C = chartColors();
+  // Finite le tinte, il selettore blocca l'aggiunta di un altro paese.
+  const COUNTRY_SLOTS = THEME.countryPalette.length;
   const page = root.dataset.comeVa;
   const governments = snapshot.governments;
   const current = governments.at(-1);
@@ -99,12 +103,12 @@ export function mountComeVa(root, snapshot, { t, locale }) {
     const start = Math.max(date(government.start), xmin), end = Math.min(government.end ? date(government.end) : xmax, xmax);
     if (end <= start) return [];
     const selected = government.id === highlight;
-    const fill = selected ? "rgba(201,240,106,.5)" : index % 2 ? "rgba(22,79,54,.065)" : "rgba(22,79,54,0)";
+    const fill = selected ? THEME.bandSelected : index % 2 ? THEME.bandAlt : "transparent";
     return [[{ name: government.name, xAxis: start, itemStyle: { color: fill }, label: { show: false, fontWeight: selected ? 800 : 700, color: selected ? C.dark : C.eu } }, { xAxis: end }]];
   });
   const boundaryLines = (xmin, xmax) => governments.filter(government => date(government.start) > xmin && date(government.start) < xmax).map(government => ({ xAxis: date(government.start) }));
-  const markLine = (xmin, xmax) => ({ silent: true, symbol: "none", label: { show: false }, lineStyle: { color: "rgba(23,37,30,.16)", width: 1, type: "solid" }, data: boundaryLines(xmin, xmax) });
-  const markArea = (xmin, xmax, highlight) => ({ silent: true, label: { show: false, position: "insideTop", fontSize: 11, fontFamily: "Arial, Helvetica, sans-serif", distance: 6, overflow: "none", textBorderColor: "rgba(238,243,235,.9)", textBorderWidth: 3 }, data: bandData(xmin, xmax, highlight) });
+  const markLine = (xmin, xmax) => ({ silent: true, symbol: "none", label: { show: false }, lineStyle: { color: THEME.bandBoundary, width: 1, type: "solid" }, data: boundaryLines(xmin, xmax) });
+  const markArea = (xmin, xmax, highlight) => ({ silent: true, label: { show: false, position: "insideTop", fontSize: 11, fontFamily: "Arial, Helvetica, sans-serif", distance: 6, overflow: "none", textBorderColor: THEME.bandHalo, textBorderWidth: 3 }, data: bandData(xmin, xmax, highlight) });
   // L'altezza dell'area di disegno: ECharts non la espone, si trova chiedendo quali punti
   // verticali di quella colonna cadono dentro la griglia.
   const plotBand = (chart, gridIndex, x) => {
@@ -146,7 +150,7 @@ export function mountComeVa(root, snapshot, { t, locale }) {
         style: {
           text: item.name, fill: item.selected ? C.dark : C.eu, align: "center", verticalAlign: "middle",
           font: `${item.selected ? 800 : 700} ${BAND_FONT}`,
-          stroke: "rgba(238,243,235,.9)", lineWidth: 3
+          stroke: THEME.bandHalo, lineWidth: 3
         }
       })) } : {})
     });
@@ -159,7 +163,7 @@ export function mountComeVa(root, snapshot, { t, locale }) {
     xAxis: { type: "time", ...(splitNumber ? { splitNumber } : {}), axisLine: { lineStyle: { color: C.axisLine } }, axisTick: { show: false }, axisLabel: { color: C.axis, fontSize: 11, formatter: value => String(new Date(value).getUTCFullYear()), hideOverlap: true }, splitLine: { show: false } },
     yAxis: { type: "value", scale: true, boundaryGap: ["4%", topGap], axisLabel: { color: C.axis, fontSize: 11 }, splitLine: { lineStyle: { color: C.grid } } }
   });
-  const tooltipBase = { trigger: "axis", triggerOn: "mousemove|click", axisPointer: { type: "line", lineStyle: { color: C.pointer, width: 1 } }, backgroundColor: C.dark, borderWidth: 0, textStyle: { color: "#fff", fontSize: 12 }, confine: true };
+  const tooltipBase = { trigger: "axis", triggerOn: "mousemove|click", axisPointer: { type: "line", lineStyle: { color: C.pointer, width: 1 } }, backgroundColor: C.dark, borderWidth: 0, textStyle: { color: THEME.white, fontSize: 12 }, confine: true };
   // Con piu' pannelli il pixel toccato va convertito con l'asse del pannello che lo contiene:
   // i tre riquadri non hanno lo stesso margine sinistro e convertire sempre con il primo
   // sposta il confine di qualche pixel, accendendo il governo accanto a quello toccato.
@@ -196,9 +200,9 @@ export function mountComeVa(root, snapshot, { t, locale }) {
     // Qui non ci sono altri paesi: occupati, disoccupati e inattivi sono tre misure dello stesso
     // paese, quindi restano i colori del sito (verde, rosso, blu del portale). L'azzurro
     // dell'Italia serve solo dove l'Italia va distinta da altri paesi, cioe' su /crescita e
-    // /pressione-fiscale: qui non distinguerebbe niente. Il blu C.blue e' il blu del sito per gli
+    // /pressione-fiscale: qui non distinguerebbe niente. Il blu degli inattivi e' il blu del sito,
     // inattivi, non il colore di un paese.
-    const MEASURES = [["employed", t`Occupati`, C.green], ["unemployed", t`Disoccupati`, C.red], ["inactive", t`Inattivi`, C.blue]];
+    const MEASURES = [["employed", t`Occupati`, THEME.employed], ["unemployed", t`Disoccupati`, THEME.unemployed], ["inactive", t`Inattivi`, THEME.inactive]];
     let view = "levels", highlight = current.id;
     root.innerHTML = `<article class="analysis-card come-va-card" aria-labelledby="come-va-title">
       <p class="analysis-number">${t`Lavoro · dal 2009, ogni trimestre`}</p>
@@ -284,7 +288,7 @@ export function mountComeVa(root, snapshot, { t, locale }) {
           });
         }
         series[0].markArea = markArea(xmin, xmax, highlight);
-        series[0].markLine = { ...markLine(xmin, xmax), data: [...boundaryLines(xmin, xmax), { yAxis: 0, lineStyle: { color: "rgba(23,37,30,.45)" } }] };
+        series[0].markLine = { ...markLine(xmin, xmax), data: [...boundaryLines(xmin, xmax), { yAxis: 0, lineStyle: { color: THEME.zeroLine } }] };
         chart.setOption({
           animation: false, grid: { left: 8, right: 16, top: 30, bottom: 6, containLabel: true },
           tooltip: { ...tooltipBase, formatter: tooltip },
@@ -367,14 +371,14 @@ export function mountComeVa(root, snapshot, { t, locale }) {
     // Le linee spente restano nella legenda: nasconderle e’ reversibile, toglierle no.
     const hidden = new Set();
     const visible = () => geos.filter(geo => !hidden.has(geo));
-    // Le tinte dei paesi e la regola di assegnazione stanno in europe-model.js, le stesse che usa
+    // Le tinte dei paesi stanno in theme.js e la regola di assegnazione in europe-model.js, le stesse che usa
     // /europa: la Francia e' mattone e la Spagna ocra su tutte e tre le pagine, cosi' chi passa da
     // /europa a /crescita non deve rileggere la legenda.
     let colors = new Map();
-    // Qui l'Italia va distinta da altri paesi: prende l'azzurro ITALY_COLOR (Blu Italia del design
+    // Qui l'Italia va distinta da altri paesi: prende l'azzurro THEME.italyBlue (Blu Italia del design
     // system della PA), non il verde del sito. Gli aggregati (UE-27, area euro) stanno sul grigio
     // neutro e si distinguono dal tratto: non sono paesi. Il ripiego e' il grigio, come su /europa.
-    const colorOf = geo => geo === "IT" ? ITALY_COLOR : AGGREGATES.includes(geo) ? AGGREGATE_COLOR : colors.get(geo) ?? AGGREGATE_COLOR;
+    const colorOf = geo => geo === "IT" ? THEME.italyBlue : AGGREGATES.includes(geo) ? THEME.aggregateGrey : colors.get(geo) ?? THEME.aggregateGrey;
     const countries = snapshot.geographies.filter(geo => !AGGREGATES.includes(geo)).sort((a, b) => geoLabel(a).localeCompare(geoLabel(b), locale));
     root.innerHTML = `<article class="analysis-card come-va-card" aria-labelledby="come-va-title">
       <p class="analysis-number">${number}</p>
@@ -402,7 +406,7 @@ export function mountComeVa(root, snapshot, { t, locale }) {
       return html;
     };
     const render = () => {
-      colors = assignCountryColors(geos, colors);
+      colors = assignCountryColors(geos, colors, THEME.countryPalette, THEME.countryColors);
       legend.innerHTML = geos.map(geo => {
         const on = !hidden.has(geo);
         return `<button type="button" data-toggle-geo="${geo}" aria-pressed="${on}" aria-label="${escape(on ? t`Nascondi ${geoLabel(geo)} dal grafico` : t`Mostra ${geoLabel(geo)} nel grafico`)}" style="--chip:${colorOf(geo)}"><i aria-hidden="true"></i>${escape(geoLabel(geo))}</button>`;
@@ -434,7 +438,7 @@ export function mountComeVa(root, snapshot, { t, locale }) {
           // leggibili sotto l'azzurro invece di sparirci dentro. I marcatori (solo sulle serie
           // annuali) sono 6 contro 4, piu' piccoli dei 7 e 5 di /europa perche' qui i punti sono
           // trenta anni invece di venticinque e a 390 px si toccherebbero.
-          series: [{ id: "_bands", type: "line", data: [], silent: true, markArea: markArea(xmin, xmax, highlight), markLine: baseline ? { ...marks, data: [...marks.data, { yAxis: baseline.value, lineStyle: { color: "rgba(23,37,30,.4)" }, label: { show: wide, position: "insideEndTop", distance: 4, formatter: baseline.label, color: C.eu, fontSize: 11, fontWeight: 700 } }] } : marks }, ...visible().map(geo => ({
+          series: [{ id: "_bands", type: "line", data: [], silent: true, markArea: markArea(xmin, xmax, highlight), markLine: baseline ? { ...marks, data: [...marks.data, { yAxis: baseline.value, lineStyle: { color: THEME.baseline }, label: { show: wide, position: "insideEndTop", distance: 4, formatter: baseline.label, color: C.eu, fontSize: 11, fontWeight: 700 } }] } : marks }, ...visible().map(geo => ({
             id: geo, name: geoLabel(geo), type: "line", z: geo === "IT" ? 6 : 3, showSymbol: annual, symbol: "circle", symbolSize: geo === "IT" ? 6 : 4, connectNulls: false, emphasis: { disabled: true },
             data: periods.map((period, index) => [period.mid, series[geo][index]]),
             lineStyle: { color: colorOf(geo), width: geo === "IT" ? 4 : 1.75, type: geo === "EA21" ? "dotted" : AGGREGATES.includes(geo) ? "dashed" : "solid" }, itemStyle: { color: colorOf(geo) }

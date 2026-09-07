@@ -57,5 +57,6 @@
   "robots.txt",
   "sitemap.xml",
   "styles.css",
+  "theme.js",
   "vendor/echarts.min.js"
 ]

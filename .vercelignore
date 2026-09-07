@@ -58,6 +58,7 @@
 !/public/robots.txt
 !/public/sitemap.xml
 !/public/styles.css
+!/public/theme.js
 !/public/vendor/echarts.min.js
 !/public/regioni.html
 !/public/en/regioni.html

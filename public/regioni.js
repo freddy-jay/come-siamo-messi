@@ -8,7 +8,10 @@ const escape = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&": 
 
 // SURFACE è il fondo della scheda: serve da alone dietro le etichette scritte sopra
 // una linea o una barra, altrimenti il tratto del grafico taglia le cifre.
-const GREEN = "#164f36", RED = "#b64b3e", TEAL = "#5d999f", INK = "#17251e", AXIS = "#77847c", GRID = "rgba(23,37,30,.09)", DARK = "#0b3524", SURFACE = "#fffef9";
+// I colori arrivano tutti da theme.js, che li legge una volta sola dal blocco :root di
+// styles.css: qui restano solo i nomi brevi con cui li usa il grafico.
+const { THEME } = await import(`./theme.js${new URL(import.meta.url).search}`);
+const GREEN = THEME.green, RED = THEME.italyRed, TEAL = THEME.teal, INK = THEME.ink, AXIS = THEME.axisText, GRID = THEME.grid, DARK = THEME.greenDark, SURFACE = THEME.card;
 
 // Residuo fiscale in milioni di euro: entrate meno spese dello stesso anno.
 // Calcolo del portale, non un dato della fonte.
@@ -130,7 +133,7 @@ export function mountRegionsExplorer(root, { accounts, stateSpending = null, inf
   };
 
   const baseGrid = tall => ({ left: compact() ? 122 : 176, right: compact() ? 50 : 62, top: tall ? 8 : 30, bottom: 30 });
-  const tooltipStyle = { backgroundColor: DARK, borderWidth: 0, textStyle: { color: "#ffffff", fontSize: 12 }, confine: true };
+  const tooltipStyle = { backgroundColor: DARK, borderWidth: 0, textStyle: { color: THEME.white, fontSize: 12 }, confine: true };
 
   // L'attacco della pagina è un fatto, non una definizione: appena i dati arrivano
   // sostituiamo il testo di riserva con la risposta per l'anno scelto, come su Europa.
@@ -182,7 +185,7 @@ export function mountRegionsExplorer(root, { accounts, stateSpending = null, inf
         type: "bar", yAxisIndex: 0, barWidth: compact() ? 18 : 22, cursor: "pointer",
         // Tredici barre su ventuno sono larghe fra 1 e 3 pixel: la traccia di fondo dà a
         // ogni riga un corpo visibile e il clic sulla riga (non solo sulla barra) apre la regione.
-        showBackground: true, backgroundStyle: { color: "rgba(23,37,30,.05)" },
+        showBackground: true, backgroundStyle: { color: THEME.trackFill },
         data: ascending.map(row => ({ value: Number(billions(row.residual).toFixed(2)), itemStyle: { color: row.residual >= 0 ? GREEN : RED, borderRadius: row.residual >= 0 ? [0, 4, 4, 0] : [4, 0, 0, 4] } })),
         // Lo zero e’ una linea di struttura, non un dato incerto: senza type ECharts la disegna
         // tratteggiata, e il tratteggio nel sito significa gia’ altro.
@@ -255,8 +258,8 @@ export function mountRegionsExplorer(root, { accounts, stateSpending = null, inf
           lineStyle: { color: INK, width: 2 }, itemStyle: { color: INK }, emphasis: { focus: "none" },
           markPoint: { data: [{ coord: [index, residuals[index]], symbol: "circle", symbolSize: 12, itemStyle: { color: INK, borderColor: SURFACE, borderWidth: 2 }, label: activeLabel(residuals, compact() ? number(residuals[index], 1, true) : `${number(residuals[index], 1, true)} ${t`mld`}`) }] },
           markLine: zeroLine },
-        { type: "line", data: residuals.map(value => Math.max(value, 0)), silent: true, symbol: "none", z: 1, lineStyle: { opacity: 0 }, areaStyle: { color: "rgba(22,79,54,.18)", origin: 0 } },
-        { type: "line", data: residuals.map(value => Math.min(value, 0)), silent: true, symbol: "none", z: 1, lineStyle: { opacity: 0 }, areaStyle: { color: "rgba(182,75,62,.18)", origin: 0 } }
+        { type: "line", data: residuals.map(value => Math.max(value, 0)), silent: true, symbol: "none", z: 1, lineStyle: { opacity: 0 }, areaStyle: { color: THEME.greenFill, origin: 0 } },
+        { type: "line", data: residuals.map(value => Math.min(value, 0)), silent: true, symbol: "none", z: 1, lineStyle: { opacity: 0 }, areaStyle: { color: THEME.redFill, origin: 0 } }
       ];
     chart?.resize();
     chart?.setOption({
@@ -269,7 +272,7 @@ export function mountRegionsExplorer(root, { accounts, stateSpending = null, inf
       tooltip: { ...tooltipStyle, trigger: "axis", axisPointer: { type: "line", lineStyle: { color: INK, width: 1 } }, formatter: params => { const k = params[0].dataIndex; return `<b>${escape(region.name)}</b> · ${years[k]}<br>${escape(t`Entrate`)} ${escape(number(revenue[k]))} ${escape(t`mld €`)} · ${escape(t`Spese`)} ${escape(number(spending[k]))} ${escape(t`mld €`)}<br>${escape(t`Residuo`)} ${escape(number(residuals[k], 1, true))} ${escape(t`mld €`)}`; } },
       // L'ultimo anno è l'informazione più cercata di una serie storica ed era l'unica che
       // l'asse non diceva: la tacca finale resta sempre, la penultima salta se è troppo vicina.
-      xAxis: { type: "category", data: years, boundaryGap: false, axisLabel: { color: AXIS, fontSize: 11, interval: index => { const step = compact() ? 6 : 3; return index === last || (index % step === 0 && last - index >= step / 2); } }, axisLine: { lineStyle: { color: "#cbd4ca" } }, axisTick: { show: false } },
+      xAxis: { type: "category", data: years, boundaryGap: false, axisLabel: { color: AXIS, fontSize: 11, interval: index => { const step = compact() ? 6 : 3; return index === last || (index % step === 0 && last - index >= step / 2); } }, axisLine: { lineStyle: { color: THEME.hairline } }, axisTick: { show: false } },
       yAxis: { type: "value", scale: flows, name: t`mld €`, nameLocation: "end", nameGap: 8, nameTextStyle: { color: AXIS, fontSize: 10, align: "left" }, axisLabel: { color: AXIS, fontSize: 11, formatter: value => number(value, 0) }, splitLine: { lineStyle: { color: GRID } }, axisLine: { show: false } },
       series
     }, true);
@@ -329,7 +332,7 @@ export function mountRegionsExplorer(root, { accounts, stateSpending = null, inf
       ],
       series: [{
         type: "bar", yAxisIndex: 0, barWidth: compact() ? 18 : 22, data: ascending.map(row => Number(row.value.toFixed(2))), itemStyle: { color: GREEN, borderRadius: [0, 4, 4, 0] },
-        showBackground: true, backgroundStyle: { color: "rgba(23,37,30,.05)" },
+        showBackground: true, backgroundStyle: { color: THEME.trackFill },
         // Il tratteggio qui e’ voluto e dichiarato: e’ un riferimento (il valore Italia), non una
         // linea di struttura. Grigio e non rosso: nella domanda 1 il rosso è il segno del dato
         // ("riceve più di quanto versa") e riusarlo qui fa leggere l'Italia come una soglia negativa.
