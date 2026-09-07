@@ -189,7 +189,9 @@ export function mountEuropeComparison(root, snapshot, { t, locale }) {
     // Il valore porta già il simbolo (% o €): qui serve solo la coda che dice di che cosa è quota,
     // altrimenti l'annuncio dice "4,0% % del PIL".
     const unitSaid = { gdp: t`del PIL`, spending: t`della spesa pubblica totale`, perCapita: t`per abitante` }[state.unit];
-    if (speak) el("[data-announcement]").textContent = `${t`${metricNames[state.metric]}, Italia ${state.year}: ${format(italy.value)} ${unitSaid}, ${rankSaid}.`} ${el("[data-announcement]").textContent}`.trim();
+    // Il valore va detto a chi non vede, non riscritto sopra la tessera che lo dice già: la frase
+    // sta nella regione live come testo nascosto, gli avvisi su anno e misura restano visibili.
+    if (speak) el("[data-announcement]").innerHTML = `<span class="visually-hidden">${escape(t`${metricNames[state.metric]}, Italia ${state.year}: ${format(italy.value)} ${unitSaid}, ${rankSaid}.`)}</span>${escape(el("[data-announcement]").textContent)}`;
     renderLead(italy, italyRank, ranks, aggregate);
     el("[data-benchmark]").textContent = t`Riferimento UE-27: ${format(aggregate.value)}, Italia inclusa.`;
     el("[data-missing]").textContent = ranks.missing.length ? t`Dati non disponibili` + ": " + ranks.missing.map(label).join(", ") : "";
@@ -275,7 +277,6 @@ export function mountEuropeComparison(root, snapshot, { t, locale }) {
         n: { width: 84, align: "left", overflow: "truncate", color: "#17251e" }, b: { width: 84, align: "left", fontWeight: 800, overflow: "truncate", color: "#17251e" }
       } }, axisTick: { show: false }, axisLine: { show: false } },
       series: [{ type: "bar", data: visibleRows.map(row => ({ value: row.value, itemStyle: { color: row.geo === "IT" ? ITALY_COLOR : "#7d8f86" } })), barMaxWidth: 22,
-        label: { show: true, position: "right", backgroundColor: "#fffef9", padding: [1, 3], borderRadius: 3, color: "#17251e", fontSize: 12, formatter: p => format(p.value) + (visibleRows[p.dataIndex].flag ? ` [${visibleRows[p.dataIndex].flag}]` : "") },
         // Il riferimento UE-27 e' un aggregato, non un paese: grigio tratteggiato come le sue
         // linee nella serie storica. Azzurro resta solo l'Italia. Passa sopra le barre (prima
         // stava sotto con z: 0 e si vedeva solo negli spazi fra una riga e l'altra), su un alone
@@ -286,6 +287,14 @@ export function mountEuropeComparison(root, snapshot, { t, locale }) {
           { xAxis: aggregate.value, lineStyle: { color: AGGREGATE_COLOR, type: "dashed", width: 2 },
             label: { show: true, position: "start", formatter: t`UE-27`, color: "#17251e", fontSize: 11, backgroundColor: "#fffef9", padding: [1, 3], borderRadius: 3 } }
         ] }
+      },
+      // Le etichette dei valori stanno in una serie gemella trasparente e sovrapposta (barGap
+      // -100%), disegnata sopra la linea di riferimento: dentro una sola serie ECharts non puo'
+      // mettere le barre sotto la linea e le etichette sopra, e quando l'Italia sta poco sotto il
+      // riferimento (istruzione, sanita', difesa) il tratteggio passava proprio sul suo numero.
+      // La serie e' silent, quindi il tooltip resta quello delle barre.
+      { type: "bar", silent: true, z: 7, barGap: "-100%", barMaxWidth: 22, itemStyle: { color: "transparent" }, data: visibleRows.map(row => row.value),
+        label: { show: true, position: "right", backgroundColor: "#fffef9", padding: [1, 3], borderRadius: 3, color: "#17251e", fontSize: 12, formatter: p => format(p.value) + (visibleRows[p.dataIndex].flag ? ` [${visibleRows[p.dataIndex].flag}]` : "") }
       }]
     }, true);
     const shownFlags = [];

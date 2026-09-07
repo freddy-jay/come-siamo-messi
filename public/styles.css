@@ -1055,7 +1055,12 @@ dialog h3 { margin-top: 30px; font-family: var(--font-display); }
    tabella e' piu' larga del pannello), altrimenti a meta' scorrimento non si sa piu' che riga si
    sta leggendo. L'angolo in alto a sinistra deve stare sopra entrambe le direzioni. */
 .europe-history-table th[scope="row"] { position: sticky; left: 0; background: var(--card); }
-.europe-history-table thead th:first-child { z-index: 2; }
+/* L'angolo in alto a sinistra ("Anno") deve restare fermo in tutte e due le direzioni, altrimenti
+   scorrendo di lato sopra la colonna degli anni compare il nome di un paese. */
+.europe-history-table thead th:first-child { left: 0; z-index: 2; }
+/* L'annuncio per i lettori di schermo può essere solo testo nascosto: senza questo margine ridotto
+   il paragrafo vuoto lascerebbe uno stacco sopra il riquadro della risposta. */
+.europe-announcement { margin: 4px 0 0; }
 /* Il pallino colorato nell'intestazione ripete il colore della linea: dal grafico alla tabella il
    paese si ritrova con lo stesso segnale. Il testo resta nel colore del testo. */
 .europe-history-table thead i { display: inline-block; width: 9px; height: 9px; margin-right: 5px; border-radius: 50%; background: var(--chip, currentColor); }
