@@ -9,7 +9,13 @@ const DEFAULT_OUTPUT = resolve(ROOT, "public/data/analyses.json");
 const DATA_HOST = /(^|\.)rgs\.mef\.gov\.it$/i;
 const decoder = new TextDecoder("windows-1252");
 
-const GOVERNMENTS = [
+// Cronologia ufficiale dei governi (Presidenza del Consiglio): la stessa lista e le stesse
+// fonti sono riusate da sync-come-va.mjs, così le fasce dei governi coincidono ovunque.
+export const GOVERNMENT_SOURCES = [
+  "https://presidenza.governo.it/AmministrazioneTrasparente/Organizzazione/CessatiIncarico/index.html",
+  "https://presidenza.governo.it/AmministrazioneTrasparente/Organizzazione/OrganiIndirizzoPolitico/index.html"
+];
+export const GOVERNMENTS = [
   { id: "berlusconi-ii", name: "Berlusconi II", start: "2001-06-11", end: "2005-04-23" },
   { id: "berlusconi-iii", name: "Berlusconi III", start: "2005-04-23", end: "2006-05-17" },
   { id: "prodi-ii", name: "Prodi II", start: "2006-05-17", end: "2008-05-08" },
@@ -579,10 +585,7 @@ export async function syncAnalyses({ catalogPath = DEFAULT_CATALOG, output = DEF
       name: "BDAP Open Data · Ragioneria Generale dello Stato",
       retrievedAt: new Date().toISOString(),
       datasets: deduplicateSources(sources),
-      governments: [
-        "https://presidenza.governo.it/AmministrazioneTrasparente/Organizzazione/CessatiIncarico/index.html",
-        "https://presidenza.governo.it/AmministrazioneTrasparente/Organizzazione/OrganiIndirizzoPolitico/index.html"
-      ]
+      governments: GOVERNMENT_SOURCES
     },
     budgetExecution: budgetCollection.map(item => ({ year: item.year, ...item.spending })),
     revenueCollection: budgetCollection.map(item => ({ year: item.year, ...item.collection })),
