@@ -4,9 +4,15 @@
 // stessa di analyses.json. Regola della pagina: i livelli sono della fonte; l'attribuzione di un
 // periodo a un governo e ogni variazione "durante il governo X" sono calcoli dichiarati del portale.
 
+// Colori dei confronti fra paesi (azzurro dell'Italia, tinte fisse per paese, grigio degli
+// aggregati) e regola di assegnazione: stanno in europe-model.js, condivisi con /europa, cosi'
+// la Germania e' viola su tutte le pagine. La ricerca della query (?v=) viene passata al modulo.
+const { AGGREGATES, ITALY_COLOR, AGGREGATE_COLOR, COUNTRY_PALETTE, assignCountryColors } = await import(`./europe-model.js${new URL(import.meta.url).search}`);
+
 const escape = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
-const C = { green: "#164f36", red: "#b64b3e", blue: "#3f6fb5", eu: "#5f6c65", axis: "#77847c", axisLine: "#cbd4ca", grid: "rgba(23,37,30,.09)", ink: "#17251e", dark: "#0b3524" };
-const AGGREGATES = ["EU27_2020", "EA21"];
+// green e' il colore del sito: su /lavoro, dove altri paesi non ci sono, resta il colore degli
+// occupati. Dove ci sono altri paesi l'Italia usa ITALY_COLOR.
+const C = { green: "#164f36", red: "#b64b3e", blue: "#3f6fb5", eu: AGGREGATE_COLOR, axis: "#77847c", axisLine: "#cbd4ca", grid: "rgba(23,37,30,.09)", ink: "#17251e", dark: "#0b3524" };
 const DAY = 864e5;
 const date = text => Date.parse(`${text}T00:00:00Z`);
 // La larghezza vera del nome di un governo: serve per sapere se ci sta disteso nella fascia

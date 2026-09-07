@@ -1,5 +1,5 @@
 // Il modello puro sta in europe-model.js; la versione (?v=) è quella con cui è stato caricato questo file.
-const { COUNTRIES, AGGREGATES, FUNCTIONS, observation, availableYears, historyYears, ranking, featuredCountries } = await import(`./europe-model.js${new URL(import.meta.url).search}`);
+const { COUNTRIES, AGGREGATES, FUNCTIONS, observation, availableYears, historyYears, ranking, featuredCountries, ITALY_COLOR, AGGREGATE_COLOR, COUNTRY_PALETTE, assignCountryColors } = await import(`./europe-model.js${new URL(import.meta.url).search}`);
 
 const escape = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
 
@@ -13,22 +13,12 @@ export function mountEuropeComparison(root, snapshot, { t, locale }) {
     GF04: t`Affari economici`, GF05: t`Protezione dell’ambiente`, GF06: t`Abitazioni e servizi collettivi`, GF07: t`Sanità`,
     GF08: t`Cultura, ricreazione e religione`, GF09: t`Istruzione`, GF10: t`Protezione sociale`
   };
-  // Cinque tinte, verificate separabili fra loro e dal verde Italia anche in simulazione di
-  // daltonismo (deuteranopia). Il rosso #b64b3e resta fuori: nel sito e’ il rosso della bandiera,
-  // non il colore di un paese qualsiasi. Finite le tinte non si ricomincia da capo, altrimenti
-  // due paesi diversi avrebbero la stessa linea: le caselle in eccesso si disattivano.
-  const historyColors = new Map();
-  const historyPalette = ["#1f4fa8", "#d35400", "#a83f8c", "#8a6d00", "#6b4a2a"];
-  const assignHistoryColors = list => {
-    for (const geo of [...historyColors.keys()]) if (!list.includes(geo)) historyColors.delete(geo);
-    for (const geo of list) {
-      if (geo === "IT" || AGGREGATES.includes(geo) || historyColors.has(geo)) continue;
-      const used = new Set(historyColors.values());
-      const free = historyPalette.find(color => !used.has(color));
-      if (free) historyColors.set(geo, free);
-    }
-  };
-  const historyColor = geo => geo === "IT" ? "#164f36" : AGGREGATES.includes(geo) ? "#5f6c65" : historyColors.get(geo) ?? "#5f6c65";
+  // Colori e regola di assegnazione stanno in europe-model.js, condivisi con le pagine "Come va
+  // l'Italia?": lo stesso paese ha la stessa tinta ovunque, l'Italia e' l'unica azzurra e finite
+  // le tinte le caselle in eccesso si disattivano.
+  let historyColors = new Map();
+  const historyPalette = COUNTRY_PALETTE;
+  const historyColor = geo => geo === "IT" ? ITALY_COLOR : AGGREGATES.includes(geo) ? AGGREGATE_COLOR : historyColors.get(geo) ?? AGGREGATE_COLOR;
   const units = { gdp: t`% del PIL`, spending: t`% della spesa pubblica totale`, perCapita: t`Euro per abitante` };
   const label = geo => {
     if (!AGGREGATES.includes(geo)) return names.of(geo === "EL" ? "GR" : geo);
@@ -130,7 +120,7 @@ export function mountEuropeComparison(root, snapshot, { t, locale }) {
     const visibleRows = state.expanded ? ranks.rows : featured;
     state.historyGeos ??= featured.map(row => row.geo);
     const historyGeos = state.historyGeos;
-    assignHistoryColors(historyGeos);
+    historyColors = assignCountryColors(historyGeos, historyColors);
     // Le linee spente restano nella legenda: spegnerle e’ reversibile con lo stesso tocco.
     const visibleGeos = historyGeos.filter(geo => !state.historyHidden.includes(geo));
     const pickedCountries = historyGeos.filter(geo => geo !== "IT").length;
@@ -158,9 +148,11 @@ export function mountEuropeComparison(root, snapshot, { t, locale }) {
     el("[data-history]").hidden = !visibleGeos.length;
     const historyYearsList = historyYears(snapshot, state.metric, state.unit, historyGeos);
     el("[data-history-table]").innerHTML = `<table class="europe-table"><caption>${escape(metricNames[state.metric])} · ${escape(units[state.unit])}</caption><thead><tr><th scope="col">${escape(t`Anno`)}</th>${historyGeos.map(geo => `<th scope="col">${escape(label(geo))}</th>`).join("")}</tr></thead><tbody>${[...historyYearsList].reverse().map(year => `<tr><th scope="row">${year}</th>${historyGeos.map(geo => `<td>${showCell(observation(snapshot, state.metric, state.unit, geo, year))}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+    // Il pallino davanti a ogni riga e' quello della serie: nel tooltip il colore della linea si
+    // ritrova accanto al nome del paese, azzurro per l'Italia.
     const tooltip = { trigger: "axis", confine: true, formatter: params => params.map(p => {
       const cell = p.data;
-      return `${escape(p.seriesName)}: ${escape(format(cell.value))}${cell.flag ? ` [${escape(flags(cell.flag))}]` : ""}`;
+      return `${p.marker ?? ""}${escape(p.seriesName)}: ${escape(format(cell.value))}${cell.flag ? ` [${escape(flags(cell.flag))}]` : ""}`;
     }).join("<br>") };
     el("[data-bars]").style.height = `${visibleRows.length * 42 + 55}px`;
     bars?.resize();
@@ -168,14 +160,18 @@ export function mountEuropeComparison(root, snapshot, { t, locale }) {
       tooltip: { ...tooltip, trigger: "item", formatter: p => `${escape(label(visibleRows[p.dataIndex].geo))}: ${showCell(visibleRows[p.dataIndex])}` },
       xAxis: { type: "value", min: Math.min(0, ...visibleRows.map(row => row.value)), axisLabel: { show: false }, splitLine: { show: false } },
       yAxis: { type: "category", inverse: true, data: visibleRows.map(row => ({ value: `${row.rank}${row.tied ? "=" : ""}  ${label(row.geo)}`, textStyle: { fontWeight: row.geo === "IT" ? 800 : 400 } })), axisLabel: { width: 106, overflow: "truncate", fontSize: 13 }, axisTick: { show: false }, axisLine: { show: false } },
-      series: [{ type: "bar", data: visibleRows.map(row => ({ value: row.value, itemStyle: { color: row.geo === "IT" ? "#164f36" : "#889990" } })), barMaxWidth: 22,
+      series: [{ type: "bar", data: visibleRows.map(row => ({ value: row.value, itemStyle: { color: row.geo === "IT" ? ITALY_COLOR : "#889990" } })), barMaxWidth: 22,
         label: { show: true, position: "right", backgroundColor: "#fffef9", padding: [1, 3], borderRadius: 3, color: "#17251e", fontSize: 12, formatter: p => format(p.value) + (visibleRows[p.dataIndex].flag ? ` [${visibleRows[p.dataIndex].flag}]` : "") },
-        markLine: { z: 0, silent: true, symbol: "none", label: { show: false }, lineStyle: { color: "#356aa0", type: "dashed", width: 2 }, data: [{ xAxis: aggregate.value }] }
+        // Il riferimento UE-27 e' un aggregato, non un paese: grigio tratteggiato come le sue
+        // linee nella serie storica. Azzurro resta solo l'Italia.
+        markLine: { z: 0, silent: true, symbol: "none", label: { show: false }, lineStyle: { color: AGGREGATE_COLOR, type: "dashed", width: 2 }, data: [{ xAxis: aggregate.value }] }
       }]
     }, true);
     historyOption = { animation: false, color: visibleGeos.map(historyColor), legend: { show: false }, grid: { left: 5, right: 12, top: 16, bottom: 24, containLabel: true }, tooltip: { ...tooltip, formatter: params => `${escape(params[0]?.axisValue ?? "")}<br>${tooltip.formatter(params)}` },
       xAxis: { type: "category", data: historyYearsList }, yAxis: { type: "value", axisLabel: { formatter: value => formatAxis(value) } },
-      series: visibleGeos.map(geo => ({ type: "line", name: AGGREGATES.includes(geo) ? geo === "EA21" ? t`Area euro` : t`UE-27` : label(geo), connectNulls: false, symbol: "circle", symbolSize: 5, lineStyle: { width: geo === "IT" ? 3 : 2, type: AGGREGATES.includes(geo) ? "dashed" : "solid" }, data: historyYearsList.map(year => observation(snapshot, state.metric, state.unit, geo, year)) }))
+      // La linea dell'Italia e' nettamente piu' spessa e passa sopra le altre: e' il paese di cui
+      // parla la pagina, si deve trovare senza cercare la pastiglia nella legenda.
+      series: visibleGeos.map(geo => ({ type: "line", name: AGGREGATES.includes(geo) ? geo === "EA21" ? t`Area euro` : t`UE-27` : label(geo), connectNulls: false, symbol: "circle", symbolSize: geo === "IT" ? 7 : 5, z: geo === "IT" ? 5 : 3, lineStyle: { width: geo === "IT" ? 4 : 1.75, type: AGGREGATES.includes(geo) ? "dashed" : "solid" }, data: historyYearsList.map(year => observation(snapshot, state.metric, state.unit, geo, year)) }))
     };
     history?.setOption(historyOption, true);
     for (const node of [el("[data-bars]"), el("[data-history]")]) node.setAttribute("aria-label", t`${metricNames[state.metric]} in ${units[state.unit]}. I valori sono disponibili nelle tabelle.`);
