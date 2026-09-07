@@ -1,6 +1,6 @@
 import { readFile, rename, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { enrichCatalog } from "./sync-catalog.mjs";
+import { enrichCatalog } from "./sync-catalog.ts";
 
 const destination = resolve("public/data/catalog.json");
 const temporary = `${destination}.tmp`;

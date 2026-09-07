@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { findWorkbookUrl, validateSnapshot, GROUPS } from "../scripts/sync-wealth.mjs";
+import { findWorkbookUrl, validateSnapshot, GROUPS } from "../scripts/sync-wealth.ts";
 
 // La pagina della Banca d'Italia usa apici singoli e va a capo dentro l'href:
 // il parser deve reggere il markup reale, non una versione ripulita.

@@ -1,4 +1,10 @@
 node_modules/
+
+# Emesso da tsc a partire da src/site/: si rigenera con npm run build
+/public/*.js
+/public/app/
+/public/i18n/
+!/public/vendor/
 dist/
 .vercel/
 /*.png

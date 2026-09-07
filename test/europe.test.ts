@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { officialEurostatUrl, decodeDataset, fetchOfficialJson, buildSnapshot, validateSnapshot, SOURCE_DATASETS } from "../scripts/sync-europe.mjs";
-import { COUNTRIES, observation, availableYears, historyYears, ranking, featuredCountries } from "../public/europe-model.js";
+import { officialEurostatUrl, decodeDataset, fetchOfficialJson, buildSnapshot, validateSnapshot, SOURCE_DATASETS } from "../scripts/sync-europe.ts";
+import { COUNTRIES, observation, availableYears, historyYears, ranking, featuredCountries } from "../src/site/europe-model.ts";
 
 test("featured ranking shows five countries, preserving Italy's actual position", () => {
   const rows = ["FR", "DE", "EL", "BE", "AT", "IT", "ES"].map((geo, i) => ({ geo, rank: i + 1 }));

@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { buildSnapshot, validateSnapshot, parseSdmxCsv, isoUpdated, officialEurostatUrl, queryUrl, SOURCE_DATASETS, GEOS } from "../scripts/sync-come-va.mjs";
-import { GOVERNMENTS, GOVERNMENT_SOURCES } from "../scripts/sync-analyses.mjs";
-import { governmentFor, governmentSpan, quarterPeriod, yearPeriod } from "../public/come-va.js";
+import { buildSnapshot, validateSnapshot, parseSdmxCsv, isoUpdated, officialEurostatUrl, queryUrl, SOURCE_DATASETS, GEOS } from "../scripts/sync-come-va.ts";
+import { GOVERNMENTS, GOVERNMENT_SOURCES } from "../scripts/sync-analyses.ts";
+import { governmentFor, governmentSpan, quarterPeriod, yearPeriod } from "../src/site/come-va.ts";
 
 const snapshotFile = new URL("../public/data/come-va.json", import.meta.url);
 const analysesFile = new URL("../public/data/analyses.json", import.meta.url);

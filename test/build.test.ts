@@ -4,7 +4,7 @@ import { mkdtemp, mkdir, writeFile, readFile, readdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildSite } from "../scripts/build-site.mjs";
+import { buildSite } from "../scripts/build-site.ts";
 
 test("deployment includes only listed assets and preserves JSON values", async () => {
   const root = await mkdtemp(join(tmpdir(), "site-build-"));

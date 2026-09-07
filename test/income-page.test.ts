@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { EN } from "../public/i18n/en.js";
+import { EN } from "../src/site/i18n/en.ts";
 
 // Lo stesso t`…` di app.js: in inglese cerca la chiave in en.js, in italiano è l'identità.
 function makeT(lang) {
@@ -42,7 +42,7 @@ async function pageHarness(lang, run) {
   };
   const options = { t: makeT(lang), locale: lang === "en" ? "en-GB" : "it-IT" };
   try {
-    const { initializeIncome } = await import(`../public/redditi.js?test=${lang}`);
+    const { initializeIncome } = await import(`../src/site/redditi.ts?test=${lang}`);
     await initializeIncome(options);
     await run(get, snapshot, () => initializeIncome(options));
   } finally {

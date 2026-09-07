@@ -6,7 +6,13 @@
 !site-assets.json
 !scripts
 /scripts/*
-!/scripts/build-site.mjs
+!/scripts/build-site.ts
+!/scripts/site-modules.ts
+!/src
+!/tsconfig.json
+!/tsconfig.base.json
+!/tsconfig.site.json
+!/tsconfig.node.json
 !public
 /public/**
 !/public/app/

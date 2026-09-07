@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { allKeys, catalogKeys, extractKeys } from "../scripts/i18n-keys.mjs";
-import { readSiteModule, siteModules } from "../scripts/site-modules.mjs";
-import { EN } from "../public/i18n/en.js";
+import { allKeys, catalogKeys, extractKeys } from "../scripts/i18n-keys.ts";
+import { readSiteModule, siteModules } from "../scripts/site-modules.ts";
+import { EN } from "../src/site/i18n/en.ts";
 
 const placeholders = text => (text.match(/\{\d+\}/g) ?? []).sort();
 

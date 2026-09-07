@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { officialCptUrl, fetchOfficialText, parseCptCsv, buildSnapshot, validateSnapshot, SOURCE_FILES, REGION_CODES, LEVEL_IDS, FIRST_YEAR } from "../scripts/sync-territorial-accounts.mjs";
+import { officialCptUrl, fetchOfficialText, parseCptCsv, buildSnapshot, validateSnapshot, SOURCE_FILES, REGION_CODES, LEVEL_IDS, FIRST_YEAR } from "../scripts/sync-territorial-accounts.ts";
 
 const REVENUE = SOURCE_FILES[0];
 const SPENDING = SOURCE_FILES[1];

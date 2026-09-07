@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { officialDataUrl, selectDatasets, parseRegionalSpending, buildSnapshot, validateSnapshot, MEASURES, AREAS, COUNTRY, REGION_COUNT } from "../scripts/sync-state-spending-regions.mjs";
+import { officialDataUrl, selectDatasets, parseRegionalSpending, buildSnapshot, validateSnapshot, MEASURES, AREAS, COUNTRY, REGION_COUNT } from "../scripts/sync-state-spending-regions.ts";
 
 const URL_2023 = "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/75132685-9595-45d1-882d-80a912ca017b.csv";
 

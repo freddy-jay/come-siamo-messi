@@ -4,7 +4,7 @@ import { get as httpGet } from "node:http";
 import { gunzipSync } from "node:zlib";
 
 process.env.COME_SIAMO_MESSI_NO_LISTEN = "1";
-const { server, acceptsGzip, matchesEtag, publicPath } = await import("../server.mjs");
+const { server, acceptsGzip, matchesEtag, publicPath } = await import("../server.ts");
 
 let origin;
 

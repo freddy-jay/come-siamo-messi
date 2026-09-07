@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { locateIncome, countBounds, compareIncome, nationalBounds, nationalComparison, compactShare } from "../public/income-model.js";
-import { parseIncomeCsv, parseAgeTotals, validateIncomeSnapshot, officialFinanceUrl, SOURCES } from "../scripts/sync-income.mjs";
+import { locateIncome, countBounds, compareIncome, nationalBounds, nationalComparison, compactShare } from "../src/site/income-model.ts";
+import { parseIncomeCsv, parseAgeTotals, validateIncomeSnapshot, officialFinanceUrl, SOURCES } from "../scripts/sync-income.ts";
 
 const bands = [
   { lower: null, upper: -1000 }, { lower: -1000, upper: 0 },

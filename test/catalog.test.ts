@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { enrichCatalog, normalizeDataset } from "../scripts/sync-catalog.mjs";
-import { siteSource } from "../scripts/site-modules.mjs";
+import { enrichCatalog, normalizeDataset } from "../scripts/sync-catalog.ts";
+import { siteSource } from "../scripts/site-modules.ts";
 
 const fixture = {
   id: "dataset-1",

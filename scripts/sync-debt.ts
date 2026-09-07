@@ -1,7 +1,7 @@
 import { mkdir, writeFile, rename } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { parseEurostatCsv } from "./sync-households.mjs";
+import { parseEurostatCsv } from "./sync-households.ts";
 
 const DEFAULT_OUTPUT = resolve(dirname(fileURLToPath(import.meta.url)), "../public/data/debt.json");
 const EUROSTAT_HOST = /(^|\.)ec\.europa\.eu$/i;

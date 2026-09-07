@@ -8,7 +8,7 @@
 import { readFile, mkdir, writeFile, rename } from "node:fs/promises";
 import { dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { parseDelimited } from "./sync-state-account.mjs";
+import { parseDelimited } from "./sync-state-account.ts";
 
 const OFFICIAL_HOST = /(^|\.)rgs\.mef\.gov\.it$/i;
 const DEFAULT_CATALOG = fileURLToPath(new URL("../public/data/catalog.json", import.meta.url));

@@ -1,7 +1,7 @@
 import { mkdir, writeFile, rename } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { COUNTRIES, AGGREGATES, FUNCTIONS, availableYears } from "../public/europe-model.js";
+import { COUNTRIES, AGGREGATES, FUNCTIONS, availableYears } from "../src/site/europe-model.ts";
 
 const API = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/";
 const GEOS = [...COUNTRIES, ...AGGREGATES];

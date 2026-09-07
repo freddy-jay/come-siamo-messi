@@ -4,7 +4,7 @@
 // da riga di comando stampa le chiavi (o solo quelle mancanti, con --missing).
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { siteSource } from "./site-modules.mjs";
+import { siteSource } from "./site-modules.ts";
 
 const IDENTIFIER_CHAR = /[\w$.]/;
 
@@ -129,7 +129,7 @@ export function allKeys() {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const { EN } = await import("../public/i18n/en.js");
+  const { EN } = await import("../src/site/i18n/en.ts");
   const onlyMissing = process.argv.includes("--missing");
   const keys = allKeys().filter(key => !onlyMissing || !(key in EN));
   process.stdout.write(JSON.stringify(Object.fromEntries(keys.map(key => [key, EN[key] ?? ""])), null, 2) + "\n");

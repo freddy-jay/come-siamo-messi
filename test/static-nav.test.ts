@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
-import { siteSource } from "../scripts/site-modules.mjs";
+import { siteSource } from "../scripts/site-modules.ts";
 
 // Il menu e i link del piè di pagina esistono anche come HTML statico: il modulo del menu li
 // riscrive, ma un crawler che non esegue JavaScript deve trovare le altre pagine.

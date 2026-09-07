@@ -1,8 +1,8 @@
 import { mkdir, writeFile, rename } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { GOVERNMENTS, GOVERNMENT_SOURCES } from "./sync-analyses.mjs";
-import { COUNTRIES } from "../public/europe-model.js";
+import { GOVERNMENTS, GOVERNMENT_SOURCES } from "./sync-analyses.ts";
+import { COUNTRIES } from "../src/site/europe-model.ts";
 
 // "Come va l'Italia?": lavoro, crescita e pressione fiscale con i governi sullo sfondo.
 // Fonte esterna a BDAP: Eurostat (API SDMX 2.1, CSV). Le fasce dei governi vengono dalla

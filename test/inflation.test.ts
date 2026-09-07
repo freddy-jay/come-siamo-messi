@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { NIC_ANNUAL_CHANGE, buildIndex, buildSnapshot } from "../scripts/sync-inflation.mjs";
+import { NIC_ANNUAL_CHANGE, buildIndex, buildSnapshot } from "../scripts/sync-inflation.ts";
 
 test("l'indice si incatena correttamente dal primo anno della serie", () => {
   const index = buildIndex(NIC_ANNUAL_CHANGE);

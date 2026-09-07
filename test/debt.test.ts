@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { parseEurostatCsv } from "../scripts/sync-households.mjs";
-import { SOURCE_DATASETS, mergeYearRows, buildSnapshot } from "../scripts/sync-debt.mjs";
+import { parseEurostatCsv } from "../scripts/sync-households.ts";
+import { SOURCE_DATASETS, mergeYearRows, buildSnapshot } from "../scripts/sync-debt.ts";
 
 function closeEnough(left, right) {
   // Eurostat pubblica i valori arrotondati al milione di euro (MIO_EUR): dopo la

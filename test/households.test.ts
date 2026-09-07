@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { parseEurostatCsv, mergeSeries, buildSnapshot, spliceAtBreak, SOURCE_DATASETS, MEASURES } from "../scripts/sync-households.mjs";
+import { parseEurostatCsv, mergeSeries, buildSnapshot, spliceAtBreak, SOURCE_DATASETS, MEASURES } from "../scripts/sync-households.ts";
 
 const SAMPLE_CSV = [
   "DATAFLOW,LAST UPDATE,freq,unit,sex,age,citizen,geo,TIME_PERIOD,OBS_VALUE,OBS_FLAG,CONF_STATUS",

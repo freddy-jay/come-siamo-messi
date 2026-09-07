@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { parseDelimited, SOURCE_CODES } from "../scripts/sync-state-account.mjs";
-import { siteSource } from "../scripts/site-modules.mjs";
+import { parseDelimited, SOURCE_CODES } from "../scripts/sync-state-account.ts";
+import { siteSource } from "../scripts/site-modules.ts";
 
 function closeEnough(left, right) {
   return Math.abs(left - right) <= Math.max(1, Math.abs(left) * 1e-10);
