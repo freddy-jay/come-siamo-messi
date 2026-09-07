@@ -975,11 +975,10 @@ dialog h3 { margin-top: 30px; font-family: var(--font-display); }
 /* La riga (o la colonna) dell'Italia nelle tabelle dei confronti fra paesi: azzurra come la sua
    linea nei grafici, non verde. Il verde e' il colore del sito, non il colore dell'Italia: quando
    in pagina ci sono altri paesi l'Italia si disegna nel Blu Italia #0066cc del design system della
-   PA, e la tabella deve dire la stessa cosa del grafico. Sfondo e testo sono una tinta chiara e
-   una scura dello stesso azzurro; contrasto misurato #004080 su #bfdfff = 8,1:1, oltre il 4,5:1
-   richiesto. Chiarezza quasi identica al verde che c'era prima (#e2edce), quindi la tabella non
-   cambia peso. */
-.europe-table .is-italy { background: #bfdfff; color: #004080; font-weight: 800; }
+   PA, e la tabella deve dire la stessa cosa del grafico: la riga dell'Italia ha lo sfondo
+   azzurro chiaro. Il testo resta nel colore del sito, perche' nel portale nessun numero prende
+   il colore di una serie. */
+.europe-table .is-italy { background: #dcebfb; color: var(--ink); font-weight: 800; }
 .europe-flag { font-size: .7rem; font-weight: 400; color: var(--muted); text-decoration: none; }
 .europe-table-scroll, [data-ranking] { max-width: 100%; max-height: 70vh; overflow: auto; overscroll-behavior: contain; }
 .europe-table-scroll .europe-table, [data-ranking] .europe-table { width: auto; min-width: 100%; }
@@ -1005,11 +1004,9 @@ dialog h3 { margin-top: 30px; font-family: var(--font-display); }
    classifica e l'occhio prendeva prima la classifica. */
 .europe-answer { display: grid; grid-template-columns: 1fr; gap: 14px; margin: 16px 0; padding: 16px; background: #eef3e5; border-left: 4px solid var(--green); border-radius: 0 16px 16px 0; }
 .europe-result-main > span, .europe-result-context > span { display: block; font-size: .82rem; color: var(--muted); }
-/* Il numero e' quello dell'Italia e accanto ci sono i grafici dove l'Italia e' azzurra: qui il
-   Blu Italia dice la stessa cosa. Il verde resta il colore del sito, quindi bordo e sfondo del
-   riquadro non cambiano (e' lo stesso richiamo di .bar-list-detail e delle altre pagine).
-   Contrasto misurato #0066cc su #eef3e5 = 4,9:1. */
-.europe-result-main > strong { display: block; color: #0066cc; font-size: clamp(2.4rem, 9vw, 2.6rem); line-height: 1.2; margin: 6px 0; }
+/* Il numero grande resta nel verde del sito: nel portale nessun numero prende il colore di
+   una serie. L'azzurro dell'Italia sta nelle linee, nelle barre e nelle pastiglie. */
+.europe-result-main > strong { display: block; color: var(--green); font-size: clamp(2.4rem, 9vw, 2.6rem); line-height: 1.2; margin: 6px 0; }
 .europe-result-context > strong { display: block; color: var(--ink); font-size: 1.25rem; line-height: 1.2; margin: 5px 0; }
 .europe-result-context p { font-size: .82rem; margin: 8px 0 0; }
 .europe-result-note { grid-column: 1 / -1; font-size: .82rem; color: var(--muted); margin: 0; }
@@ -1757,10 +1754,10 @@ i.mix-financial { background: #4f9bb5; }
    numeri, non dopo. Il nome verticale usa writing-mode invece di una rotazione, cosi’ occupa
    davvero la sua colonna e resta allineato anche quando le fasce diventano trentaquattro. */
 .income-axes { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: ". x" "y table"; gap: 6px; }
-.income-axis-x, .income-axis-y { margin: 0; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 8px; background: var(--green); color: #fff; font-size: .72rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+.income-axis-x, .income-axis-y { margin: 0; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 8px; background: #e2edce; color: var(--green-dark); font-size: .72rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
 .income-axis-x { grid-area: x; padding: 6px 10px; }
 .income-axis-y { grid-area: y; padding: 10px 6px; writing-mode: vertical-rl; transform: rotate(180deg); }
-.income-axis-y small { font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: none; opacity: .85; }
+.income-axis-y small { font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: none; color: var(--muted); }
 .income-axes .income-table-scroll { grid-area: table; }
 @media (max-width: 480px) {
   .income-axis-x, .income-axis-y { font-size: .66rem; letter-spacing: .1em; }
