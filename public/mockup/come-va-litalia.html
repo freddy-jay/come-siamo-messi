@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Mock-up · Come va l’Italia? · Come siamo messi?</title>
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
+    <script>
+      window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    </script>
+    <script defer src="/_vercel/insights/script.js"></script>
+  </head>
+  <body>
+    <style>
+    :root{--ink:#17251e;--muted:#5f6c65;--paper:#f7f5ef;--card:#fffef9;--green:#164f36;--green-dark:#0b3524;--lime:#c9f06a;--line:#d9ddd5;--orange:#ef7754;--italy-red:#b64b3e;--blue:#3f6fb5;--radius:22px;--font-sans:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--font-display:Arial,"Helvetica Neue",sans-serif}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--font-sans);overflow-x:hidden;position:relative}
+    body::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,#16834d 0 33.33%,#fff 33.33% 66.66%,var(--italy-red) 66.66%)}
+    .site-header{width:min(1440px,calc(100% - 64px));height:82px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:24px}
+    .brand{display:inline-flex;align-items:center;gap:11px;font-family:var(--font-display);font-weight:800;font-size:1.05rem;letter-spacing:-.04em;text-decoration:none;color:var(--ink)}
+    .brand i{width:26px;height:26px;border-radius:8px;background:var(--green);display:inline-block}
+    .site-header nav{display:flex;gap:22px}
+    .site-header nav a{color:var(--muted);font-size:.9rem;font-weight:600;text-decoration:none;padding-bottom:3px}
+    .site-header nav a.active{color:var(--ink);border-bottom:2px solid var(--lime)}
+    main{width:min(1180px,calc(100% - 32px));margin:0 auto;padding:12px 0 70px}
+    .eyebrow{display:flex;align-items:center;gap:8px;margin:0 0 12px;color:var(--green);font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+    .eyebrow span{width:22px;height:2px;background:var(--lime)}
+    h1{font-family:var(--font-display);font-weight:700;letter-spacing:-.06em;line-height:.98;font-size:clamp(2.4rem,5vw,4.6rem);margin:0;text-wrap:balance}
+    .intro{max-width:720px;color:var(--muted);font-size:1.05rem;line-height:1.6;margin:18px 0 22px}
+    .mock-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;margin:0 0 26px;padding:12px 16px;border:1px dashed #b7a56a;border-radius:14px;background:#fbf6e4;font-size:.8rem;color:#6a5a1e}
+    .mock-bar b{font-size:.62rem;letter-spacing:.09em;text-transform:uppercase;margin-right:8px}
+    .mock-bar .opt{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:700}
+    .card{border:1px solid #cad3c9;border-radius:26px;background:#eef3eb;padding:26px 34px 22px;margin:22px 0;min-width:0;overflow:hidden}
+    .card-number{color:#77847c;font-size:.62rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;margin:0 0 8px}
+    .card h2{font-family:var(--font-display);font-size:clamp(1.5rem,3vw,2.3rem);letter-spacing:-.05em;line-height:1.05;margin:0;text-wrap:balance}
+    .card-tools{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin:18px 0 4px}
+    .card-tools .left{display:flex;flex-wrap:wrap;align-items:end;gap:10px;min-width:0;max-width:640px}
+    .view-switch{display:inline-flex;padding:3px;border:1px solid #cad3c9;border-radius:999px;background:#fff}
+    .view-switch button{border:0;background:transparent;padding:7px 12px;border-radius:999px;font:inherit;font-size:.78rem;font-weight:800;color:var(--muted);cursor:pointer}
+    .view-switch button.active{background:var(--green-dark);color:var(--lime)}
+    .control{min-width:190px;padding:7px 11px 6px;display:flex;flex-direction:column;border:1px solid #cad3c9;border-radius:12px;background:#fff}
+    .control span{color:#78847d;font-size:.56rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+    .control select{border:0;outline:0;background:transparent;font:inherit;font-size:.8rem;font-weight:800;color:var(--ink);cursor:pointer;padding:2px 0}
+    .values{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 18px;margin:14px 0 8px}
+    .values div{display:flex;flex-direction:column;min-width:0}
+    .values span{color:#77847c;font-size:.59rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+    .values b{font-family:var(--font-display);font-size:clamp(1.35rem,2.5vw,2rem);line-height:1.05;letter-spacing:-.05em;font-variant-numeric:tabular-nums;color:var(--green-dark)}
+    .values small{color:var(--muted);font-size:.7rem}
+    .hint{color:var(--muted);font-size:.76rem;margin:0 0 4px}
+    .chart{width:100%;height:340px}
+    .chart.tall{height:480px}
+    .legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:6px 0 0;font-size:.78rem;color:var(--muted)}
+    .legend i{display:inline-block;width:16px;height:0;border-top:3px solid currentColor;border-radius:2px;vertical-align:middle;margin-right:6px}
+    .legend i.dashed{border-top-style:dashed}
+    .legend i.thin{border-top-width:1.5px}
+    .note{margin:8px 0 0;font-size:.78rem;color:var(--muted)}
+    .boundary{margin:16px -34px 0;padding:14px 34px;border-top:1px solid #cad3c9;background:rgba(255,255,255,.36);color:var(--muted);font-size:.83rem;line-height:1.55}
+    .source{margin:10px 0 0;font-size:.74rem;color:#77847c}
+    .source a{color:var(--green)}
+    :focus-visible{outline:3px solid var(--green);outline-offset:3px}
+    @media (max-width:640px){
+      .site-header{width:calc(100% - 32px);height:64px}
+      .site-header nav{display:none}
+      main{width:calc(100% - 24px)}
+      .card{padding:18px 14px 14px;border-radius:20px}
+      .boundary{margin:14px -14px 0;padding:12px 14px}
+      .chart{height:300px}.chart.tall{height:440px}
+      .control{min-width:0;flex:1}
+    }
+    @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+    </style>
+    
+    <header class="site-header">
+      <a class="brand" href="#"><i></i>Come siamo messi?</a>
+      <nav aria-label="Sezioni">
+        <a href="#">Conto dello Stato</a><a href="#">Le mie tasse</a><a href="#">Pensioni</a><a href="#">Debito</a><a href="#">Ricchezza</a><a href="#">Europa</a><a href="#" class="active">Come va l’Italia?</a>
+      </nav>
+    </header>
+    
+    <main>
+      <p class="eyebrow"><span></span> Tre grafici, uno sfondo comune: i governi</p>
+      <h1>Come va l’Italia?</h1>
+      <p class="intro">Lavoro, crescita e tasse, anno dopo anno. Sotto ogni linea vedi chi governava in quel momento: così giudichi da solo, senza pagelle.</p>
+    
+      <div class="mock-bar">
+        <div><b>Mock-up</b> Dati Eurostat veri, scaricati il 7 settembre 2026. Le scelte grafiche sono da decidere.</div>
+        <div class="opt">Governi sul grafico
+          <div class="view-switch" role="group" aria-label="Come mostrare i governi">
+            <button type="button" class="active" data-band-mode="bands" aria-pressed="true">Fasce con nome</button>
+            <button type="button" data-band-mode="lines" aria-pressed="false">Solo confini</button>
+          </div>
+        </div>
+      </div>
+    
+      <article class="card" aria-labelledby="t-lavoro">
+        <p class="card-number">Lavoro · dal 2009, ogni trimestre</p>
+        <h2 id="t-lavoro">Quante persone lavorano, cercano lavoro o non lo cercano?</h2>
+        <div class="card-tools">
+          <div class="left">
+            <div class="view-switch" role="group" aria-label="Come leggere le serie">
+              <button type="button" class="active" data-labour-view="levels" aria-pressed="true">Quante persone</button>
+              <button type="button" data-labour-view="delta" aria-pressed="false">Dall’inizio di ogni governo</button>
+            </div>
+          </div>
+          <label class="control"><span>Evidenzia un governo</span><select data-gov="lavoro"></select></label>
+        </div>
+        <div class="values" data-values="lavoro"></div>
+        <p class="hint"><span aria-hidden="true">↔</span> Passa sul grafico per leggere trimestre e governo</p>
+        <div class="chart tall" id="chart-lavoro" role="img" aria-label="Occupati, disoccupati e inattivi in Italia, trimestre per trimestre, con i governi in carica"></div>
+        <div class="legend"><span><i style="color:#164f36"></i>Occupati (15–64 anni)</span><span><i style="color:#b64b3e"></i>Disoccupati (15–74 anni)</span><span><i style="color:#3f6fb5"></i>Inattivi (15–64 anni)</span></div>
+        <p class="note" data-labour-note></p>
+        <p class="boundary">Occupati e disoccupati sono destagionalizzati (Eurostat toglie l’effetto delle stagioni); gli inattivi no (la serie usata qui non è destagionalizzata). Sono le serie trimestrali di Eurostat, non i dati mensili ISTAT citati dai giornali: i totali possono differire di qualche decina di migliaia. Il punto zero di ogni governo è l’ultimo trimestre concluso prima dell’insediamento: è una scelta del portale, non della fonte.</p>
+        <p class="source">Fonte: Eurostat, indagine sulle forze di lavoro (lfsi_emp_q, une_rt_q, lfsq_igan) · Governi: <a href="#">cronologia ufficiale ↗</a></p>
+      </article>
+    
+      <article class="card" aria-labelledby="t-pil">
+        <p class="card-number">Crescita · dal 2000, ogni trimestre</p>
+        <h2 id="t-pil">Il PIL italiano cresce come quello europeo?</h2>
+        <div class="card-tools">
+          <div class="left"><p class="hint">PIL a prezzi costanti, indice: 2015 = 100. Sopra 100 l’economia è più grande che nel 2015.</p></div>
+          <label class="control"><span>Evidenzia un governo</span><select data-gov="pil"></select></label>
+        </div>
+        <div class="values" data-values="pil"></div>
+        <div class="chart" id="chart-pil" role="img" aria-label="PIL a prezzi costanti di Italia, media Ue, Germania, Francia e Spagna, indice 2015 = 100, con i governi italiani in carica"></div>
+        <div class="legend"><span><i style="color:#164f36"></i>Italia</span><span><i class="dashed" style="color:#5f6c65"></i>Media Ue (27 paesi)</span><span><i class="thin" style="color:#9aa39a"></i>Germania, Francia, Spagna</span></div>
+        <p class="boundary">Il PIL (prodotto interno lordo: il valore di tutto ciò che un paese produce in un anno) è a prezzi costanti, cioè senza l’effetto dell’inflazione, e destagionalizzato. L’indice è quello pubblicato da Eurostat, con il 2015 fissato a 100; la percentuale accanto al governo è calcolata dal portale tra l’ultimo trimestre prima dell’insediamento e l’ultimo trimestre del mandato.</p>
+        <p class="source">Fonte: Eurostat, conti nazionali trimestrali (namq_10_gdp) · Governi: <a href="#">cronologia ufficiale ↗</a></p>
+      </article>
+    
+      <article class="card" aria-labelledby="t-fisco">
+        <p class="card-number">Tasse · dal 1995, ogni anno</p>
+        <h2 id="t-fisco">Quanto pesano tasse e contributi sul PIL?</h2>
+        <div class="card-tools">
+          <div class="left"><p class="hint">Pressione fiscale: tutte le tasse e i contributi sociali incassati, divisi per il PIL dell’anno.</p></div>
+          <label class="control"><span>Evidenzia un governo</span><select data-gov="fisco"></select></label>
+        </div>
+        <div class="values" data-values="fisco"></div>
+        <div class="chart" id="chart-fisco" role="img" aria-label="Pressione fiscale in percentuale del PIL: Italia, media Ue, Germania, Francia e Spagna, con i governi italiani in carica"></div>
+        <div class="legend"><span><i style="color:#164f36"></i>Italia</span><span><i class="dashed" style="color:#5f6c65"></i>Media Ue (27 paesi)</span><span><i class="thin" style="color:#9aa39a"></i>Germania, Francia, Spagna</span></div>
+        <p class="boundary">È la pressione fiscale come la calcola Eurostat per tutti i paesi con le stesse regole; il dato ISTAT usato nei documenti del governo italiano può differire di qualche decimale. Un anno è attribuito al governo rimasto in carica per più giorni in quell’anno; prima del giugno 2001 la cronologia del portale non copre i governi.</p>
+        <p class="source">Fonte: Eurostat, entrate fiscali e contributive (gov_10a_taxag) · Governi: <a href="#">cronologia ufficiale ↗</a></p>
+      </article>
+    </main>
+    
+    <script src="/vendor/echarts.min.js"></script>
+    <script>
+    (() => {
+    const DATA = {"retrieved":"2026-09-07","labour":{"quarters":["2009-Q1","2009-Q2","2009-Q3","2009-Q4","2010-Q1","2010-Q2","2010-Q3","2010-Q4","2011-Q1","2011-Q2","2011-Q3","2011-Q4","2012-Q1","2012-Q2","2012-Q3","2012-Q4","2013-Q1","2013-Q2","2013-Q3","2013-Q4","2014-Q1","2014-Q2","2014-Q3","2014-Q4","2015-Q1","2015-Q2","2015-Q3","2015-Q4","2016-Q1","2016-Q2","2016-Q3","2016-Q4","2017-Q1","2017-Q2","2017-Q3","2017-Q4","2018-Q1","2018-Q2","2018-Q3","2018-Q4","2019-Q1","2019-Q2","2019-Q3","2019-Q4","2020-Q1","2020-Q2","2020-Q3","2020-Q4","2021-Q1","2021-Q2","2021-Q3","2021-Q4","2022-Q1","2022-Q2","2022-Q3","2022-Q4","2023-Q1","2023-Q2","2023-Q3","2023-Q4","2024-Q1","2024-Q2","2024-Q3","2024-Q4","2025-Q1","2025-Q2","2025-Q3","2025-Q4","2026-Q1"],"occupati":[22304,22198,22103,21980,21982,21965,21880,22018,22120,22060,21998,21961,21968,21936,21876,21771,21520,21358,21365,21434,21415,21403,21482,21529,21536,21546,21719,21734,21806,22001,21970,21969,22108,22108,22209,22217,22246,22415,22361,22303,22396,22484,22442,22440,22327,21318,21572,21665,21329,21754,22113,22208,22280,22438,22371,22577,22728,22791,22792,23043,23044,23092,23259,23219,23405,23234,23179,23196,23358],"disoccupati":[1778,1858,2020,2027,2071,2108,2082,2052,1951,1960,2131,2317,2559,2722,2710,2875,3047,3095,3065,3102,3253,3138,3204,3295,3106,3104,2889,2933,2893,2990,2988,3028,2959,2841,2905,2795,2796,2792,2565,2687,2670,2527,2498,2469,2238,1893,2684,2393,2460,2403,2335,2257,2053,2029,2054,1976,1977,1922,1985,1908,1845,1716,1578,1532,1630,1687,1575,1403,1250],"inattivi":[14647.8,14596.9,14829.9,14665.2,14736.5,14703.9,15122.1,14738.8,14849.2,14900.6,15063.4,14557.2,14326.4,14166.8,14492.1,14115.8,14245.7,14376.6,14615.9,14182.8,14159.1,14244.5,14263.7,13819.8,14107.7,13973.2,14215,13855.5,13939.6,13483.9,13687.4,13400.1,13466.6,13408.3,13387.3,13282.2,13235.3,12877.9,13315.7,13021.4,13090.7,12936.3,13110.8,12936.7,13342.5,14185.6,13371.1,13410.7,13962.9,13340.2,13129.2,12881.1,13117.3,12751.8,12875.2,12634,12559.3,12375.4,12433.3,12138.1,12326.7,12343.8,12533.7,12524.7,12231.8,12194,12498.3,12573.8,12551.3]},"gdp":{"quarters":["2000-Q1","2000-Q2","2000-Q3","2000-Q4","2001-Q1","2001-Q2","2001-Q3","2001-Q4","2002-Q1","2002-Q2","2002-Q3","2002-Q4","2003-Q1","2003-Q2","2003-Q3","2003-Q4","2004-Q1","2004-Q2","2004-Q3","2004-Q4","2005-Q1","2005-Q2","2005-Q3","2005-Q4","2006-Q1","2006-Q2","2006-Q3","2006-Q4","2007-Q1","2007-Q2","2007-Q3","2007-Q4","2008-Q1","2008-Q2","2008-Q3","2008-Q4","2009-Q1","2009-Q2","2009-Q3","2009-Q4","2010-Q1","2010-Q2","2010-Q3","2010-Q4","2011-Q1","2011-Q2","2011-Q3","2011-Q4","2012-Q1","2012-Q2","2012-Q3","2012-Q4","2013-Q1","2013-Q2","2013-Q3","2013-Q4","2014-Q1","2014-Q2","2014-Q3","2014-Q4","2015-Q1","2015-Q2","2015-Q3","2015-Q4","2016-Q1","2016-Q2","2016-Q3","2016-Q4","2017-Q1","2017-Q2","2017-Q3","2017-Q4","2018-Q1","2018-Q2","2018-Q3","2018-Q4","2019-Q1","2019-Q2","2019-Q3","2019-Q4","2020-Q1","2020-Q2","2020-Q3","2020-Q4","2021-Q1","2021-Q2","2021-Q3","2021-Q4","2022-Q1","2022-Q2","2022-Q3","2022-Q4","2023-Q1","2023-Q2","2023-Q3","2023-Q4","2024-Q1","2024-Q2","2024-Q3","2024-Q4","2025-Q1","2025-Q2","2025-Q3","2025-Q4","2026-Q1","2026-Q2"],"series":{"DE":[83.654,84.358,84.378,84.027,85.796,85.62,85.589,85.341,84.94,85.292,85.84,85.633,84.451,84.585,85.33,85.444,85.31,85.817,85.537,85.486,85.654,86.14,86.833,87.144,88.137,89.648,90.331,91.655,91.766,92.366,92.863,93.577,94.089,93.727,93.22,91.792,87.475,87.692,88.251,88.923,89.565,91.5,92.39,92.979,94.666,94.956,95.463,95.432,95.701,95.835,95.97,95.701,95.196,96.417,96.811,96.976,98.019,98.081,98.536,99.364,99.154,99.775,100.272,100.799,101.668,101.958,102.372,102.838,104.157,104.943,105.833,106.94,106.4,107.124,106.658,107.072,107.838,107.838,108.428,107.921,105.895,96.427,104.902,105.782,105.28,107.659,107.846,108.353,109.191,109.325,109.677,109.315,108.573,108.459,108.624,108.293,108.523,108.379,108.492,108.73,108.86,108.839,108.808,109.098,109.584,109.946],"ES":[79.695,80.703,81.526,82.398,83.235,83.882,84.688,85.227,85.63,86.348,86.832,87.51,88.353,88.692,89.352,90.102,90.629,91.591,92.363,93.019,93.85,94.683,95.59,96.533,97.656,98.535,99.465,100.391,101.304,102.193,102.959,103.587,103.781,103.818,103.598,101.991,99.264,99.329,99.525,99.501,99.412,99.535,99.472,99.575,99.496,99.239,98.633,98.078,97.155,96.213,95.771,94.977,94.716,94.619,94.559,94.739,95.097,95.611,96.375,97.307,98.492,99.595,100.508,101.406,102.11,102.448,103.258,103.844,104.58,105.674,106.341,106.988,107.446,108.146,108.75,109.387,110.057,110.375,110.586,111.217,105.459,86.697,100.484,101.214,102.43,103.834,105.881,108.032,109.73,111.597,112.507,113.11,113.687,113.85,114.75,115.654,116.942,118.016,118.919,119.887,120.544,121.406,122.13,123.068,123.836,124.694],"EU27_2020":[82.214,83.069,83.58,84.039,84.845,84.9,85.1,85.121,85.339,85.785,86.115,86.316,86.173,86.272,86.814,87.416,87.986,88.581,88.808,89.251,89.512,90.127,90.812,91.491,92.426,93.559,94.081,95.076,95.849,96.494,96.929,97.529,98.163,97.772,97.278,95.607,92.81,92.796,93.152,93.583,93.913,94.865,95.313,95.876,96.829,96.943,97.017,96.676,96.573,96.264,96.127,95.708,95.491,96.125,96.439,96.706,97.199,97.492,98.01,98.411,99.262,99.796,100.217,100.725,101.207,101.499,102.012,102.85,103.723,104.511,105.312,106.172,106.366,106.949,107.214,107.791,108.631,109.092,109.397,109.4,106.33,94.854,105.093,105.514,106.58,108.808,110.698,111.671,112.47,113.431,113.992,113.793,113.74,113.858,114.207,114.213,114.825,115.123,115.718,116.241,116.73,116.911,117.382,117.694,117.771,118.538],"FR":[81.847,82.783,83.439,83.937,84.35,84.381,84.876,84.498,84.987,85.384,85.736,85.807,86.047,85.673,86.626,86.949,87.848,88.241,88.557,89.346,89.607,89.795,90.501,91.123,91.907,93.028,93.1,93.591,94.572,95.191,95.514,95.561,96.415,95.688,95.479,94.25,92.456,92.624,92.837,93.509,93.766,94.22,94.862,95.398,96.661,96.668,96.991,97.317,97.289,96.883,97.202,97.144,97.341,98.204,97.996,98.592,98.584,98.81,99.471,99.18,99.749,99.791,100.091,100.368,100.68,100.421,100.6,101.247,101.917,102.668,103.444,104.064,104.004,104.239,104.812,105.567,106.57,107.099,107.144,106.606,101.272,88.905,102.369,102.358,102.818,104.064,107.146,107.694,107.679,108.106,108.654,109.092,109.249,110.266,110.671,111.229,111.501,111.748,112.234,112.22,112.409,112.675,113.152,113.45,113.245,113.286],"IT":[99.536,100.176,101.059,102.03,102.893,102.81,102.369,102.217,102.368,102.695,102.814,103.426,103.02,102.782,102.547,103.554,103.92,104.237,104.34,104.572,104.414,105.267,105.837,106.32,106.677,107.014,107.335,108.81,108.707,108.971,108.95,108.721,109.91,108.887,107.249,104.69,102.12,101.572,101.914,102.187,102.578,103.271,103.545,104.434,105.026,104.776,104.297,103.276,102.2,101.347,100.674,99.902,99.074,99.05,99.382,99.235,99.276,99.302,99.31,99.151,99.548,99.976,100.009,100.467,100.674,101,101.691,102.054,102.547,102.986,103.066,103.678,103.529,103.818,103.726,104.015,104.248,104.661,104.094,103.82,97.907,85.682,97.827,98.094,99.714,102.234,104.639,106.332,107.091,108.765,108.931,108.672,109.297,109.327,109.434,109.819,109.909,110.121,110.131,110.284,110.656,110.64,110.848,111.222,111.574,111.766]}},"tax":{"years":["1995","1996","1997","1998","1999","2000","2001","2002","2003","2004","2005","2006","2007","2008","2009","2010","2011","2012","2013","2014","2015","2016","2017","2018","2019","2020","2021","2022","2023","2024","2025"],"series":{"DE":[40.5,40.8,40.8,40.9,41.6,41.5,39.5,39.1,39.5,38.5,38.5,38.7,38.8,39.2,39.6,38.2,38.7,39.3,39.6,39.5,39.8,40.3,40.5,40.9,41.2,41.1,41.8,41.2,39.9,40.7,null],"ES":[32,31.8,32.7,33.5,33.9,33.8,33.5,34,33.8,34.7,35.9,36.6,37,32.7,30.4,32,31.8,33,33.8,34.4,34.2,33.9,34.2,34.9,35,37.1,37.9,37.1,36.8,37.1,null],"EU27_2020":[40.4,40.9,41.2,41,41.5,40.9,40,39.6,39.6,39.3,39.5,39.8,39.9,39.4,39,38.8,39.3,40.3,40.8,40.9,40.6,40.7,40.8,40.9,40.8,40.9,41,40.4,39.7,40.2,null],"FR":[43.9,45.2,45.3,45.2,46,45.1,45,44.3,44.2,44.3,44.6,45,44.5,44.4,44,44.1,45.2,46.4,47.3,47.5,47.5,47.5,48.3,48.1,47.1,47.1,46.7,47.4,45.4,45.2,null],"IT":[40,40.6,42.2,40.9,41,39.9,39.8,39.5,39.7,39.1,38.9,39.9,41.3,41.1,41.7,41.4,41.2,43.2,43.4,43.1,42.9,42.2,41.8,41.7,42.3,42.7,42.3,41.7,41.2,42.4,43.1]}}};
+    const GOV = [
+      { id: "berlusconi-ii", name: "Berlusconi II", start: "2001-06-11", end: "2005-04-23" },
+      { id: "berlusconi-iii", name: "Berlusconi III", start: "2005-04-23", end: "2006-05-17" },
+      { id: "prodi-ii", name: "Prodi II", start: "2006-05-17", end: "2008-05-08" },
+      { id: "berlusconi-iv", name: "Berlusconi IV", start: "2008-05-08", end: "2011-11-16" },
+      { id: "monti", name: "Monti", start: "2011-11-16", end: "2013-04-28" },
+      { id: "letta", name: "Letta", start: "2013-04-28", end: "2014-02-22" },
+      { id: "renzi", name: "Renzi", start: "2014-02-22", end: "2016-12-12" },
+      { id: "gentiloni", name: "Gentiloni", start: "2016-12-12", end: "2018-06-01" },
+      { id: "conte-i", name: "Conte I", start: "2018-06-01", end: "2019-09-05" },
+      { id: "conte-ii", name: "Conte II", start: "2019-09-05", end: "2021-02-13" },
+      { id: "draghi", name: "Draghi", start: "2021-02-13", end: "2022-10-22" },
+      { id: "meloni", name: "Meloni", start: "2022-10-22", end: null }
+    ];
+    const d = s => Date.parse(s + "T00:00:00Z");
+    const C = { green: "#164f36", red: "#b64b3e", blue: "#3f6fb5", eu: "#5f6c65", peer: "#b3bab1", axis: "#77847c", axisLine: "#cbd4ca", grid: "rgba(23,37,30,.09)", ink: "#17251e" };
+    const GEO = { IT: "Italia", EU27_2020: "Media Ue", DE: "Germania", FR: "Francia", ES: "Spagna" };
+    let bandMode = "bands";
+    
+    // --- periodi -------------------------------------------------------------
+    function qInfo(q) { const [y, n] = q.split("-Q").map(Number); const m = (n - 1) * 3; return { label: `T${n} ${y}`, start: Date.UTC(y, m, 1), end: Date.UTC(y, m + 3, 1), mid: Date.UTC(y, m + 1, 15) }; }
+    function yInfo(y) { y = Number(y); return { label: String(y), start: Date.UTC(y, 0, 1), end: Date.UTC(y + 1, 0, 1), mid: Date.UTC(y, 6, 1) }; }
+    // Ogni periodo va al governo rimasto in carica per più giorni al suo interno (stessa regola di analyses.json).
+    function govFor(p) { let best = null, days = 0; for (const g of GOV) { const s = Math.max(p.start, d(g.start)), e = Math.min(p.end, g.end ? d(g.end) : Infinity); if (e - s > days) { days = e - s; best = g; } } return best; }
+    // Punto zero: l'ultimo periodo concluso prima dell'insediamento; fine: l'ultimo periodo attribuito al governo.
+    function span(periods, g) {
+      // Primo periodo attribuito al governo (regola dei giorni), punto zero = il periodo precedente.
+      let first = -1, end = -1;
+      periods.forEach((p, i) => { if (govFor(p) === g) { if (first < 0) first = i; end = i; } });
+      if (first < 0) return null;
+      return { base: Math.max(first - 1, 0), end, truncated: first === 0 };
+    }
+    function nearest(periods, ts) { let k = 0; periods.forEach((p, i) => { if (Math.abs(p.mid - ts) < Math.abs(periods[k].mid - ts)) k = i; }); return k; }
+    
+    // --- formati -------------------------------------------------------------
+    const it1 = v => v.toLocaleString("it-IT", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const sign = v => v > 0 ? "+" : v < 0 ? "−" : "±";
+    const fmtPeople = v => Math.abs(v) >= 1000 ? `${it1(Math.abs(v) / 1000)} mln` : `${Math.round(Math.abs(v)).toLocaleString("it-IT")} mila`;
+    const fmtDelta = v => `${sign(v)}${fmtPeople(v)}`;
+    const fmtPct = v => `${it1(v)}%`;
+    const fmtPctDelta = v => `${sign(v)}${it1(Math.abs(v))}%`;
+    const fmtAxisPeople = v => Math.abs(v) >= 1000 ? `${(v / 1000).toLocaleString("it-IT", { maximumFractionDigits: 1 })} mln` : `${Math.round(v).toLocaleString("it-IT")} mila`;
+    const fmtAxisDelta = v => v === 0 ? "0" : `${sign(v)}${fmtAxisPeople(Math.abs(v))}`;
+    
+    // --- fasce dei governi ----------------------------------------------------
+    function bandData(xmin, xmax, highlight) {
+      const out = [];
+      GOV.forEach((g, i) => {
+        const s = Math.max(d(g.start), xmin), e = Math.min(g.end ? d(g.end) : xmax, xmax);
+        if (e <= s) return;
+        const hi = g.id === highlight;
+        const fill = hi ? "rgba(201,240,106,.5)" : bandMode === "bands" && i % 2 ? "rgba(22,79,54,.065)" : "rgba(22,79,54,0)";
+        out.push([{ name: g.name, xAxis: s, itemStyle: { color: fill }, label: { show: false, fontWeight: hi ? 800 : 700, color: hi ? "#0b3524" : "#6f7d75" } }, { xAxis: e }]);
+      });
+      return out;
+    }
+    function boundaryLines(xmin, xmax) {
+      return GOV.filter(g => d(g.start) > xmin && d(g.start) < xmax).map(g => ({ xAxis: d(g.start) }));
+    }
+    function markLineOpt(xmin, xmax) {
+      return { silent: true, symbol: "none", label: { show: false }, lineStyle: { color: bandMode === "bands" ? "rgba(23,37,30,.16)" : "rgba(23,37,30,.4)", type: bandMode === "bands" ? "solid" : "dashed", width: 1 }, data: boundaryLines(xmin, xmax) };
+    }
+    const markAreaOpt = (xmin, xmax, highlight) => ({ silent: true, label: { show: false, position: "insideTop", fontSize: 11, fontFamily: "Arial, Helvetica, sans-serif", distance: 6 }, data: bandData(xmin, xmax, highlight) });
+    // Il nome compare solo se la fascia è abbastanza larga; per le altre lo dice il tooltip.
+    function relabel(chart, carrierId, xAxisIndex, xmin, xmax, highlight, withLabels) {
+      const data = bandData(xmin, xmax, highlight).map(([a, b]) => {
+        const w = chart.convertToPixel({ xAxisIndex }, b.xAxis) - chart.convertToPixel({ xAxisIndex }, a.xAxis);
+        a.label.show = withLabels && (a.name === govById(highlight)?.name || w >= a.name.length * 6.6 + 14);
+        return [a, b];
+      });
+      chart.setOption({ series: [{ id: carrierId, markArea: { data } }] });
+    }
+    const baseAxes = () => ({
+      xAxis: { type: "time", axisLine: { lineStyle: { color: C.axisLine } }, axisTick: { show: false }, axisLabel: { color: C.axis, fontSize: 11, formatter: v => String(new Date(v).getUTCFullYear()), hideOverlap: true }, splitLine: { show: false } },
+      yAxis: { type: "value", scale: true, boundaryGap: ["4%", "30%"], axisLabel: { color: C.axis, fontSize: 11 }, splitLine: { lineStyle: { color: C.grid } } }
+    });
+    const tooltipBase = { trigger: "axis", triggerOn: "mousemove|click", axisPointer: { type: "line", lineStyle: { color: "#b64b3e", width: 1 } }, backgroundColor: "#0b3524", borderWidth: 0, textStyle: { color: "#fff", fontSize: 12 }, confine: true };
+    
+    // --- selettori dei governi -----------------------------------------------
+    function fillGovSelect(select, periods, onChange) {
+      const options = GOV.filter(g => span(periods, g)).map(g => `<option value="${g.id}">${g.name} (${g.start.slice(0, 4)}${g.end ? "–" + g.end.slice(0, 4) : " – oggi"})</option>`);
+      select.innerHTML = options.join("");
+      select.value = "meloni";
+      select.addEventListener("change", () => onChange(select.value));
+    }
+    const govById = id => GOV.find(g => g.id === id);
+    const charts = [];
+    
+    // ========================================================================
+    // 1. Lavoro
+    // ========================================================================
+    (function lavoro() {
+      const L = DATA.labour, periods = L.quarters.map(qInfo);
+      const xmin = periods[0].start, xmax = periods.at(-1).end + 45 * 864e5;
+      const el = document.getElementById("chart-lavoro");
+      const chart = echarts.init(el, null, { renderer: "svg" });
+      const MEASURES = [["occupati", "Occupati", C.green], ["disoccupati", "Disoccupati", C.red], ["inattivi", "Inattivi", C.blue]];
+      let view = "levels", highlight = "meloni";
+      const note = document.querySelector("[data-labour-note]");
+    
+      function tooltip(params) {
+        const i = nearest(periods, params[0].axisValue), p = periods[i], g = govFor(p);
+        let html = `<b>${p.label}</b> · governo ${g ? g.name : "–"}`;
+        if (view === "levels") for (const [k, name] of MEASURES) html += `<br>${name}: ${fmtPeople(L[k][i])}`;
+        else {
+          const s = g && span(periods, g);
+          if (s) { html += `<br><span style="opacity:.75">dal ${periods[s.base].label}${s.truncated ? " (primo dato disponibile)" : ""}</span>`; for (const [k, name] of MEASURES) html += `<br>${name}: ${fmtDelta(L[k][i] - L[k][s.base])}`; }
+        }
+        return html;
+      }
+      function render() {
+        chart.clear();
+        const ax = baseAxes();
+        if (view === "levels") {
+          const grids = MEASURES.map((_, gi) => ({ left: 8, right: 16, top: `${6 + gi * 32}%`, height: "21%", containLabel: true }));
+          chart.setOption({
+            animation: false, grid: grids,
+            title: MEASURES.map(([, name], gi) => ({ text: name, left: 12, top: `${gi * 32}%`, textStyle: { fontSize: 12, fontWeight: 700, color: C.ink, fontFamily: "Arial, Helvetica, sans-serif" } })),
+            tooltip: { ...tooltipBase, formatter: tooltip },
+            axisPointer: { link: [{ xAxisIndex: "all" }] },
+            xAxis: MEASURES.map((_, gi) => ({ ...ax.xAxis, gridIndex: gi, min: xmin, max: xmax })),
+            yAxis: MEASURES.map((_, gi) => ({ ...ax.yAxis, gridIndex: gi, splitNumber: 3, axisLabel: { ...ax.yAxis.axisLabel, formatter: fmtAxisPeople } })),
+            series: MEASURES.map(([k, name, color], gi) => ({
+              id: `lev-${k}`, name, type: "line", xAxisIndex: gi, yAxisIndex: gi, showSymbol: false,
+              data: periods.map((p, i) => [p.mid, L[k][i]]), lineStyle: { color, width: 2.2 }, itemStyle: { color },
+              markArea: markAreaOpt(xmin, xmax, highlight), markLine: markLineOpt(xmin, xmax)
+            }))
+          });
+          MEASURES.forEach(([k], gi) => relabel(chart, `lev-${k}`, gi, xmin, xmax, highlight, gi === 0));
+          note.textContent = "Tre scale diverse: ogni pannello si adatta ai propri numeri, così si vede il movimento, non il totale.";
+        } else {
+          const series = [];
+          for (const g of GOV) {
+            const s = span(periods, g); if (!s) continue;
+            for (const [k, name, color] of MEASURES) series.push({
+              id: `d-${k}-${g.id}`, name, type: "line", showSymbol: false,
+              data: periods.slice(s.base, s.end + 1).map((p, j) => [p.mid, L[k][s.base + j] - L[k][s.base]]),
+              lineStyle: { color, width: g.id === highlight ? 3 : 2 }, itemStyle: { color }, emphasis: { disabled: true }
+            });
+          }
+          series[0].markArea = markAreaOpt(xmin, xmax, highlight);
+          series[0].markLine = { ...markLineOpt(xmin, xmax), data: [...boundaryLines(xmin, xmax), { yAxis: 0, lineStyle: { color: "rgba(23,37,30,.45)", type: "solid" } }] };
+          chart.setOption({
+            animation: false, grid: { left: 8, right: 16, top: 30, bottom: 6, containLabel: true },
+            tooltip: { ...tooltipBase, formatter: tooltip },
+            xAxis: { ...ax.xAxis, min: xmin, max: xmax },
+            yAxis: { ...ax.yAxis, scale: false, axisLabel: { ...ax.yAxis.axisLabel, formatter: fmtAxisDelta } },
+            series
+          });
+          relabel(chart, series[0].id, 0, xmin, xmax, highlight, true);
+          note.textContent = "Ogni governo riparte da zero: la linea dice quante persone in più o in meno rispetto all’ultimo trimestre prima dell’insediamento.";
+        }
+        values();
+      }
+      function values() {
+        const g = govById(highlight), s = span(periods, g), box = document.querySelector('[data-values="lavoro"]');
+        if (!s) { box.innerHTML = ""; return; }
+        const when = `dal ${periods[s.base].label} al ${periods[s.end].label}${s.truncated ? " · dal primo dato disponibile" : ""}`;
+        box.innerHTML = MEASURES.map(([k, name]) => `<div><span>${name} · governo ${g.name}</span><b>${fmtDelta(L[k][s.end] - L[k][s.base])}</b><small>${when}</small></div>`).join("");
+      }
+      fillGovSelect(document.querySelector('[data-gov="lavoro"]'), periods, id => { highlight = id; render(); });
+      document.querySelectorAll("[data-labour-view]").forEach(btn => btn.addEventListener("click", () => {
+        view = btn.dataset.labourView;
+        document.querySelectorAll("[data-labour-view]").forEach(b => { const on = b === btn; b.classList.toggle("active", on); b.setAttribute("aria-pressed", String(on)); });
+        render();
+      }));
+      render();
+      charts.push({ chart, render });
+    })();
+    
+    // ========================================================================
+    // 2 e 3. PIL e pressione fiscale: Italia in evidenza, Europa come riferimento
+    // ========================================================================
+    function europeChart({ id, key, periods, series, format, axisFormat, valueBox, selectEl, deltaText }) {
+      const xmin = periods[0].start, xmax = periods.at(-1).end + (key === "gdp" ? 45 : 120) * 864e5;
+      const el = document.getElementById(id);
+      const chart = echarts.init(el, null, { renderer: "svg" });
+      let highlight = "meloni";
+      const STYLE = {
+        IT: { color: C.green, width: 2.6, z: 5 }, EU27_2020: { color: C.eu, width: 2, type: "dashed", z: 4 },
+        DE: { color: C.peer, width: 1.3, z: 2 }, FR: { color: C.peer, width: 1.3, z: 2 }, ES: { color: C.peer, width: 1.3, z: 2 }
+      };
+      function tooltip(params) {
+        const i = nearest(periods, params[0].axisValue), p = periods[i], g = govFor(p);
+        let html = `<b>${p.label}</b> · governo ${g ? g.name : "–"}`;
+        for (const geo of ["IT", "EU27_2020", "DE", "FR", "ES"]) { const v = series[geo][i]; html += `<br>${GEO[geo]}: ${v == null ? "n.d." : format(v)}`; }
+        return html;
+      }
+      function render() {
+        chart.clear();
+        const ax = baseAxes();
+        const list = ["DE", "FR", "ES", "EU27_2020", "IT"].map(geo => ({
+          id: geo, name: GEO[geo], type: "line", showSymbol: false, z: STYLE[geo].z,
+          data: periods.map((p, i) => [p.mid, series[geo][i]]), connectNulls: false,
+          lineStyle: { color: STYLE[geo].color, width: STYLE[geo].width, type: STYLE[geo].type || "solid" }, itemStyle: { color: STYLE[geo].color },
+          endLabel: { show: true, formatter: GEO[geo], color: geo === "IT" ? C.green : geo === "EU27_2020" ? C.eu : "#8a938a", fontSize: 11, fontWeight: geo === "IT" ? 800 : 600, distance: 6 },
+          labelLayout: { moveOverlap: "shiftY" }, emphasis: { disabled: true }
+        }));
+        list[0].markArea = markAreaOpt(xmin, xmax, highlight);
+        list[0].markLine = markLineOpt(xmin, xmax);
+        chart.setOption({
+          animation: false, grid: { left: 8, right: 74, top: 30, bottom: 6, containLabel: true },
+          tooltip: { ...tooltipBase, formatter: tooltip },
+          xAxis: { ...ax.xAxis, min: xmin, max: xmax },
+          yAxis: { ...ax.yAxis, axisLabel: { ...ax.yAxis.axisLabel, formatter: axisFormat } },
+          series: list
+        });
+        relabel(chart, "DE", 0, xmin, xmax, highlight, true);
+        values();
+      }
+      function values() {
+        const g = govById(highlight), s = span(periods, g);
+        valueBox.innerHTML = s ? deltaText(g, s) : "";
+      }
+      fillGovSelect(selectEl, periods, id => { highlight = id; render(); });
+      render();
+      charts.push({ chart, render });
+    }
+    const lastIndex = (arr, end) => { let i = end; while (i >= 0 && arr[i] == null) i--; return i; };
+    (function pil() {
+      const G = DATA.gdp, periods = G.quarters.map(qInfo);
+      europeChart({
+        id: "chart-pil", key: "gdp", periods, series: G.series,
+        format: v => v.toLocaleString("it-IT", { maximumFractionDigits: 1 }), axisFormat: v => String(v),
+        valueBox: document.querySelector('[data-values="pil"]'), selectEl: document.querySelector('[data-gov="pil"]'),
+        deltaText: (g, s) => ["IT", "EU27_2020"].map(geo => {
+          const e = lastIndex(G.series[geo], s.end), b = G.series[geo][s.base];
+          if (e < 0 || b == null) return "";
+          return `<div><span>${GEO[geo]} · governo ${g.name}</span><b>${fmtPctDelta((G.series[geo][e] / b - 1) * 100)}</b><small>PIL reale dal ${periods[s.base].label} al ${periods[e].label}</small></div>`;
+        }).join("")
+      });
+    })();
+    (function fisco() {
+      const T = DATA.tax, periods = T.years.map(yInfo);
+      europeChart({
+        id: "chart-fisco", key: "tax", periods, series: T.series, format: fmtPct, axisFormat: v => `${v}%`,
+        valueBox: document.querySelector('[data-values="fisco"]'), selectEl: document.querySelector('[data-gov="fisco"]'),
+        deltaText: (g, s) => {
+          const e = lastIndex(T.series.IT, s.end), b = T.series.IT[s.base];
+          if (e < 0 || b == null) return "";
+          const diff = T.series.IT[e] - b;
+          const eu = lastIndex(T.series.EU27_2020, e);
+          return `<div><span>Italia · governo ${g.name}</span><b>da ${fmtPct(b)} a ${fmtPct(T.series.IT[e])}</b><small>${sign(diff)}${it1(Math.abs(diff))} punti dal ${periods[s.base].label} al ${periods[e].label}</small></div>` +
+            (eu >= s.base && T.series.EU27_2020[s.base] != null ? `<div><span>Media Ue · stesso periodo</span><b>da ${fmtPct(T.series.EU27_2020[s.base])} a ${fmtPct(T.series.EU27_2020[eu])}</b><small>${periods[s.base].label} e ${periods[eu].label}</small></div>` : "");
+        }
+      });
+    })();
+    
+    // --- opzioni del mock-up e resize ------------------------------------------
+    document.querySelectorAll("[data-band-mode]").forEach(btn => btn.addEventListener("click", () => {
+      bandMode = btn.dataset.bandMode;
+      document.querySelectorAll("[data-band-mode]").forEach(b => { const on = b === btn; b.classList.toggle("active", on); b.setAttribute("aria-pressed", String(on)); });
+      charts.forEach(c => c.render());
+    }));
+    let timer = null;
+    window.addEventListener("resize", () => { clearTimeout(timer); timer = setTimeout(() => charts.forEach(c => { c.chart.resize(); c.render(); }), 120); });
+    })();
+    </script>
+    
+  </body>
+</html>
