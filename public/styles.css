@@ -1124,3 +1124,39 @@ dialog h3 { margin-top: 30px; font-family: var(--font-display); }
   .income-result-card h3 strong { font-size: clamp(1.7rem, 7.8vw, 2.65rem); overflow-wrap: anywhere; }
   .income-result-metrics strong { overflow-wrap: anywhere; }
 }
+
+/* Regioni: residuo fiscale (CPT) e spesa dello Stato per regione (BDAP). Mobile
+   first: il grafico a barre orizzontali tiene tutte le 21 righe leggibili a 390px. */
+[data-regions] { min-width: 0; }
+.analysis-section.regions-page { padding-top: 14px; }
+.regions-page .section-heading { margin-bottom: 26px; }
+.regions-page h1 { margin: 0; font-family: var(--font-display); font-weight: 700; letter-spacing: -.055em; line-height: 1; font-size: clamp(2.2rem, 5vw, 4.4rem); }
+.regions-playground .playground-head h2 { max-width: 720px; margin: 0; font-family: var(--font-display); font-size: clamp(1.6rem, 3.5vw, 3.1rem); letter-spacing: -.055em; line-height: 1; }
+.regions-stage { min-height: 0; padding: 18px 10px; }
+.regions-stage-inner { width: min(100%, 1020px); }
+.regions-hint { margin: 0 0 8px; color: var(--muted); font-size: .85rem; }
+.regions-hint b { color: var(--green); }
+.regions-chart { width: 100%; height: 300px; }
+.regions-chart.tall { height: 600px; }
+.regions-back { min-height: 44px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--green); font: inherit; font-size: .8rem; font-weight: 800; cursor: pointer; }
+.regions-back:hover { background: var(--paper); }
+.regions-readout .pos { color: var(--green); }
+.regions-readout .neg { color: var(--italy-red); }
+.regions-table-details { padding: 0 18px; border-top: 1px solid var(--line); }
+.regions-table-details summary { cursor: pointer; color: var(--green); font-weight: 700; font-size: .88rem; padding: 12px 0; }
+.regions-table-details small { display: block; color: var(--muted); font-weight: 400; font-size: .72rem; }
+.regions-method { margin-top: 24px; padding: 16px 0 0; }
+.regions-method p { margin: 0 0 10px; }
+.regions-method a, .regions-playground .playground-foot a { color: var(--green); font-weight: 800; }
+[data-regions] :is(select, button, summary):focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+@media (max-width: 760px) {
+  .regions-playground .playground-controls .regions-back { grid-column: 1 / -1; }
+}
+@media (min-width: 821px) {
+  .regions-stage { padding: 36px 34px; }
+  .regions-chart { height: 360px; }
+  .regions-chart.tall { height: 690px; }
+  .regions-table-details { padding: 0 34px; }
+}
+[data-regions] .question-card small { display: block; margin-top: 4px; color: var(--muted); font-size: .66rem; font-weight: 600; }
+[data-regions] .question-card[aria-selected="true"] small { color: rgba(255,255,255,.72); }

@@ -116,6 +116,7 @@ const NAV_LINKS = [
   { href: "/previsto-e-speso", group: "stato", label: t`Previsto e speso`, question: t`Quanto era previsto e quanto è uscito davvero?`, blurb: t`Legge di bilancio, spese autorizzate e pagamenti a confronto, anno per anno.` },
   { href: "/debito-pubblico", group: "stato", label: t`Debito pubblico`, question: t`Quanto debito abbiamo e chi lo possiede?`, blurb: t`Quanto è, in che forma, chi lo detiene e quanto costa in interessi, con i dati Eurostat.` },
   { href: "/pensioni", group: "stato", label: t`Pensioni`, question: t`Quanto costano le pensioni e chi le paga?`, blurb: t`Spesa pensionistica, finanziamento e beneficiari, con i dati Eurostat trasmessi da ISTAT.` },
+  { href: "/regioni", group: "confronti", label: t`Regioni`, question: t`Quali regioni versano più di quanto ricevono?`, blurb: t`Residuo fiscale regione per regione dal 2000, con i Conti Pubblici Territoriali della Presidenza del Consiglio.` },
   { href: "/europa", group: "confronti", label: t`Europa`, question: t`E rispetto ai francesi? Ai tedeschi?`, blurb: t`Debito, sanità, scuola: confronta tutti i 27 Stati UE, con classifica e valori per abitante.` },
   { href: "/le-mie-tasse", group: "tu", label: t`Le mie tasse`, question: t`Dove vanno le mie tasse?`, blurb: t`Stima la tua IRPEF e vedi come si divide tra le voci di spesa del bilancio dello Stato.` },
   { href: "/redditi", group: "tu", label: t`Redditi`, question: t`Quanto dichiarano gli italiani, e tu dove ti collochi?`, blurb: t`Le classi di reddito per fascia d’età nelle dichiarazioni raccolte dal MEF, con il tuo confronto.` },
@@ -126,7 +127,9 @@ const NAV_SOURCES = {
   finanze: { href: "https://www1.finanze.gov.it/finanze/analisi_stat/public/index.php?opendata=yes", label: "MEF · Finanze" },
   mef: { href: "https://bdap-opendata.rgs.mef.gov.it/content/api", label: "MEF" },
   eurostat: { href: "https://ec.europa.eu/eurostat/databrowser/", label: "Eurostat" },
-  bancaditalia: { href: "https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html", label: "Banca d’Italia" }
+  bancaditalia: { href: "https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html", label: "Banca d’Italia" },
+  // Conti Pubblici Territoriali: Presidenza del Consiglio, Dipartimento per le politiche di coesione.
+  cpt: { href: "https://politichecoesione.governo.it/it/politica-di-coesione/misurazione-valutazione-e-trasparenza/la-misurazione-delle-politiche-di-coesione/conti-pubblici-territoriali-cpt/i-dati/catalogo-open-cpt/", label: "Palazzo Chigi" }
 };
 
 function renderSiteHeader() {
@@ -183,7 +186,9 @@ function renderSiteFooter() {
     ? `<a href="${NAV_SOURCES.eurostat.href}" target="_blank" rel="noreferrer">${t`Banca dati Eurostat`} ↗</a>`
     : sourceKey === "bancaditalia"
       ? `<a href="${NAV_SOURCES.bancaditalia.href}" target="_blank" rel="noreferrer">${t`Conti distributivi Banca d’Italia`} ↗</a>`
-      : `<a href="${NAV_SOURCES.mef.href}" target="_blank" rel="noreferrer">${t`API ufficiali BDAP`} ↗</a>`;
+      : sourceKey === "cpt"
+        ? `<a href="${NAV_SOURCES.cpt.href}" target="_blank" rel="noreferrer">${t`Catalogo open dei Conti Pubblici Territoriali`} ↗</a>`
+        : `<a href="${NAV_SOURCES.mef.href}" target="_blank" rel="noreferrer">${t`API ufficiali BDAP`} ↗</a>`;
   // In fondo a ogni pagina, l'elenco completo delle pagine per gruppo, dallo stesso registro del menu.
   const path = pagePath();
   const pages = NAV_GROUPS.map(group => `<div class="footer-group"><p>${group.label}</p>${NAV_LINKS.filter(link => link.group === group.id).map(link =>
@@ -4389,7 +4394,7 @@ async function initialize() {
     else if (elements.grid) await initializeCatalog();
     // La pagina Europa monta il suo modulo a parte (initializeEuropeComparison), ma menu,
     // hamburger e tasti condivisi vivono in bindEvents: senza questa riga il menu resta muto.
-    else if (document.querySelector("[data-europe]")) bindEvents();
+    else if (document.querySelector("[data-europe], [data-regions]")) bindEvents();
     else await initializeHome();
   } catch (error) {
     console.error(error);
@@ -4416,3 +4421,23 @@ async function initializeEuropeComparison() {
   }
 }
 initializeEuropeComparison();
+
+// Pagina Regioni: residuo fiscale (CPT, Presidenza del Consiglio) e spesa dello
+// Stato per regione (BDAP). Il modulo è caricato solo qui, come per Europa.
+async function initializeRegions() {
+  const root = document.querySelector("[data-regions]");
+  if (!root) return;
+  try {
+    const [accounts, stateSpending, { mountRegionsExplorer }] = await Promise.all([
+      fetchJson("/data/territorial-accounts.json"),
+      fetchJson("/data/state-spending-regions.json").catch(error => { console.error(error); return null; }),
+      import(`./regioni.js${new URL(import.meta.url).search}`)
+    ]);
+    mountRegionsExplorer(root, { accounts, stateSpending }, { t, locale: LOCALE_TAG });
+  } catch (error) {
+    console.error(error);
+    root.textContent = t`I dati sulle regioni non sono disponibili in questo momento. Riprova ricaricando la pagina.`;
+    root.setAttribute("role", "alert");
+  }
+}
+initializeRegions();

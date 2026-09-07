@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-"Come siamo messi?" is a civic-education portal that explains Italy's public accounts using only data from BDAP (Banca Dati delle Amministrazioni Pubbliche, MEF's open data catalog), plus a small number of explicitly declared external sources (ISTAT inflation index, Eurostat household, pension, debt and European comparison indicators, Banca d'Italia distributional wealth accounts, MEF Dipartimento delle Finanze income distribution). It's a Node.js static server + vanilla JS frontend — no build step, no UI framework, no npm packages beyond Node itself. The only frontend dependency is Apache ECharts, vendored as a single static file in `public/vendor/echarts.min.js` (loaded via a classic `<script>` tag, exposed as `window.echarts`). All UI copy is Italian.
+"Come siamo messi?" is a civic-education portal that explains Italy's public accounts using only data from BDAP (Banca Dati delle Amministrazioni Pubbliche, MEF's open data catalog), plus a small number of explicitly declared external sources (ISTAT inflation index, Eurostat household, pension, debt and European comparison indicators, Banca d'Italia distributional wealth accounts, MEF Dipartimento delle Finanze income distribution, and the Conti Pubblici Territoriali of the Presidenza del Consiglio for regional revenue and spending). It's a Node.js static server + vanilla JS frontend — no build step, no UI framework, no npm packages beyond Node itself. The only frontend dependency is Apache ECharts, vendored as a single static file in `public/vendor/echarts.min.js` (loaded via a classic `<script>` tag, exposed as `window.echarts`). All UI copy is Italian.
 
 The product's core discipline: **strictly separate what BDAP actually says from what the portal infers.** Declared inferences (content type, cadence, grouping) are labeled as such in the UI and never silently presented as source data. External sources (ISTAT, Eurostat, Banca d'Italia) are cited separately, everywhere they're used. See `README.md` ("Che cosa è fonte e che cosa è inferenza") and `docs/catalogo-dati.md` for the full reasoning.
 
@@ -24,6 +24,7 @@ npm run sync:households # rebuild households.json from Eurostat SDMX API
 npm run sync:wealth     # rebuild wealth.json from Banca d'Italia's DWA Excel file
 npm run sync:europe     # rebuild europe.json from the Eurostat API (27 EU states, debt/COFOG spending/pensions, population)
 npm run sync:income     # rebuild income.json from MEF Dipartimento delle Finanze CSVs (declared income by age band)
+npm run sync:regions    # rebuild territorial-accounts.json (CPT, politichecoesione.governo.it) and state-spending-regions.json (BDAP Spesa Statale Regionalizzata)
 npm run build           # node scripts/build-site.mjs: copies the files listed in site-assets.json into dist/ (what Vercel serves)
 npm run enrich          # node scripts/enrich-catalog.mjs
 npm test                # node --test (runs test/*.test.mjs)

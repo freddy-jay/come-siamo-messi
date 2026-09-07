@@ -58,3 +58,8 @@
 !/public/sitemap.xml
 !/public/styles.css
 !/public/vendor/echarts.min.js
+!/public/regioni.html
+!/public/en/regioni.html
+!/public/regioni.js
+!/public/data/territorial-accounts.json
+!/public/data/state-spending-regions.json
