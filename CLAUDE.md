@@ -24,6 +24,7 @@ npm run sync:households # rebuild households.json from Eurostat SDMX API
 npm run sync:wealth     # rebuild wealth.json from Banca d'Italia's DWA Excel file
 npm run sync:europe     # rebuild europe.json from the Eurostat API (27 EU states, debt/COFOG spending/pensions, population)
 npm run sync:income     # rebuild income.json from MEF Dipartimento delle Finanze CSVs (declared income by age band)
+npm run sync:come-va    # rebuild come-va.json from Eurostat (labour market, GDP index, tax burden; governments from sync-analyses.mjs)
 npm run sync:regions    # rebuild territorial-accounts.json (CPT, politichecoesione.governo.it) and state-spending-regions.json (BDAP Spesa Statale Regionalizzata)
 npm run build           # node scripts/build-site.mjs: copies the files listed in site-assets.json into dist/ (what Vercel serves)
 npm run enrich          # node scripts/enrich-catalog.mjs
@@ -48,6 +49,7 @@ Node.js >= 20 required, no install step.
 7. `scripts/sync-income.mjs` writes `income.json` (NOT from BDAP): MEF Dipartimento delle Finanze CSVs (34 income bands x 5 age groups, unpublished cells kept as `null`), host check on `finanze.gov.it`; the pure model is `public/income-model.js`, the page module `public/redditi.js` (mounted by `app.js` when `#income-form` exists, receiving `{ t, locale }`).
 8. `scripts/enrich-catalog.mjs` is a small standalone enrichment step over the catalog.
 9. `scripts/build-site.mjs` builds `dist/` for Vercel from the explicit allowlist `site-assets.json` (`.vercelignore` mirrors it). **A page or asset missing from that list is 404 in production**; `test/site-assets.test.mjs` checks every HTML page, every asset it loads, every JS import and every `/data/*.json` read against the manifest.
+10. `scripts/sync-come-va.mjs` writes `come-va.json` (NOT from BDAP): Eurostat SDMX-CSV series for the labour market (Italy, quarterly), the GDP volume index and the tax burden (27 EU states plus EU-27 and euro area), plus the cabinet list `GOVERNMENTS` and its sources exported by `sync-analyses.mjs`, so the government bands on `/lavoro`, `/crescita` and `/pressione-fiscale` (module `public/come-va.js`) use the same chronology as the rest of the portal; a test checks the two lists are identical. Host check: `ec.europa.eu` on the `/eurostat/api/dissemination/sdmx/2.1/data/` path.
 
 All sync scripts follow the same safe-write pattern: build the new snapshot in memory, validate it, write to a temp file, then `rename()` over the target — so `public/data/*.json` is only ever replaced by a fully-validated snapshot, never partially written. When adding a new sync script, follow this pattern and reuse `officialDataUrl`-style host validation rather than trusting URLs embedded in fetched data.
 

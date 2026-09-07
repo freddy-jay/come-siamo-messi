@@ -118,6 +118,9 @@ const NAV_LINKS = [
   { href: "/pensioni", group: "stato", label: t`Pensioni`, question: t`Quanto costano le pensioni e chi le paga?`, blurb: t`Spesa pensionistica, finanziamento e beneficiari, con i dati Eurostat trasmessi da ISTAT.` },
   { href: "/regioni", group: "confronti", label: t`Regioni`, question: t`Quali regioni versano più di quanto ricevono?`, blurb: t`Residuo fiscale regione per regione dal 2000, con i Conti Pubblici Territoriali della Presidenza del Consiglio.` },
   { href: "/europa", group: "confronti", label: t`Europa`, question: t`E rispetto ai francesi? Ai tedeschi?`, blurb: t`Debito, sanità, scuola: confronta tutti i 27 Stati UE, con classifica e valori per abitante.` },
+  { href: "/lavoro", group: "confronti", label: t`Lavoro`, question: t`Chi ha creato più posti di lavoro?`, blurb: t`Occupati, disoccupati e inattivi trimestre per trimestre dal 2009, con i governi in carica sullo sfondo. Dati Eurostat.` },
+  { href: "/crescita", group: "confronti", label: t`Crescita`, question: t`L’Italia cresce meno degli altri?`, blurb: t`Il PIL italiano contro la media europea e gli altri paesi dal 2000, governo per governo. Dati Eurostat.` },
+  { href: "/pressione-fiscale", group: "confronti", label: t`Pressione fiscale`, question: t`Le tasse sono salite o scese, e con chi al governo?`, blurb: t`Tasse e contributi in rapporto al PIL dal 1995, Italia ed Europa, con i governi in carica sullo sfondo. Dati Eurostat.` },
   { href: "/le-mie-tasse", group: "tu", label: t`Le mie tasse`, question: t`Dove vanno le mie tasse?`, blurb: t`Stima la tua IRPEF e vedi come si divide tra le voci di spesa del bilancio dello Stato.` },
   { href: "/redditi", group: "tu", label: t`Redditi`, question: t`Quanto dichiarano gli italiani, e tu dove ti collochi?`, blurb: t`Le classi di reddito per fascia d’età nelle dichiarazioni raccolte dal MEF, con il tuo confronto.` },
   { href: "/ricchezza", group: "tu", label: t`Ricchezza`, question: t`Quanto sono ricche le famiglie italiane?`, blurb: t`Patrimonio per decili e dove ti collochi, con i conti distributivi della Banca d’Italia.` }
@@ -4394,7 +4397,7 @@ async function initialize() {
     else if (elements.grid) await initializeCatalog();
     // La pagina Europa monta il suo modulo a parte (initializeEuropeComparison), ma menu,
     // hamburger e tasti condivisi vivono in bindEvents: senza questa riga il menu resta muto.
-    else if (document.querySelector("[data-europe], [data-regions]")) bindEvents();
+    else if (document.querySelector("[data-europe], [data-regions], [data-come-va]")) bindEvents();
     else await initializeHome();
   } catch (error) {
     console.error(error);
@@ -4441,3 +4444,19 @@ async function initializeRegions() {
   }
 }
 initializeRegions();
+
+// Pagine "Come va l'Italia?" (lavoro, crescita, pressione fiscale): un solo modulo, montato
+// sull'elemento [data-come-va] con lo snapshot Eurostat, come per Europa e Regioni.
+async function initializeComeVa() {
+  const root = document.querySelector("[data-come-va]");
+  if (!root) return;
+  try {
+    const [snapshot, { mountComeVa }] = await Promise.all([fetchJson("/data/come-va.json"), import(`./come-va.js${new URL(import.meta.url).search}`)]);
+    mountComeVa(root, snapshot, { t, locale: LOCALE_TAG });
+  } catch (error) {
+    console.error(error);
+    root.textContent = t`I dati su lavoro, crescita e tasse non sono disponibili in questo momento. Riprova ricaricando la pagina.`;
+    root.setAttribute("role", "alert");
+  }
+}
+initializeComeVa();

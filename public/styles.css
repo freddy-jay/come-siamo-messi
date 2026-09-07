@@ -1160,3 +1160,37 @@ dialog h3 { margin-top: 30px; font-family: var(--font-display); }
 }
 [data-regions] .question-card small { display: block; margin-top: 4px; color: var(--muted); font-size: .66rem; font-weight: 600; }
 [data-regions] .question-card[aria-selected="true"] small { color: rgba(255,255,255,.72); }
+
+/* "Come va l'Italia?" (lavoro, crescita, pressione fiscale): schede del sito con i governi sullo sfondo. */
+.come-va-page .section-heading { margin-bottom: 26px; }
+.come-va-page h1 { margin: .5rem 0; font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3.5rem); letter-spacing: -.045em; line-height: 1.08; }
+.come-va-tools { margin-top: 16px; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px; }
+.come-va-tools .come-va-note { margin: 0; max-width: 640px; }
+.come-va-select { min-width: 210px; padding: 7px 11px 6px; display: flex; flex-direction: column; border: 1px solid #cad3c9; border-radius: 12px; background: white; }
+.come-va-select span { color: #78847d; font-size: .56rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.come-va-select select { width: 100%; min-width: 0; padding: 3px 0; border: 0; outline: 0; color: var(--ink); background: transparent; font: inherit; font-size: .82rem; font-weight: 800; cursor: pointer; }
+.come-va-select:focus-within { outline: 3px solid var(--green); outline-offset: 2px; }
+.come-va-values.values-3 { grid-template-columns: repeat(3, 1fr); }
+.come-va-values.values-2 { grid-template-columns: 1fr 1fr; }
+.come-va-values b { font-variant-numeric: tabular-nums; color: var(--green-dark); }
+.come-va-chart { height: clamp(300px, 34vw, 380px); }
+.come-va-chart.tall { height: clamp(470px, 52vw, 540px); }
+.come-va-legend { margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--muted); font-size: .76rem; }
+.come-va-legend i { display: inline-block; width: 16px; height: 0; margin-right: 6px; border-top: 3px solid currentColor; border-radius: 2px; vertical-align: middle; }
+.come-va-note { margin: 8px 0 12px; color: var(--muted); font-size: .76rem; }
+.come-va-note:empty { display: none; }
+.come-va-card .europe-history-details { margin: 6px 0 14px; }
+.come-va-card .europe-method { margin: 0 -34px; padding: 16px 34px; }
+.come-va-page .next-chapter { margin-top: 28px; }
+@media (max-width: 760px) {
+  .come-va-tools { flex-direction: column; align-items: stretch; }
+  .come-va-tools .view-switch { width: 100%; }
+  .come-va-tools .view-switch button { flex: 1; padding: 9px 6px; }
+  .come-va-select { min-width: 0; }
+  .come-va-values { gap: 8px; }
+  .come-va-values.values-3 b { font-size: clamp(1rem, 5.4vw, 1.6rem); }
+  .come-va-values.values-2 b { font-size: clamp(1.2rem, 6vw, 1.8rem); }
+  .come-va-chart { height: 320px; }
+  .come-va-chart.tall { height: 500px; }
+  .come-va-card .europe-method { margin: 0 -20px; padding: 14px 20px; }
+}
