@@ -977,8 +977,6 @@ export const EN = {
   "Tutti": "All",
   "persone": "people",
   "Distribuzione dei redditi {0}: ogni colonna somma al 100%. Tocca una fascia per conteggi e percentuali dettagliate.": "{0} income distribution: each column adds up to 100%. Open an income band for counts and detailed percentages.",
-  "Reddito": "Income",
-  "mila €": "€000s",
   "Chiudi i dettagli della fascia": "Close band details",
   "Quota e numero di contribuenti in questa fascia di reddito, per età.": "Share and number of taxpayers in this income band, by age.",
   "su": "of",

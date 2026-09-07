@@ -1175,7 +1175,8 @@ dialog h3 { margin-top: 30px; font-family: var(--font-display); }
 .income-table tfoot th, .income-table tfoot td { background: var(--paper); font-weight: 700; }
 .income-table-foot { display: flex; justify-content: space-between; gap: 24px; align-items: center; margin-top: 16px; color: var(--muted); font-size: .875rem; }
 .income-table-foot > span:last-child { max-width: 520px; }
-.income-key { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+/* La legenda del colore e’ una frase, non piu’ due numeri: va a capo invece di sforare. */
+.income-key { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; }
 .income-key b { color: var(--ink); font-variant-numeric: tabular-nums; }
 .income-key i { width: 55px; height: 14px; border-radius: 3px; background: linear-gradient(90deg, #f1f5ec, var(--green)); }
 .income-source-note { margin: 14px 0 0; color: var(--muted); font-size: .8rem; line-height: 1.5; }
@@ -1748,3 +1749,15 @@ i.mix-financial { background: #4f9bb5; }
   #come-va[aria-busy="true"] { min-height: 900px; padding: 26px 34px; }
   #come-va[aria-busy="true"][data-come-va="lavoro"] { min-height: 1050px; }
 }
+
+/* Tabella dei redditi: i due assi hanno un nome fuori dalla griglia, come in un grafico.
+   Prima nulla diceva che le colonne fossero fasce d'eta' e le righe fasce di reddito: chi
+   arrivava sulla tabella vedeva sei colonne di numeri senza sapere che cosa le distinguesse.
+   Il nome verticale usa writing-mode invece di una rotazione, cosi' occupa davvero la sua
+   colonna e resta allineato anche quando le fasce diventano trentaquattro. */
+.income-axes { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: ". x" "y table"; gap: 4px 6px; }
+.income-axis-x { grid-area: x; margin: 0; padding-bottom: 2px; color: var(--muted); font-size: .64rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; text-align: center; }
+.income-axis-y { grid-area: y; margin: 0; display: flex; align-items: center; justify-content: center; gap: 8px; writing-mode: vertical-rl; transform: rotate(180deg); color: var(--muted); font-size: .64rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.income-axis-y small { font-size: .62rem; font-weight: 700; letter-spacing: .04em; text-transform: none; }
+.income-axes .income-table-scroll { grid-area: table; }
+.income-table .income-corner small { display: block; color: var(--muted); font-weight: 700; }

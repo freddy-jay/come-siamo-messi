@@ -96,34 +96,39 @@ export async function initializeIncome({ t, locale }) {
     const compactCount = total => total >= 1_000_000
       ? t`${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(total / 1_000_000)} mln`
       : t`${integer.format(Math.round(total / 1000))} mila`;
+    // Il segno di percentuale anche nella vista stretta: "23" da solo non dice di che cosa
+    // sia il 23. L'asterisco delle celle non pubblicate dalla fonte resta in coda.
+    const withPercent = value => value.endsWith("*") ? value.slice(0, -1) + "%*" : value + "%";
     const toggleAttributes = i => 'data-income-row="' + i + '" aria-expanded="false" aria-controls="income-row-detail-' + i + '"';
     // Le quote servono due volte (colore e legenda): si calcolano una volta sola.
     const matrix = rows.map(row => cohorts.map(group => boundsFor(group, row)));
     // Il colore misura la quota della colonna, con una rampa lineare fino al valore più alto
     // della tabella. Con il vecchio «quota × 1,8, al massimo 95» ogni quota sopra il 52,8%
     // riceveva lo stesso verde: 79,8% e 62,3% erano dipinti identici.
-    const peak = Math.max(...matrix.flatMap(row => row.map((bounds, j) => bounds[0] / cohorts[j].total)), 0.01);
-    const cell = (group, bounds, row, i) => {
-      const heat = bounds[0] / group.total / peak * 100;
+    // Il colore confronta le fasce dentro la stessa colonna, che e’ la lettura dichiarata
+    // sopra la griglia (ogni colonna somma a 100). Con una rampa unica per tutta la tabella
+    // la colonna 0–14, che sono 45 mila persone su 42,8 milioni, aveva da sola le due celle
+    // piu’ scure e sembrava la piu’ importante.
+    const columnPeak = cohorts.map((group, j) => Math.max(...matrix.map(row => row[j][0] / group.total), 0.01));
+    const cell = (group, bounds, row, i, j) => {
+      const heat = bounds[0] / group.total / columnPeak[j] * 100;
       const label = cohortName(group);
       const accessible = label + ": " + percentRange(bounds, group.total) + " · " + row.label + ". " + t`Apri i dettagli`;
-      return '<td data-label="' + escape(label) + '" class="' + (heat > 72 ? "heat-dark" : "") + (group.key === "all" ? " income-total-col" : "") + '" style="--heat:' + heat + '%"><button type="button" class="income-cell-button" ' + toggleAttributes(i) + ' aria-label="' + escape(accessible) + '"><span class="income-wide-value" aria-hidden="true">' + escape(percentRange(bounds, group.total)) + '</span><span class="income-compact-value" aria-hidden="true">' + escape(compactShare(bounds, group.total)) + '</span></button></td>';
+      return '<td data-label="' + escape(label) + '" class="' + (heat > 72 ? "heat-dark" : "") + (group.key === "all" ? " income-total-col" : "") + '" style="--heat:' + heat + '%"><button type="button" class="income-cell-button" ' + toggleAttributes(i) + ' aria-label="' + escape(accessible) + '"><span class="income-wide-value" aria-hidden="true">' + escape(percentRange(bounds, group.total)) + '</span><span class="income-compact-value" aria-hidden="true">' + escape(withPercent(compactShare(bounds, group.total))) + '</span></button></td>';
     };
     const header = group => {
       const short = group.key === "all" ? t`Tutti` : group.key === "oltre 64" ? "65+" : group.key.replace(" - ", "–<wbr>");
       return '<th scope="col"' + (group.key === "all" ? ' class="income-national-head"' : '') + '><span class="income-wide-value">' + cohortName(group) + '</span><span class="income-compact-value" aria-hidden="true">' + short + '</span><span class="visually-hidden income-mobile-only">' + cohortName(group) + '</span><small><span class="income-wide-value">' + integer.format(group.total) + ' ' + t`persone` + '</span><span class="income-compact-value">' + escape(compactCount(group.total)) + '</span></small></th>';
     };
-    tableRoot.innerHTML = '<table class="income-table"><caption class="visually-hidden">' + t`Distribuzione dei redditi ${data.taxYear}: ogni colonna somma al 100%. Tocca una fascia per conteggi e percentuali dettagliate.` + '</caption><thead><tr><th scope="col">' + t`Reddito` + '<small>' + t`mila €` + '</small></th>' + cohorts.map(header).join("") + '</tr></thead><tbody>' + rows.map((row, i) => {
+    tableRoot.innerHTML = '<table class="income-table"><caption class="visually-hidden">' + t`Distribuzione dei redditi ${data.taxYear}: ogni colonna somma al 100%. Tocca una fascia per conteggi e percentuali dettagliate.` + '</caption><thead><tr><th scope="col" class="income-corner"></th>' + cohorts.map(header).join("") + '</tr></thead><tbody>' + rows.map((row, i) => {
       const detailBody = '<div class="income-row-panel"><div class="income-row-panel-head"><h3>' + escape(row.label) + '</h3><button type="button" class="income-row-close" data-income-row="' + i + '" aria-label="' + t`Chiudi i dettagli della fascia` + '">×</button></div><p>' + t`Quota e numero di contribuenti in questa fascia di reddito, per età.` + '</p><dl>' + cohorts.map((group, j) => {
         const bounds = matrix[i][j];
         return '<div><dt>' + cohortName(group) + '</dt><dd><strong>' + escape(percentRange(bounds, group.total)) + '</strong><span>' + escape(numberRange(bounds)) + ' ' + t`su` + ' ' + integer.format(group.total) + '</span></dd></div>';
       }).join("") + '</dl><p class="income-note">' + t`Le percentuali dettagliate conservano i decimali; un intervallo segnala celle non pubblicate dalla fonte. Nelle fasce positive il limite inferiore è escluso, quello superiore incluso.` + '</p></div>';
-      return '<tr class="income-data-row"><th scope="row"><button type="button" class="income-band-button" ' + toggleAttributes(i) + ' aria-label="' + escape(t`Dettagli: ${row.label}`) + '"><span aria-hidden="true">' + escape(compactBand(row)).replace("–", "–<wbr>") + '</span></button></th>' + cohorts.map((group, j) => cell(group, matrix[i][j], row, i)).join("") + '</tr><tr class="income-detail-row" id="income-row-detail-' + i + '" hidden><td colspan="7">' + detailBody + '</td></tr>';
-    }).join("") + '</tbody><tfoot><tr><th scope="row">' + t`Totale` + '</th>' + cohorts.map(() => '<td><span class="income-wide-value">100%</span><span class="income-compact-value">100</span></td>').join("") + '</tr></tfoot></table>';
+      return '<tr class="income-data-row"><th scope="row"><button type="button" class="income-band-button" ' + toggleAttributes(i) + ' aria-label="' + escape(t`Dettagli: ${row.label}`) + '"><span aria-hidden="true">' + escape(compactBand(row)).replace("–", "–<wbr>") + '</span></button></th>' + cohorts.map((group, j) => cell(group, matrix[i][j], row, i, j)).join("") + '</tr><tr class="income-detail-row" id="income-row-detail-' + i + '" hidden><td colspan="7">' + detailBody + '</td></tr>';
+    }).join("") + '</tbody><tfoot><tr><th scope="row">' + t`Totale` + '</th>' + cohorts.map(() => '<td><span class="income-wide-value">100%</span><span class="income-compact-value">100%</span></td>').join("") + '</tr></tfoot></table>';
     // La legenda dichiara i due estremi della scala di colore: senza, il lettore non può
     // sapere che cosa significa il verde più scuro, e il massimo cambia fra 9 fasce e 34 classi.
-    const scale = document.querySelector("[data-income-scale]");
-    if (scale) scale.textContent = `${integer.format(Math.round(peak * 100))}%`;
     tableRoot.setAttribute("aria-busy", "false");
     detail.setAttribute("aria-pressed", String(detailed));
     detail.textContent = detailed ? t`Torna alle 9 fasce` : t`Mostra tutte le 34 classi MEF`;

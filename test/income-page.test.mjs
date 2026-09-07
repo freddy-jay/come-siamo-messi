@@ -32,7 +32,7 @@ async function pageHarness(lang, run) {
   };
   // I selettori usati da redditi.js: la frase d'apertura, il massimo della scala di
   // colore nella legenda e la pagina, che prende una classe se i dati non arrivano.
-  const SELECTORS = { "[data-income-lead]": "income-lead", "[data-income-scale]": "income-scale", ".income-page": "income-page" };
+  const SELECTORS = { "[data-income-lead]": "income-lead", ".income-page": "income-page" };
   const originalDocument = globalThis.document;
   const originalFetch = globalThis.fetch;
   globalThis.document = { documentElement: { lang }, getElementById: get, querySelector: selector => SELECTORS[selector] ? get(SELECTORS[selector]) : null };
@@ -69,15 +69,15 @@ test("the first view shows every age and all incomes without personal input", as
     assert.equal(get("income-amount").value, "");
     assert.equal(get("income-result").innerHTML, "");
     assert.equal(get("income-detail").disabled, false);
-    // La legenda dichiara il massimo della scala di colore: nelle 9 fasce è il 79,8%
-    // della colonna 0–14, e la rampa arriva fino a lì invece di saturarsi prima.
-    assert.equal(get("income-scale").textContent, "80%");
-    assert.match(table.innerHTML, /--heat:100%/);
+    // Il colore confronta le fasce dentro la stessa colonna: ogni colonna ha una e una sola
+    // cella al massimo della rampa, quindi la colonna 0–14 (45 mila persone) non domina piu’
+    // la tabella con le due celle piu’ scure.
+    assert.equal((table.innerHTML.match(/--heat:100%/g) ?? []).length, snapshot.groups.length + 1);
     get("income-detail").events.click();
     assert.equal((table.innerHTML.match(/scope="row"/g) ?? []).length, 35);
     assert.equal((table.innerHTML.match(/data-label="Tutte le età"/g) ?? []).length, 34);
     assert.equal(get("income-detail").attrs["aria-pressed"], "true");
-    assert.match(get("income-scale").textContent, /^\d+%$/);
+    assert.equal((table.innerHTML.match(/--heat:100%/g) ?? []).length, snapshot.groups.length + 1);
     get("income-detail").events.click();
     assert.equal((table.innerHTML.match(/scope="row"/g) ?? []).length, 10);
   });
