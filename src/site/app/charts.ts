@@ -261,7 +261,7 @@ export function renderEchartsTimeLine(
         axis: siteTheme().axisText,
         axisLine: siteTheme().axisLine,
         grid: siteTheme().grid,
-        selected: { color: siteTheme().selected, borderColor: siteTheme().white, borderWidth: 2 }
+        selected: { color: siteTheme().selected, borderColor: siteTheme().selectedRing, borderWidth: 2 }
       };
   const chart = chartFor(library, container);
   const years = points.map(item => item.year);
@@ -535,7 +535,11 @@ export function mountStageTimeLine(
 // Barra unica a tasselli in ECharts (imposte, blocchi di spesa, costi sanità): ogni
 // tassello è cliccabile con tooltip; la legenda sotto resta in HTML e continua a passare
 // dal click del factory (data-stage-key), così tutte le voci hanno un bersaglio comodo.
-const STACK_COLORS = [siteTheme().stack1, siteTheme().stack2, siteTheme().stack3] as const;
+// I tre gradini della barra, letti al momento del disegno e non all'import: una costante di
+// modulo resterebbe ferma al tema di allora. Sono tre e restano tre, perche' il testo che ci va
+// sopra e' dichiarato gradino per gradino in --stack-1/2/3-text.
+const STACK_STEPS = 3;
+const stackColors = (): readonly string[] => [siteTheme().stack1, siteTheme().stack2, siteTheme().stack3];
 
 // Una voce della barra a tasselli e delle barre orizzontali: short è il nome corto per il
 // grafico, label la spiegazione per esteso nel riquadro sotto.
@@ -607,14 +611,18 @@ export function mountStackedBar(
         itemStyle: {
           // L'indice è già ridotto con il modulo su una tupla non vuota, quindi il colore c'è
           // sempre: il ?? serve solo perché il tipo dell'accesso a indice non lo sa.
-          color: STACK_COLORS[index % STACK_COLORS.length] ?? siteTheme().primary,
+          color: stackColors()[index % STACK_STEPS] ?? siteTheme().primary,
           borderColor: item.key === selectedKey ? siteTheme().white : siteTheme().onDarkBorder,
           borderWidth: item.key === selectedKey ? 3 : 1,
           borderRadius: items.length === 1 ? 18 : index === 0 ? [18, 0, 0, 18] : index === items.length - 1 ? [0, 18, 18, 0] : 0
         },
         label: {
           show: !narrow && share >= 0.16,
-          color: index % STACK_COLORS.length === 2 ? siteTheme().ink : siteTheme().white,
+          // Il colore del testo dentro un tassello sta nel foglio di stile, un valore per gradino:
+          // nel tema chiaro i primi due sono bianchi e il terzo scuro, nel tema scuro sono tutti e tre
+          // scuri, perche' li' i tasselli sono azzurri chiari. Scritto qui sarebbe una scelta di
+          // colore presa in TypeScript, che il secondo tema rende sbagliata in silenzio.
+          color: siteTheme().stackText[index % STACK_STEPS] ?? siteTheme().ink,
           fontSize: 12,
           fontWeight: 700,
           overflow: "truncate",
@@ -717,7 +725,7 @@ export function mountCategoryBars(
           return {
             value: item.value,
             itemStyle: { color: item.key === selectedKey ? siteTheme().selected : siteTheme().primary, borderRadius: 999 },
-            label: { position: inside ? "insideRight" : "right", color: inside ? siteTheme().white : siteTheme().ink, distance: inside ? 10 : 5 }
+            label: { position: inside ? "insideRight" : "right", color: inside ? siteTheme().onPrimary : siteTheme().ink, distance: inside ? 10 : 5 }
           };
         }),
         label: {

@@ -1683,5 +1683,11 @@ export const EN: Readonly<Record<string, string>> = {
   "Pressione fiscale durante il {0}: i livelli sono di Eurostat, l’attribuzione degli anni al governo e la differenza in punti le calcola il portale.":
     "Tax burden during the {0}: the levels come from Eurostat, while the portal works out which years belong to the government and the difference in points.",
   "da {0} nel {1} a {2} nel {3}": "from {0} in {1} to {2} in {3}",
-  "Nella UE-27 è passata da {0} nel {1} a {2} nel {3}.": "In the EU-27 it went from {0} in {1} to {2} in {3}."
+  "Nella UE-27 è passata da {0} nel {1} a {2} nel {3}.": "In the EU-27 it went from {0} in {1} to {2} in {3}.",
+
+  // Interruttore del tema: un bottone solo, che dice dove porta.
+  "Passa alla pagina chiara": "Switch to the light page",
+  "Passa alla pagina scura": "Switch to the dark page",
+  "Pagina chiara": "Light page",
+  "Pagina scura": "Dark page"
 };

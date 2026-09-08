@@ -500,7 +500,7 @@ export function renderSankey(ctx: AppContext): void {
           // Il nodo centrale è largo pochi pixel: la scritta sta in una scatola scura tutta sua,
           // così resta leggibile anche sopra i flussi chiari.
           position: "inside",
-          color: siteTheme().white,
+          color: siteTheme().onDark,
           fontWeight: 700,
           fontSize: compact ? 12 : 15,
           lineHeight: compact ? 14 : 20,

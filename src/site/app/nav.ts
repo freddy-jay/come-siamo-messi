@@ -3,6 +3,10 @@
 // pagine. Aggiungere una pagina vuol dire aggiungere una voce a NAV_LINKS.
 
 import { LANG, localHref, otherLanguageHref, pagePath, t } from "./i18n.ts";
+// L'interruttore del tema sta fra gli strumenti a destra, accanto alla scelta della lingua: sono
+// le due scelte che riguardano come si legge la pagina, non che cosa dice. E' un bottone tondo di
+// 44px con un segno solo, quindi ci sta anche a 390px, dove il menu diventa un hamburger.
+import { renderThemeSwitch } from "./theme-switch.ts";
 
 // I gruppi del menu: l'id lega ogni pagina al suo gruppo, l'etichetta è la domanda
 // scritta sul pulsante che apre la tendina.
@@ -183,6 +187,7 @@ export function renderSiteHeader(): void {
       ${groups}
     </nav>
     <div class="header-tools">
+      ${renderThemeSwitch()}
       <div class="lang-toggle" role="group" aria-label="Lingua / Language">
         ${
           LANG === "en"

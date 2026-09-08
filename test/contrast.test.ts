@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import { DARK_SELECTOR, type ThemeName, colorDistance, formatRatio, ratioBetween, readThemeDeclarations, resolveColor } from "../scripts/contrast.ts";
 
 // I rapporti di contrasto del sito stavano scritti nei commenti del blocco :root, misurati una
@@ -87,7 +87,8 @@ for (const theme of THEMES) {
 const stylesPath = new URL("../public/styles.css", import.meta.url);
 
 // I nomi dichiarati dentro un blocco, commenti tolti.
-const declaredNames = (block: string): readonly string[] => [...block.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/(--[\w-]+)\s*:/g)].map(match => match[1] ?? "");
+const declaredNames = (block: string): readonly string[] =>
+  [...block.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/(--[\w-]+)\s*:/g)].map(match => match[1] ?? "");
 
 const blockBody = (css: string, selector: string): string => {
   const start = css.indexOf(selector);
@@ -133,6 +134,43 @@ void test("le tinte di serie del tema scuro si separano almeno quanto quelle del
   assert.ok(
     dark >= light,
     `nel tema scuro due serie si somigliano piu' che nel chiaro: distanza minima ${dark.toFixed(1)} contro ${light.toFixed(1)}. Rilanciare "node scripts/contrast.ts dark --separazione ${SERIES.join(" ")}" per vedere quale coppia.`
+  );
+});
+
+// La chiave della preferenza di tema esiste in due posti che non possono importarsi a vicenda: lo
+// script in linea nel <head> di ogni pagina (che deve girare prima del foglio di stile, quindi non
+// puo' essere un modulo) e src/site/app/theme-switch.ts. Se si allontanano, chi ha scelto "scuro"
+// vede la pagina partire chiara e diventare scura mezzo secondo dopo, e nessun altro test se ne
+// accorge perche' tutti e due i pezzi, presi da soli, funzionano.
+const STORAGE_KEY = "come-siamo-messi:tema";
+
+const htmlPages = async (): Promise<readonly string[]> => {
+  const folders = ["public", "public/en"];
+  const found: string[] = [];
+  for (const folder of folders) {
+    const names = await readdir(new URL(`../${folder}/`, import.meta.url));
+    found.push(...names.filter(name => name.endsWith(".html")).map(name => `${folder}/${name}`));
+  }
+  return found;
+};
+
+void test("ogni pagina sceglie il tema prima di caricare il foglio di stile", async () => {
+  const pages = await htmlPages();
+  assert.ok(pages.length >= 25, `le pagine trovate sono ${pages.length}: l'elenco ha smesso di vedere public/en/`);
+  for (const page of pages) {
+    const html = await readFile(new URL(`../${page}`, import.meta.url), "utf8");
+    const script = html.indexOf(STORAGE_KEY);
+    const stylesheet = html.indexOf('rel="stylesheet"');
+    assert.ok(script >= 0, `${page} non sceglie il tema nel <head>: chi legge al buio vede un lampo bianco a ogni caricamento`);
+    assert.ok(script < stylesheet, `${page} sceglie il tema dopo il foglio di stile: la pagina si disegna chiara e poi cambia sotto gli occhi`);
+  }
+});
+
+void test("la chiave del tema è la stessa nelle pagine e nel modulo", async () => {
+  const module = await readFile(new URL("../public/app/theme-switch.js", import.meta.url), "utf8");
+  assert.ok(
+    module.includes(STORAGE_KEY),
+    `public/app/theme-switch.js non usa la chiave "${STORAGE_KEY}" scritta nelle pagine: la preferenza salvata dall'interruttore non sarebbe quella riletta al caricamento`
   );
 });
 
