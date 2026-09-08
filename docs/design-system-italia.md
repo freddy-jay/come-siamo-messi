@@ -9,8 +9,9 @@ system italiano dice che…», così nessuno deve rifare la ricerca a memoria.
 **Che cosa è questo documento e che cosa non è.** È una trascrizione delle regole altrui, non una
 decisione presa su «Come siamo messi?». Il portale **non è un servizio pubblico**: non sta su un
 dominio `.gov.it`, non è di una pubblica amministrazione, quindi nessuna di queste regole lo
-obbliga. Adottarle è una scelta di stile, e dove il portale ha già deciso diversamente il conflitto
-è elencato in fondo, nella sezione «Dove il portale confligge».
+obbliga. Adottarle è stata una scelta di stile, presa lo stesso giorno in cui questi appunti sono
+stati raccolti: che cosa e con quali deroghe sta in fondo, nella
+sezione «Che cosa il portale ha adottato».
 
 ---
 
@@ -361,27 +362,64 @@ applicato a tutte le risorse del design system. Non approfondito in questi appun
 
 ---
 
-## Dove il portale confligge con il design system
+## Che cosa il portale ha adottato, e dove ha derogato
 
-Elenco dei punti in cui «Come siamo messi?» oggi fa diversamente. Non sono errori: il portale non è
-un servizio pubblico e non è tenuto a queste regole. Servono a rendere visibile che cosa vorrebbe
-dire aderire alla lettera.
+**Adottato il 2026-09-08.** Il portale non è un servizio pubblico e non era tenuto a nulla di
+quanto sta qui sopra: è stata una scelta di stile, presa per intero.
 
-| Ambito | Oggi (`public/styles.css`, `src/site/theme.ts`) | Design system |
+I valori non sono ricopiati. `public/vendor/tokens-italia.css` è `design-tokens-italia` 1.3.3 preso
+tal quale, caricato da ogni pagina prima del foglio del sito, e il blocco `:root` di
+`public/styles.css` è la mappa dei ruoli del portale su quei token: `--primary` non vale `#0066cc`,
+vale `var(--it-color-blue-40)`. Un valore ufficiale sbagliato a mano non è più possibile — e la
+trascrizione qui sopra aveva davvero 21 passi mancanti, scoperti proprio così.
+
+| Ambito | Prima | Adesso |
 |---|---|---|
-| Colore primario | `--green #164f36` | `#0066cc` Blu Italia, obbligatorio per i servizi nazionali |
-| Colore dell'Italia | Azzurro `#0066cc` solo nei confronti fra paesi, verde altrove (decisione del 2026-09-07) | L'azzurro sarebbe il primario ovunque |
-| Carattere | `Segoe UI`/`Roboto`/`Arial` | Titillium Web; Lora per i testi lunghi; **Roboto Mono per i numeri** |
-| Raggio | `--radius: 22px` | Solo 4px, 40px o 80px: 22px non è un valore del sistema |
-| Ombra | `0 24px 60px rgba(23,37,30,.1)` | `elevation-high` = `0 16px 48px 0 rgba(0,0,0,.15)` |
-| Link | `a { color: inherit }`, senza sottolineatura | Link in `#0066cc` e la sottolineatura è riservata ai link |
-| Rosso | `--italy-red #b64b3e` | `red-50 #cc334d` |
-| Verde di successo | Scala del sankey attorno a `#287354` | `emerald-25 #008055` |
-| Sfondo | Carta calda `#f7f5ef` | Neutri freddi: `gray-96 #f5f5f5`, `blue-97 #f2f7fc` |
-| Acronimi | «I dati del MEF, spiegati» in occhiello | Nome per esteso alla prima occorrenza: «Ministero dell'Economia e delle Finanze (MEF)» |
-| Fascia tricolore | `body::before`, 3px verde-bianco-rosso | Non prevista dal sistema di identità (né vietata) |
-| Griglia | Larghezze proprie | Contenitori 540 / 720 / 960 / 1176 / 1320 px |
+| Colore primario | `--green #164f36` | Blu Italia `blue-40`, in ogni ruolo |
+| Carattere | Segoe UI, Arial | Titillium Web; Roboto Mono sugli assi dei grafici |
+| Scala tipografica | 104 corpi sotto i 12 px, il più piccolo 7,7 px | i gradini del sistema, minimo 12 px |
+| Tracking | 47 valori negativi in em | i tre gradini in pixel |
+| Maiuscole | 42 `text-transform: uppercase` | sentence case, etichette a peso 600 |
+| Link | colore ereditato, nessuna sottolineatura | primario e sottolineati nel corpo; menu e chip no |
+| Raggi | dodici valori diversi | 4 px, e 80 px per le pastiglie |
+| Ombre | sedici ombre scritte a mano | i tre gradini `elevation-*` |
+| Spaziature | 468 valori fuori dal ritmo di 4 px | la scala del sistema |
+| Griglia | sette breakpoint propri | 575 / 767 / 768 / 991 / 992 / 1199 / 1200 |
+| Tooltip dei grafici | tre stili diversi | uno solo, chiaro |
+| Acronimi | «MEF» nudo ovunque | sciolto alla prima occorrenza di ogni pagina |
+| Tinte fuori da `:root` | 151 fra esadecimali e `rgba()` | zero |
+| Marchio | quattro PNG verdi | ridisegnati in Blu Italia, senza maiuscolo né sigla nuda |
 
-Convergenze già in essere: baseline di 4px sulle spaziature, contrasto verificato, colore mai unico
-veicolo dell'informazione, `tap target` di 44px (più severo di quanto chieda il sistema), italiano
-semplice, sentence case, virgola decimale e punto per le migliaia.
+### Le deroghe, tutte dichiarate
+
+- **La fascia tricolore** in cima a ogni pagina e **il segno del marchio**: scelta dell'utente. Il
+  rosso della bandiera è sganciato dal rosso di sistema in un token suo, altrimenti sarebbe
+  diventato `red-50`.
+- **La barra di navigazione a gruppi**: struttura e comportamento invariati, cambiano solo i token.
+  Le sue quattordici regole sono esenti anche dal passaggio sulle spaziature.
+- **Le quattro tinte dei paesi** (`--country-1..4`): il design system non pubblica una tavolozza
+  categoriale. Verificate con il validatore dei daltonismi della skill `dataviz`.
+- **Le tinte trasparenti** (aloni, griglie, fasce di governo): il file ufficiale pubblica colori
+  pieni, e un alone ha bisogno di un canale alfa che lì non esiste.
+- **`--muted` a `slate-36` invece di `slate-44`**: il token semantico del sistema scende a 4,38:1
+  sul binario delle barre, e `--muted` veste circa 140 dichiarazioni quasi tutte sotto i 14 px. Un
+  gradino più scuro, preso per leggibilità.
+- **Le note a 14 px invece di 12**: nel sistema 12 px è il gradino delle *etichette* e 16–18 px
+  quello del corpo. Una frase con un verbo a 12 px rispetta il minimo e sbaglia il ruolo.
+- **Le fasce degli assi di `/redditi` in grigio neutro**: prese dal sistema erano `blue-97`, cioè
+  identiche alla cella più fredda della rampa di calore, e leggevano come colonne vuote. Prima
+  erano verdi su una rampa verde, cioè distinte: qui l'aderenza letterale peggiorava la pagina.
+- **I tap target a 44 px**: la regola del progetto è più severa di quella del sistema e resta.
+  Tre controlli stavano a 43 px da prima di questo lavoro e ora hanno un `min-height`.
+- **Il nome del sito a 20 px e in inchiostro**: il marchio non è un link, e con il primario addosso
+  competeva con occhiello, titolo, CTA e link, tutti azzurri nello stesso schermo.
+
+### Che cosa il design system non copre, e resta nostro
+
+Il tema scuro: le scale ufficiali sono dieci passi pensati per fondo chiaro e i token semantici
+hanno un valore solo. Non esiste un `prefers-color-scheme` nel sistema né in Bootstrap Italia, quindi
+un tema scuro va progettato e dichiarato come deroga. Traccia aperta.
+
+Non importiamo `bootstrap-italia`: 612 KB di CSS e 1,02 MB di JS, con Bootstrap 5, video.js, splide
+e altri sette pacchetti sotto, per componenti che il sito non usa (due tabelle e un form in 27
+pagine). Il foglio di stile del sito intero è 161 KB, e `CLAUDE.md` vieta build e framework.
