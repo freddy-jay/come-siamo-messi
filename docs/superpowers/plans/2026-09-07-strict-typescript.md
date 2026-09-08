@@ -1,12 +1,14 @@
 # Strict TypeScript Implementation Plan
 
+> **Stato: eseguito.** Il piano è stato completato nella PR #8 (branch `claude/public-app-modularization-7cc444`); resta qui come registro delle decisioni, non come lavoro da fare — le caselle non sono state spuntate a mano. Due dettagli sono stati decisi diversamente durante l'esecuzione: la versione di Node è **24** ovunque (`engines.node: "24.x"`, CI e Vercel), non `>= 22.18`; e Playwright è una `devDependency` normale, non un `npm install --no-save`. Lo stato dell'architettura che ne è uscita è descritto in `CLAUDE.md` e in `AGENTS.md`, che sono la fonte da leggere prima di lavorare nel repository.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking. Phases 2–3 are executed as a Workflow fan-out (one agent per file) — see "Execution shape" at the end.
 
 **Goal:** Every JavaScript file in the repository becomes strict TypeScript, checked by `tsc` and by ESLint rules that encode the house rules, in one `npm run check` — with the rendered site byte-identical to the base branch.
 
-**Architecture:** The site's sources move to `src/site/**/*.ts` and `tsc` emits `public/**/*.js` (the only build step; emitted files are not committed). Node scripts and tests become `.ts` run directly by Node's native type stripping (Node ≥ 22.18, `erasableSyntaxOnly`), so no emit is needed on that side. Shared shapes (snapshots, `AppState`, `PageElements`, scene views) live in `src/site/types.ts`; the data boundary is `fetchJson(path, guard)`. There is no module-level mutable state anywhere: `state` and `elements` become an `AppContext` created once in `app.ts` and passed as the first parameter to every function that reads or writes them (user decision 2026-09-07: "fully typed, no exceptions, even if major rework is needed").
+**Architecture:** The site's sources move to `src/site/**/*.ts` and `tsc` emits `public/**/*.js` (the only build step; emitted files are not committed). Node scripts and tests become `.ts` run directly by Node's native type stripping (`erasableSyntaxOnly`; the plan said Node ≥ 22.18, the result pins Node 24), so no emit is needed on that side. Shared shapes (snapshots, `AppState`, `PageElements`, scene views) live in `src/site/types.ts`; the data boundary is `fetchJson(path, guard)`. There is no module-level mutable state anywhere: `state` and `elements` become an `AppContext` created once in `app.ts` and passed as the first parameter to every function that reads or writes them (user decision 2026-09-07: "fully typed, no exceptions, even if major rework is needed").
 
-**Tech Stack:** TypeScript 5.9 (`typescript@^5.9.3`), ESLint 9 flat config with `typescript-eslint@^8.69` (`strictTypeChecked` + `stylisticTypeChecked`), `eslint-plugin-import@^2.32`, Prettier 3, Node 24 locally / ≥ 22.18 on Vercel, Playwright (dev-only, `--no-save`) for the behavioural harness.
+**Tech Stack:** TypeScript 5.9 (`typescript@^5.9.3`), ESLint 9 flat config with `typescript-eslint@^8.69` (`strictTypeChecked` + `stylisticTypeChecked`), `eslint-plugin-import@^2.32`, Prettier 3, Node 24 everywhere (local, CI, Vercel), Playwright (a `devDependency`, so Vercel's `npm ci --omit=dev` skips it) for the behavioural harness.
 
 **Spec:** `docs/superpowers/specs/2026-09-07-strict-typing-design.md` — with decision 1 overridden by the user on 2026-09-07: **`.ts` sources with emit, not JSDoc**. Decision 6 (keep `state`/`elements` module-level) is also overridden: explicit passing is in this PR. Everything else in the spec stands.
 
@@ -58,7 +60,7 @@ Modified: `package.json` (scripts, engines, devDependencies), `vercel.json` (`in
 **Files:** Modify `package.json`, `vercel.json`, `.gitignore`.
 
 - [ ] **Step 1:** `npm install -D typescript@^5.9.3 eslint@^9.39 @eslint/js@^9.39 typescript-eslint@^8.69 eslint-plugin-import@^2.32 prettier@^3.9 globals@^17 @types/node@^22` (already partly installed; `@types/node` missing).
-- [ ] **Step 2:** In `package.json` set `"engines": { "node": ">=22.18" }` (Node's type stripping is unflagged from 22.18; local is 24.18; `process.features.typescript === "strip"` confirms).
+- [ ] **Step 2:** In `package.json` set `"engines": { "node": "24.x" }` (the plan said `>=22.18`; shipped as `24.x`) (Node's type stripping is unflagged from 22.18; local is 24.18; `process.features.typescript === "strip"` confirms).
 - [ ] **Step 3:** `vercel.json`: `"installCommand": "npm ci"` (today `""`, which would skip installing `typescript` on Vercel), `"buildCommand": "npm run build"`.
 - [ ] **Step 4:** `.gitignore`: add
   ```
@@ -300,13 +302,13 @@ Guards (`isStateAccountSnapshot`, …) live in `src/site/types.ts` next to their
 - [ ] **Step 2:** `node scratchpad/snapshot.mjs before2` was captured at base; run `after3` on 4174; strip `_echarts_instance_` ids; expected 0 differing lines over 54 views, `charts.json` identical, 0 console errors.
 - [ ] **Step 3:** `node scratchpad/interact.mjs` on both; 53 steps identical.
 - [ ] **Step 4:** `npm run build` → `dist/` produced; `test/build.test.ts` green.
-- [ ] **Step 5:** PR body rewritten: what moved, what the lints enforce (one line per rule → rule name), counts (errors before/after, `any` = 0, casts listed), verification numbers, the two pre-existing failing check scripts (`check-home-mobile`, `check-europe-browser`: fail on base too, stale vs #5/#6), deploy note (`installCommand` now `npm ci`, Node ≥ 22.18 on Vercel), follow-up: explicit `state`/`elements` passing after #6 lands. Flip draft → ready.
+- [ ] **Step 5:** PR body rewritten: what moved, what the lints enforce (one line per rule → rule name), counts (errors before/after, `any` = 0, casts listed), verification numbers, the two pre-existing failing check scripts (`check-home-mobile`, `check-europe-browser`: fail on base too, stale vs #5/#6), deploy note (`installCommand` now `npm ci --omit=dev`, Node 24 on Vercel), follow-up: explicit `state`/`elements` passing after #6 lands. Flip draft → ready.
 
 ## Verification (commands used by every phase)
 
 ```bash
 # base server (once): git worktree at 4c05700, port 4175
-PLAYWRIGHT_MODULE=file:///C:/Users/feder/Developer/come-siamo-messi/.claude/worktrees/public-app-modularization-7cc444/node_modules/playwright/index.mjs
+PLAYWRIGHT_MODULE=file://<worktree>/node_modules/playwright/index.mjs
 ORIGIN=http://127.0.0.1:4174 PUBLIC_DIR=<worktree>/public node <scratchpad>/snapshot.mjs <scratchpad>/afterN
 ORIGIN=http://127.0.0.1:4174 node <scratchpad>/interact.mjs <scratchpad>/interact-afterN.json
 # compare: strip _echarts_instance_="…" then diff each *.html; compare charts.json byte-wise; compare interact json step by step

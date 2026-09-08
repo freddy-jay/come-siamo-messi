@@ -19,7 +19,7 @@ npm start
 
 ## Pubblicazione su Vercel
 
-`npm run build` esegue `build:site` e poi genera `dist/` usando esclusivamente i file elencati in `site-assets.json`. Vercel installa prima le dipendenze (`installCommand: "npm ci"` in `vercel.json`, indispensabile perché la build invoca `tsc`) e pubblica soltanto `dist/`. I JSON vengono compattati senza modificare i valori; gli snapshot leggibili in `public/data/` restano intatti. `npm run check` verifica anche che il pacchetto reale conservi tutti i contenuti.
+`npm run build` esegue `build:site` e poi genera `dist/` usando esclusivamente i file elencati in `site-assets.json`. Vercel installa prima le dipendenze (`installCommand: "npm ci --omit=dev"` in `vercel.json`) e pubblica soltanto `dist/`. Installa cioè le sole `dependencies`: per questo `typescript` sta lì e non fra le `devDependencies`, perché la build invoca `tsc`. In locale e in CI si usa `npm ci` senza filtri, perché lì serve tutto il necessario a `npm run check`. I JSON vengono compattati senza modificare i valori; gli snapshot leggibili in `public/data/` restano intatti. `npm run check` verifica anche che il pacchetto reale conservi tutti i contenuti.
 
 Per aggiungere un asset pubblico, inserirlo sia in `site-assets.json` sia nelle eccezioni di `.vercelignore`. Quest’ultimo limita gli upload della CLI ai soli input della build; i deploy collegati a Git possono comunque clonare il repository. Screenshot, documenti, script e materiale marketing non fanno parte dell’output web. Logo, favicon e immagine di anteprima social sono inclusi esplicitamente.
 
