@@ -34,19 +34,21 @@ function publishedNumber(value: number | null | undefined): number | null {
 }
 
 // La riga di partenza della serie: il primo anno in cui la missione 025 vale qualcosa, con
-// il suo importo e la sua quota. Stanno insieme perche' o ci sono tutti e tre o la scheda
-// non ha niente da confrontare.
+// il suo importo e la sua quota. La quota può mancare anche quando l'importo c'è: se le
+// spese finali di quell'anno non sono positive, shareOf non restituisce un numero.
 interface PensionBaseline {
   readonly row: StateAccountRow;
   readonly value: number;
-  readonly share: number;
+  readonly share: number | null;
 }
 
 export function renderPensionMissionCard(ctx: AppContext): void {
   if (!ctx.elements.pensionValue) return;
   const series = ctx.state.displaySeries;
-  if (!series.length) return;
-  const lastRow = must(series.at(-1), "ultimo anno del conto dello Stato");
+  // Serie vuota: non c'è un anno da mostrare, quindi la scheda non si disegna. È un dato
+  // che manca, non un guasto del portale, e la pagina intorno resta in piedi.
+  const lastRow = series.at(-1);
+  if (lastRow === undefined) return;
   const selectedYear = ctx.state.pensionCardYear ?? lastRow.year;
   const row = series.find(item => item.year === selectedYear) ?? lastRow;
   renderPensionAnalysis(ctx, row);
@@ -58,19 +60,21 @@ function renderPensionAnalysis(ctx: AppContext, row: StateAccountRow): void {
   const series = ctx.state.displaySeries;
   const value = missionValue(row, "025");
   const baselineRow = series.find(item => missionValue(item, "025") > 0);
-  // shareOf restituisce null solo se le spese finali dell'anno non sono positive: nel conto
-  // dello Stato non succede, e il resto della scheda stampa la quota senza controllarla.
+  // shareOf restituisce null quando le spese finali dell'anno non sono positive: una quota
+  // su un totale che non c'è non significa niente. Il null resta null fino al punto in cui
+  // si stampa, dove diventa "n.d.": la scheda continua a disegnarsi, con quel riquadro vuoto.
   const baseline: PensionBaseline | null =
     baselineRow === undefined
       ? null
       : {
           row: baselineRow,
           value: missionValue(baselineRow, "025"),
-          share: must(shareOf(missionValue(baselineRow, "025"), baselineRow.actual.finalSpending), "quota di partenza sulle spese finali")
+          share: shareOf(missionValue(baselineRow, "025"), baselineRow.actual.finalSpending)
         };
-  const share = must(shareOf(value, row.actual.finalSpending), "quota della missione 025 sulle spese finali");
+  const share = shareOf(value, row.actual.finalSpending);
+  const baselineShare = baseline === null ? null : baseline.share;
   const longDelta = baseline === null ? null : value - baseline.value;
-  const shareDelta = baseline === null ? null : share - baseline.share;
+  const shareDelta = share === null || baselineShare === null ? null : share - baselineShare;
   // In euro la spesa previdenziale sale sempre; in quota sulle spese finali si vede
   // un'altra cosa, cioè se sta prendendo più o meno posto nel bilancio.
   const view = unitView(ctx, "pension", "finalSpending");
@@ -96,11 +100,11 @@ function renderPensionAnalysis(ctx: AppContext, row: StateAccountRow): void {
   })();
   pensionValue.innerHTML = view.isShare
     ? `
-    <div><span>${t`${row.year}, stanziato nel bilancio dello Stato`}</span><b>${escapeHtml(view.formatValue(share))}</b><small>${t`delle spese finali autorizzate · ${escapeHtml(formatBillions(value))}`}</small></div>
-    <div><span>${t`Dal ${baseline?.row.year ?? t`n.d.`}`}</span><b>${shareDelta !== null ? escapeHtml(t`${shareDelta > 0 ? "+" : ""}${decimalFormatter.format(shareDelta)} punti`) : t`n.d.`}</b><small>${baseline !== null ? t`dal ${escapeHtml(view.formatValue(baseline.share))} di allora` : t`serie non disponibile`}</small></div>
+    <div><span>${t`${row.year}, stanziato nel bilancio dello Stato`}</span><b>${share !== null ? escapeHtml(view.formatValue(share)) : t`n.d.`}</b><small>${share !== null ? t`delle spese finali autorizzate · ${escapeHtml(formatBillions(value))}` : `${t`dato non disponibile`} · ${escapeHtml(formatBillions(value))}`}</small></div>
+    <div><span>${t`Dal ${baseline?.row.year ?? t`n.d.`}`}</span><b>${shareDelta !== null ? escapeHtml(t`${shareDelta > 0 ? "+" : ""}${decimalFormatter.format(shareDelta)} punti`) : t`n.d.`}</b><small>${baselineShare !== null ? t`dal ${escapeHtml(view.formatValue(baselineShare))} di allora` : t`serie non disponibile`}</small></div>
   `
     : `
-    <div><span>${t`${row.year}, stanziato nel bilancio dello Stato`}</span><b>${escapeHtml(formatBillions(value))}</b><small>${t`${escapeHtml(decimalFormatter.format(share))}% delle spese finali autorizzate`}</small></div>
+    <div><span>${t`${row.year}, stanziato nel bilancio dello Stato`}</span><b>${escapeHtml(formatBillions(value))}</b><small>${share !== null ? t`${escapeHtml(decimalFormatter.format(share))}% delle spese finali autorizzate` : t`dato non disponibile`}</small></div>
     <div><span>${t`Dal ${baseline?.row.year ?? t`n.d.`}`}</span><b>${longDelta !== null ? escapeHtml(formatBillions(longDelta, { signed: true })) : t`n.d.`}</b><small>${baseline !== null ? escapeHtml(formatPercent(changePercent(value, baseline.value))) : t`serie non disponibile`}${realChangeNote ? ` · ${realChangeNote}` : ""}</small></div>
   `;
   // La missione 025 vale zero fino al 2007: in quota deve sparire negli stessi anni in cui
@@ -122,20 +126,29 @@ function renderPensionAnalysis(ctx: AppContext, row: StateAccountRow): void {
       renderPensionMissionCard(ctx);
     }
   });
-  must(ctx.elements.pensionSummary, "#pension-summary").textContent = view.isShare
-    ? t`Politiche previdenziali: stanziamento pari al ${view.formatValue(share)} delle spese finali nel ${row.year}, cioè ${formatBillions(value)}${baseline !== null ? t`; era il ${view.formatValue(baseline.share)} nel ${baseline.row.year}` : ""}.`
-    : t`Politiche previdenziali: stanziati ${formatBillions(value)} nel ${row.year}, pari al ${decimalFormatter.format(share)}% delle spese finali${baseline !== null && longDelta !== null ? t`; ${formatBillions(longDelta, { signed: true })} dal ${baseline.row.year}` : ""}.`;
+  // Il riassunto per chi usa uno screen reader: senza la quota la frase non la inventa, dice
+  // che manca e tiene lo stanziamento, che invece è pubblicato.
+  must(ctx.elements.pensionSummary, "#pension-summary").textContent =
+    share === null
+      ? t`Politiche previdenziali: nel ${row.year} erano stanziati ${formatBillions(value)}; la quota sulle spese finali non è disponibile per quell’anno.`
+      : view.isShare
+        ? t`Politiche previdenziali: stanziamento pari al ${view.formatValue(share)} delle spese finali nel ${row.year}, cioè ${formatBillions(value)}${baseline !== null && baselineShare !== null ? t`; era il ${view.formatValue(baselineShare)} nel ${baseline.row.year}` : ""}.`
+        : t`Politiche previdenziali: stanziati ${formatBillions(value)} nel ${row.year}, pari al ${decimalFormatter.format(share)}% delle spese finali${baseline !== null && longDelta !== null ? t`; ${formatBillions(longDelta, { signed: true })} dal ${baseline.row.year}` : ""}.`;
   // La parola "stanziati" viveva solo nel riassunto per lo screen reader: chi vede lo schermo
   // leggeva 122,2 mld senza sapere che è spesa autorizzata, e poche schermate sotto trovava
   // 331,9 mld di spesa davvero sostenuta. La stessa frase, in chiaro, come nella scheda interessi.
   if (ctx.elements.pensionStory) {
-    const opening = t`Nel ${row.year} per la missione “Politiche previdenziali” erano stanziati ${formatBillions(value)}, il ${decimalFormatter.format(share)}% delle spese finali autorizzate: è spesa che il bilancio autorizza, non spesa già sostenuta.`;
+    const opening =
+      share === null
+        ? t`Nel ${row.year} per la missione “Politiche previdenziali” erano stanziati ${formatBillions(value)}: è spesa che il bilancio autorizza, non spesa già sostenuta. La quota sulle spese finali non è disponibile per quell’anno.`
+        : t`Nel ${row.year} per la missione “Politiche previdenziali” erano stanziati ${formatBillions(value)}, il ${decimalFormatter.format(share)}% delle spese finali autorizzate: è spesa che il bilancio autorizza, non spesa già sostenuta.`;
     // Il titolo della scheda chiede quanto pesano le pensioni sul bilancio, ma la vista che si
     // apre per prima è in euro: la riga dice subito com'è andata la quota, senza obbligare a
-    // premere l'interruttore.
+    // premere l'interruttore. Serve la quota di entrambi gli anni: se ne manca una il confronto
+    // non si scrive, invece di confrontare un numero con un buco.
     const bothViews =
-      baseline !== null && baseline.row.year !== row.year
-        ? ` ${t`In euro la voce sale; in quota sulle spese finali è passata dal ${decimalFormatter.format(baseline.share)}% del ${baseline.row.year} al ${decimalFormatter.format(share)}% del ${row.year}: le due letture stanno nell’interruttore qui sopra.`}`
+      baseline !== null && baselineShare !== null && share !== null && baseline.row.year !== row.year
+        ? ` ${t`In euro la voce sale; in quota sulle spese finali è passata dal ${decimalFormatter.format(baselineShare)}% del ${baseline.row.year} al ${decimalFormatter.format(share)}% del ${row.year}: le due letture stanno nell’interruttore qui sopra.`}`
         : "";
     ctx.elements.pensionStory.textContent = `${opening}${bothViews} ${t`Questo grafico misura solo la voce “Politiche previdenziali” del bilancio dello Stato, non il costo dell’intero sistema pensionistico: per quello, guarda le schede qui sotto.`}`;
   }
@@ -191,7 +204,10 @@ function pensionSelection(ctx: AppContext, id: PensionSceneId, defaults: SceneSe
 }
 
 function pensionLagNote(ctx: AppContext, latestYear: number): string {
-  const lag = must(ctx.state.accounts, "state-account.json").coverage.latestActualYear - latestYear;
+  // Il ritardo si misura contro il conto dello Stato: se quello snapshot non è caricato il
+  // confronto non si fa, ma la frase sull'ultimo anno pubblicato da Eurostat resta vera.
+  const accounts = ctx.state.accounts;
+  const lag = accounts === null ? 0 : accounts.coverage.latestActualYear - latestYear;
   return lag > 0
     ? t`Eurostat pubblica questi dati con un ritardo di ${lag} ${lag === 1 ? t`anno` : t`anni`} rispetto al conto dello Stato: il ${latestYear} è l’anno più recente disponibile.`
     : t`Il ${latestYear} è l’anno più recente pubblicato da Eurostat.`;
@@ -209,7 +225,9 @@ interface PensionSourceOptions {
 }
 
 function pensionDatasetSource(ctx: AppContext, id: string, { via = "Eurostat" }: PensionSourceOptions = {}): string {
-  const dataset = must(ctx.state.pensions, "pensions.json").source.datasets.find(item => item.id === id);
+  // Senza lo snapshot non si conosce l'indirizzo della serie: la fonte si nomina lo stesso,
+  // senza il collegamento, invece di fermare la scena per un link mancante.
+  const dataset = ctx.state.pensions?.source.datasets.find(item => item.id === id);
   return dataset
     ? t`Fonte: ${via}, dati trasmessi dall’Italia tramite ISTAT · <a href="${escapeHtml(dataset.apiUrl)}" target="_blank" rel="noreferrer">apri la serie ↗</a>`
     : t`Fonte: ${via}, dati trasmessi dall’Italia tramite ISTAT.`;
@@ -227,7 +245,13 @@ interface PensionSpendPoint {
 }
 
 function renderPensionSpendScene(ctx: AppContext): SceneView {
-  const data = must(ctx.state.pensions, "pensions.json");
+  const data = ctx.state.pensions;
+  // Senza lo snapshot la scena dice che i dati non ci sono, invece di fermare la pagina.
+  if (data === null)
+    return unavailableScene(
+      t`Nessun anno di questa serie è disponibile in questi dati.`,
+      pensionDatasetSource(ctx, "expenditureTotal", { via: "Eurostat (ESSPROS)" })
+    );
   const selection = pensionSelection(ctx, "spend", { focus: null });
   const available = data.expenditure.filter(row => publishedNumber(row.total) !== null);
   // ESSPROS parte dal 1990, l'indice ISTAT dal 2003: senza taglio la modalità "rivalutato"
@@ -247,13 +271,17 @@ function renderPensionSpendScene(ctx: AppContext): SceneView {
       flag: null
     };
   });
-  if (!points.length)
+  const latest = points.at(-1);
+  const first = points[0];
+  if (latest === undefined || first === undefined)
     return unavailableScene(
       t`Nessun anno di questa serie è coperto dall’indice ISTAT: passa a “Come pubblicato” per vederla intera.`,
       pensionDatasetSource(ctx, "expenditureTotal", { via: "Eurostat (ESSPROS)" })
     );
-  const latest = must(points.at(-1), "ultimo anno della spesa pensionistica");
-  const first = must(points[0], "primo anno della spesa pensionistica");
+  // Il primo anno pubblicato serve solo alla nota che dice quanti anni il taglio nasconde: se
+  // non c'è nessuna riga pubblicata non c'è nemmeno un taglio (trimmed vale 0 e la nota resta
+  // vuota), quindi si ripiega sul primo anno mostrato invece di fermare la scena.
+  const publishedStartYear = available[0]?.year ?? first.year;
   const selectedYear = Number(selection["focus"]) || latest.year;
   const selected = points.find(item => item.year === selectedYear) ?? latest;
   const delta = selected.value - first.value;
@@ -311,7 +339,7 @@ function renderPensionSpendScene(ctx: AppContext): SceneView {
       const indexStart = inflationCoverageStartYear(ctx);
       if (ctx.state.valueMode === "real" || indexStart === null || first.year >= indexStart) return "";
       return ` ${t`Una parte dell’aumento dal ${first.year} è aumento dei prezzi, non più pensioni pagate: l’indice ISTAT del portale parte dal ${indexStart}, quindi per gli anni precedenti non possiamo tradurre gli importi in euro di oggi.`}`;
-    })()}${inflationTrimNote(trimmed, must(available[0], "primo anno pubblicato della spesa pensionistica").year, first.year)}`,
+    })()}${inflationTrimNote(trimmed, publishedStartYear, first.year)}`,
     source: pensionDatasetSource(ctx, "expenditureTotal", { via: "Eurostat (ESSPROS)" })
   };
 }
@@ -326,27 +354,40 @@ interface PensionFundingItem {
 }
 
 function renderPensionFundingScene(ctx: AppContext): SceneView {
-  const data = must(ctx.state.pensions, "pensions.json");
+  const data = ctx.state.pensions;
+  // Senza lo snapshot la scena dice che i dati non ci sono, invece di fermare la pagina.
+  if (data === null)
+    return unavailableScene(
+      t`Nessun anno di questa serie è disponibile in questi dati.`,
+      pensionDatasetSource(ctx, "receiptsTotal", { via: "Eurostat (ESSPROS)" })
+    );
   const available = data.receipts.filter(row => publishedNumber(row.total) !== null);
   // Stessa ragione della scheda sulla spesa: in "rivalutato" il selettore non deve offrire
   // anni per cui un fattore di rivalutazione non esiste.
   const { rows, trimmed } = trimToInflationCoverage(ctx, available);
-  if (!rows.length)
+  const latest = rows.at(-1);
+  const firstRow = rows[0];
+  if (latest === undefined || firstRow === undefined)
     return unavailableScene(
       t`Nessun anno di questa serie è coperto dall’indice ISTAT: passa a “Come pubblicato” per vederla intera.`,
       pensionDatasetSource(ctx, "receiptsTotal", { via: "Eurostat (ESSPROS)" })
     );
-  const latest = must(rows.at(-1), "ultimo anno delle entrate della protezione sociale");
+  // Il primo anno pubblicato serve solo alla nota sul taglio: se non c'è nessuna riga
+  // pubblicata il taglio non esiste (trimmed vale 0) e la nota resta vuota comunque.
+  const publishedStartYear = available[0]?.year ?? firstRow.year;
   const selection = pensionSelection(ctx, "funding", { year: String(latest.year), slice: "contributions" });
   const row = rows.find(item => item.year === Number(selection["year"])) ?? latest;
   const factor = inflationFactor(ctx, row.year);
+  // Le tre voci sono scritte qui, non cercate in una tabella: contributions è anche il
+  // ripiego quando la selezione non corrisponde a nessuna, così la voce esiste sempre.
+  const contributions: PensionFundingItem = {
+    key: "contributions",
+    short: t`Contributi`,
+    label: t`Contributi obbligatori versati da lavoratori e datori di lavoro, calcolati sul reddito da lavoro: finanziano tutta la protezione sociale, non solo le pensioni`,
+    value: row.contributions * factor
+  };
   const items: readonly PensionFundingItem[] = [
-    {
-      key: "contributions",
-      short: t`Contributi`,
-      label: t`Contributi obbligatori versati da lavoratori e datori di lavoro, calcolati sul reddito da lavoro: finanziano tutta la protezione sociale, non solo le pensioni`,
-      value: row.contributions * factor
-    },
+    contributions,
     {
       key: "generalGovernment",
       short: t`Fiscalità generale`,
@@ -361,7 +402,7 @@ function renderPensionFundingScene(ctx: AppContext): SceneView {
     }
   ];
   const total = row.total * factor;
-  const selected = must(items.find(item => item.key === selection["slice"]) ?? items[0], "voce delle entrate della protezione sociale");
+  const selected = items.find(item => item.key === selection["slice"]) ?? contributions;
   const accountRow = ctx.state.displaySeries.find(item => item.year === row.year);
   const missionAmount = accountRow === undefined ? null : missionValue(accountRow, "025");
   return {
@@ -392,7 +433,7 @@ function renderPensionFundingScene(ctx: AppContext): SceneView {
         missionAmount ? formatCompactMoney(missionAmount) : t`n.d.`,
         t`missione “Politiche previdenziali”: parte della fiscalità generale qui sopra, non un importo separato`
       ),
-    boundary: `${pensionLagNote(ctx, latest.year)} ${t`Le entrate mostrate coprono l’intera protezione sociale (pensioni, sanità, disoccupazione, famiglia…), non le sole pensioni: il finanziamento è comune, non tracciabile prestazione per prestazione. La fiscalità generale qui sopra comprende la missione “Politiche previdenziali” del bilancio dello Stato, ma è più ampia: la missione è una singola voce di spesa statale, la fiscalità generale è tutto quello che le amministrazioni pubbliche trasferiscono al sistema di protezione sociale.`}${inflationTrimNote(trimmed, must(available[0], "primo anno pubblicato delle entrate").year, must(rows[0], "primo anno coperto delle entrate").year)}`,
+    boundary: `${pensionLagNote(ctx, latest.year)} ${t`Le entrate mostrate coprono l’intera protezione sociale (pensioni, sanità, disoccupazione, famiglia…), non le sole pensioni: il finanziamento è comune, non tracciabile prestazione per prestazione. La fiscalità generale qui sopra comprende la missione “Politiche previdenziali” del bilancio dello Stato, ma è più ampia: la missione è una singola voce di spesa statale, la fiscalità generale è tutto quello che le amministrazioni pubbliche trasferiscono al sistema di protezione sociale.`}${inflationTrimNote(trimmed, publishedStartYear, firstRow.year)}`,
     source: pensionDatasetSource(ctx, "receiptsTotal", { via: "Eurostat (ESSPROS)" })
   };
 }
@@ -407,7 +448,9 @@ interface PensionBeneficiaryPoint {
 }
 
 function renderPensionersScene(ctx: AppContext): SceneView {
-  const data = must(ctx.state.pensions, "pensions.json");
+  const data = ctx.state.pensions;
+  // Senza lo snapshot la scena dice che i dati non ci sono, invece di fermare la pagina.
+  if (data === null) return unavailableScene(t`Nessun anno di questa serie è disponibile in questi dati.`, pensionDatasetSource(ctx, "beneficiariesOldAge"));
   const selection = pensionSelection(ctx, "pensioners", { focus: null });
   // Senza le tre componenti la somma non si può fare: con `?? 0` un anno a cui ne mancasse
   // una verrebbe disegnato come un crollo invece che come un buco.
@@ -419,8 +462,12 @@ function renderPensionersScene(ctx: AppContext): SceneView {
       oldAge: row.oldAge,
       flag: null
     }));
-  const latest = must(points.at(-1), "ultimo anno dei beneficiari di pensione");
-  const first = must(points[0], "primo anno dei beneficiari di pensione");
+  const latest = points.at(-1);
+  const first = points[0];
+  // Se nessun anno ha tutte e tre le componenti la somma non esiste: la scena lo dice invece
+  // di disegnare una linea costruita su una componente sola.
+  if (latest === undefined || first === undefined)
+    return unavailableScene(t`Nessun anno di questa serie è disponibile in questi dati.`, pensionDatasetSource(ctx, "beneficiariesOldAge"));
   const selectedYear = Number(selection["focus"]) || latest.year;
   const selected = points.find(item => item.year === selectedYear) ?? latest;
   const population65 = data.cohorts.find(item => item.year === selected.year && !item.projected)?.age65 ?? null;
@@ -504,9 +551,15 @@ interface RetirementPoint extends RetirementCandidate {
 }
 
 function renderRetirementWaveScene(ctx: AppContext): SceneView {
-  const data = must(ctx.state.pensions, "pensions.json");
+  const data = ctx.state.pensions;
   const selection = pensionSelection(ctx, "retirement", { age: "67", focus: null });
   const age = retirementAge(selection["age"]);
+  // Senza lo snapshot la scena dice che i dati non ci sono, invece di fermare la pagina.
+  if (data === null)
+    return unavailableScene(
+      t`Nessun anno di questa serie è disponibile in questi dati.`,
+      pensionDatasetSource(ctx, `projection${age}`, { via: "Eurostat (EUROPOP)" })
+    );
   const lastObserved = data.coverage.cohortLatestObservedYear;
   const windowStart = lastObserved - 14;
   const windowEnd = Math.min(data.coverage.cohortLatestProjectedYear, lastObserved + 10);
@@ -519,8 +572,15 @@ function renderRetirementWaveScene(ctx: AppContext): SceneView {
       flag: row.projected && row.year === lastObserved + 1 ? "b" : null
     }))
     .filter((item): item is RetirementPoint => item.value !== null);
-  const latest = must(points.at(-1), "ultimo anno dell’onda dei pensionamenti");
-  const first = must(points[0], "primo anno dell’onda dei pensionamenti");
+  const latest = points.at(-1);
+  const first = points[0];
+  // Nessun anno della finestra pubblica quella coorte: la scena lo dice invece di fermarsi
+  // su un punto che non esiste.
+  if (latest === undefined || first === undefined)
+    return unavailableScene(
+      t`Nessun anno di questa serie è disponibile in questi dati.`,
+      pensionDatasetSource(ctx, `projection${age}`, { via: "Eurostat (EUROPOP)" })
+    );
   const selectedYear = Number(selection["focus"]) || latest.year;
   const selected = points.find(item => item.year === selectedYear) ?? latest;
   const isProjected = selected.year > lastObserved;

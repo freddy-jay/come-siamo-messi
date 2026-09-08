@@ -1,13 +1,13 @@
 // "Come pubblicato" contro "Rivalutato a oggi": il fattore ISTAT per anno e le funzioni
-// che riscalano dati gia' caricati invece di richiederli. L'indice parte dal 2003, quindi
-// per gli anni scoperti il fattore e' null e chi disegna una serie piu' lunga deve dirlo.
+// che riscalano dati già caricati invece di richiederli. L'indice parte dal 2003, quindi
+// per gli anni scoperti il fattore è null e chi disegna una serie più lunga deve dirlo.
 
 import type { AppContext } from "../context.ts";
 import type { AccountAmounts, AccountDeepDetails, AccountDetailItem, AccountDetails, StateAccountRow } from "../types.ts";
 import { t } from "./i18n.ts";
 
 // Il risultato del taglio: le righe rimaste e quante ne sono state tolte. Chi lo riceve
-// scrive la nota solo se trimmed non e' zero.
+// scrive la nota solo se trimmed non è zero.
 export interface InflationCoverageTrim<T> {
   readonly rows: readonly T[];
   readonly trimmed: number;
@@ -22,7 +22,7 @@ export function realFactor(ctx: AppContext, year: number): number | null {
   const index = ctx.state.inflationIndex;
   if (!index) return null;
   const baseYear = ctx.state.inflationBaseYear;
-  // Senza anno base non c'e' voce nell'indice, quindi non c'e' fattore: e' lo stesso esito
+  // Senza anno base non c'è voce nell'indice, quindi non c'è fattore: è lo stesso esito
   // che dava index[null], che non ha mai trovato niente.
   const base = baseYear === null ? undefined : index[baseYear];
   const at = index[year];
@@ -115,7 +115,13 @@ function scaleAccountRow(ctx: AppContext, row: StateAccountRow): StateAccountRow
   return {
     year: row.year,
     actual: scaleAmounts(row.actual, factor),
-    budget: scaleAmounts(row.budget, factor),
+    // budget è null negli anni in cui la Legge di Bilancio non ha una riga per l'anno del
+    // rendiconto: resta null, non diventa uno zero rivalutato. scaleAmounts legge i campi
+    // dell'oggetto e su null solleverebbe un TypeError proprio qui, dove nessuno lo prende:
+    // rebuildDisplaySeries è chiamata dal click su "Rivalutato a oggi" (src/site/app.ts),
+    // fuori dal try/catch di initialize(), quindi il bottone cambierebbe stato mentre la
+    // serie mostrata resta quella nominale sotto un'etichetta che dice il contrario.
+    budget: row.budget === null ? null : scaleAmounts(row.budget, factor),
     details: scaleDetails(row.details, factor),
     deepDetails: scaleDeepDetails(row.deepDetails, factor)
   };

@@ -6,6 +6,7 @@ import {
   buildSnapshot,
   validateSnapshot,
   parseSdmxCsv,
+  readSdmxCsv,
   isoUpdated,
   officialEurostatUrl,
   queryUrl,
@@ -51,6 +52,26 @@ void test("parseSdmxCsv legge geo, periodo, valore e data di aggiornamento e sca
   );
   assert.equal(isoUpdated(must(rows[0], "prima osservazione").updated), "2026-09-07");
   assert.throws(() => parseSdmxCsv("DATAFLOW,geo\nx,IT"), /TIME_PERIOD/);
+});
+
+void test("una riga incompleta viene saltata e contata, non ferma la lettura del CSV", () => {
+  const header = "DATAFLOW,LAST UPDATE,freq,unit,s_adj,na_item,geo,TIME_PERIOD,OBS_VALUE,OBS_FLAG,CONF_STATUS";
+  const good = "ESTAT:NAMQ_10_GDP(1.0),07/09/26 11:00:00,Q,CLV_I15,SCA,B1GQ,IT,2000-Q1,99.536,,";
+  // Ultima riga troncata: prima faceva fallire tutta la sincronizzazione e il sito restava
+  // sullo snapshot vecchio. Ora si salta e si conta.
+  const parsed = readSdmxCsv([header, good, "ESTAT:NAMQ_10_GDP(1.0),07/09/26 11:00:00,Q,CLV_I15,SCA,B1GQ,IT,2000-Q"].join("\n"));
+  assert.equal(parsed.skipped, 1);
+  assert.deepEqual(
+    parsed.rows.map(row => [row.geo, row.period, row.value]),
+    [["IT", "2000-Q1", 99.536]]
+  );
+  // Una cella vuota resta un dato non pubblicato, non una riga rotta: niente conteggio.
+  const empty = readSdmxCsv([header, good, "ESTAT:NAMQ_10_GDP(1.0),07/09/26 11:00:00,Q,CLV_I15,SCA,B1GQ,IT,2000-Q2,,,"].join("\n"));
+  assert.equal(empty.skipped, 0);
+  assert.equal(empty.rows.length, 1);
+  // Il feed davvero rotto resta un errore: CSV vuoto o colonna mancante fermano la lettura.
+  assert.throws(() => readSdmxCsv("DATAFLOW,geo\nx,IT"), /TIME_PERIOD/);
+  assert.throws(() => readSdmxCsv(header), /vuoto/);
 });
 
 void test("solo l'API SDMX ufficiale di Eurostat è accettata come fonte", () => {

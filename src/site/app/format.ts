@@ -2,7 +2,6 @@
 // calcolo: il plurale dei contatori, l'accento rimesso alle etichette BDAP, i decimali
 // tolti dalle tacche degli assi, l'articolo davanti alla percentuale letta ad alta voce.
 
-import { must } from "../errors.ts";
 import { LANG, LOCALE_TAG, t } from "./i18n.ts";
 
 // Le opzioni degli importi: il segno "+" davanti ai valori positivi si chiede quando la
@@ -99,12 +98,26 @@ export function formatDate(value: string | null | undefined): string {
   return Number.isNaN(date.valueOf()) ? t`Non dichiarata` : dateFormatter.format(date);
 }
 
+// La dimensione di una risorsa arriva dal catalogo BDAP come `Number(resource.size) || null`
+// (scripts/sync-catalog.ts): passano anche un numero negativo e una frazione di byte, che
+// questa scala non sa scrivere. Una dimensione che il portale non può esprimere è una
+// dimensione che non ha: si risponde null, e chi chiama lascia fuori il pezzo " · 1,2 MB"
+// esattamente come per una risorsa che la dimensione non la dichiara. Mai un "0 B", che
+// sarebbe un dato inventato, e mai un'eccezione: la scheda del dataset si apre lo stesso.
+const BYTE_UNITS = ["KB", "MB", "GB"] as const;
+
 export function formatBytes(value: number | null | undefined): string | null {
-  if (!value) return null;
-  const units = ["B", "KB", "MB", "GB"];
-  const exponent = Math.min(Math.floor(Math.log(value) / Math.log(1024)), units.length - 1);
-  const unit = must(units[exponent], "formatBytes: unità di misura");
-  return `${new Intl.NumberFormat(LOCALE_TAG, { maximumFractionDigits: 1 }).format(value / 1024 ** exponent)} ${unit}`;
+  if (!isFiniteNumber(value) || value < 1) return null;
+  // Si sale di unità finché si può, invece di indicizzare per esponente: così l'unità
+  // esiste sempre e non c'è un ramo "unità mancante" da inventare.
+  let amount = value;
+  let unit: "B" | (typeof BYTE_UNITS)[number] = "B";
+  for (const next of BYTE_UNITS) {
+    if (amount < 1024) break;
+    amount /= 1024;
+    unit = next;
+  }
+  return `${new Intl.NumberFormat(LOCALE_TAG, { maximumFractionDigits: 1 }).format(amount)} ${unit}`;
 }
 
 export function formatBillions(value: number, { signed = false }: MoneyFormatOptions = {}): string {

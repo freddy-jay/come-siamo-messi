@@ -8,7 +8,7 @@ import {
   buildSnapshot,
   validateSnapshot,
   MEASURES,
-  MEASURE_IDS,
+  measureIds,
   AREAS,
   COUNTRY,
   REGION_COUNT,
@@ -127,7 +127,7 @@ function fixture(): BuildSnapshotOptions {
     years.map((year): readonly [string, readonly SpendingRow[]] => [
       `${year}`,
       [...regions, ...AREAS, COUNTRY].flatMap((territory, index): SpendingRow[] =>
-        MEASURE_IDS.map((measure): SpendingRow => ({ territory, measure, value: 1000 + index + year - 2019 }))
+        measureIds().map((measure): SpendingRow => ({ territory, measure, value: 1000 + index + year - 2019 }))
       )
     ])
   );
@@ -149,6 +149,26 @@ function recordField(source: Record<string, unknown>, key: string): Record<strin
   assert.ok(isRecord(field), `${key} non è un oggetto`);
   return field;
 }
+
+void test("ogni misura dichiarata in MEASURES viene validata, senza elenchi paralleli", () => {
+  const snapshot = buildSnapshot(fixture());
+  // Una misura per volta: se la validazione ripercorresse un elenco scritto a mano invece
+  // dell'oggetto MEASURES, una misura aggiunta e dimenticata resterebbe senza controlli.
+  for (const measure of measureIds()) {
+    const broken: unknown = JSON.parse(JSON.stringify(snapshot));
+    assert.ok(isRecord(broken));
+    const territories = broken["territories"];
+    assert.ok(isUnknownArray(territories));
+    const lazio = territories.find((territory): territory is Record<string, unknown> => isRecord(territory) && territory["name"] === "LAZIO");
+    assert.ok(lazio);
+    // Si riscrive values senza quella misura invece di cancellarla: una delete su chiave
+    // calcolata è vietata dalle regole di casa.
+    lazio["values"] = Object.fromEntries(Object.entries(recordField(lazio, "values")).filter(([key]) => key !== measure));
+    assert.throws(() => {
+      validateSnapshot(broken);
+    }, /Misura mancante/);
+  }
+});
 
 void test("buildSnapshot classifica regioni, ripartizioni e Italia e validateSnapshot rifiuta buchi e fonti non ufficiali", () => {
   const snapshot = buildSnapshot(fixture());

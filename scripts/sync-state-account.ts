@@ -118,16 +118,6 @@ interface DeepColumnIndexes {
   readonly value: number;
 }
 
-// Lo snapshot come lo scrive questo script: identico a StateAccountSnapshot, ma budget puo'
-// essere null per gli anni in cui il bilancio di previsione non copre l'anno del rendiconto.
-export interface BuiltAccountRow extends Omit<StateAccountRow, "budget"> {
-  readonly budget: AccountAmounts | null;
-}
-
-export interface BuiltStateAccountSnapshot extends Omit<StateAccountSnapshot, "series"> {
-  readonly series: readonly BuiltAccountRow[];
-}
-
 export const MEASURES: readonly AccountMeasureInfo[] = [
   {
     id: "finalRevenue",
@@ -544,10 +534,10 @@ export function buildSnapshot({
   spendingDeepSource,
   revenueDeepSource,
   retrievedAt = new Date().toISOString()
-}: BuildSnapshotOptions): BuiltStateAccountSnapshot {
+}: BuildSnapshotOptions): StateAccountSnapshot {
   if (actualRows.length < 2) throw new ScriptError("Servono almeno due anni di rendiconto per mostrare un andamento.");
   const budgetByYear = new Map(budgetRows.map((row): [number, NormalizedAccountRow] => [row.year, row]));
-  const series = actualRows.map((actual): BuiltAccountRow => {
+  const series = actualRows.map((actual): StateAccountRow => {
     const details: Record<DetailKey, AccountDetailItem[]> = {
       taxRevenue: breakdown(revenueRows, actual.year, ["1"]),
       otherRevenue: breakdown(revenueRows, actual.year, ["2", "3"]),
@@ -643,7 +633,7 @@ export interface SyncStateAccountOptions {
 export async function syncStateAccount({
   catalogPath = DEFAULT_CATALOG,
   output = DEFAULT_OUTPUT
-}: SyncStateAccountOptions = {}): Promise<BuiltStateAccountSnapshot> {
+}: SyncStateAccountOptions = {}): Promise<StateAccountSnapshot> {
   // Il catalogo letto dal disco entra come unknown: la guardia condivisa controlla le chiavi
   // di primo livello prima che i dataset vengano cercati.
   const catalog: unknown = JSON.parse(await readFile(catalogPath, "utf8"));

@@ -1,13 +1,17 @@
 // Le forme condivise da tutto il sito: uno snapshot per ogni file in public/data/, lo
 // stato dell'applicazione, i nodi della pagina e gli insiemi chiusi (modi di lettura,
-// scene, misure del conto). Ogni campo qui sotto esce dal JSON pubblicato o dal
-// validatore dello script di sync che lo scrive: dove le due letture non coincidono
-// vince la piu' permissiva, perche' al confine la guardia controlla solo le chiavi di
-// primo livello e un valore nullo arriverebbe comunque fino alla pagina.
+// scene, misure del conto).
 //
-// Le guardie is*Snapshot() stanno accanto alla loro interfaccia e verificano le chiavi
-// di primo livello: la validazione profonda l'hanno gia' fatta gli script di sync prima
-// di riscrivere il file.
+// Questo file è l'unica dichiarazione del formato di ogni snapshot: lo script di sync che
+// lo scrive importa da qui i tipi che finiscono nel JSON, invece di ridichiararli. Cosi'
+// chi produce e chi legge non possono raccontare due cose diverse, e un campo che lo
+// script sa emettere nullo è nullo anche qui. Dove un valore può mancare, il null è
+// un'informazione da mostrare ("non pubblicato"), non uno zero da sommare.
+//
+// Le guardie is*Snapshot() stanno accanto alla loro interfaccia e sono l'unico controllo
+// che il sito fa sul file scaricato: oltre alle chiavi di primo livello scendono di un
+// livello sui campi che le pagine leggono davvero, così uno snapshot che passa non può
+// poi far esplodere il disegno su una chiave assente.
 
 // Le etichette che gli snapshot pubblicano nelle due lingue del sito.
 export interface Bilingual {
@@ -92,8 +96,10 @@ export type SnapshotGuard<T> = (value: unknown) => value is T;
 // Aiuti per le guardie
 // ---------------------------------------------------------------------------
 
+// Un oggetto, non un array: typeof [] vale "object", quindi senza Array.isArray una
+// guardia accetterebbe [] al posto di { source: ... } e la pagina si romperebbe dopo.
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-  return typeof value === "object" && value !== null;
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function hasRecords(value: Readonly<Record<string, unknown>>, keys: readonly string[]): boolean {
@@ -102,6 +108,45 @@ function hasRecords(value: Readonly<Record<string, unknown>>, keys: readonly str
 
 function hasArrays(value: Readonly<Record<string, unknown>>, keys: readonly string[]): boolean {
   return keys.every(key => Array.isArray(value[key]));
+}
+
+// Il valore sotto una chiave, se è un oggetto: così una guardia scende di un livello
+// senza ripetere il controllo riga per riga.
+function recordAt(value: Readonly<Record<string, unknown>>, key: string): Readonly<Record<string, unknown>> | undefined {
+  const nested = value[key];
+  return isRecord(nested) ? nested : undefined;
+}
+
+// Ogni chiave è un elenco di oggetti. È il minimo perché chi disegna la pagina possa
+// leggere i campi di una riga senza trovarsi un numero o una stringa al suo posto.
+function hasRecordArrays(value: Readonly<Record<string, unknown>>, keys: readonly string[]): boolean {
+  return keys.every(key => {
+    const list = value[key];
+    return Array.isArray(list) && list.every(isRecord);
+  });
+}
+
+// Un elenco di stringhe: le liste di codici (geografie, livelli, anni come stringa).
+function hasStringArrays(value: Readonly<Record<string, unknown>>, keys: readonly string[]): boolean {
+  return keys.every(key => {
+    const list = value[key];
+    return Array.isArray(list) && list.every(item => typeof item === "string");
+  });
+}
+
+// Un elenco di numeri: gli anni di copertura pubblicati come array.
+function hasNumberArrays(value: Readonly<Record<string, unknown>>, keys: readonly string[]): boolean {
+  return keys.every(key => {
+    const list = value[key];
+    return Array.isArray(list) && list.every(item => typeof item === "number");
+  });
+}
+
+// La fonte dichiarata di uno snapshot esterno: etichetta, nota, indirizzo, data di lettura
+// e l'elenco dei dataset interrogati. Ogni pagina le stampa tutte in fondo alla scheda.
+function isExternalSource(value: Readonly<Record<string, unknown>>, key: string): boolean {
+  const source = recordAt(value, key);
+  return source !== undefined && hasStrings(source, ["label", "note", "url", "retrievedAt"]) && hasRecordArrays(source, ["datasets"]);
 }
 
 function hasNumbers(value: Readonly<Record<string, unknown>>, keys: readonly string[]): boolean {
@@ -138,7 +183,10 @@ export interface InflationSnapshot {
 }
 
 export function isInflationSnapshot(value: unknown): value is InflationSnapshot {
-  return isRecord(value) && hasRecords(value, ["source", "index"]) && hasNumbers(value, ["startYear", "latestYear"]) && hasArrays(value, ["rates"]);
+  if (!isRecord(value) || !hasNumbers(value, ["startYear", "latestYear"]) || !hasStrings(value, ["unit"])) return false;
+  if (!hasRecords(value, ["index"]) || !hasRecordArrays(value, ["rates"])) return false;
+  const source = recordAt(value, "source");
+  return source !== undefined && hasStrings(source, ["label", "note", "url", "maintained"]);
 }
 
 // ---------------------------------------------------------------------------
@@ -212,10 +260,13 @@ export interface AccountDeepDetails {
   readonly capitalSpending: Readonly<Record<string, readonly AccountDetailItem[]>>;
 }
 
+// budget è nullo negli anni in cui la Legge di Bilancio non ha una riga per l'anno del
+// rendiconto: il confronto fra previsione e consuntivo semplicemente non esiste, e uno
+// zero al suo posto sarebbe un dato inventato.
 export interface StateAccountRow {
   readonly year: number;
   readonly actual: AccountAmounts;
-  readonly budget: AccountAmounts;
+  readonly budget: AccountAmounts | null;
   readonly details: AccountDetails;
   readonly deepDetails: AccountDeepDetails;
 }
@@ -229,7 +280,11 @@ export interface StateAccountSnapshot {
 }
 
 export function isStateAccountSnapshot(value: unknown): value is StateAccountSnapshot {
-  return isRecord(value) && hasRecords(value, ["source", "coverage"]) && hasStrings(value, ["unit"]) && hasArrays(value, ["measures", "series"]);
+  if (!isRecord(value) || !hasStrings(value, ["unit"]) || !hasRecordArrays(value, ["measures", "series"])) return false;
+  const source = recordAt(value, "source");
+  if (source === undefined || !hasStrings(source, ["name", "organization", "retrievedAt"]) || !hasRecordArrays(source, ["datasets"])) return false;
+  const coverage = recordAt(value, "coverage");
+  return coverage !== undefined && hasNumbers(coverage, ["startYear", "latestActualYear", "latestBudgetYear"]);
 }
 
 // ---------------------------------------------------------------------------
@@ -323,7 +378,17 @@ export interface CatalogSnapshot {
 }
 
 export function isCatalogSnapshot(value: unknown): value is CatalogSnapshot {
-  return isRecord(value) && hasRecords(value, ["source", "quality", "stats"]) && hasArrays(value, ["datasets", "families"]);
+  if (!isRecord(value) || !hasRecordArrays(value, ["datasets", "families"])) return false;
+  const source = recordAt(value, "source");
+  if (source === undefined || !hasStrings(source, ["name", "organization", "documentationUrl", "apiUrl", "license", "retrievedAt"])) return false;
+  const quality = recordAt(value, "quality");
+  if (quality === undefined || !hasNumbers(quality, ["apiIdentifierCount", "searchableDatasetCount", "unindexedIdentifiers"])) return false;
+  const stats = recordAt(value, "stats");
+  return (
+    stats !== undefined &&
+    hasNumbers(stats, ["totalDatasets", "totalResources", "totalFamilies"]) &&
+    hasRecordArrays(stats, ["themes", "contentTypes", "formats"])
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -351,7 +416,7 @@ export interface AtlasSnapshot {
 }
 
 export function isAtlasSnapshot(value: unknown): value is AtlasSnapshot {
-  return isRecord(value) && hasStrings(value, ["title", "method"]) && hasArrays(value, ["profiles"]);
+  return isRecord(value) && hasStrings(value, ["title", "method"]) && hasRecordArrays(value, ["profiles"]);
 }
 
 // ---------------------------------------------------------------------------
@@ -628,11 +693,21 @@ export interface AnalysesSnapshot {
 }
 
 export function isAnalysesSnapshot(value: unknown): value is AnalysesSnapshot {
-  return (
-    isRecord(value) &&
-    hasRecords(value, ["source", "monthly", "territories", "health", "employment", "europeanFunds"]) &&
-    hasArrays(value, ["budgetExecution", "revenueCollection", "works", "governments"])
-  );
+  if (!isRecord(value) || !hasRecordArrays(value, ["budgetExecution", "revenueCollection", "works", "governments"])) return false;
+  const source = recordAt(value, "source");
+  if (source === undefined || !hasStrings(source, ["name", "retrievedAt"]) || !hasRecordArrays(source, ["datasets"])) return false;
+  if (!hasStringArrays(source, ["governments"])) return false;
+  const monthly = recordAt(value, "monthly");
+  if (monthly === undefined || !hasRecordArrays(monthly, ["years", "missing"])) return false;
+  const territories = recordAt(value, "territories");
+  if (territories === undefined || !hasNumbers(territories, ["year"]) || !hasRecordArrays(territories, ["municipalities"])) return false;
+  if (!hasStringArrays(territories, ["regions", "bands"]) || !hasRecords(territories, ["regionLabels", "coverage"])) return false;
+  const health = recordAt(value, "health");
+  if (health === undefined || !hasRecordArrays(health, ["series", "regions", "pharma"])) return false;
+  const employment = recordAt(value, "employment");
+  if (employment === undefined || !hasRecordArrays(employment, ["series", "contracts"])) return false;
+  const europeanFunds = recordAt(value, "europeanFunds");
+  return europeanFunds !== undefined && hasRecordArrays(europeanFunds, ["years"]);
 }
 
 // ---------------------------------------------------------------------------
@@ -669,6 +744,7 @@ export interface DebtStockRow {
   readonly year: number;
   readonly euro: number;
   readonly gdpShare: number;
+  readonly flags?: EurostatFlags;
 }
 
 export interface DebtInstrumentsRow {
@@ -710,7 +786,10 @@ export interface DebtSnapshot {
 }
 
 export function isDebtSnapshot(value: unknown): value is DebtSnapshot {
-  return isRecord(value) && hasRecords(value, ["source", "coverage"]) && hasArrays(value, ["stock", "instruments", "holders", "maturity"]);
+  if (!isRecord(value) || !isExternalSource(value, "source")) return false;
+  if (!hasRecordArrays(value, ["stock", "instruments", "holders", "maturity"])) return false;
+  const coverage = recordAt(value, "coverage");
+  return coverage !== undefined && hasNumbers(coverage, ["startYear", "latestYear", "compositionStartYear", "compositionLatestYear"]);
 }
 
 export interface PensionsSource {
@@ -771,7 +850,12 @@ export interface PensionsSnapshot {
 }
 
 export function isPensionsSnapshot(value: unknown): value is PensionsSnapshot {
-  return isRecord(value) && hasRecords(value, ["source", "coverage"]) && hasArrays(value, ["expenditure", "receipts", "beneficiaries", "cohorts"]);
+  if (!isRecord(value) || !isExternalSource(value, "source")) return false;
+  if (!hasRecordArrays(value, ["expenditure", "receipts", "beneficiaries", "cohorts"])) return false;
+  const coverage = recordAt(value, "coverage");
+  return (
+    coverage !== undefined && hasNumbers(coverage, ["startYear", "latestYear", "cohortStartYear", "cohortLatestObservedYear", "cohortLatestProjectedYear"])
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -809,11 +893,14 @@ export interface HouseholdsCoverage {
   readonly latestYear: number;
 }
 
-// Solo l'anno e il tasso di occupazione ci sono in ogni riga: le altre serie partono da
-// anni diversi e la riga non porta la chiave finche' il dato non esiste.
+// Solo l'anno c'è in ogni riga. Le serie partono da anni diversi e mergeSeries, in
+// sync-households.ts, crea la riga per ogni anno che compare in almeno una serie: la
+// chiave manca finché il dato non esiste, tasso di occupazione compreso. Oggi il tasso di
+// occupazione è la serie più lunga e c'è ovunque, ma questo descrive i dati di oggi,
+// non una garanzia della fonte.
 export interface HouseholdsRow {
   readonly year: number;
-  readonly employmentRate: number;
+  readonly employmentRate?: number;
   readonly gini?: number;
   readonly povertyOrExclusion?: number;
   readonly unemploymentRate?: number;
@@ -833,7 +920,9 @@ export interface HouseholdsSnapshot {
 }
 
 export function isHouseholdsSnapshot(value: unknown): value is HouseholdsSnapshot {
-  return isRecord(value) && hasRecords(value, ["source", "coverage"]) && hasArrays(value, ["measures", "series"]);
+  if (!isRecord(value) || !isExternalSource(value, "source") || !hasRecordArrays(value, ["measures", "series"])) return false;
+  const coverage = recordAt(value, "coverage");
+  return coverage !== undefined && hasNumbers(coverage, ["startYear", "latestYear"]);
 }
 
 // ---------------------------------------------------------------------------
@@ -848,45 +937,55 @@ export interface WealthSource {
   readonly retrievedAt: string;
 }
 
+// latestQuarter è il trimestre dell'ultimo anno pubblicato: nullo se quell'anno non ha
+// la serie della ricchezza netta totale, da cui il trimestre viene letto.
 export interface WealthCoverage {
   readonly startYear: number;
   readonly latestYear: number;
-  readonly latestQuarter: number;
+  readonly latestQuarter: number | null;
   readonly note: string;
 }
 
+// Ogni voce può mancare: il file della Banca d'Italia non pubblica per forza tutte le
+// voci di tutti gli anni, e sync-wealth.ts scrive null invece di inventare uno zero. Il
+// null è un'informazione da mostrare ("non pubblicato"), non un valore da sommare: le
+// pagine devono distinguerlo, perché null * fattore fa 0 e stamperebbe "0 €" come se
+// fosse un dato di fonte.
 export interface WealthPerHousehold {
-  readonly netWealth: number;
-  readonly housing: number;
-  readonly deposits: number;
+  readonly netWealth: number | null;
+  readonly housing: number | null;
+  readonly deposits: number | null;
 }
 
-// I tre totali possono mancare: il validatore di sync-wealth.ts salta la riga quando
-// sono nulli, quindi il tipo lo dice invece di lasciarlo scoprire alla pagina.
+// Il controllo dell'identita' attivita−passivita=ricchezza netta in sync-wealth.ts salta
+// gli anni con una voce nulla: la riga resta nello snapshot, è solo la verifica che non
+// si può fare. Il tipo lo dice, invece di lasciarlo scoprire alla pagina.
 export interface WealthSeriesRow {
   readonly year: number;
-  readonly quarter: number;
+  readonly quarter: number | null;
   readonly netWealth: number | null;
   readonly totalAssets: number | null;
   readonly totalLiabilities: number | null;
-  readonly housing: number;
-  readonly deposits: number;
-  readonly debtSecurities: number;
-  readonly listedShares: number;
-  readonly fundShares: number;
-  readonly insurance: number;
-  readonly financialBusiness: number;
-  readonly nonFinancialBusiness: number;
-  readonly mortgages: number;
-  readonly otherDebt: number;
+  readonly housing: number | null;
+  readonly deposits: number | null;
+  readonly debtSecurities: number | null;
+  readonly listedShares: number | null;
+  readonly fundShares: number | null;
+  readonly insurance: number | null;
+  readonly financialBusiness: number | null;
+  readonly nonFinancialBusiness: number | null;
+  readonly mortgages: number | null;
+  readonly otherDebt: number | null;
   readonly perHousehold: WealthPerHousehold;
-  readonly meanWealth: number;
-  readonly medianWealth: number;
-  readonly gini: number;
-  readonly top5Share: number;
-  readonly top10Share: number;
-  readonly bottom50Share: number;
-  readonly households: number;
+  readonly meanWealth: number | null;
+  readonly medianWealth: number | null;
+  readonly gini: number | null;
+  readonly top5Share: number | null;
+  readonly top10Share: number | null;
+  readonly bottom50Share: number | null;
+  // Numero di famiglie ricavato dal rapporto fra totale e valore per famiglia: è un
+  // calcolo del portale, nullo quando manca uno dei due termini.
+  readonly households: number | null;
 }
 
 // Le soglie ufficiali dei decili di ricchezza netta: p50 coincide con la mediana.
@@ -901,20 +1000,23 @@ export interface WealthThresholdsRow {
   readonly p90: number;
 }
 
+// netWealth c'è sempre: sync-wealth.ts tiene solo gli anni del gruppo che ce l'hanno.
+// totalAssets e totalLiabilities sono somme, e una somma senza addendi vale zero, quindi
+// non sono mai nulle. Le altre voci si', per lo stesso motivo di WealthSeriesRow.
 export interface WealthGroupPerHousehold {
   readonly netWealth: number;
   readonly totalAssets: number;
   readonly totalLiabilities: number;
-  readonly housing: number;
-  readonly deposits: number;
-  readonly debtSecurities: number;
-  readonly listedShares: number;
-  readonly fundShares: number;
-  readonly insurance: number;
-  readonly financialBusiness: number;
-  readonly nonFinancialBusiness: number;
-  readonly mortgages: number;
-  readonly otherDebt: number;
+  readonly housing: number | null;
+  readonly deposits: number | null;
+  readonly debtSecurities: number | null;
+  readonly listedShares: number | null;
+  readonly fundShares: number | null;
+  readonly insurance: number | null;
+  readonly financialBusiness: number | null;
+  readonly nonFinancialBusiness: number | null;
+  readonly mortgages: number | null;
+  readonly otherDebt: number | null;
 }
 
 export interface WealthGroupYear {
@@ -942,7 +1044,12 @@ export interface WealthSnapshot {
 }
 
 export function isWealthSnapshot(value: unknown): value is WealthSnapshot {
-  return isRecord(value) && hasRecords(value, ["source", "coverage"]) && hasArrays(value, ["series", "thresholds", "groups"]);
+  if (!isRecord(value) || !hasRecordArrays(value, ["series", "thresholds", "groups"])) return false;
+  const source = recordAt(value, "source");
+  if (source === undefined || !hasStrings(source, ["label", "note", "url", "fileUrl", "retrievedAt"])) return false;
+  const coverage = recordAt(value, "coverage");
+  // latestQuarter può essere nullo: qui si controllano solo gli estremi che non lo sono.
+  return coverage !== undefined && hasNumbers(coverage, ["startYear", "latestYear"]) && hasStrings(coverage, ["note"]);
 }
 
 // ---------------------------------------------------------------------------
@@ -984,10 +1091,12 @@ export interface IncomeSnapshot {
   readonly groups: readonly IncomeGroup[];
 }
 
+// sources non viene sceso di un livello di proposito: nessuna pagina legge i suoi campi,
+// e i quattro indirizzi li controlla uno per uno validateIncomeSnapshot in
+// scripts/sync-income.ts, che tiene anche l'elenco degli host ammessi.
 export function isIncomeSnapshot(value: unknown): value is IncomeSnapshot {
-  return (
-    isRecord(value) && hasNumbers(value, ["taxYear", "declarationYear", "total"]) && hasRecords(value, ["sources"]) && hasArrays(value, ["bands", "groups"])
-  );
+  if (!isRecord(value) || !hasNumbers(value, ["taxYear", "declarationYear", "total"]) || !hasRecordArrays(value, ["bands", "groups"])) return false;
+  return hasStrings(value, ["sourceUpdatedAt", "fetchedAt", "source", "measure"]) && hasRecords(value, ["sources"]);
 }
 
 // ---------------------------------------------------------------------------
@@ -1036,7 +1145,16 @@ export interface ComeVaSnapshot {
 }
 
 export function isComeVaSnapshot(value: unknown): value is ComeVaSnapshot {
-  return isRecord(value) && hasRecords(value, ["source", "labour", "gdp", "taxes"]) && hasArrays(value, ["governments", "geographies"]);
+  if (!isRecord(value) || !hasRecordArrays(value, ["governments"]) || !hasStringArrays(value, ["geographies"])) return false;
+  const source = recordAt(value, "source");
+  if (source === undefined || !hasStrings(source, ["label", "retrievedAt"]) || !hasRecordArrays(source, ["datasets"])) return false;
+  if (!hasStringArrays(source, ["governments"])) return false;
+  const labour = recordAt(value, "labour");
+  if (labour === undefined || !hasStringArrays(labour, ["quarters"]) || !hasArrays(labour, ["employed", "unemployed", "inactive"])) return false;
+  const gdp = recordAt(value, "gdp");
+  if (gdp === undefined || !hasStringArrays(gdp, ["quarters"]) || !hasRecords(gdp, ["series"])) return false;
+  const taxes = recordAt(value, "taxes");
+  return taxes !== undefined && hasStringArrays(taxes, ["years"]) && hasRecords(taxes, ["series"]);
 }
 
 // ---------------------------------------------------------------------------
@@ -1102,7 +1220,9 @@ export interface EuropeSnapshot {
 }
 
 export function isEuropeSnapshot(value: unknown): value is EuropeSnapshot {
-  return isRecord(value) && hasRecords(value, ["source", "geographies", "series"]);
+  if (!isRecord(value) || !hasRecords(value, ["geographies", "series"])) return false;
+  const source = recordAt(value, "source");
+  return source !== undefined && hasStrings(source, ["label", "retrievedAt"]) && hasRecordArrays(source, ["datasets"]);
 }
 
 // ---------------------------------------------------------------------------
@@ -1156,7 +1276,11 @@ export interface StateSpendingRegionsSnapshot {
 }
 
 export function isStateSpendingRegionsSnapshot(value: unknown): value is StateSpendingRegionsSnapshot {
-  return isRecord(value) && hasRecords(value, ["source", "measures"]) && hasArrays(value, ["years", "territories"]);
+  if (!isRecord(value) || !hasNumberArrays(value, ["years"]) || !hasRecordArrays(value, ["territories"])) return false;
+  const source = recordAt(value, "source");
+  if (source === undefined || !hasStrings(source, ["label", "note", "catalogUrl", "retrievedAt"]) || !hasRecordArrays(source, ["datasets"])) return false;
+  const measures = recordAt(value, "measures");
+  return measures !== undefined && hasStrings(measures, ["perCapita", "total", "gdpShare"]);
 }
 
 // ---------------------------------------------------------------------------
@@ -1219,7 +1343,12 @@ export interface TerritorialAccountsSnapshot {
 }
 
 export function isTerritorialAccountsSnapshot(value: unknown): value is TerritorialAccountsSnapshot {
-  return isRecord(value) && hasRecords(value, ["source"]) && hasArrays(value, ["years", "levels", "regions"]);
+  if (!isRecord(value) || !hasNumberArrays(value, ["years"]) || !hasStringArrays(value, ["levels"]) || !hasRecordArrays(value, ["regions"])) return false;
+  const source = recordAt(value, "source");
+  if (source === undefined || !hasStrings(source, ["label", "note", "catalogUrl", "methodUrl", "universe", "unit", "retrievedAt"])) return false;
+  if (!hasRecordArrays(source, ["datasets"])) return false;
+  const license = recordAt(source, "license");
+  return license !== undefined && hasStrings(license, ["name", "url", "termsUrl"]);
 }
 
 // ---------------------------------------------------------------------------

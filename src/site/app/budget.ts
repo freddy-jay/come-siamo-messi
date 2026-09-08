@@ -2,13 +2,28 @@
 // (missioni, categorie economiche, macroaggregati) e le somme prese dai capitoli del
 // rendiconto. Il nome ufficiale resta sempre raggiungibile accanto a quello riscritto.
 
-import { must } from "../errors.ts";
-import type { BudgetExecutionYear, RevenueCollectionYear, StateAccountRow } from "../types.ts";
+import type { AccountDeepDetails, AccountDetailItem, AccountDetails, BudgetExecutionYear, RevenueCollectionYear, StateAccountRow } from "../types.ts";
 import { tidyLabel } from "./format.ts";
 import { t } from "./i18n.ts";
 
 // I due gruppi di spesa del rendiconto: le missioni si sommano su entrambi.
 const SPENDING_GROUPS = ["currentSpending", "capitalSpending"] as const;
+
+type SpendingGroup = (typeof SPENDING_GROUPS)[number];
+
+// Il secondo e il primo livello di dettaglio di un anno, letti in modo tollerante.
+// isStateAccountSnapshot controlla lo snapshot, non riga per riga: un anno che pubblica
+// solo una parte del dettaglio esiste, e Object.values(undefined) farebbe saltare tutta
+// la pagina. Qui il gruppo che manca vale "nessuna voce", non zero euro: chi chiama
+// lascia fuori la voce invece di stamparne una vuota. Il parametro è volutamente più
+// largo del tipo dichiarato, così il ripiego resta lecito senza asserzioni di tipo.
+function deepGroupItems(deepDetails: Partial<AccountDeepDetails> | undefined, group: SpendingGroup): Readonly<Record<string, readonly AccountDetailItem[]>> {
+  return deepDetails?.[group] ?? {};
+}
+
+function detailGroupItems(details: Partial<AccountDetails> | undefined, group: SpendingGroup): readonly AccountDetailItem[] {
+  return details?.[group] ?? [];
+}
 
 // Una missione di spesa con il suo codice del rendiconto e il totale dell'anno.
 export interface MissionTotal {
@@ -17,27 +32,23 @@ export interface MissionTotal {
   readonly value: number;
 }
 
-// La chiave della mappa e' "codice|nome ufficiale", come nell'originale: il nome viaggia
-// insieme al codice, cosi' ogni voce esce con il nome del rendiconto da cui e' stata presa.
+// La chiave della mappa è "codice|nome ufficiale", come nell'originale: il nome viaggia
+// insieme al codice, così ogni voce esce con il nome del rendiconto da cui è stata presa.
+// Codice e nome restano campi a sé nella mappa: rileggerli spezzando la chiave li
+// perderebbe se un nome del rendiconto contenesse a sua volta una barra verticale.
 const MISSION_KEY_SEPARATOR = "|";
 
 export function stateMissions(row: StateAccountRow): MissionTotal[] {
-  const missions = new Map<string, number>();
+  const missions = new Map<string, MissionTotal>();
   for (const group of SPENDING_GROUPS) {
-    for (const items of Object.values(row.deepDetails[group])) {
+    for (const items of Object.values(deepGroupItems(row.deepDetails, group))) {
       for (const item of items) {
         const key = `${item.code}${MISSION_KEY_SEPARATOR}${item.label}`;
-        missions.set(key, (missions.get(key) ?? 0) + item.value);
+        missions.set(key, { code: item.code, label: item.label, value: (missions.get(key)?.value ?? 0) + item.value });
       }
     }
   }
-  return [...missions.entries()]
-    .map(([key, value]) => {
-      const parts = key.split(MISSION_KEY_SEPARATOR);
-      return { code: must(parts[0], `codice della missione in ${key}`), label: must(parts[1], `nome della missione in ${key}`), value };
-    })
-    .filter(item => item.value > 0)
-    .sort((a, b) => b.value - a.value);
+  return [...missions.values()].filter(item => item.value > 0).sort((a, b) => b.value - a.value);
 }
 
 // I nomi ufficiali delle missioni sono scritti per la contabilità pubblica
@@ -81,17 +92,17 @@ export const MISSION_LABELS = {
   "034": t`Interessi sul debito pubblico`
 } as const;
 
-// I codici missione che il portale sa riscrivere: derivati dalla tabella qui sopra, cosi'
+// I codici missione che il portale sa riscrivere: derivati dalla tabella qui sopra, così
 // aggiungere una riga aggiunge anche il codice all'insieme chiuso.
 export type MissionCode = keyof typeof MISSION_LABELS;
 
 // I codici arrivano dai dati, quindi sono stringhe qualsiasi: hasCode dice se una di
-// quelle stringhe e' davvero una chiave della tabella, senza asserzioni di tipo.
+// quelle stringhe è davvero una chiave della tabella, senza asserzioni di tipo.
 function hasCode<K extends string>(table: Record<K, string>, code: string): code is K {
   return Object.hasOwn(table, code);
 }
 
-// Il nome in italiano corrente di una missione, oppure niente se il codice non e' fra
+// Il nome in italiano corrente di una missione, oppure niente se il codice non è fra
 // quelli riscritti: chi chiama tiene il nome ufficiale come ripiego.
 export function missionLabel(code: string): string | undefined {
   return hasCode(MISSION_LABELS, code) ? MISSION_LABELS[code] : undefined;
@@ -154,10 +165,10 @@ export interface MissionBreakdownPart {
 export function missionBreakdown(row: StateAccountRow, missionCode: string): MissionBreakdownPart[] {
   const parts = new Map<string, number>();
   for (const group of SPENDING_GROUPS) {
-    for (const [detailCode, items] of Object.entries(row.deepDetails[group])) {
+    for (const [detailCode, items] of Object.entries(deepGroupItems(row.deepDetails, group))) {
       const value = items.filter(item => item.code === missionCode).reduce((sum, item) => sum + item.value, 0);
       if (value <= 0) continue;
-      const label = row.details[group].find(item => item.code === detailCode)?.label ?? detailCode;
+      const label = detailGroupItems(row.details, group).find(item => item.code === detailCode)?.label ?? detailCode;
       parts.set(label, (parts.get(label) ?? 0) + value);
     }
   }
@@ -168,7 +179,7 @@ export function missionValue(row: StateAccountRow, missionCode: string): number 
   return SPENDING_GROUPS.reduce(
     (total: number, group) =>
       total +
-      Object.values(row.deepDetails[group])
+      Object.values(deepGroupItems(row.deepDetails, group))
         .flat()
         .filter(item => item.code === missionCode)
         .reduce((sum, item) => sum + item.value, 0),
@@ -176,8 +187,8 @@ export function missionValue(row: StateAccountRow, missionCode: string): number 
   );
 }
 
-// Un punto della serie storica di una missione. valueForRow puo' rispondere null quando
-// per quell'anno la voce non c'e': i punti senza valore restano fuori dal grafico.
+// Un punto della serie storica di una missione. valueForRow può rispondere null quando
+// per quell'anno la voce non c'è: i punti senza valore restano fuori dal grafico.
 export interface MissionSeriesPoint {
   readonly year: number;
   readonly value: number;

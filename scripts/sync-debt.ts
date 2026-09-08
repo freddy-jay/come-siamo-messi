@@ -2,6 +2,7 @@ import { mkdir, writeFile, rename } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseEurostatCsv } from "./sync-households.ts";
+import type { DebtHoldersRow, DebtInstrumentsRow, DebtMaturityRow, DebtSnapshot, DebtStockRow, EurostatDatasetRef } from "../src/site/types.ts";
 import { OfficialHostError, SnapshotShapeError } from "./errors.ts";
 
 const DEFAULT_OUTPUT = resolve(dirname(fileURLToPath(import.meta.url)), "../public/data/debt.json");
@@ -41,38 +42,9 @@ export interface MergedYearRow {
 // Le serie scaricate, indicizzate per id di dataset (le chiavi di SOURCE_DATASETS).
 export type DebtSeriesByMeasure = Readonly<Record<string, readonly EurostatObservation[]>>;
 
-export interface DebtDatasetRef {
-  readonly id: string;
-  readonly code: string;
-  readonly label: string;
-  readonly apiUrl: string;
-}
-
-export interface DebtSnapshotSource {
-  readonly label: string;
-  readonly note: string;
-  readonly url: string;
-  readonly retrievedAt: string;
-  readonly datasets: readonly DebtDatasetRef[];
-}
-
-// Gli estremi restano annullabili: se una serie arrivasse vuota, lo snapshot lo dichiara
-// invece di far finta di conoscere il periodo coperto.
-export interface DebtSnapshotCoverage {
-  readonly startYear: number | null;
-  readonly latestYear: number | null;
-  readonly compositionStartYear: number | null;
-  readonly compositionLatestYear: number | null;
-}
-
-export interface DebtSnapshot {
-  readonly source: DebtSnapshotSource;
-  readonly coverage: DebtSnapshotCoverage;
-  readonly stock: readonly MergedYearRow[];
-  readonly instruments: readonly MergedYearRow[];
-  readonly holders: readonly MergedYearRow[];
-  readonly maturity: readonly MergedYearRow[];
-}
+// La forma dello snapshot è dichiarata una volta sola, in src/site/types.ts: qui restano
+// solo i tipi di lavorazione (l'osservazione grezza, la cella di colonna, la riga aperta
+// che mergeYearRows costruisce prima di essere completata).
 
 // Serie esterna dichiarata: non proviene da BDAP. Eurostat raccoglie e pubblica, in formato
 // armonizzato, i dati che l'Italia trasmette tramite ISTAT nell'ambito della procedura per
@@ -190,31 +162,120 @@ export function mergeYearRows(columns: Readonly<Record<string, SeriesByYear>>): 
     });
 }
 
+// Una colonna della riga aperta letta come numero: mergeYearRows non scrive la chiave
+// quando quell'anno manca nella serie, quindi qui il valore assente si riconosce dal tipo.
+function numberColumn(row: MergedYearRow, name: string): number | null {
+  const value = row[name];
+  return typeof value === "number" ? value : null;
+}
+
+// Tiene solo le righe complete. Una riga di composizione esiste per essere impilata: con
+// una fetta mancante non è un dato parziale da mostrare, è una riga che la pagina non
+// può disegnare, e nello snapshot diventerebbe un buco silenzioso. flatMap invece di
+// filter perché così il tipo esce già senza null, senza predicato.
+function keepComplete<Row>(rows: readonly MergedYearRow[], complete: (row: MergedYearRow) => Row | null): readonly Row[] {
+  return rows.flatMap(row => {
+    const built = complete(row);
+    return built === null ? [] : [built];
+  });
+}
+
+// Una tabella vuota non è uno stato pubblicabile: vuol dire che la lettura da Eurostat è
+// andata a vuoto. Ci si ferma qui e la scrittura atomica lascia in piedi lo snapshot buono.
+function requireRows<Row>(rows: readonly Row[], what: string): readonly Row[] {
+  if (!rows.length) throw new SnapshotShapeError(DEFAULT_OUTPUT, `Nessuna riga completa per ${what}: la lettura da Eurostat è incompleta`);
+  return rows;
+}
+
+function toStockRow(row: MergedYearRow): DebtStockRow | null {
+  const euro = numberColumn(row, "euro");
+  const gdpShare = numberColumn(row, "gdpShare");
+  if (euro === null || gdpShare === null) return null;
+  return row.flags ? { year: row.year, euro, gdpShare, flags: row.flags } : { year: row.year, euro, gdpShare };
+}
+
+function toInstrumentsRow(row: MergedYearRow): DebtInstrumentsRow | null {
+  const securities = numberColumn(row, "securities");
+  const loans = numberColumn(row, "loans");
+  const currencyDeposits = numberColumn(row, "currencyDeposits");
+  if (securities === null || loans === null || currencyDeposits === null) return null;
+  const complete = { year: row.year, securities, loans, currencyDeposits };
+  return row.flags ? { ...complete, flags: row.flags } : complete;
+}
+
+function toHoldersRow(row: MergedYearRow): DebtHoldersRow | null {
+  const centralBank = numberColumn(row, "centralBank");
+  const otherBanks = numberColumn(row, "otherBanks");
+  const otherFinancial = numberColumn(row, "otherFinancial");
+  const householdsOther = numberColumn(row, "householdsOther");
+  const nonFinancialCorp = numberColumn(row, "nonFinancialCorp");
+  const restOfWorld = numberColumn(row, "restOfWorld");
+  if (centralBank === null || otherBanks === null || otherFinancial === null) return null;
+  if (householdsOther === null || nonFinancialCorp === null || restOfWorld === null) return null;
+  const complete = { year: row.year, centralBank, otherBanks, otherFinancial, householdsOther, nonFinancialCorp, restOfWorld };
+  return row.flags ? { ...complete, flags: row.flags } : complete;
+}
+
+function toMaturityRow(row: MergedYearRow): DebtMaturityRow | null {
+  const upTo1 = numberColumn(row, "upTo1");
+  const y1to5 = numberColumn(row, "y1to5");
+  const y5to10 = numberColumn(row, "y5to10");
+  const y10to30 = numberColumn(row, "y10to30");
+  const over30 = numberColumn(row, "over30");
+  if (upTo1 === null || y1to5 === null || y5to10 === null || y10to30 === null || over30 === null) return null;
+  const complete = { year: row.year, upTo1, y1to5, y5to10, y10to30, over30 };
+  return row.flags ? { ...complete, flags: row.flags } : complete;
+}
+
 export function buildSnapshot(seriesByMeasure: DebtSeriesByMeasure): DebtSnapshot {
-  const stock = mergeYearRows({
-    euro: seriesToRows(seriesFor(seriesByMeasure, "stockEuro"), { scale: 1_000_000 }),
-    gdpShare: seriesToRows(seriesFor(seriesByMeasure, "stockGdpShare"))
-  });
-  const instruments = mergeYearRows({
-    securities: seriesToRows(seriesFor(seriesByMeasure, "instrumentSecurities"), { scale: 1_000_000 }),
-    loans: seriesToRows(seriesFor(seriesByMeasure, "instrumentLoans"), { scale: 1_000_000 }),
-    currencyDeposits: seriesToRows(seriesFor(seriesByMeasure, "instrumentCurrencyDeposits"), { scale: 1_000_000 })
-  });
-  const holders = mergeYearRows({
-    centralBank: seriesToRows(seriesFor(seriesByMeasure, "holderCentralBank"), { scale: 1_000_000 }),
-    otherBanks: seriesToRows(seriesFor(seriesByMeasure, "holderOtherBanks"), { scale: 1_000_000 }),
-    otherFinancial: seriesToRows(seriesFor(seriesByMeasure, "holderOtherFinancial"), { scale: 1_000_000 }),
-    householdsOther: seriesToRows(seriesFor(seriesByMeasure, "holderHouseholdsOther"), { scale: 1_000_000 }),
-    nonFinancialCorp: seriesToRows(seriesFor(seriesByMeasure, "holderNonFinancialCorp"), { scale: 1_000_000 }),
-    restOfWorld: seriesToRows(seriesFor(seriesByMeasure, "holderRestOfWorld"), { scale: 1_000_000 })
-  });
-  const maturity = mergeYearRows({
-    upTo1: seriesToRows(seriesFor(seriesByMeasure, "maturityUpTo1"), { scale: 1_000_000 }),
-    y1to5: seriesToRows(seriesFor(seriesByMeasure, "maturity1to5"), { scale: 1_000_000 }),
-    y5to10: seriesToRows(seriesFor(seriesByMeasure, "maturity5to10"), { scale: 1_000_000 }),
-    y10to30: seriesToRows(seriesFor(seriesByMeasure, "maturity10to30"), { scale: 1_000_000 }),
-    over30: seriesToRows(seriesFor(seriesByMeasure, "maturityOver30"), { scale: 1_000_000 })
-  });
+  const stock = requireRows(
+    keepComplete(
+      mergeYearRows({
+        euro: seriesToRows(seriesFor(seriesByMeasure, "stockEuro"), { scale: 1_000_000 }),
+        gdpShare: seriesToRows(seriesFor(seriesByMeasure, "stockGdpShare"))
+      }),
+      toStockRow
+    ),
+    "lo stock del debito"
+  );
+  const instruments = requireRows(
+    keepComplete(
+      mergeYearRows({
+        securities: seriesToRows(seriesFor(seriesByMeasure, "instrumentSecurities"), { scale: 1_000_000 }),
+        loans: seriesToRows(seriesFor(seriesByMeasure, "instrumentLoans"), { scale: 1_000_000 }),
+        currencyDeposits: seriesToRows(seriesFor(seriesByMeasure, "instrumentCurrencyDeposits"), { scale: 1_000_000 })
+      }),
+      toInstrumentsRow
+    ),
+    "la composizione per strumento"
+  );
+  const holders = requireRows(
+    keepComplete(
+      mergeYearRows({
+        centralBank: seriesToRows(seriesFor(seriesByMeasure, "holderCentralBank"), { scale: 1_000_000 }),
+        otherBanks: seriesToRows(seriesFor(seriesByMeasure, "holderOtherBanks"), { scale: 1_000_000 }),
+        otherFinancial: seriesToRows(seriesFor(seriesByMeasure, "holderOtherFinancial"), { scale: 1_000_000 }),
+        householdsOther: seriesToRows(seriesFor(seriesByMeasure, "holderHouseholdsOther"), { scale: 1_000_000 }),
+        nonFinancialCorp: seriesToRows(seriesFor(seriesByMeasure, "holderNonFinancialCorp"), { scale: 1_000_000 }),
+        restOfWorld: seriesToRows(seriesFor(seriesByMeasure, "holderRestOfWorld"), { scale: 1_000_000 })
+      }),
+      toHoldersRow
+    ),
+    "la composizione per detentore"
+  );
+  const maturity = requireRows(
+    keepComplete(
+      mergeYearRows({
+        upTo1: seriesToRows(seriesFor(seriesByMeasure, "maturityUpTo1"), { scale: 1_000_000 }),
+        y1to5: seriesToRows(seriesFor(seriesByMeasure, "maturity1to5"), { scale: 1_000_000 }),
+        y5to10: seriesToRows(seriesFor(seriesByMeasure, "maturity5to10"), { scale: 1_000_000 }),
+        y10to30: seriesToRows(seriesFor(seriesByMeasure, "maturity10to30"), { scale: 1_000_000 }),
+        over30: seriesToRows(seriesFor(seriesByMeasure, "maturityOver30"), { scale: 1_000_000 })
+      }),
+      toMaturityRow
+    ),
+    "la composizione per scadenza"
+  );
   const stockYears = stock.map(row => row.year);
   const compositionYears = [...instruments, ...holders, ...maturity].map(row => row.year);
 
@@ -224,13 +285,14 @@ export function buildSnapshot(seriesByMeasure: DebtSeriesByMeasure): DebtSnapsho
       note: "Serie esterna dichiarata: non proviene da BDAP. Eurostat raccoglie e pubblica, in formato armonizzato, i dati che l'Italia trasmette tramite ISTAT nell'ambito della procedura per i disavanzi eccessivi (EDP) e delle statistiche finanziarie delle amministrazioni pubbliche. Il conto dello Stato (BDAP) copre solo interessi, saldo primario e saldo netto: non contiene lo stock del debito né la sua composizione.",
       url: "https://ec.europa.eu/eurostat/databrowser/",
       retrievedAt: new Date().toISOString(),
-      datasets: SOURCE_DATASETS.map(item => ({ id: item.id, code: item.code, label: item.label, apiUrl: eurostatUrl(item) }))
+      datasets: SOURCE_DATASETS.map((item): EurostatDatasetRef => ({ id: item.id, code: item.code, label: item.label, apiUrl: eurostatUrl(item) }))
     },
+    // requireRows ha già escluso le tabelle vuote: gli estremi esistono sempre.
     coverage: {
-      startYear: stockYears.length ? Math.min(...stockYears) : null,
-      latestYear: stockYears.length ? Math.max(...stockYears) : null,
-      compositionStartYear: compositionYears.length ? Math.min(...compositionYears) : null,
-      compositionLatestYear: compositionYears.length ? Math.max(...compositionYears) : null
+      startYear: Math.min(...stockYears),
+      latestYear: Math.max(...stockYears),
+      compositionStartYear: Math.min(...compositionYears),
+      compositionLatestYear: Math.max(...compositionYears)
     },
     stock,
     instruments,
@@ -273,7 +335,7 @@ export async function syncDebt({ output = DEFAULT_OUTPUT }: SyncDebtOptions = {}
   await writeFile(temporary, `${JSON.stringify(snapshot, null, 2)}\n`);
   await rename(temporary, output);
   console.log(
-    `Dati sul debito pubblico scritti in ${output}: ${String(snapshot.coverage.startYear)}–${String(snapshot.coverage.latestYear)} (composizione dal ${String(snapshot.coverage.compositionStartYear)}).`
+    `Dati sul debito pubblico scritti in ${output}: ${snapshot.coverage.startYear}–${snapshot.coverage.latestYear} (composizione dal ${snapshot.coverage.compositionStartYear}).`
   );
   return snapshot;
 }

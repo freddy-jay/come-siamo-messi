@@ -78,10 +78,15 @@ void test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP
     const totalAssets = must(row.totalAssets, `totalAssets ${row.year}`);
     const totalLiabilities = must(row.totalLiabilities, `totalLiabilities ${row.year}`);
     assert.ok(Math.abs(totalAssets - totalLiabilities - netWealth) <= netWealth * 0.005, `Identità attività−passività≠netto violata nel ${row.year}`);
-    assert.ok(row.deposits > 5e11 && row.deposits < 5e12, `Depositi fuori scala nel ${row.year}: ${row.deposits}`);
-    assert.ok(row.housing > netWealth * 0.3, `Le case dovrebbero essere la voce più grande, nel ${row.year} non tornano`);
-    assert.ok(row.medianWealth > 0 && row.medianWealth < row.perHousehold.netWealth, `La mediana deve stare sotto la media nel ${row.year}`);
-    assert.ok(row.households > 20e6 && row.households < 32e6, `Numero di famiglie implausibile nel ${row.year}: ${row.households}`);
+    const deposits = must(row.deposits, `deposits ${row.year}`);
+    assert.ok(deposits > 5e11 && deposits < 5e12, `Depositi fuori scala nel ${row.year}: ${deposits}`);
+    const housing = must(row.housing, `housing ${row.year}`);
+    assert.ok(housing > netWealth * 0.3, `Le case dovrebbero essere la voce più grande, nel ${row.year} non tornano`);
+    const medianWealth = must(row.medianWealth, `medianWealth ${row.year}`);
+    const meanPerHousehold = must(row.perHousehold.netWealth, `perHousehold.netWealth ${row.year}`);
+    assert.ok(medianWealth > 0 && medianWealth < meanPerHousehold, `La mediana deve stare sotto la media nel ${row.year}`);
+    const households = must(row.households, `households ${row.year}`);
+    assert.ok(households > 20e6 && households < 32e6, `Numero di famiglie implausibile nel ${row.year}: ${households}`);
   }
 
   // Le soglie devono crescere col percentile e la soglia della metà (p50) è la mediana.
@@ -126,7 +131,9 @@ void test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP
     "groups b50 years.at(-1)"
   );
   assert.ok(top.perHousehold.netWealth > bottom.perHousehold.netWealth * 10, "il divario fra decimo decile e metà meno ricca deve restare evidente nei dati");
-  assert.ok(top.perHousehold.deposits > bottom.perHousehold.deposits, "anche i depositi medi devono crescere con la fascia");
+  const topDeposits = must(top.perHousehold.deposits, "depositi del decimo decile");
+  const bottomDeposits = must(bottom.perHousehold.deposits, "depositi della metà meno ricca");
+  assert.ok(topDeposits > bottomDeposits, "anche i depositi medi devono crescere con la fascia");
 });
 
 void test("la pagina della ricchezza espone la card di collocamento, il mazzo e il pannello interattivo", async () => {

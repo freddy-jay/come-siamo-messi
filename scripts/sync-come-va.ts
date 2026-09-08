@@ -84,9 +84,48 @@ export function queryUrl(spec: SourceDataset): string {
   return url.href;
 }
 
+// Le posizioni delle colonne che servono dentro una riga del CSV, più la larghezza
+// dell'intestazione: una riga con meno campi di così non è una osservazione.
+interface SdmxColumns {
+  readonly geo: number;
+  readonly period: number;
+  readonly value: number;
+  readonly updated: number;
+  readonly flag: number;
+  readonly width: number;
+}
+
+// I campi di una riga già estratti, oppure null se la riga è più corta dell'intestazione.
+interface SdmxCells {
+  readonly geo: string;
+  readonly period: string;
+  readonly value: string;
+  readonly updated: string;
+  readonly flag: string;
+}
+
+function readLine(line: string, columns: SdmxColumns): SdmxCells | null {
+  const cells = line.split(",");
+  if (cells.length < columns.width) return null;
+  const geo = cells[columns.geo],
+    period = cells[columns.period],
+    value = cells[columns.value],
+    updated = cells[columns.updated];
+  if (geo === undefined || period === undefined || value === undefined || updated === undefined) return null;
+  return { geo, period, value, updated, flag: columns.flag < 0 ? "" : (cells[columns.flag] ?? "") };
+}
+
+// Il risultato della lettura: le osservazioni e quante righe sono state saltate perché
+// incomplete. Il conteggio esce di qui perché solo chi chiama sa di quale serie si tratta e
+// può dirlo nel messaggio.
+export interface ParsedSdmxCsv {
+  readonly rows: readonly SdmxObservation[];
+  readonly skipped: number;
+}
+
 // SDMX-CSV: una riga per osservazione, colonne fisse in testa (DATAFLOW, LAST UPDATE, …),
 // poi le dimensioni, poi TIME_PERIOD, OBS_VALUE, OBS_FLAG. I valori mancanti restano fuori.
-export function parseSdmxCsv(text: string): SdmxObservation[] {
+export function readSdmxCsv(text: string): ParsedSdmxCsv {
   const lines = text
     .replace(/^\uFEFF/, "")
     .trim()
@@ -100,31 +139,38 @@ export function parseSdmxCsv(text: string): SdmxObservation[] {
     if (index < 0) throw new ScriptError(`Colonna ${name} mancante nel CSV Eurostat`);
     return index;
   };
-  const geo = column("geo"),
-    time = column("TIME_PERIOD"),
-    value = column("OBS_VALUE"),
-    updated = column("LAST UPDATE");
-  const flag = header.indexOf("OBS_FLAG");
-  return lines.slice(1).flatMap((line): SdmxObservation[] => {
-    const cells = line.split(",");
-    const geoCell = cells[geo],
-      periodCell = cells[time],
-      updatedCell = cells[updated];
-    // Una riga più corta dell'intestazione non è una osservazione: il CSV è fuori forma.
-    if (geoCell === undefined || periodCell === undefined || updatedCell === undefined) throw new ScriptError(`Riga incompleta nel CSV Eurostat: ${line}`);
-    const cell = cells[value];
-    const number = cell === undefined || cell === "" ? null : Number(cell);
-    if (number === null || !Number.isFinite(number)) return [];
-    return [
-      {
-        geo: geoCell,
-        period: periodCell,
-        value: number,
-        flag: flag < 0 ? "" : (cells[flag] ?? ""),
-        updated: updatedCell
-      }
-    ];
-  });
+  const columns: SdmxColumns = {
+    geo: column("geo"),
+    period: column("TIME_PERIOD"),
+    value: column("OBS_VALUE"),
+    updated: column("LAST UPDATE"),
+    flag: header.indexOf("OBS_FLAG"),
+    width: header.length
+  };
+  const rows: SdmxObservation[] = [];
+  let skipped = 0;
+  for (const line of lines.slice(1)) {
+    const cells = readLine(line, columns);
+    // Una riga più corta dell'intestazione (un campo fra virgolette con la virgola dentro,
+    // l'ultima riga troncata, una colonna aggiunta) si salta e si conta: fermare qui tutta
+    // la sincronizzazione lascerebbe il sito sullo snapshot vecchio, che è peggio che
+    // perdere una osservazione.
+    if (cells === null) {
+      skipped += 1;
+      continue;
+    }
+    // Una cella vuota è invece un dato che Eurostat non pubblica, non una riga rotta: resta
+    // fuori senza finire nel conteggio, come prima.
+    const number = cells.value === "" ? null : Number(cells.value);
+    if (number === null || !Number.isFinite(number)) continue;
+    rows.push({ geo: cells.geo, period: cells.period, value: number, flag: cells.flag, updated: cells.updated });
+  }
+  return { rows, skipped };
+}
+
+// Le sole osservazioni, per chi non ha modo di dire da quale serie viene il CSV.
+export function parseSdmxCsv(text: string): readonly SdmxObservation[] {
+  return readSdmxCsv(text).rows;
 }
 
 // "21/07/26 11:00:00" → "2026-07-21": la data di aggiornamento dichiarata da Eurostat.
@@ -150,7 +196,11 @@ function table(rows: readonly SdmxObservation[], geos: readonly string[], period
 function datasetRows(spec: SourceDataset, csvByDataset: CsvByDataset): Observations {
   const csv = csvByDataset[spec.id];
   if (csv === undefined) throw new SnapshotShapeError(OUTPUT, `CSV mancante per ${spec.code}`);
-  const rows = parseSdmxCsv(csv).filter(row => row.period >= spec.since && (!spec.geo || row.geo === spec.geo));
+  const parsed = readSdmxCsv(csv);
+  // Le righe saltate non spariscono in silenzio: se il CSV cambia forma il conteggio lo dice
+  // qui, senza fermare la sincronizzazione.
+  if (parsed.skipped > 0) console.warn(`${spec.code}: ${parsed.skipped} righe incomplete saltate nel CSV Eurostat.`);
+  const rows = parsed.rows.filter(row => row.period >= spec.since && (!spec.geo || row.geo === spec.geo));
   const [first, ...rest] = rows;
   if (first === undefined) throw new SnapshotShapeError(OUTPUT, `Nessuna osservazione per ${spec.code}`);
   return [first, ...rest];

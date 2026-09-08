@@ -7,6 +7,14 @@ import type { EuropeMetric, EuropeObservation, EuropeSnapshot, EuropeUnit } from
 // la popolazione). Le unita' dello snapshot stanno in EuropeUnit, dentro types.ts.
 export type EuropeDisplayUnit = "perCapita" | "gdp" | "spending";
 
+// Lo snapshot come lo legge questo modello: serve solo `series`, e qui può mancare. Il file
+// arriva da JSON, dove nessuno garantisce che il campo ci sia: se manca la risposta è "dato
+// mancante", non un'eccezione che porta giù la pagina. EuropeSnapshot resta assegnabile a
+// questa forma, quindi chi chiama non cambia.
+export interface EuropeSeriesHolder {
+  readonly series?: EuropeSnapshot["series"] | undefined;
+}
+
 // Una riga della classifica: qui il valore c'e' per forza, i paesi senza dato finiscono in
 // `missing`.
 export interface EuropeRankedRow {
@@ -72,31 +80,38 @@ export const FUNCTIONS: readonly EuropeMetric[] = ["TOTAL", "GF01", "GF02", "GF0
 const missing = (): EuropeObservation => ({ value: null, flag: "" });
 // Un valore vale solo se c'e' ed e' finito: null e NaN restano fuori.
 const isFiniteNumber = (value: number | null): value is number => Number.isFinite(value);
-const cell = (snapshot: EuropeSnapshot, metric: EuropeMetric, unit: EuropeUnit, geo: string, year: number): EuropeObservation =>
-  snapshot.series[metric]?.[unit]?.[geo]?.[year] ?? missing();
-export function observation(snapshot: EuropeSnapshot, metric: EuropeMetric, unit: EuropeDisplayUnit, geo: string, year: number): EuropeObservation {
+const cell = (snapshot: EuropeSeriesHolder, metric: EuropeMetric, unit: EuropeUnit, geo: string, year: number): EuropeObservation =>
+  snapshot.series?.[metric]?.[unit]?.[geo]?.[year] ?? missing();
+export function observation(snapshot: EuropeSeriesHolder, metric: EuropeMetric, unit: EuropeDisplayUnit, geo: string, year: number): EuropeObservation {
   if (unit === "spending" && ["debt", "TOTAL", "pensions"].includes(metric)) return missing();
   if (unit !== "perCapita") return cell(snapshot, metric, unit === "gdp" ? "PC_GDP" : "PC_TOT", geo, year);
   const amount = cell(snapshot, metric, "MIO_EUR", geo, year);
-  const population = cell(snapshot, metric === "debt" ? "populationJanuary" : "populationAverage", "NR", geo, year + (metric === "debt" ? 1 : 0));
+  // Il debito è di fine anno, quindi si divide per la popolazione al primo gennaio dell'anno
+  // dopo. `year` è un numero e resta tale: con una stringa questa somma sarebbe una
+  // concatenazione ("2020" + 1 = "20201"), la ricerca mancherebbe e il grafico disegnerebbe
+  // un buco dove il dato c'è. Il numero lo garantisce il tipo, non una conversione a
+  // runtime: chi chiama passa sempre un numero (europe.ts converte il valore del selettore
+  // con Number()) e `Number(year)` qui sarebbe una conversione inutile, vietata dal lint.
+  const populationYear: number = metric === "debt" ? year + 1 : year;
+  const population = cell(snapshot, metric === "debt" ? "populationJanuary" : "populationAverage", "NR", geo, populationYear);
   const flag = [...new Set(`${amount.flag}${population.flag}`.replaceAll(" ", ""))].sort().join("");
   return {
     value: isFiniteNumber(amount.value) && isFiniteNumber(population.value) && population.value > 0 ? (amount.value * 1_000_000) / population.value : null,
     flag
   };
 }
-export function historyYears(snapshot: EuropeSnapshot, metric: EuropeMetric, unit: EuropeDisplayUnit, geos: readonly string[]): number[] {
+export function historyYears(snapshot: EuropeSeriesHolder, metric: EuropeMetric, unit: EuropeDisplayUnit, geos: readonly string[]): number[] {
   const sourceUnit = unit === "perCapita" ? "MIO_EUR" : unit === "gdp" ? "PC_GDP" : "PC_TOT";
-  const years = geos.flatMap(geo => Object.keys(snapshot.series[metric]?.[sourceUnit]?.[geo] ?? {}).map(Number));
+  const years = geos.flatMap(geo => Object.keys(snapshot.series?.[metric]?.[sourceUnit]?.[geo] ?? {}).map(Number));
   if (!years.length) return [];
   const start = Math.min(...years),
     end = Math.max(...years);
   return Array.from({ length: end - start + 1 }, (_, i) => start + i);
 }
-export function availableYears(snapshot: EuropeSnapshot, metric: EuropeMetric, unit: EuropeDisplayUnit, geos: readonly string[]): number[] {
+export function availableYears(snapshot: EuropeSeriesHolder, metric: EuropeMetric, unit: EuropeDisplayUnit, geos: readonly string[]): number[] {
   return historyYears(snapshot, metric, unit, geos).filter(year => geos.every(geo => Number.isFinite(observation(snapshot, metric, unit, geo, year).value)));
 }
-export function ranking(snapshot: EuropeSnapshot, metric: EuropeMetric, unit: EuropeDisplayUnit, year: number): EuropeRanking {
+export function ranking(snapshot: EuropeSeriesHolder, metric: EuropeMetric, unit: EuropeDisplayUnit, year: number): EuropeRanking {
   const all: EuropeCountryRow[] = COUNTRIES.map(geo => ({ geo, ...observation(snapshot, metric, unit, geo, year) }));
   // La posizione si calcola sulla cifra mostrata: due numeri che il lettore vede uguali non
   // possono finire in due posizioni diverse per un decimale che nessuno legge.

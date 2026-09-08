@@ -7,7 +7,16 @@
 import { mkdir, rename, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import type { CatalogCount, CatalogFamily, CatalogResource, CatalogSource, CatalogStats, CatalogTemporal } from "../src/site/types.ts";
+import type {
+  CatalogCount,
+  CatalogDataset,
+  CatalogFamily,
+  CatalogResource,
+  CatalogSnapshot,
+  CatalogSource,
+  CatalogStats,
+  CatalogTemporal
+} from "../src/site/types.ts";
 import { ScriptError, SnapshotShapeError } from "./errors.ts";
 
 export const API_ROOT = "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action";
@@ -125,25 +134,14 @@ interface DraftResource {
   readonly url: string | null;
 }
 
-// Una pubblicazione del catalogo: i campi che l'arricchimento riscrive sono mutabili, gli
-// altri no. E' la stessa forma di CatalogDataset (src/site/types.ts), piu' permissiva sui
-// campi che CKAN puo' non dare e con familyId che arriva solo dal raggruppamento.
-export interface CatalogDatasetDraft {
-  readonly id: string;
-  readonly name: string | null | undefined;
-  readonly title: string;
-  readonly description: string;
-  readonly code: string | null;
-  readonly theme: string;
+// Una pubblicazione del catalogo mentre viene costruita: i campi che l'arricchimento
+// riscrive sono mutabili, gli altri no. E' la stessa forma di CatalogDataset
+// (src/site/types.ts); l'unica differenza è familyId, che arriva solo dal
+// raggruppamento e quindi manca finché buildFamilies non è passato.
+export interface CatalogDatasetDraft extends Omit<CatalogDataset, "contentType" | "formats" | "resources" | "familyId"> {
   contentType: string;
-  readonly temporal: CatalogTemporal;
-  readonly created: string | null;
-  readonly updated: string | null;
-  readonly frequency: string;
-  readonly tags: readonly string[];
   formats: readonly string[];
   resources: readonly CatalogResource[];
-  readonly apiUrl: string;
   familyId?: string;
 }
 
@@ -304,6 +302,13 @@ export function normalizeStoredResource(resource: CatalogResource): CatalogResou
   };
 }
 
+// Un record CKAN senza slug o senza date non è un dato parziale: è un record malformato,
+// e il catalogo lo pubblicherebbe scrivendo "null" al posto del valore. Ci si ferma qui.
+function requireText(value: string | null | undefined, field: string, id: string): string {
+  if (value === null || value === undefined || value === "") throw new SnapshotShapeError(API_ROOT, `Il record CKAN ${id} non dichiara ${field}`);
+  return value;
+}
+
 export function normalizeDataset(dataset: CkanDataset): CatalogDatasetDraft {
   const groups = dataset.groups ?? [];
   const group = groups[0]?.name ?? "";
@@ -321,15 +326,15 @@ export function normalizeDataset(dataset: CkanDataset): CatalogDatasetDraft {
 
   return {
     id: dataset.id,
-    name: dataset.name,
+    name: requireText(dataset.name, "un nome", dataset.id),
     title: plainText(dataset.title) || "Dataset senza titolo",
     description,
     code,
     theme: normalizeTheme(group),
     contentType: inferContentType(dataset),
     temporal: temporalInfo(dataset),
-    created: dataset.metadata_created ?? null,
-    updated: dataset.metadata_modified ?? null,
+    created: requireText(dataset.metadata_created, "la data di creazione", dataset.id),
+    updated: requireText(dataset.metadata_modified, "la data di aggiornamento", dataset.id),
     frequency: dataset.update_frequency?.value ?? "Sconosciuta",
     tags: (dataset.tags ?? []).map(tag => plainText(tag.display_name ?? tag.name)).filter(Boolean),
     formats: [...new Set(resources.filter(resource => resource.kind === "Dati").map(resource => resource.format))].sort(),
@@ -520,11 +525,27 @@ export function enrichCatalog(catalog: EnrichableCatalog): EnrichedCatalog {
   return enriched;
 }
 
+// Il catalogo arricchito diventa lo snapshot pubblicabile: qui si controlla quello che il
+// tipo di lavorazione lascia aperto (la fonte, la nota di qualità e la famiglia che
+// buildFamilies assegna a ogni pubblicazione), così il file scritto ha davvero la forma
+// dichiarata una volta sola in src/site/types.ts.
+function finishCatalog(catalog: EnrichedCatalog, destination: string): CatalogSnapshot {
+  const { source, quality } = catalog;
+  if (source === undefined) throw new SnapshotShapeError(destination, "Il catalogo non dichiara la fonte");
+  if (quality === undefined) throw new SnapshotShapeError(destination, "Il catalogo non dichiara la nota di qualità");
+  const datasets = catalog.datasets.map((dataset): CatalogDataset => {
+    const { familyId } = dataset;
+    if (familyId === undefined) throw new SnapshotShapeError(destination, `La pubblicazione ${dataset.id} non ha una famiglia`);
+    return { ...dataset, familyId };
+  });
+  return { source, quality, stats: catalog.stats, datasets, families: catalog.families };
+}
+
 export async function syncCatalog({
   pageSize = DEFAULT_PAGE_SIZE,
   concurrency = DEFAULT_CONCURRENCY,
   output
-}: SyncCatalogOptions = {}): Promise<EnrichedCatalog> {
+}: SyncCatalogOptions = {}): Promise<CatalogSnapshot> {
   const destination = output ?? resolve(dirname(fileURLToPath(import.meta.url)), "../public/data/catalog.json");
   console.log("Lettura dell'indice ufficiale BDAP…");
   const ids = await fetchJson(`${API_ROOT}/package_list`, parseIdentifiers);
@@ -547,8 +568,8 @@ export async function syncCatalog({
     .map(normalizeDataset)
     // Date.parse converte in stringa prima di leggere: "0" e' quello che l'originale
     // passava scrivendo 0, e vale come una data lontanissima invece che NaN.
-    .sort((a, b) => Date.parse(b.updated ?? "0") - Date.parse(a.updated ?? "0") || a.title.localeCompare(b.title, "it"));
-  const catalog = enrichCatalog({
+    .sort((a, b) => Date.parse(b.updated) - Date.parse(a.updated) || a.title.localeCompare(b.title, "it"));
+  const enriched = enrichCatalog({
     source: {
       name: "BDAP Open Data · Ragioneria Generale dello Stato",
       organization: "Ministero dell'Economia e delle Finanze",
@@ -565,6 +586,7 @@ export async function syncCatalog({
     },
     datasets
   });
+  const catalog = finishCatalog(enriched, destination);
 
   await mkdir(dirname(destination), { recursive: true });
   const temporary = `${destination}.tmp`;

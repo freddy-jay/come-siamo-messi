@@ -153,8 +153,12 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
     }
     const view = renderers[scene.id]();
     if (els.number) els.number.textContent = t`Analisi interattiva`;
-    if (els.title) els.title.textContent = must(view.title ?? scene.title, "titolo della scena");
-    if (els.lead) els.lead.textContent = must(view.lead ?? scene.lead, "occhiello della scena");
+    // Titolo e occhiello sono facoltativi da tutte e due le parti: unavailableScene() non li
+    // scrive e la scena delle anomalie in home non li dichiara, perché li scrive sempre la
+    // view. Quando non ci sono, il nodo si svuota: fermare la pagina con un errore, o
+    // stamparci dentro "undefined", vorrebbe dire dare per scritta una frase che non c'è.
+    if (els.title) els.title.textContent = view.title ?? scene.title ?? "";
+    if (els.lead) els.lead.textContent = view.lead ?? scene.lead ?? "";
     must(els.controls, "controlli del pannello").innerHTML = view.controls;
     // Premendo Invio su un pulsante dello stage il markup viene riscritto e quel pulsante
     // sparisce: il fuoco tornerebbe al body a ogni scelta. Ce lo ricordiamo per rimetterlo
@@ -174,7 +178,9 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
     view.mount?.(stage);
     if (focusedValue !== null) {
       const target = stage.querySelector(`[data-stage-value="${cssEscape(focusedValue)}"]`);
-      if (target !== null) mustBe(target, HTMLElement, "[data-stage-value]").focus({ preventScroll: true });
+      // Rimettere il fuoco è una comodità: se nel markup nuovo il nodo equivalente non c'è
+      // più, si va avanti come prima della conversione invece di far saltare il render.
+      if (target instanceof HTMLElement) target.focus({ preventScroll: true });
     }
     must(els.readout, "riga di lettura del pannello").innerHTML = view.readout;
     must(els.boundary, "confini del pannello").textContent = view.boundary;
@@ -192,10 +198,12 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
         const button = mustBe(event.target, Element, "bersaglio del click sul mazzo").closest(`[data-${deckOptions.attr}]`);
         if (!button) return;
         const chosen = button.getAttribute(`data-${deckOptions.attr}`);
-        const scene = must(
-          allScenes.find(item => item.id === chosen),
-          `scena del mazzo: ${chosen ?? "senza id"}`
-        );
+        // Le schede del mazzo le disegna render() a partire da deckScenes, quindi l'id
+        // corrisponde sempre a una scena. Se un giorno non corrispondesse, il click si
+        // ignora: meglio una scheda che non risponde che una pagina ferma o un id
+        // inesistente scritto nell'URL.
+        const scene = allScenes.find(item => item.id === chosen);
+        if (!scene) return;
         deckOptions.writeSceneId(ctx.state, scene.id);
         const url = new URL(window.location.href);
         url.searchParams.set(deckOptions.urlParam, scene.id);
@@ -277,10 +285,14 @@ export function mountUnitSwitch(ctx: AppContext, container: HTMLElement | null, 
 }
 
 export function metric(label: string, value: string | null, note = ""): string {
+  // value è nullo quando la fonte quella cifra non la pubblica: si scrive "n.d.", come fa
+  // unavailableScene. Passare il nullo a escapeLabel stamperebbe la parola "null" al posto
+  // del numero, cioè un'assenza travestita da dato.
+  const text = value ?? t`n.d.`;
   // Alcune metriche riportano una frase e non una cifra (il nome di un'opera, una
   // definizione): col corpo da numerone finirebbero su tre righe, più grandi del titolo.
-  const wordy = String(value).length > 18 ? ' class="wordy"' : "";
-  return `<div><span>${escapeLabel(label)}</span><b${wordy}>${escapeLabel(value)}</b>${note ? `<small>${escapeLabel(note)}</small>` : ""}</div>`;
+  const wordy = text.length > 18 ? ' class="wordy"' : "";
+  return `<div><span>${escapeLabel(label)}</span><b${wordy}>${escapeLabel(text)}</b>${note ? `<small>${escapeLabel(note)}</small>` : ""}</div>`;
 }
 
 // Una voce del menu di una scena: o direttamente il valore (gli anni sono numeri) oppure
@@ -308,10 +320,10 @@ export function explorerSelection(ctx: AppContext, id: ExplorerSelectionId, defa
   return selection;
 }
 
+// Senza analyses.json non c'è nessuna pubblicazione da citare: si restituisce undefined e
+// sourceMarkup scrive la fonte senza il link, invece di far saltare la scheda.
 export function analysisSource(ctx: AppContext, role: string): AnalysesDataset | undefined {
-  return must(ctx.state.analyses, "analyses.json")
-    .source.datasets.filter(item => item.role === role)
-    .at(-1);
+  return ctx.state.analyses?.source.datasets.filter(item => item.role === role).at(-1);
 }
 
 export interface SourceMarkupOptions {

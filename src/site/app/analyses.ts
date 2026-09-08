@@ -2,7 +2,7 @@
 // pubbliche, territori, sanita' e famiglie. Le prime cinque stanno nel mazzo "Tocca a te";
 // opere, territori e sanita' sono approfondimenti raggiungibili solo da collegamento.
 
-import type { AppContext } from "../context.ts";
+import { type AppContext, playground } from "../context.ts";
 import { must } from "../errors.ts";
 import type {
   AccountDetailItem,
@@ -537,6 +537,10 @@ function renderGovernmentsExplorer(ctx: AppContext): SceneView {
   const first = governmentCard(ctx, firstGovernment, measure);
   const second = governmentCard(ctx, secondGovernment, measure);
   const options = available.map(item => ({ value: item.id, label: item.name }));
+  // La differenza esiste solo se esistono i due estremi: con "?? 0" un periodo senza dati
+  // diventava uno zero e la tessera stampava una cifra come se fosse pubblicata. Quando ne
+  // manca uno la differenza è nulla e formatCompactMoney scrive "n.d.".
+  const finalDifference = first.last === undefined || second.last === undefined ? null : second.last - first.last;
   const card = (item: GovernmentCard): string =>
     `<div class="flow-step${item === second ? " accent" : ""}"><span>${escapeHtml(item.government.name)} · ${item.rows[0]?.year ?? t`n.d.`}–${item.rows.at(-1)?.year ?? t`n.d.`}</span><b>${escapeHtml(formatCompactMoney(item.last))}</b><small>${Number.isFinite(item.cagr) ? t`${escapeHtml(formatPercent(item.cagr))} medio annuo` : t`un solo anno fiscale`}</small></div>`;
   return {
@@ -557,7 +561,7 @@ function renderGovernmentsExplorer(ctx: AppContext): SceneView {
     readout:
       metric(firstGovernment.name, Number.isFinite(first.cagr) ? formatPercent(first.cagr) : t`n.d.`, t`variazione media annua`) +
       metric(secondGovernment.name, Number.isFinite(second.cagr) ? formatPercent(second.cagr) : t`n.d.`, t`variazione media annua`) +
-      metric(t`Differenza finale`, formatCompactMoney((second.last ?? 0) - (first.last ?? 0), { signed: true }), valueModeNote(ctx)),
+      metric(t`Differenza finale`, formatCompactMoney(finalDifference, { signed: true }), valueModeNote(ctx)),
     boundary: t`Ogni anno è assegnato al governo in carica per più giorni. Il primo bilancio può essere ereditato; shock esterni e composizione del Parlamento non sono attribuiti automaticamente al governo.${ctx.state.valueMode === "real" ? t` Valori corretti per l’inflazione: periodi lontani nel tempo restano confrontabili a parità di potere d’acquisto.` : t` Sono euro come pubblicati: per periodi con inflazione molto diversa, prova “Rivalutato a oggi” qui sopra.`}`,
     source: t`Rendiconto generale dello Stato · <a href="${escapeHtml(analyses.source.governments[0])}" target="_blank" rel="noreferrer">cronologia ufficiale dei governi ↗</a>`
   };
@@ -614,6 +618,27 @@ function municipalityKey(item: Municipality): string {
   return `${item.provinceCode}-${item.municipalityCode}`;
 }
 
+// La copertura arriva dallo snapshot, ma isAnalysesSnapshot() controlla solo che
+// territories.coverage sia un oggetto: i tre campi dentro non li guarda nessuno, quindi qui
+// il tipo promette più di quanto la validazione garantisca. Queste due funzioni prendono
+// unknown apposta, così il controllo è vero a tempo di esecuzione e non una condizione
+// che il compilatore considera già decisa.
+
+// Un conteggio pubblicato davvero, oppure niente: mai un numero di ripiego. Il portale non
+// può dedurre quante regioni erano state chieste da quante ne sono rimaste, e stampare
+// data.regions.length al posto di requestedRegions direbbe "17/17" dove la fonte dice
+// "17/20", cioè dichiarerebbe completa una copertura parziale.
+function publishedCount(value: unknown): number | null {
+  return typeof value === "number" && Number.isFinite(value) ? value : null;
+}
+
+// I codici delle regioni escluse, saltando quello che non è una stringa. Se l'elenco manca
+// del tutto restano zero codici e la frase sulle esclusioni non compare: senza questo
+// controllo .map() su un valore assente fermerebbe l'intera scena.
+function publishedCodes(value: unknown): readonly string[] {
+  return Array.isArray(value) ? value.filter((code: unknown): code is string => typeof code === "string") : [];
+}
+
 function renderTerritoriesExplorer(ctx: AppContext): SceneView {
   const analyses = must(ctx.state.analyses, "analyses.json");
   const data = analyses.territories;
@@ -629,7 +654,13 @@ function renderTerritoriesExplorer(ctx: AppContext): SceneView {
     value,
     label: data.regionLabels[value] ?? analyses.works.find(item => item.code === value)?.label ?? t`Regione ${value}`
   }));
-  const unavailable = data.coverage.unavailableRegionCodes.map(code => data.regionLabels[code] ?? code).join(", ");
+  const unavailable = publishedCodes(data.coverage.unavailableRegionCodes)
+    .map(code => data.regionLabels[code] ?? code)
+    .join(", ");
+  // Ogni cifra della copertura vale per sé: se la fonte ne pubblica una sola, quella si
+  // legge e l'altra dice "n.d.", invece di far sparire la frase o di inventare un totale.
+  const includedRegions = publishedCount(data.coverage.includedRegions);
+  const requestedRegions = publishedCount(data.coverage.requestedRegions);
   return {
     controls:
       controlSelect("region", t`Regione`, regionOptions, selection["region"] ?? null) +
@@ -644,7 +675,7 @@ function renderTerritoriesExplorer(ctx: AppContext): SceneView {
       metric(t`Comune`, municipality.name, municipality.provinceShort) +
       metric(t`Pagamenti`, formatCompactMoney(municipality.total), t`${numberFormatter.format(municipality.population)} abitanti`) +
       metric(t`Posizione`, t`${ordinal(municipality.percentile)} percentile`, municipality.band),
-    boundary: t`Il confronto usa Comuni della stessa fascia di popolazione. Più spesa non significa automaticamente servizi migliori; qui osserviamo solo i pagamenti di cassa. Copertura ${data.coverage.includedRegions}/${data.coverage.requestedRegions} regioni${unavailable ? t`; escluse per dati di dicembre o popolazione mancanti: ${unavailable}` : ""}.`,
+    boundary: t`Il confronto usa Comuni della stessa fascia di popolazione. Più spesa non significa automaticamente servizi migliori; qui osserviamo solo i pagamenti di cassa. Copertura ${includedRegions ?? t`n.d.`}/${requestedRegions ?? t`n.d.`} regioni${unavailable ? t`; escluse per dati di dicembre o popolazione mancanti: ${unavailable}` : ""}.`,
     source: sourceMarkup(ctx, "territories", t`SIOPE · pagamenti dei Comuni`)
   };
 }
@@ -833,5 +864,5 @@ export function createAnalysisPlayground(ctx: AppContext): PlaygroundController 
 }
 
 export function renderExplorer(ctx: AppContext): void {
-  ctx.playgrounds.get("analysis")?.render();
+  playground(ctx, "analysis").render();
 }

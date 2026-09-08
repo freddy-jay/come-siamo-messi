@@ -6,7 +6,7 @@ import { siteSource } from "../scripts/site-modules.ts";
 import { SnapshotShapeError } from "../scripts/errors.ts";
 import { must } from "../src/site/errors.ts";
 import { isStateAccountSnapshot } from "../src/site/types.ts";
-import type { AccountDetails, StateAccountRow, StateAccountSnapshot } from "../src/site/types.ts";
+import type { AccountAmounts, AccountDetails, StateAccountRow, StateAccountSnapshot } from "../src/site/types.ts";
 
 function closeEnough(left: number, right: number): boolean {
   return Math.abs(left - right) <= Math.max(1, Math.abs(left) * 1e-10);
@@ -51,7 +51,9 @@ void test("lo snapshot del conto usa solo serie ufficiali e riconcilia i totali"
   }
 
   for (const { actual, budget, details, year } of account.series) {
-    for (const values of [actual, budget].filter(Boolean)) {
+    // budget e' nullo negli anni senza riga di Legge di Bilancio: filter(Boolean) non
+    // restringe il tipo, un predicato si'.
+    for (const values of [actual, budget].filter((row): row is AccountAmounts => row !== null)) {
       assert.ok(closeEnough(values.netBalance, values.finalRevenue - values.finalSpending));
       assert.ok(closeEnough(values.finalSpending, values.currentSpending + values.capitalSpending));
       assert.ok(closeEnough(values.finalRevenue, values.taxRevenue + values.nonTaxRevenue + values.assetSaleRevenue));

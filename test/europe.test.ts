@@ -21,6 +21,15 @@ void test("featured ranking shows five countries, preserving Italy's actual posi
   assert.deepEqual(featuredCountries(rows.slice(0, 2)), rows.slice(0, 2));
 });
 
+void test("uno snapshot senza serie dà dato mancante, non un'eccezione", () => {
+  // Il file arriva da JSON: se `series` manca, il modello risponde "dato mancante" invece di
+  // far cadere la pagina.
+  assert.deepEqual(observation({}, "debt", "gdp", "IT", 2024), { value: null, flag: "" });
+  assert.deepEqual(observation({}, "debt", "perCapita", "IT", 2024), { value: null, flag: "" });
+  assert.deepEqual(historyYears({}, "debt", "gdp", ["IT"]), []);
+  assert.deepEqual(ranking({}, "debt", "gdp", 2024).rows, []);
+});
+
 void test("pensions use average population and cannot be expressed as public spending share", () => {
   const snapshot: EuropeSnapshot = {
     source: { label: "test", retrievedAt: "2024-01-01T00:00:00.000Z", datasets: [] },

@@ -76,9 +76,12 @@ function renderInterestAnalysis(ctx: AppContext, row: StateAccountRow): void {
   if (!valueNode) return;
   const series = ctx.state.displaySeries;
   const value = row.actual.interestSpending;
-  // shareOf restituisce null su un denominatore non positivo: le spese finali autorizzate
-  // non lo sono mai, quindi qui la quota c'e' sempre e ci si ferma se un giorno non c'e'.
-  const share = must(shareOf(value, row.actual.finalSpending), "quota degli interessi sulle spese finali");
+  // shareOf restituisce null quando le spese finali dell'anno non sono positive, o quando
+  // uno dei due importi non è un numero: su quel denominatore una quota non significa
+  // niente e non si può inventare. La scheda non si ferma per questo, dice
+  // "n.d." dove la quota andrebbe scritta e mostra lo stesso gli euro degli interessi, il
+  // saldo primario e il grafico: un dato che manca si dichiara, non si stampa come uno zero.
+  const share = shareOf(value, row.actual.finalSpending);
   // Gli interessi in euro sono tornati sopra i livelli di vent'anni fa, ma la quota che si
   // prendono del bilancio no: senza l'interruttore le due letture non si vedono insieme.
   const view = unitView(ctx, "interest", "finalSpending");
@@ -96,9 +99,16 @@ function renderInterestAnalysis(ctx: AppContext, row: StateAccountRow): void {
   const primary = row.actual.primaryBalance;
   const primaryText = primary < 0 ? t`In rosso di ${formatBillions(Math.abs(primary))}` : t`In attivo di ${formatBillions(primary)}`;
   const primaryBox = `<div><span>${t`Il conto senza gli interessi`}</span><b class="wordy">${escapeHtml(primaryText)}</b><small>${t`in gergo: saldo primario`}</small></div>`;
-  valueNode.innerHTML = view.isShare
-    ? `<div><span>${t`${row.year}, interessi`}</span><b>${escapeHtml(view.formatValue(share))}</b><small>${t`delle spese finali dello Stato · ${escapeHtml(formatBillions(value))}`}</small></div>${primaryBox}`
-    : `<div><span>${t`${row.year}, interessi`}</span><b>${escapeHtml(formatBillions(value))}</b><small>${t`${escapeHtml(decimalFormatter.format(share))}% delle spese finali dello Stato`}</small></div>${primaryBox}`;
+  // Senza la quota la tessera non sparisce: in modalità percentuale il numero grande
+  // diventa "n.d." e gli euro restano nella riga sotto, che sono pubblicati lo stesso.
+  const interestBox = view.isShare
+    ? share === null
+      ? `<div><span>${t`${row.year}, interessi`}</span><b>${t`n.d.`}</b><small>${t`quota sulle spese finali non disponibile · ${escapeHtml(formatBillions(value))}`}</small></div>`
+      : `<div><span>${t`${row.year}, interessi`}</span><b>${escapeHtml(view.formatValue(share))}</b><small>${t`delle spese finali dello Stato · ${escapeHtml(formatBillions(value))}`}</small></div>`
+    : `<div><span>${t`${row.year}, interessi`}</span><b>${escapeHtml(formatBillions(value))}</b><small>${
+        share === null ? t`quota sulle spese finali non disponibile` : t`${escapeHtml(decimalFormatter.format(share))}% delle spese finali dello Stato`
+      }</small></div>`;
+  valueNode.innerHTML = `${interestBox}${primaryBox}`;
   // La fonte accanto al grafico: il resto della pagina parla del debito di tutto il settore
   // pubblico (Eurostat), questa scheda del solo conto dello Stato (BDAP). Sul telefono il
   // piè di pagina, dove la distinzione è scritta, sta cinquemila pixel più in basso.
@@ -119,10 +129,16 @@ function renderInterestAnalysis(ctx: AppContext, row: StateAccountRow): void {
     // "il 11,1%" si legge come una frase scritta da una macchina: l'articolo davanti a un
     // numero segue la pronuncia, quindi "l'11,1%".
     const shareArticle = numberArticle(share);
+    // Quando la quota manca cade solo l'inciso con la percentuale: il resto della frase
+    // (il conto senza interessi, il saldo da finanziare) sta in piedi da solo.
     storyNode.textContent =
-      primary < 0
-        ? t`Nel ${row.year} per gli interessi sul debito erano stanziati ${formatBillions(value)}, ${shareArticle}${decimalFormatter.format(share)}% delle spese finali autorizzate. Anche senza contare gli interessi il conto sarebbe già in rosso di ${formatBillions(Math.abs(primary))}: con gli interessi si arriva a ${formatBillions(Math.abs(net))} da finanziare. Per sapere quanto debito c’è in tutto, com’è fatto e chi lo possiede, guarda le schede qui sotto.`
-        : t`Nel ${row.year} per gli interessi sul debito erano stanziati ${formatBillions(value)}, ${shareArticle}${decimalFormatter.format(share)}% delle spese finali autorizzate. Senza contare gli interessi il conto sarebbe in attivo di ${formatBillions(primary)}: sono gli interessi a portarlo a ${formatBillions(net)}. Per sapere quanto debito c’è in tutto, com’è fatto e chi lo possiede, guarda le schede qui sotto.`;
+      share === null
+        ? primary < 0
+          ? t`Nel ${row.year} per gli interessi sul debito erano stanziati ${formatBillions(value)}; la quota sulle spese finali autorizzate non è disponibile. Anche senza contare gli interessi il conto sarebbe già in rosso di ${formatBillions(Math.abs(primary))}: con gli interessi si arriva a ${formatBillions(Math.abs(net))} da finanziare. Per sapere quanto debito c’è in tutto, com’è fatto e chi lo possiede, guarda le schede qui sotto.`
+          : t`Nel ${row.year} per gli interessi sul debito erano stanziati ${formatBillions(value)}; la quota sulle spese finali autorizzate non è disponibile. Senza contare gli interessi il conto sarebbe in attivo di ${formatBillions(primary)}: sono gli interessi a portarlo a ${formatBillions(net)}. Per sapere quanto debito c’è in tutto, com’è fatto e chi lo possiede, guarda le schede qui sotto.`
+        : primary < 0
+          ? t`Nel ${row.year} per gli interessi sul debito erano stanziati ${formatBillions(value)}, ${shareArticle}${decimalFormatter.format(share)}% delle spese finali autorizzate. Anche senza contare gli interessi il conto sarebbe già in rosso di ${formatBillions(Math.abs(primary))}: con gli interessi si arriva a ${formatBillions(Math.abs(net))} da finanziare. Per sapere quanto debito c’è in tutto, com’è fatto e chi lo possiede, guarda le schede qui sotto.`
+          : t`Nel ${row.year} per gli interessi sul debito erano stanziati ${formatBillions(value)}, ${shareArticle}${decimalFormatter.format(share)}% delle spese finali autorizzate. Senza contare gli interessi il conto sarebbe in attivo di ${formatBillions(primary)}: sono gli interessi a portarlo a ${formatBillions(net)}. Per sapere quanto debito c’è in tutto, com’è fatto e chi lo possiede, guarda le schede qui sotto.`;
   }
   const interestPoints = missionSeriesPoints(series, item => view.value(item.actual.interestSpending, item));
   renderEchartsTimeLine(ctx, ctx.elements.interestChart, interestPoints, row.year, {
@@ -138,10 +154,14 @@ function renderInterestAnalysis(ctx: AppContext, row: StateAccountRow): void {
       renderInterestMissionCard(ctx);
     }
   });
+  // Il riassunto per i lettori di schermo segue la stessa regola della tessera: senza quota
+  // resta la cifra in euro, e l'assenza è detta invece di essere arrotondata a zero.
   must(ctx.elements.interestSummary, "#interest-summary").textContent = `${
-    view.isShare
-      ? t`Spesa per interessi: ${view.formatValue(share)} delle spese finali nel ${row.year}, pari a ${formatBillions(value)}.`
-      : t`Spesa per interessi: ${formatBillions(value)} nel ${row.year}, pari al ${decimalFormatter.format(share)}% delle spese finali.`
+    share === null
+      ? t`Spesa per interessi: ${formatBillions(value)} nel ${row.year}; la quota sulle spese finali non è disponibile.`
+      : view.isShare
+        ? t`Spesa per interessi: ${view.formatValue(share)} delle spese finali nel ${row.year}, pari a ${formatBillions(value)}.`
+        : t`Spesa per interessi: ${formatBillions(value)} nel ${row.year}, pari al ${decimalFormatter.format(share)}% delle spese finali.`
   } ${t`Il MEF pubblica inoltre un saldo primario di ${formatBillions(row.actual.primaryBalance)} e un saldo netto di ${formatBillions(row.actual.netBalance)}.`}`;
 }
 
@@ -249,9 +269,14 @@ function renderDebtStockScene(ctx: AppContext): SceneView {
   // Il valore assoluto invece sì, ma solo dagli anni coperti dall'indice ISTAT.
   const available = data.stock.filter(row => debtStockValue(row, unit) != null);
   const { rows: covered, trimmed: trimmedYears } = isGdp ? { rows: available, trimmed: 0 } : trimToInflationCoverage(ctx, available);
-  const points = covered.map(row => {
+  // L'anno entra nella serie solo se Eurostat ha pubblicato quella misura: l'anno senza
+  // valore esce dai punti invece di passare per uno zero moltiplicato per il fattore.
+  // È lo stesso filtro di `available` qui sopra, ripetuto perché il tipo non se lo ricorda.
+  const points = covered.flatMap(row => {
+    const rowValue = debtStockValue(row, unit);
+    if (rowValue == null) return [];
     const factor = isGdp ? 1 : inflationFactor(ctx, row.year);
-    return { year: row.year, value: must(debtStockValue(row, unit), `stock del debito ${unitId}`) * factor, flag: null };
+    return [{ year: row.year, value: rowValue * factor, flag: null }];
   });
   if (!points.length)
     return unavailableScene(t`Nessun anno di questa serie è disponibile in questi dati.`, debtDatasetSource(ctx, isGdp ? "stockGdpShare" : "stockEuro"));

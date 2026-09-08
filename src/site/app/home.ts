@@ -1143,9 +1143,13 @@ export function renderHistory(ctx: AppContext): void {
   const selectedIndex = series.findIndex(item => item.year === state.accountYear);
   const row = must(series[selectedIndex], "anno selezionato nella serie");
   const previous = series[selectedIndex - 1];
-  const budget = row.budget[measure.id];
+  // Negli anni in cui la Legge di Bilancio non ha una riga per l’anno del rendiconto la
+  // previsione non esiste: senza il termine di paragone non c’è nessuno scarto da calcolare, e
+  // la casella scrive «n.d.» invece di confrontare il rendiconto con uno zero che nessuno ha
+  // pubblicato.
+  const budget = row.budget === null ? null : row.budget[measure.id];
   const yearDelta = previous ? row.actual[measure.id] - previous.actual[measure.id] : null;
-  const budgetDelta = Number.isFinite(budget) ? row.actual[measure.id] - budget : null;
+  const budgetDelta = isFiniteNumber(budget) ? row.actual[measure.id] - budget : null;
   const previousYearLabel = previous?.year ?? t`n.d.`;
   const yearDeltaText = yearDelta === null ? t`n.d.` : escapeHtml(formatBillions(yearDelta, { signed: true }));
   // Saldo netto, saldo primario e risparmio pubblico attraversano lo zero: la percentuale
@@ -1457,15 +1461,27 @@ export function renderInflationNote(ctx: AppContext): void {
   const inflation = state.inflation;
   const inflationIndex = state.inflationIndex;
   if (!inflationExample || !inflation || !inflationIndex) return;
+  // Lo snapshot del rendiconto e l’anno base non sono un dato che può mancare: ogni pagina che
+  // disegna questa nota li carica prima di chiamarla (initializeHome e le sorelle in app.ts),
+  // quindi qui ci si ferma solo se il portale è stato montato male.
   const exampleYear = must(state.accounts, "state-account.json").coverage.startYear;
   const baseYear = must(state.inflationBaseYear, "anno base dell’inflazione");
-  const baseIndex = must(inflationIndex[baseYear], "indice ISTAT dell’anno base");
-  const exampleIndex = must(inflationIndex[exampleYear], "indice ISTAT del primo anno del rendiconto");
-  const todayValue = 100 * (baseIndex / exampleIndex);
-  inflationExample.innerHTML = flowMarkup([
-    { label: `${exampleYear}`, value: t`100 €`, note: t`prezzo di riferimento` },
-    { label: `${baseYear}`, value: t`≈ ${decimalFormatter.format(todayValue)} €`, note: t`stesso potere d’acquisto`, accent: true }
-  ]);
+  // L’indice ISTAT è tenuto a mano (scripts/sync-inflation.ts) mentre il rendiconto arriva da
+  // un’altra pipeline: appena il MEF pubblica un anno che l’indice non copre ancora, qui non
+  // c’è niente da calcolare. Si dice che il dato manca, invece di stampare un «≈ NaN €» o di
+  // far cadere l’intera home: diagramma, libro mastro, riquadri e storia restano in piedi.
+  const baseIndex = inflationIndex[baseYear];
+  const exampleIndex = inflationIndex[exampleYear];
+  if (baseIndex === undefined || exampleIndex === undefined || exampleIndex === 0) {
+    const missingYear = baseIndex === undefined ? baseYear : exampleYear;
+    inflationExample.innerHTML = `<p class="playground-empty">${escapeHtml(t`Esempio non disponibile: l’indice dei prezzi ISTAT non copre il ${missingYear}.`)}</p>`;
+  } else {
+    const todayValue = 100 * (baseIndex / exampleIndex);
+    inflationExample.innerHTML = flowMarkup([
+      { label: `${exampleYear}`, value: t`100 €`, note: t`prezzo di riferimento` },
+      { label: `${baseYear}`, value: t`≈ ${decimalFormatter.format(todayValue)} €`, note: t`stesso potere d’acquisto`, accent: true }
+    ]);
+  }
   must(elements.inflationSource, "#inflation-source").innerHTML =
     `${t`Fonte:`} <a href="${escapeHtml(inflation.source.url)}" target="_blank" rel="noreferrer">${escapeHtml(inflation.source.label)} ↗</a>. ${t`Serie esterna dichiarata, non proviene da BDAP.`}`;
   const inflationPanel = elements.inflationPanel;

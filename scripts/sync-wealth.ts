@@ -2,6 +2,7 @@ import { mkdir, writeFile, rename } from "node:fs/promises";
 import { inflateRawSync } from "node:zlib";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import type { WealthGroup, WealthGroupPerHousehold, WealthGroupYear, WealthSeriesRow, WealthSnapshot, WealthThresholdsRow } from "../src/site/types.ts";
 import { OfficialHostError, ScriptError, SnapshotShapeError } from "./errors.ts";
 
 const DEFAULT_OUTPUT = resolve(dirname(fileURLToPath(import.meta.url)), "../public/data/wealth.json");
@@ -39,6 +40,9 @@ export type InstrumentCode = keyof typeof INSTRUMENTS;
 // Il lato della posizione nella chiave DWA: attività, passività, netto.
 export type DwaSide = "A" | "L" | "N";
 
+// I gruppi di decili come li pubblica il file DWA. Il satisfies lega key all'unione
+// condivisa in src/site/types.ts: aggiungere un gruppo qui senza dichiararlo la' non
+// compila, così le due liste non possono divergere.
 export const GROUPS = [
   { key: "b50", code: "B50", label: "La metà meno ricca", fromPercentile: 0, toPercentile: 50 },
   { key: "d6", code: "D6", label: "Sesto decile", fromPercentile: 50, toPercentile: 60 },
@@ -46,9 +50,8 @@ export const GROUPS = [
   { key: "d8", code: "D8", label: "Ottavo decile", fromPercentile: 70, toPercentile: 80 },
   { key: "d9", code: "D9", label: "Nono decile", fromPercentile: 80, toPercentile: 90 },
   { key: "d10", code: "D10", label: "Il 10% più ricco", fromPercentile: 90, toPercentile: 100 }
-] as const;
+] as const satisfies readonly (Omit<WealthGroup, "years"> & { readonly code: string })[];
 
-export type WealthGroupKey = (typeof GROUPS)[number]["key"];
 export type WealthGroupCode = (typeof GROUPS)[number]["code"];
 
 // Soglie ufficiali dei decili di ricchezza netta: il valore alla base di ogni
@@ -57,61 +60,17 @@ export type WealthGroupCode = (typeof GROUPS)[number]["code"];
 export type ThresholdCode = "Q2" | "Q3" | "D6" | "D7" | "D8" | "D9" | "D10";
 
 // ---------------------------------------------------------------------------
-// La forma dello snapshot scritto in public/data/wealth.json
+// I tipi di lavorazione
 // ---------------------------------------------------------------------------
 
-// I campi numerici sono nullabili perché il file della Banca d'Italia può non
-// pubblicare una voce in un certo anno: nello snapshot attuale non capita mai,
-// ma il tipo dice quello che il codice sa produrre.
+// La forma dello snapshot scritto in public/data/wealth.json è dichiarata una volta sola,
+// in src/site/types.ts, e questo script la importa. I campi nullabili di la' sono
+// esattamente quelli che il codice qui sotto sa produrre: il file della Banca d'Italia può
+// non pubblicare una voce in un certo anno, e allora si scrive null invece di uno zero
+// inventato. Qui restano solo le forme intermedie, quelle che non arrivano al file.
 
-export interface WealthSource {
-  readonly label: string;
-  readonly note: string;
-  readonly url: string;
-  readonly fileUrl: string | null;
-  readonly retrievedAt: string;
-}
-
-export interface WealthCoverage {
-  readonly startYear: number;
-  readonly latestYear: number;
-  readonly latestQuarter: number | null;
-  readonly note: string;
-}
-
-export interface WealthPerHousehold {
-  readonly netWealth: number | null;
-  readonly housing: number | null;
-  readonly deposits: number | null;
-}
-
-export interface WealthSeriesRow {
-  readonly year: number;
-  readonly quarter: number | null;
-  readonly netWealth: number | null;
-  readonly totalAssets: number | null;
-  readonly totalLiabilities: number | null;
-  readonly housing: number | null;
-  readonly deposits: number | null;
-  readonly debtSecurities: number | null;
-  readonly listedShares: number | null;
-  readonly fundShares: number | null;
-  readonly insurance: number | null;
-  readonly financialBusiness: number | null;
-  readonly nonFinancialBusiness: number | null;
-  readonly mortgages: number | null;
-  readonly otherDebt: number | null;
-  readonly perHousehold: WealthPerHousehold;
-  readonly meanWealth: number | null;
-  readonly medianWealth: number | null;
-  readonly gini: number | null;
-  readonly top5Share: number | null;
-  readonly top10Share: number | null;
-  readonly bottom50Share: number | null;
-  readonly households: number | null;
-}
-
-// La riga delle soglie appena costruita: una soglia può mancare.
+// La riga delle soglie appena costruita: una soglia può mancare, e l'anno entra nello
+// snapshot solo se ci sono tutte e sette.
 export interface WealthThresholdsDraftRow {
   readonly year: number;
   readonly p20: number | null;
@@ -123,70 +82,24 @@ export interface WealthThresholdsDraftRow {
   readonly p90: number | null;
 }
 
-// La riga che finisce nello snapshot: solo gli anni con tutte e sette le soglie.
-export interface WealthThresholdsRow {
-  readonly year: number;
-  readonly p20: number;
-  readonly p40: number;
-  readonly p50: number;
-  readonly p60: number;
-  readonly p70: number;
-  readonly p80: number;
-  readonly p90: number;
-}
-
-export interface WealthGroupPerHousehold {
+// Le voci per famiglia di un gruppo appena costruite: senza la ricchezza netta l'anno non
+// entra nello snapshot, perciò WealthGroupPerHousehold la dichiara sempre presente.
+export interface WealthGroupPerHouseholdDraft extends Omit<WealthGroupPerHousehold, "netWealth"> {
   readonly netWealth: number | null;
-  readonly totalAssets: number | null;
-  readonly totalLiabilities: number | null;
-  readonly housing: number | null;
-  readonly deposits: number | null;
-  readonly debtSecurities: number | null;
-  readonly listedShares: number | null;
-  readonly fundShares: number | null;
-  readonly insurance: number | null;
-  readonly financialBusiness: number | null;
-  readonly nonFinancialBusiness: number | null;
-  readonly mortgages: number | null;
-  readonly otherDebt: number | null;
 }
 
-export interface WealthGroupYear {
+export interface WealthGroupYearDraft {
   readonly year: number;
   readonly shareOfNetWealth: number | null;
-  readonly perHousehold: WealthGroupPerHousehold;
+  readonly perHousehold: WealthGroupPerHouseholdDraft;
 }
 
-export interface WealthGroup {
-  readonly key: WealthGroupKey;
-  readonly label: string;
-  readonly fromPercentile: number;
-  readonly toPercentile: number;
-  readonly years: readonly WealthGroupYear[];
-}
+// Il controllo legge solo questi campi: così i test possono verificarlo con righe minime,
+// senza costruire uno snapshot intero. Sono ritagli dei tipi condivisi, non una seconda
+// dichiarazione della stessa forma.
+export type WealthSeriesCheckRow = Pick<WealthSeriesRow, "year" | "netWealth" | "totalAssets" | "totalLiabilities" | "medianWealth">;
 
-export interface WealthSnapshot {
-  readonly source: WealthSource;
-  readonly coverage: WealthCoverage;
-  readonly series: readonly WealthSeriesRow[];
-  readonly thresholds: readonly WealthThresholdsRow[];
-  readonly groups: readonly WealthGroup[];
-}
-
-// Il controllo legge solo questi campi: cosi' i test possono verificarlo con
-// righe minime, senza costruire uno snapshot intero.
-export interface WealthSeriesCheckRow {
-  readonly year: number;
-  readonly netWealth: number | null;
-  readonly totalAssets: number | null;
-  readonly totalLiabilities: number | null;
-  readonly medianWealth: number | null;
-}
-
-export interface WealthGroupYearCheck {
-  readonly year: number;
-  readonly shareOfNetWealth: number | null;
-}
+export type WealthGroupYearCheck = Pick<WealthGroupYear, "year" | "shareOfNetWealth">;
 
 export interface WealthGroupCheck {
   readonly years: readonly WealthGroupYearCheck[];
@@ -397,12 +310,22 @@ function hasEveryThreshold(row: WealthThresholdsDraftRow): row is WealthThreshol
   return row.p20 !== null && row.p40 !== null && row.p50 !== null && row.p60 !== null && row.p70 !== null && row.p80 !== null && row.p90 !== null;
 }
 
+// Un anno di un gruppo entra nello snapshot solo con la ricchezza netta per famiglia: è
+// la voce su cui la pagina costruisce tutte le altre, e senza di lei la riga non dice
+// nulla. Il predicato lo dimostra al compilatore, così WealthGroupPerHousehold può
+// dichiararla sempre presente.
+function hasGroupNetWealth(row: WealthGroupYearDraft): row is WealthGroupYear {
+  return row.perHousehold.netWealth !== null;
+}
+
+// fileUrl è obbligatorio: syncWealth lo ricava sempre dalla pagina ufficiale prima di
+// scaricare il foglio, e senza indirizzo lo snapshot non saprebbe citare la sua fonte.
 export interface BuildSnapshotOptions {
-  readonly fileUrl?: string | null;
+  readonly fileUrl: string;
   readonly retrievedAt?: string;
 }
 
-export function buildSnapshot(sheets: Workbook, { fileUrl = null, retrievedAt = new Date().toISOString() }: BuildSnapshotOptions = {}): WealthSnapshot {
+export function buildSnapshot(sheets: Workbook, { fileUrl, retrievedAt = new Date().toISOString() }: BuildSnapshotOptions): WealthSnapshot {
   const indicators = seriesByKey(sheets.get("1_indicatori") ?? []);
   const totals = seriesByKey(sheets.get("2_totali") ?? []);
   const byDecile = seriesByKey(sheets.get("3_per_decile_ricchezza") ?? []);
@@ -496,9 +419,10 @@ export function buildSnapshot(sheets: Workbook, { fileUrl = null, retrievedAt = 
           return value === null ? null : round(value * 1e3);
         };
         // Attività e passività totali: quando il file non pubblica la voce contano zero,
-        // perché il totale è una somma, non un dato che può restare in bianco.
-        const perDecileTotal = (side: DwaSide): number | null => round((pick(byDecile, decileKey(side, "F_NNA", group.code), year) ?? 0) * 1e3);
-        return {
+        // perché il totale è una somma, non un dato che può restare in bianco. Il valore
+        // in ingresso non è mai nullo, quindi nemmeno quello in uscita.
+        const perDecileTotal = (side: DwaSide): number => Math.round((pick(byDecile, decileKey(side, "F_NNA", group.code), year) ?? 0) * 1e3);
+        const draft: WealthGroupYearDraft = {
           year,
           shareOfNetWealth: total !== null && netWealthAll ? round1((total / netWealthAll) * 100) : null,
           perHousehold: {
@@ -517,8 +441,9 @@ export function buildSnapshot(sheets: Workbook, { fileUrl = null, retrievedAt = 
             otherDebt: perDecile("L", "F4X")
           }
         };
+        return draft;
       })
-      .filter(row => row.perHousehold.netWealth !== null)
+      .filter(hasGroupNetWealth)
   }));
 
   const latest = series.at(-1);

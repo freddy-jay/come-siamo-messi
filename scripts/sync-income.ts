@@ -15,9 +15,13 @@ export const SOURCES = {
     "https://www1.finanze.gov.it/finanze/analisi_stat/public/index.php?export=0&media=media&opendata=yes&page=1&personalizza=no&search_class%5B0%5D=cETA",
   methodology: "https://www1.finanze.gov.it/finanze/analisi_stat/public/v_4_0_0/contenuti/analisi_dati_2024_irpef.pdf"
 } as const;
-// Le chiavi delle fonti, elencate una volta sola: la validazione le ripercorre nello stesso
-// ordine in cui sono dichiarate qui sopra.
-const SOURCE_KEYS = ["distribution", "ageTotals", "catalog", "methodology"] as const;
+// La chiave di una fonte deriva da SOURCES, non da un elenco scritto a mano accanto:
+// un elenco parallelo non è controllato dal compilatore e una quinta fonte aggiunta qui
+// sopra resterebbe fuori dalla validazione, cioè fuori dal controllo dell'host ufficiale.
+type SourceKey = keyof typeof SOURCES;
+function isSourceKey(key: string): key is SourceKey {
+  return key in SOURCES;
+}
 const AGE_KEYS = ["0 - 14", "15 - 24", "25 - 44", "45 - 64", "oltre 64"] as const;
 // Il percorso dello snapshot serve solo ai messaggi d'errore: il file vero lo scrive
 // syncIncome() risolvendo il percorso rispetto a questo modulo.
@@ -151,10 +155,16 @@ export function validateIncomeSnapshot(data: unknown): void {
     if (sum > group.total || (!group.counts.includes(null) && sum !== group.total))
       throw new SnapshotShapeError(SNAPSHOT_PATH, "Totale per età non riconciliato");
   }
-  for (const key of SOURCE_KEYS) {
-    const url = SOURCES[key];
-    if (data.sources[key] !== url || officialFinanceUrl(url) !== url) throw new SnapshotShapeError(SNAPSHOT_PATH, "Fonte non autorizzata");
+  // Si scorre l'oggetto delle fonti, non una lista a parte: ogni voce di SOURCES passa da
+  // qui per costruzione, quindi nessun indirizzo finisce nello snapshot senza il controllo
+  // dell'host ufficiale.
+  for (const [key, url] of Object.entries(SOURCES)) {
+    if (!isSourceKey(key)) throw new SnapshotShapeError(SNAPSHOT_PATH, `Fonte non autorizzata: ${key}`);
+    if (data.sources[key] !== url || officialFinanceUrl(url) !== url) throw new SnapshotShapeError(SNAPSHOT_PATH, `Fonte non autorizzata: ${key}`);
   }
+  // E nemmeno una fonte in più: un indirizzo che non sta in SOURCES non è passato dal
+  // controllo dell'host, quindi non può stare nello snapshot.
+  for (const key of Object.keys(data.sources)) if (!isSourceKey(key)) throw new SnapshotShapeError(SNAPSHOT_PATH, `Fonte non autorizzata: ${key}`);
 }
 
 export async function syncIncome(): Promise<void> {

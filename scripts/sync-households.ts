@@ -2,7 +2,7 @@ import { mkdir, writeFile, rename } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { ScriptError, SnapshotShapeError } from "./errors.ts";
-import type { EurostatDatasetRef, HouseholdMeasure, HouseholdMeasureId, HouseholdsSource } from "../src/site/types.ts";
+import type { EurostatDatasetRef, HouseholdMeasure, HouseholdMeasureId, HouseholdsRow, HouseholdsSnapshot } from "../src/site/types.ts";
 
 const DEFAULT_OUTPUT = resolve(dirname(fileURLToPath(import.meta.url)), "../public/data/households.json");
 
@@ -194,9 +194,8 @@ export interface EurostatRow {
 // giunzione.
 export type SeriesByMeasure = Readonly<Partial<Record<HouseholdMeasureId, readonly EurostatRow[]>>>;
 
-// La riga per anno mentre viene costruita: ogni misura e' facoltativa perche' le serie
-// partono da anni diversi. HouseholdsRow, in src/site/types.ts, dichiara invece
-// employmentRate obbligatorio, percio' la riga in uscita ha un tipo suo.
+// La riga per anno mentre viene costruita: è la stessa HouseholdsRow di src/site/types.ts,
+// ma scrivibile, perché mergeSeries riempie le misure una alla volta.
 export interface HouseholdsSeriesDraftRow {
   year: number;
   gini?: number;
@@ -209,20 +208,6 @@ export interface HouseholdsSeriesDraftRow {
   housingCostOwnerMortgage?: number;
   housingCostOwnerOutright?: number;
   flags?: Partial<Record<HouseholdMeasureId, string>>;
-}
-
-// Con una serie vuota non esistono anni da dichiarare, mentre HouseholdsCoverage in
-// src/site/types.ts li vuole sempre numeri: la copertura in costruzione li ammette nulli.
-export interface HouseholdsCoverageDraft {
-  readonly startYear: number | null;
-  readonly latestYear: number | null;
-}
-
-export interface HouseholdsSnapshotDraft {
-  readonly source: HouseholdsSource;
-  readonly measures: readonly HouseholdMeasure[];
-  readonly coverage: HouseholdsCoverageDraft;
-  readonly series: readonly HouseholdsSeriesDraftRow[];
 }
 
 function eurostatUrl({ code, key }: EurostatQuery): string {
@@ -289,8 +274,14 @@ export function mergeSeries(seriesByMeasure: SeriesByMeasure): HouseholdsSeriesD
     });
 }
 
-export function buildSnapshot(seriesByMeasure: SeriesByMeasure): HouseholdsSnapshotDraft {
-  const series = mergeSeries(seriesByMeasure);
+export function buildSnapshot(seriesByMeasure: SeriesByMeasure): HouseholdsSnapshot {
+  const series: readonly HouseholdsRow[] = mergeSeries(seriesByMeasure);
+  const first = series[0];
+  const last = series.at(-1);
+  // Una serie vuota non è uno stato pubblicabile: vuol dire che la lettura da Eurostat è
+  // andata a vuoto. Ci si ferma qui e la scrittura atomica lascia in piedi il file buono.
+  if (first === undefined || last === undefined)
+    throw new SnapshotShapeError(DEFAULT_OUTPUT, "Nessun anno letto da Eurostat: lo snapshot resterebbe senza serie");
   return {
     source: {
       label: "Eurostat · indicatori su reddito, povertà, casa e lavoro per l’Italia",
@@ -300,7 +291,7 @@ export function buildSnapshot(seriesByMeasure: SeriesByMeasure): HouseholdsSnaps
       datasets: SOURCE_DATASETS.map((item): EurostatDatasetRef => ({ id: item.id, code: item.code, label: item.label, apiUrl: eurostatUrl(item) }))
     },
     measures: MEASURES,
-    coverage: { startYear: series[0]?.year ?? null, latestYear: series.at(-1)?.year ?? null },
+    coverage: { startYear: first.year, latestYear: last.year },
     series
   };
 }
@@ -336,7 +327,7 @@ export interface SyncHouseholdsOptions {
   readonly output?: string;
 }
 
-export async function syncHouseholds({ output = DEFAULT_OUTPUT }: SyncHouseholdsOptions = {}): Promise<HouseholdsSnapshotDraft> {
+export async function syncHouseholds({ output = DEFAULT_OUTPUT }: SyncHouseholdsOptions = {}): Promise<HouseholdsSnapshot> {
   console.log("Lettura degli indicatori Eurostat su reddito, povertà e lavoro…");
   const results = await Promise.all(
     SOURCE_DATASETS.map(async (item): Promise<readonly [SourceDatasetId, EurostatRow[]]> => {
@@ -358,7 +349,7 @@ export async function syncHouseholds({ output = DEFAULT_OUTPUT }: SyncHouseholds
   const temporary = `${output}.tmp`;
   await writeFile(temporary, `${JSON.stringify(snapshot, null, 2)}\n`);
   await rename(temporary, output);
-  console.log(`Indicatori scritti in ${output}: ${String(snapshot.coverage.startYear)}–${String(snapshot.coverage.latestYear)}.`);
+  console.log(`Indicatori scritti in ${output}: ${snapshot.coverage.startYear}–${snapshot.coverage.latestYear}.`);
   return snapshot;
 }
 

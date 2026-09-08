@@ -135,6 +135,21 @@ void test("official snapshot reconciles age totals and preserves data coverage",
   }
 });
 
+void test("ogni fonte dichiarata in SOURCES passa dal controllo dell'host, senza elenchi paralleli", async () => {
+  const data = await readIncomeSnapshot();
+  // Una chiave per volta: se la validazione ripercorresse un elenco scritto a mano invece
+  // dell'oggetto, una voce dimenticata lascerebbe entrare un indirizzo fuori da finanze.gov.it.
+  for (const key of Object.keys(SOURCES)) {
+    assert.throws(() => {
+      validateIncomeSnapshot({ ...data, sources: { ...data.sources, [key]: "https://example.org/x.csv" } });
+    }, /fonte/i);
+  }
+  // E nemmeno una fonte in più: non è mai passata dal controllo dell'host.
+  assert.throws(() => {
+    validateIncomeSnapshot({ ...data, sources: { ...data.sources, extra: "https://example.org/x.csv" } });
+  }, /fonte/i);
+});
+
 void test("accetta solo il dominio ufficiale finanze.gov.it in HTTPS", () => {
   for (const url of Object.values(SOURCES)) assert.equal(officialFinanceUrl(url), url);
   for (const url of [

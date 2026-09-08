@@ -3,7 +3,7 @@
 // scomposizioni. I moduli delle pagine descrivono i dati, il disegno sta qui.
 
 import type { AppContext } from "../context.ts";
-import { must, mustBe } from "../errors.ts";
+import { mustBe } from "../errors.ts";
 import { changePercent, decimalFormatter, escapeHtml, escapeLabel, formatCompactMoney, formatPercent } from "./format.ts";
 import { THEME } from "../theme.ts";
 import { t } from "./i18n.ts";
@@ -496,7 +496,10 @@ export function renderEchartsTimeLine(
       triggerOn: "mousemove|click",
       axisPointer: { type: "line", lineStyle: { color: THEME.italyRed, width: 1 } },
       formatter: (params: readonly EChartsAxisTooltipParams[]): string => {
-        const head = must(params[0], "tooltip della serie storica");
+        // Se la libreria chiama il formatter senza nessun punto sotto il puntatore non
+        // c'è niente da dire: il tooltip resta chiuso invece di fermare la pagina.
+        const head = params[0];
+        if (!head) return "";
         const point = points[head.dataIndex];
         if (!point || !isFiniteValue(point.value)) return t`${head.axisValue}: dato non disponibile`;
         return `${head.axisValue}: ${formatValue(point.value)}${point.projected ? `<br>${t`previsione, non dato osservato`}` : ""}${point.flag ? `<br>${breakLabel}` : ""}`;
@@ -568,7 +571,11 @@ export function renderEchartsTimeLine(
       const point = chart.convertFromPixel({ seriesIndex: 0 }, [event.clientX - box.left, event.clientY - box.top]);
       const total = ctx.chartTimeLines.get(container)?.binding.years.length ?? 0;
       if (!point || !total) return null;
-      return Math.max(0, Math.min(total - 1, Math.round(must(point[0], "coordinata del puntatore sul grafico"))));
+      // Fuori dall'area disegnata la conversione può non dare una coordinata: in quel caso
+      // il trascinamento non parte, invece di fissare il confronto su un anno a caso.
+      const x = point[0];
+      if (x === undefined || !Number.isFinite(x)) return null;
+      return Math.max(0, Math.min(total - 1, Math.round(x)));
     };
     container.addEventListener("pointerdown", event => {
       // Solo il tasto principale trascina: gli altri (destro, centrale) restano al browser.
@@ -601,8 +608,12 @@ export function renderEchartsTimeLine(
       }
       dragOrigin = null;
       chartState.dragging = false;
-      if (container.hasPointerCapture(event.pointerId)) {
-        container.releasePointerCapture(event.pointerId);
+      // Simmetrico alla cattura qui sopra: dove il browser non offre l'API la chiamata
+      // fallisce e non c'è nessuna cattura da rilasciare.
+      try {
+        if (container.hasPointerCapture(event.pointerId)) container.releasePointerCapture(event.pointerId);
+      } catch {
+        /* niente cattura da rilasciare */
       }
     };
     container.addEventListener("pointerup", endDrag);
@@ -650,9 +661,12 @@ export function renderEchartsTimeLine(
         else if (event.key === "ArrowRight" || event.key === "ArrowUp") next = Math.min(meta.years.length - 1, index + 1);
         else if (event.key === "Home") next = 0;
         else if (event.key === "End") next = meta.years.length - 1;
-        if (next === null || meta.years[next] === meta.selectedYear) return;
+        // Con una serie vuota il contenitore resta focalizzabile (role="slider" qui sopra)
+        // ma non c'è nessun anno da scegliere: la freccia non fa nulla e resta al browser.
+        const nextYear = next === null ? undefined : meta.years[next];
+        if (nextYear === undefined || nextYear === meta.selectedYear) return;
         event.preventDefault();
-        select(must(meta.years[next], "anno successivo della serie storica"));
+        select(nextYear);
       });
     }
     new ResizeObserver(() => {
@@ -660,16 +674,22 @@ export function renderEchartsTimeLine(
     }).observe(container);
   }
   const currentPoint = points.find(item => item.year === selectedYear);
+  // Senza un anno selezionato lo screen reader non deve annunciare "null": si dice che il
+  // dato manca, come ovunque nel portale.
   container.setAttribute(
     "aria-valuetext",
-    `${selectedYear}: ${currentPoint && isFiniteValue(currentPoint.value) ? formatValue(currentPoint.value) : t`dato non disponibile`}`
+    selectedYear === null
+      ? t`dato non disponibile`
+      : `${selectedYear}: ${currentPoint && isFiniteValue(currentPoint.value) ? formatValue(currentPoint.value) : t`dato non disponibile`}`
   );
   // Con role="slider" lo screen reader annuncia una posizione: senza aria-valuenow e senza gli
   // estremi resta un cursore che non dice su quale anno si trova ne' quanti anni ha davanti.
-  if (onSelectYear && years.length && isFiniteValue(selectedYear)) {
+  const firstYear = years[0];
+  const lastYear = years.at(-1);
+  if (onSelectYear && firstYear !== undefined && lastYear !== undefined && isFiniteValue(selectedYear)) {
     container.setAttribute("aria-orientation", "horizontal");
-    container.setAttribute("aria-valuemin", String(must(years[0], "primo anno della serie storica")));
-    container.setAttribute("aria-valuemax", String(must(years.at(-1), "ultimo anno della serie storica")));
+    container.setAttribute("aria-valuemin", String(firstYear));
+    container.setAttribute("aria-valuemax", String(lastYear));
     container.setAttribute("aria-valuenow", String(selectedYear));
   }
 }
@@ -741,7 +761,9 @@ export function mountStackedBar(
       trigger: "item",
       confine: true,
       formatter: (params: EChartsItemTooltipParams): string => {
-        const item = must(items[params.seriesIndex], "voce della barra a tasselli");
+        // Tassello chiesto ma non presente: nessun tooltip, non un tooltip inventato.
+        const item = items[params.seriesIndex];
+        if (!item) return "";
         return `${escapeLabel(item.short ?? item.label)}: ${formatCompactMoney(item.value)} · ${decimalFormatter.format((item.value / total) * 100)}%`;
       },
       backgroundColor: THEME.greenDark,
@@ -758,7 +780,9 @@ export function mountStackedBar(
         cursor: "pointer",
         data: [item.value],
         itemStyle: {
-          color: must(STACK_COLORS[index % STACK_COLORS.length], "colore del tassello"),
+          // L'indice è già ridotto con il modulo su una tupla non vuota, quindi il colore c'è
+          // sempre: il ?? serve solo perché il tipo dell'accesso a indice non lo sa.
+          color: STACK_COLORS[index % STACK_COLORS.length] ?? THEME.green,
           borderColor: item.key === selectedKey ? THEME.white : THEME.onDarkBorder,
           borderWidth: item.key === selectedKey ? 3 : 1,
           borderRadius: items.length === 1 ? 18 : index === 0 ? [18, 0, 0, 18] : index === items.length - 1 ? [0, 18, 18, 0] : 0
@@ -786,7 +810,10 @@ export function mountStackedBar(
   if (!container.dataset["stackBound"]) {
     container.dataset["stackBound"] = "1";
     chart.on("click", params => {
-      const meta = must(ctx.chartStacks.get(container), "stato della barra a tasselli");
+      // Il grafico può sopravvivere allo stato (contenitore rimosso e rimesso): senza stato
+      // il click non fa nulla, invece di far cadere la pagina.
+      const meta = ctx.chartStacks.get(container);
+      if (!meta) return;
       const item = meta.items[params.seriesIndex];
       if (item) meta.onSelectKey(item.key);
     });
@@ -873,7 +900,9 @@ export function mountCategoryBars(
           fontWeight: 700,
           fontSize: 11,
           formatter: (params: EChartsLabelParams): string => {
-            const item = must(items[params.dataIndex], "voce delle barre orizzontali");
+            // Barra senza voce corrispondente: resta senza etichetta, meglio muta che finta.
+            const item = items[params.dataIndex];
+            if (!item) return "";
             const share = `${decimalFormatter.format((item.value / total) * 100)}%`;
             return narrow ? share : `${formatCompactMoney(item.value)} · ${share}`;
           }
@@ -904,7 +933,9 @@ export function mountCategoryBars(
   if (!container.dataset["barsBound"]) {
     container.dataset["barsBound"] = "1";
     chart.on("click", params => {
-      const meta = must(ctx.chartCategoryBars.get(container), "stato delle barre orizzontali");
+      // Stessa guardia della barra a tasselli: senza stato il click non fa nulla.
+      const meta = ctx.chartCategoryBars.get(container);
+      if (!meta) return;
       const index = params.componentType === "yAxis" ? meta.items.findIndex(item => (item.short ?? item.label) === params.value) : params.dataIndex;
       const item = meta.items[index];
       if (item) meta.onSelectKey(item.key);

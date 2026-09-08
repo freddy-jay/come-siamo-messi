@@ -18,17 +18,24 @@ const DEFAULT_OUTPUT = fileURLToPath(new URL("../public/data/state-spending-regi
 
 export const TITLE_PATTERN = /^(\d{4}) - Territorio destinatario finale della spesa consolidata - Spesa Statale Regionalizzata$/;
 export const HEADER = ["Anno di Interesse", "Territorio", "Tipo Misura", "Importo"] as const;
-// Le tre misure che teniamo, nell'ordine in cui compaiono nello snapshot.
-export const MEASURE_IDS = ["perCapita", "total", "gdpShare"] as const;
-// L'id di una delle misure qui sopra: l'insieme è chiuso e la tabella lo definisce.
-export type SpendingMeasureId = (typeof MEASURE_IDS)[number];
-// Le misure pubblicate che teniamo; "per Kmq" resta fuori perché non risponde a
-// nessuna domanda della pagina.
+// Le misure pubblicate che teniamo, nell'ordine in cui compaiono nello snapshot; "per Kmq"
+// resta fuori perché non risponde a nessuna domanda della pagina.
 export const MEASURES = {
   perCapita: "Spesa Complessiva - per abitante (Euro)",
   total: "Spesa Complessiva - Valori Assoluti (mln)",
   gdpShare: "Spesa Complessiva - in rapporto al PIL (%)"
 } as const satisfies StateSpendingMeasures;
+// L'id di una delle misure qui sopra: l'insieme è chiuso e la tabella lo definisce.
+export type SpendingMeasureId = keyof typeof MEASURES;
+function isMeasureId(key: string): key is SpendingMeasureId {
+  return key in MEASURES;
+}
+// Gli id ripercorsi da MEASURES, non da un elenco scritto a mano accanto: un elenco
+// parallelo non è controllato dal compilatore e una quarta misura aggiunta qui sopra
+// resterebbe fuori dalla lettura del CSV e dalla validazione dello snapshot.
+export function measureIds(): readonly SpendingMeasureId[] {
+  return Object.keys(MEASURES).filter(isMeasureId);
+}
 export const AREAS = ["NORD-OVEST", "NORD-EST", "CENTRO", "SUD", "ISOLE"] as const;
 export const COUNTRY = "ITALIA";
 export const REGION_COUNT = 20;
@@ -221,7 +228,7 @@ export function parseRegionalSpending(text: string, year: number): SpendingRow[]
   const rows = delimitedRows(text).map(trimTrailing);
   const header = rows[0] ?? [];
   if (header.join("|") !== HEADER.join("|")) throw new ScriptError(`Intestazione inattesa per il ${year}: ${header.join(";")}`);
-  const wanted = new Map<string, SpendingMeasureId>(MEASURE_IDS.map((id): readonly [string, SpendingMeasureId] => [MEASURES[id], id]));
+  const wanted = new Map<string, SpendingMeasureId>(measureIds().map((id): readonly [string, SpendingMeasureId] => [MEASURES[id], id]));
   const parsed: SpendingRow[] = [];
   for (const [index, cells] of rows.slice(1).entries()) {
     if (!hasHeaderCells(cells)) throw new ScriptError(`${year}, riga ${index + 2}: ${cells.length} campi invece di ${HEADER.length}`);
@@ -329,7 +336,7 @@ export function validateSnapshot(value: unknown): void {
     throw new SnapshotShapeError(DEFAULT_OUTPUT, `Territori inattesi: ${regions.length} regioni, Italia ${country ? "presente" : "assente"}`);
   for (const territory of territories) {
     if (territoryKind(territory.name) !== territory.kind) throw new SnapshotShapeError(DEFAULT_OUTPUT, `Tipo di territorio incoerente: ${territory.name}`);
-    for (const measure of MEASURE_IDS) {
+    for (const measure of measureIds()) {
       const values = territory.values[measure];
       if (!isRecord(values)) throw new SnapshotShapeError(DEFAULT_OUTPUT, `Misura mancante: ${territory.name} ${measure}`);
       for (const [year, amount] of Object.entries(values)) {
