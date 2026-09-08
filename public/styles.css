@@ -713,10 +713,18 @@ a:active { color: var(--primary-active); }
    stato attuale su un bottone si legge come l'azione sbagliata. Non c'e' un terzo stato da
    premere: finche' non lo si tocca il sito segue il dispositivo, e il primo tocco e' quello che
    trasforma "come dice il telefono" in una scelta.
-   Sta accanto al selettore di lingua, tondo come l'hamburger e largo 44px: ci sta anche a
-   390px, dove il resto del menu si chiude. */
-.theme-switch { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--card); color: var(--muted); cursor: pointer; }
-.theme-switch svg { width: 20px; height: 20px; fill: currentColor; }
+
+   Il bottone e' disegnato due volte, nell'intestazione e in fondo al pannello del menu, e a ogni
+   larghezza se ne vede una sola: sopra i 991px quella nell'intestazione, sotto quella nel
+   pannello. Su schermo largo sta accanto al selettore di lingua, tondo come l'hamburger e largo
+   44px; sul telefono la barra ha gia' marchio, lingua e hamburger, e un quarto oggetto manda il
+   nome del sito a capo. */
+.theme-switch { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--card); color: var(--muted); font: inherit; cursor: pointer; }
+.theme-switch svg { flex: none; width: 20px; height: 20px; fill: currentColor; }
+/* Su schermo largo il bottone e' solo il segno: l'etichetta la dice aria-label, e il titolo la
+   mostra a chi ci passa sopra. */
+.theme-switch-label { display: none; }
+.theme-switch-panel { display: none; }
 .theme-switch:hover { color: var(--primary); border-color: var(--primary); }
 .theme-switch:focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-offset); }
 .source-link { display: inline-flex; align-items: center; min-height: 44px; padding: 9px 14px; border: 1px solid var(--line); border-radius: var(--radius-pill); font-size: 14px; font-weight: 700; text-decoration: none; }
@@ -1468,6 +1476,14 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
   .nav-group + .nav-group { border-top: 1px solid var(--line); }
   .nav-group-links { position: static; min-width: 0; padding: 0; border: 0; box-shadow: none; background: transparent; }
   .site-header nav.open a { padding: 10px 8px; border-radius: var(--radius); color: var(--ink); font-size: 16px; }
+  /* Sotto i 992px l'interruttore lascia la barra e va in fondo al pannello, dove la riga e'
+     larga: torna una riga come le altre, con il segno e la parola, e il filo sopra lo stacca
+     dall'ultimo gruppo di pagine. La copia nell'intestazione sparisce. */
+  .theme-switch-header { display: none; }
+  .theme-switch-panel { display: inline-flex; }
+  .theme-switch { width: 100%; height: auto; min-height: 44px; justify-content: flex-start; margin-top: 4px; padding: 10px 8px; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; color: var(--ink); font-size: 16px; font-weight: 600; }
+  .theme-switch-label { display: inline; }
+  .theme-switch:hover { color: var(--primary); border-color: var(--line); }
 }
 
 @media (max-width: 767px) {

@@ -122,12 +122,30 @@ function otherTheme(theme: ResolvedTheme): ResolvedTheme {
   return theme === "dark" ? "light" : "dark";
 }
 
-// Il markup dell'interruttore. Si disegna UNA volta, dentro renderSiteHeader: da lì in poi
-// cambiano solo il segno e le etichette. Ridisegnare il markup a ogni tocco ruberebbe il fuoco al
-// bottone appena premuto, che è il difetto che l'interruttore euro/quota aveva già avuto.
-export function renderThemeSwitch(): string {
+// Dove sta il bottone. Sono due copie dello stesso comando, non due comandi: su schermo largo vive
+// fra gli strumenti a destra, accanto alla scelta della lingua; sotto i 992px quella copia sparisce
+// e compare quella dentro il pannello dell'hamburger, perché a 390px la barra ha già marchio,
+// lingua e hamburger, e un quarto oggetto la fa andare a capo.
+//
+// Due nodi e non uno spostato con JavaScript: a ogni larghezza il CSS ne nasconde uno con
+// display:none, quindi nell'albero di accessibilità ce n'è sempre esattamente uno. Tenerli
+// allineati non costa niente, perché markTheme() cammina su tutti i bottoni e tutte le regioni di
+// stato, e il click è un ascoltatore solo sul documento.
+export type ThemeSwitchPlace = "header" | "panel";
+
+// Il markup dell'interruttore. Si disegna dentro renderSiteHeader: da lì in poi cambiano solo il
+// segno e le etichette. Ridisegnare il markup a ogni tocco ruberebbe il fuoco al bottone appena
+// premuto, che è il difetto che l'interruttore euro/quota aveva già avuto.
+export function renderThemeSwitch(place: ThemeSwitchPlace): string {
   const next = otherTheme(currentTheme());
-  return `<button type="button" class="theme-switch" data-theme-toggle aria-label="${NEXT_LABEL[next]()}" title="${NEXT_LABEL[next]()}">${ICONS[next]}</button><span class="visually-hidden" data-theme-status role="status"></span>`;
+  // Nel pannello il bottone sta in mezzo a una lista di parole: un segno da solo, lì, si legge come
+  // una decorazione. Prende quindi anche l'etichetta, che su schermo largo il CSS toglie.
+  const label = `<span class="theme-switch-label">${NEXT_LABEL[next]()}</span>`;
+  // La regione che annuncia il tema nuovo esiste una volta sola, accanto alla copia
+  // nell'intestazione: è un fratello del bottone, non il bottone, quindi il display:none che a
+  // 991px nasconde quella copia non la tocca. Averne due vorrebbe dire farsi leggere due volte.
+  const status = place === "header" ? `<span class="visually-hidden" data-theme-status role="status"></span>` : "";
+  return `<button type="button" class="theme-switch theme-switch-${place}" data-theme-toggle aria-label="${NEXT_LABEL[next]()}" title="${NEXT_LABEL[next]()}">${ICONS[next]}${label}</button>${status}`;
 }
 
 // Aggiorna il bottone senza riscriverlo: cambia il segno e le due etichette, e annuncia lo stato
@@ -136,7 +154,7 @@ export function renderThemeSwitch(): string {
 function markTheme(theme: ResolvedTheme): void {
   const next = otherTheme(theme);
   for (const button of document.querySelectorAll<HTMLElement>("button[data-theme-toggle]")) {
-    button.innerHTML = ICONS[next];
+    button.innerHTML = `${ICONS[next]}<span class="theme-switch-label">${NEXT_LABEL[next]()}</span>`;
     button.setAttribute("aria-label", NEXT_LABEL[next]());
     button.setAttribute("title", NEXT_LABEL[next]());
   }

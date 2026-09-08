@@ -484,6 +484,14 @@ interno più chiaro della scheda, cioè la gerarchia del tema chiaro letta al co
 Un bottone tondo di 44 px accanto alla scelta della lingua: la luna sulla pagina chiara, il sole su
 quella scura. Il segno dice **dove si va**, non dove si è: un bottone è un verbo.
 
+È disegnato due volte, e a ogni larghezza se ne vede una sola. Sopra i 991 px sta nell'intestazione
+accanto a IT/EN; sotto, quella copia sparisce e resta quella in fondo al pannello dell'hamburger,
+dove diventa una riga come le altre, con il segno e la parola. A 390 px la barra ha già marchio,
+lingua e hamburger: un quarto oggetto manda il nome del sito a capo. Due nodi e non uno spostato con
+JavaScript, perché il CSS ne nasconde sempre uno con `display: none` e nell'albero di accessibilità
+ne resta esattamente uno; tenerli allineati non costa niente, perché il click è un ascoltatore solo
+sul documento e l'aggiornamento cammina su tutti i bottoni.
+
 Gli stati che si premono sono **due**, non tre. Non c'è un bottone «Automatico» perché il valore di
 partenza è già automatico: chi apre il sito con il telefono al buio trova la pagina scura senza aver
 scelto niente, e la vede tornare chiara da sola se il telefono fa così. Il primo tocco è quello che
