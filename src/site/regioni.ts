@@ -10,30 +10,10 @@
 // styles.css: qui restano solo i nomi brevi con cui li usa il grafico.
 import { assertNever, must, mustBe } from "./errors.ts";
 import { THEME } from "./theme.ts";
+import { echartsLibrary } from "./echarts.ts";
+import { escapeHtml } from "./text.ts";
+import type { EChartsGrid, EChartsInstance, EChartsLabel, EChartsMarkLine, EChartsMarkPoint, EChartsSeries, EChartsTooltip } from "./echarts.ts";
 import type { InflationSnapshot, StateSpendingRegionsSnapshot, TerritorialAccountsSnapshot, TerritorialRegion, Translate } from "./types.ts";
-
-// Le cinque entita' HTML che questa pagina scrive a mano. Il carattere arriva dal regex
-// di escape(), quindi l'ultimo ramo non si raggiunge: e' la stessa forma di format.ts.
-function htmlEntity(character: string): string {
-  switch (character) {
-    case "&":
-      return "&amp;";
-    case "<":
-      return "&lt;";
-    case ">":
-      return "&gt;";
-    case '"':
-      return "&quot;";
-    case "'":
-      return "&#39;";
-    default:
-      return character;
-  }
-}
-
-function escape(value: string | number | null | undefined): string {
-  return String(value ?? "").replace(/[&<>"']/g, htmlEntity);
-}
 
 const GREEN = THEME.green,
   RED = THEME.italyRed,
@@ -89,169 +69,10 @@ function seriesValue(list: readonly number[], index: number): number {
 }
 
 // ---------------------------------------------------------------------------
-// ECharts arriva su window da un <script> classico e non porta tipi con se': qui si
-// dichiara solo quello che questa pagina usa davvero, cosi' una chiamata sbagliata si vede
-// a compilazione invece che a schermo.
+// Le forme di ECharts stanno tutte in src/site/echarts.ts, una volta sola per tutto il sito.
+// Qui restano soltanto i parametri che i formatter di questa pagina ricevono: nel tipo
+// condiviso sono dichiarati never proprio perché ogni grafico ne riceve uno diverso.
 // ---------------------------------------------------------------------------
-
-interface RegionsTextStyle {
-  readonly color?: string | undefined;
-  readonly fontSize?: number | undefined;
-  readonly fontWeight?: number | undefined;
-  readonly align?: string | undefined;
-}
-
-interface RegionsLineStyle {
-  readonly color?: string | undefined;
-  readonly width?: number | undefined;
-  readonly type?: string | undefined;
-  readonly opacity?: number | undefined;
-}
-
-interface RegionsItemStyle {
-  readonly color?: string | undefined;
-  readonly borderColor?: string | undefined;
-  readonly borderWidth?: number | undefined;
-  readonly borderRadius?: readonly number[] | undefined;
-}
-
-interface RegionsLabel {
-  readonly show?: boolean | undefined;
-  readonly position?: string | undefined;
-  readonly distance?: number | undefined;
-  readonly color?: string | undefined;
-  readonly fontWeight?: number | undefined;
-  readonly fontSize?: number | undefined;
-  readonly formatter?: string | undefined;
-  readonly textBorderColor?: string | undefined;
-  readonly textBorderWidth?: number | undefined;
-}
-
-interface RegionsMarkLineItem {
-  readonly xAxis?: number | undefined;
-  readonly yAxis?: number | undefined;
-}
-
-interface RegionsMarkLine {
-  readonly silent: boolean;
-  readonly symbol: string;
-  readonly label?: RegionsLabel | undefined;
-  readonly lineStyle: RegionsLineStyle;
-  readonly data: readonly RegionsMarkLineItem[];
-}
-
-interface RegionsMarkPointItem {
-  readonly coord: readonly [number, number];
-  readonly symbol: string;
-  readonly symbolSize: number;
-  readonly itemStyle: RegionsItemStyle;
-  readonly label: RegionsLabel;
-}
-
-interface RegionsMarkPoint {
-  readonly data: readonly RegionsMarkPointItem[];
-}
-
-interface RegionsDataPoint {
-  readonly value: number;
-  readonly itemStyle: RegionsItemStyle;
-}
-
-interface RegionsSeries {
-  readonly name?: string | undefined;
-  readonly type: string;
-  readonly yAxisIndex?: number | undefined;
-  readonly barWidth?: number | undefined;
-  readonly cursor?: string | undefined;
-  readonly showBackground?: boolean | undefined;
-  readonly backgroundStyle?: RegionsItemStyle | undefined;
-  readonly data: readonly (RegionsDataPoint | number)[];
-  readonly itemStyle?: RegionsItemStyle | undefined;
-  readonly lineStyle?: RegionsLineStyle | undefined;
-  readonly areaStyle?: { readonly color: string; readonly origin: number } | undefined;
-  readonly symbol?: string | undefined;
-  readonly symbolSize?: number | undefined;
-  readonly showSymbol?: boolean | undefined;
-  readonly silent?: boolean | undefined;
-  readonly emphasis?: { readonly focus: string } | undefined;
-  readonly z?: number | undefined;
-  readonly markPoint?: RegionsMarkPoint | undefined;
-  readonly markLine?: RegionsMarkLine | undefined;
-}
-
-// Il formatter di un'etichetta d'asse cambia forma fra asse dei valori (un numero) e asse
-// delle categorie (il testo e la posizione): i parametri sono dichiarati never e ogni
-// funzione scrive i propri, cosi' nessuno resta senza tipo.
-interface RegionsAxisLabel {
-  readonly color?: string | undefined;
-  readonly fontSize?: number | undefined;
-  readonly fontWeight?: number | undefined;
-  readonly width?: number | undefined;
-  readonly overflow?: string | undefined;
-  readonly hideOverlap?: boolean | undefined;
-  readonly interval?: ((index: number) => boolean) | undefined;
-  readonly formatter?: ((value: never, index: never) => string) | undefined;
-}
-
-interface RegionsAxis {
-  readonly type: string;
-  readonly position?: string | undefined;
-  readonly data?: readonly (string | number)[] | undefined;
-  readonly boundaryGap?: boolean | undefined;
-  readonly triggerEvent?: boolean | undefined;
-  readonly min?: number | undefined;
-  readonly max?: number | undefined;
-  readonly scale?: boolean | undefined;
-  readonly splitNumber?: number | undefined;
-  readonly name?: string | undefined;
-  readonly nameLocation?: string | undefined;
-  readonly nameGap?: number | undefined;
-  readonly nameTextStyle?: RegionsTextStyle | undefined;
-  readonly axisLabel?: RegionsAxisLabel | undefined;
-  readonly splitLine?: { readonly lineStyle: RegionsLineStyle } | undefined;
-  readonly axisLine?: { readonly show?: boolean | undefined; readonly lineStyle?: RegionsLineStyle | undefined } | undefined;
-  readonly axisTick?: { readonly show: boolean } | undefined;
-}
-
-interface RegionsGrid {
-  readonly left: number;
-  readonly right: number;
-  readonly top: number;
-  readonly bottom: number;
-}
-
-interface RegionsTooltipStyle {
-  readonly backgroundColor: string;
-  readonly borderWidth: number;
-  readonly textStyle: RegionsTextStyle;
-  readonly confine: boolean;
-}
-
-interface RegionsTooltip extends RegionsTooltipStyle {
-  readonly trigger: string;
-  readonly axisPointer?: { readonly type: string; readonly lineStyle: RegionsLineStyle } | undefined;
-  readonly formatter: (params: never) => string;
-}
-
-interface RegionsLegend {
-  readonly top: number;
-  readonly right: number;
-  readonly icon: string;
-  readonly itemWidth: number;
-  readonly itemHeight: number;
-  readonly textStyle: RegionsTextStyle;
-  readonly data: readonly string[];
-}
-
-interface RegionsChartOption {
-  readonly animationDuration: number;
-  readonly grid: RegionsGrid;
-  readonly legend?: RegionsLegend | undefined;
-  readonly tooltip: RegionsTooltip;
-  readonly xAxis: RegionsAxis;
-  readonly yAxis: RegionsAxis | readonly RegionsAxis[];
-  readonly series: readonly RegionsSeries[];
-}
 
 // Il tooltip a "item" riceve un elemento solo (la barra toccata), quello ad "axis" un
 // elenco con un elemento per serie, tutti sullo stesso anno.
@@ -262,44 +83,6 @@ interface RegionsItemParams {
 
 interface RegionsAxisParams {
   readonly dataIndex: number;
-}
-
-interface RegionsClickParams {
-  readonly componentType: string;
-  readonly value: unknown;
-}
-
-interface RegionsZRenderEvent {
-  readonly offsetX: number;
-  readonly offsetY: number;
-}
-
-interface RegionsZRender {
-  on(eventName: "click", handler: (event: RegionsZRenderEvent) => void): void;
-}
-
-interface RegionsChartInstance {
-  setOption(option: RegionsChartOption, notMerge: boolean): void;
-  on(eventName: "click", handler: (params: RegionsClickParams) => void): void;
-  getZr(): RegionsZRender;
-  containPixel(finder: { readonly gridIndex: number }, point: readonly [number, number]): boolean;
-  // Su una griglia cartesiana ECharts restituisce sempre la coppia [x, y], o null se il
-  // punto cade fuori: la coppia e' dichiarata come tale, cosi' i due indici sono numeri.
-  convertFromPixel(finder: { readonly seriesIndex: number }, point: readonly [number, number]): readonly [number, number] | null;
-  resize(): void;
-  dispose(): void;
-}
-
-interface RegionsEChartsLibrary {
-  init(container: HTMLElement, theme: null, options: { readonly renderer: string }): RegionsChartInstance;
-}
-
-// La libreria e' un file statico caricato con un <script> classico: se non e' arrivata i
-// grafici non si disegnano e la pagina resta leggibile con la tabella aperta.
-function isRegionsEChartsLibrary(value: unknown): value is RegionsEChartsLibrary {
-  if (typeof value !== "object" || value === null) return false;
-  if (!("init" in value)) return false;
-  return typeof value.init === "function";
 }
 
 // ---------------------------------------------------------------------------
@@ -453,8 +236,8 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
   ];
 
   root.innerHTML = `
-    <div class="question-deck" role="tablist" aria-label="${escape(t`Domande sulle regioni`)}" data-deck>
-      ${questions.map(question => `<button type="button" class="question-card" role="tab" id="regions-tab-${question.id}" aria-controls="regions-panel" data-question="${question.id}" aria-selected="false"><span><b>${escape(question.title)}</b><small>${escape(question.hint)}</small></span></button>`).join("")}
+    <div class="question-deck" role="tablist" aria-label="${escapeHtml(t`Domande sulle regioni`)}" data-deck>
+      ${questions.map(question => `<button type="button" class="question-card" role="tab" id="regions-tab-${question.id}" aria-controls="regions-panel" data-question="${question.id}" aria-selected="false"><span><b>${escapeHtml(question.title)}</b><small>${escapeHtml(question.hint)}</small></span></button>`).join("")}
     </div>
     <article class="analysis-playground regions-playground" id="regions-panel" role="tabpanel" aria-live="polite">
       <header class="playground-head">
@@ -468,10 +251,10 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
         </div>
       </div>
       <div class="playground-readout regions-readout" data-readout></div>
-      <details class="regions-table-details" data-table-details><summary>${escape(t`Tutti i valori in tabella`)}</summary><div class="europe-table-scroll" data-table></div></details>
+      <details class="regions-table-details" data-table-details><summary>${escapeHtml(t`Tutti i valori in tabella`)}</summary><div class="europe-table-scroll" data-table></div></details>
       <footer class="playground-foot"><p data-boundary></p><p data-source></p></footer>
     </article>
-    <details class="europe-method regions-method"><summary>${escape(t`Come leggere questi numeri`)}</summary><div data-method></div></details>`;
+    <details class="europe-method regions-method"><summary>${escapeHtml(t`Come leggere questi numeri`)}</summary><div data-method></div></details>`;
 
   // I nodi scritti qui sopra ci sono sempre; il menu di un controllo, invece, sparisce
   // quando la domanda cambia, e il fuoco lo cerca solo per rimettercelo.
@@ -481,22 +264,21 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
     return node === null ? null : mustBe(node, HTMLElement, selector);
   };
   const chartNode = el("[data-chart]");
-  const library: unknown = window.echarts;
-  const chart: RegionsChartInstance | null = isRegionsEChartsLibrary(library) ? library.init(chartNode, null, { renderer: "svg" }) : null;
+  const chart: EChartsInstance | null = echartsLibrary()?.init(chartNode, null, { renderer: "svg" }) ?? null;
   if (!chart) {
     chartNode.hidden = true;
     mustBe(root.querySelector("[data-table-details]"), HTMLDetailsElement, "[data-table-details]").open = true;
   }
 
   const select = (label: string, control: ControlId, options: readonly SelectOption[], value: string | number): string =>
-    `<label><span>${escape(label)}</span><select data-control="${control}">${options.map(option => `<option value="${escape(option.value)}"${String(option.value) === String(value) ? " selected" : ""}>${escape(option.label)}</option>`).join("")}</select></label>`;
+    `<label><span>${escapeHtml(label)}</span><select data-control="${control}">${options.map(option => `<option value="${escapeHtml(option.value)}"${String(option.value) === String(value) ? " selected" : ""}>${escapeHtml(option.label)}</option>`).join("")}</select></label>`;
   const yearOptions: readonly SelectOption[] = [...years].reverse().map(year => ({ value: year, label: String(year) }));
   const regionOptions: readonly SelectOption[] = [...accounts.regions]
     .sort((a, b) => a.name.localeCompare(b.name, locale))
     .map(region => ({ value: region.code, label: region.name }));
   // Pastiglia di colore accanto alla parola: il testo non indossa mai il colore del
   // dato, una tinta pensata per una linea da 2,5px non regge il contrasto come testo.
-  const key = (color: string, text: string): string => `<span class="regions-key"><i style="background:${color}"></i>${escape(text)}</span>`;
+  const key = (color: string, text: string): string => `<span class="regions-key"><i style="background:${color}"></i>${escapeHtml(text)}</span>`;
 
   const head = (numberText: string, title: string, lead: string, controls: string): void => {
     el("[data-number]").textContent = numberText;
@@ -508,16 +290,16 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
     el("[data-readout]").innerHTML = items
       .map(
         item =>
-          `<div><span>${escape(item.label)}</span><b class="${item.tone ?? ""}">${escape(item.value)}</b>${item.note ? `<small>${escape(item.note)}</small>` : ""}</div>`
+          `<div><span>${escapeHtml(item.label)}</span><b class="${item.tone ?? ""}">${escapeHtml(item.value)}</b>${item.note ? `<small>${escapeHtml(item.note)}</small>` : ""}</div>`
       )
       .join("");
   };
   const tone = (value: number): string => (value > 0 ? "pos" : value < 0 ? "neg" : "");
   const table = (caption: string, columns: readonly string[], rows: readonly (readonly string[])[]): string =>
-    `<table class="europe-table"><caption>${escape(caption)}</caption><thead><tr>${columns.map(column => `<th scope="col">${escape(column)}</th>`).join("")}</tr></thead><tbody>${rows.map(cells => `<tr>${cells.map((cell, index) => (index === 0 ? `<th scope="row">${cell}</th>` : `<td>${escape(cell)}</td>`)).join("")}</tr>`).join("")}</tbody></table>`;
+    `<table class="europe-table"><caption>${escapeHtml(caption)}</caption><thead><tr>${columns.map(column => `<th scope="col">${escapeHtml(column)}</th>`).join("")}</tr></thead><tbody>${rows.map(cells => `<tr>${cells.map((cell, index) => (index === 0 ? `<th scope="row">${cell}</th>` : `<td>${escapeHtml(cell)}</td>`)).join("")}</tr>`).join("")}</tbody></table>`;
 
   const cptBoundary = t`Il residuo è una differenza calcolata dal portale: i Conti Pubblici Territoriali pubblicano entrate e spese di Stato, Regioni, Comuni ed enti di previdenza (settore PA consolidato), non il residuo. Restano fuori le imprese pubbliche. Niente percentuali: il segno cambia da regione a regione.`;
-  const cptSource = `${escape(t`Fonte: Conti Pubblici Territoriali (CPT), Presidenza del Consiglio dei Ministri, Dipartimento per le politiche di coesione. Tavole ${accounts.source.datasets.map(dataset => dataset.code).join(" e ")}, settore PA consolidato, milioni di euro dell’anno, serie dal ${firstYear} al ${lastYear}, acquisite il ${date(accounts.source.retrievedAt)}.`)} <b>${escape(t`Residuo = entrate meno spese: calcolo del portale.`)}</b> <a href="${escape(accounts.source.catalogUrl)}" target="_blank" rel="noreferrer">${escape(t`Catalogo open CPT`)} ↗</a>`;
+  const cptSource = `${escapeHtml(t`Fonte: Conti Pubblici Territoriali (CPT), Presidenza del Consiglio dei Ministri, Dipartimento per le politiche di coesione. Tavole ${accounts.source.datasets.map(dataset => dataset.code).join(" e ")}, settore PA consolidato, milioni di euro dell’anno, serie dal ${firstYear} al ${lastYear}, acquisite il ${date(accounts.source.retrievedAt)}.`)} <b>${escapeHtml(t`Residuo = entrate meno spese: calcolo del portale.`)}</b> <a href="${escapeHtml(accounts.source.catalogUrl)}" target="_blank" rel="noreferrer">${escapeHtml(t`Catalogo open CPT`)} ↗</a>`;
 
   // I valori sono in euro dell'anno: su ventiquattro anni l'inflazione è più grande
   // della variazione mostrata, quindi la salita della curva non è tutta residuo.
@@ -534,8 +316,8 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
     return t`Miliardi di euro dell’anno, come pubblicati: dal ${from} al ${to} i prezzi sono saliti di circa il ${rise}%, quindi una parte della salita è aumento dei prezzi. Confronto con l’indice ISTAT dei prezzi al consumo, calcolo del portale.`;
   };
 
-  const baseGrid = (tall: boolean): RegionsGrid => ({ left: compact() ? 122 : 176, right: compact() ? 50 : 62, top: tall ? 8 : 30, bottom: 30 });
-  const tooltipStyle: RegionsTooltipStyle = { backgroundColor: DARK, borderWidth: 0, textStyle: { color: THEME.white, fontSize: 12 }, confine: true };
+  const baseGrid = (tall: boolean): EChartsGrid => ({ left: compact() ? 122 : 176, right: compact() ? 50 : 62, top: tall ? 8 : 30, bottom: 30 });
+  const tooltipStyle: EChartsTooltip = { backgroundColor: DARK, borderWidth: 0, textStyle: { color: THEME.white, fontSize: 12 }, confine: true };
 
   // L'attacco della pagina è un fatto, non una definizione: appena i dati arrivano
   // sostituiamo il testo di riserva con la risposta per l'anno scelto, come su Europa.
@@ -574,7 +356,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
       select(t`Anno`, "year", yearOptions, year)
     );
     el("[data-hint]").innerHTML =
-      `<b>${escape(t`Tocca una regione`)}</b> ${escape(t`per vedere com’è cambiata dal ${firstYear}.`)} ${key(GREEN, t`versa più di quanto riceve`)} ${key(RED, t`riceve più di quanto versa`)}`;
+      `<b>${escapeHtml(t`Tocca una regione`)}</b> ${escapeHtml(t`per vedere com’è cambiata dal ${firstYear}.`)} ${key(GREEN, t`versa più di quanto riceve`)} ${key(RED, t`riceve più di quanto versa`)}`;
     chartNode.className = "regions-chart tall";
     chartNode.setAttribute("aria-label", t`Residuo fiscale per territorio nel ${year}. I valori sono nella tabella.`);
     chart?.resize();
@@ -586,7 +368,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
           ...tooltipStyle,
           trigger: "item",
           formatter: (params: RegionsItemParams) =>
-            `<b>${escape(must(ascending[params.dataIndex], `riga ${params.dataIndex} della classifica`).name)}</b> · ${year}<br>${escape(t`Residuo`)}: ${escape(mld(must(ascending[params.dataIndex], `riga ${params.dataIndex} della classifica`).residual, true))}`
+            `<b>${escapeHtml(must(ascending[params.dataIndex], `riga ${params.dataIndex} della classifica`).name)}</b> · ${year}<br>${escapeHtml(t`Residuo`)}: ${escapeHtml(mld(must(ascending[params.dataIndex], `riga ${params.dataIndex} della classifica`).residual, true))}`
         },
         xAxis: {
           type: "value",
@@ -660,7 +442,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
     el("[data-table]").innerHTML = table(
       t`Residuo fiscale per territorio nel ${year}, miliardi di euro`,
       [t`Territorio`, t`Entrate`, t`Spese`, t`Residuo (calcolo del portale)`],
-      rows.map(row => [escape(row.name), mld(row.revenue), mld(row.spending), mld(row.residual, true)])
+      rows.map(row => [escapeHtml(row.name), mld(row.revenue), mld(row.spending), mld(row.residual, true)])
     );
     el("[data-boundary]").textContent = cptBoundary;
     el("[data-source]").innerHTML = cptSource;
@@ -679,7 +461,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
       t`Domanda 2 di ${questions.length} · Conti Pubblici Territoriali`,
       t`${region.name}: com’è cambiato dal ${firstYear}?`,
       `${t`Scegli l’anno dal menu Anno o toccalo sul grafico: i riquadri seguono.`} ${inflationSentence()}`,
-      `<button type="button" class="regions-back" data-back>← ${escape(t`Tutte le regioni`)}</button>` +
+      `<button type="button" class="regions-back" data-back>← ${escapeHtml(t`Tutte le regioni`)}</button>` +
         select(t`Regione`, "region", regionOptions, region.code) +
         // Senza questo menu l'anno si cambia solo toccando il grafico, dove a 390px un anno
         // è largo circa 12px: da tastiera era irraggiungibile e col dito si sbagliava.
@@ -695,8 +477,8 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
         )
     );
     el("[data-hint]").innerHTML = flows
-      ? `${escape(t`Entrate e spese pubbliche nella regione, anno per anno.`)} ${key(GREEN, t`entrate`)} ${key(TEAL, t`spese`)}`
-      : `${escape(t`Residuo fiscale anno per anno.`)} ${key(GREEN, t`versa più di quanto riceve`)} ${key(RED, t`riceve più di quanto versa`)}. ${escape(t`Il ${year} è evidenziato.`)}`;
+      ? `${escapeHtml(t`Entrate e spese pubbliche nella regione, anno per anno.`)} ${key(GREEN, t`entrate`)} ${key(TEAL, t`spese`)}`
+      : `${escapeHtml(t`Residuo fiscale anno per anno.`)} ${key(GREEN, t`versa più di quanto riceve`)} ${key(RED, t`riceve più di quanto versa`)}. ${escapeHtml(t`Il ${year} è evidenziato.`)}`;
     chartNode.className = "regions-chart";
     chartNode.setAttribute(
       "aria-label",
@@ -706,7 +488,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
     );
     // L'etichetta del punto attivo non deve mai finire sul segmento che entra nel punto:
     // sull'ultimo anno non c'è segmento a destra, prima si guarda l'anno precedente.
-    const activeLabel = (data: readonly number[], formatter: string): RegionsLabel => ({
+    const activeLabel = (data: readonly number[], formatter: string): EChartsLabel => ({
       show: true,
       position: index === last ? "right" : index > 0 && seriesValue(data, index - 1) > seriesValue(data, index) ? "bottom" : "top",
       distance: 8,
@@ -719,7 +501,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
       textBorderColor: SURFACE,
       textBorderWidth: 3
     });
-    const marker = (data: readonly number[], color: string, above: boolean): RegionsMarkPoint => ({
+    const marker = (data: readonly number[], color: string, above: boolean): EChartsMarkPoint => ({
       data: [
         {
           coord: [index, seriesValue(data, index)],
@@ -730,14 +512,14 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
         }
       ]
     });
-    const zeroLine: RegionsMarkLine = {
+    const zeroLine: EChartsMarkLine = {
       silent: true,
       symbol: "none",
       label: { show: false },
       lineStyle: { color: INK, width: 1, type: "solid" },
       data: [{ yAxis: 0 }]
     };
-    const series: readonly RegionsSeries[] = flows
+    const series: readonly EChartsSeries[] = flows
       ? // Niente endLabel: ECharts non gestisce le collisioni fra etichette di fine linea di
         // serie diverse e per quattro regioni (Piemonte, Bolzano, Marche, Umbria) le due
         // finivano una dentro l'altra. Il numero sta sull'anno scelto, come nella vista Residuo.
@@ -836,7 +618,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
           axisPointer: { type: "line", lineStyle: { color: INK, width: 1 } },
           formatter: (params: readonly RegionsAxisParams[]) => {
             const k = must(params[0], "primo elemento del tooltip").dataIndex;
-            return `<b>${escape(region.name)}</b> · ${years[k]}<br>${escape(t`Entrate`)} ${escape(number(seriesValue(revenue, k)))} ${escape(t`mld €`)} · ${escape(t`Spese`)} ${escape(number(seriesValue(spending, k)))} ${escape(t`mld €`)}<br>${escape(t`Residuo`)} ${escape(number(seriesValue(residuals, k), 1, true))} ${escape(t`mld €`)}`;
+            return `<b>${escapeHtml(region.name)}</b> · ${years[k]}<br>${escapeHtml(t`Entrate`)} ${escapeHtml(number(seriesValue(revenue, k)))} ${escapeHtml(t`mld €`)} · ${escapeHtml(t`Spese`)} ${escapeHtml(number(seriesValue(spending, k)))} ${escapeHtml(t`mld €`)}<br>${escapeHtml(t`Residuo`)} ${escapeHtml(number(seriesValue(residuals, k), 1, true))} ${escapeHtml(t`mld €`)}`;
           }
         },
         // L'ultimo anno è l'informazione più cercata di una serie storica ed era l'unica che
@@ -951,13 +733,13 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
     // L'avvertenza sul perimetro stava nel piè di scheda, il testo più piccolo della
     // pagina, mentre i due grafici a barre si somigliano abbastanza da invitare al
     // confronto: qui sta dove guarda l'occhio, sopra il grafico.
-    const warning = `<b class="regions-alert">${escape(t`Attenzione: qui c’è solo il bilancio dello Stato, non la spesa pubblica totale delle prime due domande: i due grafici non si confrontano.`)}</b>`;
+    const warning = `<b class="regions-alert">${escapeHtml(t`Attenzione: qui c’è solo il bilancio dello Stato, non la spesa pubblica totale delle prime due domande: i due grafici non si confrontano.`)}</b>`;
     el("[data-hint]").innerHTML =
       measure === "total"
-        ? `${warning} ${escape(t`Totale in miliardi: le regioni grandi spendono di più perché hanno più abitanti.`)}`
+        ? `${warning} ${escapeHtml(t`Totale in miliardi: le regioni grandi spendono di più perché hanno più abitanti.`)}`
         : italyValue === null
           ? warning
-          : `${warning} ${escape(t`La linea grigia tratteggiata segna il valore Italia.`)}`;
+          : `${warning} ${escapeHtml(t`La linea grigia tratteggiata segna il valore Italia.`)}`;
     chartNode.className = "regions-chart tall";
     chartNode.setAttribute("aria-label", t`Spesa dello Stato per regione nel ${year}, ${unit}. I valori sono nella tabella.`);
     const highest = must(rows[0], "regione con il valore più alto"),
@@ -972,7 +754,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
           ...tooltipStyle,
           trigger: "item",
           formatter: (params: RegionsItemParams) =>
-            `<b>${escape(must(ascending[params.dataIndex], `riga ${params.dataIndex} della classifica`).name)}</b> · ${year}<br>${escape(format(params.value))} ${escape(unit)}`
+            `<b>${escapeHtml(must(ascending[params.dataIndex], `riga ${params.dataIndex} della classifica`).name)}</b> · ${year}<br>${escapeHtml(format(params.value))} ${escapeHtml(unit)}`
         },
         // Massimo esplicito: con l'arrotondamento automatico l'asse arrivava a 25.000 con un
         // massimo di 20.394 e un quinto della zona di disegno restava vuoto.
@@ -1058,22 +840,22 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
     el("[data-table]").innerHTML = table(
       t`Spesa dello Stato per regione nel ${year}, ${unit}`,
       [t`Regione (nome come pubblicato da BDAP)`, t`Valore`],
-      rows.map(row => [`${escape(row.name)} <small>${escape(row.official)}</small>`, `${format(row.value)} ${unit}`])
+      rows.map(row => [`${escapeHtml(row.name)} <small>${escapeHtml(row.official)}</small>`, `${format(row.value)} ${unit}`])
     );
     el("[data-boundary]").textContent =
       t`Solo il bilancio dello Stato, quota attribuita alle regioni, al netto degli interessi sul debito: è quello che BDAP pubblica come Spesa Statale Regionalizzata. Perimetro diverso dai Conti Pubblici Territoriali delle altre due domande: i due grafici non si sommano e non si confrontano tra loro. Trentino-Alto Adige è pubblicato come una sola voce.`;
     el("[data-source]").innerHTML =
-      `${escape(t`Fonte: BDAP (MEF), Spesa Statale Regionalizzata, tavola “Territorio destinatario finale della spesa consolidata”, anno ${year}.`)} ${dataset?.observedAt ? escape(t`Dati osservati dalla fonte al ${date(dataset.observedAt)}.`) : ""} ${dataset ? `<a href="${escape(dataset.url)}" target="_blank" rel="noreferrer">${escape(t`Tavola BDAP`)} ↗</a>` : ""}`;
+      `${escapeHtml(t`Fonte: BDAP (MEF), Spesa Statale Regionalizzata, tavola “Territorio destinatario finale della spesa consolidata”, anno ${year}.`)} ${dataset?.observedAt ? escapeHtml(t`Dati osservati dalla fonte al ${date(dataset.observedAt)}.`) : ""} ${dataset ? `<a href="${escapeHtml(dataset.url)}" target="_blank" rel="noreferrer">${escapeHtml(t`Tavola BDAP`)} ↗</a>` : ""}`;
   }
 
   function renderMethod(): void {
     el("[data-method]").innerHTML = `
-      <p><b>${escape(t`Che cosa c’è dentro.`)}</b> ${escape(t`Entrate e spese di Stato, Regioni, Province, Comuni ed enti di previdenza: i Conti Pubblici Territoriali lo chiamano “settore Pubblica Amministrazione consolidato”. Restano fuori le imprese pubbliche (per esempio Ferrovie o Poste), che i CPT contano in un insieme più largo, il “settore pubblico allargato”, non usato qui.`)}</p>
-      <p><b>${escape(t`Il residuo lo calcoliamo noi.`)}</b> ${escape(t`I CPT pubblicano le entrate e le spese di ogni regione; la sottrazione è del portale ed è etichettata come tale. Dice dove i soldi pubblici entrano e dove escono in un anno, non chi “mantiene” chi.`)}</p>
-      <p><b>${escape(t`Come i CPT assegnano i soldi ai territori.`)}</b> ${escape(t`Le regole con cui entrate e spese, comprese quelle delle amministrazioni centrali, vengono attribuite a una regione sono nella guida metodologica del Sistema CPT.`)} <a href="${escape(accounts.source.methodUrl)}" target="_blank" rel="noreferrer">${escape(t`Sistema CPT`)} ↗</a></p>
-      <p><b>${escape(t`Valori come pubblicati.`)}</b> ${escape(t`Milioni di euro dell’anno, senza correzione per l’inflazione; qui li mostriamo in miliardi con un decimale. Trento e Bolzano sono due territori separati, come nella fonte: le voci sono ventuno, cioè diciannove regioni più le due province autonome.`)}</p>
-      <p><b>${escape(t`Niente percentuali sul residuo.`)}</b> ${escape(t`Cambia segno da regione a regione: un rapporto tra un più e un meno non dice nulla.`)}</p>
-      <p>${escape(t`Dati acquisiti il ${date(accounts.source.retrievedAt)}.`)} ${escape(t`Licenza ${accounts.source.license.name}: riutilizzo libero citando la fonte.`)} <a href="${escape(accounts.source.license.termsUrl)}" target="_blank" rel="noreferrer">${escape(t`Note legali della fonte`)} ↗</a></p>`;
+      <p><b>${escapeHtml(t`Che cosa c’è dentro.`)}</b> ${escapeHtml(t`Entrate e spese di Stato, Regioni, Province, Comuni ed enti di previdenza: i Conti Pubblici Territoriali lo chiamano “settore Pubblica Amministrazione consolidato”. Restano fuori le imprese pubbliche (per esempio Ferrovie o Poste), che i CPT contano in un insieme più largo, il “settore pubblico allargato”, non usato qui.`)}</p>
+      <p><b>${escapeHtml(t`Il residuo lo calcoliamo noi.`)}</b> ${escapeHtml(t`I CPT pubblicano le entrate e le spese di ogni regione; la sottrazione è del portale ed è etichettata come tale. Dice dove i soldi pubblici entrano e dove escono in un anno, non chi “mantiene” chi.`)}</p>
+      <p><b>${escapeHtml(t`Come i CPT assegnano i soldi ai territori.`)}</b> ${escapeHtml(t`Le regole con cui entrate e spese, comprese quelle delle amministrazioni centrali, vengono attribuite a una regione sono nella guida metodologica del Sistema CPT.`)} <a href="${escapeHtml(accounts.source.methodUrl)}" target="_blank" rel="noreferrer">${escapeHtml(t`Sistema CPT`)} ↗</a></p>
+      <p><b>${escapeHtml(t`Valori come pubblicati.`)}</b> ${escapeHtml(t`Milioni di euro dell’anno, senza correzione per l’inflazione; qui li mostriamo in miliardi con un decimale. Trento e Bolzano sono due territori separati, come nella fonte: le voci sono ventuno, cioè diciannove regioni più le due province autonome.`)}</p>
+      <p><b>${escapeHtml(t`Niente percentuali sul residuo.`)}</b> ${escapeHtml(t`Cambia segno da regione a regione: un rapporto tra un più e un meno non dice nulla.`)}</p>
+      <p>${escapeHtml(t`Dati acquisiti il ${date(accounts.source.retrievedAt)}.`)} ${escapeHtml(t`Licenza ${accounts.source.license.name}: riutilizzo libero citando la fonte.`)} <a href="${escapeHtml(accounts.source.license.termsUrl)}" target="_blank" rel="noreferrer">${escapeHtml(t`Note legali della fonte`)} ↗</a></p>`;
   }
 
   function render(): void {

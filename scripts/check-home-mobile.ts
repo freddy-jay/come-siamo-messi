@@ -1,24 +1,26 @@
 // Optional browser check; use the same Playwright runtime as check-europe-browser.ts.
 import assert from "node:assert/strict";
 import { ScriptError } from "./errors.ts";
+// La forma della libreria e' quella condivisa da src/site/echarts.ts, come nelle pagine.
+// L'import e' di solo tipo: sparisce alla compilazione, quindi la funzione qui sotto resta
+// serializzabile e in Node non viene caricato nulla.
+import type { EChartsLike } from "../src/site/echarts.ts";
 
 // Eseguita dentro la pagina via evaluate: nessun riferimento esterno oltre a window/Error,
-// cosi' Playwright puo' serializzare la funzione ed eseguirla nel browser cosi' com'e'.
+// cosi' Playwright puo' serializzare la funzione ed eseguirla nel browser cosi' com'e'. Per
+// questo il controllo di forma e' ripetuto qui dentro invece di arrivare da echarts.ts: un
+// riferimento a una funzione importata, nella pagina, non esisterebbe.
 function readFirstSeriesValue(node: Element): unknown {
-  interface EchartsInstanceLike {
-    getOption(): { series: readonly { data: readonly unknown[] }[] };
-  }
-  interface EchartsLibraryLike {
-    getInstanceByDom(container: Element): EchartsInstanceLike;
-  }
-  function isEchartsLibrary(value: unknown): value is EchartsLibraryLike {
+  function isEchartsLibrary(value: unknown): value is EChartsLike {
     if (typeof value !== "object" || value === null) return false;
-    if (!("getInstanceByDom" in value)) return false;
-    return typeof value.getInstanceByDom === "function";
+    if (!("init" in value) || !("getInstanceByDom" in value)) return false;
+    return typeof value.init === "function" && typeof value.getInstanceByDom === "function";
   }
   const echarts = window.echarts;
   if (!isEchartsLibrary(echarts)) throw new Error("echarts non disponibile su window");
-  const firstSeries = echarts.getInstanceByDom(node).getOption().series[0];
+  const instance = echarts.getInstanceByDom(node);
+  if (!instance) throw new Error("nessun grafico sul nodo");
+  const firstSeries = instance.getOption().series[0];
   if (!firstSeries) throw new Error("nessuna serie nel grafico");
   return firstSeries.data[0];
 }

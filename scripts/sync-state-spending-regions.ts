@@ -11,6 +11,9 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { isCatalogSnapshot, type StateSpendingKind, type StateSpendingMeasures, type StateSpendingTerritory } from "../src/site/types.ts";
 import { parseDelimited } from "./sync-state-account.ts";
 import { OfficialHostError, ScriptError, SnapshotShapeError } from "./errors.ts";
+// Le guardie sul JSON non fidato stanno in scripts/guards.ts: una sola versione per CKAN,
+// Eurostat e i CSV, così una stretta vale per tutti gli script insieme.
+import { isRecord, isUnknownArray } from "./guards.ts";
 
 const OFFICIAL_HOST = /(^|\.)rgs\.mef\.gov\.it$/i;
 const DEFAULT_CATALOG = fileURLToPath(new URL("../public/data/catalog.json", import.meta.url));
@@ -121,14 +124,6 @@ interface CheckedTerritory {
   readonly name: string;
   readonly kind: string;
   readonly values: Readonly<Record<string, unknown>>;
-}
-
-function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-  return typeof value === "object" && value !== null;
-}
-
-function isUnknownArray(value: unknown): value is readonly unknown[] {
-  return Array.isArray(value);
 }
 
 function isNumberArray(value: unknown): value is readonly number[] {

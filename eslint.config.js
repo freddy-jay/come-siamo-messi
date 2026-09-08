@@ -58,15 +58,32 @@ export default tseslint.config(
       "prefer-const": "error",
       "no-var": "error",
       // Niente stato mutabile a livello di modulo: un let in cima al file, o un oggetto
-      // condiviso che qualcuno modifica, e' invisibile dal punto in cui lo si usa. Lo stato
+      // condiviso che qualcuno modifica, è invisibile dal punto in cui lo si usa. Lo stato
       // viaggia dentro AppContext; gli oggetti a livello di modulo sono `as const`.
+      //
+      // I selettori partono da :matches(Program, ExportNamedDeclaration) perché una
+      // dichiarazione esportata non è figlia diretta di Program: chiedendo solo Program la
+      // regola guardava dalla parte sbagliata, segnalava `const cache = new Map()` e lasciava
+      // passare lo stesso identico `export const cache = new Map()`, cioè quello condiviso
+      // davvero. Per lo stesso motivo NewExpression non nomina più solo Map e Set: contano
+      // anche WeakMap, EventTarget e chiunque altro nasca mutabile.
+      //
+      // Restano fuori due cose, e sono le uniche. Il valore avvolto in `as const` o annotato
+      // `readonly` / `Readonly<…>`: la regola si fidava già del primo marchio di sola lettura,
+      // il secondo dice la stessa cosa a tsc (è così che vivono MISSION_LABELS, SHARE_BASES,
+      // le tabelle EN e gli elenchi delle fonti). E i pochi oggetti-valore che questo codice
+      // costruisce solo come costanti: URL (un percorso), TextDecoder e i formattatori Intl.
+      // L'elenco è corto apposta: se cresce, la regola non sta più dicendo nulla.
       "no-restricted-syntax": [
         "error",
-        { selector: "Program > VariableDeclaration[kind='let']", message: "Niente stato mutabile a livello di modulo: passa il valore dentro AppContext." },
+        {
+          selector: ":matches(Program, ExportNamedDeclaration) > VariableDeclaration[kind='let']",
+          message: "Niente stato mutabile a livello di modulo: passa il valore dentro AppContext."
+        },
         {
           selector:
-            "Program > VariableDeclaration[kind='const'] > VariableDeclarator > :matches(ObjectExpression, ArrayExpression, NewExpression[callee.name=/^(Map|Set)$/])",
-          message: "Un oggetto a livello di modulo e' stato condiviso: rendilo `as const` (sola lettura) o spostalo in AppContext."
+            ":matches(Program, ExportNamedDeclaration) > VariableDeclaration[kind='const'] > VariableDeclarator:not([id.typeAnnotation.typeAnnotation.operator='readonly']):not([id.typeAnnotation.typeAnnotation.typeName.name=/^Readonly/]) > :matches(ObjectExpression, ArrayExpression, NewExpression:not([callee.name=/^(URL|TextDecoder)$/]):not([callee.object.name='Intl']))",
+          message: "Un oggetto a livello di modulo è stato condiviso: rendilo `as const`, annotalo `readonly` / `Readonly<…>`, o spostalo in AppContext."
         },
         { selector: "TSEnumDeclaration", message: "Insiemi chiusi come unioni di stringhe, non enum (Node non li toglie dal codice)." }
       ]

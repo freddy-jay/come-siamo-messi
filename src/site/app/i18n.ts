@@ -7,7 +7,7 @@ import type { Bilingual, Translate } from "../types.ts";
 
 // La lingua la decide <html lang>. L'italiano è il testo sorgente: in inglese
 // ogni t`…` cerca la traduzione in /i18n/en.js e, se manca, resta in italiano
-// (la copertura la controlla test/i18n.test.mjs). Il file inglese viene caricato
+// (la copertura la controlla test/i18n.test.ts). Il file inglese viene caricato
 // solo sulle pagine /en/, con lo stesso ?v= di app.js.
 export const LANG = document.documentElement.lang === "en" ? "en" : "it";
 
@@ -54,7 +54,7 @@ export function localized(text: Bilingual | null | undefined): string {
 }
 
 // Etichette inferite dal portale nel catalogo (tema, tipo di contenuto, cadenza): parole
-// scelte da sync-catalog.mjs, non testo BDAP, quindi si traducono come il resto della copia.
+// scelte da sync-catalog.ts, non testo BDAP, quindi si traducono come il resto della copia.
 export function dataLabel(text: string): string {
   return TRANSLATIONS[text] ?? text;
 }

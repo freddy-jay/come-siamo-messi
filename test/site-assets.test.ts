@@ -41,7 +41,11 @@ void test("i moduli JS pubblicati importano solo file pubblicati e leggono solo 
   for (const file of files.filter(name => name.endsWith(".js") && !name.startsWith("vendor/"))) {
     const source = await readText(`public/${file}`);
     const directory = file.includes("/") ? file.slice(0, file.lastIndexOf("/") + 1) : "";
-    for (const match of source.matchAll(/(?:from "|import\(`)(?:\.\/([\w./-]+\.js)|\/([\w./-]+\.js))/g)) {
+    // Le virgolette sono tutte e tre: tsc emette import("./europe.js") con le doppie, mentre a
+    // mano si scrive con l'apice o con il backtick. Cercando il solo backtick il controllo
+    // leggeva i quindici import statici e nessuno dei quattro dinamici, cioè proprio le pagine
+    // caricate a richiesta, quelle che in produzione rispondono 404 se mancano dal manifest.
+    for (const match of source.matchAll(/(?:from "|import\(\s*["'`])(?:\.\/([\w./-]+\.js)|\/([\w./-]+\.js))/g)) {
       const relative = match[1];
       const absolute = match[2];
       const dependency = absolute ?? `${directory}${must(relative, "gruppo relativo dell'import")}`;

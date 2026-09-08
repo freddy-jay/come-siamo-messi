@@ -18,6 +18,7 @@
     "sync:debt": "node scripts/sync-debt.ts",
     "sync:wealth": "node scripts/sync-wealth.ts",
     "enrich": "node scripts/enrich-catalog.ts",
+    "pretest": "npm run build:site",
     "test": "node --test \"test/**/*.test.ts\"",
     "check": "npm run build:site && npm run typecheck && npm run lint && npm run format:check && npm run check:escapes && npm test",
     "sync:europe": "node scripts/sync-europe.ts",
@@ -29,11 +30,10 @@
     "lint": "eslint .",
     "format": "prettier --write \"src/**/*.ts\" \"scripts/**/*.ts\" \"test/**/*.ts\" server.ts eslint.config.js",
     "format:check": "prettier --check \"src/**/*.ts\" \"scripts/**/*.ts\" \"test/**/*.ts\" server.ts eslint.config.js",
-    "check:escapes": "node scripts/check-no-any.ts",
-    "check:transition": "npm run build:site && node scripts/check-syntax.ts && npm run format:check && npm run check:escapes && npm test"
+    "check:escapes": "node scripts/check-no-any.ts"
   },
   "engines": {
-    "node": ">=22.18"
+    "node": "24.x"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1"

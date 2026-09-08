@@ -3,6 +3,12 @@
 // tolti dalle tacche degli assi, l'articolo davanti alla percentuale letta ad alta voce.
 
 import { LANG, LOCALE_TAG, t } from "./i18n.ts";
+// L'escape dell'HTML e l'accento rimesso alle etichette BDAP stanno in src/site/text.ts,
+// foglia senza dipendenze condivisa con le pagine. Qui si ri-esportano perché le schede
+// del catalogo e delle analisi li chiedono da sempre a questo modulo.
+import { escapeHtml, escapeLabel, tidyLabel } from "../text.ts";
+
+export { escapeHtml, escapeLabel, tidyLabel };
 
 // Le opzioni degli importi: il segno "+" davanti ai valori positivi si chiede quando la
 // cifra è una variazione, non un totale.
@@ -33,63 +39,6 @@ export function normalizeSearch(value: string): string {
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLocaleLowerCase("it");
-}
-
-// Le quattro sostituzioni dell'HTML. Il carattere arriva sempre dal regex qui sotto,
-// quindi è sempre uno di questi quattro: l'ultimo ramo non si raggiunge.
-function htmlEntity(character: string): string {
-  switch (character) {
-    case "&":
-      return "&amp;";
-    case "<":
-      return "&lt;";
-    case ">":
-      return "&gt;";
-    case '"':
-      return "&quot;";
-    default:
-      return character;
-  }
-}
-
-export function escapeHtml(value: string | number | null | undefined = ""): string {
-  return String(value).replace(/[&<>"]/g, htmlEntity);
-}
-
-// BDAP pubblica le etichette senza accenti: "Competitivita'", "mobilita'", "MONDOVI'".
-// Qui rimettiamo l'accento giusto: è lo stesso testo della fonte, scritto in italiano
-// corretto. Solo a, i, o, u: in italiano il loro accento non è ambiguo, mentre per la e
-// servirebbe scegliere fra è ed é (perché, né) e non possiamo indovinarlo. Anche qui la
-// vocale arriva dal regex, quindi l'ultimo ramo non si raggiunge.
-function accentedVowel(vowel: string): string {
-  switch (vowel) {
-    case "a":
-      return "à";
-    case "i":
-      return "ì";
-    case "o":
-      return "ò";
-    case "u":
-      return "ù";
-    case "A":
-      return "À";
-    case "I":
-      return "Ì";
-    case "O":
-      return "Ò";
-    case "U":
-      return "Ù";
-    default:
-      return vowel;
-  }
-}
-
-export function tidyLabel(value: string | null | undefined = ""): string {
-  return String(value).replace(/([aiouAIOU])'(?=$|[\s,.;:)\]])/g, (_match: string, vowel: string) => accentedVowel(vowel));
-}
-
-export function escapeLabel(value: string | null | undefined = ""): string {
-  return escapeHtml(tidyLabel(value));
 }
 
 export function formatDate(value: string | null | undefined): string {

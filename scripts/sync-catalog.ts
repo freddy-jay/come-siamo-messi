@@ -18,6 +18,9 @@ import type {
   CatalogTemporal
 } from "../src/site/types.ts";
 import { ScriptError, SnapshotShapeError } from "./errors.ts";
+// Le guardie sul JSON non fidato stanno in scripts/guards.ts: una sola versione per CKAN,
+// Eurostat e i CSV, così una stretta vale per tutti gli script insieme.
+import { isRecord, isUnknownArray } from "./guards.ts";
 
 export const API_ROOT = "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action";
 export const API_DOCUMENTATION = "https://bdap-opendata.rgs.mef.gov.it/content/api";
@@ -186,14 +189,6 @@ type CkanParser<T> = (value: unknown, url: string) => T;
 // ---------------------------------------------------------------------------
 // Normalizzazione dei metadati
 // ---------------------------------------------------------------------------
-
-function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-  return typeof value === "object" && value !== null;
-}
-
-function isUnknownArray(value: unknown): value is readonly unknown[] {
-  return Array.isArray(value);
-}
 
 function isCkanDataset(value: unknown): value is CkanDataset {
   return isRecord(value) && typeof value["id"] === "string";

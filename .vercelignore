@@ -70,6 +70,7 @@
 !/public/europa.html
 !/public/europe-model.js
 !/public/europe.js
+!/public/echarts.js
 !/public/apple-touch-icon.png
 !/public/favicon.png
 !/public/i18n/en.js
@@ -87,6 +88,7 @@
 !/public/robots.txt
 !/public/sitemap.xml
 !/public/styles.css
+!/public/text.js
 !/public/theme.js
 !/public/vendor/echarts.min.js
 !/public/regioni.html

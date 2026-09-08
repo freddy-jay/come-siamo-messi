@@ -5,31 +5,10 @@ import { compareIncome, countBounds, nationalBounds, nationalComparison, compact
 import type { CountBounds } from "./income-model.ts";
 import { isIncomeSnapshot } from "./types.ts";
 import type { IncomeBand, IncomeGroup, IncomeSnapshot, Translate } from "./types.ts";
-import { MissingElementError, must, mustBe, PortalError, SnapshotError } from "./errors.ts";
-
-// Le cinque sostituzioni HTML. La regex di escape() lascia passare solo questi caratteri:
-// l'ultimo ramo non e' raggiungibile, e se lo diventasse e' meglio fermarsi che scrivere
-// «undefined» dentro la pagina.
-function escapeChar(char: string): string {
-  switch (char) {
-    case "&":
-      return "&amp;";
-    case "<":
-      return "&lt;";
-    case ">":
-      return "&gt;";
-    case '"':
-      return "&quot;";
-    case "'":
-      return "&#39;";
-    default:
-      throw new PortalError(`Carattere fuori dalla regex di escape: ${char}`);
-  }
-}
-
-function escape(text: string): string {
-  return text.replace(/[&<>"']/g, escapeChar);
-}
+import { MissingElementError, must, mustBe, SnapshotError } from "./errors.ts";
+// L'escape dell'HTML è quello condiviso di src/site/text.ts: una sola versione per tutto
+// il portale, apostrofo compreso (le etichette della fonte ne sono piene).
+import { escapeHtml } from "./text.ts";
 
 // Una riga della tabella: l'etichetta della fascia e gli indici delle classi della fonte
 // che ci finiscono dentro (una sola nella vista a 34 classi, piu' d'una in quella a 9).
@@ -155,18 +134,18 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
     tableRoot.setAttribute("aria-busy", "false");
     tableRoot.innerHTML =
       '<p class="income-load-error">' +
-      escape(
+      escapeHtml(
         t`Non siamo riusciti a caricare i dati MEF di questa pagina. Ricarica la pagina per riprovare, oppure scarica i file originali del Dipartimento delle Finanze.`
       ) +
       ' <a href="#fonti-redditi">' +
-      escape(t`Fonte e metodo ↓`) +
+      escapeHtml(t`Fonte e metodo ↓`) +
       "</a></p>";
     document.querySelector(".income-page")?.classList.add("income-unavailable");
     const lead = document.querySelector("[data-income-lead]");
     if (lead)
       lead.insertAdjacentHTML(
         "beforeend",
-        ' <span class="income-lead-fallback">' + escape(t`Cifre dell’ultimo aggiornamento pubblicato: lo snapshot non è stato caricato.`) + "</span>"
+        ' <span class="income-lead-fallback">' + escapeHtml(t`Cifre dell’ultimo aggiornamento pubblicato: lo snapshot non è stato caricato.`) + "</span>"
       );
     throw failure;
   }
@@ -267,18 +246,18 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
       const accessible = label + ": " + percentRange(bounds, group.total) + " · " + row.label + ". " + t`Apri i dettagli`;
       return (
         '<td data-label="' +
-        escape(label) +
+        escapeHtml(label) +
         '" class="' +
         (heat > 72 ? "heat-dark" : "") +
         (group.key === "all" ? " income-total-col" : "") +
         `" style="--heat:${heat}%"><button type="button" class="income-cell-button" ` +
         toggleAttributes(i) +
         ' aria-label="' +
-        escape(accessible) +
+        escapeHtml(accessible) +
         '"><span class="income-wide-value" aria-hidden="true">' +
-        escape(percentRange(bounds, group.total)) +
+        escapeHtml(percentRange(bounds, group.total)) +
         '</span><span class="income-compact-value" aria-hidden="true">' +
-        escape(withPercent(compactShare(bounds, group.total))) +
+        escapeHtml(withPercent(compactShare(bounds, group.total))) +
         "</span></button></td>"
       );
     };
@@ -298,7 +277,7 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
         " " +
         t`persone` +
         '</span><span class="income-compact-value">' +
-        escape(compactCount(group.total)) +
+        escapeHtml(compactCount(group.total)) +
         "</span></small></th>"
       );
     };
@@ -313,7 +292,7 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
           const rowBounds = must(matrix[i], "riga della matrice delle quote");
           const detailBody =
             '<div class="income-row-panel"><div class="income-row-panel-head"><h3>' +
-            escape(row.label) +
+            escapeHtml(row.label) +
             `</h3><button type="button" class="income-row-close" data-income-row="${i}" aria-label="` +
             t`Chiudi i dettagli della fascia` +
             '">×</button></div><p>' +
@@ -326,9 +305,9 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
                   "<div><dt>" +
                   cohortName(group) +
                   "</dt><dd><strong>" +
-                  escape(percentRange(bounds, group.total)) +
+                  escapeHtml(percentRange(bounds, group.total)) +
                   "</strong><span>" +
-                  escape(numberRange(bounds)) +
+                  escapeHtml(numberRange(bounds)) +
                   " " +
                   t`su` +
                   " " +
@@ -344,9 +323,9 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
             '<tr class="income-data-row"><th scope="row"><button type="button" class="income-band-button" ' +
             toggleAttributes(i) +
             ' aria-label="' +
-            escape(t`Dettagli: ${row.label}`) +
+            escapeHtml(t`Dettagli: ${row.label}`) +
             '"><span aria-hidden="true">' +
-            escape(compactBand(row)).replace("–", "–<wbr>") +
+            escapeHtml(compactBand(row)).replace("–", "–<wbr>") +
             "</span></button></th>" +
             cohorts.map((group, j) => cell(group, must(rowBounds[j], "cella della matrice delle quote"), row, i, j)).join("") +
             `</tr><tr class="income-detail-row" id="income-row-detail-${i}" hidden><td colspan="7">` +
@@ -416,15 +395,15 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
     // Il numero grande apre la frase, senza articolo: "il 69%" ma "l'81%" non si può decidere a priori.
     const who = group ? t`dei contribuenti di ${label} dichiara meno di te` : t`dei contribuenti italiani dichiara meno di te`;
     resultRoot.innerHTML = `<article class="income-result-card">
-      <p class="eyebrow">${escape(money(value))} · ${escape(label)}</p>
-      <h3><strong>${escape(percentRange(comparison.below, comparison.total))}</strong><span>${escape(who)}</span></h3>
-      <p>${escape(t`Nei dati MEF sei nella classe «${band.label}» (euro). Il confronto comprende ${integer.format(comparison.total)} contribuenti.`)}</p>
+      <p class="eyebrow">${escapeHtml(money(value))} · ${escapeHtml(label)}</p>
+      <h3><strong>${escapeHtml(percentRange(comparison.below, comparison.total))}</strong><span>${escapeHtml(who)}</span></h3>
+      <p>${escapeHtml(t`Nei dati MEF sei nella classe «${band.label}» (euro). Il confronto comprende ${integer.format(comparison.total)} contribuenti.`)}</p>
       <div class="income-rank" aria-hidden="true"><span class="income-rank-half"></span><span class="income-rank-band" style="left:clamp(0%, ${low}%, calc(100% - 8px));width:${high - low}%"></span></div>
-      <div class="income-rank-axis" aria-hidden="true"><span>${escape(t`0% dichiara meno`)}</span><span class="income-rank-mid">${escape(t`metà`)}</span><span>${escape(t`100% dichiara meno`)}</span></div>
-      <p class="income-rank-source">${escape(t`Posizione sulla barra: calcolo del portale sui dati MEF, anno d’imposta ${data.taxYear}.`)}</p>
-      <p>${escape(t`La fascia evidenziata è l’intervallo possibile: dentro la tua classe non sappiamo chi sta sopra e chi sotto, e le celle non pubblicate dalla fonte lo allargano.`)}</p>
-      <div class="income-result-metrics"><div><strong>${escape(percentRange(comparison.above, comparison.total))}</strong><span>${escape(t`dichiara più di te`)}</span></div><div><strong>${escape(numberRange(comparison.sameBand))}</strong><span>${escape(t`contribuenti nella tua stessa classe`)}</span></div></div>
-      </article>${group ? `<p class="income-national"><strong>${escape(t`E rispetto a tutta Italia?`)}</strong> <strong>${escape(percentRange(national.below, national.total))}</strong> ${escape(t`dei ${integer.format(data.total)} contribuenti di tutte le età dichiara meno di te.`)}</p>` : ""}`;
+      <div class="income-rank-axis" aria-hidden="true"><span>${escapeHtml(t`0% dichiara meno`)}</span><span class="income-rank-mid">${escapeHtml(t`metà`)}</span><span>${escapeHtml(t`100% dichiara meno`)}</span></div>
+      <p class="income-rank-source">${escapeHtml(t`Posizione sulla barra: calcolo del portale sui dati MEF, anno d’imposta ${data.taxYear}.`)}</p>
+      <p>${escapeHtml(t`La fascia evidenziata è l’intervallo possibile: dentro la tua classe non sappiamo chi sta sopra e chi sotto, e le celle non pubblicate dalla fonte lo allargano.`)}</p>
+      <div class="income-result-metrics"><div><strong>${escapeHtml(percentRange(comparison.above, comparison.total))}</strong><span>${escapeHtml(t`dichiara più di te`)}</span></div><div><strong>${escapeHtml(numberRange(comparison.sameBand))}</strong><span>${escapeHtml(t`contribuenti nella tua stessa classe`)}</span></div></div>
+      </article>${group ? `<p class="income-national"><strong>${escapeHtml(t`E rispetto a tutta Italia?`)}</strong> <strong>${escapeHtml(percentRange(national.below, national.total))}</strong> ${escapeHtml(t`dei ${integer.format(data.total)} contribuenti di tutte le età dichiara meno di te.`)}</p>` : ""}`;
   }
 
   renderLead();

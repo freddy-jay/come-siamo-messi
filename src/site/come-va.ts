@@ -14,99 +14,45 @@ import { AGGREGATES, assignCountryColors } from "./europe-model.ts";
 import { must, mustBe } from "./errors.ts";
 import type { ComeVaSnapshot, Government, Translate } from "./types.ts";
 import type { Theme } from "./theme.ts";
+import { echartsLibrary } from "./echarts.ts";
+import { escapeHtml } from "./text.ts";
+import type {
+  EChartsAxis,
+  EChartsGraphicText,
+  EChartsGrid,
+  EChartsInstance,
+  EChartsMarkArea,
+  EChartsMarkLine,
+  EChartsMarkLineItem,
+  EChartsSeries,
+  EChartsTitle
+} from "./echarts.ts";
 const { THEME } = typeof document === "undefined" ? { THEME: null } : await import("./theme.ts");
 
 // ---------------------------------------------------------------------------
-// Le forme che questo file passa a ECharts. La libreria e' vendorizzata e arriva su window
-// senza tipi: qui si dichiara solo quello che queste tre pagine usano davvero. Sono piu'
-// larghe di quelle di app/charts.ts (piu' pannelli, titoli, testi liberi, markLine su un
-// valore dell'asse verticale) e restano locali perche' importare app/charts.ts tirerebbe
-// dentro theme.ts, che in Node non puo' essere caricato.
+// Le forme della libreria dei grafici stanno tutte in echarts.ts, una volta sola per tutto
+// il sito. Quel modulo non importa nulla e tocca window solo dentro echartsLibrary(), quindi
+// si carica anche qui, dove il file arriva pure in Node (i test prendono da questo file le
+// funzioni pure sui governi). Restano qui sotto soltanto le forme che portano dati di questa
+// pagina: il tipo condiviso le accetta, ma non può dichiararle obbligatorie per tutti.
 // ---------------------------------------------------------------------------
 
-interface EChartsLineStyle {
-  readonly color?: string | undefined;
-  readonly width?: number | undefined;
-  readonly type?: string | undefined;
-}
-
-interface EChartsTextStyle {
-  readonly color?: string | undefined;
-  readonly fontSize?: number | undefined;
-  readonly fontWeight?: number | undefined;
-  readonly fontFamily?: string | undefined;
-}
-
-interface AxisLabel {
-  readonly color?: string | undefined;
-  readonly fontSize?: number | undefined;
-  readonly formatter?: ((value: number) => string) | undefined;
-  readonly hideOverlap?: boolean | undefined;
-}
-
-interface TimeAxis {
-  readonly type: string;
-  readonly splitNumber?: number | undefined;
-  readonly gridIndex?: number | undefined;
-  readonly min?: number | undefined;
-  readonly max?: number | undefined;
-  readonly axisLine: { readonly lineStyle: EChartsLineStyle };
-  readonly axisTick: { readonly show: boolean };
-  readonly axisLabel: AxisLabel;
-  readonly splitLine: { readonly show: boolean };
-}
-
-interface ValueAxis {
-  readonly type: string;
-  readonly scale: boolean;
-  readonly boundaryGap: readonly string[];
-  readonly gridIndex?: number | undefined;
-  readonly splitNumber?: number | undefined;
-  readonly axisLabel: AxisLabel;
-  readonly splitLine: { readonly lineStyle: EChartsLineStyle };
-}
-
-interface EChartsGrid {
-  readonly left?: number | string | undefined;
-  readonly right?: number | string | undefined;
-  readonly top?: number | string | undefined;
-  readonly bottom?: number | string | undefined;
-  readonly height?: string | undefined;
-  readonly containLabel?: boolean | undefined;
-}
-
-interface EChartsTitle {
-  readonly text: string;
-  readonly left: number;
-  readonly top: string;
-  readonly textStyle: EChartsTextStyle;
-}
-
 // Il parametro che ECharts passa al formatter del tooltip ad "axis": un elemento per serie,
-// tutti sullo stesso punto dell'asse dei tempi (un timestamp).
+// tutti sullo stesso punto dell'asse dei tempi (un timestamp, non una categoria).
 interface AxisTooltipParam {
   readonly axisValue: number;
 }
 
-interface EChartsTooltip {
-  readonly trigger: string;
-  readonly triggerOn: string;
-  readonly axisPointer: { readonly type: string; readonly lineStyle: EChartsLineStyle };
-  readonly backgroundColor: string;
-  readonly borderWidth: number;
-  readonly textStyle: EChartsTextStyle;
-  readonly confine: boolean;
-  readonly formatter?: ((params: readonly AxisTooltipParam[]) => string) | undefined;
-}
-
 // L'etichetta scritta dentro una fascia: show cambia a ogni ridisegno, quando si scopre se il
-// nome ci sta disteso, quindi non e' in sola lettura.
+// nome ci sta disteso, quindi non è in sola lettura.
 interface BandLabel {
   show: boolean;
   readonly fontWeight: number;
   readonly color: string;
 }
 
+// L'inizio di una fascia porta il nome del governo, che relabel() rilegge per misurarlo: nel
+// tipo condiviso il nome è facoltativo, qui c'è sempre.
 interface BandStart {
   readonly name: string;
   readonly xAxis: number;
@@ -118,148 +64,8 @@ interface BandEnd {
   readonly xAxis: number;
 }
 
-// Una fascia e' la coppia inizio/fine che ECharts si aspetta in markArea.data.
+// Una fascia è la coppia inizio/fine che ECharts si aspetta in markArea.data.
 type Band = readonly [BandStart, BandEnd];
-
-interface MarkAreaLabel {
-  readonly show: boolean;
-  readonly position?: string | undefined;
-  readonly fontSize?: number | undefined;
-  readonly fontFamily?: string | undefined;
-  readonly distance?: number | undefined;
-  readonly overflow?: string | undefined;
-  readonly textBorderColor?: string | undefined;
-  readonly textBorderWidth?: number | undefined;
-}
-
-interface EChartsMarkArea {
-  readonly silent?: boolean | undefined;
-  readonly label?: MarkAreaLabel | undefined;
-  readonly data: readonly Band[];
-}
-
-// Una linea verticale (il confine fra due governi) o orizzontale (lo zero, l'indice 2015 = 100).
-interface MarkLineAtX {
-  readonly xAxis: number;
-}
-
-interface MarkLineAtY {
-  readonly yAxis: number;
-  readonly lineStyle: EChartsLineStyle;
-  readonly label?:
-    | {
-        readonly show: boolean;
-        readonly position: string;
-        readonly distance: number;
-        readonly formatter: string;
-        readonly color: string;
-        readonly fontSize: number;
-        readonly fontWeight: number;
-      }
-    | undefined;
-}
-
-type MarkLineItem = MarkLineAtX | MarkLineAtY;
-
-interface EChartsMarkLine {
-  readonly silent: boolean;
-  readonly symbol: string;
-  readonly label: { readonly show: boolean };
-  readonly lineStyle: EChartsLineStyle;
-  readonly data: readonly MarkLineItem[];
-}
-
-// Un punto di una serie: [istante, valore]. Il valore manca dove Eurostat non pubblica.
-type SeriesPoint = readonly (number | null | undefined)[];
-
-// L'id e' sempre presente: relabel() ritrova la serie che porta le fasce chiamandola per nome.
-interface LineSeries {
-  id: string;
-  name?: string | undefined;
-  type?: string | undefined;
-  xAxisIndex?: number | undefined;
-  yAxisIndex?: number | undefined;
-  z?: number | undefined;
-  silent?: boolean | undefined;
-  showSymbol?: boolean | undefined;
-  symbol?: string | undefined;
-  symbolSize?: number | undefined;
-  connectNulls?: boolean | undefined;
-  emphasis?: { readonly disabled: boolean } | undefined;
-  data?: readonly SeriesPoint[] | undefined;
-  lineStyle?: EChartsLineStyle | undefined;
-  itemStyle?: { readonly color: string } | undefined;
-  markArea?: EChartsMarkArea | undefined;
-  markLine?: EChartsMarkLine | undefined;
-}
-
-// Il nome di un governo scritto in verticale sopra la sua fascia, quando distesa non ci sta.
-interface GraphicText {
-  readonly type: string;
-  readonly z: number;
-  readonly silent: boolean;
-  readonly x: number;
-  readonly y: number;
-  readonly rotation: number;
-  readonly style: {
-    readonly text: string;
-    readonly fill: string;
-    readonly align: string;
-    readonly verticalAlign: string;
-    readonly font: string;
-    readonly stroke: string;
-    readonly lineWidth: number;
-  };
-}
-
-interface EChartsOption {
-  readonly animation?: boolean | undefined;
-  readonly grid?: EChartsGrid | readonly EChartsGrid[] | undefined;
-  readonly title?: readonly EChartsTitle[] | undefined;
-  readonly tooltip?: EChartsTooltip | undefined;
-  readonly axisPointer?: { readonly link: readonly { readonly xAxisIndex: string }[] } | undefined;
-  readonly xAxis?: TimeAxis | readonly TimeAxis[] | undefined;
-  readonly yAxis?: ValueAxis | readonly ValueAxis[] | undefined;
-  readonly series?: readonly LineSeries[] | undefined;
-  readonly graphic?: readonly GraphicText[] | undefined;
-}
-
-interface ZRenderMouseEvent {
-  readonly offsetX: number;
-  readonly offsetY: number;
-}
-
-interface ZRender {
-  on(eventName: "click", handler: (event: ZRenderMouseEvent) => void): void;
-}
-
-interface ComeVaChart {
-  setOption(option: EChartsOption): void;
-  clear(): void;
-  resize(): void;
-  getHeight(): number;
-  getZr(): ZRender;
-  containPixel(finder: { readonly gridIndex: number }, value: readonly [number, number]): boolean;
-  convertToPixel(finder: { readonly xAxisIndex: number }, value: number): number;
-  convertFromPixel(finder: { readonly xAxisIndex: number }, value: number): number;
-}
-
-interface ComeVaEChartsLike {
-  init(container: HTMLElement, theme: null, options: { readonly renderer: string }): ComeVaChart;
-}
-
-// La libreria e' un file statico caricato con un <script> classico: se non e' arrivata i
-// grafici non si disegnano e il resto della pagina resta leggibile.
-function isEChartsLike(value: unknown): value is ComeVaEChartsLike {
-  if (typeof value !== "object" || value === null) return false;
-  if (!("init" in value)) return false;
-  return typeof value.init === "function";
-}
-
-function echartsLibrary(): ComeVaEChartsLike | null {
-  const library: unknown = window.echarts;
-  return isEChartsLike(library) ? library : null;
-}
 
 // ---------------------------------------------------------------------------
 // Le forme di questa pagina
@@ -325,7 +131,7 @@ interface BandName {
 
 // Un grafico montato sulla pagina, con la funzione che lo ridisegna dopo un ridimensionamento.
 interface MountedChart {
-  readonly chart: ComeVaChart;
+  readonly chart: EChartsInstance;
   readonly render: () => void;
 }
 
@@ -394,26 +200,6 @@ interface GeoTaxChange {
 
 // ---------------------------------------------------------------------------
 
-// Il carattere da sostituire arriva sempre dall'espressione regolare qui sotto, quindi
-// l'ultimo ramo non si raggiunge: restituisce il carattere com'era, non undefined.
-function escapeChar(char: string): string {
-  switch (char) {
-    case "&":
-      return "&amp;";
-    case "<":
-      return "&lt;";
-    case ">":
-      return "&gt;";
-    case '"':
-      return "&quot;";
-    case "'":
-      return "&#39;";
-    default:
-      return char;
-  }
-}
-
-const escape = (value: string | null | undefined): string => (value ?? "").replace(/[&<>"']/g, escapeChar);
 // Le tinte brevi del grafico, prese da THEME. Si costruiscono dentro mountComeVa e non qui,
 // perche' THEME e' nullo in Node, dove il file viene importato solo per le funzioni pure.
 // pointer e' il grigio del cursore verticale del tooltip: prima era il rosso dei disoccupati su
@@ -538,7 +324,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       snapshot.source.datasets.find(item => item.id === id),
       `dataset ${id} nello snapshot`
     );
-    return `<a href="${escape(dataset.apiUrl)}" target="_blank" rel="noreferrer">${escape(dataset.code)}</a>: ${t`aggiornato il ${new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(new Date(dataset.updated))}`}`;
+    return `<a href="${escapeHtml(dataset.apiUrl)}" target="_blank" rel="noreferrer">${escapeHtml(dataset.code)}</a>: ${t`aggiornato il ${new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(new Date(dataset.updated))}`}`;
   };
   const dot = (color: string): string =>
     `<i style="display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:50%;background:${color};vertical-align:middle"></i>`;
@@ -563,7 +349,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
         ]
       ];
     });
-  const boundaryLines = (xmin: number, xmax: number): MarkLineAtX[] =>
+  const boundaryLines = (xmin: number, xmax: number): EChartsMarkLineItem[] =>
     governments.filter(government => date(government.start) > xmin && date(government.start) < xmax).map(government => ({ xAxis: date(government.start) }));
   const markLine = (xmin: number, xmax: number): EChartsMarkLine => ({
     silent: true,
@@ -588,7 +374,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
   });
   // L'altezza dell'area di disegno: ECharts non la espone, si trova chiedendo quali punti
   // verticali di quella colonna cadono dentro la griglia.
-  const plotBand = (chart: ComeVaChart, gridIndex: number, x: number): PlotBand | null => {
+  const plotBand = (chart: EChartsInstance, gridIndex: number, x: number): PlotBand | null => {
     let top: number | null = null,
       bottom: number | null = null;
     for (let y = 0; y <= chart.getHeight(); y += 2) {
@@ -604,7 +390,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
   // In verticale non si usa l'etichetta della fascia ma un elemento di testo a se': dentro la
   // fascia ECharts taglia il nome alla larghezza della fascia stessa ("Draghi" diventava "Drag").
   // Sotto i quindici pixel di fascia non ci sta nemmeno cosi' e parla solo il tooltip.
-  const relabel = (chart: ComeVaChart, carrierId: string, xAxisIndex: number, xmin: number, xmax: number, highlight: string, withLabels: boolean): void => {
+  const relabel = (chart: EChartsInstance, carrierId: string, xAxisIndex: number, xmin: number, xmax: number, highlight: string, withLabels: boolean): void => {
     const names: BandName[] = [];
     const data = bandData(xmin, xmax, highlight).map(([a, b]): Band => {
       const left = chart.convertToPixel({ xAxisIndex }, a.xAxis),
@@ -626,7 +412,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       series: [{ id: carrierId, markArea: { data } }],
       ...(withLabels
         ? {
-            graphic: names.map((item): GraphicText => ({
+            graphic: names.map((item): EChartsGraphicText => ({
               type: "text",
               z: 10,
               silent: true,
@@ -652,15 +438,15 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
   // splitNumber: su schermo largo si chiedono piu' tacche sull'asse degli anni, altrimenti
   // ECharts ne mette sei su trent'anni e il lettore deve contare a occhio.
   const axes = ({ topGap = "30%", splitNumber = null }: { topGap?: string; splitNumber?: number | null } = {}): {
-    xAxis: TimeAxis;
-    yAxis: ValueAxis;
+    xAxis: EChartsAxis;
+    yAxis: EChartsAxis;
   } => ({
     xAxis: {
       type: "time",
       ...(splitNumber ? { splitNumber } : {}),
       axisLine: { lineStyle: { color: C.axisLine } },
       axisTick: { show: false },
-      axisLabel: { color: C.axis, fontSize: 11, formatter: value => String(new Date(value).getUTCFullYear()), hideOverlap: true },
+      axisLabel: { color: C.axis, fontSize: 11, formatter: (value: number): string => String(new Date(value).getUTCFullYear()), hideOverlap: true },
       splitLine: { show: false }
     },
     yAxis: { type: "value", scale: true, boundaryGap: ["4%", topGap], axisLabel: { color: C.axis, fontSize: 11 }, splitLine: { lineStyle: { color: C.grid } } }
@@ -677,7 +463,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
   // Con piu' pannelli il pixel toccato va convertito con l'asse del pannello che lo contiene:
   // i tre riquadri non hanno lo stesso margine sinistro e convertire sempre con il primo
   // sposta il confine di qualche pixel, accendendo il governo accanto a quello toccato.
-  const bindTap = (chart: ComeVaChart, onGovernment: (id: string) => void, grids: () => number = () => 1): void => {
+  const bindTap = (chart: EChartsInstance, onGovernment: (id: string) => void, grids: () => number = () => 1): void => {
     chart.getZr().on("click", event => {
       let index = 0;
       for (let i = 0; i < grids(); i += 1)
@@ -695,11 +481,11 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       .filter(government => governmentSpan(governments, periods, government))
       .map(
         government =>
-          `<option value="${government.id}">${escape(government.name)} (${government.start.slice(0, 4)}${government.end ? `–${government.end.slice(0, 4)}` : ` – ${t`oggi`}`})</option>`
+          `<option value="${government.id}">${escapeHtml(government.name)} (${government.start.slice(0, 4)}${government.end ? `–${government.end.slice(0, 4)}` : ` – ${t`oggi`}`})</option>`
       )
       .join("");
   const charts: MountedChart[] = [];
-  const initChart = (node: HTMLElement): ComeVaChart | null => echartsLibrary()?.init(node, null, { renderer: "svg" }) ?? null;
+  const initChart = (node: HTMLElement): EChartsInstance | null => echartsLibrary()?.init(node, null, { renderer: "svg" }) ?? null;
 
   const shared = {
     // Niente freccia bidirezionale: nel resto del sito annuncia il trascinamento per confrontare
@@ -713,7 +499,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
         .map(datasetLink)
         .join(
           " · "
-        )} · ${t`Governi:`} <a href="${escape(must(snapshot.source.governments[0], "fonte della cronologia dei governi"))}" target="_blank" rel="noreferrer">${t`cronologia ufficiale`} ↗</a></p>
+        )} · ${t`Governi:`} <a href="${escapeHtml(must(snapshot.source.governments[0], "fonte della cronologia dei governi"))}" target="_blank" rel="noreferrer">${t`cronologia ufficiale`} ↗</a></p>
     </details>`
   };
 
@@ -803,7 +589,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
         // normale sopra la serie. Il margine sinistro e' fisso e uguale per i tre riquadri,
         // perche' containLabel lo adattava alla larghezza dell'etichetta ("4 mln" e' piu' corta
         // di "25 mln") e disallineava di cinque pixel le fasce di uno stesso anno.
-        const ax = (i: number): { xAxis: TimeAxis; yAxis: ValueAxis } => axes({ topGap: i === 0 ? "30%" : "10%" });
+        const ax = (i: number): { xAxis: EChartsAxis; yAxis: EChartsAxis } => axes({ topGap: i === 0 ? "30%" : "10%" });
         chart.setOption({
           animation: false,
           grid: MEASURES.map((_, i): EChartsGrid => ({ left: 54, right: 16, top: `${6 + i * 32}%`, height: "19%", containLabel: false })),
@@ -815,14 +601,14 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
           })),
           tooltip: { ...tooltipBase, formatter: tooltip },
           axisPointer: { link: [{ xAxisIndex: "all" }] },
-          xAxis: MEASURES.map((_, i): TimeAxis => ({ ...ax(i).xAxis, gridIndex: i, min: xmin, max: xmax })),
-          yAxis: MEASURES.map((_, i): ValueAxis => ({
+          xAxis: MEASURES.map((_, i): EChartsAxis => ({ ...ax(i).xAxis, gridIndex: i, min: xmin, max: xmax })),
+          yAxis: MEASURES.map((_, i): EChartsAxis => ({
             ...ax(i).yAxis,
             gridIndex: i,
             splitNumber: 3,
             axisLabel: { ...ax(i).yAxis.axisLabel, formatter: axisPeople }
           })),
-          series: MEASURES.map(([key, name, color], i): LineSeries => ({
+          series: MEASURES.map(([key, name, color], i): EChartsSeries => ({
             id: `level-${key}`,
             name,
             type: "line",
@@ -842,7 +628,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
         note.textContent = t`Tre scale diverse: ogni pannello si adatta ai propri numeri, così si vede il movimento e non il totale. Per lo stesso motivo le pendenze non si confrontano da un pannello all’altro.`;
       } else {
         const ax = axes();
-        const series: LineSeries[] = [];
+        const series: EChartsSeries[] = [];
         for (const government of governments) {
           const span = governmentSpan(governments, periods, government);
           if (!span) continue;
@@ -863,9 +649,18 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
               itemStyle: { color }
             });
         }
+        // Fasce dei governi e linee di confine stanno su una serie sola, la prima: qui la si
+        // riscrive con addosso i due segni, invece di modificarla dopo averla messa in elenco.
         const carrier = must(series[0], "prima serie della vista per governo");
-        carrier.markArea = markArea(xmin, xmax, highlight);
-        carrier.markLine = { ...markLine(xmin, xmax), data: [...boundaryLines(xmin, xmax), { yAxis: 0, lineStyle: { color: theme.zeroLine } }] };
+        const carrierId = must(carrier.id, "id della prima serie della vista per governo");
+        const withBands: readonly EChartsSeries[] = [
+          {
+            ...carrier,
+            markArea: markArea(xmin, xmax, highlight),
+            markLine: { ...markLine(xmin, xmax), data: [...boundaryLines(xmin, xmax), { yAxis: 0, lineStyle: { color: theme.zeroLine } }] }
+          },
+          ...series.slice(1)
+        ];
         chart.setOption({
           animation: false,
           grid: { left: 8, right: 16, top: 30, bottom: 6, containLabel: true },
@@ -874,11 +669,11 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
           yAxis: {
             ...ax.yAxis,
             scale: false,
-            axisLabel: { ...ax.yAxis.axisLabel, formatter: value => (value === 0 ? "0" : `${sign(value)}${axisPeople(Math.abs(value))}`) }
+            axisLabel: { ...ax.yAxis.axisLabel, formatter: (value: number): string => (value === 0 ? "0" : `${sign(value)}${axisPeople(Math.abs(value))}`) }
           },
-          series
+          series: withBands
         });
-        relabel(chart, carrier.id, 0, xmin, xmax, highlight, true);
+        relabel(chart, carrierId, 0, xmin, xmax, highlight, true);
         // Il colore qui e' identita' (verde occupati, rosso disoccupati, blu inattivi), non
         // giudizio: sull'asse con lo zero al centro la direzione dice gia' "piu'" o "meno",
         // e per disoccupati e inattivi scendere vuol dire meno persone in quella condizione.
@@ -950,7 +745,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
             const delta = must(L[key][index], `${key} al trimestre ${index}`) - must(L[key][rowSpan.base], `${key} al punto zero`);
             return delta === 0 ? "0" : `${sign(delta)}${whole.format(Math.abs(delta))}`;
           });
-          return `<tr class="${rowGovernment?.id === highlight ? "is-highlight" : ""}"><th scope="row">${periodLabel(period)}</th><td>${escape(rowGovernment?.name ?? "–")}</td>${cells.map(cell => `<td>${cell}</td>`).join("")}</tr>`;
+          return `<tr class="${rowGovernment?.id === highlight ? "is-highlight" : ""}"><th scope="row">${periodLabel(period)}</th><td>${escapeHtml(rowGovernment?.name ?? "–")}</td>${cells.map(cell => `<td>${cell}</td>`).join("")}</tr>`;
         })
         .join("");
       // L'unita' sta nelle intestazioni e non solo nella didascalia: dopo dieci righe di
@@ -1034,8 +829,8 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       <div class="analysis-card-value come-va-values values-2" data-values role="status" aria-live="polite"></div>
       <div class="europe-history-legend" data-legend></div>
       ${shared.hint}
-      <div class="analysis-echart come-va-chart" data-chart role="img" aria-label="${escape(title)}"></div>
-      <details class="europe-country-picker"><summary>${t`Aggiungi o rimuovi paesi`}</summary><p class="come-va-note" data-picker-note hidden></p><fieldset data-picker><legend class="visually-hidden">${t`Paesi nella serie storica`}</legend>${[...AGGREGATES, ...countries].map(geo => `<label><input type="checkbox" data-geo="${geo}" ${geos.includes(geo) ? "checked" : ""}>${escape(geoLabel(geo))}</label>`).join("")}</fieldset></details>
+      <div class="analysis-echart come-va-chart" data-chart role="img" aria-label="${escapeHtml(title)}"></div>
+      <details class="europe-country-picker"><summary>${t`Aggiungi o rimuovi paesi`}</summary><p class="come-va-note" data-picker-note hidden></p><fieldset data-picker><legend class="visually-hidden">${t`Paesi nella serie storica`}</legend>${[...AGGREGATES, ...countries].map(geo => `<label><input type="checkbox" data-geo="${geo}" ${geos.includes(geo) ? "checked" : ""}>${escapeHtml(geoLabel(geo))}</label>`).join("")}</fieldset></details>
       <details class="europe-history-details"><summary>${annual ? t`Leggi tutti i valori (${periods.length} anni, dal ${must(periods[0], "primo periodo").year})` : t`Leggi tutti i valori (${periods.length} trimestri, dal ${must(periods[0], "primo periodo").year})`}</summary><div class="europe-table-scroll" data-table></div></details>
       <p class="analysis-boundary">${boundary}</p>
       ${shared.method(datasets, methodNote)}
@@ -1060,7 +855,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
         .map((geo): readonly [string, number | null | undefined] => [geo, seriesOf(geo)[index]])
         .sort((a, b) => (b[1] ?? -Infinity) - (a[1] ?? -Infinity));
       for (const [geo, value] of rows)
-        html += `<br>${dot(colorOf(geo))}${geo === "IT" ? `<b>${escape(geoLabel(geo))}</b>` : escape(geoLabel(geo))}: ${value == null ? t`n.d.` : format(value)}`;
+        html += `<br>${dot(colorOf(geo))}${geo === "IT" ? `<b>${escapeHtml(geoLabel(geo))}</b>` : escapeHtml(geoLabel(geo))}: ${value == null ? t`n.d.` : format(value)}`;
       return html;
     };
     const render = (): void => {
@@ -1069,7 +864,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
         geos
           .map(geo => {
             const on = !hidden.has(geo);
-            return `<button type="button" data-toggle-geo="${geo}" aria-pressed="${on}" aria-label="${escape(on ? t`Nascondi ${geoLabel(geo)} dal grafico` : t`Mostra ${geoLabel(geo)} nel grafico`)}" style="--chip:${colorOf(geo)}"><i aria-hidden="true"></i>${escape(geoLabel(geo))}</button>`;
+            return `<button type="button" data-toggle-geo="${geo}" aria-pressed="${on}" aria-label="${escapeHtml(on ? t`Nascondi ${geoLabel(geo)} dal grafico` : t`Mostra ${geoLabel(geo)} nel grafico`)}" style="--chip:${colorOf(geo)}"><i aria-hidden="true"></i>${escapeHtml(geoLabel(geo))}</button>`;
           })
           .join("") || `<p class="come-va-note">${t`Aggiungi un paese per vedere la serie storica.`}</p>`;
       const picked = geos.filter(geo => geo !== "IT" && !AGGREGATES.includes(geo)).length;
@@ -1123,7 +918,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
                   }
                 : marks
             },
-            ...visible().map((geo): LineSeries => ({
+            ...visible().map((geo): EChartsSeries => ({
               id: geo,
               name: geoLabel(geo),
               type: "line",
@@ -1176,10 +971,10 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
               return `<td class="${geo === "IT" ? "is-italy" : ""}">${value == null ? t`n.d.` : format(value)}</td>`;
             })
             .join("");
-          return `<tr class="${rowGovernment?.id === highlight ? "is-highlight" : ""}"><th scope="row">${periodLabel(period)}</th><td>${escape(rowGovernment?.name ?? "–")}</td>${cells}</tr>`;
+          return `<tr class="${rowGovernment?.id === highlight ? "is-highlight" : ""}"><th scope="row">${periodLabel(period)}</th><td>${escapeHtml(rowGovernment?.name ?? "–")}</td>${cells}</tr>`;
         })
         .join("");
-      table.innerHTML = `<table class="europe-table"><caption>${tableCaption} ${t`Il governo di ogni periodo è un’attribuzione del portale.`}</caption><thead><tr><th scope="col">${annual ? t`Anno` : t`Trimestre`}</th><th scope="col">${t`Governo`}</th>${geos.map(geo => `<th scope="col" class="${geo === "IT" ? "is-italy" : ""}">${escape(geoLabel(geo))}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>`;
+      table.innerHTML = `<table class="europe-table"><caption>${tableCaption} ${t`Il governo di ogni periodo è un’attribuzione del portale.`}</caption><thead><tr><th scope="col">${annual ? t`Anno` : t`Trimestre`}</th><th scope="col">${t`Governo`}</th>${geos.map(geo => `<th scope="col" class="${geo === "IT" ? "is-italy" : ""}">${escapeHtml(geoLabel(geo))}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>`;
     };
     const setGovernment = (id: string): void => {
       highlight = id;
@@ -1272,7 +1067,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
           html: items
             .map(({ geo, item }) => {
               const notes = [same ? "" : range(item.end), shown(geo) ? "" : t`linea spenta nel grafico`].filter(Boolean);
-              return `<div><span>${escape(geoLabel(geo))}</span><b>${percentDelta(item.value)}</b><small>${notes.join(" · ")}</small></div>`;
+              return `<div><span>${escapeHtml(geoLabel(geo))}</span><b>${percentDelta(item.value)}</b><small>${notes.join(" · ")}</small></div>`;
             })
             .join("")
         };
@@ -1331,7 +1126,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
                 t`da ${percent(item.from)} nel ${must(periods[span.base], "punto zero").year} a ${percent(item.to)} nel ${must(periods[item.end], "ultimo anno").year}`,
                 shown(geo) ? "" : t`linea spenta nel grafico`
               ].filter(Boolean);
-              return `<div><span>${escape(geoLabel(geo))}</span><b>${move}</b><small>${notes.join(" · ")}</small></div>`;
+              return `<div><span>${escapeHtml(geoLabel(geo))}</span><b>${move}</b><small>${notes.join(" · ")}</small></div>`;
             })
             .join("")
         };

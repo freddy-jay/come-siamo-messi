@@ -1,12 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile, readdir } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { must } from "../src/site/errors.ts";
+import { emittedPath, siteModules } from "../scripts/site-modules.ts";
 
-// Il blocco :root di public/styles.css e' la sola fonte dei colori del sito; public/theme.js li
-// legge da li' una volta sola e li passa ai grafici. Questi controlli tengono la regola: un
+// Il blocco :root di public/styles.css è la sola fonte dei colori del sito; public/theme.js li
+// legge da lì una volta sola e li passa ai grafici. Questi controlli tengono la regola: un
 // esadecimale scritto a mano in un modulo, o una tinta ripetuta nel CSS, tornano a essere due
-// posti da cambiare e prima o poi scivolano l'uno dall'altro (era gia' successo con due grigi
+// posti da cambiare e prima o poi scivolano l'uno dall'altro (era già successo con due grigi
 // a un punto per canale di distanza).
 const root = new URL("../", import.meta.url);
 const readText = (path: string): Promise<string> => readFile(new URL(path, root), "utf8");
@@ -25,9 +26,17 @@ const rootBlock = (css: string): string => {
   return css.slice(start, css.indexOf("}", start) + 1);
 };
 
+// L'elenco dei moduli esce da siteModules(), che cammina src/site/ per intero: una readdir
+// sulla sola public/ vedeva i file in cima e saltava in silenzio i sedici sotto public/app/,
+// cioè charts.js e home.js, proprio quelli dove un colore scritto a mano può finire.
 void test("nessun modulo JavaScript pubblicato scrive un colore: solo theme.js li conosce", async () => {
-  const modules = (await readdir(new URL("public/", root))).filter(name => name.endsWith(".js") && name !== "theme.js");
-  assert.ok(modules.length > 3, "l'elenco dei moduli non dovrebbe essere vuoto");
+  const modules = siteModules()
+    .map(emittedPath)
+    .filter(name => name !== "theme.js");
+  assert.ok(
+    modules.length >= 25,
+    `i moduli controllati sono ${modules.length}: se sono meno di venticinque l'elenco ha smesso di scendere nelle sottocartelle di src/site/`
+  );
   for (const name of modules) {
     const source = await readText(`public/${name}`);
     const hex = source.match(HEX) ?? [];

@@ -17,6 +17,8 @@ import type {
   StateAccountRow
 } from "../types.ts";
 import { renderEchartsTimeLine, type TimeLinePoint } from "./charts.ts";
+import { echartsLibrary } from "../echarts.ts";
+import type { EChartsGraphicText, EChartsInstance, EChartsItemStyle, EChartsLabel } from "../echarts.ts";
 import {
   axisNumberFormatter,
   changePercent,
@@ -376,42 +378,17 @@ function renderAccountLedger(
 // Il diagramma di flusso, disegnato da ECharts
 // ---------------------------------------------------------------------------
 
-// ECharts e' un file statico caricato con un <script> classico e il sankey usa opzioni che il
-// tipo condiviso di charts.ts non copre (nodi, flussi, testi liberi in alto). Le forme stanno
-// qui, accanto all'unico grafico che le usa, e sono solo quelle che il portale passa davvero.
+// Le forme di ECharts stanno in src/site/echarts.ts, una volta sola per tutto il sito. Qui
+// restano soltanto quelle che portano dati del portale: _meta è il dato vero appeso al nodo
+// o al flusso (etichette e tooltip mostrano quello, non il valore usato dal layout).
 interface SankeyLabelParams {
   readonly data: { readonly _meta: SankeyMeta };
 }
 
-interface SankeyRichValue {
-  readonly value: { readonly color: string; readonly fontSize: number; readonly fontWeight: number };
-}
-
-interface SankeyLabelOptions {
-  readonly position: string;
-  readonly color: string;
-  readonly fontSize: number;
-  readonly fontWeight: number;
-  readonly lineHeight: number;
-  readonly width?: number | undefined;
-  readonly overflow?: string | undefined;
-  readonly backgroundColor?: string | undefined;
-  readonly padding?: readonly number[] | undefined;
-  readonly borderRadius?: number | undefined;
-  readonly formatter: (params: SankeyLabelParams) => string;
-  readonly rich: SankeyRichValue;
-}
-
-interface SankeyItemStyle {
-  readonly color: string;
-  readonly borderColor?: string | undefined;
-  readonly borderWidth?: number | undefined;
-}
-
 interface SankeyNodeOption {
   readonly name: string;
-  readonly itemStyle: SankeyItemStyle;
-  readonly label: SankeyLabelOptions;
+  readonly itemStyle: EChartsItemStyle;
+  readonly label: EChartsLabel;
   readonly _meta: SankeyMeta;
 }
 
@@ -423,68 +400,12 @@ interface SankeyLinkOption {
   readonly _meta: SankeyMeta;
 }
 
-interface SankeyGraphicText {
-  readonly type: string;
-  readonly top: number;
-  readonly left?: number | string | undefined;
-  readonly right?: number | undefined;
-  readonly style: { readonly text: string; readonly fill: string; readonly fontSize: number; readonly fontWeight: number };
-  readonly silent: boolean;
-}
+// Il dato che torna indietro al click e al tooltip: un nodo o un flusso, e sui testi liberi
+// in alto nessuno dei due.
+type SankeyDatum = SankeyNodeOption | SankeyLinkOption;
 
-interface SankeySeriesOption {
-  readonly type: string;
-  readonly left: number;
-  readonly right: number;
-  readonly top: number;
-  readonly bottom: number;
-  readonly nodeWidth: number;
-  readonly nodeGap: number;
-  readonly nodeAlign: string;
-  readonly layoutIterations: number;
-  readonly draggable: boolean;
-  readonly cursor: string;
-  readonly emphasis: { readonly focus: string };
-  readonly data: readonly SankeyNodeOption[];
-  readonly links: readonly SankeyLinkOption[];
-}
-
-// Il parametro che ECharts passa al tooltip e al click: sui testi liberi in alto non c'e'
-// nessun dato, quindi data manca del tutto.
 interface SankeyDataParams {
   readonly data?: { readonly _meta?: SankeyMeta | undefined } | undefined;
-}
-
-interface SankeyOption {
-  readonly animation: boolean;
-  readonly graphic: readonly SankeyGraphicText[];
-  readonly tooltip: {
-    readonly trigger: string;
-    readonly confine: boolean;
-    readonly backgroundColor: string;
-    readonly borderWidth: number;
-    readonly textStyle: { readonly color: string; readonly fontSize: number };
-    readonly formatter: (params: SankeyDataParams) => string;
-  };
-  readonly series: readonly SankeySeriesOption[];
-}
-
-interface SankeyChart {
-  setOption(option: SankeyOption, updates: { readonly notMerge: boolean }): void;
-  on(eventName: "click", handler: (params: SankeyDataParams) => void): void;
-  dispatchAction(payload: Readonly<Record<string, unknown>>): void;
-  resize(): void;
-}
-
-interface SankeyLibrary {
-  init(container: HTMLElement, theme: null, options: { readonly renderer: string }): SankeyChart;
-  getInstanceByDom(container: HTMLElement): SankeyChart | undefined;
-}
-
-function isSankeyLibrary(value: unknown): value is SankeyLibrary {
-  if (typeof value !== "object" || value === null) return false;
-  if (!("init" in value) || !("getInstanceByDom" in value)) return false;
-  return typeof value.init === "function" && typeof value.getInstanceByDom === "function";
 }
 
 // Il diagramma è governabile anche da tastiera: queste sono le voci in fila e quella su cui
@@ -534,10 +455,11 @@ export function renderSankey(ctx: AppContext): void {
   const compact = compactSankeyQuery.matches;
   renderAccountLedger(ctx, selected, previous, sourceItems, destinationItems, total);
   const container = elements.accountSankey;
-  const library: unknown = window.echarts;
-  if (!isSankeyLibrary(library) || !container) return;
+  const library = echartsLibrary();
+  if (!library || !container) return;
   if (!compact || state.accountFlowOpen) {
-    const chart = library.getInstanceByDom(container) ?? library.init(container, null, { renderer: "svg" });
+    const chart: EChartsInstance<SankeyDatum> =
+      library.getInstanceByDom<SankeyDatum>(container) ?? library.init<SankeyDatum>(container, null, { renderer: "svg" });
     // L'altezza cresce con le corsie del drill-down, così le etichette non si accavallano.
     const containerHeight = Math.max(compact ? 400 : 500, maximumItems * (compact ? 40 : 48) + 130);
     container.style.height = `${containerHeight}px`;
@@ -549,7 +471,7 @@ export function renderSankey(ctx: AppContext): void {
     const layoutValue = (item: SankeyItem): number => Math.max(item.value, layoutFloor, 1);
     container.setAttribute("aria-label", t`Flusso dalle entrate alle spese dello Stato nel ${selected.year}`);
     chart.resize();
-    const nodeLabel = (side: SankeySide): SankeyLabelOptions => ({
+    const nodeLabel = (side: SankeySide): EChartsLabel => ({
       position: side === "source" ? "left" : "right",
       fontSize: compact ? 10 : 12,
       fontWeight: 700,
@@ -557,10 +479,10 @@ export function renderSankey(ctx: AppContext): void {
       lineHeight: compact ? 13 : 16,
       width: compact ? 88 : 175,
       overflow: "truncate",
-      formatter: params => `${params.data._meta.label}\n{value|${formatBillions(params.data._meta.value)}}`,
+      formatter: (params: SankeyLabelParams): string => `${params.data._meta.label}\n{value|${formatBillions(params.data._meta.value)}}`,
       rich: { value: { color: THEME.sankey.note, fontSize: compact ? 9 : 11, fontWeight: 600 } }
     });
-    const itemStyleFor = (item: SankeyItem): SankeyItemStyle =>
+    const itemStyleFor = (item: SankeyItem): EChartsItemStyle =>
       item.leafCode !== undefined && item.leafCode === state.accountLeaf
         ? { color: item.color, borderColor: THEME.italyRed, borderWidth: 2 }
         : { color: item.color };
@@ -616,7 +538,7 @@ export function renderSankey(ctx: AppContext): void {
         _meta: item
       }))
     ];
-    const columnTitle = (text: string, align: "left" | "right" | "center"): SankeyGraphicText => ({
+    const columnTitle = (text: string, align: "left" | "right" | "center"): EChartsGraphicText => ({
       type: "text",
       top: 2,
       ...(align === "left" ? { left: 4 } : align === "right" ? { right: 4 } : { left: "center" }),
@@ -640,7 +562,7 @@ export function renderSankey(ctx: AppContext): void {
           backgroundColor: THEME.greenDark,
           borderWidth: 0,
           textStyle: { color: THEME.white, fontSize: 12 },
-          formatter: params => {
+          formatter: (params: SankeyDataParams): string => {
             const meta = params.data?._meta;
             return meta ? `${escapeLabel(meta.fullLabel ?? meta.label)}: ${formatBillions(meta.value)}` : "";
           }

@@ -16,7 +16,7 @@ void test("extractKeys legge i template con valori, annidamenti ed escape come f
 
 void test("ogni t`…` dei moduli del sito e ogni etichetta inferita del catalogo ha la traduzione inglese in public/i18n/en.js", () => {
   const missing = allKeys().filter(key => !(key in EN));
-  assert.deepEqual(missing, [], "chiavi senza traduzione: node scripts/i18n-keys.mjs --missing");
+  assert.deepEqual(missing, [], "chiavi senza traduzione: node scripts/i18n-keys.ts --missing");
 });
 
 void test("le traduzioni inglesi usano gli stessi segnaposto della chiave italiana", () => {
@@ -97,7 +97,7 @@ void test("extractKeys trova anche un t`…` annidato dentro ${…} di un altro 
 
 void test("le etichette inferite del catalogo sono un insieme piccolo e stabile", () => {
   const keys = catalogKeys();
-  assert.ok(keys.length > 10 && keys.length < 80, `${keys.length} etichette: se esplodono, sync-catalog.mjs sta producendo testo libero`);
+  assert.ok(keys.length > 10 && keys.length < 80, `${keys.length} etichette: se esplodono, sync-catalog.ts sta producendo testo libero`);
 });
 
 // Un albero JSON qualsiasi è un array, un oggetto "piatto" (mai un array) o un valore

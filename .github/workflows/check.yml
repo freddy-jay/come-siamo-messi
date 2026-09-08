@@ -1,0 +1,22 @@
+# Il controllo che gira a ogni push e a ogni pull request è lo stesso che gira a mano:
+# `npm run check` (build del sito, typecheck, lint, formato, controllo delle scappatoie,
+# test). Un solo lavoro e un solo comando, perché due elenchi che devono dire la stessa
+# cosa prima o poi non la dicono più: qui non c'è nulla che un contributore non possa
+# rifare sul suo computer. Serve perché `npm run build:site` compila con --noCheck e un
+# errore di tipo, da solo, arriva in produzione con il log della build verde.
+name: check
+
+on: [push, pull_request]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          # La stessa versione dichiarata in engines.node di package.json.
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npm run check

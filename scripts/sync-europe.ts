@@ -9,6 +9,9 @@ import { COUNTRIES, AGGREGATES, FUNCTIONS, availableYears, type EuropeDisplayUni
 import { isEuropeSnapshot } from "../src/site/types.ts";
 import type { EuropeDataset, EuropeMetric, EuropeObservation, EuropeSnapshot, EuropeUnit, EurostatFlags } from "../src/site/types.ts";
 import { OfficialHostError, ScriptError, SnapshotShapeError } from "./errors.ts";
+// Le guardie sul JSON non fidato stanno in scripts/guards.ts: una sola versione per CKAN,
+// Eurostat e i CSV, così una stretta vale per tutti gli script insieme.
+import { isRecord, isUnknownArray } from "./guards.ts";
 
 const API = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/";
 const GEOS = [...COUNTRIES, ...AGGREGATES] as const;
@@ -82,12 +85,6 @@ export const SOURCE_DATASETS: readonly EurostatSpec[] = [
 // --- porte sul JSON non fidato ------------------------------------------------------------
 // Il payload di Eurostat entra come unknown: queste sono le uniche porte per guardarci dentro,
 // cosi' ogni controllo che c'era prima resta un controllo vero e non una formalita'.
-function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-  return typeof value === "object" && value !== null;
-}
-function isUnknownArray(value: unknown): value is readonly unknown[] {
-  return Array.isArray(value);
-}
 function isStringArray(value: unknown): value is readonly string[] {
   return isUnknownArray(value) && value.every(item => typeof item === "string");
 }
@@ -124,17 +121,29 @@ function mustStringRecord(value: unknown, what: string): Readonly<Record<string,
   return value;
 }
 
-export function officialEurostatUrl(value: string | URL): URL {
+// L'allowlist di Eurostat per tutto il portale: la regola 2 di AGENTS.md la chiama il
+// meccanismo che tiene fuori le fonti non ufficiali, quindi ne esiste una sola e ogni
+// stretta scritta qui vale anche per sync-come-va.ts, che la importa.
+export interface OfficialEurostatUrlOptions {
+  // Il percorso ammesso. Ogni prodotto Eurostat ha il suo (qui statistics/1.0, in
+  // sync-come-va.ts sdmx/2.1): si passa, non si indovina, perché accettare il tratto
+  // comune /eurostat/api/dissemination/ allargherebbe il controllo di entrambi.
+  readonly pathPrefix?: string;
+  // L'inizio del messaggio d'errore, nella lingua di chi chiama.
+  readonly reason?: string;
+}
+
+// Il valore predefinito è il percorso di questa sincronizzazione: così le chiamate con un
+// solo argomento (qui sotto e in test/europe.test.ts) restano quelle di prima.
+const EUROPE_API_PATH = new URL(API).pathname;
+
+export function officialEurostatUrl(
+  value: string | URL,
+  { pathPrefix = EUROPE_API_PATH, reason = "Non-official Eurostat API URL" }: OfficialEurostatUrlOptions = {}
+): URL {
   const url = new URL(value);
-  if (
-    url.protocol !== "https:" ||
-    url.hostname !== "ec.europa.eu" ||
-    url.port ||
-    url.username ||
-    url.password ||
-    !url.pathname.startsWith(new URL(API).pathname)
-  )
-    throw new OfficialHostError(url.href, `Non-official Eurostat API URL: ${url.origin}${url.pathname}`);
+  if (url.protocol !== "https:" || url.hostname !== "ec.europa.eu" || url.port || url.username || url.password || !url.pathname.startsWith(pathPrefix))
+    throw new OfficialHostError(url.href, `${reason}: ${url.origin}${url.pathname}`);
   return url;
 }
 function queryUrl(spec: EurostatSpec): string {

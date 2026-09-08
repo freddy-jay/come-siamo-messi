@@ -38,6 +38,7 @@
   "data/territorial-accounts.json",
   "data/wealth.json",
   "debito-pubblico.html",
+  "echarts.js",
   "en/catalogo.html",
   "en/crescita.html",
   "en/debito-pubblico.html",
@@ -75,6 +76,7 @@
   "robots.txt",
   "sitemap.xml",
   "styles.css",
+  "text.js",
   "theme.js",
   "types.js",
   "vendor/echarts.min.js"

@@ -3,7 +3,8 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import type { ComeVaSnapshot } from "../src/site/types.ts";
 import { GOVERNMENTS, GOVERNMENT_SOURCES } from "./sync-analyses.ts";
-import { ScriptError, OfficialHostError, SnapshotShapeError } from "./errors.ts";
+import { ScriptError, SnapshotShapeError } from "./errors.ts";
+import { officialEurostatUrl as officialEurostatApiUrl } from "./sync-europe.ts";
 import { COUNTRIES } from "../src/site/europe-model.ts";
 
 // "Come va l'Italia?": lavoro, crescita e pressione fiscale con i governi sullo sfondo.
@@ -61,19 +62,14 @@ export interface SyncComeVaOptions {
   readonly fetchImpl?: typeof fetch;
 }
 
+// Il controllo sull'host è quello unico di sync-europe.ts (protocollo, host, porta,
+// credenziali, percorso): qui si passa soltanto il percorso di questo prodotto, SDMX 2.1,
+// e il messaggio in italiano che questa pagina scrive. Due copie della stessa allowlist
+// vorrebbero dire che una stretta applicata a una lascia larga l'altra.
+const COME_VA_API_PATH = new URL(API).pathname;
+
 export function officialEurostatUrl(value: string): URL {
-  const url = new URL(value);
-  if (
-    url.protocol !== "https:" ||
-    url.hostname !== "ec.europa.eu" ||
-    url.port ||
-    url.username ||
-    url.password ||
-    !url.pathname.startsWith(new URL(API).pathname)
-  ) {
-    throw new OfficialHostError(value, `URL Eurostat non ufficiale: ${url.origin}${url.pathname}`);
-  }
-  return url;
+  return officialEurostatApiUrl(value, { pathPrefix: COME_VA_API_PATH, reason: "URL Eurostat non ufficiale" });
 }
 
 export function queryUrl(spec: SourceDataset): string {

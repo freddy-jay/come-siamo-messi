@@ -8,214 +8,22 @@ import { changePercent, decimalFormatter, escapeHtml, escapeLabel, formatCompact
 import { THEME } from "../theme.ts";
 import { t } from "./i18n.ts";
 import { realFactor } from "./inflation.ts";
+import { echartsLibrary } from "../echarts.ts";
+import type {
+  EChartsAxisTooltipParams,
+  EChartsInstance,
+  EChartsItemStyle,
+  EChartsItemTooltipParams,
+  EChartsLabelParams,
+  EChartsLike,
+  EChartsMarkArea,
+  EChartsMarkAreaBound,
+  EChartsMarkLineItem
+} from "../echarts.ts";
 
-// ---------------------------------------------------------------------------
-// ECharts: la libreria e' vendorizzata come file statico e arriva su window, senza tipi.
-// Qui si dichiara solo quello che il sito usa davvero, cosi' una chiamata sbagliata si
-// vede a compilazione invece che a schermo.
-// ---------------------------------------------------------------------------
-
-declare global {
-  interface Window {
-    echarts?: unknown;
-  }
-}
-
-export interface EChartsTextStyle {
-  readonly color?: string | undefined;
-  readonly fontSize?: number | undefined;
-  readonly fontWeight?: number | undefined;
-}
-
-export interface EChartsLineStyle {
-  readonly color?: string | undefined;
-  readonly width?: number | undefined;
-  readonly type?: string | undefined;
-  readonly opacity?: number | undefined;
-}
-
-export interface EChartsItemStyle {
-  readonly color?: string | undefined;
-  readonly borderColor?: string | undefined;
-  readonly borderWidth?: number | undefined;
-  readonly borderRadius?: number | readonly number[] | undefined;
-}
-
-export interface EChartsLabel {
-  readonly show?: boolean | undefined;
-  readonly position?: string | undefined;
-  readonly color?: string | undefined;
-  readonly fontSize?: number | undefined;
-  readonly fontWeight?: number | undefined;
-  readonly overflow?: string | undefined;
-  readonly width?: number | undefined;
-  readonly distance?: number | undefined;
-  readonly formatter?: ((params: EChartsLabelParams) => string) | undefined;
-}
-
-// Il parametro che ECharts passa al formatter di un'etichetta di serie.
-export interface EChartsLabelParams {
-  readonly dataIndex: number;
-}
-
-// Il parametro del tooltip a "item" (barra a tasselli): una serie sola per tassello.
-export interface EChartsItemTooltipParams {
-  readonly seriesIndex: number;
-}
-
-// Il parametro del tooltip ad "axis": un elemento per serie, tutti sullo stesso anno.
-export interface EChartsAxisTooltipParams {
-  readonly dataIndex: number;
-  readonly axisValue: string;
-}
-
-export interface EChartsClickParams {
-  readonly componentType: string;
-  readonly seriesIndex: number;
-  readonly dataIndex: number;
-  readonly value: unknown;
-}
-
-export interface EChartsAxisPointerEvent {
-  readonly axesInfo?: readonly { readonly value: number }[] | undefined;
-}
-
-export interface EChartsMarkLineItem {
-  readonly xAxis: number;
-  readonly label: EChartsLabel;
-}
-
-export interface EChartsMarkAreaBound {
-  readonly name?: string | undefined;
-  readonly xAxis: number;
-  readonly itemStyle?: EChartsItemStyle | undefined;
-}
-
-export interface EChartsMarkLine {
-  readonly silent: boolean;
-  readonly symbol: string;
-  readonly lineStyle: EChartsLineStyle;
-  readonly data: readonly EChartsMarkLineItem[];
-}
-
-export interface EChartsMarkArea {
-  readonly silent: boolean;
-  readonly label: EChartsLabel;
-  readonly data: readonly (readonly [EChartsMarkAreaBound, EChartsMarkAreaBound])[];
-}
-
-export interface EChartsDataPoint {
-  readonly value: number | null;
-  readonly symbolSize?: number | undefined;
-  readonly itemStyle?: EChartsItemStyle | undefined;
-  readonly label?: EChartsLabel | undefined;
-}
-
-export interface EChartsSeries {
-  readonly name?: string | undefined;
-  readonly type?: string | undefined;
-  readonly stack?: string | undefined;
-  readonly symbol?: string | undefined;
-  readonly barWidth?: number | undefined;
-  readonly barGap?: string | undefined;
-  readonly z?: number | undefined;
-  readonly cursor?: string | undefined;
-  readonly showBackground?: boolean | undefined;
-  readonly backgroundStyle?: EChartsItemStyle | undefined;
-  readonly data?: readonly (EChartsDataPoint | number)[] | undefined;
-  readonly itemStyle?: EChartsItemStyle | undefined;
-  readonly lineStyle?: EChartsLineStyle | undefined;
-  readonly areaStyle?: { readonly color: string } | undefined;
-  readonly label?: EChartsLabel | undefined;
-  readonly markLine?: EChartsMarkLine | undefined;
-  readonly markArea?: EChartsMarkArea | undefined;
-}
-
-export interface EChartsAxis {
-  readonly type?: string | undefined;
-  readonly show?: boolean | undefined;
-  readonly data?: readonly (string | number)[] | undefined;
-  readonly boundaryGap?: boolean | undefined;
-  readonly inverse?: boolean | undefined;
-  readonly triggerEvent?: boolean | undefined;
-  readonly max?: number | undefined;
-  readonly min?: number | undefined;
-  readonly scale?: boolean | undefined;
-  readonly axisLine?: { readonly show?: boolean | undefined; readonly lineStyle?: EChartsLineStyle | undefined } | undefined;
-  readonly axisTick?: { readonly show: boolean } | undefined;
-  readonly axisLabel?:
-    | {
-        readonly color?: string | undefined;
-        readonly fontSize?: number | undefined;
-        readonly fontWeight?: number | undefined;
-        readonly formatter?: ((value: number) => string) | undefined;
-      }
-    | undefined;
-  readonly splitLine?: { readonly lineStyle: EChartsLineStyle } | undefined;
-}
-
-export interface EChartsGrid {
-  readonly left: number;
-  readonly right: number;
-  readonly top: number;
-  readonly bottom: number;
-  readonly containLabel?: boolean | undefined;
-}
-
-export interface EChartsTooltip {
-  readonly show?: boolean | undefined;
-  readonly trigger?: string | undefined;
-  readonly triggerOn?: string | undefined;
-  readonly confine?: boolean | undefined;
-  readonly axisPointer?: { readonly type: string; readonly lineStyle: EChartsLineStyle } | undefined;
-  readonly formatter?: ((params: never) => string) | undefined;
-  readonly backgroundColor?: string | undefined;
-  readonly borderWidth?: number | undefined;
-  readonly textStyle?: EChartsTextStyle | undefined;
-}
-
-export interface EChartsOption {
-  readonly animation?: boolean | undefined;
-  readonly grid?: EChartsGrid | undefined;
-  readonly tooltip?: EChartsTooltip | undefined;
-  readonly xAxis?: EChartsAxis | undefined;
-  readonly yAxis?: EChartsAxis | undefined;
-  readonly series?: readonly EChartsSeries[] | undefined;
-}
-
-export interface EChartsInstance {
-  setOption(option: EChartsOption): void;
-  getOption(): unknown;
-  on(eventName: "click", handler: (params: EChartsClickParams) => void): void;
-  on(eventName: "updateAxisPointer", handler: (event: EChartsAxisPointerEvent) => void): void;
-  dispatchAction(payload: Readonly<Record<string, unknown>>): void;
-  convertFromPixel(finder: { readonly seriesIndex: number }, value: readonly [number, number]): readonly number[] | null;
-  resize(): void;
-  dispose(): void;
-}
-
-export interface EChartsInitOptions {
-  readonly renderer: string;
-}
-
-export interface EChartsLike {
-  init(container: HTMLElement, theme: null, options: EChartsInitOptions): EChartsInstance;
-  getInstanceByDom(container: HTMLElement): EChartsInstance | undefined;
-}
-
-// La libreria e' un file statico caricato con un <script> classico: se non e' arrivata
-// (rete lenta, blocco del browser) i grafici non si disegnano e il resto della pagina
-// resta leggibile. Percio' qui si restituisce null invece di fermare tutto.
-function isEChartsLike(value: unknown): value is EChartsLike {
-  if (typeof value !== "object" || value === null) return false;
-  if (!("init" in value) || !("getInstanceByDom" in value)) return false;
-  return typeof value.init === "function" && typeof value.getInstanceByDom === "function";
-}
-
-export function echartsLibrary(): EChartsLike | null {
-  const library: unknown = window.echarts;
-  return isEChartsLike(library) ? library : null;
-}
+// La descrizione della libreria sta tutta in src/site/echarts.ts. Qui resta solo il passaggio
+// per app/playground.ts, che chiede la libreria da questo modulo.
+export { echartsLibrary };
 
 // L'istanza vive sul contenitore: se c'e' gia' si aggiorna con setOption, cosi' i grafici
 // sopravvivono ai render della pagina invece di essere ricreati da zero.
@@ -522,7 +330,7 @@ export function renderEchartsTimeLine(
       // per gli importi di bilancio invece lo zero resta il riferimento.
       min: zeroBased ? 0 : undefined,
       scale: !zeroBased,
-      axisLabel: { color: palette.axis, fontSize: 11, formatter: value => shortFormat(value) },
+      axisLabel: { color: palette.axis, fontSize: 11, formatter: (value: number): string => shortFormat(value) },
       splitLine: { lineStyle: { color: palette.grid } }
     },
     series: [
@@ -571,10 +379,10 @@ export function renderEchartsTimeLine(
       const point = chart.convertFromPixel({ seriesIndex: 0 }, [event.clientX - box.left, event.clientY - box.top]);
       const total = ctx.chartTimeLines.get(container)?.binding.years.length ?? 0;
       if (!point || !total) return null;
-      // Fuori dall'area disegnata la conversione può non dare una coordinata: in quel caso
-      // il trascinamento non parte, invece di fissare il confronto su un anno a caso.
+      // Fuori dall'area disegnata la conversione dà NaN invece di una coordinata: in quel
+      // caso il trascinamento non parte, invece di fissare il confronto su un anno a caso.
       const x = point[0];
-      if (x === undefined || !Number.isFinite(x)) return null;
+      if (!Number.isFinite(x)) return null;
       return Math.max(0, Math.min(total - 1, Math.round(x)));
     };
     container.addEventListener("pointerdown", event => {
