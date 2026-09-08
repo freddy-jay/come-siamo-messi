@@ -266,35 +266,46 @@
                                 Il nome accanto al pallino resta in --muted, 7,03:1 */
 
   /* ---------------------------------------------------------------- sankey del conto dello Stato
-     Quattro famiglie, ciascuna con il nodo pieno e quattro gradini, tutti sopra 3:1 sul fondo
-     --card. La soglia e' 3:1 e non 4,5:1 perche' le etichette dei nodi stanno FUORI dal nodo
-     (home.ts:553, position left/right, color THEME.ink): l'unica scritta dentro un nodo e' quella
-     del nodo centrale, che ha un fondo suo (--surface-dark, bianco sopra a 13,13:1). Il colore non
-     porta identita': il nome della voce e' scritto accanto, quindi i toni si riciclano fra una
-     famiglia e l'altra. Entrate in blu su due profondita', spesa corrente in seagreen, conto
-     capitale in teal. */
-  --sankey-tax: var(--primary-hover);        /* blue-30, 8,33:1 */
-  --sankey-tax-1: var(--primary-active);     /* blue-20, 12,61:1 */
-  --sankey-tax-2: var(--primary-hover);      /* blue-30,  8,33:1 */
-  --sankey-tax-3: var(--primary);            /* blue-40,  5,57:1 */
-  --sankey-tax-4: var(--primary-soft);       /* blue-48,  4,37:1 */
-  --sankey-other: var(--primary-soft);       /* blue-48,  4,37:1 */
+     Una scala sola, quella del primario. Entrate e uscite NON si distinguono per tinta: in un
+     sankey lo dice gia' la posizione, sinistra e destra del nodo centrale, che e' la codifica piu'
+     forte che esista. Il colore si spende sull'unica cosa che la posizione non dice, cioe' il
+     saldo: rosso se manca (Da finanziare), verde se avanza.
+     Fra le due meta' cambia la profondita': i nodi delle entrate stanno sui passi chiari
+     (blue-57, blue-48), quelli delle spese sui passi scuri (blue-25, blue-30), e il nastro fra i
+     due va da chiaro a scuro procedendo verso destra.
+     La convenzione contabile verde entrate / rosso uscite e' stata scartata dopo averla misurata
+     con il validatore della skill dataviz: da' deltaE 6,2 in deuteranopia (contro i 21,7 di due
+     tinte distinte), cioe' per chi non distingue il verde dal rosso le due meta' del grafico
+     diventano quasi uguali; il rosso collide con il nodo "Da finanziare", che e' il numero che
+     dice che manca qualcosa; e dipingere di rosso scuole, pensioni e strade direbbe che la spesa
+     pubblica e' una perdita, che i dati non dicono.
+     Soglia 3:1 e non 4,5:1 perche' le etichette dei nodi stanno FUORI dal nodo (home.ts,
+     position left/right, color --ink): l'unica scritta dentro un nodo e' quella del nodo centrale,
+     che ha un fondo suo. blue-67 resta fuori dalla scala: 2,45:1, sotto la soglia.
+     I quattro gradini di una corsia servono al drill-down, dove ogni voce ha il nome accanto:
+     i toni si riciclano fra una corsia e l'altra, e va bene. */
+  --sankey-tax: var(--primary-mid);          /* blue-57,  3,27:1: entrata grande, passo chiaro */
+  --sankey-tax-1: var(--primary-hover);      /* blue-30,  8,33:1 */
+  --sankey-tax-2: var(--primary);            /* blue-40,  5,57:1 */
+  --sankey-tax-3: var(--primary-soft);       /* blue-48,  4,37:1 */
+  --sankey-tax-4: var(--primary-mid);        /* blue-57,  3,27:1 */
+  --sankey-other: var(--primary-soft);       /* blue-48,  4,37:1: l'altra entrata, un passo sotto */
   --sankey-other-1: var(--primary-strong);   /* blue-25, 10,27:1 */
-  --sankey-other-2: var(--primary);          /* blue-40,  5,57:1 */
-  --sankey-other-3: var(--primary-soft);     /* blue-48,  4,37:1 */
-  --sankey-other-4: var(--primary-mid);      /* blue-57,  3,27:1 */
-  --sankey-current: var(--secondary-deep);   /* seagreen-19,  7,43:1 */
-  --sankey-current-1: var(--secondary-darkest); /* seagreen-10, 14,37:1 */
-  --sankey-current-2: var(--secondary-darker);  /* seagreen-14, 10,51:1 */
-  --sankey-current-3: var(--secondary-deep);    /* seagreen-19,  7,43:1 */
-  --sankey-current-4: var(--secondary-light);   /* seagreen-39,  3,69:1 */
-  --sankey-capital: var(--accent-deep);      /* teal-26, 4,85:1 */
-  --sankey-capital-1: var(--accent-darker);  /* teal-20, 7,30:1 */
-  --sankey-capital-2: var(--accent-deep);    /* teal-26, 4,85:1 */
-  --sankey-capital-3: var(--accent);         /* teal-32, 3,50:1 */
-  --sankey-capital-4: var(--secondary);      /* seagreen-24, 5,38:1: prestito dichiarato, il teal
-                                                non ha un passo sopra teal-32 che superi 3:1 */
-  --sankey-surplus: var(--success);          /* emerald-25, 4,98:1: l'avanzo e' un saldo positivo */
+  --sankey-other-2: var(--primary-hover);    /* blue-30,  8,33:1 */
+  --sankey-other-3: var(--primary);          /* blue-40,  5,57:1 */
+  --sankey-other-4: var(--primary-soft);     /* blue-48,  4,37:1 */
+  --sankey-current: var(--primary-strong);   /* blue-25, 10,27:1: spesa grande, passo scuro */
+  --sankey-current-1: var(--primary-active); /* blue-20, 12,61:1 */
+  --sankey-current-2: var(--primary-strong); /* blue-25, 10,27:1 */
+  --sankey-current-3: var(--primary-hover);  /* blue-30,  8,33:1 */
+  --sankey-current-4: var(--primary);        /* blue-40,  5,57:1 */
+  --sankey-capital: var(--primary-hover);    /* blue-30,  8,33:1: l'altra spesa, un passo sopra */
+  --sankey-capital-1: var(--primary-active); /* blue-20, 12,61:1 */
+  --sankey-capital-2: var(--primary-strong); /* blue-25, 10,27:1 */
+  --sankey-capital-3: var(--primary-hover);  /* blue-30,  8,33:1 */
+  --sankey-capital-4: var(--primary);        /* blue-40,  5,57:1 */
+  --sankey-surplus: var(--success);          /* emerald-25, 4,98:1: l'avanzo e' un saldo positivo,
+                                                l'unico caso in cui la posizione non basta */
   --sankey-gap: var(--negative);             /* red-50, 5,06:1: il nodo "Da finanziare". Sta fuori
                                                 dal record sankey.node di theme.ts, il cui tipo
                                                 SankeyNodeKey esclude financingGap: si legge come
