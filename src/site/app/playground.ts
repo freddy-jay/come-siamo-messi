@@ -182,7 +182,14 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
       // più, si va avanti come prima della conversione invece di far saltare il render.
       if (target instanceof HTMLElement) target.focus({ preventScroll: true });
     }
-    must(els.readout, "riga di lettura del pannello").innerHTML = view.readout;
+    const readout = must(els.readout, "riga di lettura del pannello");
+    readout.innerHTML = view.readout;
+    // The first metric is the scene's primary answer. Keep the complete metric, including
+    // its unit and caveat, before the controls; supporting metrics remain after the chart.
+    // The optional playground element is a tab-navigation target; home has no tabs.
+    const answer = must(readout.closest(".analysis-playground")?.querySelector("[data-playground-answer]"), "risposta principale del pannello");
+    answer.replaceChildren();
+    if (readout.firstElementChild) answer.append(readout.firstElementChild);
     must(els.boundary, "confini del pannello").textContent = view.boundary;
     must(els.source, "fonte del pannello").innerHTML = view.source;
   }

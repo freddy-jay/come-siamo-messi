@@ -233,7 +233,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
     </div>
     <article class="analysis-playground regions-playground" id="regions-panel" role="tabpanel" aria-live="polite">
       <header class="playground-head">
-        <div><p class="analysis-number" data-number></p><h2 data-title></h2><p data-lead></p></div>
+        <div><p class="analysis-number" data-number></p><h2 data-title></h2><p data-lead></p><div class="playground-answer" data-primary-answer></div></div>
         <div class="playground-controls" data-controls></div>
       </header>
       <div class="playground-stage regions-stage">
@@ -279,12 +279,12 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
     el("[data-controls]").innerHTML = controls;
   };
   const readout = (items: readonly ReadoutItem[]): void => {
-    el("[data-readout]").innerHTML = items
-      .map(
-        item =>
-          `<div><span>${escapeHtml(item.label)}</span><b class="${item.tone ?? ""}">${escapeHtml(item.value)}</b>${item.note ? `<small>${escapeHtml(item.note)}</small>` : ""}</div>`
-      )
-      .join("");
+    const metrics = items.map(
+      item =>
+        `<div><span>${escapeHtml(item.label)}</span><b class="${item.tone ?? ""}">${escapeHtml(item.value)}</b>${item.note ? `<small>${escapeHtml(item.note)}</small>` : ""}</div>`
+    );
+    el("[data-primary-answer]").innerHTML = metrics[0] ?? "";
+    el("[data-readout]").innerHTML = metrics.slice(1).join("");
   };
   const tone = (value: number): string => (value > 0 ? "pos" : value < 0 ? "neg" : "");
   const table = (caption: string, columns: readonly string[], rows: readonly (readonly string[])[]): string =>

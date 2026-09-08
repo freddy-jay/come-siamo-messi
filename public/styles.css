@@ -1019,7 +1019,7 @@ a:active { color: var(--primary-active); }
 .analysis-playground { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
 .playground-head { padding: 24px 24px 16px; display: flex; align-items: end; justify-content: space-between; gap: 32px; border-bottom: 1px solid var(--line); }
 .playground-head h3 { max-width: 720px; margin: 0; font-family: var(--font-display); font-size: clamp(32px, 3.5vw, 56px); letter-spacing: var(--tracking-narrow); line-height: 1; }
-.playground-head > div:first-child > p:last-child { max-width: 700px; margin: 12px 0 0; color: var(--muted); font-size: 14px; }
+.playground-head > div:first-child > p:not(.analysis-number) { max-width: 700px; margin: 12px 0 0; color: var(--muted); font-size: 14px; }
 .playground-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); align-items: stretch; gap: 8px; }
 /* In home la scheda non ha titolo proprio (sta nell'intestazione della sezione): senza
    questa regola la testata resterebbe una fascia bianca vuota sopra ai controlli. */
@@ -1037,9 +1037,10 @@ a:active { color: var(--primary-active); }
   #playground-controls { flex: 1 0 100%; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 }
 .playground-stage { min-height: 430px; padding: 20px 16px; display: grid; place-items: center; background: var(--card); }
+.playground-stage:has(.flow-steps) { min-height: 0; }
 .playground-stage > * { animation: stage-in .32s ease-out both; }
 .playground-empty { max-width: 42ch; margin: 0; color: var(--muted); text-align: center; font-size: 16px; }
-.playground-readout { padding: 12px 16px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; border-top: 1px solid var(--line); background: var(--card); }
+.playground-readout { padding: 12px 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; border-top: 1px solid var(--line); background: var(--card); }
 .playground-readout > div { min-height: 82px; padding: 8px; display: flex; flex-direction: column; justify-content: center; background: var(--card); }
 .playground-readout span { color: var(--muted); font-size: 12px; font-weight: 700; }
 .playground-readout b { font-family: var(--font-display); font-size: clamp(20px, 2.4vw, 32px); letter-spacing: var(--tracking-short); line-height: 1.05; }
@@ -1493,7 +1494,7 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
   .hero { width: calc(100% - 32px); min-height: auto; padding: 24px 0 16px; }
   .hero h1 { font-size: clamp(40px, 10vw, 48px); }
   .hero .eyebrow { margin-bottom: 16px; }
-  .hero #hero-intro { display: none; }
+  .hero #hero-intro { display: block; font-size: 16px; margin-bottom: 20px; }
   .home-mobile-explore { display: block; }
   .home-mobile-explore > p { margin: 20px 0 16px; font-size: 16px; color: var(--muted); }
   .home-mobile-links { display: grid; gap: 8px; }
@@ -2166,7 +2167,7 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
    .load-more, che eredita display: inline-flex da .button e finora restava in pagina
    anche quando renderCatalog lo dichiarava nascosto. */
 .hero-proof[hidden], .theme-strip[hidden], .catalog-tools[hidden], .results-line[hidden],
-.view-switch-note[hidden], .load-more[hidden] { display: none; }
+.view-switch-note[hidden], .load-more[hidden], .europe-answer[hidden] { display: none; }
 
 /* La pastiglia di copertura ora vive dentro una cella, per poterle premettere il nome
    della colonna quando l'intestazione non si vede (vedi il blocco mobile qui sotto). */
@@ -2482,3 +2483,14 @@ i.mix-financial { background: var(--accent); }
   .playground-controls { gap: 8px; }
   .playground-head { gap: 16px; }
 }
+
+/* A complete primary metric precedes controls; supporting figures follow the chart. */
+.playground-answer { flex: 1; min-width: 0; margin-top: 16px; }
+.playground-answer:empty, .playground-readout:empty { display: none; }
+.playground-answer > div { display: flex; flex-direction: column; gap: 4px; }
+.playground-answer span, .playground-answer small { color: var(--ink-secondary); font-size: 14px; line-height: 1.45; }
+.playground-answer b { color: var(--primary-strong); font-family: var(--font-display); font-size: clamp(28px, 3vw, 40px); line-height: 1.1; }
+.playground-answer b.wordy { font-family: var(--font-sans); font-size: 20px; }
+.playground-answer small { max-width: 65ch; }
+.playground-head > .playground-answer { margin-top: 0; }
+.regions-playground .playground-answer .neg { color: var(--primary); }

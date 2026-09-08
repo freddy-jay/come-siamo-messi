@@ -550,6 +550,8 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
     host.innerHTML = `<article class="analysis-card come-va-card" aria-labelledby="come-va-title">
       <p class="analysis-number">${t`Lavoro · dal 2009, ogni trimestre`}</p>
       <h2 id="come-va-title">${t`Quante persone lavorano, cercano lavoro o non lo cercano?`}</h2>
+      <p class="come-va-values-head" data-values-head></p>
+      <div class="analysis-card-value come-va-values values-3" data-values role="status" aria-live="polite"></div>
       <div class="come-va-tools come-va-tools-start">
         <div class="view-switch" role="group" aria-label="${t`Come leggere le serie`}">
           <button type="button" class="active" data-view="levels" aria-pressed="true">${t`Quante persone`}</button>
@@ -557,8 +559,6 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
         </div>
         ${shared.select("lavoro")}
       </div>
-      <p class="come-va-values-head" data-values-head></p>
-      <div class="analysis-card-value come-va-values values-3" data-values role="status" aria-live="polite"></div>
       <div class="analysis-echart come-va-chart tall" data-chart role="img" aria-label="${t`Occupati, disoccupati e inattivi in Italia, trimestre per trimestre, con i governi in carica`}"></div>
       ${shared.hint}
       <div class="come-va-legend">${MEASURES.map(([, name, color]) => `<span><i style="color:${color}"></i>${name}</span>`).join("")}</div>
@@ -848,9 +848,10 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
     host.innerHTML = `<article class="analysis-card come-va-card" aria-labelledby="come-va-title">
       <p class="analysis-number">${cardNumber}</p>
       <h2 id="come-va-title">${title}</h2>
-      <div class="come-va-tools"><p class="come-va-note">${chartLabel}</p>${shared.select("paesi")}</div>
+      <p class="come-va-note">${chartLabel}</p>
       <p class="come-va-values-head" data-values-head></p>
       <div class="analysis-card-value come-va-values values-2" data-values role="status" aria-live="polite"></div>
+      <div class="come-va-tools">${shared.select("paesi")}</div>
       <div class="europe-history-legend" data-legend></div>
       <div class="analysis-echart come-va-chart" data-chart role="img" aria-label="${escapeHtml(title)}"></div>
       ${shared.hint}

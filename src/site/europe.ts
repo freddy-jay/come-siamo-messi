@@ -193,6 +193,7 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
   const option = (value: string | number, name: string | number): string => `<option value="${escapeHtml(value)}">${escapeHtml(name)}</option>`;
   const shareHelpId = `${root.id || "europe"}-share-help`;
   root.innerHTML = `
+    <div class="europe-answer" data-answer></div>
     <div class="europe-controls">
       ${
         full
@@ -210,7 +211,6 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
 
     <p class="europe-announcement" role="status" data-announcement></p>
     <div data-output>
-      <div class="europe-answer" data-answer></div>
       <div class="europe-visuals"><section class="europe-panel europe-ranking">
         <div class="europe-chart-heading"><h2 data-heading></h2><label class="europe-year-label"><span>${escapeHtml(t`Anno`)}</span><select data-control="year"></select></label></div>
         <p class="europe-chart-hint" data-ranking-subject></p>
@@ -312,6 +312,7 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
     if (oldUnit !== state.unit) notices.push(t`Misura aggiornata a % del PIL: la quota sulla spesa totale non si applica a questo indicatore.`);
     el("[data-announcement]").textContent = notices.filter(Boolean).join(" ");
     el("[data-output]").hidden = !years.length;
+    el("[data-answer]").hidden = !years.length;
     const unitHelp =
       state.unit === "gdp"
         ? t`Quanto pesa sull’economia del Paese. Fonte: Eurostat.`
