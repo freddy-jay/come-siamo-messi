@@ -4,21 +4,22 @@ Un primo portale per capire che cosa si può davvero raccontare usando come unic
 
 La prima milestone realizza il prerequisito indicato in `program.md`: un catalogo completo, navigabile e riproducibile dei dataset. La pagina iniziale parte dal conto dello Stato: ogni flusso del Sankey è apribile su più livelli e mostra l’andamento storico della voce selezionata. Le pagine dedicate rispondono una domanda alla volta: “Le mie tasse” (lo scontrino fiscale personale, con IRPEF stimata e ripartita come le missioni di spesa del rendiconto), “Pensioni”, “Debito pubblico”, e il catalogo con l’atlante dei sistemi di dati, raggiungibile dal footer. Ogni scena interattiva mostra dettagli progressivi con i limiti della fonte sempre visibili.
 
-I grafici usano Apache ECharts, vendorizzato come singolo file statico in `public/vendor/` — nessuna compilazione necessaria per lo sviluppo locale; il Sankey resta un componente proprio. Tutte le viste si adattano alla larghezza del dispositivo, dal telefono al desktop.
+I grafici usano Apache ECharts, vendorizzata come singolo file statico in `public/vendor/`; anche il Sankey della home è un grafico ECharts (`type: "sankey"`), non un componente scritto a mano. Il codice del sito è TypeScript in `src/site/`: `npm run build:site` lo compila con `tsc` in `public/**/*.js`. È l'unico passo di build, e l'output non è committato (`.gitignore` esclude `/public/*.js`, `/public/app/`, `/public/i18n/`). Tutte le viste si adattano alla larghezza del dispositivo, dal telefono al desktop.
 
 ## Avvio
 
-Serve Node.js 20 o successivo; non ci sono dipendenze da installare.
+Serve Node.js 24 (`engines.node` in `package.json` dice `24.x`, la stessa versione usata dalla CI in `.github/workflows/check.yml`). Le dipendenze vanno installate una volta: sono strumenti di sviluppo (TypeScript, ESLint, Prettier, Playwright per i due controlli col browser facoltativi), il sito non ne carica nessuna nel browser.
 
 ```sh
+npm ci
 npm start
 ```
 
-Il portale sarà disponibile su `http://127.0.0.1:4173`.
+`npm start` esegue prima `npm run build:site` e poi avvia il server; il portale sarà disponibile su `http://127.0.0.1:4173`. Mentre si modifica `src/site/`, conviene tenere `npm run dev` (server con `--watch`) accanto a `npm run dev:site` (`tsc --watch`): `npm run dev` da solo non ricompila.
 
 ## Pubblicazione su Vercel
 
-`npm run build` genera `dist/` usando esclusivamente i file elencati in `site-assets.json`. Vercel esegue questo comando senza installare dipendenze e pubblica soltanto `dist/`. I JSON vengono compattati senza modificare i valori; gli snapshot leggibili in `public/data/` restano intatti. `npm run check` verifica anche che il pacchetto reale conservi tutti i contenuti.
+`npm run build` esegue `build:site` e poi genera `dist/` usando esclusivamente i file elencati in `site-assets.json`. Vercel installa prima le dipendenze (`installCommand: "npm ci --omit=dev"` in `vercel.json`) e pubblica soltanto `dist/`. Installa cioè le sole `dependencies`: per questo `typescript` sta lì e non fra le `devDependencies`, perché la build invoca `tsc`. In locale e in CI si usa `npm ci` senza filtri, perché lì serve tutto il necessario a `npm run check`. I JSON vengono compattati senza modificare i valori; gli snapshot leggibili in `public/data/` restano intatti. `npm run check` verifica anche che il pacchetto reale conservi tutti i contenuti.
 
 Per aggiungere un asset pubblico, inserirlo sia in `site-assets.json` sia nelle eccezioni di `.vercelignore`. Quest’ultimo limita gli upload della CLI ai soli input della build; i deploy collegati a Git possono comunque clonare il repository. Screenshot, documenti, script e materiale marketing non fanno parte dell’output web. Logo, favicon e immagine di anteprima social sono inclusi esplicitamente.
 
@@ -30,7 +31,9 @@ Per ricreare lo snapshot del catalogo direttamente dalle API ufficiali:
 npm run sync
 ```
 
-La sincronizzazione interroga esclusivamente `bdap-opendata.rgs.mef.gov.it`, normalizza i metadati e genera tre snapshot: catalogo, conto dello Stato e analisi estese. Queste ultime collegano rendiconto dettagliato, pagamenti mensili, opere pubbliche, SIOPE, sanità, pubblico impiego e accrediti UE. I file vengono sostituiti solo dopo i controlli di schema, fonte e riconciliazione contabile.
+Gli script BDAP (catalogo, conto dello Stato, analisi estese) interrogano esclusivamente `bdap-opendata.rgs.mef.gov.it`, normalizzano i metadati e scrivono `catalog.json`, `state-account.json` e `analyses.json`. Le analisi estese collegano rendiconto dettagliato, pagamenti mensili, opere pubbliche, SIOPE, sanità, pubblico impiego e accrediti UE. Gli altri script hanno ciascuno il proprio dominio ufficiale, dichiarato più avanti. I file vengono sostituiti solo dopo i controlli di schema, fonte e riconciliazione contabile.
+
+`npm run sync` esegue in fila undici script e riscrive undici snapshot in `public/data/`: `catalog.json`, `state-account.json`, `analyses.json`, `inflation.json`, `households.json`, `pensions.json`, `debt.json`, `wealth.json`, `europe.json`, `income.json`, `come-va.json`. Restano fuori `territorial-accounts.json` e `state-spending-regions.json`, i due snapshot della pagina Regioni: gli script esistono (`scripts/sync-territorial-accounts.ts` e `scripts/sync-state-spending-regions.ts`) ma nessuno script di `package.json` li richiama, quindi oggi si lanciano a mano con `node scripts/sync-territorial-accounts.ts` e `node scripts/sync-state-spending-regions.ts`.
 
 Per aggiornare soltanto il quadro del conto usando il catalogo già presente:
 
@@ -78,7 +81,7 @@ Lo snapshot conserva UE-27 e area euro a 21 paesi come aggregati ufficiali a com
 
 La spesa COFOG usa la contabilità nazionale di tutte le amministrazioni pubbliche: non è un confronto diretto con le missioni BDAP del bilancio dello Stato. I flag di fonte e le date di acquisizione/aggiornamento restano disponibili. Lo script accetta solo HTTPS sull’API ufficiale `ec.europa.eu`, controlla ogni redirect e sostituisce lo snapshot solo dopo validazione.
 
-Per il controllo browser opzionale, avvia il sito sulla porta 4174 e usa `node scripts/check-europe-browser.mjs` con Playwright disponibile. `EUROPE_ORIGIN` cambia l’indirizzo e `PLAYWRIGHT_MODULE` può indicare l’URL `file:///…/playwright/index.mjs` di un runtime locale. Non occorrono dipendenze aggiuntive in produzione.
+Per il controllo browser opzionale, avvia il sito sulla porta 4174 e usa `node scripts/check-europe-browser.ts`; Playwright arriva con `npm ci`, perché è una `devDependency` dichiarata. `EUROPE_ORIGIN` cambia l’indirizzo e `PLAYWRIGHT_MODULE` può indicare l’URL `file:///…/playwright/index.mjs` di un runtime installato altrove. Il deploy non lo installa: `npm ci --omit=dev` prende solo le `dependencies`.
 
 La pagina **Redditi** (`/redditi`, anche `/en/redditi`) mostra tutte le classi di reddito e le fasce d’età prima di qualsiasi input: una tabella a calore con nove fasce riassuntive (le 34 classi MEF originali su richiesta) e, sotto, un confronto facoltativo che colloca un reddito complessivo dichiarato nella distribuzione nazionale o nella fascia d’età scelta. Non converte RAL o netto e non interpola percentili dentro le classi: il risultato è un intervallo. La frase d’apertura riporta due fatti calcolati dallo snapshot (quota sotto i 20.000 euro, quota sopra i 50.000).
 
@@ -88,23 +91,25 @@ Fonte: **MEF, Dipartimento delle Finanze** (`www1.finanze.gov.it`), dichiarazion
 npm run sync:income
 ```
 
-Per passare a un nuovo anno va aggiornato esplicitamente `scripts/sync-income.mjs`, insieme ai riferimenti nelle pagine.
+Per passare a un nuovo anno va aggiornato esplicitamente `scripts/sync-income.ts`, insieme ai riferimenti nelle pagine.
 
 ## Navigazione e pagine nuove
 
-Le pagine vivono in un registro unico, `NAV_LINKS` in `public/app.js` (gruppo, etichetta, domanda, riga di presentazione). Da lì nascono il menu a gruppi dell’header (pulsanti «Lo Stato», «Dove ti collochi?» e «E rispetto agli altri?» (oggi solo Europa: pronto per altri confronti, paesi, regioni, governi) che aprono l’elenco delle pagine con la loro domanda; su telefono il pannello mostra tutti i gruppi aperti), la griglia «Le altre domande» in home e i controlli dei test. La lista completa dei file da toccare per una pagina nuova è in `AGENTS.md`; `npm test` segnala ogni dimenticanza, compresa la riga in `site-assets.json` senza cui la pagina risponde 404 su Vercel.
+Le pagine vivono in un registro unico, `NAV_LINKS` in `src/site/app/nav.ts` (gruppo, etichetta, domanda, riga di presentazione). Il file da modificare è quello: `public/app/nav.js` e `public/app.js` sono output di `npm run build:site`, sono in `.gitignore` e la build successiva li riscrive.
+
+Da `NAV_LINKS` nascono il menu a gruppi dell’header (pulsanti «Lo Stato» con I conti, Previsto e speso, Debito pubblico, Pensioni e Lavoro; «Dove ti collochi?» con Le mie tasse, Redditi e Ricchezza; «E rispetto agli altri?» con Regioni, Europa, Crescita e Pressione fiscale), la griglia «Le altre domande» in home e i controlli dei test. Su telefono il pannello mostra tutti i gruppi aperti. La lista completa dei file da toccare per una pagina nuova è in `AGENTS.md`; `npm test` segnala ogni dimenticanza, compresa la riga in `site-assets.json` senza cui la pagina risponde 404 su Vercel.
 
 ## Che cosa è fonte e che cosa è inferenza
 
 Provengono dal MEF: titolo, descrizione, tema, tag, data di modifica, frequenza, risorse, licenza e valori del conto. Sono inferenze dichiarate del portale: tipo di contenuto, cadenza, anni estratti dal testo e raggruppamenti visivi del diagramma. Queste ultime servono per orientarsi e non modificano i dati originali, che restano raggiungibili da ogni scheda.
 
-Il pulsante "Rivalutato a oggi" usa una terza categoria: una **fonte esterna dichiarata**. L'indice NIC dei prezzi al consumo pubblicato da ISTAT non proviene da BDAP; è una serie curata a mano in `scripts/sync-inflation.mjs`, aggiornata quando ISTAT pubblica il dato definitivo dell'anno, e citata separatamente ovunque venga usata. Il valore nominale — quello davvero pubblicato dal MEF — resta sempre disponibile passando a "Come pubblicato".
+Il pulsante "Rivalutato a oggi" usa una terza categoria: una **fonte esterna dichiarata**. L'indice NIC dei prezzi al consumo pubblicato da ISTAT non proviene da BDAP; è una serie curata a mano in `scripts/sync-inflation.ts`, aggiornata quando ISTAT pubblica il dato definitivo dell'anno, e citata separatamente ovunque venga usata. Il valore nominale — quello davvero pubblicato dal MEF — resta sempre disponibile passando a "Come pubblicato".
 
-La scheda "Come stanno famiglie, occupazione e redditi?" usa una quarta fonte esterna dichiarata: indicatori Eurostat su disuguaglianza, povertà, occupazione e disoccupazione, sincronizzati in `scripts/sync-households.mjs` direttamente dall'API SDMX 2.1 di Eurostat. Sono dati che l'Italia trasmette tramite ISTAT, non pubblicazioni BDAP; i salari individuali restano fuori portata.
+La scheda "Come stanno famiglie, occupazione e redditi?" usa una quarta fonte esterna dichiarata: indicatori Eurostat su disuguaglianza, povertà, occupazione e disoccupazione, sincronizzati in `scripts/sync-households.ts` direttamente dall'API SDMX 2.1 di Eurostat. Sono dati che l'Italia trasmette tramite ISTAT, non pubblicazioni BDAP; i salari individuali restano fuori portata.
 
-La pagina "Ricchezza delle famiglie" usa una quinta fonte esterna dichiarata: i Conti distributivi sulla ricchezza delle famiglie italiane (Distributional Wealth Accounts) della Banca d'Italia, statistiche sperimentali trimestrali sincronizzate in `scripts/sync-wealth.mjs` dal file ufficiale pubblicato su bancaditalia.it. Le soglie dei decili sono della fonte; la posizione stimata di una famiglia fra due soglie è un'interpolazione del portale, dichiarata come tale.
+La pagina "Ricchezza delle famiglie" usa una quinta fonte esterna dichiarata: i Conti distributivi sulla ricchezza delle famiglie italiane (Distributional Wealth Accounts) della Banca d'Italia, statistiche sperimentali trimestrali sincronizzate in `scripts/sync-wealth.ts` dal file ufficiale pubblicato su bancaditalia.it. Le soglie dei decili sono della fonte; la posizione stimata di una famiglia fra due soglie è un'interpolazione del portale, dichiarata come tale.
 
-La pagina "Regioni" usa una sesta fonte esterna dichiarata: i Conti Pubblici Territoriali (CPT) della Presidenza del Consiglio dei Ministri, Dipartimento per le politiche di coesione, sincronizzati in `scripts/sync-territorial-accounts.mjs` dal catalogo open nazionale su `politichecoesione.governo.it` (licenza CC BY 3.0 IT, tavole `EN_PA_TS_CETOT` e `SP_PA_TS_CETOT`, settore PA consolidato, milioni di euro correnti, 2000–2023). Entrate e spese di ogni regione sono della fonte; il **residuo fiscale** (entrate meno spese) non è pubblicato dai CPT: lo calcola il portale, lo etichetta come calcolo e non ne mostra mai una percentuale, perché cambia segno da regione a regione. La stessa pagina affianca la Spesa Statale Regionalizzata di BDAP (`scripts/sync-state-spending-regions.mjs`, snapshot separato `state-spending-regions.json`): è spesa del solo bilancio dello Stato, al netto degli interessi, e la pagina dice che i due perimetri non si sommano né si confrontano.
+La pagina "Regioni" usa una sesta fonte esterna dichiarata: i Conti Pubblici Territoriali (CPT) della Presidenza del Consiglio dei Ministri, Dipartimento per le politiche di coesione, sincronizzati in `scripts/sync-territorial-accounts.ts` dal catalogo open nazionale su `politichecoesione.governo.it` (licenza CC BY 3.0 IT, tavole `EN_PA_TS_CETOT` e `SP_PA_TS_CETOT`, settore PA consolidato, milioni di euro correnti, 2000–2023). Entrate e spese di ogni regione sono della fonte; il **residuo fiscale** (entrate meno spese) non è pubblicato dai CPT: lo calcola il portale, lo etichetta come calcolo e non ne mostra mai una percentuale, perché cambia segno da regione a regione. La stessa pagina affianca la Spesa Statale Regionalizzata di BDAP (`scripts/sync-state-spending-regions.ts`, snapshot separato `state-spending-regions.json`): è spesa del solo bilancio dello Stato, al netto degli interessi, e la pagina dice che i due perimetri non si sommano né si confrontano. Nessuno dei due script è collegato a uno script npm: `npm run sync` non li esegue, vanno lanciati a mano con `node`.
 
 ## Verifica
 
@@ -112,7 +117,7 @@ La pagina "Regioni" usa una sesta fonte esterna dichiarata: i Conti Pubblici Ter
 npm run check
 ```
 
-I test controllano la normalizzazione, il vincolo sui domini ufficiali e l’integrità dello snapshot locale.
+Esegue in ordine `build:site`, `typecheck` (`tsc -b --noEmit`), `lint` (ESLint), `format:check` (Prettier), `check:escapes` (nessun `any`, nessun `@ts-ignore`) e `npm test`. È lo stesso comando che gira in CI su ogni push e ogni pull request (`.github/workflows/check.yml`, Node 24). I test controllano la normalizzazione, il vincolo sui domini ufficiali e l’integrità dello snapshot locale.
 
 ## Direzione del prodotto
 
@@ -124,4 +129,4 @@ La lettura approfondita di famiglie, campi, collegamenti e limiti è documentata
 
 Le analisi scelte, quelle da sviluppare e le domande che BDAP non può risolvere da sola sono riassunte in [`analyses.md`](analyses.md).
 
-Su mobile la home mostra un elenco leggibile di entrate previste e spese autorizzate, con barre sulla stessa scala e saldo da finanziare separato. «Vedi il flusso completo» apre il Sankey; i dettagli restano accessibili toccando le voci. Anno e rivalutazione restano condivisi, mentre il desktop mantiene il Sankey iniziale. Verifica opzionale: `node scripts/check-home-mobile.mjs` con lo stesso runtime Playwright.
+Su mobile la home mostra un elenco leggibile di entrate previste e spese autorizzate, con barre sulla stessa scala e saldo da finanziare separato. «Vedi il flusso completo» apre il Sankey; i dettagli restano accessibili toccando le voci. Anno e rivalutazione restano condivisi, mentre il desktop mantiene il Sankey iniziale. Verifica opzionale: `node scripts/check-home-mobile.ts` con lo stesso runtime Playwright.

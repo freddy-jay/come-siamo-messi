@@ -1,0 +1,1552 @@
+// Le forme condivise da tutto il sito: uno snapshot per ogni file in public/data/, lo
+// stato dell'applicazione, i nodi della pagina e gli insiemi chiusi (modi di lettura,
+// scene, misure del conto).
+//
+// Questo file è l'unica dichiarazione del formato di ogni snapshot: lo script di sync che
+// lo scrive importa da qui i tipi che finiscono nel JSON, invece di ridichiararli. Così
+// chi produce e chi legge non possono raccontare due cose diverse, e un campo che lo
+// script sa emettere nullo è nullo anche qui. Dove un valore può mancare, il null è
+// un'informazione da mostrare ("non pubblicato"), non uno zero da sommare.
+//
+// Le guardie is*Snapshot() stanno accanto alla loro interfaccia e sono l'unico controllo
+// che il sito fa sul file scaricato: oltre alle chiavi di primo livello scendono di un
+// livello sui campi che le pagine leggono davvero, così uno snapshot che passa non può
+// poi far esplodere il disegno su una chiave assente.
+
+// Le etichette che gli snapshot pubblicano nelle due lingue del sito.
+export interface Bilingual {
+  readonly it: string;
+  readonly en: string;
+}
+
+// ---------------------------------------------------------------------------
+// Insiemi chiusi
+// ---------------------------------------------------------------------------
+
+// La funzione di traduzione: si usa come template (t`Testo ${valore}`) e in italiano
+// restituisce il testo così com'è.
+export type Translate = (strings: TemplateStringsArray, ...values: readonly unknown[]) => string;
+
+// "Come pubblicato" contro "Rivalutato a oggi".
+export type ValueMode = "nominal" | "real";
+
+// L'interruttore euro/quota di una scheda. I due valori sono quelli scritti in
+// data-unit dai pulsanti disegnati da mountUnitSwitch, non nomi nuovi.
+export type UnitMode = "absolute" | "share";
+
+// Le schede che oggi hanno l'interruttore euro/quota.
+export type UnitKey = "pension" | "interest";
+
+// Il denominatore dichiarato delle quote: sta in SHARE_BASES ed è nominato sul pulsante.
+export type ShareBaseId = "finalSpending";
+
+// Le grandezze del conto dello Stato: gli id di measures in state-account.json, gli
+// stessi che riempiono il menu "Scegli il dato" e SHARE_BASES/BALANCE_MEASURES.
+export type AccountMeasure = "finalRevenue" | "finalSpending" | "netBalance" | "primaryBalance" | "publicSaving";
+
+// Il menu "Scegli il conto" della scheda sui motori della variazione ha due sole voci.
+export type DriverMeasure = "finalSpending" | "finalRevenue";
+
+// I nodi del diagramma di flusso che si possono aprire in dettaglio.
+export type AccountDetailId = "taxRevenue" | "otherRevenue" | "financingGap" | "currentSpending" | "capitalSpending" | "total" | "surplus";
+
+// Il catalogo si guarda per famiglie o per singole pubblicazioni.
+export type CatalogMode = "families" | "datasets";
+
+export type PensionSceneId = "spend" | "funding" | "pensioners" | "retirement";
+
+export type DebtSceneId = "stock" | "instruments" | "holders" | "maturity";
+
+export type WealthSceneId = "quanto" | "composizione" | "distribuzione" | "distanza" | "scenario" | "gradino" | "conti";
+
+export type ExplorerId = "budget" | "taxes" | "rigidity" | "governments" | "households" | "works" | "territories" | "health";
+
+// Le anomalie in home riusano explorerSelections pur non essendo una scena del mazzo.
+export type ExplorerSelectionId = ExplorerId | "anomalies";
+
+export type PlaygroundId = "analysis" | "pensions" | "debt" | "wealth" | "homeAnomalies";
+
+// Le scelte di una scena: le chiavi sono i data-control del suo markup, i valori
+// arrivano dai controlli (stringhe) o dai valori di partenza (numeri, oppure null
+// quando "nessuna voce aperta").
+export type SceneSelection = Record<string, string | number | null>;
+
+// Quello che ogni renderer di scena deve restituire: mountPlayground legge questi campi
+// senza guardie, quindi non possono mancare.
+export interface SceneView {
+  title?: string;
+  lead?: string;
+  controls: string;
+  stage: string;
+  readout: string;
+  boundary: string;
+  source: string;
+  mount?: (stage: HTMLElement) => void;
+}
+
+export interface PlaygroundController {
+  render(): void;
+  bind(): void;
+}
+
+// La guardia di uno snapshot: fetchJson non restituisce niente senza averla passata.
+export type SnapshotGuard<T> = (value: unknown) => value is T;
+
+// ---------------------------------------------------------------------------
+// Aiuti per le guardie
+// ---------------------------------------------------------------------------
+
+// Un oggetto, non un array: typeof [] vale "object", quindi senza Array.isArray una
+// guardia accetterebbe [] al posto di { source: ... } e la pagina si romperebbe dopo.
+function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function hasRecords(value: Readonly<Record<string, unknown>>, keys: readonly string[]): boolean {
+  return keys.every(key => isRecord(value[key]));
+}
+
+function hasArrays(value: Readonly<Record<string, unknown>>, keys: readonly string[]): boolean {
+  return keys.every(key => Array.isArray(value[key]));
+}
+
+// Il valore sotto una chiave, se è un oggetto: così una guardia scende di un livello
+// senza ripetere il controllo riga per riga.
+function recordAt(value: Readonly<Record<string, unknown>>, key: string): Readonly<Record<string, unknown>> | undefined {
+  const nested = value[key];
+  return isRecord(nested) ? nested : undefined;
+}
+
+// Ogni chiave è un elenco di oggetti. È il minimo perché chi disegna la pagina possa
+// leggere i campi di una riga senza trovarsi un numero o una stringa al suo posto.
+function hasRecordArrays(value: Readonly<Record<string, unknown>>, keys: readonly string[]): boolean {
+  return keys.every(key => {
+    const list = value[key];
+    return Array.isArray(list) && list.every(isRecord);
+  });
+}
+
+// Un elenco di stringhe: le liste di codici (geografie, livelli, anni come stringa).
+function hasStringArrays(value: Readonly<Record<string, unknown>>, keys: readonly string[]): boolean {
+  return keys.every(key => {
+    const list = value[key];
+    return Array.isArray(list) && list.every(item => typeof item === "string");
+  });
+}
+
+// Un elenco di numeri: gli anni di copertura pubblicati come array.
+function hasNumberArrays(value: Readonly<Record<string, unknown>>, keys: readonly string[]): boolean {
+  return keys.every(key => {
+    const list = value[key];
+    return Array.isArray(list) && list.every(item => typeof item === "number");
+  });
+}
+
+// La fonte dichiarata di uno snapshot esterno: etichetta, nota, indirizzo, data di lettura
+// e l'elenco dei dataset interrogati. Ogni pagina le stampa tutte in fondo alla scheda.
+function isExternalSource(value: Readonly<Record<string, unknown>>, key: string): boolean {
+  const source = recordAt(value, key);
+  return source !== undefined && hasStrings(source, ["label", "note", "url", "retrievedAt"]) && hasRecordArrays(source, ["datasets"]);
+}
+
+function hasNumbers(value: Readonly<Record<string, unknown>>, keys: readonly string[]): boolean {
+  return keys.every(key => typeof value[key] === "number");
+}
+
+function hasStrings(value: Readonly<Record<string, unknown>>, keys: readonly string[]): boolean {
+  return keys.every(key => typeof value[key] === "string");
+}
+
+// ---------------------------------------------------------------------------
+// public/data/inflation.json — indice NIC ISTAT, mantenuto a mano
+// ---------------------------------------------------------------------------
+
+export interface InflationSource {
+  readonly label: string;
+  readonly note: string;
+  readonly url: string;
+  readonly maintained: string;
+}
+
+export interface InflationRate {
+  readonly year: number;
+  readonly rate: number;
+}
+
+export interface InflationSnapshot {
+  readonly source: InflationSource;
+  readonly unit: string;
+  readonly startYear: number;
+  readonly latestYear: number;
+  readonly rates: readonly InflationRate[];
+  readonly index: Readonly<Record<string, number>>;
+}
+
+export function isInflationSnapshot(value: unknown): value is InflationSnapshot {
+  if (!isRecord(value) || !hasNumbers(value, ["startYear", "latestYear"]) || !hasStrings(value, ["unit"])) return false;
+  if (!hasRecords(value, ["index"]) || !hasRecordArrays(value, ["rates"])) return false;
+  const source = recordAt(value, "source");
+  return source !== undefined && hasStrings(source, ["label", "note", "url", "maintained"]);
+}
+
+// ---------------------------------------------------------------------------
+// public/data/state-account.json — il conto dello Stato
+// ---------------------------------------------------------------------------
+
+export interface StateAccountDataset {
+  readonly code: string;
+  readonly title: string;
+  readonly updated: string;
+  readonly apiUrl: string;
+  readonly resourceUrl: string;
+  readonly role: string;
+}
+
+export interface StateAccountSource {
+  readonly name: string;
+  readonly organization: string;
+  readonly retrievedAt: string;
+  readonly datasets: readonly StateAccountDataset[];
+}
+
+export interface StateAccountCoverage {
+  readonly startYear: number;
+  readonly latestActualYear: number;
+  readonly latestBudgetYear: number;
+}
+
+export interface AccountMeasureInfo {
+  readonly id: AccountMeasure;
+  readonly label: Bilingual;
+  readonly description: Bilingual;
+}
+
+// Gli importi di un anno, nella riga del rendiconto o in quella del bilancio.
+export interface AccountAmounts {
+  readonly finalRevenue: number;
+  readonly finalSpending: number;
+  readonly netBalance: number;
+  readonly primaryBalance: number;
+  readonly publicSaving: number;
+  readonly currentSpending: number;
+  readonly interestSpending: number;
+  readonly capitalSpending: number;
+  readonly taxRevenue: number;
+  readonly nonTaxRevenue: number;
+  readonly assetSaleRevenue: number;
+}
+
+// inferred segnala una voce ricostruita dal portale, non pubblicata così da BDAP.
+export interface AccountDetailItem {
+  readonly code: string;
+  readonly label: string;
+  readonly value: number;
+  readonly inferred?: boolean;
+}
+
+export interface AccountDetails {
+  readonly taxRevenue: readonly AccountDetailItem[];
+  readonly otherRevenue: readonly AccountDetailItem[];
+  readonly currentSpending: readonly AccountDetailItem[];
+  readonly capitalSpending: readonly AccountDetailItem[];
+}
+
+// Il secondo livello: per ogni codice del primo livello le sue voci. I codici presenti
+// cambiano da un anno all'altro, quindi la mappa è aperta.
+export interface AccountDeepDetails {
+  readonly taxRevenue: Readonly<Record<string, readonly AccountDetailItem[]>>;
+  readonly otherRevenue: Readonly<Record<string, readonly AccountDetailItem[]>>;
+  readonly currentSpending: Readonly<Record<string, readonly AccountDetailItem[]>>;
+  readonly capitalSpending: Readonly<Record<string, readonly AccountDetailItem[]>>;
+}
+
+// budget è nullo negli anni in cui la Legge di Bilancio non ha una riga per l'anno del
+// rendiconto: il confronto fra previsione e consuntivo semplicemente non esiste, e uno
+// zero al suo posto sarebbe un dato inventato.
+export interface StateAccountRow {
+  readonly year: number;
+  readonly actual: AccountAmounts;
+  readonly budget: AccountAmounts | null;
+  readonly details: AccountDetails;
+  readonly deepDetails: AccountDeepDetails;
+}
+
+export interface StateAccountSnapshot {
+  readonly source: StateAccountSource;
+  readonly unit: string;
+  readonly coverage: StateAccountCoverage;
+  readonly measures: readonly AccountMeasureInfo[];
+  readonly series: readonly StateAccountRow[];
+}
+
+export function isStateAccountSnapshot(value: unknown): value is StateAccountSnapshot {
+  if (!isRecord(value) || !hasStrings(value, ["unit"]) || !hasRecordArrays(value, ["measures", "series"])) return false;
+  const source = recordAt(value, "source");
+  if (source === undefined || !hasStrings(source, ["name", "organization", "retrievedAt"]) || !hasRecordArrays(source, ["datasets"])) return false;
+  const coverage = recordAt(value, "coverage");
+  return coverage !== undefined && hasNumbers(coverage, ["startYear", "latestActualYear", "latestBudgetYear"]);
+}
+
+// ---------------------------------------------------------------------------
+// public/data/catalog.json — il catalogo BDAP normalizzato
+// ---------------------------------------------------------------------------
+
+export interface CatalogSource {
+  readonly name: string;
+  readonly organization: string;
+  readonly documentationUrl: string;
+  readonly apiUrl: string;
+  readonly license: string;
+  readonly retrievedAt: string;
+}
+
+export interface CatalogQuality {
+  readonly apiIdentifierCount: number;
+  readonly searchableDatasetCount: number;
+  readonly unindexedIdentifiers: number;
+  readonly note: string;
+}
+
+export interface CatalogCount {
+  readonly name: string;
+  readonly count: number;
+}
+
+export interface CatalogStats {
+  readonly totalDatasets: number;
+  readonly totalResources: number;
+  readonly themes: readonly CatalogCount[];
+  readonly contentTypes: readonly CatalogCount[];
+  readonly formats: readonly CatalogCount[];
+  readonly totalFamilies: number;
+}
+
+export interface CatalogResource {
+  readonly name: string;
+  readonly format: string;
+  readonly kind: string;
+  readonly size: number | null;
+  readonly url: string;
+}
+
+// cadence è un'inferenza del portale: BDAP dichiara "Sconosciuta" su ogni record.
+export interface CatalogTemporal {
+  readonly years: readonly number[];
+  readonly cadence: string;
+}
+
+export interface CatalogDataset {
+  readonly id: string;
+  readonly name: string;
+  readonly title: string;
+  readonly description: string;
+  readonly code: string | null;
+  readonly theme: string;
+  readonly contentType: string;
+  readonly temporal: CatalogTemporal;
+  readonly created: string;
+  readonly updated: string;
+  readonly frequency: string;
+  readonly tags: readonly string[];
+  readonly formats: readonly string[];
+  readonly resources: readonly CatalogResource[];
+  readonly apiUrl: string;
+  readonly familyId: string;
+}
+
+export interface CatalogFamily {
+  readonly id: string;
+  readonly title: string;
+  readonly description: string;
+  readonly theme: string;
+  readonly contentType: string;
+  readonly datasetCount: number;
+  readonly representativeId: string;
+  readonly yearStart: number | null;
+  readonly yearEnd: number | null;
+  readonly cadences: readonly string[];
+  readonly formats: readonly string[];
+  readonly tags: readonly string[];
+}
+
+export interface CatalogSnapshot {
+  readonly source: CatalogSource;
+  readonly quality: CatalogQuality;
+  readonly stats: CatalogStats;
+  readonly datasets: readonly CatalogDataset[];
+  readonly families: readonly CatalogFamily[];
+}
+
+export function isCatalogSnapshot(value: unknown): value is CatalogSnapshot {
+  if (!isRecord(value) || !hasRecordArrays(value, ["datasets", "families"])) return false;
+  const source = recordAt(value, "source");
+  if (source === undefined || !hasStrings(source, ["name", "organization", "documentationUrl", "apiUrl", "license", "retrievedAt"])) return false;
+  const quality = recordAt(value, "quality");
+  if (quality === undefined || !hasNumbers(quality, ["apiIdentifierCount", "searchableDatasetCount", "unindexedIdentifiers"])) return false;
+  const stats = recordAt(value, "stats");
+  return (
+    stats !== undefined &&
+    hasNumbers(stats, ["totalDatasets", "totalResources", "totalFamilies"]) &&
+    hasRecordArrays(stats, ["themes", "contentTypes", "formats"])
+  );
+}
+
+// ---------------------------------------------------------------------------
+// public/data/atlas.json e atlas.en.json — l'atlante dei sistemi informativi
+// ---------------------------------------------------------------------------
+
+export interface AtlasProfile {
+  readonly id: string;
+  readonly theme: string;
+  readonly title: string;
+  readonly grain: string;
+  readonly coverage: string;
+  readonly dimensions: readonly string[];
+  readonly measures: readonly string[];
+  readonly keys: readonly string[];
+  readonly use: string;
+  readonly limit: string;
+  readonly evidence: readonly string[];
+}
+
+export interface AtlasSnapshot {
+  readonly title: string;
+  readonly method: string;
+  readonly profiles: readonly AtlasProfile[];
+}
+
+export function isAtlasSnapshot(value: unknown): value is AtlasSnapshot {
+  return isRecord(value) && hasStrings(value, ["title", "method"]) && hasRecordArrays(value, ["profiles"]);
+}
+
+// ---------------------------------------------------------------------------
+// public/data/analyses.json — le analisi trasversali
+// ---------------------------------------------------------------------------
+
+export interface AnalysesDataset {
+  readonly role: string;
+  readonly code: string;
+  readonly title: string;
+  readonly apiUrl: string;
+  readonly resourceUrl: string;
+  readonly updated: string;
+}
+
+export interface AnalysesSource {
+  readonly name: string;
+  readonly retrievedAt: string;
+  readonly datasets: readonly AnalysesDataset[];
+  readonly governments: readonly string[];
+}
+
+export interface BudgetExecutionCategory {
+  readonly code: string;
+  readonly label: string;
+  readonly initial: number;
+  readonly variations: number;
+  readonly definitive: number;
+  readonly paidCompetence: number;
+  readonly paidResiduals: number;
+}
+
+export interface BudgetExecutionYear {
+  readonly year: number;
+  readonly initial: number;
+  readonly variations: number;
+  readonly definitive: number;
+  readonly paidCompetence: number;
+  readonly paidResiduals: number;
+  readonly categories: readonly BudgetExecutionCategory[];
+}
+
+export interface RevenueCollectionCategory {
+  readonly code: string;
+  readonly label: string;
+  readonly initial: number;
+  readonly variations: number;
+  readonly definitive: number;
+  readonly assessed: number;
+  readonly paidToTreasury: number;
+  readonly awaitingTransfer: number;
+  readonly awaitingCollection: number;
+  readonly collected: number;
+}
+
+export interface RevenueCollectionYear {
+  readonly year: number;
+  readonly initial: number;
+  readonly variations: number;
+  readonly definitive: number;
+  readonly assessed: number;
+  readonly paidToTreasury: number;
+  readonly awaitingTransfer: number;
+  readonly awaitingCollection: number;
+  readonly categories: readonly RevenueCollectionCategory[];
+  readonly collected: number;
+}
+
+export interface MissionAmount {
+  readonly code: string;
+  readonly label: string;
+  readonly value: number;
+}
+
+export interface MonthlySpendingMonth {
+  readonly year: number;
+  readonly month: number;
+  readonly total: number;
+  readonly missions: readonly MissionAmount[];
+}
+
+export interface MonthlySpendingYear {
+  readonly year: number;
+  readonly months: readonly MonthlySpendingMonth[];
+}
+
+// I mesi che la fonte non pubblica: si dice che mancano, non valgono zero.
+export interface MonthlySpendingGap {
+  readonly year: number;
+  readonly months: readonly number[];
+}
+
+export interface MonthlySpending {
+  readonly years: readonly MonthlySpendingYear[];
+  readonly missing: readonly MonthlySpendingGap[];
+}
+
+export interface WorksSector {
+  readonly label: string;
+  readonly projects: number;
+  readonly funding: number;
+}
+
+// expectedEnd e actualEnd sono stringhe vuote quando la data non è pubblicata.
+export interface WorksProject {
+  readonly key: string;
+  readonly cup: string;
+  readonly title: string;
+  readonly status: string;
+  readonly sector: string;
+  readonly funding: number;
+  readonly fundingGap: number;
+  readonly plannedCost: number;
+  readonly effectiveCost: number;
+  readonly expectedEnd: string;
+  readonly actualEnd: string;
+  readonly realized: number;
+  readonly remaining: number;
+  readonly paid: number;
+  readonly progress: number | null;
+}
+
+export interface WorksRegion {
+  readonly code: string;
+  readonly label: string;
+  readonly projectCount: number;
+  readonly funding: number;
+  readonly fundingGap: number;
+  readonly plannedCost: number;
+  readonly effectiveCost: number;
+  readonly realized: number;
+  readonly remaining: number;
+  readonly paid: number;
+  readonly completedCount: number;
+  readonly delayedCount: number;
+  readonly topSectors: readonly WorksSector[];
+  readonly topProjects: readonly WorksProject[];
+}
+
+export interface MunicipalityTitle {
+  readonly code: string;
+  readonly label: string;
+  readonly value: number;
+}
+
+export interface Municipality {
+  readonly regionCode: string;
+  readonly provinceCode: string;
+  readonly province: string;
+  readonly provinceShort: string;
+  readonly municipalityCode: string;
+  readonly name: string;
+  readonly population: number;
+  readonly total: number;
+  readonly perCapita: number;
+  readonly band: string;
+  readonly percentile: number;
+  readonly titles: readonly MunicipalityTitle[];
+}
+
+export interface TerritoriesCoverage {
+  readonly requestedRegions: number;
+  readonly includedRegions: number;
+  readonly unavailableRegionCodes: readonly string[];
+}
+
+export interface TerritoriesBlock {
+  readonly year: number;
+  readonly municipalities: readonly Municipality[];
+  readonly regions: readonly string[];
+  readonly bands: readonly string[];
+  readonly regionLabels: Readonly<Record<string, string>>;
+  readonly coverage: TerritoriesCoverage;
+}
+
+export interface HealthYear {
+  readonly year: number;
+  readonly total: number;
+  readonly personnel: number;
+  readonly services: number;
+  readonly pharmaceuticals: number;
+  readonly depreciation: number;
+  readonly other: number;
+}
+
+export interface HealthRegion {
+  readonly code: string;
+  readonly label: string;
+  readonly total: number;
+  readonly personnel: number;
+  readonly services: number;
+  readonly pharmaceuticals: number;
+  readonly depreciation: number;
+  readonly other: number;
+}
+
+export interface HealthPharma {
+  readonly year: number;
+  readonly regionCode: string;
+  readonly region: string;
+  readonly value: number;
+}
+
+export interface HealthBlock {
+  readonly series: readonly HealthYear[];
+  readonly regions: readonly HealthRegion[];
+  readonly pharma: readonly HealthPharma[];
+}
+
+export interface EmploymentYear {
+  readonly year: number;
+  readonly fullTime: number;
+  readonly women: number;
+  readonly men: number;
+  readonly partTime: number;
+  readonly flexible: number;
+  readonly hires: number;
+  readonly exits: number;
+  readonly aged55Plus: number;
+  readonly ageTotal: number;
+}
+
+export interface EmploymentContract {
+  readonly label: string;
+  readonly value: number;
+}
+
+export interface EmploymentBlock {
+  readonly series: readonly EmploymentYear[];
+  readonly contracts: readonly EmploymentContract[];
+}
+
+export interface EuropeanFundsSource {
+  readonly label: string;
+  readonly value: number;
+}
+
+export interface EuropeanFundsQuarter {
+  readonly year: number;
+  readonly quarter: number;
+  readonly total: number;
+  readonly sources: readonly EuropeanFundsSource[];
+}
+
+export interface EuropeanFundsYear {
+  readonly year: number;
+  readonly total: number;
+  readonly quarters: readonly EuropeanFundsQuarter[];
+}
+
+export interface EuropeanFundsBlock {
+  readonly years: readonly EuropeanFundsYear[];
+}
+
+// end è null solo per il governo in carica.
+export interface Government {
+  readonly id: string;
+  readonly name: string;
+  readonly start: string;
+  readonly end: string | null;
+}
+
+export interface AnalysesSnapshot {
+  readonly source: AnalysesSource;
+  readonly budgetExecution: readonly BudgetExecutionYear[];
+  readonly revenueCollection: readonly RevenueCollectionYear[];
+  readonly monthly: MonthlySpending;
+  readonly works: readonly WorksRegion[];
+  readonly territories: TerritoriesBlock;
+  readonly health: HealthBlock;
+  readonly employment: EmploymentBlock;
+  readonly europeanFunds: EuropeanFundsBlock;
+  readonly governments: readonly Government[];
+}
+
+export function isAnalysesSnapshot(value: unknown): value is AnalysesSnapshot {
+  if (!isRecord(value) || !hasRecordArrays(value, ["budgetExecution", "revenueCollection", "works", "governments"])) return false;
+  const source = recordAt(value, "source");
+  if (source === undefined || !hasStrings(source, ["name", "retrievedAt"]) || !hasRecordArrays(source, ["datasets"])) return false;
+  if (!hasStringArrays(source, ["governments"])) return false;
+  const monthly = recordAt(value, "monthly");
+  if (monthly === undefined || !hasRecordArrays(monthly, ["years", "missing"])) return false;
+  const territories = recordAt(value, "territories");
+  if (territories === undefined || !hasNumbers(territories, ["year"]) || !hasRecordArrays(territories, ["municipalities"])) return false;
+  if (!hasStringArrays(territories, ["regions", "bands"]) || !hasRecords(territories, ["regionLabels", "coverage"])) return false;
+  const health = recordAt(value, "health");
+  if (health === undefined || !hasRecordArrays(health, ["series", "regions", "pharma"])) return false;
+  const employment = recordAt(value, "employment");
+  if (employment === undefined || !hasRecordArrays(employment, ["series", "contracts"])) return false;
+  const europeanFunds = recordAt(value, "europeanFunds");
+  return europeanFunds !== undefined && hasRecordArrays(europeanFunds, ["years"]);
+}
+
+// ---------------------------------------------------------------------------
+// public/data/debt.json e pensions.json — serie Eurostat dichiarate come esterne
+// ---------------------------------------------------------------------------
+
+export interface EurostatDatasetRef {
+  readonly id: string;
+  readonly code: string;
+  readonly label: string;
+  readonly apiUrl: string;
+}
+
+// Le note di qualità Eurostat (p provvisorio, e stimato, b rottura di serie) per le
+// voci dell'anno: la mappa è aperta perché non tutte le voci ne hanno una.
+export type EurostatFlags = Readonly<Record<string, string>>;
+
+export interface DebtSource {
+  readonly label: string;
+  readonly note: string;
+  readonly url: string;
+  readonly retrievedAt: string;
+  readonly datasets: readonly EurostatDatasetRef[];
+}
+
+export interface DebtCoverage {
+  readonly startYear: number;
+  readonly latestYear: number;
+  readonly compositionStartYear: number;
+  readonly compositionLatestYear: number;
+}
+
+export interface DebtStockRow {
+  readonly year: number;
+  readonly euro: number;
+  readonly gdpShare: number;
+  readonly flags?: EurostatFlags;
+}
+
+export interface DebtInstrumentsRow {
+  readonly year: number;
+  readonly securities: number;
+  readonly loans: number;
+  readonly currencyDeposits: number;
+  readonly flags?: EurostatFlags;
+}
+
+export interface DebtHoldersRow {
+  readonly year: number;
+  readonly centralBank: number;
+  readonly otherBanks: number;
+  readonly otherFinancial: number;
+  readonly householdsOther: number;
+  readonly nonFinancialCorp: number;
+  readonly restOfWorld: number;
+  readonly flags?: EurostatFlags;
+}
+
+export interface DebtMaturityRow {
+  readonly year: number;
+  readonly upTo1: number;
+  readonly y1to5: number;
+  readonly y5to10: number;
+  readonly y10to30: number;
+  readonly over30: number;
+  readonly flags?: EurostatFlags;
+}
+
+export interface DebtSnapshot {
+  readonly source: DebtSource;
+  readonly coverage: DebtCoverage;
+  readonly stock: readonly DebtStockRow[];
+  readonly instruments: readonly DebtInstrumentsRow[];
+  readonly holders: readonly DebtHoldersRow[];
+  readonly maturity: readonly DebtMaturityRow[];
+}
+
+export function isDebtSnapshot(value: unknown): value is DebtSnapshot {
+  if (!isRecord(value) || !isExternalSource(value, "source")) return false;
+  if (!hasRecordArrays(value, ["stock", "instruments", "holders", "maturity"])) return false;
+  const coverage = recordAt(value, "coverage");
+  return coverage !== undefined && hasNumbers(coverage, ["startYear", "latestYear", "compositionStartYear", "compositionLatestYear"]);
+}
+
+export interface PensionsSource {
+  readonly label: string;
+  readonly note: string;
+  readonly url: string;
+  readonly retrievedAt: string;
+  readonly datasets: readonly EurostatDatasetRef[];
+}
+
+export interface PensionsCoverage {
+  readonly startYear: number;
+  readonly latestYear: number;
+  readonly cohortStartYear: number;
+  readonly cohortLatestObservedYear: number;
+  readonly cohortLatestProjectedYear: number;
+}
+
+export interface PensionExpenditureRow {
+  readonly year: number;
+  readonly total: number;
+  readonly oldAge: number;
+  readonly survivors: number;
+  readonly disability: number;
+}
+
+export interface PensionReceiptsRow {
+  readonly year: number;
+  readonly total: number;
+  readonly contributions: number;
+  readonly generalGovernment: number;
+  readonly other: number;
+}
+
+export interface PensionBeneficiariesRow {
+  readonly year: number;
+  readonly oldAge: number;
+  readonly survivors: number;
+  readonly disability: number;
+}
+
+// projected distingue gli anni osservati dalla proiezione EUROPOP.
+export interface PensionCohortRow {
+  readonly year: number;
+  readonly projected: boolean;
+  readonly age65: number;
+  readonly age66: number;
+  readonly age67: number;
+}
+
+export interface PensionsSnapshot {
+  readonly source: PensionsSource;
+  readonly coverage: PensionsCoverage;
+  readonly expenditure: readonly PensionExpenditureRow[];
+  readonly receipts: readonly PensionReceiptsRow[];
+  readonly beneficiaries: readonly PensionBeneficiariesRow[];
+  readonly cohorts: readonly PensionCohortRow[];
+}
+
+export function isPensionsSnapshot(value: unknown): value is PensionsSnapshot {
+  if (!isRecord(value) || !isExternalSource(value, "source")) return false;
+  if (!hasRecordArrays(value, ["expenditure", "receipts", "beneficiaries", "cohorts"])) return false;
+  const coverage = recordAt(value, "coverage");
+  return (
+    coverage !== undefined && hasNumbers(coverage, ["startYear", "latestYear", "cohortStartYear", "cohortLatestObservedYear", "cohortLatestProjectedYear"])
+  );
+}
+
+// ---------------------------------------------------------------------------
+// public/data/households.json — indicatori Eurostat sulle famiglie
+// ---------------------------------------------------------------------------
+
+export type HouseholdMeasureId =
+  | "gini"
+  | "povertyOrExclusion"
+  | "employmentRate"
+  | "unemploymentRate"
+  | "housingCostTotal"
+  | "housingCostRentMarket"
+  | "housingCostRentReduced"
+  | "housingCostOwnerMortgage"
+  | "housingCostOwnerOutright";
+
+export interface HouseholdMeasure {
+  readonly id: HouseholdMeasureId;
+  readonly unit: string;
+  readonly label: Bilingual;
+  readonly description: Bilingual;
+}
+
+export interface HouseholdsSource {
+  readonly label: string;
+  readonly note: string;
+  readonly url: string;
+  readonly retrievedAt: string;
+  readonly datasets: readonly EurostatDatasetRef[];
+}
+
+export interface HouseholdsCoverage {
+  readonly startYear: number;
+  readonly latestYear: number;
+}
+
+// Solo l'anno c'è in ogni riga. Le serie partono da anni diversi e mergeSeries, in
+// sync-households.ts, crea la riga per ogni anno che compare in almeno una serie: la
+// chiave manca finché il dato non esiste, tasso di occupazione compreso. Oggi il tasso di
+// occupazione è la serie più lunga e c'è ovunque, ma questo descrive i dati di oggi,
+// non una garanzia della fonte.
+export interface HouseholdsRow {
+  readonly year: number;
+  readonly employmentRate?: number;
+  readonly gini?: number;
+  readonly povertyOrExclusion?: number;
+  readonly unemploymentRate?: number;
+  readonly housingCostTotal?: number;
+  readonly housingCostRentMarket?: number;
+  readonly housingCostRentReduced?: number;
+  readonly housingCostOwnerMortgage?: number;
+  readonly housingCostOwnerOutright?: number;
+  readonly flags?: Readonly<Partial<Record<HouseholdMeasureId, string>>>;
+}
+
+export interface HouseholdsSnapshot {
+  readonly source: HouseholdsSource;
+  readonly measures: readonly HouseholdMeasure[];
+  readonly coverage: HouseholdsCoverage;
+  readonly series: readonly HouseholdsRow[];
+}
+
+export function isHouseholdsSnapshot(value: unknown): value is HouseholdsSnapshot {
+  if (!isRecord(value) || !isExternalSource(value, "source") || !hasRecordArrays(value, ["measures", "series"])) return false;
+  const coverage = recordAt(value, "coverage");
+  return coverage !== undefined && hasNumbers(coverage, ["startYear", "latestYear"]);
+}
+
+// ---------------------------------------------------------------------------
+// public/data/wealth.json — conti distributivi della Banca d'Italia
+// ---------------------------------------------------------------------------
+
+export interface WealthSource {
+  readonly label: string;
+  readonly note: string;
+  readonly url: string;
+  readonly fileUrl: string;
+  readonly retrievedAt: string;
+}
+
+// latestQuarter è il trimestre dell'ultimo anno pubblicato: nullo se quell'anno non ha
+// la serie della ricchezza netta totale, da cui il trimestre viene letto.
+export interface WealthCoverage {
+  readonly startYear: number;
+  readonly latestYear: number;
+  readonly latestQuarter: number | null;
+  readonly note: string;
+}
+
+// Ogni voce può mancare: il file della Banca d'Italia non pubblica per forza tutte le
+// voci di tutti gli anni, e sync-wealth.ts scrive null invece di inventare uno zero. Il
+// null è un'informazione da mostrare ("non pubblicato"), non un valore da sommare: le
+// pagine devono distinguerlo, perché null * fattore fa 0 e stamperebbe "0 €" come se
+// fosse un dato di fonte.
+export interface WealthPerHousehold {
+  readonly netWealth: number | null;
+  readonly housing: number | null;
+  readonly deposits: number | null;
+}
+
+// Il controllo dell'identità attivita−passivita=ricchezza netta in sync-wealth.ts salta
+// gli anni con una voce nulla: la riga resta nello snapshot, è solo la verifica che non
+// si può fare. Il tipo lo dice, invece di lasciarlo scoprire alla pagina.
+export interface WealthSeriesRow {
+  readonly year: number;
+  readonly quarter: number | null;
+  readonly netWealth: number | null;
+  readonly totalAssets: number | null;
+  readonly totalLiabilities: number | null;
+  readonly housing: number | null;
+  readonly deposits: number | null;
+  readonly debtSecurities: number | null;
+  readonly listedShares: number | null;
+  readonly fundShares: number | null;
+  readonly insurance: number | null;
+  readonly financialBusiness: number | null;
+  readonly nonFinancialBusiness: number | null;
+  readonly mortgages: number | null;
+  readonly otherDebt: number | null;
+  readonly perHousehold: WealthPerHousehold;
+  readonly meanWealth: number | null;
+  readonly medianWealth: number | null;
+  readonly gini: number | null;
+  readonly top5Share: number | null;
+  readonly top10Share: number | null;
+  readonly bottom50Share: number | null;
+  // Numero di famiglie ricavato dal rapporto fra totale e valore per famiglia: è un
+  // calcolo del portale, nullo quando manca uno dei due termini.
+  readonly households: number | null;
+}
+
+// Le soglie ufficiali dei decili di ricchezza netta: p50 coincide con la mediana.
+export interface WealthThresholdsRow {
+  readonly year: number;
+  readonly p20: number;
+  readonly p40: number;
+  readonly p50: number;
+  readonly p60: number;
+  readonly p70: number;
+  readonly p80: number;
+  readonly p90: number;
+}
+
+// netWealth c'è sempre: sync-wealth.ts tiene solo gli anni del gruppo che ce l'hanno.
+// totalAssets e totalLiabilities sono somme, e una somma senza addendi vale zero, quindi
+// non sono mai nulle. Le altre voci sì, per lo stesso motivo di WealthSeriesRow.
+export interface WealthGroupPerHousehold {
+  readonly netWealth: number;
+  readonly totalAssets: number;
+  readonly totalLiabilities: number;
+  readonly housing: number | null;
+  readonly deposits: number | null;
+  readonly debtSecurities: number | null;
+  readonly listedShares: number | null;
+  readonly fundShares: number | null;
+  readonly insurance: number | null;
+  readonly financialBusiness: number | null;
+  readonly nonFinancialBusiness: number | null;
+  readonly mortgages: number | null;
+  readonly otherDebt: number | null;
+}
+
+export interface WealthGroupYear {
+  readonly year: number;
+  readonly shareOfNetWealth: number | null;
+  readonly perHousehold: WealthGroupPerHousehold;
+}
+
+export type WealthGroupKey = "b50" | "d6" | "d7" | "d8" | "d9" | "d10";
+
+export interface WealthGroup {
+  readonly key: WealthGroupKey;
+  readonly label: string;
+  readonly fromPercentile: number;
+  readonly toPercentile: number;
+  readonly years: readonly WealthGroupYear[];
+}
+
+export interface WealthSnapshot {
+  readonly source: WealthSource;
+  readonly coverage: WealthCoverage;
+  readonly series: readonly WealthSeriesRow[];
+  readonly thresholds: readonly WealthThresholdsRow[];
+  readonly groups: readonly WealthGroup[];
+}
+
+export function isWealthSnapshot(value: unknown): value is WealthSnapshot {
+  if (!isRecord(value) || !hasRecordArrays(value, ["series", "thresholds", "groups"])) return false;
+  const source = recordAt(value, "source");
+  if (source === undefined || !hasStrings(source, ["label", "note", "url", "fileUrl", "retrievedAt"])) return false;
+  const coverage = recordAt(value, "coverage");
+  // latestQuarter può essere nullo: qui si controllano solo gli estremi che non lo sono.
+  return coverage !== undefined && hasNumbers(coverage, ["startYear", "latestYear"]) && hasStrings(coverage, ["note"]);
+}
+
+// ---------------------------------------------------------------------------
+// public/data/income.json — dichiarazioni dei redditi, MEF Dipartimento delle Finanze
+// ---------------------------------------------------------------------------
+
+export interface IncomeSources {
+  readonly distribution: string;
+  readonly ageTotals: string;
+  readonly catalog: string;
+  readonly methodology: string;
+}
+
+// lower e upper sono nulli agli estremi: la prima classe non ha un limite sotto,
+// l'ultima non ne ha uno sopra.
+export interface IncomeBand {
+  readonly label: string;
+  readonly lower: number | null;
+  readonly upper: number | null;
+}
+
+// counts porta null dove la fonte non pubblica il conteggio, che non è uno zero.
+export interface IncomeGroup {
+  readonly key: string;
+  readonly total: number;
+  readonly counts: readonly (number | null)[];
+}
+
+export interface IncomeSnapshot {
+  readonly taxYear: number;
+  readonly declarationYear: number;
+  readonly sourceUpdatedAt: string;
+  readonly fetchedAt: string;
+  readonly source: string;
+  readonly sources: IncomeSources;
+  readonly measure: string;
+  readonly total: number;
+  readonly bands: readonly IncomeBand[];
+  readonly groups: readonly IncomeGroup[];
+}
+
+// sources non viene sceso di un livello di proposito: nessuna pagina legge i suoi campi,
+// e i quattro indirizzi li controlla uno per uno validateIncomeSnapshot in
+// scripts/sync-income.ts, che tiene anche l'elenco degli host ammessi.
+export function isIncomeSnapshot(value: unknown): value is IncomeSnapshot {
+  if (!isRecord(value) || !hasNumbers(value, ["taxYear", "declarationYear", "total"]) || !hasRecordArrays(value, ["bands", "groups"])) return false;
+  return hasStrings(value, ["sourceUpdatedAt", "fetchedAt", "source", "measure"]) && hasRecords(value, ["sources"]);
+}
+
+// ---------------------------------------------------------------------------
+// public/data/come-va.json — lavoro, crescita e pressione fiscale (Eurostat)
+// ---------------------------------------------------------------------------
+
+export interface ComeVaDataset {
+  readonly id: string;
+  readonly code: string;
+  readonly apiUrl: string;
+  readonly updated: string;
+}
+
+export interface ComeVaSource {
+  readonly label: string;
+  readonly retrievedAt: string;
+  readonly datasets: readonly ComeVaDataset[];
+  readonly governments: readonly string[];
+}
+
+export interface ComeVaLabour {
+  readonly quarters: readonly string[];
+  readonly employed: readonly number[];
+  readonly unemployed: readonly number[];
+  readonly inactive: readonly number[];
+}
+
+// Le serie per paese hanno un buco (null) dove Eurostat non pubblica il trimestre.
+export interface ComeVaGdp {
+  readonly quarters: readonly string[];
+  readonly series: Readonly<Record<string, readonly (number | null)[]>>;
+}
+
+export interface ComeVaTaxes {
+  readonly years: readonly string[];
+  readonly series: Readonly<Record<string, readonly (number | null)[]>>;
+}
+
+export interface ComeVaSnapshot {
+  readonly source: ComeVaSource;
+  readonly governments: readonly Government[];
+  readonly geographies: readonly string[];
+  readonly labour: ComeVaLabour;
+  readonly gdp: ComeVaGdp;
+  readonly taxes: ComeVaTaxes;
+}
+
+export function isComeVaSnapshot(value: unknown): value is ComeVaSnapshot {
+  if (!isRecord(value) || !hasRecordArrays(value, ["governments"]) || !hasStringArrays(value, ["geographies"])) return false;
+  const source = recordAt(value, "source");
+  if (source === undefined || !hasStrings(source, ["label", "retrievedAt"]) || !hasRecordArrays(source, ["datasets"])) return false;
+  if (!hasStringArrays(source, ["governments"])) return false;
+  const labour = recordAt(value, "labour");
+  if (labour === undefined || !hasStringArrays(labour, ["quarters"]) || !hasArrays(labour, ["employed", "unemployed", "inactive"])) return false;
+  const gdp = recordAt(value, "gdp");
+  if (gdp === undefined || !hasStringArrays(gdp, ["quarters"]) || !hasRecords(gdp, ["series"])) return false;
+  const taxes = recordAt(value, "taxes");
+  return taxes !== undefined && hasStringArrays(taxes, ["years"]) && hasRecords(taxes, ["series"]);
+}
+
+// ---------------------------------------------------------------------------
+// public/data/europe.json — confronti europei (Eurostat)
+// ---------------------------------------------------------------------------
+
+// Le grandezze pubblicate nello snapshot: debito, pensioni, popolazione e le funzioni
+// di spesa COFOG (TOTAL e GF01–GF10). L'elenco è quello del validatore di sync-europe.
+export type EuropeMetric =
+  | "debt"
+  | "pensions"
+  | "populationAverage"
+  | "populationJanuary"
+  | "TOTAL"
+  | "GF01"
+  | "GF02"
+  | "GF03"
+  | "GF04"
+  | "GF05"
+  | "GF06"
+  | "GF07"
+  | "GF08"
+  | "GF09"
+  | "GF10";
+
+// Quota sul PIL, quota sul totale della spesa, milioni di euro, numero di persone.
+export type EuropeUnit = "PC_GDP" | "PC_TOT" | "MIO_EUR" | "NR";
+
+export interface EuropeDataset {
+  readonly id: string;
+  readonly code: string;
+  readonly apiUrl: string;
+  readonly updated: string;
+  readonly flags: EurostatFlags;
+}
+
+export interface EuropeSource {
+  readonly label: string;
+  readonly retrievedAt: string;
+  readonly datasets: readonly EuropeDataset[];
+}
+
+// Una singola osservazione: il valore e la nota di qualità Eurostat, stringa vuota
+// quando non c'è nessuna nota.
+export interface EuropeObservation {
+  readonly value: number | null;
+  readonly flag: string;
+}
+
+// Anno (come stringa di quattro cifre) verso osservazione.
+export type EuropeYearSeries = Readonly<Record<string, EuropeObservation>>;
+
+// Codice del paese o dell'aggregato verso la sua serie annuale.
+export type EuropeGeoSeries = Readonly<Record<string, EuropeYearSeries>>;
+
+// Non tutte le grandezze hanno tutte le unità: le pensioni non hanno PC_TOT.
+export type EuropeUnitSeries = Readonly<Partial<Record<EuropeUnit, EuropeGeoSeries>>>;
+
+export interface EuropeSnapshot {
+  readonly source: EuropeSource;
+  readonly geographies: Readonly<Record<string, string>>;
+  readonly series: Readonly<Partial<Record<EuropeMetric, EuropeUnitSeries>>>;
+}
+
+export function isEuropeSnapshot(value: unknown): value is EuropeSnapshot {
+  if (!isRecord(value) || !hasRecords(value, ["geographies", "series"])) return false;
+  const source = recordAt(value, "source");
+  return source !== undefined && hasStrings(source, ["label", "retrievedAt"]) && hasRecordArrays(source, ["datasets"]);
+}
+
+// ---------------------------------------------------------------------------
+// public/data/state-spending-regions.json — spesa statale regionalizzata (BDAP)
+// ---------------------------------------------------------------------------
+
+// observedAt è nullo quando la tavola non dichiara la data di osservazione.
+export interface StateSpendingDataset {
+  readonly year: number;
+  readonly id: string;
+  readonly title: string;
+  readonly url: string;
+  readonly observedAt: string | null;
+}
+
+export interface StateSpendingSource {
+  readonly label: string;
+  readonly note: string;
+  readonly catalogUrl: string;
+  readonly retrievedAt: string;
+  readonly datasets: readonly StateSpendingDataset[];
+}
+
+// Il nome ufficiale della colonna BDAP per ogni misura, come pubblicato.
+export interface StateSpendingMeasures {
+  readonly perCapita: string;
+  readonly total: string;
+  readonly gdpShare: string;
+}
+
+export type StateSpendingKind = "region" | "area" | "country";
+
+// Anno (come stringa) verso valore: le aree non hanno tutti gli anni.
+export interface StateSpendingValues {
+  readonly perCapita: Readonly<Record<string, number>>;
+  readonly total: Readonly<Record<string, number>>;
+  readonly gdpShare: Readonly<Record<string, number>>;
+}
+
+export interface StateSpendingTerritory {
+  readonly name: string;
+  readonly kind: StateSpendingKind;
+  readonly values: StateSpendingValues;
+}
+
+export interface StateSpendingRegionsSnapshot {
+  readonly source: StateSpendingSource;
+  readonly years: readonly number[];
+  readonly measures: StateSpendingMeasures;
+  readonly territories: readonly StateSpendingTerritory[];
+}
+
+export function isStateSpendingRegionsSnapshot(value: unknown): value is StateSpendingRegionsSnapshot {
+  if (!isRecord(value) || !hasNumberArrays(value, ["years"]) || !hasRecordArrays(value, ["territories"])) return false;
+  const source = recordAt(value, "source");
+  if (source === undefined || !hasStrings(source, ["label", "note", "catalogUrl", "retrievedAt"]) || !hasRecordArrays(source, ["datasets"])) return false;
+  const measures = recordAt(value, "measures");
+  return measures !== undefined && hasStrings(measures, ["perCapita", "total", "gdpShare"]);
+}
+
+// ---------------------------------------------------------------------------
+// public/data/territorial-accounts.json — Conti Pubblici Territoriali
+// ---------------------------------------------------------------------------
+
+export interface TerritorialDataset {
+  readonly id: string;
+  readonly code: string;
+  readonly url: string;
+  readonly category: string;
+  readonly rows: number;
+}
+
+// La licenza dei CPT è pubblicata come oggetto (nome, testo, note legali), non come stringa
+// come nel catalogo: regioni.ts la legge per nome e per termsUrl.
+export interface TerritorialLicense {
+  readonly name: string;
+  readonly url: string;
+  readonly termsUrl: string;
+}
+
+export interface TerritorialSource {
+  readonly label: string;
+  readonly note: string;
+  readonly catalogUrl: string;
+  readonly methodUrl: string;
+  readonly license: TerritorialLicense;
+  readonly universe: string;
+  readonly unit: string;
+  readonly retrievedAt: string;
+  readonly datasets: readonly TerritorialDataset[];
+}
+
+export type TerritorialLevel = "central" | "regional" | "local";
+
+// Un valore per ogni anno di years, nello stesso ordine; total è la somma dei tre livelli.
+export interface TerritorialSeries {
+  readonly central: readonly number[];
+  readonly regional: readonly number[];
+  readonly local: readonly number[];
+  readonly total: readonly number[];
+}
+
+export type TerritorialMacro = "Centro-Nord" | "Mezzogiorno";
+
+export interface TerritorialRegion {
+  readonly code: string;
+  readonly name: string;
+  readonly macro: TerritorialMacro;
+  readonly revenue: TerritorialSeries;
+  readonly spending: TerritorialSeries;
+}
+
+export interface TerritorialAccountsSnapshot {
+  readonly source: TerritorialSource;
+  readonly years: readonly number[];
+  readonly levels: readonly TerritorialLevel[];
+  readonly regions: readonly TerritorialRegion[];
+}
+
+export function isTerritorialAccountsSnapshot(value: unknown): value is TerritorialAccountsSnapshot {
+  if (!isRecord(value) || !hasNumberArrays(value, ["years"]) || !hasStringArrays(value, ["levels"]) || !hasRecordArrays(value, ["regions"])) return false;
+  const source = recordAt(value, "source");
+  if (source === undefined || !hasStrings(source, ["label", "note", "catalogUrl", "methodUrl", "universe", "unit", "retrievedAt"])) return false;
+  if (!hasRecordArrays(source, ["datasets"])) return false;
+  const license = recordAt(source, "license");
+  return license !== undefined && hasStrings(license, ["name", "url", "termsUrl"]);
+}
+
+// ---------------------------------------------------------------------------
+// Lo stato dell'applicazione e i nodi della pagina
+// ---------------------------------------------------------------------------
+
+// Il livello intermedio aperto dentro un dettaglio del diagramma di flusso.
+export interface AccountChild {
+  readonly parentId: AccountDetailId;
+  readonly code: string;
+}
+
+// I filtri del catalogo, sempre stringhe: vuota significa "nessun filtro".
+export interface CatalogFilters {
+  search: string;
+  content: string;
+  theme: string;
+  cadence: string;
+}
+
+// Lo stato condiviso da tutte le pagine. I campi sono scrivibili: è il punto in cui il
+// sito tiene che cosa è stato caricato e che cosa sta guardando chi legge.
+export interface AppState {
+  catalog: CatalogSnapshot | null;
+  atlas: AtlasSnapshot | null;
+  accounts: StateAccountSnapshot | null;
+  analyses: AnalysesSnapshot | null;
+  households: HouseholdsSnapshot | null;
+  pensions: PensionsSnapshot | null;
+  debt: DebtSnapshot | null;
+  inflation: InflationSnapshot | null;
+  inflationIndex: Readonly<Record<string, number>> | null;
+  inflationBaseYear: number | null;
+  displaySeries: readonly StateAccountRow[];
+  valueMode: ValueMode;
+  accountYear: number | null;
+  accountFlowOpen: boolean;
+  analysisYear: number | null;
+  driverCompareYear: number | null;
+  inflationPanelDismissed: boolean;
+  driverMeasure: DriverMeasure;
+  explorerId: ExplorerId;
+  explorerSelections: Partial<Record<ExplorerSelectionId, SceneSelection>>;
+  pensionSceneId: PensionSceneId;
+  pensionSelections: Partial<Record<PensionSceneId, SceneSelection>>;
+  pensionCardYear: number | null;
+  interestCardYear: number | null;
+  taxFocus: string | null;
+  debtSceneId: DebtSceneId;
+  debtSelections: Partial<Record<DebtSceneId, SceneSelection>>;
+  wealth: WealthSnapshot | null;
+  wealthSceneId: WealthSceneId;
+  wealthSelections: Partial<Record<WealthSceneId, SceneSelection>>;
+  wealthAmountTouched: boolean;
+  historyMeasure: AccountMeasure;
+  accountDetail: AccountDetailId | null;
+  accountChild: AccountChild | null;
+  accountLeaf: string | null;
+  mode: CatalogMode;
+  visible: number;
+  filters: CatalogFilters;
+}
+
+// I nodi della pagina cercati una volta sola dopo che l'intestazione è stata disegnata.
+// Ogni pagina ne ha solo una parte: gli altri sono null, e chi li usa lo sa dal tipo.
+export interface PageElements {
+  readonly navToggle: HTMLButtonElement | null;
+  readonly primaryNav: HTMLElement | null;
+  readonly datasetCount: HTMLElement | null;
+  readonly familyCount: HTMLElement | null;
+  readonly themeCount: HTMLElement | null;
+  readonly themeStrip: HTMLElement | null;
+  readonly form: HTMLFormElement | null;
+  readonly search: HTMLInputElement | null;
+  readonly contentFilter: HTMLSelectElement | null;
+  readonly themeFilter: HTMLSelectElement | null;
+  readonly cadenceFilter: HTMLSelectElement | null;
+  readonly resultCount: HTMLElement | null;
+  readonly resultLabel: HTMLElement | null;
+  readonly grid: HTMLElement | null;
+  readonly empty: HTMLElement | null;
+  readonly loadMore: HTMLButtonElement | null;
+  readonly reset: HTMLButtonElement | null;
+  readonly dialog: HTMLDialogElement | null;
+  readonly dialogContent: HTMLElement | null;
+  readonly retrievedAt: HTMLElement | null;
+  readonly license: HTMLElement | null;
+  readonly atlasGrid: HTMLElement | null;
+  readonly atlasMethod: HTMLElement | null;
+  readonly accountYear: HTMLSelectElement | null;
+  readonly accountEdition: HTMLElement | null;
+  readonly valueModeSwitch: HTMLElement | null;
+  readonly sankeyBack: HTMLButtonElement | null;
+  readonly accountSankey: HTMLElement | null;
+  readonly sankeySummary: HTMLElement | null;
+  readonly sankeyDetail: HTMLElement | null;
+  readonly detailClose: HTMLButtonElement | null;
+  readonly detailCopy: HTMLElement | null;
+  readonly detailChart: HTMLElement | null;
+  readonly detailChartSummary: HTMLElement | null;
+  readonly detailBreakdown: HTMLElement | null;
+  readonly accountKpis: HTMLElement | null;
+  readonly accountSourceLinks: HTMLElement | null;
+  readonly historyMeasure: HTMLSelectElement | null;
+  readonly historyExplanation: HTMLElement | null;
+  readonly historyChart: HTMLElement | null;
+  readonly historySummary: HTMLElement | null;
+  readonly historyComparison: HTMLElement | null;
+  readonly analysisYear: HTMLSelectElement | null;
+  readonly analysisCompareYear: HTMLSelectElement | null;
+  readonly driverMeasure: HTMLSelectElement | null;
+  readonly driverExplanation: HTMLElement | null;
+  readonly driverSummary: HTMLElement | null;
+  readonly driverList: HTMLElement | null;
+  readonly pensionValue: HTMLElement | null;
+  readonly pensionUnits: HTMLElement | null;
+  readonly interestUnits: HTMLElement | null;
+  readonly pensionChart: HTMLElement | null;
+  readonly pensionSummary: HTMLElement | null;
+  readonly pensionStory: HTMLElement | null;
+  readonly pensionSource: HTMLElement | null;
+  readonly interestValue: HTMLElement | null;
+  readonly interestStory: HTMLElement | null;
+  readonly interestChart: HTMLElement | null;
+  readonly interestSummary: HTMLElement | null;
+  readonly interestSource: HTMLElement | null;
+  readonly analysisProvenance: HTMLElement | null;
+  readonly inflationExample: HTMLElement | null;
+  readonly inflationSource: HTMLElement | null;
+  readonly inflationPanel: HTMLElement | null;
+  readonly inflationPanelClose: HTMLButtonElement | null;
+  readonly analysisDeck: HTMLElement | null;
+  readonly analysisPlayground: HTMLElement | null;
+  readonly executionSummary: HTMLElement | null;
+  readonly executionBoundary: HTMLElement | null;
+  readonly playgroundNumber: HTMLElement | null;
+  readonly playgroundTitle: HTMLElement | null;
+  readonly playgroundLead: HTMLElement | null;
+  readonly playgroundControls: HTMLElement | null;
+  readonly playgroundStage: HTMLElement | null;
+  readonly playgroundReadout: HTMLElement | null;
+  readonly playgroundBoundary: HTMLElement | null;
+  readonly playgroundSource: HTMLElement | null;
+  readonly taxForm: HTMLFormElement | null;
+  readonly taxIncome: HTMLInputElement | null;
+  readonly taxAmount: HTMLInputElement | null;
+  readonly taxNote: HTMLElement | null;
+  readonly taxReceipt: HTMLElement | null;
+  readonly taxLive: HTMLElement | null;
+  readonly taxAverage: HTMLButtonElement | null;
+  readonly taxFacts: HTMLElement | null;
+  readonly taxContrib: HTMLElement | null;
+  readonly taxBoundary: HTMLElement | null;
+  readonly heroIntro: HTMLElement | null;
+  readonly homeAnomaliesLead: HTMLElement | null;
+  readonly homeAnomaliesControls: HTMLElement | null;
+  readonly homeAnomaliesStage: HTMLElement | null;
+  readonly homeAnomaliesReadout: HTMLElement | null;
+  readonly homeAnomaliesBoundary: HTMLElement | null;
+  readonly homeAnomaliesSource: HTMLElement | null;
+  readonly debtDeck: HTMLElement | null;
+  readonly debtIntroAnswer: HTMLElement | null;
+  readonly debtPlayground: HTMLElement | null;
+  readonly debtPlaygroundNumber: HTMLElement | null;
+  readonly debtPlaygroundTitle: HTMLElement | null;
+  readonly debtPlaygroundLead: HTMLElement | null;
+  readonly debtPlaygroundControls: HTMLElement | null;
+  readonly debtPlaygroundStage: HTMLElement | null;
+  readonly debtPlaygroundReadout: HTMLElement | null;
+  readonly debtPlaygroundBoundary: HTMLElement | null;
+  readonly debtPlaygroundSource: HTMLElement | null;
+  readonly pensionsDeck: HTMLElement | null;
+  readonly pensionsPlayground: HTMLElement | null;
+  readonly pensionsPlaygroundNumber: HTMLElement | null;
+  readonly pensionsPlaygroundTitle: HTMLElement | null;
+  readonly pensionsPlaygroundLead: HTMLElement | null;
+  readonly pensionsPlaygroundControls: HTMLElement | null;
+  readonly pensionsPlaygroundStage: HTMLElement | null;
+  readonly pensionsPlaygroundReadout: HTMLElement | null;
+  readonly pensionsPlaygroundBoundary: HTMLElement | null;
+  readonly pensionsPlaygroundSource: HTMLElement | null;
+  readonly wealthDeck: HTMLElement | null;
+  readonly wealthPlayground: HTMLElement | null;
+  readonly wealthPlaygroundNumber: HTMLElement | null;
+  readonly wealthPlaygroundTitle: HTMLElement | null;
+  readonly wealthPlaygroundLead: HTMLElement | null;
+  readonly wealthPlaygroundControls: HTMLElement | null;
+  readonly wealthPlaygroundStage: HTMLElement | null;
+  readonly wealthPlaygroundReadout: HTMLElement | null;
+  readonly wealthPlaygroundBoundary: HTMLElement | null;
+  readonly wealthPlaygroundSource: HTMLElement | null;
+  readonly wealthForm: HTMLFormElement | null;
+  readonly wealthAmount: HTMLInputElement | null;
+  readonly wealthMedian: HTMLButtonElement | null;
+  readonly wealthPlacement: HTMLElement | null;
+  readonly wealthPlacementHeadline: HTMLElement | null;
+  readonly wealthPlacementGroup: HTMLElement | null;
+  readonly wealthLead: HTMLElement | null;
+  readonly wealthLocatorBoundary: HTMLElement | null;
+  readonly error: HTMLElement | null;
+}

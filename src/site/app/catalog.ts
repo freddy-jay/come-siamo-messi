@@ -1,0 +1,304 @@
+// Pagina del catalogo: ricerca e filtri sulle famiglie di dataset BDAP, le schede, la
+// finestra di dettaglio e l'atlante delle amministrazioni.
+
+import type { AppContext } from "../context.ts";
+import { must } from "../errors.ts";
+import type { CatalogCount, CatalogDataset, CatalogFamily, CatalogFilters, CatalogResource } from "../types.ts";
+import { countLabel, escapeHtml, escapeLabel, formatBytes, formatDate, normalizeSearch, numberFormatter } from "./format.ts";
+import { dataLabel, t } from "./i18n.ts";
+import { pageSize } from "./state.ts";
+
+function populateSelect(select: HTMLSelectElement, values: readonly CatalogCount[]): void {
+  select.insertAdjacentHTML(
+    "beforeend",
+    values.map(({ name, count }) => `<option value="${escapeHtml(name)}">${escapeHtml(dataLabel(name))} · ${numberFormatter.format(count)}</option>`).join("")
+  );
+}
+
+export function renderSummary(ctx: AppContext): void {
+  const { elements } = ctx;
+  const { stats, source } = must(ctx.state.catalog, "catalog.json");
+  must(elements.datasetCount, "#dataset-count").textContent = numberFormatter.format(stats.totalDatasets);
+  must(elements.familyCount, "#family-count").textContent = numberFormatter.format(stats.totalFamilies);
+  must(elements.themeCount, "#theme-count").textContent = numberFormatter.format(stats.themes.length);
+  must(elements.retrievedAt, "#retrieved-at").textContent = source.retrievedAt ? formatDate(source.retrievedAt) : t`Snapshot non ancora sincronizzato`;
+  must(elements.license, "#license").textContent = source.license;
+  populateSelect(must(elements.contentFilter, "#content-filter"), stats.contentTypes);
+  populateSelect(must(elements.themeFilter, "#theme-filter"), stats.themes);
+
+  // data-theme porta il nome grezzo del tema, non quello tradotto: è il valore con cui
+  // populateSelect riempie #theme-filter ed è il campo su cui filtra filteredItems. In
+  // inglese la tessera scriveva l'etichetta tradotta, nessuna opzione combaciava e il
+  // filtro si azzerava invece di applicarsi. La traduzione resta solo nel testo visibile.
+  must(elements.themeStrip, "#theme-strip").innerHTML = stats.themes
+    .slice(0, 6)
+    .map(
+      (theme, index) => `
+    <button class="theme-pill" type="button" data-theme="${escapeHtml(theme.name)}">
+      <span>0${index + 1}</span>
+      <strong>${escapeHtml(dataLabel(theme.name))}</strong>
+      <small>${numberFormatter.format(theme.count)}</small>
+    </button>
+  `
+    )
+    .join("");
+}
+
+// Il risultato dei filtri porta con sé quale delle due liste è stata filtrata: una famiglia
+// e una pubblicazione si disegnano con due schede diverse, e il tipo lo dice invece di
+// lasciarlo dedurre da state.mode una seconda volta.
+interface FilteredFamilies {
+  readonly mode: "families";
+  readonly items: readonly CatalogFamily[];
+}
+
+interface FilteredDatasets {
+  readonly mode: "datasets";
+  readonly items: readonly CatalogDataset[];
+}
+
+type FilteredItems = FilteredFamilies | FilteredDatasets;
+
+function matchesFilters(filters: CatalogFilters, tokens: readonly string[], item: CatalogFamily | CatalogDataset, cadences: readonly string[]): boolean {
+  if (filters.content && item.contentType !== filters.content) return false;
+  if (filters.theme && item.theme !== filters.theme) return false;
+  if (filters.cadence && !cadences.includes(filters.cadence)) return false;
+  if (!tokens.length) return true;
+  // Le famiglie non hanno il codice del rendiconto: nella stringa cercata quella casella
+  // resta vuota, esattamente come prima, perché join() la salta senza toglierla.
+  const code = "code" in item ? item.code : undefined;
+  const haystack = normalizeSearch([item.title, item.description, code, item.theme, item.contentType, ...item.tags].join(" "));
+  return tokens.every(token => haystack.includes(token));
+}
+
+function filteredItems(ctx: AppContext): FilteredItems {
+  const { filters } = ctx.state;
+  const catalog = must(ctx.state.catalog, "catalog.json");
+  const query = normalizeSearch(filters.search.trim());
+  const tokens = query.split(/\s+/).filter(Boolean);
+  if (ctx.state.mode === "families") {
+    return { mode: "families", items: catalog.families.filter(item => matchesFilters(filters, tokens, item, item.cadences)) };
+  }
+  return { mode: "datasets", items: catalog.datasets.filter(item => matchesFilters(filters, tokens, item, [item.temporal.cadence])) };
+}
+
+// La descrizione della famiglia è quella di un solo membro del gruppo (sync-catalog.ts
+// prende members[0], che non è né il più recente né una sintesi), quindi può nominare una
+// sola regione o un solo anno mentre accanto sta il conteggio di tutto il gruppo: "260
+// pubblicazioni" sopra un testo che parla solo della Puglia. Sulla scheda togliamo la coda
+// tecnica ("- Dati osservati al GG/MM/AAAA. - [CODICE]") e diciamo da dove viene il testo;
+// la finestra di dettaglio continua a mostrare la descrizione MEF intera, non tagliata.
+function familyDescription(family: CatalogFamily): string {
+  const raw = (family.description || "").trim();
+  const cleaned = raw
+    .replace(/\s*-\s*Dati osservati al\s*\d{1,2}\/\d{1,2}\/\d{4}\.?/i, "")
+    .replace(/\s*-?\s*\[[A-Za-z0-9_]+\]\s*$/, "")
+    .trim();
+  return cleaned || raw;
+}
+
+function familyCard(family: CatalogFamily): string {
+  const period =
+    family.yearStart && family.yearEnd
+      ? family.yearStart === family.yearEnd
+        ? family.yearStart
+        : `${family.yearStart}–${family.yearEnd}`
+      : family.cadences.map(dataLabel).join(", ");
+  const description = familyDescription(family);
+  return `
+    <article class="dataset-card family-card">
+      <div class="dataset-meta">
+        <span class="content-badge">${escapeHtml(dataLabel(family.contentType))}</span>
+        <span class="edition-count">${countLabel(family.datasetCount, t`pubblicazione`, t`pubblicazioni`)}</span>
+      </div>
+      <p class="dataset-theme">${escapeHtml(dataLabel(family.theme))}</p>
+      <h3>${escapeLabel(family.title)}</h3>
+      <p>${description ? escapeLabel(description) : t`Descrizione non disponibile nei metadati.`}</p>
+      ${family.datasetCount > 1 ? `<p class="card-provenance">${t`Descrizione di una sola pubblicazione del gruppo, non di tutte.`}</p>` : ""}
+      <div class="dataset-facts">
+        <span><b>${t`Periodo catalogo`}</b>${escapeHtml(String(period || t`n.d.`))}</span>
+        <span><b>${t`Formato`}</b>${escapeHtml(family.formats.join(", ") || t`n.d.`)}</span>
+      </div>
+      <button type="button" class="card-link" data-family-id="${escapeHtml(family.id)}">${t`Capire questa famiglia`} <span aria-hidden="true">↗</span></button>
+    </article>
+  `;
+}
+
+function datasetCard(dataset: CatalogDataset): string {
+  const years = dataset.temporal.years;
+  // Con più di un anno i due estremi ci sono di sicuro: must() lo dice una volta sola,
+  // invece di lasciar scrivere "undefined" dentro la scheda.
+  const period =
+    years.length > 1 ? `${must(years[0], "primo anno del dataset")}–${must(years.at(-1), "ultimo anno del dataset")}` : (years[0] ?? dataset.temporal.cadence);
+  const formats = dataset.formats.slice(0, 3);
+  return `
+    <article class="dataset-card">
+      <div class="dataset-meta">
+        <span class="content-badge">${escapeHtml(dataLabel(dataset.contentType))}</span>
+        <time datetime="${escapeHtml(dataset.updated)}">${escapeHtml(formatDate(dataset.updated))}</time>
+      </div>
+      <p class="dataset-theme">${escapeHtml(dataLabel(dataset.theme))}</p>
+      <h3>${escapeLabel(dataset.title)}</h3>
+      <p>${escapeLabel(dataset.description || t`Descrizione non disponibile nei metadati.`)}</p>
+      <div class="dataset-facts">
+        <span><b>${t`Periodo`}</b>${escapeHtml(String(period))}</span>
+        <span><b>${t`Formato`}</b>${escapeHtml(formats.join(", ") || t`n.d.`)}</span>
+      </div>
+      <button type="button" class="card-link" data-dataset-id="${escapeHtml(dataset.id)}">${t`Apri la scheda`} <span aria-hidden="true">↗</span></button>
+    </article>
+  `;
+}
+
+export interface RenderCatalogOptions {
+  readonly resetVisible?: boolean;
+}
+
+export function renderCatalog(ctx: AppContext, { resetVisible = false }: RenderCatalogOptions = {}): void {
+  const { state, elements } = ctx;
+  if (resetVisible) state.visible = pageSize();
+  const filtered = filteredItems(ctx);
+  const total = filtered.items.length;
+  const shown = Math.min(state.visible, total);
+  const singular = state.mode === "families" ? t`famiglia` : t`pubblicazione`;
+  const plural = state.mode === "families" ? t`famiglie` : t`pubblicazioni`;
+  // La riga diceva "207 famiglie" sopra dodici schede: il lettore contava le schede e non
+  // capiva se la pagina fosse rotta. Quando le schede disegnate sono meno del totale la
+  // riga li dichiara entrambi; quando coincidono torna alla forma semplice.
+  must(elements.resultCount, "#result-count").textContent =
+    shown < total ? t`${numberFormatter.format(shown)} di ${numberFormatter.format(total)}` : numberFormatter.format(total);
+  must(elements.resultLabel, "#result-label").textContent = total === 1 ? singular : plural;
+  const grid = must(elements.grid, "#dataset-grid");
+  grid.innerHTML =
+    filtered.mode === "families"
+      ? filtered.items
+          .slice(0, state.visible)
+          .map(item => familyCard(item))
+          .join("")
+      : filtered.items
+          .slice(0, state.visible)
+          .map(item => datasetCard(item))
+          .join("");
+  grid.setAttribute("aria-busy", "false");
+  must(elements.empty, "#empty-state").hidden = total !== 0;
+  const loadMore = must(elements.loadMore, "#load-more");
+  loadMore.hidden = total <= state.visible;
+  // Solo quando il pulsante si vede: con i filtri stretti la sottrazione va sotto zero
+  // e l'etichetta diventerebbe "Mostra altre -6 famiglie".
+  if (!loadMore.hidden) {
+    const remaining = Math.min(pageSize(), total - state.visible);
+    loadMore.textContent = remaining === 1 ? t`Mostra un’altra ${singular}` : t`Mostra altre ${numberFormatter.format(remaining)} ${plural}`;
+  }
+}
+
+function resourceList(resources: readonly CatalogResource[]): string {
+  if (!resources.length) return `<p class="no-resources">${t`Nessuna risorsa ufficiale collegata nei metadati.`}</p>`;
+  return `<ul class="resource-list">${resources
+    .map(
+      resource => `
+    <li>
+      <span class="format-icon">${escapeHtml(resource.format.slice(0, 4))}</span>
+      <span><b>${escapeHtml(resource.name)}</b><small>${escapeHtml(resource.kind)}${formatBytes(resource.size) ? ` · ${formatBytes(resource.size)}` : ""}</small></span>
+      <a href="${escapeHtml(resource.url)}" target="_blank" rel="noreferrer" aria-label="${t`Apri ${escapeHtml(resource.name)}`}">↗</a>
+    </li>
+  `
+    )
+    .join("")}</ul>`;
+}
+
+// L'id arriva da un attributo data-* della pagina, che il tipo del DOM dichiara assente
+// finché non lo si legge: come prima, un id che non trova niente nel catalogo non apre
+// nulla e non è un errore.
+export function openDataset(ctx: AppContext, id: string | undefined): void {
+  const { elements } = ctx;
+  const dataset = must(ctx.state.catalog, "catalog.json").datasets.find(item => item.id === id);
+  if (!dataset) return;
+  const yearLabel = dataset.temporal.years.length ? dataset.temporal.years.join(", ") : t`Non esplicitato`;
+  must(elements.dialogContent, "#dialog-content").innerHTML = `
+    <p class="dialog-theme">${escapeHtml(dataLabel(dataset.theme))}</p>
+    <h2>${escapeLabel(dataset.title)}</h2>
+    ${dataset.code ? `<p class="dataset-code">${escapeHtml(dataset.code)}</p>` : ""}
+    <p class="dialog-description">${escapeLabel(dataset.description || t`Descrizione non disponibile nei metadati MEF.`)}</p>
+    <div class="dialog-facts">
+      <div><span>${t`Contenuto`} <i>${t`inferenza`}</i></span><b>${escapeHtml(dataLabel(dataset.contentType))}</b></div>
+      <div><span>${t`Copertura`} <i>${t`inferenza`}</i></span><b>${escapeHtml(dataLabel(dataset.temporal.cadence))}</b></div>
+      <div><span>${t`Anni nei metadati`}</span><b>${escapeHtml(yearLabel)}</b></div>
+      <div><span>${t`Aggiornato`}</span><b>${escapeHtml(formatDate(dataset.updated))}</b></div>
+    </div>
+    <h3>${t`Risorse ufficiali`}</h3>
+    ${resourceList(dataset.resources)}
+    <div class="dialog-tags">${dataset.tags.map(tag => `<span>${escapeHtml(tag)}</span>`).join("")}</div>
+    <a class="api-link" href="${escapeHtml(dataset.apiUrl)}" target="_blank" rel="noreferrer">${t`Vedi i metadati originali nell’API BDAP`} ↗</a>
+  `;
+  const dialog = must(elements.dialog, "#dataset-dialog");
+  if (!dialog.open) dialog.showModal();
+}
+
+export function openFamily(ctx: AppContext, id: string | undefined): void {
+  const { elements } = ctx;
+  const catalog = must(ctx.state.catalog, "catalog.json");
+  const family = catalog.families.find(item => item.id === id);
+  if (!family) return;
+  const members = catalog.datasets.filter(dataset => dataset.familyId === id);
+  // Una famiglia senza nessuna pubblicazione non esiste nello snapshot: se capitasse ci si
+  // ferma qui, come prima, invece di disegnare una finestra senza record rappresentativo.
+  const representative = must(members.find(dataset => dataset.id === family.representativeId) ?? members[0], `pubblicazioni della famiglia ${id}`);
+  const period = family.yearStart ? `${family.yearStart}${family.yearEnd !== family.yearStart ? `–${family.yearEnd}` : ""}` : t`Non espresso nei titoli`;
+  must(elements.dialogContent, "#dialog-content").innerHTML = `
+    <p class="dialog-theme">${escapeHtml(dataLabel(family.theme))} · ${t`Famiglia di dati`}</p>
+    <h2>${escapeLabel(family.title)}</h2>
+    <p class="dialog-description">${escapeLabel(family.description || t`Descrizione non disponibile nei metadati MEF.`)}</p>
+    <div class="dialog-facts">
+      <div><span>${t`Pubblicazioni collegate`}</span><b>${numberFormatter.format(family.datasetCount)}</b></div>
+      <div><span>${t`Periodo nei titoli`}</span><b>${escapeHtml(period)}</b></div>
+      <div><span>${t`Contenuto`} <i>${t`inferenza`}</i></span><b>${escapeHtml(dataLabel(family.contentType))}</b></div>
+      <div><span>${t`Formati dati`}</span><b>${escapeHtml(family.formats.join(", ") || t`n.d.`)}</b></div>
+    </div>
+    <h3>${t`Pubblicazioni più recenti`}</h3>
+    <ul class="edition-list">${members
+      .slice(0, 8)
+      .map(
+        member => `
+      <li><button type="button" data-dialog-dataset="${escapeHtml(member.id)}"><span>${escapeLabel(member.title)}</span><small>${escapeHtml(formatDate(member.updated))} ↗</small></button></li>
+    `
+      )
+      .join("")}</ul>
+    ${members.length > 8 ? `<p class="edition-note">${members.length - 8 === 1 ? t`Un’altra pubblicazione della stessa famiglia è ricercabile nel catalogo.` : t`Altre ${numberFormatter.format(members.length - 8)} pubblicazioni della stessa famiglia sono ricercabili nel catalogo.`}</p>` : ""}
+    <a class="api-link" href="${escapeHtml(representative.apiUrl)}" target="_blank" rel="noreferrer">${t`Apri un record rappresentativo nell’API BDAP`} ↗</a>
+  `;
+  const dialog = must(elements.dialog, "#dataset-dialog");
+  if (!dialog.open) dialog.showModal();
+}
+
+export function renderAtlas(ctx: AppContext): void {
+  const { elements } = ctx;
+  const atlas = must(ctx.state.atlas, "atlas.json");
+  must(elements.atlasMethod, "#atlas-method").textContent = atlas.method;
+  must(elements.atlasGrid, "#atlas-grid").innerHTML = atlas.profiles
+    .map(
+      (profile, index) => `
+    <article class="atlas-card">
+      <div class="atlas-card-head"><span>${String(index + 1).padStart(2, "0")}</span><p>${escapeHtml(profile.theme)}</p></div>
+      <h3>${escapeHtml(profile.title)}</h3>
+      <dl>
+        <div><dt>${t`Livello di dettaglio`}</dt><dd>${escapeHtml(profile.grain)}</dd></div>
+        <div><dt>${t`Copertura`}</dt><dd>${escapeHtml(profile.coverage)}</dd></div>
+        <div><dt>${t`Misure osservate`}</dt><dd>${escapeHtml(profile.measures.join(" · "))}</dd></div>
+        <div><dt>${t`Chiavi`}</dt><dd>${escapeHtml(profile.keys.join(" · "))}</dd></div>
+      </dl>
+      <p class="atlas-use"><b>${t`Ci permette di`}</b> ${escapeHtml(profile.use)}</p>
+      <p class="atlas-limit"><b>${t`Attenzione`}</b> ${escapeHtml(profile.limit)}</p>
+      <div class="atlas-evidence">${t`Schemi verificati:`} ${profile.evidence.map(code => `<code>${escapeHtml(code)}</code>`).join(" ")}</div>
+    </article>
+  `
+    )
+    .join("");
+}
+
+export function readFilters(ctx: AppContext): void {
+  const { state, elements } = ctx;
+  state.filters.search = must(elements.search, "#search").value;
+  state.filters.content = must(elements.contentFilter, "#content-filter").value;
+  state.filters.theme = must(elements.themeFilter, "#theme-filter").value;
+  state.filters.cadence = must(elements.cadenceFilter, "#cadence-filter").value;
+  renderCatalog(ctx, { resetVisible: true });
+}

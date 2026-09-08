@@ -1,0 +1,173 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import { findWorkbookUrl, validateSnapshot, GROUPS, type WealthSnapshotCheck } from "../scripts/sync-wealth.ts";
+import { isWealthSnapshot, type WealthSnapshot } from "../src/site/types.ts";
+import { SnapshotShapeError } from "../scripts/errors.ts";
+import { must } from "../src/site/errors.ts";
+
+// La pagina della Banca d'Italia usa apici singoli e va a capo dentro l'href:
+// il parser deve reggere il markup reale, non una versione ripulita.
+const SAMPLE_HTML = [
+  "<li><a href='/statistiche/tematiche/conti-patrimoniali/conti-distributivi/Conti-Distributivi-della-Ricchezza-2010q4-2024q4.xlsx",
+  "' class='accordion-link'>Conti distributivi - 4° trimestre 2024</a></li>",
+  "<li><a href='/statistiche/tematiche/conti-patrimoniali/conti-distributivi/Conti-Distributivi-della-Ricchezza-2010q4-2025q4.xlsx",
+  "' class='accordion-link'>Conti distributivi - 4° trimestre 2025</a></li>"
+].join("\n");
+
+void test("findWorkbookUrl trova il file più recente sulla pagina ufficiale", () => {
+  const url = findWorkbookUrl(SAMPLE_HTML);
+  assert.match(url, /^https:\/\/www\.bancaditalia\.it\//);
+  assert.match(url, /2010q4-2025q4\.xlsx$/, "deve scegliere il trimestre più recente, non il primo link della pagina");
+});
+
+void test("validateSnapshot rifiuta identità contabili violate e soglie non crescenti", () => {
+  const good: WealthSnapshotCheck = {
+    series: [{ year: 2024, netWealth: 100, totalAssets: 110, totalLiabilities: 10, medianWealth: 50 }],
+    thresholds: [{ year: 2024, p20: 5, p40: 30, p50: 50, p60: 60, p70: 70, p80: 80, p90: 90 }],
+    groups: []
+  };
+  assert.doesNotThrow(() => {
+    validateSnapshot(good);
+  });
+
+  const firstSeries = must(good.series[0], "good.series[0]");
+  const brokenIdentity: WealthSnapshotCheck = { ...good, series: [{ ...firstSeries, totalAssets: 200 }] };
+  assert.throws(() => {
+    validateSnapshot(brokenIdentity);
+  }, /Identità/);
+
+  const firstThreshold = must(good.thresholds[0], "good.thresholds[0]");
+  const brokenThresholds: WealthSnapshotCheck = { ...good, thresholds: [{ ...firstThreshold, p60: 40 }] };
+  assert.throws(() => {
+    validateSnapshot(brokenThresholds);
+  }, /Soglie/);
+});
+
+async function readWealthSnapshot(): Promise<WealthSnapshot> {
+  const path = fileURLToPath(new URL("../public/data/wealth.json", import.meta.url));
+  const parsed: unknown = JSON.parse(await readFile(path, "utf8"));
+  if (!isWealthSnapshot(parsed)) throw new SnapshotShapeError(path, "Snapshot wealth.json non nella forma attesa");
+  return parsed;
+}
+
+void test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP", async () => {
+  const data = await readWealthSnapshot();
+  assert.match(new URL(data.source.url).hostname, /(^|\.)bancaditalia\.it$/);
+  if (data.source.fileUrl) assert.match(new URL(data.source.fileUrl).hostname, /(^|\.)bancaditalia\.it$/);
+  assert.ok(data.source.note.toLowerCase().includes("non proviene da bdap"));
+  assert.ok(data.source.note.toLowerCase().includes("sperimentali"), "la fonte le classifica sperimentali e va detto");
+
+  const years = data.series.map(row => row.year);
+  assert.deepEqual(
+    years,
+    [...years].sort((left, right) => left - right)
+  );
+  assert.equal(new Set(years).size, years.length);
+  assert.equal(data.coverage.startYear, 2010, "i conti distributivi partono dal quarto trimestre 2010");
+  assert.ok(data.coverage.latestYear >= 2024);
+
+  for (const row of data.series) {
+    // netWealth/totalAssets/totalLiabilities possono mancare per anno nel tipo condiviso
+    // (src/site/types.ts): il codice originale li dava per scontati non nulli, quindi qui
+    // un valore mancante fa fallire il test con must() invece di scivolare in un confronto
+    // silenzioso — vedi behaviourRisk.
+    const netWealth = must(row.netWealth, `netWealth ${row.year}`);
+    assert.ok(netWealth > 5e12 && netWealth < 30e12, `Ricchezza netta fuori scala nel ${row.year}: ${netWealth}`);
+    const totalAssets = must(row.totalAssets, `totalAssets ${row.year}`);
+    const totalLiabilities = must(row.totalLiabilities, `totalLiabilities ${row.year}`);
+    assert.ok(Math.abs(totalAssets - totalLiabilities - netWealth) <= netWealth * 0.005, `Identità attività−passività≠netto violata nel ${row.year}`);
+    const deposits = must(row.deposits, `deposits ${row.year}`);
+    assert.ok(deposits > 5e11 && deposits < 5e12, `Depositi fuori scala nel ${row.year}: ${deposits}`);
+    const housing = must(row.housing, `housing ${row.year}`);
+    assert.ok(housing > netWealth * 0.3, `Le case dovrebbero essere la voce più grande, nel ${row.year} non tornano`);
+    const medianWealth = must(row.medianWealth, `medianWealth ${row.year}`);
+    const meanPerHousehold = must(row.perHousehold.netWealth, `perHousehold.netWealth ${row.year}`);
+    assert.ok(medianWealth > 0 && medianWealth < meanPerHousehold, `La mediana deve stare sotto la media nel ${row.year}`);
+    const households = must(row.households, `households ${row.year}`);
+    assert.ok(households > 20e6 && households < 32e6, `Numero di famiglie implausibile nel ${row.year}: ${households}`);
+  }
+
+  // Le soglie devono crescere col percentile e la soglia della metà (p50) è la mediana.
+  const PERCENTILE_KEYS = ["p20", "p40", "p50", "p60", "p70", "p80", "p90"] as const;
+  assert.ok(data.thresholds.length >= 10);
+  for (const row of data.thresholds) {
+    for (let i = 1; i < PERCENTILE_KEYS.length; i += 1) {
+      const currentKey = must(PERCENTILE_KEYS[i], "PERCENTILE_KEYS[i]");
+      const previousKey = must(PERCENTILE_KEYS[i - 1], "PERCENTILE_KEYS[i-1]");
+      assert.ok(row[currentKey] > row[previousKey], `Soglie non crescenti nel ${row.year}`);
+    }
+    const median = data.series.find(item => item.year === row.year)?.medianWealth;
+    if (median) assert.ok(Math.abs(row.p50 - median) / median <= 0.02, `La soglia p50 deve coincidere con la mediana nel ${row.year}`);
+  }
+
+  // Le sei fasce (metà meno ricca + decili dal sesto al decimo) coprono tutte le famiglie:
+  // le loro quote di ricchezza devono sommare al totale.
+  assert.deepEqual(
+    data.groups.map(group => group.key),
+    GROUPS.map(group => group.key)
+  );
+  for (const row of data.series) {
+    const shares = data.groups
+      .map(group => group.years.find(item => item.year === row.year)?.shareOfNetWealth)
+      .filter((value): value is number => value != null);
+    if (shares.length !== data.groups.length) continue;
+    const sum = shares.reduce((total, value) => total + value, 0);
+    assert.ok(Math.abs(sum - 100) <= 1.5, `Le quote delle fasce non sommano a 100 nel ${row.year}: ${sum}`);
+  }
+  const top = must(
+    must(
+      data.groups.find(group => group.key === "d10"),
+      "groups d10"
+    ).years.at(-1),
+    "groups d10 years.at(-1)"
+  );
+  const bottom = must(
+    must(
+      data.groups.find(group => group.key === "b50"),
+      "groups b50"
+    ).years.at(-1),
+    "groups b50 years.at(-1)"
+  );
+  assert.ok(top.perHousehold.netWealth > bottom.perHousehold.netWealth * 10, "il divario fra decimo decile e metà meno ricca deve restare evidente nei dati");
+  const topDeposits = must(top.perHousehold.deposits, "depositi del decimo decile");
+  const bottomDeposits = must(bottom.perHousehold.deposits, "depositi della metà meno ricca");
+  assert.ok(topDeposits > bottomDeposits, "anche i depositi medi devono crescere con la fascia");
+});
+
+void test("la pagina della ricchezza espone la card di collocamento, il mazzo e il pannello interattivo", async () => {
+  const html = await readFile(new URL("../public/ricchezza.html", import.meta.url), "utf8");
+  assert.match(html, /id="ricchezza"/);
+  assert.match(html, /id="value-mode-switch"/);
+  assert.match(html, /id="wealth-amount"/, "la card «Dove ti collochi?» deve avere il campo per il patrimonio");
+  assert.match(html, /id="wealth-placement"/);
+  assert.match(html, /id="wealth-median"/);
+  assert.match(html, /id="wealth-deck"/);
+  assert.match(html, /id="wealth-playground"/);
+  assert.match(html, /id="wealth-playground-stage"/);
+  assert.match(html, /id="wealth-playground-readout"/);
+  assert.match(html, /id="wealth-playground-source"/);
+});
+
+// Il vincolo è che il browser non carichi nulla da terzi: gli asset devono restare locali.
+// Le citazioni invece devono poter puntare alla fonte reale (qui la Banca d'Italia), e il
+// canonical punta per forza all'indirizzo pubblico del sito stesso.
+void test("il client non carica asset da servizi esterni sulla pagina della ricchezza", async () => {
+  const html = await readFile(new URL("../public/ricchezza.html", import.meta.url), "utf8");
+  const loaded = [...html.matchAll(/<(?:link|script|img|iframe)[^>]*?(?:src|href)="([^"]+)"/g)].map(match => must(match[1], "gruppo src/href"));
+  for (const value of loaded) {
+    const local = value.startsWith("/") || value.startsWith("data:") || value.startsWith("https://www.comesiamomessi.it/");
+    assert.ok(local, `asset non locale: ${value}`);
+  }
+});
+
+void test("la pagina della ricchezza cita la Banca d'Italia, non solo BDAP", async () => {
+  const html = await readFile(new URL("../public/ricchezza.html", import.meta.url), "utf8");
+  const externalUrls = (html.match(/https:\/\/[^\s"']+/g) ?? []).map(value => new URL(value).hostname);
+  for (const hostname of externalUrls) {
+    assert.match(hostname, /(^|\.)(rgs\.mef\.gov\.it|ec\.europa\.eu|bancaditalia\.it|comesiamomessi\.it)$/, `fonte non dichiarata: ${hostname}`);
+  }
+  assert.match(html, /class="site-header" data-source="bancaditalia"/);
+  assert.match(html, /Banca d’Italia/, "la Banca d'Italia va nominata nel testo, non solo nei link");
+});

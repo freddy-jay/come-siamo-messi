@@ -1,0 +1,10 @@
+# I file di testo stanno nel repository con fine riga LF, e LF restano nella copia di
+# lavoro anche su Windows: prettier e' configurato con endOfLine "lf" (.prettierrc) e
+# senza questa riga, con core.autocrlf=true, `npm run check` fallisce sul formato di
+# file che nessuno ha toccato.
+* text=auto eol=lf
+
+# I binari non si toccano.
+*.png binary
+*.ico binary
+*.xlsx binary

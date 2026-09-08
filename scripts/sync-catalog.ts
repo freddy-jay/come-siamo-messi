@@ -1,0 +1,601 @@
+// Legge l'indice ufficiale BDAP (CKAN), normalizza i metadati di ogni pubblicazione e
+// scrive public/data/catalog.json. Quello che l'API restituisce è un JSON qualunque:
+// entra come unknown, passa da una guardia al confine (parseIdentifiers,
+// parseSearchResults) e solo dopo diventa un record tipizzato. I collegamenti sopravvivono
+// solo se stanno su un host ufficiale MEF (OFFICIAL_HOST) e lo snapshot si scrive su un
+// file temporaneo poi rinominato, così non è mai a metà.
+import { mkdir, rename, writeFile } from "node:fs/promises";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import type {
+  CatalogCount,
+  CatalogDataset,
+  CatalogFamily,
+  CatalogResource,
+  CatalogSnapshot,
+  CatalogSource,
+  CatalogStats,
+  CatalogTemporal
+} from "../src/site/types.ts";
+import { ScriptError, SnapshotShapeError } from "./errors.ts";
+// Le guardie sul JSON non fidato stanno in scripts/guards.ts: una sola versione per CKAN,
+// Eurostat e i CSV, così una stretta vale per tutti gli script insieme.
+import { isRecord, isUnknownArray } from "./guards.ts";
+
+export const API_ROOT = "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action";
+export const API_DOCUMENTATION = "https://bdap-opendata.rgs.mef.gov.it/content/api";
+const DEFAULT_PAGE_SIZE = 50;
+const DEFAULT_CONCURRENCY = 4;
+const OFFICIAL_HOST = /(^|\.)rgs\.mef\.gov\.it$/i;
+const REGIONS = [
+  "Abruzzo",
+  "Basilicata",
+  "Calabria",
+  "Campania",
+  "Emilia-Romagna",
+  "Friuli-Venezia Giulia",
+  "Lazio",
+  "Liguria",
+  "Lombardia",
+  "Marche",
+  "Molise",
+  "Piemonte",
+  "Puglia",
+  "Sardegna",
+  "Sicilia",
+  "Toscana",
+  "Trentino-Alto Adige",
+  "Umbria",
+  "Valle d'Aosta",
+  "Valle D'Aosta",
+  "Valle d’Aosta",
+  "Veneto",
+  "Territorio Nazionale"
+] as const;
+
+const themeLabels = {
+  "anagrafe-enti-della-pubblica-amministrazione": "Anagrafe enti della PA",
+  "bilanci-degli-enti-della-pubblica-amministrazione": "Bilanci degli enti della PA",
+  "bilancio-finanziario-dello-stato": "Bilancio finanziario dello Stato",
+  "debito-degli-enti-della-pubblica-amministrazione": "Debito degli enti della PA",
+  "gestione-delle-spese-dello-stato": "Gestione delle spese dello Stato",
+  "gestione-di-cassa-degli-enti-della-pubblica-amministrazione": "Gestione di cassa degli enti della PA",
+  "litalia-e-lunione-europea": "Italia e Unione europea",
+  "opere-pubbliche": "Opere pubbliche",
+  "pubblico-impiego": "Pubblico impiego",
+  rendiconto: "Rendiconto",
+  sanit: "Sanità",
+  tesoreria: "Tesoreria"
+} as const;
+
+type ThemeSlug = keyof typeof themeLabels;
+
+// ---------------------------------------------------------------------------
+// Le forme al confine: quello che arriva da CKAN e quello che il portale scrive
+// ---------------------------------------------------------------------------
+
+// I campi CKAN sono spesso null invece che assenti: i tipi lo dicono, così i ?? e i
+// String() che il codice aveva già restano necessari e si comportano come prima.
+export interface CkanTag {
+  readonly display_name?: string | null;
+  readonly name?: string | null;
+}
+
+export interface CkanGroup {
+  readonly name?: string | null;
+}
+
+export interface CkanResource {
+  readonly url?: string | null;
+  readonly name?: string | null;
+  readonly format?: string | null;
+  readonly mimetype?: string | null;
+  readonly resource_type?: string | null;
+  readonly size?: string | number | null;
+}
+
+// Un record dell'API CKAN: si leggono i campi che servono, gli altri passano senza tipo.
+export interface CkanDataset {
+  readonly [field: string]: unknown;
+  readonly id: string;
+  readonly name?: string | null;
+  readonly title?: string | null;
+  readonly notes?: string | null;
+  readonly notes_rendered?: string | null;
+  readonly description?: string | null;
+  readonly metadata_created?: string | null;
+  readonly metadata_modified?: string | null;
+  readonly update_frequency?: { readonly value?: string | null } | null;
+  readonly tags?: readonly CkanTag[] | null;
+  readonly groups?: readonly CkanGroup[] | null;
+  readonly resources?: readonly CkanResource[] | null;
+}
+
+// Il minimo che serve per inferire il tipo di contenuto: lo soddisfano sia il record CKAN
+// grezzo sia una pubblicazione già normalizzata (che ha theme e tags come stringhe).
+export interface ContentTypeInput {
+  readonly title?: string | null;
+  readonly notes?: string | null;
+  readonly description?: string | null;
+  readonly theme?: string | null;
+  readonly tags?: readonly (string | CkanTag)[] | null;
+  readonly groups?: readonly CkanGroup[] | null;
+}
+
+export interface TemporalInput {
+  readonly title?: string | null;
+  readonly notes?: string | null;
+}
+
+// Una risorsa mentre viene costruita: url è ancora nullo finché non si scartano i
+// collegamenti fuori dagli host ufficiali.
+interface DraftResource {
+  readonly name: string;
+  readonly format: string;
+  readonly kind: string;
+  readonly size: number | null;
+  readonly url: string | null;
+}
+
+// Una pubblicazione del catalogo mentre viene costruita: i campi che l'arricchimento
+// riscrive sono mutabili, gli altri no. È la stessa forma di CatalogDataset
+// (src/site/types.ts); l'unica differenza è familyId, che arriva solo dal
+// raggruppamento e quindi manca finché buildFamilies non è passato.
+export interface CatalogDatasetDraft extends Omit<CatalogDataset, "contentType" | "formats" | "resources" | "familyId"> {
+  contentType: string;
+  formats: readonly string[];
+  resources: readonly CatalogResource[];
+  familyId?: string;
+}
+
+interface CatalogQualityDraft {
+  readonly apiIdentifierCount: number;
+  searchableDatasetCount: number;
+  readonly unindexedIdentifiers: number;
+  readonly note: string;
+}
+
+// Quello che enrichCatalog accetta: il catalogo appena costruito qui (senza famiglie né
+// statistiche) e anche il catalogo già pubblicato che enrich-catalog.ts rilegge dal disco.
+export interface EnrichableCatalog {
+  readonly source?: CatalogSource;
+  quality?: CatalogQualityDraft;
+  readonly datasets: readonly CatalogDatasetDraft[];
+  families?: readonly CatalogFamily[];
+  stats?: CatalogStats;
+}
+
+// Lo stesso oggetto dopo l'arricchimento: famiglie e statistiche ci sono di sicuro.
+export interface EnrichedCatalog extends EnrichableCatalog {
+  readonly families: readonly CatalogFamily[];
+  readonly stats: CatalogStats;
+}
+
+export interface SyncCatalogOptions {
+  readonly pageSize?: number;
+  readonly concurrency?: number;
+  readonly output?: string;
+}
+
+interface CkanFetchOptions {
+  readonly attempt?: number;
+  readonly maxAttempts?: number;
+  readonly timeoutMs?: number;
+}
+
+// Chi legge il campo result della risposta CKAN e lo trasforma nella forma attesa.
+type CkanParser<T> = (value: unknown, url: string) => T;
+
+// ---------------------------------------------------------------------------
+// Normalizzazione dei metadati
+// ---------------------------------------------------------------------------
+
+function isCkanDataset(value: unknown): value is CkanDataset {
+  return isRecord(value) && typeof value["id"] === "string";
+}
+
+function isThemeSlug(slug: string): slug is ThemeSlug {
+  return slug in themeLabels;
+}
+
+function plainText(value: string | null | undefined = "") {
+  return String(value)
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function normalizeTheme(groupName = ""): string {
+  const slug = groupName.replace(/^\d+_/, "");
+  if (isThemeSlug(slug)) return themeLabels[slug];
+  return slug.replaceAll("-", " ").replace(/^./, character => character.toUpperCase()) || "Senza tema";
+}
+
+// Un'etichetta CKAN arriva come oggetto (display_name/name) dall'API e come stringa da una
+// pubblicazione già normalizzata.
+function tagLabel(tag: string | CkanTag): string {
+  if (typeof tag === "string") return tag;
+  return tag.display_name ?? tag.name ?? "";
+}
+
+function officialUrl(value: string | null | undefined): string | null {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    if (!OFFICIAL_HOST.test(url.hostname)) return null;
+    url.protocol = "https:";
+    return url.href;
+  } catch {
+    return null;
+  }
+}
+
+export function inferContentType(dataset: ContentTypeInput): string {
+  const haystack = [dataset.title, dataset.notes, dataset.description, ...(dataset.tags ?? []).map(tagLabel)].join(" ").toLocaleLowerCase("it");
+  const theme = dataset.theme ?? normalizeTheme(dataset.groups?.[0]?.name ?? "");
+  if (theme === "Anagrafe enti della PA" || /anagrafe enti|unità organizzativa/.test(haystack)) return "Anagrafiche";
+  const rules: readonly (readonly [string, RegExp])[] = [
+    ["Personale", /personale|pubblico impiego|dipendent|occupazione|assunzion|cessazion|retribuz|stipend/],
+    ["Investimenti", /opere pubbliche|pnrr|piano nazionale di ripresa|investiment|cup\b/],
+    ["Sanità", /sanità|sanitario|farmaceutic|livelli di assistenza/],
+    ["Debito", /debito|prestiti|mutui/],
+    ["Europa", /unione europea|\bue\b/],
+    ["Tesoreria e cassa", /tesoreria|gestione di cassa|disponibilità liquid|incassi/],
+    ["Entrate", /entrate?|proventi?|quietanze? in entrata/],
+    ["Saldi", /\bsaldi?\b|risultati differenziali|avanzo|disavanzo/],
+    ["Spese", /spese?|pagamenti?|mandati|ordini di pagare/],
+    ["Bilanci", /bilanci?|rendiconto|conto economico|stato patrimoniale/]
+  ];
+  return rules.find(([, expression]) => expression.test(haystack))?.[0] ?? "Altro";
+}
+
+function temporalInfo(dataset: TemporalInput): CatalogTemporal {
+  const text = `${dataset.title ?? ""} ${dataset.notes ?? ""}`;
+  const years = [...new Set(text.match(/(?:19|20)\d{2}/g) ?? [])]
+    .map(Number)
+    .filter(year => year >= 1900 && year <= 2100)
+    .sort((a, b) => a - b);
+  const lower = text.toLocaleLowerCase("it");
+  let cadence = "Non dichiarata";
+  if (lower.includes("serie storica") || years.length > 1) cadence = "Serie storica";
+  else if (/\b(?:19|20)\d{2}\/\d{2}\b|mese contabile|mensil/.test(lower)) cadence = "Mensile";
+  else if (years.length === 1 || /esercizio finanziario|annual/.test(lower)) cadence = "Annuale";
+  else if (/dati osservati al|al \d{1,2}\/\d{1,2}\/(?:19|20)\d{2}/.test(lower)) cadence = "Fotografia";
+  return { years, cadence };
+}
+
+function resourceKind(resource: CkanResource): string {
+  const url = (resource.url ?? "").toLowerCase();
+  const mimetype = (resource.mimetype ?? "").toLowerCase();
+  const name = (resource.name ?? "").toLocaleLowerCase("it");
+  return mimetype.includes("pdf") || /\.(?:pdf|xls|xlsx)(?:$|\?)/.test(url) || /metadat|tracciato|schema/.test(name) ? "Metadati" : "Dati";
+}
+
+function resourceFormat(resource: CkanResource): string {
+  const url = (resource.url ?? "").split("?")[0]?.toLowerCase() ?? "";
+  const declared = (resource.format ?? "").toLowerCase();
+  const name = (resource.name ?? "").toLowerCase();
+  for (const format of ["csv", "json", "xml", "xlsx", "xls", "pdf"]) {
+    if (url.endsWith(`.${format}`)) return format.toUpperCase();
+  }
+  if (resource.resource_type === "OData" || url.includes("odataproxy")) return "ODATA";
+  for (const format of ["csv", "json", "xml", "xlsx", "xls", "pdf"]) {
+    if (declared === format || new RegExp(`\\.${format}(?:$|\\s)`, "i").test(declared) || name.endsWith(`.${format}`)) {
+      return format.toUpperCase();
+    }
+  }
+  return plainText(resource.format) || "ALTRO";
+}
+
+export function normalizeStoredResource(resource: CatalogResource): CatalogResource {
+  return {
+    ...resource,
+    format: resourceFormat(resource),
+    kind: resourceKind(resource)
+  };
+}
+
+// Un record CKAN senza slug o senza date non è un dato parziale: è un record malformato,
+// e il catalogo lo pubblicherebbe scrivendo "null" al posto del valore. Ci si ferma qui.
+function requireText(value: string | null | undefined, field: string, id: string): string {
+  if (value === null || value === undefined || value === "") throw new SnapshotShapeError(API_ROOT, `Il record CKAN ${id} non dichiara ${field}`);
+  return value;
+}
+
+export function normalizeDataset(dataset: CkanDataset): CatalogDatasetDraft {
+  const groups = dataset.groups ?? [];
+  const group = groups[0]?.name ?? "";
+  const resources = (dataset.resources ?? [])
+    .map((resource): DraftResource => ({
+      name: plainText(resource.name) || "Risorsa senza nome",
+      format: resourceFormat(resource),
+      kind: resourceKind(resource),
+      size: Number(resource.size) || null,
+      url: officialUrl(resource.url)
+    }))
+    .filter((resource): resource is CatalogResource => resource.url !== null);
+  const description = plainText(dataset.notes ?? dataset.notes_rendered);
+  const code = /\[([^\]]+)]/.exec(description)?.[1] ?? null;
+
+  return {
+    id: dataset.id,
+    name: requireText(dataset.name, "un nome", dataset.id),
+    title: plainText(dataset.title) || "Dataset senza titolo",
+    description,
+    code,
+    theme: normalizeTheme(group),
+    contentType: inferContentType(dataset),
+    temporal: temporalInfo(dataset),
+    created: requireText(dataset.metadata_created, "la data di creazione", dataset.id),
+    updated: requireText(dataset.metadata_modified, "la data di aggiornamento", dataset.id),
+    frequency: dataset.update_frequency?.value ?? "Sconosciuta",
+    tags: (dataset.tags ?? []).map(tag => plainText(tag.display_name ?? tag.name)).filter(Boolean),
+    formats: [...new Set(resources.filter(resource => resource.kind === "Dati").map(resource => resource.format))].sort(),
+    resources,
+    apiUrl: `${API_ROOT}/package_show?id=${encodeURIComponent(dataset.id)}`
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Il confine con l'API CKAN
+// ---------------------------------------------------------------------------
+
+// package_list restituisce l'elenco degli identificatori pubblici.
+function parseIdentifiers(value: unknown, url: string): readonly string[] {
+  if (!isUnknownArray(value)) throw new SnapshotShapeError(url, `L'indice CKAN letto da ${url} non e' un elenco.`);
+  const identifiers = value.filter((item): item is string => typeof item === "string");
+  if (identifiers.length !== value.length) throw new SnapshotShapeError(url, `L'indice CKAN letto da ${url} contiene identificatori non testuali.`);
+  return identifiers;
+}
+
+// package_search restituisce una pagina con i record dentro results: quando la pagina è
+// vuota il campo manca, e vale come elenco vuoto.
+function parseSearchResults(value: unknown, url: string): readonly CkanDataset[] {
+  if (!isRecord(value)) throw new SnapshotShapeError(url, `La pagina di ricerca letta da ${url} non e' un oggetto.`);
+  const results = value["results"];
+  if (results === null || results === undefined) return [];
+  if (!isUnknownArray(results)) throw new SnapshotShapeError(url, `Il campo results letto da ${url} non e' un elenco.`);
+  const datasets = results.filter(isCkanDataset);
+  if (datasets.length !== results.length) throw new SnapshotShapeError(url, `Un record letto da ${url} non ha un identificatore testuale.`);
+  return datasets;
+}
+
+async function fetchJson<T>(url: string, parse: CkanParser<T>, { attempt = 1, maxAttempts = 3, timeoutMs = 60_000 }: CkanFetchOptions = {}): Promise<T> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => {
+    controller.abort();
+  }, timeoutMs);
+  try {
+    const response = await fetch(url, {
+      headers: { Accept: "application/json", "User-Agent": "come-siamo-messi/0.1" },
+      signal: controller.signal
+    });
+    if (!response.ok) throw new ScriptError(`HTTP ${response.status} da ${url}`);
+    const payload: unknown = await response.json();
+    if (!isRecord(payload) || !payload["success"]) throw new ScriptError(`Risposta CKAN non riuscita da ${url}`);
+    return parse(payload["result"], url);
+  } catch (error) {
+    if (attempt >= maxAttempts) throw error;
+    await new Promise<void>(resolvePromise => {
+      setTimeout(resolvePromise, attempt * 1_000);
+    });
+    return await fetchJson(url, parse, { attempt: attempt + 1, maxAttempts, timeoutMs });
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+async function mapConcurrent<Item, Result>(
+  items: readonly Item[],
+  concurrency: number,
+  mapper: (item: Item, index: number) => Promise<Result>
+): Promise<readonly Result[]> {
+  const results = new Array<Result>(items.length);
+  let cursor = 0;
+  async function worker(): Promise<void> {
+    while (cursor < items.length) {
+      const index = cursor++;
+      const item = items[index];
+      // Il cursore non supera mai la lunghezza: se succedesse, meglio fermarsi qui.
+      if (item === undefined) throw new ScriptError(`Elemento mancante all'indice ${index} durante la lettura in parallelo.`);
+      results[index] = await mapper(item, index);
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(concurrency, items.length) }, worker));
+  return results;
+}
+
+// ---------------------------------------------------------------------------
+// Statistiche e famiglie di prodotto
+// ---------------------------------------------------------------------------
+
+function buildStats(datasets: readonly CatalogDatasetDraft[]): Omit<CatalogStats, "totalFamilies"> {
+  const countBy = (field: "theme" | "contentType"): CatalogCount[] =>
+    Object.entries(
+      datasets.reduce<Record<string, number>>((counts, item) => {
+        counts[item[field]] = (counts[item[field]] ?? 0) + 1;
+        return counts;
+      }, {})
+    )
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "it"));
+
+  const formats: Record<string, number> = {};
+  for (const dataset of datasets) {
+    for (const format of dataset.formats) formats[format] = (formats[format] ?? 0) + 1;
+  }
+  return {
+    totalDatasets: datasets.length,
+    totalResources: datasets.reduce((sum, dataset) => sum + dataset.resources.length, 0),
+    themes: countBy("theme"),
+    contentTypes: countBy("contentType"),
+    formats: Object.entries(formats)
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count)
+  };
+}
+
+function familyCode(dataset: CatalogDatasetDraft): string {
+  if (!dataset.code && dataset.title === "Progetti Opere Pubbliche MOP - Totale") return "MOP_PRG_MON_REGXX_001";
+  if (dataset.code) {
+    return dataset.code
+      .toUpperCase()
+      .replace(/^20\d{2}_/, "")
+      .replace(/_M\d{2}_/g, "_MXX_")
+      .replace(/_T\d{2}_/g, "_TXX_")
+      .replace(/_REG\d{2}_/g, "_REGXX_");
+  }
+  return dataset.title
+    .toLocaleLowerCase("it")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\b(?:19|20)\d{2}\b/g, "anno")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+function familyTitle(title: string): string {
+  const escapedRegions = REGIONS.map(region => region.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+  return title
+    .replace(/^\d{4}(?:\/\d{2}|\/(?:I|II|III|IV)\s*Trim\.?)?\s*-\s*/i, "")
+    .replace(new RegExp(`^(?:${escapedRegions})\\s*-\\s*`, "i"), "")
+    .replace(new RegExp(`\\s*-\\s*(?:${escapedRegions})$`, "i"), "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function publicationYear(title: string): number | null {
+  return Number(/^(?:19|20)\d{2}/.exec(title)?.[0]) || null;
+}
+
+function buildFamilies(datasets: readonly CatalogDatasetDraft[]): readonly CatalogFamily[] {
+  const grouped = new Map<string, CatalogDatasetDraft[]>();
+  for (const dataset of datasets) {
+    const id = familyCode(dataset);
+    dataset.familyId = id;
+    const existing = grouped.get(id);
+    if (existing) existing.push(dataset);
+    else grouped.set(id, [dataset]);
+  }
+  return [...grouped]
+    .map(([id, members]) => {
+      const representative = members[0];
+      // Un gruppo nasce solo insieme al suo primo membro: la mappa non ha voci vuote.
+      if (representative === undefined) throw new ScriptError(`Famiglia senza pubblicazioni: ${id}`);
+      const years = members
+        .map(member => publicationYear(member.title))
+        .filter((year): year is number => year !== null)
+        .sort((a, b) => a - b);
+      return {
+        id,
+        title: familyTitle(representative.title),
+        description: representative.description,
+        theme: representative.theme,
+        contentType: representative.contentType,
+        datasetCount: members.length,
+        representativeId: representative.id,
+        yearStart: years[0] ?? null,
+        yearEnd: years.at(-1) ?? null,
+        cadences: [...new Set(members.map(member => member.temporal.cadence))],
+        formats: [...new Set(members.flatMap(member => member.formats))].sort(),
+        tags: [...new Set(members.flatMap(member => member.tags))].slice(0, 20)
+      };
+    })
+    .sort((a, b) => b.datasetCount - a.datasetCount || a.title.localeCompare(b.title, "it"));
+}
+
+// Ricalcola le parti derivate dentro l'oggetto ricevuto: enrich-catalog.ts riscrive lo
+// stesso catalogo che ha letto dal disco, quindi qui si modifica, non si ricostruisce.
+export function enrichCatalog(catalog: EnrichableCatalog): EnrichedCatalog {
+  for (const dataset of catalog.datasets) {
+    dataset.contentType = inferContentType(dataset);
+    dataset.resources = dataset.resources.map(normalizeStoredResource);
+    dataset.formats = [...new Set(dataset.resources.filter(resource => resource.kind === "Dati").map(resource => resource.format))].sort();
+  }
+  const families = buildFamilies(catalog.datasets);
+  const enriched = Object.assign(catalog, { families, stats: { ...buildStats(catalog.datasets), totalFamilies: families.length } });
+  if (enriched.quality) enriched.quality.searchableDatasetCount = enriched.datasets.length;
+  return enriched;
+}
+
+// Il catalogo arricchito diventa lo snapshot pubblicabile: qui si controlla quello che il
+// tipo di lavorazione lascia aperto (la fonte, la nota di qualità e la famiglia che
+// buildFamilies assegna a ogni pubblicazione), così il file scritto ha davvero la forma
+// dichiarata una volta sola in src/site/types.ts.
+function finishCatalog(catalog: EnrichedCatalog, destination: string): CatalogSnapshot {
+  const { source, quality } = catalog;
+  if (source === undefined) throw new SnapshotShapeError(destination, "Il catalogo non dichiara la fonte");
+  if (quality === undefined) throw new SnapshotShapeError(destination, "Il catalogo non dichiara la nota di qualità");
+  const datasets = catalog.datasets.map((dataset): CatalogDataset => {
+    const { familyId } = dataset;
+    if (familyId === undefined) throw new SnapshotShapeError(destination, `La pubblicazione ${dataset.id} non ha una famiglia`);
+    return { ...dataset, familyId };
+  });
+  return { source, quality, stats: catalog.stats, datasets, families: catalog.families };
+}
+
+export async function syncCatalog({
+  pageSize = DEFAULT_PAGE_SIZE,
+  concurrency = DEFAULT_CONCURRENCY,
+  output
+}: SyncCatalogOptions = {}): Promise<CatalogSnapshot> {
+  const destination = output ?? resolve(dirname(fileURLToPath(import.meta.url)), "../public/data/catalog.json");
+  console.log("Lettura dell'indice ufficiale BDAP…");
+  const ids = await fetchJson(`${API_ROOT}/package_list`, parseIdentifiers);
+  const starts = Array.from({ length: Math.ceil(ids.length / pageSize) }, (_, index) => index * pageSize);
+  let completed = 0;
+  const pages = await mapConcurrent(starts, concurrency, async start => {
+    const url = `${API_ROOT}/package_search?rows=${pageSize}&start=${start}`;
+    const page = await fetchJson(url, parseSearchResults, { maxAttempts: 5, timeoutMs: 45_000 });
+    completed += 1;
+    console.log(`Metadati: ${completed}/${starts.length} pagine`);
+    return page;
+  });
+  const unique = new Map(pages.flat().map((dataset): [string, CkanDataset] => [dataset.id, dataset]));
+  if (!unique.size || [...unique.keys()].some(id => !ids.includes(id))) {
+    throw new ScriptError("Il risultato della ricerca non è coerente con l'indice CKAN.");
+  }
+  const unindexedIdentifiers = ids.length - unique.size;
+
+  const datasets = [...unique.values()]
+    .map(normalizeDataset)
+    // Date.parse converte in stringa prima di leggere: "0" è quello che l'originale
+    // passava scrivendo 0, e vale come una data lontanissima invece che NaN.
+    .sort((a, b) => Date.parse(b.updated) - Date.parse(a.updated) || a.title.localeCompare(b.title, "it"));
+  const enriched = enrichCatalog({
+    source: {
+      name: "BDAP Open Data · Ragioneria Generale dello Stato",
+      organization: "Ministero dell'Economia e delle Finanze",
+      documentationUrl: API_DOCUMENTATION,
+      apiUrl: API_ROOT,
+      license: "Creative Commons Attribution",
+      retrievedAt: new Date().toISOString()
+    },
+    quality: {
+      apiIdentifierCount: ids.length,
+      searchableDatasetCount: datasets.length,
+      unindexedIdentifiers,
+      note: "package_list include identificatori che package_search non restituisce; il portale cataloga l'insieme pubblico ricercabile e rende visibile lo scarto."
+    },
+    datasets
+  });
+  const catalog = finishCatalog(enriched, destination);
+
+  await mkdir(dirname(destination), { recursive: true });
+  const temporary = `${destination}.tmp`;
+  await writeFile(temporary, JSON.stringify(catalog));
+  await rename(temporary, destination);
+  console.log(`Catalogo scritto in ${destination}: ${datasets.length} dataset.`);
+  return catalog;
+}
+
+const entryPoint = process.argv[1];
+const isDirectRun = entryPoint !== undefined && import.meta.url === pathToFileURL(resolve(entryPoint)).href;
+if (isDirectRun) {
+  syncCatalog().catch((error: unknown) => {
+    console.error(error);
+    process.exitCode = 1;
+  });
+}

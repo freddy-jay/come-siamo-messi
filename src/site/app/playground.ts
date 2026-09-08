@@ -1,0 +1,358 @@
+// La fabbrica delle scene interattive, condivisa da analisi, pensioni, debito, ricchezza e
+// dalle anomalie in home: mazzo di schede, controlli, palco e riga di lettura sotto.
+// Qui stanno anche l'interruttore euro/quota e i pezzi di markup comuni a ogni scena.
+
+import type { AppContext } from "../context.ts";
+import { MissingElementError, must, mustBe } from "../errors.ts";
+import type {
+  AnalysesDataset,
+  AppState,
+  ExplorerSelectionId,
+  PlaygroundController,
+  SceneSelection,
+  SceneView,
+  ShareBaseId,
+  UnitKey,
+  UnitMode
+} from "../types.ts";
+import { echartsLibrary, scrollChartToLatest } from "./charts.ts";
+import { escapeHtml, escapeLabel } from "./format.ts";
+import { t } from "./i18n.ts";
+import { SHARE_BASES, unitMode } from "./state.ts";
+
+// Ogni renderer di scena deve restituire una view completa: render() legge view.title,
+// view.stage e compagnia senza guardie, quindi un null farebbe saltare l'intero pannello.
+export function unavailableScene(message: string, source: string): SceneView {
+  return {
+    controls: "",
+    stage: `<p class="playground-empty">${escapeHtml(message)}</p>`,
+    readout: metric(t`Dati`, t`n.d.`, t`serie non disponibile`),
+    boundary: "",
+    source
+  };
+}
+
+// Una scena del pannello. id è quello che finisce nell'URL e nello stato; short è il
+// testo della scheda nel mazzo; title e lead sono i ripieghi per quando la view non li
+// riscrive (le anomalie in home hanno solo l'id, perché li scrive sempre la view).
+export interface PlaygroundScene<SceneId extends string> {
+  readonly id: SceneId;
+  readonly short?: string;
+  readonly title?: string;
+  readonly lead?: string;
+}
+
+// I nodi del pannello, cercati a ogni render. null vuol dire "questa pagina non ha quella
+// parte": la home non ha né mazzo né titolo, e le sue schede infatti non li usano.
+export interface PlaygroundElements {
+  readonly deck: HTMLElement | null;
+  readonly number: HTMLElement | null;
+  readonly title: HTMLElement | null;
+  readonly lead: HTMLElement | null;
+  readonly controls: HTMLElement | null;
+  readonly stage: HTMLElement | null;
+  readonly readout: HTMLElement | null;
+  readonly boundary: HTMLElement | null;
+  readonly source: HTMLElement | null;
+  readonly playground: HTMLElement | null;
+}
+
+// Il mazzo di schede c'è solo dove le scene sono più d'una: attributo dei pulsanti,
+// nome del parametro nell'URL e i due accessi allo stato che tengono la scena scelta.
+// Stanno insieme perché o ci sono tutti o non serve nessuno.
+export interface PlaygroundDeck<SceneId extends string> {
+  readonly attr: string;
+  readonly urlParam: string;
+  readonly readSceneId: (state: AppState) => SceneId;
+  readonly writeSceneId: (state: AppState, sceneId: SceneId) => void;
+}
+
+export interface PlaygroundOptions<SceneId extends string> {
+  readonly deck?: PlaygroundDeck<SceneId>;
+  readonly deckScenes: readonly PlaygroundScene<SceneId>[];
+  readonly deepScenes?: readonly PlaygroundScene<SceneId>[];
+  readonly renderers: Readonly<Record<SceneId, () => SceneView>>;
+  readonly readSelections: (state: AppState) => Partial<Record<SceneId, SceneSelection>>;
+  readonly elementsFor: () => PlaygroundElements;
+  readonly guard: () => boolean;
+  readonly onControlChange?: (sceneId: SceneId, key: string, selection: SceneSelection) => void;
+}
+
+// Nome e valore di un controllo della scena, letti dal nodo che ha data-control.
+interface ControlField {
+  readonly name: string;
+  readonly value: string;
+}
+
+// I controlli disegnati dalle scene sono i <select> di controlSelect e l'<input type=range>
+// dello scenario sulle spese rigide: un altro tag qui vorrebbe dire markup cambiato sotto
+// al codice, e ci si ferma invece di leggere un valore che non c'è.
+function controlField(node: Element): ControlField {
+  if (!(node instanceof HTMLSelectElement) && !(node instanceof HTMLInputElement)) throw new MissingElementError("[data-control]");
+  return { name: must(node.dataset["control"], "data-control"), value: node.value };
+}
+
+// window.CSS.escape: le definizioni del DOM lo danno per sempre presente, i browser vecchi
+// no. Il tipo dichiarato qui dice come stanno le cose, e il ripiego usa il valore grezzo
+// esattamente come faceva il controllo con l'optional chaining.
+function optionalCssApi(): { readonly escape?: (value: string) => string } | undefined {
+  return window.CSS;
+}
+
+function cssEscape(value: string): string {
+  const api = optionalCssApi();
+  return api?.escape ? api.escape(value) : value;
+}
+
+// Fabbrica condivisa da analisi/pensioni/debito/anomalie in home: stessa struttura
+// (mazzo di schede opzionale, controlli, stage, readout) dietro nomi di elementi diversi.
+// deckScenes finiscono nel mazzo cliccabile; deepScenes restano raggiungibili solo da URL.
+// elementsFor() è una funzione, non un oggetto già pronto: i nodi della pagina esistono
+// solo dopo che app.ts ha disegnato l'intestazione e creato il contesto, mentre
+// questa chiamata avviene quando il modulo della pagina viene valutato, cioè prima.
+// Cercarli qui darebbe undefined su ogni scena.
+export function mountPlayground<SceneId extends string>(ctx: AppContext, options: PlaygroundOptions<SceneId>): PlaygroundController {
+  const { deck, deckScenes, deepScenes = [], renderers, readSelections, elementsFor, guard, onControlChange } = options;
+  const allScenes: readonly PlaygroundScene<SceneId>[] = [...deckScenes, ...deepScenes];
+  // Il markup già disegnato sul palco, tenuto per nodo: era una proprietà appesa al nodo
+  // stesso (_markup) e la mappa debole si comporta allo stesso modo, senza inventare un
+  // campo che il DOM non ha. Se il palco viene sostituito, il nodo nuovo non ha voce.
+  const stageMarkup = new WeakMap<HTMLElement, string>();
+
+  function firstSceneId(): SceneId {
+    return must(allScenes[0], "prima scena del pannello").id;
+  }
+
+  function activeSceneId(): SceneId {
+    if (!deck) return firstSceneId();
+    const current = deck.readSceneId(ctx.state);
+    return allScenes.some(item => item.id === current) ? current : firstSceneId();
+  }
+
+  function render(): void {
+    const els = elementsFor();
+    const stage = els.stage;
+    if (!stage || !guard()) return;
+    const sceneId = activeSceneId();
+    const scene = allScenes.find(item => item.id === sceneId) ?? must(allScenes[0], "prima scena del pannello");
+    const deckNode = els.deck;
+    if (deckNode) {
+      const attr = must(deck, "opzioni del mazzo di schede").attr;
+      if (!deckNode.children.length) {
+        deckNode.innerHTML = deckScenes
+          .map(
+            item =>
+              `<button class="question-card" type="button" role="tab" aria-controls="${must(els.playground, "pannello della scena").id}" aria-selected="${item.id === scene.id}" data-${attr}="${item.id}"><b>${escapeHtml(item.short)}</b></button>`
+          )
+          .join("");
+      } else {
+        deckNode.querySelectorAll(`[data-${attr}]`).forEach(button => {
+          button.setAttribute("aria-selected", String(button.getAttribute(`data-${attr}`) === scene.id));
+        });
+      }
+    }
+    const view = renderers[scene.id]();
+    if (els.number) els.number.textContent = t`Analisi interattiva`;
+    // Titolo e occhiello sono facoltativi da tutte e due le parti: unavailableScene() non li
+    // scrive e la scena delle anomalie in home non li dichiara, perché li scrive sempre la
+    // view. Quando non ci sono, il nodo si svuota: fermare la pagina con un errore, o
+    // stamparci dentro "undefined", vorrebbe dire dare per scritta una frase che non c'è.
+    if (els.title) els.title.textContent = view.title ?? scene.title ?? "";
+    if (els.lead) els.lead.textContent = view.lead ?? scene.lead ?? "";
+    must(els.controls, "controlli del pannello").innerHTML = view.controls;
+    // Premendo Invio su un pulsante dello stage il markup viene riscritto e quel pulsante
+    // sparisce: il fuoco tornerebbe al body a ogni scelta. Ce lo ricordiamo per rimetterlo
+    // sull'equivalente nel markup nuovo.
+    const focused = document.activeElement;
+    const focusedValue = focused instanceof HTMLElement && stage.contains(focused) ? (focused.dataset["stageValue"] ?? null) : null;
+    // Se il markup dello stage non cambia (scene ECharts: contenitore stabile, dati via
+    // setOption) il DOM resta al suo posto e l'istanza del grafico sopravvive al render.
+    if (stageMarkup.get(stage) !== view.stage) {
+      stage.querySelectorAll(".stage-echart").forEach(node => {
+        if (node instanceof HTMLElement) echartsLibrary()?.getInstanceByDom(node)?.dispose();
+      });
+      stage.innerHTML = view.stage;
+      stageMarkup.set(stage, view.stage);
+      scrollChartToLatest(stage);
+    }
+    view.mount?.(stage);
+    if (focusedValue !== null) {
+      const target = stage.querySelector(`[data-stage-value="${cssEscape(focusedValue)}"]`);
+      // Rimettere il fuoco è una comodità: se nel markup nuovo il nodo equivalente non c'è
+      // più, si va avanti come prima della conversione invece di far saltare il render.
+      if (target instanceof HTMLElement) target.focus({ preventScroll: true });
+    }
+    must(els.readout, "riga di lettura del pannello").innerHTML = view.readout;
+    must(els.boundary, "confini del pannello").textContent = view.boundary;
+    must(els.source, "fonte del pannello").innerHTML = view.source;
+  }
+
+  function bind(): void {
+    const els = elementsFor();
+    const stage = els.stage;
+    if (!stage) return;
+    const deckNode = els.deck;
+    if (deckNode) {
+      const deckOptions = must(deck, "opzioni del mazzo di schede");
+      deckNode.addEventListener("click", event => {
+        const button = mustBe(event.target, Element, "bersaglio del click sul mazzo").closest(`[data-${deckOptions.attr}]`);
+        if (!button) return;
+        const chosen = button.getAttribute(`data-${deckOptions.attr}`);
+        // Le schede del mazzo le disegna render() a partire da deckScenes, quindi l'id
+        // corrisponde sempre a una scena. Se un giorno non corrispondesse, il click si
+        // ignora: meglio una scheda che non risponde che una pagina ferma o un id
+        // inesistente scritto nell'URL.
+        const scene = allScenes.find(item => item.id === chosen);
+        if (!scene) return;
+        deckOptions.writeSceneId(ctx.state, scene.id);
+        const url = new URL(window.location.href);
+        url.searchParams.set(deckOptions.urlParam, scene.id);
+        window.history.replaceState(null, "", url);
+        render();
+        must(els.playground, "pannello della scena").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    }
+    const changeControl = (event: Event): void => {
+      const control = mustBe(event.target, Element, "bersaglio del controllo della scena").closest("[data-control]");
+      if (!control) return;
+      const field = controlField(control);
+      const sceneId = activeSceneId();
+      const selections = readSelections(ctx.state);
+      const selection = selections[sceneId] ?? {};
+      selection[field.name] = field.value;
+      onControlChange?.(sceneId, field.name, selection);
+      selections[sceneId] = selection;
+      render();
+    };
+    const controls = must(els.controls, "controlli del pannello");
+    controls.addEventListener("input", changeControl);
+    controls.addEventListener("change", changeControl);
+    const selectStageTarget = (event: Event): void => {
+      const node = mustBe(event.target, Element, "bersaglio dello stage").closest("[data-stage-key]");
+      if (!node) return;
+      if (event.type === "keydown") {
+        const key = event instanceof KeyboardEvent ? event.key : null;
+        if (key === null || !["Enter", " "].includes(key)) return;
+        event.preventDefault();
+      }
+      const target = mustBe(node, HTMLElement, "[data-stage-key]");
+      const sceneId = activeSceneId();
+      const selections = readSelections(ctx.state);
+      const selection = selections[sceneId] ?? {};
+      selection[must(target.dataset["stageKey"], "data-stage-key")] = must(target.dataset["stageValue"], "data-stage-value");
+      selections[sceneId] = selection;
+      render();
+    };
+    stage.addEventListener("click", selectStageTarget);
+    stage.addEventListener("keydown", selectStageTarget);
+  }
+
+  return { render, bind };
+}
+
+export interface UnitSwitchOptions {
+  readonly key: UnitKey;
+  readonly baseId: ShareBaseId;
+  readonly absoluteLabel?: string;
+  readonly onChange: () => void;
+}
+
+// L'interruttore si disegna una volta sola. Le schede si ridisegnano a ogni cambio d'anno,
+// che parte da updateAxisPointer, cioè a ogni passaggio del puntatore sul grafico:
+// riscrivere l'innerHTML porterebbe via il focus dal pulsante appena premuto e farebbe
+// cadere nel vuoto un tocco arrivato fra due ridisegni.
+export function mountUnitSwitch(ctx: AppContext, container: HTMLElement | null, options: UnitSwitchOptions): void {
+  if (!container) return;
+  const { key, baseId, absoluteLabel = t`In euro`, onChange } = options;
+  const base = SHARE_BASES[baseId];
+  ctx.units.renderers.set(key, onChange);
+  if (container.dataset["unitHost"] !== key) {
+    container.dataset["unitHost"] = key;
+    const button = (mode: UnitMode, text: string): string =>
+      `<button type="button" data-unit-key="${escapeHtml(key)}" data-unit="${mode}">${escapeHtml(text)}</button>`;
+    container.innerHTML = `<div class="view-switch unit-switch" role="group" aria-label="${t`Unità di misura del grafico: in euro o in quota ${escapeHtml(base.long)}`}">${button("absolute", absoluteLabel)}${button("share", base.button)}</div><p class="unit-note" hidden></p>`;
+  }
+  const isShare = unitMode(ctx, key) === "share";
+  container.querySelectorAll("button[data-unit]").forEach(item => {
+    const node = mustBe(item, HTMLButtonElement, "button[data-unit]");
+    const active = (node.dataset["unit"] === "share") === isShare;
+    node.classList.toggle("active", active);
+    node.setAttribute("aria-pressed", String(active));
+  });
+  const note = mustBe(container.querySelector(".unit-note"), HTMLElement, ".unit-note");
+  note.textContent = isShare ? base.note : "";
+  note.hidden = !isShare;
+}
+
+export function metric(label: string, value: string | null, note = ""): string {
+  // value è nullo quando la fonte quella cifra non la pubblica: si scrive "n.d.", come fa
+  // unavailableScene. Passare il nullo a escapeLabel stamperebbe la parola "null" al posto
+  // del numero, cioè un'assenza travestita da dato.
+  const text = value ?? t`n.d.`;
+  // Alcune metriche riportano una frase e non una cifra (il nome di un'opera, una
+  // definizione): col corpo da numerone finirebbero su tre righe, più grandi del titolo.
+  const wordy = text.length > 18 ? ' class="wordy"' : "";
+  return `<div><span>${escapeLabel(label)}</span><b${wordy}>${escapeLabel(text)}</b>${note ? `<small>${escapeLabel(note)}</small>` : ""}</div>`;
+}
+
+// Una voce del menu di una scena: o direttamente il valore (gli anni sono numeri) oppure
+// valore ed etichetta separati, quando quello che si legge non è quello che si sceglie.
+export interface ControlOption {
+  readonly value: string | number;
+  readonly label: string;
+}
+
+export type ControlChoice = string | number | ControlOption;
+
+export function controlSelect(key: string, label: string, options: readonly ControlChoice[], selected: string | number | null): string {
+  return `<label><span>${escapeHtml(label)}</span><select data-control="${escapeHtml(key)}">${options
+    .map(option => {
+      const value = typeof option === "object" ? option.value : option;
+      const text = typeof option === "object" ? option.label : option;
+      return `<option value="${escapeHtml(value)}"${String(value) === String(selected) ? " selected" : ""}>${escapeLabel(String(text))}</option>`;
+    })
+    .join("")}</select></label>`;
+}
+
+export function explorerSelection(ctx: AppContext, id: ExplorerSelectionId, defaults: SceneSelection): SceneSelection {
+  const selection: SceneSelection = { ...defaults, ...(ctx.state.explorerSelections[id] ?? {}) };
+  ctx.state.explorerSelections[id] = selection;
+  return selection;
+}
+
+// Senza analyses.json non c'è nessuna pubblicazione da citare: si restituisce undefined e
+// sourceMarkup scrive la fonte senza il link, invece di far saltare la scheda.
+export function analysisSource(ctx: AppContext, role: string): AnalysesDataset | undefined {
+  return ctx.state.analyses?.source.datasets.filter(item => item.role === role).at(-1);
+}
+
+export interface SourceMarkupOptions {
+  readonly respectsMode?: boolean;
+}
+
+export function sourceMarkup(
+  ctx: AppContext,
+  role: string,
+  customText: string = t`Fonte: BDAP · Ragioneria Generale dello Stato`,
+  { respectsMode = false }: SourceMarkupOptions = {}
+): string {
+  const source = analysisSource(ctx, role);
+  const base = source
+    ? `${escapeHtml(customText)} · <a href="${escapeHtml(source.apiUrl)}" target="_blank" rel="noreferrer">${t`apri la pubblicazione ↗`}</a>`
+    : escapeHtml(customText);
+  const note = !respectsMode && ctx.state.valueMode === "real" ? t` Questa scheda resta come pubblicata, senza rivalutazione.` : "";
+  return base + note;
+}
+
+// Una tappa del percorso "previsto → pagato": etichetta, cifra e una nota che dice che
+// cos'è quella cifra. accent segna l'ultima casella, quella che porta il dato osservato.
+export interface FlowStep {
+  readonly label: string;
+  readonly value: string;
+  readonly note?: string;
+  readonly accent?: boolean;
+}
+
+export function flowMarkup(steps: readonly FlowStep[]): string {
+  return `<div class="flow-steps" style="--steps:${steps.length}">${steps.map((step, index) => `<div class="flow-step${step.accent ? " accent" : ""}"><span>${escapeHtml(step.label)}</span><b>${escapeHtml(step.value)}</b><small>${escapeHtml(step.note ?? (index < steps.length - 1 ? t`passaggio successivo` : t`dato osservato`))}</small></div>`).join("")}</div>`;
+}

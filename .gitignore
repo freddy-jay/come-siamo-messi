@@ -1,4 +1,10 @@
 node_modules/
+
+# Emesso da tsc a partire da src/site/: si rigenera con npm run build
+/public/*.js
+/public/app/
+/public/i18n/
+!/public/vendor/
 dist/
 .vercel/
 /*.png
@@ -13,3 +19,6 @@ marketing/
 
 # Impostazioni personali di Claude Code (permessi locali): non fanno parte del progetto.
 .claude/settings.local.json
+
+# Cache incrementale di tsc (npm run typecheck): si rigenera da sola.
+*.tsbuildinfo

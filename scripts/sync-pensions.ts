@@ -1,0 +1,367 @@
+import { mkdir, writeFile, rename } from "node:fs/promises";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { parseEurostatCsv } from "./sync-households.ts";
+import type {
+  EurostatDatasetRef,
+  PensionBeneficiariesRow,
+  PensionCohortRow,
+  PensionExpenditureRow,
+  PensionReceiptsRow,
+  PensionsSnapshot
+} from "../src/site/types.ts";
+import { OfficialHostError, SnapshotShapeError } from "./errors.ts";
+
+const DEFAULT_OUTPUT = resolve(dirname(fileURLToPath(import.meta.url)), "../public/data/pensions.json");
+const EUROSTAT_HOST = /(^|\.)ec\.europa\.eu$/i;
+const COHORT_AGES = [65, 66, 67] as const;
+
+// Le età seguite dalle coorti: aggiungerne una qui obbliga il compilatore a chiedere anche
+// la serie corrispondente, invece di lasciare una colonna muta nello snapshot.
+type CohortAge = (typeof COHORT_AGES)[number];
+
+// L'id di una delle serie scaricate: l'insieme è chiuso, e il satisfies sotto
+// SOURCE_DATASETS verifica che la tabella non ne inventi altri.
+type PensionSeriesId =
+  | "expenditureTotal"
+  | "expenditureOldAge"
+  | "expenditureSurvivors"
+  | "expenditureDisability"
+  | "receiptsTotal"
+  | "receiptsContributions"
+  | "receiptsGeneralGovernment"
+  | "receiptsOther"
+  | "beneficiariesOldAge"
+  | "beneficiariesSurvivors"
+  | "beneficiariesDisability"
+  | `population${CohortAge}`
+  | `projection${CohortAge}`;
+
+// Una riga della tabella delle interrogazioni: id interno, codice del dataset Eurostat e
+// chiave SDMX che isola la serie italiana.
+export interface PensionDataset {
+  readonly id: PensionSeriesId;
+  readonly code: string;
+  readonly key: string;
+  readonly label: string;
+}
+
+// Un'osservazione annuale come esce dal CSV SDMX di Eurostat: l'anno, il valore e la nota
+// di qualità della fonte. Il valore è dichiarato annullabile perché il lettore del CSV
+// lo tratta così; le righe senza valore vengono però scartate all'origine.
+export interface EurostatObservation {
+  readonly year: number;
+  readonly value: number | null;
+  readonly flag: string | null;
+}
+
+// I valori di una colonna, indicizzati per anno. Qui, a differenza del debito, i flag di
+// qualità non entrano nello snapshot: la pagina delle pensioni non li mostra.
+export type SeriesByYear = Readonly<Record<number, number>>;
+
+// Una riga per anno con una colonna per misura. Le colonne cambiano da tabella a tabella
+// (spesa, entrate, beneficiari), perciò la riga ha una chiave aperta: quello che resta
+// fisso è l'anno. Una colonna manca del tutto quando quell'anno non ha quel valore.
+export interface MergedYearRow {
+  year: number;
+  [column: string]: number;
+}
+
+// La chiave con cui una coorte finisce nello snapshot: age65, age66, age67.
+type CohortAgeKey = `age${CohortAge}`;
+
+// Una riga di coorte in costruzione: le tre età sono facoltative finché non si sa se
+// l'anno le ha tutte. Nello snapshot ci finiscono solo le righe complete (PensionCohortRow
+// in src/site/types.ts): il grafico mette 65, 66 e 67 anni a confronto, e un anno con una
+// sola età non è un confronto parziale, è un confronto che non si può disegnare.
+export interface CohortDraftRow extends Partial<Record<CohortAgeKey, number>> {
+  year: number;
+  projected: boolean;
+}
+
+// Le serie scaricate, indicizzate per id di dataset (le chiavi di SOURCE_DATASETS).
+export type PensionSeriesByMeasure = Readonly<Record<string, readonly EurostatObservation[]>>;
+
+// La forma dello snapshot è dichiarata una volta sola, in src/site/types.ts: qui restano
+// solo i tipi di lavorazione (l'osservazione grezza, la colonna per anno, la riga aperta
+// che mergeYearRows e buildCohorts costruiscono prima di essere completata).
+
+// Serie esterna dichiarata: non proviene da BDAP. Eurostat raccoglie e pubblica, in formato
+// armonizzato, i dati che l'Italia trasmette tramite ISTAT: ESSPROS (spesa, entrate e
+// beneficiari della protezione sociale) ed EUROPOP (popolazione e previsioni demografiche).
+// La chiave di interrogazione (dopo il codice dataset) è la combinazione di dimensioni SDMX
+// verificata per isolare la sola serie annuale italiana.
+export const SOURCE_DATASETS = [
+  { id: "expenditureTotal", code: "spr_exp_pens", key: "A.TOTAL.TOTAL.MIO_EUR.IT", label: "Spesa pensionistica, totale" },
+  { id: "expenditureOldAge", code: "spr_exp_pens", key: "A.OLD.TOTAL.MIO_EUR.IT", label: "Spesa pensionistica, vecchiaia" },
+  { id: "expenditureSurvivors", code: "spr_exp_pens", key: "A.SRV.TOTAL.MIO_EUR.IT", label: "Spesa pensionistica, superstiti" },
+  { id: "expenditureDisability", code: "spr_exp_pens", key: "A.DIS.TOTAL.MIO_EUR.IT", label: "Spesa pensionistica, invalidità" },
+  { id: "receiptsTotal", code: "spr_rec_sumt", key: "A.TOTAL.MIO_EUR.IT", label: "Entrate della protezione sociale, totale" },
+  { id: "receiptsContributions", code: "spr_rec_sumt", key: "A.SCO.MIO_EUR.IT", label: "Entrate della protezione sociale, contributi sociali" },
+  { id: "receiptsGeneralGovernment", code: "spr_rec_sumt", key: "A.GOV_GEN.MIO_EUR.IT", label: "Entrate della protezione sociale, fiscalità generale" },
+  { id: "receiptsOther", code: "spr_rec_sumt", key: "A.REC_OTH.MIO_EUR.IT", label: "Entrate della protezione sociale, altre entrate" },
+  { id: "beneficiariesOldAge", code: "spr_pns_ben", key: "A.TOTAL.TOTAL.OLD.T.PER.IT", label: "Beneficiari di pensione, vecchiaia" },
+  { id: "beneficiariesSurvivors", code: "spr_pns_ben", key: "A.TOTAL.TOTAL.SRV.T.PER.IT", label: "Beneficiari di pensione, superstiti" },
+  { id: "beneficiariesDisability", code: "spr_pns_ben", key: "A.TOTAL.TOTAL.DIS.T.PER.IT", label: "Beneficiari di pensione, invalidità" },
+  ...COHORT_AGES.map((age): PensionDataset => ({
+    id: `population${age}`,
+    code: "demo_pjan",
+    key: `A.NR.Y${age}.T.IT`,
+    label: `Popolazione residente, ${age} anni`
+  })),
+  ...COHORT_AGES.map((age): PensionDataset => ({
+    id: `projection${age}`,
+    code: "proj_23np",
+    key: `A.BSL.T.Y${age}.PER.IT`,
+    label: `Previsione di popolazione (scenario base), ${age} anni`
+  }))
+] as const satisfies readonly PensionDataset[];
+
+interface EurostatQuery {
+  readonly code: string;
+  readonly key: string;
+}
+
+function eurostatUrl({ code, key }: EurostatQuery): string {
+  const url = new URL(`https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/${code}/${key}`);
+  url.searchParams.set("format", "SDMX-CSV");
+  if (!EUROSTAT_HOST.test(url.hostname)) throw new OfficialHostError(url.href, `Fonte non ufficiale rifiutata: ${url.href}`);
+  return url.href;
+}
+
+interface SeriesScaleOptions {
+  readonly scale?: number;
+}
+
+// scale: le serie in MIO_EUR vanno portate in euro; beneficiari e popolazione sono già
+// conteggi di persone e restano come sono.
+function seriesToRows(rows: readonly EurostatObservation[], { scale = 1 }: SeriesScaleOptions = {}): SeriesByYear {
+  return Object.fromEntries(
+    rows.map((row): readonly [number, number] => {
+      // Il lettore del CSV scarta già le osservazioni senza valore: se ne arrivasse una
+      // qui, la sincronizzazione si ferma invece di scrivere uno zero inventato.
+      if (row.value === null) throw new SnapshotShapeError(DEFAULT_OUTPUT, `Osservazione Eurostat senza valore nell'anno ${row.year}`);
+      return [row.year, row.value * scale];
+    })
+  );
+}
+
+// La serie chiesta deve esserci: se manca, lo snapshot avrebbe una colonna muta e nessuno
+// se ne accorgerebbe leggendo il file.
+function seriesFor(seriesByMeasure: PensionSeriesByMeasure, id: PensionSeriesId): readonly EurostatObservation[] {
+  const series = seriesByMeasure[id];
+  if (series === undefined) throw new SnapshotShapeError(DEFAULT_OUTPUT, `Serie Eurostat mancante: ${id}`);
+  return series;
+}
+
+export function mergeYearRows(columns: Readonly<Record<string, SeriesByYear>>): MergedYearRow[] {
+  const years = new Set<number>();
+  for (const byYear of Object.values(columns)) for (const year of Object.keys(byYear)) years.add(Number(year));
+  return [...years]
+    .sort((left, right) => left - right)
+    .map(year => {
+      const row: MergedYearRow = { year };
+      for (const [columnId, byYear] of Object.entries(columns)) {
+        const value = byYear[year];
+        if (value !== undefined) row[columnId] = value;
+      }
+      return row;
+    });
+}
+
+// Le due colonne di una coorte: la popolazione osservata e la previsione EUROPOP, tenute
+// insieme all'età così che la riga finale sappia da quale delle due sta leggendo.
+interface CohortColumns {
+  readonly age: CohortAge;
+  readonly observed: SeriesByYear;
+  readonly projected: SeriesByYear;
+}
+
+// Una riga di coorte è completa quando tutte e tre le età seguite hanno il dato.
+function hasEveryAge(row: CohortDraftRow): row is PensionCohortRow {
+  return COHORT_AGES.every(age => row[`age${age}`] !== undefined);
+}
+
+// Una colonna della riga aperta letta come numero: mergeYearRows non scrive la chiave
+// quando quell'anno manca nella serie, quindi qui il valore assente si riconosce dal tipo.
+function numberColumn(row: MergedYearRow, name: string): number | undefined {
+  return row[name];
+}
+
+// Tiene solo le righe complete: una riga di composizione con una voce mancante non è un
+// dato parziale da mostrare, è un buco che nello snapshot nessuno vedrebbe. flatMap
+// invece di filter perché così il tipo esce già completo, senza predicato.
+function keepComplete<Row>(rows: readonly MergedYearRow[], complete: (row: MergedYearRow) => Row | null): readonly Row[] {
+  return rows.flatMap(row => {
+    const built = complete(row);
+    return built === null ? [] : [built];
+  });
+}
+
+// Una tabella vuota non è uno stato pubblicabile: vuol dire che la lettura da Eurostat è
+// andata a vuoto. Ci si ferma qui e la scrittura atomica lascia in piedi lo snapshot buono.
+function requireRows<Row>(rows: readonly Row[], what: string): readonly Row[] {
+  if (!rows.length) throw new SnapshotShapeError(DEFAULT_OUTPUT, `Nessuna riga completa per ${what}: la lettura da Eurostat è incompleta`);
+  return rows;
+}
+
+function toExpenditureRow(row: MergedYearRow): PensionExpenditureRow | null {
+  const total = numberColumn(row, "total");
+  const oldAge = numberColumn(row, "oldAge");
+  const survivors = numberColumn(row, "survivors");
+  const disability = numberColumn(row, "disability");
+  if (total === undefined || oldAge === undefined || survivors === undefined || disability === undefined) return null;
+  return { year: row.year, total, oldAge, survivors, disability };
+}
+
+function toReceiptsRow(row: MergedYearRow): PensionReceiptsRow | null {
+  const total = numberColumn(row, "total");
+  const contributions = numberColumn(row, "contributions");
+  const generalGovernment = numberColumn(row, "generalGovernment");
+  const other = numberColumn(row, "other");
+  if (total === undefined || contributions === undefined || generalGovernment === undefined || other === undefined) return null;
+  return { year: row.year, total, contributions, generalGovernment, other };
+}
+
+function toBeneficiariesRow(row: MergedYearRow): PensionBeneficiariesRow | null {
+  const oldAge = numberColumn(row, "oldAge");
+  const survivors = numberColumn(row, "survivors");
+  const disability = numberColumn(row, "disability");
+  if (oldAge === undefined || survivors === undefined || disability === undefined) return null;
+  return { year: row.year, oldAge, survivors, disability };
+}
+
+export function buildCohorts(seriesByMeasure: PensionSeriesByMeasure): readonly PensionCohortRow[] {
+  const columns: readonly CohortColumns[] = COHORT_AGES.map(age => ({
+    age,
+    observed: seriesToRows(seriesFor(seriesByMeasure, `population${age}`)),
+    projected: seriesToRows(seriesFor(seriesByMeasure, `projection${age}`))
+  }));
+  const lastObservedYear = Math.max(...columns.flatMap(column => Object.keys(column.observed).map(Number)));
+  const years = new Set<number>();
+  for (const column of columns) for (const byYear of [column.observed, column.projected]) for (const year of Object.keys(byYear)) years.add(Number(year));
+  return [...years]
+    .sort((left, right) => left - right)
+    .map(year => {
+      const projected = year > lastObservedYear;
+      const row: CohortDraftRow = { year, projected };
+      for (const column of columns) {
+        const value = (projected ? column.projected : column.observed)[year];
+        if (value !== undefined) row[`age${column.age}`] = value;
+      }
+      return row;
+    })
+    .filter(hasEveryAge);
+}
+
+export function buildSnapshot(seriesByMeasure: PensionSeriesByMeasure): PensionsSnapshot {
+  const expenditure = requireRows(
+    keepComplete(
+      mergeYearRows({
+        total: seriesToRows(seriesFor(seriesByMeasure, "expenditureTotal"), { scale: 1_000_000 }),
+        oldAge: seriesToRows(seriesFor(seriesByMeasure, "expenditureOldAge"), { scale: 1_000_000 }),
+        survivors: seriesToRows(seriesFor(seriesByMeasure, "expenditureSurvivors"), { scale: 1_000_000 }),
+        disability: seriesToRows(seriesFor(seriesByMeasure, "expenditureDisability"), { scale: 1_000_000 })
+      }),
+      toExpenditureRow
+    ),
+    "la spesa pensionistica"
+  );
+  const receipts = requireRows(
+    keepComplete(
+      mergeYearRows({
+        total: seriesToRows(seriesFor(seriesByMeasure, "receiptsTotal"), { scale: 1_000_000 }),
+        contributions: seriesToRows(seriesFor(seriesByMeasure, "receiptsContributions"), { scale: 1_000_000 }),
+        generalGovernment: seriesToRows(seriesFor(seriesByMeasure, "receiptsGeneralGovernment"), { scale: 1_000_000 }),
+        other: seriesToRows(seriesFor(seriesByMeasure, "receiptsOther"), { scale: 1_000_000 })
+      }),
+      toReceiptsRow
+    ),
+    "le entrate della protezione sociale"
+  );
+  const beneficiaries = requireRows(
+    keepComplete(
+      mergeYearRows({
+        oldAge: seriesToRows(seriesFor(seriesByMeasure, "beneficiariesOldAge")),
+        survivors: seriesToRows(seriesFor(seriesByMeasure, "beneficiariesSurvivors")),
+        disability: seriesToRows(seriesFor(seriesByMeasure, "beneficiariesDisability"))
+      }),
+      toBeneficiariesRow
+    ),
+    "i beneficiari di pensione"
+  );
+  const cohorts = requireRows(buildCohorts(seriesByMeasure), "le coorti demografiche");
+  const observedYears = [...expenditure, ...receipts, ...beneficiaries].map(row => row.year);
+  const cohortObservedYears = cohorts.filter(row => !row.projected).map(row => row.year);
+  if (!cohortObservedYears.length) throw new SnapshotShapeError(DEFAULT_OUTPUT, "Nessun anno osservato fra le coorti: restano solo le proiezioni EUROPOP");
+
+  return {
+    source: {
+      label: "Eurostat · spesa, entrate e beneficiari della protezione sociale; popolazione e previsioni demografiche per l'Italia",
+      note: "Serie esterna dichiarata: non proviene da BDAP. Eurostat raccoglie e pubblica, in formato armonizzato, i dati che l'Italia trasmette tramite ISTAT nell'ambito di ESSPROS (Sistema europeo di statistiche integrate della protezione sociale) ed EUROPOP (previsioni di popolazione). Le entrate coprono l'intera protezione sociale, non le sole pensioni: il finanziamento è comune a tutte le prestazioni sociali, non tracciabile per singola prestazione.",
+      url: "https://ec.europa.eu/eurostat/databrowser/",
+      retrievedAt: new Date().toISOString(),
+      datasets: SOURCE_DATASETS.map((item): EurostatDatasetRef => ({ id: item.id, code: item.code, label: item.label, apiUrl: eurostatUrl(item) }))
+    },
+    // requireRows ha già escluso le tabelle vuote: gli estremi esistono sempre. Gli anni
+    // osservati delle coorti restano un sottoinsieme, quindi qui si controllano ancora.
+    coverage: {
+      startYear: Math.min(...observedYears),
+      latestYear: Math.max(...observedYears),
+      cohortStartYear: Math.min(...cohortObservedYears),
+      cohortLatestObservedYear: Math.max(...cohortObservedYears),
+      cohortLatestProjectedYear: Math.max(...cohorts.map(row => row.year))
+    },
+    expenditure,
+    receipts,
+    beneficiaries,
+    cohorts
+  };
+}
+
+async function fetchEurostatCsv(url: string, attempt = 1): Promise<string> {
+  try {
+    const response = await fetch(url, {
+      headers: { Accept: "*/*", "User-Agent": "come-siamo-messi/0.2" },
+      signal: AbortSignal.timeout(20_000)
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status} da ${url}`);
+    return await response.text();
+  } catch (error) {
+    if (attempt >= 3) throw error;
+    await new Promise(resolvePromise => setTimeout(resolvePromise, attempt * 800));
+    return fetchEurostatCsv(url, attempt + 1);
+  }
+}
+
+export interface SyncPensionsOptions {
+  readonly output?: string;
+}
+
+export async function syncPensions({ output = DEFAULT_OUTPUT }: SyncPensionsOptions = {}): Promise<PensionsSnapshot> {
+  console.log("Lettura di spesa, entrate, beneficiari e demografia pensionistica da Eurostat…");
+  const results = await Promise.all(
+    SOURCE_DATASETS.map(async (item): Promise<readonly [PensionSeriesId, readonly EurostatObservation[]]> => {
+      const text = await fetchEurostatCsv(eurostatUrl(item));
+      return [item.id, parseEurostatCsv(text)];
+    })
+  );
+  const snapshot = buildSnapshot(Object.fromEntries(results));
+
+  await mkdir(dirname(output), { recursive: true });
+  const temporary = `${output}.tmp`;
+  await writeFile(temporary, `${JSON.stringify(snapshot, null, 2)}\n`);
+  await rename(temporary, output);
+  console.log(
+    `Dati pensionistici scritti in ${output}: ${snapshot.coverage.startYear}–${snapshot.coverage.latestYear} (coorti fino al ${snapshot.coverage.cohortLatestProjectedYear}).`
+  );
+  return snapshot;
+}
+
+const isDirectRun = process.argv[1] !== undefined && import.meta.url === pathToFileURL(resolve(process.argv[1])).href;
+if (isDirectRun) {
+  syncPensions().catch((error: unknown) => {
+    console.error(error);
+    process.exitCode = 1;
+  });
+}
