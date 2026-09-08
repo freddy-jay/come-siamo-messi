@@ -616,7 +616,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
         // Spazio a destra per l'etichetta del punto attivo quando cade sull'ultimo anno,
         // in tutte e due le viste: prima la vista flussi ne prendeva 96px su 341 per le
         // etichette di fine linea e la vista residuo appena 16, e il numero usciva dal bordo.
-        grid: { left: compact() ? 46 : 58, right: compact() ? 48 : 74, top: 30, bottom: 30 },
+        grid: { left: compact() ? 46 : 58, right: compact() ? 48 : 74, top: 32, bottom: 32 },
         legend: flows
           ? {
               top: 0,
@@ -765,7 +765,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
     chart?.setOption(
       {
         animationDuration: 300,
-        grid: { ...baseGrid(true), top: 34, right: compact() ? 56 : 70 },
+        grid: { ...baseGrid(true), top: 32, right: compact() ? 56 : 70 },
         tooltip: {
           ...tooltipStyle,
           trigger: "item",

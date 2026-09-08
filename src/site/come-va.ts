@@ -681,7 +681,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
         ];
         chart.setOption({
           animation: false,
-          grid: { left: 8, right: 16, top: 30, bottom: 6, containLabel: true },
+          grid: { left: 8, right: 16, top: 32, bottom: 8, containLabel: true },
           tooltip: { ...tooltipBase, formatter: tooltip },
           xAxis: { ...ax.xAxis, min: xmin, max: xmax },
           yAxis: {
@@ -905,7 +905,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
         const marks = markLine(xmin, xmax);
         chart.setOption({
           animation: false,
-          grid: { left: 8, right: 16, top: 30, bottom: 6, containLabel: true },
+          grid: { left: 8, right: 16, top: 32, bottom: 8, containLabel: true },
           tooltip: { ...tooltipBase, formatter: tooltip },
           xAxis: { ...ax.xAxis, min: xmin, max: xmax },
           yAxis: { ...ax.yAxis, axisLabel: { ...ax.yAxis.axisLabel, formatter: axisFormat } },

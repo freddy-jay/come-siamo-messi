@@ -491,7 +491,7 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
     bars?.setOption(
       {
         animation: false,
-        grid: { left: 124, right: 78, top: 28, bottom: 8 },
+        grid: { left: 128, right: 80, top: 24, bottom: 8 },
         tooltip: {
           ...tooltip,
           trigger: "item",
@@ -595,7 +595,7 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
       animation: false,
       color: visibleGeos.map(geo => historyColor(geo)),
       legend: { show: false },
-      grid: { left: 5, right: 12, top: 16, bottom: 24, containLabel: true },
+      grid: { left: 4, right: 12, top: 16, bottom: 24, containLabel: true },
       tooltip: {
         ...tooltip,
         formatter: (params: readonly EuropeTooltipParam[]): string => `${escapeHtml(params[0]?.axisValue ?? "")}<br>${tooltip.formatter(params)}`

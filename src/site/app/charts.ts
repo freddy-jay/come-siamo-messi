@@ -304,7 +304,7 @@ export function renderEchartsTimeLine(
   };
   chart.setOption({
     animation: false,
-    grid: { left: 10, right: 16, top: 26, bottom: 6, containLabel: true },
+    grid: { left: 12, right: 16, top: 24, bottom: 8, containLabel: true },
     tooltip: {
       trigger: "axis",
       triggerOn: "mousemove|click",
@@ -685,7 +685,7 @@ export function mountCategoryBars(
   const narrow = container.clientWidth > 0 && container.clientWidth < 520;
   chart.setOption({
     animation: false,
-    grid: { left: 8, right: 12, top: 6, bottom: 6, containLabel: true },
+    grid: { left: 8, right: 12, top: 8, bottom: 8, containLabel: true },
     xAxis: { type: "value", show: false, max: total },
     yAxis: {
       type: "category",
