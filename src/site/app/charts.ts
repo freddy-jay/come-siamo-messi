@@ -244,7 +244,7 @@ export function renderEchartsTimeLine(
   const library = echartsLibrary();
   if (!library || !container) return;
   // Su fondi scuri (pannello storico, scheda interessi) la palette si inverte: la linea prende
-  // il gradino chiaro del primario, i testi sono bianchi attenuati, il punto selezionato e'
+  // il gradino chiaro del primario, i testi sono bianchi attenuati, il punto selezionato è
   // bianco con un anello del fondo, che lo stacca dalla linea.
   const palette: TimeLinePalette = dark
     ? {

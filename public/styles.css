@@ -1,39 +1,39 @@
-/* Questo blocco e' la sola fonte dei colori e delle misure del sito. Nessun esadecimale e nessun
-   rgba vive altrove (qui la parola e' scritta senza parentesi apposta: il cancello della fase 2
+/* Questo blocco è la sola fonte dei colori e delle misure del sito. Nessun esadecimale e nessun
+   rgba vive altrove (qui la parola è scritta senza parentesi apposta: il cancello della fase 2
    fa un grep su questo file e le parentesi verrebbero contate come una tinta): il CSS li usa con
    var(), i moduli TypeScript li leggono una volta sola da
    qui attraverso src/site/theme.ts. Un colore si cambia qui e cambia ovunque, pagine e grafici.
-   Fuori di qui non resta piu' nessuna tinta, nemmeno usata una volta sola: le poche che c'erano
+   Fuori di qui non resta più nessuna tinta, nemmeno usata una volta sola: le poche che c'erano
    (aloni, bordi interni, scanalature, la fascia tricolore, le barrette del marchio) sono diventate
    i token --ring-*, --inset-*, --meter-*, --flag-* e --mark-* qui sotto.
 
    I valori del design system .italia NON sono ricopiati qui: arrivano da
-   public/vendor/tokens-italia.css, che e' design-tokens-italia 1.3.3 preso tal quale da
+   public/vendor/tokens-italia.css, che è design-tokens-italia 1.3.3 preso tal quale da
    github.com/italia/design-tokens-italia e caricato da ogni pagina prima di questo foglio. Le
    variabili qui sotto sono la mappa dei RUOLI del portale su quei token: --primary non vale
-   #0066cc, vale var(--it-color-blue-40). Un valore ufficiale sbagliato a mano non e' piu'
+   #0066cc, vale var(--it-color-blue-40). Un valore ufficiale sbagliato a mano non è più
    possibile, e un aggiornamento del sistema si applica sostituendo un file solo.
    Le regole sono trascritte in docs/design-system-italia.md.
 
    Restano esadecimali soltanto le deroghe dichiarate in fondo (fascia tricolore, marchio, le
    quattro tinte dei paesi) e le tinte trasparenti: il file ufficiale pubblica colori pieni, e
-   aloni, griglie e fasce hanno bisogno di un canale alfa che li' non esiste.
+   aloni, griglie e fasce hanno bisogno di un canale alfa che lì non esiste.
 
    I contrasti scritti nei commenti sono misurati con la formula WCAG 2.1, non stimati a occhio.
    Soglie: 4,5:1 per il testo, 3:1 per gli elementi grafici e di interfaccia.
 
    Nessun esadecimale compare due volte dentro questo blocco: dove un valore serve a due ruoli, il
-   secondo e' un var() del primo. Serve al terzo test di test/theme.test.ts, che fallisce su una
+   secondo è un var() del primo. Serve al terzo test di test/theme.test.ts, che fallisce su una
    tinta ripetuta nel file, e serve alla lettura: due ruoli con lo stesso valore devono dichiarare
    che sono lo stesso valore.
 
-   Il portale non e' un servizio pubblico: adottare questi valori e' una scelta di stile. Le
+   Il portale non è un servizio pubblico: adottare questi valori è una scelta di stile. Le
    deroghe volute sono dichiarate in fondo: fascia tricolore, marchio e le quattro tinte dei paesi. */
 :root {
   /* ---------------------------------------------------------------- superfici
-     Dieci superfici verdine diventano quattro chiare piu' una scura. Meno superfici vuol dire
-     gerarchia leggibile a 390px: la scheda e' bianca, la pagina e' grigia, il pannello interno
-     e' azzurrino, il binario e' l'unico grigio piu' scuro. */
+     Dieci superfici verdine diventano quattro chiare più una scura. Meno superfici vuol dire
+     gerarchia leggibile a 390px: la scheda è bianca, la pagina è grigia, il pannello interno
+     è azzurrino, il binario è l'unico grigio più scuro. */
   --white: var(--it-color-white);         /* bianco pieno: testo inverso, bandiera, bordi di selezione */
   --card: var(--white);     /* fondo delle schede: --ink 17,40:1, --primary 5,57:1 */
   --paper: var(--it-color-gray-96);         /* gray-96, color-background-muted: il fondo della pagina */
@@ -44,8 +44,8 @@
                                --tint-cream. Il divieto del sistema riguarda blue-87
                                (background-primary-light), non blue-97: --primary ci sta a 5,17:1 */
   --surface-track: var(--it-color-slate-93); /* slate-93: binario delle barre di variazione. Era --track-grey.
-                               REGOLA: resta un binario e non porta ne' testo ne' segni di serie.
-                               E' la superficie chiara piu' scura, e quattro tinte del file ci
+                               REGOLA: resta un binario e non porta né testo né segni di serie.
+                               È la superficie chiara più scura, e quattro tinte del file ci
                                scendono sotto soglia: teal-32 2,96:1, emerald-25 4,21:1,
                                red-50 4,28:1 e il verde smeraldo di --country-4 2,78:1. Se un giorno ci finisce
                                sopra una scritta o un pallino di serie, quelle quattro vanno
@@ -55,17 +55,17 @@
                                5.2 riscritta tutti e sei i tooltip del sito sono chiari, e questo
                                fondo resta a disposizione solo per il ripiego della 5.2.4.
                                Era --green-dark come superficie. slate-20 sta nella
-                               famiglia Neutri (doc, sezione 5), non e' un fondo scuro SATURO:
-                               un gradino chiaro del primario sopra e' legittimo, senza deroghe */
+                               famiglia Neutri (doc, sezione 5), non è un fondo scuro SATURO:
+                               un gradino chiaro del primario sopra è legittimo, senza deroghe */
   --backdrop: rgba(23, 50, 77, 0.75); /* il velo dietro la finestra modale (dialog::backdrop,
                                styles.css:860 nella numerazione di oggi, rgba(7,24,15,.7)). VALORE DEL PORTALE, NON DEL
                                SISTEMA: .italia non pubblica un token di scrim (cercato in
                                docs/design-system-italia.md: backdrop, scrim, overlay, modale,
                                dialog, zero risultati). Costruito sulla stessa terna slate-20
                                rgb(23,50,77) di --grid, --track-fill, --band-alt, --band-boundary,
-                               --inset-hairline e --meter-groove, cosi' il velo non aggiunge una
-                               sesta terna al file. Alfa 0,75 contro lo 0,7 di oggi perche' la
-                               modale sta su --paper, piu' chiaro del fondo caldo di oggi */
+                               --inset-hairline e --meter-groove, così il velo non aggiunge una
+                               sesta terna al file. Alfa 0,75 contro lo 0,7 di oggi perché la
+                               modale sta su --paper, più chiaro del fondo caldo di oggi */
 
   /* ---------------------------------------------------------------- inchiostri */
   --ink: var(--it-color-gray-10);           /* gray-10, color-text-base. Su --card 17,40:1, su --paper 15,96:1,
@@ -76,10 +76,10 @@
                                semantico del sistema sarebbe slate-44 (color-text-muted), ma
                                scende a 4,75:1 su --paper e 4,38:1 su --surface-track, e --muted
                                regge circa 140 dichiarazioni quasi tutte sotto i 14px: un gradino
-                               piu' scuro e' una deviazione dichiarata, presa per leggibilita' */
+                               più scuro è una deviazione dichiarata, presa per leggibilità */
 
   /* ---------------------------------------------------------------- primario (Blu Italia)
-     Sostituisce il verde del sito in ogni ruolo: identita', link, elementi interattivi, corsie
+     Sostituisce il verde del sito in ogni ruolo: identità, link, elementi interattivi, corsie
      delle entrate nel sankey, barre a proporzioni, linea dell'Italia nei confronti. */
   --primary: var(--it-color-blue-40);        /* blue-40, color-text-primary. Su --card 5,57:1 */
   --primary-hover: var(--it-color-blue-30);  /* blue-30, color-link-hover. Su --card 8,33:1 */
@@ -89,10 +89,10 @@
   --primary-mid: var(--it-color-blue-57);    /* blue-57. Grafica, mai testo: 3,2677:1 sul fondo --card, che i
                                 grafici chiari impongono con backgroundColor (su --paper farebbe
                                 2,9972:1, sotto il 3:1; su --surface-soft 3,0320:1, margine 0,032;
-                                su --surface-track 2,7625:1). E' anche il tetto della rampa di
+                                su --surface-track 2,7625:1). È anche il tetto della rampa di
                                 calore di /redditi: fermandosi qui --ink resta a 5,33:1 sulla cella
-                                piu' calda e la soglia .heat-dark sparisce. Un passo piu' scuro non
-                                e' una via d'uscita: su blue-48 ne' --ink (3,98:1) ne' --white
+                                più calda e la soglia .heat-dark sparisce. Un passo più scuro non
+                                è una via d'uscita: su blue-48 né --ink (3,98:1) né --white
                                 (4,37:1) arrivano a 4,5:1 dentro la cella */
   --primary-light: var(--it-color-blue-77);  /* blue-77. Su --surface-dark 7,17:1: leggibile SOLO sul fondo scuro
                                 (su --card sarebbe 1,83:1). Sostituisce il lime */
@@ -100,17 +100,17 @@
   /* ---------------------------------------------------------------- accento (teal)
      Il sistema consiglia il teal sui fondi saturi: qui vive su fondo chiaro come segno grafico
      (linea, pastiglia, gradino del sankey), mai come testo. Deroga dichiarata, verificata con il
-     validatore della skill dataviz: la terna di /lavoro da' ALL CHECKS PASS. */
+     validatore della skill dataviz: la terna di /lavoro dà ALL CHECKS PASS. */
   --accent: var(--it-color-teal-32);         /* teal-32. Su --card 3,50:1: inattivi di /lavoro, spese di /regioni,
                                 terzo gradino del conto capitale. --ink sopra sta a 4,97:1 */
   --accent-deep: var(--it-color-teal-26);    /* teal-26. Grafica su tutte e quattro le superfici chiare (minimo
                                 4,0994:1 su --surface-track). Come TESTO vale solo su --card
                                 (4,85:1): su --paper scende a 4,45:1 e su --surface-soft a 4,50:1
-                                appena. Il teal da scrivere e' --accent-darker (minimo 6,17:1) */
+                                appena. Il teal da scrivere è --accent-darker (minimo 6,17:1) */
   --accent-darker: var(--it-color-teal-20);  /* teal-20. Su --card 7,30:1 */
 
   /* ---------------------------------------------------------------- tema secondario (seagreen)
-     La corsia della spesa corrente: quattro gradini che non sono ne' blu ne' teal, cosi' entrate
+     La corsia della spesa corrente: quattro gradini che non sono né blu né teal, così entrate
      e spese si leggono come due famiglie diverse anche in bianco e nero. */
   --secondary: var(--it-color-seagreen-24);         /* seagreen-24. Su --card 5,38:1 */
   --secondary-deep: var(--it-color-seagreen-19);    /* seagreen-19. Su --card 7,43:1 */
@@ -125,7 +125,7 @@
   --success-bg: var(--it-color-emerald-87);     /* emerald-87: fondo della pastiglia "fonte diretta" */
   --success-ink: var(--it-color-emerald-15);    /* emerald-15. Su --success-bg 8,43:1, su --card 9,96:1 */
   --warning: var(--it-color-orange-35);        /* orange-35: solo marca grafica. Minimo 3,5367:1 sulle quattro
-                                superfici chiare. Non e' orange-40 (il passo base) perche' quello
+                                superfici chiare. Non è orange-40 (il passo base) perché quello
                                 scende a 2,7953:1 sul binario --surface-track, sotto anche la
                                 soglia grafica. Come testo darebbe 4,18:1 su --card: comunque no */
   --warning-bg: var(--it-color-orange-87);     /* orange-87: pastiglia "derivata", riquadri "attenzione" */
@@ -138,17 +138,17 @@
                                 --paper 7,16:1: il negativo scritto a parole */
   --error-bg: var(--it-color-red-96);       /* red-96: fondo della pastiglia "copertura limitata" */
   --error-ink: var(--it-color-red-25);      /* red-25. Su --error-bg 10,75:1, su --card 12,06:1: messaggi del
-                                modulo di /redditi. E' anche il fondo del .toast, con --white
+                                modulo di /redditi. È anche il fondo del .toast, con --white
                                 sopra a 12,06:1 */
 
   /* ---------------------------------------------------------------- interazione
      Un solo colore neutro per fuoco, selezione e cursore: il sistema mette color-outline-focus su
      gray-10, e un segnale blu sparirebbe dentro una pagina blu. Il rosso torna a significare una
-     cosa sola, cioe' "valore negativo", e smette di significare "evidenza". */
+     cosa sola, cioè "valore negativo", e smette di significare "evidenza". */
   --focus: var(--ink);            /* gray-10, color-outline-focus. Su --card 17,40:1, su --paper
                                      15,96:1, sul bottone --primary 3,13:1 (margine 0,13: il
                                      colore del bottone non si tocca senza rimisurare) */
-  --focus-inverse: var(--white);  /* il fuoco sopra --surface-dark: 13,13:1 (--focus li' fa 1,33) */
+  --focus-inverse: var(--white);  /* il fuoco sopra --surface-dark: 13,13:1 (--focus lì fa 1,33) */
   --focus-width: var(--it-border-double);
   --focus-offset: 2px;
   --selected: var(--focus);       /* anno, barra, bolla, nodo selezionato: --white sopra a 17,40:1 */
@@ -160,7 +160,7 @@
   --line: var(--it-color-slate-78);      /* slate-78, color-border-subtle: separatore fra due blocchi. 1,70:1 su
                            --card di proposito: divide, non identifica un componente */
   --line-soft: var(--it-color-slate-85); /* slate-85: separatore interno a un pannello */
-  --line-strong: var(--it-color-slate-44); /* slate-44: bordo di bottoni, campi e select, dove il contorno e' la
+  --line-strong: var(--it-color-slate-44); /* slate-44: bordo di bottoni, campi e select, dove il contorno è la
                              sola cosa che identifica il componente (WCAG 1.4.11). Su --card 5,18:1 */
   --axis-line: var(--it-color-slate-52); /* slate-52: linea degli assi e bordo del tooltip chiaro. Su --card 3,78:1,
                            su --paper 3,47:1. Sostituisce --hairline dove serviva contrasto */
@@ -169,14 +169,14 @@
   --track-fill: rgba(23, 50, 77, 0.06); /* binario delle barre orizzontali */
   --zero-line: rgba(26, 26, 26, 0.52);  /* linea dello zero: 3,54:1 su --card */
   --band-boundary: rgba(23, 50, 77, 0.28); /* stacco fra due fasce di governo: rinforzo, il
-                                              confine e' gia' dato dalla fascia alterna e dal nome */
+                                              confine è già dato dalla fascia alterna e dal nome */
 
   /* ---------------------------------------------------------------- aloni e riempimenti */
   --primary-area: rgba(0, 102, 204, 0.11);    /* area sotto la linea primaria */
   --primary-fill: rgba(0, 102, 204, 0.18);    /* riempimento del residuo positivo */
   --negative-fill: rgba(204, 51, 77, 0.18);   /* riempimento del residuo negativo */
   --compare-band: rgba(0, 102, 204, 0.10);    /* intervallo trascinato sul grafico chiaro */
-  --band-alt: rgba(23, 50, 77, 0.06);         /* fasce di governo, una si' e una no */
+  --band-alt: rgba(23, 50, 77, 0.06);         /* fasce di governo, una sì e una no */
   --band-selected: rgba(191, 223, 255, 0.55); /* blue-87 al 55%: fascia del governo scelto */
   --band-halo: rgba(255, 255, 255, 0.90);     /* alone dietro il nome di un governo */
   --compare-band-dark: rgba(148, 196, 245, 0.18);
@@ -189,8 +189,8 @@
   --on-dark-muted: var(--line);       /* slate-78: terzo livello e assi scuri, 7,74:1 */
   --on-dark-accent-area: rgba(148, 196, 245, 0.16); /* blue-77 al 16%: alone sotto
                                      --on-dark-accent, solo sui pannelli scuri. Era --lime-area.
-                                     NON si chiama --accent-area: --accent e' il teal, questo e'
-                                     l'azzurro, e un nome che dice il colore sbagliato e' la stessa
+                                     NON si chiama --accent-area: --accent è il teal, questo è
+                                     l'azzurro, e un nome che dice il colore sbagliato è la stessa
                                      bugia che la rinomina di --green serve a togliere */
   --on-dark-accent: var(--primary-light); /* blue-77: numeri in evidenza, linea del grafico
                                      scuro, cifra dentro il nodo centrale del sankey. 7,17:1.
@@ -204,51 +204,51 @@
   --on-dark-divider: rgba(255, 255, 255, 0.24);   /* separatore decorativo */
 
   /* ---------------------------------------------------------------- previsione
-     "Previsione" non e' un'allerta: il sistema ha un solo arancio, ed e' quello di allerta.
-     Usarlo qui direbbe al lettore che c'e' un problema. La parte proiettata resta la stessa serie
-     un gradino piu' chiaro, e si riconosce dal tratteggio (gia' in charts.ts) e dall'etichetta. */
+     "Previsione" non è un'allerta: il sistema ha un solo arancio, ed è quello di allerta.
+     Usarlo qui direbbe al lettore che c'è un problema. La parte proiettata resta la stessa serie
+     un gradino più chiaro, e si riconosce dal tratteggio (già in charts.ts) e dall'etichetta. */
   --forecast: var(--primary-mid);          /* blue-57: punto e tratteggio proiettati, 3,27:1 */
   --forecast-label: var(--primary-active); /* blue-20: la scritta "Previsione", 11,26:1 sopra la
                                               propria fascia e 12,61:1 su --card */
   --forecast-band: rgba(0, 102, 204, 0.08);
 
   /* ---------------------------------------------------------------- confronti fra paesi
-     L'Italia usa il primario: e' il Paese del sito, e il primario e' lo stesso Blu Italia che
-     l'Italia aveva gia'. Si distingue per spessore della linea, marcatore, bordo sinistro di 4px
+     L'Italia usa il primario: è il Paese del sito, e il primario è lo stesso Blu Italia che
+     l'Italia aveva già. Si distingue per spessore della linea, marcatore, bordo sinistro di 4px
      sulla riga di tabella ed etichetta diretta, non per tinta; dentro l'area di disegno nessun
-     altro elemento usa il primario. Un solo grigio per tutto cio' che non e' un paese: gray-45
-     e slate-44 davano deltaE 4,4, cioe' non erano due colori; dopo la verifica avversaria il
-     grigio scende a gray-32, perche' gray-45 reggeva l'etichetta "UE-27" solo su --card. La distinzione fra "aggregato" e
+     altro elemento usa il primario. Un solo grigio per tutto ciò che non è un paese: gray-45
+     e slate-44 davano deltaE 4,4, cioè non erano due colori; dopo la verifica avversaria il
+     grigio scende a gray-32, perché gray-45 reggeva l'etichetta "UE-27" solo su --card. La distinzione fra "aggregato" e
      "altro paese" la fanno la forma (linea tratteggiata contro barra piena) e l'etichetta, come
-     gia' fa europe.ts:711 con la markLine tratteggiata scritta "UE-27".
+     già fa europe.ts:711 con la markLine tratteggiata scritta "UE-27".
      Validatore dataviz (il comando completo con i valori sta nel piano, decisione 2:
      node validate_palette.js "<primary,country-1..4,aggregate-grey>" --mode light --pairs all
      --surface "<card>"): con gray-45 dava Lightness band PASS, CVD separation PASS
      (peggior coppia grigio/smeraldo deltaE 8,4 deutan, tritan 9,5), Normal-vision floor PASS
-     (deltaE 15,8), Contrast vs surface PASS, e come unico FAIL il Chroma floor sul grigio, che e'
+     (deltaE 15,8), Contrast vs surface PASS, e come unico FAIL il Chroma floor sul grigio, che è
      grigio per scelta; senza il grigio, ALL CHECKS PASS.
-     APERTO: con gray-32 il validatore NON e' stato rieseguito. Il controllo che dipende dalla
-     chiarezza del grigio e' il Lightness band (banda L 0,43-0,77): va rilanciato prima di
-     chiudere la fase 2. Se fallisce, il ripiego e' scritto nel piano (decisione 2): gray-45 resta
+     APERTO: con gray-32 il validatore NON è stato rieseguito. Il controllo che dipende dalla
+     chiarezza del grigio è il Lightness band (banda L 0,43-0,77): va rilanciato prima di
+     chiudere la fase 2. Se fallisce, il ripiego è scritto nel piano (decisione 2): gray-45 resta
      per i riempimenti, che a 3:1 passano ovunque (minimo 4,0086:1), e l'etichetta "UE-27" passa a
      --muted (minimo 5,94:1), lo stesso schema del nome accanto al pallino di /lavoro. */
-  --italy-blue: var(--primary); /* la coincidenza resta scritta, cosi' un grep la trova */
+  --italy-blue: var(--primary); /* la coincidenza resta scritta, così un grep la trova */
   --row-italy: var(--it-color-blue-87);         /* blue-87, color-background-primary-light: il fondo della riga (e
                                    della colonna) dell'Italia nelle tabelle di confronto, con
                                    border-left di 4px in --primary sulla sola riga della
                                    classifica. --ink sopra sta a 12,61:1; il bordo --primary sopra
                                    sta a 4,03:1, oltre il 3:1 chiesto a un oggetto grafico. Il
                                    divieto del sistema ("primario su primary-light") riguarda il
-                                   testo, che qui e' --ink. Era un azzurrino fuori sistema, piu'
+                                   testo, che qui è --ink. Era un azzurrino fuori sistema, più
                                    chiaro di un passo (circa blue-92, che .italia non pubblica) */
   --aggregate-grey: var(--it-color-gray-32);    /* gray-32: UE-27, area euro e le barre "altri paesi". Su --card
                                    7,81:1, su --paper 7,17:1, su --surface-soft 7,25:1, su
                                    --surface-track 6,61:1: regge l'etichetta "UE-27" (la markLine
                                    di europe.ts:711) su tutte e quattro le superfici. Era gray-45,
                                    che su --card faceva 4,74:1 ma su --paper 4,35:1 e sul binario
-                                   4,01:1, cioe' la promessa valeva su una superficie sola */
+                                   4,01:1, cioè la promessa valeva su una superficie sola */
   --bar-grey: var(--aggregate-grey);
-  --baseline: var(--aggregate-grey); /* la linea di riferimento UE-27 e' la stessa cosa del colore
+  --baseline: var(--aggregate-grey); /* la linea di riferimento UE-27 è la stessa cosa del colore
                                         della serie UE-27: era una rgba a 2,85:1, sotto soglia */
   --country-1: #76388d;   /* viola, Germania. Fuori dal sistema: .italia non pubblica una
                              tavolozza categoriale. Verificata con il validatore, vedi sopra */
@@ -257,7 +257,7 @@
   --country-4: #0da26b;   /* verde smeraldo, Paesi Bassi */
 
   /* ---------------------------------------------------------------- serie di /lavoro
-     Tre misure dello stesso paese, quindi i colori del sito. Gli inattivi non sono piu' un
+     Tre misure dello stesso paese, quindi i colori del sito. Gli inattivi non sono più un
      secondo blu (#3f6fb5): la terna passa tutti i controlli del validatore, ALL CHECKS PASS,
      peggior coppia teal/rosso deltaE 10,3 in deuteranopia. */
   --employed: var(--primary);
@@ -267,20 +267,20 @@
 
   /* ---------------------------------------------------------------- sankey del conto dello Stato
      Una scala sola, quella del primario. Entrate e uscite NON si distinguono per tinta: in un
-     sankey lo dice gia' la posizione, sinistra e destra del nodo centrale, che e' la codifica piu'
-     forte che esista. Il colore si spende sull'unica cosa che la posizione non dice, cioe' il
+     sankey lo dice già la posizione, sinistra e destra del nodo centrale, che è la codifica più
+     forte che esista. Il colore si spende sull'unica cosa che la posizione non dice, cioè il
      saldo: rosso se manca (Da finanziare), verde se avanza.
-     Fra le due meta' cambia la profondita': i nodi delle entrate stanno sui passi chiari
+     Fra le due metà cambia la profondità: i nodi delle entrate stanno sui passi chiari
      (blue-57, blue-48), quelli delle spese sui passi scuri (blue-25, blue-30), e il nastro fra i
      due va da chiaro a scuro procedendo verso destra.
-     La convenzione contabile verde entrate / rosso uscite e' stata scartata dopo averla misurata
-     con il validatore della skill dataviz: da' deltaE 6,2 in deuteranopia (contro i 21,7 di due
-     tinte distinte), cioe' per chi non distingue il verde dal rosso le due meta' del grafico
-     diventano quasi uguali; il rosso collide con il nodo "Da finanziare", che e' il numero che
+     La convenzione contabile verde entrate / rosso uscite è stata scartata dopo averla misurata
+     con il validatore della skill dataviz: dà deltaE 6,2 in deuteranopia (contro i 21,7 di due
+     tinte distinte), cioè per chi non distingue il verde dal rosso le due metà del grafico
+     diventano quasi uguali; il rosso collide con il nodo "Da finanziare", che è il numero che
      dice che manca qualcosa; e dipingere di rosso scuole, pensioni e strade direbbe che la spesa
-     pubblica e' una perdita, che i dati non dicono.
-     Soglia 3:1 e non 4,5:1 perche' le etichette dei nodi stanno FUORI dal nodo (home.ts,
-     position left/right, color --ink): l'unica scritta dentro un nodo e' quella del nodo centrale,
+     pubblica è una perdita, che i dati non dicono.
+     Soglia 3:1 e non 4,5:1 perché le etichette dei nodi stanno FUORI dal nodo (home.ts,
+     position left/right, color --ink): l'unica scritta dentro un nodo è quella del nodo centrale,
      che ha un fondo suo. blue-67 resta fuori dalla scala: 2,45:1, sotto la soglia.
      I quattro gradini di una corsia servono al drill-down, dove ogni voce ha il nome accanto:
      i toni si riciclano fra una corsia e l'altra, e va bene. */
@@ -304,18 +304,18 @@
   --sankey-capital-2: var(--primary-strong); /* blue-25, 10,27:1 */
   --sankey-capital-3: var(--primary-hover);  /* blue-30,  8,33:1 */
   --sankey-capital-4: var(--primary);        /* blue-40,  5,57:1 */
-  --sankey-surplus: var(--success);          /* emerald-25, 4,98:1: l'avanzo e' un saldo positivo,
+  --sankey-surplus: var(--success);          /* emerald-25, 4,98:1: l'avanzo è un saldo positivo,
                                                 l'unico caso in cui la posizione non basta */
   --sankey-gap: var(--negative);             /* red-50, 5,06:1: il nodo "Da finanziare". Sta fuori
                                                 dal record sankey.node di theme.ts, il cui tipo
                                                 SankeyNodeKey esclude financingGap: si legge come
                                                 THEME.sankeyGap, campo di primo livello */
-  --sankey-note: var(--muted);               /* il numero sotto il nome di un nodo: e' testo, 7,03:1 */
+  --sankey-note: var(--muted);               /* il numero sotto il nome di un nodo: è testo, 7,03:1 */
 
   /* ---------------------------------------------------------------- barre a proporzioni
-     Tre gradini della stessa scala. La regola del testo gia' scritta in charts.ts:768
+     Tre gradini della stessa scala. La regola del testo già scritta in charts.ts:768
      (index % 3 === 2 ? ink : white) resta identica: 10,27 / 5,57 / 5,33. Fra un tassello e
-     l'altro va un filo di --card (itemStyle.borderColor), perche' due passi adiacenti si toccano
+     l'altro va un filo di --card (itemStyle.borderColor), perché due passi adiacenti si toccano
      senza stacco; il tassello selezionato prende --selected a 3px. */
   --stack-1: var(--primary-strong); /* blue-25, 10,27:1 sul fondo scheda; --white sopra 10,27:1 */
   --stack-2: var(--primary);        /* blue-40,  5,57:1 sul fondo scheda; --white sopra  5,57:1 */
@@ -325,7 +325,7 @@
      Il sistema ha solo 4px, 40px e 80px: non esiste un raggio intermedio. --radius resta il nome
      di schede, bottoni e campi; --radius-pill sostituisce i 999px (identico a occhio su ogni
      pillola del sito, tutte alte meno di 60px); --radius-rounded esiste per il solo guscio del
-     sankey, l'unico elemento oggi a 30px, cioe' sopra la soglia fra i due raggi. */
+     sankey, l'unico elemento oggi a 30px, cioè sopra la soglia fra i due raggi. */
   --radius: var(--it-radius-smooth);          /* radius-smooth (era 22px, valore assente dal sistema) */
   --radius-rounded: var(--it-radius-rounded); /* radius-rounded: solo .sankey-shell */
   --radius-pill: var(--it-radius-circle);    /* radius-circle: chip, nav-group-toggle, unit-switch, skip-link */
@@ -337,9 +337,9 @@
   --elevation-low: 0 4px 4px 0 rgba(0, 0, 0, 0.05);
   --elevation-medium: 0 8px 16px 0 rgba(0, 0, 0, 0.10); /* letta anche da theme.ts, per l'ombra
                             del tooltip ECharts (extraCssText). Il motivo per cui va letta da qui e
-                            non scritta a mano e' test/theme.test.ts:32-38, che vieta la
+                            non scritta a mano è test/theme.test.ts:32-38, che vieta la
                             sottostringa rgba( in ogni public/*.js; che extraCssText accetti o no
-                            un var() non e' verificato e non c'entra */
+                            un var() non è verificato e non c'entra */
   --elevation-high: 0 16px 48px 0 rgba(0, 0, 0, 0.15);
 
   /* ---------------------------------------------------------------- anelli, bordi interni, aloni
@@ -352,9 +352,9 @@
   --inset-legend: inset 0 0 0 1px var(--axis-line);     /* contorno della pastiglia di legenda */
   /* Nessun --inset-chip: styles.css:1153 (numerazione di oggi) resta letterale. Il colore di quel contorno viene da
      --chip, scritto INLINE sul bottone (europe.ts:578, europe.ts:608, come-va.ts:1072); una
-     custom property si risolve sull'elemento in cui e' dichiarata, quindi var(--chip) dentro
+     custom property si risolve sull'elemento in cui è dichiarata, quindi var(--chip) dentro
      :root cercherebbe --chip su :root, non lo troverebbe, e i discendenti erediterebbero il
-     valore gia' calcolato: la legenda dei paesi diventerebbe monocroma. Regola generale: un
+     valore già calcolato: la legenda dei paesi diventerebbe monocroma. Regola generale: un
      valore che dipende da una variabile impostata inline sull'elemento resta nella regola. */
   --meter-groove: inset 0 2px 4px rgba(23, 50, 77, 0.14); /* scanalatura del misuratore */
   --halo-live: 0 0 0 4px rgba(0, 102, 204, 0.25);       /* alone del pallino "dati in diretta" */
@@ -366,14 +366,14 @@
      simulerebbe); Roboto Mono 400 e 500 soltanto, quindi NESSUN numero in --font-mono va oltre
      il peso 500 o il browser sintetizza un finto grassetto sulle cifre. */
   --font-sans: "Titillium Web", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; /* --it-font-sans */
-  --font-display: var(--font-sans); /* il sistema ha un carattere solo: alias, cosi' le 56
+  --font-display: var(--font-sans); /* il sistema ha un carattere solo: alias, così le 56
                                        dichiarazioni esistenti non si toccano */
   --font-mono: "Roboto Mono", ui-monospace, Consolas, monospace; /* --it-font-mono, --it-data-font:
                                        importi, percentuali, anni, assi e etichette dei grafici */
 
   /* ---------------------------------------------------------------- tipografia
      Il sistema definisce il tracking in pixel assoluti, non in em: in em un titolo che cresce con
-     clamp() stringe le lettere sempre di piu' man mano che diventa grande (fino a -7,8px sul
+     clamp() stringe le lettere sempre di più man mano che diventa grande (fino a -7,8px sul
      titolo della home). Regola: >=40px tracking-tight, 28-32px narrow, 20-24px short, sotto 0. */
   --tracking-short: var(--it-font-tracking-short);
   --tracking-narrow: var(--it-font-tracking-narrow);
@@ -382,26 +382,26 @@
   --leading-body: var(--it-font-leading-5);
   --measure: 65ch; /* il sistema chiede al massimo 75 caratteri per riga; in Titillium l'avanzo
                       medio di una minuscola italiana vale circa 0,87 di quello dello zero, su cui
-                      e' tarato ch, quindi 75 caratteri stanno in circa 65ch. Stima del portale,
+                      è tarato ch, quindi 75 caratteri stanno in circa 65ch. Stima del portale,
                       non del sistema: da rimisurare in pagina alla verifica visiva */
 
   /* ---------------------------------------------------------------- deroghe dichiarate
      Due famiglie di tinte che NON vengono dal design system e restano per scelta dell'utente.
      Nessuna delle due segue --primary o --negative: se domani il rosso di sistema cambia, la
      bandiera non si muove. Entrambe conservano i valori di oggi, quindi a schermo non cambia
-     nulla; l'unificazione di fascia e marchio sulla terna canonica della bandiera e' una
+     nulla; l'unificazione di fascia e marchio sulla terna canonica della bandiera è una
      decisione aperta per l'utente: i tre valori e le tre righe da sostituire stanno nel piano,
      decisione 6, sotto "domande aperte". */
 
   /* Fascia tricolore in cima a ogni pagina (body::before, 3px). Il rosso era var(--italy-red),
-     che diventa il rosso di sistema: qui e' sganciato con un esadecimale suo. */
+     che diventa il rosso di sistema: qui è sganciato con un esadecimale suo. */
   --flag-green: #16834d;
   --flag-white: var(--white);
   --flag-red: #b64b3e;
 
-  /* Segno del marchio (.brand-mark): tre barrette di altezza 8, 14 e 19px, cioe' un istogramma
+  /* Segno del marchio (.brand-mark): tre barrette di altezza 8, 14 e 19px, cioè un istogramma
      crescente in tricolore. Resta identico; cambia solo il fondo della sua scatola, che passa
-     da --green a --primary. Le tre barrette su quel fondo danno 1,72:1, 5,08:1 e 1,29:1: e' una
+     da --green a --primary. Le tre barrette su quel fondo danno 1,72:1, 5,08:1 e 1,29:1: è una
      misura informativa, i logotipi sono esenti da WCAG 1.4.3 e 1.4.11. */
   --mark-green: #00a550;
   --mark-white: #f4f5f0;
@@ -410,8 +410,8 @@
 
 /* I dodici file stanno in public/fonts/, elencati in site-assets.json e in .vercelignore.
    font-display: swap mostra subito il testo con il carattere di ripiego e lo scambia quando il
-   woff2 e' arrivato: niente lampo di pagina vuota. Gli unicode-range sono quelli pubblicati da
-   Google Fonts, cosi' il sottoinsieme latin-ext si scarica solo se la pagina ne ha bisogno. */
+   woff2 è arrivato: niente lampo di pagina vuota. Gli unicode-range sono quelli pubblicati da
+   Google Fonts, così il sottoinsieme latin-ext si scarica solo se la pagina ne ha bisogno. */
 @font-face { font-family: "Titillium Web"; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/titillium-web-latin-400.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Titillium Web"; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/titillium-web-latin-ext-400.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: "Titillium Web"; font-style: italic; font-weight: 400; font-display: swap; src: url(/fonts/titillium-web-latin-400italic.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
@@ -440,17 +440,17 @@ body::before { content: ""; position: absolute; z-index: 200; inset: 0 0 auto; h
 .hero-copy, .section-heading > *, .method-grid > *, .history-panel > * { min-width: 0; }
 button, input, select { font: inherit; }
 button, a { -webkit-tap-highlight-color: transparent; }
-/* Nel corpo del testo un link e' azzurro e sottolineato: il design system riserva la
+/* Nel corpo del testo un link è azzurro e sottolineato: il design system riserva la
    sottolineatura ai link, e il colore da solo non basta a distinguerli (WCAG 1.4.1). Menu, chip,
-   bottoni e schede-link tolgono la sottolineatura con una regola loro: li' la forma dice gia' che
-   si puo' premere, e venti voci sottolineate dentro una tendina sono un muro di righe. */
+   bottoni e schede-link tolgono la sottolineatura con una regola loro: lì la forma dice già che
+   si può premere, e venti voci sottolineate dentro una tendina sono un muro di righe. */
 small { font-size: 12px; }
 a { color: var(--primary); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
 a:hover { color: var(--primary-hover); }
 a:active { color: var(--primary-active); }
 /* Su fondo scuro il primario non si legge (2,36:1 su slate-20): i link prendono il gradino
    chiaro. Vale per il pannello storico, le schede scure, la sezione metodo, i collegamenti e il
-   piede, cioe' ogni superficie --surface-dark. */
+   piede, cioè ogni superficie --surface-dark. */
 :is(.history-panel, .analysis-card-dark, .connections-section, .method-section, footer, .income-result-card) a { color: var(--primary-light); }
 :is(.history-panel, .analysis-card-dark, .connections-section, .method-section, footer, .income-result-card) a:hover { color: var(--on-dark); }
 
@@ -596,7 +596,7 @@ a:active { color: var(--primary-active); }
 .detail-breakdown li > i.uncovered span { background: var(--negative); }
 .detail-breakdown li em.sum { color: var(--success-ink); background: var(--success-bg); }
 .detail-single { margin: 0; color: var(--muted); font-size: 14px; }
-/* È la riga che distingue la fonte dal calcolo del portale: il grigio piu' chiaro di prima dava
+/* È la riga che distingue la fonte dal calcolo del portale: il grigio più chiaro di prima dava
    3,3:1 su var(--surface-soft), sotto il minimo AA. */
 .detail-breakdown > p { margin: 16px 0 0; color: var(--muted); font-size: 14px; }
 .account-kpis { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); }
@@ -797,7 +797,7 @@ a:active { color: var(--primary-active); }
 .playground-controls select, .playground-controls input { width: 100%; min-width: 0; border: 0; outline: 0; color: var(--ink); background: transparent; font-size: 14px; font-weight: 700; cursor: pointer; }
 .playground-controls input[type="range"] { width: 155px; accent-color: var(--primary); }
 /* Su /previsto-e-speso la scheda si apre con i tre menu, senza titolo proprio: la domanda
-   sta gia' nell'intestazione della sezione qui sopra. I menu stanno su una riga sola a
+   sta già nell'intestazione della sezione qui sopra. I menu stanno su una riga sola a
    tutta larghezza: nella colonna stretta che restava accanto al titolo si impilavano uno
    sopra l'altro e i nomi lunghi delle voci di bilancio finivano troncati. */
 @media (min-width: 768px) {
@@ -1085,7 +1085,7 @@ i.mix-financial { background: var(--stack-3); }
 .dataset-facts span { display: flex; flex-direction: column; color: var(--muted); font-size: 12px; }
 .dataset-facts b { color: var(--muted); font-size: 12px; font-weight: 600; }
 .card-link { min-height: 44px; margin-top: 16px; padding: 0; display: flex; align-items: center; justify-content: space-between; border: 0; color: var(--primary); background: transparent; font-size: 14px; font-weight: 700; cursor: pointer; text-align: left; }
-/* Il pulsante resta senza position, cosi' il riquadro invisibile si aggancia a .dataset-card
+/* Il pulsante resta senza position, così il riquadro invisibile si aggancia a .dataset-card
    (l'unico antenato posizionato) e copre la scheda intera, non la sola riga del pulsante. */
 .card-link::after { content: ""; position: absolute; inset: 0; }
 .dataset-card:focus-within { border-color: var(--primary); }
@@ -1310,7 +1310,7 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
   .playground-head h3 { font-size: 24px; }
   .playground-head > div:first-child > p:last-child { font-size: 14px; }
   /* Una colonna sola sul telefono: a due colonne fisse il nome della voce ("Tutte le spese
-     finali", "Mediana per famiglia") finiva tagliato a meta' parola sotto la freccetta. */
+     finali", "Mediana per famiglia") finiva tagliato a metà parola sotto la freccetta. */
   .playground-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); justify-content: stretch; }
   .playground-controls label { min-width: 0; max-width: none; }
   .playground-controls input[type="range"] { width: 100%; }
@@ -1381,8 +1381,8 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
 .section-heading h1 { margin: 0; font-family: var(--font-display); font-weight: 700; letter-spacing: var(--tracking-tight); line-height: .98; font-size: clamp(48px, 5vw, 56px); }
 [data-europe] { min-width: 0; }
 .europe-chart-hint { font-size: 14px; color: var(--muted); margin: 8px 0; }
-/* Le due schede affiancate ("Classifica" e "Come e' cambiato nel tempo") sono le due meta' della
-   stessa risposta: stesso corpo e stesso colore del titolo, cosi' nessuna delle due sembra un
+/* Le due schede affiancate ("Classifica" e "Come è cambiato nel tempo") sono le due metà della
+   stessa risposta: stesso corpo e stesso colore del titolo, così nessuna delle due sembra un
    allegato dell'altra. I 10px sopra e sotto portano la riga a 44px di area toccabile e mettono il
    testo alla stessa altezza dell'<h3> di sinistra, che sta in una riga alta 44px per via del
    menu dell'anno. */
@@ -1401,18 +1401,18 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
 .europe-table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 12px 0; font-variant-numeric: tabular-nums; }
 .europe-table caption { text-align: left; color: var(--muted); padding-bottom: 8px; font-size: 14px; }
 .europe-table td, .europe-table th { padding: 12px 4px; border-bottom: 1px solid var(--line); text-align: right; overflow-wrap: break-word; }
-/* Con "anywhere" il browser spezzava i numeri a meta' ("111," sopra "8") pur di far stare la
+/* Con "anywhere" il browser spezzava i numeri a metà ("111," sopra "8") pur di far stare la
    tabella nella colonna, quindi overflow-x non entrava mai in funzione. Ora le celle restano
    intere, la tabella scorre dentro il proprio riquadro e l'intestazione resta agganciata anche
-   dopo venti righe. La prima colonna puo' andare a capo: regioni.js ci mette il nome ufficiale. */
+   dopo venti righe. La prima colonna può andare a capo: regioni.js ci mette il nome ufficiale. */
 .europe-table td, .europe-table thead th { white-space: nowrap; }
 .europe-table thead th { position: sticky; top: 0; z-index: 1; background: var(--card); }
 .europe-table th[scope="row"], .europe-table th:first-child { text-align: left; }
 /* La riga (o la colonna) dell'Italia nelle tabelle dei confronti fra paesi: azzurra come la sua
-   linea nei grafici, non verde. Il verde e' il colore del sito, non il colore dell'Italia: quando
+   linea nei grafici, non verde. Il verde è il colore del sito, non il colore dell'Italia: quando
    in pagina ci sono altri paesi l'Italia si disegna nel Blu Italia var(--italy-blue) del design system della
    PA, e la tabella deve dire la stessa cosa del grafico: la riga dell'Italia ha lo sfondo
-   azzurro chiaro. Il testo resta nel colore del sito, perche' nel portale nessun numero prende
+   azzurro chiaro. Il testo resta nel colore del sito, perché nel portale nessun numero prende
    il colore di una serie. */
 .europe-table .is-italy { background: var(--row-italy); color: var(--ink); font-weight: 700; }
 .europe-flag { font-size: 12px; font-weight: 400; color: var(--muted); text-decoration: none; }
@@ -1435,8 +1435,8 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
 .europe-country-picker input { width: 20px; height: 20px; accent-color: var(--primary); }
 
 /* Il riquadro della risposta sta in colonna unica fino ai 1000px: sul telefono due colonnine da
-   115px spezzavano l'etichetta accanto al numero. Il numero e' il protagonista, la posizione in
-   classifica e' un dato di contorno: sotto i 1000px il numero era solo il 13% piu' grande della
+   115px spezzavano l'etichetta accanto al numero. Il numero è il protagonista, la posizione in
+   classifica è un dato di contorno: sotto i 1000px il numero era solo il 13% più grande della
    classifica e l'occhio prendeva prima la classifica. */
 .europe-answer { display: grid; grid-template-columns: 1fr; gap: 16px; margin: 16px 0; padding: 16px; background: var(--surface-soft); border-left: 4px solid var(--primary); border-radius: 0 var(--radius) var(--radius) 0; }
 .europe-result-main > span, .europe-result-context > span { display: block; font-size: 14px; color: var(--muted); }
@@ -1449,9 +1449,9 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
 .europe-chart-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .europe-chart-heading h2 { margin: 0; font-size: 20px; }
 .europe-year-label select { min-height: 44px; font: inherit; font-size: 16px; border: 1px solid var(--line); border-radius: var(--radius); padding: 8px; background: var(--paper); color: var(--ink); }
-/* Il trattino della frase e' il campione della linea di riferimento nel grafico: stesso grigio
+/* Il trattino della frase è il campione della linea di riferimento nel grafico: stesso grigio
    degli aggregati (AGGREGATE_COLOR in europe-model.js), altrimenti la frase promette una linea
-   blu che nel grafico non c'e' piu'. */
+   blu che nel grafico non c'è più. */
 .europe-benchmark::before { content: ''; display: inline-block; width: 22px; margin-right: 8px; vertical-align: middle; border-top: 2px dashed var(--muted); }
 .europe-history-legend { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
 /* La pastiglia non cancella piu’ la serie: la accende e la spegne. Da spenta resta al suo
@@ -1464,15 +1464,15 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
 [data-coverage]:empty, [data-missing]:empty, [data-flags]:empty, [data-history-empty]:empty { display: none; }
 [data-ranking-subject]:empty, [data-history-subject]:empty, [data-history-flags]:empty, [data-ranking-table-note]:empty, [data-history-table-note]:empty { display: none; }
 @media (min-width: 992px) {
-  /* I due pannelli stanno sulla stessa riga: si allungano insieme, cosi' i bordi inferiori
+  /* I due pannelli stanno sulla stessa riga: si allungano insieme, così i bordi inferiori
      si allineano. Prima erano align-items: start e ognuno prendeva l'altezza del suo contenuto.
-     Il pannello storico e' un <details>: quando lo si chiude torna alto quanto la sua riga, o
+     Il pannello storico è un <details>: quando lo si chiude torna alto quanto la sua riga, o
      resterebbe una scatola alta e vuota. */
   .europe-visuals { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: stretch; }
   .europe-visuals .europe-history-panel:not([open]) { align-self: start; }
   .europe-history-panel { margin-top: 0; }
-  /* Con i due pannelli alti uguali, il piu' corto lasciava la fonte a meta' scatola e un
-     vuoto sotto. Lo spazio in piu' va all'apertura della tabella, cosi' le due note di
+  /* Con i due pannelli alti uguali, il più corto lasciava la fonte a metà scatola e un
+     vuoto sotto. Lo spazio in più va all'apertura della tabella, così le due note di
      fonte finiscono appaiate in fondo. */
   .europe-visuals > .europe-panel { display: flex; flex-direction: column; }
   .europe-visuals > .europe-panel > .europe-history-details { margin-bottom: auto; }
@@ -1491,11 +1491,11 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
 .europe-panel-foot a { color: inherit; }
 /* Intestazioni della tabella della classifica sopra la colonna che descrivono: il rango sta in
    <td> (a destra per la regola generale) sotto un "#" a sinistra, e "Paese" finiva a destra sopra
-   nomi allineati a sinistra. La regola e' su una classe propria perche' .europe-table serve anche
-   regioni.js e come-va.js, dove la seconda colonna e' numerica. */
+   nomi allineati a sinistra. La regola è su una classe propria perché .europe-table serve anche
+   regioni.js e come-va.js, dove la seconda colonna è numerica. */
 .europe-ranking-table td:first-child, .europe-ranking-table thead th:nth-child(2) { text-align: left; }
 /* Tabella storica: la colonna Anno resta ferma mentre si scorre di lato (con molti paesi la
-   tabella e' piu' larga del pannello), altrimenti a meta' scorrimento non si sa piu' che riga si
+   tabella è più larga del pannello), altrimenti a metà scorrimento non si sa più che riga si
    sta leggendo. L'angolo in alto a sinistra deve stare sopra entrambe le direzioni. */
 .europe-history-table th[scope="row"] { position: sticky; left: 0; background: var(--card); }
 /* L'angolo in alto a sinistra ("Anno") deve restare fermo in tutte e due le direzioni, altrimenti
@@ -1512,7 +1512,7 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
      ("Cultura, ricreazione e religione" ne misura 211). */
   .europe-controls { grid-template-columns: 1fr; }
   /* Il titolo della pagina Europa andava su tre righe con "messi" da solo: gli altri titoli di
-     sezione scendono gia' a 2.25rem sotto i 760px. Vale solo qui per non toccare le altre pagine. */
+     sezione scendono già a 2.25rem sotto i 760px. Vale solo qui per non toccare le altre pagine. */
   #europa .section-heading h1 { font-size: 40px; }
 }
 
@@ -1576,11 +1576,11 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
 .income-table { border-collapse: separate; border-spacing: 4px; width: 100%; table-layout: fixed; font-variant-numeric: tabular-nums; }
 .income-table caption { text-align: left; margin-bottom: 12px; color: var(--muted); font-size: 14px; }
 .income-table th, .income-table td { padding: 12px 8px; text-align: center; font-size: 16px; border-radius: var(--radius); }
-/* L'intestazione sta dentro .income-table-scroll, che ha overflow-x: auto e quindi e' un
-   contenitore di scorrimento suo: sticky si misura da li', non dalla finestra. Con top: 70px le
+/* L'intestazione sta dentro .income-table-scroll, che ha overflow-x: auto e quindi è un
+   contenitore di scorrimento suo: sticky si misura da lì, non dalla finestra. Con top: 70px le
    celle si piazzavano 70px sotto il bordo del contenitore e lasciavano una fascia bianca alta 66px
    sopra la tabella, a ogni caricamento. I 70px erano pensati per passare sotto un'intestazione di
-   sito fissa, che non c'e': .site-header e' statica. */
+   sito fissa, che non c'è: .site-header è statica. */
 .income-table thead th { vertical-align: bottom; background: var(--paper); position: sticky; top: 0; z-index: 2; }
 /* L'anello di fuoco con offset 4 px sbordava sulle celle vicine (border-spacing 2 px). */
 .income-table button:focus-visible { outline-offset: 1px; }
@@ -1779,7 +1779,7 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
 .come-va-select:focus-within { outline: 3px solid var(--primary); outline-offset: 2px; }
 .come-va-values.values-3 { grid-template-columns: repeat(3, 1fr); }
 /* Le due cifre da confrontare restano vicine anche su monitor larghi: distese sull'intera
-   larghezza della scheda distavano quasi seicento pixel e non si leggevano piu' come coppia. */
+   larghezza della scheda distavano quasi seicento pixel e non si leggevano più come coppia. */
 .come-va-values.values-2 { grid-template-columns: 1fr 1fr; max-width: 560px; }
 /* Niente cifre a larghezza fissa: qui i numeri non si incolonnano (sono tessere affiancate)
    e le larghezze uguali facevano leggere un valore grande come una serie di cifre slegate.
@@ -1899,22 +1899,22 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
 
 /* Pagina Catalogo (/catalogo, /en/catalogo): regole aggiunte dalla revisione di design. */
 
-/* Il tema e' il campo su cui agiscono la tendina "Tema MEF" e le tessere in cima, ma sulla
-   scheda non compariva: dopo aver filtrato non si vedeva perche' quella scheda fosse li'.
-   Riga propria e non dentro .dataset-meta, che e' a due estremi e sul telefono taglierebbe
+/* Il tema è il campo su cui agiscono la tendina "Tema MEF" e le tessere in cima, ma sulla
+   scheda non compariva: dopo aver filtrato non si vedeva perché quella scheda fosse lì.
+   Riga propria e non dentro .dataset-meta, che è a due estremi e sul telefono taglierebbe
    i nomi di tema lunghi. */
 .dataset-card > .dataset-theme { display: block; margin: 16px 0 0; color: var(--muted); font-size: 12px; font-weight: 700; line-height: 1.35; }
 .dataset-theme + h3 { margin-top: 8px; }
-/* Da dove viene il testo della scheda famiglia: la descrizione e' di un membro solo, il
-   conteggio accanto e' di tutto il gruppo. */
+/* Da dove viene il testo della scheda famiglia: la descrizione è di un membro solo, il
+   conteggio accanto è di tutto il gruppo. */
 .dataset-card > .card-provenance { display: block; margin: 12px 0 0; padding-top: 12px; border-top: 1px dashed var(--line); color: var(--muted); font-size: 12px; line-height: 1.45; }
-/* Che cosa distingue le due viste dell'interruttore: "famiglia" e' un raggruppamento del
+/* Che cosa distingue le due viste dell'interruttore: "famiglia" è un raggruppamento del
    portale, non una parola del MEF, e finora non era spiegata da nessuna parte. */
 .view-switch-note { max-width: 660px; margin: 0 0 20px; color: var(--muted); font-size: 14px; line-height: 1.55; }
 
 /* Attesa e guasto: prima del caricamento restavano i puntini sopra una griglia vuota.
-   Le due barrette usano ::before/::after perche' .dataset-card e' gia' un flex in colonna,
-   quindi non serve markup in piu' nelle due pagine statiche. */
+   Le due barrette usano ::before/::after perché .dataset-card è già un flex in colonna,
+   quindi non serve markup in più nelle due pagine statiche. */
 .dataset-card-skeleton { gap: 16px; border-style: dashed; }
 .dataset-card-skeleton::before { content: ""; height: 24px; border-radius: var(--radius-pill); background: var(--surface-track); }
 .dataset-card-skeleton::after { content: ""; flex: 1; border-radius: var(--radius); background: var(--paper); }
@@ -1922,7 +1922,7 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
 
 /* Queste regole dichiarano un display esplicito, che nel foglio d'autore batte il
    [hidden] del browser: senza una riga dedicata l'attributo non nasconde niente. Stessa
-   forma gia' usata da .sankey-detail[hidden] e .unit-note[hidden]. Vale anche per
+   forma già usata da .sankey-detail[hidden] e .unit-note[hidden]. Vale anche per
    .load-more, che eredita display: inline-flex da .button e finora restava in pagina
    anche quando renderCatalog lo dichiarava nascosto. */
 .hero-proof[hidden], .theme-strip[hidden], .catalog-tools[hidden], .results-line[hidden],
@@ -1934,9 +1934,9 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
 
 @media (max-width: 767px) {
   /* Il campo di ricerca cadeva sotto la piega: sei tessere alte 115px occupano da sole il
-     primo schermo, e questa e' la pagina che serve a cercare un dato. Sotto i 760px la
+     primo schermo, e questa è la pagina che serve a cercare un dato. Sotto i 760px la
      ricerca sale sopra le tessere. Il contenitore diventa flex, quindi i margini non si
-     accorpano piu': .catalog-tools perde quello in alto, gia' dato da .section-heading. */
+     accorpano più: .catalog-tools perde quello in alto, già dato da .section-heading. */
   .catalog-section { display: flex; flex-direction: column; }
   .catalog-section > .section-heading { order: 1; }
   .catalog-section > .catalog-tools { order: 2; margin-top: 0; }
@@ -1987,27 +1987,27 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
 /* Pagina /regioni: correzioni della critica di design. Regole solo di questa pagina,
    aggiunte in coda per non riscrivere quelle condivise. */
 
-/* L'intestazione del sito e' fissa e alta 70px sotto i 1020px: senza questo margine il
+/* L'intestazione del sito è fissa e alta 70px sotto i 1020px: senza questo margine il
    salto dalla domanda 1 alla domanda 2 nasconde l'occhiello e la prima riga del titolo,
-   cioe' il nome della regione appena scelta, che e' la conferma di quel che e' successo. */
+   cioè il nome della regione appena scelta, che è la conferma di quel che è successo. */
 .regions-playground { scroll-margin-top: 64px; }
 
 /* Il testo non indossa mai il colore del dato: la tinta sta nella pastiglia, la parola
    resta nel colore del testo. Il teal var(--accent) come testo dava 3,2:1, sotto il minimo AA. */
 .regions-hint .regions-key { display: inline-flex; align-items: center; gap: 4px; color: var(--ink); font-weight: 700; white-space: nowrap; }
 .regions-hint .regions-key i { width: 14px; height: 6px; border-radius: var(--radius); }
-/* L'avvertenza sul cambio di perimetro della domanda 3 e' il testo piu' importante sopra
+/* L'avvertenza sul cambio di perimetro della domanda 3 è il testo più importante sopra
    quel grafico: in verde (il .regions-hint b condiviso) direbbe "va tutto bene". */
 .regions-hint .regions-alert { color: var(--ink); }
 
-/* Ventuno righe con barre da 18px invece di 12 hanno bisogno di piu' altezza,
+/* Ventuno righe con barre da 18px invece di 12 hanno bisogno di più altezza,
    altrimenti le barre si toccano e la traccia di fondo non si distingue. */
 .regions-chart.tall { height: 760px; }
 
 @media (max-width: 767px) {
   /* Tre schede da 145px non entrano nei 358px utili: la terza restava visibile per 48px
-     e il testo era tagliato a meta' parola ("Quan / lo Sta / abitan"). A due schede per
-     schermo la terza sporge e si legge come "c'e' dell'altro", che e' quel che deve dire. */
+     e il testo era tagliato a metà parola ("Quan / lo Sta / abitan"). A due schede per
+     schermo la terza sporge e si legge come "c'è dell'altro", che è quel che deve dire. */
   [data-regions] .question-deck { grid-auto-columns: minmax(0, 47%); }
 }
 
@@ -2159,7 +2159,7 @@ i.mix-financial { background: var(--accent); }
 .come-va-values-head + .come-va-values { margin-top: 8px; }
 
 /* Il trattino colorato della legenda anche davanti all'etichetta della tessera: a 390px le tre
-   colonne sono strette e il colore e' il modo piu' rapido per sapere quale numero e' quale. */
+   colonne sono strette e il colore è il modo più rapido per sapere quale numero è quale. */
 .come-va-values span i { display: inline-block; width: 14px; height: 0; margin-right: 8px; border-top: 3px solid currentColor; border-radius: var(--radius); vertical-align: middle; }
 /* In tre colonne da cento pixel "— DISOCCUPATI" non ci sta: il trattino restava da solo su una
    riga e quella tessera scivolava giù, sfalsando i tre numeri che vanno letti insieme. Un filo
@@ -2176,14 +2176,14 @@ i.mix-financial { background: var(--accent); }
   .come-va-tools-start { justify-content: flex-start; gap: 12px 20px; }
 }
 
-/* L'unita' di misura sotto il nome della colonna, su una riga sua: nella didascalia sparisce
+/* L'unità di misura sotto il nome della colonna, su una riga sua: nella didascalia sparisce
    dopo dieci righe di scorrimento e "1250" si legge come milleduecentocinquanta persone invece
-   che come un milione e duecentocinquantamila. A capo, perche' "Occupati (migliaia)" su una
+   che come un milione e duecentocinquantamila. A capo, perché "Occupati (migliaia)" su una
    riga sola allargava le tre colonne e spingeva i numeri fuori dallo schermo del telefono. */
 .europe-table thead th small { display: block; color: var(--muted); font-size: 12px; font-weight: 400; }
 
 /* Le righe del governo evidenziato, per ritrovarlo in tabella senza contare a occhio. Tinta
-   piu' tenue della colonna Italia, che resta l'evidenza principale. */
+   più tenue della colonna Italia, che resta l'evidenza principale. */
 .europe-table tr.is-highlight > th[scope="row"], .europe-table tr.is-highlight > td:not(.is-italy) { background: var(--surface-soft); }
 
 /* Spazio riservato al posto della scheda mentre i dati Eurostat arrivano: prima il segnaposto
@@ -2208,9 +2208,9 @@ i.mix-financial { background: var(--accent); }
 .income-axes { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: ". x" "y table"; gap: 8px; }
 .income-axis-x, .income-axis-y { margin: 0; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: var(--radius); background: var(--surface-track); color: var(--muted); font-size: 12px; font-weight: 700; }
 .income-axis-x { grid-area: x; padding: 8px 12px; margin-left: 96px; }
-/* Nome centrato nella vista a 9 fasce (la fascia e' alta 500 px e si vede tutta). Con le 34 classi la
+/* Nome centrato nella vista a 9 fasce (la fascia è alta 500 px e si vede tutta). Con le 34 classi la
    fascia arriva a 1700 px e il nome centrato finiva 790 px sotto l'inizio della tabella, coperto
-   dall'intestazione del sito: li' sale in alto. Con writing-mode verticale e la rotazione, e' flex-end
+   dall'intestazione del sito: lì sale in alto. Con writing-mode verticale e la rotazione, è flex-end
    a portare il testo in ALTO. */
 .income-axis-y { grid-area: y; padding: 12px 8px; writing-mode: vertical-rl; transform: rotate(180deg); }
 .income-axes.is-detailed .income-axis-y { justify-content: flex-end; }

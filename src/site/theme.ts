@@ -132,14 +132,14 @@ export const THEME: Theme = Object.freeze({
   ink: read("--ink"),
   muted: read("--muted"),
 
-  // Verde del sito e sue varianti.
+  // Blu Italia, il primario del sito, e sue varianti.
   primary: read("--primary"),
   primaryHover: read("--primary-hover"),
   surfaceDark: read("--surface-dark"),
   onDark: read("--on-dark"),
   onDarkAccent: read("--on-dark-accent"),
 
-  // Rossi, arancio, teal, azzurro chiaro.
+  // Rosso del segno, tinte della selezione, blu della previsione, teal, blu delle pile.
   negative: read("--negative"),
   selected: read("--selected"),
   selectedInverse: read("--selected-inverse"),
@@ -174,7 +174,7 @@ export const THEME: Theme = Object.freeze({
   forecastBand: read("--forecast-band"),
   onDarkAccentArea: read("--on-dark-accent-area"),
 
-  // Sopra i pannelli verde scuro.
+  // Sopra i pannelli scuri (--surface-dark, slate-20).
   pointerInverse: read("--pointer-inverse"),
   elevationMedium: read("--elevation-medium"),
   fontSans: read("--font-sans"),

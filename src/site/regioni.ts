@@ -15,9 +15,9 @@ import { escapeHtml } from "./text.ts";
 import type { EChartsGrid, EChartsInstance, EChartsLabel, EChartsMarkLine, EChartsMarkPoint, EChartsSeries, EChartsTooltip } from "./echarts.ts";
 import type { InflationSnapshot, StateSpendingRegionsSnapshot, TerritorialAccountsSnapshot, TerritorialRegion, Translate } from "./types.ts";
 
-const GREEN = THEME.primary,
-  RED = THEME.negative,
-  TEAL = THEME.accent,
+const PRIMARY = THEME.primary,
+  NEGATIVE = THEME.negative,
+  ACCENT = THEME.accent,
   INK = THEME.ink,
   AXIS = THEME.axisText,
   GRID = THEME.grid,
@@ -364,7 +364,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
       select(t`Anno`, "year", yearOptions, year)
     );
     el("[data-hint]").innerHTML =
-      `<b>${escapeHtml(t`Tocca una regione`)}</b> ${escapeHtml(t`per vedere com’è cambiata dal ${firstYear}.`)} ${key(GREEN, t`versa più di quanto riceve`)} ${key(RED, t`riceve più di quanto versa`)}`;
+      `<b>${escapeHtml(t`Tocca una regione`)}</b> ${escapeHtml(t`per vedere com’è cambiata dal ${firstYear}.`)} ${key(PRIMARY, t`versa più di quanto riceve`)} ${key(NEGATIVE, t`riceve più di quanto versa`)}`;
     chartNode.className = "regions-chart tall";
     chartNode.setAttribute("aria-label", t`Residuo fiscale per territorio nel ${year}. I valori sono nella tabella.`);
     chart?.resize();
@@ -424,7 +424,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
             backgroundStyle: { color: THEME.trackFill },
             data: ascending.map(row => ({
               value: Number(billions(row.residual).toFixed(2)),
-              itemStyle: { color: row.residual >= 0 ? GREEN : RED, borderRadius: row.residual >= 0 ? [0, 4, 4, 0] : [4, 0, 0, 4] }
+              itemStyle: { color: row.residual >= 0 ? PRIMARY : NEGATIVE, borderRadius: row.residual >= 0 ? [0, 4, 4, 0] : [4, 0, 0, 4] }
             })),
             // Lo zero e’ una linea di struttura, non un dato incerto: senza type ECharts la disegna
             // tratteggiata, e il tratteggio nel sito significa gia’ altro.
@@ -485,8 +485,8 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
         )
     );
     el("[data-hint]").innerHTML = flows
-      ? `${escapeHtml(t`Entrate e spese pubbliche nella regione, anno per anno.`)} ${key(GREEN, t`entrate`)} ${key(TEAL, t`spese`)}`
-      : `${escapeHtml(t`Residuo fiscale anno per anno.`)} ${key(GREEN, t`versa più di quanto riceve`)} ${key(RED, t`riceve più di quanto versa`)}. ${escapeHtml(t`Il ${year} è evidenziato.`)}`;
+      ? `${escapeHtml(t`Entrate e spese pubbliche nella regione, anno per anno.`)} ${key(PRIMARY, t`entrate`)} ${key(ACCENT, t`spese`)}`
+      : `${escapeHtml(t`Residuo fiscale anno per anno.`)} ${key(PRIMARY, t`versa più di quanto riceve`)} ${key(NEGATIVE, t`riceve più di quanto versa`)}. ${escapeHtml(t`Il ${year} è evidenziato.`)}`;
     chartNode.className = "regions-chart";
     chartNode.setAttribute(
       "aria-label",
@@ -539,10 +539,10 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
             symbol: "circle",
             symbolSize: 8,
             showSymbol: false,
-            lineStyle: { color: GREEN, width: 2.5 },
-            itemStyle: { color: GREEN },
+            lineStyle: { color: PRIMARY, width: 2.5 },
+            itemStyle: { color: PRIMARY },
             emphasis: { focus: "none" },
-            markPoint: marker(revenue, GREEN, seriesValue(revenue, index) >= seriesValue(spending, index))
+            markPoint: marker(revenue, PRIMARY, seriesValue(revenue, index) >= seriesValue(spending, index))
           },
           {
             name: t`Spese`,
@@ -551,14 +551,14 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
             symbol: "circle",
             symbolSize: 8,
             showSymbol: false,
-            lineStyle: { color: TEAL, width: 2.5 },
-            itemStyle: { color: TEAL },
+            lineStyle: { color: ACCENT, width: 2.5 },
+            itemStyle: { color: ACCENT },
             emphasis: { focus: "none" },
-            markPoint: marker(spending, TEAL, seriesValue(spending, index) > seriesValue(revenue, index))
+            markPoint: marker(spending, ACCENT, seriesValue(spending, index) > seriesValue(revenue, index))
           }
         ]
-      : // Verde sopra lo zero, rosso sotto: la domanda 1 insegna quel codice colore una
-        // schermata prima, e qui una curva tutta negativa era verde. Il visualMap piecewise
+      : // Blu sopra lo zero, rosso sotto: la domanda 1 insegna quel codice colore una
+        // schermata prima, e qui una curva tutta negativa era blu. Il visualMap piecewise
         // di ECharts va in errore in questa build, quindi il segno lo portano due aree mute
         // ritagliate a zero e la linea resta il tratto neutro che porta punto e tooltip.
         [
@@ -819,7 +819,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
             yAxisIndex: 0,
             barWidth: compact() ? 18 : 22,
             data: ascending.map(row => Number(row.value.toFixed(2))),
-            itemStyle: { color: GREEN, borderRadius: [0, 4, 4, 0] },
+            itemStyle: { color: PRIMARY, borderRadius: [0, 4, 4, 0] },
             showBackground: true,
             backgroundStyle: { color: THEME.trackFill },
             // Il tratteggio qui e’ voluto e dichiarato: e’ un riferimento (il valore Italia), non una
