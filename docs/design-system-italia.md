@@ -106,11 +106,11 @@ saturi), **di sistema** (successo, allerta, errore), **neutri** (testo, sfondi, 
 | `blue-77` | `#94c4f5` | 1,83:1 |
 | `blue-67` | `#6aaaeb` | 2,45:1 |
 | `blue-57` | `#4392e0` | 3,26:1 |
-| `blue-48` | `#207ad5` | 4,31:1 |
+| `blue-48` | `#207ad5` | 4,37:1 |
 | **`blue-40`** | **`#0066cc`** | **5,56:1** — valore base, «Blu Italia» |
 | `blue-30` | `#004d99` | 8,32:1 |
 | `blue-25` | `#004080` | 10,26:1 |
-| `blue-20` | `#003366` | 10,26:1 |
+| `blue-20` | `#003366` | 12,61:1 |
 
 ### Accento teal — `--it-color-teal-*`
 
@@ -125,6 +125,19 @@ saturi), **di sistema** (successo, allerta, errore), **neutri** (testo, sfondi, 
 | Successo (emerald) | `emerald-25 #008055` | `emerald-87 #c8f6e7` | `emerald-15 #004d33` |
 | Allerta (orange) | `orange-40 #cc7a00` | `orange-87 #f6e4c8` | `orange-20 #663d00` |
 | Errore (red) | `red-50 #cc334d` | `red-96 #fbeff1` | `red-25 #661a26` |
+
+Le tre famiglie hanno dieci passi ciascuna, non tre: la tabella qui sopra riporta solo i tre ruoli
+semantici. Scale complete, dal piu' chiaro al piu' scuro:
+
+- **emerald**: `emerald-87 #c8f6e7`, `emerald-77 #99eed2`, `emerald-67 #6ee7bf`,
+  `emerald-57 #43e0ac`, `emerald-48 #22d499`, `emerald-40 #00cc88`, `emerald-35 #00b377`,
+  **`emerald-25 #008055`** (base), `emerald-20 #006644`, `emerald-15 #004d33`.
+- **orange**: `orange-87 #f6e4c8`, `orange-77 #eecd9a`, `orange-67 #e7b66e`, `orange-57 #e0a243`,
+  `orange-48 #d48d22`, **`orange-40 #cc7a00`** (base), `orange-35 #b36b00`, `orange-30 #995c00`,
+  `orange-25 #804d00`, `orange-20 #663d00`.
+- **red**: `red-96 #fbeff1`, `red-90 #f5d6db`, `red-80 #ebadb8`, `red-70 #e08593`, `red-60 #d65c70`,
+  **`red-50 #cc334d`** (base), `red-44 #b32d43`, `red-37 #992639`, `red-30 #7a1f2e`,
+  `red-25 #661a26`.
 
 ### Neutri
 
