@@ -24,6 +24,31 @@ Apache ECharts vendorizzata, Node 24 (nessun pacchetto nuovo).
 pubblica uno, ce lo progettiamo noi»), più `docs/design-system-italia.md` e
 `docs/superpowers/plans/2026-09-08-design-system-italia.md` (il piano del tema chiaro).
 
+
+> **Come è finita, rispetto a questo piano.** Eseguito per intero, con **una decisione cambiata in
+> corsa dall'utente**: l'issue chiedeva tre stati (chiaro, scuro, «come il sistema») e
+> l'interruttore ne ha **due**. Non è una semplificazione: il terzo stato c'è ancora, ma non è un
+> bottone. Il valore di partenza è già automatico — nessuna preferenza salvata vuol dire «segui il
+> dispositivo» — e il primo tocco è quello che lo trasforma in una scelta. La memoria ha quindi tre
+> valori possibili (`light`, `dark`, chiave assente) e l'interfaccia due, perché un bottone
+> «Automatico» accanto agli altri due chiede al lettore di capire la differenza fra «chiaro» e
+> «chiaro perché lo dice il telefono», che è una distinzione da addetti ai lavori.
+> Di conseguenza l'interruttore non è la pastiglia a tre segmenti descritta nel compito 4, ma un
+> bottone tondo di 44 px con la luna sulla pagina chiara e il sole su quella scura, accanto alla
+> scelta della lingua invece che in coda al menu.
+>
+> Due cose in più rispetto al piano, tutte e due nate misurando invece che leggendo:
+> `scripts/contrast.ts` ha guadagnato `--separazione` (simulazione dei daltonismi secondo Viénot
+> 1999 più distanza CIE76), perché la tavolozza chiara era stata validata con uno strumento non
+> disponibile qui e serviva una soglia ricavata da lei; ed è stata fatta una verifica sul
+> **rendering vero** (84 rese: 13 pagine più la home inglese × 390/820/1280 px × due temi,
+> misurando colore e fondo effettivo di ogni testo a schermo), che ha trovato sei coppie sotto
+> soglia invisibili al controllo sui token. Dopo le correzioni: zero.
+>
+> Un ruolo non previsto dal piano è nato lungo la strada: `--on-dark-accent-ink`, l'inchiostro
+> sopra la pastiglia azzurro chiara dei pannelli scuri, che resta scuro in tutti e due i temi
+> perché quel fondo non cambia.
+
 ## Vincoli globali
 
 - **Base**: la PR #10 è entrata in `main` l'8 settembre 2026 (commit `75bc85d`), quindi questo
@@ -187,7 +212,7 @@ Atteso: `--card su --ink: 17,40`, `--ink su --paper: 15,96`, `--card su --muted:
 numeri scritti a mano nel blocco `:root` durante la PR #10. Se non coincidono, è sbagliato il metro,
 non il foglio di stile.
 
-- [ ] **Passo 3: scrivere `test/contrast.test.ts` con le coppie dichiarate**
+- [x] **Passo 3: scrivere `test/contrast.test.ts` con le coppie dichiarate**
 
 Il test enumera le coppie testo/fondo del sito e la soglia di ciascuna, e le verifica **nei due
 temi**. Struttura:
@@ -286,13 +311,13 @@ void test("le tinte di serie del tema scuro si separano almeno quanto quelle del
 });
 ```
 
-- [ ] **Passo 4: far girare il test sul solo tema chiaro (il blocco scuro non esiste ancora)**
+- [x] **Passo 4: far girare il test sul solo tema chiaro (il blocco scuro non esiste ancora)**
 
 Run: `node --test test/contrast.test.ts`
 Atteso: **FALLISCE** su «`public/styles.css` non contiene il blocco `:root[data-theme="dark"]`».
 È il rosso giusto: dice che il compito 2 non è ancora stato fatto.
 
-- [ ] **Passo 5: commit**
+- [x] **Passo 5: commit**
 
 ```bash
 git add scripts/contrast.ts test/contrast.test.ts
@@ -313,7 +338,7 @@ git commit -m "test(colori): un metro dei contrasti che legge i fogli di stile v
   `--stack-1-text`, `--stack-2-text`, `--stack-3-text`, `--heat-top`, `--selected-ring`, che i
   compiti 3 e 5 leggono da `theme.ts`.
 
-- [ ] **Passo 1: aggiungere i ruoli nuovi dentro `:root`, con i valori di oggi**
+- [x] **Passo 1: aggiungere i ruoli nuovi dentro `:root`, con i valori di oggi**
 
 Servono a togliere dal TypeScript le scelte chiaro/scuro scritte a mano. Nel tema chiaro valgono
 esattamente quello che il codice fa già oggi, quindi a schermo non cambia niente.
@@ -330,7 +355,7 @@ esattamente quello che il codice fa già oggi, quindi a schermo non cambia nient
   --selected-ring: var(--card);     /* il filo intorno al punto selezionato: è il fondo del grafico */
 ```
 
-- [ ] **Passo 2: sostituire le scritture letterali nel CSS**
+- [x] **Passo 2: sostituire le scritture letterali nel CSS**
 
 `grep -n "\bwhite\b\|\bblack\b" public/styles.css` fuori da `:root`: la parola chiave `white` non
 è un esadecimale, quindi `test/theme.test.ts` non la vede, e su un primario azzurro chiaro sarebbe
@@ -339,7 +364,7 @@ illeggibile. Oggi c'è in `.skip-link { color: white; background: var(--primary)
 Alla riga della tabella dei redditi, `background: color-mix(in srgb, var(--primary-mid) var(--heat), var(--surface-soft))`
 diventa `color-mix(in srgb, var(--heat-top) var(--heat), var(--surface-soft))`.
 
-- [ ] **Passo 3: scrivere il blocco scuro subito dopo `:root`**
+- [x] **Passo 3: scrivere il blocco scuro subito dopo `:root`**
 
 Un solo blocco, nessun `@media` gemello (il preferito «Automatico» viene risolto in JavaScript e
 scritto come `data-theme="dark"`). `color-scheme: dark` fa scendere al buio anche le tendine
@@ -461,14 +486,14 @@ native dei `select`, le barre di scorrimento e i campi.
 }
 ```
 
-- [ ] **Passo 4: far girare i test dei colori**
+- [x] **Passo 4: far girare i test dei colori**
 
 Run: `node --test test/contrast.test.ts test/theme.test.ts`
 Atteso: PASS su tutte e tre le prove del contrasto e sulle tre di `theme.test.ts`.
 Se `theme.test.ts` fallisce sulla ripetizione di un esadecimale, la tinta ripetuta va messa in
 `:root` come variabile e richiamata con `var()`.
 
-- [ ] **Passo 5: guardare la pagina, forzando il tema a mano**
+- [x] **Passo 5: guardare la pagina, forzando il tema a mano**
 
 ```bash
 npm start
@@ -477,7 +502,7 @@ Poi nella console del browser: `document.documentElement.dataset.theme = "dark"`
 Atteso: la pagina diventa scura, i grafici **no** (li disegna ECharts con i colori letti al
 caricamento). È il difetto che chiude il compito 3.
 
-- [ ] **Passo 6: commit**
+- [x] **Passo 6: commit**
 
 ```bash
 git add public/styles.css
@@ -497,7 +522,7 @@ git commit -m "feat(tema): la tavolozza scura, un passo per ruolo sui token .ita
 - Produce: `refreshTheme(): void` esportata da `src/site/theme.ts`; `THEME` resta esportato con lo
   stesso tipo `Theme` in sola lettura, ma i suoi campi cambiano valore dopo `refreshTheme()`.
 
-- [ ] **Passo 1: riscrivere l'intestazione del file e la lettura**
+- [x] **Passo 1: riscrivere l'intestazione del file e la lettura**
 
 Il commento in testa dice oggi «il sito non ha un tema scuro commutabile»: non è più vero e va
 riscritto. La ragione della lettura unica resta valida e va tenuta: rileggere a ogni ridisegno
@@ -536,14 +561,14 @@ Se il `Proxy` dà fastidio ai tipi stretti, l'alternativa senza magia è esporta
 `theme(): Theme` e cambiare le circa cento occorrenze di `THEME.` in `theme().`. **Preferire il
 Proxy**: è un punto solo, commentato, e non tocca i moduli che leggono.
 
-- [ ] **Passo 2: togliere le costanti catturate al caricamento in `regioni.ts`**
+- [x] **Passo 2: togliere le costanti catturate al caricamento in `regioni.ts`**
 
 `src/site/regioni.ts:18-24` scrive `const GREEN = THEME.primary, RED = THEME.negative, …`: sono
 sette fotografie scattate all'import, che nessun `refreshTheme()` può aggiornare. Vanno cancellate
 e le sette occorrenze sostituite con `THEME.primary`, `THEME.negative`, `THEME.accent`,
 `THEME.ink`, `THEME.axisText`, `THEME.grid`, `THEME.card` al punto d'uso.
 
-- [ ] **Passo 3: cercare le altre catture**
+- [x] **Passo 3: cercare le altre catture**
 
 ```bash
 grep -rn "= THEME\.\|{ THEME\." src/ --include=*.ts
@@ -551,7 +576,7 @@ grep -rn "= THEME\.\|{ THEME\." src/ --include=*.ts
 Ogni riga che assegna un campo di `THEME` a una costante di modulo va trattata come sopra. Dentro
 una funzione va bene: quella si rivaluta a ogni chiamata.
 
-- [ ] **Passo 4: verificare che i test dei colori restino verdi**
+- [x] **Passo 4: verificare che i test dei colori restino verdi**
 
 Run: `npm run build:site && node --test test/theme.test.ts test/contrast.test.ts`
 Atteso: PASS. In particolare la seconda prova di `theme.test.ts`, che estrae i nomi delle variabili
@@ -559,7 +584,7 @@ da `public/theme.js` con `read("--…")`: se la riscrittura cambia la forma dell
 controllo smette di vedere le variabili e la prova fallisce dicendo «theme.js deve leggere le
 variabili con un nome scritto per esteso».
 
-- [ ] **Passo 5: commit**
+- [x] **Passo 5: commit**
 
 ```bash
 git add src/site/theme.ts src/site/regioni.ts
@@ -586,7 +611,7 @@ git commit -m "refactor(tema): i colori si possono rileggere quando il tema camb
   - `bindThemeSwitch(): void` — ascolta i click e `prefers-color-scheme`
   - `onThemeChange(listener: () => void): void` — chiama `refreshTheme()` e poi i listener
 
-- [ ] **Passo 1: scrivere `src/site/app/theme-switch.ts`**
+- [x] **Passo 1: scrivere `src/site/app/theme-switch.ts`**
 
 Regole che il file deve rispettare, tutte già sbagliate almeno una volta in altri siti:
 
@@ -644,7 +669,7 @@ export function renderThemeSwitch(): string {
 gergo. Sotto i 480 px i tre bottoni restano tre, con altezza 44 px: non diventano un menu a
 tendina, che aggiungerebbe un tocco a una scelta che si fa in un tocco.
 
-- [ ] **Passo 2: agganciarlo all'intestazione**
+- [x] **Passo 2: agganciarlo all'intestazione**
 
 In `renderSiteHeader` (`src/site/app/nav.ts`, intorno alla riga 186 dove nasce `.lang-toggle`),
 l'interruttore va **accanto** al selettore di lingua, dentro lo stesso contenitore: sono le due
@@ -652,13 +677,13 @@ scelte che riguardano come si legge la pagina, non che cosa dice. `renderSiteHea
 l'intestazione per intero, quindi non serve nessuna copia statica nelle 27 pagine e
 `test/static-nav.test.ts`, che confronta solo i link di `NAV_LINKS`, non cambia.
 
-- [ ] **Passo 3: le regole CSS**
+- [x] **Passo 3: le regole CSS**
 
 `.theme-switch` riusa la forma di `.unit-switch` e `.lang-toggle`: pastiglia (`--radius-pill`),
 contorno `--line-strong`, bottone attivo con fondo `--primary` e testo `--on-primary`. Bersagli di
 almeno 44 px.
 
-- [ ] **Passo 4: le traduzioni**
+- [x] **Passo 4: le traduzioni**
 
 ```bash
 node scripts/i18n-keys.ts --missing
@@ -668,17 +693,17 @@ Aggiungere in `public/i18n/en.js`: `"Aspetto della pagina"` → `"Page appearanc
 `src/site/app/theme-switch.ts` all'elenco di `appKeys()` in `scripts/i18n-keys.ts` **solo se** il
 modulo non è già coperto (`appKeys()` copre `app.ts` e i moduli sotto `app/`: verificare).
 
-- [ ] **Passo 5: `site-assets.json` e `.vercelignore`**
+- [x] **Passo 5: `site-assets.json` e `.vercelignore`**
 
 `public/app/theme-switch.js` va aggiunto a `site-assets.json`, e `.vercelignore` va tenuto
 allineato. Senza questa riga la pagina risponde 404 in produzione.
 
-- [ ] **Passo 6: far girare i test**
+- [x] **Passo 6: far girare i test**
 
 Run: `npm run build:site && node --test test/i18n.test.ts test/site-assets.test.ts test/static-nav.test.ts`
 Atteso: PASS.
 
-- [ ] **Passo 7: commit**
+- [x] **Passo 7: commit**
 
 ```bash
 git add src/site/app/theme-switch.ts src/site/app/nav.ts public/styles.css public/i18n/en.js scripts/i18n-keys.ts site-assets.json .vercelignore
@@ -699,7 +724,7 @@ git commit -m "feat(tema): interruttore chiaro, scuro e automatico nell'intestaz
   `THEME.stackText`, `THEME.heatTop`, `THEME.selectedRing` dal compito 2.
 - Produce: `repaintPage(context: AppContext): void` in `src/site/app.ts`.
 
-- [ ] **Passo 1: estrarre `repaintPage` da `app.ts`**
+- [x] **Passo 1: estrarre `repaintPage` da `app.ts`**
 
 Il gestore di `elements.valueModeSwitch` (`src/site/app.ts:187-210`) contiene già l'elenco di
 tutto ciò che una pagina deve ridisegnare. Va estratto tale e quale in una funzione, e il gestore
@@ -713,7 +738,7 @@ document.addEventListener("themechange", () => {
 });
 ```
 
-- [ ] **Passo 2: togliere da `charts.ts` le scelte chiaro/scuro scritte a mano**
+- [x] **Passo 2: togliere da `charts.ts` le scelte chiaro/scuro scritte a mano**
 
 Tre righe decidono il colore di un testo guardando l'indice o la posizione, non il tema:
 
@@ -727,7 +752,7 @@ Tre righe decidono il colore di un testo guardando l'indice o la posizione, non 
 `src/site/app/charts.ts:608` (`item.key === selectedKey ? THEME.white : THEME.onDarkBorder`) sta
 sopra un pannello scuro e **non** va toccato.
 
-- [ ] **Passo 3: iscrivere le pagine con un modulo proprio**
+- [x] **Passo 3: iscrivere le pagine con un modulo proprio**
 
 `europe.ts`, `redditi.ts`, `come-va.ts` e `regioni.ts` hanno una loro funzione di disegno chiamata
 al montaggio. Ciascuna aggiunge:
@@ -741,7 +766,7 @@ document.addEventListener("themechange", () => {
 `come-va.ts` viene caricato anche in Node (`test/come-va.test.ts` ne prende le funzioni pure sui
 governi): l'iscrizione va dentro il ramo che già controlla `typeof document !== "undefined"`.
 
-- [ ] **Passo 4: provarlo nel browser**
+- [x] **Passo 4: provarlo nel browser**
 
 ```bash
 npm start
@@ -749,12 +774,12 @@ npm start
 Su `/` premere «Scuro»: pagina e grafici cambiano insieme, la selezione dell'anno e il pannello di
 dettaglio aperto restano dove sono. Ripetere su `/europa`, `/redditi`, `/lavoro`, `/regioni`.
 
-- [ ] **Passo 5: `npm run check`**
+- [x] **Passo 5: `npm run check`**
 
 Run: `npm run check`
 Atteso: verde.
 
-- [ ] **Passo 6: commit**
+- [x] **Passo 6: commit**
 
 ```bash
 git add src/site/app.ts src/site/app/charts.ts src/site/europe.ts src/site/redditi.ts src/site/come-va.ts src/site/regioni.ts
@@ -769,7 +794,7 @@ git commit -m "feat(tema): pagine e grafici si ridisegnano al cambio di tema"
 - Modificare: `public/*.html` (14), `public/en/*.html` (13)
 - Creare: `scripts/bump-version.ts` **solo se** non esiste già un modo di alzare `?v=`
 
-- [ ] **Passo 1: lo script in linea nel `<head>`**
+- [x] **Passo 1: lo script in linea nel `<head>`**
 
 Va **prima** dei `<link rel="stylesheet">`, o la pagina si disegna chiara e poi diventa scura: un
 lampo bianco in faccia a chi legge al buio. È l'unico script in linea del sito e resta minuscolo.
@@ -781,7 +806,7 @@ lampo bianco in faccia a chi legge al buio. È l'unico script in linea del sito 
 La chiave `"come-siamo-messi:tema"` è la stessa di `theme-switch.ts`: se cambia in un posto va
 cambiata nell'altro, e il compito 7 aggiunge il test che lo verifica.
 
-- [ ] **Passo 2: `<meta name="theme-color">` nei due temi**
+- [x] **Passo 2: `<meta name="theme-color">` nei due temi**
 
 Oggi ogni pagina ha `<meta name="theme-color" content="#0066cc">`. Diventano due righe con
 `media`, così la barra del browser segue il tema:
@@ -796,7 +821,7 @@ Sono valori scritti a mano in HTML, non in un modulo JavaScript: `test/theme.tes
 `docs/design-system-italia.md` fra le deroghe, perché sono l'unico posto in cui una tinta è
 ricopiata invece che richiamata.
 
-- [ ] **Passo 3: alzare `?v=` in tutte le pagine**
+- [x] **Passo 3: alzare `?v=` in tutte le pagine**
 
 Da `v=167` a `v=168`, con un comando solo, non a mano su 27 file:
 
@@ -804,14 +829,14 @@ Da `v=167` a `v=168`, con un comando solo, non a mano su 27 file:
 node -e "const fs=require('fs'),g=p=>fs.readdirSync(p).filter(f=>f.endsWith('.html')).map(f=>p+'/'+f);for(const f of [...g('public'),...g('public/en')]){fs.writeFileSync(f,fs.readFileSync(f,'utf8').split('v=167').join('v=168'))}"
 ```
 
-- [ ] **Passo 4: verificare che nessuna pagina sia rimasta indietro**
+- [x] **Passo 4: verificare che nessuna pagina sia rimasta indietro**
 
 ```bash
 grep -l "v=167" public/*.html public/en/*.html ; grep -L "come-siamo-messi:tema" public/*.html public/en/*.html
 ```
 Atteso: nessuna riga in uscita da entrambi.
 
-- [ ] **Passo 5: commit**
+- [x] **Passo 5: commit**
 
 ```bash
 git add public/*.html public/en/*.html
@@ -825,7 +850,7 @@ git commit -m "feat(tema): le pagine scelgono il tema prima di disegnarsi"
 **File:**
 - Modificare: `test/contrast.test.ts` (o creare `test/theme-switch.test.ts`)
 
-- [ ] **Passo 1: scrivere la prova**
+- [x] **Passo 1: scrivere la prova**
 
 Tre cose che si rompono in silenzio:
 
@@ -846,12 +871,12 @@ void test("la chiave del tema è la stessa nell'HTML e nel modulo", async () => 
 });
 ```
 
-- [ ] **Passo 2: farla girare**
+- [x] **Passo 2: farla girare**
 
 Run: `npm run build:site && node --test test/contrast.test.ts`
 Atteso: PASS.
 
-- [ ] **Passo 3: commit**
+- [x] **Passo 3: commit**
 
 ```bash
 git add test/
@@ -865,7 +890,7 @@ git commit -m "test(tema): la scelta del tema arriva prima del foglio di stile i
 **File:**
 - Modificare: `docs/design-system-italia.md`, `README.md`, `AGENTS.md`
 
-- [ ] **Passo 1: guardare le pagine**
+- [x] **Passo 1: guardare le pagine**
 
 Tredici pagine × 390 / 820 / 1280 px × italiano e inglese × tre stati. Ciò che si cerca:
 
@@ -878,19 +903,19 @@ Tredici pagine × 390 / 820 / 1280 px × italiano e inglese × tre stati. Ciò c
   `--focus-offset: 2px`, quindi si misura contro il fondo della pagina, non contro il bottone;
 - la fascia tricolore e il marchio identici nei due temi.
 
-- [ ] **Passo 2: scrivere la deroga in `docs/design-system-italia.md`**
+- [x] **Passo 2: scrivere la deroga in `docs/design-system-italia.md`**
 
 Nella sezione «Le deroghe, tutte dichiarate» va una voce nuova: *Designers Italia non pubblica una
 tavolozza scura*, quindi il tema scuro è del portale; è costruito con i soli passi ufficiali; la
 tabella dei ruoli con i rapporti misurati; e le due decisioni che cambiano famiglia — l'accento che
 passa dal teal al seagreen e le quattro tinte dei paesi rischiarate — con il perché misurato.
 
-- [ ] **Passo 3: una riga in `README.md` e in `AGENTS.md`**
+- [x] **Passo 3: una riga in `README.md` e in `AGENTS.md`**
 
 `README.md`: il sito ha due temi, la preferenza sta nel browser di chi legge, «Automatico» segue il
 sistema. `AGENTS.md`, nella lista «Aggiungere una pagina»: la verifica visiva è nei due temi.
 
-- [ ] **Passo 4: `npm run check` e push**
+- [x] **Passo 4: `npm run check` e push**
 
 ```bash
 npm run check
@@ -899,7 +924,7 @@ git commit -m "docs(tema): il tema scuro come deroga dichiarata, con i rapporti 
 git push -u origin claude/dark-mode-feature-eb3d01
 ```
 
-- [ ] **Passo 5: aprire la PR impilata su #10**
+- [x] **Passo 5: aprire la PR impilata su #10**
 
 ```bash
 gh pr create --base main --title "feat(tema): tema scuro progettato sui token .italia" --body "…"

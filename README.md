@@ -99,6 +99,19 @@ Le pagine vivono in un registro unico, `NAV_LINKS` in `src/site/app/nav.ts` (gru
 
 Da `NAV_LINKS` nascono il menu a gruppi dell’header (pulsanti «Lo Stato» con I conti, Previsto e speso, Debito pubblico, Pensioni e Lavoro; «Dove ti collochi?» con Le mie tasse, Redditi e Ricchezza; «E rispetto agli altri?» con Regioni, Europa, Crescita e Pressione fiscale), la griglia «Le altre domande» in home e i controlli dei test. Su telefono il pannello mostra tutti i gruppi aperti. La lista completa dei file da toccare per una pagina nuova è in `AGENTS.md`; `npm test` segnala ogni dimenticanza, compresa la riga in `site-assets.json` senza cui la pagina risponde 404 su Vercel.
 
+## Chiaro e scuro
+
+Il sito ha due temi. Quello di partenza non si sceglie: segue il dispositivo, quindi chi apre il
+sito con il telefono impostato al buio trova la pagina scura senza aver toccato niente, e la vede
+tornare chiara da sola se il telefono fa così. Il bottone tondo accanto a IT/EN — la luna sulla
+pagina chiara, il sole su quella scura — trasforma quel comportamento in una scelta, salvata nel
+browser di chi legge. Non c’è un terzo bottone «Automatico»: quello è già lo stato di partenza.
+
+La tavolozza scura non è quella chiara con le luminanze capovolte: ogni passo è scelto e misurato
+sul fondo scuro, con i soli colori del design system `.italia`. Il metodo, le tre decisioni che
+cambiano famiglia e i rapporti misurati stanno in `docs/design-system-italia.md`;
+`node scripts/contrast.ts` è lo strumento con cui si misurano, e `test/contrast.test.ts` li tiene.
+
 ## Che cosa è fonte e che cosa è inferenza
 
 Provengono dal MEF: titolo, descrizione, tema, tag, data di modifica, frequenza, risorse, licenza e valori del conto. Sono inferenze dichiarate del portale: tipo di contenuto, cadenza, anni estratti dal testo e raggruppamenti visivi del diagramma. Queste ultime servono per orientarsi e non modificano i dati originali, che restano raggiungibili da ogni scheda.

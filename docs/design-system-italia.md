@@ -416,10 +416,95 @@ trascrizione qui sopra aveva davvero 21 passi mancanti, scoperti proprio così.
 
 ### Che cosa il design system non copre, e resta nostro
 
-Il tema scuro: le scale ufficiali sono dieci passi pensati per fondo chiaro e i token semantici
-hanno un valore solo. Non esiste un `prefers-color-scheme` nel sistema né in Bootstrap Italia, quindi
-un tema scuro va progettato e dichiarato come deroga. Traccia aperta.
-
 Non importiamo `bootstrap-italia`: 612 KB di CSS e 1,02 MB di JS, con Bootstrap 5, video.js, splide
 e altri sette pacchetti sotto, per componenti che il sito non usa (due tabelle e un form in 27
 pagine). Il foglio di stile del sito intero è 161 KB, e `CLAUDE.md` vieta build e framework.
+
+## Il tema scuro
+
+Le scale ufficiali sono dieci passi pensati per fondo chiaro e i token semantici hanno un valore
+solo. Non esiste un `prefers-color-scheme` nel sistema né in Bootstrap Italia: il tema scuro è
+quindi **una cosa nostra**, progettata e dichiarata qui. È però costruito con i **soli passi
+ufficiali**: non nasce nessuna tinta nuova, cambia quale passo copre quale ruolo. Le uniche
+eccezioni sono le quattro tinte dei paesi (il sistema non pubblica una tavolozza categoriale) e le
+trasparenze (il file ufficiale pubblica colori pieni).
+
+Vive in un blocco solo, `:root[data-theme="dark"]` in `public/styles.css`, subito dopo `:root`.
+Nessun `@media` gemello: la preferenza del sistema viene risolta in JavaScript e scritta come
+`data-theme` sull'elemento `html`, così l'elenco delle variabili scure esiste una volta sola.
+
+**Non è il tema chiaro con le luminanze capovolte.** Ogni passo è stato scelto misurandolo sul
+fondo scuro, con `node scripts/contrast.ts`, e ogni coppia dichiarata è verificata da
+`test/contrast.test.ts` nei due temi: se un valore scende sotto soglia il test diventa rosso.
+
+### Le superfici e gli inchiostri
+
+| Ruolo | Chiaro | Scuro | `--ink` sopra | `--muted` sopra |
+|---|---|---|---|---|
+| `--paper` (pagina) | `gray-96` | `gray-10` | 15,96 | 7,64 |
+| `--card` (scheda) | `white` | `gray-15` | 13,88 | 6,64 |
+| `--surface-soft` (pannello) | `blue-97` | `slate-20` | 12,04 | 5,76 |
+| `--surface-track` (binario) | `slate-93` | `var(--paper)` | 15,96 | 7,64 |
+
+La scala sale `gray-10 → gray-15 → slate-20`: la scheda è più chiara della pagina e il pannello
+interno più chiaro della scheda, cioè la gerarchia del tema chiaro letta al contrario.
+`--ink` è `gray-96` e non il bianco pieno, che su `gray-10` abbaglia.
+
+### Le tre decisioni che cambiano famiglia, e perché
+
+1. **Il primario sale di due passi.** `blue-40` fa 2,72:1 su `gray-15`: non regge. Il link scuro è
+   `blue-67` (6,17:1 sulla scheda, 7,10:1 sulla pagina), con `blue-77` sull'hover e `blue-87` sullo
+   stato attivo, che è l'azzurro più chiaro pubblicato dal sistema. `--primary-soft` e
+   `--primary-mid` non si toccano: i due gradini di mezzo funzionano già sul fondo scuro, ed è
+   quello che tiene in piedi le quattro corsie del sankey senza riscriverle.
+2. **L'accento passa dal teal al seagreen.** È la deroga che costa di più spiegare. Sul fondo scuro
+   `teal-50` e `blue-67` distano **4,3** in deuteranopia, mentre la coppia del tema chiaro
+   (`teal-32` contro `blue-40`) ne distava **40,2**: su `/lavoro` le linee «occupati» e «inattivi»
+   sarebbero diventate una linea sola, e su `/regioni` le entrate e le spese pure. Il seagreen è
+   l'altra famiglia verde del sistema, non usata altrove nel sito, e sul fondo scuro sta a 20,6
+   dall'azzurro e a 31,3 dal rosso.
+3. **Le quattro tinte dei paesi si rischiarano.** Le chiare sono scelte per il fondo bianco e sul
+   nero non arrivano a 3:1. Le scure tengono le stesse quattro famiglie un gradino più chiare,
+   tranne il viola, spostato verso il magenta perché sul fondo scuro viola e azzurro si avvicinano
+   in protanopia (10,2 con il viola diretto, 14,5 con questo). Peggior caso della tavolozza scura
+   **13,2**; peggior caso di quella chiara, già in produzione e sulla stessa metrica, **10,6**.
+
+### Che cosa non cambia, di proposito
+
+- **`--surface-dark` e tutta la famiglia `--on-dark-*`**: pannello storico, schede scure, sezione
+  metodo e piede sono già scuri nel tema chiaro e restano identici. È anche il motivo per cui il
+  ramo `dark: true` dei grafici non ha bisogno di un secondo ramo.
+- **La fascia tricolore e il segno del marchio**: colori bandiera in tutti e due i temi.
+- L'inchiostro sopra `--on-dark-accent` (la pastiglia azzurro chiaro dei pannelli scuri): quel
+  fondo non cambia, quindi il testo sopra resta scuro in tutti e due i temi. È
+  `--on-dark-accent-ink`, e non `--primary-active`, che nel tema scuro diventa chiaro e sparisce.
+
+### L'interruttore
+
+Un bottone tondo di 44 px accanto alla scelta della lingua: la luna sulla pagina chiara, il sole su
+quella scura. Il segno dice **dove si va**, non dove si è: un bottone è un verbo.
+
+Gli stati che si premono sono **due**, non tre. Non c'è un bottone «Automatico» perché il valore di
+partenza è già automatico: chi apre il sito con il telefono al buio trova la pagina scura senza aver
+scelto niente, e la vede tornare chiara da sola se il telefono fa così. Il primo tocco è quello che
+trasforma «come dice il dispositivo» in una scelta, salvata in `localStorage` per quel browser. La
+memoria ha quindi tre valori possibili — `light`, `dark`, chiave assente — e l'interfaccia due:
+l'assenza non è un terzo bottone, è lo stato prima della prima scelta.
+
+Ogni pagina sceglie il tema con uno script in linea nel `<head>`, **prima** del foglio di stile: un
+file esterno arriverebbe dopo il CSS, e chi legge al buio vedrebbe un lampo bianco a ogni
+caricamento. Il `<meta name="theme-color">` ha due valori con `media`, ed è l'unico posto in cui una
+tinta è ricopiata invece che richiamata: l'HTML non legge le custom property.
+
+### Come si verifica
+
+- `node scripts/contrast.ts <light|dark> --nome --altro-nome` misura le coppie con la formula WCAG
+  2.1 leggendo i fogli di stile veri; con `--separazione` misura la distanza fra due tinte di serie
+  in visione normale e nelle tre visioni anomale (Viénot 1999 + CIE76).
+- `test/contrast.test.ts` verifica 52 coppie dichiarate nei due temi, che ogni variabile del blocco
+  scuro esista anche in `:root`, che le tinte di serie del tema scuro si separino almeno quanto
+  quelle del chiaro, e che lo script in linea sia in ogni pagina prima del foglio di stile.
+- La verifica finale è sul **rendering vero**, non sui token: 84 rese (13 pagine più la home
+  inglese × 390/820/1280 px × due temi), misurando colore e fondo effettivo di ogni testo a schermo.
+  Ha trovato sei coppie che i token non vedevano. Dopo le correzioni: **zero**.
+
