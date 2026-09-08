@@ -243,24 +243,25 @@ export function renderEchartsTimeLine(
   } = options;
   const library = echartsLibrary();
   if (!library || !container) return;
-  // Su fondi scuri (pannello storico, scheda interessi) la palette si inverte:
-  // linea lime, testi bianchi attenuati, punto selezionato bianco.
+  // Su fondi scuri (pannello storico, scheda interessi) la palette si inverte: la linea prende
+  // il gradino chiaro del primario, i testi sono bianchi attenuati, il punto selezionato e'
+  // bianco con un anello del fondo, che lo stacca dalla linea.
   const palette: TimeLinePalette = dark
     ? {
-        line: THEME.lime,
-        area: THEME.limeArea,
+        line: THEME.onDarkAccent,
+        area: THEME.onDarkAccentArea,
         axis: THEME.onDarkAxis,
         axisLine: THEME.onDarkAxisLine,
         grid: THEME.onDarkGrid,
-        selected: { color: THEME.white, borderColor: THEME.italyRed, borderWidth: 2 }
+        selected: { color: THEME.selectedInverse, borderColor: THEME.surfaceDark, borderWidth: 2 }
       }
     : {
-        line: THEME.green,
-        area: THEME.greenArea,
+        line: THEME.primary,
+        area: THEME.primaryArea,
         axis: THEME.axisText,
-        axisLine: THEME.hairline,
+        axisLine: THEME.axisLine,
         grid: THEME.grid,
-        selected: { color: THEME.italyRed, borderColor: THEME.white, borderWidth: 2 }
+        selected: { color: THEME.selected, borderColor: THEME.white, borderWidth: 2 }
       };
   const chart = chartFor(library, container);
   const years = points.map(item => item.year);
@@ -307,7 +308,7 @@ export function renderEchartsTimeLine(
     tooltip: {
       trigger: "axis",
       triggerOn: "mousemove|click",
-      axisPointer: { type: "line", lineStyle: { color: THEME.italyRed, width: 1 } },
+      axisPointer: { type: "line", lineStyle: { color: dark ? THEME.pointerInverse : THEME.pointer, width: 1 } },
       formatter: (params: readonly EChartsAxisTooltipParams[]): string => {
         // Se la libreria chiama il formatter senza nessun punto sotto il puntatore non
         // c'è niente da dire: il tooltip resta chiuso invece di fermare la pagina.
@@ -317,9 +318,13 @@ export function renderEchartsTimeLine(
         if (!point || !isFiniteValue(point.value)) return t`${head.axisValue}: dato non disponibile`;
         return `${head.axisValue}: ${formatValue(point.value)}${point.projected ? `<br>${t`previsione, non dato osservato`}` : ""}${point.flag ? `<br>${breakLabel}` : ""}`;
       },
-      backgroundColor: THEME.greenDark,
-      borderWidth: 0,
-      textStyle: { color: THEME.white, fontSize: 12 }
+      backgroundColor: THEME.card,
+      borderColor: THEME.axisLine,
+      borderWidth: 1,
+      borderRadius: 4,
+      padding: [8, 12],
+      extraCssText: `box-shadow: ${THEME.elevationMedium};`,
+      textStyle: { color: THEME.ink, fontSize: 12, fontFamily: THEME.fontSans }
     },
     xAxis: {
       type: "category",
@@ -345,7 +350,7 @@ export function renderEchartsTimeLine(
         data: points.map(item => ({
           value: isFiniteValue(item.value) ? item.value : null,
           symbolSize: item.year === selectedYear ? 11 : 6,
-          itemStyle: item.year === selectedYear ? palette.selected : { color: item.projected ? THEME.orange : palette.line }
+          itemStyle: item.year === selectedYear ? palette.selected : { color: item.projected ? THEME.forecast : palette.line }
         })),
         lineStyle: { color: palette.line, width: 2.5 },
         areaStyle: zeroBased ? { color: palette.area } : undefined,
@@ -353,7 +358,7 @@ export function renderEchartsTimeLine(
           ? {
               silent: true,
               symbol: "none",
-              lineStyle: { color: THEME.orange, type: "dashed", width: 1.5, opacity: 0.6 },
+              lineStyle: { color: THEME.forecast, type: "dashed", width: 1.5, opacity: 0.6 },
               data: breakLines
             }
           : undefined,
@@ -527,7 +532,7 @@ export function mountStageTimeLine(
 // Barra unica a tasselli in ECharts (imposte, blocchi di spesa, costi sanità): ogni
 // tassello è cliccabile con tooltip; la legenda sotto resta in HTML e continua a passare
 // dal click del factory (data-stage-key), così tutte le voci hanno un bersaglio comodo.
-const STACK_COLORS = [THEME.green, THEME.greenMid, THEME.blue] as const;
+const STACK_COLORS = [THEME.stack1, THEME.stack2, THEME.stack3] as const;
 
 // Una voce della barra a tasselli e delle barre orizzontali: short è il nome corto per il
 // grafico, label la spiegazione per esteso nel riquadro sotto.
@@ -579,9 +584,13 @@ export function mountStackedBar(
         if (!item) return "";
         return `${escapeLabel(item.short ?? item.label)}: ${formatCompactMoney(item.value)} · ${decimalFormatter.format((item.value / total) * 100)}%`;
       },
-      backgroundColor: THEME.greenDark,
-      borderWidth: 0,
-      textStyle: { color: THEME.white, fontSize: 12 }
+      backgroundColor: THEME.card,
+      borderColor: THEME.axisLine,
+      borderWidth: 1,
+      borderRadius: 4,
+      padding: [8, 12],
+      extraCssText: `box-shadow: ${THEME.elevationMedium};`,
+      textStyle: { color: THEME.ink, fontSize: 12, fontFamily: THEME.fontSans }
     },
     series: items.map((item, index) => {
       const share = item.value / total;
@@ -595,7 +604,7 @@ export function mountStackedBar(
         itemStyle: {
           // L'indice è già ridotto con il modulo su una tupla non vuota, quindi il colore c'è
           // sempre: il ?? serve solo perché il tipo dell'accesso a indice non lo sa.
-          color: STACK_COLORS[index % STACK_COLORS.length] ?? THEME.green,
+          color: STACK_COLORS[index % STACK_COLORS.length] ?? THEME.primary,
           borderColor: item.key === selectedKey ? THEME.white : THEME.onDarkBorder,
           borderWidth: item.key === selectedKey ? 3 : 1,
           borderRadius: items.length === 1 ? 18 : index === 0 ? [18, 0, 0, 18] : index === items.length - 1 ? [0, 18, 18, 0] : 0
@@ -704,7 +713,7 @@ export function mountCategoryBars(
           const inside = item.value / total > 0.72;
           return {
             value: item.value,
-            itemStyle: { color: item.key === selectedKey ? THEME.italyRed : THEME.green, borderRadius: 999 },
+            itemStyle: { color: item.key === selectedKey ? THEME.selected : THEME.primary, borderRadius: 999 },
             label: { position: inside ? "insideRight" : "right", color: inside ? THEME.white : THEME.ink, distance: inside ? 10 : 5 }
           };
         }),

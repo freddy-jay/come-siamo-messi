@@ -436,7 +436,7 @@ export function renderSankey(ctx: AppContext): void {
     [
       { id: "taxRevenue", label: t`Entrate tributarie`, value: values.taxRevenue, color: THEME.sankey.node.taxRevenue },
       { id: "otherRevenue", label: t`Altre entrate`, value: values.nonTaxRevenue + values.assetSaleRevenue, color: THEME.sankey.node.otherRevenue },
-      ...(financingGap ? [{ id: "financingGap" as const, label: t`Da finanziare`, value: financingGap, color: THEME.italyRed }] : [])
+      ...(financingGap ? [{ id: "financingGap" as const, label: t`Da finanziare`, value: financingGap, color: THEME.sankeyGap }] : [])
     ],
     selected,
     "source"
@@ -484,7 +484,7 @@ export function renderSankey(ctx: AppContext): void {
     });
     const itemStyleFor = (item: SankeyItem): EChartsItemStyle =>
       item.leafCode !== undefined && item.leafCode === state.accountLeaf
-        ? { color: item.color, borderColor: THEME.italyRed, borderWidth: 2 }
+        ? { color: item.color, borderColor: THEME.selected, borderWidth: 2 }
         : { color: item.color };
     const nodes: readonly SankeyNodeOption[] = [
       ...sourceItems.map((item, position) => ({
@@ -495,23 +495,23 @@ export function renderSankey(ctx: AppContext): void {
       })),
       {
         name: "centro",
-        itemStyle: { color: THEME.greenDark },
+        itemStyle: { color: THEME.surfaceDark },
         label: {
-          // Il nodo centrale è largo pochi pixel: la scritta sta in una scatola verde tutta sua,
+          // Il nodo centrale è largo pochi pixel: la scritta sta in una scatola scura tutta sua,
           // così resta leggibile anche sopra i flussi chiari.
           position: "inside",
           color: THEME.white,
           fontWeight: 800,
           fontSize: compact ? 11 : 15,
           lineHeight: compact ? 14 : 20,
-          backgroundColor: THEME.greenDark,
+          backgroundColor: THEME.surfaceDark,
           padding: compact ? [6, 8] : [10, 14],
           borderRadius: 12,
           // Il numero al centro è il massimo fra entrate previste e spese autorizzate, cioè
           // tutto quello che attraversa il conto: ripetere qui il nome del grafico lo faceva
           // sembrare un terzo totale, uguale alla tessera "Spese autorizzate" ma con altro nome.
           formatter: () => `${t`Quanto passa\ndal conto`}\n{value|${formatBillions(total)}}`,
-          rich: { value: { color: THEME.lime, fontSize: compact ? 9 : 12, fontWeight: 800 } }
+          rich: { value: { color: THEME.onDarkAccent, fontSize: compact ? 9 : 12, fontWeight: 800 } }
         },
         _meta: { id: "total", label: t`Conto dello Stato`, fullLabel: t`Conto dello Stato`, value: total }
       },
@@ -559,9 +559,13 @@ export function renderSankey(ctx: AppContext): void {
         tooltip: {
           trigger: "item",
           confine: true,
-          backgroundColor: THEME.greenDark,
-          borderWidth: 0,
-          textStyle: { color: THEME.white, fontSize: 12 },
+          backgroundColor: THEME.card,
+          borderColor: THEME.axisLine,
+          borderWidth: 1,
+          borderRadius: 4,
+          padding: [8, 12],
+          extraCssText: `box-shadow: ${THEME.elevationMedium};`,
+          textStyle: { color: THEME.ink, fontSize: 12, fontFamily: THEME.fontSans },
           formatter: (params: SankeyDataParams): string => {
             const meta = params.data?._meta;
             return meta ? `${escapeLabel(meta.fullLabel ?? meta.label)}: ${formatBillions(meta.value)}` : "";

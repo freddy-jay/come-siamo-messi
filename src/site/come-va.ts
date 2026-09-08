@@ -208,10 +208,10 @@ interface GeoTaxChange {
 const chartColors = (theme: Theme): ChartColors => ({
   eu: theme.aggregateGrey,
   axis: theme.axisText,
-  axisLine: theme.hairline,
+  axisLine: theme.axisLine,
   grid: theme.grid,
   ink: theme.ink,
-  dark: theme.greenDark,
+  dark: theme.surfaceDark,
   pointer: theme.pointer
 });
 const DAY = 864e5;

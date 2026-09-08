@@ -15,13 +15,13 @@ import { escapeHtml } from "./text.ts";
 import type { EChartsGrid, EChartsInstance, EChartsLabel, EChartsMarkLine, EChartsMarkPoint, EChartsSeries, EChartsTooltip } from "./echarts.ts";
 import type { InflationSnapshot, StateSpendingRegionsSnapshot, TerritorialAccountsSnapshot, TerritorialRegion, Translate } from "./types.ts";
 
-const GREEN = THEME.green,
-  RED = THEME.italyRed,
-  TEAL = THEME.teal,
+const GREEN = THEME.primary,
+  RED = THEME.negative,
+  TEAL = THEME.accent,
   INK = THEME.ink,
   AXIS = THEME.axisText,
   GRID = THEME.grid,
-  DARK = THEME.greenDark,
+  DARK = THEME.surfaceDark,
   SURFACE = THEME.card;
 
 // Gli insiemi chiusi della pagina: la domanda aperta, la vista della domanda 2, la misura
@@ -589,7 +589,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
             symbol: "none",
             z: 1,
             lineStyle: { opacity: 0 },
-            areaStyle: { color: THEME.greenFill, origin: 0 }
+            areaStyle: { color: THEME.primaryFill, origin: 0 }
           },
           {
             type: "line",
@@ -598,7 +598,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
             symbol: "none",
             z: 1,
             lineStyle: { opacity: 0 },
-            areaStyle: { color: THEME.redFill, origin: 0 }
+            areaStyle: { color: THEME.negativeFill, origin: 0 }
           }
         ];
     chart?.resize();
@@ -635,7 +635,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
               return index === last || (index % step === 0 && last - index >= step / 2);
             }
           },
-          axisLine: { lineStyle: { color: THEME.hairline } },
+          axisLine: { lineStyle: { color: THEME.axisLine } },
           axisTick: { show: false }
         },
         yAxis: {

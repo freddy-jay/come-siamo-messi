@@ -153,7 +153,14 @@ export interface EChartsTooltip {
   readonly confine?: boolean | undefined;
   readonly axisPointer?: { readonly type: string; readonly lineStyle: EChartsLineStyle } | undefined;
   readonly backgroundColor?: string | undefined;
+  // Il tooltip del sito e' uno solo e chiaro, quindi ha bisogno di un bordo, di un raggio e di
+  // un'ombra: su fondo scheda senza contorno si confonderebbe con la pagina. L'ombra passa da
+  // extraCssText perche' ECharts non ha un'opzione per il box-shadow del riquadro.
+  readonly borderColor?: string | undefined;
   readonly borderWidth?: number | undefined;
+  readonly borderRadius?: number | undefined;
+  readonly padding?: readonly number[] | undefined;
+  readonly extraCssText?: string | undefined;
   readonly textStyle?: EChartsTextStyle | undefined;
   readonly formatter?: ((params: never) => string) | undefined;
 }
