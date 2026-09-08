@@ -517,9 +517,9 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
             fontSize: 13,
             rich: {
               rn: { width: 32, align: "left", color: THEME.ink },
-              rb: { width: 32, align: "left", fontWeight: 800, color: THEME.ink },
+              rb: { width: 32, align: "left", fontWeight: 700, color: THEME.ink },
               n: { width: 84, align: "left", overflow: "truncate", color: THEME.ink },
-              b: { width: 84, align: "left", fontWeight: 800, overflow: "truncate", color: THEME.ink }
+              b: { width: 84, align: "left", fontWeight: 700, overflow: "truncate", color: THEME.ink }
             }
           },
           axisTick: { show: false },
@@ -550,7 +550,7 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
                     position: "start",
                     formatter: t`UE-27`,
                     color: THEME.ink,
-                    fontSize: 11,
+                    fontSize: 12,
                     backgroundColor: THEME.card,
                     padding: [1, 3],
                     borderRadius: 3

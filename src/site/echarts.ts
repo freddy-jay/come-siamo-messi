@@ -99,6 +99,9 @@ export interface EChartsLabelParams {
 export interface EChartsAxisLabel {
   readonly show?: boolean | undefined;
   readonly color?: string | undefined;
+  // Gli assi portano numeri, e nel design system i numeri hanno un carattere loro
+  // (--it-data-font, Roboto Mono): le cifre a larghezza fissa incolonnano anni e importi.
+  readonly fontFamily?: string | undefined;
   readonly fontSize?: number | undefined;
   readonly fontWeight?: number | undefined;
   readonly width?: number | undefined;

@@ -473,14 +473,14 @@ export function renderSankey(ctx: AppContext): void {
     chart.resize();
     const nodeLabel = (side: SankeySide): EChartsLabel => ({
       position: side === "source" ? "left" : "right",
-      fontSize: compact ? 10 : 12,
+      fontSize: compact ? 12 : 12,
       fontWeight: 700,
       color: THEME.ink,
       lineHeight: compact ? 13 : 16,
       width: compact ? 88 : 175,
       overflow: "truncate",
       formatter: (params: SankeyLabelParams): string => `${params.data._meta.label}\n{value|${formatBillions(params.data._meta.value)}}`,
-      rich: { value: { color: THEME.sankey.note, fontSize: compact ? 9 : 11, fontWeight: 600 } }
+      rich: { value: { color: THEME.sankey.note, fontSize: compact ? 12 : 12, fontWeight: 600 } }
     });
     const itemStyleFor = (item: SankeyItem): EChartsItemStyle =>
       item.leafCode !== undefined && item.leafCode === state.accountLeaf
@@ -501,8 +501,8 @@ export function renderSankey(ctx: AppContext): void {
           // così resta leggibile anche sopra i flussi chiari.
           position: "inside",
           color: THEME.white,
-          fontWeight: 800,
-          fontSize: compact ? 11 : 15,
+          fontWeight: 700,
+          fontSize: compact ? 12 : 15,
           lineHeight: compact ? 14 : 20,
           backgroundColor: THEME.surfaceDark,
           padding: compact ? [6, 8] : [10, 14],
@@ -511,7 +511,7 @@ export function renderSankey(ctx: AppContext): void {
           // tutto quello che attraversa il conto: ripetere qui il nome del grafico lo faceva
           // sembrare un terzo totale, uguale alla tessera "Spese autorizzate" ma con altro nome.
           formatter: () => `${t`Quanto passa\ndal conto`}\n{value|${formatBillions(total)}}`,
-          rich: { value: { color: THEME.onDarkAccent, fontSize: compact ? 9 : 12, fontWeight: 800 } }
+          rich: { value: { color: THEME.onDarkAccent, fontSize: compact ? 12 : 12, fontWeight: 700 } }
         },
         _meta: { id: "total", label: t`Conto dello Stato`, fullLabel: t`Conto dello Stato`, value: total }
       },
@@ -544,7 +544,7 @@ export function renderSankey(ctx: AppContext): void {
       ...(align === "left" ? { left: 4 } : align === "right" ? { right: 4 } : { left: "center" }),
       // Il grigio più chiaro di prima, a 8-10px, dava 3,3:1 sul fondo carta: sono i testi che
       // spiegano la grammatica del disegno, quindi passano al grigio verde dei testi secondari.
-      style: { text, fill: THEME.muted, fontSize: compact ? 10 : 11, fontWeight: 800 },
+      style: { text, fill: THEME.muted, fontSize: compact ? 12 : 12, fontWeight: 700 },
       silent: true
     });
     chart.setOption(

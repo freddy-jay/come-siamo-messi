@@ -21,7 +21,6 @@ const GREEN = THEME.primary,
   INK = THEME.ink,
   AXIS = THEME.axisText,
   GRID = THEME.grid,
-  DARK = THEME.surfaceDark,
   SURFACE = THEME.card;
 
 // Gli insiemi chiusi della pagina: la domanda aperta, la vista della domanda 2, la misura
@@ -317,7 +316,16 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
   };
 
   const baseGrid = (tall: boolean): EChartsGrid => ({ left: compact() ? 122 : 176, right: compact() ? 50 : 62, top: tall ? 8 : 30, bottom: 30 });
-  const tooltipStyle: EChartsTooltip = { backgroundColor: DARK, borderWidth: 0, textStyle: { color: THEME.white, fontSize: 12 }, confine: true };
+  const tooltipStyle: EChartsTooltip = {
+    backgroundColor: SURFACE,
+    borderColor: THEME.axisLine,
+    borderWidth: 1,
+    borderRadius: 4,
+    padding: [8, 12],
+    extraCssText: `box-shadow: ${THEME.elevationMedium};`,
+    textStyle: { color: INK, fontSize: 12, fontFamily: THEME.fontSans },
+    confine: true
+  };
 
   // L'attacco della pagina è un fatto, non una definizione: appena i dati arrivano
   // sostituiamo il testo di riserva con la risposta per l'anno scelto, come su Europa.
@@ -373,7 +381,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
         xAxis: {
           type: "value",
           splitNumber: compact() ? 3 : 6,
-          axisLabel: { color: AXIS, fontSize: 11, hideOverlap: true, formatter: (value: number) => number(value, 0, true) },
+          axisLabel: { color: AXIS, fontFamily: THEME.fontMono, fontSize: 12, hideOverlap: true, formatter: (value: number) => number(value, 0, true) },
           splitLine: { lineStyle: { color: GRID } },
           axisLine: { show: false },
           axisTick: { show: false }
@@ -385,7 +393,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
             triggerEvent: true,
             axisTick: { show: false },
             axisLine: { show: false },
-            axisLabel: { color: INK, fontSize: compact() ? 11 : 12.5, fontWeight: 600, width: compact() ? 116 : 168, overflow: "truncate" }
+            axisLabel: { color: INK, fontSize: compact() ? 12 : 12.5, fontWeight: 600, width: compact() ? 116 : 168, overflow: "truncate" }
           },
           // Colonna dei valori a destra invece dell'etichetta appesa alla punta: su una
           // barra negativa "destra" è l'estremo dello zero, quindi tutti i numeri negativi
@@ -398,7 +406,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
             axisLine: { show: false },
             axisLabel: {
               color: INK,
-              fontSize: compact() ? 10.5 : 12,
+              fontSize: compact() ? 12 : 12,
               fontWeight: 700,
               formatter: (_value: string, index: number) => number(seriesValue(values, index), 1, true)
             }
@@ -493,7 +501,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
       position: index === last ? "right" : index > 0 && seriesValue(data, index - 1) > seriesValue(data, index) ? "bottom" : "top",
       distance: 8,
       color: INK,
-      fontWeight: 800,
+      fontWeight: 700,
       fontSize: 12,
       formatter,
       // Alone del colore della scheda: senza, la linea passa dentro le cifre e del "+"
@@ -610,7 +618,15 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
         // etichette di fine linea e la vista residuo appena 16, e il numero usciva dal bordo.
         grid: { left: compact() ? 46 : 58, right: compact() ? 48 : 74, top: 30, bottom: 30 },
         legend: flows
-          ? { top: 0, right: 0, icon: "roundRect", itemWidth: 14, itemHeight: 6, textStyle: { color: INK, fontWeight: 600 }, data: [t`Entrate`, t`Spese`] }
+          ? {
+              top: 0,
+              right: 0,
+              icon: "roundRect",
+              itemWidth: 14,
+              itemHeight: 6,
+              textStyle: { color: INK, fontWeight: 600, fontFamily: THEME.fontSans },
+              data: [t`Entrate`, t`Spese`]
+            }
           : undefined,
         tooltip: {
           ...tooltipStyle,
@@ -629,7 +645,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
           boundaryGap: false,
           axisLabel: {
             color: AXIS,
-            fontSize: 11,
+            fontSize: 12,
             interval: (index: number) => {
               const step = compact() ? 6 : 3;
               return index === last || (index % step === 0 && last - index >= step / 2);
@@ -644,8 +660,8 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
           name: t`mld €`,
           nameLocation: "end",
           nameGap: 8,
-          nameTextStyle: { color: AXIS, fontSize: 10, align: "left" },
-          axisLabel: { color: AXIS, fontSize: 11, formatter: (value: number) => number(value, 0) },
+          nameTextStyle: { color: AXIS, fontSize: 12, align: "left" },
+          axisLabel: { color: AXIS, fontFamily: THEME.fontMono, fontSize: 12, formatter: (value: number) => number(value, 0) },
           splitLine: { lineStyle: { color: GRID } },
           axisLine: { show: false }
         },
@@ -765,7 +781,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
           splitNumber: compact() ? 3 : 5,
           axisLabel: {
             color: AXIS,
-            fontSize: 11,
+            fontSize: 12,
             hideOverlap: true,
             formatter: (value: number) => (measure === "perCapita" ? grouped(value, 0) : format(value))
           },
@@ -779,7 +795,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
             data: ascending.map(row => shortName(row.name)),
             axisTick: { show: false },
             axisLine: { show: false },
-            axisLabel: { color: INK, fontSize: compact() ? 11 : 12.5, fontWeight: 600, width: compact() ? 116 : 168, overflow: "truncate" }
+            axisLabel: { color: INK, fontSize: compact() ? 12 : 12.5, fontWeight: 600, width: compact() ? 116 : 168, overflow: "truncate" }
           },
           // Come nella domanda 1: i valori in colonna, così la linea Italia non attraversa
           // più le cifre delle regioni vicine alla media, che sono quelle che contano.
@@ -791,7 +807,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
             axisLine: { show: false },
             axisLabel: {
               color: INK,
-              fontSize: compact() ? 10.5 : 12,
+              fontSize: compact() ? 12 : 12,
               fontWeight: 700,
               formatter: (_value: string, index: number) => format(must(ascending[index], `riga ${index} della classifica`).value)
             }
@@ -819,8 +835,8 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
                     label: {
                       position: "end",
                       color: INK,
-                      fontWeight: 800,
-                      fontSize: 11,
+                      fontWeight: 700,
+                      fontSize: 12,
                       textBorderColor: SURFACE,
                       textBorderWidth: 3,
                       formatter: `${t`Italia`} ${format(italyValue)}`

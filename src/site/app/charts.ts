@@ -297,7 +297,7 @@ export function renderEchartsTimeLine(
     return ranges.length
       ? {
           silent: true,
-          label: { show: true, position: "insideTop", color: dark ? THEME.onDarkLabel : THEME.forecastLabel, fontSize: 11, fontWeight: 700 },
+          label: { show: true, position: "insideTop", color: dark ? THEME.onDarkLabel : THEME.forecastLabel, fontSize: 12, fontWeight: 700 },
           data: ranges
         }
       : undefined;
@@ -332,7 +332,7 @@ export function renderEchartsTimeLine(
       boundaryGap: false,
       axisLine: { lineStyle: { color: palette.axisLine } },
       axisTick: { show: false },
-      axisLabel: { color: palette.axis, fontSize: 11 }
+      axisLabel: { color: palette.axis, fontFamily: THEME.fontMono, fontSize: 12 }
     },
     yAxis: {
       type: "value",
@@ -340,7 +340,7 @@ export function renderEchartsTimeLine(
       // per gli importi di bilancio invece lo zero resta il riferimento.
       min: zeroBased ? 0 : undefined,
       scale: !zeroBased,
-      axisLabel: { color: palette.axis, fontSize: 11, formatter: (value: number): string => shortFormat(value) },
+      axisLabel: { color: palette.axis, fontFamily: THEME.fontMono, fontSize: 12, formatter: (value: number): string => shortFormat(value) },
       splitLine: { lineStyle: { color: palette.grid } }
     },
     series: [
@@ -612,7 +612,7 @@ export function mountStackedBar(
         label: {
           show: !narrow && share >= 0.16,
           color: index % STACK_COLORS.length === 2 ? THEME.ink : THEME.white,
-          fontSize: 11,
+          fontSize: 12,
           fontWeight: 700,
           overflow: "truncate",
           width: 150,
@@ -694,7 +694,7 @@ export function mountCategoryBars(
       data: items.map(item => item.short ?? item.label),
       axisLine: { show: false },
       axisTick: { show: false },
-      axisLabel: { color: THEME.ink, fontWeight: 700, fontSize: 12 }
+      axisLabel: { color: THEME.ink, fontFamily: THEME.fontSans, fontWeight: 700, fontSize: 12 }
     },
     tooltip: { show: false },
     series: [
@@ -720,7 +720,7 @@ export function mountCategoryBars(
         label: {
           show: true,
           fontWeight: 700,
-          fontSize: 11,
+          fontSize: 12,
           formatter: (params: EChartsLabelParams): string => {
             // Barra senza voce corrispondente: resta senza etichetta, meglio muta che finta.
             const item = items[params.dataIndex];

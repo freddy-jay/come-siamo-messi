@@ -97,6 +97,7 @@ interface ChartColors {
   readonly axisLine: string;
   readonly grid: string;
   readonly ink: string;
+  readonly card: string;
   readonly dark: string;
   readonly pointer: string;
 }
@@ -211,6 +212,7 @@ const chartColors = (theme: Theme): ChartColors => ({
   axisLine: theme.axisLine,
   grid: theme.grid,
   ink: theme.ink,
+  card: theme.card,
   dark: theme.surfaceDark,
   pointer: theme.pointer
 });
@@ -363,7 +365,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
     label: {
       show: false,
       position: "insideTop",
-      fontSize: 11,
+      fontSize: 12,
       fontFamily: "Arial, Helvetica, sans-serif",
       distance: 6,
       overflow: "none",
@@ -446,18 +448,34 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       ...(splitNumber ? { splitNumber } : {}),
       axisLine: { lineStyle: { color: C.axisLine } },
       axisTick: { show: false },
-      axisLabel: { color: C.axis, fontSize: 11, formatter: (value: number): string => String(new Date(value).getUTCFullYear()), hideOverlap: true },
+      axisLabel: {
+        color: C.axis,
+        fontFamily: theme.fontMono,
+        fontSize: 12,
+        formatter: (value: number): string => String(new Date(value).getUTCFullYear()),
+        hideOverlap: true
+      },
       splitLine: { show: false }
     },
-    yAxis: { type: "value", scale: true, boundaryGap: ["4%", topGap], axisLabel: { color: C.axis, fontSize: 11 }, splitLine: { lineStyle: { color: C.grid } } }
+    yAxis: {
+      type: "value",
+      scale: true,
+      boundaryGap: ["4%", topGap],
+      axisLabel: { color: C.axis, fontFamily: theme.fontMono, fontSize: 12 },
+      splitLine: { lineStyle: { color: C.grid } }
+    }
   });
   const tooltipBase = {
     trigger: "axis",
     triggerOn: "mousemove|click",
     axisPointer: { type: "line", lineStyle: { color: C.pointer, width: 1 } },
-    backgroundColor: C.dark,
-    borderWidth: 0,
-    textStyle: { color: theme.white, fontSize: 12 },
+    backgroundColor: C.card,
+    borderColor: C.axisLine,
+    borderWidth: 1,
+    borderRadius: 4,
+    padding: [8, 12],
+    extraCssText: `box-shadow: ${theme.elevationMedium};`,
+    textStyle: { color: C.ink, fontSize: 12, fontFamily: theme.fontSans },
     confine: true
   };
   // Con più pannelli il pixel toccato va convertito con l'asse del pannello che lo contiene:
@@ -912,7 +930,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
                       {
                         yAxis: baseline.value,
                         lineStyle: { color: theme.baseline },
-                        label: { show: wide, position: "insideEndTop", distance: 4, formatter: baseline.label, color: C.eu, fontSize: 11, fontWeight: 700 }
+                        label: { show: wide, position: "insideEndTop", distance: 4, formatter: baseline.label, color: C.eu, fontSize: 12, fontWeight: 700 }
                       }
                     ]
                   }
