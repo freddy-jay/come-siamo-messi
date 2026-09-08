@@ -1542,7 +1542,12 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
 .income-table { border-collapse: separate; border-spacing: 4px; width: 100%; table-layout: fixed; font-variant-numeric: tabular-nums; }
 .income-table caption { text-align: left; margin-bottom: 12px; color: var(--muted); font-size: 14px; }
 .income-table th, .income-table td { padding: 12px 8px; text-align: center; font-size: 16px; border-radius: var(--radius); }
-.income-table thead th { vertical-align: bottom; background: var(--paper); position: sticky; top: 70px; z-index: 2; }
+/* L'intestazione sta dentro .income-table-scroll, che ha overflow-x: auto e quindi e' un
+   contenitore di scorrimento suo: sticky si misura da li', non dalla finestra. Con top: 70px le
+   celle si piazzavano 70px sotto il bordo del contenitore e lasciavano una fascia bianca alta 66px
+   sopra la tabella, a ogni caricamento. I 70px erano pensati per passare sotto un'intestazione di
+   sito fissa, che non c'e': .site-header e' statica. */
+.income-table thead th { vertical-align: bottom; background: var(--paper); position: sticky; top: 0; z-index: 2; }
 /* L'anello di fuoco con offset 4 px sbordava sulle celle vicine (border-spacing 2 px). */
 .income-table button:focus-visible { outline-offset: 1px; }
 .income-table th:first-child { width: 160px; text-align: left; }
