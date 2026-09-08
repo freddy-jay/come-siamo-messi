@@ -675,7 +675,7 @@ a:active { color: var(--primary-active); }
 .driver-track i { position: absolute; top: 0; bottom: 0; max-width: 49.5%; background: var(--primary); }
 .driver-track i.positive { left: 50%; border-radius: 0 var(--radius) var(--radius) 0; }
 .driver-track i.negative { right: 50%; border-radius: var(--radius-pill) 0 0 var(--radius-pill); background: var(--negative); }
-.analysis-boundary { margin: 0; padding: 16px 32px 20px; color: var(--ink-secondary); font-size: 14px; border-top: 1px solid var(--line); }
+.analysis-boundary { margin: 0; padding: 20px 32px; color: var(--ink-secondary); font-size: 14px; border-top: 1px solid var(--line); }
 .analysis-pair { margin-top: 12px; display: grid; grid-template-columns: 1fr; gap: 16px; }
 /* Le schede occupano tutta la larghezza disponibile: su desktop niente "scatolina"
    centrata, il grafico cresce insieme allo schermo. */
@@ -749,7 +749,7 @@ a:active { color: var(--primary-active); }
 .analysis-card-dark .analysis-boundary { color: var(--on-dark-soft); border-color: var(--on-dark-divider); background: var(--on-dark-fill); }
 /* Ricchezza: la card "Dove ti collochi?": input a sinistra, risposta a destra.
    Riusa i campi dello scontrino fiscale, scuriti per stare nella card scura. */
-.wealth-locator { margin-top: 24px; display: grid; grid-template-columns: .38fr .62fr; gap: 20px 32px; align-items: start; }
+.wealth-locator { margin-top: 24px; margin-bottom: 24px; display: grid; grid-template-columns: .38fr .62fr; gap: 20px 32px; align-items: center; }
 /* I campi arrivano dallo scontrino fiscale, che li posiziona con grid-area "input":
    qui quell'area non esiste e va azzerata, o il form finisce in una colonna implicita. */
 .wealth-locator .tax-inputs { grid-area: auto; grid-column: 1; }
@@ -788,11 +788,11 @@ a:active { color: var(--primary-active); }
 .playground-head { padding: 32px 32px 24px; display: flex; align-items: end; justify-content: space-between; gap: 32px; border-bottom: 1px solid var(--line); }
 .playground-head h3 { max-width: 720px; margin: 0; font-family: var(--font-display); font-size: clamp(32px, 3.5vw, 56px); letter-spacing: var(--tracking-narrow); line-height: 1; }
 .playground-head > div:first-child > p:last-child { max-width: 700px; margin: 12px 0 0; color: var(--muted); font-size: 14px; }
-.playground-controls { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.playground-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); align-items: stretch; gap: 8px; }
 /* In home la scheda non ha titolo proprio (sta nell'intestazione della sezione): senza
    questa regola la testata resterebbe una fascia bianca vuota sopra ai controlli. */
 #home-anomalies-playground .playground-head { padding: 20px 32px; justify-content: flex-end; }
-.playground-controls label { min-width: 150px; max-width: 290px; min-height: 44px; padding: 8px 12px 8px; display: flex; flex-direction: column; justify-content: center; border: 1px solid var(--line); border-radius: var(--radius); background: white; }
+.playground-controls label { min-width: 0; min-height: 44px; padding: 8px 12px 8px; display: flex; flex-direction: column; justify-content: center; border: 1px solid var(--line); border-radius: var(--radius); background: white; }
 .playground-controls span { color: var(--muted); font-size: 12px; font-weight: 700; }
 .playground-controls select, .playground-controls input { width: 100%; min-width: 0; border: 0; outline: 0; color: var(--ink); background: transparent; font-size: 14px; font-weight: 700; cursor: pointer; }
 .playground-controls input[type="range"] { width: 155px; accent-color: var(--primary); }
@@ -1456,7 +1456,12 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
 [data-coverage]:empty, [data-missing]:empty, [data-flags]:empty, [data-history-empty]:empty { display: none; }
 [data-ranking-subject]:empty, [data-history-subject]:empty, [data-history-flags]:empty, [data-ranking-table-note]:empty, [data-history-table-note]:empty { display: none; }
 @media (min-width: 992px) {
-  .europe-visuals { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+  /* I due pannelli stanno sulla stessa riga: si allungano insieme, cosi' i bordi inferiori
+     si allineano. Prima erano align-items: start e ognuno prendeva l'altezza del suo contenuto.
+     Il pannello storico e' un <details>: quando lo si chiude torna alto quanto la sua riga, o
+     resterebbe una scatola alta e vuota. */
+  .europe-visuals { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: stretch; }
+  .europe-visuals .europe-history-panel:not([open]) { align-self: start; }
   .europe-history-panel { margin-top: 0; }
   .europe-answer { grid-template-columns: 1fr 2fr; }
 }

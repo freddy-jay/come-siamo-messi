@@ -218,7 +218,7 @@ function renderRevenueCollectionScene(ctx: AppContext, analyses: AnalysesSnapsho
   const collectionShare = data.assessed ? (data.collected / data.assessed) * 100 : null;
   const assessedGap = data.assessed - data.definitive;
   return {
-    title: t`Lo Stato incassa ciò che accerta di dover incassare?`,
+    title: t`Lo Stato ha incassato quanto aveva previsto?`,
     lead: t`Accertato, riscosso, versato: quanto resta sulla carta a ogni passaggio.`,
     controls: budgetControls({ rows, year: row.year, categories, isSpesa: false, selection }),
     stage: flowMarkup([

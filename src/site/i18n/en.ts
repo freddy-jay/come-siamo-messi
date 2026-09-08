@@ -454,7 +454,7 @@ export const EN: Readonly<Record<string, string>> = {
     "Spending less than forecast doesn’t automatically mean savings: it can point to efficiency, delay, or the plan simply not being carried out.",
   " “Tutte le spese finali” lascia fuori il rimborso dei prestiti in scadenza, che trovi come voce a sé: sono le stesse spese finali del resto del sito.":
     " “All final spending” leaves out the repayment of maturing loans, which you find as an item of its own: it is the same final spending as in the rest of the site.",
-  "Lo Stato incassa ciò che accerta di dover incassare?": "Does the State collect what it assesses it is owed?",
+  "Lo Stato ha incassato quanto aveva previsto?": "Did the State collect what it had forecast?",
   "Accertato, riscosso, versato: quanto resta sulla carta a ogni passaggio.": "Assessed, collected, transferred: how much stays on paper at every step.",
   "quanto il bilancio prevedeva a fine anno": "what the budget expected by year end",
   "arrivato in Tesoreria": "arrived at the Treasury",
