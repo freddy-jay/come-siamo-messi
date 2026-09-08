@@ -514,8 +514,8 @@ a:active { color: var(--primary-active); }
   align-items: center;
 }
 .hero-copy { width: min(1050px, 100%); }
-.eyebrow { margin: 0 0 20px; color: var(--primary); font-size: 14px; font-weight: 700; }
-.eyebrow span { display: inline-block; width: 22px; height: 2px; margin: 0 8px 4px 0; background: currentColor; }
+.eyebrow { margin: 0 0 20px; color: var(--muted); font-size: 14px; font-weight: 700; }
+.eyebrow span { display: inline-block; width: 22px; height: 2px; margin: 0 8px 4px 0; background: var(--primary); }
 .hero h1, .section-heading h2, .method-grid h2 { margin: 0; font-family: var(--font-display); font-weight: 700; letter-spacing: var(--tracking-tight); line-height: .98; }
 .hero h1 { max-width: 960px; font-size: clamp(48px, 7vw, 56px); }
 .hero h1 em { color: var(--primary); font-style: normal; }
@@ -618,7 +618,7 @@ a:active { color: var(--primary-active); }
 .history-comparison span { color: var(--on-dark-muted); font-size: 12px; font-weight: 700; }
 .history-comparison b { color: white; font-size: 14px; }
 .history-comparison small { color: var(--on-dark-muted); font-size: 12px; }
-.account-source-note { margin-top: 20px; padding: 20px 4px 0; display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: start; color: var(--muted); font-size: 14px; }
+.account-source-note { margin-top: 20px; padding: 20px 4px 0; display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: start; color: var(--ink-secondary); font-size: 14px; }
 .account-source-note p { max-width: 770px; margin: 0; }
 .account-source-note a { display: block; color: var(--primary); font-weight: 700; text-align: right; }
 
@@ -645,7 +645,7 @@ a:active { color: var(--primary-active); }
 .analysis-toolbar .value-switch { border: 1px solid var(--line); }
 /* L'interruttore cambia tutti i numeri della pagina: chi arriva da un link condiviso
    non è passato dalla home, dove finora stava l'unica spiegazione. */
-.value-switch-note { max-width: 960px; margin: -12px 0 24px; color: var(--muted); font-size: 14px; line-height: 1.55; }
+.value-switch-note { max-width: 960px; margin: -12px 0 24px; color: var(--ink-secondary); font-size: 14px; line-height: 1.55; }
 .next-chapter { margin: 32px 0 0; padding-top: 24px; border-top: 1px solid var(--line); }
 .next-chapter a { color: var(--primary); font-family: var(--font-display); font-size: clamp(16px, 2vw, 20px); font-weight: 700; letter-spacing: var(--tracking-short); text-decoration: none; }
 .next-chapter a:hover { text-decoration: underline; }
@@ -675,7 +675,7 @@ a:active { color: var(--primary-active); }
 .driver-track i { position: absolute; top: 0; bottom: 0; max-width: 49.5%; background: var(--primary); }
 .driver-track i.positive { left: 50%; border-radius: 0 var(--radius) var(--radius) 0; }
 .driver-track i.negative { right: 50%; border-radius: var(--radius-pill) 0 0 var(--radius-pill); background: var(--negative); }
-.analysis-boundary { margin: 0; padding: 16px 32px 20px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); }
+.analysis-boundary { margin: 0; padding: 16px 32px 20px; color: var(--ink-secondary); font-size: 14px; border-top: 1px solid var(--line); }
 .analysis-pair { margin-top: 12px; display: grid; grid-template-columns: 1fr; gap: 16px; }
 /* Le schede occupano tutta la larghezza disponibile: su desktop niente "scatolina"
    centrata, il grafico cresce insieme allo schermo. */
@@ -770,7 +770,7 @@ a:active { color: var(--primary-active); }
   .wealth-locator { grid-template-columns: 1fr; }
   .wealth-locator .tax-inputs, .wealth-locator .wealth-placement { grid-column: 1; }
 }
-.analysis-provenance { margin: 16px 4px 0; color: var(--muted); font-size: 14px; }
+.analysis-provenance { margin: 16px 4px 0; color: var(--ink-secondary); font-size: 14px; }
 .analysis-provenance a { color: var(--primary); font-weight: 700; }
 @keyframes nudge { 0%, 100% { transform: translateX(-2px); } 50% { transform: translateX(3px); } }
 @keyframes stage-in { from { opacity: 0; transform: translateY(8px) scale(.99); } to { opacity: 1; transform: none; } }
@@ -808,7 +808,7 @@ a:active { color: var(--primary-active); }
 /* La colonna della fonte si adatta al contenuto ma non oltre 340px: con "auto" una
    fonte lunga si prendeva tutta la larghezza e schiacciava il testo di confine
    in una colonnina illeggibile sui tablet. */
-.playground-foot { padding: 16px 32px 20px; display: grid; grid-template-columns: 1fr fit-content(340px); gap: 32px; color: var(--muted); background: var(--paper); font-size: 14px; }
+.playground-foot { padding: 16px 32px 20px; display: grid; grid-template-columns: 1fr fit-content(340px); gap: 32px; color: var(--ink-secondary); background: var(--paper); font-size: 14px; }
 .playground-foot p { margin: 0; }
 .playground-foot a { color: var(--primary); font-weight: 700; }
 
@@ -1251,7 +1251,7 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
   .home-mobile-links { display: grid; gap: 8px; }
   .home-mobile-links a { min-height: 48px; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); font-size: 16px; font-weight: 700; text-decoration: none; }
   .home-mobile-links a:first-child { background: var(--primary); color: white; border-color: var(--primary); }
-  .home-scroll-cue { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; margin-top: 8px; color: var(--primary); font-size: 14px; font-weight: 700; text-decoration: none; }
+  .home-scroll-cue { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; margin-top: 8px; color: var(--muted); font-size: 14px; font-weight: 700; text-decoration: none; }
   .home-mobile-explore a:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
   .hero-intro { font-size: 16px; }
   .hero-copy, .hero-intro { width: 100%; max-width: calc(100vw - 32px); overflow-wrap: break-word; }
@@ -1771,7 +1771,7 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
 .come-va-chart.tall { height: clamp(470px, 52vw, 540px); }
 .come-va-legend { margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 8px 16px; color: var(--muted); font-size: 14px; }
 .come-va-legend i { display: inline-block; width: 16px; height: 0; margin-right: 8px; border-top: 3px solid currentColor; border-radius: var(--radius); vertical-align: middle; }
-.come-va-note { margin: 8px 0 12px; color: var(--muted); font-size: 14px; }
+.come-va-note { margin: 8px 0 12px; color: var(--ink-secondary); font-size: 14px; }
 .come-va-note:empty { display: none; }
 .come-va-card .europe-history-details { margin: 8px 0 16px; }
 .come-va-card .europe-method { margin: 0 -32px; padding: 16px 32px; }
@@ -1843,7 +1843,7 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
 
 /* La fonte accanto al grafico della scheda, come nelle quattro domande: sul telefono il
    piè di pagina è a diverse schermate di distanza, quindi lì la fonte non è raggiungibile. */
-.analysis-card-source { margin: 16px 0 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
+.analysis-card-source { margin: 16px 0 0; color: var(--ink-secondary); font-size: 14px; line-height: 1.45; }
 .analysis-card-source a { color: var(--primary); font-weight: 700; }
 
 /* Il pannello viene portato in vista dopo ogni domanda scelta, ma l'intestazione appiccicosa
