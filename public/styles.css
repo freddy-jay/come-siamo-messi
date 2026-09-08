@@ -505,7 +505,7 @@ a:active { color: var(--primary-active); }
 .eyebrow { margin: 0 0 20px; color: var(--primary); font-size: 14px; font-weight: 700; }
 .eyebrow span { display: inline-block; width: 22px; height: 2px; margin: 0 8px 4px 0; background: currentColor; }
 .hero h1, .section-heading h2, .method-grid h2 { margin: 0; font-family: var(--font-display); font-weight: 700; letter-spacing: var(--tracking-tight); line-height: .98; }
-.hero h1 { max-width: 930px; font-size: clamp(48px, 7vw, 56px); }
+.hero h1 { max-width: 960px; font-size: clamp(48px, 7vw, 56px); }
 .hero h1 em { color: var(--primary); font-style: normal; }
 .hero-intro { max-width: 760px; margin: 24px 0; color: var(--muted); font-size: 18px; line-height: 1.65; }
 .home-mobile-explore { display: none; }
@@ -542,13 +542,13 @@ a:active { color: var(--primary-active); }
 .history-copy label span { color: var(--muted); font-size: 12px; font-weight: 700; }
 .history-copy select { border: 0; outline: 0; color: var(--ink); background: transparent; font-weight: 700; cursor: pointer; }
 .sankey-shell { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); box-shadow: var(--elevation-high); }
-.sankey-toolbar { min-height: 52px; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px; font-weight: 700; }
+.sankey-toolbar { min-height: 64px; padding: 8px 24px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px; font-weight: 700; }
 .sankey-toolbar > div { display: flex; align-items: center; gap: 8px; color: var(--ink); }
 .sankey-toolbar .sankey-toolbar-actions { gap: 16px; color: var(--muted); }
-.sankey-year { min-height: 44px; padding: 4px 8px; display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: white; }
+.sankey-year { min-height: 52px; padding: 4px 12px; display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: white; }
 .sankey-year span { color: var(--muted); font-size: 14px; }
 .sankey-year select { border: 0; outline: 0; color: var(--ink); background: transparent; font-size: 12px; font-weight: 700; cursor: pointer; }
-.sankey-toolbar-actions button { padding: 4px 8px; border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--primary); background: white; font-size: 12px; font-weight: 700; cursor: pointer; }
+.sankey-toolbar-actions button { min-height: 44px; padding: 4px 12px; border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--primary); background: white; font-size: 12px; font-weight: 700; cursor: pointer; }
 .sankey-toolbar-actions .value-switch { border-color: var(--line); }
 .sankey-toolbar-actions .value-switch button { font-size: 12px; }
 .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--on-dark-accent); box-shadow: var(--halo-live); }
@@ -615,7 +615,7 @@ a:active { color: var(--primary-active); }
 .topic-card { min-height: 210px; padding: 24px; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); text-decoration: none; transition: transform .2s, box-shadow .2s; }
 .topic-card:hover { transform: translateY(-3px); box-shadow: var(--elevation-medium); }
 .topic-card.topic-featured { grid-column: span 2; color: white; background: var(--primary); border-color: var(--primary); }
-@media (min-width: 1051px) {
+@media (min-width: 1200px) {
   .topic-grid > .topic-card:last-child:not(.topic-featured) { grid-column: 2; }
 }
 .topic-card small { margin: 0 0 16px; color: var(--primary); font-size: 12px; font-weight: 700; }
@@ -633,7 +633,7 @@ a:active { color: var(--primary-active); }
 .analysis-toolbar .value-switch { border: 1px solid var(--line); }
 /* L'interruttore cambia tutti i numeri della pagina: chi arriva da un link condiviso
    non è passato dalla home, dove finora stava l'unica spiegazione. */
-.value-switch-note { max-width: 900px; margin: -12px 0 24px; color: var(--muted); font-size: 14px; line-height: 1.55; }
+.value-switch-note { max-width: 960px; margin: -12px 0 24px; color: var(--muted); font-size: 14px; line-height: 1.55; }
 .next-chapter { margin: 32px 0 0; padding-top: 24px; border-top: 1px solid var(--line); }
 .next-chapter a { color: var(--primary); font-family: var(--font-display); font-size: clamp(16px, 2vw, 20px); font-weight: 700; letter-spacing: var(--tracking-short); text-decoration: none; }
 .next-chapter a:hover { text-decoration: underline; }
@@ -754,7 +754,7 @@ a:active { color: var(--primary-active); }
 .wealth-placement-group b { color: var(--on-dark-accent); font-size: 14px; letter-spacing: .02em; }
 .wealth-placement-group p { margin: 8px 0 0; color: var(--on-dark); font-size: 14px; line-height: 1.55; }
 .wealth-placement-empty { margin: 0; color: var(--on-dark-soft); font-size: 16px; }
-@media (max-width: 760px) {
+@media (max-width: 767px) {
   .wealth-locator { grid-template-columns: 1fr; }
   .wealth-locator .tax-inputs, .wealth-locator .wealth-placement { grid-column: 1; }
 }
@@ -973,7 +973,7 @@ i.mix-financial { background: var(--stack-3); }
 .tax-facts-grid span { display: block; color: var(--primary); font-size: 12px; font-weight: 700; }
 .tax-facts-grid h4 { margin: 8px 0 8px; font-family: var(--font-display); font-size: clamp(18px, 1.8vw, 24px); letter-spacing: var(--tracking-short); line-height: 1.2; }
 .tax-facts-grid p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
-.tax-boundary { max-width: 980px; margin: 24px 0 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+.tax-boundary { max-width: 960px; margin: 24px 0 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
 .tax-boundary b { color: var(--ink); }
 .tax-boundary p { margin: 0 0 12px; }
 /* Fonte in fondo alla pagina, nella stessa forma di .income-sources in Redditi: prima
@@ -1172,7 +1172,7 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
 .api-link { margin-top: 24px; display: inline-block; color: var(--primary); font-size: 14px; font-weight: 700; }
 .toast { position: fixed; z-index: 50; right: 20px; bottom: 20px; padding: 16px 20px; border-radius: var(--radius); color: white; background: var(--error-ink); box-shadow: var(--elevation-medium); }
 
-@media (max-width: 1050px) {
+@media (max-width: 1199px) {
   .hero h1 { font-size: clamp(48px, 7vw, 56px); }
   /* Sul tablet la colonna di destra dell'intestazione scendeva sotto i 250px e il testo
      si spezzava una parola per riga: sotto i 1050px titolo e occhiello vanno incolonnati. */
@@ -1196,14 +1196,14 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
   .flow-step:not(:last-child)::after { right: -17px; }
 }
 
-@media (max-width: 1020px) {
+@media (max-width: 991px) {
   .next-grid { grid-template-columns: repeat(2, 1fr); }
   .execution-summary { grid-template-columns: 1fr; }
 }
 /* Con tre gruppi in barra la navigazione estesa sta comoda oltre i ~1020px: sotto si passa
    all'hamburger, sticky ma discreto: si ritira scorrendo in giù e riappare appena si torna
    su (classe .header-hidden gestita da app.js). Nel pannello i gruppi sono tutti aperti. */
-@media (max-width: 1020px) {
+@media (max-width: 991px) {
   .site-header {
     width: 100%; height: 70px; padding: 0 16px;
     position: sticky; top: 0; z-index: 90;
@@ -1224,7 +1224,7 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
   .site-header nav.open a { padding: 10px 8px; border-radius: var(--radius); color: var(--ink); font-size: 16px; }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 767px) {
   .hero { width: calc(100% - 32px); min-height: auto; padding: 24px 0 16px; }
   .hero h1 { font-size: clamp(40px, 10vw, 48px); }
   .hero .eyebrow { margin-bottom: 16px; }
@@ -1397,7 +1397,7 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
 .europe-method { margin-top: 20px; padding: 16px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
 .europe-method summary { min-height: 44px; padding: 12px 0; cursor: pointer; color: var(--primary); font-weight: 700; }
 .europe-method h3 { color: var(--ink); }
-@media (min-width: 821px) {
+@media (min-width: 992px) {
   .europe-panel { padding: 24px; }
 }
 
@@ -1438,7 +1438,7 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
 .europe-country-picker fieldset p { grid-column: 1 / -1; margin: 8px 0 0; color: var(--muted); font-size: 14px; }
 [data-coverage]:empty, [data-missing]:empty, [data-flags]:empty, [data-history-empty]:empty { display: none; }
 [data-ranking-subject]:empty, [data-history-subject]:empty, [data-history-flags]:empty, [data-ranking-table-note]:empty, [data-history-table-note]:empty { display: none; }
-@media (min-width: 1000px) {
+@media (min-width: 992px) {
   .europe-visuals { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
   .europe-history-panel { margin-top: 0; }
   .europe-answer { grid-template-columns: 1fr 2fr; }
@@ -1472,7 +1472,7 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
 /* Il pallino colorato nell'intestazione ripete il colore della linea: dal grafico alla tabella il
    paese si ritrova con lo stesso segnale. Il testo resta nel colore del testo. */
 .europe-history-table thead i { display: inline-block; width: 9px; height: 9px; margin-right: 4px; border-radius: 50%; background: var(--chip, currentColor); }
-@media (max-width: 760px) {
+@media (max-width: 767px) {
   /* Una tendina per riga: a due colonne il testo utile era 135px e 8 voci su 13 non ci stavano
      ("Cultura, ricreazione e religione" ne misura 211). */
   .europe-controls { grid-template-columns: 1fr; }
@@ -1482,7 +1482,7 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
 }
 
 .account-ledger, .account-flow-toggle { display: none; }
-@media (max-width: 760px) {
+@media (max-width: 767px) {
   .account-ledger { display: block; padding: 16px; }
   .sankey-shell .inflation-panel:not(.open) { padding-block: 0; border-width: 0; }
   .sankey-shell .account-flow-visual, .sankey-shell .account-kpis { display: none; }
@@ -1513,7 +1513,7 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
   #sankey-detail { scroll-margin-top: 64px; }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 767px) {
   .account-ledger [data-ledger-row] { padding: 12px; margin: 8px 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-soft); }
   .account-ledger [data-ledger-row]:active { background: var(--surface-track); }
   .account-ledger-action { display: block; width: fit-content; margin: 8px 0 0 auto; color: var(--primary); font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
@@ -1638,7 +1638,7 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
 .income-sources a { display: inline-block; margin: 0 24px 12px 0; text-underline-offset: 4px; }
 .income-noscript { margin: 24px; }
 
-@media (max-width: 900px) {
+@media (max-width: 991px) {
   .income-page { width: calc(100% - 32px); }
   .income-intro { grid-template-columns: 1fr; gap: 12px; padding: 20px 0; }
   .income-intro h1 { font-size: 40px; }
@@ -1678,7 +1678,7 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
   .income-form .button { grid-column: 1 / -1; justify-self: start; }
   .income-personal { padding: 32px 0; }
 }
-@media (max-width: 560px) {
+@media (max-width: 575px) {
   .income-page { width: calc(100% - 24px); }
   .income-intro h1 { font-size: 32px; }
   .income-overview { padding: 16px 8px 4px; }
@@ -1716,10 +1716,10 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
 .regions-method p { margin: 0 0 12px; }
 .regions-method a, .regions-playground .playground-foot a { color: var(--primary); font-weight: 700; }
 [data-regions] :is(select, button, summary):focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
-@media (max-width: 760px) {
+@media (max-width: 767px) {
   .regions-playground .playground-controls .regions-back { grid-column: 1 / -1; }
 }
-@media (min-width: 821px) {
+@media (min-width: 992px) {
   .regions-stage { padding: 32px 32px; }
   .regions-chart { height: 360px; }
   .regions-chart.tall { height: 690px; }
@@ -1754,7 +1754,7 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
 .come-va-card .europe-history-details { margin: 8px 0 16px; }
 .come-va-card .europe-method { margin: 0 -32px; padding: 16px 32px; }
 .come-va-page .next-chapter { margin-top: 24px; }
-@media (max-width: 760px) {
+@media (max-width: 767px) {
   .come-va-tools { flex-direction: column; align-items: stretch; }
   .come-va-tools .view-switch { width: 100%; }
   .come-va-tools .view-switch button { flex: 1; padding: 8px 8px; }
@@ -1773,7 +1773,7 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
 .related-questions .eyebrow { margin-bottom: 16px; }
 .related-questions .next-grid { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 .related-questions .next-grid h4 { margin-bottom: 0; }
-@media (max-width: 760px) {
+@media (max-width: 767px) {
   .related-questions { width: calc(100% - 32px); padding: 0 0 40px; }
   .related-questions .next-grid { grid-template-columns: 1fr; gap: 12px; }
   .related-questions .next-grid a { padding: 16px 20px; }
@@ -1793,12 +1793,12 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
    fuori dalla regola condivisa .explorer-intro h3, e più piccola del titolo di pagina, che
    a 1280px cadeva sullo stesso valore centrale (5vw) e sembrava di pari grado. */
 #voce-per-voce .explorer-intro h2 { margin: 0; font-family: var(--font-display); font-size: clamp(40px, 4.2vw, 56px); letter-spacing: var(--tracking-narrow); line-height: .98; }
-@media (max-width: 760px) {
+@media (max-width: 767px) {
   /* Il titolo di pagina passa da h2 a h1 e tiene il corpo che aveva: la regola condivisa
      che rimpicciolisce le intestazioni sul telefono nomina solo gli h2. */
   #tre-numeri .section-heading h1 { font-size: 40px; }
 }
-@media (min-width: 761px) {
+@media (min-width: 768px) {
   /* Le tre cifre si leggono in orizzontale: allineate in alto, con la nota appesa in basso,
      restano sulla stessa linea di base anche quando una nota va a capo su due righe. */
   #voce-per-voce .playground-readout > div { justify-content: flex-start; }
@@ -1815,7 +1815,7 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
 /* Il titolo della pagina è passato da <h2> a <h1> per avere un primo livello: sotto i 760px
    deve rimpicciolirsi come faceva l'<h2>, o "spesa, finanziamento, persone." esce dalla
    colonna del telefono. */
-@media (max-width: 760px) {
+@media (max-width: 767px) {
   .section-heading h1 { font-size: 40px; }
 }
 
@@ -1851,7 +1851,7 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
 /* Sotto i 760px il mazzo passa a due righe di due card: a 390px le quattro card da 145px
    ne facevano vedere due e mezza, con la terza tagliata a metà parola ("Chi le") e nessun
    segnale che il mazzo scorresse. */
-@media (max-width: 760px) {
+@media (max-width: 767px) {
   #pensions-deck { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-columns: auto; overflow-x: visible; }
   #pensions-deck .question-card { min-height: 66px; padding: 12px 12px; }
   #pensions-deck .question-card b { font-size: 14px; }
@@ -1892,7 +1892,7 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
    della colonna quando l'intestazione non si vede (vedi il blocco mobile qui sotto). */
 .coverage-cell .status { display: inline-block; }
 
-@media (max-width: 760px) {
+@media (max-width: 767px) {
   /* Il campo di ricerca cadeva sotto la piega: sei tessere alte 115px occupano da sole il
      primo schermo, e questa e' la pagina che serve a cercare un dato. Sotto i 760px la
      ricerca sale sopra le tessere. Il contenitore diventa flex, quindi i margini non si
@@ -1923,7 +1923,7 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
 .history-summary-note { margin: 12px 0 0; color: var(--on-dark-soft); font-size: 14px; }
 /* I due confronti sotto il grafico sono calcoli del portale, non righe della fonte. */
 .history-comparison-note { grid-column: 1 / -1; margin: 0; color: var(--on-dark-muted); font-size: 12px; }
-@media (max-width: 760px) {
+@media (max-width: 767px) {
   /* Il testo di confine della scheda delle bolle è il punto in cui il portale dichiara
      i limiti del proprio calcolo: a 10,9px sul telefono non lo legge nessuno. */
   #home-anomalies-playground .playground-foot { font-size: 14px; }
@@ -1935,7 +1935,7 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
 .account-sources ul { margin: 4px 0 0; padding: 0; display: grid; gap: 12px; justify-items: end; list-style: none; }
 .account-source-note .account-sources a { display: inline; text-align: right; }
 .account-sources small { display: block; color: var(--muted); font-size: 12px; text-align: right; }
-@media (max-width: 760px) {
+@media (max-width: 767px) {
   .account-sources summary { justify-content: flex-start; }
   .account-sources ul { justify-items: start; }
   .account-sources small { text-align: left; }
@@ -1964,14 +1964,14 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
    altrimenti le barre si toccano e la traccia di fondo non si distingue. */
 .regions-chart.tall { height: 760px; }
 
-@media (max-width: 760px) {
+@media (max-width: 767px) {
   /* Tre schede da 145px non entrano nei 358px utili: la terza restava visibile per 48px
      e il testo era tagliato a meta' parola ("Quan / lo Sta / abitan"). A due schede per
      schermo la terza sporge e si legge come "c'e' dell'altro", che e' quel che deve dire. */
   [data-regions] .question-deck { grid-auto-columns: minmax(0, 47%); }
 }
 
-@media (min-width: 821px) {
+@media (min-width: 992px) {
   .regions-chart.tall { height: 860px; }
 }
 
@@ -2020,7 +2020,7 @@ i.mix-financial { background: var(--accent); }
    la settima ("Conti e depositi") finiva 42px oltre il bordo destro e restava tagliata di
    netto a 1280px, dove nessuno si aspetta di dover scorrere in orizzontale. Sopra i 1100px
    le sette schede si dividono la riga; sotto resta lo scorrimento già previsto. */
-@media (min-width: 1100px) {
+@media (min-width: 1200px) {
   #ricchezza-esplora .question-deck { grid-auto-columns: minmax(0, 1fr); }
 }
 
@@ -2029,10 +2029,10 @@ i.mix-financial { background: var(--accent); }
    restava tagliato a metà parola sotto la freccetta, e sul tablet lo era in quattro scene
    su sette. Sopra i 1100px le etichette hanno lo spazio che chiedono; fra 761 e 1099px i
    comandi scendono sotto il titolo a tutta larghezza, come già fanno sotto i 760px. */
-@media (min-width: 1100px) {
+@media (min-width: 1200px) {
   #ricchezza .playground-controls label { min-width: 230px; }
 }
-@media (min-width: 761px) and (max-width: 1099px) {
+@media (min-width: 768px) and (max-width: 1099px) {
   #ricchezza .playground-head { flex-direction: column; align-items: stretch; }
   #ricchezza .playground-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); justify-content: stretch; }
   #ricchezza .playground-controls label { min-width: 0; max-width: none; }
@@ -2050,20 +2050,20 @@ i.mix-financial { background: var(--accent); }
 /* Il pannello viene portato in vista dopo ogni domanda scelta: l'intestazione appiccicosa
    è alta 70px e il mazzo delle quattro domande ne occupa altri ~120, quindi senza margine
    di scorrimento sparivano insieme e il lettore non vedeva più quale domanda aveva scelto. */
-@media (max-width: 1020px) {
+@media (max-width: 991px) {
   /* 70px di intestazione più l'altezza del mazzo: una riga sola sopra i 760px, due sotto. */
   #debt-playground { scroll-margin-top: 96px; }
   /* Il collegamento "come stiamo rispetto agli altri paesi UE" salta qui dentro la pagina:
      senza margine il titolo della sezione finiva sotto l'intestazione appiccicosa. */
   #confronto-europeo { scroll-margin-top: 64px; }
 }
-@media (max-width: 760px) {
+@media (max-width: 767px) {
   #debt-playground { scroll-margin-top: 96px; }
 }
 
 /* Sotto i 760px il mazzo passa a due righe di due schede: a 390px le quattro schede da
    145px ne mostravano due e mezza, e "Chi lo possiede" e "Con che durata" non esistevano. */
-@media (max-width: 760px) {
+@media (max-width: 767px) {
   #debt-deck { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-columns: auto; overflow-x: visible; }
   #debt-deck .question-card { min-height: 66px; padding: 12px 12px; }
 }
@@ -2098,7 +2098,7 @@ i.mix-financial { background: var(--accent); }
    690px l'uno dall'altro e la frase di chiusura correva su righe da ~240 caratteri.
    Vanno letti insieme (con e senza interessi), quindi stanno accostati appena c'è spazio
    per due colonne vere; a 390px restano quelle condivise, che il telefono stringe da sé. */
-@media (min-width: 761px) {
+@media (min-width: 768px) {
   #interest-value { grid-template-columns: repeat(2, minmax(0, max-content)); gap: 12px 56px; }
   /* La fascia chiara resta larga quanto la scheda (un max-width la troncherebbe a metà
      cartoncino): a fermarsi è solo il testo. */
@@ -2124,7 +2124,7 @@ i.mix-financial { background: var(--accent); }
 /* In tre colonne da cento pixel "— DISOCCUPATI" non ci sta: il trattino restava da solo su una
    riga e quella tessera scivolava giù, sfalsando i tre numeri che vanno letti insieme. Un filo
    di spaziatura in meno e un trattino più corto bastano, senza rimpicciolire l'etichetta. */
-@media (max-width: 760px) {
+@media (max-width: 767px) {
   .come-va-values.values-3 span { letter-spacing: .04em; }
   .come-va-values.values-3 span i { width: 10px; margin-right: 4px; }
 }
@@ -2132,7 +2132,7 @@ i.mix-financial { background: var(--accent); }
 /* Su /lavoro i due comandi (interruttore di lettura e tendina dei governi) governano gli stessi
    numeri: su desktop space-between li spingeva a seicento pixel di distanza, agli angoli
    opposti della scheda. Sulle altre due pagine la riga porta una nota lunga e resta distesa. */
-@media (min-width: 761px) {
+@media (min-width: 768px) {
   .come-va-tools-start { justify-content: flex-start; gap: 12px 20px; }
 }
 
@@ -2154,7 +2154,7 @@ i.mix-financial { background: var(--accent); }
    qualche decina di pixel che riservare troppo e farlo risalire sotto il dito. */
 #come-va[aria-busy="true"] { display: block; min-height: 1050px; padding: 24px 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-soft); color: var(--muted); }
 #come-va[aria-busy="true"][data-come-va="lavoro"] { min-height: 1280px; }
-@media (min-width: 761px) {
+@media (min-width: 768px) {
   #come-va[aria-busy="true"] { min-height: 900px; padding: 24px 32px; }
   #come-va[aria-busy="true"][data-come-va="lavoro"] { min-height: 1050px; }
 }
@@ -2166,7 +2166,7 @@ i.mix-financial { background: var(--accent); }
    numeri, non dopo. Il nome verticale usa writing-mode invece di una rotazione, cosi’ occupa
    davvero la sua colonna e resta allineato anche quando le fasce diventano trentaquattro. */
 .income-axes { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: ". x" "y table"; gap: 8px; }
-.income-axis-x, .income-axis-y { margin: 0; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: var(--radius); background: var(--surface-soft); color: var(--primary-strong); font-size: 12px; font-weight: 700; }
+.income-axis-x, .income-axis-y { margin: 0; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: var(--radius); background: var(--surface-track); color: var(--muted); font-size: 12px; font-weight: 700; }
 .income-axis-x { grid-area: x; padding: 8px 12px; margin-left: 96px; }
 /* Nome centrato nella vista a 9 fasce (la fascia e' alta 500 px e si vede tutta). Con le 34 classi la
    fascia arriva a 1700 px e il nome centrato finiva 790 px sotto l'inizio della tabella, coperto
