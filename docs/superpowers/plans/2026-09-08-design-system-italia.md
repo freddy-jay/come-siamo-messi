@@ -39,7 +39,7 @@ lasciata scoprire.
 |---|---|---|
 | a | **La fascia tricolore `body::before` resta in cima a ogni pagina con i suoi colori bandiera.** Il segmento rosso oggi usa `var(--italy-red)`: va sganciato con un esadecimale bandiera a sé, perché `--italy-red` diventa il rosso di sistema. | Tre token nuovi `--flag-green` / `--flag-white` / `--flag-red` con **i valori di oggi** (`#16834d`, `var(--white)`, `#b64b3e`): a schermo non cambia nulla, il rosso non segue più il rosso di sistema. L'unificazione sulla terna canonica è una domanda aperta (decisione 6), non una decisione presa. |
 | b | **Il segno `.brand-mark` resta, la sua scatola prende il primario.** | Le tre barrette (altezze 8 / 14 / 19 px, cioè un istogramma crescente in tricolore) restano identiche, tokenizzate come `--mark-green` / `--mark-white` / `--mark-red` con i valori di oggi. Cambia solo `background: var(--green)` → `var(--primary)` e resta `border-radius: 8px` (`--radius-mark`). Nessuna piastra chiara, nessuna barretta cancellata. |
-| c | **La barra di navigazione a gruppi con le tendine e l'hamburger resta com'è nella struttura e nel comportamento: cambiano solo i suoi token.** | Le `@media` di `public/styles.css:909-930` restano a `max-width: 1020px`. Il rimappaggio della griglia (decisione 18) tocca 760 → 768, 900 → 992, 1050 → 1200 e i contenitori, **non** la soglia dell'hamburger. Nessun cambio di markup nell'header. |
+| c | **La barra di navigazione a gruppi con le tendine e l'hamburger resta com'è nella struttura e nel comportamento: cambiano solo i suoi token.** | Le `@media` di `public/styles.css:898-917` restano a `max-width: 1020px` (il piano scriveva `909-930`: verificato, il blocco `@media (max-width: 1020px)` della navigazione sta alle righe **898-917**). Il rimappaggio della griglia (decisione 18) tocca 760 → 768, 900 → 992, 1050 → 1200 e i contenitori, **non** la soglia dell'hamburger. Nessun cambio di markup nell'header. |
 | d | **Niente CDN: i font sono già scaricati e vanno in `public/fonts/`.** | Dodici `.woff2` da `C:/Users/feder/AppData/Local/Temp/claude/di-fonts/`, auto-ospitati. È anche un vincolo dei test: cinque test verificano l'hostname di ogni URL `https://` delle pagine, e `fonts.googleapis.com` li farebbe fallire. Sezione 8. |
 | e | **Il portale non è un servizio pubblico; l'adozione è una scelta di stile, ma con aderenza stretta.** | Ogni deviazione è dichiarata nel commento del token e ripetuta nella decisione corrispondente. |
 
@@ -71,9 +71,15 @@ ruolo mantiene un token proprio che aliasa la tinta (`--employed: var(--primary)
 **2. Collisione Italia azzurra.** L'Italia **resta il primario** e si distingue per spessore della
 linea, marcatore, etichetta diretta e (novità) un bordo sinistro di 4px sulla sua riga nelle
 tabelle di confronto; dentro l'area di disegno nessun altro elemento usa il primario. Un solo
-grigio per tutto ciò che non è un paese: `--aggregate-grey: #737373` (gray-45), con
-`--bar-grey` e `--baseline` come alias. Validatore: 4 PASS su 5 controlli, unico FAIL il Chroma floor del
-grigio, che è grigio per scelta. Esito testuale completo nella sezione 5.
+grigio per tutto ciò che non è un paese: **`--aggregate-grey: #525252` (gray-32)**, con
+`--bar-grey` e `--baseline` come alias. **Era gray-45 `#737373`**: reggeva l'etichetta «UE-27» solo
+su `--card` (4,74:1) e scendeva a 4,35:1 su `--paper` e 4,01:1 su `--surface-track`; gray-32 sta a
+7,81 / 7,17 / 7,25 / 6,61 sulle quattro superfici chiare. Il bordo sinistro di 4px è prodotto dalla
+**fase 4** con la regola `.europe-table tr.is-italy { border-left: 4px solid var(--primary); }` e il
+fondo di riga `--row-italy` (blue-87): righe nuove nella tabella 2-bis. Validatore con gray-45: 4
+PASS su 5 controlli, unico FAIL il Chroma floor del grigio, che è grigio per scelta; **con gray-32
+va rieseguito** (il controllo Lightness band dipende dalla chiarezza del grigio) e il ripiego è
+scritto nella sezione 5.5. Esito testuale completo nella sezione 5.
 
 **3. `--inactive` su /lavoro.** `#3f6fb5` → **teal-32 `#089994`** (`--accent`). Non è un blu, non è
 un rosso, non è un colore di stato; 3,50:1 sul fondo scheda, sopra il pavimento di 3:1 che vale per
@@ -87,14 +93,20 @@ un'allerta. La parte proiettata resta la stessa serie un gradino più chiaro —
 `--forecast: var(--primary-mid)` (blue-57, 3,27:1) per punto e tratteggio,
 `--forecast-label: var(--primary-active)` (blue-20) per la scritta «Previsione», 11,26:1 sopra la
 propria fascia — e si riconosce dal tratteggio già presente in `charts.ts:540`. L'unica allerta vera
-del sito, `.atlas-limit b`, passa a `--warning-ink` (orange-20).
+del sito, `.atlas-limit` (`styles.css:778`, **senza `b`**: il piano scriveva `.atlas-limit b`, che
+non esiste), passa a `--warning-ink` (orange-20).
 
 **5. Pannelli scuri.** Un solo fondo scuro: `--surface-dark: #17324d` (slate-20,
 `color-background-emphasis`) per `.history-panel`, `.analysis-card-dark`, `.income-result-card`,
 `.connections-section`, `.method-section`, il footer, `.topic-featured`, `.connection-card.featured`
 e il nodo centrale del sankey. Accento sopra: `--on-dark-accent: var(--primary-light)` = blue-77
 `#94c4f5`, 7,17:1. Tre livelli di testo: `--on-dark` bianco 13,13:1, `--on-dark-soft` slate-85
-9,38:1, `--on-dark-muted` slate-78 7,74:1 — sostituiscono le ~25 `rgba(255,255,255,.x)` sparse.
+9,38:1, `--on-dark-muted` slate-78 7,74:1 — sostituiscono le **58** `rgba(255,255,255,.x)` sparse nel
+file, su **32 valori di alfa distinti** (da `.035` a `.88`). Conteggio vero, misurato: fuori dal
+blocco `:root` ci sono **93** `rgba()` (58 bianche più 35 colorate) e **58** esadecimali, cioè
+**151 siti**; il piano diceva «~25» e il verificatore «94 / 36 / 30 alfa» (la differenza di 1 è
+l'occorrenza `rgba()` scritta nel commento di testa del file, che il `sed` del cancello non taglia).
+La mappatura riga per riga di tutti e 151 sta nella sezione **2-bis-rgba**.
 **Niente blue-20 come fondo** (sarebbe primario su fondo scuro saturo del primario, che il sistema
 vieta) e niente teal: slate-20 sta nella famiglia **Neutri** del documento (sezione 5, «Slate,
 freddo, per testo secondario e bordi»), quindi non è un fondo saturo e un gradino chiaro della
@@ -103,7 +115,10 @@ richiederebbe («consigliato solo su fondi saturi»). Controprova misurata: teal
 8,15:1, più di blue-77, ma introdurrebbe una terza famiglia cromatica.
 
 **6. Rosso.** `--negative: #cc334d` (red-50, 5,06:1) per il saldo negativo, la voce «non coperto» e
-la serie disoccupati; `--negative-ink: #992639` (red-37, 7,80:1) per il negativo scritto a parole;
+la serie disoccupati; `--negative-ink: #992639` (red-37, 7,80:1) per il negativo scritto a parole — **passo ufficiale**,
+`tokens-italia.css` riga 60, ora trascritto in `docs/design-system-italia.md` riga 139 insieme agli
+altri 21 passi di red, emerald e orange che mancavano (il verificatore lo dava per estraneo perché
+la trascrizione ne riportava 3 su 10 per quelle tre famiglie);
 `--error-ink: #661a26` (red-25) per i messaggi di errore del modulo e per `.status.limited`, ed è
 anche il fondo del `.toast` con il bianco sopra a 12,06:1. **Selezione e cursore escono dal rosso**
 e passano al neutro: `--selected: var(--focus)` = gray-10, `--pointer: rgba(26,26,26,.55)`, con
@@ -154,8 +169,10 @@ selezionato prende `THEME.selected` a 3px; il contorno esterno della barra resta
 `--radius-rounded: 40px` per il solo `.sankey-shell` (oggi 30px, sopra la soglia fra i due raggi
 ufficiali); `.brand-mark` resta a 8px (`--radius-mark`); lo `.skip-link` passa a `--radius`. Le 28
 ombre: 17 diventano `--elevation-low/medium/high` o nessuna ombra (i bottoni nel sistema sono
-piatti), 9 non sono elevazioni e diventano token propri (`--ring-*`, `--inset-*`,
-`--meter-groove`, `--halo-live`), 2 restano `none`. Tabella riga per riga nella sezione 2-ter.
+piatti), **8** non sono elevazioni e diventano token propri (`--ring-*`, `--inset-hairline`,
+`--inset-legend`, `--meter-groove`, `--halo-live`), 2 restano `none` e **1 resta letterale**
+(`styles.css:1129`, il contorno della pastiglia di legenda spenta: il suo colore viene da `--chip`,
+scritto inline sull'elemento, e un token in `:root` lo perderebbe — motivo per esteso nella 2-ter). Tabella riga per riga nella sezione 2-ter.
 
 **12. Tipografia.** Titillium Web ovunque (`--font-sans`, con `--font-display` alias), Roboto Mono
 per i numeri (`--font-mono`, **peso massimo 500**: i woff2 scaricati hanno solo 400 e 500, un 700
@@ -193,29 +210,57 @@ Sui fondi scuri una regola sola dopo quella globale, invece di un elenco di ecce
 Nota misurata: sul bottone primario l'anello nero dà **3,13:1**, margine 0,13 sopra la soglia — il
 colore del bottone non si tocca senza rimisurare.
 
-**16. Tooltip ECharts.** Un solo tooltip per tutto il sito, chiaro:
-`backgroundColor: THEME.card`, `borderColor: THEME.axisLine` (3,78:1, l'unico bordo che si vede
-contro un grafico bianco), `borderWidth: 1`, `borderRadius: 4`,
+**16. Tooltip ECharts.** Un solo tooltip per tutto il sito, chiaro, su **tutti e sei** i siti che
+disegnano un tooltip: `backgroundColor: THEME.card`, `borderColor: THEME.axisLine` (3,78:1, l'unico
+bordo che si vede contro un grafico bianco), `borderWidth: 1`, `borderRadius: THEME.radius`,
+`padding: [8, 12]`,
 `textStyle: { color: THEME.ink, fontSize: 12, fontFamily: THEME.fontSans }`,
-`extraCssText: \`box-shadow: ${THEME.elevationMedium};\``, `confine: true`. I due tooltip già scuri
-(`come-va.ts:668`, `regioni.ts:538`) restano scuri sul fondo nuovo: `backgroundColor: THEME.surfaceDark`,
-`borderColor: THEME.onDarkBorder`, `textStyle.color: THEME.onDark`.
-**Trappola:** `--elevation-medium` deve arrivare da `theme.ts`; un `rgba(` scritto a mano dentro un
-modulo pubblicato fa fallire `test/theme.test.ts`.
+`extraCssText: \`box-shadow: ${THEME.elevationMedium};\``, `confine: true`.
+**Il censimento della prima stesura era falso in tutte e due le direzioni**: i tooltip scuri non
+sono due ma **cinque** (`charts.ts:494`, `charts.ts:740`, `home.ts:637`, `come-va.ts:668`,
+`regioni.ts:538`, identici fra loro: `THEME.greenDark` + `borderWidth: 0` + `THEME.white` corpo 12),
+e l'unico chiaro è `europe.ts:638`, chiaro non per scelta ma perché nessuno gli ha mai scritto uno
+stile. **Nessuno resta scuro**: lasciare scuri `come-va.ts` e `regioni.ts` aveva senso solo finché si
+credeva che fossero i due diversi, e farebbe leggere a `/lavoro`, `/crescita`, `/pressione-fiscale` e
+`/regioni` un riquadro diverso da quello di tutte le altre pagine. Anche i due grafici con
+`dark: true` prendono il tooltip chiaro: è un riquadro che galleggia sopra la pagina, e `--card` su
+`--surface-dark` stacca a 13,13:1. Il modello scuro resta scritto (5.2.4) come **solo ripiego**, e in
+quel caso `borderWidth: 0` è sbagliato: serve `borderColor: THEME.onDarkBorder`, `borderWidth: 1`
+(3,91:1), o il riquadro si fonde nel pannello che gli sta sotto. Censimento e interventi riga per
+riga nella sezione 5.2, riscritta.
+**Trappola:** `--elevation-medium` deve arrivare da `theme.ts`. Il motivo è
+`test/theme.test.ts:32-38`, che vieta la sottostringa `rgba(` in ogni `public/*.js`; che
+`extraCssText` accetti o no un `var()` non è verificato e non c'entra.
 
 **17. Spaziature.** **Si fa**, in un passaggio meccanico separato, **dopo** la verifica visiva di
 tutto il resto, in un commit suo annullabile. Regola esatta nella sezione 9.
 
 **18. Griglia.** **Si fa**: 760 → 768, 900 → 992, 1020 e 1050 → 1200 per i breakpoint di layout, e
 i contenitori 1099/1050 → 1176, 1020 → 960, 720 resta 720. **Eccezione: le `@media` della
-navigazione (`styles.css:909-930`) restano a `max-width: 1020px`** — vincolo (c). Commit separato,
+navigazione (`styles.css:898-917`) restano a `max-width: 1020px`** — vincolo (c). Commit separato,
 annullabile, dopo le spaziature.
 
-**19. Titoli.** Cinque salti di livello, tutti chiusi: `nav.ts:245` e `:265` `<h4>` → `<h3>` (con le
-copie statiche in `public/index.html:163-173` e `public/en/index.html` nello stesso commit);
-`europe.ts:380` `<h3>` → `<h2>` (`:865` resta `<h3>`, annidato sotto); i quattro `<h4>` di
-`tax-receipt.ts:170/175/180/185` → `<h3>`. In più `/le-mie-tasse` non ha `<h1>`: il titolo di pagina
-è un `<h2>` (`public/le-mie-tasse.html:55` e la gemella EN) e diventa `<h1>`.
+**19. Titoli.** Salti di livello chiusi dove si può: `nav.ts:245` e `:265` `<h4>` → `<h3>` (con le
+copie statiche in `public/index.html:163-173` e `public/en/index.html:163-173` nello stesso commit);
+i quattro `<h4>` di `tax-receipt.ts:170/175/180/185` → `<h3>`; `/le-mie-tasse` non ha `<h1>`, quindi
+il titolo di pagina (`public/le-mie-tasse.html:55` e la gemella EN) passa da `<h2>` a `<h1>`.
+**Il widget europeo diventa parametrico**, e questa è la correzione: `europe.ts:380` non può essere
+un `<h2>` fisso, perché lo stesso widget vive dentro `/debito-pubblico` sotto un `<h2>` statico
+(`debito-pubblico.html:109`) e diventerebbe pari grado del titolo di sezione che lo contiene.
+Regola: `const H = root.dataset.europe === "debt" ? "h3" : "h2";` (`root` è il parametro di
+`mountEuropeComparison`, `europe.ts:266`, in scope sia a `:380` sia a `:865`; il valore
+dell'attributo è `"all"` su `/europa` e `"debt"` su `/debito-pubblico`). **Le due intestazioni del
+widget prendono lo stesso livello**, perché nel DOM sono sorelle: `:380` («Classifica») e `:865`
+(«Come leggere il confronto») sono `h2` su `/europa` e `h3` su `/debito-pubblico`. La prima stesura
+diceva «`:865` resta `<h3>`, annidato sotto»: non lo è, e su `/debito-pubblico` la regola vecchia
+peggiorava la gerarchia invece di ripararla.
+**Sei selettori CSS vanno cambiati nello stesso commit** (elenco nella fase 6): senza, dodici pagine
+mostrano le domande a corpo di default del browser.
+**Salti che restano aperti, dichiarati:** `H1 > H3` su `/` (`index.html:91`, e a 390px i due
+`.account-ledger-group` di `home.ts:361`), `H1 > H3` su `/le-mie-tasse` (la pagina non ha nessun
+`h2`: il salto si sposta di un gradino, non si chiude), `H1 > H3` su `/pensioni`
+(`pensioni.html:73`), e l'assenza di `<h1>` su `/debito-pubblico` e `/catalogo`. Non si chiudono qui:
+richiedono di riscrivere il primo schermo di quattro pagine, cioè copia, non tipografia.
 
 **20. Asset del marchio.** Quattro PNG ridisegnati con una pagina HTML in `scripts/brand/` che legge
 i token veri e i font locali, e uno screenshot Playwright **una tantum via `npx`**, fuori dalle
@@ -266,11 +311,32 @@ JavaScript nuovo. Spaziature e griglia sono le due code annullabili. Sezione 10.
 | `.scenario-legend i` | `rgba(23,37,30,.16)` e `inset … rgba(23,37,30,.45)` | `background: var(--line)`, `box-shadow: var(--inset-legend)` | 3,78:1 il contorno |
 | tutte le altre 40 tinte verdine inline | esadecimali a uso singolo | il token di superficie o di linea corrispondente | — |
 
-Al termine della fase 2 **`public/styles.css` non contiene nessun esadecimale e nessun `rgba()`
+Al termine della fase 2 **`public/styles.css` non contiene nessun esadecimale e nessun `rgba(`
 fuori dal blocco `:root`**, nemmeno a uso singolo: la regola scritta nelle prime righe del file
-diventa vera per la prima volta. Verifica:
-`sed -n '/^:root {/,/^}/!p' public/styles.css | grep -nE '#[0-9a-fA-F]{3,8}|rgba?\(' ` non deve
-stampare nulla.
+diventa vera per la prima volta.
+
+**Il cancello, corretto due volte.** Il comando della prima stesura non chiudeva mai, per due
+ragioni indipendenti, verificate al terminale:
+
+1. `sed -n '/^:root {/,/^}/!p'` taglia il blocco `:root` ma **non il commento che lo precede**. La
+   riga 1 di `public/styles.css` contiene oggi la stringa `rgba()` e il commento di testa del
+   `:root` nuovo la conteneva a sua volta: il grep stampava una riga e la fase non chiudeva.
+   **Correzione:** nei due commenti la parola si scrive **`rgba` senza parentesi** (già fatto nel
+   `:root` consegnato); la riga 1 di `styles.css` si riscrive nello stesso commit.
+2. `#[0-9a-fA-F]{3,8}` matcha anche i **selettori di id**: `#debt-deck` (`styles.css:1768`) contiene
+   `#deb`. Verificato: `echo '#debt-deck[aria-busy]' | grep -E '#[0-9a-fA-F]{3,8}'` stampa.
+   **Correzione:** aggiungere il guardiano di coda, lo stesso che usa `test/theme.test.ts` alla
+   riga 15 (`(?![0-9a-zA-Z_-])`): un colore è seguito da `;`, `)`, `,` o spazio, un id da una
+   lettera o da un trattino.
+
+```sh
+sed -n '/^:root {/,/^}/!p' public/styles.css | grep -nE '#[0-9a-fA-F]{3,8}([^-_a-zA-Z0-9]|$)|rgba?\('
+```
+
+non deve stampare nulla. **Il cancello è più severo dei test**: il terzo test di
+`test/theme.test.ts` (righe 51-60) guarda solo gli esadecimali **ripetuti**, e il divieto di
+`rgba(` vale solo sui moduli `public/*.js` (secondo test, riga 35), non su `styles.css`. Se il
+comando non è eseguibile, nessun test lo sostituisce.
 
 ### 2-ter. Decisione 11 — le 28 ombre, una per una
 
@@ -300,7 +366,7 @@ stampare nulla.
 | 909 | `.site-header nav.open` | `var(--shadow)` | `--elevation-medium` | pannello mobile |
 | 913 | `.nav-group-toggle.is-current` (mobile) | `none` | invariato | coerente |
 | 915 | `.nav-group-links` (mobile) | `none` | invariato | coerente |
-| 1129 | `.europe-history-legend button[aria-pressed=false] i` | `inset 0 0 0 2px var(--chip, currentColor)` | `--inset-chip` | contorno di un pallino vuoto |
+| 1129 | `.europe-history-legend button[aria-pressed=false] i` | `inset 0 0 0 2px var(--chip, currentColor)` | **invariata, nessun token** | il colore viene da `--chip`, impostato **inline** sul bottone (`europe.ts:578`, `:608`, `come-va.ts:1072`). Una custom property si risolve sull'elemento in cui è dichiarata: `var(--chip)` scritta in `:root` cercherebbe `--chip` su `:root`, non lo troverebbe, e i discendenti erediterebbero il valore già calcolato — la legenda dei paesi diventerebbe monocroma su `/europa` e `/crescita`. **Regola generale: un valore che dipende da una variabile impostata inline sull'elemento resta nella regola.** La riga non contiene né esadecimali né `rgba(`, quindi passa il cancello della fase 2 così com'è |
 | 1261 | `.income-cell-button:hover` | `inset 0 0 0 2px var(--green)` | `--ring-hover` | anello di passaggio |
 | 1263 | `.income-table button[aria-expanded=true]` | `inset 0 -3px 0 var(--green)` | `--ring-active` | bordo di stato attivo |
 | 1697 | `.scenario-legend i` | `inset 0 0 0 1px rgba(23,37,30,.45)` | `--inset-legend` | contorno di contrasto della pastiglia |
@@ -332,7 +398,7 @@ il secondo test di `test/theme.test.ts` verifica che ogni variabile letta sia di
 | `--green-area` | `--primary-area` | `greenArea` → `primaryArea` | |
 | `--green-fill` | `--primary-fill` | `greenFill` → `primaryFill` | |
 | `--red-fill` | `--negative-fill` | `redFill` → `negativeFill` | |
-| `--lime-area` | `--accent-area` | `limeArea` → `accentArea` | |
+| `--lime-area` | `--on-dark-accent-area` | `limeArea` → `onDarkAccentArea` | è l'alone di `--on-dark-accent` (blue-77 `#94c4f5`), **non** di `--accent` (teal-32): il nome deve dire il colore che contiene, o si ripete la bugia che la rinomina di `--green` serve a togliere. In `theme.ts` il campo si sposta nel gruppo «Sopra i pannelli scuri», accanto a `onDarkAccent` |
 | `--section-green`, `--panel-green`, `--detail-green`, `--wash-green`, `--tint-cream` | `--surface-soft` | — | cinque superfici in una |
 | `--track-grey` | `--surface-track` | — | |
 | `--shadow` | `--elevation-low/-medium/-high` | (nuovo) `elevationMedium` | sezione 2-ter |
@@ -359,36 +425,72 @@ il secondo test di `test/theme.test.ts` verifica che ogni variabile letta sia di
 `--selected`, `--selected-inverse`, `--pointer-inverse`, `--line-strong`, `--axis-line`,
 `--on-dark`, `--on-dark-muted`, `--on-dark-accent`,
 `--on-dark-fill`, `--on-dark-divider`, `--primary-area`, `--primary-fill`, `--negative-fill`,
-`--accent-area`, `--forecast`, `--stack-1`, `--stack-2`, `--stack-3`, `--sankey-gap`,
+`--on-dark-accent-area`, `--forecast`, `--stack-1`, `--stack-2`, `--stack-3`, `--sankey-gap`,
+`--row-italy`, `--backdrop`,
 `--radius-rounded`, `--radius-pill`, `--radius-mark`, `--elevation-low`, `--elevation-medium`,
 `--elevation-high`, `--ring-focus-soft`, `--ring-tab-current`, `--ring-hover`, `--ring-active`,
-`--inset-hairline`, `--inset-chip`, `--inset-legend`, `--meter-groove`, `--halo-live`,
+`--inset-hairline`, `--inset-legend`, `--meter-groove`, `--halo-live`,
 `--font-mono`, `--tracking-short`, `--tracking-narrow`, `--tracking-tight`, `--leading-title`,
 `--leading-body`, `--measure`, `--flag-green`, `--flag-white`, `--flag-red`, `--mark-green`,
-`--mark-white`, `--mark-red`. Totale del blocco: **142 dichiarazioni**.
+`--mark-white`, `--mark-red`. Totale del blocco: **143 dichiarazioni** (142 nella prima stesura,
+meno `--inset-chip` che sparisce, più `--row-italy` e `--backdrop`).
+
+I tre token nuovi rispetto alla prima stesura, con la ragione:
+
+| Token | Valore | Perché |
+|---|---|---|
+| `--row-italy` | `#bfdfff` (blue-87, `color-background-primary-light`) | il fondo della riga e della colonna dell'Italia nelle tabelle di confronto (`styles.css:1084`, oggi `#dcebfb` fuori sistema). `--ink` sopra 12,61:1, il bordo `--primary` sopra 4,03:1. Il divieto del sistema («primario su primary-light») riguarda il testo, che qui è `--ink` |
+| `--backdrop` | `rgba(23, 50, 77, 0.75)` | il velo dietro la finestra modale (`dialog::backdrop`, `styles.css:836`). **Valore del portale, non del sistema**: `.italia` non pubblica un token di scrim (cercato in `docs/design-system-italia.md`: backdrop, scrim, overlay, modale, dialog — zero risultati). Costruito sulla stessa terna slate-20 `rgb(23,50,77)` di `--grid`, `--track-fill`, `--band-alt`, `--band-boundary`, `--inset-hairline` e `--meter-groove`, così non aggiunge una sesta terna al file |
+| `--on-dark-accent-area` | `rgba(148, 196, 245, 0.16)` | è il rinominato `--accent-area`, non un token in più: vedi 3.1 |
 
 ### 3.4 I sette siti di `THEME.italyRed`, smistati
 
-| File | Che cosa disegna | Nuovo campo |
+Sette occorrenze verificate con `grep -rn "THEME.italyRed" src/site/`: `charts.ts:442`, `:450`,
+`:497`, `:867`; `home.ts:518`, `:565`; `regioni.ts:39`. Sei righe, sette siti.
+
+| File:riga | Che cosa disegna | Nuovo campo |
 |---|---|---|
-| `src/site/app/home.ts` | bordo del nodo sankey selezionato (`itemStyleFor`) | `THEME.selected` |
-| `src/site/app/home.ts` | colore del nodo «Da finanziare» | `THEME.sankeyGap` |
-| `src/site/app/charts.ts` | `axisPointer` / cursore verticale | `THEME.pointer` (`THEME.pointerInverse` nel ramo `dark: true`) |
-| `src/site/app/charts.ts` | punto e anno selezionato | `THEME.selected` (`THEME.selectedInverse` nel ramo `dark: true`) |
-| `src/site/app/charts.ts` | serie o barra negativa | `THEME.negative` |
+| `src/site/app/home.ts:565` | bordo del nodo sankey selezionato (`itemStyleFor`) | `THEME.selected` |
+| `src/site/app/home.ts:518` | colore del nodo «Da finanziare» | `THEME.sankeyGap` |
+| `src/site/app/charts.ts:497` | `axisPointer` / cursore verticale | `dark ? THEME.pointerInverse : THEME.pointer` |
+| `src/site/app/charts.ts:442` e `:450` | punto e anno selezionato, due rami | vedi i due rami scritti per esteso qui sotto |
+| `src/site/app/charts.ts:867` | barra selezionata della classifica orizzontale | `THEME.selected`; nello stesso punto `THEME.green` → `THEME.primary` |
 | `src/site/regioni.ts:39` (`RED`) | residuo fiscale negativo | `THEME.negative` |
 
-I quattro siti esatti in `charts.ts` sono le righe **442** e **450** (punto selezionato: riempimento
-e bordo), **497** (`axisPointer`) e **867** (barra selezionata nella classifica orizzontale); alla
-:867 anche il `THEME.green` del ramo non selezionato diventa `THEME.primary`. Verifica prima di
-toccare: `grep -n "THEME.italyRed" src/site/`. Il rename `--red-fill` → `--negative-fill`
-(`redFill` → `negativeFill`) è una cosa diversa e sta nella tabella 3.1.
+**Correzione:** la prima stesura aveva una riga «`charts.ts` | serie o barra negativa |
+`THEME.negative`» che non corrisponde a nessun sito. In `charts.ts` le occorrenze sono esattamente
+quattro (442, 450, 497, 867) e la :867 è la barra **selezionata**.
+
+**I due rami di `charts.ts:442`/`:450`, scritti per esteso.** Applicare alla lettera
+«`THEME.selectedInverse` nel ramo scuro» darebbe `color: white` **e** `borderColor: white`: il doppio
+anello sparisce, e il punto diventa un pallino piatto.
+
+```ts
+// ramo dark: true (charts.ts:442)
+selected: { color: THEME.selectedInverse, borderColor: THEME.surfaceDark, borderWidth: 2 }
+// ramo chiaro (charts.ts:450)
+selected: { color: THEME.selected, borderColor: THEME.white, borderWidth: 2 }
+```
+
+L'anello serve a staccare il punto **dalla linea che ci passa sotto**, non a farsi vedere sul fondo:
+nel ramo chiaro è il colore della scheda, nel ramo scuro è il colore del pannello (`--surface-dark`,
+che è davvero il fondo dei due soli grafici `dark: true`, `home.ts:1125` dentro `.history-panel` e
+`debt.ts:134` dentro `.analysis-card-dark`). Nucleo bianco sul fondo scuro 13,13:1; nucleo
+`--selected` su `--card` 17,40:1.
+
+E `charts.ts:867` diventa
+`itemStyle: { color: item.key === selectedKey ? THEME.selected : THEME.primary, borderRadius: THEME.radiusPill }`.
+Il rename `--red-fill` → `--negative-fill` (`redFill` → `negativeFill`) è una cosa diversa e sta
+nella tabella 3.1.
 
 ### 3.5 Campi `THEME` da aggiungere
 
 `primary`, `surfaceDark`, `onDark`, `onDarkAccent`, `accent`, `negative`, `selected`, `selectedInverse`,
 `pointerInverse`, `axisLine`, `forecast`, `primaryArea`, `primaryFill`, `negativeFill`,
-`accentArea`, `stack1`, `stack2`, `stack3`, `sankeyGap`, `elevationMedium`, `fontSans`, `fontMono`.
+`onDarkAccentArea`, `stack1`, `stack2`, `stack3`, `sankeyGap`, `elevationMedium`, `fontSans`,
+`fontMono`, `radius`, `radiusPill` (questi due numerici, sezione 5.4).
+I campi `axisLine`, `pointerInverse`, `surfaceDark` e `onDark` erano già in elenco e diventano
+obbligatori per il tooltip unico (sezione 5.2).
 Campi da rimuovere: `green`, `greenDark`, `greenMid`, `lime`, `italyRed`, `orange`, `teal`, `blue`,
 `hairline`, `greenArea`, `greenFill`, `redFill`, `limeArea`.
 
@@ -489,15 +591,21 @@ Le 42 regole CSS: `styles.css` righe 197, 234, 237, 255, 260, 270, 285, 298, 313
 
 Le 3 stringhe già maiuscole nel sorgente: `src/site/app/home.ts:635-636`, `` t`ENTRATE PREVISTE` ``,
 `` t`SPESE AUTORIZZATE` ``, `` t`CONTO DELLO STATO` `` → `` t`Entrate previste` ``,
-`` t`Spese autorizzate` ``, `` t`Conto dello Stato` ``. **Costo i18n: tre chiavi nuove in
-`src/site/i18n/en.ts` e tre vecchie da cancellare**, altrimenti il test i18n fallisce due volte.
+`` t`Spese autorizzate` ``, `` t`Conto dello Stato` ``. **Costo i18n: tre chiavi da cancellare
+(`en.ts:53`, `:1418`, `:1419`) e nessuna nuova.** Le tre in sentence case esistono già
+(`en.ts:42` «Expected revenue», `:43` «Authorised spending», `:52` «State account») e sono già usate
+da `home.ts:323`, `:330`, `:594`: aggiungerle una seconda volta duplicherebbe una chiave
+nell'oggetto letterale.
 
 Sostituzione per ognuna delle 42:
 
 | Gruppo | Selettori | Sostituzione |
 |---|---|---|
 | Occhielli | `.eyebrow` (197), `.detail-kicker` (255), `.analysis-number` (334), `.card-kicker` (789), `.footer-group > p` (820), `.dialog-theme` (839) | togliere `text-transform` e `letter-spacing`; **peso 700**; colore `var(--primary)` (o `var(--on-dark-accent)` dentro un pannello scuro) |
-| Etichette e intestazioni di riquadro | tutte le altre 35 | togliere `text-transform` e `letter-spacing`; **peso 600**; colore `var(--muted)` salvo dove già più scuro |
+| Etichette e intestazioni di riquadro | le altre **33**: righe 234, 260, 270, 285, 298, 313, 324, 339, 345, 365, 442, 476, 484, 499, 508, 541, 605, 642, 654, 665, 685, 695, 727, 746, 753, 770, 774, 777, 802, 845, 1430, 1559, 1862 | togliere `text-transform` e `letter-spacing`; **peso 600**; colore `var(--muted)` salvo dove già più scuro |
+
+Controprova aritmetica: 6 occhielli + 3 righe speciali + 33 etichette = **42**. Il piano scriveva
+«tutte le altre 35», e chi eseguiva cercava due selettori che non esistono.
 | `.sankey-toolbar` (237) | applica `uppercase` al **contenitore** e lo eredita su bottoni, link «← Indietro», etichetta «Anno» e sulla frase intera `.sankey-hint` | togliere del tutto: nessuna regola figlia lo neutralizza oggi |
 | `.tax-receipt header p` (613) | mette in maiuscolo una **frase** generata da `tax-receipt.ts:87` | togliere; è anche una nota → 14px peso 400 |
 | `.nav-group-toggle` in `@media max-width: 1020px` (911) | override mobile | togliere; la barra non cambia struttura né comportamento (vincolo c) |
@@ -536,14 +644,54 @@ si toccano, si riducono le voci mostrate o si accorciano le stringhe, **non** il
 
 ### 5.2 Tooltip unico
 
+Questa sezione è **riscritta**. La prima stesura diceva che `charts.ts:494`, `charts.ts:740` ed
+`europe.ts:638` «lasciano il default della libreria»: è falso, e chi avesse eseguito quella versione
+avrebbe scritto `borderColor` e testo chiari sopra un `backgroundColor` scuro rimasto, cioè testo
+bianco su fondo bianco su due grafici.
+
+#### 5.2.0 Censimento, rifatto leggendo i file
+
+`grep -rn "tooltip" src/site --include=*.ts`: sette oggetti `tooltip`, sei che disegnano davvero.
+Nessun altro file di `src/site` ne scrive: `redditi.ts`, `analyses.ts`, `debt.ts`, `pensions.ts`,
+`wealth.ts`, `execution.ts`, `tax-receipt.ts` usano le fabbriche di `charts.ts`.
+
+| # | Sito | Righe | Oggi | Pagine |
+|---|---|---|---|---|
+| A | `charts.ts` serie storica (`renderEchartsTimeLine`) | 494-507 | **SCURO** (`greenDark`, `borderWidth: 0`, `white` corpo 12; **nessun `confine`**) | home (`home.ts:943` chiaro, `:1121` con `dark: true`), `/debito-pubblico` (`debt.ts:128` `dark: true`, `:335`), `/pensioni` (`pensions.ts:277/431/541`), `/ricchezza` (`wealth.ts:346/705/780/979`), `/analisi` (`analyses.ts:753`) |
+| B | `charts.ts` barra a tasselli (`mountStackedBar`) | 740-750 | **SCURO**, `confine: true` già presente a `:742` | `/analisi` (`analyses.ts:393/462/684`) |
+| C | `charts.ts` barre orizzontali (`mountCategoryBars`) | 850 | `tooltip: { show: false }` | `/pensioni`, `/debito-pubblico`, `/ricchezza` |
+| D | `home.ts` sankey | 637-647 | **SCURO**, `confine: true` già a `:639` | home. **Non era in nessuna delle due liste della prima stesura** |
+| E | `europe.ts` costante `tooltip` + 2 spread | 638-649, 659, 763 | **CHIARO**, ma solo perché nessuno gli ha scritto uno stile | `/europa` e il riquadro `data-europe="debt"` dentro `/debito-pubblico` |
+| F | `come-va.ts` costante `tooltipBase` + 3 spread | 668-676, 816, 872, 1096 | **SCURO** (`C.dark` = `theme.greenDark`, `come-va.ts:428`) | `/lavoro`, `/crescita`, `/pressione-fiscale` |
+| G | `regioni.ts` costante `tooltipStyle` + 3 spread | 538, 585, 833, 971 | **SCURO** (`DARK` = `THEME.greenDark`, `regioni.ts:44`) | `/regioni` |
+
+Gli scuri sono **cinque** e sono identici fra loro; il chiaro è **uno**. Su `europe.ts` «chiaro» vuol
+dire i default di ECharts 6.1.0, letti in `public/vendor/echarts.min.js`: fondo `#fff`,
+`borderColor #b7b9be` (**1,96:1**, sotto la soglia 3:1 di WCAG 1.4.11), testo `#6d6e73` (5,09:1),
+corpo **14** contro i 12 degli altri. Passare al modello chiaro è quindi un miglioramento misurabile,
+non un semplice allineamento.
+
+#### 5.2.1 Decisione: tutti e sei al modello chiaro
+
+Il modello scuro **non viene usato da nessuno**. Tenerlo su `come-va.ts` e `regioni.ts` farebbe
+leggere a `/lavoro`, `/crescita`, `/pressione-fiscale` e `/regioni` un riquadro diverso da tutte le
+altre pagine, contro la promessa «un solo tooltip per tutto il sito». Anche i due grafici con
+`dark: true` (`home.ts:1121` dentro `.history-panel`, `debt.ts:128` dentro `.analysis-card-dark`)
+prendono il tooltip chiaro: è un riquadro che galleggia sopra la pagina, non una parte del pannello,
+e `--card` su `--surface-dark` stacca a **13,13:1**. L'unica cosa che deve seguire il fondo è il
+cursore verticale (`axisPointer`), che è disegnato *dentro* l'area del grafico.
+
+#### 5.2.2 Il modello chiaro
+
 ```
 tooltip: {
-  trigger: …,                       // invariato
-  confine: true,                    // nuovo: a 390px non esce dal viewport
+  trigger: …,                       // invariato, per sito
+  triggerOn: …,                     // invariato dove c'e'
+  confine: true,
   backgroundColor: THEME.card,
-  borderColor: THEME.axisLine,      // 3,78:1 sul fondo del grafico
+  borderColor: THEME.axisLine,      // --axis-line, 3,78:1 su --card
   borderWidth: 1,
-  borderRadius: 4,                  // --radius
+  borderRadius: THEME.radius,       // 4px, letto dal :root (5.4)
   padding: [8, 12],
   textStyle: { color: THEME.ink, fontSize: 12, fontFamily: THEME.fontSans },
   extraCssText: `box-shadow: ${THEME.elevationMedium};`,
@@ -551,16 +699,107 @@ tooltip: {
 }
 ```
 
-Si applica a `charts.ts:494`, `charts.ts:740` ed `europe.ts:638`, che oggi lasciano il default
-della libreria. I due già scuri restano scuri sul fondo nuovo: `come-va.ts:668` e `regioni.ts:538`
-prendono `backgroundColor: THEME.surfaceDark`, `borderColor: THEME.onDarkBorder`,
-`textStyle.color: THEME.onDark`.
+**Il bordo è `--axis-line`, non `--border-subtle`.** `--border-subtle` **non esiste** nel `:root`: è
+il nome .italia del token, citato dentro il commento di `--line`. Usare `--line` (`#c5c7c9`) darebbe
+**1,70:1** su `--card`, cioè un bordo invisibile su un grafico bianco. `--axis-line` (slate-52) è
+designato dal `:root` proprio come «linea degli assi **e bordo del tooltip chiaro**», 3,78:1.
 
-**`extraCssText` non accetta `var()`**, e `test/theme.test.ts` vieta la sottostringa `rgba(` nei
-moduli pubblicati di `public/`: l'ombra deve arrivare da `THEME.elevationMedium`, mai scritta a
-mano. (Il divieto oggi non copre `public/app/*.js` perché `readdir` non è ricorsivo, ma copre
-`public/europe.js`, `public/come-va.js` e `public/regioni.js`, e la regola di `CLAUDE.md` vale
-comunque ovunque.)
+**L'ombra deve arrivare da `THEME.elevationMedium`.** Non per un limite di `extraCssText` (non
+verificato: il nodo del tooltip sta dentro il contenitore, quindi `var()` probabilmente
+risolverebbe), ma perché `test/theme.test.ts:32-38` vieta la sottostringa `rgba(` in ogni
+`public/*.js` e `--elevation-medium` è un `rgba`. (Il divieto oggi non copre `public/app/*.js`
+perché `readdir` non è ricorsivo, ma copre `public/europe.js`, `public/come-va.js` e
+`public/regioni.js`, e la regola di `CLAUDE.md` vale comunque ovunque.)
+
+#### 5.2.3 Che cosa scrivere, sito per sito
+
+**SOST** = sostituisce una proprietà già presente, **AGG** = proprietà oggi assente.
+
+| Sito | Righe | Intervento |
+|---|---|---|
+| **A** `charts.ts` | 504 | **SOST** `backgroundColor: THEME.greenDark` → `THEME.card` |
+| | 505 | **SOST** `borderWidth: 0` → `1` |
+| | 506 | **SOST** `textStyle: { color: THEME.white, fontSize: 12 }` → `{ color: THEME.ink, fontSize: 12, fontFamily: THEME.fontSans }` |
+| | dopo 504 | **AGG** `borderColor: THEME.axisLine`, `borderRadius: THEME.radius`, `padding: [8, 12]`, `extraCssText` |
+| | fra 496 e 497 | **AGG** `confine: true` (oggi manca: a 390px il riquadro esce dal viewport) |
+| | 497 | **SOST** `axisPointer … color: THEME.italyRed` → `color: dark ? THEME.pointerInverse : THEME.pointer`. È uno dei sette siti che la 3.4 toglie al rosso; il cursore sta *dentro* l'area del grafico, quindi segue il fondo. La variabile `dark` è in scope (il ramo `palette` sta alle righe 435-450) |
+| **B** `charts.ts` | 747, 748, 749 | come A (fondo, bordo, testo) |
+| | dopo 747 | **AGG** `borderColor`, `borderRadius`, `padding`, `extraCssText`. `confine: true` è già a `:742`: **non toccare**. Nessun `axisPointer` (trigger `item`) |
+| **C** `charts.ts` | 850 | **NESSUN INTERVENTO**: `tooltip: { show: false }` resta |
+| **D** `home.ts` | 640, 641, 642 | come A (fondo, bordo, testo) |
+| | dopo 640 | **AGG** `borderColor`, `borderRadius`, `padding`, `extraCssText`. `confine: true` è già a `:639` |
+| **E** `europe.ts` | 638-649 | **SOLO AGG** (l'oggetto base non ha nessuna proprietà di stile): dopo `confine: true` (640) aggiungere `backgroundColor`, `borderColor`, `borderWidth: 1`, `borderRadius`, `padding`, `textStyle`, `extraCssText`. Si propagano da sole ai due spread di `:660` e `:764`: **non duplicarle lì** |
+| **F** `come-va.ts` | 672 | **SOST** `backgroundColor: C.dark` → `theme.card`. Il modulo non importa `THEME`, riceve `theme` da un import dinamico |
+| | 673 | **SOST** `borderWidth: 0` → `1` |
+| | 674 | **SOST** `textStyle: { color: theme.white, fontSize: 12 }` → `{ color: C.ink, fontSize: 12, fontFamily: theme.fontSans }` (`C.ink` è già `theme.ink`, `:427`) |
+| | dopo 672 | **AGG** `borderColor: theme.axisLine`, `borderRadius: theme.radius`, `padding: [8, 12]`, `extraCssText` con `theme.elevationMedium`. **Si scrive `theme.…` diretto, non si aggiungono campi a `ChartColors`**: `ChartColors` esiste per i colori delle serie, e cinque campi in più solo per il tooltip renderebbero due i posti da leggere |
+| | 671, 675 | **INVARIATI**: `axisPointer` usa già `C.pointer`, e i grafici di `come-va` stanno tutti su scheda chiara; `confine` c'è già |
+| **G** `regioni.ts` | 538 | **SOST l'intera riga**: `const tooltipStyle: RegionsTooltipStyle = { backgroundColor: THEME.card, borderColor: THEME.axisLine, borderWidth: 1, borderRadius: THEME.radius, padding: [8, 12], textStyle: { color: THEME.ink, fontSize: 12, fontFamily: THEME.fontSans }, extraCssText: \`box-shadow: ${THEME.elevationMedium};\`, confine: true };` |
+| | 835 | **SOST** `axisPointer … color: INK` → `THEME.pointer`. Oggi il cursore è `--ink` pieno (17,40:1), più pesante delle serie che accompagna |
+| | 44 | **CANCELLARE** `const DARK = THEME.greenDark`: dopo la :538 non ha più consumatori e TypeScript segnala la costante inutilizzata |
+| | 585, 971 | **INVARIATI**: prendono lo stile dallo spread |
+
+#### 5.2.4 Modello scuro — scritto, non usato
+
+Resta a disposizione **solo** come ripiego per i due render `dark: true` di `charts.ts:494`, se la
+verifica visiva boccia il riquadro chiaro sopra il pannello scuro:
+
+```
+backgroundColor: THEME.surfaceDark,   // --surface-dark
+borderColor: THEME.onDarkBorder,      // 3,91:1: senza, il riquadro si fonde nel pannello sotto
+borderWidth: 1,
+borderRadius: THEME.radius,
+padding: [8, 12],
+textStyle: { color: THEME.onDark, fontSize: 12, fontFamily: THEME.fontSans },
+extraCssText: `box-shadow: ${THEME.elevationMedium};`
+```
+
+`borderWidth: 0`, che la prima stesura chiedeva per il modello scuro, è sbagliato **proprio nel solo
+caso in cui servirebbe**: `--surface-dark` sopra `--surface-dark` non ha contorno.
+
+#### 5.2.5 Che cosa deve esporre `theme.ts`
+
+Già presenti e invariati: `card`, `ink`, `white`, `pointer`, `onDarkBorder`.
+Da aggiungere (tutti esistono nel `:root`): `axisLine` (`--axis-line`), `fontSans` (`--font-sans`),
+`elevationMedium` (`--elevation-medium`), `pointerInverse` (`--pointer-inverse`), `surfaceDark`
+(`--surface-dark`), `onDark` (`--on-dark`), più `radius` (5.4).
+
+**Da smaltire nella stessa fase: `greenDark`.** Il `:root` non ha più `--green-dark`, e
+`read("--green-dark")` **lancia al caricamento del modulo**. `grep -rn "greenDark" src/site` dà nove
+righe: cinque sono i tooltip qui sopra, le altre quattro vanno ripuntate nello stesso commit o la
+home si rompe:
+
+- `home.ts:576` `itemStyle: { color: THEME.greenDark }` (nodo centrale del sankey) → `THEME.surfaceDark`
+- `home.ts:585` `backgroundColor: THEME.greenDark` (scatola dell'etichetta) → `THEME.surfaceDark`
+- `come-va.ts:428` `dark: theme.greenDark` in `chartColors` → `theme.surfaceDark`; il campo `dark`
+  **non si cancella**, resta usato a `:560` e `:638`
+- `regioni.ts:44` `DARK` → cancellato (vedi 5.2.3)
+- `theme.ts:61` e `:126` (dichiarazione e `read`) si cancellano per ultimi
+
+#### 5.2.6 Interfacce TypeScript da estendere
+
+Senza queste modifiche **il commit non compila**: nessuno dei cinque tipi ammette `borderColor`,
+`borderRadius`, `padding`, `extraCssText`, né `fontFamily` dentro `textStyle`.
+
+| File | Righe | Tipo | Nota |
+|---|---|---|---|
+| `src/site/app/charts.ts` | 165-175 | `EChartsTooltip` | campi opzionali, come gli altri |
+| `src/site/come-va.ts` | 91-100 | `EChartsTooltip` (omonimo, locale) | qui i campi sono **obbligatori**: i nuovi vanno dichiarati obbligatori, o base e spread divergono |
+| `src/site/regioni.ts` | 223-228 | `RegionsTooltipStyle` | tutti obbligatori |
+| `src/site/europe.ts` | 139-143 | `EuropeTooltip` | oggi solo `trigger`, `confine`, `formatter`: sette campi nuovi |
+| `src/site/app/home.ts` | 461-468 | `SankeyOption.tooltip` (inline) | aggiungere `fontFamily` a `textStyle` |
+
+Vanno estesi anche `EChartsTextStyle` (`charts.ts`), `RegionsTextStyle` (`regioni.ts`) e l'omonimo di
+`come-va.ts` per ammettere `fontFamily`.
+
+#### 5.2.7 Verifica d'uscita del tooltip (dentro la fase 5)
+
+1. `grep -rn "greenDark\|green-dark" src/site` → **zero righe**.
+2. Nessun `THEME.white` / `theme.white` dentro un oggetto `tooltip`.
+3. `backgroundColor` del tooltip pari a `card` in `charts.ts` (due volte), `home.ts`, `europe.ts`,
+   `come-va.ts`, `regioni.ts` (una ciascuno).
+4. `npm run check` verde, compilazione compresa (le interfacce di 5.2.6).
+5. A occhio, a 390px: cinque riquadri che devono sembrare lo stesso riquadro (12.1).
 
 ### 5.3 Rampe del sankey
 
@@ -590,11 +829,45 @@ selezionato passa da `THEME.onDarkBorder` a `THEME.card` (con nove voci la terna
 sulla stessa barra e due passi scuri adiacenti si toccherebbero senza stacco); il tassello
 selezionato prende `THEME.selected` a `borderWidth: 3`.
 
-**Raggi lato ECharts** (li ha solo il grafico, non il CSS, quindi sfuggono a un grep su
-`styles.css`): in `charts.ts` il tassello della barra a proporzioni ha `borderRadius: 18` e
-`[18, 0, 0, 18]` / `[0, 18, 18, 0]`, e la pastiglia della classifica orizzontale `borderRadius: 999`
-(`charts.ts:867`); in `home.ts:585` l'etichetta del nodo centrale ha `borderRadius: 12`. Tutti a
-**4** (il valore di `--radius`), tranne la pastiglia di `:867`, che è una pillola e va a **80**.
+**Raggi lato ECharts: vengono da `theme.ts`, non da numeri scritti a mano.** Li ha solo il grafico,
+non il CSS, quindi sfuggono a un grep su `styles.css`, e scriverli come letterali significa due
+sorgenti per lo stesso valore: cambiare `--radius` in `:root` non cambierebbe i grafici. In
+`src/site/theme.ts` si aggiungono due campi **numerici** (fase 2, insieme al resto di `theme.ts`):
+
+```ts
+  readonly radius: number;      // --radius in pixel: i moduli ECharts vogliono un numero
+  readonly radiusPill: number;  // --radius-pill in pixel
+```
+
+```ts
+  // Raggi: ECharts vuole un numero, il CSS un valore con unità. La conversione avviene qui, una
+  // volta sola, così cambiare --radius in :root cambia anche i grafici.
+  radius: Number.parseFloat(read("--radius")),          // "4px"  -> 4
+  radiusPill: Number.parseFloat(read("--radius-pill")), // "80px" -> 80
+```
+
+Otto siti, tutti verificati con `grep -rn "borderRadius" src/site/` — quattro non erano censiti
+dalla prima stesura, e `home.ts:585` era in realtà `:587`:
+
+| File:riga | Oggi | Nuovo |
+|---|---|---|
+| tooltip unico (`charts.ts:494`, `charts.ts:740`, `europe.ts:638`) | assente | `borderRadius: THEME.radius` |
+| `charts.ts:764` | `18` / `[18,0,0,18]` / `[0,18,18,0]` | `items.length === 1 ? THEME.radius : index === 0 ? [THEME.radius, 0, 0, THEME.radius] : index === items.length - 1 ? [0, THEME.radius, THEME.radius, 0] : 0` |
+| `charts.ts:857` (**mancava**: binario della classifica) | `999` | `THEME.radiusPill` |
+| `charts.ts:867` | `999` | `THEME.radiusPill` |
+| `home.ts:587` (il piano scriveva `:585`) | `12` | `THEME.radius` |
+| `europe.ts:720` e `:744` (**mancavano**: fondini delle etichette) | `3` | `THEME.radius` |
+| `regioni.ts:637` (**mancava**) | `[0,4,4,0]` / `[4,0,0,4]` | `row.residual >= 0 ? [0, THEME.radius, THEME.radius, 0] : [THEME.radius, 0, 0, THEME.radius]` |
+| `regioni.ts:1024` (**mancava**) | `[0,4,4,0]` | `[0, THEME.radius, THEME.radius, 0]` |
+
+L'aggiunta a `theme.ts` appartiene alla **fase 2**, i siti alla **fase 5**: va scritto, altrimenti
+`THEME.radius` non esiste ancora quando la fase 5 lo usa.
+
+**Deviazione dichiarata, nella stessa sezione.** I **corpi** restano numeri letterali: il `:root` non
+ha nessun token di dimensione del testo (dichiara solo `--font-sans`, `--font-display`,
+`--font-mono`, `--tracking-*`, `--leading-*`, `--measure`), quindi il `fontSize: 12` del tooltip e il
+pavimento di 11px nei grafici non hanno una variabile da leggere. Chi cambia la scala tipografica
+deve rileggere 5.1 e 5.2. I raggi invece no: vengono da `THEME.radius` e `THEME.radiusPill`.
 
 ### 5.5 Tavolozza dei paesi — esito del validatore
 
@@ -623,6 +896,23 @@ L'unico FAIL è il **Chroma floor del grigio, che è grigio per scelta**: gli ag
 paesi. Senza il grigio la tavolozza dà ALL CHECKS PASS. Controprova sulla scelta del grigio:
 slate-44 `#5c6f82` contro il Blu Italia dà `[FAIL] Normal-vision floor dE 14,0` (pavimento 15),
 gray-45 `#737373` risale a 15,8.
+
+**Il grigio è però passato a gray-32 `#525252`** (decisione 2, dopo la verifica avversaria): gray-45
+reggeva l'etichetta «UE-27» solo su `--card` (4,74:1) e scendeva a 4,35:1 su `--paper` e 4,01:1 su
+`--surface-track`. **APERTO, da chiudere prima della fase 2:** il validatore non è stato rieseguito
+sulla terna con gray-32. Il controllo che dipende dalla chiarezza del grigio è il **Lightness band**
+(banda L 0,43–0,77); il Chroma floor resterà FAIL comunque, perché il grigio è grigio per scelta.
+Comando da rilanciare:
+
+```
+$ node validate_palette.js "#0066cc,#76388d,#8d2e12,#c17501,#0da26b,#525252" \
+      --mode light --pairs all --surface "#ffffff"
+```
+
+**Ripiego, se il Lightness band fallisce con gray-32:** gray-45 resta per i **riempimenti** (grafica,
+minimo 4,0086:1 sulle quattro superfici, sopra il 3:1) e l'**etichetta «UE-27»** passa a `--muted`
+(slate-36, minimo 5,94:1). Non è un ruolo spezzato inventato qui: è lo stesso schema che il `:root`
+usa già quando dice «il nome accanto al pallino resta in `--muted`» per la legenda di `/lavoro`.
 
 **Fusione di `--bar-grey` in `--aggregate-grey`** (verificata, non asserita): l'unico grafico in cui
 un aggregato e le barre «altri paesi» convivono è la classifica di `/europa`, dove le barre sono
@@ -734,18 +1024,47 @@ nello stesso passaggio, altrimenti il sito usa due convenzioni.
 
 ### 6.3 CTA
 
-| # | File:riga | Oggi | Nuovo | Esito |
-|---|---|---|---|---|
-| 1 | `public/index.html:98` + `src/site/app/home.ts:309` | «Vedi il flusso completo» | «Mostra il flusso completo» | accettata |
-| 2 | `src/site/app/home.ts:344` | «Vedi dettaglio» | «Apri il dettaglio» | accettata |
-| 3 | `src/site/app/catalog.ts:230` | «Vedi i metadati originali nell'API BDAP» | «Apri i metadati originali nell'API BDAP» | accettata |
-| 4 | `src/site/europe.ts:385` e `:505` | «Vedi classifica completa» | «Mostra la classifica completa» | accettata |
-| 5 | `src/site/europe.ts:400` | «Leggi tutti i valori storici» | «Apri tutti i valori storici» | accettata |
-| 6 | `src/site/come-va.ts:756` | «Leggi tutti i valori ({0} trimestri, dal {1})» | «Apri tutti i valori ({0} trimestri, dal {1})» | accettata |
-| 7 | `src/site/come-va.ts:1039` | «Leggi tutti i valori ({0} trimestri, dal {1})» e «… ({0} anni, dal {1})» | «Apri tutti i valori …» | accettate (2 chiavi) |
-| 8 | `public/regioni.html:64` | «E le tasse che versi tu, dove finiscono? Vedi la tua ricevuta →» | «E le tasse che versi tu, dove finiscono? Vai alla tua ricevuta →» | accettata: la domanda resta |
-| 9 | `public/crescita.html:65` | «E le tasse? Vedi se la pressione fiscale è salita o scesa →» | **«E le tasse? La pressione fiscale è salita o scesa? →»** | accettata **nel principio, con testo diverso**: la versione proposta («Vai alla pressione fiscale») perdeva la domanda, che per `AGENTS.md` punto 1 è il gancio |
-| 10 | `public/lavoro.html:65` | «E il PIL? Vedi se l'Italia cresce come l'Europa →» | **«E il prodotto interno lordo (PIL)? L'Italia cresce come l'Europa? →»** | come sopra, e assorbe lo scioglimento di PIL |
+Ogni riga porta **l'italiano e l'inglese**: quattro CTA vivono in HTML statico e hanno una gemella
+sotto `public/en/` che nessuna riga della prima stesura specificava; le altre passano da `en.ts`.
+
+| # | File:riga | Nuovo italiano | Nuovo inglese |
+|---|---|---|---|
+| 1 | `public/index.html:98` + `public/en/index.html:98` + `src/site/app/home.ts:309` | Mostra il flusso completo | Show the full flow |
+| 2 | `src/site/app/home.ts:344` | Apri il dettaglio | Open the detail |
+| 3 | `src/site/app/catalog.ts:230` | Apri i metadati originali nell’API BDAP *(apostrofo tipografico `’`, U+2019: con quello dritto la chiave non combacia con `en.ts:948` e `test/i18n.test.ts` fallisce)* | Open the original metadata in the BDAP API |
+| 4 | `src/site/europe.ts:385` e `:505` | Mostra la classifica completa | Show the full ranking |
+| 5 | `src/site/europe.ts:400` | Apri tutti i valori storici | Open all historical values |
+| 6 | `src/site/come-va.ts:756` | Apri tutti i valori ({0} trimestri, dal {1}) | Open all the values ({0} quarters, from {1}) |
+| 7 | `src/site/come-va.ts:1039` | Apri tutti i valori ({0} trimestri, dal {1}) *(stessa chiave della riga 6)* e Apri tutti i valori ({0} anni, dal {1}) | Open all the values ({0} quarters, from {1}) e Open all the values ({0} years, from {1}) |
+| 8 | `public/regioni.html:64` + `public/en/regioni.html:64` | E le tasse che versi tu, dove finiscono? Vai alla tua ricevuta → | And the taxes you pay, where do they go? Go to your receipt → |
+| 9 | `public/crescita.html:65` + `public/en/crescita.html:65` | E le tasse? La pressione fiscale è salita o scesa? → | And taxes? Has the tax burden gone up or down? → |
+| 10 | `public/lavoro.html:65` + `public/en/lavoro.html:65` | E il prodotto interno lordo (PIL)? L’Italia cresce come l’Europa? → | And gross domestic product (GDP)? Does Italy grow like Europe? → |
+
+Le righe 9 e 10 sono accettate **nel principio, con testo diverso** da quello proposto in origine:
+«Vai alla pressione fiscale» perdeva la domanda, che per `AGENTS.md` punto 1 è il gancio. La 10
+assorbe anche lo scioglimento di PIL.
+
+**Le quattro righe HTML statiche EN, per esteso** (nessun `—` né `–`: il divieto di
+`test/i18n.test.ts:80` vale su tutto l'HTML della pagina inglese, attributi compresi):
+
+```html
+<!-- public/en/index.html:98 -->
+<button class="account-flow-toggle" type="button" data-flow-toggle aria-controls="account-flow-visual" aria-expanded="false">Show the full flow</button>
+<!-- public/en/regioni.html:64 -->
+<p class="next-chapter"><a href="/en/le-mie-tasse">And the taxes you pay, where do they go? Go to your receipt →</a></p>
+<!-- public/en/crescita.html:65 -->
+<p class="next-chapter"><a href="/en/pressione-fiscale">And taxes? Has the tax burden gone up or down? →</a></p>
+<!-- public/en/lavoro.html:65 -->
+<p class="next-chapter"><a href="/en/crescita">And gross domestic product (GDP)? Does Italy grow like Europe? →</a></p>
+```
+
+**Vincolo da rispettare sulla riga 1:** il testo di `public/en/index.html:98` deve essere **identico**
+al valore inglese della chiave, e quello di `public/index.html:98` alla chiave italiana, perché
+`home.ts:309` riscrive quello stesso bottone appena il modulo parte; se divergono, il bottone cambia
+parole sotto gli occhi del lettore.
+
+**Chiavi di `en.ts` da rifare, una nuova e una cancellata per riga:** 4, 41, 948, 994, 1031, 1615,
+1616.
 
 Il verbo «vedi» / «leggi» è ciò che il sistema chiama verbo abilista; «scopri» ed «esplora» sono
 vietati da `AGENTS.md` punto 4. I sostituti ammessi qui sono **apri**, **mostra**, **vai a**, oppure
@@ -807,7 +1126,7 @@ vedono prima della pagina — restano verdi.
 
 | Asset | Dimensione | Fondo | Contenuto |
 |---|---|---|---|
-| `og-image.png` | **2400×1260** (1200×630 a 2×) | `--surface-dark` `#17324d` | Titolo «Come siamo messi?» in `--white`, Titillium 700, tracking `--tracking-tight`; sotto, in `--on-dark-accent` `#94c4f5`: «I dati del Ministero dell'Economia e delle Finanze, spiegati» — **sentence case, acronimo sciolto**; in basso l'indirizzo `comesiamomessi.it` in `--on-dark-soft`; il segno `.brand-mark` in alto a sinistra sulla sua scatola `--primary` |
+| `og-image.png` | **2400×1260** (1200×630 a 2×) | `--surface-dark` `#17324d` | Titolo «Come siamo messi?» in `--white`, Titillium 700, tracking `--tracking-tight`; sotto, in `--on-dark-accent` `#94c4f5`: «I dati del Ministero dell'Economia e delle Finanze **(MEF)**, spiegati» — **sentence case, acronimo sciolto, identica all'occhiello di `public/index.html:56` fissato dalla 6.2, parentesi compresa**; in basso l'indirizzo `comesiamomessi.it` in `--on-dark-soft`; il segno `.brand-mark` in alto a sinistra sulla sua scatola `--primary`. L'immagine è **una sola per tutte e due le lingue**: il testo inglese vive solo nell'`og:image:alt` delle pagine EN |
 | `logo.png` | 512×512 | `--primary` `#0066cc` | Il segno: tre barrette tricolori di altezza proporzionale 8/14/19, colori `--mark-green` / `--mark-white` / `--mark-red`, angoli `--radius-mark` scalati (8px su 31px di larghezza → ~132px su 512) |
 | `favicon.png` | 192×192 | `--primary` | Stesso segno, senza rotazione (la rotazione di −2° del CSS a 16px non si legge) |
 | `apple-touch-icon.png` | 180×180 | `--primary` | Come favicon, con un margine interno del 10% (iOS ritaglia gli angoli) |
@@ -818,7 +1137,34 @@ corrisponde. 1200×630 è il rapporto 1,91:1 dello standard Open Graph; renderiz
 nitido e rende vero, per la prima volta, il meta già presente. È una deviazione dalla misura
 indicata nel brief (1200×628), dichiarata qui.
 
-### 7.3 `theme-color`
+### 7.3 `og:image:alt` — 26 pagine, non 27
+
+L'`alt` descrive l'immagine, e l'immagine cambia: se resta indietro, ogni pagina continua a
+descrivere quella vecchia. **Correzione al presupposto del verificatore**, verificata sulle 27
+pagine: `og:image:alt` c'è in **18** pagine (tutte alla riga 20: sotto `public/` catalogo,
+debito-pubblico, europa, index, le-mie-tasse, pensioni, previsto-e-speso, regioni, ricchezza, più i
+9 gemelli sotto `public/en/`); **8** pagine hanno `og:image` ma **non** l'`alt`
+(`crescita`, `lavoro`, `pressione-fiscale`, `redditi` in IT e in EN), e lì va **aggiunto** subito
+dopo `og:image`; **1** pagina non ha nessun `og:image` (`public/analisi.html`, non pubblicata) e
+resta com'è. **Totale da toccare: 26 pagine, 13 IT e 13 EN.**
+
+Oggi i testi sono **sette varianti diverse**, tutte riferite all'immagine vecchia. Il testo nuovo è
+uno solo per lingua:
+
+```html
+<!-- 13 pagine IT -->
+<meta property="og:image:alt" content="Come siamo messi? I dati del Ministero dell'Economia e delle Finanze (MEF), spiegati. comesiamomessi.it">
+<!-- 13 pagine EN -->
+<meta property="og:image:alt" content="Come siamo messi? Italy’s Ministry of Economy and Finance (MEF) data, explained. comesiamomessi.it">
+```
+
+Vincoli verificati: nessun `—` né `–` (il divieto di `test/i18n.test.ts:80` vale anche sugli
+attributi); il titolo «Come siamo messi?» resta in italiano anche in inglese, come già oggi;
+l'apostrofo è quello tipografico `’`, come in 8 pagine EN su 9 — la correzione uniforma anche
+`public/en/index.html:20`, che oggi usa quello dritto. Il testo combacia parola per parola con
+quello stampato nell'immagine dalla 7.2 e con l'occhiello della 6.2.
+
+### 7.4 `theme-color`
 
 In tutte e 27 le pagine, subito dopo `<meta name="viewport">`:
 
@@ -974,7 +1320,28 @@ e 44px (4), che sono multipli di 4 ma non stanno nella scala semantica.
 4. **Esenti:** i valori di 1px e 2px usati come filo (`border`, `hairline`, `outline-offset`);
    `min-height: 44px` e ogni 44px che sia una misura di bersaglio tattile e non una spaziatura;
    tutto ciò che è espresso in `clamp()`, `%`, `vw`, `ch`, `fr`, `em` o `calc()`.
-5. **28px, 36px e 44px come spaziatura** sono multipli di 4 ma non stanno nella scala semantica e
+5. **Esenti tutte le regole della barra di navigazione — vincolo (c).** Nominalmente: l'intero
+   blocco `public/styles.css:141-186` (`.site-header`, `.brand`, `.brand-mark` e discendenti,
+   `.site-header nav` e discendenti, `.nav-group`, `.nav-group-toggle`, `.nav-group-links` e
+   discendenti, `.header-tools`, `.lang-toggle` e discendenti, `.source-link`, `.nav-toggle` e
+   discendenti) e l'intero blocco `@media (max-width: 1020px)` di `public/styles.css:898-917`.
+   Della barra cambiano solo i suoi token di colore, carattere e raggio: nessun `padding`,
+   `margin` o `gap` di quelle regole viene toccato. **Verifica d'uscita della fase 9:**
+   `sed -n '141,186p;898,917p' public/styles.css` deve dare lo stesso risultato prima e dopo il
+   commit, a meno dei soli nomi dei token.
+
+   Senza questa esenzione la regola meccanica colpisce **quattordici** regole, non le sei che il
+   verificatore aveva contato, e cambia altezza dei bottoni, larghezza della barra e altezza della
+   tendina, cioè struttura e comportamento: `:150` `.brand` gap 11→12; `:151` `.brand-mark` gap
+   3→4; `:158` `.site-header nav` gap 6→8; `:161` `.nav-group-toggle` gap 6→8 e padding
+   9px 13px→8px 12px (il bersaglio tattile verticale si accorcia); `:166` `.nav-group-links` gap
+   2→4; `:168` `.nav-group-links a` padding 10px 12px→12px 12px; `:175` `.header-tools` gap
+   10→12; `:177` `.lang-toggle` padding 3→4; `:178` `.lang-toggle a, span` padding
+   7px 10px→8px 12px; `:181` `.source-link` padding 9px 14px→8px 16px; `:182` `.nav-toggle` gap
+   5→4; `:908-909` `.site-header nav.open` gap 6→8 e padding 6px 10px 10px→8px 12px 12px; `:911`
+   `.nav-group-toggle` (mobile) padding 12px 8px 6px→12px 8px 8px; `:916` `.site-header nav.open a`
+   padding 10px 8px→12px 8px. `.skip-link` (`:137`) è in `rem`: già fuori dalla regola.
+6. **28px, 36px e 44px come spaziatura** sono multipli di 4 ma non stanno nella scala semantica e
    vanno portati anch'essi: 28 → **24** (dista 4 da 24 e da 32: pareggio sopra i 24px, quindi verso
    il basso), 36 → **32**, 44 → **48** solo quando è davvero una spaziatura, altrimenti resta
    perché è un bersaglio tattile (regola 4).
@@ -993,8 +1360,12 @@ Risultato atteso, valore per valore:
 | `max-width: 1099px` e `1050px` (contenitori) | `1176px` | contenitore XL |
 | `max-width: 1020px` (contenitore, `styles.css:891`, `:898`, `:1746`) | `960px` | contenitore L |
 | `max-width: 720px` (`:469`, `:1057`, `:1394`, `:1680`) | `720px` | già il contenitore M |
-| altri `max-width` minori (700, 660, 650, 640, 620) | al gradino più vicino fra 540 e 720 | uno per uno, a occhio |
-| **`@media (max-width: 1020px)` di `styles.css:909-930` (navigazione)** | **resta 1020px** | **vincolo (c): la barra non cambia comportamento** |
+| `max-width: 620px` (`:316` `.topic-featured h3`, `:318` `.topic-featured p`) | **540px** | dista 80 da 540 e 100 da 720 |
+| `max-width: 640px` (`:1428` `.come-va-tools .come-va-note`) | **720px** | dista 100 da 540 e 80 da 720 |
+| `max-width: 650px` (`:1219` `.income-intro p:not(.eyebrow)`) | **720px** | dista 110 da 540 e 70 da 720 |
+| `max-width: 660px` (`:1566` `.view-switch-note`) | **720px** | dista 120 da 540 e 60 da 720 |
+| `max-width: 700px` (`:470` `.playground-head > div:first-child > p:last-child`) | **720px** | dista 160 da 540 e 20 da 720 |
+| **`@media (max-width: 1020px)` di `styles.css:898-917` (navigazione)** | **resta 1020px** | **vincolo (c): la barra non cambia comportamento; vale anche per le spaziature, esenzione 5 della 9.1** |
 
 ---
 
@@ -1024,22 +1395,31 @@ in `styles.css`, che è della fase 2.
 ### Fase 2 — Il colore *(ATOMICA)*
 **Proprietà:** `public/styles.css`, `src/site/theme.ts`, **tutti** i `src/site/**/*.ts` che leggono
 `THEME`, più `CLAUDE.md`, `docs/design-system-italia.md` e il file di memoria.
-**Produce:** il nuovo `:root` (sostituisce le righe 6-119) con sotto il blocco `@font-face`; il
-nuovo `theme.ts`; la sostituzione dei ~177 `var()` rinominati nel corpo di `styles.css`; le 58
-tinte inline sostituite dai token (sezione 2-bis); i call site TypeScript aggiornati (sezione 3.4);
-i tre documenti riscritti (sezione 3.6). **Nessun cambio di layout**: solo colori, nomi e valori.
+**Produce:** il nuovo `:root` (**143 dichiarazioni**, sostituisce le righe 6-119) con sotto il blocco
+`@font-face`; il nuovo `theme.ts`, compresi i due campi numerici `radius` e `radiusPill` (sezione
+5.4) e la cancellazione di `greenDark` (`theme.ts:61` e `:126`); la sostituzione dei ~177 `var()`
+rinominati nel corpo di `styles.css`; **tutte e 151 le righe della sezione 2-bis-rgba** (58
+esadecimali e 93 `rgba()`, di cui 20 già decise in 2-bis e 15 in 2-ter: **116 decise lì per la prima
+volta**); i call site TypeScript aggiornati (sezione 3.4); la riscrittura della riga 1 di
+`public/styles.css`, che oggi contiene la stringa `rgba()` e farebbe fallire il cancello; i tre
+documenti riscritti (sezione 3.6). **Nessun cambio di layout**: solo colori, nomi e valori.
+Due regole da unire nello stesso passaggio, o la rinomina non ha effetto: `i.mix-financial` è
+dichiarato due volte (`styles.css:566` con `var(--blue)` e `:1698` con `#4f9bb5`, che vince).
 **Perché è indivisibile:** `read()` in `theme.ts` lancia se il token manca, e il CSS scarta al
 calcolo del valore ogni `var()` che punta a un token inesistente. Un commit che contenesse solo il
 `:root` servirebbe una pagina senza colori con tutti i test verdi.
-**Verifica:** `npm run build:site && node --test test/theme.test.ts`; poi
-`sed -n '/^:root {/,/^}/!p' public/styles.css | grep -nE '#[0-9a-fA-F]{3,8}|rgba?\('` → nessuna
-riga; poi `npm test`.
+**Verifica:** `npm run build:site && node --test test/theme.test.ts`; poi il cancello nella forma
+corretta della 2-bis
+(`sed -n '/^:root {/,/^}/!p' public/styles.css | grep -nE '#[0-9a-fA-F]{3,8}([^-_a-zA-Z0-9]|$)|rgba?\('`)
+→ nessuna riga; poi `node fix-contrasti.mjs` (12.2); poi `npm test`.
 **Commit:** sì, uno solo. `refactor(design): primario Blu Italia e token semantici del design system .italia`
 
 ### Fase 3 — Tipografia
 **Proprietà:** `public/styles.css`.
 **Produce:** la tabella 4.1 applicata, i tracking della 4.3, `--measure` sui paragrafi di corpo,
-interlinea 1,2 sui titoli e 1,5 sul corpo.
+interlinea 1,2 sui titoli e 1,5 sul corpo, **e i 77 `font-weight: 800|900` di `styles.css` portati a
+700** con le compensazioni della sezione 4.5 sui nove punti in cui il peso era il segnale (i 4 pesi
+650 e l'unico 500 vanno rispettivamente a 700 e 400 nella stessa passata).
 **Verifica:** `node scripts/check-home-mobile.ts` (390×844, IT e EN) e apertura a mano a 390, 820 e
 1280px. I test non vedono la resa.
 **Commit:** **due**. Il primo con tutto tranne l'aumento del corpo delle note; il secondo, separato
@@ -1049,8 +1429,28 @@ cambiamento con più rischio di rottura a 390px).
 
 ### Fase 4 — Maiuscole, link, fuoco, raggi, ombre
 **Proprietà:** `public/styles.css`.
-**Produce:** le 42 maiuscole CSS a sentence case con i pesi della 4.4; i link della decisione 14; la
-regola unica del fuoco e la sua eccezione inversa; `--radius` ovunque; le 28 ombre della 2-ter.
+**Produce:** le 42 maiuscole CSS a sentence case con i pesi della 4.4 (6 occhielli + 3 righe
+speciali + 33 etichette); i link della decisione 14; la regola unica del fuoco e la sua eccezione
+inversa; `--radius` ovunque; le 28 ombre della 2-ter, di cui una (`:1129`) resta letterale.
+**In più, le due regole che la decisione 2 promette e che nessuna fase produceva:**
+
+```css
+/* styles.css:1084, riscritta */
+.europe-table .is-italy { background: var(--row-italy); color: var(--ink); font-weight: 700; }
+/* riga nuova, subito sotto */
+.europe-table tr.is-italy { border-left: 4px solid var(--primary); }
+```
+
+Il selettore del bordo è `tr.is-italy`, **non** `.is-italy`: quest'ultimo colpirebbe anche le `<th>` e
+le `<td>` della colonna Italia nelle tabelle storiche, disegnando un filo verticale di 4px dentro la
+tabella. Con `tr.is-italy` il bordo tocca solo la riga della classifica di `/europa`
+(`europe.ts:563`), l'unico posto in cui l'Italia è una riga. Il `font-weight` scende a 700 perché è
+uno dei 77 siti della 4.5. `.europe-table` ha `border-collapse: collapse` (`:1068`), quindi il bordo
+su `tr` si disegna.
+**E la regola di fondo per i contenitori dei grafici chiari** (`.europe-panel` ce l'ha già a
+`:1063`, agli altri va data): `.playground-stage`, la mappa di `/redditi` e le barre a tasselli
+prendono `background: var(--card)`. È la condizione che rende vero il commento di `--primary-mid`
+(3,2677:1 su `--card`, 2,9972:1 su `--paper`): senza, la promessa resta scritta e falsa.
 **Verifica:** `npm test`; navigazione con Tab su home, `/europa` e `/redditi`, verificando che
 l'anello si veda anche dentro i pannelli scuri.
 **Commit:** sì. `feat(design): sentence case, link sottolineati, fuoco e raggi del sistema`
@@ -1059,7 +1459,14 @@ l'anello si veda anche dentro i pannelli scuri.
 **Proprietà:** `src/site/app/charts.ts`, `src/site/app/home.ts`, `src/site/europe.ts`,
 `src/site/come-va.ts`, `src/site/regioni.ts`.
 **Produce:** la sezione 5 per intero — `fontFamily` dai token, i tre Arial di `come-va.ts`, il
-tooltip unico, il pavimento di 11px, le rampe, `STACK_COLORS`, i bordi dei tasselli.
+**tooltip unico chiaro su tutti e sei i siti** (5.2, con le cinque interfacce TypeScript da
+estendere e le quattro riprese di `greenDark` fuori dai tooltip), il pavimento di 11px, le rampe,
+`STACK_COLORS`, i bordi dei tasselli, gli **otto `borderRadius` che passano a `THEME.radius` /
+`THEME.radiusPill`** (5.4), il `backgroundColor: THEME.card` sui grafici chiari (3.3 di
+`fix-contrasti`, condizione del commento di `--primary-mid`) e i **7 `fontWeight: 800` dei moduli
+ECharts portati a 700** (`home.ts:582/592/625`, `europe.ts:684/686`, `regioni.ts:714/1040`) più
+`come-va.ts:560`, che è `selected ? 800 : 700` e va risolto con una compensazione, non con un 700
+piatto (4.5).
 **Verifica:** `npm run build:site && npm test`; `node scripts/check-home-mobile.ts`;
 `node scripts/check-europe-browser.ts`; apertura a mano di `/`, `/europa`, `/lavoro`, `/regioni`,
 `/redditi` alle tre larghezze.
@@ -1069,9 +1476,46 @@ tooltip unico, il pavimento di 11px, le rampe, `STACK_COLORS`, i bordi dei tasse
 **Proprietà:** `src/site/app/nav.ts`, `src/site/app/tax-receipt.ts`, `src/site/europe.ts`,
 `src/site/app/home.ts`, `src/site/come-va.ts`, `src/site/regioni.ts`, `src/site/app/debt.ts`,
 `src/site/app/execution.ts`, `src/site/app/pensions.ts`, `src/site/i18n/en.ts`, le 27 pagine,
-`public/data/atlas.json` e `atlas.en.json`.
+`public/data/atlas.json` e `atlas.en.json`, **più `public/styles.css` limitatamente alle sei righe
+dei titoli** (666, 696, 1064, 1091, 1117, 1468): tag e selettore devono cambiare nello stesso
+commit, e la fase 4 ha già chiuso il suo. Sono le uniche sei righe di `styles.css` che questa fase
+tocca.
 **Produce:** la decisione 19 (i salti di titolo, con le copie statiche della griglia nello stesso
-commit) e la sezione 6 (acronimi e CTA).
+commit) e la sezione 6 (acronimi e CTA). In dettaglio:
+
+- **Tag:** `nav.ts:245` e `:265` `h4`→`h3`; `tax-receipt.ts:170/175/180/185` `h4`→`h3`;
+  `public/index.html:163-173` e `public/en/index.html:163-173` (22 righe, la copia statica della
+  griglia) `h4`→`h3`; `public/le-mie-tasse.html:55` e la gemella EN `h2`→`h1`;
+  `europe.ts:380` e `:865` diventano il tag calcolato `root.dataset.europe === "debt" ? "h3" : "h2"`.
+- **Selettori CSS, sei righe:** `:666` `.tax-facts-grid h4` → `.tax-facts-grid h3`; `:696`
+  `.next-grid h4` → `.next-grid h3`; `:1064` `.europe-panel h3` → `.europe-panel :is(h2, h3)`;
+  `:1091` `.europe-method h3` → `.europe-method :is(h2, h3)`; `:1117` `.europe-chart-heading h3` →
+  `.europe-chart-heading :is(h2, h3)`; `:1468` `.related-questions .next-grid h4` →
+  `.related-questions .next-grid h3`.
+  `:1064` e `:1091` non erano nell'elenco del verificatore: il primo aggancia lo stesso elemento di
+  `:1117` (oggi `:1117` lo sovrascrive per intero, quindi nessun danno visivo, ma resterebbe un
+  selettore morto), il secondo veste «Come leggere il confronto», che con la regola parametrica può
+  essere `h2` o `h3`. La forma `:is(h2, h3)` copre le due pagine con una riga sola.
+  Misura della regressione se non si aggiornano: le domande passano da `clamp(1,05–1,3rem)` in
+  `--font-display` a 18,72px in `--font-sans` su **12 pagine** (`:696` veste sia la griglia della home
+  sia le «Altre domande» in fondo a 11 pagine su 13), e la classifica di `/debito-pubblico` da
+  20px/margin 0 a 24px/margin 19,92px 0.
+  `le-mie-tasse.html:55` è l'unica modifica CSS-neutra: `.section-heading h1` (`:1048` più `:1512`)
+  ha esattamente le stesse dichiarazioni di `.section-heading h2` (`:199` più `:716` più `:1018`);
+  verificato con `getComputedStyle` prima e dopo, 60,5px / 700 / −3,93px / 59,29px / margin 0.
+  Verificato anche che nessun selettore `h3` esistente raccoglie per caso i tag nuovi (in
+  particolare `.income-page h3` `:1227` **non** raggiunge `.related-questions` su `/redditi`, perché
+  la sezione è inserita `beforebegin` del footer, fuori da `.income-page`): non serve un settimo
+  selettore.
+- **Le tre stringhe maiuscole di `home.ts:635-636`** passano alle chiavi già esistenti
+  `` t`Entrate previste` ``, `` t`Spese autorizzate` ``, `` t`Conto dello Stato` ``, e in
+  `src/site/i18n/en.ts` si **cancellano** le righe 53, 1418 e 1419. Nessuna chiave nuova: le tre in
+  sentence case sono già lì (`:42`, `:43`, `:52`). Effetto in pagina, versione inglese: le colonne
+  del sankey passano da «EXPECTED REVENUE / AUTHORISED SPENDING / STATE ACCOUNT» a «Expected revenue
+  / Authorised spending / State account».
+- **Nessun test vincola i tag** (`test/static-nav.test.ts:67-74` legge la griglia statica con
+  `/<div class="next-grid">([\s\S]*?)<\/div>/` e controlla solo gli `href`): la verifica della
+  gerarchia è a mano.
 **Verifica:** `node scripts/i18n-keys.ts --missing` → `{}`;
 `node --test test/i18n.test.ts test/static-nav.test.ts`; ispezione della gerarchia con
 `grep -oE "<h[1-6]" ` su ogni pagina resa.
@@ -1079,7 +1523,10 @@ commit) e la sezione 6 (acronimi e CTA).
 
 ### Fase 7 — Marchio e meta
 **Proprietà:** `scripts/brand/`, `public/og-image.png`, `public/logo.png`, `public/favicon.png`,
-`public/apple-touch-icon.png`, le 27 pagine (solo la riga `theme-color`).
+`public/apple-touch-icon.png`, le 27 pagine (**le righe `theme-color` e `og:image:alt`**).
+**Produce anche:** `og:image:alt` in **26 pagine** (13 IT + 13 EN): 18 da riscrivere, 8 da aggiungere
+subito dopo `og:image`; `public/analisi.html` resta esclusa perché non dichiara `og:image`. Testo e
+vincoli nella sezione 7.3.
 **Verifica:** apertura dei quattro PNG; anteprima social con un validatore Open Graph; controllo che
 `og:image:width/height` corrisponda al file.
 **Commit:** sì. `feat(marchio): og-image, logo e icone sul primario, theme-color`
@@ -1194,15 +1641,39 @@ stretta su desktop; tap target di almeno 44px; «qui sopra» e «qui sotto» anc
 singola del telefono; i grafici che entrano nella larghezza; il menu a gruppi che si apre e si
 chiude come prima; il tooltip che non esce dal viewport a 390px.
 
+**Cinque punti cambiano a schermo per forza, e vanno guardati apposta:** `styles.css:233`
+(`.history-copy label`), `:405` (`.analysis-play-hint`), `:424` (`.analysis-card .analysis-boundary`),
+`:497` (`.flow-step`) e `:767` (`.atlas-card`) sono oggi veli bianchi traslucidi
+(`rgba(255,255,255,.36–.86)`) sopra fondi tinti; con `--card: #ffffff` diventano **carta piena**. Non
+è un errore, è la conseguenza dichiarata della 2-bis-rgba: va confermata a occhio.
+
+**Cinque tooltip che devono sembrare lo stesso riquadro**, a 390px: home (sankey e serie storica sul
+pannello scuro), `/analisi` (barra a tasselli), `/europa`, `/lavoro`, `/regioni`.
+
 Comandi: `npm start` poi apertura a mano; più `node scripts/check-home-mobile.ts` e
 `node scripts/check-europe-browser.ts`, che sono gli unici due controlli automatici che guardano la
 resa a 390px e **non stanno in `npm run check`**.
 
 ### 12.2 Contrasti
 
-`node w2-contrast-finale.mjs` → **118 coppie, 0 sotto soglia** (appendice A). Da rieseguire dopo
-ogni modifica al `:root`. In più, a schermo: verifica di un'etichetta d'asse a 11px su `/regioni` e
-di una nota su `--surface-track`, che sono le due coppie con il margine più stretto.
+`node w2-contrast-finale-v2.mjs` → **118 coppie, 0 sotto soglia** (appendice A). Da rieseguire dopo
+ogni modifica al `:root`. **Attenzione:** `w2-contrast-finale.mjs` **non legge il `:root`**, ha la
+tabella dei token cablata in testa (costante `T`); il file `-v2` è la copia con i due valori
+corretti dalla verifica avversaria (`aggregateGrey: "#525252"`, `warning: "#b36b00"`) e con le tre
+righe dell'appendice A che ne dipendono. Chi cambia un token nel `:root` deve cambiarlo anche lì, o
+il controllo mente.
+
+Il secondo controllo, questo sì a lettura diretta del `:root`: `node fix-contrasti.mjs`, che risolve
+le catene `var()` di `w2-root-finale.css`, compone gli `rgba()` sul fondo senza arrotondare i canali
+e misura ogni token su **quattro** superfici chiare invece che sulla sola `--card`, confrontando il
+risultato con la promessa scritta nel commento. Dopo le correzioni non segnala più né
+`--aggregate-grey` né `--warning`; restano in elenco i token che cadono **solo** su
+`--surface-track`, che è la regola dichiarata nel commento di quel token. Nota: la sua tabella
+`CLAIMS` cita ancora il testo vecchio dei commenti di `--accent-deep` e `--primary-mid` (riscritti
+nel `:root`): va allineata prima di usarne l'output come verdetto su quei due.
+
+In più, a schermo: verifica di un'etichetta d'asse a 11px su `/regioni` e di una nota su
+`--surface-track`, che sono le due coppie con il margine più stretto.
 
 ### 12.3 Audit di conformità
 
@@ -1253,10 +1724,14 @@ Da fare **dopo** e **separatamente** dalla revisione di tono, su tutti i testi t
 
 ---
 
-## Appendice A — Output di `w2-contrast-finale.mjs`
+## Appendice A — Output di `w2-contrast-finale-v2.mjs`
 
-Rigenerabile con `node w2-contrast-finale.mjs`. **I numeri nei commenti di `:root` si copiano da
-qui.**
+Rigenerabile con `node w2-contrast-finale-v2.mjs`. **I numeri nei commenti di `:root` si copiano da
+qui.** Tre righe cambiano rispetto alla prima stesura, ed è l'unica differenza fra `-v2` e l'originale:
+`--warning` passa da orange-40 (3,31:1) a orange-35 (4,18:1) e le due righe di `--aggregate-grey`
+passano da gray-45 (4,74:1) a gray-32 (7,81:1). Il totale non cambia: **118 coppie, 0 sotto soglia**.
+Lo script ha i valori **cablati** nella costante `T`, non li legge dal `:root`: chi tocca un token
+deve toccare anche quella tabella (vedi 12.2).
 
 
 ### Testo su superfici chiare
@@ -1319,7 +1794,7 @@ qui.**
 | negativo scritto a parole | `--negative-ink red-37` | `--card` | **7,80:1** | 4,50 | OK |
 | negativo a parole sulla pagina | `--negative-ink red-37` | `--paper` | **7,16:1** | 4,50 | OK |
 | testo del .toast | `--white` | `--error-ink red-25` | **12,06:1** | 4,50 | OK |
-| --warning come testo: NON si usa | `--warning orange-40` | `--card` | **3,31:1** | 4,50 | nota — 3,31:1, sotto AA: e' solo una marca grafica |
+| --warning come testo: NON si usa | `--warning orange-35` | `--card` | **4,18:1** | 4,50 | nota — 4,18:1: comunque solo una marca grafica, mai testo |
 
 ### Pannelli scuri (slate-20)
 
@@ -1356,7 +1831,7 @@ qui.**
 | linea degli assi sulla pagina | `--axis-line slate-52` | `--paper` | **3,47:1** | 3,00 | OK |
 | bordo di bottoni, campi e select | `--line-strong slate-44` | `--card` | **5,18:1** | 3,00 | OK |
 | separatore decorativo (sotto 3:1 di proposito) | `--line slate-78` | `--card` | **1,70:1** | 3,00 | nota — 1,70:1: divide due blocchi, non identifica un componente |
-| linea di riferimento UE-27 | `--baseline = --aggregate-grey gray-45` | `--card` | **4,74:1** | 3,00 | OK |
+| linea di riferimento UE-27 | `--baseline = --aggregate-grey gray-32` | `--card` | **7,81:1** | 3,00 | OK |
 
 ### Previsione
 
@@ -1374,7 +1849,7 @@ qui.**
 | linea o barra sul fondo scheda | `--country-2 mattone` | `--card` | **8,29:1** | 3,00 | OK |
 | linea o barra sul fondo scheda | `--country-3 ocra` | `--card` | **3,61:1** | 3,00 | OK |
 | linea o barra sul fondo scheda | `--country-4 smeraldo` | `--card` | **3,28:1** | 3,00 | OK |
-| linea o barra sul fondo scheda | `--aggregate-grey = --bar-grey gray-45` | `--card` | **4,74:1** | 3,00 | OK |
+| linea o barra sul fondo scheda | `--aggregate-grey = --bar-grey gray-32` | `--card` | **7,81:1** | 3,00 | OK |
 | etichetta "UE-27" scritta in --ink | `--ink` | `--card` | **17,40:1** | 4,50 | OK |
 
 ### Serie di /lavoro
