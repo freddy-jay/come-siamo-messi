@@ -1,13 +1,20 @@
 import type { AccountDetailId } from "./types.ts";
 
 // I colori del sito, letti dal CSS. Questo è l'unico file JavaScript in cui può comparire un
-// valore di colore, e anche qui solo dentro un commento: i valori veri stanno nel blocco :root di
-// public/styles.css, che è la sola fonte. Così pagine e grafici non possono più scivolare
-// l'una dall'altra, e un colore si cambia in un posto solo.
+// valore di colore, e anche qui solo dentro un commento: i valori veri stanno nei blocchi :root e
+// :root[data-theme="dark"] di public/styles.css, che sono la sola fonte. Così pagine e grafici non
+// possono più scivolare l'una dall'altra, e un colore si cambia in un posto solo.
 //
-// La lettura avviene una volta sola, al caricamento del modulo: le variabili non cambiano dopo
-// (il sito non ha un tema scuro commutabile) e rileggerle a ogni ridisegno costerebbe un
-// ricalcolo di stile per ogni movimento del mouse sopra un grafico.
+// Il sito ha due temi, e le variabili cambiano quando il lettore cambia tema: per questo i colori
+// non si leggono più una volta sola in una costante, ma attraverso siteTheme(), che restituisce
+// l'ultima fotografia scattata. La fotografia si riscatta con refreshTheme(), che
+// src/site/app/theme-switch.ts chiama UNA volta a ogni cambio di tema, mai a ogni ridisegno:
+// rileggere il blocco :root a ogni ridisegno costerebbe un ricalcolo di stile per ogni movimento
+// del mouse sopra un grafico, e le schede si ridisegnano a ogni movimento.
+//
+// Perché una funzione e non una costante che si aggiorna da sola: un oggetto che cambia sotto i
+// piedi di chi lo ha già in mano è esattamente il tipo di magia che questo repository non vuole.
+// siteTheme() si vede dal punto in cui si usa; una costante THEME aggiornata di nascosto no.
 //
 // Se una variabile manca in :root, read() interrompe subito dicendo quale: meglio una pagina che
 // non parte con il nome del difetto in console che un grafico con i colori vuoti.
@@ -17,13 +24,6 @@ import type { AccountDetailId } from "./types.ts";
 // funzioni pure sui governi. L'unico import è un import type, che sparisce dal file emesso. Per
 // la stessa ragione l'errore qui sotto resta un Error normale invece di una sottoclasse di
 // PortalError: portarsi dietro src/site/errors.ts renderebbe theme.ts non più isolato.
-const root = getComputedStyle(document.documentElement);
-
-function read(name: string): string {
-  const value = root.getPropertyValue(name).trim();
-  if (!value) throw new Error(`theme.js: la variabile ${name} non è definita nel blocco :root di public/styles.css`);
-  return value;
-}
 
 // I quattro paesi che hanno una tinta propria su tutte le pagine.
 export type CountryCode = "DE" | "FR" | "ES" | "NL";
@@ -72,6 +72,13 @@ export interface Theme {
   readonly stack1: string;
   readonly stack2: string;
   readonly stack3: string;
+  // Il testo che sta DENTRO un riempimento pieno, non sopra una superficie: nel tema chiaro è
+  // bianco, nel tema scuro è scuro, perché lì i riempimenti sono azzurri chiari. Era scritto nei
+  // moduli come "THEME.white se non è il terzo gradino, altrimenti THEME.ink": una decisione di
+  // colore presa in TypeScript, che il tema scuro avrebbe reso sbagliata in silenzio.
+  readonly onPrimary: string;
+  readonly stackText: readonly [string, string, string];
+  readonly selectedRing: string;
   readonly line: string;
   readonly axisLine: string;
   readonly axisText: string;
@@ -123,97 +130,143 @@ export interface Theme {
 // per scelta: gli aggregati non sono paesi. Senza il grigio la stessa palette dà ALL CHECKS PASS.
 // Cinque tinte non reggono: le uniche combinazioni valide mettevano insieme due rosa e un rosso,
 // con margini appena sopra la soglia. Meglio quattro paesi per volta che colori confondibili.
-const countryPalette: CountryPalette = Object.freeze([read("--country-1"), read("--country-2"), read("--country-3"), read("--country-4")] as const);
 
-export const THEME: Theme = Object.freeze({
-  // Superfici e inchiostri.
-  card: read("--card"),
-  white: read("--white"),
-  ink: read("--ink"),
-  muted: read("--muted"),
+// Legge tutte le variabili dal blocco :root come lo vede il browser adesso, cioè con la deroga
+// del tema scuro già applicata se data-theme vale "dark". getComputedStyle si richiama a ogni
+// lettura invece di tenerlo in una costante di modulo: l'oggetto sarebbe anche vivo, ma fidarsi
+// di quel dettaglio è meno chiaro che riscattarlo.
+function readTheme(): Theme {
+  const root = getComputedStyle(document.documentElement);
 
-  // Blu Italia, il primario del sito, e sue varianti.
-  primary: read("--primary"),
-  primaryHover: read("--primary-hover"),
-  surfaceDark: read("--surface-dark"),
-  onDark: read("--on-dark"),
-  onDarkAccent: read("--on-dark-accent"),
+  function read(name: string): string {
+    const value = root.getPropertyValue(name).trim();
+    if (!value) throw new Error(`theme.js: la variabile ${name} non è definita nel blocco :root di public/styles.css`);
+    return value;
+  }
 
-  // Rosso del segno, tinte della selezione, blu della previsione, teal, blu delle pile.
-  negative: read("--negative"),
-  selected: read("--selected"),
-  selectedInverse: read("--selected-inverse"),
-  sankeyGap: read("--sankey-gap"),
-  forecast: read("--forecast"),
-  forecastLabel: read("--forecast-label"),
-  accent: read("--accent"),
-  stack1: read("--stack-1"),
-  stack2: read("--stack-2"),
-  stack3: read("--stack-3"),
+  const countryPalette: CountryPalette = Object.freeze([read("--country-1"), read("--country-2"), read("--country-3"), read("--country-4")] as const);
 
-  // Assi, linee, griglie.
-  line: read("--line"),
-  axisLine: read("--axis-line"),
-  axisText: read("--axis-text"),
-  grid: read("--grid"),
-  trackFill: read("--track-fill"),
-  pointer: read("--pointer"),
-  zeroLine: read("--zero-line"),
-  baseline: read("--baseline"),
-  bandBoundary: read("--band-boundary"),
+  return Object.freeze({
+    // Superfici e inchiostri.
+    card: read("--card"),
+    white: read("--white"),
+    ink: read("--ink"),
+    muted: read("--muted"),
 
-  // Aloni e riempimenti trasparenti.
-  primaryArea: read("--primary-area"),
-  primaryFill: read("--primary-fill"),
-  negativeFill: read("--negative-fill"),
-  compareBand: read("--compare-band"),
-  compareBandDark: read("--compare-band-dark"),
-  bandAlt: read("--band-alt"),
-  bandSelected: read("--band-selected"),
-  bandHalo: read("--band-halo"),
-  forecastBand: read("--forecast-band"),
-  onDarkAccentArea: read("--on-dark-accent-area"),
+    // Blu Italia, il primario del sito, e sue varianti.
+    primary: read("--primary"),
+    primaryHover: read("--primary-hover"),
+    surfaceDark: read("--surface-dark"),
+    onDark: read("--on-dark"),
+    onDarkAccent: read("--on-dark-accent"),
 
-  // Sopra i pannelli scuri (--surface-dark, slate-20).
-  pointerInverse: read("--pointer-inverse"),
-  elevationMedium: read("--elevation-medium"),
-  fontSans: read("--font-sans"),
-  fontMono: read("--font-mono"),
-  onDarkAxis: read("--on-dark-axis"),
-  onDarkAxisLine: read("--on-dark-axis-line"),
-  onDarkGrid: read("--on-dark-grid"),
-  onDarkLabel: read("--on-dark-label"),
-  onDarkBorder: read("--on-dark-border"),
+    // Rosso del segno, tinte della selezione, blu della previsione, teal, blu delle pile.
+    negative: read("--negative"),
+    selected: read("--selected"),
+    selectedInverse: read("--selected-inverse"),
+    sankeyGap: read("--sankey-gap"),
+    forecast: read("--forecast"),
+    forecastLabel: read("--forecast-label"),
+    accent: read("--accent"),
+    stack1: read("--stack-1"),
+    stack2: read("--stack-2"),
+    stack3: read("--stack-3"),
 
-  // Confronti fra paesi.
-  italyBlue: read("--italy-blue"),
-  aggregateGrey: read("--aggregate-grey"),
-  barGrey: read("--bar-grey"),
-  countryPalette,
-  // Il colore segue il paese su tutte le pagine: la Germania è viola su /europa come su /crescita.
-  countryColors: Object.freeze({ DE: countryPalette[0], FR: countryPalette[1], ES: countryPalette[2], NL: countryPalette[3] }),
+    // Testo dentro un riempimento. I tre gradini stanno in un elenco di tre posti e non in tre
+    // campi separati perché chi li usa cammina sui tasselli con un indice: stackText[index % 3].
+    onPrimary: read("--on-primary"),
+    stackText: Object.freeze([read("--stack-1-text"), read("--stack-2-text"), read("--stack-3-text")] as const),
+    selectedRing: read("--selected-ring"),
 
-  // Serie di /lavoro.
-  employed: read("--employed"),
-  unemployed: read("--unemployed"),
-  inactive: read("--inactive"),
+    // Assi, linee, griglie.
+    line: read("--line"),
+    axisLine: read("--axis-line"),
+    axisText: read("--axis-text"),
+    grid: read("--grid"),
+    trackFill: read("--track-fill"),
+    pointer: read("--pointer"),
+    zeroLine: read("--zero-line"),
+    baseline: read("--baseline"),
+    bandBoundary: read("--band-boundary"),
 
-  // Sankey del conto dello Stato: il colore del nodo, i quattro gradini del drill-down e il
-  // grigio del numero stampato sotto il nome.
-  sankey: Object.freeze({
-    node: Object.freeze({
-      taxRevenue: read("--sankey-tax"),
-      otherRevenue: read("--sankey-other"),
-      currentSpending: read("--sankey-current"),
-      capitalSpending: read("--sankey-capital"),
-      surplus: read("--sankey-surplus")
-    }),
-    ramp: Object.freeze({
-      taxRevenue: Object.freeze([read("--sankey-tax-1"), read("--sankey-tax-2"), read("--sankey-tax-3"), read("--sankey-tax-4")] as const),
-      otherRevenue: Object.freeze([read("--sankey-other-1"), read("--sankey-other-2"), read("--sankey-other-3"), read("--sankey-other-4")] as const),
-      currentSpending: Object.freeze([read("--sankey-current-1"), read("--sankey-current-2"), read("--sankey-current-3"), read("--sankey-current-4")] as const),
-      capitalSpending: Object.freeze([read("--sankey-capital-1"), read("--sankey-capital-2"), read("--sankey-capital-3"), read("--sankey-capital-4")] as const)
-    }),
-    note: read("--sankey-note")
-  })
-});
+    // Aloni e riempimenti trasparenti.
+    primaryArea: read("--primary-area"),
+    primaryFill: read("--primary-fill"),
+    negativeFill: read("--negative-fill"),
+    compareBand: read("--compare-band"),
+    compareBandDark: read("--compare-band-dark"),
+    bandAlt: read("--band-alt"),
+    bandSelected: read("--band-selected"),
+    bandHalo: read("--band-halo"),
+    forecastBand: read("--forecast-band"),
+    onDarkAccentArea: read("--on-dark-accent-area"),
+
+    // Sopra i pannelli scuri (--surface-dark, slate-20).
+    pointerInverse: read("--pointer-inverse"),
+    elevationMedium: read("--elevation-medium"),
+    fontSans: read("--font-sans"),
+    fontMono: read("--font-mono"),
+    onDarkAxis: read("--on-dark-axis"),
+    onDarkAxisLine: read("--on-dark-axis-line"),
+    onDarkGrid: read("--on-dark-grid"),
+    onDarkLabel: read("--on-dark-label"),
+    onDarkBorder: read("--on-dark-border"),
+
+    // Confronti fra paesi.
+    italyBlue: read("--italy-blue"),
+    aggregateGrey: read("--aggregate-grey"),
+    barGrey: read("--bar-grey"),
+    countryPalette,
+    // Il colore segue il paese su tutte le pagine: la Germania è viola su /europa come su /crescita.
+    countryColors: Object.freeze({ DE: countryPalette[0], FR: countryPalette[1], ES: countryPalette[2], NL: countryPalette[3] }),
+
+    // Serie di /lavoro.
+    employed: read("--employed"),
+    unemployed: read("--unemployed"),
+    inactive: read("--inactive"),
+
+    // Sankey del conto dello Stato: il colore del nodo, i quattro gradini del drill-down e il
+    // grigio del numero stampato sotto il nome.
+    sankey: Object.freeze({
+      node: Object.freeze({
+        taxRevenue: read("--sankey-tax"),
+        otherRevenue: read("--sankey-other"),
+        currentSpending: read("--sankey-current"),
+        capitalSpending: read("--sankey-capital"),
+        surplus: read("--sankey-surplus")
+      }),
+      ramp: Object.freeze({
+        taxRevenue: Object.freeze([read("--sankey-tax-1"), read("--sankey-tax-2"), read("--sankey-tax-3"), read("--sankey-tax-4")] as const),
+        otherRevenue: Object.freeze([read("--sankey-other-1"), read("--sankey-other-2"), read("--sankey-other-3"), read("--sankey-other-4")] as const),
+        currentSpending: Object.freeze([
+          read("--sankey-current-1"),
+          read("--sankey-current-2"),
+          read("--sankey-current-3"),
+          read("--sankey-current-4")
+        ] as const),
+        capitalSpending: Object.freeze([
+          read("--sankey-capital-1"),
+          read("--sankey-capital-2"),
+          read("--sankey-capital-3"),
+          read("--sankey-capital-4")
+        ] as const)
+      }),
+      note: read("--sankey-note")
+    })
+  });
+}
+
+let current: Theme = readTheme();
+
+// La tavolozza del sito com'è adesso. Si chiama a ogni disegno, non si conserva in una costante
+// di modulo: una costante presa all'import resterebbe ferma al tema di allora.
+export function siteTheme(): Theme {
+  return current;
+}
+
+// Rilegge il blocco :root dopo che data-theme è cambiato sull'elemento html. La chiama
+// src/site/app/theme-switch.ts, prima di annunciare l'evento themechange a cui le pagine si
+// ridisegnano.
+export function refreshTheme(): void {
+  current = readTheme();
+}

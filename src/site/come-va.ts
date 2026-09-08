@@ -27,7 +27,11 @@ import type {
   EChartsSeries,
   EChartsTitle
 } from "./echarts.ts";
-const { THEME } = typeof document === "undefined" ? { THEME: null } : await import("./theme.ts");
+// theme.ts legge il blocco :root del documento: senza DOM non si carica, e questo file viene
+// importato anche da Node (test/come-va.test.ts ne prende le funzioni pure sui governi). Si tiene
+// il modulo intero, non la sola tavolozza, perché i colori vanno riletti a ogni disegno: il sito
+// ha due temi e una fotografia presa all'import resterebbe ferma al tema di allora.
+const themeModule = typeof document === "undefined" ? null : await import("./theme.ts");
 
 // ---------------------------------------------------------------------------
 // Le forme della libreria dei grafici stanno tutte in echarts.ts, una volta sola per tutto
@@ -98,7 +102,11 @@ interface ChartColors {
   readonly grid: string;
   readonly ink: string;
   readonly card: string;
-  readonly dark: string;
+  // Il nome del governo scritto sopra la sua fascia quando e' quello scelto. Era il blu scuro dei
+  // pannelli (--surface-dark), che sul tema chiaro stava bene sopra la fascia azzurrina e sul tema
+  // scuro spariva dentro il pannello, che e' esattamente quel colore. E' l'inchiostro della
+  // pagina: scuro sul chiaro, chiaro sullo scuro, con l'alone --band-halo dietro in tutti e due.
+  readonly bandName: string;
   readonly pointer: string;
 }
 
@@ -213,7 +221,7 @@ const chartColors = (theme: Theme): ChartColors => ({
   grid: theme.grid,
   ink: theme.ink,
   card: theme.card,
-  dark: theme.surfaceDark,
+  bandName: theme.ink,
   pointer: theme.pointer
 });
 const DAY = 864e5;
@@ -288,7 +296,7 @@ const lastIndex = (values: readonly (number | null)[], end: number): number => {
 };
 
 export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale }: MountComeVaOptions): void {
-  const theme = must(THEME, "THEME: i colori del sito");
+  const theme = must(themeModule, "theme.js: i colori del sito").siteTheme();
   const host = mustBe(root, HTMLElement, "[data-come-va]");
   const C = chartColors(theme);
   // Finite le tinte, il selettore blocca l'aggiunta di un altro paese.
@@ -345,7 +353,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
             name: government.name,
             xAxis: start,
             itemStyle: { color: fill },
-            label: { show: false, fontWeight: selected ? 800 : 700, color: selected ? C.dark : C.eu }
+            label: { show: false, fontWeight: selected ? 800 : 700, color: selected ? C.bandName : C.eu }
           },
           { xAxis: end }
         ]
@@ -423,7 +431,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
               rotation: Math.PI / 2,
               style: {
                 text: item.name,
-                fill: item.selected ? C.dark : C.eu,
+                fill: item.selected ? C.bandName : C.eu,
                 align: "center",
                 verticalAlign: "middle",
                 font: `${item.selected ? 700 : 600} ${BAND_FONT}`,

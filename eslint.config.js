@@ -90,6 +90,35 @@ export default tseslint.config(
     }
   },
   {
+    // L'unica deroga alla regola qui sopra, e sta scritta nella configurazione invece che in un
+    // commento eslint-disable dentro il file, cosi' si vede da fuori quanto e' larga: una riga in
+    // un file solo.
+    //
+    // src/site/theme.ts tiene la tavolozza letta dal blocco :root in un `let`. Non puo' viaggiare
+    // dentro AppContext: theme.ts e' una foglia che non importa nulla (come-va.ts la carica con un
+    // import dinamico perche' in Node non esiste il DOM), e i colori si leggono in un centinaio di
+    // punti dentro i grafici, che non hanno il contesto sotto mano. Non puo' nemmeno sparire:
+    // rileggere le settantacinque variabili a ogni chiamata vorrebbe dire un ricalcolo di stile per
+    // ogni movimento del mouse sopra un grafico, e le schede si ridisegnano a ogni movimento.
+    //
+    // La ragione per cui la deroga non tradisce la regola: lo stato in questione NON e' del
+    // portale, e' del documento. Sono le custom property che il browser ha calcolato, e theme.ts le
+    // rispecchia. Resta visibile dal punto d'uso perche' si legge chiamando siteTheme(), che e' una
+    // chiamata di funzione e non una costante: nessuno puo' scambiarla per un valore fermo.
+    files: ["src/site/theme.ts"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            ":matches(Program, ExportNamedDeclaration) > VariableDeclaration[kind='const'] > VariableDeclarator:not([id.typeAnnotation.typeAnnotation.operator='readonly']):not([id.typeAnnotation.typeAnnotation.typeName.name=/^Readonly/]) > :matches(ObjectExpression, ArrayExpression, NewExpression:not([callee.name=/^(URL|TextDecoder)$/]):not([callee.object.name='Intl']))",
+          message: "Un oggetto a livello di modulo è stato condiviso: rendilo `as const`, annotalo `readonly` / `Readonly<…>`, o spostalo in AppContext."
+        },
+        { selector: "TSEnumDeclaration", message: "Insiemi chiusi come unioni di stringhe, non enum (Node non li toglie dal codice)." }
+      ]
+    }
+  },
+  {
     // eslint.config.js stesso e' JavaScript senza progetto tsc: le regole che chiedono i
     // tipi vanno spente una per una. Il loro elenco sta dentro disableTypeChecked.rules e
     // va copiato qui dentro: scrivere `rules` dopo lo spread sostituirebbe l'intero

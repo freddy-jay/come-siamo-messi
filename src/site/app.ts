@@ -52,6 +52,7 @@ import { rebuildDisplaySeries } from "./app/inflation.ts";
 import { renderHomeQuestions, renderRelatedQuestions, renderSiteFooter, renderSiteHeader } from "./app/nav.ts";
 import { createPensionsPlayground, pensionScenes, renderPensionMissionCard, renderPensionsExplorer } from "./app/pensions.ts";
 import { pageSize, unitMode } from "./app/state.ts";
+import { applyStoredTheme, bindThemeSwitch, onThemeChange } from "./app/theme-switch.ts";
 import { renderTaxReceipt } from "./app/tax-receipt.ts";
 import { createWealthPlayground, renderWealthExplorer, renderWealthPlacement, wealthScenes } from "./app/wealth.ts";
 
@@ -73,6 +74,11 @@ function mustBeOneOf<T extends string>(value: string | undefined, allowed: reado
   return match;
 }
 
+// Il tema prima di tutto il resto: lo script in linea nel <head> di ogni pagina ha già scritto
+// data-theme prima che arrivasse il foglio di stile, e questa riga rimette le cose a posto se una
+// pagina quello script non ce l'ha. Va comunque prima di renderSiteHeader(), che disegna
+// l'interruttore leggendo la preferenza.
+applyStoredTheme();
 renderSiteHeader();
 renderHomeQuestions();
 renderSiteFooter();
@@ -91,8 +97,47 @@ ctx.playgrounds.set("debt", createDebtPlayground(ctx));
 ctx.playgrounds.set("wealth", createWealthPlayground(ctx));
 ctx.playgrounds.set("homeAnomalies", createHomeAnomaliesPlayground(ctx));
 
+// Ridisegna tutto quello che la pagina corrente ha davvero. Serve a due cose che chiedono la
+// stessa identica lista: l'interruttore «Come pubblicato / Rivalutato a oggi», che cambia i
+// numeri, e il cambio di tema, che cambia i colori. Prima la lista stava dentro il gestore del
+// primo, e il secondo l'avrebbe copiata: due elenchi che si allontanano a ogni pagina nuova.
+//
+// Ogni riga è protetta dal nodo che quella pagina ha: chiamarla su una pagina che non ha il
+// pannello corrispondente non fa niente, ed è il motivo per cui una funzione sola basta per
+// tutte e tredici le pagine.
+function repaintPage(context: AppContext): void {
+  const { elements } = context;
+  renderInflationNote(context);
+  if (elements.accountSankey) {
+    renderSankey(context);
+    renderHistory(context);
+  }
+  if (elements.analysisDeck) {
+    renderDriverPanel(context);
+    renderExplorer(context);
+  }
+  if (elements.pensionValue) renderPensionMissionCard(context);
+  if (elements.pensionsDeck) renderPensionsExplorer(context);
+  if (elements.interestValue) renderInterestMissionCard(context);
+  if (elements.debtDeck) renderDebtExplorer(context);
+  if (elements.wealthDeck) renderWealthExplorer(context);
+  if (elements.homeAnomaliesStage) renderHomeAnomalies(context);
+  // La ricevuta delle tasse e la riga «Dove ti collochi?» disegnano anche loro dei grafici, e
+  // l'interruttore euro/quota non le toccava perché i loro numeri non dipendono dalla
+  // rivalutazione. Il tema sì: qui ci sono perché ci sono dei colori, non dei numeri.
+  if (elements.taxReceipt) renderTaxReceipt(context);
+  if (elements.wealthPlacement) renderWealthPlacement(context);
+}
+
 function bindEvents(context: AppContext): void {
   const { elements, state } = context;
+  // L'interruttore del tema e il ridisegno che ne consegue si legano qui, non al caricamento del
+  // modulo: bindEvents() gira dopo che lo snapshot e' arrivato, e repaintPage() disegna con i dati
+  // in mano. Legarlo prima vorrebbe dire un ridisegno su uno stato ancora vuoto.
+  bindThemeSwitch();
+  onThemeChange(() => {
+    repaintPage(context);
+  });
   // La soglia compatta del diagramma di flusso: era un ascolto registrato all'import di
   // home.ts, cioè un effetto del modulo. Ora nasce qui, con il contesto in mano.
   bindHomeMedia(context);
@@ -192,21 +237,7 @@ function bindEvents(context: AppContext): void {
     state.valueMode = mode;
     if (state.valueMode === "real") state.inflationPanelDismissed = false;
     rebuildDisplaySeries(context);
-    renderInflationNote(context);
-    if (elements.accountSankey) {
-      renderSankey(context);
-      renderHistory(context);
-    }
-    if (elements.analysisDeck) {
-      renderDriverPanel(context);
-      renderExplorer(context);
-    }
-    if (elements.pensionValue) renderPensionMissionCard(context);
-    if (elements.pensionsDeck) renderPensionsExplorer(context);
-    if (elements.interestValue) renderInterestMissionCard(context);
-    if (elements.debtDeck) renderDebtExplorer(context);
-    if (elements.wealthDeck) renderWealthExplorer(context);
-    if (elements.homeAnomaliesStage) renderHomeAnomalies(context);
+    repaintPage(context);
   });
   if (elements.accountSankey) {
     // Il click sui nodi/flussi del sankey passa dagli eventi ECharts (in renderSankey).
@@ -633,7 +664,15 @@ async function initializeEuropeComparison(): Promise<void> {
     // Il restringimento sta dentro il try apposta: se [data-europe] non fosse un nodo HTML
     // il codice di prima falliva qui su root.dataset, e il catch mostrava il messaggio di
     // ripiego. Con mustBe cambia il tipo dell'errore, non la strada che prende.
-    mountEuropeComparison(mustBe(root, HTMLElement, "[data-europe]"), snapshot, { t, locale: LOCALE_TAG });
+    const europeRoot = mustBe(root, HTMLElement, "[data-europe]");
+    const drawEurope = (): void => {
+      mountEuropeComparison(europeRoot, snapshot, { t, locale: LOCALE_TAG });
+    };
+    drawEurope();
+    // I colori dei grafici ECharts sono cotti dentro setOption: cambiare il tema senza ridisegnare
+    // lascerebbe una pagina scura con dentro un grafico chiaro. Le pagine con un modulo proprio si
+    // rimontano per intero, che e' anche l'unico modo per cui non serve toccare quel modulo.
+    onThemeChange(drawEurope);
   } catch (error) {
     console.error(error);
     root.textContent = t`Il confronto europeo non è disponibile in questo momento. Riprova ricaricando la pagina.`;
@@ -663,7 +702,11 @@ async function initializeRegions(): Promise<void> {
       }),
       import("./regioni.ts")
     ]);
-    mountRegionsExplorer(root, { accounts, stateSpending, inflation }, { t, locale: LOCALE_TAG });
+    const drawRegions = (): void => {
+      mountRegionsExplorer(root, { accounts, stateSpending, inflation }, { t, locale: LOCALE_TAG });
+    };
+    drawRegions();
+    onThemeChange(drawRegions);
   } catch (error) {
     console.error(error);
     root.textContent = t`I dati sulle regioni non sono disponibili in questo momento. Riprova ricaricando la pagina.`;
@@ -680,7 +723,11 @@ async function initializeComeVa(): Promise<void> {
   if (!root) return;
   try {
     const [snapshot, { mountComeVa }] = await Promise.all([fetchJson("/data/come-va.json", isComeVaSnapshot), import("./come-va.ts")]);
-    mountComeVa(root, snapshot, { t, locale: LOCALE_TAG });
+    const drawComeVa = (): void => {
+      mountComeVa(root, snapshot, { t, locale: LOCALE_TAG });
+    };
+    drawComeVa();
+    onThemeChange(drawComeVa);
   } catch (error) {
     console.error(error);
     root.textContent = t`I dati su lavoro, crescita e tasse non sono disponibili in questo momento. Riprova ricaricando la pagina.`;

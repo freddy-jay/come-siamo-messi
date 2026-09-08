@@ -12,7 +12,7 @@ import {
   assignCountryColors
 } from "./europe-model.ts";
 import type { EuropeDisplayUnit, EuropeRankedRow, EuropeRanking } from "./europe-model.ts";
-import { THEME } from "./theme.ts";
+import { siteTheme } from "./theme.ts";
 import { must, mustBe, PortalError } from "./errors.ts";
 import { echartsLibrary } from "./echarts.ts";
 import { escapeHtml } from "./text.ts";
@@ -123,9 +123,9 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
   // l'Italia?": lo stesso paese ha la stessa tinta ovunque, l'Italia è l'unica azzurra e finite
   // le tinte le caselle in eccesso si disattivano.
   let historyColors = new Map<string, string>();
-  const historyPalette = THEME.countryPalette;
+  const historyPalette = siteTheme().countryPalette;
   const historyColor = (geo: string): string =>
-    geo === "IT" ? THEME.italyBlue : AGGREGATES.includes(geo) ? THEME.aggregateGrey : (historyColors.get(geo) ?? THEME.aggregateGrey);
+    geo === "IT" ? siteTheme().italyBlue : AGGREGATES.includes(geo) ? siteTheme().aggregateGrey : (historyColors.get(geo) ?? siteTheme().aggregateGrey);
   const units: Record<EuropeDisplayUnit, string> = { gdp: t`% del PIL`, spending: t`% della spesa pubblica totale`, perCapita: t`Euro per abitante` };
   const label = (geo: string): string => {
     if (!AGGREGATES.includes(geo)) return must(names.of(geo === "EL" ? "GR" : geo), `nome del paese ${geo}`);
@@ -332,7 +332,7 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
     const visibleRows = state.expanded ? ranks.rows : featured;
     state.historyGeos ??= featured.map(row => row.geo);
     const historyGeos = state.historyGeos;
-    historyColors = assignCountryColors(historyGeos, historyColors, THEME.countryPalette, THEME.countryColors);
+    historyColors = assignCountryColors(historyGeos, historyColors, siteTheme().countryPalette, siteTheme().countryColors);
     // Le linee spente restano nella legenda: spegnerle e’ reversibile con lo stesso tocco.
     const visibleGeos = historyGeos.filter(geo => !state.historyHidden.includes(geo));
     // Italia e aggregati hanno un colore proprio e non consumano la tavolozza: il limite vale solo
@@ -516,10 +516,10 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
           axisLabel: {
             fontSize: 13,
             rich: {
-              rn: { width: 32, align: "left", color: THEME.ink },
-              rb: { width: 32, align: "left", fontWeight: 700, color: THEME.ink },
-              n: { width: 84, align: "left", overflow: "truncate", color: THEME.ink },
-              b: { width: 84, align: "left", fontWeight: 700, overflow: "truncate", color: THEME.ink }
+              rn: { width: 32, align: "left", color: siteTheme().ink },
+              rb: { width: 32, align: "left", fontWeight: 700, color: siteTheme().ink },
+              n: { width: 84, align: "left", overflow: "truncate", color: siteTheme().ink },
+              b: { width: 84, align: "left", fontWeight: 700, overflow: "truncate", color: siteTheme().ink }
             }
           },
           axisTick: { show: false },
@@ -528,7 +528,7 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
         series: [
           {
             type: "bar",
-            data: visibleRows.map(row => ({ value: row.value, itemStyle: { color: row.geo === "IT" ? THEME.italyBlue : THEME.barGrey } })),
+            data: visibleRows.map(row => ({ value: row.value, itemStyle: { color: row.geo === "IT" ? siteTheme().italyBlue : siteTheme().barGrey } })),
             barMaxWidth: 22,
             // Il riferimento UE-27 è un aggregato, non un paese: grigio tratteggiato come le sue
             // linee nella serie storica. Azzurro resta solo l'Italia. Passa sopra le barre (prima
@@ -541,17 +541,17 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
               symbol: "none",
               label: { show: false },
               data: [
-                { xAxis: aggregate.value, lineStyle: { color: THEME.card, type: "solid", width: 6 } },
+                { xAxis: aggregate.value, lineStyle: { color: siteTheme().card, type: "solid", width: 6 } },
                 {
                   xAxis: aggregate.value,
-                  lineStyle: { color: THEME.aggregateGrey, type: "dashed", width: 2 },
+                  lineStyle: { color: siteTheme().aggregateGrey, type: "dashed", width: 2 },
                   label: {
                     show: true,
                     position: "start",
                     formatter: t`UE-27`,
-                    color: THEME.ink,
+                    color: siteTheme().ink,
                     fontSize: 12,
-                    backgroundColor: THEME.card,
+                    backgroundColor: siteTheme().card,
                     padding: [1, 3],
                     borderRadius: 3
                   }
@@ -575,10 +575,10 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
             label: {
               show: true,
               position: "right",
-              backgroundColor: THEME.card,
+              backgroundColor: siteTheme().card,
               padding: [1, 3],
               borderRadius: 3,
-              color: THEME.ink,
+              color: siteTheme().ink,
               fontSize: 12,
               formatter: (p: EuropeValueParam): string => {
                 const row = must(visibleRows[p.dataIndex], "riga della classifica sotto l'etichetta");
@@ -618,7 +618,7 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
           const cell = observation(snapshot, state.metric, state.unit, geo, historyYear);
           if (cell.flag) shownFlags.push(cell);
           return cell.flag
-            ? { ...cell, symbolSize: geo === "IT" ? 8 : 6, itemStyle: { color: THEME.card, borderColor: historyColor(geo), borderWidth: 2 } }
+            ? { ...cell, symbolSize: geo === "IT" ? 8 : 6, itemStyle: { color: siteTheme().card, borderColor: historyColor(geo), borderWidth: 2 } }
             : cell;
         })
       }))

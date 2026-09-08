@@ -16,6 +16,7 @@
   "app/playground.js",
   "app/state.js",
   "app/tax-receipt.js",
+  "app/theme-switch.js",
   "app/wealth.js",
   "apple-touch-icon.png",
   "catalogo.html",
