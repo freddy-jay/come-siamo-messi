@@ -931,7 +931,12 @@ i.mix-financial { background: var(--stack-3); }
 .tax-receipt li > button:hover, .tax-receipt li.open > button { background: var(--surface-soft); }
 /* Il sottolineato tratteggiato dice "questa riga si apre": vale solo per la voce
    cliccabile, non per le sottovoci elencate dentro al dettaglio. */
-.tax-receipt li > button span { min-width: 0; font-size: 14px; line-height: 1.3; text-decoration: underline dashed var(--line-strong); text-underline-offset: 3px; }
+/* Le voci della ricevuta sono bottoni, non link: il design system riserva la sottolineatura
+   ai link, e tredici righe sottolineate una sotto l'altra facevano sembrare lo scontrino un muro
+   di collegamenti. La riga si apre lo stesso: la scheda lo dice sopra, e la sottolineatura
+   tratteggiata compare al passaggio e col fuoco da tastiera. */
+.tax-receipt li > button span { min-width: 0; font-size: 14px; line-height: 1.3; text-underline-offset: 3px; }
+.tax-receipt li > button:hover span, .tax-receipt li > button:focus-visible span, .tax-receipt li.open > button span { text-decoration: underline dashed var(--line-strong); }
 .tax-receipt li b { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 14px; white-space: nowrap; }
 .tax-receipt li small { min-width: 48px; color: var(--muted); font-size: 12px; text-align: right; }
 /* Barra dentro il pulsante, non in fondo al <li>: con il dettaglio aperto restava
