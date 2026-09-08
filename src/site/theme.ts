@@ -57,16 +57,23 @@ export interface Theme {
   readonly white: string;
   readonly ink: string;
   readonly muted: string;
-  readonly green: string;
-  readonly greenDark: string;
-  readonly greenMid: string;
-  readonly lime: string;
-  readonly italyRed: string;
-  readonly orange: string;
+  readonly primary: string;
+  readonly primaryHover: string;
+  readonly surfaceDark: string;
+  readonly onDark: string;
+  readonly onDarkAccent: string;
+  readonly negative: string;
+  readonly selected: string;
+  readonly selectedInverse: string;
+  readonly sankeyGap: string;
+  readonly forecast: string;
   readonly forecastLabel: string;
-  readonly teal: string;
-  readonly blue: string;
-  readonly hairline: string;
+  readonly accent: string;
+  readonly stack1: string;
+  readonly stack2: string;
+  readonly stack3: string;
+  readonly line: string;
+  readonly axisLine: string;
   readonly axisText: string;
   readonly grid: string;
   readonly trackFill: string;
@@ -74,16 +81,16 @@ export interface Theme {
   readonly zeroLine: string;
   readonly baseline: string;
   readonly bandBoundary: string;
-  readonly greenArea: string;
-  readonly greenFill: string;
-  readonly redFill: string;
+  readonly primaryArea: string;
+  readonly primaryFill: string;
+  readonly negativeFill: string;
   readonly compareBand: string;
   readonly compareBandDark: string;
   readonly bandAlt: string;
   readonly bandSelected: string;
   readonly bandHalo: string;
   readonly forecastBand: string;
-  readonly limeArea: string;
+  readonly onDarkAccentArea: string;
   readonly onDarkAxis: string;
   readonly onDarkAxisLine: string;
   readonly onDarkGrid: string;
@@ -97,6 +104,10 @@ export interface Theme {
   readonly employed: string;
   readonly unemployed: string;
   readonly inactive: string;
+  readonly pointerInverse: string;
+  readonly elevationMedium: string;
+  readonly fontSans: string;
+  readonly fontMono: string;
   readonly sankey: SankeyTheme;
 }
 
@@ -121,21 +132,28 @@ export const THEME: Theme = Object.freeze({
   ink: read("--ink"),
   muted: read("--muted"),
 
-  // Verde del sito e sue varianti.
-  green: read("--green"),
-  greenDark: read("--green-dark"),
-  greenMid: read("--green-mid"),
-  lime: read("--lime"),
+  // Blu Italia, il primario del sito, e sue varianti.
+  primary: read("--primary"),
+  primaryHover: read("--primary-hover"),
+  surfaceDark: read("--surface-dark"),
+  onDark: read("--on-dark"),
+  onDarkAccent: read("--on-dark-accent"),
 
-  // Rossi, arancio, teal, azzurro chiaro.
-  italyRed: read("--italy-red"),
-  orange: read("--orange"),
+  // Rosso del segno, tinte della selezione, blu della previsione, teal, blu delle pile.
+  negative: read("--negative"),
+  selected: read("--selected"),
+  selectedInverse: read("--selected-inverse"),
+  sankeyGap: read("--sankey-gap"),
+  forecast: read("--forecast"),
   forecastLabel: read("--forecast-label"),
-  teal: read("--teal"),
-  blue: read("--blue"),
+  accent: read("--accent"),
+  stack1: read("--stack-1"),
+  stack2: read("--stack-2"),
+  stack3: read("--stack-3"),
 
   // Assi, linee, griglie.
-  hairline: read("--hairline"),
+  line: read("--line"),
+  axisLine: read("--axis-line"),
   axisText: read("--axis-text"),
   grid: read("--grid"),
   trackFill: read("--track-fill"),
@@ -145,18 +163,22 @@ export const THEME: Theme = Object.freeze({
   bandBoundary: read("--band-boundary"),
 
   // Aloni e riempimenti trasparenti.
-  greenArea: read("--green-area"),
-  greenFill: read("--green-fill"),
-  redFill: read("--red-fill"),
+  primaryArea: read("--primary-area"),
+  primaryFill: read("--primary-fill"),
+  negativeFill: read("--negative-fill"),
   compareBand: read("--compare-band"),
   compareBandDark: read("--compare-band-dark"),
   bandAlt: read("--band-alt"),
   bandSelected: read("--band-selected"),
   bandHalo: read("--band-halo"),
   forecastBand: read("--forecast-band"),
-  limeArea: read("--lime-area"),
+  onDarkAccentArea: read("--on-dark-accent-area"),
 
-  // Sopra i pannelli verde scuro.
+  // Sopra i pannelli scuri (--surface-dark, slate-20).
+  pointerInverse: read("--pointer-inverse"),
+  elevationMedium: read("--elevation-medium"),
+  fontSans: read("--font-sans"),
+  fontMono: read("--font-mono"),
   onDarkAxis: read("--on-dark-axis"),
   onDarkAxisLine: read("--on-dark-axis-line"),
   onDarkGrid: read("--on-dark-grid"),

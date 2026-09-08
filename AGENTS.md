@@ -31,3 +31,10 @@ Una pagina nuova tocca questi punti, e i test (`npm test`) segnalano ogni diment
 8. Script di sync in TypeScript con controllo del dominio ufficiale e tipi dello snapshot in `src/site/types.ts`, snapshot in `public/data/`, test sullo snapshot; e le due righe in `package.json`, `sync:<nome>` e il suo aggancio alla catena di `sync`. Senza l'aggancio lo script esiste ma non lo esegue nessuno: succede oggi a `scripts/sync-territorial-accounts.ts` e `scripts/sync-state-spending-regions.ts`.
 9. `README.md` (fonte, metodo, limiti) e `analyses.md`.
 10. Verifica visiva a 390, 820 e 1280 px, in italiano e in inglese.
+
+## Riferimenti esterni
+
+- `docs/design-system-italia.md` — trascrizione delle regole del design system `.italia`
+  (Designers Italia, fondamenti) con i token ufficiali e l'elenco dei punti in cui questo portale
+  fa diversamente. Il portale non è un servizio pubblico e non è tenuto a quelle regole: il
+  documento serve a citare la fonte, non a imporla.

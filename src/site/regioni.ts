@@ -15,13 +15,12 @@ import { escapeHtml } from "./text.ts";
 import type { EChartsGrid, EChartsInstance, EChartsLabel, EChartsMarkLine, EChartsMarkPoint, EChartsSeries, EChartsTooltip } from "./echarts.ts";
 import type { InflationSnapshot, StateSpendingRegionsSnapshot, TerritorialAccountsSnapshot, TerritorialRegion, Translate } from "./types.ts";
 
-const GREEN = THEME.green,
-  RED = THEME.italyRed,
-  TEAL = THEME.teal,
+const PRIMARY = THEME.primary,
+  NEGATIVE = THEME.negative,
+  ACCENT = THEME.accent,
   INK = THEME.ink,
   AXIS = THEME.axisText,
   GRID = THEME.grid,
-  DARK = THEME.greenDark,
   SURFACE = THEME.card;
 
 // Gli insiemi chiusi della pagina: la domanda aperta, la vista della domanda 2, la misura
@@ -317,7 +316,16 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
   };
 
   const baseGrid = (tall: boolean): EChartsGrid => ({ left: compact() ? 122 : 176, right: compact() ? 50 : 62, top: tall ? 8 : 30, bottom: 30 });
-  const tooltipStyle: EChartsTooltip = { backgroundColor: DARK, borderWidth: 0, textStyle: { color: THEME.white, fontSize: 12 }, confine: true };
+  const tooltipStyle: EChartsTooltip = {
+    backgroundColor: SURFACE,
+    borderColor: THEME.axisLine,
+    borderWidth: 1,
+    borderRadius: 4,
+    padding: [8, 12],
+    extraCssText: `box-shadow: ${THEME.elevationMedium};`,
+    textStyle: { color: INK, fontSize: 12, fontFamily: THEME.fontSans },
+    confine: true
+  };
 
   // L'attacco della pagina è un fatto, non una definizione: appena i dati arrivano
   // sostituiamo il testo di riserva con la risposta per l'anno scelto, come su Europa.
@@ -356,7 +364,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
       select(t`Anno`, "year", yearOptions, year)
     );
     el("[data-hint]").innerHTML =
-      `<b>${escapeHtml(t`Tocca una regione`)}</b> ${escapeHtml(t`per vedere com’è cambiata dal ${firstYear}.`)} ${key(GREEN, t`versa più di quanto riceve`)} ${key(RED, t`riceve più di quanto versa`)}`;
+      `<b>${escapeHtml(t`Tocca una regione`)}</b> ${escapeHtml(t`per vedere com’è cambiata dal ${firstYear}.`)} ${key(PRIMARY, t`versa più di quanto riceve`)} ${key(NEGATIVE, t`riceve più di quanto versa`)}`;
     chartNode.className = "regions-chart tall";
     chartNode.setAttribute("aria-label", t`Residuo fiscale per territorio nel ${year}. I valori sono nella tabella.`);
     chart?.resize();
@@ -373,7 +381,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
         xAxis: {
           type: "value",
           splitNumber: compact() ? 3 : 6,
-          axisLabel: { color: AXIS, fontSize: 11, hideOverlap: true, formatter: (value: number) => number(value, 0, true) },
+          axisLabel: { color: AXIS, fontFamily: THEME.fontMono, fontSize: 12, hideOverlap: true, formatter: (value: number) => number(value, 0, true) },
           splitLine: { lineStyle: { color: GRID } },
           axisLine: { show: false },
           axisTick: { show: false }
@@ -385,7 +393,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
             triggerEvent: true,
             axisTick: { show: false },
             axisLine: { show: false },
-            axisLabel: { color: INK, fontSize: compact() ? 11 : 12.5, fontWeight: 600, width: compact() ? 116 : 168, overflow: "truncate" }
+            axisLabel: { color: INK, fontSize: compact() ? 12 : 12.5, fontWeight: 600, width: compact() ? 116 : 168, overflow: "truncate" }
           },
           // Colonna dei valori a destra invece dell'etichetta appesa alla punta: su una
           // barra negativa "destra" è l'estremo dello zero, quindi tutti i numeri negativi
@@ -398,7 +406,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
             axisLine: { show: false },
             axisLabel: {
               color: INK,
-              fontSize: compact() ? 10.5 : 12,
+              fontSize: compact() ? 12 : 12,
               fontWeight: 700,
               formatter: (_value: string, index: number) => number(seriesValue(values, index), 1, true)
             }
@@ -416,7 +424,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
             backgroundStyle: { color: THEME.trackFill },
             data: ascending.map(row => ({
               value: Number(billions(row.residual).toFixed(2)),
-              itemStyle: { color: row.residual >= 0 ? GREEN : RED, borderRadius: row.residual >= 0 ? [0, 4, 4, 0] : [4, 0, 0, 4] }
+              itemStyle: { color: row.residual >= 0 ? PRIMARY : NEGATIVE, borderRadius: row.residual >= 0 ? [0, 4, 4, 0] : [4, 0, 0, 4] }
             })),
             // Lo zero e’ una linea di struttura, non un dato incerto: senza type ECharts la disegna
             // tratteggiata, e il tratteggio nel sito significa gia’ altro.
@@ -477,8 +485,8 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
         )
     );
     el("[data-hint]").innerHTML = flows
-      ? `${escapeHtml(t`Entrate e spese pubbliche nella regione, anno per anno.`)} ${key(GREEN, t`entrate`)} ${key(TEAL, t`spese`)}`
-      : `${escapeHtml(t`Residuo fiscale anno per anno.`)} ${key(GREEN, t`versa più di quanto riceve`)} ${key(RED, t`riceve più di quanto versa`)}. ${escapeHtml(t`Il ${year} è evidenziato.`)}`;
+      ? `${escapeHtml(t`Entrate e spese pubbliche nella regione, anno per anno.`)} ${key(PRIMARY, t`entrate`)} ${key(ACCENT, t`spese`)}`
+      : `${escapeHtml(t`Residuo fiscale anno per anno.`)} ${key(PRIMARY, t`versa più di quanto riceve`)} ${key(NEGATIVE, t`riceve più di quanto versa`)}. ${escapeHtml(t`Il ${year} è evidenziato.`)}`;
     chartNode.className = "regions-chart";
     chartNode.setAttribute(
       "aria-label",
@@ -493,7 +501,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
       position: index === last ? "right" : index > 0 && seriesValue(data, index - 1) > seriesValue(data, index) ? "bottom" : "top",
       distance: 8,
       color: INK,
-      fontWeight: 800,
+      fontWeight: 700,
       fontSize: 12,
       formatter,
       // Alone del colore della scheda: senza, la linea passa dentro le cifre e del "+"
@@ -531,10 +539,10 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
             symbol: "circle",
             symbolSize: 8,
             showSymbol: false,
-            lineStyle: { color: GREEN, width: 2.5 },
-            itemStyle: { color: GREEN },
+            lineStyle: { color: PRIMARY, width: 2.5 },
+            itemStyle: { color: PRIMARY },
             emphasis: { focus: "none" },
-            markPoint: marker(revenue, GREEN, seriesValue(revenue, index) >= seriesValue(spending, index))
+            markPoint: marker(revenue, PRIMARY, seriesValue(revenue, index) >= seriesValue(spending, index))
           },
           {
             name: t`Spese`,
@@ -543,14 +551,14 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
             symbol: "circle",
             symbolSize: 8,
             showSymbol: false,
-            lineStyle: { color: TEAL, width: 2.5 },
-            itemStyle: { color: TEAL },
+            lineStyle: { color: ACCENT, width: 2.5 },
+            itemStyle: { color: ACCENT },
             emphasis: { focus: "none" },
-            markPoint: marker(spending, TEAL, seriesValue(spending, index) > seriesValue(revenue, index))
+            markPoint: marker(spending, ACCENT, seriesValue(spending, index) > seriesValue(revenue, index))
           }
         ]
-      : // Verde sopra lo zero, rosso sotto: la domanda 1 insegna quel codice colore una
-        // schermata prima, e qui una curva tutta negativa era verde. Il visualMap piecewise
+      : // Blu sopra lo zero, rosso sotto: la domanda 1 insegna quel codice colore una
+        // schermata prima, e qui una curva tutta negativa era blu. Il visualMap piecewise
         // di ECharts va in errore in questa build, quindi il segno lo portano due aree mute
         // ritagliate a zero e la linea resta il tratto neutro che porta punto e tooltip.
         [
@@ -589,7 +597,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
             symbol: "none",
             z: 1,
             lineStyle: { opacity: 0 },
-            areaStyle: { color: THEME.greenFill, origin: 0 }
+            areaStyle: { color: THEME.primaryFill, origin: 0 }
           },
           {
             type: "line",
@@ -598,7 +606,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
             symbol: "none",
             z: 1,
             lineStyle: { opacity: 0 },
-            areaStyle: { color: THEME.redFill, origin: 0 }
+            areaStyle: { color: THEME.negativeFill, origin: 0 }
           }
         ];
     chart?.resize();
@@ -608,9 +616,17 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
         // Spazio a destra per l'etichetta del punto attivo quando cade sull'ultimo anno,
         // in tutte e due le viste: prima la vista flussi ne prendeva 96px su 341 per le
         // etichette di fine linea e la vista residuo appena 16, e il numero usciva dal bordo.
-        grid: { left: compact() ? 46 : 58, right: compact() ? 48 : 74, top: 30, bottom: 30 },
+        grid: { left: compact() ? 46 : 58, right: compact() ? 48 : 74, top: 32, bottom: 32 },
         legend: flows
-          ? { top: 0, right: 0, icon: "roundRect", itemWidth: 14, itemHeight: 6, textStyle: { color: INK, fontWeight: 600 }, data: [t`Entrate`, t`Spese`] }
+          ? {
+              top: 0,
+              right: 0,
+              icon: "roundRect",
+              itemWidth: 14,
+              itemHeight: 6,
+              textStyle: { color: INK, fontWeight: 600, fontFamily: THEME.fontSans },
+              data: [t`Entrate`, t`Spese`]
+            }
           : undefined,
         tooltip: {
           ...tooltipStyle,
@@ -629,13 +645,13 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
           boundaryGap: false,
           axisLabel: {
             color: AXIS,
-            fontSize: 11,
+            fontSize: 12,
             interval: (index: number) => {
               const step = compact() ? 6 : 3;
               return index === last || (index % step === 0 && last - index >= step / 2);
             }
           },
-          axisLine: { lineStyle: { color: THEME.hairline } },
+          axisLine: { lineStyle: { color: THEME.axisLine } },
           axisTick: { show: false }
         },
         yAxis: {
@@ -644,8 +660,8 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
           name: t`mld €`,
           nameLocation: "end",
           nameGap: 8,
-          nameTextStyle: { color: AXIS, fontSize: 10, align: "left" },
-          axisLabel: { color: AXIS, fontSize: 11, formatter: (value: number) => number(value, 0) },
+          nameTextStyle: { color: AXIS, fontSize: 12, align: "left" },
+          axisLabel: { color: AXIS, fontFamily: THEME.fontMono, fontSize: 12, formatter: (value: number) => number(value, 0) },
           splitLine: { lineStyle: { color: GRID } },
           axisLine: { show: false }
         },
@@ -749,7 +765,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
     chart?.setOption(
       {
         animationDuration: 300,
-        grid: { ...baseGrid(true), top: 34, right: compact() ? 56 : 70 },
+        grid: { ...baseGrid(true), top: 32, right: compact() ? 56 : 70 },
         tooltip: {
           ...tooltipStyle,
           trigger: "item",
@@ -765,7 +781,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
           splitNumber: compact() ? 3 : 5,
           axisLabel: {
             color: AXIS,
-            fontSize: 11,
+            fontSize: 12,
             hideOverlap: true,
             formatter: (value: number) => (measure === "perCapita" ? grouped(value, 0) : format(value))
           },
@@ -779,7 +795,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
             data: ascending.map(row => shortName(row.name)),
             axisTick: { show: false },
             axisLine: { show: false },
-            axisLabel: { color: INK, fontSize: compact() ? 11 : 12.5, fontWeight: 600, width: compact() ? 116 : 168, overflow: "truncate" }
+            axisLabel: { color: INK, fontSize: compact() ? 12 : 12.5, fontWeight: 600, width: compact() ? 116 : 168, overflow: "truncate" }
           },
           // Come nella domanda 1: i valori in colonna, così la linea Italia non attraversa
           // più le cifre delle regioni vicine alla media, che sono quelle che contano.
@@ -791,7 +807,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
             axisLine: { show: false },
             axisLabel: {
               color: INK,
-              fontSize: compact() ? 10.5 : 12,
+              fontSize: compact() ? 12 : 12,
               fontWeight: 700,
               formatter: (_value: string, index: number) => format(must(ascending[index], `riga ${index} della classifica`).value)
             }
@@ -803,7 +819,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
             yAxisIndex: 0,
             barWidth: compact() ? 18 : 22,
             data: ascending.map(row => Number(row.value.toFixed(2))),
-            itemStyle: { color: GREEN, borderRadius: [0, 4, 4, 0] },
+            itemStyle: { color: PRIMARY, borderRadius: [0, 4, 4, 0] },
             showBackground: true,
             backgroundStyle: { color: THEME.trackFill },
             // Il tratteggio qui e’ voluto e dichiarato: e’ un riferimento (il valore Italia), non una
@@ -819,8 +835,8 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
                     label: {
                       position: "end",
                       color: INK,
-                      fontWeight: 800,
-                      fontSize: 11,
+                      fontWeight: 700,
+                      fontSize: 12,
                       textBorderColor: SURFACE,
                       textBorderWidth: 3,
                       formatter: `${t`Italia`} ${format(italyValue)}`

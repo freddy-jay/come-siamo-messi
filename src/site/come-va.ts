@@ -97,6 +97,7 @@ interface ChartColors {
   readonly axisLine: string;
   readonly grid: string;
   readonly ink: string;
+  readonly card: string;
   readonly dark: string;
   readonly pointer: string;
 }
@@ -208,10 +209,11 @@ interface GeoTaxChange {
 const chartColors = (theme: Theme): ChartColors => ({
   eu: theme.aggregateGrey,
   axis: theme.axisText,
-  axisLine: theme.hairline,
+  axisLine: theme.axisLine,
   grid: theme.grid,
   ink: theme.ink,
-  dark: theme.greenDark,
+  card: theme.card,
+  dark: theme.surfaceDark,
   pointer: theme.pointer
 });
 const DAY = 864e5;
@@ -219,11 +221,11 @@ const date = (text: string): number => Date.parse(`${text}T00:00:00Z`);
 // La larghezza vera del nome di un governo: serve per sapere se ci sta disteso nella fascia
 // o, ruotato di novanta gradi, nell'altezza del pannello. Stimarla sul numero di lettere
 // sbagliava di dieci pixel e lasciava senza nome proprio le fasce più larghe.
-const BAND_FONT = "11px Arial, Helvetica, sans-serif";
+const BAND_FONT = `12px ${typeof document === "undefined" ? "sans-serif" : getComputedStyle(document.documentElement).getPropertyValue("--font-sans").trim() || "sans-serif"}`;
 const measureContext = typeof document === "undefined" ? null : document.createElement("canvas").getContext("2d");
 const nameWidth = (name: string, bold: boolean): number => {
   if (!measureContext) return name.length * 6.4;
-  measureContext.font = `${bold ? 800 : 700} ${BAND_FONT}`;
+  measureContext.font = `${bold ? 700 : 600} ${BAND_FONT}`;
   return measureContext.measureText(name).width;
 };
 
@@ -363,8 +365,8 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
     label: {
       show: false,
       position: "insideTop",
-      fontSize: 11,
-      fontFamily: "Arial, Helvetica, sans-serif",
+      fontSize: 12,
+      fontFamily: theme.fontSans,
       distance: 6,
       overflow: "none",
       textBorderColor: theme.bandHalo,
@@ -424,7 +426,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
                 fill: item.selected ? C.dark : C.eu,
                 align: "center",
                 verticalAlign: "middle",
-                font: `${item.selected ? 800 : 700} ${BAND_FONT}`,
+                font: `${item.selected ? 700 : 600} ${BAND_FONT}`,
                 stroke: theme.bandHalo,
                 lineWidth: 3
               }
@@ -446,18 +448,34 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       ...(splitNumber ? { splitNumber } : {}),
       axisLine: { lineStyle: { color: C.axisLine } },
       axisTick: { show: false },
-      axisLabel: { color: C.axis, fontSize: 11, formatter: (value: number): string => String(new Date(value).getUTCFullYear()), hideOverlap: true },
+      axisLabel: {
+        color: C.axis,
+        fontFamily: theme.fontMono,
+        fontSize: 12,
+        formatter: (value: number): string => String(new Date(value).getUTCFullYear()),
+        hideOverlap: true
+      },
       splitLine: { show: false }
     },
-    yAxis: { type: "value", scale: true, boundaryGap: ["4%", topGap], axisLabel: { color: C.axis, fontSize: 11 }, splitLine: { lineStyle: { color: C.grid } } }
+    yAxis: {
+      type: "value",
+      scale: true,
+      boundaryGap: ["4%", topGap],
+      axisLabel: { color: C.axis, fontFamily: theme.fontMono, fontSize: 12 },
+      splitLine: { lineStyle: { color: C.grid } }
+    }
   });
   const tooltipBase = {
     trigger: "axis",
     triggerOn: "mousemove|click",
     axisPointer: { type: "line", lineStyle: { color: C.pointer, width: 1 } },
-    backgroundColor: C.dark,
-    borderWidth: 0,
-    textStyle: { color: theme.white, fontSize: 12 },
+    backgroundColor: C.card,
+    borderColor: C.axisLine,
+    borderWidth: 1,
+    borderRadius: 4,
+    padding: [8, 12],
+    extraCssText: `box-shadow: ${theme.elevationMedium};`,
+    textStyle: { color: C.ink, fontSize: 12, fontFamily: theme.fontSans },
     confine: true
   };
   // Con più pannelli il pixel toccato va convertito con l'asse del pannello che lo contiene:
@@ -539,7 +557,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       <div class="analysis-echart come-va-chart tall" data-chart role="img" aria-label="${t`Occupati, disoccupati e inattivi in Italia, trimestre per trimestre, con i governi in carica`}"></div>
       <div class="come-va-legend">${MEASURES.map(([, name, color]) => `<span><i style="color:${color}"></i>${name}</span>`).join("")}</div>
       <p class="come-va-note" data-note aria-live="polite"></p>
-      <details class="europe-history-details"><summary>${t`Leggi tutti i valori (${periods.length} trimestri, dal ${must(periods[0], "primo trimestre").year})`}</summary><div class="europe-table-scroll" data-table></div></details>
+      <details class="europe-history-details"><summary>${t`Apri tutti i valori (${periods.length} trimestri, dal ${must(periods[0], "primo trimestre").year})`}</summary><div class="europe-table-scroll" data-table></div></details>
       <p class="analysis-boundary">${t`Occupati (15–64 anni) e disoccupati (15–74 anni) sono destagionalizzati: Eurostat toglie l’effetto delle stagioni. Gli inattivi (15–64 anni) no, perché la serie destagionalizzata non è pubblicata. Sono le serie trimestrali di Eurostat, non i dati mensili ISTAT citati dai giornali: i totali possono differire di qualche decina di migliaia.`}</p>
       ${shared.method(["employed", "unemployed", "inactive"], t`Fonte: Eurostat, indagine sulle forze di lavoro. Le variazioni “durante il governo” sono calcolate dal portale come differenza tra l’ultimo trimestre attribuito al governo e l’ultimo trimestre concluso prima del suo insediamento.`)}
     </article>`;
@@ -597,7 +615,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
             text: i === 2 ? t`Inattivi (non destagionalizzati)` : name,
             left: 12,
             top: `${i * 32}%`,
-            textStyle: { fontSize: 12, fontWeight: 700, color: C.ink, fontFamily: "Arial, Helvetica, sans-serif" }
+            textStyle: { fontSize: 12, fontWeight: 700, color: C.ink, fontFamily: theme.fontSans }
           })),
           tooltip: { ...tooltipBase, formatter: tooltip },
           axisPointer: { link: [{ xAxisIndex: "all" }] },
@@ -663,7 +681,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
         ];
         chart.setOption({
           animation: false,
-          grid: { left: 8, right: 16, top: 30, bottom: 6, containLabel: true },
+          grid: { left: 8, right: 16, top: 32, bottom: 8, containLabel: true },
           tooltip: { ...tooltipBase, formatter: tooltip },
           xAxis: { ...ax.xAxis, min: xmin, max: xmax },
           yAxis: {
@@ -831,7 +849,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       ${shared.hint}
       <div class="analysis-echart come-va-chart" data-chart role="img" aria-label="${escapeHtml(title)}"></div>
       <details class="europe-country-picker"><summary>${t`Aggiungi o rimuovi paesi`}</summary><p class="come-va-note" data-picker-note hidden></p><fieldset data-picker><legend class="visually-hidden">${t`Paesi nella serie storica`}</legend>${[...AGGREGATES, ...countries].map(geo => `<label><input type="checkbox" data-geo="${geo}" ${geos.includes(geo) ? "checked" : ""}>${escapeHtml(geoLabel(geo))}</label>`).join("")}</fieldset></details>
-      <details class="europe-history-details"><summary>${annual ? t`Leggi tutti i valori (${periods.length} anni, dal ${must(periods[0], "primo periodo").year})` : t`Leggi tutti i valori (${periods.length} trimestri, dal ${must(periods[0], "primo periodo").year})`}</summary><div class="europe-table-scroll" data-table></div></details>
+      <details class="europe-history-details"><summary>${annual ? t`Apri tutti i valori (${periods.length} anni, dal ${must(periods[0], "primo periodo").year})` : t`Apri tutti i valori (${periods.length} trimestri, dal ${must(periods[0], "primo periodo").year})`}</summary><div class="europe-table-scroll" data-table></div></details>
       <p class="analysis-boundary">${boundary}</p>
       ${shared.method(datasets, methodNote)}
     </article>`;
@@ -887,7 +905,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
         const marks = markLine(xmin, xmax);
         chart.setOption({
           animation: false,
-          grid: { left: 8, right: 16, top: 30, bottom: 6, containLabel: true },
+          grid: { left: 8, right: 16, top: 32, bottom: 8, containLabel: true },
           tooltip: { ...tooltipBase, formatter: tooltip },
           xAxis: { ...ax.xAxis, min: xmin, max: xmax },
           yAxis: { ...ax.yAxis, axisLabel: { ...ax.yAxis.axisLabel, formatter: axisFormat } },
@@ -912,7 +930,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
                       {
                         yAxis: baseline.value,
                         lineStyle: { color: theme.baseline },
-                        label: { show: wide, position: "insideEndTop", distance: 4, formatter: baseline.label, color: C.eu, fontSize: 11, fontWeight: 700 }
+                        label: { show: wide, position: "insideEndTop", distance: 4, formatter: baseline.label, color: C.eu, fontSize: 12, fontWeight: 700 }
                       }
                     ]
                   }

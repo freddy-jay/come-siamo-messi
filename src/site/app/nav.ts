@@ -242,7 +242,7 @@ export function renderHomeQuestions(): void {
   const grid = document.querySelector(".next-grid");
   if (!grid) return;
   grid.innerHTML = NAV_LINKS.filter(link => !link.href.startsWith("/#"))
-    .map(link => `<a href="${localHref(link.href)}"><span>${link.label}</span><h4>${link.question}</h4><p>${link.blurb}</p></a>`)
+    .map(link => `<a href="${localHref(link.href)}"><span>${link.label}</span><h3>${link.question}</h3><p>${link.blurb}</p></a>`)
     .join("\n");
 }
 
@@ -262,7 +262,7 @@ export function renderRelatedQuestions(): void {
     "beforebegin",
     `<section class="related-questions" aria-label="${t`Altre domande`}">
       <p class="eyebrow"><span></span> ${t`Altre domande`} · ${group.label}</p>
-      <div class="next-grid">${others.map(link => `<a href="${localHref(link.href)}"><span>${link.label}</span><h4>${link.question}</h4></a>`).join("")}</div>
+      <div class="next-grid">${others.map(link => `<a href="${localHref(link.href)}"><span>${link.label}</span><h3>${link.question}</h3></a>`).join("")}</div>
     </section>`
   );
 }

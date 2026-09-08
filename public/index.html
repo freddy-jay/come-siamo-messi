@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0066cc">
     <meta name="description" content="I dati del bilancio dello Stato italiano, spiegati in modo semplice: entrate e spese, debito pubblico, tasse e ricchezza delle famiglie. Solo fonti ufficiali: MEF, ISTAT, Eurostat, Banca d’Italia.">
     <link rel="canonical" href="https://www.comesiamomessi.it/">
     <link rel="alternate" hreflang="it" href="https://www.comesiamomessi.it/">
@@ -17,14 +18,17 @@
     <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
     <meta property="og:image:width" content="2400">
     <meta property="og:image:height" content="1260">
-    <meta property="og:image:alt" content="Come siamo messi? Segui il denaro pubblico: i conti pubblici con i dati ufficiali di MEF, ISTAT, Eurostat e Banca d'Italia">
+    <meta property="og:image:alt" content="Come siamo messi? Segui il denaro pubblico: i conti dello Stato con i dati del Ministero dell’Economia e delle Finanze (MEF), ISTAT, Eurostat e Banca d’Italia">
     <meta name="twitter:card" content="summary_large_image">
     <title>Bilancio dello Stato italiano spiegato con i dati · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-    <link rel="stylesheet" href="/styles.css?v=136">
-    <script defer src="/vendor/echarts.min.js?v=136"></script>
-    <script type="module" src="/app.js?v=136"></script>
+    <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=168">
+    <link rel="stylesheet" href="/styles.css?v=168">
+    <script defer src="/vendor/echarts.min.js?v=168"></script>
+    <script type="module" src="/app.js?v=168"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -53,7 +57,7 @@
     <main id="contenuto">
       <section class="hero" id="top">
         <div class="hero-copy">
-          <p class="eyebrow"><span></span> I dati del MEF, spiegati</p>
+          <p class="eyebrow"><span></span> I dati del Ministero dell’Economia e delle Finanze (MEF), spiegati</p>
           <h1>Segui il denaro<br><em>pubblico.</em></h1>
           <!-- Testo di riserva: appena i dati arrivano, app.js lo sostituisce con le
                cifre dell'ultimo rendiconto, così l'attacco è un fatto e non una promessa. -->
@@ -88,14 +92,14 @@
             <button class="inflation-panel-close" id="inflation-panel-close" type="button" aria-label="Chiudi la spiegazione">×</button>
             <div class="inflation-note-copy">
               <p class="eyebrow"><span></span> Un numero, due letture</p>
-              <h3>100 euro di ieri non sono 100 euro di oggi.</h3>
+              <h2>100 euro di ieri non sono 100 euro di oggi.</h2>
               <p>Con gli anni i prezzi salgono, quindi con gli stessi euro si comprano meno cose. “Come pubblicato” mostra le cifre così come il MEF le ha registrate all’epoca. “Rivalutato a oggi” le traduce in euro di oggi con l’indice ISTAT dei prezzi: così puoi confrontare anni lontani senza farti ingannare dall’inflazione.</p>
               <p class="inflation-note-source" id="inflation-source"></p>
             </div>
             <div class="inflation-note-demo" id="inflation-example" aria-label="Esempio di rivalutazione monetaria"></div>
           </div>
           <div class="account-ledger" data-account-ledger></div>
-          <button class="account-flow-toggle" type="button" data-flow-toggle aria-controls="account-flow-visual" aria-expanded="false">Vedi il flusso completo</button>
+          <button class="account-flow-toggle" type="button" data-flow-toggle aria-controls="account-flow-visual" aria-expanded="false">Apri il flusso completo</button>
           <div class="sankey-scroll account-flow-visual" id="account-flow-visual">
             <div id="account-sankey" class="sankey-echart" role="img" aria-label="Flusso dalle entrate alle spese dello Stato"></div>
           </div>
@@ -160,17 +164,17 @@
           </div>
           <p>Il conto dello Stato è solo l’inizio. Ogni pagina risponde a una domanda con dati ufficiali: MEF e ISTAT per il bilancio e l’inflazione, Eurostat per pensioni e debito, Banca d’Italia per la ricchezza delle famiglie, Presidenza del Consiglio per entrate e spese pubbliche di ogni regione.</p>
         </div>
-        <div class="next-grid"><a href="/regioni"><span>Regioni</span><h4>Quali regioni versano più di quanto ricevono?</h4><p>Residuo fiscale regione per regione dal 2000, con i Conti Pubblici Territoriali della Presidenza del Consiglio.</p></a>
-          <a href="/europa"><span>Europa</span><h4>E rispetto ai francesi? Ai tedeschi?</h4><p>Debito, sanità, scuola: confronta tutti i 27 Stati UE, con classifica e valori per abitante.</p></a>
-          <a href="/lavoro"><span>Lavoro</span><h4>Chi ha creato più posti di lavoro?</h4><p>Occupati, disoccupati e inattivi trimestre per trimestre dal 2009, con i governi in carica sullo sfondo. Dati Eurostat.</p></a>
-          <a href="/crescita"><span>Crescita</span><h4>L’Italia cresce meno degli altri?</h4><p>Il PIL italiano contro la media europea e gli altri paesi dal 2000, governo per governo. Dati Eurostat.</p></a>
-          <a href="/pressione-fiscale"><span>Pressione fiscale</span><h4>Le tasse sono salite o scese, e con chi al governo?</h4><p>Tasse e contributi in rapporto al PIL dal 1995, Italia ed Europa, con i governi in carica sullo sfondo. Dati Eurostat.</p></a>
-          <a href="/le-mie-tasse"><span>Le mie tasse</span><h4>Dove vanno le mie tasse?</h4><p>Stima la tua IRPEF e vedi come si divide tra le voci di spesa del bilancio dello Stato.</p></a>
-          <a href="/redditi"><span>Redditi</span><h4>Quanto dichiarano gli italiani, e tu dove ti collochi?</h4><p>Le classi di reddito per fascia d’età nelle dichiarazioni raccolte dal MEF, con il tuo confronto.</p></a>
-          <a href="/previsto-e-speso"><span>Previsto e speso</span><h4>Quanto era previsto e quanto è uscito davvero?</h4><p>Legge di bilancio, spese autorizzate e pagamenti a confronto, anno per anno.</p></a>
-          <a href="/pensioni"><span>Pensioni</span><h4>Quanto costano le pensioni e chi le paga?</h4><p>Spesa pensionistica, finanziamento e beneficiari, con i dati Eurostat trasmessi da ISTAT.</p></a>
-          <a href="/debito-pubblico"><span>Debito pubblico</span><h4>Quanto debito abbiamo e chi lo possiede?</h4><p>Quanto è, in che forma, chi lo detiene e quanto costa in interessi, con i dati Eurostat.</p></a>
-          <a href="/ricchezza"><span>Ricchezza</span><h4>Quanto sono ricche le famiglie italiane?</h4><p>Patrimonio per decili e dove ti collochi, con i conti distributivi della Banca d’Italia.</p></a>
+        <div class="next-grid"><a href="/regioni"><span>Regioni</span><h3>Quali regioni versano più di quanto ricevono?</h3><p>Residuo fiscale regione per regione dal 2000, con i Conti Pubblici Territoriali della Presidenza del Consiglio.</p></a>
+          <a href="/europa"><span>Europa</span><h3>E rispetto ai francesi? Ai tedeschi?</h3><p>Debito, sanità, scuola: confronta tutti i 27 Stati UE, con classifica e valori per abitante.</p></a>
+          <a href="/lavoro"><span>Lavoro</span><h3>Chi ha creato più posti di lavoro?</h3><p>Occupati, disoccupati e inattivi trimestre per trimestre dal 2009, con i governi in carica sullo sfondo. Dati Eurostat.</p></a>
+          <a href="/crescita"><span>Crescita</span><h3>L’Italia cresce meno degli altri?</h3><p>Il PIL italiano contro la media europea e gli altri paesi dal 2000, governo per governo. Dati Eurostat.</p></a>
+          <a href="/pressione-fiscale"><span>Pressione fiscale</span><h3>Le tasse sono salite o scese, e con chi al governo?</h3><p>Tasse e contributi in rapporto al PIL dal 1995, Italia ed Europa, con i governi in carica sullo sfondo. Dati Eurostat.</p></a>
+          <a href="/le-mie-tasse"><span>Le mie tasse</span><h3>Dove vanno le mie tasse?</h3><p>Stima la tua IRPEF e vedi come si divide tra le voci di spesa del bilancio dello Stato.</p></a>
+          <a href="/redditi"><span>Redditi</span><h3>Quanto dichiarano gli italiani, e tu dove ti collochi?</h3><p>Le classi di reddito per fascia d’età nelle dichiarazioni raccolte dal MEF, con il tuo confronto.</p></a>
+          <a href="/previsto-e-speso"><span>Previsto e speso</span><h3>Quanto era previsto e quanto è uscito davvero?</h3><p>Legge di bilancio, spese autorizzate e pagamenti a confronto, anno per anno.</p></a>
+          <a href="/pensioni"><span>Pensioni</span><h3>Quanto costano le pensioni e chi le paga?</h3><p>Spesa pensionistica, finanziamento e beneficiari, con i dati Eurostat trasmessi da ISTAT.</p></a>
+          <a href="/debito-pubblico"><span>Debito pubblico</span><h3>Quanto debito abbiamo e chi lo possiede?</h3><p>Quanto è, in che forma, chi lo detiene e quanto costa in interessi, con i dati Eurostat.</p></a>
+          <a href="/ricchezza"><span>Ricchezza</span><h3>Quanto sono ricche le famiglie italiane?</h3><p>Patrimonio per decili e dove ti collochi, con i conti distributivi della Banca d’Italia.</p></a>
         </div>
       </section>
 

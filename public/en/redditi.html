@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0066cc">
     <meta name="description" content="Explore declared income in Italy by age group. Browse official MEF data and compare your income with other taxpayers.">
     <link rel="canonical" href="https://www.comesiamomessi.it/en/redditi">
     <link rel="alternate" hreflang="it" href="https://www.comesiamomessi.it/redditi">
@@ -19,8 +20,11 @@
     <title>Income in Italy: where do you stand? · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-    <link rel="stylesheet" href="/styles.css?v=136">
-    <script type="module" src="/app.js?v=136"></script>
+    <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=168">
+    <link rel="stylesheet" href="/styles.css?v=168">
+    <script type="module" src="/app.js?v=168"></script>
     <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
     <script defer src="/_vercel/insights/script.js"></script>
   </head>
@@ -34,7 +38,7 @@
     </header>
     <main id="contenuto" class="income-page">
       <section class="income-intro" aria-labelledby="income-title">
-        <div><p class="eyebrow">MEF · 2024 incomes</p><h1 id="income-title">Income,<br> <em>age by age.</em></h1>
+        <div><p class="eyebrow">Ministry of Economy and Finance (MEF) · 2024 incomes</p><h1 id="income-title">Income,<br> <em>age by age.</em></h1>
         <!-- Fallback text: as soon as the data arrives, redditi.js replaces it with the snapshot figures. -->
         <p class="income-lead" data-income-lead>In 2024, 42.8 million people declared an income. Below 20,000 euros a year: 47% of them. Above 50,000: under 8%. Here you can see how incomes are distributed, age group by age group, and where you stand.</p></div>
         <div class="income-intro-links"><a href="#fonti-redditi">Source and method ↓</a><a class="income-personal-link" href="#personal-title">Where do you stand? ↓</a></div>

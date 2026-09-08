@@ -852,7 +852,7 @@ function renderWealthDepositsScene(ctx: AppContext): SceneView {
       ? t`L’indice ISTAT non copre tutti gli anni della serie: qui il confronto resta in euro come pubblicati.`
       : ctx.state.valueMode === "real"
         ? t`I valori sono già corretti per l’inflazione, in euro ${ctx.state.inflationBaseYear}: dal ${firstPoint.year} al ${latestPoint.year} la variazione è ${formatPercent(realChange)}.`
-        : t`Sono euro come pubblicati: in euro di oggi il ${firstPoint.year} varrebbe ${formatCompactMoney(realStart)}, quindi dal ${firstPoint.year} al ${latestPoint.year} la variazione al netto dell’inflazione è ${formatPercent(realChange)}. Per vederla sul grafico usa “Rivalutato a oggi”, nella barra “Leggi i valori” in cima alla pagina.`;
+        : t`Sono euro come pubblicati: in euro di oggi il ${firstPoint.year} varrebbe ${formatCompactMoney(realStart)}, quindi dal ${firstPoint.year} al ${latestPoint.year} la variazione al netto dell’inflazione è ${formatPercent(realChange)}. Per vederla sul grafico usa “Rivalutato a oggi”, nella barra “Apri i valori” in cima alla pagina.`;
   return {
     controls: controlSelect(
       "measure",

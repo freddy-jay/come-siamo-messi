@@ -212,12 +212,12 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
     <div data-output>
       <div class="europe-answer" data-answer></div>
       <div class="europe-visuals"><section class="europe-panel europe-ranking">
-        <div class="europe-chart-heading"><h3 data-heading></h3><label class="europe-year-label"><span>${escapeHtml(t`Anno`)}</span><select data-control="year"></select></label></div>
+        <div class="europe-chart-heading"><h2 data-heading></h2><label class="europe-year-label"><span>${escapeHtml(t`Anno`)}</span><select data-control="year"></select></label></div>
         <p class="europe-chart-hint" data-ranking-subject></p>
         <p class="europe-chart-hint" data-ranking-note></p>
         <p class="europe-chart-hint europe-benchmark" data-benchmark></p>
         <div class="europe-bars" data-bars role="img"></div>
-        <button type="button" class="europe-expand" data-expand aria-expanded="false">${escapeHtml(t`Vedi classifica completa`)}</button>
+        <button type="button" class="europe-expand" data-expand aria-expanded="false">${escapeHtml(t`Apri la classifica completa`)}</button>
         <p data-coverage></p>
         <p class="europe-chart-hint" data-flags></p>
         <p class="europe-chart-hint" data-missing></p>
@@ -232,7 +232,7 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
         <p data-history-empty></p>
         <div class="europe-history" data-history role="img"></div>
         <p class="europe-chart-hint" data-history-flags></p>
-        <details class="europe-history-details"><summary>${escapeHtml(t`Leggi tutti i valori storici`)}</summary><div class="europe-table-scroll" data-history-table></div><p class="europe-chart-hint" data-history-table-note></p></details>
+        <details class="europe-history-details"><summary>${escapeHtml(t`Apri tutti i valori storici`)}</summary><div class="europe-table-scroll" data-history-table></div><p class="europe-chart-hint" data-history-table-note></p></details>
         <p class="europe-panel-foot" data-history-source></p>
       </details></div>
     </div>
@@ -338,7 +338,7 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
     // Italia e aggregati hanno un colore proprio e non consumano la tavolozza: il limite vale solo
     // per gli altri paesi.
     const pickedCountries = historyGeos.filter(geo => geo !== "IT" && !AGGREGATES.includes(geo)).length;
-    el("[data-expand]").textContent = state.expanded ? t`Mostra solo 5 paesi` : t`Vedi classifica completa`;
+    el("[data-expand]").textContent = state.expanded ? t`Mostra solo 5 paesi` : t`Apri la classifica completa`;
     el("[data-expand]").setAttribute("aria-expanded", String(state.expanded));
     el("[data-expand]").hidden = ranks.rows.length <= 5;
     // Gli aggregati aprono l'elenco: la classifica ha la linea di riferimento UE-27, la serie
@@ -491,7 +491,7 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
     bars?.setOption(
       {
         animation: false,
-        grid: { left: 124, right: 78, top: 28, bottom: 8 },
+        grid: { left: 128, right: 80, top: 24, bottom: 8 },
         tooltip: {
           ...tooltip,
           trigger: "item",
@@ -517,9 +517,9 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
             fontSize: 13,
             rich: {
               rn: { width: 32, align: "left", color: THEME.ink },
-              rb: { width: 32, align: "left", fontWeight: 800, color: THEME.ink },
+              rb: { width: 32, align: "left", fontWeight: 700, color: THEME.ink },
               n: { width: 84, align: "left", overflow: "truncate", color: THEME.ink },
-              b: { width: 84, align: "left", fontWeight: 800, overflow: "truncate", color: THEME.ink }
+              b: { width: 84, align: "left", fontWeight: 700, overflow: "truncate", color: THEME.ink }
             }
           },
           axisTick: { show: false },
@@ -550,7 +550,7 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
                     position: "start",
                     formatter: t`UE-27`,
                     color: THEME.ink,
-                    fontSize: 11,
+                    fontSize: 12,
                     backgroundColor: THEME.card,
                     padding: [1, 3],
                     borderRadius: 3
@@ -595,7 +595,7 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
       animation: false,
       color: visibleGeos.map(geo => historyColor(geo)),
       legend: { show: false },
-      grid: { left: 5, right: 12, top: 16, bottom: 24, containLabel: true },
+      grid: { left: 4, right: 12, top: 16, bottom: 24, containLabel: true },
       tooltip: {
         ...tooltip,
         formatter: (params: readonly EuropeTooltipParam[]): string => `${escapeHtml(params[0]?.axisValue ?? "")}<br>${tooltip.formatter(params)}`
@@ -698,7 +698,7 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
       ...(state.unit === "perCapita" ? [state.metric === "debt" ? "populationJanuary" : "populationAverage"] : [])
     ];
     const date = (value: string): string => new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(value));
-    el("[data-method]").innerHTML = `<h3>${escapeHtml(t`Come leggere il confronto`)}</h3>
+    el("[data-method]").innerHTML = `<h2>${escapeHtml(t`Come leggere il confronto`)}</h2>
       <p>${escapeHtml(state.metric === "pensions" ? t`Pensioni ESSPROS: regimi collettivi pubblici e privati, inclusi vecchiaia, invalidità, superstiti e pensionamento anticipato. Il valore per abitante non è la pensione media dei pensionati.` : t`Stesso anno e stessa definizione per tutti: amministrazioni pubbliche, inclusi enti locali e previdenza. Le categorie europee COFOG non coincidono con le missioni del bilancio dello Stato.`)}</p>
       <p>${escapeHtml(state.metric === "debt" ? t`Il debito è lo stock lordo consolidato di Maastricht a fine anno: la stessa definizione Eurostat usata nella pagina Debito. Gli interessi BDAP sono invece una spesa annuale del bilancio dello Stato.` : state.metric === "pensions" ? t`Spesa annuale per pensioni pubblicata da Eurostat; il perimetro non coincide con la sola spesa delle amministrazioni pubbliche.` : t`La spesa è un flusso annuale di contabilità nazionale. Protezione sociale comprende più delle sole pensioni; servizi pubblici generali comprende anche gli interessi.`)}</p>
       <p>${escapeHtml(t`Gli aggregati comprendono l’Italia e usano totali europei, non la media aritmetica dei valori nazionali. Le serie storiche mantengono la composizione fissa indicata dalla fonte.`)} ${escapeHtml(snapshot.geographies[state.aggregate])}.</p>

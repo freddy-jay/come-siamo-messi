@@ -248,7 +248,6 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
         '<td data-label="' +
         escapeHtml(label) +
         '" class="' +
-        (heat > 72 ? "heat-dark" : "") +
         (group.key === "all" ? " income-total-col" : "") +
         `" style="--heat:${heat}%"><button type="button" class="income-cell-button" ` +
         toggleAttributes(i) +

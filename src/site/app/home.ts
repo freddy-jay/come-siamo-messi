@@ -308,7 +308,7 @@ function renderAccountLedger(
   const ledger = mustBe(ledgerNode, HTMLElement, "[data-account-ledger]");
   const toggle = mustBe(document.querySelector("[data-flow-toggle]"), HTMLElement, "[data-flow-toggle]");
   must(ledger.closest(".sankey-shell"), ".sankey-shell").classList.toggle("show-full-flow", state.accountFlowOpen);
-  toggle.textContent = state.accountFlowOpen ? t`Torna all’elenco` : t`Vedi il flusso completo`;
+  toggle.textContent = state.accountFlowOpen ? t`Torna all’elenco` : t`Apri il flusso completo`;
   toggle.setAttribute("aria-expanded", String(state.accountFlowOpen));
   toggle.onclick = () => {
     state.accountFlowOpen = !state.accountFlowOpen;
@@ -343,7 +343,7 @@ function renderAccountLedger(
     const shareText = share === null ? "" : ` · ${decimalFormatter.format(share)}%`;
     // Una sola tinta per tutte le barre (il verde del sito), rossa solo per la parte
     // non coperta: le tinte chiare del sankey non arrivavano a 3:1 su un segno alto 6 px.
-    return `<button type="button" data-ledger-row="${index}" data-account-id="${escapeHtml(item.id)}" aria-controls="sankey-detail"><span>${escapeHtml(item.fullLabel ?? item.label)} <b>${escapeHtml(formatBillions(item.value))}${escapeHtml(shareText)}</b></span><span class="account-ledger-bar${tail ? (item.id === "surplus" ? " surplus" : " uncovered") : ""}" aria-hidden="true"><i style="width:${share ?? 0}%"></i></span><span class="account-ledger-action">${tail ? t`Come si calcola` : t`Vedi dettaglio`} <i aria-hidden="true">→</i></span></button>`;
+    return `<button type="button" data-ledger-row="${index}" data-account-id="${escapeHtml(item.id)}" aria-controls="sankey-detail"><span>${escapeHtml(item.fullLabel ?? item.label)} <b>${escapeHtml(formatBillions(item.value))}${escapeHtml(shareText)}</b></span><span class="account-ledger-bar${tail ? (item.id === "surplus" ? " surplus" : " uncovered") : ""}" aria-hidden="true"><i style="width:${share ?? 0}%"></i></span><span class="account-ledger-action">${tail ? t`Come si calcola` : t`Apri il dettaglio`} <i aria-hidden="true">→</i></span></button>`;
   };
   // Su telefono la frase dell'attacco è nascosta e il sankey non c'è: senza questa riga
   // il lettore arriva su "Entrate previste 754,6 mld €" senza sapere che cosa sta guardando.
@@ -436,7 +436,7 @@ export function renderSankey(ctx: AppContext): void {
     [
       { id: "taxRevenue", label: t`Entrate tributarie`, value: values.taxRevenue, color: THEME.sankey.node.taxRevenue },
       { id: "otherRevenue", label: t`Altre entrate`, value: values.nonTaxRevenue + values.assetSaleRevenue, color: THEME.sankey.node.otherRevenue },
-      ...(financingGap ? [{ id: "financingGap" as const, label: t`Da finanziare`, value: financingGap, color: THEME.italyRed }] : [])
+      ...(financingGap ? [{ id: "financingGap" as const, label: t`Da finanziare`, value: financingGap, color: THEME.sankeyGap }] : [])
     ],
     selected,
     "source"
@@ -473,18 +473,18 @@ export function renderSankey(ctx: AppContext): void {
     chart.resize();
     const nodeLabel = (side: SankeySide): EChartsLabel => ({
       position: side === "source" ? "left" : "right",
-      fontSize: compact ? 10 : 12,
+      fontSize: compact ? 12 : 12,
       fontWeight: 700,
       color: THEME.ink,
       lineHeight: compact ? 13 : 16,
       width: compact ? 88 : 175,
       overflow: "truncate",
       formatter: (params: SankeyLabelParams): string => `${params.data._meta.label}\n{value|${formatBillions(params.data._meta.value)}}`,
-      rich: { value: { color: THEME.sankey.note, fontSize: compact ? 9 : 11, fontWeight: 600 } }
+      rich: { value: { color: THEME.sankey.note, fontSize: compact ? 12 : 12, fontWeight: 600 } }
     });
     const itemStyleFor = (item: SankeyItem): EChartsItemStyle =>
       item.leafCode !== undefined && item.leafCode === state.accountLeaf
-        ? { color: item.color, borderColor: THEME.italyRed, borderWidth: 2 }
+        ? { color: item.color, borderColor: THEME.selected, borderWidth: 2 }
         : { color: item.color };
     const nodes: readonly SankeyNodeOption[] = [
       ...sourceItems.map((item, position) => ({
@@ -495,23 +495,23 @@ export function renderSankey(ctx: AppContext): void {
       })),
       {
         name: "centro",
-        itemStyle: { color: THEME.greenDark },
+        itemStyle: { color: THEME.surfaceDark },
         label: {
-          // Il nodo centrale è largo pochi pixel: la scritta sta in una scatola verde tutta sua,
+          // Il nodo centrale è largo pochi pixel: la scritta sta in una scatola scura tutta sua,
           // così resta leggibile anche sopra i flussi chiari.
           position: "inside",
           color: THEME.white,
-          fontWeight: 800,
-          fontSize: compact ? 11 : 15,
+          fontWeight: 700,
+          fontSize: compact ? 12 : 15,
           lineHeight: compact ? 14 : 20,
-          backgroundColor: THEME.greenDark,
+          backgroundColor: THEME.surfaceDark,
           padding: compact ? [6, 8] : [10, 14],
           borderRadius: 12,
           // Il numero al centro è il massimo fra entrate previste e spese autorizzate, cioè
           // tutto quello che attraversa il conto: ripetere qui il nome del grafico lo faceva
           // sembrare un terzo totale, uguale alla tessera "Spese autorizzate" ma con altro nome.
           formatter: () => `${t`Quanto passa\ndal conto`}\n{value|${formatBillions(total)}}`,
-          rich: { value: { color: THEME.lime, fontSize: compact ? 9 : 12, fontWeight: 800 } }
+          rich: { value: { color: THEME.onDarkAccent, fontSize: compact ? 12 : 12, fontWeight: 700 } }
         },
         _meta: { id: "total", label: t`Conto dello Stato`, fullLabel: t`Conto dello Stato`, value: total }
       },
@@ -544,7 +544,7 @@ export function renderSankey(ctx: AppContext): void {
       ...(align === "left" ? { left: 4 } : align === "right" ? { right: 4 } : { left: "center" }),
       // Il grigio più chiaro di prima, a 8-10px, dava 3,3:1 sul fondo carta: sono i testi che
       // spiegano la grammatica del disegno, quindi passano al grigio verde dei testi secondari.
-      style: { text, fill: THEME.muted, fontSize: compact ? 10 : 11, fontWeight: 800 },
+      style: { text, fill: THEME.muted, fontSize: compact ? 12 : 12, fontWeight: 700 },
       silent: true
     });
     chart.setOption(
@@ -554,14 +554,18 @@ export function renderSankey(ctx: AppContext): void {
         // già usciti: sono previsioni definitive di competenza. Sul telefono le tre scritte
         // non stanno affiancate, e quella centrale ripete il nodo che le sta sotto.
         graphic: compact
-          ? [columnTitle(t`ENTRATE PREVISTE`, "left"), columnTitle(t`SPESE AUTORIZZATE`, "right")]
-          : [columnTitle(t`ENTRATE PREVISTE`, "left"), columnTitle(t`CONTO DELLO STATO`, "center"), columnTitle(t`SPESE AUTORIZZATE`, "right")],
+          ? [columnTitle(t`Entrate previste`, "left"), columnTitle(t`Spese autorizzate`, "right")]
+          : [columnTitle(t`Entrate previste`, "left"), columnTitle(t`Conto dello Stato`, "center"), columnTitle(t`Spese autorizzate`, "right")],
         tooltip: {
           trigger: "item",
           confine: true,
-          backgroundColor: THEME.greenDark,
-          borderWidth: 0,
-          textStyle: { color: THEME.white, fontSize: 12 },
+          backgroundColor: THEME.card,
+          borderColor: THEME.axisLine,
+          borderWidth: 1,
+          borderRadius: 4,
+          padding: [8, 12],
+          extraCssText: `box-shadow: ${THEME.elevationMedium};`,
+          textStyle: { color: THEME.ink, fontSize: 12, fontFamily: THEME.fontSans },
           formatter: (params: SankeyDataParams): string => {
             const meta = params.data?._meta;
             return meta ? `${escapeLabel(meta.fullLabel ?? meta.label)}: ${formatBillions(meta.value)}` : "";

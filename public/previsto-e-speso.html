@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0066cc">
     <meta name="description" content="Previsto, autorizzato, pagato: i tre numeri del bilancio dello Stato italiano a confronto, per il totale e per ogni voce di spesa e di entrata, con i dati del rendiconto MEF.">
     <link rel="canonical" href="https://www.comesiamomessi.it/previsto-e-speso">
     <link rel="alternate" hreflang="it" href="https://www.comesiamomessi.it/previsto-e-speso">
@@ -17,14 +18,17 @@
     <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="627">
-    <meta property="og:image:alt" content="Come siamo messi? Segui il denaro pubblico: il conto dello Stato con i dati ufficiali del MEF">
+    <meta property="og:image:alt" content="Come siamo messi? Segui il denaro pubblico: i conti dello Stato con i dati del Ministero dell’Economia e delle Finanze (MEF), ISTAT, Eurostat e Banca d’Italia">
     <meta name="twitter:card" content="summary_large_image">
     <title>Previsto, autorizzato, pagato: il bilancio dello Stato italiano a confronto · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-    <link rel="stylesheet" href="/styles.css?v=136">
-    <script defer src="/vendor/echarts.min.js?v=136"></script>
-    <script type="module" src="/app.js?v=136"></script>
+    <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=168">
+    <link rel="stylesheet" href="/styles.css?v=168">
+    <script defer src="/vendor/echarts.min.js?v=168"></script>
+    <script type="module" src="/app.js?v=168"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -65,13 +69,12 @@
           <div class="explorer-intro">
             <div>
               <p class="eyebrow"><span></span> Voce per voce</p>
-              <h2>Dove resta di più sulla carta?</h2>
+              <h2>Le previsioni erano corrette?</h2>
             </div>
             <p>Scegli spesa o entrate, l’anno e la voce: il percorso qui sotto va dal piano di partenza ai soldi davvero mossi.</p>
           </div>
           <article class="analysis-playground" id="analysis-playground" aria-live="polite">
             <header class="playground-head">
-              <div><h3 id="playground-title"></h3><p id="playground-lead"></p></div>
               <div class="playground-controls" id="playground-controls"></div>
             </header>
             <div class="playground-stage" id="playground-stage"><p class="playground-empty">Il percorso dei soldi sta arrivando dai dati BDAP…</p></div>
@@ -83,7 +86,7 @@
     </main>
 
     <footer data-footer>
-      <p>I tre numeri vengono dal rendiconto per capitolo pubblicato dal MEF su BDAP; le somme per voce e i confronti sono calcoli del portale, dichiarati come tali.</p>
+      <p>I tre numeri vengono dal rendiconto per capitolo pubblicato dal Ministero dell’Economia e delle Finanze (MEF) su BDAP, la banca dati delle amministrazioni pubbliche; le somme per voce e i confronti sono calcoli del portale, dichiarati come tali.</p>
       <nav class="footer-links" data-static-links>
         <a href="/catalogo">Catalogo dei dati</a>
         <a href="/catalogo#atlante">Atlante dei sistemi</a>

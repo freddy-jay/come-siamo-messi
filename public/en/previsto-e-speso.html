@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0066cc">
     <meta name="description" content="Planned, authorised, paid: the three figures of Italy’s State budget side by side, for the total and for every spending and revenue item, using the MEF’s final accounts data.">
     <link rel="canonical" href="https://www.comesiamomessi.it/en/previsto-e-speso">
     <link rel="alternate" hreflang="it" href="https://www.comesiamomessi.it/previsto-e-speso">
@@ -17,14 +18,17 @@
     <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="627">
-    <meta property="og:image:alt" content="Come siamo messi? Follow the public money: the State account with official MEF data">
+    <meta property="og:image:alt" content="Come siamo messi? Follow the public money: the State accounts with data from the Ministry of Economy and Finance (MEF), ISTAT, Eurostat and Banca d’Italia">
     <meta name="twitter:card" content="summary_large_image">
     <title>Planned, authorised, paid: Italy’s State budget side by side · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-    <link rel="stylesheet" href="/styles.css?v=136">
-    <script defer src="/vendor/echarts.min.js?v=136"></script>
-    <script type="module" src="/app.js?v=136"></script>
+    <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=168">
+    <link rel="stylesheet" href="/styles.css?v=168">
+    <script defer src="/vendor/echarts.min.js?v=168"></script>
+    <script type="module" src="/app.js?v=168"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -65,13 +69,12 @@
           <div class="explorer-intro">
             <div>
               <p class="eyebrow"><span></span> Item by item</p>
-              <h2>Where does most stay on paper?</h2>
+              <h2>Were the forecasts right?</h2>
             </div>
             <p>Choose spending or revenue, the year and the item: the path below runs from the starting plan to the money actually moved.</p>
           </div>
           <article class="analysis-playground" id="analysis-playground" aria-live="polite">
             <header class="playground-head">
-              <div><h3 id="playground-title"></h3><p id="playground-lead"></p></div>
               <div class="playground-controls" id="playground-controls"></div>
             </header>
             <div class="playground-stage" id="playground-stage"><p class="playground-empty">The path of the money is on its way from the BDAP data…</p></div>
@@ -83,7 +86,7 @@
     </main>
 
     <footer data-footer>
-      <p>The three figures come from the chapter-level final accounts published by the MEF on BDAP; the sums by item and the comparisons are calculations made by the portal, and stated as such.</p>
+      <p>The three figures come from the chapter-level final accounts published by the Ministry of Economy and Finance (MEF) on BDAP, the public administration database; the sums by item and the comparisons are calculations made by the portal, and stated as such.</p>
       <nav class="footer-links" data-static-links>
         <a href="/en/catalogo">Data catalogue</a>
         <a href="/en/catalogo#atlante">Atlas of the systems</a>

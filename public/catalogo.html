@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0066cc">
     <meta name="description" content="Il catalogo dei dati aperti sul bilancio pubblico italiano pubblicati dal MEF su BDAP: ogni pubblicazione con tema, periodo e link alla fonte, più l’atlante dei sistemi di dati.">
     <link rel="canonical" href="https://www.comesiamomessi.it/catalogo">
     <link rel="alternate" hreflang="it" href="https://www.comesiamomessi.it/catalogo">
@@ -17,13 +18,16 @@
     <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
     <meta property="og:image:width" content="2400">
     <meta property="og:image:height" content="1260">
-    <meta property="og:image:alt" content="Come siamo messi? Segui il denaro pubblico: i conti pubblici con i dati ufficiali di MEF, ISTAT, Eurostat e Banca d'Italia">
+    <meta property="og:image:alt" content="Come siamo messi? Segui il denaro pubblico: i conti dello Stato con i dati del Ministero dell’Economia e delle Finanze (MEF), ISTAT, Eurostat e Banca d’Italia">
     <meta name="twitter:card" content="summary_large_image">
     <title>Dati aperti del bilancio pubblico italiano (BDAP): il catalogo · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-    <link rel="stylesheet" href="/styles.css?v=136">
-    <script type="module" src="/app.js?v=136"></script>
+    <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=168">
+    <link rel="stylesheet" href="/styles.css?v=168">
+    <script type="module" src="/app.js?v=168"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -54,7 +58,7 @@
             <p class="eyebrow"><span></span> Catalogo ragionato</p>
             <h2>Che cosa c’è dentro?</h2>
             <div class="hero-proof" aria-label="Copertura dei dati indicizzati">
-              <span><b id="dataset-count">…</b> pubblicazioni MEF</span>
+              <span><b id="dataset-count">…</b> pubblicazioni del Ministero dell’Economia e delle Finanze (MEF)</span>
               <span><b id="family-count">…</b> famiglie di dati</span>
               <span><b id="theme-count">…</b> temi</span>
             </div>
