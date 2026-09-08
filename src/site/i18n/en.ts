@@ -1,6 +1,7 @@
 // English translations of Italian app and catalogue strings.
 // Tabella di sola lettura testo italiano → testo inglese: le chiavi sono i testi t`…`.
 export const EN: Readonly<Record<string, string>> = {
+  "Puoi anche toccare una fascia nel grafico.": "You can also tap a band in the chart.",
   "Apri il dettaglio": "Open the detail",
   "Come si calcola": "How it is calculated",
   "I conti": "The accounts",
@@ -1644,7 +1645,6 @@ export const EN: Readonly<Record<string, string>> = {
     "In {0} public debt is worth {1}{2}% of GDP: {3} percentage points below the {4} peak, while in euros it grew by {5} over the same period. The share falls when GDP grows faster than debt: both differences are calculated by this site.{6}",
   "Nel {0} il debito pubblico vale {1}{2}% del PIL, pari a {3}.{4}": "In {0} public debt is worth {1}{2}% of GDP, that is {3}.{4}",
   "A fine {0} il debito pubblico italiano vale {1}, {2}{3}% del PIL.": "At the end of {0} Italy’s public debt is worth {1}, {2}{3}% of GDP.",
-  "Tocca (o clicca) una fascia per evidenziare quel governo": "Tap (or click) a band to highlight that government",
   "Apri tutti i valori ({0} trimestri, dal {1})": "Open all values ({0} quarters, since {1})",
   "Apri tutti i valori ({0} anni, dal {1})": "Open all values ({0} years, since {1})",
   "Occupati, disoccupati e inattivi: persone in più o in meno rispetto all’ultimo trimestre prima dell’insediamento, governo per governo":

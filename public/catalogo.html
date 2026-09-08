@@ -27,9 +27,9 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=171">
-    <link rel="stylesheet" href="/styles.css?v=171">
-    <script type="module" src="/app.js?v=171"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=172">
+    <link rel="stylesheet" href="/styles.css?v=172">
+    <script type="module" src="/app.js?v=172"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -108,7 +108,7 @@
             <button class="reset-button" id="reset-filters" type="button">Azzera filtri</button>
           </div>
         </div>
-        <p class="view-switch-note">Famiglie: le pubblicazioni che il MEF ripete ogni mese o per ogni regione, raggruppate dal portale. Pubblicazioni: ogni singolo file, così come lo pubblica il MEF.</p>
+        <details class="supporting-details view-switch-note"><summary>Famiglie e pubblicazioni: cosa cambia</summary><p>Famiglie: le pubblicazioni che il MEF ripete ogni mese o per ogni regione, raggruppate dal portale. Pubblicazioni: ogni singolo file, così come lo pubblica il MEF.</p></details>
         <!-- Schede grigie di attesa: senza, prima che catalog.json arrivi si vede solo il vuoto
              sotto ai puntini dei contatori. renderCatalog le sostituisce riscrivendo la griglia. -->
         <div class="dataset-grid" id="dataset-grid" aria-busy="true">

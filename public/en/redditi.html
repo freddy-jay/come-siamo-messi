@@ -24,9 +24,9 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=171">
-    <link rel="stylesheet" href="/styles.css?v=171">
-    <script type="module" src="/app.js?v=171"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=172">
+    <link rel="stylesheet" href="/styles.css?v=172">
+    <script type="module" src="/app.js?v=172"></script>
     <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
     <script defer src="/_vercel/insights/script.js"></script>
   </head>
@@ -77,10 +77,10 @@
       <section id="fonti-redditi" class="income-method" aria-labelledby="income-method-title">
         <p class="eyebrow">What you are comparing</p><h2 id="income-method-title">The numbers, in context.</h2>
         <div class="income-method-grid">
-          <article><h3>People reporting income</h3><p>The comparison covers IRPEF taxpayers, including those recorded through the Certificazione Unica (the annual statement sent by the employer or the pension provider). It does not cover all residents or only workers: it also includes pensioners and people with other income sources.</p></article>
-          <article><h3>Age groups, not individual ages</h3><p>The source uses ages 0-14, 15-24, 25-44, 45-64 and 65+. A 30-year-old is compared with ages 25-44. This table cannot provide a ranking specifically for people under 35.</p></article>
-          <article><h3>A range, with no invented precision</h3><p>MEF publishes income bands, not individual amounts. We know the counts in lower and higher bands, but not the order within your band. The result therefore shows a minimum and maximum, without interpolation.</p></article>
-          <article><h3>Declared income and wealth differ</h3><p>The MEF total includes rental income taxed under cedolare secca, but excludes income reported in quadro LM under forfetario and regime di vantaggio. It therefore differs from the total excluding cedolare secca on the tax return, and does not measure accumulated wealth. The comparison describes these declared figures and does not estimate unreported amounts.</p></article>
+          <details class="supporting-details"><summary>People reporting income</summary><p>The comparison covers IRPEF taxpayers, including those recorded through the Certificazione Unica (the annual statement sent by the employer or the pension provider). It does not cover all residents or only workers: it also includes pensioners and people with other income sources.</p></details>
+          <details class="supporting-details"><summary>Age groups, not individual ages</summary><p>The source uses ages 0-14, 15-24, 25-44, 45-64 and 65+. A 30-year-old is compared with ages 25-44. This table cannot provide a ranking specifically for people under 35.</p></details>
+          <details class="supporting-details"><summary>A range, with no invented precision</summary><p>MEF publishes income bands, not individual amounts. We know the counts in lower and higher bands, but not the order within your band. The result therefore shows a minimum and maximum, without interpolation.</p></details>
+          <details class="supporting-details"><summary>Declared income and wealth differ</summary><p>The MEF total includes rental income taxed under cedolare secca, but excludes income reported in quadro LM under forfetario and regime di vantaggio. It therefore differs from the total excluding cedolare secca on the tax return, and does not measure accumulated wealth. The comparison describes these declared figures and does not estimate unreported amounts.</p></details>
         </div>
         <details><summary>How do we handle unpublished cells?</summary><p>For each age group, we subtract published counts from the official total. The remainder stays unallocated: for a set of bands, the minimum includes known counts, while the maximum may include the remainder. If the set contains every missing cell, the whole remainder belongs to it. We do not reconstruct individual cells.</p></details>
         <div class="income-sources"><strong>MEF · Dipartimento delle Finanze</strong><p>Tax year 2024 · tax returns filed in 2025 · source updated 23 April 2026. This source is separate from the BDAP catalogue.</p><a href="https://www1.finanze.gov.it/finanze/analisi_stat/public/v_4_0_0/contenuti/cla_anno_calcolo_irpef_2025.csv?d=1615465800">Income × age: original CSV ↗</a><a href="https://www1.finanze.gov.it/finanze/analisi_stat/public/index.php?aggiornato=1615465800&amp;export=3&amp;tree=2025AAPFTOT0104">Age totals: original CSV ↗</a><a href="https://www1.finanze.gov.it/finanze/analisi_stat/public/v_4_0_0/contenuti/analisi_dati_2024_irpef.pdf">MEF definitions and analysis (PDF) ↗</a><a href="/data/income.json" download>Download this page’s data (JSON) ↓</a></div>

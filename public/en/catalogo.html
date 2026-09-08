@@ -27,9 +27,9 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=171">
-    <link rel="stylesheet" href="/styles.css?v=171">
-    <script type="module" src="/app.js?v=171"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=172">
+    <link rel="stylesheet" href="/styles.css?v=172">
+    <script type="module" src="/app.js?v=172"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -108,7 +108,7 @@
             <button class="reset-button" id="reset-filters" type="button">Clear filters</button>
           </div>
         </div>
-        <p class="view-switch-note">Families: the publications the MEF repeats every month or for every region, grouped by the portal. Publications: every single file, exactly as the MEF publishes it.</p>
+        <details class="supporting-details view-switch-note"><summary>Families and publications: what changes</summary><p>Families: the publications the MEF repeats every month or for every region, grouped by the portal. Publications: every single file, exactly as the MEF publishes it.</p></details>
         <!-- Grey waiting cards: without them, before catalog.json arrives all you see is empty
              space under the dotted counters. renderCatalog replaces them by rewriting the grid. -->
         <div class="dataset-grid" id="dataset-grid" aria-busy="true">
