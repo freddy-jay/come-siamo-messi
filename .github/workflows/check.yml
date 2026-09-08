@@ -12,11 +12,13 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           # La stessa versione dichiarata in engines.node di package.json.
           node-version: "24"
           cache: npm
+      # npm ci installa anche le devDependencies: la CI fa il lavoro dello sviluppatore,
+      # non quello del deploy, che invece installa solo le dependencies (vercel.json).
       - run: npm ci
       - run: npm run check
