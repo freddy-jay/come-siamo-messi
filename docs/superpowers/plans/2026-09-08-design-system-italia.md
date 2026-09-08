@@ -18,6 +18,131 @@ ribattono a mano.**
 
 ---
 
+## 0. Prima di leggere: la numerazione delle righe è cambiata, e la fase 1 è già fatta
+
+**Due commit sono già nel ramo:** «feat(font): auto-ospita Titillium Web e Roboto Mono in
+public/fonts/» e «feat(design): Titillium Web e Roboto Mono, pesi allineati ai file veri». Hanno
+eseguito la fase 1 per intero e due pezzi che il piano assegnava ad altre fasi. **Gli hash non si
+citano**: questo ramo è già stato rebasato una volta durante la stesura delle correzioni, e i sette
+caratteri cambiano; valgono i soggetti dei commit. Chi legge il piano dall'inizio deve sapere che
+questo lavoro è già fatto, o lo rifà:
+
+- **Fatto:** i 12 `.woff2` e le 2 licenze in `public/fonts/` (14 file), le righe di
+  `site-assets.json` e `.vercelignore`, `".woff2": "font/woff2"` in `server.ts`, i 12 `@font-face`
+  in `public/styles.css` (righe **132-143**), `--font-sans` su Titillium Web, `--font-display` come
+  suo alias, `--font-mono` con Roboto Mono, i due `<link rel="preload">` in ogni pagina.
+- **Fatto, e apparteneva alla fase 3:** tutti i **77** `font-weight: 800|900` di `styles.css` sono
+  già scesi a **700** (verificato: `grep -c 'font-weight: *800' public/styles.css` → 0, idem per
+  900). Vedi la sezione 4.5, che ora è un consuntivo, non una cosa da fare. **Nei moduli TypeScript
+  no:** gli 8 `fontWeight: 800` di ECharts sono ancora lì, e restano alla fase 5.
+- **Fatto a metà, e va corretto:** `<meta name="theme-color">` è in tutte e 27 le pagine ma con
+  il valore **`#164f36`**, il verde di oggi. La sezione 7.4 lo vuole uguale a `--paper`
+  (`#f5f5f5`): la riga va **riscritta**, non aggiunta, e la correzione appartiene alla fase 7 —
+  meglio ancora, allo stesso commit in cui il primario diventa blu.
+- **Fatto, e cambia la fase 11:** `?v=` è già passato da 136 a **137** in tutte e 75 le occorrenze.
+  La fase 11 bumpa quindi **137 → 138**.
+- **Deciso dopo, e cambia la FORMA del `:root` (non i valori):** il commit
+  «feat(design): i token ufficiali arrivano dal file, non dalla trascrizione» ha vendorizzato
+  `public/vendor/tokens-italia.css` (design-tokens-italia 1.3.3, 299 custom property, 27,7 KB) e
+  stabilisce che il `:root` del sito **non scriva più gli esadecimali del sistema ma li richiami
+  con `var(--it-color-…)`**. Il blocco consegnato in `w2-root-finale.css` scrive gli esadecimali e
+  mette il nome ufficiale nel commento: **i valori coincidono** (sono gli stessi passi, verificati
+  contro quel file), cambia la forma. Chi esegue la fase 2 deve scegliere una delle due e dirlo, e
+  se sceglie `var(--it-color-…)` deve anche: caricare `/vendor/tokens-italia.css` **prima** di
+  `styles.css` in tutte e 27 le pagine, aggiungerlo a `site-assets.json` e a `.vercelignore`, e
+  verificare che `read()` di `theme.ts` continui a funzionare (usa `getComputedStyle`, che risolve
+  la catena `var()`, quindi sì). `test/theme.test.ts` non guarda `public/vendor/`: gli esadecimali
+  del file vendorizzato non contano come tinte ripetute. **Le quattro deroghe del portale**
+  (bandiera, marchio, tavolozza dei paesi, `--backdrop`) restano esadecimali comunque: non hanno un
+  token ufficiale da richiamare.
+
+**Conseguenza sui numeri di riga.** `public/styles.css` è passato da **1878** a **1902** righe.
+
+| File | Regola di conversione dal numero scritto nel piano a quello di oggi |
+|---|---|
+| `public/styles.css` | riga ≤ 131: invariata. Riga ≥ 132: **+24** (verificato riga per riga con un allineamento LCS fra la versione a 1878 righe e quella a 1902) |
+| le 27 pagine `.html` | fino alla riga del `<link rel="stylesheet" href="/styles.css…">` esclusa: **+1** (il `<meta name="theme-color">`, inserito subito dopo il viewport). Da quella riga in giù: **+3** (anche i due `<link rel="preload">`). Per contenuto e non per numero, perché il `<head>` non ha la stessa lunghezza in tutte le pagine |
+| ogni file `src/site/**/*.ts` e `test/*.ts` | **spostati anche loro, e non dal commit dei font**: sezione 0-bis |
+
+Le tabelle e gli elenchi **riscritti dopo la verifica avversaria** — la 2-bis-rgba, la 4.5, i sei
+selettori dei titoli della fase 6, le esenzioni della 9.1, i `max-width` della 9.2 e i punti della
+12.1 — sono **già nella numerazione di oggi** e lo dichiarano. Tutto il resto del piano è nella
+numerazione precedente: applicare la tabella qui sopra. Controllo rapido prima di toccare una riga:
+il contenuto deve corrispondere a quello descritto, e `sed -n 'Np' public/styles.css` lo dice in un
+secondo.
+
+### 0-bis. Anche i numeri di riga del TypeScript sono spostati
+
+Il ramo è stato **rebasato** durante la stesura di queste correzioni. I commit
+«style: italiano con gli accenti veri, codice morto via, documentazione che dice il vero»,
+«refactor(qualita'): guardie che guardano davvero, CI, e una sola dichiarazione per ECharts» e
+«fix(ci): la CI passa, e il deploy installa solo cio' che gli serve» hanno riscritto i moduli:
+`escape()` è diventato `escapeHtml()`, i tipi di ECharts sono stati raccolti in un modulo nuovo
+(`src/site/echarts.ts`) e righe morte sono sparite. **Tutti i numeri di riga TypeScript scritti nel
+piano precedono quel rebase**, e lo scarto non è costante: vanno riletti.
+
+Qui sotto sono già ricontrollati i **soli anchor su cui poggiano le 23 correzioni**. Per il resto,
+la stringa citata nel piano è ancora quella giusta: si trova con un `grep`, non con un `sed -n`.
+
+| Anchor | Riga nel piano | Riga oggi |
+|---|---|---|
+| `charts.ts` tooltip della serie storica | 494 | **307** (il fondo scuro a **320**) |
+| `charts.ts` tooltip della barra a tasselli | 740 | **573** (il fondo scuro a **582**) |
+| `charts.ts` tooltip disattivato | 850 | **690** |
+| `charts.ts` `axisPointer` con `italyRed` | 497 | **310** |
+| `charts.ts` `selected`, ramo scuro / chiaro | 442 / 450 | **255 / 263** (`const palette` a **248**) |
+| `charts.ts` barra selezionata della classifica | 867 | **707** |
+| `charts.ts` binario della classifica (`borderRadius: 999`) | 857 | **697** |
+| `charts.ts` raggi dei tasselli (18) | 764 | **601** |
+| `charts.ts` regola del testo sul terzo tassello | 768 | **605** |
+| `charts.ts` `STACK_COLORS` | 697 | **530** |
+| `home.ts` tooltip del sankey | 637 | **559** (il fondo scuro a **562**) |
+| `home.ts` nodo centrale / scatola dell'etichetta | 576 / 585 | **498 / 507** (`borderRadius: 12` a **509**) |
+| `home.ts` nodo «Da finanziare» / bordo del nodo scelto | 518 / 565 | **439 / 487** |
+| `home.ts` le tre stringhe maiuscole | 635-636 | **557-558** |
+| `home.ts` i tre `fontWeight: 800` | 582 / 592 / 625 | **504 / 514 / 547** |
+| `home.ts` etichetta del nodo (`position: left/right`) | 553 | **475** |
+| `home.ts` CTA «Vedi il flusso completo» / «Vedi dettaglio» | 309 / 344 | **311 / 346** |
+| `home.ts` render con `dark: true` | 1121 | **1049** |
+| `debt.ts` render con `dark: true` | 128 | **150** |
+| `europe.ts` `mountEuropeComparison` | 266 | **101** |
+| `europe.ts` `<h3 data-heading>` (la Classifica) | 380 | **215** |
+| `europe.ts` «Come leggere il confronto» | 865 | **701** |
+| `europe.ts` costante `tooltip` | 638 | **474** (i due spread a **495** e **599**) |
+| `europe.ts` CTA classifica / valori storici | 385, 505 / 400 | **220, 341 / 235** |
+| `europe.ts` `--chip` inline (legenda / tabella) | 578 / 608 | **414 / 444** |
+| `europe.ts` `markLine` UE-27 / i due raggi da 3 | 711 / 720, 744 | **547 / 556, 580** |
+| `europe.ts` i due `fontWeight: 800` | 684 / 686 | **520 / 522** |
+| `europe.ts` riga `is-italy` della classifica | 563 | **399** |
+| `come-va.ts` `tooltipBase` | 668 | **454** (i tre spread a **602**, **667**, **891**) |
+| `come-va.ts` `dark: theme.greenDark` | 428 | **214** (`ink` a **213**, `pointer` a **215**) |
+| `come-va.ts` `BAND_FONT` e i due Arial | 436 / 581, 814 | **222 / 367, 600** |
+| `come-va.ts` governo selezionato (`selected ? 800 : 700`) | 560 | **346** |
+| `come-va.ts` CTA «Leggi tutti i valori» | 756 / 1039 | **542 / 834** |
+| `come-va.ts` `--chip` inline | 1072 | **867** |
+| `regioni.ts` `tooltipStyle` | 538 | **320** (i tre spread a **368**, **616**, **754**) |
+| `regioni.ts` `axisPointer` con `INK` | 835 | **618** |
+| `regioni.ts` costanti `RED` / `TEAL` / `DARK` | 39 / 40 / 44 | **19 / 20 / 24** |
+| `regioni.ts` raggi `[0,4,4,0]` | 637 / 1024 | **419 / 806** |
+| `regioni.ts` i due `fontWeight: 800` | 714 / 1040 | **496 / 822** |
+| `en.ts` chiavi maiuscole da cancellare | 53, 1418, 1419 | **53, 1433, 1434** |
+| `en.ts` chiavi in sentence case già presenti | 42, 43, 52 | **invariate** |
+| `nav.ts` i due `<h4>` | 245 / 265 | **invariate** |
+| `tax-receipt.ts` i quattro `<h4>` | 170/175/180/185 | **invariate** |
+| `theme.ts` `greenDark` / `limeArea` / `card` | 61, 126 / 86, 157 / 119 | **invariate** |
+| `catalog.ts` CTA dei metadati | 230 | **invariata** |
+
+**Una correzione strutturale alla 5.2.6.** I tipi da estendere non sono più cinque: il rebase ha
+raccolto i tipi di ECharts in `src/site/echarts.ts`, dove `EChartsTooltip` è **uno solo** (righe
+**149-159**) con `show`, `trigger`, `triggerOn`, `confine`, `axisPointer`, `backgroundColor`,
+`borderWidth`, `textStyle`, `formatter`: mancano `borderColor`, `borderRadius`, `padding` ed
+`extraCssText`, che vanno aggiunti **lì, una volta sola**. `EChartsTextStyle` (righe 33-39) **ha già
+`fontFamily`**: non si tocca. Oggi solo `regioni.ts` importa quel tipo; negli altri quattro moduli
+l'oggetto `tooltip` è un letterale inline e il tipo arriva dall'option che lo contiene. Il controllo
+giusto è `npm run typecheck`, non un grep.
+
+---
+
 ## 1. Che cosa si fa e che cosa resta
 
 ### Che cosa si fa
@@ -39,7 +164,7 @@ lasciata scoprire.
 |---|---|---|
 | a | **La fascia tricolore `body::before` resta in cima a ogni pagina con i suoi colori bandiera.** Il segmento rosso oggi usa `var(--italy-red)`: va sganciato con un esadecimale bandiera a sé, perché `--italy-red` diventa il rosso di sistema. | Tre token nuovi `--flag-green` / `--flag-white` / `--flag-red` con **i valori di oggi** (`#16834d`, `var(--white)`, `#b64b3e`): a schermo non cambia nulla, il rosso non segue più il rosso di sistema. L'unificazione sulla terna canonica è una domanda aperta (decisione 6), non una decisione presa. |
 | b | **Il segno `.brand-mark` resta, la sua scatola prende il primario.** | Le tre barrette (altezze 8 / 14 / 19 px, cioè un istogramma crescente in tricolore) restano identiche, tokenizzate come `--mark-green` / `--mark-white` / `--mark-red` con i valori di oggi. Cambia solo `background: var(--green)` → `var(--primary)` e resta `border-radius: 8px` (`--radius-mark`). Nessuna piastra chiara, nessuna barretta cancellata. |
-| c | **La barra di navigazione a gruppi con le tendine e l'hamburger resta com'è nella struttura e nel comportamento: cambiano solo i suoi token.** | Le `@media` di `public/styles.css:898-917` restano a `max-width: 1020px` (il piano scriveva `909-930`: verificato, il blocco `@media (max-width: 1020px)` della navigazione sta alle righe **898-917**). Il rimappaggio della griglia (decisione 18) tocca 760 → 768, 900 → 992, 1050 → 1200 e i contenitori, **non** la soglia dell'hamburger. Nessun cambio di markup nell'header. |
+| c | **La barra di navigazione a gruppi con le tendine e l'hamburger resta com'è nella struttura e nel comportamento: cambiano solo i suoi token.** | Le `@media` della navigazione restano a `max-width: 1020px`. Il piano scriveva `styles.css:909-930`: il blocco `@media (max-width: 1020px)` della navigazione stava alle righe **898-917** e oggi, dopo il commit dei font, sta alle righe **922-941** (sezione 0). Il rimappaggio della griglia (decisione 18) tocca 760 → 768, 900 → 992, 1050 → 1200 e i contenitori, **non** la soglia dell'hamburger. Nessun cambio di markup nell'header. |
 | d | **Niente CDN: i font sono già scaricati e vanno in `public/fonts/`.** | Dodici `.woff2` da `C:/Users/feder/AppData/Local/Temp/claude/di-fonts/`, auto-ospitati. È anche un vincolo dei test: cinque test verificano l'hostname di ogni URL `https://` delle pagine, e `fonts.googleapis.com` li farebbe fallire. Sezione 8. |
 | e | **Il portale non è un servizio pubblico; l'adozione è una scelta di stile, ma con aderenza stretta.** | Ogni deviazione è dichiarata nel commento del token e ripetuta nella decisione corrispondente. |
 
@@ -93,8 +218,8 @@ un'allerta. La parte proiettata resta la stessa serie un gradino più chiaro —
 `--forecast: var(--primary-mid)` (blue-57, 3,27:1) per punto e tratteggio,
 `--forecast-label: var(--primary-active)` (blue-20) per la scritta «Previsione», 11,26:1 sopra la
 propria fascia — e si riconosce dal tratteggio già presente in `charts.ts:540`. L'unica allerta vera
-del sito, `.atlas-limit` (`styles.css:778`, **senza `b`**: il piano scriveva `.atlas-limit b`, che
-non esiste), passa a `--warning-ink` (orange-20).
+del sito, `.atlas-limit` (`styles.css:802` nella numerazione di oggi, **senza `b`**: il piano
+scriveva `.atlas-limit b`, che non esiste), passa a `--warning-ink` (orange-20).
 
 **5. Pannelli scuri.** Un solo fondo scuro: `--surface-dark: #17324d` (slate-20,
 `color-background-emphasis`) per `.history-panel`, `.analysis-card-dark`, `.income-result-card`,
@@ -237,7 +362,7 @@ tutto il resto, in un commit suo annullabile. Regola esatta nella sezione 9.
 
 **18. Griglia.** **Si fa**: 760 → 768, 900 → 992, 1020 e 1050 → 1200 per i breakpoint di layout, e
 i contenitori 1099/1050 → 1176, 1020 → 960, 720 resta 720. **Eccezione: le `@media` della
-navigazione (`styles.css:898-917`) restano a `max-width: 1020px`** — vincolo (c). Commit separato,
+navigazione (`styles.css:922-941`, numerazione di oggi) restano a `max-width: 1020px`** — vincolo (c). Commit separato,
 annullabile, dopo le spaziature.
 
 **19. Titoli.** Salti di livello chiusi dove si può: `nav.ts:245` e `:265` `<h4>` → `<h3>` (con le
@@ -299,7 +424,7 @@ JavaScript nuovo. Spaziature e griglia sono le due code annullabili. Sezione 10.
 | `.toast` | fondo `#8c3927` | fondo `var(--error-ink)`, testo `var(--white)` | 12,06:1 |
 | `--error-red` (modulo /redditi) | `#9c3526` | `var(--error-ink)` | 12,06:1 su `--card` |
 | `.account-kpi .negative` | `#a54836` | `var(--negative-ink)` | 7,80:1 |
-| `.atlas-limit b` | `#79513d` | `var(--warning-ink)` | 9,41:1 |
+| `.atlas-limit` (riga 802, **senza `b`**) | `#79513d` | `var(--warning-ink)` | 9,41:1 |
 | `.dialog-facts i` | `#8a5a29` | `var(--warning-ink)` su `var(--warning-bg)` | 7,55:1 |
 | `.account-ledger-bar.surplus i` | `#4d7a2a` | `var(--success)` | 4,98:1 |
 | `.detail-breakdown li em` | `#8a4d39` | `var(--warning-ink)` | 9,41:1 |
@@ -309,7 +434,9 @@ JavaScript nuovo. Spaziature e griglia sono le due code annullabili. Sezione 10.
 | `body::before` | `#16834d` inline | `var(--flag-green)` | invariato a schermo |
 | `.brand-mark i` | `#00a550` / `#f4f5f0` / `#e03a44` | `var(--mark-green)` / `var(--mark-white)` / `var(--mark-red)` | invariato a schermo |
 | `.scenario-legend i` | `rgba(23,37,30,.16)` e `inset … rgba(23,37,30,.45)` | `background: var(--line)`, `box-shadow: var(--inset-legend)` | 3,78:1 il contorno |
-| tutte le altre 40 tinte verdine inline | esadecimali a uso singolo | il token di superficie o di linea corrispondente | — |
+| `.europe-table .is-italy` (riga 1108) | `#dcebfb` | `var(--row-italy)` (token nuovo, blue-87) | `--ink` sopra 12,61:1, bordo `--primary` 4,03:1 |
+| `.europe-table tr.is-highlight` (riga 1864) | `#e6efdf` | `var(--surface-soft)` | `--ink` sopra 16,15:1 |
+| **le altre 116 tinte fuori da `:root`** | esadecimali e `rgba()` a uso singolo | **una per una nella sezione 2-bis-rgba** | — |
 
 Al termine della fase 2 **`public/styles.css` non contiene nessun esadecimale e nessun `rgba(`
 fuori dal blocco `:root`**, nemmeno a uso singolo: la regola scritta nelle prime righe del file
@@ -337,6 +464,220 @@ non deve stampare nulla. **Il cancello è più severo dei test**: il terzo test 
 `test/theme.test.ts` (righe 51-60) guarda solo gli esadecimali **ripetuti**, e il divieto di
 `rgba(` vale solo sui moduli `public/*.js` (secondo test, riga 35), non su `styles.css`. Se il
 comando non è eseguibile, nessun test lo sostituisce.
+
+### 2-bis-rgba. Le 151 tinte fuori da `:root`, una per una
+
+**Numerazione di oggi** (`public/styles.css`, 1902 righe). Questa tabella è la risposta al difetto
+più grosso della verifica: la fase 2 ha un cancello che pretende **zero** tinte fuori dal blocco, e
+la decisione 5 ne nominava «~25». I conteggi veri, misurati:
+
+| Misura | Valore |
+|---|---|
+| `rgba(` in tutto il file | 116 |
+| di cui dentro `:root` | 22 |
+| di cui nel commento di testa | 1 (la parola scritta nella regola in italiano) |
+| **`rgba()` fuori da `:root`** | **93** (58 bianche + 35 colorate), su **32 alfa distinti** |
+| **esadecimali fuori da `:root`** | **58** |
+| **righe di questa tabella** | **151** |
+
+I 32 alfa del bianco:
+`.035 .04 .05 .06 .08 .1 .12 .14 .15 .16 .17 .18 .2 .22 .25 .3 .36 .5 .54 .55 .58 .6 .62 .64 .65 .66 .68 .7 .72 .82 .86 .88`.
+
+#### Regole di arrotondamento — un token per **ruolo**, non per alfa
+
+**Bianco su fondo scuro, testo** (i tre livelli del `:root` sono solidi, non trasparenti):
+alfa ≥ .8 → `--on-dark` (13,13:1); alfa .6–.72 → `--on-dark-soft` (9,38:1); alfa .5–.58 →
+`--on-dark-muted` (7,74:1).
+**Bianco su fondo scuro, bordi** (discriminatore: WCAG 1.4.11, 3:1 per un componente):
+bordo di un componente interattivo (.2 .22 .25 .3) → `--on-dark-border` (3,91:1); riga o bordo
+decorativo (.12–.18) → `--on-dark-divider`.
+**Bianco su fondo scuro, riempimenti:** .035–.1 → `--on-dark-fill`; binario o griglia (.14 in
+ruolo binario) → `--on-dark-grid`; linea di riferimento (.5 in ruolo linea) → `--on-dark-axis-line`.
+**Bianco traslucido su fondo CHIARO** (.36 .54 .55 .65 .86): non è «on-dark». Con `--card: #ffffff`
+il velo diventa la carta della scheda → `--card`. **Cinque siti diventano opachi** (righe 257, 429,
+448, 521, 791): elencati nella 12.1 fra le cose da guardare.
+**Inchiostro trasparente `rgba(23,37,30,x)`:** fondo .05–.07 → `--track-fill`; fondo .08–.09 →
+`--grid`; barra o pastiglia piena .12–.18 → `--line`; tratti che devono leggersi .3 →
+`--line-strong`; gli `inset` già decisi in 2-ter.
+**Verde trasparente `rgba(22,79,54,x)`:** .06 → `--compare-band`; .1 (anello di fuoco) →
+`--ring-focus-soft`; .16 (bordo) → `--line`.
+**Lime trasparente `rgba(201,240,106,x)`:** .14 su chiaro → `--primary-area`; .16 su scuro →
+`--on-dark-accent-area`; .23 → `--halo-live`; .25 su scuro → `--on-dark-border`.
+**Verde scuro trasparente `rgba(11,53,36,x)`** (scheda `.featured`, oggi a fondo lime): .72 →
+`--ink-secondary`; .2 → `--line`. **Da rimisurare** dopo il cambio di fondo: se `--lime` diventa
+`--on-dark-accent` (blue-77), i due contrasti cambiano.
+
+Colonna **Fonte**: `2-bis` / `2-ter` = riga già decisa lì (20 + 15 = 35 righe); `nuovo` = decisa
+qui per la prima volta (**116 righe**); **corretta** = la riga sostituisce quella scritta nella
+prima stesura di questa tabella.
+
+| # | Riga | Selettore | Proprietà | Valore oggi | A che cosa serve | Token | Fonte |
+|---|---|---|---|---|---|---|---|
+| 1 | 156 | `body::before` | `background` | `#16834d` | verde della fascia tricolore (fermata di gradiente) | `var(--flag-green)` | 2-bis |
+| 2 | 172 | `.site-header` | `border-bottom` | `rgba(23, 37, 30, .18)` | filo sotto l'intestazione, fondo chiaro | `var(--line)` | nuovo |
+| 3 | 177 | `.brand-mark i:nth-child(1)` | `background` | `#00a550` | barretta verde del marchio | `var(--mark-green)` | 2-bis |
+| 4 | 178 | `.brand-mark i:nth-child(2)` | `background` | `#f4f5f0` | barretta bianca del marchio | `var(--mark-white)` | 2-bis |
+| 5 | 179 | `.brand-mark i:nth-child(3)` | `background` | `#e03a44` | barretta rossa del marchio | `var(--mark-red)` | 2-bis |
+| 6 | 233 | `.button-primary` | `box-shadow` | `0 10px 25px rgba(22, 79, 54, .2)` | ombra del bottone pieno | **nessuna ombra** (nel sistema i bottoni sono piatti) | 2-ter |
+| 7 | 239 | `.hero-panel::before` | `background` | `radial-gradient(circle, rgba(201,240,106,.16), transparent 62%)` | alone interno del pannello hero (fondo scuro) | `var(--accent-area)` | nuovo |
+| 8 | 241 | `.orbit` | `border` | `rgba(255,255,255,.17)` | cerchi decorativi sull'hero scuro | `var(--on-dark-divider)` | nuovo |
+| 9 | 246 | `.metric-main small` | `color` | `rgba(255,255,255,.72)` | didascalia del numero grande, su scuro | `var(--on-dark-soft)` | nuovo |
+| 10 | 247 | `.metric-float` | `border` | `rgba(255,255,255,.18)` | contorno decorativo della targhetta | `var(--on-dark-divider)` | nuovo |
+| 11 | 247 | `.metric-float` | `background` | `rgba(255,255,255,.1)` | riempimento della targhetta su scuro | `var(--on-dark-fill)` | nuovo |
+| 12 | 249 | `.metric-float span` | `color` | `rgba(255,255,255,.65)` | etichetta della targhetta, su scuro | `var(--on-dark-soft)` | nuovo |
+| 13 | 257 | `.history-copy label` | `border` | `#bdc9be` | bordo del select degli anni (componente interattivo) | `var(--line-strong)` | nuovo |
+| 14 | 257 | `.history-copy label` | `background` | `rgba(255,255,255,.65)` | fondo chiaro della pastiglia sul pannello scuro | `var(--card)` (diventa opaca) | nuovo |
+| 15 | 258 | `.history-copy label span` | `color` | `#76827b` | etichetta grigia dentro la pastiglia chiara | `var(--muted)` | nuovo |
+| 16 | 260 | `.sankey-shell` | `box-shadow` | `0 18px 55px rgba(23,37,30,.07)` | ombra del guscio del sankey | `var(--elevation-high)` | 2-ter |
+| 17 | 270 | `.live-dot` | `box-shadow` | `0 0 0 4px rgba(201,240,106,.23)` | alone del pallino "dati in diretta" | `var(--halo-live)` | 2-ter |
+| 18 | 284 | `.detail-change span` | `color` | `#78867d` | etichetta grigia sopra la variazione | `var(--muted)` | nuovo |
+| 19 | 294 | `.detail-breakdown li em` | `color` | `#8a4d39` | testo della pastiglia di avviso | `var(--warning-ink)` | 2-bis |
+| 20 | 294 | `.detail-breakdown li em` | `background` | `#f3ddd6` | fondo della pastiglia di avviso | `var(--warning-bg)` | nuovo |
+| 21 | 295 | `.detail-breakdown li > i` | `background` | `#dde4dc` | binario della barretta di quota | `var(--surface-track)` | nuovo |
+| 22 | 299 | `.detail-breakdown li > i.aggregate span` | `background` | `#6f9b85` | riempimento della barretta "aggregato" | `var(--primary-mid)` | nuovo |
+| 23 | 301 | `.detail-breakdown li em.sum` | `color` | `#33604a` | testo della pastiglia "somma" | `var(--success-ink)` | nuovo |
+| 24 | 301 | `.detail-breakdown li em.sum` | `background` | `#dfeadf` | fondo della pastiglia "somma" | `var(--success-bg)` | nuovo |
+| 25 | 313 | `.account-kpi .negative` | `color` | `#a54836` | cifra negativa scritta | `var(--negative-ink)` | 2-bis |
+| 26 | 317 | `.history-copy > p:not(.eyebrow)` | `color` | `rgba(255,255,255,.65)` | testo di corredo sul pannello scuro | `var(--on-dark-soft)` | nuovo |
+| 27 | 320 | `.history-comparison` | `border-top` | `rgba(255,255,255,.15)` | filo sopra il confronto, su scuro | `var(--on-dark-divider)` | nuovo |
+| 28 | 322 | `.history-comparison span` | `color` | `rgba(255,255,255,.5)` | etichetta maiuscoletta su scuro | `var(--on-dark-muted)` | nuovo |
+| 29 | 324 | `.history-comparison small` | `color` | `rgba(255,255,255,.58)` | nota piccola su scuro | `var(--on-dark-muted)` | nuovo |
+| 30 | 332 | `.topic-card:hover` | `box-shadow` | `0 16px 35px rgba(23,37,30,.08)` | ombra della scheda al passaggio | `var(--elevation-medium)` | 2-ter |
+| 31 | 342 | `.topic-featured p` | `color` | `rgba(255,255,255,.68)` | testo della scheda in evidenza, su scuro | `var(--on-dark-soft)` | nuovo |
+| 32 | 356 | `.driver-panel` | `box-shadow` | `0 18px 55px rgba(23,37,30,.06)` | ombra del pannello dei driver | `var(--elevation-high)` | 2-ter |
+| 33 | 378 | `.driver-track` | `background` | `#bcc6bc` (fermata di gradiente) | tacca dello zero al centro del binario | `var(--line)` | nuovo |
+| 34 | 412 | `.timeline-compare` | `background` | `rgba(22,79,54,.06)` | fondo del pannello di confronto trascinato | `var(--compare-band)` | nuovo |
+| 35 | 421 | `.timeline-compare.dark` | `background` | `rgba(255,255,255,.06)` | stesso pannello dentro una scheda scura | `var(--on-dark-fill)` | nuovo |
+| 36 | 424 | `.timeline-compare.dark small` | `color` | `rgba(255,255,255,.62)` | nota del pannello, su scuro | `var(--on-dark-soft)` | nuovo |
+| 37 | 425 | `.timeline-compare.dark button` | `border-color` | `rgba(255,255,255,.2)` | bordo del bottone di chiusura (interattivo) | `var(--on-dark-border)` | nuovo |
+| 38 | 425 | `.timeline-compare.dark button` | `color` | `rgba(255,255,255,.72)` | segno di chiusura, su scuro | `var(--on-dark-soft)` | nuovo |
+| 39 | 429 | `.analysis-play-hint` | `border` | `rgba(22,79,54,.16)` | bordo della pillola "trascina", fondo chiaro | `var(--line)` | nuovo |
+| 40 | 429 | `.analysis-play-hint` | `background` | `rgba(255,255,255,.54)` | fondo chiaro della pillola | `var(--card)` (diventa opaca) | nuovo |
+| 41 | 442 | `.analysis-card-dark .unit-note` | `color` | `rgba(255,255,255,.62)` | nota sotto l'interruttore, su scuro | `var(--on-dark-soft)` | nuovo |
+| 42 | 443 | `.analysis-card-dark .unit-switch` | `border-color` | `rgba(255,255,255,.22)` | bordo del gruppo di bottoni (interattivo) | `var(--on-dark-border)` | nuovo |
+| 43 | 443 | `.analysis-card-dark .unit-switch` | `background` | `rgba(255,255,255,.06)` | riempimento del gruppo di bottoni | `var(--on-dark-fill)` | nuovo |
+| 44 | 444 | `.analysis-card-dark .unit-switch button` | `color` | `rgba(255,255,255,.7)` | testo del bottone non attivo, su scuro | `var(--on-dark-soft)` | nuovo |
+| 45 | 448 | `.analysis-card .analysis-boundary` | `background` | `rgba(255,255,255,.36)` | fascia chiara del testo di confine | `var(--card)` (diventa opaca) | nuovo |
+| 46 | 451 | `.analysis-card-dark .analysis-card-value span, … small` | `color` | `rgba(255,255,255,.6)` | unita' e anno accanto alla cifra, su scuro | `var(--on-dark-soft)` | nuovo |
+| 47 | 452 | `.analysis-card-dark .analysis-play-hint` | `border-color` | `rgba(201,240,106,.25)` | bordo della pillola su scheda scura | `var(--on-dark-border)` | nuovo |
+| 48 | 452 | `.analysis-card-dark .analysis-play-hint` | `background` | `rgba(255,255,255,.05)` | riempimento della pillola su scuro | `var(--on-dark-fill)` | nuovo |
+| 49 | 453 | `.analysis-card-dark .analysis-boundary` | `color` | `rgba(255,255,255,.64)` | testo di confine su scuro | `var(--on-dark-soft)` | nuovo |
+| 50 | 453 | `.analysis-card-dark .analysis-boundary` | `border-color` | `rgba(255,255,255,.14)` | filo sopra il testo di confine | `var(--on-dark-divider)` | nuovo |
+| 51 | 453 | `.analysis-card-dark .analysis-boundary` | `background` | `rgba(255,255,255,.035)` | fascia del testo di confine su scuro | `var(--on-dark-fill)` | nuovo |
+| 52 | 461 | `.wealth-locator .tax-inputs label` | `border-color` | `rgba(255,255,255,.25)` | bordo del campo di immissione (interattivo) | `var(--on-dark-border)` | nuovo |
+| 53 | 462 | `.wealth-locator .wealth-field-note` | `color` | `rgba(255,255,255,.6)` | nota sotto il campo, su scuro | `var(--on-dark-soft)` | nuovo |
+| 54 | 463 | `.wealth-locator .tax-average` | `border-color` | `rgba(255,255,255,.3)` | bordo del bottone "media" (interattivo) | `var(--on-dark-border)` | nuovo |
+| 55 | 463 | `.wealth-locator .tax-average` | `background` | `rgba(255,255,255,.08)` | riempimento del bottone "media" | `var(--on-dark-fill)` | nuovo |
+| 56 | 466 | `.wealth-placement-headline span` | `color` | `rgba(255,255,255,.6)` | etichetta maiuscoletta su scuro | `var(--on-dark-soft)` | nuovo |
+| 57 | 468 | `.wealth-placement-headline small` | `color` | `rgba(255,255,255,.66)` | riga di spiegazione su scuro | `var(--on-dark-soft)` | nuovo |
+| 58 | 469 | `.wealth-placement-group` | `border` | `rgba(255,255,255,.16)` | contorno del riquadro su scuro | `var(--on-dark-divider)` | nuovo |
+| 59 | 469 | `.wealth-placement-group` | `background` | `rgba(255,255,255,.05)` | riempimento del riquadro su scuro | `var(--on-dark-fill)` | nuovo |
+| 60 | 471 | `.wealth-placement-group p` | `color` | `rgba(255,255,255,.82)` | testo principale del riquadro, su scuro | `var(--on-dark)` | nuovo |
+| 61 | 472 | `.wealth-placement-empty` | `color` | `rgba(255,255,255,.7)` | messaggio di stato vuoto, su scuro | `var(--on-dark-soft)` | nuovo |
+| 62 | 488 | `.question-card:hover` | `border-color` | `#9daf9f` | bordo della scheda-domanda al passaggio | `var(--line-strong)` | nuovo |
+| 63 | 490 | `.question-card[aria-selected="true"]` | `box-shadow` | `0 10px 25px rgba(22,79,54,.16)` | ombra della scheda selezionata | `var(--elevation-medium)` | 2-ter |
+| 64 | 491 | `.analysis-playground` | `border` | `#c7d2c7` | bordo del contenitore dell'explorer | `var(--line)` | nuovo |
+| 65 | 503 | `.playground-stage` | `background` | `radial-gradient(… rgba(201,240,106,.14) …)` | alone in alto a sinistra del palco chiaro | `var(--primary-area)` | nuovo |
+| 66 | 503 | `.playground-stage` | `background` | `#f8eee8` (fermata del gradiente lineare) | angolo caldo del fondo del palco: il palco passa tutto a `--card` (fase 4), condizione del commento di `--primary-mid` | `var(--card)` | **corretta** |
+| 67 | 515 | `.playground-foot` | `background` | `#f4f1e9` | fascia del piede dell'explorer | `var(--paper)` | nuovo |
+| 68 | 521 | `.flow-step` | `border` | `#ced8cc` | bordo della scheda di passaggio | `var(--line)` | nuovo |
+| 69 | 521 | `.flow-step` | `background` | `rgba(255,255,255,.86)` | fondo chiaro della scheda sul palco | `var(--card)` (diventa opaca) | nuovo |
+| 70 | 521 | `.flow-step` | `box-shadow` | `0 12px 28px rgba(23,37,30,.06)` | ombra della scheda di passaggio | `var(--elevation-medium)` | 2-ter |
+| 71 | 527 | `.flow-step.accent span, .flow-step.accent small` | `color` | `rgba(255,255,255,.66)` | etichette della scheda piena, su scuro | `var(--on-dark-soft)` | nuovo |
+| 72 | 534 | `.data-bubble` | `background` | `#dce9d2` | fondo della bolla "in aumento" | `var(--success-bg)` | nuovo |
+| 73 | 535 | `.data-bubble.down` | `background` | `#f2d9cf` | fondo della bolla "in calo" | `var(--error-bg)` | nuovo |
+| 74 | 536 | `.data-bubble:hover, :focus, .selected` | `box-shadow` | `0 15px 28px rgba(23,37,30,.14)` | ombra della bolla sollevata | `var(--elevation-medium)` | 2-ter |
+| 75 | 546 | `.stack-bar` | `background` | `#e6e9e3` | binario della barra a proporzioni | `var(--surface-track)` | nuovo |
+| 76 | 546 | `.stack-bar` | `box-shadow` | `inset 0 0 0 1px rgba(23,37,30,.08)` | contorno interno della barra | `var(--inset-hairline)` | 2-ter |
+| 77 | 563 | `.bar-list-legend button[aria-pressed="true"] span` | `color` | `rgba(255,255,255,.88)` | cifra dentro la pastiglia piena | `var(--on-dark)` | nuovo |
+| 78 | 572 | `.scenario-legend i` | `background` | `rgba(23,37,30,.16)` | pastiglia di legenda "prima" | `var(--line)` | 2-bis |
+| 79 | 577 | `.scenario-bars i` | `background` | `rgba(23,37,30,.16)` | barra "prima" dello scenario | `var(--line)` | nuovo |
+| 80 | 597 | `.meter-line` | `background` | `#d6e9dc` (fermata sinistra) | estremo favorevole del misuratore | `var(--success-bg)` | nuovo |
+| 81 | 597 | `.meter-line` | `background` | `#efc6ba` (fermata destra) | estremo sfavorevole del misuratore | `var(--error-bg)` | nuovo |
+| 82 | 597 | `.meter-line` | `box-shadow` | `inset 0 2px 4px rgba(23,37,30,.12)` | scanalatura del binario | `var(--meter-groove)` | 2-ter |
+| 83 | 598 | `.meter-marker` | `box-shadow` | `0 12px 25px rgba(23,37,30,.2)` | ombra del perno del misuratore | `var(--elevation-medium)` | 2-ter |
+| 84 | 649 | `.tax-receipt li > button span` | `text-decoration` | `underline dashed rgba(23,37,30,.3)` | sottolineatura tratteggiata "voce apribile" | `var(--line-strong)` | nuovo |
+| 85 | 656 | `.tax-receipt li > button .tax-line-bar` | `background` | `rgba(23,37,30,.06)` | binario della barretta di quota | `var(--track-fill)` | nuovo |
+| 86 | 745 | `.theme-pill:hover` | `background` | `#f4f6ed` | fondo della pastiglia-tema al passaggio | `var(--surface-soft)` | nuovo |
+| 87 | 754 | `.search-field:focus-within` | `box-shadow` | `0 0 0 3px rgba(22,79,54,.1)` | anello morbido del campo a fuoco | `var(--ring-focus-soft)` | 2-ter |
+| 88 | 768 | `.dataset-card:hover` | `border-color` | `#bdc8bf` | bordo della scheda-dataset al passaggio | `var(--line-strong)` | nuovo |
+| 89 | 768 | `.dataset-card:hover` | `box-shadow` | `0 16px 35px rgba(23,37,30,.08)` | ombra della scheda-dataset | `var(--elevation-medium)` | 2-ter |
+| 90 | 770 | `.content-badge` | `background` | `#e7f0e9` | fondo della pastiglia "tipo di contenuto" | `var(--surface-soft)` | nuovo |
+| 91 | 791 | `.atlas-card` | `background` | `rgba(255,255,255,.55)` | scheda chiara sulla fascia dell'atlante | `var(--card)` (diventa opaca) | nuovo |
+| 92 | 802 | `.atlas-limit` | `color` | `#79513d` | testo del limite di copertura | `var(--warning-ink)` | 2-bis |
+| 93 | 805 | `.atlas-evidence code` | `background` | `#dce5dc` | fondo del codice in linea | `var(--surface-soft)` | nuovo |
+| 94 | 809 | `.section-heading.light > p` | `color` | `rgba(255,255,255,.62)` | occhiello della sezione scura | `var(--on-dark-soft)` | nuovo |
+| 95 | 811 | `.connection-card` | `border` | `rgba(255,255,255,.14)` | contorno della scheda sulla sezione scura | `var(--on-dark-divider)` | nuovo |
+| 96 | 811 | `.connection-card` | `background` | `rgba(255,255,255,.04)` | riempimento della scheda su scuro | `var(--on-dark-fill)` | nuovo |
+| 97 | 816 | `.connection-card p:not(.card-kicker)` | `color` | `rgba(255,255,255,.65)` | testo della scheda su scuro | `var(--on-dark-soft)` | nuovo |
+| 98 | 817 | `.featured p:not(.card-kicker)` | `color` | `rgba(11,53,36,.72)` | testo sulla scheda a fondo lime | `var(--ink-secondary)` | nuovo |
+| 99 | 819 | `.connection-tags span` | `border` | `rgba(11,53,36,.2)` | bordo della pastiglia-tag | `var(--line)` | nuovo |
+| 100 | 828 | `.status.direct` | `color` | `#1f6844` | testo "fonte diretta" | `var(--success-ink)` | 2-bis |
+| 101 | 828 | `.status.direct` | `background` | `#dcebdd` | fondo "fonte diretta" | `var(--success-bg)` | 2-bis |
+| 102 | 829 | `.status.derived` | `color` | `#7a5421` | testo "derivata" | `var(--warning-ink)` | 2-bis |
+| 103 | 829 | `.status.derived` | `background` | `#f5e6c2` | fondo "derivata" | `var(--warning-bg)` | 2-bis |
+| 104 | 830 | `.status.limited` | `color` | `#8a4835` | testo "copertura limitata" | `var(--error-ink)` | 2-bis |
+| 105 | 830 | `.status.limited` | `background` | `#f5dbd3` | fondo "copertura limitata" | `var(--error-bg)` | 2-bis |
+| 106 | 832 | `.method-section` | `background` | `#13221b` | fondo scuro della sezione "metodo" | `var(--surface-dark)` | nuovo |
+| 107 | 835 | `.method-copy > p` | `color` | `rgba(255,255,255,.65)` | testo della sezione metodo, su scuro | `var(--on-dark-soft)` | nuovo |
+| 108 | 836 | `.method-copy dl` | `border-top` | `rgba(255,255,255,.15)` | filo sopra l'elenco di definizioni | `var(--on-dark-divider)` | nuovo |
+| 109 | 837 | `.method-copy dl div` | `border-bottom` | `rgba(255,255,255,.15)` | filo fra due voci dell'elenco | `var(--on-dark-divider)` | nuovo |
+| 110 | 838 | `.method-copy dt` | `color` | `rgba(255,255,255,.5)` | termine dell'elenco, su scuro | `var(--on-dark-muted)` | nuovo |
+| 111 | 841 | `footer` | `color` | `rgba(255,255,255,.55)` | testo del piede, su scuro | `var(--on-dark-muted)` | nuovo |
+| 112 | 841 | `footer` | `background` | `#0a1610` | fondo scuro del piede | `var(--surface-dark)` | nuovo |
+| 113 | 843 | `.footer-pages` | `border-bottom` | `rgba(255,255,255,.12)` | filo sotto la griglia delle pagine | `var(--on-dark-divider)` | nuovo |
+| 114 | 846 | `.footer-group a span` | `color` | `rgba(255,255,255,.55)` | riga di presentazione nel piede | `var(--on-dark-muted)` | nuovo |
+| 115 | 856 | `dialog` | `box-shadow` | `0 40px 100px rgba(0,0,0,.35)` | ombra della finestra modale | `var(--elevation-high)` | 2-ter |
+| 116 | 860 | `dialog::backdrop` | `background` | `rgba(7,24,15,.7)` | velo scuro dietro la finestra modale | **`var(--backdrop)`** | TOKEN NUOVO |
+| 117 | 865 | `.dataset-code` | `background` | `#e9f0e9` | fondo del codice del dataset | `var(--surface-soft)` | nuovo |
+| 118 | 869 | `.dialog-facts span` | `color` | `#7e8983` | etichetta grigia nella scheda del dataset | `var(--muted)` | nuovo |
+| 119 | 870 | `.dialog-facts i` | `color` | `#8a5a29` | testo della pastiglia "inferito" | `var(--warning-ink)` | 2-bis |
+| 120 | 870 | `.dialog-facts i` | `background` | `#f4e6ca` | fondo della pastiglia "inferito" | `var(--warning-bg)` | 2-bis |
+| 121 | 875 | `.format-icon` | `background` | `#e9f1e9` | fondo dell'icona di formato | `var(--surface-soft)` | nuovo |
+| 122 | 889 | `.toast` | `background` | `#8c3927` | fondo del messaggio flottante di errore | `var(--error-ink)` | 2-bis |
+| 123 | 1108 | `.europe-table .is-italy` | `background` | `#dcebfb` | la riga (e la colonna) dell'Italia nelle tabelle di confronto | **`var(--row-italy)`** | **corretta** |
+| 124 | 1132 | `.europe-answer` | `background` | `#eef3e5` | riquadro della risposta in cifre | `var(--surface-soft)` | nuovo |
+| 125 | 1224 | `.account-ledger-bar.surplus i` | `background` | `#4d7a2a` | barra dell'avanzo (mobile) | `var(--success)` | 2-bis |
+| 126 | 1233 | `.account-ledger [data-ledger-row]` | `border` | `#b8c8b9` | bordo della riga del registro (mobile) | `var(--line)` | nuovo |
+| 127 | 1234 | `.account-ledger [data-ledger-row]:active` | `background` | `#dfeacf` | riga premuta (mobile) | `var(--surface-track)` | nuovo |
+| 128 | 1266 | `.income-table td` | `color` | `#000` | testo sulla cella della mappa di calore | `var(--ink)` | 2-bis |
+| 129 | 1328 | `.income-empty` | `border` | `1px dashed #9aa89d` | contorno tratteggiato dello stato vuoto | `var(--line-strong)` | nuovo |
+| 130 | 1336 | `.income-rank` | `background` | `rgba(255, 255, 255, .14)` | binario della posizione, su scheda scura | `var(--on-dark-grid)` | nuovo |
+| 131 | 1337 | `.income-rank-band` | `background` | `repeating-linear-gradient(135deg, var(--lime) 0 6px, #90b446 6px 8px)` | riga scura delle strisce della banda | `var(--primary-mid)` | nuovo |
+| 132 | 1339 | `.income-rank-half` | `background` | `rgba(255, 255, 255, .5)` | tacca della meta' sul binario scuro | `var(--on-dark-axis-line)` | nuovo |
+| 133 | 1343 | `.income-result-metrics` | `border-top` | `1px solid #52715c` | filo sopra le metriche, su scheda scura | `var(--on-dark-divider)` | nuovo |
+| 134 | 1446 | `[data-regions] .question-card[aria-selected="true"] small` | `color` | `rgba(255,255,255,.72)` | sottotitolo della scheda selezionata piena | `var(--on-dark-soft)` | nuovo |
+| 135 | 1557 | `.value-skeleton, .analysis-echart.is-loading, #pensions-deck[aria-busy="true"]` | `background` | `rgba(23,37,30,.05)` (fermata 30%) | fondo della sagoma di attesa | `var(--track-fill)` | nuovo |
+| 136 | 1557 | idem | `background` | `rgba(23,37,30,.09)` (fermata 50%) | cresta che scorre sulla sagoma | `var(--grid)` | nuovo |
+| 137 | 1557 | idem | `background` | `rgba(23,37,30,.05)` (fermata 70%) | fondo della sagoma di attesa | `var(--track-fill)` | nuovo |
+| 138 | 1596 | `.dataset-card-skeleton::before` | `background` | `#ecefe9` | barra del titolo nella sagoma di attesa | `var(--surface-track)` | nuovo |
+| 139 | 1597 | `.dataset-card-skeleton::after` | `background` | `#f3f5f1` | corpo della sagoma di attesa | `var(--paper)` | nuovo |
+| 140 | 1640 | `.history-summary-note` | `color` | `rgba(255,255,255,.72)` | nota di sintesi su pannello scuro | `var(--on-dark-soft)` | nuovo |
+| 141 | 1642 | `.history-comparison-note` | `color` | `rgba(255,255,255,.58)` | nota del confronto su pannello scuro | `var(--on-dark-muted)` | nuovo |
+| 142 | 1711 | `.wealth-locator .tax-average:disabled:hover` | `border-color` | `rgba(255,255,255,.3)` | bordo del bottone disattivato (interattivo) | `var(--on-dark-border)` | nuovo |
+| 143 | 1721 | `.scenario-legend i` | `box-shadow` | `inset 0 0 0 1px rgba(23,37,30,.45)` | contorno di contrasto della pastiglia | `var(--inset-legend)` | 2-ter |
+| 144 | 1722 | `i.mix-financial` | `background` | `#4f9bb5` | pastiglia "strumenti finanziari" | `var(--accent)` | nuovo |
+| 145 | 1727 | `.scenario-bars` | `background` | `rgba(23,37,30,.12)` | fondo del gruppo di barre dello scenario | `var(--track-fill)` | nuovo |
+| 146 | 1792 | `#debt-deck[aria-busy="true"]` | `background` | `rgba(23,37,30,.05)` (fermata 30%) | fondo della sagoma di attesa | `var(--track-fill)` | nuovo |
+| 147 | 1792 | idem | `background` | `rgba(23,37,30,.09)` (fermata 50%) | cresta che scorre sulla sagoma | `var(--grid)` | nuovo |
+| 148 | 1792 | idem | `background` | `rgba(23,37,30,.05)` (fermata 70%) | fondo della sagoma di attesa | `var(--track-fill)` | nuovo |
+| 149 | 1807 | `#interest-source` | `color` | `rgba(255,255,255,.68)` | riga della fonte su pannello scuro | `var(--on-dark-soft)` | nuovo |
+| 150 | 1864 | `.europe-table tr.is-highlight > th[scope="row"], … > td:not(.is-italy)` | `background` | `#e6efdf` | riga del governo evidenziato: e' una fascia di sezione, non un'identita' | `var(--surface-soft)` | **corretta** |
+| 151 | 1886 | `.income-axis-x, .income-axis-y` | `background` | `#e2edce` | fascia degli assi della mappa dei redditi | `var(--surface-soft)` | 2-bis |
+
+#### Tre note che accompagnano la tabella
+
+1. **Due evidenze della stessa tabella non devono collassare.** `.europe-table .is-italy` (riga 1108)
+   e `.europe-table tr.is-highlight` (riga 1864) sono due stati distinti della tabella di `/europa`:
+   il primo va su `--row-italy` (blue-87), il secondo su `--surface-soft`. Mandarli entrambi su
+   `--surface-soft`, come faceva la prima stesura di questa tabella, li renderebbe identici.
+2. **La banda a strisce di `/redditi` sparisce se i due stop coincidono.** Riga 1337
+   (`.income-rank-band`) è `repeating-linear-gradient(135deg, var(--lime) 0 6px, #90b446 6px 8px)`:
+   con `--lime` → `--on-dark-accent`, il secondo stop deve andare su `--primary-mid`, non sullo
+   stesso token, o le strisce spariscono.
+3. **`i.mix-financial` è dichiarato due volte** (riga 590 con `var(--blue)` e riga 1722 con
+   `#4f9bb5`, che vince): le due regole vanno unite, o la rinomina `--blue` → `--stack-3` non ha
+   effetto su quel selettore.
 
 ### 2-ter. Decisione 11 — le 28 ombre, una per una
 
@@ -585,9 +926,10 @@ Nel dubbio: se la stringa finisce con un punto, è una nota.
 
 ### 4.4 Le 45 maiuscole → sentence case
 
-Le 42 regole CSS: `styles.css` righe 197, 234, 237, 255, 260, 270, 285, 298, 313, 324, 334, 339,
-345, 365, 442, 476, 484, 499, 508, 541, 605, 613, 642, 654, 665, 685, 695, 727, 746, 753, 770, 774,
-777, 789, 802, 820, 839, 845, 911, 1430, 1559, 1862.
+Le 42 regole CSS, **numerazione di oggi** (sezione 0): `styles.css` righe 221, 258, 261, 279, 284,
+294, 309, 322, 337, 348, 358, 363, 369, 389, 466, 500, 508, 523, 532, 565, 629, 637, 666, 678, 689,
+709, 719, 751, 770, 777, 794, 798, 801, 813, 826, 844, 863, 869, 935, 1454, 1583, 1886. Controprova:
+`grep -c 'text-transform: *uppercase' public/styles.css` → 42.
 
 Le 3 stringhe già maiuscole nel sorgente: `src/site/app/home.ts:635-636`, `` t`ENTRATE PREVISTE` ``,
 `` t`SPESE AUTORIZZATE` ``, `` t`CONTO DELLO STATO` `` → `` t`Entrate previste` ``,
@@ -599,16 +941,93 @@ nell'oggetto letterale.
 
 Sostituzione per ognuna delle 42:
 
-| Gruppo | Selettori | Sostituzione |
+| Gruppo | Selettori (numerazione di oggi) | Sostituzione |
 |---|---|---|
-| Occhielli | `.eyebrow` (197), `.detail-kicker` (255), `.analysis-number` (334), `.card-kicker` (789), `.footer-group > p` (820), `.dialog-theme` (839) | togliere `text-transform` e `letter-spacing`; **peso 700**; colore `var(--primary)` (o `var(--on-dark-accent)` dentro un pannello scuro) |
-| Etichette e intestazioni di riquadro | le altre **33**: righe 234, 260, 270, 285, 298, 313, 324, 339, 345, 365, 442, 476, 484, 499, 508, 541, 605, 642, 654, 665, 685, 695, 727, 746, 753, 770, 774, 777, 802, 845, 1430, 1559, 1862 | togliere `text-transform` e `letter-spacing`; **peso 600**; colore `var(--muted)` salvo dove già più scuro |
+| Occhielli | `.eyebrow` (221), `.detail-kicker` (279), `.analysis-number` (358), `.card-kicker` (813), `.footer-group > p` (844), `.dialog-theme` (863) | togliere `text-transform` e `letter-spacing`; **peso 700**; colore `var(--primary)` (o `var(--on-dark-accent)` dentro un pannello scuro) |
+| Etichette e intestazioni di riquadro | le altre **33**, numerazione di oggi: righe 258, 284, 294, 309, 322, 337, 348, 363, 369, 389, 466, 500, 508, 523, 532, 565, 629, 666, 678, 689, 709, 719, 751, 770, 777, 794, 798, 801, 826, 869, 1454, 1583, 1886 | togliere `text-transform` e `letter-spacing`; **peso 600**; colore `var(--muted)` salvo dove già più scuro |
 
 Controprova aritmetica: 6 occhielli + 3 righe speciali + 33 etichette = **42**. Il piano scriveva
 «tutte le altre 35», e chi eseguiva cercava due selettori che non esistono.
 | `.sankey-toolbar` (237) | applica `uppercase` al **contenitore** e lo eredita su bottoni, link «← Indietro», etichetta «Anno» e sulla frase intera `.sankey-hint` | togliere del tutto: nessuna regola figlia lo neutralizza oggi |
 | `.tax-receipt header p` (613) | mette in maiuscolo una **frase** generata da `tax-receipt.ts:87` | togliere; è anche una nota → 14px peso 400 |
 | `.nav-group-toggle` in `@media max-width: 1020px` (911) | override mobile | togliere; la barra non cambia struttura né comportamento (vincolo c) |
+
+---
+
+### 4.5 Pesi — consuntivo, non lavoro da fare
+
+I woff2 auto-ospitati di Titillium Web hanno **400, 400 corsivo, 600 e 700**. Non hanno 800, non
+hanno 900, non hanno pesi sotto 400. Roboto Mono ha **400 e 500**.
+
+**Che cosa succede a un peso mancante, misurato e non supposto:** con un `@font-face` che dichiara
+una faccia a 700, un `font-weight: 800` **non** attiva la sintesi del grassetto finto (quella scatta
+solo se la famiglia non ha nessuna faccia abbastanza grassa). Il motore di matching sceglie la 700 e
+la mostra: ogni «800» e l'unico «900» rendono come un **700**, non come un finto grassetto deforme.
+Il costo non è la deformazione: è la **gerarchia**, dove un 800 stava accanto a un 700.
+
+**Stato: già fatto** dal commit «feat(design): Titillium Web e Roboto Mono, pesi allineati ai file veri». `grep -c 'font-weight: *800' public/styles.css` → **0**;
+idem per 900. Erano **77 righe** (76 a 800, 1 a 900, la freccia `→` fra le caselle del percorso).
+Resta da **verificare a occhio** che le nove perdite di gerarchia qui sotto non si vedano, e da
+applicare la compensazione dove si vedono.
+
+#### Le sei perdite più serie in CSS (colore e corpo erano già uguali al vicino a 700)
+
+| Riga (oggi) | Selettore | Vicino a 700 | Compensazione se si vede |
+|---|---|---|---|
+| 1886 | `.income-axis-x`, `.income-axis-y` | `.income-axis-y small` (riga 1894), **annidato dentro, stesso colore**, corpo .68 contro .72rem | colore diverso per il figlio |
+| 1812 | `#interest-value b.wordy` | esiste **apposta** per superare un `b.wordy` a 700 identico altrove nel sito (riga 510): la sua ragion d'essere sparisce | colore più saturo o corpo (alzare il `clamp`) |
+| 827 | `.status` (pillola Diretto/Derivato/Limitato) | `.coverage-row > strong` (700, 1rem) nella stessa riga a griglia | già attenuata da fondo e colore propri per stato |
+| 770 | `.content-badge` | `.edition-count` (riga 772, 700, .7rem), fratello diretto | fondo pillola proprio; se serve, colore più saturo |
+| 764 | `.view-switch button` | `.reset-button` (riga 761, 700, .8rem), fratello in `.result-actions` | lettering |
+| 844 | `.footer-group > p` | `.footer-group a` (riga 845, 700, .9rem), fratello diretto | lettering (da .12em a .15em) |
+
+#### I tre siti lato ECharts, che la fase 5 deve ancora sistemare
+
+I moduli `src/site` **non** sono stati toccati dal commit dei font: gli **8** `fontWeight: 800`
+sono ancora lì (`home.ts:582`, `:592`, `:625`, `come-va.ts:560`, `europe.ts:684`, `:686`,
+`regioni.ts:714`, `:1040` — otto, non i sette contati dal verificatore, che aveva saltato
+`come-va.ts:560`). Cinque sono sicuri (il vicino non è a 700). Tre no:
+
+- **`come-va.ts:560` — il caso più diretto.** È `fontWeight: selected ? 800 : 700` sulla **stessa**
+  etichetta: portare l'800 a 700 rende il governo selezionato tipograficamente **identico** agli
+  altri. Non si risolve con un 700 piatto. Restano il colore (`C.dark` contro `C.eu`) e l'alone
+  (`textBorderWidth: 3`); la compensazione è **il corpo**: `fontSize` maggiore per il selezionato,
+  oggi identico.
+- **`regioni.ts:1040`** — l'etichetta «Italia [valore]» sulla `markLine` contro l'`axisLabel` della
+  colonna valori (`:1013`, 700, 11-12px), **stesso colore `INK`**, corpo quasi identico.
+  Compensazione: il colore (il primario, coerente con «Italia in azzurro») o il corpo a 12-13.
+- **`home.ts:625`** — le intestazioni di colonna del sankey contro `nodeLabel()` (700, 10-12px),
+  nella pagina più vista. Doppiamente attenuate (colore `muted` contro `ink`, testo in maiuscolo),
+  ma dopo la decisione 13 il maiuscolo sparisce e resta solo il colore. Compensazione: lettering.
+
+#### Cinque pesi intermedi senza faccia propria, ancora da decidere
+
+Non erano nella richiesta (né ≥800 né <400) ma è lo stesso meccanismo. **Decisione, non
+«probabilmente»:** per le regole di matching CSS un peso richiesto fra 400 e 500 escluso prende la
+faccia più vicina verso il basso, e un peso oltre 500 prende la più vicina verso l'alto; quindi 650
+rende come **700** e 500 come **400**. Si scrivono i valori veri, così il file non promette gradi
+che non esistono:
+
+| Riga (oggi) | Selettore | Oggi | Nuovo |
+|---|---|---|---|
+| 1277 | `.income-cell-button, .income-band-button` | 650 | **700** |
+| 1312 | `.income-form label` | 650 | **700** |
+| 1351 | `.income-method summary` | 650 | **700** |
+| 1381 | `.income-table thead th` (mobile) | 650 | **700** |
+| 1331 | `.income-result-card h3` | 500 | **400** |
+
+(La riga 194, `.nav-group-links a span`, è a 500 e appartiene alla barra: **non si tocca**, vincolo
+(c) — e comunque 500 su Titillium rende 400 già oggi.)
+
+#### Un controllo aperto sul monospazio
+
+Roboto Mono ha solo 400 e 500. Tre regole chiedono **700** su carattere monospazio:
+`.timeline-compare span` (riga 417, esplicito), `.tax-receipt li b` (riga 650) e `.tax-line-sub b`
+(riga 670), queste due via `<b>` con il grassetto di default del browser. Oggi lo stack è
+`ui-monospace, "Cascadia Mono", Consolas, monospace`, cioè font di sistema con più gradi. **Quando
+`--font-mono` entra in quelle regole, il 700 non esiste più nella famiglia** e il browser lo
+sintetizza davvero, perché Roboto Mono si ferma a 500. Da decidere nella fase 3: o quelle tre righe
+scendono a 500, o restano sullo stack di sistema. Non verificato a schermo qui.
 
 ---
 
@@ -1166,7 +1585,10 @@ quello stampato nell'immagine dalla 7.2 e con l'occhiello della 6.2.
 
 ### 7.4 `theme-color`
 
-In tutte e 27 le pagine, subito dopo `<meta name="viewport">`:
+La riga **c'è già** in tutte e 27 le pagine, subito dopo `<meta name="viewport">`, ma con il valore
+sbagliato: il commit «pesi allineati ai file veri» ci ha messo `#164f36`, il verde di oggi. **Va riscritta, non
+aggiunta**, e nello stesso commit in cui il primario diventa blu, o per una giornata la barra del
+browser resta verde su un sito azzurro:
 
 ```html
 <meta name="theme-color" content="#f5f5f5">
@@ -1321,26 +1743,27 @@ e 44px (4), che sono multipli di 4 ma non stanno nella scala semantica.
    `min-height: 44px` e ogni 44px che sia una misura di bersaglio tattile e non una spaziatura;
    tutto ciò che è espresso in `clamp()`, `%`, `vw`, `ch`, `fr`, `em` o `calc()`.
 5. **Esenti tutte le regole della barra di navigazione — vincolo (c).** Nominalmente: l'intero
-   blocco `public/styles.css:141-186` (`.site-header`, `.brand`, `.brand-mark` e discendenti,
+   blocco `public/styles.css:165-210` (numerazione di oggi; `.site-header`, `.brand`, `.brand-mark` e discendenti,
    `.site-header nav` e discendenti, `.nav-group`, `.nav-group-toggle`, `.nav-group-links` e
    discendenti, `.header-tools`, `.lang-toggle` e discendenti, `.source-link`, `.nav-toggle` e
-   discendenti) e l'intero blocco `@media (max-width: 1020px)` di `public/styles.css:898-917`.
+   discendenti) e l'intero blocco `@media (max-width: 1020px)` di `public/styles.css:922-941`.
    Della barra cambiano solo i suoi token di colore, carattere e raggio: nessun `padding`,
    `margin` o `gap` di quelle regole viene toccato. **Verifica d'uscita della fase 9:**
-   `sed -n '141,186p;898,917p' public/styles.css` deve dare lo stesso risultato prima e dopo il
+   `sed -n '165,210p;922,941p' public/styles.css` deve dare lo stesso risultato prima e dopo il
    commit, a meno dei soli nomi dei token.
 
    Senza questa esenzione la regola meccanica colpisce **quattordici** regole, non le sei che il
    verificatore aveva contato, e cambia altezza dei bottoni, larghezza della barra e altezza della
-   tendina, cioè struttura e comportamento: `:150` `.brand` gap 11→12; `:151` `.brand-mark` gap
-   3→4; `:158` `.site-header nav` gap 6→8; `:161` `.nav-group-toggle` gap 6→8 e padding
-   9px 13px→8px 12px (il bersaglio tattile verticale si accorcia); `:166` `.nav-group-links` gap
-   2→4; `:168` `.nav-group-links a` padding 10px 12px→12px 12px; `:175` `.header-tools` gap
-   10→12; `:177` `.lang-toggle` padding 3→4; `:178` `.lang-toggle a, span` padding
-   7px 10px→8px 12px; `:181` `.source-link` padding 9px 14px→8px 16px; `:182` `.nav-toggle` gap
-   5→4; `:908-909` `.site-header nav.open` gap 6→8 e padding 6px 10px 10px→8px 12px 12px; `:911`
-   `.nav-group-toggle` (mobile) padding 12px 8px 6px→12px 8px 8px; `:916` `.site-header nav.open a`
-   padding 10px 8px→12px 8px. `.skip-link` (`:137`) è in `rem`: già fuori dalla regola.
+   tendina, cioè struttura e comportamento (righe nella numerazione di oggi): `:174` `.brand` gap
+   11→12; `:175` `.brand-mark` gap 3→4; `:182` `.site-header nav` gap 6→8; `:185`
+   `.nav-group-toggle` gap 6→8 e padding 9px 13px→8px 12px (il bersaglio tattile verticale si
+   accorcia); `:190` `.nav-group-links` gap 2→4; `:192` `.nav-group-links a` padding
+   10px 12px→12px 12px; `:199` `.header-tools` gap 10→12; `:201` `.lang-toggle` padding 3→4;
+   `:202` `.lang-toggle a, span` padding 7px 10px→8px 12px; `:205` `.source-link` padding
+   9px 14px→8px 16px; `:206` `.nav-toggle` gap 5→4; `:931-932` `.site-header nav.open` gap 6→8 e
+   padding 6px 10px 10px→8px 12px 12px; `:935` `.nav-group-toggle` (mobile) padding
+   12px 8px 6px→12px 8px 8px; `:940` `.site-header nav.open a` padding 10px 8px→12px 8px.
+   `.skip-link` (`:161`) è in `rem`: già fuori dalla regola.
 6. **28px, 36px e 44px come spaziatura** sono multipli di 4 ma non stanno nella scala semantica e
    vanno portati anch'essi: 28 → **24** (dista 4 da 24 e da 32: pareggio sopra i 24px, quindi verso
    il basso), 36 → **32**, 44 → **48** solo quando è davvero una spaziatura, altrimenti resta
@@ -1360,12 +1783,14 @@ Risultato atteso, valore per valore:
 | `max-width: 1099px` e `1050px` (contenitori) | `1176px` | contenitore XL |
 | `max-width: 1020px` (contenitore, `styles.css:891`, `:898`, `:1746`) | `960px` | contenitore L |
 | `max-width: 720px` (`:469`, `:1057`, `:1394`, `:1680`) | `720px` | già il contenitore M |
-| `max-width: 620px` (`:316` `.topic-featured h3`, `:318` `.topic-featured p`) | **540px** | dista 80 da 540 e 100 da 720 |
-| `max-width: 640px` (`:1428` `.come-va-tools .come-va-note`) | **720px** | dista 100 da 540 e 80 da 720 |
-| `max-width: 650px` (`:1219` `.income-intro p:not(.eyebrow)`) | **720px** | dista 110 da 540 e 70 da 720 |
-| `max-width: 660px` (`:1566` `.view-switch-note`) | **720px** | dista 120 da 540 e 60 da 720 |
-| `max-width: 700px` (`:470` `.playground-head > div:first-child > p:last-child`) | **720px** | dista 160 da 540 e 20 da 720 |
-| **`@media (max-width: 1020px)` di `styles.css:898-917` (navigazione)** | **resta 1020px** | **vincolo (c): la barra non cambia comportamento; vale anche per le spaziature, esenzione 5 della 9.1** |
+| `max-width: 620px` (`:340` `.topic-featured h3`, `:342` `.topic-featured p`) | **540px** | dista 80 da 540 e 100 da 720 |
+| `max-width: 640px` (`:1452` `.come-va-tools .come-va-note`) | **720px** | dista 100 da 540 e 80 da 720 |
+| `max-width: 650px` (`:1243` `.income-intro p:not(.eyebrow)`) | **720px** | dista 110 da 540 e 70 da 720 |
+| `max-width: 660px` (`:1590` `.view-switch-note`) | **720px** | dista 120 da 540 e 60 da 720 |
+| `max-width: 700px` (`:494` `.playground-head > div:first-child > p:last-child`) | **720px** | dista 160 da 540 e 20 da 720 |
+
+Le cinque righe sono nella numerazione di oggi (sezione 0).
+| **`@media (max-width: 1020px)` di `styles.css:922-941` (navigazione, numerazione di oggi)** | **resta 1020px** | **vincolo (c): la barra non cambia comportamento; vale anche per le spaziature, esenzione 5 della 9.1** |
 
 ---
 
@@ -1404,7 +1829,8 @@ volta**); i call site TypeScript aggiornati (sezione 3.4); la riscrittura della 
 `public/styles.css`, che oggi contiene la stringa `rgba()` e farebbe fallire il cancello; i tre
 documenti riscritti (sezione 3.6). **Nessun cambio di layout**: solo colori, nomi e valori.
 Due regole da unire nello stesso passaggio, o la rinomina non ha effetto: `i.mix-financial` è
-dichiarato due volte (`styles.css:566` con `var(--blue)` e `:1698` con `#4f9bb5`, che vince).
+dichiarato due volte (`styles.css:590` con `var(--blue)` e `:1722` con `#4f9bb5`, che vince;
+numerazione di oggi).
 **Perché è indivisibile:** `read()` in `theme.ts` lancia se il token manca, e il CSS scarta al
 calcolo del valore ogni `var()` che punta a un token inesistente. Un commit che contenesse solo il
 `:root` servirebbe una pagina senza colori con tutti i test verdi.
@@ -1435,7 +1861,7 @@ inversa; `--radius` ovunque; le 28 ombre della 2-ter, di cui una (`:1129`) resta
 **In più, le due regole che la decisione 2 promette e che nessuna fase produceva:**
 
 ```css
-/* styles.css:1084, riscritta */
+/* styles.css:1108 (numerazione di oggi), riscritta */
 .europe-table .is-italy { background: var(--row-italy); color: var(--ink); font-weight: 700; }
 /* riga nuova, subito sotto */
 .europe-table tr.is-italy { border-left: 4px solid var(--primary); }
@@ -1445,10 +1871,10 @@ Il selettore del bordo è `tr.is-italy`, **non** `.is-italy`: quest'ultimo colpi
 le `<td>` della colonna Italia nelle tabelle storiche, disegnando un filo verticale di 4px dentro la
 tabella. Con `tr.is-italy` il bordo tocca solo la riga della classifica di `/europa`
 (`europe.ts:563`), l'unico posto in cui l'Italia è una riga. Il `font-weight` scende a 700 perché è
-uno dei 77 siti della 4.5. `.europe-table` ha `border-collapse: collapse` (`:1068`), quindi il bordo
-su `tr` si disegna.
+uno dei 77 siti della 4.5, **già sceso a 700** dal commit «pesi allineati ai file veri»: qui va solo confermato.
+`.europe-table` ha `border-collapse: collapse` (`:1092`), quindi il bordo su `tr` si disegna.
 **E la regola di fondo per i contenitori dei grafici chiari** (`.europe-panel` ce l'ha già a
-`:1063`, agli altri va data): `.playground-stage`, la mappa di `/redditi` e le barre a tasselli
+`:1087`, agli altri va data): `.playground-stage`, la mappa di `/redditi` e le barre a tasselli
 prendono `background: var(--card)`. È la condizione che rende vero il commento di `--primary-mid`
 (3,2677:1 su `--card`, 2,9972:1 su `--paper`): senza, la promessa resta scritta e falsa.
 **Verifica:** `npm test`; navigazione con Tab su home, `/europa` e `/redditi`, verificando che
@@ -1487,24 +1913,25 @@ commit) e la sezione 6 (acronimi e CTA). In dettaglio:
   `public/index.html:163-173` e `public/en/index.html:163-173` (22 righe, la copia statica della
   griglia) `h4`→`h3`; `public/le-mie-tasse.html:55` e la gemella EN `h2`→`h1`;
   `europe.ts:380` e `:865` diventano il tag calcolato `root.dataset.europe === "debt" ? "h3" : "h2"`.
-- **Selettori CSS, sei righe:** `:666` `.tax-facts-grid h4` → `.tax-facts-grid h3`; `:696`
-  `.next-grid h4` → `.next-grid h3`; `:1064` `.europe-panel h3` → `.europe-panel :is(h2, h3)`;
-  `:1091` `.europe-method h3` → `.europe-method :is(h2, h3)`; `:1117` `.europe-chart-heading h3` →
-  `.europe-chart-heading :is(h2, h3)`; `:1468` `.related-questions .next-grid h4` →
-  `.related-questions .next-grid h3`.
-  `:1064` e `:1091` non erano nell'elenco del verificatore: il primo aggancia lo stesso elemento di
-  `:1117` (oggi `:1117` lo sovrascrive per intero, quindi nessun danno visivo, ma resterebbe un
+- **Selettori CSS, sei righe** (numerazione di oggi): `:690` `.tax-facts-grid h4` →
+  `.tax-facts-grid h3`; `:720` `.next-grid h4` → `.next-grid h3`; `:1088` `.europe-panel h3` →
+  `.europe-panel :is(h2, h3)`; `:1115` `.europe-method h3` → `.europe-method :is(h2, h3)`;
+  `:1141` `.europe-chart-heading h3` → `.europe-chart-heading :is(h2, h3)`; `:1492`
+  `.related-questions .next-grid h4` → `.related-questions .next-grid h3`.
+  `:1088` e `:1115` non erano nell'elenco del verificatore: il primo aggancia lo stesso elemento di
+  `:1141` (oggi `:1141` lo sovrascrive per intero, quindi nessun danno visivo, ma resterebbe un
   selettore morto), il secondo veste «Come leggere il confronto», che con la regola parametrica può
   essere `h2` o `h3`. La forma `:is(h2, h3)` copre le due pagine con una riga sola.
   Misura della regressione se non si aggiornano: le domande passano da `clamp(1,05–1,3rem)` in
   `--font-display` a 18,72px in `--font-sans` su **12 pagine** (`:696` veste sia la griglia della home
   sia le «Altre domande» in fondo a 11 pagine su 13), e la classifica di `/debito-pubblico` da
   20px/margin 0 a 24px/margin 19,92px 0.
-  `le-mie-tasse.html:55` è l'unica modifica CSS-neutra: `.section-heading h1` (`:1048` più `:1512`)
-  ha esattamente le stesse dichiarazioni di `.section-heading h2` (`:199` più `:716` più `:1018`);
+  `le-mie-tasse.html:55` (oggi `:58`) è l'unica modifica CSS-neutra: `.section-heading h1`
+  (`:1072` più `:1536`) ha esattamente le stesse dichiarazioni di `.section-heading h2` (`:223` più
+  `:740` più `:1042`);
   verificato con `getComputedStyle` prima e dopo, 60,5px / 700 / −3,93px / 59,29px / margin 0.
   Verificato anche che nessun selettore `h3` esistente raccoglie per caso i tag nuovi (in
-  particolare `.income-page h3` `:1227` **non** raggiunge `.related-questions` su `/redditi`, perché
+  particolare `.income-page h3`, oggi `:1251`, **non** raggiunge `.related-questions` su `/redditi`, perché
   la sezione è inserita `beforebegin` del footer, fuori da `.income-page`): non serve un settimo
   selettore.
 - **Le tre stringhe maiuscole di `home.ts:635-636`** passano alle chiavi già esistenti
@@ -1549,14 +1976,15 @@ comparire a 1020px.
 
 ### Fase 11 — `?v=`
 **Proprietà:** le 27 pagine.
-**Produce:** il bump di `?v=136` a `?v=137` **in ogni occorrenza di ogni pagina** (75 occorrenze fra
-`public/*.html` e `public/en/*.html`).
+**Produce:** il bump di `?v=137` a `?v=138` **in ogni occorrenza di ogni pagina** (75 occorrenze fra
+`public/*.html` e `public/en/*.html`). Il commit «pesi allineati ai file veri» ha già portato
+136 → 137: questa fase parte da 137.
 **Perché in fondo e tutto insieme:** `test/i18n.test.ts` prende solo il **primo** `?v=` della pagina
 italiana e verifica che la stringa compaia nella gemella inglese. Un bump parziale passa il test e
 lascia il browser con il CSS vecchio e il JavaScript nuovo (`max-age: 300` in `server.ts` per gli
 asset non json/html). Se serve un'anteprima prima della fine, si bumpa comunque **tutte** le pagine
 insieme e si ribumpa alla fine.
-**Verifica:** `grep -c 'v=137' public/*.html public/en/*.html` e `grep -c 'v=136' …` → zero.
+**Verifica:** `grep -c 'v=138' public/*.html public/en/*.html` e `grep -c 'v=137' …` → zero.
 **Commit:** sì. `chore: bump ?v= dopo il restyling`
 
 ### Fase 12 — Verifica finale
@@ -1641,9 +2069,9 @@ stretta su desktop; tap target di almeno 44px; «qui sopra» e «qui sotto» anc
 singola del telefono; i grafici che entrano nella larghezza; il menu a gruppi che si apre e si
 chiude come prima; il tooltip che non esce dal viewport a 390px.
 
-**Cinque punti cambiano a schermo per forza, e vanno guardati apposta:** `styles.css:233`
-(`.history-copy label`), `:405` (`.analysis-play-hint`), `:424` (`.analysis-card .analysis-boundary`),
-`:497` (`.flow-step`) e `:767` (`.atlas-card`) sono oggi veli bianchi traslucidi
+**Cinque punti cambiano a schermo per forza, e vanno guardati apposta** (numerazione di oggi):
+`styles.css:257` (`.history-copy label`), `:429` (`.analysis-play-hint`), `:448`
+(`.analysis-card .analysis-boundary`), `:521` (`.flow-step`) e `:791` (`.atlas-card`) sono oggi veli bianchi traslucidi
 (`rgba(255,255,255,.36–.86)`) sopra fondi tinti; con `--card: #ffffff` diventano **carta piena**. Non
 è un errore, è la conseguenza dichiarata della 2-bis-rgba: va confermata a occhio.
 
@@ -1788,7 +2216,7 @@ deve toccare anche quella tabella (vedi 12.2).
 | .status.derived / .dialog-facts i | `--warning-ink orange-20` | `--warning-bg orange-87` | **7,55:1** | 4,50 | OK |
 | .status.limited | `--error-ink red-25` | `--error-bg red-96` | **10,75:1** | 4,50 | OK |
 | errori del modulo /redditi | `--error-ink red-25` | `--card` | **12,06:1** | 4,50 | OK |
-| .atlas-limit b (allerta vera) | `--warning-ink orange-20` | `--card` | **9,41:1** | 4,50 | OK |
+| .atlas-limit (allerta vera) | `--warning-ink orange-20` | `--card` | **9,41:1** | 4,50 | OK |
 | avanzo / residuo positivo | `--success emerald-25` | `--card` | **4,98:1** | 4,50 | OK |
 | saldo negativo (grafica) | `--negative red-50` | `--card` | **5,06:1** | 4,50 | OK |
 | negativo scritto a parole | `--negative-ink red-37` | `--card` | **7,80:1** | 4,50 | OK |
@@ -1940,3 +2368,87 @@ deve toccare anche quella tabella (vedi 12.2).
 
 **Coppie misurate: 118. Sotto soglia e non dichiarate: 0.**
 **Rampa di calore: minimo del testo `--ink` su tutta la rampa 5,33:1** (soglia 4,5) — nessuna banda morta, la soglia `.heat-dark` sparisce.
+
+
+---
+
+## 13. Correzioni dopo la verifica avversaria
+
+Due verificatori hanno bocciato la prima stesura: uno sui contrasti (8 rilievi), uno sul piano
+(15 difetti). **23 in tutto.** Qui c'è, per ognuno, che cosa era sbagliato e dove è stato corretto.
+Sei ricercatori hanno rimisurato ogni numero leggendo i file; dove il verificatore stesso aveva
+sbagliato, la riga lo dice.
+
+### Dal verificatore del piano
+
+| # | Difetto | Corretto in |
+|---|---|---|
+| 1 | **Censimento dei tooltip falso.** `charts.ts:494`, `:740` ed `europe.ts:638` non «lasciano il default»: i primi due sono già scuri, e il tooltip del sankey (`home.ts:637`) non era in nessuna lista. Eseguendo la versione vecchia si scriveva testo chiaro su fondo scuro rimasto. | **5.2 riscritta per intero** (5.2.0 censimento dei sette oggetti, 5.2.1 decisione, 5.2.2 modello, 5.2.3 intervento riga per riga con SOST/AGG, 5.2.4 modello scuro come ripiego, 5.2.5 `theme.ts` e lo smaltimento di `greenDark`, 5.2.6 le cinque interfacce TypeScript, 5.2.7 verifica) e **decisione 16**. Gli scuri erano **cinque**, non due; ora sono chiari tutti e sei |
+| 2 | **«~25 `rgba(255,255,255,.x)`»** contro un cancello di fase 2 che ne pretende zero, senza tabella. | **Decisione 5** (conteggi veri: 93 `rgba()` + 58 esadecimali = **151 siti**, 32 alfa distinti) e **nuova sezione 2-bis-rgba**, riga per riga, con le regole di arrotondamento per ruolo. Il cancello è corretto due volte in **2-bis** (il commento con `rgba()` e il falso positivo su `#debt-deck`) |
+| 3 | **La decisione 19 cambia i tag ma nessuna fase aggiorna i selettori CSS.** | **Decisione 19** riscritta e **fase 6**, la cui proprietà si estende a `public/styles.css` limitatamente a **sei** righe (690, 720, 1088, 1115, 1141, 1492). Il verificatore ne aveva contate quattro: mancavano `.europe-panel h3` e `.europe-method h3` |
+| 4 | **I 77+7 `font-weight: 800|900` mai nominati**, mentre Titillium auto-ospitato si ferma a 700. | **Nuova sezione 4.5** e **sezione 0**: in CSS è **già fatto** dal commit «pesi allineati ai file veri» (77 righe, oggi zero); restano gli **8** `fontWeight: 800` lato ECharts (non 7: mancava `come-va.ts:560`), assegnati alla **fase 5**, con le tre perdite di gerarchia e la loro compensazione. In più i 4 pesi 650 e l'unico 500, che nessuno aveva contato |
+| 5 | **`--inset-chip` perde `var(--chip, currentColor)`** e la legenda dei paesi diventa monocroma. | Il token è **cancellato** dal `:root` (non corretto: una custom property si risolve sull'elemento in cui è dichiarata, quindi la correzione proposta dal verificatore non funzionava), con la ragione scritta accanto a `--inset-legend`. **2-ter riga 1129** → «invariata», **decisione 11** (8 token invece di 9), **3.3** |
+| 6 | **Tabella 3.4: una riga descrive un sito inesistente**, e il ramo scuro di `charts.ts:442` diventerebbe bianco su bianco. | **3.4 riscritta**: sei righe / sette siti verificati con `grep`, i due rami `selected` scritti per esteso, `charts.ts:867` con `THEME.selected` + `THEME.primary`, `axisPointer` con il ternario `dark ?` |
+| 7 | **Le tre stringhe maiuscole di `home.ts:635-636` non sono prodotte da nessuna fase**, e le traduzioni inglesi sono anch'esse maiuscole. | **4.4** (costo i18n corretto: **tre chiavi da cancellare e nessuna nuova** — quelle in sentence case esistono già a `en.ts:42/43/52`, e il verificatore sbagliava a chiederne tre nuove) e **fase 6, Produce** |
+| 8 | **La tabella delle CTA non ha la colonna inglese**, e quattro CTA statiche EN non sono nominate. | **6.3 riscritta** con la colonna inglese su tutte e dieci le righe, le quattro righe HTML EN per esteso, l'apostrofo tipografico della riga 3 e il vincolo di identità fra bottone statico e chiave |
+| 9 | **La regola meccanica delle spaziature colpisce la barra di navigazione**, contro il vincolo (c). | **9.1, quinta esenzione**, con gli intervalli di riga (165-210 e 922-941), le **quattordici** regole colpite (il verificatore ne aveva contate sei) e la verifica d'uscita con `sed` |
+| 10 | **`--accent-area` è l'alone di blue-77, non del teal:** il nome dice il colore sbagliato. | Rinominato **`--on-dark-accent-area`** nel `:root` (e spostato nel gruppo dei pannelli scuri), in **3.1**, **3.3**, **3.5** |
+| 11 | **Il bordo sinistro dell'Italia non è prodotto da nessuna fase**, e due tinte delle tabelle di confronto mancano dalla 2-bis. | **Decisione 2**, **fase 4 Produce** (le due regole CSS, con l'avvertenza su `tr.is-italy` contro `.is-italy`), **2-bis-rgba** righe 123 e 150, token nuovo **`--row-italy`** (blue-87) in **3.3** e nel `:root` |
+| 12 | **«al gradino più vicino, uno per uno, a occhio»**: l'unico passo del piano senza valore. | **9.2**: cinque righe con i sei siti e i valori calcolati dalla regola già dichiarata |
+| 13 | **«tutte le altre 35»**, quando ne restano 33. | **4.4**: elenco dei 33 numeri di riga e controprova 6 + 3 + 33 = 42 |
+| 14 | **Og-image incoerente con la 6.2**, e `og:image:alt` non aggiornato da nessuna fase. | **7.2** (testo allineato, sigla compresa), **nuova 7.3** (26 pagine, non 27: 18 da riscrivere, 8 da aggiungere, `analisi.html` esclusa — il verificatore diceva 27), **fase 7** |
+| 15 | **Raggi e corpi come numeri letterali:** due sorgenti per lo stesso valore. | **5.4**: `THEME.radius` e `THEME.radiusPill` letti dal `:root` con `Number.parseFloat`, **otto** siti (quattro non erano censiti, e `home.ts:585` era `:587`); i **corpi** restano letterali, con la deviazione dichiarata perché `:root` non ha token di dimensione del testo |
+
+### Dal verificatore dei contrasti
+
+Il difetto strutturale era uno solo: **il piano misurava quasi tutto su `--card`, ma le superfici
+chiare sono quattro.** Su `--paper`, `--surface-soft` e `--surface-track` ogni tinta di mezzo perde
+fra 0,3 e 0,7 di rapporto.
+
+| # | Rilievo | Corretto in |
+|---|---|---|
+| 16 | **`--accent-deep` «ammesso anche come testo»**: vero solo su `--card` (4,85), su `--paper` 4,45, sul binario 4,10. | `:root`, **commento riscritto**, valore invariato: teal-20 è già `--accent-darker` e fonderebbe due gradini del sankey. Ora dice che come testo vale solo su `--card` |
+| 17 | **`--aggregate-grey` «regge anche l'etichetta UE-27»**: vero solo su `--card`. È l'unico caso in cui una scritta esiste davvero (la `markLine` di `europe.ts:711`). | `:root`, **valore → gray-32 `#525252`** (minimo 6,61:1 sulle quattro), **decisione 2**, **5.5** (validatore da rieseguire, con il ripiego scritto), **appendice A** (due righe, 4,74 → 7,81) |
+| 18 | **`--primary-mid` «grafica, 3,27:1» senza dire su quale fondo**: 2,9972 su `--paper`. | `:root`, **commento che nomina la superficie**, valore invariato (blue-48 toglierebbe 4,5:1 sia a `--ink` sia a `--white` dentro le celle della rampa di calore), più le due righe che rendono vera la promessa: **fase 4** (fondo `--card` ai contenitori dei grafici) e **fase 5** (`backgroundColor: THEME.card`) |
+| 19 | **`--warning` «solo marca grafica»**: 2,7953 sul binario, sotto anche il 3:1. | `:root`, **valore → orange-35 `#b36b00`** (minimo 3,54:1), **appendice A** (3,31 → 4,18). Costo zero: il token non porta testo |
+| 20 | **`--primary` come link dentro un riquadro «attenzione»** (4,4666 su `--warning-bg`). PLAUSIBILE, nessun sito d'uso. | **Non corretto, dichiarato:** oggi `--warning-bg` sta solo su `.status.derived` e `.dialog-facts i`, che non contengono link. Se un giorno un link ci finisce dentro, il passo che passa è `--primary-hover` (6,68:1) |
+| 21 | **`--success` e `--negative` come testo sul binario** (4,21 e 4,28 su `--surface-track`). PLAUSIBILE, nessun sito d'uso. | **Non corretto, regola scritta** nel commento di **`--surface-track`**: resta un binario e non porta né testo né segni di serie; se ci finisce sopra una scritta, quelle tinte vanno rimisurate |
+| 22 | **`--accent` come segno grafico sul binario** (2,9601). PLAUSIBILE, nessun sito d'uso. | **Non corretto, stessa regola** di `--surface-track`. Il ricercatore ha trovato una quarta tinta nella stessa condizione che il verificatore non aveva visto, `--country-4` (2,78): è nominata anche lei nel commento |
+| 23 | **Anello `--selected` (gray-10) sopra i riempimenti scuri** del sankey e delle barre a tasselli (fino a 1,21:1 sul lato interno). | **3.4**, i due rami scritti per esteso: il lato esterno tocca `--card` a 17,40:1 e WCAG 1.4.11 si accontenta di un lato adiacente sopra 3:1; sul ramo scuro il nucleo è `--selected-inverse` con il bordo del pannello, non bianco su bianco |
+
+### Fuori dai 23, ma nella stessa verifica
+
+- **`--negative-ink #992639` dato per «estraneo al sistema».** Falso: **red-37 esiste**, è alla riga
+  60 di `design-tokens-italia`. La trascrizione in `docs/design-system-italia.md` ne riportava 3
+  passi su 10 per red, emerald e orange: **21 passi ufficiali mancavano**, ora aggiunti (red-37 alla
+  riga 139). Il token **resta**, con la provenienza scritta nel commento. Corretti anche due
+  contrasti sbagliati nella trascrizione: blue-48 4,31 → **4,37**, blue-20 10,26 → **12,61** (era la
+  copia della riga di blue-25).
+- **Due errori del verificatore corretti dai ricercatori**, oltre a quelli già segnalati nelle righe
+  5, 7 e 14: le regole dell'header colpite dalla 9.1 sono 14 e non 6 (riga 9), e i selettori CSS dei
+  titoli sono 6 e non 4 (riga 3).
+- **Il piano citava `styles.css:909-930`** per il blocco `@media` della navigazione: erano
+  **898-917**, e dopo il commit dei font sono **922-941**. Corretto nei tre punti in cui compariva
+  (vincolo (c), decisione 18, tabella 9.2).
+
+### Che cosa resta aperto
+
+1. **Il validatore dataviz non è stato rieseguito con gray-32.** Il controllo che dipende dalla
+   chiarezza del grigio è il *Lightness band*. Comando e ripiego nella 5.5.
+2. **`--row-italy` blue-87 `#bfdfff` è un gradino più scuro dell'azzurrino di oggi** (`#dcebfb`,
+   circa blue-92, che `.italia` non pubblica): il contrasto regge con margine, ma la scelta va
+   confermata a occhio nella verifica visiva.
+3. **La forma del `:root`.** Il commit «i token ufficiali arrivano dal file» vuole `var(--it-color-…)` al posto degli
+   esadecimali; il blocco consegnato scrive gli esadecimali con il nome ufficiale nel commento. Gli
+   stessi valori, due forme: va scelta e dichiarata (sezione 0).
+4. **Tre regole a peso 700 su carattere monospazio** (`styles.css:417`, `:650`, `:670`): Roboto Mono
+   si ferma a 500, e quando `--font-mono` entra in quelle regole il browser sintetizza davvero il
+   grassetto. Da decidere nella fase 3 (sezione 4.5).
+5. **Tre delle 77 righe di peso non sono state verificate contro il markup generato**
+   (`.resource-list a`, `.analysis-card-source a`, `#interest-source a`): la vicinanza a un 700 è
+   plausibile per struttura, non confermata leggendo il template.
+6. **La trascrizione tronca alla seconda decimale dove il `:root` arrotonda** (5,56 contro 5,57;
+   10,26 contro 10,27): non è un errore, è una seconda convenzione. Da uniformare o da dichiarare.
+7. **Lo script `fix-contrasti.mjs` ha una tabella `CLAIMS` scritta a mano** che cita ancora il testo
+   vecchio dei commenti di `--accent-deep` e `--primary-mid`: va allineata prima di usarne l'output
+   come verdetto su quei due token.
