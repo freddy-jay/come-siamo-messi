@@ -93,5 +93,6 @@
   "text.js",
   "theme.js",
   "types.js",
-  "vendor/echarts.min.js"
+  "vendor/echarts.min.js",
+  "vendor/tokens-italia.css"
 ]
