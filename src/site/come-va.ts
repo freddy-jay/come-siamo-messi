@@ -27,7 +27,11 @@ import type {
   EChartsSeries,
   EChartsTitle
 } from "./echarts.ts";
-const { THEME } = typeof document === "undefined" ? { THEME: null } : await import("./theme.ts");
+// theme.ts legge il blocco :root del documento: senza DOM non si carica, e questo file viene
+// importato anche da Node (test/come-va.test.ts ne prende le funzioni pure sui governi). Si tiene
+// il modulo intero, non la sola tavolozza, perché i colori vanno riletti a ogni disegno: il sito
+// ha due temi e una fotografia presa all'import resterebbe ferma al tema di allora.
+const themeModule = typeof document === "undefined" ? null : await import("./theme.ts");
 
 // ---------------------------------------------------------------------------
 // Le forme della libreria dei grafici stanno tutte in echarts.ts, una volta sola per tutto
@@ -288,7 +292,7 @@ const lastIndex = (values: readonly (number | null)[], end: number): number => {
 };
 
 export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale }: MountComeVaOptions): void {
-  const theme = must(THEME, "THEME: i colori del sito");
+  const theme = must(themeModule, "theme.js: i colori del sito").siteTheme();
   const host = mustBe(root, HTMLElement, "[data-come-va]");
   const C = chartColors(theme);
   // Finite le tinte, il selettore blocca l'aggiunta di un altro paese.
