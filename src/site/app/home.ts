@@ -554,8 +554,8 @@ export function renderSankey(ctx: AppContext): void {
         // già usciti: sono previsioni definitive di competenza. Sul telefono le tre scritte
         // non stanno affiancate, e quella centrale ripete il nodo che le sta sotto.
         graphic: compact
-          ? [columnTitle(t`ENTRATE PREVISTE`, "left"), columnTitle(t`SPESE AUTORIZZATE`, "right")]
-          : [columnTitle(t`ENTRATE PREVISTE`, "left"), columnTitle(t`CONTO DELLO STATO`, "center"), columnTitle(t`SPESE AUTORIZZATE`, "right")],
+          ? [columnTitle(t`Entrate previste`, "left"), columnTitle(t`Spese autorizzate`, "right")]
+          : [columnTitle(t`Entrate previste`, "left"), columnTitle(t`Conto dello Stato`, "center"), columnTitle(t`Spese autorizzate`, "right")],
         tooltip: {
           trigger: "item",
           confine: true,
