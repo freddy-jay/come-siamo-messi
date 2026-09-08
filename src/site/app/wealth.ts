@@ -203,6 +203,7 @@ export function renderWealthPlacement(ctx: AppContext): void {
     const missingGroup = must(ctx.elements.wealthPlacementGroup, "#wealth-placement-group");
     missingGroup.hidden = true;
     missingGroup.innerHTML = "";
+    must(ctx.elements.wealthEstimateMethod, "#wealth-estimate-method").hidden = true;
     return;
   }
   // La mediana va usata esatta: arrotondata al migliaio per difetto cadeva 112 € sotto la
@@ -228,6 +229,7 @@ export function renderWealthPlacement(ctx: AppContext): void {
     const emptyGroup = must(ctx.elements.wealthPlacementGroup, "#wealth-placement-group");
     emptyGroup.hidden = true;
     emptyGroup.innerHTML = "";
+    must(ctx.elements.wealthEstimateMethod, "#wealth-estimate-method").hidden = true;
     return;
   }
   const percentile = Math.round(position.percentile);
@@ -275,6 +277,7 @@ export function renderWealthPlacement(ctx: AppContext): void {
     return;
   }
   groupNode.hidden = false;
+  must(ctx.elements.wealthEstimateMethod, "#wealth-estimate-method").hidden = false;
   const averages = groupRow.perHousehold;
   // Case e depositi possono mancare nel foglio della Banca d'Italia: senza il valore
   // delle case la domanda "e senza contare la casa?" non ha risposta, e va detto invece

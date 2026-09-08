@@ -27,10 +27,10 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=173">
-    <link rel="stylesheet" href="/styles.css?v=173">
-    <script defer src="/vendor/echarts.min.js?v=173"></script>
-    <script type="module" src="/app.js?v=173"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=174">
+    <link rel="stylesheet" href="/styles.css?v=174">
+    <script defer src="/vendor/echarts.min.js?v=174"></script>
+    <script type="module" src="/app.js?v=174"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -83,8 +83,10 @@
                 <div class="wealth-placement-group" id="wealth-placement-group" hidden></div>
               </div>
             </div>
-            <p class="wealth-estimate-note">Posizione stimata dal portale sulle soglie della Banca d’Italia, con un “circa” fra una soglia e l’altra. Patrimonio dell’intera famiglia, ai valori dell’ultima pubblicazione: l’interruttore “Rivalutato a oggi” non cambia questa scheda.</p>
-            <details class="supporting-details"><summary>Come stimiamo la posizione</summary><p class="analysis-boundary" id="wealth-locator-boundary"></p></details>
+            <div id="wealth-estimate-method" hidden>
+              <p class="wealth-estimate-note">Posizione stimata dal portale sulle soglie della Banca d’Italia, con un “circa” fra una soglia e l’altra. Patrimonio dell’intera famiglia, ai valori dell’ultima pubblicazione: l’interruttore “Rivalutato a oggi” non cambia questa scheda.</p>
+              <details class="supporting-details"><summary>Come stimiamo la posizione</summary><p class="analysis-boundary" id="wealth-locator-boundary"></p></details>
+            </div>
           </article>
         </div>
 
