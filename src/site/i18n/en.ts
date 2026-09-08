@@ -1,7 +1,7 @@
 // English translations of Italian app and catalogue strings.
 // Tabella di sola lettura testo italiano → testo inglese: le chiavi sono i testi t`…`.
 export const EN: Readonly<Record<string, string>> = {
-  "Puoi anche toccare una fascia nel grafico.": "You can also tap a band in the chart.",
+  "Puoi anche toccare una fascia del grafico per evidenziare quel governo.": "You can also tap a band in the chart to highlight that government.",
   "Apri il dettaglio": "Open the detail",
   "Come si calcola": "How it is calculated",
   "I conti": "The accounts",

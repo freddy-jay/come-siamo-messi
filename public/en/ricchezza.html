@@ -27,10 +27,10 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=172">
-    <link rel="stylesheet" href="/styles.css?v=172">
-    <script defer src="/vendor/echarts.min.js?v=172"></script>
-    <script type="module" src="/app.js?v=172"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=173">
+    <link rel="stylesheet" href="/styles.css?v=173">
+    <script defer src="/vendor/echarts.min.js?v=173"></script>
+    <script type="module" src="/app.js?v=173"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -83,7 +83,7 @@
                 <div class="wealth-placement-group" id="wealth-placement-group" hidden></div>
               </div>
             </div>
-            <p class="wealth-estimate-note">Estimated position calculated by this website from Banca d’Italia thresholds. Household wealth, at the latest published values.</p>
+            <p class="wealth-estimate-note">Estimated position calculated by this website from Banca d’Italia thresholds, so “around” between one threshold and the next. Household wealth, at the latest published values: the “In today’s euros” switch does not change this card.</p>
             <details class="supporting-details"><summary>How the position is estimated</summary><p class="analysis-boundary" id="wealth-locator-boundary"></p></details>
           </article>
         </div>
@@ -108,7 +108,7 @@
           <div class="question-deck" id="wealth-deck" role="tablist" aria-label="Questions about household wealth"></div>
           <article class="analysis-playground" id="wealth-playground" aria-live="polite">
             <header class="playground-head">
-              <div><p class="analysis-number" id="wealth-playground-number"></p><h2 id="wealth-playground-title"></h2><p id="wealth-playground-lead"></p><div class="playground-answer" data-playground-answer aria-live="polite"></div></div>
+              <div><p class="analysis-number" id="wealth-playground-number"></p><h2 id="wealth-playground-title"></h2><p id="wealth-playground-lead"></p><div class="playground-answer" data-playground-answer></div></div>
               <div class="playground-controls" id="wealth-playground-controls"></div>
             </header>
             <div class="playground-stage" id="wealth-playground-stage"></div>

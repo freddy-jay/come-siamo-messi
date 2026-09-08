@@ -233,7 +233,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
     </div>
     <article class="analysis-playground regions-playground" id="regions-panel" role="tabpanel" aria-live="polite">
       <header class="playground-head">
-        <div><p class="analysis-number" data-number></p><h2 data-title></h2><p data-lead></p><div class="playground-answer" data-primary-answer></div></div>
+        <div><p class="analysis-number" data-number></p><h2 data-title></h2><p data-lead></p><div class="playground-answer" data-playground-answer></div></div>
         <div class="playground-controls" data-controls></div>
       </header>
       <div class="playground-stage regions-stage">
@@ -283,7 +283,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
       item =>
         `<div><span>${escapeHtml(item.label)}</span><b class="${item.tone ?? ""}">${escapeHtml(item.value)}</b>${item.note ? `<small>${escapeHtml(item.note)}</small>` : ""}</div>`
     );
-    el("[data-primary-answer]").innerHTML = metrics[0] ?? "";
+    el("[data-playground-answer]").innerHTML = metrics[0] ?? "";
     el("[data-readout]").innerHTML = metrics.slice(1).join("");
   };
   const tone = (value: number): string => (value > 0 ? "pos" : value < 0 ? "neg" : "");
@@ -678,7 +678,16 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
       true
     );
     const value = residual(region, index);
+    // La prima tessera diventa la risposta in cima al pannello: qui la risposta è il
+    // residuo, non le entrate che ne sono un addendo. Entrate e spese restano sotto al
+    // grafico, dove spiegano da dove esce il residuo.
     readout([
+      {
+        label: t`Residuo fiscale (calcolo del portale)`,
+        value: mld(value, true),
+        tone: tone(value),
+        note: value >= 0 ? t`versa più di quanto riceve` : t`riceve più di quanto versa`
+      },
       {
         label: t`Entrate pubbliche nella regione`,
         value: mld(must(region.revenue.total[index], `entrate di ${region.code} all'indice ${index}`)),
@@ -688,12 +697,6 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
         label: t`Spese pubbliche nella regione`,
         value: mld(must(region.spending.total[index], `spese di ${region.code} all'indice ${index}`)),
         note: t`${year}, settore PA consolidato`
-      },
-      {
-        label: t`Residuo fiscale (calcolo del portale)`,
-        value: mld(value, true),
-        tone: tone(value),
-        note: value >= 0 ? t`versa più di quanto riceve` : t`riceve più di quanto versa`
       }
     ]);
     el("[data-table]").innerHTML = table(

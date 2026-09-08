@@ -994,7 +994,6 @@ a:active { color: var(--primary-active); }
 .wealth-placement-headline b { display: block; margin-top: 4px; font-family: var(--font-display); font-size: clamp(24px, 2.5vw, 32px); line-height: 1.08; letter-spacing: var(--tracking-short); }
 .wealth-placement-headline small { display: block; margin-top: 8px; color: var(--on-dark-soft); font-size: 14px; line-height: 1.5; }
 .wealth-placement-group { padding-top: 8px; border-top: 1px solid var(--on-dark-divider); }
-.wealth-placement-group b { color: var(--on-dark-accent); font-size: 14px; letter-spacing: .02em; }
 .wealth-placement-group p { margin: 8px 0 0; color: var(--on-dark); font-size: 14px; line-height: 1.55; }
 .wealth-estimate-note { margin: 16px 0 0; color: var(--on-dark-soft); font-size: 14px; line-height: 1.55; }
 .wealth-placement-empty { margin: 0; color: var(--on-dark-soft); font-size: 16px; }
@@ -1004,7 +1003,6 @@ a:active { color: var(--primary-active); }
 }
 .analysis-provenance { margin: 16px 4px 0; color: var(--ink-secondary); font-size: 14px; }
 .analysis-provenance a { color: var(--primary); font-weight: 700; }
-@keyframes nudge { 0%, 100% { transform: translateX(-2px); } 50% { transform: translateX(3px); } }
 @keyframes stage-in { from { opacity: 0; transform: translateY(8px) scale(.99); } to { opacity: 1; transform: none; } }
 .analysis-explorer { margin-top: 96px; }
 .explorer-intro { margin-bottom: 24px; display: grid; grid-template-columns: 1fr .65fr; gap: 48px; align-items: end; }
@@ -1549,7 +1547,6 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
   .question-deck { grid-auto-columns: 145px; }
   .playground-head { padding: 20px 16px 12px; align-items: stretch; flex-direction: column; }
   .playground-head h3 { font-size: 24px; }
-  .playground-head > div:first-child > p:last-child { font-size: 14px; }
   /* Una colonna sola sul telefono: a due colonne fisse il nome della voce ("Tutte le spese
      finali", "Mediana per famiglia") finiva tagliato a metà parola sotto la freccetta. */
   .playground-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); justify-content: stretch; }
@@ -1909,11 +1906,14 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
 .income-result-metrics span { font-size: 16px; color: var(--on-dark-soft); }
 .income-national { background: var(--card); padding: 24px 24px; margin-top: 12px; border: 1px solid var(--line); border-radius: var(--radius); }
 .income-method { border-top: 1px solid var(--line); padding-top: 32px; }
-.income-method-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 48px; margin-top: 24px; }
+.income-method-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 32px; margin-top: 24px; }
 .income-method-grid p, .income-method details p { color: var(--muted); margin: 0; }
 .income-method details { margin: 24px 0; padding: 20px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .income-method summary { cursor: pointer; font-weight: 650; }
 .income-method details p { margin-top: 16px; }
+/* .income-method details p (0,2,1) batte .supporting-details > p (0,2,0): senza questa
+   riga le quattro schede del metodo prendevano 16px sopra e zero sotto, al contrario. */
+.income-method .supporting-details > p { margin: 0 0 12px; }
 .income-sources { font-size: 14px; }
 .income-sources p { color: var(--muted); }
 .income-sources a { display: inline-block; margin: 0 24px 12px 0; text-underline-offset: 4px; }
@@ -2013,7 +2013,6 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
 .come-va-page .section-heading { margin-bottom: 24px; }
 .come-va-page h1 { margin: .5rem 0; font-family: var(--font-display); font-size: clamp(32px, 4vw, 56px); letter-spacing: var(--tracking-short); line-height: 1.08; }
 .come-va-tools { margin-top: 16px; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; }
-.come-va-tools .come-va-note { margin: 0; max-width: 640px; }
 .come-va-select { min-height: 44px; min-width: 210px; padding: 8px 12px 8px; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
 .come-va-select span { color: var(--muted); font-size: 12px; font-weight: 700; }
 .come-va-select select { width: 100%; min-width: 0; padding: 4px 0; border: 0; outline: 0; color: var(--ink); background: transparent; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
@@ -2468,19 +2467,23 @@ i.mix-financial { background: var(--accent); }
 /* Supporting explanations share a quiet disclosure; essential caveats stay outside. */
 .supporting-details { margin: 8px 0 16px; color: var(--ink-secondary); font-size: 14px; line-height: 1.55; }
 .supporting-details > summary { min-height: 44px; padding: 10px 0; cursor: pointer; color: var(--primary); font-weight: 600; }
+/* Il titolo dentro al riepilogo resta un <h3> per l'indice dei titoli di chi usa un lettore
+   di schermo, ma si veste come il riepilogo invece di portarsi dietro la scala di h3. */
+.supporting-details > summary h3 { display: inline; margin: 0; font-family: inherit; font-size: inherit; font-weight: inherit; letter-spacing: inherit; }
 .supporting-details > summary:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
 .supporting-details > p { margin: 0 0 12px; max-width: 75ch; }
 .analysis-card-dark .supporting-details { color: var(--on-dark-soft); }
 .analysis-card-dark .supporting-details > summary { color: var(--on-dark-accent); }
 .analysis-card-dark .supporting-details > summary:focus-visible { outline-color: var(--on-dark-accent); }
 .wealth-placement-group .supporting-details { margin: 0; }
+/* .value-switch-note è anche una disclosure: senza questa riga il margine negativo che
+   la infila sotto all'interruttore perde contro .supporting-details, dichiarato dopo. */
+.supporting-details.value-switch-note { margin: -12px 0 24px; }
 .analysis-card .supporting-details .analysis-boundary { margin: 0; padding: 0 0 16px; border: 0; background: transparent; }
-.income-method-grid > .supporting-details { margin: 0; padding: 0; border: 0; }
-.income-method-grid { gap: 8px 32px; }
+.income-method-grid > .supporting-details { margin: 0; }
 @media (max-width: 767px) {
   .europe-panel { padding: 12px 8px; }
   .chart-toolbar { margin-block: 8px; }
-  .playground-controls { gap: 8px; }
   .playground-head { gap: 16px; }
 }
 
@@ -2493,4 +2496,4 @@ i.mix-financial { background: var(--accent); }
 .playground-answer b.wordy { font-family: var(--font-sans); font-size: 20px; }
 .playground-answer small { max-width: 65ch; }
 .playground-head > .playground-answer { margin-top: 0; }
-.regions-playground .playground-answer .neg { color: var(--primary); }
+.regions-playground .playground-answer .pos, .regions-playground .playground-answer .neg { color: var(--primary); }

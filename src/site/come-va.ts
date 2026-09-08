@@ -394,11 +394,18 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
     }
     return top === null ? null : { top, bottom: must(bottom, "fondo dell'area di disegno") };
   };
+  // Sotto questa larghezza le fasce dei governi restano senza nome: sul telefono il nome
+  // coprirebbe le serie. Il valore serve a due decisioni che devono restare la stessa —
+  // se scrivere i nomi (relabel) e se riservargli lo spazio in cima (topGap di axes) —
+  // quindi sta qui una volta sola e non come numero ripetuto ai quattro punti d'uso.
+  const BAND_LABEL_MIN_WIDTH = 480;
+  const bandLabelsFit = (chart: EChartsInstance): boolean => chart.getWidth() >= BAND_LABEL_MIN_WIDTH;
+  const bandTopGap = (chart: EChartsInstance): string => (bandLabelsFit(chart) ? "30%" : "10%");
   // On roomy charts, narrow government bands use vertical labels. On mobile, the
   // selector and tap tooltip identify governments without covering the plotted lines.
   const relabel = (chart: EChartsInstance, carrierId: string, xAxisIndex: number, xmin: number, xmax: number, highlight: string, withLabels: boolean): void => {
     // On narrow plots the selector and tooltip name the government; labels obscure the data.
-    const showLabels = withLabels && chart.getWidth() >= 480;
+    const showLabels = withLabels && bandLabelsFit(chart);
     const names: BandName[] = [];
     const data = bandData(xmin, xmax, highlight).map(([a, b]): Band => {
       const left = chart.convertToPixel({ xAxisIndex }, a.xAxis),
@@ -514,7 +521,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
   const shared = {
     // Niente freccia bidirezionale: nel resto del sito annuncia il trascinamento per confrontare
     // due anni, qui il gesto è un tocco secco su una fascia e la freccia prometteva altro.
-    hint: `<p class="analysis-play-hint">${t`Puoi anche toccare una fascia nel grafico.`}</p>`,
+    hint: `<p class="analysis-play-hint">${t`Puoi anche toccare una fascia del grafico per evidenziare quel governo.`}</p>`,
     select: (key: string): string => `<label class="come-va-select"><span>${t`Evidenzia un governo`}</span><select data-government="${key}"></select></label>`,
     method: (id: readonly string[], note: string): string => `<details class="europe-method"><summary>${t`Fonte e metodo`}</summary>
       <p>${note}</p>
@@ -613,7 +620,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
         // normale sopra la serie. Il margine sinistro è fisso e uguale per i tre riquadri,
         // perché containLabel lo adattava alla larghezza dell'etichetta ("4 mln" è più corta
         // di "25 mln") e disallineava di cinque pixel le fasce di uno stesso anno.
-        const ax = (i: number): { xAxis: EChartsAxis; yAxis: EChartsAxis } => axes({ topGap: i === 0 && chart.getWidth() >= 480 ? "30%" : "10%" });
+        const ax = (i: number): { xAxis: EChartsAxis; yAxis: EChartsAxis } => axes({ topGap: i === 0 ? bandTopGap(chart) : "10%" });
         chart.setOption({
           animation: false,
           grid: MEASURES.map((_, i): EChartsGrid => ({ left: 48, right: 8, top: `${6 + i * 32}%`, height: "19%", containLabel: false })),
@@ -651,7 +658,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
         });
         note.textContent = t`Tre scale diverse: ogni pannello si adatta ai propri numeri, così si vede il movimento e non il totale. Per lo stesso motivo le pendenze non si confrontano da un pannello all’altro.`;
       } else {
-        const ax = axes({ topGap: chart.getWidth() >= 480 ? "30%" : "10%" });
+        const ax = axes({ topGap: bandTopGap(chart) });
         const series: EChartsSeries[] = [];
         for (const government of governments) {
           const span = governmentSpan(governments, periods, government);
@@ -906,7 +913,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
         // Su schermo largo l'asse degli anni chiedeva sei tacche su trent'anni: hideOverlap
         // toglie comunque quelle che si sovrappongono, quindi chiederne di più non rischia.
         const wide = chartNode.clientWidth >= 700;
-        const ax = axes({ topGap: chart.getWidth() >= 480 ? "30%" : "10%", splitNumber: wide ? 11 : null });
+        const ax = axes({ topGap: bandTopGap(chart), splitNumber: wide ? 11 : null });
         // La riga orizzontale sul valore di riferimento (indice 2015 = 100): senza, il numero
         // che tutto il grafico usa come metro è una linea di griglia uguale alle altre.
         const marks = markLine(xmin, xmax);
