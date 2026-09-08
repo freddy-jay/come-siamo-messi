@@ -557,7 +557,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       <div class="analysis-echart come-va-chart tall" data-chart role="img" aria-label="${t`Occupati, disoccupati e inattivi in Italia, trimestre per trimestre, con i governi in carica`}"></div>
       <div class="come-va-legend">${MEASURES.map(([, name, color]) => `<span><i style="color:${color}"></i>${name}</span>`).join("")}</div>
       <p class="come-va-note" data-note aria-live="polite"></p>
-      <details class="europe-history-details"><summary>${t`Leggi tutti i valori (${periods.length} trimestri, dal ${must(periods[0], "primo trimestre").year})`}</summary><div class="europe-table-scroll" data-table></div></details>
+      <details class="europe-history-details"><summary>${t`Apri tutti i valori (${periods.length} trimestri, dal ${must(periods[0], "primo trimestre").year})`}</summary><div class="europe-table-scroll" data-table></div></details>
       <p class="analysis-boundary">${t`Occupati (15–64 anni) e disoccupati (15–74 anni) sono destagionalizzati: Eurostat toglie l’effetto delle stagioni. Gli inattivi (15–64 anni) no, perché la serie destagionalizzata non è pubblicata. Sono le serie trimestrali di Eurostat, non i dati mensili ISTAT citati dai giornali: i totali possono differire di qualche decina di migliaia.`}</p>
       ${shared.method(["employed", "unemployed", "inactive"], t`Fonte: Eurostat, indagine sulle forze di lavoro. Le variazioni “durante il governo” sono calcolate dal portale come differenza tra l’ultimo trimestre attribuito al governo e l’ultimo trimestre concluso prima del suo insediamento.`)}
     </article>`;
@@ -849,7 +849,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       ${shared.hint}
       <div class="analysis-echart come-va-chart" data-chart role="img" aria-label="${escapeHtml(title)}"></div>
       <details class="europe-country-picker"><summary>${t`Aggiungi o rimuovi paesi`}</summary><p class="come-va-note" data-picker-note hidden></p><fieldset data-picker><legend class="visually-hidden">${t`Paesi nella serie storica`}</legend>${[...AGGREGATES, ...countries].map(geo => `<label><input type="checkbox" data-geo="${geo}" ${geos.includes(geo) ? "checked" : ""}>${escapeHtml(geoLabel(geo))}</label>`).join("")}</fieldset></details>
-      <details class="europe-history-details"><summary>${annual ? t`Leggi tutti i valori (${periods.length} anni, dal ${must(periods[0], "primo periodo").year})` : t`Leggi tutti i valori (${periods.length} trimestri, dal ${must(periods[0], "primo periodo").year})`}</summary><div class="europe-table-scroll" data-table></div></details>
+      <details class="europe-history-details"><summary>${annual ? t`Apri tutti i valori (${periods.length} anni, dal ${must(periods[0], "primo periodo").year})` : t`Apri tutti i valori (${periods.length} trimestri, dal ${must(periods[0], "primo periodo").year})`}</summary><div class="europe-table-scroll" data-table></div></details>
       <p class="analysis-boundary">${boundary}</p>
       ${shared.method(datasets, methodNote)}
     </article>`;

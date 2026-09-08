@@ -308,7 +308,7 @@ function renderAccountLedger(
   const ledger = mustBe(ledgerNode, HTMLElement, "[data-account-ledger]");
   const toggle = mustBe(document.querySelector("[data-flow-toggle]"), HTMLElement, "[data-flow-toggle]");
   must(ledger.closest(".sankey-shell"), ".sankey-shell").classList.toggle("show-full-flow", state.accountFlowOpen);
-  toggle.textContent = state.accountFlowOpen ? t`Torna all’elenco` : t`Vedi il flusso completo`;
+  toggle.textContent = state.accountFlowOpen ? t`Torna all’elenco` : t`Apri il flusso completo`;
   toggle.setAttribute("aria-expanded", String(state.accountFlowOpen));
   toggle.onclick = () => {
     state.accountFlowOpen = !state.accountFlowOpen;
@@ -343,7 +343,7 @@ function renderAccountLedger(
     const shareText = share === null ? "" : ` · ${decimalFormatter.format(share)}%`;
     // Una sola tinta per tutte le barre (il verde del sito), rossa solo per la parte
     // non coperta: le tinte chiare del sankey non arrivavano a 3:1 su un segno alto 6 px.
-    return `<button type="button" data-ledger-row="${index}" data-account-id="${escapeHtml(item.id)}" aria-controls="sankey-detail"><span>${escapeHtml(item.fullLabel ?? item.label)} <b>${escapeHtml(formatBillions(item.value))}${escapeHtml(shareText)}</b></span><span class="account-ledger-bar${tail ? (item.id === "surplus" ? " surplus" : " uncovered") : ""}" aria-hidden="true"><i style="width:${share ?? 0}%"></i></span><span class="account-ledger-action">${tail ? t`Come si calcola` : t`Vedi dettaglio`} <i aria-hidden="true">→</i></span></button>`;
+    return `<button type="button" data-ledger-row="${index}" data-account-id="${escapeHtml(item.id)}" aria-controls="sankey-detail"><span>${escapeHtml(item.fullLabel ?? item.label)} <b>${escapeHtml(formatBillions(item.value))}${escapeHtml(shareText)}</b></span><span class="account-ledger-bar${tail ? (item.id === "surplus" ? " surplus" : " uncovered") : ""}" aria-hidden="true"><i style="width:${share ?? 0}%"></i></span><span class="account-ledger-action">${tail ? t`Come si calcola` : t`Apri il dettaglio`} <i aria-hidden="true">→</i></span></button>`;
   };
   // Su telefono la frase dell'attacco è nascosta e il sankey non c'è: senza questa riga
   // il lettore arriva su "Entrate previste 754,6 mld €" senza sapere che cosa sta guardando.

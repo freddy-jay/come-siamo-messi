@@ -1,7 +1,7 @@
 // English translations of Italian app and catalogue strings.
 // Tabella di sola lettura testo italiano → testo inglese: le chiavi sono i testi t`…`.
 export const EN: Readonly<Record<string, string>> = {
-  "Vedi dettaglio": "View details",
+  "Apri il dettaglio": "Open the detail",
   "Come si calcola": "How it is calculated",
   "I conti": "The accounts",
   "Previsto e speso": "Planned vs spent",
@@ -38,7 +38,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Alla fine ne sono usciti davvero {0} e ne sono entrati {1}.": "In the end {0} actually went out and {1} came in.",
   "Qui vedi da dove arrivano quei soldi e dove finiscono, voce per voce.": "Here you can see where that money comes from and where it goes, item by item.",
   "Torna all’elenco": "Back to the list",
-  "Vedi il flusso completo": "See the full flow",
+  "Apri il flusso completo": "Open the full flow",
   "Entrate previste": "Expected revenue",
   "Spese autorizzate": "Authorised spending",
   "{0} rispetto al {1}": "{0} vs {1}",
@@ -957,7 +957,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Anni nei metadati": "Years in the metadata",
   Aggiornato: "Updated",
   "Risorse ufficiali": "Official resources",
-  "Vedi i metadati originali nell’API BDAP": "See the original metadata in the BDAP API",
+  "Apri i metadati originali nell’API BDAP": "Open the original metadata in the BDAP API",
   "Non espresso nei titoli": "Not stated in the titles",
   "Famiglia di dati": "Data family",
   "Pubblicazioni collegate": "Linked publications",
@@ -1003,7 +1003,7 @@ export const EN: Readonly<Record<string, string>> = {
   " €/abitante": " €/person",
   " punti percentuali": " percentage points",
   "Che cosa confrontiamo": "What to compare",
-  "Vedi classifica completa": "See full ranking",
+  "Apri la classifica completa": "Open the full ranking",
   "Tutti i valori in tabella": "All values in a table",
   "Come è cambiato nel tempo": "How it has changed over time",
   "Gli stessi paesi della classifica, seguiti nel tempo.": "The same countries from the ranking, tracked over time.",
@@ -1040,7 +1040,7 @@ export const EN: Readonly<Record<string, string>> = {
   "i punti segnalati dalla fonte sono disegnati vuoti": "points flagged by the source are drawn hollow",
   "Cambia voce e misura qui sotto: sanità, istruzione, difesa, pensioni.": "Change the indicator and the measure below: health, education, defence, pensions.",
   "Aggiungi o rimuovi paesi": "Add or remove countries",
-  "Leggi tutti i valori storici": "Read all historical values",
+  "Apri tutti i valori storici": "Open all historical values",
   "Fonti e metodo di calcolo": "Sources and calculation method",
   "Nessun anno comune disponibile per questo confronto. Prova un’altra misura.": "No common year is available for this comparison. Try another measure.",
   "Anno aggiornato da {0} a {1}: è l’ultimo anno comune disponibile per questa selezione.":
@@ -1558,7 +1558,7 @@ export const EN: Readonly<Record<string, string>> = {
     "The ISTAT index does not cover every year of the series: the comparison here stays in euros as published.",
   "I valori sono già corretti per l’inflazione, in euro {0}: dal {1} al {2} la variazione è {3}.":
     "The values are already adjusted for inflation, in {0} euros: from {1} to {2} the change is {3}.",
-  "Sono euro come pubblicati: in euro di oggi il {0} varrebbe {1}, quindi dal {2} al {3} la variazione al netto dell’inflazione è {4}. Per vederla sul grafico usa “Rivalutato a oggi”, nella barra “Leggi i valori” in cima alla pagina.":
+  "Sono euro come pubblicati: in euro di oggi il {0} varrebbe {1}, quindi dal {2} al {3} la variazione al netto dell’inflazione è {4}. Per vederla sul grafico usa “Rivalutato a oggi”, nella barra “Apri i valori” in cima alla pagina.":
     "These are euros as published: in today’s euros {0} would be worth {1}, so from {2} to {3} the change after inflation is {4}. To see it on the chart use “In today’s euros”, in the “Read the values” bar at the top of the page.",
   "Conti e depositi delle famiglie dal {0} al {1} ({2})": "Household accounts and deposits from {0} to {1} ({2})",
   "la stessa famiglia media, oltre ai conti: somma di quattro voci della fonte (titoli di debito, azioni quotate, quote di fondi e riserve assicurative), calcolata dal portale. Il quadro completo è in «Com’è fatta questa ricchezza?»":
@@ -1645,8 +1645,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Nel {0} il debito pubblico vale {1}{2}% del PIL, pari a {3}.{4}": "In {0} public debt is worth {1}{2}% of GDP, that is {3}.{4}",
   "A fine {0} il debito pubblico italiano vale {1}, {2}{3}% del PIL.": "At the end of {0} Italy’s public debt is worth {1}, {2}{3}% of GDP.",
   "Tocca (o clicca) una fascia per evidenziare quel governo": "Tap (or click) a band to highlight that government",
-  "Leggi tutti i valori ({0} trimestri, dal {1})": "Read all the values ({0} quarters, from {1})",
-  "Leggi tutti i valori ({0} anni, dal {1})": "Read all the values ({0} years, from {1})",
+  "Apri tutti i valori ({0} trimestri, dal {1})": "Open all values ({0} quarters, since {1})",
+  "Apri tutti i valori ({0} anni, dal {1})": "Open all values ({0} years, since {1})",
   "Occupati, disoccupati e inattivi: persone in più o in meno rispetto all’ultimo trimestre prima dell’insediamento, governo per governo":
     "Employed, unemployed and inactive people: how many more or fewer than in the last quarter before the government took office, government by government",
   "Inattivi (non destagionalizzati)": "Inactive (not seasonally adjusted)",

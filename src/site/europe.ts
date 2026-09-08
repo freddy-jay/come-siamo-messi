@@ -217,7 +217,7 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
         <p class="europe-chart-hint" data-ranking-note></p>
         <p class="europe-chart-hint europe-benchmark" data-benchmark></p>
         <div class="europe-bars" data-bars role="img"></div>
-        <button type="button" class="europe-expand" data-expand aria-expanded="false">${escapeHtml(t`Vedi classifica completa`)}</button>
+        <button type="button" class="europe-expand" data-expand aria-expanded="false">${escapeHtml(t`Apri la classifica completa`)}</button>
         <p data-coverage></p>
         <p class="europe-chart-hint" data-flags></p>
         <p class="europe-chart-hint" data-missing></p>
@@ -232,7 +232,7 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
         <p data-history-empty></p>
         <div class="europe-history" data-history role="img"></div>
         <p class="europe-chart-hint" data-history-flags></p>
-        <details class="europe-history-details"><summary>${escapeHtml(t`Leggi tutti i valori storici`)}</summary><div class="europe-table-scroll" data-history-table></div><p class="europe-chart-hint" data-history-table-note></p></details>
+        <details class="europe-history-details"><summary>${escapeHtml(t`Apri tutti i valori storici`)}</summary><div class="europe-table-scroll" data-history-table></div><p class="europe-chart-hint" data-history-table-note></p></details>
         <p class="europe-panel-foot" data-history-source></p>
       </details></div>
     </div>
@@ -338,7 +338,7 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
     // Italia e aggregati hanno un colore proprio e non consumano la tavolozza: il limite vale solo
     // per gli altri paesi.
     const pickedCountries = historyGeos.filter(geo => geo !== "IT" && !AGGREGATES.includes(geo)).length;
-    el("[data-expand]").textContent = state.expanded ? t`Mostra solo 5 paesi` : t`Vedi classifica completa`;
+    el("[data-expand]").textContent = state.expanded ? t`Mostra solo 5 paesi` : t`Apri la classifica completa`;
     el("[data-expand]").setAttribute("aria-expanded", String(state.expanded));
     el("[data-expand]").hidden = ranks.rows.length <= 5;
     // Gli aggregati aprono l'elenco: la classifica ha la linea di riferimento UE-27, la serie

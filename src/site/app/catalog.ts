@@ -227,7 +227,7 @@ export function openDataset(ctx: AppContext, id: string | undefined): void {
     <h3>${t`Risorse ufficiali`}</h3>
     ${resourceList(dataset.resources)}
     <div class="dialog-tags">${dataset.tags.map(tag => `<span>${escapeHtml(tag)}</span>`).join("")}</div>
-    <a class="api-link" href="${escapeHtml(dataset.apiUrl)}" target="_blank" rel="noreferrer">${t`Vedi i metadati originali nell’API BDAP`} ↗</a>
+    <a class="api-link" href="${escapeHtml(dataset.apiUrl)}" target="_blank" rel="noreferrer">${t`Apri i metadati originali nell’API BDAP`} ↗</a>
   `;
   const dialog = must(elements.dialog, "#dataset-dialog");
   if (!dialog.open) dialog.showModal();
