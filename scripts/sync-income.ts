@@ -1,7 +1,7 @@
 // Costruisce public/data/income.json a partire dalle statistiche sulle dichiarazioni dei
 // redditi del Dipartimento delle Finanze: due CSV ufficiali (distribuzione per classe di
-// reddito ed eta', totali per eta') diventano uno snapshot validato e scritto in modo
-// atomico, cioe' su un file temporaneo poi rinominato.
+// reddito ed età, totali per età) diventano uno snapshot validato e scritto in modo
+// atomico, cioè su un file temporaneo poi rinominato.
 import { mkdir, writeFile, rename } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -27,16 +27,16 @@ const AGE_KEYS = ["0 - 14", "15 - 24", "25 - 44", "45 - 64", "oltre 64"] as cons
 // syncIncome() risolvendo il percorso rispetto a questo modulo.
 const SNAPSHOT_PATH = "public/data/income.json";
 
-// Una riga del CSV della distribuzione: la classe di reddito, la fascia d'eta' e il numero
-// di contribuenti, che e' nullo dove la fonte non lo pubblica.
+// Una riga del CSV della distribuzione: la classe di reddito, la fascia d'età e il numero
+// di contribuenti, che è nullo dove la fonte non lo pubblica.
 export interface IncomeCsvRow {
   readonly band: string;
   readonly age: string;
   readonly count: number | null;
 }
 
-// I totali per fascia d'eta' letti dal secondo CSV, indicizzati con l'etichetta della
-// fascia cosi' come la scrive la fonte (piu' la riga TOTALE).
+// I totali per fascia d'età letti dal secondo CSV, indicizzati con l'etichetta della
+// fascia così come la scrive la fonte (più la riga TOTALE).
 type AgeTotals = Readonly<Record<string, number | null>>;
 
 // Come gli altri script di sincronizzazione: si scarica solo dal dominio ufficiale, in HTTPS.
@@ -62,7 +62,7 @@ function lines(text: string): string[][] {
     .map(line => line.split(";").map(value => value.replace(/^"|"$/g, "").trim()));
 }
 
-// Una colonna attesa di una riga del CSV. Per il compilatore ogni cella puo' mancare: qui
+// Una colonna attesa di una riga del CSV. Per il compilatore ogni cella può mancare: qui
 // si dice una volta sola che senza quella colonna la lettura si ferma, come si fermava
 // prima sul valore mancante.
 function column(row: readonly string[], index: number, what: string): string {
@@ -107,15 +107,15 @@ function parseBand(label: string): IncomeBand {
   return { label, lower: Number(lower.replaceAll(".", "")), upper: Number(upper.replaceAll(".", "")) };
 }
 
-// La classe di reddito a un certo indice. Dopo il controllo sulla lunghezza il posto c'e'
-// sempre, ma il compilatore non lo sa: se manca davvero, lo snapshot e' fuori forma.
+// La classe di reddito a un certo indice. Dopo il controllo sulla lunghezza il posto c'è
+// sempre, ma il compilatore non lo sa: se manca davvero, lo snapshot è fuori forma.
 function bandAt(bands: readonly IncomeBand[], index: number): IncomeBand {
   const band = bands[index];
   if (band === undefined) throw new SnapshotShapeError(SNAPSHOT_PATH, `Classe di reddito mancante alla posizione ${index}`);
   return band;
 }
 
-// Il totale dei contribuenti di una fascia d'eta' (o della riga TOTALE) letto dal CSV.
+// Il totale dei contribuenti di una fascia d'età (o della riga TOTALE) letto dal CSV.
 function ageTotal(totals: AgeTotals, key: string): number {
   const total = totals[key];
   if (total === null || total === undefined) throw new SnapshotShapeError(SNAPSHOT_PATH, `Totale dei contribuenti mancante per ${key}`);

@@ -1,6 +1,6 @@
-// Le scene di analisi: bilancio per voce, tasse, rigidita' della spesa, governi, opere
-// pubbliche, territori, sanita' e famiglie. Le prime cinque stanno nel mazzo "Tocca a te";
-// opere, territori e sanita' sono approfondimenti raggiungibili solo da collegamento.
+// Le scene di analisi: bilancio per voce, tasse, rigidità della spesa, governi, opere
+// pubbliche, territori, sanità e famiglie. Le prime cinque stanno nel mazzo "Tocca a te";
+// opere, territori e sanità sono approfondimenti raggiungibili solo da collegamento.
 
 import { type AppContext, playground } from "../context.ts";
 import { must } from "../errors.ts";

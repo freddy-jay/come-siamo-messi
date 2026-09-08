@@ -1,10 +1,10 @@
-// Il registro delle pagine e i componenti che ne nascono: menu a gruppi, pie' di pagina,
+// Il registro delle pagine e i componenti che ne nascono: menu a gruppi, piè di pagina,
 // griglia "Le altre domande" in home e le domande dello stesso gruppo in fondo alle altre
 // pagine. Aggiungere una pagina vuol dire aggiungere una voce a NAV_LINKS.
 
 import { LANG, localHref, otherLanguageHref, pagePath, t } from "./i18n.ts";
 
-// I gruppi del menu: l'id lega ogni pagina al suo gruppo, l'etichetta e' la domanda
+// I gruppi del menu: l'id lega ogni pagina al suo gruppo, l'etichetta è la domanda
 // scritta sul pulsante che apre la tendina.
 export type NavGroupId = "stato" | "tu" | "confronti";
 
@@ -147,7 +147,7 @@ const NAV_SOURCES = {
 // Le fonti dichiarabili in data-source sono solo le chiavi della tabella qui sopra.
 export type NavSourceKey = keyof typeof NAV_SOURCES;
 
-// data-source arriva dall'HTML: e' una stringa qualsiasi finche' non si controlla che sia
+// data-source arriva dall'HTML: è una stringa qualsiasi finché non si controlla che sia
 // una delle fonti in tabella. Chi non la dichiara (o la sbaglia) resta sul MEF.
 function isNavSourceKey(key: string | null): key is NavSourceKey {
   return key !== null && Object.hasOwn(NAV_SOURCES, key);

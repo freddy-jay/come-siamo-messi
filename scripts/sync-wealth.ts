@@ -41,7 +41,7 @@ export type InstrumentCode = keyof typeof INSTRUMENTS;
 export type DwaSide = "A" | "L" | "N";
 
 // I gruppi di decili come li pubblica il file DWA. Il satisfies lega key all'unione
-// condivisa in src/site/types.ts: aggiungere un gruppo qui senza dichiararlo la' non
+// condivisa in src/site/types.ts: aggiungere un gruppo qui senza dichiararlo là non
 // compila, così le due liste non possono divergere.
 export const GROUPS = [
   { key: "b50", code: "B50", label: "La metà meno ricca", fromPercentile: 0, toPercentile: 50 },
@@ -64,7 +64,7 @@ export type ThresholdCode = "Q2" | "Q3" | "D6" | "D7" | "D8" | "D9" | "D10";
 // ---------------------------------------------------------------------------
 
 // La forma dello snapshot scritto in public/data/wealth.json è dichiarata una volta sola,
-// in src/site/types.ts, e questo script la importa. I campi nullabili di la' sono
+// in src/site/types.ts, e questo script la importa. I campi nullabili di là sono
 // esattamente quelli che il codice qui sotto sa produrre: il file della Banca d'Italia può
 // non pubblicare una voce in un certo anno, e allora si scrive null invece di uno zero
 // inventato. Qui restano solo le forme intermedie, quelle che non arrivano al file.
@@ -115,8 +115,8 @@ export interface WealthSnapshotCheck {
 // Lettura del file .xlsx
 // ---------------------------------------------------------------------------
 
-// Un gruppo di cattura di una regex che ha gia' trovato la corrispondenza: se manca,
-// il formato della fonte e' cambiato e lo script si ferma invece di inventare un dato.
+// Un gruppo di cattura di una regex che ha già trovato la corrispondenza: se manca,
+// il formato della fonte è cambiato e lo script si ferma invece di inventare un dato.
 function captureGroup(match: RegExpMatchArray, index: number): string {
   const value = match[index];
   if (value === undefined) throw new ScriptError(`Gruppo di cattura ${index} mancante: il formato della fonte e' cambiato`);
@@ -502,7 +502,7 @@ export function validateSnapshot(snapshot: WealthSnapshotCheck): void {
 }
 
 // Il corpo della risposta si legge come testo o come byte: il lettore lo dice al
-// chiamante, cosi' i tentativi ripetuti coprono anche la lettura del corpo.
+// chiamante, così i tentativi ripetuti coprono anche la lettura del corpo.
 type BodyReader<T> = (response: Response) => Promise<T>;
 
 const readText: BodyReader<string> = response => response.text();

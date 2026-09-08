@@ -1,6 +1,6 @@
 // Pagina della ricchezza delle famiglie (Banca d'Italia, conti distributivi DWA): terza
 // fonte esterna dichiarata del portale, accanto a ISTAT ed Eurostat. Le soglie dei decili
-// sono pubblicate dalla fonte; la posizione fra due soglie e' una stima del portale.
+// sono pubblicate dalla fonte; la posizione fra due soglie è una stima del portale.
 
 import { type AppContext, playground } from "../context.ts";
 import { must } from "../errors.ts";
@@ -71,7 +71,7 @@ export const wealthScenes = [
 
 // Lo snapshot della Banca d'Italia. Le scene non vengono disegnate senza (lo controlla la
 // guard del pannello), quindi qui un null vorrebbe dire che qualcuno ha saltato quel
-// controllo, non che la pagina e' ancora in caricamento.
+// controllo, non che la pagina è ancora in caricamento.
 function wealthData(ctx: AppContext): WealthSnapshot {
   return must(ctx.state.wealth, "wealth.json");
 }
@@ -82,17 +82,17 @@ function wealthSelection(ctx: AppContext, id: WealthSceneId, defaults: SceneSele
   return selection;
 }
 
-// Il valore di un controllo come lo vuole controlSelect: nello stato una scelta assente e'
-// null, e una chiave non ancora scritta e' undefined. Sono la stessa cosa, "non scelto", e
+// Il valore di un controllo come lo vuole controlSelect: nello stato una scelta assente è
+// null, e una chiave non ancora scritta è undefined. Sono la stessa cosa, "non scelto", e
 // nessuna delle due combacia con una voce del menu.
 function chosen(selection: SceneSelection, key: string): string | number | null {
   return selection[key] ?? null;
 }
 
-// Gini, quota del 5% piu' ricco, mediana e numero di famiglie possono mancare in un anno:
-// sync-wealth.ts scrive null quando la cella non c'e' nel foglio della Banca d'Italia. Il
-// tipo condiviso in types.ts lo dice gia', quindi qui la funzione non converte niente: da'
-// un nome al fatto che il valore letto e' facoltativo, li' dove la scena lo stampa.
+// Gini, quota del 5% più ricco, mediana e numero di famiglie possono mancare in un anno:
+// sync-wealth.ts scrive null quando la cella non c'è nel foglio della Banca d'Italia. Il
+// tipo condiviso in types.ts lo dice già, quindi qui la funzione non converte niente: dà
+// un nome al fatto che il valore letto è facoltativo, lì dove la scena lo stampa.
 function optionalNumber(value: number | null): number | null {
   return value;
 }
@@ -117,7 +117,7 @@ function wealthGroupShort(group: WealthGroup): string {
   return t`Fascia ${group.fromPercentile}–${group.toPercentile}%`;
 }
 
-// La fascia si cerca per chiave scritta a mano nei controlli, che e' una stringa qualunque:
+// La fascia si cerca per chiave scritta a mano nei controlli, che è una stringa qualunque:
 // il confronto sta qui una volta sola, invece di allargare il tipo a ogni chiamata.
 function findWealthGroup(data: WealthSnapshot, key: string | number | null): WealthGroup | undefined {
   return data.groups.find(item => item.key === key);
@@ -170,7 +170,7 @@ function wealthQuarterLabel(coverage: WealthCoverage): string {
   return coverage.latestQuarter ? t`${coverage.latestQuarter}° trimestre ${coverage.latestYear}` : `${coverage.latestYear}`;
 }
 
-// La frase di apertura della pagina: nel sorgente c'e' una copia con i numeri dello
+// La frase di apertura della pagina: nel sorgente c'è una copia con i numeri dello
 // snapshot (per chi legge prima che i dati arrivino), qui la riscriviamo dai dati veri.
 function renderWealthLead(ctx: AppContext): void {
   const lead = ctx.elements.wealthLead;
@@ -709,8 +709,8 @@ function renderWealthCompositionScene(ctx: AppContext): SceneView {
 // Una fascia della classifica nel grafico a barre: la voce di categoryBarStage più la quota
 // pubblicata, che il riquadro sotto stampa così com'è.
 interface WealthDistributionItem extends CategoryBarItem {
-  // Il nome corto qui c'e' sempre (lo scrive wealthGroupShort) e finisce anche nel riquadro
-  // di lettura, che vuole una stringa: nel tipo condiviso e' invece facoltativo.
+  // Il nome corto qui c'è sempre (lo scrive wealthGroupShort) e finisce anche nel riquadro
+  // di lettura, che vuole una stringa: nel tipo condiviso è invece facoltativo.
   readonly short: string;
   readonly share: number;
 }

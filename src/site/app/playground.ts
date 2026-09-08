@@ -32,9 +32,9 @@ export function unavailableScene(message: string, source: string): SceneView {
   };
 }
 
-// Una scena del pannello. id e' quello che finisce nell'URL e nello stato; short e' il
+// Una scena del pannello. id è quello che finisce nell'URL e nello stato; short è il
 // testo della scheda nel mazzo; title e lead sono i ripieghi per quando la view non li
-// riscrive (le anomalie in home hanno solo l'id, perche' li scrive sempre la view).
+// riscrive (le anomalie in home hanno solo l'id, perché li scrive sempre la view).
 export interface PlaygroundScene<SceneId extends string> {
   readonly id: SceneId;
   readonly short?: string;
@@ -43,7 +43,7 @@ export interface PlaygroundScene<SceneId extends string> {
 }
 
 // I nodi del pannello, cercati a ogni render. null vuol dire "questa pagina non ha quella
-// parte": la home non ha ne' mazzo ne' titolo, e le sue schede infatti non li usano.
+// parte": la home non ha né mazzo né titolo, e le sue schede infatti non li usano.
 export interface PlaygroundElements {
   readonly deck: HTMLElement | null;
   readonly number: HTMLElement | null;
@@ -57,9 +57,9 @@ export interface PlaygroundElements {
   readonly playground: HTMLElement | null;
 }
 
-// Il mazzo di schede c'e' solo dove le scene sono piu' d'una: attributo dei pulsanti,
+// Il mazzo di schede c'è solo dove le scene sono più d'una: attributo dei pulsanti,
 // nome del parametro nell'URL e i due accessi allo stato che tengono la scena scelta.
-// Stanno insieme perche' o ci sono tutti o non serve nessuno.
+// Stanno insieme perché o ci sono tutti o non serve nessuno.
 export interface PlaygroundDeck<SceneId extends string> {
   readonly attr: string;
   readonly urlParam: string;
@@ -86,7 +86,7 @@ interface ControlField {
 
 // I controlli disegnati dalle scene sono i <select> di controlSelect e l'<input type=range>
 // dello scenario sulle spese rigide: un altro tag qui vorrebbe dire markup cambiato sotto
-// al codice, e ci si ferma invece di leggere un valore che non c'e'.
+// al codice, e ci si ferma invece di leggere un valore che non c'è.
 function controlField(node: Element): ControlField {
   if (!(node instanceof HTMLSelectElement) && !(node instanceof HTMLInputElement)) throw new MissingElementError("[data-control]");
   return { name: must(node.dataset["control"], "data-control"), value: node.value };

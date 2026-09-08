@@ -6,10 +6,10 @@ import { fileURLToPath } from "node:url";
 import { isEuropeSnapshot, type EuropeMetric, type EuropeSnapshot, type EuropeUnit } from "../src/site/types.ts";
 import { ScriptError, SnapshotShapeError } from "./errors.ts";
 
-// La sola parte dell'API di Playwright che questo script usa. E' locale (non i tipi del
-// pacchetto vero) perche' PLAYWRIGHT_MODULE puo' puntare a una copia diversa da quella in
-// node_modules, e perche' l'import dinamico sotto ha una specificazione non letterale:
-// tsc non puo' risolvere i tipi reali di un modulo scelto a runtime.
+// La sola parte dell'API di Playwright che questo script usa. È locale (non i tipi del
+// pacchetto vero) perché PLAYWRIGHT_MODULE può puntare a una copia diversa da quella in
+// node_modules, e perché l'import dinamico sotto ha una specificazione non letterale:
+// tsc non può risolvere i tipi reali di un modulo scelto a runtime.
 interface Keyboard {
   press(key: string): Promise<void>;
 }
@@ -65,7 +65,7 @@ interface PlaywrightModule {
 }
 
 // La forma minima che ci basta riconoscere: un chromium con un launch() richiamabile.
-// Non e' una validazione completa del pacchetto, solo il confine minimo per non lasciar
+// Non è una validazione completa del pacchetto, solo il confine minimo per non lasciar
 // lasciar passare un valore senza tipo oltre l'import dinamico.
 function isPlaywrightModule(value: unknown): value is PlaywrightModule {
   if (typeof value !== "object" || value === null || !("chromium" in value)) return false;
@@ -80,7 +80,7 @@ async function loadPlaywright(specifier: string): Promise<PlaywrightModule> {
 }
 
 // Uno snapshot mutabile di public/data/europe.json, solo per i rami toccati dal fixture
-// piu' sotto (source e geographies restano quelli letti, mai riscritti). EuropeSnapshot e
+// più sotto (source e geographies restano quelli letti, mai riscritti). EuropeSnapshot e
 // i suoi campi sono tutti in sola lettura (src/site/types.ts): qui serve poterli
 // modificare per simulare una pubblicazione parziale o mancante.
 type MutableEuropeYearSeries = Record<string, { value: number | null; flag: string }>;
@@ -97,7 +97,7 @@ function cloneEuropeSnapshot(value: EuropeSnapshot): MutableEuropeSnapshot {
 }
 
 // Un valore che ci si aspetta presente: se manca lo snapshot, o l'elemento di pagina, non
-// ha la forma su cui il fixture conta, ed e' meglio fermarsi con un errore leggibile che
+// ha la forma su cui il fixture conta, ed è meglio fermarsi con un errore leggibile che
 // proseguire con null/undefined.
 function required<T>(value: T | null | undefined, message: string): T {
   if (value === null || value === undefined) throw new ScriptError(message);
@@ -110,8 +110,8 @@ function geoSeriesFor(snapshot: MutableEuropeSnapshot, metric: EuropeMetric, uni
 }
 
 // Le tre funzioni sotto sono passate direttamente a locator.evaluate(): Playwright le
-// serializza con toString() e le esegue nel browser, quindi non possono vedere ne' gli
-// import di questo modulo ne' altre funzioni di questo file (una chiamata a una funzione
+// serializza con toString() e le esegue nel browser, quindi non possono vedere né gli
+// import di questo modulo né altre funzioni di questo file (una chiamata a una funzione
 // sorella non sopravvive alla serializzazione). Restano perciò completamente autonome,
 // ripetendo ciascuna in loco la verifica della forma di window.echarts.
 function chartFirstSeriesLength(node: HTMLElement): number {

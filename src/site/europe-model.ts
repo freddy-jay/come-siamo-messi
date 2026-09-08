@@ -1,10 +1,10 @@
-// Modello puro, condiviso dal client statico e dai test della pipeline: qui non c'e' DOM.
+// Modello puro, condiviso dal client statico e dai test della pipeline: qui non c'è DOM.
 // Un dato che manca resta mancante, non diventa mai uno zero.
 import type { EuropeMetric, EuropeObservation, EuropeSnapshot, EuropeUnit } from "./types.ts";
 
-// L'unita' scelta dal lettore, che non e' quella pubblicata da Eurostat: "gdp" legge PC_GDP,
-// "spending" legge PC_TOT e "perCapita" e' un calcolo del portale (milioni di euro divisi per
-// la popolazione). Le unita' dello snapshot stanno in EuropeUnit, dentro types.ts.
+// L'unità scelta dal lettore, che non è quella pubblicata da Eurostat: "gdp" legge PC_GDP,
+// "spending" legge PC_TOT e "perCapita" è un calcolo del portale (milioni di euro divisi per
+// la popolazione). Le unità dello snapshot stanno in EuropeUnit, dentro types.ts.
 export type EuropeDisplayUnit = "perCapita" | "gdp" | "spending";
 
 // Lo snapshot come lo legge questo modello: serve solo `series`, e qui può mancare. Il file
@@ -15,7 +15,7 @@ export interface EuropeSeriesHolder {
   readonly series?: EuropeSnapshot["series"] | undefined;
 }
 
-// Una riga della classifica: qui il valore c'e' per forza, i paesi senza dato finiscono in
+// Una riga della classifica: qui il valore c'è per forza, i paesi senza dato finiscono in
 // `missing`.
 export interface EuropeRankedRow {
   readonly geo: string;
@@ -30,7 +30,7 @@ export interface EuropeRanking {
   readonly missing: readonly string[];
 }
 
-// Una riga prima della classifica: il valore puo' mancare.
+// Una riga prima della classifica: il valore può mancare.
 interface EuropeCountryRow {
   readonly geo: string;
   readonly value: number | null;
@@ -74,11 +74,11 @@ export const COUNTRIES: readonly string[] = [
   "SE"
 ] as const;
 export const AGGREGATES: readonly string[] = ["EU27_2020", "EA21"] as const;
-// Le funzioni di spesa COFOG, scritte per esteso invece che generate: cosi' l'elenco e' un
+// Le funzioni di spesa COFOG, scritte per esteso invece che generate: così l'elenco è un
 // insieme chiuso di EuropeMetric, non un elenco di stringhe qualsiasi.
 export const FUNCTIONS: readonly EuropeMetric[] = ["TOTAL", "GF01", "GF02", "GF03", "GF04", "GF05", "GF06", "GF07", "GF08", "GF09", "GF10"] as const;
 const missing = (): EuropeObservation => ({ value: null, flag: "" });
-// Un valore vale solo se c'e' ed e' finito: null e NaN restano fuori.
+// Un valore vale solo se c'è ed è finito: null e NaN restano fuori.
 const isFiniteNumber = (value: number | null): value is number => Number.isFinite(value);
 const cell = (snapshot: EuropeSeriesHolder, metric: EuropeMetric, unit: EuropeUnit, geo: string, year: number): EuropeObservation =>
   snapshot.series?.[metric]?.[unit]?.[geo]?.[year] ?? missing();
@@ -119,7 +119,7 @@ export function ranking(snapshot: EuropeSeriesHolder, metric: EuropeMetric, unit
   const key = (row: EuropeValuedRow) => Math.round(row.value * scale);
   const rows = all.filter((row): row is EuropeValuedRow => isFiniteNumber(row.value)).sort((a, b) => key(b) - key(a) || a.geo.localeCompare(b.geo));
   let rank = 0;
-  // La chiave della riga precedente al posto di rows[i - 1]: e' nulla solo alla prima riga.
+  // La chiave della riga precedente al posto di rows[i - 1]: è nulla solo alla prima riga.
   let previousKey: number | null = null;
   return {
     rows: rows.map((row, i) => {
@@ -132,8 +132,8 @@ export function ranking(snapshot: EuropeSeriesHolder, metric: EuropeMetric, unit
   };
 }
 
-// I primi cinque della classifica restano quelli veri; se l'Italia non c'e', prende il posto
-// del quinto, cosi' le altre quattro posizioni non cambiano.
+// I primi cinque della classifica restano quelli veri; se l'Italia non c'è, prende il posto
+// del quinto, così le altre quattro posizioni non cambiano.
 export function featuredCountries<Row extends { readonly geo: string }>(rows: readonly Row[]): readonly Row[] {
   const first = rows.slice(0, 5);
   const italy = rows.find(row => row.geo === "IT");
@@ -141,17 +141,17 @@ export function featuredCountries<Row extends { readonly geo: string }>(rows: re
 }
 
 // --- colori dei confronti fra paesi ------------------------------------------------------------
-// Le tinte non stanno piu' qui: questo file e' un modello puro, importato anche dagli script di
-// sync e dai test, dove non c'e' un DOM da cui leggere il CSS. I colori (azzurro dell'Italia,
+// Le tinte non stanno più qui: questo file è un modello puro, importato anche dagli script di
+// sync e dai test, dove non c'è un DOM da cui leggere il CSS. I colori (azzurro dell'Italia,
 // grigio degli aggregati, le quattro tinte dei paesi e la mappa paese-tinta) stanno in
 // public/theme.js, che li legge dal blocco :root di public/styles.css.
 //
 // Assegna una tinta a ogni paese selezionato, data la palette. I paesi con una tinta fissa
 // (`fixed`, la mappa DE/FR/ES/NL di theme.js) prendono sempre la loro, anche se la teneva un
-// paese senza tinta fissa: e' l'unico caso in cui una linea gia' disegnata cambia colore. Gli
-// altri tengono quella che avevano e chi resta prende la prima libera, cosi' aggiungere o
+// paese senza tinta fissa: è l'unico caso in cui una linea già disegnata cambia colore. Gli
+// altri tengono quella che avevano e chi resta prende la prima libera, così aggiungere o
 // togliere una linea non ricolora le altre. Italia e aggregati hanno colori propri e non
-// consumano la palette; finite le tinte il selettore blocca l'aggiunta (il limite e' la
+// consumano la palette; finite le tinte il selettore blocca l'aggiunta (il limite è la
 // lunghezza di `palette`).
 export function assignCountryColors(
   geos: readonly string[],

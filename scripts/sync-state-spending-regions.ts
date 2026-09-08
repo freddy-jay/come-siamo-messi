@@ -131,7 +131,7 @@ function isNumberArray(value: unknown): value is readonly number[] {
 }
 
 // Il valore rifiutato finisce nel messaggio d'errore com'era scritto nel file, anche
-// quando non e' testo: un oggetto si legge meglio come JSON che come "[object Object]".
+// quando non è testo: un oggetto si legge meglio come JSON che come "[object Object]".
 function describe(value: unknown): string {
   if (typeof value === "string") return value;
   if (value === undefined) return "undefined";

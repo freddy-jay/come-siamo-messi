@@ -1,9 +1,9 @@
 // Legge l'indice ufficiale BDAP (CKAN), normalizza i metadati di ogni pubblicazione e
-// scrive public/data/catalog.json. Quello che l'API restituisce e' un JSON qualunque:
+// scrive public/data/catalog.json. Quello che l'API restituisce è un JSON qualunque:
 // entra come unknown, passa da una guardia al confine (parseIdentifiers,
 // parseSearchResults) e solo dopo diventa un record tipizzato. I collegamenti sopravvivono
 // solo se stanno su un host ufficiale MEF (OFFICIAL_HOST) e lo snapshot si scrive su un
-// file temporaneo poi rinominato, cosi' non e' mai a meta'.
+// file temporaneo poi rinominato, così non è mai a metà.
 import { mkdir, rename, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -74,8 +74,8 @@ type ThemeSlug = keyof typeof themeLabels;
 // Le forme al confine: quello che arriva da CKAN e quello che il portale scrive
 // ---------------------------------------------------------------------------
 
-// I campi CKAN sono spesso null invece che assenti: i tipi lo dicono, cosi' i ?? e i
-// String() che il codice aveva gia' restano necessari e si comportano come prima.
+// I campi CKAN sono spesso null invece che assenti: i tipi lo dicono, così i ?? e i
+// String() che il codice aveva già restano necessari e si comportano come prima.
 export interface CkanTag {
   readonly display_name?: string | null;
   readonly name?: string | null;
@@ -112,7 +112,7 @@ export interface CkanDataset {
 }
 
 // Il minimo che serve per inferire il tipo di contenuto: lo soddisfano sia il record CKAN
-// grezzo sia una pubblicazione gia' normalizzata (che ha theme e tags come stringhe).
+// grezzo sia una pubblicazione già normalizzata (che ha theme e tags come stringhe).
 export interface ContentTypeInput {
   readonly title?: string | null;
   readonly notes?: string | null;
@@ -127,7 +127,7 @@ export interface TemporalInput {
   readonly notes?: string | null;
 }
 
-// Una risorsa mentre viene costruita: url e' ancora nullo finche' non si scartano i
+// Una risorsa mentre viene costruita: url è ancora nullo finché non si scartano i
 // collegamenti fuori dagli host ufficiali.
 interface DraftResource {
   readonly name: string;
@@ -138,7 +138,7 @@ interface DraftResource {
 }
 
 // Una pubblicazione del catalogo mentre viene costruita: i campi che l'arricchimento
-// riscrive sono mutabili, gli altri no. E' la stessa forma di CatalogDataset
+// riscrive sono mutabili, gli altri no. È la stessa forma di CatalogDataset
 // (src/site/types.ts); l'unica differenza è familyId, che arriva solo dal
 // raggruppamento e quindi manca finché buildFamilies non è passato.
 export interface CatalogDatasetDraft extends Omit<CatalogDataset, "contentType" | "formats" | "resources" | "familyId"> {
@@ -155,8 +155,8 @@ interface CatalogQualityDraft {
   readonly note: string;
 }
 
-// Quello che enrichCatalog accetta: il catalogo appena costruito qui (senza famiglie ne'
-// statistiche) e anche il catalogo gia' pubblicato che enrich-catalog.ts rilegge dal disco.
+// Quello che enrichCatalog accetta: il catalogo appena costruito qui (senza famiglie né
+// statistiche) e anche il catalogo già pubblicato che enrich-catalog.ts rilegge dal disco.
 export interface EnrichableCatalog {
   readonly source?: CatalogSource;
   quality?: CatalogQualityDraft;
@@ -214,7 +214,7 @@ function normalizeTheme(groupName = ""): string {
 }
 
 // Un'etichetta CKAN arriva come oggetto (display_name/name) dall'API e come stringa da una
-// pubblicazione gia' normalizzata.
+// pubblicazione già normalizzata.
 function tagLabel(tag: string | CkanTag): string {
   if (typeof tag === "string") return tag;
   return tag.display_name ?? tag.name ?? "";
@@ -350,7 +350,7 @@ function parseIdentifiers(value: unknown, url: string): readonly string[] {
   return identifiers;
 }
 
-// package_search restituisce una pagina con i record dentro results: quando la pagina e'
+// package_search restituisce una pagina con i record dentro results: quando la pagina è
 // vuota il campo manca, e vale come elenco vuoto.
 function parseSearchResults(value: unknown, url: string): readonly CkanDataset[] {
   if (!isRecord(value)) throw new SnapshotShapeError(url, `La pagina di ricerca letta da ${url} non e' un oggetto.`);
@@ -561,7 +561,7 @@ export async function syncCatalog({
 
   const datasets = [...unique.values()]
     .map(normalizeDataset)
-    // Date.parse converte in stringa prima di leggere: "0" e' quello che l'originale
+    // Date.parse converte in stringa prima di leggere: "0" è quello che l'originale
     // passava scrivendo 0, e vale come una data lontanissima invece che NaN.
     .sort((a, b) => Date.parse(b.updated) - Date.parse(a.updated) || a.title.localeCompare(b.title, "it"));
   const enriched = enrichCatalog({

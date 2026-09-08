@@ -9,8 +9,8 @@ const DEFAULT_OUTPUT = resolve(dirname(fileURLToPath(import.meta.url)), "../publ
 const EUROSTAT_HOST = /(^|\.)ec\.europa\.eu$/i;
 
 // Un'osservazione annuale come esce dal CSV SDMX di Eurostat: l'anno, il valore e la nota
-// di qualita' della fonte. Il valore e' dichiarato annullabile perche' il lettore del CSV
-// lo tratta cosi'; le righe senza valore vengono pero' scartate all'origine.
+// di qualità della fonte. Il valore è dichiarato annullabile perché il lettore del CSV
+// lo tratta così; le righe senza valore vengono però scartate all'origine.
 export interface EurostatObservation {
   readonly year: number;
   readonly value: number | null;
@@ -26,13 +26,13 @@ export interface SeriesCell {
 // Le celle di una colonna, indicizzate per anno.
 export type SeriesByYear = Readonly<Record<number, SeriesCell>>;
 
-// Le note di qualita' di Eurostat per le voci di un anno ("p" provvisorio, "b" rottura di
-// serie): la mappa e' aperta perche' non tutte le voci ne hanno una.
+// Le note di qualità di Eurostat per le voci di un anno ("p" provvisorio, "b" rottura di
+// serie): la mappa è aperta perché non tutte le voci ne hanno una.
 export type EurostatFlagMap = Record<string, string>;
 
 // Una riga per anno con una colonna per misura. Le colonne cambiano da tabella a tabella
-// (euro e quota sul PIL per lo stock, gli strumenti per la composizione), percio' la riga
-// ha una chiave aperta: quello che resta fisso e' l'anno, e i flag quando ce ne sono.
+// (euro e quota sul PIL per lo stock, gli strumenti per la composizione), perciò la riga
+// ha una chiave aperta: quello che resta fisso è l'anno, e i flag quando ce ne sono.
 export interface MergedYearRow {
   year: number;
   flags?: EurostatFlagMap;
@@ -102,7 +102,7 @@ export const SOURCE_DATASETS = [
   { id: "maturityOver30", code: "gov_10dd_ggd", key: "A.GD.S1_S2.S13.Y_GT30.MIO_EUR.IT", label: "Debito emesso con durata originaria oltre 30 anni" }
 ] as const;
 
-// L'id di una delle serie qui sopra: l'insieme e' chiuso e la tabella lo definisce.
+// L'id di una delle serie qui sopra: l'insieme è chiuso e la tabella lo definisce.
 export type DebtSeriesId = (typeof SOURCE_DATASETS)[number]["id"];
 
 interface EurostatQuery {
@@ -127,7 +127,7 @@ interface SeriesScaleOptions {
 function seriesToRows(rows: readonly EurostatObservation[], { scale = 1 }: SeriesScaleOptions = {}): SeriesByYear {
   return Object.fromEntries(
     rows.map((row): readonly [number, SeriesCell] => {
-      // Il lettore del CSV scarta gia' le osservazioni senza valore: se ne arrivasse una
+      // Il lettore del CSV scarta già le osservazioni senza valore: se ne arrivasse una
       // qui, la sincronizzazione si ferma invece di scrivere uno zero inventato.
       if (row.value === null) throw new SnapshotShapeError(DEFAULT_OUTPUT, `Osservazione Eurostat senza valore nell'anno ${row.year}`);
       return [row.year, { value: row.value * scale, flag: row.flag ?? null }];

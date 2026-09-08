@@ -1,5 +1,5 @@
-// Costruisce public/data/state-account.json a partire dal catalogo BDAP gia' scaricato:
-// scarica i CSV ufficiali del conto dello Stato, li normalizza, verifica le identita'
+// Costruisce public/data/state-account.json a partire dal catalogo BDAP già scaricato:
+// scarica i CSV ufficiali del conto dello Stato, li normalizza, verifica le identità
 // contabili e riscrive lo snapshot con la solita scrittura atomica (file temporaneo poi
 // rinominato). Ogni indirizzo passa da officialUrl(): fuori da rgs.mef.gov.it non si scarica
 // nulla.
@@ -32,8 +32,8 @@ export const SOURCE_CODES = {
   revenueDeep: "RND_ENT_CRU_TNTPR_001"
 } as const;
 
-// I nomi di colonna con cui BDAP pubblica ogni grandezza: il primo e' quello del dump CSV,
-// il secondo quello dell'intestazione leggibile. L'ordine delle chiavi e' quello in cui i
+// I nomi di colonna con cui BDAP pubblica ogni grandezza: il primo è quello del dump CSV,
+// il secondo quello dell'intestazione leggibile. L'ordine delle chiavi è quello in cui i
 // campi vengono cercati e convertiti, quindi decide quale errore si legge per primo.
 const FIELD_ALIASES = {
   year: ["ANNO", "Esercizio Finanziario"],
@@ -60,11 +60,11 @@ const FIELD_ALIASES = {
   currentRevenue: ["ENTRATE_CORRENTI", "Entrate Correnti"]
 } as const;
 
-// Le grandezze di una riga del conto: le chiavi sono quelle di FIELD_ALIASES, niente di piu'.
+// Le grandezze di una riga del conto: le chiavi sono quelle di FIELD_ALIASES, niente di più.
 export type AccountFieldKey = keyof typeof FIELD_ALIASES;
 
 // Una riga normalizzata del CSV dei saldi. interestSpending viene riscritto quando la cella
-// di riepilogo non riconcilia (vedi normalizeRows), quindi la riga non e' di sola lettura.
+// di riepilogo non riconcilia (vedi normalizeRows), quindi la riga non è di sola lettura.
 export type NormalizedAccountRow = Record<AccountFieldKey, number>;
 
 // La posizione di ogni colonna nell'intestazione del CSV dei saldi.
@@ -91,8 +91,8 @@ interface BreakdownRow {
   readonly value: number;
 }
 
-// Una riga del secondo livello: gli importi delle righe con la stessa identita' si sommano,
-// quindi value e' mutabile.
+// Una riga del secondo livello: gli importi delle righe con la stessa identità si sommano,
+// quindi value è mutabile.
 interface DeepBreakdownRow {
   readonly year: number;
   readonly parentCode: string;
@@ -101,7 +101,7 @@ interface DeepBreakdownRow {
   value: number;
 }
 
-// L'identita' di una voce di secondo livello: a quale voce padre appartiene, con quale
+// L'identità di una voce di secondo livello: a quale voce padre appartiene, con quale
 // codice e con quale etichetta viene pubblicata.
 interface DetailIdentity {
   readonly parentCode: string;
@@ -226,7 +226,7 @@ function columnFor(headers: readonly string[], key: AccountFieldKey): number {
   return index;
 }
 
-// Le colonne sono elencate una per una, nell'ordine di FIELD_ALIASES: cosi' il tipo sa che
+// Le colonne sono elencate una per una, nell'ordine di FIELD_ALIASES: così il tipo sa che
 // ci sono tutte e la prima colonna mancante segnalata resta la stessa di prima.
 function columnIndexes(headers: readonly string[]): ColumnIndexes {
   return {
@@ -261,14 +261,14 @@ function numberFrom(value: string | undefined, field: string, year: number | str
   return number;
 }
 
-// Una cella di testo della riga: il CSV BDAP e' rettangolare, ma il tipo non lo sa.
+// Una cella di testo della riga: il CSV BDAP è rettangolare, ma il tipo non lo sa.
 function cell(record: readonly string[], index: number, what: string): string {
   const value = record[index];
   if (value === undefined) throw new ScriptError(`Cella mancante per ${what} alla colonna ${index}.`);
   return value;
 }
 
-// La riga che il tipo non puo' garantire esistere (serie gia' contate a monte).
+// La riga che il tipo non può garantire esistere (serie già contate a monte).
 function requireRow<T>(row: T | undefined, what: string): T {
   if (row === undefined) throw new ScriptError(`Riga mancante: ${what}.`);
   return row;

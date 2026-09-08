@@ -16,11 +16,11 @@ const DEFAULT_OUTPUT = resolve(dirname(fileURLToPath(import.meta.url)), "../publ
 const EUROSTAT_HOST = /(^|\.)ec\.europa\.eu$/i;
 const COHORT_AGES = [65, 66, 67] as const;
 
-// Le eta' seguite dalle coorti: aggiungerne una qui obbliga il compilatore a chiedere anche
+// Le età seguite dalle coorti: aggiungerne una qui obbliga il compilatore a chiedere anche
 // la serie corrispondente, invece di lasciare una colonna muta nello snapshot.
 type CohortAge = (typeof COHORT_AGES)[number];
 
-// L'id di una delle serie scaricate: l'insieme e' chiuso, e il satisfies sotto
+// L'id di una delle serie scaricate: l'insieme è chiuso, e il satisfies sotto
 // SOURCE_DATASETS verifica che la tabella non ne inventi altri.
 type PensionSeriesId =
   | "expenditureTotal"
@@ -47,8 +47,8 @@ export interface PensionDataset {
 }
 
 // Un'osservazione annuale come esce dal CSV SDMX di Eurostat: l'anno, il valore e la nota
-// di qualita' della fonte. Il valore e' dichiarato annullabile perche' il lettore del CSV
-// lo tratta cosi'; le righe senza valore vengono pero' scartate all'origine.
+// di qualità della fonte. Il valore è dichiarato annullabile perché il lettore del CSV
+// lo tratta così; le righe senza valore vengono però scartate all'origine.
 export interface EurostatObservation {
   readonly year: number;
   readonly value: number | null;
@@ -56,12 +56,12 @@ export interface EurostatObservation {
 }
 
 // I valori di una colonna, indicizzati per anno. Qui, a differenza del debito, i flag di
-// qualita' non entrano nello snapshot: la pagina delle pensioni non li mostra.
+// qualità non entrano nello snapshot: la pagina delle pensioni non li mostra.
 export type SeriesByYear = Readonly<Record<number, number>>;
 
 // Una riga per anno con una colonna per misura. Le colonne cambiano da tabella a tabella
-// (spesa, entrate, beneficiari), percio' la riga ha una chiave aperta: quello che resta
-// fisso e' l'anno. Una colonna manca del tutto quando quell'anno non ha quel valore.
+// (spesa, entrate, beneficiari), perciò la riga ha una chiave aperta: quello che resta
+// fisso è l'anno. Una colonna manca del tutto quando quell'anno non ha quel valore.
 export interface MergedYearRow {
   year: number;
   [column: string]: number;
@@ -133,12 +133,12 @@ interface SeriesScaleOptions {
   readonly scale?: number;
 }
 
-// scale: le serie in MIO_EUR vanno portate in euro; beneficiari e popolazione sono gia'
+// scale: le serie in MIO_EUR vanno portate in euro; beneficiari e popolazione sono già
 // conteggi di persone e restano come sono.
 function seriesToRows(rows: readonly EurostatObservation[], { scale = 1 }: SeriesScaleOptions = {}): SeriesByYear {
   return Object.fromEntries(
     rows.map((row): readonly [number, number] => {
-      // Il lettore del CSV scarta gia' le osservazioni senza valore: se ne arrivasse una
+      // Il lettore del CSV scarta già le osservazioni senza valore: se ne arrivasse una
       // qui, la sincronizzazione si ferma invece di scrivere uno zero inventato.
       if (row.value === null) throw new SnapshotShapeError(DEFAULT_OUTPUT, `Osservazione Eurostat senza valore nell'anno ${row.year}`);
       return [row.year, row.value * scale];
@@ -170,7 +170,7 @@ export function mergeYearRows(columns: Readonly<Record<string, SeriesByYear>>): 
 }
 
 // Le due colonne di una coorte: la popolazione osservata e la previsione EUROPOP, tenute
-// insieme all'eta' cosi' che la riga finale sappia da quale delle due sta leggendo.
+// insieme all'età così che la riga finale sappia da quale delle due sta leggendo.
 interface CohortColumns {
   readonly age: CohortAge;
   readonly observed: SeriesByYear;

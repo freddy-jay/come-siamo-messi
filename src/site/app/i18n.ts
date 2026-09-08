@@ -1,7 +1,7 @@
 // Lingua della pagina, traduzioni e indirizzi interni. La lingua la decide <html lang>:
-// l'italiano e' il testo sorgente, l'inglese arriva da /i18n/en.js e i collegamenti
+// l'italiano è il testo sorgente, l'inglese arriva da /i18n/en.js e i collegamenti
 // interni passano tutti da localHref, che sotto /en aggiunge il prefisso.
-// Questo modulo importa solo tipi: e' la base su cui poggiano tutti gli altri.
+// Questo modulo importa solo tipi: è la base su cui poggiano tutti gli altri.
 
 import type { Bilingual, Translate } from "../types.ts";
 

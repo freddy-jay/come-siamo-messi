@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 const SOURCE_ROOT = new URL("../src/site/", import.meta.url);
 
 // Percorsi relativi a src/site/, con la barra come separatore anche su Windows.
-// encoding: "utf8" e' gia' il default di readdirSync: e' scritto per scegliere la firma che
+// encoding: "utf8" è già il default di readdirSync: è scritto per scegliere la firma che
 // restituisce stringhe invece dell'unione stringhe/Buffer.
 export function siteModules(): string[] {
   return readdirSync(fileURLToPath(SOURCE_ROOT), { encoding: "utf8", recursive: true })

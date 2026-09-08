@@ -25,7 +25,7 @@ import type {
 // per app/playground.ts, che chiede la libreria da questo modulo.
 export { echartsLibrary };
 
-// L'istanza vive sul contenitore: se c'e' gia' si aggiorna con setOption, cosi' i grafici
+// L'istanza vive sul contenitore: se c'è già si aggiorna con setOption, così i grafici
 // sopravvivono ai render della pagina invece di essere ricreati da zero.
 function chartFor(library: EChartsLike, container: HTMLElement): EChartsInstance {
   return library.getInstanceByDom(container) ?? library.init(container, null, { renderer: "svg" });
@@ -35,7 +35,7 @@ function chartFor(library: EChartsLike, container: HTMLElement): EChartsInstance
 // Le forme che le pagine passano ai grafici
 // ---------------------------------------------------------------------------
 
-// Un punto della serie storica. value e' null quando l'anno non ha un dato: il grafico
+// Un punto della serie storica. value è null quando l'anno non ha un dato: il grafico
 // lascia il buco invece di unire due anni lontani con una retta.
 export interface TimeLinePoint {
   readonly year: number;
@@ -80,6 +80,7 @@ export interface TimeLineState {
   binding: TimeLineBinding;
   signature: string | null;
   dragging: boolean;
+  bound: boolean;
   renderCompare: () => void;
 }
 
@@ -99,7 +100,11 @@ export interface CategoryBarsState {
 
 // Lo stato per nodo del DOM (chiave: il contenitore, valore che muore con lui) vive nel
 // contesto (ctx.chartTimeLines, ctx.chartStacks, ctx.chartCategoryBars): sostituisce le
-// proprieta' _timeline/_stack/_bars appiccicate ai nodi, che nessun tipo copriva.
+// proprietà _timeline/_stack/_bars appiccicate ai nodi, che nessun tipo copriva. Nel
+// contesto sta anche il segnale "ascoltatori già legati": la presenza della voce nella
+// mappa per le due barre, il campo bound per la serie storica, dove la voce nasce prima
+// che gli ascoltatori esistano. Prima erano tre data-attribute sul nodo, cioè lo stesso
+// stato in due posti che nulla teneva allineati.
 
 // Number.isFinite non restringe il tipo: qui lo fa, con la stessa risposta (null e NaN
 // sono entrambi "non disegnabile").
@@ -270,7 +275,7 @@ export function renderEchartsTimeLine(
   const signature = years.join(",");
   const binding: TimeLineBinding = { years, selectedYear, onSelectYear, points, formatValue, money, share, dark };
   const existing = ctx.chartTimeLines.get(container);
-  const chartState: TimeLineState = existing ?? { binding, signature: null, dragging: false, renderCompare: () => undefined };
+  const chartState: TimeLineState = existing ?? { binding, signature: null, dragging: false, bound: false, renderCompare: () => undefined };
   if (!existing) ctx.chartTimeLines.set(container, chartState);
   if (chartState.signature !== signature) {
     chartState.signature = signature;
@@ -368,8 +373,8 @@ export function renderEchartsTimeLine(
     chart.setOption({ series: [{ markArea: markAreas() }] });
   };
   chartState.renderCompare();
-  if (!container.dataset["timelineBound"]) {
-    container.dataset["timelineBound"] = "1";
+  if (!chartState.bound) {
+    chartState.bound = true;
     // Trascinando da un punto all'altro si confrontano due anni; mentre il dito o il mouse
     // sono giù la selezione dell'anno resta ferma, altrimenti il grafico farebbe due cose
     // insieme e l'anno finirebbe sempre sull'estremo del trascinamento.
@@ -491,7 +496,7 @@ export function renderEchartsTimeLine(
       : `${selectedYear}: ${currentPoint && isFiniteValue(currentPoint.value) ? formatValue(currentPoint.value) : t`dato non disponibile`}`
   );
   // Con role="slider" lo screen reader annuncia una posizione: senza aria-valuenow e senza gli
-  // estremi resta un cursore che non dice su quale anno si trova ne' quanti anni ha davanti.
+  // estremi resta un cursore che non dice su quale anno si trova né quanti anni ha davanti.
   const firstYear = years[0];
   const lastYear = years.at(-1);
   if (onSelectYear && firstYear !== undefined && lastYear !== undefined && isFiniteValue(selectedYear)) {
@@ -607,6 +612,7 @@ export function mountStackedBar(
       };
     })
   });
+  const stackBound = ctx.chartStacks.has(container);
   ctx.chartStacks.set(container, {
     items,
     onSelectKey,
@@ -615,8 +621,7 @@ export function mountStackedBar(
       mountStackedBar(ctx, stage, items, selectedKey, onSelectKey);
     }
   });
-  if (!container.dataset["stackBound"]) {
-    container.dataset["stackBound"] = "1";
+  if (!stackBound) {
     chart.on("click", params => {
       // Il grafico può sopravvivere allo stato (contenitore rimosso e rimesso): senza stato
       // il click non fa nulla, invece di far cadere la pagina.
@@ -642,7 +647,7 @@ export function mountStackedBar(
 // apre la spiegazione nel riquadro sotto il grafico.
 export function categoryBarStage(items: readonly CategoryBarItem[], selected: CategoryBarItem, ariaLabel: string, key = "slice"): string {
   const total = items.reduce((sum, item) => sum + item.value, 0) || 1;
-  // Il grafico ECharts e' un'immagine sola: senza questi pulsanti la scelta di una voce
+  // Il grafico ECharts è un'immagine sola: senza questi pulsanti la scelta di una voce
   // passerebbe solo dal click, e su schermo stretto la barra mostra la sola percentuale.
   const legend = items
     .map(
@@ -692,8 +697,8 @@ export function mountCategoryBars(
         backgroundStyle: { color: THEME.trackFill, borderRadius: 999 },
         data: items.map(item => {
           // L'etichetta sta fuori a destra, tranne sulle barre che occupano quasi tutta la
-          // traccia, dove fuori non ci starebbe. Il confronto e' sul totale, cioe' sul fondo
-          // scala dell'asse: misurandolo sulla barra piu' lunga, una barra al 20% del totale
+          // traccia, dove fuori non ci starebbe. Il confronto è sul totale, cioè sul fondo
+          // scala dell'asse: misurandolo sulla barra più lunga, una barra al 20% del totale
           // finiva "dentro" pur essendo lunga pochi pixel, e a 390px l'importo si sovrapponeva
           // al nome della voce (")0,0%" su "Banche italiane").
           const inside = item.value / total > 0.72;
@@ -730,6 +735,7 @@ export function mountCategoryBars(
       }
     ]
   });
+  const barsBound = ctx.chartCategoryBars.has(container);
   ctx.chartCategoryBars.set(container, {
     items,
     onSelectKey,
@@ -738,8 +744,7 @@ export function mountCategoryBars(
       mountCategoryBars(ctx, stage, items, selectedKey, onSelectKey);
     }
   });
-  if (!container.dataset["barsBound"]) {
-    container.dataset["barsBound"] = "1";
+  if (!barsBound) {
     chart.on("click", params => {
       // Stessa guardia della barra a tasselli: senza stato il click non fa nulla.
       const meta = ctx.chartCategoryBars.get(container);

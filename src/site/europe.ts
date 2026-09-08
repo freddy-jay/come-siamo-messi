@@ -32,7 +32,7 @@ type EuropeChartMetric = Exclude<EuropeMetric, "populationAverage" | "population
 const DISPLAY_UNITS = ["gdp", "spending", "perCapita"] as const satisfies readonly EuropeDisplayUnit[];
 
 // Lo stato della scheda. Vive dentro mountEuropeComparison, una copia per ogni pagina montata:
-// non e' stato di modulo, quindi non passa da AppContext.
+// non è stato di modulo, quindi non passa da AppContext.
 interface EuropeState {
   metric: EuropeChartMetric;
   unit: EuropeDisplayUnit;
@@ -79,15 +79,15 @@ interface EuropeValueParam {
 // Testo e numeri
 // ---------------------------------------------------------------------------
 
-// Un valore vale solo se c'e' ed e' finito, come in europe-model.ts.
+// Un valore vale solo se c'è ed è finito, come in europe-model.ts.
 const isFiniteNumber = (value: number | null): value is number => Number.isFinite(value);
 
-// Nell'ordinamento un valore mancante pesa zero, che e' quello che faceva la sottrazione prima
+// Nell'ordinamento un valore mancante pesa zero, che è quello che faceva la sottrazione prima
 // dei tipi: in JavaScript null - 3 fa -3.
 const sortValue = (value: number | null): number => value ?? 0;
 
 // Il valore che torna da un menu deve stare nell'insieme chiuso che ha riempito il menu: se non
-// c'e' ci si ferma qui, invece di scrivere nello stato una voce che nessuna scheda sa disegnare.
+// c'è ci si ferma qui, invece di scrivere nello stato una voce che nessuna scheda sa disegnare.
 function pick<Value extends string>(values: readonly Value[], value: string, what: string): Value {
   const found = values.find(item => item === value);
   if (found === undefined) throw new PortalError(`Valore inatteso per ${what}: ${value}`);
@@ -120,7 +120,7 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
   const chartMetrics: readonly EuropeChartMetric[] = ["debt", "pensions", ...FUNCTIONS.filter(isChartMetric)];
   // I colori stanno in theme.ts e la regola di assegnazione in europe-model.ts, condivisi con le
   // pagine "Come va
-  // l'Italia?": lo stesso paese ha la stessa tinta ovunque, l'Italia e' l'unica azzurra e finite
+  // l'Italia?": lo stesso paese ha la stessa tinta ovunque, l'Italia è l'unica azzurra e finite
   // le tinte le caselle in eccesso si disattivano.
   let historyColors = new Map<string, string>();
   const historyPalette = THEME.countryPalette;
@@ -169,7 +169,7 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
   const flagCodes = (code: string): string[] => [...new Set(code.replaceAll(" ", ""))].sort();
   // Nelle tabelle la segnalazione sta nella sigla breve fra parentesi quadre, come sulle barre: la
   // parola per esteso dentro la cella spostava il numero e rompeva l'incolonnamento della colonna.
-  // Nel riquadro della risposta resta per esteso, perche' li' non c'e' nessuna colonna da tenere
+  // Nel riquadro della risposta resta per esteso, perché lì non c'è nessuna colonna da tenere
   // dritta. Stessa cosa per i buchi: "n.d." in tabella, "Non disponibile" nel riquadro.
   const showCell = (cell: EuropeObservation, unit: EuropeDisplayUnit = state.unit, short = false): string => {
     const text = escapeHtml(short && !Number.isFinite(cell.value) ? t`n.d.` : format(cell.value, unit));
@@ -258,7 +258,7 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
   let history: EChartsInstance | null = null;
   let historyOption: EChartsOption | null = null;
   let announceNext = false;
-  // La serie storica si disegna solo quando il pannello e' aperto: chi lo apre, e la prima resa,
+  // La serie storica si disegna solo quando il pannello è aperto: chi lo apre, e la prima resa,
   // riusano l'ultima configurazione costruita da render().
   const applyHistoryOption = (): void => {
     if (historyOption) history?.setOption(historyOption, true);
@@ -321,7 +321,7 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
 
     renderMethod();
     if (!years.length) return;
-    // Da qui in poi l'anno c'e' per forza: la riga sopra ha appena scelto l'ultimo disponibile.
+    // Da qui in poi l'anno c'è per forza: la riga sopra ha appena scelto l'ultimo disponibile.
     const year = must(state.year, "anno del confronto");
     const data = geos
       .map(geo => ({ geo, ...observation(snapshot, state.metric, state.unit, geo, year) }))
@@ -467,7 +467,7 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
       .filter(Boolean)
       .join(" ");
     el("[data-history-source]").innerHTML = panelSource();
-    // Il pallino davanti a ogni riga e' quello della serie: nel tooltip il colore della linea si
+    // Il pallino davanti a ogni riga è quello della serie: nel tooltip il colore della linea si
     // ritrova accanto al nome del paese, azzurro per l'Italia.
     // Le righe scendono dal valore più alto al più basso, come le linee sul bordo destro: così la
     // riga in cima al riquadro è la linea in cima al grafico.
@@ -530,10 +530,10 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
             type: "bar",
             data: visibleRows.map(row => ({ value: row.value, itemStyle: { color: row.geo === "IT" ? THEME.italyBlue : THEME.barGrey } })),
             barMaxWidth: 22,
-            // Il riferimento UE-27 e' un aggregato, non un paese: grigio tratteggiato come le sue
+            // Il riferimento UE-27 è un aggregato, non un paese: grigio tratteggiato come le sue
             // linee nella serie storica. Azzurro resta solo l'Italia. Passa sopra le barre (prima
             // stava sotto con z: 0 e si vedeva solo negli spazi fra una riga e l'altra), su un alone
-            // chiaro perche' il grigio su una barra scura sparirebbe, e porta scritto che cos'e', cosi'
+            // chiaro perché il grigio su una barra scura sparirebbe, e porta scritto che cos'è, così
             // il tratteggio resta leggibile anche alla ventesima riga della classifica completa.
             markLine: {
               z: 6,
@@ -560,10 +560,10 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
             }
           },
           // Le etichette dei valori stanno in una serie gemella trasparente e sovrapposta (barGap
-          // -100%), disegnata sopra la linea di riferimento: dentro una sola serie ECharts non puo'
+          // -100%), disegnata sopra la linea di riferimento: dentro una sola serie ECharts non può
           // mettere le barre sotto la linea e le etichette sopra, e quando l'Italia sta poco sotto il
-          // riferimento (istruzione, sanita', difesa) il tratteggio passava proprio sul suo numero.
-          // La serie e' silent, quindi il tooltip resta quello delle barre.
+          // riferimento (istruzione, sanità, difesa) il tratteggio passava proprio sul suo numero.
+          // La serie è silent, quindi il tooltip resta quello delle barre.
           {
             type: "bar",
             silent: true,
@@ -602,7 +602,7 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
       },
       xAxis: { type: "category", data: historyYearsList },
       yAxis: { type: "value", axisLabel: { formatter: (value: number): string => formatAxis(value) } },
-      // La linea dell'Italia e' nettamente piu' spessa e passa sopra le altre: e' il paese di cui
+      // La linea dell'Italia è nettamente più spessa e passa sopra le altre: è il paese di cui
       // parla la pagina, si deve trovare senza cercare la pastiglia nella legenda.
       series: visibleGeos.map(geo => ({
         type: "line",

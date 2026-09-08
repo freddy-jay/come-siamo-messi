@@ -1,6 +1,6 @@
 // Pagina delle pensioni: quanto spende lo Stato, chi la paga, quante persone la ricevono e
 // l'onda dei pensionamenti. La scheda in cima usa il rendiconto (BDAP), le scene usano
-// Eurostat (ESSPROS): la fonte e' scritta sotto ogni grafico, mai mescolata.
+// Eurostat (ESSPROS): la fonte è scritta sotto ogni grafico, mai mescolata.
 
 import { missionSeriesPoints, missionValue } from "./budget.ts";
 import type { AppContext } from "../context.ts";
@@ -26,9 +26,9 @@ import { type PlaygroundScene, controlSelect, metric, mountPlayground, mountUnit
 import { shareOf, unitView } from "./state.ts";
 
 // Lo snapshot di pensions.json omette la colonna dell'anno quando Eurostat non pubblica
-// quel valore (mergeYearRows in scripts/sync-pensions.ts scrive la chiave solo se c'e'):
+// quel valore (mergeYearRows in scripts/sync-pensions.ts scrive la chiave solo se c'è):
 // i tipi condivisi la dichiarano sempre presente, quindi qui la si rilegge come opzionale.
-// Non e' una guardia nuova: i filtri "!= null" che seguono c'erano gia'.
+// Non è una guardia nuova: i filtri "!= null" che seguono c'erano già.
 function publishedNumber(value: number | null | undefined): number | null {
   return value ?? null;
 }
@@ -233,8 +233,8 @@ function pensionDatasetSource(ctx: AppContext, id: string, { via = "Eurostat" }:
     : t`Fonte: ${via}, dati trasmessi dall’Italia tramite ISTAT.`;
 }
 
-// Un anno della serie della spesa: il totale e le tre componenti, gia' rivalutate. Le
-// componenti possono mancare anche quando il totale c'e'.
+// Un anno della serie della spesa: il totale e le tre componenti, già rivalutate. Le
+// componenti possono mancare anche quando il totale c'è.
 interface PensionSpendPoint {
   readonly year: number;
   readonly value: number;

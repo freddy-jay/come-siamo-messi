@@ -1,7 +1,7 @@
 // Scarica da Eurostat le serie dei confronti europei (debito, pensioni, spesa per funzione,
 // popolazione) e le riscrive in public/data/europe.json. Il JSON che arriva dalla rete entra
 // come unknown e diventa una serie solo dopo i controlli di forma: qui sotto nessun campo si
-// da' per buono, e ogni guasto si ferma con un errore tipizzato di scripts/errors.ts.
+// dà per buono, e ogni guasto si ferma con un errore tipizzato di scripts/errors.ts.
 import { mkdir, writeFile, rename } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -17,16 +17,16 @@ const API = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data
 const GEOS = [...COUNTRIES, ...AGGREGATES] as const;
 const OUTPUT = fileURLToPath(new URL("../public/data/europe.json", import.meta.url));
 
-// Le grandezze che lo snapshot pubblica: le quattro serie dirette piu' le funzioni COFOG.
-// E' l'elenco che il validatore usava scritto a mano dentro la condizione.
+// Le grandezze che lo snapshot pubblica: le quattro serie dirette più le funzioni COFOG.
+// È l'elenco che il validatore usava scritto a mano dentro la condizione.
 const METRICS = ["debt", "pensions", "populationAverage", "populationJanuary", ...FUNCTIONS] as const;
 
 // Le grandezze di cui si pretende una copertura comune a tutti i paesi: la popolazione serve
 // solo come denominatore, quindi non entra.
 const COVERAGE_METRICS = ["debt", "pensions", ...FUNCTIONS] as const;
 
-// I filtri fissati nella query: chiavi e valori sono quelli dell'API Eurostat. `unit` e'
-// dichiarata a parte perche' non e' solo un filtro, e' anche l'unita' con cui la serie
+// I filtri fissati nella query: chiavi e valori sono quelli dell'API Eurostat. `unit` è
+// dichiarata a parte perché non è solo un filtro, è anche l'unità con cui la serie
 // finisce nello snapshot.
 export type EurostatFilters = Readonly<Record<string, string>> & { readonly unit?: EuropeUnit };
 
@@ -39,7 +39,7 @@ export interface EurostatSpec {
 }
 
 // Una singola osservazione decodificata. `metric` resta una stringa: per la spesa per
-// funzione e' il codice COFOG grezzo, che puo' essere piu' fine di quelli pubblicati.
+// funzione è il codice COFOG grezzo, che può essere più fine di quelli pubblicati.
 export interface EurostatObservation {
   readonly metric: string;
   readonly geo: string;
@@ -56,7 +56,7 @@ interface EurostatAxis {
 }
 
 // Lo snapshot mentre lo si costruisce: qui le mappe si riempiono voce per voce, poi esce
-// come EuropeSnapshot, che e' di sola lettura.
+// come EuropeSnapshot, che è di sola lettura.
 interface EuropeSnapshotDraft {
   readonly source: { readonly label: string; readonly retrievedAt: string; readonly datasets: EuropeDataset[] };
   readonly geographies: Record<string, string>;
@@ -84,7 +84,7 @@ export const SOURCE_DATASETS: readonly EurostatSpec[] = [
 
 // --- porte sul JSON non fidato ------------------------------------------------------------
 // Il payload di Eurostat entra come unknown: queste sono le uniche porte per guardarci dentro,
-// cosi' ogni controllo che c'era prima resta un controllo vero e non una formalita'.
+// così ogni controllo che c'era prima resta un controllo vero e non una formalità.
 function isStringArray(value: unknown): value is readonly string[] {
   return isUnknownArray(value) && value.every(item => typeof item === "string");
 }
@@ -98,7 +98,7 @@ function isPositionRecord(value: unknown): value is Readonly<Record<string, numb
 function isDimensionSize(value: unknown): value is number {
   return typeof value === "number" && Number.isInteger(value) && value >= 1;
 }
-// Il valore di un'osservazione: manca (null) oppure e' un numero finito.
+// Il valore di un'osservazione: manca (null) oppure è un numero finito.
 function isObservationValue(value: unknown): value is number | null {
   return value === null || Number.isFinite(value);
 }
@@ -106,7 +106,7 @@ function isEuropeMetric(value: string): value is EuropeMetric {
   return METRICS.some(metric => metric === value);
 }
 
-// Quello che il codice dava gia' per scontato, detto una volta sola: se manca ci si ferma qui
+// Quello che il codice dava già per scontato, detto una volta sola: se manca ci si ferma qui
 // con il nome del campo, invece di proseguire con un undefined.
 function mustHave<T>(value: T | undefined, what: string): T {
   if (value === undefined) throw new SnapshotShapeError(OUTPUT, what);
@@ -199,7 +199,7 @@ export function decodeDataset(data: unknown, spec: EurostatSpec): readonly Euros
       [...Object.values(positions)].sort((a, b) => a - b).some((v, j) => v !== j)
     )
       throw new SnapshotShapeError(OUTPUT, `Invalid dimension ${id}`);
-    // Object.entries invece di Object.keys: cosi' la posizione arriva al comparatore senza
+    // Object.entries invece di Object.keys: così la posizione arriva al comparatore senza
     // dover rileggere l'indice, che con noUncheckedIndexedAccess sarebbe number | undefined.
     const ordered = Object.entries(positions)
       .sort((a, b) => a[1] - b[1])
@@ -250,7 +250,7 @@ export function buildSnapshot(datasets: Readonly<Record<string, unknown>>): Euro
   for (const spec of SOURCE_DATASETS) {
     const data = datasets[spec.id];
     const rows = decodeDataset(data, spec);
-    // decodeDataset si e' gia' fermato se il payload non era un oggetto: qui si rilegge solo
+    // decodeDataset si è già fermato se il payload non era un oggetto: qui si rilegge solo
     // per dirlo al compilatore.
     const dataset = mustRecord(data, `Unexpected dimensions or dataset: ${spec.code}`);
     const dimension = dataset["dimension"];
@@ -281,7 +281,7 @@ export function buildSnapshot(datasets: Readonly<Record<string, unknown>>): Euro
     });
     for (const { metric, geo, year, value, flag } of rows) {
       if (!GEOS.includes(geo) || year < 2000 || (spec.code === "gov_10a_exp" && !FUNCTIONS.some(code => code === metric))) continue;
-      // Le grandezze fuori elenco si fermavano piu' avanti, dentro validateSnapshot: si
+      // Le grandezze fuori elenco si fermavano più avanti, dentro validateSnapshot: si
       // fermano qui, con lo stesso esito.
       if (!isEuropeMetric(metric)) throw new SnapshotShapeError(OUTPUT, "Invalid snapshot observation");
       const unit = spec.filters.unit ?? "NR";

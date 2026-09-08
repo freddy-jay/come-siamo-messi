@@ -2,18 +2,18 @@
 import type { IncomeSnapshot } from "./types.ts";
 import { must, PortalError } from "./errors.ts";
 
-// Un conteggio non e' un numero solo ma un intervallo: dove la fonte non pubblica la cella
+// Un conteggio non è un numero solo ma un intervallo: dove la fonte non pubblica la cella
 // il conteggio minimo certo e quello massimo possibile non coincidono.
 export type CountBounds = readonly [number, number];
 
 // Del modello di una classe di reddito servono solo i due estremi, non l'etichetta
-// ufficiale: cosi' i test possono costruire classi finte senza inventare i nomi della fonte.
+// ufficiale: così i test possono costruire classi finte senza inventare i nomi della fonte.
 export interface IncomeBandBounds {
   readonly lower: number | null;
   readonly upper: number | null;
 }
 
-// Di un gruppo di eta' servono il totale pubblicato e i conteggi classe per classe.
+// Di un gruppo di età servono il totale pubblicato e i conteggi classe per classe.
 export interface IncomeCounts {
   readonly total: number;
   readonly counts: readonly (number | null)[];
@@ -32,7 +32,7 @@ export interface IncomeComparison {
 // Le tre chiavi di intervallo, sommabili gruppo per gruppo.
 type BoundsKey = "below" | "above" | "sameBand";
 
-// L'importo arriva da un campo di testo: se non e' un numero finito ci si ferma qui invece
+// L'importo arriva da un campo di testo: se non è un numero finito ci si ferma qui invece
 // di collocare il lettore in una classe sbagliata.
 function requireIncome(amount: unknown): number {
   if (typeof amount !== "number" || !Number.isFinite(amount)) throw new PortalError("Reddito non valido");
@@ -56,7 +56,7 @@ export function locateIncome(bands: readonly IncomeBandBounds[], amount: unknown
   const index = bands.findIndex(band => {
     if (band.lower === 0 && band.upper === 0) return income === 0;
     // La prima classe non ha un limite sotto: il confronto usa quello sopra, che nella
-    // fonte c'e' sempre (una classe senza nessuno dei due limiti non esiste).
+    // fonte c'è sempre (una classe senza nessuno dei due limiti non esiste).
     if (band.lower === null) return income < must(band.upper, "limite superiore della prima classe di reddito");
     if (band.upper === null) return income > band.lower;
     if (band.upper === 0) return income >= band.lower && income < 0;
@@ -66,8 +66,8 @@ export function locateIncome(bands: readonly IncomeBandBounds[], amount: unknown
   return index;
 }
 
-// Una cella mancante non e' uno zero. Il conteggio che potrebbe contenere e' limitato dal
-// residuo fra il totale di eta' pubblicato e la somma dei conteggi noti. Se l'insieme
+// Una cella mancante non è uno zero. Il conteggio che potrebbe contenere è limitato dal
+// residuo fra il totale di età pubblicato e la somma dei conteggi noti. Se l'insieme
 // selezionato comprende tutte le celle mancanti, quel residuo appartiene tutto all'insieme.
 export function countBounds(group: IncomeCounts, indices: readonly number[]): CountBounds {
   const selected = new Set(indices);
@@ -98,8 +98,8 @@ export function compareIncome(bands: readonly IncomeBandBounds[], group: IncomeC
     group,
     indices.filter(i => i >= index)
   );
-  // Su un estremo compreso, la stessa classe non puo' contenere valori dall'altra parte di
-  // quell'estremo. Solo la classe dello zero e' esatta da entrambi i lati.
+  // Su un estremo compreso, la stessa classe non può contenere valori dall'altra parte di
+  // quell'estremo. Solo la classe dello zero è esatta da entrambi i lati.
   const band = must(bands[index], "classe di reddito individuata");
   return {
     index,

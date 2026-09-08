@@ -26,7 +26,7 @@ import { type PlaygroundScene, controlSelect, metric, mountPlayground, mountUnit
 import { shareOf, unitView } from "./state.ts";
 
 // Le voci di ogni scomposizione, come chiavi delle righe dello snapshot: servono sia a
-// filtrare gli anni completi sia a leggere le note di qualita' Eurostat.
+// filtrare gli anni completi sia a leggere le note di qualità Eurostat.
 const DEBT_INSTRUMENT_KEYS = ["securities", "loans", "currencyDeposits"] as const;
 const DEBT_HOLDER_KEYS = ["centralBank", "otherBanks", "otherFinancial", "householdsOther", "nonFinancialCorp", "restOfWorld"] as const;
 const DEBT_MATURITY_KEYS = ["upTo1", "y1to5", "y5to10", "y10to30", "over30"] as const;
@@ -34,7 +34,7 @@ const DEBT_MATURITY_KEYS = ["upTo1", "y1to5", "y5to10", "y10to30", "over30"] as 
 type DebtHolderKey = (typeof DEBT_HOLDER_KEYS)[number];
 type DebtMaturityKey = (typeof DEBT_MATURITY_KEYS)[number];
 
-// Una barra del grafico a voci: key e' la chiave nello snapshot, sourceId il riferimento
+// Una barra del grafico a voci: key è la chiave nello snapshot, sourceId il riferimento
 // alla serie Eurostat da cui viene, short il nome corto e label la spiegazione per esteso.
 interface DebtBarItem {
   readonly key: string;
@@ -50,8 +50,8 @@ interface DebtHolderBarItem extends DebtBarItem {
   readonly key: DebtHolderKey;
 }
 
-// Una riga che puo' portare le note di qualita' Eurostat. Le righe dello stock oggi non ne
-// hanno, ma sync-debt.ts scrive il campo solo quando Eurostat lo manda: il tipo dice cosi'
+// Una riga che può portare le note di qualità Eurostat. Le righe dello stock oggi non ne
+// hanno, ma sync-debt.ts scrive il campo solo quando Eurostat lo manda: il tipo dice così
 // quello che il codice ha sempre dato per possibile.
 interface DebtFlaggedRow {
   readonly year: number;
@@ -222,7 +222,7 @@ function debtUnavailableScene(ctx: AppContext, what: string): SceneView {
   return view;
 }
 
-// Il "via" della fonte: e' sempre Eurostat oggi, ma resta un parametro perche' la stessa
+// Il "via" della fonte: è sempre Eurostat oggi, ma resta un parametro perché la stessa
 // riga serve quando la serie arriva da un altro ente.
 interface DebtSourceOptions {
   readonly via?: string;
@@ -251,8 +251,8 @@ function debtDatasetSources(ctx: AppContext, items: readonly DebtBarItem[], { vi
 }
 
 // Il valore di una riga dello stock nella misura scelta dal menu. Il tipo di ritorno dice
-// che puo' mancare: sync-debt.ts scrive la colonna solo per gli anni in cui Eurostat la
-// pubblica, e il menu potrebbe portare un nome che nella riga non c'e'.
+// che può mancare: sync-debt.ts scrive la colonna solo per gli anni in cui Eurostat la
+// pubblica, e il menu potrebbe portare un nome che nella riga non c'è.
 function debtStockValue(row: DebtStockRow, unit: string | number | null | undefined): number | undefined {
   if (unit === "gdpShare") return row.gdpShare;
   if (unit === "euro") return row.euro;
@@ -334,7 +334,7 @@ function renderDebtStockScene(ctx: AppContext): SceneView {
       ? metric(t`In % del PIL`, `${decimalFormatter.format(selectedGdp)}%`, t`stesso anno, quota del debito sul PIL`)
       : null;
   return {
-    // lead resta fuori dall'oggetto quando la frase non si puo' scrivere: il pannello usa
+    // lead resta fuori dall'oggetto quando la frase non si può scrivere: il pannello usa
     // allora l'occhiello della scena, esattamente come faceva con un lead indefinito.
     ...(lead === undefined ? {} : { lead }),
     controls:
@@ -645,8 +645,8 @@ function renderDebtMaturityScene(ctx: AppContext): SceneView {
   };
 }
 
-// Il pannello non e' piu' un oggetto costruito all'import: nasce da qui con il contesto
-// in mano e vive in ctx.playgrounds, cosi' le scene leggono lo stato che gli viene passato.
+// Il pannello non è più un oggetto costruito all'import: nasce da qui con il contesto
+// in mano e vive in ctx.playgrounds, così le scene leggono lo stato che gli viene passato.
 export function createDebtPlayground(ctx: AppContext): PlaygroundController {
   return mountPlayground<DebtSceneId>(ctx, {
     deck: {

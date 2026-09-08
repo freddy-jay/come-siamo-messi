@@ -1,8 +1,8 @@
 import type { AccountDetailId } from "./types.ts";
 
-// I colori del sito, letti dal CSS. Questo e' l'unico file JavaScript in cui puo' comparire un
+// I colori del sito, letti dal CSS. Questo è l'unico file JavaScript in cui può comparire un
 // valore di colore, e anche qui solo dentro un commento: i valori veri stanno nel blocco :root di
-// public/styles.css, che e' la sola fonte. Cosi' pagine e grafici non possono piu' scivolare
+// public/styles.css, che è la sola fonte. Così pagine e grafici non possono più scivolare
 // l'una dall'altra, e un colore si cambia in un posto solo.
 //
 // La lettura avviene una volta sola, al caricamento del modulo: le variabili non cambiano dopo
@@ -13,10 +13,10 @@ import type { AccountDetailId } from "./types.ts";
 // non parte con il nome del difetto in console che un grafico con i colori vuoti.
 //
 // A tempo di esecuzione questo file non importa nulla, di proposito: come-va.ts lo carica con un
-// import dinamico solo quando c'e' il DOM, perche' in Node lo stesso modulo serve solo per le
-// funzioni pure sui governi. L'unico import e' un import type, che sparisce dal file emesso. Per
+// import dinamico solo quando c'è il DOM, perché in Node lo stesso modulo serve solo per le
+// funzioni pure sui governi. L'unico import è un import type, che sparisce dal file emesso. Per
 // la stessa ragione l'errore qui sotto resta un Error normale invece di una sottoclasse di
-// PortalError: portarsi dietro src/site/errors.ts renderebbe theme.ts non piu' isolato.
+// PortalError: portarsi dietro src/site/errors.ts renderebbe theme.ts non più isolato.
 const root = getComputedStyle(document.documentElement);
 
 function read(name: string): string {
@@ -29,19 +29,19 @@ function read(name: string): string {
 export type CountryCode = "DE" | "FR" | "ES" | "NL";
 
 // Le quattro tinte dei paesi, nell'ordine in cui vengono distribuite: quattro posti, non un
-// elenco di lunghezza qualsiasi, perche' chi le usa conta sui quattro posti.
+// elenco di lunghezza qualsiasi, perché chi le usa conta sui quattro posti.
 export type CountryPalette = readonly [string, string, string, string];
 
-// I quattro gradini di una corsia del sankey, dal piu' scuro al piu' chiaro.
+// I quattro gradini di una corsia del sankey, dal più scuro al più chiaro.
 export type SankeyRamp = readonly [string, string, string, string];
 
 // Le corsie del sankey che hanno una scala di gradini per il drill-down. Si ricavano dall'insieme
 // chiuso condiviso AccountDetailId: se domani nasce una corsia nuova, qui si accende un errore
-// invece di restare una voce senza colore. "total" non e' un nodo del sankey; "financingGap" e'
+// invece di restare una voce senza colore. "total" non è un nodo del sankey; "financingGap" è
 // rosso bandiera e l'avanzo ha un colore ma nessun drill-down, quindi restano fuori.
 export type SankeyRampKey = Exclude<AccountDetailId, "financingGap" | "total" | "surplus">;
 
-// I nodi colorati del sankey: le quattro corsie piu' l'avanzo.
+// I nodi colorati del sankey: le quattro corsie più l'avanzo.
 export type SankeyNodeKey = Exclude<AccountDetailId, "financingGap" | "total">;
 
 // I colori del sankey del conto dello Stato.
@@ -101,15 +101,15 @@ export interface Theme {
 }
 
 // Le quattro tinte dei paesi: viola, mattone, ocra, verde smeraldo. Nessun blu e nessun azzurro,
-// cosi' l'unica linea azzurra resta l'Italia; nessun rosso, che nel sito e' il rosso della
+// così l'unica linea azzurra resta l'Italia; nessun rosso, che nel sito è il rosso della
 // bandiera e la linea del puntatore nei tooltip.
 // Verificata con il validatore della skill dataviz, sui valori che allora stavano scritti qui:
 //   node validate_palette.js "Blu Italia, le quattro tinte, il grigio degli aggregati"
 //     --mode light --pairs all --surface "il fondo carta"
 // Esito: CVD separation PASS (peggior coppia smeraldo/ocra, deltaE 9,4 in deuteranopia),
 // Normal-vision floor PASS (peggior coppia grigio/smeraldo, deltaE 16,4), Contrast vs surface
-// PASS. Il verdetto complessivo resta FAILED per il solo Chroma floor del grigio, che e' grigio
-// per scelta: gli aggregati non sono paesi. Senza il grigio la stessa palette da' ALL CHECKS PASS.
+// PASS. Il verdetto complessivo resta FAILED per il solo Chroma floor del grigio, che è grigio
+// per scelta: gli aggregati non sono paesi. Senza il grigio la stessa palette dà ALL CHECKS PASS.
 // Cinque tinte non reggono: le uniche combinazioni valide mettevano insieme due rosa e un rosso,
 // con margini appena sopra la soglia. Meglio quattro paesi per volta che colori confondibili.
 const countryPalette: CountryPalette = Object.freeze([read("--country-1"), read("--country-2"), read("--country-3"), read("--country-4")] as const);
@@ -168,7 +168,7 @@ export const THEME: Theme = Object.freeze({
   aggregateGrey: read("--aggregate-grey"),
   barGrey: read("--bar-grey"),
   countryPalette,
-  // Il colore segue il paese su tutte le pagine: la Germania e' viola su /europa come su /crescita.
+  // Il colore segue il paese su tutte le pagine: la Germania è viola su /europa come su /crescita.
   countryColors: Object.freeze({ DE: countryPalette[0], FR: countryPalette[1], ES: countryPalette[2], NL: countryPalette[3] }),
 
   // Serie di /lavoro.

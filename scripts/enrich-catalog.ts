@@ -1,7 +1,7 @@
-// Ricalcola le parti derivate del catalogo gia' pubblicato (tipo di contenuto, formati,
+// Ricalcola le parti derivate del catalogo già pubblicato (tipo di contenuto, formati,
 // famiglie, statistiche) senza ripassare dall'API BDAP: legge public/data/catalog.json, lo
-// arricchisce e lo riscrive con la stessa scrittura atomica degli script di sync, cioe' su
-// un file temporaneo poi rinominato, cosi' lo snapshot non e' mai a meta'.
+// arricchisce e lo riscrive con la stessa scrittura atomica degli script di sync, cioè su
+// un file temporaneo poi rinominato, così lo snapshot non è mai a metà.
 import { readFile, rename, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { isCatalogSnapshot } from "../src/site/types.ts";

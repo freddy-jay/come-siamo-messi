@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
+import { posix } from "node:path";
 import { must } from "../src/site/errors.ts";
 
 // Vercel pubblica solo i file elencati in site-assets.json (e .vercelignore limita gli upload
@@ -45,10 +46,19 @@ void test("i moduli JS pubblicati importano solo file pubblicati e leggono solo 
     // mano si scrive con l'apice o con il backtick. Cercando il solo backtick il controllo
     // leggeva i quindici import statici e nessuno dei quattro dinamici, cioè proprio le pagine
     // caricate a richiesta, quelle che in produzione rispondono 404 se mancano dal manifest.
-    for (const match of source.matchAll(/(?:from "|import\(\s*["'`])(?:\.\/([\w./-]+\.js)|\/([\w./-]+\.js))/g)) {
+    //
+    // Il ramo relativo prende sia ./ sia ../ perché i moduli emessi in public/app/ risalgono di
+    // una cartella per il contesto, i tipi, gli errori, il tema, la libreria dei grafici e il
+    // testo (../context.js, ../errors.js, ../theme.js, ../echarts.js, ../text.js), e app/i18n.js
+    // carica ../i18n/en.js a richiesta. Con la sola ./ nessuno di questi veniva confrontato con
+    // il manifest: erano venti import fuori controllo, cioè venti 404 possibili in produzione
+    // che in locale non si vedono. posix.normalize risolve i .. rispetto alla cartella del file
+    // che importa, così app/charts.js + ../theme.js diventa theme.js, la forma del manifest.
+    for (const match of source.matchAll(/(?:from "|import\(\s*["'`])(?:(\.\.?\/[\w./-]+\.js)|\/([\w./-]+\.js))/g)) {
       const relative = match[1];
       const absolute = match[2];
-      const dependency = absolute ?? `${directory}${must(relative, "gruppo relativo dell'import")}`;
+      const dependency = absolute ?? posix.normalize(`${directory}${must(relative, "gruppo relativo dell'import")}`);
+      assert.ok(!dependency.startsWith("../"), `${file} importa ${dependency}, che esce da public/`);
       assert.ok(files.includes(dependency), `${file} importa ${dependency}, che manca in site-assets.json`);
     }
     for (const match of source.matchAll(/["`]\/data\/([\w.-]+\.json)/g)) {

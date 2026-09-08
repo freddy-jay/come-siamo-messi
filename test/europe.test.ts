@@ -46,7 +46,7 @@ void test("pensions use average population and cannot be expressed as public spe
 
 const api = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/gov_10dd_edpt1";
 
-// Forma minima di una risposta Eurostat SDMX-JSON, cosi' com'e' costruita da fixture() e
+// Forma minima di una risposta Eurostat SDMX-JSON, così com'è costruita da fixture() e
 // mutata dal test dei rifiuti: le sei dimensioni sono quelle del dataset del debito.
 interface EurostatFixtureDimension {
   category: { index: Record<string, number> };

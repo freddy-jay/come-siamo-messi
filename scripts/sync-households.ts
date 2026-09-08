@@ -79,7 +79,7 @@ export const SOURCE_DATASETS = [
   }
 ] as const;
 
-// L'id di una serie scaricata: le nove misure pubblicate piu' la serie AROPE con la
+// L'id di una serie scaricata: le nove misure pubblicate più la serie AROPE con la
 // definizione nuova, che serve solo per la giunzione al 2021 e poi sparisce.
 export type SourceDatasetId = (typeof SOURCE_DATASETS)[number]["id"];
 
@@ -182,14 +182,14 @@ interface EurostatRawRow {
 }
 
 // Un'osservazione annuale con un valore: parseEurostatCsv restituisce solo queste. flag
-// resta scrivibile perche' spliceAtBreak marca l'anno di giunzione come rottura di serie.
+// resta scrivibile perché spliceAtBreak marca l'anno di giunzione come rottura di serie.
 export interface EurostatRow {
   year: number;
   value: number;
   flag: string | null;
 }
 
-// Le serie lette, una per misura. La mappa e' parziale: le serie partono da anni diversi,
+// Le serie lette, una per misura. La mappa è parziale: le serie partono da anni diversi,
 // i test ne passano solo alcune e la serie AROPE con la definizione nuova sparisce dopo la
 // giunzione.
 export type SeriesByMeasure = Readonly<Partial<Record<HouseholdMeasureId, readonly EurostatRow[]>>>;
@@ -216,7 +216,7 @@ function eurostatUrl({ code, key }: EurostatQuery): string {
 
 export function parseEurostatCsv(text: string): EurostatRow[] {
   const lines = text.trim().split(/\r?\n/).filter(Boolean);
-  // La prima riga e' l'intestazione: senza di lei, o senza righe di dati, non c'e' nulla
+  // La prima riga è l'intestazione: senza di lei, o senza righe di dati, non c'è nulla
   // da leggere.
   const [headerLine, ...dataLines] = lines;
   if (headerLine === undefined || dataLines.length === 0) return [];
@@ -311,7 +311,7 @@ async function fetchEurostatCsv(url: string, attempt = 1): Promise<string> {
   }
 }
 
-// Le serie appena scaricate: qui la mappa e' scrivibile perche' la serie AROPE viene
+// Le serie appena scaricate: qui la mappa è scrivibile perché la serie AROPE viene
 // sostituita con quella giuntata e la definizione nuova poi tolta.
 type MutableSeriesByMeasure = Partial<Record<SourceDatasetId, EurostatRow[]>>;
 

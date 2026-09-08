@@ -38,7 +38,7 @@ import { controlSelect, explorerSelection, flowMarkup, metric, mountPlayground, 
 import { balanceChangeNote, balanceDirectionNote, isBalanceMeasure, shareOf } from "./state.ts";
 
 // I colori dei grafici stanno nel blocco :root di styles.css e li legge theme.js: qui dentro non
-// si scrive nessun esadecimale, cosi' pagina e grafico non possono piu' scivolare l'uno dall'altro.
+// si scrive nessun esadecimale, così pagina e grafico non possono più scivolare l'uno dall'altro.
 import { THEME, type SankeyRamp } from "../theme.ts";
 
 // Sotto questa soglia il sankey passa a una geometria compatta che sta tutta nello schermo,
@@ -52,7 +52,7 @@ const compactSankeyQuery = window.matchMedia("(max-width: 760px)");
 // Da che parte del diagramma sta una voce: a sinistra le entrate, a destra le spese.
 type SankeySide = "source" | "destination";
 
-// Il minimo che serve per riconoscere una voce del diagramma: e' quello che viaggia dentro
+// Il minimo che serve per riconoscere una voce del diagramma: è quello che viaggia dentro
 // _meta sui nodi e sui flussi, e che il click e il tooltip rileggono.
 interface SankeyMeta {
   readonly id: AccountDetailId;
@@ -63,7 +63,7 @@ interface SankeyMeta {
   readonly leafCode?: string | undefined;
 }
 
-// Una voce disegnata: la sua tinta, e (quando il drill-down e' aperto) il livello a cui sta.
+// Una voce disegnata: la sua tinta, e (quando il drill-down è aperto) il livello a cui sta.
 interface SankeyItem extends SankeyMeta {
   readonly color: string;
   readonly expanded?: boolean | undefined;
@@ -93,8 +93,8 @@ interface BreakdownRowBase {
   readonly uncovered?: boolean | undefined;
 }
 
-// La riga che accorpa le voci minori: e' una somma costruita dal portale, quindi porta con
-// se' quante righe ha accorpato e chi la disegna la marca come tale.
+// La riga che accorpa le voci minori: è una somma costruita dal portale, quindi porta con
+// sé quante righe ha accorpato e chi la disegna la marca come tale.
 interface AggregateBreakdownRow extends BreakdownRowBase {
   readonly aggregate: true;
   readonly aggregateCount: number;
@@ -115,7 +115,7 @@ interface AmountDetailConfig {
   readonly description: string;
 }
 
-// La voce del diagramma quando si e' sceso di un livello: il valore si legge riga per riga,
+// La voce del diagramma quando si è sceso di un livello: il valore si legge riga per riga,
 // non dagli importi complessivi dell'anno.
 interface RowDetailConfig {
   readonly label: string;
@@ -140,7 +140,7 @@ interface DriverConfig {
   readonly parts: (row: StateAccountRow) => readonly DriverPart[];
 }
 
-// Quanto una voce e' cambiata da un anno all'altro.
+// Quanto una voce è cambiata da un anno all'altro.
 interface DriverChange {
   readonly key: string;
   readonly label: string;
@@ -150,7 +150,7 @@ interface DriverChange {
 }
 
 // Una delle tre tessere sopra il diagramma. balance segna quella del saldo, che non porta
-// percentuale perche' la sua base cambia segno.
+// percentuale perché la sua base cambia segno.
 interface AccountKpi {
   readonly label: string;
   readonly value: number;
@@ -159,7 +159,7 @@ interface AccountKpi {
   readonly balance?: boolean | undefined;
 }
 
-// Una voce delle bolle: la variazione piu' il punteggio con cui il portale la mette in fila.
+// Una voce delle bolle: la variazione più il punteggio con cui il portale la mette in fila.
 interface AnomalyRow extends DriverChange {
   readonly officialLabel: string;
   readonly score: number;
@@ -180,7 +180,7 @@ function isFiniteNumber(value: number | null): value is number {
 
 // Solo quattro delle sette voci del diagramma hanno un ripartito nel rendiconto: il totale,
 // l'avanzo e la parte da finanziare sono somme, non categorie, e chiederne il dettaglio non
-// dava niente. Qui la risposta e' null invece di un accesso che non trova la chiave.
+// dava niente. Qui la risposta è null invece di un accesso che non trova la chiave.
 function breakdownKey(id: AccountDetailId): BreakdownKey | null {
   switch (id) {
     case "taxRevenue":
@@ -285,7 +285,7 @@ export function renderHeroIntro(ctx: AppContext): void {
 }
 
 // Un gruppo del libro mastro: il titolo, il totale, le righe e la riga di chiusura (la parte
-// da finanziare o l'avanzo), che sta in fondo e non e' una voce come le altre.
+// da finanziare o l'avanzo), che sta in fondo e non è una voce come le altre.
 interface LedgerGroup {
   readonly label: string;
   readonly value: number;
@@ -542,7 +542,7 @@ export function renderSankey(ctx: AppContext): void {
       type: "text",
       top: 2,
       ...(align === "left" ? { left: 4 } : align === "right" ? { right: 4 } : { left: "center" }),
-      // Il grigio piu' chiaro di prima, a 8-10px, dava 3,3:1 sul fondo carta: sono i testi che
+      // Il grigio più chiaro di prima, a 8-10px, dava 3,3:1 sul fondo carta: sono i testi che
       // spiegano la grammatica del disegno, quindi passano al grigio verde dei testi secondari.
       style: { text, fill: THEME.muted, fontSize: compact ? 10 : 11, fontWeight: 800 },
       silent: true
@@ -593,6 +593,9 @@ export function renderSankey(ctx: AppContext): void {
     // Il diagramma è governabile anche da tastiera: senza questo blocco l'unico modo di
     // aprire una voce era il click del mouse, e tutto il secondo livello della home restava
     // fuori portata per chi naviga con Tab e frecce.
+    // Se il nodo è già nel registro del contesto, gli ascoltatori sono già stati messi:
+    // il segnale sta lì insieme allo stato che protegge, non come attributo sul nodo.
+    const sankeyBound = ctx.sankeyKeyboard.has(container);
     ctx.sankeyKeyboard.set(container, {
       nodes: nodes.map((node, dataIndex) => ({ meta: node._meta, dataIndex })),
       focus: ctx.sankeyKeyboard.get(container)?.focus ?? 0
@@ -610,8 +613,7 @@ export function renderSankey(ctx: AppContext): void {
         t`${tidyLabel(entry.meta.fullLabel ?? entry.meta.label)}: ${formatBillions(entry.meta.value)}. Frecce per scorrere le voci, Invio per aprire il dettaglio.`
       );
     };
-    if (!container.dataset["sankeyBound"]) {
-      container.dataset["sankeyBound"] = "1";
+    if (!sankeyBound) {
       container.tabIndex = 0;
       chart.on("click", params => {
         const meta = params.data?._meta;

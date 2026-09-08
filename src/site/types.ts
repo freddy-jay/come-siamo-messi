@@ -3,7 +3,7 @@
 // scene, misure del conto).
 //
 // Questo file è l'unica dichiarazione del formato di ogni snapshot: lo script di sync che
-// lo scrive importa da qui i tipi che finiscono nel JSON, invece di ridichiararli. Cosi'
+// lo scrive importa da qui i tipi che finiscono nel JSON, invece di ridichiararli. Così
 // chi produce e chi legge non possono raccontare due cose diverse, e un campo che lo
 // script sa emettere nullo è nullo anche qui. Dove un valore può mancare, il null è
 // un'informazione da mostrare ("non pubblicato"), non uno zero da sommare.
@@ -24,7 +24,7 @@ export interface Bilingual {
 // ---------------------------------------------------------------------------
 
 // La funzione di traduzione: si usa come template (t`Testo ${valore}`) e in italiano
-// restituisce il testo cosi' com'e'.
+// restituisce il testo così com'è.
 export type Translate = (strings: TemplateStringsArray, ...values: readonly unknown[]) => string;
 
 // "Come pubblicato" contro "Rivalutato a oggi".
@@ -37,7 +37,7 @@ export type UnitMode = "absolute" | "share";
 // Le schede che oggi hanno l'interruttore euro/quota.
 export type UnitKey = "pension" | "interest";
 
-// Il denominatore dichiarato delle quote: sta in SHARE_BASES ed e' nominato sul pulsante.
+// Il denominatore dichiarato delle quote: sta in SHARE_BASES ed è nominato sul pulsante.
 export type ShareBaseId = "finalSpending";
 
 // Le grandezze del conto dello Stato: gli id di measures in state-account.json, gli
@@ -236,7 +236,7 @@ export interface AccountAmounts {
   readonly assetSaleRevenue: number;
 }
 
-// inferred segnala una voce ricostruita dal portale, non pubblicata cosi' da BDAP.
+// inferred segnala una voce ricostruita dal portale, non pubblicata così da BDAP.
 export interface AccountDetailItem {
   readonly code: string;
   readonly label: string;
@@ -252,7 +252,7 @@ export interface AccountDetails {
 }
 
 // Il secondo livello: per ogni codice del primo livello le sue voci. I codici presenti
-// cambiano da un anno all'altro, quindi la mappa e' aperta.
+// cambiano da un anno all'altro, quindi la mappa è aperta.
 export interface AccountDeepDetails {
   readonly taxRevenue: Readonly<Record<string, readonly AccountDetailItem[]>>;
   readonly otherRevenue: Readonly<Record<string, readonly AccountDetailItem[]>>;
@@ -329,7 +329,7 @@ export interface CatalogResource {
   readonly url: string;
 }
 
-// cadence e' un'inferenza del portale: BDAP dichiara "Sconosciuta" su ogni record.
+// cadence è un'inferenza del portale: BDAP dichiara "Sconosciuta" su ogni record.
 export interface CatalogTemporal {
   readonly years: readonly number[];
   readonly cadence: string;
@@ -520,7 +520,7 @@ export interface WorksSector {
   readonly funding: number;
 }
 
-// expectedEnd e actualEnd sono stringhe vuote quando la data non e' pubblicata.
+// expectedEnd e actualEnd sono stringhe vuote quando la data non è pubblicata.
 export interface WorksProject {
   readonly key: string;
   readonly cup: string;
@@ -671,7 +671,7 @@ export interface EuropeanFundsBlock {
   readonly years: readonly EuropeanFundsYear[];
 }
 
-// end e' null solo per il governo in carica.
+// end è null solo per il governo in carica.
 export interface Government {
   readonly id: string;
   readonly name: string;
@@ -721,8 +721,8 @@ export interface EurostatDatasetRef {
   readonly apiUrl: string;
 }
 
-// Le note di qualita' Eurostat (p provvisorio, e stimato, b rottura di serie) per le
-// voci dell'anno: la mappa e' aperta perche' non tutte le voci ne hanno una.
+// Le note di qualità Eurostat (p provvisorio, e stimato, b rottura di serie) per le
+// voci dell'anno: la mappa è aperta perché non tutte le voci ne hanno una.
 export type EurostatFlags = Readonly<Record<string, string>>;
 
 export interface DebtSource {
@@ -957,7 +957,7 @@ export interface WealthPerHousehold {
   readonly deposits: number | null;
 }
 
-// Il controllo dell'identita' attivita−passivita=ricchezza netta in sync-wealth.ts salta
+// Il controllo dell'identità attivita−passivita=ricchezza netta in sync-wealth.ts salta
 // gli anni con una voce nulla: la riga resta nello snapshot, è solo la verifica che non
 // si può fare. Il tipo lo dice, invece di lasciarlo scoprire alla pagina.
 export interface WealthSeriesRow {
@@ -1002,7 +1002,7 @@ export interface WealthThresholdsRow {
 
 // netWealth c'è sempre: sync-wealth.ts tiene solo gli anni del gruppo che ce l'hanno.
 // totalAssets e totalLiabilities sono somme, e una somma senza addendi vale zero, quindi
-// non sono mai nulle. Le altre voci si', per lo stesso motivo di WealthSeriesRow.
+// non sono mai nulle. Le altre voci sì, per lo stesso motivo di WealthSeriesRow.
 export interface WealthGroupPerHousehold {
   readonly netWealth: number;
   readonly totalAssets: number;
@@ -1071,7 +1071,7 @@ export interface IncomeBand {
   readonly upper: number | null;
 }
 
-// counts porta null dove la fonte non pubblica il conteggio, che non e' uno zero.
+// counts porta null dove la fonte non pubblica il conteggio, che non è uno zero.
 export interface IncomeGroup {
   readonly key: string;
   readonly total: number;
@@ -1162,7 +1162,7 @@ export function isComeVaSnapshot(value: unknown): value is ComeVaSnapshot {
 // ---------------------------------------------------------------------------
 
 // Le grandezze pubblicate nello snapshot: debito, pensioni, popolazione e le funzioni
-// di spesa COFOG (TOTAL e GF01–GF10). L'elenco e' quello del validatore di sync-europe.
+// di spesa COFOG (TOTAL e GF01–GF10). L'elenco è quello del validatore di sync-europe.
 export type EuropeMetric =
   | "debt"
   | "pensions"
@@ -1197,8 +1197,8 @@ export interface EuropeSource {
   readonly datasets: readonly EuropeDataset[];
 }
 
-// Una singola osservazione: il valore e la nota di qualita' Eurostat, stringa vuota
-// quando non c'e' nessuna nota.
+// Una singola osservazione: il valore e la nota di qualità Eurostat, stringa vuota
+// quando non c'è nessuna nota.
 export interface EuropeObservation {
   readonly value: number | null;
   readonly flag: string;
@@ -1210,7 +1210,7 @@ export type EuropeYearSeries = Readonly<Record<string, EuropeObservation>>;
 // Codice del paese o dell'aggregato verso la sua serie annuale.
 export type EuropeGeoSeries = Readonly<Record<string, EuropeYearSeries>>;
 
-// Non tutte le grandezze hanno tutte le unita': le pensioni non hanno PC_TOT.
+// Non tutte le grandezze hanno tutte le unità: le pensioni non hanno PC_TOT.
 export type EuropeUnitSeries = Readonly<Partial<Record<EuropeUnit, EuropeGeoSeries>>>;
 
 export interface EuropeSnapshot {
@@ -1229,7 +1229,7 @@ export function isEuropeSnapshot(value: unknown): value is EuropeSnapshot {
 // public/data/state-spending-regions.json — spesa statale regionalizzata (BDAP)
 // ---------------------------------------------------------------------------
 
-// observedAt e' nullo quando la tavola non dichiara la data di osservazione.
+// observedAt è nullo quando la tavola non dichiara la data di osservazione.
 export interface StateSpendingDataset {
   readonly year: number;
   readonly id: string;
@@ -1295,7 +1295,7 @@ export interface TerritorialDataset {
   readonly rows: number;
 }
 
-// La licenza dei CPT e' pubblicata come oggetto (nome, testo, note legali), non come stringa
+// La licenza dei CPT è pubblicata come oggetto (nome, testo, note legali), non come stringa
 // come nel catalogo: regioni.ts la legge per nome e per termsUrl.
 export interface TerritorialLicense {
   readonly name: string;
@@ -1317,7 +1317,7 @@ export interface TerritorialSource {
 
 export type TerritorialLevel = "central" | "regional" | "local";
 
-// Un valore per ogni anno di years, nello stesso ordine; total e' la somma dei tre livelli.
+// Un valore per ogni anno di years, nello stesso ordine; total è la somma dei tre livelli.
 export interface TerritorialSeries {
   readonly central: readonly number[];
   readonly regional: readonly number[];
@@ -1369,8 +1369,8 @@ export interface CatalogFilters {
   cadence: string;
 }
 
-// Lo stato condiviso da tutte le pagine. I campi sono scrivibili: e' il punto in cui il
-// sito tiene che cosa e' stato caricato e che cosa sta guardando chi legge.
+// Lo stato condiviso da tutte le pagine. I campi sono scrivibili: è il punto in cui il
+// sito tiene che cosa è stato caricato e che cosa sta guardando chi legge.
 export interface AppState {
   catalog: CatalogSnapshot | null;
   atlas: AtlasSnapshot | null;
@@ -1412,7 +1412,7 @@ export interface AppState {
   filters: CatalogFilters;
 }
 
-// I nodi della pagina cercati una volta sola dopo che l'intestazione e' stata disegnata.
+// I nodi della pagina cercati una volta sola dopo che l'intestazione è stata disegnata.
 // Ogni pagina ne ha solo una parte: gli altri sono null, e chi li usa lo sa dal tipo.
 export interface PageElements {
   readonly navToggle: HTMLButtonElement | null;

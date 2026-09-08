@@ -1,6 +1,6 @@
 // La nozione di "quota" condivisa da tutte le pagine: su quale totale si calcola
 // (SHARE_BASES), quando una quota non ha senso (i saldi, che cambiano segno) e come si
-// legge l'interruttore euro/quota di una scheda. Lo stato vero e proprio non vive piu'
+// legge l'interruttore euro/quota di una scheda. Lo stato vero e proprio non vive più
 // qui: sta in AppContext (src/site/context.ts) e arriva come primo parametro.
 
 import type { AppContext } from "../context.ts";

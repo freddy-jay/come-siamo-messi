@@ -1,5 +1,5 @@
 // La pubblicazione copia in dist/ soltanto i file elencati in site-assets.json: quello che
-// non e' nell'elenco non finisce online. L'elenco e' un file di testo, quindi ogni percorso
+// non è nell'elenco non finisce online. L'elenco è un file di testo, quindi ogni percorso
 // viene ricontrollato qui (relativo, con estensione, dentro public/ anche seguendo i
 // collegamenti) prima di essere copiato.
 import { lstat, mkdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
@@ -9,7 +9,7 @@ import { ScriptError, SnapshotShapeError } from "./errors.ts";
 
 const projectRoot = fileURLToPath(new URL("../", import.meta.url));
 
-// Quanto e' costata la pubblicazione: i file copiati, i byte letti da public/ e quelli
+// Quanto è costata la pubblicazione: i file copiati, i byte letti da public/ e quelli
 // scritti in dist/ (il JSON viene riscritto compatto, quindi i secondi sono di meno).
 export interface BuildSiteResult {
   readonly files: number;
@@ -17,8 +17,8 @@ export interface BuildSiteResult {
   readonly deployedBytes: number;
 }
 
-// Un percorso dell'elenco e' relativo, ha un'estensione ed e' fatto di segmenti pieni e non
-// nascosti: cosi' ne' ".." ne' ".git" possono entrare.
+// Un percorso dell'elenco è relativo, ha un'estensione ed è fatto di segmenti pieni e non
+// nascosti: così né ".." né ".git" possono entrare.
 function isAssetPath(value: unknown): value is string {
   return (
     typeof value === "string" &&
@@ -28,7 +28,7 @@ function isAssetPath(value: unknown): value is string {
   );
 }
 
-// site-assets.json e' valido solo se e' un elenco di percorsi, tutti buoni.
+// site-assets.json è valido solo se è un elenco di percorsi, tutti buoni.
 function isAssetManifest(value: unknown): value is readonly string[] {
   return Array.isArray(value) && value.every(isAssetPath);
 }
@@ -48,7 +48,7 @@ export async function buildSite(root: string = projectRoot): Promise<BuildSiteRe
   }
   const source = resolve(rootPath, "public");
   const output = resolve(rootPath, "dist");
-  // Si puo' cancellare solo la cartella generata dentro il progetto, e mai seguendo un
+  // Si può cancellare solo la cartella generata dentro il progetto, e mai seguendo un
   // collegamento: dist/ deve stare nella radice, non altrove.
   if (dirname(output) !== rootPath) throw new ScriptError("Invalid output directory");
   const previous = await lstat(output).catch((error: unknown) => {

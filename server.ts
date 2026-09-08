@@ -21,7 +21,7 @@ const contentTypes = {
   ".xml": "application/xml; charset=utf-8"
 } as const;
 
-// L'estensione arriva dalla richiesta, quindi non e' una chiave nota al compilatore: la
+// L'estensione arriva dalla richiesta, quindi non è una chiave nota al compilatore: la
 // tabella viene letta come dizionario di sole stringhe, con lo stesso ripiego di prima.
 function contentTypeFor(extension: string): string {
   const table: Readonly<Record<string, string>> = contentTypes;

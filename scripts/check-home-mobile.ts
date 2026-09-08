@@ -1,14 +1,14 @@
 // Optional browser check; use the same Playwright runtime as check-europe-browser.ts.
 import assert from "node:assert/strict";
 import { ScriptError } from "./errors.ts";
-// La forma della libreria e' quella condivisa da src/site/echarts.ts, come nelle pagine.
-// L'import e' di solo tipo: sparisce alla compilazione, quindi la funzione qui sotto resta
+// La forma della libreria è quella condivisa da src/site/echarts.ts, come nelle pagine.
+// L'import è di solo tipo: sparisce alla compilazione, quindi la funzione qui sotto resta
 // serializzabile e in Node non viene caricato nulla.
 import type { EChartsLike } from "../src/site/echarts.ts";
 
 // Eseguita dentro la pagina via evaluate: nessun riferimento esterno oltre a window/Error,
-// cosi' Playwright puo' serializzare la funzione ed eseguirla nel browser cosi' com'e'. Per
-// questo il controllo di forma e' ripetuto qui dentro invece di arrivare da echarts.ts: un
+// così Playwright può serializzare la funzione ed eseguirla nel browser così com'è. Per
+// questo il controllo di forma è ripetuto qui dentro invece di arrivare da echarts.ts: un
 // riferimento a una funzione importata, nella pagina, non esisterebbe.
 function readFirstSeriesValue(node: Element): unknown {
   function isEchartsLibrary(value: unknown): value is EChartsLike {

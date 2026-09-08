@@ -92,10 +92,6 @@ export const MISSION_LABELS = {
   "034": t`Interessi sul debito pubblico`
 } as const;
 
-// I codici missione che il portale sa riscrivere: derivati dalla tabella qui sopra, così
-// aggiungere una riga aggiunge anche il codice all'insieme chiuso.
-export type MissionCode = keyof typeof MISSION_LABELS;
-
 // I codici arrivano dai dati, quindi sono stringhe qualsiasi: hasCode dice se una di
 // quelle stringhe è davvero una chiave della tabella, senza asserzioni di tipo.
 function hasCode<K extends string>(table: Record<K, string>, code: string): code is K {
@@ -226,16 +222,12 @@ const BUDGET_CATEGORY_LABELS = {
   "61": t`Rimborso di prestiti in scadenza`
 } as const;
 
-export type BudgetCategoryCode = keyof typeof BUDGET_CATEGORY_LABELS;
-
 const REVENUE_CATEGORY_LABELS = {
   "1": t`Imposte e tasse`,
   "2": t`Entrate non tributarie`,
   "3": t`Vendita di beni pubblici e crediti riscossi`,
   "4": t`Nuovi prestiti accesi dallo Stato`
 } as const;
-
-export type RevenueCategoryCode = keyof typeof REVENUE_CATEGORY_LABELS;
 
 // La riga di menu di una categoria del rendiconto: bastano codice e nome ufficiale, che
 // hanno la stessa forma per la spesa e per le entrate.
@@ -330,8 +322,6 @@ export const SPENDING_MACRO_LABELS = {
   "capitalSpending:4": t`Altre spese in conto capitale`,
   "capitalSpending:10": t`Oneri comuni in conto capitale`
 } as const;
-
-export type SpendingMacroKey = keyof typeof SPENDING_MACRO_LABELS;
 
 // Il nome in italiano corrente di un macroaggregato ("gruppo:codice"), oppure niente:
 // chi chiama tiene il nome ufficiale del rendiconto come ripiego.

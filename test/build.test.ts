@@ -6,9 +6,9 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildSite } from "../scripts/build-site.ts";
 
-// site-assets.json e' un elenco di percorsi: qui si controlla solo la forma, cosi'
+// site-assets.json è un elenco di percorsi: qui si controlla solo la forma, così
 // come faceva implicitamente il codice non tipizzato (un elemento non stringa avrebbe
-// comunque fatto fallire una readFile piu' sotto).
+// comunque fatto fallire una readFile più sotto).
 function isStringArray(value: unknown): value is readonly string[] {
   return Array.isArray(value) && value.every(item => typeof item === "string");
 }

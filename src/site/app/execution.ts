@@ -1,4 +1,4 @@
-// Pagina "Previsto e speso": quanto era autorizzato, quanto e' stato impegnato e quanto
+// Pagina "Previsto e speso": quanto era autorizzato, quanto è stato impegnato e quanto
 // pagato davvero, per spese finali ed entrate finali dell'ultimo anno pubblicato.
 
 import { revenueCollectionTotals, spendingExecutionTotals } from "./budget.ts";

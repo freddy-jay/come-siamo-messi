@@ -26,7 +26,7 @@ const GREEN = THEME.green,
 
 // Gli insiemi chiusi della pagina: la domanda aperta, la vista della domanda 2, la misura
 // della domanda 3 e i nomi dei menu. Sono scritti una volta sola e i menu li ripescano,
-// cosi' un valore fuori elenco non puo' entrare nello stato.
+// così un valore fuori elenco non può entrare nello stato.
 const QUESTION_IDS = ["residuo", "tempo", "stato"] as const;
 type QuestionId = (typeof QUESTION_IDS)[number];
 
@@ -39,7 +39,7 @@ type StateMeasure = (typeof STATE_MEASURES)[number];
 const CONTROL_IDS = ["year", "region", "show", "measure", "stateYear"] as const;
 type ControlId = (typeof CONTROL_IDS)[number];
 
-// Il valore arriva sempre da un <option> o da un data-question scritti qui sotto: se non e'
+// Il valore arriva sempre da un <option> o da un data-question scritti qui sotto: se non è
 // nell'insieme chiuso, il markup e lo stato si sono disallineati e ci si ferma subito.
 function toQuestionId(value: string | undefined): QuestionId {
   return must(
@@ -146,7 +146,7 @@ export function niceMax(value: number): number | undefined {
 // ---------------------------------------------------------------------------
 
 // Gli snapshot della pagina: i Conti Pubblici Territoriali sono obbligatori, gli altri due
-// arrivano solo se la richiesta e' andata a buon fine e valgono null quando mancano.
+// arrivano solo se la richiesta è andata a buon fine e valgono null quando mancano.
 export interface RegionsData {
   readonly accounts: TerritorialAccountsSnapshot;
   readonly stateSpending?: StateSpendingRegionsSnapshot | null;

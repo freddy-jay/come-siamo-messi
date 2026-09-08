@@ -65,8 +65,8 @@ const UNIT_KEYS = ["pension", "interest"] as const satisfies readonly UnitKey[];
 const UNIT_MODES = ["absolute", "share"] as const satisfies readonly UnitMode[];
 
 // Una stringa presa dal DOM ristretta all'insieme che il markup promette. Se il valore non
-// e' fra quelli previsti ci si ferma qui dicendo quale controllo lo ha prodotto: vuol dire
-// che il markup e il codice non parlano piu' della stessa cosa.
+// è fra quelli previsti ci si ferma qui dicendo quale controllo lo ha prodotto: vuol dire
+// che il markup e il codice non parlano più della stessa cosa.
 function mustBeOneOf<T extends string>(value: string | undefined, allowed: readonly T[], what: string): T {
   const match = allowed.find(item => item === value);
   if (match === undefined) throw new PortalError(`Valore inatteso per ${what}: ${String(value)}`);
@@ -80,11 +80,11 @@ renderRelatedQuestions();
 // Il contesto dell'applicazione nasce qui, una volta sola, dopo l'intestazione: il pulsante
 // del menu e la navigazione principale li scrive renderSiteHeader(), e prima non esistono.
 // Stato condiviso, nodi della pagina, interruttori euro/quota e pannelli interattivi
-// viaggiano da qui in giu' come parametro, invece di stare in cima a un modulo.
+// viaggiano da qui in giù come parametro, invece di stare in cima a un modulo.
 const ctx = createAppContext(document);
 // I pannelli interattivi vivono nel contesto: nascono qui, con il contesto in mano, e le
 // pagine li ritrovano con playground(ctx, ...). Nascono tutti e cinque al caricamento, come
-// prima, perche' bindEvents() li lega tutti su ogni pagina.
+// prima, perché bindEvents() li lega tutti su ogni pagina.
 ctx.playgrounds.set("analysis", createAnalysisPlayground(ctx));
 ctx.playgrounds.set("pensions", createPensionsPlayground(ctx));
 ctx.playgrounds.set("debt", createDebtPlayground(ctx));
@@ -94,7 +94,7 @@ ctx.playgrounds.set("homeAnomalies", createHomeAnomaliesPlayground(ctx));
 function bindEvents(context: AppContext): void {
   const { elements, state } = context;
   // La soglia compatta del diagramma di flusso: era un ascolto registrato all'import di
-  // home.ts, cioe' un effetto del modulo. Ora nasce qui, con il contesto in mano.
+  // home.ts, cioè un effetto del modulo. Ora nasce qui, con il contesto in mano.
   bindHomeMedia(context);
   const groupToggles = (): HTMLElement[] => [...document.querySelectorAll(".nav-group-toggle")].map(node => mustBe(node, HTMLElement, ".nav-group-toggle"));
   const setGroup = (button: HTMLElement, open: boolean): void => {
@@ -388,8 +388,8 @@ function bindEvents(context: AppContext): void {
 }
 
 // Il confine dei dati: nessuno snapshot entra nel sito senza la sua guardia. La guardia
-// controlla le chiavi di primo livello (la validazione profonda l'ha gia' fatta lo script
-// di sync) e chi chiama riceve un valore gia' del tipo giusto, senza asserzioni.
+// controlla le chiavi di primo livello (la validazione profonda l'ha già fatta lo script
+// di sync) e chi chiama riceve un valore già del tipo giusto, senza asserzioni.
 export async function fetchJson<T>(path: string, guard: SnapshotGuard<T>): Promise<T> {
   const response = await fetch(path, { cache: "no-store" });
   if (!response.ok) throw new SnapshotError(path, `HTTP ${response.status} da ${path}`);

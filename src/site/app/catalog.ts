@@ -82,7 +82,7 @@ function filteredItems(ctx: AppContext): FilteredItems {
   return { mode: "datasets", items: catalog.datasets.filter(item => matchesFilters(filters, tokens, item, [item.temporal.cadence])) };
 }
 
-// La descrizione della famiglia è quella di un solo membro del gruppo (sync-catalog.mjs
+// La descrizione della famiglia è quella di un solo membro del gruppo (sync-catalog.ts
 // prende members[0], che non è né il più recente né una sintesi), quindi può nominare una
 // sola regione o un solo anno mentre accanto sta il conteggio di tutto il gruppo: "260
 // pubblicazioni" sopra un testo che parla solo della Puglia. Sulla scheda togliamo la coda
@@ -207,7 +207,7 @@ function resourceList(resources: readonly CatalogResource[]): string {
 
 // L'id arriva da un attributo data-* della pagina, che il tipo del DOM dichiara assente
 // finché non lo si legge: come prima, un id che non trova niente nel catalogo non apre
-// nulla e non e' un errore.
+// nulla e non è un errore.
 export function openDataset(ctx: AppContext, id: string | undefined): void {
   const { elements } = ctx;
   const dataset = must(ctx.state.catalog, "catalog.json").datasets.find(item => item.id === id);

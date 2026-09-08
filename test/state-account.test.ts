@@ -51,8 +51,8 @@ void test("lo snapshot del conto usa solo serie ufficiali e riconcilia i totali"
   }
 
   for (const { actual, budget, details, year } of account.series) {
-    // budget e' nullo negli anni senza riga di Legge di Bilancio: filter(Boolean) non
-    // restringe il tipo, un predicato si'.
+    // budget è nullo negli anni senza riga di Legge di Bilancio: filter(Boolean) non
+    // restringe il tipo, un predicato sì.
     for (const values of [actual, budget].filter((row): row is AccountAmounts => row !== null)) {
       assert.ok(closeEnough(values.netBalance, values.finalRevenue - values.finalSpending));
       assert.ok(closeEnough(values.finalSpending, values.currentSpending + values.capitalSpending));
@@ -229,7 +229,7 @@ void test("la serie IRPEF resta semanticamente continua oltre il cambio di class
   assert.equal(irpef(2022)?.label, "Imposta sul reddito delle persone fisiche");
   assert.equal(irpef(2023)?.label, "Imposta sul reddito delle persone fisiche");
   // ?? 0 solo per il tipo: se irpef(anno) manca, il confronto resta falso come nell'originale
-  // (undefined > N e' gia' falso in JS), senza far lanciare l'assert prima del previsto.
+  // (undefined > N è già falso in JS), senza far lanciare l'assert prima del previsto.
   assert.ok((irpef(2022)?.value ?? 0) > 100_000_000_000);
   assert.ok((irpef(2023)?.value ?? 0) > 100_000_000_000);
 });

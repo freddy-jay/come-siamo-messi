@@ -12,7 +12,7 @@ export class ScriptError extends Error {
   }
 }
 
-// Un indirizzo fuori dagli host ufficiali. url e' l'indirizzo rifiutato, cosi' il messaggio
+// Un indirizzo fuori dagli host ufficiali. url è l'indirizzo rifiutato, così il messaggio
 // dice quale risorsa il portale non ha voluto scaricare.
 export class OfficialHostError extends ScriptError {
   readonly url: string;
@@ -24,7 +24,7 @@ export class OfficialHostError extends ScriptError {
   }
 }
 
-// Uno snapshot o un file di configurazione con una forma inattesa. path e' il percorso del
+// Uno snapshot o un file di configurazione con una forma inattesa. path è il percorso del
 // file da guardare.
 export class SnapshotShapeError extends ScriptError {
   readonly path: string;

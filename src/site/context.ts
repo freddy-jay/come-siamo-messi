@@ -1,6 +1,6 @@
 // Il contesto dell'applicazione: lo stato condiviso, i nodi della pagina, il registro
 // degli interruttori euro/quota e i pannelli interattivi. Nasce una volta sola in app.ts
-// e viaggia esplicitamente da una funzione all'altra, cosi' nessun modulo tiene stato
+// e viaggia esplicitamente da una funzione all'altra, così nessun modulo tiene stato
 // mutabile in cima al file e chi legge una funzione vede da dove arriva quello che tocca.
 
 import { must, mustBe } from "./errors.ts";
@@ -9,7 +9,7 @@ import type { AppState, PageElements, PlaygroundController, PlaygroundId, UnitKe
 import type { CategoryBarsState, StackState, TimeLineState } from "./app/charts.ts";
 import type { SankeyKeyboardState } from "./app/home.ts";
 
-// Quante schede alla volta nel catalogo: e' il valore di partenza di state.visible, che
+// Quante schede alla volta nel catalogo: è il valore di partenza di state.visible, che
 // poi pageSize() adegua alla larghezza della finestra.
 const PAGE_SIZE = 12;
 
@@ -21,7 +21,7 @@ export interface UnitRegistry {
 }
 
 // I due anni scelti trascinando su un grafico, come indici nella serie disegnata. Il tipo
-// vive qui e non in charts.ts perche' il contesto non puo' dipendere dai grafici: sarebbe
+// vive qui e non in charts.ts perché il contesto non può dipendere dai grafici: sarebbe
 // un ciclo di import fra i due moduli.
 export interface CompareRange {
   readonly from: number;
@@ -34,7 +34,7 @@ export interface AppContext {
   readonly units: UnitRegistry;
   readonly playgrounds: Map<PlaygroundId, PlaygroundController>;
   // Stato appeso ai nodi del DOM, non al modulo: il confronto aperto su ogni grafico. Era
-  // una proprieta' inventata sul nodo (container._compare), che nessun tipo copriva.
+  // una proprietà inventata sul nodo (container._compare), che nessun tipo copriva.
   readonly chartCompare: WeakMap<HTMLElement, CompareRange>;
   readonly chartTimeLines: WeakMap<HTMLElement, TimeLineState>;
   readonly chartStacks: WeakMap<HTMLElement, StackState>;
@@ -77,8 +77,8 @@ export function createAppState(): AppState {
     wealthSceneId: "quanto",
     wealthSelections: {},
     wealthAmountTouched: false,
-    // La scheda "Un dato, tanti anni" apre sulle spese finali: e' la grandezza di cui parla
-    // il resto della home, si legge senza sapere che cos'e' un saldo e non cambia segno, quindi
+    // La scheda "Un dato, tanti anni" apre sulle spese finali: è la grandezza di cui parla
+    // il resto della home, si legge senza sapere che cos'è un saldo e non cambia segno, quindi
     // la variazione in percentuale sotto al grafico ha una base sempre valida. Il saldo netto
     // resta la seconda voce del menu.
     historyMeasure: "finalSpending",
@@ -91,9 +91,9 @@ export function createAppState(): AppState {
   };
 }
 
-// Un nodo cercato per selettore e ristretto al tipo che l'HTML gli da'. Assente vuol dire
-// "questa pagina non ha quella parte": e' il caso normale, non un errore. Un nodo presente
-// ma di un altro tag invece si ferma qui, perche' vorrebbe dire che la pagina e' cambiata
+// Un nodo cercato per selettore e ristretto al tipo che l'HTML gli dà. Assente vuol dire
+// "questa pagina non ha quella parte": è il caso normale, non un errore. Un nodo presente
+// ma di un altro tag invece si ferma qui, perché vorrebbe dire che la pagina è cambiata
 // sotto al codice.
 function query<T extends Element>(root: Document, selector: string, constructor: new () => T): T | null {
   const node = root.querySelector(selector);
@@ -242,7 +242,7 @@ export function collectElements(root: Document): PageElements {
   };
 }
 
-// Il contesto completo, costruito una volta sola dopo che l'intestazione e' stata disegnata.
+// Il contesto completo, costruito una volta sola dopo che l'intestazione è stata disegnata.
 export function createAppContext(root: Document): AppContext {
   return {
     state: createAppState(),
@@ -260,7 +260,7 @@ export function createAppContext(root: Document): AppContext {
 // Il pannello interattivo di una pagina, preso dal contesto. Erano cinque controller a
 // livello di modulo (uno per pagina): chi li usava dava per scontato che esistessero, e un
 // undefined sarebbe esploso alla prima chiamata a render(). Qui ci si ferma subito, dicendo
-// quale pannello non e' stato registrato da initialize*().
+// quale pannello non è stato registrato da initialize*().
 export function playground(ctx: AppContext, id: PlaygroundId): PlaygroundController {
   return must(ctx.playgrounds.get(id), `pannello interattivo ${id}`);
 }

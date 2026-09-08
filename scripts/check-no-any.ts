@@ -1,7 +1,7 @@
 // Le scappatoie dal controllo dei tipi che eslint e tsc non vedono, o vedono solo in
 // parte: any scritto in un'asserzione o in un commento JSDoc, @ts-ignore, un doppio cast
 // "as unknown as". Chi ne ha bisogno davvero lo dichiara: @ts-expect-error con il motivo
-// sulla stessa riga dopo " -- " e' l'unica forma ammessa, cosi' grep trova ogni eccezione.
+// sulla stessa riga dopo " -- " è l'unica forma ammessa, così grep trova ogni eccezione.
 import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -20,7 +20,7 @@ const RULES: readonly { readonly rule: string; readonly pattern: RegExp }[] = [
   { rule: "doppio cast as unknown as", pattern: /\bas unknown as\b/ }
 ] as const;
 
-// Le stringhe non contano: "any" dentro un testo per il lettore non e' un tipo.
+// Le stringhe non contano: "any" dentro un testo per il lettore non è un tipo.
 function withoutStrings(line: string): string {
   return line.replace(/"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`/g, '""');
 }
@@ -29,7 +29,7 @@ export function scanForEscapes(source: string): EscapeHatch[] {
   const found: EscapeHatch[] = [];
   source.split("\n").forEach((line, index) => {
     const code = line.trimStart().startsWith("//") || line.trimStart().startsWith("*") ? line : withoutStrings(line);
-    // Una riga, una segnalazione: la prima regola che la coglie e' quella piu' specifica.
+    // Una riga, una segnalazione: la prima regola che la coglie è quella più specifica.
     const hit = RULES.find(({ pattern }) => pattern.test(code));
     if (hit !== undefined) found.push({ line: index + 1, rule: hit.rule, text: line.trim() });
   });

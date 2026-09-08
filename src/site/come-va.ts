@@ -5,7 +5,7 @@
 // periodo a un governo e ogni variazione "durante il governo X" sono calcoli dichiarati del portale.
 
 // La regola di assegnazione delle tinte ai paesi sta in europe-model.js, condivisa con /europa,
-// cosi' la Germania e' viola su tutte le pagine. La ricerca della query (?v=) viene passata al
+// così la Germania è viola su tutte le pagine. La ricerca della query (?v=) viene passata al
 // modulo. I colori stanno in theme.js, che li legge dal blocco :root di styles.css: theme.js ha
 // bisogno del DOM, e questo file viene importato anche in Node (i test prendono da qui le
 // funzioni pure sui governi), quindi si carica solo nel browser. Stesso guardiano di
@@ -72,7 +72,7 @@ type Band = readonly [BandStart, BandEnd];
 // ---------------------------------------------------------------------------
 
 // Un trimestre o un anno della serie, con gli estremi in millisecondi: start e end delimitano
-// il periodo, mid e' il punto in cui la serie lo disegna.
+// il periodo, mid è il punto in cui la serie lo disegna.
 export interface Period {
   readonly key: string;
   readonly year: number;
@@ -82,7 +82,7 @@ export interface Period {
   readonly mid: number;
 }
 
-// Il tratto di un governo dentro la serie: base e' l'indice del punto zero, end l'ultimo
+// Il tratto di un governo dentro la serie: base è l'indice del punto zero, end l'ultimo
 // periodo attribuito, truncated dice che la serie comincia dopo l'insediamento.
 export interface GovernmentSpan {
   readonly base: number;
@@ -108,7 +108,7 @@ export interface MountComeVaOptions {
   readonly locale: string;
 }
 
-// Le tre serie del lavoro: la chiave e' anche il nome del campo dello snapshot.
+// Le tre serie del lavoro: la chiave è anche il nome del campo dello snapshot.
 type LabourKey = "employed" | "unemployed" | "inactive";
 type LabourMeasure = readonly [LabourKey, string, string];
 
@@ -121,7 +121,7 @@ interface PlotBand {
   readonly bottom: number;
 }
 
-// Un nome di governo scritto in verticale: posizione in pixel e se e' il governo evidenziato.
+// Un nome di governo scritto in verticale: posizione in pixel e se è il governo evidenziato.
 interface BandName {
   readonly name: string;
   readonly x: number;
@@ -201,9 +201,9 @@ interface GeoTaxChange {
 // ---------------------------------------------------------------------------
 
 // Le tinte brevi del grafico, prese da THEME. Si costruiscono dentro mountComeVa e non qui,
-// perche' THEME e' nullo in Node, dove il file viene importato solo per le funzioni pure.
-// pointer e' il grigio del cursore verticale del tooltip: prima era il rosso dei disoccupati su
-// /lavoro, cioe' il rosso di "evidenza" del resto del sito. Un cursore del colore di una serie
+// perché THEME è nullo in Node, dove il file viene importato solo per le funzioni pure.
+// pointer è il grigio del cursore verticale del tooltip: prima era il rosso dei disoccupati su
+// /lavoro, cioè il rosso di "evidenza" del resto del sito. Un cursore del colore di una serie
 // si scambia per la serie stessa.
 const chartColors = (theme: Theme): ChartColors => ({
   eu: theme.aggregateGrey,
@@ -218,7 +218,7 @@ const DAY = 864e5;
 const date = (text: string): number => Date.parse(`${text}T00:00:00Z`);
 // La larghezza vera del nome di un governo: serve per sapere se ci sta disteso nella fascia
 // o, ruotato di novanta gradi, nell'altezza del pannello. Stimarla sul numero di lettere
-// sbagliava di dieci pixel e lasciava senza nome proprio le fasce piu' larghe.
+// sbagliava di dieci pixel e lasciava senza nome proprio le fasce più larghe.
 const BAND_FONT = "11px Arial, Helvetica, sans-serif";
 const measureContext = typeof document === "undefined" ? null : document.createElement("canvas").getContext("2d");
 const nameWidth = (name: string, bold: boolean): number => {
@@ -384,12 +384,12 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
     }
     return top === null ? null : { top, bottom: must(bottom, "fondo dell'area di disegno") };
   };
-  // Il nome sta disteso solo se la fascia e' larga abbastanza. Su telefono nessuna fascia lo e'
+  // Il nome sta disteso solo se la fascia è larga abbastanza. Su telefono nessuna fascia lo è
   // (nove governi in trecento pixel) e prima restavano otto strisce grigie senza nome: sotto
   // quella soglia il nome si scrive in verticale, che nell'altezza del grafico ci sta.
-  // In verticale non si usa l'etichetta della fascia ma un elemento di testo a se': dentro la
+  // In verticale non si usa l'etichetta della fascia ma un elemento di testo a sé: dentro la
   // fascia ECharts taglia il nome alla larghezza della fascia stessa ("Draghi" diventava "Drag").
-  // Sotto i quindici pixel di fascia non ci sta nemmeno cosi' e parla solo il tooltip.
+  // Sotto i quindici pixel di fascia non ci sta nemmeno così e parla solo il tooltip.
   const relabel = (chart: EChartsInstance, carrierId: string, xAxisIndex: number, xmin: number, xmax: number, highlight: string, withLabels: boolean): void => {
     const names: BandName[] = [];
     const data = bandData(xmin, xmax, highlight).map(([a, b]): Band => {
@@ -435,7 +435,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
   };
   // topGap: lo spazio lasciato libero sopra la serie. Serve solo al pannello che porta i nomi
   // dei governi; negli altri il trenta per cento di vuoto schiacciava la linea per niente.
-  // splitNumber: su schermo largo si chiedono piu' tacche sull'asse degli anni, altrimenti
+  // splitNumber: su schermo largo si chiedono più tacche sull'asse degli anni, altrimenti
   // ECharts ne mette sei su trent'anni e il lettore deve contare a occhio.
   const axes = ({ topGap = "30%", splitNumber = null }: { topGap?: string; splitNumber?: number | null } = {}): {
     xAxis: EChartsAxis;
@@ -460,7 +460,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
     textStyle: { color: theme.white, fontSize: 12 },
     confine: true
   };
-  // Con piu' pannelli il pixel toccato va convertito con l'asse del pannello che lo contiene:
+  // Con più pannelli il pixel toccato va convertito con l'asse del pannello che lo contiene:
   // i tre riquadri non hanno lo stesso margine sinistro e convertire sempre con il primo
   // sposta il confine di qualche pixel, accendendo il governo accanto a quello toccato.
   const bindTap = (chart: EChartsInstance, onGovernment: (id: string) => void, grids: () => number = () => 1): void => {
@@ -489,7 +489,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
 
   const shared = {
     // Niente freccia bidirezionale: nel resto del sito annuncia il trascinamento per confrontare
-    // due anni, qui il gesto e' un tocco secco su una fascia e la freccia prometteva altro.
+    // due anni, qui il gesto è un tocco secco su una fascia e la freccia prometteva altro.
     hint: `<div class="chart-toolbar"><p class="analysis-play-hint">${t`Tocca (o clicca) una fascia per evidenziare quel governo`}</p></div>`,
     select: (key: string): string => `<label class="come-va-select"><span>${t`Evidenzia un governo`}</span><select data-government="${key}"></select></label>`,
     method: (id: readonly string[], note: string): string => `<details class="europe-method"><summary>${t`Fonte e metodo`}</summary>
@@ -513,8 +513,8 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       xmax = must(periods.at(-1), "ultimo trimestre").end + 45 * DAY;
     // Qui non ci sono altri paesi: occupati, disoccupati e inattivi sono tre misure dello stesso
     // paese, quindi restano i colori del sito (verde, rosso, blu del portale). L'azzurro
-    // dell'Italia serve solo dove l'Italia va distinta da altri paesi, cioe' su /crescita e
-    // /pressione-fiscale: qui non distinguerebbe niente. Il blu degli inattivi e' il blu del sito,
+    // dell'Italia serve solo dove l'Italia va distinta da altri paesi, cioè su /crescita e
+    // /pressione-fiscale: qui non distinguerebbe niente. Il blu degli inattivi è il blu del sito,
     // inattivi, non il colore di un paese.
     const MEASURES: readonly LabourMeasure[] = [
       ["employed", t`Occupati`, theme.employed],
@@ -571,8 +571,8 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
     };
     const render = (): void => {
       if (!chart) return;
-      // La classe "tall" e' l'altezza dei tre pannelli impilati: nella vista a pannello unico
-      // schiacciava diciassette anni in un riquadro piu' alto che largo. ECharts non si accorge
+      // La classe "tall" è l'altezza dei tre pannelli impilati: nella vista a pannello unico
+      // schiacciava diciassette anni in un riquadro più alto che largo. ECharts non si accorge
       // del cambio di altezza da solo, va rimisurato prima di ridisegnare.
       const wasTall = chartNode.classList.contains("tall");
       chartNode.classList.toggle("tall", view === "levels");
@@ -586,8 +586,8 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       chart.clear();
       if (view === "levels") {
         // Solo il primo pannello porta i nomi dei governi: agli altri due basta un margine
-        // normale sopra la serie. Il margine sinistro e' fisso e uguale per i tre riquadri,
-        // perche' containLabel lo adattava alla larghezza dell'etichetta ("4 mln" e' piu' corta
+        // normale sopra la serie. Il margine sinistro è fisso e uguale per i tre riquadri,
+        // perché containLabel lo adattava alla larghezza dell'etichetta ("4 mln" è più corta
         // di "25 mln") e disallineava di cinque pixel le fasce di uno stesso anno.
         const ax = (i: number): { xAxis: EChartsAxis; yAxis: EChartsAxis } => axes({ topGap: i === 0 ? "30%" : "10%" });
         chart.setOption({
@@ -674,8 +674,8 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
           series: withBands
         });
         relabel(chart, carrierId, 0, xmin, xmax, highlight, true);
-        // Il colore qui e' identita' (verde occupati, rosso disoccupati, blu inattivi), non
-        // giudizio: sull'asse con lo zero al centro la direzione dice gia' "piu'" o "meno",
+        // Il colore qui è identità (verde occupati, rosso disoccupati, blu inattivi), non
+        // giudizio: sull'asse con lo zero al centro la direzione dice già "più" o "meno",
         // e per disoccupati e inattivi scendere vuol dire meno persone in quella condizione.
         note.textContent = t`Ogni governo riparte da zero: la linea dice quante persone in più o in meno rispetto all’ultimo trimestre prima dell’insediamento. Per disoccupati e inattivi una linea che scende vuol dire meno persone in quella condizione.`;
       }
@@ -694,7 +694,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
         : "";
       // Accanto al numero assoluto la variazione in percentuale: +987 mila occupati e −804 mila
       // disoccupati sembrano confrontabili, ma valgono +4,4% e −39,1% di due basi molto diverse.
-      // Le basi sono sempre positive, quindi la percentuale e' lecita.
+      // Le basi sono sempre positive, quindi la percentuale è lecita.
       values.innerHTML = span
         ? MEASURES.map(([key, name, color]) => {
             const base = must(L[key][span.base], `${key} al punto zero`),
@@ -726,11 +726,11 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
             t`fermi`
           );
         // L'invito a toccare sta nella pillola accanto al grafico: qui era la stessa frase
-        // ripetuta settecento pixel piu' in alto, dove il grafico non si vede nemmeno.
+        // ripetuta settecento pixel più in alto, dove il grafico non si vede nemmeno.
         lead.textContent = t`Con il ${governmentName(government)}, ${range}, gli occupati sono ${employed}, i disoccupati ${unemployed} e gli inattivi ${inactive}.`;
       }
       // La tabella segue la vista scelta: in "Dall'inizio di ogni governo" il grafico disegna
-      // differenze dal punto zero del governo e la tabella pubblicava comunque i livelli, cosi'
+      // differenze dal punto zero del governo e la tabella pubblicava comunque i livelli, così
       // i numeri della curva vivevano solo dentro il tooltip.
       const spans = new Map(governments.map(item => [item.id, governmentSpan(governments, periods, item)]));
       const rows = [...periods]
@@ -748,8 +748,8 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
           return `<tr class="${rowGovernment?.id === highlight ? "is-highlight" : ""}"><th scope="row">${periodLabel(period)}</th><td>${escapeHtml(rowGovernment?.name ?? "–")}</td>${cells.map(cell => `<td>${cell}</td>`).join("")}</tr>`;
         })
         .join("");
-      // L'unita' sta nelle intestazioni e non solo nella didascalia: dopo dieci righe di
-      // scorrimento la didascalia e' fuori schermo e "1250" si legge come milleduecentocinquanta
+      // L'unità sta nelle intestazioni e non solo nella didascalia: dopo dieci righe di
+      // scorrimento la didascalia è fuori schermo e "1250" si legge come milleduecentocinquanta
       // persone invece che come un milione e duecentocinquantamila.
       const caption =
         view === "levels"
@@ -812,12 +812,12 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
     const hidden = new Set<string>();
     const visible = (): string[] => geos.filter(geo => !hidden.has(geo));
     // Le tinte dei paesi stanno in theme.js e la regola di assegnazione in europe-model.js, le stesse che usa
-    // /europa: la Francia e' mattone e la Spagna ocra su tutte e tre le pagine, cosi' chi passa da
+    // /europa: la Francia è mattone e la Spagna ocra su tutte e tre le pagine, così chi passa da
     // /europa a /crescita non deve rileggere la legenda.
     let colors = new Map<string, string>();
     // Qui l'Italia va distinta da altri paesi: prende l'azzurro THEME.italyBlue (Blu Italia del design
     // system della PA), non il verde del sito. Gli aggregati (UE-27, area euro) stanno sul grigio
-    // neutro e si distinguono dal tratto: non sono paesi. Il ripiego e' il grigio, come su /europa.
+    // neutro e si distinguono dal tratto: non sono paesi. Il ripiego è il grigio, come su /europa.
     const colorOf = (geo: string): string =>
       geo === "IT" ? theme.italyBlue : AGGREGATES.includes(geo) ? theme.aggregateGrey : (colors.get(geo) ?? theme.aggregateGrey);
     const countries = snapshot.geographies.filter(geo => !AGGREGATES.includes(geo)).sort((a, b) => geoLabel(a).localeCompare(geoLabel(b), locale));
@@ -879,11 +879,11 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       if (chart) {
         chart.clear();
         // Su schermo largo l'asse degli anni chiedeva sei tacche su trent'anni: hideOverlap
-        // toglie comunque quelle che si sovrappongono, quindi chiederne di piu' non rischia.
+        // toglie comunque quelle che si sovrappongono, quindi chiederne di più non rischia.
         const wide = chartNode.clientWidth >= 700;
         const ax = axes({ splitNumber: wide ? 11 : null });
         // La riga orizzontale sul valore di riferimento (indice 2015 = 100): senza, il numero
-        // che tutto il grafico usa come metro e' una linea di griglia uguale alle altre.
+        // che tutto il grafico usa come metro è una linea di griglia uguale alle altre.
         const marks = markLine(xmin, xmax);
         chart.setOption({
           animation: false,
@@ -891,11 +891,11 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
           tooltip: { ...tooltipBase, formatter: tooltip },
           xAxis: { ...ax.xAxis, min: xmin, max: xmax },
           yAxis: { ...ax.yAxis, axisLabel: { ...ax.yAxis.axisLabel, formatter: axisFormat } },
-          // La linea dell'Italia e' nettamente piu' spessa delle altre e passa sopra (z piu' alto):
-          // e' il paese di cui parla la pagina, si deve trovare senza cercare la legenda. Spessori
+          // La linea dell'Italia è nettamente più spessa delle altre e passa sopra (z più alto):
+          // è il paese di cui parla la pagina, si deve trovare senza cercare la legenda. Spessori
           // uguali a quelli di /europa, 4 contro 1,75: a 390 px le altre restano sottili e
           // leggibili sotto l'azzurro invece di sparirci dentro. I marcatori (solo sulle serie
-          // annuali) sono 6 contro 4, piu' piccoli dei 7 e 5 di /europa perche' qui i punti sono
+          // annuali) sono 6 contro 4, più piccoli dei 7 e 5 di /europa perché qui i punti sono
           // trenta anni invece di venticinque e a 390 px si toccherebbero.
           series: [
             {
@@ -947,9 +947,9 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
         span = governmentSpan(governments, periods, government);
       // La tessera numerica prende il colore della propria linea: azzurro quella dell'Italia,
       // grigio quella della UE-27. Senza, il numero dell'Italia restava verde (il verde del sito,
-      // che qui non e' il colore dell'Italia) e non si legava piu' alla linea del grafico.
+      // che qui non è il colore dell'Italia) e non si legava più alla linea del grafico.
       // Il verde di .come-va-values b in styles.css resta per /lavoro, che non ha altri paesi.
-      // shown dice se la linea di quel paese e' davvero nel grafico: le tessere parlano di
+      // shown dice se la linea di quel paese è davvero nel grafico: le tessere parlano di
       // Italia e UE-27 anche quando la pastiglia della legenda le ha spente, e senza avviso
       // restava a schermo un numero senza la linea corrispondente.
       const shown = (geo: string): boolean => geos.includes(geo) && !hidden.has(geo);
@@ -957,7 +957,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       valuesHead.textContent = tiles.head;
       values.innerHTML = tiles.html;
       if (lead && span) lead.textContent = leadFor(government, span);
-      // Le righe del governo evidenziato sono marcate anche in tabella: e' il governo che
+      // Le righe del governo evidenziato sono marcate anche in tabella: è il governo che
       // comanda tendina, fascia lime e tessere, e cercarlo a mano fra decine di righe era
       // l'unico pezzo della scheda che non teneva la promessa "governo per governo".
       const rows = [...periods]
@@ -1037,10 +1037,10 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       number: t`Crescita · dal 2000, ogni trimestre`,
       title: t`L’Italia cresce meno degli altri?`,
       // La glossa del PIL sta al primo incontro, sotto il titolo: prima compariva quattro volte
-      // prima di essere spiegata, e la spiegazione stava seicento pixel piu' in basso.
+      // prima di essere spiegata, e la spiegazione stava seicento pixel più in basso.
       chartLabel: t`Il PIL (prodotto interno lordo: il valore di tutto ciò che un paese produce in un anno) è a prezzi costanti, cioè senza l’effetto dell’inflazione. Indice: 2015 = 100, sopra 100 l’economia è più grande che nel 2015.`,
       // Un decimale sempre: senza il minimo la stessa colonna alternava "102" e "102,2" e le
-      // unita' finivano incolonnate sotto i decimi.
+      // unità finivano incolonnate sotto i decimi.
       format: value => new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value),
       axisFormat: value => String(value),
       baseline: { value: 100, label: t`2015 = 100` },
@@ -1108,8 +1108,8 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       methodNote: t`Fonte: Eurostat, entrate fiscali e contributive delle amministrazioni pubbliche. I due valori accanto al governo sono l’ultimo anno concluso prima dell’insediamento e l’ultimo anno attribuito al governo.`,
       tableCaption: t`Pressione fiscale, % del PIL.`,
       // Ogni tessera porta i propri anni. L'etichetta "stesso periodo" era falsa: l'Italia
-      // arriva al 2025, la UE-27 si ferma al 2024, e l'anno in piu' raddoppiava il divario.
-      // Il numero grande e' la differenza in punti, non piu' la frase "da 41,7% a 43,1%", che
+      // arriva al 2025, la UE-27 si ferma al 2024, e l'anno in più raddoppiava il divario.
+      // Il numero grande è la differenza in punti, non più la frase "da 41,7% a 43,1%", che
       // a 390 px andava a capo dentro la percentuale.
       valuesFor: (government, span, shown) => {
         const items: readonly GeoTaxChange[] = ["IT", "EU27_2020"]

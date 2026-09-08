@@ -64,7 +64,7 @@ type FakeFetch = (path: unknown) => Promise<FakeResponse>;
 // le interfacce vere del DOM, che il finto ambiente non soddisfa e non deve soddisfare (i
 // test dentro pageHarness leggono solo id e selettori). Object.defineProperty aggira il
 // controllo di forma per il valore installato (nella libreria standard il suo campo `value`
-// non ha tipo, non e' il nostro codice a rinunciarci) e lascia inalterato il tipo con cui
+// non ha tipo, non è il nostro codice a rinunciarci) e lascia inalterato il tipo con cui
 // redditi.ts vede document/fetch nel resto del progetto.
 function installDocument(doc: FakeDocument): void {
   Object.defineProperty(globalThis, "document", { value: doc, configurable: true, writable: true, enumerable: true });
@@ -105,7 +105,7 @@ function isIncomeModule(value: unknown): value is IncomeModule {
 type PageHarnessRun = (get: (id: string) => FakeElement, snapshot: IncomeSnapshot, reinitialize: () => Promise<void>) => void | Promise<void>;
 
 // Mette in moto il vero codice della pagina con un adattatore minimo del DOM: per
-// controllare lo stato iniziale e il giro degli eventi non servono ne' un browser ne' la rete.
+// controllare lo stato iniziale e il giro degli eventi non servono né un browser né la rete.
 async function pageHarness(lang: string, run: PageHarnessRun): Promise<void> {
   const raw = await readFile(new URL("../public/data/income.json", import.meta.url), "utf8");
   const parsed: unknown = JSON.parse(raw);
@@ -178,9 +178,9 @@ void test("the first view shows every age and all incomes without personal input
   await pageHarness("it", (get, snapshot) => {
     const table = get("income-distribution");
     assert.equal(table.attrs["aria-busy"], "false");
-    assert.equal((table.innerHTML.match(/scope="row"/g) ?? []).length, 10); // 9 fasce piu' il totale
-    assert.equal((table.innerHTML.match(/scope="col"/g) ?? []).length, 7); // etichette, Italia e 5 eta'
-    // Nella tabella compatta del telefono ogni cella si porta dietro la propria eta'.
+    assert.equal((table.innerHTML.match(/scope="row"/g) ?? []).length, 10); // 9 fasce più il totale
+    assert.equal((table.innerHTML.match(/scope="col"/g) ?? []).length, 7); // etichette, Italia e 5 età
+    // Nella tabella compatta del telefono ogni cella si porta dietro la propria età.
     assert.equal((table.innerHTML.match(/data-label="Tutte le età"/g) ?? []).length, 9);
     for (const label of ["0–14 anni", "15–24 anni", "25–44 anni", "45–64 anni", "65 anni e oltre"]) {
       assert.equal((table.innerHTML.match(new RegExp(`data-label="${label}"`, "g")) ?? []).length, 9, label);

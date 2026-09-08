@@ -11,13 +11,13 @@ import { MissingElementError, must, mustBe, SnapshotError } from "./errors.ts";
 import { escapeHtml } from "./text.ts";
 
 // Una riga della tabella: l'etichetta della fascia e gli indici delle classi della fonte
-// che ci finiscono dentro (una sola nella vista a 34 classi, piu' d'una in quella a 9).
+// che ci finiscono dentro (una sola nella vista a 34 classi, più d'una in quella a 9).
 interface BandRow {
   readonly label: string;
   readonly indices: readonly number[];
 }
 
-// La colonna «Tutte le età» non e' un gruppo pubblicato: ha solo il totale nazionale.
+// La colonna «Tutte le età» non è un gruppo pubblicato: ha solo il totale nazionale.
 interface NationalCohort {
   readonly key: "all";
   readonly total: number;
@@ -126,7 +126,7 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
   let data: IncomeSnapshot;
   try {
     const response = await fetch("/data/income.json", { cache: "no-cache" });
-    if (!response.ok) throw new Error(`Redditi: HTTP ${response.status}`);
+    if (!response.ok) throw new SnapshotError("/data/income.json", `HTTP ${response.status} da /data/income.json`);
     const payload: unknown = await response.json();
     if (!isIncomeSnapshot(payload)) throw new SnapshotError("/data/income.json", "Snapshot dei redditi fuori forma");
     data = payload;
@@ -344,7 +344,7 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
     tableRoot.setAttribute("aria-busy", "false");
     detail.setAttribute("aria-pressed", String(detailed));
     // Il nome dell'asse verticale sale in alto solo nella vista lunga a 34 classi.
-    // Il contenitore .income-axes e' il genitore diretto; il guard serve al finto DOM dei test.
+    // Il contenitore .income-axes è il genitore diretto; il guard serve al finto DOM dei test.
     const axes: MaybeClassed | null = tableRoot.parentElement;
     if (axes?.classList) axes.classList.toggle("is-detailed", detailed);
     detail.textContent = detailed ? t`Torna alle 9 fasce` : t`Mostra tutte le 34 classi MEF`;
