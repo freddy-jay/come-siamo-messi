@@ -796,6 +796,14 @@ a:active { color: var(--primary-active); }
 .playground-controls span { color: var(--muted); font-size: 12px; font-weight: 700; }
 .playground-controls select, .playground-controls input { width: 100%; min-width: 0; border: 0; outline: 0; color: var(--ink); background: transparent; font-size: 14px; font-weight: 700; cursor: pointer; }
 .playground-controls input[type="range"] { width: 155px; accent-color: var(--primary); }
+/* Su /previsto-e-speso la scheda si apre con i tre menu, senza titolo proprio: la domanda
+   sta gia' nell'intestazione della sezione qui sopra. I menu stanno su una riga sola a
+   tutta larghezza: nella colonna stretta che restava accanto al titolo si impilavano uno
+   sopra l'altro e i nomi lunghi delle voci di bilancio finivano troncati. */
+@media (min-width: 768px) {
+  #analysis-playground .playground-head { padding: 24px 32px; flex-wrap: wrap; }
+  #playground-controls { flex: 1 0 100%; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+}
 .playground-stage { min-height: 430px; padding: 32px 32px; display: grid; place-items: center; background: radial-gradient(circle at 12% 12%, var(--primary-area), transparent 25%), linear-gradient(155deg, var(--surface-soft), var(--card) 58%, var(--card)); }
 .playground-stage > * { animation: stage-in .32s ease-out both; }
 .playground-empty { max-width: 42ch; margin: 0; color: var(--muted); text-align: center; font-size: 16px; }
@@ -1463,6 +1471,11 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
   .europe-visuals { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: stretch; }
   .europe-visuals .europe-history-panel:not([open]) { align-self: start; }
   .europe-history-panel { margin-top: 0; }
+  /* Con i due pannelli alti uguali, il piu' corto lasciava la fonte a meta' scatola e un
+     vuoto sotto. Lo spazio in piu' va all'apertura della tabella, cosi' le due note di
+     fonte finiscono appaiate in fondo. */
+  .europe-visuals > .europe-panel { display: flex; flex-direction: column; }
+  .europe-visuals > .europe-panel > .europe-history-details { margin-bottom: auto; }
   .europe-answer { grid-template-columns: 1fr 2fr; }
 }
 
