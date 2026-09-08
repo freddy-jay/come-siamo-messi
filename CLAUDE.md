@@ -4,6 +4,11 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository. The project philosophy and the checklist for adding a page live in `AGENTS.md` (imported above, shared with Codex and Gemini).
 
+Two committed skills under `.claude/skills/` carry the working rules an agent needs at the moment it needs them, so they do not have to be reconstructed from this file every session:
+
+- **`writing-site-typescript`** — read before editing any `.ts` or `.js` file: the house fix for each lint error in `eslint.config.js`, and the rules no lint catches (``t`…` `` for every reader-facing string, snapshot fields declared in `src/site/types.ts` first, colours only through `THEME`, source vs. inference in the UI).
+- **`preparing-a-merge`** — read before committing, pushing or merging: `npm run check`, translations, the `?v=` bump, the registration files (`NAV_LINKS`, `site-assets.json`, `.vercelignore`, `package.json` sync chain), documentation, and the visual check at 390/820/1280 px.
+
 ## What this is
 
 "Come siamo messi?" is a civic-education portal that explains Italy's public accounts using only data from BDAP (Banca Dati delle Amministrazioni Pubbliche, MEF's open data catalog), plus a small number of explicitly declared external sources (ISTAT inflation index, Eurostat household, pension, debt and European comparison indicators, Banca d'Italia distributional wealth accounts, MEF Dipartimento delle Finanze income distribution, and the Conti Pubblici Territoriali of the Presidenza del Consiglio for regional revenue and spending). It's a Node.js static server + a strict-TypeScript frontend emitted by `tsc` (the one build step), no UI framework, no npm package imported by the site's own code (the dev toolchain is typescript, eslint, prettier). `dependencies` holds two packages, neither imported by the site: `typescript`, because Vercel installs with `npm ci --omit=dev` and the build invokes `tsc`, and `@vercel/analytics`, kept for the platform's own tooling — the pages load Vercel's `/_vercel/insights/script.js` with a plain `<script defer>` tag. The only frontend dependency is Apache ECharts, vendored as a single static file in `public/vendor/echarts.min.js` (loaded via a classic `<script>` tag, exposed as `window.echarts`). All UI copy is Italian.
