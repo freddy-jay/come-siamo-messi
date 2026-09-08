@@ -63,3 +63,25 @@ void test("ogni file del manifest esiste ed è escluso dall'ignore di Vercel", a
     assert.ok(ignore.includes(`!/public/${file}`), `.vercelignore deve contenere !/public/${file}`);
   }
 });
+
+// Il deploy esegue scripts/build-site.ts: ogni file che quello script importa deve essere
+// caricato insieme a lui, altrimenti la build muore con ERR_MODULE_NOT_FOUND. È successo:
+// scripts/errors.ts non era nell'allowlist e ogni deploy si fermava lì.
+void test("gli script eseguiti dal deploy importano solo file caricati su Vercel", async () => {
+  const ignore = (await readText(".vercelignore")).split(/\r?\n/).map(line => line.trim());
+  const uploaded = ["scripts/build-site.ts"];
+  for (const entry of uploaded) {
+    const seen = new Set<string>();
+    const queue = [entry];
+    while (queue.length > 0) {
+      const file = queue.shift();
+      if (file === undefined || seen.has(file)) continue;
+      seen.add(file);
+      assert.ok(ignore.includes(`!/${file}`), `.vercelignore deve contenere !/${file}: lo importa ${entry}`);
+      const directory = file.slice(0, file.lastIndexOf("/") + 1);
+      for (const [, relative] of (await readText(file)).matchAll(/from "\.\/([\w./-]+\.ts)"/g)) {
+        queue.push(`${directory}${relative}`);
+      }
+    }
+  }
+});

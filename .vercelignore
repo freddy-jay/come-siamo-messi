@@ -8,6 +8,9 @@
 /scripts/*
 !/scripts/build-site.ts
 !/scripts/site-modules.ts
+# build-site.ts importa gli errori tipizzati: senza questa riga il deploy si ferma con
+# ERR_MODULE_NOT_FOUND su scripts/errors.ts. Il controllo sta in test/site-assets.test.ts.
+!/scripts/errors.ts
 !/src
 !/tsconfig.json
 !/tsconfig.base.json
