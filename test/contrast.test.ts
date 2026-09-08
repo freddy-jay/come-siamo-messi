@@ -50,6 +50,8 @@ const PAIRS: readonly DeclaredPair[] = [
   { foreground: "--aggregate-grey", background: "--card", minimum: 4.5, why: "l'etichetta «UE-27» sulla linea di riferimento" },
   { foreground: "--aggregate-grey", background: "--paper", minimum: 4.5, why: "la stessa etichetta fuori da una scheda" },
   { foreground: "--on-primary", background: "--primary", minimum: 4.5, why: "il testo dentro un bottone o una barra primaria" },
+  { foreground: "--on-negative", background: "--negative", minimum: 4.5, why: "la scritta dentro la bolla in calo scelta" },
+  { foreground: "--on-selected", background: "--selected", minimum: 4.5, why: "la voce di legenda premuta, nome e importo" },
   { foreground: "--stack-1-text", background: "--stack-1", minimum: 4.5, why: "il numero dentro il primo tassello" },
   { foreground: "--stack-2-text", background: "--stack-2", minimum: 4.5, why: "il numero dentro il secondo tassello" },
   { foreground: "--stack-3-text", background: "--stack-3", minimum: 4.5, why: "il numero dentro il terzo tassello" },
@@ -176,6 +178,93 @@ void test("la chiave del tema è la stessa nelle pagine e nel modulo", async () 
     `public/app/theme-switch.js non usa la chiave "${STORAGE_KEY}" scritta nelle pagine: la preferenza salvata dall'interruttore non sarebbe quella riletta al caricamento`
   );
 });
+
+// ---------------------------------------------------------------------------
+// Il testo scritto sopra un riempimento, cercato nel foglio invece che dichiarato a mano
+// ---------------------------------------------------------------------------
+// L'elenco PAIRS qui sopra copre le coppie che qualcuno si e' ricordato di scrivere. Questa prova
+// copre quelle che nessuno ha scritto: cammina su OGNI regola di public/styles.css, si tiene il
+// fondo che ciascun selettore dichiara e, quando una regola scrive un colore di testo, lo misura
+// contro il fondo piu' vicino - quello della regola stessa, o quello di un antenato che l'ha
+// dichiarato.
+//
+// Serve perche' questa e' la classe di difetto che nessun'altra rete prende. La misura sul
+// rendering vero non la vede quando il fondo compare solo dopo un click (una voce di legenda
+// premuta, un tassello scelto), e il controllo sui token non la vede se la coppia non e' scritta
+// in PAIRS. Sono i due modi in cui il tema scuro e' riuscito a rompere qualcosa lo stesso:
+//   .bar-list-legend button[aria-pressed="true"] { background: var(--selected) }
+//   .bar-list-legend button[aria-pressed="true"] span { color: var(--on-dark) }
+// che nel tema scuro dava 1,09:1, cioe' l'importo della voce premuta spariva.
+
+interface DeclaredRule {
+  readonly selector: string;
+  readonly background: string | null;
+  readonly foreground: string | null;
+}
+
+// Le regole del foglio, nell'ordine in cui stanno scritte. Il ritaglio salta le graffe di @media
+// perche' [^{}] non le attraversa: quello che resta sono le regole vere.
+function declaredRules(css: string): readonly DeclaredRule[] {
+  const rules: DeclaredRule[] = [];
+  for (const match of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const selector = (match[1] ?? "").trim().replace(/\s+/g, " ");
+    const block = match[2] ?? "";
+    if (!selector || selector.startsWith("@")) continue;
+    const background = /(?:^|;|\s)background(?:-color)?:\s*var\((--[\w-]+)\)/.exec(block)?.[1] ?? null;
+    const foreground = /(?:^|;|\s)color:\s*var\((--[\w-]+)\)/.exec(block)?.[1] ?? null;
+    if (background === null && foreground === null) continue;
+    rules.push({ selector, background, foreground });
+  }
+  return rules;
+}
+
+// "A B" discende da "A": il confronto e' sul testo del selettore, non sull'albero del documento,
+// e basta per il caso che conta - una regola figlia scritta subito sotto la sua.
+const descendsFrom = (child: string, ancestor: string): boolean =>
+  child.startsWith(`${ancestor} `) || child.startsWith(`${ancestor}:`) || child.startsWith(`${ancestor}>`);
+
+// Il fondo piu' vicino a un selettore: il suo, altrimenti quello dell'ultimo antenato che ne ha
+// dichiarato uno. Con un'astensione: se fra i due c'e' una terza regola che dipinge un fondo su un
+// altro discendente dello stesso antenato, il fondo vero dipende da dove sta l'elemento nel
+// documento, e questo controllo legge il foglio, non il documento. In quel caso non misura, invece
+// di dare un numero sbagliato. E' il caso di .playground-readout, che ha --line come fondo solo per
+// far vedere il filo di un pixel fra le celle: le celle vere sono .playground-readout > div, e sono
+// color scheda.
+function nearestBackground(rules: readonly DeclaredRule[], index: number): string | null {
+  const own = rules[index];
+  if (!own) return null;
+  if (own.background !== null) return own.background;
+  for (let step = index - 1; step >= 0; step -= 1) {
+    const earlier = rules[step];
+    if (!earlier?.background || !descendsFrom(own.selector, earlier.selector)) continue;
+    const covered = rules.slice(step + 1, index).some(between => between.background !== null && descendsFrom(between.selector, earlier.selector));
+    return covered ? null : earlier.background;
+  }
+  return null;
+}
+
+for (const theme of THEMES) {
+  void test(`tema ${theme}: ogni testo scritto sopra un riempimento dichiarato si legge`, async () => {
+    const declarations = await readThemeDeclarations(theme);
+    const css = await readFile(stylesPath, "utf8");
+    const rules = declaredRules(css.slice(css.indexOf("}", css.indexOf(DARK_SELECTOR)) + 1));
+    assert.ok(rules.length > 100, `le regole lette sono ${rules.length}: il ritaglio del foglio ha smesso di funzionare`);
+    const sotto: string[] = [];
+    for (const [index, rule] of rules.entries()) {
+      if (rule.foreground === null) continue;
+      const background = nearestBackground(rules, index);
+      if (background === null) continue;
+      try {
+        const ratio = ratioBetween(rule.foreground, background, declarations);
+        if (ratio < 4.5) sotto.push(`${rule.selector}: ${rule.foreground} su ${background} = ${formatRatio(ratio)}`);
+      } catch {
+        // Un gradiente, una trasparenza, un carattere: non e' una coppia di tinte piene e qui non
+        // si misura. Le trasparenze restano affare delle coppie dichiarate in PAIRS.
+      }
+    }
+    assert.deepEqual(sotto, [], `nel tema ${theme} queste regole scrivono un testo che non si legge sul proprio fondo:\n  ${sotto.join("\n  ")}`);
+  });
+}
 
 // Le tre serie di /lavoro: occupati, disoccupati, inattivi, tre misure dello stesso paese sullo
 // stesso grafico. La coppia debole cambia da un tema all'altro, quindi va misurata in tutti e due.
