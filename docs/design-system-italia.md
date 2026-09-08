@@ -505,6 +505,14 @@ tinta è ricopiata invece che richiamata: l'HTML non legge le custom property.
   scuro esista anche in `:root`, che le tinte di serie del tema scuro si separino almeno quanto
   quelle del chiaro, e che lo script in linea sia in ogni pagina prima del foglio di stile.
 - La verifica finale è sul **rendering vero**, non sui token: 84 rese (13 pagine più la home
-  inglese × 390/820/1280 px × due temi), misurando colore e fondo effettivo di ogni testo a schermo.
-  Ha trovato sei coppie che i token non vedevano. Dopo le correzioni: **zero**.
+  inglese × 390/820/1280 px × due temi), misurando colore e fondo effettivo di **ogni testo HTML**
+  a schermo, con il fondo ricostruito risalendo gli antenati fino al primo opaco. Ha trovato sei
+  coppie che il controllo sui token non vedeva, tutte con la stessa causa. Dopo le correzioni:
+  **zero**.
+- **Che cosa quella verifica NON vede:** i testi che ECharts disegna sulla tela — etichette degli
+  assi, nomi dei governi sulle fasce, numeri dentro le barre e i nodi del sankey. Non sono nodi del
+  DOM e nessuno script li può misurare così. Restano coperti dal test sulle coppie dichiarate (i
+  ruoli `--stack-*-text`, `--on-primary`, `--axis-text` esistono proprio per questo) e dalla
+  verifica a occhio. Il difetto più grosso del tema scuro è stato trovato lì: il nome del governo
+  scelto su `/lavoro`, illeggibile, l'ha visto una persona guardando una schermata.
 

@@ -792,7 +792,7 @@ git commit -m "feat(tema): pagine e grafici si ridisegnano al cambio di tema"
 
 **File:**
 - Modificare: `public/*.html` (14), `public/en/*.html` (13)
-- Creare: `scripts/bump-version.ts` **solo se** non esiste già un modo di alzare `?v=`
+- Nessun file nuovo: il `?v=` si alza con il comando di una riga del passo 3, che è bastato
 
 - [x] **Passo 1: lo script in linea nel `<head>`**
 
@@ -924,7 +924,7 @@ git commit -m "docs(tema): il tema scuro come deroga dichiarata, con i rapporti 
 git push -u origin claude/dark-mode-feature-eb3d01
 ```
 
-- [x] **Passo 5: aprire la PR impilata su #10**
+- [ ] **Passo 5: aprire la PR** (l'unico passo che resta: si apre da qui)
 
 ```bash
 gh pr create --base main --title "feat(tema): tema scuro progettato sui token .italia" --body "…"
