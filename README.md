@@ -8,7 +8,7 @@ I grafici usano Apache ECharts, vendorizzata come singolo file statico in `publi
 
 ## Avvio
 
-Serve Node.js 24 (`engines.node` in `package.json` dice `24.x`, la stessa versione usata dalla CI in `.github/workflows/check.yml`). Le dipendenze vanno installate una volta: sono solo strumenti di sviluppo (TypeScript, ESLint, Prettier), il sito non ne carica nessuna nel browser.
+Serve Node.js 24 (`engines.node` in `package.json` dice `24.x`, la stessa versione usata dalla CI in `.github/workflows/check.yml`). Le dipendenze vanno installate una volta: sono strumenti di sviluppo (TypeScript, ESLint, Prettier, Playwright per i due controlli col browser facoltativi), il sito non ne carica nessuna nel browser.
 
 ```sh
 npm ci
@@ -81,7 +81,7 @@ Lo snapshot conserva UE-27 e area euro a 21 paesi come aggregati ufficiali a com
 
 La spesa COFOG usa la contabilità nazionale di tutte le amministrazioni pubbliche: non è un confronto diretto con le missioni BDAP del bilancio dello Stato. I flag di fonte e le date di acquisizione/aggiornamento restano disponibili. Lo script accetta solo HTTPS sull’API ufficiale `ec.europa.eu`, controlla ogni redirect e sostituisce lo snapshot solo dopo validazione.
 
-Per il controllo browser opzionale, avvia il sito sulla porta 4174 e usa `node scripts/check-europe-browser.ts` con Playwright disponibile. `EUROPE_ORIGIN` cambia l’indirizzo e `PLAYWRIGHT_MODULE` può indicare l’URL `file:///…/playwright/index.mjs` di un runtime locale. Non occorrono dipendenze aggiuntive in produzione.
+Per il controllo browser opzionale, avvia il sito sulla porta 4174 e usa `node scripts/check-europe-browser.ts`; Playwright arriva con `npm ci`, perché è una `devDependency` dichiarata. `EUROPE_ORIGIN` cambia l’indirizzo e `PLAYWRIGHT_MODULE` può indicare l’URL `file:///…/playwright/index.mjs` di un runtime installato altrove. Il deploy non lo installa: `npm ci --omit=dev` prende solo le `dependencies`.
 
 La pagina **Redditi** (`/redditi`, anche `/en/redditi`) mostra tutte le classi di reddito e le fasce d’età prima di qualsiasi input: una tabella a calore con nove fasce riassuntive (le 34 classi MEF originali su richiesta) e, sotto, un confronto facoltativo che colloca un reddito complessivo dichiarato nella distribuzione nazionale o nella fascia d’età scelta. Non converte RAL o netto e non interpola percentili dentro le classi: il risultato è un intervallo. La frase d’apertura riporta due fatti calcolati dallo snapshot (quota sotto i 20.000 euro, quota sopra i 50.000).
 
