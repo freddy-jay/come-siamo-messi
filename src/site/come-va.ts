@@ -102,7 +102,11 @@ interface ChartColors {
   readonly grid: string;
   readonly ink: string;
   readonly card: string;
-  readonly dark: string;
+  // Il nome del governo scritto sopra la sua fascia quando e' quello scelto. Era il blu scuro dei
+  // pannelli (--surface-dark), che sul tema chiaro stava bene sopra la fascia azzurrina e sul tema
+  // scuro spariva dentro il pannello, che e' esattamente quel colore. E' l'inchiostro della
+  // pagina: scuro sul chiaro, chiaro sullo scuro, con l'alone --band-halo dietro in tutti e due.
+  readonly bandName: string;
   readonly pointer: string;
 }
 
@@ -217,7 +221,7 @@ const chartColors = (theme: Theme): ChartColors => ({
   grid: theme.grid,
   ink: theme.ink,
   card: theme.card,
-  dark: theme.surfaceDark,
+  bandName: theme.ink,
   pointer: theme.pointer
 });
 const DAY = 864e5;
@@ -349,7 +353,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
             name: government.name,
             xAxis: start,
             itemStyle: { color: fill },
-            label: { show: false, fontWeight: selected ? 800 : 700, color: selected ? C.dark : C.eu }
+            label: { show: false, fontWeight: selected ? 800 : 700, color: selected ? C.bandName : C.eu }
           },
           { xAxis: end }
         ]
@@ -427,7 +431,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
               rotation: Math.PI / 2,
               style: {
                 text: item.name,
-                fill: item.selected ? C.dark : C.eu,
+                fill: item.selected ? C.bandName : C.eu,
                 align: "center",
                 verticalAlign: "middle",
                 font: `${item.selected ? 700 : 600} ${BAND_FONT}`,

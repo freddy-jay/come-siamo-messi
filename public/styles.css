@@ -404,6 +404,14 @@
   --heat-top: var(--primary-mid);    /* il capo caldo della rampa di /redditi: --ink sopra 5,33:1.
                                         Nel tema scuro scende invece di salire, o l'inchiostro
                                         chiaro non regge sulla cella più calda */
+  /* Il testo che sta sopra --on-dark-accent, cioe' sopra la pastiglia azzurro chiaro dei pannelli
+     scuri (la scheda in evidenza dei collegamenti, il bottone scelto dell'interruttore euro/quota
+     dentro una scheda scura). Quel fondo e' blue-77 in TUTTI E DUE i temi, perche' i pannelli
+     scuri non cambiano: quindi anche l'inchiostro sopra deve restare scuro in tutti e due, e non
+     puo' essere --primary-active, che nel tema scuro diventa chiaro e sparisce (1,33:1).
+     Trovato misurando il rendering vero, non i token: erano le uniche sei coppie sotto soglia. */
+  --on-dark-accent-ink: var(--it-color-blue-20);      /* su --on-dark-accent 6,89:1 */
+  --on-dark-accent-ink-soft: var(--it-color-blue-25); /* su --on-dark-accent 5,61:1: il secondo livello */
   --toast-bg: var(--error-ink);      /* il messaggio d'errore in basso a destra: --white sopra
                                         12,06:1. Non è --error-bg (quello è la pastiglia chiara):
                                         il toast è rosso scuro con la scritta bianca in tutti e
@@ -951,7 +959,7 @@ a:active { color: var(--primary-active); }
 .analysis-card-dark .unit-note { color: var(--on-dark-soft); }
 .analysis-card-dark .unit-switch { border-color: var(--on-dark-border); background: var(--on-dark-fill); }
 .analysis-card-dark .unit-switch button { color: var(--on-dark-soft); }
-.analysis-card-dark .unit-switch button.active { color: var(--primary-active); background: var(--on-dark-accent); }
+.analysis-card-dark .unit-switch button.active { color: var(--on-dark-accent-ink); background: var(--on-dark-accent); }
 .analysis-play-hint span { display: inline-block; margin-right: 4px; animation: nudge 1.8s ease-in-out infinite; }
 .analysis-play-chart { touch-action: manipulation; }
 .analysis-card .analysis-boundary { margin: 0 -32px; background: var(--card); }
@@ -1331,12 +1339,12 @@ i.mix-financial { background: var(--stack-3); }
 .section-heading.light > p { color: var(--on-dark-soft); }
 .connection-board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .connection-card { position: relative; min-height: 200px; padding: 24px; overflow: hidden; border: 1px solid var(--on-dark-divider); border-radius: var(--radius); background: var(--on-dark-fill); }
-.connection-card.featured { grid-column: span 2; background: var(--on-dark-accent); color: var(--primary-active); }
+.connection-card.featured { grid-column: span 2; background: var(--on-dark-accent); color: var(--on-dark-accent-ink); }
 .card-kicker { margin: 0 0 24px; color: var(--on-dark-accent); font-size: 12px; font-weight: 700; }
-.featured .card-kicker { color: var(--primary-active); }
+.featured .card-kicker { color: var(--on-dark-accent-ink); }
 .connection-card h3 { max-width: 500px; margin: 0 0 16px; font-family: var(--font-display); font-size: 24px; line-height: 1.16; letter-spacing: var(--tracking-short); }
 .connection-card p:not(.card-kicker) { color: var(--on-dark-soft); font-size: 16px; }
-.featured p:not(.card-kicker) { color: var(--ink-secondary); }
+.featured p:not(.card-kicker) { color: var(--on-dark-accent-ink-soft); }
 .connection-tags { margin-top: 32px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .connection-tags span { padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius-pill); font-size: 12px; font-weight: 700; }
 
