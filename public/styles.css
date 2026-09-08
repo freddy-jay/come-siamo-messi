@@ -1535,8 +1535,7 @@ dialog h3 { margin-top: 30px; font-family: var(--font-display); }
 .income-table th:first-child { width: 160px; text-align: left; }
 .income-table th small { display: block; font-size: .8rem; color: var(--muted); font-weight: 400; margin-top: 4px; }
 .income-table tbody th { font-weight: 600; background: var(--card); }
-.income-table td { font-weight: 600; background: color-mix(in srgb, var(--primary) var(--heat), var(--surface-soft)); color: var(--ink); }
-.income-table td.heat-dark { color: white; }
+.income-table td { font-weight: 600; background: color-mix(in srgb, var(--primary-mid) var(--heat), var(--surface-soft)); color: var(--ink); }
 .income-table .income-total-col { outline: 1px solid var(--line); }
 .income-compact-value, .income-mobile-only { display: none; }
 .income-intro-links { display: grid; gap: 12px; font-size: .875rem; color: var(--muted); }
@@ -2155,7 +2154,7 @@ i.mix-financial { background: var(--accent); }
    numeri, non dopo. Il nome verticale usa writing-mode invece di una rotazione, cosi’ occupa
    davvero la sua colonna e resta allineato anche quando le fasce diventano trentaquattro. */
 .income-axes { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: ". x" "y table"; gap: 6px; }
-.income-axis-x, .income-axis-y { margin: 0; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 8px; background: var(--surface-soft); color: var(--surface-dark); font-size: .72rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+.income-axis-x, .income-axis-y { margin: 0; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 8px; background: var(--surface-soft); color: var(--primary-strong); font-size: .72rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
 .income-axis-x { grid-area: x; padding: 6px 10px; margin-left: 100px; }
 /* Nome centrato nella vista a 9 fasce (la fascia e' alta 500 px e si vede tutta). Con le 34 classi la
    fascia arriva a 1700 px e il nome centrato finiva 790 px sotto l'inizio della tabella, coperto
