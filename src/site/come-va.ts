@@ -221,11 +221,11 @@ const date = (text: string): number => Date.parse(`${text}T00:00:00Z`);
 // La larghezza vera del nome di un governo: serve per sapere se ci sta disteso nella fascia
 // o, ruotato di novanta gradi, nell'altezza del pannello. Stimarla sul numero di lettere
 // sbagliava di dieci pixel e lasciava senza nome proprio le fasce più larghe.
-const BAND_FONT = "11px Arial, Helvetica, sans-serif";
+const BAND_FONT = `12px ${typeof document === "undefined" ? "sans-serif" : getComputedStyle(document.documentElement).getPropertyValue("--font-sans").trim() || "sans-serif"}`;
 const measureContext = typeof document === "undefined" ? null : document.createElement("canvas").getContext("2d");
 const nameWidth = (name: string, bold: boolean): number => {
   if (!measureContext) return name.length * 6.4;
-  measureContext.font = `${bold ? 800 : 700} ${BAND_FONT}`;
+  measureContext.font = `${bold ? 700 : 600} ${BAND_FONT}`;
   return measureContext.measureText(name).width;
 };
 
@@ -366,7 +366,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       show: false,
       position: "insideTop",
       fontSize: 12,
-      fontFamily: "Arial, Helvetica, sans-serif",
+      fontFamily: theme.fontSans,
       distance: 6,
       overflow: "none",
       textBorderColor: theme.bandHalo,
@@ -426,7 +426,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
                 fill: item.selected ? C.dark : C.eu,
                 align: "center",
                 verticalAlign: "middle",
-                font: `${item.selected ? 800 : 700} ${BAND_FONT}`,
+                font: `${item.selected ? 700 : 600} ${BAND_FONT}`,
                 stroke: theme.bandHalo,
                 lineWidth: 3
               }
@@ -615,7 +615,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
             text: i === 2 ? t`Inattivi (non destagionalizzati)` : name,
             left: 12,
             top: `${i * 32}%`,
-            textStyle: { fontSize: 12, fontWeight: 700, color: C.ink, fontFamily: "Arial, Helvetica, sans-serif" }
+            textStyle: { fontSize: 12, fontWeight: 700, color: C.ink, fontFamily: theme.fontSans }
           })),
           tooltip: { ...tooltipBase, formatter: tooltip },
           axisPointer: { link: [{ xAxisIndex: "all" }] },
