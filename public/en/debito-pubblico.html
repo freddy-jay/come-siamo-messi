@@ -27,10 +27,10 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=185">
-    <link rel="stylesheet" href="/styles.css?v=185">
-    <script defer src="/vendor/echarts.min.js?v=185"></script>
-    <script type="module" src="/app.js?v=185"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=186">
+    <link rel="stylesheet" href="/styles.css?v=186">
+    <script defer src="/vendor/echarts.min.js?v=186"></script>
+    <script type="module" src="/app.js?v=186"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -64,13 +64,6 @@
           <p><b id="debito-intro-answer"></b> The State account only shows how much we pay in interest each year, not how much debt we have in total. Here we use Eurostat data (transmitted by Italy via ISTAT) to answer four questions: how much debt there is, in what form, who holds it, and for how long it was borrowed.</p>
         </div>
 
-        <div class="analysis-toolbar">
-          <span>Read the values</span>
-          <div class="mode-tabs" id="value-mode-switch" role="tablist" aria-label="Adjust the values for inflation">
-            <button type="button" role="tab" class="mode-tab active" data-value-mode="nominal" aria-selected="true">As published</button>
-            <button type="button" role="tab" class="mode-tab" data-value-mode="real" aria-selected="false">In today’s euros</button>
-          </div>
-        </div>
         <details class="supporting-details value-switch-note"><summary>How the euro values are adjusted</summary><p>“As published” means the figures exactly as the source recorded them at the time. “In today’s euros” means the same figures converted into today’s euros using the ISTAT price index, so distant years can be compared.</p></details>
 
         <div class="analysis-pair">

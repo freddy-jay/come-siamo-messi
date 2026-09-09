@@ -175,7 +175,10 @@ void test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP
 void test("la pagina delle pensioni espone il mazzo di domande e il pannello interattivo", async () => {
   const html = await readFile(new URL("../public/pensioni.html", import.meta.url), "utf8");
   assert.match(html, /id="pensioni"/);
-  assert.match(html, /id="value-mode-switch"/);
+  // La rivalutazione per l'inflazione non è più un interruttore in cima alla pagina ma la
+  // terza tab della scheda, accanto al grafico che modifica (mountUnitSwitch): qui si
+  // controlla che il suo contenitore ci sia, altrimenti la pagina resterebbe senza.
+  assert.match(html, /id="pension-units"/);
   assert.match(html, /id="pensions-deck"/);
   assert.match(html, /id="pensions-playground"/);
   assert.match(html, /id="pensions-playground-stage"/);

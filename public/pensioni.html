@@ -27,10 +27,10 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=185">
-    <link rel="stylesheet" href="/styles.css?v=185">
-    <script defer src="/vendor/echarts.min.js?v=185"></script>
-    <script type="module" src="/app.js?v=185"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=186">
+    <link rel="stylesheet" href="/styles.css?v=186">
+    <script defer src="/vendor/echarts.min.js?v=186"></script>
+    <script type="module" src="/app.js?v=186"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -64,13 +64,6 @@
           <p>Nel bilancio dello Stato si vede solo una parte della spesa per le pensioni. Qui usiamo i dati Eurostat (trasmessi dall’Italia via ISTAT) per guardare il sistema intero: quanto costa, chi lo paga, chi riceve una pensione e quante persone si stanno avvicinando all’età per andarci.</p>
         </div>
 
-        <div class="analysis-toolbar">
-          <span>Apri i valori</span>
-          <div class="mode-tabs" id="value-mode-switch" role="tablist" aria-label="Correggi i valori per l’inflazione">
-            <button type="button" role="tab" class="mode-tab active" data-value-mode="nominal" aria-selected="true">Come pubblicato</button>
-            <button type="button" role="tab" class="mode-tab" data-value-mode="real" aria-selected="false">Rivalutato a oggi</button>
-          </div>
-        </div>
         <details class="supporting-details value-switch-note"><summary>Come vengono rivalutati gli euro</summary><p>“Come pubblicato” = le cifre così come la fonte le ha registrate all’epoca. “Rivalutato a oggi” = le stesse cifre tradotte in euro di oggi con l’indice ISTAT dei prezzi, per confrontare anni lontani.</p></details>
 
         <div class="analysis-pair">

@@ -880,9 +880,9 @@ a:active { color: var(--primary-active); }
 .topic-featured b { color: var(--on-dark-accent); }
 .analysis-section { padding-top: 20px; background: var(--paper); }
 .analysis-section .section-heading { margin-bottom: 40px; }
-.analysis-toolbar { margin-bottom: 24px; display: flex; align-items: center; gap: 12px; }
+.analysis-toolbar { margin-bottom: 24px; display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
 .analysis-toolbar > span { color: var(--muted); font-size: 12px; font-weight: 700; }
-.analysis-toolbar .mode-tabs { flex: 1; }
+
 /* L'interruttore cambia tutti i numeri della pagina: chi arriva da un link condiviso
    non è passato dalla home, dove finora stava l'unica spiegazione. */
 .value-switch-note { max-width: 960px; margin: -12px 0 24px; color: var(--ink-secondary); font-size: 14px; line-height: 1.55; }
