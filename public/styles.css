@@ -2480,7 +2480,10 @@ i.mix-financial { background: var(--accent); }
    la infila sotto all'interruttore perde contro .supporting-details, dichiarato dopo. */
 .supporting-details.value-switch-note { margin: -12px 0 24px; }
 .analysis-card .supporting-details .analysis-boundary { margin: 0; padding: 0 0 16px; border: 0; background: transparent; }
-.income-method-grid > .supporting-details { margin: 0; }
+/* .income-method details (riga 1911) dà a ogni <details> di questa sezione 20px di
+   spaziatura e i due bordi: sulle quattro schede del metodo, che ora sono disclosure in
+   griglia, rimetterebbe le scatoline che questa pagina ha appena tolto. */
+.income-method-grid > .supporting-details { margin: 0; padding: 0; border: 0; }
 @media (max-width: 767px) {
   .europe-panel { padding: 12px 8px; }
   .chart-toolbar { margin-block: 8px; }
