@@ -29,6 +29,7 @@
 !/public/app/budget.js
 !/public/app/catalog.js
 !/public/app/charts.js
+!/public/app/controls.js
 !/public/app/debt.js
 !/public/app/execution.js
 !/public/app/format.js

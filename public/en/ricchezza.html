@@ -27,10 +27,10 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=178">
-    <link rel="stylesheet" href="/styles.css?v=178">
-    <script defer src="/vendor/echarts.min.js?v=178"></script>
-    <script type="module" src="/app.js?v=178"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=184">
+    <link rel="stylesheet" href="/styles.css?v=184">
+    <script defer src="/vendor/echarts.min.js?v=184"></script>
+    <script type="module" src="/app.js?v=184"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -67,9 +67,9 @@
 
         <div class="analysis-toolbar">
           <span>Read the values</span>
-          <div class="view-switch value-switch" id="value-mode-switch" role="group" aria-label="Adjust the values for inflation">
-            <button type="button" class="active" data-value-mode="nominal" aria-pressed="true">As published</button>
-            <button type="button" data-value-mode="real" aria-pressed="false">In today’s euros</button>
+          <div class="mode-tabs" id="value-mode-switch" role="tablist" aria-label="Adjust the values for inflation">
+            <button type="button" role="tab" class="mode-tab active" data-value-mode="nominal" aria-selected="true">As published</button>
+            <button type="button" role="tab" class="mode-tab" data-value-mode="real" aria-selected="false">In today’s euros</button>
           </div>
         </div>
         <details class="supporting-details value-switch-note"><summary>How the euro values are adjusted</summary><p>"As published" means the figures exactly as the source recorded them at the time. "In today’s euros" means the same figures converted into today’s euros using the price index published by ISTAT (the national statistics institute), so you can compare distant years.</p></details>

@@ -605,7 +605,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
         </div>
         ${shared.select("lavoro")}
       </div>
-      <div class="analysis-echart come-va-chart tall" data-chart role="img" aria-label="${t`Occupati, disoccupati e inattivi in Italia, trimestre per trimestre, con i governi in carica`}"></div>
+      <div class="analysis-echart come-va-chart" data-chart role="img" aria-label="${t`Occupati, disoccupati e inattivi in Italia, trimestre per trimestre, con i governi in carica`}"></div>
       ${shared.hint}
       <div class="come-va-legend">${MEASURES.map(([, name, color]) => `<span><i style="color:${color}"></i>${name}</span>`).join("")}</div>
       <p class="come-va-note" data-note aria-live="polite"></p>

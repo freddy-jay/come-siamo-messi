@@ -17,6 +17,7 @@ import type {
   StateAccountRow
 } from "../types.ts";
 import { renderEchartsTimeLine, type TimeLinePoint } from "./charts.ts";
+import { mountYearScrubber } from "./controls.ts";
 import { echartsLibrary } from "../echarts.ts";
 import type { EChartsGraphicText, EChartsInstance, EChartsItemStyle, EChartsLabel } from "../echarts.ts";
 import {
@@ -419,6 +420,35 @@ interface SankeyNodeEntry {
 export interface SankeyKeyboardState {
   nodes: readonly SankeyNodeEntry[];
   focus: number;
+}
+
+// I chip degli anni del conto dello Stato. Si rimontano a ogni cambio d'anno perché
+// mountYearScrubber riscrive solo classe e aria-pressed: il markup resta quello del primo
+// disegno, quindi il fuoco non lascia il chip appena premuto.
+export function renderAccountYears(ctx: AppContext): void {
+  const { elements, state } = ctx;
+  const accounts = must(state.accounts, "state-account.json");
+  mountYearScrubber(ctx, elements.accountYear, {
+    years: accounts.series.map(item => item.year),
+    selected: state.accountYear,
+    label: t`Anno del rendiconto`,
+    onSelect: year => {
+      selectAccountYear(ctx, year);
+    }
+  });
+}
+
+// L'unico punto in cui l'anno del conto cambia: chip, tastiera e tocco sul grafico passano
+// tutti di qui, così i tre non possono divergere.
+export function selectAccountYear(ctx: AppContext, year: number): void {
+  if (ctx.state.accountYear === year) return;
+  ctx.state.accountYear = year;
+  const url = new URL(window.location.href);
+  url.searchParams.set("anno", String(year));
+  window.history.replaceState(null, "", url);
+  renderAccountYears(ctx);
+  renderSankey(ctx);
+  renderHistory(ctx);
 }
 
 export function renderSankey(ctx: AppContext): void {
@@ -878,11 +908,7 @@ function renderDetailChart(ctx: AppContext, config: DetailConfig): void {
     // frecce, Home/End, Maiusc+frecce per il confronto, Esc) resta spento: il grafico
     // sarebbe governabile solo con un puntatore, mentre il gemello storico no.
     onSelectYear: year => {
-      if (state.accountYear === year) return;
-      state.accountYear = year;
-      must(elements.accountYear, "#account-year").value = String(year);
-      renderSankey(ctx);
-      renderHistory(ctx);
+      selectAccountYear(ctx, year);
     }
   });
 }
@@ -1054,10 +1080,7 @@ export function renderHistory(ctx: AppContext): void {
     money: true,
     ariaTitle: `${localized(measure.label)}: ${t`andamento dal ${firstRow.year} al ${lastRow.year}`}`,
     onSelectYear: year => {
-      state.accountYear = year;
-      must(elements.accountYear, "#account-year").value = String(year);
-      renderSankey(ctx);
-      renderHistory(ctx);
+      selectAccountYear(ctx, year);
     }
   });
   const realSeriesNote = state.valueMode === "real" ? ` ${t`Serie in euro ${state.inflationBaseYear}, corretta per l’inflazione.`}` : "";
@@ -1382,7 +1405,7 @@ export function renderInflationNote(ctx: AppContext): void {
       const button = mustBe(node, HTMLElement, "[data-value-mode]");
       const mode = button.dataset["valueMode"];
       button.classList.toggle("active", mode === state.valueMode);
-      button.setAttribute("aria-pressed", String(mode === state.valueMode));
+      button.setAttribute("aria-selected", String(mode === state.valueMode));
     });
   }
   const inflationExample = elements.inflationExample;
@@ -1423,8 +1446,11 @@ export function renderInflationNote(ctx: AppContext): void {
 export function renderAccounts(ctx: AppContext): void {
   const { elements, state } = ctx;
   const accounts = must(state.accounts, "state-account.json");
-  state.accountYear = accounts.coverage.latestActualYear;
   const parameters = new URLSearchParams(window.location.search);
+  // L'anno arriva dal link condiviso, se ce n'è uno pubblicato con quel numero: così
+  // "Condividi" riporta chi apre il link sullo stesso anno che aveva chi l'ha mandato.
+  const requestedYear = Number(parameters.get("anno"));
+  state.accountYear = accounts.series.some(item => item.year === requestedYear) ? requestedYear : accounts.coverage.latestActualYear;
   const requestedDetail = parameters.get("detail");
   const requestedChild = parameters.get("child");
   const requestedLeaf = parameters.get("leaf");
@@ -1435,12 +1461,7 @@ export function renderAccounts(ctx: AppContext): void {
       state.accountLeaf = requestedLeaf;
     }
   }
-  const accountYear = must(elements.accountYear, "#account-year");
-  accountYear.innerHTML = [...accounts.series]
-    .reverse()
-    .map(item => `<option value="${item.year}">${item.year}</option>`)
-    .join("");
-  accountYear.value = String(state.accountYear);
+  renderAccountYears(ctx);
   const historyMeasure = must(elements.historyMeasure, "#history-measure");
   historyMeasure.innerHTML = accounts.measures
     .map(measure => `<option value="${escapeHtml(measure.id)}">${escapeHtml(localized(measure.label))}</option>`)

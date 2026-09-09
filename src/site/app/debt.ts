@@ -88,6 +88,7 @@ function renderInterestAnalysis(ctx: AppContext, row: StateAccountRow): void {
   mountUnitSwitch(ctx, ctx.elements.interestUnits, {
     key: "interest",
     baseId: "finalSpending",
+    inflation: true,
     onChange: () => {
       renderInterestMissionCard(ctx);
     }

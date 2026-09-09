@@ -328,7 +328,7 @@
      sankey, l'unico elemento oggi a 30px, cioè sopra la soglia fra i due raggi. */
   --radius: var(--it-radius-smooth);          /* radius-smooth (era 22px, valore assente dal sistema) */
   --radius-rounded: var(--it-radius-rounded); /* radius-rounded: solo .sankey-shell */
-  --radius-pill: var(--it-radius-circle);    /* radius-circle: chip, nav-group-toggle, unit-switch, skip-link */
+  --radius-pill: var(--it-radius-circle);    /* radius-circle: chip, year-chip, nav-group-toggle, skip-link */
   --radius-mark: 8px;     /* fuori sistema: la scatola del marchio, scelta dell'utente */
 
   /* ---------------------------------------------------------------- ombre
@@ -796,10 +796,10 @@ a:active { color: var(--primary-active); }
 .sankey-shell { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
 .sankey-toolbar { min-height: 64px; padding: 8px 24px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px; font-weight: 700; }
 .sankey-toolbar > div { display: flex; align-items: center; gap: 8px; color: var(--ink); }
-.sankey-toolbar .sankey-toolbar-actions { gap: 16px; color: var(--muted); }
-.sankey-year { min-height: 52px; padding: 4px 12px; display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--card); }
-.sankey-year span { color: var(--muted); font-size: 14px; }
-.sankey-year select { border: 0; outline: 0; color: var(--ink); background: transparent; font-size: 12px; font-weight: 700; cursor: pointer; }
+.sankey-toolbar .sankey-toolbar-actions { min-width: 0; gap: 16px; color: var(--muted); }
+/* I chip degli anni nella barra della scheda del conto: prendono la riga che avanza, e
+   sul telefono la riga intera, perché una fila di anni schiacciata a 120px non si legge. */
+.sankey-years { flex: 1 1 320px; min-width: 0; }
 .sankey-toolbar-actions button { min-height: 44px; padding: 4px 12px; border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--primary); background: var(--card); font-size: 12px; font-weight: 700; cursor: pointer; }
 .sankey-toolbar-actions .value-switch { border-color: var(--line); }
 .sankey-toolbar-actions .value-switch button { font-size: 12px; }
@@ -882,7 +882,7 @@ a:active { color: var(--primary-active); }
 .analysis-section .section-heading { margin-bottom: 40px; }
 .analysis-toolbar { margin-bottom: 24px; display: flex; align-items: center; gap: 12px; }
 .analysis-toolbar > span { color: var(--muted); font-size: 12px; font-weight: 700; }
-.analysis-toolbar .value-switch { border: 1px solid var(--line); }
+.analysis-toolbar .mode-tabs { flex: 1; }
 /* L'interruttore cambia tutti i numeri della pagina: chi arriva da un link condiviso
    non è passato dalla home, dove finora stava l'unica spiegazione. */
 .value-switch-note { max-width: 960px; margin: -12px 0 24px; color: var(--ink-secondary); font-size: 14px; line-height: 1.55; }
@@ -931,14 +931,21 @@ a:active { color: var(--primary-active); }
 .analysis-card-value small { color: var(--muted); font-size: 12px; }
 /* Grafici ECharts: riempiono il contenitore, niente scroll orizzontale né sfumature ai bordi
    (la libreria ridisegna alla larghezza disponibile, anche su mobile). */
-/* L'altezza dei grafici segue lo schermo: compatta su mobile, ampia su desktop. */
-.analysis-echart { width: 100%; height: clamp(250px, 34vw, 380px); }
+/* L'altezza dei grafici segue lo schermo, con una regola sola per tutto il sito: 240px sotto
+   576px, 300px fino a 991px, 360px sopra. Prima ogni componente si scriveva la sua misura e
+   non tornavano: .history-echart era fissa a 330px, .come-va-chart.tall arrivava a 500px su
+   una tela da 358px. Le 21 barre di /regioni sono l'eccezione dichiarata: hanno una riga per
+   territorio e un'altezza fissa non le conterrebbe. */
+:root { --chart-height: 240px; }
+.analysis-echart { width: 100%; height: var(--chart-height); }
 /* Il grafico di scena segue la larghezza del palco come gli altri widget (flow-steps,
    stack-board): a 780px fissi restava una scatolina centrata con mezzo schermo vuoto. */
-.stage-echart { width: min(100%, 1020px); max-width: none; height: clamp(280px, 24vw, 360px); margin-inline: auto; }
+.stage-echart { width: min(100%, 1020px); max-width: none; height: var(--chart-height); margin-inline: auto; }
 .stack-echart { max-width: none; height: 96px; }
-.history-echart { height: 330px; }
-.detail-echart { height: 260px; }
+.history-echart { height: var(--chart-height); }
+.detail-echart { height: var(--chart-height); }
+@media (min-width: 576px) { :root { --chart-height: 300px; } }
+@media (min-width: 992px) { :root { --chart-height: 360px; } }
 /* !important: le regole storiche ".analysis-card svg" (larghezza fissa + sfumatura ai bordi)
    non devono toccare l'SVG interno generato da ECharts. */
 .analysis-echart svg { width: 100% !important; height: 100% !important; max-width: none !important; -webkit-mask-image: none !important; mask-image: none !important; }
@@ -970,18 +977,14 @@ a:active { color: var(--primary-active); }
 /* Chart guidance reads as a caption; the unit switch keeps its own full-width row. */
 .chart-toolbar { margin: 12px 0 4px; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 8px 12px; }
 .chart-toolbar .analysis-play-hint { margin: 0; }
-/* L'interruttore sta su una riga sua: dentro alla riga del suggerimento la nota avrebbe
-   la larghezza dei due pulsanti e si spezzerebbe una parola per riga. */
-.chart-units { flex-basis: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
-.unit-switch { flex: none; }
-/* Bersaglio comodo anche col pollice: col padding del gruppo si arriva a ~39px. */
-.unit-switch button { padding: 8px 12px; font-size: 14px; }
-.unit-note { max-width: 62ch; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
-.unit-note[hidden] { display: none; }
-.analysis-card-dark .unit-note { color: var(--on-dark-soft); }
-.analysis-card-dark .unit-switch { border-color: var(--on-dark-border); background: var(--on-dark-fill); }
-.analysis-card-dark .unit-switch button { color: var(--on-dark-soft); }
-.analysis-card-dark .unit-switch button.active { color: var(--on-dark-accent-ink); background: var(--on-dark-accent); }
+/* Le tab stanno su una riga loro: dentro alla riga del suggerimento la nota avrebbe la
+   larghezza delle tab e si spezzerebbe una parola per riga. */
+.chart-units { flex-basis: 100%; display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+.chart-units .mode-tabs { width: 100%; }
+.analysis-card-dark .mode-note { color: var(--on-dark-soft); }
+.analysis-card-dark .mode-tabs { border-bottom-color: var(--on-dark-border); }
+.analysis-card-dark .mode-tab { color: var(--on-dark-soft); }
+.analysis-card-dark .mode-tab.active { border-bottom-color: var(--on-dark-accent); color: var(--on-dark-accent); }
 .analysis-play-hint span { display: inline-block; margin-right: 4px; }
 .analysis-play-chart { touch-action: manipulation; }
 .analysis-card .analysis-boundary { margin: 0 -32px; background: var(--card); }
@@ -1030,6 +1033,10 @@ a:active { color: var(--primary-active); }
 .playground-head { padding: 24px 24px 16px; display: flex; align-items: end; justify-content: space-between; gap: 32px; border-bottom: 1px solid var(--line); }
 .playground-head h3 { max-width: 720px; margin: 0; font-family: var(--font-display); font-size: clamp(32px, 3.5vw, 56px); letter-spacing: var(--tracking-narrow); line-height: 1; }
 .playground-head > div:first-child > p:not(.analysis-number) { max-width: 700px; margin: 12px 0 0; color: var(--muted); font-size: 14px; }
+/* I chip degli anni di una scena stanno sopra agli altri comandi, su una riga loro: sono
+   il comando che il lettore usa di più e non deve finire in fondo a una griglia. */
+.playground-years { margin-bottom: 8px; }
+.playground-years:empty { display: none; }
 .playground-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); align-items: stretch; gap: 8px; }
 /* In home la scheda non ha titolo proprio (sta nell'intestazione della sezione): senza
    questa regola la testata resterebbe una fascia bianca vuota sopra ai controlli. */
@@ -1315,6 +1322,45 @@ i.mix-financial { background: var(--stack-3); }
 .view-switch { padding: 4px; display: flex; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--card); }
 .view-switch button { min-height: 44px; padding: 4px 16px; border: 0; border-radius: var(--radius-pill); color: var(--muted); background: transparent; font-size: 14px; font-weight: 700; cursor: pointer; }
 .view-switch button.active { color: var(--on-primary); background: var(--primary); }
+
+/* Comandi condivisi sopra a ogni grafico (src/site/app/controls.ts). I chip degli anni
+   sostituiscono i menu a tendina dell'anno: tre tocchi diventano uno, e la fila mostra
+   quali anni ci sono. Il bersaglio è 44px su ogni larghezza. */
+.year-scrubber { display: flex; align-items: center; gap: 8px; }
+.year-step { flex: none; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink); background: var(--card); font-size: 20px; line-height: 1; cursor: pointer; }
+.year-step:hover:not(:disabled) { border-color: var(--line-strong); }
+.year-step:disabled { color: var(--muted); cursor: default; opacity: .45; }
+/* La fila scorre da sola e il chip scelto ci viene portato dentro da revealWithin():
+   con ventitré anni non ci stanno tutti, e l'anno scelto deve restare sempre visibile. */
+.year-scrubber-track { flex: 1; min-width: 0; padding: 2px; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; scroll-behavior: smooth; }
+.year-scrubber-track::-webkit-scrollbar { display: none; }
+.year-chip { flex: none; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--ink-secondary); background: var(--card); font-family: var(--font-mono); font-size: 14px; font-weight: 500; cursor: pointer; }
+.year-chip:hover { border-color: var(--line-strong); color: var(--ink); }
+.year-chip:focus-visible, .year-step:focus-visible, .mode-tab:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.year-chip.active { border-color: var(--ink); color: var(--on-selected); background: var(--ink); }
+
+/* Le tab di modo: un solo componente al posto di .value-switch, .unit-switch e .view-switch,
+   sempre nello stesso punto, sopra al grafico. Tab di testo e non pillole, così non
+   competono con i chip degli anni che stanno una riga più su. */
+.mode-tabs { display: flex; flex-wrap: wrap; gap: 16px; border-bottom: 1px solid var(--line); }
+.mode-tab { min-height: 44px; padding: 0 2px; border: 0; border-bottom: 2px solid transparent; color: var(--muted); background: transparent; font-size: 14px; font-weight: 700; cursor: pointer; }
+.mode-tab:hover { color: var(--ink); }
+.mode-tab.active { border-bottom-color: var(--primary); color: var(--primary); }
+.mode-note { max-width: 62ch; margin: 8px 0 0; color: var(--ink-secondary); font-size: 14px; line-height: 1.55; }
+.mode-note[hidden] { display: none; }
+
+/* L'anno e il valore scelti, scritti sopra la tela: sul telefono il tooltip sparisce appena
+   si alza il dito e chi usa lo screen reader non lo vede mai. Accanto, da 992px in su, il
+   chip che arma il confronto fra due anni (sotto resta il trascinamento). */
+.chart-head { min-height: 44px; margin: 0 0 4px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.chart-selection { margin: 0; color: var(--ink); font-family: var(--font-mono); font-size: 14px; font-weight: 500; }
+.chart-head.dark .chart-selection { color: var(--on-dark); }
+.compare-chip { min-height: 44px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: var(--radius-pill); color: var(--primary); background: var(--card); font-size: 14px; font-weight: 700; cursor: pointer; }
+.compare-chip:hover { border-color: var(--primary); }
+.compare-chip.active { border-color: var(--ink); color: var(--on-selected); background: var(--ink); }
+.compare-chip[hidden] { display: none; }
+.chart-head.dark .compare-chip { border-color: var(--on-dark-border); color: var(--on-dark-accent); background: var(--on-dark-fill); }
+.chart-head.dark .compare-chip.active { border-color: var(--on-dark-accent); color: var(--on-dark-accent-ink); background: var(--on-dark-accent); }
 .dataset-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .dataset-card { position: relative; min-height: 365px; padding: 24px; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); transition: transform .2s, box-shadow .2s, border-color .2s; }
 .dataset-card:hover { transform: translateY(-3px); border-color: var(--line-strong); box-shadow: var(--elevation-medium); }
@@ -1533,8 +1579,7 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
   .sankey-hint { display: none; }
   /* Il suggerimento torna quando il diagramma è davvero in pagina (flusso completo aperto). */
   .sankey-shell.show-full-flow .sankey-hint { display: inline; }
-  /* I due comandi della scheda del conto arrivano al bersaglio da 44px. */
-  .sankey-year { min-height: 44px; padding: 8px 12px; }
+  .sankey-years { flex: 1 1 100%; order: -1; }
   .sankey-scroll { padding: 12px 8px 0; }
   .account-kpis { grid-template-columns: 1fr; }
   .account-kpi { min-height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
@@ -2037,8 +2082,6 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
    e le larghezze uguali facevano leggere un valore grande come una serie di cifre slegate.
    Restano nella tabella e sulle tacche, dove i numeri si incolonnano davvero. */
 .come-va-values b { color: var(--primary-strong); }
-.come-va-chart { height: clamp(300px, 34vw, 380px); }
-.come-va-chart.tall { height: clamp(470px, 52vw, 540px); }
 .come-va-legend { margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 8px 16px; color: var(--muted); font-size: 14px; }
 .come-va-legend i { display: inline-block; width: 16px; height: 0; margin-right: 8px; border-top: 3px solid currentColor; border-radius: var(--radius); vertical-align: middle; }
 .come-va-note { margin: 8px 0 12px; color: var(--ink-secondary); font-size: 14px; }
@@ -2054,8 +2097,7 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
   .come-va-values { gap: 8px; }
   .come-va-values.values-3 b { font-size: clamp(16px, 5.4vw, 28px); }
   .come-va-values.values-2 b { font-size: clamp(20px, 6vw, 28px); }
-  .come-va-chart { height: 320px; width: calc(100% + 24px); margin-inline: -12px; }
-  .come-va-chart.tall { height: 500px; }
+  .come-va-chart { width: calc(100% + 24px); margin-inline: -12px; }
   .come-va-card .europe-method { margin: 0 -20px; padding: 16px 20px; }
 }
 
@@ -2174,7 +2216,7 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
 
 /* Queste regole dichiarano un display esplicito, che nel foglio d'autore batte il
    [hidden] del browser: senza una riga dedicata l'attributo non nasconde niente. Stessa
-   forma già usata da .sankey-detail[hidden] e .unit-note[hidden]. Vale anche per
+   forma già usata da .sankey-detail[hidden] e .mode-note[hidden]. Vale anche per
    .load-more, che eredita display: inline-flex da .button e finora restava in pagina
    anche quando renderCatalog lo dichiarava nascosto. */
 .hero-proof[hidden], .theme-strip[hidden], .catalog-tools[hidden], .results-line[hidden],
@@ -2209,7 +2251,7 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
 /* I quattro menu a tendina della home azzeravano l'anello di messa a fuoco con
    outline: 0 senza rimetterlo: da tastiera si perdeva il segnaposto sui comandi
    che pilotano tutta la pagina. Stessa forma usata da .come-va-select. */
-.sankey-year:focus-within, .history-copy label:focus-within, #home-anomalies-controls label:focus-within { outline: 3px solid var(--primary); outline-offset: 2px; }
+.history-copy label:focus-within, #home-anomalies-controls label:focus-within { outline: 3px solid var(--primary); outline-offset: 2px; }
 /* La frase di lettura del grafico storico era solo per i lettori di schermo: senza
    toccare il grafico nessun valore era leggibile in nessun altro modo. */
 .history-summary-note { margin: 12px 0 0; color: var(--on-dark-soft); font-size: 14px; }

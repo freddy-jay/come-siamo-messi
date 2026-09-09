@@ -362,7 +362,6 @@ export const EN: Readonly<Record<string, string>> = {
   "La quota mette a rapporto due importi dello stesso anno: non cambia se scegli “Rivalutato a oggi”. E può scendere anche quando la spesa in euro sale, se il resto del bilancio cresce di più: è successo nel 2020.":
     "The share sets two amounts from the same year against each other: it doesn’t change if you choose “In today’s euros”. And it can fall even when spending in euros rises, if the rest of the budget grows more: that happened in 2020.",
   "In euro": "In euros",
-  "Unità di misura del grafico: in euro o in quota {0}": "Chart unit: in euros or as a share {0}",
   "Fonte: BDAP · Ragioneria Generale dello Stato": "Source: BDAP · Ragioneria Generale dello Stato",
   "apri la pubblicazione sulle spese ↗": "open the spending publication ↗",
   "apri la pubblicazione sulle entrate ↗": "open the revenue publication ↗",
@@ -1689,5 +1688,18 @@ export const EN: Readonly<Record<string, string>> = {
   "Passa alla pagina chiara": "Switch to the light page",
   "Passa alla pagina scura": "Switch to the dark page",
   "Pagina chiara": "Light page",
-  "Pagina scura": "Dark page"
+  "Pagina scura": "Dark page",
+
+  // I comandi condivisi sopra a ogni grafico (src/site/app/controls.ts): chip degli anni,
+  // tab di modo, chip del confronto, selezione scritta sopra la tela.
+  "Anno del rendiconto": "Year of the account",
+  "Anno precedente": "Previous year",
+  "Anno successivo": "Next year",
+  "Come leggere il grafico": "How to read the chart",
+  "Come leggere il grafico: in euro o in quota {0}": "How to read the chart: in euros or as a share {0}",
+  "Confronta due anni": "Compare two years",
+  "Nessun anno selezionato": "No year selected",
+  "Rivalutato a oggi": "In today’s euros",
+  "Scegli il primo anno": "Pick the first year",
+  "Scegli il secondo anno": "Pick the second year"
 };

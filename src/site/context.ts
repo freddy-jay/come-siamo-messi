@@ -7,6 +7,7 @@ import { must, mustBe } from "./errors.ts";
 import type { AppState, PageElements, PlaygroundController, PlaygroundId, UnitKey, UnitMode } from "./types.ts";
 // Solo tipi: a runtime charts.ts e home.ts importano il contesto, non il contrario.
 import type { CategoryBarsState, StackState, TimeLineState } from "./app/charts.ts";
+import type { ControlHostState } from "./app/controls.ts";
 import type { SankeyKeyboardState } from "./app/home.ts";
 
 // Quante schede alla volta nel catalogo: è il valore di partenza di state.visible, che
@@ -37,6 +38,9 @@ export interface AppContext {
   // una proprietà inventata sul nodo (container._compare), che nessun tipo copriva.
   readonly chartCompare: WeakMap<HTMLElement, CompareRange>;
   readonly chartTimeLines: WeakMap<HTMLElement, TimeLineState>;
+  // I chip degli anni e le tab di modo: markup disegnato una volta sola, ascoltatori legati
+  // una volta sola, e qui la lista di anni e la funzione di scelta del render corrente.
+  readonly chartControls: WeakMap<HTMLElement, ControlHostState>;
   readonly chartStacks: WeakMap<HTMLElement, StackState>;
   readonly chartCategoryBars: WeakMap<HTMLElement, CategoryBarsState>;
   readonly sankeyKeyboard: WeakMap<HTMLElement, SankeyKeyboardState>;
@@ -128,7 +132,7 @@ export function collectElements(root: Document): PageElements {
     license: query(root, "#license", HTMLElement),
     atlasGrid: query(root, "#atlas-grid", HTMLElement),
     atlasMethod: query(root, "#atlas-method", HTMLElement),
-    accountYear: query(root, "#account-year", HTMLSelectElement),
+    accountYear: query(root, "#account-year", HTMLElement),
     accountEdition: query(root, "#account-edition", HTMLElement),
     valueModeSwitch: query(root, "#value-mode-switch", HTMLElement),
     sankeyBack: query(root, "#sankey-back", HTMLButtonElement),
@@ -252,6 +256,7 @@ export function createAppContext(root: Document): AppContext {
     playgrounds: new Map(),
     chartCompare: new WeakMap(),
     chartTimeLines: new WeakMap(),
+    chartControls: new WeakMap(),
     chartStacks: new WeakMap(),
     chartCategoryBars: new WeakMap(),
     sankeyKeyboard: new WeakMap()

@@ -81,6 +81,7 @@ function renderPensionAnalysis(ctx: AppContext, row: StateAccountRow): void {
   mountUnitSwitch(ctx, ctx.elements.pensionUnits, {
     key: "pension",
     baseId: "finalSpending",
+    inflation: true,
     onChange: () => {
       renderPensionMissionCard(ctx);
     }

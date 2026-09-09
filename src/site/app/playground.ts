@@ -18,6 +18,7 @@ import type {
 import { echartsLibrary, scrollChartToLatest } from "./charts.ts";
 import { escapeHtml, escapeLabel } from "./format.ts";
 import { t } from "./i18n.ts";
+import { mountYearScrubber } from "./controls.ts";
 import { SHARE_BASES, unitMode } from "./state.ts";
 
 // Ogni renderer di scena deve restituire una view completa: render() legge view.title,
@@ -104,6 +105,18 @@ function cssEscape(value: string): string {
   return api?.escape ? api.escape(value) : value;
 }
 
+// Il nodo dei chip degli anni di una scena: nasce accanto ai controlli la prima volta che una
+// scena ne chiede, e resta lì anche quando la scena successiva non ne ha (svuotato), così il
+// suo ascoltatore, legato una volta sola da mountYearScrubber, non va rilegato.
+function sceneYearHost(controls: HTMLElement): HTMLElement {
+  const existing = controls.previousElementSibling;
+  if (existing?.classList.contains("playground-years")) return mustBe(existing, HTMLElement, ".playground-years");
+  const host = document.createElement("div");
+  host.className = "playground-years";
+  controls.insertAdjacentElement("beforebegin", host);
+  return host;
+}
+
 // Fabbrica condivisa da analisi/pensioni/debito/anomalie in home: stessa struttura
 // (mazzo di schede opzionale, controlli, stage, readout) dietro nomi di elementi diversi.
 // deckScenes finiscono nel mazzo cliccabile; deepScenes restano raggiungibili solo da URL.
@@ -164,7 +177,26 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
     // stamparci dentro "undefined", vorrebbe dire dare per scritta una frase che non c'è.
     if (els.title) els.title.textContent = view.title ?? scene.title ?? "";
     if (els.lead) els.lead.textContent = view.lead ?? scene.lead ?? "";
-    must(els.controls, "controlli del pannello").innerHTML = view.controls;
+    // I chip degli anni vivono in un nodo proprio, inserito una volta sola prima dei
+    // controlli: quello di view.controls viene riscritto a ogni render e i chip
+    // perderebbero il fuoco appena premuti. La scelta passa dalla stessa strada dei <select>
+    // (selection["year"] + onControlChange), così le scene non hanno un secondo canale.
+    const controlsNode = must(els.controls, "controlli del pannello");
+    const years = view.years;
+    mountYearScrubber(ctx, sceneYearHost(controlsNode), {
+      years: years?.years ?? [],
+      selected: years?.selected ?? null,
+      label: years?.label ?? t`Anno`,
+      onSelect: year => {
+        const selections = readSelections(ctx.state);
+        const selection = selections[sceneId] ?? {};
+        selection["year"] = String(year);
+        onControlChange?.(sceneId, "year", selection);
+        selections[sceneId] = selection;
+        render();
+      }
+    });
+    controlsNode.innerHTML = view.controls;
     // Premendo Invio su un pulsante dello stage il markup viene riscritto e quel pulsante
     // sparisce: il fuoco tornerebbe al body a ogni scelta. Ce lo ricordiamo per rimetterlo
     // sull'equivalente nel markup nuovo.
@@ -269,6 +301,10 @@ export interface UnitSwitchOptions {
   readonly key: UnitKey;
   readonly baseId: ShareBaseId;
   readonly absoluteLabel?: string;
+  // Terza tab "Rivalutato a oggi" per le schede che mostrano euro. Non tocca l'unità della
+  // scheda ma lo stato globale AppState.valueMode: la scelta vale su tutto il sito, così non
+  // va rifatta pagina per pagina, ma resta a portata di dito sopra a ogni grafico.
+  readonly inflation?: boolean;
   readonly onChange: () => void;
 }
 
@@ -278,23 +314,34 @@ export interface UnitSwitchOptions {
 // cadere nel vuoto un tocco arrivato fra due ridisegni.
 export function mountUnitSwitch(ctx: AppContext, container: HTMLElement | null, options: UnitSwitchOptions): void {
   if (!container) return;
-  const { key, baseId, absoluteLabel = t`In euro`, onChange } = options;
+  const { key, baseId, absoluteLabel = t`In euro`, inflation = false, onChange } = options;
   const base = SHARE_BASES[baseId];
   ctx.units.renderers.set(key, onChange);
-  if (container.dataset["unitHost"] !== key) {
-    container.dataset["unitHost"] = key;
-    const button = (mode: UnitMode, text: string): string =>
-      `<button type="button" data-unit-key="${escapeHtml(key)}" data-unit="${mode}">${escapeHtml(text)}</button>`;
-    container.innerHTML = `<div class="view-switch unit-switch" role="group" aria-label="${t`Unità di misura del grafico: in euro o in quota ${escapeHtml(base.long)}`}">${button("absolute", absoluteLabel)}${button("share", base.button)}</div><p class="unit-note" hidden></p>`;
+  const signature = `${key}:${inflation ? "real" : "nominal"}`;
+  if (container.dataset["unitHost"] !== signature) {
+    container.dataset["unitHost"] = signature;
+    // "In euro" e "Rivalutato a oggi" portano tutt'e due data-unit="absolute": la quota è
+    // l'unica cosa che cambia l'unità della scheda, la rivalutazione cambia solo il modo
+    // globale, e i due ascoltatori di app.ts leggono ciascuno il proprio attributo.
+    const tab = (mode: UnitMode, text: string, valueMode: string | null): string =>
+      `<button type="button" role="tab" class="mode-tab" data-unit-key="${escapeHtml(key)}" data-unit="${mode}"${valueMode === null ? "" : ` data-value-mode="${valueMode}"`} aria-selected="false">${escapeHtml(text)}</button>`;
+    const tabs = inflation
+      ? tab("absolute", absoluteLabel, "nominal") + tab("share", base.button, null) + tab("absolute", t`Rivalutato a oggi`, "real")
+      : tab("absolute", absoluteLabel, null) + tab("share", base.button, null);
+    container.innerHTML = `<div class="mode-tabs" role="tablist" aria-label="${t`Come leggere il grafico: in euro o in quota ${escapeHtml(base.long)}`}">${tabs}</div><p class="mode-note" hidden></p>`;
   }
   const isShare = unitMode(ctx, key) === "share";
+  const isReal = inflation && ctx.state.valueMode === "real";
   container.querySelectorAll("button[data-unit]").forEach(item => {
     const node = mustBe(item, HTMLButtonElement, "button[data-unit]");
-    const active = (node.dataset["unit"] === "share") === isShare;
+    const valueMode = node.dataset["valueMode"] ?? null;
+    const active = isShare
+      ? node.dataset["unit"] === "share"
+      : node.dataset["unit"] === "absolute" && (valueMode === null || (valueMode === "real") === isReal);
     node.classList.toggle("active", active);
-    node.setAttribute("aria-pressed", String(active));
+    node.setAttribute("aria-selected", String(active));
   });
-  const note = mustBe(container.querySelector(".unit-note"), HTMLElement, ".unit-note");
+  const note = mustBe(container.querySelector(".mode-note"), HTMLElement, ".mode-note");
   note.textContent = isShare ? base.note : "";
   note.hidden = !isShare;
 }

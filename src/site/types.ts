@@ -73,10 +73,21 @@ export type SceneSelection = Record<string, string | number | null>;
 
 // Quello che ogni renderer di scena deve restituire: mountPlayground legge questi campi
 // senza guardie, quindi non possono mancare.
+// Gli anni di una scena non stanno in controls come gli altri comandi: quel markup viene
+// riscritto a ogni render (cioè a ogni movimento del puntatore sul grafico) e i chip
+// perderebbero il fuoco. mountPlayground li monta in un nodo suo, stabile, che
+// mountYearScrubber aggiorna cambiando solo classe e aria-pressed.
+export interface SceneYears {
+  readonly years: readonly number[];
+  readonly selected: number | null;
+  readonly label?: string | undefined;
+}
+
 export interface SceneView {
   title?: string;
   lead?: string;
   controls: string;
+  years?: SceneYears | undefined;
   stage: string;
   readout: string;
   boundary: string;
@@ -1438,7 +1449,7 @@ export interface PageElements {
   readonly license: HTMLElement | null;
   readonly atlasGrid: HTMLElement | null;
   readonly atlasMethod: HTMLElement | null;
-  readonly accountYear: HTMLSelectElement | null;
+  readonly accountYear: HTMLElement | null;
   readonly accountEdition: HTMLElement | null;
   readonly valueModeSwitch: HTMLElement | null;
   readonly sankeyBack: HTMLButtonElement | null;

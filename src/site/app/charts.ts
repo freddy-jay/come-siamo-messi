@@ -81,6 +81,11 @@ export interface TimeLineState {
   signature: string | null;
   dragging: boolean;
   bound: boolean;
+  // Il chip "Confronta due anni" arma il confronto senza trascinare: il primo tocco fissa
+  // compareAnchor, il secondo chiude l'intervallo. Il trascinamento resta come prima e su
+  // telefono è l'unico modo, perché il chip sotto i 992px non si disegna.
+  compareArmed: boolean;
+  compareAnchor: number | null;
   renderCompare: () => void;
 }
 
@@ -223,6 +228,31 @@ function createComparePanel(ctx: AppContext, container: HTMLElement): HTMLElemen
   return panel;
 }
 
+// Sotto questa larghezza il chip "Confronta due anni" non si disegna: sul telefono la barra
+// sopra al grafico resta ai soli anni e il confronto si fa trascinando, come già oggi.
+const COMPARE_CHIP_MIN_WIDTH = 992;
+
+// La testata sopra la tela: l'anno e il valore scelti scritti in chiaro (il tooltip sparisce
+// appena si alza il dito, e chi legge con lo screen reader non lo vede mai) e, da 992px in su,
+// il chip che arma il confronto fra due anni. Nasce su richiesta accanto al grafico, così
+// nessuna pagina deve aggiungerla al proprio markup.
+function createChartHead(ctx: AppContext, container: HTMLElement): HTMLElement {
+  const head = document.createElement("div");
+  head.className = "chart-head";
+  head.innerHTML = `<p class="chart-selection" data-chart-selection></p><button type="button" class="compare-chip" data-compare-toggle aria-pressed="false" hidden>${t`Confronta due anni`}</button>`;
+  container.insertAdjacentElement("beforebegin", head);
+  head.addEventListener("click", event => {
+    if (!mustBe(event.target, Element, "bersaglio del click sulla testata del grafico").closest("[data-compare-toggle]")) return;
+    const state = ctx.chartTimeLines.get(container);
+    if (!state) return;
+    state.compareArmed = !state.compareArmed;
+    state.compareAnchor = null;
+    if (!state.compareArmed) ctx.chartCompare.delete(container);
+    state.renderCompare();
+  });
+  return head;
+}
+
 export function renderEchartsTimeLine(
   ctx: AppContext,
   container: HTMLElement | null,
@@ -276,7 +306,15 @@ export function renderEchartsTimeLine(
   const signature = years.join(",");
   const binding: TimeLineBinding = { years, selectedYear, onSelectYear, points, formatValue, money, share, dark };
   const existing = ctx.chartTimeLines.get(container);
-  const chartState: TimeLineState = existing ?? { binding, signature: null, dragging: false, bound: false, renderCompare: () => undefined };
+  const chartState: TimeLineState = existing ?? {
+    binding,
+    signature: null,
+    dragging: false,
+    bound: false,
+    compareArmed: false,
+    compareAnchor: null,
+    renderCompare: () => undefined
+  };
   if (!existing) ctx.chartTimeLines.set(container, chartState);
   if (chartState.signature !== signature) {
     chartState.signature = signature;
@@ -372,12 +410,34 @@ export function renderEchartsTimeLine(
   const sibling = container.nextElementSibling;
   const panel = sibling?.classList.contains("timeline-compare") ? mustBe(sibling, HTMLElement, "pannello di confronto") : createComparePanel(ctx, container);
   if (dark) panel.classList.add("dark");
+  const before = container.previousElementSibling;
+  const head = before?.classList.contains("chart-head") ? mustBe(before, HTMLElement, "testata del grafico") : createChartHead(ctx, container);
+  if (dark) head.classList.add("dark");
   chartState.renderCompare = () => {
     const meta = chartState.binding;
     const compare = ctx.chartCompare.get(container);
     const summary = compare ? compareSummary(ctx, meta.points, compare.from, compare.to, meta) : null;
     panel.hidden = !summary;
     if (summary) panel.innerHTML = `<div>${summary}</div><button type="button" data-compare-clear aria-label="${t`Azzera il confronto`}">×</button>`;
+    // Si scrive il testo, non si ricrea il nodo: questa riga cambia a ogni movimento del
+    // puntatore sulla tela, e riscrivere il markup porterebbe via il fuoco al chip accanto.
+    const selection = mustBe(head.querySelector("[data-chart-selection]"), HTMLElement, "[data-chart-selection]");
+    const current = meta.points.find(item => item.year === meta.selectedYear);
+    selection.textContent =
+      meta.selectedYear === null
+        ? ""
+        : `${meta.selectedYear} · ${current && isFiniteValue(current.value) ? meta.formatValue(current.value) : t`dato non disponibile`}`;
+    const chip = mustBe(head.querySelector("[data-compare-toggle]"), HTMLButtonElement, "[data-compare-toggle]");
+    // Il chip vive solo dove c'è un anno da scegliere e solo da 992px in su: sotto, la barra
+    // sopra al grafico resta ai chip degli anni e il confronto si fa trascinando.
+    chip.hidden = meta.onSelectYear === null || window.innerWidth < COMPARE_CHIP_MIN_WIDTH;
+    chip.classList.toggle("active", chartState.compareArmed);
+    chip.setAttribute("aria-pressed", String(chartState.compareArmed));
+    chip.textContent = !chartState.compareArmed
+      ? t`Confronta due anni`
+      : chartState.compareAnchor === null
+        ? t`Scegli il primo anno`
+        : t`Scegli il secondo anno`;
     chart.setOption({ series: [{ markArea: markAreas() }] });
   };
   chartState.renderCompare();
@@ -421,9 +481,21 @@ export function renderEchartsTimeLine(
       chartState.renderCompare();
     });
     const endDrag = (event: PointerEvent): void => {
-      // Una pressione senza trascinamento è un tocco: azzera il confronto e lascia che
-      // sia la selezione dell'anno a rispondere.
-      if (dragOrigin !== null && !chartState.dragging && ctx.chartCompare.has(container)) {
+      // Col chip premuto il tocco non azzera: il primo fissa l'anno di partenza, il secondo
+      // chiude l'intervallo e il chip si spegne.
+      if (dragOrigin !== null && !chartState.dragging && chartState.compareArmed) {
+        if (chartState.compareAnchor === null) {
+          chartState.compareAnchor = dragOrigin;
+          ctx.chartCompare.delete(container);
+        } else {
+          ctx.chartCompare.set(container, { from: chartState.compareAnchor, to: dragOrigin });
+          chartState.compareAnchor = null;
+          chartState.compareArmed = false;
+        }
+        chartState.renderCompare();
+      } else if (dragOrigin !== null && !chartState.dragging && ctx.chartCompare.has(container)) {
+        // Una pressione senza trascinamento è un tocco: azzera il confronto e lascia che
+        // sia la selezione dell'anno a rispondere.
         ctx.chartCompare.delete(container);
         chartState.renderCompare();
       }
@@ -444,7 +516,7 @@ export function renderEchartsTimeLine(
     chart.on("updateAxisPointer", event => {
       const meta = chartState.binding;
       const axisInfo = event.axesInfo?.[0];
-      if (!meta.onSelectYear || !axisInfo || chartState.dragging) return;
+      if (!meta.onSelectYear || !axisInfo || chartState.dragging || chartState.compareArmed) return;
       const year = meta.years[axisInfo.value];
       if (year != null && year !== meta.selectedYear) meta.onSelectYear(year);
     });
@@ -461,9 +533,11 @@ export function renderEchartsTimeLine(
         // Con Maiusc le frecce allargano il confronto invece di spostare l'anno: è
         // l'equivalente da tastiera del trascinamento fra due punti. Esc lo azzera.
         const compare = ctx.chartCompare.get(container);
-        if (event.key === "Escape" && compare) {
+        if (event.key === "Escape" && (compare || chartState.compareArmed)) {
           event.preventDefault();
           ctx.chartCompare.delete(container);
+          chartState.compareArmed = false;
+          chartState.compareAnchor = null;
           chartState.renderCompare();
           return;
         }
@@ -492,6 +566,10 @@ export function renderEchartsTimeLine(
     }
     new ResizeObserver(() => {
       chart.resize();
+      // La visibilità del chip dipende dalla larghezza: senza questo, passando da telefono a
+      // desktop (rotazione, finestra allargata) il chip resterebbe nascosto fino al render
+      // successivo, che su una scheda ferma non arriva mai.
+      chartState.renderCompare();
     }).observe(container);
   }
   const currentPoint = points.find(item => item.year === selectedYear);

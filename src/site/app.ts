@@ -229,7 +229,9 @@ function bindEvents(context: AppContext): void {
     context.units.modes.set(unitKey, mode);
     context.units.renderers.get(unitKey)?.();
   });
-  elements.valueModeSwitch?.addEventListener("click", event => {
+  // Come per gli interruttori euro/quota: un ascoltatore solo, sul documento, perché la tab
+  // "Rivalutato a oggi" ora vive anche dentro le tab di modo delle schede, che si ridisegnano.
+  document.addEventListener("click", event => {
     const node = mustBe(event.target, Element, "bersaglio del click su Come pubblicato/Rivalutato").closest("[data-value-mode]");
     if (!node) return;
     const mode = mustBeOneOf(mustBe(node, HTMLElement, "[data-value-mode]").dataset["valueMode"], VALUE_MODES, "data-value-mode");
@@ -246,12 +248,6 @@ function bindEvents(context: AppContext): void {
     });
     must(elements.detailClose, "#detail-close").addEventListener("click", () => {
       closeAccountDetail(context);
-    });
-    const accountYear = must(elements.accountYear, "#account-year");
-    accountYear.addEventListener("change", () => {
-      state.accountYear = Number(accountYear.value);
-      renderSankey(context);
-      renderHistory(context);
     });
     elements.inflationPanelClose?.addEventListener("click", () => {
       state.inflationPanelDismissed = true;
