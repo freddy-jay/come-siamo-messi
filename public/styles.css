@@ -1998,7 +1998,36 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
 .income-section-head .button { font-size: 14px; flex-shrink: 0; padding: 12px 16px; }
 .income-reading { color: var(--muted); max-width: 800px; margin: 20px 0; }
 .income-reading strong { color: var(--ink); }
+/* Sotto i 768px la matrice mostra UNA fascia d'età alla volta, scelta con i chip: sei colonne
+   in 366px danno 55px per cella, dove i numeri ci stanno ma il confronto no. È la stessa
+   matrice ufficiale del MEF, una colonna alla volta: nessun dato nuovo, nessuna elaborazione. */
+.income-cohorts { display: none; }
+@media (max-width: 767px) {
+  .income-cohorts { display: flex; gap: 8px; margin-bottom: 12px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+  .income-cohorts::-webkit-scrollbar { display: none; }
+  .income-cohort { flex: none; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--card); color: var(--ink-secondary); font-size: 14px; font-weight: 700; cursor: pointer; }
+  .income-cohort.active { border-color: var(--ink); background: var(--ink); color: var(--on-selected); }
+  .income-cohort:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+  .income-table[data-visible-cohort] th[data-cohort], .income-table[data-visible-cohort] td[data-cohort] { display: none; }
+  .income-table[data-visible-cohort="all"] th[data-cohort="all"], .income-table[data-visible-cohort="all"] td[data-cohort="all"] { display: table-cell; }
+}
 .income-table-scroll { overflow-x: auto; overscroll-behavior-x: contain; border-radius: var(--radius); }
+@media (max-width: 767px) {
+  .income-table[data-visible-cohort="0 - 14"] th[data-cohort="0 - 14"], .income-table[data-visible-cohort="0 - 14"] td[data-cohort="0 - 14"] { display: table-cell; }
+}
+@media (max-width: 767px) {
+  .income-table[data-visible-cohort="15 - 24"] th[data-cohort="15 - 24"], .income-table[data-visible-cohort="15 - 24"] td[data-cohort="15 - 24"] { display: table-cell; }
+}
+@media (max-width: 767px) {
+  .income-table[data-visible-cohort="25 - 44"] th[data-cohort="25 - 44"], .income-table[data-visible-cohort="25 - 44"] td[data-cohort="25 - 44"] { display: table-cell; }
+}
+@media (max-width: 767px) {
+  .income-table[data-visible-cohort="45 - 64"] th[data-cohort="45 - 64"], .income-table[data-visible-cohort="45 - 64"] td[data-cohort="45 - 64"] { display: table-cell; }
+}
+@media (max-width: 767px) {
+  .income-table[data-visible-cohort="oltre 64"] th[data-cohort="oltre 64"], .income-table[data-visible-cohort="oltre 64"] td[data-cohort="oltre 64"] { display: table-cell; }
+}
+
 .income-table { border-collapse: separate; border-spacing: 4px; width: 100%; table-layout: fixed; font-variant-numeric: tabular-nums; }
 .income-table caption { text-align: left; margin-bottom: 12px; color: var(--muted); font-size: 14px; }
 .income-table th, .income-table td { padding: 12px 8px; text-align: center; font-size: 16px; border-radius: var(--radius); }

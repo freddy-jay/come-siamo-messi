@@ -1816,6 +1816,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Altre {0} domande": "{0} more questions",
   Condividi: "Share",
   "Indirizzo copiato": "Link copied",
+  "Scegli la fascia d’età": "Choose the age band",
   "Anno del confronto": "Year of the comparison",
   "Anno del rendiconto": "Year of the account",
   "Anno precedente": "Previous year",

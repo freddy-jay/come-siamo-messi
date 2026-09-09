@@ -149,6 +149,9 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
       );
     throw failure;
   }
+  // Quale fascia d'età si vede sotto i 768px. "all" è il totale nazionale: chi non sceglie
+  // niente vede la colonna che vale per tutti.
+  let visibleCohort = "all";
   let detailed = false;
   let submitted = false;
   const broadRanges = [
@@ -259,7 +262,9 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
       const label = cohortName(group);
       const accessible = label + ": " + percentRange(bounds, group.total) + " · " + row.label + ". " + t`Apri i dettagli`;
       return (
-        '<td data-label="' +
+        '<td data-cohort="' +
+        escapeHtml(group.key) +
+        '" data-label="' +
         escapeHtml(label) +
         '" class="' +
         (group.key === "all" ? " income-total-col" : "") +
@@ -277,7 +282,9 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
     const header = (group: Cohort): string => {
       const short = group.key === "all" ? t`Tutti` : group.key === "oltre 64" ? "65+" : group.key.replace(" - ", "–<wbr>");
       return (
-        '<th scope="col"' +
+        '<th scope="col" data-cohort="' +
+        escapeHtml(group.key) +
+        '"' +
         (group.key === "all" ? ' class="income-national-head"' : "") +
         '><span class="income-wide-value">' +
         cohortName(group) +
@@ -294,8 +301,23 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
         "</span></small></th>"
       );
     };
+    // Sotto i 768px la matrice a sei colonne dà 55px per cella: i numeri ci stanno ma il
+    // confronto no. I chip scelgono UNA fascia d'età e il CSS mostra solo quella colonna
+    // (più il totale): stessa matrice ufficiale, una colonna alla volta, nessun dato nuovo.
+    const cohortChips =
+      '<div class="income-cohorts" role="group" aria-label="' +
+      escapeHtml(t`Scegli la fascia d’età`) +
+      '">' +
+      cohorts
+        .map(
+          group =>
+            `<button type="button" class="income-cohort${group.key === visibleCohort ? " active" : ""}" data-cohort-chip="${escapeHtml(group.key)}" aria-pressed="${group.key === visibleCohort}">${escapeHtml(group.key === "all" ? t`Tutte` : cohortName(group))}</button>`
+        )
+        .join("") +
+      "</div>";
     tableRoot.innerHTML =
-      '<table class="income-table"><caption class="visually-hidden">' +
+      cohortChips +
+      `<table class="income-table" data-visible-cohort="${escapeHtml(visibleCohort)}"><caption class="visually-hidden">` +
       t`Distribuzione dei redditi ${data.taxYear}: ogni colonna somma al 100%. Tocca una fascia per conteggi e percentuali dettagliate.` +
       '</caption><thead><tr><th scope="col" class="income-corner"></th>' +
       cohorts.map(header).join("") +
@@ -350,7 +372,11 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
       '</tbody><tfoot><tr><th scope="row">' +
       t`Totale` +
       "</th>" +
-      cohorts.map(() => '<td><span class="income-wide-value">100%</span><span class="income-compact-value">100%</span></td>').join("") +
+      cohorts
+        .map(
+          group => `<td data-cohort="${escapeHtml(group.key)}"><span class="income-wide-value">100%</span><span class="income-compact-value">100%</span></td>`
+        )
+        .join("") +
       "</tr></tfoot></table>";
     // La legenda dichiara i due estremi della scala di colore: senza, il lettore non può
     // sapere che cosa significa il verde più scuro, e il massimo cambia fra 9 fasce e 34 classi.
@@ -364,7 +390,25 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
   }
 
   tableRoot.addEventListener("click", event => {
-    const button = mustBe(event.target, Element, "bersaglio del click sulla tabella dei redditi").closest("button[data-income-row]");
+    const target = mustBe(event.target, Element, "bersaglio del click sulla tabella dei redditi");
+    // I chip delle fasce d'età: scelgono quale colonna si vede sotto i 768px. Non ridisegnano
+    // la tabella, cambiano un attributo: il CSS fa il resto e nessuna riga aperta si richiude.
+    const chip = target.closest("[data-cohort-chip]");
+    if (chip) {
+      const chosen = mustBe(chip, HTMLElement, "[data-cohort-chip]").dataset["cohortChip"];
+      if (chosen === undefined) return;
+      visibleCohort = chosen;
+      const table = tableRoot.querySelector(".income-table");
+      if (table) mustBe(table, HTMLElement, ".income-table").dataset["visibleCohort"] = chosen;
+      tableRoot.querySelectorAll("[data-cohort-chip]").forEach(node => {
+        const item = mustBe(node, HTMLButtonElement, "[data-cohort-chip]");
+        const active = item.dataset["cohortChip"] === chosen;
+        item.classList.toggle("active", active);
+        item.setAttribute("aria-pressed", String(active));
+      });
+      return;
+    }
+    const button = target.closest("button[data-income-row]");
     if (!button) return;
     const node = mustBe(button, HTMLElement, "button[data-income-row]");
     const index = Number(node.dataset["incomeRow"]);
