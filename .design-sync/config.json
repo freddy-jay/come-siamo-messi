@@ -1,0 +1,28 @@
+{
+  "pkg": "come-siamo-messi",
+  "projectId": "04c67433-3bcf-4620-b1da-4f26d5d55e62",
+  "globalName": "ComeSiamoMessi",
+  "shape": "package",
+  "entry": "./.design-sync/ds-entry.mjs",
+  "cssEntry": "public/styles.css",
+  "tokensGlob": "public/vendor/tokens-italia.css",
+  "extraFonts": [
+    "public/fonts/roboto-mono-latin-400.woff2",
+    "public/fonts/roboto-mono-latin-500.woff2",
+    "public/fonts/roboto-mono-latin-ext-400.woff2",
+    "public/fonts/roboto-mono-latin-ext-500.woff2",
+    "public/fonts/titillium-web-latin-400.woff2",
+    "public/fonts/titillium-web-latin-400italic.woff2",
+    "public/fonts/titillium-web-latin-600.woff2",
+    "public/fonts/titillium-web-latin-700.woff2",
+    "public/fonts/titillium-web-latin-ext-400.woff2",
+    "public/fonts/titillium-web-latin-ext-400italic.woff2",
+    "public/fonts/titillium-web-latin-ext-600.woff2",
+    "public/fonts/titillium-web-latin-ext-700.woff2"
+  ],
+  "guidelinesGlob": ["docs/design-system-italia.md"],
+  "readmeHeader": ".design-sync/conventions.md",
+  "libOverrides": {
+    "css.mjs": "tokens are a vendored file in the repo, not an npm package"
+  }
+}
