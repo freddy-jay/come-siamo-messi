@@ -1855,6 +1855,17 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
 .europe-controls .europe-chart-hint { grid-column: 1 / -1; margin: 0; }
 /* Il menu dell'anno aveva l'etichetta nascosta: era l'unico controllo della pagina senza nome
    scritto, e cambia anche il numero grande e la frase d'apertura, non solo le barre accanto. */
+/* Le voci del confronto: quattro chip per quelle che si cercano davvero, e accanto il menu
+   con tutte e tredici. Prima erano tutte dentro un menu a tendina, e il lettore che vuole il
+   debito doveva aprirlo e scorrerlo. */
+.europe-metrics { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.europe-metric { min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--card); color: var(--ink-secondary); font-size: 14px; font-weight: 700; cursor: pointer; }
+.europe-metric:hover { border-color: var(--line-strong); color: var(--ink); }
+.europe-metric.active { border-color: var(--ink); background: var(--ink); color: var(--on-selected); }
+.europe-metric:focus-visible, .europe-metric-more:focus-within { outline: 3px solid var(--primary); outline-offset: 2px; }
+.europe-metric-more { min-height: 44px; display: flex; align-items: center; padding: 0 8px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--card); }
+.europe-metric-more select { border: 0; outline: 0; background: transparent; color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+
 /* I chip degli anni della classifica: riga propria sotto al titolo del pannello. */
 .europe-years { margin: 8px 0 12px; }
 /* Piè di scheda con la fonte, come le altre schede del sito: chi legge o condivide solo la

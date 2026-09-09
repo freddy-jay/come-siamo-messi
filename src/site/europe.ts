@@ -119,6 +119,9 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
     GF10: t`Protezione sociale`
   };
   const chartMetrics: readonly EuropeChartMetric[] = ["debt", "pensions", ...FUNCTIONS.filter(isChartMetric)];
+  // I quattro chip fissi sono le voci che portano più lettori; le altre nove restano nel menu
+  // accanto, che per un elenco lungo e sfogliabile è ancora la forma giusta.
+  const FEATURED_METRICS: readonly EuropeChartMetric[] = ["debt", "TOTAL", "GF07", "GF09"];
   // I colori stanno in theme.ts e la regola di assegnazione in europe-model.ts, condivisi con le
   // pagine "Come va
   // l'Italia?": lo stesso paese ha la stessa tinta ovunque, l'Italia è l'unica azzurra e finite
@@ -198,10 +201,14 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
     <div class="europe-controls">
       ${
         full
-          ? `<label>${escapeHtml(t`Che cosa confrontiamo`)}<select data-control="metric">${[...chartMetrics]
+          ? `<div class="europe-metrics" role="group" aria-label="${escapeHtml(t`Che cosa confrontiamo`)}">${FEATURED_METRICS.map(
+              metric => `<button type="button" class="europe-metric" data-metric="${metric}" aria-pressed="false">${escapeHtml(metricNames[metric])}</button>`
+            ).join("")}<label class="europe-metric-more"><span class="visually-hidden">${escapeHtml(t`Altre voci`)}</span><select data-control="metric">${[
+              ...chartMetrics
+            ]
               .sort((a, b) => metricNames[a].localeCompare(metricNames[b], locale))
               .map(metric => option(metric, metricNames[metric]))
-              .join("")}</select></label>`
+              .join("")}</select></label></div>`
           : ""
       }
       <label>${escapeHtml(t`Misura`)}<select data-control="unit" aria-describedby="${escapeHtml(shareHelpId)}">${Object.entries(units)
@@ -298,6 +305,12 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
     el("[data-share-help]").hidden = !shareHelp;
     if (shareOption.disabled && state.unit === "spending") state.unit = "gdp";
     selectEl('[data-control="unit"]').value = state.unit;
+    root.querySelectorAll("[data-metric]").forEach(node => {
+      const chip = mustBe(node, HTMLButtonElement, "[data-metric]");
+      const active = chip.dataset["metric"] === state.metric;
+      chip.classList.toggle("active", active);
+      chip.setAttribute("aria-pressed", String(active));
+    });
     const years = availableYears(snapshot, state.metric, state.unit, geos);
     const chosenYear = state.year;
     if (chosenYear === null || !years.includes(chosenYear)) state.year = years.at(-1) ?? null;
@@ -770,6 +783,17 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
     // La legenda viene riscritta: il fuoco torna sulla stessa pastiglia, non sulla prima.
     const chip = root.querySelector(`[data-history-legend] [data-toggle-geo="${geo}"]`);
     if (chip instanceof HTMLElement) chip.focus({ preventScroll: true });
+  });
+  // I chip delle voci in evidenza: un tocco al posto di aprire il menu e scorrerlo. Passano
+  // dalla stessa strada del menu, che resta accanto per le altre nove voci.
+  root.addEventListener("click", event => {
+    const chip = mustBe(event.target, Element, "bersaglio del clic sul confronto europeo").closest("[data-metric]");
+    if (!chip) return;
+    state.historyGeos = null;
+    state.historyHidden = [];
+    state.metric = pick(chartMetrics, must(mustBe(chip, HTMLElement, "[data-metric]").dataset["metric"], "data-metric"), "la voce del confronto");
+    announceNext = true;
+    render();
   });
   el("[data-expand]").addEventListener("click", () => {
     state.expanded = !state.expanded;
