@@ -1709,6 +1709,8 @@ export const EN: Readonly<Record<string, string>> = {
   "La barra misura quanto la voce è cambiata in euro rispetto all’anno prima: a destra chi sale, a sinistra chi scende. L’ordine invece segue il punteggio del portale, che tiene conto anche di quanto quel movimento è insolito per quella voce e di quanto pesa sul bilancio.":
     "The bar shows how much the item changed in euros against the year before: rising items to the right, falling ones to the left. The order follows the portal’s score instead, which also weighs how unusual that move is for that item and how much it weighs on the budget.",
   "punteggio {0}": "score {0}",
+  "{0} contribuenti": "{0} taxpayers",
+  "{0}: dato non pubblicato": "{0}: not published",
   "Anno del confronto": "Year of the comparison",
   "Anno del rendiconto": "Year of the account",
   "Anno precedente": "Previous year",

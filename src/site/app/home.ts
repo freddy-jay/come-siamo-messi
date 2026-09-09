@@ -16,7 +16,7 @@ import type {
   SceneView,
   StateAccountRow
 } from "../types.ts";
-import { renderEchartsSparkline, renderEchartsTimeLine, type TimeLinePoint } from "./charts.ts";
+import { renderEchartsSparkline, renderEchartsTimeLine, type MiniBar, type TimeLinePoint } from "./charts.ts";
 import { mountYearScrubber } from "./controls.ts";
 import { echartsLibrary } from "../echarts.ts";
 import type { EChartsGraphicText, EChartsInstance, EChartsItemStyle, EChartsLabel } from "../echarts.ts";
@@ -388,7 +388,9 @@ function renderAccountLedger(
     const sparkId = spark.dataset["ledgerSpark"] ?? null;
     if (isAccountDetailId(sparkId)) {
       const config = accountDetailConfig(sparkId);
-      renderEchartsSparkline(spark, sparklinePoints(ctx, config), t`Andamento degli ultimi anni di ${config.label}`);
+      const bars: readonly MiniBar[] = sparklinePoints(ctx, config).map(point => ({ label: String(point.year), value: point.value }));
+      // Senza asse: la riga è alta 48px e gli anni li scrive la riga sotto, in HTML.
+      renderEchartsSparkline(spark, bars, { ariaTitle: t`Andamento degli ultimi anni di ${config.label}`, formatValue: formatBillions });
     }
   }
   ledger.onclick = event => {

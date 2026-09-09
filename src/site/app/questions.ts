@@ -8,8 +8,8 @@
 // quando arriva. Se un file non arriva, quella scheda resta senza numero invece di far
 // saltare la home.
 
-import { renderEchartsSparkline, type TimeLinePoint } from "./charts.ts";
-import { formatBillions, formatPersonRound, numberFormatter } from "./format.ts";
+import { renderEchartsSparkline, type MiniBar } from "./charts.ts";
+import { formatBillions, formatPersonCount, formatPersonRound, numberFormatter } from "./format.ts";
 import { localHref, t } from "./i18n.ts";
 import { escapeHtml, escapeLabel } from "../text.ts";
 import { NAV_GROUPS, NAV_LINKS, type NavGroupId } from "./nav.ts";
@@ -34,7 +34,13 @@ import {
 interface QuestionAnswer {
   readonly value: string;
   readonly sentence: string;
-  readonly points: readonly TimeLinePoint[];
+  readonly bars: readonly MiniBar[];
+  // Quale barra è piena, quando non è l'ultima: sulla distribuzione dei redditi la coda
+  // ("oltre 300.000") è la classe meno numerosa, e riempirla direbbe il contrario del vero.
+  readonly highlight?: number | undefined;
+  // Come si legge una barra quando il dito la tocca: senza, il tooltip stamperebbe il numero
+  // grezzo (3095887600000) invece di "3095,9 mld €".
+  readonly formatValue: (value: number) => string;
 }
 
 // Una scheda del carosello: la pagina a cui porta, la fonte dichiarata e la funzione che
@@ -70,7 +76,8 @@ function debtCard(): QuestionCard {
     return {
       value: formatBillions(last.euro),
       sentence: t`a fine ${last.year}: il ${Math.round(last.gdpShare)}% di quello che l’Italia produce in un anno.`,
-      points: snapshot.stock.slice(-CARD_SPARK_YEARS).map(row => ({ year: row.year, value: row.euro }))
+      bars: snapshot.stock.slice(-CARD_SPARK_YEARS).map(row => ({ label: String(row.year), value: row.euro })),
+      formatValue: formatBillions
     };
   });
 }
@@ -82,21 +89,22 @@ function pensionsCard(): QuestionCard {
     return {
       value: formatBillions(last.total),
       sentence: t`di pensioni nel ${last.year}: vecchiaia, superstiti e invalidità messe insieme.`,
-      points: snapshot.expenditure.slice(-CARD_SPARK_YEARS).map(row => ({ year: row.year, value: row.total }))
+      bars: snapshot.expenditure.slice(-CARD_SPARK_YEARS).map(row => ({ label: String(row.year), value: row.total })),
+      formatValue: formatBillions
     };
   });
 }
 
 // I trimestri di Eurostat arrivano come "2026-Q1": per lo sparkline serve l'anno, e di ogni
 // anno si tiene l'ultimo trimestre pubblicato, come fa la tabella di /lavoro.
-function yearlyFromQuarters(quarters: readonly string[], values: readonly number[]): readonly TimeLinePoint[] {
-  const byYear = new Map<number, number>();
+function yearlyFromQuarters(quarters: readonly string[], values: readonly number[]): readonly MiniBar[] {
+  const byYear = new Map<string, number>();
   quarters.forEach((quarter, index) => {
-    const year = Number(quarter.slice(0, 4));
+    const year = quarter.slice(0, 4);
     const value = values[index];
-    if (Number.isFinite(year) && value !== undefined) byYear.set(year, value);
+    if (year.length === 4 && value !== undefined) byYear.set(year, value);
   });
-  return [...byYear.entries()].slice(-CARD_SPARK_YEARS).map(([year, value]) => ({ year, value }));
+  return [...byYear.entries()].slice(-CARD_SPARK_YEARS).map(([label, value]) => ({ label, value }));
 }
 
 function labourCard(): QuestionCard {
@@ -109,7 +117,8 @@ function labourCard(): QuestionCard {
     return {
       value: formatPersonRound(employed * 1000),
       sentence: t`di persone al lavoro nel ${quarter}, fra dipendenti e autonomi.`,
-      points: yearlyFromQuarters(snapshot.labour.quarters, snapshot.labour.employed)
+      bars: yearlyFromQuarters(snapshot.labour.quarters, snapshot.labour.employed),
+      formatValue: value => formatPersonRound(value * 1000)
     };
   });
 }
@@ -121,16 +130,52 @@ function wealthCard(): QuestionCard {
     return {
       value: `${numberFormatter.format(Math.round(median))} €`,
       sentence: t`è la ricchezza netta della famiglia a metà classifica: metà delle famiglie ne ha meno.`,
-      points: snapshot.series.slice(-CARD_SPARK_YEARS).map(row => ({ year: row.year, value: row.netWealth }))
+      bars: snapshot.series.slice(-CARD_SPARK_YEARS).map(row => ({ label: String(row.year), value: row.netWealth })),
+      formatValue: formatBillions
     };
   });
+}
+
+// L'estremo di una classe di reddito, per l'asse: "0", "300.000". Le classi aperte (la prima
+// e l'ultima) hanno un estremo nullo, e lì si scrive solo l'altro.
+function bandEdge(value: number | null): string {
+  return value === null ? "" : numberFormatter.format(value);
+}
+
+// La classe di reddito più numerosa: è lì che sta il grosso dei contribuenti, ed è la barra
+// che ha senso riempire in una distribuzione.
+function modalBandIndex(snapshot: IncomeSnapshot): number {
+  let best = 0;
+  let bestValue = -1;
+  snapshot.bands.forEach((_, index) => {
+    const total = snapshot.groups.reduce((sum, group) => sum + (group.counts[index] ?? 0), 0);
+    if (total > bestValue) {
+      bestValue = total;
+      best = index;
+    }
+  });
+  return best;
 }
 
 function incomeCard(): QuestionCard {
   return questionCard("/redditi", t`Redditi · MEF, Dipartimento delle Finanze`, "/data/income.json", isIncomeSnapshot, (snapshot: IncomeSnapshot) => ({
     value: formatPersonRound(snapshot.total),
     sentence: t`di contribuenti hanno dichiarato un reddito per l’anno d’imposta ${snapshot.taxYear}.`,
-    points: []
+    // Qui il grafico non è una serie storica ma la distribuzione vera: quanti contribuenti
+    // in ciascuna delle 34 classi di reddito pubblicate dal MEF, sommando le fasce d'età.
+    // Le celle non pubblicate restano null, non zero.
+    bars: snapshot.bands.map((band, index) => ({
+      label: band.label,
+      // Sull'asse solo l'estremo in cifre: il nome ufficiale della classe ("minore di
+      // -1.000", "oltre 300.000") è largo quanto mezza scheda. Il nome resta nel tooltip.
+      axisLabel: index === 0 ? bandEdge(band.upper) : bandEdge(band.lower),
+      value: snapshot.groups.reduce<number | null>((sum, group) => {
+        const count = group.counts[index];
+        return count === null || count === undefined ? sum : (sum ?? 0) + count;
+      }, null)
+    })),
+    formatValue: value => t`${formatPersonCount(value)} contribuenti`,
+    highlight: modalBandIndex(snapshot)
   }));
 }
 
@@ -175,11 +220,18 @@ async function fillCard(card: QuestionCard, node: HTMLElement): Promise<void> {
   mustBe(node.querySelector("[data-slide-value]"), HTMLElement, "[data-slide-value]").textContent = answer.value;
   mustBe(node.querySelector("[data-slide-lead]"), HTMLElement, "[data-slide-lead]").textContent = answer.sentence;
   const spark = mustBe(node.querySelector("[data-slide-spark]"), HTMLElement, "[data-slide-spark]");
-  if (!answer.points.length) {
+  if (!answer.bars.length) {
     spark.hidden = true;
     return;
   }
-  renderEchartsSparkline(spark, answer.points, t`Andamento degli ultimi anni`);
+  // Con l'asse: nella scheda c'è posto per le due etichette estreme e per il tooltip, e un
+  // grafico che si interroga è un grafico, non un fregio sotto il numero.
+  renderEchartsSparkline(spark, answer.bars, {
+    ariaTitle: t`Andamento degli ultimi anni`,
+    formatValue: answer.formatValue,
+    axis: true,
+    highlight: answer.highlight
+  });
 }
 
 // L'indicatore sotto al carosello segue quello che si vede davvero, non quello che il codice

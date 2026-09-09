@@ -771,7 +771,8 @@ a:active { color: var(--primary-active); }
 .question-slide h3 { margin: 0; font-family: var(--font-display); font-size: 28px; line-height: 1.1; letter-spacing: var(--tracking-short); }
 .question-slide-value { margin: 4px 0 0; min-height: 56px; color: var(--primary); font-family: var(--font-display); font-size: 48px; font-weight: 700; line-height: 1.05; letter-spacing: var(--tracking-tight); }
 .question-slide-lead { margin: 0; color: var(--ink-secondary); font-size: 16px; line-height: 1.45; }
-.question-slide-spark { height: 72px; margin-top: auto; }
+/* Il grafico della scheda porta gli anni sotto le barre: serve l'altezza per l'asse. */
+.question-slide-spark { height: 92px; margin-top: auto; }
 .question-slide-spark[hidden] { display: none; }
 .question-slide-actions { display: flex; align-items: center; gap: 8px; }
 .question-slide-open { flex: 1; min-height: 48px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius); background: var(--primary); color: var(--on-primary); font-size: 16px; font-weight: 700; text-decoration: none; }

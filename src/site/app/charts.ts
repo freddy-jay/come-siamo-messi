@@ -593,28 +593,82 @@ export function renderEchartsTimeLine(
   }
 }
 
-// Lo sparkline che sta dentro una riga del libro mastro: sette barre, l'ultima piena, niente
-// assi e niente tooltip. Non è una serie storica in miniatura ma un contorno alla cifra della
-// riga: chi vuole gli anni ha il grafico grande più sotto. Gli anni estremi e la variazione
-// li scrive la riga in HTML, non la tela, perché a 36px di altezza un'etichetta non entra.
-export function renderEchartsSparkline(container: HTMLElement | null, points: readonly TimeLinePoint[], ariaTitle: string): void {
+// Il grafico piccolo che sta dentro una scheda: le barre di una serie, l'ultima piena. Due
+// usi, una sola implementazione. Nella riga del libro mastro (48px) è muto: gli anni e la
+// variazione li scrive la riga in HTML, perché dentro la tela un'etichetta non entra. Nella
+// scheda del carosello (72px) invece porta le etichette dei due estremi e il tooltip, così è
+// un grafico che si interroga e non un fregio.
+export interface MiniBar {
+  readonly label: string;
+  readonly value: number | null;
+  // Che cosa scrivere sotto la barra quando è uno dei due estremi dell'asse. Serve dove il
+  // nome vero è lungo (le classi di reddito del MEF): sull'asse va la versione corta, il
+  // nome ufficiale resta nel tooltip, che è il posto dove il lettore lo cerca.
+  readonly axisLabel?: string | undefined;
+}
+
+export interface MiniBarOptions {
+  readonly ariaTitle: string;
+  readonly formatValue: (value: number) => string;
+  readonly axis?: boolean | undefined;
+  // Quale barra è piena. Su una serie storica è l'ultima (l'anno più recente); su una
+  // distribuzione l'ultima è la coda, e mettere in evidenza la coda direbbe il contrario
+  // di quello che il grafico mostra.
+  readonly highlight?: number | undefined;
+}
+
+export function renderEchartsSparkline(container: HTMLElement | null, bars: readonly MiniBar[], options: MiniBarOptions): void {
   const library = echartsLibrary();
-  if (!library || !container || !points.length) return;
+  if (!library || !container || !bars.length) return;
+  const { ariaTitle, formatValue, axis = false, highlight } = options;
   const chart = chartFor(library, container);
   container.setAttribute("aria-label", ariaTitle);
-  const last = points.length - 1;
+  const last = bars.length - 1;
+  const filled = highlight ?? last;
   chart.setOption({
     animation: false,
-    grid: { left: 0, right: 0, top: 2, bottom: 2 },
-    xAxis: { type: "category", data: points.map(item => String(item.year)), show: false },
+    grid: { left: 0, right: 0, top: 2, bottom: axis ? 18 : 2 },
+    tooltip: axis
+      ? {
+          trigger: "axis",
+          axisPointer: { type: "line", lineStyle: { color: siteTheme().pointer, width: 1 } },
+          formatter: (params: readonly EChartsAxisTooltipParams[]): string => {
+            const head = params[0];
+            if (!head) return "";
+            const bar = bars[head.dataIndex];
+            if (!bar) return "";
+            return isFiniteValue(bar.value) ? `${bar.label}: ${formatValue(bar.value)}` : t`${bar.label}: dato non pubblicato`;
+          },
+          backgroundColor: siteTheme().card,
+          borderColor: siteTheme().axisLine,
+          borderWidth: 1,
+          borderRadius: 4,
+          padding: [8, 12],
+          textStyle: { color: siteTheme().ink, fontSize: 12, fontFamily: siteTheme().fontSans }
+        }
+      : undefined,
+    xAxis: {
+      type: "category",
+      data: bars.map(bar => bar.axisLabel ?? bar.label),
+      show: axis,
+      axisLine: { show: false },
+      axisTick: { show: false },
+      // Solo il primo e l'ultimo: in mezzo, a 326px, le etichette si accavallerebbero.
+      axisLabel: {
+        color: siteTheme().axisText,
+        fontFamily: siteTheme().fontMono,
+        fontSize: 12,
+        interval: (index: number): boolean => index === 0 || index === last
+      }
+    },
     yAxis: { type: "value", min: 0, show: true, axisLabel: { show: false }, splitLine: { show: false } },
     series: [
       {
         type: "bar",
         barCategoryGap: "22%",
-        data: points.map((item, index) => ({
-          value: isFiniteValue(item.value) ? item.value : null,
-          itemStyle: { color: index === last ? siteTheme().primary : siteTheme().primaryFill }
+        data: bars.map((bar, index) => ({
+          value: isFiniteValue(bar.value) ? bar.value : null,
+          itemStyle: { color: index === filled ? siteTheme().primary : siteTheme().primaryFill }
         }))
       }
     ]
