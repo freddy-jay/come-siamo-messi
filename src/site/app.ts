@@ -50,7 +50,7 @@ import {
 } from "./app/home.ts";
 import { LANG, LOCALE_TAG, t } from "./app/i18n.ts";
 import { rebuildDisplaySeries } from "./app/inflation.ts";
-import { renderHomeQuestions, renderRelatedQuestions, renderSiteFooter, renderSiteHeader } from "./app/nav.ts";
+import { bindNavSearch, renderBottomBar, renderHomeQuestions, renderRelatedQuestions, renderSiteFooter, renderSiteHeader } from "./app/nav.ts";
 import { renderHomeCarousel } from "./app/questions.ts";
 import { medianBandIncome } from "./income-model.ts";
 import { createPensionsPlayground, pensionScenes, renderPensionMissionCard, renderPensionsExplorer } from "./app/pensions.ts";
@@ -84,6 +84,8 @@ function mustBeOneOf<T extends string>(value: string | undefined, allowed: reado
 applyStoredTheme();
 renderSiteHeader();
 renderHomeQuestions();
+bindNavSearch();
+renderBottomBar();
 // Il carosello vive nell'intestazione della home e non dipende dallo stato: si disegna qui,
 // con la domanda e la fonte di ogni scheda, e le cifre gli arrivano dai suoi snapshot.
 renderHomeCarousel();
@@ -171,9 +173,10 @@ function bindEvents(context: AppContext): void {
     const toggle = must(elements.navToggle, ".nav-toggle");
     toggle.setAttribute("aria-expanded", String(open));
     toggle.setAttribute("aria-label", open ? t`Chiudi il menu` : t`Apri il menu`);
-    // Nel pannello mobile i gruppi partono tutti aperti: l'elenco completo è a un tocco.
+    // Nel pannello si apre solo il gruppo della pagina corrente: tutti e tre aperti facevano
+    // millecento pixel che scorrevano dentro il pannello, e quello che serviva restava fuori.
     groupToggles().forEach(button => {
-      setGroup(button, open);
+      setGroup(button, open && button.classList.contains("is-current"));
     });
   });
   elements.primaryNav?.addEventListener("click", event => {
