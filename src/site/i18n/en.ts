@@ -1796,8 +1796,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Ricchezza netta mediana · {0} · Banca d’Italia": "Median net wealth · {0} · Banca d’Italia",
   "è quello che possiede la famiglia a metà classifica (la mediana): metà delle famiglie ha meno, metà ha di più.":
     "is what the household in the middle owns (the median): half of households have less, half have more.",
-  "La media è {0} €, molto più alta, perché la tirano su le famiglie più ricche: il 10% in cima possiede il {1}% del totale. In tutto le famiglie italiane hanno {2} al netto dei debiti.":
-    "The mean is {0} €, much higher, because the richest households pull it up: the top 10% owns {1}% of the total. Altogether Italian households hold {2} net of debt.",
   "Com’è fatto": "How it is made",
   Forma: "Form",
   Durata: "Maturity",
@@ -1817,6 +1815,8 @@ export const EN: Readonly<Record<string, string>> = {
   Condividi: "Share",
   "Indirizzo copiato": "Link copied",
   "Scegli la fascia d’età": "Choose the age band",
+  "Le famiglie italiane sono {0} e possiedono in tutto {1} al netto dei debiti: {2} € a famiglia in media, molto più della mediana, perché la media la tirano su le famiglie più ricche.":
+    "Italy has {0} households and together they hold {1} net of debt: {2} € per household on average, well above the median, because the richest households pull the average up.",
   "Anno del confronto": "Year of the comparison",
   "Anno del rendiconto": "Year of the account",
   "Anno precedente": "Previous year",

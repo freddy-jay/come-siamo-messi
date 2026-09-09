@@ -27,6 +27,7 @@ import {
   formatBillions,
   formatCompactMoney,
   formatPercent,
+  formatPersonRound,
   numberFormatter,
   percentText
 } from "./format.ts";
@@ -1270,13 +1271,15 @@ export function renderWealthAnswer(ctx: AppContext): void {
     return;
   const median = last.medianWealth;
   const mean = last.meanWealth;
-  const topShare = last.top10Share;
   const net = last.netWealth;
+  const households = last.households;
   renderPageAnswer(ctx.elements.pageAnswer, {
     label: t`Ricchezza netta mediana · ${last.year} · Banca d’Italia`,
     value: `${numberFormatter.format(Math.round(median))} €`,
     sentence: t`è quello che possiede la famiglia a metà classifica (la mediana): metà delle famiglie ha meno, metà ha di più.`,
-    note: t`La media è ${numberFormatter.format(Math.round(mean))} €, molto più alta, perché la tirano su le famiglie più ricche: il 10% in cima possiede il ${decimalFormatter.format(topShare)}% del totale. In tutto le famiglie italiane hanno ${formatBillions(net)} al netto dei debiti.`
+    // La nota dice solo quello che la frase di apertura della pagina non dice già: media e
+    // quota del 10% in cima stanno lì, e ripeterle qui sarebbe leggere due volte la stessa riga.
+    note: t`Le famiglie italiane sono ${formatPersonRound(households)} e possiedono in tutto ${formatBillions(net)} al netto dei debiti: ${numberFormatter.format(Math.round(mean))} € a famiglia in media, molto più della mediana, perché la media la tirano su le famiglie più ricche.`
   });
 }
 
