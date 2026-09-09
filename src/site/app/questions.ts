@@ -107,6 +107,13 @@ function yearlyFromQuarters(quarters: readonly string[], values: readonly number
   return [...byYear.entries()].slice(-CARD_SPARK_YEARS).map(([label, value]) => ({ label, value }));
 }
 
+// Eurostat scrive i trimestri come "2026-Q1": scritto così nella frase si legge male. Qui
+// diventa "T1 2026", la stessa forma che usano /lavoro, /crescita e /pressione-fiscale.
+function quarterLabel(quarter: string): string {
+  const [year, part] = quarter.split("-Q");
+  return year !== undefined && part !== undefined ? t`T${part} ${year}` : quarter;
+}
+
 function labourCard(): QuestionCard {
   return questionCard("/lavoro", t`Lavoro · Eurostat`, "/data/come-va.json", isComeVaSnapshot, (snapshot: ComeVaSnapshot) => {
     const employed = snapshot.labour.employed.at(-1);
@@ -116,7 +123,7 @@ function labourCard(): QuestionCard {
     // direbbe "23 mila occupati" invece di ventitré milioni.
     return {
       value: formatPersonRound(employed * 1000),
-      sentence: t`di persone al lavoro nel ${quarter}, fra dipendenti e autonomi.`,
+      sentence: t`di persone al lavoro nel ${quarterLabel(quarter)}, fra dipendenti e autonomi.`,
       bars: yearlyFromQuarters(snapshot.labour.quarters, snapshot.labour.employed),
       formatValue: value => formatPersonRound(value * 1000)
     };

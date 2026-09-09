@@ -18,6 +18,7 @@ import {
   formatPercent,
   formatPersonCount,
   formatPersonRound,
+  numberArticle,
   personAxisLabel
 } from "./format.ts";
 import { t } from "./i18n.ts";
@@ -693,7 +694,7 @@ export function renderPensionsAnswer(ctx: AppContext): void {
     note:
       contributionShare === null
         ? t`Eurostat pubblica la spesa dell’intero sistema, non la sola parte a carico del bilancio dello Stato.`
-        : t`I contributi coprono il ${decimalFormatter.format(contributionShare)}% delle entrate della protezione sociale, che comprende anche sanità, disoccupazione e famiglia: non è la quota delle sole pensioni.`
+        : t`I contributi coprono ${numberArticle(contributionShare)}${decimalFormatter.format(contributionShare)}% delle entrate della protezione sociale, che comprende anche sanità, disoccupazione e famiglia: non è la quota delle sole pensioni.`
   });
 }
 

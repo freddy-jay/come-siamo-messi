@@ -397,7 +397,7 @@ export function renderHomeQuestions(): void {
       `</section>`
     );
   };
-  const closedLabel = t`Tutte le ${pages.length} domande`;
+  const closedLabel = t`Tutte le ${countLabel(pages.length, t`domanda`, t`domande`)}`;
   const openLabel = t`Mostra solo le principali`;
   grid.classList.add("next-questions");
   grid.innerHTML =

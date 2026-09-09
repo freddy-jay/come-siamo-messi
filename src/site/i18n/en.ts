@@ -1709,7 +1709,6 @@ export const EN: Readonly<Record<string, string>> = {
     "The bar shows how much the item changed in euros against the year before: rising items to the right, falling ones to the left. The order follows the portal’s score instead, which also weighs how unusual that move is for that item and how much it weighs on the budget.",
   "punteggio {0}": "score {0}",
   "Mostra solo le principali": "Show only the main ones",
-  "Tutte le {0} domande": "All {0} questions",
   "La tua IRPEF stimata": "Your estimated income tax",
   "circa {0} al giorno. La voce più grande è “{1}”: {2}.": "about {0} a day. The largest item is “{1}”: {2}.",
   "{0} contribuenti": "{0} taxpayers",
@@ -1783,8 +1782,6 @@ export const EN: Readonly<Record<string, string>> = {
   "di pensioni nel {0}: vecchiaia {1}, superstiti {2}, invalidità {3}.": "of pensions in {0}: old age {1}, survivors {2}, disability {3}.",
   "Eurostat pubblica la spesa dell’intero sistema, non la sola parte a carico del bilancio dello Stato.":
     "Eurostat publishes the spending of the whole system, not only the part borne by the State budget.",
-  "I contributi coprono il {0}% delle entrate della protezione sociale, che comprende anche sanità, disoccupazione e famiglia: non è la quota delle sole pensioni.":
-    "Contributions cover {0}% of social protection receipts, which also include health, unemployment and family benefits: it is not the share for pensions alone.",
   "Debito pubblico · fine {0} · Eurostat": "Public debt · end of {0} · Eurostat",
   "{0}{1}% di quello che l’Italia produce in un anno.": "{0}{1}% of what Italy produces in a year.",
   "Gli interessi su questo debito sono costati {0} nell’ultimo rendiconto: {1}{2}% delle spese finali dello Stato.":
@@ -1811,12 +1808,17 @@ export const EN: Readonly<Record<string, string>> = {
     "is how much more {0} pays in than it receives: the territory most in surplus. At the bottom {1}, with {2} bn € less.",
   'Il residuo fiscale è un calcolo del portale: entrate versate allo Stato meno spesa pubblica ricevuta, sui dati dei Conti Pubblici Territoriali. Non misura quanto una regione "guadagna" o "perde".':
     'The fiscal residual is a calculation by this site: revenue paid to the State minus public spending received, on Conti Pubblici Territoriali data. It does not measure how much a region "gains" or "loses".',
-  "Altre {0} domande": "{0} more questions",
   Condividi: "Share",
   "Indirizzo copiato": "Link copied",
   "Scegli la fascia d’età": "Choose the age band",
   "Le famiglie italiane sono {0} e possiedono in tutto {1} al netto dei debiti: {2} € a famiglia in media, molto più della mediana, perché la media la tirano su le famiglie più ricche.":
     "Italy has {0} households and together they hold {1} net of debt: {2} € per household on average, well above the median, because the richest households pull the average up.",
+  domanda: "question",
+  domande: "questions",
+  "Tutte le {0}": "All {0}",
+  "Altre {0}": "{0} more",
+  "I contributi coprono {0}{1}% delle entrate della protezione sociale, che comprende anche sanità, disoccupazione e famiglia: non è la quota delle sole pensioni.":
+    "Contributions cover {0}{1}% of social protection receipts, which also include health, unemployment and family benefits: it is not the share for pensions alone.",
   "Anno del confronto": "Year of the comparison",
   "Anno del rendiconto": "Year of the account",
   "Anno precedente": "Previous year",

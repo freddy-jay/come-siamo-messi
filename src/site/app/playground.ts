@@ -16,7 +16,7 @@ import type {
   UnitMode
 } from "../types.ts";
 import { echartsLibrary, scrollChartToLatest } from "./charts.ts";
-import { escapeHtml, escapeLabel } from "./format.ts";
+import { countLabel, escapeHtml, escapeLabel } from "./format.ts";
 import { t } from "./i18n.ts";
 import { mountModeTabs, mountYearScrubber, shareButtonMarkup, trackEvent } from "./controls.ts";
 import { SHARE_BASES, unitMode } from "./state.ts";
@@ -181,7 +181,10 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
               (item, index) =>
                 `<button class="question-card${index >= DECK_VISIBLE_CARDS ? " deck-extra" : ""}" type="button" role="tab" aria-controls="${must(els.playground, "pannello della scena").id}" aria-selected="${item.id === scene.id}" data-${attr}="${item.id}"${index >= DECK_VISIBLE_CARDS ? " hidden" : ""}><b>${escapeHtml(item.short)}</b></button>`
             )
-            .join("") + (extra ? `<button type="button" class="deck-more" data-deck-more aria-expanded="false">${t`Altre ${extra} domande`}</button>` : "");
+            .join("") +
+          (extra
+            ? `<button type="button" class="deck-more" data-deck-more aria-expanded="false">${t`Altre ${countLabel(extra, t`domanda`, t`domande`)}`}</button>`
+            : "");
         const more = deckNode.querySelector("[data-deck-more]");
         if (more) {
           const button = mustBe(more, HTMLButtonElement, "[data-deck-more]");
