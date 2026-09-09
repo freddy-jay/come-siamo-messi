@@ -678,7 +678,6 @@ export const EN: Readonly<Record<string, string>> = {
     "The actual retirement age isn’t a single number: it depends on each person’s contribution history. This card shows how many people turn {0} every year, as a rough indication of who is approaching retirement, not a forecast of how many pensions will actually be granted. The years after {1} are Eurostat’s population forecast (baseline scenario), not observed data or a portal estimate.",
   "Quanto debito": "How much debt",
   "Quanto debito pubblico abbiamo?": "How much public debt do we have?",
-  "In che forma": "What form",
   "In che forma è il debito?": "What form is the debt in?",
   "Titoli di Stato, prestiti, valuta e depositi: la scomposizione per strumento finanziario.":
     "Government bonds, loans, currency and deposits: the breakdown by financial instrument.",
@@ -1799,6 +1798,10 @@ export const EN: Readonly<Record<string, string>> = {
     "is what the household in the middle owns (the median): half of households have less, half have more.",
   "La media è {0} €, molto più alta, perché la tirano su le famiglie più ricche: il 10% in cima possiede il {1}% del totale. In tutto le famiglie italiane hanno {2} al netto dei debiti.":
     "The mean is {0} €, much higher, because the richest households pull it up: the top 10% owns {1}% of the total. Altogether Italian households hold {2} net of debt.",
+  "Com’è fatto": "How it is made",
+  Forma: "Form",
+  Durata: "Maturity",
+  "Che cosa guardare": "What to look at",
   "Anno del confronto": "Year of the comparison",
   "Anno del rendiconto": "Year of the account",
   "Anno precedente": "Previous year",

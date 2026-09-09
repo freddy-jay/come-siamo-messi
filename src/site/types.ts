@@ -83,10 +83,19 @@ export interface SceneYears {
   readonly label?: string | undefined;
 }
 
+// Le letture vicine di una stessa domanda: su /debito-pubblico "Forma", "Chi lo possiede" e
+// "Durata" sono la stessa barra con dati diversi, e come schede separate costringevano a
+// tornare su, toccare e riscendere per ognuna. Come tab stanno sopra una barra sola.
+export interface SceneTab {
+  readonly id: string;
+  readonly label: string;
+}
+
 export interface SceneView {
   title?: string;
   lead?: string;
   controls: string;
+  tabs?: readonly SceneTab[] | undefined;
   years?: SceneYears | undefined;
   stage: string;
   readout: string;

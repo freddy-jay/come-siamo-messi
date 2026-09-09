@@ -179,7 +179,7 @@ export const debtScenes = [
   },
   {
     id: "instruments",
-    short: t`In che forma`,
+    short: t`Com’è fatto`,
     title: t`In che forma è il debito?`,
     lead: t`Titoli di Stato, prestiti, valuta e depositi: la scomposizione per strumento finanziario.`
   },
@@ -196,6 +196,14 @@ export const debtScenes = [
     lead: t`La distribuzione per scadenza originaria: la durata con cui il debito è stato emesso, non quanto manca al rimborso.`
   }
 ] satisfies readonly PlaygroundScene<DebtSceneId>[];
+
+// Le tre letture della composizione: stessa barra, stessi anni, dati diversi. Le etichette
+// sono corte perché stanno tutte e tre su una riga a 390px.
+const DEBT_COMPOSITION_TABS = [
+  { id: "instruments", label: t`Forma` },
+  { id: "holders", label: t`Chi lo possiede` },
+  { id: "maturity", label: t`Durata` }
+] as const;
 
 function debtSelection(ctx: AppContext, id: DebtSceneId, defaults: SceneSelection): SceneSelection {
   const selection: SceneSelection = { ...defaults, ...(ctx.state.debtSelections[id] ?? {}) };
@@ -437,6 +445,7 @@ function renderDebtInstrumentScene(ctx: AppContext): SceneView {
   return {
     controls: "",
     years: { years: rows.map(item => item.year), selected: row.year },
+    tabs: DEBT_COMPOSITION_TABS,
     stage: categoryBarStage(items, selected, t`Composizione del debito per strumento`),
     mount: (stage: HTMLElement) => {
       mountCategoryBars(ctx, stage, items, selected.key, key => {
@@ -532,6 +541,7 @@ function renderDebtHolderScene(ctx: AppContext): SceneView {
   return {
     controls: "",
     years: { years: rows.map(item => item.year), selected: row.year },
+    tabs: DEBT_COMPOSITION_TABS,
     stage: categoryBarStage(items, selected, t`Chi possiede il debito pubblico`),
     mount: (stage: HTMLElement) => {
       mountCategoryBars(ctx, stage, items, selected.key, key => {
@@ -604,6 +614,7 @@ function renderDebtMaturityScene(ctx: AppContext): SceneView {
   return {
     controls: "",
     years: { years: rows.map(item => item.year), selected: row.year },
+    tabs: DEBT_COMPOSITION_TABS,
     stage: categoryBarStage(items, selected, t`Durata all’emissione del debito`),
     mount: (stage: HTMLElement) => {
       mountCategoryBars(ctx, stage, items, selected.key, key => {
@@ -647,7 +658,10 @@ export function createDebtPlayground(ctx: AppContext): PlaygroundController {
         state.debtSceneId = sceneId;
       }
     },
-    deckScenes: debtScenes,
+    // Solo le prime due entrano nel mazzo: "Chi lo possiede" e "Con che durata" sono la stessa
+    // barra di "In che forma" con dati diversi, e stanno come tab dentro quella scheda.
+    deckScenes: debtScenes.slice(0, 2),
+    deepScenes: debtScenes.slice(2),
     readSelections: state => state.debtSelections,
     renderers: {
       stock: () => renderDebtStockScene(ctx),

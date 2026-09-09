@@ -1074,6 +1074,8 @@ a:active { color: var(--primary-active); }
 .playground-head > div:first-child > p:not(.analysis-number) { max-width: 700px; margin: 12px 0 0; color: var(--muted); font-size: 14px; }
 /* I chip degli anni di una scena stanno sopra agli altri comandi, su una riga loro: sono
    il comando che il lettore usa di più e non deve finire in fondo a una griglia. */
+.playground-tabs { margin-bottom: 12px; }
+.playground-tabs:empty { display: none; }
 .playground-years { margin-bottom: 8px; }
 .playground-years:empty { display: none; }
 .playground-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); align-items: stretch; gap: 8px; }

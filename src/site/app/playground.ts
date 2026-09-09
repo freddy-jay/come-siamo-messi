@@ -18,7 +18,7 @@ import type {
 import { echartsLibrary, scrollChartToLatest } from "./charts.ts";
 import { escapeHtml, escapeLabel } from "./format.ts";
 import { t } from "./i18n.ts";
-import { mountYearScrubber } from "./controls.ts";
+import { mountModeTabs, mountYearScrubber } from "./controls.ts";
 import { SHARE_BASES, unitMode } from "./state.ts";
 
 // Ogni renderer di scena deve restituire una view completa: render() legge view.title,
@@ -108,6 +108,17 @@ function cssEscape(value: string): string {
 // Il nodo dei chip degli anni di una scena: nasce accanto ai controlli la prima volta che una
 // scena ne chiede, e resta lì anche quando la scena successiva non ne ha (svuotato), così il
 // suo ascoltatore, legato una volta sola da mountYearScrubber, non va rilegato.
+// Il nodo delle tab di scena, gemello di quello degli anni e per la stessa ragione: il markup
+// di view.controls viene riscritto a ogni render e una tab perderebbe il fuoco appena premuta.
+function sceneTabHost(controls: HTMLElement): HTMLElement {
+  const existing = controls.previousElementSibling?.previousElementSibling;
+  if (existing?.classList.contains("playground-tabs")) return mustBe(existing, HTMLElement, ".playground-tabs");
+  const host = document.createElement("div");
+  host.className = "playground-tabs";
+  sceneYearHost(controls).insertAdjacentElement("beforebegin", host);
+  return host;
+}
+
 function sceneYearHost(controls: HTMLElement): HTMLElement {
   const existing = controls.previousElementSibling;
   if (existing?.classList.contains("playground-years")) return mustBe(existing, HTMLElement, ".playground-years");
@@ -182,6 +193,22 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
     // perderebbero il fuoco appena premuti. La scelta passa dalla stessa strada dei <select>
     // (selection["year"] + onControlChange), così le scene non hanno un secondo canale.
     const controlsNode = must(els.controls, "controlli del pannello");
+    // Le tab di scena cambiano la scena del mazzo, non un valore della scena: passano dalla
+    // stessa strada del mazzo (writeSceneId + ?scene=), così l'indirizzo resta condivisibile.
+    mountModeTabs(ctx.chartControls, sceneTabHost(controlsNode), {
+      tabs: view.tabs ?? [],
+      active: sceneId,
+      label: t`Che cosa guardare`,
+      onSelect: id => {
+        const chosen = allScenes.find(item => item.id === id);
+        if (!chosen || !deck) return;
+        deck.writeSceneId(ctx.state, chosen.id);
+        const url = new URL(window.location.href);
+        url.searchParams.set(deck.urlParam, chosen.id);
+        window.history.replaceState(null, "", url);
+        render();
+      }
+    });
     const years = view.years;
     mountYearScrubber(ctx.chartControls, sceneYearHost(controlsNode), {
       years: years?.years ?? [],
