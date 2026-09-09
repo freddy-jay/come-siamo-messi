@@ -128,6 +128,10 @@ function sceneYearHost(controls: HTMLElement): HTMLElement {
   return host;
 }
 
+// Quante schede del mazzo restano a vista sul telefono: oltre la quarta il mazzo va a capo
+// due volte e la pagina si allunga prima ancora di rispondere.
+const DECK_VISIBLE_CARDS = 4;
+
 // Fabbrica condivisa da analisi/pensioni/debito/anomalie in home: stessa struttura
 // (mazzo di schede opzionale, controlli, stage, readout) dietro nomi di elementi diversi.
 // deckScenes finiscono nel mazzo cliccabile; deepScenes restano raggiungibili solo da URL.
@@ -168,12 +172,27 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
     if (deckNode) {
       const attr = must(deck, "opzioni del mazzo di schede").attr;
       if (!deckNode.children.length) {
-        deckNode.innerHTML = deckScenes
-          .map(
-            item =>
-              `<button class="question-card" type="button" role="tab" aria-controls="${must(els.playground, "pannello della scena").id}" aria-selected="${item.id === scene.id}" data-${attr}="${item.id}"><b>${escapeHtml(item.short)}</b></button>`
-          )
-          .join("");
+        // Oltre la quarta scheda il mazzo va a capo due volte sul telefono: le altre restano,
+        // ma dietro un pulsante che dice quante sono. Oggi succede solo su /ricchezza.
+        const extra = deckScenes.length > DECK_VISIBLE_CARDS ? deckScenes.length - DECK_VISIBLE_CARDS : 0;
+        deckNode.innerHTML =
+          deckScenes
+            .map(
+              (item, index) =>
+                `<button class="question-card${index >= DECK_VISIBLE_CARDS ? " deck-extra" : ""}" type="button" role="tab" aria-controls="${must(els.playground, "pannello della scena").id}" aria-selected="${item.id === scene.id}" data-${attr}="${item.id}"${index >= DECK_VISIBLE_CARDS ? " hidden" : ""}><b>${escapeHtml(item.short)}</b></button>`
+            )
+            .join("") + (extra ? `<button type="button" class="deck-more" data-deck-more aria-expanded="false">${t`Altre ${extra} domande`}</button>` : "");
+        const more = deckNode.querySelector("[data-deck-more]");
+        if (more) {
+          const button = mustBe(more, HTMLButtonElement, "[data-deck-more]");
+          button.addEventListener("click", () => {
+            button.setAttribute("aria-expanded", "true");
+            button.hidden = true;
+            deckNode.querySelectorAll(".deck-extra").forEach(card => {
+              mustBe(card, HTMLElement, ".deck-extra").hidden = false;
+            });
+          });
+        }
       } else {
         deckNode.querySelectorAll(`[data-${attr}]`).forEach(button => {
           button.setAttribute("aria-selected", String(button.getAttribute(`data-${attr}`) === scene.id));

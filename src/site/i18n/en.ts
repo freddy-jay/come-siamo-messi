@@ -1813,6 +1813,7 @@ export const EN: Readonly<Record<string, string>> = {
     "is how much more {0} pays in than it receives: the territory most in surplus. At the bottom {1}, with {2} bn € less.",
   'Il residuo fiscale è un calcolo del portale: entrate versate allo Stato meno spesa pubblica ricevuta, sui dati dei Conti Pubblici Territoriali. Non misura quanto una regione "guadagna" o "perde".':
     'The fiscal residual is a calculation by this site: revenue paid to the State minus public spending received, on Conti Pubblici Territoriali data. It does not measure how much a region "gains" or "loses".',
+  "Altre {0} domande": "{0} more questions",
   "Anno del confronto": "Year of the comparison",
   "Anno del rendiconto": "Year of the account",
   "Anno precedente": "Previous year",

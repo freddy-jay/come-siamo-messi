@@ -2490,6 +2490,15 @@ i.mix-financial { background: var(--accent); }
 @media (min-width: 1200px) {
   #ricchezza-esplora .question-deck { grid-auto-columns: minmax(0, 1fr); }
 }
+/* Sotto i 768px il mazzo va a due colonne come su pensioni e debito: sette schede da 145px
+   ne facevano vedere due e mezza, con la terza tagliata a metà parola e nessun segnale che
+   il mazzo scorresse. Le prime quattro restano a vista, le altre tre dietro al pulsante. */
+@media (max-width: 767px) {
+  #wealth-deck { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-columns: auto; overflow-x: visible; }
+  #wealth-deck .question-card { min-height: 66px; padding: 12px 12px; }
+  #wealth-deck .question-card b { font-size: 14px; }
+  #wealth-deck .question-card.deck-extra[hidden] { display: none; }
+}
 
 /* I selettori di questa pagina portano nomi lunghi ("In affitto a prezzo di mercato",
    "Tutte le famiglie (totale)"): con la larghezza minima condivisa di 150px il valore
@@ -2700,3 +2709,9 @@ i.mix-financial { background: var(--accent); }
   /* Con la tastiera virtuale aperta la barra coprirebbe il campo che si sta compilando. */
   .bottom-bar.keyboard-open { display: none; }
 }
+
+/* "Altre N domande": il pulsante che apre le schede in eccesso del mazzo. Solo dove ce ne
+   sono più di quattro, cioè oggi solo su /ricchezza. */
+.deck-more { grid-column: 1 / -1; min-height: 44px; border: 0; background: transparent; color: var(--primary); font-size: 14px; font-weight: 700; cursor: pointer; }
+.deck-more:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+@media (min-width: 768px) { .deck-more { display: none; } }
