@@ -1115,20 +1115,18 @@ a:active { color: var(--primary-active); }
 .flow-step small { color: var(--muted); font-size: 12px; }
 .flow-step.accent { color: var(--on-primary); border-color: var(--primary); background: var(--primary); transform: rotate(-1deg) scale(1.03); }
 .flow-step.accent span, .flow-step.accent small { color: var(--on-primary); }
-.bubble-note { max-width: 62ch; margin: 0 0 4px; color: var(--muted); font-size: 12px; text-align: center; }
-.bubble-columns { width: 100%; display: flex; gap: 32px; align-items: flex-start; justify-content: center; }
-.bubble-columns > .bubble-group { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; }
-.bubble-columns > .bubble-group:first-child:not(:last-child) { padding-right: 32px; border-right: 1px dashed var(--line); }
-.bubble-group > p { margin: 0 0 20px; color: var(--muted); font-size: 12px; font-weight: 700; }
-.bubble-field { width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px; }
-.data-bubble { --size: 150px; width: var(--size); height: var(--size); padding: calc(var(--size) * .16); display: flex; flex-direction: column; align-items: center; justify-content: center; border: 0; border-radius: 50%; color: var(--ink); background: var(--success-bg); text-align: center; cursor: pointer; transition: transform .18s, box-shadow .18s; }
-.data-bubble.down { background: var(--error-bg); }
-.data-bubble:hover, .data-bubble:focus, .data-bubble.selected { z-index: 2; outline: 0; transform: translateY(-7px) rotate(2deg); box-shadow: var(--elevation-medium); }
-.data-bubble.up.selected { color: var(--on-primary); background: var(--primary); }
-.data-bubble.down.selected { color: var(--on-negative); background: var(--negative); }
-/* L'importo non va spezzato: andando a capo lasciava il simbolo euro da solo su una riga. */
-.data-bubble b { max-width: 100%; font-family: var(--font-display); font-size: clamp(16px, calc(var(--size) * .13), 24px); letter-spacing: var(--tracking-short); line-height: 1; white-space: nowrap; }
-.data-bubble span { max-width: 100%; margin-top: 8px; font-size: clamp(12px, calc(var(--size) * .066), 12px); font-weight: 700; line-height: 1.15; }
+/* Le anomalie della home: barre divergenti, non più cerchi. Il diametro di una bolla non si
+   confronta a occhio e a 390px ne stavano due per riga; qui la riga porta nome, cifra e
+   punteggio, e la barra dice da che parte è andata la voce. È lo stesso componente
+   (.driver-track) già usato dai motori del cambiamento e da /regioni. */
+.bubble-note { max-width: 62ch; margin: 0 0 16px; color: var(--muted); font-size: 12px; }
+.anomaly-bars { width: min(100%, 720px); margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.anomaly-bar { width: 100%; min-height: 56px; padding: 8px 12px; display: block; border: 1px solid transparent; border-radius: var(--radius); background: transparent; color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
+.anomaly-bar:hover { background: var(--surface-soft); }
+.anomaly-bar.selected { border-color: var(--line-strong); background: var(--surface-soft); }
+.anomaly-bar:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.anomaly-bar .driver-row { display: grid; }
+.anomaly-bar .driver-track { display: block; }
 .stack-board { width: min(100%, 980px); }
 .stack-total { margin-bottom: 16px; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
 .stack-total b { font-family: var(--font-display); font-size: clamp(32px, 5vw, 56px); letter-spacing: var(--tracking-narrow); line-height: 1; }
@@ -1649,9 +1647,6 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
   .flow-steps { --steps: 1 !important; width: 100%; grid-template-columns: 1fr; gap: 24px; }
   .flow-step { padding: 16px; }
   .flow-step:not(:last-child)::after { content: "↓"; inset: auto auto -25px 50%; transform: translateX(-50%); }
-  .data-bubble { --size: 125px; }
-  .bubble-columns { flex-direction: column; align-items: stretch; gap: 24px; }
-  .bubble-columns > .bubble-group:first-child:not(:last-child) { padding-right: 0; padding-bottom: 20px; border-right: 0; border-bottom: 1px dashed var(--line); }
   /* Sul telefono il nome della fascia sta sopra le barrette e i numeri sotto,
      così le barre usano tutta la larghezza e nulla finisce tagliato. */
   .scenario-board { width: 100%; }

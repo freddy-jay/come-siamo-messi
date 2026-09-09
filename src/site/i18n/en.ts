@@ -475,8 +475,6 @@ export const EN: Readonly<Record<string, string>> = {
     "The amounts still to be collected are not the same as tax evasion: timing, carry-overs and accounting rules all play a part.",
   " “Tutte le entrate finali” lascia fuori i nuovi prestiti accesi dallo Stato, che trovi come voce a sé: sono le stesse entrate finali del resto del sito.":
     " “All final revenue” leaves out the new loans taken out by the State, which you find as an item of its own: it is the same final revenue as in the rest of the site.",
-  "In aumento": "Increases",
-  "In calo": "Decreases",
   "Molto insolito": "Very unusual",
   "Piuttosto insolito": "Fairly unusual",
   "Vicino al solito": "Close to usual",
@@ -1454,13 +1452,11 @@ export const EN: Readonly<Record<string, string>> = {
   "Interessi e oneri sul debito": "Interest and charges on the debt",
   "Altre spese in conto capitale": "Other capital spending",
   "Oneri comuni in conto capitale": "Common capital charges",
-  "Il cerchio è grande quanto il movimento è insolito per quella voce e quanto pesa sul bilancio: è un punteggio calcolato dal portale, non la cifra in euro. Apri una bolla per leggerne i numeri.":
-    "The circle is as large as the movement is unusual for that item and as much as it weighs on the budget: it is a score calculated by this site, not the figure in euros. Open a bubble to read its numbers.",
   "Mostriamo le sette voci col punteggio più alto, fra quelle che hanno alle spalle almeno tre variazioni annuali.":
     "We show the seven items with the highest score, among those with at least three yearly changes behind them.",
   "Nel {0} la voce col punteggio più alto è “{1}”: {2}. {3}": "In {0} the item with the highest score is “{1}”: {2}. {3}",
   "Nel rendiconto: {0}": "In the final accounts: {0}",
-  "{0}× la variazione tipica di questa voce · punteggio della bolla {1}": "{0}× the typical change for this item · bubble score {1}",
+  "{0}× la variazione tipica di questa voce · punteggio {1}": "{0}× the typical change for this item · score {1}",
   " Un’inflazione alta può far sembrare insolito un anno che non lo è: prova “Rivalutato a oggi”, l’interruttore nella barra della scheda del rendiconto, in cima alla pagina.":
     " High inflation can make a normal year look unusual: try “In today’s euros”, the switch in the toolbar of the final accounts card, at the top of the page.",
   "Insolito non significa sbagliato o sprecato. Il punteggio è un calcolo del portale: combina la distanza dalla storia della voce e il suo peso sul bilancio. Nei primi anni disponibili nasce da pochissime variazioni ed è quindi poco affidabile, e i cambi di classificazione possono ancora influire.{0}":
@@ -1710,6 +1706,9 @@ export const EN: Readonly<Record<string, string>> = {
   "di persone al lavoro nel {0}, fra dipendenti e autonomi.": "people in work in {0}, employees and self-employed together.",
   "è la ricchezza netta della famiglia a metà classifica: metà delle famiglie ne ha meno.":
     "is the net wealth of the household in the middle: half of households have less.",
+  "La barra misura quanto la voce è cambiata in euro rispetto all’anno prima: a destra chi sale, a sinistra chi scende. L’ordine invece segue il punteggio del portale, che tiene conto anche di quanto quel movimento è insolito per quella voce e di quanto pesa sul bilancio.":
+    "The bar shows how much the item changed in euros against the year before: rising items to the right, falling ones to the left. The order follows the portal’s score instead, which also weighs how unusual that move is for that item and how much it weighs on the budget.",
+  "punteggio {0}": "score {0}",
   "Anno del confronto": "Year of the comparison",
   "Anno del rendiconto": "Year of the account",
   "Anno precedente": "Previous year",

@@ -163,7 +163,7 @@ interface AccountKpi {
   readonly balance?: boolean | undefined;
 }
 
-// Una voce delle bolle: la variazione più il punteggio con cui il portale la mette in fila.
+// Una riga delle anomalie: la variazione più il punteggio con cui il portale la mette in fila.
 interface AnomalyRow extends DriverChange {
   readonly officialLabel: string;
   readonly score: number;
@@ -1381,21 +1381,26 @@ function renderAnomaliesExplorer(ctx: AppContext): SceneView {
   const measure = mustDriverMeasure(selection["measure"]);
   const items = anomalyRows(ctx, year, measure).slice(0, 7);
   const focus = items.find(item => item.key === selection["focus"]) ?? items[0];
-  const maximum = Math.max(...items.map(item => item.attention), 1);
-  const bubbleMarkup = (item: AnomalyRow): string => {
-    // Pavimento più alto del cerchio: il nome della voce sta dentro la bolla e a 95px,
-    // con il corpo del testo portato a una misura leggibile, usciva dal bordo.
-    const size = 110 + (item.attention / maximum) * 75;
-    return `<button type="button" class="data-bubble ${item.delta >= 0 ? "up" : "down"}${item.key === focus?.key ? " selected" : ""}" style="--size:${size}px" data-stage-key="focus" data-stage-value="${escapeHtml(item.key)}"><b>${escapeHtml(formatCompactMoney(item.delta, { signed: true }))}</b><span>${escapeLabel(item.label)}</span></button>`;
+  // Le bolle erano cerchi di 110-185px con il nome dentro: a 390px ne stavano due per riga,
+  // il diametro non si confronta a occhio e la riga di lettura restava vuota ("Tocca una
+  // bolla") finché non se ne apriva una. Qui sono le barre divergenti già in uso su /regioni:
+  // gli aumenti a destra, i cali a sinistra, il numero scritto accanto al nome.
+  const largestDelta = Math.max(...items.map(item => Math.abs(item.delta)), 1);
+  const barMarkup = (item: AnomalyRow): string => {
+    const width = Math.max(1.5, (Math.abs(item.delta) / largestDelta) * 49.5);
+    const selected = item.key === focus?.key;
+    return (
+      `<li><button type="button" class="anomaly-bar${selected ? " selected" : ""}" data-stage-key="focus" data-stage-value="${escapeHtml(item.key)}" aria-pressed="${selected}">` +
+      `<span class="driver-row"><span>${escapeLabel(item.label)}</span><b>${escapeHtml(formatCompactMoney(item.delta, { signed: true }))}</b><small>${escapeHtml(t`punteggio ${decimalFormatter.format(item.score)}`)}</small></span>` +
+      `<span class="driver-track" aria-hidden="true"><i class="${item.delta >= 0 ? "positive" : "negative"}" style="width:${width}%"></i></span>` +
+      `</button></li>`
+    );
   };
-  const increases = items.filter(item => item.delta >= 0);
-  const decreases = items.filter(item => item.delta < 0);
-  const bubbleGroup = (label: string, group: readonly AnomalyRow[]): string =>
-    group.length ? `<div class="bubble-group"><p>${label}</p><div class="bubble-field">${group.map(bubbleMarkup).join("")}</div></div>` : "";
-  // Il diametro non misura solo lo scostamento: è attention = scostamento × peso sul conto.
-  // Dirne solo metà faceva sembrare rotta la scheda, perché la bolla più grande può essere
-  // quella che il riquadro di lettura dichiara "vicino al solito".
-  const bubbles = `<p class="bubble-note">${t`Il cerchio è grande quanto il movimento è insolito per quella voce e quanto pesa sul bilancio: è un punteggio calcolato dal portale, non la cifra in euro. Apri una bolla per leggerne i numeri.`} ${t`Mostriamo le sette voci col punteggio più alto, fra quelle che hanno alle spalle almeno tre variazioni annuali.`}</p><div class="bubble-columns">${bubbleGroup(t`In aumento`, increases)}${bubbleGroup(t`In calo`, decreases)}</div>`;
+  // L'ordine è quello del punteggio, non della cifra: è lo stesso che la frase d'attacco
+  // dichiara ("la voce col punteggio più alto"), e ordinare per euro la smentirebbe.
+  const bubbles =
+    `<p class="bubble-note">${t`La barra misura quanto la voce è cambiata in euro rispetto all’anno prima: a destra chi sale, a sinistra chi scende. L’ordine invece segue il punteggio del portale, che tiene conto anche di quanto quel movimento è insolito per quella voce e di quanto pesa sul bilancio.`} ${t`Mostriamo le sette voci col punteggio più alto, fra quelle che hanno alle spalle almeno tre variazioni annuali.`}</p>` +
+    `<ul class="anomaly-bars">${items.map(barMarkup).join("")}</ul>`;
   const tierFor = (item: AnomalyRow): string => (item.score >= 3 ? t`Molto insolito` : item.score >= 2 ? t`Piuttosto insolito` : t`Vicino al solito`);
   const tier = focus ? tierFor(focus) : null;
   const headline = items[0];
@@ -1430,7 +1435,7 @@ function renderAnomaliesExplorer(ctx: AppContext): SceneView {
         metric(
           t`Quanto è insolito`,
           tier,
-          t`${decimalFormatter.format(focus.score)}× la variazione tipica di questa voce · punteggio della bolla ${decimalFormatter.format(focus.attention)}`
+          t`${decimalFormatter.format(focus.score)}× la variazione tipica di questa voce · punteggio ${decimalFormatter.format(focus.attention)}`
         ) +
         metric(t`Peso sul totale`, `${decimalFormatter.format(focus.share * 100)}%`, t`quanto pesa il movimento sul totale del conto scelto`)
       : metric(t`Risultato`, t`Nessun segnale`, t`storia insufficiente`),
@@ -1439,7 +1444,7 @@ function renderAnomaliesExplorer(ctx: AppContext): SceneView {
   };
 }
 
-// Le bolle delle anomalie sono un pannello come gli altri, ma senza mazzo: una scena sola,
+// Le anomalie sono un pannello come gli altri, ma senza mazzo: una scena sola,
 // disegnata in home. Nasce da qui con il contesto in mano e vive in ctx.playgrounds.
 export function createHomeAnomaliesPlayground(ctx: AppContext): PlaygroundController {
   return mountPlayground<"anomalies">(ctx, {
