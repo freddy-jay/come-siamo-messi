@@ -88,6 +88,13 @@ interface ControlField {
 // I controlli disegnati dalle scene sono i <select> di controlSelect e l'<input type=range>
 // dello scenario sulle spese rigide: un altro tag qui vorrebbe dire markup cambiato sotto
 // al codice, e ci si ferma invece di leggere un valore che non c'è.
+// Un chip porta il nome del comando e il valore negli attributi: la stessa coppia che un
+// <select> dà con name e value, letta dallo stesso gestore.
+function chipField(node: Element): ControlField {
+  const chip = mustBe(node, HTMLElement, "[data-control-value]");
+  return { name: must(chip.dataset["controlName"], "data-control-name"), value: must(chip.dataset["controlValue"], "data-control-value") };
+}
+
 function controlField(node: Element): ControlField {
   if (!(node instanceof HTMLSelectElement) && !(node instanceof HTMLInputElement)) throw new MissingElementError("[data-control]");
   return { name: must(node.dataset["control"], "data-control"), value: node.value };
@@ -315,9 +322,11 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
       });
     }
     const changeControl = (event: Event): void => {
-      const control = mustBe(event.target, Element, "bersaglio del controllo della scena").closest("[data-control]");
+      const target = mustBe(event.target, Element, "bersaglio del controllo della scena");
+      const chip = target.closest("[data-control-value]");
+      const control = chip ?? target.closest("[data-control]");
       if (!control) return;
-      const field = controlField(control);
+      const field = chip ? chipField(chip) : controlField(control);
       const sceneId = activeSceneId();
       const selections = readSelections(ctx.state);
       const selection = selections[sceneId] ?? {};
@@ -329,6 +338,7 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
     const controls = must(els.controls, "controlli del pannello");
     controls.addEventListener("input", changeControl);
     controls.addEventListener("change", changeControl);
+    controls.addEventListener("click", changeControl);
     const selectStageTarget = (event: Event): void => {
       const node = mustBe(event.target, Element, "bersaglio dello stage").closest("[data-stage-key]");
       if (!node) return;
@@ -421,13 +431,34 @@ export interface ControlOption {
 
 export type ControlChoice = string | number | ControlOption;
 
+// Fino a quante voci un comando resta a vista come chip invece di chiudersi in un menu: con
+// cinque scelte i chip stanno su una riga e si leggono tutte, con sei cominciano ad andare a
+// capo e il menu torna a essere la forma giusta.
+const CONTROL_CHIP_LIMIT = 5;
+
 export function controlSelect(key: string, label: string, options: readonly ControlChoice[], selected: string | number | null): string {
-  return `<label><span>${escapeHtml(label)}</span><select data-control="${escapeHtml(key)}">${options
-    .map(option => {
-      const value = typeof option === "object" ? option.value : option;
-      const text = typeof option === "object" ? option.label : option;
-      return `<option value="${escapeHtml(value)}"${String(value) === String(selected) ? " selected" : ""}>${escapeLabel(String(text))}</option>`;
-    })
+  const entries = options.map(option => ({
+    value: String(typeof option === "object" ? option.value : option),
+    text: String(typeof option === "object" ? option.label : option)
+  }));
+  // Poche voci: chip. Un tocco invece di tre, e il lettore vede quali sono le alternative
+  // senza aprire niente. Il valore scelto viaggia in data-control-value e lo legge lo stesso
+  // gestore dei menu, che qui ascolta anche il click.
+  if (entries.length <= CONTROL_CHIP_LIMIT) {
+    return (
+      `<div class="control-chips" data-control-group="${escapeHtml(key)}" role="group" aria-label="${escapeHtml(label)}">` +
+      `<span class="control-chips-label">${escapeHtml(label)}</span>` +
+      entries
+        .map(
+          entry =>
+            `<button type="button" class="control-chip${entry.value === String(selected) ? " active" : ""}" data-control-name="${escapeHtml(key)}" data-control-value="${escapeHtml(entry.value)}" aria-pressed="${entry.value === String(selected)}">${escapeLabel(entry.text)}</button>`
+        )
+        .join("") +
+      `</div>`
+    );
+  }
+  return `<label><span>${escapeHtml(label)}</span><select data-control="${escapeHtml(key)}">${entries
+    .map(entry => `<option value="${escapeHtml(entry.value)}"${entry.value === String(selected) ? " selected" : ""}>${escapeLabel(entry.text)}</option>`)
     .join("")}</select></label>`;
 }
 
