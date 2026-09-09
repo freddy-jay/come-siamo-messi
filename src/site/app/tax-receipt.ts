@@ -53,6 +53,7 @@ export function renderTaxReceipt(ctx: AppContext): void {
   const spendRatio = row.actual.finalRevenue > 0 ? row.actual.finalSpending / row.actual.finalRevenue : 1;
   const spendShare = amount * spendRatio;
   const borrowed = Math.max(0, spendShare - amount);
+  const biggest = must(missions[0], "missione più grande del rendiconto");
   const shown = missions.slice(0, 12);
   const rest = missions.slice(12);
   const lines: MissionTotal[] = [
@@ -92,6 +93,11 @@ export function renderTaxReceipt(ctx: AppContext): void {
           : t`la tua IRPEF, divisa come la spesa dello Stato`
       } · ${t`tocca una voce per capire che cosa contiene`}</small>
     </header>
+    <div class="tax-answer">
+      <span>${t`La tua IRPEF stimata`}</span>
+      <b>${euroFormatter.format(amount)}</b>
+      <small>${t`circa ${euroFormatter.format(amount / 365)} al giorno. La voce più grande è “${escapeLabel(missionLabel(biggest.code) ?? biggest.label)}”: ${euroFormatter.format((spendShare * biggest.value) / total)}.`}</small>
+    </div>
     <ul>${lines
       .map(item => {
         const share = item.value / total;
@@ -101,6 +107,7 @@ export function renderTaxReceipt(ctx: AppContext): void {
           <span>${escapeLabel(missionLabel(item.code) ?? item.label)}</span>
           <b>${euroFormatter.format(spendShare * share)}</b>
           <small>${decimalFormatter.format(share * 100)}%</small>
+          <i class="tax-line-chevron" aria-hidden="true">▾</i>
           <span class="tax-line-bar" aria-hidden="true"><i style="width:${((item.value / maxValue) * 100).toFixed(2)}%"></i></span>
         </button>
         ${

@@ -22,6 +22,7 @@ import {
   isAtlasSnapshot,
   isCatalogSnapshot,
   isComeVaSnapshot,
+  isIncomeSnapshot,
   isDebtSnapshot,
   isEuropeSnapshot,
   isHouseholdsSnapshot,
@@ -51,6 +52,7 @@ import { LANG, LOCALE_TAG, t } from "./app/i18n.ts";
 import { rebuildDisplaySeries } from "./app/inflation.ts";
 import { renderHomeQuestions, renderRelatedQuestions, renderSiteFooter, renderSiteHeader } from "./app/nav.ts";
 import { renderHomeCarousel } from "./app/questions.ts";
+import { medianBandIncome } from "./income-model.ts";
 import { createPensionsPlayground, pensionScenes, renderPensionMissionCard, renderPensionsExplorer } from "./app/pensions.ts";
 import { pageSize, unitMode } from "./app/state.ts";
 import { applyStoredTheme, bindThemeSwitch, onThemeChange } from "./app/theme-switch.ts";
@@ -581,7 +583,15 @@ async function initializeDebt(context: AppContext): Promise<void> {
 }
 
 async function initializeTaxes(context: AppContext): Promise<void> {
-  context.state.accounts = await fetchJson("/data/state-account.json", isStateAccountSnapshot);
+  const accounts = await fetchJson("/data/state-account.json", isStateAccountSnapshot);
+  context.state.accounts = accounts;
+  // 7 KB per una cifra sola, ma è la cifra che apre la pagina: senza, il campo parte da un
+  // 30.000 tondo scelto a mano e lo scontrino risponde a una domanda che nessuno ha fatto.
+  // Se il file non arriva resta il valore scritto nell'HTML: la pagina non si ferma per questo.
+  const income = await fetchJson("/data/income.json", isIncomeSnapshot).catch(() => null);
+  const median = income === null ? null : medianBandIncome(income);
+  const taxIncome = context.elements.taxIncome;
+  if (median !== null && taxIncome) taxIncome.value = String(median);
   bindEvents(context);
   renderTaxReceipt(context);
 }

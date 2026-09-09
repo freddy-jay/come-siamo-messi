@@ -1231,7 +1231,7 @@ i.mix-financial { background: var(--stack-3); }
    formavano un'unica striscia da 4px. */
 .tax-receipt li { display: block; border-bottom: 1px solid var(--line); }
 .tax-receipt li:last-child { border-bottom: 0; }
-.tax-receipt li > button { width: 100%; min-height: 44px; display: grid; grid-template-columns: 1fr auto auto; align-items: baseline; gap: 8px 12px; padding: 12px 8px; border: 0; border-radius: var(--radius); background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.tax-receipt li > button { width: 100%; min-height: 44px; display: grid; grid-template-columns: 1fr auto auto auto; align-items: baseline; gap: 8px 12px; padding: 12px 8px; border: 0; border-radius: var(--radius); background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
 .tax-receipt li > button:hover, .tax-receipt li.open > button { background: var(--surface-soft); }
 /* Il sottolineato tratteggiato dice "questa riga si apre": vale solo per la voce
    cliccabile, non per le sottovoci elencate dentro al dettaglio. */
@@ -1242,7 +1242,7 @@ i.mix-financial { background: var(--stack-3); }
 .tax-receipt li > button span { min-width: 0; font-size: 14px; line-height: 1.3; text-underline-offset: 3px; }
 .tax-receipt li > button:hover span, .tax-receipt li > button:focus-visible span, .tax-receipt li.open > button span { text-decoration: underline dashed var(--line-strong); }
 .tax-receipt li b { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 14px; white-space: nowrap; }
-.tax-receipt li small { min-width: 48px; color: var(--muted); font-size: 12px; text-align: right; }
+.tax-receipt li small { min-width: 48px; color: var(--muted); font-size: 14px; text-align: right; }
 /* Barra dentro il pulsante, non in fondo al <li>: con il dettaglio aperto restava
    agganciata alla riga invece di scivolare sotto il pannello di spiegazione. Pista,
    riempimento verde pieno e rosso sulla riga aperta sono gli stessi di mountCategoryBars,
@@ -1308,6 +1308,23 @@ i.mix-financial { background: var(--stack-3); }
 .next-section { padding: 0 max(32px, calc((100% - 1320px) / 2)) 110px; background: var(--paper); }
 .next-section .section-heading { margin-bottom: 32px; }
 .next-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+/* La versione disegnata da app.js: sei righe in tre gruppi invece di undici schede. Una riga
+   alta 56px si legge in un colpo d'occhio e non promette una scheda che non c'è. */
+.next-grid.next-questions { grid-template-columns: repeat(3, 1fr); align-items: start; }
+.next-group { display: grid; gap: 4px; }
+.next-group .eyebrow { margin-bottom: 8px; }
+.next-row { min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); color: inherit; text-decoration: none; }
+.next-row:hover, .next-row:focus-visible { border-color: var(--primary); }
+.next-row h3 { margin: 0; font-family: var(--font-display); font-size: 16px; font-weight: 700; line-height: 1.2; letter-spacing: var(--tracking-short); }
+.next-row i { flex: none; color: var(--primary); font-style: normal; font-weight: 700; }
+.next-rest { display: grid; gap: 4px; }
+.next-rest[hidden] { display: none; }
+.next-all { grid-column: 1 / -1; min-height: 48px; padding: 0 16px; display: flex; align-items: center; justify-content: center; gap: 8px; border: 0; background: transparent; color: var(--primary); font-size: 16px; font-weight: 700; cursor: pointer; }
+.next-all i { font-style: normal; }
+.next-all:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+@media (max-width: 767px) {
+  .next-grid.next-questions { grid-template-columns: 1fr; gap: 24px; }
+}
 .next-grid a { display: block; padding: 20px 24px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); color: inherit; text-decoration: none; transition: border-color .15s; }
 .next-grid a:hover, .next-grid a:focus-visible { border-color: var(--primary); }
 .next-grid span { display: block; color: var(--primary); font-size: 12px; font-weight: 700; }
@@ -1864,6 +1881,20 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
 
 /* Il pannello che si apre sotto la riga: sottovoci, sparkline e variazione scritta. Vive
    dentro la lista, non in fondo a essa: chi tocca "Interventi" non deve cercare altrove. */
+/* La nota sotto il conto: una frase visibile, il resto dietro "Come leggere questi numeri".
+   Erano novanta parole in un paragrafo solo, il blocco più insistente della sezione. */
+/* Il blocco risposta dello scontrino: la cifra che il lettore è venuto a cercare, sopra
+   all'elenco invece che dentro. Stessa forma del blocco risposta delle altre pagine. */
+.tax-answer { margin: 0 0 16px; padding: 16px; border-left: 4px solid var(--primary); background: var(--surface-soft); }
+.tax-answer span { display: block; color: var(--muted); font-size: 14px; }
+.tax-answer b { display: block; color: var(--primary); font-family: var(--font-display); font-size: var(--type-answer); font-weight: 700; letter-spacing: var(--tracking-narrow); line-height: 1.05; }
+.tax-answer small { display: block; margin-top: 4px; color: var(--ink); font-size: 16px; line-height: 1.45; }
+/* La freccia dice che la riga si apre: prima lo diceva solo il tratteggio, che compare al
+   passaggio del mouse e sul telefono non esiste. */
+.tax-line-chevron { flex: none; color: var(--primary); font-style: normal; transition: transform .2s; }
+.tax-receipt li.open .tax-line-chevron { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .tax-line-chevron { transition: none; } }
+.account-source-lead { max-width: 72ch; margin: 0 0 8px; color: var(--ink-secondary); font-size: 14px; line-height: 1.55; }
 .account-ledger-panel { padding: 0 0 16px; border-bottom: 1px solid var(--line); background: var(--surface-soft); }
 .account-ledger-panel[hidden] { display: none; }
 .account-ledger-children { margin: 0; padding: 8px 12px 0; list-style: none; }

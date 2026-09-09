@@ -131,3 +131,25 @@ export function nationalComparison(data: IncomeSnapshot, amount: unknown): Incom
     sameBand: sum("sameBand")
   };
 }
+
+// La classe di reddito che contiene il cinquantesimo percentile: sopra e sotto ci sta metà
+// dei contribuenti. Serve a precompilare "Le mie tasse" con una cifra vera invece di un
+// 30.000 tondo scelto a mano. Restituisce il centro della classe (il suo estremo inferiore
+// per l'ultima, che è aperta): è una cifra dentro la classe mediana, non la mediana esatta,
+// che il MEF non pubblica.
+export function medianBandIncome(data: IncomeSnapshot): number | null {
+  const totals = data.bands.map((_, index) => data.groups.reduce((sum, group) => sum + (group.counts[index] ?? 0), 0));
+  const total = totals.reduce((sum, value) => sum + value, 0);
+  if (total <= 0) return null;
+  let cumulative = 0;
+  for (const [index, count] of totals.entries()) {
+    cumulative += count;
+    if (cumulative < total / 2) continue;
+    const band = data.bands[index];
+    if (!band) return null;
+    if (band.lower === null) return band.upper;
+    if (band.upper === null) return band.lower;
+    return Math.round((band.lower + band.upper) / 2);
+  }
+  return null;
+}

@@ -27,10 +27,10 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=197">
-    <link rel="stylesheet" href="/styles.css?v=197">
-    <script defer src="/vendor/echarts.min.js?v=197"></script>
-    <script type="module" src="/app.js?v=197"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=200">
+    <link rel="stylesheet" href="/styles.css?v=200">
+    <script defer src="/vendor/echarts.min.js?v=200"></script>
+    <script type="module" src="/app.js?v=200"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -117,7 +117,8 @@
         </div>
 
         <div class="account-source-note">
-          <p><b>In breve.</b> Più una barra è lunga, o una striscia è larga, più soldi passano di lì. Quando apri una voce, le strisce più sottili sono disegnate a una larghezza minima per restare leggibili: il numero scritto accanto resta quello vero. “Da finanziare” è la differenza tra quello che entra e quello che esce: non è una tassa in più e non diventa automaticamente nuovo debito. Con “Rivalutato a oggi” attivo, gli anni passati sono tradotti in euro di oggi; il dato originale del MEF resta quello “Come pubblicato”. Le cifre sono le previsioni definitive di competenza del rendiconto: quanto era autorizzato a fine anno, non quanto è stato davvero pagato o incassato: <a href="/previsto-e-speso">il confronto è in Previsto e speso →</a></p>
+          <p class="account-source-lead">Le cifre sono le previsioni definitive di competenza del rendiconto: quanto il bilancio aveva autorizzato a fine anno, non quanto è stato davvero pagato o incassato. <a href="/previsto-e-speso">Il confronto è in Previsto e speso →</a></p>
+          <details class="supporting-details"><summary>Come leggere questi numeri</summary><p>Più una barra è lunga, o una striscia è larga, più soldi passano di lì. Quando apri una voce, le strisce più sottili sono disegnate a una larghezza minima per restare leggibili: il numero scritto accanto resta quello vero. “Da finanziare” è la differenza tra quello che entra e quello che esce: non è una tassa in più e non diventa automaticamente nuovo debito. Con “Rivalutato a oggi” attivo, gli anni passati sono tradotti in euro di oggi; il dato originale del MEF resta quello “Come pubblicato”.</p></details>
           <div id="account-source-links"></div>
         </div>
       </section>

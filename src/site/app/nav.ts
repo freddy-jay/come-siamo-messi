@@ -2,6 +2,7 @@
 // griglia "Le altre domande" in home e le domande dello stesso gruppo in fondo alle altre
 // pagine. Aggiungere una pagina vuol dire aggiungere una voce a NAV_LINKS.
 
+import { mustBe } from "../errors.ts";
 import { LANG, localHref, otherLanguageHref, pagePath, t } from "./i18n.ts";
 // L'interruttore del tema si disegna DUE volte, ed e' voluto: su schermo largo sta fra gli
 // strumenti a destra, accanto alla scelta della lingua, perche' sono le due scelte che riguardano
@@ -247,12 +248,46 @@ export function renderSiteFooter(): void {
 
 // La griglia "Le altre domande" in home elenca tutte le pagine del registro: l'HTML ne
 // contiene una copia statica per i crawler, riscritta qui così resta allineata al menu.
+//
+// Undici schede tutte uguali, alte come una scheda-domanda, facevano millecinquecento pixel
+// di coda sul telefono e davano lo stesso peso a uno strumento e a una pagina di metodo. Qui
+// diventano sei righe, due per gruppo del menu, e il resto sta dietro un pulsante. La copia
+// statica nell'HTML resta completa: la legge chi non esegue JavaScript.
+const HOME_QUESTIONS_PER_GROUP = 2;
+
 export function renderHomeQuestions(): void {
-  const grid = document.querySelector(".next-grid");
-  if (!grid) return;
-  grid.innerHTML = NAV_LINKS.filter(link => !link.href.startsWith("/#"))
-    .map(link => `<a href="${localHref(link.href)}"><span>${link.label}</span><h3>${link.question}</h3><p>${link.blurb}</p></a>`)
-    .join("\n");
+  const node = document.querySelector(".next-grid");
+  if (!node) return;
+  const grid = mustBe(node, HTMLElement, ".next-grid");
+  const pages = NAV_LINKS.filter(link => !link.href.startsWith("/#"));
+  const row = (link: NavLink): string => `<a class="next-row" href="${localHref(link.href)}"><h3>${link.question}</h3><i aria-hidden="true">→</i></a>`;
+  const groupMarkup = (item: NavGroup): string => {
+    const links = pages.filter(link => link.group === item.id);
+    const shown = links.slice(0, HOME_QUESTIONS_PER_GROUP);
+    const rest = links.slice(HOME_QUESTIONS_PER_GROUP);
+    return (
+      `<section class="next-group"><p class="eyebrow"><span></span> ${item.label}</p>` +
+      shown.map(row).join("") +
+      (rest.length ? `<div class="next-rest" hidden>${rest.map(row).join("")}</div>` : "") +
+      `</section>`
+    );
+  };
+  const closedLabel = t`Tutte le ${pages.length} domande`;
+  const openLabel = t`Mostra solo le principali`;
+  grid.classList.add("next-questions");
+  grid.innerHTML =
+    NAV_GROUPS.map(groupMarkup).join("") +
+    `<button type="button" class="next-all" data-questions-all aria-expanded="false"><span data-questions-all-label>${closedLabel}</span> <i aria-hidden="true">→</i></button>`;
+  const toggle = mustBe(grid.querySelector("[data-questions-all]"), HTMLButtonElement, "[data-questions-all]");
+  const label = mustBe(toggle.querySelector("[data-questions-all-label]"), HTMLElement, "[data-questions-all-label]");
+  toggle.addEventListener("click", () => {
+    const open = toggle.getAttribute("aria-expanded") === "true";
+    toggle.setAttribute("aria-expanded", String(!open));
+    label.textContent = open ? closedLabel : openLabel;
+    grid.querySelectorAll(".next-rest").forEach(rest => {
+      mustBe(rest, HTMLElement, ".next-rest").hidden = open;
+    });
+  });
 }
 
 // In fondo a ogni pagina (home esclusa: ha già la griglia), sopra il footer, le altre
