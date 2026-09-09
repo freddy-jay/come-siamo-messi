@@ -295,14 +295,22 @@ function taxCard(): QuestionCard {
       if (!first || total <= 0) return null;
       return {
         value: t`${decimalFormatter.format((first.value / total) * 100)}%`,
+        // La frase deve dire dove vanno, che è la domanda: "è la voce più grande" senza il
+        // nome lasciava la scheda senza risposta, con la destinazione nel solo tooltip. Il
+        // nome sta dopo i due punti e non dentro la frase, perché MISSION_LABELS sono titoli
+        // di elenco ("Soldi a Regioni e Comuni (dentro c’è la sanità)"): dietro un "va a" non
+        // reggono, dopo i due punti sì, e vale per qualunque missione risulti la prima.
+        // Quello ufficiale del rendiconto resta raggiungibile nel tooltip del grafico.
+        //
         // Il numero delle altre voci viene dai dati e passa da countLabel: scritto a mano
         // ("le altre trentatré") diventerebbe falso al primo rendiconto con una missione
         // in più, e senza countLabel direbbe "1 voci".
-        sentence: t`di ogni euro che il bilancio ${row.year} autorizza a spendere: è la voce più grande. Le altre ${countLabel(missions.length - 1, t`voce`, t`voci`)} si dividono il resto.`,
+        sentence: t`di ogni euro che il bilancio ${row.year} autorizza a spendere va alla voce più grande: ${missionLabel(first.code) ?? tidyLabel(first.label)}. Le altre ${countLabel(missions.length - 1, t`voce`, t`voci`)} si dividono il resto.`,
         // Le 34 missioni in ordine di grandezza. L’asse resta muto perché i loro nomi sono
-        // lunghi quanto mezza scheda: il nome, riscritto in italiano corrente come nello
-        // scontrino, sta nel tooltip, che è dove il lettore lo cerca.
-        bars: missions.map(item => ({ label: missionLabel(item.code) ?? tidyLabel(item.label), value: item.value, axisLabel: "" })),
+        // lunghi quanto mezza scheda. Nel tooltip va il nome ufficiale del rendiconto, non
+        // quello riscritto: la frase sopra usa già il nome in italiano corrente, e la regola
+        // di casa vuole che dove compare un nome riscritto quello ufficiale resti a portata.
+        bars: missions.map(item => ({ label: tidyLabel(item.label), value: item.value, axisLabel: "" })),
         formatValue: formatBillions,
         highlight: 0
       };

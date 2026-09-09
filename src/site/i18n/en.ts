@@ -1700,8 +1700,8 @@ export const EN: Readonly<Record<string, string>> = {
   "{0}%": "{0}%",
   voce: "item",
   voci: "items",
-  "di ogni euro che il bilancio {0} autorizza a spendere: è la voce più grande. Le altre {1} si dividono il resto.":
-    "of every euro the {0} budget authorises for spending: it is the largest item. The other {1} share the rest.",
+  "di ogni euro che il bilancio {0} autorizza a spendere va alla voce più grande: {1}. Le altre {2} si dividono il resto.":
+    "of every euro the {0} budget authorises for spending goes to the largest item: {1}. The other {2} share the rest.",
   "Pensioni · Eurostat": "Pensions · Eurostat",
   "Redditi · MEF, Dipartimento delle Finanze": "Incomes · MEF, Department of Finance",
   "Ricchezza · Banca d’Italia": "Household wealth · Banca d’Italia",
