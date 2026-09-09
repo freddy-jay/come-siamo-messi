@@ -116,3 +116,26 @@ Insights: `anno_cambiato`, `voce_aperta`, `seconda_pagina`, `reddito_inserito`.
 
 - Intervallo dello sparkline nella riga del conto: proposta dal 2003 come il grafico storico, con la
   variazione scritta accanto.
+
+## Stato al 10 settembre 2026
+
+Le cinque fasi sono a terra sul branch `claude/uiux-feedback-implementation-1ec3b3`, un commit per
+passo, `npm run check` verde a ogni push (172 test).
+
+| Fase | Fatto |
+| --- | --- |
+| 1 · Comandi condivisi | Chip degli anni al posto di tutti e nove i `<select>` dell'anno (home, analisi, pensioni, debito, ricchezza, anomalie, classifica europea); `.mode-tabs` al posto di `.value-switch`, `.unit-switch` e `.view-switch`; chip `Confronta due anni` da 992px; anno e valore scritti sopra la tela; `--chart-height` 240/300/360. |
+| 2 · Home e Le mie tasse | Carosello delle domande con grafico vero per scheda; righe del conto che si aprono in loco con sottovoci e sparkline; libro mastro principale a ogni larghezza, sankey a destra da 992px; bolle → barre divergenti; undici card → sei righe in tre gruppi; nota del conto in `<details>`; scontrino precompilato con la classe mediana, blocco risposta, chevron. |
+| 3 · Navigazione | Gruppi chiusi con il conteggio, solo il corrente aperto; ricerca con sinonimi; barra fissa in basso; `/lavoro` fra i confronti. |
+| 4 · Schede | Blocco risposta condiviso su pensioni, debito, ricchezza, redditi, regioni, previsto-e-speso; governi come chip; debito con tre tab su una barra sola; mazzo di ricchezza a due colonne con "Altre 3 domande"; redditi una fascia d'età alla volta sotto 768px; menu con ≤5 voci → chip. |
+| 5 · Condivisione | `Condividi` nel piede di ogni scheda, `?anno=` scritto e ripreso dall'URL, quattro eventi Vercel. |
+
+### Non fatto, con la ragione
+
+- **Una OG image per pagina.** Il numero cambia a ogni `npm run sync` e una PNG statica diventerebbe
+  falsa senza che nessuno se ne accorga. Ogni pagina ha già `og:title` e `og:description` propri.
+- **`/regioni` desktop a due colonne.** Vuol dire riscrivere le tre scene di `regioni.ts`, che oggi si
+  sostituiscono nello stesso palco. Le 21 barre restano l'eccezione dichiarata all'altezza dei grafici.
+- **Etichette corte delle tab di modo** (`Miliardi · % del PIL · Euro di oggi`). Rinominarle
+  desincronizzerebbe la prosa che le cita, e la regola di casa vuole il denominatore scritto sul
+  pulsante (`In % delle spese finali`, non `%`).
