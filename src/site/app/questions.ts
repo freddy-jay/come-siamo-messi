@@ -35,6 +35,9 @@ interface QuestionAnswer {
   readonly value: string;
   readonly sentence: string;
   readonly bars: readonly MiniBar[];
+  // "line" per una serie storica (conta la forma), "bars" per una distribuzione (conta la
+  // lunghezza di ogni barra, che è un conteggio).
+  readonly shape?: "bars" | "line" | undefined;
   // Quale barra è piena, quando non è l'ultima: sulla distribuzione dei redditi la coda
   // ("oltre 300.000") è la classe meno numerosa, e riempirla direbbe il contrario del vero.
   readonly highlight?: number | undefined;
@@ -77,7 +80,8 @@ function debtCard(): QuestionCard {
       value: formatBillions(last.euro),
       sentence: t`a fine ${last.year}: il ${Math.round(last.gdpShare)}% di quello che l’Italia produce in un anno.`,
       bars: snapshot.stock.slice(-CARD_SPARK_YEARS).map(row => ({ label: String(row.year), value: row.euro })),
-      formatValue: formatBillions
+      formatValue: formatBillions,
+      shape: "line"
     };
   });
 }
@@ -90,7 +94,8 @@ function pensionsCard(): QuestionCard {
       value: formatBillions(last.total),
       sentence: t`di pensioni nel ${last.year}: vecchiaia, superstiti e invalidità messe insieme.`,
       bars: snapshot.expenditure.slice(-CARD_SPARK_YEARS).map(row => ({ label: String(row.year), value: row.total })),
-      formatValue: formatBillions
+      formatValue: formatBillions,
+      shape: "line"
     };
   });
 }
@@ -125,7 +130,8 @@ function labourCard(): QuestionCard {
       value: formatPersonRound(employed * 1000),
       sentence: t`di persone al lavoro nel ${quarterLabel(quarter)}, fra dipendenti e autonomi.`,
       bars: yearlyFromQuarters(snapshot.labour.quarters, snapshot.labour.employed),
-      formatValue: value => formatPersonRound(value * 1000)
+      formatValue: value => formatPersonRound(value * 1000),
+      shape: "line"
     };
   });
 }
@@ -138,7 +144,8 @@ function wealthCard(): QuestionCard {
       value: `${numberFormatter.format(Math.round(median))} €`,
       sentence: t`è la ricchezza netta della famiglia a metà classifica: metà delle famiglie ne ha meno.`,
       bars: snapshot.series.slice(-CARD_SPARK_YEARS).map(row => ({ label: String(row.year), value: row.netWealth })),
-      formatValue: formatBillions
+      formatValue: formatBillions,
+      shape: "line"
     };
   });
 }
@@ -237,7 +244,8 @@ async function fillCard(card: QuestionCard, node: HTMLElement): Promise<void> {
     ariaTitle: t`Andamento degli ultimi anni`,
     formatValue: answer.formatValue,
     axis: true,
-    highlight: answer.highlight
+    highlight: answer.highlight,
+    shape: answer.shape ?? "bars"
   });
 }
 

@@ -611,6 +611,12 @@ export interface MiniBarOptions {
   readonly ariaTitle: string;
   readonly formatValue: (value: number) => string;
   readonly axis?: boolean | undefined;
+  // "bars" per una distribuzione (le classi di reddito, le voci di un anno): la lunghezza
+  // della barra è la cifra, quindi l'asse parte da zero o la barra mente. "line" per una
+  // serie storica: lì conta la forma, e con l'asse a zero un debito che cresce del 20% in
+  // sette anni diventa un blocco piatto che sembra un fregio invece di un grafico. Una
+  // linea non promette lo zero come lo promette una barra, quindi l'asse può adattarsi.
+  readonly shape?: "bars" | "line" | undefined;
   // Quale barra è piena. Su una serie storica è l'ultima (l'anno più recente); su una
   // distribuzione l'ultima è la coda, e mettere in evidenza la coda direbbe il contrario
   // di quello che il grafico mostra.
@@ -620,7 +626,7 @@ export interface MiniBarOptions {
 export function renderEchartsSparkline(container: HTMLElement | null, bars: readonly MiniBar[], options: MiniBarOptions): void {
   const library = echartsLibrary();
   if (!library || !container || !bars.length) return;
-  const { ariaTitle, formatValue, axis = false, highlight } = options;
+  const { ariaTitle, formatValue, axis = false, highlight, shape = "bars" } = options;
   const chart = chartFor(library, container);
   container.setAttribute("aria-label", ariaTitle);
   const last = bars.length - 1;
@@ -661,16 +667,35 @@ export function renderEchartsSparkline(container: HTMLElement | null, bars: read
         interval: (index: number): boolean => index === 0 || index === last
       }
     },
-    yAxis: { type: "value", min: 0, show: true, axisLabel: { show: false }, splitLine: { show: false } },
+    yAxis: {
+      type: "value",
+      min: shape === "bars" ? 0 : undefined,
+      scale: shape === "line",
+      show: true,
+      axisLabel: { show: false },
+      splitLine: { show: false }
+    },
     series: [
-      {
-        type: "bar",
-        barCategoryGap: "22%",
-        data: bars.map((bar, index) => ({
-          value: isFiniteValue(bar.value) ? bar.value : null,
-          itemStyle: { color: index === filled ? siteTheme().primary : siteTheme().primaryFill }
-        }))
-      }
+      shape === "line"
+        ? {
+            type: "line",
+            symbol: "circle",
+            lineStyle: { color: siteTheme().primary, width: 2.5 },
+            areaStyle: { color: siteTheme().primaryFill },
+            data: bars.map((bar, index) => ({
+              value: isFiniteValue(bar.value) ? bar.value : null,
+              symbolSize: index === filled ? 9 : 0,
+              itemStyle: { color: siteTheme().primary }
+            }))
+          }
+        : {
+            type: "bar",
+            barCategoryGap: "22%",
+            data: bars.map((bar, index) => ({
+              value: isFiniteValue(bar.value) ? bar.value : null,
+              itemStyle: { color: index === filled ? siteTheme().primary : siteTheme().primaryFill }
+            }))
+          }
     ]
   });
   new ResizeObserver(() => {
