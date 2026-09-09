@@ -32,12 +32,6 @@ export const EN: Readonly<Record<string, string>> = {
   "euro rivalutati a oggi ({0}), corretti per l’inflazione": "euros revalued to today’s value ({0}), adjusted for inflation",
   "euro come pubblicati dal MEF, senza rivalutazione": "euros as published by the MEF, not revalued",
   "Snapshot non ancora sincronizzato": "Snapshot not yet synced",
-  "Nel {0} il bilancio dello Stato autorizzava {1} di spese a fronte di {2} di entrate previste: {3} da finanziare.":
-    "In {0}, the State budget authorised {1} in spending against {2} in expected revenue: {3} to be financed.",
-  "Nel {0} il bilancio dello Stato prevedeva {1} di entrate e autorizzava {2} di spese.":
-    "In {0} the State budget expected {1} of revenue and authorised {2} of spending.",
-  "Alla fine ne sono usciti davvero {0} e ne sono entrati {1}.": "In the end {0} actually went out and {1} came in.",
-  "Qui vedi da dove arrivano quei soldi e dove finiscono, voce per voce.": "Here you can see where that money comes from and where it goes, item by item.",
   "Torna all’elenco": "Back to the list",
   "Apri il flusso completo": "Open the full flow",
   "Entrate previste": "Expected revenue",
@@ -1689,5 +1683,28 @@ export const EN: Readonly<Record<string, string>> = {
   "Passa alla pagina chiara": "Switch to the light page",
   "Passa alla pagina scura": "Switch to the dark page",
   "Pagina chiara": "Light page",
-  "Pagina scura": "Dark page"
+  "Pagina scura": "Dark page",
+
+  // Il carosello delle domande in home (src/site/app/questions.ts). I nomi delle fonti
+  // restano come li scrive chi le pubblica: sono la fonte, non il nostro testo.
+  "Andamento degli ultimi anni": "Recent years",
+  "Apri la pagina": "Open the page",
+  "Condividi questa domanda": "Share this question",
+  "Debito pubblico · Eurostat": "Public debt · Eurostat",
+  "Filtra le domande per tema": "Filter the questions by topic",
+  "Lavoro · Eurostat": "Jobs · Eurostat",
+  "Pensioni · Eurostat": "Pensions · Eurostat",
+  "Redditi · MEF, Dipartimento delle Finanze": "Incomes · MEF, Department of Finance",
+  "Ricchezza · Banca d’Italia": "Household wealth · Banca d’Italia",
+  Tutte: "All",
+  "a fine {0}: il {1}% di quello che l’Italia produce in un anno.": "at the end of {0}: {1}% of what Italy produces in a year.",
+  "di contribuenti hanno dichiarato un reddito per l’anno d’imposta {0}.": "taxpayers declared an income for tax year {0}.",
+  "di pensioni nel {0}: vecchiaia, superstiti e invalidità messe insieme.": "of pensions in {0}: old age, survivors and disability together.",
+  "di persone al lavoro nel {0}, fra dipendenti e autonomi.": "people in work in {0}, employees and self-employed together.",
+  "è la ricchezza netta della famiglia a metà classifica: metà delle famiglie ne ha meno.":
+    "is the net wealth of the household in the middle: half of households have less.",
+  "{0} contribuenti": "{0} taxpayers",
+  "{0}: dato non pubblicato": "{0}: not published",
+  "Domanda {0} di {1}": "Question {0} of {1}",
+  Scorri: "Scroll"
 };

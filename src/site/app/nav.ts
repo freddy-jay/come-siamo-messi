@@ -43,7 +43,7 @@ export interface NavSource {
 // aggiungere una voce qui, poi allineare i file elencati in AGENTS.md.
 // Le pagine contengono solo <header class="site-header" data-source="…"> con il menu
 // statico per i crawler: app.js lo riscrive.
-const NAV_GROUPS = [
+export const NAV_GROUPS = [
   { id: "stato", label: t`Lo Stato` },
   { id: "tu", label: t`Dove ti collochi?` },
   { id: "confronti", label: t`E rispetto agli altri?` }
@@ -52,7 +52,7 @@ const NAV_GROUPS = [
 // La riga di apertura e quella di chiusura di questo elenco vanno lasciate come sono:
 // test/static-nav.test.ts legge le mete con un'espressione regolare sul sorgente e le
 // confronta con il menu statico delle pagine HTML.
-const NAV_LINKS = [
+export const NAV_LINKS = [
   {
     href: "/#conti",
     group: "stato",

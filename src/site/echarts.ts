@@ -297,6 +297,7 @@ export interface EChartsSeries {
   readonly barWidth?: number | undefined;
   readonly barMaxWidth?: number | undefined;
   readonly barGap?: string | undefined;
+  readonly barCategoryGap?: string | undefined;
   readonly z?: number | undefined;
   readonly cursor?: string | undefined;
   readonly silent?: boolean | undefined;

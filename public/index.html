@@ -27,10 +27,10 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=178">
-    <link rel="stylesheet" href="/styles.css?v=178">
-    <script defer src="/vendor/echarts.min.js?v=178"></script>
-    <script type="module" src="/app.js?v=178"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=179">
+    <link rel="stylesheet" href="/styles.css?v=179">
+    <script defer src="/vendor/echarts.min.js?v=179"></script>
+    <script type="module" src="/app.js?v=179"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -59,20 +59,14 @@
     <main id="contenuto">
       <section class="hero" id="top">
         <div class="hero-copy">
-          <p class="eyebrow"><span></span> I dati del Ministero dell’Economia e delle Finanze (MEF), spiegati</p>
-          <h1>Segui il denaro<br><em>pubblico.</em></h1>
-          <!-- Testo di riserva: appena i dati arrivano, app.js lo sostituisce con le
-               cifre dell'ultimo rendiconto, così l'attacco è un fatto e non una promessa. -->
-          <p class="hero-intro" id="hero-intro">Lo Stato incassa e spende ogni anno centinaia di miliardi. Qui vedi da dove arrivano quei soldi e dove finiscono, voce per voce, con i numeri ufficiali del MEF.</p>
-          <div class="home-mobile-explore">
-            <p>I tuoi soldi, i conti del Paese. Da dove partiamo?</p>
-            <div class="home-mobile-links">
-              <a href="/le-mie-tasse">Dove vanno le mie tasse? <span aria-hidden="true">→</span></a>
-              <a href="/europa">E rispetto ai francesi? Ai tedeschi? <span aria-hidden="true">→</span></a>
-              <a href="/pensioni">Quanto costano le pensioni e chi le paga? <span aria-hidden="true">→</span></a>
-            </div>
-            <a class="home-scroll-cue" href="#conti">Esplora entrate e spese dello Stato <span aria-hidden="true">↓</span></a>
-          </div>
+          <!-- Il titolo resta nel documento ma non a schermo: la prima cosa che si legge è la
+               domanda della prima scheda, con la sua risposta in cifre. Toglierlo del tutto
+               lascerebbe la home senza intestazione per i motori di ricerca e per chi legge
+               con lo screen reader. -->
+          <h1 class="visually-hidden">Come siamo messi? I conti pubblici italiani, una domanda alla volta</h1>
+          <!-- Il carosello delle domande: una scheda per pagina, con la risposta in cifre.
+               Lo disegna app.js (src/site/app/questions.ts) appena la home si carica. -->
+          <div class="question-carousel" data-question-carousel></div>
         </div>
       </section>
 
