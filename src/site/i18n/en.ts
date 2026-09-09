@@ -1802,6 +1802,17 @@ export const EN: Readonly<Record<string, string>> = {
   Forma: "Form",
   Durata: "Maturity",
   "Che cosa guardare": "What to look at",
+  "Dichiarazioni {0} · anno d’imposta {1} · MEF": "{0} tax returns · tax year {1} · MEF",
+  "è la classe di reddito in cui cade il contribuente a metà classifica: metà dei {0} milioni che dichiarano sta sotto, metà sopra.":
+    "is the income band the taxpayer in the middle falls into: half of the {0} million who file are below, half above.",
+  "Il MEF pubblica quanti contribuenti stanno in ciascuna classe, non il reddito di ognuno: la mediana esatta non si può ricavare, si può dire in quale classe cade.":
+    "The MEF publishes how many taxpayers are in each band, not each person’s income: the exact median cannot be derived, only the band it falls into.",
+  "Residuo fiscale · {0} · Conti Pubblici Territoriali": "Fiscal residual · {0} · Conti Pubblici Territoriali",
+  "{0} mld €": "{0} bn €",
+  "è quanto versa in più di quanto riceve {0}: è il territorio più in attivo. In fondo {1}, con {2} mld € in meno.":
+    "is how much more {0} pays in than it receives: the territory most in surplus. At the bottom {1}, with {2} bn € less.",
+  'Il residuo fiscale è un calcolo del portale: entrate versate allo Stato meno spesa pubblica ricevuta, sui dati dei Conti Pubblici Territoriali. Non misura quanto una regione "guadagna" o "perde".':
+    'The fiscal residual is a calculation by this site: revenue paid to the State minus public spending received, on Conti Pubblici Territoriali data. It does not measure how much a region "gains" or "loses".',
   "Anno del confronto": "Year of the comparison",
   "Anno del rendiconto": "Year of the account",
   "Anno precedente": "Previous year",

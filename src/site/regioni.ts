@@ -340,6 +340,18 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
         ? t`In cima ${top.name}: ${number(billions(top.residual), 1)} miliardi in più. In fondo ${bottom.name}: ${number(Math.abs(billions(bottom.residual)), 1)} miliardi in meno.`
         : t`In cima ${top.name}: ${number(billions(top.residual), 1)} miliardi in più.`;
     lead.textContent = `${count} ${ends} ${t`La differenza fra quanto un territorio versa e quanto riceve si chiama residuo fiscale: è un calcolo del portale sui Conti Pubblici Territoriali della Presidenza del Consiglio.`}`;
+    // La stessa risposta anche nel blocco sotto il titolo, dove la cerca chi scorre: la cifra
+    // del primo in classifica sta dentro una frase di tre righe e non si stacca.
+    // Il finto DOM dei test non costruisce veri HTMLElement: si controllano le proprietà che
+    // il codice scrive, con `in`, invece di restringere con instanceof.
+    const answer: (Element & { innerHTML: string; hidden?: boolean }) | null = document.querySelector("[data-page-answer]");
+    if (!answer) return;
+    answer.innerHTML =
+      `<p class="page-answer-label">${escapeHtml(t`Residuo fiscale · ${state.year} · Conti Pubblici Territoriali`)}</p>` +
+      `<p class="page-answer-value">${escapeHtml(t`${number(billions(top.residual), 1)} mld €`)}</p>` +
+      `<p class="page-answer-sentence">${escapeHtml(t`è quanto versa in più di quanto riceve ${top.name}: è il territorio più in attivo. In fondo ${bottom.name}, con ${number(Math.abs(billions(bottom.residual)), 1)} mld € in meno.`)}</p>` +
+      `<p class="page-answer-note">${escapeHtml(t`Il residuo fiscale è un calcolo del portale: entrate versate allo Stato meno spesa pubblica ricevuta, sui dati dei Conti Pubblici Territoriali. Non misura quanto una regione "guadagna" o "perde".`)}</p>`;
+    answer.hidden = false;
   }
 
   function renderResidual(): void {

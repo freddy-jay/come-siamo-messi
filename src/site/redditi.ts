@@ -1,7 +1,7 @@
 // Pagina Redditi: la distribuzione dei redditi dichiarati per fascia d'età e il confronto
 // personale. I calcoli (classi, intervalli, celle non pubblicate) stanno in income-model.ts;
 // qui c'è solo la presentazione. I testi sono in t`…` come in app.ts, che passa t e la lingua.
-import { compareIncome, countBounds, nationalBounds, nationalComparison, compactShare } from "./income-model.ts";
+import { compareIncome, countBounds, medianBandIndex, nationalBounds, nationalComparison, compactShare } from "./income-model.ts";
 import type { CountBounds } from "./income-model.ts";
 import { isIncomeSnapshot } from "./types.ts";
 import type { IncomeBand, IncomeGroup, IncomeSnapshot, Translate } from "./types.ts";
@@ -199,6 +199,20 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
     );
     const millions = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(data.total / 1_000_000);
     lead.textContent = `${t`Nel ${data.taxYear} hanno dichiarato un reddito ${millions} milioni di persone. Sotto i 20.000 euro l’anno: ${under} di loro. Sopra i 50.000: ${over}.`} ${t`Qui vedi come si distribuiscono i redditi, fascia d’età per fascia d’età, e dove ti collochi tu.`}`;
+    // La stessa risposta anche nel blocco sotto il titolo: la classe di reddito in cui cade il
+    // contribuente a metà classifica, che è la domanda vera della pagina ("dove ti collochi").
+    // Il finto DOM dei test non costruisce veri HTMLElement: si controllano le proprietà che
+    // il codice scrive, con `in`, invece di restringere con instanceof.
+    const answer: (Element & { innerHTML: string; hidden?: boolean }) | null = document.querySelector("[data-page-answer]");
+    if (!answer) return;
+    const medianBand = data.bands[medianBandIndex(data)];
+    if (!medianBand) return;
+    answer.innerHTML =
+      `<p class="page-answer-label">${escapeHtml(t`Dichiarazioni ${data.declarationYear} · anno d’imposta ${data.taxYear} · MEF`)}</p>` +
+      `<p class="page-answer-value">${escapeHtml(medianBand.label)} €</p>` +
+      `<p class="page-answer-sentence">${escapeHtml(t`è la classe di reddito in cui cade il contribuente a metà classifica: metà dei ${millions} milioni che dichiarano sta sotto, metà sopra.`)}</p>` +
+      `<p class="page-answer-note">${escapeHtml(t`Il MEF pubblica quanti contribuenti stanno in ciascuna classe, non il reddito di ognuno: la mediana esatta non si può ricavare, si può dire in quale classe cade.`)}</p>`;
+    answer.hidden = false;
   }
 
   let openRow: number | null = null;
