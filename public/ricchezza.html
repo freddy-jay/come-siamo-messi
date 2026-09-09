@@ -27,10 +27,10 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=174">
-    <link rel="stylesheet" href="/styles.css?v=174">
-    <script defer src="/vendor/echarts.min.js?v=174"></script>
-    <script type="module" src="/app.js?v=174"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=175">
+    <link rel="stylesheet" href="/styles.css?v=175">
+    <script defer src="/vendor/echarts.min.js?v=175"></script>
+    <script type="module" src="/app.js?v=175"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -65,6 +65,14 @@
           <p data-wealth-lead>La famiglia italiana a metà classifica possiede 178.112 € fra casa, conti e titoli, tolti i debiti. Il 10% più ricco possiede il 60,6% di tutta la ricchezza netta, la metà meno ricca il 7,2%. Qui puoi vedere quanta ricchezza c’è, come è divisa, e dove ti collochi tu.</p>
         </div>
 
+        <div class="analysis-toolbar">
+          <span>Apri i valori</span>
+          <div class="view-switch value-switch" id="value-mode-switch" role="group" aria-label="Correggi i valori per l’inflazione">
+            <button type="button" class="active" data-value-mode="nominal" aria-pressed="true">Come pubblicato</button>
+            <button type="button" data-value-mode="real" aria-pressed="false">Rivalutato a oggi</button>
+          </div>
+        </div>
+        <details class="supporting-details value-switch-note"><summary>Come vengono rivalutati gli euro</summary><p>“Come pubblicato” = le cifre così come la fonte le ha registrate all’epoca. “Rivalutato a oggi” = le stesse cifre tradotte in euro di oggi con l’indice ISTAT dei prezzi, per confrontare anni lontani.</p></details>
         <div class="analysis-pair">
           <article class="analysis-card analysis-card-dark" aria-labelledby="wealth-locator-title">
             <p class="analysis-number">Calcola la tua posizione</p>
@@ -90,14 +98,6 @@
           </article>
         </div>
 
-        <div class="analysis-toolbar">
-          <span>Apri i valori</span>
-          <div class="view-switch value-switch" id="value-mode-switch" role="group" aria-label="Correggi i valori per l’inflazione">
-            <button type="button" class="active" data-value-mode="nominal" aria-pressed="true">Come pubblicato</button>
-            <button type="button" data-value-mode="real" aria-pressed="false">Rivalutato a oggi</button>
-          </div>
-        </div>
-        <details class="supporting-details value-switch-note"><summary>Come vengono rivalutati gli euro</summary><p>“Come pubblicato” = le cifre così come la fonte le ha registrate all’epoca. “Rivalutato a oggi” = le stesse cifre tradotte in euro di oggi con l’indice ISTAT dei prezzi, per confrontare anni lontani.</p></details>
 
         <div class="analysis-explorer" id="ricchezza-esplora">
           <div class="explorer-intro">

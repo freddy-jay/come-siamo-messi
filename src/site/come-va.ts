@@ -516,26 +516,29 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       )
       .join("");
   const charts: MountedChart[] = [];
-  // ECharts misura il contenitore una volta sola, quando lo inizializza: se in quel momento
-  // il riquadro non ha ancora la larghezza definitiva (il margine negativo di .come-va-chart
-  // sul telefono, o i caratteri che arrivano dopo) il disegno resta stretto per sempre e la
-  // differenza diventa una striscia vuota a destra — su /lavoro a 390px erano 285px di
-  // grafico dentro a un riquadro di 326. Il gestore del ridimensionamento della finestra non
-  // basta: chi apre la pagina e non ruota il telefono non lo fa scattare mai.
-  const initChart = (node: HTMLElement): EChartsInstance | null => {
-    const chart = echartsLibrary()?.init(node, null, { renderer: "svg" }) ?? null;
-    if (!chart) return null;
-    // Il confronto con la misura corrente evita il rimbalzo: resize() cambia l'SVG dentro al
-    // nodo, non il riquadro, ma senza guardia ogni notifica sarebbe un ridisegno.
+  const initChart = (node: HTMLElement): EChartsInstance | null => echartsLibrary()?.init(node, null, { renderer: "svg" }) ?? null;
+  // ECharts misura il contenitore una volta sola, quando lo inizializza: se in quel momento il
+  // riquadro non ha ancora la larghezza definitiva (il margine negativo di .come-va-chart sul
+  // telefono, o i caratteri che arrivano dopo) il disegno resta stretto per sempre e la
+  // differenza diventa una striscia vuota a destra — su /lavoro a 390px erano 285px di grafico
+  // dentro a un riquadro di 326. Il gestore del ridimensionamento della finestra non basta: chi
+  // apre la pagina e non ruota il telefono non lo fa scattare mai.
+  //
+  // Rimisurare non basta da solo: i nomi dei governi stretti sono elementi `graphic` piazzati in
+  // pixel da relabel(), che una resize() non ricalcola — "Letta" restava sopra a "Monti". Perciò
+  // qui si rifà la stessa coppia del gestore della finestra, resize() e poi render().
+  const keepFitted = (item: MountedChart, node: HTMLElement): void => {
+    charts.push(item);
     const fit = (): void => {
-      if (node.clientWidth !== chart.getWidth() || node.clientHeight !== chart.getHeight()) chart.resize();
+      if (node.clientWidth === item.chart.getWidth() && node.clientHeight === item.chart.getHeight()) return;
+      item.chart.resize();
+      item.render();
     };
     // Due reti: l'osservatore prende anche i caratteri che arrivano dopo e i cambi di
-    // orientamento, ma le sue notifiche viaggiano col disegno della pagina e in una scheda
-    // che non sta disegnando non arrivano. Il rinvio a coda vuota non dipende dal disegno.
+    // orientamento, ma le sue notifiche viaggiano col disegno della pagina e in una scheda che
+    // non sta disegnando non arrivano. Il rinvio a coda vuota non dipende dal disegno.
     if (typeof ResizeObserver !== "undefined") new ResizeObserver(fit).observe(node);
     setTimeout(fit, 0);
-    return chart;
   };
 
   const shared = {
@@ -830,7 +833,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       });
     });
     render();
-    if (chart) charts.push({ chart, render });
+    if (chart) keepFitted({ chart, render }, chartNode);
   }
 
   // ============================================================================================
@@ -1057,7 +1060,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       if (chip) mustBe(chip, HTMLElement, "[data-toggle-geo]").focus({ preventScroll: true });
     });
     render();
-    if (chart) charts.push({ chart, render });
+    if (chart) keepFitted({ chart, render }, chartNode);
   };
 
   if (page === "crescita") {
