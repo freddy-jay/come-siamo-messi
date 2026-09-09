@@ -183,7 +183,7 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
     // (selection["year"] + onControlChange), così le scene non hanno un secondo canale.
     const controlsNode = must(els.controls, "controlli del pannello");
     const years = view.years;
-    mountYearScrubber(ctx, sceneYearHost(controlsNode), {
+    mountYearScrubber(ctx.chartControls, sceneYearHost(controlsNode), {
       years: years?.years ?? [],
       selected: years?.selected ?? null,
       label: years?.label ?? t`Anno`,

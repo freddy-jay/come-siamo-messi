@@ -428,7 +428,7 @@ export interface SankeyKeyboardState {
 export function renderAccountYears(ctx: AppContext): void {
   const { elements, state } = ctx;
   const accounts = must(state.accounts, "state-account.json");
-  mountYearScrubber(ctx, elements.accountYear, {
+  mountYearScrubber(ctx.chartControls, elements.accountYear, {
     years: accounts.series.map(item => item.year),
     selected: state.accountYear,
     label: t`Anno del rendiconto`,
@@ -1340,17 +1340,16 @@ function renderAnomaliesExplorer(ctx: AppContext): SceneView {
     lead: headline
       ? t`Nel ${year} la voce col punteggio più alto è “${headline.label}”: ${formatCompactMoney(headline.delta, { signed: true })}. ${headlineClaim}`
       : t`Qui mettiamo in evidenza le voci che quest’anno sono cambiate molto più del loro solito.`,
-    controls:
-      controlSelect("year", t`Anno`, [...years].reverse(), year) +
-      controlSelect(
-        "measure",
-        t`Conto`,
-        [
-          { value: "finalSpending", label: t`Spese finali` },
-          { value: "finalRevenue", label: t`Entrate finali` }
-        ],
-        measure
-      ),
+    years: { years: [...years], selected: year },
+    controls: controlSelect(
+      "measure",
+      t`Conto`,
+      [
+        { value: "finalSpending", label: t`Spese finali` },
+        { value: "finalRevenue", label: t`Entrate finali` }
+      ],
+      measure
+    ),
     stage: bubbles,
     readout: focus
       ? metric(

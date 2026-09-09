@@ -16,6 +16,7 @@ import { siteTheme } from "./theme.ts";
 import { must, mustBe, PortalError } from "./errors.ts";
 import { echartsLibrary } from "./echarts.ts";
 import { escapeHtml } from "./text.ts";
+import { mountYearScrubber, type ControlRegistry } from "./app/controls.ts";
 import type { EChartsInstance, EChartsOption } from "./echarts.ts";
 import type { EuropeMetric, EuropeObservation, EuropeSnapshot, Translate } from "./types.ts";
 
@@ -212,7 +213,8 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
     <p class="europe-announcement" role="status" data-announcement></p>
     <div data-output>
       <div class="europe-visuals"><section class="europe-panel europe-ranking">
-        <div class="europe-chart-heading"><h2 data-heading></h2><label class="europe-year-label"><span>${escapeHtml(t`Anno`)}</span><select data-control="year"></select></label></div>
+        <div class="europe-chart-heading"><h2 data-heading></h2></div>
+        <div class="europe-years" data-year-host></div>
         <p class="europe-chart-hint" data-ranking-subject></p>
         <p class="europe-chart-hint" data-ranking-note></p>
         <p class="europe-chart-hint europe-benchmark" data-benchmark></p>
@@ -240,6 +242,9 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
 
   const el = (selector: string): HTMLElement => mustBe(root.querySelector(selector), HTMLElement, selector);
   const selectEl = (selector: string): HTMLSelectElement => mustBe(root.querySelector(selector), HTMLSelectElement, selector);
+  // Il registro dei comandi (chip degli anni) vive qui dentro, come lo stato: una copia per
+  // pagina montata, non stato di modulo.
+  const controlRegistry: ControlRegistry = new WeakMap();
   const charts: EChartsInstance[] = [];
   // Se la libreria non è arrivata (rete lenta, blocco del browser) il riquadro sparisce e la
   // pagina resta leggibile con la tabella dei valori: prima questa pagina era l'unica a
@@ -296,12 +301,22 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
     const years = availableYears(snapshot, state.metric, state.unit, geos);
     const chosenYear = state.year;
     if (chosenYear === null || !years.includes(chosenYear)) state.year = years.at(-1) ?? null;
-    selectEl('[data-control="year"]').innerHTML = [...years]
-      .reverse()
-      .map(year => option(year, year))
-      .join("");
-    selectEl('[data-control="year"]').value = String(state.year ?? "");
-    selectEl('[data-control="year"]').disabled = !years.length;
+    // I chip degli anni al posto del menu a tendina: un tocco invece di tre, e la fila mostra
+    // quali anni Eurostat pubblica per questa voce. Il nodo è stabile, quindi l'ascoltatore si
+    // lega una volta sola e i render successivi cambiano solo classe e aria-pressed.
+    mountYearScrubber(controlRegistry, el("[data-year-host]"), {
+      years,
+      selected: state.year,
+      label: t`Anno del confronto`,
+      onSelect: year => {
+        if (year === state.year) return;
+        state.year = year;
+        state.historyGeos = null;
+        state.historyHidden = [];
+        announceNext = true;
+        render();
+      }
+    });
     const notices = [
       !years.length
         ? t`Nessun anno comune disponibile per questo confronto. Prova un’altra misura.`
@@ -731,9 +746,6 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
     state.historyHidden = [];
     const value = mustBe(target, HTMLSelectElement, `[data-control="${control}"]`).value;
     switch (control) {
-      case "year":
-        state.year = Number(value);
-        break;
       case "metric":
         state.metric = pick(chartMetrics, value, "la voce del confronto");
         break;

@@ -8,9 +8,10 @@
 // l'innerHTML porterebbe via il fuoco al comando appena premuto e farebbe cadere nel vuoto
 // un tocco arrivato fra due ridisegni.
 
-import type { AppContext } from "../context.ts";
 import { must, mustBe } from "../errors.ts";
-import { escapeHtml, escapeLabel } from "./format.ts";
+// Da text.ts e non da format.ts: così questo modulo resta leggero e lo può importare
+// anche il confronto europeo, che sta fuori da app/ e non usa AppContext.
+import { escapeHtml, escapeLabel } from "../text.ts";
 import { t } from "./i18n.ts";
 
 // Sotto questa larghezza il chip "Confronta due anni" non si disegna: sul telefono la barra
@@ -66,23 +67,32 @@ export interface ControlHostState {
   modeTabs?: ModeTabsState;
 }
 
-function scrubberState(ctx: AppContext, container: HTMLElement): ScrubberState | null {
-  return ctx.chartControls.get(container)?.scrubber ?? null;
+// Il registro dei comandi: una mappa per nodo del DOM. Le pagine del portale passano
+// ctx.chartControls; il confronto europeo, che non usa AppContext, tiene la sua dentro la
+// chiusura di mountEuropeComparison. In nessuno dei due casi è stato di modulo.
+export type ControlRegistry = WeakMap<HTMLElement, ControlHostState>;
+
+function scrubberState(registry: ControlRegistry, container: HTMLElement): ScrubberState | null {
+  return registry.get(container)?.scrubber ?? null;
 }
 
-export function mountYearScrubber(ctx: AppContext, container: HTMLElement | null, options: YearScrubberOptions): void {
+export function mountYearScrubber(registry: ControlRegistry, container: HTMLElement | null, options: YearScrubberOptions): void {
   if (!container) return;
   const { years, selected, onSelect, label = t`Anno` } = options;
   if (!years.length) {
+    // Anche la firma va via, non solo i figli: una scena senza anni svuota il nodo, e se
+    // tornando alla scena di prima la firma fosse rimasta, i chip non verrebbero ridisegnati
+    // e la fila resterebbe vuota per sempre.
     container.replaceChildren();
+    delete container.dataset["yearSignature"];
     return;
   }
-  const host = ctx.chartControls.get(container) ?? {};
+  const host = registry.get(container) ?? {};
   const previous = host.scrubber;
   // Gli ascoltatori leggono lo stato dalla mappa e non dalla chiusura del primo render:
   // senza, un tocco userebbe la lista di anni del primo disegno invece di quella a schermo.
   host.scrubber = { years, onSelect };
-  ctx.chartControls.set(container, host);
+  registry.set(container, host);
   const signature = years.join(",");
   if (container.dataset["yearSignature"] !== signature) {
     container.dataset["yearSignature"] = signature;
@@ -99,7 +109,7 @@ export function mountYearScrubber(ctx: AppContext, container: HTMLElement | null
   if (!previous) {
     container.addEventListener("click", event => {
       const target = mustBe(event.target, Element, "bersaglio del click sui chip degli anni");
-      const state = scrubberState(ctx, container);
+      const state = scrubberState(registry, container);
       if (!state) return;
       const step = target.closest("[data-year-step]");
       if (step) {
@@ -152,17 +162,17 @@ export interface ModeTabsOptions {
   readonly label?: string | undefined;
 }
 
-export function mountModeTabs(ctx: AppContext, container: HTMLElement | null, options: ModeTabsOptions): void {
+export function mountModeTabs(registry: ControlRegistry, container: HTMLElement | null, options: ModeTabsOptions): void {
   if (!container) return;
   const { tabs, active, onSelect, label = t`Come leggere il grafico` } = options;
   if (tabs.length < 2) {
     container.replaceChildren();
     return;
   }
-  const host = ctx.chartControls.get(container) ?? {};
+  const host = registry.get(container) ?? {};
   const previous = host.modeTabs;
   host.modeTabs = { onSelect };
-  ctx.chartControls.set(container, host);
+  registry.set(container, host);
   const signature = tabs.map(tab => tab.id).join(",");
   if (container.dataset["modeSignature"] !== signature) {
     container.dataset["modeSignature"] = signature;
@@ -179,7 +189,7 @@ export function mountModeTabs(ctx: AppContext, container: HTMLElement | null, op
     container.addEventListener("click", event => {
       const tab = mustBe(event.target, Element, "bersaglio del click sulle tab di modo").closest("[data-mode]");
       if (!tab) return;
-      const state = ctx.chartControls.get(container)?.modeTabs;
+      const state = registry.get(container)?.modeTabs;
       if (!state) return;
       state.onSelect(must(mustBe(tab, HTMLElement, "[data-mode]").dataset["mode"], "data-mode"));
     });

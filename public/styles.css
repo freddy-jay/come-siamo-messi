@@ -1743,7 +1743,6 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
 .europe-result-note { grid-column: 1 / -1; font-size: 14px; color: var(--muted); margin: 0; }
 .europe-chart-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .europe-chart-heading h2 { margin: 0; font-size: 20px; }
-.europe-year-label select { min-height: 44px; font: inherit; font-size: 16px; border: 1px solid var(--line); border-radius: var(--radius); padding: 8px; background: var(--paper); color: var(--ink); }
 /* Il trattino della frase è il campione della linea di riferimento nel grafico: stesso grigio
    degli aggregati (AGGREGATE_COLOR in europe-model.js), altrimenti la frase promette una linea
    blu che nel grafico non c'è più. */
@@ -1779,7 +1778,8 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
 .europe-controls .europe-chart-hint { grid-column: 1 / -1; margin: 0; }
 /* Il menu dell'anno aveva l'etichetta nascosta: era l'unico controllo della pagina senza nome
    scritto, e cambia anche il numero grande e la frase d'apertura, non solo le barre accanto. */
-.europe-year-label { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; }
+/* I chip degli anni della classifica: riga propria sotto al titolo del pannello. */
+.europe-years { margin: 8px 0 12px; }
 /* Piè di scheda con la fonte, come le altre schede del sito: chi legge o condivide solo la
    classifica deve vedere da dove vengono i numeri senza aprire il pannello del metodo. */
 .europe-panel-foot { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }

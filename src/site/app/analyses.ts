@@ -92,14 +92,12 @@ const ROUNDING_NOTE = t` Le differenze sono calcolate sui valori pieni: una sott
 // entrate: cambiano solo le colonne dei dati, quindi il markup dei controlli sta qui una
 // volta sola e ogni ramo gli passa le proprie righe.
 interface BudgetControlsOptions {
-  readonly rows: readonly { readonly year: number }[];
-  readonly year: number;
   readonly categories: readonly BudgetCategoryLike[];
   readonly isSpesa: boolean;
   readonly selection: SceneSelection;
 }
 
-function budgetControls({ rows, year, categories, isSpesa, selection }: BudgetControlsOptions): string {
+function budgetControls({ categories, isSpesa, selection }: BudgetControlsOptions): string {
   return (
     controlSelect(
       "mode",
@@ -109,12 +107,6 @@ function budgetControls({ rows, year, categories, isSpesa, selection }: BudgetCo
         { value: "entrate", label: t`Entrate` }
       ],
       selection["mode"] ?? null
-    ) +
-    controlSelect(
-      "year",
-      t`Anno`,
-      [...rows].reverse().map(item => item.year),
-      year
     ) +
     controlSelect(
       "category",
@@ -162,7 +154,8 @@ function renderSpendingExecutionScene(ctx: AppContext, analyses: AnalysesSnapsho
   return {
     title: t`Lo Stato ha speso quanto aveva previsto?`,
     lead: t`Seguiamo i soldi dal piano di inizio anno fino ai pagamenti effettivi.`,
-    controls: budgetControls({ rows, year: row.year, categories, isSpesa: true, selection }),
+    controls: budgetControls({ categories, isSpesa: true, selection }),
+    years: { years: rows.map(item => item.year), selected: row.year },
     // Ogni tappa porta una nota vera: il ripiego "passaggio successivo" descriveva la
     // freccia e non la cifra sopra, e "dato osservato" sulla sola ultima casella faceva
     // sembrare previsioni anche le altre.
@@ -220,7 +213,8 @@ function renderRevenueCollectionScene(ctx: AppContext, analyses: AnalysesSnapsho
   return {
     title: t`Lo Stato ha incassato quanto aveva previsto?`,
     lead: t`Accertato, riscosso, versato: quanto resta sulla carta a ogni passaggio.`,
-    controls: budgetControls({ rows, year: row.year, categories, isSpesa: false, selection }),
+    controls: budgetControls({ categories, isSpesa: false, selection }),
+    years: { years: rows.map(item => item.year), selected: row.year },
     stage: flowMarkup([
       { label: t`Previsione definitiva`, value: formatCompactMoney(data.definitive), note: t`quanto il bilancio prevedeva a fine anno` },
       { label: t`Accertato`, value: formatCompactMoney(data.assessed), note: t`il diritto a incassare maturato nell’anno` },
@@ -384,12 +378,8 @@ function renderTaxesExplorer(ctx: AppContext): SceneView {
       ? `<div class="tax-category-panel">${parentCategory ? `<p class="tax-category-label">${escapeHtml(parentCategory.label)} <span>${escapeHtml(formatCompactMoney(parentCategory.value))}</span></p>` : ""}${explainer ? `<p>${escapeHtml(explainer)}</p>` : ""}</div>`
       : "";
   return {
-    controls: controlSelect(
-      "year",
-      t`Anno`,
-      [...series].reverse().map(item => item.year),
-      row.year
-    ),
+    controls: "",
+    years: { years: series.map(item => item.year), selected: row.year },
     stage: stackedBarStage(items, row.actual.taxRevenue, focus?.key) + categoryPanel,
     mount: stage => {
       mountStackedBar(ctx, stage, items, focus?.key, key => {
@@ -449,16 +439,10 @@ function renderRigidityExplorer(ctx: AppContext): SceneView {
   const lessFlexible = items.filter(item => ["operations", "transfers", "interest"].includes(item.key)).reduce((sum, item) => sum + item.value, 0);
   const scenarioBase = row.actual.finalSpending - lessFlexible;
   const scenarioSaving = (scenarioBase * Number(selection["rate"])) / 100;
-  const controls =
-    controlSelect(
-      "year",
-      t`Anno`,
-      [...series].reverse().map(item => item.year),
-      row.year
-    ) +
-    `<label><span>${t`Scenario: −${escapeHtml(selection["rate"])}%`}</span><input type="range" min="0" max="20" step="1" value="${escapeHtml(selection["rate"])}" data-control="rate"></label>`;
+  const controls = `<label><span>${t`Scenario: −${escapeHtml(selection["rate"])}%`}</span><input type="range" min="0" max="20" step="1" value="${escapeHtml(selection["rate"])}" data-control="rate"></label>`;
   return {
     controls,
+    years: { years: series.map(item => item.year), selected: row.year },
     stage: stackedBarStage(items, row.actual.finalSpending, focus.key),
     mount: stage => {
       mountStackedBar(ctx, stage, items, focus.key, key => {

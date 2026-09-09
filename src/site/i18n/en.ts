@@ -1692,6 +1692,7 @@ export const EN: Readonly<Record<string, string>> = {
 
   // I comandi condivisi sopra a ogni grafico (src/site/app/controls.ts): chip degli anni,
   // tab di modo, chip del confronto, selezione scritta sopra la tela.
+  "Anno del confronto": "Year of the comparison",
   "Anno del rendiconto": "Year of the account",
   "Anno precedente": "Previous year",
   "Anno successivo": "Next year",

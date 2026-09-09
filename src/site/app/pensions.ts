@@ -407,12 +407,8 @@ function renderPensionFundingScene(ctx: AppContext): SceneView {
   const accountRow = ctx.state.displaySeries.find(item => item.year === row.year);
   const missionAmount = accountRow === undefined ? null : missionValue(accountRow, "025");
   return {
-    controls: controlSelect(
-      "year",
-      t`Anno`,
-      [...rows].reverse().map(item => item.year),
-      row.year
-    ),
+    controls: "",
+    years: { years: rows.map(item => item.year), selected: row.year },
     // Con una frase fissa il grafico era muto per chi usa uno screen reader: role="img"
     // nasconde l'SVG sotto, e due voci su tre non erano raggiungibili in nessun modo.
     stage: categoryBarStage(
