@@ -298,6 +298,12 @@ const lastIndex = (values: readonly (number | null)[], end: number): number => {
 export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale }: MountComeVaOptions): void {
   const theme = must(themeModule, "theme.js: i colori del sito").siteTheme();
   const host = mustBe(root, HTMLElement, "[data-come-va]");
+  // Al cambio di tema questa funzione viene richiamata da capo e riscrive host.innerHTML:
+  // i grafici di prima restano vivi nel registro di ECharts, che li tiene per nodo finché
+  // non li si butta. Stessa spazzata che fa playground.ts quando rifà il palco.
+  host.querySelectorAll("[data-chart]").forEach(node => {
+    if (node instanceof HTMLElement) echartsLibrary()?.getInstanceByDom(node)?.dispose();
+  });
   const C = chartColors(theme);
   // Finite le tinte, il selettore blocca l'aggiunta di un altro paese.
   const COUNTRY_SLOTS = theme.countryPalette.length;
@@ -537,8 +543,18 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
     // Due reti: l'osservatore prende anche i caratteri che arrivano dopo e i cambi di
     // orientamento, ma le sue notifiche viaggiano col disegno della pagina e in una scheda che
     // non sta disegnando non arrivano. Il rinvio a coda vuota non dipende dal disegno.
-    if (typeof ResizeObserver !== "undefined") new ResizeObserver(fit).observe(node);
-    setTimeout(fit, 0);
+    if (typeof ResizeObserver !== "undefined") {
+      // Se il nodo è già uscito dalla pagina (cambio di tema: il markup viene riscritto)
+      // l'osservatore smette di guardarlo, invece di tenerselo attaccato.
+      const observer = new ResizeObserver(() => {
+        if (node.isConnected) fit();
+        else observer.disconnect();
+      });
+      observer.observe(node);
+    }
+    setTimeout(() => {
+      if (node.isConnected) fit();
+    }, 0);
   };
 
   const shared = {
