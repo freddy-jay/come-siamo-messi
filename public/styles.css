@@ -750,14 +750,87 @@ a:active { color: var(--primary-active); }
   display: flex;
   align-items: center;
 }
-.hero-copy { width: min(1050px, 100%); }
+/* La colonna dell’intestazione era larga 1050px perché conteneva un titolo e una frase:
+   più larga di così una riga di testo si legge male. Ora contiene il carosello, che non
+   è testo, e restare a 1050px dentro una sezione da 1320px lasciava una scheda tagliata
+   sul bordo destro con lo spazio vuoto accanto. */
+.hero-copy { width: 100%; }
 .eyebrow { margin: 0 0 20px; color: var(--muted); font-size: 14px; font-weight: 700; }
 .eyebrow span { display: inline-block; width: 22px; height: 2px; margin: 0 8px 4px 0; background: var(--primary); }
 .hero h1, .section-heading h2, .method-grid h2 { margin: 0; font-family: var(--font-display); font-weight: 700; letter-spacing: var(--tracking-tight); line-height: .98; }
 .hero h1 { max-width: 960px; font-size: clamp(48px, 7vw, 56px); }
 .hero h1 em { color: var(--primary); font-style: normal; }
+
+/* Il carosello delle domande: una scheda per pagina, con la risposta in cifre. Sotto i 992px
+   scorre in orizzontale con lo scatto (scroll-snap) e le schede sono larghe 326px, così la
+   seconda si intravede e si capisce che ce n'è un'altra; da 992px diventa una griglia a tre
+   colonne e non scorre più niente. */
+.question-carousel { margin-top: 0; }
+/* La riga sopra al carosello: a che punto si è e che si scorre. Sostituisce occhiello,
+   titolo e frase d'attacco: la prima cosa che si legge è la domanda della prima scheda. */
+.question-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
+/* Il contatore ha una classe sua e non riusa .eyebrow: là dentro `.eyebrow span` è il
+   trattino blu decorativo da 22x2px, e il contatore è uno span — prendeva quello stile e
+   si disegnava come una barra con il testo che debordava sotto. */
+.question-counter { margin: 0; color: var(--muted); font-size: 14px; font-weight: 700; white-space: nowrap; }
+/* Il trattino resta, come in ogni occhiello del sito, ma disegnato qui invece che da uno
+   span vero: così `.eyebrow span` non può più prendere anche il testo del contatore. */
+.question-counter::before { content: ""; display: inline-block; width: 22px; height: 2px; margin: 0 8px 4px 0; background: var(--primary); vertical-align: middle; }
+/* Le frecce: l'unico comando visibile su desktop, dove il dito non trascina e la rotellina
+   scorre la pagina invece della fila. Spente agli estremi, non nascoste: sparire e ricomparire
+   sposterebbe la riga del contatore a ogni scorrimento. */
+.question-steps { display: flex; gap: 8px; }
+.question-step { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line-strong); border-radius: var(--radius-pill); background: var(--card); color: var(--primary); font-size: 22px; line-height: 1; cursor: pointer; }
+.question-step:disabled { color: var(--muted); cursor: default; opacity: .45; }
+.question-step:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+/* La fila si scorre anche da tastiera, quindi prende il fuoco: senza un contorno visibile
+   chi naviga con il tasto tab non saprebbe dov’è arrivato. */
+.question-track:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.question-track { display: grid; grid-auto-flow: column; grid-auto-columns: min(326px, 84vw); gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 4px; }
+/* Su schermo largo le schede si dividono la fila in tre parti uguali invece di restare
+   a 326px: con una larghezza fissa la quarta scheda restava tagliata a metà sul bordo
+   destro, che si legge come un difetto e non come "ce n’è un’altra". Le schede oltre
+   la terza si raggiungono con le frecce. */
+@media (min-width: 992px) {
+  .question-track { grid-auto-columns: calc((100% - 24px) / 3); }
+}
+.question-track::-webkit-scrollbar { display: none; }
+/* space-between e non un margine automatico sul grafico: le schede sono alte uguali (le
+   decide la più alta, quella dei redditi, che ha la domanda su tre righe e la cifra su
+   due) e lo scarto va diviso fra tutti gli spazi invece di raccogliersi in un buco solo
+   sopra il grafico — sul telefono erano 130px di vuoto in mezzo a quattro schede su cinque. */
+.question-slide { scroll-snap-align: start; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+.question-slide[hidden] { display: none; }
+.question-slide:first-child { box-shadow: var(--elevation-medium); }
+.question-slide-source { margin: 0; color: var(--primary); font-size: 14px; font-weight: 700; }
+.question-slide h3 { margin: 0; font-family: var(--font-display); font-size: 28px; line-height: 1.1; letter-spacing: var(--tracking-short); }
+.question-slide-value { margin: 4px 0 0; min-height: 56px; color: var(--primary); font-family: var(--font-display); font-size: 48px; font-weight: 700; line-height: 1.05; letter-spacing: var(--tracking-tight); }
+.question-slide-lead { margin: 0; color: var(--ink-secondary); font-size: 16px; line-height: 1.45; }
+/* Il grafico della scheda porta gli anni sotto le barre: serve l'altezza per l'asse. */
+.question-slide-spark { height: 92px; }
+.question-slide-spark[hidden] { display: none; }
+.question-slide-actions { display: flex; align-items: center; gap: 8px; }
+.question-slide-open { flex: 1; min-height: 48px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius); background: var(--primary); color: var(--on-primary); font-size: 16px; font-weight: 700; text-decoration: none; }
+.question-slide-share { width: 48px; height: 48px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--card); color: var(--primary); font-size: 18px; cursor: pointer; }
+.question-slide-open:focus-visible, .question-slide-share:focus-visible, .question-theme:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+/* Gli indicatori portano dove dicono: sono pulsanti, con l'area toccabile a 44px attorno al
+   segno da 6px, così il bersaglio è quello del dito e il disegno resta quello di prima. */
+.question-dots { display: flex; justify-content: center; gap: 6px; margin-top: 4px; }
+.question-dot { width: 20px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.question-dot::before { content: ""; width: 6px; height: 6px; border-radius: var(--radius-pill); background: var(--line-strong); transition: width .2s; }
+.question-dot.active::before { width: 20px; background: var(--ink); }
+.question-dot:focus-visible { outline: 3px solid var(--primary); outline-offset: -4px; border-radius: var(--radius-pill); }
+/* I temi scorrono su una riga sola, mai su due: a capo diventerebbero un secondo menu. */
+.question-themes { display: flex; gap: 8px; margin-top: 16px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+.question-themes::-webkit-scrollbar { display: none; }
+.question-theme { flex: none; min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--card); color: var(--ink-secondary); font-size: 14px; font-weight: 700; cursor: pointer; }
+.question-theme.active { border-color: var(--primary); background: var(--primary); color: var(--on-primary); }
+
+@media (prefers-reduced-motion: reduce) {
+  .question-track { scroll-behavior: auto; }
+  .question-dot::before { transition: none; }
+}
 .hero-intro { max-width: 760px; margin: 24px 0; color: var(--muted); font-size: 18px; line-height: 1.65; }
-.home-mobile-explore { display: none; }
 .hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
 .hero-proof { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 12px 24px; color: var(--muted); font-size: 14px; }
 .hero-proof span { display: flex; align-items: baseline; gap: 8px; }
@@ -1505,13 +1578,6 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
   .hero h1 { font-size: clamp(40px, 10vw, 48px); }
   .hero .eyebrow { margin-bottom: 16px; }
   .hero #hero-intro { display: block; font-size: 16px; margin-bottom: 20px; }
-  .home-mobile-explore { display: block; }
-  .home-mobile-explore > p { margin: 20px 0 16px; font-size: 16px; color: var(--muted); }
-  .home-mobile-links { display: grid; gap: 8px; }
-  .home-mobile-links a { min-height: 48px; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); font-size: 16px; font-weight: 700; text-decoration: none; }
-  .home-mobile-links a:first-child { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
-  .home-scroll-cue { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; margin-top: 8px; color: var(--muted); font-size: 14px; font-weight: 700; text-decoration: none; }
-  .home-mobile-explore a:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
   .hero-intro { font-size: 16px; }
   .hero-copy, .hero-intro { width: 100%; max-width: calc(100vw - 32px); overflow-wrap: break-word; }
   .accounts-section, .topics-section, .analysis-section, .catalog-section, .atlas-section, .coverage-section, .method-section, .connections-section { padding: 64px 16px; }

@@ -289,10 +289,13 @@ try {
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, `${lang}/${width}: page overflow`);
     }
     await page.goto(lang ? origin + "/en" : origin + "/");
+    // La home apre sul carosello delle domande: si aspetta che la prima scheda abbia la sua
+    // cifra, che è il segnale che gli snapshot sono arrivati. Prima si aspettava #hero-intro,
+    // la frase sotto il titolo, che non esiste più.
     await page.waitForFunction(() => {
-      const text = document.querySelector("#hero-intro")?.textContent;
-      if (typeof text !== "string") throw new Error("#hero-intro mancante o senza testo");
-      return text.includes("2025");
+      const text = document.querySelector("[data-slide-value]")?.textContent;
+      if (typeof text !== "string") throw new Error("[data-slide-value] mancante o senza testo");
+      return /\d/.test(text);
     });
     for (const width of [390, 320]) {
       await page.setViewportSize({ width, height: 844 });
