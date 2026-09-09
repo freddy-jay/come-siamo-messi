@@ -1706,5 +1706,8 @@ export const EN: Readonly<Record<string, string>> = {
   "{0} contribuenti": "{0} taxpayers",
   "{0}: dato non pubblicato": "{0}: not published",
   "Domanda {0} di {1}": "Question {0} of {1}",
-  Scorri: "Scroll"
+  "Domanda precedente": "Previous question",
+  "Domanda successiva": "Next question",
+  "Vai a una domanda": "Go to a question",
+  "Vai alla domanda {0}": "Go to question {0}"
 };

@@ -253,14 +253,22 @@ async function fillCard(card: QuestionCard, node: HTMLElement): Promise<void> {
 // crede di aver mostrato: IntersectionObserver sulla fila che scorre.
 function bindIndicators(track: HTMLElement, dots: HTMLElement, counter: HTMLElement | null): void {
   const slides = [...track.querySelectorAll(".question-slide")].map(node => mustBe(node, HTMLElement, ".question-slide"));
-  dots.innerHTML = slides.map((_, index) => `<span class="question-dot${index === 0 ? " active" : ""}" data-dot="${index}"></span>`).join("");
+  dots.innerHTML = slides
+    .map(
+      (_, index) =>
+        `<button type="button" class="question-dot${index === 0 ? " active" : ""}" data-dot="${index}" aria-label="${t`Vai alla domanda ${index + 1}`}"></button>`
+    )
+    .join("");
   const observer = new IntersectionObserver(
     entries => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
         const index = mustBe(entry.target, HTMLElement, ".question-slide").dataset["slide"];
         dots.querySelectorAll(".question-dot").forEach(dot => {
-          dot.classList.toggle("active", mustBe(dot, HTMLElement, ".question-dot").dataset["dot"] === index);
+          const node = mustBe(dot, HTMLButtonElement, ".question-dot");
+          const active = node.dataset["dot"] === index;
+          node.classList.toggle("active", active);
+          node.setAttribute("aria-current", String(active));
         });
       }
     },
@@ -291,15 +299,45 @@ function shareQuestion(href: string): void {
   else void navigator.clipboard.writeText(url);
 }
 
+// Di quanto scorre la fila a ogni freccia: una scheda, cioè la sua larghezza più il divario
+// dichiarato nel foglio di stile. Si misura sulla scheda vera invece di scriverla qui, così
+// resta giusta a ogni larghezza e se la scheda cambia misura non c'è un numero da inseguire.
+function slideStep(track: HTMLElement): number {
+  const slide = track.querySelector(".question-slide");
+  if (!(slide instanceof HTMLElement)) return track.clientWidth;
+  const gap = Number.parseFloat(getComputedStyle(track).columnGap);
+  return slide.getBoundingClientRect().width + (Number.isFinite(gap) ? gap : 0);
+}
+
+// Le frecce si spengono agli estremi: una freccia che non porta da nessuna parte dice che il
+// carosello è rotto. La soglia di un pixel è il residuo dell'arrotondamento del browser.
+function updateSteps(container: HTMLElement, track: HTMLElement): void {
+  // La tolleranza è il margine interno della fila: a riposo sulla prima scheda scrollLeft
+  // vale quel margine, non zero, e con un confronto secco la freccia indietro resterebbe
+  // accesa sulla prima domanda.
+  const slack = Number.parseFloat(getComputedStyle(track).paddingLeft) + 1;
+  const atStart = track.scrollLeft <= slack;
+  const atEnd = track.scrollLeft >= track.scrollWidth - track.clientWidth - slack;
+  container.querySelectorAll("[data-question-step]").forEach(node => {
+    const button = mustBe(node, HTMLButtonElement, "[data-question-step]");
+    button.disabled = button.dataset["questionStep"] === "-1" ? atStart : atEnd;
+  });
+}
+
 export function renderHomeCarousel(): void {
   const host = document.querySelector("[data-question-carousel]");
   if (!host) return;
   const container = mustBe(host, HTMLElement, "[data-question-carousel]");
   const cards = questionCards();
   container.innerHTML =
-    `<div class="question-head"><p class="eyebrow"><span></span> <span data-question-counter>${t`Domanda ${1} di ${cards.length}`}</span></p><p class="question-scroll-cue">${t`Scorri`} <span aria-hidden="true">→</span></p></div>` +
+    `<div class="question-head"><p class="eyebrow"><span></span> <span data-question-counter>${t`Domanda ${1} di ${cards.length}`}</span></p>` +
+    // Le frecce sono l'unico comando visibile su desktop: lì il dito non trascina e la
+    // rotellina scorre la pagina, non la fila, quindi senza di loro le schede oltre la terza
+    // non si raggiungono. Sul telefono restano e affiancano il trascinamento.
+    `<div class="question-steps"><button type="button" class="question-step" data-question-step="-1" aria-label="${t`Domanda precedente`}"><span aria-hidden="true">‹</span></button>` +
+    `<button type="button" class="question-step" data-question-step="1" aria-label="${t`Domanda successiva`}"><span aria-hidden="true">›</span></button></div></div>` +
     `<div class="question-track" data-question-track>${cards.map((card, index) => cardMarkup(card, index)).join("")}</div>` +
-    `<div class="question-dots" data-question-dots aria-hidden="true"></div>` +
+    `<div class="question-dots" role="group" aria-label="${t`Vai a una domanda`}" data-question-dots></div>` +
     `<div class="question-themes" role="group" aria-label="${t`Filtra le domande per tema`}">${themeChipsMarkup()}</div>`;
   const track = mustBe(container.querySelector("[data-question-track]"), HTMLElement, "[data-question-track]");
   const counter = container.querySelector("[data-question-counter]");
@@ -308,8 +346,38 @@ export function renderHomeCarousel(): void {
     mustBe(container.querySelector("[data-question-dots]"), HTMLElement, "[data-question-dots]"),
     counter === null ? null : mustBe(counter, HTMLElement, "[data-question-counter]")
   );
+  const steps = (): void => {
+    updateSteps(container, track);
+  };
+  track.addEventListener("scroll", steps, { passive: true });
+  window.addEventListener("resize", steps);
+  steps();
+  // Le frecce da tastiera fanno quello che fanno le frecce sullo schermo, ma solo quando il
+  // fuoco è dentro il carosello: altrove sono la scorciatoia degli anni sui grafici.
+  track.tabIndex = 0;
+  track.addEventListener("keydown", event => {
+    const direction = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+    if (direction === 0) return;
+    event.preventDefault();
+    track.scrollBy({ left: direction * slideStep(track), behavior: "smooth" });
+  });
   container.addEventListener("click", event => {
     const target = mustBe(event.target, Element, "bersaglio del click sul carosello");
+    const step = target.closest("[data-question-step]");
+    if (step) {
+      const direction = Number(must(mustBe(step, HTMLElement, "[data-question-step]").dataset["questionStep"], "data-question-step"));
+      track.scrollBy({ left: direction * slideStep(track), behavior: "smooth" });
+      return;
+    }
+    // Anche gli indicatori portano dove dicono di portare: sono grandi come un dito e sopra
+    // a una fila che scorre, e un lettore che li tocca si aspetta di arrivare a quella scheda.
+    const dot = target.closest("[data-dot]");
+    if (dot) {
+      const index = Number(must(mustBe(dot, HTMLElement, "[data-dot]").dataset["dot"], "data-dot"));
+      const slide = track.querySelector(`[data-slide="${index}"]`);
+      if (slide instanceof HTMLElement) track.scrollTo({ left: slide.offsetLeft - track.offsetLeft, behavior: "smooth" });
+      return;
+    }
     const theme = target.closest("[data-question-theme]");
     if (theme) {
       const chosen = must(mustBe(theme, HTMLElement, "[data-question-theme]").dataset["questionTheme"], "data-question-theme");
@@ -324,6 +392,7 @@ export function renderHomeCarousel(): void {
         slide.hidden = isGroupId(chosen) && slide.dataset["group"] !== chosen;
       });
       track.scrollLeft = 0;
+      steps();
       return;
     }
     const share = target.closest("[data-slide-share]");
