@@ -594,20 +594,23 @@ function renderWorksExplorer(ctx: AppContext): SceneView {
       { label: t`Realizzato`, value: formatCompactMoney(data.realized) },
       { label: t`Pagato`, value: formatCompactMoney(data.paid), accent: true }
     ]),
+    // La domanda della scena è se le opere vengono realizzate e pagate: la prima tessera,
+    // che diventa la risposta in cima al pannello, porta l'avanzamento (o quante opere sono
+    // concluse), non il nome dell'opera né il numero di progetti collegati.
     readout: project
-      ? metric(t`Opera`, project.title, project.cup ? t`CUP ${project.cup}` : project.status) +
-        metric(
+      ? metric(
           t`Avanzamento`,
           realizedBase ? `${decimalFormatter.format((project.realized / realizedBase) * 100)}%` : t`n.d.`,
           t`quota già realizzata sul totale dell’opera (fatto più da fare)`
         ) +
+        metric(t`Opera`, project.title, project.cup ? t`CUP ${project.cup}` : project.status) +
         metric(t`Fine`, project.actualEnd || project.expectedEnd || t`n.d.`, project.actualEnd ? t`data effettiva` : t`data prevista`)
-      : metric(t`Progetti collegati`, numberFormatter.format(region.projectCount), t`tramite CUP`) +
-        metric(
+      : metric(
           t`Conclusi`,
           numberFormatter.format(region.completedCount),
           `${region.projectCount ? decimalFormatter.format((region.completedCount / region.projectCount) * 100) : "0"}%`
         ) +
+        metric(t`Progetti collegati`, numberFormatter.format(region.projectCount), t`tramite CUP`) +
         metric(t`Oltre la data prevista`, numberFormatter.format(region.delayedCount), t`senza fine effettiva registrata`),
     boundary: t`Gli aggregati collegano programmazione, avanzamento e pagamenti. Una data superata non basta a dire che il ritardo sia colpa dell’amministrazione.`,
     source: sourceMarkup(ctx, "works-projects", t`Monitoraggio opere pubbliche`)
@@ -671,9 +674,11 @@ function renderTerritoriesExplorer(ctx: AppContext): SceneView {
         municipalityKey(municipality)
       ),
     stage: `<div class="meter-board"><div class="big-story-number"><b>${escapeHtml(formatCompactMoney(municipality.perCapita))}</b><span>${t`pagamenti per abitante nel ${data.year}`}</span></div><div class="meter-line"><div class="meter-marker" style="left:${position}%"><b>${ordinal(municipality.percentile)}</b></div></div><div class="meter-labels"><span>${t`meno dei pari`}</span><span>${escapeHtml(municipality.band)}</span><span>${t`più dei pari`}</span></div></div>`,
+    // La prima tessera diventa la risposta in cima al pannello, quindi deve essere una
+    // cifra: il nome del Comune è già scritto sul menu che lo sceglie.
     readout:
-      metric(t`Comune`, municipality.name, municipality.provinceShort) +
       metric(t`Pagamenti`, formatCompactMoney(municipality.total), t`${numberFormatter.format(municipality.population)} abitanti`) +
+      metric(t`Comune`, municipality.name, municipality.provinceShort) +
       metric(t`Posizione`, t`${ordinal(municipality.percentile)} percentile`, municipality.band),
     boundary: t`Il confronto usa Comuni della stessa fascia di popolazione. Più spesa non significa automaticamente servizi migliori; qui osserviamo solo i pagamenti di cassa. Copertura ${includedRegions ?? t`n.d.`}/${requestedRegions ?? t`n.d.`} regioni${unavailable ? t`; escluse per dati di dicembre o popolazione mancanti: ${unavailable}` : ""}.`,
     source: sourceMarkup(ctx, "territories", t`SIOPE · pagamenti dei Comuni`)

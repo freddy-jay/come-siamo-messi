@@ -424,6 +424,7 @@ export interface EChartsInstance<Datum = never> {
   // cade fuori; rispetto a un asse solo ridà la coordinata su quell'asse.
   convertFromPixel(finder: EChartsSeriesFinder, point: readonly [number, number]): readonly [number, number] | null;
   convertFromPixel(finder: EChartsAxisFinder, value: number): number;
+  getWidth(): number;
   getHeight(): number;
   clear(): void;
   resize(): void;

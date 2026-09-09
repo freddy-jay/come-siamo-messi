@@ -118,6 +118,11 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
   // stesso (_markup) e la mappa debole si comporta allo stesso modo, senza inventare un
   // campo che il DOM non ha. Se il palco viene sostituito, il nodo nuovo non ha voce.
   const stageMarkup = new WeakMap<HTMLElement, string>();
+  // Il riquadro della risposta, risolto una volta per riga di lettura: render() rigira a
+  // ogni movimento del puntatore sul grafico (updateAxisPointer → onSelectYear), e una
+  // risalita closest() + querySelector() per movimento è lavoro che nessun'altra riga di
+  // questa funzione fa: tutti gli altri nodi arrivano già risolti da collectElements().
+  const answerNode = new WeakMap<HTMLElement, HTMLElement>();
 
   function firstSceneId(): SceneId {
     return must(allScenes[0], "prima scena del pannello").id;
@@ -182,7 +187,17 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
       // più, si va avanti come prima della conversione invece di far saltare il render.
       if (target instanceof HTMLElement) target.focus({ preventScroll: true });
     }
-    must(els.readout, "riga di lettura del pannello").innerHTML = view.readout;
+    const readout = must(els.readout, "riga di lettura del pannello");
+    readout.innerHTML = view.readout;
+    // The first metric is the scene's primary answer. Keep the complete metric, including
+    // its unit and caveat, before the controls; supporting metrics remain after the chart.
+    // The optional playground element is a tab-navigation target; home has no tabs.
+    const cached = answerNode.get(readout);
+    const answer =
+      cached ?? mustBe(readout.closest(".analysis-playground")?.querySelector("[data-playground-answer]"), HTMLElement, "risposta principale del pannello");
+    if (!cached) answerNode.set(readout, answer);
+    answer.replaceChildren();
+    if (readout.firstElementChild) answer.append(readout.firstElementChild);
     must(els.boundary, "confini del pannello").textContent = view.boundary;
     must(els.source, "fonte del pannello").innerHTML = view.source;
   }

@@ -27,10 +27,10 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=171">
-    <link rel="stylesheet" href="/styles.css?v=171">
-    <script defer src="/vendor/echarts.min.js?v=171"></script>
-    <script type="module" src="/app.js?v=171"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=178">
+    <link rel="stylesheet" href="/styles.css?v=178">
+    <script defer src="/vendor/echarts.min.js?v=178"></script>
+    <script type="module" src="/app.js?v=178"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -71,7 +71,7 @@
             <button type="button" data-value-mode="real" aria-pressed="false">Rivalutato a oggi</button>
           </div>
         </div>
-        <p class="value-switch-note">“Come pubblicato” = le cifre così come la fonte le ha registrate all’epoca. “Rivalutato a oggi” = le stesse cifre tradotte in euro di oggi con l’indice ISTAT dei prezzi, per confrontare anni lontani.</p>
+        <details class="supporting-details value-switch-note"><summary>Come vengono rivalutati gli euro</summary><p>“Come pubblicato” = le cifre così come la fonte le ha registrate all’epoca. “Rivalutato a oggi” = le stesse cifre tradotte in euro di oggi con l’indice ISTAT dei prezzi, per confrontare anni lontani.</p></details>
 
         <div class="analysis-pair">
           <article class="analysis-card" aria-labelledby="pension-title">
@@ -100,7 +100,7 @@
           <div class="question-deck" id="pensions-deck" role="tablist" aria-label="Domande sulle pensioni" aria-busy="true"></div>
           <article class="analysis-playground" id="pensions-playground" aria-live="polite" aria-busy="true">
             <header class="playground-head">
-              <div><p class="analysis-number" id="pensions-playground-number">Analisi interattiva</p><h3 id="pensions-playground-title">Quanto spende l’Italia in pensioni?</h3><p id="pensions-playground-lead">La spesa pensionistica complessiva rilevata da Eurostat, non solo la quota che compare nel bilancio dello Stato.</p></div>
+              <div><p class="analysis-number" id="pensions-playground-number">Analisi interattiva</p><h3 id="pensions-playground-title">Quanto spende l’Italia in pensioni?</h3><p id="pensions-playground-lead">La spesa pensionistica complessiva rilevata da Eurostat, non solo la quota che compare nel bilancio dello Stato.</p><div class="playground-answer" data-playground-answer></div></div>
               <div class="playground-controls" id="pensions-playground-controls"></div>
             </header>
             <div class="playground-stage" id="pensions-playground-stage"></div>

@@ -298,6 +298,12 @@ const lastIndex = (values: readonly (number | null)[], end: number): number => {
 export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale }: MountComeVaOptions): void {
   const theme = must(themeModule, "theme.js: i colori del sito").siteTheme();
   const host = mustBe(root, HTMLElement, "[data-come-va]");
+  // Al cambio di tema questa funzione viene richiamata da capo e riscrive host.innerHTML:
+  // i grafici di prima restano vivi nel registro di ECharts, che li tiene per nodo finché
+  // non li si butta. Stessa spazzata che fa playground.ts quando rifà il palco.
+  host.querySelectorAll("[data-chart]").forEach(node => {
+    if (node instanceof HTMLElement) echartsLibrary()?.getInstanceByDom(node)?.dispose();
+  });
   const C = chartColors(theme);
   // Finite le tinte, il selettore blocca l'aggiunta di un altro paese.
   const COUNTRY_SLOTS = theme.countryPalette.length;
@@ -394,21 +400,26 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
     }
     return top === null ? null : { top, bottom: must(bottom, "fondo dell'area di disegno") };
   };
-  // Il nome sta disteso solo se la fascia è larga abbastanza. Su telefono nessuna fascia lo è
-  // (nove governi in trecento pixel) e prima restavano otto strisce grigie senza nome: sotto
-  // quella soglia il nome si scrive in verticale, che nell'altezza del grafico ci sta.
-  // In verticale non si usa l'etichetta della fascia ma un elemento di testo a sé: dentro la
-  // fascia ECharts taglia il nome alla larghezza della fascia stessa ("Draghi" diventava "Drag").
-  // Sotto i quindici pixel di fascia non ci sta nemmeno così e parla solo il tooltip.
+  // Sotto questa larghezza le fasce dei governi restano senza nome: sul telefono il nome
+  // coprirebbe le serie. Il valore serve a due decisioni che devono restare la stessa —
+  // se scrivere i nomi (relabel) e se riservargli lo spazio in cima (topGap di axes) —
+  // quindi sta qui una volta sola e non come numero ripetuto ai quattro punti d'uso.
+  const BAND_LABEL_MIN_WIDTH = 480;
+  const bandLabelsFit = (chart: EChartsInstance): boolean => chart.getWidth() >= BAND_LABEL_MIN_WIDTH;
+  const bandTopGap = (chart: EChartsInstance): string => (bandLabelsFit(chart) ? "30%" : "10%");
+  // On roomy charts, narrow government bands use vertical labels. On mobile, the
+  // selector and tap tooltip identify governments without covering the plotted lines.
   const relabel = (chart: EChartsInstance, carrierId: string, xAxisIndex: number, xmin: number, xmax: number, highlight: string, withLabels: boolean): void => {
+    // On narrow plots the selector and tooltip name the government; labels obscure the data.
+    const showLabels = withLabels && bandLabelsFit(chart);
     const names: BandName[] = [];
     const data = bandData(xmin, xmax, highlight).map(([a, b]): Band => {
       const left = chart.convertToPixel({ xAxisIndex }, a.xAxis),
         right = chart.convertToPixel({ xAxisIndex }, b.xAxis);
       const run = nameWidth(a.name, a.label.fontWeight === 800);
       const wide = right - left >= run + 14;
-      a.label.show = withLabels && wide;
-      if (withLabels && !wide && right - left >= 15) {
+      a.label.show = showLabels && wide;
+      if (showLabels && !wide && right - left >= 15) {
         const plot = plotBand(chart, xAxisIndex, (left + right) / 2);
         // Il nome parte dall'alto della griglia, dove le linee passano di rado: al centro
         // finirebbe sotto le serie anche con l'alone.
@@ -512,11 +523,44 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       .join("");
   const charts: MountedChart[] = [];
   const initChart = (node: HTMLElement): EChartsInstance | null => echartsLibrary()?.init(node, null, { renderer: "svg" }) ?? null;
+  // ECharts misura il contenitore una volta sola, quando lo inizializza: se in quel momento il
+  // riquadro non ha ancora la larghezza definitiva (il margine negativo di .come-va-chart sul
+  // telefono, o i caratteri che arrivano dopo) il disegno resta stretto per sempre e la
+  // differenza diventa una striscia vuota a destra — su /lavoro a 390px erano 285px di grafico
+  // dentro a un riquadro di 326. Il gestore del ridimensionamento della finestra non basta: chi
+  // apre la pagina e non ruota il telefono non lo fa scattare mai.
+  //
+  // Rimisurare non basta da solo: i nomi dei governi stretti sono elementi `graphic` piazzati in
+  // pixel da relabel(), che una resize() non ricalcola — "Letta" restava sopra a "Monti". Perciò
+  // qui si rifà la stessa coppia del gestore della finestra, resize() e poi render().
+  const keepFitted = (item: MountedChart, node: HTMLElement): void => {
+    charts.push(item);
+    const fit = (): void => {
+      if (node.clientWidth === item.chart.getWidth() && node.clientHeight === item.chart.getHeight()) return;
+      item.chart.resize();
+      item.render();
+    };
+    // Due reti: l'osservatore prende anche i caratteri che arrivano dopo e i cambi di
+    // orientamento, ma le sue notifiche viaggiano col disegno della pagina e in una scheda che
+    // non sta disegnando non arrivano. Il rinvio a coda vuota non dipende dal disegno.
+    if (typeof ResizeObserver !== "undefined") {
+      // Se il nodo è già uscito dalla pagina (cambio di tema: il markup viene riscritto)
+      // l'osservatore smette di guardarlo, invece di tenerselo attaccato.
+      const observer = new ResizeObserver(() => {
+        if (node.isConnected) fit();
+        else observer.disconnect();
+      });
+      observer.observe(node);
+    }
+    setTimeout(() => {
+      if (node.isConnected) fit();
+    }, 0);
+  };
 
   const shared = {
     // Niente freccia bidirezionale: nel resto del sito annuncia il trascinamento per confrontare
     // due anni, qui il gesto è un tocco secco su una fascia e la freccia prometteva altro.
-    hint: `<div class="chart-toolbar"><p class="analysis-play-hint">${t`Tocca (o clicca) una fascia per evidenziare quel governo`}</p></div>`,
+    hint: `<p class="analysis-play-hint">${t`Puoi anche toccare una fascia del grafico per evidenziare quel governo.`}</p>`,
     select: (key: string): string => `<label class="come-va-select"><span>${t`Evidenzia un governo`}</span><select data-government="${key}"></select></label>`,
     method: (id: readonly string[], note: string): string => `<details class="europe-method"><summary>${t`Fonte e metodo`}</summary>
       <p>${note}</p>
@@ -552,6 +596,8 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
     host.innerHTML = `<article class="analysis-card come-va-card" aria-labelledby="come-va-title">
       <p class="analysis-number">${t`Lavoro · dal 2009, ogni trimestre`}</p>
       <h2 id="come-va-title">${t`Quante persone lavorano, cercano lavoro o non lo cercano?`}</h2>
+      <p class="come-va-values-head" data-values-head></p>
+      <div class="analysis-card-value come-va-values values-3" data-values role="status" aria-live="polite"></div>
       <div class="come-va-tools come-va-tools-start">
         <div class="view-switch" role="group" aria-label="${t`Come leggere le serie`}">
           <button type="button" class="active" data-view="levels" aria-pressed="true">${t`Quante persone`}</button>
@@ -559,10 +605,8 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
         </div>
         ${shared.select("lavoro")}
       </div>
-      <p class="come-va-values-head" data-values-head></p>
-      <div class="analysis-card-value come-va-values values-3" data-values role="status" aria-live="polite"></div>
-      ${shared.hint}
       <div class="analysis-echart come-va-chart tall" data-chart role="img" aria-label="${t`Occupati, disoccupati e inattivi in Italia, trimestre per trimestre, con i governi in carica`}"></div>
+      ${shared.hint}
       <div class="come-va-legend">${MEASURES.map(([, name, color]) => `<span><i style="color:${color}"></i>${name}</span>`).join("")}</div>
       <p class="come-va-note" data-note aria-live="polite"></p>
       <details class="europe-history-details"><summary>${t`Apri tutti i valori (${periods.length} trimestri, dal ${must(periods[0], "primo trimestre").year})`}</summary><div class="europe-table-scroll" data-table></div></details>
@@ -615,10 +659,10 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
         // normale sopra la serie. Il margine sinistro è fisso e uguale per i tre riquadri,
         // perché containLabel lo adattava alla larghezza dell'etichetta ("4 mln" è più corta
         // di "25 mln") e disallineava di cinque pixel le fasce di uno stesso anno.
-        const ax = (i: number): { xAxis: EChartsAxis; yAxis: EChartsAxis } => axes({ topGap: i === 0 ? "30%" : "10%" });
+        const ax = (i: number): { xAxis: EChartsAxis; yAxis: EChartsAxis } => axes({ topGap: i === 0 ? bandTopGap(chart) : "10%" });
         chart.setOption({
           animation: false,
-          grid: MEASURES.map((_, i): EChartsGrid => ({ left: 54, right: 16, top: `${6 + i * 32}%`, height: "19%", containLabel: false })),
+          grid: MEASURES.map((_, i): EChartsGrid => ({ left: 48, right: 8, top: `${6 + i * 32}%`, height: "19%", containLabel: false })),
           title: MEASURES.map(([, name], i): EChartsTitle => ({
             text: i === 2 ? t`Inattivi (non destagionalizzati)` : name,
             left: 12,
@@ -653,7 +697,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
         });
         note.textContent = t`Tre scale diverse: ogni pannello si adatta ai propri numeri, così si vede il movimento e non il totale. Per lo stesso motivo le pendenze non si confrontano da un pannello all’altro.`;
       } else {
-        const ax = axes();
+        const ax = axes({ topGap: bandTopGap(chart) });
         const series: EChartsSeries[] = [];
         for (const government of governments) {
           const span = governmentSpan(governments, periods, government);
@@ -805,7 +849,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       });
     });
     render();
-    if (chart) charts.push({ chart, render });
+    if (chart) keepFitted({ chart, render }, chartNode);
   }
 
   // ============================================================================================
@@ -850,12 +894,13 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
     host.innerHTML = `<article class="analysis-card come-va-card" aria-labelledby="come-va-title">
       <p class="analysis-number">${cardNumber}</p>
       <h2 id="come-va-title">${title}</h2>
-      <div class="come-va-tools"><p class="come-va-note">${chartLabel}</p>${shared.select("paesi")}</div>
+      <p class="come-va-note">${chartLabel}</p>
       <p class="come-va-values-head" data-values-head></p>
       <div class="analysis-card-value come-va-values values-2" data-values role="status" aria-live="polite"></div>
+      <div class="come-va-tools">${shared.select("paesi")}</div>
       <div class="europe-history-legend" data-legend></div>
-      ${shared.hint}
       <div class="analysis-echart come-va-chart" data-chart role="img" aria-label="${escapeHtml(title)}"></div>
+      ${shared.hint}
       <details class="europe-country-picker"><summary>${t`Aggiungi o rimuovi paesi`}</summary><p class="come-va-note" data-picker-note hidden></p><fieldset data-picker><legend class="visually-hidden">${t`Paesi nella serie storica`}</legend>${[...AGGREGATES, ...countries].map(geo => `<label><input type="checkbox" data-geo="${geo}" ${geos.includes(geo) ? "checked" : ""}>${escapeHtml(geoLabel(geo))}</label>`).join("")}</fieldset></details>
       <details class="europe-history-details"><summary>${annual ? t`Apri tutti i valori (${periods.length} anni, dal ${must(periods[0], "primo periodo").year})` : t`Apri tutti i valori (${periods.length} trimestri, dal ${must(periods[0], "primo periodo").year})`}</summary><div class="europe-table-scroll" data-table></div></details>
       <p class="analysis-boundary">${boundary}</p>
@@ -907,7 +952,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
         // Su schermo largo l'asse degli anni chiedeva sei tacche su trent'anni: hideOverlap
         // toglie comunque quelle che si sovrappongono, quindi chiederne di più non rischia.
         const wide = chartNode.clientWidth >= 700;
-        const ax = axes({ splitNumber: wide ? 11 : null });
+        const ax = axes({ topGap: bandTopGap(chart), splitNumber: wide ? 11 : null });
         // La riga orizzontale sul valore di riferimento (indice 2015 = 100): senza, il numero
         // che tutto il grafico usa come metro è una linea di griglia uguale alle altre.
         const marks = markLine(xmin, xmax);
@@ -1031,7 +1076,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       if (chip) mustBe(chip, HTMLElement, "[data-toggle-geo]").focus({ preventScroll: true });
     });
     render();
-    if (chart) charts.push({ chart, render });
+    if (chart) keepFitted({ chart, render }, chartNode);
   };
 
   if (page === "crescita") {

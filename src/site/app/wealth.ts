@@ -203,6 +203,7 @@ export function renderWealthPlacement(ctx: AppContext): void {
     const missingGroup = must(ctx.elements.wealthPlacementGroup, "#wealth-placement-group");
     missingGroup.hidden = true;
     missingGroup.innerHTML = "";
+    must(ctx.elements.wealthEstimateMethod, "#wealth-estimate-method").hidden = true;
     return;
   }
   // La mediana va usata esatta: arrotondata al migliaio per difetto cadeva 112 € sotto la
@@ -228,6 +229,7 @@ export function renderWealthPlacement(ctx: AppContext): void {
     const emptyGroup = must(ctx.elements.wealthPlacementGroup, "#wealth-placement-group");
     emptyGroup.hidden = true;
     emptyGroup.innerHTML = "";
+    must(ctx.elements.wealthEstimateMethod, "#wealth-estimate-method").hidden = true;
     return;
   }
   const percentile = Math.round(position.percentile);
@@ -275,6 +277,7 @@ export function renderWealthPlacement(ctx: AppContext): void {
     return;
   }
   groupNode.hidden = false;
+  must(ctx.elements.wealthEstimateMethod, "#wealth-estimate-method").hidden = false;
   const averages = groupRow.perHousehold;
   // Case e depositi possono mancare nel foglio della Banca d'Italia: senza il valore
   // delle case la domanda "e senza contare la casa?" non ha risposta, e va detto invece
@@ -308,7 +311,11 @@ export function renderWealthPlacement(ctx: AppContext): void {
     housing === null
       ? t`Una classifica ufficiale senza gli immobili non esiste: le soglie valgono solo sul patrimonio totale. Le famiglie ${groupName} possiedono in media ${formatCompactMoney(averages.totalAssets)} fra casa, conti, titoli e imprese, e tolti mutui e altri debiti restano in media ${formatCompactMoney(averages.netWealth)} a famiglia. Per questa fascia la Banca d’Italia non pubblica il valore delle case nell’ultimo anno: senza quel dato non possiamo dire quanto pesa la casa, né quanto resterebbe togliendola.${wideNote}`
       : t`Una classifica ufficiale senza gli immobili non esiste: le soglie valgono solo sul patrimonio totale. Le famiglie ${groupName} possiedono in media ${formatCompactMoney(averages.totalAssets)} fra casa, conti, titoli e imprese, e di questi ${formatCompactMoney(housing)} sono case e immobili: il ${housingShareText}. Tolti mutui e altri debiti restano in media ${formatCompactMoney(averages.netWealth)} a famiglia; tolti anche gli immobili, ${withoutHousingText(averages.netWealth - housing)}.${wideNote}`;
-  groupNode.innerHTML = `<b>${t`E senza contare la casa?`}</b><p>${escapeHtml(groupText)}</p>`;
+  // Il riquadro si riscrive a ogni ricalcolo (500 ms dopo l'ultimo tasto in #wealth-amount,
+  // subito dopo il pulsante della mediana): senza rileggere `open` la disclosure che il
+  // lettore ha appena aperto gli si richiuderebbe in faccia mentre digita.
+  const wasOpen = groupNode.querySelector("details")?.open ?? false;
+  groupNode.innerHTML = `<details class="supporting-details"${wasOpen ? " open" : ""}><summary>${t`E senza contare la casa?`}</summary><p>${escapeHtml(groupText)}</p></details>`;
   must(ctx.elements.wealthLocatorBoundary, "#wealth-locator-boundary").textContent =
     t`Le soglie sono pubblicate dalla Banca d’Italia (${wealthQuarterLabel(data.coverage)}) e valgono per il patrimonio netto dell’intera famiglia, non della singola persona. Il patrimonio mediano del pulsante è quello della famiglia a metà classifica: metà delle famiglie possiede meno, metà possiede di più. Fra una soglia e l’altra la posizione è stimata dal portale per interpolazione: per questo diciamo “circa”. Le medie di gruppo vengono dalla stessa fonte; la quota della casa e il patrimonio senza immobili sono calcoli del portale su quelle medie. Questa scheda resta come pubblicata, senza rivalutazione: soglie e medie sono dell’ultimo anno disponibile, quindi l’interruttore “Rivalutato a oggi” non le cambia.`;
 }

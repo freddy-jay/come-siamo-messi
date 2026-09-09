@@ -27,10 +27,10 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=171">
-    <link rel="stylesheet" href="/styles.css?v=171">
-    <script defer src="/vendor/echarts.min.js?v=171"></script>
-    <script type="module" src="/app.js?v=171"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=178">
+    <link rel="stylesheet" href="/styles.css?v=178">
+    <script defer src="/vendor/echarts.min.js?v=178"></script>
+    <script type="module" src="/app.js?v=178"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -65,6 +65,14 @@
           <p data-wealth-lead>The Italian household halfway up the ranking owns €178,112 in home, accounts and securities, after debts. The wealthiest 10% own 60.6% of all net wealth, the less wealthy half own 7.2%. Here you can see how much wealth there is, how it’s divided, and where you stand.</p>
         </div>
 
+        <div class="analysis-toolbar">
+          <span>Read the values</span>
+          <div class="view-switch value-switch" id="value-mode-switch" role="group" aria-label="Adjust the values for inflation">
+            <button type="button" class="active" data-value-mode="nominal" aria-pressed="true">As published</button>
+            <button type="button" data-value-mode="real" aria-pressed="false">In today’s euros</button>
+          </div>
+        </div>
+        <details class="supporting-details value-switch-note"><summary>How the euro values are adjusted</summary><p>"As published" means the figures exactly as the source recorded them at the time. "In today’s euros" means the same figures converted into today’s euros using the price index published by ISTAT (the national statistics institute), so you can compare distant years.</p></details>
         <div class="analysis-pair">
           <article class="analysis-card analysis-card-dark" aria-labelledby="wealth-locator-title">
             <p class="analysis-number">Work out your position</p>
@@ -83,18 +91,13 @@
                 <div class="wealth-placement-group" id="wealth-placement-group" hidden></div>
               </div>
             </div>
-            <p class="analysis-boundary" id="wealth-locator-boundary"></p>
+            <div id="wealth-estimate-method" hidden>
+              <p class="wealth-estimate-note">Estimated position calculated by this website from Banca d’Italia thresholds, so “around” between one threshold and the next. Household wealth, at the latest published values: the “In today’s euros” switch does not change this card.</p>
+              <details class="supporting-details"><summary>How the position is estimated</summary><p class="analysis-boundary" id="wealth-locator-boundary"></p></details>
+            </div>
           </article>
         </div>
 
-        <div class="analysis-toolbar">
-          <span>Read the values</span>
-          <div class="view-switch value-switch" id="value-mode-switch" role="group" aria-label="Adjust the values for inflation">
-            <button type="button" class="active" data-value-mode="nominal" aria-pressed="true">As published</button>
-            <button type="button" data-value-mode="real" aria-pressed="false">In today’s euros</button>
-          </div>
-        </div>
-        <p class="value-switch-note">"As published" means the figures exactly as the source recorded them at the time. "In today’s euros" means the same figures converted into today’s euros using the price index published by ISTAT (the national statistics institute), so you can compare distant years.</p>
 
         <div class="analysis-explorer" id="ricchezza-esplora">
           <div class="explorer-intro">
@@ -107,7 +110,7 @@
           <div class="question-deck" id="wealth-deck" role="tablist" aria-label="Questions about household wealth"></div>
           <article class="analysis-playground" id="wealth-playground" aria-live="polite">
             <header class="playground-head">
-              <div><p class="analysis-number" id="wealth-playground-number"></p><h2 id="wealth-playground-title"></h2><p id="wealth-playground-lead"></p></div>
+              <div><p class="analysis-number" id="wealth-playground-number"></p><h2 id="wealth-playground-title"></h2><p id="wealth-playground-lead"></p><div class="playground-answer" data-playground-answer></div></div>
               <div class="playground-controls" id="wealth-playground-controls"></div>
             </header>
             <div class="playground-stage" id="wealth-playground-stage"></div>
