@@ -1688,6 +1688,8 @@ export const EN: Readonly<Record<string, string>> = {
   // Il carosello delle domande in home (src/site/app/questions.ts). I nomi delle fonti
   // restano come li scrive chi le pubblica: sono la fonte, non il nostro testo.
   "Andamento degli ultimi anni": "Recent years",
+  "Andamento degli ultimi anni: {0}": "Recent years: {0}",
+  "Le domande, una scheda per volta": "The questions, one card at a time",
   "Apri la pagina": "Open the page",
   "Condividi questa domanda": "Share this question",
   "Debito pubblico · Eurostat": "Public debt · Eurostat",

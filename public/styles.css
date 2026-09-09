@@ -783,6 +783,9 @@ a:active { color: var(--primary-active); }
 .question-step { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line-strong); border-radius: var(--radius-pill); background: var(--card); color: var(--primary); font-size: 22px; line-height: 1; cursor: pointer; }
 .question-step:disabled { color: var(--muted); cursor: default; opacity: .45; }
 .question-step:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+/* La fila si scorre anche da tastiera, quindi prende il fuoco: senza un contorno visibile
+   chi naviga con il tasto tab non saprebbe dov’è arrivato. */
+.question-track:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
 .question-track { display: grid; grid-auto-flow: column; grid-auto-columns: min(326px, 84vw); gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 4px; }
 /* Su schermo largo le schede si dividono la fila in tre parti uguali invece di restare
    a 326px: con una larghezza fissa la quarta scheda restava tagliata a metà sul bordo
@@ -792,7 +795,11 @@ a:active { color: var(--primary-active); }
   .question-track { grid-auto-columns: calc((100% - 24px) / 3); }
 }
 .question-track::-webkit-scrollbar { display: none; }
-.question-slide { scroll-snap-align: start; display: flex; flex-direction: column; gap: 8px; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+/* space-between e non un margine automatico sul grafico: le schede sono alte uguali (le
+   decide la più alta, quella dei redditi, che ha la domanda su tre righe e la cifra su
+   due) e lo scarto va diviso fra tutti gli spazi invece di raccogliersi in un buco solo
+   sopra il grafico — sul telefono erano 130px di vuoto in mezzo a quattro schede su cinque. */
+.question-slide { scroll-snap-align: start; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
 .question-slide[hidden] { display: none; }
 .question-slide:first-child { box-shadow: var(--elevation-medium); }
 .question-slide-source { margin: 0; color: var(--primary); font-size: 14px; font-weight: 700; }
@@ -800,7 +807,7 @@ a:active { color: var(--primary-active); }
 .question-slide-value { margin: 4px 0 0; min-height: 56px; color: var(--primary); font-family: var(--font-display); font-size: 48px; font-weight: 700; line-height: 1.05; letter-spacing: var(--tracking-tight); }
 .question-slide-lead { margin: 0; color: var(--ink-secondary); font-size: 16px; line-height: 1.45; }
 /* Il grafico della scheda porta gli anni sotto le barre: serve l'altezza per l'asse. */
-.question-slide-spark { height: 92px; margin-top: auto; }
+.question-slide-spark { height: 92px; }
 .question-slide-spark[hidden] { display: none; }
 .question-slide-actions { display: flex; align-items: center; gap: 8px; }
 .question-slide-open { flex: 1; min-height: 48px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius); background: var(--primary); color: var(--on-primary); font-size: 16px; font-weight: 700; text-decoration: none; }

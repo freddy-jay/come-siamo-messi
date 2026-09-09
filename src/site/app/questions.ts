@@ -304,6 +304,10 @@ function commonStartYear(filled: readonly FilledCard[]): number | null {
 
 function drawSpark({ node, answer }: FilledCard, startYear: number | null): void {
   const spark = mustBe(node.querySelector("[data-slide-spark]"), HTMLElement, "[data-slide-spark]");
+  // Il grafico prende il nome dalla domanda della sua scheda: cinque etichette identiche
+  // ("Andamento degli ultimi anni") lasciavano chi legge con lo screen reader senza sapere
+  // di quale scheda fosse il grafico appena annunciato.
+  const question = node.querySelector("h3")?.textContent ?? "";
   // La finestra vale per le serie storiche. La scheda dei redditi non ha anni sull’asse ma le
   // 34 classi di reddito del MEF, e tagliarle vorrebbe dire mostrarne una parte come se
   // fossero tutte.
@@ -315,7 +319,7 @@ function drawSpark({ node, answer }: FilledCard, startYear: number | null): void
   // Con l'asse: nella scheda c'è posto per le due etichette estreme e per il tooltip, e un
   // grafico che si interroga è un grafico, non un fregio sotto il numero.
   renderEchartsSparkline(spark, bars, {
-    ariaTitle: t`Andamento degli ultimi anni`,
+    ariaTitle: question ? t`Andamento degli ultimi anni: ${question}` : t`Andamento degli ultimi anni`,
     formatValue: answer.formatValue,
     axis: true,
     highlight: answer.highlight,
@@ -342,14 +346,22 @@ function visibleSlides(track: HTMLElement): readonly HTMLElement[] {
   return [...track.querySelectorAll(".question-slide")].map(node => mustBe(node, HTMLElement, ".question-slide")).filter(slide => !slide.hidden);
 }
 
-// La prima scheda che si vede a sinistra: è la scheda a cui si è arrivati, quella che il
-// contatore nomina e il punto accende.
+// La scheda a cui si è arrivati: quella con il bordo sinistro più vicino al bordo sinistro
+// della fila, cioè quella su cui lo scatto si è fermato. Prendere la prima che supera quel
+// bordo sbagliava di uno in fondo alla fila: lì la scheda precedente sporge ancora di una
+// dozzina di pixel, e il contatore diceva "domanda 4 di 5" con la quinta a schermo pieno.
 function leadingIndex(track: HTMLElement, slides: readonly HTMLElement[]): number {
   const left = track.getBoundingClientRect().left;
-  return Math.max(
-    slides.findIndex(slide => slide.getBoundingClientRect().right > left + 1),
-    0
-  );
+  let best = 0;
+  let bestDistance = Number.POSITIVE_INFINITY;
+  slides.forEach((slide, index) => {
+    const distance = Math.abs(slide.getBoundingClientRect().left - left);
+    if (distance < bestDistance) {
+      bestDistance = distance;
+      best = index;
+    }
+  });
+  return best;
 }
 
 // Quante schede stanno nella fila per intero: da lì nasce il numero delle posizioni, cioè dei
@@ -464,6 +476,8 @@ export function renderHomeCarousel(): void {
   // Le frecce da tastiera fanno quello che fanno le frecce sullo schermo, ma solo quando il
   // fuoco è dentro il carosello: altrove sono la scorciatoia degli anni sui grafici.
   track.tabIndex = 0;
+  track.setAttribute("role", "group");
+  track.setAttribute("aria-label", t`Le domande, una scheda per volta`);
   track.addEventListener("keydown", event => {
     const direction = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
     if (direction === 0) return;
