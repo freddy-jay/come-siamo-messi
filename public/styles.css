@@ -378,6 +378,14 @@
   --tracking-short: var(--it-font-tracking-short);
   --tracking-narrow: var(--it-font-tracking-narrow);
   --tracking-tight: var(--it-font-tracking-tight);
+  /* Le cifre della pagina hanno due soli ruoli, e qui c'è la misura di ognuno: la risposta
+     alla domanda della scheda, e tutte le cifre di contorno. Chi aggiunge una scheda sceglie
+     il ruolo, non i pixel — prima .playground-answer, .playground-readout e
+     .analysis-card-value portavano tre clamp() scritti a mano e scollegati, e su una pagina
+     la risposta finiva più piccola delle cifre che doveva guidare.
+     test/type-scale.test.ts tiene la regola: risposta sempre >= contorno. */
+  --type-answer: clamp(28px, 3vw, 40px);
+  --type-figure: clamp(20px, 2.4vw, 32px);
   --leading-title: var(--it-font-leading-2);
   --leading-body: var(--it-font-leading-5);
   --measure: 65ch; /* il sistema chiede al massimo 75 caratteri per riga; in Titillium l'avanzo
@@ -915,7 +923,11 @@ a:active { color: var(--primary-active); }
 .analysis-card-value { margin: 24px 0 8px; display: grid; grid-template-columns: 1.2fr .8fr; gap: 12px; }
 .analysis-card-value div { display: flex; flex-direction: column; }
 .analysis-card-value span { color: var(--muted); font-size: 12px; font-weight: 700; }
-.analysis-card-value b { font-family: var(--font-display); font-size: clamp(24px, 2.5vw, 40px); line-height: 1.05; letter-spacing: var(--tracking-narrow); }
+.analysis-card-value b { font-family: var(--font-display); font-size: var(--type-figure); line-height: 1.05; letter-spacing: var(--tracking-narrow); }
+/* La griglia dichiara già quale delle due colonne è la principale (1.2fr contro .8fr):
+   la prima porta la risposta, e il corpo lo dice. Le schede di come-va sono tre misure
+   parallele, nessuna è la risposta, e restano tutte alla misura di contorno. */
+.analysis-card-value:not(.come-va-values) > div:first-child b { font-size: var(--type-answer); }
 .analysis-card-value small { color: var(--muted); font-size: 12px; }
 /* Grafici ECharts: riempiono il contenitore, niente scroll orizzontale né sfumature ai bordi
    (la libreria ridisegna alla larghezza disponibile, anche su mobile). */
@@ -960,11 +972,11 @@ a:active { color: var(--primary-active); }
 .chart-toolbar .analysis-play-hint { margin: 0; }
 /* L'interruttore sta su una riga sua: dentro alla riga del suggerimento la nota avrebbe
    la larghezza dei due pulsanti e si spezzerebbe una parola per riga. */
-.chart-units { flex-basis: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.chart-units { flex-basis: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .unit-switch { flex: none; }
 /* Bersaglio comodo anche col pollice: col padding del gruppo si arriva a ~39px. */
 .unit-switch button { padding: 8px 12px; font-size: 14px; }
-.unit-note { max-width: 62ch; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.45; text-align: center; }
+.unit-note { max-width: 62ch; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
 .unit-note[hidden] { display: none; }
 .analysis-card-dark .unit-note { color: var(--on-dark-soft); }
 .analysis-card-dark .unit-switch { border-color: var(--on-dark-border); background: var(--on-dark-fill); }
@@ -1041,7 +1053,7 @@ a:active { color: var(--primary-active); }
 .playground-readout { padding: 12px 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; border-top: 1px solid var(--line); background: var(--card); }
 .playground-readout > div { min-height: 82px; padding: 8px; display: flex; flex-direction: column; justify-content: center; background: var(--card); }
 .playground-readout span { color: var(--muted); font-size: 12px; font-weight: 700; }
-.playground-readout b { font-family: var(--font-display); font-size: clamp(20px, 2.4vw, 32px); letter-spacing: var(--tracking-short); line-height: 1.05; }
+.playground-readout b { font-family: var(--font-display); font-size: var(--type-figure); letter-spacing: var(--tracking-short); line-height: 1.05; }
 .playground-readout b.wordy { font-family: var(--font-sans); font-size: 16px; font-weight: 700; letter-spacing: 0; line-height: 1.3; }
 .playground-readout small { color: var(--muted); font-size: 12px; }
 /* La colonna della fonte si adatta al contenuto ma non oltre 340px: con "auto" una
@@ -2495,7 +2507,7 @@ i.mix-financial { background: var(--accent); }
 .playground-answer:empty, .playground-readout:empty { display: none; }
 .playground-answer > div { display: flex; flex-direction: column; gap: 4px; }
 .playground-answer span, .playground-answer small { color: var(--ink-secondary); font-size: 14px; line-height: 1.45; }
-.playground-answer b { color: var(--primary-strong); font-family: var(--font-display); font-size: clamp(28px, 3vw, 40px); line-height: 1.1; }
+.playground-answer b { color: var(--primary-strong); font-family: var(--font-display); font-size: var(--type-answer); line-height: 1.1; }
 .playground-answer b.wordy { font-family: var(--font-sans); font-size: 20px; }
 .playground-answer small { max-width: 65ch; }
 .playground-head > .playground-answer { margin-top: 0; }
