@@ -50,6 +50,7 @@ import {
 import { LANG, LOCALE_TAG, t } from "./app/i18n.ts";
 import { rebuildDisplaySeries } from "./app/inflation.ts";
 import { renderHomeQuestions, renderRelatedQuestions, renderSiteFooter, renderSiteHeader } from "./app/nav.ts";
+import { renderHomeCarousel } from "./app/questions.ts";
 import { createPensionsPlayground, pensionScenes, renderPensionMissionCard, renderPensionsExplorer } from "./app/pensions.ts";
 import { pageSize, unitMode } from "./app/state.ts";
 import { applyStoredTheme, bindThemeSwitch, onThemeChange } from "./app/theme-switch.ts";
@@ -81,6 +82,9 @@ function mustBeOneOf<T extends string>(value: string | undefined, allowed: reado
 applyStoredTheme();
 renderSiteHeader();
 renderHomeQuestions();
+// Il carosello vive nell'intestazione della home e non dipende dallo stato: si disegna qui,
+// con la domanda e la fonte di ogni scheda, e le cifre gli arrivano dai suoi snapshot.
+renderHomeCarousel();
 renderSiteFooter();
 renderRelatedQuestions();
 // Il contesto dell'applicazione nasce qui, una volta sola, dopo l'intestazione: il pulsante

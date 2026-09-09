@@ -39,6 +39,7 @@
 !/public/app/nav.js
 !/public/app/pensions.js
 !/public/app/playground.js
+!/public/app/questions.js
 !/public/app/state.js
 !/public/app/tax-receipt.js
 !/public/app/theme-switch.js

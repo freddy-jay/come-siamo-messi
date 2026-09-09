@@ -27,10 +27,10 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=190">
-    <link rel="stylesheet" href="/styles.css?v=190">
-    <script defer src="/vendor/echarts.min.js?v=190"></script>
-    <script type="module" src="/app.js?v=190"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=192">
+    <link rel="stylesheet" href="/styles.css?v=192">
+    <script defer src="/vendor/echarts.min.js?v=192"></script>
+    <script type="module" src="/app.js?v=192"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -64,15 +64,9 @@
           <!-- Testo di riserva: appena i dati arrivano, app.js lo sostituisce con le
                cifre dell’ultimo rendiconto, così l’attacco è un fatto e non una promessa. -->
           <p class="hero-intro" id="hero-intro">The State takes in and spends hundreds of billions every year. Here you can see where that money comes from and where it goes, item by item, using official figures from the MEF (Italy’s Ministry of Economy and Finance).</p>
-          <div class="home-mobile-explore">
-            <p>Your money, the public accounts. Where shall we start?</p>
-            <div class="home-mobile-links">
-              <a href="/en/le-mie-tasse">Where do my taxes go? <span aria-hidden="true">→</span></a>
-              <a href="/en/europa">And compared with the French? The Germans? <span aria-hidden="true">→</span></a>
-              <a href="/en/pensioni">How much do pensions cost, and who pays? <span aria-hidden="true">→</span></a>
-            </div>
-            <a class="home-scroll-cue" href="#conti">Explore the State’s revenue and spending <span aria-hidden="true">↓</span></a>
-          </div>
+          <!-- Il carosello delle domande: una scheda per pagina, con la risposta in cifre.
+               Lo disegna app.js (src/site/app/questions.ts) appena la home si carica. -->
+          <div class="question-carousel" data-question-carousel></div>
         </div>
       </section>
 

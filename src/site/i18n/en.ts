@@ -1691,6 +1691,25 @@ export const EN: Readonly<Record<string, string>> = {
   // I comandi condivisi sopra a ogni grafico (src/site/app/controls.ts): chip degli anni,
   // tab di modo, chip del confronto, selezione scritta sopra la tela.
   "Andamento degli ultimi anni di {0}": "Recent years of {0}",
+
+  // Il carosello delle domande in home (src/site/app/questions.ts). I nomi delle fonti
+  // restano come li scrive chi le pubblica: sono la fonte, non il nostro testo.
+  "Andamento degli ultimi anni": "Recent years",
+  "Apri la pagina": "Open the page",
+  "Condividi questa domanda": "Share this question",
+  "Debito pubblico · Eurostat": "Public debt · Eurostat",
+  "Filtra le domande per tema": "Filter the questions by topic",
+  "Lavoro · Eurostat": "Jobs · Eurostat",
+  "Pensioni · Eurostat": "Pensions · Eurostat",
+  "Redditi · MEF, Dipartimento delle Finanze": "Incomes · MEF, Department of Finance",
+  "Ricchezza · Banca d’Italia": "Household wealth · Banca d’Italia",
+  Tutte: "All",
+  "a fine {0}: il {1}% di quello che l’Italia produce in un anno.": "at the end of {0}: {1}% of what Italy produces in a year.",
+  "di contribuenti hanno dichiarato un reddito per l’anno d’imposta {0}.": "taxpayers declared an income for tax year {0}.",
+  "di pensioni nel {0}: vecchiaia, superstiti e invalidità messe insieme.": "of pensions in {0}: old age, survivors and disability together.",
+  "di persone al lavoro nel {0}, fra dipendenti e autonomi.": "people in work in {0}, employees and self-employed together.",
+  "è la ricchezza netta della famiglia a metà classifica: metà delle famiglie ne ha meno.":
+    "is the net wealth of the household in the middle: half of households have less.",
   "Anno del confronto": "Year of the comparison",
   "Anno del rendiconto": "Year of the account",
   "Anno precedente": "Previous year",

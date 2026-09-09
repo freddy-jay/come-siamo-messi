@@ -15,6 +15,7 @@
   "app/nav.js",
   "app/pensions.js",
   "app/playground.js",
+  "app/questions.js",
   "app/state.js",
   "app/tax-receipt.js",
   "app/theme-switch.js",
