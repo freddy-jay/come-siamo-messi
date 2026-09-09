@@ -11,7 +11,8 @@
 import { renderEchartsSparkline, type MiniBar } from "./charts.ts";
 import { formatBillions, formatPersonCount, formatPersonRound, numberFormatter } from "./format.ts";
 import { localHref, t } from "./i18n.ts";
-import { escapeHtml, escapeLabel } from "../text.ts";
+import { onThemeChange } from "./theme-switch.ts";
+import { escapeHtml, escapeLabel, tidyLabel } from "../text.ts";
 import { NAV_GROUPS, NAV_LINKS, type NavGroupId } from "./nav.ts";
 import { must, mustBe, SnapshotError } from "../errors.ts";
 import {
@@ -143,15 +144,26 @@ function labourCard(): QuestionCard {
   });
 }
 
+// Gli euro di una famiglia, non di un paese: "178.112 €". formatBillions qui direbbe
+// "0,0 mld €", che è la misura dell’aggregato nazionale e non di una famiglia.
+function euroFigure(value: number): string {
+  return t`${numberFormatter.format(Math.round(value))} €`;
+}
+
 function wealthCard(): QuestionCard {
   return questionCard("/ricchezza", t`Ricchezza · Banca d’Italia`, "/data/wealth.json", isWealthSnapshot, (snapshot: WealthSnapshot) => {
     const median = snapshot.thresholds.at(-1)?.p50;
     if (median === undefined || !Number.isFinite(median)) return null;
     return {
-      value: `${numberFormatter.format(Math.round(median))} €`,
+      value: euroFigure(median),
       sentence: t`è la ricchezza netta della famiglia a metà classifica: metà delle famiglie ne ha meno.`,
-      bars: snapshot.series.map(row => ({ label: String(row.year), value: row.netWealth })),
-      formatValue: formatBillions,
+      // La serie è la mediana, la stessa cosa che dice la cifra. Prima qui c’era
+      // series[].netWealth, cioè la ricchezza netta di tutte le famiglie italiane messe
+      // insieme: sale da 8.932 a 11.339 miliardi mentre la mediana scende da 200.120 a
+      // 178.112 euro, quindi la scheda disegnava una linea che cresce sotto un numero che
+      // cala. Gli anni senza mediana pubblicata restano null e la linea si interrompe.
+      bars: snapshot.series.map(row => ({ label: String(row.year), value: row.medianWealth })),
+      formatValue: euroFigure,
       shape: "line"
     };
   });
@@ -163,8 +175,12 @@ function bandEdge(value: number | null): string {
   return value === null ? "" : numberFormatter.format(value);
 }
 
-// Quanti contribuenti stanno in una classe, sommando le cinque fasce d’età. Le celle che il
-// MEF non pubblica restano fuori dalla somma: non sono zero.
+// Quanti contribuenti stanno in una classe, sommando le cinque fasce d’età. Una cella che il
+// MEF non pubblica vale zero in questa somma, che serve solo a ordinare le classi fra loro
+// (la più numerosa, quella dove cade la metà): il grafico invece la tiene a null, perché lì
+// una barra a zero direbbe "nessun contribuente" al posto di "dato non pubblicato". Oggi
+// sono 957 contribuenti su 42,8 milioni, ma se il MEF ne oscurasse una classe intera
+// l’ordinamento la darebbe per vuota.
 function bandCounts(snapshot: IncomeSnapshot): readonly number[] {
   return snapshot.bands.map((_, index) => snapshot.groups.reduce((sum, group) => sum + (group.counts[index] ?? 0), 0));
 }
@@ -206,7 +222,9 @@ function bandFigure(band: IncomeSnapshot["bands"][number]): string {
   if (lower !== null && upper !== null) return t`da ${numberFormatter.format(lower)} a ${numberFormatter.format(upper)} €`;
   if (lower !== null) return t`oltre ${numberFormatter.format(lower)} €`;
   if (upper !== null) return t`meno di ${numberFormatter.format(upper)} €`;
-  return escapeLabel(band.label);
+  // tidyLabel e non escapeLabel: questa stringa finisce in textContent, che non decodifica
+  // le entità — con l’escape si leggerebbe "&amp;" sulla scheda.
+  return tidyLabel(band.label);
 }
 
 function incomeCard(): QuestionCard {
@@ -339,7 +357,8 @@ function drawSpark({ node, answer }: FilledCard, startYear: number | null): void
 // sinistra, e non possono più dire due numeri diversi.
 interface Indicators {
   readonly refresh: () => void;
-  readonly slideAt: (index: number) => HTMLElement | null;
+  readonly slides: () => readonly HTMLElement[];
+  readonly current: () => number;
 }
 
 function visibleSlides(track: HTMLElement): readonly HTMLElement[] {
@@ -409,7 +428,7 @@ function bindIndicators(track: HTMLElement, dots: HTMLElement, counter: HTMLElem
   track.addEventListener("scroll", showState, { passive: true });
   window.addEventListener("resize", refresh);
   refresh();
-  return { refresh, slideAt: index => slides[index] ?? null };
+  return { refresh, slides: () => slides, current: () => leadingIndex(track, slides) };
 }
 
 function shareQuestion(href: string): void {
@@ -420,14 +439,16 @@ function shareQuestion(href: string): void {
   else void navigator.clipboard.writeText(url);
 }
 
-// Di quanto scorre la fila a ogni freccia: una scheda, cioè la sua larghezza più il divario
-// dichiarato nel foglio di stile. Si misura sulla scheda vera invece di scriverla qui, così
-// resta giusta a ogni larghezza e se la scheda cambia misura non c'è un numero da inseguire.
-function slideStep(track: HTMLElement): number {
-  const slide = track.querySelector(".question-slide");
-  if (!(slide instanceof HTMLElement)) return track.clientWidth;
-  const gap = Number.parseFloat(getComputedStyle(track).columnGap);
-  return slide.getBoundingClientRect().width + (Number.isFinite(gap) ? gap : 0);
+// Si porta in testa una scheda precisa, al suo scatto, senza chiedere un’animazione.
+// scrollBy con un passo calcolato e behavior "smooth" faceva due cose fragili in una: il
+// punto d’arrivo poteva cadere fra due scatti, e se l’animazione non parte (browser che la
+// disattivano, prefers-reduced-motion, pannelli incorporati) il comando non muove niente e
+// il lettore vede una freccia che non fa nulla. Qui l’arrivo è il bordo della scheda, cioè
+// già uno scatto, e lo scorrimento avviene comunque.
+function scrollToSlide(track: HTMLElement, slides: readonly HTMLElement[], index: number): void {
+  const target = slides[Math.min(Math.max(index, 0), slides.length - 1)];
+  if (!target) return;
+  track.scrollLeft = target.offsetLeft - track.offsetLeft;
 }
 
 // Le frecce si spengono agli estremi: una freccia che non porta da nessuna parte dice che il
@@ -478,18 +499,24 @@ export function renderHomeCarousel(): void {
   track.tabIndex = 0;
   track.setAttribute("role", "group");
   track.setAttribute("aria-label", t`Le domande, una scheda per volta`);
+  const step = (direction: number): void => {
+    scrollToSlide(track, indicators.slides(), indicators.current() + direction);
+    // scrollLeft non emette l’evento di scorrimento in ogni motore: contatore, punti e
+    // frecce si aggiornano qui, altrimenti resterebbero sulla scheda di prima.
+    indicators.refresh();
+    steps();
+  };
   track.addEventListener("keydown", event => {
     const direction = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
     if (direction === 0) return;
     event.preventDefault();
-    track.scrollBy({ left: direction * slideStep(track), behavior: "smooth" });
+    step(direction);
   });
   container.addEventListener("click", event => {
     const target = mustBe(event.target, Element, "bersaglio del click sul carosello");
-    const step = target.closest("[data-question-step]");
-    if (step) {
-      const direction = Number(must(mustBe(step, HTMLElement, "[data-question-step]").dataset["questionStep"], "data-question-step"));
-      track.scrollBy({ left: direction * slideStep(track), behavior: "smooth" });
+    const arrow = target.closest("[data-question-step]");
+    if (arrow) {
+      step(Number(must(mustBe(arrow, HTMLElement, "[data-question-step]").dataset["questionStep"], "data-question-step")));
       return;
     }
     // Anche gli indicatori portano dove dicono di portare: sono grandi come un dito e sopra
@@ -499,8 +526,9 @@ export function renderHomeCarousel(): void {
       const index = Number(must(mustBe(dot, HTMLElement, "[data-dot]").dataset["dot"], "data-dot"));
       // Il punto porta alla sua posizione fra quelle visibili: con un tema attivo le schede
       // nascoste non contano, e cercare la scheda per data-slide porterebbe a una nascosta.
-      const slide = indicators.slideAt(index);
-      if (slide) track.scrollTo({ left: slide.offsetLeft - track.offsetLeft, behavior: "smooth" });
+      scrollToSlide(track, indicators.slides(), index);
+      indicators.refresh();
+      steps();
       return;
     }
     const theme = target.closest("[data-question-theme]");
@@ -546,8 +574,17 @@ export function renderHomeCarousel(): void {
   void Promise.all(pending).then(results => {
     const filled = results.filter((item): item is FilledCard => item !== null);
     const startYear = commonStartYear(filled);
-    filled.forEach(item => {
-      drawSpark(item, startYear);
-    });
+    const draw = (): void => {
+      filled.forEach(item => {
+        drawSpark(item, startYear);
+      });
+    };
+    draw();
+    // ECharts fissa i colori quando riceve le opzioni: senza ridisegnare, dopo il cambio di
+    // tema le cinque tele restavano con la tinta di prima (la linea sul primario del tema
+    // chiaro dentro una scheda diventata scura) mentre il resto della pagina si ripitturava.
+    // Si ridisegna solo il grafico, non la fila: rifare il markup perderebbe la posizione
+    // dello scorrimento e la pastiglia del tema selezionata.
+    onThemeChange(draw);
   });
 }

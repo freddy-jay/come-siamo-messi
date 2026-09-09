@@ -1702,6 +1702,7 @@ export const EN: Readonly<Record<string, string>> = {
   "a fine {0}: il {1}% di quello che l’Italia produce in un anno.": "at the end of {0}: {1}% of what Italy produces in a year.",
   "da {0} a {1} €": "€{0} to €{1}",
   "oltre {0} €": "over €{0}",
+  "{0} €": "€{0}",
   "meno di {0} €": "under €{0}",
   "è la classe del contribuente a metà classifica nell’anno d’imposta {0}: metà dei {1} che dichiarano sta sotto.":
     "is the band of the taxpayer in the middle for tax year {0}: half of the {1} who file are below it.",
