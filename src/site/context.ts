@@ -197,7 +197,6 @@ export function collectElements(root: Document): PageElements {
     taxFacts: query(root, "#tax-facts", HTMLElement),
     taxContrib: query(root, "#tax-contrib", HTMLElement),
     taxBoundary: query(root, "#tax-boundary", HTMLElement),
-    heroIntro: query(root, "#hero-intro", HTMLElement),
     homeAnomaliesLead: query(root, "#home-anomalies-lead", HTMLElement),
     homeAnomaliesControls: query(root, "#home-anomalies-controls", HTMLElement),
     homeAnomaliesStage: query(root, "#home-anomalies-stage", HTMLElement),

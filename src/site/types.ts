@@ -1524,7 +1524,6 @@ export interface PageElements {
   readonly taxFacts: HTMLElement | null;
   readonly taxContrib: HTMLElement | null;
   readonly taxBoundary: HTMLElement | null;
-  readonly heroIntro: HTMLElement | null;
   readonly homeAnomaliesLead: HTMLElement | null;
   readonly homeAnomaliesControls: HTMLElement | null;
   readonly homeAnomaliesStage: HTMLElement | null;

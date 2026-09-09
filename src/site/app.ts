@@ -42,7 +42,6 @@ import {
   renderAccounts,
   renderAnalyses,
   renderDriverPanel,
-  renderHeroIntro,
   renderHistory,
   renderHomeAnomalies,
   renderInflationNote,
@@ -466,7 +465,6 @@ async function initializeHome(context: AppContext): Promise<void> {
       });
   }
   state.analyses = await analysesRequest;
-  renderHeroIntro(context);
   renderHomeAnomalies(context);
 }
 

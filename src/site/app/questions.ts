@@ -243,7 +243,7 @@ async function fillCard(card: QuestionCard, node: HTMLElement): Promise<void> {
 
 // L'indicatore sotto al carosello segue quello che si vede davvero, non quello che il codice
 // crede di aver mostrato: IntersectionObserver sulla fila che scorre.
-function bindIndicators(track: HTMLElement, dots: HTMLElement): void {
+function bindIndicators(track: HTMLElement, dots: HTMLElement, counter: HTMLElement | null): void {
   const slides = [...track.querySelectorAll(".question-slide")].map(node => mustBe(node, HTMLElement, ".question-slide"));
   dots.innerHTML = slides.map((_, index) => `<span class="question-dot${index === 0 ? " active" : ""}" data-dot="${index}"></span>`).join("");
   const observer = new IntersectionObserver(
@@ -261,6 +261,18 @@ function bindIndicators(track: HTMLElement, dots: HTMLElement): void {
   slides.forEach(slide => {
     observer.observe(slide);
   });
+  if (!counter) return;
+  // Il contatore dice a quale scheda si è arrivati, cioè la prima che si vede a sinistra: da
+  // 992px in su se ne vedono tre o quattro insieme, e l'osservatore delle pastiglie
+  // segnalerebbe l'ultima che è entrata, che è l'opposto. Si scrive il testo, non si ricrea
+  // il nodo: questa riga cambia a ogni scorrimento.
+  const showCounter = (): void => {
+    const left = track.getBoundingClientRect().left;
+    const first = slides.findIndex(slide => !slide.hidden && slide.getBoundingClientRect().right > left + 1);
+    counter.textContent = t`Domanda ${Math.max(first, 0) + 1} di ${slides.filter(slide => !slide.hidden).length}`;
+  };
+  track.addEventListener("scroll", showCounter, { passive: true });
+  showCounter();
 }
 
 function shareQuestion(href: string): void {
@@ -277,11 +289,17 @@ export function renderHomeCarousel(): void {
   const container = mustBe(host, HTMLElement, "[data-question-carousel]");
   const cards = questionCards();
   container.innerHTML =
+    `<div class="question-head"><p class="eyebrow"><span></span> <span data-question-counter>${t`Domanda ${1} di ${cards.length}`}</span></p><p class="question-scroll-cue">${t`Scorri`} <span aria-hidden="true">→</span></p></div>` +
     `<div class="question-track" data-question-track>${cards.map((card, index) => cardMarkup(card, index)).join("")}</div>` +
     `<div class="question-dots" data-question-dots aria-hidden="true"></div>` +
     `<div class="question-themes" role="group" aria-label="${t`Filtra le domande per tema`}">${themeChipsMarkup()}</div>`;
   const track = mustBe(container.querySelector("[data-question-track]"), HTMLElement, "[data-question-track]");
-  bindIndicators(track, mustBe(container.querySelector("[data-question-dots]"), HTMLElement, "[data-question-dots]"));
+  const counter = container.querySelector("[data-question-counter]");
+  bindIndicators(
+    track,
+    mustBe(container.querySelector("[data-question-dots]"), HTMLElement, "[data-question-dots]"),
+    counter === null ? null : mustBe(counter, HTMLElement, "[data-question-counter]")
+  );
   container.addEventListener("click", event => {
     const target = mustBe(event.target, Element, "bersaglio del click sul carosello");
     const theme = target.closest("[data-question-theme]");

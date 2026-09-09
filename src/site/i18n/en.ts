@@ -31,12 +31,6 @@ export const EN: Readonly<Record<string, string>> = {
   "euro rivalutati a oggi ({0}), corretti per l’inflazione": "euros revalued to today’s value ({0}), adjusted for inflation",
   "euro come pubblicati dal MEF, senza rivalutazione": "euros as published by the MEF, not revalued",
   "Snapshot non ancora sincronizzato": "Snapshot not yet synced",
-  "Nel {0} il bilancio dello Stato autorizzava {1} di spese a fronte di {2} di entrate previste: {3} da finanziare.":
-    "In {0}, the State budget authorised {1} in spending against {2} in expected revenue: {3} to be financed.",
-  "Nel {0} il bilancio dello Stato prevedeva {1} di entrate e autorizzava {2} di spese.":
-    "In {0} the State budget expected {1} of revenue and authorised {2} of spending.",
-  "Alla fine ne sono usciti davvero {0} e ne sono entrati {1}.": "In the end {0} actually went out and {1} came in.",
-  "Qui vedi da dove arrivano quei soldi e dove finiscono, voce per voce.": "Here you can see where that money comes from and where it goes, item by item.",
   "Torna all’elenco": "Back to the list",
   "Entrate previste": "Expected revenue",
   "Spese autorizzate": "Authorised spending",
@@ -1819,6 +1813,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Altre {0}": "{0} more",
   "I contributi coprono {0}{1}% delle entrate della protezione sociale, che comprende anche sanità, disoccupazione e famiglia: non è la quota delle sole pensioni.":
     "Contributions cover {0}{1}% of social protection receipts, which also include health, unemployment and family benefits: it is not the share for pensions alone.",
+  "Domanda {0} di {1}": "Question {0} of {1}",
+  Scorri: "Scroll",
   "Anno del confronto": "Year of the comparison",
   "Anno del rendiconto": "Year of the account",
   "Anno precedente": "Previous year",

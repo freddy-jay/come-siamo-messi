@@ -27,10 +27,10 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=218">
-    <link rel="stylesheet" href="/styles.css?v=218">
-    <script defer src="/vendor/echarts.min.js?v=218"></script>
-    <script type="module" src="/app.js?v=218"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=220">
+    <link rel="stylesheet" href="/styles.css?v=220">
+    <script defer src="/vendor/echarts.min.js?v=220"></script>
+    <script type="module" src="/app.js?v=220"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -59,13 +59,12 @@
     <main id="contenuto">
       <section class="hero" id="top">
         <div class="hero-copy">
-          <p class="eyebrow"><span></span> Data from the Ministry of Economy and Finance (MEF), explained</p>
-          <h1>Follow the<br><em>public money.</em></h1>
-          <!-- Testo di riserva: appena i dati arrivano, app.js lo sostituisce con le
-               cifre dell’ultimo rendiconto, così l’attacco è un fatto e non una promessa. -->
-          <p class="hero-intro" id="hero-intro">The State takes in and spends hundreds of billions every year. Here you can see where that money comes from and where it goes, item by item, using official figures from the MEF (Italy’s Ministry of Economy and Finance).</p>
-          <!-- Il carosello delle domande: una scheda per pagina, con la risposta in cifre.
-               Lo disegna app.js (src/site/app/questions.ts) appena la home si carica. -->
+          <!-- The heading stays in the document but not on screen: the first thing you read is
+               the first card's question with its figure. Removing it outright would leave the
+               home page without a heading for search engines and screen readers. -->
+          <h1 class="visually-hidden">How are we doing? Italy&rsquo;s public accounts, one question at a time</h1>
+          <!-- The question carousel: one card per page, each with its answer in figures.
+               app.js draws it (src/site/app/questions.ts) as soon as the home page loads. -->
           <div class="question-carousel" data-question-carousel></div>
         </div>
       </section>

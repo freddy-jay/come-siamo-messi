@@ -2,7 +2,7 @@
 // dettaglio di una voce, "Un dato, tanti anni", i motori del cambiamento e le anomalie.
 
 import { netGroupItems } from "./analyses.ts";
-import { missionValue, revenueCollectionTotals, spendingExecutionTotals, spendingMacroLabel } from "./budget.ts";
+import { missionValue, spendingMacroLabel } from "./budget.ts";
 import { type AppContext, playground } from "../context.ts";
 import { assertNever, must, mustBe } from "../errors.ts";
 import type {
@@ -263,29 +263,6 @@ function expandedSankeyItems(ctx: AppContext, items: readonly SankeyItem[], sele
       };
     });
   });
-}
-
-// La frase sotto il titolo: prima le cifre autorizzate (subito disponibili), poi, appena
-// arrivano i capitoli del rendiconto (analyses.json), anche i soldi mossi davvero.
-export function renderHeroIntro(ctx: AppContext): void {
-  const { elements, state } = ctx;
-  const heroIntro = elements.heroIntro;
-  if (!heroIntro) return;
-  const latest = must(must(state.accounts, "state-account.json").series.at(-1), "ultimo anno del rendiconto");
-  const missing = Math.max(0, -latest.actual.netBalance);
-  const authorised =
-    missing > 0
-      ? t`Nel ${latest.year} il bilancio dello Stato autorizzava ${formatBillions(latest.actual.finalSpending)} di spese a fronte di ${formatBillions(latest.actual.finalRevenue)} di entrate previste: ${formatBillions(missing)} da finanziare.`
-      : t`Nel ${latest.year} il bilancio dello Stato prevedeva ${formatBillions(latest.actual.finalRevenue)} di entrate e autorizzava ${formatBillions(latest.actual.finalSpending)} di spese.`;
-  const execution = state.analyses?.budgetExecution.find(row => row.year === latest.year);
-  const collection = state.analyses?.revenueCollection.find(row => row.year === latest.year);
-  let moved = "";
-  if (execution && collection) {
-    const spent = spendingExecutionTotals(execution);
-    const collected = revenueCollectionTotals(collection);
-    moved = ` ${t`Alla fine ne sono usciti davvero ${formatBillions(spent.paidCompetence + spent.paidResiduals)} e ne sono entrati ${formatBillions(collected.collected)}.`}`;
-  }
-  heroIntro.textContent = `${authorised}${moved} ${t`Qui vedi da dove arrivano quei soldi e dove finiscono, voce per voce.`}`;
 }
 
 // Un gruppo del libro mastro: il titolo, il totale, le righe e la riga di chiusura (la parte
@@ -1563,7 +1540,6 @@ export function renderAccounts(ctx: AppContext): void {
   // JSON dell'API CKAN, non una pagina: la riga piccola lo dice.
   must(elements.accountSourceLinks, "#account-source-links").innerHTML =
     `<details class="account-sources"><summary>${t`Le fonti di questa scheda`}</summary><ul>${accounts.source.datasets.map(source => `<li><a href="${escapeHtml(source.apiUrl)}" target="_blank" rel="noreferrer">${sourceLabels[source.role] ?? t`Fonte`} ↗</a><small>${t`scheda del dataset in formato JSON`} · ${escapeHtml(source.code)}</small></li>`).join("")}</ul></details>`;
-  renderHeroIntro(ctx);
   renderInflationNote(ctx);
   renderSankey(ctx);
   renderHistory(ctx);

@@ -763,7 +763,12 @@ a:active { color: var(--primary-active); }
    scorre in orizzontale con lo scatto (scroll-snap) e le schede sono larghe 326px, così la
    seconda si intravede e si capisce che ce n'è un'altra; da 992px diventa una griglia a tre
    colonne e non scorre più niente. */
-.question-carousel { margin-top: 24px; }
+.question-carousel { margin-top: 0; }
+/* La riga sopra al carosello: a che punto si è e che si scorre. Sostituisce occhiello,
+   titolo e frase d'attacco: la prima cosa che si legge è la domanda della prima scheda. */
+.question-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
+.question-head .eyebrow { margin: 0; white-space: nowrap; }
+.question-scroll-cue { margin: 0; color: var(--muted); font-size: 14px; }
 .question-track { display: grid; grid-auto-flow: column; grid-auto-columns: min(326px, 84vw); gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 4px; }
 .question-track::-webkit-scrollbar { display: none; }
 .question-slide { scroll-snap-align: start; display: flex; flex-direction: column; gap: 8px; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
@@ -788,10 +793,7 @@ a:active { color: var(--primary-active); }
 .question-themes::-webkit-scrollbar { display: none; }
 .question-theme { flex: none; min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--card); color: var(--ink-secondary); font-size: 14px; font-weight: 700; cursor: pointer; }
 .question-theme.active { border-color: var(--primary); background: var(--primary); color: var(--on-primary); }
-@media (min-width: 992px) {
-  .question-track { grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); grid-auto-columns: auto; overflow: visible; }
-  .question-dots { display: none; }
-}
+
 @media (prefers-reduced-motion: reduce) {
   .question-track { scroll-behavior: auto; }
   .question-dot { transition: none; }
