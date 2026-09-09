@@ -23,7 +23,7 @@ import { t } from "./i18n.ts";
 import { inflationFactor, inflationTrimNote, realFactor, trimToInflationCoverage } from "./inflation.ts";
 import { pensionValueModeNote } from "./pensions.ts";
 import { renderPageAnswer } from "./controls.ts";
-import { type PlaygroundScene, controlSelect, metric, mountPlayground, mountUnitSwitch, unavailableScene } from "./playground.ts";
+import { type PlaygroundScene, sceneDefaults, controlSelect, metric, mountPlayground, mountUnitSwitch, unavailableScene } from "./playground.ts";
 import { shareOf, unitView } from "./state.ts";
 
 // Le voci di ogni scomposizione, come chiavi delle righe dello snapshot: servono sia a
@@ -206,7 +206,7 @@ const DEBT_COMPOSITION_TABS = [
 ] as const;
 
 function debtSelection(ctx: AppContext, id: DebtSceneId, defaults: SceneSelection): SceneSelection {
-  const selection: SceneSelection = { ...defaults, ...(ctx.state.debtSelections[id] ?? {}) };
+  const selection: SceneSelection = { ...sceneDefaults(defaults), ...(ctx.state.debtSelections[id] ?? {}) };
   ctx.state.debtSelections[id] = selection;
   return selection;
 }

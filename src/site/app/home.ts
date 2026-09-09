@@ -17,7 +17,7 @@ import type {
   StateAccountRow
 } from "../types.ts";
 import { renderEchartsSparkline, renderEchartsTimeLine, type MiniBar, type TimeLinePoint } from "./charts.ts";
-import { mountYearScrubber } from "./controls.ts";
+import { mountYearScrubber, trackEvent } from "./controls.ts";
 import { echartsLibrary } from "../echarts.ts";
 import type { EChartsGraphicText, EChartsInstance, EChartsItemStyle, EChartsLabel } from "../echarts.ts";
 import {
@@ -403,6 +403,7 @@ function renderAccountLedger(
       closeAccountDetail(ctx);
       return;
     }
+    trackEvent("voce_aperta");
     openAccountDetail(ctx, item.id, item.childCode ?? null, item.leafCode ?? null);
     // Il fuoco resta sulla riga premuta: il pannello si apre sotto di lei.
     const reopened = ledger.querySelector(`[data-account-id="${item.id}"]`);

@@ -1408,6 +1408,13 @@ i.mix-financial { background: var(--stack-3); }
 /* L'anno e il valore scelti, scritti sopra la tela: sul telefono il tooltip sparisce appena
    si alza il dito e chi usa lo screen reader non lo vede mai. Accanto, da 992px in su, il
    chip che arma il confronto fra due anni (sotto resta il trascinamento). */
+/* "Condividi" nel piede di ogni scheda: manda l'indirizzo com'è, con l'anno, il modo e la
+   voce scelti. Sta a destra della fonte, che resta la cosa che si legge per prima. */
+.playground-foot { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; }
+.share-view { min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: var(--primary); font-size: 14px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.share-view:hover { text-decoration: underline; text-underline-offset: 3px; }
+.share-view:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+
 /* Il blocco risposta di una pagina: la cifra che risponde alla domanda del titolo, prima di
    qualunque comando. Stessa forma di .europe-answer, che l'aveva già. */
 .page-answer { margin: 16px 0 24px; padding: 16px; border-left: 4px solid var(--primary); background: var(--surface-soft); border-radius: 0 var(--radius) var(--radius) 0; }

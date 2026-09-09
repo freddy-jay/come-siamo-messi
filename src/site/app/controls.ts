@@ -245,3 +245,56 @@ export function renderPageAnswer(container: HTMLElement | null, answer: PageAnsw
     (note ? `<p class="page-answer-note">${escapeLabel(note)}</p>` : "");
   container.hidden = false;
 }
+
+// ---------------------------------------------------------------------------
+// Condividi, e gli eventi che dicono se serve
+// ---------------------------------------------------------------------------
+
+// La coda di Vercel Web Analytics, dichiarata in ogni pagina prima di questo script. È
+// facoltativa: con l'analytics bloccato dal browser la funzione non c'è e non si traccia
+// niente, che è esattamente quello che deve succedere.
+declare global {
+  interface Window {
+    readonly va?: ((event: "event", payload: { readonly name: string }) => void) | undefined;
+  }
+}
+
+// I quattro gesti che dicono se il ridisegno ha funzionato: cambiare anno, aprire una voce,
+// scrivere il proprio reddito, condividere. Nessun dato personale: solo il nome del gesto.
+export type TrackedEvent = "anno_cambiato" | "voce_aperta" | "reddito_inserito" | "condiviso";
+
+export function trackEvent(name: TrackedEvent): void {
+  window.va?.("event", { name });
+}
+
+// Il pulsante "Condividi" in fondo a una scheda: manda l'indirizzo com'è, cioè con l'anno, il
+// modo e la voce che il lettore ha scelto. navigator.share dove c'è (telefono), copia negli
+// appunti altrove: in nessuno dei due casi si apre una finestra che nessuno ha chiesto.
+export function shareCurrentView(button: HTMLElement): void {
+  const url = window.location.href;
+  trackEvent("condiviso");
+  if (typeof navigator.share === "function") {
+    void navigator.share({ url });
+    return;
+  }
+  void navigator.clipboard.writeText(url).then(() => {
+    const previous = button.textContent;
+    button.textContent = t`Indirizzo copiato`;
+    window.setTimeout(() => {
+      button.textContent = previous;
+    }, 2000);
+  });
+}
+
+export function shareButtonMarkup(): string {
+  return `<button type="button" class="share-view" data-share-view>${t`Condividi`}</button>`;
+}
+
+// Un ascoltatore solo per tutta la pagina: le schede si ridisegnano di continuo e riscrivono
+// il proprio markup, quindi legare il pulsante a ogni render lo legherebbe più volte.
+export function bindShareButtons(): void {
+  document.addEventListener("click", event => {
+    const button = mustBe(event.target, Element, "bersaglio del click su Condividi").closest("[data-share-view]");
+    if (button) shareCurrentView(mustBe(button, HTMLElement, "[data-share-view]"));
+  });
+}

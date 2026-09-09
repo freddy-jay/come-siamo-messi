@@ -33,7 +33,7 @@ import {
 import { LANG, t } from "./i18n.ts";
 import { inflationFactor, realFactor } from "./inflation.ts";
 import { renderPageAnswer } from "./controls.ts";
-import { type PlaygroundScene, controlSelect, metric, mountPlayground, unavailableScene } from "./playground.ts";
+import { type PlaygroundScene, sceneDefaults, controlSelect, metric, mountPlayground, unavailableScene } from "./playground.ts";
 import { shareOf } from "./state.ts";
 
 export const wealthScenes = [
@@ -89,7 +89,7 @@ function wealthData(ctx: AppContext): WealthSnapshot {
 }
 
 function wealthSelection(ctx: AppContext, id: WealthSceneId, defaults: SceneSelection): SceneSelection {
-  const selection: SceneSelection = { ...defaults, ...(ctx.state.wealthSelections[id] ?? {}) };
+  const selection: SceneSelection = { ...sceneDefaults(defaults), ...(ctx.state.wealthSelections[id] ?? {}) };
   ctx.state.wealthSelections[id] = selection;
   return selection;
 }

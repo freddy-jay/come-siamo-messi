@@ -23,7 +23,7 @@ import {
 import { t } from "./i18n.ts";
 import { inflationCoverageStartYear, inflationFactor, inflationTrimNote, realFactor, trimToInflationCoverage } from "./inflation.ts";
 import { renderPageAnswer } from "./controls.ts";
-import { type PlaygroundScene, controlSelect, metric, mountPlayground, mountUnitSwitch, unavailableScene } from "./playground.ts";
+import { type PlaygroundScene, sceneDefaults, controlSelect, metric, mountPlayground, mountUnitSwitch, unavailableScene } from "./playground.ts";
 import { shareOf, unitView } from "./state.ts";
 
 // Lo snapshot di pensions.json omette la colonna dell'anno quando Eurostat non pubblica
@@ -200,7 +200,7 @@ export const pensionScenes = [
 ] as const satisfies readonly PlaygroundScene<PensionSceneId>[];
 
 function pensionSelection(ctx: AppContext, id: PensionSceneId, defaults: SceneSelection): SceneSelection {
-  const selection: SceneSelection = { ...defaults, ...(ctx.state.pensionSelections[id] ?? {}) };
+  const selection: SceneSelection = { ...sceneDefaults(defaults), ...(ctx.state.pensionSelections[id] ?? {}) };
   ctx.state.pensionSelections[id] = selection;
   return selection;
 }

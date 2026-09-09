@@ -18,7 +18,7 @@ import type {
 import { echartsLibrary, scrollChartToLatest } from "./charts.ts";
 import { escapeHtml, escapeLabel } from "./format.ts";
 import { t } from "./i18n.ts";
-import { mountModeTabs, mountYearScrubber } from "./controls.ts";
+import { mountModeTabs, mountYearScrubber, shareButtonMarkup, trackEvent } from "./controls.ts";
 import { SHARE_BASES, unitMode } from "./state.ts";
 
 // Ogni renderer di scena deve restituire una view completa: render() legge view.title,
@@ -239,6 +239,10 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
         selection["year"] = String(year);
         onControlChange?.(sceneId, "year", selection);
         selections[sceneId] = selection;
+        const url = new URL(window.location.href);
+        url.searchParams.set("anno", String(year));
+        window.history.replaceState(null, "", url);
+        trackEvent("anno_cambiato");
         render();
       }
     });
@@ -277,7 +281,9 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
     answer.replaceChildren();
     if (readout.firstElementChild) answer.append(readout.firstElementChild);
     must(els.boundary, "confini del pannello").textContent = view.boundary;
-    must(els.source, "fonte del pannello").innerHTML = view.source;
+    // La fonte a sinistra, "Condividi" a destra: l'indirizzo che manda porta l'anno, il modo e
+    // la voce scelti, perché ognuno di loro finisce in history.replaceState.
+    must(els.source, "fonte del pannello").innerHTML = `${view.source} ${shareButtonMarkup()}`;
   }
 
   function bind(): void {
@@ -422,8 +428,20 @@ export function controlSelect(key: string, label: string, options: readonly Cont
     .join("")}</select></label>`;
 }
 
+// L'anno chiesto dall'indirizzo (?anno=), quando c'è: vale una volta sola, al primo render di
+// ogni scena, perché dopo comanda la scelta del lettore.
+const urlYear = (): string | null => {
+  const value = new URLSearchParams(window.location.search).get("anno");
+  return value !== null && /^\d{4}$/.test(value) ? value : null;
+};
+
+export function sceneDefaults(defaults: SceneSelection): SceneSelection {
+  const year = urlYear();
+  return year === null ? defaults : { ...defaults, year };
+}
+
 export function explorerSelection(ctx: AppContext, id: ExplorerSelectionId, defaults: SceneSelection): SceneSelection {
-  const selection: SceneSelection = { ...defaults, ...(ctx.state.explorerSelections[id] ?? {}) };
+  const selection: SceneSelection = { ...sceneDefaults(defaults), ...(ctx.state.explorerSelections[id] ?? {}) };
   ctx.state.explorerSelections[id] = selection;
   return selection;
 }

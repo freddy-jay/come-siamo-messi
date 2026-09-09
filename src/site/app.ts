@@ -51,6 +51,7 @@ import {
 import { LANG, LOCALE_TAG, t } from "./app/i18n.ts";
 import { rebuildDisplaySeries } from "./app/inflation.ts";
 import { bindNavSearch, renderBottomBar, renderHomeQuestions, renderRelatedQuestions, renderSiteFooter, renderSiteHeader } from "./app/nav.ts";
+import { bindShareButtons, trackEvent } from "./app/controls.ts";
 import { renderHomeCarousel } from "./app/questions.ts";
 import { medianBandIncome } from "./income-model.ts";
 import { createPensionsPlayground, pensionScenes, renderPensionMissionCard, renderPensionsExplorer } from "./app/pensions.ts";
@@ -85,6 +86,7 @@ applyStoredTheme();
 renderSiteHeader();
 renderHomeQuestions();
 bindNavSearch();
+bindShareButtons();
 renderBottomBar();
 // Il carosello vive nell'intestazione della home e non dipende dallo stato: si disegna qui,
 // con la domanda e la fonte di ogni scheda, e le cifre gli arrivano dai suoi snapshot.
@@ -328,9 +330,16 @@ function bindEvents(context: AppContext): void {
     const taxIncome = must(elements.taxIncome, "#tax-income");
     const taxAmount = must(elements.taxAmount, "#tax-amount");
     const taxReceipt = must(elements.taxReceipt, "#tax-receipt");
+    // Il reddito conta una volta sola per visita: l'evento dice quante persone hanno scritto
+    // la propria cifra, non quanti tasti hanno premuto.
+    let incomeTracked = false;
     taxIncome.addEventListener("input", () => {
       // Cambiare il reddito riattiva la stima automatica dell'IRPEF.
       taxAmount.dataset["manual"] = "0";
+      if (!incomeTracked) {
+        incomeTracked = true;
+        trackEvent("reddito_inserito");
+      }
       renderTaxReceipt(context);
     });
     taxAmount.addEventListener("input", () => {
@@ -338,6 +347,7 @@ function bindEvents(context: AppContext): void {
       renderTaxReceipt(context);
     });
     taxReceipt.addEventListener("click", event => {
+      if (mustBe(event.target, Element, "bersaglio del click sullo scontrino").closest("[data-mission]")) trackEvent("voce_aperta");
       const line = mustBe(event.target, Element, "bersaglio del click sullo scontrino").closest("[data-mission]");
       if (!line) return;
       const code = must(mustBe(line, HTMLElement, "[data-mission]").dataset["mission"], "data-mission");
