@@ -16,7 +16,7 @@ import type {
   SceneView,
   StateAccountRow
 } from "../types.ts";
-import { renderEchartsTimeLine, type TimeLinePoint } from "./charts.ts";
+import { renderEchartsSparkline, renderEchartsTimeLine, type TimeLinePoint } from "./charts.ts";
 import { mountYearScrubber } from "./controls.ts";
 import { echartsLibrary } from "../echarts.ts";
 import type { EChartsGraphicText, EChartsInstance, EChartsItemStyle, EChartsLabel } from "../echarts.ts";
@@ -45,6 +45,9 @@ import { type SankeyRamp, siteTheme } from "../theme.ts";
 // Sotto questa soglia il sankey passa a una geometria compatta che sta tutta nello schermo,
 // invece di allargarsi oltre il bordo e costringere allo scroll orizzontale.
 const compactSankeyQuery = window.matchMedia("(max-width: 760px)");
+// Sotto questa larghezza il diagramma di flusso sta dietro "Vedi come diagramma": la lista è
+// la lettura principale e il diagramma la seconda. Sopra, i due stanno affiancati.
+const ledgerOnlyQuery = window.matchMedia("(max-width: 991px)");
 
 // ---------------------------------------------------------------------------
 // Le forme di questa pagina
@@ -303,19 +306,19 @@ function renderAccountLedger(
   destinationItems: readonly SankeyItem[],
   total: number
 ): void {
-  const { elements, state } = ctx;
+  const { state } = ctx;
   const ledgerNode = document.querySelector("[data-account-ledger]");
   if (!ledgerNode) return;
   const ledger = mustBe(ledgerNode, HTMLElement, "[data-account-ledger]");
   const toggle = mustBe(document.querySelector("[data-flow-toggle]"), HTMLElement, "[data-flow-toggle]");
   must(ledger.closest(".sankey-shell"), ".sankey-shell").classList.toggle("show-full-flow", state.accountFlowOpen);
-  toggle.textContent = state.accountFlowOpen ? t`Torna all’elenco` : t`Apri il flusso completo`;
+  toggle.textContent = state.accountFlowOpen ? t`Torna all’elenco` : t`Vedi come diagramma`;
   toggle.setAttribute("aria-expanded", String(state.accountFlowOpen));
   toggle.onclick = () => {
     state.accountFlowOpen = !state.accountFlowOpen;
     renderSankey(ctx);
   };
-  if (!compactSankeyQuery.matches || state.accountFlowOpen) return;
+  if (ledgerOnlyQuery.matches && state.accountFlowOpen) return;
   const values = selected.actual;
   const gap = Math.max(0, -values.netBalance);
   // "Da finanziare" chiude la colonna delle entrate: senza quella riga le due colonne
@@ -344,7 +347,20 @@ function renderAccountLedger(
     const shareText = share === null ? "" : ` · ${decimalFormatter.format(share)}%`;
     // Una sola tinta per tutte le barre (il verde del sito), rossa solo per la parte
     // non coperta: le tinte chiare del sankey non arrivavano a 3:1 su un segno alto 6 px.
-    return `<button type="button" data-ledger-row="${index}" data-account-id="${escapeHtml(item.id)}" aria-controls="sankey-detail"><span>${escapeHtml(item.fullLabel ?? item.label)} <b>${escapeHtml(formatBillions(item.value))}${escapeHtml(shareText)}</b></span><span class="account-ledger-bar${tail ? (item.id === "surplus" ? " surplus" : " uncovered") : ""}" aria-hidden="true"><i style="width:${share ?? 0}%"></i></span><span class="account-ledger-action">${tail ? t`Come si calcola` : t`Apri il dettaglio`} <i aria-hidden="true">→</i></span></button>`;
+    const open =
+      state.accountDetail === item.id &&
+      (state.accountChild?.code ?? null) === (item.childCode ?? null) &&
+      (state.accountLeaf ?? null) === (item.leafCode ?? null);
+    const panelId = `ledger-panel-${index}`;
+    // La riga si apre sotto di sé, non in fondo alla lista: il lettore che tocca "Interventi"
+    // vede le sottovoci di "Interventi" senza perdere di vista la riga che ha premuto.
+    return (
+      `<button type="button" data-ledger-row="${index}" data-account-id="${escapeHtml(item.id)}" aria-expanded="${open}" aria-controls="${panelId}">` +
+      `<span>${escapeHtml(item.fullLabel ?? item.label)} <b>${escapeHtml(formatBillions(item.value))}${escapeHtml(shareText)}</b></span>` +
+      `<span class="account-ledger-bar${tail ? (item.id === "surplus" ? " surplus" : " uncovered") : ""}" aria-hidden="true"><i style="width:${share ?? 0}%"></i></span>` +
+      `<span class="account-ledger-action">${tail ? t`Come si calcola` : t`Che cosa c’è dentro`} <i aria-hidden="true">▾</i></span></button>` +
+      `<div class="account-ledger-panel" id="${panelId}"${open ? "" : " hidden"}>${open ? ledgerPanelMarkup(ctx, item, selected) : ""}</div>`
+    );
   };
   // Su telefono la frase dell'attacco è nascosta e il sankey non c'è: senza questa riga
   // il lettore arriva su "Entrate previste 754,6 mld €" senza sapere che cosa sta guardando.
@@ -365,14 +381,73 @@ function renderAccountLedger(
       })
       .join("") +
     `<div class="account-ledger-balance"><p>${escapeHtml(gap ? t`“Da finanziare” è la differenza tra spese autorizzate ed entrate previste: non è un’entrata e non è automaticamente nuovo debito.` : t`Le entrate previste superano le spese autorizzate: la differenza è l’avanzo.`)}</p></div>`;
+  // Lo sparkline della riga aperta: ECharts vive dentro un nodo che questa funzione riscrive
+  // a ogni render, quindi l'istanza vecchia va chiusa prima, come fa mountPlayground.
+  const spark = ledger.querySelector("[data-ledger-spark]");
+  if (spark instanceof HTMLElement) {
+    const sparkId = spark.dataset["ledgerSpark"] ?? null;
+    if (isAccountDetailId(sparkId)) {
+      const config = accountDetailConfig(sparkId);
+      renderEchartsSparkline(spark, sparklinePoints(ctx, config), t`Andamento degli ultimi anni di ${config.label}`);
+    }
+  }
   ledger.onclick = event => {
     const row = mustBe(event.target, Element, "bersaglio del click sul libro mastro").closest("[data-ledger-row]");
     if (!row) return;
     const item = must(items[Number(mustBe(row, HTMLElement, "[data-ledger-row]").dataset["ledgerRow"])], "riga del libro mastro");
+    // Un secondo tocco sulla riga già aperta la chiude: senza, l'unica uscita sarebbe aprirne
+    // un'altra, e una lista dove niente si richiude non si legge più.
+    if (state.accountDetail === item.id && !state.accountChild) {
+      closeAccountDetail(ctx);
+      return;
+    }
     openAccountDetail(ctx, item.id, item.childCode ?? null, item.leafCode ?? null);
-    must(elements.sankeyDetail, "#sankey-detail").scrollIntoView({ block: "start", behavior: "instant" });
-    must(elements.detailClose, "#detail-close").focus({ preventScroll: true });
+    // Il fuoco resta sulla riga premuta: il pannello si apre sotto di lei.
+    const reopened = ledger.querySelector(`[data-account-id="${item.id}"]`);
+    if (reopened instanceof HTMLElement) reopened.focus({ preventScroll: true });
   };
+}
+
+// Gli ultimi sette anni di una voce del conto: sette barre si leggono a 390px, ventitré no.
+// Chi vuole tutta la serie ha il grafico grande di "Un dato, tanti anni" più sotto.
+const LEDGER_SPARK_YEARS = 7;
+
+function sparklinePoints(ctx: AppContext, config: DetailConfig): readonly TimeLinePoint[] {
+  return ctx.state.displaySeries.slice(-LEDGER_SPARK_YEARS).map(row => ({ year: row.year, value: accountSeriesValue(config, row) }));
+}
+
+// Il pannello che si apre sotto una riga: le sottovoci più grandi, lo sparkline degli ultimi
+// anni e la variazione scritta. È un riassunto, non il pannello completo: quello resta
+// #sankey-detail, che su desktop sta accanto al diagramma.
+function ledgerPanelMarkup(ctx: AppContext, item: SankeyItem, selected: StateAccountRow): string {
+  const config = resolvedAccountDetail(ctx, item.id);
+  const rows =
+    "getBreakdown" in config
+      ? config.getBreakdown(selected)
+      : (detailItems(selected, item.id) ?? []).length
+        ? netGroupItems(must(detailItems(selected, item.id), "sottovoci della corsia"))
+        : [];
+  const children = [...rows].sort((a, b) => b.value - a.value);
+  const shown = children.slice(0, 3);
+  const rest = children.slice(3).reduce((sum, entry) => sum + entry.value, 0);
+  const lines = [
+    ...shown.map(entry => `<li><span>${escapeLabel(entry.label)}</span><b>${escapeHtml(formatBillions(entry.value))}</b></li>`),
+    rest > 0 ? `<li class="rest"><span>${t`Altre voci`}</span><b>${escapeHtml(formatBillions(rest))}</b></li>` : ""
+  ].join("");
+  const points = sparklinePoints(ctx, config);
+  const first = points.find(point => isFiniteNumber(point.value));
+  const last = [...points].reverse().find(point => isFiniteNumber(point.value));
+  // La percentuale si scrive solo fra due valori dello stesso segno: su un saldo che passa
+  // da avanzo a disavanzo non vorrebbe dire niente (stessa regola di compareSummary).
+  const change =
+    first && last && first !== last && isFiniteNumber(first.value) && isFiniteNumber(last.value) && first.value > 0 && last.value > 0
+      ? t`${formatPercent(changePercent(last.value, first.value))} in ${countLabel(last.year - first.year, t`anno`, t`anni`)}`
+      : "";
+  return (
+    (lines ? `<ul class="account-ledger-children">${lines}</ul>` : "") +
+    `<div class="account-ledger-spark" data-ledger-spark="${escapeHtml(item.id)}" role="img"></div>` +
+    `<p class="account-ledger-spark-note"><span>${first?.year ?? ""}</span><b>${escapeHtml(change)}</b><span>${last?.year ?? ""}</span></p>`
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -461,29 +536,24 @@ export function renderSankey(ctx: AppContext): void {
   const financingGap = Math.max(0, -values.netBalance);
   const surplus = Math.max(0, values.netBalance);
   const total = Math.max(values.finalRevenue, values.finalSpending);
-  const sourceItems = expandedSankeyItems(
-    ctx,
-    [
-      { id: "taxRevenue", label: t`Entrate tributarie`, value: values.taxRevenue, color: siteTheme().sankey.node.taxRevenue },
-      { id: "otherRevenue", label: t`Altre entrate`, value: values.nonTaxRevenue + values.assetSaleRevenue, color: siteTheme().sankey.node.otherRevenue },
-      ...(financingGap ? [{ id: "financingGap" as const, label: t`Da finanziare`, value: financingGap, color: siteTheme().sankeyGap }] : [])
-    ],
-    selected,
-    "source"
-  );
-  const destinationItems = expandedSankeyItems(
-    ctx,
-    [
-      { id: "currentSpending", label: t`Spesa corrente`, value: values.currentSpending, color: siteTheme().sankey.node.currentSpending },
-      { id: "capitalSpending", label: t`Spesa in conto capitale`, value: values.capitalSpending, color: siteTheme().sankey.node.capitalSpending },
-      ...(surplus ? [{ id: "surplus" as const, label: t`Avanzo`, value: surplus, color: siteTheme().sankey.node.surplus }] : [])
-    ],
-    selected,
-    "destination"
-  );
+  // Le corsie di partenza. Il diagramma le espande nei figli della corsia aperta; il libro
+  // mastro no: lì la riga resta al suo posto e i figli compaiono nel pannello sotto di lei,
+  // altrimenti la riga che il lettore ha premuto sparisce sotto il suo stesso dito.
+  const sourceLanes: readonly SankeyItem[] = [
+    { id: "taxRevenue", label: t`Entrate tributarie`, value: values.taxRevenue, color: siteTheme().sankey.node.taxRevenue },
+    { id: "otherRevenue", label: t`Altre entrate`, value: values.nonTaxRevenue + values.assetSaleRevenue, color: siteTheme().sankey.node.otherRevenue },
+    ...(financingGap ? [{ id: "financingGap" as const, label: t`Da finanziare`, value: financingGap, color: siteTheme().sankeyGap }] : [])
+  ];
+  const destinationLanes: readonly SankeyItem[] = [
+    { id: "currentSpending", label: t`Spesa corrente`, value: values.currentSpending, color: siteTheme().sankey.node.currentSpending },
+    { id: "capitalSpending", label: t`Spesa in conto capitale`, value: values.capitalSpending, color: siteTheme().sankey.node.capitalSpending },
+    ...(surplus ? [{ id: "surplus" as const, label: t`Avanzo`, value: surplus, color: siteTheme().sankey.node.surplus }] : [])
+  ];
+  const sourceItems = expandedSankeyItems(ctx, sourceLanes, selected, "source");
+  const destinationItems = expandedSankeyItems(ctx, destinationLanes, selected, "destination");
   const maximumItems = Math.max(sourceItems.length, destinationItems.length);
   const compact = compactSankeyQuery.matches;
-  renderAccountLedger(ctx, selected, previous, sourceItems, destinationItems, total);
+  renderAccountLedger(ctx, selected, previous, sourceLanes, destinationLanes, total);
   const container = elements.accountSankey;
   const library = echartsLibrary();
   if (!library || !container) return;
@@ -1459,6 +1529,11 @@ export function renderAccounts(ctx: AppContext): void {
       state.accountChild = { parentId: requestedDetail, code: requestedChild };
       state.accountLeaf = requestedLeaf;
     }
+  } else {
+    // Una riga aperta di partenza: la più grande delle due colonne (la spesa corrente, che
+    // da sola vale otto decimi delle spese autorizzate). Il lettore che non tocca niente
+    // vede comunque che cosa c'è dentro una voce, invece di una lista tutta chiusa.
+    state.accountDetail = "currentSpending";
   }
   renderAccountYears(ctx);
   const historyMeasure = must(elements.historyMeasure, "#history-measure");

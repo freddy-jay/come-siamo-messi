@@ -593,6 +593,37 @@ export function renderEchartsTimeLine(
   }
 }
 
+// Lo sparkline che sta dentro una riga del libro mastro: sette barre, l'ultima piena, niente
+// assi e niente tooltip. Non è una serie storica in miniatura ma un contorno alla cifra della
+// riga: chi vuole gli anni ha il grafico grande più sotto. Gli anni estremi e la variazione
+// li scrive la riga in HTML, non la tela, perché a 36px di altezza un'etichetta non entra.
+export function renderEchartsSparkline(container: HTMLElement | null, points: readonly TimeLinePoint[], ariaTitle: string): void {
+  const library = echartsLibrary();
+  if (!library || !container || !points.length) return;
+  const chart = chartFor(library, container);
+  container.setAttribute("aria-label", ariaTitle);
+  const last = points.length - 1;
+  chart.setOption({
+    animation: false,
+    grid: { left: 0, right: 0, top: 2, bottom: 2 },
+    xAxis: { type: "category", data: points.map(item => String(item.year)), show: false },
+    yAxis: { type: "value", min: 0, show: true, axisLabel: { show: false }, splitLine: { show: false } },
+    series: [
+      {
+        type: "bar",
+        barCategoryGap: "22%",
+        data: points.map((item, index) => ({
+          value: isFiniteValue(item.value) ? item.value : null,
+          itemStyle: { color: index === last ? siteTheme().primary : siteTheme().primaryFill }
+        }))
+      }
+    ]
+  });
+  new ResizeObserver(() => {
+    chart.resize();
+  }).observe(container);
+}
+
 // Stage dei playground basato su ECharts: il markup resta stabile tra i render della stessa
 // scena, così il factory riusa il contenitore e l'istanza si aggiorna con setOption.
 export function echartsStage(ariaLabel: string): string {

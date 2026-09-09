@@ -2,7 +2,6 @@
 // Tabella di sola lettura testo italiano → testo inglese: le chiavi sono i testi t`…`.
 export const EN: Readonly<Record<string, string>> = {
   "Puoi anche toccare una fascia del grafico per evidenziare quel governo.": "You can also tap a band in the chart to highlight that government.",
-  "Apri il dettaglio": "Open the detail",
   "Come si calcola": "How it is calculated",
   "I conti": "The accounts",
   "Previsto e speso": "Planned vs spent",
@@ -39,7 +38,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Alla fine ne sono usciti davvero {0} e ne sono entrati {1}.": "In the end {0} actually went out and {1} came in.",
   "Qui vedi da dove arrivano quei soldi e dove finiscono, voce per voce.": "Here you can see where that money comes from and where it goes, item by item.",
   "Torna all’elenco": "Back to the list",
-  "Apri il flusso completo": "Open the full flow",
   "Entrate previste": "Expected revenue",
   "Spese autorizzate": "Authorised spending",
   "{0} rispetto al {1}": "{0} vs {1}",
@@ -1692,15 +1690,19 @@ export const EN: Readonly<Record<string, string>> = {
 
   // I comandi condivisi sopra a ogni grafico (src/site/app/controls.ts): chip degli anni,
   // tab di modo, chip del confronto, selezione scritta sopra la tela.
+  "Andamento degli ultimi anni di {0}": "Recent years of {0}",
   "Anno del confronto": "Year of the comparison",
   "Anno del rendiconto": "Year of the account",
   "Anno precedente": "Previous year",
   "Anno successivo": "Next year",
+  "Che cosa c’è dentro": "What’s inside",
   "Come leggere il grafico": "How to read the chart",
   "Come leggere il grafico: in euro o in quota {0}": "How to read the chart: in euros or as a share {0}",
   "Confronta due anni": "Compare two years",
   "Nessun anno selezionato": "No year selected",
   "Rivalutato a oggi": "In today’s euros",
   "Scegli il primo anno": "Pick the first year",
-  "Scegli il secondo anno": "Pick the second year"
+  "Scegli il secondo anno": "Pick the second year",
+  "Vedi come diagramma": "See it as a diagram",
+  "{0} in {1}": "{0} over {1}"
 };
