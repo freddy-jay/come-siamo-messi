@@ -69,7 +69,14 @@ function questionCard<T>(href: string, source: string, path: string, guard: Snap
   };
 }
 
-// Quante barre nello sparkline della scheda: sette anni si leggono a 326px di larghezza.
+// Le quattro serie storiche partono tutte dalla stessa annata: quattro finestre diverse una
+// accanto all’altra (2019-2025, 2017-2023, 2020-2026…) sono un’incoerenza gratuita, perché
+// nessuna delle fonti la impone: debito, pensioni, lavoro e ricchezza pubblicano tutte
+// almeno dal 2010. L’anno di partenza si ricava dagli snapshot, non si scrive qui e non si
+// prende dall’orologio: scritto a mano invecchierebbe al primo npm run sync, e preso
+// dall’orologio farebbe dipendere il grafico dal calendario del lettore invece che dalla
+// fonte. Ogni serie finisce dove finisce la sua: Eurostat pubblica le pensioni fino al 2023
+// e allungare quell’asse fino al 2026 direbbe più di quanto dice il dato.
 const CARD_SPARK_YEARS = 7;
 
 function debtCard(): QuestionCard {
@@ -79,7 +86,7 @@ function debtCard(): QuestionCard {
     return {
       value: formatBillions(last.euro),
       sentence: t`a fine ${last.year}: il ${Math.round(last.gdpShare)}% di quello che l’Italia produce in un anno.`,
-      bars: snapshot.stock.slice(-CARD_SPARK_YEARS).map(row => ({ label: String(row.year), value: row.euro })),
+      bars: snapshot.stock.map(row => ({ label: String(row.year), value: row.euro })),
       formatValue: formatBillions,
       shape: "line"
     };
@@ -93,7 +100,7 @@ function pensionsCard(): QuestionCard {
     return {
       value: formatBillions(last.total),
       sentence: t`di pensioni nel ${last.year}: vecchiaia, superstiti e invalidità messe insieme.`,
-      bars: snapshot.expenditure.slice(-CARD_SPARK_YEARS).map(row => ({ label: String(row.year), value: row.total })),
+      bars: snapshot.expenditure.map(row => ({ label: String(row.year), value: row.total })),
       formatValue: formatBillions,
       shape: "line"
     };
@@ -109,7 +116,7 @@ function yearlyFromQuarters(quarters: readonly string[], values: readonly number
     const value = values[index];
     if (year.length === 4 && value !== undefined) byYear.set(year, value);
   });
-  return [...byYear.entries()].slice(-CARD_SPARK_YEARS).map(([label, value]) => ({ label, value }));
+  return [...byYear.entries()].map(([label, value]) => ({ label, value }));
 }
 
 // Eurostat scrive i trimestri come "2026-Q1": scritto così nella frase si legge male. Qui
@@ -143,7 +150,7 @@ function wealthCard(): QuestionCard {
     return {
       value: `${numberFormatter.format(Math.round(median))} €`,
       sentence: t`è la ricchezza netta della famiglia a metà classifica: metà delle famiglie ne ha meno.`,
-      bars: snapshot.series.slice(-CARD_SPARK_YEARS).map(row => ({ label: String(row.year), value: row.netWealth })),
+      bars: snapshot.series.map(row => ({ label: String(row.year), value: row.netWealth })),
       formatValue: formatBillions,
       shape: "line"
     };
@@ -156,13 +163,18 @@ function bandEdge(value: number | null): string {
   return value === null ? "" : numberFormatter.format(value);
 }
 
+// Quanti contribuenti stanno in una classe, sommando le cinque fasce d’età. Le celle che il
+// MEF non pubblica restano fuori dalla somma: non sono zero.
+function bandCounts(snapshot: IncomeSnapshot): readonly number[] {
+  return snapshot.bands.map((_, index) => snapshot.groups.reduce((sum, group) => sum + (group.counts[index] ?? 0), 0));
+}
+
 // La classe di reddito più numerosa: è lì che sta il grosso dei contribuenti, ed è la barra
 // che ha senso riempire in una distribuzione.
-function modalBandIndex(snapshot: IncomeSnapshot): number {
+function modalBandIndex(counts: readonly number[]): number {
   let best = 0;
   let bestValue = -1;
-  snapshot.bands.forEach((_, index) => {
-    const total = snapshot.groups.reduce((sum, group) => sum + (group.counts[index] ?? 0), 0);
+  counts.forEach((total, index) => {
     if (total > bestValue) {
       bestValue = total;
       best = index;
@@ -171,26 +183,60 @@ function modalBandIndex(snapshot: IncomeSnapshot): number {
   return best;
 }
 
+// La classe in cui cade il contribuente a metà classifica: si sommano i contribuenti classe
+// dopo classe finché la somma supera la metà. Si dice la classe, non una cifra: il MEF
+// pubblica quanti stanno in ciascuna classe, non quanto dichiara ciascuno, e tirare fuori un
+// numero dentro la classe vorrebbe dire inventarlo. È lo stesso confine di /redditi, che
+// risponde con un intervallo e non interpola mai dentro una classe.
+function medianBandIndex(counts: readonly number[]): number | null {
+  const total = counts.reduce((sum, count) => sum + count, 0);
+  if (total <= 0) return null;
+  let running = 0;
+  for (const [index, count] of counts.entries()) {
+    running += count;
+    if (running >= total / 2) return index;
+  }
+  return null;
+}
+
+// Il nome della classe come cifra della scheda: "da 20.000 a 26.000 €". Le classi aperte (la
+// prima e l’ultima) hanno un estremo nullo e si leggono come le scrive il MEF.
+function bandFigure(band: IncomeSnapshot["bands"][number]): string {
+  const { lower, upper } = band;
+  if (lower !== null && upper !== null) return t`da ${numberFormatter.format(lower)} a ${numberFormatter.format(upper)} €`;
+  if (lower !== null) return t`oltre ${numberFormatter.format(lower)} €`;
+  if (upper !== null) return t`meno di ${numberFormatter.format(upper)} €`;
+  return escapeLabel(band.label);
+}
+
 function incomeCard(): QuestionCard {
-  return questionCard("/redditi", t`Redditi · MEF, Dipartimento delle Finanze`, "/data/income.json", isIncomeSnapshot, (snapshot: IncomeSnapshot) => ({
-    value: formatPersonRound(snapshot.total),
-    sentence: t`di contribuenti hanno dichiarato un reddito per l’anno d’imposta ${snapshot.taxYear}.`,
-    // Qui il grafico non è una serie storica ma la distribuzione vera: quanti contribuenti
-    // in ciascuna delle 34 classi di reddito pubblicate dal MEF, sommando le fasce d'età.
-    // Le celle non pubblicate restano null, non zero.
-    bars: snapshot.bands.map((band, index) => ({
-      label: band.label,
-      // Sull'asse solo l'estremo in cifre: il nome ufficiale della classe ("minore di
-      // -1.000", "oltre 300.000") è largo quanto mezza scheda. Il nome resta nel tooltip.
-      axisLabel: index === 0 ? bandEdge(band.upper) : bandEdge(band.lower),
-      value: snapshot.groups.reduce<number | null>((sum, group) => {
-        const count = group.counts[index];
-        return count === null || count === undefined ? sum : (sum ?? 0) + count;
-      }, null)
-    })),
-    formatValue: value => t`${formatPersonCount(value)} contribuenti`,
-    highlight: modalBandIndex(snapshot)
-  }));
+  return questionCard("/redditi", t`Redditi · MEF, Dipartimento delle Finanze`, "/data/income.json", isIncomeSnapshot, (snapshot: IncomeSnapshot) => {
+    const counts = bandCounts(snapshot);
+    const median = medianBandIndex(counts);
+    const band = median === null ? undefined : snapshot.bands[median];
+    if (!band) return null;
+    return {
+      // La domanda della scheda è quanto dichiarano gli italiani, non quanti dichiarano: la
+      // cifra è la classe del contribuente a metà classifica, che a quella domanda risponde.
+      value: bandFigure(band),
+      sentence: t`è la classe del contribuente a metà classifica nell’anno d’imposta ${snapshot.taxYear}: metà dei ${formatPersonRound(snapshot.total)} che dichiarano sta sotto.`,
+      // Qui il grafico non è una serie storica ma la distribuzione vera: quanti contribuenti
+      // in ciascuna delle 34 classi di reddito pubblicate dal MEF, sommando le fasce d'età.
+      // Le celle non pubblicate restano null, non zero.
+      bars: snapshot.bands.map((row, index) => ({
+        label: row.label,
+        // Sull'asse solo l'estremo in cifre: il nome ufficiale della classe ("minore di
+        // -1.000", "oltre 300.000") è largo quanto mezza scheda. Il nome resta nel tooltip.
+        axisLabel: index === 0 ? bandEdge(row.upper) : bandEdge(row.lower),
+        value: snapshot.groups.reduce<number | null>((sum, group) => {
+          const count = group.counts[index];
+          return count === null || count === undefined ? sum : (sum ?? 0) + count;
+        }, null)
+      })),
+      formatValue: value => t`${formatPersonCount(value)} contribuenti`,
+      highlight: modalBandIndex(counts)
+    };
+  });
 }
 
 // L'ordine è quello in cui le schede si incontrano scorrendo: si apre sul debito, che è la
@@ -228,19 +274,47 @@ function isGroupId(value: string): value is NavGroupId {
   return NAV_GROUPS.some(group => group.id === value);
 }
 
-async function fillCard(card: QuestionCard, node: HTMLElement): Promise<void> {
+// La cifra e la frase entrano appena arriva lo snapshot della scheda: sono la risposta, e
+// aspettare le altre quattro le terrebbe ferme per niente. Il grafico invece aspetta, perché
+// la sua finestra si sa solo quando si sa dove finiscono le altre serie.
+async function fillCard(card: QuestionCard, node: HTMLElement): Promise<FilledCard | null> {
   const answer = await card.load();
-  if (!answer) return;
+  if (!answer) return null;
   mustBe(node.querySelector("[data-slide-value]"), HTMLElement, "[data-slide-value]").textContent = answer.value;
   mustBe(node.querySelector("[data-slide-lead]"), HTMLElement, "[data-slide-lead]").textContent = answer.sentence;
+  return { node, answer };
+}
+
+interface FilledCard {
+  readonly node: HTMLElement;
+  readonly answer: QuestionAnswer;
+}
+
+// L’anno da cui partono tutte le serie storiche: sei anni prima della più corta, così anche
+// la scheda che resta più indietro (le pensioni di Eurostat, ferme al 2023) porta i suoi sette
+// punti invece di ridursi a tre. Le altre ne portano qualcuno in più, e va bene: partono dallo
+// stesso anno, che è quello che si legge sull’asse.
+function commonStartYear(filled: readonly FilledCard[]): number | null {
+  const lastYears = filled
+    .filter(item => item.answer.shape === "line")
+    .map(item => Number(item.answer.bars.at(-1)?.label))
+    .filter(year => Number.isFinite(year));
+  return lastYears.length ? Math.min(...lastYears) - (CARD_SPARK_YEARS - 1) : null;
+}
+
+function drawSpark({ node, answer }: FilledCard, startYear: number | null): void {
   const spark = mustBe(node.querySelector("[data-slide-spark]"), HTMLElement, "[data-slide-spark]");
-  if (!answer.bars.length) {
+  // La finestra vale per le serie storiche. La scheda dei redditi non ha anni sull’asse ma le
+  // 34 classi di reddito del MEF, e tagliarle vorrebbe dire mostrarne una parte come se
+  // fossero tutte.
+  const bars = answer.shape === "line" && startYear !== null ? answer.bars.filter(bar => Number(bar.label) >= startYear) : answer.bars;
+  if (!bars.length) {
     spark.hidden = true;
     return;
   }
   // Con l'asse: nella scheda c'è posto per le due etichette estreme e per il tooltip, e un
   // grafico che si interroga è un grafico, non un fregio sotto il numero.
-  renderEchartsSparkline(spark, answer.bars, {
+  renderEchartsSparkline(spark, bars, {
     ariaTitle: t`Andamento degli ultimi anni`,
     formatValue: answer.formatValue,
     axis: true,
@@ -249,46 +323,81 @@ async function fillCard(card: QuestionCard, node: HTMLElement): Promise<void> {
   });
 }
 
-// L'indicatore sotto al carosello segue quello che si vede davvero, non quello che il codice
-// crede di aver mostrato: IntersectionObserver sulla fila che scorre.
-function bindIndicators(track: HTMLElement, dots: HTMLElement, counter: HTMLElement | null): void {
-  const slides = [...track.querySelectorAll(".question-slide")].map(node => mustBe(node, HTMLElement, ".question-slide"));
-  dots.innerHTML = slides
-    .map(
-      (_, index) =>
-        `<button type="button" class="question-dot${index === 0 ? " active" : ""}" data-dot="${index}" aria-label="${t`Vai alla domanda ${index + 1}`}"></button>`
-    )
-    .join("");
-  const observer = new IntersectionObserver(
-    entries => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        const index = mustBe(entry.target, HTMLElement, ".question-slide").dataset["slide"];
-        dots.querySelectorAll(".question-dot").forEach(dot => {
-          const node = mustBe(dot, HTMLButtonElement, ".question-dot");
-          const active = node.dataset["dot"] === index;
-          node.classList.toggle("active", active);
-          node.setAttribute("aria-current", String(active));
-        });
-      }
-    },
-    { root: track, threshold: 0.6 }
+// Gli indicatori sono le posizioni in cui la fila si può fermare, non le schede: con tre
+// schede visibili su cinque le posizioni raggiungibili sono tre, e cinque punti sopra tre
+// posizioni saltano per forza — al secondo tocco il punto acceso non era quello scelto. Il
+// numero dei punti si rifà a ogni ridimensionamento e a ogni filtro dei temi, perché quante
+// schede si vedono insieme dipende dalla larghezza.
+//
+// Prima qui c’era un IntersectionObserver: segue bene una scheda per volta, ma quando se ne
+// vedono tre accende l’ultima entrata nella finestra, cioè l’opposto di quella a cui si è
+// arrivati. Il punto acceso e il contatore ora leggono la stessa cosa, la prima scheda a
+// sinistra, e non possono più dire due numeri diversi.
+interface Indicators {
+  readonly refresh: () => void;
+  readonly slideAt: (index: number) => HTMLElement | null;
+}
+
+function visibleSlides(track: HTMLElement): readonly HTMLElement[] {
+  return [...track.querySelectorAll(".question-slide")].map(node => mustBe(node, HTMLElement, ".question-slide")).filter(slide => !slide.hidden);
+}
+
+// La prima scheda che si vede a sinistra: è la scheda a cui si è arrivati, quella che il
+// contatore nomina e il punto accende.
+function leadingIndex(track: HTMLElement, slides: readonly HTMLElement[]): number {
+  const left = track.getBoundingClientRect().left;
+  return Math.max(
+    slides.findIndex(slide => slide.getBoundingClientRect().right > left + 1),
+    0
   );
-  slides.forEach(slide => {
-    observer.observe(slide);
-  });
-  if (!counter) return;
-  // Il contatore dice a quale scheda si è arrivati, cioè la prima che si vede a sinistra: da
-  // 992px in su se ne vedono tre o quattro insieme, e l'osservatore delle pastiglie
-  // segnalerebbe l'ultima che è entrata, che è l'opposto. Si scrive il testo, non si ricrea
-  // il nodo: questa riga cambia a ogni scorrimento.
-  const showCounter = (): void => {
-    const left = track.getBoundingClientRect().left;
-    const first = slides.findIndex(slide => !slide.hidden && slide.getBoundingClientRect().right > left + 1);
-    counter.textContent = t`Domanda ${Math.max(first, 0) + 1} di ${slides.filter(slide => !slide.hidden).length}`;
+}
+
+// Quante schede stanno nella fila per intero: da lì nasce il numero delle posizioni, cioè dei
+// punti. Almeno una, altrimenti una scheda più larga della fila cancellerebbe gli indicatori.
+function slidesPerView(track: HTMLElement, slides: readonly HTMLElement[]): number {
+  const first = slides[0];
+  if (!first) return 1;
+  const width = first.getBoundingClientRect().width;
+  if (width <= 0) return 1;
+  return Math.max(Math.min(Math.round(track.clientWidth / (width + trackGap(track))), slides.length), 1);
+}
+
+function trackGap(track: HTMLElement): number {
+  const gap = Number.parseFloat(getComputedStyle(track).columnGap);
+  return Number.isFinite(gap) ? gap : 0;
+}
+
+function bindIndicators(track: HTMLElement, dots: HTMLElement, counter: HTMLElement | null): Indicators {
+  let slides = visibleSlides(track);
+  // Il numero dei punti cambia solo quando cambia la larghezza o il filtro, non a ogni
+  // scorrimento: ridisegnarli sotto il dito toglierebbe il fuoco al punto appena toccato.
+  const drawDots = (): void => {
+    const stops = Math.max(slides.length - slidesPerView(track, slides) + 1, 1);
+    dots.hidden = stops < 2;
+    dots.innerHTML = Array.from(
+      { length: stops },
+      (_, index) => `<button type="button" class="question-dot" data-dot="${index}" aria-label="${t`Vai alla domanda ${index + 1}`}"></button>`
+    ).join("");
   };
-  track.addEventListener("scroll", showCounter, { passive: true });
-  showCounter();
+  const showState = (): void => {
+    const index = leadingIndex(track, slides);
+    dots.querySelectorAll(".question-dot").forEach(dot => {
+      const node = mustBe(dot, HTMLButtonElement, ".question-dot");
+      const active = Number(node.dataset["dot"]) === index;
+      node.classList.toggle("active", active);
+      node.setAttribute("aria-current", String(active));
+    });
+    if (counter) counter.textContent = t`Domanda ${index + 1} di ${slides.length}`;
+  };
+  const refresh = (): void => {
+    slides = visibleSlides(track);
+    drawDots();
+    showState();
+  };
+  track.addEventListener("scroll", showState, { passive: true });
+  window.addEventListener("resize", refresh);
+  refresh();
+  return { refresh, slideAt: index => slides[index] ?? null };
 }
 
 function shareQuestion(href: string): void {
@@ -330,7 +439,7 @@ export function renderHomeCarousel(): void {
   const container = mustBe(host, HTMLElement, "[data-question-carousel]");
   const cards = questionCards();
   container.innerHTML =
-    `<div class="question-head"><p class="eyebrow"><span></span> <span data-question-counter>${t`Domanda ${1} di ${cards.length}`}</span></p>` +
+    `<div class="question-head"><p class="question-counter" data-question-counter>${t`Domanda ${1} di ${cards.length}`}</p>` +
     // Le frecce sono l'unico comando visibile su desktop: lì il dito non trascina e la
     // rotellina scorre la pagina, non la fila, quindi senza di loro le schede oltre la terza
     // non si raggiungono. Sul telefono restano e affiancano il trascinamento.
@@ -341,7 +450,7 @@ export function renderHomeCarousel(): void {
     `<div class="question-themes" role="group" aria-label="${t`Filtra le domande per tema`}">${themeChipsMarkup()}</div>`;
   const track = mustBe(container.querySelector("[data-question-track]"), HTMLElement, "[data-question-track]");
   const counter = container.querySelector("[data-question-counter]");
-  bindIndicators(
+  const indicators = bindIndicators(
     track,
     mustBe(container.querySelector("[data-question-dots]"), HTMLElement, "[data-question-dots]"),
     counter === null ? null : mustBe(counter, HTMLElement, "[data-question-counter]")
@@ -374,8 +483,10 @@ export function renderHomeCarousel(): void {
     const dot = target.closest("[data-dot]");
     if (dot) {
       const index = Number(must(mustBe(dot, HTMLElement, "[data-dot]").dataset["dot"], "data-dot"));
-      const slide = track.querySelector(`[data-slide="${index}"]`);
-      if (slide instanceof HTMLElement) track.scrollTo({ left: slide.offsetLeft - track.offsetLeft, behavior: "smooth" });
+      // Il punto porta alla sua posizione fra quelle visibili: con un tema attivo le schede
+      // nascoste non contano, e cercare la scheda per data-slide porterebbe a una nascosta.
+      const slide = indicators.slideAt(index);
+      if (slide) track.scrollTo({ left: slide.offsetLeft - track.offsetLeft, behavior: "smooth" });
       return;
     }
     const theme = target.closest("[data-question-theme]");
@@ -392,6 +503,8 @@ export function renderHomeCarousel(): void {
         slide.hidden = isGroupId(chosen) && slide.dataset["group"] !== chosen;
       });
       track.scrollLeft = 0;
+      // Il filtro cambia quante schede ci sono, quindi quante posizioni e quanti punti.
+      indicators.refresh();
       steps();
       return;
     }
@@ -402,12 +515,25 @@ export function renderHomeCarousel(): void {
   // Gli snapshot arrivano dopo, uno per scheda e in parallelo: la home non aspetta nessuno
   // di loro per disegnarsi. Uno che non arriva lascia la scheda con la sua domanda e la sua
   // fonte: è una scheda in meno che risponde, non una home rotta.
-  cards.forEach((card, index) => {
+  const pending = cards.map(async (card, index) => {
     const node = track.querySelector(`[data-slide="${index}"]`);
-    if (!(node instanceof HTMLElement)) return;
-    void fillCard(card, node).catch(() => {
+    if (!(node instanceof HTMLElement)) return null;
+    try {
+      return await fillCard(card, node);
+    } catch {
       mustBe(node.querySelector("[data-slide-value]"), HTMLElement, "[data-slide-value]").replaceChildren();
       mustBe(node.querySelector("[data-slide-spark]"), HTMLElement, "[data-slide-spark]").hidden = true;
+      return null;
+    }
+  });
+  // I grafici si disegnano quando tutte le schede hanno risposto, perché l’anno di partenza si
+  // ricava dalle serie che sono arrivate. Una scheda che non arriva non entra nel conto: toglie
+  // il suo grafico, non la finestra alle altre.
+  void Promise.all(pending).then(results => {
+    const filled = results.filter((item): item is FilledCard => item !== null);
+    const startYear = commonStartYear(filled);
+    filled.forEach(item => {
+      drawSpark(item, startYear);
     });
   });
 }

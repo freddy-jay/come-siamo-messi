@@ -1698,7 +1698,11 @@ export const EN: Readonly<Record<string, string>> = {
   "Ricchezza · Banca d’Italia": "Household wealth · Banca d’Italia",
   Tutte: "All",
   "a fine {0}: il {1}% di quello che l’Italia produce in un anno.": "at the end of {0}: {1}% of what Italy produces in a year.",
-  "di contribuenti hanno dichiarato un reddito per l’anno d’imposta {0}.": "taxpayers declared an income for tax year {0}.",
+  "da {0} a {1} €": "€{0} to €{1}",
+  "oltre {0} €": "over €{0}",
+  "meno di {0} €": "under €{0}",
+  "è la classe del contribuente a metà classifica nell’anno d’imposta {0}: metà dei {1} che dichiarano sta sotto.":
+    "is the band of the taxpayer in the middle for tax year {0}: half of the {1} who file are below it.",
   "di pensioni nel {0}: vecchiaia, superstiti e invalidità messe insieme.": "of pensions in {0}: old age, survivors and disability together.",
   "di persone al lavoro nel {0}, fra dipendenti e autonomi.": "people in work in {0}, employees and self-employed together.",
   "è la ricchezza netta della famiglia a metà classifica: metà delle famiglie ne ha meno.":

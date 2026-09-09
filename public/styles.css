@@ -769,7 +769,13 @@ a:active { color: var(--primary-active); }
 /* La riga sopra al carosello: a che punto si è e che si scorre. Sostituisce occhiello,
    titolo e frase d'attacco: la prima cosa che si legge è la domanda della prima scheda. */
 .question-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
-.question-head .eyebrow { margin: 0; white-space: nowrap; }
+/* Il contatore ha una classe sua e non riusa .eyebrow: là dentro `.eyebrow span` è il
+   trattino blu decorativo da 22x2px, e il contatore è uno span — prendeva quello stile e
+   si disegnava come una barra con il testo che debordava sotto. */
+.question-counter { margin: 0; color: var(--muted); font-size: 14px; font-weight: 700; white-space: nowrap; }
+/* Il trattino resta, come in ogni occhiello del sito, ma disegnato qui invece che da uno
+   span vero: così `.eyebrow span` non può più prendere anche il testo del contatore. */
+.question-counter::before { content: ""; display: inline-block; width: 22px; height: 2px; margin: 0 8px 4px 0; background: var(--primary); vertical-align: middle; }
 /* Le frecce: l'unico comando visibile su desktop, dove il dito non trascina e la rotellina
    scorre la pagina invece della fila. Spente agli estremi, non nascoste: sparire e ricomparire
    sposterebbe la riga del contatore a ogni scorrimento. */
