@@ -1695,6 +1695,13 @@ export const EN: Readonly<Record<string, string>> = {
   "Debito pubblico · Eurostat": "Public debt · Eurostat",
   "Filtra le domande per tema": "Filter the questions by topic",
   "Lavoro · Eurostat": "Jobs · Eurostat",
+  "Le mie tasse · MEF": "My taxes · MEF",
+  "Calcola le mie tasse": "Work out my taxes",
+  "{0}%": "{0}%",
+  voce: "item",
+  voci: "items",
+  "di ogni euro che il bilancio {0} autorizza a spendere: è la voce più grande. Le altre {1} si dividono il resto.":
+    "of every euro the {0} budget authorises for spending: it is the largest item. The other {1} share the rest.",
   "Pensioni · Eurostat": "Pensions · Eurostat",
   "Redditi · MEF, Dipartimento delle Finanze": "Incomes · MEF, Department of Finance",
   "Ricchezza · Banca d’Italia": "Household wealth · Banca d’Italia",

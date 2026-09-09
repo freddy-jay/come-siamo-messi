@@ -9,7 +9,8 @@
 // saltare la home.
 
 import { renderEchartsSparkline, type MiniBar } from "./charts.ts";
-import { formatBillions, formatPersonCount, formatPersonRound, numberFormatter } from "./format.ts";
+import { countLabel, decimalFormatter, formatBillions, formatPersonCount, formatPersonRound, numberFormatter } from "./format.ts";
+import { missionLabel, stateMissions } from "./budget.ts";
 import { localHref, t } from "./i18n.ts";
 import { onThemeChange } from "./theme-switch.ts";
 import { escapeHtml, escapeLabel, tidyLabel } from "../text.ts";
@@ -20,11 +21,13 @@ import {
   isDebtSnapshot,
   isIncomeSnapshot,
   isPensionsSnapshot,
+  isStateAccountSnapshot,
   isWealthSnapshot,
   type ComeVaSnapshot,
   type DebtSnapshot,
   type IncomeSnapshot,
   type PensionsSnapshot,
+  type StateAccountSnapshot,
   type SnapshotGuard,
   type WealthSnapshot
 } from "../types.ts";
@@ -53,13 +56,25 @@ interface QuestionAnswer {
 interface QuestionCard {
   readonly href: string;
   readonly source: string;
+  // Che cosa c’è scritto sul pulsante. Quasi sempre è "Apri la pagina", perché la pagina
+  // è una risposta già scritta; la scheda delle tasse porta invece a un calcolo che il
+  // lettore fa lui, e dirglielo sul pulsante è mezza risposta in più.
+  readonly cta?: string | undefined;
   readonly load: () => Promise<QuestionAnswer | null>;
 }
 
-function questionCard<T>(href: string, source: string, path: string, guard: SnapshotGuard<T>, answer: (snapshot: T) => QuestionAnswer | null): QuestionCard {
+function questionCard<T>(
+  href: string,
+  source: string,
+  path: string,
+  guard: SnapshotGuard<T>,
+  answer: (snapshot: T) => QuestionAnswer | null,
+  cta?: string
+): QuestionCard {
   return {
     href,
     source,
+    cta,
     load: async () => {
       const response = await fetch(path);
       if (!response.ok) throw new SnapshotError(path, `risposta ${response.status}`);
@@ -257,10 +272,49 @@ function incomeCard(): QuestionCard {
   });
 }
 
+// La scheda delle tasse chiude il carosello. È l’unica che porta a un calcolo invece che a
+// una pagina già scritta, ma apre lo stesso con un fatto e non con un invito: la voce più
+// grande del bilancio e quanto pesa. Il numero è una quota del rendiconto, non una stima:
+// l’IRPEF del lettore non si può sapere finché non la scrive lui, e mettere qui una cifra
+// media vorrebbe dire dargli la risposta di un altro.
+//
+// Sono spese autorizzate (previsioni definitive di competenza), non soldi già usciti: la
+// frase dice "che il bilancio autorizza a spendere" e non "che lo Stato spende".
+function taxCard(): QuestionCard {
+  return questionCard(
+    "/le-mie-tasse",
+    t`Le mie tasse · MEF`,
+    "/data/state-account.json",
+    isStateAccountSnapshot,
+    (snapshot: StateAccountSnapshot) => {
+      const row = snapshot.series.at(-1);
+      if (!row) return null;
+      const missions = stateMissions(row);
+      const total = missions.reduce((sum, item) => sum + item.value, 0);
+      const first = missions[0];
+      if (!first || total <= 0) return null;
+      return {
+        value: t`${decimalFormatter.format((first.value / total) * 100)}%`,
+        // Il numero delle altre voci viene dai dati e passa da countLabel: scritto a mano
+        // ("le altre trentatré") diventerebbe falso al primo rendiconto con una missione
+        // in più, e senza countLabel direbbe "1 voci".
+        sentence: t`di ogni euro che il bilancio ${row.year} autorizza a spendere: è la voce più grande. Le altre ${countLabel(missions.length - 1, t`voce`, t`voci`)} si dividono il resto.`,
+        // Le 34 missioni in ordine di grandezza. L’asse resta muto perché i loro nomi sono
+        // lunghi quanto mezza scheda: il nome, riscritto in italiano corrente come nello
+        // scontrino, sta nel tooltip, che è dove il lettore lo cerca.
+        bars: missions.map(item => ({ label: missionLabel(item.code) ?? tidyLabel(item.label), value: item.value, axisLabel: "" })),
+        formatValue: formatBillions,
+        highlight: 0
+      };
+    },
+    t`Calcola le mie tasse`
+  );
+}
+
 // L'ordine è quello in cui le schede si incontrano scorrendo: si apre sul debito, che è la
-// domanda che porta più lettori da fuori, e si chiude sui redditi, che è quella personale.
+// domanda che porta più lettori da fuori, e si chiude sulle tasse, che è la più personale.
 function questionCards(): readonly QuestionCard[] {
-  return [debtCard(), pensionsCard(), labourCard(), wealthCard(), incomeCard()];
+  return [debtCard(), pensionsCard(), labourCard(), wealthCard(), incomeCard(), taxCard()];
 }
 
 function cardMarkup(card: QuestionCard, index: number): string {
@@ -274,7 +328,7 @@ function cardMarkup(card: QuestionCard, index: number): string {
     `<p class="question-slide-lead" data-slide-lead>${escapeLabel(link.blurb)}</p>` +
     `<div class="question-slide-spark" data-slide-spark role="img" aria-label="${escapeLabel(t`Andamento degli ultimi anni`)}"></div>` +
     `<div class="question-slide-actions">` +
-    `<a class="question-slide-open" href="${localHref(card.href)}">${t`Apri la pagina`}</a>` +
+    `<a class="question-slide-open" href="${localHref(card.href)}">${escapeLabel(card.cta ?? t`Apri la pagina`)}</a>` +
     `<button type="button" class="question-slide-share" data-slide-share="${escapeHtml(card.href)}" aria-label="${t`Condividi questa domanda`}">↗</button>` +
     `</div></article>`
   );
