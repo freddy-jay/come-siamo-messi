@@ -6,6 +6,7 @@ import { decimalFormatter, escapeHtml, formatBillions } from "./format.ts";
 import { t } from "./i18n.ts";
 import type { AppContext } from "../context.ts";
 import { must } from "../errors.ts";
+import { renderPageAnswer } from "./controls.ts";
 import { analysisSource } from "./playground.ts";
 
 // Una casella della tessera: etichetta in alto, cifra al centro, testo piccolo sotto.
@@ -28,6 +29,17 @@ export function renderExecutionSummary(ctx: AppContext): void {
   const uncollected = inc.assessed - inc.collected;
   const uncollectedShare = inc.assessed ? (uncollected / inc.assessed) * 100 : null;
   const shortfall = inc.definitive - inc.collected;
+  // La risposta della pagina, sotto il titolo: i tre numeri della spesa in fila, con i due
+  // scarti scritti. Prima erano sei caselle affiancate e il confronto lo doveva fare l'occhio.
+  renderPageAnswer(ctx.elements.pageAnswer, {
+    label: t`Spese finali · rendiconto ${spending.year} · MEF`,
+    value: formatBillions(paid),
+    sentence: t`pagati su ${formatBillions(out.definitive)} autorizzati e ${formatBillions(out.initial)} previsti dalla legge di bilancio.`,
+    note:
+      unspentShare === null
+        ? ""
+        : t`${formatBillions(unspent)} restano sulla carta: ${decimalFormatter.format(unspentShare)} euro ogni 100 autorizzati non sono stati pagati nell’anno. Somme e scarti sono calcoli del portale.`
+  });
   const card = (kicker: string, cells: readonly ExecutionCell[], note: string): string =>
     `<article class="execution-card"><p class="analysis-number">${kicker}</p><div class="execution-grid">${cells.map(([label, value, small]) => `<div><span>${label}</span><b>${escapeHtml(value)}</b><small>${small}</small></div>`).join("")}</div><p>${note}</p></article>`;
   const spendingNote =

@@ -1452,6 +1452,8 @@ export interface PageElements {
   readonly accountYear: HTMLElement | null;
   readonly accountEdition: HTMLElement | null;
   readonly valueModeSwitch: HTMLElement | null;
+  // Il blocco risposta della pagina: la cifra che risponde al titolo, prima dei comandi.
+  readonly pageAnswer: HTMLElement | null;
   readonly sankeyBack: HTMLButtonElement | null;
   readonly accountSankey: HTMLElement | null;
   readonly sankeySummary: HTMLElement | null;

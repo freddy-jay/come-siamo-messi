@@ -1780,6 +1780,25 @@ export const EN: Readonly<Record<string, string>> = {
   tasse: "taxes",
   "titoli di Stato": "government bonds",
   vecchiaia: "old age",
+  "Spesa pensionistica · {0} · Eurostat": "Pension spending · {0} · Eurostat",
+  "di pensioni nel {0}: vecchiaia {1}, superstiti {2}, invalidità {3}.": "of pensions in {0}: old age {1}, survivors {2}, disability {3}.",
+  "Eurostat pubblica la spesa dell’intero sistema, non la sola parte a carico del bilancio dello Stato.":
+    "Eurostat publishes the spending of the whole system, not only the part borne by the State budget.",
+  "I contributi coprono il {0}% delle entrate della protezione sociale, che comprende anche sanità, disoccupazione e famiglia: non è la quota delle sole pensioni.":
+    "Contributions cover {0}% of social protection receipts, which also include health, unemployment and family benefits: it is not the share for pensions alone.",
+  "Debito pubblico · fine {0} · Eurostat": "Public debt · end of {0} · Eurostat",
+  "{0}{1}% di quello che l’Italia produce in un anno.": "{0}{1}% of what Italy produces in a year.",
+  "Gli interessi su questo debito sono costati {0} nell’ultimo rendiconto: {1}{2}% delle spese finali dello Stato.":
+    "Interest on this debt cost {0} in the latest final accounts: {1}{2}% of the State’s final spending.",
+  "Spese finali · rendiconto {0} · MEF": "Final spending · {0} final accounts · MEF",
+  "pagati su {0} autorizzati e {1} previsti dalla legge di bilancio.": "paid out of {0} authorised and {1} planned by the budget law.",
+  "{0} restano sulla carta: {1} euro ogni 100 autorizzati non sono stati pagati nell’anno. Somme e scarti sono calcoli del portale.":
+    "{0} stays on paper: {1} euros in every 100 authorised were not paid during the year. Sums and gaps are calculations by this site.",
+  "Ricchezza netta mediana · {0} · Banca d’Italia": "Median net wealth · {0} · Banca d’Italia",
+  "è quello che possiede la famiglia a metà classifica (la mediana): metà delle famiglie ha meno, metà ha di più.":
+    "is what the household in the middle owns (the median): half of households have less, half have more.",
+  "La media è {0} €, molto più alta, perché la tirano su le famiglie più ricche: il 10% in cima possiede il {1}% del totale. In tutto le famiglie italiane hanno {2} al netto dei debiti.":
+    "The mean is {0} €, much higher, because the richest households pull it up: the top 10% owns {1}% of the total. Altogether Italian households hold {2} net of debt.",
   "Anno del confronto": "Year of the comparison",
   "Anno del rendiconto": "Year of the account",
   "Anno precedente": "Previous year",

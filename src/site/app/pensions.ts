@@ -22,6 +22,7 @@ import {
 } from "./format.ts";
 import { t } from "./i18n.ts";
 import { inflationCoverageStartYear, inflationFactor, inflationTrimNote, realFactor, trimToInflationCoverage } from "./inflation.ts";
+import { renderPageAnswer } from "./controls.ts";
 import { type PlaygroundScene, controlSelect, metric, mountPlayground, mountUnitSwitch, unavailableScene } from "./playground.ts";
 import { shareOf, unitView } from "./state.ts";
 
@@ -672,7 +673,32 @@ export function createPensionsPlayground(ctx: AppContext): PlaygroundController 
   });
 }
 
+// La risposta della pagina: la spesa pensionistica dell'ultimo anno pubblicato da Eurostat,
+// scritta sotto il titolo e prima di qualunque comando. Prima la cifra era la quarta cosa che
+// si leggeva, dopo titolo, testo introduttivo e interruttore dell'inflazione.
+export function renderPensionsAnswer(ctx: AppContext): void {
+  const pensions = ctx.state.pensions;
+  if (!pensions) return;
+  const last = pensions.expenditure.at(-1);
+  const receipts = pensions.receipts.at(-1);
+  if (!last) return;
+  const contributionShare = receipts && receipts.total > 0 ? (receipts.contributions / receipts.total) * 100 : null;
+  renderPageAnswer(ctx.elements.pageAnswer, {
+    label: t`Spesa pensionistica · ${last.year} · Eurostat`,
+    value: formatBillions(last.total),
+    sentence: t`di pensioni nel ${last.year}: vecchiaia ${formatBillions(last.oldAge)}, superstiti ${formatBillions(last.survivors)}, invalidità ${formatBillions(last.disability)}.`,
+    // La quota dei contributi è sulle entrate di TUTTA la protezione sociale, non delle sole
+    // pensioni: senza questa riga il lettore legge "le pensioni se le pagano i lavoratori",
+    // che i dati non dicono.
+    note:
+      contributionShare === null
+        ? t`Eurostat pubblica la spesa dell’intero sistema, non la sola parte a carico del bilancio dello Stato.`
+        : t`I contributi coprono il ${decimalFormatter.format(contributionShare)}% delle entrate della protezione sociale, che comprende anche sanità, disoccupazione e famiglia: non è la quota delle sole pensioni.`
+  });
+}
+
 export function renderPensionsExplorer(ctx: AppContext): void {
+  renderPensionsAnswer(ctx);
   playground(ctx, "pensions").render();
   // L'HTML spedisce mazzo e pannello con le sagome di attesa e aria-busy: su rete lenta la
   // pagina dice che sta caricando invece di restare vuota sotto la domanda.

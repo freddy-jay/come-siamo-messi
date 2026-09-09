@@ -518,9 +518,23 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       .filter(government => governmentSpan(governments, periods, government))
       .map(
         government =>
-          `<option value="${government.id}">${escapeHtml(government.name)} (${government.start.slice(0, 4)}${government.end ? `–${government.end.slice(0, 4)}` : ` – ${t`oggi`}`})</option>`
+          `<button type="button" class="come-va-government" data-government-id="${government.id}" aria-pressed="false"><strong>${escapeHtml(government.name)}</strong><small>${government.start.slice(0, 4)}${government.end ? `–${government.end.slice(0, 4)}` : `–${t`oggi`}`}</small></button>`
       )
       .join("");
+  // Il chip scelto porta la fascia accesa nel grafico e riempie le tessere: si accende qui e
+  // si porta dentro la finestra visibile, perché con dodici governi non ci stanno tutti.
+  const markGovernment = (host: HTMLElement, id: string): void => {
+    host.querySelectorAll("[data-government-id]").forEach(node => {
+      const chip = mustBe(node, HTMLButtonElement, "[data-government-id]");
+      const active = chip.dataset["governmentId"] === id;
+      chip.classList.toggle("active", active);
+      chip.setAttribute("aria-pressed", String(active));
+      if (active)
+        requestAnimationFrame(() => {
+          chip.scrollIntoView({ block: "nearest", inline: "nearest" });
+        });
+    });
+  };
   const charts: MountedChart[] = [];
   const initChart = (node: HTMLElement): EChartsInstance | null => echartsLibrary()?.init(node, null, { renderer: "svg" }) ?? null;
   // ECharts misura il contenitore una volta sola, quando lo inizializza: se in quel momento il
@@ -561,7 +575,10 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
     // Niente freccia bidirezionale: nel resto del sito annuncia il trascinamento per confrontare
     // due anni, qui il gesto è un tocco secco su una fascia e la freccia prometteva altro.
     hint: `<p class="analysis-play-hint">${t`Puoi anche toccare una fascia del grafico per evidenziare quel governo.`}</p>`,
-    select: (key: string): string => `<label class="come-va-select"><span>${t`Evidenzia un governo`}</span><select data-government="${key}"></select></label>`,
+    // I governi come chip e non come menu a tendina: sono il comando principale di queste tre
+    // pagine, e sotto i 992px i nomi lasciano la tela (non entrano) e restano solo qui.
+    select: (key: string): string =>
+      `<div class="come-va-governments" data-government="${key}" role="group" aria-label="${escapeHtml(t`Evidenzia un governo`)}"></div>`,
     method: (id: readonly string[], note: string): string => `<details class="europe-method"><summary>${t`Fonte e metodo`}</summary>
       <p>${note}</p>
       <p>${t`Ogni periodo è assegnato al governo rimasto in carica per più giorni al suo interno; il punto zero di un governo è l’ultimo periodo concluso prima dell’insediamento. Il primo dato può essere ereditato; shock esterni, come la pandemia del 2020, e la composizione del Parlamento non sono attribuiti automaticamente al governo.`}</p>
@@ -605,7 +622,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
         </div>
         ${shared.select("lavoro")}
       </div>
-      <div class="analysis-echart come-va-chart" data-chart role="img" aria-label="${t`Occupati, disoccupati e inattivi in Italia, trimestre per trimestre, con i governi in carica`}"></div>
+      <div class="analysis-echart come-va-chart tall" data-chart role="img" aria-label="${t`Occupati, disoccupati e inattivi in Italia, trimestre per trimestre, con i governi in carica`}"></div>
       ${shared.hint}
       <div class="come-va-legend">${MEASURES.map(([, name, color]) => `<span><i style="color:${color}"></i>${name}</span>`).join("")}</div>
       <p class="come-va-note" data-note aria-live="polite"></p>
@@ -614,13 +631,13 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       ${shared.method(["employed", "unemployed", "inactive"], t`Fonte: Eurostat, indagine sulle forze di lavoro. Le variazioni “durante il governo” sono calcolate dal portale come differenza tra l’ultimo trimestre attribuito al governo e l’ultimo trimestre concluso prima del suo insediamento.`)}
     </article>`;
     const chartNode = mustBe(host.querySelector("[data-chart]"), HTMLElement, "[data-chart]"),
-      select = mustBe(host.querySelector("[data-government]"), HTMLSelectElement, "[data-government]"),
+      select = mustBe(host.querySelector("[data-government]"), HTMLElement, "[data-government]"),
       values = mustBe(host.querySelector("[data-values]"), HTMLElement, "[data-values]"),
       valuesHead = mustBe(host.querySelector("[data-values-head]"), HTMLElement, "[data-values-head]"),
       note = mustBe(host.querySelector("[data-note]"), HTMLElement, "[data-note]"),
       table = mustBe(host.querySelector("[data-table]"), HTMLElement, "[data-table]");
     select.innerHTML = governmentOptions(periods);
-    select.value = highlight;
+    markGovernment(select, highlight);
     const chart = initChart(chartNode);
     const tooltip = (params: readonly AxisTooltipParam[]): string => {
       const index = nearest(periods, must(params[0], "punto del tooltip").axisValue),
@@ -829,11 +846,12 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
     };
     const setGovernment = (id: string): void => {
       highlight = id;
-      select.value = id;
+      markGovernment(select, id);
       render();
     };
-    select.addEventListener("change", () => {
-      setGovernment(select.value);
+    select.addEventListener("click", event => {
+      const chip = mustBe(event.target, Element, "bersaglio del click sui governi").closest("[data-government-id]");
+      if (chip) setGovernment(must(mustBe(chip, HTMLElement, "[data-government-id]").dataset["governmentId"], "data-government-id"));
     });
     if (chart) bindTap(chart, setGovernment, () => (view === "levels" ? MEASURES.length : 1));
     host.querySelectorAll("[data-view]").forEach(node => {
@@ -907,7 +925,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       ${shared.method(datasets, methodNote)}
     </article>`;
     const chartNode = mustBe(host.querySelector("[data-chart]"), HTMLElement, "[data-chart]"),
-      select = mustBe(host.querySelector("[data-government]"), HTMLSelectElement, "[data-government]"),
+      select = mustBe(host.querySelector("[data-government]"), HTMLElement, "[data-government]"),
       values = mustBe(host.querySelector("[data-values]"), HTMLElement, "[data-values]"),
       valuesHead = mustBe(host.querySelector("[data-values-head]"), HTMLElement, "[data-values-head]"),
       legend = mustBe(host.querySelector("[data-legend]"), HTMLElement, "[data-legend]"),
@@ -915,7 +933,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       pickerNote = mustBe(host.querySelector("[data-picker-note]"), HTMLElement, "[data-picker-note]"),
       table = mustBe(host.querySelector("[data-table]"), HTMLElement, "[data-table]");
     select.innerHTML = governmentOptions(periods);
-    select.value = highlight;
+    markGovernment(select, highlight);
     const chart = initChart(chartNode);
     const tooltip = (params: readonly AxisTooltipParam[]): string => {
       const index = nearest(periods, must(params[0], "punto del tooltip").axisValue),
@@ -1049,11 +1067,12 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
     };
     const setGovernment = (id: string): void => {
       highlight = id;
-      select.value = id;
+      markGovernment(select, id);
       render();
     };
-    select.addEventListener("change", () => {
-      setGovernment(select.value);
+    select.addEventListener("click", event => {
+      const chip = mustBe(event.target, Element, "bersaglio del click sui governi").closest("[data-government-id]");
+      if (chip) setGovernment(must(mustBe(chip, HTMLElement, "[data-government-id]").dataset["governmentId"], "data-government-id"));
     });
     if (chart) bindTap(chart, setGovernment);
     picker.addEventListener("change", event => {

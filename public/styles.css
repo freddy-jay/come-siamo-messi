@@ -1406,6 +1406,14 @@ i.mix-financial { background: var(--stack-3); }
 /* L'anno e il valore scelti, scritti sopra la tela: sul telefono il tooltip sparisce appena
    si alza il dito e chi usa lo screen reader non lo vede mai. Accanto, da 992px in su, il
    chip che arma il confronto fra due anni (sotto resta il trascinamento). */
+/* Il blocco risposta di una pagina: la cifra che risponde alla domanda del titolo, prima di
+   qualunque comando. Stessa forma di .europe-answer, che l'aveva già. */
+.page-answer { margin: 16px 0 24px; padding: 16px; border-left: 4px solid var(--primary); background: var(--surface-soft); border-radius: 0 var(--radius) var(--radius) 0; }
+.page-answer[hidden] { display: none; }
+.page-answer-label { margin: 0; color: var(--muted); font-size: 14px; }
+.page-answer-value { margin: 4px 0; color: var(--primary); font-family: var(--font-display); font-size: var(--type-answer); font-weight: 700; letter-spacing: var(--tracking-narrow); line-height: 1.05; }
+.page-answer-sentence { max-width: 62ch; margin: 0; color: var(--ink); font-size: 16px; line-height: 1.45; }
+.page-answer-note { max-width: 62ch; margin: 8px 0 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
 .chart-head { min-height: 44px; margin: 0 0 4px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
 .chart-selection { margin: 0; color: var(--ink); font-family: var(--font-mono); font-size: 14px; font-weight: 500; }
 .chart-head.dark .chart-selection { color: var(--on-dark); }
@@ -2171,12 +2179,21 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
 
 /* "Come va l'Italia?" (lavoro, crescita, pressione fiscale): schede del sito con i governi sullo sfondo. */
 .come-va-page .section-heading { margin-bottom: 24px; }
+.come-va-chart.tall { height: calc(var(--chart-height) * 1.5); }
 .come-va-page h1 { margin: .5rem 0; font-family: var(--font-display); font-size: clamp(32px, 4vw, 56px); letter-spacing: var(--tracking-short); line-height: 1.08; }
 .come-va-tools { margin-top: 16px; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; }
-.come-va-select { min-height: 44px; min-width: 210px; padding: 8px 12px 8px; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
-.come-va-select span { color: var(--muted); font-size: 12px; font-weight: 700; }
-.come-va-select select { width: 100%; min-width: 0; padding: 4px 0; border: 0; outline: 0; color: var(--ink); background: transparent; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
-.come-va-select:focus-within { outline: 3px solid var(--primary); outline-offset: 2px; }
+/* I governi come chip: dodici pastiglie su una riga che scorre, quella scelta piena. Il menu
+   a tendina costava tre tocchi e nascondeva quanti governi ci sono; sotto i 992px i nomi non
+   entrano nella tela e questa fila è l'unico posto dove si leggono. */
+.come-va-governments { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+.come-va-governments::-webkit-scrollbar { display: none; }
+.come-va-government { flex: none; min-height: 44px; padding: 4px 14px; display: grid; align-content: center; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--card); color: var(--ink-secondary); text-align: left; cursor: pointer; font: inherit; }
+.come-va-government strong { font-size: 14px; font-weight: 700; white-space: nowrap; }
+.come-va-government small { color: var(--muted); font-family: var(--font-mono); font-size: 12px; }
+.come-va-government:hover { border-color: var(--line-strong); }
+.come-va-government.active { border-color: var(--ink); background: var(--ink); color: var(--on-selected); }
+.come-va-government.active small { color: var(--on-selected); }
+.come-va-government:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
 .come-va-values.values-3 { grid-template-columns: repeat(3, 1fr); }
 /* Le due cifre da confrontare restano vicine anche su monitor larghi: distese sull'intera
    larghezza della scheda distavano quasi seicento pixel e non si leggevano più come coppia. */
@@ -2196,11 +2213,11 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
   .come-va-tools { flex-direction: column; align-items: stretch; }
   .come-va-tools .view-switch { width: 100%; }
   .come-va-tools .view-switch button { flex: 1; padding: 8px 8px; }
-  .come-va-select { min-width: 0; }
   .come-va-values { gap: 8px; }
   .come-va-values.values-3 b { font-size: clamp(16px, 5.4vw, 28px); }
   .come-va-values.values-2 b { font-size: clamp(20px, 6vw, 28px); }
   .come-va-chart { width: calc(100% + 24px); margin-inline: -12px; }
+
   .come-va-card .europe-method { margin: 0 -20px; padding: 16px 20px; }
 }
 
@@ -2353,7 +2370,7 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
    sul pannello storico e sulla scheda delle bolle. */
 /* I quattro menu a tendina della home azzeravano l'anello di messa a fuoco con
    outline: 0 senza rimetterlo: da tastiera si perdeva il segnaposto sui comandi
-   che pilotano tutta la pagina. Stessa forma usata da .come-va-select. */
+   che pilotano tutta la pagina. */
 .history-copy label:focus-within, #home-anomalies-controls label:focus-within { outline: 3px solid var(--primary); outline-offset: 2px; }
 /* La frase di lettura del grafico storico era solo per i lettori di schermo: senza
    toccare il grafico nessun valore era leggibile in nessun altro modo. */

@@ -217,3 +217,31 @@ export function updateChartSelection(container: HTMLElement | null, year: number
   if (!container) return;
   container.textContent = year === null ? t`Nessun anno selezionato` : `${year} · ${value ?? t`dato non disponibile`}`;
 }
+
+// ---------------------------------------------------------------------------
+// Il blocco risposta di una pagina
+// ---------------------------------------------------------------------------
+
+// La risposta alla domanda del titolo, scritta appena i dati arrivano e prima di qualunque
+// comando. Su /pensioni la cifra era la quarta cosa che si leggeva, dopo titolo, testo e
+// interruttore; su /debito-pubblico stava dentro un paragrafo. È lo stesso blocco che
+// /europa e /regioni avevano già (.europe-answer), qui reso condiviso.
+export interface PageAnswer {
+  readonly label: string;
+  readonly value: string;
+  readonly sentence: string;
+  // L'avvertenza che cambia il senso della cifra: "sono tutte le prestazioni di protezione
+  // sociale, non solo le pensioni". Vuota dove non serve.
+  readonly note?: string | undefined;
+}
+
+export function renderPageAnswer(container: HTMLElement | null, answer: PageAnswer): void {
+  if (!container) return;
+  const { label, value, sentence, note = "" } = answer;
+  container.innerHTML =
+    `<p class="page-answer-label">${escapeLabel(label)}</p>` +
+    `<p class="page-answer-value">${escapeLabel(value)}</p>` +
+    `<p class="page-answer-sentence">${escapeLabel(sentence)}</p>` +
+    (note ? `<p class="page-answer-note">${escapeLabel(note)}</p>` : "");
+  container.hidden = false;
+}

@@ -135,6 +135,7 @@ export function collectElements(root: Document): PageElements {
     accountYear: query(root, "#account-year", HTMLElement),
     accountEdition: query(root, "#account-edition", HTMLElement),
     valueModeSwitch: query(root, "#value-mode-switch", HTMLElement),
+    pageAnswer: query(root, "[data-page-answer]", HTMLElement),
     sankeyBack: query(root, "#sankey-back", HTMLButtonElement),
     accountSankey: query(root, "#account-sankey", HTMLElement),
     sankeySummary: query(root, "#sankey-summary", HTMLElement),

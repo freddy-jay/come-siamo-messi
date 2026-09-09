@@ -22,6 +22,7 @@ import { billionsAxisLabel, countLabel, decimalFormatter, escapeHtml, escapeLabe
 import { t } from "./i18n.ts";
 import { inflationFactor, inflationTrimNote, realFactor, trimToInflationCoverage } from "./inflation.ts";
 import { pensionValueModeNote } from "./pensions.ts";
+import { renderPageAnswer } from "./controls.ts";
 import { type PlaygroundScene, controlSelect, metric, mountPlayground, mountUnitSwitch, unavailableScene } from "./playground.ts";
 import { shareOf, unitView } from "./state.ts";
 
@@ -688,6 +689,20 @@ function renderDebtIntroAnswer(ctx: AppContext): void {
     row && factor != null
       ? t`A fine ${row.year} il debito pubblico italiano vale ${formatCompactMoney(row.euro * factor)}, ${numberArticle(row.gdpShare)}${decimalFormatter.format(row.gdpShare)}% del PIL.`
       : "";
+  // La stessa risposta anche nel blocco sotto il titolo, dove la cerca chi scorre: la frase
+  // qui sopra sta dentro un paragrafo di quattro righe e a 390px il numero non si stacca.
+  if (!row || factor == null) return;
+  const interest = ctx.state.accounts?.series.at(-1)?.actual;
+  const interestShare = interest && interest.finalSpending > 0 ? (interest.interestSpending / interest.finalSpending) * 100 : null;
+  renderPageAnswer(ctx.elements.pageAnswer, {
+    label: t`Debito pubblico · fine ${row.year} · Eurostat`,
+    value: formatCompactMoney(row.euro * factor),
+    sentence: t`${numberArticle(row.gdpShare)}${decimalFormatter.format(row.gdpShare)}% di quello che l’Italia produce in un anno.`,
+    note:
+      interest && interestShare !== null
+        ? t`Gli interessi su questo debito sono costati ${formatBillions(interest.interestSpending)} nell’ultimo rendiconto: ${numberArticle(interestShare)}${decimalFormatter.format(interestShare)}% delle spese finali dello Stato.`
+        : ""
+  });
 }
 
 export function renderDebtExplorer(ctx: AppContext): void {

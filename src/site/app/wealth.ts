@@ -18,9 +18,21 @@ import type {
   WealthThresholdsRow
 } from "../types.ts";
 import { type CategoryBarItem, categoryBarStage, echartsStage, mountCategoryBars, mountStageTimeLine } from "./charts.ts";
-import { changePercent, countLabel, decimalFormatter, escapeHtml, escapeLabel, formatCompactMoney, formatPercent, percentText } from "./format.ts";
+import {
+  changePercent,
+  countLabel,
+  decimalFormatter,
+  escapeHtml,
+  escapeLabel,
+  formatBillions,
+  formatCompactMoney,
+  formatPercent,
+  numberFormatter,
+  percentText
+} from "./format.ts";
 import { LANG, t } from "./i18n.ts";
 import { inflationFactor, realFactor } from "./inflation.ts";
+import { renderPageAnswer } from "./controls.ts";
 import { type PlaygroundScene, controlSelect, metric, mountPlayground, unavailableScene } from "./playground.ts";
 import { shareOf } from "./state.ts";
 
@@ -1238,6 +1250,37 @@ export function createWealthPlayground(ctx: AppContext): PlaygroundController {
   });
 }
 
+// La risposta della pagina: la mediana, non la media. Con 452.527 € di media e 178.112 € di
+// mediana, la media dice quanto ci sarebbe se il patrimonio fosse diviso in parti uguali, la
+// mediana quanto ha la famiglia che sta esattamente a metà classifica: la seconda è quella in
+// cui il lettore si riconosce, e la pagina è "dove ti collochi".
+export function renderWealthAnswer(ctx: AppContext): void {
+  const wealth = ctx.state.wealth;
+  if (!wealth) return;
+  const last = wealth.series.at(-1);
+  if (
+    !last ||
+    !Number.isFinite(last.medianWealth) ||
+    !Number.isFinite(last.meanWealth) ||
+    last.medianWealth === null ||
+    last.meanWealth === null ||
+    last.top10Share === null ||
+    last.netWealth === null
+  )
+    return;
+  const median = last.medianWealth;
+  const mean = last.meanWealth;
+  const topShare = last.top10Share;
+  const net = last.netWealth;
+  renderPageAnswer(ctx.elements.pageAnswer, {
+    label: t`Ricchezza netta mediana · ${last.year} · Banca d’Italia`,
+    value: `${numberFormatter.format(Math.round(median))} €`,
+    sentence: t`è quello che possiede la famiglia a metà classifica (la mediana): metà delle famiglie ha meno, metà ha di più.`,
+    note: t`La media è ${numberFormatter.format(Math.round(mean))} €, molto più alta, perché la tirano su le famiglie più ricche: il 10% in cima possiede il ${decimalFormatter.format(topShare)}% del totale. In tutto le famiglie italiane hanno ${formatBillions(net)} al netto dei debiti.`
+  });
+}
+
 export function renderWealthExplorer(ctx: AppContext): void {
+  renderWealthAnswer(ctx);
   playground(ctx, "wealth").render();
 }
