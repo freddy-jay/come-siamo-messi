@@ -20,6 +20,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Conti distributivi Banca d’Italia": "Banca d’Italia distributional accounts",
   "API ufficiali BDAP": "Official BDAP APIs",
   "Catalogo dei dati": "Data catalogue",
+  pagina: "page",
+  pagine: "pages",
   "Atlante dei sistemi": "Atlas of the systems",
   "Quali domande reggono i dati": "Which questions the data can answer",
   "Non dichiarata": "Not stated",

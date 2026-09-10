@@ -2,13 +2,16 @@
 // griglia "Le altre domande" in home e le domande dello stesso gruppo in fondo alle altre
 // pagine. Aggiungere una pagina vuol dire aggiungere una voce a NAV_LINKS.
 
+import { must } from "../errors.ts";
+import { countLabel } from "./format.ts";
 import { LANG, localHref, otherLanguageHref, pagePath, t } from "./i18n.ts";
 // L'interruttore del tema si disegna DUE volte, ed e' voluto: su schermo largo sta fra gli
 // strumenti a destra, accanto alla scelta della lingua, perche' sono le due scelte che riguardano
 // come si legge la pagina e non che cosa dice; sotto i 992px quella copia sparisce e resta quella
-// in fondo al pannello dell'hamburger, perche' a 390px la barra ha gia' marchio, lingua e
-// hamburger, e un quarto oggetto manda il nome del sito a capo. A ogni larghezza il CSS ne lascia
-// visibile esattamente una.
+// nella riga in fondo al pannello dell'hamburger, perche' a 390px la barra ha gia' marchio, lingua
+// e hamburger, e un quarto oggetto manda il nome del sito a capo. A ogni larghezza il CSS ne
+// lascia visibile esattamente una. La lingua invece resta in barra a ogni larghezza: chi arriva
+// sulla versione che non legge deve trovare l'altra senza aprire il menu.
 import { renderThemeSwitch } from "./theme-switch.ts";
 
 // I gruppi del menu: l'id lega ogni pagina al suo gruppo, l'etichetta è la domanda
@@ -172,23 +175,35 @@ export function renderSiteHeader(): void {
   const navHref = (link: NavLink): string => (isHome && link.href.startsWith("/#") ? link.href.slice(1) : localHref(link.href));
   // Il menu è a gruppi: ogni gruppo è un pulsante che apre l'elenco delle sue pagine,
   // con la domanda accanto al nome. Così la barra resta corta anche quando le pagine crescono.
+  // Nel pannello del telefono lo stesso pulsante è una riga alta 56px con il numero delle
+  // pagine a destra, e ogni pagina mostra solo la sua domanda: il nome la ripeterebbe.
   const groups = NAV_GROUPS.map(group => {
     const links = NAV_LINKS.filter(link => link.group === group.id);
     return `<div class="nav-group">
-        <button type="button" class="nav-group-toggle${links.some(isCurrent) ? " is-current" : ""}" aria-expanded="false" aria-controls="nav-group-${group.id}">${group.label} <span aria-hidden="true">▾</span></button>
+        <button type="button" class="nav-group-toggle${links.some(isCurrent) ? " is-current" : ""}" aria-expanded="false" aria-controls="nav-group-${group.id}"><span class="nav-group-label">${group.label}</span> <span class="nav-group-count">${countLabel(links.length, t`pagina`, t`pagine`)}</span><span class="nav-group-caret" aria-hidden="true">▾</span></button>
         <div class="nav-group-links" id="nav-group-${group.id}" hidden>
           ${links.map(link => `<a href="${navHref(link)}"${isCurrent(link) ? ' aria-current="page"' : ""}><strong>${link.label}</strong><span>${link.question}</span></a>`).join("\n          ")}
         </div>
       </div>`;
   }).join("\n      ");
+  // In fondo al pannello c'è una riga con il tema e il catalogo, che nel pannello non ha un gruppo
+  // suo. La lingua non sta lì: resta in barra, a sinistra dell'hamburger, a ogni larghezza.
+  // Il pulsante dell'hamburger viene prima del menu nell'HTML, anche se sul telefono sta in fondo
+  // alla barra: a pannello aperto il fuoco passa dal pulsante ai gruppi, nell'ordine in cui si
+  // vedono. Il prezzo è che a pannello chiuso il fuoco tocca l'hamburger prima di IT/EN, che gli
+  // sta a sinistra. Su schermo largo il pulsante non c'è e l'ordine resta marchio, menu, strumenti.
   header.innerHTML = `
     <a class="brand" href="${isHome ? "#top" : localHref("/")}" aria-label="${isHome ? t`Come siamo messi, torna all’inizio` : t`Come siamo messi, torna alla home`}">
       <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
       <span>Come siamo messi?</span>
     </a>
+    <button type="button" class="nav-toggle" aria-label="${t`Apri il menu`}" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span><span></span></button>
     <nav aria-label="${t`Navigazione principale`}" id="primary-nav">
       ${groups}
-      ${renderThemeSwitch("panel")}
+      <div class="nav-panel-tools">
+        ${renderThemeSwitch("panel")}
+        <a class="nav-panel-link nav-panel-catalog" href="${localHref("/catalogo")}"${path === "/catalogo" ? ' aria-current="page"' : ""}>${t`Catalogo dei dati`}</a>
+      </div>
     </nav>
     <div class="header-tools">
       ${renderThemeSwitch("header")}
@@ -200,9 +215,15 @@ export function renderSiteHeader(): void {
         }
       </div>
       <a class="source-link" href="${source.href}" target="_blank" rel="noreferrer">${t`Fonte:`} ${source.label} <span aria-hidden="true">↗</span></a>
-      <button type="button" class="nav-toggle" aria-label="${t`Apri il menu`}" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span><span></span></button>
     </div>
   `;
+}
+
+// Apre o chiude un gruppo del menu: il pulsante dice se è aperto, l'elenco si mostra o si nasconde.
+export function setNavGroup(button: Element, open: boolean): void {
+  button.setAttribute("aria-expanded", String(open));
+  const panel = document.getElementById(must(button.getAttribute("aria-controls"), "aria-controls di .nav-group-toggle"));
+  if (panel) panel.hidden = !open;
 }
 
 // Stessa logica per il footer: la pagina fornisce solo il paragrafo descrittivo,

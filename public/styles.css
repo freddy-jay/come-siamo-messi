@@ -692,15 +692,20 @@ a:active { color: var(--primary-active); }
 .brand-mark i:nth-child(2) { height: 14px; background: var(--mark-white); }
 .brand-mark i:nth-child(3) { height: 19px; background: var(--mark-red); }
 /* Menu a gruppi: pochi pulsanti in barra, le pagine (con la loro domanda) nel pannello
-   che ciascuno apre. Sotto i 760px il pannello mobile mostra tutti i gruppi aperti. */
+   che ciascuno apre. Sotto i 992px il menu diventa il pannello dell'hamburger, con il
+   numero delle pagine di ogni gruppo e la riga di tema e catalogo: su schermo largo quei
+   pezzi non si disegnano. */
 .site-header nav { display: flex; gap: 6px; }
 .site-header nav a { color: var(--ink); font-size: 16px; font-weight: 600; text-decoration: none; }
 .nav-group { position: relative; }
 .nav-group-toggle { display: inline-flex; min-height: 44px; align-items: center; gap: 6px; padding: 9px 13px; white-space: nowrap; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--muted); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
 .nav-group-toggle:hover, .nav-group-toggle[aria-expanded="true"] { color: var(--ink); background: var(--card); }
 .nav-group-toggle.is-current { color: var(--ink); box-shadow: inset 0 -2px 0 var(--primary); border-radius: var(--radius-pill) var(--radius-pill) var(--radius) var(--radius); }
-.nav-group-toggle > span { font-size: 12px; transition: transform .15s; }
-.nav-group-toggle[aria-expanded="true"] > span { transform: rotate(180deg); }
+.nav-group-caret { font-size: 12px; transition: transform .15s; }
+.nav-group-toggle[aria-expanded="true"] .nav-group-caret { transform: rotate(180deg); }
+.nav-group-count, .nav-panel-tools { display: none; }
+/* A pannello aperto la pagina sotto non scorre: la classe la mette app.js su <html>. */
+html.nav-locked { overflow: hidden; }
 .nav-group-links { position: absolute; top: calc(100% + 8px); left: 0; z-index: 70; min-width: 340px; padding: 8px; display: grid; gap: 2px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--elevation-medium); }
 .nav-group-links[hidden] { display: none; }
 .nav-group-links a { display: grid; gap: 2px; padding: 10px 12px; border-radius: var(--radius); color: var(--ink); }
@@ -1543,7 +1548,14 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
 }
 /* Con tre gruppi in barra la navigazione estesa sta comoda oltre i ~1020px: sotto si passa
    all'hamburger, sticky ma discreto: si ritira scorrendo in giù e riappare appena si torna
-   su (classe .header-hidden gestita da app.js). Nel pannello i gruppi sono tutti aperti. */
+   su (classe .header-hidden gestita da app.js). La barra tiene marchio, lingua e hamburger:
+   la lingua si cambia senza aprire il menu.
+
+   Il pannello dell'hamburger è un foglio che copre la pagina sotto la barra (sul tablet, dai
+   576px, diventa una scheda: vedi il blocco dopo questo): i tre gruppi come righe uguali da
+   56px con il numero delle pagine, aperto solo quello della pagina corrente, e in fondo una
+   riga con tema e catalogo.
+   Prima i gruppi partivano tutti aperti: dodici voci, e il pannello scorreva dentro se stesso. */
 @media (max-width: 991px) {
   .site-header {
     width: 100%; height: 70px; padding: 0 16px;
@@ -1551,26 +1563,63 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
     background: var(--paper); transition: transform .25s ease;
   }
   .site-header.header-hidden { transform: translateY(-100%); }
+  /* Aperto, barra e pannello sono un foglio solo, con lo stesso fondo. */
+  .site-header.menu-open { background: var(--card); }
   .site-header nav, .source-link { display: none; }
-  .nav-toggle { display: flex; }
+  /* La lingua resta in barra: gli strumenti vanno a destra e l'hamburger li segue a 10px, come
+     prima. Nell'HTML l'hamburger viene prima del menu, per portare il fuoco nel pannello: order
+     lo rimette in fondo alla riga. */
+  .header-tools { margin-left: auto; }
+  .nav-toggle { display: flex; order: 1; margin-left: 10px; }
   .site-header nav.open {
-    display: flex; flex-direction: column; gap: 8px; position: absolute; left: 0; right: 0; top: calc(100% + 10px);
-    max-height: calc(100vh - 90px); overflow-y: auto; padding: 8px 12px 12px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--elevation-medium); z-index: 60;
+    display: flex; flex-direction: column; position: absolute; left: 0; right: 0; top: 100%; z-index: 60;
+    /* 100% è l'altezza della barra senza il suo filo: il foglio arriva al fondo dello schermo
+       anche quando il filo, a densità 1,5, vale 0,67px. Il filo lo ridisegna il foglio. */
+    height: calc(100vh - 100%); height: calc(100dvh - 100%);
+    border-top: 1px solid var(--line);
+    overflow-y: auto; overscroll-behavior: contain;
+    padding: 8px 16px 24px; background: var(--card);
   }
-  .nav-group-toggle { width: 100%; justify-content: space-between; padding: 12px 8px 6px; border-radius: 0; color: var(--primary); font-size: 12px; font-weight: 700; }
-  .nav-group-toggle:hover, .nav-group-toggle[aria-expanded="true"] { background: transparent; color: var(--primary); }
-  .nav-group-toggle.is-current { box-shadow: none; }
-  .nav-group + .nav-group { border-top: 1px solid var(--line); }
-  .nav-group-links { position: static; min-width: 0; padding: 0; border: 0; box-shadow: none; background: transparent; }
-  .site-header nav.open a { padding: 10px 8px; border-radius: var(--radius); color: var(--ink); font-size: 16px; }
-  /* Sotto i 992px l'interruttore lascia la barra e va in fondo al pannello, dove la riga e'
-     larga: torna una riga come le altre, con il segno e la parola, e il filo sopra lo stacca
-     dall'ultimo gruppo di pagine. La copia nell'intestazione sparisce. */
+  .nav-group { border-top: 1px solid var(--line); }
+  /* Il primo gruppo sta subito sotto il filo della barra: un secondo filo lo raddoppierebbe. */
+  .nav-group:first-child { border-top: 0; }
+  .nav-group-toggle { width: 100%; min-height: 56px; gap: 8px; padding: 0; border-radius: 0; color: var(--ink); font-size: 16px; font-weight: 700; }
+  .nav-group-toggle:hover, .nav-group-toggle[aria-expanded="true"] { background: transparent; color: var(--ink); }
+  .nav-group-toggle.is-current { box-shadow: none; border-radius: 0; }
+  .nav-group-count { display: inline; margin-left: auto; color: var(--muted); font-size: 14px; font-weight: 600; }
+  .nav-group-caret { color: var(--muted); }
+  .nav-group-links { position: static; min-width: 0; padding: 0 0 8px; gap: 4px; border: 0; box-shadow: none; background: transparent; }
+  .nav-group-links a { display: flex; align-items: center; min-height: 44px; padding: 10px 8px; }
+  /* Nel pannello la pagina è la sua domanda: il nome la ripeterebbe e raddoppierebbe le righe. */
+  .nav-group-links a strong { display: none; }
+  .nav-group-links a span { font-size: 16px; font-weight: 400; }
+  .nav-group-links a[aria-current="page"] span { color: var(--primary); font-weight: 700; }
+  /* La riga in fondo: tema e catalogo. Il filo sopra chiude l'ultimo gruppo; se lo schermo
+     è troppo stretto la riga va a capo invece di stringere le parole. */
+  .nav-panel-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; padding-top: 8px; border-top: 1px solid var(--line); }
+  .site-header .nav-panel-tools a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-size: 16px; font-weight: 700; }
+  .site-header .nav-panel-tools .nav-panel-catalog { color: var(--primary); }
+  /* Sotto i 992px l'interruttore del tema lascia la barra e va nella riga in fondo al pannello,
+     con il segno e la parola. La copia nell'intestazione sparisce. */
   .theme-switch-header { display: none; }
-  .theme-switch-panel { display: inline-flex; }
-  .theme-switch { width: 100%; height: auto; min-height: 44px; justify-content: flex-start; margin-top: 4px; padding: 10px 8px; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; color: var(--ink); font-size: 16px; font-weight: 600; }
+  .theme-switch-panel { display: inline-flex; width: auto; height: auto; min-height: 44px; gap: 8px; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--ink); font-size: 16px; font-weight: 700; }
   .theme-switch-label { display: inline; }
-  .theme-switch:hover { color: var(--primary); border-color: var(--line); }
+  .theme-switch-panel:hover { color: var(--primary); }
+}
+/* Fra i 576 e i 991px il foglio a tutta pagina lasciava la colonna da 560px appoggiata a
+   sinistra e mezzo schermo bianco: qui il pannello è una scheda sotto l'hamburger, larga
+   420px e alta quanto il suo contenuto, come le tendine del menu su schermo largo. Il velo
+   sotto la scheda copre la pagina, che intanto è inert: un tocco sul velo chiude il menu
+   (app.js tratta l'intestazione come "fuori dal menu"). La barra resta del suo colore. */
+@media (min-width: 576px) and (max-width: 991px) {
+  .site-header.menu-open { background: var(--paper); }
+  .site-header.menu-open::after { content: ""; position: absolute; top: 100%; left: 0; right: 0; height: 100vh; height: 100dvh; z-index: 50; background: var(--backdrop); }
+  .site-header nav.open {
+    left: auto; right: 16px; top: calc(100% + 8px);
+    width: min(420px, calc(100% - 32px));
+    height: auto; max-height: calc(100vh - 100% - 24px); max-height: calc(100dvh - 100% - 24px);
+    padding: 8px 16px 16px; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--elevation-medium);
+  }
 }
 
 @media (max-width: 767px) {
