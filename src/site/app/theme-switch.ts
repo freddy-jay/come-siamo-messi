@@ -138,11 +138,11 @@ export type ThemeSwitchPlace = "header" | "panel";
 // premuto, che è il difetto che l'interruttore euro/quota aveva già avuto.
 export function renderThemeSwitch(place: ThemeSwitchPlace): string {
   const next = otherTheme(currentTheme());
-  // Nel pannello il bottone sta in una riga di parole, accanto a "English" e a "Catalogo dei
-  // dati": un segno da solo, lì, si legge come una decorazione. Prende quindi anche l'etichetta,
-  // che su schermo largo il CSS toglie. L'etichetta è corta ("Pagina scura") perché la riga sta
-  // in 358px; il nome intero resta aria-label ("Passa alla pagina scura") e contiene le parole
-  // che si vedono, come chiede WCAG 2.5.3 a chi comanda il sito con la voce.
+  // Nel pannello il bottone sta in una riga di parole, accanto a "Catalogo dei dati": un segno da
+  // solo, lì, si legge come una decorazione. Prende quindi anche l'etichetta, che su schermo largo
+  // il CSS toglie. L'etichetta è corta ("Pagina scura") perché la riga sta in 358px; il nome
+  // intero resta aria-label ("Passa alla pagina scura") e contiene le parole che si vedono, come
+  // chiede WCAG 2.5.3 a chi comanda il sito con la voce.
   const label = `<span class="theme-switch-label">${STATE_LABEL[next]()}</span>`;
   // La regione che annuncia il tema nuovo esiste una volta sola, accanto alla copia
   // nell'intestazione: è un fratello del bottone, non il bottone, quindi il display:none che a

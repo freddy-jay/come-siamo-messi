@@ -693,8 +693,8 @@ a:active { color: var(--primary-active); }
 .brand-mark i:nth-child(3) { height: 19px; background: var(--mark-red); }
 /* Menu a gruppi: pochi pulsanti in barra, le pagine (con la loro domanda) nel pannello
    che ciascuno apre. Sotto i 992px il menu diventa il pannello dell'hamburger, con la
-   ricerca, il numero delle pagine di ogni gruppo e la riga di tema, lingua e catalogo: su
-   schermo largo quei pezzi non si disegnano. */
+   ricerca, il numero delle pagine di ogni gruppo e la riga di tema e catalogo: su schermo
+   largo quei pezzi non si disegnano. */
 .site-header nav { display: flex; gap: 6px; }
 .site-header nav a { color: var(--ink); font-size: 16px; font-weight: 600; text-decoration: none; }
 .nav-group { position: relative; }
@@ -1551,11 +1551,12 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
 }
 /* Con tre gruppi in barra la navigazione estesa sta comoda oltre i ~1020px: sotto si passa
    all'hamburger, sticky ma discreto: si ritira scorrendo in giù e riappare appena si torna
-   su (classe .header-hidden gestita da app.js). La barra tiene solo marchio e hamburger.
+   su (classe .header-hidden gestita da app.js). La barra tiene marchio, lingua e hamburger:
+   la lingua si cambia senza aprire il menu.
 
    Il pannello dell'hamburger è un foglio che copre la pagina sotto la barra: in cima la
    ricerca alta 48px, poi i tre gruppi come righe uguali da 56px con il numero delle pagine,
-   aperto solo quello della pagina corrente, e in fondo una riga con tema, lingua e catalogo.
+   aperto solo quello della pagina corrente, e in fondo una riga con tema e catalogo.
    Prima i gruppi partivano tutti aperti: dodici voci, e il pannello scorreva dentro se stesso. */
 @media (max-width: 991px) {
   .site-header {
@@ -1566,8 +1567,12 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
   .site-header.header-hidden { transform: translateY(-100%); }
   /* Aperto, barra e pannello sono un foglio solo, con lo stesso fondo. */
   .site-header.menu-open { background: var(--card); }
-  .site-header nav, .source-link, .header-tools .lang-toggle { display: none; }
-  .nav-toggle { display: flex; margin-left: auto; }
+  .site-header nav, .source-link { display: none; }
+  /* La lingua resta in barra: gli strumenti vanno a destra e l'hamburger li segue a 10px, come
+     prima. Nell'HTML l'hamburger viene prima del menu, per portare il fuoco nel pannello: order
+     lo rimette in fondo alla riga. */
+  .header-tools { margin-left: auto; }
+  .nav-toggle { display: flex; order: 1; margin-left: 10px; }
   .site-header nav.open {
     display: flex; flex-direction: column; position: absolute; left: 0; right: 0; top: 100%; z-index: 60;
     /* 100% è l'altezza della barra senza il suo filo: il foglio arriva al fondo dello schermo
@@ -1604,8 +1609,8 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
   .nav-group-links a strong { display: none; }
   .nav-group-links a span { font-size: 16px; font-weight: 400; }
   .nav-group-links a[aria-current="page"] span { color: var(--primary); font-weight: 700; }
-  /* La riga in fondo: tema, lingua e catalogo. Il filo sopra chiude l'ultimo gruppo; sotto i
-     360px la riga va a capo invece di stringere le parole. */
+  /* La riga in fondo: tema e catalogo. Il filo sopra chiude l'ultimo gruppo; se lo schermo
+     è troppo stretto la riga va a capo invece di stringere le parole. */
   .nav-panel-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; padding-top: 8px; border-top: 1px solid var(--line); }
   .site-header .nav-panel-tools a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-size: 16px; font-weight: 700; }
   .site-header .nav-panel-tools .nav-panel-catalog { color: var(--primary); }

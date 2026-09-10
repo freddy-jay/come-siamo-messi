@@ -6,11 +6,13 @@ import { must } from "../errors.ts";
 import { escapeHtml, matchesSearch, searchKey } from "../text.ts";
 import { countLabel } from "./format.ts";
 import { LANG, localHref, otherLanguageHref, pagePath, t } from "./i18n.ts";
-// L'interruttore del tema e la scelta della lingua si disegnano DUE volte, ed e' voluto: su
-// schermo largo stanno fra gli strumenti a destra, perche' sono le due scelte che riguardano come
-// si legge la pagina e non che cosa dice; sotto i 992px quelle copie spariscono e restano quelle
-// nella riga in fondo al pannello dell'hamburger, perche' a 390px la barra tiene solo marchio e
-// hamburger. A ogni larghezza il CSS ne lascia visibile esattamente una.
+// L'interruttore del tema si disegna DUE volte, ed e' voluto: su schermo largo sta fra gli
+// strumenti a destra, accanto alla scelta della lingua, perche' sono le due scelte che riguardano
+// come si legge la pagina e non che cosa dice; sotto i 992px quella copia sparisce e resta quella
+// nella riga in fondo al pannello dell'hamburger, perche' a 390px la barra ha gia' marchio, lingua
+// e hamburger, e un quarto oggetto manda il nome del sito a capo. A ogni larghezza il CSS ne
+// lascia visibile esattamente una. La lingua invece resta in barra a ogni larghezza: chi arriva
+// sulla versione che non legge deve trovare l'altra senza aprire il menu.
 import { renderThemeSwitch } from "./theme-switch.ts";
 
 // I gruppi del menu: l'id lega ogni pagina al suo gruppo, l'etichetta è la domanda
@@ -208,15 +210,13 @@ export function renderSiteHeader(): void {
         </div>
       </div>`;
   }).join("\n      ");
-  // La riga in fondo al pannello: il tema, l'altra lingua e il catalogo, che nel pannello non ha
-  // un gruppo suo. Il nome della lingua è scritto nella lingua stessa, come nel selettore IT/EN.
-  const panelLanguage =
-    LANG === "en"
-      ? `<a class="nav-panel-link" href="${switchHref}" hreflang="it" lang="it">Italiano</a>`
-      : `<a class="nav-panel-link" href="${switchHref}" hreflang="en" lang="en">English</a>`;
-  // Il pulsante dell'hamburger viene prima del menu nell'HTML, anche se sul telefono sta a destra:
-  // a pannello aperto il fuoco passa dal pulsante alla ricerca e poi ai gruppi, nell'ordine in cui
-  // si vedono. Su schermo largo il pulsante non c'è e l'ordine resta marchio, menu, strumenti.
+  // In fondo al pannello c'è una riga con il tema e il catalogo, che nel pannello non ha un gruppo
+  // suo. La lingua non sta lì: resta in barra, a sinistra dell'hamburger, a ogni larghezza.
+  // Il pulsante dell'hamburger viene prima del menu nell'HTML, anche se sul telefono sta in fondo
+  // alla barra: a pannello aperto il fuoco passa dal pulsante alla ricerca e poi ai gruppi,
+  // nell'ordine in cui si vedono. Il prezzo è che a pannello chiuso il fuoco tocca l'hamburger
+  // prima di IT/EN, che gli sta a sinistra. Su schermo largo il pulsante non c'è e l'ordine resta
+  // marchio, menu, strumenti.
   header.innerHTML = `
     <a class="brand" href="${isHome ? "#top" : localHref("/")}" aria-label="${isHome ? t`Come siamo messi, torna all’inizio` : t`Come siamo messi, torna alla home`}">
       <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -232,7 +232,6 @@ export function renderSiteHeader(): void {
       ${groups}
       <div class="nav-panel-tools">
         ${renderThemeSwitch("panel")}
-        ${panelLanguage}
         <a class="nav-panel-link nav-panel-catalog" href="${localHref("/catalogo")}"${path === "/catalogo" ? ' aria-current="page"' : ""}>${t`Catalogo dei dati`}</a>
       </div>
     </nav>
