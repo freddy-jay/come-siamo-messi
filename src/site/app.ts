@@ -48,7 +48,7 @@ import {
 } from "./app/home.ts";
 import { LANG, LOCALE_TAG, t } from "./app/i18n.ts";
 import { rebuildDisplaySeries } from "./app/inflation.ts";
-import { filterPrimaryNav, renderHomeQuestions, renderRelatedQuestions, renderSiteFooter, renderSiteHeader, resetNavSearch, setNavGroup } from "./app/nav.ts";
+import { renderHomeQuestions, renderRelatedQuestions, renderSiteFooter, renderSiteHeader, setNavGroup } from "./app/nav.ts";
 import { renderHomeCarousel } from "./app/questions.ts";
 import { createPensionsPlayground, pensionScenes, renderPensionMissionCard, renderPensionsExplorer } from "./app/pensions.ts";
 import { pageSize, unitMode } from "./app/state.ts";
@@ -164,12 +164,10 @@ function bindEvents(context: AppContext): void {
     }
   };
   const closeNav = (): void => {
-    const nav = must(elements.primaryNav, "#primary-nav");
-    nav.classList.remove("open");
+    must(elements.primaryNav, "#primary-nav").classList.remove("open");
     must(elements.navToggle, ".nav-toggle").setAttribute("aria-expanded", "false");
     must(elements.navToggle, ".nav-toggle").setAttribute("aria-label", t`Apri il menu`);
     lockPage(false);
-    resetNavSearch(nav);
     closeGroups();
   };
   elements.navToggle?.addEventListener("click", () => {
@@ -183,10 +181,12 @@ function bindEvents(context: AppContext): void {
     toggle.setAttribute("aria-expanded", "true");
     toggle.setAttribute("aria-label", t`Chiudi il menu`);
     lockPage(true);
-    // Il pannello si apre con la ricerca vuota e un gruppo solo aperto, quello della pagina
-    // corrente: gli altri sono righe da 56px con il numero delle pagine, a un tocco. Prima
-    // partivano tutti aperti, dodici voci, e il pannello scorreva dentro se stesso.
-    resetNavSearch(nav);
+    // Il pannello si apre con un gruppo solo aperto, quello della pagina corrente: gli altri sono
+    // righe da 56px con il numero delle pagine, a un tocco. Prima partivano tutti aperti, dodici
+    // voci, e il pannello scorreva dentro se stesso.
+    groupToggles().forEach(button => {
+      setNavGroup(button, button.classList.contains("is-current"));
+    });
   });
   elements.primaryNav?.addEventListener("click", event => {
     const target = mustBe(event.target, Element, "bersaglio del click sul menu");
@@ -200,23 +200,8 @@ function bindEvents(context: AppContext): void {
     }
     if (target.closest("a")) closeNav();
   });
-  const navSearch = document.getElementById("nav-search-input");
-  if (navSearch instanceof HTMLInputElement) {
-    navSearch.addEventListener("input", () => {
-      filterPrimaryNav(must(elements.primaryNav, "#primary-nav"), navSearch.value);
-    });
-    // Invio apre la prima pagina trovata: il tasto «Vai» della tastiera del telefono, se no, non
-    // farebbe niente.
-    navSearch.addEventListener("keydown", event => {
-      if (event.key !== "Enter") return;
-      const first = must(elements.primaryNav, "#primary-nav").querySelector(".is-searching .nav-group:not([hidden]) .nav-group-links a:not([hidden])");
-      if (!(first instanceof HTMLAnchorElement)) return;
-      event.preventDefault();
-      first.click();
-    });
-  }
   // Il pannello esiste solo sotto i 992px: se la finestra si allarga con il menu aperto si chiude,
-  // altrimenti la pagina resterebbe bloccata e i gruppi aperti o filtrati finirebbero nella barra.
+  // altrimenti la pagina resterebbe bloccata e i gruppi aperti finirebbero nella barra.
   window.matchMedia("(min-width: 992px)").addEventListener("change", event => {
     if (event.matches && elements.primaryNav?.classList.contains("open")) closeNav();
   });

@@ -72,23 +72,3 @@ export function tidyLabel(value: string | number | null | undefined = ""): strin
 export function escapeLabel(value: string | number | null | undefined = ""): string {
   return escapeHtml(tidyLabel(value));
 }
-
-// La ricerca nel menu del telefono confronta chiavi, non testi: minuscole, senza accenti,
-// con l'apostrofo della tastiera al posto di quello tipografico e gli spazi ridotti a uno.
-// Chi scrive "l'italia" sul telefono deve trovare "L’Italia cresce meno degli altri?", e chi
-// scrive "sanita" deve trovare "Sanità". Sta qui, fra i testi, perché è una foglia senza DOM:
-// i test la importano sotto Node.
-export function searchKey(value: string): string {
-  return value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, " ").trim();
-}
-
-// Una pagina corrisponde quando ogni parola della ricerca compare nel suo testo, in
-// qualunque ordine: "pubblico debito" trova "Debito pubblico". Una ricerca senza parole non
-// trova niente, e la lunghezza minima la decide chi chiama.
-export function matchesSearch(haystack: string, query: string): boolean {
-  const words = searchKey(query)
-    .split(" ")
-    .filter(word => word !== "");
-  const text = searchKey(haystack);
-  return words.length > 0 && words.every(word => text.includes(word));
-}

@@ -692,9 +692,9 @@ a:active { color: var(--primary-active); }
 .brand-mark i:nth-child(2) { height: 14px; background: var(--mark-white); }
 .brand-mark i:nth-child(3) { height: 19px; background: var(--mark-red); }
 /* Menu a gruppi: pochi pulsanti in barra, le pagine (con la loro domanda) nel pannello
-   che ciascuno apre. Sotto i 992px il menu diventa il pannello dell'hamburger, con la
-   ricerca, il numero delle pagine di ogni gruppo e la riga di tema e catalogo: su schermo
-   largo quei pezzi non si disegnano. */
+   che ciascuno apre. Sotto i 992px il menu diventa il pannello dell'hamburger, con il
+   numero delle pagine di ogni gruppo e la riga di tema e catalogo: su schermo largo quei
+   pezzi non si disegnano. */
 .site-header nav { display: flex; gap: 6px; }
 .site-header nav a { color: var(--ink); font-size: 16px; font-weight: 600; text-decoration: none; }
 .nav-group { position: relative; }
@@ -703,10 +703,7 @@ a:active { color: var(--primary-active); }
 .nav-group-toggle.is-current { color: var(--ink); box-shadow: inset 0 -2px 0 var(--primary); border-radius: var(--radius-pill) var(--radius-pill) var(--radius) var(--radius); }
 .nav-group-caret { font-size: 12px; transition: transform .15s; }
 .nav-group-toggle[aria-expanded="true"] .nav-group-caret { transform: rotate(180deg); }
-.nav-search, .nav-search-status, .nav-group-count, .nav-panel-tools { display: none; }
-/* Le pagine e i gruppi che la ricerca del pannello scarta: le regole di display dei link
-   vincerebbero sull'attributo hidden del browser. */
-.nav-group[hidden], .nav-group-links a[hidden] { display: none; }
+.nav-group-count, .nav-panel-tools { display: none; }
 /* A pannello aperto la pagina sotto non scorre: la classe la mette app.js su <html>. */
 html.nav-locked { overflow: hidden; }
 .nav-group-links { position: absolute; top: calc(100% + 8px); left: 0; z-index: 70; min-width: 340px; padding: 8px; display: grid; gap: 2px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--elevation-medium); }
@@ -1554,9 +1551,10 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
    su (classe .header-hidden gestita da app.js). La barra tiene marchio, lingua e hamburger:
    la lingua si cambia senza aprire il menu.
 
-   Il pannello dell'hamburger è un foglio che copre la pagina sotto la barra: in cima la
-   ricerca alta 48px, poi i tre gruppi come righe uguali da 56px con il numero delle pagine,
-   aperto solo quello della pagina corrente, e in fondo una riga con tema e catalogo.
+   Il pannello dell'hamburger è un foglio che copre la pagina sotto la barra (sul tablet, dai
+   576px, diventa una scheda: vedi il blocco dopo questo): i tre gruppi come righe uguali da
+   56px con il numero delle pagine, aperto solo quello della pagina corrente, e in fondo una
+   riga con tema e catalogo.
    Prima i gruppi partivano tutti aperti: dodici voci, e il pannello scorreva dentro se stesso. */
 @media (max-width: 991px) {
   .site-header {
@@ -1580,29 +1578,16 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
     height: calc(100vh - 100%); height: calc(100dvh - 100%);
     border-top: 1px solid var(--line);
     overflow-y: auto; overscroll-behavior: contain;
-    /* Sul tablet il foglio resta largo quanto lo schermo, ma la colonna si ferma a 560px: una
-       riga da 788px mette il numero delle pagine lontano dal nome del gruppo. */
-    padding: 20px max(16px, calc(100% - 576px)) 24px 16px; background: var(--card);
+    padding: 8px 16px 24px; background: var(--card);
   }
-  .nav-search { display: flex; align-items: center; gap: 10px; min-height: 48px; margin: 0 0 16px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--card); color: var(--muted); cursor: text; }
-  .nav-search:focus-within { outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-offset); }
-  .nav-search svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
-  /* 16px e non meno: sotto, Safari su iPhone ingrandisce la pagina quando il campo prende il fuoco. */
-  .nav-search input { flex: 1; min-width: 0; height: 46px; padding: 0; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 16px; -webkit-appearance: none; appearance: none; }
-  .nav-search input::placeholder { color: var(--muted); opacity: 1; }
-  .nav-search input:focus { outline: none; }
-  .nav-search-status { display: block; margin: 0 0 16px; color: var(--muted); font-size: 16px; }
-  .nav-search-status:empty { margin: 0; }
   .nav-group { border-top: 1px solid var(--line); }
+  /* Il primo gruppo sta subito sotto il filo della barra: un secondo filo lo raddoppierebbe. */
+  .nav-group:first-child { border-top: 0; }
   .nav-group-toggle { width: 100%; min-height: 56px; gap: 8px; padding: 0; border-radius: 0; color: var(--ink); font-size: 16px; font-weight: 700; }
   .nav-group-toggle:hover, .nav-group-toggle[aria-expanded="true"] { background: transparent; color: var(--ink); }
   .nav-group-toggle.is-current { box-shadow: none; border-radius: 0; }
   .nav-group-count { display: inline; margin-left: auto; color: var(--muted); font-size: 14px; font-weight: 600; }
   .nav-group-caret { color: var(--muted); }
-  /* Durante la ricerca il numero delle pagine del gruppo non è più quello che si vede sotto:
-     resta la freccia, e il conto lo dice la regione di stato. */
-  nav.is-searching .nav-group-count { display: none; }
-  nav.is-searching .nav-group-caret { margin-left: auto; }
   .nav-group-links { position: static; min-width: 0; padding: 0 0 8px; gap: 4px; border: 0; box-shadow: none; background: transparent; }
   .nav-group-links a { display: flex; align-items: center; min-height: 44px; padding: 10px 8px; }
   /* Nel pannello la pagina è la sua domanda: il nome la ripeterebbe e raddoppierebbe le righe. */
@@ -1620,6 +1605,21 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
   .theme-switch-panel { display: inline-flex; width: auto; height: auto; min-height: 44px; gap: 8px; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--ink); font-size: 16px; font-weight: 700; }
   .theme-switch-label { display: inline; }
   .theme-switch-panel:hover { color: var(--primary); }
+}
+/* Fra i 576 e i 991px il foglio a tutta pagina lasciava la colonna da 560px appoggiata a
+   sinistra e mezzo schermo bianco: qui il pannello è una scheda sotto l'hamburger, larga
+   420px e alta quanto il suo contenuto, come le tendine del menu su schermo largo. Il velo
+   sotto la scheda copre la pagina, che intanto è inert: un tocco sul velo chiude il menu
+   (app.js tratta l'intestazione come "fuori dal menu"). La barra resta del suo colore. */
+@media (min-width: 576px) and (max-width: 991px) {
+  .site-header.menu-open { background: var(--paper); }
+  .site-header.menu-open::after { content: ""; position: absolute; top: 100%; left: 0; right: 0; height: 100vh; height: 100dvh; z-index: 50; background: var(--backdrop); }
+  .site-header nav.open {
+    left: auto; right: 16px; top: calc(100% + 8px);
+    width: min(420px, calc(100% - 32px));
+    height: auto; max-height: calc(100vh - 100% - 24px); max-height: calc(100dvh - 100% - 24px);
+    padding: 8px 16px 16px; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--elevation-medium);
+  }
 }
 
 @media (max-width: 767px) {
