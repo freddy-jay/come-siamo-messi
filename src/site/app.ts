@@ -48,7 +48,7 @@ import {
 } from "./app/home.ts";
 import { LANG, LOCALE_TAG, t } from "./app/i18n.ts";
 import { rebuildDisplaySeries } from "./app/inflation.ts";
-import { renderHomeQuestions, renderRelatedQuestions, renderSiteFooter, renderSiteHeader } from "./app/nav.ts";
+import { filterPrimaryNav, renderHomeQuestions, renderRelatedQuestions, renderSiteFooter, renderSiteHeader, resetNavSearch, setNavGroup } from "./app/nav.ts";
 import { renderHomeCarousel } from "./app/questions.ts";
 import { createPensionsPlayground, pensionScenes, renderPensionMissionCard, renderPensionsExplorer } from "./app/pensions.ts";
 import { pageSize, unitMode } from "./app/state.ts";
@@ -144,34 +144,49 @@ function bindEvents(context: AppContext): void {
   // La soglia compatta del diagramma di flusso: era un ascolto registrato all'import di
   // home.ts, cioè un effetto del modulo. Ora nasce qui, con il contesto in mano.
   bindHomeMedia(context);
+  const header = document.querySelector(".site-header");
   const groupToggles = (): HTMLElement[] => [...document.querySelectorAll(".nav-group-toggle")].map(node => mustBe(node, HTMLElement, ".nav-group-toggle"));
-  const setGroup = (button: HTMLElement, open: boolean): void => {
-    button.setAttribute("aria-expanded", String(open));
-    const panel = document.getElementById(must(button.getAttribute("aria-controls"), "aria-controls di .nav-group-toggle"));
-    if (panel) panel.hidden = !open;
-  };
   const closeGroups = (): HTMLElement | undefined => {
     const open = groupToggles().find(button => button.getAttribute("aria-expanded") === "true");
     groupToggles().forEach(button => {
-      setGroup(button, false);
+      setNavGroup(button, false);
     });
     return open;
   };
+  // Sotto i 992px il pannello copre la pagina: mentre è aperto la pagina sotto non scorre e non
+  // prende il fuoco (inert), così Tab e il lettore di schermo restano nel menu invece di perdersi
+  // dietro il foglio. L'intestazione è figlia diretta di <body> e resta viva.
+  const lockPage = (locked: boolean): void => {
+    document.documentElement.classList.toggle("nav-locked", locked);
+    header?.classList.toggle("menu-open", locked);
+    for (const node of document.body.children) {
+      if (node !== header && node instanceof HTMLElement) node.inert = locked;
+    }
+  };
   const closeNav = (): void => {
-    must(elements.primaryNav, "#primary-nav").classList.remove("open");
+    const nav = must(elements.primaryNav, "#primary-nav");
+    nav.classList.remove("open");
     must(elements.navToggle, ".nav-toggle").setAttribute("aria-expanded", "false");
     must(elements.navToggle, ".nav-toggle").setAttribute("aria-label", t`Apri il menu`);
+    lockPage(false);
+    resetNavSearch(nav);
     closeGroups();
   };
   elements.navToggle?.addEventListener("click", () => {
-    const open = must(elements.primaryNav, "#primary-nav").classList.toggle("open");
+    const nav = must(elements.primaryNav, "#primary-nav");
+    if (nav.classList.contains("open")) {
+      closeNav();
+      return;
+    }
+    nav.classList.add("open");
     const toggle = must(elements.navToggle, ".nav-toggle");
-    toggle.setAttribute("aria-expanded", String(open));
-    toggle.setAttribute("aria-label", open ? t`Chiudi il menu` : t`Apri il menu`);
-    // Nel pannello mobile i gruppi partono tutti aperti: l'elenco completo è a un tocco.
-    groupToggles().forEach(button => {
-      setGroup(button, open);
-    });
+    toggle.setAttribute("aria-expanded", "true");
+    toggle.setAttribute("aria-label", t`Chiudi il menu`);
+    lockPage(true);
+    // Il pannello si apre con la ricerca vuota e un gruppo solo aperto, quello della pagina
+    // corrente: gli altri sono righe da 56px con il numero delle pagine, a un tocco. Prima
+    // partivano tutti aperti, dodici voci, e il pannello scorreva dentro se stesso.
+    resetNavSearch(nav);
   });
   elements.primaryNav?.addEventListener("click", event => {
     const target = mustBe(event.target, Element, "bersaglio del click sul menu");
@@ -180,10 +195,30 @@ function bindEvents(context: AppContext): void {
       const open = toggle.getAttribute("aria-expanded") !== "true";
       // Su desktop si apre un gruppo alla volta; nel pannello mobile ogni gruppo si piega da solo.
       if (!must(elements.primaryNav, "#primary-nav").classList.contains("open")) closeGroups();
-      setGroup(mustBe(toggle, HTMLElement, ".nav-group-toggle"), open);
+      setNavGroup(toggle, open);
       return;
     }
     if (target.closest("a")) closeNav();
+  });
+  const navSearch = document.getElementById("nav-search-input");
+  if (navSearch instanceof HTMLInputElement) {
+    navSearch.addEventListener("input", () => {
+      filterPrimaryNav(must(elements.primaryNav, "#primary-nav"), navSearch.value);
+    });
+    // Invio apre la prima pagina trovata: il tasto «Vai» della tastiera del telefono, se no, non
+    // farebbe niente.
+    navSearch.addEventListener("keydown", event => {
+      if (event.key !== "Enter") return;
+      const first = must(elements.primaryNav, "#primary-nav").querySelector(".is-searching .nav-group:not([hidden]) .nav-group-links a:not([hidden])");
+      if (!(first instanceof HTMLAnchorElement)) return;
+      event.preventDefault();
+      first.click();
+    });
+  }
+  // Il pannello esiste solo sotto i 992px: se la finestra si allarga con il menu aperto si chiude,
+  // altrimenti la pagina resterebbe bloccata e i gruppi aperti o filtrati finirebbero nella barra.
+  window.matchMedia("(min-width: 992px)").addEventListener("change", event => {
+    if (event.matches && elements.primaryNav?.classList.contains("open")) closeNav();
   });
   document.addEventListener("keydown", event => {
     if (event.key !== "Escape") return;
@@ -202,7 +237,6 @@ function bindEvents(context: AppContext): void {
   });
   // Su mobile l'header è sticky ma si ritira scendendo, per non coprire i contenuti;
   // riappare appena si scrolla verso l'alto, così menu e navigazione restano a un tocco.
-  const header = document.querySelector(".site-header");
   if (header) {
     let lastScrollY = window.scrollY;
     window.addEventListener(
