@@ -777,6 +777,13 @@ html.nav-locked { overflow: hidden; }
 /* Selettore lingua: due segmenti IT/EN, quello attivo pieno con i colori del marchio. */
 .lang-toggle { display: inline-flex; padding: 3px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--card); font-family: var(--font-display); font-size: 12px; font-weight: 700; }
 .lang-toggle a, .lang-toggle span { padding: 7px 10px; border-radius: var(--radius-pill); line-height: 1; color: var(--ink); text-decoration: none; }
+/* La pastiglia disegnata resta di 26px, ma il link si tocca su 44x44px: il bersaglio è un
+   riquadro trasparente che appartiene al link stesso, centrato su di lui, così né la pastiglia
+   né l'intestazione crescono. Lo spazio c'è: 10px di distanza dai comandi accanto. Solo il
+   link è posizionato: se lo fosse anche la lingua corrente, che in inglese viene dopo nel
+   markup, si disegnerebbe sopra il bersaglio e ne coprirebbe il lato destro. */
+.lang-toggle a { position: relative; }
+.lang-toggle a::before { content: ""; position: absolute; top: 50%; left: 50%; width: max(100%, 44px); height: 44px; transform: translate(-50%, -50%); }
 .lang-toggle span { background: var(--primary); color: var(--on-primary); }
 .lang-toggle a:hover, .lang-toggle a:focus-visible { color: var(--ink); background: var(--paper); }
 /* Interruttore del tema: un bottone solo, con la luna sulla pagina chiara e il sole su quella
