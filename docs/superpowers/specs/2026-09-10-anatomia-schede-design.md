@@ -1,10 +1,12 @@
 # Anatomia condivisa delle schede e selettore della misura: disegno
 
-Data: 2026-09-10. Ramo: `claude/anatomia-condivisa-redesign-03a922`, da `main`.
+Data: 2026-09-10. Ramo: `claude/pr-design-review-3jgr1o`, da `main` a `5f38135`.
 
 Fonte: handoff «Revisione e specifica · 9 settembre 2026» (`App evaluation and update checklist.zip`,
-`design_handoff_mobile_first/`), specifiche 1 e 3 di 5. Mockup delle nove pagine a 390 e 1280 px, con i
-testi e le cifre di oggi: https://claude.ai/code/artifact/c085841e-60da-4f40-8e31-2df38a492e6d
+`design_handoff_mobile_first/`), specifiche 1 e 3 di 5, nella versione che contiene la schermata
+`euro-switch` e la sezione «La correzione per l'inflazione è un interruttore, non un tab». Mockup delle
+nove pagine a 390 e 1280 px, con i testi e le cifre di oggi:
+https://claude.ai/code/artifact/c085841e-60da-4f40-8e31-2df38a492e6d
 
 ## Che cosa si vuole
 
@@ -16,156 +18,298 @@ copia a mano del playground in `src/site/regioni.ts`, il DOM di `src/site/europe
 Poi un selettore della misura unico al posto di `.unit-switch`, `.view-switch` e dei menu a tendina con
 poche voci.
 
-## Decisioni prese (10 settembre 2026)
+## Decisioni prese
 
 1. **Si parte da `main`, non dalla PR #21.** La PR #21 (`claude/uiux-feedback-implementation-1ec3b3`)
-   è un primo giro da un handoff precedente: è in conflitto con `main` su circa 31 file e alcune sue
-   scelte sono smentite dal nuovo handoff (frecce ‹ › sui chip degli anni, niente pannello «Tutti gli
-   anni», tab sopra il grafico). Resta aperta finché questo lavoro non la sostituisce.
-2. **Struttura, non contenuto.** Ogni pagina tiene domande, cifre, note, fonti e comandi di oggi:
-   cambiano ordine, posto e forma. Riscrivere le pagine come nei mockup del handoff (h1 che diventa la
-   domanda, mazzi tolti, schede fuse) è un passaggio a sé.
-3. **L'anatomia è quella del mockup** qui sopra.
-4. **Il selettore della misura (specifica 3) entra in questo lavoro.**
+   era un primo giro da un handoff precedente, in conflitto con `main` su circa 31 file e smentita in
+   più punti dal nuovo documento (frecce ‹ › sui chip degli anni, niente pannello «Tutti gli anni»,
+   tab sopra il grafico). È stata chiusa senza unirla il 10 settembre.
+2. **Il passaggio 3 dell'ordine di lavoro è già in parte fatto.** `main` contiene la PR #23: nel
+   pannello del telefono i gruppi sono richiusi e sono righe da 56 px con il conteggio delle pagine.
+   Della specifica del menu restano la ricerca e la decisione sulla barra fissa in basso, che il
+   documento rimanda a dopo la misura di «seconda pagina visitata».
+3. **Struttura, non contenuto.** Ogni pagina tiene domande, cifre, note, fonti e comandi di oggi:
+   cambiano ordine, posto e forma. Riscrivere le pagine come nei mockup (mazzi tolti, schede fuse,
+   Sankey sotto la piega) è un passaggio a sé.
+4. **L'anatomia è per pagina, non per scheda.** I mockup (`mk-pensioni.png`, `mk-pensioni-d.png`,
+   `mk-debito.png`) mettono una volta sola, sopra le schede, l'occhiello «tema · fonte», la domanda
+   che è l'h1, il blocco risposta e la fila degli anni; la scheda porta solo un titolino sopra la
+   tela («Dal 2000 a oggi»), il grafico, la legenda e il piede. La prima stesura di questo documento
+   la descriveva per scheda: era sbagliata, e sul mazzo di `/ricchezza`, che è di sette schede,
+   avrebbe ripetuto sette volte lo stesso occhiello, la stessa domanda e la stessa fila di anni.
+5. **Il selettore della misura (specifica 3) entra in questo lavoro**, al posto di `.unit-switch`, del
+   `.view-switch` che cambia lettura e dei menu con due-quattro voci.
+6. **La correzione per l'inflazione è un interruttore, non un tab.** Questa era la decisione aperta
+   della prima stesura, che elencava cinque opzioni senza raccomandare. Il documento del designer la
+   chiude: interruttore su ogni scheda in euro, con uno stato solo per pagina. La sua riga «Scartato»
+   elenca esattamente le altre quattro opzioni di quella tabella, e dice che i tab
+   («Miliardi · % del PIL · Euro di oggi») erano «le prime bozze di questa specifica». Il disegno è
+   nella sezione «L'interruttore degli euro di oggi», più sotto.
 
 ## Aperto
 
-### Dove vive «Come pubblicato / Rivalutato a oggi»
+Tre cose. Nessuna blocca il passaggio 1: per ognuna qui c'è la regola con cui si lavora finché il
+designer non dice altro.
 
-Com'è oggi:
+### 1. Le tab stanno sopra o sotto il grafico
 
-- un comando solo in cima a `/pensioni`, `/debito-pubblico`, `/ricchezza` e alla home
-  (`#value-mode-switch`);
-- cambia ogni scheda della pagina che mostra euro, traducendo gli anni passati in euro di oggi con
-  l'indice ISTAT;
-- non tocca quote (% del PIL, % delle spese finali), conteggi e indici, né le schede che lo dichiarano
-  («Questa scheda resta come pubblicata», `src/site/app/playground.ts:358`);
-- non vale prima del 2003, perché l'indice ISTAT del portale parte da lì;
-- non si salva: sta in memoria (`valueMode: "nominal"` in `src/site/context.ts:60`, scritto dal clic
-  in `src/site/app.ts:240`) e a ogni caricamento di pagina torna «Come pubblicato».
+Il documento dice tutte e due le cose. Nella specifica 1 i comandi stanno «sempre sopra il grafico:
+anno, poi modo di lettura, poi il confronto»; nella specifica 3 la riga di tab «sta sotto il grafico e
+non sopra perché cambia la lettura, non il dato». I suoi mockup fanno tutte e due: sotto in Pensioni,
+Ricchezza e nella scheda principale del Debito, sopra nella scheda «Com'è fatto» del Debito
+(Forma · Chi lo possiede · Durata).
 
-Perché si scontra con il selettore della misura: una riga di tab è un elenco di scelte che si escludono,
-cioè una domanda sola. La misura (Mediana / Media / Totale, % del PIL / Valore assoluto) è una domanda
-della scheda; la correzione degli euro è un sì/no indipendente, che oggi vale per tutta la pagina.
-Metterle nella stessa riga le moltiplica: 3 × 2 = 6 tab su Ricchezza · Quanta ricchezza, 4 × 2 = 8 su
-Conti e depositi. La specifica 3 del handoff fa proprio così («Miliardi · % del PIL · Euro di oggi»),
-ma i suoi mockup non disegnano le schede di Ricchezza, che sono quelle dove non regge.
+Regola con cui si lavora: **sotto il grafico quando la tab rilegge la stessa serie** (Miliardi · % del
+PIL, Mediana · Media · Totale), **sopra quando sceglie quale serie si vede** (Forma · Chi lo possiede ·
+Durata). Nel primo caso il lettore guarda e poi decide come rileggere; nel secondo la tab è la domanda
+della scheda, e senza di lei il grafico non esiste. Nella scheda a due colonne le tab del primo tipo
+stanno in fondo alla colonna sinistra.
 
-| | Dove sta il comando | Che cosa cambia un tocco | Comandi su una scheda in euro |
-|---|---|---|---|
-| **A. Un comando per pagina** (oggi) | In cima alla pagina | Tutte le schede in euro della pagina | 0 (le tab portano solo la misura) |
-| **B. Tab in più** (il handoff) | Nella riga di tab di ogni scheda | Tutte le schede in euro della pagina | 1 riga, fino a 8 tab |
-| **C. Interruttore su ogni scheda** | Accanto alle tab | Tutte le schede in euro della pagina | 2 (tab e interruttore) |
-| **D. Interruttore indipendente** | Accanto alle tab | Solo quella scheda | 2 (tab e interruttore) |
-| **E. Nessun interruttore** | Da nessuna parte | Niente | 0: la risposta mostra le due cifre |
+### 2. Il perimetro del selettore della misura
 
-- **A.** Un posto, un significato, niente moltiplicazioni; dice il vero sul fatto che vale per la
-  pagina. Sul telefono però sta lontano dal grafico che si sta leggendo, sta sopra schede che non
-  tocca, e la specifica 3 lo toglie.
-- **B.** Tutto quello che serve a leggere una scheda sta in una riga, come nei mockup del handoff. Su
-  Ricchezza fa 6 e 8 tab, e sopra le tre la riga scorre sul telefono; una tab che sembra della scheda
-  cambia anche le altre; mescola due domande nello stesso elenco.
-- **C.** Si vede dove si guarda e le tab restano 2 o 3. Due comandi per scheda; sembra locale ma vale
-  per tutte, quindi serve una riga come «vale per tutta la pagina»; occupa una riga in più a 390 px.
-- **D.** Cambia solo quello che si tocca. Due schede della stessa pagina possono mostrare lo stesso
-  anno in euro diversi, una accanto all'altra: chi le confronta viene ingannato senza che nessuno glielo
-  dica. Più stato da portare nei link.
-- **E.** Nessun comando; il sito lo fa già in un punto («euro come pubblicati: in euro di oggi sono
-  +30,1 mld € (+32,7%)»). La tela mostra bene una serie sola: si perde il grafico rivalutato e resta
-  solo la cifra; le risposte si fanno più dense.
+Tre differenze fra il documento e questa spec, tutte piccole:
 
-Le domande che decidono:
+- **`/lavoro`.** Il documento dice che ha «una lettura sola» e non usa le tab. Ma
+  `src/site/come-va.ts:602` ha un `.view-switch` con nome accessibile «Come leggere le serie», che
+  cambia esattamente la lettura. Regola: entra, perché è la stessa scelta scritta una quarta volta.
+- **`/le-mie-tasse`.** Il documento la elenca (Euro · Al giorno · %); questa spec tiene la pagina
+  fuori. Regola: il componente si costruisce ora, la pagina lo adotta nel passaggio 2 del documento,
+  insieme allo scontrino e alla mediana precompilata.
+- **«Mostra» di Regioni** (due voci). Non è nell'elenco del documento ma sono due letture: entra.
 
-1. Un tocco deve cambiare solo quella scheda (D) o tutte le schede in euro della pagina (A, B, C)?
-2. Il comando sta una volta per pagina (A) o su ogni scheda (B, C, D)?
-3. Una riga di più di tre tab va bene sul telefono (serve solo a B)?
-4. Al lettore serve il grafico rivalutato o basta la cifra rivalutata (E)?
-5. La scelta deve sopravvivere al cambio di pagina o a un link condiviso? Oggi no: qualunque opzione,
-   tenerla vuol dire metterla nell'URL o in memoria del browser.
+Da correggere nel documento, non qui: attribuisce `.unit-switch` a `/regioni`. Nel codice
+`.unit-switch` esiste in un punto solo, `src/site/app/playground.ts:288`, ed è l'euro/quota di
+Pensioni, Debito e Ricchezza.
 
-Vero con qualunque opzione: quote, conteggi e indici non cambiano mai e la scheda lo dice; gli anni
-prima del 2003 non si rivalutano e la scheda dice quali; le etichette dicono sempre in quali euro sono
-i numeri.
+### 3. La sparkline entra nel passaggio 1
 
-### Una PR o due
+Il documento la definisce come il secondo e unico altro tipo di grafico (linea sola in `--primary`,
+2 px, punto sull'ultimo valore, da 36 a 70 px, mai barre in piccolo) e la usa nella scheda scura
+«Quanti pensionati» del mockup desktop. La prima stesura la teneva fuori.
 
-Anatomia e selettore insieme, oppure il selettore in una PR impilata su quella dell'anatomia.
+Regola: entra, ma non è lavoro nuovo. Il componente c'è già,
+`renderEchartsSparkline` (`src/site/app/charts.ts:548`), e ha già `shape: "bars" | "line"`. Oggi
+quattro chiamate passano `"line"` e una cade sul default, che è `"bars"`
+(`src/site/app/questions.ts:406`). Il lavoro è invertire il default e togliere la forma a barre:
+è chiudere una porta, non aprire un cantiere.
 
 ## L'anatomia (specifica 1)
 
-### L'ordine dei nodi, uguale a ogni larghezza
+### Quello che sta una volta per pagina
 
-1. **Domanda e fonte.** Occhiello 14 px 700 `--muted` con il filo 22×2 px `--primary`, nella forma
-   «tema · fonte» («Analisi interattiva» diventa il nome della fonte). Titolo della scheda a 24 px
-   sotto i 768 px e 32 px sopra: la specifica chiede 32 e 48 per la domanda che è l'h1 della pagina,
-   ma qui ogni pagina tiene il suo h1 sopra le schede.
+1. **Occhiello e domanda.** Filo 22×2 px `--primary`, occhiello 14 px 700 `--muted` nella forma
+   «tema · fonte» («Pensioni · Eurostat»), poi l'h1 con la domanda: 32 px sotto i 768 px, 48 px sopra,
+   `--tracking-tight`. Oggi gli h1 vanno da 40 a 56 px e ogni pagina si scrive il suo `clamp()`
+   (`.section-heading h1`, `.regions-page h1`, `.come-va-page h1`, `.income-intro h1`). Il titolo
+   prende un ruolo in `:root` come le cifre, altrimenti torna a scollegarsi come si erano scollegate
+   le cifre prima di `test/type-scale.test.ts`.
 2. **Risposta.** `--surface-soft`, bordo sinistro 4 px `--primary`, padding 16 px; etichetta 14 px
-   `--muted`, cifra 40 px 700 `--primary`, frase 16 px `--ink`. La base è `.europe-answer`. È la prima
-   cifra della lettura di oggi (il primo `metric` di `mountPlayground`, il primo riquadro di
-   `.analysis-card-value`). La cifra prende la misura da `--type-answer` (`test/type-scale.test.ts`),
-   che oggi va da 28 a 40 px: il piano decide se alzarne il minimo.
-3. **Comandi.** Anno, poi misura, poi confronto. I select che restano sono alti 44 px sul select
-   stesso, non sull'etichetta.
-4. **Grafico.** Sopra la tela una riga «anno · valore» in `--font-mono` 14 px, scritta con
-   `textContent` da `renderEchartsTimeLine`, `mountCategoryBars` e `mountStackedBar`: il valore scelto
-   non vive solo nel tooltip. Altezza `--chart-height`: 240 px sotto i 576, 300 fino a 991, 360 da
-   992. Eccezioni dichiarate, con l'altezza decisa dal numero di righe: barre per categoria, le 21
-   regioni (righe da 44 px, perché si toccano), la classifica europea, i tre pannelli di `/lavoro`.
-   Sotto i 992 px nessun nome di categoria dentro la tela: i nomi dei governi escono e la riga sopra il
-   grafico nomina il governo del trimestre scelto.
-5. **Legenda a righe.** Griglia `12px minmax(0,1fr) auto minmax(44px,auto)`, pallino 10×10 con
-   `margin-top: 7px`, valore e quota in `--font-mono` 500 con `tabular-nums`. Le cifre di contorno di
-   oggi (le altre voci di `.playground-readout`) diventano righe senza pallino; un valore lungo («In
-   rosso di 82,2 mld €») va sotto il nome invece di schiacciarlo.
-6. **Piede.** La nota di metodo, poi la fonte 14 px `--muted` a sinistra e **Condividi** 14 px 700
+   `--muted`, cifra 40 px 700 `--primary`, frase 16 px `--ink` che dice che cosa significa. La base è
+   `.europe-answer` (`public/styles.css:1757`), che ha già fondo, bordo e raggio giusti. La cifra
+   prende la misura da `--type-answer`, oggi `clamp(28px, 3vw, 40px)`: alzare il minimo a 40 px resta
+   dentro `test/type-scale.test.ts`, perché `--type-figure` arriva a 32.
+3. **Fila degli anni.** Etichetta «ANNO» e «Tutti gli anni» sulla prima riga, chip sulla seconda. È la
+   specifica 2, fuori da questo passaggio: finché non arriva, il select resta e prende
+   `min-height: 44px` sul select stesso, e l'anno si scrive nella frase della risposta. Il documento è
+   esplicito: i chip senza il pannello sono l'unica opzione peggiore di oggi.
+
+### Quello che sta in ogni scheda
+
+4. **Titolo della scheda e Confronta.** Titolino 16 px 700 sopra la tela, a sinistra; il chip
+   «Confronta» da 44 px a destra (specifica 4, fuori da questo passaggio).
+5. **Riga «anno · valore».** In `--font-mono` 14 px sopra la tela, scritta con `textContent` da
+   `renderEchartsTimeLine`, `mountCategoryBars` e `mountStackedBar`. Il valore scelto non vive solo nel
+   tooltip: su un telefono il tooltip chiede di tenere il dito premuto, cioè è una risposta che spesso
+   non arriva. Quando il dato di quell'anno non è pubblicato, la riga lo dice e non stima nulla.
+6. **Grafico.** Altezza `--chart-height`, variabile nuova da definire in `:root`: 240 px sotto i 576,
+   300 fino a 991, 360 da 992. Eccezioni dichiarate, con l'altezza decisa dal numero di righe: barre
+   per categoria, le 21 regioni (righe da 44 px, perché si toccano), la classifica europea, i tre
+   pannelli di `/lavoro` (300 px sotto i 992, non 500 come oggi). Sotto i 992 px nessun nome di
+   categoria dentro la tela: i nomi dei governi escono, diventano chip sopra il grafico, e la riga
+   sopra la tela nomina il governo del trimestre scelto.
+7. **Legenda a righe.** Griglia `12px minmax(0,1fr) auto minmax(44px,auto)`, allineamento `start`,
+   pallino 10×10 con `margin-top: 7px` perché resti sulla prima riga del nome, valore e quota in
+   `--font-mono` 500 con `tabular-nums`. La riga cresce: «Contributi di lavoratori e imprese» è il nome
+   più lungo del portale e a 390 px sta su due righe. Le cifre di contorno di oggi (le altre voci di
+   `.playground-readout`) diventano righe senza pallino. Ogni serie che sta nel grafico sta anche in
+   legenda con il suo colore; un residuo senza fetta propria va scritto che è un residuo.
+8. **Tab della misura**, e sotto **l'interruttore degli euro di oggi**. Le due sezioni qui sotto.
+9. **Piede.** La nota di metodo, poi la fonte 14 px `--muted` a sinistra e **Condividi** 14 px 700
    `--primary` a destra (`navigator.share`, altrimenti copia del link). Il link porta lo stato della
-   scheda (`?anno=`, `?modo=`, `?voce=`, più `scheda=` quando la pagina ne ha più d'una) e la pagina
-   lo ripristina al caricamento. Da 992 px il piede occupa le due colonne, perché le note di oggi sono
-   lunghe.
-7. **Prossime domande.** Tre righe alte 56 px, 16 px 700, freccia `--primary`: il link «Continua» di
-   oggi per primo, poi le pagine che seguono nello stesso gruppo di `NAV_LINKS`. La riga «Continua»
-   sparisce. È `renderRelatedQuestions` in `src/site/app/nav.ts`.
+   scheda (`?anno=`, `?modo=`, `?euro=`, `?voce=`, più `scheda=` quando la pagina ne ha più d'una) e la
+   pagina lo ripristina al caricamento.
+
+### Quello che chiude la pagina
+
+10. **Prossime domande.** Tre righe alte 56 px, 16 px 700, freccia `--primary`: il link «Continua» di
+    oggi per primo, poi le pagine che seguono nello stesso gruppo di `NAV_LINKS`. La riga «Continua»
+    sparisce. È `renderRelatedQuestions` (`src/site/app/nav.ts:261`).
 
 ### Da 992 px
 
-`grid-template-columns: .34fr .66fr`: a sinistra domanda, risposta, comandi e legenda; a destra il
-grafico; il piede sotto le due colonne.
+La scheda principale va a `grid-template-columns: .34fr .66fr`: a sinistra risposta, fila degli anni,
+tab, interruttore e piede; a destra titolino, riga «anno · valore» e grafico. Il piede resta nella
+colonna sinistra, come nel mockup: la prima stesura lo faceva occupare le due colonne, ma nel mockup di
+Pensioni la nota lunga («Gli ultimi due anni non sono ancora pubblicati») ci sta senza allargarsi.
+
+Questa è la regola che risolve la composizione larga di oggi: nella scheda degli interessi del debito, a
+1280 px, le colonne dei valori misurano 182 e 164 px dentro una scheda larga 1320, quindi il numero che
+dovrebbe dominare sta in un angolo e restano ottocento pixel vuoti.
 
 ### Pagina per pagina
 
-- **Pensioni**: la scheda del bilancio dello Stato e quella del mazzo.
-- **Debito pubblico**: la scheda degli interessi nella variante scura della stessa anatomia; nella
-  scheda del mazzo «Anno» viene prima di «Misura»; il blocco Europa riusa le schede di `/europa`.
-- **Ricchezza**: il calcolatore resta com'è (è un modulo, non un grafico); la scheda del mazzo prende
-  l'anatomia.
+- **Pensioni**: è la pagina con i nomi di legenda più lunghi, quindi la riga di legenda si prova qui
+  per prima. La distinzione fra la missione 025 del bilancio e la spesa ESSPROS resta scritta.
+- **Debito pubblico**: forma, detentori e durata diventano una scheda sola con tre tab sopra un'unica
+  barra al 100%; gli interessi restano la scheda scura, con la sparkline; «E rispetto agli altri paesi
+  UE?» diventa una riga-link a `/europa?voce=debito` invece di un rimando in basso che si chiama
+  «prima».
+- **Ricchezza**: il calcolatore resta com'è (è un modulo, non un grafico); le sette schede diventano
+  quattro visibili più «Altre 3 domande»; «La posizione fra due soglie è una stima del portale» resta.
 - **Regioni**: `regioni.ts` passa alle stesse classi; righe da 44 px; la chiave dei colori va nelle
-  righe di legenda.
+  righe di legenda; gli aggregati («Altre 5 in attivo») vanno su `--surface-track`, in corsivo, in
+  `--muted`, senza barra e con la parola «sommate» scritta, perché tredici territori sommati non sono
+  confrontabili con la Lombardia.
 - **Europa**: la scheda non ha titolo, la domanda è l'h1; «Che cosa confrontiamo» sta sopra la
-  risposta, che dipende da lei; lo storico diventa una seconda scheda con i paesi come righe di legenda.
+  risposta, che dipende da lei; lo storico diventa una seconda scheda con i paesi come righe di
+  legenda.
 - **Lavoro, Crescita, Pressione fiscale**: il primo riquadro diventa la risposta, ogni serie ha una
-  riga di legenda; dove il 2025 manca la riga dice «dato 2024».
-- **Previsto e speso**: nessun grafico; il posto del grafico tiene i quattro passi dalla legge di
-  bilancio al pagato; le due schede di riepilogo restano.
+  riga di legenda, i nomi dei governi escono dalla tela sotto i 992 px; dove il 2025 manca la riga dice
+  quali paesi si fermano al 2024, invece di lasciare la cella vuota.
+- **Previsto e speso**: nessun grafico. Il posto del grafico tiene i quattro passi dalla legge di
+  bilancio al pagato, in colonna sotto i 768 px, con gli scarti scritti accanto alle frecce.
 
 ## Il selettore della misura (specifica 3)
 
 - **Un componente.** `<div class="mode-tabs" role="tablist" aria-label="Misura">` con un
   `<button role="tab" aria-selected data-mode>` per opzione. `createModeTabs(host, options, current,
-  onChange)`, senza stato; con una sola opzione non disegna nulla; ← → spostano il fuoco, Invio e
-  Spazio attivano.
-- **Dove.** Sotto il grafico sul telefono; in fondo alla colonna sinistra da 992 px.
-- **Che cosa sostituisce.** `.unit-switch` (Pensioni e Debito: «In euro» / «In % delle spese
-  finali»); il `.view-switch` di `/lavoro`; i menu con due-quattro voci che cambiano lettura: Misura di
-  Debito (2), di Ricchezza (3 e 4: a quattro la riga scorre sul telefono), di Europa (3) e di Regioni
-  (3), Mostra di Regioni (2), Ambito di Previsto e speso (2). Il `.view-switch` del catalogo cambia
-  vista, non lettura, e resta.
-- **Stato.** `?modo=` nell'URL, ripristinato al caricamento.
+  onChange)`, senza stato proprio; con una sola opzione non disegna nulla; ← → spostano il fuoco,
+  Invio e Spazio attivano. Riga alta 44 px, 14 px 700, tab attivo in `--ink` con un filo 2 px
+  `--primary` sotto, gli altri in `--muted`, 20 px fra un tab e l'altro.
+- **Mai un tab solo, mai tab per simmetria.** Solo se il dato ha almeno due letture vere.
+- **Mai più di tre.** È il motivo per cui la correzione dell'inflazione non entra qui: su Ricchezza
+  farebbe 6 e 8 tab.
+- **Che cosa cambia.** Grafico, riga sopra la tela, cifra e frase della risposta, legenda, `?modo=`
+  nell'URL. L'anno scelto resta.
+- **Che cosa sostituisce.** `.unit-switch` (`playground.ts:288`); il `.view-switch` di `/lavoro`
+  (`come-va.ts:602`); i menu con due-quattro voci che cambiano lettura: Misura di Debito (2), di
+  Ricchezza (3 e 4), di Europa (3) e di Regioni (3), Mostra di Regioni (2), Ambito di Previsto e speso
+  (2). Il `.view-switch` del catalogo cambia vista e non lettura, e resta.
+
+## L'interruttore degli euro di oggi
+
+Com'è oggi: un comando solo in cima a home, `/pensioni`, `/debito-pubblico` e `/ricchezza`
+(`#value-mode-switch`), che rivaluta ogni scheda in euro della pagina, non tocca quote, conteggi e
+indici, non vale prima del 2003 e si azzera a ogni caricamento (`valueMode: "nominal"`,
+`src/site/context.ts:60`, scritto dal clic in `src/site/app.ts:240`).
+
+Come diventa, dal documento e dalla schermata `euro-switch`:
+
+- **Dove.** Riga da 44 px subito sotto le tab, sopra il piede, solo nelle schede in euro. Il bersaglio è
+  tutta la riga, non il pomello.
+- **Forma.** `<button role="switch" aria-checked>` 44×26, raggio 80 px, pista `--line-strong` da spento
+  e `--primary` da acceso, pomello 20 px `--card`. Etichetta «In euro di oggi» 14 px 700 `--ink`, e
+  sotto, in 12 px `--muted`, «Vale per tutte le schede in euro di questa pagina».
+- **Portata.** Uno stato per pagina: accendere quello di una scheda accende anche gli altri, e la frase
+  lo dice prima che succeda. Lo stato resta dov'è oggi, `AppState.valueMode`: nessuna scheda tiene
+  stato proprio, tutte leggono lo stesso valore e chiamano lo stesso `onChange`.
+- **Che cosa cambia.** Tutte le schede in euro della pagina insieme: grafico, riga sopra la tela
+  («2022 · euro di oggi»), cifra ed etichetta della risposta, legenda, e la fonte aggiunge
+  «· ISTAT NIC».
+- **Che cosa resta scritto.** Da acceso, sotto un filo `--line`, la risposta tiene il valore pubblicato:
+  «Come pubblicato: 178.112 €. Rivalutato con l'indice ISTAT dei prezzi». Da spento dice «In euro come
+  pubblicati dalla fonte». È il vincolo di accettazione della sezione sui principi: nessuna scheda
+  mostra una cifra rivalutata senza la cifra pubblicata accanto.
+- **Dove non c'è.** Schede in quota, conteggio o indice: al suo posto una riga 12 px `--muted`, «Una
+  quota non cambia con l'inflazione: questa scheda resta uguale». Le schede che oggi si escludono da
+  sole tengono la loro frase (`src/site/app/playground.ts:358`).
+- **Prima del 2003.** L'indice ISTAT parte dal 2003. Gli anni precedenti restano come pubblicati, nel
+  grafico sono barre tratteggiate (un pattern, non una tinta nuova, altrimenti `test/theme.test.ts`
+  cade e il tema scuro perde il tratteggio), sotto la tela una nota in `--surface-soft` dice da quale a
+  quale anno, e il tooltip su quegli anni dice «come pubblicato».
+- **Stato.** `?euro=oggi` accanto a `?anno=` e `?modo=`, ripristinato al caricamento. Non si porta da
+  una pagina all'altra: ogni pagina parte come pubblicata, come oggi.
+- **Che cosa sostituisce.** `#value-mode-switch` e la `.analysis-toolbar` in testa a home, pensioni,
+  debito e ricchezza, e il `details` «Come vengono rivalutati gli euro» che sta sotto di loro: la
+  spiegazione passa nella riga della risposta. Vanno tolti dalle pagine italiane e dalle gemelle
+  inglesi insieme, comprese `analisi.html` finché resta pubblicata.
+
+## Allineamento con i principi di design
+
+I dieci principi di `AGENTS.md`, e che cosa chiede ognuno a questo lavoro. Dove il nuovo disegno tira
+in direzione opposta, è scritto.
+
+1. **Una domanda per pagina, la risposta per prima.** Il riordino rafforza il principio: la risposta
+   passa subito sotto la domanda, prima dei comandi. Una tensione c'è, ed è nella home: il mockup manda
+   il Sankey sotto la piega dietro «Vedi come diagramma». Il documento stesso lo chiama uno scambio.
+   Non è in questo passaggio, e quando arriva si decide guardando questo principio, non la lunghezza
+   della pagina.
+2. **Fonte e inferenza restano separate.** È il punto su cui l'interruttore poteva fare danno: da
+   acceso, la cifra grande è un calcolo del portale. Il disegno tiene «Come pubblicato: …» nella
+   risposta e aggiunge «· ISTAT NIC» alla fonte. Vincolo di accettazione: nessuna scheda mostra una
+   cifra rivalutata senza la cifra pubblicata accanto e senza nominare l'indice. Restano visibili anche
+   «è un calcolo del portale» delle regioni e «è una stima» della ricchezza.
+3. **Mai dire più di quanto dicono i dati.** Le barre tratteggiate prima del 2003 esistono per questo.
+   La riga «anno · valore» non stima nulla quando il dato manca: dice che non è pubblicato. Gli
+   aggregati di `/regioni` perdono la barra, perché una somma di tredici territori non si confronta con
+   una regione. La classifica europea resta «dal valore più alto al più basso, non dal migliore al
+   peggiore».
+4. **Italiano semplice, senza voce da macchina.** Ogni stringa nuova («In euro di oggi», «Vale per
+   tutte le schede in euro di questa pagina», «Tutti gli anni», «Confronta», «Condividi») nasce dentro
+   `` t`…` `` e va in `src/site/i18n/en.ts` (`node scripts/i18n-keys.ts --missing`). I conteggi passano
+   da `countLabel` (`src/site/app/format.ts:108`). Niente trattini lunghi. «Qui sopra» e «qui sotto»
+   vanno riverificati: l'anatomia sposta blocchi, e a 390 px l'ordine è quello della colonna singola.
+5. **Mobile first e due temi.** Tutti i token citati esistono già in `public/styles.css`, e quelli
+   che cambiano con il tema sono definiti in tutti e due i blocchi: `--surface-soft`, `--surface-track`, `--line-strong`, `--line`, `--ink`,
+   `--paper`, `--card`, `--muted`, `--primary`, `--primary-strong`, `--font-mono`, `--tracking-tight`,
+   `--radius`, `--type-answer`. L'unica nuova è `--chart-height`, che va definita in `:root` e
+   ridefinita alle due larghezze. Nessun esadecimale nuovo e nessun `rgba()` fuori dai due blocchi:
+   `test/theme.test.ts` lo verifica sui moduli emessi. Ogni bersaglio a 44 px sul comando, non
+   sull'etichetta che lo contiene. Il tratteggio delle barre e la pista dell'interruttore vanno visti
+   nei due temi: in scuro `--line-strong` su `--card` è il contrasto che decide se l'interruttore
+   spento si vede.
+6. **Invitare a guardare nei dati, senza obbligare.** Il primo schermo resta leggibile senza toccare
+   nulla: risposta, anno e grafico. Il passo in più resta e cresce: «Tutti gli anni», la nota di
+   metodo, il link alla pubblicazione, «Altre 3 domande» su Ricchezza, «Mostra altre 6» sul catalogo.
+7. **Trovabilità.** Le tre prossime domande vengono da `NAV_LINKS` via `renderRelatedQuestions`:
+   nessun elenco scritto a mano nelle pagine, altrimenti si scollegano dal registro. Il gruppo di
+   `/lavoro` resta come sta finché non si decide il nome: spostarla in «E rispetto agli altri?»
+   mette insieme le tre pagine governo per governo, ma quel nome promette un confronto internazionale
+   che la pagina non fa.
+8. **Bilingue con l'italiano come sorgente.** Ogni pagina italiana toccata ha la gemella sotto
+   `public/en/` con gli stessi id (`test/i18n.test.ts`). I nomi dei parametri restano italiani anche
+   sotto `/en` (`?anno=`, `?modo=`, `?euro=`): sono chiavi di stato, non testo del lettore, e cambiarli
+   per lingua romperebbe i link condivisi fra le due versioni. Si traducono le etichette, non le
+   chiavi. I nomi ufficiali delle fonti restano italiani in tutte e due le lingue.
+9. **Un solo passo di build, niente framework.** `createModeTabs` e l'interruttore vivono in
+   `src/site/app/charts.ts`, con export con nome. Il modo è un'unione chiusa con `switch` esaustivo e
+   `assertNever`; niente `any`, niente `@ts-ignore`, nessun cast che non sia `as const`
+   (`npm run check:escapes`). Nessuno stato a livello di modulo: il valore del modo e quello
+   dell'interruttore viaggiano dentro `AppContext`, come già fa `chartCompare`. Il colore si legge
+   chiamando `siteTheme()` dentro la funzione che disegna, mai da una costante presa al momento
+   dell'import: è il bug che `regioni.ts` aveva con le sue sette costanti di colore. `refreshTheme()`
+   resta l'unico punto che rilegge la tavolozza, una volta per cambio di tema e non a ogni render.
+10. **Verifica prima di dichiarare fatto.** `npm run check` verde a ogni passaggio, poi la pagina
+    aperta a 390, 820 e 1280 px, in italiano e in inglese, nei due temi, e `?v=` alzato in tutte le
+    pagine IT ed EN (`test/i18n.test.ts` controlla che coincidano). I test non vedono la resa grafica:
+    la verifica a occhio non è facoltativa.
+
+Nessuna pagina nuova, quindi la lista «Aggiungere una pagina» non si applica. `site-assets.json` non
+cambia: i componenti nuovi stanno dentro `charts.ts`, che è già emesso e già in elenco.
 
 ## Fuori da questo lavoro
 
-Home, Le mie tasse, Redditi e il calcolatore di Ricchezza; lo sparkline del carosello (PR #22); i chip
-degli anni con «Tutti gli anni» (specifica 2); il comando Confronta (specifica 4); le correzioni 2–5
-della specifica 5.
+Home, Le mie tasse, Redditi e il calcolatore di Ricchezza; i chip degli anni con «Tutti gli anni»
+(specifica 2); il comando Confronta (specifica 4); la ricerca nel menu e la barra fissa in basso.
+
+E le quattro cose che il documento mette fuori sequenza. Sono state verificate oggi, una per una:
+
+| | Stato verificato |
+|---|---|
+| `sync:regions` | `public/data/territorial-accounts.json` e `state-spending-regions.json` hanno `years` che finisce al 2023, e nessuno script di `package.json` li tocca. È l'unica voce che vale un dato vecchio a schermo, e il documento la vuole subito e da sola. |
+| `/analisi` | è in `site-assets.json`, ma non in `NAV_LINKS`, non in `public/sitemap.xml`, non in `public/llms.txt`, e non ha la gemella `public/en/analisi.html`. O si pubblica davvero, o si toglie la riga. |
+| Bersagli sotto i 44 px | `.tax-input-field` non ha `min-height` (`public/styles.css:1250`); il `summary` di `/redditi` nemmeno. |
+| Raggruppamento delle migliaia | `decimalFormatter` (`src/site/app/format.ts:23`) non passa `useGrouping`, quindi si legge «3095,9 mld €». Le schermate obiettivo scrivono «3.096». Vale anche in inglese. |
 
 ## Verifica, a ogni passaggio
 
@@ -174,6 +318,7 @@ quello scuro; `/code-review` e critica di design; `?v=` alzato in tutte le pagin
 
 ## Da sapere
 
-- Il selettore IT/EN a 44 px sta su un ramo a parte, `fix/lang-toggle-tap-target`.
-- `claude/language-switch-navbar-f27333`, non ancora unito, sposta lo stesso selettore nella barra del
-  telefono.
+- Il selettore IT/EN a 44 px sta su un ramo a parte, `fix/lang-toggle-tap-target`, ancora aperto.
+- `claude/language-switch-navbar-f27333` non esiste più su origin. Nel frattempo la PR #23 ha deciso
+  la stessa cosa in `main`: la lingua resta in barra a ogni larghezza, tema e catalogo vanno in fondo
+  al pannello.
