@@ -79,7 +79,7 @@ stanno in fondo alla colonna sinistra.
 Tre differenze fra il documento e questa spec, tutte piccole:
 
 - **`/lavoro`.** Il documento dice che ha «una lettura sola» e non usa le tab. Ma
-  `src/site/come-va.ts:602` ha un `.view-switch` con nome accessibile «Come leggere le serie», che
+  `src/site/come-va.ts` ha un `.view-switch` con nome accessibile «Come leggere le serie», che
   cambia esattamente la lettura. Regola: entra, perché è la stessa scelta scritta una quarta volta.
 - **`/le-mie-tasse`.** Il documento la elenca (Euro · Al giorno · %); questa spec tiene la pagina
   fuori. Regola: il componente si costruisce ora, la pagina lo adotta nel passaggio 2 del documento,
@@ -87,7 +87,8 @@ Tre differenze fra il documento e questa spec, tutte piccole:
 - **«Mostra» di Regioni** (due voci). Non è nell'elenco del documento ma sono due letture: entra.
 
 Da correggere nel documento, non qui: attribuisce `.unit-switch` a `/regioni`. Nel codice
-`.unit-switch` esiste in un punto solo, `src/site/app/playground.ts:288`, ed è l'euro/quota di
+`.unit-switch` esiste in un punto solo, dentro `mountUnitSwitch` in `src/site/app/playground.ts`,
+ed è l'euro/quota di
 Pensioni, Debito e Ricchezza.
 
 ### 3. La sparkline entra nel passaggio 1
@@ -96,11 +97,22 @@ Il documento la definisce come il secondo e unico altro tipo di grafico (linea s
 2 px, punto sull'ultimo valore, da 36 a 70 px, mai barre in piccolo) e la usa nella scheda scura
 «Quanti pensionati» del mockup desktop. La prima stesura la teneva fuori.
 
-Regola: entra, ma non è lavoro nuovo. Il componente c'è già,
-`renderEchartsSparkline` (`src/site/app/charts.ts:548`), e ha già `shape: "bars" | "line"`. Oggi
-quattro chiamate passano `"line"` e una cade sul default, che è `"bars"`
-(`src/site/app/questions.ts:406`). Il lavoro è invertire il default e togliere la forma a barre:
-è chiudere una porta, non aprire un cantiere.
+Il componente c'è già: `renderEchartsSparkline` in `src/site/app/charts.ts`, con
+`shape: "bars" | "line"` fra le sue opzioni. Ma il default di `charts.ts` non decide niente: la
+chiamata è una sola, in `drawSpark` dentro `src/site/app/questions.ts`, e passa sempre
+`shape: answer.shape ?? "bars"`. La forma la scelgono le schede, una per una, e cambiare il default
+non avrebbe effetto.
+
+E le due schede che oggi disegnano barre non sono serie storiche in miniatura: sono distribuzioni,
+le 34 classi di reddito del MEF e le missioni di spesa, e `questions.ts` scrive accanto a ognuna il
+perché: «conta la lunghezza di ogni barra, che è un conteggio». Il documento argomenta contro le
+serie storiche disegnate a barre, dove le differenze sono pochi pixel e la direzione è l'unica cosa
+leggibile: è un'altra cosa.
+
+Regola con cui si lavora: una serie storica è sempre una linea, e il `?? "bars"` della chiamata
+sparisce perché ogni scheda dichiara la sua forma; una distribuzione resta a barre e la ragione
+resta scritta. Prima di implementare va chiesto al designer, perché la lettera di «mai barre in
+piccolo» toglierebbe anche le distribuzioni.
 
 ## L'anatomia (specifica 1)
 
@@ -114,7 +126,7 @@ quattro chiamate passano `"line"` e una cade sul default, che è `"bars"`
    le cifre prima di `test/type-scale.test.ts`.
 2. **Risposta.** `--surface-soft`, bordo sinistro 4 px `--primary`, padding 16 px; etichetta 14 px
    `--muted`, cifra 40 px 700 `--primary`, frase 16 px `--ink` che dice che cosa significa. La base è
-   `.europe-answer` (`public/styles.css:1757`), che ha già fondo, bordo e raggio giusti. La cifra
+   `.europe-answer` in `public/styles.css`, che ha già fondo, bordo e raggio giusti. La cifra
    prende la misura da `--type-answer`, oggi `clamp(28px, 3vw, 40px)`: alzare il minimo a 40 px resta
    dentro `test/type-scale.test.ts`, perché `--type-figure` arriva a 32.
 3. **Fila degli anni.** Etichetta «ANNO» e «Tutti gli anni» sulla prima riga, chip sulla seconda. È la
@@ -152,7 +164,7 @@ quattro chiamate passano `"line"` e una cade sul default, che è `"bars"`
 
 10. **Prossime domande.** Tre righe alte 56 px, 16 px 700, freccia `--primary`: il link «Continua» di
     oggi per primo, poi le pagine che seguono nello stesso gruppo di `NAV_LINKS`. La riga «Continua»
-    sparisce. È `renderRelatedQuestions` (`src/site/app/nav.ts:261`).
+    sparisce. È `renderRelatedQuestions` in `src/site/app/nav.ts`.
 
 ### Da 992 px
 
@@ -200,8 +212,8 @@ dovrebbe dominare sta in un angolo e restano ottocento pixel vuoti.
   farebbe 6 e 8 tab.
 - **Che cosa cambia.** Grafico, riga sopra la tela, cifra e frase della risposta, legenda, `?modo=`
   nell'URL. L'anno scelto resta.
-- **Che cosa sostituisce.** `.unit-switch` (`playground.ts:288`); il `.view-switch` di `/lavoro`
-  (`come-va.ts:602`); i menu con due-quattro voci che cambiano lettura: Misura di Debito (2), di
+- **Che cosa sostituisce.** `.unit-switch` (`playground.ts`); il `.view-switch` di `/lavoro`
+  (`come-va.ts`); i menu con due-quattro voci che cambiano lettura: Misura di Debito (2), di
   Ricchezza (3 e 4), di Europa (3) e di Regioni (3), Mostra di Regioni (2), Ambito di Previsto e speso
   (2). Il `.view-switch` del catalogo cambia vista e non lettura, e resta.
 
@@ -210,7 +222,8 @@ dovrebbe dominare sta in un angolo e restano ottocento pixel vuoti.
 Com'è oggi: un comando solo in cima a home, `/pensioni`, `/debito-pubblico` e `/ricchezza`
 (`#value-mode-switch`), che rivaluta ogni scheda in euro della pagina, non tocca quote, conteggi e
 indici, non vale prima del 2003 e si azzera a ogni caricamento (`valueMode: "nominal"`,
-`src/site/context.ts:60`, scritto dal clic in `src/site/app.ts:240`).
+`createAppState` in `src/site/context.ts`, scritto dal clic sul listener di
+`elements.valueModeSwitch` in `src/site/app.ts`).
 
 Come diventa, dal documento e dalla schermata `euro-switch`:
 
@@ -231,7 +244,8 @@ Come diventa, dal documento e dalla schermata `euro-switch`:
   mostra una cifra rivalutata senza la cifra pubblicata accanto.
 - **Dove non c'è.** Schede in quota, conteggio o indice: al suo posto una riga 12 px `--muted`, «Una
   quota non cambia con l'inflazione: questa scheda resta uguale». Le schede che oggi si escludono da
-  sole tengono la loro frase (`src/site/app/playground.ts:358`).
+  sole tengono la loro frase («Questa scheda resta come pubblicata», in
+  `src/site/app/playground.ts`).
 - **Prima del 2003.** L'indice ISTAT parte dal 2003. Gli anni precedenti restano come pubblicati, nel
   grafico sono barre tratteggiate (un pattern, non una tinta nuova, altrimenti `test/theme.test.ts`
   cade e il tema scuro perde il tratteggio), sotto la tela una nota in `--surface-soft` dice da quale a
@@ -266,7 +280,7 @@ in direzione opposta, è scritto.
 4. **Italiano semplice, senza voce da macchina.** Ogni stringa nuova («In euro di oggi», «Vale per
    tutte le schede in euro di questa pagina», «Tutti gli anni», «Confronta», «Condividi») nasce dentro
    `` t`…` `` e va in `src/site/i18n/en.ts` (`node scripts/i18n-keys.ts --missing`). I conteggi passano
-   da `countLabel` (`src/site/app/format.ts:108`). Niente trattini lunghi. «Qui sopra» e «qui sotto»
+   da `countLabel` (`src/site/app/format.ts`). Niente trattini lunghi. «Qui sopra» e «qui sotto»
    vanno riverificati: l'anatomia sposta blocchi, e a 390 px l'ordine è quello della colonna singola.
 5. **Mobile first e due temi.** Tutti i token citati esistono già in `public/styles.css`, e quelli
    che cambiano con il tema sono definiti in tutti e due i blocchi: `--surface-soft`, `--surface-track`, `--line-strong`, `--line`, `--ink`,
@@ -317,8 +331,8 @@ E le quattro cose che il documento mette fuori sequenza. Sono state verificate o
 |---|---|
 | `sync:regions` | `public/data/territorial-accounts.json` e `state-spending-regions.json` hanno `years` che finisce al 2023, e nessuno script di `package.json` li tocca. È l'unica voce che vale un dato vecchio a schermo, e il documento la vuole subito e da sola. |
 | `/analisi` | è in `site-assets.json`, ma non in `NAV_LINKS`, non in `public/sitemap.xml`, non in `public/llms.txt`, e non ha la gemella `public/en/analisi.html`. O si pubblica davvero, o si toglie la riga. |
-| Bersagli sotto i 44 px | `.tax-input-field` non ha `min-height` (`public/styles.css:1250`); il `summary` di `/redditi` nemmeno. |
-| Raggruppamento delle migliaia | `decimalFormatter` (`src/site/app/format.ts:23`) non passa `useGrouping`, quindi si legge «3095,9 mld €». Le schermate obiettivo scrivono «3.096». Vale anche in inglese. |
+| Bersagli sotto i 44 px | `.tax-input-field` non ha `min-height` in `public/styles.css`; il `summary` di `/redditi` nemmeno. |
+| Raggruppamento delle migliaia | `decimalFormatter` (`src/site/app/format.ts`) non passa `useGrouping`, quindi si legge «3095,9 mld €». Le schermate obiettivo scrivono «3.096». Vale anche in inglese. |
 
 ## Verifica, a ogni passaggio
 
