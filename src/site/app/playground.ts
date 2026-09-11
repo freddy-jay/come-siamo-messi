@@ -17,6 +17,7 @@ import type {
 } from "../types.ts";
 import { createModeTabs, echartsLibrary, mountEuroSwitch, scrollChartToLatest } from "./charts.ts";
 import { escapeHtml, escapeLabel } from "./format.ts";
+import { sharePage } from "./nav.ts";
 import { t } from "./i18n.ts";
 import { SHARE_BASES, unitMode } from "./state.ts";
 
@@ -81,6 +82,14 @@ export interface PlaygroundOptions<SceneId extends string> {
   readonly onControlChange?: (sceneId: SceneId, key: string, selection: SceneSelection) => void;
 }
 
+// I nomi dei parametri nell'URL sono italiani, come vuole la specifica, e restano uguali
+// sotto /en: sono chiavi di stato, non testo del lettore, e cambiarli per lingua romperebbe i
+// link condivisi fra le due versioni. Le chiavi interne delle scene restano inglesi come tutto
+// il codice. Le scelte che non hanno un nome qui (focus, age, tenure) non vanno nell'URL.
+const URL_KEYS = { year: "anno", measure: "modo", slice: "voce" } as const;
+type UrlKey = keyof typeof URL_KEYS;
+const isUrlKey = (key: string): key is UrlKey => Object.hasOwn(URL_KEYS, key);
+
 // Nome e valore di un controllo della scena, letti dal nodo che ha data-control.
 interface ControlField {
   readonly name: string;
@@ -136,6 +145,45 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
     const current = deck.readSceneId(ctx.state);
     return allScenes.some(item => item.id === current) ? current : firstSceneId();
   }
+
+  // Le scelte della scena nell'URL (?scene=, ?anno=, ?modo=, ?voce=), così un link riapre la
+  // stessa lettura. Si scrive a ogni scelta deliberata (mazzo, menu, tocco sul palco) e quando
+  // si condivide, non a ogni passaggio del puntatore: replaceState a ogni movimento del mouse è
+  // rumore, e Safari lo limita.
+  function syncUrl(): void {
+    const url = new URL(window.location.href);
+    const sceneId = activeSceneId();
+    if (deck) url.searchParams.set(deck.urlParam, sceneId);
+    for (const name of Object.values(URL_KEYS)) url.searchParams.delete(name);
+    const selection = readSelections(ctx.state)[sceneId] ?? {};
+    for (const [key, value] of Object.entries(selection)) {
+      if (isUrlKey(key)) url.searchParams.set(URL_KEYS[key], String(value));
+    }
+    window.history.replaceState(null, "", url);
+  }
+
+  // Al primo disegno le scelte arrivano dall'URL: si scrivono nello stato della scena attiva
+  // prima che la scena le legga, e la scena le valida come fa con qualunque valore (un anno
+  // che non c'è ricade sull'ultimo). Solo le tre chiavi con un nome: il resto non si ripristina.
+  function restoreFromUrl(): void {
+    const params = new URLSearchParams(window.location.search);
+    const selections = readSelections(ctx.state);
+    // La scena la dice l'URL stesso, non lo stato: al momento del montaggio la pagina non ha
+    // ancora scritto ?scene= nello stato (lo fa app.ts dopo aver caricato i dati), e le scelte
+    // finirebbero nella scena di partenza invece che in quella del link.
+    const requested = deck ? params.get(deck.urlParam) : null;
+    const sceneId = allScenes.find(item => item.id === requested)?.id ?? activeSceneId();
+    const restored: SceneSelection = { ...(selections[sceneId] ?? {}) };
+    let found = false;
+    for (const [key, name] of Object.entries(URL_KEYS)) {
+      const value = params.get(name);
+      if (value === null) continue;
+      restored[key] = value;
+      found = true;
+    }
+    if (found) selections[sceneId] = restored;
+  }
+  restoreFromUrl();
 
   function render(): void {
     const els = elementsFor();
@@ -234,10 +282,8 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
         const scene = allScenes.find(item => item.id === chosen);
         if (!scene) return;
         deckOptions.writeSceneId(ctx.state, scene.id);
-        const url = new URL(window.location.href);
-        url.searchParams.set(deckOptions.urlParam, scene.id);
-        window.history.replaceState(null, "", url);
         render();
+        syncUrl();
         must(els.playground, "pannello della scena").scrollIntoView({ behavior: "smooth", block: "nearest" });
       });
     }
@@ -252,6 +298,7 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
       onControlChange?.(sceneId, field.name, selection);
       selections[sceneId] = selection;
       render();
+      syncUrl();
     };
     const controls = must(els.controls, "controlli del pannello");
     controls.addEventListener("input", changeControl);
@@ -271,9 +318,24 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
       selection[must(target.dataset["stageKey"], "data-stage-key")] = must(target.dataset["stageValue"], "data-stage-value");
       selections[sceneId] = selection;
       render();
+      syncUrl();
     };
     stage.addEventListener("click", selectStageTarget);
     stage.addEventListener("keydown", selectStageTarget);
+    // Condividi, in fondo al piede: porta nel link tutto lo stato della scheda, compreso
+    // l'anno appena scelto col puntatore, che nell'URL non finisce a ogni movimento.
+    const foot = els.source?.closest(".playground-foot");
+    if (foot instanceof HTMLElement && !foot.querySelector(".playground-share")) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "playground-share";
+      button.textContent = t`Condividi`;
+      button.addEventListener("click", () => {
+        syncUrl();
+        sharePage(window.location.href, button);
+      });
+      foot.append(button);
+    }
   }
 
   return { render, bind };

@@ -219,6 +219,25 @@ export function renderSiteHeader(): void {
   `;
 }
 
+// Condividi un indirizzo: navigator.share dove c'è (telefono), copia negli appunti altrove.
+// In nessuno dei due casi si apre una finestra che il lettore non ha chiesto. Quando si copia
+// e c'è un pulsante, il pulsante lo dice per due secondi: senza, il tocco non risponde e il
+// lettore lo ripete. Era scritto nel carosello della home; le schede lo usano da qui.
+export function sharePage(url: string, button: HTMLButtonElement | null = null): void {
+  if (typeof navigator.share === "function") {
+    void navigator.share({ url });
+    return;
+  }
+  void navigator.clipboard.writeText(url).then(() => {
+    if (!button) return;
+    const label = button.textContent;
+    button.textContent = t`Link copiato`;
+    window.setTimeout(() => {
+      button.textContent = label;
+    }, 2000);
+  });
+}
+
 // Apre o chiude un gruppo del menu: il pulsante dice se è aperto, l'elenco si mostra o si nasconde.
 export function setNavGroup(button: Element, open: boolean): void {
   button.setAttribute("aria-expanded", String(open));

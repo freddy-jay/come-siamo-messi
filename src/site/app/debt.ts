@@ -377,7 +377,7 @@ function renderDebtStockScene(ctx: AppContext): SceneView {
       metric(
         `${selected.year}`,
         formatValue(selected.value),
-        (isGdp ? t`quota del debito pubblico sul PIL` : t`stock del debito pubblico consolidato`) +
+        (isGdp ? t`quota del debito pubblico sul PIL` : `${t`stock del debito pubblico consolidato`} · ${pensionValueModeNote(ctx)}`) +
           debtProvisionalNote(
             available.find(item => item.year === selected.year),
             [unitId]

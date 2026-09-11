@@ -432,7 +432,7 @@ function renderPensionFundingScene(ctx: AppContext): SceneView {
       });
     },
     readout:
-      metric(`${row.year}`, formatCompactMoney(total), t`entrate totali della protezione sociale, non solo pensioni`) +
+      metric(`${row.year}`, formatCompactMoney(total), `${t`entrate totali della protezione sociale, non solo pensioni`} · ${pensionValueModeNote(ctx)}`) +
       metric(selected.short, `${decimalFormatter.format((selected.value / total) * 100)}%`, t`quota sul totale delle entrate, calcolo del portale`) +
       metric(
         t`Bilancio dello Stato`,

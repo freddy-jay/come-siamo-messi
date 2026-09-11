@@ -358,6 +358,8 @@ export const EN: Readonly<Record<string, string>> = {
   "La quota mette a rapporto due importi dello stesso anno: non cambia se scegli “Rivalutato a oggi”. E può scendere anche quando la spesa in euro sale, se il resto del bilancio cresce di più: è successo nel 2020.":
     "The share sets two amounts from the same year against each other: it doesn’t change if you choose “In today’s euros”. And it can fall even when spending in euros rises, if the rest of the budget grows more: that happened in 2020.",
   "In euro": "In euros",
+  Condividi: "Share",
+  "Link copiato": "Link copied",
   "In euro di oggi": "In today’s euros",
   "Vale per tutte le schede in euro di questa pagina": "Applies to every card on this page that shows euros",
   "Una quota non cambia con l’inflazione: questa scheda resta uguale.": "A share does not change with inflation: this card stays the same.",

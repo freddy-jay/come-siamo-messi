@@ -2693,3 +2693,8 @@ i.mix-financial { background: var(--accent); }
    segue il puntatore. La scrive renderEchartsTimeLine, nessuna pagina la prevede nel markup. */
 .chart-value-line { margin: 0 0 8px; color: var(--ink); font-family: var(--font-mono); font-size: 14px; font-variant-numeric: tabular-nums; }
 .analysis-card-dark .chart-value-line { color: var(--on-dark-accent); }
+
+/* Condividi, in fondo al piede della scheda: 14px 700 in --primary a destra, come nel disegno.
+   Occupa la riga sotto fonte e nota a ogni larghezza (il piede è a una colonna sotto i 768px). */
+.playground-share { grid-column: 1 / -1; justify-self: end; min-height: 44px; padding: 0 4px; border: 0; color: var(--primary); background: transparent; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.playground-share:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
