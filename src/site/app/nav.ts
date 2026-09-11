@@ -298,6 +298,13 @@ export function renderHomeQuestions(): void {
 // In fondo a ogni pagina (home esclusa: ha già la griglia), sopra il footer, le altre
 // domande dello stesso gruppo del menu. Chi arriva da un link esterno non vede mai la
 // home: a fine lettura trova il passo successivo senza aprire il menu.
+// Le prossime domande: tre righe alte 56px con la freccia, come nel handoff, prese dal
+// registro delle pagine. La prima è il «Continua» che la pagina già scrive nel suo HTML
+// (.next-chapter, che resta per chi legge senza JavaScript e qui si nasconde per non
+// ripeterlo), poi le altre pagine dello stesso gruppo. Tre e non di più: la specifica ne
+// vuole tre, e una lista lunga in fondo alla pagina è un menu, non un invito.
+const NEXT_QUESTIONS = 3;
+
 export function renderRelatedQuestions(): void {
   const footer = document.querySelector("footer[data-footer]");
   const path = pagePath();
@@ -305,13 +312,24 @@ export function renderRelatedQuestions(): void {
   const current = NAV_LINKS.find(link => link.href === path);
   if (!current) return;
   const group = NAV_GROUPS.find(item => item.id === current.group);
-  const others = NAV_LINKS.filter(link => link.group === current.group && link.href !== path);
-  if (!group || !others.length) return;
+  if (!group) return;
+  // Il «Continua» della pagina, letto dal suo link: e' una scelta editoriale scritta
+  // nell'HTML, non una regola del registro.
+  const continueLink = document.querySelector(".next-chapter a[href^='/']");
+  const continueHref = continueLink instanceof HTMLAnchorElement ? new URL(continueLink.href).pathname.replace(/^\/en(?=\/|$)/, "") : null;
+  const first = NAV_LINKS.filter(link => link.href === continueHref && link.href !== path);
+  const rest = NAV_LINKS.filter(link => link.group === current.group && link.href !== path && link.href !== continueHref);
+  const next = [...first, ...rest].slice(0, NEXT_QUESTIONS);
+  if (!next.length) return;
+  if (continueLink && first.length) {
+    const paragraph = continueLink.closest(".next-chapter");
+    if (paragraph instanceof HTMLElement) paragraph.hidden = true;
+  }
   footer.insertAdjacentHTML(
     "beforebegin",
-    `<section class="related-questions" aria-label="${t`Altre domande`}">
-      <p class="eyebrow"><span></span> ${t`Altre domande`} · ${group.label}</p>
-      <div class="next-grid">${others.map(link => `<a href="${localHref(link.href)}"><span>${link.label}</span><h3>${link.question}</h3></a>`).join("")}</div>
+    `<section class="related-questions" aria-label="${t`Prossime domande`}">
+      <p class="eyebrow"><span></span> ${t`Prossime domande`}</p>
+      <div class="next-rows">${next.map(link => `<a href="${localHref(link.href)}"><span>${link.question}</span><span class="next-arrow" aria-hidden="true">→</span></a>`).join("")}</div>
     </section>`
   );
 }
