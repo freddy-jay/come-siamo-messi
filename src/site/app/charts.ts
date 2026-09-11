@@ -498,12 +498,14 @@ export function renderEchartsTimeLine(
   const currentPoint = points.find(item => item.year === selectedYear);
   // Senza un anno selezionato lo screen reader non deve annunciare "null": si dice che il
   // dato manca, come ovunque nel portale.
-  container.setAttribute(
-    "aria-valuetext",
-    selectedYear === null
-      ? t`dato non disponibile`
-      : `${selectedYear}: ${currentPoint && isFiniteValue(currentPoint.value) ? formatValue(currentPoint.value) : t`dato non disponibile`}`
-  );
+  const currentValueText = currentPoint && isFiniteValue(currentPoint.value) ? formatValue(currentPoint.value) : t`dato non disponibile`;
+  container.setAttribute("aria-valuetext", selectedYear === null ? t`dato non disponibile` : `${selectedYear}: ${currentValueText}`);
+  // La stessa coppia anno e valore, scritta sopra la tela per chi la vede: su un telefono il
+  // tooltip chiede di tenere il dito premuto, cioè è una risposta che spesso non arriva, e
+  // l'anno scelto non deve vivere solo dentro il tooltip o nel menu. La riga nasce qui, come
+  // fratello che precede la tela, così nessuna pagina deve prevederla nel markup: ogni serie
+  // storica del sito la prende da questa funzione.
+  valueLineFor(container).textContent = selectedYear === null ? t`dato non disponibile` : `${selectedYear} · ${currentValueText}`;
   // Con role="slider" lo screen reader annuncia una posizione: senza aria-valuenow e senza gli
   // estremi resta un cursore che non dice su quale anno si trova né quanti anni ha davanti.
   const firstYear = years[0];
@@ -514,6 +516,21 @@ export function renderEchartsTimeLine(
     container.setAttribute("aria-valuemax", String(lastYear));
     container.setAttribute("aria-valuenow", String(selectedYear));
   }
+}
+
+// La riga «anno · valore» sopra una tela: si crea la prima volta e poi si riusa. Sta prima
+// della tela e non dopo perché il lettore la incontra prima di toccare il grafico.
+function valueLineFor(container: HTMLElement): HTMLElement {
+  const previous = container.previousElementSibling;
+  if (previous instanceof HTMLElement && previous.dataset["chartValue"] !== undefined) return previous;
+  const line = document.createElement("p");
+  line.className = "chart-value-line";
+  line.dataset["chartValue"] = "";
+  // aria-hidden: lo stesso testo è già in aria-valuetext sulla tela, e lo screen reader lo
+  // sentirebbe due volte di fila.
+  line.setAttribute("aria-hidden", "true");
+  container.before(line);
+  return line;
 }
 
 // Il grafico piccolo che sta dentro una scheda: le barre di una serie, l'ultima piena. Due

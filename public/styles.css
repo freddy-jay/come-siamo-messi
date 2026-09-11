@@ -2687,3 +2687,9 @@ i.mix-financial { background: var(--accent); }
 .euro-switch-knob { width: 20px; height: 20px; border-radius: var(--radius-pill); background: var(--card); }
 .euro-switch[aria-checked="true"] .euro-switch-knob { transform: translateX(18px); }
 .euro-note { margin: 0; padding: 12px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; line-height: 1.4; }
+
+/* Anno e valore scelti, scritti sopra la tela in mono. Su un telefono il tooltip chiede di
+   tenere il dito premuto, cioè è una risposta che spesso non arriva: qui è già scritta, e
+   segue il puntatore. La scrive renderEchartsTimeLine, nessuna pagina la prevede nel markup. */
+.chart-value-line { margin: 0 0 8px; color: var(--ink); font-family: var(--font-mono); font-size: 14px; font-variant-numeric: tabular-nums; }
+.analysis-card-dark .chart-value-line { color: var(--on-dark-accent); }
