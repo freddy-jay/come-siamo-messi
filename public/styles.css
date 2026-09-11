@@ -384,7 +384,8 @@
      .analysis-card-value portavano tre clamp() scritti a mano e scollegati, e su una pagina
      la risposta finiva più piccola delle cifre che doveva guidare.
      test/type-scale.test.ts tiene la regola: risposta sempre >= contorno. */
-  --type-answer: clamp(28px, 3vw, 40px);
+  --type-answer: clamp(40px, 3vw, 40px); /* 40px a ogni larghezza, come chiede il handoff: resta
+                                              un clamp perché test/type-scale.test.ts legge la scala così */
   --type-figure: clamp(20px, 2.4vw, 32px);
   /* L'altezza della tela dei grafici: una misura sola per tutte le schede, dichiarata qui e
      non scheda per scheda. Le tre tappe sono quelle del handoff: telefono, tablet, schermo
@@ -2646,7 +2647,10 @@ i.mix-financial { background: var(--accent); }
 }
 
 /* A complete primary metric precedes controls; supporting figures follow the chart. */
-.playground-answer { flex: 1; min-width: 0; margin-top: 16px; }
+/* Il blocco risposta come nel disegno: fondo --surface-soft, filo di 4px --primary a sinistra,
+   16px di padding. È la stessa forma di .europe-answer, che era l'unico posto del sito ad
+   averla: adesso è la risposta di ogni scheda. */
+.playground-answer { flex: 1; min-width: 0; margin-top: 16px; padding: 16px; background: var(--surface-soft); border-left: 4px solid var(--primary); border-radius: 0 var(--radius) var(--radius) 0; }
 .playground-answer:empty, .playground-readout:empty { display: none; }
 .playground-answer > div { display: flex; flex-direction: column; gap: 4px; }
 .playground-answer span, .playground-answer small { color: var(--ink-secondary); font-size: 14px; line-height: 1.45; }
@@ -2698,3 +2702,23 @@ i.mix-financial { background: var(--accent); }
    Occupa la riga sotto fonte e nota a ogni larghezza (il piede è a una colonna sotto i 768px). */
 .playground-share { grid-column: 1 / -1; justify-self: end; min-height: 44px; padding: 0 4px; border: 0; color: var(--primary); background: transparent; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 .playground-share:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+
+/* La scheda a due colonne da 992px, .34fr e .66fr come nel handoff: a sinistra domanda,
+   risposta, comandi, cifre di contorno e interruttore; a destra la tela; il piede sotto tutte
+   e due. È la regola che risolve la composizione larga di oggi: nella scheda degli interessi
+   a 1280px i valori misuravano 182 e 164px dentro una scheda larga 1320, e il numero che
+   doveva dominare stava in un angolo con ottocento pixel vuoti accanto. Sotto i 992px resta
+   una colonna sola, nello stesso ordine. */
+@media (min-width: 992px) {
+  .analysis-playground { display: grid; grid-template-columns: .34fr .66fr; grid-template-rows: auto auto 1fr auto; grid-template-areas: "head stage" "readout stage" "euro stage" "foot foot"; }
+  .analysis-playground > .playground-head { grid-area: head; flex-direction: column; align-items: stretch; gap: 16px; border-bottom: 0; }
+  .analysis-playground > .playground-head h3 { font-size: 32px; }
+  .analysis-playground > .playground-controls, .analysis-playground .playground-head .playground-controls { grid-template-columns: 1fr; }
+  .analysis-playground > .playground-stage { grid-area: stage; min-height: 0; padding: 24px; align-content: start; border-left: 1px solid var(--line); }
+  /* La riga «anno · valore» parte dal bordo sinistro della tela, come nel disegno: con
+     place-items: center del palco restava un'isola centrata sopra il grafico. */
+  .analysis-playground > .playground-stage > .chart-value-line { justify-self: start; }
+  .analysis-playground > .playground-readout { grid-area: readout; grid-template-columns: 1fr; border-top: 0; padding-top: 0; }
+  .analysis-playground > .playground-euro { grid-area: euro; align-self: end; }
+  .analysis-playground > .playground-foot { grid-area: foot; border-top: 1px solid var(--line); }
+}
