@@ -7,7 +7,7 @@ import type { AppContext } from "../context.ts";
 import { playground } from "../context.ts";
 import { assertNever, must } from "../errors.ts";
 import type { PensionCohortRow, PensionSceneId, PlaygroundController, SceneSelection, SceneView, StateAccountRow } from "../types.ts";
-import { categoryBarStage, echartsStage, mountCategoryBars, mountStageTimeLine, renderEchartsTimeLine } from "./charts.ts";
+import { echartsStage, mountStackedBar, mountStageTimeLine, renderEchartsTimeLine, stackedBarStage } from "./charts.ts";
 import {
   billionsAxisLabel,
   changePercent,
@@ -412,15 +412,18 @@ function renderPensionFundingScene(ctx: AppContext): SceneView {
       [...rows].reverse().map(item => item.year),
       row.year
     ),
-    // Con una frase fissa il grafico era muto per chi usa uno screen reader: role="img"
-    // nasconde l'SVG sotto, e due voci su tre non erano raggiungibili in nessun modo.
-    stage: categoryBarStage(
-      items,
-      selected,
-      t`Entrate della protezione sociale nel ${row.year}, ${formatCompactMoney(total)} in tutto: ${items.map(item => t`${item.short} ${formatCompactMoney(item.value)} (${decimalFormatter.format((item.value / total) * 100)}%)`).join(", ")}`
-    ),
+    // Una barra a tasselli con le tre voci e sotto le righe di legenda, una per colore: è la
+    // scheda «Chi le paga» del disegno. Il totale non si ripete sopra la barra perché la
+    // risposta della scheda lo dice già. Con una frase fissa il grafico era muto per chi usa
+    // uno screen reader: role="img" nasconde l'SVG, e due voci su tre non erano raggiungibili.
+    stage: stackedBarStage(items, total, selected.key, {
+      key: "slice",
+      showTotal: false,
+      detail: true,
+      ariaLabel: t`Entrate della protezione sociale nel ${row.year}, ${formatCompactMoney(total)} in tutto: ${items.map(item => t`${item.short} ${formatCompactMoney(item.value)} (${decimalFormatter.format((item.value / total) * 100)}%)`).join(", ")}`
+    }),
     mount: stage => {
-      mountCategoryBars(ctx, stage, items, selected.key, key => {
+      mountStackedBar(ctx, stage, items, selected.key, key => {
         selection["slice"] = key;
         renderPensionsExplorer(ctx);
       });

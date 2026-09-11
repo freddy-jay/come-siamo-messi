@@ -365,7 +365,7 @@ export const EN: Readonly<Record<string, string>> = {
   " Questa scheda resta come pubblicata, senza rivalutazione.": " This card stays as published, not revalued.",
   "passaggio successivo": "next step",
   "dato osservato": "observed data",
-  "tocca un colore per aprirlo": "tap a colour to open it",
+  "tocca una voce per aprirla": "tap a row to open it",
   "Composizione per voce": "Breakdown by item",
   "Stipendi dei dipendenti pubblici": "Public employees’ salaries",
   "Acquisti di beni e servizi": "Purchases of goods and services",

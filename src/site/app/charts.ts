@@ -667,8 +667,43 @@ export interface CategoryBarItem {
   readonly value: number;
 }
 
-export function stackedBarStage(items: readonly StackItem[], total: number, selected: string | undefined, key = "focus"): string {
-  return `<div class="stack-board"><div class="stack-total"><b>${escapeHtml(formatCompactMoney(total))}</b><span>${t`tocca un colore per aprirlo`}</span></div><div class="stage-echart stack-echart" role="img" aria-label="${t`Composizione per voce`}"></div><div class="stack-legend">${items.map(item => `<button type="button" class="${item.key === selected ? "selected" : ""}" data-stage-key="${key}" data-stage-value="${escapeHtml(item.key)}">${escapeLabel(item.short ?? item.label)}</button>`).join("")}</div></div>`;
+// La legenda sotto la barra è fatta di righe, non di pillole: ogni riga porta il quadrato
+// del colore del suo tassello, il nome, il valore e la quota, così una voce si legge senza
+// aprirla e si lega al suo colore a colpo d'occhio. Il colore lo assegna il foglio di stile
+// per posizione (nth-child sui tre gradini), la stessa regola con cui la barra sceglie il
+// gradino: index % STACK_STEPS. Il nome può andare su due righe («Contributi di lavoratori e
+// imprese» a 390px lo fa): la riga cresce e il valore resta ancorato a destra.
+export interface StackStageOptions {
+  // Il nome della selezione che il factory legge dal click (data-stage-key).
+  readonly key?: string;
+  // Il testo che descrive la barra a chi non la vede: role="img" nasconde l'SVG, e senza
+  // una frase con tutte le voci due su tre non erano raggiungibili in nessun modo.
+  readonly ariaLabel?: string;
+  // Il totale in grande sopra la barra. Falso quando la risposta della scheda lo dice già:
+  // due volte lo stesso numero a dieci centimetri di distanza.
+  readonly showTotal?: boolean;
+  // La spiegazione della voce scelta sotto la legenda, con il suo nome e il suo importo.
+  readonly detail?: boolean;
+}
+
+export function stackedBarStage(items: readonly StackItem[], total: number, selected: string | undefined, options: StackStageOptions = {}): string {
+  const { key = "focus", ariaLabel = t`Composizione per voce`, showTotal = true, detail = false } = options;
+  const safeTotal = total || 1;
+  const rows = items
+    .map(
+      item =>
+        `<button type="button" class="${item.key === selected ? "selected" : ""}" data-stage-key="${escapeHtml(key)}" data-stage-value="${escapeHtml(item.key)}" aria-pressed="${item.key === selected}"><span class="legend-dot" aria-hidden="true"></span><span class="legend-name">${escapeLabel(item.short ?? item.label)}</span><span class="legend-value">${escapeHtml(formatCompactMoney(item.value))}</span><span class="legend-share">${escapeHtml(decimalFormatter.format((item.value / safeTotal) * 100))}%</span></button>`
+    )
+    .join("");
+  const chosen = items.find(item => item.key === selected);
+  const totalMarkup = showTotal
+    ? `<div class="stack-total"><b>${escapeHtml(formatCompactMoney(total))}</b><span>${t`tocca una voce per aprirla`}</span></div>`
+    : "";
+  const detailMarkup =
+    detail && chosen
+      ? `<div class="bar-list-detail"><b>${escapeLabel(chosen.short ?? chosen.label)} · ${escapeHtml(formatCompactMoney(chosen.value))}</b><p>${escapeLabel(chosen.label)}</p></div>`
+      : "";
+  return `<div class="stack-board">${totalMarkup}<div class="stage-echart stack-echart" role="img" aria-label="${escapeHtml(ariaLabel)}"></div><div class="stack-legend">${rows}</div>${detailMarkup}</div>`;
 }
 
 export function mountStackedBar(
@@ -908,12 +943,16 @@ export interface ModeOption {
   readonly label: string;
 }
 
-// Il selettore della misura: una riga di tab sotto il grafico, perché cambia come si
+// Il selettore della misura: una riga di voci sotto il grafico, perché cambia come si
 // rilegge il dato e non quale dato è. Prima la stessa scelta era scritta in tre modi
 // (.value-switch, .unit-switch, .view-switch) e un'aggiunta a uno non arrivava agli altri.
 // Il componente non tiene stato: legge current e chiama onChange, chi lo usa scrive ?modo=.
-// Con una sola opzione non disegna niente: un tab solo non è una scelta, e una riga di tab
+// Con una sola opzione non disegna niente: una voce sola non è una scelta, e una riga
 // disegnata per simmetria con le altre pagine prometterebbe un'alternativa che non c'è.
+// Ha l'aspetto di una riga di tab, ma non è un tablist: un tablist promette un pannello per
+// ogni tab e qui non ce n'è nessuno, il grafico è lo stesso riletto in un altro modo. Con
+// role="tab" lo screen reader annunciava una scheda e poi non trovava dove andare. È un
+// gruppo di pulsanti che si escludono, con aria-pressed, come il mazzo delle domande non è.
 export function createModeTabs(host: HTMLElement | null, options: readonly ModeOption[], current: string, onChange: (id: string) => void): void {
   if (!host) return;
   if (options.length < 2) {
@@ -929,11 +968,9 @@ export function createModeTabs(host: HTMLElement | null, options: readonly ModeO
   if (host.dataset["modeSignature"] !== signature) {
     host.dataset["modeSignature"] = signature;
     host.className = "mode-tabs";
-    host.setAttribute("role", "tablist");
+    host.setAttribute("role", "group");
     host.setAttribute("aria-label", t`Misura`);
-    host.innerHTML = options
-      .map(option => `<button type="button" role="tab" data-mode="${escapeHtml(option.id)}">${escapeLabel(option.label)}</button>`)
-      .join("");
+    host.innerHTML = options.map(option => `<button type="button" data-mode="${escapeHtml(option.id)}">${escapeLabel(option.label)}</button>`).join("");
   }
   // I due gestori si assegnano come proprietà e non con addEventListener: il markup si
   // riscrive solo quando cambiano le opzioni, ma onChange arriva nuovo a ogni render, e un
@@ -945,8 +982,8 @@ export function createModeTabs(host: HTMLElement | null, options: readonly ModeO
     const mode = button.dataset["mode"];
     if (mode !== undefined) onChange(mode);
   };
-  // Frecce per spostare il fuoco, Invio e Spazio per attivare: è quello che una tablist
-  // promette a chi la incontra da tastiera o con lo screen reader.
+  // Le frecce spostano la scelta alla voce accanto: una comodità in più, i pulsanti restano
+  // tutti raggiungibili con Tab come in qualunque gruppo.
   host.onkeydown = (event): void => {
     const step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
     if (step === 0) return;
@@ -961,10 +998,6 @@ export function createModeTabs(host: HTMLElement | null, options: readonly ModeO
   };
   host.querySelectorAll("button[data-mode]").forEach(node => {
     const button = mustBe(node, HTMLButtonElement, "button[data-mode]");
-    const selected = button.dataset["mode"] === current;
-    button.setAttribute("aria-selected", String(selected));
-    // Solo il tab scelto resta nell'ordine di tabulazione: dentro una tablist si entra una
-    // volta e poi ci si muove con le frecce.
-    button.tabIndex = selected ? 0 : -1;
+    button.setAttribute("aria-pressed", String(button.dataset["mode"] === current));
   });
 }
