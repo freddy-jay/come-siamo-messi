@@ -538,7 +538,7 @@ export interface MiniBarOptions {
   // serie storica: lì conta la forma, e con l'asse a zero un debito che cresce del 20% in
   // sette anni diventa un blocco piatto che sembra un fregio invece di un grafico. Una
   // linea non promette lo zero come lo promette una barra, quindi l'asse può adattarsi.
-  readonly shape?: "bars" | "line" | undefined;
+  readonly shape: "bars" | "line";
   // Quale barra è piena. Su una serie storica è l'ultima (l'anno più recente); su una
   // distribuzione l'ultima è la coda, e mettere in evidenza la coda direbbe il contrario
   // di quello che il grafico mostra.
@@ -548,7 +548,7 @@ export interface MiniBarOptions {
 export function renderEchartsSparkline(container: HTMLElement | null, bars: readonly MiniBar[], options: MiniBarOptions): void {
   const library = echartsLibrary();
   if (!library || !container || !bars.length) return;
-  const { ariaTitle, formatValue, axis = false, highlight, shape = "bars" } = options;
+  const { ariaTitle, formatValue, axis = false, highlight, shape } = options;
   const chart = chartFor(library, container);
   container.setAttribute("aria-label", ariaTitle);
   const last = bars.length - 1;
@@ -896,4 +896,75 @@ export function mountCategoryBars(
       if (isNarrow !== meta?.narrow) meta?.remount();
     }).observe(container);
   }
+}
+
+// ---------------------------------------------------------------------------
+// I comandi condivisi delle schede
+// ---------------------------------------------------------------------------
+
+// Una lettura possibile dello stesso dato: id che finisce nell'URL, etichetta che si legge.
+export interface ModeOption {
+  readonly id: string;
+  readonly label: string;
+}
+
+// Il selettore della misura: una riga di tab sotto il grafico, perché cambia come si
+// rilegge il dato e non quale dato è. Prima la stessa scelta era scritta in tre modi
+// (.value-switch, .unit-switch, .view-switch) e un'aggiunta a uno non arrivava agli altri.
+// Il componente non tiene stato: legge current e chiama onChange, chi lo usa scrive ?modo=.
+// Con una sola opzione non disegna niente: un tab solo non è una scelta, e una riga di tab
+// disegnata per simmetria con le altre pagine prometterebbe un'alternativa che non c'è.
+export function createModeTabs(host: HTMLElement | null, options: readonly ModeOption[], current: string, onChange: (id: string) => void): void {
+  if (!host) return;
+  if (options.length < 2) {
+    host.replaceChildren();
+    host.hidden = true;
+    return;
+  }
+  host.hidden = false;
+  // Il markup si riscrive solo quando cambiano le opzioni. Le schede si ridisegnano a ogni
+  // movimento del puntatore sul grafico (updateAxisPointer → onSelectYear): riscrivere qui
+  // porterebbe via il fuoco dal tab appena premuto.
+  const signature = options.map(option => `${option.id}=${option.label}`).join("|");
+  if (host.dataset["modeSignature"] !== signature) {
+    host.dataset["modeSignature"] = signature;
+    host.className = "mode-tabs";
+    host.setAttribute("role", "tablist");
+    host.setAttribute("aria-label", t`Misura`);
+    host.innerHTML = options
+      .map(option => `<button type="button" role="tab" data-mode="${escapeHtml(option.id)}">${escapeLabel(option.label)}</button>`)
+      .join("");
+  }
+  // I due gestori si assegnano come proprietà e non con addEventListener: il markup si
+  // riscrive solo quando cambiano le opzioni, ma onChange arriva nuovo a ogni render, e un
+  // ascoltatore aggiunto una volta sola resterebbe legato al primo. Assegnare la proprietà
+  // sostituisce il gestore vecchio invece di accumularne uno per render.
+  host.onclick = (event): void => {
+    const button = mustBe(event.target, Element, "bersaglio del click sulle tab della misura").closest("[data-mode]");
+    if (!(button instanceof HTMLElement)) return;
+    const mode = button.dataset["mode"];
+    if (mode !== undefined) onChange(mode);
+  };
+  // Frecce per spostare il fuoco, Invio e Spazio per attivare: è quello che una tablist
+  // promette a chi la incontra da tastiera o con lo screen reader.
+  host.onkeydown = (event): void => {
+    const step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+    if (step === 0) return;
+    event.preventDefault();
+    const buttons = [...host.querySelectorAll("button[data-mode]")].filter((node): node is HTMLElement => node instanceof HTMLElement);
+    const index = buttons.findIndex(node => node === document.activeElement);
+    const next = buttons[(index + step + buttons.length) % buttons.length];
+    if (!next) return;
+    next.focus();
+    const mode = next.dataset["mode"];
+    if (mode !== undefined) onChange(mode);
+  };
+  host.querySelectorAll("button[data-mode]").forEach(node => {
+    const button = mustBe(node, HTMLButtonElement, "button[data-mode]");
+    const selected = button.dataset["mode"] === current;
+    button.setAttribute("aria-selected", String(selected));
+    // Solo il tab scelto resta nell'ordine di tabulazione: dentro una tablist si entra una
+    // volta e poi ci si muove con le frecce.
+    button.tabIndex = selected ? 0 : -1;
+  });
 }

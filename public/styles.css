@@ -386,6 +386,11 @@
      test/type-scale.test.ts tiene la regola: risposta sempre >= contorno. */
   --type-answer: clamp(28px, 3vw, 40px);
   --type-figure: clamp(20px, 2.4vw, 32px);
+  /* L'altezza della tela dei grafici: una misura sola per tutte le schede, dichiarata qui e
+     non scheda per scheda. Le tre tappe sono quelle del handoff: telefono, tablet, schermo
+     largo. Le eccezioni dichiarate (barre per categoria, le 21 regioni, la classifica
+     europea) hanno l'altezza decisa dal numero di righe e se la scrivono sul contenitore. */
+  --chart-height: 300px;
   --leading-title: var(--it-font-leading-2);
   --leading-body: var(--it-font-leading-5);
   --measure: 65ch; /* il sistema chiede al massimo 75 caratteri per riga; in Titillium l'avanzo
@@ -1009,11 +1014,14 @@ html.nav-locked { overflow: hidden; }
 .analysis-card-value small { color: var(--muted); font-size: 12px; }
 /* Grafici ECharts: riempiono il contenitore, niente scroll orizzontale né sfumature ai bordi
    (la libreria ridisegna alla larghezza disponibile, anche su mobile). */
-/* L'altezza dei grafici segue lo schermo: compatta su mobile, ampia su desktop. */
-.analysis-echart { width: 100%; height: clamp(250px, 34vw, 380px); }
+/* L'altezza dei grafici segue lo schermo: compatta su mobile, ampia su desktop, e la
+   misura viene da --chart-height invece che da un clamp scritto scheda per scheda. */
+@media (max-width: 575px) { :root { --chart-height: 240px; } }
+@media (min-width: 992px) { :root { --chart-height: 360px; } }
+.analysis-echart { width: 100%; height: var(--chart-height); }
 /* Il grafico di scena segue la larghezza del palco come gli altri widget (flow-steps,
    stack-board): a 780px fissi restava una scatolina centrata con mezzo schermo vuoto. */
-.stage-echart { width: min(100%, 1020px); max-width: none; height: clamp(280px, 24vw, 360px); margin-inline: auto; }
+.stage-echart { width: min(100%, 1020px); max-width: none; height: var(--chart-height); margin-inline: auto; }
 .stack-echart { max-width: none; height: 96px; }
 .history-echart { height: 330px; }
 .detail-echart { height: 260px; }
@@ -1128,10 +1136,16 @@ html.nav-locked { overflow: hidden; }
 .playground-stage:has(.flow-steps) { min-height: 0; }
 .playground-stage > * { animation: stage-in .32s ease-out both; }
 .playground-empty { max-width: 42ch; margin: 0; color: var(--muted); text-align: center; font-size: 16px; }
-.playground-readout { padding: 12px 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; border-top: 1px solid var(--line); background: var(--card); }
-.playground-readout > div { min-height: 82px; padding: 8px; display: flex; flex-direction: column; justify-content: center; background: var(--card); }
-.playground-readout span { color: var(--muted); font-size: 12px; font-weight: 700; }
-.playground-readout b { font-family: var(--font-display); font-size: var(--type-figure); letter-spacing: var(--tracking-short); line-height: 1.05; }
+/* Righe di legenda, non riquadri affiancati: "Contributi di lavoratori e imprese" è il nome
+   più lungo del portale e a 390px sta su due righe. Con l'altezza fissa la seconda riga del
+   nome finiva sopra la voce successiva, quindi la riga cresce e il valore resta ancorato a
+   destra, allineato per cifre con le righe sopra e sotto. */
+.playground-readout { padding: 4px 16px; display: grid; border-top: 1px solid var(--line); background: var(--card); }
+.playground-readout > div { min-height: 44px; padding: 10px 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 2px 16px; background: var(--card); }
+.playground-readout > div + div { border-top: 1px solid var(--line-soft); }
+.playground-readout span { grid-column: 1; color: var(--muted); font-size: 12px; font-weight: 700; }
+.playground-readout small { grid-column: 1 / -1; }
+.playground-readout b { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-family: var(--font-display); font-size: var(--type-figure); letter-spacing: var(--tracking-short); line-height: 1.05; text-align: right; font-variant-numeric: tabular-nums; }
 .playground-readout b.wordy { font-family: var(--font-sans); font-size: 16px; font-weight: 700; letter-spacing: 0; line-height: 1.3; }
 .playground-readout small { color: var(--muted); font-size: 12px; }
 /* La colonna della fonte si adatta al contenuto ma non oltre 340px: con "auto" una
@@ -2627,3 +2641,16 @@ i.mix-financial { background: var(--accent); }
 .playground-answer small { max-width: 65ch; }
 .playground-head > .playground-answer { margin-top: 0; }
 .regions-playground .playground-answer .pos, .regions-playground .playground-answer .neg { color: var(--primary); }
+
+/* I comandi condivisi delle schede: il selettore della misura, l'interruttore degli euro di
+   oggi e la riga anno-valore sopra la tela. Stanno insieme perché insieme formano l'anatomia
+   che le nove pagine con grafico condividono. */
+
+/* Il selettore della misura. Sta sotto il grafico e non sopra perché cambia la lettura e non
+   il dato: prima si guarda, poi si sceglie come rileggere. Mai più di tre tab: con più di
+   tre la riga scorre sul telefono, ed è il motivo per cui la rivalutazione non entra qui. */
+.mode-tabs { min-height: 44px; display: flex; align-items: stretch; gap: 20px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); }
+.mode-tabs::-webkit-scrollbar { display: none; }
+.mode-tabs button { min-height: 44px; padding: 0; border: 0; border-bottom: 2px solid transparent; color: var(--muted); background: transparent; font-family: inherit; font-size: 14px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.mode-tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--primary); }
+.mode-tabs button:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }

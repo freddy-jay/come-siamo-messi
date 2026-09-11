@@ -15,7 +15,7 @@ import type {
   UnitKey,
   UnitMode
 } from "../types.ts";
-import { echartsLibrary, scrollChartToLatest } from "./charts.ts";
+import { createModeTabs, echartsLibrary, scrollChartToLatest } from "./charts.ts";
 import { escapeHtml, escapeLabel } from "./format.ts";
 import { t } from "./i18n.ts";
 import { SHARE_BASES, unitMode } from "./state.ts";
@@ -272,10 +272,13 @@ export interface UnitSwitchOptions {
   readonly onChange: () => void;
 }
 
-// L'interruttore si disegna una volta sola. Le schede si ridisegnano a ogni cambio d'anno,
-// che parte da updateAxisPointer, cioè a ogni passaggio del puntatore sul grafico:
-// riscrivere l'innerHTML porterebbe via il focus dal pulsante appena premuto e farebbe
-// cadere nel vuoto un tocco arrivato fra due ridisegni.
+// Il guscio si disegna una volta sola. Le schede si ridisegnano a ogni cambio d'anno, che
+// parte da updateAxisPointer, cioè a ogni passaggio del puntatore sul grafico: riscrivere
+// l'innerHTML porterebbe via il focus dal pulsante appena premuto e farebbe cadere nel
+// vuoto un tocco arrivato fra due ridisegni.
+// Euro o quota è una scelta su come rileggere lo stesso dato, cioè esattamente quello che
+// fa il selettore della misura: qui dentro non c'è più un interruttore suo, ci sono le tab
+// condivise. Prima la stessa scelta era scritta in tre modi in tre punti del sito.
 export function mountUnitSwitch(ctx: AppContext, container: HTMLElement | null, options: UnitSwitchOptions): void {
   if (!container) return;
   const { key, baseId, absoluteLabel = t`In euro`, onChange } = options;
@@ -283,17 +286,23 @@ export function mountUnitSwitch(ctx: AppContext, container: HTMLElement | null, 
   ctx.units.renderers.set(key, onChange);
   if (container.dataset["unitHost"] !== key) {
     container.dataset["unitHost"] = key;
-    const button = (mode: UnitMode, text: string): string =>
-      `<button type="button" data-unit-key="${escapeHtml(key)}" data-unit="${mode}">${escapeHtml(text)}</button>`;
-    container.innerHTML = `<div class="view-switch unit-switch" role="group" aria-label="${t`Unità di misura del grafico: in euro o in quota ${escapeHtml(base.long)}`}">${button("absolute", absoluteLabel)}${button("share", base.button)}</div><p class="unit-note" hidden></p>`;
+    container.innerHTML = `<div data-mode-tabs></div><p class="unit-note" hidden></p>`;
   }
   const isShare = unitMode(ctx, key) === "share";
-  container.querySelectorAll("button[data-unit]").forEach(item => {
-    const node = mustBe(item, HTMLButtonElement, "button[data-unit]");
-    const active = (node.dataset["unit"] === "share") === isShare;
-    node.classList.toggle("active", active);
-    node.setAttribute("aria-pressed", String(active));
-  });
+  createModeTabs(
+    mustBe(container.querySelector("[data-mode-tabs]"), HTMLElement, "[data-mode-tabs]"),
+    [
+      { id: "absolute", label: absoluteLabel },
+      { id: "share", label: base.button }
+    ],
+    isShare ? "share" : "absolute",
+    chosen => {
+      const mode: UnitMode = chosen === "share" ? "share" : "absolute";
+      if (unitMode(ctx, key) === mode) return;
+      ctx.units.modes.set(key, mode);
+      ctx.units.renderers.get(key)?.();
+    }
+  );
   const note = mustBe(container.querySelector(".unit-note"), HTMLElement, ".unit-note");
   note.textContent = isShare ? base.note : "";
   note.hidden = !isShare;

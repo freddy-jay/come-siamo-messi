@@ -15,8 +15,6 @@ import {
   type CatalogMode,
   type DriverMeasure,
   type SnapshotGuard,
-  type UnitKey,
-  type UnitMode,
   type ValueMode,
   isAnalysesSnapshot,
   isAtlasSnapshot,
@@ -51,7 +49,7 @@ import { rebuildDisplaySeries } from "./app/inflation.ts";
 import { renderHomeQuestions, renderRelatedQuestions, renderSiteFooter, renderSiteHeader, setNavGroup } from "./app/nav.ts";
 import { renderHomeCarousel } from "./app/questions.ts";
 import { createPensionsPlayground, pensionScenes, renderPensionMissionCard, renderPensionsExplorer } from "./app/pensions.ts";
-import { pageSize, unitMode } from "./app/state.ts";
+import { pageSize } from "./app/state.ts";
 import { applyStoredTheme, bindThemeSwitch, onThemeChange } from "./app/theme-switch.ts";
 import { renderTaxReceipt } from "./app/tax-receipt.ts";
 import { createWealthPlayground, renderWealthExplorer, renderWealthPlacement, wealthScenes } from "./app/wealth.ts";
@@ -62,8 +60,6 @@ const ACCOUNT_MEASURES = ["finalRevenue", "finalSpending", "netBalance", "primar
 const DRIVER_MEASURES = ["finalSpending", "finalRevenue"] as const satisfies readonly DriverMeasure[];
 const CATALOG_MODES = ["families", "datasets"] as const satisfies readonly CatalogMode[];
 const VALUE_MODES = ["nominal", "real"] as const satisfies readonly ValueMode[];
-const UNIT_KEYS = ["pension", "interest"] as const satisfies readonly UnitKey[];
-const UNIT_MODES = ["absolute", "share"] as const satisfies readonly UnitMode[];
 
 // Una stringa presa dal DOM ristretta all'insieme che il markup promette. Se il valore non
 // è fra quelli previsti ci si ferma qui dicendo quale controllo lo ha prodotto: vuol dire
@@ -237,20 +233,6 @@ function bindEvents(context: AppContext): void {
       { passive: true }
     );
   }
-  // Un solo ascoltatore per tutti gli interruttori euro/quota, anche per quelli disegnati
-  // dopo (le schede si ridisegnano di continuo e riscrivono il proprio markup).
-  document.addEventListener("click", event => {
-    const node = mustBe(event.target, Element, "bersaglio del click sugli interruttori").closest("button[data-unit]");
-    if (!node) return;
-    const button = mustBe(node, HTMLElement, "button[data-unit]");
-    const key = button.dataset["unitKey"];
-    if (!key) return;
-    const unitKey = mustBeOneOf(key, UNIT_KEYS, "data-unit-key");
-    const mode = mustBeOneOf(button.dataset["unit"], UNIT_MODES, "data-unit");
-    if (unitMode(context, unitKey) === mode) return;
-    context.units.modes.set(unitKey, mode);
-    context.units.renderers.get(unitKey)?.();
-  });
   elements.valueModeSwitch?.addEventListener("click", event => {
     const node = mustBe(event.target, Element, "bersaglio del click su Come pubblicato/Rivalutato").closest("[data-value-mode]");
     if (!node) return;

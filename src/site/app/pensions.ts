@@ -148,7 +148,7 @@ function renderPensionAnalysis(ctx: AppContext, row: StateAccountRow): void {
     // non si scrive, invece di confrontare un numero con un buco.
     const bothViews =
       baseline !== null && baselineShare !== null && share !== null && baseline.row.year !== row.year
-        ? ` ${t`In euro la voce sale; in quota sulle spese finali è passata dal ${decimalFormatter.format(baselineShare)}% del ${baseline.row.year} al ${decimalFormatter.format(share)}% del ${row.year}: le due letture stanno nell’interruttore qui sopra.`}`
+        ? ` ${t`In euro la voce sale; in quota sulle spese finali è passata dal ${decimalFormatter.format(baselineShare)}% del ${baseline.row.year} al ${decimalFormatter.format(share)}% del ${row.year}: le due letture si scelgono qui sotto.`}`
         : "";
     ctx.elements.pensionStory.textContent = `${opening}${bothViews} ${t`Questo grafico misura solo la voce “Politiche previdenziali” del bilancio dello Stato, non il costo dell’intero sistema pensionistico: per quello, guarda le schede qui sotto.`}`;
   }

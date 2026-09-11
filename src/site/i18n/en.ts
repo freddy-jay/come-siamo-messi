@@ -358,7 +358,6 @@ export const EN: Readonly<Record<string, string>> = {
   "La quota mette a rapporto due importi dello stesso anno: non cambia se scegli “Rivalutato a oggi”. E può scendere anche quando la spesa in euro sale, se il resto del bilancio cresce di più: è successo nel 2020.":
     "The share sets two amounts from the same year against each other: it doesn’t change if you choose “In today’s euros”. And it can fall even when spending in euros rises, if the rest of the budget grows more: that happened in 2020.",
   "In euro": "In euros",
-  "Unità di misura del grafico: in euro o in quota {0}": "Chart unit: in euros or as a share {0}",
   "Fonte: BDAP · Ragioneria Generale dello Stato": "Source: BDAP · Ragioneria Generale dello Stato",
   "apri la pubblicazione sulle spese ↗": "open the spending publication ↗",
   "apri la pubblicazione sulle entrate ↗": "open the revenue publication ↗",
@@ -1368,8 +1367,8 @@ export const EN: Readonly<Record<string, string>> = {
     "In {0} the “Politiche previdenziali” mission had {1} appropriated, {2}% of authorised final spending: it is spending the budget authorises, not spending already made.",
   "Nel {0} per la missione “Politiche previdenziali” erano stanziati {1}: è spesa che il bilancio autorizza, non spesa già sostenuta. La quota sulle spese finali non è disponibile per quell’anno.":
     "In {0} the “Politiche previdenziali” mission had {1} appropriated: it is spending the budget authorises, not spending already made. The share of final spending is not available for that year.",
-  "In euro la voce sale; in quota sulle spese finali è passata dal {0}% del {1} al {2}% del {3}: le due letture stanno nell’interruttore qui sopra.":
-    "In euros the item keeps rising; as a share of final spending it went from {0}% in {1} to {2}% in {3}: both readings are in the switch above.",
+  "In euro la voce sale; in quota sulle spese finali è passata dal {0}% del {1} al {2}% del {3}: le due letture si scelgono qui sotto.":
+    "In euros the item keeps rising; as a share of final spending it went from {0}% in {1} to {2}% in {3}: you can pick either reading below.",
   "Questo grafico misura solo la voce “Politiche previdenziali” del bilancio dello Stato, non il costo dell’intero sistema pensionistico: per quello, guarda le schede qui sotto.":
     "This chart measures only the “Pension policy” line item in the State budget, not the cost of the whole pension system: for that, see the cards below.",
   'Fonte: BDAP, bilancio dello Stato, missione 025 “Politiche previdenziali” · <a href="{0}" target="_blank" rel="noreferrer">apri il dataset ↗</a>':

@@ -39,9 +39,12 @@ interface QuestionAnswer {
   readonly value: string;
   readonly sentence: string;
   readonly bars: readonly MiniBar[];
-  // "line" per una serie storica (conta la forma), "bars" per una distribuzione (conta la
-  // lunghezza di ogni barra, che è un conteggio).
-  readonly shape?: "bars" | "line" | undefined;
+  // "line" per una serie storica: in 36px di altezza le differenze fra barre sono pochi
+  // pixel e invitano a leggere valori che non si leggono, mentre una linea dice la
+  // direzione, che è l'unica cosa che una miniatura può dire. "bars" per una distribuzione,
+  // dove conta la lunghezza di ogni barra, che è un conteggio. Obbligatoria: era facoltativa
+  // con "bars" come ripiego, e il ripiego decideva al posto di chi scriveva la scheda.
+  readonly shape: "bars" | "line";
   // Quale barra è piena, quando non è l'ultima: sulla distribuzione dei redditi la coda
   // ("oltre 300.000") è la classe meno numerosa, e riempirla direbbe il contrario del vero.
   readonly highlight?: number | undefined;
@@ -267,6 +270,8 @@ function incomeCard(): QuestionCard {
         }, null)
       })),
       formatValue: value => t`${formatPersonCount(value)} contribuenti`,
+      // Le 34 classi di reddito del MEF sono una distribuzione, non una serie storica.
+      shape: "bars",
       highlight: modalBandIndex(counts)
     };
   });
@@ -312,6 +317,8 @@ function taxCard(): QuestionCard {
         // di casa vuole che dove compare un nome riscritto quello ufficiale resti a portata.
         bars: missions.map(item => ({ label: tidyLabel(item.label), value: item.value, axisLabel: "" })),
         formatValue: formatBillions,
+        // Le missioni di spesa sono una distribuzione: conta quanto è lunga ognuna.
+        shape: "bars",
         highlight: 0
       };
     },
@@ -403,7 +410,7 @@ function drawSpark({ node, answer }: FilledCard, startYear: number | null): void
     formatValue: answer.formatValue,
     axis: true,
     highlight: answer.highlight,
-    shape: answer.shape ?? "bars"
+    shape: answer.shape
   });
 }
 
