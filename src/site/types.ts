@@ -73,9 +73,15 @@ export type SceneSelection = Record<string, string | number | null>;
 
 // Quello che ogni renderer di scena deve restituire: mountPlayground legge questi campi
 // senza guardie, quindi non possono mancare.
+// Che cosa mostra una scheda, per il comando degli euro di oggi: le schede in euro prendono
+// l'interruttore, quelle in quota o in conteggio no, e dicono perché. Dichiarato dalla scena,
+// mai dedotto: una scheda che non lo dichiara non prende né l'interruttore né la frase.
+export type SceneAmounts = "euro" | "share" | "count";
+
 export interface SceneView {
   title?: string;
   lead?: string;
+  amounts?: SceneAmounts;
   controls: string;
   stage: string;
   readout: string;
@@ -1519,6 +1525,7 @@ export interface PageElements {
   readonly debtPlaygroundReadout: HTMLElement | null;
   readonly debtPlaygroundBoundary: HTMLElement | null;
   readonly debtPlaygroundSource: HTMLElement | null;
+  readonly debtPlaygroundEuro: HTMLElement | null;
   readonly pensionsDeck: HTMLElement | null;
   readonly pensionsPlayground: HTMLElement | null;
   readonly pensionsPlaygroundNumber: HTMLElement | null;
@@ -1529,6 +1536,7 @@ export interface PageElements {
   readonly pensionsPlaygroundReadout: HTMLElement | null;
   readonly pensionsPlaygroundBoundary: HTMLElement | null;
   readonly pensionsPlaygroundSource: HTMLElement | null;
+  readonly pensionsPlaygroundEuro: HTMLElement | null;
   readonly wealthDeck: HTMLElement | null;
   readonly wealthPlayground: HTMLElement | null;
   readonly wealthPlaygroundNumber: HTMLElement | null;
@@ -1539,6 +1547,7 @@ export interface PageElements {
   readonly wealthPlaygroundReadout: HTMLElement | null;
   readonly wealthPlaygroundBoundary: HTMLElement | null;
   readonly wealthPlaygroundSource: HTMLElement | null;
+  readonly wealthPlaygroundEuro: HTMLElement | null;
   readonly wealthForm: HTMLFormElement | null;
   readonly wealthAmount: HTMLInputElement | null;
   readonly wealthMedian: HTMLButtonElement | null;

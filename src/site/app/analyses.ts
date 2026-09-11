@@ -857,7 +857,9 @@ export function createAnalysisPlayground(ctx: AppContext): PlaygroundController 
       readout: ctx.elements.playgroundReadout,
       boundary: ctx.elements.playgroundBoundary,
       source: ctx.elements.playgroundSource,
-      playground: ctx.elements.analysisPlayground
+      playground: ctx.elements.analysisPlayground,
+      // Home e Analisi tengono il comando in cima alla pagina: qui nessun interruttore nella scheda.
+      euro: null
     }),
     guard: () => ctx.state.analyses !== null && ctx.state.households !== null,
     onControlChange: (sceneId, key, selection) => {

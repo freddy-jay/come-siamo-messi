@@ -139,7 +139,8 @@ void test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP
 void test("la pagina della ricchezza espone la card di collocamento, il mazzo e il pannello interattivo", async () => {
   const html = await readFile(new URL("../public/ricchezza.html", import.meta.url), "utf8");
   assert.match(html, /id="ricchezza"/);
-  assert.match(html, /id="value-mode-switch"/);
+  assert.doesNotMatch(html, /id="value-mode-switch"/, "il comando in cima alla pagina è sostituito dall’interruttore dentro la scheda");
+  assert.match(html, /id="wealth-playground-euro"/, "il posto dell’interruttore «In euro di oggi» sotto la riga di lettura");
   assert.match(html, /id="wealth-amount"/, "la card «Dove ti collochi?» deve avere il campo per il patrimonio");
   assert.match(html, /id="wealth-placement"/);
   assert.match(html, /id="wealth-median"/);

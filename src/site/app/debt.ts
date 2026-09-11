@@ -392,6 +392,7 @@ function renderDebtStockScene(ctx: AppContext): SceneView {
     boundary:
       t`È il debito di tutto il settore pubblico italiano messo insieme (Stato, Regioni, Comuni, enti di previdenza), contando una sola volta i debiti che questi enti hanno tra loro. È la misura che l’Europa usa per confrontare i paesi: in gergo si chiama debito di Maastricht. Attenzione: è il totale accumulato in decenni, non quanto lo Stato prende in prestito quest’anno, e non coincide con i titoli emessi nell’anno.` +
       inflationTrimNote(trimmedYears, must(available[0], "primo anno pubblicato dello stock").year, first.year),
+    amounts: isGdp ? "share" : "euro",
     source: debtDatasetSource(ctx, isGdp ? "stockGdpShare" : "stockEuro")
   };
 }
@@ -461,6 +462,7 @@ function renderDebtInstrumentScene(ctx: AppContext): SceneView {
     // "I titoli dominano da sempre" era un'affermazione storica che sei anni di dati non
     // possono sostenere: al suo posto quello che le righe pubblicate dicono davvero.
     boundary: t`La scomposizione per strumento è disponibile su un periodo più corto dello stock totale: Eurostat la pubblica dal ${data.coverage.compositionStartYear}. Nei ${countLabel(rows.length, t`anno pubblicato`, t`anni pubblicati`)} i titoli di Stato non scendono mai sotto ${numberArticle(minSecuritiesShare)}${Math.floor(minSecuritiesShare)}% del totale: è un conto del portale sulle quote Eurostat.`,
+    amounts: "euro",
     source: debtDatasetSources(ctx, items)
   };
 }
@@ -560,6 +562,7 @@ function renderDebtHolderScene(ctx: AppContext): SceneView {
         t`somma delle cinque componenti italiane, calcolo del portale; il resto è in mano a investitori esteri`
       ),
     boundary: t`La scomposizione per detentore è disponibile solo dal ${data.coverage.compositionStartYear}: Eurostat non la pubblica per gli anni precedenti, mentre lo stock totale parte dal ${data.coverage.startYear}. La classificazione segue la residenza del proprietario finale dichiarata a Eurostat, non chi ha collocato il titolo sul mercato. Banca d’Italia è qui separata dalle altre banche perché i suoi acquisti rispondono alla politica monetaria comune, non a una scelta di investimento.`,
+    amounts: "euro",
     source: debtDatasetSources(ctx, items)
   };
 }
@@ -641,6 +644,7 @@ function renderDebtMaturityScene(ctx: AppContext): SceneView {
       t`Un BTP trentennale emesso anni fa resta in “oltre 30 anni” anche quando manca poco al rimborso. Questa scheda non dice quindi quanto debito va rifinanziato nei prossimi dodici mesi: quella è la vita media residua, una misura diversa che questa serie non contiene.` +
       "\n\n" +
       t`Una quota più alta a breve termine espone a rifinanziamenti più frequenti, non necessariamente a un costo maggiore: il tasso pagato dipende dalle condizioni di mercato al momento dell’emissione.`,
+    amounts: "euro",
     source: debtDatasetSources(ctx, items)
   };
 }
@@ -675,7 +679,8 @@ export function createDebtPlayground(ctx: AppContext): PlaygroundController {
       readout: ctx.elements.debtPlaygroundReadout,
       boundary: ctx.elements.debtPlaygroundBoundary,
       source: ctx.elements.debtPlaygroundSource,
-      playground: ctx.elements.debtPlayground
+      playground: ctx.elements.debtPlayground,
+      euro: ctx.elements.debtPlaygroundEuro
     }),
     guard: () => ctx.state.debt !== null,
     onControlChange: (sceneId, key, selection) => {

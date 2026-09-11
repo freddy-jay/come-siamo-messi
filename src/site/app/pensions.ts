@@ -275,7 +275,7 @@ function renderPensionSpendScene(ctx: AppContext): SceneView {
   const first = points[0];
   if (latest === undefined || first === undefined)
     return unavailableScene(
-      t`Nessun anno di questa serie è coperto dall’indice ISTAT: passa a “Come pubblicato” per vederla intera.`,
+      t`Nessun anno di questa serie è coperto dall’indice ISTAT: spegni “In euro di oggi” per vederla intera.`,
       pensionDatasetSource(ctx, "expenditureTotal", { via: "Eurostat (ESSPROS)" })
     );
   // Il primo anno pubblicato serve solo alla nota che dice quanti anni il taglio nasconde: se
@@ -318,7 +318,9 @@ function renderPensionSpendScene(ctx: AppContext): SceneView {
       });
     },
     readout:
-      metric(`${selected.year}`, formatCompactMoney(selected.value), t`spesa pensionistica totale (ESSPROS)`) +
+      // La cifra grande dice in quali euro e', come su debito e ricchezza: con l'interruttore
+      // acceso una risposta senza questa nota sarebbe un numero rivalutato spacciato per pubblicato.
+      metric(`${selected.year}`, formatCompactMoney(selected.value), `${t`spesa pensionistica totale (ESSPROS)`} · ${pensionValueModeNote(ctx)}`) +
       metric(t`Quota vecchiaia`, oldAgeShare !== null ? `${decimalFormatter.format(oldAgeShare)}%` : t`n.d.`, compositionNote) +
       metric(t`Dal ${first.year} al ${selected.year}`, formatCompactMoney(delta, { signed: true }), pensionValueModeNote(ctx)),
     // Il lettore ha appena visto 122 mld nella scheda sopra e ora ne legge 331: il ponte
@@ -340,6 +342,7 @@ function renderPensionSpendScene(ctx: AppContext): SceneView {
       if (ctx.state.valueMode === "real" || indexStart === null || first.year >= indexStart) return "";
       return ` ${t`Una parte dell’aumento dal ${first.year} è aumento dei prezzi, non più pensioni pagate: l’indice ISTAT del portale parte dal ${indexStart}, quindi per gli anni precedenti non possiamo tradurre gli importi in euro di oggi.`}`;
     })()}${inflationTrimNote(trimmed, publishedStartYear, first.year)}`,
+    amounts: "euro",
     source: pensionDatasetSource(ctx, "expenditureTotal", { via: "Eurostat (ESSPROS)" })
   };
 }
@@ -369,7 +372,7 @@ function renderPensionFundingScene(ctx: AppContext): SceneView {
   const firstRow = rows[0];
   if (latest === undefined || firstRow === undefined)
     return unavailableScene(
-      t`Nessun anno di questa serie è coperto dall’indice ISTAT: passa a “Come pubblicato” per vederla intera.`,
+      t`Nessun anno di questa serie è coperto dall’indice ISTAT: spegni “In euro di oggi” per vederla intera.`,
       pensionDatasetSource(ctx, "receiptsTotal", { via: "Eurostat (ESSPROS)" })
     );
   // Il primo anno pubblicato serve solo alla nota sul taglio: se non c'è nessuna riga
@@ -437,6 +440,7 @@ function renderPensionFundingScene(ctx: AppContext): SceneView {
         t`missione “Politiche previdenziali”: parte della fiscalità generale qui sopra, non un importo separato`
       ),
     boundary: `${pensionLagNote(ctx, latest.year)} ${t`Le entrate mostrate coprono l’intera protezione sociale (pensioni, sanità, disoccupazione, famiglia…), non le sole pensioni: il finanziamento è comune, non tracciabile prestazione per prestazione. La fiscalità generale qui sopra comprende la missione “Politiche previdenziali” del bilancio dello Stato, ma è più ampia: la missione è una singola voce di spesa statale, la fiscalità generale è tutto quello che le amministrazioni pubbliche trasferiscono al sistema di protezione sociale.`}${inflationTrimNote(trimmed, publishedStartYear, firstRow.year)}`,
+    amounts: "euro",
     source: pensionDatasetSource(ctx, "receiptsTotal", { via: "Eurostat (ESSPROS)" })
   };
 }
@@ -507,6 +511,7 @@ function renderPensionersScene(ctx: AppContext): SceneView {
     boundary: t`I beneficiari sono conteggiati per tipo di prestazione, non per persona: chi riceve più pensioni (per esempio vecchiaia e superstiti insieme) può comparire in più conteggi. Il confronto con le persone che compiono 65 anni in un anno è solo illustrativo: l’età pensionabile effettiva varia in base alla storia contributiva. Questa scheda conta persone, non euro: l’interruttore “Rivalutato a oggi” non la cambia.`,
     // La linea non è una serie pubblicata da Eurostat: è la somma di tre serie distinte,
     // e il collegamento portava a una sola delle tre.
+    amounts: "count",
     source: `${pensionDatasetSource(ctx, "beneficiariesOldAge")} ${t`La linea è la somma, calcolata dal portale, delle tre serie Eurostat vecchiaia, superstiti e invalidità: il collegamento apre la prima.`}`
   };
 }
@@ -634,6 +639,7 @@ function renderRetirementWaveScene(ctx: AppContext): SceneView {
           : t`persone che compiono ${age} anni, non spesa pensionistica`
       ),
     boundary: t`L’età pensionabile effettiva non è un singolo numero: dipende dalla storia contributiva. Questa scheda mostra quante persone compiono ${escapeHtml(age)} anni ogni anno, come indicazione approssimativa di chi si avvicina alla pensione, non una previsione di quante pensioni verranno effettivamente liquidate. Gli anni dopo il ${lastObserved} sono la previsione di popolazione di Eurostat (scenario base), non un dato osservato né una stima del portale.`,
+    amounts: "count",
     source: pensionDatasetSource(ctx, `projection${age}`, { via: "Eurostat (EUROPOP)" })
   };
 }
@@ -668,7 +674,8 @@ export function createPensionsPlayground(ctx: AppContext): PlaygroundController 
       readout: ctx.elements.pensionsPlaygroundReadout,
       boundary: ctx.elements.pensionsPlaygroundBoundary,
       source: ctx.elements.pensionsPlaygroundSource,
-      playground: ctx.elements.pensionsPlayground
+      playground: ctx.elements.pensionsPlayground,
+      euro: ctx.elements.pensionsPlaygroundEuro
     }),
     guard: () => ctx.state.pensions !== null,
     onControlChange: (sceneId, key, selection) => {

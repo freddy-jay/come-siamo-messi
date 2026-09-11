@@ -175,7 +175,8 @@ void test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP
 void test("la pagina del debito pubblico espone il mazzo di domande e il pannello interattivo", async () => {
   const html = await readFile(new URL("../public/debito-pubblico.html", import.meta.url), "utf8");
   assert.match(html, /id="debito"/);
-  assert.match(html, /id="value-mode-switch"/);
+  assert.doesNotMatch(html, /id="value-mode-switch"/, "il comando in cima alla pagina è sostituito dall’interruttore dentro la scheda");
+  assert.match(html, /id="debt-playground-euro"/, "il posto dell’interruttore «In euro di oggi» sotto la riga di lettura");
   assert.match(html, /id="interest-chart"/, "la scheda fissa «Quanto ci costano gli interessi?» deve vivere qui, non più su Analisi");
   assert.match(html, /id="debt-deck"/);
   assert.match(html, /id="debt-playground"/);

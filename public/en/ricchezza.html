@@ -27,10 +27,10 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=197">
-    <link rel="stylesheet" href="/styles.css?v=197">
-    <script defer src="/vendor/echarts.min.js?v=197"></script>
-    <script type="module" src="/app.js?v=197"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=198">
+    <link rel="stylesheet" href="/styles.css?v=198">
+    <script defer src="/vendor/echarts.min.js?v=198"></script>
+    <script type="module" src="/app.js?v=198"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -65,14 +65,6 @@
           <p data-wealth-lead>The Italian household halfway up the ranking owns €178,112 in home, accounts and securities, after debts. The wealthiest 10% own 60.6% of all net wealth, the less wealthy half own 7.2%. Here you can see how much wealth there is, how it’s divided, and where you stand.</p>
         </div>
 
-        <div class="analysis-toolbar">
-          <span>Read the values</span>
-          <div class="view-switch value-switch" id="value-mode-switch" role="group" aria-label="Adjust the values for inflation">
-            <button type="button" class="active" data-value-mode="nominal" aria-pressed="true">As published</button>
-            <button type="button" data-value-mode="real" aria-pressed="false">In today’s euros</button>
-          </div>
-        </div>
-        <details class="supporting-details value-switch-note"><summary>How the euro values are adjusted</summary><p>"As published" means the figures exactly as the source recorded them at the time. "In today’s euros" means the same figures converted into today’s euros using the price index published by ISTAT (the national statistics institute), so you can compare distant years.</p></details>
         <div class="analysis-pair">
           <article class="analysis-card analysis-card-dark" aria-labelledby="wealth-locator-title">
             <p class="analysis-number">Work out your position</p>
@@ -115,6 +107,7 @@
             </header>
             <div class="playground-stage" id="wealth-playground-stage"></div>
             <div class="playground-readout" id="wealth-playground-readout"></div>
+            <div class="playground-euro" id="wealth-playground-euro"></div>
             <footer class="playground-foot"><p id="wealth-playground-boundary"></p><p id="wealth-playground-source"></p></footer>
           </article>
         </div>

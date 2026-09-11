@@ -29,8 +29,8 @@ export const EN: Readonly<Record<string, string>> = {
   "n.d.": "n/a",
   Dati: "Data",
   "serie non disponibile": "series not available",
-  "Con “Rivalutato a oggi” la serie parte dal {0}: l’indice ISTAT dei prezzi al consumo che usiamo comincia da lì, e gli anni precedenti (dal {1} al {2}) sono nascosti invece di comparire non rivalutati accanto a quelli rivalutati. Per l’intera serie, usa “Come pubblicato”.":
-    "With “In today’s euros” the series starts from {0}: the ISTAT consumer price index we use begins there, so earlier years (from {1} to {2}) are hidden rather than shown unrevalued next to revalued ones. For the full series, use “As published”.",
+  "Con “In euro di oggi” acceso la serie parte dal {0}: l’indice ISTAT dei prezzi al consumo che usiamo comincia da lì, e gli anni precedenti (dal {1} al {2}) sono nascosti invece di comparire non rivalutati accanto a quelli rivalutati. Per l’intera serie, spegnilo.":
+    "With “In today’s euros” on, the series starts from {0}: the ISTAT consumer price index we use begins there, so earlier years (from {1} to {2}) are hidden rather than shown unrevalued next to revalued ones. For the full series, turn it off.",
   "euro rivalutati a oggi ({0}), corretti per l’inflazione": "euros revalued to today’s value ({0}), adjusted for inflation",
   "euro come pubblicati dal MEF, senza rivalutazione": "euros as published by the MEF, not revalued",
   "Snapshot non ancora sincronizzato": "Snapshot not yet synced",
@@ -358,6 +358,10 @@ export const EN: Readonly<Record<string, string>> = {
   "La quota mette a rapporto due importi dello stesso anno: non cambia se scegli “Rivalutato a oggi”. E può scendere anche quando la spesa in euro sale, se il resto del bilancio cresce di più: è successo nel 2020.":
     "The share sets two amounts from the same year against each other: it doesn’t change if you choose “In today’s euros”. And it can fall even when spending in euros rises, if the rest of the budget grows more: that happened in 2020.",
   "In euro": "In euros",
+  "In euro di oggi": "In today’s euros",
+  "Vale per tutte le schede in euro di questa pagina": "Applies to every card on this page that shows euros",
+  "Una quota non cambia con l’inflazione: questa scheda resta uguale.": "A share does not change with inflation: this card stays the same.",
+  "Questa scheda conta persone, non euro: l’inflazione non la tocca.": "This card counts people, not euros: inflation does not affect it.",
   "Fonte: BDAP · Ragioneria Generale dello Stato": "Source: BDAP · Ragioneria Generale dello Stato",
   "apri la pubblicazione sulle spese ↗": "open the spending publication ↗",
   "apri la pubblicazione sulle entrate ↗": "open the revenue publication ↗",
@@ -641,8 +645,8 @@ export const EN: Readonly<Record<string, string>> = {
   'Fonte: {0}, dati trasmessi dall’Italia tramite ISTAT · <a href="{1}" target="_blank" rel="noreferrer">apri la serie ↗</a>':
     'Source: {0}, data transmitted by Italy via ISTAT · <a href="{1}" target="_blank" rel="noreferrer">open the series ↗</a>',
   "Fonte: {0}, dati trasmessi dall’Italia tramite ISTAT.": "Source: {0}, data transmitted by Italy via ISTAT.",
-  "Nessun anno di questa serie è coperto dall’indice ISTAT: passa a “Come pubblicato” per vederla intera.":
-    "No year of this series is covered by the ISTAT index: switch to “As published” to see the whole thing.",
+  "Nessun anno di questa serie è coperto dall’indice ISTAT: spegni “In euro di oggi” per vederla intera.":
+    "No year of this series is covered by the ISTAT index: turn off “In today’s euros” to see the whole thing.",
   "Spesa pensionistica dal {0} al {1}": "Pension spending from {0} to {1}",
   "spesa pensionistica totale (ESSPROS)": "total pension spending (ESSPROS)",
   "Quota vecchiaia": "Old-age share",
@@ -1554,8 +1558,8 @@ export const EN: Readonly<Record<string, string>> = {
     "The ISTAT index does not cover every year of the series: the comparison here stays in euros as published.",
   "I valori sono già corretti per l’inflazione, in euro {0}: dal {1} al {2} la variazione è {3}.":
     "The values are already adjusted for inflation, in {0} euros: from {1} to {2} the change is {3}.",
-  "Sono euro come pubblicati: in euro di oggi il {0} varrebbe {1}, quindi dal {2} al {3} la variazione al netto dell’inflazione è {4}. Per vederla sul grafico usa “Rivalutato a oggi”, nella barra “Apri i valori” in cima alla pagina.":
-    "These are euros as published: in today’s euros {0} would be worth {1}, so from {2} to {3} the change after inflation is {4}. To see it on the chart use “In today’s euros”, in the “Read the values” bar at the top of the page.",
+  "Sono euro come pubblicati: in euro di oggi il {0} varrebbe {1}, quindi dal {2} al {3} la variazione al netto dell’inflazione è {4}. Per vederla sul grafico accendi “In euro di oggi”, qui sotto.":
+    "These are euros as published: in today’s euros {0} would be worth {1}, so from {2} to {3} the change after inflation is {4}. To see it on the chart, turn on “In today’s euros” below.",
   "Conti e depositi delle famiglie dal {0} al {1} ({2})": "Household accounts and deposits from {0} to {1} ({2})",
   "la stessa famiglia media, oltre ai conti: somma di quattro voci della fonte (titoli di debito, azioni quotate, quote di fondi e riserve assicurative), calcolata dal portale. Il quadro completo è in «Com’è fatta questa ricchezza?»":
     "the same average household, beyond accounts: the sum of four items from the source (debt securities, listed shares, fund units and insurance reserves), calculated by the portal. The full picture is in «What is this wealth made of?»",

@@ -87,6 +87,8 @@ renderRelatedQuestions();
 // Stato condiviso, nodi della pagina, interruttori euro/quota e pannelli interattivi
 // viaggiano da qui in giù come parametro, invece di stare in cima a un modulo.
 const ctx = createAppContext(document);
+// Un link con ?euro=oggi apre la pagina già in euro di oggi: è lo stato che Condividi porta.
+if (new URLSearchParams(window.location.search).get("euro") === "oggi") ctx.state.valueMode = "real";
 // I pannelli interattivi vivono nel contesto: nascono qui, con il contesto in mano, e le
 // pagine li ritrovano con playground(ctx, ...). Nascono tutti e cinque al caricamento, come
 // prima, perché bindEvents() li lega tutti su ogni pagina.
@@ -104,6 +106,22 @@ ctx.playgrounds.set("homeAnomalies", createHomeAnomaliesPlayground(ctx));
 // Ogni riga è protetta dal nodo che quella pagina ha: chiamarla su una pagina che non ha il
 // pannello corrispondente non fa niente, ed è il motivo per cui una funzione sola basta per
 // tutte e tredici le pagine.
+// Come pubblicato o in euro di oggi: uno stato per pagina, che cambia tutte le schede in
+// euro insieme e va nell'URL come ?euro=oggi, così un link condiviso apre la stessa lettura.
+// Non si porta da una pagina all'altra: ogni pagina parte come pubblicata.
+function applyValueMode(context: AppContext, mode: ValueMode): void {
+  const { state } = context;
+  if (mode === state.valueMode) return;
+  state.valueMode = mode;
+  if (state.valueMode === "real") state.inflationPanelDismissed = false;
+  const url = new URL(window.location.href);
+  if (mode === "real") url.searchParams.set("euro", "oggi");
+  else url.searchParams.delete("euro");
+  window.history.replaceState(null, "", url);
+  rebuildDisplaySeries(context);
+  repaintPage(context);
+}
+
 function repaintPage(context: AppContext): void {
   const { elements } = context;
   renderInflationNote(context);
@@ -236,12 +254,13 @@ function bindEvents(context: AppContext): void {
   elements.valueModeSwitch?.addEventListener("click", event => {
     const node = mustBe(event.target, Element, "bersaglio del click su Come pubblicato/Rivalutato").closest("[data-value-mode]");
     if (!node) return;
-    const mode = mustBeOneOf(mustBe(node, HTMLElement, "[data-value-mode]").dataset["valueMode"], VALUE_MODES, "data-value-mode");
-    if (mode === state.valueMode) return;
-    state.valueMode = mode;
-    if (state.valueMode === "real") state.inflationPanelDismissed = false;
-    rebuildDisplaySeries(context);
-    repaintPage(context);
+    applyValueMode(context, mustBeOneOf(mustBe(node, HTMLElement, "[data-value-mode]").dataset["valueMode"], VALUE_MODES, "data-value-mode"));
+  });
+  // Lo stesso cambio arriva dagli interruttori «In euro di oggi» dentro le schede: uno stato
+  // per pagina, qualunque scheda lo accenda, e un solo posto che lo applica.
+  document.addEventListener("valuemodechange", event => {
+    if (!(event instanceof CustomEvent)) return;
+    applyValueMode(context, mustBeOneOf(typeof event.detail === "string" ? event.detail : undefined, VALUE_MODES, "valuemodechange"));
   });
   if (elements.accountSankey) {
     // Il click sui nodi/flussi del sankey passa dagli eventi ECharts (in renderSankey).

@@ -2668,3 +2668,22 @@ i.mix-financial { background: var(--accent); }
 .mode-tabs button { min-height: 44px; padding: 0; border: 0; border-bottom: 2px solid transparent; color: var(--muted); background: transparent; font-family: inherit; font-size: 14px; font-weight: 700; white-space: nowrap; cursor: pointer; }
 .mode-tabs button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--primary); }
 .mode-tabs button:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+
+/* L'interruttore degli euro di oggi, sotto la riga di lettura della scheda. Il bersaglio è
+   tutta la riga e non il pomello: a 44px il pomello da solo è un bersaglio da 20px. La frase
+   sotto l'etichetta dice che vale per tutta la pagina prima che il lettore lo tocchi, perché
+   l'interruttore sembra locale. Sulle schede in quota o in conteggio al suo posto c'è la riga
+   che dice perché non c'è, invece di un comando spento che non si capisce perché non faccia. */
+.playground-euro { padding: 0 16px; background: var(--card); }
+.playground-euro[hidden] { display: none; }
+.euro-switch-row { border-top: 1px solid var(--line); }
+.euro-switch { min-height: 56px; width: 100%; padding: 6px 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; border: 0; background: transparent; font-family: inherit; text-align: left; cursor: pointer; }
+.euro-switch:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.euro-switch-label { display: grid; gap: 2px; }
+.euro-switch-label b { color: var(--ink); font-size: 14px; font-weight: 700; }
+.euro-switch-label small { color: var(--muted); font-size: 12px; line-height: 1.35; }
+.euro-switch-track { flex: none; width: 44px; height: 26px; padding: 3px; display: flex; align-items: center; border-radius: var(--radius-pill); background: var(--line-strong); }
+.euro-switch[aria-checked="true"] .euro-switch-track { background: var(--primary); }
+.euro-switch-knob { width: 20px; height: 20px; border-radius: var(--radius-pill); background: var(--card); }
+.euro-switch[aria-checked="true"] .euro-switch-knob { transform: translateX(18px); }
+.euro-note { margin: 0; padding: 12px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; line-height: 1.4; }

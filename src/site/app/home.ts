@@ -1341,7 +1341,9 @@ export function createHomeAnomaliesPlayground(ctx: AppContext): PlaygroundContro
       readout: ctx.elements.homeAnomaliesReadout,
       boundary: ctx.elements.homeAnomaliesBoundary,
       source: ctx.elements.homeAnomaliesSource,
-      playground: null
+      playground: null,
+      // Home e Analisi tengono il comando in cima alla pagina: qui nessun interruttore nella scheda.
+      euro: null
     }),
     guard: () => ctx.state.analyses !== null
   });

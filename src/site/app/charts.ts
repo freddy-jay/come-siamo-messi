@@ -3,6 +3,7 @@
 // scomposizioni. I moduli delle pagine descrivono i dati, il disegno sta qui.
 
 import type { AppContext } from "../context.ts";
+import type { SceneAmounts } from "../types.ts";
 import { mustBe } from "../errors.ts";
 import { changePercent, decimalFormatter, escapeHtml, escapeLabel, formatCompactMoney, formatPercent } from "./format.ts";
 import { siteTheme } from "../theme.ts";
@@ -1000,4 +1001,55 @@ export function createModeTabs(host: HTMLElement | null, options: readonly ModeO
     const button = mustBe(node, HTMLButtonElement, "button[data-mode]");
     button.setAttribute("aria-pressed", String(button.dataset["mode"] === current));
   });
+}
+
+export interface EuroSwitchOptions {
+  // Che cosa mostra la scheda. null quando la scena non lo dichiara: niente interruttore e
+  // niente frase, perché non si afferma una cosa che nessuno ha detto.
+  readonly kind: SceneAmounts | null;
+  // Acceso o spento adesso. Lo stato non vive qui: è uno per pagina e sta in AppState.
+  readonly checked: boolean;
+  readonly onChange: (checked: boolean) => void;
+}
+
+// «In euro di oggi»: un interruttore, non un tab. La misura (miliardi o % del PIL) è una
+// domanda sola e sta nelle tab; la rivalutazione è un sì/no indipendente che si moltiplica
+// con la misura, e messa fra le tab farebbe 6 e 8 tab sulle schede della ricchezza.
+// Sta sotto il grafico, dove il lettore sta già guardando, e la frase sotto l'etichetta dice
+// prima del tocco che vale per tutte le schede in euro della pagina: sembra locale, non lo è.
+// Sulle schede in quota o in conteggio al suo posto c'è la riga che dice perché non c'è.
+export function mountEuroSwitch(host: HTMLElement | null, options: EuroSwitchOptions): void {
+  if (!host) return;
+  const { kind, checked, onChange } = options;
+  if (kind === null) {
+    host.replaceChildren();
+    host.hidden = true;
+    return;
+  }
+  host.hidden = false;
+  if (kind !== "euro") {
+    host.dataset["euroHost"] = kind;
+    host.classList.remove("euro-switch-row");
+    host.classList.add("euro-note");
+    host.textContent =
+      kind === "share"
+        ? t`Una quota non cambia con l’inflazione: questa scheda resta uguale.`
+        : t`Questa scheda conta persone, non euro: l’inflazione non la tocca.`;
+    return;
+  }
+  if (host.dataset["euroHost"] !== "euro") {
+    host.dataset["euroHost"] = "euro";
+    host.classList.remove("euro-note");
+    host.classList.add("euro-switch-row");
+    host.innerHTML = `<button type="button" class="euro-switch" role="switch"><span class="euro-switch-label"><b>${t`In euro di oggi`}</b><small>${t`Vale per tutte le schede in euro di questa pagina`}</small></span><span class="euro-switch-track" aria-hidden="true"><span class="euro-switch-knob"></span></span></button>`;
+  }
+  // La proprietà e non addEventListener: onChange arriva nuovo a ogni render mentre il
+  // markup resta quello della prima volta, e un ascoltatore aggiunto una volta resterebbe
+  // legato al primo.
+  host.onclick = (event): void => {
+    const button = mustBe(event.target, Element, "bersaglio del click sull’interruttore degli euro").closest(".euro-switch");
+    if (!button) return;
+    onChange(button.getAttribute("aria-checked") !== "true");
+  };
+  mustBe(host.querySelector(".euro-switch"), HTMLButtonElement, ".euro-switch").setAttribute("aria-checked", String(checked));
 }

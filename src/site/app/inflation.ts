@@ -60,7 +60,7 @@ export function trimToInflationCoverage<T extends { readonly year: number }>(ctx
 
 export function inflationTrimNote(trimmed: number, sourceStartYear: number, shownStartYear: number): string {
   if (!trimmed) return "";
-  return ` ${t`Con “Rivalutato a oggi” la serie parte dal ${shownStartYear}: l’indice ISTAT dei prezzi al consumo che usiamo comincia da lì, e gli anni precedenti (dal ${sourceStartYear} al ${shownStartYear - 1}) sono nascosti invece di comparire non rivalutati accanto a quelli rivalutati. Per l’intera serie, usa “Come pubblicato”.`}`;
+  return ` ${t`Con “In euro di oggi” acceso la serie parte dal ${shownStartYear}: l’indice ISTAT dei prezzi al consumo che usiamo comincia da lì, e gli anni precedenti (dal ${sourceStartYear} al ${shownStartYear - 1}) sono nascosti invece di comparire non rivalutati accanto a quelli rivalutati. Per l’intera serie, spegnilo.`}`;
 }
 
 function scaleAmounts(values: AccountAmounts, factor: number): AccountAmounts {
