@@ -1,6 +1,18 @@
 // English translations of Italian app and catalogue strings.
 // Tabella di sola lettura testo italiano → testo inglese: le chiavi sono i testi t`…`.
 export const EN: Readonly<Record<string, string>> = {
+  "I dati sulla spesa del solo Stato non sono disponibili. Le altre schede restano consultabili.":
+    "Data on spending by the State alone are unavailable. The other cards remain available.",
+  "Valori senza rivalutazione.": "Values without inflation adjustment.",
+  "La fonte pubblica importi nominali, in euro dell’anno.": "The source publishes nominal amounts, in each year's euros.",
+  "La fonte pubblica importi nominali, in euro dell’anno. Dal {0} al {1} i prezzi sono saliti di circa il {2}%: confronto con ISTAT NIC, calcolo del portale. L’interruttore permette di leggere gli importi tenendo conto dell’inflazione.":
+    "The source publishes nominal amounts, in each year's euros. From {0} to {1}, prices rose by about {2}%: comparison with ISTAT NIC, calculated by this site. The switch lets you read amounts adjusted for inflation.",
+  "La fonte pubblica milioni di euro dell’anno; le tabelle li mostrano in miliardi senza rivalutazione. L’interruttore rivaluta le schede in euro con ISTAT NIC, indicando anno base e valori nominali. Trento e Bolzano restano separati, come nella fonte: diciannove regioni più due province autonome.":
+    "The source publishes millions of euros at current prices; the tables show billions without inflation adjustment. The switch adjusts the euro cards using ISTAT NIC, stating the base year and nominal values. Trento and Bolzano remain separate, as in the source: nineteen regions plus two autonomous provinces.",
+  "{0}: {1} → {2}": "{0}: {1} → {2}",
+  "I due valori hanno basi diverse: non calcoliamo la differenza fra un importo nominale e uno rivalutato.":
+    "The two values have different price bases: we do not calculate the difference between a nominal and an inflation-adjusted amount.",
+  "Variazione, calcolo del portale: {0}.": "Change, calculated by this site: {0}.",
   "Fonte: Conti Pubblici Territoriali (CPT)": "Source: Conti Pubblici Territoriali (CPT)",
   "Il residuo fiscale": "Fiscal balance",
   "Entrate meno spese pubbliche: una differenza calcolata dal portale, in miliardi di euro.":
@@ -1509,9 +1521,6 @@ export const EN: Readonly<Record<string, string>> = {
     "Unusual does not mean wrong or wasteful. The score is a calculation by this site: it combines the distance from the item’s own history and its weight on the budget. In the earliest years available it comes from very few changes and is therefore not very reliable, and reclassifications can still play a part.{0}",
   "Le fonti di questa scheda": "The sources for this card",
   "scheda del dataset in formato JSON": "dataset record in JSON format",
-  "Miliardi di euro dell’anno, come pubblicati.": "Billions of euro of the year, as published.",
-  "Miliardi di euro dell’anno, come pubblicati: dal {0} al {1} i prezzi sono saliti di circa il {2}%, quindi una parte della salita è aumento dei prezzi. Confronto con l’indice ISTAT dei prezzi al consumo, calcolo del portale.":
-    "Billions of euro of the year, as published: from {0} to {1} prices rose by about {2}%, so part of the rise is higher prices, not a higher residual. Compared with the ISTAT consumer price index, a calculation by this portal.",
   "Territori che versano più di quanto ricevono": "Territories that pay in more than they receive",
   "nel {0}: 19 regioni più Trento e Bolzano": "in {0}: 19 regions plus Trento and Bolzano",
   "Residuo fiscale per territorio nel {0}, miliardi di euro": "Fiscal residual by territory in {0}, billions of euro",
@@ -1519,8 +1528,6 @@ export const EN: Readonly<Record<string, string>> = {
   "{0}: entrate e spese pubbliche dal {1} al {2}. I valori sono nella tabella.":
     "{0}: public revenue and spending from {1} to {2}. The values are in the table.",
   "{0}: residuo fiscale dal {1} al {2}. I valori sono nella tabella.": "{0}: fiscal residual from {1} to {2}. The values are in the table.",
-  "Milioni di euro dell’anno, senza correzione per l’inflazione; qui li mostriamo in miliardi con un decimale. Trento e Bolzano sono due territori separati, come nella fonte: le voci sono ventuno, cioè diciannove regioni più le due province autonome.":
-    "Millions of euro of the year, with no correction for inflation; here we show them in billions with one decimal. Trento and Bolzano are two separate territories, as in the source: there are twenty-one entries, that is nineteen regions plus the two autonomous provinces.",
   "Quanto è lontana la cima": "How far away the top is",
   "Chi fatica con la casa": "Who struggles with housing",
   "Scrivi il patrimonio netto della tua famiglia per vedere dove si colloca.": "Enter your household’s net wealth to see where it stands.",

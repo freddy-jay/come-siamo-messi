@@ -704,9 +704,7 @@ async function initializeRegions(): Promise<void> {
   const root = document.querySelector("[data-regions]");
   if (!root) return;
   try {
-    // L'indice ISTAT serve solo per dire di quanto sono saliti i prezzi nel periodo del
-    // grafico: i valori restano quelli pubblicati, non li rivalutiamo.
-    const [accounts, stateSpending, inflation, { mountRegionsExplorer }, { mountYearControls }, { createModeTabs }] = await Promise.all([
+    const [accounts, stateSpending, inflation, { mountRegionsExplorer }, { mountYearControls }, { createModeTabs, mountEuroSwitch }] = await Promise.all([
       fetchJson("/data/territorial-accounts.json", isTerritorialAccountsSnapshot),
       fetchJson("/data/state-spending-regions.json", isStateSpendingRegionsSnapshot).catch((error: unknown) => {
         console.error(error);
@@ -720,18 +718,13 @@ async function initializeRegions(): Promise<void> {
       import("./app/chart-controls.ts"),
       import("./app/charts.ts")
     ]);
-    let disposeRegions: (() => void) | null = null;
-    const drawRegions = (): void => {
-      disposeRegions?.();
-      disposeRegions = mountRegionsExplorer(
-        root,
-        { accounts, stateSpending, inflation },
-        { t, locale: LOCALE_TAG },
-        { years: mountYearControls, modes: createModeTabs }
-      );
-    };
-    drawRegions();
-    onThemeChange(drawRegions);
+    const regions = mountRegionsExplorer(
+      root,
+      { accounts, stateSpending, inflation },
+      { t, locale: LOCALE_TAG },
+      { years: mountYearControls, modes: createModeTabs, euro: mountEuroSwitch }
+    );
+    onThemeChange(regions.render);
   } catch (error) {
     console.error(error);
     root.textContent = t`I dati sulle regioni non sono disponibili in questo momento. Riprova ricaricando la pagina.`;

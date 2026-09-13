@@ -2216,7 +2216,20 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
 .regions-stage-inner { width: min(100%, 1020px); }
 .regions-hint { margin: 0 0 8px; color: var(--muted); font-size: 14px; }
 .regions-hint b { color: var(--primary); }
-.regions-chart { width: 100%; height: var(--chart-height); }
+.regions-chart { width: 100%; height: var(--chart-height); touch-action: pan-y; }
+.regions-chart:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.regions-playground > .timeline-compare { grid-column: 1 / -1; }
+.regions-playground > .timeline-compare:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.regions-comparison-metric { display: grid; gap: 8px; }
+.regions-comparison-metric p { margin: 0; }
+.regions-comparison-values { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+.regions-comparison-values span { white-space: nowrap; }
+@media (min-width: 768px) {
+  .regions-playground > .timeline-compare:not([hidden]) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .regions-playground > .timeline-compare > b, .regions-comparison-metric:only-of-type { grid-column: 1 / -1; }
+}
+.regions-ranking.unadjusted .territory-track i { background: repeating-linear-gradient(135deg, var(--primary) 0 4px, var(--card) 4px 6px); }
+.regions-ranking.unadjusted .territory-track i.negative { background: repeating-linear-gradient(135deg, var(--negative) 0 4px, var(--card) 4px 6px); }
 .regions-chart.tall { height: 600px; }
 .regions-back { min-height: 44px; padding: 8px 16px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--card); color: var(--primary); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 .regions-back:hover { background: var(--paper); }

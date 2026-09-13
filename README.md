@@ -178,10 +178,16 @@ dallo storico. Le due schede CPT condividono territorio e anno; la classifica si
 somma esplicitamente le voci nascoste, mentre “Tutti i 21 territori” le rende singole.
 Le barre sono HTML; solo lo storico inizializza ECharts. Il dettaglio BDAP viene montato
 quando aperto, conservando tutte le misure e la tabella ufficiale. Anno, territorio,
-vista e anchor sopravvivono nei link. La rivalutazione e il confronto tra anni di questa
-pagina restano da completare nel goal di riordino; i valori attuali sono nominali.
+vista e anchor sopravvivono nei link. La rivalutazione NIC è condivisa dalle schede
+in euro; ogni risposta conserva l'importo nominale e dichiara l'anno base. Lo storico
+offre il confronto Da/A, anche trascinando, e la selezione da tastiera. Le quote sul PIL
+non cambiano; gli anni senza indice restano nominali, tratteggiati e separati dalla
+serie rivalutata. Il confronto su basi diverse non produce una differenza. Le tabelle
+restano nominali e lo dichiarano. Il cambio tema conserva controlli e dettagli aperti.
 Driver delle interazioni: `node scripts/check-regions-order-browser.ts` con server attivo,
 variabili opzionali `DESIGN_ORIGIN`, `DESIGN_WIDTH`, `DESIGN_THEME`.
+`node scripts/check-regions-controls-browser.ts` verifica anche NIC contro gli snapshot,
+confronto, cambio lingua, drag, touch, tastiera e dati mancanti; accetta `DESIGN_LANG`.
 
 ## Verifica
 

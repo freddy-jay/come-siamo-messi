@@ -243,15 +243,28 @@ HTML, nomi completi, sintesi con somme esplicite e tutte le 21 voci raggiungibil
 Regione e anno seguono la stessa selezione nelle due schede CPT; link e anchor
 individuano la vista attiva, anche partendo da un anchor senza parametri. Corretta
 un'etichetta tagliata sul tablet; timeline desktop adattiva e riferimenti estesi nelle
-note. Cambio tema dispone il controller precedente e i relativi observer.
+note. Il controller ora ridisegna al cambio tema preservando le selezioni e i dettagli
+aperti, senza creare nuove istanze ECharts né nuovi listener.
 
 Driver aggiunto: `scripts/check-regions-order-browser.ts`, regressione inizialmente
 rossa sulla regione dello storico, poi verde alle tre larghezze nei due temi.
 Le catture intermedie `qa-regions/` coprono IT/EN, temi e viewport, con primo schermo,
 pagina completa, due card e BDAP aperto. Non costituiscono il report finale.
-Cache-buster 210. Restano da completare su Regioni: rivalutazione condivisa, confronto
-tra anni, tastiera direttamente sul grafico e conservazione delle selezioni delle
-card non attive durante il cambio tema. Nessun aggiornamento dei dati effettuato.
+Secondo blocco Regioni: NIC condiviso, nominale e anno base affiancati; quote sul PIL
+invariate. Confronto Da/A nello storico, riepilogo distinto per residuo o flussi,
+nessun delta fra basi diverse; URL `da`/`a`, `euro=oggi`. Tastiera, tocco e drag
+funzionanti. Anni scoperti tratteggiati e separati: verificati anche i dati passati
+alle serie ECharts. Tabelle senza rivalutazione dichiarata. Indice mancante e BDAP
+indisponibile espliciti, con CPT ancora utilizzabili. Cache-buster 211; snapshot invariati.
+Driver `check-regions-controls-browser.ts` in dodici combinazioni IT/EN, temi e viewport,
+con controllo numerico contro CPT e NIC, reload/lingua/tema, input invalidi e dati mancanti.
+Catture `qa-regions-controls/`: 36 PNG delle due card CPT e del confronto dei flussi
+su basi diverse. Riepilogo mobile corretto dopo l'ispezione delle catture.
+
+Profilo locale su venti cambi d'anno: una sola istanza ECharts e venti setOption,
+BDAP chiuso non montato. Riutilizzare i formatter Intl riduce la mediana sincrona da
+7,2 a 5,0 ms, massimo da 11,7 a 9,6 ms in due prove locali: non è un INP né una misura
+del deployment. Evidenza `performance-regions*.json` nel checkout principale.
 Verifiche del blocco: `npm run check` verde, 176 test; build di 100 asset; traduzioni
 mancanti {}. Driver browser verde in sei combinazioni; catture in dodici combinazioni
 senza overflow né errori JS. Ispezione visiva di primi schermi e card alle tre larghezze
@@ -268,7 +281,8 @@ nei due temi, non di ogni immagine individualmente.
 7. Includere Pensioni nella verifica finale trasversale dopo gli altri riordini.
 8. Includere Debito nella verifica finale trasversale dopo gli altri riordini.
 9. Includere Ricchezza nella verifica finale trasversale dopo gli altri riordini.
-10. Regioni, Europa, Lavoro, Crescita, Pressione fiscale, Previsto e speso.
+10. Includere Regioni nella verifica trasversale finale. Riordinare Europa, Lavoro,
+    Crescita, Pressione fiscale, Previsto e speso.
 11. Home, Le mie tasse, Redditi, Catalogo.
 12. Navigazione/anchor/fonti e verifica /analisi.
 13. QA completo IT/EN, temi, tre viewport, aggiornamento documenti e cache-buster.

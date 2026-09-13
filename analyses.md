@@ -163,7 +163,11 @@ subito dopo; spesa del solo Stato raccolta in un dettaglio espandibile. Selezion
 una regione aggiorna entrambe le schede CPT; toccare la sua riga porta allo storico
 anche con la tastiera. Le somme dei territori nascosti sono dichiarate come somme,
 non presentate come una regione. Tutte le 21 voci e le tabelle restano accessibili.
-L'adozione dell'inflazione e del confronto fra anni non è ancora conclusa su Regioni.
+La rivalutazione NIC aggiorna le schede in euro insieme, conservando nominale e anno
+base; le quote sul PIL restano uguali. Il confronto dello storico segue la misura
+scelta: residuo oppure entrate e spese. Nessuna differenza fra valori su basi diverse.
+Si seleziona con anno, tocco o tastiera e si confronta anche trascinando. Le tabelle
+mantengono i nominali e il cambio tema mantiene lo stato delle schede.
 
 # Come va l’Italia? Lavoro, crescita e pressione fiscale, governo per governo
 

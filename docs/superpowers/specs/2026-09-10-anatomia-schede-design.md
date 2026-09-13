@@ -11,8 +11,14 @@ raccogliendo separatamente le restanti positive e negative in somme dichiarate.
 L'espansione mostra tutti i territori. Lo storico segue la classifica e condivide
 anno e territorio; BDAP resta un approfondimento separato con le tre misure originali.
 Su desktop la timeline si adatta fra 360 e 720 px alla card, dopo aver compattato
-testi e riferimenti; telefono e tablet usano le basi 240 e 300 px. I controlli di
-inflazione e confronto su questa pagina sono ancora lavoro residuo.
+testi e riferimenti; telefono e tablet usano le basi 240 e 300 px. La rivalutazione
+NIC è condivisa dalle schede in euro; quote sul PIL escluse, nominale e anno base
+espliciti. Il confronto nello storico segue la lettura (residuo o entrate e spese),
+con riepilogo leggibile in colonna su telefono. La curva si interrompe al cambio di
+base e gli anni non rivalutabili sono tratteggiati. Tabelle nominali dichiarate,
+confronti su basi diverse senza delta. Selezione con tastiera/tocco e confronto anche
+tramite drag; i controlli Da/A restano l'accesso esplicito. I cambi sono immediati,
+senza riavviare l'animazione della linea a ogni anno.
 
 Il goal successivo include il riordino completo delle 13 pagine IT/EN e la verifica
 di /analisi solo italiana. Le esclusioni storiche più sotto descrivono la prima PR,
