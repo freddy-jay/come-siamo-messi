@@ -375,8 +375,10 @@ function renderWealthTotalScene(ctx: AppContext): SceneView {
     mean: { label: t`Media per famiglia`, note: t`il totale nazionale diviso per il numero di famiglie`, value: row => row.perHousehold.netWealth },
     total: { label: t`Totale nazionale`, note: t`il patrimonio netto di tutte le famiglie messe insieme`, value: row => row.netWealth }
   };
-  const measureId = chosen(selection, "measure");
-  const measure = isWealthTotalMeasureId(measureId) ? measures[measureId] : measures.median;
+  const requestedMeasure = chosen(selection, "measure");
+  const measureId = isWealthTotalMeasureId(requestedMeasure) ? requestedMeasure : "median";
+  selection["measure"] = measureId;
+  const measure = measures[measureId];
   const points: readonly WealthTimePoint[] = data.series
     .map(row => ({ year: row.year, value: measure.value(row) }))
     .filter(hasFiniteValue)
@@ -399,12 +401,12 @@ function renderWealthTotalScene(ctx: AppContext): SceneView {
     // mezzo") non entrava nel selettore chiuso, che è quello che il lettore vede quasi
     // sempre, e restava "Mediana per famig". Le tre glosse sono già nell'introduzione
     // della scena e nella nota sotto il numero grande, dove hanno tutta la riga.
-    controls: controlSelect(
-      "measure",
-      t`Misura`,
-      Object.entries(measures).map(([value, item]) => ({ value, label: item.label })),
-      measureId
-    ),
+    controls: "",
+    measure: {
+      key: "measure",
+      selected: measureId,
+      options: Object.entries(measures).map(([id, item]) => ({ id, label: item.label }))
+    },
     stage: echartsStage(t`Patrimonio netto delle famiglie dal ${firstPoint.year} al ${latestPoint.year} (${measure.label.toLocaleLowerCase(LANG)})`),
     mount: stage => {
       mountStageTimeLine(ctx, stage, points, selected.year, {
@@ -868,12 +870,12 @@ function renderWealthDepositsScene(ctx: AppContext): SceneView {
         ? t`I valori sono già corretti per l’inflazione, in euro ${ctx.state.inflationBaseYear}: dal ${firstPoint.year} al ${latestPoint.year} la variazione è ${formatPercent(realChange)}.`
         : t`Sono euro come pubblicati: in euro di oggi il ${firstPoint.year} varrebbe ${formatCompactMoney(realStart)}, quindi dal ${firstPoint.year} al ${latestPoint.year} la variazione al netto dell’inflazione è ${formatPercent(realChange)}. Per vederla sul grafico accendi “In euro di oggi”, qui sotto.`;
   return {
-    controls: controlSelect(
-      "measure",
-      t`Misura`,
-      WEALTH_DEPOSIT_VIEWS.map(item => ({ value: item.key, label: item.label })),
-      view.key
-    ),
+    controls: "",
+    measure: {
+      key: "measure",
+      selected: view.key,
+      options: WEALTH_DEPOSIT_VIEWS.map(item => ({ id: item.key, label: item.label }))
+    },
     stage: echartsStage(t`Conti e depositi delle famiglie dal ${firstPoint.year} al ${latestPoint.year} (${view.label.toLocaleLowerCase(LANG)})`),
     mount: stage => {
       mountStageTimeLine(ctx, stage, points, selected.year, {

@@ -12,30 +12,49 @@ async function main(): Promise<void> {
     for (const scenario of [
       { path: "/debito-pubblico", prefix: "debt", scene: "stock", measure: "unit", value: "euro" },
       { path: "/pensioni", prefix: "pensions", scene: "spend", measure: null, value: null },
-      { path: "/ricchezza", prefix: "wealth", scene: "quanto", measure: "measure", value: "mean" }
+      { path: "/ricchezza", prefix: "wealth", scene: "quanto", measure: "measure", value: "mean" },
+      { path: "/ricchezza", prefix: "wealth", scene: "conti", measure: "measure", value: "d10" }
     ]) {
       const page = await browser.newPage({ viewport: { width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 }, colorScheme });
+      const errors: string[] = [];
+      page.on("pageerror", error => {
+        errors.push(error.message);
+      });
       // Replace only the external OS share transport; selection and serialization stay real.
       await page.addInitScript(() => {
         Object.defineProperty(navigator, "share", { value: undefined, configurable: true });
         Object.defineProperty(navigator, "clipboard", { value: { writeText: () => Promise.resolve() }, configurable: true });
       });
-      await page.goto(origin + scenario.path, { waitUntil: "networkidle" });
-      const controls = page.locator(`#${scenario.prefix}-playground-controls`);
+      await page.goto(origin + scenario.path + "?scene=" + scenario.scene, { waitUntil: "networkidle" });
+      const measures = page.locator(`#${scenario.prefix}-playground [data-playground-measure]`);
       const chart = page.locator(`#${scenario.prefix}-playground-stage [role="slider"]`);
       await chart.waitFor();
       if (scenario.measure !== null) {
-        await controls.locator(`[data-control="${scenario.measure}"]`).selectOption(scenario.value);
+        const buttons = measures.locator("button[data-mode]");
+        assert.equal(await buttons.count(), scenario.measure === "unit" ? 2 : scenario.scene === "conti" ? 4 : 3);
+        for (const button of await buttons.all()) {
+          const rect = await button.boundingBox();
+          assert.ok(
+            rect && rect.height >= 44 && rect.width >= 44 && rect.x >= 0 && rect.x + rect.width <= width,
+            "Every measure is readable and has a 44px target"
+          );
+        }
+        await measures.locator(`[data-mode="${scenario.value}"]`).click();
       }
       await chart.focus();
       await chart.press("End");
       for (let step = 0; step < 50 && (await chart.getAttribute("aria-valuenow")) !== "2020"; step++) await chart.press("ArrowLeft");
       assert.equal(await chart.getAttribute("aria-valuenow"), "2020");
       if (scenario.measure !== null) {
-        const alternate = scenario.measure === "unit" ? "gdpShare" : "median";
-        await controls.locator(`[data-control="${scenario.measure}"]`).selectOption(alternate);
+        const alternate = scenario.measure === "unit" ? "gdpShare" : scenario.scene === "conti" ? "perFamily" : "median";
+        await measures.locator(`[data-mode="${alternate}"]`).click();
         assert.equal(await chart.getAttribute("aria-valuenow"), "2020", "Changing measure must preserve an available year");
-        await controls.locator(`[data-control="${scenario.measure}"]`).selectOption(scenario.value);
+        await measures.locator(`[data-mode="${scenario.value}"]`).click();
+        assert.equal(
+          await measures.locator(`[data-mode="${scenario.value}"]`).evaluate(node => node === document.activeElement),
+          true,
+          "Measure change preserves focus"
+        );
       }
       const answer = page.locator(`#${scenario.prefix}-playground [data-playground-answer]`);
       const expected = await answer.innerText();
@@ -51,7 +70,54 @@ async function main(): Promise<void> {
       await page.locator('.lang-toggle a[lang="en"]').click();
       await page.waitForLoadState("networkidle");
       assert.equal(await chart.getAttribute("aria-valuenow"), "2019", "Language switch must capture the current year even without sharing first");
-      console.log(`PASS ${scenario.path}: historical year, measure, share, reload, language`);
+      const method = page.locator(`#${scenario.prefix}-playground .card-method`);
+      await method.locator("summary").click();
+      assert.equal(await method.locator("p").isVisible(), true, "Method remains available after moving it to a disclosure");
+      await method.locator("summary").click();
+      for (const nextWidth of [width === 390 ? 1280 : 390, width]) {
+        await page.setViewportSize({ width: nextWidth, height: 900 });
+        const geometry = await chart.evaluate(async node => {
+          for (let frame = 0; frame < 8; frame++)
+            await new Promise<void>(resolve => {
+              requestAnimationFrame(() => {
+                resolve();
+              });
+            });
+          const before = node.getBoundingClientRect();
+          for (let frame = 0; frame < 8; frame++)
+            await new Promise<void>(resolve => {
+              requestAnimationFrame(() => {
+                resolve();
+              });
+            });
+          const after = node.getBoundingClientRect();
+          const svg = node.querySelector("svg")?.getBoundingClientRect();
+          return {
+            before: before.height,
+            height: after.height,
+            width: after.width,
+            svgWidth: svg?.width,
+            svgHeight: svg?.height,
+            overflow: document.documentElement.scrollWidth > innerWidth
+          };
+        });
+        assert.ok(geometry.width > 0 && geometry.height >= (nextWidth < 576 ? 240 : nextWidth < 992 ? 300 : 360));
+        assert.ok(Math.abs(geometry.height - geometry.before) < 1, "Chart height stabilizes instead of growing on resize");
+        assert.ok(geometry.svgWidth !== undefined && Math.abs(geometry.svgWidth - geometry.width) < 1);
+        assert.ok(geometry.svgHeight !== undefined && Math.abs(geometry.svgHeight - geometry.height) < 1);
+        assert.equal(geometry.overflow, false, "Resize does not overflow the page");
+      }
+      if (scenario.measure !== null) {
+        const selected = measures.locator('[aria-pressed="true"]');
+        const previous = await selected.getAttribute("data-mode");
+        await selected.press("ArrowRight");
+        assert.notEqual(await measures.locator('[aria-pressed="true"]').getAttribute("data-mode"), previous);
+        assert.equal(await measures.locator('[aria-pressed="true"]').evaluate(node => node === document.activeElement), true);
+        assert.equal(await chart.getAttribute("aria-valuenow"), "2019");
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "Measure tabs do not overflow the page");
+      }
+      console.log(`PASS ${scenario.path}/${scenario.scene}: historical year, measure, share, reload, language, keyboard`);
+      assert.deepEqual(errors, [], "No runtime or ResizeObserver errors");
       await page.close();
     }
     const invalid = await browser.newPage();
@@ -59,7 +125,7 @@ async function main(): Promise<void> {
     const chart = invalid.locator('#debt-playground-stage [role="slider"]');
     assert.equal(await chart.getAttribute("aria-valuenow"), await chart.getAttribute("aria-valuemax"), "Invalid year falls back to latest published year");
     assert.equal(
-      await invalid.locator('#debt-playground-controls [data-control="unit"]').inputValue(),
+      await invalid.locator('#debt-playground [data-playground-measure] [aria-pressed="true"]').getAttribute("data-mode"),
       "gdpShare",
       "Invalid measure uses the declared default"
     );

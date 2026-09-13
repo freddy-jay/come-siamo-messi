@@ -85,6 +85,8 @@ export interface SceneView {
   // Unscaled amount behind the main answer; derived marks portal calculations.
   // A card may contain money even when its headline is a percentage.
   money?: { readonly year: number; readonly nominalValue: number | null; readonly derived?: boolean };
+  // Alternative readings of the same chart, below it on mobile and in the answer column on desktop.
+  measure?: { readonly key: string; readonly selected: string; readonly options: readonly { readonly id: string; readonly label: string }[] };
   controls: string;
   stage: string;
   readout: string;

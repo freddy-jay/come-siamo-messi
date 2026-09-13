@@ -348,24 +348,20 @@ function renderDebtStockScene(ctx: AppContext): SceneView {
     // lead resta fuori dall'oggetto quando la frase non si può scrivere: il pannello usa
     // allora l'occhiello della scena, esattamente come faceva con un lead indefinito.
     ...(lead === undefined ? {} : { lead }),
-    controls:
-      controlSelect(
-        "unit",
-        t`Misura`,
-        [
-          { value: "gdpShare", label: t`% del PIL` },
-          { value: "euro", label: t`Valore assoluto` }
-        ],
-        unitId
-      ) +
-      // Sul telefono 31 anni stanno in 250px: 8px per anno, meno di un polpastrello. Il menu
-      // sceglie l'anno come nelle altre tre scene, il tocco sul grafico resta com'è.
-      controlSelect(
-        "focus",
-        t`Anno`,
-        [...points].reverse().map(item => item.year),
-        selected.year
-      ),
+    measure: {
+      key: "unit",
+      selected: unitId,
+      options: [
+        { id: "gdpShare", label: t`% del PIL` },
+        { id: "euro", label: t`Valore assoluto` }
+      ]
+    },
+    controls: controlSelect(
+      "focus",
+      t`Anno`,
+      [...points].reverse().map(item => item.year),
+      selected.year
+    ),
     stage: echartsStage(t`Debito pubblico dal ${points[0]?.year ?? first.year} al ${latest.year} (${unitPhrase})`),
     mount: (stage: HTMLElement) => {
       mountStageTimeLine(ctx, stage, points, selected.year, {

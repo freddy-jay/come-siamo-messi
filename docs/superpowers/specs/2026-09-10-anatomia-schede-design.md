@@ -18,6 +18,9 @@ non limitano il nuovo incarico. Piano: ../plans/2026-09-13-riordino-design-pr24.
   Il grafico occupa la larghezza utile e cresce in altezza solo dopo la compattazione.
   Le basi 240/300 px restano per mobile/tablet; 360 px desktop diventa una base,
   non un'altezza fissa. Sparkline, composizioni e classifiche hanno proporzioni proprie.
+  Implementazione playground: limite superiore 720 px per non amplificare le note espanse;
+  contenimento dimensionale della tela per evitare retroazioni fra SVG e griglia.
+  Metodo espandibile, fonte sempre visibile nella colonna della risposta.
 - URL: ogni scena dichiara le sue chiavi effettive; anno e misura non si perdono
   condividendo o cambiando lingua. Restano da completare confronto e controlli accessibili.
 - La produzione del documento prima/dopo segue implementazione e QA, a dati congelati.

@@ -14,6 +14,10 @@ e Interessi e la dichiarazione nominale/NIC nelle scene delle tre pagine PR. Gli
 indice rimangono consultabili e distinti; nessuna differenza viene calcolata fra basi miste.
 L'estensione alle altre pagine è ancora parte del riordino, non una funzionalità conclusa.
 
+Stock del debito, patrimonio e depositi usano le tab della misura condivise, preservando
+tutte le letture. Il playground compatta le metriche, uniforma i titoli e adatta il grafico
+desktop; metodo e fonti restano raggiungibili. Il riordino editoriale delle pagine segue.
+
 - **Valori prima, variazioni subito dopo.** L’importo corrente resta in euro; ogni confronto mostra insieme differenza in euro e percentuale, perché una percentuale da sola può ingigantire voci piccole.
 - **Confronti equi, non classifiche facili.** Tra periodi diversi useremo quota sul totale e variazione annualizzata; valori nominali assoluti restano disponibili, ma non saranno l’unica lettura.
 - **Nessuno zero inventato.** Una serie parte dal primo anno davvero confrontabile; dati mancanti e cambi di classificazione devono essere visibili.

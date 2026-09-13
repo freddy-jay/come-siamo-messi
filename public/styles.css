@@ -2424,7 +2424,6 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
    scritte sugli <h3>: queste tre righe le ridanno agli <h2> della sola pagina. */
 #ricchezza .analysis-card h2 { margin: 0; font-family: var(--font-display); font-size: clamp(28px, 3vw, 40px); line-height: 1.02; letter-spacing: var(--tracking-narrow); }
 #ricchezza .explorer-intro h2 { margin: 0; font-family: var(--font-display); font-size: clamp(40px, 5vw, 56px); letter-spacing: var(--tracking-narrow); line-height: .98; }
-#ricchezza .playground-head h2 { max-width: 720px; margin: 0; font-family: var(--font-display); font-size: clamp(32px, 3.5vw, 56px); letter-spacing: var(--tracking-narrow); line-height: 1; }
 
 /* Il pulsante "Usa il patrimonio mediano" era alto 37px: sotto il minimo da dito di 44px,
    ed è uno dei due comandi principali della prima metà della pagina. Da disattivato resta
@@ -2662,6 +2661,25 @@ i.mix-financial { background: var(--accent); }
 .playground-answer b.wordy { font-family: var(--font-sans); font-size: 20px; }
 .playground-answer small { max-width: 65ch; }
 .playground-head > .playground-answer { margin-top: 0; }
+.analysis-playground .card-question { margin: 0; font-family: var(--font-display); font-size: 24px; line-height: 1.15; letter-spacing: var(--tracking-short); }
+.analysis-playground .playground-head { gap: 12px; }
+.analysis-playground .playground-controls:empty { display: none; }
+.analysis-playground .playground-readout > div { min-height: 0; padding: 8px 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: baseline; }
+.analysis-playground .playground-readout { --type-figure: 20px; align-content: start; }
+.analysis-playground .playground-readout > div > b { font-family: var(--font-sans); font-size: var(--type-figure); line-height: 1.25; letter-spacing: 0; }
+.analysis-playground .playground-readout > div > b.wordy { font-size: 16px; max-width: 22ch; }
+.analysis-playground .playground-readout > div > small { grid-column: 1 / -1; line-height: 1.4; }
+.analysis-playground .playground-stage { min-width: 0; min-height: 0; }
+.analysis-playground .playground-stage:has(> .stage-echart:not(.stage-echart-bars)) { display: flex; flex-direction: column; align-items: stretch; gap: 8px; overflow: visible; }
+.analysis-playground .playground-stage > .stage-echart { width: 100%; }
+.analysis-playground .playground-stage > .chart-value-line { margin: 0; text-align: left; }
+.analysis-playground .playground-foot { grid-template-columns: 1fr; gap: 8px; }
+.analysis-playground .card-method { margin: 0; }
+.analysis-playground .card-method > p { margin: 0 0 12px; }
+.analysis-playground .playground-share { justify-self: start; }
+@media (min-width: 768px) {
+  .analysis-playground .card-question { font-size: 32px; letter-spacing: var(--tracking-narrow); }
+}
 .regions-playground .playground-answer .pos, .regions-playground .playground-answer .neg { color: var(--primary); }
 
 /* I comandi condivisi delle schede: il selettore della misura, l'interruttore degli euro di
@@ -2676,6 +2694,10 @@ i.mix-financial { background: var(--accent); }
 .mode-tabs button { min-height: 44px; padding: 0; border: 0; border-bottom: 2px solid transparent; color: var(--muted); background: transparent; font-family: inherit; font-size: 14px; font-weight: 700; white-space: nowrap; cursor: pointer; }
 .mode-tabs button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--primary); }
 .mode-tabs button:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.playground-measure { min-width: 0; padding: 0 16px 12px; }
+.playground-measure[hidden] { display: none; }
+.playground-measure .mode-tabs { flex-wrap: wrap; gap: 4px 16px; overflow: visible; }
+.playground-measure .mode-tabs button { min-width: 44px; max-width: 100%; padding: 8px 0; white-space: normal; text-align: left; }
 
 /* L'interruttore degli euro di oggi, sotto la riga di lettura della scheda. Il bersaglio è
    tutta la riga e non il pomello: a 44px il pomello da solo è un bersaglio da 20px. La frase
@@ -2713,23 +2735,22 @@ i.mix-financial { background: var(--accent); }
 .playground-share { grid-column: 1 / -1; justify-self: end; min-height: 44px; padding: 0 4px; border: 0; color: var(--primary); background: transparent; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 .playground-share:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
 
-/* La scheda a due colonne da 992px, .34fr e .66fr come nel handoff: a sinistra domanda,
-   risposta, comandi, cifre di contorno e interruttore; a destra la tela; il piede sotto tutte
-   e due. È la regola che risolve la composizione larga di oggi: nella scheda degli interessi
-   a 1280px i valori misuravano 182 e 164px dentro una scheda larga 1320, e il numero che
-   doveva dominare stava in un angolo con ottocento pixel vuoti accanto. Sotto i 992px resta
-   una colonna sola, nello stesso ordine. */
+/* Desktop: answer, controls and sources occupy 34%, the chart 66%. Compact the
+   supporting content before stretching the timeline; stacks and categorical bars
+   retain their own heights. A zero flex basis prevents the SVG's resized height
+   from increasing the grid's intrinsic height on every ResizeObserver callback. */
 @media (min-width: 992px) {
-  .analysis-playground { display: grid; grid-template-columns: .34fr .66fr; grid-template-rows: auto auto 1fr auto; grid-template-areas: "head stage" "readout stage" "euro stage" "foot foot"; }
+  .analysis-playground { display: grid; grid-template-columns: minmax(0, .34fr) minmax(0, .66fr); grid-template-rows: auto auto auto auto 1fr; grid-template-areas: "head stage" "measure stage" "readout stage" "euro stage" "foot stage"; }
+  .analysis-playground > .playground-measure { grid-area: measure; }
   .analysis-playground > .playground-head { grid-area: head; flex-direction: column; align-items: stretch; gap: 16px; border-bottom: 0; }
-  .analysis-playground > .playground-head h3 { font-size: 32px; }
   .analysis-playground > .playground-controls, .analysis-playground .playground-head .playground-controls { grid-template-columns: 1fr; }
   .analysis-playground > .playground-stage { grid-area: stage; min-height: 0; padding: 24px; align-content: start; border-left: 1px solid var(--line); }
+  .analysis-playground > .playground-stage > .stage-echart:not(.stage-echart-bars) { flex: 1 1 0; height: 0; min-height: 360px; max-height: 720px; contain: size; }
   /* La riga «anno · valore» parte dal bordo sinistro della tela, come nel disegno: con
      place-items: center del palco restava un'isola centrata sopra il grafico. */
   .analysis-playground > .playground-stage > .chart-value-line { justify-self: start; }
   .analysis-playground > .playground-readout { grid-area: readout; grid-template-columns: 1fr; border-top: 0; padding-top: 0; }
-  .analysis-playground > .playground-euro { grid-area: euro; align-self: end; }
+  .analysis-playground > .playground-euro { grid-area: euro; }
   .analysis-playground > .playground-foot { grid-area: foot; border-top: 1px solid var(--line); }
 }
 

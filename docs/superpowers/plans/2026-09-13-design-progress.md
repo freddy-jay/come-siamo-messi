@@ -58,6 +58,29 @@ Le 48 catture in `output/design-before-after/qa-inflation/` sono QA intermedio, 
 finale. Le verifiche visive campionate mostrano tratteggio e controllo sulla card scura;
 restano da correggere geometria, cifra/unità e disposizione complessiva.
 
+## Blocco tab e geometria del playground
+
+Il blocco successivo porta Misura alle tab condivise per stock del debito, patrimonio
+e depositi (tutte e quattro le opzioni). Stato URL, anno e focus sono conservati; frecce
+e Tab restano utilizzabili. Le tab seguono il grafico nel DOM mobile e stanno nella colonna
+della risposta sul desktop. Il fallback di una misura non valida della ricchezza è Mediana.
+
+Le schede del playground usano il ruolo card-question, metriche secondarie in righe e
+metodo espandibile con fonti sempre visibili. Desktop: 34/66, piede a sinistra e tela larga
+quanto la colonna, altezza da 360 fino a 720 px secondo lo spazio. Il limite superiore evita
+grafici sproporzionati quando si espandono note lunghe. Il contenimento dimensionale
+impedisce all'SVG di determinare l'altezza della griglia. Mobile/tablet restano 240/300 px;
+composizioni e barre categoriali mantengono le rispettive altezze. Cache-buster 205.
+
+`check-design-browser.ts` copre anche le quattro misure dei depositi, bersagli da 44 px,
+focus, tastiera, apertura del metodo e resize mobile/desktop con dimensioni SVG coerenti
+e stabili. Catture intermedie: `output/design-before-after/qa-tabs/`, 36 combinazioni.
+Le verifiche visive restano campionate e non sostituiscono la matrice finale di tutte le pagine.
+Verifiche: check verde (175 test), build (99 asset), traduzioni mancanti nessuna. Browser:
+quattro scene per tutte le sei combinazioni larghezza/tema, con passaggio IT/EN, URL,
+tastiera, focus, metodo e resize; nessun errore di esecuzione. Inflazione riverificata
+su 390 px, tema scuro, inglese dopo il cambio di layout.
+
 ## Lavoro residuo, nell'ordine del piano
 
 1. Completare gli stati iniziali aggiuntivi quando si affrontano i relativi controlli.
@@ -65,8 +88,9 @@ restano da correggere geometria, cifra/unità e disposizione complessiva.
 3. Serializzare/ripristinare confronto e destinazioni delle sezioni dopo il riordino;
    ampliare fallback e verifica sui filtri delle altre scene.
 4. Estendere e verificare l'inflazione nelle altre pagine durante il rispettivo riordino.
-5. Tab Misura, recenti/Tutti gli anni, Confronta Da/A, accessibilità/focus.
-6. Geometria adattiva, tipografia, cifre/unità, legende e resize.
+5. Recenti/Tutti gli anni, Confronta Da/A e serializzazione; completare controlli delle altre pagine.
+6. Estendere anatomia alle schede statiche e alle altre pagine, tenere cifre/unità insieme,
+   completare legende e verificare tutte le scene, inclusa /analisi.
 7. Riordino Pensioni.
 8. Riordino Debito.
 9. Riordino Ricchezza.

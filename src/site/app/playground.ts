@@ -176,6 +176,17 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
   }
   restoreFromUrl();
 
+  function updateControl(name: string, value: string): void {
+    const sceneId = activeSceneId();
+    const selections = readSelections(ctx.state);
+    const selection = selections[sceneId] ?? {};
+    selection[name] = value;
+    onControlChange?.(sceneId, name, selection);
+    selections[sceneId] = selection;
+    render();
+    syncUrl();
+  }
+
   function render(): void {
     const els = elementsFor();
     const stage = els.stage;
@@ -204,7 +215,10 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
     // scrive e la scena delle anomalie in home non li dichiara, perché li scrive sempre la
     // view. Quando non ci sono, il nodo si svuota: fermare la pagina con un errore, o
     // stamparci dentro "undefined", vorrebbe dire dare per scritta una frase che non c'è.
-    if (els.title) els.title.textContent = view.title ?? scene.title ?? "";
+    if (els.title) {
+      els.title.textContent = view.title ?? scene.title ?? "";
+      els.title.classList.add("card-question");
+    }
     if (els.lead) els.lead.textContent = view.lead ?? scene.lead ?? "";
     must(els.controls, "controlli del pannello").innerHTML = view.controls;
     // Premendo Invio su un pulsante dello stage il markup viene riscritto e quel pulsante
@@ -223,6 +237,23 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
       scrollChartToLatest(stage);
     }
     view.mount?.(stage);
+    let measureHost = stage.parentElement?.querySelector("[data-playground-measure]");
+    if (!measureHost && view.measure) {
+      measureHost = document.createElement("div");
+      measureHost.className = "playground-measure";
+      measureHost.setAttribute("data-playground-measure", "");
+      measureHost.append(document.createElement("div"));
+      stage.insertAdjacentElement("afterend", measureHost);
+    }
+    if (measureHost instanceof HTMLElement) {
+      const measure = view.measure;
+      measureHost.hidden = !measure;
+      if (measure) {
+        createModeTabs(mustBe(measureHost.firstElementChild, HTMLElement, "misure della scena"), measure.options, measure.selected, chosen => {
+          updateControl(measure.key, chosen);
+        });
+      }
+    }
     if (focusedValue !== null) {
       const target = stage.querySelector(`[data-stage-value="${cssEscape(focusedValue)}"]`);
       // Rimettere il fuoco è una comodità: se nel markup nuovo il nodo equivalente non c'è
@@ -258,6 +289,16 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
       }
     });
     must(els.boundary, "confini del pannello").textContent = view.boundary;
+    const boundary = els.boundary;
+    if (boundary && !boundary.closest("details") && boundary.parentElement?.classList.contains("playground-foot")) {
+      const details = document.createElement("details");
+      details.className = "supporting-details card-method";
+      const summary = document.createElement("summary");
+      summary.textContent = t`Metodo e limiti`;
+      details.append(summary);
+      boundary.before(details);
+      details.append(boundary);
+    }
     must(els.source, "fonte del pannello").innerHTML = view.source;
   }
 
@@ -289,14 +330,7 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
       const control = mustBe(event.target, Element, "bersaglio del controllo della scena").closest("[data-control]");
       if (!control) return;
       const field = controlField(control);
-      const sceneId = activeSceneId();
-      const selections = readSelections(ctx.state);
-      const selection = selections[sceneId] ?? {};
-      selection[field.name] = field.value;
-      onControlChange?.(sceneId, field.name, selection);
-      selections[sceneId] = selection;
-      render();
-      syncUrl();
+      updateControl(field.name, field.value);
     };
     const controls = must(els.controls, "controlli del pannello");
     controls.addEventListener("input", changeControl);
