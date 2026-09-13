@@ -1,18 +1,33 @@
-# Pillole, lezioni e dati completi
+# Pillole, ragionamenti e dati completi
 
 La home offre due ingressi di pari rilievo. Ogni tema ha una pillola e una vista
 con tutti i grafici, le tabelle, i filtri e le fonti già presenti nel portale.
-Il lettore può cambiare vista o saltare a qualsiasi lezione, senza account,
-punteggi o passaggi obbligatori.
+Il lettore può cambiare vista o saltare a qualsiasi sezione. Tutta la pillola
+è leggibile a scorrimento, senza account, punteggi o passaggi obbligatori.
+
+Ogni pillola dichiara una capacità pratica. Dopo il primo fatto ufficiale e
+la sua spiegazione, un caso facoltativo invita a formulare una previsione.
+Le altre sezioni forniscono strumenti e confronti; un caso diverso permette
+di applicarli. Ogni risposta riceve una spiegazione del proprio ragionamento.
+Il pulsante «Leggi la spiegazione» non richiede una risposta e non registra
+un successo. La chiusura offre una regola riutilizzabile e una domanda da
+riprendere volontariamente più tardi, senza notifiche o tracciamento.
+
+I casi sono inventati e dichiarano le ipotesi accanto al testo. Non sono
+osservazioni sull’Italia né previsioni personali. La struttura e i 26 casi
+sono progettati da Astra 6; stile e traduzioni sono lavori di esecuzione.
+Una risposta corretta non viene presentata come prova di apprendimento duraturo.
 
 ## Indirizzi e compatibilità
 
-- `/ricchezza` apre la prima lezione; `?passo=media-mediana` apre quella indicata.
+- `/ricchezza` apre la lettura completa; `?passo=media-mediana` scorre alla sezione indicata.
 - `?vista=dati` apre direttamente gli strumenti completi. `passo` conserva la
   lezione a cui tornare; i parametri propri dei dati non vengono rimossi.
 - Indietro/avanti del browser ripristinano vista e passo. Il cambio lingua
   conserva la query. Il confronto scelto dentro una lezione resta in memoria
-  durante la visita; non rappresenta una preferenza permanente.
+  durante la visita, insieme alle risposte ai casi. I cambi di vista e di
+  confronto non ricreano il documento. Ricaricare la pagina o cambiarne la
+  lingua avvia una nuova lettura; le risposte non sono salvate permanentemente.
 - `/conti` ospita gli strumenti che erano nella home. `/#conti`, `/#movimenti`
   e `/#andamento` portano alla sezione corrispondente in `/conti?vista=dati`.
 - I vecchi link con ancore o parametri `scene`/`analysis` aprono i dati, salvo
@@ -36,12 +51,19 @@ tema al suo snapshot e alla guardia esistente. I builder sono funzioni pure:
 | `indicator-courses.ts` | Lavoro, crescita, pressione fiscale | come-va |
 | `source-courses.ts` | Come leggere le fonti | catalog |
 
-Sono 13 pillole e 40 lezioni. I numeri provengono dagli snapshot correnti; gli
+Sono 13 pillole, 40 sezioni sui dati e 26 casi didattici. I numeri ufficiali provengono dagli snapshot correnti; gli
 esempi aritmetici sono dichiarati. Nessun nuovo download o dominio di sync.
 Ogni confronto conserva unità, periodo e fonte; i valori mancanti restano tali.
 Le scale delle barre restano costanti tra i confronti della stessa lezione.
 
-`reader.ts` gestisce il DOM, lo stato della visita e `popstate`. `home.ts` monta
+`guides.ts` associa in modo esaustivo ogni `CourseId` a obiettivo, contesto,
+due casi, regola e domanda di richiamo. Non contiene osservazioni italiane
+copiate a mano. `practice.ts` rende i casi e valuta una scelta valida: un id
+vuoto o sconosciuto non produce un esito. Non esiste un contatore di progresso.
+
+`reader.ts` costruisce il DOM una sola volta, gestisce confronti locali,
+feedback e `popstate`. I selettori hanno id per sezione. L’indice è laterale
+su desktop e richiudibile dopo la risposta iniziale su mobile. `home.ts` monta
 il catalogo e carica separatamente tre snapshot per la home: un errore di fonte
 non nasconde gli altri temi. `home-insights.ts` sceglie le osservazioni e calcola
 le metriche; `home-visuals.ts` rende i grafici e la selezione dei gruppi di
@@ -67,8 +89,10 @@ fonte e metodo leggibili già nella home.
 La ricerca editoriale in `docs/research/2026-09-13-domande-e-paure.md` distingue
 sondaggi, discussioni qualitative e fatti ufficiali. Progetta tre nuovi percorsi
 su pensioni future, conseguenze del debito e risultati nel confronto europeo.
-Questi storyboard non sono ancora le lezioni pubblicate: il documento specifica
-le nuove serie necessarie prima di promettere scenari o risultati dei servizi.
+La nuova ricerca in `docs/research/2026-09-13-paure-governo-competenze-scuola.md`
+approfondisce fiducia, conoscenze e domande formative. I casi ora mostrano
+meccanismi e limiti, ma non sostituiscono le nuove serie richieste dagli
+storyboard per prevedere pensioni, misurare rischi o confrontare risultati dei servizi.
 
 `app.ts` lega subito menu e tema, poi inizializza i vecchi moduli dati
 solo quando il loro contenitore è visibile. `AppState.dataInitialized` protegge
@@ -78,10 +102,14 @@ del sito; tutte le copie sono in italiano con traduzione in `i18n/en.ts`.
 ## Verificare una modifica
 
 Eseguire `npm run check` e `npm run build`. I test `learning-model` e
-`learning-courses` e `home-insights` controllano URL, copertura del registro, snapshot reali,
+`learning-courses`, `learning-practice` e `home-insights` controllano URL, copertura del registro, snapshot reali,
 riconciliazioni, classi MEF, mancanti e dati provvisori. Le verifiche comuni
 controllano traduzioni, HTML, manifest, asset emessi, fonti e contrasto.
 
 Nel browser provare lezioni e dati, indietro/avanti, cambio lingua, tema,
 confronti e collegamenti storici a 390, 820 e 1280 px. I controlli automatici
 non sostituiscono la verifica visiva delle etichette e dei grafici.
+Provare anche una risposta da riconsiderare, una supportata e la spiegazione
+senza risposta. Cambiare un confronto e aprire i dati: le risposte precedenti
+devono restare leggibili al ritorno. Controllare che ogni sezione sia disponibile
+senza interagire e che i cubetti rappresentino quote di patrimonio, inclusi i decimali.

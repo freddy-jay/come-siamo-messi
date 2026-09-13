@@ -2,6 +2,10 @@ import { escapeHtml } from "../text.ts";
 import { must, mustBe } from "../errors.ts";
 import { syncReadingNavigation } from "../app/nav.ts";
 import { barExtent, learningNumber, lessonHref, readLessonLocation } from "./model.ts";
+import { createLearningGuide } from "./guides.ts";
+import type { LearningGuide } from "./guides.ts";
+import { evaluatePractice, renderPractice, renderPracticeFeedback } from "./practice.ts";
+import type { PracticeFeedback } from "./practice.ts";
 import type { CourseCopy, LearningCourse, LearningRow, LearningState, LearningStep, LessonFrame, ReadingView } from "./types.ts";
 
 export interface ReadingHost {
@@ -19,6 +23,7 @@ export function createReadingHost(main: HTMLElement, copy: CourseCopy, homeHref:
   const { t } = copy;
   const data = document.createElement("div");
   data.className = "reading-data " + main.className;
+  data.tabIndex = -1;
   data.dataset["readingData"] = "";
   while (main.firstChild) data.append(main.firstChild);
   const toolbar = document.createElement("nav");
@@ -30,7 +35,7 @@ export function createReadingHost(main: HTMLElement, copy: CourseCopy, homeHref:
   main.className = "reading-main";
   main.append(toolbar, lesson, data);
   const location = readLessonLocation(window.location.search, []);
-  const state: LearningState = { ...location, frames: new Map(), dataStarted: false };
+  const state: LearningState = { ...location, dataStarted: false };
   const host: ReadingHost = { root: main, lesson, data, toolbar, copy, homeHref, startData, state };
   applyReadingView(host);
   return host;
@@ -88,7 +93,7 @@ export function lessonVisual(step: LearningStep, frame: LessonFrame, copy: Cours
   const values = step.frames.flatMap(item => item.rows.flatMap(row => (row.range ? [...row.range] : [row.value])));
   const signed = values.some(value => value !== null && value < 0);
   // Percentages describing wealth groups share one fixed 0–100 scale.
-  const scale = step.visual === "families" ? [100] : values;
+  const scale = step.visual === "wealth" ? [100] : values;
   const bars = frame.rows
     .map((row, index) => {
       const value = row.range ? row.range[1] : row.value;
@@ -102,52 +107,64 @@ export function lessonVisual(step: LearningStep, frame: LessonFrame, copy: Cours
       const chart =
         extent === null
           ? ""
-          : `<div class="lesson-bar-track${signed ? " is-signed" : ""}" aria-hidden="true"><span class="lesson-bar${interval ? " is-interval" : ""}" data-tone="${index % 6}" style="left:${left}%;width:${width}%"></span>${signed ? '<i class="lesson-zero"></i>' : ""}</div>`;
+          : step.visual === "wealth" && value !== null && value >= 0 && value <= 100
+            ? `<div class="lesson-wealth-cells" aria-hidden="true">${Array.from({ length: 100 }, (_, cell) => `<span data-tone="${index % 6}" style="--cell-fill:${Math.max(0, Math.min(1, value - cell)) * 100}%"></span>`).join("")}</div>`
+            : `<div class="lesson-bar-track${signed ? " is-signed" : ""}" aria-hidden="true"><span class="lesson-bar${interval ? " is-interval" : ""}" data-tone="${index % 6}" style="left:${left}%;width:${width}%"></span>${signed ? '<i class="lesson-zero"></i>' : ""}</div>`;
       return `<li><div class="lesson-row-label"><span>${escapeHtml(row.label)}${row.quality ? `<small class="lesson-quality">${escapeHtml(row.quality)}</small>` : ""}</span><strong>${escapeHtml(rowText(row, step, copy))}</strong></div>${chart}</li>`;
     })
     .join("");
-  const families =
-    step.visual !== "families"
-      ? ""
-      : `<div class="lesson-families" role="img" aria-label="${escapeHtml(t`100 famiglie ordinate dalla meno ricca alla più ricca`)}">${[...frame.rows]
-          .reverse()
-          .map((row, reverseIndex) =>
-            Array.from({ length: row.population ?? 0 }, () => `<span aria-hidden="true" data-tone="${frame.rows.length - reverseIndex - 1}"></span>`).join("")
-          )
-          .join("")}</div>`;
-  return `${families}<ul class="lesson-bars${step.visual === "equation" ? " lesson-equation" : ""}">${bars}</ul>${signed ? `<p class="lesson-scale">${t`La linea verticale indica lo zero. A sinistra i valori negativi, a destra quelli positivi.`}</p>` : ""}${step.frames.length > 1 ? `<p class="lesson-scale">${t`La scala resta uguale cambiando il confronto.`}</p>` : ""}`;
+  return `<ul class="lesson-bars${step.visual === "equation" ? " lesson-equation" : step.visual === "wealth" ? " lesson-wealth-bars" : ""}">${bars}</ul>${step.visual === "wealth" ? `<p class="lesson-scale">${t`Ogni griglia rappresenta il 100% della ricchezza. La parte illuminata è la quota posseduta dal gruppo; un cubetto intero vale un punto percentuale.`}</p>` : ""}${signed ? `<p class="lesson-scale">${t`La linea verticale indica lo zero. A sinistra i valori negativi, a destra quelli positivi.`}</p>` : ""}${step.frames.length > 1 ? `<p class="lesson-scale">${t`La scala resta uguale cambiando il confronto.`}</p>` : ""}`;
 }
 
-function renderLesson(host: ReadingHost, course: LearningCourse, focus = false): void {
+function renderLesson(host: ReadingHost, course: LearningCourse, guide: LearningGuide): void {
   const {
-    state,
-    copy: { t },
-    copy
+    copy,
+    copy: { t }
   } = host;
-  const step = must(course.steps[state.step], "active lesson");
-  const frameIndex = state.frames.get(step.id) ?? 0;
-  const frame = must(step.frames[frameIndex] ?? step.frames[0], "active lesson comparison");
+  const first = must(course.steps[0], "first reading section");
+  const firstFrame = must(first.frames[0], "first reading observation");
   const current = window.location.pathname + window.location.search;
   const stepLink = (index: number): string => lessonHref(current, "lesson", must(course.steps[index], "lesson link").id);
   const date = new Intl.DateTimeFormat(copy.locale).format(new Date(course.source.retrievedAt));
-  host.lesson.innerHTML = `<div class="lesson-layout">
-    <article class="lesson-article">
-      <div class="lesson-meta"><span>${escapeHtml(course.title)}</span><span>${t`Lezione ${state.step + 1} di ${course.steps.length}`}</span></div>
-      <div class="lesson-progress" aria-hidden="true">${course.steps.map((_, index) => `<span${index <= state.step ? ' class="is-read"' : ""}></span>`).join("")}</div>
-      <h1 tabindex="-1" data-lesson-heading>${escapeHtml(step.question)}</h1>
-      <p class="lesson-answer">${escapeHtml(frame.answer)}</p>
-      <p class="lesson-period">${escapeHtml(frame.period)} · ${escapeHtml(course.source.label)}</p>
+  const dataLink = lessonHref(current, "data", first.id);
+  const indexLinks = `<ol>${course.steps.map((item, index) => `<li><a data-lesson-step="${index}" href="${escapeHtml(stepLink(index))}"><span>${index + 1}</span>${escapeHtml(item.label)}</a></li>`).join("")}</ol>`;
+  const section = (step: LearningStep, index: number): string => {
+    const frame = must(step.frames[0], "reading observation");
+    return `<section class="lesson-section" id="lesson-${escapeHtml(step.id)}" data-section="${escapeHtml(step.id)}">
+      <h2 tabindex="-1">${escapeHtml(step.question)}</h2>
+      ${index === 0 ? "" : `<p class="lesson-answer" data-answer="${escapeHtml(step.id)}">${escapeHtml(frame.answer)}</p><p class="lesson-period" data-period="${escapeHtml(step.id)}">${escapeHtml(frame.period)} · ${escapeHtml(course.source.label)}</p>`}
       <div class="lesson-explanation">${step.explanation.map(paragraph => `<p>${escapeHtml(paragraph)}</p>`).join("")}</div>
       <section class="lesson-interaction" aria-label="${escapeHtml(step.prompt)}">
-        ${step.frames.length > 1 ? `<label class="lesson-frame-label" for="lesson-frame">${escapeHtml(step.prompt)}</label><select id="lesson-frame">${step.frames.map((item, index) => `<option value="${index}"${index === frameIndex ? " selected" : ""}>${escapeHtml(item.label)}</option>`).join("")}</select>` : `<p class="lesson-frame-label">${escapeHtml(step.prompt)}</p>`}
-        <div class="lesson-visual" aria-live="polite">${lessonVisual(step, frame, copy)}</div>
-        <p class="lesson-note">${escapeHtml(frame.note)}</p>
+        ${step.frames.length > 1 ? `<label class="lesson-frame-label" for="lesson-frame-${escapeHtml(step.id)}">${escapeHtml(step.prompt)}</label><select id="lesson-frame-${escapeHtml(step.id)}" data-frame="${escapeHtml(step.id)}">${step.frames.map((item, frameIndex) => `<option value="${frameIndex}">${escapeHtml(item.label)}</option>`).join("")}</select>` : `<p class="lesson-frame-label">${escapeHtml(step.prompt)}</p>`}
+        <div class="lesson-observation" aria-live="polite" aria-atomic="true">
+          <p class="lesson-comparison-status" data-frame-status></p>
+          <div class="lesson-visual">${lessonVisual(step, frame, copy)}</div>
+          <p class="lesson-note">${escapeHtml(frame.note)}</p>
+        </div>
       </section>
       <p class="lesson-takeaway"><strong>${t`Da tenere a mente`}</strong>${escapeHtml(step.takeaway)}</p>
-      <nav class="lesson-actions" aria-label="${t`Navigazione delle lezioni`}">
-        ${state.step > 0 ? `<a class="lesson-previous" data-lesson-step="${state.step - 1}" href="${escapeHtml(stepLink(state.step - 1))}">← ${t`Indietro`}</a>` : `<a class="lesson-previous" href="${escapeHtml(host.homeHref)}">${t`Tutte le pillole`}</a>`}
-        ${state.step + 1 < course.steps.length ? `<a class="lesson-next" data-lesson-step="${state.step + 1}" href="${escapeHtml(stepLink(state.step + 1))}">${t`Prossima lezione`} →</a>` : `<a class="lesson-next" data-reading-view="data" href="${escapeHtml(lessonHref(current, "data", step.id))}">${t`Ora guarda tutti i dati`} →</a>`}
-      </nav>
+    </section>${index === 0 ? renderPractice(guide.prediction, "prediction", copy) : ""}`;
+  };
+  host.lesson.innerHTML = `<div class="lesson-layout">
+    <article class="lesson-article">
+      <header class="lesson-intro">
+        <div class="lesson-meta"><span>${t`Una domanda, un ragionamento`}</span><span>${t`Circa ${course.minutes + 4} minuti`}</span></div>
+        <h1 tabindex="-1" data-lesson-heading>${escapeHtml(course.title)}</h1>
+        <p class="lesson-answer" data-answer="${escapeHtml(first.id)}">${escapeHtml(firstFrame.answer)}</p>
+        <p class="lesson-period" data-period="${escapeHtml(first.id)}">${escapeHtml(firstFrame.period)} · ${escapeHtml(course.source.label)}</p>
+        <div class="lesson-goal"><strong>${t`Il punto di questa pillola`}</strong><p>${escapeHtml(guide.objective)}</p></div>
+        <p class="lesson-context">${escapeHtml(guide.context)}</p>
+        <details class="lesson-outline"><summary>${t`Dentro questa pillola`}</summary><p class="lesson-duration">${t`Leggi in qualsiasi ordine. I casi sono facoltativi.`}</p>${indexLinks}</details>
+      </header>
+      ${course.steps.map(section).join("")}
+      ${renderPractice(guide.application, "application", copy)}
+      <section class="lesson-toolbox">
+        <p class="lesson-eyebrow">${t`Da usare fuori da questa pagina`}</p>
+        <h2>${t`La prossima volta che incontri quel titolo`}</h2>
+        <p>${escapeHtml(guide.rule)}</p>
+        <div class="lesson-recall"><strong>${t`Una domanda da riprendere più tardi`}</strong><p>${escapeHtml(guide.recall)}</p><p>${t`Prova a spiegarlo con parole tue prima di rileggere. Puoi tornare qui per confrontare il ragionamento.`}</p></div>
+        <a class="lesson-skip" data-reading-view="data" href="${escapeHtml(dataLink)}">${t`Vai direttamente ai dati`} ↗</a>
+      </section>
       <details class="lesson-sources"><summary>${t`Fonti, metodo e dati originali`}</summary>
         <p>${escapeHtml(course.source.note)}</p><p>${t`Snapshot acquisito il ${date}.`}</p>
         <a href="${escapeHtml(course.source.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(course.source.label)} ↗</a>
@@ -155,20 +172,29 @@ function renderLesson(host: ReadingHost, course: LearningCourse, focus = false):
       </details>
     </article>
     <aside class="lesson-index" aria-label="${t`Dentro questa pillola`}">
-      <p>${t`Dentro questa pillola`}</p><span class="lesson-duration">${t`Circa ${course.minutes} minuti`}</span>
-      <ol>${course.steps.map((item, index) => `<li><a data-lesson-step="${index}" href="${escapeHtml(stepLink(index))}"${index === state.step ? ' aria-current="step"' : ""}><span>${index + 1}</span>${escapeHtml(item.label)}</a></li>`).join("")}</ol>
-      <a class="lesson-skip" data-reading-view="data" href="${escapeHtml(lessonHref(current, "data", step.id))}">${t`Vai direttamente ai dati`} ↗</a>
+      <p>${t`Dentro questa pillola`}</p><span class="lesson-duration">${t`Leggi in qualsiasi ordine. I casi sono facoltativi.`}</span>
+      ${indexLinks}
+      <a class="lesson-skip" data-reading-view="data" href="${escapeHtml(dataLink)}">${t`Vai direttamente ai dati`} ↗</a>
     </aside>
   </div>`;
-  if (focus) {
-    const heading = mustBe(host.lesson.querySelector("[data-lesson-heading]"), HTMLElement, "lesson heading");
-    heading.focus({ preventScroll: true });
-    heading.scrollIntoView({ block: "start" });
-  }
 }
 
 export function mountCourseReader(host: ReadingHost, course: LearningCourse): void {
-  const updateFromUrl = (): void => {
+  const guide = createLearningGuide(course.id, host.copy);
+  // Render once: URL navigation and comparison changes must not discard answers,
+  // keyboard focus or another section's selected observation.
+  renderLesson(host, course, guide);
+  const focusSection = (): void => {
+    const step = must(course.steps[host.state.step], "reading destination");
+    const heading = mustBe(
+      host.lesson.querySelector(host.state.step === 0 ? "[data-lesson-heading]" : `#lesson-${step.id} h2`),
+      HTMLElement,
+      "reading heading"
+    );
+    heading.focus({ preventScroll: true });
+    heading.scrollIntoView({ block: "start" });
+  };
+  const updateFromUrl = (scroll: boolean): void => {
     const location = readLessonLocation(
       window.location.search,
       course.steps.map(step => step.id)
@@ -176,16 +202,26 @@ export function mountCourseReader(host: ReadingHost, course: LearningCourse): vo
     host.state.view = location.view;
     host.state.step = location.step;
     applyReadingView(host);
-    renderLesson(host, course);
+    for (const link of host.lesson.querySelectorAll("[data-lesson-step]")) {
+      if (link.getAttribute("data-lesson-step") === String(location.step)) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    }
+    const selectedStep = must(course.steps[location.step], "current reading section");
+    for (const link of host.lesson.querySelectorAll('a[data-reading-view="data"]')) {
+      link.setAttribute("href", lessonHref(window.location.pathname + window.location.search, "data", selectedStep.id));
+    }
+    if (scroll) {
+      if (location.view === "lesson") focusSection();
+      else {
+        host.data.focus({ preventScroll: true });
+        host.root.scrollIntoView({ block: "start" });
+      }
+    }
   };
   const navigate = (view: ReadingView, index: number): void => {
     const step = must(course.steps[index], "destination lesson");
     window.history.pushState(null, "", lessonHref(window.location.pathname + window.location.search, view, step.id));
-    host.state.view = view;
-    host.state.step = index;
-    applyReadingView(host);
-    renderLesson(host, course, view === "lesson");
-    if (view === "data") host.root.scrollIntoView({ block: "start" });
+    updateFromUrl(true);
   };
   host.root.addEventListener("click", event => {
     if (!(event.target instanceof Element) || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -200,16 +236,59 @@ export function mountCourseReader(host: ReadingHost, course: LearningCourse): vo
     }
   });
   host.lesson.addEventListener("change", event => {
-    if (!(event.target instanceof HTMLSelectElement) || event.target.id !== "lesson-frame") return;
-    const step = must(course.steps[host.state.step], "selected lesson");
+    if (event.target instanceof HTMLInputElement && event.target.type === "radio") {
+      const feedback = event.target.closest("[data-practice]")?.querySelector(".practice-feedback");
+      if (feedback instanceof HTMLElement) {
+        feedback.replaceChildren();
+        delete feedback.dataset["outcome"];
+      }
+      return;
+    }
+    if (!(event.target instanceof HTMLSelectElement) || !event.target.hasAttribute("data-frame")) return;
+    const selectedStep = event.target.getAttribute("data-frame");
+    const step = course.steps.find(item => item.id === selectedStep);
+    if (!step) return;
     const index = Number(event.target.value);
-    if (!Number.isInteger(index) || index < 0 || index >= step.frames.length) return;
-    host.state.frames.set(step.id, index);
-    renderLesson(host, course);
-    mustBe(host.lesson.querySelector("#lesson-frame"), HTMLSelectElement, "lesson frame").focus({ preventScroll: true });
+    const frame = step.frames[index];
+    if (!Number.isInteger(index) || !frame) return;
+    const section = mustBe(event.target.closest(".lesson-section"), HTMLElement, "observation section");
+    mustBe(host.lesson.querySelector(`[data-answer="${step.id}"]`), HTMLElement, "observation answer").textContent = frame.answer;
+    mustBe(host.lesson.querySelector(`[data-period="${step.id}"]`), HTMLElement, "observation period").textContent = frame.period + " · " + course.source.label;
+    mustBe(section.querySelector(".lesson-visual"), HTMLElement, "observation visual").innerHTML = lessonVisual(step, frame, host.copy);
+    mustBe(section.querySelector(".lesson-note"), HTMLElement, "observation note").textContent = frame.note;
+    mustBe(section.querySelector("[data-frame-status]"), HTMLElement, "observation status").textContent = frame.period + ": " + frame.answer;
   });
-  window.addEventListener("popstate", updateFromUrl);
-  updateFromUrl();
+  const showFeedback = (section: HTMLElement, reveal: boolean): void => {
+    const exercise = [guide.prediction, guide.application].find(item => item.id === section.dataset["practice"]);
+    if (!exercise) return;
+    let feedback: PracticeFeedback | null = null;
+    if (!reveal) {
+      const chosen = section.querySelector("input:checked");
+      if (!(chosen instanceof HTMLInputElement)) return;
+      feedback = evaluatePractice(exercise, chosen.value);
+      if (!feedback) return;
+    }
+    const target = mustBe(section.querySelector(".practice-feedback"), HTMLElement, "practice explanation");
+    target.dataset["outcome"] = feedback?.outcome ?? "revealed";
+    target.innerHTML = renderPracticeFeedback(exercise, feedback, host.copy);
+    target.focus({ preventScroll: true });
+  };
+  host.lesson.addEventListener("submit", event => {
+    if (!(event.target instanceof HTMLFormElement)) return;
+    const section = event.target.closest("[data-practice]");
+    if (!(section instanceof HTMLElement)) return;
+    event.preventDefault();
+    showFeedback(section, false);
+  });
+  host.lesson.addEventListener("click", event => {
+    if (!(event.target instanceof Element) || !event.target.closest("[data-practice-reveal]")) return;
+    const section = event.target.closest("[data-practice]");
+    if (section instanceof HTMLElement) showFeedback(section, true);
+  });
+  window.addEventListener("popstate", () => {
+    updateFromUrl(true);
+  });
+  updateFromUrl(new URLSearchParams(window.location.search).has("passo") && host.state.view === "lesson");
 }
 
 export function showCourseLoading(host: ReadingHost, question: string): void {

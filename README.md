@@ -1,8 +1,10 @@
 # Come siamo messi?
 
-La home presenta tutti i temi con due ingressi: **Voglio capire** apre pillole e
-lezioni; **Voglio i dati** apre gli strumenti completi. Ogni tema ha almeno tre
-lezioni, costruite dagli snapshot ufficiali correnti. I conti dello Stato vivono
+La home presenta tutti i temi con due ingressi: **Voglio capire** apre letture
+guidate; **Voglio i dati** apre gli strumenti completi. Le 13 pillole hanno un
+obiettivo pratico, sezioni scorribili costruite dagli snapshot ufficiali e due
+casi facoltativi con feedback sul ragionamento. Gli esempi inventati sono
+distinti dai dati italiani; non ci sono punteggi o blocchi. I conti dello Stato vivono
 ora in `/conti`; i vecchi collegamenti della home restano validi. Le viste dati
 descritte nel resto di questo documento si aprono aggiungendo `?vista=dati`.
 Mappa dei moduli, contratti e verifiche: [docs/learning.md](docs/learning.md).

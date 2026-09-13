@@ -31,21 +31,21 @@ export function createWealthCourse(data: WealthSnapshot, copy: CourseCopy): Lear
         label: t`Chi la possiede`,
         question: t`Come si divide la ricchezza?`,
         explanation: [
-          t`Immagina 100 famiglie ordinate dalla meno ricca alla più ricca. I quadratini contano le famiglie; le barre mostrano la loro quota di patrimonio.`
+          t`Ordiniamo le famiglie dalla meno ricca alla più ricca. Per ciascun gruppo, i cubetti illuminati mostrano la quota di ricchezza posseduta, non quante famiglie ne fanno parte.`
         ],
         prompt: t`Cambia anno per confrontare la distribuzione.`,
-        visual: "families",
+        visual: "wealth",
         unit: "percent",
         frames: rows.map(row => ({
           label: String(row.year),
           period: period(row.year, row.quarter),
           answer: t`Il 10% più ricco possiede questa quota del patrimonio netto: ${learningNumber(row.top10Share, "percent", copy)}.`,
           rows: [
-            { label: t`Il 10% più ricco`, value: row.top10Share, population: 10 },
-            { label: t`Il 40% centrale`, value: difference(difference(100, row.top10Share), row.bottom50Share), population: 40 },
-            { label: t`Il 50% meno ricco`, value: row.bottom50Share, population: 50 }
+            { label: t`Il 10% più ricco`, value: row.top10Share },
+            { label: t`Il 40% centrale`, value: difference(difference(100, row.top10Share), row.bottom50Share) },
+            { label: t`Il 50% meno ricco`, value: row.bottom50Share }
           ],
-          note: t`Elaborazione del portale: la quota del gruppo centrale è calcolata per differenza. Un quadratino rappresenta l’1% delle famiglie. La scala delle barre va da 0 a 100%.`
+          note: t`Elaborazione del portale: la quota del gruppo centrale è calcolata per differenza. Ogni griglia vale il 100% del patrimonio netto; i cubetti parziali conservano i decimali della quota.`
         })),
         takeaway: t`Una quota di famiglie e una quota di ricchezza hanno denominatori diversi.`
       },

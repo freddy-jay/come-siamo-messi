@@ -2,6 +2,15 @@
 
 Questo documento conserva solo le scelte editoriali di alto livello. Le domande ancora aperte restano in `questions.md`; specifiche tecniche, formule e raccordi tra dataset andranno documentati separatamente quando un’analisi entra in sviluppo.
 
+## 2026-09 — pillole per ragionare e applicare
+
+Le 13 pillole diventano letture continue: risposta ufficiale prima dei controlli,
+un obiettivo pratico, un caso iniziale, spiegazioni e un caso diverso alla fine.
+I 26 casi hanno ipotesi esplicite e feedback per ogni alternativa. Nessun punteggio,
+blocco o avanzamento obbligatorio; dati completi sempre accessibili. Esempi e
+osservazioni ufficiali restano separati. Pensioni e debito introducono meccanismi
+senza promettere previsioni che gli snapshot non sostengono.
+
 ## 2026-09 — tutti i temi in pillole e lezioni
 
 La home diventa il catalogo dei percorsi. Conti, previsto/speso, debito, pensioni,

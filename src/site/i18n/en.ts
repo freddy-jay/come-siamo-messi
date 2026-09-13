@@ -88,14 +88,10 @@ export const EN: Readonly<Record<string, string>> = {
   "Di chi è la ricchezza delle famiglie italiane?": "Who owns Italian households' wealth?",
   "Chi la possiede": "Who owns it",
   "Come si divide la ricchezza?": "How is wealth shared?",
-  "Immagina 100 famiglie ordinate dalla meno ricca alla più ricca. I quadratini contano le famiglie; le barre mostrano la loro quota di patrimonio.":
-    "Imagine 100 households ordered from least to most wealthy. The squares count households; the bars show their share of wealth.",
   "Cambia anno per confrontare la distribuzione.": "Change the year to compare the distribution.",
   "Il 10% più ricco possiede questa quota del patrimonio netto: {0}.": "The wealthiest 10% own this share of net wealth: {0}.",
   "Il 40% centrale": "The middle 40%",
   "Il 50% meno ricco": "The least wealthy 50%",
-  "Elaborazione del portale: la quota del gruppo centrale è calcolata per differenza. Un quadratino rappresenta l’1% delle famiglie. La scala delle barre va da 0 a 100%.":
-    "Portal calculation: the middle group's share is calculated by subtraction. One square represents 1% of households. The bars use a scale from 0 to 100%.",
   "Una quota di famiglie e una quota di ricchezza hanno denominatori diversi.": "A share of households and a share of wealth have different denominators.",
   "Beni meno debiti": "Assets minus debts",
   "Che cosa conta come ricchezza?": "What counts as wealth?",
@@ -307,15 +303,9 @@ export const EN: Readonly<Record<string, string>> = {
   "Tutte le pillole": "All topics",
   "Voglio capire": "Help me understand",
   "Voglio i dati": "Show me the data",
-  "100 famiglie ordinate dalla meno ricca alla più ricca": "100 households ordered from least to most wealthy",
   "La linea verticale indica lo zero. A sinistra i valori negativi, a destra quelli positivi.":
     "The vertical line marks zero. Negative values are on the left, positive values on the right.",
-  "Lezione {0} di {1}": "Lesson {0} of {1}",
   "Da tenere a mente": "Keep in mind",
-  "Navigazione delle lezioni": "Lesson navigation",
-  Indietro: "Back",
-  "Prossima lezione": "Next lesson",
-  "Ora guarda tutti i dati": "Now see all the data",
   "Fonti, metodo e dati originali": "Sources, method and original data",
   "Snapshot acquisito il {0}.": "Snapshot retrieved on {0}.",
   "Scarica lo snapshot JSON": "Download the JSON snapshot",
@@ -1806,7 +1796,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Quali regioni versano più di quanto ricevono?": "Which regions pay in more than they receive?",
   "Residuo fiscale regione per regione dal 2000, con i Conti Pubblici Territoriali della Presidenza del Consiglio.":
     "Fiscal residual region by region since 2000, from the Territorial Public Accounts of the Prime Minister’s Office.",
-  // Pagine "Come va l'Italia?": lavoro, crescita, pressione fiscale (come-va.js).
   Lavoro: "Jobs",
   "Chi ha creato più posti di lavoro?": "Who created more jobs?",
   "Occupati, disoccupati e inattivi trimestre per trimestre dal 2009, con i governi in carica sullo sfondo. Dati Eurostat.":
@@ -2197,15 +2186,10 @@ export const EN: Readonly<Record<string, string>> = {
     "Tax burden during the {0}: the levels come from Eurostat, while the portal works out which years belong to the government and the difference in points.",
   "da {0} nel {1} a {2} nel {3}": "from {0} in {1} to {2} in {3}",
   "Nella UE-27 è passata da {0} nel {1} a {2} nel {3}.": "In the EU-27 it went from {0} in {1} to {2} in {3}.",
-
-  // Interruttore del tema: un bottone solo, che dice dove porta.
   "Passa alla pagina chiara": "Switch to the light page",
   "Passa alla pagina scura": "Switch to the dark page",
   "Pagina chiara": "Light page",
   "Pagina scura": "Dark page",
-
-  // Il carosello delle domande in home (src/site/app/questions.ts). I nomi delle fonti
-  // restano come li scrive chi le pubblica: sono la fonte, non il nostro testo.
   "Andamento degli ultimi anni": "Recent years",
   "Andamento degli ultimi anni: {0}": "Recent years: {0}",
   "Le domande, una scheda per volta": "The questions, one card at a time",
@@ -2289,5 +2273,498 @@ export const EN: Readonly<Record<string, string>> = {
   "10 anni prima": "10 years earlier",
   "Questo dato non è disponibile in questo momento.": "This figure is not available at the moment.",
   "Il confronto sulla ricchezza non è disponibile. Puoi continuare con gli altri temi.":
-    "The wealth comparison is unavailable. You can continue with the other topics."
+    "The wealth comparison is unavailable. You can continue with the other topics.",
+  "Esempio didattico con numeri inventati. Non descrive l’Italia.": "Teaching example with invented numbers. It does not describe Italy.",
+  "Situazione ipotetica. La conclusione vale per le informazioni indicate.": "Hypothetical situation. The conclusion applies to the information given.",
+  "Capire come lo Stato possa avere un avanzo prima degli interessi e un disavanzo dopo.":
+    "Understand how the state can have a surplus before interest and a deficit afterward.",
+  "«Incassiamo più di quanto spendiamo: perché allora mancano soldi?» La risposta cambia se nel conto entrano anche gli interessi.":
+    "“We collect more than we spend: so why is money missing?” The answer changes if interest is included in the calculation.",
+  "Un bilancio prevede entrate per 100, spese senza interessi per 95 e interessi per 10.":
+    "A budget provides for revenue of 100, non-interest expenditure of 95, and interest of 10.",
+  "Quale descrizione tiene insieme tutti e tre i numeri?": "Which description accounts for all three numbers?",
+  "Avanzano 5, anche dopo gli interessi.": "There is a surplus of 5, even after interest.",
+  "Hai sottratto 95 da 100. Quei 5 sono l’avanzo prima degli interessi: i 10 di interessi devono ancora entrare nel conto.":
+    "You subtracted 95 from 100. That 5 is the surplus before interest: the 10 in interest still have to be included in the calculation.",
+  "Avanzano 5 prima degli interessi; dopo mancano 5.": "There is a surplus of 5 before interest; afterward there is a shortfall of 5.",
+  "Stai distinguendo i due saldi: 100 meno 95 fa 5, ma la spesa completa è 105.":
+    "You are distinguishing the two balances: 100 minus 95 is 5, but total expenditure is 105.",
+  "Mancano 15, perché vanno sommati avanzo e interessi.": "There is a shortfall of 15, because the surplus and interest must be added together.",
+  "L’avanzo di 5 copre una parte dei 10 di interessi. Non è una spesa aggiuntiva da sommare.":
+    "The surplus of 5 covers part of the 10 in interest. It is not an additional expense to add.",
+  "Il saldo primario esclude gli interessi. Qui vale +5. Includendo gli interessi, il saldo diventa −5. Due titoli apparentemente opposti possono descrivere lo stesso bilancio.":
+    "The primary balance excludes interest. Here it is +5. Including interest, the balance becomes −5. Two apparently opposite headlines can describe the same budget.",
+  "L’anno dopo le entrate restano 100. Le spese senza interessi scendono da 95 a 93, ma gli interessi salgono da 10 a 13.":
+    "The following year, revenue remains 100. Non-interest expenditure falls from 95 to 93, but interest rises from 10 to 13.",
+  "Il saldo complessivo migliora?": "Does the overall balance improve?",
+  "Sì: le altre spese sono scese di 2.": "Yes: other expenditure fell by 2.",
+  "Questo migliora il saldo primario. Gli interessi, però, aumentano di 3 e assorbono più del risparmio.":
+    "This improves the primary balance. Interest, however, increases by 3 and absorbs more than the saving.",
+  "Resta uguale: le due variazioni si compensano.": "It stays the same: the two changes offset each other.",
+  "Le variazioni hanno dimensioni diverse: risparmi 2 e spendi 3 in più per interessi.":
+    "The changes are different in size: you save 2 and spend 3 more on interest.",
+  "Peggiora di 1, anche se il saldo primario migliora.": "It worsens by 1, even though the primary balance improves.",
+  "La nuova spesa completa è 106. Il saldo passa da −5 a −6, mentre quello primario passa da +5 a +7.":
+    "Total expenditure is now 106. The balance goes from −5 to −6, while the primary balance goes from +5 to +7.",
+  "Per valutare un miglioramento chiedi quale saldo viene citato. Nei dati di questa pagina si tratta di previsioni e autorizzazioni del bilancio dello Stato, non di pagamenti né dell’intera pubblica amministrazione.":
+    "To assess an improvement, ask which balance is being cited. The data on this page concern forecasts and authorisations in the state budget, not payments or the entire general government.",
+  "Quando leggi «avanzo», controlla se include gli interessi e quale bilancio riguarda.":
+    "When you read “surplus”, check whether it includes interest and which budget it concerns.",
+  "Come spiegheresti a qualcuno un avanzo primario che convive con un disavanzo?":
+    "How would you explain to someone a primary surplus coexisting with a deficit?",
+  "Distinguere i soldi autorizzati da quelli pagati, senza chiamare spreco ogni differenza.":
+    "Distinguish authorised money from money paid, without calling every difference waste.",
+  "«Avevano stanziato i soldi: dove sono finiti?» Per rispondere serve seguire il passaggio dall’autorizzazione al pagamento.":
+    "“They had allocated the money: where did it go?” Answering requires following the step from authorisation to payment.",
+  "Per un progetto sono autorizzati 100. Alla data osservata risultano pagamenti per 60, tutti riferiti a quel progetto.":
+    "A project has 100 authorised for it. As of the date observed, payments total 60, all relating to that project.",
+  "Che cosa puoi affermare sui 40 di differenza?": "What can you say about the difference of 40?",
+  "Non risultano ancora pagati; il motivo va verificato.": "They do not appear to have been paid yet; the reason must be checked.",
+  "Il confronto misura una differenza tra autorizzazione e pagamento. Non ne identifica la causa.":
+    "The comparison measures a difference between authorisation and payment. It does not identify the cause.",
+  "Sono stati certamente rubati o sprecati.": "They were certainly stolen or wasted.",
+  "Il divario da solo non prova né un furto né uno spreco. Servono informazioni su impegni, scadenze e stato del progetto.":
+    "The gap alone proves neither theft nor waste. Information is needed about commitments, deadlines, and the project's status.",
+  "Sono sicuramente un risparmio definitivo.": "They are certainly a permanent saving.",
+  "Un pagamento può avvenire più tardi. Per chiamarlo risparmio devi sapere che la spesa non sarà più necessaria.":
+    "A payment may happen later. To call it a saving, you must know that the expenditure will no longer be necessary.",
+  "Autorizzare permette una spesa; pagare registra l’uscita di denaro. La distanza fra i due importi è una domanda da indagare, non una spiegazione già pronta.":
+    "Authorising permits expenditure; paying records money going out. The gap between the two amounts is a question to investigate, not an explanation already in hand.",
+  "Un prospetto riporta 60 autorizzati nell’anno e 80 pagati: 50 per impegni dell’anno, 30 per impegni precedenti.":
+    "A statement reports 60 authorised during the year and 80 paid: 50 for commitments from that year and 30 for earlier commitments.",
+  "Basta il confronto 80 contro 60 per dire che il limite dell’anno è stato superato?":
+    "Is comparing 80 with 60 enough to say that the year's limit was exceeded?",
+  "Sì, perché 80 è maggiore di 60.": "Yes, because 80 is greater than 60.",
+  "Il totale 80 include 30 riferiti a impegni precedenti. Lo stai confrontando con un’autorizzazione di un solo anno.":
+    "The total of 80 includes 30 relating to earlier commitments. You are comparing it with an authorisation for a single year.",
+  "No: prima devo separare i pagamenti per anno di impegno.": "No: first I must separate payments by the year of the commitment.",
+  "Hai riconosciuto che il totale di cassa mescola periodi diversi. Questo confronto non dimostra da solo uno sforamento.":
+    "You recognised that the cash total mixes different periods. This comparison alone does not demonstrate an overspend.",
+  "No, perché i 30 precedenti non sono veri pagamenti.": "No, because the earlier 30 are not real payments.",
+  "Anche i pagamenti su impegni precedenti fanno uscire denaro. Vanno distinti, non cancellati.":
+    "Payments on earlier commitments also send money out. They must be distinguished, not erased.",
+  "I pagamenti sui residui riguardano impegni di anni precedenti. Per leggere un divario controlla sempre competenza, cassa e periodo; per valutarne la regolarità occorrono i conti pertinenti.":
+    "Payments on carryovers concern commitments from earlier years. To interpret a gap, always check accruals, cash, and the period; assessing whether it is regular requires the relevant accounts.",
+  "Prima di sottrarre due importi, verifica che misurino la stessa fase della spesa e lo stesso periodo.":
+    "Before subtracting two amounts, check that they measure the same stage of expenditure and the same period.",
+  "Quali informazioni chiederesti prima di commentare «stanziati 100, spesi solo 60»?":
+    "What information would you ask for before commenting, “100 allocated, only 60 spent”?",
+  "Leggere un titolo sul debito distinguendo importo, rapporto con il PIL e costo degli interessi.":
+    "Read a debt headline by distinguishing the amount, its ratio to GDP, and the cost of interest.",
+  "«Il debito sale: quanto dobbiamo preoccuparci?» Un numero solo non descrive né il peso sull’economia né quando cambia il costo per finanziarlo.":
+    "“Debt is rising: how worried should we be?” A single number describes neither its weight in the economy nor when the cost of financing it changes.",
+  "Il debito passa da 100 a 105. Nello stesso periodo il PIL annuo, in euro correnti, passa da 100 a 110.":
+    "Debt rises from 100 to 105. Over the same period, annual GDP in current euros rises from 100 to 110.",
+  "Che cosa succede al rapporto debito/PIL?": "What happens to the debt-to-GDP ratio?",
+  "Sale, perché ci sono 5 di debito in più.": "It rises, because there is 5 more debt.",
+  "Stai guardando solo il debito. Anche la base del rapporto è cambiata: il PIL è aumentato più rapidamente.":
+    "You are looking only at debt. The denominator of the ratio has also changed: GDP has increased faster.",
+  "Scende dal 100% a circa il 95,5%.": "It falls from 100% to about 95.5%.",
+  "105 diviso 110 vale circa 0,955. Il debito in euro sale e il suo rapporto con il PIL scende.":
+    "105 divided by 110 is about 0.955. Debt in euros rises while its ratio to GDP falls.",
+  "Scende al 5%, perché sottraggo 105 da 110.": "It falls to 5%, because I subtract 105 from 110.",
+  "La differenza tra i due importi non è il rapporto. Devi dividere il debito per il PIL e moltiplicare per 100.":
+    "The difference between the two amounts is not the ratio. You must divide debt by GDP and multiply by 100.",
+  "Un rapporto dipende da entrambi i numeri. Il suo calo non dimostra che il debito sia stato rimborsato, né basta a stabilire che sia sostenibile.":
+    "A ratio depends on both numbers. Its decline does not show that the debt has been repaid, nor is it enough to establish that it is sustainable.",
+  "Un debito di 100 paga il 2% annuo. All’inizio del nuovo anno se ne rinnova solo una quota di 10 al 4%; gli altri 90 mantengono il 2% per tutto l’anno.":
+    "Debt of 100 pays 2% a year. At the start of the new year, only 10 is refinanced at 4%; the other 90 keep the 2% rate for the whole year.",
+  "Esempio didattico: capitale invariato, tassi fissi, nessun altro costo e un anno intero di interessi. Non è una previsione sull’Italia.":
+    "Teaching example: principal unchanged, fixed rates, no other costs, and a full year of interest. It is not a forecast for Italy.",
+  "Quanto cresce la spesa annua per interessi?": "How much does annual interest expenditure increase?",
+  "Di 2: il nuovo tasso vale subito su tutti i 100.": "By 2: the new rate immediately applies to all 100.",
+  "Il nuovo tasso riguarda solo i 10 rinnovati. Per ipotesi, gli altri 90 mantengono il tasso precedente.":
+    "The new rate applies only to the 10 that were refinanced. By assumption, the other 90 keep the previous rate.",
+  "Di zero: il capitale totale non cambia.": "By zero: total principal does not change.",
+  "Un capitale invariato può costare di più se una parte viene finanziata a un tasso maggiore.":
+    "Unchanged principal can cost more if part of it is financed at a higher rate.",
+  "Di 0,2: gli interessi passano da 2 a 2,2.": "By 0.2: interest rises from 2 to 2.2.",
+  "Sui 90 paghi 1,8; sui 10 rinnovati paghi 0,4. Insieme fanno 2,2.": "You pay 1.8 on the 90 and 0.4 on the 10 that were refinanced. Together they make 2.2.",
+  "Per ragionare sul rischio dei tassi servono anche scadenze e condizioni del debito. Lo stock pubblicato qui non basta a ricavare questo calendario: l’esempio spiega un meccanismo, non misura il rischio attuale.":
+    "Assessing interest-rate risk also requires the debt's maturities and terms. The stock published here is not enough to derive this schedule: the example explains a mechanism; it does not measure current risk.",
+  "Chiedi quanto debito c’è, rispetto a quale economia e a quali condizioni deve essere finanziato.":
+    "Ask how much debt there is, relative to which economy, and under what terms it has to be financed.",
+  "Perché «debito record» e «debito/PIL in calo» possono essere entrambi veri?": "Why can “record debt” and “falling debt-to-GDP” both be true?",
+  "Capire quali variabili cambiano l’equilibrio tra contributi e pensioni, senza scambiare un esempio per una previsione personale.":
+    "Understand which variables change the balance between contributions and pensions, without mistaking an example for a personal forecast.",
+  "«Quando toccherà a me, ci saranno ancora i soldi?» I dati di oggi descrivono spesa e beneficiari. Per parlare di domani bisogna rendere esplicite le ipotesi.":
+    "“When it is my turn, will there still be money?” Today's data describe expenditure and beneficiaries. To talk about tomorrow, the assumptions must be made explicit.",
+  "In un sistema semplificato, 10 persone versano 10 ciascuna e 5 pensionati ricevono 20 ciascuno. Poi chi versa scende a 8; tutto il resto rimane uguale.":
+    "In a simplified system, 10 people each contribute 10 and 5 pensioners each receive 20. Then the number of contributors falls to 8; everything else stays the same.",
+  "Modello didattico inventato: i contributi dell’anno finanziano le prestazioni dell’anno, senza altre entrate. Non riproduce l’intero sistema italiano.":
+    "Invented teaching model: the year's contributions finance the year's benefits, with no other revenue. It does not reproduce the entire Italian system.",
+  "Che cosa cambia nel conto annuale?": "What changes in the annual calculation?",
+  "Entrano 80, escono 100: occorre coprire una differenza di 20.": "80 comes in and 100 goes out: a difference of 20 must be covered.",
+  "Hai tenuto ferme le ipotesi: diminuiscono i contributi totali, mentre le prestazioni restano 100.":
+    "You kept the assumptions fixed: total contributions decrease, while benefits remain at 100.",
+  "È dimostrato che nessuno riceverà più una pensione.": "It has been proven that no one will receive a pension anymore.",
+  "Hai trasformato uno squilibrio del modello in una previsione assoluta. Il conto non decide quali risposte verranno adottate.":
+    "You have turned an imbalance in the model into an absolute forecast. The calculation does not determine which responses will be adopted.",
+  "Non cambia nulla: ogni pensionato ha già versato in passato.": "Nothing changes: every pensioner has already contributed in the past.",
+  "In questo modello contano le entrate dell’anno. I versamenti passati non aggiungono automaticamente denaro al conto attuale.":
+    "In this model, the year's revenue is what counts. Past contributions do not automatically add money to the current account.",
+  "Meno persone che versano possono creare pressione sul conto, a parità di contributo e prestazioni. Cambiare occupazione, contributi, prestazioni o altre entrate cambia il risultato: il modello non sceglie la soluzione politica.":
+    "Fewer contributors can put pressure on the account when contributions and benefits per person remain unchanged. Changing employment, contributions, benefits, or other revenue changes the result: the model does not choose the policy solution.",
+  "Ora confronta due anni: prima 10 persone versavano 10 ciascuna e 5 pensionati ricevevano 20; dopo, le stesse 10 persone versano 12 ciascuna e i pensionati diventano 6, sempre con 20 ciascuno.":
+    "Now compare two years: first, 10 people each contributed 10 and 5 pensioners received 20; afterward, the same 10 people each contribute 12 and the number of pensioners rises to 6, still receiving 20 each.",
+  "Stesso modello didattico, senza altre entrate o uscite. Gli importi sono inventati e non rappresentano aliquote contributive.":
+    "The same teaching model, with no other revenue or expenditure. The amounts are invented and do not represent contribution rates.",
+  "L’aumento dei pensionati produce necessariamente un disavanzo?": "Does an increase in the number of pensioners necessarily produce a deficit?",
+  "Sì: se aumentano i pensionati, il conto peggiora sempre.": "Yes: if the number of pensioners increases, the balance always worsens.",
+  "Hai considerato solo chi riceve. Qui crescono anche i contributi versati da ogni persona.":
+    "You considered only the recipients. Here, the contributions paid by each person also increase.",
+  "No: in questo caso entrate e uscite passano entrambe da 100 a 120.": "No: in this case, both revenue and expenditure rise from 100 to 120.",
+  "Hai confrontato i due lati del conto: 10 × 12 e 6 × 20 danno entrambi 120.":
+    "You compared the two sides of the calculation: 10 × 12 and 6 × 20 both equal 120.",
+  "No: questo dimostra che le pensioni italiane sono garantite per sempre.": "No: this proves that Italian pensions are guaranteed forever.",
+  "Il pareggio di un caso inventato non verifica le ipotesi sul futuro italiano né l’importo della tua pensione.":
+    "A fictional case balancing does not test assumptions about Italy's future or the amount of your pension.",
+  "Il numero di pensionati da solo non determina il risultato. Per una previsione servono ipotesi su lavoro, contributi, demografia, regole e altre entrate. Inoltre, i dati sulle entrate dell’intera protezione sociale mostrati nella pillola non sono un bilancio delle sole pensioni.":
+    "The number of pensioners alone does not determine the result. A forecast requires assumptions about employment, contributions, demographics, rules, and other revenue. In addition, the data on revenue for the whole social protection system shown in the lesson are not a budget for pensions alone.",
+  "Una previsione pensionistica deve mostrare le ipotesi su entrate e prestazioni, non soltanto il numero di anziani.":
+    "A pension forecast must show the assumptions about revenue and benefits, not just the number of older people.",
+  "Quale informazione cercheresti accanto a «ci saranno meno lavoratori per pensionato»?":
+    "What information would you look for alongside “there will be fewer workers per pensioner”?",
+  "Interpretare un saldo territoriale senza trasformarlo in un giudizio automatico sugli abitanti o sul governo regionale.":
+    "Interpret a territorial balance without turning it into an automatic judgement about residents or the regional government.",
+  "«La mia regione mantiene le altre?» Prima di attribuire meriti e colpe bisogna capire quali entrate e spese sono state localizzate.":
+    "“Does my region support the others?” Before assigning credit or blame, you need to understand which revenue and expenditure have been allocated to the area.",
+  "In un territorio sono attribuite entrate pubbliche per 120 e spese pubbliche per 100. Il saldo è definito come entrate meno spese.":
+    "In an area, public revenue of 120 and public expenditure of 100 are attributed to it. The balance is defined as revenue minus expenditure.",
+  "Che cosa dimostra il saldo +20?": "What does the +20 balance show?",
+  "Che ogni abitante versa 20 più di quanto riceve.": "That each resident pays 20 more than they receive.",
+  "Stai distribuendo un totale allo stesso modo su tutti. Non conosci i versamenti e i servizi ricevuti da ogni persona.":
+    "You are distributing a total equally among everyone. You do not know each person's contributions or the services they receive.",
+  "Che il governo regionale ha risparmiato 20.": "That the regional government saved 20.",
+  "Il perimetro include amministrazioni diverse. Non coincide con il bilancio del governo regionale.":
+    "The scope includes different administrations. It does not coincide with the regional government's budget.",
+  "Che, nel perimetro osservato, le entrate attribuite superano le spese di 20.":
+    "That, within the scope observed, attributed revenue exceeds expenditure by 20.",
+  "Questa è la conclusione che segue dalla definizione del saldo, senza aggiungere giudizi che il conto non misura.":
+    "That is the conclusion that follows from the definition of the balance, without adding judgements that the calculation does not measure.",
+  "Il saldo descrive flussi attribuiti a un territorio. Non indica da solo chi beneficia dei servizi, perché nasce la differenza o se una spesa è efficiente.":
+    "The balance describes flows attributed to an area. By itself, it does not show who benefits from the services, why the difference arises, or whether expenditure is efficient.",
+  "Due territori hanno entrambi un saldo di +100 milioni. A ha un milione di abitanti; B ne ha due milioni.":
+    "Two territories both have a balance of +100 million. A has one million inhabitants; B has two million.",
+  "Qual è il confronto medio per abitante?": "What is the average comparison per inhabitant?",
+  "A: 100 euro; B: 50 euro. Non sono conti personali.": "A: 100 euros; B: 50 euros. These are not personal accounts.",
+  "Hai diviso ogni saldo per la popolazione del suo territorio e mantenuto il significato di media.":
+    "You divided each balance by the population of its territory and preserved the meaning of an average.",
+  "Sono uguali anche per abitante, perché il saldo totale è uguale.": "They are equal per inhabitant too, because the total balance is equal.",
+  "Stai ignorando che lo stesso totale viene diviso tra popolazioni di dimensioni diverse.":
+    "You are ignoring that the same total is divided among populations of different sizes.",
+  "Ogni abitante di A ha pagato personalmente 100 euro in più.": "Every inhabitant of A personally paid 100 euros more.",
+  "Il valore medio per abitante non ricostruisce la posizione fiscale di ciascuno.":
+    "The average value per inhabitant does not reconstruct each person's tax position.",
+  "Il totale risponde a una domanda sulle dimensioni dei flussi; il valore per abitante a una domanda diversa. Nessuno dei due, da solo, misura il merito degli abitanti.":
+    "The total answers a question about the size of flows; the per-inhabitant value answers a different question. Neither one alone measures the inhabitants' merit.",
+  "Controlla il perimetro delle amministrazioni, il segno del saldo e il numero di abitanti prima del confronto.":
+    "Check the scope of the administrations, the sign of the balance, and the number of inhabitants before comparing them.",
+  "Perché la spesa in una regione non è tutta spesa decisa dalla Regione?": "Why is spending in a region not all spending decided by the regional government?",
+  "Scegliere un confronto europeo adatto alla domanda e distinguere la spesa dai risultati dei servizi.":
+    "Choose a European comparison suited to the question and distinguish spending from service outcomes.",
+  "«All’estero pagano meno e funziona tutto meglio?» Servono confronti su risorse, bisogni e risultati: una classifica della sola spesa non risponde a tutto.":
+    "“Do people abroad pay less and does everything work better?” Comparisons of resources, needs, and outcomes are needed: a ranking based on spending alone does not answer everything.",
+  "Il paese A spende il 10% del PIL in sanità e ha un PIL per abitante di 20.000 euro. B spende l’8% e ha un PIL per abitante di 40.000 euro.":
+    "Country A spends 10% of GDP on healthcare and has GDP per inhabitant of 20,000 euros. B spends 8% and has GDP per inhabitant of 40,000 euros.",
+  "Esempio inventato: stesso anno, perimetro e valuta. Gli euro non sono corretti per le differenze dei prezzi.":
+    "Fictional example: same year, scope, and currency. The euros are not adjusted for price differences.",
+  "Chi spende di più per abitante?": "Who spends more per inhabitant?",
+  "A, perché 10% è maggiore di 8%.": "A, because 10% is greater than 8%.",
+  "Le percentuali si applicano a basi diverse. Un rapporto più alto può corrispondere a meno euro per abitante.":
+    "The percentages apply to different bases. A higher ratio can correspond to fewer euros per inhabitant.",
+  "B: 3.200 euro contro 2.000 di A.": "B: 3,200 euros compared with A's 2,000.",
+  "Hai applicato ogni quota al rispettivo PIL per abitante: 0,08 × 40.000 e 0,10 × 20.000.":
+    "You applied each share to the corresponding GDP per inhabitant: 0.08 × 40,000 and 0.10 × 20,000.",
+  "Sono uguali: una percentuale corregge tutte le differenze.": "They are equal: a percentage corrects for all differences.",
+  "La quota sul PIL corregge per la dimensione dell’economia, non rende uguali gli importi per abitante.":
+    "The share of GDP adjusts for the size of the economy; it does not make the amounts per inhabitant equal.",
+  "La quota sul PIL misura il peso nell’economia. Gli euro per abitante misurano una spesa media. Per confrontare cosa si può acquistare occorre considerare anche i prezzi.":
+    "The share of GDP measures its weight in the economy. Euros per inhabitant measure average spending. To compare what can be purchased, prices must also be considered.",
+  "Un terzo paese aumenta la spesa sanitaria per abitante del 5%. Un titolo conclude: «Gli ospedali ora funzionano meglio».":
+    "A third country increases healthcare spending per inhabitant by 5%. A headline concludes: “Hospitals now work better.”",
+  "Quale verifica risponde davvero a quel titolo?": "Which check actually answers that headline?",
+  "Basta verificare che siano aumentati gli euro.": "It is enough to check that the euros increased.",
+  "Gli euro misurano risorse spese. Da soli non mostrano se sono cambiati accesso, tempi o risultati delle cure.":
+    "Euros measure resources spent. On their own, they do not show whether access, waiting times, or treatment outcomes changed.",
+  "Il titolo è certamente falso: più spesa significa sprechi.": "The headline is certainly false: more spending means waste.",
+  "Anche questa conclusione attribuisce un risultato senza misurarlo. Il solo aumento non dimostra né miglioramento né spreco.":
+    "This conclusion also attributes an outcome without measuring it. The increase alone proves neither improvement nor waste.",
+  "Confrontare anche attese, accesso ed esiti delle cure, tenendo conto di prezzi e bisogni.":
+    "Also compare waiting times, access, and treatment outcomes, taking prices and needs into account.",
+  "Stai cercando misure del funzionamento del servizio e le condizioni che rendono il confronto interpretabile.":
+    "You are looking for measures of how the service works and for the conditions that make the comparison interpretable.",
+  "Questa pagina confronta la spesa pubblica, non contiene una graduatoria della qualità dei servizi. La domanda «chi fa meglio?» richiede indicatori di risultato e contesti confrontabili.":
+    "This page compares public spending; it does not contain a ranking of service quality. The question “who does better?” requires outcome indicators and comparable contexts.",
+  "Scegli prima la domanda: peso economico, risorse per abitante o risultati. Poi scegli l’indicatore.":
+    "First choose the question: economic weight, resources per inhabitant, or outcomes. Then choose the indicator.",
+  "Un paese può spendere meno in percentuale del PIL ma più euro per abitante? Spiega come.":
+    "Can a country spend less as a percentage of GDP but more euros per inhabitant? Explain how.",
+  "Capire perché un dato sul lavoro può migliorare senza dimostrare che tutti lavorino meglio o che il merito sia di una sola politica.":
+    "Understand why a labor indicator can improve without proving that everyone is working better or that a single policy deserves the credit.",
+  "«Dicono che il lavoro va bene, ma io non me ne accorgo.» Il numero di occupati, le ore e gli stipendi rispondono a domande diverse.":
+    "“They say the job market is doing well, but I do not notice it.” The number of employed people, hours, and wages answer different questions.",
+  "Prima lavorano 100 persone per 40 ore ciascuna a settimana. Dopo lavorano 110 persone per 30 ore ciascuna.":
+    "At first, 100 people work 40 hours each per week. Later, 110 people work 30 hours each.",
+  "Quale descrizione è coerente con il caso?": "Which description is consistent with the case?",
+  "Gli occupati e le ore totali sono entrambi aumentati.": "Both employment and total hours increased.",
+  "Gli occupati aumentano, ma le ore totali passano da 4.000 a 3.300.": "Employment increases, but total hours go from 4,000 to 3,300.",
+  "Gli occupati aumentano, mentre le ore totali diminuiscono.": "Employment increases while total hours decrease.",
+  "Hai distinto le persone contate dal volume di lavoro. Sono due misure diverse.":
+    "You distinguished the people counted from the volume of work. They are two different measures.",
+  "Sicuramente tutti guadagnano di meno.": "Everyone is certainly earning less.",
+  "Non conosci le retribuzioni orarie né quelle individuali. Le ore da sole non bastano a calcolare i redditi.":
+    "You do not know hourly or individual pay. Hours alone are not enough to calculate incomes.",
+  "Un aumento degli occupati descrive quante persone lavorano secondo la definizione statistica. Per valutarne le condizioni servono anche ore, retribuzioni e caratteristiche dei contratti.":
+    "An increase in employment describes how many people work according to the statistical definition. Assessing their conditions also requires hours, pay, and contract characteristics.",
+  "Dopo l’introduzione di una politica gli occupati aumentano. Nello stesso periodo cambiano domanda estera, popolazione e condizioni economiche.":
+    "After a policy is introduced, employment increases. During the same period, foreign demand, the population, and economic conditions change.",
+  "Che cosa manca per stimare il contributo della politica?": "What is missing to estimate the policy's contribution?",
+  "Un confronto credibile con ciò che sarebbe successo senza quella politica.": "A credible comparison with what would have happened without that policy.",
+  "Stai cercando di distinguere l’effetto della politica dagli altri cambiamenti avvenuti nello stesso periodo.":
+    "You are trying to distinguish the policy's effect from the other changes that occurred during the same period.",
+  "Niente: basta che l’aumento venga dopo.": "Nothing: it is enough that the increase comes afterward.",
+  "L’ordine nel tempo è necessario per molte spiegazioni, ma non esclude le altre cause possibili.":
+    "The order in time is necessary for many explanations, but it does not rule out other possible causes.",
+  "Basta confrontare il governo con quello che preferisco.": "It is enough to compare the government with the one I prefer.",
+  "Una preferenza politica non costruisce un confronto tra condizioni simili e non isola l’effetto di una misura.":
+    "A political preference does not create a comparison under similar conditions and does not isolate the effect of a measure.",
+  "La serie mostra ciò che è accaduto. Attribuire una causa richiede un’analisi aggiuntiva e ipotesi controllabili. Lo stesso criterio vale quando un risultato peggiora.":
+    "The series shows what happened. Attributing a cause requires additional analysis and testable hypotheses. The same principle applies when an outcome worsens.",
+  "Chiedi che cosa conta l’indicatore e quale prova collega il cambiamento alla causa dichiarata.":
+    "Ask what the indicator counts and what evidence links the change to the stated cause.",
+  "Quale dato aggiungeresti al numero degli occupati per capire se il lavoro è migliorato?":
+    "What data would you add to the employment figure to understand whether work has improved?",
+  "Distinguere quanto cresce un’economia dalla sua dimensione e dal benessere delle singole persone.":
+    "Distinguish how much an economy grows from its size and from the well-being of individual people.",
+  "«L’Italia cresce, ma io sono più povero: come è possibile?» Il PIL descrive la produzione complessiva; una media nazionale non racconta ogni esperienza.":
+    "“Italy is growing, but I am poorer: how is that possible?” GDP describes total production; a national average does not tell every person's story.",
+  "Due economie partono da un indice 100. A arriva a 120 e B a 110. Non conosci il loro PIL in euro alla partenza.":
+    "Two economies start from an index of 100. A reaches 120 and B reaches 110. You do not know their GDP in euros at the starting point.",
+  "Indici didattici inventati, con lo stesso periodo di riferimento e la stessa definizione.":
+    "Fictional teaching indices, with the same reference period and the same definition.",
+  "Quale conclusione puoi trarre?": "What conclusion can you draw?",
+  "A produce sicuramente più euro di B.": "A definitely produces more euros than B.",
+  "L’indice ha azzerato la differenza di dimensione iniziale. Non conosci i livelli in euro.":
+    "The index removed the difference in initial size. You do not know the levels in euros.",
+  "Ogni persona di A è più ricca di ogni persona di B.": "Every person in A is richer than every person in B.",
+  "Stai passando da produzione aggregata e variazioni relative a patrimoni individuali, che questi indici non misurano.":
+    "You are moving from aggregate production and relative changes to individual wealth, which these indices do not measure.",
+  "A è cresciuta del 20% rispetto alla base; B del 10%.": "A grew by 20% relative to the base; B by 10%.",
+  "Con la base 100, i livelli 120 e 110 descrivono queste variazioni rispetto al riferimento.":
+    "With a base of 100, the levels 120 and 110 describe these changes relative to the reference point.",
+  "Un indice confronta percorsi rispetto a una base. Per confrontare le dimensioni servono i livelli; per le condizioni delle persone servono altri dati, inclusa la distribuzione.":
+    "An index compares paths relative to a base. Comparing sizes requires the levels; assessing people's conditions requires other data, including distribution.",
+  "Una produzione di 100 scende del 10%, fino a 90. L’anno seguente cresce del 10% rispetto a 90.":
+    "Production of 100 falls by 10%, to 90. The following year it grows by 10% relative to 90.",
+  "È tornata al punto di partenza?": "Has it returned to the starting point?",
+  "Sì, perché −10% e +10% si annullano.": "Yes, because −10% and +10% cancel each other out.",
+  "Le due percentuali si applicano a basi diverse: prima 100, poi 90.": "The two percentages apply to different bases: first 100, then 90.",
+  "No: arriva a 99.": "No: it reaches 99.",
+  "Il 10% di 90 è 9. Dopo la ripresa il livello è 99, ancora sotto 100.": "Ten percent of 90 is 9. After the recovery, the level is 99, still below 100.",
+  "No: resta a 90 perché la perdita è definitiva.": "No: it remains at 90 because the loss is permanent.",
+  "La crescita successiva aggiunge produzione: 90 più 9. Una perdita può essere recuperata, ma qui non interamente.":
+    "The subsequent growth adds production: 90 plus 9. A loss can be recovered, but here it is not recovered completely.",
+  "Ogni variazione percentuale ha una base. Sommare tassi di periodi successivi può nascondere che il livello non ha ancora recuperato la perdita.":
+    "Every percentage change has a base. Adding rates from successive periods can hide the fact that the level has not yet recovered the loss.",
+  "Accanto a una percentuale cerca sempre «rispetto a quando» e controlla il livello raggiunto.":
+    "Alongside a percentage, always ask “relative to when?” and check the level reached.",
+  "Perché una crescita del 10% non recupera esattamente una caduta del 10%?": "Why does 10% growth not exactly recover a 10% fall?",
+  "Distinguere la pressione fiscale nazionale dalla tua aliquota e da un aumento deciso per legge.":
+    "Distinguish the national tax burden from your tax rate and from an increase decided by law.",
+  "«Lo Stato si prende quasi metà di quello che guadagno?» Il rapporto nazionale tra entrate e PIL non è il conto fiscale di una persona.":
+    "“Does the state take almost half of what I earn?” The national ratio of revenue to GDP is not one person's tax bill.",
+  "Le entrate da tasse e contributi restano 40. Il PIL scende da 100 a 95. Non hai altre informazioni sulle leggi fiscali.":
+    "Revenue from taxes and contributions remains 40. GDP falls from 100 to 95. You have no other information about tax laws.",
+  "Che cosa puoi dire della pressione fiscale?": "What can you say about the tax burden?",
+  "Sale dal 40% a circa il 42,1%, anche con entrate ferme.": "It rises from 40% to about 42.1%, even with revenue unchanged.",
+  "Hai visto cambiare il denominatore: 40 diviso 95 è circa 42,1%.": "You saw the denominator change: 40 divided by 95 is about 42.1%.",
+  "Resta al 40%, perché non cambiano gli incassi.": "It remains at 40% because revenue does not change.",
+  "Il rapporto dipende anche dal PIL, che nell’esempio diminuisce.": "The ratio also depends on GDP, which decreases in the example.",
+  "Dimostra che tutte le aliquote sono aumentate.": "It proves that all tax rates increased.",
+  "Il rapporto sale anche senza un aumento delle entrate. Per conoscere le aliquote devi guardare le norme pertinenti.":
+    "The ratio rises even without an increase in revenue. To know the tax rates, you must look at the relevant laws.",
+  "Un rapporto aggregato può muoversi perché cambia il numeratore, il denominatore o entrambi. Da solo non identifica l’effetto di una legge né la tassa pagata da ciascuno.":
+    "An aggregate ratio can change because the numerator, the denominator, or both change. On its own, it identifies neither the effect of a law nor the tax paid by each person.",
+  "Un rapporto passa dal 40% al 42%. Un titolo parla di «aumento del 2%».": "A ratio goes from 40% to 42%. A headline calls it a “2% increase.”",
+  "Come riscriveresti il cambiamento senza ambiguità?": "How would you rewrite the change without ambiguity?",
+  "Due punti percentuali, equivalenti al 2% del valore iniziale.": "Two percentage points, equivalent to 2% of the initial value.",
+  "Due punti è la differenza corretta, ma 2 diviso 40 vale 5%, non 2%.": "Two points is the correct difference, but 2 divided by 40 is 5%, not 2%.",
+  "Ogni contribuente paga il 5% in più.": "Every taxpayer pays 5% more.",
+  "Il 5% descrive la variazione relativa del rapporto nazionale, non quella di ogni imposta personale.":
+    "The 5% describes the relative change in the national ratio, not the change in each person's tax.",
+  "Due punti percentuali, cioè il 5% in più rispetto al rapporto iniziale.": "Two percentage points, that is, 5% more than the initial ratio.",
+  "Hai distinto la sottrazione 42 meno 40 dal confronto relativo 2 diviso 40.":
+    "You distinguished the subtraction 42 minus 40 from the relative comparison 2 divided by 40.",
+  "I punti percentuali misurano la distanza tra due percentuali. La variazione relativa divide quella distanza per il valore iniziale. Nessuna delle due misure ricostruisce automaticamente il tuo carico fiscale.":
+    "Percentage points measure the distance between two percentages. Relative change divides that distance by the initial value. Neither measure automatically reconstructs your tax burden.",
+  "Controlla denominatore, punti percentuali e perimetro prima di trasformare un dato nazionale in un conto personale.":
+    "Check the denominator, percentage points, and scope before turning a national figure into a personal bill.",
+  "Come può salire la pressione fiscale se tasse e contributi incassati restano uguali?":
+    "How can the tax burden rise if collected taxes and contributions remain unchanged?",
+  "Usare la ricevuta delle tasse per capire le proporzioni del bilancio, senza scambiarla per la destinazione reale della tua IRPEF.":
+    "Use the tax receipt to understand the proportions of the budget, without mistaking it for the actual destination of your IRPEF.",
+  "«Con le mie tasse che cosa sto pagando?» Una ripartizione aiuta a capire le dimensioni della spesa, ma non segue il percorso del singolo euro.":
+    "“What am I paying for with my taxes?” A breakdown helps show the size of spending, but it does not track the path of each individual euro.",
+  "Una ricevuta illustrativa ripartisce 100 euro secondo un bilancio: 70 alle spese correnti senza interessi, 10 agli interessi e 20 al conto capitale.":
+    "An illustrative receipt allocates 100 euros according to a budget: 70 to current spending excluding interest, 10 to interest, and 20 to capital spending.",
+  "Che cosa significano i 10 euro degli interessi?": "What do the €10 of interest mean?",
+  "Che il mio pagamento ha finanziato esattamente 10 euro di interessi.": "That my payment funded exactly €10 of interest.",
+  "La ricevuta applica una proporzione. Non traccia il tuo pagamento nei flussi reali dello Stato.":
+    "The receipt applies a proportion. It does not trace your payment through the State’s actual cash flows.",
+  "Che gli interessi sono il 10% del bilancio usato nell’esempio.": "That interest is 10% of the budget used in the example.",
+  "Questa è la relazione che la ricevuta rende leggibile: 10 su 100, nel perimetro scelto.":
+    "This is the relationship the receipt makes readable: 10 out of 100, within the chosen scope.",
+  "Che la mia aliquota IRPEF è il 10%.": "That my IRPEF tax rate is 10%.",
+  "La quota di una spesa nel bilancio non è l’aliquota applicata al tuo reddito.": "A spending share in the budget is not the tax rate applied to your income.",
+  "La ricevuta è una lente sulle proporzioni. Una stima dell’imposta personale richiede altre informazioni; il tracciamento del singolo pagamento non deriva da queste quote.":
+    "The receipt is a lens on proportions. Estimating personal tax requires other information; tracing an individual payment does not follow from these shares.",
+  "Con le stesse quote, cambi l’importo illustrativo da 100 a 1.000 euro.": "Keeping the same shares, change the illustrative amount from €100 to €1,000.",
+  "Che cosa cambia nella quota degli interessi?": "What changes in the interest share?",
+  "Diventa 100 euro, ma resta il 10% dell’importo.": "It becomes €100, but remains 10% of the amount.",
+  "L’importo è moltiplicato per dieci, quindi anche gli euro attribuiti a ogni voce. La proporzione resta uguale.":
+    "The amount is multiplied by ten, so the euros assigned to each item are too. The proportion stays the same.",
+  "Diventa il 100%: dieci volte il 10%.": "It becomes 100%: ten times 10%.",
+  "Hai moltiplicato anche la quota, ma qui cambia solo l’importo di partenza. Gli interessi sono 100 su 1.000.":
+    "You also multiplied the share, but here only the starting amount changes. Interest is 100 out of 1,000.",
+  "Prova che lo Stato ha pagato 90 euro di interessi in più.": "It proves that the State paid €90 more in interest.",
+  "Hai cambiato un input dell’esempio, non i pagamenti effettivi dello Stato.": "You changed an input in the example, not the State’s actual payments.",
+  "Un simulatore può cambiare la rappresentazione senza cambiare il fenomeno osservato. Qui le proporzioni derivano dalle spese autorizzate del bilancio dello Stato, non dai pagamenti effettivi.":
+    "A simulator can change the representation without changing the phenomenon being observed. Here the proportions come from the State budget’s authorised spending, not from actual payments.",
+  "Distingui sempre l’importo che inserisci, la quota applicata e il dato pubblico da cui quella quota deriva.":
+    "Always distinguish the amount you enter, the applied share, and the public data from which that share is derived.",
+  "Che cosa risponderesti a chi legge la ricevuta come prova della destinazione della propria IRPEF?":
+    "What would you say to someone who reads the receipt as proof of where their IRPEF goes?",
+  "Confrontare il tuo reddito con una distribuzione senza inventare una posizione precisa che le classi non consentono di conoscere.":
+    "Compare your income with a distribution without inventing a precise position that the bands do not let you know.",
+  "«Guadagnano davvero tutti più di me?» Prima del confronto devi sapere quali redditi e quali persone compaiono nella tabella.":
+    "“Do they really all earn more than I do?” Before comparing, you need to know which incomes and which people appear in the table.",
+  "Una tabella raggruppa 100 persone con redditi oltre 20.000 e fino a 25.000 euro. Il tuo reddito confrontabile è 23.000 euro. Non conosci i valori individuali.":
+    "A table groups 100 people with incomes above €20,000 and up to €25,000. Your comparable income is €23,000. You do not know the individual values.",
+  "Quante delle 100 persone guadagnano meno di te?": "How many of the 100 people earn less than you?",
+  "Esattamente 60, perché sono a tre quinti della fascia.": "Exactly 60, because you are three fifths of the way through the band.",
+  "Questo suppone che le persone siano distribuite uniformemente nella fascia. La tabella non lo dice.":
+    "This assumes that people are distributed evenly within the band. The table does not say that.",
+  "Esattamente 50, perché sono circa a metà.": "Exactly 50, because you are roughly halfway through.",
+  "La posizione dentro l’intervallo degli importi non determina quanti contribuenti stanno prima o dopo.":
+    "Your position within the income range does not determine how many taxpayers are below or above you.",
+  "Da questa sola classe non posso saperlo.": "I cannot know that from this band alone.",
+  "La classe dà confini e conteggio complessivo, ma non la distribuzione al suo interno.":
+    "The band gives the boundaries and the total count, but not the distribution within it.",
+  "Le classi inferiori e superiori danno informazioni utili. All’interno della tua classe serve mantenere l’incertezza, senza trasformare un’ipotesi di distribuzione in un dato osservato.":
+    "The lower and higher bands provide useful information. Within your band, the uncertainty must be preserved, without turning a distribution assumption into an observed fact.",
+  "In una tabella per età una cella non è pubblicata. Un grafico la sostituisce con zero e conclude che nessuno di quell’età è nella fascia di reddito.":
+    "In an age table, one cell is not published. A chart replaces it with zero and concludes that no one of that age is in the income band.",
+  "Quale correzione rende il confronto affidabile?": "Which correction makes the comparison reliable?",
+  "Usare la media delle età vicine senza segnalarlo.": "Use the average of nearby ages without saying so.",
+  "Otterresti un numero plausibile ma inventato. Le età vicine non determinano il valore mancante.":
+    "You would get a plausible but invented number. Nearby ages do not determine the missing value.",
+  "Mostrare il dato come non pubblicato e mantenere l’incertezza nei confronti.": "Show the data as not published and preserve the uncertainty in comparisons.",
+  "Stai preservando ciò che la fonte permette di sapere, senza confondere assenza di dato e assenza di persone.":
+    "You are preserving what the source allows us to know, without confusing missing data with an absence of people.",
+  "Lasciare zero: se il numero fosse importante sarebbe pubblicato.": "Leave it at zero: if the number mattered, it would be published.",
+  "La mancata pubblicazione non dimostra un valore nullo. Non puoi dedurre il conteggio da questa supposizione.":
+    "Failure to publish it does not prove a zero value. You cannot infer the count from that assumption.",
+  "Un confronto onesto può avere un intervallo o un dato non disponibile. Prima di usarlo, controlla anche che reddito dichiarato, stipendio netto e popolazione osservata non vengano confusi.":
+    "An honest comparison may have a range or unavailable data. Before using it, also check that declared income, take-home pay, and the population observed are not being confused.",
+  "Confronta la stessa definizione di reddito e conserva i limiti delle classi e dei dati non pubblicati.":
+    "Compare the same definition of income, and preserve the limits of the bands and the unpublished data.",
+  "Perché essere a metà di una fascia di reddito non significa superare metà delle persone in quella fascia?":
+    "Why does being halfway through an income band not mean earning more than half the people in that band?",
+  "Capire come la ricchezza media possa salire senza che la famiglia al centro della distribuzione diventi più ricca.":
+    "Understand how average wealth can rise without the household at the centre of the distribution becoming richer.",
+  "«Se gli italiani sono così ricchi, perché io non me ne accorgo?» Un totale elevato può essere distribuito in modi molto diversi.":
+    "“If Italians are so wealthy, why do I not notice it?” A high total can be distributed in very different ways.",
+  "Cinque famiglie possiedono 10, 20, 30, 40 e 400. La più ricca passa da 400 a 900; le altre restano ferme.":
+    "Five households own 10, 20, 30, 40, and 400. The wealthiest rises from 400 to 900; the others stay unchanged.",
+  "Patrimoni netti inventati, espressi nella stessa unità e senza debiti aggiuntivi.":
+    "Fictional net wealth figures, expressed in the same unit and with no additional debts.",
+  "Che cosa succede alla media (totale diviso famiglie) e alla mediana (valore della famiglia a metà)?":
+    "What happens to the mean (total divided by households) and median (the value of the household in the middle)?",
+  "La media sale da 100 a 200; la mediana resta 30.": "The mean rises from 100 to 200; the median remains 30.",
+  "Il totale passa da 500 a 1.000, diviso per cinque famiglie. La terza famiglia nell’ordine continua ad avere 30.":
+    "The total rises from 500 to 1,000, divided among five households. The third household in order still has 30.",
+  "Tutte le famiglie sono diventate due volte più ricche.": "All households have become twice as wealthy.",
+  "È raddoppiata la media, ma quattro patrimoni su cinque sono rimasti uguali.": "The mean doubled, but four out of five net wealth figures stayed the same.",
+  "Anche la mediana sale a 200.": "The median also rises to 200.",
+  "La mediana è il valore della famiglia al centro dell’ordinamento, non il totale diviso per il numero di famiglie.":
+    "The median is the value of the household in the middle of the ranking, not the total divided by the number of households.",
+  "La media divide il patrimonio totale per le famiglie. La mediana guarda il valore a metà. La crescita concentrata in alto può spostare molto la prima e lasciare ferma la seconda.":
+    "The mean divides total wealth among the households. The median looks at the middle value. Growth concentrated at the top can move the former substantially while leaving the latter unchanged.",
+  "Tre famiglie: Anna ha una casa da 300.000 euro e un mutuo residuo di 250.000; Bruno ha 100.000 euro senza debiti; Carla ha 600.000 euro senza debiti. Non ci sono altri beni o debiti.":
+    "Three households: Anna has a €300,000 home and €250,000 remaining on her mortgage; Bruno has €100,000 with no debts; Carla has €600,000 with no debts. There are no other assets or debts.",
+  "Qual è il patrimonio netto della famiglia al centro dell’ordinamento?": "What is the net wealth of the household in the middle of the ranking?",
+  "300.000 euro: il valore intermedio dei beni.": "€300,000: the middle value of the assets.",
+  "Hai ordinato i beni senza sottrarre il mutuo. Il patrimonio netto di Anna è 50.000 euro.":
+    "You ranked the assets without subtracting the mortgage. Anna’s net wealth is €50,000.",
+  "250.000 euro: il totale netto diviso per tre.": "€250,000: total net wealth divided by three.",
+  "Questo calcolo dà la media. La famiglia al centro si trova ordinando i tre patrimoni netti.":
+    "That calculation gives the mean. The household in the middle is found by ranking the three net wealth figures.",
+  "100.000 euro: il patrimonio di Bruno.": "€100,000: Bruno’s wealth.",
+  "I patrimoni netti ordinati sono 50.000, 100.000 e 600.000 euro. Bruno si trova al centro.":
+    "The ranked net wealth figures are €50,000, €100,000, and €600,000. Bruno is in the middle.",
+  "Prima sottrai i debiti, poi ordina le famiglie. La mediana è 100.000 euro; la media è 250.000. Il patrimonio non è reddito mensile né denaro tutto immediatamente spendibile.":
+    "First subtract debts, then rank the households. The median is €100,000; the mean is €250,000. Wealth is neither monthly income nor money that can all be spent immediately.",
+  "Per capire «quanto siamo ricchi», cerca patrimonio netto, mediana e quote dei gruppi insieme alla media.":
+    "To understand “how wealthy we are,” look at net wealth, the median, and the groups’ shares alongside the mean.",
+  "Come può raddoppiare la ricchezza media lasciando invariata quella di quasi tutte le famiglie?":
+    "How can average wealth double while that of almost all households stays unchanged?",
+  "Verificare se un numero sostiene davvero un’affermazione, anche quando proviene da una fonte ufficiale.":
+    "Check whether a number really supports a claim, even when it comes from an official source.",
+  "«Hanno citato il ministero: allora sarà vero?» L’autorevolezza della fonte non rende corretto ogni confronto o interpretazione.":
+    "“They cited the ministry, so it must be true?” The authority of the source does not make every comparison or interpretation correct.",
+  "Un post confronta una spesa autorizzata nel 2024 con pagamenti del 2025. Entrambi i numeri provengono dal ministero.":
+    "A post compares spending authorised in 2024 with payments made in 2025. Both numbers come from the ministry.",
+  "La fonte comune rende valido il confronto diretto?": "Does the common source make the direct comparison valid?",
+  "Sì: due numeri ufficiali sono sempre confrontabili.": "Yes: two official numbers can always be compared.",
+  "L’origine è verificabile, ma i due numeri misurano fasi e anni diversi.":
+    "The origin is verifiable, but the two numbers measure different stages and years.",
+  "No: prima devo allineare definizione, periodo e perimetro.": "No: first I need to align the definition, period, and scope.",
+  "Stai verificando il legame tra il dato e l’affermazione, oltre all’identità di chi pubblica.":
+    "You are checking the link between the data and the claim, as well as who published it.",
+  "No: se differiscono, almeno uno dei numeri è falso.": "No: if they differ, at least one of the numbers is false.",
+  "Possono essere entrambi corretti e rispondere a domande diverse. Una differenza non dimostra una falsificazione.":
+    "They can both be correct and answer different questions. A difference does not prove falsification.",
+  "La fonte certifica da dove arriva il numero. Per usarlo devi leggere cosa misura, in quale unità, quando e per quali soggetti.":
+    "The source certifies where the number comes from. To use it, you must read what it measures, in what unit, when, and for which subjects.",
+  "Uno snapshot viene scaricato oggi, ma la tabella contiene osservazioni riferite al 2022. Un articolo presenta il valore come «dato di oggi».":
+    "A snapshot is downloaded today, but the table contains observations referring to 2022. An article presents the value as “today’s figure.”",
+  "Quale data descrive il fenomeno misurato?": "Which date describes the phenomenon being measured?",
+  "Il 2022; la data di download descrive l’acquisizione del file.": "2022; the download date describes when the file was retrieved.",
+  "Hai distinto il periodo dell’osservazione dalla data in cui è stata recuperata.":
+    "You distinguished the observation period from the date on which it was retrieved.",
+  "Oggi: scaricare il file aggiorna anche il periodo misurato.": "Today: downloading the file also updates the period being measured.",
+  "Un nuovo download non trasforma un’osservazione passata in una misura del presente.":
+    "A new download does not turn a past observation into a measure of the present.",
+  "Non serve una data se la fonte è ufficiale.": "A date is unnecessary if the source is official.",
+  "Senza periodo non sai a quale situazione il valore si riferisce né con quali altri numeri confrontarlo.":
+    "Without a period, you do not know which situation the value refers to or which other numbers to compare it with.",
+  "Periodo del dato, data di pubblicazione e acquisizione sono informazioni diverse. Anche una pubblicazione recente può riguardare anni precedenti o rivedere una stima passata.":
+    "The data period, publication date, and retrieval date are different pieces of information. Even a recent publication may concern earlier years or revise a past estimate.",
+  "Prima di condividere un numero, controlla fonte, definizione, unità, periodo e perimetro.":
+    "Before sharing a number, check its source, definition, unit, period, and scope.",
+  "Quale domanda faresti a chi giustifica un confronto dicendo soltanto «sono dati ufficiali»?":
+    "What question would you ask someone who justifies a comparison by saying “they are official figures”?",
+  "Un caso da ragionare · facoltativo": "A case to think through · optional",
+  "Tu che cosa ne dedurresti?": "What would you infer from it?",
+  "E in questa situazione diversa?": "And in this different situation?",
+  "Confronta il ragionamento": "Compare the reasoning",
+  "Leggi la spiegazione": "Read the explanation",
+  "Il ragionamento": "The reasoning",
+  "Il passaggio che conta": "The key step",
+  "C’è una distinzione da fare": "There is a distinction to make",
+  "Ogni griglia rappresenta il 100% della ricchezza. La parte illuminata è la quota posseduta dal gruppo; un cubetto intero vale un punto percentuale.":
+    "Each grid represents 100% of the wealth. The highlighted part is the share owned by the group; one full square is worth one percentage point.",
+  "Una domanda, un ragionamento": "One question, one line of reasoning",
+  "Il punto di questa pillola": "The point of this short lesson",
+  "Da usare fuori da questa pagina": "Use this beyond this page",
+  "La prossima volta che incontri quel titolo": "The next time you come across that headline",
+  "Una domanda da riprendere più tardi": "A question to return to later",
+  "Prova a spiegarlo con parole tue prima di rileggere. Puoi tornare qui per confrontare il ragionamento.":
+    "Try to explain it in your own words before rereading. You can come back here to compare the reasoning.",
+  "Leggi in qualsiasi ordine. I casi sono facoltativi.": "Read in any order. The cases are optional.",
+  "Ordiniamo le famiglie dalla meno ricca alla più ricca. Per ciascun gruppo, i cubetti illuminati mostrano la quota di ricchezza posseduta, non quante famiglie ne fanno parte.":
+    "We rank households from least to most wealthy. For each group, the lit squares show the share of wealth it owns, not how many households belong to it.",
+  "Elaborazione del portale: la quota del gruppo centrale è calcolata per differenza. Ogni griglia vale il 100% del patrimonio netto; i cubetti parziali conservano i decimali della quota.":
+    "Portal calculation: the middle group's share is calculated by subtraction. Each grid represents 100% of net wealth; partially filled squares preserve fractional percentage points."
 };

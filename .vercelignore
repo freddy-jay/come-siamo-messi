@@ -136,6 +136,8 @@
 !/public/en/conti.html
 !/public/learning.css
 !/public/learning/comparison-courses.js
+!/public/learning/guides.js
+!/public/learning/practice.js
 !/public/learning/home.js
 !/public/learning/household-courses.js
 !/public/learning/indicator-courses.js

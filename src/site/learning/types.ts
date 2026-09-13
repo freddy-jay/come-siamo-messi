@@ -26,7 +26,6 @@ export interface CourseCopy {
 export interface LearningRow {
   readonly label: string;
   readonly value: number | null;
-  readonly population?: number;
   readonly range?: readonly [number, number];
   readonly quality?: string;
 }
@@ -45,7 +44,7 @@ export interface LearningStep {
   readonly question: string;
   readonly explanation: readonly string[];
   readonly prompt: string;
-  readonly visual: "bars" | "families" | "equation";
+  readonly visual: "bars" | "wealth" | "equation";
   readonly unit: LearningUnit;
   readonly frames: readonly LessonFrame[];
   readonly takeaway: string;
@@ -75,6 +74,5 @@ export interface LessonLocation {
 export interface LearningState {
   view: ReadingView;
   step: number;
-  readonly frames: Map<string, number>;
   dataStarted: boolean;
 }

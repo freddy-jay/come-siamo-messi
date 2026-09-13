@@ -12,7 +12,7 @@ The product's core discipline: **strictly separate what BDAP actually says from 
 
 ## Lessons and complete data
 
-The homepage leads with interactive wealth distribution and charts about debt, growth and taxes, followed by the course catalogue. Every published topic opens a guided lesson by default; `?vista=dati` opens the complete existing tools. `/conti` holds the previous homepage account tools. `src/site/learning/` owns pure snapshot-backed courses, homepage insights and the shared reader; `app.ts` delays data initialization until its container is visible. Read `docs/learning.md` for routing, compatibility and verification contracts.
+The homepage leads with interactive wealth distribution and charts about debt, growth and taxes, followed by the course catalogue. Every published topic opens a complete scrolling reading by default; `?vista=dati` opens the complete existing tools. `/conti` holds the previous homepage account tools. `src/site/learning/` owns pure snapshot-backed courses, homepage insights and the shared reader. `guides.ts` defines a practical objective and two optional fictional reasoning cases per topic; `practice.ts` renders choices and specific feedback without scores or gates. `reader.ts` renders once and updates only the affected observation or feedback; `app.ts` delays data initialization until its container is visible. Read `docs/learning.md` for routing, compatibility and verification contracts.
 
 ## Commands
 
