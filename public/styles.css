@@ -826,8 +826,8 @@ html.nav-locked { overflow: hidden; }
 .question-slide-open:focus-visible, .question-slide-share:focus-visible, .question-theme:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
 /* Gli indicatori portano dove dicono: sono pulsanti, con l'area toccabile a 44px attorno al
    segno da 6px, così il bersaglio è quello del dito e il disegno resta quello di prima. */
-.question-dots { display: flex; justify-content: center; gap: 6px; margin-top: 4px; }
-.question-dot { width: 20px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.question-dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 0; margin-top: 4px; }
+.question-dot { flex: 0 0 44px; width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 .question-dot::before { content: ""; width: 6px; height: 6px; border-radius: var(--radius-pill); background: var(--line-strong); transition: width .2s; }
 .question-dot.active::before { width: 20px; background: var(--ink); }
 .question-dot:focus-visible { outline: 3px solid var(--primary); outline-offset: -4px; border-radius: var(--radius-pill); }
@@ -876,7 +876,7 @@ html.nav-locked { overflow: hidden; }
 .accounts-section { padding-top: 20px; background: var(--surface-soft); }
 .history-copy label { width: fit-content; min-width: 220px; padding: 8px 12px 8px; display: flex; flex-direction: column; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--card); }
 .history-copy label span { color: var(--muted); font-size: 12px; font-weight: 700; }
-.history-copy select { border: 0; outline: 0; color: var(--ink); background: transparent; font-weight: 700; cursor: pointer; }
+.history-copy select { min-height: 44px; border: 0; outline: 0; color: var(--ink); background: transparent; font-weight: 700; cursor: pointer; }
 .sankey-shell { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
 .sankey-toolbar { min-height: 64px; padding: 8px 24px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px; font-weight: 700; }
 .sankey-toolbar > div { display: flex; align-items: center; gap: 8px; color: var(--ink); }
@@ -981,7 +981,7 @@ html.nav-locked { overflow: hidden; }
 .analysis-controls { display: flex; flex-wrap: wrap; gap: 12px; }
 .analysis-controls label { min-width: 155px; padding: 8px 12px 8px; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
 .analysis-controls span { color: var(--muted); font-size: 12px; font-weight: 700; }
-.analysis-controls select { border: 0; outline: 0; color: var(--ink); background: transparent; font-size: 14px; font-weight: 700; cursor: pointer; }
+.analysis-controls select { min-height: 44px; border: 0; outline: 0; color: var(--ink); background: transparent; font-size: 14px; font-weight: 700; cursor: pointer; }
 .driver-summary { padding: 24px 32px; display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--line); background: var(--surface-soft); }
 .driver-summary div { padding: 0 20px; display: flex; flex-direction: column; border-right: 1px solid var(--line-soft); }
 .driver-summary div:first-child { padding-left: 0; }
@@ -1100,11 +1100,12 @@ html.nav-locked { overflow: hidden; }
 .year-picker-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .year-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .year-grid button { padding-inline: 4px; }
-.analysis-card-dark .timeline-controls { color: var(--on-dark); }
-.analysis-card-dark .recent-years button { color: var(--on-dark-soft); }
-.analysis-card-dark .recent-years [data-year][aria-pressed="true"] { color: var(--on-dark); border-bottom-color: var(--on-dark-accent); }
-.analysis-card-dark .recent-years [data-all-years], .analysis-card-dark .timeline-controls [data-compare-start] { color: var(--on-dark-accent); }
-.analysis-card-dark .recent-years button:hover, .analysis-card-dark .timeline-controls [data-compare-start]:hover { color: var(--on-dark); background: var(--on-dark-fill); }
+:is(.analysis-card-dark, .history-panel) .timeline-controls { color: var(--on-dark); }
+:is(.analysis-card-dark, .history-panel) .recent-years button { color: var(--on-dark-soft); }
+:is(.analysis-card-dark, .history-panel) .recent-years [data-year][aria-pressed="true"] { color: var(--on-dark); border-bottom-color: var(--on-dark-accent); }
+:is(.analysis-card-dark, .history-panel) .recent-years [data-all-years], :is(.analysis-card-dark, .history-panel) .timeline-controls [data-compare-start] { color: var(--on-dark-accent); }
+:is(.analysis-card-dark, .history-panel) .recent-years button:hover, :is(.analysis-card-dark, .history-panel) .timeline-controls [data-compare-start]:hover { color: var(--on-dark); background: var(--on-dark-fill); }
+:is(.analysis-card-dark, .history-panel) :is(.recent-years button, [data-compare-start]):focus-visible { outline-color: var(--on-dark-accent); }
 @media (max-width: 767px) {
   .year-picker { inset: auto 0 0 !important; width: 100%; max-width: none; max-height: 75dvh; padding: 16px 16px max(16px, env(safe-area-inset-bottom)); border-radius: var(--radius) var(--radius) 0 0; }
 }
@@ -1358,7 +1359,7 @@ i.mix-financial { background: var(--stack-3); }
 .tax-inputs label:focus-within { outline: 3px solid var(--primary); outline-offset: 3px; }
 .tax-inputs label span { color: var(--muted); font-size: 12px; font-weight: 700; }
 .tax-input-field { display: flex; align-items: baseline; gap: 8px; }
-.tax-input-field input { width: 100%; min-width: 0; border: 0; outline: 0; color: var(--ink); background: transparent; font-family: var(--font-display); font-size: 24px; font-weight: 700; letter-spacing: var(--tracking-short); }
+.tax-input-field input { width: 100%; min-width: 0; min-height: 44px; border: 0; outline: 0; color: var(--ink); background: transparent; font-family: var(--font-display); font-size: 24px; font-weight: 700; letter-spacing: var(--tracking-short); }
 .tax-input-field b { color: var(--muted); }
 .tax-field-note { margin: -8px 2px 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
 .tax-inputs-note { margin: 2px 2px 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
@@ -2128,7 +2129,7 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
 .income-method-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 32px; margin-top: 24px; }
 .income-method-grid p, .income-method details p { color: var(--muted); margin: 0; }
 .income-method details { margin: 24px 0; padding: 20px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.income-method summary { cursor: pointer; font-weight: 650; }
+.income-method summary { min-height: 44px; cursor: pointer; font-weight: 650; }
 .income-method details p { margin-top: 16px; }
 /* .income-method details p (0,2,1) batte .supporting-details > p (0,2,0): senza questa
    riga le quattro schede del metodo prendevano 16px sopra e zero sotto, al contrario. */
@@ -2828,11 +2829,11 @@ i.mix-financial { background: var(--accent); }
    tenere il dito premuto, cioè è una risposta che spesso non arriva: qui è già scritta, e
    segue il puntatore. La scrive renderEchartsTimeLine, nessuna pagina la prevede nel markup. */
 .chart-value-line { margin: 0 0 8px; color: var(--ink); font-family: var(--font-mono); font-size: 14px; font-variant-numeric: tabular-nums; }
-.analysis-card-dark .chart-value-line { color: var(--on-dark-accent); }
+:is(.analysis-card-dark, .history-panel) .chart-value-line { color: var(--on-dark-accent); }
 
 /* Condividi, in fondo al piede della scheda: 14px 700 in --primary a destra, come nel disegno.
    Occupa la riga sotto fonte e nota a ogni larghezza (il piede è a una colonna sotto i 768px). */
-.playground-share { grid-column: 1 / -1; justify-self: end; min-height: 44px; padding: 0 4px; border: 0; color: var(--primary); background: transparent; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.playground-share { grid-column: 1 / -1; justify-self: end; min-width: 44px; min-height: 44px; padding: 0 4px; border: 0; color: var(--primary); background: transparent; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 .playground-share:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
 
 /* Desktop: answer, controls and sources occupy 34%, the chart 66%. Compact the

@@ -591,3 +591,37 @@ QA intermedia nel checkout principale: `qa-home-labels/`, 12 combinazioni e 60 P
 dopo le correzioni; ispezione di campioni, non ancora audit visivo esaustivo.
 Ancora da fare: audit dei requisiti rimanenti, matrice finale e stati ulteriori,
 report HTML/PDF/manifest, verifiche remote e merge dell'utente.
+
+## Audit delle 162 viste e bersagli touch
+
+Sul commit `326cdc773c7ef9e330568ba4ae6042e19fe9932e` è stata eseguita la matrice
+completa dei 162 stati iniziali: snapshot identici al prima, IT/EN e due temi alle
+tre larghezze, Analisi solo IT. Evidenze `qa-final-audit/` nel checkout principale,
+con 324 PNG e metadati. La scansione automatica non rileva errori JavaScript,
+overflow di pagina o testi SVG oltre i bordi. Non equivale alla lettura visiva di
+tutti i contenuti e degli stati espansi.
+
+72 combinazioni avevano bersagli sotto 44 px. Sei famiglie di controlli coinvolte:
+pallini del carosello, Share inglese, select storico Home, select legacy Analisi,
+campo patrimonio e summary metodologico Redditi. Correzioni in `styles.css`:
+minimi sul controllo effettivo; pallini grafici conservati dentro un'area di 44 px,
+con ritorno a capo disponibile alle larghezze più strette. Nessuna nuova interazione.
+Le 36 combinazioni distinte per pagina/lingua/larghezza sono state riprovate in
+chiaro con `check-audit-targets.mjs`: nessun bersaglio piccolo né overflow.
+La matrice completa sarà rigenerata sul commit corretto.
+
+Il driver Catalogo ora esegue 12 combinazioni con ricerca, filtri, paginazione,
+atlante e navigazione degli hash. Estensione meccanica Luna low, ispezionata ed
+eseguita dal coordinatore: tutte passate. QA mirata `qa-touch-220/`: 54 ritagli
+delle sezioni interessate; campioni ispezionati alle tre larghezze.
+
+La revisione dei ritagli ha trovato anni e valore quasi neri sul pannello blu dello
+storico Home quando il sito usa il tema chiaro. Le regole dei controlli sulle card
+scure ora coprono anche `.history-panel`, compreso il focus. I picker mantengono
+il proprio fondo e colore; non cambiano le scelte o il comportamento.
+Ritagli dello storico rigenerati nelle 12 combinazioni. `check-home-mobile.ts`
+passa anche il resize a 320 px, oltre a 390/820/1280, in IT/EN.
+
+Cache 220. Check completo verde, 180 test; build verde, 108 asset; traduzioni {}.
+Sul precedente commit 326cdc7 i due check remoti e Vercel sono verdi; PR aperta,
+merge non effettuato. Il report finale e l'audit degli stati aggiuntivi restano aperti.
