@@ -27,12 +27,12 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=200">
-    <link rel="stylesheet" href="/styles.css?v=200">
-    <link rel="stylesheet" href="/learning.css?v=200">
-    <link rel="stylesheet" href="/home.css?v=200">
-    <script defer src="/vendor/echarts.min.js?v=200"></script>
-    <script type="module" src="/app.js?v=200"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=202">
+    <link rel="stylesheet" href="/styles.css?v=202">
+    <link rel="stylesheet" href="/learning.css?v=202">
+    <link rel="stylesheet" href="/home.css?v=202">
+    <script defer src="/vendor/echarts.min.js?v=202"></script>
+    <script type="module" src="/app.js?v=202"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -59,32 +59,25 @@
     </header>
 
     <main id="contenuto" class="learning-home" data-learning-home>
-      <section class="learning-hero home-lead" id="top">
+      <nav class="home-reading-bar" aria-label="Come vuoi leggere il paese?"><div class="home-reading-inner"><a href="/#top" data-home-view="lesson">Storie</a><a href="/?vista=dati#pillole" data-home-view="data">Tutti i dati</a></div></nav>
+      <div class="home-feed">
+      <section class="home-chapter" id="top" data-home-chapter="wealth"><p class="home-chapter-number">01 / 04 · Ricchezza</p>
+        <div class="home-chapter-body">
         <div class="home-lead-copy">
           <p class="learning-eyebrow">Il paese, visto dai numeri</p>
           <h1>La ricchezza è di tutti?</h1>
           <div data-home-headline aria-live="polite"><p class="home-stat-answer">Caricamento dei dati ufficiali…</p></div>
           <p class="learning-home-period" data-home-period>Banca d’Italia · Conti distributivi sulla ricchezza</p>
-          <div class="home-links"><a class="home-primary" href="/ricchezza">Capire il dato →</a><a href="/ricchezza?vista=dati">Solo i dati →</a></div>
         </div>
-        <div class="home-distribution" data-home-distribution><h2>Quante famiglie, quanta ricchezza</h2><p>Il confronto si basa sui conti distributivi della Banca d’Italia.</p></div>
-      </section>
-      <nav class="learning-paths" aria-label="Come vuoi leggere il paese?">
-        <a class="learning-path" href="/#pillole" data-home-view="lesson">
-          <strong>Voglio capire</strong><span>Una domanda, un confronto, una pillola.</span><b>Scegli una pillola →</b>
-        </a>
-        <a class="learning-path path-data" href="/?vista=dati#pillole" data-home-view="data">
-          <strong>Voglio i dati</strong><span>Grafici, tabelle e fonti. Tutto subito.</span><b>Vai ai dati →</b>
-        </a>
-      </nav>
-      <section class="home-highlights" aria-labelledby="home-highlights-title">
-        <div class="home-section-heading"><h2 id="home-highlights-title">I numeri che fanno discutere.</h2><p>Prima di avere un’opinione, guarda il confronto. Da ogni grafico puoi entrare nella spiegazione o nei dati.</p></div>
-        <div class="home-story-grid">
-          <article class="home-story" data-home-story="debt"><h3>Quanto debito è troppo?</h3><p>Caricamento dei dati ufficiali…</p><a href="/debito-pubblico">Leggi la pillola sul debito →</a></article>
-          <article class="home-story" data-home-story="growth"><h3>L’Italia tiene il passo?</h3><p>Caricamento dei dati ufficiali…</p><a href="/crescita">Leggi la pillola sulla crescita →</a></article>
-          <article class="home-story" data-home-story="taxes"><h3>Paghiamo davvero più degli altri?</h3><p>Caricamento dei dati ufficiali…</p><a href="/pressione-fiscale">Leggi la pillola sulle tasse →</a></article>
+        <div class="home-distribution" data-home-distribution><h2>100 cubetti, tutta la ricchezza</h2><p>Il confronto si basa sui conti distributivi della Banca d’Italia.</p></div>
         </div>
+        <div class="home-links"><a class="home-primary" href="/ricchezza">Capire il dato →</a><a href="/ricchezza?vista=dati">Solo i dati →</a></div>
+        <a class="home-next" href="#storia-debito"><span>La prossima domanda<strong>Quanto debito è troppo?</strong></span><span aria-hidden="true">→</span></a>
       </section>
+      <section class="home-chapter" id="storia-debito" data-home-chapter="debt"><p class="home-chapter-number">02 / 04 · Debito</p><div data-home-story="debt"><p>Caricamento dei dati ufficiali…</p></div><a class="home-next" href="#storia-crescita"><span>La prossima domanda<strong>L’Italia tiene il passo?</strong></span><span aria-hidden="true">→</span></a></section>
+      <section class="home-chapter" id="storia-crescita" data-home-chapter="growth"><p class="home-chapter-number">03 / 04 · Crescita</p><div data-home-story="growth"><p>Caricamento dei dati ufficiali…</p></div><a class="home-next" href="#storia-tasse"><span>La prossima domanda<strong>Paghiamo davvero più degli altri?</strong></span><span aria-hidden="true">→</span></a></section>
+      <section class="home-chapter" id="storia-tasse" data-home-chapter="taxes"><p class="home-chapter-number">04 / 04 · Tasse</p><div data-home-story="taxes"><p>Caricamento dei dati ufficiali…</p></div><a class="home-next" href="#pillole"><span>La prossima domanda<strong>Quale domanda ti riguarda?</strong></span><span aria-hidden="true">→</span></a></section>
+      </div>
       <section class="learning-catalog" id="pillole">
         <div class="learning-catalog-heading"><p class="learning-eyebrow">I temi del tuo paese</p><h2 data-catalog-title>Una domanda alla volta</h2><p>Puoi passare dalle lezioni ai dati in qualsiasi momento. Nessun ordine obbligatorio.</p></div>
         <div data-course-catalog><div class="next-grid"><a href="/conti"><span>I conti</span><h3>Da dove arrivano i soldi e dove finiscono?</h3></a><a href="/regioni"><span>Regioni</span><h3>Quali regioni versano più di quanto ricevono?</h3><p>Residuo fiscale regione per regione dal 2000, con i Conti Pubblici Territoriali della Presidenza del Consiglio.</p></a>

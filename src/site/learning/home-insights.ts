@@ -19,9 +19,13 @@ export interface HomeLine {
   readonly label: string;
   readonly values: readonly (number | null)[];
 }
+export interface HomeLineScale {
+  readonly minimum: number;
+  readonly maximum: number;
+}
 export type HomeChart =
   | { readonly kind: "bars"; readonly rows: readonly { readonly label: string; readonly value: number | null }[]; readonly maximum: number }
-  | { readonly kind: "lines"; readonly periods: readonly string[]; readonly series: readonly HomeLine[] };
+  | { readonly kind: "lines"; readonly periods: readonly string[]; readonly series: readonly HomeLine[]; readonly scale?: HomeLineScale };
 export interface HomeStory {
   readonly id: CourseId;
   readonly step: string;
@@ -35,6 +39,18 @@ export interface HomeStory {
   readonly chartLabel: string;
   readonly note: string;
   readonly source: LearningSource;
+}
+
+export interface HomeStoryChoice {
+  readonly id: string;
+  readonly label: string;
+  readonly story: HomeStory;
+}
+
+/** One cell is 1% of net wealth; the final cell can be partially filled. */
+export function wealthCellFills(share: number | null): readonly number[] {
+  if (share === null || !Number.isFinite(share) || share < 0 || share > 100) return [];
+  return Array.from({ length: 100 }, (_, index) => Math.round(Math.max(0, Math.min(1, share - index)) * 10_000) / 100);
 }
 
 /** Headlines use the snapshot observation, never the clock or an editorial numeric constant. */
@@ -153,7 +169,7 @@ export function createGrowthStory(data: ComeVaSnapshot, copy: CourseCopy): HomeS
       ]
     },
     chartLabel: t`PIL reale · media 2015 = 100`,
-    note: t`Effetto dei prezzi rimosso; serie corrette per stagionalità e calendario. Variazione calcolata dal portale rispetto alla media 2015. Ultimo trimestre comune a Italia e UE.`,
+    note: t`Effetto dei prezzi rimosso; serie corrette per stagionalità e calendario. Variazione calcolata dal portale rispetto alla media 2015. Stesso trimestre per Italia e UE.`,
     source: indicatorSource(data, "gdp")
   };
 }
@@ -176,21 +192,96 @@ export function createTaxesStory(data: ComeVaSnapshot, copy: CourseCopy): HomeSt
     period: must(taxes.years[end], "tax period"),
     chart: { kind: "bars", rows, maximum: Math.ceil(Math.max(0, ...rows.map(row => row.value ?? 0)) / 10) * 10 || 10 },
     chartLabel: t`Pressione fiscale · % del PIL`,
-    note: t`Ultimo anno disponibile per tutti i paesi mostrati. È un rapporto con il PIL, non la percentuale trattenuta dal tuo stipendio.`,
+    note: t`Stesso anno per tutti i paesi mostrati. È un rapporto con il PIL, non la percentuale trattenuta dal tuo stipendio.`,
     source: indicatorSource(data, "taxes")
   };
 }
 
+/** Comparing periods must not resize the axis and manufacture a visual change. */
+function storyChoices(latest: HomeStory, earlier: HomeStory | undefined, copy: CourseCopy): readonly HomeStoryChoice[] {
+  const { t } = copy;
+  const stories = earlier ? [latest, earlier] : [latest];
+  const maximum = Math.max(...stories.map(story => (story.chart.kind === "bars" ? story.chart.maximum : 0)));
+  const lines = stories.flatMap(story => (story.chart.kind === "lines" ? story.chart.series : []));
+  const periods = latest.chart.kind === "lines" ? latest.chart.periods : [];
+  const { minimum: lineMinimum, maximum: lineMaximum } = lineGeometry(lines);
+  return stories.map((story, index) => ({
+    id: story.period,
+    label: `${story.period} · ${index === 0 ? t`Ultimo dato` : t`10 anni prima`}`,
+    story: {
+      ...story,
+      chart:
+        story.chart.kind === "bars"
+          ? { ...story.chart, maximum }
+          : {
+              ...story.chart,
+              periods,
+              // Keep both axes fixed. Later observations are omitted from the historical view.
+              series: story.chart.series.map(line => ({ ...line, values: periods.map((_, position) => line.values[position] ?? null) })),
+              scale: { minimum: lineMinimum, maximum: lineMaximum }
+            }
+    }
+  }));
+}
+
+export function createDebtComparisons(data: DebtSnapshot, copy: CourseCopy): readonly HomeStoryChoice[] {
+  const latest = createDebtStory(data, copy);
+  const prior = data.stock.find(row => row.year === Number(latest.period) - 10);
+  return storyChoices(latest, prior ? createDebtStory({ ...data, stock: [prior] }, copy) : undefined, copy);
+}
+
+export function createGrowthComparisons(data: ComeVaSnapshot, copy: CourseCopy): readonly HomeStoryChoice[] {
+  const latest = createGrowthStory(data, copy);
+  const priorPeriod = `${Number(latest.period.slice(0, 4)) - 10}${latest.period.slice(4)}`;
+  const end = data.gdp.quarters.indexOf(priorPeriod);
+  const hasPrior = priorPeriod >= "2015-Q1" && end >= 0 && ["IT", "EU27_2020"].every(geo => data.gdp.series[geo]?.[end] != null);
+  const earlier = hasPrior
+    ? createGrowthStory(
+        {
+          ...data,
+          gdp: {
+            quarters: data.gdp.quarters.slice(0, end + 1),
+            series: Object.fromEntries(Object.entries(data.gdp.series).map(([geo, values]) => [geo, values.slice(0, end + 1)]))
+          }
+        },
+        copy
+      )
+    : undefined;
+  return storyChoices(latest, earlier, copy);
+}
+
+export function createTaxesComparisons(data: ComeVaSnapshot, copy: CourseCopy): readonly HomeStoryChoice[] {
+  const latest = createTaxesStory(data, copy);
+  const end = data.taxes.years.indexOf(String(Number(latest.period) - 10));
+  const hasPrior = end >= 0 && ["IT", "EU27_2020", "FR", "DE", "ES"].every(geo => data.taxes.series[geo]?.[end] != null);
+  const earlier = hasPrior
+    ? createTaxesStory(
+        {
+          ...data,
+          taxes: {
+            years: data.taxes.years.slice(0, end + 1),
+            series: Object.fromEntries(Object.entries(data.taxes.series).map(([geo, values]) => [geo, values.slice(0, end + 1)]))
+          }
+        },
+        copy
+      )
+    : undefined;
+  return storyChoices(latest, earlier, copy);
+}
+
 /** A common SVG coordinate system; nulls start a new segment instead of joining a gap. */
-export function lineGeometry(series: readonly HomeLine[]): {
+export function lineGeometry(
+  series: readonly HomeLine[],
+  scale?: HomeLineScale
+): {
   readonly minimum: number;
   readonly maximum: number;
   readonly paths: readonly string[];
   readonly referenceY: number;
 } {
   const values = series.flatMap(line => line.values.filter((value): value is number => value !== null && Number.isFinite(value)));
-  const minimum = Math.floor(Math.min(100, ...values) / 10) * 10;
-  const maximum = Math.max(minimum + 10, Math.ceil(Math.max(100, ...values) / 10) * 10);
+  const minimum = scale?.minimum ?? Math.floor(Math.min(100, ...values) / 10) * 10;
+  const maximum = scale?.maximum ?? Math.max(minimum + 10, Math.ceil(Math.max(100, ...values) / 10) * 10);
   const y = (value: number): number => 14 + ((maximum - value) / (maximum - minimum)) * 144;
   return {
     minimum,

@@ -3,8 +3,8 @@ import { localHref } from "../app/i18n.ts";
 import { isComeVaSnapshot, isDebtSnapshot, isWealthSnapshot } from "../types.ts";
 import { escapeHtml } from "../text.ts";
 import { lessonHref, readLessonLocation } from "./model.ts";
-import { createDebtStory, createGrowthStory, createTaxesStory, createWealthHeadline } from "./home-insights.ts";
-import { homeTopicLinks, mountWealthHeadline, renderHomeStory } from "./home-visuals.ts";
+import { createDebtComparisons, createGrowthComparisons, createTaxesComparisons, createWealthHeadline } from "./home-insights.ts";
+import { homeTopicLinks, mountHomeStory, mountWealthHeadline } from "./home-visuals.ts";
 import type { CourseCopy } from "./types.ts";
 import type { SnapshotLoader } from "./loader.ts";
 
@@ -17,6 +17,8 @@ export async function mountLearningHome(root: HTMLElement, copy: CourseCopy, loa
     const catalog = root.querySelector("[data-course-catalog]");
     if (!(catalog instanceof HTMLElement)) return;
     root.dataset["readingView"] = view;
+    const feed = root.querySelector(".home-feed");
+    if (feed instanceof HTMLElement) feed.hidden = view === "data";
     const heading = root.querySelector("[data-catalog-title]");
     if (heading) heading.textContent = view === "data" ? t`Tutti i temi, direttamente nei dati` : t`Una domanda alla volta`;
     root.querySelectorAll("[data-home-view]").forEach(link => {
@@ -46,7 +48,8 @@ export async function mountLearningHome(root: HTMLElement, copy: CourseCopy, loa
     event.preventDefault();
     window.history.pushState(null, "", link.href);
     renderCatalog();
-    root.querySelector("#pillole")?.scrollIntoView({ block: "start" });
+    const hash = new URL(link.href).hash;
+    if (hash) root.querySelector(hash)?.scrollIntoView({ block: "start" });
   });
   window.addEventListener("popstate", renderCatalog);
   renderCatalog();
@@ -72,7 +75,7 @@ export async function mountLearningHome(root: HTMLElement, copy: CourseCopy, loa
     load("/data/debt.json", isDebtSnapshot)
       .then(snapshot => {
         const target = root.querySelector('[data-home-story="debt"]');
-        if (target) target.innerHTML = renderHomeStory(createDebtStory(snapshot, copy), copy);
+        if (target instanceof HTMLElement) mountHomeStory(target, createDebtComparisons(snapshot, copy), copy);
       })
       .catch((error: unknown) => {
         fail('[data-home-story="debt"]', "/debito-pubblico", error);
@@ -80,7 +83,7 @@ export async function mountLearningHome(root: HTMLElement, copy: CourseCopy, loa
     indicators
       .then(snapshot => {
         const target = root.querySelector('[data-home-story="growth"]');
-        if (target) target.innerHTML = renderHomeStory(createGrowthStory(snapshot, copy), copy);
+        if (target instanceof HTMLElement) mountHomeStory(target, createGrowthComparisons(snapshot, copy), copy);
       })
       .catch((error: unknown) => {
         fail('[data-home-story="growth"]', "/crescita", error);
@@ -88,7 +91,7 @@ export async function mountLearningHome(root: HTMLElement, copy: CourseCopy, loa
     indicators
       .then(snapshot => {
         const target = root.querySelector('[data-home-story="taxes"]');
-        if (target) target.innerHTML = renderHomeStory(createTaxesStory(snapshot, copy), copy);
+        if (target instanceof HTMLElement) mountHomeStory(target, createTaxesComparisons(snapshot, copy), copy);
       })
       .catch((error: unknown) => {
         fail('[data-home-story="taxes"]', "/pressione-fiscale", error);

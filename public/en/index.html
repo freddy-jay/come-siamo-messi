@@ -27,12 +27,12 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=200">
-    <link rel="stylesheet" href="/styles.css?v=200">
-    <link rel="stylesheet" href="/learning.css?v=200">
-    <link rel="stylesheet" href="/home.css?v=200">
-    <script defer src="/vendor/echarts.min.js?v=200"></script>
-    <script type="module" src="/app.js?v=200"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=202">
+    <link rel="stylesheet" href="/styles.css?v=202">
+    <link rel="stylesheet" href="/learning.css?v=202">
+    <link rel="stylesheet" href="/home.css?v=202">
+    <script defer src="/vendor/echarts.min.js?v=202"></script>
+    <script type="module" src="/app.js?v=202"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -59,32 +59,25 @@
     </header>
 
     <main id="contenuto" class="learning-home" data-learning-home>
-      <section class="learning-hero home-lead" id="top">
+      <nav class="home-reading-bar" aria-label="How would you like to read about Italy?"><div class="home-reading-inner"><a href="/en#top" data-home-view="lesson">Stories</a><a href="/en?vista=dati#pillole" data-home-view="data">All data</a></div></nav>
+      <div class="home-feed">
+      <section class="home-chapter" id="top" data-home-chapter="wealth"><p class="home-chapter-number">01 / 04 · Wealth</p>
+        <div class="home-chapter-body">
         <div class="home-lead-copy">
           <p class="learning-eyebrow">The country, through its numbers</p>
           <h1>Is wealth really shared?</h1>
           <div data-home-headline aria-live="polite"><p class="home-stat-answer">Loading the official data…</p></div>
           <p class="learning-home-period" data-home-period>Banca d’Italia · Conti distributivi sulla ricchezza</p>
-          <div class="home-links"><a class="home-primary" href="/en/ricchezza">Understand the figure →</a><a href="/en/ricchezza?vista=dati">Data only →</a></div>
         </div>
-        <div class="home-distribution" data-home-distribution><h2>How many households, how much wealth</h2><p>The comparison uses Banca d’Italia’s distributional wealth accounts.</p></div>
-      </section>
-      <nav class="learning-paths" aria-label="How would you like to read the data?">
-        <a class="learning-path" href="/en#pillole" data-home-view="lesson">
-          <strong>Help me understand</strong><span>One question, one comparison, one short lesson.</span><b>Choose a topic →</b>
-        </a>
-        <a class="learning-path path-data" href="/en?vista=dati#pillole" data-home-view="data">
-          <strong>Show me the data</strong><span>Charts, tables and sources. Straight in.</span><b>Go to the data →</b>
-        </a>
-      </nav>
-      <section class="home-highlights" aria-labelledby="home-highlights-title">
-        <div class="home-section-heading"><h2 id="home-highlights-title">The numbers that spark debate.</h2><p>Before forming an opinion, look at the comparison. Each chart leads to an explanation or the full data.</p></div>
-        <div class="home-story-grid">
-          <article class="home-story" data-home-story="debt"><h3>How much debt is too much?</h3><p>Loading the official data…</p><a href="/en/debito-pubblico">Read the lesson on debt →</a></article>
-          <article class="home-story" data-home-story="growth"><h3>Is Italy keeping up?</h3><p>Loading the official data…</p><a href="/en/crescita">Read the lesson on growth →</a></article>
-          <article class="home-story" data-home-story="taxes"><h3>Do we really pay more than others?</h3><p>Loading the official data…</p><a href="/en/pressione-fiscale">Read the lesson on taxes →</a></article>
+        <div class="home-distribution" data-home-distribution><h2>100 cubes, all the wealth</h2><p>The comparison uses Banca d’Italia’s distributional wealth accounts.</p></div>
         </div>
+        <div class="home-links"><a class="home-primary" href="/en/ricchezza">Understand the figure →</a><a href="/en/ricchezza?vista=dati">Data only →</a></div>
+        <a class="home-next" href="#storia-debito"><span>Next question<strong>How much debt is too much?</strong></span><span aria-hidden="true">→</span></a>
       </section>
+      <section class="home-chapter" id="storia-debito" data-home-chapter="debt"><p class="home-chapter-number">02 / 04 · Debt</p><div data-home-story="debt"><p>Loading the official data…</p></div><a class="home-next" href="#storia-crescita"><span>Next question<strong>Is Italy keeping up?</strong></span><span aria-hidden="true">→</span></a></section>
+      <section class="home-chapter" id="storia-crescita" data-home-chapter="growth"><p class="home-chapter-number">03 / 04 · Growth</p><div data-home-story="growth"><p>Loading the official data…</p></div><a class="home-next" href="#storia-tasse"><span>Next question<strong>Do we really pay more than others?</strong></span><span aria-hidden="true">→</span></a></section>
+      <section class="home-chapter" id="storia-tasse" data-home-chapter="taxes"><p class="home-chapter-number">04 / 04 · Taxes</p><div data-home-story="taxes"><p>Loading the official data…</p></div><a class="home-next" href="#pillole"><span>Next question<strong>Which question concerns you?</strong></span><span aria-hidden="true">→</span></a></section>
+      </div>
       <section class="learning-catalog" id="pillole">
         <div class="learning-catalog-heading"><p class="learning-eyebrow">The topics that shape your country</p><h2 data-catalog-title>One question at a time</h2><p>Switch between lessons and data whenever you want. Read in any order.</p></div>
         <div data-course-catalog><div class="next-grid"><a href="/en/conti"><span>The accounts</span><h3>Where does the money come from and where does it go?</h3></a><a href="/en/regioni"><span>Regions</span><h3>Which regions pay in more than they receive?</h3><p>Fiscal residual region by region since 2000, from the Territorial Public Accounts of the Prime Minister’s Office.</p></a>

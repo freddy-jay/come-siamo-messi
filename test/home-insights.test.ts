@@ -1,7 +1,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { createWealthHeadline, createDebtStory, createGrowthStory, createTaxesStory, lineGeometry } from "../src/site/learning/home-insights.ts";
+import {
+  createWealthHeadline,
+  createDebtStory,
+  createGrowthStory,
+  createTaxesStory,
+  lineGeometry,
+  wealthCellFills,
+  createDebtComparisons,
+  createGrowthComparisons,
+  createTaxesComparisons
+} from "../src/site/learning/home-insights.ts";
 import { isWealthSnapshot, isDebtSnapshot, isComeVaSnapshot, type SnapshotGuard } from "../src/site/types.ts";
 import type { CourseCopy } from "../src/site/learning/types.ts";
 import { must, SnapshotError } from "../src/site/errors.ts";
@@ -12,6 +22,74 @@ const copy: Readonly<CourseCopy> = {
   locale: "it-IT",
   t: (strings, ...values) => strings.reduce((text, part, index) => text + (index ? String(values[index - 1]) : "") + part, "")
 };
+
+void test("100 wealth cells represent the wealth share, including a fractional final cell", () => {
+  const bottom = wealthCellFills(7.3);
+  assert.equal(bottom.length, 100);
+  assert.deepEqual(bottom.slice(0, 9), [100, 100, 100, 100, 100, 100, 100, 30, 0]);
+  const top = wealthCellFills(60.4);
+  assert.equal(top.filter(fill => fill === 100).length, 60);
+  assert.equal(top[60], 40);
+  assert.ok(Math.abs(top.reduce((total, fill) => total + fill, 0) / 100 - 60.4) < 1e-8);
+  assert.deepEqual(wealthCellFills(null), []);
+  assert.deepEqual(wealthCellFills(-1), []);
+  assert.deepEqual(wealthCellFills(101), []);
+  assert.ok(wealthCellFills(0).every(fill => fill === 0));
+  assert.ok(wealthCellFills(100).every(fill => fill === 100));
+});
+
+void test("debt comparisons select exactly ten years earlier and share a fixed zero-based scale", async () => {
+  const data = await snapshot("debt", isDebtSnapshot);
+  const latest = { year: 2099, euro: 2_500_000_000_000, gdpShare: 125 };
+  const earlier = { year: 2089, euro: 3_000_000_000_000, gdpShare: 185 };
+  const options = createDebtComparisons({ ...data, stock: [earlier, latest] }, copy);
+  assert.deepEqual(
+    options.map(option => option.story.period),
+    ["2099", "2089"]
+  );
+  assert.deepEqual(
+    options.map(option => option.story.value),
+    [2500, 3000]
+  );
+  for (const option of options) {
+    assert.equal(option.story.chart.kind, "bars");
+    assert.equal(option.story.chart.maximum, 200);
+  }
+  assert.equal(createDebtComparisons({ ...data, stock: [{ ...earlier, year: 2088 }, latest] }, copy).length, 1);
+});
+
+void test("historical growth and taxes retain shared periods and matching chart scales", async () => {
+  const data = await snapshot("come-va", isComeVaSnapshot);
+  const updated = {
+    ...data,
+    gdp: { quarters: ["2016-Q2", "2026-Q2"], series: { IT: [102, 115], EU27_2020: [105, 125] } },
+    taxes: { years: ["2014", "2024", "2025"], series: { IT: [40, 42, 43], EU27_2020: [39, 40, null], FR: [52, 45, 46], DE: [42, 41, 42], ES: [36, 37, 38] } }
+  };
+  const growth = createGrowthComparisons(updated, copy);
+  assert.deepEqual(
+    growth.map(option => option.story.period),
+    ["2026-Q2", "2016-Q2"]
+  );
+  for (const option of growth) {
+    assert.equal(option.story.chart.kind, "lines");
+    assert.deepEqual(option.story.chart.scale, { minimum: 100, maximum: 130 });
+    assert.deepEqual(option.story.chart.periods, ["2016-Q2", "2026-Q2"]);
+  }
+  const historicalChart = must(growth[1], "historical growth").story.chart;
+  assert.equal(historicalChart.kind, "lines");
+  assert.deepEqual(historicalChart.series[0]?.values, [102, null]);
+  const taxes = createTaxesComparisons(updated, copy);
+  assert.deepEqual(
+    taxes.map(option => option.story.period),
+    ["2024", "2014"]
+  );
+  for (const option of taxes) {
+    assert.equal(option.story.chart.kind, "bars");
+    assert.equal(option.story.chart.maximum, 60);
+  }
+  assert.equal(createTaxesComparisons({ ...updated, taxes: { ...updated.taxes, series: { ...updated.taxes.series, FR: [null, 45, 46] } } }, copy).length, 1);
+  assert.equal(createGrowthComparisons({ ...updated, gdp: { ...updated.gdp, series: { IT: [null, 115], EU27_2020: [105, 125] } } }, copy).length, 1);
+});
 async function snapshot<T>(name: string, guard: SnapshotGuard<T>): Promise<T> {
   const data: unknown = JSON.parse(await readFile(new URL(`../public/data/${name}.json`, import.meta.url), "utf8"));
   if (!guard(data)) throw new SnapshotError(name, "Invalid test snapshot");

@@ -47,15 +47,28 @@ non nasconde gli altri temi. `home-insights.ts` sceglie le osservazioni e calcol
 le metriche; `home-visuals.ts` rende i grafici e la selezione dei gruppi di
 ricchezza. `public/home.css` contiene il solo stile della home.
 
-La home presenta la distribuzione della ricchezza e tre confronti su debito,
-crescita e pressione fiscale. Quote di famiglie e quote di patrimonio hanno
-denominatori espliciti. Il gruppo centrale è un calcolo per differenza; le
+La home presenta quattro sezioni a scorrimento verticale: ricchezza, debito,
+crescita e pressione fiscale. La barra Storie/Tutti i dati resta disponibile;
+la vista dati nasconde le storie e apre subito il catalogo dei temi.
+I 100 cubetti rappresentano il 100% del patrimonio, non 100 famiglie:
+si illumina la quota del gruppo selezionato, anche frazionaria. La metà meno
+ricca è il gruppo iniziale. Il gruppo centrale è un calcolo per differenza; le
 quote mancanti non diventano zero. Debito e PIL condividono una scala da zero;
 la crescita usa indici con riferimento 2015 e non un asse percentuale. Crescita
 e tasse usano l'ultimo periodo comune ai paesi mostrati; i buchi interrompono
-le linee. I titoli pongono domande e non attribuiscono cause ai governi.
+le linee. Il confronto storico è esattamente dieci anni prima, soltanto se
+il periodo comune è disponibile. Entrambi gli assi restano fissi: nel grafico
+storico della crescita i periodi successivi restano vuoti. I selettori non
+vengono ricreati al clic, così conservano il focus della tastiera.
+I titoli pongono domande e non attribuiscono cause ai governi.
 Ogni grafico apre la lezione pertinente oppure i dati completi, con periodo,
 fonte e metodo leggibili già nella home.
+
+La ricerca editoriale in `docs/research/2026-09-13-domande-e-paure.md` distingue
+sondaggi, discussioni qualitative e fatti ufficiali. Progetta tre nuovi percorsi
+su pensioni future, conseguenze del debito e risultati nel confronto europeo.
+Questi storyboard non sono ancora le lezioni pubblicate: il documento specifica
+le nuove serie necessarie prima di promettere scenari o risultati dei servizi.
 
 `app.ts` lega subito menu e tema, poi inizializza i vecchi moduli dati
 solo quando il loro contenitore è visibile. `AppState.dataInitialized` protegge

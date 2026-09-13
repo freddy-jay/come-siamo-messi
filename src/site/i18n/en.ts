@@ -2264,29 +2264,29 @@ export const EN: Readonly<Record<string, string>> = {
   "la variazione del PIL reale rispetto alla media del 2015. E l’Europa?": "the change in real GDP compared with the 2015 average. And Europe?",
   "UE (27 paesi)": "EU (27 countries)",
   "PIL reale · media 2015 = 100": "real GDP · 2015 average = 100",
-  "Effetto dei prezzi rimosso; serie corrette per stagionalità e calendario. Variazione calcolata dal portale rispetto alla media 2015. Ultimo trimestre comune a Italia e UE.":
-    "Price effects removed; series adjusted for seasonality and calendar effects. Change calculated by the portal against the 2015 average. Latest quarter shared by Italy and the EU.",
+  "Effetto dei prezzi rimosso; serie corrette per stagionalità e calendario. Variazione calcolata dal portale rispetto alla media 2015. Stesso trimestre per Italia e UE.":
+    "Price effects removed; series adjusted for seasonality and calendar effects. Change calculated by the portal against the 2015 average. Same quarter for Italy and the EU.",
   "Le tasse": "Taxes",
   "Paghiamo davvero più degli altri?": "Do we really pay more than the others?",
   "del PIL italiano in imposte e contributi. Guarda dove siamo nel confronto.":
     "of Italian GDP in taxes and contributions. See where we stand in the comparison.",
   "Pressione fiscale · % del PIL": "Tax burden · % of GDP",
-  "Ultimo anno disponibile per tutti i paesi mostrati. È un rapporto con il PIL, non la percentuale trattenuta dal tuo stipendio.":
-    "Latest year available for all countries shown. It is a ratio to GDP, not the percentage withheld from your salary.",
+  "Stesso anno per tutti i paesi mostrati. È un rapporto con il PIL, non la percentuale trattenuta dal tuo stipendio.":
+    "Same year for all countries shown. It is a ratio to GDP, not the percentage withheld from your salary.",
   "Capire il dato": "Understand the figure",
-  "Stesse famiglie. Due proporzioni.": "The same households. Two proportions.",
   "Scegli un gruppo di famiglie": "Choose a household group",
   "La fonte non pubblica la quota di patrimonio di questo gruppo.": "The source does not publish this group's share of wealth.",
-  "Su 100 famiglie": "Out of 100 households",
-  "Ogni quadratino è una famiglia su cento. Il gruppo selezionato ne conta {0}.":
-    "Each square is one household out of one hundred. The selected group contains {0}.",
-  "Come si divide il patrimonio netto": "How net wealth is divided",
+  "100 cubetti, tutta la ricchezza": "100 cubes, all the wealth",
   "Il confronto grafico non è disponibile per queste quote. I valori pubblicati restano elencati.":
-    "The chart comparison is unavailable for these shares. Published values are still listed.",
+    "The chart is unavailable for these shares. Published values remain listed.",
+  "Ogni cubetto è l’1% della ricchezza totale. Si illumina la quota del gruppo selezionato.":
+    "Each cube is 1% of total wealth. The selected group's share lights up.",
   "miliardi €": "billion €",
   "La linea tratteggiata a 100 indica la media del 2015.": "The dashed line at 100 indicates the 2015 average.",
   "Periodo del dato": "Data period",
-  "Dati acquisiti il {0}": "Data retrieved on {0}",
+  "Confronta nel tempo": "Compare over time",
+  "Ultimo dato": "Latest figure",
+  "10 anni prima": "10 years earlier",
   "Questo dato non è disponibile in questo momento.": "This figure is not available at the moment.",
   "Il confronto sulla ricchezza non è disponibile. Puoi continuare con gli altri temi.":
     "The wealth comparison is unavailable. You can continue with the other topics."
