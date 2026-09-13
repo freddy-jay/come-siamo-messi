@@ -8,7 +8,7 @@
 
 import { createAnalysisPlayground, deepDiveQuestions, explorerQuestions, renderExplorer } from "./app/analyses.ts";
 import { openDataset, openFamily, readFilters, renderAtlas, renderCatalog, renderSummary } from "./app/catalog.ts";
-import { createDebtPlayground, debtScenes, renderDebtExplorer, renderInterestMissionCard } from "./app/debt.ts";
+import { createDebtPlayground, debtScenes, renderDebtExplorer, renderInterestMissionCard, restoreDebtLocation } from "./app/debt.ts";
 import { type AppContext, createAppContext, playground } from "./context.ts";
 import {
   type AccountMeasure,
@@ -574,7 +574,7 @@ async function initializePensions(context: AppContext): Promise<void> {
 }
 
 async function initializeDebt(context: AppContext): Promise<void> {
-  const { elements, state } = context;
+  const { state } = context;
   const [accounts, inflation, debt] = await Promise.all([
     fetchJson("/data/state-account.json", isStateAccountSnapshot),
     fetchJson("/data/inflation.json", isInflationSnapshot),
@@ -588,15 +588,15 @@ async function initializeDebt(context: AppContext): Promise<void> {
   rebuildDisplaySeries(context);
   const requestedScene = new URLSearchParams(window.location.search).get("scene");
   const debtScene = debtScenes.find(item => item.id === requestedScene);
-  if (debtScene) state.debtSceneId = debtScene.id;
+  if (debtScene) {
+    state.debtSceneId = debtScene.id;
+    if (debtScene.id !== "stock") state.debtCompositionSceneId = debtScene.id;
+  }
   renderInflationNote(context);
   bindEvents(context);
   renderInterestMissionCard(context);
   renderDebtExplorer(context);
-  if (requestedScene)
-    requestAnimationFrame(() => {
-      must(elements.debtPlayground, "#debt-playground").scrollIntoView({ block: "center" });
-    });
+  restoreDebtLocation(context);
 }
 
 async function initializeTaxes(context: AppContext): Promise<void> {

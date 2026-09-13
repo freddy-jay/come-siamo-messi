@@ -27,10 +27,10 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=207">
-    <link rel="stylesheet" href="/styles.css?v=207">
-    <script defer src="/vendor/echarts.min.js?v=207"></script>
-    <script type="module" src="/app.js?v=207"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=208">
+    <link rel="stylesheet" href="/styles.css?v=208">
+    <script defer src="/vendor/echarts.min.js?v=208"></script>
+    <script type="module" src="/app.js?v=208"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -56,16 +56,62 @@
 
     <main id="contenuto">
       <section class="analysis-section" id="debito">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow"><span></span> Quanto debito c’è, in quattro domande</p>
-            <h2>Debito pubblico:<br>quanto, come, di chi.</h2>
-          </div>
-          <p><b id="debito-intro-answer"></b> Nel conto dello Stato si vede solo quanto paghiamo di interessi ogni anno, non quanto debito abbiamo in totale. Qui usiamo i dati Eurostat (trasmessi dall’Italia via ISTAT) per rispondere a quattro domande: quanto debito c’è, in che forma, chi lo possiede e per quanto tempo è stato preso in prestito.</p>
+        <header class="page-question"><h1>Quanto debito pubblico abbiamo?</h1></header>
+        <div id="debito-esplora">
+        <article class="analysis-playground" id="debt-playground" aria-labelledby="debt-playground-title" aria-busy="true">
+          <header class="playground-head">
+            <div><p class="analysis-number" id="debt-playground-number"></p><h2 id="debt-playground-title">Stock e andamento</h2><p id="debt-playground-lead"></p><div class="playground-answer" data-playground-answer id="debito-intro-answer"></div></div>
+            <div class="playground-controls" id="debt-playground-controls"></div>
+          </header>
+          <div class="playground-stage" id="debt-playground-stage"></div>
+          <div class="playground-readout" id="debt-playground-readout"></div>
+          <div class="playground-euro" id="debt-playground-euro"></div>
+          <footer class="playground-foot"><p id="debt-playground-boundary"></p><p id="debt-playground-source"></p></footer>
+        </article>
         </div>
-
-
-        <div class="analysis-pair">
+        <nav class="section-links" aria-label="In questa pagina">
+          <a href="#debt-composition">Composizione</a><a href="#interest-overview">Quanto costano gli interessi</a><a href="#confronto-europeo">Confronto europeo</a>
+        </nav>
+        <section id="debt-composition" class="composition-card" aria-labelledby="debt-composition-title">
+          <header><h2 id="debt-composition-title">Com’è fatto il debito?</h2><div id="debt-deck" aria-busy="true"></div></header>
+        <article class="analysis-playground" id="debt-instruments" aria-labelledby="debt-instruments-title" aria-busy="true">
+          <header class="playground-head">
+            <div><p class="analysis-number" id="debt-instruments-number"></p><h3 id="debt-instruments-title">Forma</h3><p id="debt-instruments-lead"></p><div class="playground-answer" data-playground-answer></div></div>
+            <div class="playground-controls" id="debt-instruments-controls"></div>
+          </header>
+          <div class="playground-stage" id="debt-instruments-stage"></div>
+          <div class="playground-readout" id="debt-instruments-readout"></div>
+          <div class="playground-euro" id="debt-instruments-euro"></div>
+          <footer class="playground-foot"><p id="debt-instruments-boundary"></p><p id="debt-instruments-source"></p></footer>
+        </article>
+        <article class="analysis-playground" id="debt-holders" aria-labelledby="debt-holders-title" aria-busy="true" hidden>
+          <header class="playground-head">
+            <div><p class="analysis-number" id="debt-holders-number"></p><h3 id="debt-holders-title">Detentori</h3><p id="debt-holders-lead"></p><div class="playground-answer" data-playground-answer></div></div>
+            <div class="playground-controls" id="debt-holders-controls"></div>
+          </header>
+          <div class="playground-stage" id="debt-holders-stage"></div>
+          <div class="playground-readout" id="debt-holders-readout"></div>
+          <div class="playground-euro" id="debt-holders-euro"></div>
+          <footer class="playground-foot"><p id="debt-holders-boundary"></p><p id="debt-holders-source"></p></footer>
+        </article>
+        <article class="analysis-playground" id="debt-maturity" aria-labelledby="debt-maturity-title" aria-busy="true" hidden>
+          <header class="playground-head">
+            <div><p class="analysis-number" id="debt-maturity-number"></p><h3 id="debt-maturity-title">Durata all’emissione</h3><p id="debt-maturity-lead"></p><div class="playground-answer" data-playground-answer></div></div>
+            <div class="playground-controls" id="debt-maturity-controls"></div>
+          </header>
+          <div class="playground-stage" id="debt-maturity-stage"></div>
+          <div class="playground-readout" id="debt-maturity-readout"></div>
+          <div class="playground-euro" id="debt-maturity-euro"></div>
+          <footer class="playground-foot"><p id="debt-maturity-boundary"></p><p id="debt-maturity-source"></p></footer>
+        </article>
+        </section>
+        <section id="interest-overview" class="interest-overview" aria-labelledby="interest-overview-title">
+          <h2 id="interest-overview-title">Quanto ci costano gli interessi?</h2>
+          <div class="interest-preview"><div id="interest-latest-value"></div><div id="interest-mini" class="analysis-echart" role="img"></div></div>
+          <p id="interest-mini-coverage"></p>
+          <div class="card-euro" id="interest-summary-euro"></div>
+          <p class="analysis-card-source">Fonte: BDAP, conto dello Stato. Riguarda l’amministrazione centrale, non l’intero settore pubblico.</p>
+          <details id="interest-history" class="page-detail"><summary>Vedi tutti gli anni e il saldo del bilancio</summary>
           <article class="analysis-card analysis-card-dark" aria-labelledby="interest-title">
             <p class="analysis-number">Oneri finanziari</p>
             <h2 id="interest-title">Quanto ci costano gli interessi?</h2>
@@ -80,29 +126,9 @@
             <p class="analysis-card-source" id="interest-source">Fonte: BDAP, conto dello Stato (solo amministrazione centrale, non Regioni, Comuni ed enti di previdenza).</p>
             <p class="analysis-boundary" id="interest-story"></p>
           </article>
-        </div>
-
-        <div class="analysis-explorer" id="debito-esplora">
-          <div class="explorer-intro">
-            <div>
-              <p class="eyebrow"><span></span> Tocca a te</p>
-              <h3>Una domanda alla volta.</h3>
-            </div>
-            <p>Scegli una domanda: il grafico e i numeri qui sotto cambiano per risponderti.</p>
-          </div>
-          <div class="question-deck" id="debt-deck" role="tablist" aria-label="Domande sul debito pubblico" aria-busy="true"></div>
-          <article class="analysis-playground" id="debt-playground" aria-live="polite" aria-busy="true">
-            <header class="playground-head">
-              <div><p class="analysis-number" id="debt-playground-number">Analisi interattiva</p><h3 id="debt-playground-title">Quanto debito pubblico abbiamo?</h3><p id="debt-playground-lead">Quanto debito ha in tutto il settore pubblico italiano, in valore assoluto o in % del PIL.</p><div class="playground-answer" data-playground-answer></div></div>
-              <div class="playground-controls" id="debt-playground-controls"></div>
-            </header>
-            <div class="playground-stage" id="debt-playground-stage"><p class="playground-loading">Caricamento dei dati Eurostat sul debito…</p></div>
-            <div class="playground-readout" id="debt-playground-readout"></div>
-            <div class="playground-euro" id="debt-playground-euro"></div>
-            <footer class="playground-foot"><p id="debt-playground-boundary"></p><p id="debt-playground-source"></p></footer>
-          </article>
-        </div>
-        <p class="next-chapter"><a href="#confronto-europeo">Prima: come stiamo rispetto agli altri paesi UE ↓</a></p>
+          </details>
+        </section>
+        <p class="next-chapter"><a href="#confronto-europeo">Come stiamo rispetto agli altri paesi UE? ↓</a></p>
       </section>
 
       <section class="analysis-section" id="confronto-europeo">

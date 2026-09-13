@@ -38,6 +38,14 @@ non limitano il nuovo incarico. Piano: ../plans/2026-09-13-riordino-design-pr24.
   e uscita esplicita; restano trascinamento e Maiusc+frecce. Adozione delle altre pagine
   da verificare durante il loro riordino.
 - La produzione del documento prima/dopo segue implementazione e QA, a dati congelati.
+- Debito: stock persistente in apertura; Forma, Detentori e Durata condividono una
+  scheda con tab sopra il contenuto. Il cambio lettura mantiene l'anno disponibile.
+  Forma usa una barra al 100% delle tre componenti ufficiali, le altre due viste
+  conservano righe categoriali. Interessi: sintesi e miniatura visibili, serie completa
+  e saldo espandibili, fonte BDAP distinta da Eurostat, inflazione disponibile in entrambe.
+  Gli anchor delle vecchie scene aprono la composizione con le sue tab, quelli degli
+  interessi aprono lo storico. Il passaggio casuale del puntatore durante lo scorrimento
+  non cambia la scheda che viene conservata nel link.
 - Inflazione: valore nominale accanto al rivalutato, ISTAT NIC e anno base. Gli anni senza
   indice restano consultabili come nominali, con tratteggio e separazione della linea;
   il confronto non sottrae valori su basi diverse. Le barre nominali sono tratteggiate.

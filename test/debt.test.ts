@@ -172,13 +172,17 @@ void test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP
   }
 });
 
-void test("la pagina del debito pubblico espone il mazzo di domande e il pannello interattivo", async () => {
+void test("la pagina del debito apre con lo stock e mantiene composizione e interessi raggiungibili", async () => {
   const html = await readFile(new URL("../public/debito-pubblico.html", import.meta.url), "utf8");
   assert.match(html, /id="debito"/);
   assert.doesNotMatch(html, /id="value-mode-switch"/, "il comando in cima alla pagina è sostituito dall’interruttore dentro la scheda");
   assert.match(html, /id="debt-playground-euro"/, "il posto dell’interruttore «In euro di oggi» sotto la riga di lettura");
   assert.match(html, /id="interest-chart"/, "la scheda fissa «Quanto ci costano gli interessi?» deve vivere qui, non più su Analisi");
   assert.match(html, /id="debt-deck"/);
+  assert.doesNotMatch(html, /role="tablist"/);
+  assert.match(html, /id="debt-composition"/);
+  assert.match(html, /id="interest-history"/);
+  assert.ok(html.indexOf('id="debt-playground"') < html.indexOf('id="interest-overview"'));
   assert.match(html, /id="debt-playground"/);
   assert.match(html, /id="debt-playground-stage"/);
   assert.match(html, /id="debt-playground-readout"/);

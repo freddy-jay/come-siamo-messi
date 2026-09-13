@@ -266,7 +266,7 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
       stageMarkup.set(stage, view.stage);
       scrollChartToLatest(stage);
     }
-    if (!stage.closest("details:not([open])")) view.mount?.(stage);
+    if (!stage.closest("[hidden], details:not([open])")) view.mount?.(stage);
     let yearHost = stage.parentElement?.querySelector(".playground-years");
     if (!yearHost && view.year) {
       yearHost = createYearControls(stage);
@@ -363,7 +363,7 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
       const activate = (): void => {
         deck.writeSceneId(ctx.state, fixedScene);
       };
-      els.playground.addEventListener("pointerover", activate);
+      els.playground.addEventListener("pointerdown", activate);
       els.playground.addEventListener("focusin", activate);
     }
     const deckNode = els.deck;

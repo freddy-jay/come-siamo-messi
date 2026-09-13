@@ -749,7 +749,9 @@ function pensionSectionId(scene: PensionSceneId): string {
 export function restorePensionLocation(): void {
   const requested = new URLSearchParams(location.search).get("scene");
   const scene = pensionScenes.find(item => item.id === requested);
-  const id = location.hash.slice(1) || (scene ? pensionSectionId(scene.id) : "");
+  const anchor = location.hash.slice(1);
+  const sharedAnchor = ["pensions-playground", "pensions-playground-stage", "pensioni-esplora"].includes(anchor);
+  const id = (!anchor || sharedAnchor) && scene ? pensionSectionId(scene.id) : anchor;
   const target = id ? document.getElementById(id) : null;
   if (!target) return;
   const details = target.closest("details");
@@ -760,6 +762,7 @@ export function restorePensionLocation(): void {
 }
 
 export function renderPensionsExplorer(ctx: AppContext, sceneId?: PensionSceneId): void {
+  if (sceneId !== undefined) ctx.state.pensionSceneId = sceneId;
   playground(ctx, "pensions").render(sceneId);
   // L'HTML spedisce mazzo e pannello con le sagome di attesa e aria-busy: su rete lenta la
   // pagina dice che sta caricando invece di restare vuota sotto la domanda.

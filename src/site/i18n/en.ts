@@ -1,6 +1,13 @@
 // English translations of Italian app and catalogue strings.
 // Tabella di sola lettura testo italiano → testo inglese: le chiavi sono i testi t`…`.
 export const EN: Readonly<Record<string, string>> = {
+  "spese autorizzate nel conto dello Stato, solo amministrazione centrale": "authorised spending in the State accounts, central government only",
+  "Stock e andamento": "Debt stock and trend",
+  Forma: "Instruments",
+  Detentori: "Holders",
+  "Durata all’emissione": "Original maturity",
+  Durata: "Maturity",
+  "Composizione del debito": "Debt composition",
   "Spesa complessiva": "Total spending",
   "Finanziamento della protezione sociale": "Social protection funding",
   "Beneficiari per prestazione": "Beneficiaries by benefit type",
@@ -1624,16 +1631,16 @@ export const EN: Readonly<Record<string, string>> = {
   " · la quota sulle spese finali è un calcolo del portale": " · the share of final spending is calculated by this site",
   "quota sulle spese finali non disponibile · {0}": "share of final spending not available · {0}",
   "quota sulle spese finali non disponibile": "share of final spending not available",
-  "Nel {0} per gli interessi sul debito erano stanziati {1}; la quota sulle spese finali autorizzate non è disponibile. Anche senza contare gli interessi il conto sarebbe già in rosso di {2}: con gli interessi si arriva a {3} da finanziare. Per sapere quanto debito c’è in tutto, com’è fatto e chi lo possiede, guarda le schede qui sotto.":
-    "In {0}, {1} was set aside for interest on the debt; the share of authorised final spending is not available. Even without counting interest, the account would already be {2} in the red: with interest it reaches {3} to be financed. To find out how much debt there is in total, what it is made of and who holds it, see the cards below.",
-  "Nel {0} per gli interessi sul debito erano stanziati {1}; la quota sulle spese finali autorizzate non è disponibile. Senza contare gli interessi il conto sarebbe in attivo di {2}: sono gli interessi a portarlo a {3}. Per sapere quanto debito c’è in tutto, com’è fatto e chi lo possiede, guarda le schede qui sotto.":
-    "In {0}, {1} was set aside for interest on the debt; the share of authorised final spending is not available. Without counting interest, the account would be {2} in surplus: it is interest that takes it to {3}. To find out how much debt there is in total, what it is made of and who holds it, see the cards below.",
+  "Nel {0} per gli interessi sul debito erano stanziati {1}; la quota sulle spese finali autorizzate non è disponibile. Anche senza contare gli interessi il conto sarebbe già in rosso di {2}: con gli interessi si arriva a {3} da finanziare. Per sapere quanto debito c’è in tutto, com’è fatto e chi lo possiede, vedi le sezioni iniziali.":
+    "In {0}, {1} was set aside for interest on the debt; the share of authorised final spending is not available. Even without counting interest, the account would already be {2} in the red: with interest it reaches {3} to be financed. To find out how much debt there is in total, what it is made of and who holds it, see the opening sections.",
+  "Nel {0} per gli interessi sul debito erano stanziati {1}; la quota sulle spese finali autorizzate non è disponibile. Senza contare gli interessi il conto sarebbe in attivo di {2}: sono gli interessi a portarlo a {3}. Per sapere quanto debito c’è in tutto, com’è fatto e chi lo possiede, vedi le sezioni iniziali.":
+    "In {0}, {1} was set aside for interest on the debt; the share of authorised final spending is not available. Without counting interest, the account would be {2} in surplus: it is interest that takes it to {3}. To find out how much debt there is in total, what it is made of and who holds it, see the opening sections.",
   "Spesa per interessi: {0} nel {1}; la quota sulle spese finali non è disponibile.":
     "Interest spending: {0} in {1}; the share of final spending is not available.",
-  "Nel {0} per gli interessi sul debito erano stanziati {1}, {2}{3}% delle spese finali autorizzate. Anche senza contare gli interessi il conto sarebbe già in rosso di {4}: con gli interessi si arriva a {5} da finanziare. Per sapere quanto debito c’è in tutto, com’è fatto e chi lo possiede, guarda le schede qui sotto.":
-    "In {0}, {1} was set aside for interest on the debt, {2}{3}% of authorised final spending. Even without counting interest, the account would already be {4} in the red: with interest it reaches {5} to be financed. To find out how much debt there is in total, what it is made of and who holds it, see the cards below.",
-  "Nel {0} per gli interessi sul debito erano stanziati {1}, {2}{3}% delle spese finali autorizzate. Senza contare gli interessi il conto sarebbe in attivo di {4}: sono gli interessi a portarlo a {5}. Per sapere quanto debito c’è in tutto, com’è fatto e chi lo possiede, guarda le schede qui sotto.":
-    "In {0}, {1} was set aside for interest on the debt, {2}{3}% of authorised final spending. Without counting interest, the account would be {4} in surplus: it is interest that takes it to {5}. To find out how much debt there is in total, what it is made of and who holds it, see the cards below.",
+  "Nel {0} per gli interessi sul debito erano stanziati {1}, {2}{3}% delle spese finali autorizzate. Anche senza contare gli interessi il conto sarebbe già in rosso di {4}: con gli interessi si arriva a {5} da finanziare. Per sapere quanto debito c’è in tutto, com’è fatto e chi lo possiede, vedi le sezioni iniziali.":
+    "In {0}, {1} was set aside for interest on the debt, {2}{3}% of authorised final spending. Even without counting interest, the account would already be {4} in the red: with interest it reaches {5} to be financed. To find out how much debt there is in total, what it is made of and who holds it, see the opening sections.",
+  "Nel {0} per gli interessi sul debito erano stanziati {1}, {2}{3}% delle spese finali autorizzate. Senza contare gli interessi il conto sarebbe in attivo di {4}: sono gli interessi a portarlo a {5}. Per sapere quanto debito c’è in tutto, com’è fatto e chi lo possiede, vedi le sezioni iniziali.":
+    "In {0}, {1} was set aside for interest on the debt, {2}{3}% of authorised final spending. Without counting interest, the account would be {4} in surplus: it is interest that takes it to {5}. To find out how much debt there is in total, what it is made of and who holds it, see the opening sections.",
   "Quanto debito ha in tutto il settore pubblico italiano, in valore assoluto o in % del PIL.":
     "How much debt Italy’s public sector has in total, in absolute value or as a % of GDP.",
   "apri le serie": "open the series",
@@ -1666,7 +1673,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Nel {0} il debito pubblico vale {1}{2}% del PIL: {3} punti percentuali sotto il massimo del {4}, mentre in euro nello stesso periodo è cresciuto di {5}. La quota scende quando il PIL cresce più del debito: le due differenze sono un calcolo del portale.{6}":
     "In {0} public debt is worth {1}{2}% of GDP: {3} percentage points below the {4} peak, while in euros it grew by {5} over the same period. The share falls when GDP grows faster than debt: both differences are calculated by this site.{6}",
   "Nel {0} il debito pubblico vale {1}{2}% del PIL, pari a {3}.{4}": "In {0} public debt is worth {1}{2}% of GDP, that is {3}.{4}",
-  "A fine {0} il debito pubblico italiano vale {1}, {2}{3}% del PIL.": "At the end of {0} Italy’s public debt is worth {1}, {2}{3}% of GDP.",
   "Apri tutti i valori ({0} trimestri, dal {1})": "Open all values ({0} quarters, since {1})",
   "Apri tutti i valori ({0} anni, dal {1})": "Open all values ({0} years, since {1})",
   "Occupati, disoccupati e inattivi: persone in più o in meno rispetto all’ultimo trimestre prima dell’insediamento, governo per governo":

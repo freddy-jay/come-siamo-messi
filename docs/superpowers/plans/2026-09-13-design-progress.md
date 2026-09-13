@@ -164,18 +164,49 @@ build: 100 asset; nessuna chiave di traduzione mancante. Cache-buster 207.
 Catture intermedie aggiornate in `qa-pensions/`, 12 combinazioni con primo schermo,
 pagina completa e dettagli aperti. Il report finale delle 13 pagine rimane da produrre.
 
-### Residuo
+### Debito riordinato
+
+Stock e andamento aprono la pagina, con la risposta nel primo schermo. Forma,
+Detentori e Durata condividono un contenitore con tab accessibili; solo la lettura
+scelta è visibile e inizializza il grafico. Lo stock resta indipendente. L'anno della
+composizione passa alla lettura successiva, con fallback all'ultimo disponibile.
+Le tre categorie della Forma sono disgiunte e ricostruiscono lo stock (identità
+già verificata sui dati da `test/debt.test.ts`): barra al 100%, tutte le voci e fonti
+conservate. Detentori e durata mantengono le barre categoriali.
+
+Gli interessi hanno una sintesi dell'ultimo anno BDAP, una miniatura e un comando
+di rivalutazione. La serie completa, il saldo primario e le note restano nel dettaglio
+espandibile; i link a #interest-chart lo aprono. Il primo caricamento non disegna
+la serie nascosta. Selezionarne un anno non ridisegna la miniatura; quest'ultima
+registra un solo ResizeObserver per istanza invece di accumularlo a ogni render.
+Le nuove superfici rendono esplicito il perimetro dell'amministrazione centrale.
+
+Corrette due regressioni durante la verifica: i vecchi link con scena e anchor del
+playground unico ora raggiungono la sezione equivalente (anche Pensioni); il passaggio
+casuale del mouse su una card durante lo scorrimento verso il cambio lingua non
+sostituisce più la scena selezionata. La scelta è attivata da click/focus o dal cambio
+d'anno nel grafico. Corretti contrasto degli anni nella card scura e tipografia della
+sintesi degli interessi. Cache-buster 208.
+
+Verificati ordine e vecchi collegamenti di Debito/Pensioni, composizione, anni e
+confronto alle tre larghezze nei due temi, con cambio IT/EN. Inflazione riverificata
+nelle 12 combinazioni larghezza/tema/lingua. Nuovo driver:
+`scripts/check-debt-order-browser.ts`. Catture intermedie in `qa-debt/`: 12 combinazioni,
+primo schermo, pagina completa, tre composizioni e interessi aperti. Queste catture
+non sostituiscono il report finale. Check locale: 176 test verdi.
+
+### Residuo aggiornato
 
 1. Completare gli stati iniziali aggiuntivi quando si affrontano i relativi controlli.
 2. Applicare l'estensione della spec del 13 settembre (già documentata).
-3. Preservare confronto e destinazioni delle sezioni dopo il riordino;
-   ampliare fallback e verifica sui filtri delle altre scene.
+3. Preservare confronto e destinazioni delle sezioni dopo i riordini successivi;
+   ampliare fallback e verifica sui filtri delle altre scene e sugli anni delle card statiche.
 4. Estendere e verificare l'inflazione nelle altre pagine durante il rispettivo riordino.
 5. Completare l'adozione dei controlli nelle pagine con renderer autonomi e nelle altre scene.
 6. Estendere anatomia alle schede statiche e alle altre pagine, tenere cifre/unità insieme,
    completare legende e verificare tutte le scene, inclusa /analisi.
 7. Includere Pensioni nella verifica finale trasversale dopo gli altri riordini.
-8. Riordino Debito.
+8. Includere Debito nella verifica finale trasversale dopo gli altri riordini.
 9. Riordino Ricchezza.
 10. Regioni, Europa, Lavoro, Crescita, Pressione fiscale, Previsto e speso.
 11. Home, Le mie tasse, Redditi, Catalogo.

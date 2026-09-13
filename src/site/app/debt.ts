@@ -17,7 +17,18 @@ import type {
   StateAccountRow
 } from "../types.ts";
 import { missionSeriesPoints } from "./budget.ts";
-import { categoryBarStage, echartsStage, mountCategoryBars, mountEuroSwitch, mountStageTimeLine, renderEchartsTimeLine } from "./charts.ts";
+import {
+  categoryBarStage,
+  createModeTabs,
+  echartsStage,
+  mountCategoryBars,
+  mountEuroSwitch,
+  mountStackedBar,
+  mountStageTimeLine,
+  renderEchartsSparkline,
+  renderEchartsTimeLine,
+  stackedBarStage
+} from "./charts.ts";
 import { billionsAxisLabel, countLabel, decimalFormatter, escapeHtml, escapeLabel, formatBillions, formatCompactMoney, numberArticle } from "./format.ts";
 import { t } from "./i18n.ts";
 import { appendAmountDisclosure, inflationCoverageNote, inflationFactor, realFactor, samePriceBasis } from "./inflation.ts";
@@ -66,6 +77,45 @@ export function renderInterestMissionCard(ctx: AppContext): void {
   const series = ctx.state.displaySeries;
   if (!series.length) return;
   const last = must(series.at(-1), "ultimo anno del conto dello Stato");
+  const summary = document.getElementById("interest-latest-value");
+  if (summary) {
+    summary.innerHTML = metric(
+      t`${last.year}, interessi`,
+      formatBillions(last.actual.interestSpending),
+      t`spese autorizzate nel conto dello Stato, solo amministrazione centrale`
+    );
+    appendAmountDisclosure(
+      ctx,
+      summary.firstElementChild,
+      last.year,
+      ctx.state.accounts?.series.find(item => item.year === last.year)?.actual.interestSpending ?? null,
+      formatBillions
+    );
+  }
+  mountEuroSwitch(document.getElementById("interest-summary-euro"), {
+    kind: "euro",
+    checked: ctx.state.valueMode === "real",
+    onChange: checked => document.dispatchEvent(new CustomEvent("valuemodechange", { detail: checked ? "real" : "nominal" }))
+  });
+  renderEchartsSparkline(
+    document.getElementById("interest-mini"),
+    series.map(item => ({
+      label: String(item.year),
+      value: ctx.state.valueMode === "real" && realFactor(ctx, item.year) === null ? null : item.actual.interestSpending
+    })),
+    {
+      ariaTitle: t`Spesa per interessi del conto dello Stato`,
+      formatValue: formatCompactMoney,
+      axis: true,
+      shape: "line"
+    }
+  );
+  const coverage = document.getElementById("interest-mini-coverage");
+  if (coverage)
+    coverage.textContent = inflationCoverageNote(
+      ctx,
+      series.map(item => item.year)
+    );
   const selectedYear = ctx.state.interestCardYear ?? last.year;
   const row = series.find(item => item.year === selectedYear) ?? last;
   renderInterestAnalysis(ctx, row);
@@ -143,26 +193,28 @@ function renderInterestAnalysis(ctx: AppContext, row: StateAccountRow): void {
     storyNode.textContent =
       share === null
         ? primary < 0
-          ? t`Nel ${row.year} per gli interessi sul debito erano stanziati ${formatBillions(value)}; la quota sulle spese finali autorizzate non è disponibile. Anche senza contare gli interessi il conto sarebbe già in rosso di ${formatBillions(Math.abs(primary))}: con gli interessi si arriva a ${formatBillions(Math.abs(net))} da finanziare. Per sapere quanto debito c’è in tutto, com’è fatto e chi lo possiede, guarda le schede qui sotto.`
-          : t`Nel ${row.year} per gli interessi sul debito erano stanziati ${formatBillions(value)}; la quota sulle spese finali autorizzate non è disponibile. Senza contare gli interessi il conto sarebbe in attivo di ${formatBillions(primary)}: sono gli interessi a portarlo a ${formatBillions(net)}. Per sapere quanto debito c’è in tutto, com’è fatto e chi lo possiede, guarda le schede qui sotto.`
+          ? t`Nel ${row.year} per gli interessi sul debito erano stanziati ${formatBillions(value)}; la quota sulle spese finali autorizzate non è disponibile. Anche senza contare gli interessi il conto sarebbe già in rosso di ${formatBillions(Math.abs(primary))}: con gli interessi si arriva a ${formatBillions(Math.abs(net))} da finanziare. Per sapere quanto debito c’è in tutto, com’è fatto e chi lo possiede, vedi le sezioni iniziali.`
+          : t`Nel ${row.year} per gli interessi sul debito erano stanziati ${formatBillions(value)}; la quota sulle spese finali autorizzate non è disponibile. Senza contare gli interessi il conto sarebbe in attivo di ${formatBillions(primary)}: sono gli interessi a portarlo a ${formatBillions(net)}. Per sapere quanto debito c’è in tutto, com’è fatto e chi lo possiede, vedi le sezioni iniziali.`
         : primary < 0
-          ? t`Nel ${row.year} per gli interessi sul debito erano stanziati ${formatBillions(value)}, ${shareArticle}${decimalFormatter.format(share)}% delle spese finali autorizzate. Anche senza contare gli interessi il conto sarebbe già in rosso di ${formatBillions(Math.abs(primary))}: con gli interessi si arriva a ${formatBillions(Math.abs(net))} da finanziare. Per sapere quanto debito c’è in tutto, com’è fatto e chi lo possiede, guarda le schede qui sotto.`
-          : t`Nel ${row.year} per gli interessi sul debito erano stanziati ${formatBillions(value)}, ${shareArticle}${decimalFormatter.format(share)}% delle spese finali autorizzate. Senza contare gli interessi il conto sarebbe in attivo di ${formatBillions(primary)}: sono gli interessi a portarlo a ${formatBillions(net)}. Per sapere quanto debito c’è in tutto, com’è fatto e chi lo possiede, guarda le schede qui sotto.`;
+          ? t`Nel ${row.year} per gli interessi sul debito erano stanziati ${formatBillions(value)}, ${shareArticle}${decimalFormatter.format(share)}% delle spese finali autorizzate. Anche senza contare gli interessi il conto sarebbe già in rosso di ${formatBillions(Math.abs(primary))}: con gli interessi si arriva a ${formatBillions(Math.abs(net))} da finanziare. Per sapere quanto debito c’è in tutto, com’è fatto e chi lo possiede, vedi le sezioni iniziali.`
+          : t`Nel ${row.year} per gli interessi sul debito erano stanziati ${formatBillions(value)}, ${shareArticle}${decimalFormatter.format(share)}% delle spese finali autorizzate. Senza contare gli interessi il conto sarebbe in attivo di ${formatBillions(primary)}: sono gli interessi a portarlo a ${formatBillions(net)}. Per sapere quanto debito c’è in tutto, com’è fatto e chi lo possiede, vedi le sezioni iniziali.`;
   }
   const interestPoints = missionSeriesPoints(series, item => view.value(item.actual.interestSpending, item));
-  renderEchartsTimeLine(ctx, ctx.elements.interestChart, interestPoints, row.year, {
-    formatValue: view.formatValue,
-    shortFormat: view.shortFormat,
-    zeroBased: view.zeroBased,
-    money: view.money,
-    share: view.share,
-    dark: true,
-    ariaTitle: view.isShare ? t`Quota degli interessi sulle spese finali dello Stato` : t`Spesa per interessi del conto dello Stato`,
-    onSelectYear: year => {
-      ctx.state.interestCardYear = year;
-      renderInterestMissionCard(ctx);
-    }
-  });
+  if (!ctx.elements.interestChart?.closest("details:not([open])"))
+    renderEchartsTimeLine(ctx, ctx.elements.interestChart, interestPoints, row.year, {
+      formatValue: view.formatValue,
+      shortFormat: view.shortFormat,
+      zeroBased: view.zeroBased,
+      money: view.money,
+      share: view.share,
+      dark: true,
+      ariaTitle: view.isShare ? t`Quota degli interessi sulle spese finali dello Stato` : t`Spesa per interessi del conto dello Stato`,
+      onSelectYear: year => {
+        ctx.state.interestCardYear = year;
+        const selected = series.find(item => item.year === year);
+        if (selected) renderInterestAnalysis(ctx, selected);
+      }
+    });
   // Il riassunto per i lettori di schermo segue la stessa regola della tessera: senza quota
   // resta la cifra in euro, e l'assenza è detta invece di essere arrotondata a zero.
   must(ctx.elements.interestSummary, "#interest-summary").textContent = `${
@@ -371,7 +423,7 @@ function renderDebtStockScene(ctx: AppContext): SceneView {
         ariaTitle: t`Debito pubblico dal ${points[0]?.year ?? first.year} al ${latest.year}`,
         onSelectYear: year => {
           selection["focus"] = String(year);
-          renderDebtExplorer(ctx);
+          renderDebtExplorer(ctx, "stock");
         }
       });
     },
@@ -414,6 +466,7 @@ function renderDebtInstrumentScene(ctx: AppContext): SceneView {
   const latest = must(rows.at(-1), "ultimo anno della scomposizione per strumento");
   const selection = debtSelection(ctx, "instruments", { year: String(latest.year), slice: "securities" });
   const row = rows.find(item => item.year === Number(selection["year"])) ?? latest;
+  selection["year"] = String(row.year);
   const factor = inflationFactor(ctx, row.year);
   const items: readonly DebtBarItem[] = [
     {
@@ -446,12 +499,19 @@ function renderDebtInstrumentScene(ctx: AppContext): SceneView {
   return {
     controls: "",
     year: { key: "year", selected: row.year, years: rows.map(item => item.year) },
-    stage: categoryBarStage(items, selected, t`Composizione del debito per strumento`),
+    stage: stackedBarStage(items, total, selected.key, { key: "slice", detail: true, showTotal: false, ariaLabel: t`Composizione del debito per strumento` }),
     mount: (stage: HTMLElement) => {
-      mountCategoryBars(ctx, stage, items, selected.key, key => {
-        selection["slice"] = key;
-        renderDebtExplorer(ctx);
-      });
+      mountStackedBar(
+        ctx,
+        stage,
+        items,
+        selected.key,
+        key => {
+          selection["slice"] = key;
+          renderDebtExplorer(ctx, "instruments");
+        },
+        ctx.state.valueMode === "real" && realFactor(ctx, row.year) === null
+      );
     },
     readout:
       metric(
@@ -481,6 +541,7 @@ function renderDebtHolderScene(ctx: AppContext): SceneView {
   const latest = must(rows.at(-1), "ultimo anno della scomposizione per detentore");
   const selection = debtSelection(ctx, "holders", { year: String(latest.year), slice: null });
   const row = rows.find(item => item.year === Number(selection["year"])) ?? latest;
+  selection["year"] = String(row.year);
   const factor = inflationFactor(ctx, row.year);
   const items: DebtHolderBarItem[] = [
     {
@@ -547,7 +608,7 @@ function renderDebtHolderScene(ctx: AppContext): SceneView {
     mount: (stage: HTMLElement) => {
       mountCategoryBars(ctx, stage, items, selected.key, key => {
         selection["slice"] = key;
-        renderDebtExplorer(ctx);
+        renderDebtExplorer(ctx, "holders");
       });
     },
     readout:
@@ -578,6 +639,7 @@ function renderDebtMaturityScene(ctx: AppContext): SceneView {
   const latest = must(rows.at(-1), "ultimo anno della scomposizione per durata");
   const selection = debtSelection(ctx, "maturity", { year: String(latest.year), slice: "upTo1" });
   const row = rows.find(item => item.year === Number(selection["year"])) ?? latest;
+  selection["year"] = String(row.year);
   const factor = inflationFactor(ctx, row.year);
   const items: readonly DebtBarItem[] = [
     {
@@ -621,7 +683,7 @@ function renderDebtMaturityScene(ctx: AppContext): SceneView {
     mount: (stage: HTMLElement) => {
       mountCategoryBars(ctx, stage, items, selected.key, key => {
         selection["slice"] = key;
-        renderDebtExplorer(ctx);
+        renderDebtExplorer(ctx, "maturity");
       });
     },
     readout:
@@ -653,68 +715,141 @@ function renderDebtMaturityScene(ctx: AppContext): SceneView {
 // Il pannello non è più un oggetto costruito all'import: nasce da qui con il contesto
 // in mano e vive in ctx.playgrounds, così le scene leggono lo stato che gli viene passato.
 export function createDebtPlayground(ctx: AppContext): PlaygroundController {
-  return mountPlayground<DebtSceneId>(ctx, {
-    deck: {
-      attr: "debt-scene-id",
-      urlParam: "scene",
-      readSceneId: state => state.debtSceneId,
-      writeSceneId: (state, sceneId) => {
-        state.debtSceneId = sceneId;
+  const cards = new Map<DebtSceneId, PlaygroundController>();
+  for (const scene of debtScenes) {
+    cards.set(
+      scene.id,
+      mountPlayground<DebtSceneId>(ctx, {
+        fixedScene: scene.id,
+        chartStateKey: `debt-playground-stage.${scene.id}`,
+        deck: {
+          attr: "debt-scene-id",
+          urlParam: "scene",
+          readSceneId: state => state.debtSceneId,
+          writeSceneId: (state, sceneId) => {
+            state.debtSceneId = sceneId;
+          }
+        },
+        deckScenes: debtScenes,
+        sceneUrlKeys: {
+          stock: { focus: "anno", unit: "modo" },
+          instruments: { year: "anno", slice: "voce" },
+          holders: { year: "anno", slice: "voce" },
+          maturity: { year: "anno", slice: "voce" }
+        },
+        readSelections: state => state.debtSelections,
+        renderers: {
+          stock: () => ({ ...renderDebtStockScene(ctx), title: t`Stock e andamento` }),
+          instruments: () => ({ ...renderDebtInstrumentScene(ctx), title: t`Forma` }),
+          holders: () => ({ ...renderDebtHolderScene(ctx), title: t`Detentori` }),
+          maturity: () => ({ ...renderDebtMaturityScene(ctx), title: t`Durata all’emissione` })
+        },
+        elementsFor: () => {
+          const prefix = debtSectionId(scene.id);
+          return {
+            deck: null,
+            number: document.getElementById(`${prefix}-number`),
+            title: document.getElementById(`${prefix}-title`),
+            lead: document.getElementById(`${prefix}-lead`),
+            controls: document.getElementById(`${prefix}-controls`),
+            stage: document.getElementById(`${prefix}-stage`),
+            readout: document.getElementById(`${prefix}-readout`),
+            boundary: document.getElementById(`${prefix}-boundary`),
+            source: document.getElementById(`${prefix}-source`),
+            playground: document.getElementById(prefix),
+            euro: document.getElementById(`${prefix}-euro`)
+          };
+        },
+        guard: () => ctx.state.debt !== null,
+        onControlChange: (_sceneId, key, selection) => {
+          if (key === "year") delete selection["slice"];
+        }
+      })
+    );
+  }
+  const renderComposition = (): void => {
+    const selected = ctx.state.debtCompositionSceneId;
+    for (const scene of debtScenes) {
+      if (scene.id === "stock") continue;
+      const card = document.getElementById(debtSectionId(scene.id));
+      if (card) card.hidden = scene.id !== selected;
+    }
+    createModeTabs(
+      ctx.elements.debtDeck,
+      [
+        { id: "instruments", label: t`Forma` },
+        { id: "holders", label: t`Detentori` },
+        { id: "maturity", label: t`Durata` }
+      ],
+      selected,
+      id => {
+        if (id !== "instruments" && id !== "holders" && id !== "maturity") return;
+        const year = ctx.state.debtSelections[ctx.state.debtCompositionSceneId]?.["year"];
+        if (year) ctx.state.debtSelections[id] = { ...ctx.state.debtSelections[id], year, slice: null };
+        ctx.state.debtCompositionSceneId = id;
+        ctx.state.debtSceneId = id;
+        renderComposition();
+        document.dispatchEvent(new Event("capturepagestate"));
+      }
+    );
+    cards.get(selected)?.render();
+    ctx.elements.debtDeck?.setAttribute("aria-label", t`Composizione del debito`);
+  };
+  return {
+    render: sceneId => {
+      if (sceneId === undefined) {
+        cards.get("stock")?.render();
+        renderComposition();
+      } else {
+        const scene = debtScenes.find(item => item.id === sceneId);
+        if (scene) cards.get(scene.id)?.render();
       }
     },
-    deckScenes: debtScenes,
-    sceneUrlKeys: {
-      stock: { focus: "anno", unit: "modo" },
-      instruments: { year: "anno", slice: "voce" },
-      holders: { year: "anno", slice: "voce" },
-      maturity: { year: "anno", slice: "voce" }
-    },
-    readSelections: state => state.debtSelections,
-    renderers: {
-      stock: () => renderDebtStockScene(ctx),
-      instruments: () => renderDebtInstrumentScene(ctx),
-      holders: () => renderDebtHolderScene(ctx),
-      maturity: () => renderDebtMaturityScene(ctx)
-    },
-    elementsFor: () => ({
-      deck: ctx.elements.debtDeck,
-      number: ctx.elements.debtPlaygroundNumber,
-      title: ctx.elements.debtPlaygroundTitle,
-      lead: ctx.elements.debtPlaygroundLead,
-      controls: ctx.elements.debtPlaygroundControls,
-      stage: ctx.elements.debtPlaygroundStage,
-      readout: ctx.elements.debtPlaygroundReadout,
-      boundary: ctx.elements.debtPlaygroundBoundary,
-      source: ctx.elements.debtPlaygroundSource,
-      playground: ctx.elements.debtPlayground,
-      euro: ctx.elements.debtPlaygroundEuro
-    }),
-    guard: () => ctx.state.debt !== null,
-    onControlChange: (_sceneId, key, selection) => {
-      if (key === "year") delete selection["slice"];
+    bind: () => {
+      cards.forEach(card => {
+        card.bind();
+      });
+      document.getElementById("interest-history")?.addEventListener("toggle", () => {
+        renderInterestMissionCard(ctx);
+      });
+      if (ctx.elements.debtPlayground)
+        window.addEventListener("hashchange", () => {
+          restoreDebtLocation(ctx);
+        });
     }
+  };
+}
+
+function debtSectionId(scene: DebtSceneId): string {
+  return scene === "stock" ? "debt-playground" : `debt-${scene}`;
+}
+
+export function restoreDebtLocation(ctx: AppContext): void {
+  const requested = new URLSearchParams(location.search).get("scene");
+  const scene = debtScenes.find(item => item.id === requested);
+  let id = location.hash.slice(1);
+  // Previous scene links all pointed to the same container, now reserved for stock.
+  if (!id || ["debt-playground", "debt-playground-stage", "debito-esplora"].includes(id)) id = scene ? debtSectionId(scene.id) : id;
+  const composition = debtScenes.find(item => item.id !== "stock" && id.startsWith(debtSectionId(item.id)));
+  if (composition && composition.id !== "stock") {
+    const changed = ctx.state.debtCompositionSceneId !== composition.id;
+    ctx.state.debtCompositionSceneId = composition.id;
+    ctx.state.debtSceneId = composition.id;
+    if (changed) renderDebtExplorer(ctx);
+  }
+  const targetId = composition && id === debtSectionId(composition.id) ? "debt-composition" : id;
+  const target = targetId ? document.getElementById(targetId) : null;
+  if (!target) return;
+  const details = target.closest("details");
+  if (details instanceof HTMLDetailsElement) details.open = true;
+  requestAnimationFrame(() => {
+    target.scrollIntoView({ block: "start" });
   });
 }
 
-// La domanda del titolo ("quanto debito?") ha la sua risposta nella prima frase della
-// sezione: senza, il primo numero grande della pagina è quello degli interessi e un lettore
-// che scorre legge 104,8 mld € come se fosse il debito. Lo scrive il codice dai dati, non
-// l'HTML, così non resta indietro quando Eurostat pubblica un anno nuovo.
-function renderDebtIntroAnswer(ctx: AppContext): void {
-  const answer = ctx.elements.debtIntroAnswer;
-  const debt = ctx.state.debt;
-  if (!answer || !debt) return;
-  const row = [...debt.stock].reverse().find(item => Number.isFinite(item.euro) && Number.isFinite(item.gdpShare));
-  const factor = row ? (ctx.state.valueMode === "real" ? realFactor(ctx, row.year) : 1) : null;
-  answer.textContent =
-    row && factor != null
-      ? t`A fine ${row.year} il debito pubblico italiano vale ${formatCompactMoney(row.euro * factor)}, ${numberArticle(row.gdpShare)}${decimalFormatter.format(row.gdpShare)}% del PIL.`
-      : "";
-}
-
-export function renderDebtExplorer(ctx: AppContext): void {
-  renderDebtIntroAnswer(ctx);
-  playground(ctx, "debt").render();
+export function renderDebtExplorer(ctx: AppContext, sceneId?: DebtSceneId): void {
+  if (sceneId !== undefined) ctx.state.debtSceneId = sceneId;
+  playground(ctx, "debt").render(sceneId);
   // L'HTML spedisce mazzo e pannello già scritti, con la prima domanda e la riga di attesa:
   // finché debt.json non arriva al posto del cuore della pagina c'era un rettangolo bianco
   // alto 450px, e per chi non esegue JavaScript le quattro domande non esistevano.

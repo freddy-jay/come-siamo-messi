@@ -1411,6 +1411,7 @@ export interface AppState {
   interestCardYear: number | null;
   taxFocus: string | null;
   debtSceneId: DebtSceneId;
+  debtCompositionSceneId: Exclude<DebtSceneId, "stock">;
   debtSelections: Partial<Record<DebtSceneId, SceneSelection>>;
   wealth: WealthSnapshot | null;
   wealthSceneId: WealthSceneId;

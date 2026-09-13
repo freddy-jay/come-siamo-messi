@@ -40,6 +40,13 @@ verifica ordine, indipendenza delle schede, cambio lingua e destinazioni precede
 Il cambio anno aggiorna solo la scheda interessata; tema e inflazione restano condivisi.
 I comandi degli anni seguono il grafico, con l'anno recente selezionato sottolineato.
 
+Debito apre con stock e andamento, poi raccoglie Forma, Detentori e Durata nella
+stessa scheda. Cambiare lettura conserva l'anno disponibile senza modificare lo stock.
+La Forma è una barra al 100% con tutte le componenti; detentori e durata mantengono
+righe leggibili. Gli interessi hanno una sintesi BDAP e una miniatura, con storico e
+saldo in un dettaglio espandibile. I link precedenti aprono le sezioni equivalenti.
+Verifica browser: `node scripts/check-debt-order-browser.ts`, con gli stessi parametri.
+
 Serve Node.js 24 (`engines.node` in `package.json` dice `24.x`, la stessa versione usata dalla CI in `.github/workflows/check.yml`). Le dipendenze vanno installate una volta: sono strumenti di sviluppo (TypeScript, ESLint, Prettier, Playwright per i due controlli col browser facoltativi), il sito non ne carica nessuna nel browser.
 
 ```sh

@@ -20,6 +20,7 @@ async function main(): Promise<void> {
       const page = await context.newPage();
       await page.goto(site + card.path, { waitUntil: "networkidle" });
       if (card.id === "pension") await page.locator("#pension-state-detail > summary").click();
+      else await page.locator("#interest-history > summary").click();
       const toggle = page.locator(`#${card.id}-euro [role="switch"]`);
       assert.equal(await toggle.count(), 1, `${card.id}: inflation is directly available on the static euro card`);
       const chart = page.locator(`#${card.id}-chart`);
@@ -68,6 +69,7 @@ async function main(): Promise<void> {
       const page = await context.newPage();
       await page.goto(site + config.path, { waitUntil: "networkidle" });
       if (config.toggle === "pension") await page.locator("#pension-state-detail > summary").click();
+      else await page.locator("#interest-history > summary").click();
       const answer = page.locator(`${config.toggle === "pension" ? "#pensions-pensioners" : "#debt-playground"} [data-playground-answer] b`).first();
       const value = await answer.innerText();
       await page.locator(`#${config.toggle}-euro [role="switch"]`).click();

@@ -29,6 +29,12 @@ persone uniche. La missione statale 025 e le proiezioni sono dettagli espandibil
 La priorità di UX è favorire comprensione e curiosità con poche azioni chiare:
 grafico prima dei comandi degli anni e aggiornamento della sola scheda interessata.
 
+Debito apre con lo stock Eurostat, seguito da un'unica scheda con Forma, Detentori e
+Durata. La barra al 100% della Forma ricostruisce il totale con categorie disgiunte;
+le altre letture conservano tutte le righe e la distinzione tra durata originaria e
+vita residua. Gli interessi BDAP sono una sintesi secondaria, con dati del bilancio
+centrale dichiarati e accesso alla serie completa, al saldo e alla rivalutazione.
+
 - **Valori prima, variazioni subito dopo.** L’importo corrente resta in euro; ogni confronto mostra insieme differenza in euro e percentuale, perché una percentuale da sola può ingigantire voci piccole.
 - **Confronti equi, non classifiche facili.** Tra periodi diversi useremo quota sul totale e variazione annualizzata; valori nominali assoluti restano disponibili, ma non saranno l’unica lettura.
 - **Nessuno zero inventato.** Una serie parte dal primo anno davvero confrontabile; dati mancanti e cambi di classificazione devono essere visibili.
@@ -71,7 +77,7 @@ La scheda “Quali movimenti meritano attenzione?” rispondeva a una domanda ge
 
 ### 4. Quanto ci costa il debito?
 
-**Scelta: pubblicata come costo corrente, senza fingere di avere l’intero stock — ora in cima a `/debito-pubblico.html`, non più su Analisi.** Una timeline cliccabile per oneri da interessi, saldo primario e saldo netto mostra quanto il servizio del debito modifica il risultato annuale. Non usiamo questi dati BDAP da soli per lo stock del debito, la sua composizione o le scadenze: per quello la pagina dedicata usa Eurostat (vedi sotto). La scheda è stata spostata per stare accanto alle quattro scene che rispondono da un altro punto di vista, invece di restare isolata su Analisi.
+**Scelta: pubblicata come costo corrente nella sezione secondaria degli interessi su `/debito-pubblico.html`.** Una sintesi con miniatura precede la serie completa espandibile, con interessi, saldo primario e saldo netto. Non usiamo questi dati BDAP da soli per lo stock del debito, la sua composizione o le scadenze: la pagina apre con lo stock Eurostat. Le due fonti e i diversi perimetri restano dichiarati nelle rispettive schede.
 
 ### 5. Lo Stato fa quello che promette, in spesa e in entrata?
 

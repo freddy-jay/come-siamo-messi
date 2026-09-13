@@ -1012,6 +1012,25 @@ html.nav-locked { overflow: hidden; }
 .page-detail[open] > summary::before { content: "−"; }
 #pensioni > .analysis-playground { margin-top: 24px; }
 #pensioni :is(.analysis-playground, .page-detail, #pension-title, #pension-chart) { scroll-margin-top: 96px; }
+#debito :is(.analysis-playground, .composition-card, .interest-overview, .page-detail, #interest-chart) { scroll-margin-top: 96px; }
+.composition-card, .interest-overview { margin-top: 24px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+.composition-card > header, .interest-overview { padding: 20px 16px; }
+.composition-card > header h2, .interest-overview > h2 { margin: 0 0 16px; font-family: var(--font-display); font-size: 24px; line-height: 1.15; }
+.composition-card > .analysis-playground { border: 0; border-radius: 0; margin: 0; box-shadow: none; }
+.composition-card > .analysis-playground[hidden] { display: none; }
+#debt-deck button { min-width: 44px; }
+.interest-preview { display: grid; gap: 20px; }
+#interest-latest-value > div { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+#interest-latest-value b { font-family: var(--font-display); font-size: var(--type-figure); line-height: 1.15; }
+#interest-latest-value small { color: var(--muted); font-size: 13px; line-height: 1.5; }
+#interest-mini { height: 100px; width: 100%; min-width: 0; }
+#interest-mini-coverage:empty { display: none; }
+#interest-history .analysis-card-value { grid-template-columns: 1fr; }
+@media (min-width: 1024px) {
+  .composition-card > header, .interest-overview { padding: 24px; }
+  .composition-card > header h2, .interest-overview > h2 { font-size: 32px; }
+  .interest-preview { grid-template-columns: minmax(0, 34fr) minmax(0, 66fr); align-items: center; }
+}
 @media (max-width: 767px) {
   #pensioni .analysis-card-value { grid-template-columns: 1fr; }
 }
@@ -1072,6 +1091,10 @@ html.nav-locked { overflow: hidden; }
 .year-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .year-grid button { padding-inline: 4px; }
 .analysis-card-dark .timeline-controls { color: var(--on-dark); }
+.analysis-card-dark .recent-years button { color: var(--on-dark-soft); }
+.analysis-card-dark .recent-years [data-year][aria-pressed="true"] { color: var(--on-dark); border-bottom-color: var(--on-dark-accent); }
+.analysis-card-dark .recent-years [data-all-years], .analysis-card-dark .timeline-controls [data-compare-start] { color: var(--on-dark-accent); }
+.analysis-card-dark .recent-years button:hover, .analysis-card-dark .timeline-controls [data-compare-start]:hover { color: var(--on-dark); background: var(--on-dark-fill); }
 @media (max-width: 767px) {
   .year-picker { inset: auto 0 0 !important; width: 100%; max-width: none; max-height: 75dvh; padding: 16px 16px max(16px, env(safe-area-inset-bottom)); border-radius: var(--radius) var(--radius) 0 0; }
 }

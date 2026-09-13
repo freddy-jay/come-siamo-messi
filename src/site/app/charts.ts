@@ -637,6 +637,7 @@ export interface MiniBarOptions {
 export function renderEchartsSparkline(container: HTMLElement | null, bars: readonly MiniBar[], options: MiniBarOptions): void {
   const library = echartsLibrary();
   if (!library || !container || !bars.length) return;
+  const existing = library.getInstanceByDom(container);
   const { ariaTitle, formatValue, axis = false, highlight, shape } = options;
   const chart = chartFor(library, container);
   container.setAttribute("aria-label", ariaTitle);
@@ -709,9 +710,10 @@ export function renderEchartsSparkline(container: HTMLElement | null, bars: read
           }
     ]
   });
-  new ResizeObserver(() => {
-    chart.resize();
-  }).observe(container);
+  if (!existing)
+    new ResizeObserver(() => {
+      chart.resize();
+    }).observe(container);
 }
 
 // Stage dei playground basato su ECharts: il markup resta stabile tra i render della stessa

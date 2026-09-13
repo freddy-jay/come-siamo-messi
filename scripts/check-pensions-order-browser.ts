@@ -38,7 +38,9 @@ try {
     return changed;
   });
   assert.deepEqual(changedOtherCards, [], "Changing one year must not rebuild unrelated cards");
-  await page.goto(origin + "/pensioni?scene=funding&anno=2020", { waitUntil: "networkidle" });
+  await page.goto(origin + "/pensioni?scene=funding&anno=2020#pensions-playground", { waitUntil: "networkidle" });
+  const fundingBox = await page.locator("#pensions-funding").boundingBox();
+  assert.ok(fundingBox && fundingBox.y >= 0 && fundingBox.y < 160, "Old shared anchors open the funding section");
   assert.equal(await primary.innerText(), answer, "A secondary scene link does not replace the primary answer");
   assert.match(await page.locator("#pensions-funding [data-playground-answer]").innerText(), /2020/);
   const beneficiaries = page.locator('#pensions-pensioners-stage [role="slider"]');

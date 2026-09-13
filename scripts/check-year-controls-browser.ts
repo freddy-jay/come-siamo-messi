@@ -80,7 +80,9 @@ try {
   ]) {
     const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme });
     await page.goto(`${origin}/${config.path}?scene=${config.scene}`, { waitUntil: "networkidle" });
-    const card = page.locator(config.prefix === "pensions" ? "#pensions-funding" : `#${config.prefix}-playground`);
+    const card = page.locator(
+      config.prefix === "pensions" ? "#pensions-funding" : config.prefix === "debt" ? `#debt-${config.scene}` : `#${config.prefix}-playground`
+    );
     const all = card.locator(".playground-years [data-all-years]");
     await all.click();
     await card.locator('[data-year-picker]:visible [data-year="2020"]').click();
