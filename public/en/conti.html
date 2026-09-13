@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0066cc" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
+    <meta name="description" content="Italian public finance data made readable: State budget revenue and spending, public debt, taxes and household wealth. Only official sources: MEF, ISTAT, Eurostat, Banca d’Italia.">
+    <link rel="canonical" href="https://www.comesiamomessi.it/en/conti">
+    <link rel="alternate" hreflang="it" href="https://www.comesiamomessi.it/conti">
+    <link rel="alternate" hreflang="en" href="https://www.comesiamomessi.it/en/conti">
+    <link rel="alternate" hreflang="x-default" href="https://www.comesiamomessi.it/conti">
+    <meta property="og:site_name" content="Come siamo messi?">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Where does the money come from and where does it go? · Come siamo messi?">
+    <meta property="og:description" content="Italian public finance data made readable: State budget revenue and spending, public debt, taxes and household wealth. Only official sources: MEF, ISTAT, Eurostat, Banca d’Italia.">
+    <meta property="og:url" content="https://www.comesiamomessi.it/en/conti">
+    <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
+    <meta property="og:image:width" content="2400">
+    <meta property="og:image:height" content="1260">
+    <meta property="og:image:alt" content="Come siamo messi? Follow the public money: the State accounts with data from the Ministry of Economy and Finance (MEF), ISTAT, Eurostat and Banca d’Italia">
+    <meta name="twitter:card" content="summary_large_image">
+    <title>Where does the money come from and where does it go? · Come siamo messi?</title>
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
+    <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=198">
+    <link rel="stylesheet" href="/styles.css?v=198">
+    <link rel="stylesheet" href="/learning.css?v=198">
+    <script defer src="/vendor/echarts.min.js?v=198"></script>
+    <script type="module" src="/app.js?v=198"></script>
+    <script>
+      window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    </script>
+    <script defer src="/_vercel/insights/script.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#contenuto">Skip to content</a>
+    <header class="site-header" data-source="mef">
+      <a class="brand" href="/en"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
+      <nav aria-label="Main navigation">
+        <a href="/en/conti">The accounts</a>
+        <a href="/en/previsto-e-speso">Planned vs spent</a>
+        <a href="/en/le-mie-tasse">My taxes</a>
+        <a href="/en/pensioni">Pensions</a>
+        <a href="/en/debito-pubblico">Public debt</a>
+        <a href="/en/ricchezza">Wealth</a>
+        <a href="/en/regioni">Regions</a>
+        <a href="/en/europa">Europe</a><a href="/en/lavoro">Jobs</a><a href="/en/crescita">Growth</a><a href="/en/pressione-fiscale">Tax burden</a>
+        <a href="/en/redditi">Income</a>
+        <a href="/conti" hreflang="it" lang="it">Italiano</a>
+      </nav>
+    </header>
+
+    <main id="contenuto">
+      <section class="accounts-intro" id="top"><h1>Where does the money come from and where does it go?</h1></section>
+
+      <section class="accounts-section" id="conti">
+        <div class="sankey-shell">
+          <div class="sankey-toolbar">
+            <div><span class="live-dot"></span><strong id="account-edition">Final accounts …</strong></div>
+            <div class="sankey-toolbar-actions">
+              <label class="sankey-year" for="account-year"><span>Year</span><select id="account-year"></select></label>
+              <div class="view-switch value-switch" id="value-mode-switch" role="group" aria-label="Adjust the values for inflation">
+                <button type="button" class="active" data-value-mode="nominal" aria-pressed="true">As published</button>
+                <button type="button" data-value-mode="real" aria-pressed="false">In today’s euros</button>
+              </div>
+              <span class="sankey-hint">Open a flow to see the detail · billions of euros</span>
+              <button id="sankey-back" type="button" hidden>← Back</button>
+            </div>
+          </div>
+          <div class="inflation-panel" id="inflation-panel" hidden>
+            <button class="inflation-panel-close" id="inflation-panel-close" type="button" aria-label="Close the explanation">×</button>
+            <div class="inflation-note-copy">
+              <p class="eyebrow"><span></span> One number, two readings</p>
+              <h2>100 euros from yesterday aren’t 100 euros today.</h2>
+              <p>Prices rise over the years, so the same euros buy fewer things. “As published” shows the figures exactly as the MEF recorded them at the time. “In today’s euros” converts them into today’s euros using the ISTAT (the national statistics institute) price index, so you can compare distant years without being misled by inflation.</p>
+              <p class="inflation-note-source" id="inflation-source"></p>
+            </div>
+            <div class="inflation-note-demo" id="inflation-example" aria-label="Example of an inflation adjustment"></div>
+          </div>
+          <div class="account-ledger" data-account-ledger></div>
+          <button class="account-flow-toggle" type="button" data-flow-toggle aria-controls="account-flow-visual" aria-expanded="false">See the full flow</button>
+          <div class="sankey-scroll account-flow-visual" id="account-flow-visual">
+            <div id="account-sankey" class="sankey-echart" role="img" aria-label="Flow from the State’s revenue to its spending"></div>
+          </div>
+          <p class="visually-hidden" id="sankey-summary"></p>
+          <section class="sankey-detail" id="sankey-detail" hidden>
+            <button class="detail-close" id="detail-close" type="button" aria-label="Close details">×</button>
+            <div class="detail-copy" id="detail-copy"></div>
+            <div class="detail-history">
+              <div id="detail-chart" class="analysis-echart detail-echart" role="img" aria-label="Trend of the selected category"></div>
+              <p class="visually-hidden" id="detail-chart-summary" aria-live="polite"></p>
+            </div>
+            <div class="detail-breakdown" id="detail-breakdown"></div>
+          </section>
+          <div class="account-kpis" id="account-kpis"></div>
+        </div>
+
+        <div class="account-source-note">
+          <p><b>In brief.</b> The longer a bar, or the wider a band, the more money flows through it. When you open an item, the thinnest bands are drawn at a minimum width so they stay readable: the figure written next to them is still the real one. “To be financed” is the difference between what comes in and what goes out: it isn’t an extra tax and it doesn’t automatically become new debt. With “In today’s euros” switched on, past years are converted into today’s euros; the MEF’s original figure is always the “As published” one. The figures are the final accruals forecasts of the final accounts: what was authorised by year end, not what was actually paid or collected: <a href="/en/previsto-e-speso">the comparison is in Planned vs spent →</a></p>
+          <div id="account-source-links"></div>
+        </div>
+      </section>
+
+      <section class="analysis-section" id="movimenti">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow"><span></span> What to look at</p>
+            <h2>Which changes<br>deserve attention?</h2>
+          </div>
+          <p id="home-anomalies-lead">Here we highlight the items that changed much more than usual this year.</p>
+        </div>
+        <article class="analysis-playground" id="home-anomalies-playground">
+          <header class="playground-head">
+            <div class="playground-answer" data-playground-answer></div>
+            <div class="playground-controls" id="home-anomalies-controls"></div>
+          </header>
+          <div class="playground-stage" id="home-anomalies-stage"></div>
+          <div class="playground-readout" id="home-anomalies-readout" aria-live="polite"></div>
+          <footer class="playground-foot"><p id="home-anomalies-boundary"></p><p id="home-anomalies-source"></p></footer>
+        </article>
+      </section>
+
+      <section class="trend-section" id="andamento">
+        <div class="history-panel">
+          <div class="history-copy">
+            <p class="eyebrow"><span></span> A closer look</p>
+            <h3>One figure, many years.</h3>
+            <p id="history-explanation"></p>
+            <label for="history-measure"><span>Choose the figure</span><select id="history-measure"></select></label>
+          </div>
+          <div class="history-visual">
+            <div id="history-chart" class="analysis-echart history-echart" role="img" aria-label="Historical trend of the State account"></div>
+            <p class="history-summary-note" id="history-summary"></p>
+            <div class="history-comparison" id="history-comparison"></div>
+          </div>
+        </div>
+      </section>
+
+
+
+    </main>
+
+    <footer data-footer>
+      <p>An exploratory project built on public data from the Ragioneria Generale dello Stato (the State General Accounting Department).</p>
+      <nav class="footer-links" data-static-links>
+        <a href="/en/catalogo">Data catalogue</a>
+        <a href="/en/catalogo#atlante">Atlas of the systems</a>
+        <a href="/en/catalogo#copertura">Which questions the data can answer</a>
+      </nav>
+    </footer>
+
+    <div class="toast" id="error-toast" role="alert" hidden>We couldn’t load the data.</div>
+  </body>
+</html>

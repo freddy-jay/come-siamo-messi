@@ -2,6 +2,15 @@
 
 Questo documento conserva solo le scelte editoriali di alto livello. Le domande ancora aperte restano in `questions.md`; specifiche tecniche, formule e raccordi tra dataset andranno documentati separatamente quando un’analisi entra in sviluppo.
 
+## 2026-09 — tutti i temi in pillole e lezioni
+
+La home diventa il catalogo dei percorsi. Conti, previsto/speso, debito, pensioni,
+regioni, Europa, lavoro, crescita, pressione fiscale, tasse, redditi, ricchezza
+e fonti hanno 40 lezioni complessive, con un fatto, confronti modificabili e
+limiti dichiarati. La vista dati conserva gli strumenti completi. Le pillole
+leggono gli stessi snapshot: nessuna nuova fonte e nessun numero congelato.
+Architettura e contratti sono in [docs/learning.md](docs/learning.md).
+
 ## Regole comuni
 
 - **Valori prima, variazioni subito dopo.** L’importo corrente resta in euro; ogni confronto mostra insieme differenza in euro e percentuale, perché una percentuale da sola può ingigantire voci piccole.

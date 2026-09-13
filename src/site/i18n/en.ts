@@ -1,6 +1,529 @@
 // English translations of Italian app and catalogue strings.
 // Tabella di sola lettura testo italiano → testo inglese: le chiavi sono i testi t`…`.
 export const EN: Readonly<Record<string, string>> = {
+  "La scala resta uguale cambiando il confronto.": "The scale stays the same when you change the comparison.",
+  "Come vuoi leggere questo tema?": "How would you like to read this topic?",
+  "Da dove vengono questi dati?": "Where does this data come from?",
+  "Eurostat, spesa delle amministrazioni pubbliche per funzione COFOG. Sono confrontati periodi disponibili per tutti i paesi mostrati.":
+    "Eurostat, general government expenditure by COFOG function. The comparison uses periods available for all the countries shown.",
+  "Come si confronta l’Italia con gli altri paesi?": "How does Italy compare with other countries?",
+  "La stessa misura": "The same measure",
+  "Quanto pesa la sanità pubblica nell’economia?": "How much of the economy goes to public healthcare?",
+  "Confrontare i soli euro favorisce i paesi più grandi. La quota sul PIL mette la spesa in relazione con la dimensione dell’economia.":
+    "Comparing euros alone favours larger countries. The share of GDP relates spending to the size of the economy.",
+  "Scegli un anno comune ai quattro paesi.": "Choose a year shared by all four countries.",
+  "In Italia la sanità pubblica (GF07) vale il {0} del PIL.": "In Italy, public healthcare (GF07) amounts to {0} of GDP.",
+  "Una percentuale del PIL è un rapporto con l’economia, non la quota del bilancio destinata alla sanità.":
+    "A percentage of GDP is a ratio to the economy, not the share of the budget allocated to healthcare.",
+  "Cambia il denominatore": "Change the denominator",
+  "E quanto vale per abitante?": "And how much is that per person?",
+  "Dividere la spesa per gli abitanti risponde a un’altra domanda. È una media: non è la somma ricevuta da ogni persona e non corregge le differenze del costo della vita.":
+    "Dividing expenditure by the population answers a different question. It is an average: it is not the amount each person receives, and it does not adjust for differences in living costs.",
+  "Guarda gli stessi anni e gli stessi paesi in euro per abitante.": "Look at the same years and countries in euros per person.",
+  "La spesa sanitaria pubblica italiana per abitante è {0}.": "Italian public healthcare expenditure per person is {0}.",
+  "Calcolo del portale: spesa pubblica per sanità divisa per la popolazione media dello stesso anno. Euro nominali, non a parità di potere d’acquisto.":
+    "Portal calculation: public healthcare expenditure divided by the average population in the same year. Nominal euros, not adjusted for purchasing power.",
+  "Il paese in cima può cambiare se cambi il denominatore. La domanda deve guidare la scelta della misura.":
+    "The country at the top can change when you change the denominator. Choose the measure that answers your question.",
+  "Spesa e risultati": "Spending and outcomes",
+  "Più spesa significa servizi migliori?": "Does higher spending mean better services?",
+  "Questi conti misurano quanto si spende, non tempi di attesa, risultati scolastici o qualità dei servizi. Le funzioni COFOG descrivono la destinazione della spesa.":
+    "These accounts measure spending, not waiting times, educational outcomes or service quality. COFOG functions describe what the money is spent on.",
+  "Scegli un paese e confronta tre funzioni del suo bilancio.": "Choose a country and compare three functions in its budget.",
+  "Queste sono tre quote della spesa pubblica di {0}. Non sono una classifica della qualità dei servizi.":
+    "These are three shares of public expenditure in {0}. They do not rank service quality.",
+  "Sanità (GF07)": "Healthcare (GF07)",
+  "Istruzione (GF09)": "Education (GF09)",
+  "Protezione sociale (GF10)": "Social protection (GF10)",
+  "Quote sul totale della spesa pubblica, non sul PIL. Tre funzioni selezionate, non l’intero bilancio. Le voci mancanti restano non pubblicate.":
+    "Shares of total public expenditure, not GDP. Three selected functions, not the whole budget. Missing entries remain unpublished.",
+  "Per giudicare i risultati dei servizi occorrono anche indicatori che questi conti non misurano.":
+    "Assessing service outcomes also requires indicators that these accounts do not measure.",
+  "CPT: settore PA consolidato, escluse le imprese pubbliche. Milioni di euro della fonte convertiti in miliardi dal portale. Valori nominali. Trento e Bolzano sono considerati separatamente.":
+    "CPT: consolidated general government, excluding public enterprises. The portal converts the source's millions of euros to billions. Nominal values. Trento and Bolzano are treated separately.",
+  "Entrate meno spese": "Revenue minus expenditure",
+  "Che cosa significa residuo fiscale?": "What does fiscal residual mean?",
+  "Il residuo fiscale è la differenza tra entrate e spese pubbliche attribuite a un territorio. Un valore positivo indica più entrate che spese; non è un giudizio sul territorio.":
+    "The fiscal residual is the difference between public revenue and expenditure attributed to an area. A positive value means revenue exceeds expenditure; it is not a judgement about the area.",
+  "Cambia anno per confrontare quattro esempi agli estremi.": "Change the year to compare four examples at the extremes.",
+  "I territori con entrate superiori alle spese sono {0} su {1}.": "In {0} of the {1} territories, revenue exceeds expenditure.",
+  "Elaborazione del portale: residuo = entrate meno spese. Sono mostrate le due differenze più alte e le due più basse; tutte le regioni sono nella vista dati. Nessuna percentuale su saldi che cambiano segno.":
+    "Portal calculation: residual = revenue minus expenditure. The two highest and two lowest differences are shown; the data view contains every region. No percentages are calculated on balances that change sign.",
+  "Il segno del saldo dice quale flusso prevale, non se una regione sia migliore di un’altra.":
+    "The sign of the balance tells you which flow is larger, not whether one region is better than another.",
+  "Dietro la differenza": "Behind the difference",
+  "Che cosa nasconde un saldo?": "What can a balance hide?",
+  "Lo stesso saldo può nascere da flussi molto diversi. Guardare entrate e spese separatamente evita di confondere il saldo con tutto ciò che si versa o si riceve.":
+    "The same balance can result from very different flows. Looking at revenue and expenditure separately avoids confusing the balance with everything paid or received.",
+  "Scegli una regione.": "Choose a region.",
+  "Per {0} il residuo è {1}.": "For {0}, the residual is {1}.",
+  "Entrate pubbliche": "Public revenue",
+  "Spese pubbliche": "Public expenditure",
+  "Un confronto tra importi totali risente anche delle dimensioni e del numero di abitanti dei territori.":
+    "Comparisons of total amounts also reflect differences in the size and population of the areas.",
+  "Chi spende nel territorio": "Who spends in the area",
+  "È tutta spesa del governo regionale?": "Is it all regional government expenditure?",
+  "La spesa attribuita a un territorio comprende amministrazioni centrali, regionali e locali. Non coincide con il bilancio dell’ente Regione né con ciò che decide il suo presidente.":
+    "Expenditure attributed to an area includes central, regional and local administrations. It is not the regional authority's budget or simply what its president decides.",
+  "Confronta i livelli di amministrazione per una regione.": "Compare levels of government within a region.",
+  "In {0}, le amministrazioni centrali spendono {1}.": "In {0}, central government spends {1}.",
+  "Amministrazioni centrali": "Central government",
+  "Amministrazioni regionali": "Regional government",
+  "Amministrazioni locali": "Local government",
+  "“Spesa in una regione” e “spesa della Regione” descrivono perimetri diversi.":
+    "“Spending in a region” and “spending by the regional authority” cover different things.",
+  "Tutti i temi, direttamente nei dati": "Every topic, straight to the data",
+  "Una domanda alla volta": "One question at a time",
+  "Apri i dati": "Open the data",
+  "Apri la pillola": "Open the topic",
+  "Leggi le lezioni": "Read the lessons",
+  "Solo i dati": "Data only",
+  "Come leggere le fonti, distinguere le pubblicazioni e trovare i dati originali.":
+    "How to read sources, distinguish publications and find the original data.",
+  "Apri il catalogo": "Open the catalogue",
+  "Leggi la pillola sulle fonti": "Read the lessons on sources",
+  "Nel {0}, il 10% più ricco delle famiglie possiede questa quota del patrimonio netto: {1}.":
+    "In {0}, the wealthiest 10% of households own this share of net wealth: {1}.",
+  "Banca d’Italia · Conti distributivi sulla ricchezza · Ultima osservazione annuale, {0}. Statistiche sperimentali.":
+    "Banca d’Italia · Conti distributivi sulla ricchezza · Latest annual observation, {0}. Experimental statistics.",
+  "Il dato sulla ricchezza non è disponibile in questo momento. Le altre pillole rimangono accessibili.":
+    "The wealth figure is currently unavailable. The other topics remain accessible.",
+  "{0} trimestre {1}": "Quarter {0}, {1}",
+  "Anno {0}, trimestre non pubblicato": "Year {0}, quarter not published",
+  "Statistiche sperimentali. Valori nominali, senza correzione per l’inflazione.": "Experimental statistics. Nominal values, without adjustment for inflation.",
+  "Di chi è la ricchezza delle famiglie italiane?": "Who owns Italian households' wealth?",
+  "Chi la possiede": "Who owns it",
+  "Come si divide la ricchezza?": "How is wealth shared?",
+  "Immagina 100 famiglie ordinate dalla meno ricca alla più ricca. I quadratini contano le famiglie; le barre mostrano la loro quota di patrimonio.":
+    "Imagine 100 households ordered from least to most wealthy. The squares count households; the bars show their share of wealth.",
+  "Cambia anno per confrontare la distribuzione.": "Change the year to compare the distribution.",
+  "Il 10% più ricco possiede questa quota del patrimonio netto: {0}.": "The wealthiest 10% own this share of net wealth: {0}.",
+  "Il 40% centrale": "The middle 40%",
+  "Il 50% meno ricco": "The least wealthy 50%",
+  "Elaborazione del portale: la quota del gruppo centrale è calcolata per differenza. Un quadratino rappresenta l’1% delle famiglie. La scala delle barre va da 0 a 100%.":
+    "Portal calculation: the middle group's share is calculated by subtraction. One square represents 1% of households. The bars use a scale from 0 to 100%.",
+  "Una quota di famiglie e una quota di ricchezza hanno denominatori diversi.": "A share of households and a share of wealth have different denominators.",
+  "Beni meno debiti": "Assets minus debts",
+  "Che cosa conta come ricchezza?": "What counts as wealth?",
+  "Il patrimonio netto è il valore dei beni posseduti meno i debiti. Il reddito è invece ciò che ricevi in un periodo: uno stipendio non è il patrimonio.":
+    "Net wealth is the value of assets owned minus debts. Income is what you receive over a period: a salary is not your wealth.",
+  "Confronta i beni con il patrimonio dopo i debiti.": "Compare assets with wealth after subtracting debts.",
+  "Tolti i debiti": "After debts",
+  "Il patrimonio netto delle famiglie è {0}.": "Household net wealth is {0}.",
+  "Attività: beni e risparmi": "Assets: property and savings",
+  "Passività: debiti da sottrarre": "Liabilities: debts to subtract",
+  "Solo i beni": "Assets only",
+  "Prima di sottrarre i debiti, il valore delle attività è {0}.": "Before subtracting debts, assets are worth {0}.",
+  "Attività totali": "Total assets",
+  "Questo è il patrimonio lordo. Comprende anche beni finanziati con un mutuo o un altro debito.":
+    "This is gross wealth. It also includes assets financed by a mortgage or another loan.",
+  "Per confrontare patrimoni bisogna sottrarre i debiti e usare lo stesso momento di osservazione.":
+    "Comparing wealth requires subtracting debts and using the same observation date.",
+  "La famiglia a metà": "The household in the middle",
+  "Quanto possiede la famiglia a metà?": "How much does the household in the middle own?",
+  "La mediana è il valore a metà dell’ordinamento delle famiglie. La media è il patrimonio totale diviso per il numero di famiglie: i patrimoni molto alti la spostano verso l’alto.":
+    "The median is the value halfway along the ordered list of households. The mean is total wealth divided by the number of households: very large fortunes pull it upwards.",
+  "Confronta media e mediana negli anni.": "Compare the mean and median over time.",
+  "Mediana per famiglia: {0}. Media per famiglia: {1}.": "Median per household: {0}. Mean per household: {1}.",
+  "Mediana: il valore a metà": "Median: the middle value",
+  "Media: totale diviso famiglie": "Mean: total divided by households",
+  "La media da sola non descrive come vive la famiglia che si trova a metà della distribuzione.":
+    "The mean alone does not describe life for the household in the middle of the distribution.",
+  "Redditi {0}, dichiarazioni {1}": "{0} income, {1} tax returns",
+  "Reddito complessivo dichiarato, inclusa cedolare secca; esclusi i redditi del quadro LM. Non coincide con lo stipendio netto.":
+    "Total declared income, including the flat-rate tax on rental income; excluding income reported in section LM. This is not take-home pay.",
+  "Fino a 15.000 €": "Up to €15,000",
+  "Oltre 15.000, fino a 29.000 €": "Over €15,000, up to €29,000",
+  "Oltre 29.000, fino a 50.000 €": "Over €29,000, up to €50,000",
+  "Oltre 50.000 €": "Over €50,000",
+  "Quanto dichiarano gli italiani?": "How much income do Italians declare?",
+  "Chi stiamo contando": "Who we are counting",
+  "Quante persone dichiarano un reddito?": "How many people declare income?",
+  "Il totale riguarda chi compare nelle dichiarazioni, non tutti gli abitanti. I gruppi per età aiutano a capire chi stiamo confrontando.":
+    "The total covers people appearing in tax returns, not the whole population. Age groups help us understand who we are comparing.",
+  "Leggi i gruppi di età nella stessa pubblicazione.": "Read the age groups within the same publication.",
+  "Nelle dichiarazioni sono presenti {0}.": "The tax returns include {0}.",
+  "Prima del confronto, controlla chi entra nel totale: contribuenti, lavoratori e abitanti non sono la stessa popolazione.":
+    "Before comparing, check who is included: taxpayers, workers and residents are not the same population.",
+  "Come si distribuiscono": "How income is distributed",
+  "In quali fasce si trovano i redditi?": "Which bands contain people's income?",
+  "Il MEF pubblica classi di reddito. Le raggruppiamo in quattro fasce, mantenendo i confini delle classi ufficiali. Dove una cella manca, non inventiamo un conteggio.":
+    "MEF publishes income bands. We combine them into four groups, retaining the official boundaries. Where a cell is missing, we do not invent a count.",
+  "Scegli una fascia di età.": "Choose an age group.",
+  "Nel gruppo {0} sono presenti {1}.": "The {0} group contains {1}.",
+  "Raggruppamento del portale delle classi MEF. Se anche una cella della fascia non è pubblicata, il totale della barra resta non pubblicato.":
+    "Portal grouping of MEF bands. If even one cell in a group is unpublished, the bar's total also remains unpublished.",
+  "Le classi mostrano una distribuzione. Non permettono di conoscere il reddito esatto di ogni persona.":
+    "Bands show a distribution. They do not reveal each person's exact income.",
+  "Il limite del confronto": "The limits of comparison",
+  "Possiamo sapere una posizione precisa?": "Can we know an exact position?",
+  "Dentro una classe non sappiamo come si distribuiscono le persone. Per questo il confronto distingue chi sta in classi inferiori, nella stessa classe e in classi superiori.":
+    "We do not know how people are distributed within a band. The comparison therefore separates people in lower bands, the same band and higher bands.",
+  "Prova questi importi illustrativi, senza inserire dati personali.": "Try these illustrative amounts without entering personal data.",
+  "Un reddito di {0} ricade nella classe ufficiale «{1}».": "An income of {0} falls within the official band “{1}”.",
+  "Classi inferiori": "Lower bands",
+  "Stessa classe": "Same band",
+  "Classi superiori": "Higher bands",
+  "Elaborazione del portale: gli intervalli includono l’incertezza delle celle non pubblicate. Nessuna interpolazione dentro le classi.":
+    "Portal calculation: the intervals include uncertainty from unpublished cells. No interpolation within bands.",
+  "Una posizione stimata senza dichiarare l’incertezza direbbe più di quanto pubblica la fonte.":
+    "An estimated position that hides uncertainty would claim more than the source publishes.",
+  "Previsioni definitive di competenza: entrate previste e spese autorizzate, non pagamenti effettivi. Perimetro del solo bilancio dello Stato.":
+    "Final accrual-based appropriations: expected revenue and authorised expenditure, not actual payments. Covers the State budget only.",
+  "Bilancio dello Stato {0}": "{0} State budget",
+  "Una cassa comune": "A common pot",
+  "Le tasse finanziano una spesa precisa?": "Do taxes fund a specific expense?",
+  "Le entrate tributarie finanziano il bilancio insieme ad altre entrate. Non possiamo seguire il singolo euro di IRPEF fino a una scuola o a un ospedale.":
+    "Tax revenue funds the budget alongside other revenue. We cannot trace an individual euro of personal income tax to a school or hospital.",
+  "Confronta le fonti di entrata previste.": "Compare the expected sources of revenue.",
+  "Le entrate tributarie previste sono {0}.": "Expected tax revenue is {0}.",
+  "Entrate extratributarie": "Non-tax revenue",
+  "Alienazioni e riscossione crediti": "Asset sales and loan recoveries",
+  "La ricevuta delle tasse è una rappresentazione delle proporzioni del bilancio, non il tracciamento di un pagamento.":
+    "The tax receipt represents budget proportions; it does not trace an actual payment.",
+  "Le proporzioni della spesa": "Spending proportions",
+  "Come si dividerebbe un importo illustrativo?": "How would an illustrative amount be split?",
+  "Prendiamo un importo scelto per l’esempio e lo dividiamo nelle stesse proporzioni delle spese autorizzate. Non è una stima della tua imposta.":
+    "We take an amount chosen for this example and divide it in the same proportions as authorised expenditure. This is not an estimate of your tax.",
+  "Cambia l’importo dell’esempio.": "Change the amount in the example.",
+  "Questi {0} sono ripartiti secondo le quote del bilancio {1}.": "This {0} is divided according to the shares in the {1} budget.",
+  "Spese correnti, esclusi gli interessi": "Current expenditure, excluding interest",
+  "Spese in conto capitale": "Capital expenditure",
+  "Esempio del portale, calcolato sulle spese autorizzate. Non attribuisce la tua IRPEF a una destinazione reale.":
+    "Portal example, calculated from authorised expenditure. It does not assign your personal income tax to an actual destination.",
+  "Cambiando l’importo cambiano gli euro; le proporzioni restano quelle del bilancio scelto.":
+    "Changing the amount changes the euros; the proportions remain those of the selected budget.",
+  "Il confine della ricevuta": "The receipt's scope",
+  "Spesa autorizzata vuol dire spesa pagata?": "Does authorised spending mean money paid?",
+  "Il rendiconto riporta anche le previsioni definitive: quanto si poteva spendere alla fine dell’anno. Un’autorizzazione non dimostra che il pagamento sia avvenuto.":
+    "The final accounts also report final appropriations: what could be spent by the end of the year. An authorisation does not prove that payment took place.",
+  "La vista dati permette di stimare l’IRPEF; detrazioni e situazioni personali possono cambiare l’imposta effettiva.":
+    "The data view lets you estimate personal income tax; deductions and personal circumstances can change the actual tax due.",
+  "Confronta gli anni delle autorizzazioni.": "Compare the years of authorisation.",
+  "Nel bilancio {0} erano autorizzate spese finali per {1}.": "The {0} budget authorised final expenditure of {1}.",
+  "Spese finali autorizzate": "Authorised final expenditure",
+  "Entrate finali previste": "Expected final revenue",
+  "Tieni distinti imposta personale, quote illustrative e pagamenti effettivi dello Stato.":
+    "Keep personal tax, illustrative shares and actual State payments separate.",
+  "Unione europea (27 paesi)": "European Union (27 countries)",
+  "Occupati 15–64 anni e disoccupati 15–74 anni: serie destagionalizzate. Inattivi 15–64 anni: serie non destagionalizzata. Migliaia convertite in persone dal portale.":
+    "Employed people aged 15–64 and unemployed people aged 15–74: seasonally adjusted series. Inactive people aged 15–64: not seasonally adjusted. The portal converts thousands to people.",
+  "Come sta cambiando il lavoro in Italia?": "How is employment changing in Italy?",
+  "Chi ha un lavoro": "Who has a job",
+  "Quante persone risultano occupate?": "How many people are employed?",
+  "Il conteggio degli occupati è una misura del numero di persone che lavorano. Da solo non dice quante ore lavorino, quanto guadagnino o quale contratto abbiano.":
+    "The employment count measures the number of people working. On its own, it does not tell us their hours, earnings or contract type.",
+  "Confronta i trimestri.": "Compare quarters.",
+  "Gli occupati tra 15 e 64 anni sono {0}.": "Employed people aged 15 to 64: {0}.",
+  "Occupati, 15–64 anni": "Employed, aged 15–64",
+  "Più occupati non implica automaticamente salari più alti o più ore lavorate.":
+    "More people in employment does not automatically mean higher wages or more hours worked.",
+  "Fuori dall’occupazione": "Outside employment",
+  "Chi non lavora è sempre disoccupato?": "Is everyone without a job unemployed?",
+  "La statistica distingue disoccupati e inattivi. Per questo meno disoccupati non significa automaticamente che lo stesso numero di persone abbia trovato lavoro.":
+    "The statistics distinguish unemployed and inactive people. A fall in unemployment therefore does not automatically mean the same number of people found work.",
+  "Leggi le due serie rispettando le loro diverse definizioni.": "Read the two series while respecting their different definitions.",
+  "Disoccupati 15–74 anni: {0}. Inattivi 15–64 anni: {1}.": "Unemployed, aged 15–74: {0}. Inactive, aged 15–64: {1}.",
+  "Disoccupati, 15–74 anni": "Unemployed, aged 15–74",
+  "Inattivi, 15–64 anni": "Inactive, aged 15–64",
+  "Le fasce d’età e il trattamento delle stagioni sono diversi. Questi conteggi non vanno sommati agli occupati per ricavare una popolazione o un tasso.":
+    "The age ranges and seasonal adjustments differ. These counts must not be added to employed people to derive a population or a rate.",
+  "Controlla sempre che età, periodo e trattamento stagionale siano compatibili.": "Always check that ages, periods and seasonal adjustments are compatible.",
+  "Cambiamento e cause": "Change and causes",
+  "Possiamo attribuire ogni cambiamento al governo?": "Can we attribute every change to the government?",
+  "La variazione durante un governo descrive quando è accaduto qualcosa. Non dimostra chi l’abbia causato: contano anche ciclo economico, demografia e shock esterni.":
+    "A change during a government describes when something happened. It does not prove who caused it: the economic cycle, demographics and external shocks also matter.",
+  "Confronta gli occupati con lo stesso trimestre dell’anno precedente.": "Compare employment with the same quarter of the previous year.",
+  "Da {0} a {1}": "From {0} to {1}",
+  "Variazione degli occupati: {0}.": "Change in employment: {0}.",
+  "Occupati in più o in meno": "More or fewer employed people",
+  "Differenza calcolata dal portale tra due osservazioni. È un confronto temporale, non una stima dell’effetto causale di un governo.":
+    "Difference calculated by the portal between two observations. A comparison over time, not an estimate of a government's causal effect.",
+  "“È accaduto durante” e “è accaduto grazie a” sono affermazioni diverse.": "“It happened during” and “it happened because of” are different claims.",
+  "Indice Eurostat del PIL a prezzi costanti, corretto per stagionalità e calendario. Media del 2015 = 100. I periodi sono comuni ai paesi mostrati.":
+    "Eurostat GDP index at constant prices, adjusted for seasons and calendar effects. Average of 2015 = 100. The periods are shared by all countries shown.",
+  "Che cosa misura 100": "What 100 measures",
+  "Che cosa significa un indice del PIL?": "What does a GDP index mean?",
+  "Il PIL, prodotto interno lordo, misura il valore della produzione. Questo indice rimuove l’effetto dei prezzi: il livello medio del 2015 è fissato a 100.":
+    "GDP, gross domestic product, measures the value of production. This index removes price changes: the average level in 2015 is set to 100.",
+  "Confronta un trimestre con il riferimento del 2015.": "Compare a quarter with the 2015 reference.",
+  "L’indice del PIL italiano è {0}, con 2015 = 100.": "Italy's GDP index is {0}, with 2015 = 100.",
+  "Italia, trimestre selezionato": "Italy, selected quarter",
+  "Media 2015": "2015 average",
+  "Un indice sopra 100 indica un volume di produzione superiore al riferimento, non un tasso di crescita del 100%.":
+    "An index above 100 indicates a volume of production above the reference, not a growth rate of 100%.",
+  "Partire dallo stesso punto": "Starting from the same point",
+  "Chi è cresciuto di più rispetto al 2015?": "Who has grown more since 2015?",
+  "Ogni paese parte da 100 nel proprio 2015. Confrontare gli indici mostra il percorso relativo, non quale economia produca più euro in totale.":
+    "Every country starts from 100 in its own 2015. Comparing indices shows relative paths, not which economy produces more euros in total.",
+  "Scegli lo stesso trimestre per tutti i paesi.": "Choose the same quarter for all countries.",
+  "Italia: {0}. Unione europea: {1}. Per entrambi 2015 = 100.": "Italy: {0}. European Union: {1}. For both, 2015 = 100.",
+  "Lo stesso punto di partenza permette di confrontare i percorsi di crescita, non la ricchezza assoluta.":
+    "The same starting point lets us compare growth paths, not absolute wealth.",
+  "Dall’indice alla variazione": "From index to change",
+  "Quanta crescita c’è dietro l’indice?": "How much growth does the index represent?",
+  "Con una base pari a 100, un indice 110 corrisponde al 10% in più rispetto alla base. È un esempio aritmetico: le barre mostrano il calcolo sui dati reali.":
+    "With a base of 100, an index of 110 means 10% above the base. That is an arithmetic example: the bars show the calculation using actual data.",
+  "Leggi la variazione rispetto al livello medio del 2015.": "Read the change from the average level in 2015.",
+  "La variazione italiana rispetto al 2015 è {0}.": "Italy's change relative to 2015 is {0}.",
+  "Elaborazione del portale: (indice / 100 − 1) × 100. Non è la crescita rispetto al trimestre precedente né una misura del benessere personale.":
+    "Portal calculation: (index / 100 − 1) × 100. This is neither growth from the previous quarter nor a measure of personal wellbeing.",
+  "Una variazione ha senso soltanto se è chiaro rispetto a quale periodo viene calcolata.": "A change is meaningful only when its reference period is clear.",
+  "Tasse e contributi sociali delle amministrazioni pubbliche in rapporto al PIL, definizione Eurostat. Non è l’aliquota sul reddito di una persona.":
+    "General government taxes and social contributions as a share of GDP, using Eurostat's definition. This is not an individual's income tax rate.",
+  "Quanto pesano tasse e contributi sull’economia?": "How much of the economy goes to taxes and contributions?",
+  "Il denominatore è il PIL": "The denominator is GDP",
+  "La pressione fiscale è la tua aliquota?": "Is the tax burden your tax rate?",
+  "La pressione fiscale confronta il totale di tasse e contributi con il PIL. Non significa che ogni persona versi quella percentuale del proprio reddito.":
+    "The tax burden compares total taxes and contributions with GDP. It does not mean that everyone pays that percentage of their income.",
+  "Leggi il rapporto nei diversi anni.": "Read the ratio across different years.",
+  "In Italia tasse e contributi valgono il {0} del PIL.": "In Italy, taxes and contributions amount to {0} of GDP.",
+  "Tasse e contributi / PIL": "Taxes and contributions / GDP",
+  "Un indicatore aggregato dell’economia non descrive il carico fiscale di ogni contribuente.":
+    "An aggregate economic indicator does not describe each taxpayer's tax burden.",
+  "La stessa definizione": "The same definition",
+  "Come cambia il rapporto tra i paesi?": "How does the ratio vary between countries?",
+  "Il confronto richiede anno e definizione comuni. Le differenze non misurano da sole qualità dei servizi, equità del sistema o evasione.":
+    "The comparison requires a shared year and definition. Differences alone do not measure service quality, fairness or tax evasion.",
+  "Confronta un anno disponibile per tutti.": "Compare a year available for everyone.",
+  "Italia: {0}. Unione europea: {1}.": "Italy: {0}. European Union: {1}.",
+  "“Più alto” descrive un valore. Non basta per dire “migliore” o “peggiore”.": "“Higher” describes a value. It is not enough to say “better” or “worse”.",
+  "Variazioni in punti": "Changes in points",
+  "Un punto percentuale è l’uno per cento?": "Is a percentage point the same as one percent?",
+  "Da 40% a 41% l’aumento è di un punto percentuale. L’esempio chiarisce l’unità; le barre mostrano le differenze reali tra anni consecutivi.":
+    "Going from 40% to 41% is an increase of one percentage point. The example explains the unit; the bars show actual differences between consecutive years.",
+  "Il rapporto può cambiare per il gettito o per il PIL. La coincidenza con un governo non prova un effetto causale.":
+    "The ratio can change because of revenue or GDP. Its coincidence with a government does not establish a causal effect.",
+  "Confronta con l’anno precedente.": "Compare with the previous year.",
+  "La pressione fiscale italiana cambia di {0}.": "Italy's tax burden changes by {0}.",
+  "Variazione rispetto all’anno precedente": "Change from the previous year",
+  "Differenza calcolata dal portale in punti percentuali. Non è una variazione percentuale relativa né una misura dell’effetto di una legge.":
+    "Difference calculated by the portal in percentage points. It is neither a relative percentage change nor a measure of a law's effect.",
+  "Distingui il livello del rapporto, la differenza in punti e le cause del cambiamento.":
+    "Distinguish the ratio's level, the difference in points and the causes of change.",
+  "Non pubblicato": "Not published",
+  "{0} miliardi €": "€{0} billion",
+  "{0} punti percentuali": "{0} percentage points",
+  "{0} persone": "{0} people",
+  "p: dato provvisorio": "p: provisional data",
+  "e: dato stimato": "e: estimated data",
+  "b: interruzione della serie": "b: break in series",
+  "d: definizione diversa": "d: different definition",
+  "Nota di qualità Eurostat: {0}": "Eurostat quality flag: {0}",
+  "Tutte le pillole": "All topics",
+  "Voglio capire": "Help me understand",
+  "Voglio i dati": "Show me the data",
+  "100 famiglie ordinate dalla meno ricca alla più ricca": "100 households ordered from least to most wealthy",
+  "La linea verticale indica lo zero. A sinistra i valori negativi, a destra quelli positivi.":
+    "The vertical line marks zero. Negative values are on the left, positive values on the right.",
+  "Lezione {0} di {1}": "Lesson {0} of {1}",
+  "Da tenere a mente": "Keep in mind",
+  "Navigazione delle lezioni": "Lesson navigation",
+  Indietro: "Back",
+  "Prossima lezione": "Next lesson",
+  "Ora guarda tutti i dati": "Now see all the data",
+  "Fonti, metodo e dati originali": "Sources, method and original data",
+  "Snapshot acquisito il {0}.": "Snapshot retrieved on {0}.",
+  "Scarica lo snapshot JSON": "Download the JSON snapshot",
+  "Dentro questa pillola": "Inside this topic",
+  "Circa {0} minuti": "About {0} minutes",
+  "Vai direttamente ai dati": "Go straight to the data",
+  "Caricamento della pillola dai dati ufficiali…": "Loading the lesson from official data…",
+  "La pillola non è disponibile in questo momento": "This topic is currently unavailable",
+  "Non siamo riusciti a caricare la fonte. Puoi riprovare o aprire la vista completa dei dati.":
+    "We could not load the source. You can try again or open the full data view.",
+  Riprova: "Try again",
+  "Apri tutti i dati": "Open all the data",
+  "Snapshot acquisito il {0}": "Snapshot retrieved on {0}",
+  "Il catalogo elenca le pubblicazioni BDAP. Raggruppamenti, temi di consultazione e copertura sono elaborazioni del portale, non nuove misure economiche.":
+    "The catalogue lists BDAP publications. Groupings, browsing topics and coverage are compiled by the portal, not new economic measures.",
+  "Come si leggono e si verificano le fonti?": "How do we read and verify sources?",
+  "Una misura, più pubblicazioni": "One measure, several publications",
+  "Ogni pubblicazione è un tema diverso?": "Is every publication a different topic?",
+  "Lo stesso prodotto può essere pubblicato per anni o territori diversi. Le famiglie del catalogo raggruppano queste pubblicazioni per rendere più facile trovarle.":
+    "The same product can be published for different years or areas. Catalogue families group these publications to make them easier to find.",
+  "Distingui il numero di pubblicazioni dal numero di famiglie.": "Distinguish the number of publications from the number of families.",
+  "Catalogo completo": "Full catalogue",
+  "Il catalogo contiene {0} pubblicazioni, raggruppate in {1} famiglie.": "The catalogue contains {0} publications, grouped into {1} families.",
+  Pubblicazioni: "Publications",
+  "Famiglie di pubblicazioni": "Publication families",
+  "Contare i file non basta per sapere quanti fenomeni diversi descrivono.": "Counting files does not tell us how many different phenomena they describe.",
+  "Trovare la fonte giusta": "Finding the right source",
+  "Da quale tema cominciare?": "Which topic should you start with?",
+  "Un tema aiuta a restringere il catalogo. Prima di usare un file, controlla comunque il titolo ufficiale, l’unità, il periodo e il perimetro della misura.":
+    "A topic helps narrow down the catalogue. Before using a file, still check its official title, unit, period and scope.",
+  "Scegli un tema del catalogo.": "Choose a catalogue topic.",
+  "Nel tema «{0}» il catalogo raccoglie {1} pubblicazioni.": "The catalogue contains {1} publications under “{0}”.",
+  "Pubblicazioni del tema": "Publications in this topic",
+  "Famiglie del tema": "Families in this topic",
+  "Classificazione del catalogo normalizzata dal portale. I titoli ufficiali e i file originali sono accessibili nella vista dati.":
+    "Catalogue classification normalised by the portal. Official titles and original files are accessible in the data view.",
+  "Il tema è un punto di partenza, non una garanzia che due tabelle siano confrontabili.":
+    "A topic is a starting point, not a guarantee that two tables are comparable.",
+  "Quando un dato manca": "When data is missing",
+  "Un dato assente vuol dire zero?": "Does a missing value mean zero?",
+  "Un dato può non essere pubblicato, non essere indicizzato o avere un perimetro diverso. Nessuna di queste condizioni permette di trasformarlo in uno zero.":
+    "Data may be unpublished, unindexed or have a different scope. None of these conditions lets us turn it into a zero.",
+  "Controlla la copertura della ricerca nel catalogo.": "Check the coverage of the catalogue search.",
+  "Copertura dello snapshot": "Snapshot coverage",
+  "Gli identificativi non indicizzati sono {0}.": "There are {0} unindexed identifiers.",
+  "Identificativi nell’API": "Identifiers in the API",
+  "Pubblicazioni ricercabili": "Searchable publications",
+  "Identificativi non indicizzati": "Unindexed identifiers",
+  "Controllo di copertura del portale sull’API BDAP. Non misura dati economici mancanti dentro i singoli file.":
+    "The portal's coverage check on the BDAP API. It does not measure missing economic values inside individual files.",
+  "Verificare una fonte significa controllare anche ciò che non sappiamo, non solo ciò che possiamo contare.":
+    "Verifying a source also means checking what we do not know, not just what we can count.",
+  "Previsioni definitive di competenza del rendiconto: entrate previste e spese autorizzate. Non sono incassi o pagamenti. Euro nominali.":
+    "Final accrual-based appropriations in the final accounts: expected revenue and authorised expenditure. These are not collections or payments. Nominal euros.",
+  "Da dove arrivano i soldi dello Stato e dove finiscono?": "Where does State money come from and where does it go?",
+  "Il conto di partenza": "The starting account",
+  "Le entrate previste bastano alle spese autorizzate?": "Does expected revenue cover authorised expenditure?",
+  "Il bilancio dello Stato mette a confronto entrate e spese finali. Queste voci non includono l’accensione e il rimborso dei prestiti.":
+    "The State budget compares final revenue and expenditure. These items exclude borrowing and loan repayments.",
+  "Scegli un anno del rendiconto.": "Choose a year from the final accounts.",
+  "Entrate finali previste: {0}. Spese finali autorizzate: {1}.": "Expected final revenue: {0}. Authorised final expenditure: {1}.",
+  "Prima di leggere un saldo, identifica il perimetro: qui è il bilancio dello Stato, non tutte le amministrazioni pubbliche.":
+    "Before reading a balance, identify its scope: here it is the State budget, not all general government.",
+  "Che cosa si finanzia": "What is funded",
+  "Che differenza c’è tra spese correnti e in conto capitale?": "How do current and capital expenditure differ?",
+  "Le spese correnti sostengono il funzionamento e i trasferimenti ricorrenti. Il conto capitale comprende investimenti e trasferimenti per investimenti. Gli interessi fanno parte delle spese correnti.":
+    "Current expenditure supports operations and recurring transfers. Capital expenditure includes investment and investment transfers. Interest is part of current expenditure.",
+  "Confronta le categorie senza contare due volte gli interessi.": "Compare the categories without counting interest twice.",
+  "Il conto capitale autorizzato vale {0}.": "Authorised capital expenditure amounts to {0}.",
+  "Correnti, esclusi gli interessi": "Current expenditure, excluding interest",
+  "Conto capitale": "Capital expenditure",
+  "Elaborazione del portale: gli interessi sono sottratti dalle spese correnti per mostrare tre parti separate. Importi autorizzati, non pagati.":
+    "Portal calculation: interest is subtracted from current expenditure to show three separate parts. Authorised amounts, not payments.",
+  "“Conto capitale” non vuol dire che tutti quei soldi siano già diventati un’opera completata.":
+    "“Capital expenditure” does not mean all that money has already become a completed project.",
+  "Il peso degli interessi": "The cost of interest",
+  "Che cosa cambia togliendo gli interessi?": "What changes when we exclude interest?",
+  "Il saldo netto confronta entrate e spese finali. Il saldo primario esclude gli interessi: aiuta a separare il conto dell’anno dall’onere dei debiti accumulati.":
+    "The net balance compares final revenue and expenditure. The primary balance excludes interest: it helps separate the year's account from the burden of accumulated debts.",
+  "Confronta saldo netto e saldo primario.": "Compare the net and primary balances.",
+  "Saldo netto: {0}. Saldo primario: {1}.": "Net balance: {0}. Primary balance: {1}.",
+  "Saldo netto da finanziare": "Net borrowing requirement",
+  "Saldo primario": "Primary balance",
+  "I segni sono quelli del confronto entrate meno spese: un valore negativo indica che le spese superano le entrate. Nessuna variazione percentuale su una base che cambia segno.":
+    "Signs follow revenue minus expenditure: a negative value means expenditure exceeds revenue. No percentage change is calculated on a base that changes sign.",
+  "Il saldo del bilancio dello Stato non coincide automaticamente con la variazione del debito pubblico.":
+    "The State budget balance does not automatically equal the change in public debt.",
+  "Totali del bilancio dello Stato, in euro nominali: le spese includono il rimborso dei prestiti e le entrate includono l’accensione di prestiti. Sono più ampi delle entrate e spese finali mostrate nella vista dati.":
+    "State budget totals, in nominal euros: expenditure includes loan repayments and revenue includes borrowing. Their scope is broader than the final revenue and expenditure shown in the data view.",
+  "Prima e dopo le variazioni": "Before and after amendments",
+  "Il bilancio resta uguale durante l’anno?": "Does the budget stay the same throughout the year?",
+  "Gli stanziamenti iniziali autorizzano una spesa. Durante l’anno le variazioni possono aumentarla o ridurla; gli stanziamenti definitivi incorporano queste modifiche.":
+    "Initial appropriations authorise expenditure. Amendments during the year can increase or reduce it; final appropriations incorporate those changes.",
+  "Confronta l’inizio e la fine dell’anno.": "Compare the start and end of the year.",
+  "Stanziamenti iniziali: {0}. Definitivi: {1}.": "Initial appropriations: {0}. Final appropriations: {1}.",
+  "Stanziamenti iniziali": "Initial appropriations",
+  "Stanziamenti definitivi": "Final appropriations",
+  "Confrontare i pagamenti solo con il bilancio iniziale nasconde le variazioni approvate durante l’anno.":
+    "Comparing payments only with the initial budget hides amendments approved during the year.",
+  "Quando i soldi escono": "When money leaves",
+  "I pagamenti riguardano tutti l’anno corrente?": "Do all payments relate to the current year?",
+  "I pagamenti di competenza riguardano gli impegni dell’anno. Quelli in conto residui saldano impegni di anni precedenti: non sono automaticamente nuova spesa decisa quest’anno.":
+    "Payments against current-year commitments concern this year's obligations. Payments against outstanding commitments settle obligations from previous years: they are not automatically new spending decided this year.",
+  "Separa i pagamenti per competenza e residui.": "Separate payments against current-year and outstanding commitments.",
+  "Pagamenti nell’anno: {0}, sommando competenza e residui.": "Payments during the year: {0}, combining current-year and outstanding commitments.",
+  "Pagamenti di competenza": "Payments against current-year commitments",
+  "Pagamenti in conto residui": "Payments against outstanding commitments",
+  "Totale calcolato dal portale come somma dei due flussi. Non va sottratto agli stanziamenti dell’anno per dedurre le risorse non utilizzate.":
+    "Total calculated by the portal by adding the two flows. It must not be subtracted from the year's appropriations to infer unused resources.",
+  "Per capire l’esecuzione serve distinguere l’anno del pagamento dall’anno dell’impegno.":
+    "Understanding execution requires distinguishing the year of payment from the year of commitment.",
+  "Dall’entrata alla cassa": "From revenue to cash",
+  "Un’entrata accertata è già stata incassata?": "Has assessed revenue already been collected?",
+  "Accertare un’entrata significa riconoscere il diritto a riscuoterla. Riscossione e versamento in tesoreria sono passaggi successivi: i tre valori possono essere diversi.":
+    "Assessing revenue means recognising the right to collect it. Collection and payment into the treasury are later stages: the three amounts can differ.",
+  "Segui le fasi dell’entrata in un anno.": "Follow the revenue stages within a year.",
+  "Entrate accertate: {0}. Versate in tesoreria: {1}.": "Assessed revenue: {0}. Paid into the treasury: {1}.",
+  "Versato in tesoreria": "Paid into the treasury",
+  "Un numero ha senso insieme alla fase contabile che misura.": "A figure is meaningful alongside the accounting stage it measures.",
+  "Debito consolidato delle amministrazioni pubbliche, definizione di Maastricht. Non è il solo bilancio dello Stato.":
+    "Consolidated general government debt, under the Maastricht definition. This covers more than the State budget.",
+  "Il debito accumulato": "Accumulated debt",
+  "Il debito è la spesa di un anno?": "Is debt a year's spending?",
+  "Il debito è una consistenza misurata in una data. Il deficit è un flusso durante un periodo. Non sono intercambiabili e la variazione del debito può includere altri aggiustamenti.":
+    "Debt is a stock measured at a date. The deficit is a flow over a period. They are not interchangeable, and changes in debt can include other adjustments.",
+  "Cambia anno per osservare la consistenza del debito.": "Change the year to see the stock of debt.",
+  "Fine {0}": "End of {0}",
+  "Il debito pubblico è {0}.": "Public debt is {0}.",
+  "Una consistenza accumulata non va letta come una bolletta da pagare interamente nell’anno.":
+    "An accumulated stock is not a bill that must all be paid within the year.",
+  "Titoli e prestiti": "Securities and loans",
+  "In che forma esiste il debito?": "What forms does debt take?",
+  "Titoli, prestiti, monete e depositi sono strumenti diversi. Un titolo di Stato è un debito per chi lo emette e un’attività finanziaria per chi lo possiede.":
+    "Securities, loans, currency and deposits are different instruments. A government bond is a debt for its issuer and a financial asset for its owner.",
+  "Confronta gli strumenti negli anni disponibili.": "Compare instruments across the available years.",
+  "I titoli rappresentano {0} del debito.": "Securities account for {0} of the debt.",
+  Titoli: "Securities",
+  "Monete e depositi": "Currency and deposits",
+  "Il debito non è detenuto da un solo creditore e non ha tutto la stessa forma.": "Debt is neither held by a single creditor nor all in the same form.",
+  "Dall’altra parte del debito": "The other side of debt",
+  "Chi presta quei soldi?": "Who lends that money?",
+  "La statistica distingue settori detentori del debito: banche, banca centrale, famiglie e altri soggetti, investitori esteri. “Estero” indica la residenza del detentore, non la sua nazionalità.":
+    "The statistics distinguish sectors holding debt: banks, the central bank, households and other entities, and foreign investors. “Foreign” refers to the holder's residence, not nationality.",
+  "Scegli l’anno della composizione per detentore.": "Choose the year of the breakdown by holder.",
+  "I detentori residenti all’estero possiedono {0}.": "Holders resident abroad own {0}.",
+  "Banca centrale": "Central bank",
+  "Altre banche": "Other banks",
+  "Altri intermediari finanziari": "Other financial intermediaries",
+  "Famiglie e altri residenti": "Households and other residents",
+  "Imprese non finanziarie": "Non-financial corporations",
+  "Resto del mondo": "Rest of the world",
+  "La composizione può fermarsi a un anno diverso dalla serie del debito totale. Il periodo di questa lezione è quello della serie per detentore.":
+    "The breakdown may end in a different year from the total debt series. This lesson uses the period of the holder series.",
+  "Per confrontare i detentori devi usare la stessa data e la stessa definizione di debito.":
+    "Comparing holders requires the same date and the same definition of debt.",
+  "Il confronto con l’economia": "Comparing with the economy",
+  "Perché si parla di debito in rapporto al PIL?": "Why is debt expressed as a share of GDP?",
+  "Il PIL misura il valore della produzione in un anno. Il rapporto debito/PIL confronta il debito accumulato con quella produzione, senza dire quanto ogni cittadino debba versare.":
+    "GDP measures the value of production in a year. The debt-to-GDP ratio compares accumulated debt with that production; it does not say how much each citizen must pay.",
+  "Guarda il rapporto negli anni.": "Look at the ratio over time.",
+  "Il debito equivale al {0} del PIL.": "Debt is equivalent to {0} of GDP.",
+  "Debito in rapporto al PIL": "Debt as a share of GDP",
+  "PIL annuo: riferimento 100%": "Annual GDP: 100% reference",
+  "Il riferimento al 100% è una rappresentazione grafica del denominatore. Il rapporto può diminuire anche perché il PIL cresce.":
+    "The 100% reference is a visual representation of the denominator. The ratio can also fall because GDP grows.",
+  "Debito in euro e debito/PIL rispondono a domande diverse: guarda entrambi.": "Debt in euros and debt-to-GDP answer different questions: look at both.",
+  "Dati Eurostat ESSPROS trasmessi da ISTAT. Le serie possono avere anni finali diversi.":
+    "Eurostat ESSPROS data submitted by ISTAT. The series may end in different years.",
+  "Non solo vecchiaia": "More than old age",
+  "Che cosa comprende la spesa pensionistica?": "What does pension expenditure include?",
+  "Vecchiaia, superstiti e invalidità hanno finalità diverse. Il totale pensionistico pubblicato dalla fonte può includere altre componenti: non lo ricostruiamo sommando solo queste tre barre.":
+    "Old-age, survivors' and disability pensions serve different purposes. The source's published pension total may include other components: we do not reconstruct it by adding only these three bars.",
+  "Confronta i tipi di prestazione.": "Compare the types of benefit.",
+  "La spesa pensionistica totale pubblicata è {0}.": "Published total pension expenditure is {0}.",
+  Vecchiaia: "Old age",
+  Superstiti: "Survivors",
+  Invalidità: "Disability",
+  "Valori nominali. Le tre categorie mostrate non sono presentate come scomposizione esaustiva del totale.":
+    "Nominal values. The three categories shown are not presented as a complete breakdown of the total.",
+  "Una singola missione del bilancio dello Stato non misura tutta la spesa pensionistica.":
+    "A single State budget mission does not measure all pension expenditure.",
+  "Chi finanzia il sistema": "Who funds the system",
+  "Bastano i contributi a descrivere il finanziamento?": "Do contributions explain all the funding?",
+  "Contributi e fiscalità generale confluiscono nel finanziamento della protezione sociale. Queste entrate coprono anche sanità, disoccupazione e famiglia: non sono le entrate delle sole pensioni.":
+    "Contributions and general taxation fund social protection. This revenue also covers healthcare, unemployment and families: it is not revenue for pensions alone.",
+  "Confronta le fonti di finanziamento della protezione sociale.": "Compare sources of social protection funding.",
+  "Entrate dell’intera protezione sociale: {0}.": "Revenue for the whole social protection system: {0}.",
+  "Contributi sociali": "Social contributions",
+  "Perimetro più ampio della spesa pensionistica della lezione precedente. Non calcolare un saldo pensionistico sottraendo quelle spese a queste entrate.":
+    "A broader scope than the pension expenditure in the previous lesson. Do not calculate a pension balance by subtracting that expenditure from this revenue.",
+  "Prima di sottrarre entrate e spese, controlla che appartengano allo stesso sistema.":
+    "Before subtracting expenditure from revenue, check that both belong to the same system.",
+  "Persone o prestazioni?": "People or benefits?",
+  "Si possono sommare i beneficiari?": "Can we add up beneficiaries?",
+  "Una persona può ricevere più tipi di pensione, per esempio vecchiaia e superstiti. Sommare i conteggi per prestazione può contare quella persona due volte.":
+    "One person may receive several types of pension, such as old-age and survivors' pensions. Adding counts by benefit can count that person twice.",
+  "Leggi separatamente i beneficiari delle tre prestazioni.": "Read the beneficiaries of the three benefits separately.",
+  "La vecchiaia conta {0} beneficiarie di questa prestazione.": "Old-age pensions have {0} receiving this benefit.",
+  "I gruppi possono sovrapporsi. Le barre non vanno sommate per ottenere il numero di pensionati unici.":
+    "The groups can overlap. Do not add the bars to obtain the number of distinct pensioners.",
+  "Il numero delle prestazioni e il numero delle persone distinte non sono la stessa cosa.":
+    "The number of benefits and the number of distinct people are not the same thing.",
   "Puoi anche toccare una fascia del grafico per evidenziare quel governo.": "You can also tap a band in the chart to highlight that government.",
   "Apri il dettaglio": "Open the detail",
   "Come si calcola": "How it is calculated",

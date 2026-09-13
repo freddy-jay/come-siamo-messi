@@ -27,10 +27,11 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=195">
-    <link rel="stylesheet" href="/styles.css?v=195">
-    <script defer src="/vendor/echarts.min.js?v=195"></script>
-    <script type="module" src="/app.js?v=195"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=198">
+    <link rel="stylesheet" href="/styles.css?v=198">
+    <link rel="stylesheet" href="/learning.css?v=198">
+    <script defer src="/vendor/echarts.min.js?v=198"></script>
+    <script type="module" src="/app.js?v=198"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -43,7 +44,7 @@
     <header class="site-header" data-source="mef">
       <a class="brand" href="/en"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
       <nav aria-label="Main navigation">
-        <a href="/en#conti">The accounts</a>
+        <a href="/en/conti">The accounts</a>
         <a href="/en/previsto-e-speso">Planned vs spent</a>
         <a href="/en/le-mie-tasse">My taxes</a>
         <a href="/en/pensioni">Pensions</a>
@@ -56,111 +57,25 @@
       </nav>
     </header>
 
-    <main id="contenuto">
-      <section class="hero" id="top">
-        <div class="hero-copy">
-          <!-- The heading stays in the document but not on screen: the first thing you read is
-               the first card's question with its figure. Removing it outright would leave the
-               home page without a heading for search engines and screen readers. -->
-          <h1 class="visually-hidden">How are we doing? Italy&rsquo;s public accounts, one question at a time</h1>
-          <!-- The question carousel: one card per page, each with its answer in figures.
-               app.js draws it (src/site/app/questions.ts) as soon as the home page loads. -->
-          <div class="question-carousel" data-question-carousel></div>
-        </div>
+    <main id="contenuto" class="learning-home" data-learning-home>
+      <section class="learning-hero" id="top">
+        <p class="learning-eyebrow">Your country, one question at a time</p>
+        <h1>How is wealth shared?</h1>
+        <p class="learning-home-answer" data-home-fact>Loading the official data…</p>
+        <p class="learning-home-period" data-home-period>Banca d’Italia · Conti distributivi sulla ricchezza</p>
+        <a class="home-feature-link" href="/en/ricchezza">Understand this figure →</a>
       </section>
-
-      <section class="accounts-section" id="conti">
-        <div class="sankey-shell">
-          <div class="sankey-toolbar">
-            <div><span class="live-dot"></span><strong id="account-edition">Final accounts …</strong></div>
-            <div class="sankey-toolbar-actions">
-              <label class="sankey-year" for="account-year"><span>Year</span><select id="account-year"></select></label>
-              <div class="view-switch value-switch" id="value-mode-switch" role="group" aria-label="Adjust the values for inflation">
-                <button type="button" class="active" data-value-mode="nominal" aria-pressed="true">As published</button>
-                <button type="button" data-value-mode="real" aria-pressed="false">In today’s euros</button>
-              </div>
-              <span class="sankey-hint">Open a flow to see the detail · billions of euros</span>
-              <button id="sankey-back" type="button" hidden>← Back</button>
-            </div>
-          </div>
-          <div class="inflation-panel" id="inflation-panel" hidden>
-            <button class="inflation-panel-close" id="inflation-panel-close" type="button" aria-label="Close the explanation">×</button>
-            <div class="inflation-note-copy">
-              <p class="eyebrow"><span></span> One number, two readings</p>
-              <h2>100 euros from yesterday aren’t 100 euros today.</h2>
-              <p>Prices rise over the years, so the same euros buy fewer things. “As published” shows the figures exactly as the MEF recorded them at the time. “In today’s euros” converts them into today’s euros using the ISTAT (the national statistics institute) price index, so you can compare distant years without being misled by inflation.</p>
-              <p class="inflation-note-source" id="inflation-source"></p>
-            </div>
-            <div class="inflation-note-demo" id="inflation-example" aria-label="Example of an inflation adjustment"></div>
-          </div>
-          <div class="account-ledger" data-account-ledger></div>
-          <button class="account-flow-toggle" type="button" data-flow-toggle aria-controls="account-flow-visual" aria-expanded="false">See the full flow</button>
-          <div class="sankey-scroll account-flow-visual" id="account-flow-visual">
-            <div id="account-sankey" class="sankey-echart" role="img" aria-label="Flow from the State’s revenue to its spending"></div>
-          </div>
-          <p class="visually-hidden" id="sankey-summary"></p>
-          <section class="sankey-detail" id="sankey-detail" hidden>
-            <button class="detail-close" id="detail-close" type="button" aria-label="Close details">×</button>
-            <div class="detail-copy" id="detail-copy"></div>
-            <div class="detail-history">
-              <div id="detail-chart" class="analysis-echart detail-echart" role="img" aria-label="Trend of the selected category"></div>
-              <p class="visually-hidden" id="detail-chart-summary" aria-live="polite"></p>
-            </div>
-            <div class="detail-breakdown" id="detail-breakdown"></div>
-          </section>
-          <div class="account-kpis" id="account-kpis"></div>
-        </div>
-
-        <div class="account-source-note">
-          <p><b>In brief.</b> The longer a bar, or the wider a band, the more money flows through it. When you open an item, the thinnest bands are drawn at a minimum width so they stay readable: the figure written next to them is still the real one. “To be financed” is the difference between what comes in and what goes out: it isn’t an extra tax and it doesn’t automatically become new debt. With “In today’s euros” switched on, past years are converted into today’s euros; the MEF’s original figure is always the “As published” one. The figures are the final accruals forecasts of the final accounts: what was authorised by year end, not what was actually paid or collected: <a href="/en/previsto-e-speso">the comparison is in Planned vs spent →</a></p>
-          <div id="account-source-links"></div>
-        </div>
-      </section>
-
-      <section class="analysis-section" id="movimenti">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow"><span></span> What to look at</p>
-            <h2>Which changes<br>deserve attention?</h2>
-          </div>
-          <p id="home-anomalies-lead">Here we highlight the items that changed much more than usual this year.</p>
-        </div>
-        <article class="analysis-playground" id="home-anomalies-playground">
-          <header class="playground-head">
-            <div class="playground-answer" data-playground-answer></div>
-            <div class="playground-controls" id="home-anomalies-controls"></div>
-          </header>
-          <div class="playground-stage" id="home-anomalies-stage"></div>
-          <div class="playground-readout" id="home-anomalies-readout" aria-live="polite"></div>
-          <footer class="playground-foot"><p id="home-anomalies-boundary"></p><p id="home-anomalies-source"></p></footer>
-        </article>
-      </section>
-
-      <section class="trend-section" id="andamento">
-        <div class="history-panel">
-          <div class="history-copy">
-            <p class="eyebrow"><span></span> A closer look</p>
-            <h3>One figure, many years.</h3>
-            <p id="history-explanation"></p>
-            <label for="history-measure"><span>Choose the figure</span><select id="history-measure"></select></label>
-          </div>
-          <div class="history-visual">
-            <div id="history-chart" class="analysis-echart history-echart" role="img" aria-label="Historical trend of the State account"></div>
-            <p class="history-summary-note" id="history-summary"></p>
-            <div class="history-comparison" id="history-comparison"></div>
-          </div>
-        </div>
-      </section>
-
-      <section class="next-section" id="domande">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow"><span></span> The other questions</p>
-            <h2>Taxes, income, pensions,<br>debt, wealth, Europe.</h2>
-          </div>
-          <p>The State account is only the start. Each page answers one question with official data: the MEF and ISTAT for the budget and inflation, Eurostat for pensions and debt, Banca d’Italia for household wealth, the Prime Minister’s Office for public revenue and spending in each region.</p>
-        </div>
-        <div class="next-grid"><a href="/en/regioni"><span>Regions</span><h3>Which regions pay in more than they receive?</h3><p>Fiscal residual region by region since 2000, from the Territorial Public Accounts of the Prime Minister’s Office.</p></a>
+      <nav class="learning-paths" aria-label="How would you like to read the data?">
+        <a class="learning-path" href="/en#pillole" data-home-view="lesson">
+          <span class="path-symbol" aria-hidden="true">01</span><strong>Help me understand</strong><span>Short lessons, each with a question and a comparison.</span><b>Choose a topic →</b>
+        </a>
+        <a class="learning-path path-data" href="/en?vista=dati#pillole" data-home-view="data">
+          <span class="path-symbol" aria-hidden="true">02</span><strong>Show me the data</strong><span>Charts, tables, filters and sources. Straight in, topic by topic.</span><b>Go to the data →</b>
+        </a>
+      </nav>
+      <section class="learning-catalog" id="pillole">
+        <div class="learning-catalog-heading"><p class="learning-eyebrow">The topics that shape your country</p><h2 data-catalog-title>One question at a time</h2><p>Switch between lessons and data whenever you want. Read in any order.</p></div>
+        <div data-course-catalog><div class="next-grid"><a href="/en/conti"><span>The accounts</span><h3>Where does the money come from and where does it go?</h3></a><a href="/en/regioni"><span>Regions</span><h3>Which regions pay in more than they receive?</h3><p>Fiscal residual region by region since 2000, from the Territorial Public Accounts of the Prime Minister’s Office.</p></a>
           <a href="/en/europa"><span>Europe</span><h3>And compared with the French? The Germans?</h3><p>Debt, health, education: compare all 27 EU countries, with rankings and amounts per person.</p></a>
           <a href="/en/lavoro"><span>Jobs</span><h3>Who created more jobs?</h3><p>Employed, unemployed and inactive people quarter by quarter since 2009, with the governments in office in the background. Eurostat data.</p></a>
           <a href="/en/crescita"><span>Growth</span><h3>Does Italy grow less than the others?</h3><p>Italian GDP against the European average and the other countries since 2000, government by government. Eurostat data.</p></a>
@@ -171,9 +86,8 @@
           <a href="/en/pensioni"><span>Pensions</span><h3>How much do pensions cost, and who pays?</h3><p>Pension spending, funding and beneficiaries, with Eurostat data transmitted by ISTAT.</p></a>
           <a href="/en/debito-pubblico"><span>Public debt</span><h3>How much debt do we have, and who holds it?</h3><p>How much, in what form, who holds it and what it costs in interest, with Eurostat data.</p></a>
           <a href="/en/ricchezza"><span>Wealth</span><h3>How wealthy are Italian households?</h3><p>Wealth by decile and where you stand, from Banca d’Italia’s distributional wealth accounts.</p></a>
-        </div>
+        </div></div>
       </section>
-
     </main>
 
     <footer data-footer>

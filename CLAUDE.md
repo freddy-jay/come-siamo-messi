@@ -10,6 +10,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 The product's core discipline: **strictly separate what BDAP actually says from what the portal infers.** Declared inferences (content type, cadence, grouping) are labeled as such in the UI and never silently presented as source data. External sources (ISTAT, Eurostat, Banca d'Italia, MEF Dipartimento delle Finanze, CPT) are cited separately, everywhere they're used. See `README.md` ("Che cosa è fonte e che cosa è inferenza") and `docs/catalogo-dati.md` for the full reasoning.
 
+## Lessons and complete data
+
+The homepage is the course catalogue. Every published topic opens a guided lesson by default; `?vista=dati` opens the complete existing tools. `/conti` holds the previous homepage account tools. `src/site/learning/` owns pure snapshot-backed courses and the shared reader; `app.ts` delays data initialization until its container is visible. Read `docs/learning.md` for routing, compatibility and verification contracts.
+
 ## Commands
 
 ```sh

@@ -20,6 +20,8 @@ interface DeclaredPair {
 // Ogni riga e' una promessa che il sito fa al lettore, non un colore che "sta bene". Il campo
 // why finisce nel messaggio d'errore: chi vede il test rosso sa quale schermata guardare.
 const PAIRS: readonly DeclaredPair[] = [
+  { foreground: "--success-ink", background: "--card", minimum: 4.5, why: "l’ingresso diretto ai dati nelle pillole" },
+  { foreground: "--on-primary", background: "--success", minimum: 4.5, why: "il testo della vista dati selezionata" },
   { foreground: "--ink", background: "--paper", minimum: 4.5, why: "il testo del corpo sulla pagina" },
   { foreground: "--ink", background: "--card", minimum: 4.5, why: "il testo del corpo su una scheda" },
   { foreground: "--ink", background: "--surface-soft", minimum: 4.5, why: "il testo dentro un pannello" },

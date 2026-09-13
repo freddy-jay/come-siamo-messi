@@ -4,6 +4,7 @@ node_modules/
 /public/*.js
 /public/app/
 /public/i18n/
+/public/learning/
 !/public/vendor/
 dist/
 .vercel/

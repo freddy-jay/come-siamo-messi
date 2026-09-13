@@ -46,6 +46,7 @@ export interface AppContext {
 // caricamento: niente snapshot, valori come pubblicati, prima scena di ogni pagina.
 export function createAppState(): AppState {
   return {
+    dataInitialized: false,
     catalog: null,
     atlas: null,
     accounts: null,

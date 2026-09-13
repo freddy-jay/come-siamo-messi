@@ -129,3 +129,19 @@
 !/public/mockups/percorsi.html
 !/public/mockup-percorsi.css
 !/public/mockup-percorsi.js
+
+# Lessons and their snapshot-backed models.
+!/public/learning/
+!/public/conti.html
+!/public/en/conti.html
+!/public/learning.css
+!/public/learning/comparison-courses.js
+!/public/learning/home.js
+!/public/learning/household-courses.js
+!/public/learning/indicator-courses.js
+!/public/learning/loader.js
+!/public/learning/model.js
+!/public/learning/reader.js
+!/public/learning/source-courses.js
+!/public/learning/state-courses.js
+!/public/learning/types.js

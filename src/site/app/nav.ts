@@ -3,6 +3,7 @@
 // pagine. Aggiungere una pagina vuol dire aggiungere una voce a NAV_LINKS.
 
 import { must } from "../errors.ts";
+import { escapeHtml } from "../text.ts";
 import { countLabel } from "./format.ts";
 import { LANG, localHref, otherLanguageHref, pagePath, t } from "./i18n.ts";
 // L'interruttore del tema si disegna DUE volte, ed e' voluto: su schermo largo sta fra gli
@@ -57,7 +58,7 @@ export const NAV_GROUPS = [
 // confronta con il menu statico delle pagine HTML.
 export const NAV_LINKS = [
   {
-    href: "/#conti",
+    href: "/conti",
     group: "stato",
     label: t`I conti`,
     question: t`Da dove arrivano i soldi e dove finiscono?`,
@@ -170,8 +171,8 @@ export function renderSiteHeader(): void {
   const source: NavSource = isNavSourceKey(sourceKey) ? NAV_SOURCES[sourceKey] : NAV_SOURCES.mef;
   const path = pagePath();
   const isHome = path === "/";
-  const switchHref = otherLanguageHref(path);
-  const isCurrent = (link: NavLink): boolean => link.href === path || (isHome && link.href === "/#conti");
+  const switchHref = escapeHtml(otherLanguageHref(path) + window.location.search + window.location.hash);
+  const isCurrent = (link: NavLink): boolean => link.href === path;
   const navHref = (link: NavLink): string => (isHome && link.href.startsWith("/#") ? link.href.slice(1) : localHref(link.href));
   // Il menu è a gruppi: ogni gruppo è un pulsante che apre l'elenco delle sue pagine,
   // con la domanda accanto al nome. Così la barra resta corta anche quando le pagine crescono.
@@ -224,6 +225,20 @@ export function setNavGroup(button: Element, open: boolean): void {
   button.setAttribute("aria-expanded", String(open));
   const panel = document.getElementById(must(button.getAttribute("aria-controls"), "aria-controls di .nav-group-toggle"));
   if (panel) panel.hidden = !open;
+}
+
+// pushState changes the reading mode without rebuilding the header or its listeners.
+export function syncReadingNavigation(): void {
+  const languageLink = document.querySelector(".lang-toggle a");
+  if (languageLink instanceof HTMLAnchorElement) languageLink.href = otherLanguageHref(pagePath()) + window.location.search + window.location.hash;
+  const dataView = new URLSearchParams(window.location.search).get("vista") === "dati";
+  document.querySelectorAll(".nav-group-links a, .related-questions a, .footer-pages a").forEach(link => {
+    if (!(link instanceof HTMLAnchorElement)) return;
+    const url = new URL(link.href);
+    if (dataView) url.searchParams.set("vista", "dati");
+    else url.searchParams.delete("vista");
+    link.href = url.href;
+  });
 }
 
 // Stessa logica per il footer: la pagina fornisce solo il paragrafo descrittivo,

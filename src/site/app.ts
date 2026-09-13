@@ -46,9 +46,9 @@ import {
   renderInflationNote,
   renderSankey
 } from "./app/home.ts";
-import { LANG, LOCALE_TAG, t } from "./app/i18n.ts";
+import { LANG, LOCALE_TAG, dataLabel, localHref, pagePath, t } from "./app/i18n.ts";
 import { rebuildDisplaySeries } from "./app/inflation.ts";
-import { renderHomeQuestions, renderRelatedQuestions, renderSiteFooter, renderSiteHeader, setNavGroup } from "./app/nav.ts";
+import { NAV_LINKS, renderHomeQuestions, renderRelatedQuestions, renderSiteFooter, renderSiteHeader, setNavGroup } from "./app/nav.ts";
 import { renderHomeCarousel } from "./app/questions.ts";
 import { createPensionsPlayground, pensionScenes, renderPensionMissionCard, renderPensionsExplorer } from "./app/pensions.ts";
 import { pageSize, unitMode } from "./app/state.ts";
@@ -134,12 +134,10 @@ function repaintPage(context: AppContext): void {
 
 function bindEvents(context: AppContext): void {
   const { elements, state } = context;
-  // L'interruttore del tema e il ridisegno che ne consegue si legano qui, non al caricamento del
-  // modulo: bindEvents() gira dopo che lo snapshot e' arrivato, e repaintPage() disegna con i dati
-  // in mano. Legarlo prima vorrebbe dire un ridisegno su uno stato ancora vuoto.
+  // Menu e tema sono disponibili anche prima di aprire i dati.
   bindThemeSwitch();
   onThemeChange(() => {
-    repaintPage(context);
+    if (state.dataInitialized) repaintPage(context);
   });
   // La soglia compatta del diagramma di flusso: era un ascolto registrato all'import di
   // home.ts, cioè un effetto del modulo. Ora nasce qui, con il contesto in mano.
@@ -464,7 +462,6 @@ async function initializeHome(context: AppContext): Promise<void> {
   state.inflationBaseYear = accounts.coverage.latestActualYear;
   rebuildDisplaySeries(context);
   renderAccounts(context);
-  bindEvents(context);
   if (window.location.hash) {
     const anchor = document.querySelector(window.location.hash);
     if (anchor)
@@ -490,7 +487,6 @@ async function initializeCatalog(context: AppContext): Promise<void> {
   // caricato, quando la larghezza dello schermo non è ancora stata guardata.
   renderCatalog(context, { resetVisible: true });
   renderAtlas(context);
-  bindEvents(context);
   if (window.location.hash) {
     const anchor = document.querySelector(window.location.hash);
     if (anchor)
@@ -517,7 +513,6 @@ async function initializeExecution(context: AppContext): Promise<void> {
   state.analyses = analyses;
   state.explorerId = "budget";
   renderExecutionSummary(context);
-  bindEvents(context);
   renderExplorer(context);
 }
 
@@ -540,7 +535,6 @@ async function initializeAnalysis(context: AppContext): Promise<void> {
   if (requestedQuestion) state.explorerId = requestedQuestion.id;
   renderInflationNote(context);
   renderDriverPanel(context);
-  bindEvents(context);
   state.analyses = await analysesRequest;
   renderExplorer(context);
   if (requestedAnalysis)
@@ -566,7 +560,6 @@ async function initializePensions(context: AppContext): Promise<void> {
   const pensionScene = pensionScenes.find(item => item.id === requestedScene);
   if (pensionScene) state.pensionSceneId = pensionScene.id;
   renderInflationNote(context);
-  bindEvents(context);
   renderPensionMissionCard(context);
   renderPensionsExplorer(context);
   if (requestedScene)
@@ -592,7 +585,6 @@ async function initializeDebt(context: AppContext): Promise<void> {
   const debtScene = debtScenes.find(item => item.id === requestedScene);
   if (debtScene) state.debtSceneId = debtScene.id;
   renderInflationNote(context);
-  bindEvents(context);
   renderInterestMissionCard(context);
   renderDebtExplorer(context);
   if (requestedScene)
@@ -603,7 +595,6 @@ async function initializeDebt(context: AppContext): Promise<void> {
 
 async function initializeTaxes(context: AppContext): Promise<void> {
   context.state.accounts = await fetchJson("/data/state-account.json", isStateAccountSnapshot);
-  bindEvents(context);
   renderTaxReceipt(context);
 }
 
@@ -626,7 +617,6 @@ async function initializeWealth(context: AppContext): Promise<void> {
   const wealthScene = wealthScenes.find(item => item.id === requestedScene);
   if (wealthScene) state.wealthSceneId = wealthScene.id;
   renderInflationNote(context);
-  bindEvents(context);
   renderWealthPlacement(context);
   renderWealthExplorer(context);
   if (requestedScene)
@@ -639,7 +629,6 @@ async function initialize(context: AppContext): Promise<void> {
   const { elements } = context;
   try {
     if (document.getElementById("income-form")) {
-      bindEvents(context);
       const { initializeIncome } = await import("./redditi.ts");
       await initializeIncome({ t, locale: LOCALE_TAG });
     } else if (elements.pensionsDeck) await initializePensions(context);
@@ -649,10 +638,7 @@ async function initialize(context: AppContext): Promise<void> {
     else if (elements.analysisDeck) await initializeAnalysis(context);
     else if (elements.taxForm) await initializeTaxes(context);
     else if (elements.grid) await initializeCatalog(context);
-    // La pagina Europa monta il suo modulo a parte (initializeEuropeComparison), ma menu,
-    // hamburger e tasti condivisi vivono in bindEvents: senza questa riga il menu resta muto.
-    else if (document.querySelector("[data-europe], [data-regions], [data-come-va]")) bindEvents(context);
-    else await initializeHome(context);
+    else if (!document.querySelector("[data-europe], [data-regions], [data-come-va]")) await initializeHome(context);
   } catch (error) {
     console.error(error);
     // Sul catalogo il solo riquadro rosso in basso a destra lasciava i puntini nei
@@ -667,13 +653,12 @@ async function initialize(context: AppContext): Promise<void> {
       document.querySelectorAll(".hero-proof, .results-line, .view-switch-note, .catalog-tools, .theme-strip").forEach(node => {
         mustBe(node, HTMLElement, "sezione del catalogo").hidden = true;
       });
-      return;
+      throw error;
     }
     must(elements.error, "#error-toast").hidden = false;
+    throw error;
   }
 }
-
-void initialize(ctx);
 
 // Il confronto europeo si carica per conto suo: se i dati Eurostat non arrivano, la pagina
 // del debito pubblico resta comunque utilizzabile con i soli dati italiani.
@@ -700,8 +685,6 @@ async function initializeEuropeComparison(): Promise<void> {
     root.setAttribute("role", "alert");
   }
 }
-
-void initializeEuropeComparison();
 
 // Pagina Regioni: residuo fiscale (CPT, Presidenza del Consiglio) e spesa dello
 // Stato per regione (BDAP). Il modulo è caricato solo qui, come per Europa.
@@ -735,8 +718,6 @@ async function initializeRegions(): Promise<void> {
   }
 }
 
-void initializeRegions();
-
 // Pagine "Come va l'Italia?" (lavoro, crescita, pressione fiscale): un solo modulo, montato
 // sull'elemento [data-come-va] con lo snapshot Eurostat, come per Europa e Regioni.
 async function initializeComeVa(): Promise<void> {
@@ -756,4 +737,52 @@ async function initializeComeVa(): Promise<void> {
   }
 }
 
-void initializeComeVa();
+// Un ingresso comune: il lettore monta le lezioni; ogni modulo dati mantiene il
+// proprio contratto e parte solo quando il suo contenitore è visibile.
+async function startDataView(): Promise<void> {
+  await Promise.all([initialize(ctx), initializeEuropeComparison(), initializeRegions(), initializeComeVa()]);
+  ctx.state.dataInitialized = true;
+}
+
+async function startPage(): Promise<void> {
+  bindEvents(ctx);
+  const main = document.querySelector("main");
+  if (!(main instanceof HTMLElement)) return;
+  const copy = { t, locale: LOCALE_TAG, dataLabel };
+  if (main.hasAttribute("data-learning-home")) {
+    if (["#conti", "#andamento", "#movimenti"].includes(window.location.hash)) {
+      const url = new URL(localHref("/conti"), window.location.origin);
+      url.search = window.location.search;
+      url.searchParams.set("vista", "dati");
+      url.hash = window.location.hash;
+      window.location.replace(url.href);
+      return;
+    }
+    const { mountLearningHome } = await import("./learning/home.ts");
+    await mountLearningHome(main, copy, fetchJson);
+    return;
+  }
+  const { courseIdFromPath, loadCourse } = await import("./learning/loader.ts");
+  const id = courseIdFromPath(pagePath());
+  if (!id) {
+    await startDataView();
+    return;
+  }
+  const params = new URLSearchParams(window.location.search);
+  const hasDataAnchor = window.location.hash && !["#top", "#contenuto"].includes(window.location.hash);
+  if (!params.has("vista") && !params.has("passo") && (hasDataAnchor || params.has("scene") || params.has("analysis"))) {
+    params.set("vista", "dati");
+    window.history.replaceState(null, "", window.location.pathname + "?" + params.toString() + window.location.hash);
+  }
+  const { createReadingHost, mountCourseReader, showCourseError, showCourseLoading } = await import("./learning/reader.ts");
+  const host = createReadingHost(main, copy, localHref("/"), startDataView);
+  showCourseLoading(host, NAV_LINKS.find(link => link.href === "/" + id)?.question ?? t`Da dove vengono questi dati?`);
+  try {
+    mountCourseReader(host, await loadCourse(id, copy, fetchJson));
+  } catch (error) {
+    console.error(error);
+    showCourseError(host);
+  }
+}
+
+void startPage();

@@ -1,5 +1,13 @@
 # Come siamo messi?
 
+La home presenta tutti i temi con due ingressi: **Voglio capire** apre pillole e
+lezioni; **Voglio i dati** apre gli strumenti completi. Ogni tema ha almeno tre
+lezioni, costruite dagli snapshot ufficiali correnti. I conti dello Stato vivono
+ora in `/conti`; i vecchi collegamenti della home restano validi. Le viste dati
+descritte nel resto di questo documento si aprono aggiungendo `?vista=dati`.
+Mappa dei moduli, contratti e verifiche: [docs/learning.md](docs/learning.md).
+
+
 Un primo portale per capire che cosa si può davvero raccontare usando come unica fonte dati il catalogo pubblico BDAP del Ministero dell’Economia e delle Finanze.
 
 La prima milestone realizza il prerequisito indicato in `program.md`: un catalogo completo, navigabile e riproducibile dei dataset. La pagina iniziale parte dal conto dello Stato: ogni flusso del Sankey è apribile su più livelli e mostra l’andamento storico della voce selezionata. Le pagine dedicate rispondono una domanda alla volta: “Le mie tasse” (lo scontrino fiscale personale, con IRPEF stimata e ripartita come le missioni di spesa del rendiconto), “Pensioni”, “Debito pubblico”, e il catalogo con l’atlante dei sistemi di dati, raggiungibile dal footer. Ogni scena interattiva mostra dettagli progressivi con i limiti della fonte sempre visibili.

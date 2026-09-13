@@ -1372,6 +1372,7 @@ export interface CatalogFilters {
 // Lo stato condiviso da tutte le pagine. I campi sono scrivibili: è il punto in cui il
 // sito tiene che cosa è stato caricato e che cosa sta guardando chi legge.
 export interface AppState {
+  dataInitialized: boolean;
   catalog: CatalogSnapshot | null;
   atlas: AtlasSnapshot | null;
   accounts: StateAccountSnapshot | null;

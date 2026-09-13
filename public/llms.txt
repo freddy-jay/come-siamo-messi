@@ -1,12 +1,16 @@
 # Come siamo messi?
 
-> Portale di educazione civica sui conti pubblici italiani. Spiega bilancio dello Stato, tasse, pensioni, debito pubblico e ricchezza delle famiglie usando solo dati ufficiali: BDAP (il catalogo open data del MEF, Ragioneria Generale dello Stato) più quattro fonti esterne dichiarate (ISTAT per l'inflazione, Eurostat per famiglie, pensioni, debito ed Europa, Banca d'Italia per la ricchezza, Presidenza del Consiglio per i Conti Pubblici Territoriali delle regioni). Tutto in italiano, pensato per chi non è del mestiere. Ogni numero mostrato è tracciabile alla fonte; le elaborazioni del portale (rivalutazioni, stime, simulazioni) sono sempre dichiarate come tali.
+> Portale di educazione civica sui conti pubblici italiani. Spiega bilancio dello Stato, tasse, pensioni, debito pubblico e ricchezza delle famiglie usando solo dati ufficiali: BDAP (il catalogo open data del MEF, Ragioneria Generale dello Stato) più quattro fonti esterne dichiarate (ISTAT per l'inflazione, Eurostat per famiglie, pensioni, debito ed Europa, Banca d'Italia per la ricchezza, Presidenza del Consiglio per i Conti Pubblici Territoriali delle regioni). Italiano e inglese, pensato per chi non è del mestiere. Ogni numero mostrato è tracciabile alla fonte; le elaborazioni del portale (rivalutazioni, stime, simulazioni) sono sempre dichiarate come tali.
+
+## Pillole e dati
+
+La home è il catalogo di 13 pillole, per 40 lezioni. Ogni indirizzo apre la pillola; aggiungere ?vista=dati per grafici, tabelle e strumenti completi. Il parametro passo identifica una lezione condivisibile. Tutte le lezioni leggono gli snapshot ufficiali correnti; esempi, elaborazioni e limiti sono dichiarati.
 
 ## Pagine
 
 Ogni pagina esiste anche in inglese sotto /en (per esempio https://www.comesiamomessi.it/en e https://www.comesiamomessi.it/en/pensioni), con gli stessi dati e le stesse fonti.
 
-- [I conti](https://www.comesiamomessi.it/): il conto dello Stato anno per anno (entrate, spese, saldo) con diagramma interattivo, movimenti insoliti e serie storica
+- [I conti](https://www.comesiamomessi.it/conti): il conto dello Stato anno per anno (entrate, spese, saldo) con diagramma interattivo, movimenti insoliti e serie storica
 - [Previsto e speso](https://www.comesiamomessi.it/previsto-e-speso): legge di bilancio, autorizzato a fine anno e pagato (o accertato e riscosso), per il totale e per ogni voce del rendiconto
 - [Le mie tasse](https://www.comesiamomessi.it/le-mie-tasse): stima la tua IRPEF e la ripartisce tra le missioni di spesa del rendiconto
 - [Pensioni](https://www.comesiamomessi.it/pensioni): spesa pensionistica, finanziamento, beneficiari e demografia (Eurostat ESSPROS)

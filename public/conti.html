@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0066cc" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
+    <meta name="description" content="I dati del bilancio dello Stato italiano, spiegati in modo semplice: entrate e spese, debito pubblico, tasse e ricchezza delle famiglie. Solo fonti ufficiali: MEF, ISTAT, Eurostat, Banca d’Italia.">
+    <link rel="canonical" href="https://www.comesiamomessi.it/conti">
+    <link rel="alternate" hreflang="it" href="https://www.comesiamomessi.it/conti">
+    <link rel="alternate" hreflang="en" href="https://www.comesiamomessi.it/en/conti">
+    <link rel="alternate" hreflang="x-default" href="https://www.comesiamomessi.it/conti">
+    <meta property="og:site_name" content="Come siamo messi?">
+    <meta property="og:locale" content="it_IT">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Da dove arrivano i soldi e dove finiscono? · Come siamo messi?">
+    <meta property="og:description" content="I dati del bilancio dello Stato italiano, spiegati in modo semplice: entrate e spese, debito pubblico, tasse e ricchezza delle famiglie. Solo fonti ufficiali: MEF, ISTAT, Eurostat, Banca d’Italia.">
+    <meta property="og:url" content="https://www.comesiamomessi.it/conti">
+    <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
+    <meta property="og:image:width" content="2400">
+    <meta property="og:image:height" content="1260">
+    <meta property="og:image:alt" content="Come siamo messi? Segui il denaro pubblico: i conti dello Stato con i dati del Ministero dell’Economia e delle Finanze (MEF), ISTAT, Eurostat e Banca d’Italia">
+    <meta name="twitter:card" content="summary_large_image">
+    <title>Da dove arrivano i soldi e dove finiscono? · Come siamo messi?</title>
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
+    <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=198">
+    <link rel="stylesheet" href="/styles.css?v=198">
+    <link rel="stylesheet" href="/learning.css?v=198">
+    <script defer src="/vendor/echarts.min.js?v=198"></script>
+    <script type="module" src="/app.js?v=198"></script>
+    <script>
+      window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    </script>
+    <script defer src="/_vercel/insights/script.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#contenuto">Vai al contenuto</a>
+    <header class="site-header" data-source="mef">
+      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
+      <nav aria-label="Navigazione principale">
+        <a href="/conti">I conti</a>
+        <a href="/previsto-e-speso">Previsto e speso</a>
+        <a href="/le-mie-tasse">Le mie tasse</a>
+        <a href="/pensioni">Pensioni</a>
+        <a href="/debito-pubblico">Debito pubblico</a>
+        <a href="/ricchezza">Ricchezza</a>
+        <a href="/regioni">Regioni</a>
+        <a href="/europa">Europa</a><a href="/lavoro">Lavoro</a><a href="/crescita">Crescita</a><a href="/pressione-fiscale">Pressione fiscale</a>
+        <a href="/redditi">Redditi</a>
+        <a href="/en/conti" hreflang="en" lang="en">English</a>
+      </nav>
+    </header>
+
+    <main id="contenuto">
+      <section class="accounts-intro" id="top"><h1>Da dove arrivano i soldi e dove finiscono?</h1></section>
+
+      <section class="accounts-section" id="conti">
+        <div class="sankey-shell">
+          <div class="sankey-toolbar">
+            <div><span class="live-dot"></span><strong id="account-edition">Rendiconto …</strong></div>
+            <div class="sankey-toolbar-actions">
+              <label class="sankey-year" for="account-year"><span>Anno</span><select id="account-year"></select></label>
+              <div class="view-switch value-switch" id="value-mode-switch" role="group" aria-label="Correggi i valori per l’inflazione">
+                <button type="button" class="active" data-value-mode="nominal" aria-pressed="true">Come pubblicato</button>
+                <button type="button" data-value-mode="real" aria-pressed="false">Rivalutato a oggi</button>
+              </div>
+              <span class="sankey-hint">Apri un flusso per vedere il dettaglio · miliardi di euro</span>
+              <button id="sankey-back" type="button" hidden>← Indietro</button>
+            </div>
+          </div>
+          <div class="inflation-panel" id="inflation-panel" hidden>
+            <button class="inflation-panel-close" id="inflation-panel-close" type="button" aria-label="Chiudi la spiegazione">×</button>
+            <div class="inflation-note-copy">
+              <p class="eyebrow"><span></span> Un numero, due letture</p>
+              <h2>100 euro di ieri non sono 100 euro di oggi.</h2>
+              <p>Con gli anni i prezzi salgono, quindi con gli stessi euro si comprano meno cose. “Come pubblicato” mostra le cifre così come il MEF le ha registrate all’epoca. “Rivalutato a oggi” le traduce in euro di oggi con l’indice ISTAT dei prezzi: così puoi confrontare anni lontani senza farti ingannare dall’inflazione.</p>
+              <p class="inflation-note-source" id="inflation-source"></p>
+            </div>
+            <div class="inflation-note-demo" id="inflation-example" aria-label="Esempio di rivalutazione monetaria"></div>
+          </div>
+          <div class="account-ledger" data-account-ledger></div>
+          <button class="account-flow-toggle" type="button" data-flow-toggle aria-controls="account-flow-visual" aria-expanded="false">Apri il flusso completo</button>
+          <div class="sankey-scroll account-flow-visual" id="account-flow-visual">
+            <div id="account-sankey" class="sankey-echart" role="img" aria-label="Flusso dalle entrate alle spese dello Stato"></div>
+          </div>
+          <p class="visually-hidden" id="sankey-summary"></p>
+          <section class="sankey-detail" id="sankey-detail" hidden>
+            <button class="detail-close" id="detail-close" type="button" aria-label="Chiudi approfondimento">×</button>
+            <div class="detail-copy" id="detail-copy"></div>
+            <div class="detail-history">
+              <div id="detail-chart" class="analysis-echart detail-echart" role="img" aria-label="Andamento della categoria selezionata"></div>
+              <p class="visually-hidden" id="detail-chart-summary" aria-live="polite"></p>
+            </div>
+            <div class="detail-breakdown" id="detail-breakdown"></div>
+          </section>
+          <div class="account-kpis" id="account-kpis"></div>
+        </div>
+
+        <div class="account-source-note">
+          <p><b>In breve.</b> Più una barra è lunga, o una striscia è larga, più soldi passano di lì. Quando apri una voce, le strisce più sottili sono disegnate a una larghezza minima per restare leggibili: il numero scritto accanto resta quello vero. “Da finanziare” è la differenza tra quello che entra e quello che esce: non è una tassa in più e non diventa automaticamente nuovo debito. Con “Rivalutato a oggi” attivo, gli anni passati sono tradotti in euro di oggi; il dato originale del MEF resta quello “Come pubblicato”. Le cifre sono le previsioni definitive di competenza del rendiconto: quanto era autorizzato a fine anno, non quanto è stato davvero pagato o incassato: <a href="/previsto-e-speso">il confronto è in Previsto e speso →</a></p>
+          <div id="account-source-links"></div>
+        </div>
+      </section>
+
+      <section class="analysis-section" id="movimenti">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow"><span></span> Cosa guardare</p>
+            <h2>Quali movimenti<br>meritano attenzione?</h2>
+          </div>
+          <p id="home-anomalies-lead">Qui mettiamo in evidenza le voci che quest’anno sono cambiate molto più del loro solito.</p>
+        </div>
+        <article class="analysis-playground" id="home-anomalies-playground">
+          <header class="playground-head">
+            <div class="playground-answer" data-playground-answer></div>
+            <div class="playground-controls" id="home-anomalies-controls"></div>
+          </header>
+          <div class="playground-stage" id="home-anomalies-stage"></div>
+          <div class="playground-readout" id="home-anomalies-readout" aria-live="polite"></div>
+          <footer class="playground-foot"><p id="home-anomalies-boundary"></p><p id="home-anomalies-source"></p></footer>
+        </article>
+      </section>
+
+      <section class="trend-section" id="andamento">
+        <div class="history-panel">
+          <div class="history-copy">
+            <p class="eyebrow"><span></span> Approfondimento</p>
+            <h3>Un dato, tanti anni.</h3>
+            <p id="history-explanation"></p>
+            <label for="history-measure"><span>Scegli il dato</span><select id="history-measure"></select></label>
+          </div>
+          <div class="history-visual">
+            <div id="history-chart" class="analysis-echart history-echart" role="img" aria-label="Andamento storico del conto dello Stato"></div>
+            <p class="history-summary-note" id="history-summary"></p>
+            <div class="history-comparison" id="history-comparison"></div>
+          </div>
+        </div>
+      </section>
+
+
+
+    </main>
+
+    <footer data-footer>
+      <p>Un progetto esplorativo costruito sui dati pubblici della Ragioneria Generale dello Stato.</p>
+      <nav class="footer-links" data-static-links>
+        <a href="/catalogo">Catalogo dei dati</a>
+        <a href="/catalogo#atlante">Atlante dei sistemi</a>
+        <a href="/catalogo#copertura">Quali domande reggono i dati</a>
+      </nav>
+    </footer>
+
+    <div class="toast" id="error-toast" role="alert" hidden>Non è stato possibile caricare i dati.</div>
+  </body>
+</html>

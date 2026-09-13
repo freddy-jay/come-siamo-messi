@@ -42,6 +42,7 @@ void test('i moduli del sito usano solo la forma t`…`: t("…") sfuggirebbe al
 
 const EN_PAGES = [
   "index",
+  "conti",
   "previsto-e-speso",
   "le-mie-tasse",
   "pensioni",
@@ -75,7 +76,7 @@ void test("ogni pagina pubblicata ha il clone inglese: stessi id, lang, canonica
     const stray = [...en.matchAll(/<a [^>]*href="(\/[^"]*)"[^>]*>/g)]
       .filter(match => !match[0].includes('hreflang="it"'))
       .map(match => must(match[1], "attributo href"))
-      .filter(href => !/^\/en(\/|#|$)/.test(href) && !/\.(css|js|json|png|xml|txt|svg)(\?|$)/.test(href));
+      .filter(href => !/^\/en(\/|#|\?|$)/.test(href) && !/\.(css|js|json|png|xml|txt|svg)(\?|$)/.test(href));
     assert.deepEqual(stray, [], `${name}: link interni senza /en`);
     assert.doesNotMatch(en, /[—–]/, `${name}: niente trattini lunghi nei testi`);
     const version = (/\?v=(\d+)/.exec(it) ?? [])[1];

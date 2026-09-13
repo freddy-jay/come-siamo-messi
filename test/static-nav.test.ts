@@ -8,6 +8,7 @@ import { must } from "../src/site/errors.ts";
 // riscrive, ma un crawler che non esegue JavaScript deve trovare le altre pagine.
 const PAGES = [
   "index",
+  "conti",
   "previsto-e-speso",
   "le-mie-tasse",
   "pensioni",

@@ -1,0 +1,64 @@
+import { NAV_GROUPS, NAV_LINKS, syncReadingNavigation } from "../app/nav.ts";
+import { localHref } from "../app/i18n.ts";
+import { isWealthSnapshot } from "../types.ts";
+import { escapeHtml } from "../text.ts";
+import { latestRow, learningNumber, lessonHref, readLessonLocation } from "./model.ts";
+import type { CourseCopy } from "./types.ts";
+import type { SnapshotLoader } from "./loader.ts";
+
+/** The same navigation register serves lessons and direct data entry. */
+export async function mountLearningHome(root: HTMLElement, copy: CourseCopy, load: SnapshotLoader): Promise<void> {
+  const { t } = copy;
+  const renderCatalog = (): void => {
+    syncReadingNavigation();
+    const view = readLessonLocation(window.location.search, []).view;
+    const catalog = root.querySelector("[data-course-catalog]");
+    if (!(catalog instanceof HTMLElement)) return;
+    root.dataset["readingView"] = view;
+    const heading = root.querySelector("[data-catalog-title]");
+    if (heading) heading.textContent = view === "data" ? t`Tutti i temi, direttamente nei dati` : t`Una domanda alla volta`;
+    root.querySelectorAll("[data-home-view]").forEach(link => {
+      if (link.getAttribute("data-home-view") === view) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    });
+    catalog.innerHTML =
+      NAV_GROUPS.map(
+        group =>
+          `<section class="course-group"><h3>${escapeHtml(group.label)}</h3><div class="course-grid">${NAV_LINKS.filter(link => link.group === group.id)
+            .map(
+              (link, index) => `<article class="course-card">
+      <span class="course-number">${String(index + 1).padStart(2, "0")} / ${escapeHtml(link.label)}</span>
+      <h4><a href="${escapeHtml(lessonHref(localHref(link.href), view))}">${escapeHtml(link.question)}</a></h4>
+      <p>${escapeHtml(link.blurb)}</p>
+      <div class="course-links"><a class="course-primary" href="${escapeHtml(lessonHref(localHref(link.href), view))}">${view === "data" ? t`Apri i dati` : t`Apri la pillola`} →</a><a href="${escapeHtml(lessonHref(localHref(link.href), view === "data" ? "lesson" : "data"))}">${view === "data" ? t`Leggi le lezioni` : t`Solo i dati`}</a></div>
+    </article>`
+            )
+            .join("")}</div></section>`
+      ).join("") +
+      `<aside class="course-source-card"><div><h3>${t`Da dove vengono questi dati?`}</h3><p>${t`Come leggere le fonti, distinguere le pubblicazioni e trovare i dati originali.`}</p></div><a href="${escapeHtml(lessonHref(localHref("/catalogo"), view))}">${view === "data" ? t`Apri il catalogo` : t`Leggi la pillola sulle fonti`} →</a></aside>`;
+  };
+  root.addEventListener("click", event => {
+    if (!(event.target instanceof Element) || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest("a[data-home-view]");
+    if (!(link instanceof HTMLAnchorElement)) return;
+    event.preventDefault();
+    window.history.pushState(null, "", link.href);
+    renderCatalog();
+    root.querySelector("#pillole")?.scrollIntoView({ block: "start" });
+  });
+  window.addEventListener("popstate", renderCatalog);
+  renderCatalog();
+  const fact = root.querySelector("[data-home-fact]");
+  try {
+    const snapshot = await load("/data/wealth.json", isWealthSnapshot);
+    const latest = latestRow(snapshot.series);
+    if (fact)
+      fact.textContent = t`Nel ${latest.year}, il 10% più ricco delle famiglie possiede questa quota del patrimonio netto: ${learningNumber(latest.top10Share, "percent", copy)}.`;
+    const period = root.querySelector("[data-home-period]");
+    if (period)
+      period.textContent = t`Banca d’Italia · Conti distributivi sulla ricchezza · Ultima osservazione annuale, ${latest.year}. Statistiche sperimentali.`;
+  } catch (error) {
+    console.error(error);
+    if (fact) fact.textContent = t`Il dato sulla ricchezza non è disponibile in questo momento. Le altre pillole rimangono accessibili.`;
+  }
+}

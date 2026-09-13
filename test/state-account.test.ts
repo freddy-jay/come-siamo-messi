@@ -97,7 +97,7 @@ void test("lo snapshot del conto usa solo serie ufficiali e riconcilia i totali"
 });
 
 void test("la pagina espone il flusso e le sole pagine già pubblicate", async () => {
-  const html = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
+  const html = await readFile(new URL("../public/conti.html", import.meta.url), "utf8");
   assert.match(html, /id="account-sankey"/);
   assert.match(html, /id="account-year"/);
   assert.match(html, /id="sankey-detail"/);
