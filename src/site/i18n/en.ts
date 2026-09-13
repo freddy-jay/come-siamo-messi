@@ -1,6 +1,11 @@
 // English translations of Italian app and catalogue strings.
 // Tabella di sola lettura testo italiano → testo inglese: le chiavi sono i testi t`…`.
 export const EN: Readonly<Record<string, string>> = {
+  "Vedi lo scontrino completo ({0} voci)": "View the full receipt ({0} items)",
+  "Il dettaglio della spesa non è disponibile per il {0}. Non possiamo compilare lo scontrino.":
+    "The spending breakdown is unavailable for {0}. We cannot fill in the receipt.",
+  "La voce più grande dello scontrino è {0}: {1}. È una ripartizione illustrativa del portale, secondo il rendiconto {2}.":
+    "The largest item on the receipt is {0}: {1}. This is an illustrative allocation by the portal, based on the {2} State Account.",
   "Governi nel periodo": "Governments during this period",
   "Italia e UE-27 sono confrontate sullo stesso periodo disponibile per entrambe. Il grafico e la tabella conservano anche i dati successivi.":
     "Italy and the EU-27 are compared over the same period available for both. The chart and table also retain later data.",
@@ -741,7 +746,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Eurostat pubblica questi dati con un ritardo di {0} {1} rispetto al conto dello Stato: il {2} è l’anno più recente disponibile.":
     "Eurostat publishes this data with a lag of {0} {1} behind the State account: {2} is the most recent year available.",
   "Il {0} è l’anno più recente pubblicato da Eurostat.": "{0} is the most recent year published by Eurostat.",
-  "euro come pubblicati da Eurostat, senza rivalutazione": "euros as published by Eurostat, not revalued",
+  "euro come pubblicati dalla fonte, senza rivalutazione": "euros as published by the source, not revalued",
   'Fonte: {0}, dati trasmessi dall’Italia tramite ISTAT · <a href="{1}" target="_blank" rel="noreferrer">apri la serie ↗</a>':
     'Source: {0}, data transmitted by Italy via ISTAT · <a href="{1}" target="_blank" rel="noreferrer">open the series ↗</a>',
   "Fonte: {0}, dati trasmessi dall’Italia tramite ISTAT.": "Source: {0}, data transmitted by Italy via ISTAT.",

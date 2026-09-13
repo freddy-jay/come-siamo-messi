@@ -4,6 +4,15 @@ Questo documento conserva solo le scelte editoriali di alto livello. Le domande 
 
 ## Regole comuni
 
+Le mie tasse risponde prima dei campi con la voce principale dello scontrino.
+Il reddito iniziale di 30.000 € è un esempio dichiarato; il pulsante della media
+mantiene fonte e significato originali. Cinque righe visibili e un’espansione nativa
+rendono consultabili tutte le tredici righe, inclusa l’aggregazione delle altre
+missioni. La mancanza del dettaglio contabile produce un messaggio esplicito.
+Calcoli IRPEF, proporzioni e snapshot restano invariati. La rapidità fa parte della
+leggibilità: i renderer delle altre pagine non vengono più scaricati per legare
+menu e tema, che funzionano anche quando uno snapshot non arriva.
+
 Europa mette quattro confronti frequenti subito a disposizione e conserva le altre
 nove voci in un’espansione. La risposta italiana precede una classifica leggibile con
 nomi completi; Francia, Germania e riferimento UE restano visibili quando disponibili.

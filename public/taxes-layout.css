@@ -1,0 +1,20 @@
+/* Local layout for the tax receipt page. */
+.taxes-section .section-heading { display: block; }
+.taxes-section .section-heading h1 { margin: 0.25rem 0 0.75rem; font-family: var(--font-display); font-size: clamp(2.5rem, 5vw, 4.5rem); line-height: 0.98; letter-spacing: var(--tracking-narrow); }
+.tax-summary { max-width: 70ch; margin: 0; color: var(--muted); font-size: clamp(1.1rem, 2vw, 1.35rem); line-height: 1.4; }
+.tax-method-intro { max-width: 70ch; margin: 1.5rem 0 0; color: var(--muted); line-height: 1.6; }
+.taxes-section .tax-input-field input, .taxes-section .tax-average { min-height: 44px; }
+.taxes-section .tax-input-field input { overflow-wrap: anywhere; }
+.taxes-section .tax-receipt, .taxes-section .tax-contrib { min-width: 0; }
+.tax-receipt-more > summary { min-height: 44px; padding: 12px 8px; color: var(--primary); font-weight: 700; cursor: pointer; }
+.tax-receipt-more > summary:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+@media (max-width: 767px) {
+  .taxes-section { padding-top: 40px; }
+}
+@media (max-width: 390px) {
+  .taxes-section .section-heading h1 { font-size: clamp(2.25rem, 11vw, 3rem); }
+  .taxes-section .tax-receipt { padding-inline: 12px; }
+  .taxes-section .tax-receipt li > button { grid-template-columns: minmax(0, 1fr) auto; }
+  .taxes-section .tax-receipt li small { grid-column: 2; }
+  .taxes-section .tax-receipt li > button .tax-line-bar { grid-column: 1 / -1; }
+}

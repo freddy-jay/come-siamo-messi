@@ -27,9 +27,10 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=215">
-    <link rel="stylesheet" href="/styles.css?v=215">
-    <script type="module" src="/app.js?v=215"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=216">
+    <link rel="stylesheet" href="/styles.css?v=216">
+    <link rel="stylesheet" href="/taxes-layout.css?v=216">
+    <script type="module" src="/app.js?v=216"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -58,9 +59,9 @@
         <div class="section-heading">
           <div>
             <p class="eyebrow"><span></span> Il tuo contributo</p>
-            <h2>Dove finiscono<br>le mie tasse?</h2>
+            <h1>Dove vanno le mie tasse?</h1>
+            <p id="tax-summary" class="tax-summary">Lo scontrino parte da un reddito di esempio di 30.000 €.</p>
           </div>
-          <p>Scrivi il tuo reddito: stimiamo l’IRPEF che paghi in un anno e la dividiamo tra le voci di spesa dello Stato, nelle stesse proporzioni del rendiconto. Il tuo scontrino fiscale, voce per voce. <a href="#tax-boundary">Fonte e metodo ↓</a></p>
         </div>
         <div class="tax-receipt-layout">
           <form class="tax-inputs" id="tax-form">
@@ -86,6 +87,7 @@
                restare *dopo* lo scontrino, altrimenti il loro "qui sopra" indica il nulla. -->
           <div class="tax-contrib" id="tax-contrib"></div>
         </div>
+        <p class="tax-method-intro">Scrivi il tuo reddito: stimiamo l’IRPEF che paghi in un anno e la dividiamo tra le voci di spesa dello Stato, nelle stesse proporzioni del rendiconto. Il tuo scontrino fiscale, voce per voce. <a href="#tax-boundary">Fonte e metodo ↓</a></p>
         <p class="visually-hidden" id="tax-live" role="status" aria-live="polite"></p>
         <div class="tax-facts" id="tax-facts"></div>
         <div class="tax-boundary" id="tax-boundary"></div>

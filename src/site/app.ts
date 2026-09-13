@@ -2,14 +2,11 @@
 // l'intestazione condivisa, si costruisce il contesto e si carica lo snapshot che serve:
 // ogni pagina ha la sua funzione initialize*, chiamata in fondo al file.
 //
-// I moduli stanno in src/site/app/ e si importano staticamente: il browser scarica tutto
-// il grafo in parallelo e li rivalida a ogni caricamento (Cache-Control su .js), quindi
-// non serve propagare il ?v= della pagina fin dentro ogni file.
+// Menu e tema si legano subito. I renderer delle pagine si importano solo quando
+// il relativo nodo esiste: loadPageModules rende esplicito il grafo necessario.
+// La rivalidazione HTTP dei moduli resta invariata.
 
-import { createAnalysisPlayground, deepDiveQuestions, explorerQuestions, renderExplorer } from "./app/analyses.ts";
-import { openDataset, openFamily, readFilters, renderAtlas, renderCatalog, renderSummary } from "./app/catalog.ts";
-import { createDebtPlayground, debtScenes, renderDebtExplorer, renderInterestMissionCard, restoreDebtLocation } from "./app/debt.ts";
-import { type AppContext, createAppContext, playground } from "./context.ts";
+import { type AppContext, createAppContext } from "./context.ts";
 import {
   type AccountMeasure,
   type CatalogMode,
@@ -31,28 +28,52 @@ import {
   isWealthSnapshot
 } from "./types.ts";
 import { PortalError, SnapshotError, must, mustBe } from "./errors.ts";
-import { renderExecutionSummary } from "./app/execution.ts";
-import {
-  bindHomeMedia,
-  closeAccountDetail,
-  createHomeAnomaliesPlayground,
-  renderAccounts,
-  renderAnalyses,
-  renderDriverPanel,
-  renderHistory,
-  renderHomeAnomalies,
-  renderInflationNote,
-  renderSankey
-} from "./app/home.ts";
+
 import { LANG, LOCALE_TAG, t } from "./app/i18n.ts";
 import { rebuildDisplaySeries } from "./app/inflation.ts";
 import { renderHomeQuestions, renderRelatedQuestions, renderSiteFooter, renderSiteHeader, setNavGroup } from "./app/nav.ts";
-import { renderHomeCarousel } from "./app/questions.ts";
-import { createPensionsPlayground, pensionScenes, renderPensionMissionCard, renderPensionsExplorer, restorePensionLocation } from "./app/pensions.ts";
+
 import { pageSize } from "./app/state.ts";
 import { applyStoredTheme, bindThemeSwitch, onThemeChange } from "./app/theme-switch.ts";
-import { renderTaxReceipt } from "./app/tax-receipt.ts";
-import { createWealthPlayground, renderWealthExplorer, renderWealthPlacement, restoreWealthLocation, wealthScenes } from "./app/wealth.ts";
+
+// Namespace types describe the optional page code without fetching it. All imports
+// start together; the registry contains only the controllers present on this page.
+interface PageModules {
+  readonly home: typeof import("./app/home.ts") | null;
+  readonly analyses: typeof import("./app/analyses.ts") | null;
+  readonly pensions: typeof import("./app/pensions.ts") | null;
+  readonly debt: typeof import("./app/debt.ts") | null;
+  readonly wealth: typeof import("./app/wealth.ts") | null;
+  readonly taxes: typeof import("./app/tax-receipt.ts") | null;
+  readonly catalog: typeof import("./app/catalog.ts") | null;
+  readonly execution: typeof import("./app/execution.ts") | null;
+  readonly inflationNote: typeof import("./app/inflation-note.ts") | null;
+}
+
+async function loadPageModules(context: AppContext): Promise<PageModules> {
+  const { elements } = context;
+  const needsHome = Boolean(elements.accountSankey ?? elements.analysisDeck);
+  const needsInflationNote = needsHome || Boolean(elements.pensionsDeck ?? elements.debtDeck ?? elements.wealthDeck);
+  const [home, analyses, pensions, debt, wealth, taxes, catalog, execution, inflationNote, questions] = await Promise.all([
+    needsHome ? import("./app/home.ts") : null,
+    elements.analysisPlayground ? import("./app/analyses.ts") : null,
+    elements.pensionsDeck ? import("./app/pensions.ts") : null,
+    elements.debtDeck ? import("./app/debt.ts") : null,
+    elements.wealthDeck ? import("./app/wealth.ts") : null,
+    elements.taxForm ? import("./app/tax-receipt.ts") : null,
+    elements.grid ? import("./app/catalog.ts") : null,
+    elements.executionSummary ? import("./app/execution.ts") : null,
+    needsInflationNote ? import("./app/inflation-note.ts") : null,
+    document.querySelector("[data-question-carousel]") ? import("./app/questions.ts") : null
+  ]);
+  if (analyses) context.playgrounds.set("analysis", analyses.createAnalysisPlayground(context));
+  if (pensions) context.playgrounds.set("pensions", pensions.createPensionsPlayground(context));
+  if (debt) context.playgrounds.set("debt", debt.createDebtPlayground(context));
+  if (wealth) context.playgrounds.set("wealth", wealth.createWealthPlayground(context));
+  if (home && elements.homeAnomaliesStage) context.playgrounds.set("homeAnomalies", home.createHomeAnomaliesPlayground(context));
+  questions?.renderHomeCarousel();
+  return { home, analyses, pensions, debt, wealth, taxes, catalog, execution, inflationNote };
+}
 
 // Gli insiemi chiusi che arrivano dal DOM (il valore di un menu a tendina, un data-*
 // scritto nel markup) elencati una volta sola, per poterli restringere senza asserzioni.
@@ -77,9 +98,6 @@ function mustBeOneOf<T extends string>(value: string | undefined, allowed: reado
 applyStoredTheme();
 renderSiteHeader();
 renderHomeQuestions();
-// Il carosello vive nell'intestazione della home e non dipende dallo stato: si disegna qui,
-// con la domanda e la fonte di ogni scheda, e le cifre gli arrivano dai suoi snapshot.
-renderHomeCarousel();
 renderSiteFooter();
 renderRelatedQuestions();
 // Il contesto dell'applicazione nasce qui, una volta sola, dopo l'intestazione: il pulsante
@@ -89,14 +107,8 @@ renderRelatedQuestions();
 const ctx = createAppContext(document);
 // Un link con ?euro=oggi apre la pagina già in euro di oggi: è lo stato che Condividi porta.
 if (new URLSearchParams(window.location.search).get("euro") === "oggi") ctx.state.valueMode = "real";
-// I pannelli interattivi vivono nel contesto: nascono qui, con il contesto in mano, e le
-// pagine li ritrovano con playground(ctx, ...). Nascono tutti e cinque al caricamento, come
-// prima, perché bindEvents() li lega tutti su ogni pagina.
-ctx.playgrounds.set("analysis", createAnalysisPlayground(ctx));
-ctx.playgrounds.set("pensions", createPensionsPlayground(ctx));
-ctx.playgrounds.set("debt", createDebtPlayground(ctx));
-ctx.playgrounds.set("wealth", createWealthPlayground(ctx));
-ctx.playgrounds.set("homeAnomalies", createHomeAnomaliesPlayground(ctx));
+bindThemeSwitch();
+bindNavigation(ctx);
 
 // Ridisegna tutto quello che la pagina corrente ha davvero. Serve a due cose che chiedono la
 // stessa identica lista: l'interruttore «Come pubblicato / Rivalutato a oggi», che cambia i
@@ -109,7 +121,7 @@ ctx.playgrounds.set("homeAnomalies", createHomeAnomaliesPlayground(ctx));
 // Come pubblicato o in euro di oggi: uno stato per pagina, che cambia tutte le schede in
 // euro insieme e va nell'URL come ?euro=oggi, così un link condiviso apre la stessa lettura.
 // Non si porta da una pagina all'altra: ogni pagina parte come pubblicata.
-function applyValueMode(context: AppContext, mode: ValueMode): void {
+function applyValueMode(context: AppContext, modules: PageModules, mode: ValueMode): void {
   const { state } = context;
   if (mode === state.valueMode) return;
   state.valueMode = mode;
@@ -119,45 +131,37 @@ function applyValueMode(context: AppContext, mode: ValueMode): void {
   else url.searchParams.delete("euro");
   window.history.replaceState(null, "", url);
   rebuildDisplaySeries(context);
-  repaintPage(context);
+  repaintPage(context, modules);
 }
 
-function repaintPage(context: AppContext): void {
+function repaintPage(context: AppContext, modules: PageModules): void {
   const { elements } = context;
-  renderInflationNote(context);
-  if (elements.accountSankey) {
-    renderSankey(context);
-    renderHistory(context);
+  const { home, analyses, pensions, debt, wealth, taxes, inflationNote } = modules;
+  inflationNote?.renderInflationNote(context);
+  if (home && elements.accountSankey) {
+    home.renderSankey(context);
+    home.renderHistory(context);
   }
-  if (elements.analysisDeck) {
-    renderDriverPanel(context);
-    renderExplorer(context);
+  if (home && elements.analysisDeck) home.renderDriverPanel(context);
+  if (analyses && elements.analysisPlayground) analyses.renderExplorer(context);
+  if (pensions) {
+    if (elements.pensionValue) pensions.renderPensionMissionCard(context);
+    if (elements.pensionsDeck) pensions.renderPensionsExplorer(context);
   }
-  if (elements.pensionValue) renderPensionMissionCard(context);
-  if (elements.pensionsDeck) renderPensionsExplorer(context);
-  if (elements.interestValue) renderInterestMissionCard(context);
-  if (elements.debtDeck) renderDebtExplorer(context);
-  if (elements.wealthDeck) renderWealthExplorer(context);
-  if (elements.homeAnomaliesStage) renderHomeAnomalies(context);
-  // La ricevuta delle tasse e la riga «Dove ti collochi?» disegnano anche loro dei grafici, e
-  // l'interruttore euro/quota non le toccava perché i loro numeri non dipendono dalla
-  // rivalutazione. Il tema sì: qui ci sono perché ci sono dei colori, non dei numeri.
-  if (elements.taxReceipt) renderTaxReceipt(context);
-  if (elements.wealthPlacement) renderWealthPlacement(context);
+  if (debt) {
+    if (elements.interestValue) debt.renderInterestMissionCard(context);
+    if (elements.debtDeck) debt.renderDebtExplorer(context);
+  }
+  if (wealth) {
+    if (elements.wealthDeck) wealth.renderWealthExplorer(context);
+    if (elements.wealthPlacement) wealth.renderWealthPlacement(context);
+  }
+  if (home && elements.homeAnomaliesStage) home.renderHomeAnomalies(context);
+  if (taxes && elements.taxReceipt) taxes.renderTaxReceipt(context);
 }
 
-function bindEvents(context: AppContext): void {
-  const { elements, state } = context;
-  // L'interruttore del tema e il ridisegno che ne consegue si legano qui, non al caricamento del
-  // modulo: bindEvents() gira dopo che lo snapshot e' arrivato, e repaintPage() disegna con i dati
-  // in mano. Legarlo prima vorrebbe dire un ridisegno su uno stato ancora vuoto.
-  bindThemeSwitch();
-  onThemeChange(() => {
-    repaintPage(context);
-  });
-  // La soglia compatta del diagramma di flusso: era un ascolto registrato all'import di
-  // home.ts, cioè un effetto del modulo. Ora nasce qui, con il contesto in mano.
-  bindHomeMedia(context);
+function bindNavigation(context: AppContext): void {
+  const { elements } = context;
   const header = document.querySelector(".site-header");
   const groupToggles = (): HTMLElement[] => [...document.querySelectorAll(".nav-group-toggle")].map(node => mustBe(node, HTMLElement, ".nav-group-toggle"));
   const closeGroups = (): HTMLElement | undefined => {
@@ -251,66 +255,77 @@ function bindEvents(context: AppContext): void {
       { passive: true }
     );
   }
+}
+
+function bindEvents(context: AppContext, modules: PageModules): void {
+  const { elements, state } = context;
+  // Il tema è già utilizzabile durante il caricamento. Si aggiunge il ridisegno
+  // soltanto dopo aver caricato i dati che i renderer richiedono.
+  onThemeChange(() => {
+    repaintPage(context, modules);
+  });
+  // La soglia compatta del diagramma di flusso: era un ascolto registrato all'import di
+  // home.ts, cioè un effetto del modulo. Ora nasce qui, con il contesto in mano.
+  modules.home?.bindHomeMedia(context);
   elements.valueModeSwitch?.addEventListener("click", event => {
     const node = mustBe(event.target, Element, "bersaglio del click su Come pubblicato/Rivalutato").closest("[data-value-mode]");
     if (!node) return;
-    applyValueMode(context, mustBeOneOf(mustBe(node, HTMLElement, "[data-value-mode]").dataset["valueMode"], VALUE_MODES, "data-value-mode"));
+    applyValueMode(context, modules, mustBeOneOf(mustBe(node, HTMLElement, "[data-value-mode]").dataset["valueMode"], VALUE_MODES, "data-value-mode"));
   });
   // Lo stesso cambio arriva dagli interruttori «In euro di oggi» dentro le schede: uno stato
   // per pagina, qualunque scheda lo accenda, e un solo posto che lo applica.
   document.addEventListener("valuemodechange", event => {
     if (!(event instanceof CustomEvent)) return;
-    applyValueMode(context, mustBeOneOf(typeof event.detail === "string" ? event.detail : undefined, VALUE_MODES, "valuemodechange"));
+    applyValueMode(context, modules, mustBeOneOf(typeof event.detail === "string" ? event.detail : undefined, VALUE_MODES, "valuemodechange"));
   });
   if (elements.accountSankey) {
+    const home = must(modules.home, "home page module");
     // Il click sui nodi/flussi del sankey passa dagli eventi ECharts (in renderSankey).
     must(elements.sankeyBack, "#sankey-back").addEventListener("click", () => {
-      closeAccountDetail(context);
+      home.closeAccountDetail(context);
     });
     must(elements.detailClose, "#detail-close").addEventListener("click", () => {
-      closeAccountDetail(context);
+      home.closeAccountDetail(context);
     });
     const accountYear = must(elements.accountYear, "#account-year");
     accountYear.addEventListener("change", () => {
       state.accountYear = Number(accountYear.value);
-      renderSankey(context);
-      renderHistory(context);
+      home.renderSankey(context);
+      home.renderHistory(context);
     });
     elements.inflationPanelClose?.addEventListener("click", () => {
       state.inflationPanelDismissed = true;
-      renderInflationNote(context);
+      modules.inflationNote?.renderInflationNote(context);
     });
     const historyMeasure = must(elements.historyMeasure, "#history-measure");
     historyMeasure.addEventListener("change", () => {
       state.historyMeasure = mustBeOneOf(historyMeasure.value, ACCOUNT_MEASURES, "#history-measure");
-      renderHistory(context);
+      home.renderHistory(context);
     });
     // Il grafico storico è gestito da ECharts: selezione anno via updateAxisPointer.
   }
   if (elements.analysisDeck) {
+    const home = must(modules.home, "home page module");
     const analysisYear = must(elements.analysisYear, "#analysis-year");
     analysisYear.addEventListener("change", () => {
       state.analysisYear = Number(analysisYear.value);
       state.driverCompareYear = null;
-      renderAnalyses(context);
+      home.renderAnalyses(context);
     });
     const analysisCompareYear = must(elements.analysisCompareYear, "#analysis-compare-year");
     analysisCompareYear.addEventListener("change", () => {
       state.driverCompareYear = analysisCompareYear.value ? Number(analysisCompareYear.value) : null;
-      renderAnalyses(context);
+      home.renderAnalyses(context);
     });
     const driverMeasure = must(elements.driverMeasure, "#driver-measure");
     driverMeasure.addEventListener("change", () => {
       state.driverMeasure = mustBeOneOf(driverMeasure.value, DRIVER_MEASURES, "#driver-measure");
-      renderAnalyses(context);
+      home.renderAnalyses(context);
     });
   }
-  playground(context, "analysis").bind();
-  playground(context, "pensions").bind();
-  playground(context, "debt").bind();
-  playground(context, "wealth").bind();
-  playground(context, "homeAnomalies").bind();
+  for (const controller of context.playgrounds.values()) controller.bind();
   if (elements.wealthForm) {
+    const wealth = must(modules.wealth, "wealth page module");
     elements.wealthForm.addEventListener("submit", event => {
       event.preventDefault();
     });
@@ -323,7 +338,7 @@ function bindEvents(context: AppContext): void {
       state.wealthAmountTouched = true;
       window.clearTimeout(placementTimer);
       placementTimer = window.setTimeout(() => {
-        renderWealthPlacement(context);
+        wealth.renderWealthPlacement(context);
       }, 500);
     });
     must(elements.wealthMedian, "#wealth-median").addEventListener("click", () => {
@@ -334,12 +349,13 @@ function bindEvents(context: AppContext): void {
       window.clearTimeout(placementTimer);
       wealthAmount.value = String(median);
       state.wealthAmountTouched = true;
-      renderWealthPlacement(context);
+      wealth.renderWealthPlacement(context);
     });
   }
   // Le schede-missione (pensioni e interessi) sono gestite da ECharts:
   // click, trascinamento e tooltip arrivano dagli eventi della libreria.
   if (elements.taxForm) {
+    const taxes = must(modules.taxes, "taxes page module");
     elements.taxForm.addEventListener("submit", event => {
       event.preventDefault();
     });
@@ -349,18 +365,18 @@ function bindEvents(context: AppContext): void {
     taxIncome.addEventListener("input", () => {
       // Cambiare il reddito riattiva la stima automatica dell'IRPEF.
       taxAmount.dataset["manual"] = "0";
-      renderTaxReceipt(context);
+      taxes.renderTaxReceipt(context);
     });
     taxAmount.addEventListener("input", () => {
       taxAmount.dataset["manual"] = "1";
-      renderTaxReceipt(context);
+      taxes.renderTaxReceipt(context);
     });
     taxReceipt.addEventListener("click", event => {
       const line = mustBe(event.target, Element, "bersaglio del click sullo scontrino").closest("[data-mission]");
       if (!line) return;
       const code = must(mustBe(line, HTMLElement, "[data-mission]").dataset["mission"], "data-mission");
       state.taxFocus = state.taxFocus === code ? null : code;
-      renderTaxReceipt(context);
+      taxes.renderTaxReceipt(context);
       // Il render riscrive l'intero scontrino: il pulsante appena premuto viene distrutto
       // e ricreato, quindi senza questa riga il fuoco tornerebbe al body e il nuovo
       // aria-expanded non verrebbe mai annunciato. preventScroll perché la pagina non
@@ -371,42 +387,43 @@ function bindEvents(context: AppContext): void {
     elements.taxAverage?.addEventListener("click", () => {
       taxIncome.value = "25820";
       taxAmount.dataset["manual"] = "0";
-      renderTaxReceipt(context);
+      taxes.renderTaxReceipt(context);
     });
   }
   if (elements.grid) {
+    const catalog = must(modules.catalog, "catalog page module");
     const grid = elements.grid;
     const form = must(elements.form, "#catalog-form");
     form.addEventListener("input", () => {
-      readFilters(context);
+      catalog.readFilters(context);
     });
     form.addEventListener("submit", event => {
       event.preventDefault();
     });
     must(elements.loadMore, "#load-more").addEventListener("click", () => {
       state.visible += pageSize();
-      renderCatalog(context);
+      catalog.renderCatalog(context);
     });
     must(elements.reset, "#reset-filters").addEventListener("click", () => {
       form.reset();
-      readFilters(context);
+      catalog.readFilters(context);
     });
     must(elements.themeStrip, "#theme-strip").addEventListener("click", event => {
       const node = mustBe(event.target, Element, "bersaglio del click sui temi").closest("[data-theme]");
       if (!node) return;
       must(elements.themeFilter, "#theme-filter").value = must(mustBe(node, HTMLElement, "[data-theme]").dataset["theme"], "data-theme");
-      readFilters(context);
+      catalog.readFilters(context);
       grid.scrollIntoView({ behavior: "smooth", block: "start" });
     });
     grid.addEventListener("click", event => {
       const target = mustBe(event.target, Element, "bersaglio del click sulla griglia");
       const familyNode = target.closest("[data-family-id]");
       if (familyNode) {
-        openFamily(context, mustBe(familyNode, HTMLElement, "[data-family-id]").dataset["familyId"]);
+        catalog.openFamily(context, mustBe(familyNode, HTMLElement, "[data-family-id]").dataset["familyId"]);
         return;
       }
       const datasetNode = target.closest("[data-dataset-id]");
-      if (datasetNode) openDataset(context, mustBe(datasetNode, HTMLElement, "[data-dataset-id]").dataset["datasetId"]);
+      if (datasetNode) catalog.openDataset(context, mustBe(datasetNode, HTMLElement, "[data-dataset-id]").dataset["datasetId"]);
     });
     // L'interruttore Famiglie/Pubblicazioni cambiava solo la classe .active: al lettore di
     // schermo i due pulsanti sembravano identici e nessuno dei due risultava premuto.
@@ -418,7 +435,7 @@ function bindEvents(context: AppContext): void {
           item.classList.toggle("active", item === button);
           item.setAttribute("aria-pressed", String(item === button));
         });
-        renderCatalog(context, { resetVisible: true });
+        catalog.renderCatalog(context, { resetVisible: true });
       });
     });
     must(document.querySelector(".dialog-close"), ".dialog-close").addEventListener("click", () => {
@@ -426,7 +443,7 @@ function bindEvents(context: AppContext): void {
     });
     must(elements.dialogContent, "#dialog-content").addEventListener("click", event => {
       const node = mustBe(event.target, Element, "bersaglio del click nella scheda").closest("[data-dialog-dataset]");
-      if (node) openDataset(context, mustBe(node, HTMLElement, "[data-dialog-dataset]").dataset["dialogDataset"]);
+      if (node) catalog.openDataset(context, mustBe(node, HTMLElement, "[data-dialog-dataset]").dataset["dialogDataset"]);
     });
     const dialog = must(elements.dialog, "#dataset-dialog");
     dialog.addEventListener("click", event => {
@@ -452,7 +469,8 @@ export async function fetchJson<T>(path: string, guard: SnapshotGuard<T>): Promi
   return payload;
 }
 
-async function initializeHome(context: AppContext): Promise<void> {
+async function initializeHome(context: AppContext, modules: PageModules): Promise<void> {
+  const { renderAccounts, renderHomeAnomalies } = must(modules.home, "home page module");
   const { state } = context;
   const analysesRequest = fetchJson("/data/analyses.json", isAnalysesSnapshot);
   const [accounts, inflation] = await Promise.all([
@@ -465,7 +483,7 @@ async function initializeHome(context: AppContext): Promise<void> {
   state.inflationBaseYear = accounts.coverage.latestActualYear;
   rebuildDisplaySeries(context);
   renderAccounts(context);
-  bindEvents(context);
+  bindEvents(context, modules);
   if (window.location.hash) {
     const anchor = document.querySelector(window.location.hash);
     if (anchor)
@@ -477,7 +495,8 @@ async function initializeHome(context: AppContext): Promise<void> {
   renderHomeAnomalies(context);
 }
 
-async function initializeCatalog(context: AppContext): Promise<void> {
+async function initializeCatalog(context: AppContext, modules: PageModules): Promise<void> {
+  const { renderSummary, renderCatalog, renderAtlas } = must(modules.catalog, "catalog page module");
   const { state } = context;
   const [catalog, atlas] = await Promise.all([
     fetchJson("/data/catalog.json", isCatalogSnapshot),
@@ -491,7 +510,7 @@ async function initializeCatalog(context: AppContext): Promise<void> {
   // caricato, quando la larghezza dello schermo non è ancora stata guardata.
   renderCatalog(context, { resetVisible: true });
   renderAtlas(context);
-  bindEvents(context);
+  bindEvents(context, modules);
   if (window.location.hash) {
     const anchor = document.querySelector(window.location.hash);
     if (anchor)
@@ -501,7 +520,8 @@ async function initializeCatalog(context: AppContext): Promise<void> {
   }
 }
 
-async function initializeExecution(context: AppContext): Promise<void> {
+async function initializeExecution(context: AppContext, modules: PageModules): Promise<void> {
+  const { renderExplorer } = must(modules.analyses, "analyses page module");
   const { state } = context;
   const [accounts, inflation, households, analyses] = await Promise.all([
     fetchJson("/data/state-account.json", isStateAccountSnapshot),
@@ -517,12 +537,13 @@ async function initializeExecution(context: AppContext): Promise<void> {
   rebuildDisplaySeries(context);
   state.analyses = analyses;
   state.explorerId = "budget";
-  renderExecutionSummary(context);
-  bindEvents(context);
+  must(modules.execution, "execution page module").renderExecutionSummary(context);
+  bindEvents(context, modules);
   renderExplorer(context);
 }
 
-async function initializeAnalysis(context: AppContext): Promise<void> {
+async function initializeAnalysis(context: AppContext, modules: PageModules): Promise<void> {
+  const { explorerQuestions, deepDiveQuestions, renderExplorer } = must(modules.analyses, "analyses page module");
   const { elements, state } = context;
   const analysesRequest = fetchJson("/data/analyses.json", isAnalysesSnapshot);
   const [accounts, inflation, households] = await Promise.all([
@@ -539,9 +560,9 @@ async function initializeAnalysis(context: AppContext): Promise<void> {
   const requestedAnalysis = new URLSearchParams(window.location.search).get("analysis");
   const requestedQuestion = explorerQuestions.find(item => item.id === requestedAnalysis) ?? deepDiveQuestions.find(item => item.id === requestedAnalysis);
   if (requestedQuestion) state.explorerId = requestedQuestion.id;
-  renderInflationNote(context);
-  renderDriverPanel(context);
-  bindEvents(context);
+  modules.inflationNote?.renderInflationNote(context);
+  must(modules.home, "home page module").renderDriverPanel(context);
+  bindEvents(context, modules);
   state.analyses = await analysesRequest;
   renderExplorer(context);
   if (requestedAnalysis)
@@ -550,7 +571,8 @@ async function initializeAnalysis(context: AppContext): Promise<void> {
     });
 }
 
-async function initializePensions(context: AppContext): Promise<void> {
+async function initializePensions(context: AppContext, modules: PageModules): Promise<void> {
+  const { pensionScenes, renderPensionMissionCard, renderPensionsExplorer, restorePensionLocation } = must(modules.pensions, "pensions page module");
   const { state } = context;
   const [accounts, inflation, pensions] = await Promise.all([
     fetchJson("/data/state-account.json", isStateAccountSnapshot),
@@ -566,14 +588,15 @@ async function initializePensions(context: AppContext): Promise<void> {
   const requestedScene = new URLSearchParams(window.location.search).get("scene");
   const pensionScene = pensionScenes.find(item => item.id === requestedScene);
   if (pensionScene) state.pensionSceneId = pensionScene.id;
-  renderInflationNote(context);
-  bindEvents(context);
+  modules.inflationNote?.renderInflationNote(context);
+  bindEvents(context, modules);
   renderPensionMissionCard(context);
   renderPensionsExplorer(context);
   restorePensionLocation();
 }
 
-async function initializeDebt(context: AppContext): Promise<void> {
+async function initializeDebt(context: AppContext, modules: PageModules): Promise<void> {
+  const { debtScenes, renderInterestMissionCard, renderDebtExplorer, restoreDebtLocation } = must(modules.debt, "debt page module");
   const { state } = context;
   const [accounts, inflation, debt] = await Promise.all([
     fetchJson("/data/state-account.json", isStateAccountSnapshot),
@@ -592,20 +615,22 @@ async function initializeDebt(context: AppContext): Promise<void> {
     state.debtSceneId = debtScene.id;
     if (debtScene.id !== "stock") state.debtCompositionSceneId = debtScene.id;
   }
-  renderInflationNote(context);
-  bindEvents(context);
+  modules.inflationNote?.renderInflationNote(context);
+  bindEvents(context, modules);
   renderInterestMissionCard(context);
   renderDebtExplorer(context);
   restoreDebtLocation(context);
 }
 
-async function initializeTaxes(context: AppContext): Promise<void> {
+async function initializeTaxes(context: AppContext, modules: PageModules): Promise<void> {
+  const { renderTaxReceipt } = must(modules.taxes, "taxes page module");
   context.state.accounts = await fetchJson("/data/state-account.json", isStateAccountSnapshot);
-  bindEvents(context);
+  bindEvents(context, modules);
   renderTaxReceipt(context);
 }
 
-async function initializeWealth(context: AppContext): Promise<void> {
+async function initializeWealth(context: AppContext, modules: PageModules): Promise<void> {
+  const { wealthScenes, renderWealthPlacement, renderWealthExplorer, restoreWealthLocation } = must(modules.wealth, "wealth page module");
   const { state } = context;
   const [accounts, inflation, wealth, households] = await Promise.all([
     fetchJson("/data/state-account.json", isStateAccountSnapshot),
@@ -623,8 +648,8 @@ async function initializeWealth(context: AppContext): Promise<void> {
   const requestedScene = new URLSearchParams(window.location.search).get("scene");
   const wealthScene = wealthScenes.find(item => item.id === requestedScene);
   if (wealthScene) state.wealthSceneId = wealthScene.id;
-  renderInflationNote(context);
-  bindEvents(context);
+  modules.inflationNote?.renderInflationNote(context);
+  bindEvents(context, modules);
   renderWealthPlacement(context);
   renderWealthExplorer(context);
   restoreWealthLocation(context);
@@ -633,21 +658,22 @@ async function initializeWealth(context: AppContext): Promise<void> {
 async function initialize(context: AppContext): Promise<void> {
   const { elements } = context;
   try {
+    const modules = await loadPageModules(context);
     if (document.getElementById("income-form")) {
-      bindEvents(context);
+      bindEvents(context, modules);
       const { initializeIncome } = await import("./redditi.ts");
       await initializeIncome({ t, locale: LOCALE_TAG });
-    } else if (elements.pensionsDeck) await initializePensions(context);
-    else if (elements.debtDeck) await initializeDebt(context);
-    else if (elements.wealthDeck) await initializeWealth(context);
-    else if (elements.executionSummary) await initializeExecution(context);
-    else if (elements.analysisDeck) await initializeAnalysis(context);
-    else if (elements.taxForm) await initializeTaxes(context);
-    else if (elements.grid) await initializeCatalog(context);
+    } else if (elements.pensionsDeck) await initializePensions(context, modules);
+    else if (elements.debtDeck) await initializeDebt(context, modules);
+    else if (elements.wealthDeck) await initializeWealth(context, modules);
+    else if (elements.executionSummary) await initializeExecution(context, modules);
+    else if (elements.analysisDeck) await initializeAnalysis(context, modules);
+    else if (elements.taxForm) await initializeTaxes(context, modules);
+    else if (elements.grid) await initializeCatalog(context, modules);
     // La pagina Europa monta il suo modulo a parte (initializeEuropeComparison), ma menu,
     // hamburger e tasti condivisi vivono in bindEvents: senza questa riga il menu resta muto.
-    else if (document.querySelector("[data-europe], [data-regions], [data-come-va]")) bindEvents(context);
-    else await initializeHome(context);
+    else if (document.querySelector("[data-europe], [data-regions], [data-come-va]")) bindEvents(context, modules);
+    else await initializeHome(context, modules);
   } catch (error) {
     console.error(error);
     // Sul catalogo il solo riquadro rosso in basso a destra lasciava i puntini nei

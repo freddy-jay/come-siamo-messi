@@ -29,7 +29,8 @@ verifiche restano al coordinatore; nessun commit/push delegato.
 Misura iniziale del grafo JS compilato a 8cad3a7, browser locale senza cache né
 throttling: Europa 31 richieste/1.768.655 byte decodificati, Redditi 30/605.001,
 Catalogo 28/578.650. Evidenza `performance-startup-8cad3a7.json` nel checkout
-principale. Sono inclusi moduli di pagine non visitate: ottimizzazione ancora aperta.
+principale. Includeva moduli di pagine non visitate; il blocco caricamento descritto
+in fondo corregge questo costo, con una nuova misura prima/dopo a partire da 1ff37b7.
 Queste misure non sono Core Web Vitals né una verifica del deployment Vercel.
 
 - Branch unico: `claude/anatomia-condivisa-redesign-03a922`; PR #24 ancora aperta.
@@ -414,3 +415,59 @@ Controlli periodo/valore direttamente sul grafico e ulteriori stati iniziali/fin
 restano da auditare rispetto al piano completo; queste catture non sono il report finale.
 Cache-buster 215. Home, Le mie tasse, performance iniziali, navigazione trasversale,
 verifica esaustiva e documento prima/dopo sono ancora aperti.
+
+## Blocco caricamento per pagina e Le mie tasse
+
+`app.ts` attiva menu e tema prima degli snapshot. `loadPageModules` importa in
+parallelo soltanto i moduli necessari ai nodi della pagina e registra i playground
+presenti. Nessun renderer di Pensioni, Debito, Ricchezza, Catalogo o scontrino viene
+caricato dalle pagine che non lo usano. La nota condivisa è stata estratta da Home
+in `inflation-note.ts`; la descrizione della base monetaria ora vive in `inflation.ts`,
+così Debito non importa Pensioni. La nota nominale cita genericamente la fonte,
+invece di attribuire a Eurostat anche le serie Banca d’Italia.
+
+Profilo locale sul JS compilato, contesti nuovi senza cache e senza throttling:
+`performance-startup-1ff37b7.json` e `performance-startup-lazy-216.json`, nel checkout
+principale. Confronto di richieste e byte decodificati, non di tempi di caricamento:
+gli interventi HTML dello scontrino non erano congelati nel primo profilo. Nessun
+dato personale o snapshot diverso; non è una misura del deployment o dei Core Web Vitals.
+
+| Pagina | Richieste JS prima → dopo | Byte JS prima → dopo |
+| --- | --- | --- |
+| Home | 29 → 24 | 1.701.076 → 1.500.898 |
+| Pensioni | 29 → 22 | 1.701.076 → 1.399.900 |
+| Debito | 31 → 24 | 1.769.153 → 1.472.249 |
+| Ricchezza | 29 → 21 | 1.701.076 → 1.419.209 |
+| Le mie tasse | 28 → 15 | 579.148 → 162.393 |
+| Redditi | 30 → 15 | 605.962 → 156.332 |
+| Regioni | 30 → 19 | 1.759.172 → 1.374.277 |
+| Europa | 31 → 20 | 1.769.153 → 1.384.258 |
+| Lavoro/Crescita/Pressione fiscale, ciascuna | 31 → 17 | 1.777.860 → 1.330.509 |
+| Previsto e speso | 29 → 22 | 1.701.076 → 1.405.360 |
+| Catalogo | 28 → 14 | 579.148 → 146.059 |
+| Analisi | 29 → 23 | 1.701.076 → 1.469.339 |
+
+Driver `check-page-loading-browser.ts`: grafo transitivo reale, menu e tema sulle
+14 pagine; menu durante snapshot in sospeso e dopo errore 503. Passa. Le regressioni
+URL, inflazione, anni, controlli Europa/Regioni, governi, contabilità, Redditi e Catalogo
+passano con i parametri predefiniti dei rispettivi driver. È una verifica mirata
+del nuovo caricamento, non la matrice esaustiva finale di ogni stato.
+
+Le mie tasse: un worker gpt-5.6-luna low ha eseguito esclusivamente le istruzioni
+HTML/CSS; il coordinatore ha integrato comportamento e verifiche. H1, risposta
+calcolata sopra i campi, valore iniziale di esempio dichiarato (30.000 €), cinque
+righe visibili e otto nell’espansione nativa. L’espansione conserva lo stato durante
+gli aggiornamenti; importo manuale distinto dalla stima. Nessuna mediana inventata,
+nessuna modifica alle aliquote, ai calcoli, alle fonti o agli snapshot. Dettaglio di
+spesa mancante dichiarato, senza lasciare una scheda in caricamento permanente.
+
+`check-taxes-design-browser.ts` passa nelle 12 combinazioni di lingua/tema/larghezza,
+con importi automatici/manuali, media, zero, dettaglio “altre voci”, focus, target e
+assenza di overflow; inoltre simula il dettaglio di spesa assente. QA intermedia
+`qa-taxes/`: 12 combinazioni, primo schermo, pagina completa, card e dettaglio aperto
+(48 PNG). Ispezionate card rappresentative alle tre larghezze e in entrambi i temi.
+
+Cache 216; `npm run check` verde (178 test), `npm run build` verde (106 asset),
+traduzioni mancanti {}. Restano Home, audit di navigazione/controlli periodo e valore,
+matrice finale, report HTML/PDF/manifest, verifica remota e merge dell’utente.
+Le misure di caricamento Vercel sono ancora da verificare sul deployment effettivo.

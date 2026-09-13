@@ -129,3 +129,6 @@
 !/public/en/pressione-fiscale.html
 !/public/lavoro.html
 !/public/pressione-fiscale.html
+
+!/public/app/inflation-note.js
+!/public/taxes-layout.css

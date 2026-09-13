@@ -20,7 +20,15 @@ import {
   personAxisLabel
 } from "./format.ts";
 import { t } from "./i18n.ts";
-import { appendAmountDisclosure, inflationCoverageNote, inflationCoverageStartYear, inflationFactor, realFactor, samePriceBasis } from "./inflation.ts";
+import {
+  euroValueModeNote,
+  appendAmountDisclosure,
+  inflationCoverageNote,
+  inflationCoverageStartYear,
+  inflationFactor,
+  realFactor,
+  samePriceBasis
+} from "./inflation.ts";
 import { type PlaygroundScene, controlSelect, metric, mountPlayground, mountUnitSwitch, unavailableScene } from "./playground.ts";
 import { shareOf, unitView } from "./state.ts";
 
@@ -220,14 +228,6 @@ function pensionLagNote(ctx: AppContext, latestYear: number): string {
     : t`Il ${latestYear} è l’anno più recente pubblicato da Eurostat.`;
 }
 
-export function pensionValueModeNote(ctx: AppContext, year?: number): string {
-  if (ctx.state.valueMode === "real" && year !== undefined && realFactor(ctx, year) === null)
-    return t`euro nominali: indice ISTAT NIC non disponibile per il ${year}`;
-  return ctx.state.valueMode === "real"
-    ? t`euro rivalutati a oggi (${ctx.state.inflationBaseYear}), corretti per l’inflazione`
-    : t`euro come pubblicati da Eurostat, senza rivalutazione`;
-}
-
 // Chi pubblica la serie: Eurostat, oppure la sigla del programma dentro Eurostat.
 interface PensionSourceOptions {
   readonly via?: string;
@@ -327,13 +327,9 @@ function renderPensionSpendScene(ctx: AppContext): SceneView {
     readout:
       // La cifra grande dice in quali euro e', come su debito e ricchezza: con l'interruttore
       // acceso una risposta senza questa nota sarebbe un numero rivalutato spacciato per pubblicato.
-      metric(
-        `${selected.year}`,
-        formatCompactMoney(selected.value),
-        `${t`spesa pensionistica totale (ESSPROS)`} · ${pensionValueModeNote(ctx, selected.year)}`
-      ) +
+      metric(`${selected.year}`, formatCompactMoney(selected.value), `${t`spesa pensionistica totale (ESSPROS)`} · ${euroValueModeNote(ctx, selected.year)}`) +
       metric(t`Quota vecchiaia`, oldAgeShare !== null ? `${decimalFormatter.format(oldAgeShare)}%` : t`n.d.`, compositionNote) +
-      metric(t`Dal ${first.year} al ${selected.year}`, formatCompactMoney(delta, { signed: true }), pensionValueModeNote(ctx, selected.year)),
+      metric(t`Dal ${first.year} al ${selected.year}`, formatCompactMoney(delta, { signed: true }), euroValueModeNote(ctx, selected.year)),
     // Il lettore ha appena visto 122 mld nella scheda sopra e ora ne legge 331: il ponte
     // fra i due numeri deve stare qui, non in fondo, o il sito sembra contraddirsi.
     boundary: `${((): string => {
@@ -449,7 +445,7 @@ function renderPensionFundingScene(ctx: AppContext): SceneView {
       metric(
         `${row.year}`,
         formatCompactMoney(total),
-        `${t`entrate totali della protezione sociale, non solo pensioni`} · ${pensionValueModeNote(ctx, row.year)}`
+        `${t`entrate totali della protezione sociale, non solo pensioni`} · ${euroValueModeNote(ctx, row.year)}`
       ) +
       metric(selected.short, `${decimalFormatter.format((selected.value / total) * 100)}%`, t`quota sul totale delle entrate, calcolo del portale`) +
       metric(

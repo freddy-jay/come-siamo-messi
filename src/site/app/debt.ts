@@ -31,8 +31,7 @@ import {
 } from "./charts.ts";
 import { billionsAxisLabel, countLabel, decimalFormatter, escapeHtml, escapeLabel, formatBillions, formatCompactMoney, numberArticle } from "./format.ts";
 import { t } from "./i18n.ts";
-import { appendAmountDisclosure, inflationCoverageNote, inflationFactor, realFactor, samePriceBasis } from "./inflation.ts";
-import { pensionValueModeNote } from "./pensions.ts";
+import { euroValueModeNote, appendAmountDisclosure, inflationCoverageNote, inflationFactor, realFactor, samePriceBasis } from "./inflation.ts";
 import { type PlaygroundScene, metric, mountPlayground, mountUnitSwitch, unavailableScene } from "./playground.ts";
 import { shareOf, unitView } from "./state.ts";
 
@@ -372,7 +371,7 @@ function renderDebtStockScene(ctx: AppContext): SceneView {
   const peakEuro = peakRow ? euroAt(peakRow.year) : null;
   // Con l'interruttore su "Rivalutato a oggi" le cifre in euro della frase sono corrette per
   // l'inflazione: dirlo qui, non solo nelle tessere, o sono numeri Eurostat solo all'aspetto.
-  const euroModeNote = ctx.state.valueMode === "real" ? ` ${pensionValueModeNote(ctx, selected.year)}.` : "";
+  const euroModeNote = ctx.state.valueMode === "real" ? ` ${euroValueModeNote(ctx, selected.year)}.` : "";
   const lead =
     selectedGdp != null &&
     peakRow &&
@@ -391,7 +390,7 @@ function renderDebtStockScene(ctx: AppContext): SceneView {
   // letture stanno sotto gli occhi senza cambiare il selettore.
   const otherMeasure = isGdp
     ? selectedEuro != null
-      ? metric(t`In euro`, formatCompactMoney(selectedEuro), t`stesso anno, ${pensionValueModeNote(ctx, selected.year)}`)
+      ? metric(t`In euro`, formatCompactMoney(selectedEuro), t`stesso anno, ${euroValueModeNote(ctx, selected.year)}`)
       : null
     : selectedGdp != null
       ? metric(t`In % del PIL`, `${decimalFormatter.format(selectedGdp)}%`, t`stesso anno, quota del debito sul PIL`)
@@ -431,7 +430,7 @@ function renderDebtStockScene(ctx: AppContext): SceneView {
       metric(
         `${selected.year}`,
         formatValue(selected.value),
-        (isGdp ? t`quota del debito pubblico sul PIL` : `${t`stock del debito pubblico consolidato`} · ${pensionValueModeNote(ctx, selected.year)}`) +
+        (isGdp ? t`quota del debito pubblico sul PIL` : `${t`stock del debito pubblico consolidato`} · ${euroValueModeNote(ctx, selected.year)}`) +
           debtProvisionalNote(
             available.find(item => item.year === selected.year),
             [unitId]
@@ -442,7 +441,7 @@ function renderDebtStockScene(ctx: AppContext): SceneView {
         isGdp ? t`${delta >= 0 ? "+" : ""}${decimalFormatter.format(delta)} punti percentuali` : formatCompactMoney(delta, { signed: true }),
         isGdp
           ? t`variazione della quota sul PIL, calcolo del portale`
-          : t`variazione dello stock (calcolo del portale), ${pensionValueModeNote(ctx, selected.year)}`
+          : t`variazione dello stock (calcolo del portale), ${euroValueModeNote(ctx, selected.year)}`
       ) +
       (otherMeasure ?? metric(t`Che debito è`, t`Il debito di tutto il settore pubblico`, t`Stato, Regioni, Comuni ed enti di previdenza messi insieme`)),
     boundary:
@@ -517,7 +516,7 @@ function renderDebtInstrumentScene(ctx: AppContext): SceneView {
       metric(
         `${row.year}`,
         formatCompactMoney(total),
-        t`stock totale nella scomposizione per strumento, ${pensionValueModeNote(ctx, row.year)}` + debtProvisionalNote(row, DEBT_INSTRUMENT_KEYS)
+        t`stock totale nella scomposizione per strumento, ${euroValueModeNote(ctx, row.year)}` + debtProvisionalNote(row, DEBT_INSTRUMENT_KEYS)
       ) +
       metric(selected.short, `${decimalFormatter.format((selected.value / total) * 100)}%`, t`quota sul totale`) +
       metric(
@@ -615,7 +614,7 @@ function renderDebtHolderScene(ctx: AppContext): SceneView {
       metric(
         `${row.year}`,
         formatCompactMoney(total),
-        t`stock totale nella scomposizione per detentore, ${pensionValueModeNote(ctx, row.year)}` + debtProvisionalNote(row, DEBT_HOLDER_KEYS)
+        t`stock totale nella scomposizione per detentore, ${euroValueModeNote(ctx, row.year)}` + debtProvisionalNote(row, DEBT_HOLDER_KEYS)
       ) +
       metric(selected.short, `${decimalFormatter.format((selected.value / total) * 100)}%`, t`quota sul totale`) +
       // Eurostat pubblica le sei controparti, non un aggregato interno/estero: la somma delle
@@ -690,7 +689,7 @@ function renderDebtMaturityScene(ctx: AppContext): SceneView {
       metric(
         `${row.year}`,
         formatCompactMoney(total),
-        t`stock totale nella scomposizione per durata all’emissione, ${pensionValueModeNote(ctx, row.year)}` + debtProvisionalNote(row, DEBT_MATURITY_KEYS)
+        t`stock totale nella scomposizione per durata all’emissione, ${euroValueModeNote(ctx, row.year)}` + debtProvisionalNote(row, DEBT_MATURITY_KEYS)
       ) +
       metric(selected.short, `${decimalFormatter.format((selected.value / total) * 100)}%`, t`quota sul totale`) +
       metric(

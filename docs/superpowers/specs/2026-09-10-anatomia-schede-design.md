@@ -5,6 +5,19 @@ con `5f38135` portato dentro l'11 settembre.
 
 ## Estensione autorizzata il 13 settembre 2026
 
+Le mie tasse: domanda nell’h1, voce principale dello scontrino prima dei campi,
+reddito iniziale dimostrativo dichiarato (30.000 €), senza attribuirgli una mediana
+che lo snapshot per classi non identifica puntualmente. Cinque righe subito visibili,
+le altre in un dettaglio nativo che resta aperto durante aggiornamenti e cambio tema.
+Importo manuale, stima del portale e proporzioni del rendiconto restano distinti.
+Restano visibili euro e quote insieme: non aggiungere tab decorative per informazioni
+già leggibili. Il primo schermo deve dare un fatto utile senza compilare il modulo.
+
+Prestazioni: menu e tema si attivano prima dei dati. Ogni pagina importa soltanto
+i renderer necessari; carosello solo in Home, nota condivisa senza import di intere
+pagine. Verificare nel browser le dipendenze transitive, gli errori di rete e le
+interazioni, oltre al confronto locale delle richieste e dei byte scaricati.
+
 Lavoro, Crescita e Pressione fiscale: una domanda nell’h1 e sintesi da snapshot;
 card con risposta, grafico, controlli e fonti in ordine di lettura. Desktop 34/66,
 timeline 360–720 px adattiva, 240/300 px su telefono/tablet. I tre pannelli Lavoro

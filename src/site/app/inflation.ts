@@ -152,3 +152,11 @@ export function inflationRateBetween(ctx: AppContext, yearA: number, yearB: numb
   const b = index[yearB];
   return a !== undefined && b !== undefined && Number.isFinite(a) && Number.isFinite(b) && a > 0 ? (b / a - 1) * 100 : null;
 }
+
+export function euroValueModeNote(ctx: AppContext, year?: number): string {
+  if (ctx.state.valueMode === "real" && year !== undefined && realFactor(ctx, year) === null)
+    return t`euro nominali: indice ISTAT NIC non disponibile per il ${year}`;
+  return ctx.state.valueMode === "real"
+    ? t`euro rivalutati a oggi (${ctx.state.inflationBaseYear}), corretti per l’inflazione`
+    : t`euro come pubblicati dalla fonte, senza rivalutazione`;
+}

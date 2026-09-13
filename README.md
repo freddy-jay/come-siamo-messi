@@ -8,6 +8,20 @@ I grafici usano Apache ECharts, vendorizzata come singolo file statico in `publi
 
 ## Avvio
 
+Il punto d’ingresso `src/site/app.ts` lega subito menu e tema, anche mentre i dati
+arrivano o falliscono. `loadPageModules` importa solo i renderer della pagina aperta
+e crea soltanto i relativi playground. Il carosello viene caricato esclusivamente
+in Home; la nota sull’inflazione vive in `app/inflation-note.ts`, senza dipendere
+dalla Home o dalle Pensioni. Verifica del grafo effettivo e dei controlli durante
+un caricamento interrotto: `node scripts/check-page-loading-browser.ts`.
+
+Le mie tasse apre con la voce principale dello scontrino, calcolata dallo snapshot,
+e un reddito dimostrativo dichiarato di 30.000 €. La mediana non viene inventata dai
+valori del mockup. Cinque righe sono subito visibili; “Vedi lo scontrino completo”
+conserva le altre voci, i nomi ufficiali e i dettagli. Stima e importo inserito a mano
+restano distinti. Verifica IT/EN, temi, larghezze e dati mancanti:
+`node scripts/check-taxes-design-browser.ts`.
+
 I link delle scene di Pensioni, Debito e Ricchezza conservano anno, misura e selezioni
 specifiche della scheda. Anche il cambio IT/EN conserva la lettura corrente, inclusa
 l'ultima scelta nel grafico non ancora condivisa. Verifica browser opzionale:

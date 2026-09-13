@@ -157,7 +157,7 @@ Ogni riga è un sottopasso con HTML IT/EN, traduzioni, test pertinenti e verific
 ## 11. Riordinare Home, Le mie tasse, Redditi e Catalogo
 
 - [ ] **Home:** preservare il carosello già introdotto; rendere il conto leggibile come registro, con entrate/uscite e sei voci principali, dettagli disponibili e stato “dato non disponibile”. Conservare il Sankey dietro un comando esplicito se spostato. File: HTML Home, `src/site/app/home.ts`, `questions.ts`, moduli del conto effettivamente usati.
-- [ ] **Le mie tasse:** esempio iniziale con mediana soltanto se ricavabile dalla fonte disponibile, altrimenti dichiarare il valore dimostrativo; scontrino come risposta, input modificabile, nota di stima sempre presente. File: HTML IT/EN, `src/site/app/tax-receipt.ts`.
+- [x] **Le mie tasse:** esempio iniziale con mediana soltanto se ricavabile dalla fonte disponibile, altrimenti dichiarare il valore dimostrativo; scontrino come risposta, input modificabile, nota di stima sempre presente. File: HTML IT/EN, `src/site/app/tax-receipt.ts`. Implementazione e 12 combinazioni verificate: registro di avanzamento, blocco caricamento/Le mie tasse.
 - [ ] **Redditi:** risposta personale con intervallo; sotto 768 px una fascia d'età per volta, da 768 px tabella; dettaglio delle 34 classi ufficiali disponibile. File: HTML IT/EN, `src/site/redditi.ts`, stili tracciati in `public/styles.css`; non sovrascrivere `public/redditi.css` non tracciato.
 - [ ] **Catalogo:** ricerca subito raggiungibile, lista iniziale limitata, “Mostra altre” con conteggio corretto, atlante espandibile, parte distintiva prima del nome ufficiale senza sostituirlo. File: HTML IT/EN, `src/site/app/catalog.ts`.
 
