@@ -43,7 +43,9 @@ rivalutazione usa ISTAT NIC come base italiana comune, distinta dall’inflazion
 singoli paesi e dal loro costo della vita. Valori nominali affiancati; anni senza
 indice espliciti, nessuna differenza fra basi miste. Le percentuali restano invariate.
 
-Il riordino del 13 settembre è in corso, non concluso. Il primo blocco corregge lo stato
+Il riordino del 13 settembre è implementato e il documento prima/dopo è verificato:
+[consegna e limiti](docs/design-before-after.md). Resta il merge dell'utente.
+Il primo blocco corregge lo stato
 condivisibile delle scene di Pensioni, Debito e Ricchezza e il passaggio IT/EN, mantenendo
 l'anno quando cambia misura. Stato, prove e attività residue:
 [`2026-09-13-design-progress.md`](docs/superpowers/plans/2026-09-13-design-progress.md).
@@ -51,11 +53,11 @@ l'anno quando cambia misura. Stato, prove e attività residue:
 Il secondo blocco completa il comando di rivalutazione nelle schede statali di Pensioni
 e Interessi e la dichiarazione nominale/NIC nelle scene delle tre pagine PR. Gli anni senza
 indice rimangono consultabili e distinti; nessuna differenza viene calcolata fra basi miste.
-L'estensione alle altre pagine è ancora parte del riordino, non una funzionalità conclusa.
+L'estensione alle altre pagine è implementata e verificata nella matrice finale.
 
 Stock del debito, patrimonio e depositi usano le tab della misura condivise, preservando
 tutte le letture. Il playground compatta le metriche, uniforma i titoli e adatta il grafico
-desktop; metodo e fonti restano raggiungibili. Il riordino editoriale delle pagine segue.
+desktop; metodo e fonti restano raggiungibili. Il riordino editoriale delle pagine è implementato.
 
 Il confronto delle serie storiche ha un comando esplicito e due selettori degli anni;
 trascinamento e tastiera restano disponibili. Gli anni recenti sono accompagnati dal

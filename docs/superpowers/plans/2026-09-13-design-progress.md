@@ -3,6 +3,18 @@
 Il goal completo resta il piano `2026-09-13-riordino-design-pr24.md`.
 Questo registro distingue implementazione verificata e lavoro residuo; non è il report finale.
 
+## Consegna finale del 13 settembre
+
+Implementazione e documento prima/dopo verificati sul codice `9ee184e`.
+La [consegna](../../design-before-after.md) riporta artefatti, copertura e limiti:
+162 coppie iniziali, 27 coppie storiche/link, 48 prove solo dopo, 876 PNG.
+HTML controllato nelle 162 combinazioni; PDF di 1.112 pagine con copertura e
+segnalibri verificati, pannelli renderizzati controllati a campione.
+Check locale, build, traduzioni e verifiche remote del codice superati.
+Restano il merge dell'utente e la verifica successiva; il rallentamento Vercel
+richiede accesso al deployment protetto per una misura attendibile.
+Questa sezione sostituisce gli stati provvisori dello storico sottostante.
+
 ## Priorità di prodotto confermata dall'utente
 
 Il sito deve essere prima di tutto facile da usare, piacevole e capace di suscitare

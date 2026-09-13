@@ -40,7 +40,7 @@ Le misure dello stock, del patrimonio e dei depositi si scelgono con tab accessi
 senza perdere anno o focus. Le schede interattive dispongono risposta e fonte a sinistra
 del grafico su desktop, con tela adattiva; su mobile mantengono la lettura in colonna.
 Metodo e limiti sono espandibili. Il riordino delle 13 pagine è implementato;
-la verifica visiva finale e il documento prima/dopo sono registrati nel piano di avanzamento.
+verifiche e documento prima/dopo sono descritti nella [consegna del design](docs/design-before-after.md).
 
 Le serie storiche condivise offrono anni recenti, Tutti gli anni e confronto Da/A;
 le composizioni delle tre pagine usano lo stesso pannello anni. I confronti dei link

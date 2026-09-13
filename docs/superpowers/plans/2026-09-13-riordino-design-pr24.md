@@ -1,6 +1,6 @@
 # Riordino del design dalla PR #24 e confronto prima/dopo
 
-Data: 13 settembre 2026. Stato: implementazione avviata; avanzamento in `2026-09-13-design-progress.md`.
+Data: 13 settembre 2026. Stato: implementazione e documento verificati; merge dell'utente in attesa. Consegna in `docs/design-before-after.md`, storico in `2026-09-13-design-progress.md`.
 
 **Obiettivo:** completare i componenti della PR #24, riordinare le pagine secondo il handoff e produrre come ultimo passo un documento verificabile con prima/dopo di ogni pagina alle tre risoluzioni.
 
