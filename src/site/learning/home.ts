@@ -1,8 +1,10 @@
 import { NAV_GROUPS, NAV_LINKS, syncReadingNavigation } from "../app/nav.ts";
 import { localHref } from "../app/i18n.ts";
-import { isWealthSnapshot } from "../types.ts";
+import { isComeVaSnapshot, isDebtSnapshot, isWealthSnapshot } from "../types.ts";
 import { escapeHtml } from "../text.ts";
-import { latestRow, learningNumber, lessonHref, readLessonLocation } from "./model.ts";
+import { lessonHref, readLessonLocation } from "./model.ts";
+import { createDebtStory, createGrowthStory, createTaxesStory, createWealthHeadline } from "./home-insights.ts";
+import { homeTopicLinks, mountWealthHeadline, renderHomeStory } from "./home-visuals.ts";
 import type { CourseCopy } from "./types.ts";
 import type { SnapshotLoader } from "./loader.ts";
 
@@ -48,17 +50,48 @@ export async function mountLearningHome(root: HTMLElement, copy: CourseCopy, loa
   });
   window.addEventListener("popstate", renderCatalog);
   renderCatalog();
-  const fact = root.querySelector("[data-home-fact]");
-  try {
-    const snapshot = await load("/data/wealth.json", isWealthSnapshot);
-    const latest = latestRow(snapshot.series);
-    if (fact)
-      fact.textContent = t`Nel ${latest.year}, il 10% più ricco delle famiglie possiede questa quota del patrimonio netto: ${learningNumber(latest.top10Share, "percent", copy)}.`;
-    const period = root.querySelector("[data-home-period]");
-    if (period)
-      period.textContent = t`Banca d’Italia · Conti distributivi sulla ricchezza · Ultima osservazione annuale, ${latest.year}. Statistiche sperimentali.`;
-  } catch (error) {
+  const fail = (selector: string, path: string, error: unknown): void => {
     console.error(error);
-    if (fact) fact.textContent = t`Il dato sulla ricchezza non è disponibile in questo momento. Le altre pillole rimangono accessibili.`;
-  }
+    const container = root.querySelector(selector);
+    if (container) container.innerHTML = `<p class="home-story-error">${t`Questo dato non è disponibile in questo momento.`}</p>${homeTopicLinks(path, copy)}`;
+  };
+  const indicators = load("/data/come-va.json", isComeVaSnapshot);
+  // Independent sources render independently: one unavailable snapshot cannot hide the others.
+  await Promise.all([
+    load("/data/wealth.json", isWealthSnapshot)
+      .then(snapshot => {
+        mountWealthHeadline(root, createWealthHeadline(snapshot, copy), copy);
+      })
+      .catch((error: unknown) => {
+        console.error(error);
+        const fact = root.querySelector("[data-home-headline]");
+        if (fact) fact.innerHTML = `<p class="home-stat-answer">${t`Questo dato non è disponibile in questo momento.`}</p>`;
+        const panel = root.querySelector("[data-home-distribution]");
+        if (panel) panel.textContent = t`Il confronto sulla ricchezza non è disponibile. Puoi continuare con gli altri temi.`;
+      }),
+    load("/data/debt.json", isDebtSnapshot)
+      .then(snapshot => {
+        const target = root.querySelector('[data-home-story="debt"]');
+        if (target) target.innerHTML = renderHomeStory(createDebtStory(snapshot, copy), copy);
+      })
+      .catch((error: unknown) => {
+        fail('[data-home-story="debt"]', "/debito-pubblico", error);
+      }),
+    indicators
+      .then(snapshot => {
+        const target = root.querySelector('[data-home-story="growth"]');
+        if (target) target.innerHTML = renderHomeStory(createGrowthStory(snapshot, copy), copy);
+      })
+      .catch((error: unknown) => {
+        fail('[data-home-story="growth"]', "/crescita", error);
+      }),
+    indicators
+      .then(snapshot => {
+        const target = root.querySelector('[data-home-story="taxes"]');
+        if (target) target.innerHTML = renderHomeStory(createTaxesStory(snapshot, copy), copy);
+      })
+      .catch((error: unknown) => {
+        fail('[data-home-story="taxes"]', "/pressione-fiscale", error);
+      })
+  ]);
 }

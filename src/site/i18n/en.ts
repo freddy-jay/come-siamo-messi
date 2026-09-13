@@ -82,12 +82,6 @@ export const EN: Readonly<Record<string, string>> = {
     "How to read sources, distinguish publications and find the original data.",
   "Apri il catalogo": "Open the catalogue",
   "Leggi la pillola sulle fonti": "Read the lessons on sources",
-  "Nel {0}, il 10% più ricco delle famiglie possiede questa quota del patrimonio netto: {1}.":
-    "In {0}, the wealthiest 10% of households own this share of net wealth: {1}.",
-  "Banca d’Italia · Conti distributivi sulla ricchezza · Ultima osservazione annuale, {0}. Statistiche sperimentali.":
-    "Banca d’Italia · Conti distributivi sulla ricchezza · Latest annual observation, {0}. Experimental statistics.",
-  "Il dato sulla ricchezza non è disponibile in questo momento. Le altre pillole rimangono accessibili.":
-    "The wealth figure is currently unavailable. The other topics remain accessible.",
   "{0} trimestre {1}": "Quarter {0}, {1}",
   "Anno {0}, trimestre non pubblicato": "Year {0}, quarter not published",
   "Statistiche sperimentali. Valori nominali, senza correzione per l’inflazione.": "Experimental statistics. Nominal values, without adjustment for inflation.",
@@ -2248,5 +2242,52 @@ export const EN: Readonly<Record<string, string>> = {
   "Domanda precedente": "Previous question",
   "Domanda successiva": "Next question",
   "Vai a una domanda": "Go to a question",
-  "Vai alla domanda {0}": "Go to question {0}"
+  "Vai alla domanda {0}": "Go to question {0}",
+  "del patrimonio netto è nelle mani del 10% più ricco delle famiglie.": "of net wealth is held by the richest 10% of households.",
+  "40% centrale": "middle 40%",
+  "del patrimonio netto appartiene al 40% delle famiglie al centro della distribuzione.":
+    "of net wealth belongs to the 40% of households in the middle of the distribution.",
+  "50% meno ricco": "bottom 50%",
+  "del patrimonio netto appartiene alla metà meno ricca delle famiglie.": "of net wealth belongs to the less wealthy half of households.",
+  "Patrimonio netto: beni meno debiti. Statistiche sperimentali. La quota del gruppo centrale è calcolata dal portale per differenza.":
+    "Net wealth: assets minus debts. Experimental statistics. The share of the middle group is calculated by the portal as a residual.",
+  "Il debito": "Debt",
+  "Quanto debito è troppo?": "How much debt is too much?",
+  "di debito pubblico: il {0} del PIL.": "in public debt: {0} of GDP.",
+  "Un anno di PIL": "One year of GDP",
+  "Debito e PIL a confronto · % del PIL": "Debt and GDP compared · % of GDP",
+  "Il debito è accumulato nel tempo; il PIL misura un anno di produzione. Non è una somma da pagare a testa.":
+    "Debt builds up over time; GDP measures one year of production. It is not an amount each person has to pay.",
+  "Amministrazioni pubbliche. Euro nominali.": "General government. Nominal euros.",
+  "La crescita": "Growth",
+  "L’Italia tiene il passo?": "Is Italy keeping up?",
+  "la variazione del PIL reale rispetto alla media del 2015. E l’Europa?": "the change in real GDP compared with the 2015 average. And Europe?",
+  "UE (27 paesi)": "EU (27 countries)",
+  "PIL reale · media 2015 = 100": "real GDP · 2015 average = 100",
+  "Effetto dei prezzi rimosso; serie corrette per stagionalità e calendario. Variazione calcolata dal portale rispetto alla media 2015. Ultimo trimestre comune a Italia e UE.":
+    "Price effects removed; series adjusted for seasonality and calendar effects. Change calculated by the portal against the 2015 average. Latest quarter shared by Italy and the EU.",
+  "Le tasse": "Taxes",
+  "Paghiamo davvero più degli altri?": "Do we really pay more than the others?",
+  "del PIL italiano in imposte e contributi. Guarda dove siamo nel confronto.":
+    "of Italian GDP in taxes and contributions. See where we stand in the comparison.",
+  "Pressione fiscale · % del PIL": "Tax burden · % of GDP",
+  "Ultimo anno disponibile per tutti i paesi mostrati. È un rapporto con il PIL, non la percentuale trattenuta dal tuo stipendio.":
+    "Latest year available for all countries shown. It is a ratio to GDP, not the percentage withheld from your salary.",
+  "Capire il dato": "Understand the figure",
+  "Stesse famiglie. Due proporzioni.": "The same households. Two proportions.",
+  "Scegli un gruppo di famiglie": "Choose a household group",
+  "La fonte non pubblica la quota di patrimonio di questo gruppo.": "The source does not publish this group's share of wealth.",
+  "Su 100 famiglie": "Out of 100 households",
+  "Ogni quadratino è una famiglia su cento. Il gruppo selezionato ne conta {0}.":
+    "Each square is one household out of one hundred. The selected group contains {0}.",
+  "Come si divide il patrimonio netto": "How net wealth is divided",
+  "Il confronto grafico non è disponibile per queste quote. I valori pubblicati restano elencati.":
+    "The chart comparison is unavailable for these shares. Published values are still listed.",
+  "miliardi €": "billion €",
+  "La linea tratteggiata a 100 indica la media del 2015.": "The dashed line at 100 indicates the 2015 average.",
+  "Periodo del dato": "Data period",
+  "Dati acquisiti il {0}": "Data retrieved on {0}",
+  "Questo dato non è disponibile in questo momento.": "This figure is not available at the moment.",
+  "Il confronto sulla ricchezza non è disponibile. Puoi continuare con gli altri temi.":
+    "The wealth comparison is unavailable. You can continue with the other topics."
 };

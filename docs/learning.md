@@ -42,7 +42,22 @@ Ogni confronto conserva unità, periodo e fonte; i valori mancanti restano tali.
 Le scale delle barre restano costanti tra i confronti della stessa lezione.
 
 `reader.ts` gestisce il DOM, lo stato della visita e `popstate`. `home.ts` monta
-il catalogo. `app.ts` lega subito menu e tema, poi inizializza i vecchi moduli dati
+il catalogo e carica separatamente tre snapshot per la home: un errore di fonte
+non nasconde gli altri temi. `home-insights.ts` sceglie le osservazioni e calcola
+le metriche; `home-visuals.ts` rende i grafici e la selezione dei gruppi di
+ricchezza. `public/home.css` contiene il solo stile della home.
+
+La home presenta la distribuzione della ricchezza e tre confronti su debito,
+crescita e pressione fiscale. Quote di famiglie e quote di patrimonio hanno
+denominatori espliciti. Il gruppo centrale è un calcolo per differenza; le
+quote mancanti non diventano zero. Debito e PIL condividono una scala da zero;
+la crescita usa indici con riferimento 2015 e non un asse percentuale. Crescita
+e tasse usano l'ultimo periodo comune ai paesi mostrati; i buchi interrompono
+le linee. I titoli pongono domande e non attribuiscono cause ai governi.
+Ogni grafico apre la lezione pertinente oppure i dati completi, con periodo,
+fonte e metodo leggibili già nella home.
+
+`app.ts` lega subito menu e tema, poi inizializza i vecchi moduli dati
 solo quando il loro contenitore è visibile. `AppState.dataInitialized` protegge
 il ridisegno dei grafici prima del caricamento. `public/learning.css` usa i token
 del sito; tutte le copie sono in italiano con traduzione in `i18n/en.ts`.
@@ -50,7 +65,7 @@ del sito; tutte le copie sono in italiano con traduzione in `i18n/en.ts`.
 ## Verificare una modifica
 
 Eseguire `npm run check` e `npm run build`. I test `learning-model` e
-`learning-courses` controllano URL, copertura del registro, snapshot reali,
+`learning-courses` e `home-insights` controllano URL, copertura del registro, snapshot reali,
 riconciliazioni, classi MEF, mancanti e dati provvisori. Le verifiche comuni
 controllano traduzioni, HTML, manifest, asset emessi, fonti e contrasto.
 
