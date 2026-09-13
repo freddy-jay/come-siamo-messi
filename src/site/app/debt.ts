@@ -22,7 +22,7 @@ import { billionsAxisLabel, countLabel, decimalFormatter, escapeHtml, escapeLabe
 import { t } from "./i18n.ts";
 import { appendAmountDisclosure, inflationCoverageNote, inflationFactor, realFactor, samePriceBasis } from "./inflation.ts";
 import { pensionValueModeNote } from "./pensions.ts";
-import { type PlaygroundScene, controlSelect, metric, mountPlayground, mountUnitSwitch, unavailableScene } from "./playground.ts";
+import { type PlaygroundScene, metric, mountPlayground, mountUnitSwitch, unavailableScene } from "./playground.ts";
 import { shareOf, unitView } from "./state.ts";
 
 // Le voci di ogni scomposizione, come chiavi delle righe dello snapshot: servono sia a
@@ -356,12 +356,7 @@ function renderDebtStockScene(ctx: AppContext): SceneView {
         { id: "euro", label: t`Valore assoluto` }
       ]
     },
-    controls: controlSelect(
-      "focus",
-      t`Anno`,
-      [...points].reverse().map(item => item.year),
-      selected.year
-    ),
+    controls: "",
     stage: echartsStage(t`Debito pubblico dal ${points[0]?.year ?? first.year} al ${latest.year} (${unitPhrase})`),
     mount: (stage: HTMLElement) => {
       mountStageTimeLine(ctx, stage, points, selected.year, {
@@ -449,12 +444,8 @@ function renderDebtInstrumentScene(ctx: AppContext): SceneView {
   // di confine per dire quello che i dati mostrano invece di un "da sempre" non verificabile.
   const minSecuritiesShare = Math.min(...rows.map(item => (item.securities / (item.securities + item.loans + item.currencyDeposits)) * 100));
   return {
-    controls: controlSelect(
-      "year",
-      t`Anno`,
-      [...rows].reverse().map(item => item.year),
-      row.year
-    ),
+    controls: "",
+    year: { key: "year", selected: row.year, years: rows.map(item => item.year) },
     stage: categoryBarStage(items, selected, t`Composizione del debito per strumento`),
     mount: (stage: HTMLElement) => {
       mountCategoryBars(ctx, stage, items, selected.key, key => {
@@ -550,12 +541,8 @@ function renderDebtHolderScene(ctx: AppContext): SceneView {
       total) *
     100;
   return {
-    controls: controlSelect(
-      "year",
-      t`Anno`,
-      [...rows].reverse().map(item => item.year),
-      row.year
-    ),
+    controls: "",
+    year: { key: "year", selected: row.year, years: rows.map(item => item.year) },
     stage: categoryBarStage(items, selected, t`Chi possiede il debito pubblico`),
     mount: (stage: HTMLElement) => {
       mountCategoryBars(ctx, stage, items, selected.key, key => {
@@ -628,12 +615,8 @@ function renderDebtMaturityScene(ctx: AppContext): SceneView {
     (source[key] / DEBT_MATURITY_KEYS.reduce<number>((sum, field) => sum + source[field], 0)) * 100;
   const shortTermThen = firstRow.year === row.year ? null : shareIn(firstRow, "upTo1");
   return {
-    controls: controlSelect(
-      "year",
-      t`Anno`,
-      [...rows].reverse().map(item => item.year),
-      row.year
-    ),
+    controls: "",
+    year: { key: "year", selected: row.year, years: rows.map(item => item.year) },
     stage: categoryBarStage(items, selected, t`Durata all’emissione del debito`),
     mount: (stage: HTMLElement) => {
       mountCategoryBars(ctx, stage, items, selected.key, key => {

@@ -10,6 +10,8 @@ import { siteTheme } from "../theme.ts";
 import { t } from "./i18n.ts";
 import { inflationCoverageNote, realFactor, samePriceBasis } from "./inflation.ts";
 import { echartsLibrary } from "../echarts.ts";
+import { createYearControls, mountYearControls } from "./chart-controls.ts";
+import { readChartCompare, writeChartCompare } from "./chart-state.ts";
 import type {
   EChartsAxisTooltipParams,
   EChartsInstance,
@@ -78,6 +80,8 @@ interface TimeLineBinding {
 }
 
 export interface TimeLineState {
+  key: string;
+  readonly controls: HTMLElement;
   binding: TimeLineBinding;
   signature: string | null;
   dragging: boolean;
@@ -225,6 +229,8 @@ function createComparePanel(ctx: AppContext, container: HTMLElement): HTMLElemen
     if (!mustBe(event.target, Element, "bersaglio del click sul pannello di confronto").closest("[data-compare-clear]")) return;
     ctx.chartCompare.delete(container);
     ctx.chartTimeLines.get(container)?.renderCompare();
+    const start = ctx.chartTimeLines.get(container)?.controls.querySelector("[data-compare-start]");
+    if (start instanceof HTMLElement) start.focus();
   });
   return panel;
 }
@@ -283,11 +289,25 @@ export function renderEchartsTimeLine(
   const signature = years.join(",");
   const binding: TimeLineBinding = { years, selectedYear, onSelectYear, points, formatValue, money, share, dark };
   const existing = ctx.chartTimeLines.get(container);
-  const chartState: TimeLineState = existing ?? { binding, signature: null, dragging: false, bound: false, renderCompare: () => undefined };
+  const rootKey = container.id.length ? container.id : (container.parentElement?.id ?? "");
+  const sceneKey = container.parentElement?.dataset["scene"];
+  const key = rootKey + (sceneKey ? `.${sceneKey}` : "");
+  const chartState: TimeLineState = existing ?? {
+    binding,
+    key,
+    controls: createYearControls(container),
+    signature: null,
+    dragging: false,
+    bound: false,
+    renderCompare: () => undefined
+  };
   if (!existing) ctx.chartTimeLines.set(container, chartState);
-  if (chartState.signature !== signature) {
+  if (chartState.signature !== signature || chartState.key !== key) {
+    chartState.key = key;
     chartState.signature = signature;
     ctx.chartCompare.delete(container);
+    const restored = key ? readChartCompare(new URLSearchParams(location.search), key, years) : null;
+    if (restored) ctx.chartCompare.set(container, restored);
   }
   chartState.binding = binding;
   container.setAttribute("aria-label", ariaTitle);
@@ -398,6 +418,22 @@ export function renderEchartsTimeLine(
     const summary = compare ? compareSummary(ctx, meta.points, compare.from, compare.to, meta) : null;
     panel.hidden = !summary;
     if (summary) panel.innerHTML = `<div>${summary}</div><button type="button" data-compare-clear aria-label="${t`Azzera il confronto`}">×</button>`;
+    mountYearControls(chartState.controls, {
+      years: meta.years,
+      selected: meta.selectedYear,
+      compare: compare ?? null,
+      onSelect: meta.onSelectYear,
+      onCompare: range => {
+        if (range) ctx.chartCompare.set(container, range);
+        else ctx.chartCompare.delete(container);
+        chartState.renderCompare();
+      }
+    });
+    if (chartState.key) {
+      const url = new URL(location.href);
+      writeChartCompare(url.searchParams, chartState.key, meta.years, compare ?? null);
+      if (url.href !== location.href) history.replaceState(null, "", url);
+    }
     chart.setOption({ series: [{ markArea: markAreas() }] });
   };
   chartState.renderCompare();

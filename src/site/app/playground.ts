@@ -22,6 +22,7 @@ import { t } from "./i18n.ts";
 import { SHARE_BASES, unitMode } from "./state.ts";
 import { readSceneUrl, writeSceneUrl, type SceneUrlKeys } from "./chart-state.ts";
 import { amountDisclosure } from "./inflation.ts";
+import { createYearControls, mountYearControls } from "./chart-controls.ts";
 
 // Ogni renderer di scena deve restituire una view completa: render() legge view.title,
 // view.stage e compagnia senza guardie, quindi un null farebbe saltare l'intero pannello.
@@ -193,6 +194,7 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
     if (!stage || !guard()) return;
     const sceneId = activeSceneId();
     const scene = allScenes.find(item => item.id === sceneId) ?? must(allScenes[0], "prima scena del pannello");
+    stage.dataset["scene"] = sceneId;
     const deckNode = els.deck;
     if (deckNode) {
       const attr = must(deck, "opzioni del mazzo di schede").attr;
@@ -237,6 +239,25 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
       scrollChartToLatest(stage);
     }
     view.mount?.(stage);
+    let yearHost = stage.parentElement?.querySelector(".playground-years");
+    if (!yearHost && view.year) {
+      yearHost = createYearControls(stage);
+      yearHost.classList.add("playground-years");
+    }
+    if (yearHost instanceof HTMLElement) {
+      const year = view.year;
+      yearHost.hidden = !year;
+      if (year)
+        mountYearControls(yearHost, {
+          years: year.years,
+          selected: year.selected,
+          compare: null,
+          onCompare: null,
+          onSelect: selected => {
+            updateControl(year.key, String(selected));
+          }
+        });
+    }
     let measureHost = stage.parentElement?.querySelector("[data-playground-measure]");
     if (!measureHost && view.measure) {
       measureHost = document.createElement("div");

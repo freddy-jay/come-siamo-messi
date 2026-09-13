@@ -87,6 +87,7 @@ export interface SceneView {
   money?: { readonly year: number; readonly nominalValue: number | null; readonly derived?: boolean };
   // Alternative readings of the same chart, below it on mobile and in the answer column on desktop.
   measure?: { readonly key: string; readonly selected: string; readonly options: readonly { readonly id: string; readonly label: string }[] };
+  year?: { readonly key: string; readonly selected: number; readonly years: readonly number[] };
   controls: string;
   stage: string;
   readout: string;

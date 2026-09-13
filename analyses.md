@@ -18,6 +18,10 @@ Stock del debito, patrimonio e depositi usano le tab della misura condivise, pre
 tutte le letture. Il playground compatta le metriche, uniforma i titoli e adatta il grafico
 desktop; metodo e fonti restano raggiungibili. Il riordino editoriale delle pagine segue.
 
+Il confronto delle serie storiche ha un comando esplicito e due selettori degli anni;
+trascinamento e tastiera restano disponibili. Gli anni recenti sono accompagnati dal
+pannello completo, anche nelle composizioni delle tre pagine. I link conservano il confronto.
+
 - **Valori prima, variazioni subito dopo.** L’importo corrente resta in euro; ogni confronto mostra insieme differenza in euro e percentuale, perché una percentuale da sola può ingigantire voci piccole.
 - **Confronti equi, non classifiche facili.** Tra periodi diversi useremo quota sul totale e variazione annualizzata; valori nominali assoluti restano disponibili, ma non saranno l’unica lettura.
 - **Nessuno zero inventato.** Una serie parte dal primo anno davvero confrontabile; dati mancanti e cambi di classificazione devono essere visibili.

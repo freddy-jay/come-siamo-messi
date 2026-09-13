@@ -4,6 +4,7 @@
   "app/analyses.js",
   "app/budget.js",
   "app/catalog.js",
+  "app/chart-controls.js",
   "app/chart-state.js",
   "app/charts.js",
   "app/debt.js",

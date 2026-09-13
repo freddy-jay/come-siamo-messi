@@ -1039,6 +1039,23 @@ html.nav-locked { overflow: hidden; }
   background: var(--compare-band);
 }
 .timeline-compare[hidden] { display: none; }
+.timeline-controls { width: 100%; min-width: 0; margin: 8px 0; color: var(--ink); font-family: var(--font-sans); font-size: 14px; }
+.timeline-controls[hidden], .timeline-controls [hidden] { display: none; }
+.playground-years { padding: 0 16px 12px; }
+.recent-years { display: flex; flex-wrap: wrap; gap: 8px; }
+.timeline-controls button, .timeline-controls select { min-width: 44px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink); background: var(--card); font: inherit; cursor: pointer; }
+.timeline-controls button[aria-pressed="true"] { border-color: var(--primary); color: var(--on-selected); background: var(--selected); }
+.timeline-controls button:focus-visible, .timeline-controls select:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.compare-fields { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; margin-top: 8px; }
+.compare-fields label { display: grid; gap: 4px; }
+.year-picker { position: fixed; inset: auto; width: 344px; max-width: calc(100vw - 16px); max-height: min(352px, calc(100dvh - 16px)); margin: 0; padding: 16px; overflow: auto; border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink); background: var(--card); z-index: 100; }
+.year-picker-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.year-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.year-grid button { padding-inline: 4px; }
+.analysis-card-dark .timeline-controls { color: var(--on-dark); }
+@media (max-width: 767px) {
+  .year-picker { inset: auto 0 0 !important; width: 100%; max-width: none; max-height: 75dvh; padding: 16px 16px max(16px, env(safe-area-inset-bottom)); border-radius: var(--radius) var(--radius) 0 0; }
+}
 .timeline-compare > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; min-width: 0; }
 .timeline-compare b { font-family: var(--font-display); font-size: 14px; letter-spacing: var(--tracking-short); }
 .timeline-compare span { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 14px; font-weight: 700; color: var(--primary); }
@@ -2740,7 +2757,8 @@ i.mix-financial { background: var(--accent); }
    retain their own heights. A zero flex basis prevents the SVG's resized height
    from increasing the grid's intrinsic height on every ResizeObserver callback. */
 @media (min-width: 992px) {
-  .analysis-playground { display: grid; grid-template-columns: minmax(0, .34fr) minmax(0, .66fr); grid-template-rows: auto auto auto auto 1fr; grid-template-areas: "head stage" "measure stage" "readout stage" "euro stage" "foot stage"; }
+  .analysis-playground { display: grid; grid-template-columns: minmax(0, .34fr) minmax(0, .66fr); grid-template-rows: auto auto auto auto auto 1fr; grid-template-areas: "head stage" "years stage" "measure stage" "readout stage" "euro stage" "foot stage"; }
+  .analysis-playground > .playground-years { grid-area: years; }
   .analysis-playground > .playground-measure { grid-area: measure; }
   .analysis-playground > .playground-head { grid-area: head; flex-direction: column; align-items: stretch; gap: 16px; border-bottom: 0; }
   .analysis-playground > .playground-controls, .analysis-playground .playground-head .playground-controls { grid-template-columns: 1fr; }

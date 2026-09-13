@@ -1,6 +1,13 @@
 // English translations of Italian app and catalogue strings.
 // Tabella di sola lettura testo italiano → testo inglese: le chiavi sono i testi t`…`.
 export const EN: Readonly<Record<string, string>> = {
+  "Tutti gli anni": "All years",
+  Confronta: "Compare",
+  Da: "From",
+  A: "To",
+  "Esci dal confronto": "Exit comparison",
+  Chiudi: "Close",
+  "Tutti gli anni, selezionato {0}": "All years, {0} selected",
   "Metodo e limiti": "Method and limitations",
   "Negli anni senza indice ISTAT NIC gli importi restano nominali: il tratteggio nella barra indica che non sono rivalutati.":
     "In years without ISTAT NIC, amounts remain nominal: hatching in the bar shows that they are not inflation-adjusted.",

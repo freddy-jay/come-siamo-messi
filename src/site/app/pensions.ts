@@ -420,12 +420,8 @@ function renderPensionFundingScene(ctx: AppContext): SceneView {
   const accountRow = ctx.state.displaySeries.find(item => item.year === row.year);
   const missionAmount = accountRow === undefined ? null : missionValue(accountRow, "025");
   return {
-    controls: controlSelect(
-      "year",
-      t`Anno`,
-      [...rows].reverse().map(item => item.year),
-      row.year
-    ),
+    controls: "",
+    year: { key: "year", selected: row.year, years: rows.map(item => item.year) },
     // Una barra a tasselli con le tre voci e sotto le righe di legenda, una per colore: è la
     // scheda «Chi le paga» del disegno. Il totale non si ripete sopra la barra perché la
     // risposta della scheda lo dice già. Con una frase fissa il grafico era muto per chi usa

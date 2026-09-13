@@ -83,12 +83,40 @@ su 390 px, tema scuro, inglese dopo il cambio di layout.
 
 ## Lavoro residuo, nell'ordine del piano
 
+### Anni e confronto implementati
+
+`chart-controls.ts` mantiene tre anni recenti e accesso a tutti gli anni. Il pannello
+mobile è un dialog modale; il desktop usa un popover nativo nel livello superiore del
+browser, per non essere tagliato dai contenitori dei grafici. Esc, Chiudi e resize
+restituiscono il focus al comando di apertura. Sulle serie storiche sono disponibili
+Confronta, Da/A e uscita esplicita; il trascinamento e Maiusc+frecce restano scorciatoie.
+I due estremi devono essere anni distinti e disponibili. Le composizioni delle tre
+pagine PR usano lo stesso selettore senza proporre un confronto temporale inesistente.
+
+I confronti sono salvati con `da.<id-grafico>[.<scena>]` e `a.<id-grafico>[.<scena>]`, usando
+anni effettivi invece di indici. Le coppie di grafici diversi non si sovrascrivono; anno,
+misura e lingua mantengono il confronto. Parametri invalidi o anni non disponibili lo
+annullano. Preservare questi identificatori o introdurre alias durante il riordino.
+
+Regressioni: contratto URL in `test/chart-state.test.ts`; browser in
+`scripts/check-year-controls-browser.ts` (DESIGN_ORIGIN, DESIGN_WIDTH, DESIGN_THEME).
+Copre tre serie, sei composizioni, apertura/chiusura, selezione, focus, resize, round trip
+e cambio IT/EN sulle serie. Catture intermedie di pannello e confronto in
+`output/design-before-after/qa-years/`: 24 immagini, tre viewport, due temi, IT/EN.
+La prima prova desktop mostrava un pannello ritagliato: corretto con Popover API e
+verificato sul render. Cache-buster 206, 100 asset nella build, check verde (176 test).
+Verifica browser riuscita nelle sei combinazioni larghezza/tema; prova touch aggiuntiva
+a 390 px in tema scuro. Anche le regressioni precedenti di misura, resize e inflazione
+continuano a passare. Le verifiche complete delle altre pagine restano nel perimetro finale.
+
+### Attività ancora aperte
+
 1. Completare gli stati iniziali aggiuntivi quando si affrontano i relativi controlli.
 2. Applicare l'estensione della spec del 13 settembre (già documentata).
-3. Serializzare/ripristinare confronto e destinazioni delle sezioni dopo il riordino;
+3. Preservare confronto e destinazioni delle sezioni dopo il riordino;
    ampliare fallback e verifica sui filtri delle altre scene.
 4. Estendere e verificare l'inflazione nelle altre pagine durante il rispettivo riordino.
-5. Recenti/Tutti gli anni, Confronta Da/A e serializzazione; completare controlli delle altre pagine.
+5. Completare l'adozione dei controlli nelle pagine con renderer autonomi e nelle altre scene.
 6. Estendere anatomia alle schede statiche e alle altre pagine, tenere cifre/unità insieme,
    completare legende e verificare tutte le scene, inclusa /analisi.
 7. Riordino Pensioni.

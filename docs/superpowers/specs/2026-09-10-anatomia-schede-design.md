@@ -22,7 +22,12 @@ non limitano il nuovo incarico. Piano: ../plans/2026-09-13-riordino-design-pr24.
   contenimento dimensionale della tela per evitare retroazioni fra SVG e griglia.
   Metodo espandibile, fonte sempre visibile nella colonna della risposta.
 - URL: ogni scena dichiara le sue chiavi effettive; anno e misura non si perdono
-  condividendo o cambiando lingua. Restano da completare confronto e controlli accessibili.
+  condividendo o cambiando lingua. I confronti delle serie usano coppie di anni nei
+  parametri da.<grafico> e a.<grafico>, con suffisso della scena quando presente.
+- Anni recenti insieme a Tutti gli anni: dialog modale sotto 768 px, popover nativo
+  alle larghezze superiori, Esc/Chiudi/resize con ritorno del focus. Confronta espone Da/A
+  e uscita esplicita; restano trascinamento e Maiusc+frecce. Adozione delle altre pagine
+  da verificare durante il loro riordino.
 - La produzione del documento prima/dopo segue implementazione e QA, a dati congelati.
 - Inflazione: valore nominale accanto al rivalutato, ISTAT NIC e anno base. Gli anni senza
   indice restano consultabili come nominali, con tratteggio e separazione della linea;

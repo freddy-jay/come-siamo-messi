@@ -26,6 +26,11 @@ senza perdere anno o focus. Le schede interattive dispongono risposta e fonte a 
 del grafico su desktop, con tela adattiva; su mobile mantengono la lettura in colonna.
 Metodo e limiti sono espandibili. Il riordino complessivo delle pagine è ancora in corso.
 
+Le serie storiche condivise offrono anni recenti, Tutti gli anni e confronto Da/A;
+le composizioni delle tre pagine usano lo stesso pannello anni. I confronti dei link
+conservano gli anni effettivi anche al cambio lingua. Verifica browser facoltativa:
+`node scripts/check-year-controls-browser.ts` con DESIGN_ORIGIN, DESIGN_WIDTH e DESIGN_THEME.
+
 Serve Node.js 24 (`engines.node` in `package.json` dice `24.x`, la stessa versione usata dalla CI in `.github/workflows/check.yml`). Le dipendenze vanno installate una volta: sono strumenti di sviluppo (TypeScript, ESLint, Prettier, Playwright per i due controlli col browser facoltativi), il sito non ne carica nessuna nel browser.
 
 ```sh

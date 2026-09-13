@@ -638,13 +638,8 @@ function renderWealthCompositionScene(ctx: AppContext): SceneView {
     ],
     group ? group.key : band === "confronto" ? "confronto" : "all"
   );
-  const yearControl = controlSelect(
-    "year",
-    t`Anno`,
-    [...rows].reverse().map(item => item.year),
-    row.year
-  );
-  if (band === "confronto") return { ...renderWealthBandMixScene(ctx, data, rows, selection), controls: bandControl + yearControl };
+  const yearControl = { key: "year", selected: row.year, years: rows.map(item => item.year) };
+  if (band === "confronto") return { ...renderWealthBandMixScene(ctx, data, rows, selection), controls: bandControl, year: yearControl };
   const groupRow = group?.years.find(item => item.year === row.year);
   const values: WealthGroupPerHousehold | WealthSeriesRowWithAssets = groupRow ? groupRow.perHousehold : row;
   const composition = wealthCompositionItems(values, factor);
@@ -680,7 +675,8 @@ function renderWealthCompositionScene(ctx: AppContext): SceneView {
         ? t`Le case e gli altri immobili sono la voce più grande: da soli pesano ${shareText(housingShare)} delle attività delle famiglie nel ${row.year}.`
         : t`Le case e gli altri immobili sono la voce più grande, ma pesano meno di una volta: ${shareText(housingShare)} delle attività delle famiglie nel ${row.year}, erano ${shareText(firstShare)} nel ${firstRow.year}.`;
   return {
-    controls: bandControl + yearControl,
+    controls: bandControl,
+    year: yearControl,
     stage: categoryBarStage(
       items,
       selected,
@@ -775,7 +771,8 @@ function renderWealthDistributionScene(ctx: AppContext): SceneView {
   const top5Share = optionalNumber(row.top5Share);
   const gini = optionalNumber(row.gini);
   return {
-    controls: controlSelect("year", t`Anno`, [...years].reverse(), year),
+    controls: "",
+    year: { key: "year", selected: year, years },
     stage: categoryBarStage(items, selected, t`Ricchezza netta per fascia di famiglie`),
     mount: stage => {
       mountCategoryBars(ctx, stage, items, selected.key, key => {
