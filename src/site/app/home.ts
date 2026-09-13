@@ -34,7 +34,8 @@ import {
   tidyLabel
 } from "./format.ts";
 import { LANG, localHref, localized, t } from "./i18n.ts";
-import { inflationRateBetween, valueModeNote } from "./inflation.ts";
+import { amountDisclosure, inflationRateBetween, realFactor, samePriceBasis, valueModeNote } from "./inflation.ts";
+import { mountYearControls } from "./chart-controls.ts";
 import { controlSelect, explorerSelection, metric, mountPlayground, sourceMarkup } from "./playground.ts";
 import { balanceChangeNote, balanceDirectionNote, isBalanceMeasure, shareOf } from "./state.ts";
 
@@ -272,14 +273,7 @@ interface LedgerGroup {
   readonly tail: readonly SankeyItem[];
 }
 
-function renderAccountLedger(
-  ctx: AppContext,
-  selected: StateAccountRow,
-  previous: StateAccountRow | null,
-  sourceItems: readonly SankeyItem[],
-  destinationItems: readonly SankeyItem[],
-  total: number
-): void {
+function renderAccountLedger(ctx: AppContext, selected: StateAccountRow, previous: StateAccountRow | null, total: number): void {
   const { elements, state } = ctx;
   const ledgerNode = document.querySelector("[data-account-ledger]");
   if (!ledgerNode) return;
@@ -292,9 +286,28 @@ function renderAccountLedger(
     state.accountFlowOpen = !state.accountFlowOpen;
     renderSankey(ctx);
   };
-  if (!compactSankeyQuery.matches || state.accountFlowOpen) return;
+  if (state.accountFlowOpen) return;
   const values = selected.actual;
   const gap = Math.max(0, -values.netBalance);
+  const sourceItems: readonly SankeyItem[] = [
+    { id: "taxRevenue", label: t`Entrate tributarie`, value: values.taxRevenue, color: siteTheme().primary },
+    { id: "otherRevenue", label: t`Altre entrate`, value: values.nonTaxRevenue + values.assetSaleRevenue, color: siteTheme().primary },
+    ...(gap ? [{ id: "financingGap" as const, label: t`Da finanziare`, value: gap, color: siteTheme().negative }] : [])
+  ];
+  const spendingItems: SankeyItem[] = (["currentSpending", "capitalSpending"] as const)
+    .flatMap(group =>
+      selected.details[group].map(item => ({
+        id: group,
+        childCode: item.code,
+        label: spendingMacroLabel(`${group}:${item.code}`) ?? item.label,
+        value: item.value,
+        color: siteTheme().primary
+      }))
+    )
+    .sort((a, b) => b.value - a.value);
+  const surplusItems: readonly SankeyItem[] =
+    values.netBalance > 0 ? [{ id: "surplus", label: t`Avanzo`, value: values.netBalance, color: siteTheme().primary }] : [];
+  const showAll = ledger.querySelector(".account-ledger-more")?.hasAttribute("open") ?? false;
   // "Da finanziare" chiude la colonna delle entrate: senza quella riga le due colonne
   // non quadrano a vista e la barra più lunga delle entrate sembrava fermarsi all'80%
   // per un errore. Resta rossa, come nel diagramma di flusso, e non è un'entrata.
@@ -310,8 +323,8 @@ function renderAccountLedger(
       label: t`Spese autorizzate`,
       value: values.finalSpending,
       previous: previous?.actual.finalSpending,
-      items: destinationItems.filter(item => item.id !== "surplus"),
-      tail: destinationItems.filter(item => item.id === "surplus")
+      items: spendingItems,
+      tail: surplusItems
     }
   ];
   const items: SankeyItem[] = [];
@@ -321,24 +334,38 @@ function renderAccountLedger(
     const shareText = share === null ? "" : ` · ${decimalFormatter.format(share)}%`;
     // Una sola tinta per tutte le barre (il verde del sito), rossa solo per la parte
     // non coperta: le tinte chiare del sankey non arrivavano a 3:1 su un segno alto 6 px.
-    return `<button type="button" data-ledger-row="${index}" data-account-id="${escapeHtml(item.id)}" aria-controls="sankey-detail"><span>${escapeHtml(item.fullLabel ?? item.label)} <b>${escapeHtml(formatBillions(item.value))}${escapeHtml(shareText)}</b></span><span class="account-ledger-bar${tail ? (item.id === "surplus" ? " surplus" : " uncovered") : ""}" aria-hidden="true"><i style="width:${share ?? 0}%"></i></span><span class="account-ledger-action">${tail ? t`Come si calcola` : t`Apri il dettaglio`} <i aria-hidden="true">→</i></span></button>`;
+    return `<button type="button" data-ledger-row="${index}" data-account-id="${escapeHtml(item.id)}" aria-controls="sankey-detail"><span>${escapeHtml(item.fullLabel ?? item.label)} <b>${escapeHtml(formatBillions(item.value))}${escapeHtml(shareText)}</b></span><span class="account-ledger-bar${tail ? (item.id === "surplus" ? " surplus" : " uncovered") : ""}" aria-hidden="true"><i style="width:${Math.abs(share ?? 0)}%"></i></span><span class="account-ledger-action">${tail ? t`Come si calcola` : t`Apri il dettaglio`} <i aria-hidden="true">→</i></span></button>`;
   };
   // Su telefono la frase dell'attacco è nascosta e il sankey non c'è: senza questa riga
   // il lettore arriva su "Entrate previste 754,6 mld €" senza sapere che cosa sta guardando.
-  const lead = `<p class="account-ledger-lead">${escapeHtml(t`Nel ${selected.year} il bilancio dello Stato autorizzava ${formatBillions(values.finalSpending)} di spese a fronte di ${formatBillions(values.finalRevenue)} di entrate previste. Tocca una voce per vedere che cosa c’è dentro.`)}</p>`;
+  const lead = `<p class="account-ledger-lead">${t`Tocca una voce per vedere che cosa c’è dentro.`}</p>`;
   ledger.innerHTML =
     lead +
     groups
       .map((group, groupIndex) => {
-        const realNote = state.valueMode === "real" ? ` · ${t`al netto dell’inflazione`}` : "";
-        const change = previous ? t`${formatPercent(changePercent(group.value, group.previous))} rispetto al ${previous.year}` + realNote : "";
+        const realNote = state.valueMode === "real" && realFactor(ctx, selected.year) !== null ? ` · ${t`al netto dell’inflazione`}` : "";
+        const change =
+          previous && samePriceBasis(ctx, selected.year, previous.year)
+            ? t`${formatPercent(changePercent(group.value, group.previous))} rispetto al ${previous.year}` + realNote
+            : "";
         // Il denominatore delle barre è dichiarato una volta sola, sopra la prima colonna:
         // è il totale del conto, non il totale del gruppo, così le due colonne si confrontano.
         const base =
           groupIndex === 0
             ? `<p class="account-ledger-base">${escapeHtml(t`Ogni barra è in proporzione al totale del conto, ${formatBillions(total)}: le due colonne si leggono sulla stessa scala.`)}</p>`
             : "";
-        return `<section class="account-ledger-group"><h3>${escapeHtml(group.label)} <strong>${escapeHtml(formatBillions(group.value))}</strong></h3><p class="account-ledger-change">${escapeHtml(change)}</p>${base}${group.items.map(item => rowMarkup(item, false)).join("")}${group.tail.map(item => rowMarkup(item, true)).join("")}</section>`;
+        const more =
+          group.items.length > 6
+            ? `<details class="account-ledger-more" ${showAll ? "open" : ""}><summary>${t`Tutte le ${group.items.length} voci di spesa`}</summary>${group.items
+                .slice(6)
+                .map(item => rowMarkup(item, false))
+                .join("")}</details>`
+            : "";
+        const missing = !group.items.length ? `<p>${t`Il dettaglio delle voci non è disponibile per questo anno.`}</p>` : "";
+        return `<section class="account-ledger-group"><h3>${escapeHtml(group.label)} <strong>${escapeHtml(formatBillions(group.value))}</strong></h3><p class="account-ledger-change">${escapeHtml(change)}</p>${base}${missing}${group.items
+          .slice(0, 6)
+          .map(item => rowMarkup(item, false))
+          .join("")}${more}${group.tail.map(item => rowMarkup(item, true)).join("")}</section>`;
       })
       .join("") +
     `<div class="account-ledger-balance"><p>${escapeHtml(gap ? t`“Da finanziare” è la differenza tra spese autorizzate ed entrate previste: non è un’entrata e non è automaticamente nuovo debito.` : t`Le entrate previste superano le spese autorizzate: la differenza è l’avanzo.`)}</p></div>`;
@@ -399,12 +426,51 @@ export interface SankeyKeyboardState {
   focus: number;
 }
 
+function writeHomeLocation(ctx: AppContext): void {
+  if (!ctx.elements.accountSankey || ctx.state.accountYear === null) return;
+  const url = new URL(location.href);
+  // The other playgrounds on Home own `anno`; the account keeps an independent year.
+  url.searchParams.set("conto_anno", String(ctx.state.accountYear));
+  url.searchParams.set("dato", ctx.state.historyMeasure);
+  if (ctx.state.accountFlowOpen) url.searchParams.set("flusso", "1");
+  else url.searchParams.delete("flusso");
+  if (url.href !== location.href) history.replaceState(null, "", url);
+}
+
+function renderAccountOverview(ctx: AppContext, row: StateAccountRow): void {
+  const answer = document.querySelector("[data-account-answer]");
+  const priceNote = document.querySelector("[data-account-price-note]");
+  const nominal = ctx.state.accounts?.series.find(item => item.year === row.year);
+  if (answer)
+    answer.innerHTML = `<strong>${escapeHtml(formatBillions(row.actual.finalSpending))}</strong> ${t`di spese autorizzate nel ${row.year}, a fronte di ${formatBillions(row.actual.finalRevenue)} di entrate previste.`}`;
+  if (priceNote && nominal)
+    priceNote.textContent =
+      amountDisclosure(ctx, row.year, nominal.actual.finalSpending, formatBillions) +
+      (ctx.state.valueMode === "real" ? " " + t`Entrate come pubblicate: ${formatBillions(nominal.actual.finalRevenue)}.` : "");
+  const host = document.getElementById("account-years");
+  if (host)
+    mountYearControls(host, {
+      years: ctx.state.displaySeries.map(item => item.year),
+      selected: row.year,
+      compare: null,
+      onCompare: null,
+      onSelect: year => {
+        ctx.state.accountYear = year;
+        must(ctx.elements.accountYear, "#account-year").value = String(year);
+        renderSankey(ctx);
+        renderHistory(ctx);
+      }
+    });
+}
+
 export function renderSankey(ctx: AppContext): void {
   const { elements, state } = ctx;
   const index = state.displaySeries.findIndex(item => item.year === state.accountYear);
   const selected = state.displaySeries[index];
   const previous = state.displaySeries[index - 1] ?? null;
   if (!selected) return;
+  writeHomeLocation(ctx);
+  renderAccountOverview(ctx, selected);
   const values = selected.actual;
   const financingGap = Math.max(0, -values.netBalance);
   const surplus = Math.max(0, values.netBalance);
@@ -431,11 +497,10 @@ export function renderSankey(ctx: AppContext): void {
   );
   const maximumItems = Math.max(sourceItems.length, destinationItems.length);
   const compact = compactSankeyQuery.matches;
-  renderAccountLedger(ctx, selected, previous, sourceItems, destinationItems, total);
+  renderAccountLedger(ctx, selected, previous, total);
   const container = elements.accountSankey;
   const library = echartsLibrary();
-  if (!library || !container) return;
-  if (!compact || state.accountFlowOpen) {
+  if (library && container && state.accountFlowOpen) {
     const chart: EChartsInstance<SankeyDatum> =
       library.getInstanceByDom<SankeyDatum>(container) ?? library.init<SankeyDatum>(container, null, { renderer: "svg" });
     // L'altezza cresce con le corsie del drill-down, così le etichette non si accavallano.
@@ -646,7 +711,7 @@ export function renderSankey(ctx: AppContext): void {
   const sankeyBack = must(elements.sankeyBack, "#sankey-back");
   sankeyBack.hidden = !state.accountDetail;
   sankeyBack.textContent = state.accountChild ? t`← Torna alle categorie` : t`× Chiudi dettaglio`;
-  const realMode = state.valueMode === "real";
+  const realMode = state.valueMode === "real" && realFactor(ctx, selected.year) !== null;
   const revaluedNote = realMode ? ` ${t`Importi rivalutati a euro ${state.inflationBaseYear}.`}` : "";
   must(elements.sankeySummary, "#sankey-summary").textContent =
     `${t`Nel ${selected.year}, ${formatBillions(values.finalRevenue)} di entrate finali e ${formatBillions(financingGap)} da finanziare coprono ${formatBillions(values.finalSpending)} di spese finali.`}${revaluedNote}`;
@@ -671,9 +736,11 @@ export function renderSankey(ctx: AppContext): void {
       const realNote = realMode ? ` · ${t`al netto dell’inflazione`}` : "";
       const comparison = !previous
         ? t`Primo anno disponibile`
-        : item.balance
-          ? `${balanceChangeNote(values.netBalance, previous.actual.netBalance, previous.year)}${realNote}`
-          : `${t`${formatPercent(change)} rispetto al ${previous.year}`}${realNote}`;
+        : !samePriceBasis(ctx, selected.year, previous.year)
+          ? t`Basi monetarie diverse: confronto non calcolato.`
+          : item.balance
+            ? `${balanceChangeNote(values.netBalance, previous.actual.netBalance, previous.year)}${realNote}`
+            : `${t`${formatPercent(change)} rispetto al ${previous.year}`}${realNote}`;
       return `<div class="account-kpi"><small>${item.label}</small><strong class="${item.tone ?? ""}">${escapeHtml(formatBillions(item.value))}</strong><p>${escapeHtml(comparison)}</p></div>`;
     })
     .join("");
@@ -684,6 +751,10 @@ export function renderSankey(ctx: AppContext): void {
 // ascolto registrato all'import del modulo, cioè uno stato appeso al file. Ora nasce da una
 // chiamata esplicita di app.ts, con il contesto in mano.
 export function bindHomeMedia(ctx: AppContext): void {
+  if (ctx.elements.accountSankey)
+    document.addEventListener("capturepagestate", () => {
+      writeHomeLocation(ctx);
+    });
   compactSankeyQuery.addEventListener("change", () => {
     if (ctx.elements.accountSankey && ctx.state.displaySeries.length) renderSankey(ctx);
   });
@@ -918,13 +989,19 @@ function renderAccountDetail(ctx: AppContext, id: AccountDetailId): void {
   const onlyItem = items[0];
   const singleRow = items.length === 1 && onlyItem !== undefined && hasValue && Math.abs(onlyItem.value - value) <= Math.max(1_000_000, Math.abs(value) * 1e-6);
 
-  const realSuffix = state.valueMode === "real" ? ` · ${t`rivalutato a oggi`}` : "";
+  const realSuffix = state.valueMode === "real" && realFactor(ctx, row.year) !== null ? ` · ${t`rivalutato a oggi`}` : "";
+  const comparable = samePriceBasis(ctx, firstRow.year, row.year);
+  const nominalRow = state.accounts?.series.find(item => item.year === row.year);
+  const priceNote = nominalRow
+    ? amountDisclosure(ctx, row.year, accountSeriesValue(config, nominalRow), formatBillions, id === "financingGap" || id === "surplus")
+    : "";
   must(elements.detailCopy, "#detail-copy").innerHTML = `
     <p class="detail-kicker">${t`${row.year} · rendiconto`}</p>
     <h3>${escapeLabel(config.label)}</h3>
     <strong>${hasValue ? escapeHtml(formatBillions(value)) : t`Dato non disponibile`}</strong>
+    <p class="amount-disclosure">${escapeHtml(priceNote)}</p>
     <p>${escapeLabel(config.description)}</p>
-    <div class="detail-change"><span>${t`Dal ${firstRow.year} al ${row.year}`}${realSuffix}</span><b>${hasValue ? `${escapeHtml(formatBillions(value - firstValue, { signed: true }))} · ${escapeHtml(formatPercent(changePercent(value, firstValue)))}` : t`Nessun dato per il ${row.year}`}</b></div>
+    <div class="detail-change"><span>${t`Dal ${firstRow.year} al ${row.year}`}${realSuffix}</span><b>${!comparable ? t`Basi monetarie diverse: confronto non calcolato.` : hasValue ? `${escapeHtml(formatBillions(value - firstValue, { signed: true }))} · ${escapeHtml(formatPercent(changePercent(value, firstValue)))}` : t`Nessun dato per il ${row.year}`}</b></div>
     ${source ? `<a href="${escapeHtml(source.apiUrl)}" target="_blank" rel="noreferrer">${t`Apri i dati MEF`} ↗</a>` : ""}
     ${/debito/i.test(config.label) ? `<p class="detail-next"><a href="${localHref("/debito-pubblico")}">${t`Questo è il costo di un anno solo. Quanto debito abbiamo in tutto?`} →</a></p>` : ""}
   `;
@@ -932,9 +1009,11 @@ function renderAccountDetail(ctx: AppContext, id: AccountDetailId): void {
   detailClose.textContent = state.accountChild ? "←" : "×";
   detailClose.setAttribute("aria-label", state.accountChild ? t`Torna al livello precedente` : t`Chiudi approfondimento`);
   renderDetailChart(ctx, config);
-  must(elements.detailChartSummary, "#detail-chart-summary").textContent = hasValue
-    ? `${config.label}: ${t`${formatBillions(firstValue)} nel ${firstRow.year} e ${formatBillions(value)} nel ${row.year}, una variazione di ${formatBillions(value - firstValue, { signed: true })}.`}`
-    : `${config.label}: ${t`serie disponibile dal ${firstRow.year}; dato non disponibile per il ${row.year}.`}`;
+  must(elements.detailChartSummary, "#detail-chart-summary").textContent = !comparable
+    ? t`Basi monetarie diverse: confronto non calcolato.`
+    : hasValue
+      ? `${config.label}: ${t`${formatBillions(firstValue)} nel ${firstRow.year} e ${formatBillions(value)} nel ${row.year}, una variazione di ${formatBillions(value - firstValue, { signed: true })}.`}`
+      : `${config.label}: ${t`serie disponibile dal ${firstRow.year}; dato non disponibile per il ${row.year}.`}`;
   // La nota di confine vale su tutte le viste, anche su "Da finanziare" e "Conto dello
   // Stato" dove non c'è un ripartito: sono proprio le due voci che si leggono come soldi
   // spesi e soldi mancati davvero, quindi la nota lì serve di più, non di meno.
@@ -999,6 +1078,7 @@ function openAccountDetail(ctx: AppContext, id: AccountDetailId, childCode: stri
 
 export function closeAccountDetail(ctx: AppContext): void {
   const { elements, state } = ctx;
+  const previousDetail = state.accountDetail;
   const url = new URL(window.location.href);
   if (state.accountChild) {
     state.accountChild = null;
@@ -1014,9 +1094,12 @@ export function closeAccountDetail(ctx: AppContext): void {
   renderSankey(ctx);
   url.searchParams.delete("detail");
   window.history.replaceState(null, "", url);
+  const returnTarget = state.accountFlowOpen ? document.querySelector("[data-flow-toggle]") : document.querySelector(`[data-account-id="${previousDetail}"]`);
+  if (returnTarget instanceof HTMLElement) returnTarget.focus();
 }
 
 export function renderHistory(ctx: AppContext): void {
+  writeHomeLocation(ctx);
   const { elements, state } = ctx;
   const measure = must(state.accounts, "state-account.json").measures.find(item => item.id === state.historyMeasure);
   const series = state.displaySeries;
@@ -1049,23 +1132,27 @@ export function renderHistory(ctx: AppContext): void {
   const selectedIndex = series.findIndex(item => item.year === state.accountYear);
   const row = must(series[selectedIndex], "anno selezionato nella serie");
   const previous = series[selectedIndex - 1];
+  const comparablePrevious = previous && samePriceBasis(ctx, previous.year, row.year) ? previous : null;
   // Negli anni in cui la Legge di Bilancio non ha una riga per l’anno del rendiconto la
   // previsione non esiste: senza il termine di paragone non c’è nessuno scarto da calcolare, e
   // la casella scrive «n.d.» invece di confrontare il rendiconto con uno zero che nessuno ha
   // pubblicato.
   const budget = row.budget === null ? null : row.budget[measure.id];
-  const yearDelta = previous ? row.actual[measure.id] - previous.actual[measure.id] : null;
+  const yearDelta = comparablePrevious ? row.actual[measure.id] - comparablePrevious.actual[measure.id] : null;
   const budgetDelta = isFiniteNumber(budget) ? row.actual[measure.id] - budget : null;
   const previousYearLabel = previous?.year ?? t`n.d.`;
   const yearDeltaText = yearDelta === null ? t`n.d.` : escapeHtml(formatBillions(yearDelta, { signed: true }));
   // Saldo netto, saldo primario e risparmio pubblico attraversano lo zero: la percentuale
   // sarebbe calcolata su una base che cambia segno, quindi si scrive la direzione a parole.
   const isBalance = isBalanceMeasure(measure.id);
-  const yearCompareNote = !previous
-    ? t`nessun confronto`
-    : isBalance
-      ? balanceDirectionNote(row.actual[measure.id], previous.actual[measure.id])
-      : formatPercent(changePercent(row.actual[measure.id], previous.actual[measure.id]));
+  const yearCompareNote =
+    previous && !comparablePrevious
+      ? t`Basi monetarie diverse: confronto non calcolato.`
+      : !previous
+        ? t`nessun confronto`
+        : isBalance
+          ? balanceDirectionNote(row.actual[measure.id], previous.actual[measure.id])
+          : formatPercent(changePercent(row.actual[measure.id], previous.actual[measure.id]));
   // Sotto i 50 milioni la differenza con la legge di bilancio sparisce nell'arrotondamento
   // ai decimi di miliardo: stampare "+0,0 mld €" sembra un dato non caricato.
   const budgetTiny = budgetDelta !== null && Math.abs(budgetDelta) < 50_000_000;
@@ -1076,7 +1163,9 @@ export function renderHistory(ctx: AppContext): void {
       : budgetTiny
         ? t`scarto di ${formatCompactMoney(Math.abs(budgetDelta))}, sotto la soglia di 50 milioni che usiamo noi`
         : t`previsione definitiva meno legge di bilancio`;
-  const publishedNote = state.valueMode === "real" ? t`rendiconto MEF · in euro ${state.inflationBaseYear}` : t`rendiconto MEF, competenza`;
+  const nominalRow = state.accounts?.series.find(item => item.year === row.year);
+  const publishedNote =
+    state.valueMode === "real" && nominalRow ? amountDisclosure(ctx, row.year, nominalRow.actual[measure.id], formatBillions) : t`rendiconto MEF, competenza`;
   must(elements.historyComparison, "#history-comparison").innerHTML = `
     <div><span>${t`${row.year}, previsione definitiva`}</span><b>${escapeHtml(formatBillions(row.actual[measure.id]))}</b><small>${publishedNote}</small></div>
     <div><span>${t`Rispetto al ${previousYearLabel}`}</span><b>${yearDeltaText}</b><small>${yearCompareNote}</small></div>
@@ -1357,16 +1446,22 @@ export function renderHomeAnomalies(ctx: AppContext): void {
 export function renderAccounts(ctx: AppContext): void {
   const { elements, state } = ctx;
   const accounts = must(state.accounts, "state-account.json");
-  state.accountYear = accounts.coverage.latestActualYear;
   const parameters = new URLSearchParams(window.location.search);
+  const requestedYear = Number(parameters.get("conto_anno") ?? parameters.get("anno"));
+  state.accountYear = accounts.series.find(row => row.year === requestedYear)?.year ?? accounts.coverage.latestActualYear;
+  state.historyMeasure = accounts.measures.find(item => item.id === parameters.get("dato"))?.id ?? "finalSpending";
+  state.accountFlowOpen = parameters.get("flusso") === "1";
   const requestedDetail = parameters.get("detail");
   const requestedChild = parameters.get("child");
   const requestedLeaf = parameters.get("leaf");
   if (isAccountDetailId(requestedDetail)) {
     state.accountDetail = requestedDetail;
-    if (requestedChild) {
+    const selectedRow = accounts.series.find(row => row.year === state.accountYear);
+    const children = selectedRow ? detailItems(selectedRow, requestedDetail) : null;
+    if (requestedChild && children?.some(item => item.code === requestedChild)) {
       state.accountChild = { parentId: requestedDetail, code: requestedChild };
-      state.accountLeaf = requestedLeaf;
+      state.accountLeaf =
+        selectedRow && netDeepChildren(selectedRow, requestedDetail, requestedChild).some(item => item.code === requestedLeaf) ? requestedLeaf : null;
     }
   }
   const accountYear = must(elements.accountYear, "#account-year");

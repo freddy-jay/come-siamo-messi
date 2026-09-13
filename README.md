@@ -225,7 +225,7 @@ La lettura approfondita di famiglie, campi, collegamenti e limiti è documentata
 
 Le analisi scelte, quelle da sviluppare e le domande che BDAP non può risolvere da sola sono riassunte in [`analyses.md`](analyses.md).
 
-Su mobile la home mostra un elenco leggibile di entrate previste e spese autorizzate, con barre sulla stessa scala e saldo da finanziare separato. «Vedi il flusso completo» apre il Sankey; i dettagli restano accessibili toccando le voci. Anno e rivalutazione restano condivisi, mentre il desktop mantiene il Sankey iniziale. Verifica opzionale: `node scripts/check-home-mobile.ts` con lo stesso runtime Playwright.
+La Home apre il conto come registro a tutte le larghezze, con entrate previste e spese autorizzate sulla stessa scala e saldo da finanziare separato. Sei voci di spesa sono visibili subito, le altre in un’espansione. Il comando esplicito crea e apre il Sankey; ogni riga apre il dettaglio. Il carosello resta invariato. `conto_anno`, `dato` e `flusso` conservano la vista anche al cambio lingua: `anno` resta accettato per i vecchi link, ma appartiene alle altre schede della Home. Rivalutazione e valori nominali sono dichiarati insieme. Verifiche opzionali: `node scripts/check-home-mobile.ts` e `node scripts/check-home-design-browser.ts` con lo stesso runtime Playwright.
 
 ### Lavoro, Crescita e Pressione fiscale: stato e confronti
 

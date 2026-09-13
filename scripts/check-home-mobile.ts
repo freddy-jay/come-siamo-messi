@@ -50,18 +50,19 @@ try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
     const errors: string[] = [];
     page.on("pageerror", error => errors.push(error.message));
-    await page.goto(`${process.env["EUROPE_ORIGIN"] ?? "http://127.0.0.1:4174"}${language}/`);
+    await page.goto(`${process.env["DESIGN_ORIGIN"] ?? "http://127.0.0.1:4184"}${language}/`);
     await page.locator("[data-account-ledger] button").first().waitFor({ timeout: 5000 });
     assert.equal(await page.locator("#account-sankey").isVisible(), false);
     assert.equal(await page.locator("#account-kpis").isVisible(), false);
-    assert.equal(await page.locator("[data-ledger-row]").count(), 4);
-    assert.equal(await page.locator('[data-ledger-row][data-account-id="financingGap"]').count(), 0);
+    assert.equal(await page.locator("[data-ledger-row]").count(), 10);
+    assert.equal(await page.locator('[data-ledger-row][data-account-id="financingGap"]').count(), 1);
     const before = await page.locator("[data-account-ledger]").innerText();
-    await page.locator("#account-year").selectOption("2020");
+    await page.locator("#account-years [data-all-years]").click();
+    await page.locator('#account-years [data-year="2020"]:visible').first().click();
     assert.notEqual(await page.locator("[data-account-ledger]").innerText(), before);
-    const nominal = await page.locator("[data-ledger-bar]").first().evaluate(readFirstSeriesValue);
+    const nominal = await page.locator("#history-chart").evaluate(readFirstSeriesValue);
     await page.locator('[data-value-mode="real"]').click();
-    const adjusted = await page.locator("[data-ledger-bar]").first().evaluate(readFirstSeriesValue);
+    const adjusted = await page.locator("#history-chart").evaluate(readFirstSeriesValue);
     assert.notEqual(adjusted, nominal);
     assert.match(await page.locator(".account-ledger-change").first().innerText(), language ? /inflation/i : /inflazione/i);
     await page.locator('[data-value-mode="nominal"]').click();
@@ -80,14 +81,14 @@ try {
     }
     for (const width of [820, 1280]) {
       await page.setViewportSize({ width, height: 900 });
-      assert.equal(await page.locator("[data-account-ledger]").isVisible(), false);
-      assert.ok(await page.locator("#account-sankey svg").isVisible());
-      assert.ok(await page.locator("#account-kpis").isVisible());
+      assert.ok(await page.locator("[data-account-ledger]").isVisible());
+      assert.equal(await page.locator("#account-sankey").isVisible(), false);
+      assert.equal(await page.locator("#account-kpis").isVisible(), false);
     }
     assert.deepEqual(errors, []);
     await page.close();
   }
-  console.log("Mobile accounts passed: IT/EN ledger, year, drilldown, full-flow toggle, 320/390 and unchanged 820/1280 desktop.");
+  console.log("Mobile accounts passed: IT/EN ledger, year, drilldown, full-flow toggle, 320/390 and 820/1280 desktop.");
 } finally {
   await browser.close();
 }

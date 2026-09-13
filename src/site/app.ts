@@ -472,7 +472,10 @@ export async function fetchJson<T>(path: string, guard: SnapshotGuard<T>): Promi
 async function initializeHome(context: AppContext, modules: PageModules): Promise<void> {
   const { renderAccounts, renderHomeAnomalies } = must(modules.home, "home page module");
   const { state } = context;
-  const analysesRequest = fetchJson("/data/analyses.json", isAnalysesSnapshot);
+  const analysesRequest = fetchJson("/data/analyses.json", isAnalysesSnapshot).catch((error: unknown) => {
+    console.error(error);
+    return null;
+  });
   const [accounts, inflation] = await Promise.all([
     fetchJson("/data/state-account.json", isStateAccountSnapshot),
     fetchJson("/data/inflation.json", isInflationSnapshot)
@@ -676,6 +679,10 @@ async function initialize(context: AppContext): Promise<void> {
     else await initializeHome(context, modules);
   } catch (error) {
     console.error(error);
+    if (elements.accountSankey) {
+      const answer = document.querySelector("[data-account-answer]");
+      if (answer) answer.textContent = t`Il conto dello Stato non è disponibile in questo momento. Le altre domande restano consultabili.`;
+    }
     // Sul catalogo il solo riquadro rosso in basso a destra lasciava i puntini nei
     // contatori sopra una griglia vuota: chi ha la connessione lenta non distingue "sta
     // caricando" da "è rotto", e il riquadro non dice cosa fare. Il messaggio va dentro la

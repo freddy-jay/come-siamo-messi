@@ -27,10 +27,11 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=216">
-    <link rel="stylesheet" href="/styles.css?v=216">
-    <script defer src="/vendor/echarts.min.js?v=216"></script>
-    <script type="module" src="/app.js?v=216"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=217">
+    <link rel="stylesheet" href="/styles.css?v=217">
+    <link rel="stylesheet" href="/home-layout.css?v=217">
+    <script defer src="/vendor/echarts.min.js?v=217"></script>
+    <script type="module" src="/app.js?v=217"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -71,10 +72,11 @@
 
       <section class="accounts-section" id="conti">
         <div class="sankey-shell">
+          <div class="account-overview" id="account-overview"><h2>The State account</h2><p data-account-answer>Loading the State Account…</p><p data-account-price-note></p></div>
           <div class="sankey-toolbar">
             <div><span class="live-dot"></span><strong id="account-edition">Final accounts …</strong></div>
             <div class="sankey-toolbar-actions">
-              <label class="sankey-year" for="account-year"><span>Year</span><select id="account-year"></select></label>
+              <label class="sankey-year" for="account-year" hidden><span>Year</span><select id="account-year"></select></label><div id="account-years" class="timeline-controls"></div>
               <div class="view-switch value-switch" id="value-mode-switch" role="group" aria-label="Adjust the values for inflation">
                 <button type="button" class="active" data-value-mode="nominal" aria-pressed="true">As published</button>
                 <button type="button" data-value-mode="real" aria-pressed="false">In today’s euros</button>

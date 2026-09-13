@@ -79,6 +79,7 @@
   "fonts/titillium-web-latin-ext-400italic.woff2",
   "fonts/titillium-web-latin-ext-600.woff2",
   "fonts/titillium-web-latin-ext-700.woff2",
+  "home-layout.css",
   "i18n/en.js",
   "income-model.js",
   "index.html",

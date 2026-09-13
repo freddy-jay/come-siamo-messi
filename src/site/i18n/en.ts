@@ -1478,8 +1478,6 @@ export const EN: Readonly<Record<string, string>> = {
   "resta sopra zero, ma è calato": "still above zero, but lower",
   "resta sopra zero, ed è cresciuto": "still above zero, and higher",
   "resta sopra zero, allo stesso livello": "still above zero, at the same level",
-  "Nel {0} il bilancio dello Stato autorizzava {1} di spese a fronte di {2} di entrate previste. Tocca una voce per vedere che cosa c’è dentro.":
-    "In {0} the State budget authorised {1} of spending against {2} of expected revenue. Tap an item to see what is inside it.",
   "Ogni barra è in proporzione al totale del conto, {0}: le due colonne si leggono sulla stessa scala.":
     "Every bar is in proportion to the total of the account, {0}: the two columns are read on the same scale.",
   "“Da finanziare” è la differenza tra spese autorizzate ed entrate previste: non è un’entrata e non è automaticamente nuovo debito.":
@@ -1503,7 +1501,6 @@ export const EN: Readonly<Record<string, string>> = {
     "Pick a year on the chart, or drag from one year to another to compare them.",
   "nessuna differenza": "no difference",
   "scarto di {0}, sotto la soglia di 50 milioni che usiamo noi": "a gap of {0}, below the 50 million threshold we use",
-  "rendiconto MEF · in euro {0}": "MEF final accounts · in {0} euros",
   "rendiconto MEF, competenza": "MEF final accounts, accruals",
   "{0}, previsione definitiva": "{0}, final forecast",
   "I due confronti sono calcoli del portale sulle cifre del rendiconto: differenza con l’anno prima e con la legge di bilancio.":
@@ -1729,6 +1726,14 @@ export const EN: Readonly<Record<string, string>> = {
   "Lavoro · Eurostat": "Jobs · Eurostat",
   "Le mie tasse · MEF": "My taxes · MEF",
   "Calcola le mie tasse": "Work out my taxes",
+  "Il conto dello Stato non è disponibile in questo momento. Le altre domande restano consultabili.":
+    "The state budget is not available right now. You can still browse the other questions.",
+  "Tocca una voce per vedere che cosa c’è dentro.": "Tap an item to see what it contains.",
+  "Tutte le {0} voci di spesa": "All {0} spending items",
+  "Il dettaglio delle voci non è disponibile per questo anno.": "The item breakdown is not available for this year.",
+  "di spese autorizzate nel {0}, a fronte di {1} di entrate previste.": "of spending authorised in {0}, against {1} in expected revenue.",
+  "Entrate come pubblicate: {0}.": "Revenue as published: {0}.",
+  "Basi monetarie diverse: confronto non calcolato.": "Different monetary bases: comparison not calculated.",
   "{0}%": "{0}%",
   voce: "item",
   voci: "items",

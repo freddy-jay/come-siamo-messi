@@ -471,3 +471,44 @@ Cache 216; `npm run check` verde (178 test), `npm run build` verde (106 asset),
 traduzioni mancanti {}. Restano Home, audit di navigazione/controlli periodo e valore,
 matrice finale, report HTML/PDF/manifest, verifica remota e merge dell’utente.
 Le misure di caricamento Vercel sono ancora da verificare sul deployment effettivo.
+
+## Home: registro iniziale e stato indipendente
+
+Partenza del blocco: `ae5b1f07e667303cc801698ce50522d379fc9ffc`. Carosello
+conservato. Il conto mostra prima importo, anno e natura contabile; segue un registro
+con entrate e sei voci principali di spesa, le altre in un’espansione nativa.
+Desktop a due colonne, telefono/tablet in colonna. Sankey inizialmente nascosto e
+creato soltanto alla richiesta, senza inizializzare un grafico invisibile.
+
+Anno, misura e apertura del diagramma restano nell’URL. Il test ha riprodotto una
+collisione: le anomalie riscrivevano `anno` durante il cambio lingua. Il conto usa
+ora `conto_anno`, accettando `anno` come ripiego per i vecchi link; le scene mantengono
+il proprio stato. Dettagli validati, ritorno del focus al registro e chiusura a 44 px.
+Nominale e ISTAT NIC affiancati alla rivalutazione; i confronti fra basi monetarie
+diverse non vengono calcolati. Conto o dettaglio assenti sono dichiarati.
+
+Worker gpt-5.6-luna low per HTML/CSS, traduzioni e adattamento meccanico dei driver;
+integrazione, scelte di comportamento e verifiche del coordinatore. Nessun dato o
+calcolo contabile aggiornato. Cache 217 e `home-layout.css` nella distribuzione.
+
+Verifiche: `npm run check` verde, 178 test; `npm run build` verde, 107 asset;
+traduzioni mancanti {}. Il test delle chiavi inutilizzate aveva segnalato due
+traduzioni obsolete, rimosse prima del controllo completo finale.
+`check-home-design-browser.ts`: 12 combinazioni IT/EN, chiaro/scuro, 390/820/1280;
+anno storico, importi nominali/rivalutati, dettagli, reload, lingua, target,
+focus, diagramma su richiesta e assenza di overflow. Anche conto assente,
+dettaglio assente e parametri invalidi. `check-home-mobile.ts` passa con resize
+320/390/820/1280. Il driver caricamento per pagina conferma gli import pertinenti.
+
+QA intermedia `output/design-before-after/qa-home/` nel checkout principale:
+12 combinazioni, primo schermo, pagina completa, registro, dettaglio e diagramma
+(60 PNG). Ispezionati campioni alle tre larghezze e nei due temi, non ogni PNG.
+Il diagramma approfondito conserva etichette abbreviate con tooltip: leggibilità
+dei nomi lunghi e accesso equivalente completo restano nell’audit finale.
+Queste catture non sostituiscono le 162 coppie richieste per il documento finale.
+
+Restano audit NAV_LINKS e collegamenti, controlli periodo/valore delle pagine
+economiche, verifica esaustiva e report HTML/PDF/manifest. Il preview Vercel di ae5b1f0
+reindirizza al login: non è stato possibile misurarne le prestazioni con il browser
+disponibile. CI e deployment automatico di quel commit erano verdi; nessun merge
+effettuato. PR ancora aperta prima di questo blocco.

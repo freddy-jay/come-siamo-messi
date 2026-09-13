@@ -5,6 +5,14 @@ con `5f38135` portato dentro l'11 settembre.
 
 ## Estensione autorizzata il 13 settembre 2026
 
+Home: carosello conservato, registro iniziale a tutte le larghezze; entrate e spese
+affiancate da 992 px, in colonna sotto. Risposta prima di anno e rivalutazione,
+sei voci di spesa e un’espansione nativa per le altre. Sankey creato su richiesta,
+dettaglio accessibile da ogni voce, chiusura a 44 px e ritorno del focus al registro.
+`conto_anno` rende indipendente l’anno del conto dalle scene che usano `anno`;
+i vecchi link restano accettati. Nominale, ISTAT NIC e anno base accompagnano i
+valori rivalutati; confronti su basi diverse sono esclusi. Dati mancanti dichiarati.
+
 Le mie tasse: domanda nell’h1, voce principale dello scontrino prima dei campi,
 reddito iniziale dimostrativo dichiarato (30.000 €), senza attribuirgli una mediana
 che lo snapshot per classi non identifica puntualmente. Cinque righe subito visibili,

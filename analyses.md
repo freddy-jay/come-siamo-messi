@@ -1,5 +1,14 @@
 # Registro delle analisi
 
+## Home: registro del conto, 13 settembre 2026
+
+Il carosello resta il primo invito a scegliere una domanda. Il conto mostra prima
+la risposta con anno e importi; entrate e sei voci principali di spesa formano un
+registro, con ulteriori voci e diagramma apribili. Le cifre sono autorizzazioni e
+previsioni definitive, non pagamenti/incassi effettivi. Nominale e rivalutazione
+ISTAT NIC restano distinti; dati mancanti e confronti su basi diverse sono espliciti.
+Il diagramma viene creato soltanto alla prima apertura, anche su desktop.
+
 Questo documento conserva solo le scelte editoriali di alto livello. Le domande ancora aperte restano in `questions.md`; specifiche tecniche, formule e raccordi tra dataset andranno documentati separatamente quando un’analisi entra in sviluppo.
 
 ## Regole comuni
