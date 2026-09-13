@@ -27,10 +27,10 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=206">
-    <link rel="stylesheet" href="/styles.css?v=206">
-    <script defer src="/vendor/echarts.min.js?v=206"></script>
-    <script type="module" src="/app.js?v=206"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=207">
+    <link rel="stylesheet" href="/styles.css?v=207">
+    <script defer src="/vendor/echarts.min.js?v=207"></script>
+    <script type="module" src="/app.js?v=207"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -56,17 +56,22 @@
 
     <main id="contenuto">
       <section class="analysis-section" id="pensioni">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow"><span></span> Un tema, quattro domande</p>
-            <h1>Pensioni:<br>spesa, finanziamento, persone.</h1>
-          </div>
-          <p>Nel bilancio dello Stato si vede solo una parte della spesa per le pensioni. Qui usiamo i dati Eurostat (trasmessi dall’Italia via ISTAT) per guardare il sistema intero: quanto costa, chi lo paga, chi riceve una pensione e quante persone si stanno avvicinando all’età per andarci.</p>
-        </div>
-
-
-        <div class="analysis-pair">
-          <article class="analysis-card" aria-labelledby="pension-title">
+<header class="page-question"><h1>Quanto costano le pensioni e chi le paga?</h1></header>
+ <div id="pensioni-esplora"><article class="analysis-playground" id="pensions-playground" aria-labelledby="pensions-playground-title" aria-busy="true">
+ <header class="playground-head"><div><p class="analysis-number" id="pensions-playground-number"></p><h2 id="pensions-playground-title">Spesa complessiva</h2><p id="pensions-playground-lead"></p><div class="playground-answer" data-playground-answer></div></div><div class="playground-controls" id="pensions-playground-controls"></div></header>
+ <div class="playground-stage" id="pensions-playground-stage"></div><div class="playground-readout" id="pensions-playground-readout"></div><div class="playground-euro" id="pensions-playground-euro"></div>
+ <footer class="playground-foot"><p id="pensions-playground-boundary"></p><p id="pensions-playground-source"></p></footer></article></div>
+ <nav id="pensions-deck" class="section-links" aria-label="In questa pagina">
+ <a href="#pensions-funding">Finanziamento</a><a href="#pensions-pensioners">Beneficiari</a><a href="#pension-state-detail">Dettaglio del bilancio statale</a><a href="#pension-projections">Proiezioni demografiche</a></nav>
+ <article class="analysis-playground" id="pensions-funding" aria-labelledby="pensions-funding-title" aria-busy="true">
+ <header class="playground-head"><div><p class="analysis-number" id="pensions-funding-number"></p><h2 id="pensions-funding-title">Finanziamento della protezione sociale</h2><p id="pensions-funding-lead"></p><div class="playground-answer" data-playground-answer></div></div><div class="playground-controls" id="pensions-funding-controls"></div></header>
+ <div class="playground-stage" id="pensions-funding-stage"></div><div class="playground-readout" id="pensions-funding-readout"></div><div class="playground-euro" id="pensions-funding-euro"></div>
+ <footer class="playground-foot"><p id="pensions-funding-boundary"></p><p id="pensions-funding-source"></p></footer></article>
+ <article class="analysis-playground" id="pensions-pensioners" aria-labelledby="pensions-pensioners-title" aria-busy="true">
+ <header class="playground-head"><div><p class="analysis-number" id="pensions-pensioners-number"></p><h2 id="pensions-pensioners-title">Beneficiari per prestazione</h2><p id="pensions-pensioners-lead"></p><div class="playground-answer" data-playground-answer></div></div><div class="playground-controls" id="pensions-pensioners-controls"></div></header>
+ <div class="playground-stage" id="pensions-pensioners-stage"></div><div class="playground-readout" id="pensions-pensioners-readout"></div><div class="playground-euro" id="pensions-pensioners-euro"></div>
+ <footer class="playground-foot"><p id="pensions-pensioners-boundary"></p><p id="pensions-pensioners-source"></p></footer></article>
+ <details id="pension-state-detail" class="page-detail"><summary>Nel dettaglio: pensioni nel bilancio dello Stato</summary>          <article class="analysis-card" aria-labelledby="pension-title">
             <p class="analysis-number">Politiche previdenziali</p>
             <h2 id="pension-title">Quanto costano le pensioni nel bilancio dello Stato?</h2>
             <div class="analysis-card-value" id="pension-value" aria-busy="true"><div class="value-skeleton"></div><div class="value-skeleton"></div></div>
@@ -78,31 +83,13 @@
             <div class="card-euro" id="pension-euro"></div>
             <p class="visually-hidden" id="pension-summary"></p>
             <p class="analysis-card-source" id="pension-source">Fonte: BDAP, bilancio dello Stato, missione 025 “Politiche previdenziali”.</p>
-            <p class="analysis-boundary" id="pension-story">Questo grafico misura solo la voce “Politiche previdenziali” del bilancio dello Stato, non il costo dell’intero sistema pensionistico: per quello, guarda le schede qui sotto.</p>
-          </article>
-        </div>
-
-        <div class="analysis-explorer" id="pensioni-esplora">
-          <div class="explorer-intro">
-            <div>
-              <p class="eyebrow"><span></span> Tocca a te</p>
-              <h3>Una domanda alla volta.</h3>
-            </div>
-            <p>Scegli una domanda: il grafico e i numeri qui sotto cambiano per risponderti.</p>
-          </div>
-          <div class="question-deck" id="pensions-deck" role="tablist" aria-label="Domande sulle pensioni" aria-busy="true"></div>
-          <article class="analysis-playground" id="pensions-playground" aria-live="polite" aria-busy="true">
-            <header class="playground-head">
-              <div><p class="analysis-number" id="pensions-playground-number">Analisi interattiva</p><h3 id="pensions-playground-title">Quanto spende l’Italia in pensioni?</h3><p id="pensions-playground-lead">La spesa pensionistica complessiva rilevata da Eurostat, non solo la quota che compare nel bilancio dello Stato.</p><div class="playground-answer" data-playground-answer></div></div>
-              <div class="playground-controls" id="pensions-playground-controls"></div>
-            </header>
-            <div class="playground-stage" id="pensions-playground-stage"></div>
-            <div class="playground-readout" id="pensions-playground-readout"></div>
-            <div class="playground-euro" id="pensions-playground-euro"></div>
-            <footer class="playground-foot"><p id="pensions-playground-boundary"></p><p id="pensions-playground-source"></p></footer>
-          </article>
-        </div>
-        <p class="next-chapter"><a href="/debito-pubblico">Continua: quanto debito abbiamo, chi lo possiede e quanto ci costa ogni anno →</a></p>
+            <p class="analysis-boundary" id="pension-story">Questo grafico misura solo la voce “Politiche previdenziali” del bilancio dello Stato, non il costo dell’intero sistema pensionistico: il totale ESSPROS è nella sezione iniziale.</p>
+          </article></details>
+ <details id="pension-projections" class="page-detail"><summary>Proiezioni demografiche: chi si avvicina alla pensione</summary><article class="analysis-playground" id="pensions-retirement" aria-labelledby="pensions-retirement-title" aria-busy="true">
+ <header class="playground-head"><div><p class="analysis-number" id="pensions-retirement-number"></p><h2 id="pensions-retirement-title">Chi si avvicina alla pensione</h2><p id="pensions-retirement-lead"></p><div class="playground-answer" data-playground-answer></div></div><div class="playground-controls" id="pensions-retirement-controls"></div></header>
+ <div class="playground-stage" id="pensions-retirement-stage"></div><div class="playground-readout" id="pensions-retirement-readout"></div><div class="playground-euro" id="pensions-retirement-euro"></div>
+ <footer class="playground-foot"><p id="pensions-retirement-boundary"></p><p id="pensions-retirement-source"></p></footer></article></details>
+         <p class="next-chapter"><a href="/debito-pubblico">Continua: quanto debito abbiamo, chi lo possiede e quanto ci costa ogni anno →</a></p>
       </section>
     </main>
 

@@ -10,6 +10,15 @@ di /analisi solo italiana. Le esclusioni storiche più sotto descrivono la prima
 non limitano il nuovo incarico. Piano: ../plans/2026-09-13-riordino-design-pr24.md.
 
 - Una domanda e risposta principale per pagina; schede secondarie con titolo breve.
+- Priorità confermata dall'utente: facilità d'uso, curiosità e piacere di interrogare
+  i dati. Poche azioni comprensibili e risposta veloce hanno precedenza sulla perfezione
+  formale. Il selettore anni viene alleggerito dopo il feedback del 13 settembre:
+  anni recenti sottolineati, accesso completo e confronto progressivo dopo il grafico.
+  La tela si legge prima dei comandi; il valore selezionato rimane sopra la tela.
+- Pensioni: ESSPROS in apertura, poi finanziamento e beneficiari; missione 025 e
+  proiezioni in dettagli espandibili. Le scene precedenti hanno sezioni equivalenti,
+  i link le aprono e i confronti conservano le chiavi originarie. Un cambio anno
+  aggiorna soltanto la sua scheda; le sezioni chiuse non inizializzano grafici invisibili.
 - Ordine DOM mobile leggibile e coerente con il focus; tab sotto la tela quando
   cambiano lettura, sopra quando scelgono serie. Desktop: controlli della lettura a sinistra.
 - Se cambia lo stesso grafico, usare role="group" e aria-pressed; conservare anche

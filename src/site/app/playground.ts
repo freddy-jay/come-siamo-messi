@@ -75,6 +75,9 @@ export interface PlaygroundDeck<SceneId extends string> {
 }
 
 export interface PlaygroundOptions<SceneId extends string> {
+  // A persistent page section renders one scene while retaining legacy scene URLs.
+  readonly fixedScene?: SceneId;
+  readonly chartStateKey?: string;
   readonly deck?: PlaygroundDeck<SceneId>;
   readonly deckScenes: readonly PlaygroundScene<SceneId>[];
   readonly deepScenes?: readonly PlaygroundScene<SceneId>[];
@@ -125,7 +128,19 @@ function cssEscape(value: string): string {
 // questa chiamata avviene quando il modulo della pagina viene valutato, cioè prima.
 // Cercarli qui darebbe undefined su ogni scena.
 export function mountPlayground<SceneId extends string>(ctx: AppContext, options: PlaygroundOptions<SceneId>): PlaygroundController {
-  const { deck, deckScenes, deepScenes = [], renderers, readSelections, elementsFor, guard, onControlChange, sceneUrlKeys } = options;
+  const {
+    deck,
+    deckScenes,
+    deepScenes = [],
+    renderers,
+    readSelections,
+    elementsFor,
+    guard,
+    onControlChange,
+    sceneUrlKeys,
+    fixedScene,
+    chartStateKey
+  } = options;
   const allScenes: readonly PlaygroundScene<SceneId>[] = [...deckScenes, ...deepScenes];
   const ownedParameters = [...new Set([...Object.values(URL_KEYS), ...allScenes.flatMap(scene => Object.values(sceneUrlKeys?.[scene.id] ?? {}))])];
   // Il markup già disegnato sul palco, tenuto per nodo: era una proprietà appesa al nodo
@@ -143,6 +158,7 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
   }
 
   function activeSceneId(): SceneId {
+    if (fixedScene !== undefined) return fixedScene;
     if (!deck) return firstSceneId();
     const current = deck.readSceneId(ctx.state);
     return allScenes.some(item => item.id === current) ? current : firstSceneId();
@@ -152,12 +168,21 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
   // stessa lettura. Si scrive a ogni scelta deliberata (mazzo, menu, tocco sul palco) e quando
   // si condivide, non a ogni passaggio del puntatore: replaceState a ogni movimento del mouse è
   // rumore, e Safari lo limita.
-  function syncUrl(): void {
+  function syncUrl(force = false): void {
+    if (fixedScene !== undefined && deck) {
+      if (force) deck.writeSceneId(ctx.state, fixedScene);
+      else if (deck.readSceneId(ctx.state) !== fixedScene) return;
+    }
     const url = new URL(window.location.href);
     const sceneId = activeSceneId();
     if (deck) url.searchParams.set(deck.urlParam, sceneId);
     const selection = readSelections(ctx.state)[sceneId] ?? {};
     writeSceneUrl(url.searchParams, selection, sceneUrlKeys?.[sceneId] ?? URL_KEYS, ownedParameters);
+    if (fixedScene !== undefined) {
+      const anchor = document.getElementById(url.hash.slice(1));
+      const card = elementsFor().playground;
+      if (card && (force || anchor?.closest(".analysis-playground") || anchor?.querySelector(".analysis-playground"))) url.hash = card.id;
+    }
     window.history.replaceState(null, "", url);
   }
 
@@ -171,6 +196,7 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
     // ancora scritto ?scene= nello stato (lo fa app.ts dopo aver caricato i dati), e le scelte
     // finirebbero nella scena di partenza invece che in quella del link.
     const requested = deck ? params.get(deck.urlParam) : null;
+    if (fixedScene !== undefined && fixedScene !== (allScenes.find(item => item.id === requested)?.id ?? firstSceneId())) return;
     const sceneId = allScenes.find(item => item.id === requested)?.id ?? activeSceneId();
     const restored = readSceneUrl(params, sceneUrlKeys?.[sceneId] ?? URL_KEYS);
     if (Object.keys(restored).length) selections[sceneId] = { ...selections[sceneId], ...restored };
@@ -179,6 +205,7 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
 
   function updateControl(name: string, value: string): void {
     const sceneId = activeSceneId();
+    if (fixedScene !== undefined) deck?.writeSceneId(ctx.state, sceneId);
     const selections = readSelections(ctx.state);
     const selection = selections[sceneId] ?? {};
     selection[name] = value;
@@ -195,6 +222,7 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
     const sceneId = activeSceneId();
     const scene = allScenes.find(item => item.id === sceneId) ?? must(allScenes[0], "prima scena del pannello");
     stage.dataset["scene"] = sceneId;
+    if (chartStateKey) stage.dataset["chartStateKey"] = chartStateKey;
     const deckNode = els.deck;
     if (deckNode) {
       const attr = must(deck, "opzioni del mazzo di schede").attr;
@@ -238,7 +266,7 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
       stageMarkup.set(stage, view.stage);
       scrollChartToLatest(stage);
     }
-    view.mount?.(stage);
+    if (!stage.closest("details:not([open])")) view.mount?.(stage);
     let yearHost = stage.parentElement?.querySelector(".playground-years");
     if (!yearHost && view.year) {
       yearHost = createYearControls(stage);
@@ -321,13 +349,23 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
       details.append(boundary);
     }
     must(els.source, "fonte del pannello").innerHTML = view.source;
+    els.playground?.removeAttribute("aria-busy");
   }
 
   function bind(): void {
     const els = elementsFor();
     const stage = els.stage;
     if (!stage) return;
-    document.addEventListener("capturepagestate", syncUrl);
+    document.addEventListener("capturepagestate", () => {
+      syncUrl();
+    });
+    if (fixedScene !== undefined && els.playground && deck) {
+      const activate = (): void => {
+        deck.writeSceneId(ctx.state, fixedScene);
+      };
+      els.playground.addEventListener("pointerover", activate);
+      els.playground.addEventListener("focusin", activate);
+    }
     const deckNode = els.deck;
     if (deckNode) {
       const deckOptions = must(deck, "opzioni del mazzo di schede");
@@ -384,7 +422,7 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
       button.className = "playground-share";
       button.textContent = t`Condividi`;
       button.addEventListener("click", () => {
-        syncUrl();
+        syncUrl(true);
         sharePage(window.location.href, button);
       });
       foot.append(button);

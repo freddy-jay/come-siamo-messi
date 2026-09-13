@@ -291,7 +291,7 @@ export function renderEchartsTimeLine(
   const existing = ctx.chartTimeLines.get(container);
   const rootKey = container.id.length ? container.id : (container.parentElement?.id ?? "");
   const sceneKey = container.parentElement?.dataset["scene"];
-  const key = rootKey + (sceneKey ? `.${sceneKey}` : "");
+  const key = container.parentElement?.dataset["chartStateKey"] ?? rootKey + (sceneKey ? `.${sceneKey}` : "");
   const chartState: TimeLineState = existing ?? {
     binding,
     key,
@@ -412,7 +412,7 @@ export function renderEchartsTimeLine(
   const sibling = container.nextElementSibling;
   const panel = sibling?.classList.contains("timeline-compare") ? mustBe(sibling, HTMLElement, "pannello di confronto") : createComparePanel(ctx, container);
   if (dark) panel.classList.add("dark");
-  chartState.renderCompare = () => {
+  const renderCompare = (updateChart: boolean): void => {
     const meta = chartState.binding;
     const compare = ctx.chartCompare.get(container);
     const summary = compare ? compareSummary(ctx, meta.points, compare.from, compare.to, meta) : null;
@@ -434,9 +434,14 @@ export function renderEchartsTimeLine(
       writeChartCompare(url.searchParams, chartState.key, meta.years, compare ?? null);
       if (url.href !== location.href) history.replaceState(null, "", url);
     }
-    chart.setOption({ series: [{ markArea: markAreas() }] });
+    if (updateChart) chart.setOption({ series: [{ markArea: markAreas() }] });
   };
-  chartState.renderCompare();
+  chartState.renderCompare = () => {
+    renderCompare(true);
+  };
+  // The full option above already includes the comparison band. Drawing it twice
+  // on every selected year needlessly repeats ECharts layout and SVG updates.
+  renderCompare(false);
   if (!chartState.bound) {
     chartState.bound = true;
     // Trascinando da un punto all'altro si confrontano due anni; mentre il dito o il mouse
@@ -712,7 +717,7 @@ export function renderEchartsSparkline(container: HTMLElement | null, bars: read
 // Stage dei playground basato su ECharts: il markup resta stabile tra i render della stessa
 // scena, così il factory riusa il contenitore e l'istanza si aggiorna con setOption.
 export function echartsStage(ariaLabel: string): string {
-  return `<p class="analysis-play-hint"><span aria-hidden="true">↔</span> ${t`Tocca un anno per sceglierlo · trascina da un anno all’altro per confrontarli`}</p><div class="stage-echart analysis-echart" role="img" aria-label="${escapeHtml(ariaLabel)}"></div>`;
+  return `<div class="stage-echart analysis-echart" role="img" aria-label="${escapeHtml(ariaLabel)}"></div><p class="analysis-play-hint"><span aria-hidden="true">↔</span> ${t`Tocca un anno per sceglierlo · trascina da un anno all’altro per confrontarli`}</p>`;
 }
 
 export function mountStageTimeLine(

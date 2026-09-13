@@ -20,6 +20,9 @@ try {
     const stage = page.locator(`#${config.prefix}-playground-stage`);
     const all = stage.locator("[data-all-years]");
     assert.equal(await all.count(), 1, "All years must be reachable without precise chart gestures");
+    const plotBox = await stage.locator('[role="slider"]').boundingBox();
+    const yearsBox = await all.boundingBox();
+    assert.ok(plotBox && yearsBox && yearsBox.y >= plotBox.y + plotBox.height, "Read the chart before choosing another year");
     if (width < 768) await all.tap();
     else await all.click();
     const dialog = stage.locator(width < 768 ? "dialog" : "[popover]");
@@ -37,6 +40,13 @@ try {
     await stage.locator("[data-compare-from]").selectOption("2010");
     await stage.locator("[data-compare-to]").selectOption("2020");
     assert.match(await stage.locator(".timeline-compare").innerText(), /2010.*2020/);
+    for (const target of await stage.locator(".timeline-controls button:visible, .timeline-controls select:visible, [data-compare-clear]").all()) {
+      const rect = await target.boundingBox();
+      assert.ok(
+        rect && rect.width >= 44 && rect.height >= 44,
+        `Comparison controls have full touch targets: ${await target.evaluate(node => node.outerHTML)} ${JSON.stringify(rect)}`
+      );
+    }
     const key = `${config.prefix}-playground-stage.${config.scene}`;
     assert.equal(new URL(page.url()).searchParams.get(`da.${key}`), "2010");
     assert.equal(new URL(page.url()).searchParams.get(`a.${key}`), "2020");
@@ -70,7 +80,7 @@ try {
   ]) {
     const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme });
     await page.goto(`${origin}/${config.path}?scene=${config.scene}`, { waitUntil: "networkidle" });
-    const card = page.locator(`#${config.prefix}-playground`);
+    const card = page.locator(config.prefix === "pensions" ? "#pensions-funding" : `#${config.prefix}-playground`);
     const all = card.locator(".playground-years [data-all-years]");
     await all.click();
     await card.locator('[data-year-picker]:visible [data-year="2020"]').click();

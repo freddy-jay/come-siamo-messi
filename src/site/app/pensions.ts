@@ -1,6 +1,5 @@
-// Pagina delle pensioni: quanto spende lo Stato, chi la paga, quante persone la ricevono e
-// l'onda dei pensionamenti. La scheda in cima usa il rendiconto (BDAP), le scene usano
-// Eurostat (ESSPROS): la fonte è scritta sotto ogni grafico, mai mescolata.
+// Pension page: ESSPROS spending first, then funding and beneficiaries in persistent
+// sections. State-budget appropriations and population projections remain in details.
 
 import { missionSeriesPoints, missionValue } from "./budget.ts";
 import type { AppContext } from "../context.ts";
@@ -121,18 +120,19 @@ function renderPensionAnalysis(ctx: AppContext, row: StateAccountRow): void {
     const amount = missionValue(item, "025");
     return amount ? view.value(amount, item) : null;
   });
-  renderEchartsTimeLine(ctx, ctx.elements.pensionChart, points, row.year, {
-    formatValue: view.formatValue,
-    shortFormat: view.shortFormat,
-    zeroBased: view.zeroBased,
-    money: view.money,
-    share: view.share,
-    ariaTitle: view.isShare ? t`Quota delle politiche previdenziali sulle spese finali dello Stato` : t`Politiche previdenziali nel bilancio dello Stato`,
-    onSelectYear: year => {
-      ctx.state.pensionCardYear = year;
-      renderPensionMissionCard(ctx);
-    }
-  });
+  if (!ctx.elements.pensionChart?.closest("details:not([open])"))
+    renderEchartsTimeLine(ctx, ctx.elements.pensionChart, points, row.year, {
+      formatValue: view.formatValue,
+      shortFormat: view.shortFormat,
+      zeroBased: view.zeroBased,
+      money: view.money,
+      share: view.share,
+      ariaTitle: view.isShare ? t`Quota delle politiche previdenziali sulle spese finali dello Stato` : t`Politiche previdenziali nel bilancio dello Stato`,
+      onSelectYear: year => {
+        ctx.state.pensionCardYear = year;
+        renderPensionMissionCard(ctx);
+      }
+    });
   // Il riassunto per chi usa uno screen reader: senza la quota la frase non la inventa, dice
   // che manca e tiene lo stanziamento, che invece è pubblicato.
   must(ctx.elements.pensionSummary, "#pension-summary").textContent =
@@ -155,9 +155,9 @@ function renderPensionAnalysis(ctx: AppContext, row: StateAccountRow): void {
     // non si scrive, invece di confrontare un numero con un buco.
     const bothViews =
       baseline !== null && baselineShare !== null && share !== null && baseline.row.year !== row.year
-        ? ` ${t`In euro la voce sale; in quota sulle spese finali è passata dal ${decimalFormatter.format(baselineShare)}% del ${baseline.row.year} al ${decimalFormatter.format(share)}% del ${row.year}: le due letture si scelgono qui sotto.`}`
+        ? ` ${t`In euro la voce sale; in quota sulle spese finali è passata dal ${decimalFormatter.format(baselineShare)}% del ${baseline.row.year} al ${decimalFormatter.format(share)}% del ${row.year}: le due letture si scelgono nei comandi della scheda.`}`
         : "";
-    ctx.elements.pensionStory.textContent = `${opening}${bothViews} ${t`Questo grafico misura solo la voce “Politiche previdenziali” del bilancio dello Stato, non il costo dell’intero sistema pensionistico: per quello, guarda le schede qui sotto.`}`;
+    ctx.elements.pensionStory.textContent = `${opening}${bothViews} ${t`Questo grafico misura solo la voce “Politiche previdenziali” del bilancio dello Stato, non il costo dell’intero sistema pensionistico: il totale ESSPROS è nella sezione iniziale.`}`;
   }
   // È l'unico grafico della pagina senza fonte accanto: sul telefono il piè di pagina è a
   // diverse schermate di distanza, quindi lì la fonte in pratica non è raggiungibile.
@@ -320,7 +320,7 @@ function renderPensionSpendScene(ctx: AppContext): SceneView {
         ariaTitle: t`Spesa pensionistica dal ${points[0]?.year ?? first.year} al ${latest.year}`,
         onSelectYear: year => {
           selection["focus"] = String(year);
-          renderPensionsExplorer(ctx);
+          renderPensionsExplorer(ctx, "spend");
         }
       });
     },
@@ -440,7 +440,7 @@ function renderPensionFundingScene(ctx: AppContext): SceneView {
         selected.key,
         key => {
           selection["slice"] = key;
-          renderPensionsExplorer(ctx);
+          renderPensionsExplorer(ctx, "funding");
         },
         ctx.state.valueMode === "real" && realFactor(ctx, row.year) === null
       );
@@ -515,7 +515,7 @@ function renderPensionersScene(ctx: AppContext): SceneView {
         ariaTitle: t`Beneficiari di pensione dal ${first.year} al ${latest.year}`,
         onSelectYear: year => {
           selection["focus"] = String(year);
-          renderPensionsExplorer(ctx);
+          renderPensionsExplorer(ctx, "pensioners");
         }
       });
     },
@@ -640,7 +640,7 @@ function renderRetirementWaveScene(ctx: AppContext): SceneView {
         ariaTitle: t`Persone che compiono ${age} anni dal ${first.year} al ${latest.year}`,
         onSelectYear: year => {
           selection["focus"] = String(year);
-          renderPensionsExplorer(ctx);
+          renderPensionsExplorer(ctx, "retirement");
         }
       });
     },
@@ -670,52 +670,97 @@ function renderRetirementWaveScene(ctx: AppContext): SceneView {
 // Come per il debito: il pannello nasce da una funzione che riceve il contesto, non da
 // un oggetto costruito al momento dell'import.
 export function createPensionsPlayground(ctx: AppContext): PlaygroundController {
-  return mountPlayground<PensionSceneId>(ctx, {
-    deck: {
-      attr: "pension-scene-id",
-      urlParam: "scene",
-      readSceneId: state => state.pensionSceneId,
-      writeSceneId: (state, sceneId) => {
-        state.pensionSceneId = sceneId;
+  const cards = pensionScenes.map(scene =>
+    mountPlayground<PensionSceneId>(ctx, {
+      fixedScene: scene.id,
+      chartStateKey: `pensions-playground-stage.${scene.id}`,
+      deck: {
+        attr: "pension-scene-id",
+        urlParam: "scene",
+        readSceneId: state => state.pensionSceneId,
+        writeSceneId: (state, sceneId) => {
+          state.pensionSceneId = sceneId;
+        }
+      },
+      deckScenes: pensionScenes,
+      sceneUrlKeys: {
+        spend: { focus: "anno" },
+        funding: { year: "anno", slice: "voce" },
+        pensioners: { focus: "anno" },
+        retirement: { focus: "anno", age: "eta" }
+      },
+      readSelections: state => state.pensionSelections,
+      renderers: {
+        spend: () => ({ ...renderPensionSpendScene(ctx), title: t`Spesa complessiva` }),
+        funding: () => ({ ...renderPensionFundingScene(ctx), title: t`Finanziamento della protezione sociale` }),
+        pensioners: () => ({ ...renderPensionersScene(ctx), title: t`Beneficiari per prestazione` }),
+        retirement: () => renderRetirementWaveScene(ctx)
+      },
+      elementsFor: () => {
+        const prefix = pensionSectionId(scene.id);
+        return {
+          deck: null,
+          number: document.getElementById(`${prefix}-number`),
+          title: document.getElementById(`${prefix}-title`),
+          lead: document.getElementById(`${prefix}-lead`),
+          controls: document.getElementById(`${prefix}-controls`),
+          stage: document.getElementById(`${prefix}-stage`),
+          readout: document.getElementById(`${prefix}-readout`),
+          boundary: document.getElementById(`${prefix}-boundary`),
+          source: document.getElementById(`${prefix}-source`),
+          playground: document.getElementById(prefix),
+          euro: document.getElementById(`${prefix}-euro`)
+        };
+      },
+      guard: () => ctx.state.pensions !== null,
+      onControlChange: (sceneId, key, selection) => {
+        if (sceneId === "funding" && key === "year") delete selection["slice"];
+        if (sceneId === "retirement" && key === "age") delete selection["focus"];
       }
+    })
+  );
+  return {
+    render: sceneId => {
+      cards.forEach((card, index) => {
+        if (sceneId === undefined || pensionScenes[index]?.id === sceneId) card.render();
+      });
     },
-    deckScenes: pensionScenes,
-    sceneUrlKeys: {
-      spend: { focus: "anno" },
-      funding: { year: "anno", slice: "voce" },
-      pensioners: { focus: "anno" },
-      retirement: { focus: "anno", age: "eta" }
-    },
-    readSelections: state => state.pensionSelections,
-    renderers: {
-      spend: () => renderPensionSpendScene(ctx),
-      funding: () => renderPensionFundingScene(ctx),
-      pensioners: () => renderPensionersScene(ctx),
-      retirement: () => renderRetirementWaveScene(ctx)
-    },
-    elementsFor: () => ({
-      deck: ctx.elements.pensionsDeck,
-      number: ctx.elements.pensionsPlaygroundNumber,
-      title: ctx.elements.pensionsPlaygroundTitle,
-      lead: ctx.elements.pensionsPlaygroundLead,
-      controls: ctx.elements.pensionsPlaygroundControls,
-      stage: ctx.elements.pensionsPlaygroundStage,
-      readout: ctx.elements.pensionsPlaygroundReadout,
-      boundary: ctx.elements.pensionsPlaygroundBoundary,
-      source: ctx.elements.pensionsPlaygroundSource,
-      playground: ctx.elements.pensionsPlayground,
-      euro: ctx.elements.pensionsPlaygroundEuro
-    }),
-    guard: () => ctx.state.pensions !== null,
-    onControlChange: (sceneId, key, selection) => {
-      if (sceneId === "funding" && key === "year") delete selection["slice"];
-      if (sceneId === "retirement" && key === "age") delete selection["focus"];
+    bind: () => {
+      cards.forEach(card => {
+        card.bind();
+      });
+      document.querySelectorAll("#pensioni > details").forEach(details => {
+        details.addEventListener("toggle", () => {
+          cards.forEach(card => {
+            card.render();
+          });
+          renderPensionMissionCard(ctx);
+        });
+      });
+      if (ctx.elements.pensionsPlayground) window.addEventListener("hashchange", restorePensionLocation);
     }
+  };
+}
+
+function pensionSectionId(scene: PensionSceneId): string {
+  return scene === "spend" ? "pensions-playground" : `pensions-${scene}`;
+}
+
+export function restorePensionLocation(): void {
+  const requested = new URLSearchParams(location.search).get("scene");
+  const scene = pensionScenes.find(item => item.id === requested);
+  const id = location.hash.slice(1) || (scene ? pensionSectionId(scene.id) : "");
+  const target = id ? document.getElementById(id) : null;
+  if (!target) return;
+  const details = target.closest("details");
+  if (details instanceof HTMLDetailsElement) details.open = true;
+  requestAnimationFrame(() => {
+    target.scrollIntoView({ block: "start" });
   });
 }
 
-export function renderPensionsExplorer(ctx: AppContext): void {
-  playground(ctx, "pensions").render();
+export function renderPensionsExplorer(ctx: AppContext, sceneId?: PensionSceneId): void {
+  playground(ctx, "pensions").render(sceneId);
   // L'HTML spedisce mazzo e pannello con le sagome di attesa e aria-busy: su rete lenta la
   // pagina dice che sta caricando invece di restare vuota sotto la domanda.
   ctx.elements.pensionsDeck?.removeAttribute("aria-busy");

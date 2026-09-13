@@ -1,6 +1,9 @@
 // English translations of Italian app and catalogue strings.
 // Tabella di sola lettura testo italiano → testo inglese: le chiavi sono i testi t`…`.
 export const EN: Readonly<Record<string, string>> = {
+  "Spesa complessiva": "Total spending",
+  "Finanziamento della protezione sociale": "Social protection funding",
+  "Beneficiari per prestazione": "Beneficiaries by benefit type",
   "Tutti gli anni": "All years",
   Confronta: "Compare",
   Da: "From",
@@ -1392,10 +1395,10 @@ export const EN: Readonly<Record<string, string>> = {
     "In {0} the “Politiche previdenziali” mission had {1} appropriated, {2}% of authorised final spending: it is spending the budget authorises, not spending already made.",
   "Nel {0} per la missione “Politiche previdenziali” erano stanziati {1}: è spesa che il bilancio autorizza, non spesa già sostenuta. La quota sulle spese finali non è disponibile per quell’anno.":
     "In {0} the “Politiche previdenziali” mission had {1} appropriated: it is spending the budget authorises, not spending already made. The share of final spending is not available for that year.",
-  "In euro la voce sale; in quota sulle spese finali è passata dal {0}% del {1} al {2}% del {3}: le due letture si scelgono qui sotto.":
-    "In euros the item keeps rising; as a share of final spending it went from {0}% in {1} to {2}% in {3}: you can pick either reading below.",
-  "Questo grafico misura solo la voce “Politiche previdenziali” del bilancio dello Stato, non il costo dell’intero sistema pensionistico: per quello, guarda le schede qui sotto.":
-    "This chart measures only the “Pension policy” line item in the State budget, not the cost of the whole pension system: for that, see the cards below.",
+  "In euro la voce sale; in quota sulle spese finali è passata dal {0}% del {1} al {2}% del {3}: le due letture si scelgono nei comandi della scheda.":
+    "In euros the item keeps rising; as a share of final spending it went from {0}% in {1} to {2}% in {3}: you can choose either reading in this card’s controls.",
+  "Questo grafico misura solo la voce “Politiche previdenziali” del bilancio dello Stato, non il costo dell’intero sistema pensionistico: il totale ESSPROS è nella sezione iniziale.":
+    "This chart measures only the “Pension policy” line item in the State budget, not the cost of the whole pension system: the ESSPROS total is in the opening section.",
   'Fonte: BDAP, bilancio dello Stato, missione 025 “Politiche previdenziali” · <a href="{0}" target="_blank" rel="noreferrer">apri il dataset ↗</a>':
     'Source: BDAP, State budget, mission 025 “Politiche previdenziali” · <a href="{0}" target="_blank" rel="noreferrer">open the dataset ↗</a>',
   "Fonte: BDAP, bilancio dello Stato, missione 025 “Politiche previdenziali”.": "Source: BDAP, State budget, mission 025 “Politiche previdenziali”.",

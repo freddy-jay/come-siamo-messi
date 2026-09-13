@@ -172,12 +172,16 @@ void test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP
   );
 });
 
-void test("la pagina delle pensioni espone il mazzo di domande e il pannello interattivo", async () => {
+void test("la pagina delle pensioni apre con il costo complessivo e conserva sezioni e dettagli", async () => {
   const html = await readFile(new URL("../public/pensioni.html", import.meta.url), "utf8");
   assert.match(html, /id="pensioni"/);
   assert.doesNotMatch(html, /id="value-mode-switch"/, "il comando in cima alla pagina è sostituito dall’interruttore dentro la scheda");
   assert.match(html, /id="pensions-playground-euro"/, "il posto dell’interruttore «In euro di oggi» sotto la riga di lettura");
   assert.match(html, /id="pensions-deck"/);
+  assert.doesNotMatch(html, /role="tablist"/);
+  assert.match(html, /id="pensions-funding"/);
+  assert.match(html, /id="pensions-pensioners"/);
+  assert.ok(html.indexOf('id="pensions-playground"') < html.indexOf('id="pension-chart"'));
   assert.match(html, /id="pensions-playground"/);
   assert.match(html, /id="pensions-playground-stage"/);
   assert.match(html, /id="pensions-playground-readout"/);

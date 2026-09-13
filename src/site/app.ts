@@ -48,7 +48,7 @@ import { LANG, LOCALE_TAG, t } from "./app/i18n.ts";
 import { rebuildDisplaySeries } from "./app/inflation.ts";
 import { renderHomeQuestions, renderRelatedQuestions, renderSiteFooter, renderSiteHeader, setNavGroup } from "./app/nav.ts";
 import { renderHomeCarousel } from "./app/questions.ts";
-import { createPensionsPlayground, pensionScenes, renderPensionMissionCard, renderPensionsExplorer } from "./app/pensions.ts";
+import { createPensionsPlayground, pensionScenes, renderPensionMissionCard, renderPensionsExplorer, restorePensionLocation } from "./app/pensions.ts";
 import { pageSize } from "./app/state.ts";
 import { applyStoredTheme, bindThemeSwitch, onThemeChange } from "./app/theme-switch.ts";
 import { renderTaxReceipt } from "./app/tax-receipt.ts";
@@ -551,7 +551,7 @@ async function initializeAnalysis(context: AppContext): Promise<void> {
 }
 
 async function initializePensions(context: AppContext): Promise<void> {
-  const { elements, state } = context;
+  const { state } = context;
   const [accounts, inflation, pensions] = await Promise.all([
     fetchJson("/data/state-account.json", isStateAccountSnapshot),
     fetchJson("/data/inflation.json", isInflationSnapshot),
@@ -570,10 +570,7 @@ async function initializePensions(context: AppContext): Promise<void> {
   bindEvents(context);
   renderPensionMissionCard(context);
   renderPensionsExplorer(context);
-  if (requestedScene)
-    requestAnimationFrame(() => {
-      must(elements.pensionsPlayground, "#pensions-playground").scrollIntoView({ block: "center" });
-    });
+  restorePensionLocation();
 }
 
 async function initializeDebt(context: AppContext): Promise<void> {

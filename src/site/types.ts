@@ -97,7 +97,8 @@ export interface SceneView {
 }
 
 export interface PlaygroundController {
-  render(): void;
+  // Multi-card pages can refresh one scene; omitted means shared state changed.
+  render(sceneId?: string): void;
   bind(): void;
 }
 

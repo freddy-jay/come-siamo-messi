@@ -31,6 +31,15 @@ le composizioni delle tre pagine usano lo stesso pannello anni. I confronti dei 
 conservano gli anni effettivi anche al cambio lingua. Verifica browser facoltativa:
 `node scripts/check-year-controls-browser.ts` con DESIGN_ORIGIN, DESIGN_WIDTH e DESIGN_THEME.
 
+Pensioni apre con la spesa complessiva ESSPROS e l'andamento, seguiti dalle schede
+di finanziamento della protezione sociale e beneficiari per prestazione. Missione
+statale 025 e proiezioni demografiche sono dettagli espandibili. I vecchi link alle
+scene e agli anchor aprono la sezione equivalente; il confronto mantiene la chiave URL
+precedente anche se cambia il contenitore. `node scripts/check-pensions-order-browser.ts`
+verifica ordine, indipendenza delle schede, cambio lingua e destinazioni precedenti.
+Il cambio anno aggiorna solo la scheda interessata; tema e inflazione restano condivisi.
+I comandi degli anni seguono il grafico, con l'anno recente selezionato sottolineato.
+
 Serve Node.js 24 (`engines.node` in `package.json` dice `24.x`, la stessa versione usata dalla CI in `.github/workflows/check.yml`). Le dipendenze vanno installate una volta: sono strumenti di sviluppo (TypeScript, ESLint, Prettier, Playwright per i due controlli col browser facoltativi), il sito non ne carica nessuna nel browser.
 
 ```sh

@@ -3,6 +3,21 @@
 Il goal completo resta il piano `2026-09-13-riordino-design-pr24.md`.
 Questo registro distingue implementazione verificata e lavoro residuo; non è il report finale.
 
+## Priorità di prodotto confermata dall'utente
+
+Il sito deve essere prima di tutto facile da usare, piacevole e capace di suscitare
+curiosità su come siamo messi. UI e UX si valutano su questo risultato, non sulla
+perfezione formale o sul numero di controlli esposti. Risposta immediata, poche azioni
+chiare, cambiamenti comprensibili e dettagli accessibili quando servono. Invitare a
+provare anni, misure e confronti con interazioni semplici e reversibili; evitare
+decorazioni o animazioni che rallentano la lettura e la risposta dei grafici.
+
+L'utente segnala lentezza percepita sul deployment Vercel e insoddisfazione per il
+selettore anni: sono osservazioni da verificare, non miglioramenti già acquisiti.
+Misurare caricamento e interazioni prima/dopo in condizioni confrontabili; rivedere
+la gerarchia del selettore per ridurre ingombro e complessità mantenendo accessibilità
+e accesso allo storico. La correttezza dei dati resta un requisito.
+
 ## Stato e ripresa
 
 - Branch unico: `claude/anatomia-condivisa-redesign-03a922`; PR #24 ancora aperta.
@@ -109,7 +124,47 @@ Verifica browser riuscita nelle sei combinazioni larghezza/tema; prova touch agg
 a 390 px in tema scuro. Anche le regressioni precedenti di misura, resize e inflazione
 continuano a passare. Le verifiche complete delle altre pagine restano nel perimetro finale.
 
-### Attività ancora aperte
+### Pensioni e revisione UX dei controlli
+
+Pensioni apre con costo ESSPROS e andamento. Finanziamento della protezione sociale
+e beneficiari per prestazione sono sezioni persistenti; missione statale 025 e
+proiezioni sono dettagli espandibili. Link scene, anchor e confronto delle proiezioni
+aprono le destinazioni equivalenti. Ogni sezione conserva anno e selezione propri;
+il cambio lingua cattura la scheda interessata, senza sostituire la risposta iniziale.
+Le note distinguono protezione sociale/pensioni e prestazioni/persone uniche.
+
+`mountPlayground` supporta scene fisse e chiavi URL dei grafici indipendenti dai nuovi
+id DOM. Le sezioni chiuse non inizializzano tele a dimensione zero. Le interazioni di
+una scheda aggiornano quella sola; tema e inflazione aggiornano lo stato condiviso.
+Tolto anche il secondo setOption identico che ridisegnava la banda di confronto a ogni
+render completo di una serie. Il confronto autonomo continua ad aggiornare la banda.
+
+Dopo il feedback dell'utente, anni recenti e Tutti gli anni seguono il grafico;
+la selezione recente è sottolineata, Confronta è un'azione secondaria e apre Da/A.
+Anche la chiusura della sintesi del confronto ha un bersaglio di 44×44 px.
+I pannelli completi mantengono dialog/popover e ritorno del focus.
+
+Profilo locale prima/dopo delle ottimizzazioni, sugli stessi dati a 390 px: 20 cambi
+d'anno da tastiera passano da 100 setOption su tre grafici a 20 sul solo grafico
+interessato. Mediana del gestore sincrono 7,8 → 2,1 ms; massimo 13,5 → 4,5 ms.
+È una singola prova locale, non una misura INP sul campo o un confronto di caricamento.
+Evidenze e driver in `output/design-before-after/performance-before.json`,
+`performance-after.json`, `profile-interactions.mjs` nel checkout principale.
+La preview Vercel di 890ed24 reindirizza al login: la lentezza percepita dall'utente
+non è stata riprodotta sul deployment e rimane da verificare sul sito accessibile.
+Il profilo delle risorse rileva inoltre che Pensioni carica anche home.js, wealth.js
+e analyses.js attraverso gli import condivisi: approfondire il caricamento iniziale
+durante il riordino, prima di attribuire la lentezza al solo rendering dei grafici.
+
+Browser: ordine, risposta nel primo schermo, schede indipendenti senza mutazioni
+estranee, scene/anchor precedenti e IT/EN verificati da `check-pensions-order-browser.ts`
+alle tre larghezze nei due temi. Stessa matrice per anni/confronto, con touch a 390 px;
+inflazione nelle 12 combinazioni larghezza/tema/lingua. Check locale: 176 test verdi;
+build: 100 asset; nessuna chiave di traduzione mancante. Cache-buster 207.
+Catture intermedie aggiornate in `qa-pensions/`, 12 combinazioni con primo schermo,
+pagina completa e dettagli aperti. Il report finale delle 13 pagine rimane da produrre.
+
+### Residuo
 
 1. Completare gli stati iniziali aggiuntivi quando si affrontano i relativi controlli.
 2. Applicare l'estensione della spec del 13 settembre (già documentata).
@@ -119,7 +174,7 @@ continuano a passare. Le verifiche complete delle altre pagine restano nel perim
 5. Completare l'adozione dei controlli nelle pagine con renderer autonomi e nelle altre scene.
 6. Estendere anatomia alle schede statiche e alle altre pagine, tenere cifre/unità insieme,
    completare legende e verificare tutte le scene, inclusa /analisi.
-7. Riordino Pensioni.
+7. Includere Pensioni nella verifica finale trasversale dopo gli altri riordini.
 8. Riordino Debito.
 9. Riordino Ricchezza.
 10. Regioni, Europa, Lavoro, Crescita, Pressione fiscale, Previsto e speso.

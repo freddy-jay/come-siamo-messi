@@ -13,7 +13,7 @@ interface YearControlOptions {
 export function createYearControls(container: HTMLElement): HTMLElement {
   const host = document.createElement("div");
   host.className = "timeline-controls";
-  container.before(host);
+  container.after(host);
   return host;
 }
 
@@ -35,9 +35,9 @@ export function mountYearControls(host: HTMLElement, options: YearControlOptions
       <div class="year-grid" role="group" aria-label="${t`Anno`}">${[...years].reverse().map(yearButton).join("")}</div>`;
     host.innerHTML = `<div class="recent-years" role="group" aria-label="${t`Anno`}">
       ${years.slice(-3).map(yearButton).join("")}
-      <button type="button" data-all-years aria-haspopup="dialog">${t`Tutti gli anni`}</button>
-      <button type="button" data-compare-start aria-expanded="false">${t`Confronta`}</button>
+      <button type="button" data-all-years aria-haspopup="dialog">${t`Tutti gli anni`} <span aria-hidden="true">⌄</span></button>
     </div>
+    <button type="button" data-compare-start aria-expanded="false">${t`Confronta`} <span aria-hidden="true">↔</span></button>
     <div class="compare-fields" hidden>
       <label>${t`Da`}<select data-compare-from>${choices}</select></label>
       <label>${t`A`}<select data-compare-to>${choices}</select></label>
@@ -54,7 +54,7 @@ export function mountYearControls(host: HTMLElement, options: YearControlOptions
   const from = mustBe(host.querySelector("[data-compare-from]"), HTMLSelectElement, "anno iniziale");
   const to = mustBe(host.querySelector("[data-compare-to]"), HTMLSelectElement, "anno finale");
   fields.hidden = compare === null;
-  start.hidden = onCompare === null;
+  start.hidden = onCompare === null || compare !== null;
   start.setAttribute("aria-expanded", String(compare !== null));
   if (compare) {
     const first = Math.min(compare.from, compare.to);

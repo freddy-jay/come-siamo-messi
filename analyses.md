@@ -22,6 +22,13 @@ Il confronto delle serie storiche ha un comando esplicito e due selettori degli 
 trascinamento e tastiera restano disponibili. Gli anni recenti sono accompagnati dal
 pannello completo, anche nelle composizioni delle tre pagine. I link conservano il confronto.
 
+Pensioni ora risponde prima con il costo totale ESSPROS; finanziamento e beneficiari
+sono sezioni successive sempre raggiungibili. Il finanziamento riguarda l'intera
+protezione sociale, non soltanto le pensioni; i beneficiari per prestazione non sono
+persone uniche. La missione statale 025 e le proiezioni sono dettagli espandibili.
+La priorità di UX è favorire comprensione e curiosità con poche azioni chiare:
+grafico prima dei comandi degli anni e aggiornamento della sola scheda interessata.
+
 - **Valori prima, variazioni subito dopo.** L’importo corrente resta in euro; ogni confronto mostra insieme differenza in euro e percentuale, perché una percentuale da sola può ingigantire voci piccole.
 - **Confronti equi, non classifiche facili.** Tra periodi diversi useremo quota sul totale e variazione annualizzata; valori nominali assoluti restano disponibili, ma non saranno l’unica lettura.
 - **Nessuno zero inventato.** Una serie parte dal primo anno davvero confrontabile; dati mancanti e cambi di classificazione devono essere visibili.
@@ -60,7 +67,7 @@ La scheda “Quali movimenti meritano attenzione?” rispondeva a una domanda ge
 
 ### 3. Quanto pesano le pensioni?
 
-**Scelta: pubblicata come esposizione del bilancio dello Stato, non costo totale del sistema pensionistico — ora in cima a `/pensioni.html`, non più su Analisi.** La missione “Politiche previdenziali” mostra importo, quota della spesa e cambiamento dal 2008 su una timeline cliccabile, sommando le sue diverse categorie economiche. Non colleghiamo una specifica tassa alle pensioni: nel bilancio generale le entrate non hanno un rapporto uno-a-uno con una missione. La scheda è stata spostata sulla pagina dedicata alle pensioni per stare accanto alle quattro scene Eurostat che rispondono alla stessa domanda da un altro punto di vista (sistema intero, non solo bilancio dello Stato), invece di restare isolata su Analisi con solo un link di rimando.
+**Scelta: pubblicata come esposizione del bilancio dello Stato, non costo totale del sistema pensionistico, nel dettaglio espandibile di `/pensioni.html`.** La missione “Politiche previdenziali” mostra importo, quota della spesa e cambiamento dal 2008 su una timeline cliccabile, sommando le sue diverse categorie economiche. Non colleghiamo una specifica tassa alle pensioni: nel bilancio generale le entrate non hanno un rapporto uno-a-uno con una missione. La pagina apre con il totale ESSPROS e mantiene le quattro letture Eurostat raggiungibili come sezioni, senza obbligare a usare il mazzo. La missione statale conserva il proprio storico e la propria fonte nel dettaglio, perché copre solo una parte del sistema.
 
 ### 4. Quanto ci costa il debito?
 
