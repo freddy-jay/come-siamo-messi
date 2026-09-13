@@ -1,5 +1,14 @@
 # Registro delle analisi
 
+## Leggibilità delle cifre, cache 222
+
+Lavoro: tre righe sul telefono mantengono integri valore e unità inglese. Nei passi
+di Previsto e speso cifra e unità non si spezzano; scarti e metodo seguono le due
+colonne sul desktop. L'eccezione condivisa evita lo spazio vuoto anche in
+`/analisi`, che conserva le sue scene e la sola versione italiana.
+Driver verificati: economici alle tre larghezze; Previsto e speso in 12 combinazioni,
+Analisi in sei. Il report finale e il merge dell'utente restano passi separati.
+
 ## Home: registro del conto, 13 settembre 2026
 
 Il Sankey su richiesta conserva anche i nomi lunghi: etichette riscritte in parole semplici e a capo, nomi ufficiali nel dettaglio e nel tooltip. Altezza e dimensione minima delle voci dipendono dalle righe di testo; il valore scritto resta quello vero. Nessuna misura del testo prima dell'apertura del diagramma.

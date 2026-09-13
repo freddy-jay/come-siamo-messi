@@ -9,6 +9,20 @@ try {
     const page = await browser.newPage({ viewport: { width, height: width === 820 ? 1180 : width === 390 ? 844 : 900 } });
     const errors: string[] = [];
     page.on("pageerror", error => errors.push(error.message));
+    await page.goto(origin + "/en/" + route, { waitUntil: "networkidle" });
+    const clippedFigures = await page.locator("[data-values] b").evaluateAll(nodes =>
+      nodes.flatMap(node => {
+        const cell = node.parentElement?.getBoundingClientRect();
+        const summary = node.closest("[data-values]")?.getBoundingClientRect();
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        const text = range.getBoundingClientRect();
+        return !cell || !summary || text.left < Math.max(cell.left, summary.left) - 1 || text.right > Math.min(cell.right, summary.right) + 1
+          ? [node.textContent]
+          : [];
+      })
+    );
+    assert.deepEqual(clippedFigures, [], "English figures and units fit their summary cells");
     await page.goto(origin + "/" + route, { waitUntil: "networkidle" });
     const select = page.locator("[data-government]");
     const government = await select.locator("option").nth(1).getAttribute("value");

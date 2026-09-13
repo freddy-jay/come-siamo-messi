@@ -5,6 +5,12 @@ con `5f38135` portato dentro l'11 settembre.
 
 ## Estensione autorizzata il 13 settembre 2026
 
+Correzione di leggibilità verificata con cache 222: le tre cifre di Lavoro occupano
+righe distinte sotto 768 px, evitando che «thousand» venga tagliato. Nei passi
+contabili cifra e unità restano su una riga; sul desktop scarti e metodo seguono
+entrambe le colonne, anche nelle scene legacy di `/analisi`. L'altezza adattiva
+delle timeline non si applica ai passi contabili.
+
 Le percentuali della distribuzione della ricchezza usano lo stesso denominatore
 ufficiale nella risposta, nella legenda e sulle barre. Le quote arrotondate non sono
 rinormalizzate a 100%; l'eventuale scarto della somma è dichiarato nel metodo.

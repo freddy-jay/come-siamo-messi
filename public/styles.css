@@ -1213,6 +1213,7 @@ html.nav-locked { overflow: hidden; }
 }
 .playground-stage { min-height: 430px; padding: 20px 16px; display: grid; place-items: center; background: var(--card); }
 .playground-stage:has(.flow-steps) { min-height: 0; }
+.analysis-playground .flow-step b { font-size: clamp(20px, 2vw, 28px); white-space: nowrap; }
 .playground-stage > * { animation: stage-in .32s ease-out both; }
 /* Controls and results are ready immediately; entrance scaling would also shrink
    their touch targets while the reader is trying to use them. */
@@ -2861,6 +2862,10 @@ i.mix-financial { background: var(--accent); }
   .analysis-playground > .playground-readout { grid-area: readout; grid-template-columns: 1fr; border-top: 0; padding-top: 0; }
   .analysis-playground > .playground-euro { grid-area: euro; }
   .analysis-playground > .playground-foot { grid-area: foot; border-top: 1px solid var(--line); }
+  /* I passi contabili restano compatti anche nelle scene legacy di /analisi. */
+  .analysis-playground:has(.flow-steps) { grid-template-rows: auto auto auto; grid-template-areas: "head stage" "readout readout" "foot foot"; }
+  .analysis-playground:has(.flow-steps) > .playground-readout { grid-template-columns: 1fr 1fr; padding-top: 1rem; border-top: 1px solid var(--line); }
+  .analysis-playground:has(.flow-steps) > .playground-stage { align-content: center; }
 }
 
 /* Le prossime domande: righe alte 56px, 16px 700, la freccia in --primary a destra, come nel

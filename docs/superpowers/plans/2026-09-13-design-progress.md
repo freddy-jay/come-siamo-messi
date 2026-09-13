@@ -666,3 +666,14 @@ mancanti; quattro catture desktop IT/EN e chiaro/scuro ispezionate in
 `qa-tax-columns-221/`. Nessuna nuova dipendenza o elaborazione al caricamento.
 Le catture finali interessate vanno rigenerate dopo il commit. Restano revisione delle
 altre pagine e stati espansi, report HTML/PDF/manifest e verifica del merge dell'utente.
+
+Cache 222. Solo CSS locale: in Lavoro EN a 390 px la terza cifra «−324 thousand»
+era tagliata; ora i tre valori sono righe mobili sotto 768 px. In Previsto e speso
+EN a 1280 px «bn» si spezzava; ora le cifre restano compatte su una riga. I driver
+economici passano a 390/820/1280 px; il driver di Previsto e speso passa nelle 12
+combinazioni IT/EN, chiaro/scuro e tre viewport. Nessuna nuova dipendenza o caricamento.
+La verifica visiva di /analisi ha rilevato lo stesso spazio vuoto del percorso
+contabile desktop: l'eccezione di griglia è ora condivisa e circoscritta alle scene
+con passi contabili. Il driver aggiunge sei prove legacy verdi, senza trasformare
+la pagina in bilingue. Check finale 222 verde, 180 test; build verde, 108 asset;
+traduzioni mancanti: {}. Restano catture aggiornate, documento finale e merge dell'utente.

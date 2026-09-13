@@ -26,6 +26,12 @@
 .come-va-period-controls input[type="range"] { display: block; width: 100%; min-height: 44px; margin: 0; accent-color: var(--primary); cursor: pointer; }
 .come-va-period-controls input:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
 .come-va-period-endpoints { display: flex; justify-content: space-between; gap: 1rem; color: var(--muted); font-size: 0.875rem; }
+/* Three translated amounts do not fit across a phone; keep number and unit intact. */
+@media (max-width: 767px) {
+  .come-va-values.values-3 { grid-template-columns: 1fr; gap: 0.5rem; }
+  .come-va-values.values-3 > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0.25rem 0.5rem; }
+  .come-va-values.values-3 > div > small { grid-column: 2; text-align: right; }
+}
 @media (min-width: 768px) {
   .come-va-plot .come-va-chart { height: 300px; }
 }

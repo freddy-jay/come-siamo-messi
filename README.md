@@ -39,7 +39,8 @@ il confronto non calcola differenze fra basi monetarie diverse. Regressione brow
 Le misure dello stock, del patrimonio e dei depositi si scelgono con tab accessibili,
 senza perdere anno o focus. Le schede interattive dispongono risposta e fonte a sinistra
 del grafico su desktop, con tela adattiva; su mobile mantengono la lettura in colonna.
-Metodo e limiti sono espandibili. Il riordino complessivo delle pagine è ancora in corso.
+Metodo e limiti sono espandibili. Il riordino delle 13 pagine è implementato;
+la verifica visiva finale e il documento prima/dopo sono registrati nel piano di avanzamento.
 
 Le serie storiche condivise offrono anni recenti, Tutti gli anni e confronto Da/A;
 le composizioni delle tre pagine usano lo stesso pannello anni. I confronti dei link
@@ -252,6 +253,10 @@ I governi sono leggibili anche fuori dalla tela. Tre pannelli Lavoro mantengono 
 diverse e una maggiore altezza dichiarata. I formatter numerici sono riutilizzati.
 I driver `check-come-va-state-browser.ts` e `check-execution-layout-browser.ts`
 verificano stato, target reali e controlli non coperti dal contenuto del grafico.
+Le tre cifre di Lavoro sono in righe sotto 768 px per mantenere intera anche l'unità
+inglese. I passi contabili usano cifre compatte su una riga e note sotto entrambe
+le colonne desktop; la stessa regola si applica alle scene della pagina legacy
+`/analisi`, preservata solo in italiano.
 
 La riga sopra il grafico mostra il periodo indicato e i valori delle serie visibili,
 con dati mancanti espliciti. Il cursore dei trimestri supporta touch e tastiera;
