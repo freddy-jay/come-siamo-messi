@@ -74,10 +74,10 @@ void test("every published subject has a complete sourced course built from its 
 void test("wealth lessons update with the snapshot and retain missing measures", async () => {
   const snapshot = await readSnapshot("/data/wealth.json", isWealthSnapshot);
   const last = must(snapshot.series.at(-1), "wealth observation");
-  const updated = { ...snapshot, series: [...snapshot.series, { ...last, year: 2099, top10Share: 50, bottom50Share: null, medianWealth: null }] };
+  const updated = { ...snapshot, series: [...snapshot.series, { ...last, year: 2099, quarter: 2, top10Share: 50, bottom50Share: null, medianWealth: null }] };
   const course = createWealthCourse(updated, copy);
   const distribution = must(must(course.steps[0], "distribution step").frames[0], "latest distribution");
-  assert.equal(distribution.period, "IV trimestre 2099");
+  assert.equal(distribution.period, "II trimestre 2099");
   assert.deepEqual(
     distribution.rows.map(row => row.value),
     [50, null, null]

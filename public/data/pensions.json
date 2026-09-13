@@ -3,7 +3,7 @@
     "label": "Eurostat · spesa, entrate e beneficiari della protezione sociale; popolazione e previsioni demografiche per l'Italia",
     "note": "Serie esterna dichiarata: non proviene da BDAP. Eurostat raccoglie e pubblica, in formato armonizzato, i dati che l'Italia trasmette tramite ISTAT nell'ambito di ESSPROS (Sistema europeo di statistiche integrate della protezione sociale) ed EUROPOP (previsioni di popolazione). Le entrate coprono l'intera protezione sociale, non le sole pensioni: il finanziamento è comune a tutte le prestazioni sociali, non tracciabile per singola prestazione.",
     "url": "https://ec.europa.eu/eurostat/databrowser/",
-    "retrievedAt": "2026-08-05T07:49:27.385Z",
+    "retrievedAt": "2026-09-13T15:22:58.792Z",
     "datasets": [
       {
         "id": "expenditureTotal",
@@ -351,9 +351,16 @@
     {
       "year": 2023,
       "total": 331851000000,
-      "oldAge": 229901000000,
-      "survivors": 49311000000,
-      "disability": 12770000000
+      "oldAge": 230094000000,
+      "survivors": 49184000000,
+      "disability": 12681000000
+    },
+    {
+      "year": 2024,
+      "total": 350367000000,
+      "oldAge": 246052000000,
+      "survivors": 51839000000,
+      "disability": 13503000000
     }
   ],
   "receipts": [
@@ -590,10 +597,17 @@
     },
     {
       "year": 2023,
-      "total": 637508000000,
-      "contributions": 308109000000,
-      "generalGovernment": 318093000000,
-      "other": 11306000000
+      "total": 636429000000,
+      "contributions": 306977000000,
+      "generalGovernment": 318125000000,
+      "other": 11327000000
+    },
+    {
+      "year": 2024,
+      "total": 670340000000,
+      "contributions": 319262000000,
+      "generalGovernment": 338480000000,
+      "other": 12598000000
     }
   ],
   "beneficiaries": [

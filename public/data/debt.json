@@ -3,7 +3,7 @@
     "label": "Eurostat · stock, composizione per strumento, detentore e scadenza del debito pubblico italiano",
     "note": "Serie esterna dichiarata: non proviene da BDAP. Eurostat raccoglie e pubblica, in formato armonizzato, i dati che l'Italia trasmette tramite ISTAT nell'ambito della procedura per i disavanzi eccessivi (EDP) e delle statistiche finanziarie delle amministrazioni pubbliche. Il conto dello Stato (BDAP) copre solo interessi, saldo primario e saldo netto: non contiene lo stock del debito né la sua composizione.",
     "url": "https://ec.europa.eu/eurostat/databrowser/",
-    "retrievedAt": "2026-08-05T14:14:05.356Z",
+    "retrievedAt": "2026-09-13T15:22:59.053Z",
     "datasets": [
       {
         "id": "stockEuro",

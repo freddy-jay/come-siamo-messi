@@ -1,7 +1,7 @@
 {
   "source": {
     "name": "BDAP Open Data · Ragioneria Generale dello Stato",
-    "retrievedAt": "2026-08-03T12:57:39.486Z",
+    "retrievedAt": "2026-09-13T15:22:57.561Z",
     "datasets": [
       {
         "role": "budget-execution",
@@ -484,6 +484,14 @@
         "updated": "2026-07-29T10:30:03.000000"
       },
       {
+        "role": "monthly-execution",
+        "code": "PBS_SPE_M07_MISS_001",
+        "title": "2026/07 - Pagamenti Bilancio dello Stato per Missione",
+        "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=c61a4ff6-92e0-4a50-ad68-318cacc0fbe9",
+        "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/c61a4ff6-92e0-4a50-ad68-318cacc0fbe9.csv",
+        "updated": "2026-09-04T11:47:26.000000"
+      },
+      {
         "role": "health-national",
         "code": "SSN_CCE_NAZ_VOCCN_001",
         "title": "2008-2011 - Modello di rilevazione del Conto Economico degli enti del SSN a livello Nazionale.",
@@ -953,7 +961,7 @@
         "title": "Progetti Opere Pubbliche MOP - Piemonte",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=a0ab0d42-2ec0-45c3-970c-6609b8f2c1fc",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/a0ab0d42-2ec0-45c3-970c-6609b8f2c1fc.csv",
-        "updated": "2026-07-01T14:49:27.000000"
+        "updated": "2026-09-04T11:30:57.000000"
       },
       {
         "role": "works-costs",
@@ -961,7 +969,7 @@
         "title": "Piano dei Costi Opere Pubbliche MOP - Piemonte",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=7a3a2d0e-b911-4830-9350-3ee61272bee6",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/7a3a2d0e-b911-4830-9350-3ee61272bee6.csv",
-        "updated": "2026-08-03T10:48:16.000000"
+        "updated": "2026-09-04T09:54:42.000000"
       },
       {
         "role": "works-payments",
@@ -969,7 +977,7 @@
         "title": "Pagamenti Opere Pubbliche MOP - Piemonte",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=370a089d-cce8-4fb0-81dd-91fdcbb4f7a9",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/370a089d-cce8-4fb0-81dd-91fdcbb4f7a9.csv",
-        "updated": "2026-08-03T10:58:17.000000"
+        "updated": "2026-09-04T09:56:19.000000"
       },
       {
         "role": "works-projects",
@@ -977,7 +985,7 @@
         "title": "Progetti Opere Pubbliche MOP - Valle d'Aosta",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=32838eab-4cdf-4759-ad75-1a090ed0a02e",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/32838eab-4cdf-4759-ad75-1a090ed0a02e.csv",
-        "updated": "2026-07-01T12:40:41.000000"
+        "updated": "2026-09-04T11:06:27.000000"
       },
       {
         "role": "works-costs",
@@ -985,7 +993,7 @@
         "title": "Piano dei Costi Opere Pubbliche MOP - Valle d'Aosta",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=7b983818-080c-4ff7-85fa-7cf3aa971349",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/7b983818-080c-4ff7-85fa-7cf3aa971349.csv",
-        "updated": "2026-08-03T10:48:23.000000"
+        "updated": "2026-09-04T09:54:48.000000"
       },
       {
         "role": "works-payments",
@@ -993,7 +1001,7 @@
         "title": "Pagamenti Opere Pubbliche MOP - Valle d'Aosta",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=75f3d316-bfbf-4bc7-8dc1-c27a7893618b",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/75f3d316-bfbf-4bc7-8dc1-c27a7893618b.csv",
-        "updated": "2026-08-03T10:59:04.000000"
+        "updated": "2026-09-04T09:57:06.000000"
       },
       {
         "role": "works-projects",
@@ -1001,7 +1009,7 @@
         "title": "Progetti Opere Pubbliche MOP - Lombardia",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=c2b4f565-8502-4182-804d-53cfb6fd2659",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/c2b4f565-8502-4182-804d-53cfb6fd2659.csv",
-        "updated": "2026-07-01T14:46:25.000000"
+        "updated": "2026-09-04T11:28:44.000000"
       },
       {
         "role": "works-costs",
@@ -1009,7 +1017,7 @@
         "title": "Piano dei Costi Opere Pubbliche MOP - Lombardia",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=40969c2b-12f6-49dd-9824-47a3218ec4e6",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/40969c2b-12f6-49dd-9824-47a3218ec4e6.csv",
-        "updated": "2026-08-03T10:48:08.000000"
+        "updated": "2026-09-04T09:54:34.000000"
       },
       {
         "role": "works-payments",
@@ -1017,7 +1025,7 @@
         "title": "Pagamenti Opere Pubbliche MOP - Lombardia",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=30d9dcb6-eab0-4dbd-8e37-698a3cb2ffc5",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/30d9dcb6-eab0-4dbd-8e37-698a3cb2ffc5.csv",
-        "updated": "2026-08-03T10:59:20.000000"
+        "updated": "2026-09-04T09:57:22.000000"
       },
       {
         "role": "works-projects",
@@ -1025,7 +1033,7 @@
         "title": "Progetti Opere Pubbliche MOP - Trentino-Alto Adige",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=7165532b-a5b7-4fd6-b7a5-9e47fd9c8e4a",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/7165532b-a5b7-4fd6-b7a5-9e47fd9c8e4a.csv",
-        "updated": "2026-07-01T12:53:29.000000"
+        "updated": "2026-09-04T11:19:41.000000"
       },
       {
         "role": "works-costs",
@@ -1033,7 +1041,7 @@
         "title": "Piano dei Costi Opere Pubbliche MOP - Trentino-Alto Adige",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=a6181253-e2f2-4638-8862-fbee87d6bcf6",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/a6181253-e2f2-4638-8862-fbee87d6bcf6.csv",
-        "updated": "2026-08-03T10:48:53.000000"
+        "updated": "2026-09-04T09:55:17.000000"
       },
       {
         "role": "works-payments",
@@ -1041,7 +1049,7 @@
         "title": "Pagamenti Opere Pubbliche MOP - Trentino-Alto Adige",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=edbe8a01-ea86-4f04-9b40-d357dc9e9be6",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/edbe8a01-ea86-4f04-9b40-d357dc9e9be6.csv",
-        "updated": "2026-08-03T10:58:50.000000"
+        "updated": "2026-09-04T09:56:52.000000"
       },
       {
         "role": "works-projects",
@@ -1049,7 +1057,7 @@
         "title": "Progetti Opere Pubbliche MOP - Veneto",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=213f9fd6-1e98-4feb-a68a-94cf9346fa92",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/213f9fd6-1e98-4feb-a68a-94cf9346fa92.csv",
-        "updated": "2026-07-01T15:01:50.000000"
+        "updated": "2026-09-04T11:10:13.000000"
       },
       {
         "role": "works-costs",
@@ -1057,7 +1065,7 @@
         "title": "Piano dei Costi Opere Pubbliche MOP - Veneto",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=96d01011-5ba9-49d6-ba3a-3514bf7ea85e",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/96d01011-5ba9-49d6-ba3a-3514bf7ea85e.csv",
-        "updated": "2026-08-03T10:48:43.000000"
+        "updated": "2026-09-04T09:55:07.000000"
       },
       {
         "role": "works-payments",
@@ -1065,7 +1073,7 @@
         "title": "Pagamenti Opere Pubbliche MOP - Veneto",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=21360010-c160-4699-8e55-844364a2ad74",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/21360010-c160-4699-8e55-844364a2ad74.csv",
-        "updated": "2026-08-03T10:58:40.000000"
+        "updated": "2026-09-04T09:56:42.000000"
       },
       {
         "role": "works-projects",
@@ -1073,7 +1081,7 @@
         "title": "Progetti Opere Pubbliche MOP - Friuli-Venezia Giulia",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=357feec0-b81b-4f91-a1f3-b132aa667a85",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/357feec0-b81b-4f91-a1f3-b132aa667a85.csv",
-        "updated": "2026-07-01T12:22:55.000000"
+        "updated": "2026-09-04T10:45:49.000000"
       },
       {
         "role": "works-costs",
@@ -1081,7 +1089,7 @@
         "title": "Piano dei Costi Opere Pubbliche MOP - Friuli-Venezia Giulia",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=4d3c105e-d72b-46cf-9ed1-92de509e09ef",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/4d3c105e-d72b-46cf-9ed1-92de509e09ef.csv",
-        "updated": "2026-08-03T10:47:58.000000"
+        "updated": "2026-09-04T09:54:24.000000"
       },
       {
         "role": "works-payments",
@@ -1089,7 +1097,7 @@
         "title": "Pagamenti Opere Pubbliche MOP - Friuli-Venezia Giulia",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=c3d0700f-2be7-420c-93be-06b5dea19eec",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/c3d0700f-2be7-420c-93be-06b5dea19eec.csv",
-        "updated": "2026-08-03T10:58:22.000000"
+        "updated": "2026-09-04T09:56:23.000000"
       },
       {
         "role": "works-projects",
@@ -1097,7 +1105,7 @@
         "title": "Progetti Opere Pubbliche MOP - Liguria",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=6b4f8364-74ae-4286-a096-823d096f607f",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/6b4f8364-74ae-4286-a096-823d096f607f.csv",
-        "updated": "2026-07-01T12:48:10.000000"
+        "updated": "2026-09-04T11:14:06.000000"
       },
       {
         "role": "works-costs",
@@ -1105,7 +1113,7 @@
         "title": "Piano dei Costi Opere Pubbliche MOP - Liguria",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=4e99e9f8-0d72-4712-b693-55695c10ff14",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/4e99e9f8-0d72-4712-b693-55695c10ff14.csv",
-        "updated": "2026-08-03T10:48:48.000000"
+        "updated": "2026-09-04T09:55:12.000000"
       },
       {
         "role": "works-payments",
@@ -1113,7 +1121,7 @@
         "title": "Pagamenti Opere Pubbliche MOP - Liguria",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=c483220f-907a-49a2-bc72-9c66eeb46134",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/c483220f-907a-49a2-bc72-9c66eeb46134.csv",
-        "updated": "2026-08-03T10:59:25.000000"
+        "updated": "2026-09-04T09:57:26.000000"
       },
       {
         "role": "works-projects",
@@ -1121,7 +1129,7 @@
         "title": "Progetti Opere Pubbliche MOP - Emilia-Romagna",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=4f26f066-87e5-43a9-ab83-48d40253f7c4",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/4f26f066-87e5-43a9-ab83-48d40253f7c4.csv",
-        "updated": "2026-07-01T14:58:06.000000"
+        "updated": "2026-09-04T11:40:02.000000"
       },
       {
         "role": "works-costs",
@@ -1129,7 +1137,7 @@
         "title": "Piano dei Costi Opere Pubbliche MOP - Emilia-Romagna",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=f4089ce6-f500-4283-ab21-2aeaeb97cc20",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/f4089ce6-f500-4283-ab21-2aeaeb97cc20.csv",
-        "updated": "2026-08-03T10:47:39.000000"
+        "updated": "2026-09-04T09:54:07.000000"
       },
       {
         "role": "works-payments",
@@ -1137,7 +1145,7 @@
         "title": "Pagamenti Opere Pubbliche MOP - Emilia-Romagna",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=94961149-efbb-4799-909e-410c21853aaa",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/94961149-efbb-4799-909e-410c21853aaa.csv",
-        "updated": "2026-08-03T10:58:30.000000"
+        "updated": "2026-09-04T09:56:31.000000"
       },
       {
         "role": "works-projects",
@@ -1145,7 +1153,7 @@
         "title": "Progetti Opere Pubbliche MOP - Toscana",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=5a969166-6766-4188-940d-416a73f2a7fb",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/5a969166-6766-4188-940d-416a73f2a7fb.csv",
-        "updated": "2026-07-01T12:29:08.000000"
+        "updated": "2026-09-04T10:52:04.000000"
       },
       {
         "role": "works-costs",
@@ -1153,7 +1161,7 @@
         "title": "Piano dei Costi Opere Pubbliche MOP - Toscana",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=967ba775-cf79-4f9d-9095-4ea90a838ae2",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/967ba775-cf79-4f9d-9095-4ea90a838ae2.csv",
-        "updated": "2026-08-03T10:47:22.000000"
+        "updated": "2026-09-04T09:53:50.000000"
       },
       {
         "role": "works-payments",
@@ -1161,7 +1169,7 @@
         "title": "Pagamenti Opere Pubbliche MOP - Toscana",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=8238bfce-dc5b-4764-ac06-db426b314a1e",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/8238bfce-dc5b-4764-ac06-db426b314a1e.csv",
-        "updated": "2026-08-03T10:59:45.000000"
+        "updated": "2026-09-04T09:57:47.000000"
       },
       {
         "role": "works-projects",
@@ -1169,7 +1177,7 @@
         "title": "Progetti Opere Pubbliche MOP - Umbria",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=5740a207-3437-4943-88fa-7caa8ff1a934",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/5740a207-3437-4943-88fa-7caa8ff1a934.csv",
-        "updated": "2026-07-01T12:23:58.000000"
+        "updated": "2026-09-04T10:46:51.000000"
       },
       {
         "role": "works-costs",
@@ -1177,7 +1185,7 @@
         "title": "Piano dei Costi Opere Pubbliche MOP - Umbria",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=3b8564c1-94ea-450b-8850-ab402a4cf41f",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/3b8564c1-94ea-450b-8850-ab402a4cf41f.csv",
-        "updated": "2026-08-03T10:48:35.000000"
+        "updated": "2026-09-04T09:54:59.000000"
       },
       {
         "role": "works-payments",
@@ -1185,7 +1193,7 @@
         "title": "Pagamenti Opere Pubbliche MOP - Umbria",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=5527b971-7a53-420f-9e31-1c953eca8190",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/5527b971-7a53-420f-9e31-1c953eca8190.csv",
-        "updated": "2026-08-03T10:58:10.000000"
+        "updated": "2026-09-04T09:56:12.000000"
       },
       {
         "role": "works-projects",
@@ -1193,7 +1201,7 @@
         "title": "Progetti Opere Pubbliche MOP - Marche",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=20ad5fce-30bb-4a3a-aec2-89f850cff6cc",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/20ad5fce-30bb-4a3a-aec2-89f850cff6cc.csv",
-        "updated": "2026-07-01T12:34:16.000000"
+        "updated": "2026-09-04T10:59:46.000000"
       },
       {
         "role": "works-costs",
@@ -1201,7 +1209,7 @@
         "title": "Piano dei Costi Opere Pubbliche MOP - Marche",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=3b1dbb8e-0626-4cfd-88a5-3ca29a08e9b1",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/3b1dbb8e-0626-4cfd-88a5-3ca29a08e9b1.csv",
-        "updated": "2026-08-03T10:47:07.000000"
+        "updated": "2026-09-04T09:53:37.000000"
       },
       {
         "role": "works-payments",
@@ -1209,7 +1217,7 @@
         "title": "Pagamenti Opere Pubbliche MOP - Marche",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=886c05c2-bd41-4c2b-a8d4-f000f51c8836",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/886c05c2-bd41-4c2b-a8d4-f000f51c8836.csv",
-        "updated": "2026-08-03T10:58:54.000000"
+        "updated": "2026-09-04T09:56:56.000000"
       },
       {
         "role": "works-projects",
@@ -1217,7 +1225,7 @@
         "title": "Progetti Opere Pubbliche MOP - Lazio",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=e99de221-4ec4-4800-8c49-518e9dbb9432",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/e99de221-4ec4-4800-8c49-518e9dbb9432.csv",
-        "updated": "2026-07-01T12:32:30.000000"
+        "updated": "2026-08-03T12:16:35.000000"
       },
       {
         "role": "works-costs",
@@ -1225,7 +1233,7 @@
         "title": "Piano dei Costi Opere Pubbliche MOP - Lazio",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=fc5df8d2-07ad-48aa-8c0e-e15fa96cc217",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/fc5df8d2-07ad-48aa-8c0e-e15fa96cc217.csv",
-        "updated": "2026-08-03T10:48:21.000000"
+        "updated": "2026-09-04T09:54:46.000000"
       },
       {
         "role": "works-payments",
@@ -1233,7 +1241,7 @@
         "title": "Pagamenti Opere Pubbliche MOP - Lazio",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=59017a93-b264-4ed3-bf31-698c74d99c2d",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/59017a93-b264-4ed3-bf31-698c74d99c2d.csv",
-        "updated": "2026-08-03T10:59:50.000000"
+        "updated": "2026-09-04T09:57:51.000000"
       },
       {
         "role": "works-projects",
@@ -1241,7 +1249,7 @@
         "title": "Progetti Opere Pubbliche MOP - Abruzzo",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=b3c13736-9ff1-47e3-b2b4-4aedf1b765bc",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/b3c13736-9ff1-47e3-b2b4-4aedf1b765bc.csv",
-        "updated": "2026-07-01T12:30:31.000000"
+        "updated": "2026-09-04T10:53:26.000000"
       },
       {
         "role": "works-costs",
@@ -1249,7 +1257,7 @@
         "title": "Piano dei Costi Opere Pubbliche MOP - Abruzzo",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=eb2fd84f-ab5f-4c8c-998a-876878a35bf1",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/eb2fd84f-ab5f-4c8c-998a-876878a35bf1.csv",
-        "updated": "2026-08-03T10:47:12.000000"
+        "updated": "2026-09-04T09:53:42.000000"
       },
       {
         "role": "works-payments",
@@ -1257,7 +1265,7 @@
         "title": "Pagamenti Opere Pubbliche MOP - Abruzzo",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=3b9ef833-5fa2-42dd-9a78-4c53bc122625",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/3b9ef833-5fa2-42dd-9a78-4c53bc122625.csv",
-        "updated": "2026-08-03T10:59:34.000000"
+        "updated": "2026-09-04T09:57:35.000000"
       },
       {
         "role": "works-projects",
@@ -1265,7 +1273,7 @@
         "title": "Progetti Opere Pubbliche MOP - Molise",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=8a6e1b18-f1a4-410d-b8e9-38aab6821ce9",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/8a6e1b18-f1a4-410d-b8e9-38aab6821ce9.csv",
-        "updated": "2026-07-01T12:40:21.000000"
+        "updated": "2026-09-04T11:06:05.000000"
       },
       {
         "role": "works-costs",
@@ -1273,7 +1281,7 @@
         "title": "Piano dei Costi Opere Pubbliche MOP - Molise",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=8b919172-2aa5-4a8e-818b-0faf1f5382bf",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/8b919172-2aa5-4a8e-818b-0faf1f5382bf.csv",
-        "updated": "2026-08-03T10:47:54.000000"
+        "updated": "2026-09-04T09:54:21.000000"
       },
       {
         "role": "works-payments",
@@ -1281,7 +1289,7 @@
         "title": "Pagamenti Opere Pubbliche MOP - Molise",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=84d2f904-209a-4f02-ac19-531030640920",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/84d2f904-209a-4f02-ac19-531030640920.csv",
-        "updated": "2026-08-03T10:58:33.000000"
+        "updated": "2026-09-04T09:56:34.000000"
       },
       {
         "role": "works-projects",
@@ -1289,7 +1297,7 @@
         "title": "Progetti Opere Pubbliche MOP - Campania",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=b54a5bcb-da1c-4f3b-9015-e675704e3ce0",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/b54a5bcb-da1c-4f3b-9015-e675704e3ce0.csv",
-        "updated": "2026-07-01T12:39:44.000000"
+        "updated": "2026-09-04T11:05:28.000000"
       },
       {
         "role": "works-costs",
@@ -1297,7 +1305,7 @@
         "title": "Piano dei Costi Opere Pubbliche MOP - Campania",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=affc1a08-1053-4960-943c-8b42d50d308a",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/affc1a08-1053-4960-943c-8b42d50d308a.csv",
-        "updated": "2026-08-03T10:48:30.000000"
+        "updated": "2026-09-04T09:54:55.000000"
       },
       {
         "role": "works-payments",
@@ -1305,7 +1313,7 @@
         "title": "Pagamenti Opere Pubbliche MOP - Campania",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=ee901078-f660-4693-9e2d-401c2eb8a4a4",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/ee901078-f660-4693-9e2d-401c2eb8a4a4.csv",
-        "updated": "2026-08-03T10:59:09.000000"
+        "updated": "2026-09-04T09:57:11.000000"
       },
       {
         "role": "works-projects",
@@ -1313,7 +1321,7 @@
         "title": "Progetti Opere Pubbliche MOP - Puglia",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=17b7abdc-fda1-4c48-8a86-0b31659c07e8",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/17b7abdc-fda1-4c48-8a86-0b31659c07e8.csv",
-        "updated": "2026-07-01T12:51:10.000000"
+        "updated": "2026-09-04T11:17:21.000000"
       },
       {
         "role": "works-costs",
@@ -1321,7 +1329,7 @@
         "title": "Piano dei Costi Opere Pubbliche MOP - Puglia",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=71e36966-871a-4789-8730-7f7a6aa9c86d",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/71e36966-871a-4789-8730-7f7a6aa9c86d.csv",
-        "updated": "2026-08-03T10:49:08.000000"
+        "updated": "2026-09-04T09:55:33.000000"
       },
       {
         "role": "works-payments",
@@ -1329,7 +1337,7 @@
         "title": "Pagamenti Opere Pubbliche MOP - Puglia",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=51879bb1-7625-40bf-9e0d-93eb5b45eff9",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/51879bb1-7625-40bf-9e0d-93eb5b45eff9.csv",
-        "updated": "2026-08-03T10:59:02.000000"
+        "updated": "2026-09-04T09:57:03.000000"
       },
       {
         "role": "works-projects",
@@ -1337,7 +1345,7 @@
         "title": "Progetti Opere Pubbliche MOP - Basilicata",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=b5728959-823d-4081-962d-f8f7a7b0eeb8",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/b5728959-823d-4081-962d-f8f7a7b0eeb8.csv",
-        "updated": "2026-07-01T12:37:01.000000"
+        "updated": "2026-09-04T11:02:38.000000"
       },
       {
         "role": "works-costs",
@@ -1345,7 +1353,7 @@
         "title": "Piano dei Costi Opere Pubbliche MOP - Basilicata",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=f04eb4a6-5393-4358-8b8c-e659c082f6b4",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/f04eb4a6-5393-4358-8b8c-e659c082f6b4.csv",
-        "updated": "2026-08-03T10:47:50.000000"
+        "updated": "2026-09-04T09:54:17.000000"
       },
       {
         "role": "works-payments",
@@ -1353,7 +1361,7 @@
         "title": "Pagamenti Opere Pubbliche MOP - Basilicata",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=e0e68b8c-c9c6-474b-abbb-6fc87bf7ac11",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/e0e68b8c-c9c6-474b-abbb-6fc87bf7ac11.csv",
-        "updated": "2026-08-03T10:58:44.000000"
+        "updated": "2026-09-04T09:56:46.000000"
       },
       {
         "role": "works-projects",
@@ -1361,7 +1369,7 @@
         "title": "Progetti Opere Pubbliche MOP - Calabria",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=b0d27f31-3a84-4e76-8b01-e58503bad22c",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/b0d27f31-3a84-4e76-8b01-e58503bad22c.csv",
-        "updated": "2026-07-01T12:36:05.000000"
+        "updated": "2026-09-04T11:01:42.000000"
       },
       {
         "role": "works-costs",
@@ -1369,7 +1377,7 @@
         "title": "Piano dei Costi Opere Pubbliche MOP - Calabria",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=caf420bb-5752-495a-8704-cfe673bbd219",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/caf420bb-5752-495a-8704-cfe673bbd219.csv",
-        "updated": "2026-08-03T10:47:46.000000"
+        "updated": "2026-09-04T09:54:13.000000"
       },
       {
         "role": "works-payments",
@@ -1377,7 +1385,7 @@
         "title": "Pagamenti Opere Pubbliche MOP - Calabria",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=f0acdbfb-19f0-4135-bbdc-97d344c0cf29",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/f0acdbfb-19f0-4135-bbdc-97d344c0cf29.csv",
-        "updated": "2026-08-03T10:59:39.000000"
+        "updated": "2026-09-04T09:57:40.000000"
       },
       {
         "role": "works-projects",
@@ -1385,7 +1393,7 @@
         "title": "Progetti Opere Pubbliche MOP - Sicilia",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=9ffc0c78-36e6-45a9-8f7e-1082a35a8329",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/9ffc0c78-36e6-45a9-8f7e-1082a35a8329.csv",
-        "updated": "2026-07-01T12:46:37.000000"
+        "updated": "2026-09-04T11:12:34.000000"
       },
       {
         "role": "works-costs",
@@ -1393,7 +1401,7 @@
         "title": "Piano dei Costi Opere Pubbliche MOP - Sicilia",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=2572cada-6bb7-43fc-a253-d3864a66b612",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/2572cada-6bb7-43fc-a253-d3864a66b612.csv",
-        "updated": "2026-08-03T10:47:29.000000"
+        "updated": "2026-09-04T09:53:57.000000"
       },
       {
         "role": "works-payments",
@@ -1401,7 +1409,7 @@
         "title": "Pagamenti Opere Pubbliche MOP - Sicilia",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=b04ad0b8-2982-4dd2-83a3-4638ae82064d",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/b04ad0b8-2982-4dd2-83a3-4638ae82064d.csv",
-        "updated": "2026-08-03T10:59:30.000000"
+        "updated": "2026-09-04T09:57:32.000000"
       },
       {
         "role": "works-projects",
@@ -1409,7 +1417,7 @@
         "title": "Progetti Opere Pubbliche MOP - Sardegna",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=cef7d438-e999-4fce-b26f-dda4d7d9bf0c",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/cef7d438-e999-4fce-b26f-dda4d7d9bf0c.csv",
-        "updated": "2026-07-01T12:25:57.000000"
+        "updated": "2026-09-04T10:48:52.000000"
       },
       {
         "role": "works-costs",
@@ -1417,7 +1425,7 @@
         "title": "Piano dei Costi Opere Pubbliche MOP - Sardegna",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=dcbe70d9-c60f-45fc-9826-3bb097228424",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/dcbe70d9-c60f-45fc-9826-3bb097228424.csv",
-        "updated": "2026-08-03T10:49:00.000000"
+        "updated": "2026-09-04T09:55:24.000000"
       },
       {
         "role": "works-payments",
@@ -1425,7 +1433,7 @@
         "title": "Pagamenti Opere Pubbliche MOP - Sardegna",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=7ab11e9d-8651-4d74-944e-9905a8f651bb",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/7ab11e9d-8651-4d74-944e-9905a8f651bb.csv",
-        "updated": "2026-08-03T10:59:56.000000"
+        "updated": "2026-09-04T09:57:57.000000"
       },
       {
         "role": "territories",
@@ -10673,6 +10681,183 @@
                 "value": 7252266.11
               }
             ]
+          },
+          {
+            "year": 2026,
+            "month": 7,
+            "total": 709809959865.4199,
+            "missions": [
+              {
+                "code": "034",
+                "label": "Debito pubblico",
+                "value": 218867278671.71
+              },
+              {
+                "code": "029",
+                "label": "Politiche economico-finanziarie e di bilancio e tutela della finanza pubblica",
+                "value": 84928505020.35
+              },
+              {
+                "code": "025",
+                "label": "Politiche previdenziali",
+                "value": 79718796290
+              },
+              {
+                "code": "003",
+                "label": "Relazioni finanziarie con le autonomie territoriali",
+                "value": 65139125901.39
+              },
+              {
+                "code": "011",
+                "label": "Competitivita' e sviluppo delle imprese",
+                "value": 62685811793.54
+              },
+              {
+                "code": "024",
+                "label": "Diritti sociali, politiche sociali e famiglia",
+                "value": 49193111384.36
+              },
+              {
+                "code": "022",
+                "label": "Istruzione scolastica",
+                "value": 34657847006.91
+              },
+              {
+                "code": "004",
+                "label": "L'Italia in Europa e nel mondo",
+                "value": 29783705208.71
+              },
+              {
+                "code": "005",
+                "label": "Difesa e sicurezza del territorio",
+                "value": 15049092162.43
+              },
+              {
+                "code": "028",
+                "label": "Sviluppo e riequilibrio territoriale",
+                "value": 9127066244.5
+              },
+              {
+                "code": "013",
+                "label": "Diritto alla mobilita' e sviluppo dei sistemi di trasporto",
+                "value": 8351175500.84
+              },
+              {
+                "code": "007",
+                "label": "Ordine pubblico e sicurezza",
+                "value": 7626439878.4
+              },
+              {
+                "code": "026",
+                "label": "Politiche per il lavoro",
+                "value": 7284582461.08
+              },
+              {
+                "code": "006",
+                "label": "Giustizia",
+                "value": 5821387209.78
+              },
+              {
+                "code": "033",
+                "label": "Fondi da ripartire",
+                "value": 5807825273
+              },
+              {
+                "code": "023",
+                "label": "Istruzione universitaria e formazione post-universitaria",
+                "value": 3391992291.8
+              },
+              {
+                "code": "014",
+                "label": "Infrastrutture pubbliche e logistica",
+                "value": 3217946807.83
+              },
+              {
+                "code": "008",
+                "label": "Soccorso civile",
+                "value": 3205658187.44
+              },
+              {
+                "code": "027",
+                "label": "Immigrazione, accoglienza e garanzia dei diritti",
+                "value": 2442565588.71
+              },
+              {
+                "code": "001",
+                "label": "Organi costituzionali, a rilevanza costituzionale e Presidenza del Consiglio dei ministri",
+                "value": 2279970990.44
+              },
+              {
+                "code": "032",
+                "label": "Servizi istituzionali e generali delle amministrazioni pubbliche",
+                "value": 1886076236.14
+              },
+              {
+                "code": "018",
+                "label": "Sviluppo sostenibile e tutela del territorio e dell'ambiente",
+                "value": 1663236892.05
+              },
+              {
+                "code": "017",
+                "label": "Ricerca e innovazione",
+                "value": 1478831441.41
+              },
+              {
+                "code": "021",
+                "label": "Tutela e valorizzazione dei beni e attivita' culturali e paesaggistici",
+                "value": 1377383598.38
+              },
+              {
+                "code": "030",
+                "label": "Giovani e sport",
+                "value": 990787826.38
+              },
+              {
+                "code": "020",
+                "label": "Tutela della salute",
+                "value": 776077088.72
+              },
+              {
+                "code": "019",
+                "label": "Casa e assetto urbanistico",
+                "value": 747924702.96
+              },
+              {
+                "code": "010",
+                "label": "Energia e diversificazione delle fonti energetiche",
+                "value": 567213863.79
+              },
+              {
+                "code": "009",
+                "label": "Agricoltura, politiche agroalimentari e pesca",
+                "value": 501705098.2
+              },
+              {
+                "code": "002",
+                "label": "Amministrazione generale e supporto alla rappresentanza generale di Governo e dello Stato sul territorio",
+                "value": 424255188.2
+              },
+              {
+                "code": "016",
+                "label": "Commercio internazionale ed internazionalizzazione del sistema produttivo",
+                "value": 333812644.6
+              },
+              {
+                "code": "015",
+                "label": "Comunicazioni",
+                "value": 304813922.93
+              },
+              {
+                "code": "031",
+                "label": "Turismo",
+                "value": 167559825.3
+              },
+              {
+                "code": "012",
+                "label": "Regolazione dei mercati",
+                "value": 10397663.14
+              }
+            ]
           }
         ]
       }
@@ -10696,41 +10881,41 @@
     {
       "code": "01",
       "label": "Piemonte",
-      "projectCount": 51362,
-      "funding": 78830318069.67046,
-      "fundingGap": 19247518220.659996,
-      "plannedCost": 71549254810.95023,
-      "effectiveCost": 38192764576.94998,
-      "realized": 43489571341.82977,
-      "remaining": 42495223142.100266,
-      "paid": 39040147397.32987,
-      "completedCount": 24964,
-      "delayedCount": 8755,
+      "projectCount": 51461,
+      "funding": 78842166467.85046,
+      "fundingGap": 19263464577.069996,
+      "plannedCost": 71752385415.01024,
+      "effectiveCost": 38351753485.44997,
+      "realized": 43577221865.51979,
+      "remaining": 42363462881.970245,
+      "paid": 39088865734.93986,
+      "completedCount": 25069,
+      "delayedCount": 8777,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
-          "projects": 18137,
-          "funding": 66340383170.130005
+          "projects": 18168,
+          "funding": 66343941188.310005
         },
         {
           "label": "INFRASTRUTTURE SOCIALI",
-          "projects": 22923,
-          "funding": 6826506809.390091
+          "projects": 22948,
+          "funding": 6829904624.860089
         },
         {
           "label": "INFRASTRUTTURE AMBIENTALI E RISORSE IDRICHE",
-          "projects": 7634,
-          "funding": 2425381041.089996
+          "projects": 7666,
+          "funding": 2429211372.3799963
         },
         {
           "label": "INFRASTRUTTURE DEL SETTORE ENERGETICO",
-          "projects": 1119,
-          "funding": 2014604554.2499964
+          "projects": 1128,
+          "funding": 2015320306.0299962
         },
         {
           "label": "OPERE, IMPIANTI ED ATTREZZATURE PER ATTIVITA' PRODUTTIVE, E LA RICERCA E L'IMPRESA SOCIALE",
-          "projects": 932,
-          "funding": 887032378.2599996
+          "projects": 934,
+          "funding": 887378859.7199997
         },
         {
           "label": "INFRASTRUTTURE PER TELECOMUNICAZIONI E TECNOLOGIE INFORMATICHE",
@@ -10880,31 +11065,31 @@
     {
       "code": "02",
       "label": "Valle d'Aosta",
-      "projectCount": 3425,
-      "funding": 9060756723.190004,
+      "projectCount": 3436,
+      "funding": 9063916393.870005,
       "fundingGap": 1781222180.0100002,
-      "plannedCost": 9914306991.110003,
-      "effectiveCost": 5894086397.799995,
-      "realized": 5856306421.180003,
-      "remaining": 4146333178.2099943,
-      "paid": 6175069777.300006,
-      "completedCount": 1653,
-      "delayedCount": 539,
+      "plannedCost": 9916886281.230001,
+      "effectiveCost": 5896785519.019996,
+      "realized": 5860950403.880003,
+      "remaining": 4141914667.9799943,
+      "paid": 6183704557.920006,
+      "completedCount": 1659,
+      "delayedCount": 536,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
-          "projects": 1413,
-          "funding": 8110840147.000002
+          "projects": 1419,
+          "funding": 8111139694.540003
         },
         {
           "label": "INFRASTRUTTURE SOCIALI",
-          "projects": 1091,
-          "funding": 597695250.9599998
+          "projects": 1094,
+          "funding": 600457099.9799998
         },
         {
           "label": "INFRASTRUTTURE AMBIENTALI E RISORSE IDRICHE",
-          "projects": 666,
-          "funding": 236110412.02999988
+          "projects": 668,
+          "funding": 236208686.1499999
         },
         {
           "label": "INFRASTRUTTURE PER TELECOMUNICAZIONI E TECNOLOGIE INFORMATICHE",
@@ -11064,46 +11249,46 @@
     {
       "code": "03",
       "label": "Lombardia",
-      "projectCount": 76779,
-      "funding": 106105464186.59003,
-      "fundingGap": 15188706213.139997,
-      "plannedCost": 108807781589.28992,
-      "effectiveCost": 64308881836.83968,
-      "realized": 62153463970.09022,
-      "remaining": 40725537508.54005,
-      "paid": 65437096333.520195,
-      "completedCount": 38271,
-      "delayedCount": 13604,
+      "projectCount": 77069,
+      "funding": 106164591221.68001,
+      "fundingGap": 15201390791.139997,
+      "plannedCost": 108894175013.86992,
+      "effectiveCost": 64396670282.069664,
+      "realized": 62205612518.79022,
+      "remaining": 40700779388.44008,
+      "paid": 65508751018.580154,
+      "completedCount": 38608,
+      "delayedCount": 13579,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
-          "projects": 25711,
-          "funding": 80519285083.9204
+          "projects": 25809,
+          "funding": 80562170898.33037
         },
         {
           "label": "INFRASTRUTTURE SOCIALI",
-          "projects": 36413,
-          "funding": 19749327202.52004
+          "projects": 36559,
+          "funding": 19756161866.290043
         },
         {
           "label": "INFRASTRUTTURE AMBIENTALI E RISORSE IDRICHE",
-          "projects": 11410,
-          "funding": 4333512707.39
+          "projects": 11451,
+          "funding": 4342702695.129999
         },
         {
           "label": "INFRASTRUTTURE DEL SETTORE ENERGETICO",
-          "projects": 1670,
-          "funding": 390165538.9499996
+          "projects": 1674,
+          "funding": 390254957.5599995
         },
         {
           "label": "OPERE, IMPIANTI ED ATTREZZATURE PER ATTIVITA' PRODUTTIVE, E LA RICERCA E L'IMPRESA SOCIALE",
-          "projects": 602,
-          "funding": 325054519.4399998
+          "projects": 603,
+          "funding": 325179573.60999984
         },
         {
           "label": "INFRASTRUTTURE PER TELECOMUNICAZIONI E TECNOLOGIE INFORMATICHE",
           "projects": 441,
-          "funding": 295972821.21999997
+          "funding": 295984100.22999996
         }
       ],
       "topProjects": [
@@ -11248,41 +11433,41 @@
     {
       "code": "04",
       "label": "Trentino-Alto Adige",
-      "projectCount": 28291,
-      "funding": 33135101034.630116,
-      "fundingGap": 7623894267.89,
-      "plannedCost": 30657410547.889984,
-      "effectiveCost": 13798475702.550018,
-      "realized": 14542425665.829967,
-      "remaining": 19510698338.039974,
-      "paid": 17465064453.310196,
-      "completedCount": 11282,
-      "delayedCount": 6051,
+      "projectCount": 28353,
+      "funding": 33153556972.93011,
+      "fundingGap": 7624149472.830001,
+      "plannedCost": 30469731787.969994,
+      "effectiveCost": 14019340133.510015,
+      "realized": 14765314859.069948,
+      "remaining": 19304805492.939972,
+      "paid": 17695497448.29017,
+      "completedCount": 11340,
+      "delayedCount": 6060,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
-          "projects": 8855,
-          "funding": 25753779580.890015
+          "projects": 8878,
+          "funding": 25758207308.540016
         },
         {
           "label": "INFRASTRUTTURE SOCIALI",
-          "projects": 9775,
-          "funding": 4540614805.360006
+          "projects": 9798,
+          "funding": 4548573566.220005
         },
         {
           "label": "INFRASTRUTTURE AMBIENTALI E RISORSE IDRICHE",
-          "projects": 6923,
-          "funding": 1985246201.5600007
+          "projects": 6933,
+          "funding": 1986990495.3500009
         },
         {
           "label": "OPERE, IMPIANTI ED ATTREZZATURE PER ATTIVITA' PRODUTTIVE, E LA RICERCA E L'IMPRESA SOCIALE",
-          "projects": 742,
-          "funding": 251494333.13000003
+          "projects": 745,
+          "funding": 254134366.9499999
         },
         {
           "label": "INFRASTRUTTURE DEL SETTORE ENERGETICO",
-          "projects": 1077,
-          "funding": 203228857.95000026
+          "projects": 1079,
+          "funding": 204625452.03000027
         },
         {
           "label": "INFRASTRUTTURE PER TELECOMUNICAZIONI E TECNOLOGIE INFORMATICHE",
@@ -11348,16 +11533,16 @@
           "title": "LINEA AV/AC VERONA BRENNERO*TERRITORI COMUNALI*REALIZZAZIONE GALLERIA DEL BRENNERO, TUNNEL FERROVIARIO DI 56 KM TRA FORTEZZA A DUE CANNE A SEMPLICE BINARIO, CON FINESTRE DI ACCESSO, CUNICOLO ESPLORATIVO, SOTTOSTAZIONE ELETTRICA DI FORTEZZA PIS-PERIMETRO C",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 2180714220.67,
+          "funding": 2046460313.02,
           "fundingGap": 0,
-          "plannedCost": 1278805373.75,
-          "effectiveCost": 901908846.9200001,
+          "plannedCost": 1126405570.31,
+          "effectiveCost": 920054742.71,
           "expectedEnd": "2029-03-28",
           "actualEnd": "",
-          "realized": 901908846.92,
-          "remaining": 1278805373.75,
-          "paid": 901908846.92,
-          "progress": 0.41358415438906
+          "realized": 920054742.71,
+          "remaining": 1126405570.31,
+          "paid": 920054742.71,
+          "progress": 0.44958347682406696
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ19G02000010001",
@@ -11399,16 +11584,16 @@
           "title": "LINEA AV/AC VERONA BRENNERO*TERRITORI COMUNALI*REALIZZAZIONE GALLERIA DEL BRENNERO, TUNNEL FERROVIARIO DI 56 KM TRA FORTEZZA A DUE CANNE A SEMPLICE BINARIO, CON FINESTRE DI ACCESSO, CUNICOLO ESPLORATIVO, SOTTOSTAZIONE ELETTRICA DI FORTEZZA PIS-PERIMETRO C",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 1405363718.43,
+          "funding": 1509730986.43,
           "fundingGap": 0,
-          "plannedCost": 151731554.45,
-          "effectiveCost": 1253632163.98,
+          "plannedCost": 221058428.76,
+          "effectiveCost": 1288672557.67,
           "expectedEnd": "2027-07-31",
           "actualEnd": "",
-          "realized": 1253632163.9800003,
-          "remaining": 151731554.45,
-          "paid": 1253632163.9800003,
-          "progress": 0.8920339607034208
+          "realized": 1288672557.6700003,
+          "remaining": 221058428.76000002,
+          "paid": 1288672557.6700003,
+          "progress": 0.8535776037274508
         },
         {
           "key": "MWBDAP#B0182PFOBRE",
@@ -11416,62 +11601,62 @@
           "title": "LINEA AV/AC VERONA BRENNERO*TERRITORI COMUNALI*REALIZZAZIONE GALLERIA DEL BRENNERO, TUNNEL FERROVIARIO DI 56 KM TRA FORTEZZA A DUE CANNE A SEMPLICE BINARIO, CON FINESTRE DI ACCESSO, CUNICOLO ESPLORATIVO, SOTTOSTAZIONE ELETTRICA DI FORTEZZA PIS-PERIMETRO C",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 960777787.12,
+          "funding": 964696557.85,
           "fundingGap": 0,
-          "plannedCost": 500738991.76,
-          "effectiveCost": 460038795.36,
+          "plannedCost": 439118540.87,
+          "effectiveCost": 525578016.98,
           "expectedEnd": "2029-03-28",
           "actualEnd": "",
-          "realized": 460038795.35999995,
-          "remaining": 500738991.76,
-          "paid": 460038795.35999995,
-          "progress": 0.47881914166542
+          "realized": 525578016.97999996,
+          "remaining": 439118540.87,
+          "paid": 525578016.97999996,
+          "progress": 0.5448117469718615
         }
       ]
     },
     {
       "code": "05",
       "label": "Veneto",
-      "projectCount": 45571,
-      "funding": 67266647266.49014,
-      "fundingGap": 17064818537.749994,
-      "plannedCost": 69601509133.93028,
-      "effectiveCost": 41013290742.249985,
-      "realized": 40827657974.71981,
-      "remaining": 33228305240.769913,
-      "paid": 42413650823.819954,
-      "completedCount": 23722,
-      "delayedCount": 6653,
+      "projectCount": 45720,
+      "funding": 67386154901.140144,
+      "fundingGap": 17069331510.199995,
+      "plannedCost": 69746951022.33026,
+      "effectiveCost": 41047318983.83998,
+      "realized": 40879634325.67984,
+      "remaining": 33302585304.03991,
+      "paid": 42491561047.099976,
+      "completedCount": 23790,
+      "delayedCount": 6699,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
-          "projects": 15732,
-          "funding": 50679395760.02999
+          "projects": 15745,
+          "funding": 50689573488.25999
         },
         {
           "label": "INFRASTRUTTURE SOCIALI",
-          "projects": 20922,
-          "funding": 10877044549.579987
+          "projects": 20971,
+          "funding": 10895349575.729986
         },
         {
           "label": "INFRASTRUTTURE AMBIENTALI E RISORSE IDRICHE",
-          "projects": 7180,
-          "funding": 4977268964.799989
+          "projects": 7262,
+          "funding": 5067643585.9999895
         },
         {
           "label": "INFRASTRUTTURE DEL SETTORE ENERGETICO",
-          "projects": 735,
-          "funding": 308168165.6900001
+          "projects": 736,
+          "funding": 308329139.05000013
         },
         {
           "label": "OPERE, IMPIANTI ED ATTREZZATURE PER ATTIVITA' PRODUTTIVE, E LA RICERCA E L'IMPRESA SOCIALE",
-          "projects": 523,
-          "funding": 197607031.62999988
+          "projects": 526,
+          "funding": 198102124.03999987
         },
         {
           "label": "INFRASTRUTTURE PER TELECOMUNICAZIONI E TECNOLOGIE INFORMATICHE",
           "projects": 255,
-          "funding": 113212393.43999998
+          "funding": 113204355.73999998
         }
       ],
       "topProjects": [
@@ -11616,31 +11801,31 @@
     {
       "code": "06",
       "label": "Friuli-Venezia Giulia",
-      "projectCount": 16852,
-      "funding": 19713959595.63998,
-      "fundingGap": 3599716408.280001,
-      "plannedCost": 17100011422.290012,
-      "effectiveCost": 8061769689.309994,
-      "realized": 8278000166.639999,
-      "remaining": 7710113312.18001,
-      "paid": 10234036032.779993,
-      "completedCount": 8215,
-      "delayedCount": 2284,
+      "projectCount": 16867,
+      "funding": 19829059254.97998,
+      "fundingGap": 3602856408.280001,
+      "plannedCost": 17213128389.56001,
+      "effectiveCost": 8067677998.119993,
+      "realized": 8257553383.259997,
+      "remaining": 7708819585.460011,
+      "paid": 10236480334.539991,
+      "completedCount": 8221,
+      "delayedCount": 2292,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
-          "projects": 5262,
-          "funding": 11234723167.510004
+          "projects": 5269,
+          "funding": 11238716745.870005
         },
         {
           "label": "INFRASTRUTTURE SOCIALI",
-          "projects": 8577,
-          "funding": 4281200408.2400036
+          "projects": 8582,
+          "funding": 4391022145.1100025
         },
         {
           "label": "INFRASTRUTTURE AMBIENTALI E RISORSE IDRICHE",
-          "projects": 1800,
-          "funding": 3334414076.710001
+          "projects": 1801,
+          "funding": 3335124126.0800014
         },
         {
           "label": "RICERCA SVILUPPO TECNOLOGICO ED INNOVAZIONE",
@@ -11649,13 +11834,13 @@
         },
         {
           "label": "OPERE, IMPIANTI ED ATTREZZATURE PER ATTIVITA' PRODUTTIVE, E LA RICERCA E L'IMPRESA SOCIALE",
-          "projects": 328,
-          "funding": 223481439.88000008
+          "projects": 329,
+          "funding": 223661439.88000008
         },
         {
           "label": "INFRASTRUTTURE DEL SETTORE ENERGETICO",
-          "projects": 485,
-          "funding": 135991561.84000003
+          "projects": 486,
+          "funding": 136385856.58
         }
       ],
       "topProjects": [
@@ -11800,31 +11985,31 @@
     {
       "code": "07",
       "label": "Liguria",
-      "projectCount": 18608,
-      "funding": 43167154985.96993,
-      "fundingGap": 16895778849.959995,
-      "plannedCost": 53545655172.23002,
-      "effectiveCost": 28151936028.309986,
-      "realized": 29300308120.640053,
-      "remaining": 28434564289.410015,
-      "paid": 28587382026.060028,
-      "completedCount": 10391,
-      "delayedCount": 2703,
+      "projectCount": 18640,
+      "funding": 43196358629.64993,
+      "fundingGap": 16876853549.789995,
+      "plannedCost": 53546553406.070015,
+      "effectiveCost": 28142742575.619984,
+      "realized": 29308585741.79006,
+      "remaining": 28423428887.01003,
+      "paid": 28598835455.870037,
+      "completedCount": 10398,
+      "delayedCount": 2746,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
-          "projects": 7755,
-          "funding": 38161550893.92999
+          "projects": 7778,
+          "funding": 38201153992.12999
         },
         {
           "label": "INFRASTRUTTURE SOCIALI",
-          "projects": 7673,
-          "funding": 2966210001.419993
+          "projects": 7681,
+          "funding": 2953309121.169994
         },
         {
           "label": "INFRASTRUTTURE AMBIENTALI E RISORSE IDRICHE",
           "projects": 2581,
-          "funding": 1843193203.1200006
+          "funding": 1843290694.7500007
         },
         {
           "label": "OPERE, IMPIANTI ED ATTREZZATURE PER ATTIVITA' PRODUTTIVE, E LA RICERCA E L'IMPRESA SOCIALE",
@@ -11834,12 +12019,12 @@
         {
           "label": "INFRASTRUTTURE PER TELECOMUNICAZIONI E TECNOLOGIE INFORMATICHE",
           "projects": 77,
-          "funding": 45440978.69
+          "funding": 45692929.79
         },
         {
           "label": "INFRASTRUTTURE DEL SETTORE ENERGETICO",
-          "projects": 318,
-          "funding": 40986085.63000001
+          "projects": 319,
+          "funding": 43138068.63000001
         }
       ],
       "topProjects": [
@@ -11984,31 +12169,31 @@
     {
       "code": "08",
       "label": "Emilia-Romagna",
-      "projectCount": 50641,
-      "funding": 66303882288.31007,
-      "fundingGap": 11107595230.590002,
-      "plannedCost": 65848815250.43992,
-      "effectiveCost": 45773904512.43004,
-      "realized": 45014325232.47037,
-      "remaining": 28250885130.610012,
-      "paid": 43260852370.580154,
-      "completedCount": 27699,
-      "delayedCount": 6561,
+      "projectCount": 50756,
+      "funding": 66348484413.44007,
+      "fundingGap": 10798451855.370003,
+      "plannedCost": 66018332413.89993,
+      "effectiveCost": 45795230546.47003,
+      "realized": 45102272219.55038,
+      "remaining": 27900759708.230007,
+      "paid": 43346584986.690155,
+      "completedCount": 27782,
+      "delayedCount": 6616,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
-          "projects": 16402,
-          "funding": 50128181000.20988
+          "projects": 16453,
+          "funding": 50151225978.79987
         },
         {
           "label": "INFRASTRUTTURE SOCIALI",
-          "projects": 23917,
-          "funding": 9708535429.289974
+          "projects": 23971,
+          "funding": 9725849401.109974
         },
         {
           "label": "INFRASTRUTTURE AMBIENTALI E RISORSE IDRICHE",
-          "projects": 8894,
-          "funding": 3557335120.02
+          "projects": 8903,
+          "funding": 3561318294.7400002
         },
         {
           "label": "INFRASTRUTTURE DEL SETTORE ENERGETICO",
@@ -12018,12 +12203,12 @@
         {
           "label": "OPERE, IMPIANTI ED ATTREZZATURE PER ATTIVITA' PRODUTTIVE, E LA RICERCA E L'IMPRESA SOCIALE",
           "projects": 312,
-          "funding": 292312556.56
+          "funding": 292547556.56
         },
         {
           "label": "INFRASTRUTTURE PER TELECOMUNICAZIONI E TECNOLOGIE INFORMATICHE",
-          "projects": 336,
-          "funding": 279537721.3299999
+          "projects": 337,
+          "funding": 279562721.3299999
         }
       ],
       "topProjects": [
@@ -12168,31 +12353,31 @@
     {
       "code": "09",
       "label": "Toscana",
-      "projectCount": 38605,
-      "funding": 41887617696.26998,
-      "fundingGap": 10659301371.970003,
-      "plannedCost": 41443348130.7199,
-      "effectiveCost": 26068850168.39007,
-      "realized": 27470237559.87988,
-      "remaining": 21798870095.259914,
-      "paid": 26354444521.83013,
-      "completedCount": 23127,
-      "delayedCount": 4694,
+      "projectCount": 38737,
+      "funding": 42466068784.98002,
+      "fundingGap": 10667367796.360003,
+      "plannedCost": 41977925872.78989,
+      "effectiveCost": 26153905029.67007,
+      "realized": 27631883413.689888,
+      "remaining": 22215073485.789936,
+      "paid": 26478048322.55014,
+      "completedCount": 23099,
+      "delayedCount": 4855,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
-          "projects": 12380,
-          "funding": 29864817921.129906
+          "projects": 12417,
+          "funding": 30271977284.479904
         },
         {
           "label": "INFRASTRUTTURE SOCIALI",
-          "projects": 19971,
-          "funding": 8120702083.609992
+          "projects": 20029,
+          "funding": 8278742617.799991
         },
         {
           "label": "INFRASTRUTTURE AMBIENTALI E RISORSE IDRICHE",
-          "projects": 4741,
-          "funding": 2539303750.270004
+          "projects": 4777,
+          "funding": 2552792306.550004
         },
         {
           "label": "INFRASTRUTTURE DEL SETTORE ENERGETICO",
@@ -12202,7 +12387,7 @@
         {
           "label": "OPERE, IMPIANTI ED ATTREZZATURE PER ATTIVITA' PRODUTTIVE, E LA RICERCA E L'IMPRESA SOCIALE",
           "projects": 451,
-          "funding": 172249726.55999988
+          "funding": 172062390.3799999
         },
         {
           "label": "INFRASTRUTTURE PER TELECOMUNICAZIONI E TECNOLOGIE INFORMATICHE",
@@ -12352,31 +12537,31 @@
     {
       "code": "10",
       "label": "Umbria",
-      "projectCount": 12107,
-      "funding": 29195723497.35997,
-      "fundingGap": 14176295208.599998,
-      "plannedCost": 32963697451.109978,
-      "effectiveCost": 19693366882.849915,
-      "realized": 19845207723.739925,
-      "remaining": 21491907173.07,
-      "paid": 19432986202.720005,
-      "completedCount": 6345,
-      "delayedCount": 2292,
+      "projectCount": 12216,
+      "funding": 29227898159.219967,
+      "fundingGap": 14175450764.159998,
+      "plannedCost": 32973648743.999973,
+      "effectiveCost": 19687668264.119907,
+      "realized": 19887107110.0099,
+      "remaining": 21463146850.16001,
+      "paid": 19482021880.859993,
+      "completedCount": 6386,
+      "delayedCount": 2324,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
-          "projects": 3823,
-          "funding": 23987892596.260014
+          "projects": 3876,
+          "funding": 24005020641.210014
         },
         {
           "label": "INFRASTRUTTURE SOCIALI",
-          "projects": 5360,
-          "funding": 3951931211.9000006
+          "projects": 5406,
+          "funding": 3965750736.9900007
         },
         {
           "label": "INFRASTRUTTURE AMBIENTALI E RISORSE IDRICHE",
-          "projects": 2473,
-          "funding": 1026525346.5200015
+          "projects": 2480,
+          "funding": 1027103251.0500014
         },
         {
           "label": "RICERCA SVILUPPO TECNOLOGICO ED INNOVAZIONE",
@@ -12385,8 +12570,8 @@
         },
         {
           "label": "INFRASTRUTTURE DEL SETTORE ENERGETICO",
-          "projects": 216,
-          "funding": 56886315.91999997
+          "projects": 217,
+          "funding": 57535503.20999997
         },
         {
           "label": "INFRASTRUTTURE PER TELECOMUNICAZIONI E TECNOLOGIE INFORMATICHE",
@@ -12418,16 +12603,16 @@
           "title": "SS.SS. NN. 77 DELLA VAL DI CHIENTI, 3, 16, 78, INTERVALLIVA DI TOLENTINO - SAN SEVERINO E INTERVALLIVA DI MACERATA*TERRITORI REGIONALI*REALIZZAZIONE ASSE VIARIO MARCHE-UMBRIA E QUADRILATERO DI PENETRAZIONE INTERNA, MAXI LOTTO 1: S.S. 77 TRATTO COLLESENTIN",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 2349175396.79,
+          "funding": 2337712821.88,
           "fundingGap": 0,
           "plannedCost": 1145113226.97,
-          "effectiveCost": 1283532854.66,
+          "effectiveCost": 1278489895.42,
           "expectedEnd": "2014-07-09",
           "actualEnd": "2019-03-22",
-          "realized": 1286287802.8999996,
-          "remaining": 17987889.48,
+          "realized": 1289380953.1699996,
+          "remaining": 3432164.3000000003,
           "paid": 1173893002.7600002,
-          "progress": 0.9862085220286699
+          "progress": 0.9973451968783263
         },
         {
           "key": "SA#BDAP%84002490542BDOPUmbria8417312a-4cb1-4880-b4d2-2e65efd8379b",
@@ -12536,36 +12721,36 @@
     {
       "code": "11",
       "label": "Marche",
-      "projectCount": 21093,
-      "funding": 30948703490.789993,
-      "fundingGap": 7134897218.210001,
-      "plannedCost": 21764190291.92006,
-      "effectiveCost": 13205780714.520002,
-      "realized": 11725901618.56998,
-      "remaining": 14120654979.45001,
-      "paid": 12484306987.240002,
-      "completedCount": 11192,
-      "delayedCount": 3245,
+      "projectCount": 21129,
+      "funding": 30977769551.549995,
+      "fundingGap": 7135579008.380001,
+      "plannedCost": 21799797426.19006,
+      "effectiveCost": 13220656429.920002,
+      "realized": 11781683334.919985,
+      "remaining": 14077766241.420006,
+      "paid": 12530690034.240007,
+      "completedCount": 11221,
+      "delayedCount": 3252,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
-          "projects": 8213,
-          "funding": 17559279102.230007
+          "projects": 8230,
+          "funding": 17564704430.06
         },
         {
           "label": "INFRASTRUTTURE SOCIALI",
-          "projects": 9585,
-          "funding": 11571765913.89002
+          "projects": 9601,
+          "funding": 11579961941.690022
         },
         {
           "label": "INFRASTRUTTURE AMBIENTALI E RISORSE IDRICHE",
-          "projects": 2286,
-          "funding": 1359346531.6499991
+          "projects": 2287,
+          "funding": 1373351249.5199995
         },
         {
           "label": "OPERE, IMPIANTI ED ATTREZZATURE PER ATTIVITA' PRODUTTIVE, E LA RICERCA E L'IMPRESA SOCIALE",
-          "projects": 268,
-          "funding": 174239626.04999998
+          "projects": 269,
+          "funding": 175643613.30999997
         },
         {
           "label": "INFRASTRUTTURE DEL SETTORE ENERGETICO",
@@ -12574,8 +12759,8 @@
         },
         {
           "label": "INFRASTRUTTURE PER TELECOMUNICAZIONI E TECNOLOGIE INFORMATICHE",
-          "projects": 163,
-          "funding": 103993822.01
+          "projects": 164,
+          "funding": 104029822.01
         }
       ],
       "topProjects": [
@@ -12602,16 +12787,16 @@
           "title": "SS.SS. NN. 77 DELLA VAL DI CHIENTI, 3, 16, 78, INTERVALLIVA DI TOLENTINO - SAN SEVERINO E INTERVALLIVA DI MACERATA*TERRITORI REGIONALI*REALIZZAZIONE ASSE VIARIO MARCHE-UMBRIA E QUADRILATERO DI PENETRAZIONE INTERNA, MAXI LOTTO 1: S.S. 77 TRATTO COLLESENTIN",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 2349175396.79,
+          "funding": 2337712821.88,
           "fundingGap": 0,
           "plannedCost": 1145113226.97,
-          "effectiveCost": 1283532854.66,
+          "effectiveCost": 1278489895.42,
           "expectedEnd": "2014-07-09",
           "actualEnd": "2019-03-22",
-          "realized": 1286287802.8999996,
-          "remaining": 17987889.48,
+          "realized": 1289380953.1699996,
+          "remaining": 3432164.3000000003,
           "paid": 1173893002.7600002,
-          "progress": 0.9862085220286699
+          "progress": 0.9973451968783263
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ19G02000010001",
@@ -12710,10 +12895,10 @@
           "effectiveCost": 2768914.57,
           "expectedEnd": "2032-10-31",
           "actualEnd": "9999-12-31",
-          "realized": 666177.9199999999,
-          "remaining": 469778218.54,
-          "paid": 666177.9199999999,
-          "progress": 0.0014160609096693583
+          "realized": 808002.94,
+          "remaining": 469636393.52,
+          "paid": 808002.94,
+          "progress": 0.001717531223838695
         }
       ]
     },
@@ -12725,11 +12910,11 @@
       "fundingGap": 40815757266.11001,
       "plannedCost": 90126946715.62033,
       "effectiveCost": 35763465442.25001,
-      "realized": 38213882106.94002,
-      "remaining": 50002230020.77005,
-      "paid": 39478748612.46983,
+      "realized": 38235969923.60001,
+      "remaining": 49952766887.65005,
+      "paid": 39515310681.92983,
       "completedCount": 8619,
-      "delayedCount": 5549,
+      "delayedCount": 5585,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
@@ -12904,31 +13089,31 @@
     {
       "code": "13",
       "label": "Abruzzo",
-      "projectCount": 16339,
-      "funding": 22315740399.100044,
-      "fundingGap": 19269487203.98,
-      "plannedCost": 35512284857.17999,
-      "effectiveCost": 13032301399.369947,
-      "realized": 12900839108.279997,
-      "remaining": 25994317210.219997,
-      "paid": 13060257621.139994,
-      "completedCount": 8212,
-      "delayedCount": 3023,
+      "projectCount": 16337,
+      "funding": 22290433485.780045,
+      "fundingGap": 19270333431.18,
+      "plannedCost": 35491861826.69001,
+      "effectiveCost": 13022795594.409948,
+      "realized": 12935298296.740005,
+      "remaining": 25931017712.179993,
+      "paid": 13090031902.429993,
+      "completedCount": 8215,
+      "delayedCount": 3002,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
           "projects": 5679,
-          "funding": 17537118284.830006
+          "funding": 17534164573.61001
         },
         {
           "label": "INFRASTRUTTURE SOCIALI",
-          "projects": 7572,
-          "funding": 2732268492.7099953
+          "projects": 7570,
+          "funding": 2706776542.8399954
         },
         {
           "label": "INFRASTRUTTURE AMBIENTALI E RISORSE IDRICHE",
           "projects": 2291,
-          "funding": 1607792698.0399995
+          "funding": 1610931445.8099995
         },
         {
           "label": "OPERE, IMPIANTI ED ATTREZZATURE PER ATTIVITA' PRODUTTIVE, E LA RICERCA E L'IMPRESA SOCIALE",
@@ -13088,30 +13273,30 @@
     {
       "code": "14",
       "label": "Molise",
-      "projectCount": 7056,
-      "funding": 18542399104.48998,
-      "fundingGap": 3813168881.41,
-      "plannedCost": 18971917227.49002,
-      "effectiveCost": 12704868865.490005,
-      "realized": 13365960537.119999,
-      "remaining": 8299615539.139986,
-      "paid": 13070912020.029993,
-      "completedCount": 4376,
-      "delayedCount": 1059,
+      "projectCount": 7057,
+      "funding": 18543578496.219982,
+      "fundingGap": 3809986246.39,
+      "plannedCost": 18973320266.680023,
+      "effectiveCost": 12711146304.200008,
+      "realized": 13377363476.099997,
+      "remaining": 8287834914.099986,
+      "paid": 13086203043.759987,
+      "completedCount": 4398,
+      "delayedCount": 1022,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
-          "projects": 2664,
-          "funding": 16728228046.850012
+          "projects": 2665,
+          "funding": 16728944607.320011
         },
         {
           "label": "INFRASTRUTTURE SOCIALI",
-          "projects": 2931,
-          "funding": 957259755.3399998
+          "projects": 2932,
+          "funding": 957722586.5999998
         },
         {
           "label": "INFRASTRUTTURE AMBIENTALI E RISORSE IDRICHE",
-          "projects": 1131,
+          "projects": 1130,
           "funding": 742644920.8700001
         },
         {
@@ -13208,13 +13393,13 @@
           "funding": 4894034.66,
           "fundingGap": 674218867.22,
           "plannedCost": 0,
-          "effectiveCost": 2399138.9,
+          "effectiveCost": 2769533.51,
           "expectedEnd": "2033-01-31",
           "actualEnd": "9999-12-31",
-          "realized": 497806.27,
-          "remaining": 678615095.61,
-          "paid": 497806.27,
-          "progress": 0.0007330243154296057
+          "realized": 1340485.52,
+          "remaining": 677772416.36,
+          "paid": 1340485.52,
+          "progress": 0.001973877268844563
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ11G22000080001",
@@ -13272,46 +13457,46 @@
     {
       "code": "15",
       "label": "Campania",
-      "projectCount": 33290,
-      "funding": 79951341860.73013,
-      "fundingGap": 20878971012.640007,
-      "plannedCost": 64465258336.82999,
-      "effectiveCost": 29214226342.849987,
-      "realized": 42401384275.100105,
-      "remaining": 49173153079.10004,
-      "paid": 42181836605.97009,
-      "completedCount": 12228,
-      "delayedCount": 7122,
+      "projectCount": 33305,
+      "funding": 80032978233.11012,
+      "fundingGap": 20878746402.210007,
+      "plannedCost": 64456676952.19999,
+      "effectiveCost": 29201560039.879982,
+      "realized": 42500544970.30012,
+      "remaining": 49112709396.87002,
+      "paid": 42211861219.10007,
+      "completedCount": 12248,
+      "delayedCount": 7099,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
-          "projects": 6771,
-          "funding": 55942095256.1
+          "projects": 6779,
+          "funding": 56027147675.79001
         },
         {
           "label": "INFRASTRUTTURE SOCIALI",
           "projects": 17339,
-          "funding": 11740084569.789995
+          "funding": 11698812889.379997
         },
         {
           "label": "INFRASTRUTTURE AMBIENTALI E RISORSE IDRICHE",
-          "projects": 7052,
-          "funding": 9451398143.460016
+          "projects": 7053,
+          "funding": 9483974350.790018
         },
         {
           "label": "INFRASTRUTTURE DEL SETTORE ENERGETICO",
-          "projects": 1123,
-          "funding": 1116810281.8899996
+          "projects": 1124,
+          "funding": 1119563212.0199997
         },
         {
           "label": "INFRASTRUTTURE PER L'ATTREZZATURA DI AREE PRODUTTIVE",
           "projects": 360,
-          "funding": 681736547.5599998
+          "funding": 681493256.7999996
         },
         {
           "label": "INFRASTRUTTURE PER TELECOMUNICAZIONI E TECNOLOGIE INFORMATICHE",
-          "projects": 210,
-          "funding": 498331961.7900001
+          "projects": 214,
+          "funding": 498663629.94000006
         }
       ],
       "topProjects": [
@@ -13456,46 +13641,46 @@
     {
       "code": "16",
       "label": "Puglia",
-      "projectCount": 37191,
-      "funding": 52994430768.86964,
-      "fundingGap": 11596167750.130005,
-      "plannedCost": 37454336228.73012,
-      "effectiveCost": 20454505543.31,
-      "realized": 31113617703.260326,
-      "remaining": 23807812553.919895,
-      "paid": 28473997075.74998,
-      "completedCount": 14641,
-      "delayedCount": 9641,
+      "projectCount": 37203,
+      "funding": 52943134494.35963,
+      "fundingGap": 11595082144.150005,
+      "plannedCost": 37501000297.44011,
+      "effectiveCost": 20470158938.770004,
+      "realized": 31085343287.6403,
+      "remaining": 23823883391.389893,
+      "paid": 28612554112.56996,
+      "completedCount": 14709,
+      "delayedCount": 9654,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
-          "projects": 4949,
-          "funding": 31787001153.06999
+          "projects": 4960,
+          "funding": 31818056351.949986
         },
         {
           "label": "INFRASTRUTTURE AMBIENTALI E RISORSE IDRICHE",
-          "projects": 18022,
-          "funding": 10141700236.839993
+          "projects": 18009,
+          "funding": 10069856937.639996
         },
         {
           "label": "INFRASTRUTTURE SOCIALI",
-          "projects": 12786,
-          "funding": 9043871238.349998
+          "projects": 12800,
+          "funding": 9033142768.649998
         },
         {
           "label": "INFRASTRUTTURE PER L'ATTREZZATURA DI AREE PRODUTTIVE",
           "projects": 359,
-          "funding": 585418590.3199999
+          "funding": 585718590.3199999
         },
         {
           "label": "INFRASTRUTTURE DEL SETTORE ENERGETICO",
           "projects": 408,
-          "funding": 514164197.5600001
+          "funding": 514163957.3800001
         },
         {
           "label": "OPERE, IMPIANTI ED ATTREZZATURE PER ATTIVITA' PRODUTTIVE, E LA RICERCA E L'IMPRESA SOCIALE",
           "projects": 268,
-          "funding": 497432352.8900001
+          "funding": 497397803.6700001
         }
       ],
       "topProjects": [
@@ -13579,10 +13764,10 @@
           "effectiveCost": 7657253.3,
           "expectedEnd": "2022-10-18",
           "actualEnd": "2022-10-18",
-          "realized": 4673895.98,
-          "remaining": 1081232354.02,
-          "paid": 4673895.98,
-          "progress": 0.004304143179947625
+          "realized": 4681780.15,
+          "remaining": 1081224469.85,
+          "paid": 4681780.15,
+          "progress": 0.004311403631759188
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ71H92000000007",
@@ -13640,31 +13825,31 @@
     {
       "code": "17",
       "label": "Basilicata",
-      "projectCount": 10695,
-      "funding": 23196836213.010044,
+      "projectCount": 10715,
+      "funding": 23204599997.200043,
       "fundingGap": 6382686603.479997,
-      "plannedCost": 23258372147.01998,
-      "effectiveCost": 14963913106.39994,
-      "realized": 16524868322.79998,
-      "remaining": 12323615354.609976,
-      "paid": 16009239876.489977,
-      "completedCount": 6400,
-      "delayedCount": 1657,
+      "plannedCost": 23264822264.629986,
+      "effectiveCost": 14965004853.319939,
+      "realized": 16541859294.809975,
+      "remaining": 12313616504.349989,
+      "paid": 16027022178.569977,
+      "completedCount": 6417,
+      "delayedCount": 1659,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
-          "projects": 3330,
-          "funding": 19358788515.62002
+          "projects": 3339,
+          "funding": 19364985726.40002
         },
         {
           "label": "INFRASTRUTTURE SOCIALI",
-          "projects": 4942,
-          "funding": 1872403745.5100038
+          "projects": 4951,
+          "funding": 1873770318.920004
         },
         {
           "label": "INFRASTRUTTURE AMBIENTALI E RISORSE IDRICHE",
-          "projects": 1736,
-          "funding": 1529906185.3100004
+          "projects": 1738,
+          "funding": 1530106185.3100004
         },
         {
           "label": "INFRASTRUTTURE DEL SETTORE ENERGETICO",
@@ -13824,31 +14009,31 @@
     {
       "code": "18",
       "label": "Calabria",
-      "projectCount": 22165,
-      "funding": 70430111201.57,
+      "projectCount": 22213,
+      "funding": 70467149800.87999,
       "fundingGap": 26743256405.800003,
-      "plannedCost": 61271864159.79003,
-      "effectiveCost": 22150571091.910007,
-      "realized": 21320733817.629997,
-      "remaining": 51115207997.74003,
-      "paid": 22063180289.730007,
-      "completedCount": 11364,
-      "delayedCount": 5414,
+      "plannedCost": 61298053994.650024,
+      "effectiveCost": 22179113207.260014,
+      "realized": 21414962173.529995,
+      "remaining": 51032430604.870026,
+      "paid": 22162060188.690018,
+      "completedCount": 11416,
+      "delayedCount": 5405,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
-          "projects": 5763,
-          "funding": 53151810850.08009
+          "projects": 5784,
+          "funding": 53187258249.450096
         },
         {
           "label": "INFRASTRUTTURE SOCIALI",
-          "projects": 10133,
-          "funding": 12137406334.849976
+          "projects": 10142,
+          "funding": 12136933677.779976
         },
         {
           "label": "INFRASTRUTTURE AMBIENTALI E RISORSE IDRICHE",
-          "projects": 4536,
-          "funding": 4005353240.9599977
+          "projects": 4553,
+          "funding": 4007222111.429998
         },
         {
           "label": "INFRASTRUTTURE DEL SETTORE ENERGETICO",
@@ -13857,8 +14042,8 @@
         },
         {
           "label": "INFRASTRUTTURE PER TELECOMUNICAZIONI E TECNOLOGIE INFORMATICHE",
-          "projects": 127,
-          "funding": 158209368.84
+          "projects": 129,
+          "funding": 159118077.00000003
         },
         {
           "label": "OPERE, IMPIANTI ED ATTREZZATURE PER ATTIVITA' PRODUTTIVE, E LA RICERCA E L'IMPRESA SOCIALE",
@@ -14008,41 +14193,41 @@
     {
       "code": "19",
       "label": "Sicilia",
-      "projectCount": 27723,
-      "funding": 74796323163.23987,
-      "fundingGap": 22655681839.83999,
-      "plannedCost": 58745812638.25009,
-      "effectiveCost": 22367858388.47999,
-      "realized": 27146441518.779922,
-      "remaining": 44292346930.500015,
-      "paid": 26626160017.909885,
-      "completedCount": 13193,
-      "delayedCount": 4368,
+      "projectCount": 27733,
+      "funding": 74845376185.93988,
+      "fundingGap": 22648446884.099987,
+      "plannedCost": 58692430866.32008,
+      "effectiveCost": 22349085918.75999,
+      "realized": 27184560191.009945,
+      "remaining": 44302554931.92007,
+      "paid": 26681224261.729893,
+      "completedCount": 13200,
+      "delayedCount": 4325,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
-          "projects": 7933,
-          "funding": 53700967226.70993
+          "projects": 7954,
+          "funding": 53826683677.01993
         },
         {
           "label": "INFRASTRUTTURE SOCIALI",
-          "projects": 13661,
-          "funding": 8440675489.530027
+          "projects": 13632,
+          "funding": 8361778918.3300295
         },
         {
           "label": "INFRASTRUTTURE AMBIENTALI E RISORSE IDRICHE",
-          "projects": 4408,
-          "funding": 6085046737.480003
+          "projects": 4422,
+          "funding": 6091431727.760001
         },
         {
           "label": "ISTRUZIONE, FORMAZIONE E SOSTEGNI PER IL MERCATO DEL LAVORO",
-          "projects": 277,
-          "funding": 3283460024.249998
+          "projects": 280,
+          "funding": 3283636689.649998
         },
         {
           "label": "INFRASTRUTTURE DEL SETTORE ENERGETICO",
-          "projects": 899,
-          "funding": 2233956812.3599977
+          "projects": 900,
+          "funding": 2229628300.2699976
         },
         {
           "label": "OPERE, IMPIANTI ED ATTREZZATURE PER ATTIVITA' PRODUTTIVE, E LA RICERCA E L'IMPRESA SOCIALE",
@@ -14192,31 +14377,31 @@
     {
       "code": "20",
       "label": "Sardegna",
-      "projectCount": 24046,
-      "funding": 24595698946.749985,
-      "fundingGap": 6821187250.79,
-      "plannedCost": 17732599687.149975,
-      "effectiveCost": 9121876869.589987,
-      "realized": 11828852528.750015,
-      "remaining": 15628342974.599998,
-      "paid": 12448068689.079983,
-      "completedCount": 11821,
-      "delayedCount": 4700,
+      "projectCount": 24096,
+      "funding": 24577961181.40998,
+      "fundingGap": 6819659473.01,
+      "plannedCost": 17733757937.429977,
+      "effectiveCost": 9130765710.009987,
+      "realized": 11881423190.370012,
+      "remaining": 15553003962.850006,
+      "paid": 12498867959.779985,
+      "completedCount": 11859,
+      "delayedCount": 4713,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
-          "projects": 6376,
-          "funding": 13646190417.660011
+          "projects": 6380,
+          "funding": 13621343452.730013
         },
         {
           "label": "INFRASTRUTTURE SOCIALI",
-          "projects": 12654,
-          "funding": 5252486897.4899845
+          "projects": 12688,
+          "funding": 5261138657.429984
         },
         {
           "label": "INFRASTRUTTURE AMBIENTALI E RISORSE IDRICHE",
-          "projects": 3122,
-          "funding": 3729283255.0900025
+          "projects": 3131,
+          "funding": 3727320472.8000026
         },
         {
           "label": "INFRASTRUTTURE DEL SETTORE ENERGETICO",
@@ -14225,13 +14410,13 @@
         },
         {
           "label": "OPERE, IMPIANTI ED ATTREZZATURE PER ATTIVITA' PRODUTTIVE, E LA RICERCA E L'IMPRESA SOCIALE",
-          "projects": 344,
-          "funding": 476566913.2800001
+          "projects": 345,
+          "funding": 476740135.2200001
         },
         {
           "label": "INFRASTRUTTURE PER L'ATTREZZATURA DI AREE PRODUTTIVE",
-          "projects": 215,
-          "funding": 270356327.72000015
+          "projects": 216,
+          "funding": 270558327.72000015
         }
       ],
       "topProjects": [
@@ -251942,12 +252127,6 @@
       "18",
       "19"
     ],
-    "bands": [
-      "Meno di 5 mila abitanti",
-      "5–20 mila abitanti",
-      "20–100 mila abitanti",
-      "Oltre 100 mila abitanti"
-    ],
     "regionLabels": {
       "10": "Umbria",
       "11": "Marche",
@@ -251960,16 +252139,22 @@
       "18": "Calabria",
       "19": "Sicilia",
       "20": "Sardegna",
-      "09": "Toscana",
-      "06": "Friuli-Venezia Giulia",
-      "02": "Valle D'Aosta",
       "01": "Piemonte",
-      "05": "Veneto",
+      "02": "Valle D'Aosta",
       "03": "Lombardia",
+      "04": "Trentino-Alto Adige",
+      "05": "Veneto",
+      "06": "Friuli-Venezia Giulia",
       "07": "Liguria",
       "08": "Emilia-Romagna",
-      "04": "Trentino-Alto Adige"
+      "09": "Toscana"
     },
+    "bands": [
+      "Meno di 5 mila abitanti",
+      "5–20 mila abitanti",
+      "20–100 mila abitanti",
+      "Oltre 100 mila abitanti"
+    ],
     "coverage": {
       "requestedRegions": 20,
       "includedRegions": 17,

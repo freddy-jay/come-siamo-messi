@@ -83,7 +83,11 @@ void test("l'atlante copre tutti i temi e cita solo prodotti presenti", async ()
 });
 
 void test("il client non carica dati o asset da servizi esterni", async () => {
-  for (const page of ["index.html", "catalogo.html"]) {
+  for (const [page, source] of [
+    ["index.html", "bancaditalia"],
+    ["conti.html", "mef"],
+    ["catalogo.html", "mef"]
+  ] as const) {
     const html = await readFile(new URL(`../public/${page}`, import.meta.url), "utf8");
     const externalUrls = html.match(/https:\/\/[^\s"']+/g) ?? [];
     for (const value of externalUrls) {
@@ -91,7 +95,7 @@ void test("il client non carica dati o asset da servizi esterni", async () => {
       assert.match(new URL(value).hostname, /(^|\.)(rgs\.mef\.gov\.it|comesiamomessi\.it|schema\.org)$/, `${page}: ${value}`);
     }
     // Il collegamento alla fonte ufficiale arriva dal componente condiviso (data-source).
-    assert.match(html, /class="site-header" data-source="mef"/, `${page} deve dichiarare la fonte MEF`);
+    assert.ok(html.includes(`class="site-header" data-source="${source}"`), `${page} deve dichiarare la fonte ${source}`);
   }
   const app = siteSource();
   assert.ok(app.includes("bdap-opendata.rgs.mef.gov.it"), "il componente deve linkare BDAP");

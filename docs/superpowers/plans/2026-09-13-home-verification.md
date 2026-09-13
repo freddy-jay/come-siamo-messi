@@ -27,6 +27,8 @@ translations, both reviewed by the parent.
   error-state links, then checked recovery. The only browser console errors
   came from these deliberate 503 responses.
 
-Snapshot resynchronization is recorded separately; observation years must not
-be confused with acquisition dates. The main lessons verification remains in
+The subsequent [snapshot refresh](../../data-refresh-2026-09-13.md) passed all
+188 tests and brought the wealth headline to Q1 2026 (60.4%). It also corrected
+the homepage source badge to Banca d’Italia and raised the cache version to 200.
+Observation periods must not be confused with acquisition dates. The main lessons verification remains in
 `2026-09-13-site-lessons-verification.md`.

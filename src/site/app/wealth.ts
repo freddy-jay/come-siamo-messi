@@ -166,7 +166,7 @@ function wealthGroupForPercentile(ctx: AppContext, percentile: number): WealthGr
   return groups.find(group => percentile >= group.fromPercentile && percentile < group.toPercentile) ?? groups.find(group => group.key === "d10");
 }
 
-function wealthQuarterLabel(coverage: WealthCoverage): string {
+function wealthQuarterLabel(coverage: Pick<WealthCoverage, "latestQuarter" | "latestYear">): string {
   return coverage.latestQuarter ? t`${coverage.latestQuarter}° trimestre ${coverage.latestYear}` : `${coverage.latestYear}`;
 }
 
@@ -183,10 +183,11 @@ function renderWealthLead(ctx: AppContext): void {
   // Senza la mediana dell'ultimo anno la frase perde il suo numero di apertura e lo dice:
   // riscriverla con un "n.d." in mezzo, o lasciare la copia statica con il numero vecchio,
   // farebbe leggere come attuale un dato che non c'è.
-  lead.textContent =
+  const answer =
     latest.medianWealth === null
       ? t`Il 10% più ricco possiede il ${decimalFormatter.format(top.shareOfNetWealth)}% di tutta la ricchezza netta delle famiglie, la metà meno ricca il ${decimalFormatter.format(bottom.shareOfNetWealth)}%. Per l’ultimo anno la Banca d’Italia non pubblica il patrimonio della famiglia a metà classifica. Qui puoi vedere quanta ricchezza c’è, come è divisa, e dove ti collochi tu.`
       : t`La famiglia italiana a metà classifica possiede ${formatCompactMoney(latest.medianWealth)} fra casa, conti e titoli, tolti i debiti. Il 10% più ricco possiede il ${decimalFormatter.format(top.shareOfNetWealth)}% di tutta la ricchezza netta, la metà meno ricca il ${decimalFormatter.format(bottom.shareOfNetWealth)}%. Qui puoi vedere quanta ricchezza c’è, come è divisa, e dove ti collochi tu.`;
+  lead.textContent = `${answer} ${t`Periodo del dato`}: ${wealthQuarterLabel(data.coverage)}.`;
 }
 
 export function renderWealthPlacement(ctx: AppContext): void {
@@ -420,7 +421,11 @@ function renderWealthTotalScene(ctx: AppContext): SceneView {
       });
     },
     readout:
-      metric(`${measure.label}, ${selected.year}`, formatCompactMoney(selected.value), `${measure.note} · ${wealthValueModeNote(ctx)}`) +
+      metric(
+        `${measure.label}, ${wealthQuarterLabel({ latestYear: row.year, latestQuarter: row.quarter })}`,
+        formatCompactMoney(selected.value),
+        `${measure.note} · ${wealthValueModeNote(ctx)}`
+      ) +
       metric(
         t`Media contro mediana`,
         meanOverMedian === null ? t`n.d.` : t`${decimalFormatter.format(meanOverMedian)} volte`,
@@ -431,7 +436,7 @@ function renderWealthTotalScene(ctx: AppContext): SceneView {
         row.households === null ? t`n.d.` : t`${decimalFormatter.format(row.households / 1_000_000)} milioni`,
         row.households === null ? t`dato non disponibile` : t`numero ricavato dal rapporto fra totale e valore per famiglia`
       ),
-    boundary: t`Patrimonio netto: tutto quello che le famiglie possiedono (case e immobili a valore di mercato, conti, titoli, imprese) meno mutui e altri debiti. Ogni anno mostra il valore di fine anno (ultimo trimestre pubblicato). La mediana dice com’è messa la famiglia “di mezzo”; la media risente dei patrimoni più grandi, e la distanza fra le due è già una misura di quanto la ricchezza è concentrata.`,
+    boundary: t`Patrimonio netto: tutto quello che le famiglie possiedono (case e immobili a valore di mercato, conti, titoli, imprese) meno mutui e altri debiti. Per ogni anno mostriamo l’ultimo trimestre pubblicato, che può precedere la fine dell’anno. La mediana dice com’è messa la famiglia “di mezzo”; la media risente dei patrimoni più grandi, e la distanza fra le due è già una misura di quanto la ricchezza è concentrata.`,
     source: wealthSource(ctx)
   };
 }
@@ -957,7 +962,7 @@ function renderWealthGapScene(ctx: AppContext): SceneView {
         t`il patrimonio medio del 10% più ricco rispetto a quello della metà meno ricca: divisione fra due medie pubblicate, calcolo del portale`
       ) +
       metric(t`Indice di Gini`, row?.gini == null ? t`n.d.` : decimalFormatter.format(row.gini), t`la misura ufficiale di concentrazione nello stesso anno`),
-    boundary: t`Gini e distanza in euro rispondono a domande diverse: il Gini guarda le proporzioni (se tutti i patrimoni raddoppiassero non si muoverebbe), la distanza guarda gli euro (raddoppierebbe anche lei). Per questo possono raccontare storie diverse sullo stesso anno. In Italia dal 2010 sono saliti entrambi. Ogni anno è fotografato al quarto trimestre, come pubblica la Banca d’Italia. Le medie per fascia sono pubblicate dalla fonte; la sottrazione e il rapporto in volte sono calcoli del portale.`,
+    boundary: t`Gini e distanza in euro rispondono a domande diverse: il Gini guarda le proporzioni (se tutti i patrimoni raddoppiassero non si muoverebbe), la distanza guarda gli euro (raddoppierebbe anche lei). Per questo possono raccontare storie diverse sullo stesso anno. In Italia dal 2010 sono saliti entrambi. Per ogni anno mostriamo l’ultimo trimestre pubblicato dalla Banca d’Italia, che può precedere la fine dell’anno. Le medie per fascia sono pubblicate dalla fonte; la sottrazione e il rapporto in volte sono calcoli del portale.`,
     source: wealthSource(ctx)
   };
 }
