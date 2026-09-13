@@ -27,11 +27,12 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=203">
-    <link rel="stylesheet" href="/styles.css?v=203">
-    <link rel="stylesheet" href="/learning.css?v=203">
-    <script defer src="/vendor/echarts.min.js?v=203"></script>
-    <script type="module" src="/app.js?v=203"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=206">
+    <link rel="stylesheet" href="/styles.css?v=206">
+    <link rel="stylesheet" href="/learning.css?v=206">
+    <link rel="stylesheet" href="/civic-data.css?v=206">
+    <script defer src="/vendor/echarts.min.js?v=206"></script>
+    <script type="module" src="/app.js?v=206"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -50,7 +51,7 @@
         <a href="/en/ricchezza">Wealth</a>
         <a href="/en/regioni">Regions</a>
         <a href="/en/europa">Europe</a><a href="/en/lavoro">Jobs</a><a href="/en/crescita">Growth</a><a href="/en/pressione-fiscale">Tax burden</a>
-        <a href="/en/redditi">Income</a>
+        <a href="/en/redditi">Income</a><a href="/en/sanita">Health</a>
         <a href="/europa" hreflang="it" lang="it">Italiano</a>
       </nav>
     </header>
@@ -60,7 +61,7 @@
         <div class="section-heading">
           <div>
             <p class="eyebrow"><span></span> Eurostat · 27 EU countries</p>
-            <h1>How does Italy<br>compare in Europe?</h1>
+            <h1>How does Italy<br>compare in Europe?</h1><p class="section-jump"><a href="#civic-data">Employment, access to care and health outcomes →</a></p>
           </div>
           <!-- Fallback text: as soon as the data arrives, europe.js replaces it with the answer
                for the selected indicator, measure and year, so the opening is a fact, not a promise. -->
@@ -70,7 +71,7 @@
         <noscript><p>Enable JavaScript to explore the comparisons. <a href="https://ec.europa.eu/eurostat/databrowser/">Eurostat</a></p></noscript>
         <p class="next-chapter"><a href="/en/crescita">Next: does Italy grow less than the others? →</a></p>
       </section>
-    </main>
+    <section class="analysis-section" id="civic-data" data-civic-evidence="europe"><p>Loading the additional official evidence…</p></section></main>
 
     <footer data-footer><p>Official data: Eurostat, European Commission. Per-person amounts are calculations by this portal.</p>
       <nav class="footer-links" data-static-links>

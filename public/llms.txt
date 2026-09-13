@@ -4,7 +4,7 @@
 
 ## Pillole e dati
 
-La home è il catalogo di 13 pillole, per 40 lezioni. Ogni indirizzo apre la pillola; aggiungere ?vista=dati per grafici, tabelle e strumenti completi. Il parametro passo identifica una lezione condivisibile. Tutte le lezioni leggono gli snapshot ufficiali correnti; esempi, elaborazioni e limiti sono dichiarati.
+La home è il catalogo di 14 pillole, per 40 lezioni. Ogni indirizzo apre la pillola; aggiungere ?vista=dati per grafici, tabelle e strumenti completi. Il parametro passo identifica una lezione condivisibile. Tutte le lezioni leggono gli snapshot ufficiali correnti; esempi, elaborazioni e limiti sono dichiarati.
 
 ## Pagine
 

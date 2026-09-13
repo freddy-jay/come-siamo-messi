@@ -1,3 +1,6 @@
+import { curriculumEntries } from "./curriculum.ts";
+import { must } from "../errors.ts";
+import { createResearchGuide } from "./research-guides.ts";
 import type { CourseCopy, CourseId } from "./types.ts";
 import type { PracticeExercise } from "./practice.ts";
 
@@ -12,13 +15,18 @@ export interface LearningGuide {
 
 // Teaching cases are deliberately independent of Italian observations. Their
 // assumptions are visible next to the case; course builders own official data.
-export function createLearningGuide(id: CourseId, { t }: CourseCopy): LearningGuide {
+export function createLearningGuide(id: CourseId, copy: CourseCopy): LearningGuide {
+  const { t } = copy;
+  const objective = must(
+    curriculumEntries(copy).find(entry => entry.id === id),
+    "guide objective"
+  ).capability;
   const example = t`Esempio didattico con numeri inventati. Non descrive l’Italia.`;
   const scenario = t`Situazione ipotetica. La conclusione vale per le informazioni indicate.`;
   switch (id) {
     case "conti":
       return {
-        objective: t`Capire come lo Stato possa avere un avanzo prima degli interessi e un disavanzo dopo.`,
+        objective,
         context: t`«Incassiamo più di quanto spendiamo: perché allora mancano soldi?» La risposta cambia se nel conto entrano anche gli interessi.`,
         prediction: {
           id: "accounts-interest",
@@ -74,65 +82,10 @@ export function createLearningGuide(id: CourseId, { t }: CourseCopy): LearningGu
         recall: t`Come spiegheresti a qualcuno un avanzo primario che convive con un disavanzo?`
       };
     case "previsto-e-speso":
-      return {
-        objective: t`Distinguere i soldi autorizzati da quelli pagati, senza chiamare spreco ogni differenza.`,
-        context: t`«Avevano stanziato i soldi: dove sono finiti?» Per rispondere serve seguire il passaggio dall’autorizzazione al pagamento.`,
-        prediction: {
-          id: "execution-gap",
-          scenario: t`Per un progetto sono autorizzati 100. Alla data osservata risultano pagamenti per 60, tutti riferiti a quel progetto.`,
-          assumption: example,
-          prompt: t`Che cosa puoi affermare sui 40 di differenza?`,
-          choices: [
-            {
-              id: "a",
-              label: t`Non risultano ancora pagati; il motivo va verificato.`,
-              feedback: t`Il confronto misura una differenza tra autorizzazione e pagamento. Non ne identifica la causa.`
-            },
-            {
-              id: "b",
-              label: t`Sono stati certamente rubati o sprecati.`,
-              feedback: t`Il divario da solo non prova né un furto né uno spreco. Servono informazioni su impegni, scadenze e stato del progetto.`
-            },
-            {
-              id: "c",
-              label: t`Sono sicuramente un risparmio definitivo.`,
-              feedback: t`Un pagamento può avvenire più tardi. Per chiamarlo risparmio devi sapere che la spesa non sarà più necessaria.`
-            }
-          ],
-          supportedChoice: "a",
-          reasoning: t`Autorizzare permette una spesa; pagare registra l’uscita di denaro. La distanza fra i due importi è una domanda da indagare, non una spiegazione già pronta.`
-        },
-        application: {
-          id: "execution-residuals",
-          scenario: t`Un prospetto riporta 60 autorizzati nell’anno e 80 pagati: 50 per impegni dell’anno, 30 per impegni precedenti.`,
-          assumption: example,
-          prompt: t`Basta il confronto 80 contro 60 per dire che il limite dell’anno è stato superato?`,
-          choices: [
-            {
-              id: "a",
-              label: t`Sì, perché 80 è maggiore di 60.`,
-              feedback: t`Il totale 80 include 30 riferiti a impegni precedenti. Lo stai confrontando con un’autorizzazione di un solo anno.`
-            },
-            {
-              id: "b",
-              label: t`No: prima devo separare i pagamenti per anno di impegno.`,
-              feedback: t`Hai riconosciuto che il totale di cassa mescola periodi diversi. Questo confronto non dimostra da solo uno sforamento.`
-            },
-            {
-              id: "c",
-              label: t`No, perché i 30 precedenti non sono veri pagamenti.`,
-              feedback: t`Anche i pagamenti su impegni precedenti fanno uscire denaro. Vanno distinti, non cancellati.`
-            }
-          ],
-          supportedChoice: "b",
-          reasoning: t`I pagamenti sui residui riguardano impegni di anni precedenti. Per leggere un divario controlla sempre competenza, cassa e periodo; per valutarne la regolarità occorrono i conti pertinenti.`
-        },
-        rule: t`Prima di sottrarre due importi, verifica che misurino la stessa fase della spesa e lo stesso periodo.`,
-        recall: t`Quali informazioni chiederesti prima di commentare «stanziati 100, spesi solo 60»?`
-      };
+      return createResearchGuide(id, copy);
     case "debito-pubblico":
       return {
-        objective: t`Leggere un titolo sul debito distinguendo importo, rapporto con il PIL e costo degli interessi.`,
+        objective,
         context: t`«Il debito sale: quanto dobbiamo preoccuparci?» Un numero solo non descrive né il peso sull’economia né quando cambia il costo per finanziarlo.`,
         prediction: {
           id: "debt-ratio",
@@ -184,179 +137,14 @@ export function createLearningGuide(id: CourseId, { t }: CourseCopy): LearningGu
         recall: t`Perché «debito record» e «debito/PIL in calo» possono essere entrambi veri?`
       };
     case "pensioni":
-      return {
-        objective: t`Capire quali variabili cambiano l’equilibrio tra contributi e pensioni, senza scambiare un esempio per una previsione personale.`,
-        context: t`«Quando toccherà a me, ci saranno ancora i soldi?» I dati di oggi descrivono spesa e beneficiari. Per parlare di domani bisogna rendere esplicite le ipotesi.`,
-        prediction: {
-          id: "pensions-contributors",
-          scenario: t`In un sistema semplificato, 10 persone versano 10 ciascuna e 5 pensionati ricevono 20 ciascuno. Poi chi versa scende a 8; tutto il resto rimane uguale.`,
-          assumption: t`Modello didattico inventato: i contributi dell’anno finanziano le prestazioni dell’anno, senza altre entrate. Non riproduce l’intero sistema italiano.`,
-          prompt: t`Che cosa cambia nel conto annuale?`,
-          choices: [
-            {
-              id: "a",
-              label: t`Entrano 80, escono 100: occorre coprire una differenza di 20.`,
-              feedback: t`Hai tenuto ferme le ipotesi: diminuiscono i contributi totali, mentre le prestazioni restano 100.`
-            },
-            {
-              id: "b",
-              label: t`È dimostrato che nessuno riceverà più una pensione.`,
-              feedback: t`Hai trasformato uno squilibrio del modello in una previsione assoluta. Il conto non decide quali risposte verranno adottate.`
-            },
-            {
-              id: "c",
-              label: t`Non cambia nulla: ogni pensionato ha già versato in passato.`,
-              feedback: t`In questo modello contano le entrate dell’anno. I versamenti passati non aggiungono automaticamente denaro al conto attuale.`
-            }
-          ],
-          supportedChoice: "a",
-          reasoning: t`Meno persone che versano possono creare pressione sul conto, a parità di contributo e prestazioni. Cambiare occupazione, contributi, prestazioni o altre entrate cambia il risultato: il modello non sceglie la soluzione politica.`
-        },
-        application: {
-          id: "pensions-offset",
-          scenario: t`Ora confronta due anni: prima 10 persone versavano 10 ciascuna e 5 pensionati ricevevano 20; dopo, le stesse 10 persone versano 12 ciascuna e i pensionati diventano 6, sempre con 20 ciascuno.`,
-          assumption: t`Stesso modello didattico, senza altre entrate o uscite. Gli importi sono inventati e non rappresentano aliquote contributive.`,
-          prompt: t`L’aumento dei pensionati produce necessariamente un disavanzo?`,
-          choices: [
-            {
-              id: "a",
-              label: t`Sì: se aumentano i pensionati, il conto peggiora sempre.`,
-              feedback: t`Hai considerato solo chi riceve. Qui crescono anche i contributi versati da ogni persona.`
-            },
-            {
-              id: "b",
-              label: t`No: in questo caso entrate e uscite passano entrambe da 100 a 120.`,
-              feedback: t`Hai confrontato i due lati del conto: 10 × 12 e 6 × 20 danno entrambi 120.`
-            },
-            {
-              id: "c",
-              label: t`No: questo dimostra che le pensioni italiane sono garantite per sempre.`,
-              feedback: t`Il pareggio di un caso inventato non verifica le ipotesi sul futuro italiano né l’importo della tua pensione.`
-            }
-          ],
-          supportedChoice: "b",
-          reasoning: t`Il numero di pensionati da solo non determina il risultato. Per una previsione servono ipotesi su lavoro, contributi, demografia, regole e altre entrate. Inoltre, i dati sulle entrate dell’intera protezione sociale mostrati nella pillola non sono un bilancio delle sole pensioni.`
-        },
-        rule: t`Una previsione pensionistica deve mostrare le ipotesi su entrate e prestazioni, non soltanto il numero di anziani.`,
-        recall: t`Quale informazione cercheresti accanto a «ci saranno meno lavoratori per pensionato»?`
-      };
+      return createResearchGuide(id, copy);
     case "regioni":
-      return {
-        objective: t`Interpretare un saldo territoriale senza trasformarlo in un giudizio automatico sugli abitanti o sul governo regionale.`,
-        context: t`«La mia regione mantiene le altre?» Prima di attribuire meriti e colpe bisogna capire quali entrate e spese sono state localizzate.`,
-        prediction: {
-          id: "regions-balance",
-          scenario: t`In un territorio sono attribuite entrate pubbliche per 120 e spese pubbliche per 100. Il saldo è definito come entrate meno spese.`,
-          assumption: example,
-          prompt: t`Che cosa dimostra il saldo +20?`,
-          choices: [
-            {
-              id: "a",
-              label: t`Che ogni abitante versa 20 più di quanto riceve.`,
-              feedback: t`Stai distribuendo un totale allo stesso modo su tutti. Non conosci i versamenti e i servizi ricevuti da ogni persona.`
-            },
-            {
-              id: "b",
-              label: t`Che il governo regionale ha risparmiato 20.`,
-              feedback: t`Il perimetro include amministrazioni diverse. Non coincide con il bilancio del governo regionale.`
-            },
-            {
-              id: "c",
-              label: t`Che, nel perimetro osservato, le entrate attribuite superano le spese di 20.`,
-              feedback: t`Questa è la conclusione che segue dalla definizione del saldo, senza aggiungere giudizi che il conto non misura.`
-            }
-          ],
-          supportedChoice: "c",
-          reasoning: t`Il saldo descrive flussi attribuiti a un territorio. Non indica da solo chi beneficia dei servizi, perché nasce la differenza o se una spesa è efficiente.`
-        },
-        application: {
-          id: "regions-population",
-          scenario: t`Due territori hanno entrambi un saldo di +100 milioni. A ha un milione di abitanti; B ne ha due milioni.`,
-          assumption: example,
-          prompt: t`Qual è il confronto medio per abitante?`,
-          choices: [
-            {
-              id: "a",
-              label: t`A: 100 euro; B: 50 euro. Non sono conti personali.`,
-              feedback: t`Hai diviso ogni saldo per la popolazione del suo territorio e mantenuto il significato di media.`
-            },
-            {
-              id: "b",
-              label: t`Sono uguali anche per abitante, perché il saldo totale è uguale.`,
-              feedback: t`Stai ignorando che lo stesso totale viene diviso tra popolazioni di dimensioni diverse.`
-            },
-            {
-              id: "c",
-              label: t`Ogni abitante di A ha pagato personalmente 100 euro in più.`,
-              feedback: t`Il valore medio per abitante non ricostruisce la posizione fiscale di ciascuno.`
-            }
-          ],
-          supportedChoice: "a",
-          reasoning: t`Il totale risponde a una domanda sulle dimensioni dei flussi; il valore per abitante a una domanda diversa. Nessuno dei due, da solo, misura il merito degli abitanti.`
-        },
-        rule: t`Controlla il perimetro delle amministrazioni, il segno del saldo e il numero di abitanti prima del confronto.`,
-        recall: t`Perché la spesa in una regione non è tutta spesa decisa dalla Regione?`
-      };
+      return createResearchGuide(id, copy);
     case "europa":
-      return {
-        objective: t`Scegliere un confronto europeo adatto alla domanda e distinguere la spesa dai risultati dei servizi.`,
-        context: t`«All’estero pagano meno e funziona tutto meglio?» Servono confronti su risorse, bisogni e risultati: una classifica della sola spesa non risponde a tutto.`,
-        prediction: {
-          id: "europe-denominator",
-          scenario: t`Il paese A spende il 10% del PIL in sanità e ha un PIL per abitante di 20.000 euro. B spende l’8% e ha un PIL per abitante di 40.000 euro.`,
-          assumption: t`Esempio inventato: stesso anno, perimetro e valuta. Gli euro non sono corretti per le differenze dei prezzi.`,
-          prompt: t`Chi spende di più per abitante?`,
-          choices: [
-            {
-              id: "a",
-              label: t`A, perché 10% è maggiore di 8%.`,
-              feedback: t`Le percentuali si applicano a basi diverse. Un rapporto più alto può corrispondere a meno euro per abitante.`
-            },
-            {
-              id: "b",
-              label: t`B: 3.200 euro contro 2.000 di A.`,
-              feedback: t`Hai applicato ogni quota al rispettivo PIL per abitante: 0,08 × 40.000 e 0,10 × 20.000.`
-            },
-            {
-              id: "c",
-              label: t`Sono uguali: una percentuale corregge tutte le differenze.`,
-              feedback: t`La quota sul PIL corregge per la dimensione dell’economia, non rende uguali gli importi per abitante.`
-            }
-          ],
-          supportedChoice: "b",
-          reasoning: t`La quota sul PIL misura il peso nell’economia. Gli euro per abitante misurano una spesa media. Per confrontare cosa si può acquistare occorre considerare anche i prezzi.`
-        },
-        application: {
-          id: "europe-outcomes",
-          scenario: t`Un terzo paese aumenta la spesa sanitaria per abitante del 5%. Un titolo conclude: «Gli ospedali ora funzionano meglio».`,
-          assumption: scenario,
-          prompt: t`Quale verifica risponde davvero a quel titolo?`,
-          choices: [
-            {
-              id: "a",
-              label: t`Basta verificare che siano aumentati gli euro.`,
-              feedback: t`Gli euro misurano risorse spese. Da soli non mostrano se sono cambiati accesso, tempi o risultati delle cure.`
-            },
-            {
-              id: "b",
-              label: t`Il titolo è certamente falso: più spesa significa sprechi.`,
-              feedback: t`Anche questa conclusione attribuisce un risultato senza misurarlo. Il solo aumento non dimostra né miglioramento né spreco.`
-            },
-            {
-              id: "c",
-              label: t`Confrontare anche attese, accesso ed esiti delle cure, tenendo conto di prezzi e bisogni.`,
-              feedback: t`Stai cercando misure del funzionamento del servizio e le condizioni che rendono il confronto interpretabile.`
-            }
-          ],
-          supportedChoice: "c",
-          reasoning: t`Questa pagina confronta la spesa pubblica, non contiene una graduatoria della qualità dei servizi. La domanda «chi fa meglio?» richiede indicatori di risultato e contesti confrontabili.`
-        },
-        rule: t`Scegli prima la domanda: peso economico, risorse per abitante o risultati. Poi scegli l’indicatore.`,
-        recall: t`Un paese può spendere meno in percentuale del PIL ma più euro per abitante? Spiega come.`
-      };
+      return createResearchGuide(id, copy);
     case "lavoro":
       return {
-        objective: t`Capire perché un dato sul lavoro può migliorare senza dimostrare che tutti lavorino meglio o che il merito sia di una sola politica.`,
+        objective,
         context: t`«Dicono che il lavoro va bene, ma io non me ne accorgo.» Il numero di occupati, le ore e gli stipendi rispondono a domande diverse.`,
         prediction: {
           id: "labour-hours",
@@ -412,57 +200,10 @@ export function createLearningGuide(id: CourseId, { t }: CourseCopy): LearningGu
         recall: t`Quale dato aggiungeresti al numero degli occupati per capire se il lavoro è migliorato?`
       };
     case "crescita":
-      return {
-        objective: t`Distinguere quanto cresce un’economia dalla sua dimensione e dal benessere delle singole persone.`,
-        context: t`«L’Italia cresce, ma io sono più povero: come è possibile?» Il PIL descrive la produzione complessiva; una media nazionale non racconta ogni esperienza.`,
-        prediction: {
-          id: "growth-base",
-          scenario: t`Due economie partono da un indice 100. A arriva a 120 e B a 110. Non conosci il loro PIL in euro alla partenza.`,
-          assumption: t`Indici didattici inventati, con lo stesso periodo di riferimento e la stessa definizione.`,
-          prompt: t`Quale conclusione puoi trarre?`,
-          choices: [
-            {
-              id: "a",
-              label: t`A produce sicuramente più euro di B.`,
-              feedback: t`L’indice ha azzerato la differenza di dimensione iniziale. Non conosci i livelli in euro.`
-            },
-            {
-              id: "b",
-              label: t`Ogni persona di A è più ricca di ogni persona di B.`,
-              feedback: t`Stai passando da produzione aggregata e variazioni relative a patrimoni individuali, che questi indici non misurano.`
-            },
-            {
-              id: "c",
-              label: t`A è cresciuta del 20% rispetto alla base; B del 10%.`,
-              feedback: t`Con la base 100, i livelli 120 e 110 descrivono queste variazioni rispetto al riferimento.`
-            }
-          ],
-          supportedChoice: "c",
-          reasoning: t`Un indice confronta percorsi rispetto a una base. Per confrontare le dimensioni servono i livelli; per le condizioni delle persone servono altri dati, inclusa la distribuzione.`
-        },
-        application: {
-          id: "growth-recovery",
-          scenario: t`Una produzione di 100 scende del 10%, fino a 90. L’anno seguente cresce del 10% rispetto a 90.`,
-          assumption: example,
-          prompt: t`È tornata al punto di partenza?`,
-          choices: [
-            { id: "a", label: t`Sì, perché −10% e +10% si annullano.`, feedback: t`Le due percentuali si applicano a basi diverse: prima 100, poi 90.` },
-            { id: "b", label: t`No: arriva a 99.`, feedback: t`Il 10% di 90 è 9. Dopo la ripresa il livello è 99, ancora sotto 100.` },
-            {
-              id: "c",
-              label: t`No: resta a 90 perché la perdita è definitiva.`,
-              feedback: t`La crescita successiva aggiunge produzione: 90 più 9. Una perdita può essere recuperata, ma qui non interamente.`
-            }
-          ],
-          supportedChoice: "b",
-          reasoning: t`Ogni variazione percentuale ha una base. Sommare tassi di periodi successivi può nascondere che il livello non ha ancora recuperato la perdita.`
-        },
-        rule: t`Accanto a una percentuale cerca sempre «rispetto a quando» e controlla il livello raggiunto.`,
-        recall: t`Perché una crescita del 10% non recupera esattamente una caduta del 10%?`
-      };
+      return createResearchGuide(id, copy);
     case "pressione-fiscale":
       return {
-        objective: t`Distinguere la pressione fiscale nazionale dalla tua aliquota e da un aumento deciso per legge.`,
+        objective,
         context: t`«Lo Stato si prende quasi metà di quello che guadagno?» Il rapporto nazionale tra entrate e PIL non è il conto fiscale di una persona.`,
         prediction: {
           id: "tax-burden-denominator",
@@ -514,65 +255,10 @@ export function createLearningGuide(id: CourseId, { t }: CourseCopy): LearningGu
         recall: t`Come può salire la pressione fiscale se tasse e contributi incassati restano uguali?`
       };
     case "le-mie-tasse":
-      return {
-        objective: t`Usare la ricevuta delle tasse per capire le proporzioni del bilancio, senza scambiarla per la destinazione reale della tua IRPEF.`,
-        context: t`«Con le mie tasse che cosa sto pagando?» Una ripartizione aiuta a capire le dimensioni della spesa, ma non segue il percorso del singolo euro.`,
-        prediction: {
-          id: "taxes-receipt",
-          scenario: t`Una ricevuta illustrativa ripartisce 100 euro secondo un bilancio: 70 alle spese correnti senza interessi, 10 agli interessi e 20 al conto capitale.`,
-          assumption: example,
-          prompt: t`Che cosa significano i 10 euro degli interessi?`,
-          choices: [
-            {
-              id: "a",
-              label: t`Che il mio pagamento ha finanziato esattamente 10 euro di interessi.`,
-              feedback: t`La ricevuta applica una proporzione. Non traccia il tuo pagamento nei flussi reali dello Stato.`
-            },
-            {
-              id: "b",
-              label: t`Che gli interessi sono il 10% del bilancio usato nell’esempio.`,
-              feedback: t`Questa è la relazione che la ricevuta rende leggibile: 10 su 100, nel perimetro scelto.`
-            },
-            {
-              id: "c",
-              label: t`Che la mia aliquota IRPEF è il 10%.`,
-              feedback: t`La quota di una spesa nel bilancio non è l’aliquota applicata al tuo reddito.`
-            }
-          ],
-          supportedChoice: "b",
-          reasoning: t`La ricevuta è una lente sulle proporzioni. Una stima dell’imposta personale richiede altre informazioni; il tracciamento del singolo pagamento non deriva da queste quote.`
-        },
-        application: {
-          id: "taxes-scale",
-          scenario: t`Con le stesse quote, cambi l’importo illustrativo da 100 a 1.000 euro.`,
-          assumption: example,
-          prompt: t`Che cosa cambia nella quota degli interessi?`,
-          choices: [
-            {
-              id: "a",
-              label: t`Diventa 100 euro, ma resta il 10% dell’importo.`,
-              feedback: t`L’importo è moltiplicato per dieci, quindi anche gli euro attribuiti a ogni voce. La proporzione resta uguale.`
-            },
-            {
-              id: "b",
-              label: t`Diventa il 100%: dieci volte il 10%.`,
-              feedback: t`Hai moltiplicato anche la quota, ma qui cambia solo l’importo di partenza. Gli interessi sono 100 su 1.000.`
-            },
-            {
-              id: "c",
-              label: t`Prova che lo Stato ha pagato 90 euro di interessi in più.`,
-              feedback: t`Hai cambiato un input dell’esempio, non i pagamenti effettivi dello Stato.`
-            }
-          ],
-          supportedChoice: "a",
-          reasoning: t`Un simulatore può cambiare la rappresentazione senza cambiare il fenomeno osservato. Qui le proporzioni derivano dalle spese autorizzate del bilancio dello Stato, non dai pagamenti effettivi.`
-        },
-        rule: t`Distingui sempre l’importo che inserisci, la quota applicata e il dato pubblico da cui quella quota deriva.`,
-        recall: t`Che cosa risponderesti a chi legge la ricevuta come prova della destinazione della propria IRPEF?`
-      };
+      return createResearchGuide(id, copy);
     case "redditi":
       return {
-        objective: t`Confrontare il tuo reddito con una distribuzione senza inventare una posizione precisa che le classi non consentono di conoscere.`,
+        objective,
         context: t`«Guadagnano davvero tutti più di me?» Prima del confronto devi sapere quali redditi e quali persone compaiono nella tabella.`,
         prediction: {
           id: "income-band",
@@ -628,65 +314,12 @@ export function createLearningGuide(id: CourseId, { t }: CourseCopy): LearningGu
         recall: t`Perché essere a metà di una fascia di reddito non significa superare metà delle persone in quella fascia?`
       };
     case "ricchezza":
-      return {
-        objective: t`Capire come la ricchezza media possa salire senza che la famiglia al centro della distribuzione diventi più ricca.`,
-        context: t`«Se gli italiani sono così ricchi, perché io non me ne accorgo?» Un totale elevato può essere distribuito in modi molto diversi.`,
-        prediction: {
-          id: "wealth-average",
-          scenario: t`Cinque famiglie possiedono 10, 20, 30, 40 e 400. La più ricca passa da 400 a 900; le altre restano ferme.`,
-          assumption: t`Patrimoni netti inventati, espressi nella stessa unità e senza debiti aggiuntivi.`,
-          prompt: t`Che cosa succede alla media (totale diviso famiglie) e alla mediana (valore della famiglia a metà)?`,
-          choices: [
-            {
-              id: "a",
-              label: t`La media sale da 100 a 200; la mediana resta 30.`,
-              feedback: t`Il totale passa da 500 a 1.000, diviso per cinque famiglie. La terza famiglia nell’ordine continua ad avere 30.`
-            },
-            {
-              id: "b",
-              label: t`Tutte le famiglie sono diventate due volte più ricche.`,
-              feedback: t`È raddoppiata la media, ma quattro patrimoni su cinque sono rimasti uguali.`
-            },
-            {
-              id: "c",
-              label: t`Anche la mediana sale a 200.`,
-              feedback: t`La mediana è il valore della famiglia al centro dell’ordinamento, non il totale diviso per il numero di famiglie.`
-            }
-          ],
-          supportedChoice: "a",
-          reasoning: t`La media divide il patrimonio totale per le famiglie. La mediana guarda il valore a metà. La crescita concentrata in alto può spostare molto la prima e lasciare ferma la seconda.`
-        },
-        application: {
-          id: "wealth-net",
-          scenario: t`Tre famiglie: Anna ha una casa da 300.000 euro e un mutuo residuo di 250.000; Bruno ha 100.000 euro senza debiti; Carla ha 600.000 euro senza debiti. Non ci sono altri beni o debiti.`,
-          assumption: example,
-          prompt: t`Qual è il patrimonio netto della famiglia al centro dell’ordinamento?`,
-          choices: [
-            {
-              id: "a",
-              label: t`300.000 euro: il valore intermedio dei beni.`,
-              feedback: t`Hai ordinato i beni senza sottrarre il mutuo. Il patrimonio netto di Anna è 50.000 euro.`
-            },
-            {
-              id: "b",
-              label: t`250.000 euro: il totale netto diviso per tre.`,
-              feedback: t`Questo calcolo dà la media. La famiglia al centro si trova ordinando i tre patrimoni netti.`
-            },
-            {
-              id: "c",
-              label: t`100.000 euro: il patrimonio di Bruno.`,
-              feedback: t`I patrimoni netti ordinati sono 50.000, 100.000 e 600.000 euro. Bruno si trova al centro.`
-            }
-          ],
-          supportedChoice: "c",
-          reasoning: t`Prima sottrai i debiti, poi ordina le famiglie. La mediana è 100.000 euro; la media è 250.000. Il patrimonio non è reddito mensile né denaro tutto immediatamente spendibile.`
-        },
-        rule: t`Per capire «quanto siamo ricchi», cerca patrimonio netto, mediana e quote dei gruppi insieme alla media.`,
-        recall: t`Come può raddoppiare la ricchezza media lasciando invariata quella di quasi tutte le famiglie?`
-      };
+      return createResearchGuide(id, copy);
+    case "sanita":
+      return createResearchGuide(id, copy);
     case "catalogo":
       return {
-        objective: t`Verificare se un numero sostiene davvero un’affermazione, anche quando proviene da una fonte ufficiale.`,
+        objective,
         context: t`«Hanno citato il ministero: allora sarà vero?» L’autorevolezza della fonte non rende corretto ogni confronto o interpretazione.`,
         prediction: {
           id: "sources-period",

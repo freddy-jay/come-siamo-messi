@@ -27,12 +27,12 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=203">
-    <link rel="stylesheet" href="/styles.css?v=203">
-    <link rel="stylesheet" href="/learning.css?v=203">
-    <link rel="stylesheet" href="/home.css?v=203">
-    <script defer src="/vendor/echarts.min.js?v=203"></script>
-    <script type="module" src="/app.js?v=203"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=206">
+    <link rel="stylesheet" href="/styles.css?v=206">
+    <link rel="stylesheet" href="/learning.css?v=206">
+    <link rel="stylesheet" href="/home.css?v=206">
+    <script defer src="/vendor/echarts.min.js?v=206"></script>
+    <script type="module" src="/app.js?v=206"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -53,45 +53,35 @@
         <a href="/ricchezza">Ricchezza</a>
         <a href="/regioni">Regioni</a>
         <a href="/europa">Europa</a><a href="/lavoro">Lavoro</a><a href="/crescita">Crescita</a><a href="/pressione-fiscale">Pressione fiscale</a>
-        <a href="/redditi">Redditi</a>
+        <a href="/redditi">Redditi</a><a href="/sanita">Sanità</a>
         <a href="/en" hreflang="en" lang="en">English</a>
       </nav>
     </header>
 
     <main id="contenuto" class="learning-home" data-learning-home>
-      <nav class="home-reading-bar" aria-label="Come vuoi leggere il paese?"><div class="home-reading-inner"><a href="/#top" data-home-view="lesson">Storie</a><a href="/?vista=dati#pillole" data-home-view="data">Tutti i dati</a></div></nav>
+      <nav class="home-reading-bar" aria-label="Come vuoi leggere il paese?"><div class="home-reading-inner"><a href="/#top" data-home-view="lesson">Voglio capire</a><a href="/?vista=dati#pillole" data-home-view="data">Tutti i dati</a><a href="#pillole">Tutte le domande</a></div></nav>
       <div class="home-feed">
-      <section class="home-chapter" id="top" data-home-chapter="wealth"><p class="home-chapter-number">01 / 04 · Ricchezza</p>
-        <div class="home-chapter-body">
-        <div class="home-lead-copy">
-          <p class="learning-eyebrow">Il paese, visto dai numeri</p>
-          <h1>La ricchezza è di tutti?</h1>
-          <div data-home-headline aria-live="polite"><p class="home-stat-answer">Caricamento dei dati ufficiali…</p></div>
-          <p class="learning-home-period" data-home-period>Banca d’Italia · Conti distributivi sulla ricchezza</p>
-        </div>
-        <div class="home-distribution" data-home-distribution><h2>100 cubetti, tutta la ricchezza</h2><p>Il confronto si basa sui conti distributivi della Banca d’Italia.</p></div>
-        </div>
-        <div class="home-links"><a class="home-primary" href="/ricchezza">Capire il dato →</a><a href="/ricchezza?vista=dati">Solo i dati →</a></div>
-        <a class="home-next" href="#storia-debito"><span>La prossima domanda<strong>Quanto debito è troppo?</strong></span><span aria-hidden="true">→</span></a>
-      </section>
-      <section class="home-chapter" id="storia-debito" data-home-chapter="debt"><p class="home-chapter-number">02 / 04 · Debito</p><div data-home-story="debt"><p>Caricamento dei dati ufficiali…</p></div><a class="home-next" href="#storia-crescita"><span>La prossima domanda<strong>L’Italia tiene il passo?</strong></span><span aria-hidden="true">→</span></a></section>
-      <section class="home-chapter" id="storia-crescita" data-home-chapter="growth"><p class="home-chapter-number">03 / 04 · Crescita</p><div data-home-story="growth"><p>Caricamento dei dati ufficiali…</p></div><a class="home-next" href="#storia-tasse"><span>La prossima domanda<strong>Paghiamo davvero più degli altri?</strong></span><span aria-hidden="true">→</span></a></section>
-      <section class="home-chapter" id="storia-tasse" data-home-chapter="taxes"><p class="home-chapter-number">04 / 04 · Tasse</p><div data-home-story="taxes"><p>Caricamento dei dati ufficiali…</p></div><a class="home-next" href="#pillole"><span>La prossima domanda<strong>Quale domanda ti riguarda?</strong></span><span aria-hidden="true">→</span></a></section>
-      </div>
-      <section class="learning-catalog" id="pillole">
-        <div class="learning-catalog-heading"><p class="learning-eyebrow">I temi del tuo paese</p><h2 data-catalog-title>Una domanda alla volta</h2><p>Leggi il ragionamento, confrontalo con un caso concreto o apri subito i dati. Scegli tu da dove partire.</p></div>
-        <div data-course-catalog><div class="next-grid"><a href="/conti"><span>I conti</span><h3>Da dove arrivano i soldi e dove finiscono?</h3></a><a href="/regioni"><span>Regioni</span><h3>Quali regioni versano più di quanto ricevono?</h3><p>Residuo fiscale regione per regione dal 2000, con i Conti Pubblici Territoriali della Presidenza del Consiglio.</p></a>
-          <a href="/europa"><span>Europa</span><h3>E rispetto ai francesi? Ai tedeschi?</h3><p>Debito, sanità, scuola: confronta tutti i 27 Stati UE, con classifica e valori per abitante.</p></a>
-          <a href="/lavoro"><span>Lavoro</span><h3>Chi ha creato più posti di lavoro?</h3><p>Occupati, disoccupati e inattivi trimestre per trimestre dal 2009, con i governi in carica sullo sfondo. Dati Eurostat.</p></a>
-          <a href="/crescita"><span>Crescita</span><h3>L’Italia cresce meno degli altri?</h3><p>Il PIL italiano contro la media europea e gli altri paesi dal 2000, governo per governo. Dati Eurostat.</p></a>
-          <a href="/pressione-fiscale"><span>Pressione fiscale</span><h3>Le tasse sono salite o scese, e con chi al governo?</h3><p>Tasse e contributi in rapporto al PIL dal 1995, Italia ed Europa, con i governi in carica sullo sfondo. Dati Eurostat.</p></a>
-          <a href="/le-mie-tasse"><span>Le mie tasse</span><h3>Dove vanno le mie tasse?</h3><p>Stima la tua IRPEF e vedi come si divide tra le voci di spesa del bilancio dello Stato.</p></a>
-          <a href="/redditi"><span>Redditi</span><h3>Quanto dichiarano gli italiani, e tu dove ti collochi?</h3><p>Le classi di reddito per fascia d’età nelle dichiarazioni raccolte dal MEF, con il tuo confronto.</p></a>
-          <a href="/previsto-e-speso"><span>Previsto e speso</span><h3>Quanto era previsto e quanto è uscito davvero?</h3><p>Legge di bilancio, spese autorizzate e pagamenti a confronto, anno per anno.</p></a>
-          <a href="/pensioni"><span>Pensioni</span><h3>Quanto costano le pensioni e chi le paga?</h3><p>Spesa pensionistica, finanziamento e beneficiari, con i dati Eurostat trasmessi da ISTAT.</p></a>
-          <a href="/debito-pubblico"><span>Debito pubblico</span><h3>Quanto debito abbiamo e chi lo possiede?</h3><p>Quanto è, in che forma, chi lo detiene e quanto costa in interessi, con i dati Eurostat.</p></a>
-          <a href="/ricchezza"><span>Ricchezza</span><h3>Quanto sono ricche le famiglie italiane?</h3><p>Patrimonio per decili e dove ti collochi, con i conti distributivi della Banca d’Italia.</p></a>
-        </div></div>
+      <section class="home-chapter" id="top" data-home-chapter="pensions"><p class="home-chapter-number">01 / 05 · Pensioni</p><div data-research-home="pensions"><h1>Sto pagando una pensione che non avrò?</h1><p>Caricamento dei dati ufficiali…</p></div><a class="home-next" href="#storia-crescita"><span>La prossima domanda<strong>Se l’Italia cresce, perché io faccio fatica?</strong></span><span aria-hidden="true">→</span></a></section>
+      <section class="home-chapter" id="storia-crescita" data-home-chapter="purchasing-power"><p class="home-chapter-number">02 / 05 · Potere d’acquisto</p><div data-research-home="purchasing-power"><h2>Se l’Italia cresce, perché io faccio fatica?</h2><p>Caricamento dei dati ufficiali…</p></div><a class="home-next" href="#storia-ricchezza"><span>La prossima domanda<strong>Se non eredito niente, parto già indietro?</strong></span><span aria-hidden="true">→</span></a></section>
+      <section class="home-chapter" id="storia-ricchezza" data-home-chapter="wealth"><p class="home-chapter-number">03 / 05 · Ricchezza</p><div class="home-chapter-body"><div class="home-lead-copy"><h2>Se non eredito niente, parto già indietro?</h2><div data-home-headline aria-live="polite"></div><p class="learning-home-period" data-home-period></p><div class="home-links"><a class="home-primary" href="/ricchezza">Capire il dato →</a><a href="/ricchezza?vista=dati">Solo i dati →</a></div></div><div class="home-distribution" data-home-distribution><p>Caricamento dei dati ufficiali…</p></div></div><a class="home-next" href="#storia-debito"><span>La prossima domanda<strong>Il debito può costarmi qualcosa anche senza una crisi?</strong></span><span aria-hidden="true">→</span></a></section>
+      <section class="home-chapter" id="storia-debito" data-home-chapter="debt"><p class="home-chapter-number">04 / 05 · Debito</p><div data-home-story="debt"><p>Caricamento dei dati ufficiali…</p></div><a class="home-next" href="#storia-europa"><span>La prossima domanda<strong>Negli altri paesi si vive meglio con le stesse tasse?</strong></span><span aria-hidden="true">→</span></a></section>
+      <section class="home-chapter" id="storia-europa" data-home-chapter="europe"><p class="home-chapter-number">05 / 05 · Europa</p><div data-research-home="europe"><h2>Negli altri paesi si vive meglio con le stesse tasse?</h2><p>Caricamento dei dati ufficiali…</p></div><a class="home-next" href="#pillole"><span>La prossima domanda<strong>Quale domanda ti riguarda?</strong></span><span aria-hidden="true">→</span></a></section>
+      </div>      <section class="learning-catalog" id="pillole">
+        <div class="learning-catalog-heading"><p class="learning-eyebrow">I temi del tuo paese</p><h2 data-catalog-title>Capire cosa c’entra lo Stato con la tua vita</h2><p>Parti da una domanda che ti riguarda. Ogni pillola dà una risposta, mostra il meccanismo e lascia un criterio da usare altrove.</p></div>
+        <div data-course-catalog><div class="next-grid"><a href="/pensioni"><h3>Sto pagando una pensione che non avrò?</h3><p>Distinguere il futuro del sistema dall’importo della tua pensione.</p></a>
+<a href="/crescita"><h3>Se l’Italia cresce, perché io faccio fatica?</h3><p>Capire perché più lavoro e più PIL possono convivere con uno stipendio che compra meno.</p></a>
+<a href="/debito-pubblico"><h3>Il debito può costarmi qualcosa anche senza una crisi?</h3><p>Seguire interessi, rinnovi e conseguenze sulle scelte pubbliche.</p></a>
+<a href="/sanita"><h3>Pago le tasse: perché devo pagarmi anche le cure?</h3><p>Separare il diritto alle cure dalla possibilità concreta di riceverle.</p></a>
+<a href="/europa"><h3>Negli altri paesi si vive meglio con le stesse tasse?</h3><p>Confrontare lavoro, accesso alle cure e risultati senza un voto unico al paese.</p></a>
+<a href="/pressione-fiscale"><h3>Le tasse le pagano sempre gli stessi?</h3><p>Distinguere chi versa un’imposta, la sua base e chi ne sostiene il costo.</p></a>
+<a href="/ricchezza"><h3>Se non eredito niente, parto già indietro?</h3><p>Separare ciò che guadagni da ciò che possiedi e leggere il divario di partenza.</p></a>
+<a href="/le-mie-tasse"><h3>Perché dal lordo al netto spariscono tanti soldi?</h3><p>Riconoscere contributi, imposte e conguagli quando leggi una busta paga.</p></a>
+<a href="/redditi"><h3>Il mio stipendio è basso o gli altri sembrano tutti ricchi?</h3><p>Scegliere un confronto di reddito che abbia la stessa base del tuo.</p></a>
+<a href="/conti"><h3>Quando dicono «non ci sono soldi», che cosa manca?</h3><p>Distinguere un vincolo di bilancio da una scelta sulle priorità.</p></a>
+<a href="/previsto-e-speso"><h3>I soldi annunciati sono arrivati davvero?</h3><p>Controllare una promessa dall’atto al pagamento, fino al risultato.</p></a>
+<a href="/lavoro"><h3>È davvero merito del governo se il lavoro aumenta?</h3><p>Verificare il risultato e capire che cosa manca per attribuirne la causa.</p></a>
+<a href="/regioni"><h3>Chi decide davvero: governo, Regione o Europa?</h3><p>Ricostruire chi stabilisce le regole, chi organizza un servizio e chi lo controlla.</p></a>
+<a href="/catalogo"><h3>Come capisco chi ha ragione senza fidarmi di chi urla?</h3><p>Risalire da un’affermazione alla fonte e al limite di ciò che dimostra.</p></a></div></div>
       </section>
     </main>
 

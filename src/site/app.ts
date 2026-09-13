@@ -13,6 +13,7 @@ import { type AppContext, createAppContext, playground } from "./context.ts";
 import {
   type AccountMeasure,
   type CatalogMode,
+  type CivicMetric,
   type DriverMeasure,
   type SnapshotGuard,
   type UnitKey,
@@ -22,11 +23,13 @@ import {
   isAtlasSnapshot,
   isCatalogSnapshot,
   isComeVaSnapshot,
+  isCivicEvidenceSnapshot,
   isDebtSnapshot,
   isEuropeSnapshot,
   isHouseholdsSnapshot,
   isInflationSnapshot,
   isPensionsSnapshot,
+  isPublishedEvidenceSnapshot,
   isStateAccountSnapshot,
   isStateSpendingRegionsSnapshot,
   isTerritorialAccountsSnapshot,
@@ -638,7 +641,7 @@ async function initialize(context: AppContext): Promise<void> {
     else if (elements.analysisDeck) await initializeAnalysis(context);
     else if (elements.taxForm) await initializeTaxes(context);
     else if (elements.grid) await initializeCatalog(context);
-    else if (!document.querySelector("[data-europe], [data-regions], [data-come-va]")) await initializeHome(context);
+    else if (!document.querySelector("[data-europe], [data-regions], [data-come-va], [data-civic-evidence]")) await initializeHome(context);
   } catch (error) {
     console.error(error);
     // Sul catalogo il solo riquadro rosso in basso a destra lasciava i puntini nei
@@ -737,10 +740,59 @@ async function initializeComeVa(): Promise<void> {
   }
 }
 
+async function initializeCivicEvidence(): Promise<void> {
+  const root = document.querySelector("[data-civic-evidence]");
+  if (!(root instanceof HTMLElement)) return;
+  const kind = root.dataset["civicEvidence"];
+  const metrics: readonly CivicMetric[] =
+    kind === "health"
+      ? ["unmetCare", "waitingCare", "costCare", "treatableMortality"]
+      : kind === "debt"
+        ? ["interest", "deficit"]
+        : kind === "employment"
+          ? ["employment"]
+          : ["employment", "unmetCare", "treatableMortality"];
+  try {
+    const [snapshot, { mountCivicData }] = await Promise.all([
+      fetchJson("/data/civic-evidence.json", isCivicEvidenceSnapshot),
+      import("./learning/civic-data.ts")
+    ]);
+    mountCivicData(root, snapshot, metrics, { t, locale: LOCALE_TAG });
+  } catch (error) {
+    console.error(error);
+    root.textContent = t`I dati di questo confronto non sono disponibili in questo momento.`;
+    root.setAttribute("role", "alert");
+  }
+}
+
+async function initializePublishedEvidence(): Promise<void> {
+  const root = document.querySelector("[data-published-evidence]");
+  if (!(root instanceof HTMLElement)) return;
+  const kind = mustBeOneOf(root.dataset["publishedEvidence"], ["pensions", "wages"] as const, "published evidence");
+  try {
+    const [snapshot, { mountPublishedData }] = await Promise.all([
+      fetchJson("/data/published-evidence.json", isPublishedEvidenceSnapshot),
+      import("./learning/published-data.ts")
+    ]);
+    mountPublishedData(root, snapshot, kind, { t, locale: LOCALE_TAG });
+  } catch (error) {
+    console.error(error);
+    root.textContent = t`Gli scenari pubblicati non sono disponibili in questo momento.`;
+    root.setAttribute("role", "alert");
+  }
+}
+
 // Un ingresso comune: il lettore monta le lezioni; ogni modulo dati mantiene il
 // proprio contratto e parte solo quando il suo contenitore è visibile.
 async function startDataView(): Promise<void> {
-  await Promise.all([initialize(ctx), initializeEuropeComparison(), initializeRegions(), initializeComeVa()]);
+  await Promise.all([
+    initialize(ctx),
+    initializeEuropeComparison(),
+    initializeRegions(),
+    initializeComeVa(),
+    initializeCivicEvidence(),
+    initializePublishedEvidence()
+  ]);
   ctx.state.dataInitialized = true;
 }
 

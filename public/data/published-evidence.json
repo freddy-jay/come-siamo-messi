@@ -1,0 +1,143 @@
+{
+  "retrievedAt": "2026-09-13T22:43:32.584Z",
+  "pensions": {
+    "source": {
+      "label": "RGS · Rapporto n. 26, Nota di aggiornamento 2025",
+      "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Spesa-soci/Attivita_di_previsione_RGS/2025/nda/Rapporto-2025-n26-NdA.pdf",
+      "sha256": "b6c278e1e92d7d0ef01dc404572282f9a1d8b2f533493f66c02c710921ac5b52",
+      "publication": "2025",
+      "policyCutoff": "DPFP 2025; excludes Budget Law 2026"
+    },
+    "spending": [
+      {
+        "year": 2025,
+        "gdpShare": 15.2
+      },
+      {
+        "year": 2030,
+        "gdpShare": 15.6
+      },
+      {
+        "year": 2035,
+        "gdpShare": 16.6
+      },
+      {
+        "year": 2040,
+        "gdpShare": 17
+      },
+      {
+        "year": 2045,
+        "gdpShare": 16.9
+      },
+      {
+        "year": 2050,
+        "gdpShare": 16
+      },
+      {
+        "year": 2055,
+        "gdpShare": 15
+      },
+      {
+        "year": 2060,
+        "gdpShare": 14.1
+      },
+      {
+        "year": 2065,
+        "gdpShare": 13.9
+      },
+      {
+        "year": 2070,
+        "gdpShare": 14
+      }
+    ],
+    "dependency": [
+      {
+        "year": 2023,
+        "olderPer100WorkingAge": 37.8
+      },
+      {
+        "year": 2030,
+        "olderPer100WorkingAge": 44
+      },
+      {
+        "year": 2040,
+        "olderPer100WorkingAge": 57.3
+      },
+      {
+        "year": 2050,
+        "olderPer100WorkingAge": 63.6
+      },
+      {
+        "year": 2060,
+        "olderPer100WorkingAge": 62.5
+      },
+      {
+        "year": 2070,
+        "olderPer100WorkingAge": 62.4
+      }
+    ],
+    "replacement": [
+      {
+        "year": 2030,
+        "fixedCareerGross": 71.9,
+        "fixedCareerNet": 76.8,
+        "fixedCareerAge": "67+6m",
+        "continuousCareerGross": 70.8,
+        "continuousCareerNet": 75.9,
+        "continuousCareerAge": "67+6m",
+        "continuousCareerYears": "37+6m"
+      },
+      {
+        "year": 2040,
+        "fixedCareerGross": 61.9,
+        "fixedCareerNet": 67.5,
+        "fixedCareerAge": "65+5m",
+        "continuousCareerGross": 68.2,
+        "continuousCareerNet": 73.4,
+        "continuousCareerAge": "68+2m",
+        "continuousCareerYears": "38+2m"
+      },
+      {
+        "year": 2050,
+        "fixedCareerGross": 60.5,
+        "fixedCareerNet": 66.2,
+        "fixedCareerAge": "66+3m",
+        "continuousCareerGross": 68.1,
+        "continuousCareerNet": 73.3,
+        "continuousCareerAge": "69",
+        "continuousCareerYears": "39"
+      },
+      {
+        "year": 2060,
+        "fixedCareerGross": 59,
+        "fixedCareerNet": 64.8,
+        "fixedCareerAge": "67",
+        "continuousCareerGross": 67.9,
+        "continuousCareerNet": 73.2,
+        "continuousCareerAge": "69+9m",
+        "continuousCareerYears": "39+9m"
+      },
+      {
+        "year": 2070,
+        "fixedCareerGross": 58.5,
+        "fixedCareerNet": 64.3,
+        "fixedCareerAge": "67+6m",
+        "continuousCareerGross": 68,
+        "continuousCareerNet": 73.2,
+        "continuousCareerAge": "70+3m",
+        "continuousCareerYears": "40+3m"
+      }
+    ]
+  },
+  "wages": {
+    "source": {
+      "label": "ISTAT · Rapporto annuale 2026, Sintesi, p. 6",
+      "url": "https://www.istat.it/wp-content/uploads/2026/05/Sintesi-Rapporto-Annuale-2026-9giugno2026.pdf",
+      "sha256": "33151d7383a51ecce1ed681cbed5e6aee64ba831654c73a1b62c5dee77c0efa0",
+      "publication": "2026-05-21"
+    },
+    "baselineYear": 2019,
+    "period": "2025-12",
+    "realPayLossPercent": 8.6
+  }
+}

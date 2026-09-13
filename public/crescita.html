@@ -26,11 +26,12 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=203">
-    <link rel="stylesheet" href="/styles.css?v=203">
-    <link rel="stylesheet" href="/learning.css?v=203">
-    <script defer src="/vendor/echarts.min.js?v=203"></script>
-    <script type="module" src="/app.js?v=203"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=206">
+    <link rel="stylesheet" href="/styles.css?v=206">
+    <link rel="stylesheet" href="/learning.css?v=206">
+    <link rel="stylesheet" href="/civic-data.css?v=206">
+    <script defer src="/vendor/echarts.min.js?v=206"></script>
+    <script type="module" src="/app.js?v=206"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -52,7 +53,7 @@
         <a href="/lavoro">Lavoro</a>
         <a href="/crescita">Crescita</a>
         <a href="/pressione-fiscale">Pressione fiscale</a>
-        <a href="/redditi">Redditi</a>
+        <a href="/redditi">Redditi</a><a href="/sanita">Sanità</a>
         <a href="/en/crescita" hreflang="en" lang="en">English</a>
       </nav>
     </header>
@@ -62,7 +63,7 @@
         <div class="section-heading">
           <div>
             <p class="eyebrow"><span></span> Eurostat · Conti nazionali trimestrali</p>
-            <h1>La crescita,<br>governo per governo.</h1>
+            <h1>La crescita,<br>governo per governo.</h1><p class="section-jump"><a href="#published-evidence">Potere d’acquisto degli stipendi →</a></p>
           </div>
           <!-- Testo di riserva con i numeri dello snapshot: come-va.js lo riscrive a ogni governo scelto. -->
           <p data-come-va-lead>Dal T3 2022 al T2 2026, con il governo Meloni, il PIL italiano è cresciuto del 2,6%; la media UE-27 è cresciuta del 4,0%.</p>
@@ -71,7 +72,7 @@
         <noscript><p>Attiva JavaScript per esplorare i dati. <a href="https://ec.europa.eu/eurostat/databrowser/">Eurostat</a></p></noscript>
         <p class="next-chapter"><a href="/pressione-fiscale">E le tasse? Vedi se la pressione fiscale è salita o scesa →</a></p>
       </section>
-    </main>
+    <section class="analysis-section" id="published-evidence" data-published-evidence="wages"><p>Caricamento dei dati ufficiali aggiunti…</p></section></main>
 
     <footer data-footer>
       <p>PIL a prezzi costanti, indice 2015 = 100: Eurostat, conti nazionali trimestrali. La cronologia dei governi è della Presidenza del Consiglio; le variazioni per governo sono calcoli dichiarati del portale.</p>

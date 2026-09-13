@@ -27,11 +27,12 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=203">
-    <link rel="stylesheet" href="/styles.css?v=203">
-    <link rel="stylesheet" href="/learning.css?v=203">
-    <script defer src="/vendor/echarts.min.js?v=203"></script>
-    <script type="module" src="/app.js?v=203"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=206">
+    <link rel="stylesheet" href="/styles.css?v=206">
+    <link rel="stylesheet" href="/learning.css?v=206">
+    <link rel="stylesheet" href="/civic-data.css?v=206">
+    <script defer src="/vendor/echarts.min.js?v=206"></script>
+    <script type="module" src="/app.js?v=206"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -50,7 +51,7 @@
         <a href="/ricchezza">Ricchezza</a>
         <a href="/regioni">Regioni</a>
         <a href="/europa">Europa</a><a href="/lavoro">Lavoro</a><a href="/crescita">Crescita</a><a href="/pressione-fiscale">Pressione fiscale</a>
-        <a href="/redditi">Redditi</a>
+        <a href="/redditi">Redditi</a><a href="/sanita">Sanità</a>
         <a href="/en/debito-pubblico" hreflang="en" lang="en">English</a>
       </nav>
     </header>
@@ -60,7 +61,8 @@
         <div class="section-heading">
           <div>
             <p class="eyebrow"><span></span> Quanto debito c’è, in quattro domande</p>
-            <h2>Debito pubblico:<br>quanto, come, di chi.</h2>
+            <h1>Debito pubblico:<br>quanto, come, di chi.</h1>
+            <p class="section-jump"><a href="#civic-data">Interessi e saldi delle amministrazioni pubbliche →</a></p>
           </div>
           <p><b id="debito-intro-answer"></b> Nel conto dello Stato si vede solo quanto paghiamo di interessi ogni anno, non quanto debito abbiamo in totale. Qui usiamo i dati Eurostat (trasmessi dall’Italia via ISTAT) per rispondere a quattro domande: quanto debito c’è, in che forma, chi lo possiede e per quanto tempo è stato preso in prestito.</p>
         </div>
@@ -117,7 +119,7 @@
         <div id="europe-comparison" data-europe="debt"><p>Caricamento dei dati ufficiali Eurostat…</p></div>
         <p class="next-chapter"><a href="/europa">E sanità, scuola, difesa? Confronta la spesa in Europa →</a></p>
       </section>
-    </main>
+    <section class="analysis-section" id="civic-data" data-civic-evidence="debt"><p>Caricamento dei dati ufficiali aggiunti…</p></section></main>
 
     <footer data-footer>
       <p>Stock, composizione e scadenze vengono da Eurostat, dati trasmessi dall’Italia tramite ISTAT; la scheda sugli interessi dal conto dello Stato pubblicato da BDAP.</p>

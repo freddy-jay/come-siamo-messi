@@ -27,12 +27,12 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=203">
-    <link rel="stylesheet" href="/styles.css?v=203">
-    <link rel="stylesheet" href="/learning.css?v=203">
-    <link rel="stylesheet" href="/home.css?v=203">
-    <script defer src="/vendor/echarts.min.js?v=203"></script>
-    <script type="module" src="/app.js?v=203"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=206">
+    <link rel="stylesheet" href="/styles.css?v=206">
+    <link rel="stylesheet" href="/learning.css?v=206">
+    <link rel="stylesheet" href="/home.css?v=206">
+    <script defer src="/vendor/echarts.min.js?v=206"></script>
+    <script type="module" src="/app.js?v=206"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -53,45 +53,35 @@
         <a href="/en/ricchezza">Wealth</a>
         <a href="/en/regioni">Regions</a>
         <a href="/en/europa">Europe</a><a href="/en/lavoro">Jobs</a><a href="/en/crescita">Growth</a><a href="/en/pressione-fiscale">Tax burden</a>
-        <a href="/en/redditi">Income</a>
+        <a href="/en/redditi">Income</a><a href="/en/sanita">Health</a>
         <a href="/" hreflang="it" lang="it">Italiano</a>
       </nav>
     </header>
 
     <main id="contenuto" class="learning-home" data-learning-home>
-      <nav class="home-reading-bar" aria-label="How would you like to read about Italy?"><div class="home-reading-inner"><a href="/en#top" data-home-view="lesson">Stories</a><a href="/en?vista=dati#pillole" data-home-view="data">All data</a></div></nav>
+      <nav class="home-reading-bar" aria-label="How would you like to read about Italy?"><div class="home-reading-inner"><a href="/en#top" data-home-view="lesson">Help me understand</a><a href="/en?vista=dati#pillole" data-home-view="data">All data</a><a href="#pillole">All the questions</a></div></nav>
       <div class="home-feed">
-      <section class="home-chapter" id="top" data-home-chapter="wealth"><p class="home-chapter-number">01 / 04 · Wealth</p>
-        <div class="home-chapter-body">
-        <div class="home-lead-copy">
-          <p class="learning-eyebrow">The country, through its numbers</p>
-          <h1>Is wealth really shared?</h1>
-          <div data-home-headline aria-live="polite"><p class="home-stat-answer">Loading the official data…</p></div>
-          <p class="learning-home-period" data-home-period>Banca d’Italia · Conti distributivi sulla ricchezza</p>
-        </div>
-        <div class="home-distribution" data-home-distribution><h2>100 cubes, all the wealth</h2><p>The comparison uses Banca d’Italia’s distributional wealth accounts.</p></div>
-        </div>
-        <div class="home-links"><a class="home-primary" href="/en/ricchezza">Understand the figure →</a><a href="/en/ricchezza?vista=dati">Data only →</a></div>
-        <a class="home-next" href="#storia-debito"><span>Next question<strong>How much debt is too much?</strong></span><span aria-hidden="true">→</span></a>
-      </section>
-      <section class="home-chapter" id="storia-debito" data-home-chapter="debt"><p class="home-chapter-number">02 / 04 · Debt</p><div data-home-story="debt"><p>Loading the official data…</p></div><a class="home-next" href="#storia-crescita"><span>Next question<strong>Is Italy keeping up?</strong></span><span aria-hidden="true">→</span></a></section>
-      <section class="home-chapter" id="storia-crescita" data-home-chapter="growth"><p class="home-chapter-number">03 / 04 · Growth</p><div data-home-story="growth"><p>Loading the official data…</p></div><a class="home-next" href="#storia-tasse"><span>Next question<strong>Do we really pay more than others?</strong></span><span aria-hidden="true">→</span></a></section>
-      <section class="home-chapter" id="storia-tasse" data-home-chapter="taxes"><p class="home-chapter-number">04 / 04 · Taxes</p><div data-home-story="taxes"><p>Loading the official data…</p></div><a class="home-next" href="#pillole"><span>Next question<strong>Which question concerns you?</strong></span><span aria-hidden="true">→</span></a></section>
-      </div>
-      <section class="learning-catalog" id="pillole">
-        <div class="learning-catalog-heading"><p class="learning-eyebrow">The topics that shape your country</p><h2 data-catalog-title>One question at a time</h2><p>Read the reasoning, try applying it to a concrete case, or go straight to the data. Choose where to start.</p></div>
-        <div data-course-catalog><div class="next-grid"><a href="/en/conti"><span>The accounts</span><h3>Where does the money come from and where does it go?</h3></a><a href="/en/regioni"><span>Regions</span><h3>Which regions pay in more than they receive?</h3><p>Fiscal residual region by region since 2000, from the Territorial Public Accounts of the Prime Minister’s Office.</p></a>
-          <a href="/en/europa"><span>Europe</span><h3>And compared with the French? The Germans?</h3><p>Debt, health, education: compare all 27 EU countries, with rankings and amounts per person.</p></a>
-          <a href="/en/lavoro"><span>Jobs</span><h3>Who created more jobs?</h3><p>Employed, unemployed and inactive people quarter by quarter since 2009, with the governments in office in the background. Eurostat data.</p></a>
-          <a href="/en/crescita"><span>Growth</span><h3>Does Italy grow less than the others?</h3><p>Italian GDP against the European average and the other countries since 2000, government by government. Eurostat data.</p></a>
-          <a href="/en/pressione-fiscale"><span>Tax burden</span><h3>Did taxes go up or down, and under which government?</h3><p>Taxes and social contributions as a share of GDP since 1995, Italy and Europe, with the governments in office in the background. Eurostat data.</p></a>
-          <a href="/en/le-mie-tasse"><span>My taxes</span><h3>Where do my taxes go?</h3><p>Estimate your IRPEF and see how it splits across the spending items of the State budget.</p></a>
-          <a href="/en/redditi"><span>Income</span><h3>How much do Italians declare, and where do you stand?</h3><p>Income bands by age group from the tax returns collected by the MEF, with your own comparison.</p></a>
-          <a href="/en/previsto-e-speso"><span>Planned vs spent</span><h3>How much was planned, and how much actually went out?</h3><p>Budget law, authorised spending and payments side by side, year by year.</p></a>
-          <a href="/en/pensioni"><span>Pensions</span><h3>How much do pensions cost, and who pays?</h3><p>Pension spending, funding and beneficiaries, with Eurostat data transmitted by ISTAT.</p></a>
-          <a href="/en/debito-pubblico"><span>Public debt</span><h3>How much debt do we have, and who holds it?</h3><p>How much, in what form, who holds it and what it costs in interest, with Eurostat data.</p></a>
-          <a href="/en/ricchezza"><span>Wealth</span><h3>How wealthy are Italian households?</h3><p>Wealth by decile and where you stand, from Banca d’Italia’s distributional wealth accounts.</p></a>
-        </div></div>
+      <section class="home-chapter" id="top" data-home-chapter="pensions"><p class="home-chapter-number">01 / 05 · Pensions</p><div data-research-home="pensions"><h1>Am I paying for a pension I will never receive?</h1><p>Loading the official data…</p></div><a class="home-next" href="#storia-crescita"><span>Next question<strong>If Italy grows, why am I struggling?</strong></span><span aria-hidden="true">→</span></a></section>
+      <section class="home-chapter" id="storia-crescita" data-home-chapter="purchasing-power"><p class="home-chapter-number">02 / 05 · Purchasing power</p><div data-research-home="purchasing-power"><h2>If Italy grows, why am I struggling?</h2><p>Loading the official data…</p></div><a class="home-next" href="#storia-ricchezza"><span>Next question<strong>If I inherit nothing, am I already starting behind?</strong></span><span aria-hidden="true">→</span></a></section>
+      <section class="home-chapter" id="storia-ricchezza" data-home-chapter="wealth"><p class="home-chapter-number">03 / 05 · Wealth</p><div class="home-chapter-body"><div class="home-lead-copy"><h2>If I inherit nothing, am I already starting behind?</h2><div data-home-headline aria-live="polite"></div><p class="learning-home-period" data-home-period></p><div class="home-links"><a class="home-primary" href="/en/ricchezza">Understand the data →</a><a href="/en/ricchezza?vista=dati">Data only →</a></div></div><div class="home-distribution" data-home-distribution><p>Loading official data…</p></div></div><a class="home-next" href="#storia-debito"><span>The next question<strong>Can debt cost me something even without a crisis?</strong></span><span aria-hidden="true">→</span></a></section>
+      <section class="home-chapter" id="storia-debito" data-home-chapter="debt"><p class="home-chapter-number">04 / 05 · Public debt</p><div data-home-story="debt"><p>Loading the official data…</p></div><a class="home-next" href="#storia-europa"><span>Next question<strong>Do people live better in other countries with the same taxes?</strong></span><span aria-hidden="true">→</span></a></section>
+      <section class="home-chapter" id="storia-europa" data-home-chapter="europe"><p class="home-chapter-number">05 / 05 · Europe</p><div data-research-home="europe"><h2>Do people live better in other countries with the same taxes?</h2><p>Loading the official data…</p></div><a class="home-next" href="#pillole"><span>Next question<strong>Which question concerns you?</strong></span><span aria-hidden="true">→</span></a></section>
+      </div>      <section class="learning-catalog" id="pillole">
+        <div class="learning-catalog-heading"><p class="learning-eyebrow">The topics that shape your country</p><h2 data-catalog-title>Understand how the State connects to your life</h2><p>Start with a question that concerns you. Each lesson gives an answer, shows the mechanism and leaves you with a criterion to use elsewhere.</p></div>
+        <div data-course-catalog><div class="next-grid"><a href="/en/pensioni"><h3>Am I paying for a pension I will not receive?</h3><p>Distinguish the future of the system from the amount of your pension.</p></a>
+<a href="/en/crescita"><h3>If Italy grows, why am I struggling?</h3><p>Understand why more employment and more GDP can coexist with a salary that buys less.</p></a>
+<a href="/en/debito-pubblico"><h3>Can debt cost me something even without a crisis?</h3><p>Follow interest payments, refinancing and consequences for public choices.</p></a>
+<a href="/en/sanita"><h3>I pay taxes: why do I also have to pay for healthcare?</h3><p>Separate the right to healthcare from the practical possibility of receiving it.</p></a>
+<a href="/en/europa"><h3>Do people live better in other countries with the same taxes?</h3><p>Compare work, access to healthcare and outcomes without giving the country a single score.</p></a>
+<a href="/en/pressione-fiscale"><h3>Do the same people always pay the taxes?</h3><p>Distinguish who pays a tax, its base and who bears its cost.</p></a>
+<a href="/en/ricchezza"><h3>If I inherit nothing, am I already starting behind?</h3><p>Separate what you earn from what you own and read the starting gap.</p></a>
+<a href="/en/le-mie-tasse"><h3>Why does so much money disappear between gross and net pay?</h3><p>Recognise contributions, taxes and adjustments when you read a payslip.</p></a>
+<a href="/en/redditi"><h3>Is my salary low, or does everyone else seem rich?</h3><p>Choose an income comparison with the same basis as yours.</p></a>
+<a href="/en/conti"><h3>When they say “there is no money,” what is missing?</h3><p>Distinguish a budget constraint from a choice about priorities.</p></a>
+<a href="/en/previsto-e-speso"><h3>Did the announced money actually arrive?</h3><p>Track a promise from the legal act to payment and the result.</p></a>
+<a href="/en/lavoro"><h3>Is it really the government&#39;s merit if employment increases?</h3><p>Verify the result and understand what is missing to attribute its cause.</p></a>
+<a href="/en/regioni"><h3>Who really decides: the government, the region, or Europe?</h3><p>Identify who sets the rules, who organizes a service, and who oversees it.</p></a>
+<a href="/en/catalogo"><h3>How can I tell who is right without trusting whoever shouts loudest?</h3><p>Trace a claim back to its source and to the limits of what it shows.</p></a></div></div>
       </section>
     </main>
 

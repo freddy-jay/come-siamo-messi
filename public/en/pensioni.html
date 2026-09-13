@@ -27,11 +27,12 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=203">
-    <link rel="stylesheet" href="/styles.css?v=203">
-    <link rel="stylesheet" href="/learning.css?v=203">
-    <script defer src="/vendor/echarts.min.js?v=203"></script>
-    <script type="module" src="/app.js?v=203"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=206">
+    <link rel="stylesheet" href="/styles.css?v=206">
+    <link rel="stylesheet" href="/learning.css?v=206">
+    <link rel="stylesheet" href="/civic-data.css?v=206">
+    <script defer src="/vendor/echarts.min.js?v=206"></script>
+    <script type="module" src="/app.js?v=206"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -50,7 +51,7 @@
         <a href="/en/ricchezza">Wealth</a>
         <a href="/en/regioni">Regions</a>
         <a href="/en/europa">Europe</a><a href="/en/lavoro">Jobs</a><a href="/en/crescita">Growth</a><a href="/en/pressione-fiscale">Tax burden</a>
-        <a href="/en/redditi">Income</a>
+        <a href="/en/redditi">Income</a><a href="/en/sanita">Health</a>
         <a href="/pensioni" hreflang="it" lang="it">Italiano</a>
       </nav>
     </header>
@@ -60,7 +61,7 @@
         <div class="section-heading">
           <div>
             <p class="eyebrow"><span></span> One topic, four questions</p>
-            <h1>Pensions:<br>spending, funding, people.</h1>
+            <h1>Pensions:<br>spending, funding, people.</h1><p class="section-jump"><a href="#published-evidence">Future scenarios and model career pensions →</a></p>
           </div>
           <p>The State budget shows only part of pension spending. Here we use Eurostat data (transmitted by Italy via ISTAT) to look at the whole system: how much it costs, who pays for it, who receives a pension, and how many people are approaching retirement age.</p>
         </div>
@@ -111,7 +112,7 @@
         </div>
         <p class="next-chapter"><a href="/en/debito-pubblico">Continue: how much debt we have, who holds it, and how much it costs us each year →</a></p>
       </section>
-    </main>
+    <section class="analysis-section" id="published-evidence" data-published-evidence="pensions"><p>Loading the additional official evidence…</p></section></main>
 
     <footer data-footer>
       <p>Pension spending, funding and beneficiaries come from Eurostat, data transmitted by Italy through ISTAT; the card on the “Pension policy” mission comes from the State budget published by BDAP (the MEF open-data portal).</p>

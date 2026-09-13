@@ -1352,6 +1352,153 @@ export function isTerritorialAccountsSnapshot(value: unknown): value is Territor
 }
 
 // ---------------------------------------------------------------------------
+// public/data/civic-evidence.json — indicatori sociali e di finanza pubblica
+// ---------------------------------------------------------------------------
+
+export type CivicMetric = "employment" | "unmetCare" | "waitingCare" | "costCare" | "treatableMortality" | "interest" | "deficit";
+
+export interface CivicObservation {
+  readonly geo: string;
+  readonly year: number;
+  readonly value: number | null;
+  readonly flag: string;
+}
+
+export interface CivicSeries {
+  readonly id: CivicMetric;
+  readonly code: string;
+  readonly unit: string;
+  readonly filters: Readonly<Record<string, string>>;
+  readonly apiUrl: string;
+  readonly updated: string;
+  readonly observations: readonly CivicObservation[];
+}
+
+export interface CivicEvidenceSnapshot {
+  readonly source: { readonly label: string; readonly retrievedAt: string };
+  readonly series: readonly CivicSeries[];
+}
+
+export interface CivicSpec {
+  readonly id: CivicMetric;
+  readonly code: string;
+  readonly unit: string;
+  readonly filters: Readonly<Record<string, string>>;
+}
+
+export const CIVIC_METRIC_SPECS: readonly CivicSpec[] = [
+  { id: "employment", code: "lfsi_emp_a", unit: "PC_POP", filters: { freq: "A", indic_em: "EMP_LFS", sex: "T", age: "Y20-64", unit: "PC_POP" } },
+  {
+    id: "unmetCare",
+    code: "hlth_silc_08",
+    unit: "PC",
+    filters: { freq: "A", unit: "PC", quant_inc: "TOTAL", reason: "TXP_TFAR_WLIST", age: "Y_GE16", sex: "T" }
+  },
+  { id: "waitingCare", code: "hlth_silc_08", unit: "PC", filters: { freq: "A", unit: "PC", quant_inc: "TOTAL", reason: "WLIST", age: "Y_GE16", sex: "T" } },
+  { id: "costCare", code: "hlth_silc_08", unit: "PC", filters: { freq: "A", unit: "PC", quant_inc: "TOTAL", reason: "TXP", age: "Y_GE16", sex: "T" } },
+  { id: "treatableMortality", code: "hlth_cd_apr", unit: "RT", filters: { freq: "A", mortalit: "TRT", sex: "T", icd10: "TOTAL", unit: "RT" } },
+  { id: "interest", code: "gov_10a_main", unit: "MIO_EUR", filters: { freq: "A", unit: "MIO_EUR", sector: "S13", na_item: "D41PAY" } },
+  { id: "deficit", code: "gov_10a_main", unit: "MIO_EUR", filters: { freq: "A", unit: "MIO_EUR", sector: "S13", na_item: "B9" } }
+];
+
+const CIVIC_GEOS: readonly string[] = [
+  "AT",
+  "BE",
+  "BG",
+  "HR",
+  "CY",
+  "CZ",
+  "DK",
+  "EE",
+  "FI",
+  "FR",
+  "DE",
+  "EL",
+  "HU",
+  "IE",
+  "IT",
+  "LV",
+  "LT",
+  "LU",
+  "MT",
+  "NL",
+  "PL",
+  "PT",
+  "RO",
+  "SK",
+  "SI",
+  "ES",
+  "SE",
+  "EU27_2020"
+];
+
+export function isCivicEvidenceSnapshot(value: unknown): value is CivicEvidenceSnapshot {
+  if (!isRecord(value)) return false;
+  const source = recordAt(value, "source");
+  if (source?.["label"] !== "Eurostat" || typeof source["retrievedAt"] !== "string" || !Number.isFinite(Date.parse(source["retrievedAt"]))) return false;
+  const series = value["series"];
+  if (!Array.isArray(series) || series.length !== CIVIC_METRIC_SPECS.length) return false;
+  const seen = new Set<string>();
+  for (const candidate of series) {
+    if (!isRecord(candidate)) return false;
+    const id = candidate["id"];
+    const spec = CIVIC_METRIC_SPECS.find(metric => metric.id === id);
+    if (spec === undefined || typeof id !== "string" || seen.has(id)) return false;
+    seen.add(id);
+    if (
+      candidate["code"] !== spec.code ||
+      candidate["unit"] !== spec.unit ||
+      typeof candidate["apiUrl"] !== "string" ||
+      typeof candidate["updated"] !== "string" ||
+      !Number.isFinite(Date.parse(candidate["updated"]))
+    )
+      return false;
+    let url: URL;
+    try {
+      url = new URL(candidate["apiUrl"]);
+    } catch {
+      return false;
+    }
+    if (
+      url.protocol !== "https:" ||
+      url.hostname !== "ec.europa.eu" ||
+      url.port ||
+      url.username ||
+      url.password ||
+      url.pathname !== "/eurostat/api/dissemination/statistics/1.0/data/" + spec.code
+    )
+      return false;
+    const filters = candidate["filters"];
+    if (
+      !isRecord(filters) ||
+      Object.keys(filters).length !== Object.keys(spec.filters).length ||
+      Object.entries(spec.filters).some(([key, value]) => filters[key] !== value || url.searchParams.get(key) !== value)
+    )
+      return false;
+    const observations = candidate["observations"];
+    if (!Array.isArray(observations)) return false;
+    const observationKeys = new Set<string>();
+    for (const row of observations) {
+      if (
+        !isRecord(row) ||
+        typeof row["geo"] !== "string" ||
+        !CIVIC_GEOS.includes(row["geo"]) ||
+        typeof row["year"] !== "number" ||
+        !Number.isInteger(row["year"]) ||
+        row["year"] < 1900 ||
+        (row["value"] !== null && (typeof row["value"] !== "number" || !Number.isFinite(row["value"]))) ||
+        typeof row["flag"] !== "string"
+      )
+        return false;
+      const key = `${row["geo"]}:${row["year"]}`;
+      if (observationKeys.has(key)) return false;
+      observationKeys.add(key);
+    }
+  }
+  return seen.size === CIVIC_METRIC_SPECS.length;
+}
+
+// ---------------------------------------------------------------------------
 // Lo stato dell'applicazione e i nodi della pagina
 // ---------------------------------------------------------------------------
 
@@ -1550,4 +1697,122 @@ export interface PageElements {
   readonly wealthEstimateMethod: HTMLElement | null;
   readonly wealthLocatorBoundary: HTMLElement | null;
   readonly error: HTMLElement | null;
+}
+
+// Reviewed, versioned official PDF tables.
+export interface PublishedSource {
+  readonly label: string;
+  readonly url: string;
+  readonly sha256: string;
+  readonly publication: string;
+}
+
+export interface PublishedEvidenceSnapshot {
+  readonly retrievedAt: string;
+  readonly pensions: {
+    readonly source: PublishedSource & { readonly policyCutoff: string };
+    readonly spending: readonly { readonly year: number; readonly gdpShare: number }[];
+    readonly dependency: readonly { readonly year: number; readonly olderPer100WorkingAge: number }[];
+    readonly replacement: readonly {
+      readonly year: number;
+      readonly fixedCareerGross: number;
+      readonly fixedCareerNet: number;
+      readonly fixedCareerAge: string;
+      readonly continuousCareerGross: number;
+      readonly continuousCareerNet: number;
+      readonly continuousCareerAge: string;
+      readonly continuousCareerYears: string;
+    }[];
+  };
+  readonly wages: {
+    readonly source: PublishedSource;
+    readonly baselineYear: number;
+    readonly period: string;
+    readonly realPayLossPercent: number;
+  };
+}
+
+function isPublishedFiniteNumber(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value);
+}
+
+function isPublishedSource(value: unknown, policyCutoff: boolean): value is PublishedSource {
+  if (!isRecord(value)) return false;
+  if (typeof value["label"] !== "string" || typeof value["url"] !== "string" || typeof value["sha256"] !== "string" || typeof value["publication"] !== "string")
+    return false;
+  let url: URL;
+  try {
+    url = new URL(value["url"]);
+  } catch {
+    return false;
+  }
+  if (url.protocol !== "https:" || !["www.rgs.mef.gov.it", "www.istat.it"].includes(url.hostname) || url.port || url.username || url.password) return false;
+  if (!/^[0-9a-f]{64}$/.test(value["sha256"])) return false;
+  return !policyCutoff || typeof value["policyCutoff"] === "string";
+}
+
+function isPublishedYearRows(value: unknown, key: string): boolean {
+  if (!Array.isArray(value) || value.length === 0) return false;
+  let previous = 0;
+  const years = new Set<number>();
+  for (const row of value) {
+    if (
+      !isRecord(row) ||
+      !isPublishedFiniteNumber(row["year"]) ||
+      !Number.isInteger(row["year"]) ||
+      row["year"] < 1900 ||
+      years.has(row["year"]) ||
+      row["year"] <= previous ||
+      !isPublishedFiniteNumber(row[key])
+    )
+      return false;
+    previous = row["year"];
+    years.add(row["year"]);
+  }
+  return true;
+}
+
+export function isPublishedEvidenceSnapshot(value: unknown): value is PublishedEvidenceSnapshot {
+  if (!isRecord(value) || typeof value["retrievedAt"] !== "string" || !Number.isFinite(Date.parse(value["retrievedAt"]))) return false;
+  const pensions = value["pensions"];
+  if (
+    !isRecord(pensions) ||
+    !isPublishedSource(pensions["source"], true) ||
+    !isPublishedYearRows(pensions["spending"], "gdpShare") ||
+    !isPublishedYearRows(pensions["dependency"], "olderPer100WorkingAge")
+  )
+    return false;
+  const replacement = pensions["replacement"];
+  if (!Array.isArray(replacement) || replacement.length === 0) return false;
+  let previous = 0;
+  const replacementYears = new Set<number>();
+  for (const row of replacement) {
+    if (
+      !isRecord(row) ||
+      !isPublishedFiniteNumber(row["year"]) ||
+      !Number.isInteger(row["year"]) ||
+      row["year"] <= previous ||
+      replacementYears.has(row["year"]) ||
+      !isPublishedFiniteNumber(row["fixedCareerGross"]) ||
+      !isPublishedFiniteNumber(row["fixedCareerNet"]) ||
+      typeof row["fixedCareerAge"] !== "string" ||
+      !isPublishedFiniteNumber(row["continuousCareerGross"]) ||
+      !isPublishedFiniteNumber(row["continuousCareerNet"]) ||
+      typeof row["continuousCareerAge"] !== "string" ||
+      typeof row["continuousCareerYears"] !== "string"
+    )
+      return false;
+    previous = row["year"];
+    replacementYears.add(row["year"]);
+  }
+  const wages = value["wages"];
+  return (
+    isRecord(wages) &&
+    isPublishedSource(wages["source"], false) &&
+    isPublishedFiniteNumber(wages["baselineYear"]) &&
+    Number.isInteger(wages["baselineYear"]) &&
+    typeof wages["period"] === "string" &&
+    /^\d{4}-\d{2}$/.test(wages["period"]) &&
+    isPublishedFiniteNumber(wages["realPayLossPercent"])
+  );
 }

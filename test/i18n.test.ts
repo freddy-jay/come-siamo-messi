@@ -49,6 +49,7 @@ const EN_PAGES = [
   "debito-pubblico",
   "ricchezza",
   "europa",
+  "sanita",
   "redditi",
   "regioni",
   "lavoro",

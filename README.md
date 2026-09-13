@@ -1,8 +1,9 @@
 # Come siamo messi?
 
-La home presenta tutti i temi con due ingressi: **Voglio capire** apre letture
-guidate; **Voglio i dati** apre gli strumenti completi. Le 13 pillole hanno un
-obiettivo pratico, sezioni scorribili costruite dagli snapshot ufficiali e due
+La home parte da pensioni future, potere d’acquisto, ricchezza, interessi e
+confronti europei. **Voglio capire** apre letture guidate; **Tutti i dati** apre
+gli strumenti completi. Le 14 pillole seguono i bisogni emersi nella ricerca,
+con un obiettivo pratico, sezioni scorribili fondate su fonti ufficiali e due
 casi facoltativi con feedback sul ragionamento. Gli esempi inventati sono
 distinti dai dati italiani; non ci sono punteggi o blocchi. I conti dello Stato vivono
 ora in `/conti`; i vecchi collegamenti della home restano validi. Le viste dati
@@ -10,7 +11,7 @@ descritte nel resto di questo documento si aprono aggiungendo `?vista=dati`.
 Mappa dei moduli, contratti e verifiche: [docs/learning.md](docs/learning.md).
 
 
-Un primo portale per capire che cosa si può davvero raccontare usando come unica fonte dati il catalogo pubblico BDAP del Ministero dell’Economia e delle Finanze.
+Il progetto nasce dal catalogo pubblico BDAP del Ministero dell’Economia e delle Finanze e oggi integra anche ISTAT, Eurostat, Banca d’Italia e Conti Pubblici Territoriali.
 
 La prima milestone realizza il prerequisito indicato in `program.md`: un catalogo completo, navigabile e riproducibile dei dataset. La pagina iniziale parte dal conto dello Stato: ogni flusso del Sankey è apribile su più livelli e mostra l’andamento storico della voce selezionata. Le pagine dedicate rispondono una domanda alla volta: “Le mie tasse” (lo scontrino fiscale personale, con IRPEF stimata e ripartita come le missioni di spesa del rendiconto), “Pensioni”, “Debito pubblico”, e il catalogo con l’atlante dei sistemi di dati, raggiungibile dal footer. Ogni scena interattiva mostra dettagli progressivi con i limiti della fonte sempre visibili.
 
@@ -43,7 +44,15 @@ npm run sync
 
 Gli script BDAP (catalogo, conto dello Stato, analisi estese) interrogano esclusivamente `bdap-opendata.rgs.mef.gov.it`, normalizzano i metadati e scrivono `catalog.json`, `state-account.json` e `analyses.json`. Le analisi estese collegano rendiconto dettagliato, pagamenti mensili, opere pubbliche, SIOPE, sanità, pubblico impiego e accrediti UE. Gli altri script hanno ciascuno il proprio dominio ufficiale, dichiarato più avanti. I file vengono sostituiti solo dopo i controlli di schema, fonte e riconciliazione contabile.
 
-`npm run sync` esegue in fila undici script e riscrive undici snapshot in `public/data/`: `catalog.json`, `state-account.json`, `analyses.json`, `inflation.json`, `households.json`, `pensions.json`, `debt.json`, `wealth.json`, `europe.json`, `income.json`, `come-va.json`. Restano fuori `territorial-accounts.json` e `state-spending-regions.json`, i due snapshot della pagina Regioni: gli script esistono (`scripts/sync-territorial-accounts.ts` e `scripts/sync-state-spending-regions.ts`) ma nessuno script di `package.json` li richiama, quindi oggi si lanciano a mano con `node scripts/sync-territorial-accounts.ts` e `node scripts/sync-state-spending-regions.ts`.
+`npm run sync` esegue tredici script e aggiorna `catalog.json`, `state-account.json`, `analyses.json`, `inflation.json`, `households.json`, `pensions.json`, `debt.json`, `wealth.json`, `europe.json`, `income.json`, `come-va.json`, `civic-evidence.json` e `published-evidence.json`. Restano fuori `territorial-accounts.json` e `state-spending-regions.json`, i due snapshot della pagina Regioni: gli script esistono (`scripts/sync-territorial-accounts.ts` e `scripts/sync-state-spending-regions.ts`) ma nessuno script di `package.json` li richiama, quindi si lanciano a mano.
+
+`npm run sync:civic-evidence` acquisisce occupazione, accesso alle cure,
+mortalità trattabile, interessi e saldo delle amministrazioni pubbliche da Eurostat.
+`npm run sync:published-evidence` controlla gli hash dei PDF ufficiali RGS 2025 e
+ISTAT 2026 prima di pubblicare le trascrizioni verificate. Non cerca nuove edizioni:
+se cambiano i PDF serve una nuova verifica delle tabelle. Lo scenario RGS esclude
+la legge di bilancio 2026 e non è una previsione personale. Fonti, filtri,
+perimetri e limiti: [docs/learning.md](docs/learning.md#nuove-prove-ufficiali).
 
 Per aggiornare soltanto il quadro del conto usando il catalogo già presente:
 

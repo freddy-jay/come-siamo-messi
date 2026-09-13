@@ -8,7 +8,7 @@
     "build": "npm run build:site && node scripts/build-site.ts",
     "start": "npm run build:site && node server.ts",
     "dev": "node --watch server.ts",
-    "sync": "node scripts/sync-catalog.ts && node scripts/sync-state-account.ts && node scripts/sync-analyses.ts && node scripts/sync-inflation.ts && node scripts/sync-households.ts && node scripts/sync-pensions.ts && node scripts/sync-debt.ts && node scripts/sync-wealth.ts && node scripts/sync-europe.ts && node scripts/sync-income.ts && node scripts/sync-come-va.ts",
+    "sync": "node scripts/sync-catalog.ts && node scripts/sync-state-account.ts && node scripts/sync-analyses.ts && node scripts/sync-inflation.ts && node scripts/sync-households.ts && node scripts/sync-pensions.ts && node scripts/sync-debt.ts && node scripts/sync-wealth.ts && node scripts/sync-europe.ts && node scripts/sync-civic-evidence.ts && node scripts/sync-income.ts && node scripts/sync-come-va.ts && node scripts/sync-published-evidence.ts",
     "sync:catalog": "node scripts/sync-catalog.ts",
     "sync:accounts": "node scripts/sync-state-account.ts",
     "sync:analyses": "node scripts/sync-analyses.ts",
@@ -22,6 +22,7 @@
     "test": "node --test \"test/**/*.test.ts\"",
     "check": "npm run build:site && npm run typecheck && npm run lint && npm run format:check && npm run check:escapes && npm test",
     "sync:europe": "node scripts/sync-europe.ts",
+    "sync:civic-evidence": "node scripts/sync-civic-evidence.ts",
     "sync:income": "node scripts/sync-income.ts",
     "sync:come-va": "node scripts/sync-come-va.ts",
     "build:site": "tsc -p tsconfig.site.json --noCheck",
@@ -30,7 +31,8 @@
     "lint": "eslint .",
     "format": "prettier --write \"src/**/*.ts\" \"scripts/**/*.ts\" \"test/**/*.ts\" server.ts eslint.config.js",
     "format:check": "prettier --check \"src/**/*.ts\" \"scripts/**/*.ts\" \"test/**/*.ts\" server.ts eslint.config.js",
-    "check:escapes": "node scripts/check-no-any.ts"
+    "check:escapes": "node scripts/check-no-any.ts",
+    "sync:published-evidence": "node scripts/sync-published-evidence.ts"
   },
   "engines": {
     "node": "24.x"

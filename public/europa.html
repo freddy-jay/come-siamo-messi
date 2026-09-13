@@ -27,11 +27,12 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=203">
-    <link rel="stylesheet" href="/styles.css?v=203">
-    <link rel="stylesheet" href="/learning.css?v=203">
-    <script defer src="/vendor/echarts.min.js?v=203"></script>
-    <script type="module" src="/app.js?v=203"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=206">
+    <link rel="stylesheet" href="/styles.css?v=206">
+    <link rel="stylesheet" href="/learning.css?v=206">
+    <link rel="stylesheet" href="/civic-data.css?v=206">
+    <script defer src="/vendor/echarts.min.js?v=206"></script>
+    <script type="module" src="/app.js?v=206"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -50,7 +51,7 @@
         <a href="/ricchezza">Ricchezza</a>
         <a href="/regioni">Regioni</a>
         <a href="/europa">Europa</a><a href="/lavoro">Lavoro</a><a href="/crescita">Crescita</a><a href="/pressione-fiscale">Pressione fiscale</a>
-        <a href="/redditi">Redditi</a>
+        <a href="/redditi">Redditi</a><a href="/sanita">Sanità</a>
         <a href="/en/europa" hreflang="en" lang="en">English</a>
       </nav>
     </header>
@@ -60,7 +61,7 @@
         <div class="section-heading">
           <div>
             <p class="eyebrow"><span></span> Eurostat · 27 Stati UE</p>
-            <h1>Come siamo messi<br>in Europa?</h1>
+            <h1>Come siamo messi<br>in Europa?</h1><p class="section-jump"><a href="#civic-data">Occupazione, accesso alle cure e risultati sanitari →</a></p>
           </div>
           <!-- Testo di riserva: appena i dati arrivano, europe.js lo sostituisce con la risposta
                per la voce, la misura e l'anno scelti, così l'attacco è un fatto e non una promessa. -->
@@ -70,7 +71,7 @@
         <noscript><p>Attiva JavaScript per esplorare i confronti. <a href="https://ec.europa.eu/eurostat/databrowser/">Eurostat</a></p></noscript>
         <p class="next-chapter"><a href="/crescita">Continua: l’Italia cresce meno degli altri? →</a></p>
       </section>
-    </main>
+    <section class="analysis-section" id="civic-data" data-civic-evidence="europe"><p>Caricamento dei dati ufficiali aggiunti…</p></section></main>
 
     <footer data-footer><p>Dati ufficiali: Eurostat, Commissione europea. Gli importi per abitante sono elaborazioni dichiarate del portale.</p>
       <nav class="footer-links" data-static-links>

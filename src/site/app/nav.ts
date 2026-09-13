@@ -58,6 +58,13 @@ export const NAV_GROUPS = [
 // confronta con il menu statico delle pagine HTML.
 export const NAV_LINKS = [
   {
+    href: "/sanita",
+    group: "stato",
+    label: t`Sanità`,
+    question: t`Chi riesce a ottenere le cure?`,
+    blurb: t`Accesso alle cure e mortalità trattabile in Italia e negli altri paesi UE, con dati Eurostat.`
+  },
+  {
     href: "/conti",
     group: "stato",
     label: t`I conti`,
@@ -215,7 +222,7 @@ export function renderSiteHeader(): void {
             : `<span aria-current="true" lang="it">IT</span><a href="${switchHref}" hreflang="en" lang="en" title="English version">EN</a>`
         }
       </div>
-      <a class="source-link" href="${source.href}" target="_blank" rel="noreferrer">${t`Fonte:`} ${source.label} <span aria-hidden="true">↗</span></a>
+      ${isHome ? "" : `<a class="source-link" href="${source.href}" target="_blank" rel="noreferrer">${t`Fonte:`} ${source.label} <span aria-hidden="true">↗</span></a>`}
     </div>
   `;
 }

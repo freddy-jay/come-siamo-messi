@@ -1,115 +1,133 @@
-# Pillole, ragionamenti e dati completi
+# Pillole: dalle preoccupazioni a un criterio di giudizio
 
-La home offre due ingressi di pari rilievo. Ogni tema ha una pillola e una vista
-con tutti i grafici, le tabelle, i filtri e le fonti già presenti nel portale.
-Il lettore può cambiare vista o saltare a qualsiasi sezione. Tutta la pillola
-è leggibile a scorrimento, senza account, punteggi o passaggi obbligatori.
+La versione di settembre 2026 applica i due rapporti di ricerca al contenuto,
+all’ordine del curriculum e alle fonti: [domande e paure](research/2026-09-13-domande-e-paure.md)
+e [governo, fiducia e competenze](research/2026-09-13-paure-governo-competenze-scuola.md).
+Le domande sono una sintesi editoriale, non una graduatoria misurata delle paure.
+Sondaggi e discussioni qualitative restano distinti. Sfiducia e disaccordo non
+vengono trattati come ignoranza. Astra ha progettato il ragionamento; worker
+leggeri hanno eseguito scrittura meccanica, traduzioni e markup da specifiche.
 
-Ogni pillola dichiara una capacità pratica. Dopo il primo fatto ufficiale e
-la sua spiegazione, un caso facoltativo invita a formulare una previsione.
-Le altre sezioni forniscono strumenti e confronti; un caso diverso permette
-di applicarli. Ogni risposta riceve una spiegazione del proprio ragionamento.
-Il pulsante «Leggi la spiegazione» non richiede una risposta e non registra
-un successo. La chiusura offre una regola riutilizzabile e una domanda da
-riprendere volontariamente più tardi, senza notifiche o tracciamento.
+## Contratto per il lettore
 
-I casi sono inventati e dichiarano le ipotesi accanto al testo. Non sono
-osservazioni sull’Italia né previsioni personali. La struttura e i 26 casi
-sono progettati da Astra 6; stile e traduzioni sono lavori di esecuzione.
-Una risposta corretta non viene presentata come prova di apprendimento duraturo.
+Ogni pillola ha una domanda personale, una risposta iniziale, un obiettivo
+utilizzabile e sezioni liberamente scorribili. Dopo il primo passaggio c’è un caso
+facoltativo; alla fine un caso diverso chiede di trasferire il ragionamento.
+Ogni alternativa ha un feedback specifico. Seguono un criterio da riusare e una
+domanda da richiamare più tardi, senza punti, premi o blocchi. L’efficacia didattica
+non è ancora stata misurata su un campione di lettori.
 
-## Indirizzi e compatibilità
+Le osservazioni vengono dagli snapshot. I diagrammi di meccanismo contengono
+concetti, non numeri inventati. Ogni sezione dichiara la propria fonte e ipotesi;
+esempi illustrativi, elaborazioni e scenari sono etichettati. Le fonti legali
+possono non avere uno snapshot numerico. Data di verifica, periodo dei dati e
+versione dello scenario sono informazioni distinte.
 
-- `/ricchezza` apre la lettura completa; `?passo=media-mediana` scorre alla sezione indicata.
-- `?vista=dati` apre direttamente gli strumenti completi. `passo` conserva la
-  lezione a cui tornare; i parametri propri dei dati non vengono rimossi.
-- Indietro/avanti del browser ripristinano vista e passo. Il cambio lingua
-  conserva la query. Il confronto scelto dentro una lezione resta in memoria
-  durante la visita, insieme alle risposte ai casi. I cambi di vista e di
-  confronto non ricreano il documento. Ricaricare la pagina o cambiarne la
-  lingua avvia una nuova lettura; le risposte non sono salvate permanentemente.
-- `/conti` ospita gli strumenti che erano nella home. `/#conti`, `/#movimenti`
-  e `/#andamento` portano alla sezione corrispondente in `/conti?vista=dati`.
-- I vecchi link con ancore o parametri `scene`/`analysis` aprono i dati, salvo
-  una scelta esplicita di vista o lezione nell'indirizzo.
-- Il mockup `/mockups/percorsi` resta un riferimento separato, escluso dai motori.
+Sono 14 pillole e 28 casi. Domande complete e obiettivi vivono in
+`src/site/learning/curriculum.ts`, in tre gruppi:
+
+| Bisogno | Percorsi | Criterio che deve restare |
+| --- | --- | --- |
+| Sicurezza economica | Pensioni, crescita, debito | Sistema e assegno personale; prezzi e potere d’acquisto; stock, interessi e rinnovi |
+| Reciprocità e opportunità | Sanità, Europa, pressione fiscale, ricchezza, busta paga, redditi | Diritto e accesso; risultati distinti; base fiscale; reddito e patrimonio; confronti omogenei |
+| Responsabilità pubblica | Conti, promesse, lavoro, istituzioni, fonti | Vincoli e scelte; atto, pagamento e risultato; causalità; chi decide e chi attua; limiti della prova |
+
+## Due ingressi effettivi
+
+- La pillola è il percorso predefinito. `?vista=dati` apre subito gli strumenti;
+  `passo=<id>` identifica una sezione.
+- Cambi di confronto e vista conservano DOM, focus e risposte durante la visita.
+  Cambio pagina, lingua e ricaricamento avviano una nuova lettura. Nessuna
+  risposta personale viene salvata permanentemente.
+- La home ha cinque capitoli verticali: pensioni, potere d’acquisto, ricchezza,
+  interessi del debito e occupazione nel confronto europeo. La barra offre
+  Voglio capire, Tutti i dati e Tutte le domande.
+- Il catalogo didattico segue i bisogni del lettore; quello dati conserva i
+  gruppi del registro unico `NAV_LINKS`. Sanità ha entrambi i percorsi.
+- I 100 cubetti rappresentano il patrimonio: si illumina la quota posseduta dal
+  gruppo selezionato, anche frazionaria. Non rappresentano famiglie.
+- `/#conti`, `/#movimenti` e `/#andamento` rimandano a `/conti`.
+  Ancore e parametri storici `scene` e `analysis` continuano ad aprire i dati.
 
 ## Mappa del codice
 
-`NAV_LINKS` in `src/site/app/nav.ts` rimane il registro delle pagine. La home
-legge quel registro e il catalogo delle fonti ha un ingresso dedicato.
+| Responsabilità | File in `src/site/learning/` |
+| --- | --- |
+| Domande, obiettivi e ordine | `curriculum.ts` |
+| Pagina, builder e snapshot | `loader.ts` |
+| Pensioni future, debito, Europa, sanità, potere d’acquisto | `research-courses.ts` |
+| Conti, promesse, responsabilità, busta paga, equità, redditi, fonti | `civic-reading-courses.ts` |
+| Casi, feedback e richiamo | `guides.ts`, `research-guides.ts`, `practice.ts` |
+| Definizioni Eurostat, unità, anni comuni | `civic-model.ts` |
+| Home: fatti calcolati e DOM separati | `research-home-insights.ts`, `research-home.ts`, `home.ts` |
+| Cubetti e confronti patrimoniali | `home-insights.ts`, `home-visuals.ts` |
+| Tabelle dirette di indicatori e PDF | `civic-data.ts`, `published-data.ts` |
+| Lettore e contratti | `reader.ts`, `model.ts`, `types.ts` |
 
-`src/site/learning/types.ts` descrive corsi, lezioni e confronti. `model.ts`
-contiene URL, unità, gestione dei mancanti e note Eurostat. `loader.ts` lega ogni
-tema al suo snapshot e alla guardia esistente. I builder sono funzioni pure:
+I builder precedenti restano funzioni pure riutilizzate quando un confronto serve
+alla nuova domanda: `state-courses.ts`, `household-courses.ts`,
+`comparison-courses.ts`, `indicator-courses.ts`, `source-courses.ts`.
+Non costituiscono più il curriculum predefinito.
+`app.ts` monta i pannelli quando si apre la vista dati.
+`public/learning.css`, `home.css` e `civic-data.css` usano i token dei due temi.
+I testi del runtime usano `t` e sono tradotti in `src/site/i18n/en.ts`.
 
-| Modulo | Pillole | Snapshot |
-| --- | --- | --- |
-| `household-courses.ts` | Ricchezza, redditi, le mie tasse | wealth, income, state-account |
-| `state-courses.ts` | Conti, previsto/speso, debito, pensioni | state-account, analyses, debt, pensions |
-| `comparison-courses.ts` | Europa, regioni | europe, territorial-accounts |
-| `indicator-courses.ts` | Lavoro, crescita, pressione fiscale | come-va |
-| `source-courses.ts` | Come leggere le fonti | catalog |
+## Nuove prove ufficiali
 
-Sono 13 pillole, 40 sezioni sui dati e 26 casi didattici. I numeri ufficiali provengono dagli snapshot correnti; gli
-esempi aritmetici sono dichiarati. Nessun nuovo download o dominio di sync.
-Ogni confronto conserva unità, periodo e fonte; i valori mancanti restano tali.
-Le scale delle barre restano costanti tra i confronti della stessa lezione.
+`civic-evidence.json` contiene sette serie Eurostat dal 2015.
+`CIVIC_METRIC_SPECS` in `src/site/types.ts` fissa dataset, unità e filtri,
+condivisi da sync e guard. Il guard rifiuta cambi silenziosi di denominatore o unità.
 
-`guides.ts` associa in modo esaustivo ogni `CourseId` a obiettivo, contesto,
-due casi, regola e domanda di richiamo. Non contiene osservazioni italiane
-copiate a mano. `practice.ts` rende i casi e valuta una scelta valida: un id
-vuoto o sconosciuto non produce un esito. Non esiste un contatore di progresso.
+- `lfsi_emp_a`: occupati sulla popolazione di 20–64 anni, non ore o qualità.
+- `hlth_silc_08`: percentuale di **tutta** la popolazione 16+ in famiglie
+  private, non dei soli pazienti che avevano bisogno di cure. Motivi
+  TXP_TFAR_WLIST, WLIST e TXP.
+  [Definizioni Eurostat](https://ec.europa.eu/eurostat/cache/metadata/EN/hlth_silc_01_esms.htm).
+- `hlth_cd_apr`, TRT: decessi per cause trattabili prima dei 75 anni per
+  100.000, standardizzati per età.
+  [Metodo Eurostat](https://ec.europa.eu/eurostat/cache/metadata/EN/sdg_03_42_esmsip2.htm).
+  Non misura attese né attribuisce ogni morte a un disservizio.
+- `gov_10a_main`, S13, D41PAY e B9: intere amministrazioni pubbliche,
+  conti nazionali per competenza economica. Milioni convertiti in miliardi.
+  Saldo primario = B9 + D41PAY, stesso anno e perimetro; non variazione del debito.
 
-`reader.ts` costruisce il DOM una sola volta, gestisce confronti locali,
-feedback e `popstate`. I selettori hanno id per sezione. L’indice è laterale
-su desktop e richiudibile dopo la risposta iniziale su mobile. `home.ts` monta
-il catalogo e carica separatamente tre snapshot per la home: un errore di fonte
-non nasconde gli altri temi. `home-insights.ts` sceglie le osservazioni e calcola
-le metriche; `home-visuals.ts` rende i grafici e la selezione dei gruppi di
-ricchezza. `public/home.css` contiene il solo stile della home.
+I confronti scelgono un anno numerico comune ai territori mostrati.
+Le tabelle complete conservano paesi senza valore e note di qualità.
+Misure sanitarie diverse possono avere anni diversi, dichiarati separatamente.
 
-La home presenta quattro sezioni a scorrimento verticale: ricchezza, debito,
-crescita e pressione fiscale. La barra Storie/Tutti i dati resta disponibile;
-la vista dati nasconde le storie e apre subito il catalogo dei temi.
-I 100 cubetti rappresentano il 100% del patrimonio, non 100 famiglie:
-si illumina la quota del gruppo selezionato, anche frazionaria. La metà meno
-ricca è il gruppo iniziale. Il gruppo centrale è un calcolo per differenza; le
-quote mancanti non diventano zero. Debito e PIL condividono una scala da zero;
-la crescita usa indici con riferimento 2015 e non un asse percentuale. Crescita
-e tasse usano l'ultimo periodo comune ai paesi mostrati; i buchi interrompono
-le linee. Il confronto storico è esattamente dieci anni prima, soltanto se
-il periodo comune è disponibile. Entrambi gli assi restano fissi: nel grafico
-storico della crescita i periodi successivi restano vuoti. I selettori non
-vengono ricreati al clic, così conservano il focus della tastiera.
-I titoli pongono domande e non attribuiscono cause ai governi.
-Ogni grafico apre la lezione pertinente oppure i dati completi, con periodo,
-fonte e metodo leggibili già nella home.
+`published-evidence.json` contiene trascrizioni controllate di due PDF:
 
-La ricerca editoriale in `docs/research/2026-09-13-domande-e-paure.md` distingue
-sondaggi, discussioni qualitative e fatti ufficiali. Progetta tre nuovi percorsi
-su pensioni future, conseguenze del debito e risultati nel confronto europeo.
-La nuova ricerca in `docs/research/2026-09-13-paure-governo-competenze-scuola.md`
-approfondisce fiducia, conoscenze e domande formative. I casi ora mostrano
-meccanismi e limiti, ma non sostituiscono le nuove serie richieste dagli
-storyboard per prevedere pensioni, misurare rischi o confrontare risultati dei servizi.
+1. [RGS, Rapporto n. 26, Nota di aggiornamento 2025](https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Attivit--i/Spesa-soci/Attivita_di_previsione_RGS/2025/nda/Rapporto-2025-n26-NdA.pdf):
+   tabella 1 p. 4 (PDF 10), tabella 3 p. 18 (PDF 24), A1.N3.1 p. 34 (PDF 40).
+   Scenario nazionale base, demografia ISTAT base 2024, quadro DPFP 2025.
+   Include la legge di bilancio 2025, **esclude quella del 2026**.
+   Non è una previsione personale aggiornata al 2026. Punti pubblicati senza
+   interpolazione né data di collasso. I rapporti pensione/ultima retribuzione
+   riguardano due carriere teoriche di dipendenti privati, al lordo e al netto.
+   Il profilo a 38 anni cambia regola di uscita fra misto e contributivo; l’altro
+   entra a 30 anni senza interruzioni ed esce per vecchiaia. Età e durata cambiano insieme.
+2. [ISTAT, Rapporto annuale 2026, Sintesi](https://www.istat.it/wp-content/uploads/2026/05/Sintesi-Rapporto-Annuale-2026-9giugno2026.pdf),
+   p. 6 (PDF 8): perdita di potere d’acquisto delle retribuzioni contrattuali
+   a fine 2025 rispetto al riferimento 2019. I due punti 100 e 91,4 sono un
+   ribasamento del portale del calo ufficiale dell’8,6%, non una serie stimata.
+   Non sono retribuzioni nette individuali. Il calcolo reale non usa l’indice
+   NIC di `inflation.json`, mostrato separatamente.
 
-`app.ts` lega subito menu e tema, poi inizializza i vecchi moduli dati
-solo quando il loro contenitore è visibile. `AppState.dataInitialized` protegge
-il ridisegno dei grafici prima del caricamento. `public/learning.css` usa i token
-del sito; tutte le copie sono in italiano con traduzione in `i18n/en.ts`.
+`npm run sync:civic-evidence` scarica Eurostat controllando l’host ufficiale.
+`npm run sync:published-evidence` riscarica i PDF e verifica gli SHA-256 prima
+della scrittura atomica. Un PDF cambiato richiede una nuova lettura delle tabelle:
+lo script **non cerca nuove edizioni e non estrae automaticamente le tabelle**.
+Entrambi i comandi sono nella catena `npm run sync`.
 
-## Verificare una modifica
+## Verifiche
 
-Eseguire `npm run check` e `npm run build`. I test `learning-model` e
-`learning-courses`, `learning-practice` e `home-insights` controllano URL, copertura del registro, snapshot reali,
-riconciliazioni, classi MEF, mancanti e dati provvisori. Le verifiche comuni
-controllano traduzioni, HTML, manifest, asset emessi, fonti e contrasto.
+`npm run check` e `npm run build` controllano compilazione, tipi, lint,
+traduzioni, schemi, pacchetto Vercel e test. `research-curriculum.test.ts`
+verifica propagazione dei dati, scenari lordo/netto, anni comuni, mancanti,
+conversioni e riconciliazione fiscale. I test di sync proteggono host, filtri,
+duplicati e mancata sovrascrittura quando cambia un PDF.
 
-Nel browser provare lezioni e dati, indietro/avanti, cambio lingua, tema,
-confronti e collegamenti storici a 390, 820 e 1280 px. I controlli automatici
-non sostituiscono la verifica visiva delle etichette e dei grafici.
-Provare anche una risposta da riconsiderare, una supportata e la spiegazione
-senza risposta. Cambiare un confronto e aprire i dati: le risposte precedenti
-devono restare leggibili al ritorno. Controllare che ogni sezione sia disponibile
-senza interagire e che i cubetti rappresentino quote di patrimonio, inclusi i decimali.
+Nel browser verificare lettura e dati, confronto, casi, ritorno alla lettura,
+lingua e tema a 390, 820 e 1280 px. Devono restare leggibili grafici, tabelle,
+fonti e ipotesi. Il resoconto della verifica concreta accompagna la modifica;
+i test non provano da soli la resa visiva o l’apprendimento.

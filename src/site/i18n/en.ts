@@ -1,6 +1,12 @@
 // English translations of Italian app and catalogue strings.
-// Tabella di sola lettura testo italiano → testo inglese: le chiavi sono i testi t`…`.
 export const EN: Readonly<Record<string, string>> = {
+  "Carriera tipo": "Model career",
+  "2019": "2019",
+  "Scegli un tema per vedere grafici, tabelle e fonti. Puoi passare alla pillola in qualsiasi momento.":
+    "Choose a topic to see charts, tables and sources. You can switch to the lesson at any time.",
+  "Parti da una domanda che ti riguarda. Ogni pillola dà una risposta, mostra il meccanismo e lascia un criterio da usare altrove.":
+    "Start with a question that matters to you. Each lesson gives an answer, shows how it works and leaves you with a way to reason about other situations.",
+  "punti percentuali": "percentage points",
   "La scala resta uguale cambiando il confronto.": "The scale stays the same when you change the comparison.",
   "Come vuoi leggere questo tema?": "How would you like to read this topic?",
   "Da dove vengono questi dati?": "Where does this data come from?",
@@ -73,7 +79,6 @@ export const EN: Readonly<Record<string, string>> = {
   "“Spesa in una regione” e “spesa della Regione” descrivono perimetri diversi.":
     "“Spending in a region” and “spending by the regional authority” cover different things.",
   "Tutti i temi, direttamente nei dati": "Every topic, straight to the data",
-  "Una domanda alla volta": "One question at a time",
   "Apri i dati": "Open the data",
   "Apri la pillola": "Open the topic",
   "Leggi le lezioni": "Read the lessons",
@@ -81,7 +86,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Come leggere le fonti, distinguere le pubblicazioni e trovare i dati originali.":
     "How to read sources, distinguish publications and find the original data.",
   "Apri il catalogo": "Open the catalogue",
-  "Leggi la pillola sulle fonti": "Read the lessons on sources",
   "{0} trimestre {1}": "Quarter {0}, {1}",
   "Anno {0}, trimestre non pubblicato": "Year {0}, quarter not published",
   "Statistiche sperimentali. Valori nominali, senza correzione per l’inflazione.": "Experimental statistics. Nominal values, without adjustment for inflation.",
@@ -307,7 +311,6 @@ export const EN: Readonly<Record<string, string>> = {
     "The vertical line marks zero. Negative values are on the left, positive values on the right.",
   "Da tenere a mente": "Keep in mind",
   "Fonti, metodo e dati originali": "Sources, method and original data",
-  "Snapshot acquisito il {0}.": "Snapshot retrieved on {0}.",
   "Scarica lo snapshot JSON": "Download the JSON snapshot",
   "Dentro questa pillola": "Inside this topic",
   "Circa {0} minuti": "About {0} minutes",
@@ -2276,8 +2279,6 @@ export const EN: Readonly<Record<string, string>> = {
     "The wealth comparison is unavailable. You can continue with the other topics.",
   "Esempio didattico con numeri inventati. Non descrive l’Italia.": "Teaching example with invented numbers. It does not describe Italy.",
   "Situazione ipotetica. La conclusione vale per le informazioni indicate.": "Hypothetical situation. The conclusion applies to the information given.",
-  "Capire come lo Stato possa avere un avanzo prima degli interessi e un disavanzo dopo.":
-    "Understand how the state can have a surplus before interest and a deficit afterward.",
   "«Incassiamo più di quanto spendiamo: perché allora mancano soldi?» La risposta cambia se nel conto entrano anche gli interessi.":
     "“We collect more than we spend: so why is money missing?” The answer changes if interest is included in the calculation.",
   "Un bilancio prevede entrate per 100, spese senza interessi per 95 e interessi per 10.":
@@ -2312,45 +2313,6 @@ export const EN: Readonly<Record<string, string>> = {
     "When you read “surplus”, check whether it includes interest and which budget it concerns.",
   "Come spiegheresti a qualcuno un avanzo primario che convive con un disavanzo?":
     "How would you explain to someone a primary surplus coexisting with a deficit?",
-  "Distinguere i soldi autorizzati da quelli pagati, senza chiamare spreco ogni differenza.":
-    "Distinguish authorised money from money paid, without calling every difference waste.",
-  "«Avevano stanziato i soldi: dove sono finiti?» Per rispondere serve seguire il passaggio dall’autorizzazione al pagamento.":
-    "“They had allocated the money: where did it go?” Answering requires following the step from authorisation to payment.",
-  "Per un progetto sono autorizzati 100. Alla data osservata risultano pagamenti per 60, tutti riferiti a quel progetto.":
-    "A project has 100 authorised for it. As of the date observed, payments total 60, all relating to that project.",
-  "Che cosa puoi affermare sui 40 di differenza?": "What can you say about the difference of 40?",
-  "Non risultano ancora pagati; il motivo va verificato.": "They do not appear to have been paid yet; the reason must be checked.",
-  "Il confronto misura una differenza tra autorizzazione e pagamento. Non ne identifica la causa.":
-    "The comparison measures a difference between authorisation and payment. It does not identify the cause.",
-  "Sono stati certamente rubati o sprecati.": "They were certainly stolen or wasted.",
-  "Il divario da solo non prova né un furto né uno spreco. Servono informazioni su impegni, scadenze e stato del progetto.":
-    "The gap alone proves neither theft nor waste. Information is needed about commitments, deadlines, and the project's status.",
-  "Sono sicuramente un risparmio definitivo.": "They are certainly a permanent saving.",
-  "Un pagamento può avvenire più tardi. Per chiamarlo risparmio devi sapere che la spesa non sarà più necessaria.":
-    "A payment may happen later. To call it a saving, you must know that the expenditure will no longer be necessary.",
-  "Autorizzare permette una spesa; pagare registra l’uscita di denaro. La distanza fra i due importi è una domanda da indagare, non una spiegazione già pronta.":
-    "Authorising permits expenditure; paying records money going out. The gap between the two amounts is a question to investigate, not an explanation already in hand.",
-  "Un prospetto riporta 60 autorizzati nell’anno e 80 pagati: 50 per impegni dell’anno, 30 per impegni precedenti.":
-    "A statement reports 60 authorised during the year and 80 paid: 50 for commitments from that year and 30 for earlier commitments.",
-  "Basta il confronto 80 contro 60 per dire che il limite dell’anno è stato superato?":
-    "Is comparing 80 with 60 enough to say that the year's limit was exceeded?",
-  "Sì, perché 80 è maggiore di 60.": "Yes, because 80 is greater than 60.",
-  "Il totale 80 include 30 riferiti a impegni precedenti. Lo stai confrontando con un’autorizzazione di un solo anno.":
-    "The total of 80 includes 30 relating to earlier commitments. You are comparing it with an authorisation for a single year.",
-  "No: prima devo separare i pagamenti per anno di impegno.": "No: first I must separate payments by the year of the commitment.",
-  "Hai riconosciuto che il totale di cassa mescola periodi diversi. Questo confronto non dimostra da solo uno sforamento.":
-    "You recognised that the cash total mixes different periods. This comparison alone does not demonstrate an overspend.",
-  "No, perché i 30 precedenti non sono veri pagamenti.": "No, because the earlier 30 are not real payments.",
-  "Anche i pagamenti su impegni precedenti fanno uscire denaro. Vanno distinti, non cancellati.":
-    "Payments on earlier commitments also send money out. They must be distinguished, not erased.",
-  "I pagamenti sui residui riguardano impegni di anni precedenti. Per leggere un divario controlla sempre competenza, cassa e periodo; per valutarne la regolarità occorrono i conti pertinenti.":
-    "Payments on carryovers concern commitments from earlier years. To interpret a gap, always check accruals, cash, and the period; assessing whether it is regular requires the relevant accounts.",
-  "Prima di sottrarre due importi, verifica che misurino la stessa fase della spesa e lo stesso periodo.":
-    "Before subtracting two amounts, check that they measure the same stage of expenditure and the same period.",
-  "Quali informazioni chiederesti prima di commentare «stanziati 100, spesi solo 60»?":
-    "What information would you ask for before commenting, “100 allocated, only 60 spent”?",
-  "Leggere un titolo sul debito distinguendo importo, rapporto con il PIL e costo degli interessi.":
-    "Read a debt headline by distinguishing the amount, its ratio to GDP, and the cost of interest.",
   "«Il debito sale: quanto dobbiamo preoccuparci?» Un numero solo non descrive né il peso sull’economia né quando cambia il costo per finanziarlo.":
     "“Debt is rising: how worried should we be?” A single number describes neither its weight in the economy nor when the cost of financing it changes.",
   "Il debito passa da 100 a 105. Nello stesso periodo il PIL annuo, in euro correnti, passa da 100 a 110.":
@@ -2385,123 +2347,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Chiedi quanto debito c’è, rispetto a quale economia e a quali condizioni deve essere finanziato.":
     "Ask how much debt there is, relative to which economy, and under what terms it has to be financed.",
   "Perché «debito record» e «debito/PIL in calo» possono essere entrambi veri?": "Why can “record debt” and “falling debt-to-GDP” both be true?",
-  "Capire quali variabili cambiano l’equilibrio tra contributi e pensioni, senza scambiare un esempio per una previsione personale.":
-    "Understand which variables change the balance between contributions and pensions, without mistaking an example for a personal forecast.",
-  "«Quando toccherà a me, ci saranno ancora i soldi?» I dati di oggi descrivono spesa e beneficiari. Per parlare di domani bisogna rendere esplicite le ipotesi.":
-    "“When it is my turn, will there still be money?” Today's data describe expenditure and beneficiaries. To talk about tomorrow, the assumptions must be made explicit.",
-  "In un sistema semplificato, 10 persone versano 10 ciascuna e 5 pensionati ricevono 20 ciascuno. Poi chi versa scende a 8; tutto il resto rimane uguale.":
-    "In a simplified system, 10 people each contribute 10 and 5 pensioners each receive 20. Then the number of contributors falls to 8; everything else stays the same.",
-  "Modello didattico inventato: i contributi dell’anno finanziano le prestazioni dell’anno, senza altre entrate. Non riproduce l’intero sistema italiano.":
-    "Invented teaching model: the year's contributions finance the year's benefits, with no other revenue. It does not reproduce the entire Italian system.",
-  "Che cosa cambia nel conto annuale?": "What changes in the annual calculation?",
-  "Entrano 80, escono 100: occorre coprire una differenza di 20.": "80 comes in and 100 goes out: a difference of 20 must be covered.",
-  "Hai tenuto ferme le ipotesi: diminuiscono i contributi totali, mentre le prestazioni restano 100.":
-    "You kept the assumptions fixed: total contributions decrease, while benefits remain at 100.",
-  "È dimostrato che nessuno riceverà più una pensione.": "It has been proven that no one will receive a pension anymore.",
-  "Hai trasformato uno squilibrio del modello in una previsione assoluta. Il conto non decide quali risposte verranno adottate.":
-    "You have turned an imbalance in the model into an absolute forecast. The calculation does not determine which responses will be adopted.",
-  "Non cambia nulla: ogni pensionato ha già versato in passato.": "Nothing changes: every pensioner has already contributed in the past.",
-  "In questo modello contano le entrate dell’anno. I versamenti passati non aggiungono automaticamente denaro al conto attuale.":
-    "In this model, the year's revenue is what counts. Past contributions do not automatically add money to the current account.",
-  "Meno persone che versano possono creare pressione sul conto, a parità di contributo e prestazioni. Cambiare occupazione, contributi, prestazioni o altre entrate cambia il risultato: il modello non sceglie la soluzione politica.":
-    "Fewer contributors can put pressure on the account when contributions and benefits per person remain unchanged. Changing employment, contributions, benefits, or other revenue changes the result: the model does not choose the policy solution.",
-  "Ora confronta due anni: prima 10 persone versavano 10 ciascuna e 5 pensionati ricevevano 20; dopo, le stesse 10 persone versano 12 ciascuna e i pensionati diventano 6, sempre con 20 ciascuno.":
-    "Now compare two years: first, 10 people each contributed 10 and 5 pensioners received 20; afterward, the same 10 people each contribute 12 and the number of pensioners rises to 6, still receiving 20 each.",
-  "Stesso modello didattico, senza altre entrate o uscite. Gli importi sono inventati e non rappresentano aliquote contributive.":
-    "The same teaching model, with no other revenue or expenditure. The amounts are invented and do not represent contribution rates.",
-  "L’aumento dei pensionati produce necessariamente un disavanzo?": "Does an increase in the number of pensioners necessarily produce a deficit?",
-  "Sì: se aumentano i pensionati, il conto peggiora sempre.": "Yes: if the number of pensioners increases, the balance always worsens.",
-  "Hai considerato solo chi riceve. Qui crescono anche i contributi versati da ogni persona.":
-    "You considered only the recipients. Here, the contributions paid by each person also increase.",
-  "No: in questo caso entrate e uscite passano entrambe da 100 a 120.": "No: in this case, both revenue and expenditure rise from 100 to 120.",
-  "Hai confrontato i due lati del conto: 10 × 12 e 6 × 20 danno entrambi 120.":
-    "You compared the two sides of the calculation: 10 × 12 and 6 × 20 both equal 120.",
-  "No: questo dimostra che le pensioni italiane sono garantite per sempre.": "No: this proves that Italian pensions are guaranteed forever.",
-  "Il pareggio di un caso inventato non verifica le ipotesi sul futuro italiano né l’importo della tua pensione.":
-    "A fictional case balancing does not test assumptions about Italy's future or the amount of your pension.",
-  "Il numero di pensionati da solo non determina il risultato. Per una previsione servono ipotesi su lavoro, contributi, demografia, regole e altre entrate. Inoltre, i dati sulle entrate dell’intera protezione sociale mostrati nella pillola non sono un bilancio delle sole pensioni.":
-    "The number of pensioners alone does not determine the result. A forecast requires assumptions about employment, contributions, demographics, rules, and other revenue. In addition, the data on revenue for the whole social protection system shown in the lesson are not a budget for pensions alone.",
-  "Una previsione pensionistica deve mostrare le ipotesi su entrate e prestazioni, non soltanto il numero di anziani.":
-    "A pension forecast must show the assumptions about revenue and benefits, not just the number of older people.",
-  "Quale informazione cercheresti accanto a «ci saranno meno lavoratori per pensionato»?":
-    "What information would you look for alongside “there will be fewer workers per pensioner”?",
-  "Interpretare un saldo territoriale senza trasformarlo in un giudizio automatico sugli abitanti o sul governo regionale.":
-    "Interpret a territorial balance without turning it into an automatic judgement about residents or the regional government.",
-  "«La mia regione mantiene le altre?» Prima di attribuire meriti e colpe bisogna capire quali entrate e spese sono state localizzate.":
-    "“Does my region support the others?” Before assigning credit or blame, you need to understand which revenue and expenditure have been allocated to the area.",
-  "In un territorio sono attribuite entrate pubbliche per 120 e spese pubbliche per 100. Il saldo è definito come entrate meno spese.":
-    "In an area, public revenue of 120 and public expenditure of 100 are attributed to it. The balance is defined as revenue minus expenditure.",
-  "Che cosa dimostra il saldo +20?": "What does the +20 balance show?",
-  "Che ogni abitante versa 20 più di quanto riceve.": "That each resident pays 20 more than they receive.",
-  "Stai distribuendo un totale allo stesso modo su tutti. Non conosci i versamenti e i servizi ricevuti da ogni persona.":
-    "You are distributing a total equally among everyone. You do not know each person's contributions or the services they receive.",
-  "Che il governo regionale ha risparmiato 20.": "That the regional government saved 20.",
-  "Il perimetro include amministrazioni diverse. Non coincide con il bilancio del governo regionale.":
-    "The scope includes different administrations. It does not coincide with the regional government's budget.",
-  "Che, nel perimetro osservato, le entrate attribuite superano le spese di 20.":
-    "That, within the scope observed, attributed revenue exceeds expenditure by 20.",
-  "Questa è la conclusione che segue dalla definizione del saldo, senza aggiungere giudizi che il conto non misura.":
-    "That is the conclusion that follows from the definition of the balance, without adding judgements that the calculation does not measure.",
-  "Il saldo descrive flussi attribuiti a un territorio. Non indica da solo chi beneficia dei servizi, perché nasce la differenza o se una spesa è efficiente.":
-    "The balance describes flows attributed to an area. By itself, it does not show who benefits from the services, why the difference arises, or whether expenditure is efficient.",
-  "Due territori hanno entrambi un saldo di +100 milioni. A ha un milione di abitanti; B ne ha due milioni.":
-    "Two territories both have a balance of +100 million. A has one million inhabitants; B has two million.",
-  "Qual è il confronto medio per abitante?": "What is the average comparison per inhabitant?",
-  "A: 100 euro; B: 50 euro. Non sono conti personali.": "A: 100 euros; B: 50 euros. These are not personal accounts.",
-  "Hai diviso ogni saldo per la popolazione del suo territorio e mantenuto il significato di media.":
-    "You divided each balance by the population of its territory and preserved the meaning of an average.",
-  "Sono uguali anche per abitante, perché il saldo totale è uguale.": "They are equal per inhabitant too, because the total balance is equal.",
-  "Stai ignorando che lo stesso totale viene diviso tra popolazioni di dimensioni diverse.":
-    "You are ignoring that the same total is divided among populations of different sizes.",
-  "Ogni abitante di A ha pagato personalmente 100 euro in più.": "Every inhabitant of A personally paid 100 euros more.",
-  "Il valore medio per abitante non ricostruisce la posizione fiscale di ciascuno.":
-    "The average value per inhabitant does not reconstruct each person's tax position.",
-  "Il totale risponde a una domanda sulle dimensioni dei flussi; il valore per abitante a una domanda diversa. Nessuno dei due, da solo, misura il merito degli abitanti.":
-    "The total answers a question about the size of flows; the per-inhabitant value answers a different question. Neither one alone measures the inhabitants' merit.",
-  "Controlla il perimetro delle amministrazioni, il segno del saldo e il numero di abitanti prima del confronto.":
-    "Check the scope of the administrations, the sign of the balance, and the number of inhabitants before comparing them.",
-  "Perché la spesa in una regione non è tutta spesa decisa dalla Regione?": "Why is spending in a region not all spending decided by the regional government?",
-  "Scegliere un confronto europeo adatto alla domanda e distinguere la spesa dai risultati dei servizi.":
-    "Choose a European comparison suited to the question and distinguish spending from service outcomes.",
-  "«All’estero pagano meno e funziona tutto meglio?» Servono confronti su risorse, bisogni e risultati: una classifica della sola spesa non risponde a tutto.":
-    "“Do people abroad pay less and does everything work better?” Comparisons of resources, needs, and outcomes are needed: a ranking based on spending alone does not answer everything.",
-  "Il paese A spende il 10% del PIL in sanità e ha un PIL per abitante di 20.000 euro. B spende l’8% e ha un PIL per abitante di 40.000 euro.":
-    "Country A spends 10% of GDP on healthcare and has GDP per inhabitant of 20,000 euros. B spends 8% and has GDP per inhabitant of 40,000 euros.",
-  "Esempio inventato: stesso anno, perimetro e valuta. Gli euro non sono corretti per le differenze dei prezzi.":
-    "Fictional example: same year, scope, and currency. The euros are not adjusted for price differences.",
-  "Chi spende di più per abitante?": "Who spends more per inhabitant?",
-  "A, perché 10% è maggiore di 8%.": "A, because 10% is greater than 8%.",
-  "Le percentuali si applicano a basi diverse. Un rapporto più alto può corrispondere a meno euro per abitante.":
-    "The percentages apply to different bases. A higher ratio can correspond to fewer euros per inhabitant.",
-  "B: 3.200 euro contro 2.000 di A.": "B: 3,200 euros compared with A's 2,000.",
-  "Hai applicato ogni quota al rispettivo PIL per abitante: 0,08 × 40.000 e 0,10 × 20.000.":
-    "You applied each share to the corresponding GDP per inhabitant: 0.08 × 40,000 and 0.10 × 20,000.",
-  "Sono uguali: una percentuale corregge tutte le differenze.": "They are equal: a percentage corrects for all differences.",
-  "La quota sul PIL corregge per la dimensione dell’economia, non rende uguali gli importi per abitante.":
-    "The share of GDP adjusts for the size of the economy; it does not make the amounts per inhabitant equal.",
-  "La quota sul PIL misura il peso nell’economia. Gli euro per abitante misurano una spesa media. Per confrontare cosa si può acquistare occorre considerare anche i prezzi.":
-    "The share of GDP measures its weight in the economy. Euros per inhabitant measure average spending. To compare what can be purchased, prices must also be considered.",
-  "Un terzo paese aumenta la spesa sanitaria per abitante del 5%. Un titolo conclude: «Gli ospedali ora funzionano meglio».":
-    "A third country increases healthcare spending per inhabitant by 5%. A headline concludes: “Hospitals now work better.”",
-  "Quale verifica risponde davvero a quel titolo?": "Which check actually answers that headline?",
-  "Basta verificare che siano aumentati gli euro.": "It is enough to check that the euros increased.",
-  "Gli euro misurano risorse spese. Da soli non mostrano se sono cambiati accesso, tempi o risultati delle cure.":
-    "Euros measure resources spent. On their own, they do not show whether access, waiting times, or treatment outcomes changed.",
-  "Il titolo è certamente falso: più spesa significa sprechi.": "The headline is certainly false: more spending means waste.",
-  "Anche questa conclusione attribuisce un risultato senza misurarlo. Il solo aumento non dimostra né miglioramento né spreco.":
-    "This conclusion also attributes an outcome without measuring it. The increase alone proves neither improvement nor waste.",
-  "Confrontare anche attese, accesso ed esiti delle cure, tenendo conto di prezzi e bisogni.":
-    "Also compare waiting times, access, and treatment outcomes, taking prices and needs into account.",
-  "Stai cercando misure del funzionamento del servizio e le condizioni che rendono il confronto interpretabile.":
-    "You are looking for measures of how the service works and for the conditions that make the comparison interpretable.",
-  "Questa pagina confronta la spesa pubblica, non contiene una graduatoria della qualità dei servizi. La domanda «chi fa meglio?» richiede indicatori di risultato e contesti confrontabili.":
-    "This page compares public spending; it does not contain a ranking of service quality. The question “who does better?” requires outcome indicators and comparable contexts.",
-  "Scegli prima la domanda: peso economico, risorse per abitante o risultati. Poi scegli l’indicatore.":
-    "First choose the question: economic weight, resources per inhabitant, or outcomes. Then choose the indicator.",
-  "Un paese può spendere meno in percentuale del PIL ma più euro per abitante? Spiega come.":
-    "Can a country spend less as a percentage of GDP but more euros per inhabitant? Explain how.",
-  "Capire perché un dato sul lavoro può migliorare senza dimostrare che tutti lavorino meglio o che il merito sia di una sola politica.":
-    "Understand why a labor indicator can improve without proving that everyone is working better or that a single policy deserves the credit.",
   "«Dicono che il lavoro va bene, ma io non me ne accorgo.» Il numero di occupati, le ore e gli stipendi rispondono a domande diverse.":
     "“They say the job market is doing well, but I do not notice it.” The number of employed people, hours, and wages answer different questions.",
   "Prima lavorano 100 persone per 40 ore ciascuna a settimana. Dopo lavorano 110 persone per 30 ore ciascuna.":
@@ -2535,43 +2380,6 @@ export const EN: Readonly<Record<string, string>> = {
     "Ask what the indicator counts and what evidence links the change to the stated cause.",
   "Quale dato aggiungeresti al numero degli occupati per capire se il lavoro è migliorato?":
     "What data would you add to the employment figure to understand whether work has improved?",
-  "Distinguere quanto cresce un’economia dalla sua dimensione e dal benessere delle singole persone.":
-    "Distinguish how much an economy grows from its size and from the well-being of individual people.",
-  "«L’Italia cresce, ma io sono più povero: come è possibile?» Il PIL descrive la produzione complessiva; una media nazionale non racconta ogni esperienza.":
-    "“Italy is growing, but I am poorer: how is that possible?” GDP describes total production; a national average does not tell every person's story.",
-  "Due economie partono da un indice 100. A arriva a 120 e B a 110. Non conosci il loro PIL in euro alla partenza.":
-    "Two economies start from an index of 100. A reaches 120 and B reaches 110. You do not know their GDP in euros at the starting point.",
-  "Indici didattici inventati, con lo stesso periodo di riferimento e la stessa definizione.":
-    "Fictional teaching indices, with the same reference period and the same definition.",
-  "Quale conclusione puoi trarre?": "What conclusion can you draw?",
-  "A produce sicuramente più euro di B.": "A definitely produces more euros than B.",
-  "L’indice ha azzerato la differenza di dimensione iniziale. Non conosci i livelli in euro.":
-    "The index removed the difference in initial size. You do not know the levels in euros.",
-  "Ogni persona di A è più ricca di ogni persona di B.": "Every person in A is richer than every person in B.",
-  "Stai passando da produzione aggregata e variazioni relative a patrimoni individuali, che questi indici non misurano.":
-    "You are moving from aggregate production and relative changes to individual wealth, which these indices do not measure.",
-  "A è cresciuta del 20% rispetto alla base; B del 10%.": "A grew by 20% relative to the base; B by 10%.",
-  "Con la base 100, i livelli 120 e 110 descrivono queste variazioni rispetto al riferimento.":
-    "With a base of 100, the levels 120 and 110 describe these changes relative to the reference point.",
-  "Un indice confronta percorsi rispetto a una base. Per confrontare le dimensioni servono i livelli; per le condizioni delle persone servono altri dati, inclusa la distribuzione.":
-    "An index compares paths relative to a base. Comparing sizes requires the levels; assessing people's conditions requires other data, including distribution.",
-  "Una produzione di 100 scende del 10%, fino a 90. L’anno seguente cresce del 10% rispetto a 90.":
-    "Production of 100 falls by 10%, to 90. The following year it grows by 10% relative to 90.",
-  "È tornata al punto di partenza?": "Has it returned to the starting point?",
-  "Sì, perché −10% e +10% si annullano.": "Yes, because −10% and +10% cancel each other out.",
-  "Le due percentuali si applicano a basi diverse: prima 100, poi 90.": "The two percentages apply to different bases: first 100, then 90.",
-  "No: arriva a 99.": "No: it reaches 99.",
-  "Il 10% di 90 è 9. Dopo la ripresa il livello è 99, ancora sotto 100.": "Ten percent of 90 is 9. After the recovery, the level is 99, still below 100.",
-  "No: resta a 90 perché la perdita è definitiva.": "No: it remains at 90 because the loss is permanent.",
-  "La crescita successiva aggiunge produzione: 90 più 9. Una perdita può essere recuperata, ma qui non interamente.":
-    "The subsequent growth adds production: 90 plus 9. A loss can be recovered, but here it is not recovered completely.",
-  "Ogni variazione percentuale ha una base. Sommare tassi di periodi successivi può nascondere che il livello non ha ancora recuperato la perdita.":
-    "Every percentage change has a base. Adding rates from successive periods can hide the fact that the level has not yet recovered the loss.",
-  "Accanto a una percentuale cerca sempre «rispetto a quando» e controlla il livello raggiunto.":
-    "Alongside a percentage, always ask “relative to when?” and check the level reached.",
-  "Perché una crescita del 10% non recupera esattamente una caduta del 10%?": "Why does 10% growth not exactly recover a 10% fall?",
-  "Distinguere la pressione fiscale nazionale dalla tua aliquota e da un aumento deciso per legge.":
-    "Distinguish the national tax burden from your tax rate and from an increase decided by law.",
   "«Lo Stato si prende quasi metà di quello che guadagno?» Il rapporto nazionale tra entrate e PIL non è il conto fiscale di una persona.":
     "“Does the state take almost half of what I earn?” The national ratio of revenue to GDP is not one person's tax bill.",
   "Le entrate da tasse e contributi restano 40. Il PIL scende da 100 a 95. Non hai altre informazioni sulle leggi fiscali.":
@@ -2602,41 +2410,6 @@ export const EN: Readonly<Record<string, string>> = {
     "Check the denominator, percentage points, and scope before turning a national figure into a personal bill.",
   "Come può salire la pressione fiscale se tasse e contributi incassati restano uguali?":
     "How can the tax burden rise if collected taxes and contributions remain unchanged?",
-  "Usare la ricevuta delle tasse per capire le proporzioni del bilancio, senza scambiarla per la destinazione reale della tua IRPEF.":
-    "Use the tax receipt to understand the proportions of the budget, without mistaking it for the actual destination of your IRPEF.",
-  "«Con le mie tasse che cosa sto pagando?» Una ripartizione aiuta a capire le dimensioni della spesa, ma non segue il percorso del singolo euro.":
-    "“What am I paying for with my taxes?” A breakdown helps show the size of spending, but it does not track the path of each individual euro.",
-  "Una ricevuta illustrativa ripartisce 100 euro secondo un bilancio: 70 alle spese correnti senza interessi, 10 agli interessi e 20 al conto capitale.":
-    "An illustrative receipt allocates 100 euros according to a budget: 70 to current spending excluding interest, 10 to interest, and 20 to capital spending.",
-  "Che cosa significano i 10 euro degli interessi?": "What do the €10 of interest mean?",
-  "Che il mio pagamento ha finanziato esattamente 10 euro di interessi.": "That my payment funded exactly €10 of interest.",
-  "La ricevuta applica una proporzione. Non traccia il tuo pagamento nei flussi reali dello Stato.":
-    "The receipt applies a proportion. It does not trace your payment through the State’s actual cash flows.",
-  "Che gli interessi sono il 10% del bilancio usato nell’esempio.": "That interest is 10% of the budget used in the example.",
-  "Questa è la relazione che la ricevuta rende leggibile: 10 su 100, nel perimetro scelto.":
-    "This is the relationship the receipt makes readable: 10 out of 100, within the chosen scope.",
-  "Che la mia aliquota IRPEF è il 10%.": "That my IRPEF tax rate is 10%.",
-  "La quota di una spesa nel bilancio non è l’aliquota applicata al tuo reddito.": "A spending share in the budget is not the tax rate applied to your income.",
-  "La ricevuta è una lente sulle proporzioni. Una stima dell’imposta personale richiede altre informazioni; il tracciamento del singolo pagamento non deriva da queste quote.":
-    "The receipt is a lens on proportions. Estimating personal tax requires other information; tracing an individual payment does not follow from these shares.",
-  "Con le stesse quote, cambi l’importo illustrativo da 100 a 1.000 euro.": "Keeping the same shares, change the illustrative amount from €100 to €1,000.",
-  "Che cosa cambia nella quota degli interessi?": "What changes in the interest share?",
-  "Diventa 100 euro, ma resta il 10% dell’importo.": "It becomes €100, but remains 10% of the amount.",
-  "L’importo è moltiplicato per dieci, quindi anche gli euro attribuiti a ogni voce. La proporzione resta uguale.":
-    "The amount is multiplied by ten, so the euros assigned to each item are too. The proportion stays the same.",
-  "Diventa il 100%: dieci volte il 10%.": "It becomes 100%: ten times 10%.",
-  "Hai moltiplicato anche la quota, ma qui cambia solo l’importo di partenza. Gli interessi sono 100 su 1.000.":
-    "You also multiplied the share, but here only the starting amount changes. Interest is 100 out of 1,000.",
-  "Prova che lo Stato ha pagato 90 euro di interessi in più.": "It proves that the State paid €90 more in interest.",
-  "Hai cambiato un input dell’esempio, non i pagamenti effettivi dello Stato.": "You changed an input in the example, not the State’s actual payments.",
-  "Un simulatore può cambiare la rappresentazione senza cambiare il fenomeno osservato. Qui le proporzioni derivano dalle spese autorizzate del bilancio dello Stato, non dai pagamenti effettivi.":
-    "A simulator can change the representation without changing the phenomenon being observed. Here the proportions come from the State budget’s authorised spending, not from actual payments.",
-  "Distingui sempre l’importo che inserisci, la quota applicata e il dato pubblico da cui quella quota deriva.":
-    "Always distinguish the amount you enter, the applied share, and the public data from which that share is derived.",
-  "Che cosa risponderesti a chi legge la ricevuta come prova della destinazione della propria IRPEF?":
-    "What would you say to someone who reads the receipt as proof of where their IRPEF goes?",
-  "Confrontare il tuo reddito con una distribuzione senza inventare una posizione precisa che le classi non consentono di conoscere.":
-    "Compare your income with a distribution without inventing a precise position that the bands do not let you know.",
   "«Guadagnano davvero tutti più di me?» Prima del confronto devi sapere quali redditi e quali persone compaiono nella tabella.":
     "“Do they really all earn more than I do?” Before comparing, you need to know which incomes and which people appear in the table.",
   "Una tabella raggruppa 100 persone con redditi oltre 20.000 e fino a 25.000 euro. Il tuo reddito confrontabile è 23.000 euro. Non conosci i valori individuali.":
@@ -2671,46 +2444,6 @@ export const EN: Readonly<Record<string, string>> = {
     "Compare the same definition of income, and preserve the limits of the bands and the unpublished data.",
   "Perché essere a metà di una fascia di reddito non significa superare metà delle persone in quella fascia?":
     "Why does being halfway through an income band not mean earning more than half the people in that band?",
-  "Capire come la ricchezza media possa salire senza che la famiglia al centro della distribuzione diventi più ricca.":
-    "Understand how average wealth can rise without the household at the centre of the distribution becoming richer.",
-  "«Se gli italiani sono così ricchi, perché io non me ne accorgo?» Un totale elevato può essere distribuito in modi molto diversi.":
-    "“If Italians are so wealthy, why do I not notice it?” A high total can be distributed in very different ways.",
-  "Cinque famiglie possiedono 10, 20, 30, 40 e 400. La più ricca passa da 400 a 900; le altre restano ferme.":
-    "Five households own 10, 20, 30, 40, and 400. The wealthiest rises from 400 to 900; the others stay unchanged.",
-  "Patrimoni netti inventati, espressi nella stessa unità e senza debiti aggiuntivi.":
-    "Fictional net wealth figures, expressed in the same unit and with no additional debts.",
-  "Che cosa succede alla media (totale diviso famiglie) e alla mediana (valore della famiglia a metà)?":
-    "What happens to the mean (total divided by households) and median (the value of the household in the middle)?",
-  "La media sale da 100 a 200; la mediana resta 30.": "The mean rises from 100 to 200; the median remains 30.",
-  "Il totale passa da 500 a 1.000, diviso per cinque famiglie. La terza famiglia nell’ordine continua ad avere 30.":
-    "The total rises from 500 to 1,000, divided among five households. The third household in order still has 30.",
-  "Tutte le famiglie sono diventate due volte più ricche.": "All households have become twice as wealthy.",
-  "È raddoppiata la media, ma quattro patrimoni su cinque sono rimasti uguali.": "The mean doubled, but four out of five net wealth figures stayed the same.",
-  "Anche la mediana sale a 200.": "The median also rises to 200.",
-  "La mediana è il valore della famiglia al centro dell’ordinamento, non il totale diviso per il numero di famiglie.":
-    "The median is the value of the household in the middle of the ranking, not the total divided by the number of households.",
-  "La media divide il patrimonio totale per le famiglie. La mediana guarda il valore a metà. La crescita concentrata in alto può spostare molto la prima e lasciare ferma la seconda.":
-    "The mean divides total wealth among the households. The median looks at the middle value. Growth concentrated at the top can move the former substantially while leaving the latter unchanged.",
-  "Tre famiglie: Anna ha una casa da 300.000 euro e un mutuo residuo di 250.000; Bruno ha 100.000 euro senza debiti; Carla ha 600.000 euro senza debiti. Non ci sono altri beni o debiti.":
-    "Three households: Anna has a €300,000 home and €250,000 remaining on her mortgage; Bruno has €100,000 with no debts; Carla has €600,000 with no debts. There are no other assets or debts.",
-  "Qual è il patrimonio netto della famiglia al centro dell’ordinamento?": "What is the net wealth of the household in the middle of the ranking?",
-  "300.000 euro: il valore intermedio dei beni.": "€300,000: the middle value of the assets.",
-  "Hai ordinato i beni senza sottrarre il mutuo. Il patrimonio netto di Anna è 50.000 euro.":
-    "You ranked the assets without subtracting the mortgage. Anna’s net wealth is €50,000.",
-  "250.000 euro: il totale netto diviso per tre.": "€250,000: total net wealth divided by three.",
-  "Questo calcolo dà la media. La famiglia al centro si trova ordinando i tre patrimoni netti.":
-    "That calculation gives the mean. The household in the middle is found by ranking the three net wealth figures.",
-  "100.000 euro: il patrimonio di Bruno.": "€100,000: Bruno’s wealth.",
-  "I patrimoni netti ordinati sono 50.000, 100.000 e 600.000 euro. Bruno si trova al centro.":
-    "The ranked net wealth figures are €50,000, €100,000, and €600,000. Bruno is in the middle.",
-  "Prima sottrai i debiti, poi ordina le famiglie. La mediana è 100.000 euro; la media è 250.000. Il patrimonio non è reddito mensile né denaro tutto immediatamente spendibile.":
-    "First subtract debts, then rank the households. The median is €100,000; the mean is €250,000. Wealth is neither monthly income nor money that can all be spent immediately.",
-  "Per capire «quanto siamo ricchi», cerca patrimonio netto, mediana e quote dei gruppi insieme alla media.":
-    "To understand “how wealthy we are,” look at net wealth, the median, and the groups’ shares alongside the mean.",
-  "Come può raddoppiare la ricchezza media lasciando invariata quella di quasi tutte le famiglie?":
-    "How can average wealth double while that of almost all households stays unchanged?",
-  "Verificare se un numero sostiene davvero un’affermazione, anche quando proviene da una fonte ufficiale.":
-    "Check whether a number really supports a claim, even when it comes from an official source.",
   "«Hanno citato il ministero: allora sarà vero?» L’autorevolezza della fonte non rende corretto ogni confronto o interpretazione.":
     "“They cited the ministry, so it must be true?” The authority of the source does not make every comparison or interpretation correct.",
   "Un post confronta una spesa autorizzata nel 2024 con pagamenti del 2025. Entrambi i numeri provengono dal ministero.":
@@ -2766,5 +2499,1005 @@ export const EN: Readonly<Record<string, string>> = {
   "Ordiniamo le famiglie dalla meno ricca alla più ricca. Per ciascun gruppo, i cubetti illuminati mostrano la quota di ricchezza posseduta, non quante famiglie ne fanno parte.":
     "We rank households from least to most wealthy. For each group, the lit squares show the share of wealth it owns, not how many households belong to it.",
   "Elaborazione del portale: la quota del gruppo centrale è calcolata per differenza. Ogni griglia vale il 100% del patrimonio netto; i cubetti parziali conservano i decimali della quota.":
-    "Portal calculation: the middle group's share is calculated by subtraction. Each grid represents 100% of net wealth; partially filled squares preserve fractional percentage points."
+    "Portal calculation: the middle group's share is calculated by subtraction. Each grid represents 100% of net wealth; partially filled squares preserve fractional percentage points.",
+  "I dati di questo confronto non sono disponibili in questo momento.": "The data for this comparison are not available at the moment.",
+  "Gli scenari pubblicati non sono disponibili in questo momento.": "The published scenarios are not available at the moment.",
+  "Chi riesce a ottenere le cure?": "Who is able to get care?",
+  "Accesso alle cure e mortalità trattabile in Italia e negli altri paesi UE, con dati Eurostat.":
+    "Access to care and treatable mortality in Italy and other EU countries, using Eurostat data.",
+  "I dati non sono disponibili.": "The data are not available.",
+  "I dati usati nel ragionamento": "The data used in the reasoning",
+  "Qui sono riportati i valori pubblicati dalla fonte, con lo stesso anno e la stessa definizione per tutti i territori.":
+    "This shows the values published by the source, using the same year and definition for all territories.",
+  "anno non disponibile": "year unavailable",
+  "{0} · {1}": "{0} · {1}",
+  "Nota di qualità": "Quality note",
+  "Nessuna segnalazione": "No issues reported",
+  "{0}: in Italia {1} nel {2}.": "{0}: in Italy, {1} in {2}.",
+  "Fonte: {0} · {1} · {2}": "Source: {0} · {1} · {2}",
+  "Fonte primaria": "Primary source",
+  "Scarica il JSON": "Download the JSON",
+  " · ": " · ",
+  "Persone occupate, 20–64 anni": "Employed people, ages 20–64",
+  "Eurostat, lfsi_emp_a. Occupati in percentuale della popolazione di 20–64 anni, entrambi i sessi, media annuale. Non misura ore, retribuzione o stabilità del lavoro.":
+    "Eurostat, lfsi_emp_a. Employed people as a percentage of the population aged 20–64, both sexes, annual average. It does not measure hours, pay, or job stability.",
+  "Bisogni di cure non soddisfatti": "Unmet healthcare needs",
+  "Eurostat, hlth_silc_08. Persone di almeno 16 anni in famiglie private che riferiscono cure mediche non ricevute nei 12 mesi precedenti per costo, distanza o liste di attesa. Percentuale di tutta la popolazione di almeno 16 anni, non dei soli pazienti che avevano bisogno di cure. Sono risposte a un’indagine, non tempi di attesa amministrativi.":
+    "Eurostat, hlth_silc_08. People aged 16 or over in private households who report not receiving medical care in the previous 12 months because of cost, distance, or waiting lists. Percentage of the entire population aged 16 or over, not only patients who needed care. These are survey responses, not administrative waiting times.",
+  "Cure non ricevute per liste di attesa": "Care not received because of waiting lists",
+  "Eurostat, hlth_silc_08, motivo principale WLIST. Stessa base: tutta la popolazione di almeno 16 anni in famiglie private. Non è la quota di prenotazioni in ritardo, né un’attesa media in giorni.":
+    "Eurostat, hlth_silc_08, main reason WLIST. Same base: the entire population aged 16 or over in private households. It is neither the share of delayed appointments nor an average wait in days.",
+  "Cure non ricevute perché troppo costose": "Care not received because it was too expensive",
+  "Eurostat, hlth_silc_08, motivo principale TXP. Percentuale di tutta la popolazione di almeno 16 anni in famiglie private. Non misura quante persone abbiano pagato una visita privata.":
+    "Eurostat, hlth_silc_08, main reason TXP. Percentage of the entire population aged 16 or over in private households. It does not measure how many people paid for a private appointment.",
+  "Mortalità trattabile prima dei 75 anni": "Treatable mortality before age 75",
+  "Eurostat, hlth_cd_apr, TRT. Decessi per cause considerate trattabili con assistenza tempestiva ed efficace, prima dei 75 anni, per 100.000 abitanti. Tasso standardizzato per età: corregge le diverse strutture anagrafiche. Un valore inferiore è favorevole su questo indicatore; non riassume l’intero sistema sanitario né attribuisce ogni morte a un disservizio.":
+    "Eurostat, hlth_cd_apr, TRT. Deaths from causes considered treatable with timely and effective care, before age 75, per 100,000 inhabitants. Age-standardized rate: it adjusts for different age structures. A lower value is favorable for this indicator; it does not summarize the entire healthcare system or attribute every death to a service failure.",
+  "Interessi annui delle amministrazioni pubbliche": "Annual interest paid by general government",
+  "Eurostat, gov_10a_main, S13, D41PAY. Interessi delle intere amministrazioni pubbliche secondo i conti nazionali, non solo del bilancio dello Stato. Milioni di euro convertiti in miliardi dal portale; competenza economica, non un conto di cassa.":
+    "Eurostat, gov_10a_main, S13, D41PAY. Interest paid by the whole general government sector according to national accounts, not just the state budget. Millions of euros converted into billions by the portal; accrual basis, not a cash account.",
+  "Accreditamento / indebitamento netto": "Net lending / net borrowing",
+  "Eurostat, gov_10a_main, S13, B9. Saldo annuale delle amministrazioni pubbliche: negativo per l’indebitamento netto. Milioni di euro convertiti in miliardi. La variazione del debito può differire per aggiustamenti stock-flussi.":
+    "Eurostat, gov_10a_main, S13, B9. Annual general government balance: negative for net borrowing. Millions of euros converted into billions. The change in debt may differ because of stock-flow adjustments.",
+  "Non ci sono soldi o sono già destinati ad altro?": "Is there no money, or is it already earmarked for something else?",
+  "«Non ci sono soldi» può indicare risorse già impegnate, un limite al nuovo deficit o una scelta sulle priorità. Il punto di partenza è questo: {0}":
+    "“There is no money” may mean resources are already committed, a limit on new deficit, or a choice about priorities. The starting point is this: {0}",
+  "Il bilancio non è una cassa vuota o piena che risponde a ogni richiesta. Nuovi interventi possono richiedere nuove entrate, minori spese altrove o più debito. Il costo va indicato anche negli anni successivi.":
+    "The budget is not an empty or full cashbox that can answer every request. New measures may require new revenue, lower spending elsewhere, or more debt. The cost must also be stated for subsequent years.",
+  "Questi numeri sono autorizzazioni del bilancio dello Stato: non tutte le amministrazioni pubbliche e non denaro già pagato. Un servizio locale può avere un vincolo diverso da quello nazionale.":
+    "These figures are authorizations in the state budget: they do not cover all general government and are not money already paid. A local service may face a different constraint from the national one.",
+  "La scelta che manca nell’annuncio": "The choice missing from the announcement",
+  "Che cosa dovrei chiedere a chi promette una nuova spesa?": "What should I ask someone who promises new spending?",
+  "Quanto costa, per quanto tempo, da dove arrivano le risorse e chi rinuncia a qualcosa. Una copertura una tantum e una spesa permanente non hanno lo stesso calendario.":
+    "How much does it cost, for how long, where do the resources come from, and who gives something up? One-off funding and permanent spending do not follow the same timetable.",
+  "Ridurre sprechi è un obiettivo; per usarlo come copertura bisogna indicare voci e somme recuperabili. Anche un investimento con benefici futuri richiede finanziamento nel frattempo. I benefici attesi vanno tenuti distinti dalle entrate già disponibili.":
+    "Reducing waste is a goal; to use it as funding, you must identify the items and recoverable amounts. Even an investment with future benefits needs financing in the meantime. Expected benefits must be kept separate from revenue already available.",
+  "Importo e durata": "Amount and duration",
+  "Una spesa annuale va finanziata ogni anno, non solo quando viene annunciata.": "Annual spending must be financed every year, not only when it is announced.",
+  "Entrate aggiuntive, risparmi individuati o nuovo debito: il costo cambia posto, non scompare.":
+    "Additional revenue, identified savings, or new debt: the cost moves elsewhere; it does not disappear.",
+  "Alternativa sacrificata": "Alternative given up",
+  "Che cosa si potrebbe fare con le stesse risorse e chi ne risentirebbe?": "What could be done with the same resources, and who would be affected?",
+  "Un vincolo restringe le opzioni. Non stabilisce da solo quale priorità sia giusta.":
+    "A constraint narrows the options. It does not by itself establish which priority is right.",
+  "Il tempo dei soldi": "The timing of the money",
+  "Se un fondo esiste, perché il servizio non parte?": "If a fund exists, why does the service not start?",
+  "Autorizzare una spesa, assumere un impegno, pagare e ottenere un risultato sono passaggi diversi. Può mancare una condizione operativa anche quando esiste uno stanziamento.":
+    "Authorizing spending, making a commitment, paying, and achieving a result are different steps. An operational condition may be missing even when an appropriation exists.",
+  "Per verificare un caso servono l’atto, il soggetto che deve attuarlo, le scadenze e lo stato di avanzamento. Dal totale nazionale non si può dedurre che una specifica opera sia pronta o che la differenza sia denaro sparito.":
+    "To verify a case, you need the legal act, the party responsible for implementing it, the deadlines, and the progress status. The national total cannot show that a specific project is ready or that the difference is money that disappeared.",
+  Decisione: "Decision",
+  "L’atto autorizza risorse per un obiettivo.": "The act authorizes resources for an objective.",
+  Attuazione: "Implementation",
+  "Servono procedure, competenze e soggetti responsabili.": "Procedures, expertise, and responsible parties are needed.",
+  "Il servizio deve essere effettivamente disponibile e utilizzabile.": "The service must actually be available and usable.",
+  "Cerca in quale passaggio si è fermato il caso, prima di attribuire tutta la differenza a sprechi o tagli.":
+    "Find out at which step the case stopped before attributing the entire difference to waste or cuts.",
+  "L’annuncio è già un pagamento?": "Is an announcement already a payment?",
+  "Non basta un annuncio o uno stanziamento per dire che i soldi siano arrivati. {0} Per verificare una promessa specifica occorre seguirne anche l’attuazione.":
+    "An announcement or an appropriation is not enough to say that the money has arrived. {0} To verify a specific promise, you must also follow its implementation.",
+  "Una promessa verificabile contiene un destinatario, un risultato e una scadenza. «Miliardi per la sanità» non dice ancora quale servizio riceverà una persona, quando o attraverso quale amministrazione.":
+    "A verifiable promise includes a recipient, a result, and a deadline. “Billions for healthcare” does not yet say which service a person will receive, when, or through which administration.",
+  "Seguire una promessa concreta": "Following a concrete promise",
+  "Come controllo senza leggere tutto il bilancio?": "How can I check without reading the whole budget?",
+  "Riduci la promessa a una catena controllabile: atto, risorse, responsabile, pagamento e risultato. Ogni passaggio richiede una prova diversa.":
+    "Reduce the promise to a chain that can be checked: act, resources, responsible party, payment, and result. Each step requires different evidence.",
+  "Se viene annunciata l’apertura di un ambulatorio, il bilancio può confermare lo stanziamento; un atto di attuazione indica il soggetto incaricato; i pagamenti documentano un’uscita; orari e prestazioni effettivamente prenotabili documentano il servizio. Questi ultimi elementi non si trovano nel solo totale del bilancio.":
+    "If the opening of a clinic is announced, the budget can confirm the appropriation; an implementation act identifies the assigned party; payments document an outflow; opening hours and services that can actually be booked document the service. These last elements cannot be found in the budget total alone.",
+  "La promessa precisa": "The precise promise",
+  "Quale servizio, per quali persone, entro quale data?": "Which service, for which people, by what date?",
+  "L’atto e chi lo attua": "The act and who implements it",
+  "Cerca il provvedimento ufficiale, le risorse assegnate e l’amministrazione responsabile.":
+    "Look for the official measure, the assigned resources, and the responsible administration.",
+  "Il risultato osservabile": "The observable result",
+  "Cerca ciò che è cambiato per i destinatari, oltre ai soldi trasferiti.": "Look for what changed for the recipients, beyond the money transferred.",
+  "Puoi confermare che una somma è stata pagata e non sapere ancora se la promessa sul servizio sia stata mantenuta.":
+    "You can confirm that an amount was paid and still not know whether the promise about the service was kept.",
+  "Una conclusione proporzionata alla prova": "A conclusion proportionate to the evidence",
+  "Quando posso dire che una promessa non è stata mantenuta?": "When can I say that a promise was not kept?",
+  "Quando hai definito la promessa e confrontato il risultato con la sua scadenza. Se manca un dato, la conclusione corretta può essere «non verificabile con questa fonte».":
+    "When you have defined the promise and compared the result with its deadline. If a data point is missing, the correct conclusion may be “not verifiable with this source.”",
+  "Un ritardo documentato, un pagamento assente e un servizio diverso da quello promesso sono problemi distinti. Possono avere responsabilità diverse. Chiedere conto di un risultato non richiede fingere di conoscere la causa prima della verifica.":
+    "A documented delay, a missing payment, and a service different from the one promised are distinct problems. They may have different responsible parties. Holding someone accountable for a result does not require pretending to know the cause before verification.",
+  "Fatto verificato": "Verified fact",
+  "Il documento mostra una fase precisa, per un importo e un periodo.": "The document shows a specific stage, amount, and period.",
+  "Informazione mancante": "Missing information",
+  "Nomina l’atto o il dato che permetterebbe di sciogliere il dubbio.": "Name the act or data that would resolve the uncertainty.",
+  "Giudizio politico": "Political judgment",
+  "Puoi valutare priorità e tempi, distinguendo il giudizio dai fatti accertati.":
+    "You can assess priorities and timing while distinguishing judgment from established facts.",
+  "«Non ho trovato la prova» non equivale a «è sicuramente successo il contrario».":
+    "“I did not find the evidence” does not mean “the opposite definitely happened.”",
+  "Che cosa è successo e che cosa lo ha causato?": "What happened, and what caused it?",
+  "La serie può verificare quante persone lavorano: {0} Non basta a dimostrare quanto dipenda dal governo in carica.":
+    "The series can verify how many people are working: {0} It is not enough to show how much this depends on the government in office.",
+  "«Gli occupati sono aumentati» e «questa misura ha creato quell’aumento» sono affermazioni diverse. La prima richiede dati confrontabili; la seconda richiede una valutazione della misura. Lo stesso criterio vale per un peggioramento.":
+    "“Employment increased” and “this measure caused that increase” are different claims. The first requires comparable data; the second requires an assessment of the measure. The same criterion applies to a deterioration.",
+  "Un andamento può essere iniziato prima del governo, dipendere da fattori internazionali o riguardare persone non interessate dalla misura. Le fasce dei governi nel grafico sono contesto cronologico, non una stima degli effetti.":
+    "A trend may have begun before the government, depend on international factors, or concern people not affected by the measure. The government bands in the chart provide chronological context, not an estimate of effects.",
+  "La prova che manca": "The missing evidence",
+  "Che cosa dovrebbe esserci oltre a un grafico che sale?": "What should there be besides a chart that rises?",
+  "Una spiegazione verificabile del collegamento: quando è entrata in vigore la misura, chi ne è stato interessato e che cosa sarebbe plausibilmente successo senza.":
+    "A verifiable explanation of the link: when the measure took effect, who was affected by it, and what would plausibly have happened without it.",
+  "Confrontare prima e dopo è utile per descrivere. Per attribuire una causa bisogna affrontare anche altri cambiamenti avvenuti nello stesso periodo. Un paese di confronto aiuta a porre domande, ma non diventa automaticamente un gruppo di controllo equivalente.":
+    "Comparing before and after is useful for describing. To attribute a cause, you must also address other changes that occurred during the same period. A comparison country helps raise questions, but does not automatically become an equivalent control group.",
+  "Prima della misura": "Before the measure",
+  "L’andamento era già in corso? Quando è iniziata davvero l’attuazione?": "Was the trend already under way? When did implementation actually begin?",
+  "Persone coinvolte": "People affected",
+  "Il cambiamento riguarda i destinatari o soprattutto gruppi che la misura non tocca?":
+    "Does the change concern the people targeted, or mainly groups the measure does not affect?",
+  "Un confronto plausibile": "A plausible comparison",
+  "Uno studio esplicita come stima ciò che sarebbe accaduto senza l’intervento e i limiti di quella stima.":
+    "A study explains how it estimates what would have happened without the intervention and the limits of that estimate.",
+  "Una correlazione temporale può suggerire una domanda. Non risponde da sola alla domanda causale.":
+    "A correlation over time can suggest a question. By itself, it does not answer the causal question.",
+  "Giudicare senza prendere in prestito una conclusione": "Judging without borrowing a conclusion",
+  "Se la causa è incerta, non possiamo giudicare nessuno?": "If the cause is uncertain, can we judge no one?",
+  "Possiamo chiedere conto di scelte, attuazione e risultati promessi. Dobbiamo solo distinguere ciò che osserviamo dalla quota di effetto che riusciamo a dimostrare.":
+    "We can hold people accountable for choices, implementation, and promised results. We only need to distinguish what we observe from the share of the effect we can demonstrate.",
+  "Puoi ritenere una priorità sbagliata anche senza stimarne un effetto numerico. Puoi anche riconoscere un miglioramento reale senza attribuirlo tutto a un esecutivo. L’incertezza è sulla spiegazione, non necessariamente sull’esistenza del risultato.":
+    "You can consider a priority wrong even without estimating a numerical effect. You can also recognize a real improvement without attributing all of it to a government. The uncertainty concerns the explanation, not necessarily whether the result exists.",
+  "Il fatto": "The fact",
+  "Il dato mostra un cambiamento con definizione e periodo chiari.": "The data show a change with a clear definition and period.",
+  "La spiegazione": "The explanation",
+  "Le prove possono sostenere una parte del collegamento o lasciare aperte alternative.":
+    "The evidence may support part of the connection or leave alternatives open.",
+  "Il tuo criterio": "Your criterion",
+  "Dichiara quale obiettivo o priorità usi per formulare il giudizio.": "State which objective or priority you use to form the judgment.",
+  "Non serve sospendere ogni giudizio. Serve sapere quale parte è un fatto, quale un’inferenza e quale una scelta di valore.":
+    "You do not need to suspend every judgment. You need to know which part is a fact, which is an inference, and which is a value choice.",
+  "La Costituzione distingue competenze esclusive dello Stato e materie concorrenti, fra cui la tutela della salute. La ripartizione va applicata al concreto provvedimento.":
+    "The Constitution distinguishes the State’s exclusive powers from shared matters, including health protection. The division must be applied to the specific measure.",
+  "I LEA sono definiti a livello nazionale con il coinvolgimento delle Regioni. Il finanziamento e l’organizzazione del servizio non sono la stessa funzione.":
+    "LEA are defined nationally with the involvement of the Regions. Financing and organizing the service are different functions.",
+  "Il Governo deve avere la fiducia delle due Camere. Un voto contrario su una sua proposta non comporta automaticamente l’obbligo di dimissioni.":
+    "The Government must have the confidence of both Houses. A vote against one of its proposals does not automatically create an obligation to resign.",
+  "L’azione dell’Unione integra le politiche nazionali. Il trattato rispetta la responsabilità degli Stati membri per organizzazione e fornitura dei servizi sanitari.":
+    "The Union’s action complements national policies. The treaty respects Member States’ responsibility for organizing and providing health services.",
+  "Una decisione, più ruoli": "One decision, several roles",
+  "A chi devo chiedere conto di un servizio?": "Who should I hold accountable for a service?",
+  "Dipende dalla decisione: stabilire una garanzia, finanziare un servizio e organizzarlo sono responsabilità diverse. «Lo Stato» non identifica sempre chi può risolvere il problema concreto.":
+    "It depends on the decision: setting a guarantee, financing a service, and organizing it are different responsibilities. “The State” does not always identify who can solve the specific problem.",
+  "La domanda utile non è soltanto chi compare in televisione, ma chi propone, approva, attua e controlla quell’atto. Per la salute, per esempio, il livello nazionale definisce garanzie comuni e le Regioni organizzano i servizi nel proprio territorio.":
+    "The useful question is not just who appears on television, but who proposes, approves, implements, and oversees that act. For health, for example, the national level defines common guarantees and the Regions organize services in their territory.",
+  "Chi stabilisce le regole": "Who sets the rules",
+  "Individua la norma e il livello istituzionale competente.": "Identify the rule and the competent institutional level.",
+  "Chi attua": "Who implements it",
+  "Cerca l’amministrazione incaricata e le risorse assegnate.": "Look for the administration in charge and the resources assigned.",
+  "Chi deve rispondere": "Who must answer",
+  "Collega il problema a una decisione precisa, con scadenze e responsabilità verificabili.":
+    "Link the problem to a specific decision, with verifiable deadlines and responsibilities.",
+  "La responsabilità politica conta. Per esercitarla serve anche distinguere chi poteva decidere che cosa.":
+    "Political accountability matters. To exercise it, you must also distinguish who could decide what.",
+  "Un caso concreto: una visita": "A concrete case: an appointment",
+  "Chi decide che cosa deve garantire la sanità?": "Who decides what healthcare must guarantee?",
+  "Le garanzie comuni sono definite nei livelli essenziali di assistenza; l’organizzazione del servizio passa attraverso Regioni e strutture sanitarie. Una difficoltà di prenotazione non identifica da sola quale livello abbia sbagliato.":
+    "Common guarantees are defined in the essential levels of care; service organization runs through the Regions and healthcare facilities. A booking difficulty alone does not identify which level made a mistake.",
+  "Per ricostruire il caso, separa la prestazione prevista, le risorse disponibili e il percorso con cui viene erogata. ASL, ospedale e sistema di prenotazione sono più vicini all’attuazione; ciò non elimina gli effetti delle decisioni nazionali e regionali.":
+    "To reconstruct the case, separate the planned service, available resources, and the process through which it is delivered. The ASL, hospital, and booking system are closer to implementation; this does not eliminate the effects of national and regional decisions.",
+  "Garanzia comune": "Common guarantee",
+  "Quali prestazioni e condizioni rientrano nel servizio?": "Which services and conditions are included?",
+  "Organizzazione regionale": "Regional organization",
+  "Come vengono programmati rete, risorse e accesso?": "How are the network, resources, and access planned?",
+  Erogazione: "Delivery",
+  "Quale struttura o sistema di prenotazione deve rendere disponibile la prestazione?": "Which facility or booking system must make the service available?",
+  "«La mia ASL» e «il governo» non sono risposte intercambiabili alla domanda su chi attua una decisione.":
+    "“My ASL” and “the government” are not interchangeable answers to the question of who implements a decision.",
+  "Tutto quello che si spende qui lo decide la Regione?": "Does the Region decide everything spent here?",
+  "Il ruolo dell’Europa": "Europe’s role",
+  "E l’Europa può organizzare al posto nostro quel servizio?": "Can Europe organize that service in our place?",
+  "L’UE può integrare le politiche nazionali e finanziare interventi, ma questo non la rende il gestore delle prenotazioni o dell’intero servizio sanitario italiano.":
+    "The EU can complement national policies and finance interventions, but that does not make it the manager of bookings or of the entire Italian healthcare service.",
+  "L’articolo 168 distingue l’azione europea dalle responsabilità nazionali per organizzazione e fornitura dei servizi sanitari. Un progetto finanziato con risorse europee deve quindi avere anche soggetti e atti di attuazione nel paese.":
+    "Article 168 distinguishes European action from national responsibilities for organizing and providing health services. A project financed with European resources must therefore also have implementing bodies and acts in the country.",
+  "Regole e obiettivi comuni": "Common rules and objectives",
+  "Leggi l’atto europeo pertinente, senza estenderlo a ogni decisione locale.": "Read the relevant European act without extending it to every local decision.",
+  Finanziamento: "Funding",
+  "Il nome del finanziatore non identifica automaticamente chi esegue il progetto.":
+    "The funder’s name does not automatically identify who carries out the project.",
+  "Attuazione in Italia": "Implementation in Italy",
+  "Cerca il soggetto responsabile nel provvedimento nazionale o territoriale.": "Look for the responsible body in the national or territorial measure.",
+  "Chi finanzia, chi stabilisce una regola e chi eroga il servizio possono essere soggetti diversi.":
+    "The funder, the rule setter, and the service provider may be different bodies.",
+  "E chi controlla il governo?": "And who oversees the government?",
+  "Perdere un voto fa cadere automaticamente il governo?": "Does losing a vote automatically bring down the government?",
+  "No. Una sconfitta politica, le dimissioni e la perdita della fiducia parlamentare sono fatti diversi. Il Governo deve avere la fiducia di entrambe le Camere.":
+    "No. A political defeat, a resignation, and loss of parliamentary confidence are different facts. The Government must have the confidence of both Houses.",
+  "L’articolo 94 precisa che un voto contrario su una proposta del Governo non comporta di per sé l’obbligo di dimissioni. In una notizia devi cercare quale voto si sia tenuto e quali atti formali siano seguiti. Chiedere politicamente le dimissioni è un giudizio distinto dall’affermare che siano automatiche.":
+    "Article 94 specifies that a vote against a Government proposal does not by itself create an obligation to resign. In a news report, look for which vote took place and which formal acts followed. Politically calling for resignations is a judgment distinct from saying they are automatic.",
+  "Sconfitta politica": "Political defeat",
+  "Può generare pressione, ma non descrive da sola il rapporto fiduciario.":
+    "It may create pressure, but alone it does not describe the confidence relationship.",
+  "Scelta di dimettersi": "Decision to resign",
+  "Richiede un atto, non una deduzione dal titolo di un commento.": "It requires an act, not a deduction from a commentary headline.",
+  "Fiducia parlamentare": "Parliamentary confidence",
+  "È il rapporto costituzionale da verificare quando si parla di permanenza del Governo.":
+    "This is the constitutional relationship to verify when discussing the Government’s continuation.",
+  "Quando leggi «deve andarsene», distingui la regola giuridica dal giudizio su ciò che sarebbe opportuno.":
+    "When you read “it must go,” distinguish the legal rule from the judgment about what would be appropriate.",
+  "La busta paga distingue rapporti con il datore di lavoro, imposte e contributi. È una guida alle voci, non un calcolo fiscale personale: aliquote, detrazioni e regole vanno verificate per anno e situazione.":
+    "A payslip distinguishes the relationship with the employer, taxes, and contributions. It is a guide to the items, not a personal tax calculation: rates, deductions, and rules must be checked for the year and situation.",
+  "Leggere ciò che viene trattenuto": "Reading what is withheld",
+  "È tutto denaro che se ne va in tasse?": "Is all of it money that goes to taxes?",
+  "Il datore opera normalmente come sostituto d’imposta: trattiene e versa somme dovute dal lavoratore. Il contributo del datore non coincide con quello trattenuto al dipendente. Per confrontare un’offerta devi prima identificare quale importo viene promesso.":
+    "The employer normally acts as a withholding agent: it withholds and pays amounts owed by the worker. The employer contribution is not the same as the amount withheld from the employee. To compare an offer, first identify which amount is being promised.",
+  "Lordo del lavoratore": "Worker’s gross pay",
+  "Il compenso prima delle trattenute a suo carico, secondo le voci del contratto.":
+    "The compensation before deductions charged to the worker, according to the contract items.",
+  "Contributi e imposte": "Contributions and taxes",
+  "Hanno finalità e basi di calcolo diverse. Cerca imponibile previdenziale, imponibile fiscale e trattenute.":
+    "They have different purposes and calculation bases. Look for the social security taxable base, tax taxable base, and withholdings.",
+  "Netto da pagare": "Net pay",
+  "L’importo risultante dopo trattenute e altre voci applicabili; può cambiare anche per un conguaglio.":
+    "The amount left after withholdings and other applicable items; it may also change because of an adjustment.",
+  "Due percentuali sono confrontabili solo se sai a quale importo si applicano e quali voci comprendono.":
+    "Two percentages can be compared only if you know which amount they apply to and which items they include.",
+  "Confrontare due offerte": "Comparing two offers",
+  "Più netto in un mese significa un’offerta migliore?": "Does more net pay in one month mean a better offer?",
+  "Un solo mese non basta: confronta la retribuzione annua lorda, le ore, le mensilità e le condizioni. Un rimborso o un conguaglio può alterare il netto di quel mese.":
+    "One month is not enough: compare gross annual pay, hours, number of monthly payments, and conditions. A reimbursement or adjustment can change that month’s net pay.",
+  "Prima di firmare, individua contratto collettivo, livello, orario e componenti fisse o variabili. La stessa cifra mensile con un diverso numero di mensilità non descrive lo stesso compenso annuo. Per una verifica individuale usa documenti aggiornati e la tua situazione fiscale.":
+    "Before signing, identify the collective agreement, level, schedule, and fixed or variable components. The same monthly amount with a different number of monthly payments does not describe the same annual compensation. For an individual check, use up-to-date documents and your tax situation.",
+  "Periodo e ore": "Period and hours",
+  "Mese, anno e paga oraria rispondono a domande diverse.": "Month, year, and hourly pay answer different questions.",
+  Componenti: "Components",
+  "Distingui fisso, variabile, rimborsi e somme occasionali.": "Distinguish fixed, variable, reimbursements, and occasional sums.",
+  "Documento valido": "Valid document",
+  "Controlla contratto applicato e anno delle regole, senza trasferire automaticamente un esempio al tuo caso.":
+    "Check the applicable contract and the year of the rules without automatically applying an example to your case.",
+  "La capacità utile è riconoscere le voci e trovare le regole valide, non memorizzare un’aliquota che può cambiare.":
+    "The useful skill is recognizing the items and finding the applicable rules, not memorizing a rate that may change.",
+  "Il tax gap è una stima del gettito teorico non incassato. La relazione distingue imposte, anni e metodo. Non misura la probabilità che un singolo contribuente evada.":
+    "The tax gap is an estimate of theoretical revenue not collected. The report distinguishes taxes, years, and method. It does not measure the probability that an individual taxpayer evades taxes.",
+  "La pressione fiscale dice chi paga?": "Does the tax burden tell us who pays?",
+  "Il carico non è uguale per tutti, ma una media nazionale non identifica chi evade o chi sostiene più costo. {0}":
+    "The burden is not the same for everyone, but a national average does not identify who evades taxes or who bears more cost. {0}",
+  "L’IRPEF è solo una parte del prelievo: ci sono anche altre imposte, come quelle sui consumi, e contributi. Il fatto che una persona non versi una specifica imposta non significa che non contribuisca in nessun modo.":
+    "IRPEF is only one part of the tax burden: there are also other taxes, such as those on consumption, and social contributions. The fact that a person does not pay a specific tax does not mean they contribute in no way.",
+  "Per confrontare dipendenti e autonomi non basta affiancare aliquote: imponibili, costi deducibili, contributi, tutele e regimi possono essere diversi. Il giudizio di equità resta legittimo, ma il confronto deve dichiarare queste condizioni.":
+    "To compare employees and self-employed workers, it is not enough to place tax rates side by side: taxable bases, deductible costs, contributions, protections and regimes may differ. A judgment about fairness remains legitimate, but the comparison must state these conditions.",
+  "Perché alcune entrate sono più visibili": "Why some income is more visible",
+  "Perché chi ha una busta paga sente di non poter evitare?": "Why does someone with a payslip feel unable to avoid it?",
+  "Il datore di lavoro opera normalmente come sostituto d’imposta, trattenendo e versando imposte e contributi dovuti dal dipendente.":
+    "The employer normally acts as a withholding agent, deducting and paying the taxes and contributions owed by the employee.",
+  "Per il dipendente le trattenute avvengono normalmente prima dell’accredito. Questa modalità di versamento è diversa da un’imposta da dichiarare e versare direttamente. Non dimostra che tutti gli altri evadano.":
+    "For an employee, deductions normally take place before the payment is credited. This payment method differs from a tax that must be declared and paid directly. It does not show that everyone else evades taxes.",
+  "La sensazione di asimmetria ha un meccanismo riconoscibile. Per quantificarla servono dati sul prelievo e sulle mancate entrate, senza trasformare il reddito dichiarato di una categoria in una misura della sua evasione.":
+    "The feeling of asymmetry has a recognisable mechanism. Quantifying it requires data on the tax burden and missing revenue, without turning a group’s declared income into a measure of its tax evasion.",
+  "Chi deve l’imposta": "Who owes the tax",
+  "È il contribuente individuato dalla regola.": "It is the taxpayer identified by the rule.",
+  "Chi la versa materialmente": "Who physically pays it",
+  "Può essere un sostituto che trattiene per conto del contribuente.": "It may be a withholding agent who deducts it on the taxpayer’s behalf.",
+  "Chi sostiene il costo economico": "Who bears the economic cost",
+  "Non coincide necessariamente con chi esegue il versamento: prezzi e redditi possono risentirne.":
+    "This is not necessarily the same person who makes the payment: prices and incomes may be affected.",
+  "Metodo di riscossione, carico effettivo ed evasione sono tre domande da tenere distinte.":
+    "Collection method, actual burden and tax evasion are three questions that must be kept separate.",
+  "La prova sull’evasione": "Evidence of tax evasion",
+  "Come distinguo un’ingiustizia da un confronto sbagliato?": "How do I distinguish an injustice from a flawed comparison?",
+  "Un trattamento può essere previsto dalla legge e restare discutibile sul piano dell’equità. L’evasione riguarda invece obblighi non rispettati; si studia anche stimando il gettito mancante rispetto a quello teorico.":
+    "A treatment may be provided for by law and still be debatable in terms of fairness. Tax evasion, by contrast, concerns obligations that are not met; it is also studied by estimating missing revenue against the theoretical amount.",
+  "La relazione MEF sul tax gap confronta stime di obblighi e gettito, con ritardi e limiti di misura. Un’aliquota agevolata non è automaticamente evasione; un reddito dichiarato basso non ne è una prova individuale. Questa pagina non ricava una graduatoria di evasori dalle dichiarazioni.":
+    "The MEF report on the tax gap compares estimates of obligations and revenue, with measurement delays and limits. A reduced tax rate is not automatically evasion; a low declared income is not individual proof of it. This page does not derive a ranking of tax evaders from tax returns.",
+  Regola: "Rule",
+  "Qual è il prelievo legalmente previsto per quella base?": "What tax burden is legally provided for that base?",
+  "Rispetto della regola": "Compliance with the rule",
+  "Quale evidenza misura il gettito mancante e con quale incertezza?": "What evidence measures the missing revenue, and with what uncertainty?",
+  "Equità della regola": "Fairness of the rule",
+  "Chi beneficia del trattamento e quali ragioni lo giustificano, secondo il tuo criterio?":
+    "Who benefits from the treatment, and what reasons justify it according to your criterion?",
+  "Conoscere bene la regola non obbliga a considerarla giusta. Permette di criticare la cosa giusta.":
+    "Knowing the rule well does not require you to consider it fair. It lets you criticise the right thing.",
+  "Quanto conta ciò che una famiglia possiede già?": "How much does what a family already owns matter?",
+  "Partire senza patrimonio può significare meno risorse e protezione da imprevisti. {0} Queste quote non dicono da sole quanto derivi da eredità o quale sarà il tuo percorso.":
+    "Starting without wealth can mean fewer resources and less protection against unforeseen events. {0} These shares alone do not say how much comes from inheritance or what your path will be.",
+  "Una casa, un risparmio e un debito cambiano le possibilità di una famiglia anche a parità di stipendio. I cubetti rappresentano la quota di patrimonio netto posseduta dal gruppo, non il numero di persone.":
+    "A home, savings and debt change a family’s opportunities even when salaries are equal. The cubes represent the share of net wealth owned by the group, not the number of people.",
+  "La concentrazione fotografata dalla fonte non misura la probabilità di recuperare il divario. Non conosciamo da queste tabelle quanti patrimoni derivino da eredità, risparmio o variazioni dei prezzi delle attività.":
+    "The concentration captured by the source does not measure the probability of closing the gap. These tables do not tell us how much wealth comes from inheritance, saving or changes in asset prices.",
+  "Stesso stipendio, possibilità diverse": "Same salary, different opportunities",
+  "Perché lavorare e possedere non sono intercambiabili?": "Why are working and owning not interchangeable?",
+  "Il reddito arriva durante un periodo; il patrimonio è ciò che possiedi meno ciò che devi in una data. Un patrimonio può fornire rendite o coprire imprevisti, ma non è tutto denaro disponibile subito.":
+    "Income arrives over a period; wealth is what you own minus what you owe at a given date. Wealth can provide returns or cover unforeseen events, but it is not all money immediately available.",
+  "Una famiglia con una casa e poca liquidità non ha necessariamente molto denaro per le spese del mese. Una famiglia con buon reddito e molti debiti può avere patrimonio netto basso. Per valutare le possibilità servono flussi, attività, debiti e tempi.":
+    "A family with a home and little liquidity does not necessarily have much money for the month’s expenses. A family with a good income and many debts may have low net wealth. Assessing opportunities requires flows, assets, debts and timing.",
+  "Entrate del periodo": "Income during the period",
+  "Lavoro, pensioni e altri redditi alimentano le disponibilità correnti.": "Work, pensions and other income add to current resources.",
+  "Attività meno passività: è una consistenza, non uno stipendio.": "Assets minus liabilities: it is a stock, not a salary.",
+  "Liquidità e protezione": "Liquidity and protection",
+  "Conta quali risorse siano utilizzabili e quali impegni abbiano una scadenza.":
+    "What matters is which resources can be used and which obligations have a due date.",
+  "Il divario di partenza conta. Questa distribuzione non è una sentenza sul futuro di una singola persona.":
+    "The starting gap matters. This distribution is not a verdict on one person’s future.",
+  "Sto confrontando il mio netto con il reddito dichiarato degli altri?": "Am I comparing my net pay with other people’s declared income?",
+  "Le impressioni non bastano, e questo dataset non è una classifica degli stipendi netti. {0} Prima di collocarti devi usare la stessa definizione di reddito.":
+    "Impressions are not enough, and this dataset is not a ranking of net salaries. {0} Before placing yourself, you must use the same definition of income.",
+  "Una cifra mensile netta e un reddito annuo dichiarato non sono confrontabili direttamente. Le dichiarazioni comprendono fonti di reddito diverse dal lavoro; i contribuenti non sono tutti i residenti.":
+    "A monthly net figure and declared annual income cannot be compared directly. Tax returns include income sources other than work; taxpayers are not all residents.",
+  "Il confronto del portale usa classi ufficiali: se sei dentro una fascia può collocarti in un intervallo, non assegnarti un percentile esatto inventando come siano distribuiti i redditi al suo interno.":
+    "The portal’s comparison uses official classes: if you fall within a band, it can place you in a range, but it cannot assign you an exact percentile by inventing how incomes are distributed within it.",
+  "Preparare un confronto utile": "Preparing a useful comparison",
+  "Quali tre cose devo controllare prima di dire «guadagno poco»?": "What three things should I check before saying ‘I earn little’?",
+  "Che cosa viene misurato, quali persone sono confrontate e quale periodo si usa. Il reddito non descrive da solo patrimonio, ore lavorate e costo della vita.":
+    "What is measured, which people are compared and which period is used. Income alone does not describe wealth, hours worked or the cost of living.",
+  "Un confronto coerente può aiutarti a descrivere la posizione, ma non stabilisce automaticamente se una retribuzione sia adeguata al lavoro svolto. Per quella domanda servono anche mansione, ore e contratto.":
+    "A consistent comparison can help you describe your position, but it does not automatically establish whether pay is adequate for the work done. That question also requires the job, hours and contract.",
+  "Netto, lordo e reddito dichiarato includono voci diverse.": "Net pay, gross pay and declared income include different items.",
+  Popolazione: "Population",
+  "Lavoratori, contribuenti, famiglie e residenti non sono lo stesso gruppo.": "Workers, taxpayers, households and residents are not the same group.",
+  "Allinea anno e durata; controlla anche quanto è cambiato il costo della vita.":
+    "Align the year and period; also check how much the cost of living has changed.",
+  "Una posizione nel reddito dichiarato non è una misura completa del benessere e non sostituisce un confronto fra lavori.":
+    "A position in the distribution of declared income is not a complete measure of well-being and does not replace a comparison between jobs.",
+  "Separare ciò che puoi controllare": "Separate what you can check",
+  "Che cosa devo cercare dietro a una frase convincente?": "What should I look for behind a convincing statement?",
+  "La fonte può verificare un fatto preciso. Devi poi distinguere il dato dalla spiegazione proposta e dal giudizio su ciò che sarebbe giusto fare. Il tono sicuro non aggiunge una prova.":
+    "The source can verify a specific fact. You must then distinguish the data from the proposed explanation and the judgment about what would be right to do. A confident tone does not add evidence.",
+  "«La spesa è aumentata», «è aumentata per colpa di quella misura» e «si dovrebbe ridurla» richiedono verifiche diverse. Prima di cercare dati, riscrivi la frase in una forma controllabile: quale importo, rispetto a quando, per chi?":
+    "‘Spending increased’, ‘it increased because of that measure’ and ‘it should be reduced’ require different checks. Before looking for data, rewrite the statement in a testable form: which amount, compared with when, and for whom?",
+  Dato: "Data",
+  "Che cosa misura esattamente la fonte?": "What exactly does the source measure?",
+  Spiegazione: "Explanation",
+  "Quale prova collega quel risultato alla causa dichiarata?": "What evidence connects that result to the stated cause?",
+  Giudizio: "Judgment",
+  "Quale obiettivo o criterio di equità guida la proposta?": "What objective or fairness criterion guides the proposal?",
+  "Puoi condividere il giudizio e trovare debole la prova, o riconoscere il dato e dissentire dalla proposta.":
+    "You can agree with the judgment and find the evidence weak, or acknowledge the data and disagree with the proposal.",
+  "Sapere quando cambiare idea": "Knowing when to change your mind",
+  "Se trovo una fonte ufficiale, la discussione è chiusa?": "If I find an official source, is the discussion over?",
+  "No. Una fonte ufficiale può essere usata con anno, definizione o confronto sbagliati. Anche un dato corretto può non rispondere alla domanda formulata.":
+    "No. An official source can be used with the wrong year, definition or comparison. Even correct data may not answer the question asked.",
+  "Conserva il collegamento al documento, la data dei dati e la definizione della misura. Se manca il confronto pertinente, indica che cosa servirebbe invece di riempire il vuoto con uno zero o un’accusa.":
+    "Keep the link to the document, the date of the data and the definition of the measure. If the relevant comparison is missing, state what would be needed instead of filling the gap with a zero or an accusation.",
+  Rintraccia: "Trace",
+  "Apri la tabella o l’atto originale, non soltanto il titolo che lo riassume.": "Open the original table or document, not only the title that summarises it.",
+  Allinea: "Align",
+  "Controlla anno, unità, popolazione e fase contabile.": "Check the year, unit, population and accounting phase.",
+  Delimita: "Set boundaries",
+  "Scrivi che cosa puoi concludere e quale prova potrebbe cambiare la risposta.": "Write what you can conclude and what evidence could change the answer.",
+  "L’autonomia non è sapere tutti i numeri: è saper ricostruire una verifica e riconoscere ciò che resta aperto.":
+    "Independence is not knowing every number: it is knowing how to reconstruct a check and recognise what remains open.",
+  "Sto pagando una pensione che non avrò?": "Am I paying for a pension I will not receive?",
+  "Distinguere il futuro del sistema dall’importo della tua pensione.": "Distinguish the future of the system from the amount of your pension.",
+  "Se l’Italia cresce, perché io faccio fatica?": "If Italy grows, why am I struggling?",
+  "Capire perché più lavoro e più PIL possono convivere con uno stipendio che compra meno.":
+    "Understand why more employment and more GDP can coexist with a salary that buys less.",
+  "Il debito può costarmi qualcosa anche senza una crisi?": "Can debt cost me something even without a crisis?",
+  "Seguire interessi, rinnovi e conseguenze sulle scelte pubbliche.": "Follow interest payments, refinancing and consequences for public choices.",
+  "Pago le tasse: perché devo pagarmi anche le cure?": "I pay taxes: why do I also have to pay for healthcare?",
+  "Separare il diritto alle cure dalla possibilità concreta di riceverle.": "Separate the right to healthcare from the practical possibility of receiving it.",
+  "Negli altri paesi si vive meglio con le stesse tasse?": "Do people live better in other countries with the same taxes?",
+  "Confrontare lavoro, accesso alle cure e risultati senza un voto unico al paese.":
+    "Compare work, access to healthcare and outcomes without giving the country a single score.",
+  "Le tasse le pagano sempre gli stessi?": "Do the same people always pay the taxes?",
+  "Distinguere chi versa un’imposta, la sua base e chi ne sostiene il costo.": "Distinguish who pays a tax, its base and who bears its cost.",
+  "Se non eredito niente, parto già indietro?": "If I inherit nothing, am I already starting behind?",
+  "Separare ciò che guadagni da ciò che possiedi e leggere il divario di partenza.": "Separate what you earn from what you own and read the starting gap.",
+  "Perché dal lordo al netto spariscono tanti soldi?": "Why does so much money disappear between gross and net pay?",
+  "Riconoscere contributi, imposte e conguagli quando leggi una busta paga.": "Recognise contributions, taxes and adjustments when you read a payslip.",
+  "Il mio stipendio è basso o gli altri sembrano tutti ricchi?": "Is my salary low, or does everyone else seem rich?",
+  "Scegliere un confronto di reddito che abbia la stessa base del tuo.": "Choose an income comparison with the same basis as yours.",
+  "Quando dicono «non ci sono soldi», che cosa manca?": "When they say “there is no money,” what is missing?",
+  "Distinguere un vincolo di bilancio da una scelta sulle priorità.": "Distinguish a budget constraint from a choice about priorities.",
+  "I soldi annunciati sono arrivati davvero?": "Did the announced money actually arrive?",
+  "Controllare una promessa dall’atto al pagamento, fino al risultato.": "Track a promise from the legal act to payment and the result.",
+  "È davvero merito del governo se il lavoro aumenta?": "Is it really the government's merit if employment increases?",
+  "Verificare il risultato e capire che cosa manca per attribuirne la causa.": "Verify the result and understand what is missing to attribute its cause.",
+  "Chi decide davvero: governo, Regione o Europa?": "Who really decides: the government, the region, or Europe?",
+  "Ricostruire chi stabilisce le regole, chi organizza un servizio e chi lo controlla.":
+    "Identify who sets the rules, who organizes a service, and who oversees it.",
+  "Come capisco chi ha ragione senza fidarmi di chi urla?": "How can I tell who is right without trusting whoever shouts loudest?",
+  "Risalire da un’affermazione alla fonte e al limite di ciò che dimostra.": "Trace a claim back to its source and to the limits of what it shows.",
+  "Il mio futuro regge?": "Will my future hold up?",
+  "Pensione, stipendio e debito: che cosa può cambiare nella tua vita.": "Pension, salary, and debt: what may change in your life.",
+  "Faccio la mia parte. Che cosa ricevo?": "I do my part. What do I receive?",
+  "Tasse, cure e opportunità: capire le differenze prima di giudicarle.": "Taxes, care, and opportunities: understand the differences before judging them.",
+  "Chi decide e a chi chiedere conto?": "Who decides, and who should be held accountable?",
+  "Promesse, responsabilità e risultati: costruire un giudizio tuo.": "Promises, responsibilities, and results: form your own judgment.",
+  "Capire cosa c’entra lo Stato con la tua vita": "Understanding how the state relates to your life",
+  "{0} per 100.000": "{0} per 100,000",
+  "Fonte: ": "Source: ",
+  " · {0}": " · {0}",
+  Scenario: "Scenario",
+  "Periodo non disponibile": "Period unavailable",
+  "Gli scenari pubblicati dalla RGS": "The scenarios published by RGS",
+  "Scenario RGS 2025 a normativa approvata con il DPFP 2025: include la legge di bilancio 2025, non quella del 2026. Non è una previsione personale.":
+    "RGS 2025 scenario under legislation approved with DPFP 2025: it includes the 2025 budget law, not the 2026 one. It is not a personal forecast.",
+  "Quanto potere d’acquisto hanno perso le retribuzioni contrattuali?": "How much purchasing power have contractual wages lost?",
+  "Alla fine del 2025 le retribuzioni contrattuali in termini reali erano inferiori dell’{0} al riferimento 2019 della fonte.":
+    "At the end of 2025, contractual wages in real terms were {0} below the source's 2019 reference.",
+  "Elaborazione del portale: riferimento 2019 = 100": "Portal calculation: 2019 reference = 100",
+  Indice: "Index",
+  "2025-12": "2025-12",
+  "Due punti di confronto, non una serie interpolata. Le retribuzioni contrattuali non coincidono con lo stipendio netto effettivo di ciascun lavoratore. Il confronto reale è pubblicato dall’ISTAT: non viene ricostruito con l’indice NIC mostrato nella pagina.":
+    "Two comparison points, not an interpolated series. Contractual wages are not the same as each worker's actual net salary. The real comparison is published by ISTAT; it is not reconstructed using the NIC index shown on the page.",
+  "Dati acquisiti il {0}": "Data retrieved on {0}",
+  " · {0} · ": " · {0} · ",
+  "Fonte verificata il {0}.": "Source verified on {0}.",
+  "Segui il meccanismo": "Follow the mechanism",
+  "Meccanismo e condizioni": "Mechanism and conditions",
+  "Scenario nazionale base RGS, Nota di aggiornamento 2025. Quadro DPFP 2025 e normativa allora vigente, inclusa la legge di bilancio 2025; esclusa la legge di bilancio 2026. Ipotesi demografiche ISTAT con base 2024. Sono punti pubblicati, trascritti e verificati sul PDF, non previsioni del portale o regole aggiornate al 2026.":
+    "RGS national baseline scenario, 2025 Update Note. DPFP 2025 framework and legislation in force at the time, including the 2025 budget law and excluding the 2026 budget law. ISTAT demographic assumptions based on 2024. These are published points transcribed and checked against the PDF, not portal forecasts or rules updated to 2026.",
+  "{0} anni e {1} mesi": "{0} years and {1} months",
+  "Il montante registra i contributi utili al calcolo e la loro rivalutazione. La formula generale non determina qui l’età di accesso o l’importo di una persona.":
+    "The accumulated balance records the contributions used for the calculation and their revaluation. The general formula does not determine a person's access age or amount here.",
+  "La previdenza pubblica è finanziata a ripartizione; la previdenza complementare a capitalizzazione. Questa distinzione spiega il sistema e non suggerisce prodotti finanziari.":
+    "Public pensions are financed on a pay-as-you-go basis; supplementary pensions are funded. This distinction explains the system and does not suggest financial products.",
+  "Che cosa prevede lo scenario": "What the scenario projects",
+  "Che cosa succede se continuiamo su questa strada?": "What happens if we continue along this path?",
+  "La previsione non descrive la scomparsa delle pensioni: descrive una pressione maggiore nei prossimi decenni. Riuscire a finanziare il sistema e ricevere un assegno sufficiente sono però due problemi diversi.":
+    "The projection does not describe pensions disappearing: it describes greater pressure in the coming decades. Being able to finance the system and receiving an adequate pension are two different problems.",
+  "Il grafico tiene insieme le ipotesi del rapporto: popolazione, occupazione, salari e regole di uscita. Cambiandole può cambiare anche il risultato. La legge di bilancio 2026 non è inclusa in questa versione.":
+    "The chart brings together the report's assumptions: population, employment, wages, and exit rules. Changing them can change the result. The 2026 budget law is not included in this version.",
+  "Il percorso pubblicato dalla RGS": "The path published by RGS",
+  "Scenario nazionale base 2025": "2025 national baseline scenario",
+  "Scenario pubblicato nel 2025 · {0}–{1}": "Scenario published in 2025 · {0}–{1}",
+  "Nello scenario RGS 2025 la spesa passa dal {0} del PIL nel {1} al {2} nel {3}, poi al {4} nel {5}. Questo non garantisce che la tua pensione sarà sufficiente.":
+    "In the RGS 2025 scenario, spending goes from {0} of GDP in {1} to {2} in {3}, then to {4} in {5}. This does not guarantee that your pension will be sufficient.",
+  "Tabella A1.N3.1, pagina 34. Massimo fra i punti quinquennali mostrati; nessuna interpolazione fra gli anni.":
+    "Table A1.N3.1, page 34. Maximum among the five-year points shown; no interpolation between years.",
+  "«Il sistema continua a pagare» e «potrò mantenere il mio tenore di vita» non sono la stessa promessa.":
+    "“The system continues to pay” and “I will be able to maintain my standard of living” are not the same promise.",
+  "Dove vanno i contributi": "Where contributions go",
+  "I contributi sono soldi messi da parte per me?": "Are contributions money set aside for me?",
+  "Nel sistema a ripartizione i contributi correnti finanziano le prestazioni correnti. Il diritto che maturi viene registrato: non coincide con un deposito personale investito a tuo nome.":
+    "In a pay-as-you-go system, current contributions finance current benefits. The entitlement you build up is recorded; it is not a personal deposit invested in your name.",
+  "Il fatto che i tuoi versamenti paghino pensioni di oggi non significa che vadano persi. Finanziamento del sistema e calcolo del tuo diritto sono due piani diversi. La fiscalità generale partecipa al finanziamento della protezione sociale.":
+    "The fact that your payments fund today's pensions does not mean they are lost. Financing the system and calculating your entitlement are two different things. General taxation also helps finance social protection.",
+  "Chi lavora e versa oggi": "Who works and contributes today",
+  "Contributi di lavoratori e datori alimentano il finanziamento corrente.": "Workers' and employers' contributions fund current benefits.",
+  "Chi riceve una pensione oggi": "Who receives a pension today",
+  "Riceve la prestazione secondo i diritti e le regole applicabili.": "They receive the benefit according to the applicable rights and rules.",
+  "Il tuo diritto futuro": "Your future entitlement",
+  "Dipende dalla tua storia contributiva e dalle regole, non dal saldo di un conto bancario personale.":
+    "It depends on your contribution history and the rules, not on the balance of a personal bank account.",
+  "Meno contributi disponibili è un problema di finanziamento. Pochi contributi nella tua carriera è anche un problema per il tuo importo.":
+    "Fewer contributions available is a financing problem. Few contributions in your career are also a problem for your pension amount.",
+  "Meno persone per sostenere il sistema": "Fewer people to support the system",
+  "Se invecchiamo, chi copre la differenza?": "If we age, who covers the difference?",
+  "La popolazione anziana cresce rispetto a quella in età lavorativa nello scenario. Ma una persona di 15–64 anni non è necessariamente occupata, e una persona di almeno 65 anni non corrisponde a una pensione erogata.":
+    "The older population grows relative to the working-age population in the scenario. But a person aged 15–64 is not necessarily employed, and a person aged 65 or over does not correspond to a pension being paid.",
+  "Per capire le entrate servono anche quanti lavorano, con quali redditi e con quali contributi. La demografia crea pressione; non determina da sola un giorno di collasso.":
+    "To understand revenue, we also need to know how many people work, with what incomes and contributions. Demography creates pressure; it does not by itself determine a day of collapse.",
+  "Persone di almeno 65 anni ogni 100 persone di 15–64 anni": "People aged 65 or over per 100 people aged 15–64",
+  "Popolazione, non pensionati e contribuenti": "Population, not pensioners and contributors",
+  "Scenario RGS 2025 · base demografica ISTAT 2024": "RGS 2025 scenario · ISTAT 2024 demographic base",
+  "Il rapporto fra anziani e persone in età lavorativa aumenta nello scenario. Non è il rapporto fra pensionati e lavoratori effettivi.":
+    "The ratio of older people to working-age people increases in the scenario. It is not the ratio of pensioners to actual workers.",
+  "Tabella 1, pagina 4. Il 2023 è il riferimento storico della tabella; gli anni successivi mostrati sono proiezioni.":
+    "Table 1, page 4. 2023 is the table's historical reference; the subsequent years shown are projections.",
+  "Aumentare il numero di persone in età lavorativa non aumenta automaticamente occupazione e contributi.":
+    "Increasing the number of working-age people does not automatically increase employment and contributions.",
+  "E quanto prenderò?": "And how much will I receive?",
+  "Se i conti reggono, regge anche la mia pensione?": "If the finances hold up, will my pension hold up too?",
+  "Il tasso di sostituzione confronta la prima pensione con l’ultima retribuzione. Quello lordo confronta importi prima delle trattenute; quello netto dopo imposte e contributi previsti nel modello. Non è una percentuale del PIL.":
+    "The replacement rate compares the first pension with the last wage. The gross rate compares amounts before deductions; the net rate does so after the taxes and contributions included in the model. It is not a percentage of GDP.",
+  "Qui confrontiamo due carriere teoriche di dipendenti privati. Una ha 38 anni di contributi; l’altra parte a 30 anni, non ha interruzioni e arriva alla vecchiaia. Nel profilo a 38 anni, il regime misto usa l’età minima di vecchiaia; il contributivo usa l’uscita anticipata, tre anni prima più la finestra prevista. Per questo l’età del 2040 può essere inferiore a quella del 2030. Cambiano insieme anzianità ed età di uscita: la differenza non isola l’effetto di una sola leva.":
+    "Here we compare two theoretical careers of private-sector employees. One has 38 years of contributions; the other starts at age 30, has no breaks, and reaches retirement age. In the 38-year profile, the mixed system uses the minimum old-age retirement age; the contributory system uses early retirement, three years earlier plus the applicable window. This is why the age in 2040 may be lower than in 2030. Contribution years and exit age change together: the difference does not isolate the effect of a single factor.",
+  "Salari bassi possono produrre un assegno basso anche con un tasso elevato. Questi profili non descrivono chi ha lunghi periodi senza contributi e non calcolano la tua pensione.":
+    "Low wages can produce a low pension even with a high rate. These profiles do not describe people with long periods without contributions and do not calculate your pension.",
+  "Confronta anno e misura della carriera tipo": "Compare the year and measure for the sample career",
+  "{0} · lordo": "{0} · gross",
+  "Scenario 2025 · pensionamento nel {0} · lordo": "2025 scenario · retirement in {0} · gross",
+  "Nel {0}, per il profilo con 38 anni di contributi la prima pensione lorda vale il {1} dell’ultima retribuzione lorda. Per la carriera continua mostrata vale il {2}.":
+    "In {0}, for the profile with 38 years of contributions, the first gross pension is {1} of the last gross wage. For the continuous career shown, it is {2}.",
+  "38 anni di contributi": "38 years of contributions",
+  "Ingresso a 30 anni, carriera continua": "Starting at age 30, continuous career",
+  "Tabella 3.1, pagina 18. Uscita nel primo profilo: {0}; nel secondo: {1}, con {2} di contributi. Retribuzioni legate alla produttività dal 2026 secondo lo scenario. {3}":
+    "Table 3.1, page 18. Exit in the first profile: {0}; in the second: {1}, with {2} of contributions. Wages linked to productivity from 2026 according to the scenario. {3}",
+  "{0} · netto": "{0} · net",
+  "Scenario 2025 · pensionamento nel {0} · netto": "2025 scenario · retirement in {0} · net",
+  "Nel {0}, i rapporti netti dei due profili sono {1} e {2}. Non sono aliquote fiscali o importi garantiti.":
+    "In {0}, the net ratios for the two profiles are {1} and {2}. They are not tax rates or guaranteed amounts.",
+  "Tabella 3.2, pagina 18. Uscita nel primo profilo: {0}; nel secondo: {1}, con {2} di contributi. Fiscalità del modello 2025. {3}":
+    "Table 3.2, page 18. Exit in the first profile: {0}; in the second: {1}, with {2} of contributions. Tax rules in the 2025 model. {3}",
+  "Prima di usare una percentuale pensionistica chiedi: quale carriera, quale età, lordo o netto e rispetto a quale stipendio?":
+    "Before using a pension percentage, ask: which career, what age, gross or net, and compared with which salary?",
+  "Le leve e i loro costi": "The levers and their costs",
+  "L’unica soluzione è lavorare più a lungo?": "Is working longer the only solution?",
+  "No: contano anche occupazione, salari, produttività, contribuzione e risorse pubbliche. Nessuna leva elimina da sola il costo o distribuisce gli effetti allo stesso modo.":
+    "No: employment, wages, productivity, contributions, and public resources also matter. No single lever eliminates the cost or distributes effects equally.",
+  "Più occupati e redditi più alti possono sostenere i contributi. Uscire più tardi può aumentare il montante e modificare il coefficiente, ma richiede di poter continuare a lavorare. Altre entrate pubbliche competono con altri usi del bilancio.":
+    "More employed people and higher incomes can support contributions. Retiring later can increase the accumulated amount and change the coefficient, but requires being able to keep working. Other public revenues compete with other uses of the budget.",
+  "Per il tuo caso concreto il punto di partenza è la storia contributiva registrata dall’INPS: periodi mancanti, retribuzioni e regole applicabili. Una media nazionale non può sostituirla.":
+    "For your specific case, start with the contribution history recorded by INPS: missing periods, earnings, and applicable rules. A national average cannot replace it.",
+  "Lavoro e salari": "Work and wages",
+  "Più persone che versano e basi contributive più alte; gli effetti dipendono dal lavoro effettivo.":
+    "More people paying in and higher contribution bases; effects depend on actual work.",
+  "Età e carriera": "Age and career",
+  "Più anni di contribuzione possono cambiare l’assegno, con costi diversi per salute, lavoro e tempo di vita.":
+    "More years of contributions can change the pension, with different costs for health, work, and time in life.",
+  "Altre risorse pubbliche": "Other public resources",
+  "Si sposta il finanziamento: resta da decidere chi paga e a che cosa si rinuncia.": "Funding is shifted: it remains to decide who pays and what is given up.",
+  "Un sistema sostenibile può produrre pensioni inadeguate per alcune carriere. Le due verifiche vanno fatte separatamente.":
+    "A sustainable system can produce inadequate pensions for some careers. The two checks must be made separately.",
+  "Anno comune non disponibile": "Common year unavailable",
+  "Non c’è un anno pubblicato per tutti i paesi di questo confronto. I dati disponibili restano nella tabella completa.":
+    "There is no published year for all countries in this comparison. Available data remain in the complete table.",
+  "Italia: {0}. UE: {1}. Stesso indicatore e stesso anno.": "Italy: {0}. EU: {1}. Same indicator and same year.",
+  "Scegli un anno comune ai paesi mostrati": "Choose a year common to the countries shown",
+  "Periodo, popolazione e unità fanno parte del confronto.": "Period, population, and unit are part of the comparison.",
+  "L’analisi OCSE descrive sensibilità a tassi e crescita e trasmissione al credito. Non è una previsione di insolvenza né una stima dell’effetto sul tuo mutuo.":
+    "The OECD analysis describes sensitivity to rates and growth and transmission to credit. It is neither a default forecast nor an estimate of the effect on your mortgage.",
+  "Il costo prima della crisi": "The cost before the crisis",
+  "Quanto costa già oggi?": "How much does it already cost today?",
+  "Gli interessi remunerano chi presta denaro. Assorbono risorse ogni anno anche senza una crisi e si aggiungono alla spesa per servizi e investimenti. Il capitale da rimborsare è un’altra voce: una parte viene rifinanziata con nuovi prestiti.":
+    "Interest pays those who lend money. It uses resources every year even without a crisis and adds to spending on services and investment. Principal to be repaid is another item: part of it is refinanced with new loans.",
+  "Non tutto il debito scade oggi. Non serve immaginare una fattura uguale per ogni cittadino per capire che un costo pubblico limita le alternative disponibili.":
+    "Not all debt matures today. You do not need to imagine an identical bill for every citizen to understand that a public cost limits the available alternatives.",
+  "Interessi annuali, stesso perimetro delle amministrazioni pubbliche": "Annual interest, same public-administration scope",
+  "Sì, anche senza una crisi: nel {0} gli interessi delle amministrazioni pubbliche valgono {1}. Come finanziare quel costo è una scelta che può riguardare tasse e altre spese.":
+    "Yes, even without a crisis: in {0}, public-administration interest amounted to {1}. How to finance that cost is a choice that may concern taxes and other spending.",
+  "Interessi annui": "Annual interest",
+  "Debito accumulato, interessi dell’anno e debito in scadenza sono tre grandezze diverse.":
+    "Accumulated debt, interest for the year, and debt maturing are three different quantities.",
+  "Come passano i tassi": "How rates pass through",
+  "Se i tassi salgono, paghiamo subito di più su tutto?": "If rates rise, do we immediately pay more on everything?",
+  "No. Il costo cambia via via che si emette o rinnova debito e secondo i contratti dei titoli, inclusi quelli indicizzati. Anche la trasmissione a famiglie e imprese dipende dai tempi e dalle condizioni del credito.":
+    "No. The cost changes as debt is issued or renewed and according to bond contracts, including indexed ones. Pass-through to households and businesses also depends on credit timing and conditions.",
+  "Su un titolo a tasso fisso già emesso, il tasso di mercato non riscrive automaticamente la cedola. Per chi deve emettere nuovo debito o rinnovarne uno in scadenza, invece, nuove condizioni contano subito su quella parte.":
+    "For an already-issued fixed-rate bond, the market rate does not automatically rewrite the coupon. For those issuing new debt or renewing maturing debt, new conditions immediately matter for that part.",
+  "Le classi di durata originaria nei dati non sono un calendario delle prossime scadenze. Non le usiamo per inventare quanta parte sarà rifinanziata l’anno prossimo.":
+    "The original-maturity classes in the data are not a calendar of upcoming maturities. We do not use them to invent how much will be refinanced next year.",
+  "Nuovo prestito o rinnovo": "New loan or renewal",
+  "Si negozia alle condizioni disponibili in quel momento.": "It is negotiated under the conditions available at that time.",
+  "Debito già emesso": "Debt already issued",
+  "Le condizioni dipendono da tasso fisso, variabile o indicizzazione e dalle scadenze.":
+    "Conditions depend on fixed, variable, or indexed rates and maturities.",
+  "Credito a famiglie e imprese": "Credit to households and businesses",
+  "Costi di raccolta e rischio possono trasmettersi al credito. Un mutuo fisso non si trasforma automaticamente in variabile.":
+    "Funding costs and risk can pass through to credit. A fixed-rate mortgage does not automatically become variable-rate.",
+  "Un punto in più sui nuovi titoli non è un punto in più immediato su tutto il debito.":
+    "One point more on new bonds is not one point more immediately on all debt.",
+  "Perché due notizie possono essere vere": "Why two reports can both be true",
+  "Il deficit può scendere mentre il debito sale?": "Can the deficit fall while debt rises?",
+  "Un deficit minore può restare un deficit: si aggiunge meno, ma si aggiunge ancora. Inoltre i conti economici e i flussi di cassa hanno tempi diversi. Aggiustamenti stock-flussi riconciliano il saldo annuale con la variazione del debito.":
+    "A smaller deficit can remain a deficit: less is added, but something is still added. Accrual accounts and cash flows also have different timing. Stock-flow adjustments reconcile the annual balance with the change in debt.",
+  "Il saldo primario qui è calcolato aggiungendo gli interessi al saldo complessivo della stessa amministrazione, nello stesso anno. Non si mescolano i saldi del solo Stato con quelli di tutte le amministrazioni pubbliche.":
+    "The primary balance here is calculated by adding interest to the overall balance of the same administration in the same year. The balance of the State alone is not mixed with that of all public administrations.",
+  "Saldo prima e dopo gli interessi": "Balance before and after interest",
+  "Nel {0}, il saldo complessivo è {1}; prima degli interessi è {2}.": "In {0}, the overall balance is {1}; before interest it is {2}.",
+  "Saldo primario (calcolo del portale)": "Primary balance (portal calculation)",
+  "Saldo complessivo B9": "Overall B9 balance",
+  "Elaborazione: saldo primario = B9 + D41PAY, Eurostat gov_10a_main, S13. Il saldo complessivo negativo indica indebitamento netto; non coincide necessariamente con la variazione dello stock di debito.":
+    "Calculation: primary balance = B9 + D41PAY, Eurostat gov_10a_main, S13. A negative overall balance indicates net borrowing; it does not necessarily equal the change in the debt stock.",
+  "«Il deficit è migliorato» non significa «il debito è diminuito».": "“The deficit improved” does not mean “debt decreased.”",
+  "Chi sostiene il costo": "Who bears the cost",
+  "Quindi dobbiamo tagliare tutto?": "So do we have to cut everything?",
+  "Non segue dai numeri una sola scelta obbligata. Entrate, composizione della spesa, investimenti e crescita hanno effetti diversi su persone e tempi. Rinviare il costo può anche aumentarlo.":
+    "The numbers do not imply one obligatory choice. Revenue, spending composition, investment, and growth affect people and timing differently. Delaying the cost can also increase it.",
+  "Un taglio che riduce un servizio e un intervento che riduce una spesa inefficace non hanno lo stesso effetto. Ma chiamare una spesa «spreco» non quantifica un risparmio recuperabile. Anche aumentare le entrate richiede di dire chi contribuisce e con quali conseguenze.":
+    "A cut that reduces a service and an intervention that reduces ineffective spending do not have the same effect. Calling spending “waste” does not quantify a recoverable saving. Increasing revenue also requires saying who contributes and with what consequences.",
+  "Più entrate": "More revenue",
+  "Serve indicare da chi, con quale base e in quanto tempo.": "You must specify from whom, on what base, and over what time.",
+  "Spese diverse": "Different spending",
+  "Serve identificare ciò che si riduce e chi perde un beneficio o un servizio.": "You must identify what is reduced and who loses a benefit or service.",
+  "Crescita e investimenti": "Growth and investment",
+  "Possono sostenere redditi e gettito; i risultati non sono immediati né garantiti.":
+    "They can support incomes and revenue; results are neither immediate nor guaranteed.",
+  "Una proposta credibile dice importi, tempi, beneficiari e chi sostiene il costo. La cifra del debito da sola non sceglie al posto tuo.":
+    "A credible proposal states amounts, timing, beneficiaries, and who bears the cost. The debt figure alone cannot choose for you.",
+  "In che cosa restiamo indietro?": "Where are we falling behind?",
+  "Dipende dal risultato. Sul lavoro, il confronto è questo: {0} Per giudicare cure e servizi servono altre misure.":
+    "It depends on the result. For work, the comparison is this: {0} To judge care and services, other measures are needed.",
+  "«All’estero funziona meglio» diventa verificabile quando scegli un risultato. Cominciamo dalla quota di persone che lavorano. In seguito cambiamo domanda: accesso alle cure e mortalità trattabile. La classifica può cambiare.":
+    "“It works better abroad” becomes verifiable when you choose an outcome. Let us start with the share of people who work. Then we change the question: access to care and treatable mortality. The ranking may change.",
+  "Un risultato sfavorevole sull’occupazione non dimostra che tutti i servizi siano peggiori.":
+    "An unfavorable employment result does not show that all services are worse.",
+  "Paghiamo davvero la stessa cosa?": "Do we really pay the same thing?",
+  "La pressione fiscale divide imposte e contributi per il PIL. Non descrive la busta paga di una persona. Per confrontare due lavoratori servono reddito, composizione familiare, contributi e servizi ricevuti, con ipotesi omogenee.":
+    "The tax burden divides taxes and contributions by GDP. It does not describe one person’s payslip. Comparing two workers requires income, family composition, contributions, and services received, under consistent assumptions.",
+  "Chi riesce davvero a ottenere le cure?": "Who can actually obtain care?",
+  "Questo indicatore riguarda un bisogno non soddisfatto, non la somma spesa. Può affiancare la tua esperienza, ma non confermare il tempo di attesa della tua ASL.":
+    "This indicator concerns an unmet need, not the amount spent. It can complement your experience, but cannot confirm your ASL’s waiting time.",
+  "L’accesso è un risultato da misurare, non una conseguenza da dedurre dalla spesa.":
+    "Access is an outcome to measure, not a consequence to infer from spending.",
+  "Possiamo curare bene e avere problemi di accesso?": "Can care be good while access is difficult?",
+  "Sì. Accesso e risultati sanitari possono muoversi diversamente. La mortalità trattabile è un indicatore distinto: un valore più basso è favorevole su questa misura. Confrontiamo i paesi nello stesso anno, che può essere diverso da quello delle rinunce alle cure.":
+    "Yes. Access and health outcomes can move differently. Treatable mortality is a distinct indicator: a lower value is favorable on this measure. We compare countries in the same year, which may differ from the year for forgone care.",
+  "Un buon risultato medio non cancella il problema di chi non riesce a farsi curare.":
+    "A good average result does not erase the problem of people unable to obtain care.",
+  "La spesa spiega da sola questa differenza?": "Does spending alone explain this difference?",
+  "Euro per abitante, accesso ed esiti rispondono a domande diverse. Non dividere gli indicatori per inventare un indice di efficienza.":
+    "Euros per inhabitant, access, and outcomes answer different questions. Do not divide indicators to invent an efficiency index.",
+  "Che cosa possiamo imparare": "What we can learn",
+  "Perché non copiamo semplicemente chi fa meglio?": "Why not simply copy whoever does better?",
+  "Un confronto individua una differenza da spiegare. Non dimostra quale politica l’abbia prodotta o se avrebbe lo stesso effetto in Italia.":
+    "A comparison identifies a difference to explain. It does not show which policy produced it or whether it would have the same effect in Italy.",
+  "Un paese con più occupati può differire per età, partecipazione femminile, struttura produttiva e regole. Per valutare una misura servono obiettivo, destinatari, attuazione e uno studio dei suoi effetti. Il posto in classifica è il punto di partenza della domanda.":
+    "A country with more employed people may differ in age, female participation, production structure, and rules. Evaluating a measure requires its objective, target group, implementation, and a study of its effects. The ranking is the starting point for the question.",
+  "Scegli l’obiettivo": "Choose the objective",
+  "Più occupazione, meno rinunce o cure più efficaci sono obiettivi distinti.":
+    "More employment, fewer unmet needs, or more effective care are distinct objectives.",
+  "Cerca la misura concreta": "Find the concrete measure",
+  "Chi ne beneficia, da quando e con quale costo?": "Who benefits, from when, and at what cost?",
+  "Cerca una valutazione": "Find an evaluation",
+  "Un confronto credibile con ciò che sarebbe accaduto senza la misura.": "A credible comparison with what would have happened without the measure.",
+  "Il confronto può contraddire un’accusa generale senza togliere valore a un problema reale.":
+    "A comparison can contradict a general accusation without diminishing a real problem.",
+  "Il SSN garantisce i livelli essenziali di assistenza. Copertura e organizzazione dell’erogazione sono piani distinti; le condizioni delle singole prestazioni vanno verificate presso il servizio competente.":
+    "The SSN guarantees the essential levels of care. Coverage and delivery organization are distinct matters; the conditions of individual services must be checked with the competent service.",
+  "Pagare per un sistema significa riuscire a usarlo?": "Does paying for a system mean being able to use it?",
+  "Il finanziamento pubblico non garantisce da solo accesso tempestivo. {0} Il dato riguarda cure non ricevute per costo, distanza o attesa; non conta tutte le visite private.":
+    "Public funding alone does not guarantee timely access. {0} The data concern care not received because of cost, distance, or waiting; they do not count all private visits.",
+  "Pagare una visita privata può essere una scelta o una risposta a un ostacolo. Le statistiche su chi rinuncia alle cure misurano un altro fenomeno: non possiamo usarle come conteggio di chi «paga due volte».":
+    "Paying for a private appointment may be a choice or a response to an obstacle. Statistics on people forgoing care measure another phenomenon: we cannot use them to count who “pays twice.”",
+  "Il problema di accesso è reale per chi lo incontra anche se la spesa complessiva aumenta.":
+    "The access problem is real for those who encounter it even if total spending increases.",
+  "Quale ostacolo?": "Which obstacle?",
+  "Mancano soldi alle persone o posti per le visite?": "Are people short of money, or are there no appointment slots?",
+  "I motivi richiedono risposte diverse. Ridurre il costo per il paziente non crea automaticamente appuntamenti; aumentare appuntamenti non elimina necessariamente gli ostacoli economici. Qui sono riportati motivi principali dichiarati, non una diagnosi della causa organizzativa.":
+    "The reasons require different responses. Reducing the cost for patients does not automatically create appointments; increasing appointments does not necessarily remove financial obstacles. The main reasons reported are shown here, not a diagnosis of the organizational cause.",
+  "Confronta due motivi dichiarati in Italia": "Compare two reported reasons in Italy",
+  "Nel {0}, le quote per liste di attesa e costo sono distinte. La base rimane tutta la popolazione di almeno 16 anni.":
+    "In {0}, the shares for waiting lists and cost are separate. The base remains the entire population aged 16 or over.",
+  "Liste di attesa": "Waiting lists",
+  "Costo troppo elevato": "Cost too high",
+  "Eurostat hlth_silc_08, motivi principali WLIST e TXP. Non sono tutte le ragioni possibili e non misurano giorni di attesa o visite private pagate.":
+    "Eurostat hlth_silc_08, main reasons WLIST and TXP. These are not all possible reasons and do not measure waiting days or paid private appointments.",
+  "Prima di valutare una soluzione, identifica quale ostacolo dovrebbe rimuovere.": "Before assessing a solution, identify which obstacle it should remove.",
+  "Basta sapere quanto spendiamo?": "Is it enough to know how much we spend?",
+  "Le risorse contano, ma diventano servizi attraverso personale, strutture, organizzazione e capacità di prenotazione. Il totale nazionale non localizza il collo di bottiglia che incontri tu.":
+    "Resources matter, but they become services through staff, facilities, organization, and appointment capacity. The national total does not locate the bottleneck you encounter.",
+  "Se un esito è buono, il problema non esiste?": "If an outcome is good, does the problem not exist?",
+  "Un indicatore favorevole di mortalità trattabile e difficoltà a ottenere una prestazione possono coesistere. Non è una contraddizione: misurano aspetti e anni diversi.":
+    "A favorable treatable-mortality indicator and difficulty obtaining a service can coexist. This is not a contradiction: they measure different aspects and years.",
+  "Dalla lamentela a una verifica": "From complaint to verification",
+  "Quale informazione mi serve per chiedere conto?": "What information do I need to hold someone accountable?",
+  "Servono la prestazione, la priorità prescritta, il percorso di accesso e l’amministrazione che lo organizza. «Spendiamo troppo poco» e «si organizza male» sono ipotesi da verificare separatamente.":
+    "You need the service, the prescribed priority, the access pathway, and the administration that organizes it. “We spend too little” and “it is organized badly” are hypotheses to verify separately.",
+  "Il livello nazionale definisce le garanzie del servizio; le Regioni organizzano i propri servizi sanitari e le strutture erogano le prestazioni. Per un caso concreto cerca le indicazioni ufficiali della tua Regione o ASL sulla prenotazione e sulla tutela dei tempi. Questa pagina non può determinare se una singola attesa violi una regola.":
+    "The national level defines service guarantees; the Regions organize their healthcare services, and facilities deliver care. For a specific case, look for official guidance from your Region or local health authority on booking and time limits. This page cannot determine whether an individual wait violates a rule.",
+  "Che cosa è garantito": "What is guaranteed",
+  "Prestazione e condizioni di accesso: controlla la definizione ufficiale.": "Service and access conditions: check the official definition.",
+  "Chi organizza il percorso": "Who organizes the pathway",
+  "Regione, ASL e sistema di prenotazione: individua l’ente competente.": "Region, local health authority, and booking system: identify the competent body.",
+  "Che cosa è successo": "What happened",
+  "Conserva prescrizione, priorità e risposte ricevute; confrontale con il percorso previsto.":
+    "Keep the prescription, priority, and responses received; compare them with the expected pathway.",
+  "Per giudicare il sistema guarda risorse, accesso ed esiti. Per chiedere conto di un servizio individua anche chi lo organizza.":
+    "To judge the system, look at resources, access, and outcomes. To hold someone accountable for a service, also identify who organizes it.",
+  "ISTAT, Rapporto annuale 2026, Sintesi, pagina 6. Confronto delle retribuzioni contrattuali in termini reali alla fine del 2025 con il riferimento 2019 della fonte. Non è lo stipendio netto effettivo di ciascun lavoratore.":
+    "ISTAT, Rapporto annuale 2026, Sintesi, page 6. Comparison of contractual wages in real terms at the end of 2025 with the source's 2019 reference. It is not each worker's actual net salary.",
+  "ISTAT NIC, variazioni medie annuali dei prezzi. Serie mantenuta nel portale: non è l’indice IPCA usato dal rapporto sulle retribuzioni. Le due fonti non sono combinate per calcolare un salario reale.":
+    "ISTAT NIC, average annual changes in prices. Series maintained in the portal: it is not the IPCA index used by the wage report. The two sources are not combined to calculate a real wage.",
+  "Il miglioramento che non senti": "The improvement you do not feel",
+  "Come possono crescere i numeri e restare indietro il mio stipendio?": "How can the numbers rise while my salary falls behind?",
+  "Il PIL descrive la produzione complessiva. Non dice come si distribuisce, quanto cresce il tuo reddito o quanti beni riesci a comprare. Una ripresa può recuperare solo una parte di una perdita precedente.":
+    "GDP describes total production. It does not say how it is distributed, how much your income grows, or how many goods you can buy. A recovery may make up only part of a previous loss.",
+  "Le retribuzioni contrattuali misurano quanto prevedono i contratti per una composizione fissa di lavoratori. Non coincidono con ogni busta paga: straordinari, scatti, premi, imposte e cambi di lavoro possono modificare l’importo effettivo.":
+    "Contractual wages measure what contracts provide for a fixed composition of workers. They are not the same as every payslip: overtime, seniority increases, bonuses, taxes, and job changes can alter the actual amount.",
+  "Quanto compra la retribuzione contrattuale rispetto al riferimento della fonte": "How much the contractual wage buys compared with the source reference",
+  "Confronto ISTAT 2019–fine 2025": "ISTAT comparison, 2019 to end of 2025",
+  "Fine 2025 rispetto al 2019 · pubblicazione 2026": "End of 2025 compared with 2019 · 2026 publication",
+  "Può succedere: secondo ISTAT, a fine 2025 le retribuzioni contrattuali avevano ancora perso l’{0} di potere d’acquisto rispetto al 2019. Più PIL o più occupati non garantiscono un recupero per ciascuno.":
+    "It can happen: according to ISTAT, at the end of 2025 contractual wages had still lost {0} of purchasing power compared with 2019. More GDP or more employed people does not guarantee a recovery for everyone.",
+  "Riferimento {0} = 100": "Reference {0} = 100",
+  "Fine 2025, stesso potere d’acquisto": "End of 2025, same purchasing power",
+  "Elaborazione grafica: base 100, meno la perdita percentuale pubblicata. Sono due punti di confronto, non una serie interpolata o euro di stipendio.":
+    "Graphic calculation: base 100, minus the published percentage loss. These are two comparison points, not an interpolated series or salary euros.",
+  "Un indicatore nazionale può migliorare mentre il tuo potere d’acquisto resta inferiore al passato.":
+    "A national indicator can improve while your purchasing power remains below its past level.",
+  "Rallentare non vuol dire tornare indietro": "Slowing down does not mean going back",
+  "Se l’inflazione scende, perché la spesa costa ancora tanto?": "If inflation falls, why does shopping still cost so much?",
+  "L’inflazione misura quanto cambiano i prezzi, non quanto sono alti. Se passa da un aumento elevato a uno più piccolo ma positivo, i prezzi continuano a salire. Per tornare al livello precedente servirebbe una diminuzione sufficiente.":
+    "Inflation measures how prices change, not how high they are. If it goes from a large increase to a smaller but still positive one, prices continue to rise. Returning to the previous level would require a sufficient decrease.",
+  "Il tuo paniere può differire dalla media: chi spende quote diverse per affitto, energia o alimentari può avere un’esperienza diversa.":
+    "Your basket may differ from the average: people who spend different shares on rent, energy, or food may have a different experience.",
+  "Variazioni medie annue dei prezzi al consumo NIC": "Average annual changes in NIC consumer prices",
+  "Variazioni annuali": "Annual changes",
+  "{0}–{1}": "{0}–{1}",
+  "Un’inflazione più bassa può significare rincari più lenti, non prezzi più bassi. Le barre mostrano variazioni, non il prezzo del carrello.":
+    "Lower inflation can mean slower price increases, not lower prices. The bars show changes, not the price of the shopping basket.",
+  "Prima di leggere «è scesa», chiedi se si parla del prezzo o della sua velocità di aumento.":
+    "Before reading “it fell,” ask whether this refers to the price or to the speed at which it is increasing.",
+  "Mettere reddito e prezzi sullo stesso piano": "Putting income and prices on the same footing",
+  "Un aumento in busta paga basta a stare meglio?": "Is a pay rise enough to be better off?",
+  "Conta quanto cresce rispetto ai prezzi e a quante ore lavori. Un importo nominale maggiore può comprare meno beni.":
+    "What matters is how much it grows compared with prices and how many hours you work. A larger nominal amount may buy fewer goods.",
+  "Il confronto richiede lo stesso intervallo e la stessa misura: lordo con lordo o netto con netto. Aggiungere più ore per ottenere più euro è diverso da ricevere una paga oraria maggiore. Anche reddito familiare e stipendio individuale sono cose diverse.":
+    "The comparison requires the same interval and the same measure: gross with gross or net with net. Adding more hours to earn more euros is different from receiving higher hourly pay. Household income and individual salary are also different things.",
+  Importo: "Amount",
+  "Quanti euro ricevi e su quale base: ora, mese o anno?": "How many euros do you receive, and on what basis: hour, month, or year?",
+  Prezzi: "Prices",
+  "Quanto costa nello stesso periodo ciò che devi comprare?": "How much does what you need to buy cost over the same period?",
+  Distribuzione: "Distribution",
+  "Chi riceve il miglioramento? La media non è la variazione di ciascuno.": "Who receives the improvement? The average is not each person’s change.",
+  "Per sapere se recuperi, confronta il rapporto fra reddito e prezzi sullo stesso periodo, non due percentuali con basi diverse.":
+    "To know whether you are catching up, compare the ratio between income and prices over the same period, not two percentages with different bases.",
+  "Esempio didattico con numeri inventati e ipotesi semplificate. Non descrive l’Italia né una previsione personale.":
+    "Teaching example with invented numbers and simplified assumptions. It does not describe Italy or make a personal forecast.",
+  "Situazione ipotetica. Usa soltanto le informazioni indicate; non è una notizia reale.":
+    "Hypothetical situation. Use only the information provided; this is not a real news report.",
+  "La domanda non è soltanto se il sistema riesca a pagare. È se tu possa vivere con ciò che riceverai, e quali condizioni contino davvero.":
+    "The question is not only whether the system can pay. It is whether you can live on what you will receive, and which conditions really matter.",
+  "In un sistema semplificato 10 lavoratori versano 10 ciascuno e 5 pensionati ricevono 20 ciascuno. Poi i lavoratori diventano 8.":
+    "In a simplified system, 10 workers each contribute 10 and 5 pensioners each receive 20. Then the number of workers falls to 8.",
+  "Se contributi individuali e pensioni restano uguali, che cosa cambia?": "If individual contributions and pensions remain the same, what changes?",
+  "Mancano 20: servono altre risorse o cambiamenti nelle condizioni.": "There is a shortfall of 20: other resources or changes in conditions are needed.",
+  "Le entrate scendono da 100 a 80, mentre le prestazioni restano 100. Hai identificato la differenza sotto le ipotesi date.":
+    "Revenue falls from 100 to 80, while benefits remain at 100. You have identified the difference under the stated assumptions.",
+  "Le pensioni spariscono automaticamente.": "Pensions disappear automatically.",
+  "Il caso mostra una differenza da finanziare, non una regola di cessazione delle prestazioni.":
+    "The example shows a gap to finance, not a rule ending benefits.",
+  "Non cambia niente: il numero di lavoratori non conta.": "Nothing changes: the number of workers does not matter.",
+  "Qui ogni lavoratore versa la stessa somma. Passare da 10 a 8 riduce i contributi complessivi.":
+    "Here every worker contributes the same amount. Moving from 10 to 8 reduces total contributions.",
+  "Il modello isola una leva: il numero di persone che versano. Nel mondo reale contano anche occupazione, salari, contributi e altre risorse. Da questa aritmetica non nasce una previsione di collasso.":
+    "The model isolates one factor: the number of people contributing. In the real world, employment, wages, contributions and other resources also matter. This arithmetic does not produce a forecast of collapse.",
+  "Uno scenario prevede una spesa pensionistica in calo dal 16% al 14% del PIL. Lea ha avuto una carriera con salari bassi e interruzioni. Non sono pubblicati importi individuali.":
+    "One scenario projects pension spending falling from 16% to 14% of GDP. Lea has had a career with low wages and interruptions. Individual amounts are not published.",
+  "Che cosa puoi dire sulla pensione di Lea?": "What can you say about Lea’s pension?",
+  "Sarà più alta, perché il sistema costa meno.": "It will be higher because the system costs less.",
+  "Una quota di spesa inferiore non determina l’assegno di Lea. Mancano la sua storia contributiva e le regole del suo caso.":
+    "A lower spending share does not determine Lea’s pension benefit. Her contribution history and the rules for her case are missing.",
+  "Non avrà una pensione, perché la quota scende.": "She will not receive a pension because the share falls.",
+  "Il calo della quota sul PIL non dimostra che le prestazioni individuali scompaiano.":
+    "A fall in the share of GDP does not show that individual benefits disappear.",
+  "Il dato di sistema non basta: va valutata l’adeguatezza della sua carriera.":
+    "The system-level figure is not enough: the adequacy of her career must be assessed.",
+  "Hai separato la sostenibilità aggregata dalla situazione individuale e individuato l’informazione necessaria.":
+    "You separated aggregate sustainability from the individual situation and identified the information needed.",
+  "Un rapporto sul PIL può diminuire per molte ragioni e non garantisce un tenore di vita. Per un importo personale servono carriera, retribuzioni, contributi, età e normativa pertinente.":
+    "A ratio to GDP can decrease for many reasons and does not guarantee a standard of living. A personal amount requires career, wages, contributions, age and the relevant rules.",
+  "A una promessa sulle pensioni chiedi due prove distinte: quale scenario tiene in equilibrio il sistema e quale carriera sostiene l’importo individuale.":
+    "For a promise about pensions, ask for two separate pieces of evidence: which scenario keeps the system in balance and which career supports the individual amount.",
+  "Come spiegheresti a un amico perché il sistema può continuare a pagare e lasciare comunque alcune persone in difficoltà?":
+    "How would you explain to a friend why the system can keep paying while still leaving some people in difficulty?",
+  "Un miglioramento statistico può essere reale e non coincidere con la tua esperienza. Per capire il divario servono livelli, prezzi e distribuzione.":
+    "A statistical improvement can be real without matching your experience. Understanding the gap requires levels, prices and distribution.",
+  "Un paniere costa 100 euro. Sale del 10%, arrivando a 110. L’anno dopo l’inflazione del paniere scende al 2%.":
+    "A basket costs 100 euros. It rises by 10%, reaching 110. The following year, inflation for the basket falls to 2%.",
+  "Quanto costa ora lo stesso paniere?": "How much does the same basket cost now?",
+  "102 euro: conta soltanto il nuovo 2%.": "102 euros: only the new 2% counts.",
+  "Il secondo aumento parte da 110, non dal vecchio prezzo di 100.": "The second increase starts from 110, not the old price of 100.",
+  "112,20 euro: cresce più lentamente, ma cresce ancora.": "112.20 euros: it grows more slowly, but it is still growing.",
+  "Il 2% di 110 è 2,20. L’inflazione rallenta mentre il livello dei prezzi continua a salire.":
+    "Two percent of 110 is 2.20. Inflation slows while the price level continues to rise.",
+  "108 euro: un’inflazione più bassa fa scendere i prezzi.": "108 euros: lower inflation makes prices fall.",
+  "Un aumento del 2% resta positivo. Per ottenere prezzi inferiori servirebbe una diminuzione.":
+    "A 2% increase remains positive. Lower prices would require a decrease.",
+  "Il tasso misura la variazione; il prezzo è il livello raggiunto. Non sono intercambiabili. L’aumento del secondo anno si applica al prezzo già aumentato.":
+    "The rate measures the change; the price is the level reached. They are not interchangeable. The second year’s increase applies to the already increased price.",
+  "A parità di ore, il reddito netto annuo di Neri cresce del 3%. Nello stesso anno il costo del suo paniere cresce del 5%.":
+    "With the same number of hours, Neri's annual net income rises by 3%. In the same year, the cost of his basket rises by 5%.",
+  "Con quel reddito può comprare più o meno dello stesso paniere?": "With that income, can he buy more or less of the same basket?",
+  "Di più: il reddito in euro è aumentato.": "More: income in euros has increased.",
+  "L’aumento nominale è inferiore a quello del costo del paniere.": "The nominal increase is smaller than the increase in the basket's cost.",
+  "La stessa quantità: entrambi i numeri sono cresciuti.": "The same amount: both numbers have increased.",
+  "Le due variazioni hanno dimensioni diverse. Il rapporto fra reddito e prezzi cambia.":
+    "The two changes are different in size. The ratio between income and prices changes.",
+  "Di meno: il rapporto fra reddito e prezzi è diminuito.": "Less: the ratio between income and prices has decreased.",
+  "A parità di condizioni il rapporto è 1,03 diviso 1,05, inferiore a 1. La perdita è circa l’1,9%, non esattamente 2%.":
+    "With other conditions unchanged, the ratio is 1.03 divided by 1.05, which is below 1. The loss is about 1.9%, not exactly 2%.",
+  "Per misurare il potere d’acquisto si confrontano reddito e prezzi sullo stesso periodo. Il calcolo esatto usa il loro rapporto; la semplice differenza dei tassi è un’approssimazione.":
+    "To measure purchasing power, compare income and prices over the same period. The exact calculation uses their ratio; simply subtracting the rates is an approximation.",
+  "Chiedi sempre: il livello è recuperato, l’aumento supera i prezzi e quali persone ne beneficiano?":
+    "Always ask: has the level been recovered, does the increase exceed prices, and which people benefit?",
+  "Se l’inflazione passa dal 5% all’1%, perché il carrello può restare più caro dell’anno scorso?":
+    "If inflation falls from 5% to 1%, why can the shopping basket remain more expensive than last year?",
+  "La tua esperienza di accesso non si cancella con una media nazionale. Per capire quale soluzione serva dobbiamo distinguere l’ostacolo.":
+    "Your experience of access cannot be erased by a national average. To understand what solution is needed, we must distinguish the obstacle.",
+  "Un’amministrazione aumenta il finanziamento sanitario del 5%. Non sono ancora disponibili dati su personale, appuntamenti o rinunce.":
+    "An administration increases healthcare funding by 5%. Data on staff, appointments, or forgone care are not yet available.",
+  "Che cosa sai già?": "What do you know already?",
+  "Le liste di attesa sono diminuite del 5%.": "Waiting lists have decreased by 5%.",
+  "La variazione di finanziamento non misura il tempo di attesa.": "The change in funding does not measure waiting time.",
+  "Sono aumentate le risorse; l’effetto sull’accesso va ancora verificato.": "Resources have increased; the effect on access still needs to be verified.",
+  "Hai confermato ciò che è misurato senza inventare il risultato sul servizio.":
+    "You confirmed what is measured without inventing the result for the service.",
+  "L’aumento è sicuramente inutile.": "The increase is certainly useless.",
+  "L’assenza di un risultato misurato non dimostra che non ci sarà alcun effetto.":
+    "The absence of a measured result does not show that there will be no effect.",
+  "Risorse, organizzazione e accesso sono passaggi collegati, ma distinti. Per verificare la promessa sulle attese serve un indicatore di accesso pertinente e un periodo adeguato.":
+    "Resources, organization, and access are connected but distinct steps. To verify the promise about waiting times, you need a relevant access indicator and a suitable period.",
+  "In un paese la mortalità trattabile è bassa, ma alcune persone dichiarano di non avere ottenuto cure per liste di attesa.":
+    "In a country, treatable mortality is low, but some people report not receiving care because of waiting lists.",
+  "Le due informazioni si contraddicono?": "Do the two pieces of information contradict each other?",
+  "No: descrivono risultati e ostacoli diversi, che possono coesistere.": "No: they describe different outcomes and obstacles, which can coexist.",
+  "Un indicatore favorevole non elimina il problema di accesso per chi lo incontra.":
+    "A favorable indicator does not eliminate the access problem for those who encounter it.",
+  "Sì: una buona mortalità prova che chi lamenta attese si sbaglia.": "Yes: good mortality proves that people who report waiting times are mistaken.",
+  "Stai usando una media su un esito per negare un’esperienza su un altro aspetto del servizio.":
+    "You are using an average for one outcome to deny an experience concerning another aspect of the service.",
+  "Sì: se esistono attese, tutti gli esiti devono essere peggiori.": "Yes: if waiting times exist, all outcomes must be worse.",
+  "Non c’è questa necessità. Gli indicatori possono descrivere aspetti diversi e riferirsi ad anni diversi.":
+    "That does not follow. Indicators can describe different aspects and refer to different years.",
+  "La verifica utile conserva entrambe le informazioni, controllandone anno e definizione. Per capire le attese cerca dati sull’accesso; per gli esiti usa misure pertinenti di salute.":
+    "A useful verification keeps both pieces of information, checking their year and definition. To understand waiting times, look for access data; for outcomes, use relevant health measures.",
+  "Prima di valutare un intervento, scrivi quale ostacolo dovrebbe rimuovere e con quale indicatore lo controlleresti.":
+    "Before assessing a measure, write down which obstacle it should remove and which indicator you would use to check it.",
+  "Quale prova cercheresti oltre a «abbiamo stanziato più soldi» per capire se una visita sia diventata più accessibile?":
+    "What evidence would you look for beyond “we allocated more money” to find out whether an appointment has become more accessible?",
+  "Un confronto utile può confermare una difficoltà italiana e smentire un giudizio generale nello stesso momento.":
+    "A useful comparison can confirm an Italian difficulty and disprove a general judgment at the same time.",
+  "A spende per la sanità il 10% di un PIL di 20.000 euro per abitante. B spende l’8% di un PIL di 40.000 euro per abitante.":
+    "A spends 10% of GDP of 20,000 euros per inhabitant on healthcare. B spends 8% of GDP of 40,000 euros per inhabitant.",
+  "Chi spende più euro per abitante?": "Who spends more euros per inhabitant?",
+  "A, perché il 10% supera l’8%.": "A, because 10% is higher than 8%.",
+  "Le percentuali hanno denominatori diversi. Devi applicarle al PIL per abitante di ciascun paese.":
+    "The percentages have different denominators. You must apply them to each country's GDP per inhabitant.",
+  "B: 3.200 euro contro 2.000.": "B: 3,200 euros versus 2,000.",
+  "Hai ricostruito le basi: 8% di 40.000 e 10% di 20.000.": "You reconstructed the bases: 8% of 40,000 and 10% of 20,000.",
+  "Spendono uguale perché entrambi sono paesi.": "They spend the same because both are countries.",
+  "Il numero di paesi non è il denominatore della spesa per abitante.": "The number of countries is not the denominator of spending per inhabitant.",
+  "Una quota sul PIL e gli euro per abitante rispondono a domande diverse. Anche il secondo confronto andrebbe corretto per i diversi prezzi per confrontare il volume di risorse acquistabili.":
+    "A share of GDP and euros per inhabitant answer different questions. The second comparison should also be adjusted for different prices to compare the volume of resources that can be purchased.",
+  "A ha più occupati di B, ma più persone riferiscono bisogni di cure non soddisfatti. I confronti hanno definizioni e periodi omogenei per ciascun indicatore.":
+    "A has more employed people than B, but more people report unmet healthcare needs. The comparisons use consistent definitions and periods for each indicator.",
+  "Quale conclusione rispetta i dati?": "Which conclusion respects the data?",
+  "A è migliore in tutto, perché il lavoro conta più di ogni altra cosa.": "A is better in every respect because employment matters more than anything else.",
+  "Dare priorità al lavoro è un criterio di valore; non trasforma gli altri risultati in migliori.":
+    "Giving priority to employment is a value judgment; it does not make the other results better.",
+  "Non possiamo confrontare nulla se le classifiche differiscono.": "We cannot compare anything if the rankings differ.",
+  "Possiamo confrontare ogni obiettivo separatamente. Le differenze sono proprio l’informazione utile.":
+    "We can compare each objective separately. The differences are precisely the useful information.",
+  "A ha un esito più favorevole sul lavoro e meno favorevole su quell’indicatore di accesso.":
+    "A has a more favorable employment outcome and a less favorable result on that access indicator.",
+  "Hai mantenuto distinti i due risultati, senza inventare una pagella unica.": "You kept the two results separate without inventing a single scorecard.",
+  "Per scegliere una politica servono anche prove sui suoi effetti. Una classifica per paese non dimostra quale misura abbia generato il risultato.":
+    "Choosing a policy also requires evidence of its effects. A country ranking does not show which measure produced the result.",
+  "Formula «meglio in che cosa?» prima di confrontare. Poi cerca periodo, base e prova del meccanismo.":
+    "Ask “better in what?” before comparing. Then look for the period, the basis, and evidence of the mechanism.",
+  "Quale indicatore aggiungeresti alla spesa sanitaria per verificare una promessa di cure più accessibili?":
+    "Which indicator would you add to healthcare spending to verify a promise of more accessible care?",
+  "Sentirsi poco ascoltati non implica avere capito male. Individuare chi può decidere rende più precisa la richiesta di una risposta.":
+    "Feeling unheard does not mean you misunderstood. Identifying who can decide makes the request for an answer more precise.",
+  "Un ambulatorio riceve risorse da un programma europeo. L’atto incarica un’azienda sanitaria italiana di realizzare e gestire il servizio.":
+    "A clinic receives resources from a European program. The act assigns an Italian health authority to create and manage the service.",
+  "Il finanziatore è automaticamente anche il gestore delle prenotazioni?": "Is the funder automatically also the appointment manager?",
+  "Sì: tutti i problemi operativi dipendono direttamente dall’UE.": "Yes: all operational problems depend directly on the EU.",
+  "La fonte del finanziamento non cancella la responsabilità operativa indicata nell’atto.":
+    "The source of funding does not erase the operational responsibility specified in the act.",
+  "No: bisogna seguire il ruolo assegnato nell’atto di attuazione.": "No: follow the role assigned in the implementation act.",
+  "Hai distinto finanziamento e gestione e individuato dove cercare il responsabile operativo.":
+    "You distinguished funding from management and identified where to look for the operational person responsible.",
+  "Non c’è alcun responsabile perché partecipano più istituzioni.": "There is no one responsible because several institutions are involved.",
+  "Più livelli non significano assenza di responsabilità: occorre ricostruire i rispettivi compiti.":
+    "Multiple levels do not mean there is no responsibility: you must reconstruct their respective tasks.",
+  "Un atto può assegnare funzioni diverse a soggetti diversi. La verifica parte dalla decisione concreta e dal ruolo, non solo dal logo del finanziatore.":
+    "An act can assign different functions to different parties. Verification starts with the concrete decision and the role, not just the funder's logo.",
+  "Un commento dice che il Governo «deve dimettersi» dopo una sconfitta politica. La notizia non riferisce né dimissioni né revoca della fiducia.":
+    "A comment says that the Government “must resign” after a political defeat. The news reports neither resignations nor a withdrawal of confidence.",
+  "Quale informazione serve per verificare la conseguenza istituzionale?": "What information is needed to verify the institutional consequence?",
+  "Quanti commenti chiedono le dimissioni.": "How many comments call for resignations.",
+  "Il numero di commenti può descrivere pressione politica, non un atto istituzionale.":
+    "The number of comments may describe political pressure, not an institutional act.",
+  "Solo se condividiamo la posizione dell’autore.": "Only if we agree with the author's position.",
+  "L’accordo politico non verifica il rapporto di fiducia o l’esistenza di dimissioni.":
+    "Political agreement does not verify the confidence relationship or whether resignations exist.",
+  "Che tipo di voto si è tenuto e quali atti formali sono seguiti.": "What kind of vote took place and which formal acts followed.",
+  "Hai separato la richiesta politica dalla verifica di ciò che è giuridicamente accaduto.":
+    "You separated the political demand from verifying what happened legally.",
+  "Una sconfitta politica non coincide automaticamente con la perdita della fiducia. Puoi ritenere opportune le dimissioni e distinguere quel giudizio dalla regola costituzionale.":
+    "A political defeat does not automatically mean a loss of confidence. You may consider resignations appropriate while distinguishing that judgment from the constitutional rule.",
+  "Cerca l’atto, il ruolo e il passaggio che si è fermato. Tieni distinta la responsabilità operativa da quella politica.":
+    "Look for the act, the role, and the step where the process stopped. Keep operational responsibility separate from political responsibility.",
+  "Chi finanzierebbe, chi organizzerebbe e chi erogherebbe il servizio in un caso che conosci? Quale documento lo dimostra?":
+    "Who would fund, organize, and deliver the service in a case you know? Which document proves it?",
+  "Non serve imparare a memoria tutte le regole fiscali. Serve riconoscere le voci e sapere dove cercare quelle valide per il documento che hai davanti.":
+    "You do not need to memorize all tax rules. You need to recognize the items and know where to find the ones that apply to the document in front of you.",
+  "Un prospetto semplificato mostra lordo 2.000 euro, contributi del lavoratore 180 euro e imposta 260 euro. Non ci sono altre voci.":
+    "A simplified statement shows gross pay of 2,000 euros, employee contributions of 180 euros, and tax of 260 euros. There are no other items.",
+  "Quale lettura è coerente?": "Which reading is consistent?",
+  "Il netto è 1.560 euro; contributi e imposta sono voci distinte.": "Net pay is 1,560 euros; contributions and tax are separate items.",
+  "Hai sottratto le due trattenute, senza chiamarle entrambe imposta.": "You subtracted the two deductions without calling both of them tax.",
+  "L’imposta è 440 euro.": "Tax is 440 euros.",
+  "440 è la somma delle trattenute indicate, ma 180 sono contributi: la loro natura è diversa.":
+    "440 is the sum of the deductions shown, but 180 are contributions: their nature is different.",
+  "Il netto è 2.000 euro perché il datore versa le trattenute.": "Net pay is 2,000 euros because the employer pays the deductions.",
+  "Il versamento materiale del datore non impedisce che le somme a carico del dipendente siano trattenute dal lordo.":
+    "The employer's actual payment does not prevent amounts charged to the employee from being deducted from gross pay.",
+  "Il netto del caso è 2.000 − 180 − 260 = 1.560. Le cifre sono inventate e non applicano aliquote reali: in una busta paga possono comparire altre voci e conguagli.":
+    "The net amount in this case is 2,000 − 180 − 260 = 1,560. The figures are invented and do not apply real tax rates: a payslip may include other items and adjustments.",
+  "Due offerte indicano lo stesso importo lordo mensile. Una prevede 12 mensilità e l’altra 14. Non conosci ancora le ore di lavoro né le altre condizioni.":
+    "Two offers show the same gross monthly amount. One provides for 12 monthly payments and the other 14. You do not yet know the hours or other conditions.",
+  "Puoi già dire che siano equivalenti?": "Can you already say they are equivalent?",
+  "Sì, perché il numero scritto ogni mese è identico.": "Yes, because the number written each month is identical.",
+  "La retribuzione annua cambia con le mensilità. Mancano inoltre ore e altre condizioni.":
+    "Annual pay changes with the number of monthly payments. Hours and other conditions are also missing.",
+  "No: devi confrontare importo annuo, orario e componenti del contratto.": "No: you must compare the annual amount, hours, and components of the contract.",
+  "Hai individuato le basi necessarie a un confronto utile, senza scegliere solo dalla cifra mensile.":
+    "You identified the bases needed for a useful comparison without choosing based only on the monthly figure.",
+  "È sicuramente migliore quella con meno mensilità.": "The one with fewer monthly payments is certainly better.",
+  "Il numero di mensilità da solo non dimostra questa conclusione. Bisogna ricostruire il compenso e le condizioni.":
+    "The number of monthly payments alone does not prove this conclusion. You must reconstruct the compensation and conditions.",
+  "Il mese non è sempre il periodo giusto per confrontare un’offerta. Allinea periodo, ore e componenti prima di valutare il netto o la convenienza.":
+    "A month is not always the right period for comparing an offer. Align the period, hours, and components before assessing net pay or value.",
+  "Sul documento cerca periodo, lordo, imponibili, contributi e imposta. Per un confronto controlla anche ore, contratto e anno delle regole.":
+    "On the document, look for the period, gross pay, taxable bases, contributions, and tax. For a comparison, also check hours, contract, and year of the rules.",
+  "Perché «trattenuto in busta» non significa necessariamente «pagato in imposte»?": "Why does “withheld on the payslip” not necessarily mean “paid in taxes”?",
+  "Per controllare una promessa non basta trovare lo stesso numero in due documenti. Serve capire quale fase ciascun documento certifichi.":
+    "To check a promise, finding the same number in two documents is not enough. You need to understand which stage each document certifies.",
+  "Un atto autorizza 100 per aprire un servizio. I pagamenti rilevati sono 60. Non hai informazioni sui tempi di attuazione o sul servizio erogato.":
+    "An act authorizes 100 to open a service. Recorded payments are 60. You have no information about implementation timing or the service delivered.",
+  "I 40 di differenza sono sicuramente denaro sparito?": "Is the difference of 40 certainly money that disappeared?",
+  "Sì: tutto ciò che non è pagato è stato sottratto.": "Yes: everything unpaid was taken.",
+  "Una differenza fra autorizzato e pagato non identifica furto o spreco.": "A difference between authorized and paid does not identify theft or waste.",
+  "No: sono sicuramente un risparmio definitivo.": "No: it is certainly a permanent saving.",
+  "Potrebbero esserci obblighi o pagamenti successivi. La sola differenza non prova un risparmio.":
+    "There may be obligations or later payments. The difference alone does not prove a saving.",
+  "No: prima devi verificare impegni, tempi e attuazione.": "No: first you must check commitments, timing, and implementation.",
+  "Hai individuato le informazioni necessarie senza attribuire una causa non documentata.":
+    "You identified the necessary information without assigning an undocumented cause.",
+  "Un’autorizzazione consente la spesa; un pagamento ne misura una fase diversa. La differenza richiede una spiegazione, non ne contiene già una.":
+    "An authorization permits spending; a payment measures a different stage. The difference requires an explanation; it does not already contain one.",
+  "La promessa era aprire un ambulatorio entro giugno. Trovi la prova che i fondi sono stati trasferiti a maggio, ma nessuna informazione sull’apertura.":
+    "The promise was to open a clinic by June. You find proof that the funds were transferred in May, but no information about the opening.",
+  "Che cosa puoi confermare?": "What can you confirm?",
+  "Che l’ambulatorio è aperto e prenotabile.": "That the clinic is open and bookable.",
+  "Il trasferimento di fondi non dimostra l’erogazione del servizio.": "The transfer of funds does not prove that the service is being delivered.",
+  "Che il trasferimento è avvenuto; l’apertura resta da verificare.": "That the transfer occurred; the opening remains to be verified.",
+  "Hai delimitato correttamente ciò che prova il documento e ciò che manca.": "You correctly limited what the document proves and what is missing.",
+  "Che il denaro è andato sprecato.": "That the money was wasted.",
+  "La mancanza di informazioni sull’apertura non dimostra uno spreco.": "The lack of information about the opening does not prove waste.",
+  "Per verificare la promessa iniziale serve una prova del risultato entro la scadenza: ad esempio l’atto di apertura e il servizio effettivamente disponibile. Pagamento e risultato non sono sinonimi.":
+    "Checking the initial promise requires proof of the result by the deadline: for example, the opening act and the service actually available. Payment and result are not synonyms.",
+  "Riscrivi la promessa con destinatario, risultato e scadenza; cerca una prova distinta per atto, risorse, attuazione e risultato.":
+    "Rewrite the promise with target, result, and deadline; look for separate evidence of the act, resources, implementation, and result.",
+  "Quale documento cercheresti dopo la prova di un pagamento per sapere se la promessa sia stata mantenuta?":
+    "After proof of a payment, which document would you look for to know whether the promise was kept?",
+  "Il patrimonio familiare può cambiare le opportunità senza comparire nello stipendio. La distribuzione misura quel divario, non il destino di una persona.":
+    "Family wealth can change opportunities without appearing in a salary. Distribution measures that gap, not a person’s destiny.",
+  "Due famiglie hanno lo stesso reddito annuo. Una possiede una casa senza mutuo; l’altra paga un affitto e non ha risparmi. Non conosci le altre spese.":
+    "Two families have the same annual income. One owns a home without a mortgage; the other pays rent and has no savings. You do not know their other expenses.",
+  "Il reddito uguale rende uguali anche le loro risorse?": "Does equal income also make their resources equal?",
+  "Sì, il reddito riassume tutto il benessere.": "Yes, income summarizes all well-being.",
+  "Stai ignorando patrimonio, impegni e protezione da imprevisti.": "You are ignoring wealth, commitments, and protection against unexpected events.",
+  "No, il patrimonio e le condizioni abitative possono fare differenza.": "No, wealth and housing conditions can make a difference.",
+  "Hai distinto il flusso di reddito dalle risorse possedute, senza inventare il dettaglio delle loro spese.":
+    "You distinguished the income flow from owned resources without inventing details about their spending.",
+  "Sappiamo già che nessuno della seconda famiglia migliorerà mai.": "We already know that no one in the second family will ever improve their situation.",
+  "Il caso descrive condizioni di partenza, non una probabilità di mobilità futura.":
+    "The case describes starting conditions, not a probability of future mobility.",
+  "Reddito e patrimonio descrivono dimensioni diverse. Il patrimonio può ridurre alcune spese o fornire una riserva; la liquidità disponibile va verificata separatamente.":
+    "Income and wealth describe different dimensions. Wealth can reduce some expenses or provide a reserve; available liquidity must be checked separately.",
+  "Un grafico mostra che il 10% delle famiglie possiede il 60% del patrimonio. Non contiene dati su eredità, carriere o passaggi fra gruppi.":
+    "A chart shows that 10% of families own 60% of wealth. It contains no data on inheritances, careers, or movement between groups.",
+  "Quale conclusione sostiene?": "Which conclusion does it support?",
+  "Il 60% delle famiglie è ricco.": "60% of families are rich.",
+  "60% è una quota di patrimonio, non di famiglie.": "60% is a share of wealth, not of families.",
+  "Tutto quel patrimonio è stato ereditato.": "All that wealth was inherited.",
+  "Il grafico non misura l’origine del patrimonio.": "The chart does not measure the origin of wealth.",
+  "Il patrimonio è concentrato; per origine e mobilità servono altri dati.": "Wealth is concentrated; other data are needed for origin and mobility.",
+  "Hai letto correttamente la quota e individuato i limiti della conclusione.": "You read the share correctly and identified the limits of the conclusion.",
+  "I cubetti rappresentano percentuali di ricchezza. La quota della popolazione è indicata separatamente. Una fotografia distributiva non racconta da sola come il patrimonio sia stato acquisito o come cambierà la posizione di ciascuno.":
+    "The cubes represent percentages of wealth. The population share is shown separately. A distribution snapshot alone does not tell how wealth was acquired or how each person’s position will change.",
+  "Controlla se il numero riguarda persone, reddito o patrimonio. Per parlare di eredità e mobilità cerca prove specifiche, oltre alla concentrazione.":
+    "Check whether the number concerns people, income, or wealth. To discuss inheritance and mobility, look for specific evidence beyond concentration.",
+  "Due famiglie con lo stesso stipendio possono avere possibilità molto diverse: quali altre informazioni cercheresti?":
+    "Two families with the same salary can have very different opportunities: what other information would you seek?",
+  "Uno scenario, due domande": "One scenario, two questions",
+  "Nello scenario RGS 2025 la spesa per pensioni arriva al {0} del PIL nel {1}. Questo non dice quanto prenderai tu.":
+    "In the RGS 2025 scenario, pension spending reaches {0} of GDP in {1}. This does not say how much you will receive.",
+  "Spesa pensionistica in percentuale del PIL": "Pension spending as a percentage of GDP",
+  "La sostenibilità del sistema e l’importo della tua pensione sono due domande diverse.":
+    "The sustainability of the system and the amount of your pension are two different questions.",
+  "Tre punti dello scenario nazionale base RGS, non una previsione personale. Massimo fra i punti quinquennali pubblicati. Quadro DPFP 2025: include la legge di bilancio 2025, esclude quella del 2026.":
+    "Three points from the RGS baseline national scenario, not a personal forecast. Maximum among the published five-year points. DPFP 2025 framework: includes the 2025 budget law and excludes the 2026 one.",
+  "Il conto alla fine del mese": "The bill at the end of the month",
+  "Alla fine del 2025 le retribuzioni contrattuali compravano l’{0} in meno rispetto al riferimento 2019 della fonte, anche dopo la ripresa recente.":
+    "At the end of 2025, contractual wages bought {0} less than the source’s 2019 reference, even after the recent recovery.",
+  "Riferimento 2019 / fine 2025": "2019 reference / end of 2025",
+  "Potere d’acquisto delle retribuzioni contrattuali": "Purchasing power of contractual wages",
+  "Prezzi che crescono più piano non significano prezzi tornati indietro.": "Slower-rising prices do not mean prices have gone back down.",
+  "ISTAT, Rapporto annuale 2026, Sintesi, pagina 6. Indice del portale: riferimento 2019 = 100, con due soli punti. Retribuzioni contrattuali in termini reali, non lo stipendio netto di ogni lavoratore.":
+    "ISTAT, Rapporto annuale 2026, Sintesi, page 6. Portal index: 2019 reference = 100, with only two points. Contractual wages in real terms, not each worker’s net salary.",
+  "Confrontare risultati concreti": "Comparing concrete outcomes",
+  "Manca un anno comune per questo confronto.": "A common year is missing for this comparison.",
+  "Nel {0} lavora il {1} delle persone di 20–64 anni in Italia. Nell’UE il {2}. È un divario nell’occupazione, non un voto a tutto il paese.":
+    "In {0}, {1} of people aged 20–64 work in Italy. In the EU, the figure is {2}. This is an employment gap, not a grade for the whole country.",
+  "Persone occupate su 100, fra 20 e 64 anni": "Employed people per 100, aged 20 to 64",
+  "Unione europea": "European Union",
+  "Lavoro, accesso alle cure e risultati sanitari possono raccontare storie diverse.":
+    "Employment, access to care, and health outcomes can tell different stories.",
+  "Un costo anche senza emergenza": "A cost even without an emergency",
+  "Il dato sugli interessi non è disponibile.": "Interest data are unavailable.",
+  "Nel {0} gli interessi delle amministrazioni pubbliche valgono {1}. Sono un costo annuale: non rimborsano il capitale del debito.":
+    "In {0}, public-administration interest amounted to {1}. It is an annual cost: it does not repay the debt principal.",
+  "Anno non disponibile": "Year unavailable",
+  "Interessi annui, miliardi di euro": "Annual interest, billions of euros",
+  "Che cosa cambia quando il debito in scadenza viene rinnovato a tassi diversi?": "What changes when maturing debt is renewed at different rates?",
+  "Una parte del lordo finanzia la previdenza e una parte paga le imposte. Nel netto possono entrare anche detrazioni, crediti, conguagli e altre voci. Il costo per il datore è ancora un’altra grandezza.":
+    "Part of gross pay funds social insurance and part pays taxes. Net pay can also include tax deductions, credits, adjustments and other items. The employer’s cost is a different amount again."
 };

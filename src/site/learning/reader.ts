@@ -90,6 +90,8 @@ function rowText(row: LearningRow, step: LearningStep, copy: CourseCopy): string
 
 export function lessonVisual(step: LearningStep, frame: LessonFrame, copy: CourseCopy): string {
   const { t } = copy;
+  if (step.visual === "mechanism")
+    return `<ol class="lesson-mechanism">${(frame.concepts ?? []).map(item => `<li><strong>${escapeHtml(item.label)}</strong><p>${escapeHtml(item.detail)}</p></li>`).join("")}</ol>`;
   const values = step.frames.flatMap(item => item.rows.flatMap(row => (row.range ? [...row.range] : [row.value])));
   const signed = values.some(value => value !== null && value < 0);
   // Percentages describing wealth groups share one fixed 0–100 scale.
@@ -125,14 +127,17 @@ function renderLesson(host: ReadingHost, course: LearningCourse, guide: Learning
   const firstFrame = must(first.frames[0], "first reading observation");
   const current = window.location.pathname + window.location.search;
   const stepLink = (index: number): string => lessonHref(current, "lesson", must(course.steps[index], "lesson link").id);
-  const date = new Intl.DateTimeFormat(copy.locale).format(new Date(course.source.retrievedAt));
+  const sources = [
+    ...new Map([course.source, ...course.steps.flatMap(step => (step.source ? [step.source] : []))].map(source => [source.url, source])).values()
+  ];
+  const firstSource = first.source ?? course.source;
   const dataLink = lessonHref(current, "data", first.id);
   const indexLinks = `<ol>${course.steps.map((item, index) => `<li><a data-lesson-step="${index}" href="${escapeHtml(stepLink(index))}"><span>${index + 1}</span>${escapeHtml(item.label)}</a></li>`).join("")}</ol>`;
   const section = (step: LearningStep, index: number): string => {
     const frame = must(step.frames[0], "reading observation");
     return `<section class="lesson-section" id="lesson-${escapeHtml(step.id)}" data-section="${escapeHtml(step.id)}">
       <h2 tabindex="-1">${escapeHtml(step.question)}</h2>
-      ${index === 0 ? "" : `<p class="lesson-answer" data-answer="${escapeHtml(step.id)}">${escapeHtml(frame.answer)}</p><p class="lesson-period" data-period="${escapeHtml(step.id)}">${escapeHtml(frame.period)} · ${escapeHtml(course.source.label)}</p>`}
+      ${index === 0 ? "" : `<p class="lesson-answer" data-answer="${escapeHtml(step.id)}">${escapeHtml(frame.answer)}</p><p class="lesson-period" data-period="${escapeHtml(step.id)}">${escapeHtml(frame.period)} · ${escapeHtml((step.source ?? course.source).label)}</p>`}
       <div class="lesson-explanation">${step.explanation.map(paragraph => `<p>${escapeHtml(paragraph)}</p>`).join("")}</div>
       <section class="lesson-interaction" aria-label="${escapeHtml(step.prompt)}">
         ${step.frames.length > 1 ? `<label class="lesson-frame-label" for="lesson-frame-${escapeHtml(step.id)}">${escapeHtml(step.prompt)}</label><select id="lesson-frame-${escapeHtml(step.id)}" data-frame="${escapeHtml(step.id)}">${step.frames.map((item, frameIndex) => `<option value="${frameIndex}">${escapeHtml(item.label)}</option>`).join("")}</select>` : `<p class="lesson-frame-label">${escapeHtml(step.prompt)}</p>`}
@@ -140,6 +145,7 @@ function renderLesson(host: ReadingHost, course: LearningCourse, guide: Learning
           <p class="lesson-comparison-status" data-frame-status></p>
           <div class="lesson-visual">${lessonVisual(step, frame, copy)}</div>
           <p class="lesson-note">${escapeHtml(frame.note)}</p>
+          <a class="lesson-evidence" href="${escapeHtml((step.source ?? course.source).url)}" target="_blank" rel="noopener noreferrer">${escapeHtml((step.source ?? course.source).label)} ↗</a>
         </div>
       </section>
       <p class="lesson-takeaway"><strong>${t`Da tenere a mente`}</strong>${escapeHtml(step.takeaway)}</p>
@@ -151,7 +157,7 @@ function renderLesson(host: ReadingHost, course: LearningCourse, guide: Learning
         <div class="lesson-meta"><span>${t`Una domanda, un ragionamento`}</span><span>${t`Circa ${course.minutes + 4} minuti`}</span></div>
         <h1 tabindex="-1" data-lesson-heading>${escapeHtml(course.title)}</h1>
         <p class="lesson-answer" data-answer="${escapeHtml(first.id)}">${escapeHtml(firstFrame.answer)}</p>
-        <p class="lesson-period" data-period="${escapeHtml(first.id)}">${escapeHtml(firstFrame.period)} · ${escapeHtml(course.source.label)}</p>
+        <p class="lesson-period" data-period="${escapeHtml(first.id)}">${escapeHtml(firstFrame.period)} · ${escapeHtml(firstSource.label)}</p>
         <div class="lesson-goal"><strong>${t`Il punto di questa pillola`}</strong><p>${escapeHtml(guide.objective)}</p></div>
         <p class="lesson-context">${escapeHtml(guide.context)}</p>
         <details class="lesson-outline"><summary>${t`Dentro questa pillola`}</summary><p class="lesson-duration">${t`Leggi in qualsiasi ordine. I casi sono facoltativi.`}</p>${indexLinks}</details>
@@ -166,9 +172,7 @@ function renderLesson(host: ReadingHost, course: LearningCourse, guide: Learning
         <a class="lesson-skip" data-reading-view="data" href="${escapeHtml(dataLink)}">${t`Vai direttamente ai dati`} ↗</a>
       </section>
       <details class="lesson-sources"><summary>${t`Fonti, metodo e dati originali`}</summary>
-        <p>${escapeHtml(course.source.note)}</p><p>${t`Snapshot acquisito il ${date}.`}</p>
-        <a href="${escapeHtml(course.source.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(course.source.label)} ↗</a>
-        <a href="${escapeHtml(course.source.snapshot)}" download>${t`Scarica lo snapshot JSON`}</a>
+        ${sources.map(source => `<div class="lesson-source-entry"><p>${escapeHtml(source.note)}</p><p>${t`Fonte verificata il ${new Intl.DateTimeFormat(copy.locale).format(new Date(source.retrievedAt))}.`}</p><a href="${escapeHtml(source.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(source.label)} ↗</a>${source.snapshot ? `<a href="${escapeHtml(source.snapshot)}" download>${t`Scarica lo snapshot JSON`}</a>` : ""}</div>`).join("")}
       </details>
     </article>
     <aside class="lesson-index" aria-label="${t`Dentro questa pillola`}">
@@ -253,7 +257,8 @@ export function mountCourseReader(host: ReadingHost, course: LearningCourse): vo
     if (!Number.isInteger(index) || !frame) return;
     const section = mustBe(event.target.closest(".lesson-section"), HTMLElement, "observation section");
     mustBe(host.lesson.querySelector(`[data-answer="${step.id}"]`), HTMLElement, "observation answer").textContent = frame.answer;
-    mustBe(host.lesson.querySelector(`[data-period="${step.id}"]`), HTMLElement, "observation period").textContent = frame.period + " · " + course.source.label;
+    mustBe(host.lesson.querySelector(`[data-period="${step.id}"]`), HTMLElement, "observation period").textContent =
+      frame.period + " · " + (step.source ?? course.source).label;
     mustBe(section.querySelector(".lesson-visual"), HTMLElement, "observation visual").innerHTML = lessonVisual(step, frame, host.copy);
     mustBe(section.querySelector(".lesson-note"), HTMLElement, "observation note").textContent = frame.note;
     mustBe(section.querySelector("[data-frame-status]"), HTMLElement, "observation status").textContent = frame.period + ": " + frame.answer;

@@ -43,7 +43,7 @@ export function learningNumber(value: number | null, unit: LearningUnit, copy: C
   const { t, locale } = copy;
   if (value === null) return t`Non pubblicato`;
   const formatted = new Intl.NumberFormat(locale, {
-    maximumFractionDigits: unit === "percent" || unit === "points" || unit === "billion" || unit === "index" ? 1 : 0
+    maximumFractionDigits: unit === "percent" || unit === "points" || unit === "billion" || unit === "index" || unit === "mortality" ? 1 : 0
   }).format(value);
   switch (unit) {
     case "euro":
@@ -56,6 +56,8 @@ export function learningNumber(value: number | null, unit: LearningUnit, copy: C
       return t`${formatted} punti percentuali`;
     case "people":
       return t`${formatted} persone`;
+    case "mortality":
+      return t`${formatted} per 100.000`;
     case "index":
     case "count":
       return formatted;

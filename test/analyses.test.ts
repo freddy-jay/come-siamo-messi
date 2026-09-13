@@ -2,7 +2,6 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { siteSource } from "../scripts/site-modules.ts";
 import { isAnalysesSnapshot, type AnalysesSnapshot } from "../src/site/types.ts";
 import { SnapshotShapeError } from "../scripts/errors.ts";
 
@@ -89,7 +88,8 @@ void test("sanità, lavoro pubblico e fondi UE espongono serie coerenti", async 
 });
 
 void test("l’interfaccia presenta una sola scena interattiva per tutte le domande", async () => {
-  const app = siteSource();
+  // Removed analysis scene IDs may legitimately name a metric in another page.
+  const app = await readFile(new URL("../src/site/app/analyses.ts", import.meta.url), "utf8");
   const [html, register] = await Promise.all([
     readFile(new URL("../public/analisi.html", import.meta.url), "utf8"),
     readFile(new URL("../analyses.md", import.meta.url), "utf8")

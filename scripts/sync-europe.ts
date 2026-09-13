@@ -168,7 +168,10 @@ export async function fetchOfficialJson(value: string | URL, fetchImpl: FetchLik
   throw new ScriptError("Too many Eurostat redirects");
 }
 
-export function decodeDataset(data: unknown, spec: EurostatSpec): readonly EurostatObservation[] {
+export function decodeDataset(
+  data: unknown,
+  spec: { readonly id: string; readonly code: string; readonly filters: Readonly<Record<string, string>> }
+): readonly EurostatObservation[] {
   const expectedIds = [...Object.keys(spec.filters), ...(spec.code === "gov_10a_exp" ? ["cofog99"] : []), "geo", "time"];
   const dataset = mustRecord(data, `Unexpected dimensions or dataset: ${spec.code}`);
   const extension = dataset["extension"];

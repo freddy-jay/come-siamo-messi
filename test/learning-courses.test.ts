@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { COURSE_IDS, courseIdFromPath, loadCourse } from "../src/site/learning/loader.ts";
 import { createIncomeCourse, createWealthCourse } from "../src/site/learning/household-courses.ts";
 import { createAccountsCourse, createDebtCourse } from "../src/site/learning/state-courses.ts";
-import type { CourseCopy, CourseId } from "../src/site/learning/types.ts";
+import type { CourseCopy } from "../src/site/learning/types.ts";
 import { isDebtSnapshot, isIncomeSnapshot, isStateAccountSnapshot, isWealthSnapshot, type SnapshotGuard } from "../src/site/types.ts";
 import { must, SnapshotError } from "../src/site/errors.ts";
 
@@ -33,38 +33,30 @@ void test("the lesson router covers the whole navigation register and the source
 });
 
 void test("every published subject has a complete sourced course built from its real snapshot", async () => {
-  const subjects: readonly CourseId[] = [
-    "conti",
-    "previsto-e-speso",
-    "debito-pubblico",
-    "pensioni",
-    "regioni",
-    "europa",
-    "lavoro",
-    "crescita",
-    "pressione-fiscale",
-    "le-mie-tasse",
-    "redditi",
-    "ricchezza",
-    "catalogo"
-  ];
-  for (const subject of subjects) {
+  for (const subject of COURSE_IDS) {
     const course = await loadCourse(subject, copy, readSnapshot);
     assert.equal(course.id, subject);
     assert.ok(course.steps.length >= 3, subject + ": incomplete course");
     assert.equal(new Set(course.steps.map(step => step.id)).size, course.steps.length);
     assert.match(course.source.url, /^https:\/\//);
-    assert.match(course.source.snapshot, /^\/data\/.+\.json$/);
     assert.ok(course.source.retrievedAt);
     assert.ok(
       course.steps.some(step => step.frames.length > 1),
       subject + ": no interactive comparison"
     );
     for (const step of course.steps) {
+      const source = step.source ?? course.source;
+      assert.match(source.url, /^https:\/\//);
+      assert.ok(source.note && source.retrievedAt);
+      if (source.snapshot) assert.match(source.snapshot, /^\/data\/.+\.json$/);
       assert.ok(step.question && step.explanation.length && step.takeaway);
       for (const frame of step.frames) {
         assert.ok(frame.period && frame.answer && frame.note, subject + "/" + step.id);
-        assert.ok(frame.rows.length > 0);
+        if (step.visual === "mechanism") {
+          assert.equal(frame.rows.length, 0, "a conceptual diagram cannot masquerade as measured data");
+          assert.ok(frame.concepts?.length);
+          assert.ok(frame.concepts.every(concept => concept.label && concept.detail));
+        } else assert.ok(frame.rows.length > 0);
         assert.ok(frame.rows.every(row => row.value === null || Number.isFinite(row.value)));
       }
     }

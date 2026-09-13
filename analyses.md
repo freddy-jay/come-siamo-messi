@@ -2,7 +2,23 @@
 
 Questo documento conserva solo le scelte editoriali di alto livello. Le domande ancora aperte restano in `questions.md`; specifiche tecniche, formule e raccordi tra dataset andranno documentati separatamente quando un’analisi entra in sviluppo.
 
-## 2026-09 — pillole per ragionare e applicare
+## 2026-09 — curriculum fondato sulla ricerca
+
+Il curriculum passa dalle voci dei dataset alle domande su sicurezza economica,
+reciprocità e responsabilità pubblica. Le 14 pillole includono sanità, pensioni
+future e adeguatezza dell’assegno, salari reali, conseguenze degli interessi,
+risultati europei, busta paga e competenze delle istituzioni. Le letture e i 28
+casi restano facoltativi; ogni sezione ha la propria fonte.
+
+Entrano due snapshot: `civic-evidence.json` (sette indicatori Eurostat) e
+`published-evidence.json` (tabelle verificate RGS 2025 e ISTAT 2026).
+Il percorso dati offre gli stessi nuovi confronti. La home usa cinque capitoli
+verticali con metriche, grafici e accessi distinti a pillola e dati.
+Il rapporto RGS è uno scenario con ipotesi e normativa 2025, non una previsione
+personale o una simulazione aggiornata alla legge di bilancio 2026.
+Metodo e mappa del codice: [docs/learning.md](docs/learning.md).
+
+## 2026-09 — fase precedente: pillole per ragionare e applicare
 
 Le 13 pillole diventano letture continue: risposta ufficiale prima dei controlli,
 un obiettivo pratico, un caso iniziale, spiegazioni e un caso diverso alla fine.

@@ -13,9 +13,10 @@ export type CourseId =
   | "le-mie-tasse"
   | "redditi"
   | "ricchezza"
+  | "sanita"
   | "catalogo";
 export type ReadingView = "lesson" | "data";
-export type LearningUnit = "euro" | "billion" | "percent" | "points" | "people" | "index" | "count";
+export type LearningUnit = "euro" | "billion" | "percent" | "points" | "people" | "index" | "count" | "mortality";
 
 export interface CourseCopy {
   readonly t: Translate;
@@ -36,6 +37,7 @@ export interface LessonFrame {
   readonly answer: string;
   readonly rows: readonly LearningRow[];
   readonly note: string;
+  readonly concepts?: readonly { readonly label: string; readonly detail: string }[];
 }
 
 export interface LearningStep {
@@ -44,10 +46,11 @@ export interface LearningStep {
   readonly question: string;
   readonly explanation: readonly string[];
   readonly prompt: string;
-  readonly visual: "bars" | "wealth" | "equation";
+  readonly visual: "bars" | "wealth" | "equation" | "mechanism";
   readonly unit: LearningUnit;
   readonly frames: readonly LessonFrame[];
   readonly takeaway: string;
+  readonly source?: LearningSource;
 }
 
 export interface LearningSource {
