@@ -58,3 +58,12 @@ filtro disponibile. I confronti non sono salvati in modo permanente.
 
 La disponibilità della preview remota va verificata sui check GitHub della
 PR. La protezione di accesso Vercel rimane quella del progetto.
+
+## Esito della pubblicazione
+
+Il commit applicativo `76d2ea9` è stato pubblicato nella
+[PR 25](https://github.com/freddy-jay/come-siamo-messi/pull/25).
+`npm run check` passa con 180 test, senza skip; `npm run build` produce 114
+asset. Entrambi i job GitHub e il deploy Vercel del commit sono riusciti.
+L'accesso alla preview è stato provato: Vercel richiede il login del progetto,
+quindi la verifica grafica descritta sopra riguarda il server locale.

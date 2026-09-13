@@ -52,4 +52,8 @@ repository prevalgono sulle cerimonie delle skill.
 - [x] Matrice visiva completa e interazioni per ciascun tema; controllare URL,
   indietro del browser, lingua, tema, fallimenti dei dati e assenza di overflow.
 - [x] Audit requisito per requisito della spec prima di dichiarare completo.
-- [ ] Aggiornare la PR con il risultato verificato e controllare CI e Vercel.
+- [x] Aggiornare la PR con il risultato verificato e controllare CI e Vercel.
+
+Implementazione pubblicata nel commit `76d2ea9`, PR 25 aggiornata. Entrambi i
+check GitHub e il deploy Vercel sono passati. La preview richiede il login
+Vercel del progetto. Dettagli in `2026-09-13-site-lessons-verification.md`.
