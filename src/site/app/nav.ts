@@ -102,21 +102,21 @@ export const NAV_LINKS = [
     href: "/lavoro",
     group: "stato",
     label: t`Lavoro`,
-    question: t`Chi ha creato più posti di lavoro?`,
+    question: t`Come cambia il lavoro in Italia?`,
     blurb: t`Occupati, disoccupati e inattivi trimestre per trimestre dal 2009, con i governi in carica sullo sfondo. Dati Eurostat.`
   },
   {
     href: "/crescita",
     group: "confronti",
     label: t`Crescita`,
-    question: t`L’Italia cresce meno degli altri?`,
+    question: t`Cresciamo quanto gli altri?`,
     blurb: t`Il PIL italiano contro la media europea e gli altri paesi dal 2000, governo per governo. Dati Eurostat.`
   },
   {
     href: "/pressione-fiscale",
     group: "confronti",
     label: t`Pressione fiscale`,
-    question: t`Le tasse sono salite o scese, e con chi al governo?`,
+    question: t`Quanto pesano tasse e contributi sul PIL?`,
     blurb: t`Tasse e contributi in rapporto al PIL dal 1995, Italia ed Europa, con i governi in carica sullo sfondo. Dati Eurostat.`
   },
   {

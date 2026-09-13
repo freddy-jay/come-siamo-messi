@@ -208,6 +208,12 @@ Tre pagine: `/lavoro` (occupati, disoccupati e inattivi trimestrali dal 2009), n
 
 ## Riordino delle pagine economiche, 13 settembre 2026
 
+Domande coerenti fra H1, registro di navigazione e Home. Periodo e valori sono
+visibili sopra il grafico, anche senza tooltip; il trimestre si seleziona da tastiera
+o cursore, l’anno fiscale tramite i controlli condivisi. Il periodo indicato resta
+indipendente dal governo usato per la sintesi. Paesi nascosti esclusi dalla riga,
+valori assenti dichiarati, base delle variazioni occupazionali esplicita.
+
 Lavoro, Crescita e Pressione fiscale mantengono governo e confronto al cambio tema,
 lingua e ricaricamento. Lavoro non attribuisce causalmente variazioni occupazionali
 al governo. PIL e pressione fiscale confrontano Italia/UE sullo stesso periodo

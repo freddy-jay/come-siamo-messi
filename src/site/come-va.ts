@@ -33,6 +33,7 @@ import type {
 // il modulo intero, non la sola tavolozza, perché i colori vanno riletti a ogni disegno: il sito
 // ha due temi e una fotografia presa all'import resterebbe ferma al tema di allora.
 const themeModule = typeof document === "undefined" ? null : await import("./theme.ts");
+const chartControlsModule = typeof document === "undefined" ? null : await import("./app/chart-controls.ts");
 
 // ---------------------------------------------------------------------------
 // Le forme della libreria dei grafici stanno tutte in echarts.ts, una volta sola per tutto
@@ -313,11 +314,13 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
   // dispose libera grafici, osservatori e listener prima di un eventuale nuovo montaggio.
   let C = chartColors(theme);
   const query = new URLSearchParams(window.location.search);
+  let selectedPeriod = query.get("periodo");
   let captureState = (): void => {
     /* Each page installs its own state contract before rendering. */
   };
   const writeState = (government: string, view: string | null, geos: readonly string[] = [], hidden: readonly string[] = []): void => {
     const url = new URL(window.location.href);
+    if (selectedPeriod) url.searchParams.set("periodo", selectedPeriod);
     url.searchParams.set("governo", government);
     if (view) {
       url.searchParams.set("vista", view);
@@ -347,6 +350,89 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
   const percent = (value: number): string => `${one.format(value)}%`;
   const percentDelta = (value: number): string => `${sign(value)}${one.format(Math.abs(value))}%`;
   const periodLabel = (period: Period): string => (period.quarter ? t`T${period.quarter} ${period.year}` : String(period.year));
+  // Reading a point does not change the government comparison or rebuild the chart.
+  // Annual series reuse the shared year picker; quarters use a keyboard/touch range.
+  const mountPeriodReader = (
+    chartNode: HTMLElement,
+    chart: EChartsInstance | null,
+    periods: readonly Period[],
+    valuesAt: (index: number) => readonly { readonly key: string; readonly label: string; readonly value: string }[],
+    descriptionAt: (index: number) => string = () => ""
+  ): (() => void) => {
+    const restored = periods.findIndex(period => period.key === selectedPeriod);
+    let index = restored >= 0 ? restored : periods.length - 1;
+    const readout = document.createElement("div");
+    readout.className = "come-va-period-readout";
+    readout.setAttribute("data-period-readout", "");
+    const controls = document.createElement("div");
+    controls.className = "come-va-period-controls";
+    controls.setAttribute("data-period-controls", "");
+    chartNode.before(readout);
+    chartNode.after(controls);
+    const annual = periods.every(period => period.quarter === null);
+    const range = annual ? null : document.createElement("input");
+    if (range) {
+      range.type = "range";
+      range.min = "0";
+      range.max = String(periods.length - 1);
+      range.step = "1";
+      range.setAttribute("data-period-range", "");
+      range.setAttribute("aria-label", t`Periodo del grafico`);
+      controls.append(range);
+      const endpoints = document.createElement("div");
+      endpoints.className = "come-va-period-endpoints";
+      endpoints.innerHTML = `<span>${periodLabel(must(periods[0], "primo periodo"))}</span><span>${periodLabel(must(periods.at(-1), "ultimo periodo"))}</span>`;
+      controls.append(endpoints);
+    } else controls.classList.add("timeline-controls");
+    const refresh = (): void => {
+      const period = must(periods[index], "periodo selezionato");
+      selectedPeriod = period.key;
+      const items = valuesAt(index);
+      const government = governmentFor(governments, period);
+      const description = descriptionAt(index);
+      const content = `<b>${periodLabel(period)}${government ? ` · ${escapeHtml(governmentName(government))}` : ""}</b><dl>${items.map(item => `<div data-period-geo="${escapeHtml(item.key)}"><dt>${escapeHtml(item.label)}</dt><dd>${escapeHtml(item.value)}</dd></div>`).join("")}</dl>${description ? `<small>${escapeHtml(description)}</small>` : ""}${items.length ? "" : `<p>${t`Nessuna serie visibile nel grafico.`}</p>`}`;
+      if (readout.innerHTML !== content) readout.innerHTML = content;
+      if (range) {
+        range.value = String(index);
+        range.setAttribute("aria-valuetext", `${periodLabel(period)}: ${items.map(item => `${item.label} ${item.value}`).join(", ")}`);
+      } else {
+        must(chartControlsModule, "chart-controls.ts").mountYearControls(controls, {
+          years: periods.map(item => item.year),
+          selected: period.year,
+          compare: null,
+          onCompare: null,
+          onSelect: year => {
+            selectPeriod(periods.findIndex(item => item.year === year));
+          }
+        });
+      }
+    };
+    const selectPeriod = (next: number): void => {
+      index = Math.max(0, Math.min(periods.length - 1, next));
+      refresh();
+      captureState();
+      if (chart)
+        chart.dispatchAction({
+          type: "updateAxisPointer",
+          currTrigger: "mousemove",
+          x: chart.convertToPixel({ xAxisIndex: 0 }, must(periods[index], "periodo selezionato").mid),
+          y: chart.getHeight() / 2
+        });
+    };
+    range?.addEventListener("input", () => {
+      selectPeriod(Number(range.value));
+    });
+    chart?.on("updateAxisPointer", event => {
+      const time = event.axesInfo?.[0]?.value;
+      if (time === undefined || !Number.isFinite(time)) return;
+      const next = nearest(periods, time);
+      if (next === index) return;
+      index = next;
+      refresh();
+    });
+    refresh();
+    return refresh;
+  };
   const governmentName = (government: Government): string => t`governo ${government.name}`;
   // L'articolo davanti a un numero segue la pronuncia ("dello 0,9%", "dell'8%", "del 12%"); la
   // traduzione inglese lascia cadere il segnaposto.
@@ -659,6 +745,31 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
     select.innerHTML = governmentOptions(periods);
     select.value = highlight;
     const chart = initChart(chartNode);
+    const refreshPeriod = mountPeriodReader(
+      chartNode,
+      chart,
+      periods,
+      index => {
+        const government = governmentFor(governments, must(periods[index], "trimestre selezionato"));
+        const span = government ? governmentSpan(governments, periods, government) : null;
+        return labourMeasures().map(([key, label]) => ({
+          key,
+          label,
+          value:
+            view === "levels"
+              ? people(must(L[key][index], "valore del trimestre"))
+              : span
+                ? peopleDelta(must(L[key][index], "valore del trimestre") - must(L[key][span.base], "base del governo"))
+                : t`n.d.`
+        }));
+      },
+      index => {
+        if (view !== "delta") return "";
+        const government = governmentFor(governments, must(periods[index], "trimestre selezionato"));
+        const span = government ? governmentSpan(governments, periods, government) : null;
+        return span ? t`Variazioni rispetto al ${periodLabel(must(periods[span.base], "punto zero del governo"))}, calcolate dal portale.` : "";
+      }
+    );
     const tooltip = (params: readonly AxisTooltipParam[]): string => {
       const index = nearest(periods, must(params[0], "punto del tooltip").axisValue),
         period = must(periods[index], "trimestre del tooltip"),
@@ -677,6 +788,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       return html;
     };
     const render = (): void => {
+      refreshPeriod();
       captureState();
       host.querySelectorAll("[data-view]").forEach(node => {
         const on = node.getAttribute("data-view") === view;
@@ -706,9 +818,17 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
         // perché containLabel lo adattava alla larghezza dell'etichetta ("4 mln" è più corta
         // di "25 mln") e disallineava di cinque pixel le fasce di uno stesso anno.
         const ax = (i: number): { xAxis: EChartsAxis; yAxis: EChartsAxis } => axes({ topGap: i === 0 ? bandTopGap(chart) : "10%" });
+        // Reserve the same space in all three panels, including the longer English units.
+        // Eight pixels per character bounds our 12 px monospace labels before fonts finish loading.
+        const axisMargin = Math.max(
+          48,
+          ...labourMeasures()
+            .flatMap(([key]) => [Math.min(...L[key]), Math.max(...L[key]) * 1.3])
+            .map(value => axisPeople(value).length * 8 + 12)
+        );
         chart.setOption({
           animation: false,
-          grid: labourMeasures().map((_, i): EChartsGrid => ({ left: 48, right: 8, top: `${6 + i * 32}%`, height: "19%", containLabel: false })),
+          grid: labourMeasures().map((_, i): EChartsGrid => ({ left: axisMargin, right: 8, top: `${6 + i * 32}%`, height: "19%", containLabel: false })),
           title: labourMeasures().map(([, name], i): EChartsTitle => ({
             text: i === 2 ? t`Inattivi (non destagionalizzati)` : name,
             left: 12,
@@ -984,6 +1104,12 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
     select.innerHTML = governmentOptions(periods);
     select.value = highlight;
     const chart = initChart(chartNode);
+    const refreshPeriod = mountPeriodReader(chartNode, chart, periods, index =>
+      visible().map(geo => {
+        const value = seriesOf(geo)[index];
+        return { key: geo, label: geoLabel(geo), value: value == null ? t`n.d.` : format(value) };
+      })
+    );
     const tooltip = (params: readonly AxisTooltipParam[]): string => {
       const index = nearest(periods, must(params[0], "punto del tooltip").axisValue),
         period = must(periods[index], "periodo del tooltip"),
@@ -997,6 +1123,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       return html;
     };
     const render = (): void => {
+      refreshPeriod();
       captureState();
       colors = assignCountryColors(geos, colors, theme.countryPalette, theme.countryColors);
       legend.innerHTML =
@@ -1175,7 +1302,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       annual: false,
       datasets: ["gdp"],
       number: t`Crescita · dal 2000, ogni trimestre`,
-      title: t`L’Italia cresce meno degli altri?`,
+      title: t`Cresciamo quanto gli altri?`,
       // Definizione, prezzi costanti e base dell'indice restano accanto alla serie.
       chartLabel: t`Il PIL (prodotto interno lordo: il valore di tutto ciò che un paese produce in un anno) è a prezzi costanti, cioè senza l’effetto dell’inflazione. Indice: 2015 = 100, sopra 100 l’economia è più grande che nel 2015.`,
       // Un decimale sempre: senza il minimo la stessa colonna alternava "102" e "102,2" e le
@@ -1292,7 +1419,8 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
   const foot = document.createElement("div");
   foot.className = "come-va-foot";
   for (const child of [...card.children]) {
-    if (child.matches("[data-chart], .europe-history-legend, .come-va-legend, .analysis-play-hint")) plot.append(child);
+    if (child.matches("[data-chart], [data-period-readout], [data-period-controls], .europe-history-legend, .come-va-legend, .analysis-play-hint"))
+      plot.append(child);
     else if (child.matches(".come-va-tools, .europe-country-picker")) controls.append(child);
     else if (child.matches(".europe-history-details, .analysis-boundary, .europe-method, .come-va-comparison-note, .come-va-note")) foot.append(child);
     else summary.append(child);

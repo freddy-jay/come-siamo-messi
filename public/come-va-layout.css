@@ -15,6 +15,17 @@
 .come-va-foot .analysis-boundary { margin: 0; padding: 0.75rem 0; background: transparent; }
 .come-va-comparison-note { font-size: 0.875rem; color: var(--muted); }
 .come-va-values b { white-space: nowrap; }
+.come-va-period-readout { margin-bottom: 0.5rem; font-size: 0.875rem; }
+.come-va-period-readout > b { display: block; color: var(--primary); margin-bottom: 0.5rem; }
+.come-va-period-readout dl { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; margin: 0; }
+.come-va-period-readout dl > div { display: flex; flex-wrap: wrap; gap: 0.25rem 0.5rem; }
+.come-va-period-readout dt { color: var(--muted); }
+.come-va-period-readout dd { margin: 0; font-weight: 700; white-space: nowrap; }
+.come-va-period-readout > small { display: block; margin-top: 0.5rem; color: var(--muted); }
+.come-va-period-controls { margin-top: 0.5rem; }
+.come-va-period-controls input[type="range"] { display: block; width: 100%; min-height: 44px; margin: 0; accent-color: var(--primary); cursor: pointer; }
+.come-va-period-controls input:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.come-va-period-endpoints { display: flex; justify-content: space-between; gap: 1rem; color: var(--muted); font-size: 0.875rem; }
 @media (min-width: 768px) {
   .come-va-plot .come-va-chart { height: 300px; }
 }

@@ -246,3 +246,12 @@ I governi sono leggibili anche fuori dalla tela. Tre pannelli Lavoro mantengono 
 diverse e una maggiore altezza dichiarata. I formatter numerici sono riutilizzati.
 I driver `check-come-va-state-browser.ts` e `check-execution-layout-browser.ts`
 verificano stato, target reali e controlli non coperti dal contenuto del grafico.
+
+La riga sopra il grafico mostra il periodo indicato e i valori delle serie visibili,
+con dati mancanti espliciti. Il cursore dei trimestri supporta touch e tastiera;
+la serie fiscale annuale riusa gli anni recenti e “Tutti gli anni”. `periodo` conserva
+questa lettura senza cambiare il governo del confronto. La vista Lavoro in variazioni
+riporta la propria base e la natura di calcolo. Nessuna nuova istanza ECharts per
+leggere un punto. `check-economic-period-browser.ts` verifica valori contro snapshot,
+lingua, reload, tastiera e nomi degli assi inglesi; `check-navigation-browser.ts`
+verifica pagine, ancore e la prima proposta “Continua”.

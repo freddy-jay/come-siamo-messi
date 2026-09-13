@@ -40,6 +40,14 @@ anche quando uno dei due confronti si ferma prima. La pressione fiscale resta un
 quota sul PIL, non un importo personale in euro. Nessuna rivalutazione NIC di quote,
 conteggi o indici di volume già a prezzi costanti.
 
+Lettura dei punti: periodo, governo attribuito e valori sopra la tela. Il parametro
+`periodo` conserva la lettura senza spostare la sintesi del governo. Per le serie
+trimestrali, un cursore nativo con bersaglio di 44 px permette frecce/Home/End e touch;
+per quella annuale si riusano recenti e Tutti gli anni. I valori delle linee nascoste
+non compaiono nella riga; quelli mancanti restano “n.d.”. Le variazioni Lavoro
+dichiarano la base del proprio governo. I tre assi mantengono un margine comune
+sufficiente anche alle unità inglesi, senza abbreviazioni non spiegate.
+
 Previsto e speso: risposta numerica prima della spiegazione; spiegazione espandibile,
 quattro passi contabili in colonna sotto 768 px. La colonna dei controlli desktop
 non può andare a capo dietro il palco; la correzione condivisa copre anche /analisi.

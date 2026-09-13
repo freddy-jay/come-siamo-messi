@@ -1,6 +1,9 @@
 // English translations of Italian app and catalogue strings.
 // Tabella di sola lettura testo italiano → testo inglese: le chiavi sono i testi t`…`.
 export const EN: Readonly<Record<string, string>> = {
+  "Periodo del grafico": "Chart period",
+  "Variazioni rispetto al {0}, calcolate dal portale.": "Changes since {0}, calculated by this site.",
+  "Nessuna serie visibile nel grafico.": "No series is visible in the chart.",
   "Vedi lo scontrino completo ({0} voci)": "View the full receipt ({0} items)",
   "Il dettaglio della spesa non è disponibile per il {0}. Non possiamo compilare lo scontrino.":
     "The spending breakdown is unavailable for {0}. We cannot fill in the receipt.",
@@ -1354,15 +1357,13 @@ export const EN: Readonly<Record<string, string>> = {
     "Fiscal residual region by region since 2000, from the Territorial Public Accounts of the Prime Minister’s Office.",
   // Pagine "Come va l'Italia?": lavoro, crescita, pressione fiscale (come-va.js).
   Lavoro: "Jobs",
-  "Chi ha creato più posti di lavoro?": "Who created more jobs?",
+  "Come cambia il lavoro in Italia?": "How are jobs changing in Italy?",
   "Occupati, disoccupati e inattivi trimestre per trimestre dal 2009, con i governi in carica sullo sfondo. Dati Eurostat.":
     "Employed, unemployed and inactive people quarter by quarter since 2009, with the governments in office in the background. Eurostat data.",
   Crescita: "Growth",
-  "L’Italia cresce meno degli altri?": "Does Italy grow less than the others?",
   "Il PIL italiano contro la media europea e gli altri paesi dal 2000, governo per governo. Dati Eurostat.":
     "Italian GDP against the European average and the other countries since 2000, government by government. Eurostat data.",
   "Pressione fiscale": "Tax burden",
-  "Le tasse sono salite o scese, e con chi al governo?": "Did taxes go up or down, and under which government?",
   "Tasse e contributi in rapporto al PIL dal 1995, Italia ed Europa, con i governi in carica sullo sfondo. Dati Eurostat.":
     "Taxes and social contributions as a share of GDP since 1995, Italy and Europe, with the governments in office in the background. Eurostat data.",
   "I dati su lavoro, crescita e tasse non sono disponibili in questo momento. Riprova ricaricando la pagina.":
@@ -1413,7 +1414,8 @@ export const EN: Readonly<Record<string, string>> = {
   "; la media UE-27 {0}": "; the EU-27 average {0}",
   "{0}, con il {1}, il PIL italiano {2}{3}.": "{0}, under the {1}, Italian GDP {2}{3}.",
   "Tasse · dal 1995, ogni anno": "Taxes · since 1995, every year",
-  "Quanto pesano tasse e contributi sul PIL?": "How much do taxes and contributions weigh on GDP?",
+  "Cresciamo quanto gli altri?": "Are we growing as much as other countries?",
+  "Quanto pesano tasse e contributi sul PIL?": "How much of GDP comes from taxes and contributions?",
   "Fonte: Eurostat, entrate fiscali e contributive delle amministrazioni pubbliche. La base è l’ultimo anno concluso prima dell’insediamento; il confronto termina nell’ultimo anno del governo disponibile per Italia e UE-27.":
     "Source: Eurostat, tax and social contribution receipts of general government. The baseline is the last completed year before the government took office; the comparison ends in the last year of that government available for both Italy and the EU-27.",
   "{0} punti in più": "{0} points more",

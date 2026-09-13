@@ -512,3 +512,48 @@ economiche, verifica esaustiva e report HTML/PDF/manifest. Il preview Vercel di 
 reindirizza al login: non è stato possibile misurarne le prestazioni con il browser
 disponibile. CI e deployment automatico di quel commit erano verdi; nessun merge
 effettuato. PR ancora aperta prima di questo blocco.
+
+## Navigazione e lettura del periodo nelle pagine economiche
+
+Partenza: `fae3d6c12000523baa4961b42431d44b778bccb7`, PR aperta. Allineate le domande
+di Lavoro, Crescita e Pressione fiscale fra NAV_LINKS, H1 e Home statica IT/EN.
+Il Continua di Europa conserva la destinazione Crescita con la domanda aggiornata.
+Correlate sempre ricavate dal registro, prima proposta editoriale conservata.
+Nessuna pagina, gruppo o telemetria introdotti o rimossi.
+
+`come-va.ts`: periodo, governo attribuito e valori leggibili sopra il grafico.
+Trimestri selezionabili con cursore nativo di 44 px e tastiera; anni fiscali con
+il controllo condiviso. Mouse e touch aggiornano la lettura. `periodo` conserva
+il punto nell’URL, indipendente dal governo confrontato. Nessuna nuova istanza
+ECharts quando cambia il punto. La riga esclude linee nascoste, dichiara dati assenti
+e, in Lavoro/variazioni, specifica base e natura del calcolo. Restano tutti i dati.
+
+La QA ha confermato un taglio di circa 3 px delle unità inglesi di Lavoro dopo
+il caricamento dei font. Il margine dei tre assi resta comune e ora dipende dalla
+lunghezza delle etichette: pannelli allineati, unità complete. La regressione attende
+anche `document.fonts.ready` prima di controllare i bounding box dei testi SVG.
+
+Un worker gpt-5.6-luna low ha eseguito le sostituzioni meccaniche di navigazione
+e scritto il driver. Il coordinatore ha corretto cast, attese su elementi assenti,
+conteggio della pagina legacy e gestione dello stato locale nel driver, poi lo ha
+eseguito e verificato: 27 pagine IT/EN (Analisi solo IT), 65 destinazioni con hash,
+nessun errore. I test esistenti coprono menu statici, sitemap e distribuzione.
+
+`check-economic-period-browser.ts`: 9 scenari (tre pagine × tre larghezze), ciascuno
+con passaggio IT→EN, reload, selezione da tastiera/anno, lettura al movimento del
+mouse, valori confrontati con lo snapshot, paesi nascosti, dati mancanti UE nel 2025,
+istanza del grafico conservata e assenza di overflow. Chiaro a 390/1280, scuro a 820.
+`check-come-va-state-browser.ts` passa a 390 px, inclusi governo, vista, tema e stato
+vuoto. QA intermedia `qa-period-lavoro/`, `qa-period-crescita/`,
+`qa-period-pressione-fiscale/` nel checkout principale: 36 combinazioni, 108 PNG
+fra primo schermo, pagina completa e card. Ispezionati campioni, non tutti i PNG.
+
+Cache 218. `npm run check` verde (178 test), `npm run build` verde (107 asset),
+traduzioni mancanti {}. Log locale `design-period-check.log`. I driver browser
+sono aggiuntivi al comando check. Nessun aggiornamento agli snapshot.
+
+Ancora aperti: etichette complete del Sankey approfondito, verifica del raggruppamento
+delle migliaia segnalato nell’handoff, audit finale dei requisiti e matrice esaustiva
+di pagine/stati, documento HTML/PDF/manifest con 162 coppie. Le QA intermedie non
+costituiscono il prima/dopo finale. Vercel autenticato e merge dell’utente restano
+da verificare al momento pertinente; il goal non è concluso.
