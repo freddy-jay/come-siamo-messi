@@ -9,8 +9,10 @@ nove voci in un’espansione. La risposta italiana precede una classifica leggib
 nomi completi; Francia, Germania e riferimento UE restano visibili quando disponibili.
 Lo storico segue come sezione distinta. Scelte persistenti e controlli progressivi
 servono la curiosità del lettore; i dettagli di calcolo e le tabelle restano accessibili.
-Questo blocco riguarda ordine, leggibilità e stato: inflazione e confronto storico
-esplicito di Europa rimangono nel piano di completamento.
+Il confronto storico conserva Da/A, anno scelto e stato monetario nei link. La
+rivalutazione usa ISTAT NIC come base italiana comune, distinta dall’inflazione dei
+singoli paesi e dal loro costo della vita. Valori nominali affiancati; anni senza
+indice espliciti, nessuna differenza fra basi miste. Le percentuali restano invariate.
 
 Il riordino del 13 settembre è in corso, non concluso. Il primo blocco corregge lo stato
 condivisibile delle scene di Pensioni, Debito e Ricchezza e il passaggio IT/EN, mantenendo

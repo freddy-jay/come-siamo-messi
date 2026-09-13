@@ -1,6 +1,19 @@
 // English translations of Italian app and catalogue strings.
 // Tabella di sola lettura testo italiano → testo inglese: le chiavi sono i testi t`…`.
 export const EN: Readonly<Record<string, string>> = {
+  "L’indice ISTAT NIC non è disponibile: gli importi restano nominali.": "The ISTAT NIC index is unavailable: amounts remain nominal.",
+  "Euro {0}, indice italiano ISTAT NIC: stessa base per tutti i paesi.": "{0} euros, Italian ISTAT NIC index: the same price basis for every country.",
+  "Usiamo l’indice italiano ISTAT NIC per riportare tutti gli importi alla stessa base. Non misura l’inflazione di ciascun paese né corregge le differenze nel costo della vita.":
+    "We use Italy’s ISTAT NIC index to express all amounts on the same price basis. This does not measure each country’s inflation or adjust for differences in the cost of living.",
+  "Nominale: {0}": "Nominal: {0}",
+  "Anno della serie storica": "Year in the historical series",
+  "UE-27 nel complesso: {0}. Differenza Italia-UE27: {1}. Importi rivalutati e differenza: calcoli del portale.":
+    "EU-27 as a whole: {0}. Italy minus the EU-27: {1}. Adjusted amounts and difference: calculated by this site.",
+  "Valori per abitante: calcolo del portale su dati Eurostat. La tabella conserva gli importi nominali.":
+    "Values per person: calculated by this site from Eurostat data. The table retains nominal amounts.",
+  "Moltiplichiamo ogni importo nominale per il rapporto fra l’indice dell’anno base e quello dell’anno osservato. Gli anni senza indice restano nominali; la tabella storica conserva i valori senza rivalutazione.":
+    "We multiply each nominal amount by the ratio of the base year’s index to the observed year’s index. Years without an index remain nominal; the historical table keeps the unadjusted values.",
+  "Dati Eurostat; rivalutazione del portale con ISTAT NIC.": "Eurostat data; inflation adjustment calculated by this site using ISTAT NIC.",
   "Altri {0} confronti": "{0} more comparisons",
   "Scegli il confronto": "Choose a comparison",
   "Sintesi con i paesi in cima, Italia, Francia e Germania quando disponibili. Le posizioni sono quelle della classifica completa.":

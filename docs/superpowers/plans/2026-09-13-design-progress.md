@@ -264,9 +264,32 @@ Profilo locale `performance-europe.json`: venti cambi anno, zero setOption sullo
 storico, mediana sincrona 1,4 ms e massimo 2,5 ms; venti cambi voce, venti setOption,
 mediana 5,3 ms e massimo 9,5 ms. Una sola istanza ECharts, zero a storico chiuso.
 È una singola prova locale, non INP né misura Vercel. Cache-buster 212.
-Europa resta da completare con rivalutazione degli euro e controlli espliciti dello
-storico (anno, confronto, tastiera/tocco); caricamento iniziale e Vercel sono ancora da
-verificare. Nessuna modifica agli snapshot.
+Europa, secondo blocco: rivalutazione per abitante condivisa e controlli dello
+storico completati. ISTAT NIC è dichiarato come base italiana comune per tutti i
+paesi, non inflazione nazionale né correzione delle differenze nel costo della vita.
+Nominali affiancati, percentuali invariate; segmenti senza indice tratteggiati e
+separati, nessun delta su basi miste. Il ranking ricalcola le posizioni sui valori
+arrotondati mostrati dopo la conversione (regressione sui pari merito). La tabella
+storica resta nominale. Un indice assente o una risposta 503 non bloccano i dati.
+
+Anno e valori sono sopra lo storico; chip, pannello completo e confronto Da/A con
+uscita seguono il grafico sul telefono e occupano la colonna sinistra sul desktop.
+Il riepilogo del confronto usa una colonna mobile e due desktop. Tastiera Home/End,
+frecce, tocco e trascinamento; stato nei parametri `annostorico`, `da`, `a`, `euro`,
+conservato anche al cambio lingua/tema. La classifica mantiene il proprio `anno`.
+
+Driver `check-europe-controls-browser.ts` nelle dodici combinazioni viewport/tema/lingua:
+calcolo contro snapshot, reload, basi miste, quote invariate, input invalidi, NIC
+mancante/503, focus, target, drag e vero tocco a 390 px. Catture `qa-europe-controls/`:
+48 PNG e verifica dei dati effettivi delle serie ECharts, senza curve che colleghino
+anni nominali e rivalutati. Rigenerate anche le 60 immagini dello stato iniziale e
+Sanità in `qa-europe/`. Ispezionate schede nelle tre larghezze e nei due temi, non
+ogni immagine individualmente. Report finale ancora da produrre.
+
+`performance-europe-controls.json`: venti cambi d’anno dello storico, venti setOption
+su una sola istanza, mediana sincrona 5,8 ms e massimo 9,7 ms in una prova locale.
+Non è una misura INP o del deployment. Check locale verde, 177 test. Cache-buster 213.
+Caricamento iniziale e Vercel sono ancora da verificare. Snapshot invariati.
 
 Regioni, primo blocco: risposta del territorio selezionato prima della classifica,
 storico persistente e dettaglio BDAP inizializzato solo all'apertura. Classifiche in
@@ -312,7 +335,7 @@ nei due temi, non di ogni immagine individualmente.
 7. Includere Pensioni nella verifica finale trasversale dopo gli altri riordini.
 8. Includere Debito nella verifica finale trasversale dopo gli altri riordini.
 9. Includere Ricchezza nella verifica finale trasversale dopo gli altri riordini.
-10. Includere Regioni nella verifica trasversale finale. Riordinare Europa, Lavoro,
+10. Includere Regioni ed Europa nella verifica trasversale finale. Riordinare Lavoro,
     Crescita, Pressione fiscale, Previsto e speso.
 11. Home, Le mie tasse, Redditi, Catalogo.
 12. Navigazione/anchor/fonti e verifica /analisi.

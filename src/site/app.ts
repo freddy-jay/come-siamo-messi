@@ -676,8 +676,9 @@ async function initializeEuropeComparison(): Promise<void> {
   const root = document.querySelector("[data-europe]");
   if (!root) return;
   try {
-    const [snapshot, { mountEuropeComparison }, { mountYearControls }, { createModeTabs }] = await Promise.all([
+    const [snapshot, inflation, { mountEuropeComparison }, { mountYearControls }, { createModeTabs, mountEuroSwitch }] = await Promise.all([
       fetchJson("/data/europe.json", isEuropeSnapshot),
+      fetchJson("/data/inflation.json", isInflationSnapshot).catch(() => null),
       import("./europe.ts"),
       import("./app/chart-controls.ts"),
       import("./app/charts.ts")
@@ -686,7 +687,14 @@ async function initializeEuropeComparison(): Promise<void> {
     // il codice di prima falliva qui su root.dataset, e il catch mostrava il messaggio di
     // ripiego. Con mustBe cambia il tipo dell'errore, non la strada che prende.
     const europeRoot = mustBe(root, HTMLElement, "[data-europe]");
-    const europe = mountEuropeComparison(europeRoot, snapshot, { t, locale: LOCALE_TAG, years: mountYearControls, modes: createModeTabs });
+    const europe = mountEuropeComparison(europeRoot, snapshot, {
+      t,
+      locale: LOCALE_TAG,
+      years: mountYearControls,
+      modes: createModeTabs,
+      euro: mountEuroSwitch,
+      inflation
+    });
     onThemeChange(europe.render);
   } catch (error) {
     console.error(error);

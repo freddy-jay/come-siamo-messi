@@ -14,7 +14,16 @@ e adattamento desktop 360–720 px. Anni e misura seguono la classifica nel DOM,
 su desktop. Paesi e linee spente persistono anche cambiando anno/voce/tema/lingua.
 La fonte segue la tela sul telefono e resta nella colonna sinistra sul desktop.
 Il cambio d’anno della classifica non ridisegna lo storico; i formatter sono riutilizzati.
-Inflazione e confronto Da/A nello storico sono ancora da implementare per questa pagina.
+La rivalutazione per abitante è condivisa dalle due schede: rapporto ISTAT NIC
+fra anno base e anno osservato, uguale per tutti i paesi e dichiarato come base
+italiana comune, senza promettere inflazione nazionale o correzioni del costo
+della vita. Nominali affiancati, percentuali invariate, curve separate dove manca
+l’indice. Classifica calcolata sui valori visualizzati e arrotondati. Lo storico
+ha anno/valori sopra la tela e controlli anni, confronto Da/A e uscita dopo la tela
+sul telefono, a sinistra sul desktop; riepilogo del confronto sotto le due colonne.
+Anno storico e anno della classifica sono distinti; tastiera, tocco e trascinamento
+modificano lo storico. Link e cambio lingua conservano `annostorico`, `da`, `a` e
+`euro`. La tabella storica resta nominale; i confronti su basi diverse non hanno delta.
 
 Applicazione a Regioni: la classifica usa righe HTML con nome completo, barra e
 valore; la sintesi conserva le prime e ultime quattro voci e quella selezionata,

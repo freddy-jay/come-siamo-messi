@@ -111,8 +111,11 @@ export function historyYears(snapshot: EuropeSeriesHolder, metric: EuropeMetric,
 export function availableYears(snapshot: EuropeSeriesHolder, metric: EuropeMetric, unit: EuropeDisplayUnit, geos: readonly string[]): number[] {
   return historyYears(snapshot, metric, unit, geos).filter(year => geos.every(geo => Number.isFinite(observation(snapshot, metric, unit, geo, year).value)));
 }
-export function ranking(snapshot: EuropeSeriesHolder, metric: EuropeMetric, unit: EuropeDisplayUnit, year: number): EuropeRanking {
-  const all: EuropeCountryRow[] = COUNTRIES.map(geo => ({ geo, ...observation(snapshot, metric, unit, geo, year) }));
+export function ranking(snapshot: EuropeSeriesHolder, metric: EuropeMetric, unit: EuropeDisplayUnit, year: number, euroFactor = 1): EuropeRanking {
+  const all: EuropeCountryRow[] = COUNTRIES.map(geo => {
+    const cell = observation(snapshot, metric, unit, geo, year);
+    return { geo, ...cell, value: cell.value === null ? null : cell.value * (unit === "perCapita" ? euroFactor : 1) };
+  });
   // La posizione si calcola sulla cifra mostrata: due numeri che il lettore vede uguali non
   // possono finire in due posizioni diverse per un decimale che nessuno legge.
   const scale = unit === "perCapita" ? 1 : 10;

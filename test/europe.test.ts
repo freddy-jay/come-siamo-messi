@@ -46,6 +46,31 @@ void test("pensions use average population and cannot be expressed as public spe
 
 const api = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/gov_10dd_edpt1";
 
+void test("euro revaluation ranks the displayed rounded values and preserves missing countries", () => {
+  const snapshot: EuropeSnapshot = {
+    source: { label: "test", retrievedAt: "2024-01-01T00:00:00.000Z", datasets: [] },
+    geographies: {},
+    series: {
+      debt: { MIO_EUR: { IT: { 2020: { value: 1.004, flag: "p" } }, FR: { 2020: { value: 1.001, flag: "" } } } },
+      populationJanuary: { NR: { IT: { 2021: { value: 10000, flag: "" } }, FR: { 2021: { value: 10000, flag: "" } } } }
+    }
+  };
+  assert.equal(
+    ranking(snapshot, "debt", "perCapita", 2020).rows.every(row => row.tied),
+    true
+  );
+  const result = ranking(snapshot, "debt", "perCapita", 2020, 2);
+  assert.deepEqual(
+    result.rows.map(row => [row.geo, row.rank, row.tied]),
+    [
+      ["IT", 1, false],
+      ["FR", 2, false]
+    ]
+  );
+  assert.equal(result.rows[0]?.flag, "p");
+  assert.ok(result.missing.includes("DE"));
+});
+
 // Forma minima di una risposta Eurostat SDMX-JSON, così com'è costruita da fixture() e
 // mutata dal test dei rifiuti: le sei dimensioni sono quelle del dataset del debito.
 interface EurostatFixtureDimension {
