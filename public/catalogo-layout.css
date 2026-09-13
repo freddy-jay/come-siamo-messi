@@ -1,0 +1,26 @@
+/* Catalogo page layout: keeps the answer and primary search close together. */
+.catalog-section .catalog-intro { margin-bottom: 1rem; }
+.catalog-section .catalog-intro h1 { margin: 0.2rem 0 0.75rem; }
+.catalog-section .catalog-intro .hero-proof { margin-top: 0.75rem; }
+.catalog-section .catalog-search { display: grid; grid-template-columns: 1fr; gap: 0.75rem; margin-top: 1rem; }
+.catalog-search input { min-height: 44px; }
+.catalog-filters .theme-strip { margin: 0.75rem 0; }
+.catalog-section { padding-top: 2rem; }
+.catalog-section .catalog-search .search-field { min-height: 3rem; }
+.catalog-filters { border: 1px solid var(--line); border-radius: 0.5rem; padding: 0.25rem 0.75rem 0.75rem; }
+.catalog-filters summary, .atlas-summary { cursor: pointer; min-height: 2.75rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-weight: 700; }
+.catalog-filters > summary::after, .atlas-summary::after { content: ""; width: 0.5rem; height: 0.5rem; flex: 0 0 0.5rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); }
+.catalog-filters[open] > summary::after, .atlas-section[open] > .atlas-summary::after { transform: rotate(225deg); }
+.catalog-filter-grid select:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.catalog-filter-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; padding-top: 0.5rem; }
+.catalog-filter-grid select { width: 100%; min-height: 2.75rem; }
+.atlas-section { padding-top: 1rem; }
+.atlas-summary { padding: 0.75rem 0; }
+.atlas-summary .eyebrow { margin: 0; }
+.atlas-section[open] .atlas-summary { margin-bottom: 1rem; }
+@media (max-width: 600px) {
+  .catalog-filter-grid { grid-template-columns: 1fr; }
+  .catalog-section .section-heading { display: block; }
+  .catalog-section .catalog-intro > p { margin-top: 0.75rem; }
+  .atlas-summary { align-items: flex-start; flex-direction: column; }
+}

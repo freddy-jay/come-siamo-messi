@@ -158,6 +158,11 @@ La pagina `/europa` confronta debito e spesa per funzione COFOG in tutti i 27 St
 
 # Redditi dichiarati per età
 
+Riordino del 13 settembre 2026: risposta numerica prima, distribuzione nazionale iniziale
+e una fascia d’età per volta sotto 768 px. Il selettore della distribuzione è separato
+dal confronto personale; le classi MEF e i dettagli rimangono disponibili. Catalogo:
+ricerca primaria, temi e filtri espandibili, atlante successivo apribile anche da anchor.
+
 La pagina `/redditi` mostra la distribuzione dei redditi complessivi dichiarati (34 classi MEF per 5 fasce d’età, anno d’imposta 2024) e colloca un reddito inserito dal lettore come intervallo, senza interpolare dentro la classe. Fonte: MEF, Dipartimento delle Finanze, distinta da BDAP; celle non pubblicate conservate come `null`. Metodo e limiti nel README.
 
 ## Pagina dedicata: regioni e residuo fiscale

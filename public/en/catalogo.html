@@ -27,9 +27,10 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=213">
-    <link rel="stylesheet" href="/styles.css?v=213">
-    <script type="module" src="/app.js?v=213"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=214">
+    <link rel="stylesheet" href="/styles.css?v=214">
+    <link rel="stylesheet" href="/catalogo-layout.css?v=214">
+    <script type="module" src="/app.js?v=214"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -55,47 +56,53 @@
 
     <main id="contenuto">
       <section class="catalog-section" id="catalogo">
-        <div class="section-heading">
+        <div class="section-heading catalog-intro">
           <div>
             <p class="eyebrow"><span></span> Curated catalogue</p>
-            <h2>What’s inside?</h2>
+            <h1>What data does MEF publish?</h1>
             <div class="hero-proof" aria-label="Coverage of the indexed data">
               <span><b id="dataset-count">…</b> publications by the Ministry of Economy and Finance (MEF)</span>
               <span><b id="family-count">…</b> data families</span>
               <span><b id="theme-count">…</b> themes</span>
             </div>
           </div>
-          <p>Every card carries a theme, description, period and format; the link to the official MEF source opens together with the card. The content and coverage labels are added by the portal, and we say so clearly.</p>
+          <p>The catalogue brings together MEF publications and data families. Content and coverage labels are portal inferences.</p>
         </div>
 
-        <div class="theme-strip" id="theme-strip" aria-label="Main themes in the catalogue"></div>
 
-        <form class="catalog-tools" id="catalog-form" role="search">
+
+        <form class="catalog-tools catalog-search" id="catalog-form" role="search">
           <label class="search-field">
             <span class="visually-hidden">Search the catalogue</span>
             <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
             <input id="search" type="search" placeholder="Search: final accounts, salaries, health…" autocomplete="off">
             <kbd>⌘ K</kbd>
           </label>
-          <label>
-            <span>Content</span>
-            <select id="content-filter"><option value="">All</option></select>
-          </label>
-          <label>
-            <span>MEF theme</span>
-            <select id="theme-filter"><option value="">All</option></select>
-          </label>
-          <label>
-            <span>Coverage</span>
-            <select id="cadence-filter">
+          <details class="catalog-filters">
+            <summary>Filters</summary>
+        <div class="theme-strip" id="theme-strip" aria-label="Main themes in the catalogue"></div>
+            <div class="catalog-filter-grid">
+              <label>
+                <span>Content</span>
+                <select id="content-filter"><option value="">All</option></select>
+              </label>
+              <label>
+                <span>MEF theme</span>
+                <select id="theme-filter"><option value="">All</option></select>
+              </label>
+              <label>
+                <span>Coverage</span>
+                <select id="cadence-filter">
               <option value="">All</option>
               <option>Historical series</option>
               <option>Monthly</option>
               <option>Annual</option>
               <option>Snapshot</option>
               <option>Not declared</option>
-            </select>
-          </label>
+                </select>
+              </label>
+            </div>
+          </details>
         </form>
 
         <div class="results-line" aria-live="polite">
@@ -124,7 +131,8 @@
         <button class="button load-more" id="load-more" type="button" hidden>Show more publications</button>
       </section>
 
-      <section class="atlas-section" id="atlante">
+      <details class="atlas-section" id="atlante">
+        <summary class="atlas-summary"><span class="eyebrow"><span></span> Inside the files</span><strong>Open the data systems atlas</strong></summary>
         <div class="section-heading">
           <div>
             <p class="eyebrow"><span></span> Inside the files</p>
@@ -133,7 +141,7 @@
           <p id="atlas-method">For the ten main data systems, we explain what’s really in the files: which columns they contain, what they measure, and what their limits are.</p>
         </div>
         <div class="atlas-grid" id="atlas-grid"></div>
-      </section>
+      </details>
 
       <section class="connections-section" id="collegamenti">
         <div class="section-heading light">

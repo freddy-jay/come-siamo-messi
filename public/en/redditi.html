@@ -24,9 +24,10 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=213">
-    <link rel="stylesheet" href="/styles.css?v=213">
-    <script type="module" src="/app.js?v=213"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=214">
+    <link rel="stylesheet" href="/styles.css?v=214">
+    <link rel="stylesheet" href="/redditi-layout.css?v=214">
+    <script type="module" src="/app.js?v=214"></script>
     <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
     <script defer src="/_vercel/insights/script.js"></script>
   </head>
@@ -40,9 +41,9 @@
     </header>
     <main id="contenuto" class="income-page">
       <section class="income-intro" aria-labelledby="income-title">
-        <div><p class="eyebrow">Ministry of Economy and Finance (MEF) · 2024 incomes</p><h1 id="income-title">Income,<br> <em>age by age.</em></h1>
+        <div><p class="eyebrow">Ministry of Economy and Finance (MEF) · 2024 incomes</p><h1 id="income-title">How much income do Italians declare?</h1>
         <!-- Fallback text: as soon as the data arrives, redditi.js replaces it with the snapshot figures. -->
-        <p class="income-lead" data-income-lead>In 2024, 42.8 million people declared an income. Below 20,000 euros a year: 47% of them. Above 50,000: under 8%. Here you can see how incomes are distributed, age group by age group, and where you stand.</p></div>
+        <p class="income-lead" data-income-lead>In 2024, 42.8 million people declared an income. Below 20,000 euros a year: 47% of them. Above 50,000: under 8%.</p></div>
         <div class="income-intro-links"><a href="#fonti-redditi">Source and method ↓</a><a class="income-personal-link" href="#personal-title">Where do you stand? ↓</a></div>
       </section>
 
@@ -54,6 +55,7 @@
         <div class="income-axes">
           <p class="income-axis-x" aria-hidden="true">Age</p>
           <p class="income-axis-y" aria-hidden="true">Income<small>thousand €</small></p>
+          <label class="income-mobile-distribution-select" for="income-distribution-age">Distribution by age<select id="income-distribution-age"><option value="all">All ages</option><option value="0 - 14">Ages 0-14</option><option value="15 - 24">Ages 15-24</option><option value="25 - 44">Ages 25-44</option><option value="45 - 64">Ages 45-64</option><option value="oltre 64">Ages 65+</option></select></label>
           <div id="income-distribution" class="income-table-scroll" role="region" aria-label="Income distribution by age" aria-busy="true"><p>Loading MEF data…</p></div>
         </div>
         <p class="income-source-note"><span class="income-mobile-only">Rounded % · * range · </span>Source: MEF, Department of Finance, 2024 tax year (2025 returns). The source publishes 34 income bands: the percentages and the grouping into 9 bands are portal calculations.</p>

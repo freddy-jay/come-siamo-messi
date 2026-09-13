@@ -1,0 +1,62 @@
+.income-mobile-distribution-select {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .income-intro-links { display: flex; flex-wrap: wrap; gap: 1rem; }
+  .income-intro-links a { min-height: 44px; display: inline-flex; align-items: center; }
+  .income-intro .income-lead { font-size: 1rem; line-height: 1.5; }
+  .income-axis-x { display: none; }
+  .income-axes {
+    grid-template-areas: ". selector" "y table";
+  }
+
+  .income-mobile-distribution-select {
+    grid-area: selector;
+    display: grid;
+    gap: 0.35rem;
+    margin: 0 0 0.75rem;
+    font-weight: 700;
+  }
+
+  .income-mobile-distribution-select select {
+    min-height: 44px;
+    width: 100%;
+    padding: 0.5rem 0.65rem;
+    font: inherit;
+  }
+
+  #income-distribution .income-table {
+    min-width: 0;
+    width: 100%;
+  }
+
+  #income-distribution .income-table th[data-income-cohort],
+  #income-distribution .income-table td[data-income-cohort] {
+    width: auto;
+  }
+
+  #income-distribution .income-detail-row > td {
+    max-width: 0;
+  }
+
+  #income-distribution[data-income-mobile-cohort] th[data-income-cohort],
+  #income-distribution[data-income-mobile-cohort] td[data-income-cohort] {
+    display: none;
+  }
+
+  #income-distribution[data-income-mobile-cohort="all"] th[data-income-cohort="all"],
+  #income-distribution[data-income-mobile-cohort="all"] td[data-income-cohort="all"],
+  #income-distribution[data-income-mobile-cohort="0 - 14"] th[data-income-cohort="0 - 14"],
+  #income-distribution[data-income-mobile-cohort="0 - 14"] td[data-income-cohort="0 - 14"],
+  #income-distribution[data-income-mobile-cohort="15 - 24"] th[data-income-cohort="15 - 24"],
+  #income-distribution[data-income-mobile-cohort="15 - 24"] td[data-income-cohort="15 - 24"],
+  #income-distribution[data-income-mobile-cohort="25 - 44"] th[data-income-cohort="25 - 44"],
+  #income-distribution[data-income-mobile-cohort="25 - 44"] td[data-income-cohort="25 - 44"],
+  #income-distribution[data-income-mobile-cohort="45 - 64"] th[data-income-cohort="45 - 64"],
+  #income-distribution[data-income-mobile-cohort="45 - 64"] td[data-income-cohort="45 - 64"],
+  #income-distribution[data-income-mobile-cohort="oltre 64"] th[data-income-cohort="oltre 64"],
+  #income-distribution[data-income-mobile-cohort="oltre 64"] td[data-income-cohort="oltre 64"] {
+    display: table-cell;
+  }
+}

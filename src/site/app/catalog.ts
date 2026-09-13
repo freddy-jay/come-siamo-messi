@@ -272,6 +272,13 @@ export function openFamily(ctx: AppContext, id: string | undefined): void {
 export function renderAtlas(ctx: AppContext): void {
   const { elements } = ctx;
   const atlas = must(ctx.state.atlas, "atlas.json");
+  const atlasSection = document.getElementById("atlante");
+  if (atlasSection instanceof HTMLDetailsElement && window.location.hash === "#atlante") atlasSection.open = true;
+  // initializeCatalog monta questa pagina una sola volta: un listener persistente segue
+  // tutti i successivi link interni all'atlante senza registrarsi a ogni render.
+  window.addEventListener("hashchange", () => {
+    if (window.location.hash === "#atlante" && atlasSection instanceof HTMLDetailsElement) atlasSection.open = true;
+  });
   must(elements.atlasMethod, "#atlas-method").textContent = atlas.method;
   must(elements.atlasGrid, "#atlas-grid").innerHTML = atlas.profiles
     .map(

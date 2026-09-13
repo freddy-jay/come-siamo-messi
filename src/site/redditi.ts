@@ -113,6 +113,7 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
             : t`da ${money(band.lower)} a ${money(band.upper)}`;
 
   const tableRoot = pageNode("income-distribution");
+  const distributionAge = valueNode("income-distribution-age");
   const detail: ControlNode = pageNode("income-detail");
   const form: FormNode = pageNode("income-form");
   const amount = amountNode("income-amount");
@@ -151,6 +152,7 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
   }
   let detailed = false;
   let submitted = false;
+  let distributionCohort = "all";
   const broadRanges = [
     [0, 10000],
     [10000, 20000],
@@ -198,7 +200,7 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
       )
     );
     const millions = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(data.total / 1_000_000);
-    lead.textContent = `${t`Nel ${data.taxYear} hanno dichiarato un reddito ${millions} milioni di persone. Sotto i 20.000 euro l’anno: ${under} di loro. Sopra i 50.000: ${over}.`} ${t`Qui vedi come si distribuiscono i redditi, fascia d’età per fascia d’età, e dove ti collochi tu.`}`;
+    lead.textContent = t`Nel ${data.taxYear} hanno dichiarato un reddito ${millions} milioni di persone. Sotto i 20.000 euro l’anno: ${under} di loro. Sopra i 50.000: ${over}.`;
   }
 
   let openRow: number | null = null;
@@ -245,7 +247,9 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
       const label = cohortName(group);
       const accessible = label + ": " + percentRange(bounds, group.total) + " · " + row.label + ". " + t`Apri i dettagli`;
       return (
-        '<td data-label="' +
+        '<td data-income-cohort="' +
+        escapeHtml(group.key) +
+        '" data-label="' +
         escapeHtml(label) +
         '" class="' +
         (group.key === "all" ? " income-total-col" : "") +
@@ -263,7 +267,9 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
     const header = (group: Cohort): string => {
       const short = group.key === "all" ? t`Tutti` : group.key === "oltre 64" ? "65+" : group.key.replace(" - ", "–<wbr>");
       return (
-        '<th scope="col"' +
+        '<th scope="col" data-income-cohort="' +
+        escapeHtml(group.key) +
+        '"' +
         (group.key === "all" ? ' class="income-national-head"' : "") +
         '><span class="income-wide-value">' +
         cohortName(group) +
@@ -336,11 +342,17 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
       '</tbody><tfoot><tr><th scope="row">' +
       t`Totale` +
       "</th>" +
-      cohorts.map(() => '<td><span class="income-wide-value">100%</span><span class="income-compact-value">100%</span></td>').join("") +
+      cohorts
+        .map(
+          group =>
+            `<td data-income-cohort="${escapeHtml(group.key)}"><span class="income-wide-value">100%</span><span class="income-compact-value">100%</span></td>`
+        )
+        .join("") +
       "</tr></tfoot></table>";
     // La legenda dichiara i due estremi della scala di colore: senza, il lettore non può
     // sapere che cosa significa il verde più scuro, e il massimo cambia fra 9 fasce e 34 classi.
     tableRoot.setAttribute("aria-busy", "false");
+    tableRoot.setAttribute("data-income-mobile-cohort", distributionCohort);
     detail.setAttribute("aria-pressed", String(detailed));
     // Il nome dell'asse verticale sale in alto solo nella vista lunga a 34 classi.
     // Il contenitore .income-axes è il genitore diretto; il guard serve al finto DOM dei test.
@@ -371,6 +383,11 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
     openRow = opening ? index : null;
     if (!opening && node.classList.contains("income-row-close"))
       mustBe(tableRoot.querySelector(`.income-band-button[data-income-row="${index}"]`), HTMLElement, ".income-band-button").focus();
+  });
+
+  distributionAge.addEventListener("change", () => {
+    distributionCohort = distributionAge.value;
+    renderTable();
   });
 
   function renderComparison(): void {

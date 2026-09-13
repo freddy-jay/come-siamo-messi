@@ -1240,8 +1240,6 @@ export const EN: Readonly<Record<string, string>> = {
   "tra {0}% e {1}%": "between {0}% and {1}%",
   "Nel {0} hanno dichiarato un reddito {1} milioni di persone. Sotto i 20.000 euro l’anno: {2} di loro. Sopra i 50.000: {3}.":
     "In {0}, {1} million people declared an income. Below 20,000 euros a year: {2} of them. Above 50,000: {3}.",
-  "Qui vedi come si distribuiscono i redditi, fascia d’età per fascia d’età, e dove ti collochi tu.":
-    "Here you can see how incomes are distributed, age group by age group, and where you stand.",
   "Tutte le età": "All ages",
   "Apri i dettagli": "Open details",
   Tutti: "All",

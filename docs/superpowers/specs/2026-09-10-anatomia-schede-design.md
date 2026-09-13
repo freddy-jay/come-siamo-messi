@@ -5,6 +5,14 @@ con `5f38135` portato dentro l'11 settembre.
 
 ## Estensione autorizzata il 13 settembre 2026
 
+Redditi: domanda e quote dello snapshot prima dei controlli; sotto 768 px una sola
+distribuzione, nazionale inizialmente, selezionabile per età senza alterare il confronto
+personale. Tutte le colonne sul desktop, selezione conservata al resize, classi MEF e
+dettagli sempre raggiungibili. Catalogo: conteggi e ricerca a tutta larghezza, temi e
+filtri dentro una sezione espandibile. Paginazione e conteggi esistenti preservati;
+atlante chiuso dopo i risultati, apribile anche dai successivi accessi a `#atlante`.
+
+
 Applicazione a Europa: domanda dell’handoff nell’h1; quattro confronti rapidi e altre
 nove voci espandibili. Si mantiene «Istruzione», coerente col perimetro COFOG, invece
 del più ristretto «Scuola» del mockup. Risposta e posizione sono compatte; la classifica

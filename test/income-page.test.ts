@@ -178,6 +178,13 @@ void test("the first view shows every age and all incomes without personal input
   await pageHarness("it", (get, snapshot) => {
     const table = get("income-distribution");
     assert.equal(table.attrs["aria-busy"], "false");
+    assert.equal(table.attrs["data-income-mobile-cohort"], "all");
+    const distributionAge = get("income-distribution-age");
+    distributionAge.value = "25 - 44";
+    const personalAge = get("income-age").value;
+    fire(distributionAge, "change");
+    assert.equal(table.attrs["data-income-mobile-cohort"], "25 - 44");
+    assert.equal(get("income-age").value, personalAge, "The distribution selection does not change the personal comparison");
     assert.equal((table.innerHTML.match(/scope="row"/g) ?? []).length, 10); // 9 fasce più il totale
     assert.equal((table.innerHTML.match(/scope="col"/g) ?? []).length, 7); // etichette, Italia e 5 età
     // Nella tabella compatta del telefono ogni cella si porta dietro la propria età.

@@ -20,6 +20,18 @@ e accesso allo storico. La correttezza dei dati resta un requisito.
 
 ## Stato e ripresa
 
+Delega autorizzata esplicitamente dall’utente durante questo goal: usare, se utili,
+subagenti per pagina con il modello più leggero e istruzioni meccaniche precise.
+Per Redditi e Catalogo sono stati usati due worker gpt-5.6-luna, ragionamento low,
+contesto isolato e file assegnati. Scelte di prodotto, integrazione, revisione e
+verifiche restano al coordinatore; nessun commit/push delegato.
+
+Misura iniziale del grafo JS compilato a 8cad3a7, browser locale senza cache né
+throttling: Europa 31 richieste/1.768.655 byte decodificati, Redditi 30/605.001,
+Catalogo 28/578.650. Evidenza `performance-startup-8cad3a7.json` nel checkout
+principale. Sono inclusi moduli di pagine non visitate: ottimizzazione ancora aperta.
+Queste misure non sono Core Web Vitals né una verifica del deployment Vercel.
+
 - Branch unico: `claude/anatomia-condivisa-redesign-03a922`; PR #24 ancora aperta.
 - Worktree esistente: `.claude/worktrees/grafici-base-100-governo-85f4e4`.
 - Prima congelato a `5341dd758a156c870005c0d1366e86b3c03fcf5c`, Chromium 153.0.8010.12.
@@ -337,10 +349,28 @@ nei due temi, non di ogni immagine individualmente.
 9. Includere Ricchezza nella verifica finale trasversale dopo gli altri riordini.
 10. Includere Regioni ed Europa nella verifica trasversale finale. Riordinare Lavoro,
     Crescita, Pressione fiscale, Previsto e speso.
-11. Home, Le mie tasse, Redditi, Catalogo.
+11. Home e Le mie tasse; includere Redditi e Catalogo nella verifica trasversale finale.
 12. Navigazione/anchor/fonti e verifica /analisi.
 13. QA completo IT/EN, temi, tre viewport, aggiornamento documenti e cache-buster.
 14. Produzione e verifica finale di report.html, report.pdf, manifest.json, immagini after.
 
 Commit/push autorizzati per blocchi verificati; merge riservato all'utente. Continuare sullo
 stesso branch anche dopo il merge, incorporando main aggiornato senza perdere lavoro.
+
+## Blocco Redditi e Catalogo
+
+Redditi: domanda e risposta dello snapshot, fascia singola sotto 768 px, tutte le
+colonne sopra; scelta separata dal confronto personale e conservata al resize.
+Intervalli, 34 classi MEF e dettagli conservati. Catalogo: ricerca larga nel primo
+schermo, temi e filtri espandibili, atlante dopo i risultati con anchor persistente.
+Il coordinatore ha corretto target della ricerca, griglia tablet, disposizione
+mobile, token inesistente, gestione ripetuta degli anchor e difetti dei driver.
+
+Verifiche: npm run check verde, 177 test; npm run build pubblica 102 asset;
+traduzioni mancanti {}. Driver Redditi IT/EN, due temi e resize alle tre larghezze;
+driver Catalogo alle tre larghezze per ricerca, filtri, modi, paginazione,
+assenza risultati e anchor ripetuti. QA intermedia in qa-redditi/ e qa-catalogo/:
+24 combinazioni con primo schermo, pagina completa e dettagli (72 PNG), più
+3 pannelli Redditi; nessun overflow o errore JS. Ispezionati primi schermi e
+pannelli rappresentativi delle tre larghezze, nei due temi; non ogni immagine.
+Cache-buster 214, snapshot invariati. Il report finale e le misure Vercel restano aperti.

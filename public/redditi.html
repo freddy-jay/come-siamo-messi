@@ -24,9 +24,10 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=213">
-    <link rel="stylesheet" href="/styles.css?v=213">
-    <script type="module" src="/app.js?v=213"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=214">
+    <link rel="stylesheet" href="/styles.css?v=214">
+    <link rel="stylesheet" href="/redditi-layout.css?v=214">
+    <script type="module" src="/app.js?v=214"></script>
     <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
     <script defer src="/_vercel/insights/script.js"></script>
   </head>
@@ -40,9 +41,9 @@
     </header>
     <main id="contenuto" class="income-page">
       <section class="income-intro" aria-labelledby="income-title">
-        <div><p class="eyebrow">Ministero dell’Economia e delle Finanze (MEF) · Redditi 2024</p><h1 id="income-title">Redditi,<br> <em>età per età.</em></h1>
+        <div><p class="eyebrow">Ministero dell’Economia e delle Finanze (MEF) · Redditi 2024</p><h1 id="income-title">Quanto dichiarano gli italiani?</h1>
         <!-- Testo di riserva: appena i dati arrivano, redditi.js lo sostituisce con le cifre dello snapshot. -->
-        <p class="income-lead" data-income-lead>Nel 2024 hanno dichiarato un reddito 42,8 milioni di persone. Sotto i 20.000 euro l’anno: il 47% di loro. Sopra i 50.000: meno dell’8%. Qui vedi come si distribuiscono i redditi, fascia d’età per fascia d’età, e dove ti collochi tu.</p></div>
+        <p class="income-lead" data-income-lead>Nel 2024 hanno dichiarato un reddito 42,8 milioni di persone. Sotto i 20.000 euro l’anno: il 47% di loro. Sopra i 50.000: meno dell’8%.</p></div>
         <div class="income-intro-links"><a href="#fonti-redditi">Fonte e metodo ↓</a><a class="income-personal-link" href="#personal-title">Dove ti collochi? ↓</a></div>
       </section>
 
@@ -54,6 +55,7 @@
         <div class="income-axes">
           <p class="income-axis-x" aria-hidden="true">Età</p>
           <p class="income-axis-y" aria-hidden="true">Reddito<small>mila €</small></p>
+          <label class="income-mobile-distribution-select" for="income-distribution-age">Distribuzione per età<select id="income-distribution-age"><option value="all">Tutte le età</option><option value="0 - 14">0–14 anni</option><option value="15 - 24">15–24 anni</option><option value="25 - 44">25–44 anni</option><option value="45 - 64">45–64 anni</option><option value="oltre 64">65 anni e oltre</option></select></label>
           <div id="income-distribution" class="income-table-scroll" role="region" aria-label="Distribuzione dei redditi per età" aria-busy="true"><p>Caricamento dei dati MEF…</p></div>
         </div>
         <p class="income-source-note"><span class="income-mobile-only">% arrotondate · * intervallo · </span>Fonte: MEF, Dipartimento delle Finanze, anno d’imposta 2024 (dichiarazioni 2025). La fonte pubblica 34 classi di reddito: le percentuali e il raggruppamento in 9 fasce sono calcoli del portale.</p>
