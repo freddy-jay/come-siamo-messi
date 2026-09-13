@@ -5,6 +5,15 @@ con `5f38135` portato dentro l'11 settembre.
 
 ## Estensione autorizzata il 13 settembre 2026
 
+Applicazione a Regioni: la classifica usa righe HTML con nome completo, barra e
+valore; la sintesi conserva le prime e ultime quattro voci e quella selezionata,
+raccogliendo separatamente le restanti positive e negative in somme dichiarate.
+L'espansione mostra tutti i territori. Lo storico segue la classifica e condivide
+anno e territorio; BDAP resta un approfondimento separato con le tre misure originali.
+Su desktop la timeline si adatta fra 360 e 720 px alla card, dopo aver compattato
+testi e riferimenti; telefono e tablet usano le basi 240 e 300 px. I controlli di
+inflazione e confronto su questa pagina sono ancora lavoro residuo.
+
 Il goal successivo include il riordino completo delle 13 pagine IT/EN e la verifica
 di /analisi solo italiana. Le esclusioni storiche più sotto descrivono la prima PR,
 non limitano il nuovo incarico. Piano: ../plans/2026-09-13-riordino-design-pr24.md.

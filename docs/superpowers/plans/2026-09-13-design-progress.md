@@ -237,6 +237,26 @@ Cache-buster 209. Check locale: 176 test verdi; build 100 asset; traduzioni manc
 
 ### Residuo aggiornato
 
+Regioni, primo blocco: risposta del territorio selezionato prima della classifica,
+storico persistente e dettaglio BDAP inizializzato solo all'apertura. Classifiche in
+HTML, nomi completi, sintesi con somme esplicite e tutte le 21 voci raggiungibili.
+Regione e anno seguono la stessa selezione nelle due schede CPT; link e anchor
+individuano la vista attiva, anche partendo da un anchor senza parametri. Corretta
+un'etichetta tagliata sul tablet; timeline desktop adattiva e riferimenti estesi nelle
+note. Cambio tema dispone il controller precedente e i relativi observer.
+
+Driver aggiunto: `scripts/check-regions-order-browser.ts`, regressione inizialmente
+rossa sulla regione dello storico, poi verde alle tre larghezze nei due temi.
+Le catture intermedie `qa-regions/` coprono IT/EN, temi e viewport, con primo schermo,
+pagina completa, due card e BDAP aperto. Non costituiscono il report finale.
+Cache-buster 210. Restano da completare su Regioni: rivalutazione condivisa, confronto
+tra anni, tastiera direttamente sul grafico e conservazione delle selezioni delle
+card non attive durante il cambio tema. Nessun aggiornamento dei dati effettuato.
+Verifiche del blocco: `npm run check` verde, 176 test; build di 100 asset; traduzioni
+mancanti {}. Driver browser verde in sei combinazioni; catture in dodici combinazioni
+senza overflow né errori JS. Ispezione visiva di primi schermi e card alle tre larghezze
+nei due temi, non di ogni immagine individualmente.
+
 1. Completare gli stati iniziali aggiuntivi quando si affrontano i relativi controlli.
 2. Applicare l'estensione della spec del 13 settembre (già documentata).
 3. Preservare confronto e destinazioni delle sezioni dopo i riordini successivi;

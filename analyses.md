@@ -158,6 +158,13 @@ La pagina `/redditi` mostra la distribuzione dei redditi complessivi dichiarati 
 
 Il residuo (entrate meno spese) lo calcola il portale ed è etichettato così in ogni scheda; non compare mai come percentuale perché cambia segno da regione a regione. La pagina non spiega perché una regione risulta in negativo: rimanda alla guida metodologica del Sistema CPT per le regole con cui la spesa delle amministrazioni centrali viene attribuita ai territori. Tre domande: la classifica del residuo in un anno (barre a destra e a sinistra dello zero, tocco su una regione per aprirne la storia), la serie storica di una regione dal 2000 (linea del residuo, oppure entrate e spese), e la spesa dello Stato per regione da BDAP (per abitante, totale, quota sul PIL regionale), dichiarata come perimetro diverso e non confrontabile con i CPT. Ogni grafico ha la tabella dei valori; la pagina è disegnata a 390px prima che a 1280px.
 
+Riordino Regioni del 13 settembre: risposta e classifica prima, storico persistente
+subito dopo; spesa del solo Stato raccolta in un dettaglio espandibile. Selezionare
+una regione aggiorna entrambe le schede CPT; toccare la sua riga porta allo storico
+anche con la tastiera. Le somme dei territori nascosti sono dichiarate come somme,
+non presentate come una regione. Tutte le 21 voci e le tabelle restano accessibili.
+L'adozione dell'inflazione e del confronto fra anni non è ancora conclusa su Regioni.
+
 # Come va l’Italia? Lavoro, crescita e pressione fiscale, governo per governo
 
 Tre pagine: `/lavoro` (occupati, disoccupati e inattivi trimestrali dal 2009), nel gruppo di menu «Lo Stato»; `/crescita` (PIL a prezzi costanti, indice 2015 = 100, dal 2000, Italia contro UE-27, area euro e i 27 Stati UE) e `/pressione-fiscale` (imposte e contributi in % del PIL dal 1995, stessi confronti), nel gruppo «E rispetto agli altri?». Ogni grafico ha i governi in carica come fasce sullo sfondo: la cronologia è quella di `analyses.json` (esportata da `scripts/sync-analyses.ts`), ogni periodo è attribuito al governo in carica per più giorni e il punto zero di un governo è l’ultimo periodo concluso prima dell’insediamento. Le variazioni «durante il governo» e la frase d’apertura sono calcoli dichiarati del portale. Fonte esclusivamente Eurostat (`lfsi_emp_q`, `une_rt_q`, `lfsq_igan`, `namq_10_gdp`, `gov_10a_taxag`), snapshot `public/data/come-va.json` scritto da `scripts/sync-come-va.ts`, modulo `src/site/come-va.ts` (emesso in `public/come-va.js`, che è output di build e non si modifica a mano).

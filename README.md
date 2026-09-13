@@ -173,6 +173,16 @@ La pagina "Ricchezza delle famiglie" usa una quinta fonte esterna dichiarata: i 
 
 La pagina "Regioni" usa una sesta fonte esterna dichiarata: i Conti Pubblici Territoriali (CPT) della Presidenza del Consiglio dei Ministri, Dipartimento per le politiche di coesione, sincronizzati in `scripts/sync-territorial-accounts.ts` dal catalogo open nazionale su `politichecoesione.governo.it` (licenza CC BY 3.0 IT, tavole `EN_PA_TS_CETOT` e `SP_PA_TS_CETOT`, settore PA consolidato, milioni di euro correnti, 2000–2023). Entrate e spese di ogni regione sono della fonte; il **residuo fiscale** (entrate meno spese) non è pubblicato dai CPT: lo calcola il portale, lo etichetta come calcolo e non ne mostra mai una percentuale, perché cambia segno da regione a regione. La stessa pagina affianca la Spesa Statale Regionalizzata di BDAP (`scripts/sync-state-spending-regions.ts`, snapshot separato `state-spending-regions.json`): è spesa del solo bilancio dello Stato, al netto degli interessi, e la pagina dice che i due perimetri non si sommano né si confrontano. Nessuno dei due script è collegato a uno script npm: `npm run sync` non li esegue, vanno lanciati a mano con `node`.
 
+Regioni apre con il residuo del territorio selezionato, seguito dalla classifica e
+dallo storico. Le due schede CPT condividono territorio e anno; la classifica sintetica
+somma esplicitamente le voci nascoste, mentre “Tutti i 21 territori” le rende singole.
+Le barre sono HTML; solo lo storico inizializza ECharts. Il dettaglio BDAP viene montato
+quando aperto, conservando tutte le misure e la tabella ufficiale. Anno, territorio,
+vista e anchor sopravvivono nei link. La rivalutazione e il confronto tra anni di questa
+pagina restano da completare nel goal di riordino; i valori attuali sono nominali.
+Driver delle interazioni: `node scripts/check-regions-order-browser.ts` con server attivo,
+variabili opzionali `DESIGN_ORIGIN`, `DESIGN_WIDTH`, `DESIGN_THEME`.
+
 ## Verifica
 
 ```sh

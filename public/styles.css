@@ -2216,7 +2216,7 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
 .regions-stage-inner { width: min(100%, 1020px); }
 .regions-hint { margin: 0 0 8px; color: var(--muted); font-size: 14px; }
 .regions-hint b { color: var(--primary); }
-.regions-chart { width: 100%; height: 300px; }
+.regions-chart { width: 100%; height: var(--chart-height); }
 .regions-chart.tall { height: 600px; }
 .regions-back { min-height: 44px; padding: 8px 16px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--card); color: var(--primary); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 .regions-back:hover { background: var(--paper); }
@@ -2228,6 +2228,34 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
 .regions-method { margin-top: 24px; padding: 16px 0 0; }
 .regions-method p { margin: 0 0 12px; }
 .regions-method a, .regions-playground .playground-foot a { color: var(--primary); font-weight: 700; }
+#regioni .page-question h1 { font-size: clamp(30px, 3vw, 42px); line-height: 1.12; }
+[data-region-card] + [data-region-card] { margin-top: 24px; }
+.regions-playground .analysis-number { display: none; }
+.regions-playground .playground-head .card-question { font-size: clamp(24px, 2.4vw, 30px); line-height: 1.15; }
+.regions-playground > .regions-table-details { grid-column: 1 / -1; }
+.regions-playground .playground-foot { gap: 8px; }
+.regions-playground .card-method { margin: 0; }
+.regions-ranking { width: 100%; display: grid; gap: 8px; }
+.territory-row { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(64px, 1fr) auto; align-items: center; gap: 8px; min-height: 52px; padding: 8px 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; font-size: 14px; text-align: left; }
+button.territory-row { cursor: pointer; }
+.territory-row[aria-pressed="true"] { font-weight: 700; }
+.territory-row:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.territory-row b, .territory-sum b { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+.territory-track { display: block; height: 16px; position: relative; background: var(--track-fill); }
+.territory-track::after { content: ""; position: absolute; left: 50%; top: -3px; height: 22px; border-left: 1px solid var(--axis-text); }
+.territory-track i { display: block; position: absolute; height: 16px; left: 50%; background: var(--primary); }
+.territory-track i.negative { left: auto; right: 50%; background: var(--negative); }
+.territory-row[aria-pressed="true"] .territory-track i { background: var(--ink); }
+.state-track::after { display: none; }
+.state-track i { left: 0; }
+.territory-sum { display: grid; grid-template-columns: 1fr auto; gap: 12px; padding: 12px 8px; background: var(--track-fill); color: var(--ink-secondary); font-size: 14px; }
+@media (min-width: 992px) {
+  .regions-playground .regions-stage-inner { max-width: none; }
+  #regions-history > .regions-stage { display: flex; align-items: stretch; }
+  #regions-history .regions-stage-inner { display: flex; flex-direction: column; flex: 1; }
+  #regions-history .regions-chart { flex: 1 1 0; height: 0; min-height: 360px; max-height: 720px; contain: size; }
+  .territory-row { min-height: 56px; }
+}
 [data-regions] :is(select, button, summary):focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
 @media (max-width: 767px) {
   .regions-playground .playground-controls .regions-back { grid-column: 1 / -1; }

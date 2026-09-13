@@ -27,10 +27,10 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=209">
-    <link rel="stylesheet" href="/styles.css?v=209">
-    <script defer src="/vendor/echarts.min.js?v=209"></script>
-    <script type="module" src="/app.js?v=209"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=210">
+    <link rel="stylesheet" href="/styles.css?v=210">
+    <script defer src="/vendor/echarts.min.js?v=210"></script>
+    <script type="module" src="/app.js?v=210"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -56,15 +56,7 @@
 
     <main id="contenuto">
       <section class="analysis-section regions-page" id="regioni">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow"><span></span> Territorial Public Accounts · Prime Minister’s Office</p>
-            <h1>The regions: who pays in and who receives.</h1>
-          </div>
-          <!-- Fallback text: as soon as the data arrives, regioni.js replaces it with the
-               answer in figures for the selected year, so the opening is a fact, not a definition. -->
-          <p data-regions-lead>Every region pays taxes and contributions and receives public spending: schools, pensions, hospitals, roads. The difference is called the <b>fiscal residual</b>. Here we calculate it from the Territorial Public Accounts (Conti Pubblici Territoriali), the official database of the Prime Minister’s Office, and set it beside the State spending by region published by BDAP.</p>
-        </div>
+<header class="page-question"><h1>Which regions contribute more than they receive?</h1></header>
         <div id="regions-explorer" data-regions><p>Loading official data…</p></div>
         <noscript><p>Enable JavaScript to explore the data. <a href="https://politichecoesione.governo.it/it/politica-di-coesione/misurazione-valutazione-e-trasparenza/la-misurazione-delle-politiche-di-coesione/conti-pubblici-territoriali-cpt/i-dati/catalogo-open-cpt/">Open CPT catalogue</a></p></noscript>
         <p class="next-chapter"><a href="/en/le-mie-tasse">And the taxes you pay, where do they go? See your receipt →</a></p>

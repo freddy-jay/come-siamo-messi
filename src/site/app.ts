@@ -706,7 +706,7 @@ async function initializeRegions(): Promise<void> {
   try {
     // L'indice ISTAT serve solo per dire di quanto sono saliti i prezzi nel periodo del
     // grafico: i valori restano quelli pubblicati, non li rivalutiamo.
-    const [accounts, stateSpending, inflation, { mountRegionsExplorer }] = await Promise.all([
+    const [accounts, stateSpending, inflation, { mountRegionsExplorer }, { mountYearControls }, { createModeTabs }] = await Promise.all([
       fetchJson("/data/territorial-accounts.json", isTerritorialAccountsSnapshot),
       fetchJson("/data/state-spending-regions.json", isStateSpendingRegionsSnapshot).catch((error: unknown) => {
         console.error(error);
@@ -716,10 +716,19 @@ async function initializeRegions(): Promise<void> {
         console.error(error);
         return null;
       }),
-      import("./regioni.ts")
+      import("./regioni.ts"),
+      import("./app/chart-controls.ts"),
+      import("./app/charts.ts")
     ]);
+    let disposeRegions: (() => void) | null = null;
     const drawRegions = (): void => {
-      mountRegionsExplorer(root, { accounts, stateSpending, inflation }, { t, locale: LOCALE_TAG });
+      disposeRegions?.();
+      disposeRegions = mountRegionsExplorer(
+        root,
+        { accounts, stateSpending, inflation },
+        { t, locale: LOCALE_TAG },
+        { years: mountYearControls, modes: createModeTabs }
+      );
     };
     drawRegions();
     onThemeChange(drawRegions);
