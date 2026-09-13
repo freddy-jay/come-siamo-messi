@@ -237,6 +237,37 @@ Cache-buster 209. Check locale: 176 test verdi; build 100 asset; traduzioni manc
 
 ### Residuo aggiornato
 
+Europa, primo blocco: quattro argomenti rapidi e altri nove disponibili; risposta
+compatta, classifica HTML con nomi e ranghi completi, Francia/Germania incluse nella
+sintesi, UE-27 distinto. Storico successivo con quattro linee iniziali e altezza
+adattiva desktop. Tabelle, segnalazioni e metodo conservati. L’URL ripristina voce,
+misura, anno, paesi, linee spente, classifica espansa e storico chiuso; tema e lingua
+non rimontano né azzerano il controller. I parametri invalidi ricadono su selezioni
+valide; una misura senza dati lascia disponibili le alternative. Anchor dello storico
+aperto anche dopo il montaggio; nessuna istanza ECharts nelle pagine con storico chiuso.
+
+`check-europe-order-browser.ts` copre link Sanità/euro/2020, reload, tema/lingua,
+paesi, quote applicabili, dati mancanti, target e anchor alle tre larghezze nei due
+temi. Catture intermedie `qa-europe/`: 12 combinazioni IT/EN/tema/viewport, primo schermo,
+pagina completa, classifica, storico e Sanità in euro (60 PNG). Non sono il report finale.
+Ispezione visiva di primi schermi e schede alle tre larghezze e nei due temi;
+non è stata ispezionata individualmente ogni immagine.
+
+Nota per le catture finali: un locator.screenshot di card lunghe può tagliare il
+piede nella versione del browser usata. Verificato il contenuto nel browser e
+rigenerate le card di Europa con page.screenshot, fullPage e clip in coordinate
+del documento. Usare questo metodo o pannelli controllati nel report finale.
+Verifiche del blocco: `npm run check` verde, 176 test; build 100 asset; traduzioni
+mancanti {}. Matrice browser ripetuta con asset compilati prima dell’avvio dei test.
+
+Profilo locale `performance-europe.json`: venti cambi anno, zero setOption sullo
+storico, mediana sincrona 1,4 ms e massimo 2,5 ms; venti cambi voce, venti setOption,
+mediana 5,3 ms e massimo 9,5 ms. Una sola istanza ECharts, zero a storico chiuso.
+È una singola prova locale, non INP né misura Vercel. Cache-buster 212.
+Europa resta da completare con rivalutazione degli euro e controlli espliciti dello
+storico (anno, confronto, tastiera/tocco); caricamento iniziale e Vercel sono ancora da
+verificare. Nessuna modifica agli snapshot.
+
 Regioni, primo blocco: risposta del territorio selezionato prima della classifica,
 storico persistente e dettaglio BDAP inizializzato solo all'apertura. Classifiche in
 HTML, nomi completi, sintesi con somme esplicite e tutte le 21 voci raggiungibili.

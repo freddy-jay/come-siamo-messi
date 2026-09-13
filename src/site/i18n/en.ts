@@ -1,6 +1,11 @@
 // English translations of Italian app and catalogue strings.
 // Tabella di sola lettura testo italiano → testo inglese: le chiavi sono i testi t`…`.
 export const EN: Readonly<Record<string, string>> = {
+  "Altri {0} confronti": "{0} more comparisons",
+  "Scegli il confronto": "Choose a comparison",
+  "Sintesi con i paesi in cima, Italia, Francia e Germania quando disponibili. Le posizioni sono quelle della classifica completa.":
+    "Leading countries, Italy, France and Germany where available. Positions refer to the full ranking.",
+  "Italia, Francia, Germania e UE-27, seguite nel tempo.": "Italy, France, Germany and the EU-27 over time.",
   "I dati sulla spesa del solo Stato non sono disponibili. Le altre schede restano consultabili.":
     "Data on spending by the State alone are unavailable. The other cards remain available.",
   "Valori senza rivalutazione.": "Values without inflation adjustment.",
@@ -1074,7 +1079,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Apri la classifica completa": "Open the full ranking",
   "Tutti i valori in tabella": "All values in a table",
   "Come è cambiato nel tempo": "How it has changed over time",
-  "Gli stessi paesi della classifica, seguiti nel tempo.": "The same countries from the ranking, tracked over time.",
   "Fonte: Eurostat": "Source: Eurostat",
   "importo per abitante: calcolo del portale": "amount per person: calculated by this portal",
   "Paesi nella serie storica": "Countries in the historical series",
@@ -1086,9 +1090,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Per la spesa totale la % della spesa non si applica: sarebbe sempre 100% per ogni paese.":
     "The spending share does not apply to total expenditure: it would always be 100% for every country.",
   "calcolo del portale": "calculated by this portal",
-  "I primi 4 paesi e l’Italia, con la sua posizione reale: 1 paese non è mostrato.": "The top 4 countries and Italy, at its real rank: 1 country is not shown.",
-  "I primi 4 paesi e l’Italia, con la sua posizione reale: {0} paesi non sono mostrati.":
-    "The top 4 countries and Italy, at its real rank: {0} countries are not shown.",
   "UE-27 nel complesso: {0} (Eurostat). Differenza Italia-UE27: {1}, calcolo del portale.":
     "EU-27 as a whole: {0} (Eurostat). Italy minus EU-27: {1}, calculated by this portal.",
   "posizione non disponibile": "rank not available",
@@ -1106,7 +1107,6 @@ export const EN: Readonly<Record<string, string>> = {
     "Years run from the most recent down to the earliest; in the chart above they run from left to right.",
   "n.d.: valore non pubblicato per quell’anno.": "n/a: no value published for that year.",
   "i punti segnalati dalla fonte sono disegnati vuoti": "points flagged by the source are drawn hollow",
-  "Cambia voce e misura qui sotto: sanità, istruzione, difesa, pensioni.": "Change the indicator and the measure below: health, education, defence, pensions.",
   "Aggiungi o rimuovi paesi": "Add or remove countries",
   "Apri tutti i valori storici": "Open all historical values",
   "Fonti e metodo di calcolo": "Sources and calculation method",
@@ -1120,7 +1120,6 @@ export const EN: Readonly<Record<string, string>> = {
     "Out of every 100 euros of public spending, how much goes to this category. Source: Eurostat.",
   "Euro nominali per abitante, senza correzione per il costo della vita. Fonte: Eurostat; calcolo del portale.":
     "Nominal euros per person, without cost-of-living adjustment. Source: Eurostat; portal calculation.",
-  "Mostra solo 5 paesi": "Show only 5 countries",
   Classifica: "Ranking",
   "Dal valore più alto al più basso, non dal migliore al peggiore.": "From highest to lowest value, not from best to worst.",
   Italia: "Italy",
@@ -1217,18 +1216,6 @@ export const EN: Readonly<Record<string, string>> = {
     "Wealth by decile and where you stand, with Banca d’Italia’s distributional accounts.",
   "Statistiche fiscali del Dipartimento delle Finanze": "Tax statistics from the Department of Finance",
   "tra gli Stati UE con dati, dal valore più alto al più basso": "among EU countries with data, from highest to lowest",
-  "il debito pubblico italiano": "Italy’s public debt",
-  "la spesa per le pensioni in Italia": "Italy’s pension expenditure",
-  "la spesa pubblica italiana": "Italy’s total public expenditure",
-  "la spesa pubblica italiana in {0}": "Italy’s public spending on {0}",
-  "vale {0}{1} del PIL": "is {0}{1} of GDP",
-  "assorbe {0}{1} della spesa pubblica": "takes {0}{1} of total public expenditure",
-  "vale {0} per abitante": "is {0} per person",
-  "il valore più alto tra i {0} Stati UE con dati": "the highest value among the {0} EU countries with data",
-  "il secondo valore più alto tra i {0} Stati UE (il più alto: {1})": "the second-highest value among the {0} EU countries (highest: {1})",
-  "{0}ª su {1} Stati UE, dal valore più alto al più basso": "ranked {0} of {1} EU countries, from highest to lowest",
-  "Nel {0} {1} {2}: {3}{4}.": "In {0}, {1} {2}: {3}{4}.",
-  "UE-27 nel complesso: {0}.": "EU-27 as a whole: {0}.",
   "65 anni e oltre": "Ages 65+",
   "{0} anni": "Ages {0}",
   "meno di {0}": "under {0}",

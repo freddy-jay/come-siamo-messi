@@ -676,19 +676,18 @@ async function initializeEuropeComparison(): Promise<void> {
   const root = document.querySelector("[data-europe]");
   if (!root) return;
   try {
-    const [snapshot, { mountEuropeComparison }] = await Promise.all([fetchJson("/data/europe.json", isEuropeSnapshot), import("./europe.ts")]);
+    const [snapshot, { mountEuropeComparison }, { mountYearControls }, { createModeTabs }] = await Promise.all([
+      fetchJson("/data/europe.json", isEuropeSnapshot),
+      import("./europe.ts"),
+      import("./app/chart-controls.ts"),
+      import("./app/charts.ts")
+    ]);
     // Il restringimento sta dentro il try apposta: se [data-europe] non fosse un nodo HTML
     // il codice di prima falliva qui su root.dataset, e il catch mostrava il messaggio di
     // ripiego. Con mustBe cambia il tipo dell'errore, non la strada che prende.
     const europeRoot = mustBe(root, HTMLElement, "[data-europe]");
-    const drawEurope = (): void => {
-      mountEuropeComparison(europeRoot, snapshot, { t, locale: LOCALE_TAG });
-    };
-    drawEurope();
-    // I colori dei grafici ECharts sono cotti dentro setOption: cambiare il tema senza ridisegnare
-    // lascerebbe una pagina scura con dentro un grafico chiaro. Le pagine con un modulo proprio si
-    // rimontano per intero, che e' anche l'unico modo per cui non serve toccare quel modulo.
-    onThemeChange(drawEurope);
+    const europe = mountEuropeComparison(europeRoot, snapshot, { t, locale: LOCALE_TAG, years: mountYearControls, modes: createModeTabs });
+    onThemeChange(europe.render);
   } catch (error) {
     console.error(error);
     root.textContent = t`Il confronto europeo non è disponibile in questo momento. Riprova ricaricando la pagina.`;

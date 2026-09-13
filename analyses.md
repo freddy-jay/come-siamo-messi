@@ -4,6 +4,14 @@ Questo documento conserva solo le scelte editoriali di alto livello. Le domande 
 
 ## Regole comuni
 
+Europa mette quattro confronti frequenti subito a disposizione e conserva le altre
+nove voci in un’espansione. La risposta italiana precede una classifica leggibile con
+nomi completi; Francia, Germania e riferimento UE restano visibili quando disponibili.
+Lo storico segue come sezione distinta. Scelte persistenti e controlli progressivi
+servono la curiosità del lettore; i dettagli di calcolo e le tabelle restano accessibili.
+Questo blocco riguarda ordine, leggibilità e stato: inflazione e confronto storico
+esplicito di Europa rimangono nel piano di completamento.
+
 Il riordino del 13 settembre è in corso, non concluso. Il primo blocco corregge lo stato
 condivisibile delle scene di Pensioni, Debito e Ricchezza e il passaggio IT/EN, mantenendo
 l'anno quando cambia misura. Stato, prove e attività residue:

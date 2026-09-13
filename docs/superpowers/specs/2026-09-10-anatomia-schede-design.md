@@ -5,6 +5,17 @@ con `5f38135` portato dentro l'11 settembre.
 
 ## Estensione autorizzata il 13 settembre 2026
 
+Applicazione a Europa: domanda dell’handoff nell’h1; quattro confronti rapidi e altre
+nove voci espandibili. Si mantiene «Istruzione», coerente col perimetro COFOG, invece
+del più ristretto «Scuola» del mockup. Risposta e posizione sono compatte; la classifica
+HTML conserva nomi completi, ranghi effettivi, Francia/Germania e aggregato separato.
+Le barre hanno altezza per riga, lo storico è una sezione successiva con tela 240/300 px
+e adattamento desktop 360–720 px. Anni e misura seguono la classifica nel DOM, a sinistra
+su desktop. Paesi e linee spente persistono anche cambiando anno/voce/tema/lingua.
+La fonte segue la tela sul telefono e resta nella colonna sinistra sul desktop.
+Il cambio d’anno della classifica non ridisegna lo storico; i formatter sono riutilizzati.
+Inflazione e confronto Da/A nello storico sono ancora da implementare per questa pagina.
+
 Applicazione a Regioni: la classifica usa righe HTML con nome completo, barra e
 valore; la sintesi conserva le prime e ultime quattro voci e quella selezionata,
 raccogliendo separatamente le restanti positive e negative in somme dichiarate.

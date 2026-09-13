@@ -1933,21 +1933,8 @@ dialog h3 { margin-top: 32px; font-family: var(--font-display); }
 .europe-country-picker fieldset p { grid-column: 1 / -1; margin: 8px 0 0; color: var(--muted); font-size: 14px; }
 [data-coverage]:empty, [data-missing]:empty, [data-flags]:empty, [data-history-empty]:empty { display: none; }
 [data-ranking-subject]:empty, [data-history-subject]:empty, [data-history-flags]:empty, [data-ranking-table-note]:empty, [data-history-table-note]:empty { display: none; }
-@media (min-width: 992px) {
-  /* I due pannelli stanno sulla stessa riga: si allungano insieme, così i bordi inferiori
-     si allineano. Prima erano align-items: start e ognuno prendeva l'altezza del suo contenuto.
-     Il pannello storico è un <details>: quando lo si chiude torna alto quanto la sua riga, o
-     resterebbe una scatola alta e vuota. */
-  .europe-visuals { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: stretch; }
-  .europe-visuals .europe-history-panel:not([open]) { align-self: start; }
-  .europe-history-panel { margin-top: 0; }
-  /* Con i due pannelli alti uguali, il più corto lasciava la fonte a metà scatola e un
-     vuoto sotto. Lo spazio in più va all'apertura della tabella, così le due note di
-     fonte finiscono appaiate in fondo. */
-  .europe-visuals > .europe-panel { display: flex; flex-direction: column; }
-  .europe-visuals > .europe-panel > .europe-history-details { margin-bottom: auto; }
-  .europe-answer { grid-template-columns: 1fr 2fr; }
-}
+.europe-visuals { display: grid; gap: 24px; }
+.europe-visuals .europe-history-panel { margin-top: 0; }
 
 /* --- pagina Europa (e riquadro europeo dentro /debito-pubblico): correzioni della critica --- */
 /* La nota sulla misura sta dentro il blocco dei controlli, a tutta larghezza sotto le tendine. */
@@ -2878,4 +2865,46 @@ i.mix-financial { background: var(--accent); }
 .next-rows .next-arrow { flex: none; color: var(--primary); }
 @media (min-width: 992px) {
   .next-rows { grid-template-columns: repeat(3, 1fr); gap: 16px; }
+}
+
+/* Europa: una risposta con classifica, poi lo storico. Le barre seguono le righe,
+   mentre la tela storica si adatta alla colonna senza imporre l'altezza della card. */
+.europe-topics { display: flex; flex-wrap: wrap; align-items: start; gap: 4px 12px; margin-bottom: 16px; }
+.europe-topics > button, .europe-other-topics > summary { min-height: 44px; padding: 8px 0; border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--muted); font: inherit; font-weight: 700; cursor: pointer; }
+.europe-topics > button[aria-pressed="true"] { border-bottom-color: var(--primary); color: var(--primary); }
+.europe-other-topics { min-width: 0; max-width: 100%; }
+.europe-other-topics > summary { color: var(--primary); }
+.europe-other-topics label { display: grid; gap: 4px; max-width: 100%; font-size: 14px; }
+.europe-other-topics select { min-height: 44px; max-width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); color: var(--ink); font: inherit; font-size: 16px; }
+.europe-ranking .europe-answer { margin: 0; padding: 0; border: 0; background: transparent; gap: 16px; min-width: 0; width: 100%; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.europe-ranking .europe-result-context { align-self: center; }
+.europe-ranking .playground-stage { display: block; }
+.europe-ranking-content { width: 100%; animation: none; }
+.europe-ranking-content > p:empty { display: none; }
+.europe-ranking .europe-panel-foot { margin: 0; padding: 0; border: 0; overflow-wrap: anywhere; }
+.europe-native-bars { margin: 16px 0; }
+.europe-country-row { display: grid; grid-template-columns: 24px minmax(76px, .95fr) minmax(24px, 1fr) auto; gap: 8px; align-items: center; min-height: 48px; padding: 8px 4px; font-size: 14px; line-height: 1.3; border-bottom: 1px solid var(--line); }
+.europe-country-row > b { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+.europe-country-row.is-italy { background: var(--row-italy); font-weight: 700; }
+.europe-rank { color: var(--muted); font-variant-numeric: tabular-nums; }
+.europe-native-track { position: relative; height: 14px; min-width: 0; }
+.europe-native-track i { position: absolute; top: 0; height: 100%; border-radius: 2px; }
+.europe-native-track.reference i { opacity: .75; mask-image: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 8px); }
+.europe-reference { margin-top: 8px; border-top: 2px solid var(--line); border-bottom: 0; }
+.europe-history-layout, .europe-history-intro, .europe-history-plot { min-width: 0; }
+.europe-history-layout { display: grid; gap: 16px; }
+.europe-history { height: var(--chart-height); }
+.europe-history-intro > p:first-child { margin-top: 0; }
+.europe-history-foot { display: block; margin: 0; padding: 0; background: transparent; color: var(--muted); font-size: 14px; }
+.europe-history-foot .europe-panel-foot { margin: 0 0 8px; }
+.europe-history-panel .europe-country-picker > summary { min-height: 44px; }
+.europe-history-panel, .europe-ranking { scroll-margin-top: 96px; }
+@media (min-width: 992px) {
+  .europe-history-layout { grid-template-columns: minmax(0, .34fr) minmax(0, .66fr); gap: 24px; }
+  .europe-ranking .europe-answer { grid-template-columns: 1fr; }
+  .europe-history-layout { grid-template-rows: auto 1fr; }
+  .europe-history-plot { grid-column: 2; grid-row: 1 / 3; display: flex; flex-direction: column; }
+  .europe-history-foot { grid-column: 1; }
+  .europe-history { flex: 1 1 0; height: 0; min-height: 360px; max-height: 720px; contain: size; }
+  .europe-country-row { grid-template-columns: 28px minmax(100px, .65fr) minmax(24px, 1fr) auto; min-height: 56px; gap: 12px; font-size: 16px; }
 }

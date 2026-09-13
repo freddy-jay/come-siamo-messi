@@ -27,10 +27,10 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=211">
-    <link rel="stylesheet" href="/styles.css?v=211">
-    <script defer src="/vendor/echarts.min.js?v=211"></script>
-    <script type="module" src="/app.js?v=211"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=212">
+    <link rel="stylesheet" href="/styles.css?v=212">
+    <script defer src="/vendor/echarts.min.js?v=212"></script>
+    <script type="module" src="/app.js?v=212"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -56,15 +56,7 @@
 
     <main id="contenuto">
       <section class="analysis-section" id="europa">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow"><span></span> Eurostat · 27 EU countries</p>
-            <h1>How does Italy<br>compare in Europe?</h1>
-          </div>
-          <!-- Fallback text: as soon as the data arrives, europe.js replaces it with the answer
-               for the selected indicator, measure and year, so the opening is a fact, not a promise. -->
-          <p data-europe-lead>Debt, health, education, pensions: Italy compared with the other 26 EU countries, using the same definition and the same year for everyone. Eurostat data only. Change the indicator and the measure below.</p>
-        </div>
+        <header class="page-question"><h1>And compared with France? With Germany?</h1></header>
         <div id="europe-comparison" data-europe="all"><p>Loading official Eurostat data…</p></div>
         <noscript><p>Enable JavaScript to explore the comparisons. <a href="https://ec.europa.eu/eurostat/databrowser/">Eurostat</a></p></noscript>
         <p class="next-chapter"><a href="/en/crescita">Next: does Italy grow less than the others? →</a></p>
