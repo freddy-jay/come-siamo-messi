@@ -8,7 +8,7 @@ import { mustBe } from "../errors.ts";
 import { changePercent, decimalFormatter, escapeHtml, escapeLabel, formatCompactMoney, formatPercent } from "./format.ts";
 import { siteTheme } from "../theme.ts";
 import { t } from "./i18n.ts";
-import { realFactor } from "./inflation.ts";
+import { inflationCoverageNote, realFactor, samePriceBasis } from "./inflation.ts";
 import { echartsLibrary } from "../echarts.ts";
 import type {
   EChartsAxisTooltipParams,
@@ -149,6 +149,9 @@ function compareSummary(
 ): string | null {
   const [start, end] = fromIndex <= toIndex ? [points[fromIndex], points[toIndex]] : [points[toIndex], points[fromIndex]];
   if (!start || !end || !isFiniteValue(start.value) || !isFiniteValue(end.value)) return null;
+  if (money && !samePriceBasis(ctx, start.year, end.year)) {
+    return `<b>${start.year} → ${end.year}</b><small>${t`Un anno è nominale e l’altro rivalutato: non calcoliamo una differenza fra basi diverse. Scegli due anni coperti da ISTAT NIC oppure disattiva la rivalutazione.`}</small>`;
+  }
   const delta = end.value - start.value;
   const sign = delta > 0 ? "+" : "";
   // Su una serie di quote la differenza si misura in punti percentuali, non in percentuale:
@@ -176,8 +179,10 @@ function compareSummary(
   if (percent === null) lines.push(`<small>${t`Il valore cambia segno tra i due anni: una variazione percentuale qui non direbbe nulla.`}</small>`);
   if (projectedNote) lines.push(projectedNote);
   if (money) {
-    if (ctx.state.valueMode === "real") {
+    if (ctx.state.valueMode === "real" && realFactor(ctx, start.year) !== null) {
       lines.push(`<small>${t`Valori già rivalutati a euro ${ctx.state.inflationBaseYear}: la differenza è al netto dell’inflazione.`}</small>`);
+    } else if (ctx.state.valueMode === "real") {
+      lines.push(`<small>${t`L’indice ISTAT NIC non copre questi anni: la differenza è fra valori nominali.`}</small>`);
     } else {
       const startFactor = realFactor(ctx, start.year);
       const endFactor = realFactor(ctx, end.year);
@@ -266,6 +271,7 @@ export function renderEchartsTimeLine(
       };
   const chart = chartFor(library, container);
   const years = points.map(item => item.year);
+  const uncovered = (year: number): boolean => money && ctx.state.valueMode === "real" && realFactor(ctx, year) === null;
   // Interruzioni di serie (cambi di definizione, inizio delle previsioni): una linea
   // verticale tratteggiata, come nella versione SVG fatta a mano.
   const breakLines: readonly EChartsMarkLineItem[] = points.flatMap((item, index) => (item.flag ? [{ xAxis: index, label: { show: false } }] : []));
@@ -320,7 +326,7 @@ export function renderEchartsTimeLine(
         if (!head) return "";
         const point = points[head.dataIndex];
         if (!point || !isFiniteValue(point.value)) return t`${head.axisValue}: dato non disponibile`;
-        return `${head.axisValue}: ${formatValue(point.value)}${point.projected ? `<br>${t`previsione, non dato osservato`}` : ""}${point.flag ? `<br>${breakLabel}` : ""}`;
+        return `${head.axisValue}: ${formatValue(point.value)}${uncovered(point.year) ? ` · ${t`nominale, indice ISTAT NIC non disponibile`}` : ""}${point.projected ? `<br>${t`previsione, non dato osservato`}` : ""}${point.flag ? `<br>${breakLabel}` : ""}`;
       },
       backgroundColor: siteTheme().card,
       borderColor: siteTheme().axisLine,
@@ -349,10 +355,11 @@ export function renderEchartsTimeLine(
     },
     series: [
       {
+        id: "timeline-covered",
         type: "line",
         symbol: "circle",
         data: points.map(item => ({
-          value: isFiniteValue(item.value) ? item.value : null,
+          value: isFiniteValue(item.value) && !uncovered(item.year) ? item.value : null,
           symbolSize: item.year === selectedYear ? 11 : 6,
           itemStyle: item.year === selectedYear ? palette.selected : { color: item.projected ? siteTheme().forecast : palette.line }
         })),
@@ -367,6 +374,18 @@ export function renderEchartsTimeLine(
             }
           : undefined,
         markArea: markAreas()
+      },
+      {
+        id: "timeline-uncovered",
+        type: "line",
+        connectNulls: false,
+        symbol: "circle",
+        data: points.map(item => ({
+          value: uncovered(item.year) && isFiniteValue(item.value) ? item.value : null,
+          symbolSize: item.year === selectedYear ? 11 : 6,
+          itemStyle: item.year === selectedYear ? palette.selected : { color: palette.line }
+        })),
+        lineStyle: { color: palette.line, width: 2.5, type: "dashed" }
       }
     ]
   });
@@ -498,7 +517,18 @@ export function renderEchartsTimeLine(
   const currentPoint = points.find(item => item.year === selectedYear);
   // Senza un anno selezionato lo screen reader non deve annunciare "null": si dice che il
   // dato manca, come ovunque nel portale.
-  const currentValueText = currentPoint && isFiniteValue(currentPoint.value) ? formatValue(currentPoint.value) : t`dato non disponibile`;
+  const currentValueText =
+    currentPoint && isFiniteValue(currentPoint.value)
+      ? formatValue(currentPoint.value) + (uncovered(currentPoint.year) ? ` · ${t`nominale, indice ISTAT NIC non disponibile`}` : "")
+      : t`dato non disponibile`;
+  let coverage = container.parentElement?.querySelector(".timeline-price-coverage");
+  if (!coverage) {
+    coverage = document.createElement("p");
+    coverage.className = "timeline-price-coverage";
+    container.insertAdjacentElement("beforebegin", coverage);
+  }
+  coverage.textContent = money ? inflationCoverageNote(ctx, years) : "";
+  if (coverage instanceof HTMLElement) coverage.hidden = !coverage.textContent;
   container.setAttribute("aria-valuetext", selectedYear === null ? t`dato non disponibile` : `${selectedYear}: ${currentValueText}`);
   // La stessa coppia anno e valore, scritta sopra la tela per chi la vede: su un telefono il
   // tooltip chiede di tenere il dito premuto, cioè è una risposta che spesso non arriva, e
@@ -729,7 +759,8 @@ export function mountStackedBar(
   stage: HTMLElement,
   items: readonly StackItem[],
   selectedKey: string | undefined,
-  onSelectKey: (key: string) => void
+  onSelectKey: (key: string) => void,
+  nominal = false
 ): void {
   const node = stage.querySelector(".stack-echart");
   const library = echartsLibrary();
@@ -776,6 +807,7 @@ export function mountStackedBar(
           // sempre: il ?? serve solo perché il tipo dell'accesso a indice non lo sa.
           color: stackColors()[index % STACK_STEPS] ?? siteTheme().primary,
           borderColor: item.key === selectedKey ? siteTheme().white : siteTheme().onDarkBorder,
+          decal: nominal ? { symbol: "rect", color: siteTheme().ink, dashArrayX: [1, 0], dashArrayY: [2, 5], rotation: Math.PI / 4 } : undefined,
           borderWidth: item.key === selectedKey ? 3 : 1,
           borderRadius: items.length === 1 ? 18 : index === 0 ? [18, 0, 0, 18] : index === items.length - 1 ? [0, 18, 18, 0] : 0
         },
@@ -801,7 +833,7 @@ export function mountStackedBar(
     onSelectKey,
     narrow,
     remount: () => {
-      mountStackedBar(ctx, stage, items, selectedKey, onSelectKey);
+      mountStackedBar(ctx, stage, items, selectedKey, onSelectKey, nominal);
     }
   });
   if (!stackBound) {

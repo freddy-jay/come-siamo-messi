@@ -21,6 +21,9 @@ non limitano il nuovo incarico. Piano: ../plans/2026-09-13-riordino-design-pr24.
 - URL: ogni scena dichiara le sue chiavi effettive; anno e misura non si perdono
   condividendo o cambiando lingua. Restano da completare confronto e controlli accessibili.
 - La produzione del documento prima/dopo segue implementazione e QA, a dati congelati.
+- Inflazione: valore nominale accanto al rivalutato, ISTAT NIC e anno base. Gli anni senza
+  indice restano consultabili come nominali, con tratteggio e separazione della linea;
+  il confronto non sottrae valori su basi diverse. Le barre nominali sono tratteggiate.
   Commit/push autorizzati sul branch della PR; merge riservato all'utente.
 
 Fonte: handoff «Revisione e specifica · 9 settembre 2026» (`App evaluation and update checklist.zip`,

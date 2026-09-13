@@ -1,6 +1,21 @@
 // English translations of Italian app and catalogue strings.
 // Tabella di sola lettura testo italiano → testo inglese: le chiavi sono i testi t`…`.
 export const EN: Readonly<Record<string, string>> = {
+  "Negli anni senza indice ISTAT NIC gli importi restano nominali: il tratteggio nella barra indica che non sono rivalutati.":
+    "In years without ISTAT NIC, amounts remain nominal: hatching in the bar shows that they are not inflation-adjusted.",
+  "Un anno è nominale e l’altro rivalutato: non calcoliamo una differenza fra basi diverse. Scegli due anni coperti da ISTAT NIC oppure disattiva la rivalutazione.":
+    "One year is nominal and the other is inflation-adjusted: we do not calculate a difference between different price bases. Choose two years covered by ISTAT NIC or turn off inflation adjustment.",
+  "L’indice ISTAT NIC non copre questi anni: la differenza è fra valori nominali.":
+    "ISTAT NIC does not cover these years: the difference is between nominal values.",
+  "nominale, indice ISTAT NIC non disponibile": "nominal, ISTAT NIC index unavailable",
+  "Valore nominale non disponibile.": "Nominal value unavailable.",
+  "Calcolo del portale, senza rivalutazione: {0}.": "Portal calculation, before inflation adjustment: {0}.",
+  "Come pubblicato: {0}.": "As published: {0}.",
+  "L’indice ISTAT NIC non copre il {0}: questo valore resta nominale.": "ISTAT NIC does not cover {0}: this value remains nominal.",
+  "Rivalutazione del portale con ISTAT NIC, in euro {0}.": "Portal inflation adjustment using ISTAT NIC, in {0} euros.",
+  "Gli anni senza indice ISTAT NIC restano nominali. Il tratteggio li distingue e la linea si interrompe al cambio di base: non sono valori rivalutati.":
+    "Years without ISTAT NIC remain nominal. Dashes distinguish them and the line breaks at the change of price basis: these values are not inflation-adjusted.",
+  "euro nominali: indice ISTAT NIC non disponibile per il {0}": "nominal euros: ISTAT NIC index unavailable for {0}",
   "Puoi anche toccare una fascia del grafico per evidenziare quel governo.": "You can also tap a band in the chart to highlight that government.",
   "Apri il dettaglio": "Open the detail",
   "Come si calcola": "How it is calculated",
@@ -29,8 +44,6 @@ export const EN: Readonly<Record<string, string>> = {
   "n.d.": "n/a",
   Dati: "Data",
   "serie non disponibile": "series not available",
-  "Con “In euro di oggi” acceso la serie parte dal {0}: l’indice ISTAT dei prezzi al consumo che usiamo comincia da lì, e gli anni precedenti (dal {1} al {2}) sono nascosti invece di comparire non rivalutati accanto a quelli rivalutati. Per l’intera serie, spegnilo.":
-    "With “In today’s euros” on, the series starts from {0}: the ISTAT consumer price index we use begins there, so earlier years (from {1} to {2}) are hidden rather than shown unrevalued next to revalued ones. For the full series, turn it off.",
   "euro rivalutati a oggi ({0}), corretti per l’inflazione": "euros revalued to today’s value ({0}), adjusted for inflation",
   "euro come pubblicati dal MEF, senza rivalutazione": "euros as published by the MEF, not revalued",
   "Snapshot non ancora sincronizzato": "Snapshot not yet synced",
@@ -648,8 +661,6 @@ export const EN: Readonly<Record<string, string>> = {
   'Fonte: {0}, dati trasmessi dall’Italia tramite ISTAT · <a href="{1}" target="_blank" rel="noreferrer">apri la serie ↗</a>':
     'Source: {0}, data transmitted by Italy via ISTAT · <a href="{1}" target="_blank" rel="noreferrer">open the series ↗</a>',
   "Fonte: {0}, dati trasmessi dall’Italia tramite ISTAT.": "Source: {0}, data transmitted by Italy via ISTAT.",
-  "Nessun anno di questa serie è coperto dall’indice ISTAT: spegni “In euro di oggi” per vederla intera.":
-    "No year of this series is covered by the ISTAT index: turn off “In today’s euros” to see the whole thing.",
   "Spesa pensionistica dal {0} al {1}": "Pension spending from {0} to {1}",
   "spesa pensionistica totale (ESSPROS)": "total pension spending (ESSPROS)",
   "Quota vecchiaia": "Old-age share",
@@ -1546,10 +1557,10 @@ export const EN: Readonly<Record<string, string>> = {
   "Per questo anno la fonte non pubblica il valore delle case e degli altri immobili: la loro quota sulle attività delle famiglie non si può calcolare.":
     "For this year the source does not publish the value of homes and other property: their share of household assets cannot be worked out.",
   "rapporto fra due voci pubblicate, calcolato dal portale": "ratio between two published items, calculated by the portal",
-  "{0} Il patrimonio cambia faccia lungo la classifica: dalla metà meno ricca fino al nono decile la voce più grande è quella delle case, mentre per il 10% più ricco la maggior parte sta in imprese, partecipazioni e attività finanziarie. È la chiave della domanda «E se le case valessero di più?». I valori sono medie per famiglia della fascia; “Imprese e partecipazioni” somma due voci della fonte (partecipazioni finanziarie e ricchezza d’impresa non finanziaria), le altre voci sono come pubblicate. Gli importi sono come pubblicati; le percentuali sono il loro rapporto sul totale delle sette voci, calcolato dal portale.":
-    "{0} Wealth changes shape along the ranking: from the less wealthy half up to the ninth decile, homes are the biggest item, while for the wealthiest 10% most of it sits in businesses, holdings and financial assets. That’s the key to the question “what if house prices were higher?”. The values are averages per household in the group; “Businesses and holdings” adds together two items from the source (financial holdings and non-financial business wealth), the other items are as published. The amounts are as published; the percentages are their ratio to the total of the seven items, calculated by the portal.",
-  "{0} Per questo la domanda “e senza la casa?” cambia così tanto le classifiche. “Imprese e partecipazioni” somma due voci della fonte (partecipazioni finanziarie e ricchezza d’impresa non finanziaria); le altre voci sono come pubblicate. I depositi comprendono conti correnti e depositi a risparmio. Gli importi sono come pubblicati; le percentuali sono il loro rapporto sul totale delle sette voci, calcolato dal portale.":
-    "{0} That’s why the question “and without the home?” changes the rankings so much. “Businesses and holdings” adds together two items from the source (financial holdings and non-financial business wealth); the other items are as published. Deposits include current accounts and savings deposits. The amounts are as published; the percentages are their ratio to the total of the seven items, calculated by the portal.",
+  "{0} Il patrimonio cambia faccia lungo la classifica: dalla metà meno ricca fino al nono decile la voce più grande è quella delle case, mentre per il 10% più ricco la maggior parte sta in imprese, partecipazioni e attività finanziarie. È la chiave della domanda «E se le case valessero di più?». I valori sono medie per famiglia della fascia; “Imprese e partecipazioni” somma due voci della fonte (partecipazioni finanziarie e ricchezza d’impresa non finanziaria), le altre voci sono come pubblicate. Gli importi sono in {1}; le percentuali sono il loro rapporto sul totale delle sette voci, calcolato dal portale.":
+    "{0} Wealth changes shape along the ranking: from the less wealthy half up to the ninth decile, homes are the biggest item, while for the wealthiest 10% most of it sits in businesses, holdings and financial assets. That’s the key to the question “what if house prices were higher?”. The values are averages per household in the group; “Businesses and holdings” adds together two items from the source (financial holdings and non-financial business wealth), the other items are as published. The amounts are in {1}; the percentages are their ratio to the total of the seven items, calculated by the portal.",
+  "{0} Per questo la domanda “e senza la casa?” cambia così tanto le classifiche. “Imprese e partecipazioni” somma due voci della fonte (partecipazioni finanziarie e ricchezza d’impresa non finanziaria); le altre voci sono come pubblicate. I depositi comprendono conti correnti e depositi a risparmio. Gli importi sono in {1}; le percentuali sono il loro rapporto sul totale delle sette voci, calcolato dal portale.":
+    "{0} That’s why the question “and without the home?” changes the rankings so much. “Businesses and holdings” adds together two items from the source (financial holdings and non-financial business wealth); the other items are as published. Deposits include current accounts and savings deposits. The amounts are in {1}; the percentages are their ratio to the total of the seven items, calculated by the portal.",
   "Le quote pubblicate sono arrotondate a un decimale e sommano a {0}: la percentuale scritta sulla barra, che è il rapporto sul totale delle sei fasce, può differire di un decimo dalla quota pubblicata qui sotto.":
     "The published shares are rounded to one decimal and add up to {0}: the percentage written on the bar, which is the ratio to the total of the six groups, can differ by a tenth from the published share below.",
   "cinque famiglie su cento, cioè la metà di sopra del 10% più ricco: da sole hanno quasi tutto quel {0}%":
@@ -1641,7 +1652,6 @@ export const EN: Readonly<Record<string, string>> = {
     "A thirty-year BTP issued years ago stays in “over 30 years” even when there is little time left to repayment. So this card does not say how much debt needs refinancing in the next twelve months: that is the average residual maturity, a different measure that this series does not contain.",
   "Una quota più alta a breve termine espone a rifinanziamenti più frequenti, non necessariamente a un costo maggiore: il tasso pagato dipende dalle condizioni di mercato al momento dell’emissione.":
     "A higher short-term share means more frequent refinancing, not necessarily a higher cost: the rate paid depends on market conditions at the time of issue.",
-  " Gli importi in euro sono rivalutati a oggi con l’indice ISTAT dei prezzi.": " The euro amounts are revalued to today with the ISTAT price index.",
   "Nel {0} il debito pubblico vale {1}{2}% del PIL: {3} punti percentuali sotto il massimo del {4}, mentre in euro nello stesso periodo è cresciuto di {5}. La quota scende quando il PIL cresce più del debito: le due differenze sono un calcolo del portale.{6}":
     "In {0} public debt is worth {1}{2}% of GDP: {3} percentage points below the {4} peak, while in euros it grew by {5} over the same period. The share falls when GDP grows faster than debt: both differences are calculated by this site.{6}",
   "Nel {0} il debito pubblico vale {1}{2}% del PIL, pari a {3}.{4}": "In {0} public debt is worth {1}{2}% of GDP, that is {3}.{4}",

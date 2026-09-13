@@ -9,6 +9,11 @@ condivisibile delle scene di Pensioni, Debito e Ricchezza e il passaggio IT/EN, 
 l'anno quando cambia misura. Stato, prove e attività residue:
 [`2026-09-13-design-progress.md`](docs/superpowers/plans/2026-09-13-design-progress.md).
 
+Il secondo blocco completa il comando di rivalutazione nelle schede statali di Pensioni
+e Interessi e la dichiarazione nominale/NIC nelle scene delle tre pagine PR. Gli anni senza
+indice rimangono consultabili e distinti; nessuna differenza viene calcolata fra basi miste.
+L'estensione alle altre pagine è ancora parte del riordino, non una funzionalità conclusa.
+
 - **Valori prima, variazioni subito dopo.** L’importo corrente resta in euro; ogni confronto mostra insieme differenza in euro e percentuale, perché una percentuale da sola può ingigantire voci piccole.
 - **Confronti equi, non classifiche facili.** Tra periodi diversi useremo quota sul totale e variazione annualizzata; valori nominali assoluti restano disponibili, ma non saranno l’unica lettura.
 - **Nessuno zero inventato.** Una serie parte dal primo anno davvero confrontabile; dati mancanti e cambi di classificazione devono essere visibili.

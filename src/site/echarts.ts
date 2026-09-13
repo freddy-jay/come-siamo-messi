@@ -46,6 +46,15 @@ export interface EChartsLineStyle {
 }
 
 export interface EChartsItemStyle {
+  readonly decal?:
+    | {
+        readonly symbol: string;
+        readonly color: string;
+        readonly dashArrayX: readonly number[];
+        readonly dashArrayY: readonly number[];
+        readonly rotation: number;
+      }
+    | undefined;
   readonly color?: string | undefined;
   readonly borderColor?: string | undefined;
   readonly borderWidth?: number | undefined;

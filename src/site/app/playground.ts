@@ -16,11 +16,12 @@ import type {
   UnitMode
 } from "../types.ts";
 import { createModeTabs, echartsLibrary, mountEuroSwitch, scrollChartToLatest } from "./charts.ts";
-import { escapeHtml, escapeLabel } from "./format.ts";
+import { escapeHtml, escapeLabel, formatCompactMoney } from "./format.ts";
 import { sharePage } from "./nav.ts";
 import { t } from "./i18n.ts";
 import { SHARE_BASES, unitMode } from "./state.ts";
 import { readSceneUrl, writeSceneUrl, type SceneUrlKeys } from "./chart-state.ts";
+import { amountDisclosure } from "./inflation.ts";
 
 // Ogni renderer di scena deve restituire una view completa: render() legge view.title,
 // view.stage e compagnia senza guardie, quindi un null farebbe saltare l'intero pannello.
@@ -239,12 +240,18 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
     if (!cached) answerNode.set(readout, answer);
     answer.replaceChildren();
     if (readout.firstElementChild) answer.append(readout.firstElementChild);
+    if (view.money && ctx.state.valueMode === "real") {
+      const note = document.createElement("p");
+      note.className = "amount-disclosure";
+      note.textContent = amountDisclosure(ctx, view.money.year, view.money.nominalValue, formatCompactMoney, view.money.derived);
+      answer.append(note);
+    }
     // L'interruttore legge lo stato della pagina e lo cambia per tutte le schede in euro:
     // lo dice la frase sotto l'etichetta. Chi lo accende non tocca qui lo stato: manda
     // l'evento e app.ts fa quello che fa già per il comando in cima alla home, così il
     // ridisegno passa da un punto solo.
     mountEuroSwitch(els.euro, {
-      kind: view.amounts ?? null,
+      kind: view.money ? "euro" : (view.amounts ?? null),
       checked: ctx.state.valueMode === "real",
       onChange: checked => {
         document.dispatchEvent(new CustomEvent("valuemodechange", { detail: checked ? "real" : "nominal" }));

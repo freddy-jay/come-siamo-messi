@@ -82,6 +82,9 @@ export interface SceneView {
   title?: string;
   lead?: string;
   amounts?: SceneAmounts;
+  // Unscaled amount behind the main answer; derived marks portal calculations.
+  // A card may contain money even when its headline is a percentage.
+  money?: { readonly year: number; readonly nominalValue: number | null; readonly derived?: boolean };
   controls: string;
   stage: string;
   readout: string;
@@ -1471,7 +1474,9 @@ export interface PageElements {
   readonly driverList: HTMLElement | null;
   readonly pensionValue: HTMLElement | null;
   readonly pensionUnits: HTMLElement | null;
+  readonly pensionEuro: HTMLElement | null;
   readonly interestUnits: HTMLElement | null;
+  readonly interestEuro: HTMLElement | null;
   readonly pensionChart: HTMLElement | null;
   readonly pensionSummary: HTMLElement | null;
   readonly pensionStory: HTMLElement | null;

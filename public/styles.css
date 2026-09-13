@@ -1127,7 +1127,11 @@ html.nav-locked { overflow: hidden; }
 #home-anomalies-playground .playground-head { padding: 20px 32px; justify-content: flex-end; }
 .playground-controls label { min-width: 0; min-height: 44px; padding: 8px 12px 8px; display: flex; flex-direction: column; justify-content: center; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
 .playground-controls span { color: var(--muted); font-size: 12px; font-weight: 700; }
-.playground-controls select, .playground-controls input { width: 100%; min-width: 0; border: 0; outline: 0; color: var(--ink); background: transparent; font-size: 14px; font-weight: 700; cursor: pointer; }
+.playground-controls select, .playground-controls input { width: 100%; min-width: 0; min-height: 44px; border: 0; color: var(--ink); background: transparent; font-size: 14px; font-weight: 700; cursor: pointer; }
+.playground-controls select:focus-visible, .playground-controls input:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.amount-disclosure { display: block; margin: 8px 0 0; padding-top: 8px; border-top: 1px solid var(--line); font-size: 14px; font-weight: 400; line-height: 1.5; }
+.timeline-price-coverage { margin: 8px 0; font-size: 13px; line-height: 1.5; }
+.card-euro { margin: 12px 0; }
 .playground-controls input[type="range"] { width: 155px; accent-color: var(--primary); }
 /* Su /previsto-e-speso la scheda si apre con i tre menu, senza titolo proprio: la domanda
    sta già nell'intestazione della sezione qui sopra. I menu stanno su una riga sola a
@@ -2690,6 +2694,12 @@ i.mix-financial { background: var(--accent); }
 .euro-switch[aria-checked="true"] .euro-switch-track { background: var(--primary); }
 .euro-switch-knob { width: 20px; height: 20px; border-radius: var(--radius-pill); background: var(--card); }
 .euro-switch[aria-checked="true"] .euro-switch-knob { transform: translateX(18px); }
+.analysis-card-dark .euro-switch-label b { color: var(--on-dark); }
+.analysis-card-dark .euro-switch-label small { color: var(--on-dark-muted); }
+.analysis-card-dark .euro-switch-row, .analysis-card-dark .amount-disclosure { border-color: var(--on-dark-border); }
+.analysis-card-dark .euro-switch-track { background: var(--on-dark-border); }
+.analysis-card-dark .euro-switch[aria-checked="true"] .euro-switch-track { background: var(--selected-inverse); }
+.analysis-card-dark .euro-switch-knob { background: var(--surface-dark); }
 .euro-note { margin: 0; padding: 12px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; line-height: 1.4; }
 
 /* Anno e valore scelti, scritti sopra la tela in mono. Su un telefono il tooltip chiede di

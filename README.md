@@ -15,6 +15,12 @@ l'ultima scelta nel grafico non ancora condivisa. Verifica browser opzionale:
 `DESIGN_ORIGIN` imposta l'indirizzo (default http://127.0.0.1:4184),
 `DESIGN_WIDTH` la larghezza e `DESIGN_THEME` il tema.
 
+Pensioni, Debito e Ricchezza affiancano alla rivalutazione il valore nominale e il riferimento
+a ISTAT NIC con anno base. Le schede statali Pensioni e Interessi hanno il proprio comando,
+con stato condiviso nella pagina. Gli anni senza indice restano nominali e distinguibili;
+il confronto non calcola differenze fra basi monetarie diverse. Regressione browser:
+`node scripts/check-inflation-browser.ts`, con gli stessi parametri e `DESIGN_LANGUAGE=it|en`.
+
 Serve Node.js 24 (`engines.node` in `package.json` dice `24.x`, la stessa versione usata dalla CI in `.github/workflows/check.yml`). Le dipendenze vanno installate una volta: sono strumenti di sviluppo (TypeScript, ESLint, Prettier, Playwright per i due controlli col browser facoltativi), il sito non ne carica nessuna nel browser.
 
 ```sh

@@ -155,6 +155,8 @@ export function collectElements(root: Document): PageElements {
     driverList: query(root, "#driver-list", HTMLElement),
     pensionValue: query(root, "#pension-value", HTMLElement),
     pensionUnits: query(root, "#pension-units", HTMLElement),
+    pensionEuro: query(root, "#pension-euro", HTMLElement),
+    interestEuro: query(root, "#interest-euro", HTMLElement),
     interestUnits: query(root, "#interest-units", HTMLElement),
     pensionChart: query(root, "#pension-chart", HTMLElement),
     pensionSummary: query(root, "#pension-summary", HTMLElement),

@@ -6,11 +6,28 @@ import type { AppContext } from "../context.ts";
 import type { AccountAmounts, AccountDeepDetails, AccountDetailItem, AccountDetails, StateAccountRow } from "../types.ts";
 import { t } from "./i18n.ts";
 
-// Il risultato del taglio: le righe rimaste e quante ne sono state tolte. Chi lo riceve
-// scrive la nota solo se trimmed non è zero.
-export interface InflationCoverageTrim<T> {
-  readonly rows: readonly T[];
-  readonly trimmed: number;
+// The caller supplies the unscaled snapshot value (or a declared unscaled calculation).
+// Keep this separate from displaySeries, which is already adjusted and must not be scaled twice.
+export function amountDisclosure(ctx: AppContext, year: number, nominal: number | null, formatValue: (value: number) => string, derived = false): string {
+  if (nominal === null || !Number.isFinite(nominal)) return t`Valore nominale non disponibile.`;
+  const published = derived ? t`Calcolo del portale, senza rivalutazione: ${formatValue(nominal)}.` : t`Come pubblicato: ${formatValue(nominal)}.`;
+  if (ctx.state.valueMode !== "real") return published;
+  if (realFactor(ctx, year) === null) return `${published} ${t`L’indice ISTAT NIC non copre il ${year}: questo valore resta nominale.`}`;
+  return `${published} ${t`Rivalutazione del portale con ISTAT NIC, in euro ${ctx.state.inflationBaseYear}.`}`;
+}
+
+export function appendAmountDisclosure(
+  ctx: AppContext,
+  host: Element | null,
+  year: number,
+  nominal: number | null,
+  formatValue: (value: number) => string
+): void {
+  if (!host || ctx.state.valueMode !== "real") return;
+  const note = document.createElement("small");
+  note.className = "amount-disclosure";
+  note.textContent = amountDisclosure(ctx, year, nominal, formatValue);
+  host.append(note);
 }
 
 // Il secondo livello del rendiconto: per ogni codice del primo livello le sue voci.
@@ -34,11 +51,17 @@ export function inflationFactor(ctx: AppContext, year: number): number {
   return realFactor(ctx, year) ?? 1;
 }
 
-// L'indice ISTAT parte dal 2003, come il conto dello Stato. Le serie Eurostat però risalgono
-// più indietro (il debito pubblico parte dal 1995): per quegli anni un fattore non esiste, e
-// il fallback a 1 di inflationFactor mescolerebbe valori nominali e rivalutati nella stessa
-// serie, inventando un salto che nei dati non c'è. Chi disegna serie più lunghe del 2003 deve
-// tagliarle qui e dirlo, invece di lasciar credere che siano tutte "rivalutate a oggi".
+export function samePriceBasis(ctx: AppContext, yearA: number, yearB: number): boolean {
+  return ctx.state.valueMode !== "real" || (realFactor(ctx, yearA) === null) === (realFactor(ctx, yearB) === null);
+}
+
+export function inflationCoverageNote(ctx: AppContext, years: readonly number[], shape: "line" | "bar" = "line"): string {
+  if (ctx.state.valueMode !== "real" || !years.some(year => realFactor(ctx, year) === null)) return "";
+  if (shape === "bar") return t`Negli anni senza indice ISTAT NIC gli importi restano nominali: il tratteggio nella barra indica che non sono rivalutati.`;
+  return t`Gli anni senza indice ISTAT NIC restano nominali. Il tratteggio li distingue e la linea si interrompe al cambio di base: non sono valori rivalutati.`;
+}
+
+// The first available index year is a disclosure boundary, not a reason to hide data.
 export function inflationCoverageStartYear(ctx: AppContext): number | null {
   const index = ctx.state.inflationIndex;
   if (!index) return null;
@@ -46,21 +69,6 @@ export function inflationCoverageStartYear(ctx: AppContext): number | null {
     .map(Number)
     .filter(year => Number.isFinite(year));
   return years.length ? Math.min(...years) : null;
-}
-
-// Taglia una serie al primo anno coperto dall'indice, ma solo in modalità "rivalutato":
-// "come pubblicato" deve continuare a mostrare tutto quello che la fonte pubblica.
-export function trimToInflationCoverage<T extends { readonly year: number }>(ctx: AppContext, rows: readonly T[]): InflationCoverageTrim<T> {
-  if (ctx.state.valueMode !== "real") return { rows, trimmed: 0 };
-  const start = inflationCoverageStartYear(ctx);
-  if (start === null) return { rows, trimmed: 0 };
-  const kept = rows.filter(row => row.year >= start);
-  return { rows: kept, trimmed: rows.length - kept.length };
-}
-
-export function inflationTrimNote(trimmed: number, sourceStartYear: number, shownStartYear: number): string {
-  if (!trimmed) return "";
-  return ` ${t`Con “In euro di oggi” acceso la serie parte dal ${shownStartYear}: l’indice ISTAT dei prezzi al consumo che usiamo comincia da lì, e gli anni precedenti (dal ${sourceStartYear} al ${shownStartYear - 1}) sono nascosti invece di comparire non rivalutati accanto a quelli rivalutati. Per l’intera serie, spegnilo.`}`;
 }
 
 function scaleAmounts(values: AccountAmounts, factor: number): AccountAmounts {

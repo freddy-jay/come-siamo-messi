@@ -39,13 +39,32 @@ risposta, cambio misura/lingua e fallback invalidi. Parametri: `DESIGN_ORIGIN` (
 `DESIGN_WIDTH` (390/820/1280), `DESIGN_THEME` (light/dark).
 Lo script sostituisce solo il trasporto OS di condivisione, non stato, dati o rendering.
 
+## Blocco inflazione delle tre pagine PR
+
+Le schede pensionistiche statali e interessi hanno il comando locale collegato allo stato
+della pagina. Le scene con importi in euro dichiarano il valore nominale accanto alla
+rivalutazione, ISTAT NIC e anno base; le somme e simulazioni sono etichettate come calcoli.
+Gli anni precedenti all'indice restano selezionabili e nominali: linea tratteggiata separata
+dal segmento rivalutato, barra di finanziamento con tratteggio. Il confronto rifiuta basi
+monetarie diverse; quote e conteggi restano invariati. Cache-buster 204.
+
+Regressioni browser: prima mancava il comando nelle due schede statiche e il 2000 veniva
+sostituito da un anno coperto. `scripts/check-inflation-browser.ts` verifica entrambe,
+il ritorno al nominale, i confronti misti e l'invarianza delle quote/conteggi. Accetta
+DESIGN_ORIGIN, DESIGN_WIDTH, DESIGN_THEME e DESIGN_LANGUAGE (it/en).
+Esecuzione riuscita in tutte le 12 combinazioni delle tre larghezze, due temi e IT/EN.
+`npm run check`: 175 test verdi; build: 99 asset; traduzioni mancanti: nessuna.
+Le 48 catture in `output/design-before-after/qa-inflation/` sono QA intermedio, non il dopo
+finale. Le verifiche visive campionate mostrano tratteggio e controllo sulla card scura;
+restano da correggere geometria, cifra/unità e disposizione complessiva.
+
 ## Lavoro residuo, nell'ordine del piano
 
 1. Completare gli stati iniziali aggiuntivi quando si affrontano i relativi controlli.
 2. Applicare l'estensione della spec del 13 settembre (già documentata).
 3. Serializzare/ripristinare confronto e destinazioni delle sezioni dopo il riordino;
    ampliare fallback e verifica sui filtri delle altre scene.
-4. Inflazione completa: ogni card euro, nominale accanto al reale, NIC/anno base, pre-2003.
+4. Estendere e verificare l'inflazione nelle altre pagine durante il rispettivo riordino.
 5. Tab Misura, recenti/Tutti gli anni, Confronta Da/A, accessibilità/focus.
 6. Geometria adattiva, tipografia, cifre/unità, legende e resize.
 7. Riordino Pensioni.
