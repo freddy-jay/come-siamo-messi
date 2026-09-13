@@ -47,6 +47,16 @@ righe leggibili. Gli interessi hanno una sintesi BDAP e una miniatura, con stori
 saldo in un dettaglio espandibile. I link precedenti aprono le sezioni equivalenti.
 Verifica browser: `node scripts/check-debt-order-browser.ts`, con gli stessi parametri.
 
+Ricchezza apre con patrimonio mediano e andamento, con tab Mediana, Media e Totale.
+Il calcolatore segue la risposta generale. Composizione, distribuzione e simulazione
+sulle case sono sezioni distinte; distanza, costi della casa e depositi sono raccolti
+in “Altre 3 domande”. I link precedenti aprono la sezione equivalente e conservano
+anno, misura e confronto. Le domande chiuse non inizializzano i grafici; cambiare
+un anno aggiorna soltanto la scheda interessata. La stima del calcolatore conserva
+la nota metodologica anche senza medie per fascia. Distribuzioni e simulazioni
+incomplete sono segnalate, senza ricalcolare quote sulle sole fasce disponibili.
+Verifica: `node scripts/check-wealth-order-browser.ts`, con gli stessi parametri.
+
 Serve Node.js 24 (`engines.node` in `package.json` dice `24.x`, la stessa versione usata dalla CI in `.github/workflows/check.yml`). Le dipendenze vanno installate una volta: sono strumenti di sviluppo (TypeScript, ESLint, Prettier, Playwright per i due controlli col browser facoltativi), il sito non ne carica nessuna nel browser.
 
 ```sh

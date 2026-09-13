@@ -913,7 +913,7 @@ export function categoryBarStage(items: readonly CategoryBarItem[], selected: Ca
         `<button type="button" data-stage-key="${escapeHtml(key)}" data-stage-value="${escapeHtml(item.key)}" aria-pressed="${item.key === selected.key}"><b>${escapeHtml(item.short)}</b><span>${escapeHtml(formatCompactMoney(item.value))} · ${escapeHtml(decimalFormatter.format((item.value / total) * 100))}%</span></button>`
     )
     .join("");
-  return `<div class="stage-echart analysis-echart stage-echart-bars" role="img" aria-label="${escapeHtml(ariaLabel)}. ${escapeHtml(t`Ogni voce è anche un pulsante qui sotto, con importo e quota.`)}" style="height:${items.length * 52 + 30}px"></div><div class="bar-list-legend">${legend}</div><div class="bar-list-detail"><b>${escapeHtml(selected.short)} · ${escapeHtml(formatCompactMoney(selected.value))}</b><p>${escapeHtml(selected.label)}</p></div>`;
+  return `<div class="stage-echart analysis-echart stage-echart-bars" role="img" aria-label="${escapeHtml(ariaLabel)}. ${escapeHtml(t`Ogni voce è anche un pulsante qui sotto, con importo e quota.`)}" style="height:calc(${items.length} * var(--category-row-height, 52px) + 30px)"></div><div class="bar-list-legend">${legend}</div><div class="bar-list-detail"><b>${escapeHtml(selected.short)} · ${escapeHtml(formatCompactMoney(selected.value))}</b><p>${escapeHtml(selected.label)}</p></div>`;
 }
 
 export function mountCategoryBars(

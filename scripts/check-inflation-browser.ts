@@ -76,7 +76,30 @@ async function main(): Promise<void> {
       assert.equal(await answer.innerText(), value, "Counts and percentages do not change with inflation");
       await page.close();
     }
-    console.log(`PASS ${width}/${theme}/${language}: static euro cards, nominal disclosure, uncovered years, mixed-basis comparison, counts and shares`);
+    for (const scene of ["quanto", "composizione", "distribuzione", "scenario", "distanza", "conti"]) {
+      const page = await context.newPage();
+      await page.goto(site + `/ricchezza?scene=${scene}&anno=2020`, { waitUntil: "networkidle" });
+      const id = scene === "quanto" ? "wealth-playground" : `wealth-${scene}`;
+      const figure = page.locator(`#${id} [data-playground-answer] b`).first();
+      const nominal = await figure.innerText();
+      const housingCost = await page.locator("#wealth-gradino [data-playground-answer] b").first().textContent();
+      const toggle = page.locator(`#${id}-euro [role="switch"]`);
+      await toggle.click();
+      const adjusted = await figure.innerText();
+      if (scene !== "scenario" && scene !== "distribuzione") assert.notEqual(adjusted, nominal, `${scene}: historical euros are revalued`);
+      if (scene === "distribuzione") assert.equal(adjusted, nominal, "The distribution share stays unchanged while its euro bars are revalued");
+      const note = page.locator(`#${id} .amount-disclosure`).first();
+      assert.match(await note.innerText(), /ISTAT NIC.*2025/);
+      if (scene !== "distribuzione") assert.ok((await note.innerText()).includes(nominal.replace(/^\+/, "")), "The published amount is disclosed");
+      assert.equal(await page.locator('#ricchezza [role="switch"][aria-checked="false"]').count(), 0, "Inflation state is shared by all euro cards");
+      assert.equal(await page.locator("#wealth-gradino [data-playground-answer] b").first().textContent(), housingCost, "Housing cost shares stay unchanged");
+      await toggle.click();
+      assert.equal(await figure.innerText(), nominal);
+      await page.close();
+    }
+    console.log(
+      `PASS ${width}/${theme}/${language}: static euro cards, wealth scenes, nominal disclosure, uncovered years, mixed-basis comparison, counts and shares`
+    );
   } finally {
     await browser.close();
   }

@@ -241,7 +241,6 @@ export function collectElements(root: Document): PageElements {
     wealthPlacement: query(root, "#wealth-placement", HTMLElement),
     wealthPlacementHeadline: query(root, "#wealth-placement-headline", HTMLElement),
     wealthPlacementGroup: query(root, "#wealth-placement-group", HTMLElement),
-    wealthLead: query(root, "[data-wealth-lead]", HTMLElement),
     wealthEstimateMethod: query(root, "#wealth-estimate-method", HTMLElement),
     wealthLocatorBoundary: query(root, "#wealth-locator-boundary", HTMLElement),
     error: query(root, "#error-toast", HTMLElement)

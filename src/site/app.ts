@@ -52,7 +52,7 @@ import { createPensionsPlayground, pensionScenes, renderPensionMissionCard, rend
 import { pageSize } from "./app/state.ts";
 import { applyStoredTheme, bindThemeSwitch, onThemeChange } from "./app/theme-switch.ts";
 import { renderTaxReceipt } from "./app/tax-receipt.ts";
-import { createWealthPlayground, renderWealthExplorer, renderWealthPlacement, wealthScenes } from "./app/wealth.ts";
+import { createWealthPlayground, renderWealthExplorer, renderWealthPlacement, restoreWealthLocation, wealthScenes } from "./app/wealth.ts";
 
 // Gli insiemi chiusi che arrivano dal DOM (il valore di un menu a tendina, un data-*
 // scritto nel markup) elencati una volta sola, per poterli restringere senza asserzioni.
@@ -606,7 +606,7 @@ async function initializeTaxes(context: AppContext): Promise<void> {
 }
 
 async function initializeWealth(context: AppContext): Promise<void> {
-  const { elements, state } = context;
+  const { state } = context;
   const [accounts, inflation, wealth, households] = await Promise.all([
     fetchJson("/data/state-account.json", isStateAccountSnapshot),
     fetchJson("/data/inflation.json", isInflationSnapshot),
@@ -627,10 +627,7 @@ async function initializeWealth(context: AppContext): Promise<void> {
   bindEvents(context);
   renderWealthPlacement(context);
   renderWealthExplorer(context);
-  if (requestedScene)
-    requestAnimationFrame(() => {
-      must(elements.wealthPlayground, "#wealth-playground").scrollIntoView({ block: "center" });
-    });
+  restoreWealthLocation(context);
 }
 
 async function initialize(context: AppContext): Promise<void> {

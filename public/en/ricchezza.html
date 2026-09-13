@@ -27,10 +27,10 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=208">
-    <link rel="stylesheet" href="/styles.css?v=208">
-    <script defer src="/vendor/echarts.min.js?v=208"></script>
-    <script type="module" src="/app.js?v=208"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=209">
+    <link rel="stylesheet" href="/styles.css?v=209">
+    <script defer src="/vendor/echarts.min.js?v=209"></script>
+    <script type="module" src="/app.js?v=209"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -56,15 +56,12 @@
 
     <main id="contenuto">
       <section class="analysis-section" id="ricchezza">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow"><span></span> Households' wealth, measured by Banca d’Italia</p>
-            <h1>Household wealth:<br>how much, whose, and what it’s made of.</h1>
-          </div>
-          <!-- Fallback text with the snapshot figures: app.js replaces it once wealth.json arrives. -->
-          <p data-wealth-lead>The Italian household halfway up the ranking owns €178,112 in home, accounts and securities, after debts. The wealthiest 10% own 60.6% of all net wealth, the less wealthy half own 7.2%. Here you can see how much wealth there is, how it’s divided, and where you stand.</p>
-        </div>
-
+<header class="page-question"><h1>How much do Italian households own?</h1></header>
+<div id="ricchezza-esplora"><article class="analysis-playground" id="wealth-playground" aria-labelledby="wealth-playground-title" aria-busy="true">
+<header class="playground-head"><div><p class="analysis-number" id="wealth-playground-number"></p><h2 id="wealth-playground-title">Net wealth</h2><p id="wealth-playground-lead"></p><div class="playground-answer" data-playground-answer></div></div><div class="playground-controls" id="wealth-playground-controls"></div></header>
+<div class="playground-stage" id="wealth-playground-stage"></div><div class="playground-readout" id="wealth-playground-readout"></div><div class="playground-euro" id="wealth-playground-euro"></div>
+<footer class="playground-foot"><p id="wealth-playground-boundary"></p><p id="wealth-playground-source"></p></footer></article></div>
+<nav id="wealth-deck" class="section-links" aria-label="On this page"><a href="#wealth-locator-title">Where do you stand?</a><a href="#wealth-composizione">What is this wealth made of?</a><a href="#wealth-distribuzione">How is it divided among households?</a><a href="#wealth-scenario">What if homes were worth more?</a><a href="#wealth-more">3 more questions</a></nav>
         <div class="analysis-pair">
           <article class="analysis-card analysis-card-dark" aria-labelledby="wealth-locator-title">
             <p class="analysis-number">Work out your position</p>
@@ -91,26 +88,33 @@
         </div>
 
 
-        <div class="analysis-explorer" id="ricchezza-esplora">
-          <div class="explorer-intro">
-            <div>
-              <p class="eyebrow"><span></span> Your turn</p>
-              <h2>One question at a time.</h2>
-            </div>
-            <p>Choose a question: the chart and numbers below change to answer it.</p>
-          </div>
-          <div class="question-deck" id="wealth-deck" role="tablist" aria-label="Questions about household wealth"></div>
-          <article class="analysis-playground" id="wealth-playground" aria-live="polite">
-            <header class="playground-head">
-              <div><p class="analysis-number" id="wealth-playground-number"></p><h2 id="wealth-playground-title"></h2><p id="wealth-playground-lead"></p><div class="playground-answer" data-playground-answer></div></div>
-              <div class="playground-controls" id="wealth-playground-controls"></div>
-            </header>
-            <div class="playground-stage" id="wealth-playground-stage"></div>
-            <div class="playground-readout" id="wealth-playground-readout"></div>
-            <div class="playground-euro" id="wealth-playground-euro"></div>
-            <footer class="playground-foot"><p id="wealth-playground-boundary"></p><p id="wealth-playground-source"></p></footer>
-          </article>
-        </div>
+
+<article class="analysis-playground" id="wealth-composizione" aria-labelledby="wealth-composizione-title" aria-busy="true">
+<header class="playground-head"><div><p class="analysis-number" id="wealth-composizione-number"></p><h2 id="wealth-composizione-title">What is this wealth made of?</h2><p id="wealth-composizione-lead"></p><div class="playground-answer" data-playground-answer></div></div><div class="playground-controls" id="wealth-composizione-controls"></div></header>
+<div class="playground-stage" id="wealth-composizione-stage"></div><div class="playground-readout" id="wealth-composizione-readout"></div><div class="playground-euro" id="wealth-composizione-euro"></div>
+<footer class="playground-foot"><p id="wealth-composizione-boundary"></p><p id="wealth-composizione-source"></p></footer></article>
+<article class="analysis-playground" id="wealth-distribuzione" aria-labelledby="wealth-distribuzione-title" aria-busy="true">
+<header class="playground-head"><div><p class="analysis-number" id="wealth-distribuzione-number"></p><h2 id="wealth-distribuzione-title">How is it divided among households?</h2><p id="wealth-distribuzione-lead"></p><div class="playground-answer" data-playground-answer></div></div><div class="playground-controls" id="wealth-distribuzione-controls"></div></header>
+<div class="playground-stage" id="wealth-distribuzione-stage"></div><div class="playground-readout" id="wealth-distribuzione-readout"></div><div class="playground-euro" id="wealth-distribuzione-euro"></div>
+<footer class="playground-foot"><p id="wealth-distribuzione-boundary"></p><p id="wealth-distribuzione-source"></p></footer></article>
+<article class="analysis-playground" id="wealth-scenario" aria-labelledby="wealth-scenario-title" aria-busy="true">
+<header class="playground-head"><div><p class="analysis-number" id="wealth-scenario-number"></p><h2 id="wealth-scenario-title">What if homes were worth more?</h2><p id="wealth-scenario-lead"></p><div class="playground-answer" data-playground-answer></div></div><div class="playground-controls" id="wealth-scenario-controls"></div></header>
+<div class="playground-stage" id="wealth-scenario-stage"></div><div class="playground-readout" id="wealth-scenario-readout"></div><div class="playground-euro" id="wealth-scenario-euro"></div>
+<footer class="playground-foot"><p id="wealth-scenario-boundary"></p><p id="wealth-scenario-source"></p></footer></article>
+<details id="wealth-more" class="page-detail"><summary>3 more questions: the gap, housing costs and deposits</summary>
+<article class="analysis-playground" id="wealth-distanza" aria-labelledby="wealth-distanza-title" aria-busy="true">
+<header class="playground-head"><div><p class="analysis-number" id="wealth-distanza-number"></p><h2 id="wealth-distanza-title">How far away is the top?</h2><p id="wealth-distanza-lead"></p><div class="playground-answer" data-playground-answer></div></div><div class="playground-controls" id="wealth-distanza-controls"></div></header>
+<div class="playground-stage" id="wealth-distanza-stage"></div><div class="playground-readout" id="wealth-distanza-readout"></div><div class="playground-euro" id="wealth-distanza-euro"></div>
+<footer class="playground-foot"><p id="wealth-distanza-boundary"></p><p id="wealth-distanza-source"></p></footer></article>
+<article class="analysis-playground" id="wealth-gradino" aria-labelledby="wealth-gradino-title" aria-busy="true">
+<header class="playground-head"><div><p class="analysis-number" id="wealth-gradino-number"></p><h2 id="wealth-gradino-title">Who struggles to pay for housing?</h2><p id="wealth-gradino-lead"></p><div class="playground-answer" data-playground-answer></div></div><div class="playground-controls" id="wealth-gradino-controls"></div></header>
+<div class="playground-stage" id="wealth-gradino-stage"></div><div class="playground-readout" id="wealth-gradino-readout"></div><div class="playground-euro" id="wealth-gradino-euro"></div>
+<footer class="playground-foot"><p id="wealth-gradino-boundary"></p><p id="wealth-gradino-source"></p></footer></article>
+<article class="analysis-playground" id="wealth-conti" aria-labelledby="wealth-conti-title" aria-busy="true">
+<header class="playground-head"><div><p class="analysis-number" id="wealth-conti-number"></p><h2 id="wealth-conti-title">How much is in accounts and deposits?</h2><p id="wealth-conti-lead"></p><div class="playground-answer" data-playground-answer></div></div><div class="playground-controls" id="wealth-conti-controls"></div></header>
+<div class="playground-stage" id="wealth-conti-stage"></div><div class="playground-readout" id="wealth-conti-readout"></div><div class="playground-euro" id="wealth-conti-euro"></div>
+<footer class="playground-foot"><p id="wealth-conti-boundary"></p><p id="wealth-conti-source"></p></footer></article>
+</details>
         <p class="next-chapter"><a href="/en/debito-pubblico">Next: and how big is the public debt? →</a></p>
       </section>
     </main>

@@ -26,8 +26,9 @@ async function main(): Promise<void> {
         Object.defineProperty(navigator, "clipboard", { value: { writeText: () => Promise.resolve() }, configurable: true });
       });
       await page.goto(origin + scenario.path + "?scene=" + scenario.scene, { waitUntil: "networkidle" });
-      const measures = page.locator(`#${scenario.prefix}-playground [data-playground-measure]`);
-      const chart = page.locator(`#${scenario.prefix}-playground-stage [role="slider"]`);
+      const cardId = scenario.scene === "conti" ? "wealth-conti" : `${scenario.prefix}-playground`;
+      const measures = page.locator(`#${cardId} [data-playground-measure]`);
+      const chart = page.locator(`#${cardId}-stage [role="slider"]`);
       await chart.waitFor();
       if (scenario.measure !== null) {
         const buttons = measures.locator("button[data-mode]");
@@ -56,9 +57,9 @@ async function main(): Promise<void> {
           "Measure change preserves focus"
         );
       }
-      const answer = page.locator(`#${scenario.prefix}-playground [data-playground-answer]`);
+      const answer = page.locator(`#${cardId} [data-playground-answer]`);
       const expected = await answer.innerText();
-      await page.locator(`#${scenario.prefix}-playground .playground-share`).click();
+      await page.locator(`#${cardId} .playground-share`).click();
       const shared = new URL(page.url());
       assert.equal(shared.searchParams.get("anno"), "2020", `${scenario.path}: selected year must be shared`);
       if (scenario.value !== null) assert.equal(shared.searchParams.get("modo"), scenario.value);
@@ -70,7 +71,7 @@ async function main(): Promise<void> {
       await page.locator('.lang-toggle a[lang="en"]').click();
       await page.waitForLoadState("networkidle");
       assert.equal(await chart.getAttribute("aria-valuenow"), "2019", "Language switch must capture the current year even without sharing first");
-      const method = page.locator(`#${scenario.prefix}-playground .card-method`);
+      const method = page.locator(`#${cardId} .card-method`);
       await method.locator("summary").click();
       assert.equal(await method.locator("p").isVisible(), true, "Method remains available after moving it to a disclosure");
       await method.locator("summary").click();

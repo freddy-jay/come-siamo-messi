@@ -339,7 +339,7 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
     });
     must(els.boundary, "confini del pannello").textContent = view.boundary;
     const boundary = els.boundary;
-    if (boundary && !boundary.closest("details") && boundary.parentElement?.classList.contains("playground-foot")) {
+    if (boundary && !boundary.closest(".card-method") && boundary.parentElement?.classList.contains("playground-foot")) {
       const details = document.createElement("details");
       details.className = "supporting-details card-method";
       const summary = document.createElement("summary");

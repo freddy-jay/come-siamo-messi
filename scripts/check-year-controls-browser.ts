@@ -81,7 +81,7 @@ try {
     const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme });
     await page.goto(`${origin}/${config.path}?scene=${config.scene}`, { waitUntil: "networkidle" });
     const card = page.locator(
-      config.prefix === "pensions" ? "#pensions-funding" : config.prefix === "debt" ? `#debt-${config.scene}` : `#${config.prefix}-playground`
+      config.prefix === "pensions" ? "#pensions-funding" : config.prefix === "debt" ? `#debt-${config.scene}` : `#wealth-${config.scene}`
     );
     const all = card.locator(".playground-years [data-all-years]");
     await all.click();

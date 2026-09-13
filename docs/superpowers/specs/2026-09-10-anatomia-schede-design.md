@@ -50,6 +50,14 @@ non limitano il nuovo incarico. Piano: ../plans/2026-09-13-riordino-design-pr24.
   indice restano consultabili come nominali, con tratteggio e separazione della linea;
   il confronto non sottrae valori su basi diverse. Le barre nominali sono tratteggiate.
   Commit/push autorizzati sul branch della PR; merge riservato all'utente.
+- Ricchezza: quattro sezioni principali (patrimonio, composizione, distribuzione,
+  simulazione delle case); distanza, costi della casa e depositi nell'espansione
+  “Altre 3 domande”. Questa mappatura adatta i richiami del mockup alle sette scene
+  effettive e alla successiva richiesta di aprire con la mediana. Il calcolatore viene
+  dopo patrimonio e andamento. Nessuna scena scompare; anno e confronto mantengono
+  i parametri precedenti. I link diretti aprono i dettagli e saltano alla destinazione
+  senza animare uno scorrimento lungo. Gli approfondimenti conservano a loro volta
+  Metodo e limiti espandibili. Le interazioni ridisegnano solo la propria scheda.
 
 Fonte: handoff «Revisione e specifica · 9 settembre 2026» (`App evaluation and update checklist.zip`,
 `design_handoff_mobile_first/`), specifiche 1 e 3 di 5, nella versione che contiene la schermata

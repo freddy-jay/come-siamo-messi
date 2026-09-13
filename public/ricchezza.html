@@ -27,10 +27,10 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=208">
-    <link rel="stylesheet" href="/styles.css?v=208">
-    <script defer src="/vendor/echarts.min.js?v=208"></script>
-    <script type="module" src="/app.js?v=208"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=209">
+    <link rel="stylesheet" href="/styles.css?v=209">
+    <script defer src="/vendor/echarts.min.js?v=209"></script>
+    <script type="module" src="/app.js?v=209"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -56,15 +56,12 @@
 
     <main id="contenuto">
       <section class="analysis-section" id="ricchezza">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow"><span></span> Il patrimonio delle famiglie, misurato dalla Banca d’Italia</p>
-            <h1>Ricchezza delle famiglie:<br>quanta, di chi, com’è fatta.</h1>
-          </div>
-          <!-- Testo di riserva con i numeri dello snapshot: app.js lo riscrive quando wealth.json arriva. -->
-          <p data-wealth-lead>La famiglia italiana a metà classifica possiede 178.112 € fra casa, conti e titoli, tolti i debiti. Il 10% più ricco possiede il 60,6% di tutta la ricchezza netta, la metà meno ricca il 7,2%. Qui puoi vedere quanta ricchezza c’è, come è divisa, e dove ti collochi tu.</p>
-        </div>
-
+<header class="page-question"><h1>Quanto possiedono le famiglie italiane?</h1></header>
+<div id="ricchezza-esplora"><article class="analysis-playground" id="wealth-playground" aria-labelledby="wealth-playground-title" aria-busy="true">
+<header class="playground-head"><div><p class="analysis-number" id="wealth-playground-number"></p><h2 id="wealth-playground-title">Il patrimonio netto</h2><p id="wealth-playground-lead"></p><div class="playground-answer" data-playground-answer></div></div><div class="playground-controls" id="wealth-playground-controls"></div></header>
+<div class="playground-stage" id="wealth-playground-stage"></div><div class="playground-readout" id="wealth-playground-readout"></div><div class="playground-euro" id="wealth-playground-euro"></div>
+<footer class="playground-foot"><p id="wealth-playground-boundary"></p><p id="wealth-playground-source"></p></footer></article></div>
+<nav id="wealth-deck" class="section-links" aria-label="In questa pagina"><a href="#wealth-locator-title">Dove ti collochi?</a><a href="#wealth-composizione">Com’è fatta questa ricchezza?</a><a href="#wealth-distribuzione">Come è divisa tra le famiglie?</a><a href="#wealth-scenario">E se le case valessero di più?</a><a href="#wealth-more">Altre 3 domande</a></nav>
         <div class="analysis-pair">
           <article class="analysis-card analysis-card-dark" aria-labelledby="wealth-locator-title">
             <p class="analysis-number">Calcola la tua posizione</p>
@@ -91,26 +88,33 @@
         </div>
 
 
-        <div class="analysis-explorer" id="ricchezza-esplora">
-          <div class="explorer-intro">
-            <div>
-              <p class="eyebrow"><span></span> Tocca a te</p>
-              <h2>Una domanda alla volta.</h2>
-            </div>
-            <p>Scegli una domanda: il grafico e i numeri qui sotto cambiano per risponderti.</p>
-          </div>
-          <div class="question-deck" id="wealth-deck" role="tablist" aria-label="Domande sulla ricchezza delle famiglie"></div>
-          <article class="analysis-playground" id="wealth-playground" aria-live="polite">
-            <header class="playground-head">
-              <div><p class="analysis-number" id="wealth-playground-number"></p><h2 id="wealth-playground-title"></h2><p id="wealth-playground-lead"></p><div class="playground-answer" data-playground-answer></div></div>
-              <div class="playground-controls" id="wealth-playground-controls"></div>
-            </header>
-            <div class="playground-stage" id="wealth-playground-stage"></div>
-            <div class="playground-readout" id="wealth-playground-readout"></div>
-            <div class="playground-euro" id="wealth-playground-euro"></div>
-            <footer class="playground-foot"><p id="wealth-playground-boundary"></p><p id="wealth-playground-source"></p></footer>
-          </article>
-        </div>
+
+<article class="analysis-playground" id="wealth-composizione" aria-labelledby="wealth-composizione-title" aria-busy="true">
+<header class="playground-head"><div><p class="analysis-number" id="wealth-composizione-number"></p><h2 id="wealth-composizione-title">Com’è fatta questa ricchezza?</h2><p id="wealth-composizione-lead"></p><div class="playground-answer" data-playground-answer></div></div><div class="playground-controls" id="wealth-composizione-controls"></div></header>
+<div class="playground-stage" id="wealth-composizione-stage"></div><div class="playground-readout" id="wealth-composizione-readout"></div><div class="playground-euro" id="wealth-composizione-euro"></div>
+<footer class="playground-foot"><p id="wealth-composizione-boundary"></p><p id="wealth-composizione-source"></p></footer></article>
+<article class="analysis-playground" id="wealth-distribuzione" aria-labelledby="wealth-distribuzione-title" aria-busy="true">
+<header class="playground-head"><div><p class="analysis-number" id="wealth-distribuzione-number"></p><h2 id="wealth-distribuzione-title">Come è divisa tra le famiglie?</h2><p id="wealth-distribuzione-lead"></p><div class="playground-answer" data-playground-answer></div></div><div class="playground-controls" id="wealth-distribuzione-controls"></div></header>
+<div class="playground-stage" id="wealth-distribuzione-stage"></div><div class="playground-readout" id="wealth-distribuzione-readout"></div><div class="playground-euro" id="wealth-distribuzione-euro"></div>
+<footer class="playground-foot"><p id="wealth-distribuzione-boundary"></p><p id="wealth-distribuzione-source"></p></footer></article>
+<article class="analysis-playground" id="wealth-scenario" aria-labelledby="wealth-scenario-title" aria-busy="true">
+<header class="playground-head"><div><p class="analysis-number" id="wealth-scenario-number"></p><h2 id="wealth-scenario-title">E se le case valessero di più?</h2><p id="wealth-scenario-lead"></p><div class="playground-answer" data-playground-answer></div></div><div class="playground-controls" id="wealth-scenario-controls"></div></header>
+<div class="playground-stage" id="wealth-scenario-stage"></div><div class="playground-readout" id="wealth-scenario-readout"></div><div class="playground-euro" id="wealth-scenario-euro"></div>
+<footer class="playground-foot"><p id="wealth-scenario-boundary"></p><p id="wealth-scenario-source"></p></footer></article>
+<details id="wealth-more" class="page-detail"><summary>Altre 3 domande: distanza, costi della casa e depositi</summary>
+<article class="analysis-playground" id="wealth-distanza" aria-labelledby="wealth-distanza-title" aria-busy="true">
+<header class="playground-head"><div><p class="analysis-number" id="wealth-distanza-number"></p><h2 id="wealth-distanza-title">Quanto è lontana la cima?</h2><p id="wealth-distanza-lead"></p><div class="playground-answer" data-playground-answer></div></div><div class="playground-controls" id="wealth-distanza-controls"></div></header>
+<div class="playground-stage" id="wealth-distanza-stage"></div><div class="playground-readout" id="wealth-distanza-readout"></div><div class="playground-euro" id="wealth-distanza-euro"></div>
+<footer class="playground-foot"><p id="wealth-distanza-boundary"></p><p id="wealth-distanza-source"></p></footer></article>
+<article class="analysis-playground" id="wealth-gradino" aria-labelledby="wealth-gradino-title" aria-busy="true">
+<header class="playground-head"><div><p class="analysis-number" id="wealth-gradino-number"></p><h2 id="wealth-gradino-title">Chi fatica a pagare la casa?</h2><p id="wealth-gradino-lead"></p><div class="playground-answer" data-playground-answer></div></div><div class="playground-controls" id="wealth-gradino-controls"></div></header>
+<div class="playground-stage" id="wealth-gradino-stage"></div><div class="playground-readout" id="wealth-gradino-readout"></div><div class="playground-euro" id="wealth-gradino-euro"></div>
+<footer class="playground-foot"><p id="wealth-gradino-boundary"></p><p id="wealth-gradino-source"></p></footer></article>
+<article class="analysis-playground" id="wealth-conti" aria-labelledby="wealth-conti-title" aria-busy="true">
+<header class="playground-head"><div><p class="analysis-number" id="wealth-conti-number"></p><h2 id="wealth-conti-title">Quanto c’è su conti e depositi?</h2><p id="wealth-conti-lead"></p><div class="playground-answer" data-playground-answer></div></div><div class="playground-controls" id="wealth-conti-controls"></div></header>
+<div class="playground-stage" id="wealth-conti-stage"></div><div class="playground-readout" id="wealth-conti-readout"></div><div class="playground-euro" id="wealth-conti-euro"></div>
+<footer class="playground-foot"><p id="wealth-conti-boundary"></p><p id="wealth-conti-source"></p></footer></article>
+</details>
         <p class="next-chapter"><a href="/debito-pubblico">Continua: e il debito pubblico, quanto pesa? →</a></p>
       </section>
     </main>

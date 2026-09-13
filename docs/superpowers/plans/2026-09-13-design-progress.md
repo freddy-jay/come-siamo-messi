@@ -195,6 +195,46 @@ nelle 12 combinazioni larghezza/tema/lingua. Nuovo driver:
 primo schermo, pagina completa, tre composizioni e interessi aperti. Queste catture
 non sostituiscono il report finale. Check locale: 176 test verdi.
 
+### Ricchezza riordinata
+
+Mediana e andamento aprono la pagina; Mediana, Media e Totale restano tab della
+stessa risposta. Il calcolatore segue la risposta generale, conservando soglie,
+interpolazione dichiarata, estremi e spiegazione della media senza immobili.
+Quattro scene sono sezioni persistenti: patrimonio, composizione, distribuzione e
+simulazione. Distanza, costi della casa e depositi sono in “Altre 3 domande”. La scelta
+adatta il mockup alle sette scene effettive e alla richiesta successiva di mediana prima.
+
+Ogni sezione ha stato indipendente e conserva le chiavi URL dei confronti precedenti.
+I vecchi anchor del playground sono tradotti nella sezione equivalente; le espansioni
+si aprono e il salto è immediato, evitando lo scorrimento animato di oltre un secondo.
+Anche l'anchor diretto, senza parametro scene, conserva la destinazione al cambio lingua.
+Metodo e limiti rimangono espandibili anche nelle tre domande già dentro un details.
+
+Compattati testi ripetuti, occhiello e piede. Timeline desktop adattiva; barre
+categoriali con 64 px per riga su desktop, 52 px alle larghezze inferiori, più margini
+della tela. La simulazione ha righe desktop da almeno 80 px e scala monetaria fissa.
+Queste altezze seguono il numero di categorie; non dipendono dall'espansione delle note.
+
+Corrette regressioni sui dati mancanti: la nota di stima resta presente anche senza
+medie di gruppo; una composizione di fascia mancante non usa il totale nazionale;
+distribuzione e simulazione richiedono tutte le sei fasce e non normalizzano le residue.
+I valori invalidi dei filtri sono ricondotti alla lettura effettivamente mostrata.
+
+Profilo locale: venti cambi d'anno chiamano setOption venti volte sul solo patrimonio,
+zero sulle altre due tele inizializzate e zero tele nelle domande chiuse. Una singola
+prova ha mediana sincrona 2,3 ms e massimo 4,2 ms: non è una misura INP sul deployment.
+Evidenza: `output/design-before-after/performance-wealth.json` nel checkout principale.
+Il caricamento degli import non necessari e la lentezza Vercel restano nel residuo.
+
+Driver `check-wealth-order-browser.ts`: primo schermo, quattro/tre sezioni, input del
+calcolatore conservato, assenza di ridisegni estranei, anchor, confronto, lingua e dati
+mancanti. Il driver dell'inflazione copre ora anche tutte le sei scene con valori in euro
+di Ricchezza; le quote restano invariate. Catture intermedie `qa-wealth/`: 12 combinazioni
+IT/EN, chiaro/scuro, 390/820/1280, con primo schermo, pagina intera, quattro card ed
+espansione (84 PNG). Nessun overflow o errore JS nelle catture; ispezione visiva di
+primi schermi e card principali nelle tre larghezze e nei due temi. Non è il report finale.
+Cache-buster 209. Check locale: 176 test verdi; build 100 asset; traduzioni mancanti {}.
+
 ### Residuo aggiornato
 
 1. Completare gli stati iniziali aggiuntivi quando si affrontano i relativi controlli.
@@ -207,7 +247,7 @@ non sostituiscono il report finale. Check locale: 176 test verdi.
    completare legende e verificare tutte le scene, inclusa /analisi.
 7. Includere Pensioni nella verifica finale trasversale dopo gli altri riordini.
 8. Includere Debito nella verifica finale trasversale dopo gli altri riordini.
-9. Riordino Ricchezza.
+9. Includere Ricchezza nella verifica finale trasversale dopo gli altri riordini.
 10. Regioni, Europa, Lavoro, Crescita, Pressione fiscale, Previsto e speso.
 11. Home, Le mie tasse, Redditi, Catalogo.
 12. Navigazione/anchor/fonti e verifica /analisi.
