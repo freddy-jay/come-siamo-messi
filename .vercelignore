@@ -123,3 +123,9 @@
 !/public/en/pressione-fiscale.html
 !/public/lavoro.html
 !/public/pressione-fiscale.html
+
+# Standalone design preview served by branch deployments.
+!/public/mockups/
+!/public/mockups/percorsi.html
+!/public/mockup-percorsi.css
+!/public/mockup-percorsi.js

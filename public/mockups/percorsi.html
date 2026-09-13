@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="description" content="Anteprima di design: due percorsi per capire i temi italiani o consultare direttamente i dati." />
+    <title>Anteprima dei due percorsi · Come siamo messi?</title>
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192" />
+    <link rel="stylesheet" href="/mockup-percorsi.css?v=3" />
+    <script type="module" src="/mockup-percorsi.js?v=3"></script>
+    <!-- prettier-ignore -->
+    <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+    <script defer src="/_vercel/insights/script.js"></script>
+  </head>
+  <body>
+    <div id="csm-paths" lang="it" aria-label="Come siamo messi: home, percorso per capire e percorso dati">
+      <header class="csm-header">
+        <button class="csm-brand" type="button" data-page="home" aria-label="Come siamo messi? Torna alla home">
+          <span class="csm-brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>Come siamo messi?
+        </button>
+        <nav class="csm-nav" aria-label="Navigazione principale">
+          <button type="button" data-page="home" aria-current="page">Home</button>
+          <button type="button" data-page="learn">Voglio capire</button>
+          <button type="button" data-page="data">Voglio i dati</button>
+        </nav>
+        <button class="csm-theme" type="button" id="csm-theme" aria-label="Cambia tema chiaro o scuro"><span aria-hidden="true">◐</span></button>
+      </header>
+      <main>
+        <section class="csm-page" id="csm-home" aria-label="Home">
+          <div class="csm-hero">
+            <div>
+              <p class="csm-eyebrow">Una domanda sull’Italia · <span data-year>2025</span></p>
+              <h1>Di chi è la ricchezza<br />delle famiglie italiane?</h1>
+              <p class="csm-lead">
+                Il 10% più ricco possiede il <strong data-top-share>60,6%</strong> del patrimonio netto: case, risparmi e altri beni, tolti i debiti.
+              </p>
+              <p class="csm-source">
+                Banca d’Italia · Conti distributivi sulla ricchezza · IV trimestre <span data-year>2025</span>. Statistiche sperimentali.
+              </p>
+            </div>
+            <figure class="csm-hero-visual" aria-label="Il 10% più ricco delle famiglie possiede il 60,6% della ricchezza netta" id="csm-home-chart">
+              <div class="csm-bar-label"><span>Le famiglie più ricche</span><strong>10%</strong></div>
+              <div class="csm-track" aria-hidden="true"><span style="width: 10%"></span></div>
+              <div class="csm-bar-label"><span>La loro quota di ricchezza</span><strong data-top-share>60,6%</strong></div>
+              <div class="csm-track" aria-hidden="true"><span data-share-bar style="width: 60.6%"></span></div>
+              <figcaption class="csm-source">Ogni barra intera rappresenta il 100%.<br />Elaborazione grafica su dati Banca d’Italia.</figcaption>
+            </figure>
+          </div>
+          <div class="csm-route-grid">
+            <article class="csm-route csm-route-learn">
+              <div class="csm-route-label">Un concetto alla volta</div>
+              <h2>Voglio capire</h2>
+              <p>Segui una breve spiegazione e prova a confrontare i numeri.</p>
+              <button class="csm-btn csm-btn-green" type="button" data-page="learn">Apri la pillola <span aria-hidden="true">→</span></button>
+            </article>
+            <article class="csm-route">
+              <div class="csm-route-label">Il quadro completo</div>
+              <h2>Voglio vedere i dati</h2>
+              <p>Consulta subito grafici, serie storiche e tabelle.</p>
+              <button class="csm-btn" type="button" data-page="data">Apri tutti i dati <span aria-hidden="true">→</span></button>
+            </article>
+          </div>
+          <div class="csm-topics" aria-label="Altri temi sul sito attuale">
+            <span>Altri temi sul sito</span><a href="https://www.comesiamomessi.it/redditi" target="_blank" rel="noopener noreferrer">Redditi ↗</a
+            ><a href="https://www.comesiamomessi.it/le-mie-tasse" target="_blank" rel="noopener noreferrer">Tasse ↗</a
+            ><a href="https://www.comesiamomessi.it/pensioni" target="_blank" rel="noopener noreferrer">Pensioni ↗</a
+            ><a href="https://www.comesiamomessi.it/debito-pubblico" target="_blank" rel="noopener noreferrer">Debito ↗</a
+            ><a href="https://www.comesiamomessi.it/lavoro" target="_blank" rel="noopener noreferrer">Lavoro ↗</a
+            ><a href="https://www.comesiamomessi.it/europa" target="_blank" rel="noopener noreferrer">Europa ↗</a>
+          </div>
+        </section>
+        <section class="csm-page" id="csm-learn" aria-label="Percorso: voglio capire" hidden>
+          <div class="csm-crumb">
+            <button type="button" data-page="home">Home</button><span>/</span><span>Voglio capire</span><span>/</span><span>Ricchezza delle famiglie</span>
+          </div>
+          <div class="csm-lesson-layout">
+            <article class="csm-lesson-main">
+              <div class="csm-lesson-meta">
+                <p class="csm-eyebrow">Ricchezza · circa 3 minuti</p>
+                <span id="csm-step-count">1 di 3</span>
+              </div>
+              <div id="csm-lesson-content" aria-live="polite"></div>
+              <div class="csm-lesson-bottom">
+                <button class="csm-link" type="button" data-page="data">Vai direttamente ai dati <span aria-hidden="true">↗</span></button
+                ><button class="csm-btn csm-btn-green" type="button" id="csm-next-step">Che cosa conta? →</button>
+              </div>
+              <p class="csm-source" id="csm-lesson-source"></p>
+            </article>
+            <aside class="csm-lesson-index" aria-label="Passaggi della pillola">
+              <p class="csm-eyebrow">Dentro questa pillola</p>
+              <button class="csm-step" type="button" data-step="0" aria-current="step"><span>1</span>Chi la possiede</button>
+              <button class="csm-step" type="button" data-step="1"><span>2</span>Che cosa conta</button>
+              <button class="csm-step" type="button" data-step="2"><span>3</span>La famiglia a metà</button>
+            </aside>
+          </div>
+        </section>
+        <section class="csm-page" id="csm-data" aria-label="Percorso: voglio vedere i dati" hidden>
+          <div class="csm-crumb">
+            <button type="button" data-page="home">Home</button><span>/</span><span>Voglio vedere i dati</span><span>/</span
+            ><span>Ricchezza delle famiglie</span>
+          </div>
+          <div class="csm-data-heading">
+            <div>
+              <p class="csm-eyebrow">Banca d’Italia · IV trimestre <span data-year>2025</span></p>
+              <h1>Quanta ricchezza hanno le famiglie?</h1>
+              <p class="csm-lead" id="csm-data-answer"></p>
+            </div>
+            <label class="csm-year-label" for="csm-year">Anno<select id="csm-year"></select></label>
+          </div>
+          <div class="csm-metrics" id="csm-metrics"></div>
+          <div class="csm-data-charts">
+            <figure class="csm-chart">
+              <h2>Come è distribuita</h2>
+              <p>Quota del patrimonio netto · <span data-year>2025</span></p>
+              <div class="csm-distribution" id="csm-distribution"></div>
+              <figcaption class="csm-source">Il gruppo centrale è il 40% tra la metà meno ricca e il 10% più ricco. Quota calcolata per differenza.</figcaption>
+            </figure>
+            <figure class="csm-chart">
+              <h2>Come cambia la concentrazione</h2>
+              <p>Quota del patrimonio del 10% più ricco · %</p>
+              <svg id="csm-trend" class="csm-line-chart" role="img" aria-label="Quota del patrimonio del 10% più ricco, dal 2010 al 2025"></svg>
+              <figcaption id="csm-trend-summary" class="csm-chart-summary"></figcaption>
+            </figure>
+          </div>
+          <div class="csm-reading-link">
+            <div>
+              <h3>Vuoi capire che cosa c’è dietro?</h3>
+              <p>Gli stessi numeri, spiegati un passaggio alla volta.</p>
+            </div>
+            <button type="button" class="csm-btn csm-btn-quiet" data-page="learn">Apri la pillola <span aria-hidden="true">→</span></button>
+          </div>
+          <div class="csm-table-head">
+            <h2>La serie completa</h2>
+            <a class="csm-link" id="csm-csv" download="ricchezza-famiglie-2010-2025.csv">Scarica CSV </a>
+          </div>
+          <p class="csm-small">Valori monetari nominali, senza correzione per l’inflazione. Ultimo trimestre di ogni anno.</p>
+          <div class="csm-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Anno</th>
+                  <th scope="col" class="csm-table-extra">Totale<br />miliardi €</th>
+                  <th scope="col">Mediana<br />€ per famiglia</th>
+                  <th scope="col">Quota del<br />10% più ricco</th>
+                  <th scope="col" class="csm-table-extra">Quota del<br />50% meno ricco</th>
+                </tr>
+              </thead>
+              <tbody id="csm-table-body"></tbody>
+            </table>
+          </div>
+          <p class="csm-source">
+            <strong>Fonte:</strong>
+            <a
+              href="https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Banca d’Italia, Conti distributivi sulla ricchezza delle famiglie italiane (DWA)</a
+            >. Statistiche sperimentali. Dati dello snapshot del sito acquisito l’11 agosto 2026. La mediana è il valore a metà dell’ordinamento delle famiglie
+            per ricchezza. Il CSV contiene gli indicatori mostrati in questa anteprima.
+            <a
+              href="https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/Conti-Distributivi-della-Ricchezza-2010q4-2025q4.xlsx"
+              target="_blank"
+              rel="noopener noreferrer"
+              >File originale della fonte ↗</a
+            >
+          </p>
+        </section>
+      </main>
+      <footer class="csm-footer"><strong>Come siamo messi?</strong><span>Anteprima di design · esempio: ricchezza delle famiglie</span></footer>
+    </div>
+    <noscript>Per usare questa anteprima attiva JavaScript. <a href="/ricchezza">Apri la pagina sulla ricchezza del sito.</a></noscript>
+  </body>
+</html>
