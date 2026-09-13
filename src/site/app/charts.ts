@@ -903,8 +903,15 @@ export function mountStackedBar(
 // Barre orizzontali ECharts per la scomposizione in categorie (finanziamento pensioni,
 // strumenti/detentori/durate del debito). Il tocco su una barra o sulla sua etichetta
 // apre la spiegazione nel riquadro sotto il grafico.
-export function categoryBarStage(items: readonly CategoryBarItem[], selected: CategoryBarItem, ariaLabel: string, key = "slice"): string {
-  const total = items.reduce((sum, item) => sum + item.value, 0) || 1;
+// Un totale esplicito conserva la base ufficiale quando le quote arrotondate non
+// sommano a 100. Deve essere positivo e nella stessa unità degli importi.
+export function categoryBarStage(
+  items: readonly CategoryBarItem[],
+  selected: CategoryBarItem,
+  ariaLabel: string,
+  key = "slice",
+  total = items.reduce((sum, item) => sum + item.value, 0) || 1
+): string {
   // Il grafico ECharts è un'immagine sola: senza questi pulsanti la scelta di una voce
   // passerebbe solo dal click, e su schermo stretto la barra mostra la sola percentuale.
   const legend = items
@@ -921,14 +928,14 @@ export function mountCategoryBars(
   stage: HTMLElement,
   items: readonly CategoryBarItem[],
   selectedKey: string | undefined,
-  onSelectKey: (key: string) => void
+  onSelectKey: (key: string) => void,
+  total = items.reduce((sum, item) => sum + item.value, 0) || 1
 ): void {
   const node = stage.querySelector(".stage-echart");
   const library = echartsLibrary();
   if (!library || node === null) return;
   const container = mustBe(node, HTMLElement, ".stage-echart");
   const chart = chartFor(library, container);
-  const total = items.reduce((sum, item) => sum + item.value, 0) || 1;
   // Su contenitori stretti "1063,2 mld € · 34,3%" non sta né dentro né fuori dalla barra:
   // resta solo la percentuale, l'importo completo è nel riquadro di spiegazione e nei numeri sotto.
   const narrow = container.clientWidth > 0 && container.clientWidth < 520;
@@ -999,7 +1006,7 @@ export function mountCategoryBars(
     onSelectKey,
     narrow,
     remount: () => {
-      mountCategoryBars(ctx, stage, items, selectedKey, onSelectKey);
+      mountCategoryBars(ctx, stage, items, selectedKey, onSelectKey, total);
     }
   });
   if (!barsBound) {

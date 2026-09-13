@@ -5,6 +5,13 @@ con `5f38135` portato dentro l'11 settembre.
 
 ## Estensione autorizzata il 13 settembre 2026
 
+Le percentuali della distribuzione della ricchezza usano lo stesso denominatore
+ufficiale nella risposta, nella legenda e sulle barre. Le quote arrotondate non sono
+rinormalizzate a 100%; l'eventuale scarto della somma è dichiarato nel metodo.
+In inglese si conservano i titoli ufficiali «Rendiconto generale dello Stato» e
+«Politiche previdenziali» anche nei riferimenti sintetici, così come i titoli dei
+Conti distributivi di Banca d'Italia e dei Conti Pubblici Territoriali.
+
 Home: carosello conservato, registro iniziale a tutte le larghezze; entrate e spese
 affiancate da 992 px, in colonna sotto. Risposta prima di anno e rivalutazione,
 sei voci di spesa e un’espansione nativa per le altre. Sankey creato su richiesta,
@@ -18,6 +25,8 @@ reddito iniziale dimostrativo dichiarato (30.000 €), senza attribuirgli una me
 che lo snapshot per classi non identifica puntualmente. Cinque righe subito visibili,
 le altre in un dettaglio nativo che resta aperto durante aggiornamenti e cambio tema.
 Importo manuale, stima del portale e proporzioni del rendiconto restano distinti.
+I contributi seguono lo scontrino a tutta larghezza; da 992 px i tre importi sono
+affiancati, per evitare una colonna lunga accanto a una ricevuta compatta.
 Restano visibili euro e quote insieme: non aggiungere tab decorative per informazioni
 già leggibili. Il primo schermo deve dare un fatto utile senza compilare il modulo.
 

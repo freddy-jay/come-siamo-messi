@@ -19,7 +19,8 @@ Le mie tasse apre con la voce principale dello scontrino, calcolata dallo snapsh
 e un reddito dimostrativo dichiarato di 30.000 €. La mediana non viene inventata dai
 valori del mockup. Cinque righe sono subito visibili; “Vedi lo scontrino completo”
 conserva le altre voci, i nomi ufficiali e i dettagli. Stima e importo inserito a mano
-restano distinti. Verifica IT/EN, temi, larghezze e dati mancanti:
+restano distinti. I contributi seguono lo scontrino a tutta larghezza, con i tre
+importi affiancati sul desktop. Verifica IT/EN, temi, larghezze e dati mancanti:
 `node scripts/check-taxes-design-browser.ts`.
 
 I link delle scene di Pensioni, Debito e Ricchezza conservano anno, misura e selezioni
@@ -62,6 +63,9 @@ saldo in un dettaglio espandibile. I link precedenti aprono le sezioni equivalen
 Verifica browser: `node scripts/check-debt-order-browser.ts`, con gli stessi parametri.
 
 Ricchezza apre con patrimonio mediano e andamento, con tab Mediana, Media e Totale.
+Nella distribuzione per fasce, risposta, legenda e barre conservano la quota
+pubblicata: il denominatore è il patrimonio nazionale, non la somma delle fasce
+arrotondate. Le quote possono quindi sommare a 99,9% senza essere rinormalizzate.
 Il calcolatore segue la risposta generale. Composizione, distribuzione e simulazione
 sulle case sono sezioni distinte; distanza, costi della casa e depositi sono raccolti
 in “Altre 3 domande”. I link precedenti aprono la sezione equivalente e conservano

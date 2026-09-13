@@ -625,3 +625,44 @@ passa anche il resize a 320 px, oltre a 390/820/1280, in IT/EN.
 Cache 220. Check completo verde, 180 test; build verde, 108 asset; traduzioni {}.
 Sul precedente commit 326cdc7 i due check remoti e Vercel sono verdi; PR aperta,
 merge non effettuato. Il report finale e l'audit degli stati aggiuntivi restano aperti.
+
+## Coerenza delle quote e nomi delle fonti
+
+La matrice `qa-final-audit-220/` sul commit 4746059 copre tutti i 162 stati iniziali
+senza errori JavaScript, overflow, controlli piccoli o testi SVG fuori bordo.
+`qa-final-states-220/` aggiunge 27 coppie storiche e di condivisione delle tre pagine
+principali. Inventario meccanico affidato a Luna low, poi verificato: 189 coppie con
+primo schermo e pagina completa; i ritagli delle card sono facoltativi e separati.
+
+La revisione visiva ha coperto Home, Pensioni e Debito nelle 12 combinazioni ciascuna,
+poi Ricchezza IT chiaro alle tre larghezze. Non è ancora una revisione visiva esaustiva.
+Ha rilevato due incoerenze: nomi ufficiali tradotti in inglese e quota della fascia
+più ricca pari a 60,6% nella risposta ma 60,7% su barra e legenda.
+
+I riferimenti EN conservano ora «Rendiconto generale dello Stato», «Politiche
+previdenziali», «Conti distributivi sulla ricchezza delle famiglie» e i nomi ufficiali
+dei CPT e degli enti titolari. La correzione meccanica dei due ultimi riferimenti
+è stata affidata a Luna low e controllata nella diff.
+`categoryBarStage` e `mountCategoryBars` accettano un totale esplicito;
+la distribuzione Ricchezza passa il patrimonio nazionale, anche al remount dopo resize.
+Le altre categorie mantengono la base precedente. La nota metodologica spiega la somma
+delle quote arrotondate senza giustificare due percentuali diverse per la stessa fascia.
+
+Regressione browser riprodotta prima del fix (legenda 60,7%) e poi verde nelle 12
+combinazioni IT/EN, temi e larghezze. Il driver `check-wealth-order-browser.ts` controlla
+anche la coerenza fra risposta, legenda e testo SVG; sei esecuzioni verdi includono
+riordino, link storici, lingua, indipendenza dei grafici e dati mancanti.
+La QA delle fonti EN copre Home e Pensioni in 12 combinazioni e il dettaglio statale
+in sei ritagli. Evidenze nel checkout principale: `qa-official-sources-221/` e
+`qa-wealth-shares-221/`. I ritagli isolati della distribuzione nascondono il menu fisso
+solo durante la cattura per evitare la sovrapposizione introdotta dal browser.
+
+Cache 221. Check completo verde, 180 test; build verde, 108 asset; traduzioni {}.
+La revisione desktop di Le mie tasse ha inoltre rilevato una colonna contributiva
+troppo lunga, con vuoto sotto lo scontrino. I contributi ora seguono la ricevuta a
+tutta larghezza e i tre importi sono affiancati da 992 px; il DOM conserva l'ordine
+input, scontrino, contributi. Driver fiscale verde nelle 12 combinazioni e con dati
+mancanti; quattro catture desktop IT/EN e chiaro/scuro ispezionate in
+`qa-tax-columns-221/`. Nessuna nuova dipendenza o elaborazione al caricamento.
+Le catture finali interessate vanno rigenerate dopo il commit. Restano revisione delle
+altre pagine e stati espansi, report HTML/PDF/manifest e verifica del merge dell'utente.

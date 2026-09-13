@@ -1335,13 +1335,13 @@ i.mix-financial { background: var(--stack-3); }
    proporzionale alla quota, disegnata dentro il pulsante (.tax-line-bar) con il fondo
    scala sulla voce più grande, come mountCategoryBars. */
 .taxes-section { padding: 90px max(32px, calc((100% - 1320px) / 2)) 100px; background: var(--card); }
-/* Su desktop: dati a sinistra (input sopra, contributi sotto), scontrino a destra su
-   tutta l'altezza. Su mobile diventa una colonna sola nell'ordine di lettura giusto:
-   input → scontrino → contributi. */
+/* Input e scontrino affiancati sul desktop, contributi sotto a tutta larghezza:
+   la spiegazione non allunga una sola colonna lasciando vuoto sotto la ricevuta.
+   Su mobile resta l'ordine input → scontrino → contributi. */
 .tax-receipt-layout {
   display: grid; gap: 20px 48px; align-items: start;
   grid-template-columns: .36fr .64fr;
-  grid-template-areas: "input scontrino" "contributi scontrino";
+  grid-template-areas: "input scontrino" "contributi contributi";
   align-content: start;
 }
 .tax-inputs { grid-area: input; }
@@ -1410,6 +1410,9 @@ i.mix-financial { background: var(--stack-3); }
 .tax-contrib h3 { margin: 0 0 8px; font-family: var(--font-display); font-size: 20px; letter-spacing: var(--tracking-short); line-height: 1.15; }
 .tax-contrib-intro { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
 .tax-contrib-cards { margin-top: 16px; display: grid; grid-template-columns: 1fr; gap: 12px; }
+@media (min-width: 992px) {
+  .tax-contrib-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+}
 .tax-contrib-cards > div { padding: 16px 0; border-top: 1px solid var(--line); }
 .tax-contrib-cards span { display: block; color: var(--muted); font-size: 12px; font-weight: 700; }
 .tax-contrib-cards b { display: block; margin: 8px 0 4px; font-family: var(--font-display); font-size: clamp(20px, 2.2vw, 28px); letter-spacing: var(--tracking-short); }

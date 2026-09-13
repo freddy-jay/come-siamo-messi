@@ -124,7 +124,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Fonte:": "Source:",
   "Apri il menu": "Open the menu",
   "Banca dati Eurostat": "Eurostat database",
-  "Conti distributivi Banca d’Italia": "Banca d’Italia distributional accounts",
+  "Conti distributivi Banca d’Italia": "Banca d’Italia, Conti distributivi",
   "API ufficiali BDAP": "Official BDAP APIs",
   "Catalogo dei dati": "Data catalogue",
   pagina: "page",
@@ -405,15 +405,15 @@ export const EN: Readonly<Record<string, string>> = {
   "Dal {0}": "Since {0}",
   "dal {0} di allora": "from {0} back then",
   "Quota delle politiche previdenziali sulle spese finali dello Stato": "Share of pension policy in the State’s final spending",
-  "Politiche previdenziali nel bilancio dello Stato": "Pension policy in the State budget",
+  "Politiche previdenziali nel bilancio dello Stato": "Politiche previdenziali in the State budget",
   "; era il {0} nel {1}": "; it was {0} in {1}",
   "Politiche previdenziali: stanziamento pari al {0} delle spese finali nel {1}, cioè {2}{3}.":
-    "Pension policy: an appropriation equal to {0} of final spending in {1}, that is {2}{3}.",
+    "Politiche previdenziali: an appropriation equal to {0} of final spending in {1}, that is {2}{3}.",
   "; {0} dal {1}": "; {0} since {1}",
   "Politiche previdenziali: stanziati {0} nel {1}, pari al {2}% delle spese finali{3}.":
-    "Pension policy: {0} appropriated in {1}, that is {2}% of final spending{3}.",
+    "Politiche previdenziali: {0} appropriated in {1}, that is {2}% of final spending{3}.",
   "Politiche previdenziali: nel {0} erano stanziati {1}; la quota sulle spese finali non è disponibile per quell’anno.":
-    "Pension policy: {1} appropriated in {0}; the share of final spending is not available for that year.",
+    "Politiche previdenziali: {1} appropriated in {0}; the share of final spending is not available for that year.",
   "Il conto senza gli interessi": "The account without interest",
   "in gergo: saldo primario": "in jargon: primary balance",
   "{0}, interessi": "{0}, interest",
@@ -424,8 +424,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Il MEF pubblica inoltre un saldo primario di {0} e un saldo netto di {1}.": "The MEF also publishes a primary balance of {0} and a net balance of {1}.",
   "Anno precedente ({0})": "Previous year ({0})",
   'Fonte comune: Rendiconto generale dello Stato · <a href="{0}" target="_blank" rel="noreferrer">{1} ↗</a>. Valori in {2}.':
-    'Common source: General Final Accounts of the State · <a href="{0}" target="_blank" rel="noreferrer">{1} ↗</a>. Values in {2}.',
-  "Fonte comune: Rendiconto generale dello Stato. Valori in {0}.": "Common source: General Final Accounts of the State. Values in {0}.",
+    'Common source: Rendiconto generale dello Stato · <a href="{0}" target="_blank" rel="noreferrer">{1} ↗</a>. Values in {2}.',
+  "Fonte comune: Rendiconto generale dello Stato. Valori in {0}.": "Common source: Rendiconto generale dello Stato. Values in {0}.",
   "Previsto o incassato?": "Forecast or collected?",
   "Lo Stato ha speso quanto aveva previsto?": "Did the State spend what it had planned?",
   "Seguiamo i soldi dal piano di inizio anno fino ai pagamenti effettivi.":
@@ -605,7 +605,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Nessun segnale": "No signal",
   "storia insufficiente": "not enough history",
   " Valori corretti per l’inflazione.": " Values adjusted for inflation.",
-  "Elaborazione su Rendiconto generale dello Stato": "Portal analysis of the General Final Accounts of the State",
+  "Elaborazione su Rendiconto generale dello Stato": "Portal analysis of the Rendiconto generale dello Stato",
   "La principale imposta sul reddito delle persone: si paga a scaglioni su stipendi, pensioni e altri redditi individuali.":
     "The main tax on personal income: paid in brackets on salaries, pensions and other individual income.",
   "L’imposta sul reddito delle società: colpisce l’utile di imprese e altri enti, non i redditi delle persone fisiche.":
@@ -638,7 +638,7 @@ export const EN: Readonly<Record<string, string>> = {
   "non confrontabile": "not comparable",
   "La composizione del gettito non dice chi sostiene davvero il carico fiscale: per famiglie e imprese servirebbero dati più dettagliati, che qui non ci sono.":
     "The breakdown of tax revenue doesn’t say who really bears the tax burden: that would need more detailed data on households and businesses, which isn’t available here.",
-  "Rendiconto generale dello Stato": "General Final Accounts of the State",
+  "Rendiconto generale dello Stato": "Rendiconto generale dello Stato",
   Funzionamento: "Running costs",
   Trasferimenti: "Transfers",
   Interessi: "Interest",
@@ -653,7 +653,7 @@ export const EN: Readonly<Record<string, string>> = {
   "tagliando solo la spesa flessibile ({0}% del totale)": "cutting only flexible spending ({0}% of the total)",
   "È una lente contabile, non un elenco di spese buone o cattive. Lo scenario applica la stessa percentuale al blocco restante e non è una proposta di taglio. Quanto costeranno in futuro pensioni e interessi non è stimabile con questi soli dati: servirebbero demografia, occupazione e regole non presenti nel rendiconto.":
     "This is an accounting lens, not a list of good or bad spending. The scenario applies the same percentage to the rest of the block and isn’t a proposed cut. How much pensions and interest will cost in future can’t be estimated from this data alone: that would need demographics, employment trends and rules that aren’t in the final accounts.",
-  "Elaborazione sul Rendiconto generale dello Stato": "Portal analysis of the General Final Accounts of the State",
+  "Elaborazione sul Rendiconto generale dello Stato": "Portal analysis of the Rendiconto generale dello Stato",
   "{0} medio annuo": "{0} average annual change",
   "un solo anno fiscale": "just one fiscal year",
   "Primo periodo": "First period",
@@ -668,7 +668,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Ogni anno è assegnato al governo in carica per più giorni. Il primo bilancio può essere ereditato; shock esterni e composizione del Parlamento non sono attribuiti automaticamente al governo.{0}":
     "Each year is assigned to whichever government was in office for the most days. The first budget may be inherited; external shocks and the make-up of Parliament aren’t automatically attributed to the government.{0}",
   'Rendiconto generale dello Stato · <a href="{0}" target="_blank" rel="noreferrer">cronologia ufficiale dei governi ↗</a>':
-    'General final accounts of the State · <a href="{0}" target="_blank" rel="noreferrer">official chronology of governments ↗</a>',
+    'Rendiconto generale dello Stato · <a href="{0}" target="_blank" rel="noreferrer">official chronology of governments ↗</a>',
   Territorio: "Territory",
   Opera: "Project",
   "Tutte le opere": "All projects",
@@ -770,9 +770,9 @@ export const EN: Readonly<Record<string, string>> = {
   "entrate totali della protezione sociale, non solo pensioni": "total social protection revenue, not just pensions",
   "Bilancio dello Stato": "State budget",
   "missione “Politiche previdenziali”: parte della fiscalità generale qui sopra, non un importo separato":
-    "the “Pension policy” mission: part of the general taxation above, not a separate amount",
+    "the “Politiche previdenziali” mission: part of the general taxation above, not a separate amount",
   "Le entrate mostrate coprono l’intera protezione sociale (pensioni, sanità, disoccupazione, famiglia…), non le sole pensioni: il finanziamento è comune, non tracciabile prestazione per prestazione. La fiscalità generale qui sopra comprende la missione “Politiche previdenziali” del bilancio dello Stato, ma è più ampia: la missione è una singola voce di spesa statale, la fiscalità generale è tutto quello che le amministrazioni pubbliche trasferiscono al sistema di protezione sociale.":
-    "The revenue shown covers the whole of social protection (pensions, healthcare, unemployment, family…), not just pensions: the funding is shared and can’t be traced benefit by benefit. The general taxation above includes the “Pension policy” mission of the State budget, but it’s broader: the mission is a single State spending item, while general taxation is everything public bodies transfer to the social protection system.",
+    "The revenue shown covers the whole of social protection (pensions, healthcare, unemployment, family…), not just pensions: the funding is shared and can’t be traced benefit by benefit. The general taxation above includes the “Politiche previdenziali” mission of the State budget, but it’s broader: the mission is a single State spending item, while general taxation is everything public bodies transfer to the social protection system.",
   "Beneficiari di pensione dal {0} al {1}": "Pension recipients from {0} to {1}",
   "Di cui vecchiaia": "Of which old age",
   "Persone di 65 anni": "People aged 65",
@@ -890,7 +890,7 @@ export const EN: Readonly<Record<string, string>> = {
     "The money households keep as cash: how much there is in total, how much on average per household, and how it is distributed.",
   "apri i dati": "open the data",
   "Fonte: Banca d’Italia, Conti distributivi sulla ricchezza delle famiglie (statistiche sperimentali)":
-    "Source: Banca d’Italia, distributional wealth accounts for households (experimental statistics)",
+    "Source: Banca d’Italia, Conti distributivi sulla ricchezza delle famiglie (experimental statistics)",
   "Metà meno ricca": "Less wealthy half",
   "10% più ricco": "Richest 10%",
   "Fascia {0}–{1}%": "{0}-{1}% group",
@@ -1287,13 +1287,13 @@ export const EN: Readonly<Record<string, string>> = {
   "E rispetto a tutta Italia?": "Compared with all of Italy?",
   "dei {0} contribuenti di tutte le età dichiara meno di te.": "of the {0} taxpayers of all ages declare less than you.",
   Regioni: "Regions",
-  "Catalogo open dei Conti Pubblici Territoriali": "Open catalogue of the Territorial Public Accounts",
+  "Catalogo open dei Conti Pubblici Territoriali": "Open catalogue of the Conti Pubblici Territoriali",
   "I dati sulle regioni non sono disponibili in questo momento. Riprova ricaricando la pagina.":
     "Regional data are not available right now. Reload the page to try again.",
   "mld €": "bn €",
   "Come leggere questi numeri": "How to read these figures",
   "Il residuo è una differenza calcolata dal portale: i Conti Pubblici Territoriali pubblicano entrate e spese di Stato, Regioni, Comuni ed enti di previdenza (settore PA consolidato), non il residuo. Restano fuori le imprese pubbliche. Niente percentuali: il segno cambia da regione a regione.":
-    "The residual is a difference calculated by this portal: the Territorial Public Accounts publish revenue and spending of the State, regions, municipalities and social security bodies (consolidated general government), not the residual. Public enterprises are left out. No percentages: the sign changes from region to region.",
+    "The residual is a difference calculated by this portal: the Conti Pubblici Territoriali publish revenue and spending of the State, regions, municipalities and social security bodies (consolidated general government), not the residual. Public enterprises are left out. No percentages: the sign changes from region to region.",
   "Fonte: Conti Pubblici Territoriali (CPT), Presidenza del Consiglio dei Ministri, Dipartimento per le politiche di coesione. Tavole {0}, settore PA consolidato, milioni di euro dell’anno, serie dal {1} al {2}, acquisite il {3}.":
     "Source: Conti Pubblici Territoriali (CPT), Presidenza del Consiglio dei Ministri, Dipartimento per le politiche di coesione. Tables {0}, consolidated general government, millions of euros at current prices, series from {1} to {2}, retrieved on {3}.",
   "Residuo = entrate meno spese: calcolo del portale.": "Residual = revenue minus spending: calculated by this portal.",
@@ -1331,14 +1331,14 @@ export const EN: Readonly<Record<string, string>> = {
   "Spesa dello Stato per regione nel {0}, {1}": "State spending by region in {0}, {1}",
   "Regione (nome come pubblicato da BDAP)": "Region (name as published by BDAP)",
   "Solo il bilancio dello Stato, quota attribuita alle regioni, al netto degli interessi sul debito: è quello che BDAP pubblica come Spesa Statale Regionalizzata. Perimetro diverso dai Conti Pubblici Territoriali delle altre due domande: i due grafici non si sommano e non si confrontano tra loro. Trentino-Alto Adige è pubblicato come una sola voce.":
-    "State budget only, the share attributed to regions, net of interest on the debt: this is what BDAP publishes as Spesa Statale Regionalizzata. A different perimeter from the Territorial Public Accounts of the other two questions: the two charts neither add up nor compare with each other. Trentino-Alto Adige is published as a single entry.",
+    "State budget only, the share attributed to regions, net of interest on the debt: this is what BDAP publishes as Spesa Statale Regionalizzata. A different perimeter from the Conti Pubblici Territoriali of the other two questions: the two charts neither add up nor compare with each other. Trentino-Alto Adige is published as a single entry.",
   "Fonte: BDAP (MEF), Spesa Statale Regionalizzata, tavola “Territorio destinatario finale della spesa consolidata”, anno {0}.":
     "Source: BDAP (MEF), Spesa Statale Regionalizzata, table “Territorio destinatario finale della spesa consolidata”, year {0}.",
   "Dati osservati dalla fonte al {0}.": "Data observed by the source as of {0}.",
   "Tavola BDAP": "BDAP table",
   "Che cosa c’è dentro.": "What is included.",
   "Entrate e spese di Stato, Regioni, Province, Comuni ed enti di previdenza: i Conti Pubblici Territoriali lo chiamano “settore Pubblica Amministrazione consolidato”. Restano fuori le imprese pubbliche (per esempio Ferrovie o Poste), che i CPT contano in un insieme più largo, il “settore pubblico allargato”, non usato qui.":
-    "Revenue and spending of the State, regions, provinces, municipalities and social security bodies: the Territorial Public Accounts call it the “consolidated general government sector”. Public enterprises (for example the railways or the post office) are left out: the CPT count them in a wider set, the “extended public sector”, not used here.",
+    "Revenue and spending of the State, regions, provinces, municipalities and social security bodies: the Conti Pubblici Territoriali call it the “consolidated general government sector”. Public enterprises (for example the railways or the post office) are left out: the CPT count them in a wider set, the “extended public sector”, not used here.",
   "Il residuo lo calcoliamo noi.": "We calculate the residual.",
   "I CPT pubblicano le entrate e le spese di ogni regione; la sottrazione è del portale ed è etichettata come tale. Dice dove i soldi pubblici entrano e dove escono in un anno, non chi “mantiene” chi.":
     "The CPT publish the revenue and spending of each region; the subtraction is this portal’s and is labelled as such. It says where public money comes in and goes out in a year, not who “supports” whom.",
@@ -1354,7 +1354,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Note legali della fonte": "Legal notes of the source",
   "Quali regioni versano più di quanto ricevono?": "Which regions pay in more than they receive?",
   "Residuo fiscale regione per regione dal 2000, con i Conti Pubblici Territoriali della Presidenza del Consiglio.":
-    "Fiscal residual region by region since 2000, from the Territorial Public Accounts of the Prime Minister’s Office.",
+    "Fiscal residual region by region since 2000, from the Conti Pubblici Territoriali della Presidenza del Consiglio dei Ministri.",
   // Pagine "Come va l'Italia?": lavoro, crescita, pressione fiscale (come-va.js).
   Lavoro: "Jobs",
   "Come cambia il lavoro in Italia?": "How are jobs changing in Italy?",
@@ -1434,7 +1434,7 @@ export const EN: Readonly<Record<string, string>> = {
   "In euro la voce sale; in quota sulle spese finali è passata dal {0}% del {1} al {2}% del {3}: le due letture si scelgono nei comandi della scheda.":
     "In euros the item keeps rising; as a share of final spending it went from {0}% in {1} to {2}% in {3}: you can choose either reading in this card’s controls.",
   "Questo grafico misura solo la voce “Politiche previdenziali” del bilancio dello Stato, non il costo dell’intero sistema pensionistico: il totale ESSPROS è nella sezione iniziale.":
-    "This chart measures only the “Pension policy” line item in the State budget, not the cost of the whole pension system: the ESSPROS total is in the opening section.",
+    "This chart measures only the “Politiche previdenziali” line item in the State budget, not the cost of the whole pension system: the ESSPROS total is in the opening section.",
   'Fonte: BDAP, bilancio dello Stato, missione 025 “Politiche previdenziali” · <a href="{0}" target="_blank" rel="noreferrer">apri il dataset ↗</a>':
     'Source: BDAP, State budget, mission 025 “Politiche previdenziali” · <a href="{0}" target="_blank" rel="noreferrer">open the dataset ↗</a>',
   "Fonte: BDAP, bilancio dello Stato, missione 025 “Politiche previdenziali”.": "Source: BDAP, State budget, mission 025 “Politiche previdenziali”.",
@@ -1580,8 +1580,8 @@ export const EN: Readonly<Record<string, string>> = {
     "{0} Wealth changes shape along the ranking: from the less wealthy half up to the ninth decile, homes are the biggest item, while for the wealthiest 10% most of it sits in businesses, holdings and financial assets. That’s the key to the question “what if house prices were higher?”. The values are averages per household in the group; “Businesses and holdings” adds together two items from the source (financial holdings and non-financial business wealth), the other items are as published. The amounts are in {1}; the percentages are their ratio to the total of the seven items, calculated by the portal.",
   "{0} Per questo la domanda “e senza la casa?” cambia così tanto le classifiche. “Imprese e partecipazioni” somma due voci della fonte (partecipazioni finanziarie e ricchezza d’impresa non finanziaria); le altre voci sono come pubblicate. I depositi comprendono conti correnti e depositi a risparmio. Gli importi sono in {1}; le percentuali sono il loro rapporto sul totale delle sette voci, calcolato dal portale.":
     "{0} That’s why the question “and without the home?” changes the rankings so much. “Businesses and holdings” adds together two items from the source (financial holdings and non-financial business wealth); the other items are as published. Deposits include current accounts and savings deposits. The amounts are in {1}; the percentages are their ratio to the total of the seven items, calculated by the portal.",
-  "Le quote pubblicate sono arrotondate a un decimale e sommano a {0}: la percentuale scritta sulla barra, che è il rapporto sul totale delle sei fasce, può differire di un decimo dalla quota pubblicata qui sotto.":
-    "The published shares are rounded to one decimal and add up to {0}: the percentage written on the bar, which is the ratio to the total of the six groups, can differ by a tenth from the published share below.",
+  "Le quote pubblicate sono arrotondate a un decimale e sommano a {0}%: le mostriamo senza riportarle artificialmente a 100%.":
+    "The published shares are rounded to one decimal and add up to {0}%: we show them without artificially adjusting them to 100%.",
   "cinque famiglie su cento, cioè la metà di sopra del 10% più ricco: da sole hanno quasi tutto quel {0}%":
     "five households in a hundred, that is the upper half of the wealthiest 10%: on their own they hold almost all of that {0}%",
   "Le fasce non contengono lo stesso numero di famiglie: la metà meno ricca ne raggruppa cinquanta su cento, le altre dieci ciascuna. Per questo la prima barra va confrontata con la somma delle altre cinque, non con una sola. Se la ricchezza fosse distribuita in parti uguali, la metà meno ricca ne avrebbe il 50% e il 10% più ricco il 10%: le barre mostrano quanto la realtà si discosta da lì.{0} Le fasce sono ordinate per patrimonio, non per reddito: una famiglia con stipendio alto e casa in affitto può stare in basso.":

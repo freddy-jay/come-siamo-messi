@@ -765,26 +765,33 @@ function renderWealthDistributionScene(ctx: AppContext): SceneView {
     items.find(item => item.key === "d10"),
     "fascia del 10% più ricco"
   ).share;
-  // Le quote pubblicate sono arrotondate a un decimale e sommano a 99,9, non a 100: la
-  // percentuale stampata sulla barra (rapporto sul totale delle sei fasce) e quella del
-  // riquadro (la quota pubblicata) possono quindi differire di un decimo. Se un anno
-  // sommasse a 100 la frase non servirebbe, quindi si accende solo quando serve.
+  // Le fasce derivano dalle quote pubblicate arrotondate, che possono non sommare a
+  // 100. Barre e legenda usano il patrimonio nazionale come base, come la risposta:
+  // rinormalizzare la somma delle fasce trasformerebbe per esempio 60,6% in 60,7%.
+  const nationalTotal = row.netWealth * factor;
   const shareSum = items.reduce((sum, item) => sum + item.share, 0);
   const roundingNote =
     Math.abs(shareSum - 100) < 0.05
       ? ""
-      : ` ${t`Le quote pubblicate sono arrotondate a un decimale e sommano a ${decimalFormatter.format(shareSum)}: la percentuale scritta sulla barra, che è il rapporto sul totale delle sei fasce, può differire di un decimo dalla quota pubblicata qui sotto.`}`;
+      : ` ${t`Le quote pubblicate sono arrotondate a un decimale e sommano a ${decimalFormatter.format(shareSum)}%: le mostriamo senza riportarle artificialmente a 100%.`}`;
   const top5Share = optionalNumber(row.top5Share);
   const gini = optionalNumber(row.gini);
   return {
     controls: "",
     year: { key: "year", selected: year, years },
-    stage: categoryBarStage(items, selected, t`Ricchezza netta per fascia di famiglie`),
+    stage: categoryBarStage(items, selected, t`Ricchezza netta per fascia di famiglie`, "slice", nationalTotal),
     mount: stage => {
-      mountCategoryBars(ctx, stage, items, selected.key, key => {
-        selection["slice"] = key;
-        renderWealthExplorer(ctx, "distribuzione");
-      });
+      mountCategoryBars(
+        ctx,
+        stage,
+        items,
+        selected.key,
+        key => {
+          selection["slice"] = key;
+          renderWealthExplorer(ctx, "distribuzione");
+        },
+        nationalTotal
+      );
     },
     readout:
       metric(selected.short, `${decimalFormatter.format(selected.share)}%`, t`quota di tutta la ricchezza netta nel ${year}`) +

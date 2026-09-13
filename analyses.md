@@ -155,6 +155,11 @@ La scheda “Chi possiede il debito pubblico italiano?” è quella pensata per 
 
 ## Pagina dedicata: ricchezza delle famiglie
 
+Le barre della distribuzione e la legenda usano il patrimonio nazionale come base,
+così coincidono con la quota pubblicata nella risposta anche quando le quote
+arrotondate delle fasce non sommano a 100%. Per esempio, nel 2025 il 10% più ricco
+resta al 60,6% anche sulla barra, senza rinormalizzazione a 60,7%.
+
 **Quanto possiedono le famiglie italiane?**
 
 **Scelta: pubblicata come pagina separata, con una nuova fonte esterna dichiarata — la Banca d'Italia.** La domanda dell'utente — quanto sono ricche (o povere) le famiglie italiane, come è distribuita la ricchezza, quanto c'è sui conti correnti, e "con il mio patrimonio quanti sono più ricchi di me?" — non è rispondibile né con BDAP né con le fonti già dichiarate: servono i Conti distributivi sulla ricchezza delle famiglie italiane (Distributional Wealth Accounts), statistiche sperimentali trimestrali che la Banca d'Italia pubblica dal 2024 integrando i conti patrimoniali nazionali con l'indagine campionaria europea HFCS, secondo la metodologia concordata nel Sistema europeo di banche centrali. Su richiesta esplicita del proprietario i dati vengono dalla Banca d'Italia (il file Excel ufficiale su bancaditalia.it, dal 2010q4), non dalla copia ECB: `scripts/sync-wealth.ts` legge l'xlsx senza dipendenze esterne.

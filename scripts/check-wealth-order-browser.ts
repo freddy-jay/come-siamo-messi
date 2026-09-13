@@ -36,6 +36,16 @@ try {
   const placement = await page.locator("#wealth-placement").innerText();
   assert.match(await page.locator("#wealth-estimate-method").innerText(), /stimata dal portale/);
   const distribution = page.locator("#wealth-distribuzione [data-playground-answer]");
+  const publishedShare = /\d+,\d+%/.exec(await distribution.innerText())?.[0];
+  assert.ok(publishedShare, "The distribution answer includes the published share");
+  assert.ok(
+    (await page.locator('#wealth-distribuzione .bar-list-legend [aria-pressed="true"]').innerText()).endsWith(publishedShare),
+    "The legend preserves the published share even when rounded groups do not sum to 100%"
+  );
+  assert.ok(
+    (await page.locator("#wealth-distribuzione svg text").allTextContents()).some(text => text.endsWith(publishedShare)),
+    "The chart label uses the same national denominator as the answer"
+  );
   const distributionHtml = await distribution.innerHTML();
   await distribution.evaluate(node => {
     node.setAttribute("data-observed-mutations", "0");
