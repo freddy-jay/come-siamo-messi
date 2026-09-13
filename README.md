@@ -227,6 +227,8 @@ Le analisi scelte, quelle da sviluppare e le domande che BDAP non può risolvere
 
 La Home apre il conto come registro a tutte le larghezze, con entrate previste e spese autorizzate sulla stessa scala e saldo da finanziare separato. Sei voci di spesa sono visibili subito, le altre in un’espansione. Il comando esplicito crea e apre il Sankey; ogni riga apre il dettaglio. Il carosello resta invariato. `conto_anno`, `dato` e `flusso` conservano la vista anche al cambio lingua: `anno` resta accettato per i vecchi link, ma appartiene alle altre schede della Home. Rivalutazione e valori nominali sono dichiarati insieme. Verifiche opzionali: `node scripts/check-home-mobile.ts` e `node scripts/check-home-design-browser.ts` con lo stesso runtime Playwright.
 
+Il diagramma opzionale usa nomi in parole semplici, completi e su più righe; dettaglio e tooltip preservano quelli ufficiali. `sankey-layout.ts` misura lo spazio necessario alle etichette e assegna ai flussi piccoli una dimensione minima solo visiva, dichiarata nella pagina: gli importi rimangono quelli dello snapshot. Il calcolo avviene all'apertura del diagramma. `node scripts/check-sankey-labels-browser.ts` controlla ellissi, sovrapposizioni e testi oltre i bordi in IT/EN alle tre larghezze. I formattatori condivisi raggruppano anche le migliaia a quattro cifre, rispettando il locale.
+
 ### Lavoro, Crescita e Pressione fiscale: stato e confronti
 
 `src/site/come-va.ts` monta un controller persistente con `render` e `dispose`.

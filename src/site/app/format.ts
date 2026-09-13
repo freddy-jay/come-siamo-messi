@@ -16,15 +16,15 @@ export interface MoneyFormatOptions {
   readonly signed?: boolean;
 }
 
-export const numberFormatter = new Intl.NumberFormat(LOCALE_TAG);
+export const numberFormatter = new Intl.NumberFormat(LOCALE_TAG, { useGrouping: "always" });
 
 const dateFormatter = new Intl.DateTimeFormat(LOCALE_TAG, { day: "2-digit", month: "short", year: "numeric" });
 
-export const decimalFormatter = new Intl.NumberFormat(LOCALE_TAG, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+export const decimalFormatter = new Intl.NumberFormat(LOCALE_TAG, { minimumFractionDigits: 1, maximumFractionDigits: 1, useGrouping: "always" });
 
 // Le tacche dell'asse verticale sono numeri di riferimento, non misure: il decimale
 // sempre a zero ("0,0 mld", "350,0 mld") è rumore ripetuto su ogni riga della griglia.
-export const axisNumberFormatter = new Intl.NumberFormat(LOCALE_TAG, { maximumFractionDigits: 1 });
+export const axisNumberFormatter = new Intl.NumberFormat(LOCALE_TAG, { maximumFractionDigits: 1, useGrouping: "always" });
 
 // Gli snapshot lasciano passare null dove il dato non è pubblicato, e un conto può finire
 // a NaN: i formattatori rispondono "n.d." invece di stampare "NaN". È lo stesso controllo

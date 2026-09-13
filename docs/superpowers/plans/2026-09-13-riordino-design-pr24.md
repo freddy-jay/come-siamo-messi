@@ -16,7 +16,7 @@ Il percorso completo copre le 13 pagine con versione italiana e inglese: Home, P
 
 Le prime pagine da completare sono le tre della PR #24. I passaggi sulle altre pagine costituiscono l'estensione al resto del handoff; non sono difetti introdotti tutti dalla PR.
 
-- Commit e push autorizzati dall'utente sul branch PR #24, con Conventional Commits. Merge all'utente; nessuna autorizzazione a pubblicazioni manuali, cancellazioni o delega. Dopo il merge mantenere lo stesso branch, incorporando il primario aggiornato senza perdere lavoro.
+- Commit e push autorizzati dall'utente sul branch PR #24, con Conventional Commits. Merge all'utente; nessuna autorizzazione a pubblicazioni manuali o cancellazioni. L'utente ha successivamente autorizzato subagenti del modello più leggero per compiti meccanici circoscritti, verificati dal coordinatore. Dopo il merge mantenere lo stesso branch, incorporando il primario aggiornato senza perdere lavoro.
 - Conservare gli interventi successivi già presenti nel ramo scelto; verificare lo stato remoto quando comincia l'esecuzione.
 - Modificare codice in `src/site/`, mai nei JavaScript emessi sotto `public/`.
 - Nessun numero copiato dai mockup: dati e unità vengono dagli snapshot; conservare la distinzione fonte/calcolo del portale.

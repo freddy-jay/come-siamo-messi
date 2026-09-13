@@ -478,7 +478,7 @@ E le quattro cose che il documento mette fuori sequenza. Sono state verificate o
 | `sync:regions` | `public/data/territorial-accounts.json` e `state-spending-regions.json` hanno `years` che finisce al 2023, e nessuno script di `package.json` li tocca. È l'unica voce che vale un dato vecchio a schermo, e il documento la vuole subito e da sola. |
 | `/analisi` | è in `site-assets.json`, ma non in `NAV_LINKS`, non in `public/sitemap.xml`, non in `public/llms.txt`, e non ha la gemella `public/en/analisi.html`. O si pubblica davvero, o si toglie la riga. |
 | Bersagli sotto i 44 px | `.tax-input-field` non ha `min-height` in `public/styles.css`; il `summary` di `/redditi` nemmeno. |
-| Raggruppamento delle migliaia | `decimalFormatter` (`src/site/app/format.ts`) non passa `useGrouping`, quindi si legge «3095,9 mld €». Le schermate obiettivo scrivono «3.096». Vale anche in inglese. |
+| Raggruppamento delle migliaia | Risolto il 13 settembre: `numberFormatter`, `decimalFormatter` e `axisNumberFormatter` usano `useGrouping: "always"`. Si legge «3.095,9» in IT e «3,095.9» in EN, senza cambiare precisione o dati. |
 
 ## Verifica, a ogni passaggio
 

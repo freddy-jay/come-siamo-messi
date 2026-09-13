@@ -2,6 +2,8 @@
 
 ## Home: registro del conto, 13 settembre 2026
 
+Il Sankey su richiesta conserva anche i nomi lunghi: etichette riscritte in parole semplici e a capo, nomi ufficiali nel dettaglio e nel tooltip. Altezza e dimensione minima delle voci dipendono dalle righe di testo; il valore scritto resta quello vero. Nessuna misura del testo prima dell'apertura del diagramma.
+
 Il carosello resta il primo invito a scegliere una domanda. Il conto mostra prima
 la risposta con anno e importi; entrate e sei voci principali di spesa formano un
 registro, con ulteriori voci e diagramma apribili. Le cifre sono autorizzazioni e

@@ -557,3 +557,37 @@ delle migliaia segnalato nell’handoff, audit finale dei requisiti e matrice es
 di pagine/stati, documento HTML/PDF/manifest con 162 coppie. Le QA intermedie non
 costituiscono il prima/dopo finale. Vercel autenticato e merge dell’utente restano
 da verificare al momento pertinente; il goal non è concluso.
+
+## Leggibilità finale: diagramma Home e migliaia
+
+Il Sankey opzionale conserva nomi completi, usa il vocabolario semplice già presente
+per missioni e macroaggregati e mantiene il nome ufficiale in tooltip e dettaglio.
+La nota della Home dichiara la riscrittura. Il nuovo modulo puro
+`src/site/app/sankey-layout.ts` avvolge le parole e dimensiona le colonne in base alle
+righe, conservando gli importi originali. Le dimensioni minime dei flussi piccoli
+sono soltanto di presentazione, come dichiarato nella pagina. Il calcolo del testo
+si esegue solo quando il diagramma viene aperto.
+
+Due regressioni unit coprono nomi lunghi e flussi piccoli. La prova browser iniziale
+falliva sulle ellissi; quella aggiornata controlla anche sovrapposizioni e bordi SVG.
+La revisione visiva ha individuato un ulteriore taglio degli importi dovuto alle righe
+rich text: risolto usando testo semplice con il font del sito. Il driver
+`check-sankey-labels-browser.ts` passa in IT/EN a 390, 820 e 1280 px.
+
+`numberFormatter`, `decimalFormatter`, `axisNumberFormatter` usano sempre il
+raggruppamento: verificati nel browser «3.095», «3.095,9» in IT e «3,095», «3,095.9»
+in EN. Precisione invariata. Modifica meccanica affidata a Luna low; integrazione
+e verifiche del coordinatore.
+
+Regressioni passate: Home 12 combinazioni più dati mancanti, quattro scenari delle
+tre pagine PR per anno/misura/link/lingua, nove scenari dei periodi economici.
+`npm run check` passa con 180 test; build con 108 asset; traduzioni mancanti {}.
+Un primo lint si è fermato sulla copia temporanea del driver QA nel percorso errato:
+copia rimossa dopo confronto degli hash con quella conservata nell'area evidenze,
+quindi check completo rieseguito e verde. Cache 219, snapshot invariati.
+
+QA intermedia nel checkout principale: `qa-home-labels/`, 12 combinazioni e 60 PNG
+(primo schermo, pagina intera, registro, dettaglio e flusso). Immagini rigenerate
+dopo le correzioni; ispezione di campioni, non ancora audit visivo esaustivo.
+Ancora da fare: audit dei requisiti rimanenti, matrice finale e stati ulteriori,
+report HTML/PDF/manifest, verifiche remote e merge dell'utente.

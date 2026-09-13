@@ -3,7 +3,7 @@
 
 import { renderInflationNote } from "./inflation-note.ts";
 import { netGroupItems } from "./analyses.ts";
-import { missionValue, spendingMacroLabel } from "./budget.ts";
+import { missionLabel, missionValue, spendingMacroLabel } from "./budget.ts";
 import { type AppContext, playground } from "../context.ts";
 import { assertNever, must, mustBe } from "../errors.ts";
 import type {
@@ -30,12 +30,12 @@ import {
   formatBillions,
   formatCompactMoney,
   formatPercent,
-  shortLabel,
   tidyLabel
 } from "./format.ts";
 import { LANG, localHref, localized, t } from "./i18n.ts";
 import { amountDisclosure, inflationRateBetween, realFactor, samePriceBasis, valueModeNote } from "./inflation.ts";
 import { mountYearControls } from "./chart-controls.ts";
+import { sizeSankeyColumns, wrapSankeyLabel } from "./sankey-layout.ts";
 import { controlSelect, explorerSelection, metric, mountPlayground, sourceMarkup } from "./playground.ts";
 import { balanceChangeNote, balanceDirectionNote, isBalanceMeasure, shareOf } from "./state.ts";
 
@@ -240,7 +240,7 @@ function expandedSankeyItems(ctx: AppContext, items: readonly SankeyItem[], sele
           id: item.id,
           childCode: detail.code,
           leafCode: child.code,
-          label: shortLabel(child.label, compactSankeyQuery.matches ? 18 : side === "destination" ? 47 : 31),
+          label: side === "destination" ? (missionLabel(child.code.padStart(3, "0")) ?? child.label) : child.label,
           fullLabel: child.label,
           value: child.value,
           color: rampColor(ramp, childIndex, item.color),
@@ -251,7 +251,7 @@ function expandedSankeyItems(ctx: AppContext, items: readonly SankeyItem[], sele
       return {
         id: item.id,
         childCode: detail.code === "other" ? null : detail.code,
-        label: shortLabel(detail.label, compactSankeyQuery.matches ? 18 : 31),
+        label: spendingMacroLabel(`${item.id}:${detail.code}`) ?? detail.label,
         fullLabel: detail.label,
         value: detail.value,
         color: rampColor(ramp, index, item.color),
@@ -495,7 +495,6 @@ export function renderSankey(ctx: AppContext): void {
     selected,
     "destination"
   );
-  const maximumItems = Math.max(sourceItems.length, destinationItems.length);
   const compact = compactSankeyQuery.matches;
   renderAccountLedger(ctx, selected, previous, total);
   const container = elements.accountSankey;
@@ -503,27 +502,39 @@ export function renderSankey(ctx: AppContext): void {
   if (library && container && state.accountFlowOpen) {
     const chart: EChartsInstance<SankeyDatum> =
       library.getInstanceByDom<SankeyDatum>(container) ?? library.init<SankeyDatum>(container, null, { renderer: "svg" });
-    // L'altezza cresce con le corsie del drill-down, così le etichette non si accavallano.
-    const containerHeight = Math.max(compact ? 400 : 500, maximumItems * (compact ? 40 : 48) + 130);
-    container.style.height = `${containerHeight}px`;
+    // Misuriamo i nomi interi: il dettaglio cresce con le righe effettive, senza ellissi.
+    const labelWidth = compact ? 88 : 175;
+    const measureContext = document.createElement("canvas").getContext("2d");
+    if (measureContext) measureContext.font = `700 12px ${siteTheme().fontSans}`;
+    const labels = new Map(
+      [...sourceItems, ...destinationItems].map(item => {
+        const lines = wrapSankeyLabel(item.label, labelWidth, text => measureContext?.measureText(text).width ?? text.length * 8);
+        return [item.label, { lines, labelHeight: (lines.length + 1) * 16 + 8 }] as const;
+      })
+    );
+    const labelFor = (item: SankeyMeta): { readonly lines: readonly string[]; readonly labelHeight: number } => must(labels.get(item.label), item.label);
+    const sizing = sizeSankeyColumns(
+      [sourceItems, destinationItems].map(items => items.map(item => ({ value: item.value, labelHeight: labelFor(item).labelHeight }))),
+      compact ? 400 : 500,
+      compact ? 10 : 16
+    );
+    container.style.height = `${sizing.height}px`;
     // Una voce piccolissima diventerebbe una striscia di pochi pixel con l'etichetta sopra
     // quella accanto: nel layout ogni voce vale almeno quanto serve a un'altezza leggibile.
     // Etichette e tooltip mostrano sempre il valore vero (_meta.value), non quello del layout.
-    const usableHeight = containerHeight - 30 - (compact ? 10 : 16) * Math.max(0, maximumItems - 1);
-    const layoutFloor = (total * (compact ? 28 : 34)) / usableHeight;
-    const layoutValue = (item: SankeyItem): number => Math.max(item.value, layoutFloor, 1);
+    const layoutValue = (item: SankeyItem): number => Math.max(0, item.value, labelFor(item).labelHeight * sizing.minimumWeightPerPixel);
     container.setAttribute("aria-label", t`Flusso dalle entrate alle spese dello Stato nel ${selected.year}`);
     chart.resize();
     const nodeLabel = (side: SankeySide): EChartsLabel => ({
       position: side === "source" ? "left" : "right",
       fontSize: compact ? 12 : 12,
       fontWeight: 700,
+      fontFamily: siteTheme().fontSans,
       color: siteTheme().ink,
-      lineHeight: compact ? 13 : 16,
-      width: compact ? 88 : 175,
-      overflow: "truncate",
-      formatter: (params: SankeyLabelParams): string => `${params.data._meta.label}\n{value|${formatBillions(params.data._meta.value)}}`,
-      rich: { value: { color: siteTheme().sankey.note, fontSize: compact ? 12 : 12, fontWeight: 600 } }
+      lineHeight: 16,
+      width: labelWidth,
+      overflow: "break",
+      formatter: (params: SankeyLabelParams): string => `${labelFor(params.data._meta).lines.join("\n")}\n${formatBillions(params.data._meta.value)}`
     });
     const itemStyleFor = (item: SankeyItem): EChartsItemStyle =>
       item.leafCode !== undefined && item.leafCode === state.accountLeaf
