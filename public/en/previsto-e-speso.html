@@ -27,10 +27,11 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=214">
-    <link rel="stylesheet" href="/styles.css?v=214">
-    <script defer src="/vendor/echarts.min.js?v=214"></script>
-    <script type="module" src="/app.js?v=214"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=215">
+    <link rel="stylesheet" href="/styles.css?v=215">
+    <link rel="stylesheet" href="/execution-layout.css?v=215">
+    <script defer src="/vendor/echarts.min.js?v=215"></script>
+    <script type="module" src="/app.js?v=215"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -59,12 +60,12 @@
         <div class="section-heading">
           <div>
             <p class="eyebrow"><span></span> Three figures for every item</p>
-            <h1>Planned, authorised,<br>paid.</h1>
+            <h1>How much of the budget is paid out?</h1>
           </div>
-          <p>The State budget has three figures for the same item: what the budget law planned, what was authorised by year end, and what was actually paid or collected. The rest of the site shows the second one; here you see them in a row.</p>
         </div>
 
         <div id="execution-summary" class="execution-summary"><p class="playground-empty">The three figures from the final accounts are on their way from the BDAP data…</p></div>
+        <details class="execution-reading"><summary>How to read these figures</summary><p>The State budget has three figures for the same item: what the budget law planned, what was authorised by year end, and what was actually paid or collected. The rest of the site shows the second one; here you see them in a row.</p></details>
         <p class="analysis-boundary" id="execution-boundary"></p>
 
         <div class="analysis-explorer" id="voce-per-voce">

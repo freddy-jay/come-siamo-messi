@@ -347,8 +347,8 @@ nei due temi, non di ogni immagine individualmente.
 7. Includere Pensioni nella verifica finale trasversale dopo gli altri riordini.
 8. Includere Debito nella verifica finale trasversale dopo gli altri riordini.
 9. Includere Ricchezza nella verifica finale trasversale dopo gli altri riordini.
-10. Includere Regioni ed Europa nella verifica trasversale finale. Riordinare Lavoro,
-    Crescita, Pressione fiscale, Previsto e speso.
+10. Includere Regioni, Europa e le pagine economiche nella verifica trasversale finale;
+    completare controllo periodo/valore e audit funzionale di Previsto e speso.
 11. Home e Le mie tasse; includere Redditi e Catalogo nella verifica trasversale finale.
 12. Navigazione/anchor/fonti e verifica /analisi.
 13. QA completo IT/EN, temi, tre viewport, aggiornamento documenti e cache-buster.
@@ -374,3 +374,43 @@ assenza risultati e anchor ripetuti. QA intermedia in qa-redditi/ e qa-catalogo/
 3 pannelli Redditi; nessun overflow o errore JS. Ispezionati primi schermi e
 pannelli rappresentativi delle tre larghezze, nei due temi; non ogni immagine.
 Cache-buster 214, snapshot invariati. Il report finale e le misure Vercel restano aperti.
+
+## Blocco pagine economiche e Previsto e speso
+
+Implementati il controller persistente e gli URL di Lavoro, Crescita e Pressione
+fiscale: governo, vista, paesi, linee spente e selezione vuota restano al cambio
+tema/lingua/reload. Tema sulla stessa istanza ECharts, listener e osservatori liberati
+da dispose. DOM risposta-grafico-controlli-fonti; desktop 34/66 e altezza adattiva,
+240/300 px nelle viste a un pannello, 500/540 px minimi per i tre pannelli Lavoro.
+Elenco dei governi fuori dalla tela, oltre alle fasce e al selettore.
+
+PIL e pressione fiscale: confronto sullo stesso periodo Italia/UE-27, senza
+interpolare buchi. Indisponibilità esplicita se manca una base o un termine comune;
+le altre serie continuano a funzionare. Snapshot invariati. Il test unitario copre
+copertura diversa, buco intermedio, base mancante e solo base senza periodo successivo.
+Verifica numerica browser: PIL T3 2022–T2 2026, +2,6%/+4,0%; fisco 2022–2024,
++0,7/−0,2 punti, coerenti con lo snapshot. UE tutta null simulata: confronto
+indisponibile dichiarato, grafico ancora funzionante.
+
+Un worker gpt-5.6-luna low ha impaginato solo HTML/CSS di Previsto e speso;
+il coordinatore ha integrato, verificato e corretto frecce e controlli. Scoperta
+visivamente una regressione condivisa: flex-wrap e flex-basis della vecchia riga
+spostavano i menu dietro il palco su desktop. La prova di clic falliva per eventi
+intercettati dalle caselle, dopo la correzione passa alle tre larghezze.
+
+Profilo locale di venti cambi governo, una sola istanza: Crescita mediana 7,8 ms,
+massimo 11,9 ms; Pressione fiscale 8,5/12,4 ms. Ogni cambio fa ancora tre setOption
+(clear, opzione, etichette): non è una misura Vercel né un confronto prima/dopo.
+Evidenza: performance-economic-controls.json. Il grafo iniziale di import resta
+il prossimo lavoro sulle performance.
+
+Verifiche del blocco: npm run check verde (178 test), npm run build (104 asset),
+traduzioni mancanti {}. Driver stato su tre pagine alle tre larghezze; driver
+contabile con clic non coperti alle tre larghezze;
+QA intermedia di 48 combinazioni sulle quattro pagine e 6 di /analisi solo IT.
+Primo schermo, pagina completa e card, con snapshot e temi conservati. Ispezione
+visiva di campioni alle tre larghezze e nei due temi, non di ogni PNG individuale.
+Controlli periodo/valore direttamente sul grafico e ulteriori stati iniziali/finali
+restano da auditare rispetto al piano completo; queste catture non sono il report finale.
+Cache-buster 215. Home, Le mie tasse, performance iniziali, navigazione trasversale,
+verifica esaustiva e documento prima/dopo sono ancora aperti.

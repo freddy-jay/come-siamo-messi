@@ -212,3 +212,23 @@ La lettura approfondita di famiglie, campi, collegamenti e limiti è documentata
 Le analisi scelte, quelle da sviluppare e le domande che BDAP non può risolvere da sola sono riassunte in [`analyses.md`](analyses.md).
 
 Su mobile la home mostra un elenco leggibile di entrate previste e spese autorizzate, con barre sulla stessa scala e saldo da finanziare separato. «Vedi il flusso completo» apre il Sankey; i dettagli restano accessibili toccando le voci. Anno e rivalutazione restano condivisi, mentre il desktop mantiene il Sankey iniziale. Verifica opzionale: `node scripts/check-home-mobile.ts` con lo stesso runtime Playwright.
+
+### Lavoro, Crescita e Pressione fiscale: stato e confronti
+
+`src/site/come-va.ts` monta un controller persistente con `render` e `dispose`.
+Il cambio tema aggiorna i colori della stessa istanza ECharts, conservando selezioni
+ed espansioni. `governo`, `vista`, `paesi` e `spenti` rendono condivisibile lo stato;
+il cambio lingua conserva la query. I parametri invalidi vengono normalizzati.
+
+Le sintesi Italia/UE-27 di PIL e pressione fiscale usano la stessa base e lo stesso
+ultimo periodo osservato per entrambe le serie. Se non esiste, il confronto dichiara
+che i dati sono insufficienti. Grafico e tabella conservano anche i dati successivi.
+Per esempio, lo snapshot fiscale corrente confronta il 2022 con il 2024 per entrambi,
+anche se la curva italiana contiene già il 2025. Non sono effetti causali del governo:
+attribuzione dei periodi e differenze restano calcoli del portale.
+
+Sul telefono i controlli seguono il grafico; sul desktop occupano la colonna accanto.
+I governi sono leggibili anche fuori dalla tela. Tre pannelli Lavoro mantengono scale
+diverse e una maggiore altezza dichiarata. I formatter numerici sono riutilizzati.
+I driver `check-come-va-state-browser.ts` e `check-execution-layout-browser.ts`
+verificano stato, target reali e controlli non coperti dal contenuto del grafico.

@@ -1,6 +1,10 @@
 // English translations of Italian app and catalogue strings.
 // Tabella di sola lettura testo italiano → testo inglese: le chiavi sono i testi t`…`.
 export const EN: Readonly<Record<string, string>> = {
+  "Governi nel periodo": "Governments during this period",
+  "Italia e UE-27 sono confrontate sullo stesso periodo disponibile per entrambe. Il grafico e la tabella conservano anche i dati successivi.":
+    "Italy and the EU-27 are compared over the same period available for both. The chart and table also retain later data.",
+  "Dati insufficienti per confrontare Italia e UE-27 durante questo governo.": "Insufficient data to compare Italy and the EU-27 during this government.",
   "L’indice ISTAT NIC non è disponibile: gli importi restano nominali.": "The ISTAT NIC index is unavailable: amounts remain nominal.",
   "Euro {0}, indice italiano ISTAT NIC: stessa base per tutti i paesi.": "{0} euros, Italian ISTAT NIC index: the same price basis for every country.",
   "Usiamo l’indice italiano ISTAT NIC per riportare tutti gli importi alla stessa base. Non misura l’inflazione di ciascun paese né corregge le differenze nel costo della vita.":
@@ -1373,7 +1377,6 @@ export const EN: Readonly<Record<string, string>> = {
   Disoccupati: "Unemployed",
   Inattivi: "Inactive",
   "Lavoro · dal 2009, ogni trimestre": "Jobs · since 2009, every quarter",
-  "Quante persone lavorano, cercano lavoro o non lo cercano?": "How many people work, look for work or do not look for it?",
   "Come leggere le serie": "How to read the series",
   "Quante persone": "How many people",
   "Dall’inizio di ogni governo": "Since the start of each government",
@@ -1400,14 +1403,14 @@ export const EN: Readonly<Record<string, string>> = {
   "è calata {0}{1}": "fell by {0}{1}",
   "è rimasta ferma": "was flat",
   "Crescita · dal 2000, ogni trimestre": "Growth · since 2000, every quarter",
-  "Fonte: Eurostat, conti nazionali trimestrali. La percentuale accanto al governo è calcolata dal portale tra l’ultimo trimestre concluso prima dell’insediamento e l’ultimo trimestre attribuito al governo.":
-    "Source: Eurostat, quarterly national accounts. The percentage next to the government is computed by the portal between the last quarter completed before it took office and the last quarter assigned to the government.",
+  "Fonte: Eurostat, conti nazionali trimestrali. La base è l’ultimo trimestre concluso prima dell’insediamento; il confronto termina nell’ultimo trimestre del governo disponibile per Italia e UE-27.":
+    "Source: Eurostat, quarterly national accounts. The baseline is the last completed quarter before the government took office; the comparison ends in the last quarter of that government available for both Italy and the EU-27.",
   "; la media UE-27 {0}": "; the EU-27 average {0}",
   "{0}, con il {1}, il PIL italiano {2}{3}.": "{0}, under the {1}, Italian GDP {2}{3}.",
   "Tasse · dal 1995, ogni anno": "Taxes · since 1995, every year",
   "Quanto pesano tasse e contributi sul PIL?": "How much do taxes and contributions weigh on GDP?",
-  "Fonte: Eurostat, entrate fiscali e contributive delle amministrazioni pubbliche. I due valori accanto al governo sono l’ultimo anno concluso prima dell’insediamento e l’ultimo anno attribuito al governo.":
-    "Source: Eurostat, tax and social contribution receipts of general government. The two values next to the government are the last year completed before it took office and the last year assigned to the government.",
+  "Fonte: Eurostat, entrate fiscali e contributive delle amministrazioni pubbliche. La base è l’ultimo anno concluso prima dell’insediamento; il confronto termina nell’ultimo anno del governo disponibile per Italia e UE-27.":
+    "Source: Eurostat, tax and social contribution receipts of general government. The baseline is the last completed year before the government took office; the comparison ends in the last year of that government available for both Italy and the EU-27.",
   "{0} punti in più": "{0} points more",
   "{0} punti in meno": "{0} points less",
   invariata: "unchanged",

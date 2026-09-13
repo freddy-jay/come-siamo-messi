@@ -27,10 +27,11 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=214">
-    <link rel="stylesheet" href="/styles.css?v=214">
-    <script defer src="/vendor/echarts.min.js?v=214"></script>
-    <script type="module" src="/app.js?v=214"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=215">
+    <link rel="stylesheet" href="/styles.css?v=215">
+    <link rel="stylesheet" href="/execution-layout.css?v=215">
+    <script defer src="/vendor/echarts.min.js?v=215"></script>
+    <script type="module" src="/app.js?v=215"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -59,12 +60,12 @@
         <div class="section-heading">
           <div>
             <p class="eyebrow"><span></span> Tre numeri per ogni voce</p>
-            <h1>Previsto, autorizzato,<br>pagato.</h1>
+            <h1>Quanto del previsto viene pagato?</h1>
           </div>
-          <p>Il bilancio dello Stato ha tre numeri per la stessa voce: quanto prevedeva la legge di bilancio, quanto era autorizzato a fine anno e quanto è stato davvero pagato o incassato. Nel resto del sito vedi il secondo; qui li vedi in fila.</p>
         </div>
 
         <div id="execution-summary" class="execution-summary"><p class="playground-empty">I tre numeri del rendiconto stanno arrivando dai dati BDAP…</p></div>
+        <details class="execution-reading"><summary>Come leggere questi numeri</summary><p>Il bilancio dello Stato ha tre numeri per la stessa voce: quanto prevedeva la legge di bilancio, quanto era autorizzato a fine anno e quanto è stato davvero pagato o incassato. Nel resto del sito vedi il secondo; qui li vedi in fila.</p></details>
         <p class="analysis-boundary" id="execution-boundary"></p>
 
         <div class="analysis-explorer" id="voce-per-voce">

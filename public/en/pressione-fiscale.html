@@ -26,10 +26,11 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=214">
-    <link rel="stylesheet" href="/styles.css?v=214">
-    <script defer src="/vendor/echarts.min.js?v=214"></script>
-    <script type="module" src="/app.js?v=214"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=215">
+    <link rel="stylesheet" href="/styles.css?v=215">
+    <link rel="stylesheet" href="/come-va-layout.css?v=215">
+    <script defer src="/vendor/echarts.min.js?v=215"></script>
+    <script type="module" src="/app.js?v=215"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -61,10 +62,10 @@
         <div class="section-heading">
           <div>
             <p class="eyebrow"><span></span> Eurostat · Tax and social contribution receipts</p>
-            <h1>Taxes,<br>government by government.</h1>
+            <h1>How much of GDP comes from taxes and contributions?</h1>
           </div>
           <!-- Fallback text with the snapshot figures: come-va.js rewrites it for the selected government. -->
-          <p data-come-va-lead>Under the Meloni government the tax burden went from 41.7% in 2022 to 43.1% in 2025: 1.4 points more. In the EU-27 it went from 40.4% in 2022 to 40.2% in 2024.</p>
+          <p data-come-va-lead>Under the Meloni government the tax burden went from 41.7% in 2022 to 42.4% in 2024: 0.7 points more. In the EU-27 it went from 40.4% in 2022 to 40.2% in 2024.</p>
         </div>
         <div id="come-va" data-come-va="fisco" aria-busy="true"><p>Loading Eurostat data…</p></div>
         <noscript><p>Enable JavaScript to explore the data. <a href="https://ec.europa.eu/eurostat/databrowser/">Eurostat</a></p></noscript>

@@ -187,3 +187,13 @@ mantengono i nominali e il cambio tema mantiene lo stato delle schede.
 # Come va l’Italia? Lavoro, crescita e pressione fiscale, governo per governo
 
 Tre pagine: `/lavoro` (occupati, disoccupati e inattivi trimestrali dal 2009), nel gruppo di menu «Lo Stato»; `/crescita` (PIL a prezzi costanti, indice 2015 = 100, dal 2000, Italia contro UE-27, area euro e i 27 Stati UE) e `/pressione-fiscale` (imposte e contributi in % del PIL dal 1995, stessi confronti), nel gruppo «E rispetto agli altri?». Ogni grafico ha i governi in carica come fasce sullo sfondo: la cronologia è quella di `analyses.json` (esportata da `scripts/sync-analyses.ts`), ogni periodo è attribuito al governo in carica per più giorni e il punto zero di un governo è l’ultimo periodo concluso prima dell’insediamento. Le variazioni «durante il governo» e la frase d’apertura sono calcoli dichiarati del portale. Fonte esclusivamente Eurostat (`lfsi_emp_q`, `une_rt_q`, `lfsq_igan`, `namq_10_gdp`, `gov_10a_taxag`), snapshot `public/data/come-va.json` scritto da `scripts/sync-come-va.ts`, modulo `src/site/come-va.ts` (emesso in `public/come-va.js`, che è output di build e non si modifica a mano).
+
+## Riordino delle pagine economiche, 13 settembre 2026
+
+Lavoro, Crescita e Pressione fiscale mantengono governo e confronto al cambio tema,
+lingua e ricaricamento. Lavoro non attribuisce causalmente variazioni occupazionali
+al governo. PIL e pressione fiscale confrontano Italia/UE sullo stesso periodo
+osservato: il dato italiano successivo rimane nella serie, con una spiegazione.
+Previsto e speso anticipa i dati alla spiegazione; i quattro passi restano leggibili
+in colonna sul telefono. Corretta la sovrapposizione dei menu desktop con il palco,
+verificata con una prova di clic reale anche se i bounding box risultavano presenti.

@@ -2844,6 +2844,10 @@ i.mix-financial { background: var(--accent); }
   .analysis-playground > .playground-years { grid-area: years; }
   .analysis-playground > .playground-measure { grid-area: measure; }
   .analysis-playground > .playground-head { grid-area: head; flex-direction: column; align-items: stretch; gap: 16px; border-bottom: 0; }
+  /* La precedente riga di tre menu usava flex-basis:100% e wrap: in colonna
+     spostava i controlli dietro il palco. Vale anche per /analisi legacy. */
+  #analysis-playground .playground-head { flex-wrap: nowrap; }
+  #playground-controls { flex: 0 1 auto; width: 100%; grid-template-columns: 1fr; }
   .analysis-playground > .playground-controls, .analysis-playground .playground-head .playground-controls { grid-template-columns: 1fr; }
   .analysis-playground > .playground-stage { grid-area: stage; min-height: 0; padding: 24px; align-content: start; border-left: 1px solid var(--line); }
   .analysis-playground > .playground-stage > .stage-echart:not(.stage-echart-bars) { flex: 1 1 0; height: 0; min-height: 360px; max-height: 720px; contain: size; }

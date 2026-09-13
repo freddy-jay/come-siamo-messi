@@ -1,0 +1,26 @@
+/* Local layout for the planned-versus-paid page. */
+.analysis-section .section-heading { align-items: start; }
+.analysis-section .section-heading h1 { margin: 0.25rem 0 0; }
+.execution-reading { max-width: 52rem; margin: 0; }
+.execution-reading summary { cursor: pointer; min-height: 2.75rem; padding-block: 0.5rem; font-weight: 700; }
+.execution-summary { display: grid; gap: 1rem; }
+.execution-card { min-width: 0; }
+.execution-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
+.execution-grid > div { min-width: 0; }
+.execution-grid b, .execution-grid small { overflow-wrap: anywhere; }
+.flow-steps { display: grid; grid-template-columns: repeat(var(--steps, 4), minmax(0, 1fr)); gap: 2rem; }
+.flow-step { min-width: 0; }
+.flow-step b, .flow-step small { overflow-wrap: anywhere; }
+@media (max-width: 767px) {
+  .execution-grid, .flow-steps { grid-template-columns: 1fr; }
+  .flow-steps { gap: 24px; }
+  .flow-step:not(:last-child)::after { content: "↓"; inset: auto auto -25px 50%; transform: translateX(-50%); }
+  .execution-grid > div, .flow-step { padding-block: 0.5rem; }
+}
+@media (min-width: 992px) {
+  /* Un percorso di quattro passi non si allunga come una timeline: note e scarti
+     tornano sotto entrambe le colonne, evitando un palco vuoto alto quanto il testo. */
+  #analysis-playground { grid-template-rows: auto auto auto; grid-template-areas: "head stage" "readout readout" "foot foot"; }
+  #analysis-playground > .playground-readout { grid-template-columns: 1fr 1fr; padding-top: 1rem; border-top: 1px solid var(--line); }
+  #analysis-playground > .playground-stage { align-content: center; }
+}

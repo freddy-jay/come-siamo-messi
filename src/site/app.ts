@@ -748,11 +748,8 @@ async function initializeComeVa(): Promise<void> {
   if (!root) return;
   try {
     const [snapshot, { mountComeVa }] = await Promise.all([fetchJson("/data/come-va.json", isComeVaSnapshot), import("./come-va.ts")]);
-    const drawComeVa = (): void => {
-      mountComeVa(root, snapshot, { t, locale: LOCALE_TAG });
-    };
-    drawComeVa();
-    onThemeChange(drawComeVa);
+    const comeVa = mountComeVa(root, snapshot, { t, locale: LOCALE_TAG });
+    onThemeChange(comeVa.render);
   } catch (error) {
     console.error(error);
     root.textContent = t`I dati su lavoro, crescita e tasse non sono disponibili in questo momento. Riprova ricaricando la pagina.`;

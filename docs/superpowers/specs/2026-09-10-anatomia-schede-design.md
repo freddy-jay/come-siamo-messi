@@ -5,6 +5,24 @@ con `5f38135` portato dentro l'11 settembre.
 
 ## Estensione autorizzata il 13 settembre 2026
 
+Lavoro, Crescita e Pressione fiscale: una domanda nell’h1 e sintesi da snapshot;
+card con risposta, grafico, controlli e fonti in ordine di lettura. Desktop 34/66,
+timeline 360–720 px adattiva, 240/300 px su telefono/tablet. I tre pannelli Lavoro
+mantengono almeno 500 px sul telefono e 540 px su desktop: sono scale diverse,
+non tre linee con una scala comune. Governi elencati fuori dalla tela in un dettaglio
+nativo. Il titolo di Lavoro non attribuisce causalmente al governo i posti creati.
+
+Controller persistente: tema, lingua e URL conservano governo, vista, paesi e linee
+spente; la selezione vuota è esplicita. Sintesi Italia/UE con base e ultimo periodo
+comuni, dati insufficienti dichiarati; le serie complete mantengono gli ultimi dati
+anche quando uno dei due confronti si ferma prima. La pressione fiscale resta una
+quota sul PIL, non un importo personale in euro. Nessuna rivalutazione NIC di quote,
+conteggi o indici di volume già a prezzi costanti.
+
+Previsto e speso: risposta numerica prima della spiegazione; spiegazione espandibile,
+quattro passi contabili in colonna sotto 768 px. La colonna dei controlli desktop
+non può andare a capo dietro il palco; la correzione condivisa copre anche /analisi.
+
 Redditi: domanda e quote dello snapshot prima dei controlli; sotto 768 px una sola
 distribuzione, nazionale inizialmente, selezionabile per età senza alterare il confronto
 personale. Tutte le colonne sul desktop, selezione conservata al resize, classi MEF e
