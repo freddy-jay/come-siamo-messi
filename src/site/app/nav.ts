@@ -3,7 +3,7 @@
 // pagine. Aggiungere una pagina vuol dire aggiungere una voce a NAV_LINKS.
 
 import { must } from "../errors.ts";
-import { countLabel } from "./format.ts";
+import { countLabel, escapeHtml } from "./format.ts";
 import { LANG, localHref, otherLanguageHref, pagePath, t } from "./i18n.ts";
 // L'interruttore del tema si disegna DUE volte, ed e' voluto: su schermo largo sta fra gli
 // strumenti a destra, accanto alla scelta della lingua, perche' sono le due scelte che riguardano
@@ -170,7 +170,7 @@ export function renderSiteHeader(): void {
   const source: NavSource = isNavSourceKey(sourceKey) ? NAV_SOURCES[sourceKey] : NAV_SOURCES.mef;
   const path = pagePath();
   const isHome = path === "/";
-  const switchHref = otherLanguageHref(path);
+  const switchHref = otherLanguageHref(path) + window.location.search + window.location.hash;
   const isCurrent = (link: NavLink): boolean => link.href === path || (isHome && link.href === "/#conti");
   const navHref = (link: NavLink): string => (isHome && link.href.startsWith("/#") ? link.href.slice(1) : localHref(link.href));
   // Il menu è a gruppi: ogni gruppo è un pulsante che apre l'elenco delle sue pagine,
@@ -210,13 +210,26 @@ export function renderSiteHeader(): void {
       <div class="lang-toggle" role="group" aria-label="Lingua / Language">
         ${
           LANG === "en"
-            ? `<a href="${switchHref}" hreflang="it" lang="it" title="Versione italiana">IT</a><span aria-current="true" lang="en">EN</span>`
-            : `<span aria-current="true" lang="it">IT</span><a href="${switchHref}" hreflang="en" lang="en" title="English version">EN</a>`
+            ? `<a href="${escapeHtml(switchHref)}" hreflang="it" lang="it" title="Versione italiana">IT</a><span aria-current="true" lang="en">EN</span>`
+            : `<span aria-current="true" lang="it">IT</span><a href="${escapeHtml(switchHref)}" hreflang="en" lang="en" title="English version">EN</a>`
         }
       </div>
       <a class="source-link" href="${source.href}" target="_blank" rel="noreferrer">${t`Fonte:`} ${source.label} <span aria-hidden="true">↗</span></a>
     </div>
   `;
+  // Controls may update history after the header was rendered. Read the current URL
+  // when following the language link, including keyboard and modified clicks.
+  const updateLanguageLink = (event: Event): void => {
+    if (!(event.target instanceof Element) || !event.target.closest(".lang-toggle a")) return;
+    // Pointer/keyboard chart selections deliberately do not write history on every
+    // movement. Ask mounted page controllers to capture their latest state now.
+    document.dispatchEvent(new CustomEvent("capturepagestate"));
+    const link = header.querySelector(".lang-toggle a");
+    if (link instanceof HTMLAnchorElement) link.href = otherLanguageHref(pagePath()) + window.location.search + window.location.hash;
+  };
+  header.addEventListener("click", updateLanguageLink, { capture: true });
+  header.addEventListener("auxclick", updateLanguageLink, { capture: true });
+  header.addEventListener("contextmenu", updateLanguageLink, { capture: true });
 }
 
 // Condividi un indirizzo: navigator.share dove c'è (telefono), copia negli appunti altrove.

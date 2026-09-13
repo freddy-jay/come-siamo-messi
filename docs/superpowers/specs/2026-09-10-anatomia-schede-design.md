@@ -3,6 +3,26 @@
 Data: 2026-09-10, rivisto l'11. Ramo: `claude/anatomia-condivisa-redesign-03a922`, da `main`,
 con `5f38135` portato dentro l'11 settembre.
 
+## Estensione autorizzata il 13 settembre 2026
+
+Il goal successivo include il riordino completo delle 13 pagine IT/EN e la verifica
+di /analisi solo italiana. Le esclusioni storiche più sotto descrivono la prima PR,
+non limitano il nuovo incarico. Piano: ../plans/2026-09-13-riordino-design-pr24.md.
+
+- Una domanda e risposta principale per pagina; schede secondarie con titolo breve.
+- Ordine DOM mobile leggibile e coerente con il focus; tab sotto la tela quando
+  cambiano lettura, sopra quando scelgono serie. Desktop: controlli della lettura a sinistra.
+- Se cambia lo stesso grafico, usare role="group" e aria-pressed; conservare anche
+  la quarta misura dove esiste, senza eliminarla per rispettare il limite delle bozze.
+- Desktop: colonne 34/66 con risposta, controlli, metriche compatte e piede a sinistra.
+  Il grafico occupa la larghezza utile e cresce in altezza solo dopo la compattazione.
+  Le basi 240/300 px restano per mobile/tablet; 360 px desktop diventa una base,
+  non un'altezza fissa. Sparkline, composizioni e classifiche hanno proporzioni proprie.
+- URL: ogni scena dichiara le sue chiavi effettive; anno e misura non si perdono
+  condividendo o cambiando lingua. Restano da completare confronto e controlli accessibili.
+- La produzione del documento prima/dopo segue implementazione e QA, a dati congelati.
+  Commit/push autorizzati sul branch della PR; merge riservato all'utente.
+
 Fonte: handoff «Revisione e specifica · 9 settembre 2026» (`App evaluation and update checklist.zip`,
 `design_handoff_mobile_first/`), specifiche 1 e 3 di 5, nella versione che contiene la schermata
 `euro-switch` e la sezione «La correzione per l'inflazione è un interruttore, non un tab». Mockup delle

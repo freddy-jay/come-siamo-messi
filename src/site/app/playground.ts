@@ -20,6 +20,7 @@ import { escapeHtml, escapeLabel } from "./format.ts";
 import { sharePage } from "./nav.ts";
 import { t } from "./i18n.ts";
 import { SHARE_BASES, unitMode } from "./state.ts";
+import { readSceneUrl, writeSceneUrl, type SceneUrlKeys } from "./chart-state.ts";
 
 // Ogni renderer di scena deve restituire una view completa: render() legge view.title,
 // view.stage e compagnia senza guardie, quindi un null farebbe saltare l'intero pannello.
@@ -77,6 +78,7 @@ export interface PlaygroundOptions<SceneId extends string> {
   readonly deepScenes?: readonly PlaygroundScene<SceneId>[];
   readonly renderers: Readonly<Record<SceneId, () => SceneView>>;
   readonly readSelections: (state: AppState) => Partial<Record<SceneId, SceneSelection>>;
+  readonly sceneUrlKeys?: Readonly<Record<SceneId, SceneUrlKeys>>;
   readonly elementsFor: () => PlaygroundElements;
   readonly guard: () => boolean;
   readonly onControlChange?: (sceneId: SceneId, key: string, selection: SceneSelection) => void;
@@ -84,11 +86,8 @@ export interface PlaygroundOptions<SceneId extends string> {
 
 // I nomi dei parametri nell'URL sono italiani, come vuole la specifica, e restano uguali
 // sotto /en: sono chiavi di stato, non testo del lettore, e cambiarli per lingua romperebbe i
-// link condivisi fra le due versioni. Le chiavi interne delle scene restano inglesi come tutto
-// il codice. Le scelte che non hanno un nome qui (focus, age, tenure) non vanno nell'URL.
+// link condivisi fra le due versioni. Le scene con altri nomi dichiarano sceneUrlKeys.
 const URL_KEYS = { year: "anno", measure: "modo", slice: "voce" } as const;
-type UrlKey = keyof typeof URL_KEYS;
-const isUrlKey = (key: string): key is UrlKey => Object.hasOwn(URL_KEYS, key);
 
 // Nome e valore di un controllo della scena, letti dal nodo che ha data-control.
 interface ControlField {
@@ -124,8 +123,9 @@ function cssEscape(value: string): string {
 // questa chiamata avviene quando il modulo della pagina viene valutato, cioè prima.
 // Cercarli qui darebbe undefined su ogni scena.
 export function mountPlayground<SceneId extends string>(ctx: AppContext, options: PlaygroundOptions<SceneId>): PlaygroundController {
-  const { deck, deckScenes, deepScenes = [], renderers, readSelections, elementsFor, guard, onControlChange } = options;
+  const { deck, deckScenes, deepScenes = [], renderers, readSelections, elementsFor, guard, onControlChange, sceneUrlKeys } = options;
   const allScenes: readonly PlaygroundScene<SceneId>[] = [...deckScenes, ...deepScenes];
+  const ownedParameters = [...new Set([...Object.values(URL_KEYS), ...allScenes.flatMap(scene => Object.values(sceneUrlKeys?.[scene.id] ?? {}))])];
   // Il markup già disegnato sul palco, tenuto per nodo: era una proprietà appesa al nodo
   // stesso (_markup) e la mappa debole si comporta allo stesso modo, senza inventare un
   // campo che il DOM non ha. Se il palco viene sostituito, il nodo nuovo non ha voce.
@@ -154,17 +154,14 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
     const url = new URL(window.location.href);
     const sceneId = activeSceneId();
     if (deck) url.searchParams.set(deck.urlParam, sceneId);
-    for (const name of Object.values(URL_KEYS)) url.searchParams.delete(name);
     const selection = readSelections(ctx.state)[sceneId] ?? {};
-    for (const [key, value] of Object.entries(selection)) {
-      if (isUrlKey(key)) url.searchParams.set(URL_KEYS[key], String(value));
-    }
+    writeSceneUrl(url.searchParams, selection, sceneUrlKeys?.[sceneId] ?? URL_KEYS, ownedParameters);
     window.history.replaceState(null, "", url);
   }
 
   // Al primo disegno le scelte arrivano dall'URL: si scrivono nello stato della scena attiva
   // prima che la scena le legga, e la scena le valida come fa con qualunque valore (un anno
-  // che non c'è ricade sull'ultimo). Solo le tre chiavi con un nome: il resto non si ripristina.
+  // che non c'è ricade sull'ultimo). Le chiavi ammesse dipendono dalla scena.
   function restoreFromUrl(): void {
     const params = new URLSearchParams(window.location.search);
     const selections = readSelections(ctx.state);
@@ -173,15 +170,8 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
     // finirebbero nella scena di partenza invece che in quella del link.
     const requested = deck ? params.get(deck.urlParam) : null;
     const sceneId = allScenes.find(item => item.id === requested)?.id ?? activeSceneId();
-    const restored: SceneSelection = { ...(selections[sceneId] ?? {}) };
-    let found = false;
-    for (const [key, name] of Object.entries(URL_KEYS)) {
-      const value = params.get(name);
-      if (value === null) continue;
-      restored[key] = value;
-      found = true;
-    }
-    if (found) selections[sceneId] = restored;
+    const restored = readSceneUrl(params, sceneUrlKeys?.[sceneId] ?? URL_KEYS);
+    if (Object.keys(restored).length) selections[sceneId] = { ...selections[sceneId], ...restored };
   }
   restoreFromUrl();
 
@@ -268,6 +258,7 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
     const els = elementsFor();
     const stage = els.stage;
     if (!stage) return;
+    document.addEventListener("capturepagestate", syncUrl);
     const deckNode = els.deck;
     if (deckNode) {
       const deckOptions = must(deck, "opzioni del mazzo di schede");

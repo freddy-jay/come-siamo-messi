@@ -1218,6 +1218,15 @@ export function createWealthPlayground(ctx: AppContext): PlaygroundController {
       }
     },
     deckScenes: wealthScenes,
+    sceneUrlKeys: {
+      quanto: { focus: "anno", measure: "modo" },
+      composizione: { year: "anno", slice: "voce", band: "fascia" },
+      distribuzione: { year: "anno", slice: "voce" },
+      distanza: { focus: "anno" },
+      scenario: { pct: "variazione" },
+      gradino: { focus: "anno", tenure: "abitazione" },
+      conti: { focus: "anno", measure: "modo" }
+    },
     readSelections: state => state.wealthSelections,
     renderers: {
       quanto: () => renderWealthTotalScene(ctx),
@@ -1244,7 +1253,6 @@ export function createWealthPlayground(ctx: AppContext): PlaygroundController {
     guard: () => !!(ctx.state.wealth && ctx.state.households),
     onControlChange: (_sceneId, key, selection) => {
       if (key === "year") delete selection["slice"];
-      if (key === "measure") delete selection["focus"];
       if (key === "tenure") delete selection["focus"];
     }
   });

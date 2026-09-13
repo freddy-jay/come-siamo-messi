@@ -657,6 +657,12 @@ export function createPensionsPlayground(ctx: AppContext): PlaygroundController 
       }
     },
     deckScenes: pensionScenes,
+    sceneUrlKeys: {
+      spend: { focus: "anno" },
+      funding: { year: "anno", slice: "voce" },
+      pensioners: { focus: "anno" },
+      retirement: { focus: "anno", age: "eta" }
+    },
     readSelections: state => state.pensionSelections,
     renderers: {
       spend: () => renderPensionSpendScene(ctx),

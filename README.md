@@ -8,6 +8,13 @@ I grafici usano Apache ECharts, vendorizzata come singolo file statico in `publi
 
 ## Avvio
 
+I link delle scene di Pensioni, Debito e Ricchezza conservano anno, misura e selezioni
+specifiche della scheda. Anche il cambio IT/EN conserva la lettura corrente, inclusa
+l'ultima scelta nel grafico non ancora condivisa. Verifica browser opzionale:
+`node scripts/check-design-browser.ts`, con sito compilato in esecuzione;
+`DESIGN_ORIGIN` imposta l'indirizzo (default http://127.0.0.1:4184),
+`DESIGN_WIDTH` la larghezza e `DESIGN_THEME` il tema.
+
 Serve Node.js 24 (`engines.node` in `package.json` dice `24.x`, la stessa versione usata dalla CI in `.github/workflows/check.yml`). Le dipendenze vanno installate una volta: sono strumenti di sviluppo (TypeScript, ESLint, Prettier, Playwright per i due controlli col browser facoltativi), il sito non ne carica nessuna nel browser.
 
 ```sh

@@ -262,7 +262,8 @@ function debtStockValue(row: DebtStockRow, unit: string | number | null | undefi
 function renderDebtStockScene(ctx: AppContext): SceneView {
   const data = must(ctx.state.debt, "debt.json");
   const selection = debtSelection(ctx, "stock", { unit: "gdpShare", focus: null });
-  const unit = selection["unit"];
+  const unit = selection["unit"] === "euro" ? "euro" : "gdpShare";
+  selection["unit"] = unit;
   const isGdp = unit === "gdpShare";
   const unitId: DebtStockUnit = isGdp ? "gdpShare" : "euro";
   // La quota sul PIL è già un rapporto: rivalutarla non ha senso e resta identica nei due modi.
@@ -282,8 +283,9 @@ function renderDebtStockScene(ctx: AppContext): SceneView {
     return unavailableScene(t`Nessun anno di questa serie è disponibile in questi dati.`, debtDatasetSource(ctx, isGdp ? "stockGdpShare" : "stockEuro"));
   const latest = must(points.at(-1), "ultimo anno dello stock del debito");
   const first = must(points[0], "primo anno dello stock del debito");
-  const selectedYear = Number(selection["focus"]) || latest.year;
-  const selected = points.find(item => item.year === selectedYear) ?? latest;
+  const selected = points.find(item => item.year === Number(selection["focus"])) ?? latest;
+  const selectedYear = selected.year;
+  selection["focus"] = String(selectedYear);
   const delta = selected.value - first.value;
   const formatValue = (value: number): string => (isGdp ? `${decimalFormatter.format(value)}%` : formatCompactMoney(value));
   // Sulle tacche dell'asse il decimale è rumore e ruba larghezza al disegno: "100,0%" e
@@ -662,6 +664,12 @@ export function createDebtPlayground(ctx: AppContext): PlaygroundController {
       }
     },
     deckScenes: debtScenes,
+    sceneUrlKeys: {
+      stock: { focus: "anno", unit: "modo" },
+      instruments: { year: "anno", slice: "voce" },
+      holders: { year: "anno", slice: "voce" },
+      maturity: { year: "anno", slice: "voce" }
+    },
     readSelections: state => state.debtSelections,
     renderers: {
       stock: () => renderDebtStockScene(ctx),
@@ -683,9 +691,8 @@ export function createDebtPlayground(ctx: AppContext): PlaygroundController {
       euro: ctx.elements.debtPlaygroundEuro
     }),
     guard: () => ctx.state.debt !== null,
-    onControlChange: (sceneId, key, selection) => {
+    onControlChange: (_sceneId, key, selection) => {
       if (key === "year") delete selection["slice"];
-      if (sceneId === "stock" && key === "unit") delete selection["focus"];
     }
   });
 }

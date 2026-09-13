@@ -4,6 +4,11 @@ Questo documento conserva solo le scelte editoriali di alto livello. Le domande 
 
 ## Regole comuni
 
+Il riordino del 13 settembre è in corso, non concluso. Il primo blocco corregge lo stato
+condivisibile delle scene di Pensioni, Debito e Ricchezza e il passaggio IT/EN, mantenendo
+l'anno quando cambia misura. Stato, prove e attività residue:
+[`2026-09-13-design-progress.md`](docs/superpowers/plans/2026-09-13-design-progress.md).
+
 - **Valori prima, variazioni subito dopo.** L’importo corrente resta in euro; ogni confronto mostra insieme differenza in euro e percentuale, perché una percentuale da sola può ingigantire voci piccole.
 - **Confronti equi, non classifiche facili.** Tra periodi diversi useremo quota sul totale e variazione annualizzata; valori nominali assoluti restano disponibili, ma non saranno l’unica lettura.
 - **Nessuno zero inventato.** Una serie parte dal primo anno davvero confrontabile; dati mancanti e cambi di classificazione devono essere visibili.
