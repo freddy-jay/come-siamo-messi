@@ -105,6 +105,64 @@ void test("the PDF scenario and the wage headline respond to the reviewed data r
   );
 });
 
+void test("pension funding choices show who covers the shortfall without changing the official projection", async () => {
+  const data = await snapshot("published-evidence", isPublishedEvidenceSnapshot);
+  const course = createPensionFutureCourse(data, copy);
+  const choices = must(
+    course.steps.find(step => step.id === "scelte"),
+    "funding choices"
+  );
+  // Contributions, other revenue, benefits. Hand-calculated for the displayed
+  // fictional inputs: 8 × 10 versus 5 × 20 before selecting a lever.
+  assert.deepEqual(
+    choices.frames.map(frame => frame.rows.map(row => row.value)),
+    [
+      [80, 0, 100],
+      [100, 0, 100],
+      [100, 0, 100],
+      [80, 0, 80],
+      [80, 20, 100],
+      [90, 0, 80]
+    ]
+  );
+  const future = must(
+    course.steps.find(step => step.id === "futuro"),
+    "official projection"
+  );
+  assert.ok(future.frames.length > 1);
+  for (const frame of future.frames)
+    assert.deepEqual(
+      frame.rows.map(row => row.value),
+      data.pensions.spending.map(row => row.gdpShare)
+    );
+});
+
+void test("pension demographic options use the published age groups for the selected year", async () => {
+  const data = await snapshot("published-evidence", isPublishedEvidenceSnapshot);
+  const changed = {
+    ...data,
+    pensions: {
+      ...data.pensions,
+      dependency: [
+        { year: 2023, olderPer100WorkingAge: 42 },
+        { year: 2040, olderPer100WorkingAge: 63 }
+      ]
+    }
+  };
+  const course = createPensionFutureCourse(changed, copy);
+  const step = must(
+    course.steps.find(item => item.id === "demografia"),
+    "age comparison"
+  );
+  assert.deepEqual(
+    step.frames.map(frame => frame.rows.map(row => row.value)),
+    [
+      [100, 42],
+      [100, 63]
+    ]
+  );
+});
+
 void test("fiscal balances use the same government perimeter and year, with exactly one conversion to billions", async () => {
   const [data, debt] = await Promise.all([snapshot("civic-evidence", isCivicEvidenceSnapshot), snapshot("debt", isDebtSnapshot)]);
   const changed = {

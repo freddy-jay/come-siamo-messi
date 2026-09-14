@@ -113,3 +113,47 @@ pillola. Collegamenti lingua verificati. Nessun errore o avviso console.
 
 `npm run check`: tutti i passaggi verdi, 207 test superati.
 `npm run build`: 133 asset pubblicati nella directory di build.
+
+## Pillole compatte e scelte interattive, v209
+
+Il lettore condiviso mostra una domanda per volta, liberamente raggiungibile
+dal menu e dai collegamenti precedente/successiva. Spiegazioni, metodo e casi
+facoltativi sono apribili. Le sezioni restano montate per conservare le scelte.
+Fino a sei confronti usano opzioni visibili; i confronti più numerosi mantengono
+un selettore. Nei diagrammi si seleziona una fase e compare il suo dettaglio.
+
+Nelle pensioni, selezionare un anno evidenzia il punto RGS e aggiorna la
+differenza dal 2025. Tutti i dieci valori ufficiali restano nel grafico e nella
+tabella. La demografia confronta le due fasce d’età, con denominatore 100 e
+decimale ufficiale conservato. Le carriere mostrano sempre ipotesi ed età.
+
+L’ultima domanda aggiunge un esperimento dichiarato con numeri fittizi. Le sei
+scelte cambiano contributi, altre entrate e pensioni da pagare, mostrando chi
+sostiene il costo. Il modello è indipendente dallo scenario RGS e non prevede
+effetti macroeconomici, diritti personali o risultati di politiche italiane.
+
+Verifiche eseguite sul server locale del worktree:
+
+- `npm run check`: tutti i passaggi verdi, 210 test superati. Le nuove
+  regressioni verificano l’aritmetica delle sei scelte, la conservazione dei
+  punti RGS, il denominatore demografico e la formattazione dei decimali.
+- `npm run build`: 134 asset nella directory di build, incluso il nuovo modulo.
+- Matrice DOM di 168 combinazioni: 14 pillole, IT/EN, chiaro/scuro,
+  390/820/1280 px. Una sola sezione visibile, nessuno scorrimento orizzontale,
+  nuovi controlli di almeno 44 px. Nessuna anomalia rilevata.
+- Screenshot del primo schermo di ogni pillola: EN chiaro e IT scuro a tutte
+  e tre le larghezze. L’esperimento pensionistico è stato visto in tutte le
+  12 combinazioni di lingua, tema e larghezza. Le altre combinazioni della
+  matrice sono verifiche DOM, non revisioni visive complete.
+- Le sei scelte pensionistiche aggiornano valori e barre sulla stessa scala.
+  Selezione dell’anno 2040: 17% e differenza di 1,8 punti dal 2025; 2070: 14%
+  e −1,2 punti. Demografia 2040: 57,3 ogni 100. Carriere 2040 netto: 67,5% e 73,4%.
+- Tabella aperta conservata cambiando anno; scelte conservate fra domande,
+  vista dati e ritorno. Navigazione Indietro, scelta via tastiera e selezione
+  delle fasi del meccanismo verificate. Il caso facoltativo mostra il feedback
+  specifico della risposta errata e lo conserva tornando alla domanda.
+- Nessun errore o avviso console durante la verifica. Revisione del codice
+  focalizzata su eventi, stato, scala e aritmetica: nessun difetto concreto.
+
+Gli snapshot ufficiali non cambiano in questo aggiornamento. La verifica
+visiva è locale: la preview Vercel richiede l’accesso all’account autorizzato.

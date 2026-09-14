@@ -99,6 +99,7 @@
   "learning/indicator-courses.js",
   "learning/loader.js",
   "learning/model.js",
+  "learning/pension-experiment.js",
   "learning/practice.js",
   "learning/published-data.js",
   "learning/reader.js",

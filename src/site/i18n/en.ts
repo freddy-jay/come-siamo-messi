@@ -1,6 +1,70 @@
 // English translations of Italian app and catalogue strings.
 export const EN: Readonly<Record<string, string>> = {
-  "Massimo tra i punti pubblicati: {0} nel {1}.": "Highest published point: {0} in {1}.",
+  Precedente: "Previous",
+  Successiva: "Next",
+  "Vai ai dati": "Go to the data",
+  "Elaborazione del portale: differenza fra i punti pubblicati.": "Site calculation: difference between the published points.",
+  "Senza cambiamenti": "Without changes",
+  "Il divario resta da finanziare. Non significa che le pensioni spariscano automaticamente.":
+    "The gap still needs funding. It does not mean pensions automatically disappear.",
+  "Più occupati": "More workers",
+  "Qui due persone in più versano contributi. Nella realtà servono posti di lavoro e redditi effettivi.":
+    "Here, two more people pay contributions. In reality, this requires actual jobs and incomes.",
+  "Contributi più alti": "Higher contributions",
+  "Ogni contribuente versa di più. Nell’esempio il costo ricade su chi contribuisce.":
+    "Each contributor pays more. In this example, the cost falls on contributors.",
+  "Assegni più bassi": "Lower pensions",
+  "I conti tornano, ma ogni pensionato riceve meno. Equilibrio e adeguatezza sono problemi diversi.":
+    "The accounts balance, but each pensioner receives less. Balance and adequacy are different issues.",
+  "Il costo passa ad altre entrate: resta da decidere chi paga o quali altri usi finanziare meno.":
+    "The cost shifts to other revenues: it remains to decide who pays or which other uses receive less funding.",
+  "Pensione più tardi": "Later retirement",
+  "Qui una persona lavora invece di ricevere la pensione. Deve poter continuare a lavorare; non stimiamo il suo assegno futuro.":
+    "Here, one person works instead of receiving a pension. They must be able to keep working; we do not estimate their future pension.",
+  "Mancano {0} unità: ne entrano {1}, ne servono {2}.": "{0} units are missing: {1} come in, {2} are needed.",
+  "Avanzano {0} unità: ne entrano {1}, ne servono {2}.": "{0} units remain: {1} come in, {2} are needed.",
+  "Il divario si chiude: entrate e pensioni valgono entrambe {0} unità.": "The gap closes: revenue and pension payments both amount to {0} units.",
+  "Esperimento didattico · unità monetarie fittizie": "Teaching experiment · hypothetical monetary units",
+  "Pensioni da pagare": "Pensions to pay",
+  "{0} contribuenti × {1}; {2} pensionati × {3}. {4}": "{0} contributors × {1}; {2} pensioners × {3}. {4}",
+  "Ipotesi fittizie per un solo periodo. Contributi = numero di contribuenti × versamento individuale; spesa = numero di pensionati × assegno; saldo = contributi + altre entrate − spesa. Ogni scelta riparte da 8 contribuenti e 5 pensionati. Non include effetti su occupazione, salari, prezzi, diritti futuri o debito. La fonte descrive la ripartizione, non questi numeri.":
+    "Hypothetical assumptions for one period. Contributions = number of contributors × individual payment; spending = number of pensioners × pension; balance = contributions + other revenues − spending. Each choice starts again with 8 contributors and 5 pensioners. It excludes effects on employment, wages, prices, future entitlements or debt. The source describes pay-as-you-go financing, not these figures.",
+  "Come copriamo la differenza?": "How do we cover the difference?",
+  "Numeri inventati per capire il meccanismo. Non è una previsione sull’Italia.":
+    "Made-up numbers to understand the mechanism. This is not a forecast for Italy.",
+  "Cambia una scelta e guarda chi copre il costo": "Change one choice and see who covers the cost",
+  "L’esempio isola il conto di un periodo. Una politica reale cambia anche comportamenti, diritti e condizioni di lavoro: qui non ne stimiamo gli effetti.":
+    "The example isolates the accounts for one period. A real policy also changes behaviour, entitlements and working conditions; we do not estimate those effects here.",
+  "Le opzioni ripartono dalla stessa situazione e non si sommano. Il grafico mantiene la stessa scala, anche quando il divario si chiude.":
+    "The options all start from the same situation and are not combined. The chart keeps the same scale, even when the gap closes.",
+  "Far tornare i conti non basta: chiedi anche chi sostiene il costo e se la pensione resta sufficiente.":
+    "Balancing the accounts is not enough: also ask who bears the cost and whether the pension remains adequate.",
+  "Scegli un confronto": "Choose a comparison",
+  "Perché e come leggerlo": "Why it matters and how to read it",
+  "Prova un caso": "Try a case",
+  "Prova in un’altra situazione": "Try another situation",
+  "Tutte le {0} domande": "All {0} questions",
+  "Cambia domanda": "Change question",
+  "Una regola da portare via": "One rule to take away",
+  "Scegli qualsiasi domanda.": "Choose any question.",
+  "Scenario RGS 2025. Non include la legge di bilancio 2026.": "RGS 2025 scenario. It does not include the 2026 budget law.",
+  "Quale anno vuoi confrontare? Spesa in % del PIL.": "Which year do you want to compare? Spending as a share of GDP.",
+  "Tutto il percorso": "The full path",
+  "Dal {0} del PIL nel {1} al {2} nel {3}, poi al {4} nel {5}.": "From {0} of GDP in {1} to {2} in {3}, then to {4} in {5}.",
+  "Scenario RGS 2025 · {0}": "RGS 2025 scenario · {0}",
+  "Nel {0}: {1} del PIL. Differenza rispetto al {2}: {3}.": "In {0}: {1} of GDP. Difference from {2}: {3}.",
+  "Tabella A1.N3.1, pagina 34. La differenza fra i punti è un calcolo del portale. Selezionare l’anno non cambia le ipotesi dello scenario.":
+    "Table A1.N3.1, page 34. The difference between the points is calculated by this site. Selecting a year does not change the scenario assumptions.",
+  "Confronto fra fasce d’età, non fra pensionati e lavoratori effettivi.": "Comparison between age groups, not between pensioners and actual workers.",
+  "Scegli un anno e guarda il rapporto fra le generazioni": "Choose a year and see the ratio between generations",
+  "Riferimento storico · 2023": "Historical reference · 2023",
+  "Nel {0}, {1} persone di almeno 65 anni ogni 100 persone di 15–64 anni.": "In {0}, {1} people aged 65 or over for every 100 people aged 15–64.",
+  "Persone di 15–64 anni": "People aged 15–64",
+  "Persone di almeno 65 anni": "People aged 65 or over",
+  "Carriere teoriche: cambiano insieme età e contributi. Non calcola la tua pensione.":
+    "Theoretical careers: age and contributions change together. This does not calculate your pension.",
+  "Età di uscita: {0} per il profilo con 38 anni; {1} per la carriera continua, con {2} di contributi.":
+    "Retirement age: {0} for the profile with 38 years of contributions; {1} for the continuous career, with {2} of contributions.",
   "Carriera tipo": "Model career",
   "2019": "2019",
   "Scegli un tema per vedere grafici, tabelle e fonti. Puoi passare alla pillola in qualsiasi momento.":
@@ -314,7 +378,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Fonti, metodo e dati originali": "Sources, method and original data",
   "Scarica lo snapshot JSON": "Download the JSON snapshot",
   "Dentro questa pillola": "Inside this topic",
-  "Circa {0} minuti": "About {0} minutes",
   "Vai direttamente ai dati": "Go straight to the data",
   "Caricamento della pillola dai dati ufficiali…": "Loading the lesson from official data…",
   "La pillola non è disponibile in questo momento": "This topic is currently unavailable",
@@ -2489,14 +2552,9 @@ export const EN: Readonly<Record<string, string>> = {
   "C’è una distinzione da fare": "There is a distinction to make",
   "Ogni griglia rappresenta il 100% della ricchezza. La parte illuminata è la quota posseduta dal gruppo; un cubetto intero vale un punto percentuale.":
     "Each grid represents 100% of the wealth. The highlighted part is the share owned by the group; one full square is worth one percentage point.",
-  "Una domanda, un ragionamento": "One question, one line of reasoning",
-  "Il punto di questa pillola": "The point of this short lesson",
-  "Da usare fuori da questa pagina": "Use this beyond this page",
-  "La prossima volta che incontri quel titolo": "The next time you come across that headline",
   "Una domanda da riprendere più tardi": "A question to return to later",
   "Prova a spiegarlo con parole tue prima di rileggere. Puoi tornare qui per confrontare il ragionamento.":
     "Try to explain it in your own words before rereading. You can come back here to compare the reasoning.",
-  "Leggi in qualsiasi ordine. I casi sono facoltativi.": "Read in any order. The cases are optional.",
   "Ordiniamo le famiglie dalla meno ricca alla più ricca. Per ciascun gruppo, i cubetti illuminati mostrano la quota di ricchezza posseduta, non quante famiglie ne fanno parte.":
     "We rank households from least to most wealthy. For each group, the lit squares show the share of wealth it owns, not how many households belong to it.",
   "Elaborazione del portale: la quota del gruppo centrale è calcolata per differenza. Ogni griglia vale il 100% del patrimonio netto; i cubetti parziali conservano i decimali della quota.":
@@ -2920,8 +2978,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Scenario nazionale base RGS, Nota di aggiornamento 2025. Quadro DPFP 2025 e normativa allora vigente, inclusa la legge di bilancio 2025; esclusa la legge di bilancio 2026. Ipotesi demografiche ISTAT con base 2024. Sono punti pubblicati, trascritti e verificati sul PDF, non previsioni del portale o regole aggiornate al 2026.":
     "RGS national baseline scenario, 2025 Update Note. DPFP 2025 framework and legislation in force at the time, including the 2025 budget law and excluding the 2026 budget law. ISTAT demographic assumptions based on 2024. These are published points transcribed and checked against the PDF, not portal forecasts or rules updated to 2026.",
   "{0} anni e {1} mesi": "{0} years and {1} months",
-  "Il montante registra i contributi utili al calcolo e la loro rivalutazione. La formula generale non determina qui l’età di accesso o l’importo di una persona.":
-    "The accumulated balance records the contributions used for the calculation and their revaluation. The general formula does not determine a person's access age or amount here.",
   "La previdenza pubblica è finanziata a ripartizione; la previdenza complementare a capitalizzazione. Questa distinzione spiega il sistema e non suggerisce prodotti finanziari.":
     "Public pensions are financed on a pay-as-you-go basis; supplementary pensions are funded. This distinction explains the system and does not suggest financial products.",
   "Che cosa prevede lo scenario": "What the scenario projects",
@@ -2930,10 +2986,7 @@ export const EN: Readonly<Record<string, string>> = {
     "The projection does not describe pensions disappearing: it describes greater pressure in the coming decades. Being able to finance the system and receiving an adequate pension are two different problems.",
   "Il grafico tiene insieme le ipotesi del rapporto: popolazione, occupazione, salari e regole di uscita. Cambiandole può cambiare anche il risultato. La legge di bilancio 2026 non è inclusa in questa versione.":
     "The chart brings together the report's assumptions: population, employment, wages, and exit rules. Changing them can change the result. The 2026 budget law is not included in this version.",
-  "Scenario nazionale base 2025": "2025 national baseline scenario",
   "Scenario pubblicato nel 2025 · {0}–{1}": "Scenario published in 2025 · {0}–{1}",
-  "Nello scenario RGS 2025 la spesa passa dal {0} del PIL nel {1} al {2} nel {3}, poi al {4} nel {5}. Questo non garantisce che la tua pensione sarà sufficiente.":
-    "In the RGS 2025 scenario, spending goes from {0} of GDP in {1} to {2} in {3}, then to {4} in {5}. This does not guarantee that your pension will be sufficient.",
   "Tabella A1.N3.1, pagina 34. Massimo fra i punti quinquennali mostrati; nessuna interpolazione fra gli anni.":
     "Table A1.N3.1, page 34. Maximum among the five-year points shown; no interpolation between years.",
   "«Il sistema continua a pagare» e «potrò mantenere il mio tenore di vita» non sono la stessa promessa.":
@@ -2959,11 +3012,6 @@ export const EN: Readonly<Record<string, string>> = {
     "The older population grows relative to the working-age population in the scenario. But a person aged 15–64 is not necessarily employed, and a person aged 65 or over does not correspond to a pension being paid.",
   "Per capire le entrate servono anche quanti lavorano, con quali redditi e con quali contributi. La demografia crea pressione; non determina da sola un giorno di collasso.":
     "To understand revenue, we also need to know how many people work, with what incomes and contributions. Demography creates pressure; it does not by itself determine a day of collapse.",
-  "Persone di almeno 65 anni ogni 100 persone di 15–64 anni": "People aged 65 or over per 100 people aged 15–64",
-  "Popolazione, non pensionati e contribuenti": "Population, not pensioners and contributors",
-  "Scenario RGS 2025 · base demografica ISTAT 2024": "RGS 2025 scenario · ISTAT 2024 demographic base",
-  "Il rapporto fra anziani e persone in età lavorativa aumenta nello scenario. Non è il rapporto fra pensionati e lavoratori effettivi.":
-    "The ratio of older people to working-age people increases in the scenario. It is not the ratio of pensioners to actual workers.",
   "Tabella 1, pagina 4. Il 2023 è il riferimento storico della tabella; gli anni successivi mostrati sono proiezioni.":
     "Table 1, page 4. 2023 is the table's historical reference; the subsequent years shown are projections.",
   "Aumentare il numero di persone in età lavorativa non aumenta automaticamente occupazione e contributi.":
@@ -2994,23 +3042,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Prima di usare una percentuale pensionistica chiedi: quale carriera, quale età, lordo o netto e rispetto a quale stipendio?":
     "Before using a pension percentage, ask: which career, what age, gross or net, and compared with which salary?",
   "Le leve e i loro costi": "The levers and their costs",
-  "L’unica soluzione è lavorare più a lungo?": "Is working longer the only solution?",
-  "No: contano anche occupazione, salari, produttività, contribuzione e risorse pubbliche. Nessuna leva elimina da sola il costo o distribuisce gli effetti allo stesso modo.":
-    "No: employment, wages, productivity, contributions, and public resources also matter. No single lever eliminates the cost or distributes effects equally.",
-  "Più occupati e redditi più alti possono sostenere i contributi. Uscire più tardi può aumentare il montante e modificare il coefficiente, ma richiede di poter continuare a lavorare. Altre entrate pubbliche competono con altri usi del bilancio.":
-    "More employed people and higher incomes can support contributions. Retiring later can increase the accumulated amount and change the coefficient, but requires being able to keep working. Other public revenues compete with other uses of the budget.",
-  "Per il tuo caso concreto il punto di partenza è la storia contributiva registrata dall’INPS: periodi mancanti, retribuzioni e regole applicabili. Una media nazionale non può sostituirla.":
-    "For your specific case, start with the contribution history recorded by INPS: missing periods, earnings, and applicable rules. A national average cannot replace it.",
-  "Lavoro e salari": "Work and wages",
-  "Più persone che versano e basi contributive più alte; gli effetti dipendono dal lavoro effettivo.":
-    "More people paying in and higher contribution bases; effects depend on actual work.",
-  "Età e carriera": "Age and career",
-  "Più anni di contribuzione possono cambiare l’assegno, con costi diversi per salute, lavoro e tempo di vita.":
-    "More years of contributions can change the pension, with different costs for health, work, and time in life.",
-  "Altre risorse pubbliche": "Other public resources",
-  "Si sposta il finanziamento: resta da decidere chi paga e a che cosa si rinuncia.": "Funding is shifted: it remains to decide who pays and what is given up.",
-  "Un sistema sostenibile può produrre pensioni inadeguate per alcune carriere. Le due verifiche vanno fatte separatamente.":
-    "A sustainable system can produce inadequate pensions for some careers. The two checks must be made separately.",
   "Anno comune non disponibile": "Common year unavailable",
   "Non c’è un anno pubblicato per tutti i paesi di questo confronto. I dati disponibili restano nella tabella completa.":
     "There is no published year for all countries in this comparison. Available data remain in the complete table.",

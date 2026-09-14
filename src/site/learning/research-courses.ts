@@ -15,6 +15,7 @@ import { civicCommonYears, civicCountry, civicDisplayValue, civicMetricCopy, civ
 import { createDebtCourse } from "./state-courses.ts";
 import { createEuropeCourse } from "./comparison-courses.ts";
 import { createGrowthCourse, createTaxBurdenCourse } from "./indicator-courses.ts";
+import { createPensionFundingExperiment } from "./pension-experiment.ts";
 
 interface MechanismSection {
   readonly id: string;
@@ -81,11 +82,6 @@ export function createPensionFutureCourse(data: PublishedEvidenceSnapshot, copy:
   const first = must(data.pensions.spending[0], "pension scenario starting point");
   const peak = data.pensions.spending.reduce((a, b) => (a.gdpShare >= b.gdpShare ? a : b));
   const end = must(data.pensions.spending.at(-1), "pension scenario endpoint");
-  const pensionRules = documentSource(
-    "INPS · Montante contributivo",
-    "https://www.inps.it/it/it/dettaglio-approfondimento.schede-informative.49951.montante-contributivo.html",
-    t`Il montante registra i contributi utili al calcolo e la loro rivalutazione. La formula generale non determina qui l’età di accesso o l’importo di una persona.`
-  );
   const funding = documentSource(
     "Ministero del Lavoro · Educazione previdenziale",
     "https://www.lavoro.gov.it/previdenza-complementare/educazione-previdenziale/cosa-e-la-previdenza-complementare",
@@ -99,21 +95,34 @@ export function createPensionFutureCourse(data: PublishedEvidenceSnapshot, copy:
         label: t`Che cosa prevede lo scenario`,
         question: t`Che cosa succede se continuiamo su questa strada?`,
         source,
+        caution: t`Scenario RGS 2025. Non include la legge di bilancio 2026.`,
         explanation: [
           t`La previsione non descrive la scomparsa delle pensioni: descrive una pressione maggiore nei prossimi decenni. Riuscire a finanziare il sistema e ricevere un assegno sufficiente sono però due problemi diversi.`,
           t`Il grafico tiene insieme le ipotesi del rapporto: popolazione, occupazione, salari e regole di uscita. Cambiandole può cambiare anche il risultato. La legge di bilancio 2026 non è inclusa in questa versione.`
         ],
-        prompt: t`Spesa pensionistica in percentuale del PIL`,
+        prompt: t`Quale anno vuoi confrontare? Spesa in % del PIL.`,
         visual: "columns",
         unit: "percent",
         frames: [
           {
-            label: t`Scenario nazionale base 2025`,
+            label: t`Tutto il percorso`,
             period: t`Scenario pubblicato nel 2025 · ${first.year}–${end.year}`,
-            answer: t`Nello scenario RGS 2025 la spesa passa dal ${learningNumber(first.gdpShare, "percent", copy)} del PIL nel ${first.year} al ${learningNumber(peak.gdpShare, "percent", copy)} nel ${peak.year}, poi al ${learningNumber(end.gdpShare, "percent", copy)} nel ${end.year}. Questo non garantisce che la tua pensione sarà sufficiente.`,
+            answer: t`Dal ${learningNumber(first.gdpShare, "percent", copy)} del PIL nel ${first.year} al ${learningNumber(peak.gdpShare, "percent", copy)} nel ${peak.year}, poi al ${learningNumber(end.gdpShare, "percent", copy)} nel ${end.year}.`,
             rows: data.pensions.spending.map(row => ({ label: String(row.year), value: row.gdpShare })),
             note: source.note + " " + t`Tabella A1.N3.1, pagina 34. Massimo fra i punti quinquennali mostrati; nessuna interpolazione fra gli anni.`
-          }
+          },
+          ...data.pensions.spending.slice(1).map(point => ({
+            label: String(point.year),
+            period: t`Scenario pubblicato nel 2025 · ${first.year}–${end.year}`,
+            answer: t`Nel ${point.year}: ${learningNumber(point.gdpShare, "percent", copy)} del PIL. Differenza rispetto al ${first.year}: ${learningNumber(point.gdpShare - first.gdpShare, "points", copy)}.`,
+            rows: data.pensions.spending.map(row => ({ label: String(row.year), value: row.gdpShare })),
+            highlight: String(point.year),
+            caption: t`Elaborazione del portale: differenza fra i punti pubblicati.`,
+            note:
+              source.note +
+              " " +
+              t`Tabella A1.N3.1, pagina 34. La differenza fra i punti è un calcolo del portale. Selezionare l’anno non cambia le ipotesi dello scenario.`
+          }))
         ],
         takeaway: t`«Il sistema continua a pagare» e «potrò mantenere il mio tenore di vita» non sono la stessa promessa.`
       },
@@ -141,22 +150,24 @@ export function createPensionFutureCourse(data: PublishedEvidenceSnapshot, copy:
         label: t`Meno persone per sostenere il sistema`,
         question: t`Se invecchiamo, chi copre la differenza?`,
         source,
+        caution: t`Confronto fra fasce d’età, non fra pensionati e lavoratori effettivi.`,
         explanation: [
           t`La popolazione anziana cresce rispetto a quella in età lavorativa nello scenario. Ma una persona di 15–64 anni non è necessariamente occupata, e una persona di almeno 65 anni non corrisponde a una pensione erogata.`,
           t`Per capire le entrate servono anche quanti lavorano, con quali redditi e con quali contributi. La demografia crea pressione; non determina da sola un giorno di collasso.`
         ],
-        prompt: t`Persone di almeno 65 anni ogni 100 persone di 15–64 anni`,
+        prompt: t`Scegli un anno e guarda il rapporto fra le generazioni`,
         visual: "bars",
-        unit: "count",
-        frames: [
-          {
-            label: t`Popolazione, non pensionati e contribuenti`,
-            period: t`Scenario RGS 2025 · base demografica ISTAT 2024`,
-            answer: t`Il rapporto fra anziani e persone in età lavorativa aumenta nello scenario. Non è il rapporto fra pensionati e lavoratori effettivi.`,
-            rows: data.pensions.dependency.map(row => ({ label: String(row.year), value: row.olderPer100WorkingAge })),
-            note: source.note + " " + t`Tabella 1, pagina 4. Il 2023 è il riferimento storico della tabella; gli anni successivi mostrati sono proiezioni.`
-          }
-        ],
+        unit: "ratio",
+        frames: data.pensions.dependency.map(row => ({
+          label: String(row.year),
+          period: row.year === 2023 ? t`Riferimento storico · 2023` : t`Scenario RGS 2025 · ${row.year}`,
+          answer: t`Nel ${row.year}, ${learningNumber(row.olderPer100WorkingAge, "ratio", copy)} persone di almeno 65 anni ogni 100 persone di 15–64 anni.`,
+          rows: [
+            { label: t`Persone di 15–64 anni`, value: 100 },
+            { label: t`Persone di almeno 65 anni`, value: row.olderPer100WorkingAge }
+          ],
+          note: source.note + " " + t`Tabella 1, pagina 4. Il 2023 è il riferimento storico della tabella; gli anni successivi mostrati sono proiezioni.`
+        })),
         takeaway: t`Aumentare il numero di persone in età lavorativa non aumenta automaticamente occupazione e contributi.`
       },
       {
@@ -164,6 +175,7 @@ export function createPensionFutureCourse(data: PublishedEvidenceSnapshot, copy:
         label: t`E quanto prenderò?`,
         question: t`Se i conti reggono, regge anche la mia pensione?`,
         source: { ...source, url: source.url + "#page=24" },
+        caution: t`Carriere teoriche: cambiano insieme età e contributi. Non calcola la tua pensione.`,
         explanation: [
           t`Il tasso di sostituzione confronta la prima pensione con l’ultima retribuzione. Quello lordo confronta importi prima delle trattenute; quello netto dopo imposte e contributi previsti nel modello. Non è una percentuale del PIL.`,
           t`Qui confrontiamo due carriere teoriche di dipendenti privati. Una ha 38 anni di contributi; l’altra parte a 30 anni, non ha interruzioni e arriva alla vecchiaia. Nel profilo a 38 anni, il regime misto usa l’età minima di vecchiaia; il contributivo usa l’uscita anticipata, tre anni prima più la finestra prevista. Per questo l’età del 2040 può essere inferiore a quella del 2030. Cambiano insieme anzianità ed età di uscita: la differenza non isola l’effetto di una sola leva.`,
@@ -181,6 +193,7 @@ export function createPensionFutureCourse(data: PublishedEvidenceSnapshot, copy:
               { label: t`38 anni di contributi`, value: row.fixedCareerGross },
               { label: t`Ingresso a 30 anni, carriera continua`, value: row.continuousCareerGross }
             ],
+            caption: t`Età di uscita: ${careerDuration(row.fixedCareerAge, copy)} per il profilo con 38 anni; ${careerDuration(row.continuousCareerAge, copy)} per la carriera continua, con ${careerDuration(row.continuousCareerYears, copy)} di contributi.`,
             note: t`Tabella 3.1, pagina 18. Uscita nel primo profilo: ${careerDuration(row.fixedCareerAge, copy)}; nel secondo: ${careerDuration(row.continuousCareerAge, copy)}, con ${careerDuration(row.continuousCareerYears, copy)} di contributi. Retribuzioni legate alla produttività dal 2026 secondo lo scenario. ${source.note}`
           },
           {
@@ -191,34 +204,13 @@ export function createPensionFutureCourse(data: PublishedEvidenceSnapshot, copy:
               { label: t`38 anni di contributi`, value: row.fixedCareerNet },
               { label: t`Ingresso a 30 anni, carriera continua`, value: row.continuousCareerNet }
             ],
+            caption: t`Età di uscita: ${careerDuration(row.fixedCareerAge, copy)} per il profilo con 38 anni; ${careerDuration(row.continuousCareerAge, copy)} per la carriera continua, con ${careerDuration(row.continuousCareerYears, copy)} di contributi.`,
             note: t`Tabella 3.2, pagina 18. Uscita nel primo profilo: ${careerDuration(row.fixedCareerAge, copy)}; nel secondo: ${careerDuration(row.continuousCareerAge, copy)}, con ${careerDuration(row.continuousCareerYears, copy)} di contributi. Fiscalità del modello 2025. ${source.note}`
           }
         ]),
         takeaway: t`Prima di usare una percentuale pensionistica chiedi: quale carriera, quale età, lordo o netto e rispetto a quale stipendio?`
       },
-      mechanismSection(
-        {
-          id: "scelte",
-          label: t`Le leve e i loro costi`,
-          question: t`L’unica soluzione è lavorare più a lungo?`,
-          source: pensionRules,
-          answer: t`No: contano anche occupazione, salari, produttività, contribuzione e risorse pubbliche. Nessuna leva elimina da sola il costo o distribuisce gli effetti allo stesso modo.`,
-          explanation: [
-            t`Più occupati e redditi più alti possono sostenere i contributi. Uscire più tardi può aumentare il montante e modificare il coefficiente, ma richiede di poter continuare a lavorare. Altre entrate pubbliche competono con altri usi del bilancio.`,
-            t`Per il tuo caso concreto il punto di partenza è la storia contributiva registrata dall’INPS: periodi mancanti, retribuzioni e regole applicabili. Una media nazionale non può sostituirla.`
-          ],
-          concepts: [
-            { label: t`Lavoro e salari`, detail: t`Più persone che versano e basi contributive più alte; gli effetti dipendono dal lavoro effettivo.` },
-            {
-              label: t`Età e carriera`,
-              detail: t`Più anni di contribuzione possono cambiare l’assegno, con costi diversi per salute, lavoro e tempo di vita.`
-            },
-            { label: t`Altre risorse pubbliche`, detail: t`Si sposta il finanziamento: resta da decidere chi paga e a che cosa si rinuncia.` }
-          ],
-          takeaway: t`Un sistema sostenibile può produrre pensioni inadeguate per alcune carriere. Le due verifiche vanno fatte separatamente.`
-        },
-        copy
-      )
+      createPensionFundingExperiment(funding, copy)
     ],
     copy,
     4

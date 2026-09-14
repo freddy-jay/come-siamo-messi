@@ -16,7 +16,7 @@ export type CourseId =
   | "sanita"
   | "catalogo";
 export type ReadingView = "lesson" | "data";
-export type LearningUnit = "euro" | "billion" | "percent" | "points" | "people" | "index" | "count" | "mortality";
+export type LearningUnit = "euro" | "billion" | "percent" | "points" | "people" | "index" | "count" | "ratio" | "mortality";
 
 export interface CourseCopy {
   readonly t: Translate;
@@ -37,6 +37,8 @@ export interface LessonFrame {
   readonly answer: string;
   readonly rows: readonly LearningRow[];
   readonly note: string;
+  readonly highlight?: string;
+  readonly caption?: string;
   readonly concepts?: readonly { readonly label: string; readonly detail: string }[];
 }
 
@@ -51,6 +53,7 @@ export interface LearningStep {
   readonly frames: readonly LessonFrame[];
   readonly takeaway: string;
   readonly source?: LearningSource;
+  readonly caution?: string;
 }
 
 export interface LearningSource {

@@ -10,15 +10,20 @@ leggeri hanno eseguito scrittura meccanica, traduzioni e markup da specifiche.
 
 ## Contratto per il lettore
 
-Ogni pillola ha una domanda personale, una risposta iniziale, un obiettivo
-utilizzabile e sezioni liberamente scorribili. Dopo il primo passaggio c’è un caso
-facoltativo; alla fine un caso diverso chiede di trasferire il ragionamento.
-Ogni alternativa ha un feedback specifico. Seguono un criterio da riusare e una
-domanda da richiamare più tardi, senza punti, premi o blocchi. L’efficacia didattica
-non è ancora stata misurata su un campione di lettori.
+Ogni pillola mostra una domanda per volta, una risposta e il confronto visivo.
+Il menu permette di aprire qualsiasi domanda; precedente e successiva non
+dipendono dalle risposte. Le scelte aggiornano risultato, grafico, periodo e
+didascalia. Fino a sei opzioni sono visibili, oltre sei c’è un selettore.
+Nei diagrammi si seleziona la fase di cui leggere la spiegazione.
 
-Le osservazioni vengono dagli snapshot. I diagrammi di meccanismo contengono
-concetti, non numeri inventati. Ogni sezione dichiara la propria fonte e ipotesi;
+Spiegazioni estese, metodo, casi facoltativi e richiamo sono apribili. I due
+casi conservano feedback specifici; il criterio da riusare resta alla fine.
+Non ci sono punti, premi o blocchi. L’efficacia didattica non è ancora stata
+misurata su un campione di lettori.
+
+Le osservazioni ufficiali vengono dagli snapshot. I diagrammi di meccanismo
+contengono concetti; l’esperimento pensionistico usa numeri fittizi dichiarati.
+Ogni sezione dichiara la propria fonte e ipotesi;
 esempi illustrativi, elaborazioni e scenari sono etichettati. Le fonti legali
 possono non avere uno snapshot numerico. Data di verifica, periodo dei dati e
 versione dello scenario sono informazioni distinte.
@@ -36,7 +41,9 @@ Sono 14 pillole e 28 casi. Domande complete e obiettivi vivono in
 
 - La pillola è il percorso predefinito. `?vista=dati` apre subito gli strumenti;
   `passo=<id>` identifica una sezione.
-- Cambi di confronto e vista conservano DOM, focus e risposte durante la visita.
+- Cambi di domanda, confronto e vista conservano DOM, scelte e risposte durante
+  la visita. Il cambio domanda sposta il focus sul titolo aggiornato; il cambio
+  confronto lascia il focus sul controllo.
   Cambio pagina, lingua e ricaricamento avviano una nuova lettura. Nessuna
   risposta personale viene salvata permanentemente.
 - La home ha cinque capitoli verticali: pensioni, potere d’acquisto, ricchezza,
@@ -56,6 +63,7 @@ Sono 14 pillole e 28 casi. Domande complete e obiettivi vivono in
 | Domande, obiettivi e ordine | `curriculum.ts` |
 | Pagina, builder e snapshot | `loader.ts` |
 | Pensioni future, debito, Europa, sanità, potere d’acquisto | `research-courses.ts` |
+| Esperimento pensionistico con ipotesi fittizie e costi delle opzioni | `pension-experiment.ts` |
 | Conti, promesse, responsabilità, busta paga, equità, redditi, fonti | `civic-reading-courses.ts` |
 | Casi, feedback e richiamo | `guides.ts`, `research-guides.ts`, `practice.ts` |
 | Definizioni Eurostat, unità, anni comuni | `civic-model.ts` |
@@ -72,6 +80,24 @@ Lo scenario di spesa pensionistica usa colonne verticali: tutti i punti
 quinquennali pubblicati, asse da zero, massimo in evidenza e tabella facoltativa.
 Il renderer `lessonColumns` in `reader.ts` accetta osservazioni non negative,
 senza intervalli; conserva i mancanti e non aggiunge una linea interpolata.
+Scegliere un anno evidenzia il punto e calcola la differenza dal primo anno:
+non modifica le ipotesi dello scenario. Demografia e carriere hanno confronti
+selezionabili basati sui punti pubblicati.
+
+`LessonFrame.highlight` indica il punto evidenziato e `caption` il contesto
+della selezione. `LearningStep.caution` conserva una precisazione breve sempre
+visibile anche quando il metodo completo è chiuso. Il DOM delle sezioni rimane
+montato; `passo` determina quale è visibile. Le barre con la stessa etichetta
+passano dal vecchio al nuovo valore in 240 ms, senza movimento quando è
+richiesto `prefers-reduced-motion`.
+
+L’ultima domanda sulle pensioni usa un esperimento indipendente dallo snapshot:
+8 contribuenti versano 10 unità ciascuno e 5 pensionati ne ricevono 20 ciascuno.
+Le opzioni cambiano numero di contribuenti, versamento, assegno o altre entrate.
+Tutti gli importi sono fittizi e le ipotesi sono visibili accanto ai controlli.
+La fonte ministeriale documenta il meccanismo di ripartizione, non questi valori.
+Il modello isola un periodo e non simula effetti macroeconomici o diritti futuri.
+
 `app.ts` monta i pannelli quando si apre la vista dati.
 `public/learning.css`, `home.css` e `civic-data.css` usano i token dei due temi.
 I testi del runtime usano `t` e sono tradotti in `src/site/i18n/en.ts`.
