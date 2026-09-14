@@ -68,6 +68,10 @@ I builder precedenti restano funzioni pure riutilizzate quando un confronto serv
 alla nuova domanda: `state-courses.ts`, `household-courses.ts`,
 `comparison-courses.ts`, `indicator-courses.ts`, `source-courses.ts`.
 Non costituiscono più il curriculum predefinito.
+Lo scenario di spesa pensionistica usa colonne verticali: tutti i punti
+quinquennali pubblicati, asse da zero, massimo in evidenza e tabella facoltativa.
+Il renderer `lessonColumns` in `reader.ts` accetta osservazioni non negative,
+senza intervalli; conserva i mancanti e non aggiunge una linea interpolata.
 `app.ts` monta i pannelli quando si apre la vista dati.
 `public/learning.css`, `home.css` e `civic-data.css` usano i token dei due temi.
 I testi del runtime usano `t` e sono tradotti in `src/site/i18n/en.ts`.

@@ -46,7 +46,7 @@ export interface LearningStep {
   readonly question: string;
   readonly explanation: readonly string[];
   readonly prompt: string;
-  readonly visual: "bars" | "wealth" | "equation" | "mechanism";
+  readonly visual: "bars" | "columns" | "wealth" | "equation" | "mechanism";
   readonly unit: LearningUnit;
   readonly frames: readonly LessonFrame[];
   readonly takeaway: string;

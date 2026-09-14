@@ -39,6 +39,29 @@
 .lesson-interaction select { display: block; min-height: 48px; width: 100%; max-width: 100%; padding: 10px 36px 10px 12px; border: 1px solid var(--line-strong); border-radius: 8px; color: var(--ink); background: var(--paper); }
 .lesson-visual { margin-top: 24px; }
 .lesson-bars { list-style: none; padding: 0; margin: 0; display: grid; gap: 21px; }
+.lesson-column-peak { margin: 0; font-size: 15px; font-weight: 600; }
+.lesson-column-chart { --column-chart-height: 230px; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 8px; margin: 34px 0 44px; }
+.lesson-column-axis { position: relative; height: var(--column-chart-height); color: var(--muted); font-size: 12px; }
+.lesson-column-axis span { position: absolute; right: 0; transform: translateY(50%); }
+.lesson-column-plot { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); position: relative; height: var(--column-chart-height); margin: 0; padding: 0; list-style: none; border-block: 1px solid var(--line); }
+.lesson-column-plot::before { content: ""; position: absolute; inset: 50% 0 auto; border-top: 1px solid var(--line); }
+.lesson-column-plot li { min-width: 0; position: relative; }
+.lesson-column-bar { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 68%; max-width: 38px; height: var(--column-fill); background: var(--muted); border-radius: 3px 3px 0 0; }
+.is-peak .lesson-column-bar { background: var(--primary); }
+.lesson-column-year, .lesson-column-value { position: absolute; left: 50%; transform: translateX(-50%); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lesson-column-year { top: calc(100% + 10px); font-size: 11px; }
+.lesson-column-value { bottom: calc(var(--column-fill) + 8px); font-size: 13px; }
+.is-peak .lesson-column-year { font-weight: 700; color: var(--primary); }
+.lesson-column-values summary { display: list-item; width: fit-content; min-height: 44px; padding-block: 12px; cursor: pointer; color: var(--primary); font-size: 15px; }
+.lesson-column-values table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+.lesson-column-values caption { margin-bottom: 12px; text-align: left; color: var(--muted); }
+.lesson-column-values th, .lesson-column-values td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--line); }
+.lesson-column-values thead th { border-bottom: 2px solid var(--line-strong); }
+@media (min-width: 640px) {
+  .lesson-column-chart { --column-chart-height: 260px; }
+  .lesson-column-year { font-size: 13px; }
+  .lesson-column-value { font-size: 15px; }
+}
 .lesson-row-label { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px; margin-bottom: 8px; font-size: 15px; }
 .lesson-row-label strong { font-variant-numeric: tabular-nums; }
 .lesson-quality { display: block; font-size: 12px; color: var(--muted); }

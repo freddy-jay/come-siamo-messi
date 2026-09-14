@@ -1,5 +1,5 @@
 import { escapeHtml } from "../text.ts";
-import { must, mustBe } from "../errors.ts";
+import { must, mustBe, PortalError } from "../errors.ts";
 import { syncReadingNavigation } from "../app/nav.ts";
 import { barExtent, learningNumber, lessonHref, readLessonLocation } from "./model.ts";
 import { createLearningGuide } from "./guides.ts";
@@ -88,8 +88,51 @@ function rowText(row: LearningRow, step: LearningStep, copy: CourseCopy): string
     : learningNumber(row.value, step.unit, copy);
 }
 
+// Columns show discrete, non-negative observations on a zero-based scale.
+// Keep every published period; no line or interpolated observations are added.
+function lessonColumns(step: LearningStep, frame: LessonFrame, copy: CourseCopy): string {
+  const { t } = copy;
+  const rows = step.frames.flatMap(item => item.rows);
+  if (rows.some(row => row.range !== undefined || (row.value !== null && row.value < 0)))
+    throw new PortalError("Lesson columns require non-negative observations without ranges");
+  const maximum = Math.max(5, Math.ceil(Math.max(0, ...rows.map(row => row.value ?? 0)) / 5) * 5);
+  const peak = frame.rows.reduce<LearningRow | undefined>(
+    (highest, row) => (row.value !== null && (highest?.value === null || highest?.value === undefined || row.value > highest.value) ? row : highest),
+    undefined
+  );
+  const columns = frame.rows
+    .map((row, index) => {
+      const extent = barExtent(row.value, [maximum]);
+      const labelled = row === peak || index === 0 || index === frame.rows.length - 1;
+      const value = escapeHtml(rowText(row, step, copy));
+      return `<li${row === peak ? ' class="is-peak"' : ""} style="--column-fill:${extent ?? 0}%">
+      <span class="lesson-column-year">${escapeHtml(row.label)}</span>
+      <strong class="${labelled ? "lesson-column-value" : "visually-hidden"}">${value}</strong>
+      ${extent === null ? "" : '<span class="lesson-column-bar" aria-hidden="true"></span>'}
+    </li>`;
+    })
+    .join("");
+  const tableRows = frame.rows
+    .map(
+      row =>
+        `<tr><th scope="row">${escapeHtml(row.label)}</th><td>${escapeHtml(rowText(row, step, copy))}${row.quality ? ` · ${escapeHtml(row.quality)}` : ""}</td></tr>`
+    )
+    .join("");
+  return `<div class="lesson-column-visual">
+    ${peak ? `<p class="lesson-column-peak">${escapeHtml(t`Massimo tra i punti pubblicati: ${learningNumber(peak.value, step.unit, copy)} nel ${peak.label}.`)}</p>` : ""}
+    <div class="lesson-column-chart">
+      <div class="lesson-column-axis" aria-hidden="true">${[0, maximum / 2, maximum].map(value => `<span style="bottom:${(value / maximum) * 100}%">${escapeHtml(learningNumber(value, step.unit, copy))}</span>`).join("")}</div>
+      <ol class="lesson-column-plot">${columns}</ol>
+    </div>
+    <details class="lesson-column-values"><summary>${t`Tutti i valori in tabella`}</summary>
+      <table><caption>${escapeHtml(frame.period)}</caption><thead><tr><th scope="col">${t`Anno`}</th><th scope="col">${t`Valore`}</th></tr></thead><tbody>${tableRows}</tbody></table>
+    </details>
+  </div>`;
+}
+
 export function lessonVisual(step: LearningStep, frame: LessonFrame, copy: CourseCopy): string {
   const { t } = copy;
+  if (step.visual === "columns") return lessonColumns(step, frame, copy);
   if (step.visual === "mechanism")
     return `<ol class="lesson-mechanism">${(frame.concepts ?? []).map(item => `<li><strong>${escapeHtml(item.label)}</strong><p>${escapeHtml(item.detail)}</p></li>`).join("")}</ol>`;
   const values = step.frames.flatMap(item => item.rows.flatMap(row => (row.range ? [...row.range] : [row.value])));

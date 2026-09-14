@@ -95,3 +95,21 @@ I punti pubblicati non sono interpolati. Il sync dei PDF verifica documenti
 revisionati, ma non cerca nuove edizioni e non estrae automaticamente le tabelle.
 Le retribuzioni contrattuali reali non equivalgono al netto di ogni lavoratore.
 Questi limiti sono visibili anche nelle pagine, accanto ai dati.
+
+## Aggiornamento del grafico pensioni, v207
+
+La prima sezione, “Che cosa succede se continuiamo su questa strada?”, mostra
+ora dieci colonne verticali per i punti quinquennali RGS 2025–2070. Asse da zero
+a 20% del PIL, massimo pubblicato del 2040 in evidenza, nessuna interpolazione.
+La tabella facoltativa conserva tutti i valori esatti e la nota sullo scenario
+resta accanto al grafico.
+
+Verifica visiva del grafico in tutte le 12 combinazioni: IT/EN, chiaro/scuro,
+390/820/1280 px. Anni e valori principali leggibili, nessuna etichetta
+sovrapposta o scorrimento orizzontale osservato. Apertura della tabella con
+Invio verificata in entrambe le lingue; dieci righe con valori corrispondenti
+allo snapshot. La tabella aperta rimane tale passando ai dati e tornando alla
+pillola. Collegamenti lingua verificati. Nessun errore o avviso console.
+
+`npm run check`: tutti i passaggi verdi, 207 test superati.
+`npm run build`: 133 asset pubblicati nella directory di build.

@@ -1,5 +1,6 @@
 // English translations of Italian app and catalogue strings.
 export const EN: Readonly<Record<string, string>> = {
+  "Massimo tra i punti pubblicati: {0} nel {1}.": "Highest published point: {0} in {1}.",
   "Carriera tipo": "Model career",
   "2019": "2019",
   "Scegli un tema per vedere grafici, tabelle e fonti. Puoi passare alla pillola in qualsiasi momento.":
@@ -2929,7 +2930,6 @@ export const EN: Readonly<Record<string, string>> = {
     "The projection does not describe pensions disappearing: it describes greater pressure in the coming decades. Being able to finance the system and receiving an adequate pension are two different problems.",
   "Il grafico tiene insieme le ipotesi del rapporto: popolazione, occupazione, salari e regole di uscita. Cambiandole può cambiare anche il risultato. La legge di bilancio 2026 non è inclusa in questa versione.":
     "The chart brings together the report's assumptions: population, employment, wages, and exit rules. Changing them can change the result. The 2026 budget law is not included in this version.",
-  "Il percorso pubblicato dalla RGS": "The path published by RGS",
   "Scenario nazionale base 2025": "2025 national baseline scenario",
   "Scenario pubblicato nel 2025 · {0}–{1}": "Scenario published in 2025 · {0}–{1}",
   "Nello scenario RGS 2025 la spesa passa dal {0} del PIL nel {1} al {2} nel {3}, poi al {4} nel {5}. Questo non garantisce che la tua pensione sarà sufficiente.":

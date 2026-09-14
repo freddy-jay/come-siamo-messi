@@ -103,8 +103,8 @@ export function createPensionFutureCourse(data: PublishedEvidenceSnapshot, copy:
           t`La previsione non descrive la scomparsa delle pensioni: descrive una pressione maggiore nei prossimi decenni. Riuscire a finanziare il sistema e ricevere un assegno sufficiente sono però due problemi diversi.`,
           t`Il grafico tiene insieme le ipotesi del rapporto: popolazione, occupazione, salari e regole di uscita. Cambiandole può cambiare anche il risultato. La legge di bilancio 2026 non è inclusa in questa versione.`
         ],
-        prompt: t`Il percorso pubblicato dalla RGS`,
-        visual: "bars",
+        prompt: t`Spesa pensionistica in percentuale del PIL`,
+        visual: "columns",
         unit: "percent",
         frames: [
           {
