@@ -50,7 +50,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Scenario RGS 2025. Non include la legge di bilancio 2026.": "RGS 2025 scenario. It does not include the 2026 budget law.",
   "Quale anno vuoi confrontare? Spesa in % del PIL.": "Which year do you want to compare? Spending as a share of GDP.",
   "Tutto il percorso": "The full path",
-  "Dal {0} del PIL nel {1} al {2} nel {3}, poi al {4} nel {5}.": "From {0} of GDP in {1} to {2} in {3}, then to {4} in {5}.",
+  "La spesa per pensioni sale dal {0} del PIL nel {1} al {2} nel {3}, poi scende al {4} nel {5}.":
+    "Pension spending rises from {0} of GDP in {1} to {2} in {3}, then falls to {4} in {5}.",
   "Scenario RGS 2025 · {0}": "RGS 2025 scenario · {0}",
   "Nel {0}: {1} del PIL. Differenza rispetto al {2}: {3}.": "In {0}: {1} of GDP. Difference from {2}: {3}.",
   "Tabella A1.N3.1, pagina 34. La differenza fra i punti è un calcolo del portale. Selezionare l’anno non cambia le ipotesi dello scenario.":
@@ -3006,8 +3007,8 @@ export const EN: Readonly<Record<string, string>> = {
     "It depends on your contribution history and the rules, not on the balance of a personal bank account.",
   "Meno contributi disponibili è un problema di finanziamento. Pochi contributi nella tua carriera è anche un problema per il tuo importo.":
     "Fewer contributions available is a financing problem. Few contributions in your career are also a problem for your pension amount.",
-  "Meno persone per sostenere il sistema": "Fewer people to support the system",
-  "Se invecchiamo, chi copre la differenza?": "If we age, who covers the difference?",
+  "Il rapporto fra le generazioni": "The balance between generations",
+  "Quanti anziani per ogni 100 persone in età lavorativa?": "How many older people per 100 working-age people?",
   "La popolazione anziana cresce rispetto a quella in età lavorativa nello scenario. Ma una persona di 15–64 anni non è necessariamente occupata, e una persona di almeno 65 anni non corrisponde a una pensione erogata.":
     "The older population grows relative to the working-age population in the scenario. But a person aged 15–64 is not necessarily employed, and a person aged 65 or over does not correspond to a pension being paid.",
   "Per capire le entrate servono anche quanti lavorano, con quali redditi e con quali contributi. La demografia crea pressione; non determina da sola un giorno di collasso.":

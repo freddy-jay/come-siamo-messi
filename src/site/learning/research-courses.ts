@@ -107,7 +107,7 @@ export function createPensionFutureCourse(data: PublishedEvidenceSnapshot, copy:
           {
             label: t`Tutto il percorso`,
             period: t`Scenario pubblicato nel 2025 · ${first.year}–${end.year}`,
-            answer: t`Dal ${learningNumber(first.gdpShare, "percent", copy)} del PIL nel ${first.year} al ${learningNumber(peak.gdpShare, "percent", copy)} nel ${peak.year}, poi al ${learningNumber(end.gdpShare, "percent", copy)} nel ${end.year}.`,
+            answer: t`La spesa per pensioni sale dal ${learningNumber(first.gdpShare, "percent", copy)} del PIL nel ${first.year} al ${learningNumber(peak.gdpShare, "percent", copy)} nel ${peak.year}, poi scende al ${learningNumber(end.gdpShare, "percent", copy)} nel ${end.year}.`,
             rows: data.pensions.spending.map(row => ({ label: String(row.year), value: row.gdpShare })),
             note: source.note + " " + t`Tabella A1.N3.1, pagina 34. Massimo fra i punti quinquennali mostrati; nessuna interpolazione fra gli anni.`
           },
@@ -147,8 +147,8 @@ export function createPensionFutureCourse(data: PublishedEvidenceSnapshot, copy:
       ),
       {
         id: "demografia",
-        label: t`Meno persone per sostenere il sistema`,
-        question: t`Se invecchiamo, chi copre la differenza?`,
+        label: t`Il rapporto fra le generazioni`,
+        question: t`Quanti anziani per ogni 100 persone in età lavorativa?`,
         source,
         caution: t`Confronto fra fasce d’età, non fra pensionati e lavoratori effettivi.`,
         explanation: [

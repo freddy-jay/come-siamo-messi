@@ -157,3 +157,15 @@ Verifiche eseguite sul server locale del worktree:
 
 Gli snapshot ufficiali non cambiano in questo aggiornamento. La verifica
 visiva è locale: la preview Vercel richiede l’accesso all’account autorizzato.
+
+## Coerenza della domanda e KISS, v210
+
+La domanda demografica ora chiede quanti anziani ci sono ogni 100 persone in
+età lavorativa, esattamente il rapporto mostrato. La risposta iniziale nomina
+esplicitamente la spesa per pensioni. `AGENTS.md` conserva il criterio KISS:
+domanda, misura e conclusione coerenti; controlli con un’utilità didattica precisa.
+
+`npm run check`: 210 test superati; `npm run build`: 134 asset. Le due sezioni
+modificate sono state viste in IT/EN, chiaro/scuro, a 390/820/1280 px:
+24 schermate, testi leggibili e nessuno scorrimento orizzontale. Nessun errore
+o avviso console. Dati, calcoli e comportamento dei controlli non modificati.
