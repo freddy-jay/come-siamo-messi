@@ -17,6 +17,18 @@ Istruzioni per qualunque agente che lavora in questo repository (Claude, Codex, 
 9. **Un solo passo di build, niente framework, niente magia.** HTML statico; il sito è TypeScript stretto in `src/site/` che `tsc` emette in `public/**/*.js` (`npm run build:site`, unico passo di build, output non committato); script e test sono TypeScript eseguiti da Node così com'è; Apache ECharts vendorizzato; snapshot JSON validati e scritti in modo atomico. Chi legge il codice deve poter seguire il flusso con un `grep`: export con nome (mai `export default`), niente `any` e niente `@ts-ignore`, nessuna asserzione di tipo tranne `as const` (i nodi del DOM si restringono con `instanceof` o `mustBe()`), niente `!` non-null, insiemi chiusi come unioni con `switch` esaustivo e `assertNever`, errori tipizzati, niente stato mutabile a livello di modulo (lo stato viaggia dentro `AppContext`, passato esplicitamente), identificatori in inglese. Ogni regola è un lint in `eslint.config.js`: una regola senza lint decade.
 10. **Verifica prima di dichiarare fatto.** `npm run check` verde: esegue in ordine `build:site`, `typecheck` (`tsc -b --noEmit`), `lint`, `format:check`, `check:escapes` (nessun `any`, nessun `@ts-ignore`, nessun doppio cast) e `npm test`. È lo stesso comando che gira in CI a ogni push e a ogni pull request (`.github/workflows/check.yml`, Node 24), e serve perché `build:site` compila con `--noCheck`: senza `typecheck` un errore di tipo arriva in produzione con il log della build verde. Poi pagina aperta nel browser e `?v=` alzato dopo ogni modifica a `src/site/` o `styles.css`. Un test rosso o un passaggio saltato si riportano come tali.
 
+## Progettare e ristrutturare le pagine
+
+Per decisioni di UX e UI leggere [`docs/design-principles.md`](docs/design-principles.md):
+archetipi, ordine della risposta, scelta dei grafici e controlli, ruoli visivi e
+criteri di accettazione. La filosofia resta qui; quella guida la rende operativa.
+Ricerca, esempi e adozione graduale sono collegati dal manuale. I report e i piani
+precedenti restano contesto storico: non sono regole concorrenti.
+
+La guida è proposta finché la relativa PR non viene integrata. Dopo il merge
+vale come default per i lavori autorizzati, senza autorizzare da sola una
+migrazione del sito o delle PR di redesign aperte.
+
 ## Aggiungere una pagina: la lista
 
 Una pagina nuova tocca questi punti, e i test (`npm test`) segnalano ogni dimenticanza. Attenzione a dove si scrive: sotto `public/` si modificano solo gli `.html`, i `.css` e i `data/*.json`. Tutti i `.js` (`public/app.js`, `public/app/*.js`, `public/i18n/en.js`, `public/<nome>.js`) sono output di `npm run build:site`, stanno in `.gitignore` e la build successiva li riscrive: il codice si scrive in `src/site/`.

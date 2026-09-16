@@ -1,0 +1,569 @@
+@import url("../../../public/vendor/tokens-italia.css");
+
+@font-face {
+  font-family: "Titillium Web";
+  font-weight: 400;
+  font-display: swap;
+  src: url("../../../public/fonts/titillium-web-latin-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Titillium Web";
+  font-weight: 600;
+  font-display: swap;
+  src: url("../../../public/fonts/titillium-web-latin-600.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Titillium Web";
+  font-weight: 700;
+  font-display: swap;
+  src: url("../../../public/fonts/titillium-web-latin-700.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Roboto Mono";
+  font-weight: 500;
+  font-display: swap;
+  src: url("../../../public/fonts/roboto-mono-latin-500.woff2") format("woff2");
+}
+
+/* Proposal only. Roles mirror the existing site; no production selectors. */
+:root {
+  --paper: var(--it-color-gray-98);
+  --card: var(--it-color-white);
+  --ink: var(--it-color-slate-20);
+  --muted: var(--it-color-slate-36);
+  --line: var(--it-color-slate-78);
+  --primary: var(--it-color-blue-40);
+  --on-primary: var(--it-color-white);
+  --soft: var(--it-color-blue-97);
+  --radius: 4px;
+  /* Existing brand exceptions, copied unchanged from public/styles.css. */
+  --flag-green: #16834d;
+  --flag-white: var(--it-color-white);
+  --flag-red: #b64b3e;
+  --mark-green: #00a550;
+  --mark-white: #f4f5f0;
+  --mark-red: #e03a44;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font:
+    18px/1.5 "Titillium Web",
+    sans-serif;
+}
+.demo {
+  min-height: 100vh;
+  background: var(--paper);
+  color: var(--ink);
+}
+#dark-toggle:checked ~ .demo {
+  color-scheme: dark;
+  --paper: var(--it-color-gray-10);
+  --card: var(--it-color-gray-15);
+  --ink: var(--it-color-gray-98);
+  --muted: var(--it-color-slate-68);
+  --line: var(--it-color-gray-45);
+  --primary: var(--it-color-blue-67);
+  --on-primary: var(--it-color-slate-20);
+  --soft: var(--it-color-slate-20);
+}
+a {
+  color: var(--primary);
+  text-underline-offset: 4px;
+}
+a:hover {
+  text-decoration-thickness: 2px;
+}
+:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 4px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip:focus {
+  width: auto;
+  height: auto;
+  clip-path: none;
+  padding: 12px;
+  z-index: 10;
+  background: var(--card);
+}
+.wrap {
+  max-width: 1264px;
+  margin: 0 auto;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+.review {
+  background: var(--soft);
+  font-size: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.review .wrap {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 16px;
+}
+.review a,
+.theme-label {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  cursor: pointer;
+}
+.theme-label {
+  gap: 8px;
+  margin-left: auto;
+}
+.theme-label::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--primary);
+  border-radius: 2px;
+}
+#dark-toggle:checked ~ .demo .theme-label::before {
+  background: var(--primary);
+  box-shadow: inset 0 0 0 3px var(--paper);
+}
+#dark-toggle:focus-visible ~ .demo .theme-label {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+.site-head {
+  border-bottom: 1px solid var(--line);
+}
+.site-head::before {
+  content: "";
+  display: block;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    var(--flag-green) 0 33.33%,
+    var(--flag-white) 33.33% 66.66%,
+    var(--flag-red) 66.66%
+  );
+}
+.head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 72px;
+}
+.brand {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 700;
+  text-decoration: none;
+  letter-spacing: -0.5px;
+}
+.brand-mark {
+  display: flex;
+  gap: 3px;
+  align-items: end;
+  width: 31px;
+  height: 27px;
+  padding: 4px;
+  border-radius: 8px;
+  background: var(--primary);
+  transform: rotate(-2deg);
+}
+.brand-mark i {
+  background: var(--mark-green);
+  width: 5px;
+  height: 8px;
+  border-radius: 4px 4px 1px 1px;
+}
+.brand-mark i:nth-child(2) {
+  height: 14px;
+  background: var(--mark-white);
+}
+.brand-mark i:nth-child(3) {
+  height: 19px;
+  background: var(--mark-red);
+}
+.site-head details {
+  position: relative;
+  font-size: 16px;
+}
+summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 10px 0;
+  font-weight: 600;
+  color: var(--primary);
+}
+.site-head summary {
+  min-width: 64px;
+}
+.menu {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  width: 240px;
+  padding: 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.menu a {
+  display: block;
+  min-height: 44px;
+  padding: 8px 0;
+}
+main {
+  padding-top: 32px;
+  padding-bottom: 48px;
+}
+.eyebrow {
+  margin: 0 0 12px;
+  color: var(--primary);
+  font-weight: 600;
+  font-size: 14px;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.12;
+  margin: 0;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+h1 {
+  font-size: 32px;
+  max-width: 20ch;
+}
+h2 {
+  font-size: 24px;
+  line-height: 1.2;
+}
+h3 {
+  font-size: 20px;
+  line-height: 1.25;
+}
+p {
+  margin: 12px 0;
+  max-width: 68ch;
+}
+.answer {
+  margin: 20px 0 0;
+  font-size: 40px;
+  line-height: 1.05;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -1px;
+}
+.answer span {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0;
+  display: block;
+  margin-top: 8px;
+}
+.context {
+  margin: 16px 0 0;
+  font-size: 18px;
+}
+.boundary,
+.source,
+.small {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.boundary {
+  border-left: 3px solid var(--primary);
+  padding-left: 12px;
+  margin-top: 16px;
+}
+.source a {
+  display: inline-block;
+  min-height: 44px;
+  padding: 10px 0;
+}
+.action {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 20px;
+  margin-top: 12px;
+  background: var(--primary);
+  color: var(--on-primary);
+  border-radius: var(--radius);
+  font-weight: 700;
+  font-size: 16px;
+  text-decoration: none;
+}
+.hero {
+  display: grid;
+  gap: 24px;
+  align-items: start;
+}
+.evidence {
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
+  min-width: 0;
+}
+.evidence h2 {
+  font-size: 20px;
+  max-width: 40ch;
+}
+.plot {
+  position: relative;
+  height: 240px;
+  margin: 24px 0 32px;
+  padding-left: 44px;
+  font:
+    500 12px/1.4 "Roboto Mono",
+    monospace;
+  color: var(--muted);
+}
+.plot-inner {
+  position: relative;
+  height: 100%;
+}
+.gridline {
+  position: absolute;
+  width: 100%;
+  border-top: 1px solid var(--line);
+}
+.gridline span {
+  position: absolute;
+  right: calc(100% + 8px);
+  top: -9px;
+  white-space: nowrap;
+}
+.plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.plot polyline {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+}
+.plot circle {
+  fill: var(--primary);
+}
+.endpoint {
+  position: absolute;
+  right: 0;
+  top: 0;
+  color: var(--primary);
+  font:
+    700 16px/1.2 "Titillium Web",
+    sans-serif;
+  background: var(--paper);
+  padding-left: 8px;
+}
+.axis {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+}
+.chapter {
+  margin-top: 40px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.section-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+}
+.section-label span {
+  color: var(--muted);
+  font-size: 14px;
+}
+.questions {
+  display: grid;
+  margin-top: 20px;
+}
+.question {
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+}
+.question h3 {
+  max-width: 24ch;
+}
+.question .figure {
+  font-size: 28px;
+  font-weight: 700;
+  margin: 16px 0 0;
+  font-variant-numeric: tabular-nums;
+}
+.question a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  font-size: 16px;
+  font-weight: 600;
+}
+.question p {
+  font-size: 16px;
+}
+.groups {
+  display: grid;
+  gap: 24px;
+  margin-top: 24px;
+}
+.groups h3 {
+  font-size: 18px;
+}
+.groups a {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 16px;
+}
+.chapter details {
+  border-top: 1px solid var(--line);
+  margin-top: 20px;
+}
+.chapter details p {
+  font-size: 16px;
+}
+.table-wrap {
+  overflow-x: auto;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 16px;
+}
+caption {
+  text-align: left;
+  color: var(--muted);
+  font-size: 14px;
+  margin: 12px 0;
+}
+th,
+td {
+  padding: 12px 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+th:first-child,
+td:first-child {
+  text-align: left;
+}
+td {
+  font-variant-numeric: tabular-nums;
+}
+.explain {
+  display: grid;
+  gap: 24px;
+  margin-top: 24px;
+}
+.explain article {
+  border-left: 3px solid var(--primary);
+  padding-left: 20px;
+}
+.explain p {
+  font-size: 16px;
+}
+.proposal-note {
+  border-top: 1px solid var(--line);
+  padding: 24px 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+@media (min-width: 768px) {
+  .wrap {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+  main {
+    padding-top: 40px;
+  }
+  h1 {
+    font-size: 40px;
+  }
+  h2 {
+    font-size: 28px;
+  }
+  .answer {
+    font-size: 48px;
+  }
+  .plot {
+    height: 300px;
+  }
+  .questions,
+  .groups {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+  .question {
+    border-bottom: 0;
+  }
+  .chapter {
+    margin-top: 48px;
+  }
+  .explain {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 992px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.85fr);
+    gap: 48px;
+  }
+  .evidence {
+    border-top: 0;
+    padding-top: 8px;
+  }
+}
+@media (min-width: 1200px) {
+  .wrap {
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+  main {
+    padding-top: 48px;
+  }
+  h1 {
+    font-size: 48px;
+  }
+  h2 {
+    font-size: 32px;
+  }
+  .answer {
+    font-size: 56px;
+  }
+  .plot {
+    height: 360px;
+  }
+  .chapter {
+    margin-top: 64px;
+  }
+}
+
+/* Review toolbar links are also comfortable touch targets. */
+.review a { min-width: 44px; justify-content: center; }

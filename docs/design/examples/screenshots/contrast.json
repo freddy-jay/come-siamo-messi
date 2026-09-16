@@ -1,0 +1,16 @@
+[
+  {
+    "dark": false,
+    "body": 12.58,
+    "button": 5.57,
+    "link": 5.33,
+    "note": 6.73
+  },
+  {
+    "dark": true,
+    "body": 16.67,
+    "button": 5.35,
+    "link": 7.1,
+    "note": 7.64
+  }
+]

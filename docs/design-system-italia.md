@@ -1,5 +1,10 @@
 # Design system .italia — note di riferimento
 
+Per le decisioni operative del portale vedere il
+[manuale di design](design-principles.md). Questo documento conserva la
+trascrizione delle fonti e la storia dei token adottati; non è un secondo
+regolamento per la struttura delle pagine.
+
 Appunti presi il **2026-09-08** da <https://designers.italia.it/design-system/fondamenti/> (tutte le
 sottopagine) e dal file ufficiale dei token
 <https://github.com/italia/design-tokens-italia/blob/main/dist/css/variables.css>.

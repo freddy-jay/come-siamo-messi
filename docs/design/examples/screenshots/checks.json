@@ -1,0 +1,530 @@
+[
+  {
+    "page": "index.html",
+    "requestedWidth": 390,
+    "dark": false,
+    "h1": 1,
+    "overflow": false,
+    "reviewTargets": [
+      {
+        "h": 44,
+        "w": 44
+      },
+      {
+        "h": 44,
+        "w": 44
+      },
+      {
+        "h": 44,
+        "w": 44
+      }
+    ],
+    "width": 390
+  },
+  {
+    "page": "index.html",
+    "requestedWidth": 390,
+    "dark": true,
+    "h1": 1,
+    "overflow": false,
+    "reviewTargets": [
+      {
+        "h": 44,
+        "w": 44
+      },
+      {
+        "h": 44,
+        "w": 44
+      },
+      {
+        "h": 44,
+        "w": 44
+      }
+    ],
+    "width": 390
+  },
+  {
+    "page": "index.html",
+    "requestedWidth": 820,
+    "dark": false,
+    "h1": 1,
+    "overflow": false,
+    "reviewTargets": [
+      {
+        "h": 44,
+        "w": 44
+      },
+      {
+        "h": 44,
+        "w": 44
+      },
+      {
+        "h": 44,
+        "w": 44
+      }
+    ],
+    "width": 820
+  },
+  {
+    "page": "index.html",
+    "requestedWidth": 820,
+    "dark": true,
+    "h1": 1,
+    "overflow": false,
+    "reviewTargets": [
+      {
+        "h": 44,
+        "w": 44
+      },
+      {
+        "h": 44,
+        "w": 44
+      },
+      {
+        "h": 44,
+        "w": 44
+      }
+    ],
+    "width": 820
+  },
+  {
+    "page": "index.html",
+    "requestedWidth": 1280,
+    "dark": false,
+    "h1": 1,
+    "overflow": false,
+    "reviewTargets": [
+      {
+        "h": 44,
+        "w": 44
+      },
+      {
+        "h": 44,
+        "w": 44
+      },
+      {
+        "h": 44,
+        "w": 44
+      }
+    ],
+    "width": 1280
+  },
+  {
+    "page": "index.html",
+    "requestedWidth": 1280,
+    "dark": true,
+    "h1": 1,
+    "overflow": false,
+    "reviewTargets": [
+      {
+        "h": 44,
+        "w": 44
+      },
+      {
+        "h": 44,
+        "w": 44
+      },
+      {
+        "h": 44,
+        "w": 44
+      }
+    ],
+    "width": 1280
+  },
+  {
+    "page": "index-en.html",
+    "requestedWidth": 390,
+    "dark": false,
+    "h1": 1,
+    "overflow": false,
+    "reviewTargets": [
+      {
+        "h": 44,
+        "w": 44
+      },
+      {
+        "h": 44,
+        "w": 44
+      },
+      {
+        "h": 44,
+        "w": 44
+      }
+    ],
+    "width": 390
+  },
+  {
+    "page": "index-en.html",
+    "requestedWidth": 390,
+    "dark": true,
+    "h1": 1,
+    "overflow": false,
+    "reviewTargets": [
+      {
+        "h": 44,
+        "w": 44
+      },
+      {
+        "h": 44,
+        "w": 44
+      },
+      {
+        "h": 44,
+        "w": 44
+      }
+    ],
+    "width": 390
+  },
+  {
+    "page": "index-en.html",
+    "requestedWidth": 820,
+    "dark": false,
+    "h1": 1,
+    "overflow": false,
+    "reviewTargets": [
+      {
+        "h": 44,
+        "w": 44
+      },
+      {
+        "h": 44,
+        "w": 44
+      },
+      {
+        "h": 44,
+        "w": 44
+      }
+    ],
+    "width": 820
+  },
+  {
+    "page": "index-en.html",
+    "requestedWidth": 820,
+    "dark": true,
+    "h1": 1,
+    "overflow": false,
+    "reviewTargets": [
+      {
+        "h": 44,
+        "w": 44
+      },
+      {
+        "h": 44,
+        "w": 44
+      },
+      {
+        "h": 44,
+        "w": 44
+      }
+    ],
+    "width": 820
+  },
+  {
+    "page": "index-en.html",
+    "requestedWidth": 1280,
+    "dark": false,
+    "h1": 1,
+    "overflow": false,
+    "reviewTargets": [
+      {
+        "h": 44,
+        "w": 44
+      },
+      {
+        "h": 44,
+        "w": 44
+      },
+      {
+        "h": 44,
+        "w": 44
+      }
+    ],
+    "width": 1280
+  },
+  {
+    "page": "index-en.html",
+    "requestedWidth": 1280,
+    "dark": true,
+    "h1": 1,
+    "overflow": false,
+    "reviewTargets": [
+      {
+        "h": 44,
+        "w": 44
+      },
+      {
+        "h": 44,
+        "w": 44
+      },
+      {
+        "h": 44,
+        "w": 44
+      }
+    ],
+    "width": 1280
+  },
+  {
+    "page": "debt.html",
+    "requestedWidth": 390,
+    "dark": false,
+    "h1": 1,
+    "overflow": false,
+    "reviewTargets": [
+      {
+        "h": 44,
+        "w": 44
+      },
+      {
+        "h": 44,
+        "w": 44
+      },
+      {
+        "h": 44,
+        "w": 44
+      }
+    ],
+    "width": 390
+  },
+  {
+    "page": "debt.html",
+    "requestedWidth": 390,
+    "dark": true,
+    "h1": 1,
+    "overflow": false,
+    "reviewTargets": [
+      {
+        "h": 44,
+        "w": 44
+      },
+      {
+        "h": 44,
+        "w": 44
+      },
+      {
+        "h": 44,
+        "w": 44
+      }
+    ],
+    "width": 390
+  },
+  {
+    "page": "debt.html",
+    "requestedWidth": 820,
+    "dark": false,
+    "h1": 1,
+    "overflow": false,
+    "reviewTargets": [
+      {
+        "h": 44,
+        "w": 44
+      },
+      {
+        "h": 44,
+        "w": 44
+      },
+      {
+        "h": 44,
+        "w": 44
+      }
+    ],
+    "width": 820
+  },
+  {
+    "page": "debt.html",
+    "requestedWidth": 820,
+    "dark": true,
+    "h1": 1,
+    "overflow": false,
+    "reviewTargets": [
+      {
+        "h": 44,
+        "w": 44
+      },
+      {
+        "h": 44,
+        "w": 44
+      },
+      {
+        "h": 44,
+        "w": 44
+      }
+    ],
+    "width": 820
+  },
+  {
+    "page": "debt.html",
+    "requestedWidth": 1280,
+    "dark": false,
+    "h1": 1,
+    "overflow": false,
+    "reviewTargets": [
+      {
+        "h": 44,
+        "w": 44
+      },
+      {
+        "h": 44,
+        "w": 44
+      },
+      {
+        "h": 44,
+        "w": 44
+      }
+    ],
+    "width": 1280
+  },
+  {
+    "page": "debt.html",
+    "requestedWidth": 1280,
+    "dark": true,
+    "h1": 1,
+    "overflow": false,
+    "reviewTargets": [
+      {
+        "h": 44,
+        "w": 44
+      },
+      {
+        "h": 44,
+        "w": 44
+      },
+      {
+        "h": 44,
+        "w": 44
+      }
+    ],
+    "width": 1280
+  },
+  {
+    "page": "debt-en.html",
+    "requestedWidth": 390,
+    "dark": false,
+    "h1": 1,
+    "overflow": false,
+    "reviewTargets": [
+      {
+        "h": 44,
+        "w": 44
+      },
+      {
+        "h": 44,
+        "w": 44
+      },
+      {
+        "h": 44,
+        "w": 44
+      }
+    ],
+    "width": 390
+  },
+  {
+    "page": "debt-en.html",
+    "requestedWidth": 390,
+    "dark": true,
+    "h1": 1,
+    "overflow": false,
+    "reviewTargets": [
+      {
+        "h": 44,
+        "w": 44
+      },
+      {
+        "h": 44,
+        "w": 44
+      },
+      {
+        "h": 44,
+        "w": 44
+      }
+    ],
+    "width": 390
+  },
+  {
+    "page": "debt-en.html",
+    "requestedWidth": 820,
+    "dark": false,
+    "h1": 1,
+    "overflow": false,
+    "reviewTargets": [
+      {
+        "h": 44,
+        "w": 44
+      },
+      {
+        "h": 44,
+        "w": 44
+      },
+      {
+        "h": 44,
+        "w": 44
+      }
+    ],
+    "width": 820
+  },
+  {
+    "page": "debt-en.html",
+    "requestedWidth": 820,
+    "dark": true,
+    "h1": 1,
+    "overflow": false,
+    "reviewTargets": [
+      {
+        "h": 44,
+        "w": 44
+      },
+      {
+        "h": 44,
+        "w": 44
+      },
+      {
+        "h": 44,
+        "w": 44
+      }
+    ],
+    "width": 820
+  },
+  {
+    "page": "debt-en.html",
+    "requestedWidth": 1280,
+    "dark": false,
+    "h1": 1,
+    "overflow": false,
+    "reviewTargets": [
+      {
+        "h": 44,
+        "w": 44
+      },
+      {
+        "h": 44,
+        "w": 44
+      },
+      {
+        "h": 44,
+        "w": 44
+      }
+    ],
+    "width": 1280
+  },
+  {
+    "page": "debt-en.html",
+    "requestedWidth": 1280,
+    "dark": true,
+    "h1": 1,
+    "overflow": false,
+    "reviewTargets": [
+      {
+        "h": 44,
+        "w": 44
+      },
+      {
+        "h": 44,
+        "w": 44
+      },
+      {
+        "h": 44,
+        "w": 44
+      }
+    ],
+    "width": 1280
+  }
+]

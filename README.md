@@ -134,6 +134,12 @@ Esegue in ordine `build:site`, `typecheck` (`tsc -b --noEmit`), `lint` (ESLint),
 
 ## Direzione del prodotto
 
+La proposta di UX e UI è raccolta nel [manuale di design](docs/design-principles.md),
+con [ricerca e riferimenti](docs/design/research.md),
+[esempi visuali IT/EN](docs/design/examples/README.md) e
+[ordine di adozione](docs/design/rollout.md). Le regole distinguono vincoli,
+default e deroghe; gli esempi sono locali e non cambiano il sito pubblicato.
+
 Il prodotto pubblica ora i principali collegamenti emersi dal catalogo: ciclo previsione–variazioni–rendiconto, composizione e riscossione delle entrate, confronti storici, pagamenti mensili, opere, territori, sanità, pubblico impiego e accrediti europei.
 
 Disuguaglianza del reddito, rischio di povertà o esclusione sociale, occupazione e disoccupazione arrivano da Eurostat, dichiarata separatamente da BDAP; il patrimonio delle famiglie e la sua distribuzione arrivano dai conti distributivi della Banca d'Italia. Restano invece solo parzialmente osservabili i salari individuali, che richiederebbero dati INPS. Anche la “tagliabilità” di una spesa non è un fatto contenuto nei dati: il portale potrà descrivere rigidità, beneficiari e scenari, lasciando esplicito il giudizio normativo.
