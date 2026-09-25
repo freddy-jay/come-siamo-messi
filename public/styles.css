@@ -2681,13 +2681,12 @@ i.mix-financial { background: var(--accent); }
 .journey-year-output { min-width: 4ch; color: var(--ink); font-family: var(--font-mono); font-size: 20px; font-weight: 500; }
 .journey-year-note { margin: 8px 0 0; color: var(--ink-secondary); font-size: 14px; }
 .journey-year-note:empty { display: none; }
-[data-euro-journey] :is(button, input, summary, a):focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+[data-euro-journey] :is(button, input, summary, a):focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-offset); }
 
 .journey-stage { padding: 16px; display: grid; gap: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
 .journey-coins-wrap { width: 100%; max-width: 460px; min-width: 0; margin-inline: auto; }
 .journey-coins { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; }
-.journey-coin { position: relative; aspect-ratio: 1; border-radius: 50%; background: var(--coin, var(--journey-goods)); transition: background-color .35s ease, box-shadow .35s ease; }
-.journey-coin::after { content: ""; position: absolute; inset: 20%; border: 1px solid var(--card); border-radius: 50%; opacity: .5; }
+.journey-coin { aspect-ratio: 1; border-radius: 50%; background: var(--coin, var(--journey-goods)); transition: background-color .3s ease-out, box-shadow .3s ease-out; }
 .journey-coin[data-step="employer"], .journey-receipt tr[data-step="employer"] { --coin: var(--journey-employer); }
 .journey-coin[data-step="employee"], .journey-receipt tr[data-step="employee"] { --coin: var(--journey-employee); }
 .journey-coin[data-step="incomeTax"], .journey-receipt tr[data-step="incomeTax"] { --coin: var(--journey-income-tax); }
@@ -2697,8 +2696,7 @@ i.mix-financial { background: var(--accent); }
 /* Durante il viaggio le monete non ancora arrivate sono solo il contorno: tutte del lavoro, poi
    ogni destinazione riempie le sue. Alla fine resta il pieno, cioè la vista di sempre. */
 .journey-coins.is-playing .journey-coin:not(.is-revealed) { background: transparent; box-shadow: inset 0 0 0 2px var(--journey-goods); }
-.journey-coins.is-playing .journey-coin:not(.is-revealed)::after { display: none; }
-.journey-coins.is-playing .journey-coin.is-revealed { animation: journey-coin-in .5s ease-out both; }
+.journey-coins.is-playing .journey-coin.is-revealed { animation: journey-coin-in .3s ease-out both; }
 @keyframes journey-coin-in { from { transform: translateY(-6px) scale(1.18); } to { transform: none; } }
 .journey-extra-note { margin: 8px 0 0; color: var(--ink-secondary); font-size: 14px; }
 .journey-play-row { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
@@ -2708,7 +2706,7 @@ i.mix-financial { background: var(--accent); }
 
 .journey-side { min-width: 0; display: grid; gap: 16px; align-content: start; }
 .journey-answer { margin: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.journey-answer b { color: var(--primary-strong); }
+.journey-answer > div:first-child b { color: var(--primary-strong); }
 .journey-receipt { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
 .journey-receipt caption { padding-bottom: 8px; color: var(--muted); font-size: 12px; font-weight: 700; text-align: left; }
 .journey-receipt th, .journey-receipt td { padding: 6px 4px; border-bottom: 1px solid var(--line-soft); text-align: right; white-space: nowrap; }
@@ -2719,21 +2717,24 @@ i.mix-financial { background: var(--accent); }
 .journey-receipt tr:is(.is-total, .is-sum) th[scope="row"] { font-weight: 700; }
 .journey-receipt tr:is(.is-total, .is-sum) td { font-weight: 500; }
 .journey-receipt tr.is-sum > * { border-bottom-color: var(--line); }
-.journey-receipt tr[data-step="goods"] > * { color: var(--primary-strong); }
 .journey-swatch { display: inline-block; width: 12px; height: 12px; margin-right: 8px; border-radius: 50%; background: var(--coin); vertical-align: -1px; }
-.journey-receipt-note { margin: 6px 0 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
+.journey-receipt-note { margin: 6px 0 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
 
 .journey-calendar { margin-top: 16px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
 .journey-calendar-title { margin: 0 0 12px; color: var(--ink); font-size: 16px; }
-.journey-calendar-title b { color: var(--primary-strong); font-family: var(--font-display); font-size: var(--type-figure); letter-spacing: var(--tracking-short); }
-.journey-calendar-bar { position: relative; height: 20px; display: flex; border-radius: var(--radius); background: var(--journey-goods); }
-.journey-calendar-taxes { width: var(--free); border-radius: var(--radius) 0 0 var(--radius); background: var(--journey-consumption); }
-.journey-calendar-mark { position: absolute; top: -5px; bottom: -5px; left: var(--free); width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--ink); }
+.journey-calendar-title b { font-family: var(--font-display); font-size: var(--type-figure); letter-spacing: var(--tracking-short); }
+/* L'anno è il binario (--surface-track), i giorni per te sono il pieno (--journey-goods, il colore
+   delle monete nel carrello). Il grigio di IVA e accise resta alle sole IVA e accise: sulla
+   stessa scheda non può voler dire anche «tutti i contributi e tutte le tasse». */
+.journey-calendar-bar { position: relative; height: 20px; display: flex; border-radius: var(--radius); background: var(--surface-track); }
+.journey-calendar-taxes { width: var(--free); }
+.journey-calendar-you { flex: 1 1 0; border-radius: 0 var(--radius) var(--radius) 0; background: var(--journey-goods); }
+.journey-calendar-mark { position: absolute; top: -5px; bottom: -5px; left: var(--free); width: 3px; margin-left: -1.5px; background: var(--ink); }
 .journey-calendar-months { margin-top: 4px; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); color: var(--muted); font-family: var(--font-mono); font-size: 12px; text-align: center; }
 .journey-calendar-key { margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--ink-secondary); font-size: 14px; }
 .journey-calendar-key span { display: inline-flex; align-items: center; gap: 8px; }
-.journey-calendar-key i { width: 12px; height: 12px; border-radius: 2px; }
-.journey-calendar-key .is-taxes i { background: var(--journey-consumption); }
+.journey-calendar-key i { width: 12px; height: 12px; border-radius: 50%; }
+.journey-calendar-key .is-taxes i { background: var(--surface-track); box-shadow: var(--inset-legend); }
 .journey-calendar-key .is-you i { background: var(--journey-goods); }
 .journey-calendar-note { margin: 12px 0 0; color: var(--ink-secondary); font-size: 14px; line-height: 1.5; }
 
@@ -2744,29 +2745,32 @@ i.mix-financial { background: var(--accent); }
 .journey-litre-bar span { flex-basis: 0; min-width: 2px; }
 .journey-litre-product, .journey-litre-key-product i { background: var(--journey-goods); }
 .journey-litre-excise, .journey-litre-key-excise i { background: var(--journey-consumption); }
-/* L'IVA è la stessa famiglia dell'accisa, a righe; quella pagata sopra l'accisa è a righe
-   d'inchiostro, cioè la parte che la pagina vuole far vedere: una tassa calcolata su una tassa. */
-.journey-litre-vat, .journey-litre-key-vat i { background: repeating-linear-gradient(135deg, var(--journey-consumption) 0 4px, var(--card) 4px 6px); }
-.journey-litre-vat-excise, .journey-litre-key-vat-excise i { background: repeating-linear-gradient(45deg, var(--ink) 0 4px, var(--card) 4px 6px); }
+/* L'IVA è la stessa famiglia dell'accisa, vuota invece che piena; la parte pagata sopra
+   l'accisa è vuota e tratteggiata: il tratteggio del sito vuol dire «non è un'osservazione
+   ordinaria», e questa quota nessuna norma la chiama tassa, la isola il portale per far vedere
+   una tassa calcolata su una tassa. Niente righe: la grammatica dei grafici non le prevede. */
+.journey-litre-vat, .journey-litre-key-vat i { background: var(--card); box-shadow: inset 0 0 0 2px var(--journey-consumption); }
+.journey-litre-vat-excise, .journey-litre-key-vat-excise i { border: 2px dashed var(--journey-consumption); background: var(--card); }
 .journey-litre-parts { margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 8px 16px; list-style: none; }
 .journey-litre-parts li { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; align-items: center; gap: 8px; color: var(--ink); font-size: 14px; }
-.journey-litre-parts i { width: 14px; height: 14px; border-radius: 3px; box-shadow: var(--inset-legend); }
+.journey-litre-parts i { width: 12px; height: 12px; border-radius: 50%; }
 .journey-litre-parts b { font-family: var(--font-mono); font-weight: 500; }
 
 .journey-legend { margin: 8px 0; display: flex; flex-wrap: wrap; gap: 8px 16px; color: var(--ink-secondary); font-size: 14px; }
 .journey-legend span, .journey-legend button { display: inline-flex; align-items: center; gap: 8px; }
-.journey-legend button { min-height: 44px; padding: 4px 10px; border: 1px solid transparent; border-radius: var(--radius); background: transparent; color: var(--ink-secondary); font: inherit; font-size: 14px; cursor: pointer; }
-.journey-legend button:hover { border-color: var(--line); }
-.journey-legend button[aria-pressed="true"] { border-color: var(--line-strong); background: var(--card); }
-.journey-legend i { display: inline-block; width: 18px; height: 0; border-top: 3px solid var(--aggregate-grey); }
-[data-history-legend] .is-selected { color: var(--ink); font-weight: 700; }
-[data-history-legend] .is-selected i { border-top: 4px solid var(--primary); }
-[data-fuel-legend] i { width: 12px; height: 12px; border: 0; border-radius: 2px; }
+.journey-legend button { min-height: 44px; padding: 4px 14px; border: 1px solid var(--line-strong); border-radius: var(--radius-pill); background: var(--card); color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
+.journey-legend button:hover { border-color: var(--primary); }
+.journey-legend i { display: inline-block; width: 18px; height: 0; border-top: 2px solid var(--aggregate-grey); }
+/* Il profilo scelto è lo stato di un comando, come i bottoni «Chi lavora»: primario, e il
+   trattino prende il colore del testo sopra il primario. */
+[data-history-legend] button[aria-pressed="true"] { color: var(--on-primary); border-color: var(--primary); background: var(--primary); font-weight: 700; }
+[data-history-legend] button[aria-pressed="true"] i { border-top: 4px solid var(--on-primary); }
+[data-fuel-legend] i { width: 12px; height: 12px; border: 0; border-radius: 50%; }
 [data-fuel-legend] .is-product i { background: var(--journey-goods); }
 [data-fuel-legend] .is-taxes i { background: var(--journey-consumption); }
-[data-savings-legend] .is-needed i { border-top: 3px dashed var(--ink); }
-[data-savings-legend] .is-bondGross i { border-top: 3px dotted var(--primary-mid); }
-[data-savings-legend] .is-bondNet i { border-top: 4px solid var(--primary); }
+[data-savings-legend] .is-needed i { border-top: 2px dashed var(--ink); }
+[data-savings-legend] .is-bondGross i { border-top: 2px dashed var(--primary-mid); }
+[data-savings-legend] .is-bondNet i { border-top: 3px solid var(--primary); }
 .journey-dot { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--dot); }
 .journey-chart { height: clamp(260px, 32vw, 360px); }
 .journey-chart.is-empty { height: auto; }

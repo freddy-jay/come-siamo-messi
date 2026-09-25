@@ -310,6 +310,7 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
       <div class="journey-litre" data-litre></div>
       <div class="journey-legend" data-fuel-legend></div>
       <div class="analysis-echart journey-chart" data-fuel-chart role="img"></div>
+      <p class="analysis-play-hint">${t`Tocca un anno per vederne il litro qui sopra.`}</p>
       <details class="europe-history-details">
         <summary>${t`Apri tutti i valori`}</summary>
         <div class="europe-table-scroll" data-fuel-table></div>
@@ -389,9 +390,12 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
     axisTick: { show: false },
     axisLabel: { color: theme.axisText, fontFamily: theme.fontMono, fontSize: 12, hideOverlap: true }
   });
-  const valueAxis = (formatter: (value: number) => string, scale = true): EChartsAxis => ({
+  // Gli assi dei valori partono da zero, come in tutto il sito: con un asse che si adatta ai dati
+  // un rapporto passato da 2,18 a 2,25 € sembrava un'impennata, e la conclusione la decideva
+  // l'asse invece dei numeri.
+  const valueAxis = (formatter: (value: number) => string): EChartsAxis => ({
     type: "value",
-    scale,
+    min: 0,
     splitNumber: 4,
     axisLabel: { color: theme.axisText, fontFamily: theme.fontMono, fontSize: 12, formatter },
     splitLine: { lineStyle: { color: theme.grid } }
@@ -551,8 +555,7 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
     // La legenda è fatta di bottoni: toccare un profilo lo mette in evidenza in tutta la pagina,
     // come i bottoni «Chi lavora» della prima scheda.
     part(root, "[data-history-legend]").innerHTML = CASE_IDS.map(
-      id =>
-        `<button type="button" data-case="${id}" aria-pressed="${id === choice.caseId}" class="${id === choice.caseId ? "is-selected" : "is-other"}"><i aria-hidden="true"></i>${escapeHtml(caseName(id))}</button>`
+      id => `<button type="button" data-case="${id}" aria-pressed="${id === choice.caseId}"><i aria-hidden="true"></i>${escapeHtml(caseName(id))}</button>`
     ).join("");
     const chartNode = part(root, "[data-history-chart]");
     chartNode.setAttribute("aria-label", lead.textContent);
@@ -560,7 +563,7 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
       const selectedIndex = shown.indexOf(choice.year);
       historyChart.setOption(
         {
-          animation: !reducedMotion(),
+          animation: false,
           grid: { left: 8, right: 64, top: 16, bottom: 8, containLabel: true },
           tooltip: {
             ...tooltipBase,
@@ -585,17 +588,19 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
             symbolSize: 8,
             data: [...series(id)],
             // Il nome del profilo scritto in fondo alla linea: tre linee grigie senza nome non si
-            // distinguono, e la legenda sta lontana dalla fine del grafico.
+            // distinguono, e la legenda sta lontana dalla fine del grafico. Il testo resta
+            // inchiostro anche per il profilo scelto: il colore della serie sta nella linea.
             endLabel: {
               show: true,
               distance: 6,
               formatter: shortCaseName(id),
-              color: id === choice.caseId ? theme.primary : theme.muted,
+              color: id === choice.caseId ? theme.ink : theme.muted,
               fontSize: 12,
               fontWeight: id === choice.caseId ? 700 : 400,
               fontFamily: theme.fontSans
             },
-            lineStyle: { color: id === choice.caseId ? theme.primary : theme.aggregateGrey, width: id === choice.caseId ? 3 : 1.5 },
+            // Gli spessori dell'Italia fra gli altri paesi (/europa, /crescita): 4 contro 1,75.
+            lineStyle: { color: id === choice.caseId ? theme.primary : theme.aggregateGrey, width: id === choice.caseId ? 4 : 1.75 },
             itemStyle: { color: id === choice.caseId ? theme.primary : theme.aggregateGrey },
             ...(id === choice.caseId
               ? {
@@ -611,7 +616,7 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
                             {
                               xAxis: shown.indexOf(coverage.breakYear),
                               lineStyle: { color: theme.axisLine, width: 1, type: "dashed" },
-                              label: { show: true, position: "insideEndTop", color: theme.muted, fontSize: 11, formatter: t`nuovo modello` }
+                              label: { show: true, position: "insideEndTop", color: theme.muted, fontSize: 12, formatter: t`nuovo modello` }
                             }
                           ]
                         : [])
@@ -661,7 +666,7 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
       ["vat-excise", litre.vatOnExcise, t`IVA sull’accisa`]
     ];
     part(root, "[data-litre]").innerHTML = `
-      <p class="journey-litre-title">${t`Un litro nel ${row.year}`}: <b>${perLitre(litre.price)}</b></p>
+      <p class="journey-litre-title">${t`Tasse in un litro nel ${row.year}`}: <b>${perLitre(litre.taxes)}</b> ${t`su ${perLitre(litre.price)}`}</p>
       <div class="journey-litre-bar" role="img" aria-label="${escapeHtml(segments.map(([, value, label]) => `${label} ${perLitre(value)}`).join(", "))}">
         ${segments.map(([id, value]) => `<span class="journey-litre-${id}" style="flex-grow:${value.toFixed(4)}"></span>`).join("")}
       </div>
@@ -679,7 +684,7 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
       const litres = fuelYears.map(litreFor);
       fuelChart.setOption(
         {
-          animation: !reducedMotion(),
+          animation: false,
           grid: { left: 8, right: 16, top: 16, bottom: 8, containLabel: true },
           tooltip: {
             ...tooltipBase,
@@ -692,14 +697,14 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
             }
           },
           xAxis: categoryAxis(fuelYears.map(item => item.year)),
-          yAxis: valueAxis(value => twoDecimals.format(value), false),
+          yAxis: valueAxis(value => twoDecimals.format(value)),
           series: [
             {
               id: "product",
               name: t`Prodotto e distribuzione`,
               type: "bar",
               stack: "litre",
-              barMaxWidth: 28,
+              barMaxWidth: 22,
               data: litres.map((item, index) => ({
                 value: item.product,
                 itemStyle: {
@@ -714,13 +719,15 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
               name: t`Accisa e IVA`,
               type: "bar",
               stack: "litre",
-              barMaxWidth: 28,
+              barMaxWidth: 22,
               data: litres.map((item, index) => ({
                 value: item.taxes,
                 itemStyle: {
                   color: theme.journey.consumption,
                   borderColor: fuelYears[index]?.year === row.year ? theme.selected : theme.card,
-                  borderWidth: fuelYears[index]?.year === row.year ? 2 : 1
+                  borderWidth: fuelYears[index]?.year === row.year ? 2 : 1,
+                  // La barra del sito: quadrata sullo zero, con la punta arrotondata di 4px.
+                  borderRadius: [4, 4, 0, 0]
                 }
               }))
             }
@@ -772,9 +779,12 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
     // Le quattro linee: la soglia dei prezzi (inchiostro, tratteggiata), il BTP senza tasse (il
     // gradino chiaro del primario, --primary-mid, che theme.ts chiama stack3), il BTP dopo le
     // tasse (il primario, la linea della risposta) e i soldi fermi (il grigio degli aggregati).
+    // La grammatica dei grafici del sito: pieno per ciò che si osserva, tratteggiato per ciò che
+    // non è un'osservazione ordinaria (una soglia, un'ipotesi); niente puntinato. La linea della
+    // risposta è la sola a 2,5 px, le altre stanno a 1,75.
     const lines: readonly (readonly [SavingsLine, string, string, string])[] = [
       ["needed", t`Quanto serve per comprare le stesse cose`, theme.ink, "dashed"],
-      ["bondGross", t`BTP se non ci fossero tasse`, theme.stack3, "dotted"],
+      ["bondGross", t`BTP se non ci fossero tasse`, theme.stack3, "dashed"],
       ["bondNet", t`BTP dopo le tasse`, theme.primary, "solid"],
       ["mattress", t`Sotto il materasso`, theme.aggregateGrey, "solid"]
     ];
@@ -786,7 +796,7 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
     if (savingsChart) {
       savingsChart.setOption(
         {
-          animation: !reducedMotion(),
+          animation: false,
           grid: { left: 8, right: 16, top: 16, bottom: 8, containLabel: true },
           tooltip: {
             ...tooltipBase,
@@ -804,7 +814,7 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
             type: "line",
             showSymbol: false,
             data: path.map(point => point[key]),
-            lineStyle: { color, width: key === "bondNet" ? 3 : 2, type },
+            lineStyle: { color, width: key === "bondNet" ? 2.5 : 1.75, type },
             itemStyle: { color }
           }))
         },
