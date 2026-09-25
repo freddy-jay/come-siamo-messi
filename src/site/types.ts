@@ -1292,10 +1292,30 @@ export interface EuroJourneySnapshot {
 
 const EURO_JOURNEY_RATE_KEYS = ["vatStandard", "vatReduced", "vatSuperReduced", "governmentBonds", "otherInvestments", "stampDuty"] as const;
 
+// Ogni riga di un elenco è un oggetto con i numeri indicati.
+function rowsHaveNumbers(list: unknown, keys: readonly string[]): boolean {
+  return Array.isArray(list) && list.every(row => isRecord(row) && hasNumbers(row, keys));
+}
+
+// Benzina e gasolio, ciascuno con il prezzo al litro con e senza tasse.
+function hasFuelPrices(value: Readonly<Record<string, unknown>>): boolean {
+  return ["petrol", "diesel"].every(key => {
+    const price = recordAt(value, key);
+    return price !== undefined && hasNumbers(price, ["withTaxes", "withoutTaxes"]);
+  });
+}
+
+// Un'aliquota di legge: data di partenza (o null), misura e norma.
+function isJourneyRate(value: unknown): boolean {
+  return isRecord(value) && (value["since"] === null || typeof value["since"] === "string") && hasNumbers(value, ["rate"]) && hasStrings(value, ["reference"]);
+}
+
 export function isEuroJourneySnapshot(value: unknown): value is EuroJourneySnapshot {
   if (!isRecord(value) || !hasRecordArrays(value, ["cases", "consumption", "bondYields"])) return false;
   const source = recordAt(value, "source");
   if (source === undefined || !hasStrings(source, ["label", "retrievedAt"]) || !hasRecordArrays(source, ["datasets"])) return false;
+  const datasets = source["datasets"];
+  if (!Array.isArray(datasets) || !datasets.every(dataset => isRecord(dataset) && hasStrings(dataset, ["id", "code", "apiUrl", "updated"]))) return false;
   const bulletin = recordAt(source, "oilBulletin");
   if (bulletin === undefined || !hasStrings(bulletin, ["pageUrl", "fileUrl", "latestWeek"])) return false;
   const coverage = recordAt(value, "coverage");
@@ -1313,10 +1333,24 @@ export function isEuroJourneySnapshot(value: unknown): value is EuroJourneySnaps
       if (!hasStrings(row, ["flag"])) return false;
     }
   }
+  // Consumi, rendimenti e carburante entrano nei calcoli della pagina: un campo mancante
+  // diventerebbe un NaN a valle invece di un errore sullo snapshot.
+  if (!rowsHaveNumbers(value["consumption"], ["year", "vat", "excise", "householdSpending"])) return false;
+  if (!rowsHaveNumbers(value["bondYields"], ["year", "value"])) return false;
   const fuel = recordAt(value, "fuel");
-  if (fuel === undefined || !hasRecordArrays(fuel, ["years"]) || recordAt(fuel, "latest") === undefined) return false;
+  if (fuel === undefined || !rowsHaveNumbers(fuel["years"], ["year", "weeks"])) return false;
+  const fuelYears = fuel["years"];
+  if (!Array.isArray(fuelYears) || !fuelYears.every(row => isRecord(row) && hasFuelPrices(row))) return false;
+  const latest = recordAt(fuel, "latest");
+  if (latest === undefined || !hasStrings(latest, ["date"]) || !hasFuelPrices(latest)) return false;
   const rates = recordAt(value, "rates");
-  return rates !== undefined && hasRecordArrays(rates, EURO_JOURNEY_RATE_KEYS);
+  return (
+    rates !== undefined &&
+    EURO_JOURNEY_RATE_KEYS.every(key => {
+      const list = rates[key];
+      return Array.isArray(list) && list.every(isJourneyRate);
+    })
+  );
 }
 
 // ---------------------------------------------------------------------------

@@ -249,6 +249,33 @@ void test("le aliquote IVA seguono le date di legge, e un anno a cavallo è la m
   assert.equal(rateOn(RATES.otherInvestments, "2014-07-01"), 26);
 });
 
+// La media per tratti deve dare lo stesso numero del conto giorno per giorno, che qui resta
+// come riferimento: anni a cavallo di un cambio, anni bisestili, voci che partono il 1° gennaio.
+void test("la media pesata per tratti coincide con il conto giorno per giorno e si ferma su un anno scoperto", () => {
+  const dayByDay = (list: typeof RATES.vatStandard, year: number): number => {
+    const total = new Date(Date.UTC(year, 1, 29)).getUTCMonth() === 1 ? 366 : 365;
+    let share = 0;
+    for (let day = 0; day < total; day += 1) {
+      const rate = must(rateOn(list, new Date(Date.UTC(year, 0, 1 + day)).toISOString().slice(0, 10)), `aliquota del ${year}`);
+      share += rate / (100 + rate);
+    }
+    return share / total;
+  };
+  for (let year = 2002; year <= 2026; year += 1) {
+    for (const list of [RATES.vatStandard, RATES.vatReduced, RATES.vatSuperReduced, RATES.governmentBonds]) {
+      assert.ok(Math.abs(taxShareInYear(list, year) - dayByDay(list, year)) < 1e-12, `${year}`);
+    }
+  }
+  for (const year of [2012, 2013, 2014, 2015]) {
+    assert.ok(Math.abs(taxShareInYear(RATES.stampDuty, year) - dayByDay(RATES.stampDuty, year)) < 1e-12, `bollo ${year}`);
+    assert.ok(Math.abs(taxShareInYear(RATES.otherInvestments, year) - dayByDay(RATES.otherInvestments, year)) < 1e-12, `redditi ${year}`);
+  }
+  // Nel 2011 le aliquote degli altri investimenti non c'erano ancora: nessuna media inventata.
+  assert.throws(() => taxShareInYear(RATES.otherInvestments, 2011), /Aliquota mancante il 2011-01-01/);
+  assert.throws(() => taxShareInYear([{ since: "2012-07-01", rate: 20, reference: "prova" }], 2012), /Aliquota mancante il 2012-01-01/);
+  assert.throws(() => taxShareInYear([{ since: "1° luglio 2012", rate: 20, reference: "prova" }], 2012), /Data non valida/);
+});
+
 void test("il giorno di liberazione conta i giorni dell'anno, bisestili compresi", () => {
   assert.deepEqual(freedomDay(2025, 0.5), { dayOfYear: 183, month: 6, day: 2, daysInYear: 365 });
   assert.deepEqual(freedomDay(2024, 0.5), { dayOfYear: 183, month: 6, day: 1, daysInYear: 366 });
@@ -278,6 +305,32 @@ void test("lo scenario del risparmio parte dal 2002 con il livello dei prezzi ri
   assert.equal(last.year, Math.min(prices.latestYear, data.bondYields.at(-1)?.year ?? 0));
   assert.ok(last.bondGross > last.bondNet && last.bondNet > last.needed && last.needed > last.mattress);
   assert.ok(Math.abs(last.needed - (1000 * must(priceLevel(prices, last.year), "livello finale")) / base) < 1e-9);
+});
+
+// La guardia è quella che usa la pagina quando legge lo snapshot: una sezione rotta deve
+// fermarsi lì, non arrivare ai calcoli come NaN.
+void test("isEuroJourneySnapshot rifiuta consumi, rendimenti, carburante, aliquote e dataset malformati", async () => {
+  const data = await snapshot();
+  assert.equal(isEuroJourneySnapshot(data), true);
+  const firstConsumption = must(data.consumption[0], "primo anno dei consumi");
+  const firstFuel = must(data.fuel.years[0], "primo anno del carburante");
+  const firstDataset = must(data.source.datasets[0], "primo dataset");
+  const broken: readonly (readonly [string, unknown])[] = [
+    ["consumi con un importo testuale", { ...data, consumption: [{ ...firstConsumption, vat: "12" }] }],
+    ["rendimento senza valore", { ...data, bondYields: [{ year: 2002 }] }],
+    ["anno del carburante senza settimane", { ...data, fuel: { ...data.fuel, years: [{ ...firstFuel, weeks: null }] } }],
+    [
+      "anno del carburante senza gasolio",
+      { ...data, fuel: { ...data.fuel, years: [{ year: firstFuel.year, weeks: firstFuel.weeks, petrol: firstFuel.petrol }] } }
+    ],
+    ["ultima settimana senza data", { ...data, fuel: { ...data.fuel, latest: { petrol: data.fuel.latest.petrol, diesel: data.fuel.latest.diesel } } }],
+    ["ultima settimana con un prezzo mancante", { ...data, fuel: { ...data.fuel, latest: { ...data.fuel.latest, petrol: { withTaxes: 1.8 } } } }],
+    ["aliquota con la data numerica", { ...data, rates: { ...data.rates, vatStandard: [{ since: 2011, rate: 21, reference: "prova" }] } }],
+    ["aliquota senza norma", { ...data, rates: { ...data.rates, stampDuty: [{ since: null, rate: 0.2 }] } }],
+    ["aliquote senza il bollo", { ...data, rates: { ...data.rates, stampDuty: undefined } }],
+    ["dataset senza indirizzo", { ...data, source: { ...data.source, datasets: [{ ...firstDataset, apiUrl: undefined }] } }]
+  ];
+  for (const [label, value] of broken) assert.equal(isEuroJourneySnapshot(value), false, label);
 });
 
 void test("journeyFor separa gli assegni dagli altri trasferimenti e tiene il netto come pubblicato", () => {

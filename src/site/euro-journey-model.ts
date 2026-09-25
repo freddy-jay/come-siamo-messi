@@ -92,19 +92,39 @@ export function rateOn(list: readonly EuroJourneyRate[], date: string): number |
   return found;
 }
 
+const DAY_MS = 86_400_000;
+
+// Mezzanotte UTC di una data AAAA-MM-GG, in millisecondi.
+function dayStart(date: string): number {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+  if (match === null) throw new PortalError(`Data non valida nelle aliquote: ${date}`);
+  return Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+}
+
 // La quota di imposta dentro un prezzo con aliquota r: r / (100 + r). Per un anno in cui
 // l'aliquota è cambiata (il 2011 e il 2013 per l'IVA ordinaria) è la media pesata sui giorni:
 // un'approssimazione del portale, perché i consumi non sono uguali in ogni giorno dell'anno.
+// L'aliquota cambia solo nei giorni in cui parte una voce, quindi si pesa ogni tratto fra due
+// di quei giorni per la sua durata, senza scorrere l'anno giorno per giorno.
 export function taxShareInYear(list: readonly EuroJourneyRate[], year: number): number {
-  const total = daysInYear(year);
+  const start = Date.UTC(year, 0, 1);
+  const end = Date.UTC(year + 1, 0, 1);
+  const changes = list
+    .flatMap(entry => (entry.since === null ? [] : [dayStart(entry.since)]))
+    .filter(time => time > start && time < end)
+    .sort((left, right) => left - right);
   let share = 0;
-  for (let day = 0; day < total; day += 1) {
-    const date = new Date(Date.UTC(year, 0, 1 + day)).toISOString().slice(0, 10);
-    const rate = rateOn(list, date);
-    if (rate === null) throw new PortalError(`Aliquota mancante il ${date}`);
-    share += rate / (100 + rate);
+  let from = start;
+  for (const to of [...changes, end]) {
+    if (to > from) {
+      const date = new Date(from).toISOString().slice(0, 10);
+      const rate = rateOn(list, date);
+      if (rate === null) throw new PortalError(`Aliquota mancante il ${date}`);
+      share += ((to - from) / DAY_MS) * (rate / (100 + rate));
+    }
+    from = to;
   }
-  return share / total;
+  return share / daysInYear(year);
 }
 
 // L'aliquota media dell'anno, pesata sui giorni: serve a scomporre l'IVA del carburante.
