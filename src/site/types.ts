@@ -1158,6 +1158,168 @@ export function isComeVaSnapshot(value: unknown): value is ComeVaSnapshot {
 }
 
 // ---------------------------------------------------------------------------
+// public/data/euro-journey.json — il viaggio di un euro, dal costo del lavoro al carrello
+// (Eurostat, Bollettino petrolifero della Commissione europea, aliquote di legge curate a mano)
+// ---------------------------------------------------------------------------
+
+// I quattro casi standard del modello fiscale che Eurostat pubblica: single senza figli al 67%,
+// al 100% e al 167% del salario medio, coppia monoreddito con due figli al salario medio.
+export type EuroJourneyCaseId = "low" | "average" | "high" | "family";
+
+// Un dataset Eurostat interrogato: il nome che gli dà la pagina, il codice, la query esatta e
+// la data di aggiornamento dichiarata dalla fonte.
+export interface EuroJourneyDataset {
+  readonly id: string;
+  readonly code: string;
+  readonly apiUrl: string;
+  readonly updated: string;
+}
+
+// Il Bollettino petrolifero settimanale della Commissione europea (DG Energia): la pagina da cui
+// si ricava il file, il file letto e la settimana più recente che contiene.
+export interface EuroJourneyOilBulletin {
+  readonly pageUrl: string;
+  readonly fileUrl: string;
+  readonly latestWeek: string;
+}
+
+export interface EuroJourneySource {
+  readonly label: string;
+  readonly retrievedAt: string;
+  readonly datasets: readonly EuroJourneyDataset[];
+  readonly oilBulletin: EuroJourneyOilBulletin;
+}
+
+// Un anno di uno dei casi: importi annui in euro, come li pubblica Eurostat (earn_nt_net).
+// labourCost è il costo totale del lavoro (lordo più contributi del datore); net è il netto
+// pubblicato, che comprende gli assegni familiari.
+export interface EuroJourneyEarnings {
+  readonly year: number;
+  readonly labourCost: number;
+  readonly gross: number;
+  readonly employeeContributions: number;
+  readonly incomeTax: number;
+  readonly familyAllowances: number;
+  readonly net: number;
+  // "b" dove Eurostat segnala un'interruzione di serie: dal 2024 le stime sono del Centro comune
+  // di ricerca della Commissione (EUROMOD), fino al 2023 dell'OCSE.
+  readonly flag: string;
+}
+
+export interface EuroJourneyCase {
+  readonly id: EuroJourneyCaseId;
+  readonly code: string;
+  readonly years: readonly EuroJourneyEarnings[];
+}
+
+// Un anno dei consumi: gettito di IVA (D211) e di accise e imposte di consumo (D214A) di tutte le
+// amministrazioni pubbliche, e spesa per consumi finali delle famiglie (P31_S14). Milioni di euro
+// correnti, come pubblicati.
+export interface EuroJourneyConsumption {
+  readonly year: number;
+  readonly vat: number;
+  readonly excise: number;
+  readonly householdSpending: number;
+}
+
+// Il prezzo medio di un litro, con e senza tasse, in euro al litro.
+export interface EuroJourneyFuelPrice {
+  readonly withTaxes: number;
+  readonly withoutTaxes: number;
+}
+
+// La media delle settimane di un anno solare completo: weeks dice quante ne ha pubblicate la fonte.
+export interface EuroJourneyFuelYear {
+  readonly year: number;
+  readonly weeks: number;
+  readonly petrol: EuroJourneyFuelPrice;
+  readonly diesel: EuroJourneyFuelPrice;
+}
+
+// L'ultima settimana pubblicata, che può cadere in un anno non ancora concluso.
+export interface EuroJourneyFuelWeek {
+  readonly date: string;
+  readonly petrol: EuroJourneyFuelPrice;
+  readonly diesel: EuroJourneyFuelPrice;
+}
+
+export interface EuroJourneyFuel {
+  readonly years: readonly EuroJourneyFuelYear[];
+  readonly latest: EuroJourneyFuelWeek;
+}
+
+// Il rendimento medio annuo del titolo di Stato decennale (criterio di convergenza), in percento.
+export interface EuroJourneyYield {
+  readonly year: number;
+  readonly value: number;
+}
+
+// Un'aliquota di legge: la data da cui vale (null se era già in vigore all'inizio della serie),
+// la misura in percento e la norma che la fissa. Sono parametri curati a mano, non una serie
+// scaricata: la norma accanto a ogni valore serve a ritrovarli.
+export interface EuroJourneyRate {
+  readonly since: string | null;
+  readonly rate: number;
+  readonly reference: string;
+}
+
+export interface EuroJourneyRates {
+  readonly vatStandard: readonly EuroJourneyRate[];
+  readonly vatReduced: readonly EuroJourneyRate[];
+  readonly vatSuperReduced: readonly EuroJourneyRate[];
+  readonly governmentBonds: readonly EuroJourneyRate[];
+  readonly otherInvestments: readonly EuroJourneyRate[];
+  readonly stampDuty: readonly EuroJourneyRate[];
+}
+
+// Gli anni che la pagina può raccontare: quelli in cui ci sono sia i redditi sia i consumi.
+// breakYear è il primo anno segnato "b" nei redditi, se c'è.
+export interface EuroJourneyCoverage {
+  readonly startYear: number;
+  readonly latestYear: number;
+  readonly breakYear: number | null;
+}
+
+export interface EuroJourneySnapshot {
+  readonly source: EuroJourneySource;
+  readonly coverage: EuroJourneyCoverage;
+  readonly cases: readonly EuroJourneyCase[];
+  readonly consumption: readonly EuroJourneyConsumption[];
+  readonly fuel: EuroJourneyFuel;
+  readonly bondYields: readonly EuroJourneyYield[];
+  readonly rates: EuroJourneyRates;
+}
+
+const EURO_JOURNEY_RATE_KEYS = ["vatStandard", "vatReduced", "vatSuperReduced", "governmentBonds", "otherInvestments", "stampDuty"] as const;
+
+export function isEuroJourneySnapshot(value: unknown): value is EuroJourneySnapshot {
+  if (!isRecord(value) || !hasRecordArrays(value, ["cases", "consumption", "bondYields"])) return false;
+  const source = recordAt(value, "source");
+  if (source === undefined || !hasStrings(source, ["label", "retrievedAt"]) || !hasRecordArrays(source, ["datasets"])) return false;
+  const bulletin = recordAt(source, "oilBulletin");
+  if (bulletin === undefined || !hasStrings(bulletin, ["pageUrl", "fileUrl", "latestWeek"])) return false;
+  const coverage = recordAt(value, "coverage");
+  if (coverage === undefined || !hasNumbers(coverage, ["startYear", "latestYear"])) return false;
+  if (coverage["breakYear"] !== null && typeof coverage["breakYear"] !== "number") return false;
+  // Ogni caso ha i suoi anni, e ogni anno i sei importi che la pagina legge riga per riga.
+  const cases = value["cases"];
+  if (!Array.isArray(cases)) return false;
+  for (const item of cases) {
+    if (!isRecord(item) || !hasStrings(item, ["id", "code"]) || !hasRecordArrays(item, ["years"])) return false;
+    const years = item["years"];
+    if (!Array.isArray(years)) return false;
+    for (const row of years) {
+      if (!isRecord(row) || !hasNumbers(row, ["year", "labourCost", "gross", "employeeContributions", "incomeTax", "familyAllowances", "net"])) return false;
+      if (!hasStrings(row, ["flag"])) return false;
+    }
+  }
+  const fuel = recordAt(value, "fuel");
+  if (fuel === undefined || !hasRecordArrays(fuel, ["years"]) || recordAt(fuel, "latest") === undefined) return false;
+  const rates = recordAt(value, "rates");
+  return rates !== undefined && hasRecordArrays(rates, EURO_JOURNEY_RATE_KEYS);
+}
+
+// ---------------------------------------------------------------------------
 // public/data/europe.json — confronti europei (Eurostat)
 // ---------------------------------------------------------------------------
 

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0066cc" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
+    <meta name="description" content="What every euro you spend really costs: from labour cost to the shopping cart, through social contributions, income tax, VAT and excise, for four typical profiles from 2002 to today. Eurostat and European Commission data.">
+    <link rel="canonical" href="https://www.comesiamomessi.it/en/viaggio-di-un-euro">
+    <link rel="alternate" hreflang="it" href="https://www.comesiamomessi.it/viaggio-di-un-euro">
+    <link rel="alternate" hreflang="en" href="https://www.comesiamomessi.it/en/viaggio-di-un-euro">
+    <link rel="alternate" hreflang="x-default" href="https://www.comesiamomessi.it/viaggio-di-un-euro">
+    <meta property="og:site_name" content="Come siamo messi?">
+    <meta property="og:locale" content="en_GB">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="How much does every euro we spend really cost us? The journey of a euro · Come siamo messi?">
+    <meta property="og:description" content="What every euro you spend really costs: from labour cost to the shopping cart, through social contributions, income tax, VAT and excise, for four typical profiles from 2002 to today. Eurostat and European Commission data.">
+    <meta property="og:url" content="https://www.comesiamomessi.it/en/viaggio-di-un-euro">
+    <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
+    <meta property="og:image:width" content="2400">
+    <meta property="og:image:height" content="1260">
+    <meta name="twitter:card" content="summary_large_image">
+    <title>How much does every euro we spend really cost us? The journey of a euro · Come siamo messi?</title>
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
+    <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=196">
+    <link rel="stylesheet" href="/styles.css?v=196">
+    <script defer src="/vendor/echarts.min.js?v=196"></script>
+    <script type="module" src="/app.js?v=196"></script>
+    <script>
+      window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    </script>
+    <script defer src="/_vercel/insights/script.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#contenuto">Skip to content</a>
+    <header class="site-header" data-source="eurostat">
+      <a class="brand" href="/en"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
+      <nav aria-label="Main navigation">
+        <a href="/en#conti">The accounts</a>
+        <a href="/en/previsto-e-speso">Planned vs spent</a>
+        <a href="/en/le-mie-tasse">My taxes</a>
+        <a href="/en/viaggio-di-un-euro">The journey of a euro</a>
+        <a href="/en/pensioni">Pensions</a>
+        <a href="/en/debito-pubblico">Public debt</a>
+        <a href="/en/ricchezza">Wealth</a>
+        <a href="/en/regioni">Regions</a>
+        <a href="/en/europa">Europe</a>
+        <a href="/en/lavoro">Jobs</a>
+        <a href="/en/crescita">Growth</a>
+        <a href="/en/pressione-fiscale">Tax burden</a>
+        <a href="/en/redditi">Income</a>
+        <a href="/viaggio-di-un-euro" hreflang="it" lang="it">Italiano</a>
+      </nav>
+    </header>
+
+    <main id="contenuto">
+      <section class="analysis-section come-va-page journey-page" id="viaggio-di-un-euro">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow"><span></span> Eurostat · European Commission · ISTAT</p>
+            <h1>How much does every euro we spend really cost us?</h1>
+          </div>
+          <!-- Fallback text with the snapshot figures: euro-journey.js rewrites it from the snapshot as soon as it arrives. -->
+          <p data-euro-lead>For someone on the average wage, 2.25 euros: that is how much their work must cost to put 1 euro of goods in the shopping cart. The other 1.25 euros go to social contributions, income tax, VAT and excise. In 2002, 2.18 was enough.</p>
+        </div>
+        <div id="viaggio" data-euro-journey aria-busy="true"><p class="playground-loading">Loading Eurostat data…</p></div>
+        <noscript><p>Turn on JavaScript to explore the data. <a href="https://ec.europa.eu/eurostat/databrowser/">Eurostat</a></p></noscript>
+        <p class="next-chapter"><a href="/en/le-mie-tasse">And the taxes you pay, where do they go? Your tax receipt →</a></p>
+      </section>
+    </main>
+
+    <footer data-footer>
+      <p>Earnings, tax wedge, VAT and excise revenue, household consumption and BTP yields: Eurostat. Fuel prices with and without taxes: European Commission Weekly Oil Bulletin. Inflation: ISTAT. Legal rates curated by hand; shares, tax freedom day and the savings scenario are the portal's own calculations, labelled as such.</p>
+      <nav class="footer-links" data-static-links>
+        <a href="/en/catalogo">Data catalogue</a>
+        <a href="/en/catalogo#atlante">Atlas of systems</a>
+        <a href="/en/catalogo#copertura">Which questions the data can answer</a>
+      </nav>
+    </footer>
+    <div class="toast" id="error-toast" role="alert" hidden>The data on the journey of a euro could not be loaded.</div>
+  </body>
+</html>

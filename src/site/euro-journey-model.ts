@@ -1,0 +1,328 @@
+// «Il viaggio di un euro»: i calcoli puri della pagina, condivisi con lo script di
+// sincronizzazione e con i test. Nessun DOM, nessun colore, nessun testo per il lettore: qui
+// si passa dagli importi pubblicati da Eurostat ai passi del viaggio, e ogni passo che non è
+// un numero della fonte (la quota di IVA e accise, il giorno di liberazione, lo scenario del
+// risparmio) è un calcolo del portale, che la pagina etichetta come tale.
+import { assertNever, PortalError } from "./errors.ts";
+import type {
+  EuroJourneyCase,
+  EuroJourneyCaseId,
+  EuroJourneyConsumption,
+  EuroJourneyEarnings,
+  EuroJourneyFuelPrice,
+  EuroJourneyRate,
+  EuroJourneySnapshot,
+  EuroJourneyYield,
+  InflationSnapshot
+} from "./types.ts";
+
+// I profili, nell'ordine dei bottoni della pagina.
+export const CASE_IDS = ["low", "average", "high", "family"] as const satisfies readonly EuroJourneyCaseId[];
+
+// Che cosa si compra: la media dei consumi, un pieno di benzina e tre panieri per aliquota IVA.
+export const BASKET_IDS = ["average", "fuel", "food", "bar", "goods"] as const;
+export type BasketId = (typeof BASKET_IDS)[number];
+
+// Le cinque destinazioni di un euro di costo del lavoro, nell'ordine del viaggio.
+export const STEP_IDS = ["employer", "employee", "incomeTax", "consumption", "goods"] as const;
+export type StepId = (typeof STEP_IDS)[number];
+
+// Il primo anno del Bollettino petrolifero: prima non c'è il prezzo senza tasse.
+export const FUEL_START_YEAR = 2005;
+
+// Il viaggio di un anno per un profilo e un paniere, in euro l'anno. transfers è quello che il
+// netto pubblicato ha in più rispetto a lordo meno contributi e imposte: gli assegni familiari
+// più gli altri trasferimenti che Eurostat somma senza scomporli.
+export interface Journey {
+  readonly year: number;
+  readonly flag: string;
+  readonly labourCost: number;
+  readonly employerContributions: number;
+  readonly gross: number;
+  readonly employeeContributions: number;
+  readonly incomeTax: number;
+  readonly familyAllowances: number;
+  readonly otherTransfers: number;
+  readonly transfers: number;
+  readonly net: number;
+  readonly consumptionShare: number;
+  readonly consumptionTaxes: number;
+  readonly goods: number;
+  // Euro di costo del lavoro per ogni euro di merce nel carrello (al netto di IVA e accise).
+  readonly labourPerGoods: number;
+  // Euro di costo del lavoro per ogni euro speso alla cassa (IVA e accise comprese).
+  readonly labourPerSpent: number;
+  // La parte del costo del lavoro che non arriva nel carrello, al netto dei trasferimenti ricevuti.
+  readonly netTaxShare: number;
+}
+
+export function findCase(snapshot: EuroJourneySnapshot, id: EuroJourneyCaseId): EuroJourneyCase {
+  const found = snapshot.cases.find(item => item.id === id);
+  if (found === undefined) throw new PortalError(`Profilo mancante nello snapshot: ${id}`);
+  return found;
+}
+
+export function earningsFor(item: EuroJourneyCase, year: number): EuroJourneyEarnings {
+  const found = item.years.find(row => row.year === year);
+  if (found === undefined) throw new PortalError(`Anno ${year} mancante per il profilo ${item.id}`);
+  return found;
+}
+
+function consumptionFor(snapshot: EuroJourneySnapshot, year: number): EuroJourneyConsumption {
+  const found = snapshot.consumption.find(row => row.year === year);
+  if (found === undefined) throw new PortalError(`Consumi mancanti per il ${year}`);
+  return found;
+}
+
+// ---------------------------------------------------------------------------
+// Aliquote nel tempo
+// ---------------------------------------------------------------------------
+
+function daysInYear(year: number): number {
+  return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0) ? 366 : 365;
+}
+
+// L'aliquota in vigore in un giorno (AAAA-MM-GG): l'ultima voce che parte entro quel giorno.
+// Una voce senza data era già in vigore all'inizio della serie.
+export function rateOn(list: readonly EuroJourneyRate[], date: string): number | null {
+  let found: number | null = null;
+  for (const entry of list) {
+    if (entry.since === null || entry.since <= date) found = entry.rate;
+  }
+  return found;
+}
+
+// La quota di imposta dentro un prezzo con aliquota r: r / (100 + r). Per un anno in cui
+// l'aliquota è cambiata (il 2011 e il 2013 per l'IVA ordinaria) è la media pesata sui giorni:
+// un'approssimazione del portale, perché i consumi non sono uguali in ogni giorno dell'anno.
+export function taxShareInYear(list: readonly EuroJourneyRate[], year: number): number {
+  const total = daysInYear(year);
+  let share = 0;
+  for (let day = 0; day < total; day += 1) {
+    const date = new Date(Date.UTC(year, 0, 1 + day)).toISOString().slice(0, 10);
+    const rate = rateOn(list, date);
+    if (rate === null) throw new PortalError(`Aliquota mancante il ${date}`);
+    share += rate / (100 + rate);
+  }
+  return share / total;
+}
+
+// L'aliquota media dell'anno, pesata sui giorni: serve a scomporre l'IVA del carburante.
+export function averageRateInYear(list: readonly EuroJourneyRate[], year: number): number {
+  const share = taxShareInYear(list, year);
+  return (share / (1 - share)) * 100;
+}
+
+// ---------------------------------------------------------------------------
+// IVA e accise dentro un euro speso
+// ---------------------------------------------------------------------------
+
+// La quota di IVA e accise su 100 euro spesi, per paniere e anno; null dove la fonte non c'è
+// (il carburante prima del 2005). Per la spesa media è gettito diviso consumi delle famiglie.
+export function basketTaxShare(snapshot: EuroJourneySnapshot, basket: BasketId, year: number): number | null {
+  switch (basket) {
+    case "average": {
+      const row = consumptionFor(snapshot, year);
+      return (row.vat + row.excise) / row.householdSpending;
+    }
+    case "fuel": {
+      const row = snapshot.fuel.years.find(item => item.year === year);
+      return row === undefined ? null : (row.petrol.withTaxes - row.petrol.withoutTaxes) / row.petrol.withTaxes;
+    }
+    case "food":
+      return taxShareInYear(snapshot.rates.vatSuperReduced, year);
+    case "bar":
+      return taxShareInYear(snapshot.rates.vatReduced, year);
+    case "goods":
+      return taxShareInYear(snapshot.rates.vatStandard, year);
+    default:
+      return assertNever(basket, "basketTaxShare");
+  }
+}
+
+// Il primo anno in cui un paniere ha il dato.
+export function basketStartYear(snapshot: EuroJourneySnapshot, basket: BasketId): number {
+  return basket === "fuel" ? Math.max(snapshot.coverage.startYear, snapshot.fuel.years[0]?.year ?? FUEL_START_YEAR) : snapshot.coverage.startYear;
+}
+
+// ---------------------------------------------------------------------------
+// Il viaggio
+// ---------------------------------------------------------------------------
+
+export function journeyFor(row: EuroJourneyEarnings, consumptionShare: number): Journey {
+  const employerContributions = row.labourCost - row.gross;
+  const transfers = row.net - (row.gross - row.employeeContributions - row.incomeTax);
+  const consumptionTaxes = row.net * consumptionShare;
+  const goods = row.net - consumptionTaxes;
+  return {
+    year: row.year,
+    flag: row.flag,
+    labourCost: row.labourCost,
+    employerContributions,
+    gross: row.gross,
+    employeeContributions: row.employeeContributions,
+    incomeTax: row.incomeTax,
+    familyAllowances: row.familyAllowances,
+    // Sotto il centesimo la differenza è arrotondamento della fonte, non un trasferimento.
+    otherTransfers: Math.abs(transfers - row.familyAllowances) < 0.01 ? 0 : transfers - row.familyAllowances,
+    transfers,
+    net: row.net,
+    consumptionShare,
+    consumptionTaxes,
+    goods,
+    labourPerGoods: row.labourCost / goods,
+    labourPerSpent: row.labourCost / row.net,
+    netTaxShare: 1 - goods / row.labourCost
+  };
+}
+
+export function journey(snapshot: EuroJourneySnapshot, caseId: EuroJourneyCaseId, basket: BasketId, year: number): Journey | null {
+  const share = basketTaxShare(snapshot, basket, year);
+  if (share === null) return null;
+  return journeyFor(earningsFor(findCase(snapshot, caseId), year), share);
+}
+
+// Le cinque destinazioni in euro l'anno. Le prime quattro escono dalla busta paga o dalla spesa;
+// l'ultima è la merce, compresa quella comprata con i trasferimenti ricevuti.
+export function stepAmounts(value: Journey): Readonly<Record<StepId, number>> {
+  return {
+    employer: value.employerContributions,
+    employee: value.employeeContributions,
+    incomeTax: value.incomeTax,
+    consumption: value.consumptionTaxes,
+    goods: value.goods
+  };
+}
+
+// Le monete: 100 per il costo del lavoro, più quelle dei trasferimenti ricevuti. Si dividono con
+// il metodo dei resti più alti, così la somma è esatta e nessuna destinazione sparisce per un
+// arrotondamento se vale almeno mezza moneta.
+export interface CoinAllocation {
+  readonly counts: Readonly<Record<StepId, number>>;
+  readonly extra: number;
+  readonly total: number;
+}
+
+export function allocateCoins(value: Journey): CoinAllocation {
+  const amounts = stepAmounts(value);
+  const per100 = STEP_IDS.map(id => (amounts[id] / value.labourCost) * 100);
+  const exactTotal = per100.reduce((sum, item) => sum + item, 0);
+  const extra = Math.max(0, Math.round(exactTotal - 100));
+  const total = 100 + extra;
+  const scaled = per100.map(item => (item / exactTotal) * total);
+  const floors = scaled.map(item => Math.floor(item));
+  let missing = total - floors.reduce((sum, item) => sum + item, 0);
+  const order = scaled.map((item, index) => ({ index, remainder: item - Math.floor(item) })).sort((left, right) => right.remainder - left.remainder);
+  for (const { index } of order) {
+    if (missing <= 0) break;
+    floors[index] = (floors[index] ?? 0) + 1;
+    missing -= 1;
+  }
+  const [employer = 0, employee = 0, incomeTax = 0, consumption = 0, goods = 0] = floors;
+  return { counts: { employer, employee, incomeTax, consumption, goods }, extra, total };
+}
+
+// Il giorno di liberazione: se l'anno di lavoro pagasse prima contributi e tasse (al netto dei
+// trasferimenti ricevuti) e poi il resto, fino a che giorno si lavorerebbe per loro. È un modo di
+// leggere la stessa quota, calcolato dal portale; month va da 0 a 11.
+export interface FreedomDay {
+  readonly dayOfYear: number;
+  readonly month: number;
+  readonly day: number;
+  readonly daysInYear: number;
+}
+
+export function freedomDay(year: number, share: number): FreedomDay {
+  const total = daysInYear(year);
+  const dayOfYear = Math.min(total, Math.max(1, Math.round(share * total)));
+  const date = new Date(Date.UTC(year, 0, dayOfYear));
+  return { dayOfYear, month: date.getUTCMonth(), day: date.getUTCDate(), daysInYear: total };
+}
+
+// ---------------------------------------------------------------------------
+// Un litro di benzina
+// ---------------------------------------------------------------------------
+
+// Il prezzo con le tasse è (prodotto + accisa) × (1 + IVA): l'accisa si ricava per differenza, e
+// comprende quindi ogni altra imposta indiretta sul prodotto. L'IVA si paga anche sull'accisa.
+export interface LitreBreakdown {
+  readonly price: number;
+  readonly product: number;
+  readonly excise: number;
+  readonly vatOnProduct: number;
+  readonly vatOnExcise: number;
+  readonly taxes: number;
+  readonly taxShare: number;
+  readonly vatRate: number;
+}
+
+export function litreBreakdown(price: EuroJourneyFuelPrice, vatRate: number): LitreBreakdown {
+  const factor = 1 + vatRate / 100;
+  const excise = price.withTaxes / factor - price.withoutTaxes;
+  const vatOnProduct = price.withoutTaxes * (vatRate / 100);
+  const vatOnExcise = excise * (vatRate / 100);
+  const taxes = price.withTaxes - price.withoutTaxes;
+  return { price: price.withTaxes, product: price.withoutTaxes, excise, vatOnProduct, vatOnExcise, taxes, taxShare: taxes / price.withTaxes, vatRate };
+}
+
+// ---------------------------------------------------------------------------
+// E se li metti da parte?
+// ---------------------------------------------------------------------------
+
+// Il livello dei prezzi di un anno: l'indice ISTAT dello snapshot. Il 2002 non ha un livello
+// pubblicato nello snapshot, che parte dal 2003 = 100, ma ISTAT pubblica la variazione del 2003
+// sul 2002: il livello del 2002 è 100 diviso (1 + quella variazione), un'aritmetica esatta.
+export function priceLevel(inflation: InflationSnapshot, year: number): number | null {
+  const value = inflation.index[String(year)];
+  if (value !== undefined) return value;
+  if (year === inflation.startYear - 1) {
+    const first = inflation.rates.find(entry => entry.year === inflation.startYear);
+    const base = inflation.index[String(inflation.startYear)];
+    if (first !== undefined && base !== undefined) return base / (1 + first.rate / 100);
+  }
+  return null;
+}
+
+// Un anno dello scenario: quanto serve per comprare le stesse cose del primo anno, i soldi fermi,
+// il BTP al netto delle tasse e lo stesso BTP se le tasse non ci fossero. Euro correnti.
+export interface SavingsPoint {
+  readonly year: number;
+  readonly needed: number;
+  readonly mattress: number;
+  readonly bondNet: number;
+  readonly bondGross: number;
+  readonly yieldRate: number | null;
+  readonly inflationRate: number | null;
+}
+
+// Lo scenario semplificato del portale: una somma messa da parte nel primo anno e reinvestita ogni
+// anno al rendimento medio del BTP decennale di quell'anno, con le tasse sugli interessi all'
+// aliquota dei titoli di Stato. Non conta il bollo né le variazioni di prezzo dei titoli: la
+// pagina lo dice. Si ferma all'ultimo anno che hanno sia i rendimenti sia i prezzi.
+export function savingsPath(
+  yields: readonly EuroJourneyYield[],
+  inflation: InflationSnapshot,
+  bondTax: readonly EuroJourneyRate[],
+  startYear: number,
+  amount: number
+): readonly SavingsPoint[] {
+  const base = priceLevel(inflation, startYear);
+  if (base === null) throw new PortalError(`Livello dei prezzi mancante per il ${startYear}`);
+  const points: SavingsPoint[] = [
+    { year: startYear, needed: amount, mattress: amount, bondNet: amount, bondGross: amount, yieldRate: null, inflationRate: null }
+  ];
+  let net = amount;
+  let gross = amount;
+  for (let year = startYear + 1; ; year += 1) {
+    const level = priceLevel(inflation, year);
+    const yieldRow = yields.find(row => row.year === year);
+    if (level === null || yieldRow === undefined) break;
+    const tax = rateOn(bondTax, `${year}-12-31`);
+    if (tax === null) throw new PortalError(`Aliquota sui titoli di Stato mancante nel ${year}`);
+    gross *= 1 + yieldRow.value / 100;
+    net *= 1 + (yieldRow.value / 100) * (1 - tax / 100);
+    const inflationRate = inflation.rates.find(entry => entry.year === year)?.rate ?? null;
+    points.push({ year, needed: (amount * level) / base, mattress: amount, bondNet: net, bondGross: gross, yieldRate: yieldRow.value, inflationRate });
+  }
+  return points;
+}

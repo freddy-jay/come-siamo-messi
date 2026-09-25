@@ -308,6 +308,9 @@ export interface EChartsSeries {
   readonly lineStyle?: EChartsLineStyle | undefined;
   readonly areaStyle?: { readonly color: string; readonly origin?: number | undefined } | undefined;
   readonly label?: EChartsLabel | undefined;
+  // Il nome scritto in fondo a una linea (serie "line"): lo usa il grafico storico di
+  // /viaggio-di-un-euro, dove tre linee grigie senza nome non si distinguerebbero.
+  readonly endLabel?: EChartsLabel | undefined;
   readonly markLine?: EChartsMarkLine | undefined;
   readonly markArea?: EChartsMarkArea | undefined;
   readonly markPoint?: EChartsMarkPoint | undefined;

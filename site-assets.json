@@ -30,6 +30,7 @@
   "data/catalog.json",
   "data/come-va.json",
   "data/debt.json",
+  "data/euro-journey.json",
   "data/europe.json",
   "data/households.json",
   "data/income.json",
@@ -54,7 +55,10 @@
   "en/redditi.html",
   "en/regioni.html",
   "en/ricchezza.html",
+  "en/viaggio-di-un-euro.html",
   "errors.js",
+  "euro-journey-model.js",
+  "euro-journey.js",
   "europa.html",
   "europe-model.js",
   "europe.js",
@@ -96,5 +100,6 @@
   "theme.js",
   "types.js",
   "vendor/echarts.min.js",
-  "vendor/tokens-italia.css"
+  "vendor/tokens-italia.css",
+  "viaggio-di-un-euro.html"
 ]

@@ -1725,5 +1725,187 @@ export const EN: Readonly<Record<string, string>> = {
   "Domanda precedente": "Previous question",
   "Domanda successiva": "Next question",
   "Vai a una domanda": "Go to a question",
-  "Vai alla domanda {0}": "Go to question {0}"
+  "Vai alla domanda {0}": "Go to question {0}",
+  // Il viaggio di un euro (/viaggio-di-un-euro)
+  "I dati sul viaggio di un euro non sono disponibili in questo momento. Riprova ricaricando la pagina.":
+    "The data on the journey of a euro are not available right now. Try reloading the page.",
+  "Il viaggio di un euro": "The journey of a euro",
+  "Quanto ci costa ogni euro che spendiamo?": "How much does every euro we spend really cost us?",
+  "Dal costo del lavoro al carrello: contributi, imposte, IVA e accise su ogni euro, dal 2002 a oggi. Dati Eurostat e Commissione europea.":
+    "From labour cost to the shopping cart: contributions, taxes, VAT and excise on every euro, from 2002 to today. Eurostat and European Commission data.",
+  "già nel {0}": "already in {0}",
+  "Stipendio basso": "Low wage",
+  "Stipendio medio": "Average wage",
+  "Stipendio alto": "High wage",
+  Famiglia: "Family",
+  "single, 67% del salario medio": "single, 67% of the average wage",
+  "single, salario medio": "single, average wage",
+  "single, 167% del salario medio": "single, 167% of the average wage",
+  "un solo stipendio medio, due figli": "one average wage, two children",
+  "Spesa media": "Average spending",
+  Benzina: "Petrol",
+  "Pane e latte": "Bread and milk",
+  "Bar e ristorante": "Café and restaurant",
+  "Vestiti e telefono": "Clothes and a phone",
+  "IVA e accise in media": "average VAT and excise",
+  "accisa e IVA, dal 2005": "excise and VAT, from 2005",
+  "IVA al 4%": "4% VAT",
+  "IVA al 10%": "10% VAT",
+  "IVA ordinaria": "standard VAT",
+  "IVA e accise": "VAT and excise",
+  "Accisa e IVA sulla benzina": "Excise and VAT on petrol",
+  IVA: "VAT",
+  basso: "low",
+  medio: "average",
+  alto: "high",
+  "Contributi del datore di lavoro": "Employer social contributions",
+  "Contributi a carico tuo": "Your social contributions",
+  "Imposte sul reddito": "Income taxes",
+  "Nel carrello": "In the cart",
+  "Il viaggio · dal {0} al {1}, un anno alla volta": "The journey · from {0} to {1}, one year at a time",
+  "Dove finiscono 100 euro del tuo lavoro?": "Where do 100 euros of your work end up?",
+  "Ogni moneta è un euro di quello che il datore di lavoro spende per il tuo lavoro: lo stipendio lordo più i contributi che versa lui. Scegli chi lavora, che cosa compra e l’anno, e guarda dove vanno le monete.":
+    "Each coin is one euro of what the employer spends on your work: the gross wage plus the social contributions the employer pays. Pick who works, what they buy and the year, and watch where the coins go.",
+  "Chi lavora": "Who works",
+  "Che cosa compri": "What you buy",
+  "Anno precedente": "Previous year",
+  "Anno successivo": "Next year",
+  "Guarda il viaggio": "Watch the journey",
+  "Da quando c’è l’euro · Eurostat": "Since the euro arrived · Eurostat",
+  "Oggi un euro costa più lavoro che nel 2002?": "Does a euro cost more work today than in 2002?",
+  "Tocca un profilo per metterlo in evidenza, o un anno sul grafico per vederne le monete nella scheda precedente.":
+    "Tap a profile to highlight it, or a year on the chart to see its coins in the previous card.",
+  "Apri tutti i valori": "Open all the values",
+  "Al distributore · Bollettino petrolifero della Commissione europea": "At the pump · European Commission Oil Bulletin",
+  "In un litro di benzina, quante tasse ci sono?": "How much tax is in a litre of petrol?",
+  "E se li metti da parte? · Eurostat e ISTAT": "And if you save them? · Eurostat and ISTAT",
+  "Che fine hanno fatto 1.000 euro del {0}?": "What became of 1,000 euros from {0}?",
+  "Il grafico non è disponibile: i valori sono nella tabella qui sotto.": "The chart is not available: the values are in the table below.",
+  "{0} monete su {1} arrivano nel carrello. {2} vanno in contributi del datore di lavoro, {3} in contributi a carico tuo, {4} in imposte sul reddito e {5} in {6}.":
+    "{0} coins out of {1} reach the cart. {2} go to employer contributions, {3} to your contributions, {4} to income taxes and {5} to {6}.",
+  "Le {0} monete tratteggiate in fondo non vengono dallo stipendio: sono assegni per i figli e altri trasferimenti pubblici, e si spendono anche loro.":
+    "The {0} dashed coins at the end do not come from the wage: they are child allowances and other public transfers, and they are spent too.",
+  "Lavoro per 1 € nel carrello": "Work for €1 in the cart",
+  "costo del lavoro per ogni euro di cose comprate, IVA e accise escluse": "labour cost for every euro of goods bought, excluding VAT and excise",
+  "Lavoro per 1 € speso alla cassa": "Work for €1 spent at the till",
+  "{0}, {1}": "{0}, {1}",
+  "Costo del tuo lavoro": "Cost of your work",
+  "Stipendio lordo": "Gross wage",
+  "Assegni per i figli": "Child allowances",
+  "Altri trasferimenti*": "Other transfers*",
+  "Netto in busta paga": "Take-home pay",
+  "* Altri trasferimenti: la parte del netto pubblicato che Eurostat non attribuisce a imposte, contributi o assegni per i figli.":
+    "* Other transfers: the part of the published net pay that Eurostat does not assign to taxes, contributions or child allowances.",
+  "* IVA e accise: stima del portale, il {0} della spesa, cioè il gettito di IVA e accise diviso i consumi delle famiglie nel {1}.":
+    "* VAT and excise: the portal's estimate, {0} of spending, that is VAT and excise revenue divided by household consumption in {1}.",
+  "* Accisa e IVA: il {0} del prezzo medio della benzina nel {1}, come se tutto il netto finisse al distributore.":
+    "* Excise and VAT: {0} of the average petrol price in {1}, as if all the net pay went to the pump.",
+  "* IVA: il {0} del prezzo pagato, come se tutto il netto andasse in quel tipo di spesa.":
+    "* VAT: {0} of the price paid, as if all the net pay went to that kind of spending.",
+  "Lo scontrino del tuo euro: {0}, {1}, euro l’anno": "Your euro's receipt: {0}, {1}, euros a year",
+  "Euro l’anno": "Euros a year",
+  "Su 100 €": "Per €100",
+  "Vale come se tutto il netto andasse in «{0}».": "It assumes all the net pay goes to “{0}”.",
+  "Il giorno di liberazione": "Tax freedom day",
+  "Dal 1° gennaio al {0} per contributi e tasse, poi per te": "From 1 January to {0} for contributions and taxes, then for you",
+  "Contributi e tasse": "Contributions and taxes",
+  "Per te": "For you",
+  "Se contributi e tasse si pagassero per primi, chi ha questo profilo lavorerebbe per loro dal 1° gennaio al {0}: il {1} del costo del suo lavoro, al netto di assegni e trasferimenti ricevuti. È un modo di leggere la stessa quota, calcolato dal portale; i contributi finanziano anche la pensione di chi li versa.":
+    "If contributions and taxes were paid first, someone with this profile would work for them from 1 January to {0}: {1} of the cost of their work, net of the allowances and transfers they receive. It is another way to read the same share, calculated by the portal; contributions also fund the pension of whoever pays them.",
+  "Dal {0} i redditi sono stimati dal Centro comune di ricerca della Commissione europea e non più dall’OCSE: il salario medio è ricalcolato, e il confronto con gli anni prima va letto con cautela.":
+    "From {0} the earnings are estimated by the European Commission's Joint Research Centre instead of the OECD: the average wage is recalculated, so comparisons with earlier years call for caution.",
+  "I prezzi della benzina con e senza tasse partono dal {0}.": "Petrol prices with and without taxes start in {0}.",
+  "{0} da {1} a {2}": "{0} from {1} to {2}",
+  "{0}: per 1 euro nel carrello ({1}) servivano {2} di lavoro nel {3}, ne servono {4} nel {5}.":
+    "{0}: 1 euro in the cart ({1}) took {2} of work in {3}, and takes {4} in {5}.",
+  "{0}: per 1 euro nel carrello ({1}) servivano {2} di lavoro nel {3}, ne bastano {4} nel {5}.":
+    "{0}: 1 euro in the cart ({1}) took {2} of work in {3}, and {4} is enough in {5}.",
+  "Negli altri profili: {0}.": "Other profiles: {0}.",
+  "nuovo modello": "new model",
+  "Euro di costo del lavoro per 1 euro nel carrello ({0}). Calcolo del portale su dati Eurostat.":
+    "Euros of labour cost for 1 euro in the cart ({0}). The portal's calculation on Eurostat data.",
+  "Nel {0} un litro di benzina costava in media {1}: {2} di prodotto e distribuzione, {3} di accisa e {4} di IVA. Le tasse erano il {5} del prezzo, e {6} di IVA si pagavano sull’accisa: una tassa sulla tassa. Nella settimana del {7} il litro costava {8}, di cui {9} di tasse.":
+    "In {0} a litre of petrol cost {1} on average: {2} for the product and its distribution, {3} of excise and {4} of VAT. Taxes were {5} of the price, and {6} of VAT was charged on the excise: a tax on a tax. In the week of {7} a litre cost {8}, of which {9} was tax.",
+  "Prodotto e distribuzione": "Product and distribution",
+  Accisa: "Excise",
+  "IVA sul prodotto": "VAT on the product",
+  "IVA sull’accisa": "VAT on the excise",
+  "Un litro nel {0}": "A litre in {0}",
+  "Accisa e IVA": "Excise and VAT",
+  "Prezzo medio di un litro di benzina e tasse, anno per anno dal {0}": "Average price of a litre of petrol and its taxes, year by year from {0}",
+  Prezzo: "Price",
+  "Benzina, media delle settimane dell’anno, euro al litro. Accisa e IVA sull’accisa sono calcoli del portale.":
+    "Petrol, average of the year's weeks, euros per litre. Excise and VAT on the excise are the portal's calculations.",
+  "Senza tasse": "Without taxes",
+  "Tasse sul prezzo": "Taxes in the price",
+  "L’indice dei prezzi ISTAT non è disponibile in questo momento: la scheda del risparmio non si può calcolare. Riprova ricaricando la pagina.":
+    "The ISTAT price index is not available right now, so the savings card cannot be calculated. Try reloading the page.",
+  "Chi nel {0} ha messo 1.000 euro sotto il materasso ha ancora 1.000 euro, ma per comprare le stesse cose nel {1} ne servono {2}: il suo euro vale {3} di allora. Investiti ogni anno in BTP decennali, al rendimento medio dell’anno, sarebbero diventati {4}; le tasse sugli interessi ({5}) li portano a {6}.":
+    "Whoever put 1,000 euros under the mattress in {0} still has 1,000 euros, but buying the same things in {1} takes {2}: each of their euros is worth {3} of the old ones. Invested every year in 10-year BTPs at that year's average yield, they would have grown to {4}; the tax on the interest ({5}) brings them down to {6}.",
+  "Le tasse si pagano sugli interessi interi, anche sulla parte che serve solo a stare dietro ai prezzi: {0} di tasse su {1} di guadagno vero.":
+    "Tax is charged on all the interest, including the part that only keeps up with prices: {0} of tax on {1} of real gain.",
+  "In {0} anni su {1} il BTP, tolte le tasse, ha reso meno dell’inflazione: le tasse si sono pagate lo stesso.":
+    "In {0} years out of {1} the BTP, after tax, returned less than inflation: the tax was paid all the same.",
+  "Sotto il materasso": "Under the mattress",
+  "di potere d’acquisto del {0}, nel {1}": "of {0} purchasing power, in {1}",
+  "In BTP, dopo le tasse": "In BTPs, after tax",
+  "contro {0} per stare dietro ai prezzi": "against {0} to keep up with prices",
+  "Tasse sugli interessi": "Tax on the interest",
+  "in {0} anni, al {1}": "over {0} years, at {1}",
+  "Quanto serve per comprare le stesse cose": "What it takes to buy the same things",
+  "BTP se non ci fossero tasse": "BTPs if there were no tax",
+  "BTP dopo le tasse": "BTPs after tax",
+  "Le aliquote sui risparmi": "Tax rates on savings",
+  "Titoli di Stato (BTP e BOT)": "Government bonds (BTP and BOT)",
+  "Conti deposito, obbligazioni di banche e imprese, azioni e fondi": "Deposit accounts, bank and corporate bonds, shares and funds",
+  dal: "from",
+  "Prima del 2012 le aliquote cambiavano da prodotto a prodotto.": "Before 2012 the rates changed from product to product.",
+  "Imposta di bollo sugli investimenti": "Stamp duty on investments",
+  "l’anno dal": "a year from",
+  "Lo scenario non la conta: con il bollo il risultato sarebbe un po’ più basso.":
+    "The scenario leaves it out: with the stamp duty the result would be slightly lower.",
+  "1.000 euro del {0}, euro correnti. Rendimento: BTP decennale, media dell’anno (Eurostat). Inflazione: ISTAT, indice NIC. Scenario calcolato dal portale.":
+    "1,000 euros from {0}, current euros. Yield: 10-year BTP, annual average (Eurostat). Inflation: ISTAT, NIC index. Scenario calculated by the portal.",
+  Rendimento: "Yield",
+  Inflazione: "Inflation",
+  "Stesse cose": "Same things",
+  "BTP netto": "BTP net",
+  "BTP lordo": "BTP gross",
+  "Che cosa è fonte e che cosa è calcolo": "What is source and what is calculation",
+  "Dal costo del lavoro al netto": "From labour cost to net pay",
+  "Costo del lavoro, stipendio lordo, contributi a carico del lavoratore, imposte sul reddito, assegni familiari e netto sono di Eurostat ({0}): il modello fiscale con cui la Commissione europea confronta i paesi, per quattro casi tipo. Il salario medio è quello lordo di chi lavora a tempo pieno nell’industria e nei servizi di mercato: {1} l’anno nel {2}. I contributi del datore sono la differenza fra costo del lavoro e lordo. Fino al 2023 le stime sono dell’OCSE, dal 2024 del Centro comune di ricerca della Commissione (EUROMOD): Eurostat segnala il {3} come interruzione di serie. Verifica: il cuneo fiscale ricalcolato dal portale coincide con quello pubblicato da Eurostat ({4}).":
+    "Labour cost, gross wage, employee contributions, income taxes, family allowances and net pay come from Eurostat ({0}): the tax-benefit model the European Commission uses to compare countries, for four typical cases. The average wage is the gross wage of full-time workers in industry and market services: {1} a year in {2}. Employer contributions are the difference between labour cost and gross wage. Up to 2023 the estimates are the OECD's, from 2024 the Commission's Joint Research Centre's (EUROMOD): Eurostat flags {3} as a break in the series. Check: the tax wedge recalculated by the portal matches the one published by Eurostat ({4}).",
+  "Dal netto al carrello": "From net pay to the cart",
+  "La spesa media usa il gettito di IVA e di accise e imposte di consumo di tutte le amministrazioni pubbliche ({0}) diviso la spesa per consumi finali delle famiglie ({1}): è una stima del portale, un po’ per eccesso perché parte di IVA e accise la pagano imprese ed enti pubblici, un po’ per difetto perché altre imposte sui consumi restano fuori. Per la benzina il portale usa i prezzi settimanali con e senza tasse del Bollettino petrolifero della Commissione europea, in media sull’anno; l’accisa è la differenza fra prezzo senza IVA e prezzo senza tasse. Per gli altri panieri conta solo l’IVA, alle aliquote di legge.":
+    "Average spending uses the revenue from VAT and from excise and consumption taxes of all public administrations ({0}) divided by household final consumption expenditure ({1}): it is the portal's estimate, a little too high because businesses and public bodies pay part of VAT and excise, a little too low because other taxes on consumption are left out. For petrol the portal uses the weekly prices with and without taxes from the European Commission Oil Bulletin, averaged over the year; excise is the difference between the price without VAT and the price without taxes. For the other baskets only VAT counts, at the statutory rates.",
+  "Il risparmio": "Savings",
+  "Lo scenario dei 1.000 euro è un calcolo del portale: ogni anno la somma rende il rendimento medio del BTP decennale di quell’anno ({0}), meno le tasse sugli interessi dei titoli di Stato; il prezzo delle stesse cose segue l’indice ISTAT dei prezzi al consumo (NIC). Il livello dei prezzi del 2002 è ricavato dalla variazione del 2003 pubblicata da ISTAT. Non conta il bollo, le commissioni né le variazioni di prezzo dei titoli.":
+    "The 1,000-euro scenario is the portal's calculation: each year the sum earns that year's average 10-year BTP yield ({0}), minus the tax on government bond interest; the price of the same things follows the ISTAT consumer price index (NIC). The 2002 price level is derived from the 2003 change published by ISTAT. It leaves out stamp duty, fees and changes in bond prices.",
+  "Le aliquote di legge": "The statutory rates",
+  "IVA, tasse sui redditi finanziari e bollo sono parametri curati a mano, con la norma accanto a ciascuno:":
+    "VAT, tax on financial income and stamp duty are parameters maintained by hand, each with its legal reference:",
+  "IVA ordinaria {0} ({1}): {2}": "Standard VAT {0} ({1}): {2}",
+  "IVA ridotta {0}: {1}": "Reduced VAT {0}: {1}",
+  "IVA minima {0}: {1}": "Super-reduced VAT {0}: {1}",
+  "Titoli di Stato {0}: {1}": "Government bonds {0}: {1}",
+  "Altri redditi finanziari {0} ({1}): {2}": "Other financial income {0} ({1}): {2}",
+  "Bollo {0} ({1}): {2}": "Stamp duty {0} ({1}): {2}",
+  "Eurostat · Commissione europea · ISTAT": "Eurostat · European Commission · ISTAT",
+  "Dati acquisiti il {0}; Bollettino petrolifero aggiornato alla settimana del {1}. Non sono dati BDAP: sono fonti esterne dichiarate.":
+    "Data retrieved on {0}; Oil Bulletin updated to the week of {1}. These are not BDAP data: they are declared external sources.",
+  "Bollettino petrolifero settimanale": "Weekly Oil Bulletin",
+  "Su 100 euro di costo del lavoro, {0} arrivano nel carrello.": "Out of 100 euros of labour cost, {0} reach the cart.",
+  "{0} monete vanno all’INPS: sono i contributi che versa il datore di lavoro.":
+    "{0} coins go to INPS, the pension institute: the contributions the employer pays.",
+  "{0} vanno all’INPS dalla tua busta paga: i contributi a carico tuo.": "{0} go to INPS out of your pay slip: your own contributions.",
+  "{0} sono imposte sul reddito.": "{0} are income taxes.",
+  "Quando spendi, {0} finiscono in {1}.": "When you spend, {0} end up as {1}.",
+  "Restano {0} monete di cose nel carrello.": "{0} coins of goods are left in the cart.",
+  Ferma: "Stop",
+  "All’inizio le monete sono tutte tue: è quello che il tuo lavoro costa al datore.":
+    "At first all the coins are yours: this is what your work costs your employer.",
+  "Per chi guadagna lo stipendio medio, {0} euro: tanto deve costare il suo lavoro per mettere nel carrello 1 euro di cose. Il resto, {1} euro, va in contributi, imposte sul reddito, IVA e accise. Nel {2} ne bastavano {3}.":
+    "For someone on the average wage, {0} euros: that is how much their work must cost to put 1 euro of goods in the shopping cart. The other {1} euros go to social contributions, income tax, VAT and excise. In {2}, {3} was enough.",
+  "Per chi guadagna lo stipendio medio, {0} euro: tanto deve costare il suo lavoro per mettere nel carrello 1 euro di cose. Il resto, {1} euro, va in contributi, imposte sul reddito, IVA e accise. Nel {2} ne servivano {3}.":
+    "For someone on the average wage, {0} euros: that is how much their work must cost to put 1 euro of goods in the shopping cart. The other {1} euros go to social contributions, income tax, VAT and excise. In {2}, it took {3}."
 };

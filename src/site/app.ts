@@ -23,6 +23,7 @@ import {
   isCatalogSnapshot,
   isComeVaSnapshot,
   isDebtSnapshot,
+  isEuroJourneySnapshot,
   isEuropeSnapshot,
   isHouseholdsSnapshot,
   isInflationSnapshot,
@@ -651,7 +652,7 @@ async function initialize(context: AppContext): Promise<void> {
     else if (elements.grid) await initializeCatalog(context);
     // La pagina Europa monta il suo modulo a parte (initializeEuropeComparison), ma menu,
     // hamburger e tasti condivisi vivono in bindEvents: senza questa riga il menu resta muto.
-    else if (document.querySelector("[data-europe], [data-regions], [data-come-va]")) bindEvents(context);
+    else if (document.querySelector("[data-europe], [data-regions], [data-come-va], [data-euro-journey]")) bindEvents(context);
     else await initializeHome(context);
   } catch (error) {
     console.error(error);
@@ -757,3 +758,39 @@ async function initializeComeVa(): Promise<void> {
 }
 
 void initializeComeVa();
+
+// Pagina «Il viaggio di un euro»: dal costo del lavoro al carrello (Eurostat e Bollettino
+// petrolifero della Commissione europea). Si monta come Europa, Regioni e «Come va»: un modulo
+// suo, caricato solo qui. L'indice ISTAT serve alla scheda del risparmio: se non arriva, quella
+// scheda lo dice e il resto della pagina funziona lo stesso.
+async function initializeEuroJourney(): Promise<void> {
+  const root = document.querySelector("[data-euro-journey]");
+  if (!root) return;
+  try {
+    const [snapshot, inflation, { mountEuroJourney, euroJourneyLead }] = await Promise.all([
+      fetchJson("/data/euro-journey.json", isEuroJourneySnapshot),
+      fetchJson("/data/inflation.json", isInflationSnapshot).catch((error: unknown) => {
+        console.error(error);
+        return null;
+      }),
+      import("./euro-journey.ts")
+    ]);
+    const journeyRoot = mustBe(root, HTMLElement, "[data-euro-journey]");
+    // La frase d'apertura sta nell'intestazione, fuori dal nodo che il modulo riscrive: il testo
+    // di riserva nell'HTML ha i numeri dell'ultima sincronizzazione, questa li rilegge dallo snapshot.
+    const lead = document.querySelector("[data-euro-lead]");
+    const sentence = euroJourneyLead(snapshot, { t, locale: LOCALE_TAG });
+    if (lead && sentence) lead.textContent = sentence;
+    const drawJourney = (): void => {
+      mountEuroJourney(journeyRoot, { snapshot, inflation }, { t, locale: LOCALE_TAG });
+    };
+    drawJourney();
+    onThemeChange(drawJourney);
+  } catch (error) {
+    console.error(error);
+    root.textContent = t`I dati sul viaggio di un euro non sono disponibili in questo momento. Riprova ricaricando la pagina.`;
+    root.setAttribute("role", "alert");
+  }
+}
+
+void initializeEuroJourney();

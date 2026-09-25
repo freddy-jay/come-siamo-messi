@@ -19,6 +19,7 @@ const PAGES = [
   "lavoro",
   "crescita",
   "pressione-fiscale",
+  "viaggio-di-un-euro",
   "catalogo"
 ] as const;
 
