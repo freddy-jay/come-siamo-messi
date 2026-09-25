@@ -39,9 +39,8 @@ const SERIES_BREAK = { width: 1.5, opacity: 0.6 } as const;
 // Le linee di struttura (lo zero, il confine fra due governi) sono il tratto più sottile.
 const STRUCTURE_WIDTH = 1;
 
-// Il filo fra un tassello e l'altro della barra a tasselli, e quello, più spesso, intorno al
-// tassello scelto.
-const TILE_BORDER = { seam: 1, selected: 3 } as const;
+// Il filo fra un tassello e l'altro della barra a tasselli.
+const TILE_SEAM = 1;
 
 // Oltre questo numero di punti, su un grafico più stretto di --chart-band-names, i punti dei paesi
 // scendono di un pixel: altrimenti a 390px si toccano.
@@ -286,14 +285,29 @@ export function tileRadius(theme: Theme, index: number, count: number): number |
   return 0;
 }
 
-// Il bordo di un tassello: il filo che lo separa dal vicino, o il contorno del tassello scelto.
+// Il filo che separa un tassello dal vicino: il fondo della scheda, in tutti e due i temi. Era il
+// bordo dei pannelli scuri, e il tassello scelto aveva un contorno bianco: il bianco è il fondo
+// della scheda solo nel tema chiaro. Il tassello scelto ora si riempie del colore di ogni scelta
+// fra i dati (tileFill), come la barra scelta delle barre per voce e la bolla scelta.
 export interface TileBorder {
   readonly borderColor: string;
   readonly borderWidth: number;
 }
 
-export function tileBorder(theme: Theme, selected: boolean): TileBorder {
-  return selected ? { borderColor: theme.white, borderWidth: TILE_BORDER.selected } : { borderColor: theme.onDarkBorder, borderWidth: TILE_BORDER.seam };
+export function tileSeam(theme: Theme): TileBorder {
+  return { borderColor: theme.card, borderWidth: TILE_SEAM };
+}
+
+// Il riempimento e la scritta di un tassello: il suo gradino della scala, o --selected con
+// --on-selected se è quello scelto. Un contorno di --selected a 3px sul gradino più scuro faceva
+// 1,69:1 nel tema chiaro e 1,27:1 in quello scuro: il tassello scelto non si distingueva.
+export interface TileFill {
+  readonly color: string;
+  readonly text: string;
+}
+
+export function tileFill(theme: Theme, step: TileFill, selected: boolean): TileFill {
+  return selected ? { color: theme.selected, text: theme.onSelected } : step;
 }
 
 // ---------------------------------------------------------------------------

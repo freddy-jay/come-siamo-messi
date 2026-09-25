@@ -8,7 +8,7 @@ import type { IncomeBand, IncomeGroup, IncomeSnapshot, Translate } from "./types
 import { MissingElementError, must, mustBe, SnapshotError } from "./errors.ts";
 // L'escape dell'HTML è quello condiviso di src/site/text.ts: una sola versione per tutto
 // il portale, apostrofo compreso (le etichette della fonte ne sono piene).
-import { escapeHtml } from "./text.ts";
+import { escapeHtml, numberFormat } from "./text.ts";
 
 // Una riga della tabella: l'etichetta della fascia e gli indici delle classi della fonte
 // che ci finiscono dentro (una sola nella vista a 34 classi, più d'una in quella a 9).
@@ -87,8 +87,8 @@ export interface InitializeIncomeOptions {
 }
 
 export async function initializeIncome({ t, locale }: InitializeIncomeOptions): Promise<void> {
-  const integer = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
-  const decimal = new Intl.NumberFormat(locale, { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+  const integer = numberFormat(locale, { maximumFractionDigits: 0 });
+  const decimal = numberFormat(locale, { maximumFractionDigits: 1, minimumFractionDigits: 1 });
   const money = (value: number): string => `${integer.format(value)} €`;
   const ageName = (key: string): string => (key === "oltre 64" ? t`65 anni e oltre` : t`${key.replaceAll(" - ", "–")} anni`);
   const numberRange = ([low, high]: CountBounds): string => (low === high ? integer.format(low) : `${integer.format(low)}–${integer.format(high)}`);
@@ -197,7 +197,7 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
         indices(band => band.lower !== null && band.lower >= 50000)
       )
     );
-    const millions = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(data.total / 1_000_000);
+    const millions = numberFormat(locale, { maximumFractionDigits: 1 }).format(data.total / 1_000_000);
     lead.textContent = `${t`Nel ${data.taxYear} hanno dichiarato un reddito ${millions} milioni di persone. Sotto i 20.000 euro l’anno: ${under} di loro. Sopra i 50.000: ${over}.`} ${t`Qui vedi come si distribuiscono i redditi, fascia d’età per fascia d’età, e dove ti collochi tu.`}`;
   }
 
@@ -205,7 +205,7 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
   const compactBand = (row: BandRow): string => {
     const first = must(data.bands[must(row.indices[0], "prima classe della fascia")], "classe di reddito della fascia");
     const last = must(data.bands[must(row.indices.at(-1), "ultima classe della fascia")], "classe di reddito della fascia");
-    const fmt = (n: number): string => new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(n / 1000);
+    const fmt = (n: number): string => numberFormat(locale, { maximumFractionDigits: 1 }).format(n / 1000);
     if (first.lower === null && last.upper === 0) return "≤ 0";
     if (first.lower === null) return "< −1";
     if (last.upper === null) return "> " + fmt(first.lower);
@@ -224,7 +224,7 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
     // su 42,8 milioni) sembra grande quanto le altre proprio dove ha la cella più scura.
     const compactCount = (total: number): string =>
       total >= 1_000_000
-        ? t`${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(total / 1_000_000)} mln`
+        ? t`${numberFormat(locale, { maximumFractionDigits: 1 }).format(total / 1_000_000)} mln`
         : t`${integer.format(Math.round(total / 1000))} mila`;
     // Il segno di percentuale anche nella vista stretta: "23" da solo non dice di che cosa
     // sia il 23. L'asterisco delle celle non pubblicate dalla fonte resta in coda.

@@ -12,7 +12,9 @@ import {
   flaggedPoint,
   pointSize,
   referenceLine,
+  tileFill,
   tileRadius,
+  tileSeam,
   zeroLine
 } from "../src/site/chart-theme.ts";
 import type { Theme } from "../src/site/theme.ts";
@@ -29,7 +31,6 @@ import type { Theme } from "../src/site/theme.ts";
 // numeri restano quelli delle regole scritte qui, che parlano di rapporti e non di valori.
 const THEME: Readonly<Theme> = {
   card: "card",
-  white: "white",
   ink: "ink",
   muted: "muted",
   primary: "primary",
@@ -39,6 +40,7 @@ const THEME: Readonly<Theme> = {
   onDarkAccent: "onDarkAccent",
   negative: "negative",
   selected: "selected",
+  onSelected: "onSelected",
   selectedInverse: "selectedInverse",
   sankeyGap: "sankeyGap",
   forecast: "forecast",
@@ -73,7 +75,6 @@ const THEME: Readonly<Theme> = {
   onDarkAxisLine: "onDarkAxisLine",
   onDarkGrid: "onDarkGrid",
   onDarkLabel: "onDarkLabel",
-  onDarkBorder: "onDarkBorder",
   italyBlue: "italyBlue",
   aggregateGrey: "aggregateGrey",
   barGrey: "barGrey",
@@ -154,6 +155,13 @@ void test("la barra a tasselli è una barra sola: tondi solo gli angoli esterni"
   assert.deepEqual(tileRadius(THEME, 0, 3), [4, 0, 0, 4]);
   assert.equal(tileRadius(THEME, 1, 3), 0);
   assert.deepEqual(tileRadius(THEME, 2, 3), [0, 4, 4, 0]);
+});
+
+void test("il tassello scelto prende il colore di ogni scelta, gli altri il loro gradino, separati dal fondo", () => {
+  const step = { color: "stack2", text: "stack2Text" };
+  assert.deepEqual(tileFill(THEME, step, false), step);
+  assert.deepEqual(tileFill(THEME, step, true), { color: "selected", text: "onSelected" });
+  assert.deepEqual(tileSeam(THEME), { borderColor: "card", borderWidth: 1 });
 });
 
 void test("spessori e punti seguono il ruolo, e i punti dei paesi calano solo sui grafici densi", () => {

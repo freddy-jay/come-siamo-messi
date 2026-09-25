@@ -19,7 +19,8 @@ import {
   pointSize,
   selectedPoint,
   seriesBreak,
-  tileBorder,
+  tileFill,
+  tileSeam,
   tileRadius
 } from "../chart-theme.ts";
 import { t } from "./i18n.ts";
@@ -683,6 +684,13 @@ export function mountStackedBar(
     },
     series: items.map((item, index) => {
       const share = item.value / total;
+      // L'indice è già ridotto con il modulo su una tupla non vuota, quindi il colore c'è
+      // sempre: il ?? serve solo perché il tipo dell'accesso a indice non lo sa.
+      const fill = tileFill(
+        theme,
+        { color: stackColors()[index % STACK_STEPS] ?? theme.primary, text: theme.stackText[index % STACK_STEPS] ?? theme.ink },
+        item.key === selectedKey
+      );
       return {
         name: item.short ?? item.label,
         type: "bar",
@@ -691,19 +699,18 @@ export function mountStackedBar(
         cursor: "pointer",
         data: [item.value],
         itemStyle: {
-          // L'indice è già ridotto con il modulo su una tupla non vuota, quindi il colore c'è
-          // sempre: il ?? serve solo perché il tipo dell'accesso a indice non lo sa.
-          color: stackColors()[index % STACK_STEPS] ?? theme.primary,
-          ...tileBorder(theme, item.key === selectedKey),
+          color: fill.color,
+          ...tileSeam(theme),
           borderRadius: tileRadius(theme, index, items.length)
         },
         label: {
           show: !narrow && share >= 0.16,
           // Il colore del testo dentro un tassello sta nel foglio di stile, un valore per gradino:
           // nel tema chiaro i primi due sono bianchi e il terzo scuro, nel tema scuro sono tutti e tre
-          // scuri, perche' li' i tasselli sono azzurri chiari. Scritto qui sarebbe una scelta di
-          // colore presa in TypeScript, che il secondo tema rende sbagliata in silenzio.
-          ...chartName(theme, true, theme.stackText[index % STACK_STEPS] ?? theme.ink),
+          // scuri, perche' li' i tasselli sono azzurri chiari; sul tassello scelto è --on-selected.
+          // Scritto qui sarebbe una scelta di colore presa in TypeScript, che il secondo tema rende
+          // sbagliata in silenzio.
+          ...chartName(theme, true, fill.text),
           overflow: "truncate",
           width: 150,
           formatter: () => item.short ?? item.label

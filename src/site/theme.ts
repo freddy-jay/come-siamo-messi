@@ -89,7 +89,6 @@ export interface ChartGeometry {
 // La tavolozza del sito, in sola lettura: chi la riceve legge un colore, non lo cambia.
 export interface Theme {
   readonly card: string;
-  readonly white: string;
   readonly ink: string;
   readonly muted: string;
   readonly primary: string;
@@ -99,6 +98,7 @@ export interface Theme {
   readonly onDarkAccent: string;
   readonly negative: string;
   readonly selected: string;
+  readonly onSelected: string;
   readonly selectedInverse: string;
   readonly sankeyGap: string;
   readonly forecast: string;
@@ -137,7 +137,6 @@ export interface Theme {
   readonly onDarkAxisLine: string;
   readonly onDarkGrid: string;
   readonly onDarkLabel: string;
-  readonly onDarkBorder: string;
   readonly italyBlue: string;
   readonly aggregateGrey: string;
   readonly barGrey: string;
@@ -194,7 +193,6 @@ function readTheme(): Theme {
   return Object.freeze({
     // Superfici e inchiostri.
     card: read("--card"),
-    white: read("--white"),
     ink: read("--ink"),
     muted: read("--muted"),
 
@@ -208,6 +206,7 @@ function readTheme(): Theme {
     // Rosso del segno, tinte della selezione, blu della previsione, teal, blu delle pile.
     negative: read("--negative"),
     selected: read("--selected"),
+    onSelected: read("--on-selected"),
     selectedInverse: read("--selected-inverse"),
     sankeyGap: read("--sankey-gap"),
     forecast: read("--forecast"),
@@ -255,7 +254,6 @@ function readTheme(): Theme {
     onDarkAxisLine: read("--on-dark-axis-line"),
     onDarkGrid: read("--on-dark-grid"),
     onDarkLabel: read("--on-dark-label"),
-    onDarkBorder: read("--on-dark-border"),
 
     // Confronti fra paesi.
     italyBlue: read("--italy-blue"),

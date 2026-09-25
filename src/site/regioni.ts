@@ -29,7 +29,7 @@ import {
   zeroLine
 } from "./chart-theme.ts";
 import { echartsLibrary } from "./echarts.ts";
-import { escapeHtml } from "./text.ts";
+import { escapeHtml, numberFormat } from "./text.ts";
 import type { EChartsGrid, EChartsInstance, EChartsLabel, EChartsMarkPoint, EChartsSeries } from "./echarts.ts";
 import type { InflationSnapshot, StateSpendingRegionsSnapshot, TerritorialAccountsSnapshot, TerritorialRegion, Translate } from "./types.ts";
 
@@ -229,13 +229,11 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
   };
 
   const number = (value: number, decimals = 1, signed = false): string =>
-    new Intl.NumberFormat(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals, signDisplay: signed ? "exceptZero" : "auto" }).format(
-      value
-    );
+    numberFormat(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals, signDisplay: signed ? "exceptZero" : "auto" }).format(value);
   // Intl in italiano non separa le migliaia sotto le cinque cifre ("5000" ma "10.000"):
   // sullo stesso asse i due formati sembrano due unità diverse.
   const grouped = (value: number, decimals = 0): string =>
-    new Intl.NumberFormat(locale, { useGrouping: "always", minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(value);
+    numberFormat(locale, { useGrouping: "always", minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(value);
   const billions = (value: number): number => value / 1000;
   const mld = (value: number, signed = false): string => `${number(billions(value), 1, signed)} ${t`mld €`}`;
   const date = (value: string): string => new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(new Date(value));

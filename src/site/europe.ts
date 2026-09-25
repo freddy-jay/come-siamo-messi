@@ -32,7 +32,7 @@ import {
 } from "./chart-theme.ts";
 import { must, mustBe, PortalError } from "./errors.ts";
 import { echartsLibrary } from "./echarts.ts";
-import { escapeHtml } from "./text.ts";
+import { escapeHtml, numberFormat } from "./text.ts";
 import type { EChartsInstance, EChartsOption } from "./echarts.ts";
 import type { EuropeMetric, EuropeObservation, EuropeSnapshot, Translate } from "./types.ts";
 
@@ -165,19 +165,17 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
   };
   const format = (value: number | null, unit: EuropeDisplayUnit = state.unit): string =>
     isFiniteNumber(value)
-      ? new Intl.NumberFormat(locale, { minimumFractionDigits: unit === "perCapita" ? 0 : 1, maximumFractionDigits: unit === "perCapita" ? 0 : 1 }).format(
-          value
-        ) + (unit === "perCapita" ? " €" : "%")
+      ? numberFormat(locale, { minimumFractionDigits: unit === "perCapita" ? 0 : 1, maximumFractionDigits: unit === "perCapita" ? 0 : 1 }).format(value) +
+        (unit === "perCapita" ? " €" : "%")
       : t`Non disponibile`;
   // Sugli assi bastano i numeri interi: i decimali restano nelle etichette e nelle tabelle.
-  const formatAxis = (value: number): string =>
-    new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(value) + (state.unit === "perCapita" ? " €" : "%");
+  const formatAxis = (value: number): string => numberFormat(locale, { maximumFractionDigits: 0 }).format(value) + (state.unit === "perCapita" ? " €" : "%");
   const gap = (a: number | null, b: number | null, unit: EuropeDisplayUnit = state.unit): string => {
     if (!isFiniteNumber(a) || !isFiniteNumber(b)) return t`Non disponibile`;
     const decimals = unit === "perCapita" ? 0 : 1;
     const delta = Number((a - b).toFixed(decimals));
     return (
-      new Intl.NumberFormat(locale, { maximumFractionDigits: decimals, minimumFractionDigits: decimals, signDisplay: "exceptZero" }).format(delta) +
+      numberFormat(locale, { maximumFractionDigits: decimals, minimumFractionDigits: decimals, signDisplay: "exceptZero" }).format(delta) +
       (unit === "perCapita" ? t` €/abitante` : t` punti percentuali`)
     );
   };

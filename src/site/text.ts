@@ -1,6 +1,7 @@
-// Il testo che finisce dentro l'HTML: l'escape delle entità e l'accento rimesso alle
-// etichette BDAP. È una foglia senza dipendenze — niente t`…`, niente DOM, niente stato —
-// perché la usano sia le pagine nel browser sia i test che le importano sotto Node.
+// Il testo che finisce dentro l'HTML: l'escape delle entità, l'accento rimesso alle
+// etichette BDAP e il segno meno dei numeri. È una foglia senza dipendenze — niente t`…`,
+// niente DOM, niente stato — perché la usano sia le pagine nel browser sia i test che le
+// importano sotto Node.
 //
 // Stava scritta cinque volte (format.ts e le quattro pagine) e le copie erano già diverse
 // fra loro: una escapeva quattro caratteri invece di cinque, due avevano perso la
@@ -71,4 +72,26 @@ export function tidyLabel(value: string | number | null | undefined = ""): strin
 
 export function escapeLabel(value: string | number | null | undefined = ""): string {
   return escapeHtml(tidyLabel(value));
+}
+
+// Il segno meno di un numero è il meno tipografico (U+2212), non il trattino. Intl.NumberFormat
+// scrive "-1,1 mld €" in italiano e "-€5" in inglese, mentre /lavoro scriveva già "−804 mila" a
+// mano: sulla stessa pagina c'erano due segni per la stessa cosa. Ogni numero del sito si formatta
+// con numberFormat, che cambia solo il pezzo che Intl stesso chiama segno meno (formatToParts):
+// il resto, cifre, separatori, valuta e segno più, resta quello della lingua.
+export const MINUS = "\u2212";
+
+export interface NumberFormat {
+  readonly format: (value: number) => string;
+}
+
+export function numberFormat(locale: string, options: Intl.NumberFormatOptions = {}): NumberFormat {
+  const formatter = new Intl.NumberFormat(locale, options);
+  return Object.freeze({
+    format: (value: number): string =>
+      formatter
+        .formatToParts(value)
+        .map(part => (part.type === "minusSign" ? MINUS : part.value))
+        .join("")
+  });
 }

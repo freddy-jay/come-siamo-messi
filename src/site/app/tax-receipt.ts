@@ -4,6 +4,7 @@
 
 import type { AppContext } from "../context.ts";
 import { must } from "../errors.ts";
+import { numberFormat } from "../text.ts";
 import type { MissionBreakdownPart, MissionTotal } from "./budget.ts";
 import { missionBreakdown, missionExample, missionLabel, stateMissions } from "./budget.ts";
 import { decimalFormatter, escapeHtml, escapeLabel, formatBillions, formatDate, numberFormatter } from "./format.ts";
@@ -33,7 +34,7 @@ function estimateIrpef(income: number): number {
   return tax;
 }
 
-const euroFormatter = new Intl.NumberFormat(LOCALE_TAG, { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+const euroFormatter = numberFormat(LOCALE_TAG, { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
 
 export function renderTaxReceipt(ctx: AppContext): void {
   const receipt = ctx.elements.taxReceipt;

@@ -50,7 +50,6 @@ const PAIRS: readonly DeclaredPair[] = [
   { foreground: "--aggregate-grey", background: "--card", minimum: 4.5, why: "l'etichetta «UE-27» sulla linea di riferimento" },
   { foreground: "--aggregate-grey", background: "--paper", minimum: 4.5, why: "la stessa etichetta fuori da una scheda" },
   { foreground: "--on-primary", background: "--primary", minimum: 4.5, why: "il testo dentro un bottone o una barra primaria" },
-  { foreground: "--on-negative", background: "--negative", minimum: 4.5, why: "la scritta dentro la bolla in calo scelta" },
   { foreground: "--on-selected", background: "--selected", minimum: 4.5, why: "la voce di legenda premuta, nome e importo" },
   { foreground: "--stack-1-text", background: "--stack-1", minimum: 4.5, why: "il numero dentro il primo tassello" },
   { foreground: "--stack-2-text", background: "--stack-2", minimum: 4.5, why: "il numero dentro il secondo tassello" },

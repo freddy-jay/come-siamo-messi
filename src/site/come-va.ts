@@ -32,7 +32,8 @@ import { must, mustBe } from "./errors.ts";
 import type { ComeVaSnapshot, Government, Translate } from "./types.ts";
 import type { Theme } from "./theme.ts";
 import { echartsLibrary } from "./echarts.ts";
-import { escapeHtml } from "./text.ts";
+import { escapeHtml, numberFormat } from "./text.ts";
+import type { NumberFormat } from "./text.ts";
 import type {
   EChartsAxis,
   EChartsGraphicText,
@@ -317,14 +318,15 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
   const page = host.dataset["comeVa"];
   const governments = snapshot.governments;
   const current = must(governments.at(-1), "ultimo governo della cronologia");
-  const number = (digits = 1): Intl.NumberFormat => new Intl.NumberFormat(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  const number = (digits = 1): NumberFormat => numberFormat(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits });
   const one = number(1),
-    whole = number(0);
+    whole = number(0),
+    // Le tacche: interi quando lo sono, un decimale quando serve ("97,5", mai "97.5").
+    tick = numberFormat(locale, { maximumFractionDigits: 1 });
   const sign = (value: number): string => (value > 0 ? "+" : value < 0 ? "−" : "±");
   const people = (value: number): string => (Math.abs(value) >= 1000 ? t`${one.format(Math.abs(value) / 1000)} mln` : t`${whole.format(Math.abs(value))} mila`);
   const peopleDelta = (value: number): string => `${sign(value)}${people(value)}`;
-  const axisPeople = (value: number): string =>
-    Math.abs(value) >= 1000 ? t`${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(value / 1000)} mln` : t`${whole.format(value)} mila`;
+  const axisPeople = (value: number): string => (Math.abs(value) >= 1000 ? t`${tick.format(value / 1000)} mln` : t`${whole.format(value)} mila`);
   const percent = (value: number): string => `${one.format(value)}%`;
   const percentDelta = (value: number): string => `${sign(value)}${one.format(Math.abs(value))}%`;
   const periodLabel = (period: Period): string => (period.quarter ? t`T${period.quarter} ${period.year}` : String(period.year));
@@ -1109,8 +1111,8 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       chartLabel: t`Il PIL (prodotto interno lordo: il valore di tutto ciò che un paese produce in un anno) è a prezzi costanti, cioè senza l’effetto dell’inflazione. Indice: 2015 = 100, sopra 100 l’economia è più grande che nel 2015.`,
       // Un decimale sempre: senza il minimo la stessa colonna alternava "102" e "102,2" e le
       // unità finivano incolonnate sotto i decimi.
-      format: value => new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value),
-      axisFormat: value => String(value),
+      format: value => numberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value),
+      axisFormat: value => tick.format(value),
       baseline: { value: 100, label: t`2015 = 100` },
       boundary: t`L’indice del PIL è quello pubblicato da Eurostat, a prezzi costanti e destagionalizzato, con il 2015 fissato a 100. La cronologia dei governi del portale parte da giugno 2001: i periodi precedenti restano senza fascia e, in tabella, senza governo.`,
       methodNote: t`Fonte: Eurostat, conti nazionali trimestrali. La percentuale accanto al governo è calcolata dal portale tra l’ultimo trimestre concluso prima dell’insediamento e l’ultimo trimestre attribuito al governo.`,
@@ -1171,7 +1173,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       title: t`Quanto pesano tasse e contributi sul PIL?`,
       chartLabel: t`Pressione fiscale: tutte le tasse e i contributi sociali incassati, divisi per il PIL (prodotto interno lordo: il valore di tutto ciò che il paese produce in un anno).`,
       format: percent,
-      axisFormat: value => `${value}%`,
+      axisFormat: value => `${tick.format(value)}%`,
       boundary: t`È la pressione fiscale come la calcola Eurostat per tutti i paesi con le stesse regole; il dato ISTAT usato nei documenti del governo italiano può differire di qualche decimale. La cronologia dei governi del portale parte da giugno 2001: i periodi precedenti restano senza fascia e, in tabella, senza governo.`,
       methodNote: t`Fonte: Eurostat, entrate fiscali e contributive delle amministrazioni pubbliche. I due valori accanto al governo sono l’ultimo anno concluso prima dell’insediamento e l’ultimo anno attribuito al governo.`,
       tableCaption: t`Pressione fiscale, % del PIL.`,

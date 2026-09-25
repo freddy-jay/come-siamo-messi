@@ -6,7 +6,7 @@ import { LANG, LOCALE_TAG, t } from "./i18n.ts";
 // L'escape dell'HTML e l'accento rimesso alle etichette BDAP stanno in src/site/text.ts,
 // foglia senza dipendenze condivisa con le pagine. Qui si ri-esportano perché le schede
 // del catalogo e delle analisi li chiedono da sempre a questo modulo.
-import { escapeHtml, escapeLabel, tidyLabel } from "../text.ts";
+import { escapeHtml, escapeLabel, numberFormat, tidyLabel } from "../text.ts";
 
 export { escapeHtml, escapeLabel, tidyLabel };
 
@@ -16,15 +16,15 @@ export interface MoneyFormatOptions {
   readonly signed?: boolean;
 }
 
-export const numberFormatter = new Intl.NumberFormat(LOCALE_TAG);
+export const numberFormatter = numberFormat(LOCALE_TAG);
 
 const dateFormatter = new Intl.DateTimeFormat(LOCALE_TAG, { day: "2-digit", month: "short", year: "numeric" });
 
-export const decimalFormatter = new Intl.NumberFormat(LOCALE_TAG, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+export const decimalFormatter = numberFormat(LOCALE_TAG, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 // Le tacche dell'asse verticale sono numeri di riferimento, non misure: il decimale
 // sempre a zero ("0,0 mld", "350,0 mld") è rumore ripetuto su ogni riga della griglia.
-export const axisNumberFormatter = new Intl.NumberFormat(LOCALE_TAG, { maximumFractionDigits: 1 });
+export const axisNumberFormatter = numberFormat(LOCALE_TAG, { maximumFractionDigits: 1 });
 
 // Gli snapshot lasciano passare null dove il dato non è pubblicato, e un conto può finire
 // a NaN: i formattatori rispondono "n.d." invece di stampare "NaN". È lo stesso controllo
@@ -66,7 +66,7 @@ export function formatBytes(value: number | null | undefined): string | null {
     amount /= 1024;
     unit = next;
   }
-  return `${new Intl.NumberFormat(LOCALE_TAG, { maximumFractionDigits: 1 }).format(amount)} ${unit}`;
+  return `${numberFormat(LOCALE_TAG, { maximumFractionDigits: 1 }).format(amount)} ${unit}`;
 }
 
 export function formatBillions(value: number, { signed = false }: MoneyFormatOptions = {}): string {
@@ -146,7 +146,7 @@ export function personAxisLabel(value: number): string {
 // decimale sempre a zero e l'unità, e a 390px quella colonna è larghezza rubata al disegno.
 export function billionsAxisLabel(value: number): string {
   const billions = value / 1_000_000_000;
-  return t`${Number.isInteger(billions) ? billions : decimalFormatter.format(billions)} mld`;
+  return t`${Number.isInteger(billions) ? numberFormatter.format(billions) : decimalFormatter.format(billions)} mld`;
 }
 
 // "il 50%" ma "l'81%": l'articolo segue il suono del numero letto ad alta voce

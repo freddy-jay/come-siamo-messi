@@ -1265,7 +1265,8 @@ function renderAnomaliesExplorer(ctx: AppContext): SceneView {
     // Pavimento più alto del cerchio: il nome della voce sta dentro la bolla e a 95px,
     // con il corpo del testo portato a una misura leggibile, usciva dal bordo.
     const size = 110 + (item.attention / maximum) * 75;
-    return `<button type="button" class="data-bubble ${item.delta >= 0 ? "up" : "down"}${item.key === focus?.key ? " selected" : ""}" style="--size:${size}px" data-stage-key="focus" data-stage-value="${escapeHtml(item.key)}"><b>${escapeHtml(formatCompactMoney(item.delta, { signed: true }))}</b><span>${escapeLabel(item.label)}</span></button>`;
+    // Niente colore per la direzione: la dicono la colonna ("In aumento", "In calo") e il segno.
+    return `<button type="button" class="data-bubble${item.key === focus?.key ? " selected" : ""}" style="--size:${size}px" data-stage-key="focus" data-stage-value="${escapeHtml(item.key)}"><b>${escapeHtml(formatCompactMoney(item.delta, { signed: true }))}</b><span>${escapeLabel(item.label)}</span></button>`;
   };
   const increases = items.filter(item => item.delta >= 0);
   const decreases = items.filter(item => item.delta < 0);
