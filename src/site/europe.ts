@@ -209,27 +209,25 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
     `${escapeHtml(t`Fonte: Eurostat`)} · ${sourceCodes().map(codeLink).join(" · ")}${state.unit === "perCapita" ? ` · ${escapeHtml(t`importo per abitante: calcolo del portale`)}` : ""}`;
   const option = (value: string | number, name: string | number): string => `<option value="${escapeHtml(value)}">${escapeHtml(name)}</option>`;
   const shareHelpId = `${root.id || "europe"}-share-help`;
+  const metricOptions = [...chartMetrics]
+    .sort((a, b) => metricNames[a].localeCompare(metricNames[b], locale))
+    .map(metric => option(metric, metricNames[metric]))
+    .join("");
+  const unitOptions = Object.entries(units)
+    .map(([id, name]) => option(id, name))
+    .join("");
   root.innerHTML = `
     <div class="europe-answer" data-answer></div>
     <div class="europe-controls">
-      ${
-        full
-          ? `<label>${escapeHtml(t`Che cosa confrontiamo`)}<select data-control="metric">${[...chartMetrics]
-              .sort((a, b) => metricNames[a].localeCompare(metricNames[b], locale))
-              .map(metric => option(metric, metricNames[metric]))
-              .join("")}</select></label>`
-          : ""
-      }
-      <label>${escapeHtml(t`Misura`)}<select data-control="unit" aria-describedby="${escapeHtml(shareHelpId)}">${Object.entries(units)
-        .map(([id, name]) => option(id, name))
-        .join("")}</select></label>
+      ${full ? `<label class="field-box"><span>${escapeHtml(t`Che cosa confrontiamo`)}</span><select data-control="metric">${metricOptions}</select></label>` : ""}
+      <label class="field-box"><span>${escapeHtml(t`Misura`)}</span><select data-control="unit" aria-describedby="${escapeHtml(shareHelpId)}">${unitOptions}</select></label>
       <p class="europe-chart-hint" id="${escapeHtml(shareHelpId)}" data-share-help hidden></p>
     </div>
 
     <p class="europe-announcement" role="status" data-announcement></p>
     <div data-output>
       <div class="europe-visuals"><section class="europe-panel europe-ranking">
-        <div class="europe-chart-heading"><h2 data-heading></h2><label class="europe-year-label"><span>${escapeHtml(t`Anno`)}</span><select data-control="year"></select></label></div>
+        <div class="europe-chart-heading"><h2 data-heading></h2><label class="field-box europe-year-label"><span>${escapeHtml(t`Anno`)}</span><select data-control="year"></select></label></div>
         <p class="europe-chart-hint" data-ranking-subject></p>
         <p class="europe-chart-hint" data-ranking-note></p>
         <p class="europe-chart-hint europe-benchmark" data-benchmark></p>

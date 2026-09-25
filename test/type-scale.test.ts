@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import { must } from "../src/site/errors.ts";
+import { cssRules, selectorList } from "../scripts/css-rules.ts";
 
 // Le cifre delle schede hanno due ruoli soli: la risposta alla domanda della scheda, e le cifre
 // di contorno che la spiegano. Prima ogni componente si scriveva il suo clamp() a mano, e i
@@ -106,30 +107,6 @@ void test("i titoli hanno cinque ruoli, e la scala scende sempre, sul computer e
     });
   }
 });
-
-// Le regole del foglio senza commenti, anche quelle dentro le media query: selettore e corpo.
-const cssRules = (css: string): { readonly selector: string; readonly body: string }[] =>
-  [...css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(match => ({
-    selector: must(match[1], "selettore").trim(),
-    body: must(match[2], "corpo della regola")
-  }));
-
-// I selettori di un elenco, separati dalle virgole che non stanno dentro :is(…).
-const selectorList = (selector: string): string[] => {
-  const parts: string[] = [];
-  let depth = 0;
-  let current = "";
-  for (const char of selector) {
-    if (char === "(") depth += 1;
-    if (char === ")") depth -= 1;
-    if (char === "," && depth === 0) {
-      parts.push(current.trim());
-      current = "";
-    } else current += char;
-  }
-  parts.push(current.trim());
-  return parts;
-};
 
 // Un selettore colpisce un titolo quando l'ultimo pezzo (dopo l'ultimo spazio o >, fuori dalle
 // parentesi) è un h1-h4, anche dentro :is(): ".playground-head :is(h2, h3)" sì, ".x h3 strong" no.
