@@ -324,6 +324,16 @@ void test("fuori dal tema nessun modulo scrive una misura di grafico: carattere,
   assert.deepEqual(found, [], `queste misure vanno prese da src/site/chart-theme.ts (e dalle variabili --chart-* di styles.css):\n${found.join("\n")}`);
 });
 
+// Lo spessore di una barra dipende dalla larghezza del grafico: sotto --chart-narrow si assottiglia.
+// Chi legge chart.bar da sé salta la soglia (le barre di categoria restavano a 22px anche a 390px):
+// lo spessore si chiede a barThickness(), che la conosce.
+void test("lo spessore delle barre passa da barThickness(), che conosce la soglia dei grafici stretti", () => {
+  const found = chartModules().flatMap(({ file, source }) =>
+    [...source.matchAll(/\bchart\.(?:bar|barCompact)\b/g)].map(match => `${file}:${lineOf(source, match.index)} ${match[0]}`)
+  );
+  assert.deepEqual(found, [], `lo spessore di una barra si prende da barThickness(theme, larghezza del grafico):\n${found.join("\n")}`);
+});
+
 void test("il carattere dei grafici viene dal tema, non da una stringa scritta nel modulo", () => {
   const found = chartModules().flatMap(({ file, source }) =>
     [...source.matchAll(/\b(fontFamily|font)\s*:\s*["'`]/g)].map(match => `${file}:${lineOf(source, match.index)}`)

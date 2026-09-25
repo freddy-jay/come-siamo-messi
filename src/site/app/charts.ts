@@ -11,6 +11,7 @@ import {
   axisTicks,
   bandLabel,
   barRadius,
+  barThickness,
   chartGrid,
   chartLine,
   chartName,
@@ -781,6 +782,9 @@ export function mountCategoryBars(
   // Su contenitori stretti "1063,2 mld € · 34,3%" non sta né dentro né fuori dalla barra:
   // resta solo la percentuale, l'importo completo è nel riquadro di spiegazione e nei numeri sotto.
   const narrow = container.clientWidth > 0 && container.clientWidth < theme.chart.narrow;
+  // Sotto la stessa soglia anche le barre si assottigliano (--chart-bar-compact). La zona di tocco
+  // prende lo stesso spessore, così resta sovrapposta alla barra che copre (barGap "-100%").
+  const thickness = barThickness(theme, container.clientWidth);
   chart.setOption({
     animation: false,
     grid: { left: 8, right: 12, top: 8, bottom: 8, containLabel: true },
@@ -798,7 +802,7 @@ export function mountCategoryBars(
     series: [
       {
         type: "bar",
-        barWidth: theme.chart.bar,
+        barWidth: thickness,
         cursor: "pointer",
         showBackground: true,
         // La traccia è il totale, cioè il cento per cento: stessa punta della barra, fondo dritto.
@@ -832,7 +836,7 @@ export function mountCategoryBars(
         // Zona di tocco invisibile larga quanto tutta la riga: una barra dell'1,8%
         // sarebbe altrimenti quasi impossibile da centrare col dito.
         type: "bar",
-        barWidth: theme.chart.bar,
+        barWidth: thickness,
         barGap: "-100%",
         z: 10,
         cursor: "pointer",
