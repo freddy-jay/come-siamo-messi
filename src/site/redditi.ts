@@ -234,7 +234,7 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
     const matrix = rows.map(row => cohorts.map(group => boundsFor(group, row)));
     // Il colore misura la quota della colonna, con una rampa lineare fino al valore più alto
     // della tabella. Con il vecchio «quota × 1,8, al massimo 95» ogni quota sopra il 52,8%
-    // riceveva lo stesso verde: 79,8% e 62,3% erano dipinti identici.
+    // riceveva lo stesso colore: 79,8% e 62,3% erano dipinti identici.
     // Il colore confronta le fasce dentro la stessa colonna, che e’ la lettura dichiarata
     // sopra la griglia (ogni colonna somma a 100). Con una rampa unica per tutta la tabella
     // la colonna 0–14, che sono 45 mila persone su 42,8 milioni, aveva da sola le due celle
@@ -339,7 +339,7 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
       cohorts.map(() => '<td><span class="income-wide-value">100%</span><span class="income-compact-value">100%</span></td>').join("") +
       "</tr></tfoot></table>";
     // La legenda dichiara i due estremi della scala di colore: senza, il lettore non può
-    // sapere che cosa significa il verde più scuro, e il massimo cambia fra 9 fasce e 34 classi.
+    // sapere che cosa significa il blu più scuro, e il massimo cambia fra 9 fasce e 34 classi.
     tableRoot.setAttribute("aria-busy", "false");
     detail.setAttribute("aria-pressed", String(detailed));
     // Il nome dell'asse verticale sale in alto solo nella vista lunga a 34 classi.

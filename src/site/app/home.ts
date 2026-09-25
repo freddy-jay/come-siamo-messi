@@ -321,7 +321,7 @@ function renderAccountLedger(
     const index = items.push(item) - 1;
     const share = shareOf(item.value, total);
     const shareText = share === null ? "" : ` · ${decimalFormatter.format(share)}%`;
-    // Una sola tinta per tutte le barre (il verde del sito), rossa solo per la parte
+    // Una sola tinta per tutte le barre (il primario del sito), rossa solo per la parte
     // non coperta: le tinte chiare del sankey non arrivavano a 3:1 su un segno alto 6 px.
     return `<button type="button" data-ledger-row="${index}" data-account-id="${escapeHtml(item.id)}" aria-controls="sankey-detail"><span>${escapeHtml(item.fullLabel ?? item.label)} <b>${escapeHtml(formatBillions(item.value))}${escapeHtml(shareText)}</b></span><span class="account-ledger-bar${tail ? (item.id === "surplus" ? " surplus" : " uncovered") : ""}" aria-hidden="true"><i style="width:${share ?? 0}%"></i></span><span class="account-ledger-action">${tail ? t`Come si calcola` : t`Apri il dettaglio`} <i aria-hidden="true">→</i></span></button>`;
   };
@@ -523,7 +523,7 @@ export function renderSankey(ctx: AppContext): void {
       top: 2,
       ...(align === "left" ? { left: 4 } : align === "right" ? { right: 4 } : { left: "center" }),
       // Il grigio più chiaro di prima, a 8-10px, dava 3,3:1 sul fondo carta: sono i testi che
-      // spiegano la grammatica del disegno, quindi passano al grigio verde dei testi secondari.
+      // spiegano la grammatica del disegno, quindi passano al grigio dei testi secondari (--muted).
       style: { text, fill: theme.muted, font: canvasFont(theme, true) },
       silent: true
     });

@@ -58,12 +58,12 @@
                                famiglia Neutri (doc, sezione 5), non è un fondo scuro SATURO:
                                un gradino chiaro del primario sopra è legittimo, senza deroghe */
   --backdrop: rgba(23, 50, 77, 0.75); /* il velo dietro la finestra modale (dialog::backdrop,
-                               styles.css:860 nella numerazione di oggi, rgba(7,24,15,.7)). VALORE DEL PORTALE, NON DEL
+                               prima rgba(7,24,15,.7)). VALORE DEL PORTALE, NON DEL
                                SISTEMA: .italia non pubblica un token di scrim (cercato in
                                docs/design-system-italia.md: backdrop, scrim, overlay, modale,
                                dialog, zero risultati). Costruito sulla stessa terna slate-20
-                               rgb(23,50,77) di --grid, --track-fill, --band-alt, --band-boundary,
-                               --inset-hairline e --meter-groove, così il velo non aggiunge una
+                               rgb(23,50,77) di --grid, --track-fill, --band-alt, --band-boundary
+                               e --meter-groove, così il velo non aggiunge una
                                sesta terna al file. Alfa 0,75 contro lo 0,7 di oggi perché la
                                modale sta su --paper, più chiaro del fondo caldo di oggi */
 
@@ -103,20 +103,6 @@
      validatore della skill dataviz: la terna di /lavoro dà ALL CHECKS PASS. */
   --accent: var(--it-color-teal-32);         /* teal-32. Su --card 3,50:1: inattivi di /lavoro, spese di /regioni,
                                 terzo gradino del conto capitale. --ink sopra sta a 4,97:1 */
-  --accent-deep: var(--it-color-teal-26);    /* teal-26. Grafica su tutte e quattro le superfici chiare (minimo
-                                4,0994:1 su --surface-track). Come TESTO vale solo su --card
-                                (4,85:1): su --paper scende a 4,45:1 e su --surface-soft a 4,50:1
-                                appena. Il teal da scrivere è --accent-darker (minimo 6,17:1) */
-  --accent-darker: var(--it-color-teal-20);  /* teal-20. Su --card 7,30:1 */
-
-  /* ---------------------------------------------------------------- tema secondario (seagreen)
-     La corsia della spesa corrente: quattro gradini che non sono né blu né teal, così entrate
-     e spese si leggono come due famiglie diverse anche in bianco e nero. */
-  --secondary: var(--it-color-seagreen-24);         /* seagreen-24. Su --card 5,38:1 */
-  --secondary-deep: var(--it-color-seagreen-19);    /* seagreen-19. Su --card 7,43:1 */
-  --secondary-darker: var(--it-color-seagreen-14);  /* seagreen-14. Su --card 10,51:1 */
-  --secondary-darkest: var(--it-color-seagreen-10); /* seagreen-10. Su --card 14,37:1 */
-  --secondary-light: var(--it-color-seagreen-39);   /* seagreen-39. Su --card 3,69:1: grafica */
 
   /* ---------------------------------------------------------------- colori di sistema
      Testo scuro sul fondo chiaro della stessa famiglia: il sistema vieta --muted e --ink-secondary
@@ -124,10 +110,6 @@
   --success: var(--it-color-emerald-25);        /* emerald-25. Su --card 4,98:1: avanzo, residuo positivo */
   --success-bg: var(--it-color-emerald-87);     /* emerald-87: fondo della pastiglia "fonte diretta" */
   --success-ink: var(--it-color-emerald-15);    /* emerald-15. Su --success-bg 8,43:1, su --card 9,96:1 */
-  --warning: var(--it-color-orange-35);        /* orange-35: solo marca grafica. Minimo 3,5367:1 sulle quattro
-                                superfici chiare. Non è orange-40 (il passo base) perché quello
-                                scende a 2,7953:1 sul binario --surface-track, sotto anche la
-                                soglia grafica. Come testo darebbe 4,18:1 su --card: comunque no */
   --warning-bg: var(--it-color-orange-87);     /* orange-87: pastiglia "derivata", riquadri "attenzione" */
   --warning-ink: var(--it-color-orange-20);    /* orange-20. Su --warning-bg 7,55:1, su --card 9,41:1 */
   --negative: var(--it-color-red-50);       /* red-50. Su --card 5,06:1: saldo negativo, voce non coperta,
@@ -316,8 +298,8 @@
   --sankey-note: var(--muted);               /* il numero sotto il nome di un nodo: è testo, 7,03:1 */
 
   /* ---------------------------------------------------------------- barre a proporzioni
-     Tre gradini della stessa scala. La regola del testo già scritta in charts.ts:768
-     (index % 3 === 2 ? ink : white) resta identica: 10,27 / 5,57 / 5,33. Fra un tassello e
+     Tre gradini della stessa scala. Il testo sopra ogni gradino è --stack-1/2/3-text (qui sotto):
+     bianco, bianco e inchiostro nel tema chiaro, 10,27 / 5,57 / 5,33. Fra un tassello e
      l'altro va un filo di --card (itemStyle.borderColor), perché due passi adiacenti si toccano
      senza stacco; il tassello scelto si riempie di --selected con la scritta in --on-selected,
      come la barra scelta e la bolla scelta. */
@@ -328,19 +310,16 @@
   /* ---------------------------------------------------------------- raggi
      Il sistema ha solo 4px, 40px e 80px: non esiste un raggio intermedio. --radius resta il nome
      di schede, bottoni e campi; --radius-pill sostituisce i 999px (identico a occhio su ogni
-     pillola del sito, tutte alte meno di 60px); --radius-rounded esiste per il solo guscio del
-     sankey, l'unico elemento oggi a 30px, cioè sopra la soglia fra i due raggi. */
+     pillola del sito, tutte alte meno di 60px). */
   --radius: var(--it-radius-smooth);          /* radius-smooth (era 22px, valore assente dal sistema) */
-  --radius-rounded: var(--it-radius-rounded); /* radius-rounded: solo .sankey-shell */
   --radius-pill: var(--it-radius-circle);    /* radius-circle: chip, nav-group-toggle, unit-switch, skip-link */
   --radius-mark: 8px;     /* fuori sistema: la scatola del marchio, scelta dell'utente */
   --radius-round: 50%;    /* il cerchio dei bottoni con un segno solo (tema, frecce, ×, menu,
                              condividi): rotondo vuol dire "si preme", come le pillole */
 
   /* ---------------------------------------------------------------- ombre
-     Tre livelli, luce da una sola direzione. --shadow sparisce: ogni sito d'uso sceglie il
-     livello giusto (la tabella delle 28 ombre sta nel piano, decisione 11). */
-  --elevation-low: 0 4px 4px 0 rgba(0, 0, 0, 0.05);
+     Due livelli, luce da una sola direzione: medio per ciò che si solleva o si apre sopra il
+     resto (tooltip, schede al passaggio, bolle, menu, avvisi), alto per la finestra modale. */
   --elevation-medium: 0 8px 16px 0 rgba(0, 0, 0, 0.10); /* letta anche da theme.ts, per l'ombra
                             del tooltip ECharts (extraCssText). Il motivo per cui va letta da qui e
                             non scritta a mano è test/theme.test.ts:32-38, che vieta la
@@ -353,10 +332,10 @@
   --ring-tab-current: inset 0 -2px 0 var(--primary);    /* gruppo di menu attivo */
   --ring-hover: inset 0 0 0 2px var(--primary);         /* cella della mappa dei redditi */
   --ring-active: inset 0 -3px 0 var(--primary);         /* riga o colonna aperta */
-  --inset-hairline: inset 0 0 0 1px rgba(23, 50, 77, 0.12); /* contorno della barra a tasselli */
   --inset-legend: inset 0 0 0 1px var(--axis-line);     /* contorno della pastiglia di legenda */
-  /* Nessun --inset-chip: styles.css:1153 (numerazione di oggi) resta letterale. Il colore di quel contorno viene da
-     --chip, scritto INLINE sul bottone (europe.ts:578, europe.ts:608, come-va.ts:1072); una
+  /* Nessun --inset-chip: il contorno del pallino spento della legenda dei paesi
+     (.europe-history-legend button[aria-pressed="false"] i) resta letterale. Il suo colore viene da
+     --chip, scritto INLINE sul bottone da europe.ts e da come-va.ts; una
      custom property si risolve sull'elemento in cui è dichiarata, quindi var(--chip) dentro
      :root cercherebbe --chip su :root, non lo troverebbe, e i discendenti erediterebbero il
      valore già calcolato: la legenda dei paesi diventerebbe monocroma. Regola generale: un
@@ -391,6 +370,8 @@
      test/type-scale.test.ts tiene la regola: risposta sempre >= contorno. */
   --type-answer: clamp(28px, 3vw, 40px);
   --type-figure: clamp(20px, 2.4vw, 32px);
+  --type-hero-figure: 48px; /* il numero che fa da titolo: la risposta del carosello della home, il
+                               risultato di /redditi, il totale di una scena. Nessuna cifra va oltre */
   /* I titoli hanno cinque ruoli e la frase-risposta uno, ciascuno con una misura sola: la scala è
      quella del design system (56, 40, 32, 24, 20) e sotto i 768px ogni ruolo scende di un gradino
      (il blocco @media subito dopo il tema scuro). Chi aggiunge un titolo sceglie il ruolo nella
@@ -403,8 +384,11 @@
   --type-title-3: 24px;                   /* le schede più piccole: carosello, atlante, fatti */
   --type-title-4: 20px;                   /* schede-collegamento, titoli di pannello, "Continua" */
   --type-lead: 18px;                      /* la frase-risposta accanto al titolo della pagina */
-  --leading-title: var(--it-font-leading-2);
-  --leading-body: var(--it-font-leading-5);
+  --callout-rule: var(--it-border-thick); /* il filo a sinistra di ciò che risponde all'ultimo gesto del
+                          lettore: la risposta di /europa, il confronto trascinato, il dettaglio
+                          della barra e della riga dello scontrino, la frase in evidenza */
+  --section-pad: 110px; /* il ritmo delle sezioni: lo spazio sopra e sotto ogni sezione della pagina
+                          (64px sul telefono, nel blocco :root della media query) */
   --measure: 65ch; /* il sistema chiede al massimo 75 caratteri per riga; in Titillium l'avanzo
                       medio di una minuscola italiana vale circa 0,87 di quello dello zero, su cui
                       è tarato ch, quindi 75 caratteri stanno in circa 65ch. Stima del portale,
@@ -579,8 +563,6 @@
      usata altrove nel sito, e sul fondo scuro sta a 20,6 dall'azzurro e a 31,3 dal rosso.
      --inactive resta var(--accent), quindi la terna di /lavoro si sistema da sola. */
   --accent: var(--it-color-seagreen-69);        /* su --card 8,25:1 */
-  --accent-deep: var(--it-color-seagreen-76);
-  --accent-darker: var(--it-color-seagreen-84); /* su --card 11,22:1: e' l'accento scrivibile */
 
   /* ---------------------------------------------------------------- colori di sistema
      Le pastiglie si capovolgono: fondo scuro della famiglia, testo chiaro della stessa famiglia.
@@ -591,7 +573,6 @@
   --success: var(--it-color-emerald-48);     /* su --card 7,89:1 */
   --success-bg: var(--it-color-emerald-15);
   --success-ink: var(--it-color-emerald-77); /* su --success-bg 7,36:1 */
-  --warning: var(--it-color-orange-57);      /* su --card 6,79:1: solo marca grafica */
   --warning-bg: var(--it-color-orange-20);
   --warning-ink: var(--it-color-orange-77);  /* su --warning-bg 6,20:1 */
   --negative: var(--it-color-red-60);        /* su --card 4,05:1: linea, barra, nodo "Da finanziare" */
@@ -633,12 +614,10 @@
   --band-halo: rgba(26, 26, 26, 0.9);        /* l'alone dietro il nome di un governo, capovolto:
                                era bianco al 90%, e su un grafico scuro sarebbe una macchia */
   --forecast-band: rgba(106, 170, 235, 0.12);
-  --inset-hairline: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
   --meter-groove: inset 0 2px 4px rgba(0, 0, 0, 0.35);
   --halo-live: 0 0 0 4px rgba(106, 170, 235, 0.3);
   /* Le ombre non sono le stesse con l'alfa alzata per caso: su fondo scuro un nero al 5% non si
      vede, e un pannello senza ombra perde il piano su cui sta. */
-  --elevation-low: 0 4px 4px 0 rgba(0, 0, 0, 0.3);
   --elevation-medium: 0 8px 16px 0 rgba(0, 0, 0, 0.45);
   --elevation-high: 0 16px 48px 0 rgba(0, 0, 0, 0.6);
 
@@ -683,6 +662,7 @@
     --type-title-3: 20px;
     --type-title-4: 18px;
     --type-lead: 16px;
+    --section-pad: 64px;
   }
 }
 
@@ -726,12 +706,12 @@ button, input, select { font: inherit; }
    diverse, e --focus-inverse non lo usava nessuno. test/controls.test.ts tiene la regola. */
 :focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-offset); }
 /* Nei campi l'anello sta sulla scatola, che è il campo, e non sul controllo nudo dentro. :where()
-   azzera la specificità dell'elenco: con :is() l'id di #home-anomalies-controls pesava su tutte le
-   voci e batteva la regola dei pannelli scuri qui sotto, che lasciava un anello scuro su fondo scuro. */
-:where(.field-box, .playground-controls label, .analysis-controls label, .history-copy label, .come-va-select, .catalog-tools label, .tax-inputs label, .search-field, .sankey-year, #home-anomalies-controls label):focus-within {
+   azzera la specificità dell'elenco, così la regola dei pannelli scuri qui sotto vince sempre: con
+   :is() una voce più pesante lasciava un anello scuro su fondo scuro. */
+:where(.field-box, .playground-controls label, .analysis-controls label, .history-copy label, .come-va-select, .catalog-tools label, .tax-inputs label, .search-field, .sankey-year):focus-within {
   outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-offset);
 }
-:where(.field-box, .playground-controls label, .analysis-controls label, .history-copy label, .come-va-select, .catalog-tools label, .tax-inputs label, .search-field, .sankey-year, #home-anomalies-controls label) :is(select, input):focus-visible { outline: 0; }
+:where(.field-box, .playground-controls label, .analysis-controls label, .history-copy label, .come-va-select, .catalog-tools label, .tax-inputs label, .search-field, .sankey-year) :is(select, input):focus-visible { outline: 0; }
 :is(.history-panel, .analysis-card-dark, .connections-section, .method-section, [data-footer], .income-result-card) :is(:focus-visible, :focus-within) { outline-color: var(--focus-inverse); }
 button, a { -webkit-tap-highlight-color: transparent; }
 /* Nel corpo del testo un link è azzurro e sottolineato: il design system riserva la
@@ -779,7 +759,7 @@ a:active { color: var(--primary-active); }
 .nav-group { position: relative; }
 .nav-group-toggle { display: inline-flex; min-height: 44px; align-items: center; gap: 6px; padding: 9px 13px; white-space: nowrap; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--muted); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
 .nav-group-toggle:hover, .nav-group-toggle[aria-expanded="true"] { color: var(--ink); background: var(--card); }
-.nav-group-toggle.is-current { color: var(--ink); box-shadow: inset 0 -2px 0 var(--primary); border-radius: var(--radius-pill) var(--radius-pill) var(--radius) var(--radius); }
+.nav-group-toggle.is-current { color: var(--ink); box-shadow: var(--ring-tab-current); border-radius: var(--radius-pill) var(--radius-pill) var(--radius) var(--radius); }
 .nav-group-caret { font-size: 12px; transition: transform .15s; }
 .nav-group-toggle[aria-expanded="true"] .nav-group-caret { transform: rotate(180deg); }
 .nav-group-count, .nav-panel-tools { display: none; }
@@ -795,7 +775,7 @@ html.nav-locked { overflow: hidden; }
 .nav-group-links a[aria-current="page"]::before { content: ""; }
 .header-tools { display: flex; align-items: center; gap: 10px; }
 /* Selettore lingua: due segmenti IT/EN, quello attivo pieno con i colori del marchio. */
-.lang-toggle { display: inline-flex; padding: 3px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--card); font-family: var(--font-display); font-size: 12px; font-weight: 700; letter-spacing: .06em; }
+.lang-toggle { display: inline-flex; padding: 3px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--card); font-family: var(--font-display); font-size: 12px; font-weight: 700; }
 .lang-toggle a, .lang-toggle span { padding: 7px 10px; border-radius: var(--radius-pill); line-height: 1; color: var(--ink); text-decoration: none; }
 .lang-toggle span { background: var(--primary); color: var(--on-primary); }
 .lang-toggle a:hover, .lang-toggle a:focus-visible { color: var(--ink); background: var(--paper); }
@@ -923,7 +903,7 @@ html.nav-locked { overflow: hidden; }
 .question-slide:first-child { box-shadow: var(--elevation-medium); }
 .question-slide-source { margin: 0; color: var(--primary); font-size: 14px; font-weight: 700; }
 .question-slide h3 { margin: 0; }
-.question-slide-value { margin: 4px 0 0; min-height: 56px; color: var(--primary); font-family: var(--font-display); font-size: 48px; font-weight: 700; line-height: 1.05; letter-spacing: var(--tracking-tight); }
+.question-slide-value { margin: 4px 0 0; min-height: 56px; color: var(--primary); font-family: var(--font-display); font-size: var(--type-hero-figure); font-weight: 700; line-height: 1.05; letter-spacing: var(--tracking-tight); }
 .question-slide-lead { margin: 0; color: var(--ink-secondary); font-size: 16px; line-height: 1.45; }
 /* Il grafico della scheda porta gli anni sotto le barre: serve l'altezza per l'asse. */
 .question-slide-spark { height: 92px; }
@@ -949,8 +929,6 @@ html.nav-locked { overflow: hidden; }
   .question-track { scroll-behavior: auto; }
   .question-dot::before { transition: none; }
 }
-.hero-intro { max-width: 760px; margin: 24px 0; color: var(--muted); font-size: 18px; line-height: 1.65; }
-.hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
 .hero-proof { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 12px 24px; color: var(--muted); font-size: 14px; }
 .hero-proof span { display: flex; align-items: baseline; gap: 8px; }
 .hero-proof b { color: var(--primary); font-family: var(--font-display); font-size: 18px; }
@@ -960,27 +938,9 @@ html.nav-locked { overflow: hidden; }
    colore dell'etichetta. Era --on-dark-accent, cioe' il gradino chiaro dei pannelli scuri, che
    sul bottone primario dava 3,04:1 nel tema chiaro e 1,34:1 in quello scuro. */
 .button-primary span { color: var(--on-primary); font-size: 20px; }
-.button-quiet { border-color: transparent; }
 .button:hover { transform: translateY(-1px); }
 
-.hero-panel { position: relative; min-height: 490px; overflow: hidden; border-radius: 48% 48% 38% 45% / 40% 44% 48% 47%; background: var(--primary); box-shadow: var(--elevation-medium); isolation: isolate; }
-.hero-panel::before { content: ""; position: absolute; inset: 15%; z-index: -1; border-radius: 50%; background: radial-gradient(circle, var(--primary-area), transparent 62%); }
-.hero-panel::after { content: ""; position: absolute; width: 42%; height: 42%; right: -9%; top: -6%; border-radius: 50%; background: var(--on-dark-accent); opacity: .9; }
-.orbit { position: absolute; border: 1px solid var(--on-dark-divider); border-radius: 50%; }
-.orbit-one { inset: 11%; }
-.orbit-two { inset: 27% 5%; transform: rotate(28deg); }
-.metric-main { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--on-dark); }
-.metric-main span { font-family: var(--font-display); font-size: clamp(48px, 7vw, 56px); font-weight: 700; line-height: 1; letter-spacing: var(--tracking-tight); }
-.metric-main small { margin-top: 8px; color: var(--on-dark-soft); font-size: 14px; }
-.metric-float { position: absolute; min-width: 102px; padding: 16px 20px; display: flex; flex-direction: column; border: 1px solid var(--on-dark-divider); border-radius: var(--radius); color: var(--on-dark); background: var(--on-dark-fill); backdrop-filter: blur(8px); }
-.metric-float b { font-family: var(--font-display); font-size: 24px; line-height: 1; }
-.metric-float span { color: var(--on-dark-soft); font-size: 14px; }
-.metric-top { left: 9%; top: 18%; }
-.metric-bottom { right: 8%; bottom: 18%; }
-.source-seal { position: absolute; left: 10%; bottom: 10%; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; color: var(--surface-dark); background: var(--on-dark-accent); font-size: 12px; font-weight: 700; line-height: 1.05; text-align: center; transform: rotate(-9deg); }
-.source-seal span { font-size: 12px; letter-spacing: .08em; }
-
-.accounts-section, .topics-section, .analysis-section, .catalog-section, .atlas-section, .coverage-section, .method-section { padding: 110px max(32px, calc((100% - 1320px) / 2)); }
+.accounts-section, .analysis-section, .catalog-section, .atlas-section, .coverage-section, .method-section { padding: var(--section-pad) max(32px, calc((100% - 1320px) / 2)); }
 .accounts-section { padding-top: 20px; background: var(--surface-soft); }
 .history-copy label { width: fit-content; min-width: 220px; padding: 8px 12px 8px; display: flex; flex-direction: column; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--card); }
 .history-copy label span { color: var(--muted); font-size: 12px; font-weight: 700; }
@@ -1053,21 +1013,6 @@ html.nav-locked { overflow: hidden; }
 .account-source-note { margin-top: 20px; padding: 20px 4px 0; display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: start; color: var(--ink-secondary); font-size: 14px; }
 .account-source-note p { max-width: 770px; margin: 0; }
 .account-source-note a { display: block; color: var(--primary); font-weight: 700; text-align: right; }
-
-.topics-section { background: var(--paper); }
-.topic-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-.topic-card { min-height: 210px; padding: 24px; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); text-decoration: none; transition: transform .2s, box-shadow .2s; }
-.topic-card:hover { transform: translateY(-3px); box-shadow: var(--elevation-medium); }
-.topic-card.topic-featured { grid-column: span 2; color: var(--on-primary); background: var(--primary); border-color: var(--primary); }
-@media (min-width: 1200px) {
-  .topic-grid > .topic-card:last-child:not(.topic-featured) { grid-column: 2; }
-}
-.topic-card small { margin: 0 0 16px; color: var(--primary); font-size: 12px; font-weight: 700; }
-.topic-featured small { color: var(--on-dark-accent); }
-.topic-card p { margin: 0 0 24px; color: var(--muted); font-size: 14px; }
-.topic-featured p { max-width: 620px; color: var(--on-dark-soft); }
-.topic-card b { margin-top: auto; display: flex; justify-content: space-between; color: var(--primary); font-size: 14px; }
-.topic-featured b { color: var(--on-dark-accent); }
 .analysis-section { padding-top: 20px; background: var(--paper); }
 .analysis-section .section-heading { margin-bottom: 40px; }
 .analysis-toolbar { margin-bottom: 24px; display: flex; align-items: center; gap: 12px; }
@@ -1105,7 +1050,7 @@ html.nav-locked { overflow: hidden; }
 .driver-track i { position: absolute; top: 0; bottom: 0; max-width: 49.5%; background: var(--primary); }
 .driver-track i.positive { left: 50%; border-radius: 0 var(--radius) var(--radius) 0; }
 .driver-track i.negative { right: 50%; border-radius: var(--radius-pill) 0 0 var(--radius-pill); background: var(--negative); }
-.analysis-boundary { margin: 0; padding: 20px 32px; color: var(--ink-secondary); font-size: 14px; border-top: 1px solid var(--line); }
+.analysis-boundary { margin: 0; padding: 20px 32px; color: var(--ink-secondary); font-size: 14px; }
 .analysis-pair { margin-top: 12px; display: grid; grid-template-columns: 1fr; gap: 16px; }
 /* Le schede occupano tutta la larghezza disponibile: su desktop niente "scatolina"
    centrata, il grafico cresce insieme allo schermo. */
@@ -1123,6 +1068,9 @@ html.nav-locked { overflow: hidden; }
 .analysis-card-value:not(.come-va-values) > div:first-child b { color: var(--primary); font-size: var(--type-answer); }
 .analysis-card-dark .analysis-card-value:not(.come-va-values) > div:first-child b { color: var(--on-dark-accent); }
 .analysis-card-value small { color: var(--muted); font-size: 12px; }
+/* Una cifra che è una frase ("In rosso di 82,2 mld €") si compone come testo: col corpo da numero
+   andrebbe su tre righe e sembrerebbe più importante del titolo della scheda. */
+.analysis-card-value b.wordy { font-family: var(--font-sans); font-size: clamp(18px, 2vw, 24px); font-weight: 700; letter-spacing: var(--tracking-short); line-height: 1.15; }
 /* Grafici ECharts: riempiono il contenitore, niente scroll orizzontale né sfumature ai bordi
    (la libreria ridisegna alla larghezza disponibile, anche su mobile). */
 /* L'altezza dei grafici segue lo schermo: compatta su mobile, ampia su desktop. */
@@ -1141,13 +1089,13 @@ html.nav-locked { overflow: hidden; }
    all'altro, e resta finché non lo si azzera. */
 .timeline-compare {
   display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
-  margin: 12px 0 0; padding: 12px 12px; border-left: 4px solid var(--primary); border-radius: 0 var(--radius) var(--radius) 0;
+  margin: 12px 0 0; padding: 12px 12px; border-left: var(--callout-rule) solid var(--primary); border-radius: 0 var(--radius) var(--radius) 0;
   background: var(--compare-band);
 }
 .timeline-compare[hidden] { display: none; }
 .timeline-compare > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; min-width: 0; }
 .timeline-compare b { font-family: var(--font-display); font-size: 14px; letter-spacing: var(--tracking-short); }
-.timeline-compare span { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 14px; font-weight: 700; color: var(--primary); }
+.timeline-compare span { font-family: var(--font-mono); font-size: 14px; font-weight: 500; color: var(--primary); }
 .timeline-compare small { flex-basis: 100%; color: var(--muted); font-size: 12px; line-height: 1.45; }
 .timeline-compare button { flex: none; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: var(--radius-round); color: var(--muted); background: var(--card); font-size: 16px; line-height: 1; cursor: pointer; }
 .timeline-compare button:hover { color: var(--ink); }
@@ -1176,12 +1124,15 @@ html.nav-locked { overflow: hidden; }
 .analysis-card-dark .unit-switch button { color: var(--on-dark-soft); }
 .analysis-card-dark .unit-switch button.active { color: var(--on-dark-accent-ink); background: var(--on-dark-accent); }
 .analysis-play-hint span { display: inline-block; margin-right: 4px; }
-.analysis-play-chart { touch-action: manipulation; }
-.analysis-card .analysis-boundary { margin: 0 -32px; background: var(--card); }
+/* Dentro una scheda il confine è una striscia a tutta larghezza, staccata da un filo; fuori da una
+   scheda (sotto le tre cifre di /previsto-e-speso) è solo una frase. */
+.analysis-card .analysis-boundary { margin: 0 -32px; border-top: 1px solid var(--line); background: var(--card); }
 .analysis-card-dark { color: var(--on-dark); border-color: var(--surface-dark); background: var(--surface-dark); }
 .analysis-card-dark .analysis-number { color: var(--on-dark-accent); }
 .analysis-card-dark .analysis-card-value span, .analysis-card-dark .analysis-card-value small { color: var(--on-dark-soft); }
 .analysis-card-dark .analysis-play-hint { color: var(--on-dark-soft); }
+.analysis-card-dark .analysis-card-source { color: var(--on-dark-soft); }
+.analysis-card-dark .analysis-card-source a { color: var(--primary-light); }
 .analysis-card-dark .analysis-boundary { color: var(--on-dark-soft); border-color: var(--on-dark-divider); background: var(--on-dark-fill); }
 /* Ricchezza: la card "Dove ti collochi?": input a sinistra, risposta a destra.
    Riusa i campi dello scontrino fiscale, scuriti per stare nella card scura. */
@@ -1262,11 +1213,17 @@ html.nav-locked { overflow: hidden; }
 /* Un piccolo vocabolario di forme riusato dalle storie. */
 .flow-steps { width: min(100%, 1020px); display: grid; grid-template-columns: repeat(var(--steps, 4), 1fr); gap: 32px; align-items: center; }
 .flow-step { position: relative; min-width: 0; padding: 24px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); text-align: center; }
-.flow-step:not(:last-child)::after { content: "→"; position: absolute; top: 50%; right: -27px; color: var(--primary); font-size: 24px; font-weight: 700; transform: translateY(-50%); }
+/* Le frecce fra le caselle sono cornice, non un dato: grigie, mai rosse né verdi, perché nel sito
+   il rosso vuol dire "valore negativo" e una freccia colorata faceva leggere una perdita anche
+   dove il passaggio è un aumento. */
+.flow-step:not(:last-child)::after { content: "→"; position: absolute; top: 50%; right: -27px; color: var(--muted); font-size: 24px; font-weight: 700; transform: translateY(-50%); }
 .flow-step span { display: block; color: var(--muted); font-size: 12px; font-weight: 700; }
 .flow-step b { display: block; margin: 8px 0 2px; font-family: var(--font-display); font-size: clamp(20px, 2.7vw, 40px); letter-spacing: var(--tracking-narrow); line-height: 1; }
 .flow-step small { color: var(--muted); font-size: 12px; }
-.flow-step.accent { color: var(--on-primary); border-color: var(--primary); background: var(--primary); transform: rotate(-1deg) scale(1.03); }
+/* La casella in evidenza si riconosce dal fondo pieno, non da una rotazione o da un ingrandimento:
+   una casella più grande si legge come un numero più grande, e su /previsto-e-speso la casella
+   ingrandita e inclinata era quella con il valore più piccolo della serie. */
+.flow-step.accent { color: var(--on-primary); border-color: var(--primary); background: var(--primary); }
 .flow-step.accent span, .flow-step.accent small { color: var(--on-primary); }
 .bubble-note { max-width: 62ch; margin: 0 0 4px; color: var(--muted); font-size: 12px; text-align: center; }
 .bubble-columns { width: 100%; display: flex; gap: 32px; align-items: flex-start; justify-content: center; }
@@ -1279,14 +1236,15 @@ html.nav-locked { overflow: hidden; }
    male, la lettura che il sankey rifiuta nel suo commento. La colonna e il segno dicono la
    direzione; il colore dice solo quale bolla è scelta, come ogni altra scelta fra i dati. */
 .data-bubble { --size: 150px; width: var(--size); height: var(--size); padding: calc(var(--size) * .16); display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 50%; color: var(--ink); background: var(--surface-soft); text-align: center; cursor: pointer; transition: transform .18s, box-shadow .18s; }
-.data-bubble:hover, .data-bubble:focus-visible, .data-bubble.selected { z-index: 2; transform: translateY(-7px) rotate(2deg); box-shadow: var(--elevation-medium); }
+/* La bolla si solleva ma non si inclina: la sua misura è un dato, e l'inclinazione è della cornice. */
+.data-bubble:hover, .data-bubble:focus-visible, .data-bubble.selected { z-index: 2; transform: translateY(-7px); box-shadow: var(--elevation-medium); }
 .data-bubble.selected { color: var(--on-selected); border-color: var(--selected); background: var(--selected); }
 /* L'importo non va spezzato: andando a capo lasciava il simbolo euro da solo su una riga. */
 .data-bubble b { max-width: 100%; font-family: var(--font-display); font-size: clamp(16px, calc(var(--size) * .13), 24px); letter-spacing: var(--tracking-short); line-height: 1; white-space: nowrap; }
 .data-bubble span { max-width: 100%; margin-top: 8px; font-size: clamp(12px, calc(var(--size) * .066), 12px); font-weight: 700; line-height: 1.15; }
 .stack-board { width: min(100%, 980px); }
 .stack-total { margin-bottom: 16px; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
-.stack-total b { font-family: var(--font-display); font-size: clamp(32px, 5vw, 56px); letter-spacing: var(--tracking-narrow); line-height: 1; }
+.stack-total b { font-family: var(--font-display); font-size: clamp(32px, 5vw, var(--type-hero-figure)); letter-spacing: var(--tracking-narrow); line-height: 1; }
 .stack-total span { color: var(--muted); font-size: 14px; }
 .stack-legend { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; }
 .stack-legend button { padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--ink); background: var(--card); font-size: 14px; font-weight: 700; cursor: pointer; }
@@ -1300,11 +1258,11 @@ html.nav-locked { overflow: hidden; }
 .bar-list-legend button span { color: var(--muted); font-variant-numeric: tabular-nums; }
 .bar-list-legend button[aria-pressed="true"] { color: var(--on-selected); border-color: var(--selected); background: var(--selected); }
 .bar-list-legend button[aria-pressed="true"] span { color: var(--on-selected); }
-.bar-list-detail { width: min(100%, 1020px); margin-top: 4px; padding: 16px 20px; border-left: 4px solid var(--primary); border-radius: 0 var(--radius) var(--radius) 0; background: var(--card); box-shadow: var(--elevation-medium); }
+.bar-list-detail { width: min(100%, 1020px); margin-top: 4px; padding: 16px 20px; border-left: var(--callout-rule) solid var(--primary); border-radius: 0 var(--radius) var(--radius) 0; background: var(--card); box-shadow: var(--elevation-medium); }
 .bar-list-detail b { display: block; margin-bottom: 4px; color: var(--primary); font-size: 12px; font-weight: 700; }
 .bar-list-detail p { margin: 0; color: var(--ink); font-size: 14px; line-height: 1.4; }
 /* Scena "E se le case valessero di più?": per ogni fascia due barrette, la quota di
-   oggi (grigia) e quella simulata (verde), con i numeri sempre in testo pieno accanto. */
+   oggi (grigia) e quella simulata (primaria), con i numeri sempre in testo pieno accanto. */
 .scenario-board { width: min(100%, 880px); display: grid; gap: 16px; }
 .scenario-legend { margin: 0 0 2px; display: flex; flex-wrap: wrap; gap: 8px 20px; color: var(--muted); font-size: 12px; font-weight: 700; }
 .scenario-legend span { display: inline-flex; align-items: center; gap: 8px; }
@@ -1333,16 +1291,16 @@ i.mix-financial { background: var(--stack-3); }
 .tax-category-label { color: var(--ink) !important; font-weight: 700; }
 .tax-category-label span { margin-left: 8px; color: var(--primary); font-weight: 700; }
 .meter-board { width: min(100%, 930px); }
-.meter-line { position: relative; height: 22px; margin: 64px 24px 48px; border-radius: var(--radius-pill); background: linear-gradient(90deg, var(--success-bg), var(--on-dark-accent) 50%, var(--error-bg)); box-shadow: inset 0 2px 4px var(--track-fill); }
+.meter-line { position: relative; height: 22px; margin: 64px 24px 48px; border-radius: var(--radius-pill); background: linear-gradient(90deg, var(--success-bg), var(--on-dark-accent) 50%, var(--error-bg)); box-shadow: var(--meter-groove); }
 .meter-marker { position: absolute; top: 50%; width: 72px; height: 72px; display: grid; place-items: center; border: 7px solid var(--card); border-radius: 50%; color: var(--on-primary); background: var(--primary); box-shadow: var(--elevation-medium); transform: translate(-50%, -50%); }
 .meter-marker b { font-family: var(--font-display); font-size: 16px; }
 .meter-labels { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; font-weight: 700; }
-.big-story-number b { display: block; font-family: var(--font-display); font-size: clamp(48px, 7vw, 56px); letter-spacing: var(--tracking-tight); line-height: .86; }
+.big-story-number b { display: block; font-family: var(--font-display); font-size: var(--type-hero-figure); letter-spacing: var(--tracking-tight); line-height: .86; }
 .big-story-number span { color: var(--muted); }
 /* Scontrino fiscale: input a sinistra, ricevuta a destra; su ogni riga una barra
    proporzionale alla quota, disegnata dentro il pulsante (.tax-line-bar) con il fondo
    scala sulla voce più grande, come mountCategoryBars. */
-.taxes-section { padding: 90px max(32px, calc((100% - 1320px) / 2)) 100px; background: var(--card); }
+.taxes-section { padding: 88px max(32px, calc((100% - 1320px) / 2)) 100px; background: var(--card); }
 /* Su desktop: dati a sinistra (input sopra, contributi sotto), scontrino a destra su
    tutta l'altezza. Su mobile diventa una colonna sola nell'ordine di lettura giusto:
    input → scontrino → contributi. */
@@ -1389,11 +1347,11 @@ i.mix-financial { background: var(--stack-3); }
    tratteggiata compare al passaggio e col fuoco da tastiera. */
 .tax-receipt li > button span { min-width: 0; font-size: 14px; line-height: 1.3; text-underline-offset: 3px; }
 .tax-receipt li > button:hover span, .tax-receipt li > button:focus-visible span, .tax-receipt li.open > button span { text-decoration: underline dashed var(--line-strong); }
-.tax-receipt li b { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 14px; white-space: nowrap; }
+.tax-receipt li b { font-family: var(--font-mono); font-size: 14px; font-weight: 500; white-space: nowrap; }
 .tax-receipt li small { min-width: 48px; color: var(--muted); font-size: 12px; text-align: right; }
 /* Barra dentro il pulsante, non in fondo al <li>: con il dettaglio aperto restava
    agganciata alla riga invece di scivolare sotto il pannello di spiegazione. Pista,
-   riempimento verde pieno e rosso sulla riga aperta sono gli stessi di mountCategoryBars,
+   riempimento primario e --selected sulla riga aperta sono gli stessi di mountCategoryBars,
    così le barre orizzontali del sito si leggono tutte allo stesso modo. */
 .tax-receipt li > button .tax-line-bar { grid-column: 1 / -1; align-self: center; min-width: 0; height: 6px; margin-top: 2px; border-radius: var(--radius-pill); background: var(--track-fill); text-decoration: none; }
 .tax-receipt li > button .tax-line-bar i { display: block; height: 100%; border-radius: var(--radius-pill); background: var(--primary); }
@@ -1402,14 +1360,14 @@ i.mix-financial { background: var(--stack-3); }
    così la card non è una scatoletta bianca da 50px che al caricamento allunga la pagina
    di colpo, e svuotare il campo del reddito non fa sgonfiare la pagina sotto le dita. */
 .tax-receipt-empty { min-height: 520px; display: grid; align-content: start; margin: 0; color: var(--muted); font-size: 16px; line-height: 1.6; }
-.tax-line-detail { margin: 2px 8px 12px; padding: 12px 16px; border-left: 3px solid var(--primary); border-radius: 0 var(--radius) var(--radius) 0; background: var(--surface-soft); }
+.tax-line-detail { margin: 2px 8px 12px; padding: 12px 16px; border-left: var(--callout-rule) solid var(--primary); border-radius: 0 var(--radius) var(--radius) 0; background: var(--surface-soft); }
 .tax-line-detail p { margin: 0; color: var(--ink); font-size: 14px; line-height: 1.55; }
 .tax-line-official { margin: 8px 0 0 !important; color: var(--muted) !important; font-size: 12px !important; font-style: italic; }
 .tax-line-sub-title { margin-top: 12px !important; color: var(--muted) !important; font-size: 12px !important; font-weight: 700; }
 .tax-line-sub { margin: 8px 0 0; padding: 0; list-style: none; }
 .tax-line-sub li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 4px 0; }
 .tax-line-sub span { color: var(--muted); font-size: 14px; }
-.tax-line-sub b { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 14px; white-space: nowrap; }
+.tax-line-sub b { font-family: var(--font-mono); font-size: 14px; font-weight: 500; white-space: nowrap; }
 .tax-contrib { margin: 0; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
 .tax-contrib:empty { display: none; }
 .tax-contrib .eyebrow { margin-bottom: 8px; }
@@ -1420,7 +1378,7 @@ i.mix-financial { background: var(--stack-3); }
 .tax-contrib-cards span { display: block; color: var(--muted); font-size: 12px; font-weight: 700; }
 .tax-contrib-cards b { display: block; margin: 8px 0 4px; font-family: var(--font-display); font-size: clamp(20px, 2.2vw, 28px); letter-spacing: var(--tracking-short); }
 .tax-contrib-cards p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
-.tax-contrib-punch { margin: 16px 0 0; padding: 12px 16px; border-left: 3px solid var(--primary); border-radius: 0 var(--radius) var(--radius) 0; background: var(--surface-soft); color: var(--ink); font-size: 14px; line-height: 1.55; }
+.tax-contrib-punch { margin: 16px 0 0; padding: 12px 16px; border-left: var(--callout-rule) solid var(--primary); border-radius: 0 var(--radius) var(--radius) 0; background: var(--surface-soft); color: var(--ink); font-size: 14px; line-height: 1.55; }
 .tax-contrib-note { margin: 16px 0 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
 .tax-contrib-note a { color: var(--primary); font-weight: 700; }
 .tax-facts { margin: 40px 0 0; }
@@ -1440,7 +1398,7 @@ i.mix-financial { background: var(--stack-3); }
 .tax-sources strong { color: var(--ink); }
 .tax-sources p { margin: 4px 0 12px; }
 .tax-sources a { display: inline-block; margin: 0 24px 8px 0; color: var(--primary); font-weight: 700; text-underline-offset: 4px; }
-.trend-section { padding: 0 max(32px, calc((100% - 1320px) / 2)) 110px; background: var(--paper); }
+.trend-section { padding: 0 max(32px, calc((100% - 1320px) / 2)) var(--section-pad); background: var(--paper); }
 /* Previsto e speso: i tre numeri di spese ed entrate, uno accanto all'altro. */
 .execution-summary { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
 .execution-card { padding: 24px 24px 24px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
@@ -1451,13 +1409,14 @@ i.mix-financial { background: var(--stack-3); }
 .execution-grid span { display: block; color: var(--primary); font-size: 12px; font-weight: 700; }
 .execution-grid b { display: block; margin: 8px 0 4px; font-family: var(--font-display); font-size: clamp(24px, 2vw, 32px); letter-spacing: var(--tracking-short); line-height: 1; white-space: nowrap; }
 .execution-grid small { color: var(--muted); font-size: 12px; line-height: 1.45; }
-#execution-boundary { margin: 16px 0 44px; padding: 0 4px; border-top: 0; }
+#execution-boundary { margin: 16px 0 44px; padding: 0 4px; }
 /* Le altre domande: quattro schede-link alle pagine, in fondo alla home. */
-.next-section { padding: 0 max(32px, calc((100% - 1320px) / 2)) 110px; background: var(--paper); }
+.next-section { padding: 0 max(32px, calc((100% - 1320px) / 2)) var(--section-pad); background: var(--paper); }
 .next-section .section-heading { margin-bottom: 32px; }
 .next-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-.next-grid a { display: block; padding: 20px 24px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); color: inherit; text-decoration: none; transition: border-color .15s; }
-.next-grid a:hover, .next-grid a:focus-visible { border-color: var(--primary); }
+.next-grid a { display: block; padding: 20px 24px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); color: inherit; text-decoration: none; transition: transform .18s, border-color .18s, box-shadow .18s; }
+/* Una scheda che si preme si solleva e si inclina appena, come le schede del mazzo delle domande. */
+.next-grid a:hover, .next-grid a:focus-visible { transform: translateY(-3px) rotate(-.4deg); border-color: var(--primary); box-shadow: var(--elevation-medium); }
 .next-grid span { display: block; color: var(--primary); font-size: 12px; font-weight: 700; }
 .next-grid h3 { margin: 8px 0 8px; }
 .next-grid p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
@@ -1483,6 +1442,9 @@ i.mix-financial { background: var(--stack-3); }
 .catalog-section { background: var(--card); }
 .section-heading { margin-bottom: 48px; display: grid; grid-template-columns: 1.35fr .65fr; gap: 56px; align-items: end; }
 .section-heading > p { max-width: 500px; margin: 0; color: var(--muted); }
+/* La risposta scritta dal codice dentro la frase-risposta, quando la pagina la separa dal resto
+   (/debito-pubblico): in grassetto e nell'inchiostro, il resto della frase resta attenuato. */
+.section-heading > p b { color: var(--ink); }
 .theme-strip { display: grid; grid-template-columns: repeat(6, 1fr); border-block: 1px solid var(--line); }
 .theme-pill { min-height: 138px; padding: 20px 16px; display: flex; flex-direction: column; align-items: flex-start; border: 0; border-right: 1px solid var(--line); color: var(--ink); background: transparent; text-align: left; cursor: pointer; }
 .theme-pill:last-child { border-right: 0; }
@@ -1547,7 +1509,7 @@ i.mix-financial { background: var(--stack-3); }
 .atlas-evidence { margin-top: 20px; color: var(--muted); font-size: 12px; }
 .atlas-evidence code { display: inline-block; margin: 4px 2px; padding: 2px 4px; border-radius: var(--radius); color: var(--primary); background: var(--surface-soft); font-size: 12px; }
 
-.connections-section { padding: 110px max(32px, calc((100% - 1320px) / 2)); color: var(--on-dark); background: var(--surface-dark); }
+.connections-section { padding: var(--section-pad) max(32px, calc((100% - 1320px) / 2)); color: var(--on-dark); background: var(--surface-dark); }
 .section-heading.light .eyebrow { color: var(--on-dark-accent); }
 .section-heading.light > p { color: var(--on-dark-soft); }
 .connection-board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
@@ -1581,7 +1543,7 @@ i.mix-financial { background: var(--stack-3); }
 .method-copy dt { color: var(--on-dark-muted); font-size: 14px; }
 .method-copy dd { margin: 0; font-size: 14px; font-weight: 700; text-align: right; }
 
-footer { padding: 30px max(32px, calc((100% - 1320px) / 2)); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; color: var(--on-dark-muted); background: var(--surface-dark); font-size: 12px; }
+footer { padding: 32px max(32px, calc((100% - 1320px) / 2)); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; color: var(--on-dark-muted); background: var(--surface-dark); font-size: 12px; }
 /* Elenco completo delle pagine, per gruppo, prima della riga con marchio e fonti. */
 .footer-pages { flex-basis: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px 48px; padding-bottom: 24px; border-bottom: 1px solid var(--on-dark-divider); }
 .footer-group > p { margin: 0 0 12px; color: var(--on-dark-accent); font-size: 12px; font-weight: 700; }
@@ -1605,7 +1567,7 @@ dialog::backdrop { background: var(--backdrop); backdrop-filter: blur(4px); }
 .dialog-close { position: sticky; z-index: 2; float: right; top: 16px; right: 16px; width: 44px; height: 44px; margin: 16px 16px -60px 0; border: 1px solid var(--line); border-radius: var(--radius-round); color: var(--ink); background: var(--card); font-size: 24px; cursor: pointer; }
 .dialog-theme { margin: 0 40px 12px 0; color: var(--primary); font-size: 12px; font-weight: 700; }
 dialog h2 { margin: 0 40px 8px 0; }
-.dataset-code { width: fit-content; margin: 12px 0; padding: 4px 8px; border-radius: var(--radius); color: var(--primary); background: var(--surface-soft); font-family: monospace; font-size: 12px; }
+.dataset-code { width: fit-content; margin: 12px 0; padding: 4px 8px; border-radius: var(--radius); color: var(--primary); background: var(--surface-soft); font-family: var(--font-mono); font-size: 12px; }
 .dialog-description { color: var(--muted); }
 .dialog-facts { margin: 24px 0; display: grid; grid-template-columns: 1fr 1fr; border-block: 1px solid var(--line); }
 .dialog-facts div { padding: 16px 4px; display: flex; flex-direction: column; }
@@ -1648,7 +1610,6 @@ dialog h3 { margin-top: 32px; }
   .history-panel { grid-template-columns: .4fr .6fr; gap: 32px; }
   .inflation-panel { grid-template-columns: 1fr; gap: 24px; }
   .inflation-panel.open { max-height: 900px; }
-  .topic-grid { grid-template-columns: 1fr 1fr; }
   .driver-list { grid-template-columns: 1fr; }
   .flow-steps { gap: 20px; }
   .flow-step:not(:last-child)::after { right: -17px; }
@@ -1737,11 +1698,8 @@ dialog h3 { margin-top: 32px; }
 @media (max-width: 767px) {
   .hero { width: calc(100% - 32px); min-height: auto; padding: 24px 0 16px; }
   .hero .eyebrow { margin-bottom: 16px; }
-  .hero #hero-intro { display: block; font-size: 16px; margin-bottom: 20px; }
-  .hero-intro { font-size: 16px; }
-  .hero-copy, .hero-intro { width: 100%; max-width: calc(100vw - 32px); overflow-wrap: break-word; }
-  .accounts-section, .topics-section, .analysis-section, .catalog-section, .atlas-section, .coverage-section, .method-section, .connections-section { padding: 64px 16px; }
-  .taxes-section { padding: 64px 16px; }
+  .hero-copy { width: 100%; max-width: calc(100vw - 32px); overflow-wrap: break-word; }
+  .accounts-section, .analysis-section, .catalog-section, .atlas-section, .coverage-section, .method-section, .connections-section, .taxes-section { padding: var(--section-pad) 16px; }
   /* Spazi stretti sul telefono perché la cifra che risponde alla domanda (la spesa fatta
      a tuo nome) entri nel primo schermo da 844px invece di restare tagliata sulla piega. */
   .tax-receipt-layout { grid-template-columns: 1fr; grid-template-areas: "input" "scontrino" "contributi"; gap: 20px; }
@@ -1753,7 +1711,7 @@ dialog h3 { margin-top: 32px; }
   .execution-grid { grid-template-columns: 1fr; }
   .accounts-section { padding-top: 16px; }
   .analysis-section { padding-top: 0; }
-  .trend-section { padding: 0 16px 64px; }
+  .trend-section, .next-section { padding: 0 16px var(--section-pad); }
   .sankey-toolbar { padding: 12px 16px; flex-wrap: wrap; gap: 8px 16px; }
   .sankey-toolbar .sankey-toolbar-actions { flex-wrap: wrap; }
   .sankey-hint { display: none; }
@@ -1816,8 +1774,6 @@ dialog h3 { margin-top: 32px; }
   .detail-breakdown { grid-column: auto; }
   .detail-breakdown ul { grid-template-columns: 1fr; }
   .history-comparison { grid-template-columns: 1fr; gap: 12px; }
-  .topic-grid { grid-template-columns: 1fr; }
-  .topic-card.topic-featured { grid-column: span 1; }
   .section-heading { grid-template-columns: 1fr; gap: 24px; margin-bottom: 40px; }
   .theme-strip { grid-template-columns: 1fr 1fr; }
   .theme-pill { min-height: 115px; border-bottom: 1px solid var(--line); }
@@ -1855,7 +1811,7 @@ dialog h3 { margin-top: 32px; }
    testo alla stessa altezza del titolo di sinistra, centrato nei primi 44px della sua riga. */
 .europe-history-panel > summary { color: var(--ink); padding: 12px 0; min-height: 44px; cursor: pointer; }
 .europe-controls { max-width: 720px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.europe-announcement, .europe-unit-help { color: var(--muted); font-size: 14px; }
+.europe-announcement { color: var(--muted); font-size: 14px; }
 .europe-announcement:empty { display: none; }
 .europe-panel { min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
 .europe-bars { height: 290px; width: 100%; }
@@ -1872,11 +1828,10 @@ dialog h3 { margin-top: 32px; }
 .europe-table thead th { position: sticky; top: 0; z-index: 1; background: var(--card); }
 .europe-table th[scope="row"], .europe-table th:first-child { text-align: left; }
 /* La riga (o la colonna) dell'Italia nelle tabelle dei confronti fra paesi: azzurra come la sua
-   linea nei grafici, non verde. Il verde è il colore del sito, non il colore dell'Italia: quando
-   in pagina ci sono altri paesi l'Italia si disegna nel Blu Italia var(--italy-blue) del design system della
-   PA, e la tabella deve dire la stessa cosa del grafico: la riga dell'Italia ha lo sfondo
-   azzurro chiaro. Il testo resta nel colore del sito, perché nel portale nessun numero prende
-   il colore di una serie. */
+   linea nei grafici. Quando in pagina ci sono altri paesi l'Italia si disegna nel Blu Italia
+   var(--italy-blue) del design system della PA, che coincide con il primario del sito, e la
+   tabella deve dire la stessa cosa del grafico: la riga dell'Italia ha lo sfondo azzurro chiaro.
+   Il testo resta nell'inchiostro, perché nel portale nessun numero prende il colore di una serie. */
 .europe-table .is-italy { background: var(--row-italy); color: var(--ink); font-weight: 700; }
 .europe-flag { font-size: 12px; font-weight: 400; color: var(--muted); text-decoration: none; }
 .europe-table-scroll, [data-ranking] { max-width: 100%; max-height: 70vh; overflow: auto; overscroll-behavior: contain; }
@@ -1899,10 +1854,10 @@ dialog h3 { margin-top: 32px; }
    115px spezzavano l'etichetta accanto al numero. Il numero è il protagonista, la posizione in
    classifica è un dato di contorno: sotto i 1000px il numero era solo il 13% più grande della
    classifica e l'occhio prendeva prima la classifica. */
-.europe-answer { display: grid; grid-template-columns: 1fr; gap: 16px; margin: 16px 0; padding: 16px; background: var(--surface-soft); border-left: 4px solid var(--primary); border-radius: 0 var(--radius) var(--radius) 0; }
+.europe-answer { display: grid; grid-template-columns: 1fr; gap: 16px; margin: 16px 0; padding: 16px; background: var(--surface-soft); border-left: var(--callout-rule) solid var(--primary); border-radius: 0 var(--radius) var(--radius) 0; }
 .europe-result-main > span, .europe-result-context > span { display: block; font-size: 14px; color: var(--muted); }
-/* Il numero grande resta nel verde del sito: nel portale nessun numero prende il colore di
-   una serie. L'azzurro dell'Italia sta nelle linee, nelle barre e nelle pastiglie. */
+/* Il numero grande è la risposta, primaria come ogni risposta del sito: qui il colore dice
+   "risposta", non "Italia". L'azzurro dell'Italia sta nelle linee, nelle barre e nelle pastiglie. */
 .europe-result-main > strong { display: block; color: var(--primary); font-size: clamp(32px, 9vw, 40px); line-height: 1.2; margin: 8px 0; }
 .europe-result-context > strong { display: block; color: var(--ink); font-size: 20px; line-height: 1.2; margin: 4px 0; }
 .europe-result-context p { font-size: 14px; margin: 8px 0 0; }
@@ -1993,7 +1948,7 @@ dialog h3 { margin-top: 32px; }
   .account-ledger button { width: 100%; min-height: 48px; border: 0; padding: 8px 0; background: transparent; color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
   [data-ledger-row] > span:first-child { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
   [data-ledger-row] b { flex-shrink: 0; font-size: 14px; }
-  /* Home, elenco del conto su telefono: una tinta sola per le barre (il verde del sito),
+  /* Home, elenco del conto su telefono: una tinta sola per le barre (il primario del sito),
      rossa per la parte non coperta. La traccia deve staccare dalla card var(--surface-soft). */
   .account-ledger-lead { margin: 0 0 16px; font-size: 16px; }
   .account-ledger-base { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
@@ -2021,9 +1976,6 @@ dialog h3 { margin-top: 32px; }
 .income-intro h1 em { color: var(--primary); font-style: normal; }
 .income-intro p:not(.eyebrow) { max-width: 650px; margin-bottom: 0; color: var(--muted); }
 .income-page .eyebrow { font-size: 14px; margin-bottom: 12px; }
-.income-fact { padding: 24px 0 24px 32px; border-left: 1px solid var(--line); display: grid; gap: 4px; font-size: 14px; color: var(--muted); }
-.income-fact strong { font: 700 2.7rem/1.2 var(--font-display); color: var(--primary); letter-spacing: var(--tracking-narrow); }
-.income-fact a { margin-top: 12px; }
 .income-overview { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
 .income-section-head { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .income-page h2 { margin: 0; }
@@ -2066,11 +2018,11 @@ dialog h3 { margin-top: 32px; }
 /* Su desktop nessuno «tocca»: senza una risposta al passaggio del mouse la tabella
    sembra statica e il pannello di dettaglio non viene mai scoperto. */
 @media (hover: hover) {
-  .income-cell-button:hover, .income-band-button:hover { box-shadow: inset 0 0 0 2px var(--primary); border-radius: var(--radius); }
+  .income-cell-button:hover, .income-band-button:hover { box-shadow: var(--ring-hover); border-radius: var(--radius); }
 }
 /* La riga aperta si segna sulla cella e sulla fascia, non sulla × del pannello: prende anche lei
    aria-expanded, e sul cerchio la riga sotto diventava un arco azzurro. */
-.income-table :is(.income-cell-button, .income-band-button)[aria-expanded="true"] { box-shadow: inset 0 -3px 0 var(--primary); }
+.income-table :is(.income-cell-button, .income-band-button)[aria-expanded="true"] { box-shadow: var(--ring-active); }
 .income-table .income-detail-row[hidden] { display: none; }
 .income-table .income-detail-row > td { color: var(--ink); background: var(--paper); padding: 20px; text-align: left; border: 1px solid var(--line); }
 .income-row-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -2085,8 +2037,6 @@ dialog h3 { margin-top: 32px; }
 .income-row-panel dd span { display: block; margin-top: 4px; font-size: 14px; font-weight: 400; overflow-wrap: anywhere; }
 #personal-title, #distribution-title { scroll-margin-top: 96px; }
 .income-table tfoot th, .income-table tfoot td { background: var(--paper); font-weight: 700; }
-.income-table-foot { display: flex; justify-content: space-between; gap: 24px; align-items: center; margin-top: 16px; color: var(--muted); font-size: 14px; }
-.income-table-foot > span:last-child { max-width: 520px; }
 /* La legenda del colore e’ una frase, non piu’ due numeri: va a capo invece di sforare. */
 .income-key { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
 .income-key b { color: var(--ink); font-variant-numeric: tabular-nums; }
@@ -2106,8 +2056,8 @@ dialog h3 { margin-top: 32px; }
 .income-empty { border: 1px dashed var(--line-strong); border-radius: var(--radius); padding: 24px; color: var(--muted); text-align: center; }
 .income-result-card { background: var(--surface-dark); color: var(--on-dark); border-radius: var(--radius); padding: 32px; margin-top: 24px; }
 .income-result-card .eyebrow { color: var(--on-dark-accent); }
-.income-result-card h3 { font-size: 20px; font-weight: 500; }
-.income-result-card h3 strong { display: block; margin: 8px 0; color: var(--on-dark-accent); font: 700 clamp(2.5rem, 6vw, 4.5rem)/1 var(--font-display); letter-spacing: var(--tracking-narrow); }
+.income-result-card h3 strong { display: block; margin: 8px 0; color: var(--on-dark-accent); font: 700 var(--type-hero-figure)/1 var(--font-display); letter-spacing: var(--tracking-narrow); }
+.income-result-card h3 span { font-size: 20px; font-weight: 500; }
 .income-result-card > p { max-width: 850px; color: var(--on-dark-soft); }
 /* Binario scuro invece che chiaro: il lime su var(--surface-soft) aveva 1,18:1 di contrasto e il
    segmento spariva in scala di grigi. Su bianco al 14% il rapporto sale sopra 6:1. */
@@ -2270,13 +2220,6 @@ dialog h3 { margin-top: 32px; }
 /* Pagina "Previsto e speso" (#voce-per-voce): il percorso a caselle e le tre cifre sotto.
    Le regole restano circoscritte a questa pagina perché .flow-step e .playground-readout
    servono anche alla home e alle altre schede. */
-/* Le frecce fra le caselle sono cromatura, non un dato: nel rosso Italia (che altrove nel
-   sito significa "valore negativo") facevano leggere una perdita a ogni passaggio, anche
-   dove il passaggio è un aumento (variazioni +25,8 mld, accertato sopra il previsto). */
-#voce-per-voce .flow-step:not(:last-child)::after { color: var(--muted); font-weight: 700; }
-/* L'unica casella ingrandita e inclinata era quella con il valore più piccolo della serie:
-   la dimensione diceva il contrario del numero. Il fondo pieno basta a indicarla. */
-#voce-per-voce .flow-step.accent { transform: none; }
 @media (min-width: 768px) {
   /* Le tre cifre si leggono in orizzontale: allineate in alto, con la nota appesa in basso,
      restano sulla stessa linea di base anche quando una nota va a capo su due righe. */
@@ -2301,23 +2244,18 @@ dialog h3 { margin-top: 32px; }
    è alta 70px e copriva l'inizio della risposta. */
 #pensions-playground { scroll-margin-top: 96px; }
 
-/* Il grafico della scheda porta anche .analysis-play-chart, che ridichiara
-   touch-action: manipulation e annullava il pan-y di .analysis-echart: era l'unico dei
-   cinque grafici della pagina senza il trascinamento per confrontare due anni. */
-#pension-chart.analysis-play-chart { touch-action: pan-y; }
-
 /* Sagome di attesa: finché pensions.json e state-account.json non arrivano, la pagina
    mostrava il titolo, un interruttore e sotto il vuoto. */
-.value-skeleton, .analysis-echart.is-loading, #pensions-deck[aria-busy="true"] {
+.value-skeleton, .analysis-echart.is-loading, .question-deck[aria-busy="true"] {
   border-radius: var(--radius);
   background: linear-gradient(100deg, var(--track-fill) 30%, var(--grid) 50%, var(--track-fill) 70%);
   background-size: 300% 100%;
   animation: skeleton-sweep 1.5s linear infinite;
 }
 .value-skeleton { min-height: 62px; }
-#pensions-deck[aria-busy="true"] { min-height: 76px; }
+.question-deck[aria-busy="true"] { min-height: 76px; }
 @media (prefers-reduced-motion: reduce) {
-  .value-skeleton, .analysis-echart.is-loading, #pensions-deck[aria-busy="true"] { animation: none; }
+  .value-skeleton, .analysis-echart.is-loading, .question-deck[aria-busy="true"] { animation: none; }
 }
 @keyframes skeleton-sweep { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 
@@ -2327,7 +2265,6 @@ dialog h3 { margin-top: 32px; }
 @media (max-width: 767px) {
   #pensions-deck { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-columns: auto; overflow-x: visible; }
   #pensions-deck .question-card { min-height: 66px; padding: 12px 12px; }
-  #pensions-deck .question-card b { font-size: 14px; }
 }
 
 /* Pagina Catalogo (/catalogo, /en/catalogo): regole aggiunte dalla revisione di design. */
@@ -2392,11 +2329,6 @@ dialog h3 { margin-top: 32px; }
 .history-summary-note { margin: 12px 0 0; color: var(--on-dark-soft); font-size: 14px; }
 /* I due confronti sotto il grafico sono calcoli del portale, non righe della fonte. */
 .history-comparison-note { grid-column: 1 / -1; margin: 0; color: var(--on-dark-muted); font-size: 12px; }
-@media (max-width: 767px) {
-  /* Il testo di confine della scheda delle bolle è il punto in cui il portale dichiara
-     i limiti del proprio calcolo: a 10,9px sul telefono non lo legge nessuno. */
-  #home-anomalies-playground .playground-foot { font-size: 14px; }
-}
 
 /* Home: elenco delle fonti della scheda del conto, richiudibile. */
 .account-sources summary { min-height: 44px; display: flex; align-items: center; justify-content: flex-end; color: var(--primary); font-weight: 700; cursor: pointer; }
@@ -2424,7 +2356,8 @@ dialog h3 { margin-top: 32px; }
 .regions-hint .regions-key { display: inline-flex; align-items: center; gap: 4px; color: var(--ink); font-weight: 700; white-space: nowrap; }
 .regions-hint .regions-key i { width: 14px; height: 6px; border-radius: var(--radius); }
 /* L'avvertenza sul cambio di perimetro della domanda 3 è il testo più importante sopra
-   quel grafico: in verde (il .regions-hint b condiviso) direbbe "va tutto bene". */
+   quel grafico: nel primario del .regions-hint b condiviso si leggerebbe come una cifra in
+   evidenza, non come un'avvertenza. */
 .regions-hint .regions-alert { color: var(--ink); }
 
 /* Ventuno righe con barre da 18px invece di 12 hanno bisogno di più altezza,
@@ -2508,7 +2441,6 @@ i.mix-financial { background: var(--accent); }
 
 /* La risposta in cifre apre il paragrafo della sezione: il resto della frase resta grigio,
    così la prima cosa che si legge è quanto debito c'è. La scrive app.js dai dati. */
-#debito-intro-answer { color: var(--ink); font-weight: 700; }
 #debito-intro-answer:empty { display: none; }
 
 /* Il pannello viene portato in vista dopo ogni domanda scelta: l'intestazione appiccicosa
@@ -2532,31 +2464,7 @@ i.mix-financial { background: var(--accent); }
   #debt-deck .question-card { min-height: 66px; padding: 12px 12px; }
 }
 
-/* Sagome di attesa: finché debt.json non arriva il mazzo è vuoto e il pannello è alto
-   450px senza una parola. Stesse animazioni della scheda pensioni. */
-#debt-deck[aria-busy="true"] {
-  min-height: 76px; border-radius: var(--radius);
-  background: linear-gradient(100deg, var(--track-fill) 30%, var(--grid) 50%, var(--track-fill) 70%);
-  background-size: 300% 100%;
-  animation: skeleton-sweep 1.5s linear infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  #debt-deck[aria-busy="true"] { animation: none; }
-}
 .playground-loading { margin: 0; padding: 32px; color: var(--muted); font-size: 14px; }
-
-/* Il grafico della scheda porta anche .analysis-play-chart, che ridichiara
-   touch-action: manipulation e annullava il pan-y di .analysis-echart: era l'unico
-   grafico della pagina senza il trascinamento per confrontare due anni. */
-#interest-chart.analysis-play-chart { touch-action: pan-y; }
-
-/* La fonte accanto al grafico, dentro al cartoncino scuro: var(--muted) qui non si legge. */
-#interest-source { color: var(--on-dark-soft); }
-#interest-source a { color: var(--on-dark-accent); font-weight: 700; }
-
-/* "In rosso di 82,2 mld €" è una frase, non una cifra: col corpo da numerone andrebbe su
-   tre righe e sembrerebbe più importante del titolo della scheda. */
-#interest-value b.wordy { font-family: var(--font-sans); font-size: clamp(18px, 2vw, 24px); font-weight: 700; letter-spacing: var(--tracking-short); line-height: 1.15; }
 
 /* A 1280px la scheda occupa tutti i 1216px della colonna: i due numeri chiave finivano a
    690px l'uno dall'altro e la frase di chiusura correva su righe da ~240 caratteri.
@@ -2585,11 +2493,10 @@ i.mix-financial { background: var(--accent); }
 /* Il trattino colorato della legenda anche davanti all'etichetta della tessera: a 390px le tre
    colonne sono strette e il colore è il modo più rapido per sapere quale numero è quale. */
 .come-va-values span i { display: inline-block; width: 14px; height: 0; margin-right: 8px; border-top: 3px solid currentColor; border-radius: var(--radius); vertical-align: middle; }
-/* In tre colonne da cento pixel "— DISOCCUPATI" non ci sta: il trattino restava da solo su una
-   riga e quella tessera scivolava giù, sfalsando i tre numeri che vanno letti insieme. Un filo
-   di spaziatura in meno e un trattino più corto bastano, senza rimpicciolire l'etichetta. */
+/* In tre colonne da cento pixel "— Disoccupati" non ci sta: il trattino restava da solo su una
+   riga e quella tessera scivolava giù, sfalsando i tre numeri che vanno letti insieme. Un
+   trattino più corto basta, senza rimpicciolire l'etichetta. */
 @media (max-width: 767px) {
-  .come-va-values.values-3 span { letter-spacing: .04em; }
   .come-va-values.values-3 span i { width: 10px; margin-right: 4px; }
 }
 
@@ -2616,11 +2523,11 @@ i.mix-financial { background: var(--accent); }
    Le altezze stanno sotto a quelle vere della scheda caricata (misurate: 1390 e 1153 px su
    /lavoro, 1167 e 998 su /crescita): meglio riservare un po' meno e far scendere il resto di
    qualche decina di pixel che riservare troppo e farlo risalire sotto il dito. */
-#come-va[aria-busy="true"] { display: block; min-height: 1050px; padding: 24px 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-soft); color: var(--muted); }
-#come-va[aria-busy="true"][data-come-va="lavoro"] { min-height: 1280px; }
+[data-come-va][aria-busy="true"] { display: block; min-height: 1050px; padding: 24px 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-soft); color: var(--muted); }
+[data-come-va="lavoro"][aria-busy="true"] { min-height: 1280px; }
 @media (min-width: 768px) {
-  #come-va[aria-busy="true"] { min-height: 900px; padding: 24px 32px; }
-  #come-va[aria-busy="true"][data-come-va="lavoro"] { min-height: 1050px; }
+  [data-come-va][aria-busy="true"] { min-height: 900px; padding: 24px 32px; }
+  [data-come-va="lavoro"][aria-busy="true"] { min-height: 1050px; }
 }
 
 /* Tabella dei redditi: i due assi hanno un nome fuori dalla griglia, come in un grafico.
@@ -2638,10 +2545,9 @@ i.mix-financial { background: var(--accent); }
    a portare il testo in ALTO. */
 .income-axis-y { grid-area: y; padding: 12px 8px; writing-mode: vertical-rl; transform: rotate(180deg); }
 .income-axes.is-detailed .income-axis-y { justify-content: flex-end; }
-.income-axis-y small { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: none; }
+.income-axis-y small { font-size: 12px; font-weight: 700; text-transform: none; }
 .income-axes .income-table-scroll { grid-area: table; }
 @media (max-width: 480px) {
-  .income-axis-x, .income-axis-y { font-size: 12px; letter-spacing: .1em; }
   .income-axis-x { margin-left: 48px; }
   /* «42,8 mln» chiedeva 41,1 px in una cella da 40: andava a capo da solo fra sei intestazioni. */
   .income-table thead th small .income-compact-value { white-space: nowrap; letter-spacing: var(--tracking-short); }
@@ -2679,6 +2585,6 @@ i.mix-financial { background: var(--accent); }
 .playground-answer span, .playground-answer small { color: var(--ink-secondary); font-size: 14px; line-height: 1.45; }
 .playground-answer b { color: var(--primary); font-family: var(--font-display); font-size: var(--type-answer); line-height: 1.1; }
 .playground-answer b.wordy { font-family: var(--font-sans); font-size: 20px; }
-.playground-answer small { max-width: 65ch; }
+.playground-answer small { max-width: var(--measure); }
 .playground-head > .playground-answer { margin-top: 0; }
 .regions-playground .playground-answer .pos, .regions-playground .playground-answer .neg { color: var(--primary); }

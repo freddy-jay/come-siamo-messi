@@ -575,10 +575,10 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
     const xmin = must(periods[0], "primo trimestre").start,
       xmax = must(periods.at(-1), "ultimo trimestre").end + 45 * DAY;
     // Qui non ci sono altri paesi: occupati, disoccupati e inattivi sono tre misure dello stesso
-    // paese, quindi restano i colori del sito (verde, rosso, blu del portale). L'azzurro
-    // dell'Italia serve solo dove l'Italia va distinta da altri paesi, cioè su /crescita e
-    // /pressione-fiscale: qui non distinguerebbe niente. Il blu degli inattivi è il blu del sito,
-    // inattivi, non il colore di un paese.
+    // paese, quindi prendono i colori delle misure (--employed, --unemployed, --inactive: il
+    // primario, il rosso del negativo e l'accento verde acqua). L'azzurro dell'Italia serve solo
+    // dove l'Italia va distinta da altri paesi, cioè su /crescita e /pressione-fiscale: il blu degli
+    // occupati coincide con quell'azzurro, ma qui è il colore di una misura, non di un paese.
     const MEASURES: readonly LabourMeasure[] = [
       ["employed", t`Occupati`, theme.employed],
       ["unemployed", t`Disoccupati`, theme.unemployed],
@@ -739,7 +739,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
           series: withBands
         });
         relabel(chart, carrierId, 0, xmin, xmax, highlight, true);
-        // Il colore qui è identità (verde occupati, rosso disoccupati, blu inattivi), non
+        // Il colore qui è identità (blu occupati, rosso disoccupati, verde acqua inattivi), non
         // giudizio: sull'asse con lo zero al centro la direzione dice già "più" o "meno",
         // e per disoccupati e inattivi scendere vuol dire meno persone in quella condizione.
         note.textContent = t`Ogni governo riparte da zero: la linea dice quante persone in più o in meno rispetto all’ultimo trimestre prima dell’insediamento. Per disoccupati e inattivi una linea che scende vuol dire meno persone in quella condizione.`;
@@ -881,7 +881,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
     // /europa a /crescita non deve rileggere la legenda.
     let colors = new Map<string, string>();
     // Qui l'Italia va distinta da altri paesi: prende l'azzurro THEME.italyBlue (Blu Italia del design
-    // system della PA), non il verde del sito. Gli aggregati (UE-27, area euro) stanno sul grigio
+    // system della PA, che coincide con il primario del sito). Gli aggregati (UE-27, area euro) stanno sul grigio
     // neutro e si distinguono dal tratto: non sono paesi. Il ripiego è il grigio, come su /europa.
     const colorOf = (geo: string): string =>
       geo === "IT" ? theme.italyBlue : AGGREGATES.includes(geo) ? theme.aggregateGrey : (colors.get(geo) ?? theme.aggregateGrey);
@@ -1015,10 +1015,8 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
           "governo evidenziato"
         ),
         span = governmentSpan(governments, periods, government);
-      // La tessera numerica prende il colore della propria linea: azzurro quella dell'Italia,
-      // grigio quella della UE-27. Senza, il numero dell'Italia restava verde (il verde del sito,
-      // che qui non è il colore dell'Italia) e non si legava più alla linea del grafico.
-      // Il verde di .come-va-values b in styles.css resta per /lavoro, che non ha altri paesi.
+      // Le tessere non prendono il colore delle linee: il numero resta nell'inchiostro, come ogni
+      // cifra che non è la risposta della scheda, e il nome del paese dice di quale linea si parla.
       // shown dice se la linea di quel paese è davvero nel grafico: le tessere parlano di
       // Italia e UE-27 anche quando la pastiglia della legenda le ha spente, e senza avviso
       // restava a schermo un numero senza la linea corrispondente.

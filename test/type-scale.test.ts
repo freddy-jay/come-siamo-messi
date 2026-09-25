@@ -122,17 +122,12 @@ const targetsHeading = (selector: string): boolean => {
   return /^(?::is\([^)]*\bh[1-4]\b[^)]*\)|h[1-4]\b)/.test(selector.slice(cut).trim());
 };
 
-// Un titolo che non è un titolo: l'h3 del risultato di /redditi porta la cifra della risposta e la
-// frase che la spiega, e la sua misura è quella delle cifre (la limita il lavoro su T9, decisione
-// del design system). Resta l'unica eccezione, scritta qui con il motivo.
-const FIGURE_HEADINGS = [".income-result-card h3"] as const;
-
 void test("i titoli prendono carattere e misura solo dalla tabella dei ruoli", async () => {
   const found: string[] = [];
   let roles = 0;
   for (const { selector, body } of cssRules(await readText("public/styles.css"))) {
     const headings = selectorList(selector).filter(targetsHeading);
-    if (!headings.length || headings.every(item => FIGURE_HEADINGS.some(figure => item === figure))) continue;
+    if (!headings.length) continue;
     if (/\bfont\s*:[^;]*var\(--type-(display|title-[1-4])\)/.test(body)) {
       roles += 1;
       if (!/letter-spacing\s*:\s*var\(--tracking-/.test(body)) found.push(`${selector}: il ruolo deve dire anche il tracking (var(--tracking-…))`);
@@ -165,4 +160,24 @@ void test("ogni pagina ha un h1 solo, il suo titolo", async () => {
     const count = ((await readText(`public/${page}`)).match(/<h1[\s>]/g) ?? []).length;
     assert.equal(count, 1, `public/${page} ha ${count} h1: il titolo della pagina è uno, ed è un h1`);
   }
+});
+
+// Il numero più grande del sito è il titolo-cifra (--type-hero-figure, 48px): la risposta del
+// carosello, il risultato di /redditi, il totale di una scena. Solo il titolo della pagina, che è
+// testo, sale fino a 56px. Prima il risultato di /redditi arrivava a 72px e due totali a 56px.
+const HERO_FIGURE = 48;
+
+void test("nessuna cifra supera il titolo-cifra da 48px", async () => {
+  const css = await readText("public/styles.css");
+  assert.equal(declaration(rootBlock(css), "--type-hero-figure"), `${HERO_FIGURE}px`);
+  const found: string[] = [];
+  for (const { selector, body } of cssRules(css)) {
+    if (selector.startsWith("@") || selector === ":root") continue;
+    for (const match of body.matchAll(/(?:^|;)\s*(font-size|font)\s*:\s*([^;]+)/g)) {
+      const value = must(match[2], "valore della misura").trim();
+      const sizes = [...value.matchAll(/([\d.]+)(px|rem)\b/g)].map(size => Number(size[1]) * (size[2] === "rem" ? 16 : 1));
+      if (sizes.some(size => size > HERO_FIGURE)) found.push(`${selector} { ${must(match[1], "proprietà")}: ${value} }`);
+    }
+  }
+  assert.deepEqual(found, [], `misure sopra i ${HERO_FIGURE}px fuori dal titolo della pagina (usa var(--type-hero-figure)):\n${found.join("\n")}`);
 });
