@@ -48,7 +48,9 @@ void test("nessun modulo JavaScript pubblicato scrive un colore: solo theme.js l
 void test("ogni variabile letta da theme.js è definita nel blocco :root di styles.css", async () => {
   const [theme, css] = await Promise.all([readText("public/theme.js"), readText("public/styles.css")]);
   const block = rootBlock(css);
-  const names = [...theme.matchAll(/getPropertyValue\("(--[\w-]+)"\)|\bread\("(--[\w-]+)"\)/g)].map(match =>
+  // read() legge un colore, readNumber() una misura della geometria dei grafici: tutte e due
+  // devono trovare la variabile nel blocco :root.
+  const names = [...theme.matchAll(/getPropertyValue\("(--[\w-]+)"\)|\bread(?:Number)?\("(--[\w-]+)"\)/g)].map(match =>
     must(match[1] ?? match[2], "gruppo di cattura del nome della variabile in theme.js")
   );
   assert.ok(names.length > 20, "theme.js deve leggere le variabili con un nome scritto per esteso, o questo controllo non le vede");

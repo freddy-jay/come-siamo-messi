@@ -11,9 +11,26 @@
 // ferma al tema di allora, e il sito ha due temi.
 import { assertNever, must, mustBe } from "./errors.ts";
 import { siteTheme } from "./theme.ts";
+import {
+  axisLine,
+  axisTicks,
+  barRadius,
+  barThickness,
+  chartLine,
+  chartName,
+  chartNumber,
+  chartTooltip,
+  gridLines,
+  markedPoint,
+  pointSize,
+  referenceLine,
+  selectedPoint,
+  textHalo,
+  zeroLine
+} from "./chart-theme.ts";
 import { echartsLibrary } from "./echarts.ts";
 import { escapeHtml } from "./text.ts";
-import type { EChartsGrid, EChartsInstance, EChartsLabel, EChartsMarkLine, EChartsMarkPoint, EChartsSeries, EChartsTooltip } from "./echarts.ts";
+import type { EChartsGrid, EChartsInstance, EChartsLabel, EChartsMarkPoint, EChartsSeries } from "./echarts.ts";
 import type { InflationSnapshot, StateSpendingRegionsSnapshot, TerritorialAccountsSnapshot, TerritorialRegion, Translate } from "./types.ts";
 
 // Gli insiemi chiusi della pagina: la domanda aperta, la vista della domanda 2, la misura
@@ -198,7 +215,11 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
     stateYear: stateSpending?.years.at(-1) ?? null
   };
   const byCode = new Map(accounts.regions.map(region => [region.code, region]));
-  const compact = (): boolean => window.innerWidth < 600;
+  // Nomi abbreviati, margini stretti e meno tacche seguono la larghezza del GRAFICO, non della
+  // finestra (--chart-compact): prima era window.innerWidth < 600, cioè una soglia sulla finestra
+  // diversa da tutte le altre del sito. Lo spessore delle barre lo decide chart-theme.ts.
+  // chartNode si dichiara più sotto, ma questa funzione si chiama solo dopo, a disegno avviato.
+  const compact = (): boolean => chartNode.clientWidth < siteTheme().chart.compact;
   // Etichette dell'asse: il nome ufficiale resta nel selettore, nella tabella e
   // nei riquadri; qui basta che stia nella colonna. Le stesse abbreviazioni valgono
   // per tutti e due i grafici a barre, altrimenti la stessa regione ha due nomi.
@@ -309,16 +330,6 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
   };
 
   const baseGrid = (tall: boolean): EChartsGrid => ({ left: compact() ? 122 : 176, right: compact() ? 50 : 62, top: tall ? 8 : 30, bottom: 30 });
-  const tooltipStyle: EChartsTooltip = {
-    backgroundColor: siteTheme().card,
-    borderColor: siteTheme().axisLine,
-    borderWidth: 1,
-    borderRadius: 4,
-    padding: [8, 12],
-    extraCssText: `box-shadow: ${siteTheme().elevationMedium};`,
-    textStyle: { color: siteTheme().ink, fontSize: 12, fontFamily: siteTheme().fontSans },
-    confine: true
-  };
 
   // L'attacco della pagina è un fatto, non una definizione: appena i dati arrivano
   // sostituiamo il testo di riserva con la risposta per l'anno scelto, come su Europa.
@@ -361,13 +372,15 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
     chartNode.className = "regions-chart tall";
     chartNode.setAttribute("aria-label", t`Residuo fiscale per territorio nel ${year}. I valori sono nella tabella.`);
     chart?.resize();
+    const theme = siteTheme();
     chart?.setOption(
       {
-        animationDuration: 300,
+        // Niente animazione, come in tutti i grafici del sito: le barre che crescevano per 300ms a
+        // ogni cambio d'anno facevano leggere un movimento dove c'è solo un altro anno.
+        animation: false,
         grid: baseGrid(true),
         tooltip: {
-          ...tooltipStyle,
-          trigger: "item",
+          ...chartTooltip(theme, "item"),
           formatter: (params: RegionsItemParams) =>
             `<b>${escapeHtml(must(ascending[params.dataIndex], `riga ${params.dataIndex} della classifica`).name)}</b> · ${year}<br>${escapeHtml(t`Residuo`)}: ${escapeHtml(mld(must(ascending[params.dataIndex], `riga ${params.dataIndex} della classifica`).residual, true))}`
         },
@@ -375,13 +388,11 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
           type: "value",
           splitNumber: compact() ? 3 : 6,
           axisLabel: {
-            color: siteTheme().axisText,
-            fontFamily: siteTheme().fontMono,
-            fontSize: 12,
+            ...axisTicks(theme),
             hideOverlap: true,
             formatter: (value: number) => number(value, 0, true)
           },
-          splitLine: { lineStyle: { color: siteTheme().grid } },
+          splitLine: gridLines(theme),
           axisLine: { show: false },
           axisTick: { show: false }
         },
@@ -392,7 +403,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
             triggerEvent: true,
             axisTick: { show: false },
             axisLine: { show: false },
-            axisLabel: { color: siteTheme().ink, fontSize: compact() ? 12 : 12.5, fontWeight: 600, width: compact() ? 116 : 168, overflow: "truncate" }
+            axisLabel: { ...chartName(theme), width: compact() ? 116 : 168, overflow: "truncate" }
           },
           // Colonna dei valori a destra invece dell'etichetta appesa alla punta: su una
           // barra negativa "destra" è l'estremo dello zero, quindi tutti i numeri negativi
@@ -404,9 +415,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
             axisTick: { show: false },
             axisLine: { show: false },
             axisLabel: {
-              color: siteTheme().ink,
-              fontSize: compact() ? 12 : 12,
-              fontWeight: 700,
+              ...chartNumber(theme, true),
               formatter: (_value: string, index: number) => number(seriesValue(values, index), 1, true)
             }
           }
@@ -415,28 +424,22 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
           {
             type: "bar",
             yAxisIndex: 0,
-            barWidth: compact() ? 18 : 22,
+            barWidth: barThickness(theme, chartNode.clientWidth),
             cursor: "pointer",
             // Tredici barre su ventuno sono larghe fra 1 e 3 pixel: la traccia di fondo dà a
             // ogni riga un corpo visibile e il clic sulla riga (non solo sulla barra) apre la regione.
             showBackground: true,
-            backgroundStyle: { color: siteTheme().trackFill },
+            backgroundStyle: { color: theme.trackFill },
             data: ascending.map(row => ({
               value: Number(billions(row.residual).toFixed(2)),
               itemStyle: {
-                color: row.residual >= 0 ? siteTheme().primary : siteTheme().negative,
-                borderRadius: row.residual >= 0 ? [0, 4, 4, 0] : [4, 0, 0, 4]
+                color: row.residual >= 0 ? theme.primary : theme.negative,
+                borderRadius: barRadius(theme, row.residual)
               }
             })),
-            // Lo zero e’ una linea di struttura, non un dato incerto: senza type ECharts la disegna
-            // tratteggiata, e il tratteggio nel sito significa gia’ altro.
-            markLine: {
-              silent: true,
-              symbol: "none",
-              label: { show: false },
-              lineStyle: { color: siteTheme().ink, width: 1, type: "solid" },
-              data: [{ xAxis: 0 }]
-            }
+            // Lo zero e’ una linea di struttura, non un dato incerto: piena e nel colore dello zero di
+            // tutto il sito (prima era l'inchiostro, solo qui).
+            markLine: zeroLine(theme, "x")
           }
         ]
       },
@@ -502,39 +505,30 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
         ? t`${region.name}: entrate e spese pubbliche dal ${firstYear} al ${lastYear}. I valori sono nella tabella.`
         : t`${region.name}: residuo fiscale dal ${firstYear} al ${lastYear}. I valori sono nella tabella.`
     );
+    const theme = siteTheme();
     // L'etichetta del punto attivo non deve mai finire sul segmento che entra nel punto:
     // sull'ultimo anno non c'è segmento a destra, prima si guarda l'anno precedente.
     const activeLabel = (data: readonly number[], formatter: string): EChartsLabel => ({
       show: true,
       position: index === last ? "right" : index > 0 && seriesValue(data, index - 1) > seriesValue(data, index) ? "bottom" : "top",
       distance: 8,
-      color: siteTheme().ink,
-      fontWeight: 700,
-      fontSize: 12,
+      ...chartName(theme, true),
       formatter,
       // Alone del colore della scheda: senza, la linea passa dentro le cifre e del "+"
       // resta visibile solo il trattino, cioè il segno si legge rovesciato.
-      textBorderColor: siteTheme().card,
-      textBorderWidth: 3
+      ...textHalo(theme)
     });
     const marker = (data: readonly number[], color: string, above: boolean): EChartsMarkPoint => ({
       data: [
         {
           coord: [index, seriesValue(data, index)],
           symbol: "circle",
-          symbolSize: 12,
-          itemStyle: { color, borderColor: siteTheme().card, borderWidth: 2 },
+          symbolSize: pointSize(theme, "selected"),
+          itemStyle: markedPoint(theme, color),
           label: { ...activeLabel(data, number(seriesValue(data, index), 1)), position: above ? "top" : "bottom" }
         }
       ]
     });
-    const zeroLine: EChartsMarkLine = {
-      silent: true,
-      symbol: "none",
-      label: { show: false },
-      lineStyle: { color: siteTheme().ink, width: 1, type: "solid" },
-      data: [{ yAxis: 0 }]
-    };
     const series: readonly EChartsSeries[] = flows
       ? // Niente endLabel: ECharts non gestisce le collisioni fra etichette di fine linea di
         // serie diverse e per quattro regioni (Piemonte, Bolzano, Marche, Umbria) le due
@@ -545,24 +539,24 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
             type: "line",
             data: revenue,
             symbol: "circle",
-            symbolSize: 8,
+            symbolSize: pointSize(theme, "series"),
             showSymbol: false,
-            lineStyle: { color: siteTheme().primary, width: 2.5 },
-            itemStyle: { color: siteTheme().primary },
+            lineStyle: chartLine(theme, theme.primary),
+            itemStyle: { color: theme.primary },
             emphasis: { focus: "none" },
-            markPoint: marker(revenue, siteTheme().primary, seriesValue(revenue, index) >= seriesValue(spending, index))
+            markPoint: marker(revenue, theme.primary, seriesValue(revenue, index) >= seriesValue(spending, index))
           },
           {
             name: t`Spese`,
             type: "line",
             data: spending,
             symbol: "circle",
-            symbolSize: 8,
+            symbolSize: pointSize(theme, "series"),
             showSymbol: false,
-            lineStyle: { color: siteTheme().accent, width: 2.5 },
-            itemStyle: { color: siteTheme().accent },
+            lineStyle: chartLine(theme, theme.accent),
+            itemStyle: { color: theme.accent },
             emphasis: { focus: "none" },
-            markPoint: marker(spending, siteTheme().accent, seriesValue(spending, index) > seriesValue(revenue, index))
+            markPoint: marker(spending, theme.accent, seriesValue(spending, index) > seriesValue(revenue, index))
           }
         ]
       : // Blu sopra lo zero, rosso sotto: la domanda 1 insegna quel codice colore una
@@ -575,20 +569,20 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
             type: "line",
             data: residuals,
             symbol: "circle",
-            symbolSize: 7,
+            symbolSize: pointSize(theme, "series"),
             showSymbol: false,
             cursor: "pointer",
             z: 3,
-            lineStyle: { color: siteTheme().ink, width: 2 },
-            itemStyle: { color: siteTheme().ink },
+            lineStyle: chartLine(theme, theme.ink),
+            itemStyle: { color: theme.ink },
             emphasis: { focus: "none" },
             markPoint: {
               data: [
                 {
                   coord: [index, seriesValue(residuals, index)],
                   symbol: "circle",
-                  symbolSize: 12,
-                  itemStyle: { color: siteTheme().ink, borderColor: siteTheme().card, borderWidth: 2 },
+                  symbolSize: pointSize(theme, "selected"),
+                  itemStyle: selectedPoint(theme),
                   label: activeLabel(
                     residuals,
                     compact() ? number(seriesValue(residuals, index), 1, true) : `${number(seriesValue(residuals, index), 1, true)} ${t`mld`}`
@@ -596,7 +590,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
                 }
               ]
             },
-            markLine: zeroLine
+            markLine: zeroLine(theme, "y")
           },
           {
             type: "line",
@@ -605,7 +599,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
             symbol: "none",
             z: 1,
             lineStyle: { opacity: 0 },
-            areaStyle: { color: siteTheme().primaryFill, origin: 0 }
+            areaStyle: { color: theme.primaryFill, origin: 0 }
           },
           {
             type: "line",
@@ -614,32 +608,21 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
             symbol: "none",
             z: 1,
             lineStyle: { opacity: 0 },
-            areaStyle: { color: siteTheme().negativeFill, origin: 0 }
+            areaStyle: { color: theme.negativeFill, origin: 0 }
           }
         ];
     chart?.resize();
     chart?.setOption(
       {
-        animationDuration: 300,
+        animation: false,
         // Spazio a destra per l'etichetta del punto attivo quando cade sull'ultimo anno,
         // in tutte e due le viste: prima la vista flussi ne prendeva 96px su 341 per le
         // etichette di fine linea e la vista residuo appena 16, e il numero usciva dal bordo.
+        // Nessuna legenda dentro la tela: entrate e spese sono già nominate, con il loro colore,
+        // nella riga sopra il grafico, come le legende di tutto il sito.
         grid: { left: compact() ? 46 : 58, right: compact() ? 48 : 74, top: 32, bottom: 32 },
-        legend: flows
-          ? {
-              top: 0,
-              right: 0,
-              icon: "roundRect",
-              itemWidth: 14,
-              itemHeight: 6,
-              textStyle: { color: siteTheme().ink, fontWeight: 600, fontFamily: siteTheme().fontSans },
-              data: [t`Entrate`, t`Spese`]
-            }
-          : undefined,
         tooltip: {
-          ...tooltipStyle,
-          trigger: "axis",
-          axisPointer: { type: "line", lineStyle: { color: siteTheme().ink, width: 1 } },
+          ...chartTooltip(theme, "axis"),
           formatter: (params: readonly RegionsAxisParams[]) => {
             const k = must(params[0], "primo elemento del tooltip").dataIndex;
             return `<b>${escapeHtml(region.name)}</b> · ${years[k]}<br>${escapeHtml(t`Entrate`)} ${escapeHtml(number(seriesValue(revenue, k)))} ${escapeHtml(t`mld €`)} · ${escapeHtml(t`Spese`)} ${escapeHtml(number(seriesValue(spending, k)))} ${escapeHtml(t`mld €`)}<br>${escapeHtml(t`Residuo`)} ${escapeHtml(number(seriesValue(residuals, k), 1, true))} ${escapeHtml(t`mld €`)}`;
@@ -652,14 +635,13 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
           data: years,
           boundaryGap: false,
           axisLabel: {
-            color: siteTheme().axisText,
-            fontSize: 12,
+            ...axisTicks(theme),
             interval: (index: number) => {
               const step = compact() ? 6 : 3;
               return index === last || (index % step === 0 && last - index >= step / 2);
             }
           },
-          axisLine: { lineStyle: { color: siteTheme().axisLine } },
+          axisLine: axisLine(theme),
           axisTick: { show: false }
         },
         yAxis: {
@@ -668,9 +650,9 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
           name: t`mld €`,
           nameLocation: "end",
           nameGap: 8,
-          nameTextStyle: { color: siteTheme().axisText, fontSize: 12, align: "left" },
-          axisLabel: { color: siteTheme().axisText, fontFamily: siteTheme().fontMono, fontSize: 12, formatter: (value: number) => number(value, 0) },
-          splitLine: { lineStyle: { color: siteTheme().grid } },
+          nameTextStyle: { ...axisTicks(theme), align: "left" },
+          axisLabel: { ...axisTicks(theme), formatter: (value: number) => number(value, 0) },
+          splitLine: gridLines(theme),
           axisLine: { show: false }
         },
         series
@@ -773,13 +755,13 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
       lowest = must(rows.at(-1), "regione con il valore più basso");
     const axisMax = niceMax(Math.max(highest.value, italyValue ?? 0));
     chart?.resize();
+    const theme = siteTheme();
     chart?.setOption(
       {
-        animationDuration: 300,
+        animation: false,
         grid: { ...baseGrid(true), top: 32, right: compact() ? 56 : 70 },
         tooltip: {
-          ...tooltipStyle,
-          trigger: "item",
+          ...chartTooltip(theme, "item"),
           formatter: (params: RegionsItemParams) =>
             `<b>${escapeHtml(must(ascending[params.dataIndex], `riga ${params.dataIndex} della classifica`).name)}</b> · ${year}<br>${escapeHtml(format(params.value))} ${escapeHtml(unit)}`
         },
@@ -791,12 +773,11 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
           max: axisMax,
           splitNumber: compact() ? 3 : 5,
           axisLabel: {
-            color: siteTheme().axisText,
-            fontSize: 12,
+            ...axisTicks(theme),
             hideOverlap: true,
             formatter: (value: number) => (measure === "perCapita" ? grouped(value, 0) : format(value))
           },
-          splitLine: { lineStyle: { color: siteTheme().grid } },
+          splitLine: gridLines(theme),
           axisLine: { show: false },
           axisTick: { show: false }
         },
@@ -806,7 +787,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
             data: ascending.map(row => shortName(row.name)),
             axisTick: { show: false },
             axisLine: { show: false },
-            axisLabel: { color: siteTheme().ink, fontSize: compact() ? 12 : 12.5, fontWeight: 600, width: compact() ? 116 : 168, overflow: "truncate" }
+            axisLabel: { ...chartName(theme), width: compact() ? 116 : 168, overflow: "truncate" }
           },
           // Come nella domanda 1: i valori in colonna, così la linea Italia non attraversa
           // più le cifre delle regioni vicine alla media, che sono quelle che contano.
@@ -817,9 +798,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
             axisTick: { show: false },
             axisLine: { show: false },
             axisLabel: {
-              color: siteTheme().ink,
-              fontSize: compact() ? 12 : 12,
-              fontWeight: 700,
+              ...chartNumber(theme, true),
               formatter: (_value: string, index: number) => format(must(ascending[index], `riga ${index} della classifica`).value)
             }
           }
@@ -828,32 +807,19 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
           {
             type: "bar",
             yAxisIndex: 0,
-            barWidth: compact() ? 18 : 22,
+            barWidth: barThickness(theme, chartNode.clientWidth),
             data: ascending.map(row => Number(row.value.toFixed(2))),
-            itemStyle: { color: siteTheme().primary, borderRadius: [0, 4, 4, 0] },
+            itemStyle: { color: theme.primary, borderRadius: barRadius(theme, highest.value) },
             showBackground: true,
-            backgroundStyle: { color: siteTheme().trackFill },
+            backgroundStyle: { color: theme.trackFill },
             // Il tratteggio qui e’ voluto e dichiarato: e’ un riferimento (il valore Italia), non una
             // linea di struttura. Grigio e non rosso: nella domanda 1 il rosso è il segno del dato
             // ("riceve più di quanto versa") e riusarlo qui fa leggere l'Italia come una soglia negativa.
+            // È la stessa linea di riferimento della classifica di /europa (chart-theme.ts).
             markLine:
               italyValue === null || measure === "total"
                 ? undefined
-                : {
-                    silent: true,
-                    symbol: "none",
-                    lineStyle: { color: siteTheme().axisText, width: 1.5, type: "dashed" },
-                    label: {
-                      position: "end",
-                      color: siteTheme().ink,
-                      fontWeight: 700,
-                      fontSize: 12,
-                      textBorderColor: siteTheme().card,
-                      textBorderWidth: 3,
-                      formatter: `${t`Italia`} ${format(italyValue)}`
-                    },
-                    data: [{ xAxis: Number(italyValue.toFixed(2)) }]
-                  }
+                : referenceLine(theme, "x", Number(italyValue.toFixed(2)), `${t`Italia`} ${format(italyValue)}`, "end")
           }
         ]
       },
@@ -960,7 +926,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
     // Dentro la griglia basta toccare un punto qualsiasi della riga (domanda 1) o della
     // colonna dell'anno (domanda 2): con barre da 1-3px e anni larghi 12px il bersaglio
     // esatto non è centrabile col dito. Fuori dalla griglia non succede niente, altrimenti
-    // toccare la legenda della vista flussi cambierebbe l'anno.
+    // toccare il nome dell'asse o un margine cambierebbe l'anno.
     chart.getZr().on("click", event => {
       const point: readonly [number, number] = [event.offsetX, event.offsetY];
       if (!chart.containPixel({ gridIndex: 0 }, point)) return;

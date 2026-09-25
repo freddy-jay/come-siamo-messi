@@ -13,6 +13,23 @@ import {
 } from "./europe-model.ts";
 import type { EuropeDisplayUnit, EuropeRankedRow, EuropeRanking } from "./europe-model.ts";
 import { siteTheme } from "./theme.ts";
+import {
+  axisLine,
+  axisTicks,
+  barRadius,
+  barThickness,
+  chartGrid,
+  chartLine,
+  chartName,
+  chartNumber,
+  chartTooltip,
+  denseSeries,
+  flaggedPoint,
+  gridLines,
+  labelChip,
+  pointSize,
+  referenceLine
+} from "./chart-theme.ts";
 import { must, mustBe, PortalError } from "./errors.ts";
 import { echartsLibrary } from "./echarts.ts";
 import { escapeHtml } from "./text.ts";
@@ -472,30 +489,31 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
     // ritrova accanto al nome del paese, azzurro per l'Italia.
     // Le righe scendono dal valore più alto al più basso, come le linee sul bordo destro: così la
     // riga in cima al riquadro è la linea in cima al grafico.
-    const tooltip = {
-      trigger: "axis",
-      confine: true,
-      formatter: (params: readonly EuropeTooltipParam[]): string =>
-        [...params]
-          .sort((a, b) => (b.data?.value ?? -Infinity) - (a.data?.value ?? -Infinity))
-          .map(p => {
-            const cell = must(p.data, "punto della serie nel tooltip");
-            return `${p.marker ?? ""}${escapeHtml(p.seriesName)}: ${escapeHtml(format(cell.value))}${cell.flag ? ` [${escapeHtml(flags(cell.flag))}]` : ""}`;
-          })
-          .join("<br>")
-    };
-    el("[data-bars]").style.height = `${visibleRows.length * 42 + 55}px`;
+    const tooltipRows = (params: readonly EuropeTooltipParam[]): string =>
+      [...params]
+        .sort((a, b) => (b.data?.value ?? -Infinity) - (a.data?.value ?? -Infinity))
+        .map(p => {
+          const cell = must(p.data, "punto della serie nel tooltip");
+          return `${p.marker ?? ""}${escapeHtml(p.seriesName)}: ${escapeHtml(format(cell.value))}${cell.flag ? ` [${escapeHtml(flags(cell.flag))}]` : ""}`;
+        })
+        .join("<br>");
+    // Stile di tooltip, testi, assi, spessori e punti: tutto da chart-theme.ts, come negli altri
+    // grafici del sito. Prima questi due grafici non ne dichiaravano nessuno e restavano ai valori
+    // di ECharts: carattere di ripiego del browser, 13px, tooltip bianco anche nel tema scuro.
+    const theme = siteTheme();
+    const barsNode = el("[data-bars]");
+    barsNode.style.height = `${visibleRows.length * theme.chart.row + 55}px`;
     bars?.resize();
-    // Lo spazio delle etichette è dichiarato (8 di margine + i 106 dei due blocchi qui sotto)
+    const barSize = barThickness(theme, barsNode.clientWidth);
+    // Lo spazio delle etichette è dichiarato (8 di margine + i 116 dei due blocchi qui sotto)
     // invece che misurato da containLabel: alla prima resa containLabel ne riservava meno e la
     // colonna delle posizioni finiva fuori dal riquadro, per ricomparire solo al primo tocco.
     bars?.setOption(
       {
         animation: false,
-        grid: { left: 128, right: 80, top: 24, bottom: 8 },
+        grid: chartGrid(theme, { left: 128, right: 80, containLabel: false }),
         tooltip: {
-          ...tooltip,
-          trigger: "item",
+          ...chartTooltip(theme, "item"),
           formatter: (p: EuropeIndexParam): string => {
             const row = must(visibleRows[p.dataIndex], "riga della classifica nel tooltip");
             return `${escapeHtml(label(row.geo))}: ${showCell(row)}`;
@@ -514,13 +532,15 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
             // 32px bastano al numero più lungo con il segno di pari merito ("27="), 84 al nome più lungo
             // ("Lussemburgo"): insieme fanno i 116 riservati da grid.left, meno gli 8 di margine.
           }),
+          // La posizione è un numero in colonna (Roboto Mono), il nome un nome (Titillium); l'Italia
+          // in grassetto in tutti e due i blocchi.
           axisLabel: {
-            fontSize: 13,
+            ...chartName(theme),
             rich: {
-              rn: { width: 32, align: "left", color: siteTheme().ink },
-              rb: { width: 32, align: "left", fontWeight: 700, color: siteTheme().ink },
-              n: { width: 84, align: "left", overflow: "truncate", color: siteTheme().ink },
-              b: { width: 84, align: "left", fontWeight: 700, overflow: "truncate", color: siteTheme().ink }
+              rn: { width: 32, align: "left", ...chartNumber(theme, false, theme.ink) },
+              rb: { width: 32, align: "left", ...chartNumber(theme, true) },
+              n: { width: 84, align: "left", overflow: "truncate", ...chartName(theme) },
+              b: { width: 84, align: "left", overflow: "truncate", ...chartName(theme, true) }
             }
           },
           axisTick: { show: false },
@@ -529,36 +549,17 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
         series: [
           {
             type: "bar",
-            data: visibleRows.map(row => ({ value: row.value, itemStyle: { color: row.geo === "IT" ? siteTheme().italyBlue : siteTheme().barGrey } })),
-            barMaxWidth: 22,
+            data: visibleRows.map(row => ({
+              value: row.value,
+              itemStyle: { color: row.geo === "IT" ? theme.italyBlue : theme.barGrey, borderRadius: barRadius(theme, row.value) }
+            })),
+            barMaxWidth: barSize,
             // Il riferimento UE-27 è un aggregato, non un paese: grigio tratteggiato come le sue
             // linee nella serie storica. Azzurro resta solo l'Italia. Passa sopra le barre (prima
             // stava sotto con z: 0 e si vedeva solo negli spazi fra una riga e l'altra), su un alone
             // chiaro perché il grigio su una barra scura sparirebbe, e porta scritto che cos'è, così
             // il tratteggio resta leggibile anche alla ventesima riga della classifica completa.
-            markLine: {
-              z: 6,
-              silent: true,
-              symbol: "none",
-              label: { show: false },
-              data: [
-                { xAxis: aggregate.value, lineStyle: { color: siteTheme().card, type: "solid", width: 6 } },
-                {
-                  xAxis: aggregate.value,
-                  lineStyle: { color: siteTheme().aggregateGrey, type: "dashed", width: 2 },
-                  label: {
-                    show: true,
-                    position: "start",
-                    formatter: t`UE-27`,
-                    color: siteTheme().ink,
-                    fontSize: 12,
-                    backgroundColor: siteTheme().card,
-                    padding: [1, 3],
-                    borderRadius: 3
-                  }
-                }
-              ]
-            }
+            markLine: isFiniteNumber(aggregate.value) ? referenceLine(theme, "x", aggregate.value, t`UE-27`, "start") : undefined
           },
           // Le etichette dei valori stanno in una serie gemella trasparente e sovrapposta (barGap
           // -100%), disegnata sopra la linea di riferimento: dentro una sola serie ECharts non può
@@ -570,17 +571,14 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
             silent: true,
             z: 7,
             barGap: "-100%",
-            barMaxWidth: 22,
+            barMaxWidth: barSize,
             itemStyle: { color: "transparent" },
             data: visibleRows.map(row => row.value),
             label: {
               show: true,
               position: "right",
-              backgroundColor: siteTheme().card,
-              padding: [1, 3],
-              borderRadius: 3,
-              color: siteTheme().ink,
-              fontSize: 12,
+              ...labelChip(theme),
+              ...chartName(theme, true),
               formatter: (p: EuropeValueParam): string => {
                 const row = must(visibleRows[p.dataIndex], "riga della classifica sotto l'etichetta");
                 return format(p.value) + (row.flag ? ` [${row.flag}]` : "");
@@ -592,37 +590,49 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
       true
     );
     const shownFlags: EuropeObservation[] = [];
+    // Su un telefono con venticinque anni di punti quelli dei paesi scendono di un pixel.
+    const dense = denseSeries(theme, historyYearsList.length, el("[data-history]").clientWidth);
     historyOption = {
       animation: false,
       color: visibleGeos.map(geo => historyColor(geo)),
       legend: { show: false },
-      grid: { left: 4, right: 12, top: 16, bottom: 24, containLabel: true },
+      grid: chartGrid(theme, { top: 16 }),
       tooltip: {
-        ...tooltip,
-        formatter: (params: readonly EuropeTooltipParam[]): string => `${escapeHtml(params[0]?.axisValue ?? "")}<br>${tooltip.formatter(params)}`
+        ...chartTooltip(theme, "axis"),
+        formatter: (params: readonly EuropeTooltipParam[]): string => `${escapeHtml(params[0]?.axisValue ?? "")}<br>${tooltipRows(params)}`
       },
-      xAxis: { type: "category", data: historyYearsList },
-      yAxis: { type: "value", axisLabel: { formatter: (value: number): string => formatAxis(value) } },
+      xAxis: {
+        type: "category",
+        data: historyYearsList,
+        boundaryGap: false,
+        axisLine: axisLine(theme),
+        axisTick: { show: false },
+        axisLabel: axisTicks(theme)
+      },
+      yAxis: { type: "value", axisLabel: { ...axisTicks(theme), formatter: (value: number): string => formatAxis(value) }, splitLine: gridLines(theme) },
       // La linea dell'Italia è nettamente più spessa e passa sopra le altre: è il paese di cui
-      // parla la pagina, si deve trovare senza cercare la pastiglia nella legenda.
-      series: visibleGeos.map(geo => ({
-        type: "line",
-        name: AGGREGATES.includes(geo) ? (geo === "EA21" ? t`Area euro` : t`UE-27`) : label(geo),
-        connectNulls: false,
-        symbol: "circle",
-        symbolSize: geo === "IT" ? 7 : 5,
-        z: geo === "IT" ? 5 : 3,
-        lineStyle: { width: geo === "IT" ? 4 : 1.75, type: AGGREGATES.includes(geo) ? "dashed" : "solid" },
-        // Un punto segnalato dalla fonte (provvisorio, stimato, interruzione di serie) si disegna
-        // vuoto: su venticinque anni un salto di definizione non deve sembrare un fatto.
-        data: historyYearsList.map(historyYear => {
-          const cell = observation(snapshot, state.metric, state.unit, geo, historyYear);
-          if (cell.flag) shownFlags.push(cell);
-          return cell.flag
-            ? { ...cell, symbolSize: geo === "IT" ? 8 : 6, itemStyle: { color: siteTheme().card, borderColor: historyColor(geo), borderWidth: 2 } }
-            : cell;
-        })
-      }))
+      // parla la pagina, si deve trovare senza cercare la pastiglia nella legenda. Gli aggregati
+      // sono tratteggiati, l'area euro punteggiata, come su /crescita e /pressione-fiscale.
+      series: visibleGeos.map(geo => {
+        const italy = geo === "IT";
+        const size = pointSize(theme, italy ? "focus" : "peer", dense);
+        return {
+          type: "line",
+          name: AGGREGATES.includes(geo) ? (geo === "EA21" ? t`Area euro` : t`UE-27`) : label(geo),
+          connectNulls: false,
+          symbol: "circle",
+          symbolSize: size,
+          z: italy ? 5 : 3,
+          lineStyle: chartLine(theme, historyColor(geo), italy ? "focus" : "peer", geo === "EA21" ? "dotted" : AGGREGATES.includes(geo) ? "dashed" : "solid"),
+          // Un punto segnalato dalla fonte (provvisorio, stimato, interruzione di serie) si disegna
+          // vuoto: su venticinque anni un salto di definizione non deve sembrare un fatto.
+          data: historyYearsList.map(historyYear => {
+            const cell = observation(snapshot, state.metric, state.unit, geo, historyYear);
+            if (cell.flag) shownFlags.push(cell);
+            return cell.flag ? { ...cell, ...flaggedPoint(theme, historyColor(geo), size) } : cell;
+          })
+        };
+      })
     };
     // Le stesse sigle della classifica, ma calcolate sulle linee accese: prima la riga delle
     // segnalazioni parlava solo delle righe della classifica.

@@ -393,6 +393,41 @@
                       è tarato ch, quindi 75 caratteri stanno in circa 65ch. Stima del portale,
                       non del sistema: da rimisurare in pagina alla verifica visiva */
 
+  /* ---------------------------------------------------------------- grafici
+     La geometria di tutti i grafici, scritta una volta sola. La legge theme.ts (siteTheme().chart)
+     e la usa src/site/chart-theme.ts, l'unico modulo che decide testi, tooltip, assi, linee, punti
+     e barre: le pagine passano i dati e scelgono un ruolo ("la linea dell'Italia"), mai un numero.
+     Prima ogni modulo scriveva i suoi e le pagine erano scivolate l'una dall'altra: linee da 2,
+     2,2 e 3, punti da 4, 7, 8 e 12, barre da 24, testo a 12,5, 13 e 15px, un peso 800 che
+     Titillium non ha. I valori sono quelli che la maggior parte dei grafici usava già.
+     Le soglie sono larghezze del GRAFICO, non della finestra: le decisioni che riguardano la
+     finestra (il sankey compatto) usano i punti di rottura del foglio, 576, 768, 992 e 1200. */
+  --chart-font-size: 12px;        /* ogni testo dentro un grafico: nomi, tacche, etichette, tooltip */
+  --chart-line: 2.5px;            /* la serie del grafico, o più misure alla pari */
+  --chart-line-focus: 4px;        /* l'Italia fra altri paesi: la più spessa, sopra le altre */
+  --chart-line-peer: 1.75px;      /* gli altri paesi, gli aggregati, i governi non scelti */
+  --chart-point: 6px;
+  --chart-point-selected: 11px;   /* l'anno scelto, il punto da guardare di una serie */
+  --chart-point-focus: 7px;       /* i punti della linea dell'Italia */
+  --chart-point-peer: 5px;        /* i punti degli altri paesi */
+  --chart-ring: 2px;              /* il filo intorno al punto scelto o segnalato dalla fonte */
+  --chart-bar: 22px;
+  --chart-bar-compact: 18px;      /* sotto --chart-narrow */
+  --chart-row: 42px;              /* una riga della classifica dei paesi */
+  --chart-stack: 72px;            /* lo spessore della barra a tasselli */
+  --chart-grid-top: 24px;         /* i quattro margini del disegno dentro il riquadro */
+  --chart-grid-right: 16px;
+  --chart-grid-bottom: 8px;
+  --chart-grid-left: 12px;
+  --chart-link-opacity: 0.58;     /* i flussi del sankey */
+  --chart-band-names: 480px;      /* sotto: i nomi dei governi escono dalle fasce */
+  --chart-narrow: 520px;          /* sotto: barre sottili, etichette con la sola percentuale */
+  --chart-stack-names: 560px;     /* sotto: niente nomi dentro i tasselli */
+  --chart-compact: 600px;         /* sotto: nomi abbreviati, margini stretti, meno tacche */
+  --chart-wide: 700px;            /* sopra: gli assi del tempo chiedono più tacche */
+  --chart-height: clamp(250px, 34vw, 380px);       /* la serie storica dentro una scheda */
+  --chart-height-stage: clamp(280px, 24vw, 360px); /* il palco degli esploratori */
+
   /* ---------------------------------------------------------------- testo dentro un riempimento
      Il testo che sta SOPRA una tinta piena del sito, non sopra una superficie. Erano la parola
      chiave `white` scritta trentadue volte nel foglio (che test/theme.test.ts non vede: non è un
@@ -884,7 +919,7 @@ html.nav-locked { overflow: hidden; }
 .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--on-dark-accent); box-shadow: var(--halo-live); }
 .sankey-scroll { padding: 16px 16px 0; }
 /* Il sankey si adatta sempre alla larghezza disponibile: niente scroll orizzontale,
-   nemmeno su tablet. Sotto i 760px passa in più alla geometria compatta (vedi app.js). */
+   nemmeno su tablet. Sotto i 768px passa in più alla geometria compatta (vedi app/home.ts). */
 .sankey-echart { width: 100%; }
 .sankey-detail { position: relative; padding: 32px; display: grid; grid-template-columns: .34fr .66fr; gap: 32px 48px; border-top: 1px solid var(--line); background: var(--surface-soft); }
 .sankey-detail[hidden] { display: none; }
@@ -1010,10 +1045,10 @@ html.nav-locked { overflow: hidden; }
 /* Grafici ECharts: riempiono il contenitore, niente scroll orizzontale né sfumature ai bordi
    (la libreria ridisegna alla larghezza disponibile, anche su mobile). */
 /* L'altezza dei grafici segue lo schermo: compatta su mobile, ampia su desktop. */
-.analysis-echart { width: 100%; height: clamp(250px, 34vw, 380px); }
+.analysis-echart { width: 100%; height: var(--chart-height); }
 /* Il grafico di scena segue la larghezza del palco come gli altri widget (flow-steps,
    stack-board): a 780px fissi restava una scatolina centrata con mezzo schermo vuoto. */
-.stage-echart { width: min(100%, 1020px); max-width: none; height: clamp(280px, 24vw, 360px); margin-inline: auto; }
+.stage-echart { width: min(100%, 1020px); max-width: none; height: var(--chart-height-stage); margin-inline: auto; }
 .stack-echart { max-width: none; height: 96px; }
 .history-echart { height: 330px; }
 .detail-echart { height: 260px; }

@@ -6,13 +6,28 @@ import type { AppContext } from "../context.ts";
 import { mustBe } from "../errors.ts";
 import { changePercent, decimalFormatter, escapeHtml, escapeLabel, formatCompactMoney, formatPercent } from "./format.ts";
 import { siteTheme } from "../theme.ts";
+import {
+  axisLine,
+  axisTicks,
+  bandLabel,
+  barRadius,
+  chartGrid,
+  chartLine,
+  chartName,
+  chartTooltip,
+  gridLines,
+  pointSize,
+  selectedPoint,
+  seriesBreak,
+  tileBorder,
+  tileRadius
+} from "../chart-theme.ts";
 import { t } from "./i18n.ts";
 import { realFactor } from "./inflation.ts";
 import { echartsLibrary } from "../echarts.ts";
 import type {
   EChartsAxisTooltipParams,
   EChartsInstance,
-  EChartsItemStyle,
   EChartsItemTooltipParams,
   EChartsLabelParams,
   EChartsLike,
@@ -198,14 +213,11 @@ function compareSummary(
   return lines.join("");
 }
 
-// La palette del grafico: su fondi scuri (pannello storico, scheda interessi) si inverte.
+// I due colori della serie: su fondi scuri (pannello storico, scheda interessi) si inverte. Assi,
+// griglia, punto scelto e cursore li decide chart-theme.ts con lo stesso interruttore dark.
 interface TimeLinePalette {
   readonly line: string;
   readonly area: string;
-  readonly axis: string;
-  readonly axisLine: string;
-  readonly grid: string;
-  readonly selected: EChartsItemStyle;
 }
 
 // Il pannello del confronto vive accanto al grafico: così ogni serie del sito lo eredita
@@ -243,26 +255,11 @@ export function renderEchartsTimeLine(
   } = options;
   const library = echartsLibrary();
   if (!library || !container) return;
+  const theme = siteTheme();
   // Su fondi scuri (pannello storico, scheda interessi) la palette si inverte: la linea prende
   // il gradino chiaro del primario, i testi sono bianchi attenuati, il punto selezionato è
   // bianco con un anello del fondo, che lo stacca dalla linea.
-  const palette: TimeLinePalette = dark
-    ? {
-        line: siteTheme().onDarkAccent,
-        area: siteTheme().onDarkAccentArea,
-        axis: siteTheme().onDarkAxis,
-        axisLine: siteTheme().onDarkAxisLine,
-        grid: siteTheme().onDarkGrid,
-        selected: { color: siteTheme().selectedInverse, borderColor: siteTheme().surfaceDark, borderWidth: 2 }
-      }
-    : {
-        line: siteTheme().primary,
-        area: siteTheme().primaryArea,
-        axis: siteTheme().axisText,
-        axisLine: siteTheme().axisLine,
-        grid: siteTheme().grid,
-        selected: { color: siteTheme().selected, borderColor: siteTheme().selectedRing, borderWidth: 2 }
-      };
+  const palette: TimeLinePalette = dark ? { line: theme.onDarkAccent, area: theme.onDarkAccentArea } : { line: theme.primary, area: theme.primaryArea };
   const chart = chartFor(library, container);
   const years = points.map(item => item.year);
   // Interruzioni di serie (cambi di definizione, inizio delle previsioni): una linea
@@ -287,31 +284,26 @@ export function renderEchartsTimeLine(
   const markAreas = (): EChartsMarkArea | undefined => {
     const ranges: (readonly [EChartsMarkAreaBound, EChartsMarkAreaBound])[] = [];
     if (firstProjected >= 0)
-      ranges.push([
-        { name: t`Previsione`, xAxis: Math.max(firstProjected - 1, 0), itemStyle: { color: siteTheme().forecastBand } },
-        { xAxis: points.length - 1 }
-      ]);
+      ranges.push([{ name: t`Previsione`, xAxis: Math.max(firstProjected - 1, 0), itemStyle: { color: theme.forecastBand } }, { xAxis: points.length - 1 }]);
     const compare = ctx.chartCompare.get(container);
     if (compare)
       ranges.push([
-        { xAxis: Math.min(compare.from, compare.to), itemStyle: { color: dark ? siteTheme().compareBandDark : siteTheme().compareBand } },
+        { xAxis: Math.min(compare.from, compare.to), itemStyle: { color: dark ? theme.compareBandDark : theme.compareBand } },
         { xAxis: Math.max(compare.from, compare.to) }
       ]);
     return ranges.length
       ? {
           silent: true,
-          label: { show: true, position: "insideTop", color: dark ? siteTheme().onDarkLabel : siteTheme().forecastLabel, fontSize: 12, fontWeight: 700 },
+          label: { show: true, position: "insideTop", ...bandLabel(theme, true, dark ? theme.onDarkLabel : theme.forecastLabel) },
           data: ranges
         }
       : undefined;
   };
   chart.setOption({
     animation: false,
-    grid: { left: 12, right: 16, top: 24, bottom: 8, containLabel: true },
+    grid: chartGrid(theme),
     tooltip: {
-      trigger: "axis",
-      triggerOn: "mousemove|click",
-      axisPointer: { type: "line", lineStyle: { color: dark ? siteTheme().pointerInverse : siteTheme().pointer, width: 1 } },
+      ...chartTooltip(theme, "axis", dark),
       formatter: (params: readonly EChartsAxisTooltipParams[]): string => {
         // Se la libreria chiama il formatter senza nessun punto sotto il puntatore non
         // c'è niente da dire: il tooltip resta chiuso invece di fermare la pagina.
@@ -320,22 +312,15 @@ export function renderEchartsTimeLine(
         const point = points[head.dataIndex];
         if (!point || !isFiniteValue(point.value)) return t`${head.axisValue}: dato non disponibile`;
         return `${head.axisValue}: ${formatValue(point.value)}${point.projected ? `<br>${t`previsione, non dato osservato`}` : ""}${point.flag ? `<br>${breakLabel}` : ""}`;
-      },
-      backgroundColor: siteTheme().card,
-      borderColor: siteTheme().axisLine,
-      borderWidth: 1,
-      borderRadius: 4,
-      padding: [8, 12],
-      extraCssText: `box-shadow: ${siteTheme().elevationMedium};`,
-      textStyle: { color: siteTheme().ink, fontSize: 12, fontFamily: siteTheme().fontSans }
+      }
     },
     xAxis: {
       type: "category",
       data: years,
       boundaryGap: false,
-      axisLine: { lineStyle: { color: palette.axisLine } },
+      axisLine: axisLine(theme, dark),
       axisTick: { show: false },
-      axisLabel: { color: palette.axis, fontFamily: siteTheme().fontMono, fontSize: 12 }
+      axisLabel: axisTicks(theme, dark)
     },
     yAxis: {
       type: "value",
@@ -343,8 +328,8 @@ export function renderEchartsTimeLine(
       // per gli importi di bilancio invece lo zero resta il riferimento.
       min: zeroBased ? 0 : undefined,
       scale: !zeroBased,
-      axisLabel: { color: palette.axis, fontFamily: siteTheme().fontMono, fontSize: 12, formatter: (value: number): string => shortFormat(value) },
-      splitLine: { lineStyle: { color: palette.grid } }
+      axisLabel: { ...axisTicks(theme, dark), formatter: (value: number): string => shortFormat(value) },
+      splitLine: gridLines(theme, dark)
     },
     series: [
       {
@@ -352,16 +337,16 @@ export function renderEchartsTimeLine(
         symbol: "circle",
         data: points.map(item => ({
           value: isFiniteValue(item.value) ? item.value : null,
-          symbolSize: item.year === selectedYear ? 11 : 6,
-          itemStyle: item.year === selectedYear ? palette.selected : { color: item.projected ? siteTheme().forecast : palette.line }
+          symbolSize: pointSize(theme, item.year === selectedYear ? "selected" : "series"),
+          itemStyle: item.year === selectedYear ? selectedPoint(theme, dark) : { color: item.projected ? theme.forecast : palette.line }
         })),
-        lineStyle: { color: palette.line, width: 2.5 },
+        lineStyle: chartLine(theme, palette.line),
         areaStyle: zeroBased ? { color: palette.area } : undefined,
         markLine: breakLines.length
           ? {
               silent: true,
               symbol: "none",
-              lineStyle: { color: siteTheme().forecast, type: "dashed", width: 1.5, opacity: 0.6 },
+              lineStyle: seriesBreak(theme),
               data: breakLines
             }
           : undefined,
@@ -550,29 +535,26 @@ export function renderEchartsSparkline(container: HTMLElement | null, bars: read
   if (!library || !container || !bars.length) return;
   const { ariaTitle, formatValue, axis = false, highlight, shape = "bars" } = options;
   const chart = chartFor(library, container);
+  const theme = siteTheme();
   container.setAttribute("aria-label", ariaTitle);
   const last = bars.length - 1;
   const filled = highlight ?? last;
+  // Il punto da guardare della linea è largo --chart-point-selected: quando cade sul valore più
+  // alto (o sul più basso) gli serve mezzo punto di margine, o la libreria lo taglia sul bordo.
+  const edge = shape === "line" ? Math.ceil(pointSize(theme, "selected") / 2) : 2;
   chart.setOption({
     animation: false,
-    grid: { left: 0, right: 0, top: 2, bottom: axis ? 18 : 2 },
+    grid: { left: 0, right: 0, top: edge, bottom: axis ? 18 : edge },
     tooltip: axis
       ? {
-          trigger: "axis",
-          axisPointer: { type: "line", lineStyle: { color: siteTheme().pointer, width: 1 } },
+          ...chartTooltip(theme, "axis"),
           formatter: (params: readonly EChartsAxisTooltipParams[]): string => {
             const head = params[0];
             if (!head) return "";
             const bar = bars[head.dataIndex];
             if (!bar) return "";
             return isFiniteValue(bar.value) ? `${bar.label}: ${formatValue(bar.value)}` : t`${bar.label}: dato non pubblicato`;
-          },
-          backgroundColor: siteTheme().card,
-          borderColor: siteTheme().axisLine,
-          borderWidth: 1,
-          borderRadius: 4,
-          padding: [8, 12],
-          textStyle: { color: siteTheme().ink, fontSize: 12, fontFamily: siteTheme().fontSans }
+          }
         }
       : undefined,
     xAxis: {
@@ -582,12 +564,7 @@ export function renderEchartsSparkline(container: HTMLElement | null, bars: read
       axisLine: { show: false },
       axisTick: { show: false },
       // Solo il primo e l'ultimo: in mezzo, a 326px, le etichette si accavallerebbero.
-      axisLabel: {
-        color: siteTheme().axisText,
-        fontFamily: siteTheme().fontMono,
-        fontSize: 12,
-        interval: (index: number): boolean => index === 0 || index === last
-      }
+      axisLabel: { ...axisTicks(theme), interval: (index: number): boolean => index === 0 || index === last }
     },
     yAxis: {
       type: "value",
@@ -602,12 +579,14 @@ export function renderEchartsSparkline(container: HTMLElement | null, bars: read
         ? {
             type: "line",
             symbol: "circle",
-            lineStyle: { color: siteTheme().primary, width: 2.5 },
-            areaStyle: { color: siteTheme().primaryFill },
+            lineStyle: chartLine(theme, theme.primary),
+            areaStyle: { color: theme.primaryFill },
+            // Si disegna solo il punto da guardare, l'ultimo anno o quello indicato: gli altri
+            // punti hanno misura zero, la linea basta a dire la forma.
             data: bars.map((bar, index) => ({
               value: isFiniteValue(bar.value) ? bar.value : null,
-              symbolSize: index === filled ? 9 : 0,
-              itemStyle: { color: siteTheme().primary }
+              symbolSize: index === filled ? pointSize(theme, "selected") : 0,
+              itemStyle: { color: theme.primary }
             }))
           }
         : {
@@ -615,7 +594,7 @@ export function renderEchartsSparkline(container: HTMLElement | null, bars: read
             barCategoryGap: "22%",
             data: bars.map((bar, index) => ({
               value: isFiniteValue(bar.value) ? bar.value : null,
-              itemStyle: { color: index === filled ? siteTheme().primary : siteTheme().primaryFill }
+              itemStyle: { color: index === filled ? theme.primary : theme.primaryFill, borderRadius: barRadius(theme, bar.value ?? 0, "vertical") }
             }))
           }
     ]
@@ -683,31 +662,24 @@ export function mountStackedBar(
   if (!library || node === null) return;
   const container = mustBe(node, HTMLElement, ".stack-echart");
   const chart = chartFor(library, container);
+  const theme = siteTheme();
   const total = items.reduce((sum, item) => sum + item.value, 0) || 1;
   // Sui contenitori stretti i nomi non stanno dentro i tasselli e si accavallano:
   // lì restano solo colori e tooltip, i nomi sono già tutti nella legenda sotto.
-  const narrow = container.clientWidth > 0 && container.clientWidth < 560;
+  const narrow = container.clientWidth > 0 && container.clientWidth < theme.chart.stackNames;
   chart.setOption({
     animation: false,
     grid: { left: 0, right: 0, top: 4, bottom: 4 },
     xAxis: { type: "value", show: false, max: total },
     yAxis: { type: "category", show: false, data: [""] },
     tooltip: {
-      trigger: "item",
-      confine: true,
+      ...chartTooltip(theme, "item"),
       formatter: (params: EChartsItemTooltipParams): string => {
         // Tassello chiesto ma non presente: nessun tooltip, non un tooltip inventato.
         const item = items[params.seriesIndex];
         if (!item) return "";
         return `${escapeLabel(item.short ?? item.label)}: ${formatCompactMoney(item.value)} · ${decimalFormatter.format((item.value / total) * 100)}%`;
-      },
-      backgroundColor: siteTheme().card,
-      borderColor: siteTheme().axisLine,
-      borderWidth: 1,
-      borderRadius: 4,
-      padding: [8, 12],
-      extraCssText: `box-shadow: ${siteTheme().elevationMedium};`,
-      textStyle: { color: siteTheme().ink, fontSize: 12, fontFamily: siteTheme().fontSans }
+      }
     },
     series: items.map((item, index) => {
       const share = item.value / total;
@@ -715,16 +687,15 @@ export function mountStackedBar(
         name: item.short ?? item.label,
         type: "bar",
         stack: "totale",
-        barWidth: 72,
+        barWidth: theme.chart.stack,
         cursor: "pointer",
         data: [item.value],
         itemStyle: {
           // L'indice è già ridotto con il modulo su una tupla non vuota, quindi il colore c'è
           // sempre: il ?? serve solo perché il tipo dell'accesso a indice non lo sa.
-          color: stackColors()[index % STACK_STEPS] ?? siteTheme().primary,
-          borderColor: item.key === selectedKey ? siteTheme().white : siteTheme().onDarkBorder,
-          borderWidth: item.key === selectedKey ? 3 : 1,
-          borderRadius: items.length === 1 ? 18 : index === 0 ? [18, 0, 0, 18] : index === items.length - 1 ? [0, 18, 18, 0] : 0
+          color: stackColors()[index % STACK_STEPS] ?? theme.primary,
+          ...tileBorder(theme, item.key === selectedKey),
+          borderRadius: tileRadius(theme, index, items.length)
         },
         label: {
           show: !narrow && share >= 0.16,
@@ -732,9 +703,7 @@ export function mountStackedBar(
           // nel tema chiaro i primi due sono bianchi e il terzo scuro, nel tema scuro sono tutti e tre
           // scuri, perche' li' i tasselli sono azzurri chiari. Scritto qui sarebbe una scelta di
           // colore presa in TypeScript, che il secondo tema rende sbagliata in silenzio.
-          color: siteTheme().stackText[index % STACK_STEPS] ?? siteTheme().ink,
-          fontSize: 12,
-          fontWeight: 700,
+          ...chartName(theme, true, theme.stackText[index % STACK_STEPS] ?? theme.ink),
           overflow: "truncate",
           width: 150,
           formatter: () => item.short ?? item.label
@@ -765,7 +734,7 @@ export function mountStackedBar(
       // rimosso dal DOM non deve rimontare la scena vecchia su quella nuova.
       if (!container.isConnected) return;
       chart.resize();
-      const isNarrow = container.clientWidth > 0 && container.clientWidth < 560;
+      const isNarrow = container.clientWidth > 0 && container.clientWidth < siteTheme().chart.stackNames;
       const meta = ctx.chartStacks.get(container);
       if (isNarrow !== meta?.narrow) meta?.remount();
     }).observe(container);
@@ -800,10 +769,11 @@ export function mountCategoryBars(
   if (!library || node === null) return;
   const container = mustBe(node, HTMLElement, ".stage-echart");
   const chart = chartFor(library, container);
+  const theme = siteTheme();
   const total = items.reduce((sum, item) => sum + item.value, 0) || 1;
   // Su contenitori stretti "1063,2 mld € · 34,3%" non sta né dentro né fuori dalla barra:
   // resta solo la percentuale, l'importo completo è nel riquadro di spiegazione e nei numeri sotto.
-  const narrow = container.clientWidth > 0 && container.clientWidth < 520;
+  const narrow = container.clientWidth > 0 && container.clientWidth < theme.chart.narrow;
   chart.setOption({
     animation: false,
     grid: { left: 8, right: 12, top: 8, bottom: 8, containLabel: true },
@@ -815,16 +785,17 @@ export function mountCategoryBars(
       data: items.map(item => item.short ?? item.label),
       axisLine: { show: false },
       axisTick: { show: false },
-      axisLabel: { color: siteTheme().ink, fontFamily: siteTheme().fontSans, fontWeight: 700, fontSize: 12 }
+      axisLabel: chartName(theme, true)
     },
     tooltip: { show: false },
     series: [
       {
         type: "bar",
-        barWidth: 24,
+        barWidth: theme.chart.bar,
         cursor: "pointer",
         showBackground: true,
-        backgroundStyle: { color: siteTheme().trackFill, borderRadius: 999 },
+        // La traccia è il totale, cioè il cento per cento: stessa punta della barra, fondo dritto.
+        backgroundStyle: { color: theme.trackFill, borderRadius: barRadius(theme, total) },
         data: items.map(item => {
           // L'etichetta sta fuori a destra, tranne sulle barre che occupano quasi tutta la
           // traccia, dove fuori non ci starebbe. Il confronto è sul totale, cioè sul fondo
@@ -834,14 +805,13 @@ export function mountCategoryBars(
           const inside = item.value / total > 0.72;
           return {
             value: item.value,
-            itemStyle: { color: item.key === selectedKey ? siteTheme().selected : siteTheme().primary, borderRadius: 999 },
-            label: { position: inside ? "insideRight" : "right", color: inside ? siteTheme().onPrimary : siteTheme().ink, distance: inside ? 10 : 5 }
+            itemStyle: { color: item.key === selectedKey ? theme.selected : theme.primary, borderRadius: barRadius(theme, item.value) },
+            label: { position: inside ? "insideRight" : "right", color: inside ? theme.onPrimary : theme.ink, distance: inside ? 10 : 5 }
           };
         }),
         label: {
           show: true,
-          fontWeight: 700,
-          fontSize: 12,
+          ...chartName(theme, true),
           formatter: (params: EChartsLabelParams): string => {
             // Barra senza voce corrispondente: resta senza etichetta, meglio muta che finta.
             const item = items[params.dataIndex];
@@ -855,7 +825,7 @@ export function mountCategoryBars(
         // Zona di tocco invisibile larga quanto tutta la riga: una barra dell'1,8%
         // sarebbe altrimenti quasi impossibile da centrare col dito.
         type: "bar",
-        barWidth: 24,
+        barWidth: theme.chart.bar,
         barGap: "-100%",
         z: 10,
         cursor: "pointer",
@@ -891,7 +861,7 @@ export function mountCategoryBars(
       chart.resize();
       // Ruotando il telefono o ridimensionando la finestra il formato delle etichette
       // (solo percentuale vs importo completo) va ricalcolato.
-      const isNarrow = container.clientWidth > 0 && container.clientWidth < 520;
+      const isNarrow = container.clientWidth > 0 && container.clientWidth < siteTheme().chart.narrow;
       const meta = ctx.chartCategoryBars.get(container);
       if (isNarrow !== meta?.narrow) meta?.remount();
     }).observe(container);
