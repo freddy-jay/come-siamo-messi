@@ -258,9 +258,9 @@ export function renderEchartsTimeLine(
   const library = echartsLibrary();
   if (!library || !container) return;
   const theme = siteTheme();
-  // Su fondi scuri (pannello storico, scheda interessi) la palette si inverte: la linea prende
-  // il gradino chiaro del primario, i testi sono bianchi attenuati, il punto selezionato è
-  // bianco con un anello del fondo, che lo stacca dalla linea.
+  // Su fondi scuri (pannello storico, scheda interessi) la linea e l'area prendono il gradino
+  // chiaro del primario; tacche, griglia, cursore e punto scelto li inverte chart-theme.ts con lo
+  // stesso interruttore dark.
   const palette: TimeLinePalette = dark ? { line: theme.onDarkAccent, area: theme.onDarkAccentArea } : { line: theme.primary, area: theme.primaryArea };
   const chart = chartFor(library, container);
   const years = points.map(item => item.year);
@@ -814,10 +814,17 @@ export function mountCategoryBars(
           // finiva "dentro" pur essendo lunga pochi pixel, e a 390px l'importo si sovrapponeva
           // al nome della voce (")0,0%" su "Banche italiane").
           const inside = item.value / total > 0.72;
+          // La barra scelta è --selected, e la cifra scritta dentro prende --on-selected: sono due
+          // riempimenti diversi, e nel tema scuro restano due.
+          const selected = item.key === selectedKey;
           return {
             value: item.value,
-            itemStyle: { color: item.key === selectedKey ? theme.selected : theme.primary, borderRadius: barRadius(theme, item.value) },
-            label: { position: inside ? "insideRight" : "right", color: inside ? theme.onPrimary : theme.ink, distance: inside ? 10 : 5 }
+            itemStyle: { color: selected ? theme.selected : theme.primary, borderRadius: barRadius(theme, item.value) },
+            label: {
+              position: inside ? "insideRight" : "right",
+              color: inside ? (selected ? theme.onSelected : theme.onPrimary) : theme.ink,
+              distance: inside ? 10 : 5
+            }
           };
         }),
         label: {

@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import { DARK_SELECTOR, type ThemeName, colorDistance, formatRatio, ratioBetween, readThemeDeclarations, resolveColor } from "../scripts/contrast.ts";
+import { cssRules } from "../scripts/css-rules.ts";
 
 // I rapporti di contrasto del sito stavano scritti nei commenti del blocco :root, misurati una
 // volta e mai piu'. Un commento non diventa rosso quando qualcuno cambia un passo. Qui le coppie
@@ -199,13 +200,13 @@ interface DeclaredRule {
   readonly foreground: string | null;
 }
 
-// Le regole del foglio, nell'ordine in cui stanno scritte. Il ritaglio salta le graffe di @media
-// perche' [^{}] non le attraversa: quello che resta sono le regole vere.
+// Le regole del foglio, nell'ordine in cui stanno scritte, lette da cssRules (scripts/css-rules.ts):
+// il ritaglio salta le graffe di @media perche' [^{}] non le attraversa, e toglie i commenti. Senza,
+// il commento sopra una regola restava attaccato al suo selettore ("/* il campo … */ .field-box") e
+// descendsFrom non riconosceva piu' le regole figlie: le coppie di quel componente non si misuravano.
 function declaredRules(css: string): readonly DeclaredRule[] {
   const rules: DeclaredRule[] = [];
-  for (const match of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-    const selector = (match[1] ?? "").trim().replace(/\s+/g, " ");
-    const block = match[2] ?? "";
+  for (const { selector, body: block } of cssRules(css)) {
     if (!selector || selector.startsWith("@")) continue;
     const background = /(?:^|;|\s)background(?:-color)?:\s*var\((--[\w-]+)\)/.exec(block)?.[1] ?? null;
     const foreground = /(?:^|;|\s)color:\s*var\((--[\w-]+)\)/.exec(block)?.[1] ?? null;

@@ -1051,6 +1051,9 @@ html.nav-locked { overflow: hidden; }
 .driver-track i.positive { left: 50%; border-radius: 0 var(--radius) var(--radius) 0; }
 .driver-track i.negative { right: 50%; border-radius: var(--radius-pill) 0 0 var(--radius-pill); background: var(--negative); }
 .analysis-boundary { margin: 0; padding: 20px 32px; color: var(--ink-secondary); font-size: 14px; }
+/* In fondo al pannello dei movimenti (/analisi) il confine chiude la scheda come nelle altre: un
+   filo lo stacca dall'elenco delle voci sopra. */
+.driver-panel .analysis-boundary { border-top: 1px solid var(--line); }
 .analysis-pair { margin-top: 12px; display: grid; grid-template-columns: 1fr; gap: 16px; }
 /* Le schede occupano tutta la larghezza disponibile: su desktop niente "scatolina"
    centrata, il grafico cresce insieme allo schermo. */
@@ -1929,8 +1932,6 @@ dialog h3 { margin-top: 32px; }
   /* Una tendina per riga: a due colonne il testo utile era 135px e 8 voci su 13 non ci stavano
      ("Cultura, ricreazione e religione" ne misura 211). */
   .europe-controls { grid-template-columns: 1fr; }
-  /* Il titolo della pagina Europa andava su tre righe con "messi" da solo: gli altri titoli di
-     sezione scendono già a 2.25rem sotto i 760px. Vale solo qui per non toccare le altre pagine. */
 }
 
 .account-ledger, .account-flow-toggle { display: none; }

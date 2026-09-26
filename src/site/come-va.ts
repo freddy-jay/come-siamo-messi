@@ -113,8 +113,8 @@ export interface GovernmentSpan {
   readonly truncated: boolean;
 }
 
-// Le due tinte dei nomi dei governi, prese da THEME. Assi, griglia, tooltip e cursore le
-// decide chart-theme.ts per tutti i grafici del sito.
+// Le due tinte dei nomi dei governi, prese dal tema di theme.ts. Assi, griglia, tooltip e cursore
+// le decide chart-theme.ts per tutti i grafici del sito.
 interface ChartColors {
   // I nomi dei governi non scelti e il nome della linea di riferimento: il grigio degli aggregati.
   readonly eu: string;
@@ -157,6 +157,11 @@ interface BandName {
 interface MountedChart {
   readonly chart: EChartsInstance;
   readonly render: () => void;
+}
+
+// Lo stesso grafico con il suo riquadro: il riquadro dice se il grafico è ancora nella pagina.
+interface FittedChart extends MountedChart {
+  readonly node: HTMLElement;
 }
 
 // Le due tessere numeriche sopra il grafico: la riga di confine fonte/inferenza e il markup.
@@ -224,7 +229,7 @@ interface GeoTaxChange {
 
 // ---------------------------------------------------------------------------
 
-// Le due tinte, prese da THEME. Si costruiscono dentro mountComeVa e non qui, perché THEME è
+// Le due tinte, prese dal tema. Si costruiscono dentro mountComeVa e non qui, perché themeModule è
 // nullo in Node, dove il file viene importato solo per le funzioni pure. Il cursore verticale del
 // tooltip è il grigio --pointer di chart-theme.ts: su /lavoro era il rosso dei disoccupati, e un
 // cursore del colore di una serie si scambia per la serie stessa.
@@ -514,7 +519,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
           `<option value="${government.id}">${escapeHtml(government.name)} (${government.start.slice(0, 4)}${government.end ? `–${government.end.slice(0, 4)}` : ` – ${t`oggi`}`})</option>`
       )
       .join("");
-  const charts: MountedChart[] = [];
+  const charts: FittedChart[] = [];
   const initChart = (node: HTMLElement): EChartsInstance | null => echartsLibrary()?.init(node, null, { renderer: "svg" }) ?? null;
   // ECharts misura il contenitore una volta sola, quando lo inizializza: se in quel momento il
   // riquadro non ha ancora la larghezza definitiva (il margine negativo di .come-va-chart sul
@@ -527,7 +532,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
   // pixel da relabel(), che una resize() non ricalcola — "Letta" restava sopra a "Monti". Perciò
   // qui si rifà la stessa coppia del gestore della finestra, resize() e poi render().
   const keepFitted = (item: MountedChart, node: HTMLElement): void => {
-    charts.push(item);
+    charts.push({ ...item, node });
     const fit = (): void => {
       if (node.clientWidth === item.chart.getWidth() && node.clientHeight === item.chart.getHeight()) return;
       item.chart.resize();
@@ -1109,7 +1114,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       chartLabel: t`Il PIL (prodotto interno lordo: il valore di tutto ciò che un paese produce in un anno) è a prezzi costanti, cioè senza l’effetto dell’inflazione. Indice: 2015 = 100, sopra 100 l’economia è più grande che nel 2015.`,
       // Un decimale sempre: senza il minimo la stessa colonna alternava "102" e "102,2" e le
       // unità finivano incolonnate sotto i decimi.
-      format: value => numberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value),
+      format: value => one.format(value),
       axisFormat: value => tick.format(value),
       baseline: { value: 100, label: t`2015 = 100` },
       boundary: t`L’indice del PIL è quello pubblicato da Eurostat, a prezzi costanti e destagionalizzato, con il 2015 fissato a 100. La cronologia dei governi del portale parte da giugno 2001: i periodi precedenti restano senza fascia e, in tabella, senza governo.`,
@@ -1215,7 +1220,11 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
   window.addEventListener("resize", () => {
     clearTimeout(timer);
     timer = setTimeout(() => {
+      // Al cambio di tema app.ts rimonta la pagina e questo gestore resta: i grafici del montaggio
+      // di prima sono già stati buttati (dispose) e i loro riquadri sono usciti dal DOM, e
+      // ridisegnarli fermava la pagina con un TypeError a ogni ridimensionamento della finestra.
       charts.forEach(item => {
+        if (!item.node.isConnected) return;
         item.chart.resize();
         item.render();
       });

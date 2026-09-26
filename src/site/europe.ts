@@ -163,21 +163,22 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
     };
     return [...new Set(code.replaceAll(" ", ""))].map(flag => words[flag] ?? `${t`Segnalazione Eurostat`}: ${flag}`).join(", ");
   };
+  // I formattatori, costruiti una volta per montaggio: costruirne uno a ogni cifra voleva dire un
+  // Intl.NumberFormat per ogni riga, cella, tacca ed etichetta a ogni disegno (oltre duecento).
+  // Euro per abitante interi, quote con un decimale; lo scarto porta sempre il segno.
+  const whole = numberFormat(locale, { minimumFractionDigits: 0, maximumFractionDigits: 0 }),
+    tenths = numberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+    signedWhole = numberFormat(locale, { minimumFractionDigits: 0, maximumFractionDigits: 0, signDisplay: "exceptZero" }),
+    signedTenths = numberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: "exceptZero" });
   const format = (value: number | null, unit: EuropeDisplayUnit = state.unit): string =>
-    isFiniteNumber(value)
-      ? numberFormat(locale, { minimumFractionDigits: unit === "perCapita" ? 0 : 1, maximumFractionDigits: unit === "perCapita" ? 0 : 1 }).format(value) +
-        (unit === "perCapita" ? " €" : "%")
-      : t`Non disponibile`;
+    isFiniteNumber(value) ? (unit === "perCapita" ? whole : tenths).format(value) + (unit === "perCapita" ? " €" : "%") : t`Non disponibile`;
   // Sugli assi bastano i numeri interi: i decimali restano nelle etichette e nelle tabelle.
-  const formatAxis = (value: number): string => numberFormat(locale, { maximumFractionDigits: 0 }).format(value) + (state.unit === "perCapita" ? " €" : "%");
+  const formatAxis = (value: number): string => whole.format(value) + (state.unit === "perCapita" ? " €" : "%");
   const gap = (a: number | null, b: number | null, unit: EuropeDisplayUnit = state.unit): string => {
     if (!isFiniteNumber(a) || !isFiniteNumber(b)) return t`Non disponibile`;
     const decimals = unit === "perCapita" ? 0 : 1;
     const delta = Number((a - b).toFixed(decimals));
-    return (
-      numberFormat(locale, { maximumFractionDigits: decimals, minimumFractionDigits: decimals, signDisplay: "exceptZero" }).format(delta) +
-      (unit === "perCapita" ? t` €/abitante` : t` punti percentuali`)
-    );
+    return (unit === "perCapita" ? signedWhole : signedTenths).format(delta) + (unit === "perCapita" ? t` €/abitante` : t` punti percentuali`);
   };
   // Le sigle della fonte, una sola volta e in ordine: "pb" diventa "[b][p]" -> in tabella si legge
   // "[bp]" e la legenda sotto la tabella traduce ogni lettera.
@@ -270,6 +271,10 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
   const bars = initChart("[data-bars]");
   let history: EChartsInstance | null = null;
   let historyOption: EChartsOption | null = null;
+  // Lo spessore delle barre e la misura dei punti dipendono dalla larghezza dei due grafici
+  // (chart-theme.ts): render() si segna quelli usati, e l'osservatore in fondo ridisegna quando
+  // una soglia cambia lato (il telefono ruotato, la finestra allargata oltre una colonna).
+  let fitted: { readonly bar: number; readonly points: number; readonly dense: boolean } | null = null;
   let announceNext = false;
   // La serie storica si disegna solo quando il pannello è aperto: chi lo apre, e la prima resa,
   // riusano l'ultima configurazione costruita da render().
@@ -588,6 +593,7 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
     const shownFlags: EuropeObservation[] = [];
     // Su un telefono con venticinque anni di punti quelli dei paesi scendono di un pixel.
     const dense = denseSeries(theme, historyYearsList.length, el("[data-history]").clientWidth);
+    fitted = { bar: barSize, points: historyYearsList.length, dense };
     historyOption = {
       animation: false,
       color: visibleGeos.map(geo => historyColor(geo)),
@@ -776,8 +782,24 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
     applyHistoryOption();
     history?.resize();
   });
+  const barsBox = el("[data-bars]"),
+    historyBox = el("[data-history]");
   const resize = new ResizeObserver(() => {
+    // Al cambio di tema app.ts rimonta il confronto sullo stesso riquadro e questo osservatore resta
+    // attaccato: i grafici di prima sono usciti dal DOM, e non devono ridisegnare niente.
+    if (!barsBox.isConnected) return;
     for (const chart of charts) chart.resize();
+    if (!fitted) return;
+    // Un grafico nascosto (larghezza 0, il pannello storico chiuso) non decide niente: si
+    // ridisegna quando torna visibile con una misura diversa da quella usata.
+    const theme = siteTheme();
+    const barWidth = barsBox.clientWidth,
+      historyWidth = historyBox.clientWidth;
+    if (
+      (barWidth > 0 && barThickness(theme, barWidth) !== fitted.bar) ||
+      (historyWidth > 0 && denseSeries(theme, fitted.points, historyWidth) !== fitted.dense)
+    )
+      render();
   });
   resize.observe(root);
   render();

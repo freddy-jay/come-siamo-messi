@@ -70,3 +70,37 @@ void test("fuori da :root styles.css non ripete un esadecimale: le tinte ripetut
   const outside = new Set((css.slice(css.indexOf(block) + block.length).match(HEX) ?? []).map(normalize).filter(hex => (counts.get(hex) ?? 0) > 1));
   assert.deepEqual([...outside], [], `queste tinte compaiono più di una volta in public/styles.css e vanno messe in :root: ${[...outside].join(", ")}`);
 });
+
+// readNumber() in theme.ts accetta solo un numero in pixel ("2.5px") o un numero puro ("0.58"), e
+// altrimenti lancia. theme.js si legge all'import di app.js: una misura scritta ".58", "1.5rem" o
+// con un calc() fermerebbe app.js su tutte le pagine, non solo sui grafici, e lo scoprirebbe il
+// browser, non i test. Qui si segue il valore come fa il browser (var() nel blocco :root e nei
+// gettoni .italia) e lo si controlla con la stessa forma di readNumber().
+const PIXELS = /^(-?\d+(?:\.\d+)?)(?:px)?$/;
+
+void test("ogni misura letta da readNumber() è un numero che theme.js sa leggere", async () => {
+  const [theme, css, tokens] = await Promise.all([readText("public/theme.js"), readText("public/styles.css"), readText("public/vendor/tokens-italia.css")]);
+  const blocks = [rootBlock(css), tokens];
+  const valueOf = (name: string): string => {
+    for (const block of blocks) {
+      const found = new RegExp(`(?:^|[\\s;{])${name}\\s*:\\s*([^;]+);`).exec(block)?.[1];
+      if (found !== undefined) return found.trim();
+    }
+    return "";
+  };
+  const resolve = (name: string, depth = 0): string => {
+    const value = valueOf(name);
+    const reference = /^var\((--[\w-]+)\)$/.exec(value)?.[1];
+    return reference !== undefined && depth < 5 ? resolve(reference, depth + 1) : value;
+  };
+  const names = [...theme.matchAll(/\breadNumber\("(--[\w-]+)"\)/g)].map(match => must(match[1], "nome della misura letta da readNumber()"));
+  assert.ok(names.length >= 20, `theme.js legge ${names.length} misure con readNumber(): il controllo ha smesso di vederle`);
+  for (const name of names) {
+    const value = resolve(name);
+    assert.match(
+      value,
+      PIXELS,
+      `${name} vale "${value}": readNumber() legge solo pixel o numeri puri, e con un valore diverso app.js si ferma su tutte le pagine`
+    );
+  }
+});

@@ -218,8 +218,13 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
   // Nomi abbreviati, margini stretti e meno tacche seguono la larghezza del GRAFICO, non della
   // finestra (--chart-compact): prima era window.innerWidth < 600, cioè una soglia sulla finestra
   // diversa da tutte le altre del sito. Lo spessore delle barre lo decide chart-theme.ts.
-  // chartNode si dichiara più sotto, ma questa funzione si chiama solo dopo, a disegno avviato.
-  const compact = (): boolean => chartNode.clientWidth < siteTheme().chart.compact;
+  // La larghezza è quella letta all'inizio dell'ultimo disegno (render): una lettura sola del
+  // layout per tutto il disegno, e il tocco sul nome di una regione confronta il nome con quello
+  // disegnato davvero. Un grafico non ancora disposto (larghezza 0) prende la misura piena, come
+  // in barThickness().
+  let chartWidth = 0;
+  const compactAt = (width: number): boolean => width > 0 && width < siteTheme().chart.compact;
+  const compact = (): boolean => compactAt(chartWidth);
   // Etichette dell'asse: il nome ufficiale resta nel selettore, nella tabella e
   // nei riquadri; qui basta che stia nella colonna. Le stesse abbreviazioni valgono
   // per tutti e due i grafici a barre, altrimenti la stessa regione ha due nomi.
@@ -422,7 +427,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
           {
             type: "bar",
             yAxisIndex: 0,
-            barWidth: barThickness(theme, chartNode.clientWidth),
+            barWidth: barThickness(theme, chartWidth),
             cursor: "pointer",
             // Tredici barre su ventuno sono larghe fra 1 e 3 pixel: la traccia di fondo dà a
             // ogni riga un corpo visibile e il clic sulla riga (non solo sulla barra) apre la regione.
@@ -805,7 +810,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
           {
             type: "bar",
             yAxisIndex: 0,
-            barWidth: barThickness(theme, chartNode.clientWidth),
+            barWidth: barThickness(theme, chartWidth),
             data: ascending.map(row => Number(row.value.toFixed(2))),
             itemStyle: { color: theme.primary, borderRadius: barRadius(theme, highest.value) },
             showBackground: true,
@@ -850,6 +855,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
   }
 
   function render(): void {
+    chartWidth = chartNode.clientWidth;
     root.querySelectorAll("[data-question]").forEach(node => {
       const button = mustBe(node, HTMLElement, "[data-question]");
       button.setAttribute("aria-selected", String(button.dataset["question"] === state.question));
@@ -943,17 +949,20 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
       render();
     });
   }
+  // Nomi e margini (--chart-compact) e spessore delle barre (--chart-narrow) dipendono dalla
+  // larghezza del grafico: quando la larghezza nuova cade dall'altra parte di una delle due soglie
+  // rispetto a quella del disegno si ridisegna. Lo guarda l'osservatore del riquadro, non la
+  // finestra, perché la soglia è sul grafico. Al cambio di tema app.ts rimonta la pagina sullo
+  // stesso riquadro e l'osservatore di prima resta attaccato: il suo grafico è uscito dal DOM, e
+  // senza la guardia ridisegnerebbe lo stato di prima (la domanda e la regione scelte allora)
+  // dentro la pagina nuova.
+  const layoutAt = (width: number): string => `${compactAt(width)}:${barThickness(siteTheme(), width)}`;
   const resize = new ResizeObserver(() => {
+    if (!chartNode.isConnected) return;
     chart?.resize();
+    if (layoutAt(chartNode.clientWidth) !== layoutAt(chartWidth)) render();
   });
   resize.observe(root);
-  let lastCompact = compact();
-  window.addEventListener("resize", () => {
-    if (compact() !== lastCompact) {
-      lastCompact = compact();
-      render();
-    }
-  });
 
   renderMethod();
   render();
