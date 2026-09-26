@@ -1747,13 +1747,11 @@ export const EN: Readonly<Record<string, string>> = {
   "Pane e latte": "Bread and milk",
   "Bar e ristorante": "Café and restaurant",
   "Vestiti e telefono": "Clothes and a phone",
-  "IVA e accise in media": "average VAT and excise",
-  "accisa e IVA, dal 2005": "excise and VAT, from 2005",
-  "IVA al 4%": "4% VAT",
-  "IVA al 10%": "10% VAT",
-  "IVA ordinaria": "standard VAT",
+  "IVA al {0}": "{0} VAT",
+  "IVA al {0}, al {1} dal {2}": "{0} VAT, {1} from {2}",
+  "IVA e accise, stima del portale": "VAT and excise, portal estimate",
+  "accisa e IVA": "excise and VAT",
   "IVA e accise": "VAT and excise",
-  "Accisa e IVA sulla benzina": "Excise and VAT on petrol",
   IVA: "VAT",
   basso: "low",
   medio: "average",
@@ -1764,17 +1762,16 @@ export const EN: Readonly<Record<string, string>> = {
   "Nel carrello": "In the cart",
   "Il viaggio · dal {0} al {1}, un anno alla volta": "The journey · from {0} to {1}, one year at a time",
   "Dove finiscono 100 euro del tuo lavoro?": "Where do 100 euros of your work end up?",
-  "Ogni moneta è un euro di quello che il datore di lavoro spende per il tuo lavoro: lo stipendio lordo più i contributi che versa lui. Scegli chi lavora, che cosa compra e l’anno, e guarda dove vanno le monete.":
-    "Each coin is one euro of what the employer spends on your work: the gross wage plus the social contributions the employer pays. Pick who works, what they buy and the year, and watch where the coins go.",
+  "Ogni moneta è un euro di quello che il datore di lavoro spende per il tuo lavoro: lo stipendio lordo più i contributi che versa lui. Scegli chi lavora e l’anno, e guarda dove vanno le monete. Le monete seguono la spesa media; come cambia il carrello con quello che compri lo vedi nella scheda qui sotto.":
+    "Each coin is one euro of what the employer spends on your work: the gross wage plus the social contributions the employer pays. Pick who works and the year, and watch where the coins go. The coins follow average spending; how the cart changes with what you buy is in the card below.",
   "Chi lavora": "Who works",
-  "Che cosa compri": "What you buy",
   "Anno precedente": "Previous year",
   "Anno successivo": "Next year",
   "Guarda il viaggio": "Watch the journey",
   "Da quando c’è l’euro · Eurostat": "Since the euro arrived · Eurostat",
   "Oggi un euro costa più lavoro che nel 2002?": "Does a euro cost more work today than in 2002?",
-  "Tocca un profilo per metterlo in evidenza, o un anno sul grafico per vederne le monete nella scheda precedente.":
-    "Tap a profile to highlight it, or a year on the chart to see its coins in the previous card.",
+  "Tocca un profilo per metterlo in evidenza, o un anno sul grafico per vederne monete e carrelli nelle schede qui sopra.":
+    "Tap a profile to highlight it, or a year on the chart to see its coins and carts in the cards above.",
   "Apri tutti i valori": "Open all the values",
   "Al distributore · Bollettino petrolifero della Commissione europea": "At the pump · European Commission Oil Bulletin",
   "In un litro di benzina, quante tasse ci sono?": "How much tax is in a litre of petrol?",
@@ -1798,14 +1795,9 @@ export const EN: Readonly<Record<string, string>> = {
     "* Other transfers: the part of the published net pay that Eurostat does not assign to taxes, contributions or child allowances.",
   "* IVA e accise: stima del portale, il {0} della spesa, cioè il gettito di IVA e accise diviso i consumi delle famiglie nel {1}.":
     "* VAT and excise: the portal's estimate, {0} of spending, that is VAT and excise revenue divided by household consumption in {1}.",
-  "* Accisa e IVA: il {0} del prezzo medio della benzina nel {1}, come se tutto il netto finisse al distributore.":
-    "* Excise and VAT: {0} of the average petrol price in {1}, as if all the net pay went to the pump.",
-  "* IVA: il {0} del prezzo pagato, come se tutto il netto andasse in quel tipo di spesa.":
-    "* VAT: {0} of the price paid, as if all the net pay went to that kind of spending.",
   "Lo scontrino del tuo euro: {0}, {1}, euro l’anno": "Your euro's receipt: {0}, {1}, euros a year",
   "Euro l’anno": "Euros a year",
   "Su 100 €": "Per €100",
-  "Vale come se tutto il netto andasse in «{0}».": "It assumes all the net pay goes to “{0}”.",
   "Il giorno di liberazione": "Tax freedom day",
   "Dal 1° gennaio al {0} per contributi e tasse, poi per te": "From 1 January to {0} for contributions and taxes, then for you",
   "Contributi e tasse": "Contributions and taxes",
@@ -1906,8 +1898,28 @@ export const EN: Readonly<Record<string, string>> = {
   Ferma: "Stop",
   "All’inizio le monete sono tutte tue: è quello che il tuo lavoro costa al datore.":
     "At first all the coins are yours: this is what your work costs your employer.",
-  "Per chi guadagna lo stipendio medio, {0} euro: tanto deve costare il suo lavoro per mettere nel carrello 1 euro di cose. Il resto, {1} euro, va in contributi, imposte sul reddito, IVA e accise. Nel {2} ne bastavano {3}.":
-    "For someone on the average wage, {0} euros: that is how much their work must cost to put 1 euro of goods in the shopping cart. The other {1} euros go to social contributions, income tax, VAT and excise. In {2}, {3} was enough.",
-  "Per chi guadagna lo stipendio medio, {0} euro: tanto deve costare il suo lavoro per mettere nel carrello 1 euro di cose. Il resto, {1} euro, va in contributi, imposte sul reddito, IVA e accise. Nel {2} ne servivano {3}.":
-    "For someone on the average wage, {0} euros: that is how much their work must cost to put 1 euro of goods in the shopping cart. The other {1} euros go to social contributions, income tax, VAT and excise. In {2}, it took {3}."
+  "Per chi guadagna lo stipendio medio, {0} euro: tanto deve costare il suo lavoro per mettere nel carrello 1 euro di cose. Il resto, {1} euro, va in contributi, imposte sul reddito, IVA e accise.":
+    "For someone on the average wage, {0} euros: that is how much their work must cost to put 1 euro of goods in the shopping cart. The other {1} euros go to social contributions, income tax, VAT and excise.",
+  "Cinque carrelli · Eurostat e Bollettino petrolifero": "Five carts · Eurostat and Oil Bulletin",
+  "Con 100 euro del tuo lavoro, quanto finisce nel carrello?": "Out of 100 euros of your work, how much ends up in the cart?",
+  "Contributi e imposte, al netto dei trasferimenti": "Contributions and taxes, net of transfers",
+  "Contributi e imposte": "Contributions and taxes",
+  "Nel carrello, secondo che cosa compri": "In the cart, depending on what you buy",
+  "su 100 € di costo del lavoro: {0}, {1}": "out of €100 of labour cost: {0}, {1}",
+  "Si va da {0} di {1} a {2} di {3}.": "It ranges from {0} of {1} to {2} of {3}.",
+  "Cambia solo l’ultimo passo, IVA e accise: contributi e imposte, al netto dei trasferimenti ricevuti, sono gli stessi {0} in tutti i carrelli.":
+    "Only the last step changes, VAT and excise: contributions and taxes, net of the transfers received, are the same {0} in every cart.",
+  "Cambia solo l’ultimo passo, IVA e accise: contributi e imposte sono gli stessi {0} in tutti i carrelli.":
+    "Only the last step changes, VAT and excise: contributions and taxes are the same {0} in every cart.",
+  "Per il {0} il dato non c’è.": "There is no figure for {0}.",
+  "Euro che arrivano nel carrello su 100 € di costo del lavoro": "Euros that reach the cart out of €100 of labour cost",
+  "Perché la benzina? Nel {0} in un litro da {1} c’erano {2} di tasse, il {3} del prezzo, e una parte dell’IVA si paga sull’accisa.":
+    "Why petrol? In {0} a litre costing {1} carried {2} of taxes, {3} of the price, and part of the VAT is paid on the excise.",
+  "Vai al litro di benzina": "Go to the litre of petrol",
+  "Ogni carrello è un calcolo del portale: come se tutto il netto andasse in quel tipo di spesa. La spesa media usa la stima di IVA e accise del portale, il {0} della spesa nel {1}; la benzina il prezzo medio dell’anno con e senza tasse; gli altri carrelli la sola IVA di legge. L’anno si cambia con il cursore qui sopra.":
+    "Every cart is a portal calculation: as if all the net pay went on that kind of spending. Average spending uses the portal's estimate of VAT and excise, {0} of spending in {1}; petrol uses the year's average price with and without taxes; the other carts use statutory VAT only. Change the year with the slider above.",
+  "Su 100 € di costo del lavoro: {0}, {1}. Calcolo del portale su dati Eurostat e del Bollettino petrolifero della Commissione europea.":
+    "Out of €100 of labour cost: {0}, {1}. Portal calculation on Eurostat and European Commission Oil Bulletin data.",
+  Carrello: "Cart",
+  "Lavoro per 1 €": "Work per €1"
 };

@@ -21,8 +21,11 @@ import {
   STEP_IDS,
   allocateCoins,
   averageRateInYear,
+  basketComparison,
   basketStartYear,
   basketTaxShare,
+  earningsFor,
+  findCase,
   freedomDay,
   journey,
   journeyFor,
@@ -214,6 +217,38 @@ void test("il viaggio torna al centesimo: ogni euro di costo del lavoro finisce 
         assert.equal(coins.total, 100 + coins.extra);
         assert.ok(STEP_IDS.every(id => coins.counts[id] >= 0));
       }
+    }
+  }
+});
+
+void test("i cinque carrelli: lo stesso prelievo prima della spesa, cambia solo IVA e accise, e la benzina manca prima del 2005", async () => {
+  const data = await snapshot();
+  const fuelStart = basketStartYear(data, "fuel");
+  for (const caseId of CASE_IDS) {
+    for (let year = data.coverage.startYear; year <= data.coverage.latestYear; year += 1) {
+      const comparison = basketComparison(data, caseId, year);
+      assert.equal(comparison.carts.length + comparison.missing.length, BASKET_IDS.length);
+      // Un dato che manca resta fra i mancanti: nessun carrello a zero.
+      assert.deepEqual(comparison.missing, year < fuelStart ? ["fuel"] : [], `${caseId} ${year}`);
+      for (const cart of comparison.carts) {
+        // Carrello, IVA e accise e prelievo fanno 100: il netto si spende tutto, in un solo tipo di cose.
+        assert.ok(Math.abs(cart.goods + cart.consumptionTaxes + comparison.withheld - 100) < 1e-9, `${caseId} ${cart.basket} ${year}`);
+        const value = must(journey(data, caseId, cart.basket, year), `${caseId} ${cart.basket} ${year}`);
+        assert.ok(Math.abs(cart.goods - (value.goods / value.labourCost) * 100) < 1e-9);
+        assert.ok(Math.abs(cart.labourPerGoods - value.labourPerGoods) < 1e-12);
+      }
+      const goods = comparison.carts.map(cart => cart.goods);
+      assert.deepEqual(
+        goods,
+        [...goods].sort((left, right) => right - left),
+        `${caseId} ${year}: dal carrello più pieno`
+      );
+      if (year >= fuelStart) assert.equal(comparison.carts.at(-1)?.basket, "fuel", `${caseId} ${year}: la benzina ha il carrello più vuoto`);
+      // La famiglia riceve gli assegni per i figli: il prelievo è più basso di contributi e imposte.
+      const row = earningsFor(findCase(data, caseId), year);
+      const taxes = ((row.labourCost - row.gross + row.employeeContributions + row.incomeTax) / row.labourCost) * 100;
+      assert.ok(Math.abs(taxes - comparison.transfers - comparison.withheld) < 1e-9, `${caseId} ${year}`);
+      if (caseId === "family") assert.ok(comparison.transfers > 1, `${year}: ${comparison.transfers}`);
     }
   }
 });

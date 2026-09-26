@@ -214,6 +214,57 @@ export function stepAmounts(value: Journey): Readonly<Record<StepId, number>> {
   };
 }
 
+// I cinque carrelli di un profilo in un anno, su 100 euro di costo del lavoro: la stessa busta
+// paga spesa tutta in un tipo di cose. withheld è la parte che non arriva in busta paga, cioè
+// contributi e imposte al netto dei trasferimenti ricevuti (100 meno il netto): è la stessa in ogni
+// carrello, e cambia solo quanto del netto si prendono IVA e accise. Un paniere senza il dato
+// dell'anno (la benzina prima del 2005) sta fra i mancanti, non a zero. I carrelli vanno dal più
+// pieno al meno pieno.
+export interface BasketCart {
+  readonly basket: BasketId;
+  readonly taxShare: number;
+  readonly goods: number;
+  readonly consumptionTaxes: number;
+  readonly labourPerGoods: number;
+}
+
+export interface BasketComparison {
+  readonly year: number;
+  readonly withheld: number;
+  readonly transfers: number;
+  readonly carts: readonly BasketCart[];
+  readonly missing: readonly BasketId[];
+}
+
+export function basketComparison(snapshot: EuroJourneySnapshot, caseId: EuroJourneyCaseId, year: number): BasketComparison {
+  const row = earningsFor(findCase(snapshot, caseId), year);
+  const per100 = (value: number): number => (value / row.labourCost) * 100;
+  const carts: BasketCart[] = [];
+  const missing: BasketId[] = [];
+  for (const basket of BASKET_IDS) {
+    const share = basketTaxShare(snapshot, basket, year);
+    if (share === null) {
+      missing.push(basket);
+      continue;
+    }
+    const value = journeyFor(row, share);
+    carts.push({
+      basket,
+      taxShare: share,
+      goods: per100(value.goods),
+      consumptionTaxes: per100(value.consumptionTaxes),
+      labourPerGoods: value.labourPerGoods
+    });
+  }
+  return {
+    year,
+    withheld: 100 - per100(row.net),
+    transfers: per100(row.net - (row.gross - row.employeeContributions - row.incomeTax)),
+    carts: carts.sort((left, right) => right.goods - left.goods),
+    missing
+  };
+}
+
 // Le monete: 100 per il costo del lavoro, più quelle dei trasferimenti ricevuti. Si dividono con
 // il metodo dei resti più alti, così la somma è esatta e nessuna destinazione sparisce per un
 // arrotondamento se vale almeno mezza moneta.

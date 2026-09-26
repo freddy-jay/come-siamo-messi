@@ -2656,7 +2656,7 @@ i.mix-financial { background: var(--accent); }
 .regions-playground .playground-answer .pos, .regions-playground .playground-answer .neg { color: var(--primary); }
 
 /* Il viaggio di un euro (/viaggio-di-un-euro): cento monete, lo scontrino, il giorno di
-   liberazione, un litro di benzina e i risparmi. Mobile first: a 390px la griglia delle monete
+   liberazione, i cinque carrelli, un litro di benzina e i risparmi. Mobile first: a 390px la griglia delle monete
    sta in dieci colonne sopra lo scontrino; da 768px monete e scontrino stanno affiancati. Le
    tinte delle cinque destinazioni sono le --journey-* dei due blocchi dei colori: qui si usano
    soltanto, e le monete le prendono dal proprio data-step, senza colori scritti dal modulo. */
@@ -2673,7 +2673,6 @@ i.mix-financial { background: var(--accent); }
 .journey-chip:hover { border-color: var(--primary); }
 .journey-chip[aria-pressed="true"] { color: var(--on-primary); border-color: var(--primary); background: var(--primary); }
 .journey-chip[aria-pressed="true"] small { color: var(--on-primary); }
-.journey-chips-5 .journey-chip:last-child { grid-column: 1 / -1; }
 .journey-year-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px auto; align-items: center; gap: 8px; }
 .journey-year-row input[type="range"] { width: 100%; min-width: 0; height: 44px; margin: 0; accent-color: var(--primary); cursor: pointer; }
 .journey-year-step { width: 44px; height: 44px; padding: 0; border: 1px solid var(--line-strong); border-radius: var(--radius-pill); background: var(--card); color: var(--primary); font: inherit; font-size: 22px; font-weight: 700; line-height: 1; cursor: pointer; }
@@ -2756,14 +2755,50 @@ i.mix-financial { background: var(--accent); }
 .journey-litre-parts i { width: 12px; height: 12px; border-radius: 50%; }
 .journey-litre-parts b { font-family: var(--font-mono); font-weight: 500; }
 
+/* Cinque carrelli: la stessa busta paga spesa in cinque modi, sulla stessa scala di 100 euro di
+   costo del lavoro. Il pieno è quello che arriva nel carrello (--journey-goods, come le monete), il
+   grigio è IVA e accise (--journey-consumption), e contributi e imposte sono il binario vuoto
+   (--surface-track con il contorno della legenda): uguali in ogni riga, e diversi dal grigio di IVA
+   e accise. Le barre sono quadrate sullo zero e hanno la punta di 4px sui 100 euro; un dato che
+   manca è un riquadro tratteggiato con la sua frase, non una barra vuota. */
+.journey-carts-answer { grid-template-columns: minmax(0, 1fr); }
+.journey-carts-answer b { color: var(--primary-strong); }
+.journey-carts-lead { margin: 0 0 16px; color: var(--ink-secondary); font-size: 14px; line-height: 1.5; }
+.journey-carts-cases { margin: 0 0 16px; }
+.journey-carts-cases .journey-legend { margin: 0; gap: 8px; }
+.journey-carts { padding: 16px; display: grid; gap: 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+.journey-carts-key { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--ink-secondary); font-size: 14px; }
+.journey-carts-key span { display: inline-flex; align-items: center; gap: 8px; }
+.journey-carts-key i { width: 12px; height: 12px; flex-shrink: 0; border-radius: 50%; }
+.journey-carts-key .is-goods i, .journey-cart-bar .is-goods { background: var(--journey-goods); }
+.journey-carts-key .is-consumption i, .journey-cart-bar .is-consumption { background: var(--journey-consumption); }
+.journey-carts-key .is-withheld i, .journey-cart-bar .is-withheld { background: var(--surface-track); box-shadow: var(--inset-legend); }
+.journey-carts-scale { display: grid; grid-template-columns: 1fr auto 1fr; color: var(--axis-text); font-family: var(--font-mono); font-size: 12px; }
+.journey-carts-scale span:last-child { justify-self: end; }
+.journey-carts-rows { margin: 0; padding: 0; display: grid; gap: 14px; list-style: none; }
+.journey-cart { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name value" "bar bar"; align-items: baseline; gap: 4px 8px; }
+.journey-cart-name { grid-area: name; margin: 0; color: var(--ink); font-size: 14px; line-height: 1.4; }
+.journey-cart-name small { color: var(--muted); font-size: 14px; }
+.journey-cart-value { grid-area: value; color: var(--ink); font-family: var(--font-mono); font-size: 14px; font-weight: 500; white-space: nowrap; }
+.journey-cart-bar, .journey-cart-missing { grid-area: bar; }
+.journey-cart-bar { height: 22px; display: flex; gap: 2px; }
+.journey-cart-bar span { flex-basis: 0; min-width: 2px; }
+.journey-cart-bar .is-withheld { border-radius: 0 var(--radius) var(--radius) 0; }
+.journey-cart-missing { margin: 0; padding: 8px 12px; border: 1px dashed var(--line-strong); border-radius: var(--radius); color: var(--ink-secondary); font-size: 14px; }
+.journey-carts-note { margin: 12px 0 0; color: var(--ink-secondary); font-size: 14px; line-height: 1.5; }
+.journey-carts-note a { color: var(--primary); font-weight: 700; }
+/* Il link «Vai al litro di benzina» porta qui: il titolo non deve finire sotto l'intestazione. */
+#journey-fuel-title { scroll-margin-top: 96px; }
+
 .journey-legend { margin: 8px 0; display: flex; flex-wrap: wrap; gap: 8px 16px; color: var(--ink-secondary); font-size: 14px; }
 .journey-legend span, .journey-legend button { display: inline-flex; align-items: center; gap: 8px; }
 .journey-legend button { min-height: 44px; padding: 4px 14px; border: 1px solid var(--line-strong); border-radius: var(--radius-pill); background: var(--card); color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
 .journey-legend button:hover { border-color: var(--primary); }
 .journey-legend i { display: inline-block; width: 18px; height: 0; border-top: 2px solid var(--aggregate-grey); }
 /* Il profilo scelto è lo stato di un comando, come i bottoni «Chi lavora»: primario, e il
-   trattino prende il colore del testo sopra il primario. */
-[data-history-legend] button[aria-pressed="true"] { color: var(--on-primary); border-color: var(--primary); background: var(--primary); font-weight: 700; }
+   trattino prende il colore del testo sopra il primario. Le pillole dei carrelli sono lo stesso
+   comando senza trattino. */
+:is([data-history-legend], [data-carts-cases]) button[aria-pressed="true"] { color: var(--on-primary); border-color: var(--primary); background: var(--primary); font-weight: 700; }
 [data-history-legend] button[aria-pressed="true"] i { border-top: 4px solid var(--on-primary); }
 [data-fuel-legend] i { width: 12px; height: 12px; border: 0; border-radius: 50%; }
 [data-fuel-legend] .is-product i { background: var(--journey-goods); }
@@ -2797,14 +2832,19 @@ i.mix-financial { background: var(--accent); }
 }
 @media (min-width: 768px) {
   .journey-chips-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .journey-chips-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .journey-chips-5 .journey-chip:last-child { grid-column: auto; }
   .journey-stage { grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: 28px; padding: 20px; align-items: start; }
   .journey-coins-wrap { margin-inline: 0; }
   .journey-method-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (min-width: 992px) {
-  .journey-controls { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); column-gap: 24px; }
-  .journey-year { grid-column: 1 / -1; max-width: 560px; }
+  /* «Chi lavora» e l'anno affiancati: sono i due soli comandi della scheda. */
+  .journey-controls { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); column-gap: 32px; align-items: start; }
+  /* Su schermo largo nome, barra e valore stanno sulla stessa riga: l'occhio non attraversa
+     mille pixel per legare un numero al suo carrello. La scala segue la colonna delle barre. */
+  .journey-carts { --cart-name: 260px; --cart-value: 72px; }
+  .journey-cart { grid-template-columns: var(--cart-name) minmax(0, 1fr) var(--cart-value); grid-template-areas: "name bar value"; align-items: center; column-gap: 16px; }
+  .journey-cart-value { justify-self: end; }
+  .journey-carts-scale { margin-inline: calc(var(--cart-name) + 16px) calc(var(--cart-value) + 16px); }
+  .journey-year { max-width: 560px; }
   .journey-coins { gap: 6px; }
 }
