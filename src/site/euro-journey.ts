@@ -1,10 +1,15 @@
 // «Il viaggio di un euro» (/viaggio-di-un-euro): dal costo del lavoro al carrello della spesa,
-// con i contributi, le imposte sul reddito, l'IVA e le accise lungo la strada, dal 2002 a oggi.
+// raccontato come quattro scoperte, una per scheda: dove finiscono 100 euro del tuo lavoro, che
+// cosa cambia secondo quello che compri, quante tasse ci sono in un litro di benzina, e se dal
+// 2002 è cambiato qualcosa. Un'unità sola (100 euro di lavoro, cioè 100 monete), un comando solo
+// (chi lavora) e l'ultimo anno pubblicato; lo scontrino, il calendario, le serie e il conto del
+// risparmio stanno dietro un «apri», per chi vuole il passo in più.
 // Montato da app.ts su [data-euro-journey] con lo snapshot /data/euro-journey.json (Eurostat e
 // Bollettino petrolifero della Commissione europea) e l'indice ISTAT di /data/inflation.json.
 // I calcoli stanno in euro-journey-model.ts; qui c'è solo la presentazione. Le scelte del lettore
-// (profilo e anno) vivono negli attributi data-* del nodo radice: il nodo resta quando la pagina
-// si ridisegna per il cambio di tema, e con lui le scelte, senza stato a livello di modulo.
+// (profilo, anno del litro, parti aperte) vivono negli attributi data-* del nodo radice: il nodo
+// resta quando la pagina si ridisegna per il cambio di tema, e con lui le scelte, senza stato a
+// livello di modulo.
 import {
   CASE_IDS,
   STEP_IDS,
@@ -19,7 +24,6 @@ import {
   litreBreakdown,
   rateOn,
   savingsPath,
-  stepAmounts,
   type BasketId,
   type Journey,
   type LitreBreakdown,
@@ -45,15 +49,9 @@ export interface MountEuroJourneyOptions {
   readonly locale: string;
 }
 
-// Le scelte del lettore, lette e scritte sugli attributi data-* del nodo radice.
-interface Choice {
-  readonly caseId: EuroJourneyCaseId;
-  readonly year: number;
-}
-
 // Il paniere delle monete, dello scontrino, del giorno di liberazione e della serie storica: la
-// spesa media. Gli altri quattro non si scelgono più uno alla volta: la scheda dei cinque carrelli
-// li mette tutti in fila, sulla stessa scala.
+// spesa media. Gli altri non si scelgono uno alla volta: la scheda dei cinque carrelli li mette
+// tutti in fila, sulla stessa scala.
 const COINS_BASKET: BasketId = "average";
 
 // La somma messa da parte nello scenario del risparmio: mille euro, un numero tondo che si legge.
@@ -69,18 +67,9 @@ function isCaseId(value: string | undefined): value is EuroJourneyCaseId {
 // Gli attributi della radice hanno un prefisso loro (data-journey-*): con lo stesso nome dei
 // bottoni (data-case) un closest("[data-case]") partito da qualunque punto della pagina risaliva
 // fino alla radice e ogni tocco diventava «scegli di nuovo lo stesso profilo».
-function readChoice(root: HTMLElement, snapshot: EuroJourneySnapshot): Choice {
-  const caseValue = root.dataset["journeyCase"];
-  const caseId = isCaseId(caseValue) ? caseValue : "average";
-  const stored = Number(root.dataset["journeyYear"]);
-  const { startYear, latestYear } = snapshot.coverage;
-  const year = Number.isInteger(stored) ? Math.min(latestYear, Math.max(startYear, stored)) : latestYear;
-  return { caseId, year };
-}
-
-function writeChoice(root: HTMLElement, choice: Choice): void {
-  root.dataset["journeyCase"] = choice.caseId;
-  root.dataset["journeyYear"] = String(choice.year);
+function readCase(root: HTMLElement): EuroJourneyCaseId {
+  const value = root.dataset["journeyCase"];
+  return isCaseId(value) ? value : "average";
 }
 
 // Un nodo dentro la radice, cercato per attributo: se manca il markup e il codice non parlano
@@ -96,21 +85,28 @@ function reducedMotion(): boolean {
 export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, locale }: MountEuroJourneyOptions): void {
   const { snapshot, inflation } = data;
   const { coverage } = snapshot;
+  // La pagina racconta l'oggi: monete e carrelli sono dell'ultimo anno pubblicato. Il tempo ha la
+  // sua scheda, «Dal 2002 a oggi».
+  const year = coverage.latestYear;
   const theme = siteTheme();
 
   // ---------------------------------------------------------------- formattatori
   const integer = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
   const oneDecimal = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const twoDecimals = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const threeDecimals = new Intl.NumberFormat(locale, { minimumFractionDigits: 3, maximumFractionDigits: 3 });
   // Le aliquote di legge si scrivono come nella norma: 12,5%, 26%, 0,15%.
   const rateFormat = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
   const dayMonth = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", timeZone: "UTC" });
   const fullDate = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
   const monthShort = new Intl.DateTimeFormat(locale, { month: "narrow", timeZone: "UTC" });
-  const euros = (value: number): string => `${integer.format(Math.round(value))} €`;
-  const cents = (value: number): string => `${twoDecimals.format(value)} €`;
-  const perLitre = (value: number): string => `${threeDecimals.format(value)} €`;
+  // Lo spazio prima di € è indivisibile: il simbolo non resta mai da solo a capo.
+  const euros = (value: number): string => `${integer.format(Math.round(value))}\u00a0€`;
+  const cents = (value: number): string => `${twoDecimals.format(value)}\u00a0€`;
+  // Su 100 euro di lavoro basta un decimale: 44,5 si legge, 44,48 si conta.
+  const tenths = (value: number): string => oneDecimal.format(value);
+  const tenthsEuro = (value: number): string => `${tenths(value)}\u00a0€`;
+  // Il numero della risposta, in grande: una riga per scheda, prima della figura.
+  const big = (text: string): string => `<b>${escapeHtml(text)}</b>`;
   const percent = (share: number): string => `${oneDecimal.format(share * 100)}%`;
   const rate = (value: number): string => `${rateFormat.format(value)}%`;
   // Una data per esteso con l'anno: in italiano il primo del mese si scrive 1°.
@@ -177,17 +173,17 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
   // L'aliquota IVA di un paniere nell'anno, letta dallo snapshot: se è cambiata durante l'anno
   // (l'ordinaria nel 2011 e nel 2013) si dicono le due aliquote e il giorno del cambio, perché la
   // quota del carrello è la media pesata sui giorni.
-  const vatDetail = (list: readonly EuroJourneyRate[], year: number): string => {
-    const opening = rateOn(list, `${year}-01-01`);
-    const closing = rateOn(list, `${year}-12-31`);
+  const vatDetail = (list: readonly EuroJourneyRate[], when: number): string => {
+    const opening = rateOn(list, `${when}-01-01`);
+    const closing = rateOn(list, `${when}-12-31`);
     const changed = list
-      .flatMap(entry => (entry.since !== null && entry.since > `${year}-01-01` && entry.since <= `${year}-12-31` ? [entry.since] : []))
+      .flatMap(entry => (entry.since !== null && entry.since > `${when}-01-01` && entry.since <= `${when}-12-31` ? [entry.since] : []))
       .at(-1);
     if (closing === null) return t`IVA`;
     if (opening === null || changed === undefined || opening === closing) return t`IVA al ${rate(closing)}`;
     return t`IVA al ${rate(opening)}, al ${rate(closing)} dal ${shortDate(changed)}`;
   };
-  const basketDetail = (id: BasketId, year: number): string => {
+  const basketDetail = (id: BasketId): string => {
     switch (id) {
       case "average":
         return t`IVA e accise, stima del portale`;
@@ -244,31 +240,14 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
   root.querySelectorAll(".journey-chart").forEach(node => {
     echartsLibrary()?.getInstanceByDom(node)?.dispose();
   });
-  const yearOptions = `min="${coverage.startYear}" max="${coverage.latestYear}" step="1"`;
+  const fuelYears = snapshot.fuel.years;
+  const firstFuelYear = must(fuelYears[0], "primo anno dei carburanti").year;
   root.innerHTML = `
     <article class="analysis-card journey-card" aria-labelledby="journey-title">
-      <p class="analysis-number">${t`Il viaggio · dal ${coverage.startYear} al ${coverage.latestYear}, un anno alla volta`}</p>
+      <p class="analysis-number">${t`Il viaggio di 100 euro · ${year}`}</p>
       <h2 id="journey-title">${t`Dove finiscono 100 euro del tuo lavoro?`}</h2>
-      <p class="come-va-note">${t`Ogni moneta è un euro di quello che il datore di lavoro spende per il tuo lavoro: lo stipendio lordo più i contributi che versa lui. Scegli chi lavora e l’anno, e guarda dove vanno le monete. Le monete seguono la spesa media; come cambia il carrello con quello che compri lo vedi nella scheda qui sotto.`}</p>
-      <div class="journey-controls">
-        <div class="journey-choices" role="group" aria-labelledby="journey-case-label">
-          <p class="journey-choices-label" id="journey-case-label">${t`Chi lavora`}</p>
-          <div class="journey-chips journey-chips-4">${CASE_IDS.map(
-            id =>
-              `<button type="button" class="journey-chip" data-case="${id}" aria-pressed="false"><b>${escapeHtml(caseName(id))}</b><small>${escapeHtml(caseDetail(id))}</small></button>`
-          ).join("")}</div>
-        </div>
-        <div class="journey-year">
-          <label class="journey-choices-label" for="journey-year-input">${t`Anno`}</label>
-          <div class="journey-year-row">
-            <button type="button" class="journey-year-step" data-year-step="-1" aria-label="${t`Anno precedente`}">‹</button>
-            <input type="range" id="journey-year-input" ${yearOptions} data-year-input>
-            <button type="button" class="journey-year-step" data-year-step="1" aria-label="${t`Anno successivo`}">›</button>
-            <output for="journey-year-input" class="journey-year-output" data-year-output></output>
-          </div>
-          <p class="journey-year-note" data-year-note></p>
-        </div>
-      </div>
+      <p class="journey-answer-line" data-coins-answer></p>
+      <p class="come-va-note">${t`Ogni moneta è un euro di quello che il tuo lavoro costa a chi ti paga: lo stipendio lordo più i contributi che versa lui.`}</p>
       <div class="journey-stage">
         <div class="journey-coins-wrap">
           <div class="journey-coins" data-coins role="img"></div>
@@ -279,71 +258,85 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
           </div>
         </div>
         <div class="journey-side">
-          <div class="analysis-card-value journey-answer" data-answer></div>
-          <div class="journey-receipt-wrap" data-receipt></div>
+          <ul class="journey-coin-key" data-coin-key></ul>
+          <p class="journey-aha" data-coins-aha></p>
+          <p class="journey-small">${t`I contributi non sono soldi persi: pagano anche la pensione di chi li versa.`}</p>
         </div>
       </div>
-      <div class="journey-calendar" data-calendar></div>
+      <div class="journey-choices" role="group" aria-labelledby="journey-case-label">
+        <p class="journey-choices-label" id="journey-case-label">${t`Chi lavora`}</p>
+        <div class="journey-chips journey-chips-4">${CASE_IDS.map(
+          id =>
+            `<button type="button" class="journey-chip" data-case="${id}" aria-pressed="false"><b>${escapeHtml(caseName(id))}</b><small>${escapeHtml(caseDetail(id))}</small></button>`
+        ).join("")}</div>
+      </div>
+      <details class="europe-history-details" id="journey-receipt-more" data-keep>
+        <summary>${t`Lo scontrino in euro`}</summary>
+        <div data-receipt></div>
+      </details>
+      <details class="europe-history-details" id="journey-calendar-more" data-keep>
+        <summary>${t`Il giorno di liberazione`}</summary>
+        <div class="journey-calendar" data-calendar></div>
+      </details>
     </article>
 
     <article class="analysis-card journey-card" aria-labelledby="journey-carts-title">
       <p class="analysis-number">${t`Cinque carrelli · Eurostat e Bollettino petrolifero`}</p>
       <h2 id="journey-carts-title">${t`Con 100 euro del tuo lavoro, quanto finisce nel carrello?`}</h2>
-      <div class="analysis-card-value journey-carts-answer" data-carts-answer></div>
-      <p class="journey-carts-lead" data-carts-lead></p>
-      <div class="journey-carts-cases">
-        <p class="journey-choices-label" id="journey-carts-case-label">${t`Chi lavora`}</p>
-        <div class="journey-legend" role="group" aria-labelledby="journey-carts-case-label" data-carts-cases>${CASE_IDS.map(
-          id => `<button type="button" data-case="${id}" aria-pressed="false">${escapeHtml(caseName(id))}</button>`
-        ).join("")}</div>
-      </div>
+      <p class="journey-answer-line" data-carts-answer></p>
       <div class="journey-carts" data-carts></div>
-      <p class="journey-carts-note" data-carts-fuel></p>
-      <p class="journey-carts-note" data-carts-method></p>
+      <p class="journey-aha" data-carts-aha></p>
+      <p class="journey-small" data-carts-note></p>
       <details class="europe-history-details">
         <summary>${t`Apri tutti i valori`}</summary>
-        <div class="europe-table-scroll" data-carts-table></div>
-      </details>
-    </article>
-
-    <article class="analysis-card journey-card" aria-labelledby="journey-history-title">
-      <p class="analysis-number">${t`Da quando c’è l’euro · Eurostat`}</p>
-      <h2 id="journey-history-title">${t`Oggi un euro costa più lavoro che nel 2002?`}</h2>
-      <p class="come-va-note" data-history-lead></p>
-      <div class="journey-legend" data-history-legend></div>
-      <div class="analysis-echart journey-chart" data-history-chart role="img"></div>
-      <p class="analysis-play-hint">${t`Tocca un profilo per metterlo in evidenza, o un anno sul grafico per vederne monete e carrelli nelle schede qui sopra.`}</p>
-      <details class="europe-history-details">
-        <summary>${t`Apri tutti i valori`}</summary>
-        <div class="europe-table-scroll" data-history-table></div>
+        <p class="journey-small" data-carts-method></p>
+        <div data-carts-table></div>
       </details>
     </article>
 
     <article class="analysis-card journey-card" aria-labelledby="journey-fuel-title">
       <p class="analysis-number">${t`Al distributore · Bollettino petrolifero della Commissione europea`}</p>
       <h2 id="journey-fuel-title">${t`In un litro di benzina, quante tasse ci sono?`}</h2>
-      <p class="come-va-note" data-fuel-lead></p>
+      <p class="journey-answer-line" data-fuel-answer></p>
       <div class="journey-litre" data-litre></div>
-      <div class="journey-legend" data-fuel-legend></div>
-      <div class="analysis-echart journey-chart" data-fuel-chart role="img"></div>
-      <p class="analysis-play-hint">${t`Tocca un anno per vederne il litro qui sopra.`}</p>
+      <p class="journey-aha" data-fuel-aha></p>
+      <details class="europe-history-details" id="journey-fuel-more" data-keep>
+        <summary>${t`Dal ${firstFuelYear} a oggi, anno per anno`}</summary>
+        <div class="journey-legend" data-fuel-legend></div>
+        <div class="analysis-echart journey-chart" data-fuel-chart role="img"></div>
+        <p class="analysis-play-hint">${t`Tocca un anno per vederne il litro qui sopra.`}</p>
+        <p class="journey-small" data-fuel-latest></p>
+        <div data-fuel-table></div>
+      </details>
+    </article>
+
+    <article class="analysis-card journey-card" aria-labelledby="journey-history-title">
+      <p class="analysis-number">${t`Da quando c’è l’euro · Eurostat`}</p>
+      <h2 id="journey-history-title">${t`Dal ${coverage.startYear} a oggi è cambiato qualcosa?`}</h2>
+      <p class="journey-answer-line" data-history-answer></p>
+      <div class="analysis-echart journey-chart" data-history-chart role="img"></div>
+      <p class="journey-aha" data-history-aha></p>
+      <p class="journey-small" data-history-note></p>
       <details class="europe-history-details">
         <summary>${t`Apri tutti i valori`}</summary>
-        <div class="europe-table-scroll" data-fuel-table></div>
+        <div data-history-table></div>
       </details>
     </article>
 
     <article class="analysis-card journey-card" aria-labelledby="journey-savings-title">
       <p class="analysis-number">${t`E se li metti da parte? · Eurostat e ISTAT`}</p>
       <h2 id="journey-savings-title">${t`Che fine hanno fatto 1.000 euro del ${coverage.startYear}?`}</h2>
-      <p class="come-va-note" data-savings-lead></p>
+      <p class="journey-answer-line" data-savings-answer></p>
       <div class="analysis-card-value come-va-values values-3" data-savings-values></div>
-      <div class="journey-legend" data-savings-legend></div>
-      <div class="analysis-echart journey-chart" data-savings-chart role="img"></div>
-      <div class="journey-rates" data-rates></div>
-      <details class="europe-history-details">
-        <summary>${t`Apri tutti i valori`}</summary>
-        <div class="europe-table-scroll" data-savings-table></div>
+      <p class="journey-aha" data-savings-aha></p>
+      <p class="journey-small" data-savings-note></p>
+      <details class="europe-history-details" id="journey-savings-more" data-keep>
+        <summary>${t`Apri il conto, anno per anno`}</summary>
+        <p class="journey-small" data-savings-lost></p>
+        <div class="journey-legend" data-savings-legend></div>
+        <div class="analysis-echart journey-chart" data-savings-chart role="img"></div>
+        <div class="journey-rates" data-rates></div>
+        <div data-savings-table></div>
       </details>
     </article>
 
@@ -353,7 +346,18 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
   const coinsNode = part(root, "[data-coins]");
   const captionNode = part(root, "[data-caption]");
   const playButton = mustBe(root.querySelector("[data-play]"), HTMLButtonElement, "[data-play]");
-  const yearInput = mustBe(root.querySelector("[data-year-input]"), HTMLInputElement, "[data-year-input]");
+
+  // Le parti che il lettore ha aperto restano aperte quando la pagina si ridisegna per il tema.
+  const opened = new Set((root.dataset["journeyOpen"] ?? "").split(" ").filter(Boolean));
+  root.querySelectorAll("details[data-keep]").forEach(node => {
+    const details = mustBe(node, HTMLDetailsElement, "details[data-keep]");
+    if (opened.has(details.id)) details.open = true;
+    details.addEventListener("toggle", () => {
+      if (details.open) opened.add(details.id);
+      else opened.delete(details.id);
+      root.dataset["journeyOpen"] = [...opened].join(" ");
+    });
+  });
 
   // ---------------------------------------------------------------- grafici
   // ECharts misura il contenitore quando lo inizializza: se il riquadro non ha ancora la sua
@@ -381,9 +385,26 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
     }
     return chart;
   };
-  const historyChart = chartOn("[data-history-chart]");
-  const fuelChart = chartOn("[data-fuel-chart]");
-  const savingsChart = chartOn("[data-savings-chart]");
+  // Un grafico dentro un «apri» nasce quando il lettore lo apre: chiuso non ha larghezza, ed
+  // ECharts misurerebbe zero.
+  const whenOpen = (selector: string, draw: () => void): void => {
+    const details = mustBe(root.querySelector(selector), HTMLDetailsElement, selector);
+    if (details.open) {
+      draw();
+      return;
+    }
+    const first = (): void => {
+      if (!details.open) return;
+      details.removeEventListener("toggle", first);
+      draw();
+    };
+    details.addEventListener("toggle", first);
+  };
+  const charts: { history: EChartsInstance<number> | null; fuel: EChartsInstance<number> | null; savings: EChartsInstance<number> | null } = {
+    history: chartOn("[data-history-chart]"),
+    fuel: null,
+    savings: null
+  };
 
   const tooltipBase: EChartsTooltip = {
     trigger: "axis",
@@ -407,8 +428,8 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
     axisLabel: { color: theme.axisText, fontFamily: theme.fontMono, fontSize: 12, hideOverlap: true }
   });
   // Gli assi dei valori partono da zero, come in tutto il sito: con un asse che si adatta ai dati
-  // un rapporto passato da 2,18 a 2,25 € sembrava un'impennata, e la conclusione la decideva
-  // l'asse invece dei numeri.
+  // una differenza di mezzo euro sembrava un'impennata, e la conclusione la decideva l'asse
+  // invece dei numeri.
   const valueAxis = (formatter: (value: number) => string): EChartsAxis => ({
     type: "value",
     min: 0,
@@ -418,16 +439,43 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
   });
   // Una tacca del tooltip: il pallino del colore della serie e il testo.
   const dot = (color: string): string => `<i class="journey-dot" style="--dot:${color}" aria-hidden="true"></i>`;
+  // Le tabelle più larghe del telefono scorrono nel loro riquadro. La didascalia sta sopra il
+  // riquadro e va a capo con la scheda: dentro la tabella era larga quanto la tabella e il
+  // telefono la tagliava al bordo. Chi usa un lettore di schermo trova la stessa frase nella
+  // <caption>, nascosta alla vista.
+  const scrollTable = (caption: string, head: string, body: string): string =>
+    `<p class="journey-table-caption" aria-hidden="true">${caption}</p><div class="europe-table-scroll"><table class="europe-table"><caption class="visually-hidden">${caption}</caption><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
 
-  // ---------------------------------------------------------------- il viaggio
+  // ---------------------------------------------------------------- 1. le monete
   // L'animazione vive dentro il montaggio: il timer si cancella a ogni nuova scelta del lettore.
   const playback: { timer: ReturnType<typeof setTimeout> | undefined; playing: boolean } = { timer: undefined, playing: false };
+  const idleCaption = t`Guarda in che ordine se ne vanno: prima i contributi, poi le imposte, poi IVA e accise.`;
   const stopPlayback = (): void => {
     clearTimeout(playback.timer);
     playback.timer = undefined;
     playback.playing = false;
     coinsNode.classList.remove("is-playing");
     playButton.textContent = t`Guarda il viaggio`;
+  };
+
+  // Le monete tratteggiate in più: chi le paga e quante sono, con il numero giusto. Gli assegni per
+  // i figli ci sono solo nella famiglia; gli altri trasferimenti sono la parte del netto che
+  // Eurostat non scompone.
+  const extraNote = (value: Journey, extra: number): string => {
+    const others = value.otherTransfers >= 0.5;
+    if (value.familyAllowances > 0) {
+      if (extra === 1) {
+        return others
+          ? t`La moneta tratteggiata in fondo non viene dallo stipendio: sono assegni per i figli e altri trasferimenti pubblici, e si spendono anche loro.`
+          : t`La moneta tratteggiata in fondo non viene dallo stipendio: sono gli assegni per i figli, e si spendono anche loro.`;
+      }
+      return others
+        ? t`Le ${extra} monete tratteggiate in fondo non vengono dallo stipendio: sono assegni per i figli e altri trasferimenti pubblici, e si spendono anche loro.`
+        : t`Le ${extra} monete tratteggiate in fondo non vengono dallo stipendio: sono gli assegni per i figli, e si spendono anche loro.`;
+    }
+    return extra === 1
+      ? t`La moneta tratteggiata in fondo non viene dallo stipendio: è un trasferimento pubblico che Eurostat conta nel netto, e si spende anche lei.`
+      : t`Le ${extra} monete tratteggiate in fondo non vengono dallo stipendio: sono trasferimenti pubblici che Eurostat conta nel netto, e si spendono anche loro.`;
   };
 
   const renderCoins = (value: Journey): void => {
@@ -446,24 +494,27 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
       "aria-label",
       t`${coins.counts.goods} monete su ${coins.total} arrivano nel carrello. ${coins.counts.employer} vanno in contributi del datore di lavoro, ${coins.counts.employee} in contributi a carico tuo, ${coins.counts.incomeTax} in imposte sul reddito e ${coins.counts.consumption} in ${consumptionName}.`
     );
-    const extraNote = part(root, "[data-extra-note]");
-    extraNote.hidden = coins.extra === 0;
-    extraNote.textContent =
-      coins.extra > 0
-        ? t`Le ${coins.extra} monete tratteggiate in fondo non vengono dallo stipendio: sono assegni per i figli e altri trasferimenti pubblici, e si spendono anche loro.`
-        : "";
+    const note = part(root, "[data-extra-note]");
+    note.hidden = coins.extra === 0;
+    note.textContent = coins.extra > 0 ? extraNote(value, coins.extra) : "";
+    // La risposta della scheda è il numero delle monete blu: lo stesso che il lettore vede.
+    part(root, "[data-coins-answer]").innerHTML = t`Nel carrello ne arrivano ${`<b>${coins.counts.goods}</b>`} su 100.`;
+    part(root, "[data-coin-key]").innerHTML = STEP_IDS.map(
+      id => `<li data-step="${id}"><i class="journey-swatch" aria-hidden="true"></i><b>${coins.counts[id]}</b><span>${escapeHtml(stepName(id))}</span></li>`
+    ).join("");
+    const before = coins.counts.employer + coins.counts.employee + coins.counts.incomeTax;
+    part(root, "[data-coins-aha]").textContent =
+      `${t`Prima ancora della busta paga se ne vanno ${before}: contributi e imposte sul reddito.`} ${t`Per mettere 1 euro nel carrello, il lavoro deve costare ${cents(value.labourPerGoods)}.`}`;
+    captionNode.textContent = idleCaption;
   };
 
-  const renderAnswer = (value: Journey, choice: Choice): void => {
-    part(root, "[data-answer]").innerHTML = `
-      <div><span>${t`Lavoro per 1 € nel carrello`}</span><b>${cents(value.labourPerGoods)}</b><small>${t`costo del lavoro per ogni euro di cose comprate, IVA e accise escluse`}</small></div>
-      <div><span>${t`Lavoro per 1 € speso alla cassa`}</span><b>${cents(value.labourPerSpent)}</b><small>${t`${caseName(choice.caseId)}, ${choice.year}`}</small></div>`;
-  };
-
-  const renderReceipt = (value: Journey, choice: Choice): void => {
+  const renderReceipt = (value: Journey, caseId: EuroJourneyCaseId): void => {
     const total = value.labourCost;
     const row = (label: string, amount: string, share: string, step: StepId | null, kind: "total" | "minus" | "plus" | "sum"): string =>
       `<tr class="is-${kind}"${step ? ` data-step="${step}"` : ""}><th scope="row">${step ? `<i class="journey-swatch" aria-hidden="true"></i>` : ""}${escapeHtml(label)}</th><td>${amount}</td><td>${share}</td></tr>`;
+    // Dal 2022 gli assegni per i figli sono l'assegno unico, che l'INPS paga a parte: il netto di
+    // Eurostat li comprende, la busta paga no. Con gli assegni la riga dice che cosa somma.
+    const netName = value.familyAllowances > 0 ? t`Netto più assegni per i figli` : t`Netto in busta paga`;
     const rows = [
       row(t`Costo del tuo lavoro`, euros(total), per100(total, total), null, "total"),
       row(stepName("employer"), `−${euros(value.employerContributions)}`, per100(value.employerContributions, total), "employer", "minus"),
@@ -476,7 +527,7 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
       ...(value.otherTransfers >= 0.5
         ? [row(t`Altri trasferimenti*`, `+${euros(value.otherTransfers)}`, per100(value.otherTransfers, total), null, "plus")]
         : []),
-      row(t`Netto in busta paga`, euros(value.net), per100(value.net, total), null, "sum"),
+      row(netName, euros(value.net), per100(value.net, total), null, "sum"),
       row(`${stepName("consumption")}*`, `−${euros(value.consumptionTaxes)}`, per100(value.consumptionTaxes, total), "consumption", "minus"),
       row(stepName("goods"), euros(value.goods), per100(value.goods, total), "goods", "sum")
     ];
@@ -484,20 +535,20 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
       value.otherTransfers >= 0.5
         ? t`* Altri trasferimenti: la parte del netto pubblicato che Eurostat non attribuisce a imposte, contributi o assegni per i figli.`
         : "",
-      t`* IVA e accise: stima del portale, il ${percent(value.consumptionShare)} della spesa, cioè il gettito di IVA e accise diviso i consumi delle famiglie nel ${choice.year}.`
+      t`* IVA e accise: stima del portale, il ${percent(value.consumptionShare)} della spesa, cioè il gettito di IVA e accise diviso i consumi delle famiglie nel ${year}.`
     ].filter(Boolean);
     part(root, "[data-receipt]").innerHTML = `
       <table class="journey-receipt">
-        <caption>${t`Lo scontrino del tuo euro: ${caseName(choice.caseId).toLowerCase()}, ${choice.year}, euro l’anno`}</caption>
+        <caption>${t`Lo scontrino del tuo euro: ${caseName(caseId).toLowerCase()}, ${year}, euro l’anno`}</caption>
         <thead><tr><th scope="col">${t`Voce`}</th><th scope="col">${t`Euro l’anno`}</th><th scope="col">${t`Su 100 €`}</th></tr></thead>
         <tbody>${rows.join("")}</tbody>
       </table>
       ${notes.map(note => `<p class="journey-receipt-note">${escapeHtml(note)}</p>`).join("")}`;
   };
 
-  const renderCalendar = (value: Journey, choice: Choice): void => {
-    const day = freedomDay(choice.year, value.netTaxShare);
-    const date = dayMonth.format(new Date(Date.UTC(choice.year, day.month, day.day)));
+  const renderCalendar = (value: Journey): void => {
+    const day = freedomDay(year, value.netTaxShare);
+    const date = shortDate(new Date(Date.UTC(year, day.month, day.day)).toISOString());
     const months = Array.from({ length: 12 }, (_, month) => `<span>${escapeHtml(monthShort.format(new Date(Date.UTC(2021, month, 1))))}</span>`).join("");
     const width = ((day.dayOfYear / day.daysInYear) * 100).toFixed(2);
     part(root, "[data-calendar]").innerHTML = `
@@ -511,40 +562,22 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
       <p class="journey-calendar-note">${t`Se contributi e tasse si pagassero per primi, chi ha questo profilo lavorerebbe per loro dal 1° gennaio al ${date}: il ${percent(value.netTaxShare)} del costo del suo lavoro, al netto di assegni e trasferimenti ricevuti. È un modo di leggere la stessa quota, calcolato dal portale; i contributi finanziano anche la pensione di chi li versa.`}</p>`;
   };
 
-  const renderYearControls = (choice: Choice): void => {
-    yearInput.value = String(choice.year);
-    yearInput.setAttribute("aria-valuetext", String(choice.year));
-    part(root, "[data-year-output]").textContent = String(choice.year);
-    root.querySelectorAll("button[data-year-step]").forEach(node => {
-      const button = mustBe(node, HTMLButtonElement, "button[data-year-step]");
-      const step = Number(button.dataset["yearStep"]);
-      button.disabled = step < 0 ? choice.year <= coverage.startYear : choice.year >= coverage.latestYear;
-    });
-    part(root, "[data-year-note]").textContent =
-      coverage.breakYear !== null && choice.year >= coverage.breakYear
-        ? t`Dal ${coverage.breakYear} i redditi sono stimati dal Centro comune di ricerca della Commissione europea e non più dall’OCSE: il salario medio è ricalcolato, e il confronto con gli anni prima va letto con cautela.`
-        : "";
-  };
-
-  // I bottoni «Chi lavora» della prima scheda e quelli dei carrelli sono lo stesso comando: nascono
-  // una volta e qui cambia solo aria-pressed, così il fuoco resta sul bottone appena premuto.
-  const renderChips = (choice: Choice): void => {
+  // Un solo comando per tutta la pagina: i bottoni «Chi lavora» nascono una volta e qui cambia
+  // solo aria-pressed, così il fuoco resta sul bottone appena premuto.
+  const renderChips = (caseId: EuroJourneyCaseId): void => {
     root.querySelectorAll("button[data-case]").forEach(node => {
-      node.setAttribute("aria-pressed", String(mustBe(node, HTMLElement, "button[data-case]").dataset["case"] === choice.caseId));
+      node.setAttribute("aria-pressed", String(mustBe(node, HTMLElement, "button[data-case]").dataset["case"] === caseId));
     });
   };
 
-  // Un litro di benzina di un anno: serve ai carrelli e alla scheda del distributore.
-  const fuelYears = snapshot.fuel.years;
-  const litreFor = (row: EuroJourneyFuelYear): LitreBreakdown => litreBreakdown(row.petrol, averageRateInYear(snapshot.rates.vatStandard, row.year));
-
-  // ---------------------------------------------------------------- cinque carrelli
+  // ---------------------------------------------------------------- 2. cinque carrelli
   // La stessa busta paga spesa in cinque modi, sulla stessa scala di 100 euro di costo del lavoro:
   // contributi e imposte sono uguali in ogni riga, cambia solo quanto del netto si prendono IVA e
   // accise. Le barre sono HTML come il litro di benzina, e nessun colore sta qui: le tinte sono le
   // --journey-* del foglio di stile. Un paniere senza il dato dell'anno lo dice, non vale zero.
-  const renderCarts = (choice: Choice): void => {
-    const comparison = basketComparison(snapshot, choice.caseId, choice.year);
+  const litreFor = (row: EuroJourneyFuelYear): LitreBreakdown => litreBreakdown(row.petrol, averageRateInYear(snapshot.rates.vatStandard, row.year));
+  const renderCarts = (caseId: EuroJourneyCaseId): void => {
+    const comparison = basketComparison(snapshot, caseId, year);
     const { carts, withheld } = comparison;
     const fullest = must(carts[0], "carrello più pieno");
     const emptiest = must(carts.at(-1), "carrello più vuoto");
@@ -555,30 +588,28 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
     // Sotto il mezzo centesimo su 100 euro la differenza è arrotondamento della fonte.
     const hasTransfers = comparison.transfers >= 0.005;
     const withheldName = hasTransfers ? t`Contributi e imposte, al netto dei trasferimenti` : t`Contributi e imposte`;
-    part(root, "[data-carts-answer]").innerHTML = `
-      <div><span>${t`Nel carrello, secondo che cosa compri`}</span><b>${twoDecimals.format(emptiest.goods)}–${twoDecimals.format(fullest.goods)} €</b><small>${t`su 100 € di costo del lavoro: ${caseName(choice.caseId).toLowerCase()}, ${choice.year}`}</small></div>`;
-    part(root, "[data-carts-lead]").textContent =
-      `${t`Si va da ${cents(emptiest.goods)} di ${basketName(emptiest.basket).toLowerCase()} a ${cents(fullest.goods)} di ${basketName(fullest.basket).toLowerCase()}.`} ${
-        hasTransfers
-          ? t`Cambia solo l’ultimo passo, IVA e accise: contributi e imposte, al netto dei trasferimenti ricevuti, sono gli stessi ${cents(withheld)} in tutti i carrelli.`
-          : t`Cambia solo l’ultimo passo, IVA e accise: contributi e imposte sono gli stessi ${cents(withheld)} in tutti i carrelli.`
-      }`;
+    part(root, "[data-carts-answer]").innerHTML =
+      t`Dipende da che cosa compri: da ${big(tenthsEuro(emptiest.goods))} di ${basketName(emptiest.basket).toLowerCase()} a ${big(tenthsEuro(fullest.goods))} di ${basketName(fullest.basket).toLowerCase()}.`;
+    // La scoperta: il binario di contributi e imposte è lungo uguale in ogni riga.
+    part(root, "[data-carts-aha]").textContent = hasTransfers
+      ? t`Contributi e imposte, al netto dei trasferimenti, sono gli stessi ${tenthsEuro(withheld)} in ogni carrello: cambia solo quanto si prendono IVA e accise.`
+      : t`Contributi e imposte sono gli stessi ${tenthsEuro(withheld)} in ogni carrello: cambia solo quanto si prendono IVA e accise.`;
     // Nome, valore e barra sono tre celle della griglia: sul telefono il nome e il valore stanno
     // sopra la barra, da 992px in fila sulla stessa riga.
     const head = (basket: BasketId, value: string): string =>
-      `<p class="journey-cart-name"><b>${escapeHtml(basketName(basket))}</b> <small>${escapeHtml(basketDetail(basket, choice.year))}</small></p><b class="journey-cart-value">${value}</b>`;
+      `<p class="journey-cart-name"><b>${escapeHtml(basketName(basket))}</b> <small>${escapeHtml(basketDetail(basket))}</small></p><b class="journey-cart-value">${value}</b>`;
     const rows = [
       ...carts.map(
-        cart => `<li class="journey-cart">${head(cart.basket, cents(cart.goods))}<div class="journey-cart-bar" aria-hidden="true">
+        cart => `<li class="journey-cart">${head(cart.basket, tenthsEuro(cart.goods))}<div class="journey-cart-bar" aria-hidden="true">
           <span class="is-goods" style="flex-grow:${cart.goods.toFixed(4)}"></span><span class="is-consumption" style="flex-grow:${cart.consumptionTaxes.toFixed(4)}"></span><span class="is-withheld" style="flex-grow:${withheld.toFixed(4)}"></span>
         </div></li>`
       ),
       ...comparison.missing.map(
         basket =>
           `<li class="journey-cart is-missing">${head(basket, t`n.d.`)}<p class="journey-cart-missing">${
-            basket === "fuel"
+            basket === "fuel" && year < basketStartYear(snapshot, basket)
               ? t`I prezzi della benzina con e senza tasse partono dal ${basketStartYear(snapshot, basket)}.`
-              : t`Per il ${choice.year} il dato non c’è.`
+              : t`Per il ${year} il dato non c’è.`
           }</p></li>`
       )
     ];
@@ -586,19 +617,14 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
       <p class="journey-carts-key" aria-hidden="true"><span class="is-goods"><i></i>${t`Nel carrello`}</span><span class="is-consumption"><i></i>${t`IVA e accise`}</span><span class="is-withheld"><i></i>${escapeHtml(withheldName)}</span></p>
       <div class="journey-carts-scale" aria-hidden="true"><span>${euros(0)}</span><span>${euros(50)}</span><span>${euros(100)}</span></div>
       <ul class="journey-carts-rows" aria-label="${t`Euro che arrivano nel carrello su 100 € di costo del lavoro`}">${rows.join("")}</ul>`;
-    const fuelRow = fuelYears.find(item => item.year === choice.year);
-    const fuelNote = part(root, "[data-carts-fuel]");
-    fuelNote.hidden = fuelRow === undefined;
-    if (fuelRow === undefined) {
-      fuelNote.textContent = "";
-    } else {
-      const litre = litreFor(fuelRow);
-      fuelNote.innerHTML = `${escapeHtml(
-        t`Perché la benzina? Nel ${choice.year} in un litro da ${perLitre(litre.price)} c’erano ${perLitre(litre.taxes)} di tasse, il ${percent(litre.taxShare)} del prezzo, e una parte dell’IVA si paga sull’accisa.`
-      )} <a href="#journey-fuel-title">${t`Vai al litro di benzina`} ↓</a>`;
-    }
+    // Che cosa è calcolo resta scritto sotto la figura; il metodo per intero sta dietro l'«apri».
+    // Il rimando al litro c'è quando c'è il carrello della benzina.
+    const hasFuel = carts.some(cart => cart.basket === "fuel");
+    part(root, "[data-carts-note]").innerHTML = `${escapeHtml(t`Calcolo del portale: come se tutto il netto andasse in un solo tipo di spesa.`)}${
+      hasFuel ? ` <a href="#journey-fuel-title">${t`Il litro di benzina, tassa per tassa`} ↓</a>` : ""
+    }`;
     part(root, "[data-carts-method]").textContent =
-      t`Ogni carrello è un calcolo del portale: come se tutto il netto andasse in quel tipo di spesa. La spesa media usa la stima di IVA e accise del portale, il ${percent(average.taxShare)} della spesa nel ${choice.year}; la benzina il prezzo medio dell’anno con e senza tasse; gli altri carrelli la sola IVA di legge. L’anno si cambia con il cursore qui sopra.`;
+      t`La spesa media usa la stima di IVA e accise del portale, il ${percent(average.taxShare)} della spesa nel ${year}; la benzina il prezzo medio dell’anno con e senza tasse; gli altri carrelli la sola IVA di legge.`;
     const tableRows = [
       ...carts.map(
         cart =>
@@ -606,45 +632,172 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
       ),
       ...comparison.missing.map(basket => `<tr><th scope="row">${escapeHtml(basketName(basket))}</th><td colspan="4">${t`n.d.`}</td></tr>`)
     ];
-    part(root, "[data-carts-table]").innerHTML = `
-      <table class="europe-table">
-        <caption>${t`Su 100 € di costo del lavoro: ${caseName(choice.caseId).toLowerCase()}, ${choice.year}. Calcolo del portale su dati Eurostat e del Bollettino petrolifero della Commissione europea.`}</caption>
-        <thead><tr><th scope="col">${t`Carrello`}</th><th scope="col">${t`Tasse sul prezzo`}</th><th scope="col">${t`Nel carrello`}</th><th scope="col">${t`IVA e accise`}</th><th scope="col">${t`Lavoro per 1 €`}</th></tr></thead>
-        <tbody>${tableRows.join("")}</tbody>
-      </table>`;
+    part(root, "[data-carts-table]").innerHTML = scrollTable(
+      t`Su 100 € di costo del lavoro: ${caseName(caseId).toLowerCase()}, ${year}. Calcolo del portale su dati Eurostat e del Bollettino petrolifero della Commissione europea.`,
+      `<tr><th scope="col">${t`Carrello`}</th><th scope="col">${t`Tasse sul prezzo`}</th><th scope="col">${t`Nel carrello`}</th><th scope="col">${t`IVA e accise`}</th><th scope="col">${t`Lavoro per 1 €`}</th></tr>`,
+      tableRows.join("")
+    );
   };
 
-  // ---------------------------------------------------------------- da quando c'è l'euro
+  // ---------------------------------------------------------------- 3. un litro di benzina
+  // Il litro ha il suo anno, che si sceglie toccando il grafico: di solito l'ultimo anno completo
+  // del Bollettino, che può essere più recente dell'ultimo anno dei redditi.
+  const fuelYear = (): EuroJourneyFuelYear => {
+    const stored = Number(root.dataset["journeyFuelYear"]);
+    return fuelYears.find(item => item.year === stored) ?? must(fuelYears.at(-1), "ultimo anno dei carburanti");
+  };
+  const drawFuelChart = (selected: number): void => {
+    const chart = charts.fuel;
+    if (chart === null) return;
+    const litres = fuelYears.map(litreFor);
+    chart.setOption(
+      {
+        animation: false,
+        grid: { left: 8, right: 16, top: 16, bottom: 8, containLabel: true },
+        tooltip: {
+          ...tooltipBase,
+          formatter: (params: readonly EChartsAxisTooltipParams[]): string => {
+            const index = params[0]?.dataIndex ?? 0;
+            const item = litres[index];
+            const when = fuelYears[index]?.year ?? 0;
+            if (item === undefined) return "";
+            return `<b>${when}</b><br>${t`Prezzo`}: <b>${cents(item.price)}</b><br>${dot(theme.journey.goods)}${t`Prodotto e distribuzione`}: ${cents(item.product)}<br>${dot(theme.journey.consumption)}${t`Accisa e IVA`}: ${cents(item.taxes)} (${percent(item.taxShare)})`;
+          }
+        },
+        xAxis: categoryAxis(fuelYears.map(item => item.year)),
+        yAxis: valueAxis(value => twoDecimals.format(value)),
+        series: [
+          {
+            id: "product",
+            name: t`Prodotto e distribuzione`,
+            type: "bar",
+            stack: "litre",
+            barMaxWidth: 22,
+            data: litres.map((item, index) => ({
+              value: item.product,
+              itemStyle: {
+                color: theme.journey.goods,
+                borderColor: fuelYears[index]?.year === selected ? theme.selected : theme.card,
+                borderWidth: fuelYears[index]?.year === selected ? 2 : 1
+              }
+            }))
+          },
+          {
+            id: "taxes",
+            name: t`Accisa e IVA`,
+            type: "bar",
+            stack: "litre",
+            barMaxWidth: 22,
+            data: litres.map((item, index) => ({
+              value: item.taxes,
+              itemStyle: {
+                color: theme.journey.consumption,
+                borderColor: fuelYears[index]?.year === selected ? theme.selected : theme.card,
+                borderWidth: fuelYears[index]?.year === selected ? 2 : 1,
+                // La barra del sito: quadrata sullo zero, con la punta arrotondata di 4px.
+                borderRadius: [4, 4, 0, 0]
+              }
+            }))
+          }
+        ]
+      },
+      { notMerge: true }
+    );
+  };
+  const renderFuel = (): void => {
+    const row = fuelYear();
+    const litre = litreFor(row);
+    // La risposta cambia con l'anno toccato sul grafico: il litro qui sotto è lo stesso.
+    part(root, "[data-fuel-answer]").innerHTML =
+      t`Nel ${row.year}, ${big(cents(litre.taxes))} di tasse su ${cents(litre.price)} al litro: il ${percent(litre.taxShare)} del prezzo.`;
+    part(root, "[data-fuel-aha]").textContent = t`E una parte dell’IVA si paga sull’accisa: ${cents(litre.vatOnExcise)} al litro di tassa sulla tassa.`;
+    const segments: readonly (readonly [string, number, string])[] = [
+      ["product", litre.product, t`Prodotto e distribuzione`],
+      ["excise", litre.excise, t`Accisa`],
+      ["vat", litre.vatOnProduct, t`IVA sul prodotto`],
+      ["vat-excise", litre.vatOnExcise, t`IVA sull’accisa`]
+    ];
+    part(root, "[data-litre]").innerHTML = `
+      <div class="journey-litre-bar" role="img" aria-label="${escapeHtml(segments.map(([, value, label]) => `${label} ${cents(value)}`).join(", "))}">
+        ${segments.map(([id, value]) => `<span class="journey-litre-${id}" style="flex-grow:${value.toFixed(4)}"></span>`).join("")}
+      </div>
+      <ul class="journey-litre-parts">${segments
+        .map(
+          ([id, value, label]) => `<li class="journey-litre-key-${id}"><i aria-hidden="true"></i><span>${escapeHtml(label)}</span><b>${cents(value)}</b></li>`
+        )
+        .join("")}</ul>`;
+    part(root, "[data-fuel-legend]").innerHTML =
+      `<span class="is-product"><i aria-hidden="true"></i>${t`Prodotto e distribuzione`}</span><span class="is-taxes"><i aria-hidden="true"></i>${t`Accisa e IVA`}</span>`;
+    part(root, "[data-fuel-chart]").setAttribute("aria-label", t`Prezzo medio di un litro di benzina e tasse, anno per anno dal ${firstFuelYear}`);
+    const latest = snapshot.fuel.latest;
+    const now = litreBreakdown(latest.petrol, must(rateOn(snapshot.rates.vatStandard, latest.date), "IVA ordinaria nella settimana del Bollettino"));
+    part(root, "[data-fuel-latest]").textContent =
+      t`Nell’ultima settimana pubblicata, quella del ${longDate(latest.date)}, il litro costava ${cents(now.price)}, di cui ${cents(now.taxes)} di tasse.`;
+    drawFuelChart(row.year);
+    part(root, "[data-fuel-table]").innerHTML = scrollTable(
+      t`Benzina, media delle settimane dell’anno, euro al litro. Accisa e IVA sull’accisa sono calcoli del portale.`,
+      `<tr><th scope="col">${t`Anno`}</th><th scope="col">${t`Prezzo`}</th><th scope="col">${t`Senza tasse`}</th><th scope="col">${t`Accisa`}</th><th scope="col">${t`IVA`}</th><th scope="col">${t`Tasse sul prezzo`}</th></tr>`,
+      [...fuelYears]
+        .reverse()
+        .map(item => {
+          const value = litreFor(item);
+          return `<tr${item.year === row.year ? ' class="is-highlight"' : ""}><th scope="row">${item.year}</th><td>${cents(value.price)}</td><td>${cents(value.product)}</td><td>${cents(value.excise)}</td><td>${cents(value.vatOnProduct + value.vatOnExcise)}</td><td>${percent(value.taxShare)}</td></tr>`;
+        })
+        .join("")
+    );
+  };
+
+  // ---------------------------------------------------------------- 4. dal 2002 a oggi
+  // La stessa unità delle monete e dei carrelli: euro che arrivano nel carrello su 100 euro di
+  // lavoro. Le quattro serie si calcolano una volta: non dipendono dalle scelte del lettore.
   const years = snapshot.cases[0]?.years.map(row => row.year) ?? [];
-  const renderHistory = (choice: Choice): void => {
-    const series = (id: EuroJourneyCaseId): readonly (number | null)[] => years.map(year => journey(snapshot, id, COINS_BASKET, year)?.labourPerGoods ?? null);
-    const selected = series(choice.caseId);
-    const first = selected[0] ?? null;
-    const last = selected.at(-1) ?? null;
-    const lead = part(root, "[data-history-lead]");
-    if (first !== null && last !== null) {
-      const firstYear = must(years[0], "primo anno");
-      const lastYear = must(years.at(-1), "ultimo anno");
-      const others = CASE_IDS.filter(id => id !== choice.caseId).map(id => {
-        const line = series(id);
-        return t`${caseName(id).toLowerCase()} da ${cents(line[0] ?? 0)} a ${cents(line.at(-1) ?? 0)}`;
-      });
-      lead.textContent = `${
-        last > first
-          ? t`${caseName(choice.caseId)}: per 1 euro nel carrello (${basketName(COINS_BASKET).toLowerCase()}) servivano ${cents(first)} di lavoro nel ${firstYear}, ne servono ${cents(last)} nel ${lastYear}.`
-          : t`${caseName(choice.caseId)}: per 1 euro nel carrello (${basketName(COINS_BASKET).toLowerCase()}) servivano ${cents(first)} di lavoro nel ${firstYear}, ne bastano ${cents(last)} nel ${lastYear}.`
-      } ${t`Negli altri profili: ${others.join("; ")}.`}`;
-    }
-    // La legenda è fatta di bottoni: toccare un profilo lo mette in evidenza in tutta la pagina,
-    // come i bottoni «Chi lavora» della prima scheda.
-    part(root, "[data-history-legend]").innerHTML = CASE_IDS.map(
-      id => `<button type="button" data-case="${id}" aria-pressed="${id === choice.caseId}"><i aria-hidden="true"></i>${escapeHtml(caseName(id))}</button>`
-    ).join("");
+  const historySeries = new Map(
+    CASE_IDS.map(id => [
+      id,
+      years.map(when => {
+        const value = journey(snapshot, id, COINS_BASKET, when);
+        return value === null ? null : (value.goods / value.labourCost) * 100;
+      })
+    ])
+  );
+  const seriesOf = (id: EuroJourneyCaseId): readonly (number | null)[] => historySeries.get(id) ?? [];
+  const valueIn = (id: EuroJourneyCaseId, when: number): number | null => seriesOf(id)[years.indexOf(when)] ?? null;
+  const renderHistory = (caseId: EuroJourneyCaseId): void => {
+    const firstYear = must(years[0], "primo anno");
+    const { breakYear } = coverage;
+    // I confronti si fanno dentro lo stesso metodo di calcolo: dal 2024 Eurostat usa un altro
+    // modello, e un salto a cavallo del cambio non si legge come un cambio delle tasse. Se
+    // l'interruzione non c'è, il confronto arriva all'ultimo anno.
+    const endYear = breakYear !== null && breakYear - 1 > firstYear && breakYear <= year ? breakYear - 1 : year;
+    const first = valueIn(caseId, firstYear);
+    const end = valueIn(caseId, endYear);
+    const last = valueIn(caseId, year);
+    const answer = part(root, "[data-history-answer]");
+    answer.innerHTML =
+      first === null || end === null
+        ? ""
+        : t`${caseName(caseId)}: nel carrello ${big(tenths(first))} euro su 100 nel ${firstYear}, ${big(tenths(end))} nel ${endYear}.`;
+    // La scoperta non dipende dal profilo scelto: la distanza fra la linea dello stipendio basso e
+    // quella dello stipendio alto, due single che differiscono solo per quanto guadagnano.
+    const gap = (when: number): number | null => {
+      const low = valueIn("low", when);
+      const high = valueIn("high", when);
+      return low === null || high === null ? null : Math.abs(low - high);
+    };
+    const gapFirst = gap(firstYear);
+    const gapEnd = gap(endYear);
+    part(root, "[data-history-aha]").textContent =
+      gapFirst === null || gapEnd === null
+        ? ""
+        : t`Fra stipendio basso e stipendio alto la distanza è passata da ${tenths(gapFirst)} a ${tenths(gapEnd)} euro su 100.`;
+    part(root, "[data-history-note]").textContent =
+      breakYear === null || endYear === year || last === null
+        ? ""
+        : t`Dal ${breakYear} Eurostat calcola in un altro modo (la linea tratteggiata): per questo i confronti si fermano al ${endYear}. Con il nuovo calcolo, nel ${year} ne arrivano ${tenths(last)} su 100.`;
     const chartNode = part(root, "[data-history-chart]");
-    chartNode.setAttribute("aria-label", lead.textContent);
-    if (historyChart) {
-      const selectedIndex = years.indexOf(choice.year);
-      historyChart.setOption(
+    chartNode.setAttribute("aria-label", answer.textContent);
+    if (charts.history) {
+      charts.history.setOption(
         {
           animation: false,
           grid: { left: 8, right: 64, top: 16, bottom: 8, containLabel: true },
@@ -652,57 +805,50 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
             ...tooltipBase,
             formatter: (params: readonly EChartsAxisTooltipParams[]): string => {
               const index = params[0]?.dataIndex ?? 0;
-              const year = years[index] ?? 0;
-              return `<b>${year}</b><br>${CASE_IDS.map(id => {
-                const value = series(id)[index];
-                return `${dot(id === choice.caseId ? theme.primary : theme.aggregateGrey)}${escapeHtml(caseName(id))}: <b>${value === null || value === undefined ? t`n.d.` : cents(value)}</b>`;
+              return `<b>${years[index] ?? ""}</b><br>${CASE_IDS.map(id => {
+                const value = seriesOf(id)[index];
+                return `${dot(id === caseId ? theme.primary : theme.aggregateGrey)}${escapeHtml(caseName(id))}: <b>${value === null || value === undefined ? t`n.d.` : `${tenths(value)} €`}</b>`;
               }).join("<br>")}`;
             }
           },
           xAxis: categoryAxis(years),
-          yAxis: valueAxis(value => twoDecimals.format(value)),
+          yAxis: valueAxis(value => integer.format(value)),
           series: CASE_IDS.map((id): EChartsSeries => ({
             id,
             name: caseName(id),
             type: "line",
-            z: id === choice.caseId ? 3 : 2,
+            z: id === caseId ? 3 : 2,
             showSymbol: false,
             symbol: "circle",
             symbolSize: 8,
-            data: [...series(id)],
-            // Il nome del profilo scritto in fondo alla linea: tre linee grigie senza nome non si
-            // distinguono, e la legenda sta lontana dalla fine del grafico. Il testo resta
-            // inchiostro anche per il profilo scelto: il colore della serie sta nella linea.
+            data: [...seriesOf(id)],
+            // Il nome del profilo scritto in fondo alla linea: la legenda non serve, e il testo
+            // resta inchiostro anche per il profilo scelto: il colore della serie sta nella linea.
             endLabel: {
               show: true,
               distance: 6,
               formatter: shortCaseName(id),
-              color: id === choice.caseId ? theme.ink : theme.muted,
+              color: id === caseId ? theme.ink : theme.muted,
               fontSize: 12,
-              fontWeight: id === choice.caseId ? 700 : 400,
+              fontWeight: id === caseId ? 700 : 400,
               fontFamily: theme.fontSans
             },
             // Gli spessori dell'Italia fra gli altri paesi (/europa, /crescita): 4 contro 1,75.
-            lineStyle: { color: id === choice.caseId ? theme.primary : theme.aggregateGrey, width: id === choice.caseId ? 4 : 1.75 },
-            itemStyle: { color: id === choice.caseId ? theme.primary : theme.aggregateGrey },
-            ...(id === choice.caseId
+            lineStyle: { color: id === caseId ? theme.primary : theme.aggregateGrey, width: id === caseId ? 4 : 1.75 },
+            itemStyle: { color: id === caseId ? theme.primary : theme.aggregateGrey },
+            ...(id === caseId && breakYear !== null && years.includes(breakYear)
               ? {
                   markLine: {
                     silent: true,
                     symbol: "none",
                     data: [
-                      ...(selectedIndex >= 0
-                        ? [{ xAxis: selectedIndex, lineStyle: { color: theme.selected, width: 1.5, type: "solid" }, label: { show: false } }]
-                        : []),
-                      ...(coverage.breakYear !== null && years.includes(coverage.breakYear)
-                        ? [
-                            {
-                              xAxis: years.indexOf(coverage.breakYear),
-                              lineStyle: { color: theme.axisLine, width: 1, type: "dashed" },
-                              label: { show: true, position: "insideEndTop", color: theme.muted, fontSize: 12, formatter: t`nuovo modello` }
-                            }
-                          ]
-                        : [])
+                      {
+                        xAxis: years.indexOf(breakYear),
+                        lineStyle: { color: theme.axisLine, width: 1, type: "dashed" },
+                        // In basso, dove l'asse da zero lascia spazio: in alto la scritta
+                        // copriva le linee sul telefono.
+                        label: { show: true, position: "insideStartTop", color: theme.muted, fontSize: 12, formatter: t`nuovo modello` }
+                      }
                     ]
                   }
                 }
@@ -712,151 +858,59 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
         { notMerge: true }
       );
     }
-    part(root, "[data-history-table]").innerHTML = `
-      <table class="europe-table">
-        <caption>${t`Euro di costo del lavoro per 1 euro nel carrello (${basketName(COINS_BASKET).toLowerCase()}). Calcolo del portale su dati Eurostat.`}</caption>
-        <thead><tr><th scope="col">${t`Anno`}</th>${CASE_IDS.map(id => `<th scope="col"${id === choice.caseId ? ' class="is-italy"' : ""}>${escapeHtml(caseName(id))}</th>`).join("")}</tr></thead>
-        <tbody>${[...years]
-          .reverse()
-          .map(
-            year =>
-              `<tr${year === choice.year ? ' class="is-highlight"' : ""}><th scope="row">${year}${coverage.breakYear === year ? " (b)" : ""}</th>${CASE_IDS.map(
-                id => {
-                  const value = journey(snapshot, id, COINS_BASKET, year);
-                  return `<td${id === choice.caseId ? ' class="is-italy"' : ""}>${value ? cents(value.labourPerGoods) : t`n.d.`}</td>`;
-                }
-              ).join("")}</tr>`
-          )
-          .join("")}</tbody>
-      </table>`;
-  };
-
-  // ---------------------------------------------------------------- un litro di benzina
-  const renderFuel = (choice: Choice): void => {
-    const row = fuelYears.find(item => item.year === choice.year) ?? must(fuelYears.at(-1), "ultimo anno dei carburanti");
-    const litre = litreFor(row);
-    const latest = snapshot.fuel.latest;
-    const latestVat = rateOn(snapshot.rates.vatStandard, latest.date) ?? 22;
-    const now = litreBreakdown(latest.petrol, latestVat);
-    part(root, "[data-fuel-lead]").textContent =
-      t`Nel ${row.year} un litro di benzina costava in media ${perLitre(litre.price)}: ${perLitre(litre.product)} di prodotto e distribuzione, ${perLitre(litre.excise)} di accisa e ${perLitre(litre.vatOnProduct + litre.vatOnExcise)} di IVA. Le tasse erano il ${percent(litre.taxShare)} del prezzo, e ${perLitre(litre.vatOnExcise)} di IVA si pagavano sull’accisa: una tassa sulla tassa. Nella settimana del ${longDate(latest.date)} il litro costava ${perLitre(now.price)}, di cui ${perLitre(now.taxes)} di tasse.`;
-    const segments: readonly (readonly [string, number, string])[] = [
-      ["product", litre.product, t`Prodotto e distribuzione`],
-      ["excise", litre.excise, t`Accisa`],
-      ["vat", litre.vatOnProduct, t`IVA sul prodotto`],
-      ["vat-excise", litre.vatOnExcise, t`IVA sull’accisa`]
-    ];
-    part(root, "[data-litre]").innerHTML = `
-      <p class="journey-litre-title">${t`Tasse in un litro nel ${row.year}`}: <b>${perLitre(litre.taxes)}</b> ${t`su ${perLitre(litre.price)}`}</p>
-      <div class="journey-litre-bar" role="img" aria-label="${escapeHtml(segments.map(([, value, label]) => `${label} ${perLitre(value)}`).join(", "))}">
-        ${segments.map(([id, value]) => `<span class="journey-litre-${id}" style="flex-grow:${value.toFixed(4)}"></span>`).join("")}
-      </div>
-      <ul class="journey-litre-parts">${segments
+    part(root, "[data-history-table]").innerHTML = scrollTable(
+      t`Euro che arrivano nel carrello su 100 euro di costo del lavoro (spesa media). Calcolo del portale su dati Eurostat; dal ${breakYear ?? year} il modello di calcolo è un altro.`,
+      `<tr><th scope="col">${t`Anno`}</th>${CASE_IDS.map(id => `<th scope="col"${id === caseId ? ' class="is-italy"' : ""}>${escapeHtml(caseName(id))}</th>`).join("")}</tr>`,
+      [...years]
+        .reverse()
         .map(
-          ([id, value, label]) =>
-            `<li class="journey-litre-key-${id}"><i aria-hidden="true"></i><span>${escapeHtml(label)}</span><b>${perLitre(value)}</b></li>`
+          when =>
+            `<tr><th scope="row">${when}${breakYear === when ? " (b)" : ""}</th>${CASE_IDS.map(id => {
+              const value = valueIn(id, when);
+              return `<td${id === caseId ? ' class="is-italy"' : ""}>${value === null ? t`n.d.` : tenths(value)}</td>`;
+            }).join("")}</tr>`
         )
-        .join("")}</ul>`;
-    part(root, "[data-fuel-legend]").innerHTML =
-      `<span class="is-product"><i aria-hidden="true"></i>${t`Prodotto e distribuzione`}</span><span class="is-taxes"><i aria-hidden="true"></i>${t`Accisa e IVA`}</span>`;
-    const fuelNode = part(root, "[data-fuel-chart]");
-    fuelNode.setAttribute("aria-label", t`Prezzo medio di un litro di benzina e tasse, anno per anno dal ${must(fuelYears[0], "primo anno").year}`);
-    if (fuelChart) {
-      const litres = fuelYears.map(litreFor);
-      fuelChart.setOption(
-        {
-          animation: false,
-          grid: { left: 8, right: 16, top: 16, bottom: 8, containLabel: true },
-          tooltip: {
-            ...tooltipBase,
-            formatter: (params: readonly EChartsAxisTooltipParams[]): string => {
-              const index = params[0]?.dataIndex ?? 0;
-              const item = litres[index];
-              const year = fuelYears[index]?.year ?? 0;
-              if (item === undefined) return "";
-              return `<b>${year}</b><br>${t`Prezzo`}: <b>${perLitre(item.price)}</b><br>${dot(theme.journey.goods)}${t`Prodotto e distribuzione`}: ${perLitre(item.product)}<br>${dot(theme.journey.consumption)}${t`Accisa e IVA`}: ${perLitre(item.taxes)} (${percent(item.taxShare)})`;
-            }
-          },
-          xAxis: categoryAxis(fuelYears.map(item => item.year)),
-          yAxis: valueAxis(value => twoDecimals.format(value)),
-          series: [
-            {
-              id: "product",
-              name: t`Prodotto e distribuzione`,
-              type: "bar",
-              stack: "litre",
-              barMaxWidth: 22,
-              data: litres.map((item, index) => ({
-                value: item.product,
-                itemStyle: {
-                  color: theme.journey.goods,
-                  borderColor: fuelYears[index]?.year === row.year ? theme.selected : theme.card,
-                  borderWidth: fuelYears[index]?.year === row.year ? 2 : 1
-                }
-              }))
-            },
-            {
-              id: "taxes",
-              name: t`Accisa e IVA`,
-              type: "bar",
-              stack: "litre",
-              barMaxWidth: 22,
-              data: litres.map((item, index) => ({
-                value: item.taxes,
-                itemStyle: {
-                  color: theme.journey.consumption,
-                  borderColor: fuelYears[index]?.year === row.year ? theme.selected : theme.card,
-                  borderWidth: fuelYears[index]?.year === row.year ? 2 : 1,
-                  // La barra del sito: quadrata sullo zero, con la punta arrotondata di 4px.
-                  borderRadius: [4, 4, 0, 0]
-                }
-              }))
-            }
-          ]
-        },
-        { notMerge: true }
-      );
-    }
-    part(root, "[data-fuel-table]").innerHTML = `
-      <table class="europe-table">
-        <caption>${t`Benzina, media delle settimane dell’anno, euro al litro. Accisa e IVA sull’accisa sono calcoli del portale.`}</caption>
-        <thead><tr><th scope="col">${t`Anno`}</th><th scope="col">${t`Prezzo`}</th><th scope="col">${t`Senza tasse`}</th><th scope="col">${t`Accisa`}</th><th scope="col">${t`IVA`}</th><th scope="col">${t`Tasse sul prezzo`}</th></tr></thead>
-        <tbody>${[...fuelYears]
-          .reverse()
-          .map(item => {
-            const value = litreFor(item);
-            return `<tr${item.year === row.year ? ' class="is-highlight"' : ""}><th scope="row">${item.year}</th><td>${perLitre(value.price)}</td><td>${perLitre(value.product)}</td><td>${perLitre(value.excise)}</td><td>${perLitre(value.vatOnProduct + value.vatOnExcise)}</td><td>${percent(value.taxShare)}</td></tr>`;
-          })
-          .join("")}</tbody>
-      </table>`;
+        .join("")
+    );
   };
 
   // ---------------------------------------------------------------- il risparmio
+  // Tutto in euro dell'anno: il confronto giusto è con quanto serve per comprare le stesse cose, non
+  // fra euro del 2002 ed euro di oggi. Le tasse sono quelle davvero pagate, anno per anno.
   const renderSavings = (): void => {
-    const lead = part(root, "[data-savings-lead]");
+    const note = part(root, "[data-savings-note]");
     if (inflation === null) {
-      lead.textContent = t`L’indice dei prezzi ISTAT non è disponibile in questo momento: la scheda del risparmio non si può calcolare. Riprova ricaricando la pagina.`;
+      note.textContent = t`L’indice dei prezzi ISTAT non è disponibile in questo momento: la scheda del risparmio non si può calcolare. Riprova ricaricando la pagina.`;
+      part(root, "[data-savings-values]").hidden = true;
+      part(root, "#journey-savings-more").hidden = true;
       return;
     }
     const path = savingsPath(snapshot.bondYields, inflation, snapshot.rates.governmentBonds, coverage.startYear, SAVED_AMOUNT);
     const last = must(path.at(-1), "ultimo anno del risparmio");
-    const bondTax = rateOn(snapshot.rates.governmentBonds, `${last.year}-12-31`) ?? 0;
-    const realMattress = (SAVED_AMOUNT * SAVED_AMOUNT) / last.needed;
-    const taxesPaid = last.bondGross - last.bondNet;
-    const realGain = last.bondGross - last.needed;
-    const lostYears = path.filter(
-      point => point.yieldRate !== null && point.inflationRate !== null && point.yieldRate * (1 - bondTax / 100) < point.inflationRate
-    );
-    lead.textContent =
-      `${t`Chi nel ${coverage.startYear} ha messo 1.000 euro sotto il materasso ha ancora 1.000 euro, ma per comprare le stesse cose nel ${last.year} ne servono ${euros(last.needed)}: il suo euro vale ${cents(realMattress / SAVED_AMOUNT)} di allora. Investiti ogni anno in BTP decennali, al rendimento medio dell’anno, sarebbero diventati ${euros(last.bondGross)}; le tasse sugli interessi (${rate(bondTax)}) li portano a ${euros(last.bondNet)}.`} ${
-        realGain > 0
-          ? t`Le tasse si pagano sugli interessi interi, anche sulla parte che serve solo a stare dietro ai prezzi: ${euros(taxesPaid)} di tasse su ${euros(realGain)} di guadagno vero.`
-          : ""
-      } ${lostYears.length > 0 ? t`In ${lostYears.length} anni su ${path.length - 1} il BTP, tolte le tasse, ha reso meno dell’inflazione: le tasse si sono pagate lo stesso.` : ""}`.trim();
+    const span = path.length - 1;
+    // Gli anni in cui il rendimento, tolte le tasse di quell'anno, è stato sotto l'inflazione.
+    const lostYears = path.filter(point => {
+      const tax = rateOn(snapshot.rates.governmentBonds, `${point.year}-12-31`);
+      return point.yieldRate !== null && point.inflationRate !== null && tax !== null && point.yieldRate * (1 - tax / 100) < point.inflationRate;
+    }).length;
+    const answer = part(root, "[data-savings-answer]");
+    answer.innerHTML = t`Investiti in BTP decennali, nel ${last.year} sono ${big(euros(last.bondNet))}, tolte le tasse.`;
+    // I tre numeri in fila: i soldi fermi, quanto serve per stare dietro ai prezzi, i soldi investiti.
     part(root, "[data-savings-values]").innerHTML = `
-      <div><span>${t`Sotto il materasso`}</span><b>${euros(realMattress)}</b><small>${t`di potere d’acquisto del ${coverage.startYear}, nel ${last.year}`}</small></div>
-      <div><span>${t`In BTP, dopo le tasse`}</span><b>${euros(last.bondNet)}</b><small>${t`contro ${euros(last.needed)} per stare dietro ai prezzi`}</small></div>
-      <div><span>${t`Tasse sugli interessi`}</span><b>${euros(taxesPaid)}</b><small>${t`in ${path.length - 1} anni, al ${rate(bondTax)}`}</small></div>`;
+      <div><span>${t`Sotto il materasso`}</span><b>${euros(last.mattress)}</b><small>${t`gli stessi euro di partenza`}</small></div>
+      <div><span>${t`Per comprare le stesse cose`}</span><b>${euros(last.needed)}</b><small>${t`euro del ${last.year}`}</small></div>
+      <div><span>${t`In BTP, tolte le tasse`}</span><b>${euros(last.bondNet)}</b><small>${t`tasse pagate: ${euros(last.taxesPaid)}`}</small></div>`;
+    // La scoperta: il risparmio che viene dallo stipendio ha già pagato, e sugli interessi si paga
+    // di nuovo, anche sulla parte che copre solo l'inflazione.
+    part(root, "[data-savings-aha]").textContent =
+      t`Se vengono dallo stipendio, quei 1.000 euro hanno già pagato contributi e imposte. Sugli interessi si paga ancora: ${euros(last.taxesPaid)} in ${span} anni, anche sulla parte che serve solo a stare dietro ai prezzi.`;
+    note.textContent = t`Scenario calcolato dal portale: ogni anno il rendimento medio del BTP decennale, meno le tasse sugli interessi; i prezzi seguono l’indice ISTAT.`;
+    part(root, "[data-savings-lost]").textContent =
+      lostYears === 1
+        ? t`In un anno su ${span} il BTP, tolte le tasse, ha reso meno dell’inflazione: le tasse si sono pagate lo stesso.`
+        : lostYears > 1
+          ? t`In ${lostYears} anni su ${span} il BTP, tolte le tasse, ha reso meno dell’inflazione: le tasse si sono pagate lo stesso.`
+          : "";
     // Le quattro linee: la soglia dei prezzi (inchiostro, tratteggiata), il BTP senza tasse (il
     // gradino chiaro del primario, --primary-mid, che theme.ts chiama stack3), il BTP dopo le
     // tasse (il primario, la linea della risposta) e i soldi fermi (il grigio degli aggregati).
@@ -872,10 +926,10 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
     part(root, "[data-savings-legend]").innerHTML = lines
       .map(([key, label]) => `<span class="is-${key}"><i aria-hidden="true"></i>${escapeHtml(label)}</span>`)
       .join("");
-    const chartNode = part(root, "[data-savings-chart]");
-    chartNode.setAttribute("aria-label", lead.textContent);
-    if (savingsChart) {
-      savingsChart.setOption(
+    part(root, "[data-savings-chart]").setAttribute("aria-label", `${answer.textContent} ${t`Per comprare le stesse cose ne servono ${euros(last.needed)}.`}`);
+    whenOpen("#journey-savings-more", () => {
+      charts.savings = chartOn("[data-savings-chart]");
+      charts.savings?.setOption(
         {
           animation: false,
           grid: { left: 8, right: 16, top: 16, bottom: 8, containLabel: true },
@@ -901,27 +955,24 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
         },
         { notMerge: true }
       );
-    }
-    const rates = snapshot.rates;
+    });
     part(root, "[data-rates]").innerHTML = `
-      <h3>${t`Le aliquote sui risparmi`}</h3>
+      <h3>${t`Le aliquote dello scenario`}</h3>
       <ul>
-        <li><b>${t`Titoli di Stato (BTP e BOT)`}</b>: ${rates.governmentBonds.map(entry => `${rate(entry.rate)} (${escapeHtml(since(entry.since))})`).join(", ")}</li>
-        <li><b>${t`Conti deposito, obbligazioni di banche e imprese, azioni e fondi`}</b>: ${rates.otherInvestments.map(entry => `${rate(entry.rate)} ${t`dal`} ${escapeHtml(since(entry.since))}`).join(", ")}. ${t`Prima del 2012 le aliquote cambiavano da prodotto a prodotto.`}</li>
-        <li><b>${t`Imposta di bollo sugli investimenti`}</b>: ${rates.stampDuty.map(entry => `${rate(entry.rate)} ${t`l’anno dal`} ${escapeHtml(since(entry.since))}`).join(", ")}. ${t`Lo scenario non la conta: con il bollo il risultato sarebbe un po’ più basso.`}</li>
+        <li><b>${t`Titoli di Stato (BTP e BOT)`}</b>: ${snapshot.rates.governmentBonds.map(entry => `${rate(entry.rate)} (${escapeHtml(since(entry.since))})`).join(", ")}</li>
+        <li>${t`Il bollo sugli investimenti non è contato: con il bollo il risultato sarebbe un po’ più basso.`}</li>
       </ul>`;
-    part(root, "[data-savings-table]").innerHTML = `
-      <table class="europe-table">
-        <caption>${t`1.000 euro del ${coverage.startYear}, euro correnti. Rendimento: BTP decennale, media dell’anno (Eurostat). Inflazione: ISTAT, indice NIC. Scenario calcolato dal portale.`}</caption>
-        <thead><tr><th scope="col">${t`Anno`}</th><th scope="col">${t`Rendimento`}</th><th scope="col">${t`Inflazione`}</th><th scope="col">${t`Stesse cose`}</th><th scope="col">${t`BTP netto`}</th><th scope="col">${t`BTP lordo`}</th></tr></thead>
-        <tbody>${[...path]
-          .reverse()
-          .map(
-            point =>
-              `<tr><th scope="row">${point.year}</th><td>${point.yieldRate === null ? "–" : `${twoDecimals.format(point.yieldRate)}%`}</td><td>${point.inflationRate === null ? "–" : `${oneDecimal.format(point.inflationRate)}%`}</td><td>${euros(point.needed)}</td><td>${euros(point.bondNet)}</td><td>${euros(point.bondGross)}</td></tr>`
-          )
-          .join("")}</tbody>
-      </table>`;
+    part(root, "[data-savings-table]").innerHTML = scrollTable(
+      t`1.000 euro del ${coverage.startYear}, euro correnti. Rendimento: BTP decennale, media dell’anno (Eurostat). Inflazione: ISTAT, indice NIC. Scenario calcolato dal portale.`,
+      `<tr><th scope="col">${t`Anno`}</th><th scope="col">${t`Rendimento`}</th><th scope="col">${t`Inflazione`}</th><th scope="col">${t`Stesse cose`}</th><th scope="col">${t`BTP netto`}</th><th scope="col">${t`Tasse pagate`}</th></tr>`,
+      [...path]
+        .reverse()
+        .map(
+          point =>
+            `<tr><th scope="row">${point.year}</th><td>${point.yieldRate === null ? "–" : `${twoDecimals.format(point.yieldRate)}%`}</td><td>${point.inflationRate === null ? "–" : `${oneDecimal.format(point.inflationRate)}%`}</td><td>${euros(point.needed)}</td><td>${euros(point.bondNet)}</td><td>${euros(point.taxesPaid)}</td></tr>`
+        )
+        .join("")
+    );
   };
 
   // ---------------------------------------------------------------- fonte e metodo
@@ -971,40 +1022,30 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
   };
 
   // ---------------------------------------------------------------- disegno e scelte
-  const render = (): void => {
-    const choice = readChoice(root, snapshot);
-    writeChoice(root, choice);
+  // Il profilo cambia le schede che parlano di chi lavora: monete, carrelli e serie storica.
+  const renderCase = (): void => {
+    const caseId = readCase(root);
+    root.dataset["journeyCase"] = caseId;
     stopPlayback();
-    renderChips(choice);
-    renderYearControls(choice);
-    const value = journey(snapshot, choice.caseId, COINS_BASKET, choice.year);
+    renderChips(caseId);
+    const value = journey(snapshot, caseId, COINS_BASKET, year);
     if (value !== null) {
       renderCoins(value);
-      renderAnswer(value, choice);
-      renderReceipt(value, choice);
-      renderCalendar(value, choice);
-      const goods = stepAmounts(value).goods;
-      captionNode.textContent = t`Su 100 euro di costo del lavoro, ${per100(goods, value.labourCost)} arrivano nel carrello.`;
+      renderReceipt(value, caseId);
+      renderCalendar(value);
     }
-    renderCarts(choice);
-    renderHistory(choice);
-    renderFuel(choice);
-  };
-
-  const choose = (update: Partial<Choice>): void => {
-    writeChoice(root, { ...readChoice(root, snapshot), ...update });
-    render();
+    renderCarts(caseId);
+    renderHistory(caseId);
   };
 
   // Il viaggio a tappe: all'inizio tutte le monete sono del lavoro, poi ogni destinazione si
   // prende le sue, nell'ordine in cui succede. Chi ha chiesto meno movimento vede subito la fine.
   const play = (): void => {
-    const choice = readChoice(root, snapshot);
-    const value = journey(snapshot, choice.caseId, COINS_BASKET, choice.year);
+    const value = journey(snapshot, readCase(root), COINS_BASKET, year);
     if (value === null) return;
     if (playback.playing) {
       stopPlayback();
-      render();
+      captionNode.textContent = idleCaption;
       return;
     }
     const coins = allocateCoins(value);
@@ -1053,54 +1094,46 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
     const target = event.target instanceof Element ? event.target : null;
     const caseButton = target?.closest("button[data-case]");
     if (caseButton instanceof HTMLElement && isCaseId(caseButton.dataset["case"])) {
-      const caseId = caseButton.dataset["case"];
-      const inLegend = caseButton.closest("[data-history-legend]") !== null;
-      choose({ caseId });
-      // La legenda del grafico storico si riscrive a ogni scelta: il fuoco torna sul bottone nuovo.
-      const again = inLegend ? root.querySelector(`[data-history-legend] button[data-case="${caseId}"]`) : null;
-      if (again instanceof HTMLElement) again.focus();
-      return;
-    }
-    const step = target?.closest("button[data-year-step]");
-    if (step instanceof HTMLElement) {
-      const current = readChoice(root, snapshot);
-      choose({ year: current.year + Number(step.dataset["yearStep"]) });
+      root.dataset["journeyCase"] = caseButton.dataset["case"];
+      renderCase();
       return;
     }
     if (target?.closest("button[data-play]")) play();
   };
-  yearInput.addEventListener("input", () => {
-    choose({ year: Number(yearInput.value) });
-  });
-  // Un anno toccato sul grafico storico sposta anche monete e carrelli, come il cursore.
-  historyChart?.getZr().on("click", event => {
-    const index = Math.round(historyChart.convertFromPixel({ xAxisIndex: 0 }, event.offsetX));
-    const year = years[index];
-    if (year !== undefined) choose({ year });
-  });
-  fuelChart?.getZr().on("click", event => {
-    const index = Math.round(fuelChart.convertFromPixel({ xAxisIndex: 0 }, event.offsetX));
-    const year = fuelYears[index]?.year;
-    if (year !== undefined && year <= coverage.latestYear) choose({ year });
+  // Il grafico della benzina nasce quando il lettore apre la serie; un anno toccato cambia solo il
+  // litro qui sopra, non le altre schede.
+  whenOpen("#journey-fuel-more", () => {
+    charts.fuel = chartOn("[data-fuel-chart]");
+    const chart = charts.fuel;
+    if (chart === null) return;
+    chart.getZr().on("click", event => {
+      const index = Math.round(chart.convertFromPixel({ xAxisIndex: 0 }, event.offsetX));
+      const picked = fuelYears[index]?.year;
+      if (picked === undefined) return;
+      root.dataset["journeyFuelYear"] = String(picked);
+      renderFuel();
+    });
+    drawFuelChart(fuelYear().year);
   });
 
-  render();
+  renderCase();
+  renderFuel();
   renderSavings();
   renderMethod();
   root.removeAttribute("aria-busy");
 }
 
 // La frase d'apertura della pagina, scritta dallo snapshot: il profilo medio, la spesa media e
-// l'ultimo anno. Non si confronta con il 2002: nel 2024 Eurostat è passata dal modello OCSE a
-// quello del Centro comune di ricerca, e buona parte della differenza viene dal cambio di
-// modello; il confronto nel tempo sta nella scheda storica, dove l'interruzione è segnata. Sta
-// fuori da mountEuroJourney perché vive nell'intestazione della pagina, sopra la scheda, e app.ts
-// la scrive anche se i grafici non partono.
-export function euroJourneyLead(snapshot: EuroJourneySnapshot, { t, locale }: MountEuroJourneyOptions): string {
-  const cents = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+// l'ultimo anno, nella stessa unità delle monete (su 100 euro di lavoro, quante arrivano nel
+// carrello). Non si confronta con il 2002: nel 2024 Eurostat è passata dal modello OCSE a quello
+// del Centro comune di ricerca, e buona parte della differenza viene dal cambio di modello; il
+// confronto nel tempo sta nella scheda storica, dove l'interruzione è segnata. Sta fuori da
+// mountEuroJourney perché vive nell'intestazione della pagina, sopra la scheda, e app.ts la
+// scrive anche se i grafici non partono.
+export function euroJourneyLead(snapshot: EuroJourneySnapshot, { t }: MountEuroJourneyOptions): string {
   const latest = journey(snapshot, "average", COINS_BASKET, snapshot.coverage.latestYear);
   if (latest === null) return "";
-  const now = cents.format(latest.labourPerGoods);
-  const rest = cents.format(latest.labourPerGoods - 1);
-  return t`Per chi guadagna lo stipendio medio, ${now} euro: tanto deve costare il suo lavoro per mettere nel carrello 1 euro di cose. Il resto, ${rest} euro, va in contributi, imposte sul reddito, IVA e accise.`;
+  // Le monete del profilo medio: 100, perché i suoi trasferimenti non arrivano a mezza moneta.
+  const goods = allocateCoins(latest).counts.goods;
+  return t`Per chi guadagna lo stipendio medio: di 100 euro che il suo lavoro costa, nel carrello ne arrivano ${goods}. Gli altri ${100 - goods} vanno in contributi, imposte sul reddito, IVA e accise.`;
 }

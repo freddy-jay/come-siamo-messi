@@ -335,11 +335,25 @@ void test("lo scenario del risparmio parte dal 2002 con il livello dei prezzi ri
   assert.equal(priceLevel(prices, 2001), null);
   const path = savingsPath(data.bondYields, prices, RATES.governmentBonds, 2002, 1000);
   const [start] = path;
-  assert.deepEqual(start, { year: 2002, needed: 1000, mattress: 1000, bondNet: 1000, bondGross: 1000, yieldRate: null, inflationRate: null });
+  assert.deepEqual(start, { year: 2002, needed: 1000, mattress: 1000, bondNet: 1000, bondGross: 1000, taxesPaid: 0, yieldRate: null, inflationRate: null });
   const last = must(path.at(-1), "ultimo anno");
   assert.equal(last.year, Math.min(prices.latestYear, data.bondYields.at(-1)?.year ?? 0));
   assert.ok(last.bondGross > last.bondNet && last.bondNet > last.needed && last.needed > last.mattress);
   assert.ok(Math.abs(last.needed - (1000 * must(priceLevel(prices, last.year), "livello finale")) / base) < 1e-9);
+  // Le tasse pagate si sommano anno per anno sugli interessi del capitale già tassato: sono meno
+  // della distanza fra il BTP senza tasse e quello dopo le tasse, che conta anche gli interessi
+  // mancati sulle tasse pagate.
+  let paid = 0;
+  for (const [index, point] of path.entries()) {
+    const previous = path[index - 1];
+    if (previous === undefined || point.yieldRate === null) continue;
+    paid += previous.bondNet * (point.yieldRate / 100) * (must(rateOn(RATES.governmentBonds, `${point.year}-12-31`), "aliquota") / 100);
+    assert.ok(Math.abs(point.taxesPaid - paid) < 1e-9, String(point.year));
+    // Il capitale dopo le tasse più le tasse di quell'anno fanno il capitale più tutti gli interessi.
+    const taxOfYear = point.taxesPaid - previous.taxesPaid;
+    assert.ok(Math.abs(point.bondNet + taxOfYear - previous.bondNet * (1 + point.yieldRate / 100)) < 1e-9, String(point.year));
+  }
+  assert.ok(last.taxesPaid > 0 && last.taxesPaid < last.bondGross - last.bondNet);
 });
 
 // La guardia è quella che usa la pagina quando legge lo snapshot: una sezione rotta deve

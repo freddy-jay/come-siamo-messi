@@ -356,12 +356,15 @@ export function priceLevel(inflation: InflationSnapshot, year: number): number |
 
 // Un anno dello scenario: quanto serve per comprare le stesse cose del primo anno, i soldi fermi,
 // il BTP al netto delle tasse e lo stesso BTP se le tasse non ci fossero. Euro correnti.
+// taxesPaid è la somma delle tasse davvero pagate fino a quell'anno: non è bondGross meno
+// bondNet, che comprende anche gli interessi che le tasse pagate avrebbero reso.
 export interface SavingsPoint {
   readonly year: number;
   readonly needed: number;
   readonly mattress: number;
   readonly bondNet: number;
   readonly bondGross: number;
+  readonly taxesPaid: number;
   readonly yieldRate: number | null;
   readonly inflationRate: number | null;
 }
@@ -380,10 +383,11 @@ export function savingsPath(
   const base = priceLevel(inflation, startYear);
   if (base === null) throw new PortalError(`Livello dei prezzi mancante per il ${startYear}`);
   const points: SavingsPoint[] = [
-    { year: startYear, needed: amount, mattress: amount, bondNet: amount, bondGross: amount, yieldRate: null, inflationRate: null }
+    { year: startYear, needed: amount, mattress: amount, bondNet: amount, bondGross: amount, taxesPaid: 0, yieldRate: null, inflationRate: null }
   ];
   let net = amount;
   let gross = amount;
+  let taxesPaid = 0;
   for (let year = startYear + 1; ; year += 1) {
     const level = priceLevel(inflation, year);
     const yieldRow = yields.find(row => row.year === year);
@@ -391,9 +395,20 @@ export function savingsPath(
     const tax = rateOn(bondTax, `${year}-12-31`);
     if (tax === null) throw new PortalError(`Aliquota sui titoli di Stato mancante nel ${year}`);
     gross *= 1 + yieldRow.value / 100;
-    net *= 1 + (yieldRow.value / 100) * (1 - tax / 100);
+    const interest = net * (yieldRow.value / 100);
+    taxesPaid += interest * (tax / 100);
+    net += interest * (1 - tax / 100);
     const inflationRate = inflation.rates.find(entry => entry.year === year)?.rate ?? null;
-    points.push({ year, needed: (amount * level) / base, mattress: amount, bondNet: net, bondGross: gross, yieldRate: yieldRow.value, inflationRate });
+    points.push({
+      year,
+      needed: (amount * level) / base,
+      mattress: amount,
+      bondNet: net,
+      bondGross: gross,
+      taxesPaid,
+      yieldRate: yieldRow.value,
+      inflationRate
+    });
   }
   return points;
 }
