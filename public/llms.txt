@@ -9,7 +9,7 @@ Ogni pagina esiste anche in inglese sotto /en (per esempio https://www.comesiamo
 - [I conti](https://www.comesiamomessi.it/): il conto dello Stato anno per anno (entrate, spese, saldo) con diagramma interattivo, movimenti insoliti e serie storica
 - [Previsto e speso](https://www.comesiamomessi.it/previsto-e-speso): legge di bilancio, autorizzato a fine anno e pagato (o accertato e riscosso), per il totale e per ogni voce del rendiconto
 - [Le mie tasse](https://www.comesiamomessi.it/le-mie-tasse): stima la tua IRPEF e la ripartisce tra le missioni di spesa del rendiconto
-- [Pensioni](https://www.comesiamomessi.it/pensioni): spesa pensionistica, finanziamento, beneficiari e demografia (Eurostat ESSPROS)
+- [Pensioni](https://www.comesiamomessi.it/pensioni): spesa pensionistica, finanziamento, occupati per ogni pensionato, beneficiari e demografia (Eurostat: ESSPROS e indagine sulle forze di lavoro)
 - [Debito pubblico](https://www.comesiamomessi.it/debito-pubblico): stock, strumenti, detentori, scadenze e costo per interessi
 - [Ricchezza](https://www.comesiamomessi.it/ricchezza): patrimonio delle famiglie per decili, composizione, conti e depositi, costi della casa; con la card "Dove ti collochi?" (Banca d'Italia, Conti distributivi sulla ricchezza)
 - [Regioni](https://www.comesiamomessi.it/regioni): residuo fiscale regione per regione dal 2000 (entrate meno spese pubbliche, calcolo del portale sui Conti Pubblici Territoriali della Presidenza del Consiglio) e spesa dello Stato per regione (BDAP, Spesa Statale Regionalizzata)

@@ -1,16 +1,26 @@
 // Pagina delle pensioni: prima quanto costano in tutto (la spesa ESSPROS, con la frase-risposta
-// in cima), poi chi le paga e quanti le ricevono, ognuna nella sua scheda sempre aperta. La
-// missione del bilancio dello Stato (BDAP) e le previsioni di popolazione stanno in due dettagli
-// da aprire. Le schede usano Eurostat, la scheda del bilancio il rendiconto: la fonte è scritta
-// sotto ogni grafico, mai mescolata.
+// in cima), poi chi le paga, quanti occupati ci sono per ogni pensionato e quanti le ricevono,
+// ognuna nella sua scheda sempre aperta. La missione del bilancio dello Stato (BDAP) e le
+// previsioni di popolazione stanno in due dettagli da aprire. Le schede usano Eurostat, la scheda
+// del bilancio il rendiconto: la fonte è scritta sotto ogni grafico, mai mescolata.
 
 import { missionSeriesPoints, missionValue } from "./budget.ts";
 import type { AppContext } from "../context.ts";
 import { playground } from "../context.ts";
 import { assertNever, must } from "../errors.ts";
-import type { PensionBeneficiariesRow, PensionCohortRow, PensionSceneId, PlaygroundController, SceneSelection, SceneView, StateAccountRow } from "../types.ts";
+import type {
+  PensionBeneficiariesRow,
+  PensionCohortRow,
+  PensionSceneId,
+  PensionWorkersRow,
+  PlaygroundController,
+  SceneSelection,
+  SceneView,
+  StateAccountRow
+} from "../types.ts";
 import { categoryBarStage, echartsStage, mountCategoryBars, mountEuroSwitch, mountStageTimeLine, renderEchartsTimeLine } from "./charts.ts";
 import {
+  axisNumberFormatter,
   billionsAxisLabel,
   changePercent,
   decimalFormatter,
@@ -20,7 +30,8 @@ import {
   formatPercent,
   formatPersonCount,
   formatPersonRound,
-  personAxisLabel
+  personAxisLabel,
+  ratioFormatter
 } from "./format.ts";
 import { t } from "./i18n.ts";
 import { appendAmountDisclosure, euroValueModeNote, inflationCoverageStartYear, inflationFactor, realFactor, samePriceBasis } from "./inflation.ts";
@@ -192,6 +203,14 @@ export const pensionScenes = [
     short: t`Come si finanzia`,
     title: t`Da dove arrivano i soldi delle pensioni?`,
     lead: t`Contributi di lavoratori e datori di lavoro, fiscalità generale e altre entrate: il finanziamento è comune a tutta la protezione sociale, non solo alle pensioni.`
+  },
+  // Le due parole del rapporto spiegate prima della cifra: chi sono gli occupati e chi i
+  // pensionati, e che i pensionati sono persone e non pensioni (la scheda dopo conta pensioni).
+  {
+    id: "workers",
+    short: t`Chi lavora`,
+    title: t`Quante persone lavorano per ogni pensionato?`,
+    lead: t`Occupati: chi ha un lavoro, da 15 a 64 anni, in media nell’anno. Pensionati: le persone che al 31 dicembre ricevono almeno una pensione, di qualunque età; chi ne riceve due conta una volta.`
   },
   // Il titolo chiedeva "quante persone" ma il dato conta prestazioni: chi prende due pensioni
   // conta due volte. La frase di lettura dice quello che il grafico disegna davvero (una sola
@@ -477,6 +496,174 @@ function renderPensionFundingScene(ctx: AppContext): SceneView {
   };
 }
 
+// Un anno del rapporto fra occupati e pensionati. value è il rapporto, calcolato dal portale, ed è
+// null quando una delle due serie quell'anno non è pubblicata: il grafico lascia il buco e la
+// risposta scrive "n.d.", invece di stimare l'anno che manca. flag è "b" quando Eurostat segnala
+// un'interruzione di serie in una delle due colonne: il grafico la disegna tratteggiata.
+interface WorkersPoint {
+  readonly year: number;
+  readonly value: number | null;
+  readonly employed: number | null;
+  readonly pensioners: number | null;
+  readonly flag: string | null;
+}
+
+// Le due colonne della riga, dette con le parole della scheda. La mappa dei flag è aperta (una
+// chiave per colonna segnalata): una colonna che la scheda non conosce non ha un nome, e resta fuori.
+type WorkersColumn = "employed" | "pensioners";
+
+function workersColumn(column: string): WorkersColumn | null {
+  return column === "employed" || column === "pensioners" ? column : null;
+}
+
+function workersColumnName(column: WorkersColumn): string {
+  switch (column) {
+    case "employed":
+      return t`negli occupati`;
+    case "pensioners":
+      return t`nei pensionati`;
+    default:
+      return assertNever(column, "workersColumnName");
+  }
+}
+
+// Le colonne in cui Eurostat segnala un'interruzione di serie (flag che contiene "b") in quell'anno.
+// Gli altri flag (provvisorio, stimato) non cambiano il disegno, come nella scheda dei beneficiari.
+function workersBreaks(row: PensionWorkersRow): readonly WorkersColumn[] {
+  return Object.entries(row.flags ?? {}).flatMap(([column, flag]) => {
+    const known = workersColumn(column);
+    return known !== null && flag.includes("b") ? [known] : [];
+  });
+}
+
+// Gli occupati divisi per i pensionati, solo con tutti e due i numeri e i pensionati sopra zero.
+function workersRatio(employed: number | null, pensioners: number | null): number | null {
+  if (employed === null || pensioners === null || !Number.isFinite(employed) || !Number.isFinite(pensioners) || pensioners <= 0) return null;
+  return employed / pensioners;
+}
+
+// "2018", "2018 e 2021", "2012, 2018 e 2021": gli anni scritti come si leggono.
+function yearList(years: readonly number[]): string {
+  const last = years.at(-1);
+  if (last === undefined) return "";
+  return years.length === 1 ? String(last) : t`${years.slice(0, -1).join(", ")} e ${last}`;
+}
+
+// La fonte delle due serie, ognuna col suo codice e il suo collegamento. Senza lo snapshot i
+// collegamenti non ci sono e la frase resta, con i codici.
+function workersSource(ctx: AppContext): string {
+  const link = (id: string): string => {
+    const dataset = ctx.state.pensions?.source.datasets.find(item => item.id === id);
+    return dataset ? ` · <a href="${escapeHtml(dataset.apiUrl)}" target="_blank" rel="noreferrer">${t`apri la serie`} ↗</a>` : "";
+  };
+  return t`Fonte: Eurostat, dati trasmessi dall’Italia tramite ISTAT. Occupati: indagine sulle forze di lavoro, lfsi_emp_a${link("employed")}. Pensionati: ESSPROS, spr_pns_ben${link("beneficiariesTotal")}.`;
+}
+
+function renderWorkersScene(ctx: AppContext): SceneView {
+  const data = ctx.state.pensions;
+  // Senza lo snapshot la scena dice che i dati non ci sono, invece di fermare la pagina.
+  if (data === null) return unavailableScene(t`Nessun anno di questa serie è disponibile in questi dati.`, workersSource(ctx));
+  const selection = pensionSelection(ctx, "workers", { focus: null });
+  const rows = data.workersAndPensioners;
+  const points: readonly WorkersPoint[] = rows.map(row => ({
+    year: row.year,
+    value: workersRatio(row.employed, row.pensioners),
+    employed: row.employed,
+    pensioners: row.pensioners,
+    flag: workersBreaks(row).length ? "b" : null
+  }));
+  const computed = points.filter(item => item.value !== null);
+  const firstComputed = computed[0];
+  const latestComputed = computed.at(-1);
+  // Nessun anno con tutte e due le serie: il rapporto non esiste, e la scena lo dice invece di
+  // disegnare una linea vuota.
+  if (firstComputed === undefined || latestComputed === undefined)
+    return unavailableScene(t`Nessun anno di questa serie è disponibile in questi dati.`, workersSource(ctx));
+  // Si apre sull'ultimo anno con tutte e due le serie, non sull'ultimo dell'asse: il 2025 degli
+  // occupati c'è già, quello dei pensionati ancora no.
+  const selectedYear = Number(selection["focus"]) || latestComputed.year;
+  const selected = points.find(item => item.year === selectedYear) ?? latestComputed;
+  // Perché un anno non ha il rapporto: prima del primo anno degli occupati, dopo l'ultimo dei
+  // pensionati, oppure un buco in mezzo che Eurostat non riempie.
+  const firstEmployed = rows.find(row => row.employed !== null)?.year ?? null;
+  const lastPensioners = rows.filter(row => row.pensioners !== null).at(-1)?.year ?? null;
+  const employedMissing = (year: number): string =>
+    firstEmployed !== null && year < firstEmployed
+      ? t`la serie Eurostat degli occupati da 15 a 64 anni parte dal ${firstEmployed}`
+      : t`Eurostat non pubblica questo dato per il ${year}`;
+  const pensionersMissing = (year: number): string =>
+    lastPensioners !== null && year > lastPensioners
+      ? t`Eurostat non ha ancora pubblicato i pensionati del ${year}`
+      : t`Eurostat non pubblica questo dato per il ${year}`;
+  const missingSide =
+    selected.employed === null && selected.pensioners === null
+      ? t`il dato di tutte e due le serie`
+      : selected.employed === null
+        ? t`il numero degli occupati`
+        : t`il numero dei pensionati`;
+  // Le interruzioni di serie, colonna per colonna: la frase del metodo dice in quale serie e in
+  // quale anno, l'etichetta del grafico lo ripete sul punto.
+  const breakColumns = [...new Set(rows.flatMap(row => workersBreaks(row)))];
+  const breakSentences = breakColumns.map(
+    column =>
+      t`Eurostat segnala un’interruzione di serie ${workersColumnName(column)} nel ${yearList(rows.filter(row => workersBreaks(row).includes(column)).map(row => row.year))}: la linea tratteggiata la mostra.`
+  );
+  const [onlyBreakColumn] = breakColumns;
+  const breakLabel =
+    breakColumns.length === 1 && onlyBreakColumn !== undefined
+      ? t`interruzione di serie ${workersColumnName(onlyBreakColumn)}, segnalata da Eurostat`
+      : t`interruzione di serie segnalata da Eurostat`;
+  return {
+    controls: "",
+    stage: echartsStage(t`Occupati per ogni pensionato dal ${firstComputed.year} al ${latestComputed.year}, calcolo del portale`, true),
+    mount: stage => {
+      mountStageTimeLine(ctx, stage, points, selected.year, {
+        formatValue: value => t`${ratioFormatter.format(value)} occupati per ogni pensionato`,
+        shortFormat: value => axisNumberFormatter.format(value),
+        // Da zero, come i conteggi di persone della pagina: con l'asse adattivo il passaggio da 1,33
+        // a 1,46 riempirebbe tutta l'altezza e sembrerebbe un raddoppio.
+        zeroBased: true,
+        breakLabel,
+        anatomy: true,
+        ariaTitle: t`Occupati per ogni pensionato dal ${firstComputed.year} al ${latestComputed.year}, calcolo del portale`,
+        onSelectYear: year => {
+          selection["focus"] = String(year);
+          renderPensionsExplorer(ctx, "workers");
+        }
+      });
+    },
+    readout:
+      metric(
+        `${selected.year}`,
+        selected.value === null ? null : ratioFormatter.format(selected.value),
+        selected.value === null
+          ? t`occupati per ogni pensionato: non si calcola, perché per il ${selected.year} manca ${missingSide}`
+          : t`occupati per ogni pensionato · calcolo del portale: occupati ÷ pensionati`
+      ) +
+      metric(
+        t`Occupati`,
+        selected.employed === null ? null : formatPersonRound(selected.employed),
+        selected.employed === null ? employedMissing(selected.year) : t`da 15 a 64 anni, media del ${selected.year}: ${formatPersonCount(selected.employed)}`
+      ) +
+      metric(
+        t`Pensionati`,
+        selected.pensioners === null ? null : formatPersonRound(selected.pensioners),
+        selected.pensioners === null
+          ? pensionersMissing(selected.year)
+          : t`persone con almeno una pensione al 31 dicembre, contate una volta: ${formatPersonCount(selected.pensioners)}`
+      ),
+    boundary: [
+      t`Il rapporto è un calcolo del portale: gli occupati divisi per i pensionati dello stesso anno. Il portale non stima gli anni in cui una delle due serie manca e non prolunga la linea nel futuro: gli occupati da 15 a 64 anni sono pubblicati dal ${firstEmployed ?? firstComputed.year}, i pensionati fino al ${lastPensioners ?? latestComputed.year}.`,
+      t`Le due serie vengono da due rilevazioni diverse: gli occupati dall’indagine sulle forze di lavoro, che intervista le famiglie che vivono in Italia; i pensionati dalle statistiche europee sulla protezione sociale (ESSPROS). Chi lavora e riceve già una pensione è in tutti e due i conteggi; gli occupati con più di 64 anni non sono contati.`,
+      ...breakSentences,
+      t`Nella scheda «Quanti beneficiari, per tipo di pensione?» la stessa persona conta in ogni tipo di pensione che riceve: sono due conteggi diversi, e i due numeri non coincidono.`,
+      t`Il rapporto non dice quanto paga ciascun occupato: le pensioni si pagano con i contributi e con la fiscalità generale, come mostra la scheda «Da dove arrivano i soldi delle pensioni?».`
+    ].join(" "),
+    amounts: "count",
+    source: workersSource(ctx)
+  };
+}
+
 // Un anno della serie dei beneficiari: la somma delle tre prestazioni e la sola vecchiaia,
 // che è la componente citata nella riga di lettura. flag è "b" quando Eurostat segnala
 // un'interruzione di serie in una delle tre: il grafico la disegna con la linea tratteggiata.
@@ -712,7 +899,7 @@ function pensionSectionId(scene: PensionSceneId): string {
   return scene === "spend" ? "pensions-playground" : `pensions-${scene}`;
 }
 
-// Quattro schede fisse, una per scena, invece del mazzo che cambiava la scena di un pannello
+// Cinque schede fisse, una per scena, invece del mazzo che cambiava la scena di un pannello
 // solo. Il mazzo resta dichiarato (senza pulsanti) perché ?scene= nei link vecchi e in quelli
 // di Condividi dice a quale scheda appartengono ?anno=, ?voce= ed ?eta=. Come per il debito,
 // il pannello nasce da una funzione che riceve il contesto, non da un oggetto costruito
@@ -735,6 +922,7 @@ export function createPensionsPlayground(ctx: AppContext): PlaygroundController 
       sceneUrlKeys: {
         spend: { focus: "anno" },
         funding: { year: "anno", slice: "voce" },
+        workers: { focus: "anno" },
         pensioners: { focus: "anno" },
         retirement: { focus: "anno", age: "eta" }
       },
@@ -742,6 +930,7 @@ export function createPensionsPlayground(ctx: AppContext): PlaygroundController 
       renderers: {
         spend: () => renderPensionSpendScene(ctx),
         funding: () => renderPensionFundingScene(ctx),
+        workers: () => renderWorkersScene(ctx),
         pensioners: () => renderPensionersScene(ctx),
         retirement: () => renderRetirementWaveScene(ctx)
       },
