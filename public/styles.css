@@ -1559,8 +1559,14 @@ i.mix-financial { background: var(--stack-3); }
 .theme-pill span { color: var(--muted); font-size: 12px; }
 .theme-pill strong { margin: auto 0; font-family: var(--font-display); font-size: 16px; line-height: 1.25; }
 .theme-pill small { color: var(--primary); font-weight: 700; }
-.catalog-tools { margin: 48px 0 20px; display: grid; grid-template-columns: 1.7fr repeat(3, .65fr); gap: 12px; }
-.catalog-tools > label:not(.search-field) { position: relative; display: flex; flex-direction: column; padding: 8px 16px 8px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+/* La ricerca in alto e, sotto, i filtri a un tocco: temi, contenuto e copertura stanno in un
+   dettaglio chiuso. Aperti, le sei tessere dei temi e i tre menu occupavano da soli il primo
+   schermo del telefono, sopra la prima scheda del catalogo. */
+.catalog-tools { margin: 0 0 20px; display: grid; gap: 12px; }
+.catalog-filters > summary { font-size: 14px; }
+.catalog-filters .theme-strip { margin: 4px 0 16px; }
+.catalog-filter-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.catalog-filter-grid label { position: relative; display: flex; flex-direction: column; padding: 8px 16px 8px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
 .catalog-tools label > span { color: var(--muted); font-size: 12px; font-weight: 700; }
 .catalog-tools select { width: 100%; border: 0; color: var(--ink); background: transparent; font-size: 14px; font-weight: 700; cursor: pointer; }
 .search-field { height: 59px; display: flex; align-items: center; gap: 12px; padding: 0 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
@@ -1712,7 +1718,6 @@ dialog h3 { margin-top: 32px; }
   .theme-strip { grid-template-columns: repeat(3, 1fr); }
   .theme-pill:nth-child(3) { border-right: 0; }
   .theme-pill:nth-child(-n+3) { border-bottom: 1px solid var(--line); }
-  .catalog-tools { grid-template-columns: 1fr 1fr; }
   .dataset-grid { grid-template-columns: 1fr 1fr; }
   .history-panel { grid-template-columns: .4fr .6fr; gap: 32px; }
   .inflation-panel { grid-template-columns: 1fr; gap: 24px; }
@@ -1886,7 +1891,7 @@ dialog h3 { margin-top: 32px; }
   .theme-pill { min-height: 115px; border-bottom: 1px solid var(--line); }
   .theme-pill:nth-child(odd) { border-right: 1px solid var(--line); }
   .theme-pill:nth-child(even) { border-right: 0; }
-  .catalog-tools { grid-template-columns: 1fr; }
+  .catalog-filter-grid { grid-template-columns: 1fr; }
   .dataset-grid { grid-template-columns: 1fr; }
   .atlas-grid { grid-template-columns: 1fr; }
   .atlas-card dl div { grid-template-columns: 1fr; gap: 4px; }
@@ -2396,19 +2401,6 @@ dialog h3 { margin-top: 32px; }
 .coverage-cell .status { display: inline-block; }
 
 @media (max-width: 767px) {
-  /* Il campo di ricerca cadeva sotto la piega: sei tessere alte 115px occupano da sole il
-     primo schermo, e questa è la pagina che serve a cercare un dato. Sotto i 760px la
-     ricerca sale sopra le tessere. Il contenitore diventa flex, quindi i margini non si
-     accorpano più: .catalog-tools perde quello in alto, già dato da .section-heading. */
-  .catalog-section { display: flex; flex-direction: column; }
-  .catalog-section > .section-heading { order: 1; }
-  .catalog-section > .catalog-tools { order: 2; margin-top: 0; }
-  .catalog-section > .theme-strip { order: 3; margin-bottom: 20px; }
-  .catalog-section > .results-line,
-  .catalog-section > .view-switch-note,
-  .catalog-section > .dataset-grid,
-  .catalog-section > .empty-state,
-  .catalog-section > .load-more { order: 4; }
   /* "Copertura: Non normativa": senza l'intestazione la pastiglia da sola non dice di che
      cosa sia il valore. L'etichetta arriva da data-label, tradotto nella pagina inglese,
      non da una stringa scritta nel CSS. */
@@ -2676,7 +2668,7 @@ i.mix-financial { background: var(--accent); }
 
 /* Supporting explanations share a quiet disclosure; essential caveats stay outside. */
 .supporting-details { margin: 8px 0 16px; color: var(--ink-secondary); font-size: 14px; line-height: 1.55; }
-.supporting-details > summary, .tax-receipt-more > summary { min-height: 44px; padding: 10px 0; cursor: pointer; color: var(--primary); font-weight: 600; }
+.supporting-details > summary, .tax-receipt-more > summary, .catalog-filters > summary { min-height: 44px; padding: 10px 0; cursor: pointer; color: var(--primary); font-weight: 600; }
 /* Il titolo dentro al riepilogo resta un <h3> per l'indice dei titoli di chi usa un lettore
    di schermo, ma si veste come il riepilogo invece di portarsi dietro la scala di h3. */
 .supporting-details > summary h3 { display: inline; margin: 0; font-family: inherit; font-size: inherit; font-weight: inherit; letter-spacing: inherit; }

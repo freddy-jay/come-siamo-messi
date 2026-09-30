@@ -272,8 +272,21 @@ export function openFamily(ctx: AppContext, id: string | undefined): void {
 export function renderAtlas(ctx: AppContext): void {
   const { elements } = ctx;
   const atlas = must(ctx.state.atlas, "atlas.json");
+  const grid = must(elements.atlasGrid, "#atlas-grid");
+  // Le schede dell'atlante stanno in un dettaglio chiuso: chi arriva da «Atlante dei sistemi»
+  // (/catalogo#atlante, nel piè di pagina di ogni pagina) le trova già aperte, anche quando il
+  // collegamento lo tocca dalla stessa pagina. renderAtlas gira una volta sola per pagina, quindi
+  // l'ascolto dell'ancora si registra una volta sola.
+  const details = grid.closest("details");
+  if (details) {
+    const openOnAnchor = (): void => {
+      if (window.location.hash === "#atlante") details.open = true;
+    };
+    openOnAnchor();
+    window.addEventListener("hashchange", openOnAnchor);
+  }
   must(elements.atlasMethod, "#atlas-method").textContent = atlas.method;
-  must(elements.atlasGrid, "#atlas-grid").innerHTML = atlas.profiles
+  grid.innerHTML = atlas.profiles
     .map(
       (profile, index) => `
     <article class="atlas-card">
