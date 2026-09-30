@@ -244,3 +244,15 @@ void test("la pagina del debito pubblico cita Eurostat, non solo BDAP", async ()
   assert.match(html, /class="site-header" data-source="eurostat"/);
   assert.match(html, /Eurostat/, "Eurostat va nominata nel testo, non solo nei link");
 });
+
+// Nella scelta di una scena (e quindi nell'URL, e nel link dell'altra lingua) stanno solo le scelte
+// del lettore. E nessuna scheda si prende l'URL perché la si ridisegna: onSelectYear arriva anche
+// al solo passaggio del puntatore sul grafico.
+void test("le scene del debito non scrivono i valori di partenza nella scelta, e ridisegnare non sposta l'URL", async () => {
+  const source = await readFile(new URL("../src/site/app/debt.ts", import.meta.url), "utf8");
+  const calls = [...source.matchAll(/debtSelection\(ctx, "[a-z]+"([^)]*)\)/g)];
+  assert.equal(calls.length, 4, "una chiamata per scena");
+  for (const call of calls) assert.equal(call[1], "", `${call[0]}: i valori di partenza si leggono con un ripiego, non si scrivono nella scelta`);
+  assert.doesNotMatch(source, /\.\.\.defaults/, "nessuna scelta nasce dai valori di partenza");
+  assert.doesNotMatch(source, /ctx\.state\.debtSceneId\s*=/, "la scheda che racconta l'URL la decidono tocco, fuoco e comandi, non il ridisegno");
+});

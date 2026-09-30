@@ -19,6 +19,7 @@ import type {
   StateAccountRow
 } from "../types.ts";
 import { missionSeriesPoints } from "./budget.ts";
+import { cardToScrollTo } from "./chart-state.ts";
 import { categoryBarStage, echartsStage, mountCategoryBars, mountEuroSwitch, mountStageTimeLine, renderEchartsTimeLine } from "./charts.ts";
 import { billionsAxisLabel, countLabel, decimalFormatter, escapeHtml, escapeLabel, formatBillions, formatCompactMoney, numberArticle } from "./format.ts";
 import { t } from "./i18n.ts";
@@ -211,8 +212,13 @@ export const debtScenes = [
   }
 ] as const satisfies readonly PlaygroundScene<DebtSceneId>[];
 
-function debtSelection(ctx: AppContext, id: DebtSceneId, defaults: SceneSelection): SceneSelection {
-  const selection: SceneSelection = { ...defaults, ...(ctx.state.debtSelections[id] ?? {}) };
+// Le scelte del lettore in una scena, e solo quelle. I valori di partenza (la quota sul PIL,
+// l'ultimo anno, la prima voce) non si scrivono qui: la scena li legge con un ripiego nel punto in
+// cui li usa. Quello che sta nella scelta finisce nell'URL, e un valore di partenza nell'URL era un
+// valore che nessuno aveva scelto: il link dell'altra lingua di una pagina mai toccata portava
+// ?scene=stock&misura=gdpShare. Come per le pensioni.
+function debtSelection(ctx: AppContext, id: DebtSceneId): SceneSelection {
+  const selection: SceneSelection = ctx.state.debtSelections[id] ?? {};
   ctx.state.debtSelections[id] = selection;
   return selection;
 }
@@ -287,7 +293,7 @@ function debtStockValue(row: DebtStockRow, unit: DebtStockUnit): number | undefi
 
 function renderDebtStockScene(ctx: AppContext): SceneView {
   const data = must(ctx.state.debt, "debt.json");
-  const selection = debtSelection(ctx, "stock", { unit: "gdpShare", focus: null });
+  const selection = debtSelection(ctx, "stock");
   const unitId: DebtStockUnit = selection["unit"] === "euro" ? "euro" : "gdpShare";
   const isGdp = unitId === "gdpShare";
   // La quota sul PIL è già un rapporto: rivalutarla non ha senso e resta identica nei due modi.
@@ -402,7 +408,8 @@ function renderDebtInstrumentScene(ctx: AppContext): SceneView {
   const rows: DebtInstrumentsRow[] = debtCompositionRows(data.instruments, DEBT_INSTRUMENT_KEYS);
   if (!rows.length) return debtUnavailableScene(ctx, t`per strumento`);
   const latest = must(rows.at(-1), "ultimo anno della scomposizione per strumento");
-  const selection = debtSelection(ctx, "instruments", { year: String(latest.year), slice: "securities" });
+  // Senza una scelta del lettore: l'ultimo anno e i titoli di Stato, la prima voce.
+  const selection = debtSelection(ctx, "instruments");
   const row = rows.find(item => item.year === Number(selection["year"])) ?? latest;
   const factor = inflationFactor(ctx, row.year);
   const items: readonly DebtBarItem[] = [
@@ -458,7 +465,8 @@ function renderDebtHolderScene(ctx: AppContext): SceneView {
   const rows: DebtHoldersRow[] = debtCompositionRows(data.holders, DEBT_HOLDER_KEYS);
   if (!rows.length) return debtUnavailableScene(ctx, t`per detentore`);
   const latest = must(rows.at(-1), "ultimo anno della scomposizione per detentore");
-  const selection = debtSelection(ctx, "holders", { year: String(latest.year), slice: null });
+  // Senza una scelta del lettore: l'ultimo anno e la voce più grande, la prima barra.
+  const selection = debtSelection(ctx, "holders");
   const row = rows.find(item => item.year === Number(selection["year"])) ?? latest;
   const factor = inflationFactor(ctx, row.year);
   const items: DebtHolderBarItem[] = [
@@ -549,7 +557,8 @@ function renderDebtMaturityScene(ctx: AppContext): SceneView {
   const rows: DebtMaturityRow[] = debtCompositionRows(data.maturity, DEBT_MATURITY_KEYS);
   if (!rows.length) return debtUnavailableScene(ctx, t`per durata all’emissione`);
   const latest = must(rows.at(-1), "ultimo anno della scomposizione per durata");
-  const selection = debtSelection(ctx, "maturity", { year: String(latest.year), slice: "upTo1" });
+  // Senza una scelta del lettore: l'ultimo anno e il breve termine, la prima voce.
+  const selection = debtSelection(ctx, "maturity");
   const row = rows.find(item => item.year === Number(selection["year"])) ?? latest;
   const factor = inflationFactor(ctx, row.year);
   const items: readonly DebtBarItem[] = [
@@ -693,20 +702,30 @@ export function createDebtPlayground(ctx: AppContext): PlaygroundController {
           });
         });
       });
-      if (ctx.elements.debtPlayground) window.addEventListener("hashchange", restoreDebtLocation);
+      // Un'ancora nuova (un link nella pagina, un indirizzo scritto a mano) porta alla sua scheda.
+      // Tornando indietro da un'ancora l'indirizzo resta senza: non c'è niente da raggiungere, e
+      // ?scene= della scheda toccata per ultima riportava lì chi tornava da «Prima: come stiamo…».
+      if (ctx.elements.debtPlayground)
+        window.addEventListener("hashchange", () => {
+          if (!window.location.hash) return;
+          restoreDebtLocation();
+        });
     }
   };
 }
 
 // Un link con ?scene= o con l'ancora di una scheda porta a quella scheda, e se sta in un
-// dettaglio chiuso lo apre. Le ancore del pannello unico di prima portano alla scheda della scena.
+// dettaglio chiuso lo apre. La prima scheda no: sta già sotto il titolo, e scorrere fino a lei
+// nasconderebbe la domanda e la risposta (cardToScrollTo, come su /pensioni). Le ancore del
+// pannello unico di prima valgono solo insieme a ?scene=, che dice di quale scheda si parla.
 export function restoreDebtLocation(): void {
-  const requested = new URLSearchParams(window.location.search).get("scene");
-  const scene = debtScenes.find(item => item.id === requested);
-  const anchor = window.location.hash.slice(1);
-  const sharedAnchor = ["debt-playground", "debt-playground-stage", "debito-esplora"].includes(anchor);
-  const id = (!anchor || sharedAnchor) && scene ? debtSectionId(scene.id) : anchor;
-  const target = id ? document.getElementById(id) : null;
+  const id = cardToScrollTo(new URLSearchParams(window.location.search), window.location.hash.slice(1), {
+    sceneParam: "scene",
+    cards: Object.fromEntries(debtScenes.map(scene => [scene.id, debtSectionId(scene.id)])),
+    firstCard: debtSectionId("stock"),
+    sceneAnchors: ["debt-playground", "debt-playground-stage", "debito-esplora"]
+  });
+  const target = id === null ? null : document.getElementById(id);
   if (!target) return;
   const scroll = (): void => {
     requestAnimationFrame(() => {
@@ -737,9 +756,12 @@ function renderDebtIntroAnswer(ctx: AppContext): void {
     : "";
 }
 
+// Ridisegna la pagina, o la sola scheda che è cambiata. Non decide quale scheda racconta l'URL: lo
+// decidono il tocco e il fuoco sulla scheda (pointerdown e focusin in mountPlayground) e i suoi
+// comandi. onSelectYear arriva anche al solo passaggio del puntatore sul grafico: prima bastava
+// sfiorare lo stock per portargli via l'URL, e il link dell'altra lingua perdeva il detentore scelto
+// e apriva lo stock sull'anno sfiorato.
 export function renderDebtExplorer(ctx: AppContext, sceneId?: DebtSceneId): void {
-  // La scheda toccata per ultima è quella che l'URL racconta.
-  if (sceneId !== undefined) ctx.state.debtSceneId = sceneId;
   renderDebtIntroAnswer(ctx);
   playground(ctx, "debt").render(sceneId);
 }
