@@ -1236,7 +1236,7 @@ html.nav-locked { overflow: hidden; }
    src/site/app/charts.ts, chart-controls.ts e playground.ts quando la pagina chiede l'anatomia
    (oggi /pensioni). Forme del sito: una parola si preme su una pillola, un segno solo su un
    cerchio da 44px, un campo è una scatola con l'etichetta dentro. */
-.timeline-price-coverage { max-width: var(--measure); margin: 0 0 8px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.timeline-price-coverage { width: 100%; max-width: var(--measure); margin: 0 0 8px; justify-self: start; color: var(--muted); font-size: 14px; line-height: 1.5; }
 .timeline-price-coverage[hidden] { display: none; }
 .timeline-controls { width: 100%; min-width: 0; margin: 8px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .timeline-controls[hidden], .timeline-controls .compare-fields[hidden], .timeline-controls .timeline-action[hidden] { display: none; }
@@ -1247,7 +1247,7 @@ html.nav-locked { overflow: hidden; }
 .year-chip:hover, .timeline-action:hover { border-color: var(--primary); }
 .year-chip[aria-pressed="true"] { color: var(--on-selected); border-color: var(--selected); background: var(--selected); }
 .year-chip:disabled, .timeline-action:disabled { color: var(--muted); cursor: default; }
-.compare-fields { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; }
+.compare-fields { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .compare-fields .field-box { min-width: 120px; }
 /* Tutti gli anni: sullo schermo largo un riquadro sotto il pulsante, sul telefono una finestra che
    sale dal basso. Tutti e due nello strato superiore del browser, fuori dal ritaglio della scheda. */
