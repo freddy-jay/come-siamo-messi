@@ -19,6 +19,7 @@ import type {
   StateAccountRow
 } from "../types.ts";
 import { missionSeriesPoints } from "./budget.ts";
+import { cardToScrollTo } from "./chart-state.ts";
 import { categoryBarStage, echartsStage, mountCategoryBars, mountEuroSwitch, mountStageTimeLine, renderEchartsTimeLine } from "./charts.ts";
 import { billionsAxisLabel, countLabel, decimalFormatter, escapeHtml, escapeLabel, formatBillions, formatCompactMoney, numberArticle } from "./format.ts";
 import { t } from "./i18n.ts";
@@ -211,8 +212,11 @@ export const debtScenes = [
   }
 ] as const satisfies readonly PlaygroundScene<DebtSceneId>[];
 
-function debtSelection(ctx: AppContext, id: DebtSceneId, defaults: SceneSelection): SceneSelection {
-  const selection: SceneSelection = { ...defaults, ...(ctx.state.debtSelections[id] ?? {}) };
+// Le scelte del lettore in una scena, come in pensions.ts: i valori di partenza (l'ultimo anno, la
+// quota del PIL, la prima voce) non si scrivono qui, la scena li legge con un ripiego nel punto in
+// cui li usa. Quello che sta nella scelta finisce nell'URL, e il link dell'altra lingua lo porta.
+function debtSelection(ctx: AppContext, id: DebtSceneId): SceneSelection {
+  const selection: SceneSelection = ctx.state.debtSelections[id] ?? {};
   ctx.state.debtSelections[id] = selection;
   return selection;
 }
@@ -287,7 +291,7 @@ function debtStockValue(row: DebtStockRow, unit: DebtStockUnit): number | undefi
 
 function renderDebtStockScene(ctx: AppContext): SceneView {
   const data = must(ctx.state.debt, "debt.json");
-  const selection = debtSelection(ctx, "stock", { unit: "gdpShare", focus: null });
+  const selection = debtSelection(ctx, "stock");
   const unitId: DebtStockUnit = selection["unit"] === "euro" ? "euro" : "gdpShare";
   const isGdp = unitId === "gdpShare";
   // La quota sul PIL è già un rapporto: rivalutarla non ha senso e resta identica nei due modi.
@@ -402,7 +406,7 @@ function renderDebtInstrumentScene(ctx: AppContext): SceneView {
   const rows: DebtInstrumentsRow[] = debtCompositionRows(data.instruments, DEBT_INSTRUMENT_KEYS);
   if (!rows.length) return debtUnavailableScene(ctx, t`per strumento`);
   const latest = must(rows.at(-1), "ultimo anno della scomposizione per strumento");
-  const selection = debtSelection(ctx, "instruments", { year: String(latest.year), slice: "securities" });
+  const selection = debtSelection(ctx, "instruments");
   const row = rows.find(item => item.year === Number(selection["year"])) ?? latest;
   const factor = inflationFactor(ctx, row.year);
   const items: readonly DebtBarItem[] = [
@@ -458,7 +462,7 @@ function renderDebtHolderScene(ctx: AppContext): SceneView {
   const rows: DebtHoldersRow[] = debtCompositionRows(data.holders, DEBT_HOLDER_KEYS);
   if (!rows.length) return debtUnavailableScene(ctx, t`per detentore`);
   const latest = must(rows.at(-1), "ultimo anno della scomposizione per detentore");
-  const selection = debtSelection(ctx, "holders", { year: String(latest.year), slice: null });
+  const selection = debtSelection(ctx, "holders");
   const row = rows.find(item => item.year === Number(selection["year"])) ?? latest;
   const factor = inflationFactor(ctx, row.year);
   const items: DebtHolderBarItem[] = [
@@ -549,7 +553,7 @@ function renderDebtMaturityScene(ctx: AppContext): SceneView {
   const rows: DebtMaturityRow[] = debtCompositionRows(data.maturity, DEBT_MATURITY_KEYS);
   if (!rows.length) return debtUnavailableScene(ctx, t`per durata all’emissione`);
   const latest = must(rows.at(-1), "ultimo anno della scomposizione per durata");
-  const selection = debtSelection(ctx, "maturity", { year: String(latest.year), slice: "upTo1" });
+  const selection = debtSelection(ctx, "maturity");
   const row = rows.find(item => item.year === Number(selection["year"])) ?? latest;
   const factor = inflationFactor(ctx, row.year);
   const items: readonly DebtBarItem[] = [
@@ -699,14 +703,17 @@ export function createDebtPlayground(ctx: AppContext): PlaygroundController {
 }
 
 // Un link con ?scene= o con l'ancora di una scheda porta a quella scheda, e se sta in un
-// dettaglio chiuso lo apre. Le ancore del pannello unico di prima portano alla scheda della scena.
+// dettaglio chiuso lo apre. La prima scheda no: sta già sotto il titolo, e scorrere fino a lei
+// nasconderebbe la domanda (cardToScrollTo, come su /pensioni). Le ancore del pannello unico di
+// prima valgono solo insieme a ?scene=, che dice di quale scheda si parla.
 export function restoreDebtLocation(): void {
-  const requested = new URLSearchParams(window.location.search).get("scene");
-  const scene = debtScenes.find(item => item.id === requested);
-  const anchor = window.location.hash.slice(1);
-  const sharedAnchor = ["debt-playground", "debt-playground-stage", "debito-esplora"].includes(anchor);
-  const id = (!anchor || sharedAnchor) && scene ? debtSectionId(scene.id) : anchor;
-  const target = id ? document.getElementById(id) : null;
+  const id = cardToScrollTo(new URLSearchParams(window.location.search), window.location.hash.slice(1), {
+    sceneParam: "scene",
+    cards: Object.fromEntries(debtScenes.map(scene => [scene.id, debtSectionId(scene.id)])),
+    firstCard: debtSectionId("stock"),
+    sceneAnchors: ["debt-playground", "debt-playground-stage", "debito-esplora"]
+  });
+  const target = id === null ? null : document.getElementById(id);
   if (!target) return;
   const scroll = (): void => {
     requestAnimationFrame(() => {
