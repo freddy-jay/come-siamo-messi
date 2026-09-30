@@ -43,6 +43,21 @@ export function readSceneUrl(params: URLSearchParams, keys: SceneUrlKeys): Scene
   return selection;
 }
 
+// I valori che una scena accetta dall'URL, campo per campo. Un link si scrive anche a mano, o resta
+// da una versione vecchia della pagina: ?eta=68, un anno che la serie non ha, una voce che non
+// esiste. La scena li prenderebbe per una scelta del lettore, e un'età fuori dal menu la fermava.
+export type SceneUrlValues = Readonly<Record<string, readonly string[]>>;
+
+// Delle scelte lette dall'URL restano solo quelle che la scena conosce. Un campo senza elenco non
+// passa: chi legge un parametro dall'URL dice anche quali valori può avere.
+export function acceptSceneUrl(restored: SceneSelection, allowed: SceneUrlValues): SceneSelection {
+  const accepted: SceneSelection = {};
+  for (const [field, value] of Object.entries(restored)) {
+    if (value !== null && allowed[field]?.includes(String(value))) accepted[field] = value;
+  }
+  return accepted;
+}
+
 // Si tolgono prima tutti i parametri delle scene della pagina (ownedParameters), poi si scrivono
 // quelli della scena attiva: passando a una scena che non ha l'anno, un ?anno= rimasto dalla scena
 // di prima riaprirebbe il link su un anno che nessuno ha scelto.

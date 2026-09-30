@@ -1,6 +1,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { cardToScrollTo, readChartCompare, readSceneUrl, writeCardUrl, writeChartCompare, writeSceneUrl, type PageCards } from "../src/site/app/chart-state.ts";
+import {
+  acceptSceneUrl,
+  cardToScrollTo,
+  readChartCompare,
+  readSceneUrl,
+  writeCardUrl,
+  writeChartCompare,
+  writeSceneUrl,
+  type PageCards,
+  type SceneUrlValues
+} from "../src/site/app/chart-state.ts";
+import type { SceneSelection } from "../src/site/types.ts";
 
 // Lo stato di una scheda nell'URL: un link condiviso deve riaprire la stessa lettura (anno, voce,
 // confronto fra due anni) e non deve portarsi dietro le scelte di una scena che non le ha.
@@ -89,4 +100,32 @@ void test("all'arrivo la pagina resta sul titolo, tranne quando il link nomina u
   assert.equal(scrollFor("scene=retirement&eta=65"), "pensions-retirement");
   assert.equal(scrollFor("scene=funding", "pensioni-esplora"), "pensions-funding", "i link vecchi al mazzo portano alla scheda della scena");
   assert.equal(scrollFor("", "pensions-pensioners"), "pensions-pensioners", "un'ancora esplicita vince");
+});
+
+// Un link si scrive anche a mano, o resta da una versione vecchia della pagina: ?eta=68 arrivava a
+// retirementAge(), che si ferma su un'età fuori dal menu, e la scheda restava vuota. Dall'URL
+// passano solo i valori che la scena conosce: gli anni della sua serie, le voci, le età del menu.
+const RETIREMENT_KEYS = { focus: "anno", age: "eta" } as const;
+const RETIREMENT_VALUES = { age: ["65", "66", "67"], focus: ["2024", "2025", "2030"] } as const satisfies SceneUrlValues;
+const FUNDING_KEYS = { year: "anno", slice: "voce" } as const;
+const FUNDING_VALUES = { year: ["2015", "2022"], slice: ["contributions", "generalGovernment", "other"] } as const satisfies SceneUrlValues;
+
+void test("dall'URL non passano un'età fuori dal menu, un anno che la serie non ha, una voce che non esiste", () => {
+  const retirement = (search: string): SceneSelection => acceptSceneUrl(readSceneUrl(new URLSearchParams(search), RETIREMENT_KEYS), RETIREMENT_VALUES);
+  const funding = (search: string): SceneSelection => acceptSceneUrl(readSceneUrl(new URLSearchParams(search), FUNDING_KEYS), FUNDING_VALUES);
+  assert.deepEqual(retirement("scene=retirement&eta=68"), {}, "eta=68");
+  assert.deepEqual(retirement("eta=66&anno=1900"), { age: "66" }, "anno=1900");
+  assert.deepEqual(funding("anno=2015&voce=sconosciuta"), { year: "2015" }, "voce=sconosciuta");
+  assert.deepEqual(funding("anno=20x5&voce=other"), { slice: "other" }, "anno=20x5");
+});
+
+void test("un link giusto riapre la stessa lettura", () => {
+  const read = readSceneUrl(new URLSearchParams("scene=funding&anno=2015&voce=other&euro=oggi"), FUNDING_KEYS);
+  assert.deepEqual(acceptSceneUrl(read, FUNDING_VALUES), { year: "2015", slice: "other" });
+  assert.deepEqual(acceptSceneUrl(readSceneUrl(new URLSearchParams("eta=65&anno=2030"), RETIREMENT_KEYS), RETIREMENT_VALUES), { focus: "2030", age: "65" });
+});
+
+void test("un campo senza l'elenco dei suoi valori non passa, e null non è una scelta", () => {
+  assert.deepEqual(acceptSceneUrl({ focus: "2015", slice: "other" }, { focus: ["2015"] }), { focus: "2015" });
+  assert.deepEqual(acceptSceneUrl({ focus: null }, { focus: ["null"] }), {});
 });
