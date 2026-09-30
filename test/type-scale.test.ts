@@ -131,6 +131,8 @@ void test("i titoli prendono carattere e misura solo dalla tabella dei ruoli", a
     if (/\bfont\s*:[^;]*var\(--type-(display|title-[1-4])\)/.test(body)) {
       roles += 1;
       if (!/letter-spacing\s*:\s*var\(--tracking-/.test(body)) found.push(`${selector}: il ruolo deve dire anche il tracking (var(--tracking-…))`);
+      // Con le misure dei ruoli molti titoli lasciavano una parola sola sull'ultima riga.
+      if (!/text-wrap\s*:\s*balance/.test(body)) found.push(`${selector}: il ruolo va a capo bilanciato (text-wrap: balance)`);
       continue;
     }
     for (const property of ["font", "font-size", "font-family", "line-height", "letter-spacing"]) {
@@ -148,6 +150,7 @@ void test("la frase-risposta accanto al titolo della pagina ha la misura del suo
   );
   assert.ok(lead, "nessuna regola dà una misura a .section-heading > p");
   assert.match(lead.body, /font-size\s*:\s*var\(--type-lead\)/, ".section-heading > p prende la misura da var(--type-lead)");
+  assert.match(lead.body, /text-wrap\s*:\s*pretty/, ".section-heading > p non lascia una parola sola sull'ultima riga (text-wrap: pretty)");
 });
 
 void test("ogni pagina ha un h1 solo, il suo titolo", async () => {
@@ -160,6 +163,24 @@ void test("ogni pagina ha un h1 solo, il suo titolo", async () => {
     const count = ((await readText(`public/${page}`)).match(/<h1[\s>]/g) ?? []).length;
     assert.equal(count, 1, `public/${page} ha ${count} h1: il titolo della pagina è uno, ed è un h1`);
   }
+});
+
+// Il link al capitolo successivo prende il ruolo --type-title-4 (18px sul telefono, 20px oltre):
+// a quella misura, a 390px, la freccia finale andava a capo da sola ("… Confronta la spesa in
+// Europa" e sotto, da sola, "→"). Lo spazio prima della freccia non va a capo (&nbsp;), così la
+// freccia resta sulla riga dell'ultima parola a ogni larghezza.
+void test("la freccia del capitolo successivo resta attaccata all'ultima parola", async () => {
+  const pages = [
+    ...(await readdir(new URL("public/", root))).filter(name => name.endsWith(".html")),
+    ...(await readdir(new URL("public/en/", root))).filter(name => name.endsWith(".html")).map(name => `en/${name}`)
+  ];
+  const links: string[] = [];
+  for (const page of pages)
+    for (const match of (await readText(`public/${page}`)).matchAll(/<p class="next-chapter"><a [^>]*>([^<]*)<\/a><\/p>/g))
+      links.push(`public/${page}: ${must(match[1], "testo del link")}`);
+  assert.ok(links.length >= 18, `i link al capitolo successivo letti sono ${links.length}`);
+  const loose = links.filter(link => !/&nbsp;[→↓]$/.test(link));
+  assert.deepEqual(loose, [], `freccia finale staccata dall'ultima parola (scrivi "&nbsp;→"):\n${loose.join("\n")}`);
 });
 
 // Il numero più grande del sito è il titolo-cifra (--type-hero-figure, 48px): la risposta del

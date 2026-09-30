@@ -839,26 +839,31 @@ html.nav-locked { overflow: hidden; }
    un palco e l'h2 di un altro palco sono lo stesso ruolo. Fuori di qui le regole dei titoli
    dispongono (margini, larghezza massima, colore) e non disegnano; test/type-scale.test.ts lo
    controlla. Il tracking è in pixel, dal design system: -2 da 48px in su, -1,3 fra 28 e 40, -1
-   fra 18 e 24. */
+   fra 18 e 24. Ogni ruolo va a capo bilanciato (text-wrap: balance): con le misure dei ruoli, più
+   grandi di prima, a 390 e 820px molti titoli lasciavano una parola sola sull'ultima riga
+   ("Un dato, tanti / anni.", "… cercano lavoro o non lo / cercano?"). Il bilanciamento non
+   aggiunge righe: divide le stesse righe in parti simili. */
 .hero h1, .section-heading :is(h1, h2), .method-grid h2, .income-intro h1 {
-  margin: 0; font: 700 var(--type-display)/.98 var(--font-display); letter-spacing: var(--tracking-tight);
+  margin: 0; font: 700 var(--type-display)/.98 var(--font-display); letter-spacing: var(--tracking-tight); text-wrap: balance;
 }
 .explorer-intro :is(h2, h3), .history-copy h3, .income-page h2 {
-  font: 700 var(--type-title-1)/1.02 var(--font-display); letter-spacing: var(--tracking-narrow);
+  font: 700 var(--type-title-1)/1.02 var(--font-display); letter-spacing: var(--tracking-narrow); text-wrap: balance;
 }
 .analysis-card :is(h2, h3), .driver-head h3, .playground-head :is(h2, h3), .detail-copy h3, dialog h2 {
-  font: 700 var(--type-title-2)/1.1 var(--font-display); letter-spacing: var(--tracking-narrow);
+  font: 700 var(--type-title-2)/1.1 var(--font-display); letter-spacing: var(--tracking-narrow); text-wrap: balance;
 }
 .question-slide h3, .inflation-panel :is(h2, h3), .tax-facts-grid h4, .atlas-card h3, .connection-card h3 {
-  font: 700 var(--type-title-3)/1.15 var(--font-display); letter-spacing: var(--tracking-short);
+  font: 700 var(--type-title-3)/1.15 var(--font-display); letter-spacing: var(--tracking-short); text-wrap: balance;
 }
 .next-grid h3, .tax-contrib h3, .detail-breakdown h4, .dataset-card h3, .empty-state h3, dialog h3,
 .europe-chart-heading h2, .europe-method h2, .europe-history-panel > summary, .income-row-panel-head h3,
 .account-ledger-group h3, .next-chapter a {
-  font: 700 var(--type-title-4)/1.2 var(--font-display); letter-spacing: var(--tracking-short);
+  font: 700 var(--type-title-4)/1.2 var(--font-display); letter-spacing: var(--tracking-short); text-wrap: balance;
 }
-/* La frase-risposta accanto al titolo della pagina: scritta dal codice con i numeri veri. */
-.section-heading > p, .income-intro p:not(.eyebrow) { font-size: var(--type-lead); line-height: 1.65; }
+/* La frase-risposta accanto al titolo della pagina: scritta dal codice con i numeri veri. È un
+   paragrafo e non un titolo, quindi non si bilancia: evita solo la parola sola sull'ultima riga
+   (text-wrap: pretty; dove il browser non lo conosce va a capo come prima). */
+.section-heading > p, .income-intro p:not(.eyebrow) { font-size: var(--type-lead); line-height: 1.65; text-wrap: pretty; }
 .hero h1 { max-width: 960px; }
 .hero h1 em { color: var(--primary); font-style: normal; }
 
@@ -1021,7 +1026,8 @@ html.nav-locked { overflow: hidden; }
 /* L'interruttore cambia tutti i numeri della pagina: chi arriva da un link condiviso
    non è passato dalla home, dove finora stava l'unica spiegazione. */
 .value-switch-note { max-width: 960px; margin: -12px 0 24px; color: var(--ink-secondary); font-size: 14px; line-height: 1.55; }
-.next-chapter { margin: 32px 0 0; padding-top: 24px; border-top: 1px solid var(--line); }
+/* Il link è in linea, quindi il bilanciamento del suo ruolo si chiede al paragrafo che lo contiene. */
+.next-chapter { margin: 32px 0 0; padding-top: 24px; border-top: 1px solid var(--line); text-wrap: balance; }
 .next-chapter a { color: var(--primary); text-decoration: none; }
 .next-chapter a:hover { text-decoration: underline; }
 .driver-panel { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); box-shadow: 0 18px 55px var(--track-fill); }
