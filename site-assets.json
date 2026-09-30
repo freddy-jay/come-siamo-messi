@@ -23,6 +23,7 @@
   "app/theme-switch.js",
   "app/wealth.js",
   "apple-touch-icon.png",
+  "breakdown.js",
   "catalogo.html",
   "chart-theme.js",
   "come-va.js",
@@ -100,5 +101,6 @@
   "theme.js",
   "types.js",
   "vendor/echarts.min.js",
-  "vendor/tokens-italia.css"
+  "vendor/tokens-italia.css",
+  "wealth-model.js"
 ]

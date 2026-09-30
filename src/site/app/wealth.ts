@@ -6,6 +6,7 @@
 // dettaglio solo in fondo alla pagina e si disegnano quando il lettore lo apre: con quattro schede
 // in vista la pagina sul telefono passava da 5,7 a 8,7 schermate.
 
+import { pickBreakdown } from "../breakdown.ts";
 import { type AppContext, playground } from "../context.ts";
 import { assertNever, must } from "../errors.ts";
 import type {
@@ -21,6 +22,7 @@ import type {
   WealthSnapshot,
   WealthThresholdsRow
 } from "../types.ts";
+import { hasCompleteWealthGroups } from "../wealth-model.ts";
 import { cardToScrollTo, type SceneUrlValues } from "./chart-state.ts";
 import { type CategoryBarItem, categoryBarStage, echartsStage, mountCategoryBars, mountStageTimeLine } from "./charts.ts";
 import { changePercent, countLabel, decimalFormatter, escapeHtml, escapeLabel, formatCompactMoney, formatPercent, percentText } from "./format.ts";
@@ -113,15 +115,6 @@ function wealthSource(ctx: AppContext): string {
   const source = wealthData(ctx).source;
   const link = source.fileUrl ? ` · <a href="${escapeHtml(source.fileUrl)}" target="_blank" rel="noreferrer">${t`apri i dati`} ↗</a>` : "";
   return `${t`Fonte: Banca d’Italia, Conti distributivi sulla ricchezza delle famiglie (statistiche sperimentali)`}${link}`;
-}
-
-// La fonte pubblica la metà meno ricca e ognuno dei cinque decili sopra: sei fasce che fanno il
-// totale. Se in un anno ne manca una, le altre non diventano un nuovo cento per cento (le quote
-// sulle barre si gonfierebbero): la scena lo dice invece di ridistribuire.
-const WEALTH_GROUP_KEYS = ["b50", "d6", "d7", "d8", "d9", "d10"] as const;
-
-function hasCompleteWealthGroups(items: readonly { readonly key: string }[]): boolean {
-  return items.length === WEALTH_GROUP_KEYS.length && WEALTH_GROUP_KEYS.every(key => items.some(item => item.key === key));
 }
 
 // Le fasce della classifica come le pubblica la fonte: la metà meno ricca in un
@@ -702,12 +695,10 @@ function renderWealthCompositionScene(ctx: AppContext): SceneView {
   // stampare un debito più piccolo di quello vero.
   const debts = sumPublished([values.mortgages, values.otherDebt]);
   // Senza una scelta del lettore la cifra grande racconta le case, o la voce più grande se la fonte
-  // non le pubblica.
-  const selected =
-    items.find(item => item.key === selection["slice"]) ?? items.find(item => item.key === "housing") ?? must(items[0], "prima voce della composizione");
-  // La quota della voce scelta si calcola sulle voci mostrate, come le percentuali sulle barre:
-  // la cifra grande e la barra dicono lo stesso numero.
-  const shown = items.reduce((sum, item) => sum + item.value, 0);
+  // non le pubblica. La quota si calcola sulle voci mostrate, come le percentuali sulle barre:
+  // pickBreakdown (breakdown.ts) dà alla cifra grande lo stesso cento per cento del grafico.
+  const pick = pickBreakdown(items, selection["slice"], items.find(item => item.key === "housing") ?? must(items[0], "prima voce della composizione"));
+  const { selected, total: shown } = pick;
   const housingShare = values.housing === null ? null : shareOf(values.housing, values.totalAssets);
   // Il patrimonio netto del totale nazionale può mancare (nelle fasce c'è sempre): in quel
   // caso resta senza cifra solo il suo riquadro, il resto della scheda si disegna.
@@ -755,7 +746,7 @@ function renderWealthCompositionScene(ctx: AppContext): SceneView {
     readout:
       metric(
         t`${selected.short}, ${row.year}`,
-        `${decimalFormatter.format((selected.value / shown) * 100)}%`,
+        `${decimalFormatter.format(pick.share)}%`,
         group
           ? t`delle attività medie di una famiglia della fascia: ${formatCompactMoney(selected.value)} su ${formatCompactMoney(shown)} · ${euroValueModeNote(ctx, row.year)}`
           : t`delle attività delle famiglie: ${formatCompactMoney(selected.value)} su ${formatCompactMoney(shown)} · ${euroValueModeNote(ctx, row.year)}`

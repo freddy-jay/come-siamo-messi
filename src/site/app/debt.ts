@@ -19,6 +19,7 @@ import type {
   SceneView,
   StateAccountRow
 } from "../types.ts";
+import { type BreakdownPick, pickBreakdown } from "../breakdown.ts";
 import { missionSeriesPoints } from "./budget.ts";
 import { cardToScrollTo, type SceneUrlValues } from "./chart-state.ts";
 import { categoryBarStage, echartsStage, mountCategoryBars, mountEuroSwitch, mountStageTimeLine, renderEchartsTimeLine } from "./charts.ts";
@@ -278,12 +279,13 @@ function debtDatasetSources(ctx: AppContext, items: readonly DebtBarItem[], { vi
 // La risposta di una scomposizione è la voce scelta, non il totale dell'anno: toccando una barra
 // o scegliendo un anno cambia la cifra grande. Prima la risposta era lo stock totale, che il tocco
 // su una barra non muoveva, e la quota scelta finiva sotto il grafico. Gli euro della voce e del
-// totale stanno nella nota, con la base di prezzo accanto.
-function debtSliceAnswer(ctx: AppContext, selected: DebtBarItem, total: number, row: DebtFlaggedRow, keys: readonly string[]): string {
+// totale stanno nella nota, con la base di prezzo accanto. La voce, il totale e la quota vengono da
+// pickBreakdown (breakdown.ts, provato sotto Node), lo stesso cento per cento delle barre.
+function debtSliceAnswer(ctx: AppContext, pick: BreakdownPick<DebtBarItem>, row: DebtFlaggedRow, keys: readonly string[]): string {
   return metric(
-    t`${selected.short}, ${row.year}`,
-    `${decimalFormatter.format((selected.value / total) * 100)}%`,
-    t`${formatCompactMoney(selected.value)} su ${formatCompactMoney(total)} · ${euroValueModeNote(ctx, row.year)}` + debtProvisionalNote(row, keys)
+    t`${pick.selected.short}, ${row.year}`,
+    `${decimalFormatter.format(pick.share)}%`,
+    t`${formatCompactMoney(pick.selected.value)} su ${formatCompactMoney(pick.total)} · ${euroValueModeNote(ctx, row.year)}` + debtProvisionalNote(row, keys)
   );
 }
 
@@ -444,8 +446,8 @@ function renderDebtInstrumentScene(ctx: AppContext): SceneView {
       value: row.currencyDeposits * factor
     }
   ];
-  const total = items.reduce((sum, item) => sum + item.value, 0);
-  const selected = items.find(item => item.key === selection["slice"]) ?? must(items[0], "prima voce della scomposizione per strumento");
+  const pick = pickBreakdown(items, selection["slice"], must(items[0], "prima voce della scomposizione per strumento"));
+  const selected = pick.selected;
   // Quanto scende, al minimo, la quota dei titoli negli anni pubblicati: serve al riquadro
   // di confine per dire quello che i dati mostrano invece di un "da sempre" non verificabile.
   const minSecuritiesShare = Math.min(...rows.map(item => (item.securities / (item.securities + item.loans + item.currencyDeposits)) * 100));
@@ -463,7 +465,7 @@ function renderDebtInstrumentScene(ctx: AppContext): SceneView {
         document.dispatchEvent(new Event("capturepagestate"));
       });
     },
-    readout: debtSliceAnswer(ctx, selected, total, row, DEBT_INSTRUMENT_KEYS),
+    readout: debtSliceAnswer(ctx, pick, row, DEBT_INSTRUMENT_KEYS),
     // "I titoli dominano da sempre" era un'affermazione storica che sei anni di dati non
     // possono sostenere: al suo posto quello che le righe pubblicate dicono davvero.
     boundary: t`La scomposizione per strumento è disponibile su un periodo più corto dello stock totale: Eurostat la pubblica dal ${data.coverage.compositionStartYear}. Nei ${countLabel(rows.length, t`anno pubblicato`, t`anni pubblicati`)} i titoli di Stato non scendono mai sotto ${numberArticle(minSecuritiesShare)}${Math.floor(minSecuritiesShare)}% del totale: è un conto del portale sulle quote Eurostat.`,
@@ -529,8 +531,8 @@ function renderDebtHolderScene(ctx: AppContext): SceneView {
   // riordinando a ogni anno le barre saltavano di posto (Banca d'Italia terza nel 2020,
   // seconda nel 2021, terza nel 2022) e spariva l'unico appiglio per confrontare due anni.
   items.sort((left, right) => latest[right.key] - latest[left.key]);
-  const total = items.reduce((sum, item) => sum + item.value, 0);
-  const selected = items.find(item => item.key === selection["slice"]) ?? must(items[0], "prima voce della scomposizione per detentore");
+  const pick = pickBreakdown(items, selection["slice"], must(items[0], "prima voce della scomposizione per detentore"));
+  const { selected, total } = pick;
   const domesticShare =
     ((total -
       must(
@@ -552,7 +554,7 @@ function renderDebtHolderScene(ctx: AppContext): SceneView {
       });
     },
     readout:
-      debtSliceAnswer(ctx, selected, total, row, DEBT_HOLDER_KEYS) +
+      debtSliceAnswer(ctx, pick, row, DEBT_HOLDER_KEYS) +
       // Eurostat pubblica le sei controparti, non un aggregato interno/estero: la somma delle
       // cinque italiane la fa il portale, ed è la cifra che il lettore riporterà per prima.
       metric(
@@ -600,8 +602,8 @@ function renderDebtMaturityScene(ctx: AppContext): SceneView {
       value: row.over30 * factor
     }
   ];
-  const total = items.reduce((sum, item) => sum + item.value, 0);
-  const selected = items.find(item => item.key === selection["slice"]) ?? must(items[0], "prima voce della scomposizione per durata");
+  const pick = pickBreakdown(items, selection["slice"], must(items[0], "prima voce della scomposizione per durata"));
+  const { selected, total } = pick;
   const shortTermShare = (must(items[0], "voce del debito a breve termine").value / total) * 100;
   // Il riquadro del breve termine porta il confronto con il primo anno pubblicato, che è la sola
   // notizia contenuta in una serie di sei anni: con "Fino a 1 anno" scelto non ripete la risposta.
@@ -622,7 +624,7 @@ function renderDebtMaturityScene(ctx: AppContext): SceneView {
       });
     },
     readout:
-      debtSliceAnswer(ctx, selected, total, row, DEBT_MATURITY_KEYS) +
+      debtSliceAnswer(ctx, pick, row, DEBT_MATURITY_KEYS) +
       metric(
         t`Debito a breve termine`,
         `${decimalFormatter.format(shortTermShare)}%`,

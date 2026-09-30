@@ -5,6 +5,7 @@
 import type { AppContext } from "../context.ts";
 import type { SceneAmounts } from "../types.ts";
 import { mustBe } from "../errors.ts";
+import { breakdownShare, breakdownTotal } from "../breakdown.ts";
 import { changePercent, decimalFormatter, escapeHtml, escapeLabel, formatCompactMoney, formatPercent } from "./format.ts";
 import { siteTheme } from "../theme.ts";
 import {
@@ -856,14 +857,18 @@ export function mountStackedBar(
 // base è il cento per cento delle barre: di solito la somma delle voci, ma quando la fonte pubblica
 // il totale a parte (il patrimonio di tutte le famiglie, con le quote delle fasce arrotondate che
 // sommano a 99,9) le barre si misurano su quello, così la barra dice la stessa quota della risposta.
+// Il conto sta in breakdown.ts, lo stesso delle risposte delle schede, provato sotto Node.
 export function categoryBarStage(items: readonly CategoryBarItem[], selected: CategoryBarItem, ariaLabel: string, key = "slice", base?: number): string {
-  const total = base ?? (items.reduce((sum, item) => sum + item.value, 0) || 1);
+  const total = breakdownTotal(
+    items.map(item => item.value),
+    base
+  );
   // Il grafico ECharts è un'immagine sola: senza questi pulsanti la scelta di una voce
   // passerebbe solo dal click, e su schermo stretto la barra mostra la sola percentuale.
   const legend = items
     .map(
       item =>
-        `<button type="button" data-stage-key="${escapeHtml(key)}" data-stage-value="${escapeHtml(item.key)}" aria-pressed="${item.key === selected.key}"><b>${escapeHtml(item.short)}</b><span>${escapeHtml(formatCompactMoney(item.value))} · ${escapeHtml(decimalFormatter.format((item.value / total) * 100))}%</span></button>`
+        `<button type="button" data-stage-key="${escapeHtml(key)}" data-stage-value="${escapeHtml(item.key)}" aria-pressed="${item.key === selected.key}"><b>${escapeHtml(item.short)}</b><span>${escapeHtml(formatCompactMoney(item.value))} · ${escapeHtml(decimalFormatter.format(breakdownShare(item.value, total)))}%</span></button>`
     )
     .join("");
   return `<div class="stage-echart analysis-echart stage-echart-bars" role="img" aria-label="${escapeHtml(ariaLabel)}. ${escapeHtml(t`Ogni voce è anche un pulsante qui sotto, con importo e quota.`)}" style="height:${items.length * 52 + 30}px"></div><div class="bar-list-legend">${legend}</div><div class="bar-list-detail"><b>${escapeHtml(selected.short)} · ${escapeHtml(formatCompactMoney(selected.value))}</b><p>${escapeHtml(selected.label)}</p></div>`;
@@ -885,7 +890,10 @@ export function mountCategoryBars(
   const theme = siteTheme();
   // Lo stesso cento per cento di categoryBarStage: le etichette sulle barre e i pulsanti sotto
   // devono dire la stessa quota.
-  const total = base ?? (items.reduce((sum, item) => sum + item.value, 0) || 1);
+  const total = breakdownTotal(
+    items.map(item => item.value),
+    base
+  );
   // Su contenitori stretti "1063,2 mld € · 34,3%" non sta né dentro né fuori dalla barra:
   // resta solo la percentuale, l'importo completo è nel riquadro di spiegazione e nei numeri sotto.
   const narrow = container.clientWidth > 0 && container.clientWidth < theme.chart.narrow;
@@ -941,7 +949,7 @@ export function mountCategoryBars(
             // Barra senza voce corrispondente: resta senza etichetta, meglio muta che finta.
             const item = items[params.dataIndex];
             if (!item) return "";
-            const share = `${decimalFormatter.format((item.value / total) * 100)}%`;
+            const share = `${decimalFormatter.format(breakdownShare(item.value, total))}%`;
             return narrow ? share : `${formatCompactMoney(item.value)} · ${share}`;
           }
         }
