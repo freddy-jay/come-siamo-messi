@@ -1,10 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
-import { enrichCatalog, normalizeDataset, type CkanDataset } from "../scripts/sync-catalog.ts";
+import { mkdtemp, readFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { enrichCatalog, normalizeDataset, syncCatalog, type CkanDataset } from "../scripts/sync-catalog.ts";
 import { siteSource } from "../scripts/site-modules.ts";
 import { isCatalogSnapshot, isAtlasSnapshot, type CatalogSnapshot, type AtlasSnapshot } from "../src/site/types.ts";
-import { SnapshotShapeError } from "../scripts/errors.ts";
+import { SnapshotShapeError, SourceUnavailableError } from "../scripts/errors.ts";
 import { must } from "../src/site/errors.ts";
 
 const fixture: CkanDataset = {
@@ -118,4 +120,99 @@ void test("collassa mese, territorio e anno in famiglie di prodotto", () => {
   const family = must(enriched.families[0], "enriched.families[0]");
   assert.equal(family.datasetCount, 2);
   assert.equal(first.familyId, "PBS_SPE_MXX_MISS_001");
+});
+
+// Un BDAP finto per syncCatalog: package_list e package_search sui record dati. Il terzo
+// argomento decide come sbaglia una richiesta (pagina che comincia a `start`, numero del
+// tentativo): una Response o un errore di rete al posto della pagina, oppure null per rispondere
+// bene. Nessuna rete e, con baseDelayMs a zero, nessuna attesa.
+interface CkanStub {
+  readonly fetchImpl: typeof fetch;
+  readonly requested: string[];
+}
+
+function stubCkan(records: readonly CkanDataset[], pageSize: number, fault: (start: number, attempt: number) => Response | Error | null): CkanStub {
+  const requested: string[] = [];
+  const attempts = new Map<string, number>();
+  const fetchImpl: typeof fetch = input => {
+    const address = input instanceof URL ? input.href : typeof input === "string" ? input : input.url;
+    requested.push(address);
+    const url = new URL(address);
+    if (url.pathname.endsWith("/package_list")) return Promise.resolve(Response.json({ help: "", success: true, result: records.map(record => record.id) }));
+    const start = Number(url.searchParams.get("start"));
+    const attempt = (attempts.get(address) ?? 0) + 1;
+    attempts.set(address, attempt);
+    const failure = fault(start, attempt);
+    if (failure instanceof Error) return Promise.reject(failure);
+    if (failure !== null) return Promise.resolve(failure);
+    return Promise.resolve(Response.json({ help: "", success: true, result: { count: records.length, results: records.slice(start, start + pageSize) } }));
+  };
+  return { fetchImpl, requested };
+}
+
+const ckanRecords = (count: number): CkanDataset[] =>
+  Array.from({ length: count }, (_, index) => ({ ...fixture, id: `dataset-${index + 1}`, name: `rendiconto_test_${index + 1}` }));
+
+// Quello che BDAP restituisce con stato 200 quando un'operazione dell'API fallisce.
+const CKAN_FAILURE = { help: "", success: false, error: { message: "Search Query Error", __type: "Search Query Error" } } as const;
+const TIMEOUT = (): DOMException => new DOMException("The operation was aborted due to timeout", "TimeoutError");
+
+void test("syncCatalog ritenta le pagine appese o con la busta d'errore e scrive un catalogo valido", async () => {
+  const network = stubCkan(ckanRecords(7), 3, (start, attempt) => {
+    if (start === 3 && attempt === 1) return TIMEOUT();
+    if (start === 6 && attempt <= 2) return Response.json(CKAN_FAILURE);
+    return null;
+  });
+  const output = join(await mkdtemp(join(tmpdir(), "catalog-")), "catalog.json");
+  const logs: string[] = [];
+  const catalog = await syncCatalog({
+    pageSize: 3,
+    concurrency: 2,
+    output,
+    fetchOptions: {
+      fetchImpl: network.fetchImpl,
+      baseDelayMs: 0,
+      log: message => {
+        logs.push(message);
+      }
+    }
+  });
+  assert.equal(catalog.datasets.length, 7);
+  assert.equal(catalog.quality.apiIdentifierCount, 7);
+  const written: unknown = JSON.parse(await readFile(output, "utf8"));
+  assert.ok(isCatalogSnapshot(written));
+  assert.equal(written.datasets.length, 7);
+  assert.equal(logs.length, 3, "un tentativo ripetuto per la pagina 3 e due per la pagina 6");
+  assert.equal(network.requested.filter(address => address.includes("start=3")).length, 2);
+  assert.equal(network.requested.filter(address => address.includes("start=6")).length, 3);
+  assert.match(logs.join("\n"), /Search Query Error/, "il log dice che cosa ha risposto BDAP");
+});
+
+void test("syncCatalog si ferma alla prima pagina che esaurisce i tentativi: niente altre richieste e niente file", async () => {
+  const network = stubCkan(ckanRecords(10), 2, start => (start === 2 ? TIMEOUT() : null));
+  const output = join(await mkdtemp(join(tmpdir(), "catalog-")), "catalog.json");
+  await assert.rejects(
+    syncCatalog({ pageSize: 2, concurrency: 1, output, fetchOptions: { fetchImpl: network.fetchImpl, baseDelayMs: 0, maxAttempts: 3, log: () => undefined } }),
+    (error: unknown) => {
+      assert.ok(error instanceof SourceUnavailableError);
+      assert.ok(error.url.includes("start=2"), "l'errore dice quale pagina");
+      assert.equal(error.attempts, 3);
+      assert.match(error.message, /timeout/);
+      return true;
+    }
+  );
+  const pages = network.requested.filter(address => address.includes("package_search"));
+  assert.equal(pages.length, 1 + 3, "la pagina 0 e i tre tentativi della pagina 2, poi basta");
+  assert.ok(!pages.some(address => /start=[468]$/.test(address)), "le pagine dopo quella caduta non partono");
+  await assert.rejects(readFile(output, "utf8"), /ENOENT/, "nessun catalogo a metà");
+});
+
+void test("syncCatalog non ritenta una risposta CKAN valida ma senza success: è un cambio dell'API", async () => {
+  const network = stubCkan(ckanRecords(4), 2, () => Response.json({ help: "", result: { results: [] } }));
+  const output = join(await mkdtemp(join(tmpdir(), "catalog-")), "catalog.json");
+  await assert.rejects(
+    syncCatalog({ pageSize: 2, concurrency: 1, output, fetchOptions: { fetchImpl: network.fetchImpl, baseDelayMs: 0, log: () => undefined } }),
+    (error: unknown) => error instanceof SnapshotShapeError && error.message.includes("success: true")
+  );
+  assert.equal(network.requested.filter(address => address.includes("package_search")).length, 1);
 });

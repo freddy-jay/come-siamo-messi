@@ -18,6 +18,9 @@ import type {
   CatalogTemporal
 } from "../src/site/types.ts";
 import { ScriptError, SnapshotShapeError } from "./errors.ts";
+// Il download da BDAP (tentativi, corpi d'errore con stato 200, esecuzione in parallelo) sta
+// in scripts/bdap-fetch.ts, comune a tutti gli script BDAP.
+import { fetchBdapJson, mapLimit, type BdapFetchOptions } from "./bdap-fetch.ts";
 // Le guardie sul JSON non fidato stanno in scripts/guards.ts: una sola versione per CKAN,
 // Eurostat e i CSV, così una stretta vale per tutti gli script insieme.
 import { isRecord, isUnknownArray } from "./guards.ts";
@@ -26,6 +29,13 @@ export const API_ROOT = "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/
 export const API_DOCUMENTATION = "https://bdap-opendata.rgs.mef.gov.it/content/api";
 const DEFAULT_PAGE_SIZE = 50;
 const DEFAULT_CONCURRENCY = 4;
+// Le pagine di package_search sono la parte fragile dello scaricamento. Il 30 settembre 2026 quasi
+// metà delle richieste (57 su 133) è rimasta appesa oltre i 45 secondi del vecchio timeout mentre le
+// altre rispondevano in 7; una lasciata attendere è tornata con 502 dopo 200 secondi. Succedeva con
+// 1 richiesta alla volta come con 4 e con 10 righe per pagina come con 50, quindi ridurre il
+// parallelismo non serve. Un timeout corto e molti tentativi non costano niente quando BDAP è sano e
+// tengono in piedi lo scaricamento quando non lo è: ogni tentativo appeso costa 30 secondi, non 200.
+const PAGE_FETCH = { timeoutMs: 30_000, maxAttempts: 10, maxDelayMs: 30_000 } as const;
 const OFFICIAL_HOST = /(^|\.)rgs\.mef\.gov\.it$/i;
 const REGIONS = [
   "Abruzzo",
@@ -175,12 +185,8 @@ export interface SyncCatalogOptions {
   readonly pageSize?: number;
   readonly concurrency?: number;
   readonly output?: string;
-}
-
-interface CkanFetchOptions {
-  readonly attempt?: number;
-  readonly maxAttempts?: number;
-  readonly timeoutMs?: number;
+  // Rete, tentativi e attese del download: i test li sostituiscono per non toccare BDAP.
+  readonly fetchOptions?: BdapFetchOptions;
 }
 
 // Chi legge il campo result della risposta CKAN e lo trasforma nella forma attesa.
@@ -362,49 +368,14 @@ function parseSearchResults(value: unknown, url: string): readonly CkanDataset[]
   return datasets;
 }
 
-async function fetchJson<T>(url: string, parse: CkanParser<T>, { attempt = 1, maxAttempts = 3, timeoutMs = 60_000 }: CkanFetchOptions = {}): Promise<T> {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => {
-    controller.abort();
-  }, timeoutMs);
-  try {
-    const response = await fetch(url, {
-      headers: { Accept: "application/json", "User-Agent": "come-siamo-messi/0.1" },
-      signal: controller.signal
-    });
-    if (!response.ok) throw new ScriptError(`HTTP ${response.status} da ${url}`);
-    const payload: unknown = await response.json();
-    if (!isRecord(payload) || !payload["success"]) throw new ScriptError(`Risposta CKAN non riuscita da ${url}`);
-    return parse(payload["result"], url);
-  } catch (error) {
-    if (attempt >= maxAttempts) throw error;
-    await new Promise<void>(resolvePromise => {
-      setTimeout(resolvePromise, attempt * 1_000);
-    });
-    return await fetchJson(url, parse, { attempt: attempt + 1, maxAttempts, timeoutMs });
-  } finally {
-    clearTimeout(timeout);
-  }
-}
-
-async function mapConcurrent<Item, Result>(
-  items: readonly Item[],
-  concurrency: number,
-  mapper: (item: Item, index: number) => Promise<Result>
-): Promise<readonly Result[]> {
-  const results = new Array<Result>(items.length);
-  let cursor = 0;
-  async function worker(): Promise<void> {
-    while (cursor < items.length) {
-      const index = cursor++;
-      const item = items[index];
-      // Il cursore non supera mai la lunghezza: se succedesse, meglio fermarsi qui.
-      if (item === undefined) throw new ScriptError(`Elemento mancante all'indice ${index} durante la lettura in parallelo.`);
-      results[index] = await mapper(item, index);
-    }
-  }
-  await Promise.all(Array.from({ length: Math.min(concurrency, items.length) }, worker));
-  return results;
+// Una risposta dell'API CKAN: la busta { help, success, result }. Il download ha già ritentato
+// `success: false`, un corpo che non è JSON e le pagine d'errore con stato 200 (bdap-fetch.ts);
+// qui resta una risposta valida ma senza `success: true`, che è un cambio dell'API e non si
+// ritenta.
+async function fetchCkan<T>(url: string, parse: CkanParser<T>, options: BdapFetchOptions = {}): Promise<T> {
+  const payload = await fetchBdapJson(url, options);
+  if (!isRecord(payload) || payload["success"] !== true) throw new SnapshotShapeError(url, `La risposta CKAN letta da ${url} non ha success: true.`);
+  return parse(payload["result"], url);
 }
 
 // ---------------------------------------------------------------------------
@@ -539,16 +510,17 @@ function finishCatalog(catalog: EnrichedCatalog, destination: string): CatalogSn
 export async function syncCatalog({
   pageSize = DEFAULT_PAGE_SIZE,
   concurrency = DEFAULT_CONCURRENCY,
-  output
+  output,
+  fetchOptions = {}
 }: SyncCatalogOptions = {}): Promise<CatalogSnapshot> {
   const destination = output ?? resolve(dirname(fileURLToPath(import.meta.url)), "../public/data/catalog.json");
   console.log("Lettura dell'indice ufficiale BDAP…");
-  const ids = await fetchJson(`${API_ROOT}/package_list`, parseIdentifiers);
+  const ids = await fetchCkan(`${API_ROOT}/package_list`, parseIdentifiers, { timeoutMs: 60_000, ...fetchOptions });
   const starts = Array.from({ length: Math.ceil(ids.length / pageSize) }, (_, index) => index * pageSize);
   let completed = 0;
-  const pages = await mapConcurrent(starts, concurrency, async start => {
+  const pages = await mapLimit(starts, concurrency, async start => {
     const url = `${API_ROOT}/package_search?rows=${pageSize}&start=${start}`;
-    const page = await fetchJson(url, parseSearchResults, { maxAttempts: 5, timeoutMs: 45_000 });
+    const page = await fetchCkan(url, parseSearchResults, { ...PAGE_FETCH, ...fetchOptions });
     completed += 1;
     console.log(`Metadati: ${completed}/${starts.length} pagine`);
     return page;

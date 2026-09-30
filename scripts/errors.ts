@@ -24,6 +24,52 @@ export class OfficialHostError extends ScriptError {
   }
 }
 
+// Uno stato HTTP che non è un successo. status decide se ritentare: una risorsa sparita (404)
+// non torna con un secondo tentativo, un 503 sì.
+export class SourceHttpError extends ScriptError {
+  readonly url: string;
+  readonly status: number;
+
+  constructor(url: string, status: number, options?: ErrorOptions) {
+    super(`HTTP ${status} da ${url}`, options);
+    this.name = "SourceHttpError";
+    this.url = url;
+    this.status = status;
+  }
+}
+
+// Una risposta che HTTP dà per riuscita (200) ma il cui corpo non è quello richiesto: il
+// JSON d'errore di CKAN al posto del CSV, una pagina HTML, un corpo vuoto. excerpt sono i
+// primi caratteri del corpo, così il messaggio dice che cosa ha risposto la fonte invece di
+// lasciare che un parser se ne accorga tre funzioni dopo con "Colonna mancante".
+export class SourceBodyError extends ScriptError {
+  readonly url: string;
+  readonly problem: string;
+  readonly excerpt: string;
+
+  constructor(url: string, problem: string, excerpt: string, options?: ErrorOptions) {
+    super(`${problem}: ${url}. Inizio del corpo: ${excerpt === "" ? "(vuoto)" : excerpt}`, options);
+    this.name = "SourceBodyError";
+    this.url = url;
+    this.problem = problem;
+    this.excerpt = excerpt;
+  }
+}
+
+// Il download si è fermato: tentativi finiti, o un errore che un altro tentativo non cambia.
+// Il messaggio porta l'indirizzo e il motivo dell'ultimo errore, che resta anche come cause.
+export class SourceUnavailableError extends ScriptError {
+  readonly url: string;
+  readonly attempts: number;
+
+  constructor(url: string, attempts: number, reason: string, options?: ErrorOptions) {
+    super(attempts === 1 ? `Scaricamento fallito da ${url}: ${reason}` : `Scaricamento fallito da ${url} dopo ${attempts} tentativi: ${reason}`, options);
+    this.name = "SourceUnavailableError";
+    this.url = url;
+    this.attempts = attempts;
+  }
+}
+
 // Uno snapshot o un file di configurazione con una forma inattesa. path è il percorso del
 // file da guardare.
 export class SnapshotShapeError extends ScriptError {

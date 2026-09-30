@@ -3,6 +3,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseDelimited } from "./sync-state-account.ts";
 import { OfficialHostError, ScriptError, SnapshotShapeError } from "./errors.ts";
+import { fetchBdapCsv, fetchBdapJson, mapLimit } from "./bdap-fetch.ts";
 import { isCatalogSnapshot } from "../src/site/types.ts";
 import type {
   AnalysesDataset,
@@ -36,7 +37,10 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const DEFAULT_CATALOG = resolve(ROOT, "public/data/catalog.json");
 const DEFAULT_OUTPUT = resolve(ROOT, "public/data/analyses.json");
 const DATA_HOST = /(^|\.)rgs\.mef\.gov\.it$/i;
-const decoder = new TextDecoder("windows-1252");
+// Quanto si aspetta una risposta prima di ritentarla: i dump CSV delle opere pubbliche sono i
+// più pesanti, le pagine OData del SIOPE sono da mille righe.
+const CSV_TIMEOUT_MS = 180_000;
+const JSON_TIMEOUT_MS = 90_000;
 
 // Cronologia ufficiale dei governi (Presidenza del Consiglio): la stessa lista e le stesse
 // fonti sono riusate da sync-come-va.ts, così le fasce dei governi coincidono ovunque.
@@ -101,66 +105,18 @@ function sourceRecord(dataset: CatalogDataset, role: string): AnalysesDataset {
   };
 }
 
-async function fetchText(url: string, attempt = 1): Promise<string> {
-  try {
-    const response = await fetch(officialDataUrl(url), {
-      headers: { Accept: "text/csv", "User-Agent": "come-siamo-messi/0.3" },
-      signal: AbortSignal.timeout(180_000)
-    });
-    if (!response.ok) throw new ScriptError(`HTTP ${response.status}: ${url}`);
-    return decoder.decode(await response.arrayBuffer());
-  } catch (error) {
-    if (attempt >= 3) throw error;
-    await new Promise(resolvePromise => setTimeout(resolvePromise, 800 * attempt));
-    return fetchText(url, attempt + 1);
-  }
+// I CSV e i JSON di BDAP passano da scripts/bdap-fetch.ts: ritenta un 200 con dentro un errore
+// (JSON di CKAN, pagina HTML) invece di lasciarlo al parser, e alla fine dice indirizzo e inizio
+// del corpo. officialDataUrl resta prima, perché è lui a portare l'indirizzo del catalogo su https.
+async function fetchText(url: string): Promise<string> {
+  return fetchBdapCsv(officialDataUrl(url), { timeoutMs: CSV_TIMEOUT_MS });
 }
 
-// Il corpo JSON si legge fuori dal try di requestJson: si ritenta la rete e gli stati HTTP
-// diversi da 200, non un corpo malformato, che si fermava subito anche prima.
 async function fetchJson(url: URL): Promise<unknown> {
-  const response = await requestJson(url, 1);
-  return response.json();
-}
-
-async function requestJson(url: URL, attempt: number): Promise<Response> {
-  try {
-    const target = new URL(url);
-    if (!DATA_HOST.test(target.hostname)) throw new OfficialHostError(url.href, `Fonte JSON non ufficiale: ${url.href}`);
-    target.protocol = "https:";
-    const response = await fetch(target, {
-      headers: { Accept: "application/json", "User-Agent": "come-siamo-messi/0.3" },
-      signal: AbortSignal.timeout(90_000)
-    });
-    if (!response.ok) throw new ScriptError(`HTTP ${response.status}: ${target.href}`);
-    return response;
-  } catch (error) {
-    if (attempt >= 3) throw error;
-    await new Promise(resolvePromise => setTimeout(resolvePromise, 800 * attempt));
-    return requestJson(url, attempt + 1);
-  }
-}
-
-// L'indice arriva dal ciclo di mapLimit, quindi l'elemento c'è sempre: il controllo serve al
-// tipo, non alla logica.
-function itemAt<Item>(items: readonly Item[], index: number): Item {
-  const item = items[index];
-  if (item === undefined) throw new ScriptError(`Elemento mancante all'indice ${index}.`);
-  return item;
-}
-
-async function mapLimit<Item, Result>(items: readonly Item[], limit: number, mapper: (item: Item, index: number) => Promise<Result>): Promise<Result[]> {
-  const results: Result[] = new Array<Result>(items.length);
-  let cursor = 0;
-  async function worker(): Promise<void> {
-    while (cursor < items.length) {
-      const index = cursor;
-      cursor += 1;
-      results[index] = await mapper(itemAt(items, index), index);
-    }
-  }
-  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
-  return results;
+  const target = new URL(url);
+  if (!DATA_HOST.test(target.hostname)) throw new OfficialHostError(url.href, `Fonte JSON non ufficiale: ${url.href}`);
+  target.protocol = "https:";
+  return fetchBdapJson(target.href, { timeoutMs: JSON_TIMEOUT_MS });
 }
 
 // ---------------------------------------------------------------------------
