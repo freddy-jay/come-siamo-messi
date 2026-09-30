@@ -195,7 +195,7 @@ function renderSpendingExecutionScene(ctx: AppContext, analyses: AnalysesSnapsho
     // La frase che il lettore cercherebbe da solo con una sottrazione: la facciamo noi.
     boundary:
       (unspent > 0 && data.definitive > 0
-        ? t`Di ${formatCompactMoney(data.definitive)} previsti a fine anno ne sono stati pagati ${formatCompactMoney(data.paidCompetence)}: ${decimalFormatter.format((unspent / data.definitive) * 100)} euro ogni 100 sono rimasti sulla carta. `
+        ? t`Di ${formatCompactMoney(data.definitive)} previsti a fine anno ne sono stati pagati ${formatCompactMoney(data.paidCompetence)}: ${decimalFormatter.format((unspent / data.definitive) * 100)}\u00a0euro ogni 100 sono rimasti sulla carta. `
         : "") +
       t`Spendere meno del previsto non significa automaticamente risparmiare: può indicare efficienza, rinvio o mancata attuazione.` +
       (selection["category"] === "total"
@@ -244,7 +244,7 @@ function renderRevenueCollectionScene(ctx: AppContext, analyses: AnalysesSnapsho
     boundary:
       (collectionShare === null
         ? ""
-        : t`Di ${formatCompactMoney(data.assessed)} accertati ne sono stati riscossi ${formatCompactMoney(data.collected)}: ${decimalFormatter.format(100 - collectionShare)} euro ogni 100 non sono stati riscossi nell’anno. `) +
+        : t`Di ${formatCompactMoney(data.assessed)} accertati ne sono stati riscossi ${formatCompactMoney(data.collected)}: ${decimalFormatter.format(100 - collectionShare)}\u00a0euro ogni 100 non sono stati riscossi nell’anno. `) +
       // Il primo passaggio del percorso sale invece di scendere, e succede quasi ogni anno:
       // se non lo diciamo la freccia fa credere che a ogni tappa si perda qualcosa.
       (data.definitive > 0 && assessedGap !== 0

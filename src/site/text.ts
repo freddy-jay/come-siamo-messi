@@ -79,6 +79,17 @@ export function escapeLabel(value: string | number | null | undefined = ""): str
 // mano: sulla stessa pagina c'erano due segni per la stessa cosa. Ogni numero del sito si formatta
 // con numberFormat, che cambia solo il pezzo che Intl stesso chiama segno meno (formatToParts):
 // il resto, cifre, separatori, valuta e segno più, resta quello della lingua.
+//
+// Il separatore delle migliaia c'è sempre (useGrouping: "always"). L'italiano di Intl lo mette
+// solo da cinque cifre in su: scriveva "3095,9 mld €" e, due righe sotto, "12.000 €", cioè due
+// modi di scrivere lo stesso genere di numero sulla stessa pagina. In inglese non cambia niente:
+// l'inglese raggruppa già le quattro cifre ("3,095.9"). Chi ha una ragione per non raggruppare
+// lo chiede con useGrouping: false.
+//
+// Fra la cifra e la sua unità ("324 mila", "3.095,9 mld €") lo spazio è indivisibile (U+00A0),
+// scritto \u00a0 dentro il testo: con uno spazio normale la riga andava a capo fra il numero e la
+// parola, e su /lavoro a 820 e 1280px si leggeva "324" su una riga e "mila" sotto.
+// test/numbers.test.ts cerca nei moduli le unità staccate da uno spazio normale.
 export const MINUS = "\u2212";
 
 export interface NumberFormat {
@@ -86,7 +97,7 @@ export interface NumberFormat {
 }
 
 export function numberFormat(locale: string, options: Intl.NumberFormatOptions = {}): NumberFormat {
-  const formatter = new Intl.NumberFormat(locale, options);
+  const formatter = new Intl.NumberFormat(locale, { useGrouping: "always", ...options });
   return Object.freeze({
     format: (value: number): string =>
       formatter

@@ -162,7 +162,7 @@ function labourCard(): QuestionCard {
 // Gli euro di una famiglia, non di un paese: "178.112 €". formatBillions qui direbbe
 // "0,0 mld €", che è la misura dell’aggregato nazionale e non di una famiglia.
 function euroFigure(value: number): string {
-  return t`${numberFormatter.format(Math.round(value))} €`;
+  return t`${numberFormatter.format(Math.round(value))}\u00a0€`;
 }
 
 function wealthCard(): QuestionCard {
@@ -234,9 +234,9 @@ function medianBandIndex(counts: readonly number[]): number | null {
 // prima e l’ultima) hanno un estremo nullo e si leggono come le scrive il MEF.
 function bandFigure(band: IncomeSnapshot["bands"][number]): string {
   const { lower, upper } = band;
-  if (lower !== null && upper !== null) return t`da ${numberFormatter.format(lower)} a ${numberFormatter.format(upper)} €`;
-  if (lower !== null) return t`oltre ${numberFormatter.format(lower)} €`;
-  if (upper !== null) return t`meno di ${numberFormatter.format(upper)} €`;
+  if (lower !== null && upper !== null) return t`da ${numberFormatter.format(lower)} a ${numberFormatter.format(upper)}\u00a0€`;
+  if (lower !== null) return t`oltre ${numberFormatter.format(lower)}\u00a0€`;
+  if (upper !== null) return t`meno di ${numberFormatter.format(upper)}\u00a0€`;
   // tidyLabel e non escapeLabel: questa stringa finisce in textContent, che non decodifica
   // le entità — con l’escape si leggerebbe "&amp;" sulla scheda.
   return tidyLabel(band.label);

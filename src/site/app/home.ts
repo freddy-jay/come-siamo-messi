@@ -842,7 +842,7 @@ function renderDetailChart(ctx: AppContext, config: DetailConfig): void {
   }));
   renderEchartsTimeLine(ctx, elements.detailChart, points, state.accountYear, {
     formatValue: formatBillions,
-    shortFormat: value => t`${axisNumberFormatter.format(value / 1_000_000_000)} mld`,
+    shortFormat: value => t`${axisNumberFormatter.format(value / 1_000_000_000)}\u00a0mld`,
     zeroBased: false,
     money: true,
     ariaTitle: t`Andamento di ${config.label}`,
@@ -1020,7 +1020,7 @@ export function renderHistory(ctx: AppContext): void {
   const points: readonly TimeLinePoint[] = series.map(item => ({ year: item.year, value: item.actual[measure.id], flag: null }));
   renderEchartsTimeLine(ctx, elements.historyChart, points, state.accountYear, {
     formatValue: formatBillions,
-    shortFormat: value => t`${axisNumberFormatter.format(value / 1_000_000_000)} mld`,
+    shortFormat: value => t`${axisNumberFormatter.format(value / 1_000_000_000)}\u00a0mld`,
     zeroBased: false,
     dark: true,
     money: true,
@@ -1380,7 +1380,7 @@ export function renderInflationNote(ctx: AppContext): void {
     const todayValue = 100 * (baseIndex / exampleIndex);
     inflationExample.innerHTML = flowMarkup([
       { label: `${exampleYear}`, value: t`100 €`, note: t`prezzo di riferimento` },
-      { label: `${baseYear}`, value: t`≈ ${decimalFormatter.format(todayValue)} €`, note: t`stesso potere d’acquisto`, accent: true }
+      { label: `${baseYear}`, value: t`≈ ${decimalFormatter.format(todayValue)}\u00a0€`, note: t`stesso potere d’acquisto`, accent: true }
     ]);
   }
   must(elements.inflationSource, "#inflation-source").innerHTML =

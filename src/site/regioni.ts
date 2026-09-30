@@ -351,8 +351,8 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
         : t`Nel ${state.year} ${positive} territori su ${total} hanno versato più di quanto hanno ricevuto.`;
     const ends =
       bottom.residual < 0
-        ? t`In cima ${top.name}: ${number(billions(top.residual), 1)} miliardi in più. In fondo ${bottom.name}: ${number(Math.abs(billions(bottom.residual)), 1)} miliardi in meno.`
-        : t`In cima ${top.name}: ${number(billions(top.residual), 1)} miliardi in più.`;
+        ? t`In cima ${top.name}: ${number(billions(top.residual), 1)}\u00a0miliardi in più. In fondo ${bottom.name}: ${number(Math.abs(billions(bottom.residual)), 1)}\u00a0miliardi in meno.`
+        : t`In cima ${top.name}: ${number(billions(top.residual), 1)}\u00a0miliardi in più.`;
     lead.textContent = `${count} ${ends} ${t`La differenza fra quanto un territorio versa e quanto riceve si chiama residuo fiscale: è un calcolo del portale sui Conti Pubblici Territoriali della Presidenza del Consiglio.`}`;
   }
 
