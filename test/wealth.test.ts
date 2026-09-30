@@ -2,7 +2,15 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { findWorkbookUrl, validateSnapshot, GROUPS, type WealthSnapshotCheck } from "../scripts/sync-wealth.ts";
+import {
+  buildSnapshot,
+  findWorkbookUrl,
+  validateSnapshot,
+  GROUPS,
+  type WealthSnapshotCheck,
+  type Workbook,
+  type ThresholdCode
+} from "../scripts/sync-wealth.ts";
 import { isWealthSnapshot, type WealthSnapshot } from "../src/site/types.ts";
 import { SnapshotShapeError } from "../scripts/errors.ts";
 import { must } from "../src/site/errors.ts";
@@ -20,6 +28,50 @@ void test("findWorkbookUrl trova il file più recente sulla pagina ufficiale", (
   const url = findWorkbookUrl(SAMPLE_HTML);
   assert.match(url, /^https:\/\/www\.bancaditalia\.it\//);
   assert.match(url, /2010q4-2025q4\.xlsx$/, "deve scegliere il trimestre più recente, non il primo link della pagina");
+});
+
+void test("buildSnapshot legge le soglie ufficiali con le chiavi DWA correnti e precedenti", () => {
+  const thresholds: readonly (readonly [ThresholdCode, string])[] = [
+    ["Q2", "26.0162441650999"],
+    ["Q3", "129.272775336174"],
+    ["D6", "178.262418528845"],
+    ["D7", "233.752517825048"],
+    ["D8", "321.476358459867"],
+    ["D9", "463.431320289327"],
+    ["D10", "766.481053431952"]
+  ];
+  for (const format of ["current", "legacy"] as const) {
+    const header = ["Item", "Demographics", "Breakdown", "Level", "Unit", "series_key", "2026 Q1"];
+    const sheets: Workbook = new Map([
+      ["1_indicatori", [header, [null, null, null, null, "EUR", "DWA.Q.IT.S14.N.LE.NWA._Z.EUR_MD.S.N", "178262.418528845"]]],
+      ["2_totali", [header, [null, null, null, null, "EUR Millions", "DWA.Q.IT.S14.N.LE.NWA._Z.EUR.S.N", "11294705.916131"]]],
+      ["3_per_decile_ricchezza", [header]],
+      [
+        "6_threshold_decili",
+        [
+          header,
+          ...thresholds.map(([code, value]) => [
+            "Net Wealth",
+            "Net wealth deciles",
+            code,
+            "Total",
+            "EUR Thousand",
+            format === "current" ? `DWA.Q.IT.S14.N.LE.NWA.${code}.EUR_T.S.N` : `DWA.Q.IT.S14.N.TH.NWA.${code}.EUR.S.N`,
+            value
+          ])
+        ]
+      ]
+    ]);
+    const snapshot = buildSnapshot(sheets, { fileUrl: "https://www.bancaditalia.it/test.xlsx", retrievedAt: "2026-09-13T00:00:00Z" });
+    assert.deepEqual(snapshot.thresholds, [{ year: 2026, p20: 26016, p40: 129273, p50: 178262, p60: 233753, p70: 321476, p80: 463431, p90: 766481 }], format);
+    assert.equal(snapshot.coverage.latestQuarter, 1);
+  }
+});
+
+void test("validateSnapshot rifiuta la perdita di tutte le soglie durante il sync", () => {
+  assert.throws(() => {
+    validateSnapshot({ series: [{ year: 2026, netWealth: 100, totalAssets: 110, totalLiabilities: 10, medianWealth: 50 }], thresholds: [], groups: [] });
+  }, /senza soglie/);
 });
 
 void test("validateSnapshot rifiuta identità contabili violate e soglie non crescenti", () => {
