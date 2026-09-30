@@ -18,6 +18,9 @@ import type {
   CatalogTemporal
 } from "../src/site/types.ts";
 import { ScriptError, SnapshotShapeError } from "./errors.ts";
+// Il download da BDAP (tentativi, corpi d'errore con stato 200, esecuzione in parallelo) sta
+// in scripts/bdap-fetch.ts, comune a tutti gli script BDAP.
+import { fetchBdapJson, mapLimit, type BdapFetchOptions } from "./bdap-fetch.ts";
 // Le guardie sul JSON non fidato stanno in scripts/guards.ts: una sola versione per CKAN,
 // Eurostat e i CSV, così una stretta vale per tutti gli script insieme.
 import { isRecord, isUnknownArray } from "./guards.ts";
@@ -26,6 +29,13 @@ export const API_ROOT = "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/
 export const API_DOCUMENTATION = "https://bdap-opendata.rgs.mef.gov.it/content/api";
 const DEFAULT_PAGE_SIZE = 50;
 const DEFAULT_CONCURRENCY = 4;
+// Le pagine di package_search sono la parte fragile dello scaricamento. Il 30 settembre 2026 quasi
+// metà delle richieste (57 su 133) è rimasta appesa oltre i 45 secondi del vecchio timeout mentre le
+// altre rispondevano in 7; una lasciata attendere è tornata con 502 dopo 200 secondi. Succedeva con
+// 1 richiesta alla volta come con 4 e con 10 righe per pagina come con 50, quindi ridurre il
+// parallelismo non serve. Un timeout corto e molti tentativi non costano niente quando BDAP è sano e
+// tengono in piedi lo scaricamento quando non lo è: ogni tentativo appeso costa 30 secondi, non 200.
+const PAGE_FETCH = { timeoutMs: 30_000, maxAttempts: 10, maxDelayMs: 30_000 } as const;
 const OFFICIAL_HOST = /(^|\.)rgs\.mef\.gov\.it$/i;
 const REGIONS = [
   "Abruzzo",
@@ -175,12 +185,8 @@ export interface SyncCatalogOptions {
   readonly pageSize?: number;
   readonly concurrency?: number;
   readonly output?: string;
-}
-
-interface CkanFetchOptions {
-  readonly attempt?: number;
-  readonly maxAttempts?: number;
-  readonly timeoutMs?: number;
+  // Rete, tentativi e attese del download: i test li sostituiscono per non toccare BDAP.
+  readonly fetchOptions?: BdapFetchOptions;
 }
 
 // Chi legge il campo result della risposta CKAN e lo trasforma nella forma attesa.
@@ -342,7 +348,8 @@ export function normalizeDataset(dataset: CkanDataset): CatalogDatasetDraft {
 // Il confine con l'API CKAN
 // ---------------------------------------------------------------------------
 
-// package_list restituisce l'elenco degli identificatori pubblici.
+// package_list restituisce l'elenco degli identificatori: anche quelli dei dataset che BDAP ha
+// reso privati, che package_search (anonimo) non restituisce e package_show invece sì.
 function parseIdentifiers(value: unknown, url: string): readonly string[] {
   if (!isUnknownArray(value)) throw new SnapshotShapeError(url, `L'indice CKAN letto da ${url} non e' un elenco.`);
   const identifiers = value.filter((item): item is string => typeof item === "string");
@@ -362,49 +369,28 @@ function parseSearchResults(value: unknown, url: string): readonly CkanDataset[]
   return datasets;
 }
 
-async function fetchJson<T>(url: string, parse: CkanParser<T>, { attempt = 1, maxAttempts = 3, timeoutMs = 60_000 }: CkanFetchOptions = {}): Promise<T> {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => {
-    controller.abort();
-  }, timeoutMs);
-  try {
-    const response = await fetch(url, {
-      headers: { Accept: "application/json", "User-Agent": "come-siamo-messi/0.1" },
-      signal: controller.signal
-    });
-    if (!response.ok) throw new ScriptError(`HTTP ${response.status} da ${url}`);
-    const payload: unknown = await response.json();
-    if (!isRecord(payload) || !payload["success"]) throw new ScriptError(`Risposta CKAN non riuscita da ${url}`);
-    return parse(payload["result"], url);
-  } catch (error) {
-    if (attempt >= maxAttempts) throw error;
-    await new Promise<void>(resolvePromise => {
-      setTimeout(resolvePromise, attempt * 1_000);
-    });
-    return await fetchJson(url, parse, { attempt: attempt + 1, maxAttempts, timeoutMs });
-  } finally {
-    clearTimeout(timeout);
-  }
+// package_show restituisce un solo record dentro result.
+function parseShownDataset(value: unknown, url: string): CkanDataset {
+  if (!isCkanDataset(value)) throw new SnapshotShapeError(url, `Il dataset letto da ${url} non ha un identificatore testuale.`);
+  return value;
 }
 
-async function mapConcurrent<Item, Result>(
-  items: readonly Item[],
-  concurrency: number,
-  mapper: (item: Item, index: number) => Promise<Result>
-): Promise<readonly Result[]> {
-  const results = new Array<Result>(items.length);
-  let cursor = 0;
-  async function worker(): Promise<void> {
-    while (cursor < items.length) {
-      const index = cursor++;
-      const item = items[index];
-      // Il cursore non supera mai la lunghezza: se succedesse, meglio fermarsi qui.
-      if (item === undefined) throw new ScriptError(`Elemento mancante all'indice ${index} durante la lettura in parallelo.`);
-      results[index] = await mapper(item, index);
-    }
-  }
-  await Promise.all(Array.from({ length: Math.min(concurrency, items.length) }, worker));
-  return results;
+// Un dataset che BDAP non pubblica: privato, o non attivo. package_show lo restituisce lo stesso
+// a chiunque, ed è così che si riconosce; package_search non lo restituisce a chi non è
+// autenticato.
+function isWithheld(record: CkanDataset): boolean {
+  const state = record["state"];
+  return record["private"] === true || (typeof state === "string" && state !== "active");
+}
+
+// Una risposta dell'API CKAN: la busta { help, success, result }. Il download ha già ritentato
+// `success: false`, un corpo che non è JSON e le pagine d'errore con stato 200 (bdap-fetch.ts);
+// qui resta una risposta valida ma senza `success: true`, che è un cambio dell'API e non si
+// ritenta.
+async function fetchCkan<T>(url: string, parse: CkanParser<T>, options: BdapFetchOptions = {}): Promise<T> {
+  const payload = await fetchBdapJson(url, options);
+  if (!isRecord(payload) || payload["success"] !== true) throw new SnapshotShapeError(url, `La risposta CKAN letta da ${url} non ha success: true.`);
+  return parse(payload["result"], url);
 }
 
 // ---------------------------------------------------------------------------
@@ -539,16 +525,17 @@ function finishCatalog(catalog: EnrichedCatalog, destination: string): CatalogSn
 export async function syncCatalog({
   pageSize = DEFAULT_PAGE_SIZE,
   concurrency = DEFAULT_CONCURRENCY,
-  output
+  output,
+  fetchOptions = {}
 }: SyncCatalogOptions = {}): Promise<CatalogSnapshot> {
   const destination = output ?? resolve(dirname(fileURLToPath(import.meta.url)), "../public/data/catalog.json");
   console.log("Lettura dell'indice ufficiale BDAP…");
-  const ids = await fetchJson(`${API_ROOT}/package_list`, parseIdentifiers);
+  const ids = await fetchCkan(`${API_ROOT}/package_list`, parseIdentifiers, { timeoutMs: 60_000, ...fetchOptions });
   const starts = Array.from({ length: Math.ceil(ids.length / pageSize) }, (_, index) => index * pageSize);
   let completed = 0;
-  const pages = await mapConcurrent(starts, concurrency, async start => {
+  const pages = await mapLimit(starts, concurrency, async start => {
     const url = `${API_ROOT}/package_search?rows=${pageSize}&start=${start}`;
-    const page = await fetchJson(url, parseSearchResults, { maxAttempts: 5, timeoutMs: 45_000 });
+    const page = await fetchCkan(url, parseSearchResults, { ...PAGE_FETCH, ...fetchOptions });
     completed += 1;
     console.log(`Metadati: ${completed}/${starts.length} pagine`);
     return page;
@@ -557,7 +544,32 @@ export async function syncCatalog({
   if (!unique.size || [...unique.keys()].some(id => !ids.includes(id))) {
     throw new ScriptError("Il risultato della ricerca non è coerente con l'indice CKAN.");
   }
-  const unindexedIdentifiers = ids.length - unique.size;
+
+  // Un identificatore di package_list che la ricerca non restituisce non si dà per perso né per
+  // pubblico: lo si chiede a package_show e lo si classifica. Pubblico: la ricerca l'aveva saltato
+  // e il dataset entra nel catalogo. Privato o non attivo (BDAP li ritira dalla ricerca anonima ma
+  // package_show li restituisce ancora): non è una pubblicazione aperta e resta fuori, contato in
+  // quality. Se uno non si riesce a leggere, o la fonte risponde con un altro dataset, lo script si
+  // ferma: nessun dataset manca dal catalogo senza che si sappia perché.
+  const missing = ids.filter(id => !unique.has(id));
+  const shown = await mapLimit(missing, concurrency, async id => {
+    const url = `${API_ROOT}/package_show?id=${encodeURIComponent(id)}`;
+    const record = await fetchCkan(url, parseShownDataset, { ...PAGE_FETCH, ...fetchOptions });
+    if (record.id !== id) throw new SnapshotShapeError(url, `package_show ha restituito il dataset ${record.id} al posto di ${id}.`);
+    return record;
+  });
+  const withheld = shown.filter(isWithheld);
+  for (const record of shown) if (!isWithheld(record)) unique.set(record.id, record);
+  const withheldIds = new Set(withheld.map(record => record.id));
+  const unaccounted = ids.filter(id => !unique.has(id) && !withheldIds.has(id));
+  if (unaccounted.length > 0) {
+    throw new ScriptError(
+      `${unaccounted.length} identificatori dell'indice CKAN non sono né nel catalogo né tra i dataset non pubblici, per esempio ${unaccounted.slice(0, 3).join(", ")}.`
+    );
+  }
+  console.log(
+    `Fuori dalla ricerca: ${missing.length} identificatori, ${missing.length - withheld.length} pubblici recuperati con package_show, ${withheld.length} privati o non attivi lasciati fuori.`
+  );
 
   const datasets = [...unique.values()]
     .map(normalizeDataset)
@@ -576,8 +588,8 @@ export async function syncCatalog({
     quality: {
       apiIdentifierCount: ids.length,
       searchableDatasetCount: datasets.length,
-      unindexedIdentifiers,
-      note: "package_list include identificatori che package_search non restituisce; il portale cataloga l'insieme pubblico ricercabile e rende visibile lo scarto."
+      unindexedIdentifiers: withheld.length,
+      note: "package_list include anche dataset che BDAP ha reso privati: package_search non li restituisce, package_show sì. Ogni identificatore che la ricerca non restituisce viene letto con package_show: se è pubblico entra nel catalogo, se è privato resta fuori. Il portale cataloga solo le pubblicazioni aperte e dichiara quante ne ha lasciate fuori."
     },
     datasets
   });

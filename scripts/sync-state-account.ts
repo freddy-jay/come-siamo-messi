@@ -18,6 +18,8 @@ import type {
 } from "../src/site/types.ts";
 import { isCatalogSnapshot } from "../src/site/types.ts";
 import { OfficialHostError, ScriptError, SnapshotShapeError } from "./errors.ts";
+// Il download da BDAP (tentativi, corpi d'errore con stato 200) sta in scripts/bdap-fetch.ts.
+import { fetchBdapCsv } from "./bdap-fetch.ts";
 
 const OFFICIAL_HOST = /(^|\.)rgs\.mef\.gov\.it$/i;
 const DEFAULT_OUTPUT = resolve(dirname(fileURLToPath(import.meta.url)), "../public/data/state-account.json");
@@ -452,21 +454,6 @@ export function normalizeDeepBreakdownRows(text: string, kind: BreakdownKind): D
   return [...grouped.values()];
 }
 
-async function fetchCsv(url: string, attempt = 1): Promise<string> {
-  try {
-    const response = await fetch(url, {
-      headers: { Accept: "text/csv", "User-Agent": "come-siamo-messi/0.2" },
-      signal: AbortSignal.timeout(15_000)
-    });
-    if (!response.ok) throw new ScriptError(`HTTP ${response.status} da ${url}`);
-    return new TextDecoder("windows-1252").decode(await response.arrayBuffer());
-  } catch (error) {
-    if (attempt >= 3) throw new ScriptError(`Scaricamento fallito da ${url}.`, { cause: error });
-    await new Promise(resolvePromise => setTimeout(resolvePromise, attempt * 500));
-    return fetchCsv(url, attempt + 1);
-  }
-}
-
 // Le sole grandezze che finiscono nello snapshot pubblicato, nell'ordine in cui il JSON le
 // scrive.
 function pickPublicMeasures(row: NormalizedAccountRow): AccountAmounts {
@@ -647,14 +634,15 @@ export async function syncStateAccount({
   const spendingDeepSource = datasetForCode(catalog, SOURCE_CODES.spendingDeep);
   const revenueDeepSource = datasetForCode(catalog, SOURCE_CODES.revenueDeep);
   console.log("Lettura delle serie ufficiali del conto dello Stato BDAP…");
-  const [actualCsv, budgetCsv, spendingCsv, revenueCsv, spendingDeepCsv, revenueDeepCsv] = await Promise.all([
-    fetchCsv(actualSource.resourceUrl),
-    fetchCsv(budgetSource.resourceUrl),
-    fetchCsv(spendingSource.resourceUrl),
-    fetchCsv(revenueSource.resourceUrl),
-    fetchCsv(spendingDeepSource.resourceUrl),
-    fetchCsv(revenueDeepSource.resourceUrl)
-  ]);
+  // Uno dopo l'altro, non in parallelo: sono sei file piccoli, BDAP riceve una richiesta alla volta
+  // e al primo che non si scarica lo script si ferma subito, senza lasciare gli altri cinque a
+  // ritentare per minuti dopo l'errore (misurato: 246 s in parallelo, di cui l'errore già a 62 s).
+  const actualCsv = await fetchBdapCsv(actualSource.resourceUrl);
+  const budgetCsv = await fetchBdapCsv(budgetSource.resourceUrl);
+  const spendingCsv = await fetchBdapCsv(spendingSource.resourceUrl);
+  const revenueCsv = await fetchBdapCsv(revenueSource.resourceUrl);
+  const spendingDeepCsv = await fetchBdapCsv(spendingDeepSource.resourceUrl);
+  const revenueDeepCsv = await fetchBdapCsv(revenueDeepSource.resourceUrl);
   const snapshot = buildSnapshot({
     actualRows: normalizeRows(actualCsv),
     budgetRows: normalizeRows(budgetCsv),
