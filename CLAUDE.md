@@ -15,7 +15,7 @@ The product's core discipline: **strictly separate what BDAP actually says from 
 ```sh
 npm start              # build:site, then serve public/ on http://127.0.0.1:4173 (node server.ts)
 npm run dev             # server only, with --watch — it does NOT rebuild; run dev:site next to it
-npm run sync            # re-run the eleven wired sync scripts in order (catalog → state-account → analyses → inflation → households → pensions → debt → wealth → europe → income → come-va)
+npm run sync            # re-run all thirteen sync scripts in order (catalog → state-account → analyses → inflation → households → pensions → debt → wealth → europe → income → come-va → territorial-accounts → state-spending-regions); stops at the first failure
 npm run sync:catalog    # re-fetch and normalize the BDAP dataset catalog
 npm run sync:accounts   # rebuild state-account.json from catalog.json (no network catalog re-fetch)
 npm run sync:analyses   # rebuild analyses.json from catalog.json
@@ -27,6 +27,7 @@ npm run sync:debt       # rebuild debt.json from the Eurostat SDMX 2.1 API (NOT 
 npm run sync:europe     # rebuild europe.json from the Eurostat API (27 EU states, debt/COFOG spending/pensions, population)
 npm run sync:income     # rebuild income.json from MEF Dipartimento delle Finanze CSVs (declared income by age band)
 npm run sync:come-va    # rebuild come-va.json from Eurostat (labour market, GDP index, tax burden; governments from sync-analyses.ts)
+npm run sync:regions    # rebuild territorial-accounts.json (CPT, NOT BDAP) then state-spending-regions.json (BDAP): the two snapshots of /regioni
 npm run build:site      # tsc -p tsconfig.site.json --noCheck: emits public/**/*.js from src/site/**/*.ts (not committed)
 npm run dev:site        # same, --watch (run next to npm run dev while editing the site)
 npm run build           # build:site + node scripts/build-site.ts: copies the files listed in site-assets.json into dist/ (what Vercel serves)
@@ -35,6 +36,7 @@ npm run lint            # eslint . (typescript-eslint strict + eslint-plugin-imp
 npm run format          # prettier --write on all TypeScript; format:check only verifies
 npm run check:escapes   # node scripts/check-no-any.ts: no any, no @ts-ignore, no double casts
 npm run enrich          # node scripts/enrich-catalog.ts
+node scripts/snapshot-report.ts [--since <ref>]   # acquisition date and latest period of every snapshot; --since lists only the ones whose values changed
 npm test                # node --test "test/**/*.test.ts" (Node strips the types itself); `pretest` runs build:site first
 node scripts/contrast.ts <light|dark> --nome --altro-nome   # misura i contrasti WCAG 2.1 leggendo i fogli di stile veri; --separazione misura la distanza fra due tinte di serie, anche in visione anomala
 npm run check           # build:site + typecheck + lint + format:check + check:escapes + test — run this before considering work done
@@ -42,7 +44,11 @@ npm run check           # build:site + typecheck + lint + format:check + check:e
 
 Run a single test file: `node --test test/state-account.test.ts` — that path skips `pretest`, so it reads whatever `public/` currently holds.
 
-**Two sync scripts are not wired to any npm script**: `scripts/sync-territorial-accounts.ts` and `scripts/sync-state-spending-regions.ts`, which write the two snapshots of `/regioni`. `npm run sync` never refreshes them; today they run only as `node scripts/<name>.ts`. The fix is to add to `package.json` a `"sync:regions": "node scripts/sync-territorial-accounts.ts && node scripts/sync-state-spending-regions.ts"` and append `&& npm run sync:regions` to `sync`; until that lands, do not assume `npm run sync` produced a fresh `territorial-accounts.json`.
+**Every `scripts/sync-*.ts` is reachable from `npm run sync`** (the last link is `sync:regions`, which runs the two snapshots of `/regioni`), and `test/sync-chain.test.ts` fails when a new sync script is added without being wired in.
+
+**BDAP downloads go through `scripts/bdap-fetch.ts`** (`sync-catalog`, `sync-state-account`, `sync-analyses`, `sync-state-spending-regions`). BDAP sometimes answers HTTP 200 with a JSON error body instead of the CSV (`{"error": {"message": "Cannot convert data to csv", …}, "success": false}`) and sometimes leaves a request hanging until its proxy returns 502 after 200 s. `fetchBdapCsv` and `fetchBdapJson` treat both, plus an HTML or empty body, as retryable (exponential wait of 2, 4, 8, 16 s) and, when attempts run out, throw `SourceUnavailableError` carrying the URL and the first 200 characters of what BDAP said. A body that is valid but the wrong shape is a schema change and stays with the caller (`SnapshotShapeError`, no retry). `mapLimit` stops handing out work after the first failure. Tests pass a `fetchImpl` stub and never touch the network. The other sources (Eurostat, Banca d'Italia, MEF Finanze, CPT) keep their own fetch and do not show this failure.
+
+`node scripts/snapshot-report.ts` prints when each snapshot was read and how far it reaches; `--since <ref>` lists only the snapshots whose values differ from `<ref>`, ignoring the acquisition dates that change on every run. It is what to paste in the commit message of a data refresh.
 
 Node.js 24 (`engines.node: "24.x"`); `npm ci` installs the dev toolchain (typescript, eslint, prettier, playwright). The site's own code imports no npm package. **Two different installs:** locally and in CI `npm ci` brings in the `devDependencies` too, because both run `npm run check`; Vercel runs `npm ci --omit=dev` (`vercel.json`) and gets only `dependencies`, which is why `typescript` lives there — the deploy needs `tsc` and nothing else. `.github/workflows/check.yml` runs one job on every push and pull request: `actions/checkout@v5`, `actions/setup-node@v5` with `node-version: "24"`, `npm ci`, `npm run check` — the same command a contributor runs locally. It exists because `build:site` compiles with `--noCheck`, so a type error alone would reach production with a green build log.
 
@@ -100,6 +106,6 @@ Rules enforced by `test/i18n.test.ts`: every ``t`…` `` key in every `src/site/
 - Any new claim rendered in the UI must be traceable to either a BDAP dataset (validated via the `rgs.mef.gov.it` host check) or one of the declared external sources (ISTAT inflation, Eurostat, Banca d'Italia, MEF Dipartimento delle Finanze, Conti Pubblici Territoriali) — never mix inferred/derived numbers into the UI without labeling them as such.
 - **Source labels get rewritten for the reader, never silently.** BDAP publishes labels without accents (`Competitivita'`, `MONDOVI'`): `tidyLabel`/`escapeLabel` restore them at render time (only a/i/o/u — è vs é can't be guessed). Budget missions and economic categories are shown through `MISSION_LABELS` / `BUDGET_CATEGORY_LABELS`, written in plain Italian; wherever a rewritten name appears, the official one must stay reachable (the tax receipt prints "Nel rendiconto: …" when a row is opened, and the boundary text says the names were rewritten).
 - **Italian copy is checked as copy, not as strings.** Counters must agree in number (`countLabel(count, singular, plural)` — "1 pubblicazioni" is wrong), computed fractions must never reach the page as bare numerals ("un 3"), and a percentage on a negative or sign-changing base must be suppressed or explained. `"qui sopra"`/`"qui sotto"` must still be true in the single-column mobile layout, where the grid order can differ from the desktop one.
-- Every file in `test/` (22 today) is a `*.test.ts` (Node runs them with type stripping) and largely test the *output snapshots* in `public/data/*.json` (schema shape, host allowlist, accounting identities like `netBalance = finalRevenue - finalSpending`), not just the sync script logic — running `npm test` requires the JSON snapshots to already exist (run `npm run sync` first if they're missing or stale).
+- Every file in `test/` (29 today) is a `*.test.ts` (Node runs them with type stripping) and largely test the *output snapshots* in `public/data/*.json` (schema shape, host allowlist, accounting identities like `netBalance = finalRevenue - finalSpending`), not just the sync script logic — running `npm test` requires the JSON snapshots to already exist (run `npm run sync` first if they're missing or stale).
 - `docs/catalogo-dati.md` documents catalog quirks worth knowing before touching sync scripts: e.g. all 3,659 records report frequency "Sconosciuta" regardless of actual periodicity, some monthly families have gaps (Jan 2016, Jul 2021 missing for one family), SIOPE resources lack a `Id_Ente` BDAP key for the anagrafe crosswalk, and linked resource data exceeds 53GB total — the portal must select specific products/columns, not replicate the data lake.
 - `analyses.md` tracks which analyses are shipped vs. planned; `questions.md` tracks open questions the data may or may not be able to answer. Check both before adding a new analysis to avoid duplicating in-flight work.
