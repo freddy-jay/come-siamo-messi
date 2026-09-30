@@ -1,9 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, readFile } from "node:fs/promises";
+import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import {
   officialDataUrl,
   selectDatasets,
@@ -23,7 +22,7 @@ import {
   type BuildSnapshotOptions
 } from "../scripts/sync-state-spending-regions.ts";
 import { SourceUnavailableError } from "../scripts/errors.ts";
-import { isCatalogSnapshot, isStateSpendingRegionsSnapshot, type StateSpendingRegionsSnapshot } from "../src/site/types.ts";
+import { isStateSpendingRegionsSnapshot, type StateSpendingRegionsSnapshot } from "../src/site/types.ts";
 
 const URL_2023 = "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/75132685-9595-45d1-882d-80a912ca017b.csv";
 
@@ -255,26 +254,46 @@ function csvForYear(snapshot: StateSpendingRegionsSnapshot, year: number): Uint8
   return Uint8Array.from(Buffer.from(rows.join("\n"), "latin1"));
 }
 
+// Un catalogo minimo con un dataset per anno, scritto in una cartella temporanea: il test non deve
+// dipendere dal catalogo vero, che cambia a ogni sincronizzazione (può avere un anno in più dello
+// snapshot delle regioni, o uno in meno quando la ricerca di BDAP salta una pubblicazione).
+async function writeRegionCatalog(years: readonly number[]): Promise<{ readonly path: string; readonly yearByUrl: ReadonlyMap<string, number> }> {
+  const dumpUrl = (year: number): string => `https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/regionalizzata-${year}.csv`;
+  const catalog = {
+    source: {
+      name: "prova",
+      organization: "prova",
+      documentationUrl: "https://bdap-opendata.rgs.mef.gov.it/",
+      apiUrl: "https://bdap-opendata.rgs.mef.gov.it/",
+      license: "prova",
+      retrievedAt: "2026-09-30T00:00:00.000Z"
+    },
+    quality: { apiIdentifierCount: years.length, searchableDatasetCount: years.length, unindexedIdentifiers: 0 },
+    stats: { totalDatasets: years.length, totalResources: years.length, totalFamilies: 1, themes: [], contentTypes: [], formats: [] },
+    datasets: years.map(year => ({
+      id: `regionalizzata-${year}`,
+      title: `${year} - Territorio destinatario finale della spesa consolidata - Spesa Statale Regionalizzata`,
+      description: "Quote regionalizzate. - Dati osservati al 03/09/2025. - [X]",
+      resources: [{ format: "CSV", url: dumpUrl(year) }]
+    })),
+    families: []
+  };
+  const path = join(await mkdtemp(join(tmpdir(), "spending-regions-catalog-")), "catalog.json");
+  await writeFile(path, JSON.stringify(catalog));
+  return { path, yearByUrl: new Map(years.map((year): [string, number] => [dumpUrl(year), year])) };
+}
+
 void test("syncStateSpendingRegions supera un 200 con la busta d'errore di BDAP e rifà lo snapshot identico", async () => {
   const committed: unknown = JSON.parse(await readFile(new URL("../public/data/state-spending-regions.json", import.meta.url), "utf8"));
   assert.ok(isStateSpendingRegionsSnapshot(committed));
-  const catalogPath = fileURLToPath(new URL("../public/data/catalog.json", import.meta.url));
-  const catalog: unknown = JSON.parse(await readFile(catalogPath, "utf8"));
-  assert.ok(isCatalogSnapshot(catalog));
-  const datasets = selectDatasets(catalog);
-  const byUrl = new Map(datasets.map(dataset => [dataset.url, dataset.year]));
-  assert.deepEqual(
-    datasets.map(dataset => dataset.year),
-    committed.years,
-    "il catalogo e lo snapshot elencano gli stessi anni"
-  );
+  const catalog = await writeRegionCatalog(committed.years);
 
   // Il primo tentativo del 2009 riceve la busta d'errore, il primo del 2012 un 503: gli altri vanno lisci.
   const answered = new Map<number, number>();
   const requested: number[] = [];
   const fetchImpl: typeof fetch = input => {
     const address = input instanceof URL ? input.href : typeof input === "string" ? input : input.url;
-    const year = byUrl.get(address);
+    const year = catalog.yearByUrl.get(address);
     if (year === undefined) return Promise.reject(new Error(`richiesta imprevista: ${address}`));
     requested.push(year);
     const attempt = (answered.get(year) ?? 0) + 1;
@@ -289,7 +308,7 @@ void test("syncStateSpendingRegions supera un 200 con la busta d'errore di BDAP 
   const output = join(directory, "state-spending-regions.json");
   const logs: string[] = [];
   const snapshot = await syncStateSpendingRegions({
-    catalogPath,
+    catalogPath: catalog.path,
     output,
     fetchImpl,
     download: {
@@ -300,7 +319,7 @@ void test("syncStateSpendingRegions supera un 200 con la busta d'errore di BDAP 
     }
   });
 
-  assert.equal(requested.length, datasets.length + 2, "una richiesta per anno più i due tentativi ripetuti");
+  assert.equal(requested.length, committed.years.length + 2, "una richiesta per anno più i due tentativi ripetuti");
   assert.equal(requested.filter(year => year === 2009).length, 2);
   assert.equal(requested.filter(year => year === 2012).length, 2);
   assert.equal(logs.length, 2);
@@ -312,7 +331,7 @@ void test("syncStateSpendingRegions supera un 200 con la busta d'errore di BDAP 
 });
 
 void test("syncStateSpendingRegions, se BDAP non si riprende, non scrive niente e dice quale anno e che cosa ha risposto", async () => {
-  const catalogPath = fileURLToPath(new URL("../public/data/catalog.json", import.meta.url));
+  const catalog = await writeRegionCatalog([2021, 2022, 2023]);
   const directory = await mkdtemp(join(tmpdir(), "spending-regions-"));
   const output = join(directory, "state-spending-regions.json");
   let requests = 0;
@@ -321,11 +340,11 @@ void test("syncStateSpendingRegions, se BDAP non si riprende, non scrive niente 
     return Promise.resolve(new Response(BDAP_ERROR_BODY, { status: 200, headers: { "content-type": "application/json;charset=UTF-8" } }));
   };
   await assert.rejects(
-    syncStateSpendingRegions({ catalogPath, output, fetchImpl, download: { baseDelayMs: 0, maxAttempts: 3, log: () => undefined } }),
+    syncStateSpendingRegions({ catalogPath: catalog.path, output, fetchImpl, download: { baseDelayMs: 0, maxAttempts: 3, log: () => undefined } }),
     (error: unknown) => {
       assert.ok(error instanceof SourceUnavailableError);
       assert.equal(error.attempts, 3);
-      assert.match(error.message, /Territorio destinatario|datastore\/dump\/.*\.csv/);
+      assert.ok(error.message.includes("regionalizzata-2021.csv"), "l'errore dice quale anno");
       assert.match(error.message, /Cannot convert data to csv/);
       assert.ok(!error.message.includes("Intestazione inattesa"), "l'errore non è più quello del parser CSV");
       return true;
