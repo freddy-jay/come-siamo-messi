@@ -40,9 +40,9 @@
     </header>
     <main id="contenuto" class="income-page">
       <section class="income-intro" aria-labelledby="income-title">
-        <div><p class="eyebrow">Ministero dell’Economia e delle Finanze (MEF) · Redditi 2024</p><h1 id="income-title">Redditi,<br> <em>età per età.</em></h1>
+        <div><p class="eyebrow">Ministero dell’Economia e delle Finanze (MEF) · Redditi 2024</p><h1 id="income-title">Quanto dichiarano gli italiani, e tu dove ti collochi?</h1>
         <!-- Testo di riserva: appena i dati arrivano, redditi.js lo sostituisce con le cifre dello snapshot. -->
-        <p class="income-lead" data-income-lead>Nel 2024 hanno dichiarato un reddito 42,8 milioni di persone. Sotto i 20.000 euro l’anno: il 47% di loro. Sopra i 50.000: meno dell’8%. Qui vedi come si distribuiscono i redditi, fascia d’età per fascia d’età, e dove ti collochi tu.</p></div>
+        <p class="income-lead" data-income-lead>Nel 2024 hanno dichiarato un reddito 42,8 milioni di persone. Sotto i 20.000 euro l’anno: il 47% di loro. Sopra i 50.000: meno dell’8%.</p></div>
         <div class="income-intro-links"><a href="#fonti-redditi">Fonte e metodo ↓</a><a class="income-personal-link" href="#personal-title">Dove ti collochi? ↓</a></div>
       </section>
 
@@ -50,12 +50,14 @@
         <h2 id="distribution-title">Tutti i redditi, tutte le età.</h2>
         <p class="income-reading">Ogni colonna d’età somma al <strong>100%</strong> dei contribuenti 2024. Redditi in <strong>migliaia di euro</strong>.</p>
         <div class="income-grid-legend"><span class="income-key">In ogni colonna: dalla fascia meno numerosa <i aria-hidden="true"></i> alla più numerosa</span></div>
-        <p class="income-tap-hint">Tocca o clicca una fascia per leggere i valori dettagliati.</p>
+        <!-- Solo sotto i 768px: la tabella mostra una colonna d’età alla volta, questa. -->
+        <label for="income-distribution-age" class="field-box income-cohort-picker"><span>Fascia d’età</span><select id="income-distribution-age" disabled><option value="all">Tutte le età</option><option value="0 - 14">0–14 anni</option><option value="15 - 24">15–24 anni</option><option value="25 - 44">25–44 anni</option><option value="45 - 64">45–64 anni</option><option value="oltre 64">65 anni e oltre</option></select></label>
         <div class="income-axes">
           <p class="income-axis-x" aria-hidden="true">Età</p>
           <p class="income-axis-y" aria-hidden="true">Reddito<small>mila €</small></p>
           <div id="income-distribution" class="income-table-scroll" role="region" aria-label="Distribuzione dei redditi per età" aria-busy="true"><p>Caricamento dei dati MEF…</p></div>
         </div>
+        <p class="income-tap-hint">Tocca o clicca una fascia per leggere i valori dettagliati.</p>
         <p class="income-source-note"><span class="income-mobile-only">% arrotondate · * intervallo · </span>Fonte: MEF, Dipartimento delle Finanze, anno d’imposta 2024 (dichiarazioni 2025). La fonte pubblica 34 classi di reddito: le percentuali e il raggruppamento in 9 fasce sono calcoli del portale.</p>
         <div class="income-overview-tools"><button type="button" id="income-detail" class="button" aria-pressed="false" aria-controls="income-distribution" disabled>Mostra tutte le 34 classi MEF</button><a href="#personal-title">Il tuo confronto ↓</a></div>
       </section>

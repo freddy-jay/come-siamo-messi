@@ -2078,7 +2078,6 @@ dialog h3 { margin-top: 32px; }
 /* Pagina Redditi: distribuzione per età e confronto personale (fonte MEF, Dipartimento delle Finanze). */
 .income-page { width: min(1240px, calc(100% - 64px)); margin: 0 auto; padding-bottom: 64px; }
 .income-intro { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: end; padding: 32px 0 24px; }
-.income-intro h1 em { color: var(--primary); font-style: normal; }
 .income-intro p:not(.eyebrow) { max-width: 650px; margin-bottom: 0; color: var(--muted); }
 .income-page .eyebrow { font-size: 14px; margin-bottom: 12px; }
 .income-overview { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
@@ -2196,7 +2195,6 @@ dialog h3 { margin-top: 32px; }
 @media (max-width: 991px) {
   .income-page { width: calc(100% - 32px); }
   .income-intro { grid-template-columns: 1fr; gap: 12px; padding: 20px 0; }
-  .income-intro h1 br { display: none; }
   .income-intro .eyebrow { margin-bottom: 8px; }
   .income-intro-links { gap: 4px; }
   .income-overview { padding: 16px 12px 8px; }
@@ -2647,6 +2645,33 @@ i.mix-financial { background: var(--accent); }
   /* «42,8 mln» chiedeva 41,1 px in una cella da 40: andava a capo da solo fra sei intestazioni. */
   .income-table thead th small .income-compact-value { white-space: nowrap; letter-spacing: var(--tracking-short); }
   .income-axis-y { padding: 8px 4px; }
+}
+/* Sotto i 768px la tabella mostra una colonna d’età alla volta, scelta dal menu subito sopra:
+   sei colonne da 40px su 390 erano 21 bottoni nel primo schermo e percentuali da leggere in
+   punta di dito. Da 768px tornano tutte e sei e il menu sparisce. Ogni cella porta la sua età
+   in data-income-cohort, il contenitore quella scelta in data-income-mobile-cohort (redditi.ts).
+   Le altre colonne restano nella tabella, larghe zero e invisibili (niente fuoco, niente lettore
+   di schermo), invece di sparire con display: none: la riga dei dettagli di una fascia occupa
+   sette colonne, e senza le sette colonne vere la tabella ne creava di vuote e la colonna
+   scelta si stringeva a 41px appena la si apriva. Senza il nome dell’asse orizzontale la
+   griglia perde la prima riga. I due collegamenti sotto
+   la frase d’apertura stanno su una riga sola, tutti e due da 44px: uno sopra l’altro spingevano
+   la tabella fuori dal primo schermo. */
+.income-cohort-picker { display: none; }
+@media (max-width: 767px) {
+  .income-intro-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; }
+  .income-intro-links a { min-height: 44px; display: inline-flex; align-items: center; }
+  .income-cohort-picker { display: flex; margin: 0 0 12px; }
+  .income-axes { grid-template-areas: "y table"; }
+  .income-axis-x { display: none; }
+  .income-table-scroll[data-income-mobile-cohort="all"] [data-income-cohort]:not([data-income-cohort="all"]),
+  .income-table-scroll[data-income-mobile-cohort="0 - 14"] [data-income-cohort]:not([data-income-cohort="0 - 14"]),
+  .income-table-scroll[data-income-mobile-cohort="15 - 24"] [data-income-cohort]:not([data-income-cohort="15 - 24"]),
+  .income-table-scroll[data-income-mobile-cohort="25 - 44"] [data-income-cohort]:not([data-income-cohort="25 - 44"]),
+  .income-table-scroll[data-income-mobile-cohort="45 - 64"] [data-income-cohort]:not([data-income-cohort="45 - 64"]),
+  .income-table-scroll[data-income-mobile-cohort="oltre 64"] [data-income-cohort]:not([data-income-cohort="oltre 64"]) {
+    width: 0; padding: 0; border: 0; overflow: hidden; visibility: hidden;
+  }
 }
 
 /* Supporting explanations share a quiet disclosure; essential caveats stay outside. */

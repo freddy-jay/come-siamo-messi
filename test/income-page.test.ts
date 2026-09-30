@@ -208,6 +208,57 @@ void test("the first view shows every age and all incomes without personal input
   });
 });
 
+// Sotto i 768px la tabella mostra una colonna d'età alla volta: il CSS legge la colonna scelta
+// su data-income-mobile-cohort e l'età di ogni cella su data-income-cohort. Il menu della
+// tabella non tocca quello del confronto personale, e viceversa.
+void test("on the phone the table shows one age column, picked by its own menu", async () => {
+  await pageHarness("it", get => {
+    const table = get("income-distribution");
+    const picker = get("income-distribution-age");
+    assert.equal(picker.disabled, false, "il menu si accende quando i dati ci sono");
+    assert.equal(table.attrs["data-income-mobile-cohort"], "all");
+    for (const key of ["all", "0 - 14", "15 - 24", "25 - 44", "45 - 64", "oltre 64"]) {
+      // intestazione, nove celle e il totale: undici celle per età
+      assert.equal((table.innerHTML.match(new RegExp(`data-income-cohort="${key}"`, "g")) ?? []).length, 11, key);
+    }
+    picker.value = "25 - 44";
+    fire(picker, "change");
+    assert.equal(table.attrs["data-income-mobile-cohort"], "25 - 44");
+    assert.equal(get("income-age").value, "all", "la colonna della tabella non cambia il confronto personale");
+    // Con le 34 classi la colonna scelta resta la stessa.
+    fire(get("income-detail"), "click");
+    assert.equal(table.attrs["data-income-mobile-cohort"], "25 - 44");
+    assert.equal((table.innerHTML.match(/data-income-cohort="25 - 44"/g) ?? []).length, 36);
+    // Un valore che non è una fascia pubblicata riporta alla colonna nazionale.
+    picker.value = "sconosciuta";
+    fire(picker, "change");
+    assert.equal(table.attrs["data-income-mobile-cohort"], "all");
+  });
+});
+
+// Il titolo della pagina è la domanda del menu, parola per parola, in tutte e due le lingue, e la
+// frase d'apertura dà i numeri senza la promessa che seguiva («Qui vedi come…»). Il menu della
+// colonna è un campo del sito, con l'etichetta dentro la scatola.
+void test("the page title is the menu question, and the phone picker is a site field", async () => {
+  const question = "Quanto dichiarano gli italiani, e tu dove ti collochi?";
+  const nav = await readFile(new URL("../src/site/app/nav.ts", import.meta.url), "utf8");
+  assert.match(nav, new RegExp(`href: "/redditi",[\\s\\S]{0,160}question: t\`${question.replace(/[?]/g, "\\?")}\``), "la domanda è quella di NAV_LINKS");
+  for (const [page, title] of [
+    ["../public/redditi.html", question],
+    ["../public/en/redditi.html", EN[question]]
+  ] as const) {
+    const html = await readFile(new URL(page, import.meta.url), "utf8");
+    assert.equal(/<h1[^>]*>([^<]*)<\/h1>/.exec(html)?.[1], title, `${page}: il titolo è la domanda del menu`);
+    assert.doesNotMatch(html, /Qui vedi come|Here you can see how/, `${page}: niente promessa nella frase d'apertura`);
+    assert.match(
+      html,
+      /<label for="income-distribution-age" class="field-box income-cohort-picker"><span>[^<]+<\/span><select id="income-distribution-age" disabled>/,
+      `${page}: il menu della colonna`
+    );
+    assert.ok(html.indexOf('id="income-distribution-age"') < html.indexOf('id="income-distribution"'), `${page}: il menu sta sopra la tabella`);
+  }
+});
+
 void test("comparison responds to age changes, zero, negative, large and invalid income", async () => {
   await pageHarness("en", get => {
     const input = get("income-amount");
