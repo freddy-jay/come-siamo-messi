@@ -1,4 +1,4 @@
-// "Dove finiscono le mie tasse": stima IRPEF con gli scaglioni in vigore dal 2026 e
+// "Dove vanno le mie tasse?": stima IRPEF con gli scaglioni in vigore dal 2026 e
 // scontrino che ripartisce l'importo sulle missioni di spesa del rendiconto. La stima è
 // dichiarata tale; la ripartizione è un esercizio illustrativo, non un rendiconto.
 
