@@ -844,6 +844,10 @@ export interface PensionBeneficiariesRow {
   readonly oldAge: number;
   readonly survivors: number;
   readonly disability: number;
+  // I flag di Eurostat delle tre colonne, solo quando ce n'è uno ("b" = interruzione di serie,
+  // "p" = provvisorio…): la pagina segna l'interruzione sul grafico. Un anno senza flag non ha
+  // la chiave, come nelle righe del debito.
+  readonly flags?: EurostatFlags;
 }
 
 // projected distingue gli anni osservati dalla proiezione EUROPOP.

@@ -119,6 +119,28 @@ void test("buildSnapshot copre il periodo dichiarato e cita Eurostat, non BDAP",
   }
 });
 
+// La pagina segna sul grafico dei beneficiari un'interruzione di serie solo se Eurostat la
+// dichiara: per saperlo il flag deve arrivare nello snapshot. Gli altri flag delle altre tabelle
+// restano fuori, come prima.
+void test("buildSnapshot tiene i flag di Eurostat sui beneficiari, e solo dove Eurostat li mette", () => {
+  const flagFor = (id: string): string | null => (id === "beneficiariesOldAge" ? "b" : id === "expenditureTotal" ? "p" : null);
+  const seriesByMeasure: PensionSeriesByMeasure = Object.fromEntries(
+    SOURCE_DATASETS.map((item): readonly [string, readonly EurostatObservation[]] => [
+      item.id,
+      [
+        { year: 2022, value: 100, flag: null },
+        { year: 2023, value: 110, flag: flagFor(item.id) }
+      ]
+    ])
+  );
+  const snapshot = buildSnapshot(seriesByMeasure);
+  const [definitive, flagged] = snapshot.beneficiaries;
+  assert.equal(must(definitive, "beneficiari 2022").flags, undefined, "un anno senza flag non porta la chiave");
+  assert.deepEqual(must(flagged, "beneficiari 2023").flags, { oldAge: "b" });
+  const spending = must(snapshot.expenditure[1], "spesa 2023");
+  assert.equal("flags" in spending, false, "la spesa non porta flag");
+});
+
 async function readPensionsSnapshot(): Promise<PensionsSnapshot> {
   const path = fileURLToPath(new URL("../public/data/pensions.json", import.meta.url));
   const parsed: unknown = JSON.parse(await readFile(path, "utf8"));
