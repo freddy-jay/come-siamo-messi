@@ -5,12 +5,13 @@
 // provvisori sono dichiarati tali invece di passare per definitivi.
 
 import { type AppContext, playground } from "../context.ts";
-import { must } from "../errors.ts";
+import { assertNever, must } from "../errors.ts";
 import type {
   DebtHoldersRow,
   DebtInstrumentsRow,
   DebtMaturityRow,
   DebtSceneId,
+  DebtSnapshot,
   DebtStockRow,
   EurostatFlags,
   PlaygroundController,
@@ -19,7 +20,7 @@ import type {
   StateAccountRow
 } from "../types.ts";
 import { missionSeriesPoints } from "./budget.ts";
-import { cardToScrollTo } from "./chart-state.ts";
+import { cardToScrollTo, type SceneUrlValues } from "./chart-state.ts";
 import { categoryBarStage, echartsStage, mountCategoryBars, mountEuroSwitch, mountStageTimeLine, renderEchartsTimeLine } from "./charts.ts";
 import { billionsAxisLabel, countLabel, decimalFormatter, escapeHtml, escapeLabel, formatBillions, formatCompactMoney, numberArticle } from "./format.ts";
 import { t } from "./i18n.ts";
@@ -60,8 +61,10 @@ interface DebtFlaggedRow {
   readonly flags?: EurostatFlags | undefined;
 }
 
-// Le due misure dello stock: i valori che l'interruttore sotto il grafico scrive nella scelta.
-type DebtStockUnit = "gdpShare" | "euro";
+// Le due misure dello stock: i valori che l'interruttore sotto il grafico scrive nella scelta, e i
+// soli che ?misura= può avere.
+const DEBT_STOCK_UNITS = ["gdpShare", "euro"] as const;
+type DebtStockUnit = (typeof DEBT_STOCK_UNITS)[number];
 
 export function renderInterestMissionCard(ctx: AppContext): void {
   if (!ctx.elements.interestValue) return;
@@ -291,6 +294,12 @@ function debtStockValue(row: DebtStockRow, unit: DebtStockUnit): number | undefi
   return row.euro;
 }
 
+// Gli anni dello stock che hanno la misura scelta: la scena li disegna, debtUrlValues li accetta da
+// un link.
+function debtStockRows(data: DebtSnapshot, unit: DebtStockUnit): readonly DebtStockRow[] {
+  return data.stock.filter(row => debtStockValue(row, unit) != null);
+}
+
 function renderDebtStockScene(ctx: AppContext): SceneView {
   const data = must(ctx.state.debt, "debt.json");
   const selection = debtSelection(ctx, "stock");
@@ -299,7 +308,7 @@ function renderDebtStockScene(ctx: AppContext): SceneView {
   // La quota sul PIL è già un rapporto: rivalutarla non ha senso e resta identica nei due modi.
   // Il valore assoluto invece sì, e tutti gli anni pubblicati restano: con la rivalutazione
   // accesa quelli che l'indice ISTAT non copre restano in euro come pubblicati, tratteggiati.
-  const available = data.stock.filter(row => debtStockValue(row, unitId) != null);
+  const available = debtStockRows(data, unitId);
   // L'anno entra nella serie solo se Eurostat ha pubblicato quella misura: l'anno senza
   // valore esce dai punti invece di passare per uno zero moltiplicato per il fattore.
   const points = available.flatMap(row => {
@@ -638,6 +647,33 @@ function debtSectionId(scene: DebtSceneId): string {
   return scene === "stock" ? "debt-playground" : `debt-${scene}`;
 }
 
+// Gli anni come li scrive l'URL.
+function debtUrlYears(rows: readonly { readonly year: number }[]): readonly string[] {
+  return rows.map(row => String(row.year));
+}
+
+// I valori che ogni scena accetta da un link (acceptSceneUrl in chart-state.ts): gli anni che la sua
+// serie disegna, le due misure dello stock, le voci di ogni scomposizione. Gli anni dello stock
+// dipendono dalla misura, quindi si leggono per quella del link se è una delle due, altrimenti per
+// la quota sul PIL. Un valore scritto a mano, o rimasto da una versione vecchia della pagina, non
+// arriva alla scena e non torna nell'URL.
+function debtUrlValues(ctx: AppContext, sceneId: DebtSceneId, restored: SceneSelection): SceneUrlValues {
+  const data = ctx.state.debt;
+  if (data === null) return {};
+  switch (sceneId) {
+    case "stock":
+      return { unit: DEBT_STOCK_UNITS, focus: debtUrlYears(debtStockRows(data, restored["unit"] === "euro" ? "euro" : "gdpShare")) };
+    case "instruments":
+      return { year: debtUrlYears(debtCompositionRows(data.instruments, DEBT_INSTRUMENT_KEYS)), slice: DEBT_INSTRUMENT_KEYS };
+    case "holders":
+      return { year: debtUrlYears(debtCompositionRows(data.holders, DEBT_HOLDER_KEYS)), slice: DEBT_HOLDER_KEYS };
+    case "maturity":
+      return { year: debtUrlYears(debtCompositionRows(data.maturity, DEBT_MATURITY_KEYS)), slice: DEBT_MATURITY_KEYS };
+    default:
+      return assertNever(sceneId, "debtUrlValues");
+  }
+}
+
 // Quattro schede fisse, una per scena, invece del mazzo che cambiava la scena di un pannello
 // solo. Il mazzo resta dichiarato (senza pulsanti) perché ?scene= nei link vecchi e in quelli di
 // Condividi dice a quale scheda appartengono ?anno=, ?voce= e ?misura=. Il pannello nasce da una
@@ -663,6 +699,7 @@ export function createDebtPlayground(ctx: AppContext): PlaygroundController {
         holders: { year: "anno", slice: "voce" },
         maturity: { year: "anno", slice: "voce" }
       },
+      sceneUrlValues: (sceneId, restored) => debtUrlValues(ctx, sceneId, restored),
       readSelections: state => state.debtSelections,
       renderers: {
         stock: () => renderDebtStockScene(ctx),

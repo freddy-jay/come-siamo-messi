@@ -7,7 +7,7 @@
 // in vista la pagina sul telefono passava da 5,7 a 8,7 schermate.
 
 import { type AppContext, playground } from "../context.ts";
-import { must } from "../errors.ts";
+import { assertNever, must } from "../errors.ts";
 import type {
   PlaygroundController,
   SceneSelection,
@@ -21,7 +21,7 @@ import type {
   WealthSnapshot,
   WealthThresholdsRow
 } from "../types.ts";
-import { cardToScrollTo } from "./chart-state.ts";
+import { cardToScrollTo, type SceneUrlValues } from "./chart-state.ts";
 import { type CategoryBarItem, categoryBarStage, echartsStage, mountCategoryBars, mountStageTimeLine } from "./charts.ts";
 import { changePercent, countLabel, decimalFormatter, escapeHtml, escapeLabel, formatCompactMoney, formatPercent, percentText } from "./format.ts";
 import { LANG, t } from "./i18n.ts";
@@ -372,7 +372,18 @@ function hasTotalAssets(row: WealthSeriesRow): row is WealthSeriesRowWithAssets 
   return Number.isFinite(row.totalAssets);
 }
 
-type WealthTotalMeasureId = "mean" | "median" | "total";
+// Le tre misure della serie nel tempo: i valori che l'interruttore sotto il grafico scrive nella
+// scelta, e i soli che ?misura= può avere in «Com'è cambiata nel tempo?».
+const WEALTH_TOTAL_MEASURES = ["median", "mean", "total"] as const;
+type WealthTotalMeasureId = (typeof WEALTH_TOTAL_MEASURES)[number];
+
+// Il valore di una riga in ogni misura: lo leggono la scena e wealthUrlValues, che da un link
+// accetta solo gli anni in cui la misura c'è.
+const WEALTH_TOTAL_VALUE: Readonly<Record<WealthTotalMeasureId, (row: WealthSeriesRow) => number | null>> = {
+  median: row => row.medianWealth,
+  mean: row => row.perHousehold.netWealth,
+  total: row => row.netWealth
+};
 
 // Una misura della serie nel tempo: label è il nome per esteso sopra la cifra, short la voce
 // dell'interruttore sotto il grafico, note la glossa sotto la cifra.
@@ -384,7 +395,7 @@ interface WealthTotalMeasure {
 }
 
 function isWealthTotalMeasureId(value: string | number | null): value is WealthTotalMeasureId {
-  return value === "median" || value === "mean" || value === "total";
+  return WEALTH_TOTAL_MEASURES.some(item => item === value);
 }
 
 function renderWealthTotalScene(ctx: AppContext): SceneView {
@@ -395,15 +406,15 @@ function renderWealthTotalScene(ctx: AppContext): SceneView {
       label: t`Mediana per famiglia`,
       short: t`Mediana`,
       note: t`metà delle famiglie possiede meno, metà possiede di più`,
-      value: row => row.medianWealth
+      value: WEALTH_TOTAL_VALUE.median
     },
     mean: {
       label: t`Media per famiglia`,
       short: t`Media`,
       note: t`il totale nazionale diviso per il numero di famiglie`,
-      value: row => row.perHousehold.netWealth
+      value: WEALTH_TOTAL_VALUE.mean
     },
-    total: { label: t`Totale nazionale`, short: t`Totale`, note: t`il patrimonio netto di tutte le famiglie messe insieme`, value: row => row.netWealth }
+    total: { label: t`Totale nazionale`, short: t`Totale`, note: t`il patrimonio netto di tutte le famiglie messe insieme`, value: WEALTH_TOTAL_VALUE.total }
   };
   const requested = chosen(selection, "measure");
   const measureId: WealthTotalMeasureId = isWealthTotalMeasureId(requested) ? requested : "median";
@@ -490,10 +501,14 @@ interface WealthInstrumentValues {
   readonly nonFinancialBusiness: number | null;
 }
 
+// Le sette voci della composizione, nell'ordine della fonte: sono anche i soli valori che ?voce= può
+// avere in «Com’è fatta questa ricchezza?».
+const WEALTH_COMPOSITION_KEYS = ["housing", "business", "deposits", "funds", "insurance", "securities", "shares"] as const;
+
 // Una voce prima di diventare barra: l'importo è ancora nullabile, e il nome corto serve
 // anche a elencare nel confine le voci che mancano.
 interface WealthCompositionEntry {
-  readonly key: string;
+  readonly key: (typeof WEALTH_COMPOSITION_KEYS)[number];
   readonly short: string;
   readonly label: string;
   readonly amount: number | null;
@@ -876,16 +891,22 @@ const WEALTH_DEPOSIT_VIEWS = [
   { key: "b50", label: t`Media nella metà meno ricca`, note: t`in media per una famiglia della metà meno ricca` }
 ] as const;
 
+// La serie dei conti e depositi nella vista scelta, col valore ancora nullabile: la scena ne disegna
+// gli anni pubblicati, wealthUrlValues accetta solo quelli da un link.
+function wealthDepositRows(data: WealthSnapshot, view: (typeof WEALTH_DEPOSIT_VIEWS)[number]): readonly WealthRawPoint[] {
+  const group = findWealthGroup(data, view.key);
+  return group
+    ? group.years.map(item => ({ year: item.year, value: item.perHousehold.deposits }))
+    : data.series.map(row => ({ year: row.year, value: view.key === "perFamily" ? row.perHousehold.deposits : row.deposits }));
+}
+
 function renderWealthDepositsScene(ctx: AppContext): SceneView {
   const data = wealthData(ctx);
   const selection = wealthSelection(ctx, "conti");
   const view = WEALTH_DEPOSIT_VIEWS.find(item => item.key === selection["measure"]) ?? WEALTH_DEPOSIT_VIEWS[0];
-  const group = findWealthGroup(data, view.key);
   // I depositi possono mancare in un anno: gli anni senza il dato escono dalla linea
   // (il filtro è anche il restringimento di tipo), non ci entrano come zeri.
-  const baseRows: readonly WealthRawPoint[] = group
-    ? group.years.map(item => ({ year: item.year, value: item.perHousehold.deposits }))
-    : data.series.map(row => ({ year: row.year, value: view.key === "perFamily" ? row.perHousehold.deposits : row.deposits }));
+  const baseRows = wealthDepositRows(data, view);
   const points: readonly WealthTimePoint[] = baseRows
     .filter(hasFiniteValue)
     .map(item => ({ year: item.year, value: item.value * inflationFactor(ctx, item.year) }));
@@ -1297,6 +1318,52 @@ function wealthSectionId(scene: WealthSceneId): string {
   return scene === "distribuzione" ? "wealth-playground" : `wealth-${scene}`;
 }
 
+// Gli anni come li scrive l'URL.
+function wealthUrlYears(rows: readonly { readonly year: number }[]): readonly string[] {
+  return rows.map(row => String(row.year));
+}
+
+// I valori che ogni scena accetta da un link (acceptSceneUrl in chart-state.ts): gli anni che la sua
+// serie disegna, le fasce, le voci, le misure, i rincari e i gruppi dei menu. Gli anni di «Com'è
+// cambiata nel tempo?», dei conti e del gradino dipendono dalla misura o dal gruppo, quindi si
+// leggono per quelli del link se sono validi, altrimenti per quelli di partenza. Un valore scritto a
+// mano, o rimasto da una versione vecchia della pagina, non arriva alla scena e non torna nell'URL.
+function wealthUrlValues(ctx: AppContext, sceneId: WealthSceneId, restored: SceneSelection): SceneUrlValues {
+  const data = ctx.state.wealth;
+  if (data === null) return {};
+  const groupKeys = data.groups.map(group => group.key);
+  switch (sceneId) {
+    case "distribuzione":
+      return { year: wealthUrlYears(data.series.filter(hasNetWealth)), slice: groupKeys };
+    case "composizione":
+      return { year: wealthUrlYears(data.series.filter(hasTotalAssets)), band: ["all", "confronto", ...groupKeys], slice: WEALTH_COMPOSITION_KEYS };
+    case "quanto": {
+      const requested = restored["measure"] ?? null;
+      const measure = isWealthTotalMeasureId(requested) ? requested : "median";
+      return { measure: WEALTH_TOTAL_MEASURES, focus: wealthUrlYears(data.series.filter(row => Number.isFinite(WEALTH_TOTAL_VALUE[measure](row)))) };
+    }
+    case "distanza": {
+      const top = findWealthGroup(data, "d10");
+      const bottom = findWealthGroup(data, "b50");
+      const published = (group: WealthGroup | undefined, year: number): boolean => group?.years.some(item => item.year === year) === true;
+      return { focus: wealthUrlYears(data.series.filter(row => published(top, row.year) && published(bottom, row.year))) };
+    }
+    case "scenario":
+      return { pct: ["10", "20", "30"] };
+    case "gradino": {
+      const tenure = WEALTH_LADDER_TENURES.find(item => item.id === restored["tenure"]) ?? WEALTH_LADDER_TENURES[0];
+      const rows = ctx.state.households?.series.filter(row => row[tenure.id] != null) ?? [];
+      return { tenure: WEALTH_LADDER_TENURES.map(item => item.id), focus: wealthUrlYears(rows) };
+    }
+    case "conti": {
+      const view = WEALTH_DEPOSIT_VIEWS.find(item => item.key === restored["measure"]) ?? WEALTH_DEPOSIT_VIEWS[0];
+      return { measure: WEALTH_DEPOSIT_VIEWS.map(item => item.key), focus: wealthUrlYears(wealthDepositRows(data, view).filter(hasFiniteValue)) };
+    }
+    default:
+      return assertNever(sceneId, "wealthUrlValues");
+  }
+}
+
 // Sette schede fisse, una per scena, invece del mazzo che cambiava la scena di un pannello solo:
 // due in vista (con «Dove ti collochi?» in mezzo) e cinque nel dettaglio in fondo. Il mazzo resta
 // dichiarato (senza pulsanti) perché ?scene= nei link vecchi e in quelli di Condividi dice a quale
@@ -1326,6 +1393,7 @@ export function createWealthPlayground(ctx: AppContext): PlaygroundController {
         gradino: { focus: "anno", tenure: "abitazione" },
         conti: { focus: "anno", measure: "misura" }
       },
+      sceneUrlValues: (sceneId, restored) => wealthUrlValues(ctx, sceneId, restored),
       readSelections: state => state.wealthSelections,
       renderers: {
         quanto: () => renderWealthTotalScene(ctx),
