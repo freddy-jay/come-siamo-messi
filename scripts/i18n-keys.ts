@@ -52,8 +52,9 @@ function readTemplate(source: string, start: number, keys: string[]): TemplateRe
   while (index < source.length) {
     const char = source.charAt(index);
     if (char === "\\") {
-      key += unescape(source.charAt(index + 1));
-      index += 2;
+      const escaped = unescape(source, index + 1);
+      key += escaped.text;
+      index = escaped.end;
     } else if (char === "`") {
       return { key, end: index + 1 };
     } else if (char === "$" && source.charAt(index + 1) === "{") {
@@ -68,10 +69,22 @@ function readTemplate(source: string, start: number, keys: string[]): TemplateRe
   throw new ScriptError(`template non chiuso alla posizione ${start}`);
 }
 
-function unescape(char: string): string {
-  if (char === "n") return "\n";
-  if (char === "t") return "\t";
-  return char;
+// Una sequenza di escape letta come la legge JavaScript: il testo che produce e l'indice da cui
+// riprendere. \u00a0 (lo spazio indivisibile fra una cifra e la sua unità, "324\u00a0mila") deve
+// diventare lo stesso carattere che t() trova nella chiave a runtime, non le cinque lettere
+// "u00a0": altrimenti la chiave estratta e quella di src/site/i18n/en.ts non coincidono.
+interface EscapeRead {
+  readonly text: string;
+  readonly end: number;
+}
+
+function unescape(source: string, start: number): EscapeRead {
+  const char = source.charAt(start);
+  if (char === "n") return { text: "\n", end: start + 1 };
+  if (char === "t") return { text: "\t", end: start + 1 };
+  const hex = char === "u" ? /^[0-9a-fA-F]{4}/.exec(source.slice(start + 1, start + 5)) : null;
+  if (hex) return { text: String.fromCharCode(Number.parseInt(hex[0], 16)), end: start + 5 };
+  return { text: char, end: start + 1 };
 }
 
 // Salta un'espressione ${…} (parentesi graffe, stringhe e template annidati

@@ -25,6 +25,37 @@ void test("numberFormat scrive il meno vero e lascia il resto alla lingua", () =
   assert.ok(!italian.format(-1234.5).includes("-"), "nessun trattino dentro un numero formattato");
 });
 
+// Il separatore delle migliaia c'è sempre: l'italiano di Intl lo toglieva sotto le cinque cifre, e
+// la stessa pagina scriveva "3095,9 mld €" accanto a "12.000 €".
+void test("numberFormat mette il separatore delle migliaia anche sulle quattro cifre", () => {
+  assert.equal(numberFormat("it-IT", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(3095.9), "3.095,9");
+  assert.equal(numberFormat("it-IT").format(8859), "8.859");
+  assert.equal(numberFormat("it-IT").format(-1234), `${MINUS}1.234`);
+  assert.equal(numberFormat("en-GB", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(3095.9), "3,095.9");
+  assert.equal(numberFormat("it-IT", { useGrouping: false }).format(2024), "2024", "chi non vuole il separatore lo chiede con useGrouping: false");
+});
+
+// Fra una cifra e la sua unità lo spazio è indivisibile (U+00A0, scritto come escape nel testo):
+// con uno spazio normale "324 mila" andava a capo fra il numero e la parola, e su /lavoro a 820 e
+// 1280px si leggeva "324" su una riga e "mila" sotto. Si cerca un segnaposto ${…} (in un modello)
+// o {n} (in una traduzione) seguito da uno spazio normale e da un'unità, in italiano e in inglese.
+const UNIT_AFTER_PLAIN_SPACE = /\}[ ](mila|milioni|mln|mld|miliardi|punti|euro|€|thousand|million|billion|points|euros)(?!\p{L})/gu;
+
+void test("fra la cifra e la sua unità lo spazio non va a capo, in italiano e in inglese", () => {
+  const modules = siteModules();
+  assert.ok(modules.length >= 25, `moduli letti: ${modules.length}`);
+  assert.ok(modules.includes("i18n/en.ts"), "la scansione legge anche le traduzioni inglesi");
+  const found = modules.flatMap(file => [...readSiteModule(file).matchAll(UNIT_AFTER_PLAIN_SPACE)].map(match => `src/site/${file}: …${match[0]}`));
+  assert.deepEqual(found, [], `unità staccate dalla cifra da uno spazio normale: scrivi lo spazio indivisibile come escape (u00a0)\n${found.join("\n")}`);
+  // Il posto da cui passano quasi tutti gli importi del sito, nominato: la scansione qui sopra lo
+  // copre già, ma una riga di formatBillions tornata allo spazio normale deve dire che cosa rompe.
+  assert.match(
+    readSiteModule("app/format.ts"),
+    /\$\{decimalFormatter\.format\(amount\)\}\\u00a0mld\\u00a0€/,
+    "formatBillions: 3.095,9 mld € tutto su una riga"
+  );
+});
+
 void test("ogni numero del sito passa da numberFormat", () => {
   const modules = siteModules();
   assert.ok(modules.length >= 25, `moduli letti: ${modules.length}`);

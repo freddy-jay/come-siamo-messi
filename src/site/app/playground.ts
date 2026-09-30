@@ -15,9 +15,13 @@ import type {
   UnitKey,
   UnitMode
 } from "../types.ts";
-import { echartsLibrary, scrollChartToLatest } from "./charts.ts";
-import { escapeHtml, escapeLabel } from "./format.ts";
+import { echartsLibrary, mountEuroSwitch, scrollChartToLatest } from "./charts.ts";
+import { mountYearControls } from "./chart-controls.ts";
+import { readSceneUrl, writeCardUrl, type SceneUrlKeys } from "./chart-state.ts";
+import { escapeHtml, escapeLabel, formatCompactMoney } from "./format.ts";
 import { t } from "./i18n.ts";
+import { amountDisclosure } from "./inflation.ts";
+import { sharePage } from "./nav.ts";
 import { SHARE_BASES, unitMode } from "./state.ts";
 
 // Ogni renderer di scena deve restituire una view completa: render() legge view.title,
@@ -55,6 +59,9 @@ export interface PlaygroundElements {
   readonly boundary: HTMLElement | null;
   readonly source: HTMLElement | null;
   readonly playground: HTMLElement | null;
+  // Il posto dell'interruttore «In euro di oggi», sotto la riga di lettura: ce l'hanno solo le
+  // schede con l'anatomia nuova (oggi /pensioni).
+  readonly euro?: HTMLElement | null;
 }
 
 // Il mazzo di schede c'è solo dove le scene sono più d'una: attributo dei pulsanti,
@@ -68,6 +75,20 @@ export interface PlaygroundDeck<SceneId extends string> {
 }
 
 export interface PlaygroundOptions<SceneId extends string> {
+  // L'anatomia condivisa delle schede: «Metodo e limiti» che si apre sotto la scheda,
+  // «Condividi» nel piede, e le scelte della scena nell'URL (?anno=, ?voce=…) così un link
+  // riapre la stessa lettura. Oggi la chiede /pensioni; le altre pagine la prendono quando
+  // passano all'anatomia nuova, e fino ad allora restano come sono.
+  readonly anatomy?: boolean;
+  // Una scheda che mostra sempre la stessa scena: le pagine a schede fisse (una scena per
+  // scheda) invece del mazzo che cambia la scena di un pannello solo. Il mazzo resta dichiarato
+  // perché ?scene= nei link vecchi deve ancora portare alla scheda giusta.
+  readonly fixedScene?: SceneId;
+  // La chiave del confronto di questa scheda nell'URL, quando le schede di una pagina sono più
+  // d'una e i loro palchi non hanno un id che le distingua.
+  readonly chartStateKey?: string;
+  // I nomi dei parametri dell'URL, scena per scena: campo della scelta → parametro.
+  readonly sceneUrlKeys?: Readonly<Partial<Record<SceneId, SceneUrlKeys>>>;
   readonly deck?: PlaygroundDeck<SceneId>;
   readonly deckScenes: readonly PlaygroundScene<SceneId>[];
   readonly deepScenes?: readonly PlaygroundScene<SceneId>[];
@@ -112,8 +133,24 @@ function cssEscape(value: string): string {
 // questa chiamata avviene quando il modulo della pagina viene valutato, cioè prima.
 // Cercarli qui darebbe undefined su ogni scena.
 export function mountPlayground<SceneId extends string>(ctx: AppContext, options: PlaygroundOptions<SceneId>): PlaygroundController {
-  const { deck, deckScenes, deepScenes = [], renderers, readSelections, elementsFor, guard, onControlChange } = options;
+  const {
+    deck,
+    deckScenes,
+    deepScenes = [],
+    renderers,
+    readSelections,
+    elementsFor,
+    guard,
+    onControlChange,
+    anatomy = false,
+    fixedScene,
+    chartStateKey,
+    sceneUrlKeys
+  } = options;
   const allScenes: readonly PlaygroundScene<SceneId>[] = [...deckScenes, ...deepScenes];
+  // Tutti i parametri che le scene di questo pannello scrivono nell'URL: passando da una scena
+  // all'altra si tolgono tutti, poi si scrivono quelli della scena attiva.
+  const ownedParameters = [...new Set(allScenes.flatMap(scene => Object.values(sceneUrlKeys?.[scene.id] ?? {})))];
   // Il markup già disegnato sul palco, tenuto per nodo: era una proprietà appesa al nodo
   // stesso (_markup) e la mappa debole si comporta allo stesso modo, senza inventare un
   // campo che il DOM non ha. Se il palco viene sostituito, il nodo nuovo non ha voce.
@@ -129,9 +166,67 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
   }
 
   function activeSceneId(): SceneId {
+    if (fixedScene !== undefined) return fixedScene;
     if (!deck) return firstSceneId();
     const current = deck.readSceneId(ctx.state);
     return allScenes.some(item => item.id === current) ? current : firstSceneId();
+  }
+
+  // Le scelte della scena nell'URL, così un link riapre la stessa lettura. Si scrivono a ogni
+  // scelta deliberata (menu, tocco sul palco, fila degli anni) e quando si condivide, non a ogni
+  // passaggio del puntatore sul grafico: replaceState a ogni movimento del mouse è rumore, e
+  // Safari lo limita. Con le schede fisse l'URL racconta una scheda sola, quella toccata per
+  // ultima: le altre non lo riscrivono finché il lettore non le tocca. Nell'URL vanno solo le
+  // scelte del lettore: le pagine non mettono nella scelta i valori di partenza, e una scheda senza
+  // scelte non scrive niente (tranne con Condividi, force).
+  function syncUrl(force = false): void {
+    if (!anatomy) return;
+    if (fixedScene !== undefined && deck) {
+      if (force) deck.writeSceneId(ctx.state, fixedScene);
+      else if (deck.readSceneId(ctx.state) !== fixedScene) return;
+    }
+    const url = new URL(window.location.href);
+    const sceneId = activeSceneId();
+    // Senza scelte del lettore la scheda non scrive niente: vedi writeCardUrl.
+    const written = writeCardUrl(url.searchParams, {
+      sceneParam: deck?.urlParam ?? null,
+      sceneId,
+      selection: readSelections(ctx.state)[sceneId] ?? {},
+      keys: sceneUrlKeys?.[sceneId] ?? {},
+      owned: ownedParameters,
+      force
+    });
+    if (written) window.history.replaceState(null, "", url);
+  }
+
+  // Al primo disegno le scelte arrivano dall'URL: si scrivono nello stato della scena prima che la
+  // scena le legga, e la scena le valida come qualunque valore (un anno che non c'è ricade
+  // sull'ultimo). La scena la dice l'URL stesso: al montaggio lo stato non la conosce ancora.
+  function restoreFromUrl(): void {
+    if (!anatomy) return;
+    const params = new URLSearchParams(window.location.search);
+    const requested = deck ? params.get(deck.urlParam) : null;
+    const sceneId = allScenes.find(item => item.id === requested)?.id ?? (fixedScene === undefined ? activeSceneId() : firstSceneId());
+    if (fixedScene !== undefined && fixedScene !== sceneId) return;
+    const restored = readSceneUrl(params, sceneUrlKeys?.[sceneId] ?? {});
+    if (!Object.keys(restored).length) return;
+    const selections = readSelections(ctx.state);
+    selections[sceneId] = { ...selections[sceneId], ...restored };
+  }
+  restoreFromUrl();
+
+  // Una scelta della scena, dal menu o dalla fila degli anni: la si scrive, la si lascia
+  // correggere alla pagina (onControlChange) e si ridisegna.
+  function updateControl(name: string, value: string): void {
+    const sceneId = activeSceneId();
+    if (fixedScene !== undefined) deck?.writeSceneId(ctx.state, sceneId);
+    const selections = readSelections(ctx.state);
+    const selection = selections[sceneId] ?? {};
+    selection[name] = value;
+    onControlChange?.(sceneId, name, selection);
+    selections[sceneId] = selection;
+    render();
+    syncUrl();
   }
 
   function render(): void {
@@ -140,6 +235,12 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
     if (!stage || !guard()) return;
     const sceneId = activeSceneId();
     const scene = allScenes.find(item => item.id === sceneId) ?? must(allScenes[0], "prima scena del pannello");
+    // La scena e la chiave del confronto stanno sul palco: renderEchartsTimeLine le legge per
+    // dare al confronto di ogni grafico la sua coppia di parametri nell'URL.
+    if (anatomy) {
+      stage.dataset["scene"] = sceneId;
+      if (chartStateKey) stage.dataset["chartStateKey"] = chartStateKey;
+    }
     const deckNode = els.deck;
     if (deckNode) {
       const attr = must(deck, "opzioni del mazzo di schede").attr;
@@ -180,7 +281,33 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
       stageMarkup.set(stage, view.stage);
       scrollChartToLatest(stage);
     }
-    view.mount?.(stage);
+    // Un grafico dentro un <details> chiuso non ha misure: ECharts disegnerebbe una tela larga
+    // zero. Si monta quando il dettaglio si apre (la pagina ridisegna al toggle).
+    if (!stage.closest("[hidden], details:not([open])")) view.mount?.(stage);
+    // La fila degli anni delle scene che non sono una serie storica (una barra di un anno solo):
+    // sta prima del palco, subito sotto la risposta che cambia, perché qui l'anno si sceglie prima
+    // di guardare la barra. Nasce la prima volta che una scena la chiede e si nasconde quando la
+    // scena no. Da 992px la scheda a due colonne la mette nella colonna della risposta.
+    let yearHost = stage.parentElement?.querySelector(":scope > .playground-years") ?? null;
+    if (!yearHost && view.year) {
+      yearHost = document.createElement("div");
+      yearHost.className = "timeline-controls playground-years";
+      stage.before(yearHost);
+    }
+    if (yearHost instanceof HTMLElement) {
+      const year = view.year;
+      yearHost.hidden = !year;
+      if (year)
+        mountYearControls(yearHost, {
+          years: year.years,
+          selected: year.selected,
+          compare: null,
+          onCompare: null,
+          onSelect: selected => {
+            updateControl(year.key, String(selected));
+          }
+        });
+    }
     if (focusedValue !== null) {
       const target = stage.querySelector(`[data-stage-value="${cssEscape(focusedValue)}"]`);
       // Rimettere il fuoco è una comodità: se nel markup nuovo il nodo equivalente non c'è
@@ -198,14 +325,59 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
     if (!cached) answerNode.set(readout, answer);
     answer.replaceChildren();
     if (readout.firstElementChild) answer.append(readout.firstElementChild);
-    must(els.boundary, "confini del pannello").textContent = view.boundary;
+    // Con l'interruttore acceso, sotto la cifra rivalutata c'è quella come la fonte l'ha
+    // pubblicata: la risposta dice in quali euro è, accanto al numero e non solo nel metodo.
+    if (view.money && ctx.state.valueMode === "real") {
+      const note = document.createElement("p");
+      note.className = "amount-disclosure";
+      note.textContent = amountDisclosure(ctx, view.money.year, view.money.nominalValue, formatCompactMoney, view.money.derived);
+      answer.append(note);
+    }
+    // L'interruttore legge lo stato della pagina e lo cambia per tutte le schede in euro. Chi lo
+    // accende non tocca qui lo stato: manda l'evento, e app.ts ridisegna da un punto solo, lo
+    // stesso che serve il comando in cima alla home.
+    mountEuroSwitch(els.euro ?? null, {
+      kind: view.money ? "euro" : (view.amounts ?? null),
+      checked: ctx.state.valueMode === "real",
+      onChange: checked => {
+        document.dispatchEvent(new CustomEvent("valuemodechange", { detail: checked ? "real" : "nominal" }));
+      }
+    });
+    const boundary = must(els.boundary, "confini del pannello");
+    boundary.textContent = view.boundary;
+    // Metodo e limiti si aprono a richiesta: il piede della scheda resta corto, e la nota che
+    // spiega il perimetro dei dati è a un tocco, non a una pagina di distanza.
+    if (anatomy && !boundary.closest(".card-method") && boundary.parentElement?.classList.contains("playground-foot")) {
+      const details = document.createElement("details");
+      details.className = "supporting-details card-method";
+      const summary = document.createElement("summary");
+      summary.textContent = t`Metodo e limiti`;
+      details.append(summary);
+      boundary.before(details);
+      details.append(boundary);
+    }
     must(els.source, "fonte del pannello").innerHTML = view.source;
+    if (anatomy) els.playground?.removeAttribute("aria-busy");
   }
 
   function bind(): void {
     const els = elementsFor();
     const stage = els.stage;
     if (!stage) return;
+    // Prima di un gesto che porta l'URL fuori dalla pagina (il link dell'altra lingua), chi lo
+    // manda chiede a ogni scheda di scrivere lo stato che il puntatore non scrive a ogni movimento.
+    if (anatomy)
+      document.addEventListener("capturepagestate", () => {
+        syncUrl();
+      });
+    // Con le schede fisse l'URL racconta la scheda toccata per ultima: toccarla la rende attiva.
+    if (fixedScene !== undefined && els.playground && deck) {
+      const activate = (): void => {
+        deck.writeSceneId(ctx.state, fixedScene);
+      };
+      els.playground.addEventListener("pointerdown", activate);
+      els.playground.addEventListener("focusin", activate);
+    }
     const deckNode = els.deck;
     if (deckNode) {
       const deckOptions = must(deck, "opzioni del mazzo di schede");
@@ -220,10 +392,15 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
         const scene = allScenes.find(item => item.id === chosen);
         if (!scene) return;
         deckOptions.writeSceneId(ctx.state, scene.id);
-        const url = new URL(window.location.href);
-        url.searchParams.set(deckOptions.urlParam, scene.id);
-        window.history.replaceState(null, "", url);
-        render();
+        if (anatomy) {
+          render();
+          syncUrl();
+        } else {
+          const url = new URL(window.location.href);
+          url.searchParams.set(deckOptions.urlParam, scene.id);
+          window.history.replaceState(null, "", url);
+          render();
+        }
         must(els.playground, "pannello della scena").scrollIntoView({ behavior: "smooth", block: "nearest" });
       });
     }
@@ -231,13 +408,7 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
       const control = mustBe(event.target, Element, "bersaglio del controllo della scena").closest("[data-control]");
       if (!control) return;
       const field = controlField(control);
-      const sceneId = activeSceneId();
-      const selections = readSelections(ctx.state);
-      const selection = selections[sceneId] ?? {};
-      selection[field.name] = field.value;
-      onControlChange?.(sceneId, field.name, selection);
-      selections[sceneId] = selection;
-      render();
+      updateControl(field.name, field.value);
     };
     const controls = must(els.controls, "controlli del pannello");
     controls.addEventListener("input", changeControl);
@@ -257,9 +428,24 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
       selection[must(target.dataset["stageKey"], "data-stage-key")] = must(target.dataset["stageValue"], "data-stage-value");
       selections[sceneId] = selection;
       render();
+      syncUrl();
     };
     stage.addEventListener("click", selectStageTarget);
     stage.addEventListener("keydown", selectStageTarget);
+    // Condividi, in fondo al piede: porta nel link tutto lo stato della scheda, compreso l'anno
+    // appena scelto col puntatore, che nell'URL non finisce a ogni movimento.
+    const foot = els.source?.closest(".playground-foot");
+    if (anatomy && foot instanceof HTMLElement && !foot.querySelector(".playground-share")) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "playground-share";
+      button.textContent = t`Condividi`;
+      button.addEventListener("click", () => {
+        syncUrl(true);
+        sharePage(window.location.href, button);
+      });
+      foot.append(button);
+    }
   }
 
   return { render, bind };

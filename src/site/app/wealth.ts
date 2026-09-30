@@ -246,21 +246,21 @@ export function renderWealthPlacement(ctx: AppContext): void {
     detail =
       families === null
         ? t`Possiede più del 90% delle famiglie italiane. Oltre la soglia dei ${formatCompactMoney(thresholds.p90)} i dati pubblici non distinguono di più.`
-        : t`Possiede più del 90% delle famiglie italiane, circa ${families} milioni. Oltre la soglia dei ${formatCompactMoney(thresholds.p90)} i dati pubblici non distinguono di più.`;
+        : t`Possiede più del 90% delle famiglie italiane, circa ${families}\u00a0milioni. Oltre la soglia dei ${formatCompactMoney(thresholds.p90)} i dati pubblici non distinguono di più.`;
   } else if (position.kind === "bottom") {
     const families = millions(80);
     headline = t`La tua famiglia è nel 20% meno ricco`;
     detail =
       families === null
         ? t`Almeno l’80% delle famiglie possiede più della tua. Sotto la soglia dei ${formatCompactMoney(thresholds.p20)} i dati pubblici non distinguono di più.`
-        : t`Almeno l’80% delle famiglie, circa ${families} milioni, possiede più della tua. Sotto la soglia dei ${formatCompactMoney(thresholds.p20)} i dati pubblici non distinguono di più.`;
+        : t`Almeno l’80% delle famiglie, circa ${families}\u00a0milioni, possiede più della tua. Sotto la soglia dei ${formatCompactMoney(thresholds.p20)} i dati pubblici non distinguono di più.`;
   } else {
     const families = millions(100 - percentile);
     headline = t`Più ricca di circa ${percentText(percentile)} delle famiglie`;
     detail =
       families === null
         ? t`E circa ${percentText(100 - percentile)} delle famiglie possiede più della tua.`
-        : t`E circa ${percentText(100 - percentile)} (${families} milioni di famiglie) possiede più della tua.`;
+        : t`E circa ${percentText(100 - percentile)} (${families}\u00a0milioni di famiglie) possiede più della tua.`;
   }
   // Il gruppo si legge sullo stesso percentile arrotondato che scrive il titolo grande: con
   // quello grezzo (49,977) titolo e riquadro potevano cadere in due fasce diverse.
@@ -428,7 +428,7 @@ function renderWealthTotalScene(ctx: AppContext): SceneView {
       ) +
       metric(
         t`Famiglie`,
-        row.households === null ? t`n.d.` : t`${decimalFormatter.format(row.households / 1_000_000)} milioni`,
+        row.households === null ? t`n.d.` : t`${decimalFormatter.format(row.households / 1_000_000)}\u00a0milioni`,
         row.households === null ? t`dato non disponibile` : t`numero ricavato dal rapporto fra totale e valore per famiglia`
       ),
     boundary: t`Patrimonio netto: tutto quello che le famiglie possiedono (case e immobili a valore di mercato, conti, titoli, imprese) meno mutui e altri debiti. Ogni anno mostra il valore di fine anno (ultimo trimestre pubblicato). La mediana dice com’è messa la famiglia “di mezzo”; la media risente dei patrimoni più grandi, e la distanza fra le due è già una misura di quanto la ricchezza è concentrata.`,
@@ -940,7 +940,7 @@ function renderWealthGapScene(ctx: AppContext): SceneView {
         formatValue: formatCompactMoney,
         // Senza un formato d'asse fisso le tacche sopra il milione leggono "3,0 mln €" e
         // quelle sotto "500.000 €": stessa colonna, due unità di misura.
-        shortFormat: value => t`${decimalFormatter.format(value / 1_000_000)} mln €`,
+        shortFormat: value => t`${decimalFormatter.format(value / 1_000_000)}\u00a0mln\u00a0€`,
         money: true,
         ariaTitle: t`Distanza fra il patrimonio medio del 10% più ricco e quello della metà meno ricca, dal ${firstPoint.year} al ${latestPoint.year}`,
         onSelectYear: year => {
@@ -1189,7 +1189,7 @@ function renderWealthLadderScene(ctx: AppContext): SceneView {
           )) +
       metric(
         t`Dal ${first.year}`,
-        t`${selected.value - first.value >= 0 ? "+" : "−"}${decimalFormatter.format(Math.abs(selected.value - first.value))} punti`,
+        t`${selected.value - first.value >= 0 ? "+" : "−"}${decimalFormatter.format(Math.abs(selected.value - first.value))}\u00a0punti`,
         t`variazione della quota dal primo anno pubblicato al ${selected.year}; nel mezzo il massimo è ${percent(peak.value)} nel ${peak.year}`
       ),
     boundary: t`Nei costi dell’abitazione Eurostat conta quanto si spende per abitare (affitto o interessi del mutuo, utenze, manutenzione), non il prezzo per comprare casa, né la parte di rata che ripaga il capitale. La curva dice solo quante persone spendono oltre il 40% del proprio reddito per abitare, e non scende in modo regolare: nel gruppo scelto sale fino al ${peak.year} (${percent(peak.value)}) e nel ${latestPoint.year} è ${percent(latestPoint.value)}. Da questi dati non si legge il perché (redditi, canoni e tassi dei mutui si muovono insieme), e non significa che comprare la prima casa sia diventato più facile: il prezzo d’acquisto qui non entra. Questa scena usa Eurostat, non la Banca d’Italia: il patrimonio delle persone in affitto non si può incrociare con i decili delle altre domande di questa pagina.`,

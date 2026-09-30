@@ -66,13 +66,13 @@ export function formatBytes(value: number | null | undefined): string | null {
     amount /= 1024;
     unit = next;
   }
-  return `${numberFormat(LOCALE_TAG, { maximumFractionDigits: 1 }).format(amount)} ${unit}`;
+  return `${numberFormat(LOCALE_TAG, { maximumFractionDigits: 1 }).format(amount)}\u00a0${unit}`;
 }
 
 export function formatBillions(value: number, { signed = false }: MoneyFormatOptions = {}): string {
   const amount = value / 1_000_000_000;
   const sign = signed && amount > 0 ? "+" : "";
-  return t`${sign}${decimalFormatter.format(amount)} mld €`;
+  return t`${sign}${decimalFormatter.format(amount)}\u00a0mld\u00a0€`;
 }
 
 // L'articolo davanti a un numero segue la pronuncia, non la cifra: "l'11,1%", "il 3%",
@@ -117,9 +117,9 @@ export function shortLabel(rawValue: string, maximum = 31): string {
 export function formatCompactMoney(value: number | null | undefined, { signed = false }: MoneyFormatOptions = {}): string {
   if (!isFiniteNumber(value)) return t`n.d.`;
   const sign = signed && value > 0 ? "+" : "";
-  if (Math.abs(value) >= 1_000_000_000) return t`${sign}${decimalFormatter.format(value / 1_000_000_000)} mld €`;
-  if (Math.abs(value) >= 1_000_000) return t`${sign}${decimalFormatter.format(value / 1_000_000)} mln €`;
-  return t`${sign}${numberFormatter.format(Math.round(value))} €`;
+  if (Math.abs(value) >= 1_000_000_000) return t`${sign}${decimalFormatter.format(value / 1_000_000_000)}\u00a0mld\u00a0€`;
+  if (Math.abs(value) >= 1_000_000) return t`${sign}${decimalFormatter.format(value / 1_000_000)}\u00a0mln\u00a0€`;
+  return t`${sign}${numberFormatter.format(Math.round(value))}\u00a0€`;
 }
 
 export function formatPersonCount(value: number | null | undefined): string {
@@ -131,22 +131,22 @@ export function formatPersonCount(value: number | null | undefined): string {
 // conteggio esatto resta nella riga sotto.
 export function formatPersonRound(value: number | null | undefined): string {
   if (!isFiniteNumber(value)) return t`n.d.`;
-  if (Math.abs(value) >= 1_000_000) return t`${decimalFormatter.format(value / 1_000_000)} milioni`;
-  if (Math.abs(value) >= 10_000) return t`${numberFormatter.format(Math.round(value / 1000))} mila`;
+  if (Math.abs(value) >= 1_000_000) return t`${decimalFormatter.format(value / 1_000_000)}\u00a0milioni`;
+  if (Math.abs(value) >= 10_000) return t`${numberFormatter.format(Math.round(value / 1000))}\u00a0mila`;
   return numberFormatter.format(Math.round(value));
 }
 
 // Le tacche dell'asse di un conteggio di persone: per esteso ("17.400.000") si prendono un
 // quinto della larghezza a 390px e dicono l'unità da nessuna parte.
 export function personAxisLabel(value: number): string {
-  return t`${decimalFormatter.format(value / 1_000_000)} mln`;
+  return t`${decimalFormatter.format(value / 1_000_000)}\u00a0mln`;
 }
 
 // Le tacche degli importi devono essere numeri tondi: "350,0 mld €" ripete sette volte un
 // decimale sempre a zero e l'unità, e a 390px quella colonna è larghezza rubata al disegno.
 export function billionsAxisLabel(value: number): string {
   const billions = value / 1_000_000_000;
-  return t`${Number.isInteger(billions) ? numberFormatter.format(billions) : decimalFormatter.format(billions)} mld`;
+  return t`${Number.isInteger(billions) ? numberFormatter.format(billions) : decimalFormatter.format(billions)}\u00a0mld`;
 }
 
 // "il 50%" ma "l'81%": l'articolo segue il suono del numero letto ad alta voce

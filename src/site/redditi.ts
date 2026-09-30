@@ -89,7 +89,7 @@ export interface InitializeIncomeOptions {
 export async function initializeIncome({ t, locale }: InitializeIncomeOptions): Promise<void> {
   const integer = numberFormat(locale, { maximumFractionDigits: 0 });
   const decimal = numberFormat(locale, { maximumFractionDigits: 1, minimumFractionDigits: 1 });
-  const money = (value: number): string => `${integer.format(value)} €`;
+  const money = (value: number): string => `${integer.format(value)}\u00a0€`;
   const ageName = (key: string): string => (key === "oltre 64" ? t`65 anni e oltre` : t`${key.replaceAll(" - ", "–")} anni`);
   const numberRange = ([low, high]: CountBounds): string => (low === high ? integer.format(low) : `${integer.format(low)}–${integer.format(high)}`);
   const percentRange = ([low, high]: CountBounds, total: number): string => {
@@ -109,7 +109,7 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
         : band.lower === 0 && band.upper === 0
           ? t`zero`
           : band.upper === 0
-            ? t`da ${money(band.lower)} a 0 €`
+            ? t`da ${money(band.lower)} a 0\u00a0€`
             : t`da ${money(band.lower)} a ${money(band.upper)}`;
 
   const tableRoot = pageNode("income-distribution");
@@ -164,7 +164,7 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
   const broadBands: readonly BandRow[] = [
     { label: "≤ 0 €", indices: [0, 1, 2] },
     ...broadRanges.map(([lower, upper]) => ({
-      label: upper === null ? t`oltre ${money(200000)}` : t`${lower / 1000}–${upper / 1000} mila €`,
+      label: upper === null ? t`oltre ${money(200000)}` : t`${lower / 1000}–${upper / 1000}\u00a0mila\u00a0€`,
       indices: data.bands.flatMap((band, i) =>
         band.lower !== null && band.lower >= lower && band.upper !== 0 && (upper === null || (band.upper !== null && band.upper <= upper)) ? [i] : []
       )
@@ -198,7 +198,7 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
       )
     );
     const millions = numberFormat(locale, { maximumFractionDigits: 1 }).format(data.total / 1_000_000);
-    lead.textContent = `${t`Nel ${data.taxYear} hanno dichiarato un reddito ${millions} milioni di persone. Sotto i 20.000 euro l’anno: ${under} di loro. Sopra i 50.000: ${over}.`} ${t`Qui vedi come si distribuiscono i redditi, fascia d’età per fascia d’età, e dove ti collochi tu.`}`;
+    lead.textContent = `${t`Nel ${data.taxYear} hanno dichiarato un reddito ${millions}\u00a0milioni di persone. Sotto i 20.000 euro l’anno: ${under} di loro. Sopra i 50.000: ${over}.`} ${t`Qui vedi come si distribuiscono i redditi, fascia d’età per fascia d’età, e dove ti collochi tu.`}`;
   }
 
   let openRow: number | null = null;
@@ -224,8 +224,8 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
     // su 42,8 milioni) sembra grande quanto le altre proprio dove ha la cella più scura.
     const compactCount = (total: number): string =>
       total >= 1_000_000
-        ? t`${numberFormat(locale, { maximumFractionDigits: 1 }).format(total / 1_000_000)} mln`
-        : t`${integer.format(Math.round(total / 1000))} mila`;
+        ? t`${numberFormat(locale, { maximumFractionDigits: 1 }).format(total / 1_000_000)}\u00a0mln`
+        : t`${integer.format(Math.round(total / 1000))}\u00a0mila`;
     // Il segno di percentuale anche nella vista stretta: "23" da solo non dice di che cosa
     // sia il 23. L'asterisco delle celle non pubblicate dalla fonte resta in coda.
     const withPercent = (value: string): string => (value.endsWith("*") ? value.slice(0, -1) + "%*" : value + "%");

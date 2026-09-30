@@ -189,7 +189,7 @@ void test("the first view shows every age and all incomes without personal input
     // La frase d'apertura riporta i numeri dello snapshot, non una promessa.
     assert.match(
       get("income-lead").textContent,
-      /^Nel 2024 hanno dichiarato un reddito 42,8 milioni di persone\. Sotto i 20\.000 euro l’anno: \d+% di loro\. Sopra i 50\.000: \d+%\./
+      /^Nel 2024 hanno dichiarato un reddito 42,8\u00a0milioni di persone\. Sotto i 20\.000 euro l’anno: \d+% di loro\. Sopra i 50\.000: \d+%\./
     );
     assert.equal(get("income-amount").value, "");
     assert.equal(get("income-result").innerHTML, "");
@@ -227,7 +227,7 @@ void test("comparison responds to age changes, zero, negative, large and invalid
     fire(get("income-age"), "change");
     assert.match(get("income-result").innerHTML, /Ages 25–44/);
     assert.match(get("income-result").innerHTML, /Compared with all of Italy/);
-    assert.match(get("income-lead").textContent, /^In 2024, 42\.8 million people declared an income\./);
+    assert.match(get("income-lead").textContent, /^In 2024, 42\.8\u00a0million people declared an income\./);
     for (const value of [0, -5000, 1e9]) {
       input.value = String(value);
       input.valueAsNumber = value;
@@ -257,14 +257,14 @@ void test("digitare non riscrive la scheda a ogni tasto: l'aggiornamento aspetta
       }
     });
     const first = get("income-result").innerHTML;
-    assert.match(first, /30\.000 €/);
+    assert.match(first, /30\.000\u00a0€/);
     input.value = "3";
     input.valueAsNumber = 3;
     fire(input, "input");
     // La regione aria-live non annuncia 3 €, 30 €, 300 € mentre si scrive.
     assert.equal(get("income-result").innerHTML, first);
     await new Promise(resolve => setTimeout(resolve, 700));
-    assert.match(get("income-result").innerHTML, /^(?!.*30\.000 €).*3 €/s);
+    assert.match(get("income-result").innerHTML, /^(?!.*30\.000\u00a0€).*3\u00a0€/s);
   });
 });
 

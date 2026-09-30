@@ -3,7 +3,7 @@
 // pagine. Aggiungere una pagina vuol dire aggiungere una voce a NAV_LINKS.
 
 import { must } from "../errors.ts";
-import { countLabel } from "./format.ts";
+import { countLabel, escapeHtml } from "./format.ts";
 import { LANG, localHref, otherLanguageHref, pagePath, t } from "./i18n.ts";
 // L'interruttore del tema si disegna DUE volte, ed e' voluto: su schermo largo sta fra gli
 // strumenti a destra, accanto alla scelta della lingua, perche' sono le due scelte che riguardano
@@ -170,7 +170,10 @@ export function renderSiteHeader(): void {
   const source: NavSource = isNavSourceKey(sourceKey) ? NAV_SOURCES[sourceKey] : NAV_SOURCES.mef;
   const path = pagePath();
   const isHome = path === "/";
-  const switchHref = otherLanguageHref(path);
+  // Il link dell’altra lingua porta con sé la domanda e il segno della pagina (?anno=, #scheda):
+  // chi cambia lingua a metà lettura ritrova la stessa scheda nello stesso stato. Arrivano
+  // dall’URL, cioè da chiunque abbia scritto il link: si escapano prima di finire nell’HTML.
+  const switchHref = escapeHtml(otherLanguageHref(path) + window.location.search + window.location.hash);
   const isCurrent = (link: NavLink): boolean => link.href === path || (isHome && link.href === "/#conti");
   const navHref = (link: NavLink): string => (isHome && link.href.startsWith("/#") ? link.href.slice(1) : localHref(link.href));
   // Il menu è a gruppi: ogni gruppo è un pulsante che apre l'elenco delle sue pagine,
@@ -217,6 +220,38 @@ export function renderSiteHeader(): void {
       <a class="source-link" href="${source.href}" target="_blank" rel="noreferrer">${t`Fonte:`} ${source.label} <span aria-hidden="true">↗</span></a>
     </div>
   `;
+  // Le schede aggiornano l'URL dopo che l'intestazione è stata scritta, e l'anno scelto col
+  // puntatore non ci finisce a ogni movimento: un attimo prima di seguire il link dell'altra
+  // lingua (anche col tasto centrale o dal menu del tasto destro) si chiede alle schede di
+  // scrivere il loro stato, e il link si rilegge dall'URL di adesso.
+  const updateLanguageLink = (event: Event): void => {
+    if (!(event.target instanceof Element) || !event.target.closest(".lang-toggle a")) return;
+    document.dispatchEvent(new CustomEvent("capturepagestate"));
+    const link = header.querySelector(".lang-toggle a");
+    if (link instanceof HTMLAnchorElement) link.href = otherLanguageHref(pagePath()) + window.location.search + window.location.hash;
+  };
+  header.addEventListener("click", updateLanguageLink, { capture: true });
+  header.addEventListener("auxclick", updateLanguageLink, { capture: true });
+  header.addEventListener("contextmenu", updateLanguageLink, { capture: true });
+}
+
+// Condividi un indirizzo: navigator.share dove c'è (telefono), altrimenti la copia negli appunti.
+// In nessuno dei due casi si apre una finestra che il lettore non ha chiesto. Quando si copia e
+// c'è un pulsante, il pulsante lo dice per due secondi: senza, il tocco non risponde e il lettore
+// lo ripete. La usano il carosello della home e il piede delle schede.
+export function sharePage(url: string, button: HTMLButtonElement | null = null): void {
+  if (typeof navigator.share === "function") {
+    void navigator.share({ url });
+    return;
+  }
+  void navigator.clipboard.writeText(url).then(() => {
+    if (!button) return;
+    const label = button.textContent;
+    button.textContent = t`Link copiato`;
+    window.setTimeout(() => {
+      button.textContent = label;
+    }, 2000);
+  });
 }
 
 // Apre o chiude un gruppo del menu: il pulsante dice se è aperto, l'elenco si mostra o si nasconde.

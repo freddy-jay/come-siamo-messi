@@ -71,11 +71,24 @@ export type PlaygroundId = "analysis" | "pensions" | "debt" | "wealth" | "homeAn
 // quando "nessuna voce aperta").
 export type SceneSelection = Record<string, string | number | null>;
 
+// Che cosa mostra una scheda, per l'interruttore «In euro di oggi»: le schede in euro lo
+// prendono, quelle in quota o in conteggio no, e dicono perché. Dichiarato dalla scena, mai
+// dedotto: una scheda che non lo dichiara non prende né l'interruttore né la frase.
+export type SceneAmounts = "euro" | "share" | "count";
+
 // Quello che ogni renderer di scena deve restituire: mountPlayground legge questi campi
 // senza guardie, quindi non possono mancare.
 export interface SceneView {
   title?: string;
   lead?: string;
+  amounts?: SceneAmounts;
+  // L'importo della risposta come la fonte lo pubblica, prima della rivalutazione: con
+  // l'interruttore acceso la risposta lo scrive sotto la cifra rivalutata. derived dice che è un
+  // calcolo del portale e non un dato pubblicato.
+  money?: { readonly year: number; readonly nominalValue: number | null; readonly derived?: boolean };
+  // La fila degli anni sotto una scena che non è una serie storica (una barra di un anno solo):
+  // key è la scelta della scena che l'anno scrive.
+  year?: { readonly key: string; readonly selected: number; readonly years: readonly number[] };
   controls: string;
   stage: string;
   readout: string;
@@ -85,7 +98,9 @@ export interface SceneView {
 }
 
 export interface PlaygroundController {
-  render(): void;
+  // Le pagine con più schede ridisegnano solo la scena che è cambiata; senza argomento si
+  // ridisegna tutto, perché è cambiato lo stato della pagina (rivalutazione, tema).
+  render(sceneId?: string): void;
   bind(): void;
 }
 
@@ -829,6 +844,10 @@ export interface PensionBeneficiariesRow {
   readonly oldAge: number;
   readonly survivors: number;
   readonly disability: number;
+  // I flag di Eurostat delle tre colonne, solo quando ce n'è uno ("b" = interruzione di serie,
+  // "p" = provvisorio…): la pagina segna l'interruzione sul grafico. Un anno senza flag non ha
+  // la chiave, come nelle righe del debito.
+  readonly flags?: EurostatFlags;
 }
 
 // projected distingue gli anni osservati dalla proiezione EUROPOP.
@@ -1465,6 +1484,7 @@ export interface PageElements {
   readonly driverList: HTMLElement | null;
   readonly pensionValue: HTMLElement | null;
   readonly pensionUnits: HTMLElement | null;
+  readonly pensionEuro: HTMLElement | null;
   readonly interestUnits: HTMLElement | null;
   readonly pensionChart: HTMLElement | null;
   readonly pensionSummary: HTMLElement | null;
@@ -1519,16 +1539,8 @@ export interface PageElements {
   readonly debtPlaygroundReadout: HTMLElement | null;
   readonly debtPlaygroundBoundary: HTMLElement | null;
   readonly debtPlaygroundSource: HTMLElement | null;
-  readonly pensionsDeck: HTMLElement | null;
   readonly pensionsPlayground: HTMLElement | null;
-  readonly pensionsPlaygroundNumber: HTMLElement | null;
-  readonly pensionsPlaygroundTitle: HTMLElement | null;
-  readonly pensionsPlaygroundLead: HTMLElement | null;
-  readonly pensionsPlaygroundControls: HTMLElement | null;
-  readonly pensionsPlaygroundStage: HTMLElement | null;
-  readonly pensionsPlaygroundReadout: HTMLElement | null;
-  readonly pensionsPlaygroundBoundary: HTMLElement | null;
-  readonly pensionsPlaygroundSource: HTMLElement | null;
+  readonly pensionsIntroAnswer: HTMLElement | null;
   readonly wealthDeck: HTMLElement | null;
   readonly wealthPlayground: HTMLElement | null;
   readonly wealthPlaygroundNumber: HTMLElement | null;

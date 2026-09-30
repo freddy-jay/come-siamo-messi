@@ -4,6 +4,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseEurostatCsv } from "./sync-households.ts";
 import type {
   EurostatDatasetRef,
+  EurostatFlags,
   PensionBeneficiariesRow,
   PensionCohortRow,
   PensionExpenditureRow,
@@ -55,9 +56,13 @@ export interface EurostatObservation {
   readonly flag: string | null;
 }
 
-// I valori di una colonna, indicizzati per anno. Qui, a differenza del debito, i flag di
-// qualità non entrano nello snapshot: la pagina delle pensioni non li mostra.
+// I valori di una colonna, indicizzati per anno. I flag di qualità entrano nello snapshot solo
+// per i beneficiari (vedi FlagsByYear): la pagina segna sul grafico un'interruzione di serie che
+// Eurostat dichiara, e non ne deve inventare una dove Eurostat non la dichiara.
 export type SeriesByYear = Readonly<Record<number, number>>;
+
+// I flag di una colonna, per anno: solo gli anni che ne hanno uno.
+export type FlagsByYear = Readonly<Record<number, string>>;
 
 // Una riga per anno con una colonna per misura. Le colonne cambiano da tabella a tabella
 // (spesa, entrate, beneficiari), perciò la riga ha una chiave aperta: quello che resta
@@ -144,6 +149,22 @@ function seriesToRows(rows: readonly EurostatObservation[], { scale = 1 }: Serie
       return [row.year, row.value * scale];
     })
   );
+}
+
+export function seriesFlags(rows: readonly EurostatObservation[]): FlagsByYear {
+  return Object.fromEntries(rows.flatMap((row): (readonly [number, string])[] => (row.flag ? [[row.year, row.flag]] : [])));
+}
+
+// I flag di un anno, colonna per colonna: undefined quando nessuna colonna ne ha uno, così la
+// riga di un anno definitivo non porta una chiave vuota.
+export function flagsForYear(columns: Readonly<Record<string, FlagsByYear>>, year: number): EurostatFlags | undefined {
+  const flags = Object.fromEntries(
+    Object.entries(columns).flatMap(([column, byYear]): (readonly [string, string])[] => {
+      const flag = byYear[year];
+      return flag ? [[column, flag]] : [];
+    })
+  );
+  return Object.keys(flags).length ? flags : undefined;
 }
 
 // La serie chiesta deve esserci: se manca, lo snapshot avrebbe una colonna muta e nessuno
@@ -279,6 +300,11 @@ export function buildSnapshot(seriesByMeasure: PensionSeriesByMeasure): Pensions
     ),
     "le entrate della protezione sociale"
   );
+  const beneficiaryFlags = {
+    oldAge: seriesFlags(seriesFor(seriesByMeasure, "beneficiariesOldAge")),
+    survivors: seriesFlags(seriesFor(seriesByMeasure, "beneficiariesSurvivors")),
+    disability: seriesFlags(seriesFor(seriesByMeasure, "beneficiariesDisability"))
+  };
   const beneficiaries = requireRows(
     keepComplete(
       mergeYearRows({
@@ -286,7 +312,11 @@ export function buildSnapshot(seriesByMeasure: PensionSeriesByMeasure): Pensions
         survivors: seriesToRows(seriesFor(seriesByMeasure, "beneficiariesSurvivors")),
         disability: seriesToRows(seriesFor(seriesByMeasure, "beneficiariesDisability"))
       }),
-      toBeneficiariesRow
+      row => {
+        const complete = toBeneficiariesRow(row);
+        const flags = flagsForYear(beneficiaryFlags, row.year);
+        return complete === null || flags === undefined ? complete : { ...complete, flags };
+      }
     ),
     "i beneficiari di pensione"
   );

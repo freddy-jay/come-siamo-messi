@@ -33,7 +33,7 @@ export function renderExecutionSummary(ctx: AppContext): void {
   const spendingNote =
     (unspentShare === null
       ? ""
-      : t`Rimasto sulla carta: ${formatBillions(unspent)}, cioè ${decimalFormatter.format(unspentShare)} euro ogni 100 autorizzati non sono stati pagati nell’anno. `) +
+      : t`Rimasto sulla carta: ${formatBillions(unspent)}, cioè ${decimalFormatter.format(unspentShare)}\u00a0euro ogni 100 autorizzati non sono stati pagati nell’anno. `) +
     t`Somme e scarti sono calcoli del portale.`;
   // Le entrate usano la stessa terna della spesa (legge di bilancio, autorizzato, incassato).
   // Con l'accertato al centro la sequenza a schermo era 728,8 poi 783,2 poi 728,4: primo e
@@ -42,7 +42,7 @@ export function renderExecutionSummary(ctx: AppContext): void {
   // spiegarli invece di infilarli nel testo piccolo di una casella.
   const revenueNote =
     t`Accertato, cioè il diritto a incassare maturato nell’anno: ${formatBillions(inc.assessed)}. ` +
-    (uncollectedShare === null ? "" : t`Di questi, ${decimalFormatter.format(uncollectedShare)} euro ogni 100 non sono ancora entrati in cassa. `) +
+    (uncollectedShare === null ? "" : t`Di questi, ${decimalFormatter.format(uncollectedShare)}\u00a0euro ogni 100 non sono ancora entrati in cassa. `) +
     (shortfall >= 0
       ? t`La riscossione resta ${formatBillions(shortfall)} sotto quanto il bilancio prevedeva a fine anno. `
       : t`La riscossione supera di ${formatBillions(-shortfall)} quanto il bilancio prevedeva a fine anno. `) +

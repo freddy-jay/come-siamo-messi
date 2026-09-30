@@ -329,9 +329,10 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
     // Le tacche: interi quando lo sono, un decimale quando serve ("97,5", mai "97.5").
     tick = numberFormat(locale, { maximumFractionDigits: 1 });
   const sign = (value: number): string => (value > 0 ? "+" : value < 0 ? "−" : "±");
-  const people = (value: number): string => (Math.abs(value) >= 1000 ? t`${one.format(Math.abs(value) / 1000)} mln` : t`${whole.format(Math.abs(value))} mila`);
+  const people = (value: number): string =>
+    Math.abs(value) >= 1000 ? t`${one.format(Math.abs(value) / 1000)}\u00a0mln` : t`${whole.format(Math.abs(value))}\u00a0mila`;
   const peopleDelta = (value: number): string => `${sign(value)}${people(value)}`;
-  const axisPeople = (value: number): string => (Math.abs(value) >= 1000 ? t`${tick.format(value / 1000)} mln` : t`${whole.format(value)} mila`);
+  const axisPeople = (value: number): string => (Math.abs(value) >= 1000 ? t`${tick.format(value / 1000)}\u00a0mln` : t`${whole.format(value)}\u00a0mila`);
   const percent = (value: number): string => `${one.format(value)}%`;
   const percentDelta = (value: number): string => `${sign(value)}${one.format(Math.abs(value))}%`;
   const periodLabel = (period: Period): string => (period.quarter ? t`T${period.quarter} ${period.year}` : String(period.year));
@@ -1194,7 +1195,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
           html: items
             .map(({ geo, item }) => {
               const diff = item.to - item.from;
-              const move = diff === 0 ? t`invariata` : t`${sign(diff)}${one.format(Math.abs(diff))} punti`;
+              const move = diff === 0 ? t`invariata` : t`${sign(diff)}${one.format(Math.abs(diff))}\u00a0punti`;
               const notes = [
                 t`da ${percent(item.from)} nel ${must(periods[span.base], "punto zero").year} a ${percent(item.to)} nel ${must(periods[item.end], "ultimo anno").year}`,
                 shown(geo) ? "" : t`linea spenta nel grafico`
@@ -1209,7 +1210,8 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
           eu = between("EU27_2020", span);
         if (!it) return "";
         const diff = it.to - it.from;
-        const move = diff > 0 ? t`${one.format(Math.abs(diff))} punti in più` : diff < 0 ? t`${one.format(Math.abs(diff))} punti in meno` : t`invariata`;
+        const move =
+          diff > 0 ? t`${one.format(Math.abs(diff))}\u00a0punti in più` : diff < 0 ? t`${one.format(Math.abs(diff))}\u00a0punti in meno` : t`invariata`;
         return `${t`Con il ${governmentName(government)} la pressione fiscale è passata da ${percent(it.from)} nel ${must(periods[span.base], "punto zero").year} a ${percent(it.to)} nel ${must(periods[it.end], "ultimo anno").year}: ${move}.`}${eu ? ` ${t`Nella UE-27 è passata da ${percent(eu.from)} nel ${must(periods[span.base], "punto zero").year} a ${percent(eu.to)} nel ${must(periods[eu.end], "ultimo anno").year}.`}` : ""}`;
       }
     });
