@@ -864,7 +864,10 @@ function scopeFor(run: E2ERun, opened: OpenedPage[]): CheckScope {
   return {
     open: async (path, options = {}) => {
       const page = await openPage(run, path, options);
-      opened.push({ page, label: pageLabel(path, options) });
+      // La stessa pagina aperta due volte nello stesso test: la seconda schermata non copre la prima.
+      const label = pageLabel(path, options);
+      const repeats = opened.filter(item => item.label === label || item.label.startsWith(`${label}-`)).length;
+      opened.push({ page, label: repeats === 0 ? label : `${label}-${repeats + 1}` });
       return page;
     }
   };
