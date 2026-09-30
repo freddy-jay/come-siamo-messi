@@ -782,8 +782,8 @@ export function mountCategoryBars(
   // Su contenitori stretti "1063,2 mld € · 34,3%" non sta né dentro né fuori dalla barra:
   // resta solo la percentuale, l'importo completo è nel riquadro di spiegazione e nei numeri sotto.
   const narrow = container.clientWidth > 0 && container.clientWidth < theme.chart.narrow;
-  // Sotto la stessa soglia anche le barre si assottigliano (--chart-bar-compact). La zona di tocco
-  // prende lo stesso spessore, così resta sovrapposta alla barra che copre (barGap "-100%").
+  // Sotto la stessa soglia anche le barre si assottigliano (--chart-bar-compact). Il tocco non
+  // dipende dallo spessore: lo raccoglie lo strato di disegno su tutta la riga (più sotto).
   const thickness = barThickness(theme, container.clientWidth);
   chart.setOption({
     animation: false,
@@ -792,7 +792,6 @@ export function mountCategoryBars(
     yAxis: {
       type: "category",
       inverse: true,
-      triggerEvent: true,
       data: items.map(item => item.short ?? item.label),
       axisLine: { show: false },
       axisTick: { show: false },
@@ -840,8 +839,8 @@ export function mountCategoryBars(
         }
       },
       {
-        // Zona di tocco invisibile larga quanto tutta la riga: una barra dell'1,8%
-        // sarebbe altrimenti quasi impossibile da centrare col dito.
+        // Zona invisibile sopra la barra, lunga quanto la traccia: con il mouse la manina compare
+        // anche accanto a una barra corta. Il tocco non passa di qui (vedi lo strato di disegno).
         type: "bar",
         barWidth: thickness,
         barGap: "-100%",
@@ -863,13 +862,30 @@ export function mountCategoryBars(
     }
   });
   if (!barsBound) {
-    chart.on("click", params => {
-      // Stessa guardia della barra a tasselli: senza stato il click non fa nulla.
+    // Il bersaglio è tutta la riga, dal nome alla fine della traccia, qualunque sia lo spessore
+    // della barra (18px sotto --chart-narrow): una voce dell'1,8% si sceglie toccando un punto
+    // qualsiasi della sua riga, alta circa 52px. Lo strato di disegno raccoglie il tocco ovunque;
+    // il punto si porta sullo zero dell'asse dei valori, dentro la griglia, e se ne tiene solo
+    // l'altezza, che dice la riga. Come in regioni.ts, sopra e sotto le righe non succede niente.
+    chart.getZr().on("click", event => {
+      // Stessa guardia della barra a tasselli: senza stato il tocco non fa nulla.
       const meta = ctx.chartCategoryBars.get(container);
       if (!meta) return;
-      const index = params.componentType === "yAxis" ? meta.items.findIndex(item => (item.short ?? item.label) === params.value) : params.dataIndex;
-      const item = meta.items[index];
-      if (item) meta.onSelectKey(item.key);
+      const point: readonly [number, number] = [chart.convertToPixel({ xAxisIndex: 0 }, 0) + 1, event.offsetY];
+      if (!chart.containPixel({ gridIndex: 0 }, point)) return;
+      const coords = chart.convertFromPixel({ seriesIndex: 0 }, point);
+      const item = coords ? meta.items[Math.round(coords[1])] : undefined;
+      if (!item) return;
+      // Sul telefono un tocco arriva due volte: dal touchend, che lo strato di disegno trasforma in
+      // click, e dal click che il browser simula subito dopo. La scelta ridisegna la scena con un
+      // grafico nuovo, spostato di qualche pixel, e il click simulato ci cadeva sopra scegliendo la
+      // riga accanto. Annullato il touchend, il browser non lo simula.
+      if (event.event?.type === "touchend") event.event.preventDefault();
+      // La scena si ridisegna dopo il giro dell'evento: rifatta durante il click, lo strato di
+      // disegno continuava a consegnarlo al grafico appena buttato, che lanciava un errore.
+      window.setTimeout(() => {
+        meta.onSelectKey(item.key);
+      }, 0);
     });
     new ResizeObserver(() => {
       // Quando la scena cambia il contenitore esce dal DOM ma l'osservatore scatta
