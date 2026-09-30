@@ -72,6 +72,12 @@
 
       <section class="accounts-section" id="conti">
         <div class="sankey-shell">
+          <!-- La domanda del menu e la risposta, prima dell'anno e della rivalutazione. Testo di riserva
+               con i numeri dello snapshot: app.js lo riscrive per l'anno e la lettura scelti. -->
+          <div class="account-head">
+            <h2>Da dove arrivano i soldi e dove finiscono?</h2>
+            <p data-account-answer>Nel 2025 il bilancio dello Stato autorizzava 941,6&nbsp;mld&nbsp;€ di spese a fronte di 754,6&nbsp;mld&nbsp;€ di entrate previste.</p>
+          </div>
           <div class="sankey-toolbar">
             <div><span class="live-dot"></span><strong id="account-edition">Rendiconto …</strong></div>
             <div class="sankey-toolbar-actions">
@@ -109,32 +115,13 @@
             </div>
             <div class="detail-breakdown" id="detail-breakdown"></div>
           </section>
-          <div class="account-kpis" id="account-kpis"></div>
+          <p class="account-flow-note" data-account-flow-note></p>
         </div>
 
         <div class="account-source-note">
-          <p><b>In breve.</b> Più una barra è lunga, o una striscia è larga, più soldi passano di lì. Quando apri una voce, le strisce più sottili sono disegnate a una larghezza minima per restare leggibili: il numero scritto accanto resta quello vero. “Da finanziare” è la differenza tra quello che entra e quello che esce: non è una tassa in più e non diventa automaticamente nuovo debito. Con “Rivalutato a oggi” attivo, gli anni passati sono tradotti in euro di oggi; il dato originale del MEF resta quello “Come pubblicato”. Le cifre sono le previsioni definitive di competenza del rendiconto: quanto era autorizzato a fine anno, non quanto è stato davvero pagato o incassato: <a href="/previsto-e-speso">il confronto è in Previsto e speso →</a></p>
+          <p>Le cifre sono previsioni definitive: le spese autorizzate e le entrate previste a fine anno, non quello che lo Stato ha davvero pagato o incassato. <a href="/previsto-e-speso">Il confronto con quanto è stato pagato e incassato è in Previsto e speso&nbsp;→</a></p>
           <div id="account-source-links"></div>
         </div>
-      </section>
-
-      <section class="analysis-section" id="movimenti">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow"><span></span> Cosa guardare</p>
-            <h2>Quali movimenti<br>meritano attenzione?</h2>
-          </div>
-          <p id="home-anomalies-lead">Qui mettiamo in evidenza le voci che quest’anno sono cambiate molto più del loro solito.</p>
-        </div>
-        <article class="analysis-playground" id="home-anomalies-playground">
-          <header class="playground-head">
-            <div class="playground-answer" data-playground-answer></div>
-            <div class="playground-controls" id="home-anomalies-controls"></div>
-          </header>
-          <div class="playground-stage" id="home-anomalies-stage"></div>
-          <div class="playground-readout" id="home-anomalies-readout" aria-live="polite"></div>
-          <footer class="playground-foot"><p id="home-anomalies-boundary"></p><p id="home-anomalies-source"></p></footer>
-        </article>
       </section>
 
       <section class="trend-section" id="andamento">
@@ -150,28 +137,6 @@
             <p class="history-summary-note" id="history-summary"></p>
             <div class="history-comparison" id="history-comparison"></div>
           </div>
-        </div>
-      </section>
-
-      <section class="next-section" id="domande">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow"><span></span> Le altre domande</p>
-            <h2>Tasse, redditi, pensioni,<br>debito, ricchezza, Europa.</h2>
-          </div>
-          <p>Il conto dello Stato è solo l’inizio. Ogni pagina risponde a una domanda con dati ufficiali: MEF e ISTAT per il bilancio e l’inflazione, Eurostat per pensioni e debito, Banca d’Italia per la ricchezza delle famiglie, Presidenza del Consiglio per entrate e spese pubbliche di ogni regione.</p>
-        </div>
-        <div class="next-grid"><a href="/regioni"><span>Regioni</span><h3>Quali regioni versano più di quanto ricevono?</h3><p>Residuo fiscale regione per regione dal 2000, con i Conti Pubblici Territoriali della Presidenza del Consiglio.</p></a>
-          <a href="/europa"><span>Europa</span><h3>E rispetto ai francesi? Ai tedeschi?</h3><p>Debito, sanità, scuola: confronta tutti i 27 Stati UE, con classifica e valori per abitante.</p></a>
-          <a href="/lavoro"><span>Lavoro</span><h3>Chi ha creato più posti di lavoro?</h3><p>Occupati, disoccupati e inattivi trimestre per trimestre dal 2009, con i governi in carica sullo sfondo. Dati Eurostat.</p></a>
-          <a href="/crescita"><span>Crescita</span><h3>L’Italia cresce meno degli altri?</h3><p>Il PIL italiano contro la media europea e gli altri paesi dal 2000, governo per governo. Dati Eurostat.</p></a>
-          <a href="/pressione-fiscale"><span>Pressione fiscale</span><h3>Le tasse sono salite o scese, e con chi al governo?</h3><p>Tasse e contributi in rapporto al PIL dal 1995, Italia ed Europa, con i governi in carica sullo sfondo. Dati Eurostat.</p></a>
-          <a href="/le-mie-tasse"><span>Le mie tasse</span><h3>Dove vanno le mie tasse?</h3><p>Stima la tua IRPEF e vedi come si divide tra le voci di spesa del bilancio dello Stato.</p></a>
-          <a href="/redditi"><span>Redditi</span><h3>Quanto dichiarano gli italiani, e tu dove ti collochi?</h3><p>Le classi di reddito per fascia d’età nelle dichiarazioni raccolte dal MEF, con il tuo confronto.</p></a>
-          <a href="/previsto-e-speso"><span>Previsto e speso</span><h3>Quanto era previsto e quanto è uscito davvero?</h3><p>Legge di bilancio, spese autorizzate e pagamenti a confronto, anno per anno.</p></a>
-          <a href="/pensioni"><span>Pensioni</span><h3>Quanto costano le pensioni e chi le paga?</h3><p>Spesa pensionistica, finanziamento e beneficiari, con i dati Eurostat trasmessi da ISTAT.</p></a>
-          <a href="/debito-pubblico"><span>Debito pubblico</span><h3>Quanto debito abbiamo e chi lo possiede?</h3><p>Quanto è, in che forma, chi lo detiene e quanto costa in interessi, con i dati Eurostat.</p></a>
-          <a href="/ricchezza"><span>Ricchezza</span><h3>Quanto sono ricche le famiglie italiane?</h3><p>Patrimonio per decili e dove ti collochi, con i conti distributivi della Banca d’Italia.</p></a>
         </div>
       </section>
 

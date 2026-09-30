@@ -9,25 +9,22 @@
 // saltare la home.
 
 import { renderEchartsSparkline, type MiniBar } from "./charts.ts";
-import { countLabel, decimalFormatter, formatBillions, formatPersonCount, formatPersonRound, numberFormatter } from "./format.ts";
-import { missionLabel, stateMissions } from "./budget.ts";
+import { formatBillions, formatPersonCount, formatPersonRound, numberFormatter } from "./format.ts";
 import { localHref, t } from "./i18n.ts";
 import { onThemeChange } from "./theme-switch.ts";
 import { escapeHtml, escapeLabel, tidyLabel } from "../text.ts";
-import { NAV_GROUPS, NAV_LINKS, sharePage, type NavGroupId } from "./nav.ts";
+import { NAV_LINKS, sharePage } from "./nav.ts";
 import { must, mustBe, SnapshotError } from "../errors.ts";
 import {
   isComeVaSnapshot,
   isDebtSnapshot,
   isIncomeSnapshot,
   isPensionsSnapshot,
-  isStateAccountSnapshot,
   isWealthSnapshot,
   type ComeVaSnapshot,
   type DebtSnapshot,
   type IncomeSnapshot,
   type PensionsSnapshot,
-  type StateAccountSnapshot,
   type SnapshotGuard,
   type WealthSnapshot
 } from "../types.ts";
@@ -56,25 +53,13 @@ interface QuestionAnswer {
 interface QuestionCard {
   readonly href: string;
   readonly source: string;
-  // Che cosa c’è scritto sul pulsante. Quasi sempre è "Apri la pagina", perché la pagina
-  // è una risposta già scritta; la scheda delle tasse porta invece a un calcolo che il
-  // lettore fa lui, e dirglielo sul pulsante è mezza risposta in più.
-  readonly cta?: string | undefined;
   readonly load: () => Promise<QuestionAnswer | null>;
 }
 
-function questionCard<T>(
-  href: string,
-  source: string,
-  path: string,
-  guard: SnapshotGuard<T>,
-  answer: (snapshot: T) => QuestionAnswer | null,
-  cta?: string
-): QuestionCard {
+function questionCard<T>(href: string, source: string, path: string, guard: SnapshotGuard<T>, answer: (snapshot: T) => QuestionAnswer | null): QuestionCard {
   return {
     href,
     source,
-    cta,
     load: async () => {
       const response = await fetch(path);
       if (!response.ok) throw new SnapshotError(path, `risposta ${response.status}`);
@@ -272,86 +257,30 @@ function incomeCard(): QuestionCard {
   });
 }
 
-// La scheda delle tasse chiude il carosello. È l’unica che porta a un calcolo invece che a
-// una pagina già scritta, ma apre lo stesso con un fatto e non con un invito: la voce più
-// grande del bilancio e quanto pesa. Il numero è una quota del rendiconto, non una stima:
-// l’IRPEF del lettore non si può sapere finché non la scrive lui, e mettere qui una cifra
-// media vorrebbe dire dargli la risposta di un altro.
-//
-// Sono spese autorizzate (previsioni definitive di competenza), non soldi già usciti: la
-// frase dice "che il bilancio autorizza a spendere" e non "che lo Stato spende".
-function taxCard(): QuestionCard {
-  return questionCard(
-    "/le-mie-tasse",
-    t`Le mie tasse · MEF`,
-    "/data/state-account.json",
-    isStateAccountSnapshot,
-    (snapshot: StateAccountSnapshot) => {
-      const row = snapshot.series.at(-1);
-      if (!row) return null;
-      const missions = stateMissions(row);
-      const total = missions.reduce((sum, item) => sum + item.value, 0);
-      const first = missions[0];
-      if (!first || total <= 0) return null;
-      return {
-        value: t`${decimalFormatter.format((first.value / total) * 100)}%`,
-        // La frase deve dire dove vanno, che è la domanda: "è la voce più grande" senza il
-        // nome lasciava la scheda senza risposta, con la destinazione nel solo tooltip. Il
-        // nome sta dopo i due punti e non dentro la frase, perché MISSION_LABELS sono titoli
-        // di elenco ("Soldi a Regioni e Comuni (dentro c’è la sanità)"): dietro un "va a" non
-        // reggono, dopo i due punti sì, e vale per qualunque missione risulti la prima.
-        // Quello ufficiale del rendiconto resta raggiungibile nel tooltip del grafico.
-        //
-        // Il numero delle altre voci viene dai dati e passa da countLabel: scritto a mano
-        // ("le altre trentatré") diventerebbe falso al primo rendiconto con una missione
-        // in più, e senza countLabel direbbe "1 voci".
-        sentence: t`di ogni euro che il bilancio ${row.year} autorizza a spendere va alla voce più grande: ${missionLabel(first.code) ?? tidyLabel(first.label)}. Le altre ${countLabel(missions.length - 1, t`voce`, t`voci`)} si dividono il resto.`,
-        // Le 34 missioni in ordine di grandezza. L’asse resta muto perché i loro nomi sono
-        // lunghi quanto mezza scheda. Nel tooltip va il nome ufficiale del rendiconto, non
-        // quello riscritto: la frase sopra usa già il nome in italiano corrente, e la regola
-        // di casa vuole che dove compare un nome riscritto quello ufficiale resti a portata.
-        bars: missions.map(item => ({ label: tidyLabel(item.label), value: item.value, axisLabel: "" })),
-        formatValue: formatBillions,
-        highlight: 0
-      };
-    },
-    t`Calcola le mie tasse`
-  );
-}
-
 // L'ordine è quello in cui le schede si incontrano scorrendo: si apre sul debito, che è la
-// domanda che porta più lettori da fuori, e si chiude sulle tasse, che è la più personale.
+// domanda che porta più lettori da fuori. Sono cinque, e ognuna risponde con un fatto preso
+// dal suo snapshot. La sesta, "Dove vanno le mie tasse?", è uscita: rispondeva con la quota
+// della voce più grande del bilancio, una cifra che da sola non si capiva, e alla stessa
+// domanda risponde il conto dello Stato subito sotto il carosello.
 function questionCards(): readonly QuestionCard[] {
-  return [debtCard(), pensionsCard(), labourCard(), wealthCard(), incomeCard(), taxCard()];
+  return [debtCard(), pensionsCard(), labourCard(), wealthCard(), incomeCard()];
 }
 
 function cardMarkup(card: QuestionCard, index: number): string {
   const link = NAV_LINKS.find(item => item.href === card.href);
   if (!link) return "";
   return (
-    `<article class="question-slide" data-group="${escapeHtml(link.group)}" data-slide="${index}">` +
+    `<article class="question-slide" data-slide="${index}">` +
     `<p class="question-slide-source">${escapeLabel(card.source)}</p>` +
     `<h3>${escapeLabel(link.question)}</h3>` +
     `<p class="question-slide-value" data-slide-value><span class="value-skeleton" aria-hidden="true"></span></p>` +
     `<p class="question-slide-lead" data-slide-lead>${escapeLabel(link.blurb)}</p>` +
     `<div class="question-slide-spark" data-slide-spark role="img" aria-label="${escapeLabel(t`Andamento degli ultimi anni`)}"></div>` +
     `<div class="question-slide-actions">` +
-    `<a class="question-slide-open" href="${localHref(card.href)}">${escapeLabel(card.cta ?? t`Apri la pagina`)}</a>` +
+    `<a class="question-slide-open" href="${localHref(card.href)}">${escapeLabel(t`Apri la pagina`)}</a>` +
     `<button type="button" class="question-slide-share" data-slide-share="${escapeHtml(card.href)}" aria-label="${t`Condividi questa domanda`}">↗</button>` +
     `</div></article>`
   );
-}
-
-// Le pastiglie dei temi sotto al carosello: i tre gruppi del menu più "Tutte". Filtrano le
-// schede nascondendole, non ricostruendo la fila: il carosello sta scorrendo sotto il dito.
-function themeChipsMarkup(): string {
-  const chip = (id: string, label: string, active: boolean): string =>
-    `<button type="button" class="question-theme${active ? " active" : ""}" data-question-theme="${escapeHtml(id)}" aria-pressed="${active}">${escapeLabel(label)}</button>`;
-  return chip("all", t`Tutte`, true) + NAV_GROUPS.map(group => chip(group.id, group.label, false)).join("");
-}
-
-function isGroupId(value: string): value is NavGroupId {
-  return NAV_GROUPS.some(group => group.id === value);
 }
 
 // La cifra e la frase entrano appena arriva lo snapshot della scheda: sono la risposta, e
@@ -410,8 +339,8 @@ function drawSpark({ node, answer }: FilledCard, startYear: number | null): void
 // Gli indicatori sono le posizioni in cui la fila si può fermare, non le schede: con tre
 // schede visibili su cinque le posizioni raggiungibili sono tre, e cinque punti sopra tre
 // posizioni saltano per forza — al secondo tocco il punto acceso non era quello scelto. Il
-// numero dei punti si rifà a ogni ridimensionamento e a ogni filtro dei temi, perché quante
-// schede si vedono insieme dipende dalla larghezza.
+// numero dei punti si rifà a ogni ridimensionamento, perché quante schede si vedono insieme
+// dipende dalla larghezza.
 //
 // Prima qui c’era un IntersectionObserver: segue bene una scheda per volta, ma quando se ne
 // vedono tre accende l’ultima entrata nella finestra, cioè l’opposto di quella a cui si è
@@ -423,8 +352,8 @@ interface Indicators {
   readonly current: () => number;
 }
 
-function visibleSlides(track: HTMLElement): readonly HTMLElement[] {
-  return [...track.querySelectorAll(".question-slide")].map(node => mustBe(node, HTMLElement, ".question-slide")).filter(slide => !slide.hidden);
+function trackSlides(track: HTMLElement): readonly HTMLElement[] {
+  return [...track.querySelectorAll(".question-slide")].map(node => mustBe(node, HTMLElement, ".question-slide"));
 }
 
 // La scheda a cui si è arrivati: quella con il bordo sinistro più vicino al bordo sinistro
@@ -461,9 +390,9 @@ function trackGap(track: HTMLElement): number {
 }
 
 function bindIndicators(track: HTMLElement, dots: HTMLElement, counter: HTMLElement | null): Indicators {
-  let slides = visibleSlides(track);
-  // Il numero dei punti cambia solo quando cambia la larghezza o il filtro, non a ogni
-  // scorrimento: ridisegnarli sotto il dito toglierebbe il fuoco al punto appena toccato.
+  let slides = trackSlides(track);
+  // Il numero dei punti cambia solo quando cambia la larghezza, non a ogni scorrimento:
+  // ridisegnarli sotto il dito toglierebbe il fuoco al punto appena toccato.
   const drawDots = (): void => {
     const stops = Math.max(slides.length - slidesPerView(track, slides) + 1, 1);
     dots.hidden = stops < 2;
@@ -483,7 +412,7 @@ function bindIndicators(track: HTMLElement, dots: HTMLElement, counter: HTMLElem
     if (counter) counter.textContent = t`Domanda ${index + 1} di ${slides.length}`;
   };
   const refresh = (): void => {
-    slides = visibleSlides(track);
+    slides = trackSlides(track);
     drawDots();
     showState();
   };
@@ -537,8 +466,10 @@ export function renderHomeCarousel(): void {
     `<div class="question-steps"><button type="button" class="question-step" data-question-step="-1" aria-label="${t`Domanda precedente`}"><span aria-hidden="true">‹</span></button>` +
     `<button type="button" class="question-step" data-question-step="1" aria-label="${t`Domanda successiva`}"><span aria-hidden="true">›</span></button></div></div>` +
     `<div class="question-track" data-question-track>${cards.map((card, index) => cardMarkup(card, index)).join("")}</div>` +
-    `<div class="question-dots" role="group" aria-label="${t`Vai a una domanda`}" data-question-dots></div>` +
-    `<div class="question-themes" role="group" aria-label="${t`Filtra le domande per tema`}">${themeChipsMarkup()}</div>`;
+    // Sotto la fila solo i punti. Le pastiglie dei temi (Tutte e i tre gruppi del menu) sono
+    // uscite: con cinque schede filtrare non serviva, ripetevano i gruppi del menu, e «E
+    // rispetto agli altri?» svuotava il carosello, perché nessuna scheda sta in quel gruppo.
+    `<div class="question-dots" role="group" aria-label="${t`Vai a una domanda`}" data-question-dots></div>`;
   const track = mustBe(container.querySelector("[data-question-track]"), HTMLElement, "[data-question-track]");
   const counter = container.querySelector("[data-question-counter]");
   const indicators = bindIndicators(
@@ -582,28 +513,7 @@ export function renderHomeCarousel(): void {
     const dot = target.closest("[data-dot]");
     if (dot) {
       const index = Number(must(mustBe(dot, HTMLElement, "[data-dot]").dataset["dot"], "data-dot"));
-      // Il punto porta alla sua posizione fra quelle visibili: con un tema attivo le schede
-      // nascoste non contano, e cercare la scheda per data-slide porterebbe a una nascosta.
       scrollToSlide(track, indicators.slides(), index);
-      indicators.refresh();
-      steps();
-      return;
-    }
-    const theme = target.closest("[data-question-theme]");
-    if (theme) {
-      const chosen = must(mustBe(theme, HTMLElement, "[data-question-theme]").dataset["questionTheme"], "data-question-theme");
-      container.querySelectorAll("[data-question-theme]").forEach(node => {
-        const chip = mustBe(node, HTMLButtonElement, "[data-question-theme]");
-        const active = chip.dataset["questionTheme"] === chosen;
-        chip.classList.toggle("active", active);
-        chip.setAttribute("aria-pressed", String(active));
-      });
-      track.querySelectorAll(".question-slide").forEach(node => {
-        const slide = mustBe(node, HTMLElement, ".question-slide");
-        slide.hidden = isGroupId(chosen) && slide.dataset["group"] !== chosen;
-      });
-      track.scrollLeft = 0;
-      // Il filtro cambia quante schede ci sono, quindi quante posizioni e quanti punti.
       indicators.refresh();
       steps();
       return;
@@ -642,7 +552,7 @@ export function renderHomeCarousel(): void {
     // tema le cinque tele restavano con la tinta di prima (la linea sul primario del tema
     // chiaro dentro una scheda diventata scura) mentre il resto della pagina si ripitturava.
     // Si ridisegna solo il grafico, non la fila: rifare il markup perderebbe la posizione
-    // dello scorrimento e la pastiglia del tema selezionata.
+    // dello scorrimento.
     onThemeChange(draw);
   });
 }

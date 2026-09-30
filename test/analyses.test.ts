@@ -102,7 +102,11 @@ void test("l’interfaccia presenta una sola scena interattiva per tutte le doma
   for (const id of ["budget", "taxes", "rigidity", "governments", "households"]) {
     assert.match(deckSource, new RegExp(`id: "${id}"`), `${id} deve far parte del mazzo minimo "Tocca a te"`);
   }
-  assert.doesNotMatch(deckSource, /id: "anomalies"/, "anomalies è stata spostata in home, sotto il Sankey, non è più una scheda del mazzo minimo di Analisi");
+  assert.doesNotMatch(
+    deckSource,
+    /id: "anomalies"/,
+    "anomalies non è una scheda del mazzo minimo di Analisi (e dal 30 settembre 2026 non è più neanche in home)"
+  );
   for (const id of ["collection", "monthly", "employment", "eu", "future-pensions"]) {
     assert.doesNotMatch(app, new RegExp(`id: "${id}"`), `${id} non deve più esistere: accorpata o rimossa`);
   }

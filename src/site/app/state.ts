@@ -29,24 +29,6 @@ export function isBalanceMeasure(measure: AccountMeasure): measure is BalanceMea
   return BALANCE_MEASURES.some(item => item === measure);
 }
 
-// La variazione di un saldo si scrive in euro e a parole, mai in percentuale.
-export function balanceChangeNote(current: number, previous: number, previousYear: number): string {
-  if (!Number.isFinite(current) || !Number.isFinite(previous)) return t`nessun confronto`;
-  const currentGap = current < 0;
-  const previousGap = previous < 0;
-  if (currentGap !== previousGap) {
-    return previousGap
-      ? t`nel ${previousYear} c’erano ${formatBillions(-previous)} da finanziare`
-      : t`nel ${previousYear} c’era un avanzo di ${formatBillions(previous)}`;
-  }
-  const difference = Math.abs(current) - Math.abs(previous);
-  const amount = formatBillions(Math.abs(difference));
-  if (currentGap) {
-    return difference < 0 ? t`${amount} in meno da finanziare rispetto al ${previousYear}` : t`${amount} in più da finanziare rispetto al ${previousYear}`;
-  }
-  return difference < 0 ? t`${amount} di avanzo in meno rispetto al ${previousYear}` : t`${amount} di avanzo in più rispetto al ${previousYear}`;
-}
-
 // Solo la direzione, senza ripetere la cifra già stampata in grande accanto.
 export function balanceDirectionNote(current: number, previous: number): string {
   if (!Number.isFinite(current) || !Number.isFinite(previous)) return t`nessun confronto`;

@@ -30,6 +30,10 @@ Nello stesso giro, catalogo e atlante sono usciti da navbar e homepage verso `/c
 
 La scheda “Quali movimenti meritano attenzione?” rispondeva a una domanda generale (“che cosa è cambiato quest’anno”) più vicina al resto della sezione “I conti” — Sankey e andamento storico — che al mazzo di domande interattive dell’Analisi, che nel frattempo si era specializzato su confronti più mirati (imposte, rigidità, governi…). È stata quindi promossa a sezione fissa della homepage, subito sotto il Sankey: stessa scena, stessi controlli, nessun dato nuovo. Il mazzo minimo “Tocca a te” su Analisi resta a 5 schede.
 
+## 30 settembre 2026 — la home si alleggerisce
+
+La home apre col carosello di cinque domande, ciascuna con un fatto, e col conto dello Stato: la domanda di «I conti», la frase con le spese autorizzate e le entrate previste dell’anno, poi l’anno e la rivalutazione. Escono la scheda «Dove vanno le mie tasse?» del carosello, le pastiglie dei temi, la griglia «Le altre domande» (le pagine le elencano il menu e il piè di pagina) e le tre tessere sotto il diagramma, che ripetevano le cifre della frase. Esce anche «Quali movimenti meritano attenzione?»: il punteggio del portale (distanza dalla storia della voce per il suo peso sul bilancio) non si leggeva in una volta sola, e la scheda non aveva un’altra pagina; resta nel registro qui sotto (§6) come analisi tolta. La nota sotto il conto dice solo che cosa sono le cifre (previsioni definitive, non pagamenti né incassi) e rimanda a Previsto e speso.
+
 ## Analisi già scelta
 
 ### 1. Da dove arriva e dove va il denaro?
@@ -54,7 +58,7 @@ La scheda “Quali movimenti meritano attenzione?” rispondeva a una domanda ge
 
 ### 6. Quali movimenti meritano attenzione?
 
-**Scelta: pubblicata come segnalatore, non come verdetto — ora in homepage, sotto il Sankey, non più nel mazzo di Analisi.** Bolle proporzionali evidenziano i cambiamenti grandi rispetto alla storia della stessa voce e al loro peso sul bilancio; il testo apre con il movimento più insolito dell’anno selezionato invece di descrivere per prima il meccanismo del radar. Il linguaggio non suggerisce frode o spreco; le discontinuità di classificazione restano un limite dichiarato.
+**Scelta: pubblicata come segnalatore, non come verdetto, poi tolta (30 settembre 2026): era in homepage, sotto il Sankey, e prima nel mazzo di Analisi.** Bolle proporzionali evidenziano i cambiamenti grandi rispetto alla storia della stessa voce e al loro peso sul bilancio; il testo apre con il movimento più insolito dell’anno selezionato invece di descrivere per prima il meccanismo del radar. Il linguaggio non suggerisce frode o spreco; le discontinuità di classificazione restano un limite dichiarato.
 
 ### 7. Quali imposte sostengono maggiormente le entrate?
 

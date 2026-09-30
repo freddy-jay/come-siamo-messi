@@ -857,7 +857,7 @@ html.nav-locked { overflow: hidden; }
 .explorer-intro :is(h2, h3), .history-copy h3, .income-page h2 {
   font: 700 var(--type-title-1)/1.02 var(--font-display); letter-spacing: var(--tracking-narrow); text-wrap: balance;
 }
-.analysis-card :is(h2, h3), .driver-head h3, .playground-head :is(h2, h3), .detail-copy h3, dialog h2 {
+.analysis-card :is(h2, h3), .driver-head h3, .playground-head :is(h2, h3), .detail-copy h3, dialog h2, .account-head h2 {
   font: 700 var(--type-title-2)/1.1 var(--font-display); letter-spacing: var(--tracking-narrow); text-wrap: balance;
 }
 .question-slide h3, .inflation-panel :is(h2, h3), .tax-facts-grid h4, .atlas-card h3, .connection-card h3 {
@@ -912,7 +912,6 @@ html.nav-locked { overflow: hidden; }
    due) e lo scarto va diviso fra tutti gli spazi invece di raccogliersi in un buco solo
    sopra il grafico — sul telefono erano 130px di vuoto in mezzo a quattro schede su cinque. */
 .question-slide { scroll-snap-align: start; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
-.question-slide[hidden] { display: none; }
 .question-slide:first-child { box-shadow: var(--elevation-medium); }
 .question-slide-source { margin: 0; color: var(--primary); font-size: 14px; font-weight: 700; }
 /* La domanda tiene sempre almeno due righe: a 1280px "Chi ha creato più posti di lavoro?" ne
@@ -932,13 +931,6 @@ html.nav-locked { overflow: hidden; }
 .question-dot { width: 20px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 .question-dot::before { content: ""; width: 6px; height: 6px; border-radius: var(--radius-pill); background: var(--line-strong); transition: width .2s; }
 .question-dot.active::before { width: 20px; background: var(--ink); }
-/* I temi scorrono su una riga sola, mai su due: a capo diventerebbero un secondo menu. */
-/* Come il mazzo delle schede: 4px di spazio per l'anello di fuoco dentro una riga che scorre, con
-   il margine negativo che lascia le pillole dove stavano. */
-.question-themes { display: flex; gap: 8px; margin: 14px -2px 0; overflow-x: auto; scrollbar-width: none; padding: 4px; scroll-padding-inline: 4px; }
-.question-themes::-webkit-scrollbar { display: none; }
-.question-theme { flex: none; min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--card); color: var(--ink-secondary); font-size: 14px; font-weight: 700; cursor: pointer; }
-.question-theme.active { border-color: var(--primary); background: var(--primary); color: var(--on-primary); }
 
 @media (prefers-reduced-motion: reduce) {
   .question-track { scroll-behavior: auto; }
@@ -961,9 +953,16 @@ html.nav-locked { overflow: hidden; }
 .history-copy label span { color: var(--muted); font-size: 12px; font-weight: 700; }
 .history-copy select { border: 0; color: var(--ink); background: transparent; font-weight: 700; cursor: pointer; }
 .sankey-shell { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
-.sankey-toolbar { min-height: 64px; padding: 8px 24px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px; font-weight: 700; }
+/* La domanda del conto (quella del menu) e la risposta con le due cifre, prima dell'anno e della
+   rivalutazione: il lettore sa che cosa guarda prima di toccare un comando. */
+.account-head { padding: 24px 24px 8px; }
+.account-head h2 { margin: 0 0 8px; }
+.account-head p { max-width: var(--measure); margin: 0; color: var(--ink-secondary); font-size: var(--type-lead); line-height: 1.55; text-wrap: pretty; }
+/* Quando anno, lettura e suggerimento non stanno sulla riga di «Rendiconto 2025» (a 820px) la
+   riga va a capo intera, invece di spezzare le parole dentro le pillole («Come / pubblicato»). */
+.sankey-toolbar { min-height: 64px; padding: 8px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px; font-weight: 700; }
 .sankey-toolbar > div { display: flex; align-items: center; gap: 8px; color: var(--ink); }
-.sankey-toolbar .sankey-toolbar-actions { gap: 16px; color: var(--muted); }
+.sankey-toolbar .sankey-toolbar-actions { flex-wrap: wrap; gap: 16px; color: var(--muted); }
 .sankey-year { min-height: 52px; padding: 4px 12px; display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--card); }
 .sankey-year span { color: var(--muted); font-size: 14px; }
 .sankey-year select { border: 0; color: var(--ink); background: transparent; font-size: 12px; font-weight: 700; cursor: pointer; }
@@ -1006,14 +1005,9 @@ html.nav-locked { overflow: hidden; }
 /* È la riga che distingue la fonte dal calcolo del portale: il grigio più chiaro di prima dava
    3,3:1 su var(--surface-soft), sotto il minimo AA. */
 .detail-breakdown > p { margin: 16px 0 0; color: var(--muted); font-size: 14px; }
-.account-kpis { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); }
-.account-kpi { min-height: 145px; padding: 24px 24px; border-right: 1px solid var(--line); }
-.account-kpi:last-child { border-right: 0; }
-.account-kpi small { color: var(--muted); font-size: 12px; font-weight: 700; }
-.account-kpi strong { margin: 8px 0 4px; display: block; font-family: var(--font-display); font-size: clamp(24px, 2.5vw, 40px); line-height: 1; letter-spacing: var(--tracking-narrow); }
-.account-kpi p { margin: 0; color: var(--muted); font-size: 14px; }
-.account-kpi .positive { color: var(--primary); }
-.account-kpi .negative { color: var(--negative-ink); }
+/* Sotto il diagramma, che cosa vuol dire «Da finanziare» (o l'avanzo). Prima qui c'erano tre
+   tessere che ripetevano in grande le cifre della frase in cima alla scheda. */
+.account-flow-note { margin: 0; padding: 16px 24px 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
 .history-panel { margin-top: 20px; padding: 40px; display: grid; grid-template-columns: .32fr .68fr; gap: 56px; border-radius: var(--radius); color: var(--on-dark); background: var(--surface-dark); }
 .history-copy .eyebrow { color: var(--on-dark-accent); }
 .history-copy h3 { margin: 0 0 20px; }
@@ -1028,6 +1022,8 @@ html.nav-locked { overflow: hidden; }
 .account-source-note { margin-top: 20px; padding: 20px 4px 0; display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: start; color: var(--ink-secondary); font-size: 14px; }
 .account-source-note p { max-width: 770px; margin: 0; }
 .account-source-note a { display: block; color: var(--primary); font-weight: 700; text-align: right; }
+/* Il rimando a Previsto e speso è la seconda frase della nota: segue la prima, non va a capo da solo. */
+.account-source-note p a { display: inline; }
 .analysis-section { padding-top: 20px; background: var(--paper); }
 .analysis-section .section-heading { margin-bottom: 40px; }
 .analysis-toolbar { margin-bottom: 24px; display: flex; align-items: center; gap: 12px; }
@@ -1329,23 +1325,6 @@ html.nav-locked { overflow: hidden; }
    ingrandita e inclinata era quella con il valore più piccolo della serie. */
 .flow-step.accent { color: var(--on-primary); border-color: var(--primary); background: var(--primary); }
 .flow-step.accent span, .flow-step.accent small { color: var(--on-primary); }
-.bubble-note { max-width: 62ch; margin: 0 0 4px; color: var(--muted); font-size: 12px; text-align: center; }
-.bubble-columns { width: 100%; display: flex; gap: 32px; align-items: flex-start; justify-content: center; }
-.bubble-columns > .bubble-group { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; }
-.bubble-columns > .bubble-group:first-child:not(:last-child) { padding-right: 32px; border-right: 1px dashed var(--line); }
-.bubble-group > p { margin: 0 0 20px; color: var(--muted); font-size: 12px; font-weight: 700; }
-.bubble-field { width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px; }
-/* Le bolle non giudicano la direzione. "In aumento" stava sul verde menta e "in calo" sul rosa, i
-   colori di "fonte diretta" e "fonte parziale": dicevano che spendere di più è bene e di meno è
-   male, la lettura che il sankey rifiuta nel suo commento. La colonna e il segno dicono la
-   direzione; il colore dice solo quale bolla è scelta, come ogni altra scelta fra i dati. */
-.data-bubble { --size: 150px; width: var(--size); height: var(--size); padding: calc(var(--size) * .16); display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 50%; color: var(--ink); background: var(--surface-soft); text-align: center; cursor: pointer; transition: transform .18s, box-shadow .18s; }
-/* La bolla si solleva ma non si inclina: la sua misura è un dato, e l'inclinazione è della cornice. */
-.data-bubble:hover, .data-bubble:focus-visible, .data-bubble.selected { z-index: 2; transform: translateY(-7px); box-shadow: var(--elevation-medium); }
-.data-bubble.selected { color: var(--on-selected); border-color: var(--selected); background: var(--selected); }
-/* L'importo non va spezzato: andando a capo lasciava il simbolo euro da solo su una riga. */
-.data-bubble b { max-width: 100%; font-family: var(--font-display); font-size: clamp(16px, calc(var(--size) * .13), 24px); letter-spacing: var(--tracking-short); line-height: 1; white-space: nowrap; }
-.data-bubble span { max-width: 100%; margin-top: 8px; font-size: clamp(12px, calc(var(--size) * .066), 12px); font-weight: 700; line-height: 1.15; }
 .stack-board { width: min(100%, 980px); }
 .stack-total { margin-bottom: 16px; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
 .stack-total b { font-family: var(--font-display); font-size: clamp(32px, 5vw, var(--type-hero-figure)); letter-spacing: var(--tracking-narrow); line-height: 1; }
@@ -1522,16 +1501,13 @@ i.mix-financial { background: var(--stack-3); }
 .execution-grid b { display: block; margin: 8px 0 4px; font-family: var(--font-display); font-size: clamp(24px, 2vw, 32px); letter-spacing: var(--tracking-short); line-height: 1; white-space: nowrap; }
 .execution-grid small { color: var(--muted); font-size: 12px; line-height: 1.45; }
 #execution-boundary { margin: 16px 0 44px; padding: 0 4px; }
-/* Le altre domande: quattro schede-link alle pagine, in fondo alla home. */
-.next-section { padding: 0 max(32px, calc((100% - 1320px) / 2)) var(--section-pad); background: var(--paper); }
-.next-section .section-heading { margin-bottom: 32px; }
+/* Le altre domande dello stesso gruppo, schede-link in fondo alle pagine (.related-questions). */
 .next-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
 .next-grid a { display: block; padding: 20px 24px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); color: inherit; text-decoration: none; transition: transform .18s, border-color .18s, box-shadow .18s; }
 /* Una scheda che si preme si solleva e si inclina appena, come le schede del mazzo delle domande. */
 .next-grid a:hover, .next-grid a:focus-visible { transform: translateY(-3px) rotate(-.4deg); border-color: var(--primary); box-shadow: var(--elevation-medium); }
 .next-grid span { display: block; color: var(--primary); font-size: 12px; font-weight: 700; }
 .next-grid h3 { margin: 8px 0 8px; }
-.next-grid p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
 .inflation-panel {
   position: relative; margin: 0 24px; padding: 0 44px 0 40px; display: grid; grid-template-columns: .56fr .44fr; gap: 40px; align-items: center;
   max-height: 0; opacity: 0; overflow: hidden; border: 1px solid transparent; border-radius: var(--radius); background: var(--card);
@@ -1838,7 +1814,8 @@ dialog h3 { margin-top: 32px; }
   .execution-grid { grid-template-columns: 1fr; }
   .accounts-section { padding-top: 16px; }
   .analysis-section { padding-top: 0; }
-  .trend-section, .next-section { padding: 0 16px var(--section-pad); }
+  .trend-section { padding: 0 16px var(--section-pad); }
+  .account-head { padding: 16px 16px 4px; }
   .sankey-toolbar { padding: 12px 16px; flex-wrap: wrap; gap: 8px 16px; }
   .sankey-toolbar .sankey-toolbar-actions { flex-wrap: wrap; }
   .sankey-hint { display: none; }
@@ -1847,9 +1824,7 @@ dialog h3 { margin-top: 32px; }
   /* I due comandi della scheda del conto arrivano al bersaglio da 44px. */
   .sankey-year { min-height: 44px; padding: 8px 12px; }
   .sankey-scroll { padding: 12px 8px 0; }
-  .account-kpis { grid-template-columns: 1fr; }
-  .account-kpi { min-height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
-  .account-kpi:last-child { border-bottom: 0; }
+  .account-flow-note { padding: 12px 16px 16px; }
   .account-source-note { grid-template-columns: 1fr; gap: 12px; }
   .account-source-note a { text-align: left; }
   .history-panel { padding: 24px 20px; grid-template-columns: 1fr; gap: 32px; }
@@ -1884,9 +1859,6 @@ dialog h3 { margin-top: 32px; }
   .flow-steps { --steps: 1 !important; width: 100%; grid-template-columns: 1fr; gap: 24px; }
   .flow-step { padding: 16px; }
   .flow-step:not(:last-child)::after { content: "↓"; inset: auto auto -25px 50%; transform: translateX(-50%); }
-  .data-bubble { --size: 125px; }
-  .bubble-columns { flex-direction: column; align-items: stretch; gap: 24px; }
-  .bubble-columns > .bubble-group:first-child:not(:last-child) { padding-right: 0; padding-bottom: 20px; border-right: 0; border-bottom: 1px dashed var(--line); }
   /* Sul telefono il nome della fascia sta sopra le barrette e i numeri sotto,
      così le barre usano tutta la larghezza e nulla finisce tagliato. */
   .scenario-board { width: 100%; }
@@ -2062,7 +2034,8 @@ dialog h3 { margin-top: 32px; }
 @media (max-width: 767px) {
   .account-ledger { display: block; padding: 16px; }
   .sankey-shell .inflation-panel:not(.open) { padding-block: 0; border-width: 0; }
-  .sankey-shell .account-flow-visual, .sankey-shell .account-kpis { display: none; }
+  /* Sul telefono la stessa frase chiude l'elenco: sotto il diagramma serve solo a flusso aperto. */
+  .sankey-shell .account-flow-visual, .sankey-shell:not(.show-full-flow) .account-flow-note { display: none; }
   .sankey-shell.show-full-flow .account-flow-visual { display: block; }
   .sankey-shell.show-full-flow .account-ledger { display: none; }
   .account-flow-toggle { display: block; width: calc(100% - 28px); margin: 0 16px 16px; min-height: 46px; border: 1px solid var(--primary); border-radius: var(--radius-pill); background: transparent; color: var(--primary); font: inherit; font-weight: 700; cursor: pointer; }
@@ -2070,6 +2043,8 @@ dialog h3 { margin-top: 32px; }
   .account-ledger-group h3 { margin: 0; }
   .account-ledger-group h3 strong { display: block; font-size: 24px; color: var(--primary); }
   .account-ledger-change { margin: 1px 0 8px; font-size: 14px; color: var(--muted); }
+  /* Un calo sull'anno prima («−3,6% rispetto al 2022»): il negativo scritto a parole. */
+  .account-ledger-change.is-negative { color: var(--negative-ink); }
   .account-ledger button { width: 100%; min-height: 48px; border: 0; padding: 8px 0; background: transparent; color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
   [data-ledger-row] > span:first-child { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
   [data-ledger-row] b { flex-shrink: 0; font-size: 14px; }
@@ -2086,6 +2061,9 @@ dialog h3 { margin-top: 32px; }
   .account-ledger i { font-style: normal; color: var(--primary); }
   .account-ledger-balance { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
   .account-ledger-balance p { margin: 0; color: var(--muted); font-size: 14px; }
+  /* Le voci di spesa piccole stanno dietro questo riassunto. Tiene il triangolo del browser e il
+     colore dei comandi: in grassetto nero e senza segno si leggeva come il titolo di una sezione. */
+  .account-ledger-more > summary { min-height: 44px; padding: 12px 0; border-bottom: 1px solid var(--line); color: var(--primary); font-size: 14px; font-weight: 700; cursor: pointer; }
   #sankey-detail { scroll-margin-top: 64px; }
 }
 
