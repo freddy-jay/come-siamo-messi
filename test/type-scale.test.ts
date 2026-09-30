@@ -131,8 +131,12 @@ void test("i titoli prendono carattere e misura solo dalla tabella dei ruoli", a
     if (/\bfont\s*:[^;]*var\(--type-(display|title-[1-4])\)/.test(body)) {
       roles += 1;
       if (!/letter-spacing\s*:\s*var\(--tracking-/.test(body)) found.push(`${selector}: il ruolo deve dire anche il tracking (var(--tracking-…))`);
-      // Con le misure dei ruoli molti titoli lasciavano una parola sola sull'ultima riga.
-      if (!/text-wrap\s*:\s*balance/.test(body)) found.push(`${selector}: il ruolo va a capo bilanciato (text-wrap: balance)`);
+      // Con le misure dei ruoli molti titoli lasciavano una parola sola sull'ultima riga. Il ruolo
+      // display resta fuori: dove va a capo il titolo della pagina lo decide la copia (a volte un <br>).
+      const balanced = /text-wrap\s*:\s*balance/.test(body);
+      if (/var\(--type-title-[1-4]\)/.test(body) && !balanced) found.push(`${selector}: il ruolo va a capo bilanciato (text-wrap: balance)`);
+      if (body.includes("var(--type-display)") && balanced)
+        found.push(`${selector}: il titolo della pagina va a capo dove dice la copia, senza text-wrap: balance`);
       continue;
     }
     for (const property of ["font", "font-size", "font-family", "line-height", "letter-spacing"]) {
