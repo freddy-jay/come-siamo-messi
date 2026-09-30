@@ -3,6 +3,7 @@
 // scomposizioni. I moduli delle pagine descrivono i dati, il disegno sta qui.
 
 import type { AppContext } from "../context.ts";
+import type { SceneAmounts } from "../types.ts";
 import { mustBe } from "../errors.ts";
 import { changePercent, decimalFormatter, escapeHtml, escapeLabel, formatCompactMoney, formatPercent } from "./format.ts";
 import { siteTheme } from "../theme.ts";
@@ -25,8 +26,10 @@ import {
   tileRadius
 } from "../chart-theme.ts";
 import { t } from "./i18n.ts";
-import { realFactor } from "./inflation.ts";
+import { inflationCoverageNote, realFactor, samePriceBasis } from "./inflation.ts";
 import { echartsLibrary } from "../echarts.ts";
+import { createYearControls, mountYearControls } from "./chart-controls.ts";
+import { readChartCompare, writeChartCompare } from "./chart-state.ts";
 import type {
   EChartsAxisTooltipParams,
   EChartsInstance,
@@ -71,6 +74,12 @@ export interface TimeLineOptions {
   readonly money?: boolean | undefined;
   readonly share?: boolean | undefined;
   readonly breakLabel?: string | undefined;
+  // L'anatomia condivisa delle schede: la fila degli anni con «Confronta due anni» sotto la tela,
+  // e il confronto scritto nell'URL (?da.<chiave>=, ?a.<chiave>=) così un link lo riapre. Oggi
+  // la chiede /pensioni; le altre pagine la prendono quando passano all'anatomia nuova, e fino ad
+  // allora il loro grafico resta com'era. La riga «anno · valore» sopra la tela della PR #24 non
+  // c'è: nelle schede di /pensioni la risposta sopra il grafico dice già anno e valore scelti.
+  readonly anatomy?: boolean | undefined;
 }
 
 // Quello che serve a compareSummary: le tre informazioni che cambiano il testo.
@@ -94,6 +103,9 @@ interface TimeLineBinding {
 }
 
 export interface TimeLineState {
+  // La chiave del confronto nell'URL e la fila degli anni: ci sono solo con l'anatomia.
+  key: string;
+  controls: HTMLElement | null;
   binding: TimeLineBinding;
   signature: string | null;
   dragging: boolean;
@@ -165,6 +177,10 @@ function compareSummary(
 ): string | null {
   const [start, end] = fromIndex <= toIndex ? [points[fromIndex], points[toIndex]] : [points[toIndex], points[fromIndex]];
   if (!start || !end || !isFiniteValue(start.value) || !isFiniteValue(end.value)) return null;
+  // Con la rivalutazione accesa un anno che l'indice ISTAT non copre resta in euro come
+  // pubblicati: fra quello e un anno rivalutato la differenza mescolerebbe due monete.
+  if (money && !samePriceBasis(ctx, start.year, end.year))
+    return `<b>${start.year} → ${end.year}</b><small>${t`Uno dei due anni è in euro come pubblicati e l’altro è rivalutato: fra due basi diverse la differenza non si calcola. Scegli due anni coperti dall’indice ISTAT dei prezzi, oppure spegni «In euro di oggi».`}</small>`;
   const delta = end.value - start.value;
   const sign = delta > 0 ? "+" : "";
   // Su una serie di quote la differenza si misura in punti percentuali, non in percentuale:
@@ -192,8 +208,10 @@ function compareSummary(
   if (percent === null) lines.push(`<small>${t`Il valore cambia segno tra i due anni: una variazione percentuale qui non direbbe nulla.`}</small>`);
   if (projectedNote) lines.push(projectedNote);
   if (money) {
-    if (ctx.state.valueMode === "real") {
+    if (ctx.state.valueMode === "real" && realFactor(ctx, start.year) !== null) {
       lines.push(`<small>${t`Valori già rivalutati a euro ${ctx.state.inflationBaseYear}: la differenza è al netto dell’inflazione.`}</small>`);
+    } else if (ctx.state.valueMode === "real") {
+      lines.push(`<small>${t`L’indice ISTAT dei prezzi non copre questi anni: la differenza è fra euro come pubblicati.`}</small>`);
     } else {
       const startFactor = realFactor(ctx, start.year);
       const endFactor = realFactor(ctx, end.year);
@@ -233,6 +251,10 @@ function createComparePanel(ctx: AppContext, container: HTMLElement): HTMLElemen
     if (!mustBe(event.target, Element, "bersaglio del click sul pannello di confronto").closest("[data-compare-clear]")) return;
     ctx.chartCompare.delete(container);
     ctx.chartTimeLines.get(container)?.renderCompare();
+    // Il × sparisce con il pannello: il fuoco torna su «Confronta due anni», dove era partito,
+    // invece di cadere sul body.
+    const start = ctx.chartTimeLines.get(container)?.controls?.querySelector("[data-compare-start]");
+    if (start instanceof HTMLElement) start.focus();
   });
   return panel;
 }
@@ -253,11 +275,18 @@ export function renderEchartsTimeLine(
     dark = false,
     money = false,
     share = false,
-    breakLabel = t`interruzione di serie`
+    breakLabel = t`interruzione di serie`,
+    anatomy = false
   } = options;
   const library = echartsLibrary();
   if (!library || !container) return;
   const theme = siteTheme();
+  // Con la rivalutazione accesa, gli anni che l'indice ISTAT non copre restano in euro come
+  // pubblicati: non si nascondono, si disegnano tratteggiati su una serie loro, e la linea si
+  // interrompe dove cambia la base. Sulle serie che l'indice copre tutte (o che la pagina taglia
+  // da sé, come /debito-pubblico e /ricchezza) la seconda serie resta vuota.
+  const uncovered = (year: number): boolean => money && ctx.state.valueMode === "real" && realFactor(ctx, year) === null;
+  const uncoveredNote = t`euro come pubblicati: l’indice ISTAT dei prezzi non copre quest’anno`;
   // Su fondi scuri (pannello storico, scheda interessi) la linea e l'area prendono il gradino
   // chiaro del primario; tacche, griglia, cursore e punto scelto li inverte chart-theme.ts con lo
   // stesso interruttore dark.
@@ -274,12 +303,29 @@ export function renderEchartsTimeLine(
   // punterebbe ad anni che non ci sono più.
   const signature = years.join(",");
   const binding: TimeLineBinding = { years, selectedYear, onSelectYear, points, formatValue, money, share, dark };
+  // La chiave del confronto nell'URL: quella che la scheda dichiara sul palco
+  // (data-chart-state-key), altrimenti l'id del grafico o del suo palco, più la scena.
+  const stageNode = container.parentElement;
+  const sceneKey = stageNode?.dataset["scene"];
+  const key = anatomy ? (stageNode?.dataset["chartStateKey"] ?? (container.id || (stageNode?.id ?? "")) + (sceneKey ? `.${sceneKey}` : "")) : "";
   const existing = ctx.chartTimeLines.get(container);
-  const chartState: TimeLineState = existing ?? { binding, signature: null, dragging: false, bound: false, renderCompare: () => undefined };
+  const chartState: TimeLineState = existing ?? {
+    key,
+    controls: anatomy ? createYearControls(container) : null,
+    binding,
+    signature: null,
+    dragging: false,
+    bound: false,
+    renderCompare: () => undefined
+  };
   if (!existing) ctx.chartTimeLines.set(container, chartState);
-  if (chartState.signature !== signature) {
+  if (chartState.signature !== signature || chartState.key !== key) {
     chartState.signature = signature;
+    chartState.key = key;
     ctx.chartCompare.delete(container);
+    // Un link con il confronto lo riapre: gli anni dell'URL valgono solo se la serie li ha.
+    const restored = key ? readChartCompare(new URLSearchParams(window.location.search), key, years) : null;
+    if (restored) ctx.chartCompare.set(container, restored);
   }
   chartState.binding = binding;
   container.setAttribute("aria-label", ariaTitle);
@@ -313,7 +359,7 @@ export function renderEchartsTimeLine(
         if (!head) return "";
         const point = points[head.dataIndex];
         if (!point || !isFiniteValue(point.value)) return t`${head.axisValue}: dato non disponibile`;
-        return `${head.axisValue}: ${formatValue(point.value)}${point.projected ? `<br>${t`previsione, non dato osservato`}` : ""}${point.flag ? `<br>${breakLabel}` : ""}`;
+        return `${head.axisValue}: ${formatValue(point.value)}${uncovered(point.year) ? `<br>${uncoveredNote}` : ""}${point.projected ? `<br>${t`previsione, non dato osservato`}` : ""}${point.flag ? `<br>${breakLabel}` : ""}`;
       }
     },
     xAxis: {
@@ -335,10 +381,11 @@ export function renderEchartsTimeLine(
     },
     series: [
       {
+        id: "timeline-covered",
         type: "line",
         symbol: "circle",
         data: points.map(item => ({
-          value: isFiniteValue(item.value) ? item.value : null,
+          value: isFiniteValue(item.value) && !uncovered(item.year) ? item.value : null,
           symbolSize: pointSize(theme, item.year === selectedYear ? "selected" : "series"),
           itemStyle: item.year === selectedYear ? selectedPoint(theme, dark) : { color: item.projected ? theme.forecast : palette.line }
         })),
@@ -353,21 +400,71 @@ export function renderEchartsTimeLine(
             }
           : undefined,
         markArea: markAreas()
+      },
+      {
+        // Gli anni in euro come pubblicati quando la rivalutazione è accesa: tratteggiati, "non
+        // un'osservazione ordinaria" nella grammatica dei grafici. C'è sempre, anche vuota, così
+        // spegnendo la rivalutazione la serie si svuota invece di restare disegnata.
+        id: "timeline-uncovered",
+        type: "line",
+        symbol: "circle",
+        connectNulls: false,
+        data: points.map(item => ({
+          value: uncovered(item.year) && isFiniteValue(item.value) ? item.value : null,
+          symbolSize: pointSize(theme, item.year === selectedYear ? "selected" : "series"),
+          itemStyle: item.year === selectedYear ? selectedPoint(theme, dark) : { color: palette.line }
+        })),
+        lineStyle: chartLine(theme, palette.line, "series", "dashed")
       }
     ]
   });
+  // La riga che spiega il tratteggio, sopra la tela: nasce solo quando serve (rivalutazione
+  // accesa su una serie che l'indice non copre tutta) e si svuota quando non serve più.
+  const coverageText = money ? inflationCoverageNote(ctx, years) : "";
+  const coverageNode = stageNode?.querySelector(":scope > .timeline-price-coverage");
+  if (coverageText && !(coverageNode instanceof HTMLElement)) {
+    const note = document.createElement("p");
+    note.className = "timeline-price-coverage";
+    note.textContent = coverageText;
+    container.before(note);
+  } else if (coverageNode instanceof HTMLElement) {
+    coverageNode.textContent = coverageText;
+    coverageNode.hidden = !coverageText;
+  }
   const sibling = container.nextElementSibling;
   const panel = sibling?.classList.contains("timeline-compare") ? mustBe(sibling, HTMLElement, "pannello di confronto") : createComparePanel(ctx, container);
   if (dark) panel.classList.add("dark");
-  chartState.renderCompare = () => {
+  const renderCompare = (updateChart: boolean): void => {
     const meta = chartState.binding;
     const compare = ctx.chartCompare.get(container);
     const summary = compare ? compareSummary(ctx, meta.points, compare.from, compare.to, meta) : null;
     panel.hidden = !summary;
     if (summary) panel.innerHTML = `<div>${summary}</div><button type="button" data-compare-clear aria-label="${t`Azzera il confronto`}">×</button>`;
-    chart.setOption({ series: [{ markArea: markAreas() }] });
+    if (chartState.controls)
+      mountYearControls(chartState.controls, {
+        years: meta.years,
+        selected: meta.selectedYear,
+        compare: compare ?? null,
+        onSelect: meta.onSelectYear,
+        onCompare: range => {
+          if (range) ctx.chartCompare.set(container, range);
+          else ctx.chartCompare.delete(container);
+          chartState.renderCompare();
+        }
+      });
+    if (chartState.key) {
+      const url = new URL(window.location.href);
+      writeChartCompare(url.searchParams, chartState.key, meta.years, compare ?? null);
+      if (url.href !== window.location.href) window.history.replaceState(null, "", url);
+    }
+    if (updateChart) chart.setOption({ series: [{ markArea: markAreas() }] });
   };
-  chartState.renderCompare();
+  chartState.renderCompare = () => {
+    renderCompare(true);
+  };
+  // La configurazione completa qui sopra ha già la fascia del confronto: ridisegnarla a ogni
+  // anno scelto ripeterebbe il lavoro della libreria per niente.
+  renderCompare(false);
   if (!chartState.bound) {
     chartState.bound = true;
     // Trascinando da un punto all'altro si confrontano due anni; mentre il dito o il mouse
@@ -484,12 +581,11 @@ export function renderEchartsTimeLine(
   const currentPoint = points.find(item => item.year === selectedYear);
   // Senza un anno selezionato lo screen reader non deve annunciare "null": si dice che il
   // dato manca, come ovunque nel portale.
-  container.setAttribute(
-    "aria-valuetext",
-    selectedYear === null
-      ? t`dato non disponibile`
-      : `${selectedYear}: ${currentPoint && isFiniteValue(currentPoint.value) ? formatValue(currentPoint.value) : t`dato non disponibile`}`
-  );
+  const currentValue =
+    currentPoint && isFiniteValue(currentPoint.value)
+      ? `${formatValue(currentPoint.value)}${uncovered(currentPoint.year) ? ` · ${uncoveredNote}` : ""}`
+      : t`dato non disponibile`;
+  container.setAttribute("aria-valuetext", selectedYear === null ? t`dato non disponibile` : `${selectedYear}: ${currentValue}`);
   // Con role="slider" lo screen reader annuncia una posizione: senza aria-valuenow e senza gli
   // estremi resta un cursore che non dice su quale anno si trova né quanti anni ha davanti.
   const firstYear = years[0];
@@ -608,8 +704,13 @@ export function renderEchartsSparkline(container: HTMLElement | null, bars: read
 
 // Stage dei playground basato su ECharts: il markup resta stabile tra i render della stessa
 // scena, così il factory riusa il contenitore e l'istanza si aggiorna con setOption.
-export function echartsStage(ariaLabel: string): string {
-  return `<p class="analysis-play-hint"><span aria-hidden="true">↔</span> ${t`Tocca un anno per sceglierlo · trascina da un anno all’altro per confrontarli`}</p><div class="stage-echart analysis-echart" role="img" aria-label="${escapeHtml(ariaLabel)}"></div>`;
+// Con l'anatomia delle schede il grafico viene prima e il suggerimento dopo, sotto la fila degli
+// anni: sul telefono il grafico entra nella prima schermata, e il suggerimento spiega i comandi
+// che il lettore ha appena visto invece di anticiparli.
+export function echartsStage(ariaLabel: string, anatomy = false): string {
+  const hint = `<p class="analysis-play-hint"><span aria-hidden="true">↔</span> ${t`Tocca un anno per sceglierlo · trascina da un anno all’altro per confrontarli`}</p>`;
+  const chart = `<div class="stage-echart analysis-echart" role="img" aria-label="${escapeHtml(ariaLabel)}"></div>`;
+  return anatomy ? chart + hint : hint + chart;
 }
 
 export function mountStageTimeLine(
@@ -884,4 +985,59 @@ export function mountCategoryBars(
       if (isNarrow !== meta?.narrow) meta?.remount();
     }).observe(container);
   }
+}
+
+// ---------------------------------------------------------------------------
+// L'interruttore «In euro di oggi»
+// ---------------------------------------------------------------------------
+
+export interface EuroSwitchOptions {
+  // Che cosa mostra la scheda. null quando la scena non lo dichiara: niente interruttore e niente
+  // frase, perché non si afferma una cosa che nessuno ha detto.
+  readonly kind: SceneAmounts | null;
+  // Acceso o spento adesso. Lo stato non vive qui: è uno per pagina e sta in AppState.valueMode.
+  readonly checked: boolean;
+  readonly onChange: (checked: boolean) => void;
+}
+
+// «In euro di oggi»: un interruttore, non un'altra voce della misura. La rivalutazione è un sì o
+// un no che vale per tutte le schede in euro della pagina, e la frase sotto l'etichetta lo dice
+// prima del tocco: sembra un comando della scheda, e non lo è. Sta sotto la riga di lettura, dove
+// il lettore sta già guardando le cifre che cambia. Sulle schede in quota o in conteggio al suo
+// posto c'è la riga che dice perché non c'è, invece di un comando spento che non si capisce.
+export function mountEuroSwitch(host: HTMLElement | null, options: EuroSwitchOptions): void {
+  if (!host) return;
+  const { kind, checked, onChange } = options;
+  if (kind === null) {
+    host.replaceChildren();
+    host.hidden = true;
+    return;
+  }
+  host.hidden = false;
+  if (kind !== "euro") {
+    host.dataset["euroHost"] = kind;
+    host.classList.remove("euro-switch-row");
+    host.classList.add("euro-note");
+    host.textContent =
+      kind === "share"
+        ? t`Una quota non cambia con l’inflazione: questa scheda resta uguale.`
+        : t`Questa scheda conta persone, non euro: l’inflazione non la cambia.`;
+    return;
+  }
+  // Il markup si scrive una volta sola: le schede si ridisegnano a ogni movimento del puntatore
+  // sul grafico, e riscriverlo porterebbe via il fuoco dall'interruttore appena premuto.
+  if (host.dataset["euroHost"] !== "euro") {
+    host.dataset["euroHost"] = "euro";
+    host.classList.remove("euro-note");
+    host.classList.add("euro-switch-row");
+    host.innerHTML = `<button type="button" class="euro-switch" role="switch"><span class="euro-switch-label"><b>${t`In euro di oggi`}</b><small>${t`Vale per tutte le schede in euro di questa pagina`}</small></span><span class="euro-switch-track" aria-hidden="true"><span class="euro-switch-knob"></span></span></button>`;
+  }
+  // La proprietà e non addEventListener: onChange arriva nuovo a ogni render mentre il markup
+  // resta quello della prima volta, e un ascoltatore aggiunto una volta resterebbe legato al primo.
+  host.onclick = (event): void => {
+    const button = mustBe(event.target, Element, "bersaglio del click sull’interruttore degli euro").closest(".euro-switch");
+    if (!button) return;
+    onChange(button.getAttribute("aria-checked") !== "true");
+  };
+  mustBe(host.querySelector(".euro-switch"), HTMLButtonElement, ".euro-switch").setAttribute("aria-checked", String(checked));
 }

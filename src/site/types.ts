@@ -71,11 +71,24 @@ export type PlaygroundId = "analysis" | "pensions" | "debt" | "wealth" | "homeAn
 // quando "nessuna voce aperta").
 export type SceneSelection = Record<string, string | number | null>;
 
+// Che cosa mostra una scheda, per l'interruttore «In euro di oggi»: le schede in euro lo
+// prendono, quelle in quota o in conteggio no, e dicono perché. Dichiarato dalla scena, mai
+// dedotto: una scheda che non lo dichiara non prende né l'interruttore né la frase.
+export type SceneAmounts = "euro" | "share" | "count";
+
 // Quello che ogni renderer di scena deve restituire: mountPlayground legge questi campi
 // senza guardie, quindi non possono mancare.
 export interface SceneView {
   title?: string;
   lead?: string;
+  amounts?: SceneAmounts;
+  // L'importo della risposta come la fonte lo pubblica, prima della rivalutazione: con
+  // l'interruttore acceso la risposta lo scrive sotto la cifra rivalutata. derived dice che è un
+  // calcolo del portale e non un dato pubblicato.
+  money?: { readonly year: number; readonly nominalValue: number | null; readonly derived?: boolean };
+  // La fila degli anni sotto una scena che non è una serie storica (una barra di un anno solo):
+  // key è la scelta della scena che l'anno scrive.
+  year?: { readonly key: string; readonly selected: number; readonly years: readonly number[] };
   controls: string;
   stage: string;
   readout: string;
@@ -85,7 +98,9 @@ export interface SceneView {
 }
 
 export interface PlaygroundController {
-  render(): void;
+  // Le pagine con più schede ridisegnano solo la scena che è cambiata; senza argomento si
+  // ridisegna tutto, perché è cambiato lo stato della pagina (rivalutazione, tema).
+  render(sceneId?: string): void;
   bind(): void;
 }
 

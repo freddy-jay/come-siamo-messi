@@ -100,7 +100,8 @@ const ROUND_BUTTONS = [
   ".inflation-panel-close",
   ".timeline-compare button",
   ".dialog-close",
-  ".income-row-close"
+  ".income-row-close",
+  ".year-picker-close"
 ] as const;
 
 // Bottoni, scelte e chip con una parola: pillole. Le schede e i bottoni che contengono più righe
@@ -117,7 +118,10 @@ const PILLS = [
   ".stack-legend button",
   ".sankey-toolbar-actions button",
   ".tax-average",
-  ".regions-back"
+  ".regions-back",
+  ".year-chip",
+  ".timeline-action",
+  ".playground-share"
 ] as const;
 
 // Le regole che nominano esattamente quel selettore (non una sua variante) e dichiarano la proprietà.

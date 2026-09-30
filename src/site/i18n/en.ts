@@ -1727,5 +1727,34 @@ export const EN: Readonly<Record<string, string>> = {
   "Domanda precedente": "Previous question",
   "Domanda successiva": "Next question",
   "Vai a una domanda": "Go to a question",
-  "Vai alla domanda {0}": "Go to question {0}"
+  "Vai alla domanda {0}": "Go to question {0}",
+  // L'anatomia condivisa delle schede: fila degli anni, confronto, interruttore degli euro di oggi, piede.
+  "Tutti gli anni": "All years",
+  "Chiudi l’elenco degli anni": "Close the list of years",
+  "Confronta due anni": "Compare two years",
+  Da: "From",
+  A: "To",
+  "Esci dal confronto": "Leave the comparison",
+  "Tutti gli anni, scelto il {0}": "All years, {0} selected",
+  "Uno dei due anni è in euro come pubblicati e l’altro è rivalutato: fra due basi diverse la differenza non si calcola. Scegli due anni coperti dall’indice ISTAT dei prezzi, oppure spegni «In euro di oggi».":
+    "One of the two years is in euros as published and the other is revalued: we don’t calculate a difference between two different bases. Pick two years covered by the ISTAT price index, or turn off “In today’s euros”.",
+  "L’indice ISTAT dei prezzi non copre questi anni: la differenza è fra euro come pubblicati.":
+    "The ISTAT price index doesn’t cover these years: the difference is between euros as published.",
+  "euro come pubblicati: l’indice ISTAT dei prezzi non copre quest’anno": "euros as published: the ISTAT price index doesn’t cover this year",
+  "Una quota non cambia con l’inflazione: questa scheda resta uguale.": "A share doesn’t change with inflation: this card stays the same.",
+  "Questa scheda conta persone, non euro: l’inflazione non la cambia.": "This card counts people, not euros: inflation doesn’t change it.",
+  "In euro di oggi": "In today’s euros",
+  "Vale per tutte le schede in euro di questa pagina": "Applies to every card in euros on this page",
+  "Gli anni senza indice ISTAT dei prezzi restano in euro come pubblicati: il tratteggio li distingue, e la linea si interrompe dove cambia la base.":
+    "Years without the ISTAT price index stay in euros as published: the dashes set them apart, and the line breaks where the basis changes.",
+  "euro come pubblicati: l’indice ISTAT dei prezzi non copre il {0}": "euros as published: the ISTAT price index doesn’t cover {0}",
+  "euro come pubblicati dalla fonte, senza rivalutazione": "euros as published by the source, not revalued",
+  "Valore come pubblicato non disponibile.": "Value as published not available.",
+  "Calcolo del portale, senza rivalutazione: {0}.": "Calculated by this site, not revalued: {0}.",
+  "Come pubblicato: {0}.": "As published: {0}.",
+  "L’indice ISTAT dei prezzi non copre il {0}: questo valore resta come pubblicato.": "The ISTAT price index doesn’t cover {0}: this value stays as published.",
+  "Rivalutazione del portale con l’indice ISTAT dei prezzi, in euro del {0}.": "Revalued by this site with the ISTAT price index, in {0}\u00a0euros.",
+  "Link copiato": "Link copied",
+  "Metodo e limiti": "Method and limits",
+  Condividi: "Share"
 };

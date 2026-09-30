@@ -14,7 +14,7 @@ import { missionLabel, stateMissions } from "./budget.ts";
 import { localHref, t } from "./i18n.ts";
 import { onThemeChange } from "./theme-switch.ts";
 import { escapeHtml, escapeLabel, tidyLabel } from "../text.ts";
-import { NAV_GROUPS, NAV_LINKS, type NavGroupId } from "./nav.ts";
+import { NAV_GROUPS, NAV_LINKS, sharePage, type NavGroupId } from "./nav.ts";
 import { must, mustBe, SnapshotError } from "../errors.ts";
 import {
   isComeVaSnapshot,
@@ -494,11 +494,7 @@ function bindIndicators(track: HTMLElement, dots: HTMLElement, counter: HTMLElem
 }
 
 function shareQuestion(href: string): void {
-  const url = new URL(localHref(href), window.location.origin).toString();
-  // navigator.share dove c'è (telefono), copia dell'indirizzo altrove: in nessuno dei due
-  // casi si apre una finestra che il lettore non ha chiesto.
-  if (typeof navigator.share === "function") void navigator.share({ url });
-  else void navigator.clipboard.writeText(url);
+  sharePage(new URL(localHref(href), window.location.origin).toString());
 }
 
 // Si porta in testa una scheda precisa, al suo scatto, senza chiedere un’animazione.

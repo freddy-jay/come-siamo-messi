@@ -28,6 +28,8 @@
 !/public/app/analyses.js
 !/public/app/budget.js
 !/public/app/catalog.js
+!/public/app/chart-controls.js
+!/public/app/chart-state.js
 !/public/app/charts.js
 !/public/app/debt.js
 !/public/app/execution.js
