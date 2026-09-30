@@ -1,9 +1,10 @@
 // Pagina della ricchezza delle famiglie (Banca d'Italia, conti distributivi DWA): terza
 // fonte esterna dichiarata del portale, accanto a ISTAT ed Eurostat. Le soglie dei decili
 // sono pubblicate dalla fonte; la posizione fra due soglie è una stima del portale.
-// Quattro domande in vista, in quest'ordine: come è divisa (la risposta sotto il titolo e le
-// fasce), dove ti collochi, com'è fatta, com'è cambiata nel tempo. Le altre quattro stanno in un
-// dettaglio solo, in fondo alla pagina, e si disegnano quando il lettore lo apre.
+// Tre domande in vista, in quest'ordine: come è divisa (la risposta sotto il titolo e le fasce),
+// dove ti collochi, com'è fatta. Le altre cinque, com'è cambiata nel tempo per prima, stanno in un
+// dettaglio solo in fondo alla pagina e si disegnano quando il lettore lo apre: con quattro schede
+// in vista la pagina sul telefono passava da 5,7 a 8,7 schermate.
 
 import { type AppContext, playground } from "../context.ts";
 import { must } from "../errors.ts";
@@ -1280,7 +1281,7 @@ function wealthSectionId(scene: WealthSceneId): string {
 }
 
 // Sette schede fisse, una per scena, invece del mazzo che cambiava la scena di un pannello solo:
-// tre in vista (con «Dove ti collochi?» in mezzo) e quattro nel dettaglio in fondo. Il mazzo resta
+// due in vista (con «Dove ti collochi?» in mezzo) e cinque nel dettaglio in fondo. Il mazzo resta
 // dichiarato (senza pulsanti) perché ?scene= nei link vecchi e in quelli di Condividi dice a quale
 // scheda appartengono ?anno=, ?voce= e le altre scelte. Come per debito e pensioni, il pannello
 // nasce con il contesto in mano: niente controller costruito all'import.

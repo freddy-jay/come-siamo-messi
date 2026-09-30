@@ -27,10 +27,10 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=205">
-    <link rel="stylesheet" href="/styles.css?v=205">
-    <script defer src="/vendor/echarts.min.js?v=205"></script>
-    <script type="module" src="/app.js?v=205"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=206">
+    <link rel="stylesheet" href="/styles.css?v=206">
+    <script defer src="/vendor/echarts.min.js?v=206"></script>
+    <script type="module" src="/app.js?v=206"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -108,19 +108,18 @@
           <footer class="playground-foot"><p id="wealth-composizione-boundary"></p><p id="wealth-composizione-source"></p></footer>
         </article>
 
-        <article class="analysis-playground playground-split" id="wealth-quanto" aria-labelledby="wealth-quanto-title" aria-busy="true">
-          <header class="playground-head">
-            <div><h2 id="wealth-quanto-title">Com’è cambiata nel tempo?</h2><p id="wealth-quanto-lead">Il patrimonio netto (tutto quello che le famiglie possiedono, meno i debiti) anno per anno: la famiglia di mezzo, la media o il totale nazionale.</p><div class="playground-answer" data-playground-answer></div></div>
-            <div class="playground-controls" id="wealth-quanto-controls"></div>
-          </header>
-          <div class="playground-stage" id="wealth-quanto-stage"></div>
-          <div class="playground-readout" id="wealth-quanto-readout"></div>
-          <div class="playground-euro" id="wealth-quanto-euro"></div>
-          <footer class="playground-foot"><p id="wealth-quanto-boundary"></p><p id="wealth-quanto-source"></p></footer>
-        </article>
-
         <details class="page-detail" id="wealth-more">
-          <summary>Altre 4 domande sulla ricchezza</summary>
+          <summary>Altre 5 domande sulla ricchezza</summary>
+          <article class="analysis-playground playground-split" id="wealth-quanto" aria-labelledby="wealth-quanto-title" aria-busy="true">
+            <header class="playground-head">
+              <div><h2 id="wealth-quanto-title">Com’è cambiata nel tempo?</h2><p id="wealth-quanto-lead">Il patrimonio netto (tutto quello che le famiglie possiedono, meno i debiti) anno per anno: la famiglia di mezzo, la media o il totale nazionale.</p><div class="playground-answer" data-playground-answer></div></div>
+              <div class="playground-controls" id="wealth-quanto-controls"></div>
+            </header>
+            <div class="playground-stage" id="wealth-quanto-stage"></div>
+            <div class="playground-readout" id="wealth-quanto-readout"></div>
+            <div class="playground-euro" id="wealth-quanto-euro"></div>
+            <footer class="playground-foot"><p id="wealth-quanto-boundary"></p><p id="wealth-quanto-source"></p></footer>
+          </article>
           <article class="analysis-playground playground-split" id="wealth-distanza" aria-labelledby="wealth-distanza-title" aria-busy="true">
             <header class="playground-head">
               <div><h2 id="wealth-distanza-title">Quanto è lontana la cima?</h2><p id="wealth-distanza-lead">La distanza in euro fra una famiglia media del 10% più ricco e una della metà meno ricca, anno per anno: un altro modo, oltre all’indice di Gini, di leggere la stessa disuguaglianza.</p><div class="playground-answer" data-playground-answer></div></div>
