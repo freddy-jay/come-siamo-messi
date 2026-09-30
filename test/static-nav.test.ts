@@ -19,7 +19,8 @@ const PAGES = [
   "lavoro",
   "crescita",
   "pressione-fiscale",
-  "catalogo"
+  "catalogo",
+  "vocabolario"
 ] as const;
 
 function navTargets(): string[] {

@@ -27,10 +27,10 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=195">
-    <link rel="stylesheet" href="/styles.css?v=195">
-    <script defer src="/vendor/echarts.min.js?v=195"></script>
-    <script type="module" src="/app.js?v=195"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=196">
+    <link rel="stylesheet" href="/styles.css?v=196">
+    <script defer src="/vendor/echarts.min.js?v=196"></script>
+    <script type="module" src="/app.js?v=196"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -88,7 +88,7 @@
             <div class="inflation-note-copy">
               <p class="eyebrow"><span></span> One number, two readings</p>
               <h2>100 euros from yesterday aren’t 100 euros today.</h2>
-              <p>Prices rise over the years, so the same euros buy fewer things. “As published” shows the figures exactly as the MEF recorded them at the time. “In today’s euros” converts them into today’s euros using the ISTAT (the national statistics institute) price index, so you can compare distant years without being misled by inflation.</p>
+              <p>Prices rise over the years, so the same euros buy fewer things. “As published” shows the figures exactly as the MEF recorded them at the time. “<a class="term-link" href="/en/vocabolario#rivalutato-a-oggi">In today’s euros</a>” converts them into today’s euros using the ISTAT (the national statistics institute) price index, so you can compare distant years without being misled by <a class="term-link" href="/en/vocabolario#inflazione">inflation</a>.</p>
               <p class="inflation-note-source" id="inflation-source"></p>
             </div>
             <div class="inflation-note-demo" id="inflation-example" aria-label="Example of an inflation adjustment"></div>
@@ -112,7 +112,7 @@
         </div>
 
         <div class="account-source-note">
-          <p><b>In brief.</b> The longer a bar, or the wider a band, the more money flows through it. When you open an item, the thinnest bands are drawn at a minimum width so they stay readable: the figure written next to them is still the real one. “To be financed” is the difference between what comes in and what goes out: it isn’t an extra tax and it doesn’t automatically become new debt. With “In today’s euros” switched on, past years are converted into today’s euros; the MEF’s original figure is always the “As published” one. The figures are the final accruals forecasts of the final accounts: what was authorised by year end, not what was actually paid or collected: <a href="/en/previsto-e-speso">the comparison is in Planned vs spent →</a></p>
+          <p><b>In brief.</b> The longer a bar, or the wider a band, the more money flows through it. When you open an item, the thinnest bands are drawn at a minimum width so they stay readable: the figure written next to them is still the real one. “<a class="term-link" href="/en/vocabolario#saldo-netto-da-finanziare">To be financed</a>” is the difference between what comes in and what goes out: it isn’t an extra tax and it doesn’t automatically become new debt. With “<a class="term-link" href="/en/vocabolario#rivalutato-a-oggi">In today’s euros</a>” switched on, past years are converted into today’s euros; the MEF’s original figure is always the “As published” one. The figures are the <a class="term-link" href="/en/vocabolario#previsione-definitiva">final accruals forecasts</a> of the final accounts: what was authorised by year end, not what was actually paid or collected: <a href="/en/previsto-e-speso">the comparison is in Planned vs spent →</a></p>
           <div id="account-source-links"></div>
         </div>
       </section>
@@ -179,6 +179,7 @@
     <footer data-footer>
       <p>An exploratory project built on public data from the Ragioneria Generale dello Stato (the State General Accounting Department).</p>
       <nav class="footer-links" data-static-links>
+        <a href="/en/vocabolario">Glossary</a>
         <a href="/en/catalogo">Data catalogue</a>
         <a href="/en/catalogo#atlante">Atlas of the systems</a>
         <a href="/en/catalogo#copertura">Which questions the data can answer</a>

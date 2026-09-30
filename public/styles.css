@@ -939,6 +939,9 @@ html.nav-locked { overflow: hidden; }
 .account-source-note { margin-top: 20px; padding: 20px 4px 0; display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: start; color: var(--ink-secondary); font-size: 14px; }
 .account-source-note p { max-width: 770px; margin: 0; }
 .account-source-note a { display: block; color: var(--primary); font-weight: 700; text-align: right; }
+/* Le glosse che portano al vocabolario restano dentro la frase: la regola qui sopra è per i
+   collegamenti che chiudono la nota (Previsto e speso, le fonti), non per una parola del testo. */
+.account-source-note a.term-link { display: inline; font-weight: inherit; text-align: inherit; }
 
 .topics-section { background: var(--paper); }
 .topic-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
@@ -2627,3 +2630,79 @@ i.mix-financial { background: var(--accent); }
 .playground-answer small { max-width: 65ch; }
 .playground-head > .playground-answer { margin-top: 0; }
 .regions-playground .playground-answer .pos, .regions-playground .playground-answer .neg { color: var(--primary); }
+
+/* Vocabolario (/vocabolario). In cima l'indice delle parole, per gruppo, come pillole da 44px
+   che vanno a capo (niente striscia che scorre di lato); poi i gruppi, con le voci una sotto
+   l'altra come in un dizionario: sul telefono in colonna, da 992px la parola a sinistra e la
+   spiegazione a destra, così la riga resta sotto i 65 caratteri senza scatoline. Gli esempi
+   stanno chiusi dietro un pulsante: il primo schermo è solo testo. Colori solo dai ruoli. */
+.vocabulary-page .section-heading { margin-bottom: 32px; }
+.vocabulary-loading { margin: 0; color: var(--muted); }
+.vocabulary-index { margin-bottom: 40px; display: grid; gap: 20px; }
+.vocabulary-index-group p { margin: 0 0 8px; color: var(--muted); font-size: 14px; font-weight: 700; }
+.vocabulary-index-group ul { margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; list-style: none; }
+.vocabulary-index-group a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; border: 1px solid var(--line-strong); border-radius: var(--radius-pill); background: var(--card); color: var(--ink); font-size: 14px; font-weight: 600; text-decoration: none; }
+.vocabulary-index-group a:hover { border-color: var(--primary); color: var(--primary); }
+.vocabulary-index-group a:focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-offset); }
+@media (min-width: 768px) {
+  .vocabulary-index { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 40px; }
+}
+.vocabulary-group { margin-top: 48px; }
+.vocabulary-group h2, .vocabulary-method h2 { margin: 0 0 8px; font-family: var(--font-display); font-size: clamp(28px, 3.4vw, 40px); font-weight: 700; letter-spacing: var(--tracking-narrow); line-height: 1.05; }
+.vocabulary-entry { padding: 24px 0; border-top: 1px solid var(--line); scroll-margin-top: 88px; }
+.vocabulary-entry:target { box-shadow: inset 0 3px 0 var(--primary); }
+.vocabulary-entry h3 { margin: 0 0 8px; font-family: var(--font-display); font-size: 24px; font-weight: 700; letter-spacing: var(--tracking-short); line-height: 1.15; }
+.vocabulary-entry:target h3 { color: var(--primary); }
+.vocabulary-official { display: block; margin-top: 2px; color: var(--muted); font-family: var(--font-sans); font-size: 14px; font-weight: 400; font-style: italic; letter-spacing: 0; }
+.vocabulary-definition { max-width: var(--measure); margin: 0 0 8px; }
+.vocabulary-where { max-width: var(--measure); margin: 0; color: var(--ink-secondary); font-size: 14px; }
+.vocabulary-where span { color: var(--muted); font-weight: 700; }
+.vocabulary-example-toggle { min-height: 44px; margin-top: 16px; display: inline-flex; align-items: center; justify-self: start; padding: 10px 20px; border: 1px solid var(--line-strong); border-radius: var(--radius-pill); background: var(--card); color: var(--primary); font-size: 14px; font-weight: 700; cursor: pointer; }
+.vocabulary-example-toggle:hover { border-color: var(--primary); }
+.vocabulary-example-toggle:focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-offset); }
+@media (min-width: 992px) {
+  .vocabulary-entry { display: grid; grid-template-columns: minmax(200px, 280px) minmax(0, 1fr); column-gap: 40px; align-items: start; }
+  .vocabulary-entry > h3 { grid-column: 1; grid-row: 1 / span 4; margin: 0; }
+  .vocabulary-entry > :not(h3) { grid-column: 2; }
+}
+/* L'esempio: un cursore, la risposta grande, un disegno fatto di barre HTML e la nota con la
+   fonte. Sta sul fondo tenue delle fasce, come i riquadri di metodo delle altre pagine. */
+.vocabulary-example { max-width: 760px; margin-top: 16px; padding: 20px; border-radius: var(--radius); background: var(--surface-soft); }
+.vocabulary-example-status { margin: 0; color: var(--ink-secondary); font-size: 14px; }
+.vocabulary-range { margin-bottom: 12px; display: grid; gap: 4px; color: var(--ink-secondary); font-size: 14px; font-weight: 600; }
+.vocabulary-range b { color: var(--ink); font-family: var(--font-mono); font-weight: 500; }
+.vocabulary-range input { width: 100%; min-height: 44px; margin: 0; accent-color: var(--primary); cursor: pointer; }
+.vocabulary-range input:focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-offset); }
+.vocabulary-answer { margin: 0 0 16px; display: flex; flex-direction: column; gap: 4px; }
+.vocabulary-answer b { color: var(--primary-strong); font-family: var(--font-display); font-size: var(--type-answer); letter-spacing: var(--tracking-narrow); line-height: 1.1; }
+.vocabulary-answer span { max-width: var(--measure); color: var(--ink-secondary); font-size: 14px; }
+.vocabulary-bars { margin-bottom: 16px; display: grid; gap: 12px; }
+.vocabulary-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "label value" "track track"; gap: 4px 12px; align-items: baseline; font-size: 14px; }
+.vocabulary-bar > span:first-child { grid-area: label; color: var(--ink-secondary); font-weight: 700; }
+.vocabulary-bar > b { grid-area: value; color: var(--ink); font-family: var(--font-mono); font-weight: 500; }
+.vocabulary-bar-track { grid-area: track; height: 14px; display: block; overflow: hidden; border-radius: var(--radius-pill); background: var(--surface-track); }
+/* La barra di cui parla la risposta prende il gradino più forte della scala dei blu (lo stesso
+   colore della cifra grande, in tutti e due i temi); quella di confronto il gradino tenue. */
+.vocabulary-bar-track i { height: 100%; display: block; border-radius: var(--radius-pill); background: var(--stack-3); }
+.vocabulary-bar.is-answer .vocabulary-bar-track i { background: var(--stack-1); }
+.vocabulary-example-text { max-width: var(--measure); margin: 0 0 8px; font-size: 14px; }
+.vocabulary-example-note { max-width: var(--measure); margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--line-soft); color: var(--muted); font-size: 14px; }
+/* L'IRPEF: il reddito come una barra sulla scala del cursore, colorata per scaglione (il blu
+   più scuro è l'aliquota più alta), con le due soglie ferme sotto. */
+.vocabulary-irpef { margin-bottom: 12px; }
+.vocabulary-irpef-track { height: 36px; display: flex; overflow: hidden; border-radius: var(--radius); background: var(--surface-track); }
+.vocabulary-slice { min-width: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; font-style: normal; font-weight: 700; }
+.vocabulary-slice.slice-1 { background: var(--stack-3); color: var(--stack-3-text); }
+.vocabulary-slice.slice-2 { background: var(--stack-2); color: var(--stack-2-text); }
+.vocabulary-slice.slice-3 { background: var(--stack-1); color: var(--stack-1-text); }
+.vocabulary-slice.is-narrow span { display: none; }
+.vocabulary-irpef-ticks { position: relative; height: 24px; margin-top: 6px; }
+.vocabulary-tick { position: absolute; top: 4px; transform: translateX(-50%); color: var(--muted); font-family: var(--font-mono); font-size: 12px; white-space: nowrap; }
+.vocabulary-tick::before { content: ""; position: absolute; top: -8px; left: 50%; width: 1px; height: 6px; background: var(--line-strong); }
+.vocabulary-irpef-lines { margin: 0 0 12px; padding: 0; display: grid; list-style: none; font-size: 14px; }
+.vocabulary-irpef-lines li { padding: 6px 0; display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line-soft); }
+.vocabulary-irpef-lines b { font-family: var(--font-mono); font-weight: 500; text-align: right; }
+.vocabulary-irpef-lines li.is-empty { color: var(--muted); }
+.vocabulary-method { max-width: 960px; margin-top: 56px; padding-top: 32px; border-top: 1px solid var(--line); }
+.vocabulary-method > p { max-width: var(--measure); color: var(--ink-secondary); }
+.vocabulary-method ul { margin: 0 0 16px; padding-left: 20px; display: grid; gap: 8px; color: var(--ink-secondary); }

@@ -123,3 +123,11 @@
 !/public/en/pressione-fiscale.html
 !/public/lavoro.html
 !/public/pressione-fiscale.html
+
+# Il vocabolario (/vocabolario) e le tre foglie che condivide con le altre pagine.
+!/public/budget-totals.js
+!/public/en/vocabolario.html
+!/public/glossary.js
+!/public/irpef.js
+!/public/vocabolario.html
+!/public/vocabolario.js

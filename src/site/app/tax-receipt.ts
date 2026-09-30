@@ -4,34 +4,15 @@
 
 import type { AppContext } from "../context.ts";
 import { must } from "../errors.ts";
+import { glossaryLink } from "../glossary.ts";
+// Gli scaglioni stanno in irpef.ts, una volta sola: li legge anche l'esempio del vocabolario.
+// La stima è dichiarata tale nel testo a fianco; la ripartizione sulle missioni è un
+// esercizio illustrativo, perché l'IRPEF finanzia il bilancio insieme a tutte le altre entrate.
+import { estimateIrpef } from "../irpef.ts";
 import type { MissionBreakdownPart, MissionTotal } from "./budget.ts";
 import { missionBreakdown, missionExample, missionLabel, stateMissions } from "./budget.ts";
 import { decimalFormatter, escapeHtml, escapeLabel, formatBillions, formatDate, numberFormatter } from "./format.ts";
 import { LOCALE_TAG, localHref, t } from "./i18n.ts";
-
-// "Dove finiscono le mie tasse": stima IRPEF con gli scaglioni in vigore dal 2026 e scontrino che
-// ripartisce l'importo sulle missioni di spesa del rendiconto. La stima è dichiarata
-// tale nel testo a fianco; la ripartizione è un esercizio illustrativo, perché
-// l'IRPEF finanzia il bilancio insieme a tutte le altre entrate.
-const IRPEF_BRACKETS = [
-  { upTo: 28_000, rate: 0.23 },
-  { upTo: 50_000, rate: 0.33 },
-  { upTo: Infinity, rate: 0.43 }
-] as const;
-
-function estimateIrpef(income: number): number {
-  let remaining = Math.max(0, income);
-  let previousCap = 0;
-  let tax = 0;
-  for (const bracket of IRPEF_BRACKETS) {
-    const slice = Math.min(remaining, bracket.upTo - previousCap);
-    if (slice <= 0) break;
-    tax += slice * bracket.rate;
-    remaining -= slice;
-    previousCap = bracket.upTo;
-  }
-  return tax;
-}
 
 const euroFormatter = new Intl.NumberFormat(LOCALE_TAG, { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
 
@@ -197,7 +178,7 @@ export function renderTaxReceipt(ctx: AppContext): void {
   // righe di grigio senza un solo link per risalire ai dati.
   const spendingDataset = accounts.source.datasets.find(item => item.role === "spending-deep");
   must(ctx.elements.taxBoundary, "#tax-boundary").innerHTML = `
-    <p>${t`<b>Come leggerlo.</b> La stima dell’IRPEF usa i tre scaglioni in vigore dal 2026 (23% fino a 28.000 €, 33% fino a 50.000 €, 43% oltre), senza detrazioni, addizionali o bonus: la tua imposta reale può essere diversa.`}</p>
+    <p>${t`<b>Come leggerlo.</b> La stima dell’IRPEF usa i tre ${glossaryLink("scaglione", t`scaglioni`, LOCALE_TAG)} in vigore dal 2026 (23% fino a 28.000 €, 33% fino a 50.000 €, 43% oltre), senza detrazioni, addizionali o bonus: la tua imposta reale può essere diversa.`}</p>
     <p>${t`Il “reddito medio” del pulsante è il reddito complessivo medio dichiarato ai fini IRPEF: 25.820 €, statistiche del MEF sulle dichiarazioni 2025 (redditi 2024).`}</p>
     <p>${t`Lo scontrino divide la spesa fatta a tuo nome (la tua IRPEF più la parte presa in prestito) nelle proporzioni del rendiconto ${row.year}: le proporzioni sono del MEF, la divisione è un calcolo del portale. È un esercizio illustrativo, perché l’IRPEF finanzia il bilancio insieme a tutte le altre entrate. I nomi delle voci sono riscritti in italiano corrente: quello ufficiale del rendiconto compare quando apri la riga.`}</p>
     <div class="tax-sources" id="tax-fonti">
@@ -218,7 +199,7 @@ export function renderTaxReceipt(ctx: AppContext): void {
         ? `
       <p class="eyebrow"><span></span> ${t`E la pensione?`}</p>
       <h3>${t`Dal tuo lavoro escono due prelievi diversi.`}</h3>
-      <p class="tax-contrib-intro">${t`Lo scontrino di questa pagina riguarda solo l’IRPEF. I contributi previdenziali sono un’altra cosa: non vanno allo Stato ma all’INPS, e pagano le pensioni di chi è in pensione oggi, costruendo intanto il tuo diritto alla pensione di domani.`}</p>
+      <p class="tax-contrib-intro">${t`Lo scontrino di questa pagina riguarda solo l’IRPEF. I ${glossaryLink("contributi-sociali", t`contributi previdenziali`, LOCALE_TAG)} sono un’altra cosa: non vanno allo Stato ma all’INPS, e pagano le pensioni di chi è in pensione oggi, costruendo intanto il tuo diritto alla pensione di domani.`}</p>
       <div class="tax-contrib-cards">
         <div>
           <span>IRPEF</span>

@@ -27,10 +27,10 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=195">
-    <link rel="stylesheet" href="/styles.css?v=195">
-    <script defer src="/vendor/echarts.min.js?v=195"></script>
-    <script type="module" src="/app.js?v=195"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=196">
+    <link rel="stylesheet" href="/styles.css?v=196">
+    <script defer src="/vendor/echarts.min.js?v=196"></script>
+    <script type="module" src="/app.js?v=196"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -89,7 +89,7 @@
             <div class="inflation-note-copy">
               <p class="eyebrow"><span></span> Un numero, due letture</p>
               <h2>100 euro di ieri non sono 100 euro di oggi.</h2>
-              <p>Con gli anni i prezzi salgono, quindi con gli stessi euro si comprano meno cose. “Come pubblicato” mostra le cifre così come il MEF le ha registrate all’epoca. “Rivalutato a oggi” le traduce in euro di oggi con l’indice ISTAT dei prezzi: così puoi confrontare anni lontani senza farti ingannare dall’inflazione.</p>
+              <p>Con gli anni i prezzi salgono, quindi con gli stessi euro si comprano meno cose. “Come pubblicato” mostra le cifre così come il MEF le ha registrate all’epoca. “<a class="term-link" href="/vocabolario#rivalutato-a-oggi">Rivalutato a oggi</a>” le traduce in euro di oggi con l’indice ISTAT dei prezzi: così puoi confrontare anni lontani senza farti ingannare dall’<a class="term-link" href="/vocabolario#inflazione">inflazione</a>.</p>
               <p class="inflation-note-source" id="inflation-source"></p>
             </div>
             <div class="inflation-note-demo" id="inflation-example" aria-label="Esempio di rivalutazione monetaria"></div>
@@ -113,7 +113,7 @@
         </div>
 
         <div class="account-source-note">
-          <p><b>In breve.</b> Più una barra è lunga, o una striscia è larga, più soldi passano di lì. Quando apri una voce, le strisce più sottili sono disegnate a una larghezza minima per restare leggibili: il numero scritto accanto resta quello vero. “Da finanziare” è la differenza tra quello che entra e quello che esce: non è una tassa in più e non diventa automaticamente nuovo debito. Con “Rivalutato a oggi” attivo, gli anni passati sono tradotti in euro di oggi; il dato originale del MEF resta quello “Come pubblicato”. Le cifre sono le previsioni definitive di competenza del rendiconto: quanto era autorizzato a fine anno, non quanto è stato davvero pagato o incassato: <a href="/previsto-e-speso">il confronto è in Previsto e speso →</a></p>
+          <p><b>In breve.</b> Più una barra è lunga, o una striscia è larga, più soldi passano di lì. Quando apri una voce, le strisce più sottili sono disegnate a una larghezza minima per restare leggibili: il numero scritto accanto resta quello vero. “<a class="term-link" href="/vocabolario#saldo-netto-da-finanziare">Da finanziare</a>” è la differenza tra quello che entra e quello che esce: non è una tassa in più e non diventa automaticamente nuovo debito. Con “<a class="term-link" href="/vocabolario#rivalutato-a-oggi">Rivalutato a oggi</a>” attivo, gli anni passati sono tradotti in euro di oggi; il dato originale del MEF resta quello “Come pubblicato”. Le cifre sono le <a class="term-link" href="/vocabolario#previsione-definitiva">previsioni definitive di competenza</a> del rendiconto: quanto era autorizzato a fine anno, non quanto è stato davvero pagato o incassato: <a href="/previsto-e-speso">il confronto è in Previsto e speso →</a></p>
           <div id="account-source-links"></div>
         </div>
       </section>
@@ -180,6 +180,7 @@
     <footer data-footer>
       <p>Un progetto esplorativo costruito sui dati pubblici della Ragioneria Generale dello Stato.</p>
       <nav class="footer-links" data-static-links>
+        <a href="/vocabolario">Vocabolario</a>
         <a href="/catalogo">Catalogo dei dati</a>
         <a href="/catalogo#atlante">Atlante dei sistemi</a>
         <a href="/catalogo#copertura">Quali domande reggono i dati</a>

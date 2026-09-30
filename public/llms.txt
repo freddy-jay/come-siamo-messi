@@ -14,6 +14,7 @@ Ogni pagina esiste anche in inglese sotto /en (per esempio https://www.comesiamo
 - [Ricchezza](https://www.comesiamomessi.it/ricchezza): patrimonio delle famiglie per decili, composizione, conti e depositi, costi della casa; con la card "Dove ti collochi?" (Banca d'Italia, Conti distributivi sulla ricchezza)
 - [Regioni](https://www.comesiamomessi.it/regioni): residuo fiscale regione per regione dal 2000 (entrate meno spese pubbliche, calcolo del portale sui Conti Pubblici Territoriali della Presidenza del Consiglio) e spesa dello Stato per regione (BDAP, Spesa Statale Regionalizzata)
 - [Catalogo dei dati](https://www.comesiamomessi.it/catalogo): le ~3.700 pubblicazioni BDAP raggruppate in famiglie leggibili, con l'atlante dei sistemi di dati
+- [Vocabolario](https://www.comesiamomessi.it/vocabolario): le parole dei conti pubblici usate dal sito (previsione definitiva, accertato, riscosso, versato, IRPEF, scaglione, pressione fiscale, residuo fiscale, debito pubblico, PIL, inflazione, media, mediana, decile e le altre), ognuna in due righe con la fonte ufficiale della definizione (glossario della Ragioneria Generale dello Stato, legge di contabilità, Agenzia delle Entrate, Eurostat, ISTAT, Banca d'Italia, Conti Pubblici Territoriali); per quattro parole un esempio da toccare costruito sugli snapshot del sito
 
 ## Fonti
 

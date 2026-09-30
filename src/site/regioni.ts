@@ -10,6 +10,7 @@
 // al momento del disegno, non in costanti di modulo: una costante presa all'import resterebbe
 // ferma al tema di allora, e il sito ha due temi.
 import { assertNever, must, mustBe } from "./errors.ts";
+import { glossaryLink } from "./glossary.ts";
 import { siteTheme } from "./theme.ts";
 import { echartsLibrary } from "./echarts.ts";
 import { escapeHtml } from "./text.ts";
@@ -339,7 +340,8 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
       bottom.residual < 0
         ? t`In cima ${top.name}: ${number(billions(top.residual), 1)} miliardi in più. In fondo ${bottom.name}: ${number(Math.abs(billions(bottom.residual)), 1)} miliardi in meno.`
         : t`In cima ${top.name}: ${number(billions(top.residual), 1)} miliardi in più.`;
-    lead.textContent = `${count} ${ends} ${t`La differenza fra quanto un territorio versa e quanto riceve si chiama residuo fiscale: è un calcolo del portale sui Conti Pubblici Territoriali della Presidenza del Consiglio.`}`;
+    // I nomi dei territori arrivano dai CPT e passano da escapeHtml; la glossa porta al vocabolario.
+    lead.innerHTML = `${escapeHtml(count)} ${escapeHtml(ends)} ${t`La differenza fra quanto un territorio versa e quanto riceve si chiama ${glossaryLink("residuo-fiscale", t`residuo fiscale`, locale)}: è un calcolo del portale sui Conti Pubblici Territoriali della Presidenza del Consiglio.`}`;
   }
 
   function renderResidual(): void {

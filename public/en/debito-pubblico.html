@@ -27,10 +27,10 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=195">
-    <link rel="stylesheet" href="/styles.css?v=195">
-    <script defer src="/vendor/echarts.min.js?v=195"></script>
-    <script type="module" src="/app.js?v=195"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=196">
+    <link rel="stylesheet" href="/styles.css?v=196">
+    <script defer src="/vendor/echarts.min.js?v=196"></script>
+    <script type="module" src="/app.js?v=196"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -71,7 +71,7 @@
             <button type="button" data-value-mode="real" aria-pressed="false">In today’s euros</button>
           </div>
         </div>
-        <details class="supporting-details value-switch-note"><summary>How the euro values are adjusted</summary><p>“As published” means the figures exactly as the source recorded them at the time. “In today’s euros” means the same figures converted into today’s euros using the ISTAT price index, so distant years can be compared.</p></details>
+        <details class="supporting-details value-switch-note"><summary>How the euro values are adjusted</summary><p>“As published” means the figures exactly as the source recorded them at the time. “<a class="term-link" href="/en/vocabolario#rivalutato-a-oggi">In today’s euros</a>” means the same figures converted into today’s euros using the ISTAT price index, so distant years can be compared.</p></details>
 
         <div class="analysis-pair">
           <article class="analysis-card analysis-card-dark" aria-labelledby="interest-title">
@@ -121,6 +121,7 @@
     <footer data-footer>
       <p>Stock, composition and maturities come from Eurostat, data transmitted by Italy through ISTAT; the card on interest comes from the State account published by BDAP (the MEF open-data portal).</p>
       <nav class="footer-links" data-static-links>
+        <a href="/en/vocabolario">Glossary</a>
         <a href="/en/catalogo">Data catalogue</a>
         <a href="/en/catalogo#atlante">Atlas of the systems</a>
         <a href="/en/catalogo#copertura">Which questions the data can answer</a>

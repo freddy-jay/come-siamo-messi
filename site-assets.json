@@ -20,6 +20,7 @@
   "app/theme-switch.js",
   "app/wealth.js",
   "apple-touch-icon.png",
+  "budget-totals.js",
   "catalogo.html",
   "come-va.js",
   "context.js",
@@ -54,6 +55,7 @@
   "en/redditi.html",
   "en/regioni.html",
   "en/ricchezza.html",
+  "en/vocabolario.html",
   "errors.js",
   "europa.html",
   "europe-model.js",
@@ -73,9 +75,11 @@
   "fonts/titillium-web-latin-ext-400italic.woff2",
   "fonts/titillium-web-latin-ext-600.woff2",
   "fonts/titillium-web-latin-ext-700.woff2",
+  "glossary.js",
   "i18n/en.js",
   "income-model.js",
   "index.html",
+  "irpef.js",
   "lavoro.html",
   "le-mie-tasse.html",
   "llms.txt",
@@ -96,5 +100,7 @@
   "theme.js",
   "types.js",
   "vendor/echarts.min.js",
-  "vendor/tokens-italia.css"
+  "vendor/tokens-italia.css",
+  "vocabolario.html",
+  "vocabolario.js"
 ]

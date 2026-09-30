@@ -1,0 +1,246 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile, readdir } from "node:fs/promises";
+import { readSiteModule, siteModules, siteSource } from "../scripts/site-modules.ts";
+import { revenueCollectionTotals } from "../src/site/budget-totals.ts";
+import { must } from "../src/site/errors.ts";
+import { GLOSSARY_IDS, glossaryHref } from "../src/site/glossary.ts";
+import { EN } from "../src/site/i18n/en.ts";
+import { estimateIrpef } from "../src/site/irpef.ts";
+import { isAnalysesSnapshot, isInflationSnapshot, isWealthSnapshot } from "../src/site/types.ts";
+import type { AnalysesSnapshot, InflationSnapshot, Translate, WealthSnapshot } from "../src/site/types.ts";
+import { collectionExample, glossaryEntries, glossaryGroups, inflationExample, irpefExample, medianExample, vocabularyLead } from "../src/site/vocabolario.ts";
+
+// Il vocabolario è il secondo livello delle glosse: ogni parola ha due righe, una fonte
+// ufficiale e le pagine dove la si incontra, e ogni glossa in linea che porta qui deve trovare
+// la sua ancora. Questi controlli tengono insieme il registro (src/site/vocabolario.ts), le
+// ancore (src/site/glossary.ts) e i collegamenti scritti nelle pagine e nei moduli.
+
+const root = new URL("../", import.meta.url);
+const readText = (path: string): Promise<string> => readFile(new URL(path, root), "utf8");
+
+// Lo stesso t`…` di app.js: in inglese cerca la chiave in en.ts, in italiano è l'identità.
+function makeT(lang: "it" | "en"): Translate {
+  return (strings, ...values) => {
+    const key = strings.reduce((text, part, index) => text + (index ? `{${index - 1}}` : "") + part, "");
+    const template = lang === "en" ? (EN[key] ?? key) : key;
+    return template.replace(/\{(\d+)\}/g, (_: string, index: string) => {
+      const value: unknown = values[Number(index)] ?? "";
+      return String(value);
+    });
+  };
+}
+
+const it = makeT("it");
+const en = makeT("en");
+
+// Le fonti ammesse per una definizione: gli enti ufficiali che il sito dichiara, più la legge
+// di contabilità su Normattiva e l'Agenzia delle Entrate per gli scaglioni IRPEF.
+const OFFICIAL_HOSTS: readonly RegExp[] = [
+  /(^|\.)rgs\.mef\.gov\.it$/,
+  /(^|\.)normattiva\.it$/,
+  /(^|\.)agenziaentrate\.gov\.it$/,
+  /(^|\.)ec\.europa\.eu$/,
+  /(^|\.)istat\.it$/,
+  /(^|\.)bancaditalia\.it$/,
+  /(^|\.)politichecoesione\.governo\.it$/
+];
+
+function navTargets(): string[] {
+  const block = /(?:export )?const NAV_LINKS = \[([\s\S]*?)\];/.exec(siteSource());
+  assert.ok(block, "NAV_LINKS non trovato nei moduli del sito");
+  return [...must(block[1], "NAV_LINKS").matchAll(/href: "([^"]+)"/g)].map(entry => must(entry[1], "href in NAV_LINKS"));
+}
+
+async function snapshot<T>(name: string, guard: (value: unknown) => value is T): Promise<T> {
+  const parsed: unknown = JSON.parse(await readText(`public/data/${name}`));
+  assert.ok(guard(parsed), `public/data/${name} non ha la forma attesa`);
+  return parsed;
+}
+
+async function htmlPages(): Promise<string[]> {
+  return (await readdir(new URL("public/", root), { recursive: true })).map(file => file.replaceAll("\\", "/")).filter(file => file.endsWith(".html"));
+}
+
+void test("ogni parola del vocabolario ha la definizione in due frasi, una fonte ufficiale e almeno una pagina del sito", () => {
+  const entries = glossaryEntries(it, "it-IT");
+  assert.deepEqual(
+    entries.map(entry => entry.id),
+    [...GLOSSARY_IDS],
+    "le voci seguono l'ordine di GLOSSARY_IDS, che è l'ordine della pagina"
+  );
+  const pages = new Set(navTargets());
+  for (const entry of entries) {
+    assert.ok(entry.term.trim().length > 0, `${entry.id}: manca il nome`);
+    assert.ok(entry.official.trim().length > 0, `${entry.id}: manca il nome usato dalle fonti`);
+    const definition = entry.definition.trim();
+    assert.ok(definition.length >= 60, `${entry.id}: la definizione è troppo corta per dire qualcosa`);
+    assert.ok(definition.length <= 260, `${entry.id}: ${definition.length} caratteri, oltre le due righe promesse`);
+    const sentences = definition.split(/[.!?](?:\s|$)/).filter(part => part.trim().length > 0);
+    assert.ok(sentences.length <= 2, `${entry.id}: ${sentences.length} frasi, la definizione ne ha al massimo due`);
+    assert.doesNotMatch(definition, /[—–]/, `${entry.id}: niente trattini lunghi`);
+    const source = new URL(entry.source.url);
+    assert.equal(source.protocol, "https:", `${entry.id}: la fonte va citata in https`);
+    assert.ok(
+      OFFICIAL_HOSTS.some(host => host.test(source.hostname)),
+      `${entry.id}: ${source.hostname} non è una fonte ufficiale dichiarata`
+    );
+    assert.ok(entry.pages.length > 0, `${entry.id}: manca la pagina dove la parola si incontra`);
+    for (const page of entry.pages) assert.ok(pages.has(page), `${entry.id}: ${page} non è una pagina del registro NAV_LINKS`);
+  }
+});
+
+void test("i gruppi seguono l'ordine di lettura e le parole di un gruppo stanno una accanto all'altra", () => {
+  const groups = glossaryGroups(it).map(group => group.id);
+  assert.deepEqual(groups, ["bilancio", "tasse", "debito", "famiglie"]);
+  const order = glossaryEntries(it, "it-IT").map(entry => groups.indexOf(entry.group));
+  assert.ok(!order.includes(-1), "ogni voce appartiene a uno dei quattro gruppi");
+  assert.deepEqual(
+    order,
+    [...order].sort((a, b) => a - b),
+    "l'indice e la pagina mostrano i gruppi in fila: una parola fuori posto spezzerebbe il suo gruppo"
+  );
+});
+
+void test("gli esempi da toccare sono quattro, uno per snapshot che regge una scena onesta", () => {
+  const examples = Object.fromEntries(glossaryEntries(it, "it-IT").flatMap(entry => (entry.example === null ? [] : [[entry.id, entry.example]])));
+  assert.deepEqual(examples, { versato: "collection", irpef: "irpef", inflazione: "inflation", mediana: "median" });
+});
+
+void test("ogni collegamento al vocabolario, nei moduli e nelle pagine statiche, porta a una parola che esiste", async () => {
+  const ids = new Set<string>(GLOSSARY_IDS);
+  let links = 0;
+  for (const file of siteModules()) {
+    const source = readSiteModule(file);
+    for (const match of source.matchAll(/glossary(?:Link|Href)\(\s*"([^"]+)"/g)) {
+      links += 1;
+      assert.ok(ids.has(must(match[1], "ancora")), `src/site/${file}: il link porta a #${match[1] ?? ""}, che non è una parola del vocabolario`);
+    }
+    for (const match of source.matchAll(/\/vocabolario#([\w-]+)/g)) {
+      assert.ok(ids.has(must(match[1], "ancora")), `src/site/${file}: /vocabolario#${match[1] ?? ""} non esiste`);
+    }
+  }
+  for (const page of await htmlPages()) {
+    const html = await readText(`public/${page}`);
+    for (const match of html.matchAll(/href="(\/en)?\/vocabolario#([\w-]+)"/g)) {
+      links += 1;
+      assert.ok(ids.has(must(match[2], "ancora")), `public/${page}: #${match[2] ?? ""} non è una parola del vocabolario`);
+      assert.equal(Boolean(match[1]), page.startsWith("en/"), `public/${page}: il link al vocabolario va nella lingua della pagina`);
+    }
+  }
+  assert.ok(links >= 15, `solo ${links} collegamenti al vocabolario: le glosse in linea hanno smesso di portare qui?`);
+  assert.equal(glossaryHref("mediana", "it-IT"), "/vocabolario#mediana");
+  assert.equal(glossaryHref("mediana", "en-GB"), "/en/vocabolario#mediana");
+});
+
+// Le glosse che la pagina promette di collegare: se una sparisce, il vocabolario resta un
+// posto a cui non porta nessuno. Ogni pagina italiana ha il suo clone inglese con lo stesso link.
+void test("le glosse delle pagine principali portano alla loro parola, in italiano e in inglese", async () => {
+  const modules: readonly (readonly [string, string])[] = [
+    ["app/execution.ts", "previsione-definitiva"],
+    ["app/execution.ts", "accertato"],
+    ["app/wealth.ts", "mediana"],
+    ["regioni.ts", "residuo-fiscale"],
+    ["come-va.ts", "pressione-fiscale"],
+    ["app/tax-receipt.ts", "scaglione"]
+  ];
+  for (const [file, id] of modules) {
+    assert.ok(readSiteModule(file).includes(`glossaryLink("${id}"`), `src/site/${file}: manca il collegamento a #${id}`);
+  }
+  const pages: readonly (readonly [string, string])[] = [
+    ["index.html", "previsione-definitiva"],
+    ["index.html", "rivalutato-a-oggi"],
+    ["pensioni.html", "rivalutato-a-oggi"],
+    ["debito-pubblico.html", "rivalutato-a-oggi"],
+    ["ricchezza.html", "rivalutato-a-oggi"],
+    ["regioni.html", "residuo-fiscale"]
+  ];
+  for (const [page, id] of pages) {
+    assert.ok((await readText(`public/${page}`)).includes(`href="/vocabolario#${id}"`), `public/${page}: manca il collegamento a #${id}`);
+    assert.ok((await readText(`public/en/${page}`)).includes(`href="/en/vocabolario#${id}"`), `public/en/${page}: manca il collegamento a #${id}`);
+  }
+});
+
+void test("la prima frase della pagina conta le parole del registro, e la copia statica dice lo stesso", async () => {
+  const entries = glossaryEntries(it, "it-IT");
+  const lead = vocabularyLead(it, entries);
+  assert.ok(lead.includes(`le ${entries.length} parole`), lead);
+  const html = await readText("public/vocabolario.html");
+  assert.ok(html.includes(`<p data-vocabulary-lead>${lead}</p>`), "public/vocabolario.html: la frase di riserva non coincide con quella scritta dal registro");
+  const english = vocabularyLead(en, glossaryEntries(en, "en-GB"));
+  const htmlEn = await readText("public/en/vocabolario.html");
+  assert.ok(htmlEn.includes(`<p data-vocabulary-lead>${english}</p>`), `public/en/vocabolario.html: la frase di riserva dovrebbe essere "${english}"`);
+});
+
+void test("l'esempio sull'inflazione fa lo stesso calcolo di «Rivalutato a oggi» sull'indice ISTAT", async () => {
+  const data: InflationSnapshot = await snapshot("inflation.json", isInflationSnapshot);
+  const view = must(inflationExample(it, "it-IT", data), "esempio sull'inflazione");
+  assert.equal(view.range.max, data.latestYear - 1);
+  const year = view.range.value;
+  const latest = must(data.index[String(data.latestYear)], "indice dell'ultimo anno");
+  const at = must(data.index[String(year)], "indice dell'anno di partenza");
+  const expected = new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR", minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(
+    (100 * latest) / at
+  );
+  assert.ok(view.output(year).html.includes(expected), `per il ${year} l'esempio deve scrivere ${expected}`);
+  assert.match(view.note, /Calcolo del portale/);
+});
+
+void test("l'esempio sull'IRPEF usa gli scaglioni di /le-mie-tasse e distingue aliquota marginale e media", () => {
+  const view = irpefExample(it, "it-IT");
+  assert.ok(view.range.max < 200_000, "sopra i 200.000 € gli scaglioni da soli non bastano più");
+  const html = view.output(30_000).html;
+  const tax = new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(estimateIrpef(30_000));
+  assert.ok(html.includes(tax), `su 30.000 € l'esempio deve scrivere ${tax}, la stessa stima di /le-mie-tasse`);
+  assert.ok(html.includes("Aliquota marginale 33%"), "a 30.000 € l'ultimo euro cade nello scaglione del 33%");
+  assert.ok(html.includes("Aliquota media 23,7%"), "7.100 € su 30.000 € fanno il 23,7%");
+  assert.match(view.note, /Stima del portale/);
+});
+
+void test("l'esempio su media e mediana scrive i numeri della Banca d'Italia e un intervallo, non un'interpolazione", async () => {
+  const data: WealthSnapshot = await snapshot("wealth.json", isWealthSnapshot);
+  const view = must(medianExample(it, "it-IT", data), "esempio su media e mediana");
+  const row = must(
+    data.series.find(item => item.year === view.range.value),
+    "anno dell'esempio"
+  );
+  const euro = new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+  const html = view.output(row.year).html;
+  assert.ok(html.includes(euro.format(must(row.medianWealth, "mediana"))), "manca la mediana pubblicata");
+  assert.ok(html.includes(euro.format(must(row.meanWealth, "media"))), "manca la media pubblicata");
+  const thresholds = must(
+    data.thresholds.find(item => item.year === row.year),
+    "soglie dell'anno"
+  );
+  const mean = must(row.meanWealth, "media");
+  const interval = /Fra (?:il |l’)(\d+)% e (?:il |l’)(\d+)% delle famiglie/.exec(html);
+  assert.ok(interval, "la quota di famiglie sotto la media va detta come intervallo fra due soglie");
+  const low = Number(interval[1]);
+  const high = Number(interval[2]);
+  const byPercentile: Readonly<Record<number, number>> = {
+    20: thresholds.p20,
+    40: thresholds.p40,
+    50: thresholds.p50,
+    60: thresholds.p60,
+    70: thresholds.p70,
+    80: thresholds.p80,
+    90: thresholds.p90
+  };
+  const threshold = (percentile: number): number => must(byPercentile[percentile], `soglia p${percentile}`);
+  assert.ok(threshold(low) <= mean && mean < threshold(high), `la media ${mean} deve stare fra p${low} e p${high}`);
+});
+
+void test("l'esempio su accertato, riscosso e versato usa le stesse somme di /previsto-e-speso", async () => {
+  const data: AnalysesSnapshot = await snapshot("analyses.json", isAnalysesSnapshot);
+  const view = must(collectionExample(it, "it-IT", data), "esempio su accertato, riscosso e versato");
+  const row = must(
+    data.revenueCollection.find(item => item.year === view.range.value),
+    "anno dell'esempio"
+  );
+  const totals = revenueCollectionTotals(row);
+  const euro = new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR", minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const html = view.output(row.year).html;
+  assert.ok(html.includes(euro.format((totals.collected / totals.assessed) * 100)), "la quota riscossa ogni 100 € accertati non torna");
+  assert.ok(html.includes(euro.format((totals.paidToTreasury / totals.assessed) * 100)), "la quota versata ogni 100 € accertati non torna");
+  assert.match(view.note, /calcolo del portale/);
+});

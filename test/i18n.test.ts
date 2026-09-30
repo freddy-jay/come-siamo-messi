@@ -53,7 +53,8 @@ const EN_PAGES = [
   "lavoro",
   "crescita",
   "pressione-fiscale",
-  "catalogo"
+  "catalogo",
+  "vocabolario"
 ] as const;
 
 const ids = (html: string): string[] => [...html.matchAll(/ id="([^"]+)"/g)].map(match => must(match[1], "attributo id")).sort();

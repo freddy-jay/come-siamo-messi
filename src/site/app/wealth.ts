@@ -4,6 +4,7 @@
 
 import { type AppContext, playground } from "../context.ts";
 import { must } from "../errors.ts";
+import { glossaryLink } from "../glossary.ts";
 import type {
   PlaygroundController,
   SceneSelection,
@@ -19,7 +20,7 @@ import type {
 } from "../types.ts";
 import { type CategoryBarItem, categoryBarStage, echartsStage, mountCategoryBars, mountStageTimeLine } from "./charts.ts";
 import { changePercent, countLabel, decimalFormatter, escapeHtml, escapeLabel, formatCompactMoney, formatPercent, percentText } from "./format.ts";
-import { LANG, t } from "./i18n.ts";
+import { LANG, LOCALE_TAG, t } from "./i18n.ts";
 import { inflationFactor, realFactor } from "./inflation.ts";
 import { type PlaygroundScene, controlSelect, metric, mountPlayground, unavailableScene } from "./playground.ts";
 import { shareOf } from "./state.ts";
@@ -29,7 +30,8 @@ export const wealthScenes = [
     id: "quanto",
     short: t`Quanta ricchezza`,
     title: t`Quanto possiedono le famiglie italiane?`,
-    lead: t`Il patrimonio netto, cioè tutto quello che le famiglie possiedono meno i debiti, nel tempo: mediana (la famiglia di mezzo), media (totale diviso famiglie) e totale nazionale.`
+    // Le due glosse restano in linea e portano al vocabolario, dove c'è l'esempio con i numeri.
+    leadMarkup: t`Il patrimonio netto, cioè tutto quello che le famiglie possiedono meno i debiti, nel tempo: ${glossaryLink("mediana", t`mediana`, LOCALE_TAG)} (la famiglia di mezzo), ${glossaryLink("media", t`media`, LOCALE_TAG)} (totale diviso famiglie) e totale nazionale.`
   },
   {
     id: "composizione",

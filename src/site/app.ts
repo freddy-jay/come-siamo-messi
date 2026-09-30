@@ -48,7 +48,7 @@ import {
 } from "./app/home.ts";
 import { LANG, LOCALE_TAG, t } from "./app/i18n.ts";
 import { rebuildDisplaySeries } from "./app/inflation.ts";
-import { renderHomeQuestions, renderRelatedQuestions, renderSiteFooter, renderSiteHeader, setNavGroup } from "./app/nav.ts";
+import { NAV_LINKS, renderHomeQuestions, renderRelatedQuestions, renderSiteFooter, renderSiteHeader, setNavGroup } from "./app/nav.ts";
 import { renderHomeCarousel } from "./app/questions.ts";
 import { createPensionsPlayground, pensionScenes, renderPensionMissionCard, renderPensionsExplorer } from "./app/pensions.ts";
 import { pageSize, unitMode } from "./app/state.ts";
@@ -635,6 +635,17 @@ async function initializeWealth(context: AppContext): Promise<void> {
     });
 }
 
+// Pagina "Che cosa vuol dire?": il vocabolario ha un modulo suo, caricato solo qui come quelli
+// di redditi e regioni. Menu e tasti condivisi vivono in bindEvents; i dati degli esempi il
+// modulo li chiede da sé, e solo quando il lettore apre un esempio: la pagina si apre senza
+// scaricare nessuno snapshot.
+async function initializeVocabulary(context: AppContext): Promise<void> {
+  bindEvents(context);
+  const root = mustBe(document.querySelector("[data-vocabulary]"), HTMLElement, "[data-vocabulary]");
+  const { mountVocabulary } = await import("./vocabolario.ts");
+  mountVocabulary(root, { t, locale: LOCALE_TAG, pages: NAV_LINKS, fetchJson });
+}
+
 async function initialize(context: AppContext): Promise<void> {
   const { elements } = context;
   try {
@@ -642,7 +653,8 @@ async function initialize(context: AppContext): Promise<void> {
       bindEvents(context);
       const { initializeIncome } = await import("./redditi.ts");
       await initializeIncome({ t, locale: LOCALE_TAG });
-    } else if (elements.pensionsDeck) await initializePensions(context);
+    } else if (document.querySelector("[data-vocabulary]")) await initializeVocabulary(context);
+    else if (elements.pensionsDeck) await initializePensions(context);
     else if (elements.debtDeck) await initializeDebt(context);
     else if (elements.wealthDeck) await initializeWealth(context);
     else if (elements.executionSummary) await initializeExecution(context);
