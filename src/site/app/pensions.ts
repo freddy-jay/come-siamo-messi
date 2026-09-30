@@ -24,6 +24,7 @@ import {
 } from "./format.ts";
 import { t } from "./i18n.ts";
 import { appendAmountDisclosure, euroValueModeNote, inflationCoverageStartYear, inflationFactor, realFactor, samePriceBasis } from "./inflation.ts";
+import { cardToScrollTo } from "./chart-state.ts";
 import { type PlaygroundScene, controlSelect, metric, mountPlayground, mountUnitSwitch, unavailableScene } from "./playground.ts";
 import { shareOf, unitView } from "./state.ts";
 
@@ -211,8 +212,12 @@ export const pensionScenes = [
   }
 ] as const satisfies readonly PlaygroundScene<PensionSceneId>[];
 
-function pensionSelection(ctx: AppContext, id: PensionSceneId, defaults: SceneSelection): SceneSelection {
-  const selection: SceneSelection = { ...defaults, ...(ctx.state.pensionSelections[id] ?? {}) };
+// Le scelte del lettore in una scena. I valori di partenza (l'ultimo anno, i contributi, i 67 anni)
+// non si scrivono qui: la scena li legge con un ripiego nel punto in cui li usa. Quello che sta
+// nella scelta finisce nell'URL, e un valore di partenza nell'URL era un valore che nessuno aveva
+// scelto: il link dell'altra lingua lo portava con sé, e l'altra pagina si apriva sulla scheda.
+function pensionSelection(ctx: AppContext, id: PensionSceneId): SceneSelection {
+  const selection: SceneSelection = ctx.state.pensionSelections[id] ?? {};
   ctx.state.pensionSelections[id] = selection;
   return selection;
 }
@@ -280,7 +285,7 @@ function renderPensionSpendScene(ctx: AppContext): SceneView {
       t`Nessun anno di questa serie è disponibile in questi dati.`,
       pensionDatasetSource(ctx, "expenditureTotal", { via: "Eurostat (ESSPROS)" })
     );
-  const selection = pensionSelection(ctx, "spend", { focus: null });
+  const selection = pensionSelection(ctx, "spend");
   const available = data.expenditure.filter(row => publishedNumber(row.total) !== null);
   // Tutti gli anni pubblicati restano: ESSPROS parte dal 1990, l'indice ISTAT dal 2003, e con
   // la rivalutazione accesa gli anni prima del 2003 restano in euro come pubblicati, tratteggiati
@@ -405,7 +410,8 @@ function renderPensionFundingScene(ctx: AppContext): SceneView {
       t`Nessun anno di questa serie è disponibile in questi dati.`,
       pensionDatasetSource(ctx, "receiptsTotal", { via: "Eurostat (ESSPROS)" })
     );
-  const selection = pensionSelection(ctx, "funding", { year: String(latest.year), slice: "contributions" });
+  // Senza una scelta del lettore: l'ultimo anno pubblicato e la voce dei contributi.
+  const selection = pensionSelection(ctx, "funding");
   const row = rows.find(item => item.year === Number(selection["year"])) ?? latest;
   const factor = inflationFactor(ctx, row.year);
   // Le tre voci sono scritte qui, non cercate in una tabella: contributions è anche il
@@ -507,7 +513,7 @@ function renderPensionersScene(ctx: AppContext): SceneView {
   const data = ctx.state.pensions;
   // Senza lo snapshot la scena dice che i dati non ci sono, invece di fermare la pagina.
   if (data === null) return unavailableScene(t`Nessun anno di questa serie è disponibile in questi dati.`, pensionDatasetSource(ctx, "beneficiariesOldAge"));
-  const selection = pensionSelection(ctx, "pensioners", { focus: null });
+  const selection = pensionSelection(ctx, "pensioners");
   // Senza le tre componenti la somma non si può fare: con `?? 0` un anno a cui ne mancasse
   // una verrebbe disegnato come un crollo invece che come un buco.
   const rows = data.beneficiaries.filter(
@@ -574,6 +580,9 @@ const RETIREMENT_AGES = ["65", "66", "67"] as const;
 
 type RetirementAge = (typeof RETIREMENT_AGES)[number];
 
+// L'età che la scheda mostra finché il lettore non ne sceglie un'altra.
+const RETIREMENT_DEFAULT_AGE: RetirementAge = "67";
+
 // L'età si sceglie solo dal menu, che offre 65, 66 e 67: un altro valore vorrebbe dire
 // markup cambiato sotto al codice, e ci si ferma qui invece di leggere una colonna che non
 // esiste (era `age${selection.age}`, che dava "ageundefined" e una serie vuota).
@@ -612,8 +621,8 @@ interface RetirementPoint extends RetirementCandidate {
 
 function renderRetirementWaveScene(ctx: AppContext): SceneView {
   const data = ctx.state.pensions;
-  const selection = pensionSelection(ctx, "retirement", { age: "67", focus: null });
-  const age = retirementAge(selection["age"]);
+  const selection = pensionSelection(ctx, "retirement");
+  const age = retirementAge(selection["age"] ?? RETIREMENT_DEFAULT_AGE);
   // Senza lo snapshot la scena dice che i dati non ci sono, invece di fermare la pagina.
   if (data === null)
     return unavailableScene(
@@ -786,14 +795,17 @@ export function createPensionsPlayground(ctx: AppContext): PlaygroundController 
 }
 
 // Un link con ?scene= o con l'ancora di una scheda porta a quella scheda, e se sta in un
-// dettaglio chiuso lo apre. Le ancore del pannello unico di prima portano alla scheda della scena.
+// dettaglio chiuso lo apre. La prima scheda no: sta già sotto il titolo, e scorrere fino a lei
+// nasconderebbe la domanda (cardToScrollTo). Le ancore del pannello unico di prima valgono solo
+// insieme a ?scene=, che dice di quale scheda si parla.
 export function restorePensionLocation(): void {
-  const requested = new URLSearchParams(window.location.search).get("scene");
-  const scene = pensionScenes.find(item => item.id === requested);
-  const anchor = window.location.hash.slice(1);
-  const sharedAnchor = ["pensions-playground", "pensions-playground-stage", "pensioni-esplora"].includes(anchor);
-  const id = (!anchor || sharedAnchor) && scene ? pensionSectionId(scene.id) : anchor;
-  const target = id ? document.getElementById(id) : null;
+  const id = cardToScrollTo(new URLSearchParams(window.location.search), window.location.hash.slice(1), {
+    sceneParam: "scene",
+    cards: Object.fromEntries(pensionScenes.map(scene => [scene.id, pensionSectionId(scene.id)])),
+    firstCard: pensionSectionId("spend"),
+    sceneAnchors: ["pensions-playground", "pensions-playground-stage", "pensioni-esplora"]
+  });
+  const target = id === null ? null : document.getElementById(id);
   if (!target) return;
   const details = target.closest("details");
   if (details instanceof HTMLDetailsElement) details.open = true;
