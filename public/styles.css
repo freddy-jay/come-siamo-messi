@@ -2404,10 +2404,6 @@ dialog h3 { margin-top: 32px; }
    Regole della sola pagina della ricchezza, aggiunte dopo la critica di design.
    Le regole condivise restano quelle scritte sopra: qui non si riscrive niente. */
 
-/* Il titolo di sezione è passato da <h2> a <h1> (la pagina non aveva nessun h1), quindi
-   i titoli interni scendono a <h2> per non saltare un livello. Le misure condivise sono
-   scritte sugli <h3>: queste tre righe le ridanno agli <h2> della sola pagina. */
-
 /* Il pulsante "Usa il patrimonio mediano" era alto 37px: sotto il minimo da dito di 44px,
    ed è uno dei due comandi principali della prima metà della pagina. Da disattivato resta
    leggibile (porta il numero della mediana) ma non risponde. */
