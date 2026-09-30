@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { SnapshotShapeError } from "../scripts/errors.ts";
 import { must } from "../src/site/errors.ts";
@@ -20,11 +21,14 @@ const DATA_DIR = fileURLToPath(new URL("../public/data/", import.meta.url));
 const REPORT_SCRIPT = fileURLToPath(new URL("../scripts/snapshot-report.ts", import.meta.url));
 const REPO_ROOT = fileURLToPath(new URL("../", import.meta.url));
 
-// Il comando com'è: un processo Node che esegue lo script, dalla radice del repository.
-function runReport(...args: readonly string[]): { readonly status: number | null; readonly stdout: string; readonly stderr: string } {
-  const { status, stdout, stderr } = spawnSync(process.execPath, [REPORT_SCRIPT, ...args], { cwd: REPO_ROOT, encoding: "utf8" });
+// Il comando com'è: un processo Node che esegue lo script dalla cartella `cwd`.
+function runReportIn(cwd: string, ...args: readonly string[]): { readonly status: number | null; readonly stdout: string; readonly stderr: string } {
+  const { status, stdout, stderr } = spawnSync(process.execPath, [REPORT_SCRIPT, ...args], { cwd, encoding: "utf8" });
   return { status, stdout, stderr };
 }
+
+// ...dalla radice del repository, dove si lancia di solito.
+const runReport = (...args: readonly string[]): ReturnType<typeof runReportIn> => runReportIn(REPO_ROOT, ...args);
 
 function readSnapshot(file: SnapshotFile): unknown {
   const parsed: unknown = JSON.parse(readFileSync(`${DATA_DIR}${file}`, "utf8"));
@@ -151,4 +155,17 @@ void test("da riga di comando, --since HEAD confronta con l'ultimo commit e un r
   const table = runReport();
   assert.equal(table.status, 0, table.stderr);
   assert.equal(table.stdout.trim().split("\n").length, SNAPSHOT_FILES.length + 2);
+});
+
+void test("da riga di comando, il confronto con un commit dà lo stesso risultato da qualunque cartella del repository", () => {
+  // `git ls-tree` legge il percorso a partire dalla cartella corrente, `git show ref:percorso` a
+  // partire dalla radice: lanciato da scripts/ il primo non trovava niente e tutti e tredici gli
+  // snapshot risultavano cambiati. Da una cartella qualunque il risultato deve essere quello della radice.
+  const fromRoot = runReport("--since", "HEAD");
+  assert.equal(fromRoot.status, 0, fromRoot.stderr);
+  for (const folder of ["scripts", "public/data", "test"]) {
+    const nested = runReportIn(join(REPO_ROOT, folder), "--since", "HEAD");
+    assert.equal(nested.status, 0, nested.stderr);
+    assert.equal(nested.stdout, fromRoot.stdout, `da ${folder}/ il confronto dà un risultato diverso da quello della radice`);
+  }
 });

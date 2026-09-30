@@ -30,7 +30,8 @@ import {
 } from "../src/site/types.ts";
 import { isRecord } from "./guards.ts";
 
-const DATA_DIR = fileURLToPath(new URL("../public/data/", import.meta.url));
+const REPO_ROOT = fileURLToPath(new URL("../", import.meta.url));
+const DATA_DIR = `${REPO_ROOT}public/data/`;
 
 // I tredici snapshot che `npm run sync` riscrive, nell'ordine della catena.
 export const SNAPSHOT_FILES = [
@@ -237,12 +238,15 @@ function readSnapshot(directory: string, file: SnapshotFile): unknown {
 
 // La versione di uno snapshot a un commit; undefined se allora il file non esisteva. Ogni altro
 // errore di git (riferimento inesistente, cartella che non è un repository) ferma il comando:
-// leggerlo come «il file non c'era» farebbe risultare nuovi tutti gli snapshot.
+// leggerlo come «il file non c'era» farebbe risultare nuovi tutti gli snapshot. Entrambi i comandi
+// girano dalla radice del repository: `git ls-tree` legge il percorso a partire dalla cartella
+// corrente e `git show ref:percorso` a partire dalla radice, quindi lanciato da scripts/ il
+// primo non trovava niente e tutti e tredici gli snapshot risultavano cambiati.
 function readSnapshotAt(ref: string, file: SnapshotFile): unknown {
   const path = `public/data/${file}`;
-  const listed = execFileSync("git", ["ls-tree", "--name-only", ref, "--", path], { encoding: "utf8" });
+  const listed = execFileSync("git", ["ls-tree", "--name-only", ref, "--", path], { encoding: "utf8", cwd: REPO_ROOT });
   if (listed.trim() === "") return undefined;
-  const parsed: unknown = JSON.parse(execFileSync("git", ["show", `${ref}:${path}`], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }));
+  const parsed: unknown = JSON.parse(execFileSync("git", ["show", `${ref}:${path}`], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024, cwd: REPO_ROOT }));
   return parsed;
 }
 
