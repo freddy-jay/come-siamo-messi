@@ -16,6 +16,7 @@ import {
   isCatalogSnapshot,
   isComeVaSnapshot,
   isDebtSnapshot,
+  isEuroJourneySnapshot,
   isEuropeSnapshot,
   isHouseholdsSnapshot,
   isIncomeSnapshot,
@@ -32,7 +33,7 @@ import { isRecord } from "./guards.ts";
 
 const DATA_DIR = fileURLToPath(new URL("../public/data/", import.meta.url));
 
-// I tredici snapshot che `npm run sync` riscrive, nell'ordine della catena.
+// I quattordici snapshot che `npm run sync` riscrive, nell'ordine della catena.
 export const SNAPSHOT_FILES = [
   "catalog.json",
   "state-account.json",
@@ -45,6 +46,7 @@ export const SNAPSHOT_FILES = [
   "europe.json",
   "income.json",
   "come-va.json",
+  "euro-journey.json",
   "territorial-accounts.json",
   "state-spending-regions.json"
 ] as const;
@@ -164,6 +166,14 @@ export function summarizeSnapshot(file: SnapshotFile, value: unknown): SnapshotS
         `pressione fiscale ${value.taxes.years.at(-1) ?? "n.d."}`
       ];
       return { file, acquiredAt: value.source.retrievedAt, period: parts.join(", ") };
+    }
+    case "euro-journey.json": {
+      if (!isEuroJourneySnapshot(value)) throw shapeError(file);
+      return {
+        file,
+        acquiredAt: value.source.retrievedAt,
+        period: `redditi ${value.coverage.startYear}-${value.coverage.latestYear}, benzina fino alla settimana del ${value.fuel.latest.date}`
+      };
     }
     case "territorial-accounts.json": {
       if (!isTerritorialAccountsSnapshot(value)) throw shapeError(file);
