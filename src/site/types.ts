@@ -61,10 +61,10 @@ export type WealthSceneId = "quanto" | "composizione" | "distribuzione" | "dista
 
 export type ExplorerId = "budget" | "taxes" | "rigidity" | "governments" | "households" | "works" | "territories" | "health";
 
-// Le anomalie in home riusano explorerSelections pur non essendo una scena del mazzo.
-export type ExplorerSelectionId = ExplorerId | "anomalies";
+// Le scene che salvano le loro scelte in explorerSelections: quelle del mazzo di Analisi.
+export type ExplorerSelectionId = ExplorerId;
 
-export type PlaygroundId = "analysis" | "pensions" | "debt" | "wealth" | "homeAnomalies";
+export type PlaygroundId = "analysis" | "pensions" | "debt" | "wealth";
 
 // Le scelte di una scena: le chiavi sono i data-control del suo markup, i valori
 // arrivano dai controlli (stringhe) o dai valori di partenza (numeri, oppure null
@@ -1469,7 +1469,6 @@ export interface PageElements {
   readonly detailChart: HTMLElement | null;
   readonly detailChartSummary: HTMLElement | null;
   readonly detailBreakdown: HTMLElement | null;
-  readonly accountKpis: HTMLElement | null;
   readonly accountSourceLinks: HTMLElement | null;
   readonly historyMeasure: HTMLSelectElement | null;
   readonly historyExplanation: HTMLElement | null;
@@ -1522,12 +1521,6 @@ export interface PageElements {
   readonly taxFacts: HTMLElement | null;
   readonly taxContrib: HTMLElement | null;
   readonly taxBoundary: HTMLElement | null;
-  readonly homeAnomaliesLead: HTMLElement | null;
-  readonly homeAnomaliesControls: HTMLElement | null;
-  readonly homeAnomaliesStage: HTMLElement | null;
-  readonly homeAnomaliesReadout: HTMLElement | null;
-  readonly homeAnomaliesBoundary: HTMLElement | null;
-  readonly homeAnomaliesSource: HTMLElement | null;
   readonly debtDeck: HTMLElement | null;
   readonly debtIntroAnswer: HTMLElement | null;
   readonly debtPlayground: HTMLElement | null;

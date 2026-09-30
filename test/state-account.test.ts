@@ -103,9 +103,9 @@ void test("la pagina espone il flusso e le sole pagine già pubblicate", async (
   assert.match(html, /id="sankey-detail"/);
   assert.match(html, /id="detail-chart"/);
   assert.match(html, /id="andamento"/);
-  assert.match(html, /id="movimenti"/);
-  assert.match(html, /id="home-anomalies-stage"/);
-  assert.match(html, /id="home-anomalies-readout"/);
+  // Le bolle dei movimenti insoliti sono uscite dalla home: un punteggio del portale che non si
+  // leggeva in una volta sola. Sotto il conto resta «Un dato, tanti anni».
+  assert.doesNotMatch(html, /id="movimenti"|home-anomalies/);
   assert.match(html, /<footer data-footer>/);
   assert.doesNotMatch(html, /data-catalog-theme/);
 });

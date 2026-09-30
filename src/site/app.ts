@@ -34,17 +34,7 @@ import {
 } from "./types.ts";
 import { PortalError, SnapshotError, must, mustBe } from "./errors.ts";
 import { renderExecutionSummary } from "./app/execution.ts";
-import {
-  bindHomeMedia,
-  closeAccountDetail,
-  createHomeAnomaliesPlayground,
-  renderAccounts,
-  renderAnalyses,
-  renderDriverPanel,
-  renderHistory,
-  renderHomeAnomalies,
-  renderSankey
-} from "./app/home.ts";
+import { bindHomeMedia, closeAccountDetail, renderAccounts, renderAnalyses, renderDriverPanel, renderHistory, renderSankey } from "./app/home.ts";
 import { renderInflationNote } from "./app/inflation-note.ts";
 import { LANG, LOCALE_TAG, t } from "./app/i18n.ts";
 import { rebuildDisplaySeries } from "./app/inflation.ts";
@@ -94,13 +84,12 @@ const ctx = createAppContext(document);
 // schede con l'interruttore «In euro di oggi».
 if (new URLSearchParams(window.location.search).get("euro") === "oggi") ctx.state.valueMode = "real";
 // I pannelli interattivi vivono nel contesto: nascono qui, con il contesto in mano, e le
-// pagine li ritrovano con playground(ctx, ...). Nascono tutti e cinque al caricamento, come
+// pagine li ritrovano con playground(ctx, ...). Nascono tutti e quattro al caricamento, come
 // prima, perché bindEvents() li lega tutti su ogni pagina.
 ctx.playgrounds.set("analysis", createAnalysisPlayground(ctx));
 ctx.playgrounds.set("pensions", createPensionsPlayground(ctx));
 ctx.playgrounds.set("debt", createDebtPlayground(ctx));
 ctx.playgrounds.set("wealth", createWealthPlayground(ctx));
-ctx.playgrounds.set("homeAnomalies", createHomeAnomaliesPlayground(ctx));
 
 // Ridisegna tutto quello che la pagina corrente ha davvero. Serve a due cose che chiedono la
 // stessa identica lista: l'interruttore «Come pubblicato / Rivalutato a oggi», che cambia i
@@ -144,7 +133,6 @@ function repaintPage(context: AppContext): void {
   if (elements.interestValue) renderInterestMissionCard(context);
   if (elements.debtDeck) renderDebtExplorer(context);
   if (elements.wealthDeck) renderWealthExplorer(context);
-  if (elements.homeAnomaliesStage) renderHomeAnomalies(context);
   // La ricevuta delle tasse e la riga «Dove ti collochi?» disegnano anche loro dei grafici, e
   // l'interruttore euro/quota non le toccava perché i loro numeri non dipendono dalla
   // rivalutazione. Il tema sì: qui ci sono perché ci sono dei colori, non dei numeri.
@@ -334,7 +322,6 @@ function bindEvents(context: AppContext): void {
   playground(context, "pensions").bind();
   playground(context, "debt").bind();
   playground(context, "wealth").bind();
-  playground(context, "homeAnomalies").bind();
   if (elements.wealthForm) {
     elements.wealthForm.addEventListener("submit", event => {
       event.preventDefault();
@@ -479,7 +466,8 @@ export async function fetchJson<T>(path: string, guard: SnapshotGuard<T>): Promi
 
 async function initializeHome(context: AppContext): Promise<void> {
   const { state } = context;
-  const analysesRequest = fetchJson("/data/analyses.json", isAnalysesSnapshot);
+  // Il conto, l'inflazione e basta: analyses.json (7 MB) serviva solo alle bolle dei movimenti,
+  // che la home non ha più.
   const [accounts, inflation] = await Promise.all([
     fetchJson("/data/state-account.json", isStateAccountSnapshot),
     fetchJson("/data/inflation.json", isInflationSnapshot)
@@ -498,8 +486,6 @@ async function initializeHome(context: AppContext): Promise<void> {
         anchor.scrollIntoView({ block: "start" });
       });
   }
-  state.analyses = await analysesRequest;
-  renderHomeAnomalies(context);
 }
 
 async function initializeCatalog(context: AppContext): Promise<void> {

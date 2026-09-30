@@ -1,21 +1,12 @@
-// La home: il diagramma del conto dello Stato, il libro mastro con le quattro righe, il
-// dettaglio di una voce, "Un dato, tanti anni", i motori del cambiamento e le anomalie.
+// La home: la risposta del conto dello Stato, il diagramma, il libro mastro del telefono, il
+// dettaglio di una voce e "Un dato, tanti anni". Qui stanno anche i motori del cambiamento di
+// /analisi, che usano le stesse righe del rendiconto.
 
 import { netGroupItems } from "./analyses.ts";
 import { missionValue, spendingMacroLabel } from "./budget.ts";
-import { type AppContext, playground } from "../context.ts";
+import type { AppContext } from "../context.ts";
 import { assertNever, must, mustBe } from "../errors.ts";
-import type {
-  AccountAmounts,
-  AccountDetailId,
-  AccountDetailItem,
-  AccountDetails,
-  DriverMeasure,
-  PlaygroundController,
-  SceneSelection,
-  SceneView,
-  StateAccountRow
-} from "../types.ts";
+import type { AccountAmounts, AccountDetailId, AccountDetailItem, AccountDetails, DriverMeasure, StateAccountRow } from "../types.ts";
 import { renderEchartsTimeLine, type TimeLinePoint } from "./charts.ts";
 import { echartsLibrary } from "../echarts.ts";
 import type { EChartsGraphicText, EChartsInstance, EChartsItemStyle, EChartsLabel } from "../echarts.ts";
@@ -35,8 +26,7 @@ import {
 import { LANG, localHref, localized, t } from "./i18n.ts";
 import { inflationRateBetween, realFactor, valueModeNote } from "./inflation.ts";
 import { renderInflationNote } from "./inflation-note.ts";
-import { controlSelect, explorerSelection, metric, mountPlayground, sourceMarkup } from "./playground.ts";
-import { balanceChangeNote, balanceDirectionNote, isBalanceMeasure, shareOf } from "./state.ts";
+import { balanceDirectionNote, isBalanceMeasure, shareOf } from "./state.ts";
 
 // I colori dei grafici stanno nel blocco :root di styles.css e li legge theme.js: qui dentro non
 // si scrive nessun esadecimale, così pagina e grafico non possono più scivolare l'uno dall'altro.
@@ -151,25 +141,6 @@ interface DriverChange {
   readonly currentValue: number;
   readonly previousValue: number;
   readonly delta: number;
-}
-
-// Una delle tre tessere sopra il diagramma. balance segna quella del saldo, che non porta
-// percentuale perché la sua base cambia segno.
-interface AccountKpi {
-  readonly label: string;
-  readonly value: number;
-  readonly previous: number | null | undefined;
-  readonly tone?: string | undefined;
-  readonly balance?: boolean | undefined;
-}
-
-// Una voce delle bolle: la variazione più il punteggio con cui il portale la mette in fila.
-interface AnomalyRow extends DriverChange {
-  readonly officialLabel: string;
-  readonly score: number;
-  readonly share: number;
-  readonly historyCount: number;
-  readonly attention: number;
 }
 
 // Number.isFinite non restringe il tipo: qui lo fa, con la stessa risposta (null e NaN sono
@@ -363,8 +334,11 @@ function renderAccountLedger(ctx: AppContext, selected: StateAccountRow, previou
     const share = shareOf(item.value, total);
     const shareText = share === null ? "" : ` · ${decimalFormatter.format(share)}%`;
     // Una sola tinta per tutte le barre (il primario del sito), rossa solo per la parte
-    // non coperta: le tinte chiare del sankey non arrivavano a 3:1 su un segno alto 6 px.
-    return `<button type="button" data-ledger-row="${index}" data-account-id="${escapeHtml(item.id)}" aria-controls="sankey-detail"><span>${escapeHtml(item.label)} <b>${escapeHtml(formatBillions(item.value))}${escapeHtml(shareText)}</b></span><span class="account-ledger-bar${tail ? (item.id === "surplus" ? " surplus" : " uncovered") : ""}" aria-hidden="true"><i style="width:${share ?? 0}%"></i></span><span class="account-ledger-action">${tail ? t`Come si calcola` : t`Apri il dettaglio`} <i aria-hidden="true">→</i></span></button>`;
+    // non coperta: le tinte chiare del sankey non arrivavano a 3:1 su un segno alto 6 px. La
+    // cifra della parte da finanziare è scritta nel rosso del negativo scritto a parole, come
+    // nella tessera che sul computer stava sotto il diagramma: la barra la segna, la cifra la dice.
+    const gapClass = item.id === "financingGap" ? ' class="account-ledger-gap"' : "";
+    return `<button type="button"${gapClass} data-ledger-row="${index}" data-account-id="${escapeHtml(item.id)}" aria-controls="sankey-detail"><span>${escapeHtml(item.label)} <b>${escapeHtml(formatBillions(item.value))}${escapeHtml(shareText)}</b></span><span class="account-ledger-bar${tail ? (item.id === "surplus" ? " surplus" : " uncovered") : ""}" aria-hidden="true"><i style="width:${share ?? 0}%"></i></span><span class="account-ledger-action">${tail ? t`Come si calcola` : t`Apri il dettaglio`} <i aria-hidden="true">→</i></span></button>`;
   };
   // La frase con le due cifre sta in cima alla scheda, prima dell'anno e della rivalutazione:
   // qui resta solo l'invito, che sul telefono dice che le righe si toccano.
@@ -392,7 +366,7 @@ function renderAccountLedger(ctx: AppContext, selected: StateAccountRow, previou
         return `<section class="account-ledger-group"><h3>${escapeHtml(group.label)} <strong>${escapeHtml(formatBillions(group.value))}</strong></h3><p class="account-ledger-change">${escapeHtml(change)}</p>${base}${shown.map(item => rowMarkup(item, false)).join("")}${more}${group.tail.map(item => rowMarkup(item, true)).join("")}</section>`;
       })
       .join("") +
-    `<div class="account-ledger-balance"><p>${escapeHtml(gap ? t`“Da finanziare” è la differenza tra spese autorizzate ed entrate previste: non è un’entrata e non è automaticamente nuovo debito.` : t`Le entrate previste superano le spese autorizzate: la differenza è l’avanzo.`)}</p></div>`;
+    `<div class="account-ledger-balance"><p>${escapeHtml(balanceNote(values))}</p></div>`;
   ledger.onclick = event => {
     const row = mustBe(event.target, Element, "bersaglio del click sul libro mastro").closest("[data-ledger-row]");
     if (!row) return;
@@ -401,6 +375,14 @@ function renderAccountLedger(ctx: AppContext, selected: StateAccountRow, previou
     must(elements.sankeyDetail, "#sankey-detail").scrollIntoView({ block: "start", behavior: "instant" });
     must(elements.detailClose, "#detail-close").focus({ preventScroll: true });
   };
+}
+
+// Che cosa vuol dire la riga di chiusura del conto: la differenza fra spese autorizzate ed
+// entrate previste, che non è un'entrata e non diventa da sola nuovo debito; o l'avanzo.
+function balanceNote(values: AccountAmounts): string {
+  return values.netBalance < 0
+    ? t`“Da finanziare” è la differenza tra spese autorizzate ed entrate previste: non è un’entrata e non è automaticamente nuovo debito.`
+    : t`Le entrate previste superano le spese autorizzate: la differenza è l’avanzo.`;
 }
 
 // La risposta del conto, prima dell'anno e della rivalutazione: quanto il bilancio autorizzava
@@ -708,32 +690,11 @@ export function renderSankey(ctx: AppContext): void {
   must(elements.sankeySummary, "#sankey-summary").textContent =
     `${t`Nel ${selected.year}, ${formatBillions(values.finalRevenue)} di entrate finali e ${formatBillions(financingGap)} da finanziare coprono ${formatBillions(values.finalSpending)} di spese finali.`}${revaluedNote}`;
 
-  const previousValues = previous?.actual;
-  const kpis: readonly AccountKpi[] = [
-    { label: t`Entrate previste`, value: values.finalRevenue, previous: previousValues?.finalRevenue },
-    { label: t`Spese autorizzate`, value: values.finalSpending, previous: previousValues?.finalSpending },
-    // Il saldo non porta percentuale: la base cambia segno e la scheda storica più in basso
-    // parlerebbe dello stesso anno con il segno opposto. Qui la differenza si scrive in euro.
-    {
-      label: financingGap ? t`Da finanziare` : t`Avanzo`,
-      value: financingGap || surplus,
-      previous: previousValues?.netBalance ?? null,
-      tone: financingGap ? "negative" : "positive",
-      balance: true
-    }
-  ];
-  must(elements.accountKpis, "#account-kpis").innerHTML = kpis
-    .map(item => {
-      const change = changePercent(item.value, item.previous);
-      const realNote = realMode ? ` · ${t`al netto dell’inflazione`}` : "";
-      const comparison = !previous
-        ? t`Primo anno disponibile`
-        : item.balance
-          ? `${balanceChangeNote(values.netBalance, previous.actual.netBalance, previous.year)}${realNote}`
-          : `${t`${formatPercent(change)} rispetto al ${previous.year}`}${realNote}`;
-      return `<div class="account-kpi"><small>${item.label}</small><strong class="${item.tone ?? ""}">${escapeHtml(formatBillions(item.value))}</strong><p>${escapeHtml(comparison)}</p></div>`;
-    })
-    .join("");
+  // Sotto il diagramma, al posto delle tre tessere che ripetevano le cifre della frase in cima,
+  // la sola cosa che il diagramma non dice: che cos'è «Da finanziare». Sul telefono la stessa
+  // frase chiude l'elenco, e questa riga compare solo con il flusso completo aperto (styles.css).
+  const flowNote = document.querySelector("[data-account-flow-note]");
+  if (flowNote) flowNote.textContent = balanceNote(values);
   if (state.accountDetail) renderAccountDetail(ctx, state.accountDetail);
 }
 
@@ -1173,12 +1134,6 @@ function driverConfig(measure: DriverMeasure): DriverConfig {
   return DRIVER_MEASURE_CONFIG[measure];
 }
 
-// La misura scelta nel menu della scheda: due sole voci. Un valore diverso vorrebbe dire
-// markup cambiato sotto al codice, e ci si ferma qui invece di disegnare una scheda vuota.
-function mustDriverMeasure(value: string | number | null | undefined): DriverMeasure {
-  return must(value === "finalSpending" || value === "finalRevenue" ? value : null, "misura del conto");
-}
-
 function driverChanges(row: StateAccountRow, previous: StateAccountRow, measureId: DriverMeasure): readonly DriverChange[] {
   const config = driverConfig(measureId);
   const current = new Map(config.parts(row).map((item): [string, DriverPart] => [item.key, item]));
@@ -1276,138 +1231,6 @@ export function renderAnalyses(ctx: AppContext): void {
   must(elements.analysisProvenance, "#analysis-provenance").innerHTML = actualSource
     ? t`Fonte comune: Rendiconto generale dello Stato · <a href="${escapeHtml(actualSource.apiUrl)}" target="_blank" rel="noreferrer">${escapeHtml(actualSource.code)} ↗</a>. Valori in ${escapeHtml(valueModeNote(ctx))}.`
     : t`Fonte comune: Rendiconto generale dello Stato. Valori in ${escapeHtml(valueModeNote(ctx))}.`;
-}
-
-function anomalyRows(ctx: AppContext, year: number, measure: DriverMeasure): readonly AnomalyRow[] {
-  const series = ctx.state.displaySeries;
-  const index = series.findIndex(row => row.year === year);
-  if (index < 1) return [];
-  const currentRow = must(series[index], "anno selezionato nelle anomalie");
-  const previousRow = must(series[index - 1], "anno precedente nelle anomalie");
-  const currentDrivers = driverChanges(currentRow, previousRow, measure);
-  return currentDrivers
-    .map(driver => {
-      const history: number[] = [];
-      for (let cursor = 1; cursor < index; cursor += 1) {
-        const found = driverChanges(must(series[cursor], "anno della storia"), must(series[cursor - 1], "anno precedente della storia"), measure).find(
-          item => item.key === driver.key
-        );
-        if (found) history.push(found.delta);
-      }
-      const mean = history.length ? history.reduce((sum, value) => sum + value, 0) / history.length : 0;
-      const variance = history.length ? history.reduce((sum, value) => sum + (value - mean) ** 2, 0) / history.length : 0;
-      const deviation = Math.sqrt(variance);
-      const score = deviation > 0 ? Math.abs(driver.delta - mean) / deviation : 0;
-      const share = Math.abs(driver.delta) / Math.max(currentRow.actual[measure], 1);
-      const readableLabel = spendingMacroLabel(driver.key);
-      return {
-        ...driver,
-        officialLabel: driver.label,
-        label: readableLabel ?? driver.label,
-        score,
-        share,
-        historyCount: history.length,
-        attention: score * Math.sqrt(share * 100)
-      };
-    })
-    .filter(item => item.historyCount >= 3)
-    .sort((a, b) => b.attention - a.attention);
-}
-
-function renderAnomaliesExplorer(ctx: AppContext): SceneView {
-  const { state } = ctx;
-  const years = state.displaySeries.slice(4).map(item => item.year);
-  const defaults: SceneSelection = { year: years.at(-1) ?? null, measure: "finalSpending", focus: null };
-  const selection = explorerSelection(ctx, "anomalies", defaults);
-  const year = Number(selection["year"]);
-  const measure = mustDriverMeasure(selection["measure"]);
-  const items = anomalyRows(ctx, year, measure).slice(0, 7);
-  const focus = items.find(item => item.key === selection["focus"]) ?? items[0];
-  const maximum = Math.max(...items.map(item => item.attention), 1);
-  const bubbleMarkup = (item: AnomalyRow): string => {
-    // Pavimento più alto del cerchio: il nome della voce sta dentro la bolla e a 95px,
-    // con il corpo del testo portato a una misura leggibile, usciva dal bordo.
-    const size = 110 + (item.attention / maximum) * 75;
-    // Niente colore per la direzione: la dicono la colonna ("In aumento", "In calo") e il segno.
-    return `<button type="button" class="data-bubble${item.key === focus?.key ? " selected" : ""}" style="--size:${size}px" data-stage-key="focus" data-stage-value="${escapeHtml(item.key)}"><b>${escapeHtml(formatCompactMoney(item.delta, { signed: true }))}</b><span>${escapeLabel(item.label)}</span></button>`;
-  };
-  const increases = items.filter(item => item.delta >= 0);
-  const decreases = items.filter(item => item.delta < 0);
-  const bubbleGroup = (label: string, group: readonly AnomalyRow[]): string =>
-    group.length ? `<div class="bubble-group"><p>${label}</p><div class="bubble-field">${group.map(bubbleMarkup).join("")}</div></div>` : "";
-  // Il diametro non misura solo lo scostamento: è attention = scostamento × peso sul conto.
-  // Dirne solo metà faceva sembrare rotta la scheda, perché la bolla più grande può essere
-  // quella che il riquadro di lettura dichiara "vicino al solito".
-  const bubbles = `<p class="bubble-note">${t`Il cerchio è grande quanto il movimento è insolito per quella voce e quanto pesa sul bilancio: è un punteggio calcolato dal portale, non la cifra in euro. Apri una bolla per leggerne i numeri.`} ${t`Mostriamo le sette voci col punteggio più alto, fra quelle che hanno alle spalle almeno tre variazioni annuali.`}</p><div class="bubble-columns">${bubbleGroup(t`In aumento`, increases)}${bubbleGroup(t`In calo`, decreases)}</div>`;
-  const tierFor = (item: AnomalyRow): string => (item.score >= 3 ? t`Molto insolito` : item.score >= 2 ? t`Piuttosto insolito` : t`Vicino al solito`);
-  const tier = focus ? tierFor(focus) : null;
-  const headline = items[0];
-  const headlineClaim = headline
-    ? headline.score >= 2
-      ? t`Un movimento molto lontano dal solito di questa voce: ${decimalFormatter.format(headline.score)} volte la sua oscillazione abituale.`
-      : t`Grande in euro, ma nella norma per questa voce: ${decimalFormatter.format(headline.score)} volte la sua oscillazione abituale.`
-    : null;
-  return {
-    // headline è items[0], cioè la voce col punteggio più alto: non è quasi mai la voce
-    // che si è mossa di più in euro, e dirlo era un'affermazione falsa stampata come fatto.
-    lead: headline
-      ? t`Nel ${year} la voce col punteggio più alto è “${headline.label}”: ${formatCompactMoney(headline.delta, { signed: true })}. ${headlineClaim}`
-      : t`Qui mettiamo in evidenza le voci che quest’anno sono cambiate molto più del loro solito.`,
-    controls:
-      controlSelect("year", t`Anno`, [...years].reverse(), year) +
-      controlSelect(
-        "measure",
-        t`Conto`,
-        [
-          { value: "finalSpending", label: t`Spese finali` },
-          { value: "finalRevenue", label: t`Entrate finali` }
-        ],
-        measure
-      ),
-    stage: bubbles,
-    readout: focus
-      ? metric(
-          t`Movimento`,
-          formatCompactMoney(focus.delta, { signed: true }),
-          focus.officialLabel !== focus.label ? t`Nel rendiconto: ${focus.officialLabel}` : focus.label
-        ) +
-        metric(
-          t`Quanto è insolito`,
-          tier,
-          t`${decimalFormatter.format(focus.score)}× la variazione tipica di questa voce · punteggio della bolla ${decimalFormatter.format(focus.attention)}`
-        ) +
-        metric(t`Peso sul totale`, `${decimalFormatter.format(focus.share * 100)}%`, t`quanto pesa il movimento sul totale del conto scelto`)
-      : metric(t`Risultato`, t`Nessun segnale`, t`storia insufficiente`),
-    boundary: t`Insolito non significa sbagliato o sprecato. Il punteggio è un calcolo del portale: combina la distanza dalla storia della voce e il suo peso sul bilancio. Nei primi anni disponibili nasce da pochissime variazioni ed è quindi poco affidabile, e i cambi di classificazione possono ancora influire.${state.valueMode === "real" ? t` Valori corretti per l’inflazione.` : t` Un’inflazione alta può far sembrare insolito un anno che non lo è: prova “Rivalutato a oggi”, l’interruttore nella barra della scheda del rendiconto, in cima alla pagina.`}`,
-    source: sourceMarkup(ctx, "budget-execution", t`Elaborazione su Rendiconto generale dello Stato`, { respectsMode: true })
-  };
-}
-
-// Le bolle delle anomalie sono un pannello come gli altri, ma senza mazzo: una scena sola,
-// disegnata in home. Nasce da qui con il contesto in mano e vive in ctx.playgrounds.
-export function createHomeAnomaliesPlayground(ctx: AppContext): PlaygroundController {
-  return mountPlayground<"anomalies">(ctx, {
-    deckScenes: [{ id: "anomalies" }],
-    readSelections: state => state.explorerSelections,
-    renderers: { anomalies: () => renderAnomaliesExplorer(ctx) },
-    elementsFor: () => ({
-      deck: null,
-      number: null,
-      title: null,
-      lead: ctx.elements.homeAnomaliesLead,
-      controls: ctx.elements.homeAnomaliesControls,
-      stage: ctx.elements.homeAnomaliesStage,
-      readout: ctx.elements.homeAnomaliesReadout,
-      boundary: ctx.elements.homeAnomaliesBoundary,
-      source: ctx.elements.homeAnomaliesSource,
-      playground: null
-    }),
-    guard: () => ctx.state.analyses !== null
-  });
-}
-
-export function renderHomeAnomalies(ctx: AppContext): void {
-  playground(ctx, "homeAnomalies").render();
 }
 
 export function renderAccounts(ctx: AppContext): void {

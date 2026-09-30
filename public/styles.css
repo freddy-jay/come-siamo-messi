@@ -1005,14 +1005,9 @@ html.nav-locked { overflow: hidden; }
 /* È la riga che distingue la fonte dal calcolo del portale: il grigio più chiaro di prima dava
    3,3:1 su var(--surface-soft), sotto il minimo AA. */
 .detail-breakdown > p { margin: 16px 0 0; color: var(--muted); font-size: 14px; }
-.account-kpis { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); }
-.account-kpi { min-height: 145px; padding: 24px 24px; border-right: 1px solid var(--line); }
-.account-kpi:last-child { border-right: 0; }
-.account-kpi small { color: var(--muted); font-size: 12px; font-weight: 700; }
-.account-kpi strong { margin: 8px 0 4px; display: block; font-family: var(--font-display); font-size: clamp(24px, 2.5vw, 40px); line-height: 1; letter-spacing: var(--tracking-narrow); }
-.account-kpi p { margin: 0; color: var(--muted); font-size: 14px; }
-.account-kpi .positive { color: var(--primary); }
-.account-kpi .negative { color: var(--negative-ink); }
+/* Sotto il diagramma, che cosa vuol dire «Da finanziare» (o l'avanzo). Prima qui c'erano tre
+   tessere che ripetevano in grande le cifre della frase in cima alla scheda. */
+.account-flow-note { margin: 0; padding: 16px 24px 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
 .history-panel { margin-top: 20px; padding: 40px; display: grid; grid-template-columns: .32fr .68fr; gap: 56px; border-radius: var(--radius); color: var(--on-dark); background: var(--surface-dark); }
 .history-copy .eyebrow { color: var(--on-dark-accent); }
 .history-copy h3 { margin: 0 0 20px; }
@@ -1027,6 +1022,8 @@ html.nav-locked { overflow: hidden; }
 .account-source-note { margin-top: 20px; padding: 20px 4px 0; display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: start; color: var(--ink-secondary); font-size: 14px; }
 .account-source-note p { max-width: 770px; margin: 0; }
 .account-source-note a { display: block; color: var(--primary); font-weight: 700; text-align: right; }
+/* Il rimando a Previsto e speso è la seconda frase della nota: segue la prima, non va a capo da solo. */
+.account-source-note p a { display: inline; }
 .analysis-section { padding-top: 20px; background: var(--paper); }
 .analysis-section .section-heading { margin-bottom: 40px; }
 .analysis-toolbar { margin-bottom: 24px; display: flex; align-items: center; gap: 12px; }
@@ -1325,23 +1322,6 @@ html.nav-locked { overflow: hidden; }
    ingrandita e inclinata era quella con il valore più piccolo della serie. */
 .flow-step.accent { color: var(--on-primary); border-color: var(--primary); background: var(--primary); }
 .flow-step.accent span, .flow-step.accent small { color: var(--on-primary); }
-.bubble-note { max-width: 62ch; margin: 0 0 4px; color: var(--muted); font-size: 12px; text-align: center; }
-.bubble-columns { width: 100%; display: flex; gap: 32px; align-items: flex-start; justify-content: center; }
-.bubble-columns > .bubble-group { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; }
-.bubble-columns > .bubble-group:first-child:not(:last-child) { padding-right: 32px; border-right: 1px dashed var(--line); }
-.bubble-group > p { margin: 0 0 20px; color: var(--muted); font-size: 12px; font-weight: 700; }
-.bubble-field { width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px; }
-/* Le bolle non giudicano la direzione. "In aumento" stava sul verde menta e "in calo" sul rosa, i
-   colori di "fonte diretta" e "fonte parziale": dicevano che spendere di più è bene e di meno è
-   male, la lettura che il sankey rifiuta nel suo commento. La colonna e il segno dicono la
-   direzione; il colore dice solo quale bolla è scelta, come ogni altra scelta fra i dati. */
-.data-bubble { --size: 150px; width: var(--size); height: var(--size); padding: calc(var(--size) * .16); display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 50%; color: var(--ink); background: var(--surface-soft); text-align: center; cursor: pointer; transition: transform .18s, box-shadow .18s; }
-/* La bolla si solleva ma non si inclina: la sua misura è un dato, e l'inclinazione è della cornice. */
-.data-bubble:hover, .data-bubble:focus-visible, .data-bubble.selected { z-index: 2; transform: translateY(-7px); box-shadow: var(--elevation-medium); }
-.data-bubble.selected { color: var(--on-selected); border-color: var(--selected); background: var(--selected); }
-/* L'importo non va spezzato: andando a capo lasciava il simbolo euro da solo su una riga. */
-.data-bubble b { max-width: 100%; font-family: var(--font-display); font-size: clamp(16px, calc(var(--size) * .13), 24px); letter-spacing: var(--tracking-short); line-height: 1; white-space: nowrap; }
-.data-bubble span { max-width: 100%; margin-top: 8px; font-size: clamp(12px, calc(var(--size) * .066), 12px); font-weight: 700; line-height: 1.15; }
 .stack-board { width: min(100%, 980px); }
 .stack-total { margin-bottom: 16px; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
 .stack-total b { font-family: var(--font-display); font-size: clamp(32px, 5vw, var(--type-hero-figure)); letter-spacing: var(--tracking-narrow); line-height: 1; }
@@ -1818,9 +1798,7 @@ dialog h3 { margin-top: 32px; }
   /* I due comandi della scheda del conto arrivano al bersaglio da 44px. */
   .sankey-year { min-height: 44px; padding: 8px 12px; }
   .sankey-scroll { padding: 12px 8px 0; }
-  .account-kpis { grid-template-columns: 1fr; }
-  .account-kpi { min-height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
-  .account-kpi:last-child { border-bottom: 0; }
+  .account-flow-note { padding: 12px 16px 16px; }
   .account-source-note { grid-template-columns: 1fr; gap: 12px; }
   .account-source-note a { text-align: left; }
   .history-panel { padding: 24px 20px; grid-template-columns: 1fr; gap: 32px; }
@@ -1856,9 +1834,6 @@ dialog h3 { margin-top: 32px; }
   .flow-steps { --steps: 1 !important; width: 100%; grid-template-columns: 1fr; gap: 24px; }
   .flow-step { padding: 16px; }
   .flow-step:not(:last-child)::after { content: "↓"; inset: auto auto -25px 50%; transform: translateX(-50%); }
-  .data-bubble { --size: 125px; }
-  .bubble-columns { flex-direction: column; align-items: stretch; gap: 24px; }
-  .bubble-columns > .bubble-group:first-child:not(:last-child) { padding-right: 0; padding-bottom: 20px; border-right: 0; border-bottom: 1px dashed var(--line); }
   /* Sul telefono il nome della fascia sta sopra le barrette e i numeri sotto,
      così le barre usano tutta la larghezza e nulla finisce tagliato. */
   .scenario-board { width: 100%; }
@@ -2033,7 +2008,8 @@ dialog h3 { margin-top: 32px; }
 @media (max-width: 767px) {
   .account-ledger { display: block; padding: 16px; }
   .sankey-shell .inflation-panel:not(.open) { padding-block: 0; border-width: 0; }
-  .sankey-shell .account-flow-visual, .sankey-shell .account-kpis { display: none; }
+  /* Sul telefono la stessa frase chiude l'elenco: sotto il diagramma serve solo a flusso aperto. */
+  .sankey-shell .account-flow-visual, .sankey-shell:not(.show-full-flow) .account-flow-note { display: none; }
   .sankey-shell.show-full-flow .account-flow-visual { display: block; }
   .sankey-shell.show-full-flow .account-ledger { display: none; }
   .account-flow-toggle { display: block; width: calc(100% - 28px); margin: 0 16px 16px; min-height: 46px; border: 1px solid var(--primary); border-radius: var(--radius-pill); background: transparent; color: var(--primary); font: inherit; font-weight: 700; cursor: pointer; }
@@ -2053,6 +2029,8 @@ dialog h3 { margin-top: 32px; }
   .account-ledger-bar { display: block; width: 100%; height: 8px; margin-top: 8px; pointer-events: none; }
   .account-ledger-bar i { display: block; min-width: 3px; height: 100%; border-radius: inherit; background: var(--primary); }
   .account-ledger-bar.uncovered i { background: var(--negative); }
+  /* La parte da finanziare: la barra rossa la segna, la cifra la scrive nel negativo a parole. */
+  .account-ledger-gap b { color: var(--negative-ink); }
   .account-ledger-bar.surplus i { background: var(--success); }
   .account-ledger i { font-style: normal; color: var(--primary); }
   .account-ledger-balance { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }

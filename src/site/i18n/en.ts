@@ -54,7 +54,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Nel {0}, {1} di entrate finali e {2} da finanziare coprono {3} di spese finali.":
     "In {0}, {1} of final revenue and {2} to be financed cover {3} of final spending.",
   "al netto dell’inflazione": "net of inflation",
-  "Primo anno disponibile": "First year available",
   "Imposte e tasse che finanziano la parte più grande del conto dello Stato.": "Taxes and duties that fund the largest share of the State account.",
   "Entrate non tributarie, recuperi, rimborsi, contributi e proventi del patrimonio pubblico.":
     "Non-tax revenue, recoveries, refunds, contributions and income from public assets.",
@@ -475,27 +474,6 @@ export const EN: Readonly<Record<string, string>> = {
     "The amounts still to be collected are not the same as tax evasion: timing, carry-overs and accounting rules all play a part.",
   " “Tutte le entrate finali” lascia fuori i nuovi prestiti accesi dallo Stato, che trovi come voce a sé: sono le stesse entrate finali del resto del sito.":
     " “All final revenue” leaves out the new loans taken out by the State, which you find as an item of its own: it is the same final revenue as in the rest of the site.",
-  "In aumento": "Increases",
-  "In calo": "Decreases",
-  "Molto insolito": "Very unusual",
-  "Piuttosto insolito": "Fairly unusual",
-  "Vicino al solito": "Close to usual",
-  "Un movimento molto lontano dal solito di questa voce: {0} volte la sua oscillazione abituale.":
-    "A movement very far from what’s usual for this item: {0} times its typical swing.",
-  "Grande in euro, ma nella norma per questa voce: {0} volte la sua oscillazione abituale.":
-    "Large in euros, but normal for this item: {0} times its typical swing.",
-  "Qui mettiamo in evidenza le voci che quest’anno sono cambiate molto più del loro solito.":
-    "Here we highlight the items that changed much more than usual this year.",
-  Conto: "Account",
-  Movimento: "Movement",
-  "Quanto è insolito": "How unusual",
-  "Peso sul totale": "Weight in the total",
-  "quanto pesa il movimento sul totale del conto scelto": "how much the movement weighs in the total of the chosen account",
-  Risultato: "Result",
-  "Nessun segnale": "No signal",
-  "storia insufficiente": "not enough history",
-  " Valori corretti per l’inflazione.": " Values adjusted for inflation.",
-  "Elaborazione su Rendiconto generale dello Stato": "Portal analysis of the General Final Accounts of the State",
   "La principale imposta sul reddito delle persone: si paga a scaglioni su stipendi, pensioni e altri redditi individuali.":
     "The main tax on personal income: paid in brackets on salaries, pensions and other individual income.",
   "L’imposta sul reddito delle società: colpisce l’utile di imprese e altri enti, non i redditi delle persone fisiche.":
@@ -1403,12 +1381,6 @@ export const EN: Readonly<Record<string, string>> = {
   "persone che compiono {0} anni · dato osservato": "people turning {0} · observed data",
   "persone che compiono {0} anni: l’anno più alto della finestra è il {1}, con {2}": "people turning {0}: the highest year in this window is {1}, with {2}",
   "persone che compiono {0} anni, non spesa pensionistica": "people turning {0}, not pension spending",
-  "nel {0} c’erano {1} da finanziare": "in {0} there were {1} to be financed",
-  "nel {0} c’era un avanzo di {1}": "in {0} there was a surplus of {1}",
-  "{0} in meno da finanziare rispetto al {1}": "{0} less to be financed than in {1}",
-  "{0} in più da finanziare rispetto al {1}": "{0} more to be financed than in {1}",
-  "{0} di avanzo in meno rispetto al {1}": "{0} less surplus than in {1}",
-  "{0} di avanzo in più rispetto al {1}": "{0} more surplus than in {1}",
   "passa da sopra zero a sotto zero": "moves from above zero to below zero",
   "passa da sotto zero a sopra zero": "moves from below zero to above zero",
   "resta sotto zero, ma più vicino al pareggio": "still below zero, but closer to break even",
@@ -1455,17 +1427,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Interessi e oneri sul debito": "Interest and charges on the debt",
   "Altre spese in conto capitale": "Other capital spending",
   "Oneri comuni in conto capitale": "Common capital charges",
-  "Il cerchio è grande quanto il movimento è insolito per quella voce e quanto pesa sul bilancio: è un punteggio calcolato dal portale, non la cifra in euro. Apri una bolla per leggerne i numeri.":
-    "The circle is as large as the movement is unusual for that item and as much as it weighs on the budget: it is a score calculated by this site, not the figure in euros. Open a bubble to read its numbers.",
-  "Mostriamo le sette voci col punteggio più alto, fra quelle che hanno alle spalle almeno tre variazioni annuali.":
-    "We show the seven items with the highest score, among those with at least three yearly changes behind them.",
-  "Nel {0} la voce col punteggio più alto è “{1}”: {2}. {3}": "In {0} the item with the highest score is “{1}”: {2}. {3}",
-  "Nel rendiconto: {0}": "In the final accounts: {0}",
-  "{0}× la variazione tipica di questa voce · punteggio della bolla {1}": "{0}× the typical change for this item · bubble score {1}",
-  " Un’inflazione alta può far sembrare insolito un anno che non lo è: prova “Rivalutato a oggi”, l’interruttore nella barra della scheda del rendiconto, in cima alla pagina.":
-    " High inflation can make a normal year look unusual: try “In today’s euros”, the switch in the toolbar of the final accounts card, at the top of the page.",
-  "Insolito non significa sbagliato o sprecato. Il punteggio è un calcolo del portale: combina la distanza dalla storia della voce e il suo peso sul bilancio. Nei primi anni disponibili nasce da pochissime variazioni ed è quindi poco affidabile, e i cambi di classificazione possono ancora influire.{0}":
-    "Unusual does not mean wrong or wasteful. The score is a calculation by this site: it combines the distance from the item’s own history and its weight on the budget. In the earliest years available it comes from very few changes and is therefore not very reliable, and reclassifications can still play a part.{0}",
   "Le fonti di questa scheda": "The sources for this card",
   "scheda del dataset in formato JSON": "dataset record in JSON format",
   "Miliardi di euro dell’anno, come pubblicati.": "Billions of euro of the year, as published.",

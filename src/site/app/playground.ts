@@ -1,5 +1,5 @@
-// La fabbrica delle scene interattive, condivisa da analisi, pensioni, debito, ricchezza e
-// dalle anomalie in home: mazzo di schede, controlli, palco e riga di lettura sotto.
+// La fabbrica delle scene interattive, condivisa da analisi, pensioni, debito e ricchezza:
+// mazzo di schede, controlli, palco e riga di lettura sotto.
 // Qui stanno anche l'interruttore euro/quota e i pezzi di markup comuni a ogni scena.
 
 import type { AppContext } from "../context.ts";
@@ -38,7 +38,7 @@ export function unavailableScene(message: string, source: string): SceneView {
 
 // Una scena del pannello. id è quello che finisce nell'URL e nello stato; short è il
 // testo della scheda nel mazzo; title e lead sono i ripieghi per quando la view non li
-// riscrive (le anomalie in home hanno solo l'id, perché li scrive sempre la view).
+// riscrive (una scena può avere solo l'id, se li scrive sempre la view).
 export interface PlaygroundScene<SceneId extends string> {
   readonly id: SceneId;
   readonly short?: string;
@@ -125,7 +125,7 @@ function cssEscape(value: string): string {
   return api?.escape ? api.escape(value) : value;
 }
 
-// Fabbrica condivisa da analisi/pensioni/debito/anomalie in home: stessa struttura
+// Fabbrica condivisa da analisi/pensioni/debito/ricchezza: stessa struttura
 // (mazzo di schede opzionale, controlli, stage, readout) dietro nomi di elementi diversi.
 // deckScenes finiscono nel mazzo cliccabile; deepScenes restano raggiungibili solo da URL.
 // elementsFor() è una funzione, non un oggetto già pronto: i nodi della pagina esistono
@@ -251,7 +251,7 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
     const view = renderers[scene.id]();
     if (els.number) els.number.textContent = t`Analisi interattiva`;
     // Titolo e occhiello sono facoltativi da tutte e due le parti: unavailableScene() non li
-    // scrive e la scena delle anomalie in home non li dichiara, perché li scrive sempre la
+    // scrive e una scena può non dichiararli, se li scrive sempre la
     // view. Quando non ci sono, il nodo si svuota: fermare la pagina con un errore, o
     // stamparci dentro "undefined", vorrebbe dire dare per scritta una frase che non c'è.
     if (els.title) els.title.textContent = view.title ?? scene.title ?? "";
