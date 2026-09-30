@@ -230,6 +230,17 @@ void test("la pagina delle pensioni apre con la risposta e tiene schede e dettag
   }
 });
 
+// Nella scelta di una scena (e quindi nell'URL, e nel link dell'altra lingua) stanno solo le scelte
+// del lettore. Con i valori di partenza scritti nella scelta, il link IT/EN di una pagina mai
+// toccata portava ?scene=spend, e quello di chi aveva scelto un anno portava anche ?voce=contributions.
+void test("le scene delle pensioni non scrivono i valori di partenza nella scelta del lettore", async () => {
+  const source = await readFile(new URL("../src/site/app/pensions.ts", import.meta.url), "utf8");
+  const calls = [...source.matchAll(/pensionSelection\(ctx, "[a-z]+"([^)]*)\)/g)];
+  assert.equal(calls.length, 4, "una chiamata per scena");
+  for (const call of calls) assert.equal(call[1], "", `${call[0]}: i valori di partenza si leggono con un ripiego, non si scrivono nella scelta`);
+  assert.doesNotMatch(source, /\.\.\.defaults/, "nessuna scelta nasce dai valori di partenza");
+});
+
 // Il titolo della pagina è la domanda del menu, parola per parola, in tutte e due le lingue: chi
 // arriva dal menu ritrova la domanda che ha scelto.
 void test("il titolo di /pensioni è la domanda del menu, in italiano e in inglese", async () => {
