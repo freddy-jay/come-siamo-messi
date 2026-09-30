@@ -563,7 +563,7 @@ function renderWorkersScene(ctx: AppContext): SceneView {
   const data = ctx.state.pensions;
   // Senza lo snapshot la scena dice che i dati non ci sono, invece di fermare la pagina.
   if (data === null) return unavailableScene(t`Nessun anno di questa serie è disponibile in questi dati.`, workersSource(ctx));
-  const selection = pensionSelection(ctx, "workers", { focus: null });
+  const selection = pensionSelection(ctx, "workers");
   const rows = data.workersAndPensioners;
   const points: readonly WorkersPoint[] = rows.map(row => ({
     year: row.year,

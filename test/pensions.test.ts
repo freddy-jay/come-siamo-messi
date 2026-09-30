@@ -308,7 +308,7 @@ void test("la pagina delle pensioni apre con la risposta e tiene schede e dettag
 void test("le scene delle pensioni non scrivono i valori di partenza nella scelta del lettore", async () => {
   const source = await readFile(new URL("../src/site/app/pensions.ts", import.meta.url), "utf8");
   const calls = [...source.matchAll(/pensionSelection\(ctx, "[a-z]+"([^)]*)\)/g)];
-  assert.equal(calls.length, 4, "una chiamata per scena");
+  assert.equal(calls.length, 5, "una chiamata per scena");
   for (const call of calls) assert.equal(call[1], "", `${call[0]}: i valori di partenza si leggono con un ripiego, non si scrivono nella scelta`);
   assert.doesNotMatch(source, /\.\.\.defaults/, "nessuna scelta nasce dai valori di partenza");
 });
