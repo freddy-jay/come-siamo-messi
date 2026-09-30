@@ -92,8 +92,10 @@ function renderPensionAnalysis(ctx: AppContext, row: StateAccountRow): void {
   // In euro la spesa previdenziale sale sempre; in quota sulle spese finali si vede
   // un'altra cosa, cioè se sta prendendo più o meno posto nel bilancio.
   const view = unitView(ctx, "pension", "finalSpending");
+  // In quota sulle spese finali la scheda non è in euro: al posto dell'interruttore la riga che
+  // dice perché l'inflazione non la cambia.
   mountEuroSwitch(ctx.elements.pensionEuro, {
-    kind: "euro",
+    kind: view.isShare ? "share" : "euro",
     checked: ctx.state.valueMode === "real",
     onChange: checked => document.dispatchEvent(new CustomEvent("valuemodechange", { detail: checked ? "real" : "nominal" }))
   });
@@ -488,6 +490,9 @@ function renderPensionFundingScene(ctx: AppContext): SceneView {
       mountCategoryBars(ctx, stage, items, selected.key, key => {
         selection["slice"] = key;
         renderPensionsExplorer(ctx, "funding");
+        // Il tocco su una barra è una scelta come quello sui pulsanti sotto: va nell'URL subito.
+        // Il tocco ha già reso questa la scheda dell'URL (pointerdown in mountPlayground).
+        document.dispatchEvent(new Event("capturepagestate"));
       });
     },
     readout:
@@ -877,9 +882,11 @@ export function restorePensionLocation(): void {
   });
 }
 
+// sceneId ridisegna una scheda sola. Non la rende la scheda dell'URL: qui arriva anche il puntatore
+// che passa sopra un grafico (updateAxisPointer → onSelectYear), e una scelta fatta in un'altra
+// scheda andava persa al primo passaggio. La scheda dell'URL la cambiano solo il tocco, il fuoco e
+// i comandi (mountPlayground).
 export function renderPensionsExplorer(ctx: AppContext, sceneId?: PensionSceneId): void {
-  // La scheda toccata per ultima è quella che l'URL racconta.
-  if (sceneId !== undefined) ctx.state.pensionSceneId = sceneId;
   renderPensionsIntro(ctx);
   playground(ctx, "pensions").render(sceneId);
 }
