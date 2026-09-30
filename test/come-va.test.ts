@@ -15,8 +15,9 @@ import {
   type CsvByDataset
 } from "../scripts/sync-come-va.ts";
 import { GOVERNMENTS, GOVERNMENT_SOURCES } from "../scripts/sync-analyses.ts";
-import { governmentFor, governmentSpan, quarterPeriod, yearPeriod } from "../src/site/come-va.ts";
+import { governmentFor, governmentSpan, lastObservedIndex, quarterPeriod, yearPeriod } from "../src/site/come-va.ts";
 import { must } from "../src/site/errors.ts";
+import { EN } from "../src/site/i18n/en.ts";
 import { SnapshotShapeError } from "../scripts/errors.ts";
 import { isComeVaSnapshot, isAnalysesSnapshot, type ComeVaSnapshot, type AnalysesSnapshot } from "../src/site/types.ts";
 
@@ -169,4 +170,61 @@ void test("governmentSpan: punto zero = ultimo periodo concluso prima dell'insed
     "tratto del governo Berlusconi IV"
   );
   assert.deepEqual([first.base, first.truncated], [0, true]);
+});
+
+// Ogni paese arriva al suo ultimo dato pubblicato, non all'ultimo anno che hanno tutti: la risposta
+// di /pressione-fiscale dice il dato italiano più recente (43,1% nel 2025) anche se la UE-27 si
+// ferma al 2024. Tagliare tutte le serie all'ultimo anno comune la faceva tornare al 2024.
+void test("lastObservedIndex: ogni serie arriva al suo ultimo dato, e l'Italia all'ultimo anno pubblicato", async () => {
+  assert.equal(lastObservedIndex([100, 101, null, null], 3), 1);
+  assert.equal(lastObservedIndex([100, null, 102, null], 3), 2, "un buco in mezzo non ferma la serie prima del suo ultimo dato");
+  assert.equal(lastObservedIndex([null, null], 1), -1, "una serie senza dati non ha un ultimo periodo");
+  const snapshot = await comeVaSnapshot();
+  const years = snapshot.taxes.years.map(yearPeriod);
+  const span = must(
+    governmentSpan(
+      GOVERNMENTS,
+      years,
+      GOVERNMENTS.find(item => item.id === "meloni")
+    ),
+    "tratto annuale del governo Meloni"
+  );
+  const italy = must(snapshot.taxes.series["IT"], "pressione fiscale dell'Italia");
+  const europe = must(snapshot.taxes.series["EU27_2020"], "pressione fiscale della UE-27");
+  assert.equal(must(years[lastObservedIndex(italy, span.end)], "ultimo anno dell'Italia").key, snapshot.taxes.years.at(-1));
+  const europeEnd = lastObservedIndex(europe, span.end);
+  assert.ok(europeEnd >= span.base, "la UE-27 ha almeno un dato nel tratto del governo");
+  assert.ok(
+    europe.slice(europeEnd + 1, span.end + 1).every(value => value === null),
+    "la UE-27 si ferma dove si ferma il suo dato, senza riempire gli anni che mancano"
+  );
+});
+
+// La domanda di una pagina in NAV_LINKS, letta dal sorgente del menu.
+function navQuestion(nav: string, href: string): string {
+  const entry = nav.indexOf(`href: "${href}",`);
+  assert.ok(entry >= 0, `${href} in NAV_LINKS`);
+  return must(/question: t`([^`]+)`/.exec(nav.slice(entry, entry + 240))?.[1], `domanda di ${href} in NAV_LINKS`);
+}
+
+// Il testo del titolo della pagina. Dove va a capo lo decide la copia, a volte con un <br>: le
+// parole restano quelle della domanda.
+function pageHeading(html: string): string | undefined {
+  return /<h1[^>]*>((?:[^<]|<br>)*)<\/h1>/.exec(html)?.[1]?.replaceAll("<br>", " ");
+}
+
+// Il titolo di ogni pagina è la domanda del menu, parola per parola, in tutte e due le lingue: chi
+// arriva dal menu ritrova la domanda che ha scelto. Il titolo della scheda dice invece che cosa
+// mostra il grafico, e non ripete la domanda della pagina.
+void test("il titolo di /lavoro, /crescita e /pressione-fiscale è la domanda del menu, in italiano e in inglese", async () => {
+  const nav = await readFile(new URL("../src/site/app/nav.ts", import.meta.url), "utf8");
+  const module = await readFile(new URL("../src/site/come-va.ts", import.meta.url), "utf8");
+  for (const page of ["lavoro", "crescita", "pressione-fiscale"]) {
+    const question = navQuestion(nav, `/${page}`);
+    const italian = await readFile(new URL(`../public/${page}.html`, import.meta.url), "utf8");
+    const english = await readFile(new URL(`../public/en/${page}.html`, import.meta.url), "utf8");
+    assert.equal(pageHeading(italian), question, `public/${page}.html: il titolo è la domanda del menu`);
+    assert.equal(pageHeading(english), EN[question], `public/en/${page}.html: il titolo è la traduzione della domanda del menu`);
+    assert.ok(!module.includes(`title: t\`${question}\``), `src/site/come-va.ts: la scheda di /${page} non ripete la domanda della pagina`);
+  }
 });

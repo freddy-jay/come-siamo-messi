@@ -302,11 +302,16 @@ export const governmentAt = (governments: readonly Government[], time: number): 
   governments.find(government => time >= date(government.start) && (government.end ? time < date(government.end) : true)) ?? null;
 const nearest = (periods: readonly Period[], time: number): number =>
   periods.reduce((best, period, index) => (Math.abs(period.mid - time) < Math.abs(must(periods[best], "periodo più vicino").mid - time) ? index : best), 0);
-const lastIndex = (values: readonly (number | null)[], end: number): number => {
+// L'ultimo periodo pubblicato di una serie, fino a end (−1 se non ce n'è). Le serie dei paesi non
+// finiscono insieme: la pressione fiscale italiana ha già il 2025, la UE-27 si ferma al 2024.
+// Ogni paese arriva al suo ultimo dato e la tessera ne dice gli anni: tagliare tutti all'ultimo
+// anno comune toglieva dalla risposta il dato italiano più recente (42,4% nel 2024 invece di
+// 43,1% nel 2025). test/come-va.test.ts lo tiene fermo.
+export function lastObservedIndex(values: readonly (number | null)[], end: number): number {
   let index = end;
   while (index >= 0 && values[index] == null) index -= 1;
   return index;
-};
+}
 
 export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale }: MountComeVaOptions): void {
   const theme = must(themeModule, "theme.js: i colori del sito").siteTheme();
@@ -592,11 +597,16 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
     ];
     let view: LabourView = "levels",
       highlight = current.id;
+    // Prima il fatto, poi i comandi: le tre variazioni, il grafico e la sua legenda, e solo dopo
+    // la lettura (persone o differenze) e il governo da evidenziare. Prima i due comandi stavano
+    // fra le tessere e il grafico, e sul telefono spingevano il grafico sotto la prima schermata.
     host.innerHTML = `<article class="analysis-card come-va-card" aria-labelledby="come-va-title">
       <p class="analysis-number">${t`Lavoro · dal 2009, ogni trimestre`}</p>
       <h2 id="come-va-title">${t`Quante persone lavorano, cercano lavoro o non lo cercano?`}</h2>
       <p class="come-va-values-head" data-values-head></p>
       <div class="analysis-card-value come-va-values values-3" data-values role="status" aria-live="polite"></div>
+      <div class="analysis-echart come-va-chart tall" data-chart role="img" aria-label="${t`Occupati, disoccupati e inattivi in Italia, trimestre per trimestre, con i governi in carica`}"></div>
+      <div class="come-va-legend">${MEASURES.map(([, name, color]) => `<span><i style="color:${color}"></i>${name}</span>`).join("")}</div>
       <div class="come-va-tools come-va-tools-start">
         <div class="view-switch" role="group" aria-label="${t`Come leggere le serie`}">
           <button type="button" class="active" data-view="levels" aria-pressed="true">${t`Quante persone`}</button>
@@ -604,9 +614,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
         </div>
         ${shared.select("lavoro")}
       </div>
-      <div class="analysis-echart come-va-chart tall" data-chart role="img" aria-label="${t`Occupati, disoccupati e inattivi in Italia, trimestre per trimestre, con i governi in carica`}"></div>
       ${shared.hint}
-      <div class="come-va-legend">${MEASURES.map(([, name, color]) => `<span><i style="color:${color}"></i>${name}</span>`).join("")}</div>
       <p class="come-va-note" data-note aria-live="polite"></p>
       <details class="europe-history-details"><summary>${t`Apri tutti i valori (${periods.length} trimestri, dal ${must(periods[0], "primo trimestre").year})`}</summary><div class="europe-table-scroll" data-table></div></details>
       <p class="analysis-boundary">${t`Occupati (15–64 anni) e disoccupati (15–74 anni) sono destagionalizzati: Eurostat toglie l’effetto delle stagioni. Gli inattivi (15–64 anni) no, perché la serie destagionalizzata non è pubblicata. Sono le serie trimestrali di Eurostat, non i dati mensili ISTAT citati dai giornali: i totali possono differire di qualche decina di migliaia.`}</p>
@@ -892,15 +900,18 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
     const colorOf = (geo: string): string =>
       geo === "IT" ? theme.italyBlue : AGGREGATES.includes(geo) ? theme.aggregateGrey : (colors.get(geo) ?? theme.aggregateGrey);
     const countries = snapshot.geographies.filter(geo => !AGGREGATES.includes(geo)).sort((a, b) => geoLabel(a).localeCompare(geoLabel(b), locale));
+    // Come su /lavoro: la glossa del PIL e le due tessere, poi il grafico, e i comandi dopo. La
+    // legenda sta subito sotto il grafico: dice quale linea è quale, e ogni pastiglia accende o
+    // spegne la sua linea. La glossa resta sopra il grafico, al primo incontro con la parola.
     host.innerHTML = `<article class="analysis-card come-va-card" aria-labelledby="come-va-title">
       <p class="analysis-number">${cardNumber}</p>
       <h2 id="come-va-title">${title}</h2>
       <p class="come-va-note">${chartLabel}</p>
       <p class="come-va-values-head" data-values-head></p>
       <div class="analysis-card-value come-va-values values-2" data-values role="status" aria-live="polite"></div>
-      <div class="come-va-tools">${shared.select("paesi")}</div>
-      <div class="europe-history-legend" data-legend></div>
       <div class="analysis-echart come-va-chart" data-chart role="img" aria-label="${escapeHtml(title)}"></div>
+      <div class="europe-history-legend" data-legend></div>
+      <div class="come-va-tools">${shared.select("paesi")}</div>
       ${shared.hint}
       <details class="europe-country-picker"><summary>${t`Aggiungi o rimuovi paesi`}</summary><p class="come-va-note" data-picker-note hidden></p><fieldset data-picker><legend class="visually-hidden">${t`Paesi nella serie storica`}</legend>${[...AGGREGATES, ...countries].map(geo => `<label><input type="checkbox" data-geo="${geo}" ${geos.includes(geo) ? "checked" : ""}>${escapeHtml(geoLabel(geo))}</label>`).join("")}</fieldset></details>
       <details class="europe-history-details"><summary>${annual ? t`Apri tutti i valori (${periods.length} anni, dal ${must(periods[0], "primo periodo").year})` : t`Apri tutti i valori (${periods.length} trimestri, dal ${must(periods[0], "primo periodo").year})`}</summary><div class="europe-table-scroll" data-table></div></details>
@@ -1087,7 +1098,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       periods = G.quarters.map(quarterPeriod);
     const change = (geo: string, span: GovernmentSpan): GdpChange | null => {
       const values = must(G.series[geo], `serie del PIL del paese ${geo}`);
-      const end = lastIndex(values, span.end),
+      const end = lastObservedIndex(values, span.end),
         base = values[span.base];
       return end >= 0 && base != null ? { value: (must(values[end], `PIL del paese ${geo}`) / base - 1) * 100, end } : null;
     };
@@ -1109,7 +1120,9 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       annual: false,
       datasets: ["gdp"],
       number: t`Crescita · dal 2000, ogni trimestre`,
-      title: t`L’Italia cresce meno degli altri?`,
+      // Il titolo della scheda dice che cosa mostra il grafico: la domanda della pagina sta già
+      // nel titolo della pagina, e ripeterla qui la faceva leggere due volte di fila.
+      title: t`Quanto è cresciuto il PIL dal 2000?`,
       // La glossa del PIL sta al primo incontro, sotto il titolo: prima compariva quattro volte
       // prima di essere spiegata, e la spiegazione stava seicento pixel più in basso.
       chartLabel: t`Il PIL (prodotto interno lordo: il valore di tutto ciò che un paese produce in un anno) è a prezzi costanti, cioè senza l’effetto dell’inflazione. Indice: 2015 = 100, sopra 100 l’economia è più grande che nel 2015.`,
@@ -1164,7 +1177,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       periods = T.years.map(yearPeriod);
     const between = (geo: string, span: GovernmentSpan): TaxChange | null => {
       const values = must(T.series[geo], `serie della pressione fiscale del paese ${geo}`);
-      const end = lastIndex(values, span.end),
+      const end = lastObservedIndex(values, span.end),
         base = values[span.base];
       return end >= span.base && base != null ? { from: base, to: must(values[end], `pressione fiscale del paese ${geo}`), end } : null;
     };
@@ -1174,7 +1187,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       annual: true,
       datasets: ["taxes"],
       number: t`Tasse · dal 1995, ogni anno`,
-      title: t`Quanto pesano tasse e contributi sul PIL?`,
+      title: t`Com’è cambiata la pressione fiscale dal 1995?`,
       chartLabel: t`Pressione fiscale: tutte le tasse e i contributi sociali incassati, divisi per il PIL (prodotto interno lordo: il valore di tutto ciò che il paese produce in un anno).`,
       format: percent,
       axisFormat: value => `${tick.format(value)}%`,
