@@ -2650,10 +2650,15 @@ i.mix-financial { background: var(--accent); }
 .vocabulary-group { margin-top: 48px; }
 .vocabulary-group h2, .vocabulary-method h2 { margin: 0 0 8px; font-family: var(--font-display); font-size: clamp(28px, 3.4vw, 40px); font-weight: 700; letter-spacing: var(--tracking-narrow); line-height: 1.05; }
 .vocabulary-entry { padding: 24px 0; border-top: 1px solid var(--line); scroll-margin-top: 88px; }
-.vocabulary-entry:target { box-shadow: inset 0 3px 0 var(--primary); }
-.vocabulary-entry h3 { margin: 0 0 8px; font-family: var(--font-display); font-size: 24px; font-weight: 700; letter-spacing: var(--tracking-short); line-height: 1.15; }
-.vocabulary-entry:target h3 { color: var(--primary); }
-.vocabulary-official { display: block; margin-top: 2px; color: var(--muted); font-family: var(--font-sans); font-size: 14px; font-weight: 400; font-style: italic; letter-spacing: 0; }
+/* La voce cercata: :target quando il lettore tocca un'ancora nella pagina, .is-target quando
+   arriva da una glossa di un'altra pagina (le voci si disegnano dopo che il browser ha già
+   risolto l'ancora, e :target resterebbe vuoto). Una fascia tenue con il filo blu in alto. */
+.vocabulary-entry:is(:target, .is-target) { margin-inline: -16px; padding-inline: 16px; background: var(--surface-soft); box-shadow: inset 0 3px 0 var(--primary); }
+.vocabulary-term { margin-bottom: 8px; }
+.vocabulary-entry h3 { margin: 0; font-family: var(--font-display); font-size: 24px; font-weight: 700; letter-spacing: var(--tracking-short); line-height: 1.15; }
+.vocabulary-entry:is(:target, .is-target) h3 { color: var(--primary); }
+.vocabulary-official { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+.vocabulary-official span { font-style: italic; }
 .vocabulary-definition { max-width: var(--measure); margin: 0 0 8px; }
 .vocabulary-where { max-width: var(--measure); margin: 0; color: var(--ink-secondary); font-size: 14px; }
 .vocabulary-where span { color: var(--muted); font-weight: 700; }
@@ -2662,8 +2667,8 @@ i.mix-financial { background: var(--accent); }
 .vocabulary-example-toggle:focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-offset); }
 @media (min-width: 992px) {
   .vocabulary-entry { display: grid; grid-template-columns: minmax(200px, 280px) minmax(0, 1fr); column-gap: 40px; align-items: start; }
-  .vocabulary-entry > h3 { grid-column: 1; grid-row: 1 / span 4; margin: 0; }
-  .vocabulary-entry > :not(h3) { grid-column: 2; }
+  .vocabulary-entry > .vocabulary-term { grid-column: 1; grid-row: 1 / span 4; margin: 0; }
+  .vocabulary-entry > :not(.vocabulary-term) { grid-column: 2; }
 }
 /* L'esempio: un cursore, la risposta grande, un disegno fatto di barre HTML e la nota con la
    fonte. Sta sul fondo tenue delle fasce, come i riquadri di metodo delle altre pagine. */
@@ -2701,7 +2706,7 @@ i.mix-financial { background: var(--accent); }
 .vocabulary-tick::before { content: ""; position: absolute; top: -8px; left: 50%; width: 1px; height: 6px; background: var(--line-strong); }
 .vocabulary-irpef-lines { margin: 0 0 12px; padding: 0; display: grid; list-style: none; font-size: 14px; }
 .vocabulary-irpef-lines li { padding: 6px 0; display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line-soft); }
-.vocabulary-irpef-lines b { font-family: var(--font-mono); font-weight: 500; text-align: right; }
+.vocabulary-irpef-lines b { font-family: var(--font-mono); font-weight: 500; text-align: right; white-space: nowrap; }
 .vocabulary-irpef-lines li.is-empty { color: var(--muted); }
 .vocabulary-method { max-width: 960px; margin-top: 56px; padding-top: 32px; border-top: 1px solid var(--line); }
 .vocabulary-method > p { max-width: var(--measure); color: var(--ink-secondary); }

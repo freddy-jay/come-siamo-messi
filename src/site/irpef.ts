@@ -8,6 +8,8 @@
 // detrazioni, addizionali, bonus, né il meccanismo che sopra i 200.000 € di reddito toglie il
 // beneficio del 33%. Chi la mostra lo deve dire accanto al numero.
 
+import type { Translate } from "./types.ts";
+
 export const IRPEF_BRACKETS_SINCE = 2026;
 
 export const IRPEF_BRACKETS = [
@@ -40,4 +42,21 @@ export function irpefSlices(income: number): readonly IrpefSlice[] {
 // L'IRPEF lorda stimata a scaglioni: la somma delle imposte delle fette.
 export function estimateIrpef(income: number): number {
   return irpefSlices(Math.max(0, income)).reduce((sum, slice) => sum + slice.tax, 0);
+}
+
+// Gli scaglioni scritti in chiaro, "23% fino a 28.000 €, 33% da 28.000 € a 50.000 €, 43% oltre
+// 50.000 €", per le frasi che li citano: la nota di metodo di /le-mie-tasse e la voce «Scaglione»
+// del vocabolario. Le fette di un reddito zero sono gli scaglioni vuoti, con soglie e aliquote:
+// la frase nasce dalla stessa tabella del calcolo, e non può restare indietro di una legge.
+export function irpefBracketList(t: Translate, locale: string): string {
+  const euro = new Intl.NumberFormat(locale, { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+  const rateText = (rate: number): string => `${new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(rate * 100)}%`;
+  return irpefSlices(0)
+    .map(slice => {
+      const rate = rateText(slice.rate);
+      if (slice.from === 0 && slice.to !== null) return t`${rate} fino a ${euro.format(slice.to)}`;
+      if (slice.to === null) return t`${rate} oltre ${euro.format(slice.from)}`;
+      return t`${rate} da ${euro.format(slice.from)} a ${euro.format(slice.to)}`;
+    })
+    .join(", ");
 }

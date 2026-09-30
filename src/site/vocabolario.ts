@@ -4,8 +4,10 @@
 // inflation.json, wealth.json e analyses.json, e gli scaglioni IRPEF di irpef.ts.
 //
 // Montata da app.ts su [data-vocabulary], come le altre pagine con un modulo proprio: riceve
-// t, la località, il registro delle pagine e fetchJson come parametri, e all'import non tocca
-// il DOM. Così test/vocabulary.test.ts legge il registro in Node chiamando glossaryEntries().
+// t, la località, il registro delle pagine e fetchJson come parametri. L'articolo davanti a una
+// percentuale e gli indirizzi nella lingua della pagina vengono da numberArticle e localHref,
+// gli stessi del resto del sito: leggono <html lang> all'import, quindi test/vocabulary.test.ts
+// carica questo modulo dopo aver messo un document finto, come fa income-page.test.ts.
 //
 // Le regole della pagina. Le definizioni sono testo del portale, non citazioni: ognuna segue
 // l'uso di una fonte ufficiale, dichiarata nella nota sul metodo. Le glosse in linea delle
@@ -17,13 +19,14 @@
 import { revenueCollectionTotals } from "./budget-totals.ts";
 import { assertNever, must, mustBe } from "./errors.ts";
 import { GLOSSARY_IDS, type GlossaryId } from "./glossary.ts";
-import { IRPEF_BRACKETS_SINCE, irpefSlices } from "./irpef.ts";
+import { IRPEF_BRACKETS_SINCE, irpefBracketList, irpefSlices } from "./irpef.ts";
 import { escapeHtml } from "./text.ts";
 import { isAnalysesSnapshot, isInflationSnapshot, isWealthSnapshot } from "./types.ts";
 import type { AnalysesSnapshot, InflationSnapshot, SnapshotGuard, Translate, WealthSnapshot, WealthThresholdsRow } from "./types.ts";
-// Solo il tipo: il registro delle pagine vive in app/nav.ts, che in Node non si carica
-// (legge <html lang> all'import). La riga sparisce dal codice emesso.
+// Solo il tipo: il registro delle pagine lo passa app.ts. La riga sparisce dal codice emesso.
 import type { NAV_LINKS } from "./app/nav.ts";
+import { numberArticle } from "./app/format.ts";
+import { localHref } from "./app/i18n.ts";
 
 // ---------------------------------------------------------------------------
 // Il registro
@@ -101,20 +104,6 @@ export function glossaryEntries(t: Translate, locale: string): readonly Glossary
   return GLOSSARY_IDS.map(id => ({ id, ...bodies[id] }));
 }
 
-// Gli scaglioni scritti in chiaro, dalla stessa tabella che usa /le-mie-tasse: le fette di un
-// reddito zero sono gli scaglioni vuoti, con soglie e aliquote.
-function bracketList(t: Translate, locale: string): string {
-  const euro = euroFormatter(locale, 0);
-  return irpefSlices(0)
-    .map(slice => {
-      const rate = percent(slice.rate * 100, locale, 0);
-      if (slice.from === 0 && slice.to !== null) return t`${rate} fino a ${euro.format(slice.to)}`;
-      if (slice.to === null) return t`${rate} oltre ${euro.format(slice.from)}`;
-      return t`${rate} da ${euro.format(slice.from)} a ${euro.format(slice.to)}`;
-    })
-    .join(", ");
-}
-
 function glossaryBodies(t: Translate, locale: string): Readonly<Record<GlossaryId, GlossaryEntryBody>> {
   return {
     "previsione-definitiva": {
@@ -148,7 +137,7 @@ function glossaryBodies(t: Translate, locale: string): Readonly<Record<GlossaryI
       group: "bilancio",
       term: t`Impegno`,
       official: "impegno",
-      definition: t`Il primo passo di una spesa: lo Stato si obbliga a pagare una somma, per esempio firmando un contratto, entro il limite autorizzato. Il pagamento può arrivare anche anni dopo: gli impegni degli anni precedenti saldati oggi sono gli arretrati.`,
+      definition: t`Il primo passo di una spesa: lo Stato si obbliga a pagare una somma, per esempio con un contratto, entro il limite autorizzato. Se a fine anno non è ancora pagata, resta fra i residui (spese impegnate e non pagate: un debito dello Stato).`,
       pages: ["/previsto-e-speso"],
       source: rgsSource("impegno"),
       example: null
@@ -157,7 +146,7 @@ function glossaryBodies(t: Translate, locale: string): Readonly<Record<GlossaryI
       group: "bilancio",
       term: t`Pagato`,
       official: "pagamenti",
-      definition: t`I soldi usciti davvero dalle casse dello Stato. Il «pagato nell’anno» del sito riguarda le spese di quell’anno; gli arretrati, cioè gli impegni degli anni precedenti saldati adesso, sono indicati a parte.`,
+      definition: t`I soldi usciti davvero dalle casse dello Stato. Il «pagato nell’anno» del sito riguarda le spese di quell’anno; quanto si paga sui residui (impegni degli anni precedenti non ancora saldati) è indicato a parte.`,
       pages: ["/previsto-e-speso"],
       source: rgsSource("contabilità finanziaria"),
       example: null
@@ -205,7 +194,7 @@ function glossaryBodies(t: Translate, locale: string): Readonly<Record<GlossaryI
       group: "tasse",
       term: t`Scaglione`,
       official: "scaglione",
-      definition: t`Una fascia di reddito con la sua aliquota IRPEF, che vale solo per la parte di reddito dentro quella fascia. Dal ${IRPEF_BRACKETS_SINCE}: ${bracketList(t, locale)}.`,
+      definition: t`Una fascia di reddito con la sua aliquota IRPEF, che vale solo per la parte di reddito dentro quella fascia. Dal ${IRPEF_BRACKETS_SINCE}: ${irpefBracketList(t, locale)}.`,
       pages: ["/le-mie-tasse"],
       source: {
         publisher: "agenzia-entrate",
@@ -370,32 +359,10 @@ function percent(value: number, locale: string, digits: number): string {
   return `${new Intl.NumberFormat(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value)}%`;
 }
 
-// In italiano l'articolo davanti a una percentuale segue il suono del numero letto ad alta
-// voce, e conta la parte intera: "il 70%" ma "l’80%", "del 22,6%" ma "dell’1,5%", "lo 0,9%".
-// In inglese l'articolo non c'è e la funzione restituisce la sola cifra. Stessa regola di
-// numberArticle in app/format.ts, che qui non si può importare perché legge <html lang>.
-type PercentArticle = "the" | "of";
-
-function percentArticle(value: number, locale: string, digits: number, article: PercentArticle): string {
-  const text = percent(value, locale, digits);
-  if (!locale.startsWith("it")) return text;
-  const whole = Math.floor(Math.abs(value));
-  const vowel =
-    whole === 1 ||
-    whole === 8 ||
-    whole === 11 ||
-    (whole >= 80 && whole <= 89) ||
-    (whole >= 800 && whole <= 899) ||
-    (whole >= 8000 && whole <= 8999) ||
-    (whole >= 11000 && whole <= 11999);
-  switch (article) {
-    case "the":
-      return whole === 0 ? `lo ${text}` : vowel ? `l’${text}` : `il ${text}`;
-    case "of":
-      return whole === 0 ? `dello ${text}` : vowel ? `dell’${text}` : `del ${text}`;
-    default:
-      return assertNever(article, "articolo della percentuale");
-  }
+// La percentuale con il suo articolo, "il 70%", "l’80%", "lo 0,9%": l'articolo lo sceglie
+// numberArticle (app/format.ts) dal suono del numero, e in inglese non c'è.
+function percentWithArticle(value: number, locale: string, digits: number): string {
+  return `${numberArticle(value)}${percent(value, locale, digits)}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -415,13 +382,6 @@ export interface VocabularyOptions {
   readonly fetchJson: <T>(path: string, guard: SnapshotGuard<T>) => Promise<T>;
 }
 
-// I collegamenti interni sono scritti in italiano (/pensioni, /#conti): in inglese vanno
-// sotto /en, senza la barra finale che il server risolverebbe con un redirect.
-function localPath(path: string, locale: string): string {
-  if (!locale.startsWith("en")) return path;
-  return path.startsWith("/#") ? `/en${path.slice(1)}` : `/en${path}`;
-}
-
 // La prima frase della pagina: che cosa trovi, con il numero vero delle parole.
 export function vocabularyLead(t: Translate, entries: readonly GlossaryEntry[]): string {
   const count = entries.length;
@@ -438,7 +398,6 @@ export function vocabularyLead(t: Translate, entries: readonly GlossaryEntry[]):
 
 export function mountVocabulary(root: HTMLElement, options: VocabularyOptions): void {
   const { t, locale } = options;
-  const english = locale.startsWith("en");
   const entries = glossaryEntries(t, locale);
   const groups = glossaryGroups(t);
   const lead = document.querySelector("[data-vocabulary-lead]");
@@ -449,7 +408,7 @@ export function mountVocabulary(root: HTMLElement, options: VocabularyOptions): 
       options.pages.find(item => item.href === path),
       `pagina ${path} nel registro NAV_LINKS`
     );
-    return `<a href="${localPath(path, locale)}">${escapeHtml(page.label)}</a>`;
+    return `<a href="${localHref(path)}">${escapeHtml(page.label)}</a>`;
   };
 
   // L'indice in cima: le parole per gruppo, come pillole da 44px che vanno a capo.
@@ -464,18 +423,19 @@ export function mountVocabulary(root: HTMLElement, options: VocabularyOptions): 
     .join("")}</nav>`;
 
   const entryMarkup = (entry: GlossaryEntry): string => {
-    // In inglese il titolo è tradotto: accanto resta la parola italiana delle fonti, quella che
-    // il lettore ritrova nei documenti ufficiali. In italiano sarebbe una ripetizione.
+    // Sotto il titolo, il nome che il lettore ritrova nei documenti ufficiali, quando è diverso:
+    // «accertamenti» per Accertato, «previsione definitiva di competenza», e in inglese la
+    // parola italiana. Resta in italiano anche nella pagina inglese: è la fonte, non il testo.
     const official =
-      english && entry.official.toLocaleLowerCase("it") !== entry.term.toLocaleLowerCase("it")
-        ? ` <span class="vocabulary-official" lang="it">${escapeHtml(entry.official)}</span>`
+      entry.official.toLocaleLowerCase("it") !== entry.term.toLocaleLowerCase("it")
+        ? `<p class="vocabulary-official">${escapeHtml(t`Nelle fonti:`)} <span lang="it">${escapeHtml(entry.official)}</span></p>`
         : "";
     const example =
       entry.example === null
         ? ""
         : `<button type="button" class="vocabulary-example-toggle" data-example="${entry.example}" aria-expanded="false" aria-controls="esempio-${entry.id}">${escapeHtml(t`Guarda con un esempio`)}</button><div class="vocabulary-example" id="esempio-${entry.id}" data-example-panel="${entry.example}" hidden></div>`;
     return `<article class="vocabulary-entry" id="${entry.id}" aria-labelledby="${entry.id}-titolo">
-      <h3 id="${entry.id}-titolo">${escapeHtml(entry.term)}${official}</h3>
+      <div class="vocabulary-term"><h3 id="${entry.id}-titolo">${escapeHtml(entry.term)}</h3>${official}</div>
       <p class="vocabulary-definition">${escapeHtml(entry.definition)}</p>
       <p class="vocabulary-where"><span>${escapeHtml(t`Sul sito:`)}</span> ${entry.pages.map(pageLink).join(" · ")}</p>
       ${example}
@@ -517,12 +477,24 @@ export function mountVocabulary(root: HTMLElement, options: VocabularyOptions): 
   root.setAttribute("aria-busy", "false");
 
   // Le voci arrivano dopo il caricamento: il salto all'ancora che il browser fa da solo è già
-  // passato, su una pagina vuota. Lo si rifà qui, una volta, quando le voci ci sono.
+  // passato, su una pagina vuota. Lo si rifà qui, una volta, quando le voci ci sono. Per lo
+  // stesso motivo :target resta vuoto, e chi arriva da una glossa (residuo fiscale su /regioni)
+  // non vedrebbe quale voce cercava: la voce prende is-target, che il CSS veste come :target,
+  // finché il lettore non tocca un'altra ancora. Da lì in poi :target funziona da solo.
   const target = window.location.hash ? document.getElementById(window.location.hash.slice(1)) : null;
-  if (target && root.contains(target))
+  if (target && root.contains(target)) {
+    if (target.classList.contains("vocabulary-entry")) target.classList.add("is-target");
     requestAnimationFrame(() => {
-      target.scrollIntoView({ block: "start" });
+      // Subito, come il salto del browser: con lo scorrimento morbido del foglio di stile la
+      // pagina scivolava dall'inizio fino alla voce, e chi arriva da un link cerca la parola.
+      target.scrollIntoView({ block: "start", behavior: "instant" });
     });
+  }
+  window.addEventListener("hashchange", () => {
+    root.querySelectorAll(".vocabulary-entry.is-target").forEach(node => {
+      node.classList.remove("is-target");
+    });
+  });
 
   // Gli esempi aperti: il disegno di ciascuno, dopo che i suoi dati sono arrivati. Vive qui
   // dentro, non a livello di modulo: è lo stato di questa pagina montata, non del file.
@@ -533,7 +505,7 @@ export function mountVocabulary(root: HTMLElement, options: VocabularyOptions): 
     const output = view.output(view.range.value);
     panel.innerHTML = `<div class="vocabulary-example-body">
       <label class="vocabulary-range"><span>${escapeHtml(view.range.label)} <b data-range-value>${escapeHtml(output.valueText)}</b></span><input type="range" min="${view.range.min}" max="${view.range.max}" step="${view.range.step}" value="${view.range.value}" data-example-range="${kind}" aria-valuetext="${escapeHtml(output.valueText)}"></label>
-      <div class="vocabulary-example-output" data-example-output>${output.html}</div>
+      <div class="vocabulary-example-output" data-example-output aria-live="polite">${output.html}</div>
       <p class="vocabulary-example-note">${view.note}</p>
     </div>`;
   };
@@ -717,12 +689,10 @@ export function inflationExample(t: Translate, locale: string, snapshot: Inflati
       const value = valueIn(year);
       if (value === null) return { html: `<p>${escapeHtml(t`n.d.: l’indice ISTAT non copre il ${year}.`)}</p>`, valueText: String(year) };
       const change = value - 100;
-      const span = latest - year;
-      const spanText = span === 1 ? t`in un anno` : t`in ${span} anni`;
       const direction =
         change >= 0
-          ? t`In media i prezzi sono saliti ${percentArticle(change, locale, 1, "of")} ${spanText}.`
-          : t`In media i prezzi sono scesi ${percentArticle(-change, locale, 1, "of")} ${spanText}.`;
+          ? t`Rispetto al ${year}, il paniere medio del ${latest} costa ${percentWithArticle(change, locale, 1)} in più.`
+          : t`Rispetto al ${year}, il paniere medio del ${latest} costa ${percentWithArticle(-change, locale, 1)} in meno.`;
       return {
         html:
           answerMarkup(`≈ ${euro1.format(value)}`, t`servono nel ${latest} per comprare quello che nel ${year} costava ${euro0.format(100)}.`) +
@@ -734,7 +704,7 @@ export function inflationExample(t: Translate, locale: string, snapshot: Inflati
         valueText: String(year)
       };
     },
-    note: `${escapeHtml(t`Calcolo del portale sull’indice ISTAT dei prezzi al consumo (NIC), anno per anno: è il paniere medio del paese, non la spesa della tua famiglia. È lo stesso calcolo del pulsante «Rivalutato a oggi».`)} ${sourceLink(snapshot.source.url, t`Fonte: ISTAT`)}`
+    note: `${escapeHtml(t`Calcolo del portale sull’indice ISTAT dei prezzi al consumo (NIC), con base ${latest}, l’ultimo anno dell’indice: è il paniere medio del paese, non la spesa della tua famiglia. È la stessa formula del pulsante «Rivalutato a oggi», che porta le cifre agli euro dell’ultimo anno del rendiconto.`)} ${sourceLink(snapshot.source.url, t`Fonte: ISTAT`)}`
   };
 }
 
@@ -838,11 +808,11 @@ export function medianExample(t: Translate, locale: string, snapshot: WealthSnap
         bracket === null
           ? ""
           : bracket.below !== null && bracket.above !== null
-            ? t`Fra ${percentArticle(bracket.below, locale, 0, "the")} e ${percentArticle(bracket.above, locale, 0, "the")} delle famiglie possiede meno della media.`
+            ? t`Fra ${percentWithArticle(bracket.below, locale, 0)} e ${percentWithArticle(bracket.above, locale, 0)} delle famiglie possiede meno della media.`
             : bracket.below !== null
-              ? t`Più ${percentArticle(bracket.below, locale, 0, "of")} delle famiglie possiede meno della media.`
+              ? t`Oltre ${percentWithArticle(bracket.below, locale, 0)} delle famiglie possiede meno della media.`
               : bracket.above !== null
-                ? t`Meno ${percentArticle(bracket.above, locale, 0, "of")} delle famiglie possiede meno della media.`
+                ? t`Al massimo ${percentWithArticle(bracket.above, locale, 0)} delle famiglie possiede meno della media.`
                 : "";
       return {
         html:
@@ -892,6 +862,6 @@ export function collectionExample(t: Translate, locale: string, snapshot: Analys
         valueText: String(year)
       };
     },
-    note: `${escapeHtml(t`Entrate finali del rendiconto dello Stato (BDAP, Ragioneria Generale dello Stato), senza i nuovi prestiti, come nel resto del sito. La divisione per 100 € è un calcolo del portale. Quello che non è stato riscosso non coincide con l’evasione: contano i tempi e le regole di contabilità.`)} <a href="${localPath("/previsto-e-speso", locale)}">${escapeHtml(t`Il percorso voce per voce è in «Previsto e speso»`)} →</a>`
+    note: `${escapeHtml(t`Entrate finali del rendiconto dello Stato (BDAP, Ragioneria Generale dello Stato), senza i nuovi prestiti, come nel resto del sito. La divisione per 100 € è un calcolo del portale. Quello che non è stato riscosso non coincide con l’evasione: contano i tempi e le regole di contabilità.`)} <a href="${localHref("/previsto-e-speso")}">${escapeHtml(t`Il percorso voce per voce è in «Previsto e speso»`)} →</a>`
   };
 }
