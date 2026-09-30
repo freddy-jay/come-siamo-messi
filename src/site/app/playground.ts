@@ -17,7 +17,7 @@ import type {
 } from "../types.ts";
 import { echartsLibrary, mountEuroSwitch, scrollChartToLatest } from "./charts.ts";
 import { mountYearControls } from "./chart-controls.ts";
-import { readSceneUrl, writeSceneUrl, type SceneUrlKeys } from "./chart-state.ts";
+import { readSceneUrl, writeCardUrl, type SceneUrlKeys } from "./chart-state.ts";
 import { escapeHtml, escapeLabel, formatCompactMoney } from "./format.ts";
 import { t } from "./i18n.ts";
 import { amountDisclosure } from "./inflation.ts";
@@ -176,7 +176,9 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
   // scelta deliberata (menu, tocco sul palco, fila degli anni) e quando si condivide, non a ogni
   // passaggio del puntatore sul grafico: replaceState a ogni movimento del mouse è rumore, e
   // Safari lo limita. Con le schede fisse l'URL racconta una scheda sola, quella toccata per
-  // ultima: le altre non lo riscrivono finché il lettore non le tocca.
+  // ultima: le altre non lo riscrivono finché il lettore non le tocca. Nell'URL vanno solo le
+  // scelte del lettore: le pagine non mettono nella scelta i valori di partenza, e una scheda senza
+  // scelte non scrive niente (tranne con Condividi, force).
   function syncUrl(force = false): void {
     if (!anatomy) return;
     if (fixedScene !== undefined && deck) {
@@ -185,9 +187,16 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
     }
     const url = new URL(window.location.href);
     const sceneId = activeSceneId();
-    if (deck) url.searchParams.set(deck.urlParam, sceneId);
-    writeSceneUrl(url.searchParams, readSelections(ctx.state)[sceneId] ?? {}, sceneUrlKeys?.[sceneId] ?? {}, ownedParameters);
-    window.history.replaceState(null, "", url);
+    // Senza scelte del lettore la scheda non scrive niente: vedi writeCardUrl.
+    const written = writeCardUrl(url.searchParams, {
+      sceneParam: deck?.urlParam ?? null,
+      sceneId,
+      selection: readSelections(ctx.state)[sceneId] ?? {},
+      keys: sceneUrlKeys?.[sceneId] ?? {},
+      owned: ownedParameters,
+      force
+    });
+    if (written) window.history.replaceState(null, "", url);
   }
 
   // Al primo disegno le scelte arrivano dall'URL: si scrivono nello stato della scena prima che la

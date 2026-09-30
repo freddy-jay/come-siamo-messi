@@ -53,3 +53,52 @@ export function writeSceneUrl(params: URLSearchParams, selection: SceneSelection
     if (value !== null && value !== undefined && value !== "") params.set(parameter, String(value));
   }
 }
+
+// Una scheda da scrivere nell'URL: il parametro che nomina la scena (null dove la pagina non ne ha
+// uno), la scena, le scelte del lettore e i nomi dei parametri. force è Condividi: il lettore ha
+// chiesto il link di quella scheda, anche se non ha cambiato niente.
+export interface CardUrl {
+  readonly sceneParam: string | null;
+  readonly sceneId: string;
+  readonly selection: SceneSelection;
+  readonly keys: SceneUrlKeys;
+  readonly owned: readonly string[];
+  readonly force: boolean;
+}
+
+// Nell'URL finisce solo quello che il lettore ha cambiato. Una scheda che nessuno ha toccato non
+// scrive niente, nemmeno ?scene=: il link dell'altra lingua (che si legge dall'URL) la portava con
+// sé, e sull'altra pagina ?scene= faceva scorrere fino alla scheda, oltre il titolo. Le scelte di
+// partenza di una scena non stanno nella scelta (la scena le legge con un ripiego), quindi non
+// arrivano qui. Restituisce true se ha scritto.
+export function writeCardUrl(params: URLSearchParams, card: CardUrl): boolean {
+  const chosen = Object.keys(card.keys).some(field => {
+    const value = card.selection[field];
+    return value !== null && value !== undefined && value !== "";
+  });
+  if (!chosen && !card.force) return false;
+  if (card.sceneParam !== null) params.set(card.sceneParam, card.sceneId);
+  writeSceneUrl(params, card.selection, card.keys, card.owned);
+  return true;
+}
+
+// Le schede di una pagina, per decidere dove portare chi apre un link: l'id di ogni scheda per
+// scena, la prima (che sta già sotto il titolo) e le ancore che il pannello unico di prima usava
+// per sé e che oggi valgono solo insieme a ?scene=.
+export interface PageCards {
+  readonly sceneParam: string;
+  readonly cards: Readonly<Record<string, string>>;
+  readonly firstCard: string;
+  readonly sceneAnchors: readonly string[];
+}
+
+// L'id a cui far scorrere la pagina all'arrivo, o null per restare in cima. Un'ancora esplicita
+// vince; ?scene= porta alla sua scheda, ma mai alla prima, che si vede già dall'inizio: scorrere
+// fino a lei nasconderebbe la domanda e la frase-risposta. Così chi arriva dal link dell'altra
+// lingua senza aver scelto niente, o avendo scelto solo nella prima scheda, resta sul titolo.
+export function cardToScrollTo(params: URLSearchParams, anchor: string, page: PageCards): string | null {
+  if (anchor && !page.sceneAnchors.includes(anchor)) return anchor;
+  const requested = params.get(page.sceneParam);
+  const card = requested !== null && Object.hasOwn(page.cards, requested) ? page.cards[requested] : undefined;
+  return card === undefined || card === page.firstCard ? null : card;
+}
