@@ -1519,6 +1519,7 @@ export interface PageElements {
   readonly taxAmount: HTMLInputElement | null;
   readonly taxNote: HTMLElement | null;
   readonly taxReceipt: HTMLElement | null;
+  readonly taxBorrowed: HTMLElement | null;
   readonly taxLive: HTMLElement | null;
   readonly taxAverage: HTMLButtonElement | null;
   readonly taxFacts: HTMLElement | null;

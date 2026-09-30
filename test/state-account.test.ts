@@ -156,8 +156,10 @@ void test("la pagina delle tasse espone lo scontrino e le sue avvertenze", async
 
 // /le-mie-tasse apre con la domanda del menu, parola per parola, e con la risposta: la frase
 // scritta dal codice (con 30.000 € di reddito, quanta IRPEF e dove va la fetta più grande) e lo
-// scontrino già compilato, prima dei campi che lo cambiano. Prima il titolo era «Dove finiscono
-// le mie tasse?» e sul telefono tre comandi stavano fra il titolo e la cifra che risponde.
+// scontrino già compilato, che divide quella IRPEF, prima dei campi che lo cambiano. Prima il
+// titolo era «Dove finiscono le mie tasse?», sul telefono tre comandi stavano fra il titolo e la
+// cifra che risponde, e il totale era la spesa a tuo nome (IRPEF più prestito), che non tornava
+// con la frase.
 void test("il titolo di /le-mie-tasse è la domanda del menu, e lo scontrino viene prima del modulo", async () => {
   const question = "Dove vanno le mie tasse?";
   const nav = await readFile(new URL("../src/site/app/nav.ts", import.meta.url), "utf8");
@@ -168,22 +170,69 @@ void test("il titolo di /le-mie-tasse è la domanda del menu, e lo scontrino vie
   ] as const) {
     const html = await readFile(new URL(page, import.meta.url), "utf8");
     assert.equal(/<h1[^>]*>([^<]*)<\/h1>/.exec(html)?.[1], title, `${page}: il titolo è la domanda del menu`);
-    const order = ['id="tax-answer"', 'id="tax-receipt"', 'id="tax-form"', 'id="tax-contrib"'].map(id => html.indexOf(id));
-    assert.ok(!order.includes(-1), `${page}: risposta, scontrino, modulo e contributi ci sono tutti`);
+    const order = ['id="tax-answer"', 'id="tax-receipt"', 'id="tax-borrowed"', 'id="tax-form"', 'id="tax-contrib"'].map(id => html.indexOf(id));
+    assert.ok(!order.includes(-1), `${page}: risposta, scontrino, riga del prestito, modulo e contributi ci sono tutti`);
     assert.deepEqual(
       order,
       [...order].sort((left, right) => left - right),
-      `${page}: la risposta, poi lo scontrino, poi il modulo`
+      `${page}: la risposta, poi lo scontrino e la riga del prestito, poi il modulo`
     );
   }
-  // La frase dice la stima come stima, e della voce più grande dà la quota, non gli euro: gli
-  // euro delle righe sono una parte della spesa a tuo nome, non della sola IRPEF.
+  // La frase dice la stima come stima, e della voce più grande dà quota ed euro, gli stessi della
+  // prima riga. Il totale in grande è la tua IRPEF: la parte presa in prestito sta in una riga sua,
+  // dopo lo scontrino, detta calcolo del portale.
   const receipt = await readFile(new URL("../src/site/app/tax-receipt.ts", import.meta.url), "utf8");
   assert.match(
     receipt,
     /t`Con un reddito di \$\{euroFormatter\.format\(income\)\} paghi circa \$\{euroFormatter\.format\(amount\)\} di IRPEF \(stima del portale\)\.`/
   );
-  assert.match(receipt, /la voce più grande è “[^`]*”: \$\{numberArticle\(largestShare\)\}\$\{decimalFormatter\.format\(largestShare\)\}%\./);
+  assert.match(
+    receipt,
+    /la voce più grande è “[^`]*”: \$\{numberArticle\(largestShare\)\}\$\{decimalFormatter\.format\(largestShare\)\}%, cioè \$\{euroFormatter\.format\(largest\.euros\)\}\./
+  );
+  assert.match(
+    receipt,
+    /<header>[\s\S]*?<b>\$\{euroFormatter\.format\(Math\.round\(amount\)\)\}<\/b>[\s\S]*?<\/header>/,
+    "il totale dello scontrino è la tua IRPEF"
+  );
+  assert.match(receipt, /<b>\$\{euroFormatter\.format\(item\.euros\)\}<\/b>/, "ogni riga mostra la sua parte della tua IRPEF");
+  assert.match(receipt, /le spese autorizzate a tuo nome superano la tua IRPEF di circa \$\{euroFormatter\.format\(borrowed\)\} \(calcolo del portale\)\./);
+});
+
+// Le righe dello scontrino dividono la tua IRPEF e sommano esattamente al totale in grande, anche
+// dopo l'arrotondamento all'euro: chi le somma a mano ritrova il totale. Il modulo si carica in Node
+// con un documento finto, perché la lingua della pagina la legge da <html lang> all'avvio.
+void test("le righe dello scontrino sommano alla tua IRPEF, euro per euro", async () => {
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, "document");
+  Object.defineProperty(globalThis, "document", { value: { documentElement: { lang: "it" } }, configurable: true, writable: true });
+  try {
+    const { splitEuros, splitReceipt } = await import("../src/site/app/tax-receipt.ts");
+    const { stateMissions } = await import("../src/site/app/budget.ts");
+    const row = must((await readStateAccount()).series.at(-1), "ultimo anno del rendiconto");
+    const missions = stateMissions(row);
+    const total = missions.reduce((sum, item) => sum + item.value, 0);
+    for (const amount of [7100, 13_700, 25_820 * 0.23, 1, 13, 999_999]) {
+      const { lines, rest } = splitReceipt(missions, amount);
+      assert.equal(
+        lines.reduce((sum, line) => sum + line.euros, 0),
+        Math.round(amount),
+        `${amount} €: le righe sommano al totale`
+      );
+      for (const line of lines)
+        assert.ok(Math.abs(line.euros - (Math.round(amount) * line.value) / total) < 1, `${amount} €, ${line.code}: al più un euro dalla quota esatta`);
+      assert.equal(lines.length, Math.min(missions.length, 12) + (rest.length ? 1 : 0));
+    }
+    // Con 30.000 € di reddito la stima è 7.100 €: la prima riga è la voce più grande e prende la
+    // sua quota della sola IRPEF, non della spesa a tuo nome (che prima dava 1.450 €).
+    const first = must(splitReceipt(missions, 7100).lines[0], "prima riga dello scontrino");
+    assert.equal(first.code, must(missions[0], "missione più grande").code);
+    assert.ok(Math.abs(first.euros - (7100 * first.value) / total) < 1);
+    assert.deepEqual(splitEuros(10, [1, 1, 1]), [4, 3, 3], "l'euro che avanza va alla riga più in alto a parità di resto");
+    assert.deepEqual(splitEuros(0, [1, 2]), [0, 0]);
+  } finally {
+    if (descriptor) Object.defineProperty(globalThis, "document", descriptor);
+    else Reflect.deleteProperty(globalThis, "document");
+  }
 });
 
 // Analisi e la sezione "Argomenti" non sono ancora pubblicate: le pagine restano nel

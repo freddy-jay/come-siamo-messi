@@ -190,6 +190,7 @@ export function collectElements(root: Document): PageElements {
     taxAmount: query(root, "#tax-amount", HTMLInputElement),
     taxNote: query(root, "#tax-note", HTMLElement),
     taxReceipt: query(root, "#tax-receipt", HTMLElement),
+    taxBorrowed: query(root, "#tax-borrowed", HTMLElement),
     taxLive: query(root, "#tax-live", HTMLElement),
     taxAverage: query(root, "#tax-average", HTMLButtonElement),
     taxFacts: query(root, "#tax-facts", HTMLElement),

@@ -207,12 +207,13 @@ export const EN: Readonly<Record<string, string>> = {
     "You are using {0} a year, the amount you entered yourself. Our bracket estimate would be {1}.",
   "Stima a scaglioni: {0} l’anno, circa {1} al mese. Se conosci la tua IRPEF, correggila nel campo qui sopra.":
     "Bracket estimate: {0} a year, about {1} a month. If you know your actual IRPEF, correct it in the field above.",
-  "La spesa pubblica fatta a tuo nome · calcolo del portale sul rendiconto {0}": "Public spending in your name · portal calculation, {0} final accounts",
+  "La tua IRPEF, voce per voce · calcolo del portale sul rendiconto {0}": "Your IRPEF, item by item · portal calculation, {0} final accounts",
   "Scrivi il tuo reddito e lo scontrino si compila da solo.": "Enter your income and the receipt fills in by itself.",
-  "Spesa pubblica fatta a tuo nome: {0} l’anno.": "Public spending made in your name: {0} a year.",
-  "la tua IRPEF ({0}) più {1} presi in prestito: il bilancio autorizzava {2} di spese a fronte di {3} di entrate previste":
-    "your IRPEF ({0}) plus {1} borrowed: the budget authorised {2} of spending against {3} of expected revenue",
-  "la tua IRPEF, divisa come la spesa dello Stato": "your IRPEF, split the same way as State spending",
+  "La tua IRPEF divisa fra le voci di spesa: {0} l’anno.": "Your IRPEF split across the spending items: {0} a year.",
+  "stima del portale, divisa come la spesa dello Stato": "portal estimate, split the same way as State spending",
+  "l’importo scritto da te, diviso come la spesa dello Stato": "the amount you entered yourself, split the same way as State spending",
+  "Il bilancio {0} autorizzava {1} di spese a fronte di {2} di entrate previste: la differenza si copre con prestiti. Nella stessa proporzione, le spese autorizzate a tuo nome superano la tua IRPEF di circa {3} (calcolo del portale).":
+    "The {0} budget authorised {1} of spending against {2} of expected revenue: the gap is covered by borrowing. In the same proportion, the spending authorised in your name exceeds your IRPEF by about {3} (portal calculation).",
   "tocca una voce per capire che cosa contiene": "tap an item to see what it contains",
   "Il dettaglio della spesa del {0} non è disponibile: lo scontrino non si può compilare.":
     "The breakdown of {0} spending is not available, so the receipt cannot be filled in.",
@@ -220,7 +221,8 @@ export const EN: Readonly<Record<string, string>> = {
     "With an income of {0} you pay about {1} of IRPEF, the personal income tax (a portal estimate).",
   "Con un reddito di {0} paghi {1} di IRPEF, l’importo scritto da te.": "With an income of {0} you pay {1} of IRPEF, the amount you entered yourself.",
   "Paghi {0} di IRPEF, l’importo scritto da te.": "You pay {0} of IRPEF, the amount you entered yourself.",
-  "Divisa come la spesa dello Stato, la voce più grande è “{0}”: {1}{2}%.": "Split the same way as State spending, the largest item is “{0}”: {1}{2}%.",
+  "Divisa come la spesa dello Stato, la voce più grande è “{0}”: {1}{2}%, cioè {3}.":
+    "Split the same way as State spending, the largest item is “{0}”: {1}{2}%, that is {3}.",
   "Un’altra riga dello scontrino": "One more receipt line",
   "Altre {0} righe dello scontrino": "{0} more receipt lines",
   "Com’è composta nel rendiconto:": "How it breaks down in the final accounts:",
@@ -237,12 +239,11 @@ export const EN: Readonly<Record<string, string>> = {
   "Il tuo versamento dura {0}": "Your payment lasts {0}",
   "{0} secondi": "{0} seconds",
   "meno di un decimo di secondo": "less than a tenth of a second",
-  "Lo Stato spende circa {0}\u00a0€ al secondo: l’intera spesa fatta a tuo nome ({1}) si esaurisce in {2}.":
-    "The State spends about €{0} a second: all the spending made in your name ({1}) runs out in {2}.",
+  "Il bilancio autorizza circa {0}\u00a0€ di spese al secondo: la tua IRPEF ({1}) ne copre {2}.":
+    "The budget authorises about €{0} of spending a second: your IRPEF ({1}) covers {2} of it.",
   "Giorno per giorno": "Day by day",
   "{0} al giorno": "{0} a day",
-  "Spalmata sull’anno, la spesa pubblica a tuo nome vale {0} al giorno, circa {1} al mese.":
-    "Spread across the year, the public spending made in your name comes to {0} a day, about {1} a month.",
+  "Spalmata sull’anno, la tua IRPEF vale {0} al giorno, circa {1} al mese.": "Spread across the year, your IRPEF comes to {0} a day, about {1} a month.",
   "Dov’è la sanità?": "Where’s healthcare?",
   "La sanità non ha una riga sua": "Health doesn’t have its own line",
   "Ospedali, medici di famiglia e farmaci non compaiono come voce a sé: lo Stato finanzia la sanità girando i soldi alle Regioni, quindi stanno quasi tutti nella voce “Soldi a Regioni e Comuni”. La riga “Sanità gestita direttamente dallo Stato” vale lo {0}% per questo, non perché la sanità costi poco.":
@@ -253,8 +254,8 @@ export const EN: Readonly<Record<string, string>> = {
     "<b>How to read it.</b> The IRPEF estimate uses the three brackets in force from 2026 (23% up to €28,000, 33% up to €50,000, 43% above), with no deductions, local surtaxes or bonuses: your actual tax may be different.",
   "Il “reddito medio” del pulsante è il reddito complessivo medio dichiarato ai fini IRPEF: 25.820 €, statistiche del MEF sulle dichiarazioni 2025 (redditi 2024).":
     "The “average income” on the button is the average total income declared for IRPEF: €25,820, MEF statistics on the 2025 tax returns (2024 incomes).",
-  "Lo scontrino divide la spesa fatta a tuo nome (la tua IRPEF più la parte presa in prestito) nelle proporzioni del rendiconto {0}: le proporzioni sono del MEF, la divisione è un calcolo del portale. È un esercizio illustrativo, perché l’IRPEF finanzia il bilancio insieme a tutte le altre entrate. I nomi delle voci sono riscritti in italiano corrente: quello ufficiale del rendiconto compare quando apri la riga.":
-    "The receipt splits the spending made in your name (your IRPEF plus the borrowed part) in the proportions of the {0} final accounts: the proportions are the MEF’s, the split is a portal calculation. It is an illustrative exercise, because IRPEF funds the budget together with all the other revenue. Item names are rewritten in plain Italian: the official name used in the final accounts appears when you open the line.",
+  "Lo scontrino divide la tua IRPEF nelle proporzioni della spesa del rendiconto {0}: le proporzioni sono del MEF, la divisione è un calcolo del portale, con le righe arrotondate all’euro in modo che sommino al totale. È un esercizio illustrativo, perché l’IRPEF finanzia il bilancio insieme a tutte le altre entrate e ai prestiti. I nomi delle voci sono riscritti in italiano corrente: quello ufficiale del rendiconto compare quando apri la riga.":
+    "The receipt splits your IRPEF in the proportions of spending in the {0} final accounts: the proportions are the MEF’s, the split is a portal calculation, with the lines rounded to the euro so that they add up to the total. It is an illustrative exercise, because IRPEF funds the budget together with all the other revenue and with borrowing. Item names are rewritten in plain Italian: the official name used in the final accounts appears when you open the line.",
   "MEF · Rendiconto generale dello Stato {0}": "MEF · Rendiconto generale dello Stato {0}",
   "BDAP · Ragioneria Generale dello Stato · dati acquisiti il {0}.": "BDAP · Ragioneria Generale dello Stato · data retrieved on {0}.",
   "Spese per missione: CSV originale": "Spending by mission: original CSV",

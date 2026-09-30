@@ -27,9 +27,9 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=205">
-    <link rel="stylesheet" href="/styles.css?v=205">
-    <script type="module" src="/app.js?v=205"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=206">
+    <link rel="stylesheet" href="/styles.css?v=206">
+    <script type="module" src="/app.js?v=206"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -72,7 +72,12 @@
                sotto il dito. L'aria-live non sta qui: copriva tutte e tredici le voci e il
                lettore di schermo le rileggeva a ogni cifra digitata. Annuncia solo il totale,
                in #tax-live. -->
-          <div class="tax-receipt" id="tax-receipt"><p class="tax-receipt-empty">Stiamo caricando i dati del rendiconto…</p></div>
+          <div class="tax-receipt-column">
+            <div class="tax-receipt" id="tax-receipt"><p class="tax-receipt-empty">Stiamo caricando i dati del rendiconto…</p></div>
+            <!-- La parte che lo Stato prende in prestito, in una riga sua: il totale dello
+                 scontrino qui sopra è la sola IRPEF, e le righe sommano a quello. -->
+            <p class="tax-borrowed" id="tax-borrowed" hidden></p>
+          </div>
           <form class="tax-inputs" id="tax-form">
             <label for="tax-income">
               <span>Reddito imponibile annuo</span>
