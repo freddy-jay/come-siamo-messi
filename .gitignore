@@ -25,3 +25,7 @@ marketing/
 
 # Configurazione locale del server di anteprima (porta della macchina di chi sviluppa).
 .claude/launch.json
+
+# Schermate e rapporti delle verifiche: npm run e2e scrive in verifica/e2e/ (schermate dei
+# fallimenti, da-confermare.json). Si rigenerano a ogni giro e non fanno parte del sito.
+/verifica/
