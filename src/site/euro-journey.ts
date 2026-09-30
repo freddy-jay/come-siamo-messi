@@ -30,9 +30,10 @@ import {
   type SavingsPoint,
   type StepId
 } from "./euro-journey-model.ts";
+import { chartTooltip, initChart, keepChartFitted, scrollTable } from "./chart-frame.ts";
 import { assertNever, must, mustBe } from "./errors.ts";
 import { echartsLibrary } from "./echarts.ts";
-import type { EChartsAxis, EChartsAxisTooltipParams, EChartsInstance, EChartsSeries, EChartsTooltip } from "./echarts.ts";
+import type { EChartsAxis, EChartsAxisTooltipParams, EChartsInstance, EChartsSeries } from "./echarts.ts";
 import { escapeHtml } from "./text.ts";
 import { siteTheme } from "./theme.ts";
 import type { EuroJourneyCaseId, EuroJourneyFuelYear, EuroJourneyLawId, EuroJourneyRate, EuroJourneySnapshot, InflationSnapshot, Translate } from "./types.ts";
@@ -360,29 +361,17 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
   });
 
   // ---------------------------------------------------------------- grafici
-  // ECharts misura il contenitore quando lo inizializza: se il riquadro non ha ancora la sua
-  // larghezza (i caratteri che arrivano dopo, la barra di scorrimento) il disegno resta stretto.
-  // Un osservatore per ogni grafico lo rimisura, e smette quando il nodo esce dalla pagina.
+  // Il grafico nasce e si rimisura con la cornice condivisa (chart-frame.ts); se la libreria non è
+  // arrivata, al suo posto resta una frase che manda alla tabella.
   const chartOn = (selector: string): EChartsInstance<number> | null => {
     const node = part(root, selector);
-    const library = echartsLibrary();
-    if (library === null) {
+    const chart = initChart<number>(node);
+    if (chart === null) {
       node.innerHTML = `<p class="playground-empty">${t`Il grafico non è disponibile: i valori sono nella tabella qui sotto.`}</p>`;
       node.classList.add("is-empty");
       return null;
     }
-    library.getInstanceByDom<number>(node)?.dispose();
-    const chart = library.init<number>(node, null, { renderer: "svg" });
-    if (typeof ResizeObserver !== "undefined") {
-      const observer = new ResizeObserver(() => {
-        if (!node.isConnected) {
-          observer.disconnect();
-          return;
-        }
-        if (node.clientWidth !== chart.getWidth() || node.clientHeight !== chart.getHeight()) chart.resize();
-      });
-      observer.observe(node);
-    }
+    keepChartFitted(chart, node);
     return chart;
   };
   // Un grafico dentro un «apri» nasce quando il lettore lo apre: chiuso non ha larghezza, ed
@@ -406,19 +395,7 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
     savings: null
   };
 
-  const tooltipBase: EChartsTooltip = {
-    trigger: "axis",
-    triggerOn: "mousemove|click",
-    axisPointer: { type: "line", lineStyle: { color: theme.pointer, width: 1 } },
-    backgroundColor: theme.card,
-    borderColor: theme.axisLine,
-    borderWidth: 1,
-    borderRadius: 4,
-    padding: [8, 12],
-    extraCssText: `box-shadow: ${theme.elevationMedium};`,
-    textStyle: { color: theme.ink, fontSize: 12, fontFamily: theme.fontSans },
-    confine: true
-  };
+  const tooltipBase = chartTooltip(theme, "axis");
   const categoryAxis = (years: readonly number[]): EChartsAxis => ({
     type: "category",
     data: years.map(String),
@@ -439,12 +416,6 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
   });
   // Una tacca del tooltip: il pallino del colore della serie e il testo.
   const dot = (color: string): string => `<i class="journey-dot" style="--dot:${color}" aria-hidden="true"></i>`;
-  // Le tabelle più larghe del telefono scorrono nel loro riquadro. La didascalia sta sopra il
-  // riquadro e va a capo con la scheda: dentro la tabella era larga quanto la tabella e il
-  // telefono la tagliava al bordo. Chi usa un lettore di schermo trova la stessa frase nella
-  // <caption>, nascosta alla vista.
-  const scrollTable = (caption: string, head: string, body: string): string =>
-    `<p class="journey-table-caption" aria-hidden="true">${caption}</p><div class="europe-table-scroll"><table class="europe-table"><caption class="visually-hidden">${caption}</caption><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
 
   // ---------------------------------------------------------------- 1. le monete
   // L'animazione vive dentro il montaggio: il timer si cancella a ogni nuova scelta del lettore.
