@@ -131,7 +131,22 @@ interface CkanStub {
   readonly requested: string[];
 }
 
-function stubCkan(records: readonly CkanDataset[], pageSize: number, fault: (start: number, attempt: number) => Response | Error | null): CkanStub {
+// I dataset che la ricerca anonima non restituisce: package_list li elenca e package_show li
+// conosce, package_search li salta. `show` decide come risponde package_show a ognuno (un errore di
+// rete, una Response, oppure null per il record così com'è).
+interface StubExtras {
+  readonly outOfSearch?: ReadonlySet<string>;
+  readonly show?: (record: CkanDataset, attempt: number) => Response | Error | null;
+}
+
+function stubCkan(
+  records: readonly CkanDataset[],
+  pageSize: number,
+  fault: (start: number, attempt: number) => Response | Error | null,
+  extras: StubExtras = {}
+): CkanStub {
+  const { outOfSearch = new Set<string>(), show = () => null } = extras;
+  const searchable = records.filter(record => !outOfSearch.has(record.id));
   const requested: string[] = [];
   const attempts = new Map<string, number>();
   const fetchImpl: typeof fetch = input => {
@@ -139,13 +154,22 @@ function stubCkan(records: readonly CkanDataset[], pageSize: number, fault: (sta
     requested.push(address);
     const url = new URL(address);
     if (url.pathname.endsWith("/package_list")) return Promise.resolve(Response.json({ help: "", success: true, result: records.map(record => record.id) }));
-    const start = Number(url.searchParams.get("start"));
     const attempt = (attempts.get(address) ?? 0) + 1;
     attempts.set(address, attempt);
+    if (url.pathname.endsWith("/package_show")) {
+      const record = records.find(item => item.id === url.searchParams.get("id"));
+      if (record === undefined) return Promise.resolve(Response.json({ help: "", success: false, error: { message: "Not found", __type: "Not Found Error" } }));
+      const outcome = show(record, attempt);
+      if (outcome instanceof Error) return Promise.reject(outcome);
+      return Promise.resolve(outcome ?? Response.json({ help: "", success: true, result: record }));
+    }
+    const start = Number(url.searchParams.get("start"));
     const failure = fault(start, attempt);
     if (failure instanceof Error) return Promise.reject(failure);
     if (failure !== null) return Promise.resolve(failure);
-    return Promise.resolve(Response.json({ help: "", success: true, result: { count: records.length, results: records.slice(start, start + pageSize) } }));
+    return Promise.resolve(
+      Response.json({ help: "", success: true, result: { count: searchable.length, results: searchable.slice(start, start + pageSize) } })
+    );
   };
   return { fetchImpl, requested };
 }
@@ -215,4 +239,90 @@ void test("syncCatalog non ritenta una risposta CKAN valida ma senza success: è
     (error: unknown) => error instanceof SnapshotShapeError && error.message.includes("success: true")
   );
   assert.equal(network.requested.filter(address => address.includes("package_search")).length, 1);
+});
+
+// Il catalogo scritto da syncCatalog, riletto dal file con la guardia: quello che finisce sul sito.
+async function syncedCatalog(
+  records: readonly CkanDataset[],
+  extras: StubExtras
+): Promise<{ readonly catalog: CatalogSnapshot; readonly written: CatalogSnapshot; readonly network: CkanStub }> {
+  const network = stubCkan(records, 3, () => null, extras);
+  const output = join(await mkdtemp(join(tmpdir(), "catalog-")), "catalog.json");
+  const catalog = await syncCatalog({
+    pageSize: 3,
+    concurrency: 2,
+    output,
+    fetchOptions: { fetchImpl: network.fetchImpl, baseDelayMs: 0, log: () => undefined }
+  });
+  const written: unknown = JSON.parse(await readFile(output, "utf8"));
+  assert.ok(isCatalogSnapshot(written));
+  return { catalog, written, network };
+}
+
+const shownRequests = (network: CkanStub): string[] => network.requested.filter(address => address.includes("package_show")).sort();
+
+void test("syncCatalog recupera con package_show i dataset pubblici che package_search salta", async () => {
+  const records = ckanRecords(7);
+  const { catalog, written, network } = await syncedCatalog(records, { outOfSearch: new Set(["dataset-3", "dataset-6"]) });
+  assert.equal(catalog.datasets.length, 7, "tutti e sette: due li ha recuperati package_show");
+  assert.deepEqual(new Set(written.datasets.map(dataset => dataset.id)), new Set(records.map(record => record.id)));
+  assert.equal(catalog.quality.apiIdentifierCount, 7);
+  assert.equal(catalog.quality.searchableDatasetCount, 7);
+  assert.equal(catalog.quality.unindexedIdentifiers, 0, "nessun identificatore è rimasto fuori");
+  assert.equal(shownRequests(network).length, 2, "package_show solo per i due identificatori che la ricerca non ha restituito");
+  assert.ok(shownRequests(network)[0]?.includes("id=dataset-3"));
+  assert.ok(shownRequests(network)[1]?.includes("id=dataset-6"));
+});
+
+void test("syncCatalog lascia fuori i dataset privati o non attivi e dice quanti sono", async () => {
+  const records = ckanRecords(7);
+  const { catalog, written, network } = await syncedCatalog(records, {
+    outOfSearch: new Set(["dataset-2", "dataset-5", "dataset-6"]),
+    show: record => {
+      if (record.id === "dataset-2") return Response.json({ help: "", success: true, result: { ...record, private: true } });
+      if (record.id === "dataset-5") return Response.json({ help: "", success: true, result: { ...record, state: "deleted" } });
+      return null;
+    }
+  });
+  assert.deepEqual(
+    new Set(written.datasets.map(dataset => dataset.id)),
+    new Set(["dataset-1", "dataset-3", "dataset-4", "dataset-6", "dataset-7"]),
+    "il privato e il non attivo restano fuori, il pubblico entra"
+  );
+  assert.equal(catalog.quality.apiIdentifierCount, 7);
+  assert.equal(catalog.quality.searchableDatasetCount, 5);
+  assert.equal(catalog.quality.unindexedIdentifiers, 2, "due identificatori di package_list non sono nel catalogo");
+  assert.equal(catalog.quality.apiIdentifierCount - catalog.quality.searchableDatasetCount, catalog.quality.unindexedIdentifiers);
+  assert.match(catalog.quality.note, /privat/, "la nota dice perché");
+  assert.equal(shownRequests(network).length, 3);
+});
+
+void test("syncCatalog si ferma se un identificatore fuori dalla ricerca non si riesce a leggere, e non scrive niente", async () => {
+  const records = ckanRecords(5);
+  const network = stubCkan(records, 2, () => null, { outOfSearch: new Set(["dataset-3"]), show: record => (record.id === "dataset-3" ? TIMEOUT() : null) });
+  const output = join(await mkdtemp(join(tmpdir(), "catalog-")), "catalog.json");
+  await assert.rejects(
+    syncCatalog({ pageSize: 2, concurrency: 1, output, fetchOptions: { fetchImpl: network.fetchImpl, baseDelayMs: 0, maxAttempts: 2, log: () => undefined } }),
+    (error: unknown) => {
+      assert.ok(error instanceof SourceUnavailableError);
+      assert.ok(error.url.includes("package_show?id=dataset-3"), "l'errore dice quale dataset");
+      assert.equal(error.attempts, 2);
+      return true;
+    }
+  );
+  await assert.rejects(readFile(output, "utf8"), /ENOENT/, "nessun catalogo che dichiara completo un elenco con un buco");
+});
+
+void test("syncCatalog si ferma se package_show risponde con un altro dataset", async () => {
+  const records = ckanRecords(4);
+  const network = stubCkan(records, 2, () => null, {
+    outOfSearch: new Set(["dataset-2"]),
+    show: () => Response.json({ help: "", success: true, result: { ...fixture, id: "dataset-99", name: "altro" } })
+  });
+  const output = join(await mkdtemp(join(tmpdir(), "catalog-")), "catalog.json");
+  await assert.rejects(
+    syncCatalog({ pageSize: 2, concurrency: 1, output, fetchOptions: { fetchImpl: network.fetchImpl, baseDelayMs: 0, log: () => undefined } }),
+    (error: unknown) => error instanceof SnapshotShapeError && error.message.includes("dataset-99") && error.message.includes("dataset-2")
+  );
+  await assert.rejects(readFile(output, "utf8"), /ENOENT/);
 });

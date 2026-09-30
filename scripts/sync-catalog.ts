@@ -348,7 +348,8 @@ export function normalizeDataset(dataset: CkanDataset): CatalogDatasetDraft {
 // Il confine con l'API CKAN
 // ---------------------------------------------------------------------------
 
-// package_list restituisce l'elenco degli identificatori pubblici.
+// package_list restituisce l'elenco degli identificatori: anche quelli dei dataset che BDAP ha
+// reso privati, che package_search (anonimo) non restituisce e package_show invece sì.
 function parseIdentifiers(value: unknown, url: string): readonly string[] {
   if (!isUnknownArray(value)) throw new SnapshotShapeError(url, `L'indice CKAN letto da ${url} non e' un elenco.`);
   const identifiers = value.filter((item): item is string => typeof item === "string");
@@ -366,6 +367,20 @@ function parseSearchResults(value: unknown, url: string): readonly CkanDataset[]
   const datasets = results.filter(isCkanDataset);
   if (datasets.length !== results.length) throw new SnapshotShapeError(url, `Un record letto da ${url} non ha un identificatore testuale.`);
   return datasets;
+}
+
+// package_show restituisce un solo record dentro result.
+function parseShownDataset(value: unknown, url: string): CkanDataset {
+  if (!isCkanDataset(value)) throw new SnapshotShapeError(url, `Il dataset letto da ${url} non ha un identificatore testuale.`);
+  return value;
+}
+
+// Un dataset che BDAP non pubblica: privato, o non attivo. package_show lo restituisce lo stesso
+// a chiunque, ed è così che si riconosce; package_search non lo restituisce a chi non è
+// autenticato.
+function isWithheld(record: CkanDataset): boolean {
+  const state = record["state"];
+  return record["private"] === true || (typeof state === "string" && state !== "active");
 }
 
 // Una risposta dell'API CKAN: la busta { help, success, result }. Il download ha già ritentato
@@ -529,7 +544,32 @@ export async function syncCatalog({
   if (!unique.size || [...unique.keys()].some(id => !ids.includes(id))) {
     throw new ScriptError("Il risultato della ricerca non è coerente con l'indice CKAN.");
   }
-  const unindexedIdentifiers = ids.length - unique.size;
+
+  // Un identificatore di package_list che la ricerca non restituisce non si dà per perso né per
+  // pubblico: lo si chiede a package_show e lo si classifica. Pubblico: la ricerca l'aveva saltato
+  // e il dataset entra nel catalogo. Privato o non attivo (BDAP li ritira dalla ricerca anonima ma
+  // package_show li restituisce ancora): non è una pubblicazione aperta e resta fuori, contato in
+  // quality. Se uno non si riesce a leggere, o la fonte risponde con un altro dataset, lo script si
+  // ferma: nessun dataset manca dal catalogo senza che si sappia perché.
+  const missing = ids.filter(id => !unique.has(id));
+  const shown = await mapLimit(missing, concurrency, async id => {
+    const url = `${API_ROOT}/package_show?id=${encodeURIComponent(id)}`;
+    const record = await fetchCkan(url, parseShownDataset, { ...PAGE_FETCH, ...fetchOptions });
+    if (record.id !== id) throw new SnapshotShapeError(url, `package_show ha restituito il dataset ${record.id} al posto di ${id}.`);
+    return record;
+  });
+  const withheld = shown.filter(isWithheld);
+  for (const record of shown) if (!isWithheld(record)) unique.set(record.id, record);
+  const withheldIds = new Set(withheld.map(record => record.id));
+  const unaccounted = ids.filter(id => !unique.has(id) && !withheldIds.has(id));
+  if (unaccounted.length > 0) {
+    throw new ScriptError(
+      `${unaccounted.length} identificatori dell'indice CKAN non sono né nel catalogo né tra i dataset non pubblici, per esempio ${unaccounted.slice(0, 3).join(", ")}.`
+    );
+  }
+  console.log(
+    `Fuori dalla ricerca: ${missing.length} identificatori, ${missing.length - withheld.length} pubblici recuperati con package_show, ${withheld.length} privati o non attivi lasciati fuori.`
+  );
 
   const datasets = [...unique.values()]
     .map(normalizeDataset)
@@ -548,8 +588,8 @@ export async function syncCatalog({
     quality: {
       apiIdentifierCount: ids.length,
       searchableDatasetCount: datasets.length,
-      unindexedIdentifiers,
-      note: "package_list include identificatori che package_search non restituisce; il portale cataloga l'insieme pubblico ricercabile e rende visibile lo scarto."
+      unindexedIdentifiers: withheld.length,
+      note: "package_list include anche dataset che BDAP ha reso privati: package_search non li restituisce, package_show sì. Ogni identificatore che la ricerca non restituisce viene letto con package_show: se è pubblico entra nel catalogo, se è privato resta fuori. Il portale cataloga solo le pubblicazioni aperte e dichiara quante ne ha lasciate fuori."
     },
     datasets
   });
