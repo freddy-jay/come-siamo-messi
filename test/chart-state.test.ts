@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import {
   acceptSceneUrl,
   cardToScrollTo,
@@ -8,6 +9,7 @@ import {
   writeCardUrl,
   writeChartCompare,
   writeSceneUrl,
+  writeValueModeUrl,
   type PageCards,
   type SceneUrlValues
 } from "../src/site/app/chart-state.ts";
@@ -128,4 +130,26 @@ void test("un link giusto riapre la stessa lettura", () => {
 void test("un campo senza l'elenco dei suoi valori non passa, e null non è una scelta", () => {
   assert.deepEqual(acceptSceneUrl({ focus: "2015", slice: "other" }, { focus: ["2015"] }), { focus: "2015" });
   assert.deepEqual(acceptSceneUrl({ focus: null }, { focus: ["null"] }), {});
+});
+
+// La rivalutazione nell'URL la scrive un punto solo, qualunque comando la cambi: il comando in cima
+// alla home aveva un corpo suo, e dopo «Come pubblicato» ?euro=oggi restava nell'URL e nel link
+// dell'altra lingua.
+void test("la rivalutazione va nell'URL quando il lettore la accende, e ne esce quando la spegne", () => {
+  const params = new URLSearchParams("scene=funding&anno=2015");
+  writeValueModeUrl(params, "real");
+  assert.equal(params.toString(), "scene=funding&anno=2015&euro=oggi");
+  writeValueModeUrl(params, "nominal");
+  assert.equal(params.toString(), "scene=funding&anno=2015", "come pubblicato è il valore di partenza: non si scrive");
+});
+
+void test("il comando «Come pubblicato / Rivalutato» passa dallo stesso punto dell'interruttore delle schede", async () => {
+  const source = await readFile(new URL("../src/site/app.ts", import.meta.url), "utf8");
+  const handler = /elements\.valueModeSwitch\?\.addEventListener\("click",[\s\S]*?\n {2}\}\);/.exec(source)?.[0];
+  assert.ok(handler, "il gestore del comando in cima alle pagine non si trova più in src/site/app.ts");
+  assert.match(handler, /applyValueMode\(context, /);
+  assert.doesNotMatch(handler, /valueMode =|replaceState|repaintPage/, "con un corpo suo lo stato cambia e l'URL resta indietro");
+  const apply = /function applyValueMode\([\s\S]*?\n\}/.exec(source)?.[0];
+  assert.ok(apply, "applyValueMode non si trova più in src/site/app.ts");
+  assert.match(apply, /writeValueModeUrl\(url\.searchParams, mode\)/);
 });

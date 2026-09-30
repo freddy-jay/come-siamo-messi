@@ -2,7 +2,7 @@
 // (?anno=, ?voce=…) e il confronto fra due anni di un grafico (?da.<chiave>=, ?a.<chiave>=).
 // Funzioni pure sui parametri dell'URL: niente DOM, niente stato, così si provano sotto Node
 // (test/chart-state.test.ts).
-import type { SceneSelection } from "../types.ts";
+import type { SceneSelection, ValueMode } from "../types.ts";
 import type { CompareRange } from "../context.ts";
 
 // Gli estremi del confronto finiscono nell'URL come anni, mai come posizioni nella serie: una
@@ -116,4 +116,13 @@ export function cardToScrollTo(params: URLSearchParams, anchor: string, page: Pa
   const requested = params.get(page.sceneParam);
   const card = requested !== null && Object.hasOwn(page.cards, requested) ? page.cards[requested] : undefined;
   return card === undefined || card === page.firstCard ? null : card;
+}
+
+// La rivalutazione della pagina nell'URL: ?euro=oggi quando il lettore l'ha accesa, niente quando
+// no, qualunque comando l'abbia cambiata (l'interruttore delle schede o quello in cima alla home).
+// Il valore di partenza, come pubblicato, non si scrive: il link dell'altra lingua porta solo
+// quello che il lettore ha cambiato. app.ts lo rilegge all'arrivo.
+export function writeValueModeUrl(params: URLSearchParams, mode: ValueMode): void {
+  if (mode === "real") params.set("euro", "oggi");
+  else params.delete("euro");
 }
