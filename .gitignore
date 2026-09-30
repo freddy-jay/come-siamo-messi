@@ -25,3 +25,7 @@ marketing/
 
 # Configurazione locale del server di anteprima (porta della macchina di chi sviluppa).
 .claude/launch.json
+
+# Schermate e misure delle verifiche prima del merge (npm run verifica:visiva): si rifanno a
+# ogni PR e vanno guardate, non committate.
+verifica/

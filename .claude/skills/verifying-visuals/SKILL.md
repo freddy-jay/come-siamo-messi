@@ -24,7 +24,7 @@ description: Use when a change in "Come siamo messi?" touches a page's HTML, pub
 4. Open every PNG in `verifica/` and look at it (an agent reads it with its image tool). Look
    for clipped labels, horizontal scroll, overlaps, text that does not stand out from its
    background, empty or half-drawn charts, a lone word on the last line of a heading.
-5. Do not commit `verifica/`.
+5. `verifica/` is git-ignored: the screenshots are looked at, not committed.
 
 Pages are written without the leading slash (`home` for the home): Git Bash rewrites an
 argument that starts with `/` into a disk path. `scripts/verifica-visiva.ts` sets

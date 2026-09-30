@@ -59,8 +59,9 @@ declared once in `src/site/echarts.ts`.
 - **No hex and no `rgba()` outside the two colour blocks of `public/styles.css`** (`:root`
   and `:root[data-theme="dark"]`) **and `src/site/theme.ts`** — comments included.
   `test/theme.test.ts` walks every emitted module and fails otherwise. The CSS keyword
-  `white` is banned by the same house rule (text over a solid fill uses `--on-primary`,
-  `--on-negative`, `--on-selected` or `--stack-1/2/3-text`), but no test sees it: grep for it.
+  `white` is banned the same way, and the same test fails on it in the modules and outside
+  the two blocks: text over a solid fill uses `--on-primary`, `--on-negative`, `--on-selected`
+  or `--stack-1/2/3-text`; full white is `var(--white)`, `siteTheme().white` in a module.
   Read colours with `siteTheme()`, a function and not a constant because the site has two
   themes (`refreshTheme()` re-reads the palette once per theme change); a missing variable
   makes `theme.ts` throw with the variable's name instead of drawing an invisible colour.
