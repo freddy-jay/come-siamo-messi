@@ -1763,7 +1763,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Dove finiscono 100 euro del tuo lavoro?": "Where do 100 euros of your work end up?",
   "Chi lavora": "Who works",
   "Guarda il viaggio": "Watch the journey",
-  "Da quando c’è l’euro · Eurostat": "Since the euro arrived · Eurostat",
+  "Da quando c’è l’euro · calcolo del portale su dati Eurostat": "Since the euro arrived · portal calculation on Eurostat data",
   "Apri tutti i valori": "Open all the values",
   "Al distributore · Bollettino petrolifero della Commissione europea": "At the pump · European Commission Oil Bulletin",
   "In un litro di benzina, quante tasse ci sono?": "How much tax is in a litre of petrol?",
@@ -1869,6 +1869,10 @@ export const EN: Readonly<Record<string, string>> = {
     "Each coin is one euro of what your work costs whoever pays you: the gross wage plus the social contributions the employer pays on top.",
   "I contributi non sono soldi persi: pagano anche la pensione di chi li versa.":
     "Contributions are not money lost: they also pay for the pension of whoever pays them.",
+  "Monete calcolate dal portale su dati Eurostat. IVA e accise sono una stima: il gettito diviso i consumi delle famiglie.":
+    "Coins calculated by the portal from Eurostat data. VAT and excise are an estimate: the revenue divided by household consumption.",
+  "Prezzo con e senza tasse: Bollettino petrolifero. Accisa e IVA le divide il portale, con l’aliquota IVA di legge.":
+    "Price with and without taxes: Oil Bulletin. The portal splits excise and VAT, using the statutory VAT rate.",
   "Guarda in che ordine se ne vanno: prima i contributi, poi le imposte, poi IVA e accise.":
     "See the order they leave in: first contributions, then income taxes, then VAT and excise.",
   "Prima ancora della busta paga se ne vanno {0}: contributi e imposte sul reddito.":

@@ -92,7 +92,9 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
   const theme = siteTheme();
 
   // ---------------------------------------------------------------- formattatori
-  const integer = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
+  // Il punto delle migliaia anche a quattro cifre: in italiano Intl scrive «1962», e la scheda del
+  // risparmio metteva «1000 €» sotto il titolo «1.000 euro».
+  const integer = new Intl.NumberFormat(locale, { maximumFractionDigits: 0, useGrouping: "always" });
   const oneDecimal = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const twoDecimals = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   // Le aliquote di legge si scrivono come nella norma: 12,5%, 26%, 0,15%.
@@ -262,6 +264,7 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
           <ul class="journey-coin-key" data-coin-key></ul>
           <p class="journey-aha" data-coins-aha></p>
           <p class="journey-small">${t`I contributi non sono soldi persi: pagano anche la pensione di chi li versa.`}</p>
+          <p class="journey-small">${t`Monete calcolate dal portale su dati Eurostat. IVA e accise sono una stima: il gettito diviso i consumi delle famiglie.`}</p>
         </div>
       </div>
       <div class="journey-choices" role="group" aria-labelledby="journey-case-label">
@@ -312,7 +315,7 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
     </article>
 
     <article class="analysis-card journey-card" aria-labelledby="journey-history-title">
-      <p class="analysis-number">${t`Da quando c’è l’euro · Eurostat`}</p>
+      <p class="analysis-number">${t`Da quando c’è l’euro · calcolo del portale su dati Eurostat`}</p>
       <h2 id="journey-history-title">${t`Dal ${coverage.startYear} a oggi è cambiato qualcosa?`}</h2>
       <p class="journey-answer-line" data-history-answer></p>
       <div class="analysis-echart journey-chart" data-history-chart role="img"></div>
@@ -696,7 +699,8 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
         .map(
           ([id, value, label]) => `<li class="journey-litre-key-${id}"><i aria-hidden="true"></i><span>${escapeHtml(label)}</span><b>${cents(value)}</b></li>`
         )
-        .join("")}</ul>`;
+        .join("")}</ul>
+      <p class="journey-small journey-litre-note">${t`Prezzo con e senza tasse: Bollettino petrolifero. Accisa e IVA le divide il portale, con l’aliquota IVA di legge.`}</p>`;
     part(root, "[data-fuel-legend]").innerHTML =
       `<span class="is-product"><i aria-hidden="true"></i>${t`Prodotto e distribuzione`}</span><span class="is-taxes"><i aria-hidden="true"></i>${t`Accisa e IVA`}</span>`;
     part(root, "[data-fuel-chart]").setAttribute("aria-label", t`Prezzo medio di un litro di benzina e tasse, anno per anno dal ${firstFuelYear}`);

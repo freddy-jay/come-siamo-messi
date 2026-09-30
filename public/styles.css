@@ -110,8 +110,10 @@
   --accent-darker: var(--it-color-teal-20);  /* teal-20. Su --card 7,30:1 */
 
   /* ---------------------------------------------------------------- tema secondario (seagreen)
-     La corsia della spesa corrente: quattro gradini che non sono né blu né teal, così entrate
-     e spese si leggono come due famiglie diverse anche in bianco e nero. */
+     Una seconda famiglia di dati, né blu né teal: nata per la corsia della spesa corrente del
+     sankey, che oggi sta sulla scala del primario, la usano i contributi del viaggio di un euro
+     (--secondary-deep per il datore, --secondary-light per il lavoratore). Nel tema scuro i due
+     gradini salgono di luminanza, vedi il blocco :root[data-theme="dark"]. */
   --secondary: var(--it-color-seagreen-24);         /* seagreen-24. Su --card 5,38:1 */
   --secondary-deep: var(--it-color-seagreen-19);    /* seagreen-19. Su --card 7,43:1 */
   --secondary-darker: var(--it-color-seagreen-14);  /* seagreen-14. Su --card 10,51:1 */
@@ -267,17 +269,27 @@
 
   /* ---------------------------------------------------------------- il viaggio di un euro
      Le cinque destinazioni di un euro di costo del lavoro su /viaggio-di-un-euro, in due famiglie
-     e un colore solo per quello che resta a chi lavora. Verde per i contributi, che vanno all'INPS
-     (datore scuro, lavoratore chiaro); grigio per le imposte, che vanno allo Stato (sul reddito
-     quasi nero, IVA e accise grigio medio); il primario per la merce nel carrello, il colore del
-     sito e di chi legge. Nessun arancio e nessun rosso: le tasse non sono un'allerta né un valore
-     negativo, e dipingerle cosi' darebbe un giudizio che i dati non danno.
-     Scelte con una ricerca su tutti i passi ufficiali di teal, seagreen, slate e gray: ogni tinta
-     sta sopra 3:1 sul fondo --card, e ogni coppia sta sopra 10 di distanza in visione normale e
-     sopra 8 in deuteranopia, protanopia e tritanopia (margine minimo 9,7 in tutti e due i temi).
+     e un colore solo per quello che resta a chi lavora.
+     DEROGA DICHIARATA alla regola del design system «una sola scala blu per gli importi». Le
+     monete sono importi, ma qui il blu vuol dire una cosa sola: quello che arriva nel carrello, lo
+     stesso colore del numero della risposta. Se anche contributi e imposte fossero blu, il lettore
+     non vedrebbe a colpo d'occhio che cosa resta a lui. Non è una questione di distanza: cinque
+     gradini del primario si separerebbero abbastanza (blue-20, 30, 40, 48 e 57 misurati con
+     scripts/contrast.ts --separazione: peggior coppia 8,7 in deuteranopia, sopra la soglia di 8);
+     è una questione di significato. Quindi:
+     - il primario per la merce nel carrello (--primary, il colore della risposta in tutto il sito);
+     - la famiglia seagreen per i contributi, che vanno all'INPS: sono i ruoli --secondary-deep
+       (datore) e --secondary-light (lavoratore), la seconda famiglia di dati del sistema;
+     - due grigi per le imposte, che vanno allo Stato: gray-15 per quelle sul reddito, quasi nero,
+       e gray-45 per IVA e accise. Nessun ruolo di dati ha questi due passi, per questo restano
+       scritti qui; i ruoli di testo e di assi con lo stesso passo non si prendono in prestito.
+     Nessun arancio e nessun rosso: le tasse non sono un'allerta né un valore negativo, e
+     dipingerle cosi' darebbe un giudizio che i dati non danno.
+     Ogni tinta sta sopra 3:1 sul fondo --card, e ogni coppia sta sopra 10 di distanza in visione
+     normale e sopra 8 in deuteranopia, protanopia e tritanopia, nei due temi.
      test/contrast.test.ts tiene le due promesse. */
-  --journey-employer: var(--it-color-seagreen-19);
-  --journey-employee: var(--it-color-seagreen-39);
+  --journey-employer: var(--secondary-deep);
+  --journey-employee: var(--secondary-light);
   --journey-income-tax: var(--it-color-gray-15);
   --journey-consumption: var(--it-color-gray-45);
   --journey-goods: var(--primary);
@@ -548,13 +560,15 @@
   --accent-deep: var(--it-color-seagreen-76);
   --accent-darker: var(--it-color-seagreen-84); /* su --card 11,22:1: e' l'accento scrivibile */
 
-  /* ---------------------------------------------------------------- il viaggio di un euro
-     Sul fondo scuro le due famiglie salgono di luminanza: il verde dei contributi prende i passi
-     39 e 69, le imposte sul reddito il grigio quasi bianco (il capo opposto della scala, come nel
+  /* ---------------------------------------------------------------- tema secondario e viaggio di un euro
+     Sul fondo scuro le due famiglie del viaggio di un euro salgono di luminanza (la deroga e le
+     sue ragioni sono nel blocco chiaro). Il seagreen lo fanno salire i suoi ruoli: --secondary-deep
+     e --secondary-light prendono i passi 39 e 69, e i contributi li seguono senza una riga loro.
+     Le imposte sul reddito prendono il grigio quasi bianco (il capo opposto della scala, come nel
      chiaro stavano quasi nere), IVA e accise restano gray-45. La merce segue --primary, che qui e'
      gia' blue-67. Stesse soglie del tema chiaro, verificate dallo stesso test. */
-  --journey-employer: var(--it-color-seagreen-39);
-  --journey-employee: var(--it-color-seagreen-69);
+  --secondary-deep: var(--it-color-seagreen-39);  /* su --card 4,10:1 */
+  --secondary-light: var(--it-color-seagreen-69); /* su --card 8,25:1 */
   --journey-income-tax: var(--it-color-gray-96);
   --journey-consumption: var(--it-color-gray-45);
 
@@ -2773,6 +2787,7 @@ i.mix-financial { background: var(--accent); }
 .journey-litre-parts li { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; align-items: center; gap: 8px; color: var(--ink); font-size: 14px; }
 .journey-litre-parts i { width: 12px; height: 12px; border-radius: 50%; }
 .journey-litre-parts b { font-family: var(--font-mono); font-weight: 500; }
+.journey-litre .journey-litre-note { margin-top: 12px; }
 
 /* Cinque carrelli: la stessa busta paga spesa in cinque modi, sulla stessa scala di 100 euro di
    costo del lavoro. Il pieno è quello che arriva nel carrello (--journey-goods, come le monete), il
