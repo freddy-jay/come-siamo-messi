@@ -907,7 +907,9 @@ html.nav-locked { overflow: hidden; }
 .question-slide[hidden] { display: none; }
 .question-slide:first-child { box-shadow: var(--elevation-medium); }
 .question-slide-source { margin: 0; color: var(--primary); font-size: 14px; font-weight: 700; }
-.question-slide h3 { margin: 0; }
+/* La domanda tiene sempre almeno due righe: a 1280px "Chi ha creato più posti di lavoro?" ne
+   occupa una sola e la sua cifra saliva di 15px rispetto alle schede accanto. */
+.question-slide h3 { margin: 0; min-height: 2lh; }
 .question-slide-value { margin: 4px 0 0; min-height: 56px; color: var(--primary); font-family: var(--font-display); font-size: var(--type-hero-figure); font-weight: 700; line-height: 1.05; letter-spacing: var(--tracking-tight); }
 .question-slide-lead { margin: 0; color: var(--ink-secondary); font-size: 16px; line-height: 1.45; }
 /* Il grafico della scheda porta gli anni sotto le barre: serve l'altezza per l'asse. */
