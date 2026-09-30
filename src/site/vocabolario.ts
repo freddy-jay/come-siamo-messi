@@ -18,7 +18,7 @@ import { revenueCollectionTotals } from "./budget-totals.ts";
 import { assertNever, must, mustBe } from "./errors.ts";
 import { GLOSSARY_IDS, type GlossaryId } from "./glossary.ts";
 import { IRPEF_BRACKETS_SINCE, irpefSlices } from "./irpef.ts";
-import { escapeHtml } from "./text.ts";
+import { escapeHtml, numberFormat, type NumberFormat } from "./text.ts";
 import { isAnalysesSnapshot, isInflationSnapshot, isWealthSnapshot } from "./types.ts";
 import type { AnalysesSnapshot, InflationSnapshot, SnapshotGuard, Translate, WealthSnapshot, WealthThresholdsRow } from "./types.ts";
 // Solo il tipo: il registro delle pagine vive in app/nav.ts, che in Node non si carica
@@ -362,12 +362,12 @@ function publisherLabel(t: Translate, publisher: GlossaryPublisher): string {
 // Numeri e parole
 // ---------------------------------------------------------------------------
 
-function euroFormatter(locale: string, digits: number): Intl.NumberFormat {
-  return new Intl.NumberFormat(locale, { style: "currency", currency: "EUR", minimumFractionDigits: digits, maximumFractionDigits: digits });
+function euroFormatter(locale: string, digits: number): NumberFormat {
+  return numberFormat(locale, { style: "currency", currency: "EUR", minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
 
 function percent(value: number, locale: string, digits: number): string {
-  return `${new Intl.NumberFormat(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value)}%`;
+  return `${numberFormat(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value)}%`;
 }
 
 // In italiano l'articolo davanti a una percentuale segue il suono del numero letto ad alta
@@ -825,7 +825,7 @@ export function medianExample(t: Translate, locale: string, snapshot: WealthSnap
   const last = rows.at(-1);
   if (!first || !last) return null;
   const euro0 = euroFormatter(locale, 0);
-  const decimal = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const decimal = numberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const scale = Math.max(...rows.map(row => Math.max(row.mean, row.median)));
   return {
     range: { label: t`Anno:`, min: first.year, max: last.year, step: 1, value: last.year },
@@ -866,8 +866,8 @@ export function collectionExample(t: Translate, locale: string, snapshot: Analys
   const first = rows[0];
   const last = rows.at(-1);
   if (!first || !last) return null;
-  const decimal = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  const billions = (value: number): string => t`${decimal.format(value / 1_000_000_000)} mld €`;
+  const decimal = numberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const billions = (value: number): string => t`${decimal.format(value / 1_000_000_000)}\u00a0mld\u00a0€`;
   const per100 = (value: number): string => euroFormatter(locale, 1).format(value);
   const hundred = euroFormatter(locale, 0).format(100);
   return {

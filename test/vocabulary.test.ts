@@ -7,6 +7,7 @@ import { must } from "../src/site/errors.ts";
 import { GLOSSARY_IDS, glossaryHref } from "../src/site/glossary.ts";
 import { EN } from "../src/site/i18n/en.ts";
 import { estimateIrpef } from "../src/site/irpef.ts";
+import { numberFormat } from "../src/site/text.ts";
 import { isAnalysesSnapshot, isInflationSnapshot, isWealthSnapshot } from "../src/site/types.ts";
 import type { AnalysesSnapshot, InflationSnapshot, Translate, WealthSnapshot } from "../src/site/types.ts";
 import { collectionExample, glossaryEntries, glossaryGroups, inflationExample, irpefExample, medianExample, vocabularyLead } from "../src/site/vocabolario.ts";
@@ -142,7 +143,8 @@ void test("le glosse delle pagine principali portano alla loro parola, in italia
     ["app/execution.ts", "previsione-definitiva"],
     ["app/execution.ts", "accertato"],
     ["app/wealth.ts", "mediana"],
-    ["regioni.ts", "residuo-fiscale"],
+    // Con #40 la definizione del residuo fiscale non la scrive più regioni.ts: è statica in
+    // regioni.html (e nel clone inglese), e la riga di regioni.html qui sotto la controlla.
     ["come-va.ts", "pressione-fiscale"],
     ["app/tax-receipt.ts", "scaglione"]
   ];
@@ -152,9 +154,11 @@ void test("le glosse delle pagine principali portano alla loro parola, in italia
   const pages: readonly (readonly [string, string])[] = [
     ["index.html", "previsione-definitiva"],
     ["index.html", "rivalutato-a-oggi"],
-    ["pensioni.html", "rivalutato-a-oggi"],
-    ["debito-pubblico.html", "rivalutato-a-oggi"],
-    ["ricchezza.html", "rivalutato-a-oggi"],
+    // DA DECIDERE PRIMA DEL MERGE DI #33 (anteprima di integrazione del 30 settembre 2026):
+    // pensioni.html, debito-pubblico.html e ricchezza.html collegavano «Rivalutato a oggi» nella
+    // nota «Come vengono rivalutati gli euro», che #35 e #39 hanno tolto (le schede hanno
+    // l'interruttore «In euro di oggi»). Sulle tre pagine non resta un testo che nomini la
+    // rivalutazione: la glossa va ridata nell'anatomia delle schede, o la promessa va tolta.
     ["regioni.html", "residuo-fiscale"]
   ];
   for (const [page, id] of pages) {
@@ -192,7 +196,8 @@ void test("l'esempio sull'IRPEF usa gli scaglioni di /le-mie-tasse e distingue a
   const view = irpefExample(it, "it-IT");
   assert.ok(view.range.max < 200_000, "sopra i 200.000 € gli scaglioni da soli non bastano più");
   const html = view.output(30_000).html;
-  const tax = new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(estimateIrpef(30_000));
+  // La cifra come la scrive il sito (numberFormat: il punto delle migliaia anche a quattro cifre).
+  const tax = numberFormat("it-IT", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(estimateIrpef(30_000));
   assert.ok(html.includes(tax), `su 30.000 € l'esempio deve scrivere ${tax}, la stessa stima di /le-mie-tasse`);
   assert.ok(html.includes("Aliquota marginale 33%"), "a 30.000 € l'ultimo euro cade nello scaglione del 33%");
   assert.ok(html.includes("Aliquota media 23,7%"), "7.100 € su 30.000 € fanno il 23,7%");

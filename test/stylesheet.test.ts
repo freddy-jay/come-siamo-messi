@@ -51,7 +51,11 @@ const BUILT: ReadonlyMap<string, string> = new Map([
   ["journey-litre-key-vat-excise", "src/site/euro-journey.ts: journey-litre-key-${id}"],
   ["is-needed", "src/site/euro-journey.ts: is-${key}"],
   ["is-bondGross", "src/site/euro-journey.ts: is-${key}"],
-  ["is-bondNet", "src/site/euro-journey.ts: is-${key}"]
+  ["is-bondNet", "src/site/euro-journey.ts: is-${key}"],
+  // Il vocabolario: i tre scaglioni IRPEF dell'esempio.
+  ["slice-1", "src/site/vocabolario.ts: slice-${index + 1}"],
+  ["slice-2", "src/site/vocabolario.ts: slice-${index + 1}"],
+  ["slice-3", "src/site/vocabolario.ts: slice-${index + 1}"]
 ]);
 
 void test("ogni classe del foglio esiste in una pagina o in un modulo", async () => {

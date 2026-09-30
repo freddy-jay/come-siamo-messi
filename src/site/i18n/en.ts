@@ -2081,7 +2081,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Media e mediana del patrimonio netto per famiglia sono della Banca d’Italia (Conti distributivi sulla ricchezza, statistiche sperimentali). Il rapporto fra le due e il confronto con le soglie dei decili sono calcoli del portale.":
     "The average and median net wealth per household come from the Banca d’Italia (Distributional Wealth Accounts, experimental statistics). The ratio between the two and the comparison with the decile thresholds are portal calculations.",
   "Fonte: Banca d’Italia": "Source: Banca d’Italia",
-  "{0} mld €": "€{0}bn",
+  "{0}\u00a0mld\u00a0€": "€{0}bn",
   "n.d.: il rendiconto non riporta entrate accertate per il {0}.": "n/a: the final accounts report no assessed revenue for {0}.",
   "riscossi nel {0} ogni {1} di entrate accertate.": "collected in {0} for every {1} of assessed revenue.",
   "{0} · {1}": "{0} · {1}",
