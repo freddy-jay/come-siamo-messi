@@ -128,6 +128,13 @@ export const NAV_LINKS = [
     blurb: t`Stima la tua IRPEF e vedi come si divide tra le voci di spesa del bilancio dello Stato.`
   },
   {
+    href: "/viaggio-di-un-euro",
+    group: "tu",
+    label: t`Il viaggio di un euro`,
+    question: t`Quanto ci costa ogni euro che spendiamo?`,
+    blurb: t`Dal costo del lavoro al carrello: contributi, imposte, IVA e accise su ogni euro, dal 2002 a oggi. Dati Eurostat e Commissione europea.`
+  },
+  {
     href: "/redditi",
     group: "tu",
     label: t`Redditi`,

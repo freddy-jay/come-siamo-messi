@@ -32,6 +32,7 @@ import { must, mustBe } from "./errors.ts";
 import type { ComeVaSnapshot, Government, Translate } from "./types.ts";
 import type { Theme } from "./theme.ts";
 import { echartsLibrary } from "./echarts.ts";
+import { initChart, keepChartFitted, scrollTable } from "./chart-frame.ts";
 import { escapeHtml, numberFormat } from "./text.ts";
 import type { NumberFormat } from "./text.ts";
 import type {
@@ -526,39 +527,16 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       )
       .join("");
   const charts: FittedChart[] = [];
-  const initChart = (node: HTMLElement): EChartsInstance | null => echartsLibrary()?.init(node, null, { renderer: "svg" }) ?? null;
-  // ECharts misura il contenitore una volta sola, quando lo inizializza: se in quel momento il
-  // riquadro non ha ancora la larghezza definitiva (il margine negativo di .come-va-chart sul
-  // telefono, o i caratteri che arrivano dopo) il disegno resta stretto per sempre e la
-  // differenza diventa una striscia vuota a destra — su /lavoro a 390px erano 285px di grafico
-  // dentro a un riquadro di 326. Il gestore del ridimensionamento della finestra non basta: chi
-  // apre la pagina e non ruota il telefono non lo fa scattare mai.
-  //
-  // Rimisurare non basta da solo: i nomi dei governi stretti sono elementi `graphic` piazzati in
-  // pixel da relabel(), che una resize() non ricalcola — "Letta" restava sopra a "Monti". Perciò
-  // qui si rifà la stessa coppia del gestore della finestra, resize() e poi render().
+  // Il gestore del ridimensionamento della finestra (in fondo) non basta: chi apre la pagina e non
+  // ruota il telefono non lo fa scattare mai, e su /lavoro a 390px restavano 285px di grafico dentro
+  // a un riquadro di 326. keepChartFitted rimisura il grafico quando il riquadro cambia; render()
+  // rifà i nomi dei governi stretti, elementi `graphic` piazzati in pixel da relabel() che una
+  // resize() non ricalcola ("Letta" restava sopra a "Monti").
   const keepFitted = (item: MountedChart, node: HTMLElement): void => {
+    // Il riquadro resta accanto al grafico: il gestore della finestra, in fondo, salta i grafici di
+    // un montaggio di prima, usciti dalla pagina al cambio di tema.
     charts.push({ ...item, node });
-    const fit = (): void => {
-      if (node.clientWidth === item.chart.getWidth() && node.clientHeight === item.chart.getHeight()) return;
-      item.chart.resize();
-      item.render();
-    };
-    // Due reti: l'osservatore prende anche i caratteri che arrivano dopo e i cambi di
-    // orientamento, ma le sue notifiche viaggiano col disegno della pagina e in una scheda che
-    // non sta disegnando non arrivano. Il rinvio a coda vuota non dipende dal disegno.
-    if (typeof ResizeObserver !== "undefined") {
-      // Se il nodo è già uscito dalla pagina (cambio di tema: il markup viene riscritto)
-      // l'osservatore smette di guardarlo, invece di tenerselo attaccato.
-      const observer = new ResizeObserver(() => {
-        if (node.isConnected) fit();
-        else observer.disconnect();
-      });
-      observer.observe(node);
-    }
-    setTimeout(() => {
-      if (node.isConnected) fit();
-    }, 0);
+    keepChartFitted(item.chart, node, item.render);
   };
 
   const shared = {
@@ -616,7 +594,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       </div>
       ${shared.hint}
       <p class="come-va-note" data-note aria-live="polite"></p>
-      <details class="europe-history-details"><summary>${t`Apri tutti i valori (${periods.length} trimestri, dal ${must(periods[0], "primo trimestre").year})`}</summary><div class="europe-table-scroll" data-table></div></details>
+      <details class="europe-history-details"><summary>${t`Apri tutti i valori (${periods.length} trimestri, dal ${must(periods[0], "primo trimestre").year})`}</summary><div data-table></div></details>
       <p class="analysis-boundary">${t`Occupati (15–64 anni) e disoccupati (15–74 anni) sono destagionalizzati: Eurostat toglie l’effetto delle stagioni. Gli inattivi (15–64 anni) no, perché la serie destagionalizzata non è pubblicata. Sono le serie trimestrali di Eurostat, non i dati mensili ISTAT citati dai giornali: i totali possono differire di qualche decina di migliaia.`}</p>
       ${shared.method(["employed", "unemployed", "inactive"], t`Fonte: Eurostat, indagine sulle forze di lavoro. Le variazioni “durante il governo” sono calcolate dal portale come differenza tra l’ultimo trimestre attribuito al governo e l’ultimo trimestre concluso prima del suo insediamento.`)}
     </article>`;
@@ -834,7 +812,11 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
         view === "levels"
           ? t`Migliaia di persone, per trimestre. Il governo di ogni trimestre è un’attribuzione del portale.`
           : t`Persone in più o in meno rispetto all’ultimo trimestre prima dell’insediamento del governo di quel trimestre, in migliaia. Attribuzione e differenze sono calcoli del portale.`;
-      table.innerHTML = `<table class="europe-table"><caption>${caption}</caption><thead><tr><th scope="col">${t`Trimestre`}</th><th scope="col">${t`Governo`}</th>${MEASURES.map(([, name]) => `<th scope="col">${name}<small>${t`migliaia`}</small></th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>`;
+      table.innerHTML = scrollTable(
+        caption,
+        `<tr><th scope="col">${t`Trimestre`}</th><th scope="col">${t`Governo`}</th>${MEASURES.map(([, name]) => `<th scope="col">${name}<small>${t`migliaia`}</small></th>`).join("")}</tr>`,
+        rows
+      );
     };
     const setGovernment = (id: string): void => {
       highlight = id;
@@ -914,7 +896,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       <div class="come-va-tools">${shared.select("paesi")}</div>
       ${shared.hint}
       <details class="europe-country-picker"><summary>${t`Aggiungi o rimuovi paesi`}</summary><p class="come-va-note" data-picker-note hidden></p><fieldset data-picker><legend class="visually-hidden">${t`Paesi nella serie storica`}</legend>${[...AGGREGATES, ...countries].map(geo => `<label><input type="checkbox" data-geo="${geo}" ${geos.includes(geo) ? "checked" : ""}>${escapeHtml(geoLabel(geo))}</label>`).join("")}</fieldset></details>
-      <details class="europe-history-details"><summary>${annual ? t`Apri tutti i valori (${periods.length} anni, dal ${must(periods[0], "primo periodo").year})` : t`Apri tutti i valori (${periods.length} trimestri, dal ${must(periods[0], "primo periodo").year})`}</summary><div class="europe-table-scroll" data-table></div></details>
+      <details class="europe-history-details"><summary>${annual ? t`Apri tutti i valori (${periods.length} anni, dal ${must(periods[0], "primo periodo").year})` : t`Apri tutti i valori (${periods.length} trimestri, dal ${must(periods[0], "primo periodo").year})`}</summary><div data-table></div></details>
       <p class="analysis-boundary">${boundary}</p>
       ${shared.method(datasets, methodNote)}
     </article>`;
@@ -1059,7 +1041,11 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
           return `<tr class="${rowGovernment?.id === highlight ? "is-highlight" : ""}"><th scope="row">${periodLabel(period)}</th><td>${escapeHtml(rowGovernment?.name ?? "–")}</td>${cells}</tr>`;
         })
         .join("");
-      table.innerHTML = `<table class="europe-table"><caption>${tableCaption} ${t`Il governo di ogni periodo è un’attribuzione del portale.`}</caption><thead><tr><th scope="col">${annual ? t`Anno` : t`Trimestre`}</th><th scope="col">${t`Governo`}</th>${geos.map(geo => `<th scope="col" class="${geo === "IT" ? "is-italy" : ""}">${escapeHtml(geoLabel(geo))}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>`;
+      table.innerHTML = scrollTable(
+        `${tableCaption} ${t`Il governo di ogni periodo è un’attribuzione del portale.`}`,
+        `<tr><th scope="col">${annual ? t`Anno` : t`Trimestre`}</th><th scope="col">${t`Governo`}</th>${geos.map(geo => `<th scope="col" class="${geo === "IT" ? "is-italy" : ""}">${escapeHtml(geoLabel(geo))}</th>`).join("")}</tr>`,
+        rows
+      );
     };
     const setGovernment = (id: string): void => {
       highlight = id;

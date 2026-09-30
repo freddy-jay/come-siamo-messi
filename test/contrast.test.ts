@@ -72,7 +72,12 @@ const PAIRS: readonly DeclaredPair[] = [
   { foreground: "--sankey-current", background: "--card", minimum: 3, why: "la corsia della spesa corrente" },
   { foreground: "--sankey-capital", background: "--card", minimum: 3, why: "la corsia della spesa in conto capitale" },
   { foreground: "--sankey-gap", background: "--card", minimum: 3, why: "il nodo «Da finanziare»" },
-  { foreground: "--sankey-surplus", background: "--card", minimum: 3, why: "il nodo dell'avanzo nel sankey" }
+  { foreground: "--sankey-surplus", background: "--card", minimum: 3, why: "il nodo dell'avanzo nel sankey" },
+  { foreground: "--journey-employer", background: "--card", minimum: 3, why: "le monete dei contributi del datore" },
+  { foreground: "--journey-employee", background: "--card", minimum: 3, why: "le monete dei contributi del lavoratore" },
+  { foreground: "--journey-income-tax", background: "--card", minimum: 3, why: "le monete delle imposte sul reddito" },
+  { foreground: "--journey-consumption", background: "--card", minimum: 3, why: "le monete di IVA e accise" },
+  { foreground: "--journey-goods", background: "--card", minimum: 3, why: "le monete che arrivano nel carrello" }
 ];
 
 const THEMES: readonly ThemeName[] = ["light", "dark"];
@@ -139,6 +144,28 @@ void test("le tinte di serie del tema scuro si separano almeno quanto quelle del
     `nel tema scuro due serie si somigliano piu' che nel chiaro: distanza minima ${dark.toFixed(1)} contro ${light.toFixed(1)}. Rilanciare "node scripts/contrast.ts dark --separazione ${SERIES.join(" ")}" per vedere quale coppia.`
   );
 });
+
+// Le cinque destinazioni del viaggio di un euro stanno una accanto all'altra nella griglia delle
+// monete e nella legenda: ogni coppia deve restare distinguibile anche per chi non vede certi
+// colori, con le stesse soglie con cui e' stata scelta la tavolozza dei paesi (10 in visione
+// normale, 8 nelle tre anomale), e in tutti e due i temi.
+const JOURNEY = ["--journey-employer", "--journey-employee", "--journey-income-tax", "--journey-consumption", "--journey-goods"] as const;
+
+for (const theme of THEMES) {
+  void test(`tema ${theme}: le cinque destinazioni del viaggio di un euro si distinguono anche in visione anomala`, async () => {
+    const declarations = await readThemeDeclarations(theme);
+    const vicine: string[] = [];
+    for (const [index, first] of JOURNEY.entries()) {
+      for (const second of JOURNEY.slice(index + 1)) {
+        for (const vision of VISIONS) {
+          const distance = colorDistance(resolveColor(first, declarations), resolveColor(second, declarations), vision);
+          if (distance < (vision === "normale" ? 10 : 8)) vicine.push(`${first} / ${second} in ${vision}: ${distance.toFixed(1)}`);
+        }
+      }
+    }
+    assert.deepEqual(vicine, [], `nel tema ${theme} queste coppie si confondono:\n  ${vicine.join("\n  ")}`);
+  });
+}
 
 // La chiave della preferenza di tema esiste in due posti che non possono importarsi a vicenda: lo
 // script in linea nel <head> di ogni pagina (che deve girare prima del foglio di stile, quindi non

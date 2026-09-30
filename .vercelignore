@@ -119,6 +119,7 @@
 !/public/data/territorial-accounts.json
 !/public/data/state-spending-regions.json
 
+!/public/chart-frame.js
 !/public/come-va.js
 !/public/crescita.html
 !/public/data/come-va.json
@@ -127,3 +128,9 @@
 !/public/en/pressione-fiscale.html
 !/public/lavoro.html
 !/public/pressione-fiscale.html
+
+!/public/data/euro-journey.json
+!/public/en/viaggio-di-un-euro.html
+!/public/euro-journey-model.js
+!/public/euro-journey.js
+!/public/viaggio-di-un-euro.html

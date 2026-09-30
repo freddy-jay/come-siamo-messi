@@ -399,6 +399,13 @@ trascrizione qui sopra aveva davvero 21 passi mancanti, scoperti proprio così.
   Le sue quattordici regole sono esenti anche dal passaggio sulle spaziature.
 - **Le quattro tinte dei paesi** (`--country-1..4`): il design system non pubblica una tavolozza
   categoriale. Verificate con il validatore dei daltonismi della skill `dataviz`.
+- **Le cinque destinazioni del viaggio di un euro** (`--journey-*`): la regola vuole una sola scala
+  blu per gli importi. Qui il blu dice una cosa sola, quello che arriva nel carrello, lo stesso
+  colore del numero della risposta; i contributi prendono il seagreen (i ruoli `--secondary-deep`
+  e `--secondary-light`) e le imposte due grigi (`gray-15` e `gray-45`), perché vanno all'INPS e
+  allo Stato. Cinque gradini del primario si separerebbero lo stesso (misurati con
+  `scripts/contrast.ts --separazione`): la deroga è di significato, non di distanza. Contrasto e
+  separazione in visione anomala, nei due temi, li tiene `test/contrast.test.ts`.
 - **Le tinte trasparenti** (aloni, griglie, fasce di governo): il file ufficiale pubblica colori
   pieni, e un alone ha bisogno di un canale alfa che lì non esiste.
 - **`--muted` a `slate-36` invece di `slate-44`**: il token semantico del sistema scende a 4,38:1
@@ -461,8 +468,8 @@ interno più chiaro della scheda, cioè la gerarchia del tema chiaro letta al co
    `teal-50` e `blue-67` distano **4,3** in deuteranopia, mentre la coppia del tema chiaro
    (`teal-32` contro `blue-40`) ne distava **40,2**: su `/lavoro` le linee «occupati» e «inattivi»
    sarebbero diventate una linea sola, e su `/regioni` le entrate e le spese pure. Il seagreen è
-   l'altra famiglia verde del sistema, non usata altrove nel sito, e sul fondo scuro sta a 20,6
-   dall'azzurro e a 31,3 dal rosso.
+   l'altra famiglia verde del sistema, usata altrove solo dai contributi del viaggio di un euro, e
+   sul fondo scuro sta a 20,6 dall'azzurro e a 31,3 dal rosso.
 3. **Le quattro tinte dei paesi si rischiarano.** Le chiare sono scelte per il fondo bianco e sul
    nero non arrivano a 3:1. Le scure tengono le stesse quattro famiglie un gradino più chiare,
    tranne il viola, spostato verso il magenta perché sul fondo scuro viola e azzurro si avvicinano
