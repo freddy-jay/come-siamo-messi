@@ -1398,17 +1398,18 @@ i.mix-financial { background: var(--stack-3); }
 .meter-labels { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; font-weight: 700; }
 .big-story-number b { display: block; font-family: var(--font-display); font-size: var(--type-hero-figure); letter-spacing: var(--tracking-tight); line-height: .86; }
 .big-story-number span { color: var(--muted); }
-/* Scontrino fiscale: input a sinistra, ricevuta a destra; su ogni riga una barra
+/* Scontrino fiscale: ricevuta a sinistra, input a destra; su ogni riga una barra
    proporzionale alla quota, disegnata dentro il pulsante (.tax-line-bar) con il fondo
    scala sulla voce più grande, come mountCategoryBars. */
 .taxes-section { padding: 88px max(32px, calc((100% - 1320px) / 2)) 100px; background: var(--card); }
-/* Su desktop: dati a sinistra (input sopra, contributi sotto), scontrino a destra su
-   tutta l'altezza. Su mobile diventa una colonna sola nell'ordine di lettura giusto:
-   input → scontrino → contributi. */
+/* La risposta prima dei comandi: lo scontrino, già compilato con il reddito di esempio, viene
+   prima del modulo che lo cambia. Su desktop sta a sinistra su tutta l'altezza, con input e
+   contributi a destra; sotto i 1200px diventa una colonna sola nello stesso ordine del codice:
+   scontrino → input → contributi. */
 .tax-receipt-layout {
   display: grid; gap: 20px 48px; align-items: start;
-  grid-template-columns: .36fr .64fr;
-  grid-template-areas: "input scontrino" "contributi scontrino";
+  grid-template-columns: .64fr .36fr;
+  grid-template-areas: "scontrino input" "scontrino contributi";
   align-content: start;
 }
 .tax-inputs { grid-area: input; }
@@ -1431,13 +1432,18 @@ i.mix-financial { background: var(--stack-3); }
 .tax-receipt { padding: 24px 24px 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); box-shadow: var(--elevation-medium); }
 .tax-receipt header { padding-bottom: 16px; border-bottom: 2px solid var(--ink); }
 .tax-receipt header p { margin: 0; color: var(--primary); font-size: 14px; font-weight: 700; }
-.tax-receipt header b { display: block; margin-top: 8px; font-family: var(--font-display); font-size: clamp(32px, 4vw, 48px); letter-spacing: var(--tracking-narrow); line-height: 1; }
+.tax-receipt header b { display: block; margin-top: 8px; color: var(--primary); font-family: var(--font-display); font-size: clamp(32px, 4vw, 48px); letter-spacing: var(--tracking-narrow); line-height: 1; }
 .tax-receipt header small { color: var(--muted); font-size: 12px; }
 .tax-receipt ul { margin: 0; padding: 8px 0 0; list-style: none; }
 /* Separatore pieno a un pixel: il tratteggio si confondeva con la barra e insieme
    formavano un'unica striscia da 4px. */
 .tax-receipt li { display: block; border-bottom: 1px solid var(--line); }
 .tax-receipt li:last-child { border-bottom: 0; }
+/* Le voci oltre la quinta, a un tocco. Il sommario è quello delle spiegazioni di supporto
+   (.supporting-details, più sotto); qui il filo sopra prende il posto del bordo dell'ultima
+   riga aperta e il testo si allinea a quello delle righe. */
+.tax-receipt-more { border-top: 1px solid var(--line); }
+.tax-receipt .tax-receipt-more > summary { padding: 10px 8px; font-size: 14px; }
 .tax-receipt li > button { width: 100%; min-height: 44px; display: grid; grid-template-columns: 1fr auto auto; align-items: baseline; gap: 8px 12px; padding: 12px 8px; border: 0; border-radius: var(--radius); background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
 .tax-receipt li > button:hover, .tax-receipt li.open > button { background: var(--surface-soft); }
 /* Il sottolineato tratteggiato dice "questa riga si apre": vale solo per la voce
@@ -1701,7 +1707,7 @@ dialog h3 { margin-top: 32px; }
   .explorer-intro { grid-template-columns: 1fr; gap: 16px; }
   /* Stessa ragione per lo scontrino: a due colonne su tablet non ci sta né la ricevuta
      né il riquadro dei contributi. */
-  .tax-receipt-layout { grid-template-columns: 1fr; grid-template-areas: "input" "scontrino" "contributi"; gap: 24px; }
+  .tax-receipt-layout { grid-template-columns: 1fr; grid-template-areas: "scontrino" "input" "contributi"; gap: 24px; }
   footer { flex-wrap: wrap; }
   .theme-strip { grid-template-columns: repeat(3, 1fr); }
   .theme-pill:nth-child(3) { border-right: 0; }
@@ -1803,7 +1809,7 @@ dialog h3 { margin-top: 32px; }
   .accounts-section, .analysis-section, .catalog-section, .atlas-section, .coverage-section, .method-section, .connections-section, .taxes-section { padding: var(--section-pad) 16px; }
   /* Spazi stretti sul telefono perché la cifra che risponde alla domanda (la spesa fatta
      a tuo nome) entri nel primo schermo da 844px invece di restare tagliata sulla piega. */
-  .tax-receipt-layout { grid-template-columns: 1fr; grid-template-areas: "input" "scontrino" "contributi"; gap: 20px; }
+  .tax-receipt-layout { grid-template-columns: 1fr; grid-template-areas: "scontrino" "input" "contributi"; gap: 20px; }
   .tax-inputs { position: static; gap: 12px; }
   .tax-receipt { padding: 16px 20px 16px; }
   .tax-receipt-empty { min-height: 440px; }
@@ -2645,7 +2651,7 @@ i.mix-financial { background: var(--accent); }
 
 /* Supporting explanations share a quiet disclosure; essential caveats stay outside. */
 .supporting-details { margin: 8px 0 16px; color: var(--ink-secondary); font-size: 14px; line-height: 1.55; }
-.supporting-details > summary { min-height: 44px; padding: 10px 0; cursor: pointer; color: var(--primary); font-weight: 600; }
+.supporting-details > summary, .tax-receipt-more > summary { min-height: 44px; padding: 10px 0; cursor: pointer; color: var(--primary); font-weight: 600; }
 /* Il titolo dentro al riepilogo resta un <h3> per l'indice dei titoli di chi usa un lettore
    di schermo, ma si veste come il riepilogo invece di portarsi dietro la scala di h3. */
 .supporting-details > summary h3 { display: inline; margin: 0; font-family: inherit; font-size: inherit; font-weight: inherit; letter-spacing: inherit; }

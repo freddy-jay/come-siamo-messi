@@ -7,7 +7,7 @@ import { must } from "../errors.ts";
 import { numberFormat } from "../text.ts";
 import type { MissionBreakdownPart, MissionTotal } from "./budget.ts";
 import { missionBreakdown, missionExample, missionLabel, stateMissions } from "./budget.ts";
-import { decimalFormatter, escapeHtml, escapeLabel, formatBillions, formatDate, numberFormatter } from "./format.ts";
+import { decimalFormatter, escapeHtml, escapeLabel, formatBillions, formatDate, numberArticle, numberFormatter, tidyLabel } from "./format.ts";
 import { LOCALE_TAG, localHref, t } from "./i18n.ts";
 
 // "Dove finiscono le mie tasse": stima IRPEF con gli scaglioni in vigore dal 2026 e scontrino che
@@ -36,6 +36,14 @@ function estimateIrpef(income: number): number {
 
 const euroFormatter = numberFormat(LOCALE_TAG, { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
 
+// Le righe dello scontrino sempre aperte: le prime cinque voci fanno circa due terzi della spesa
+// (63% nel rendiconto 2025), le altre si aprono con un tocco. Lo scontrino ora viene prima del
+// modulo, e sul telefono tredici righe da 60px spingevano i campi del reddito a quasi due
+// schermate dalla risposta. Da 1200px il modulo sta accanto allo scontrino e le righe partono
+// tutte aperte: chiuse, lasciavano la colonna dello scontrino più corta di metà di quella accanto.
+const RECEIPT_OPEN_LINES = 5;
+const RECEIPT_SIDE_BY_SIDE = "(min-width: 1200px)";
+
 export function renderTaxReceipt(ctx: AppContext): void {
   const receipt = ctx.elements.taxReceipt;
   const accounts = ctx.state.accounts;
@@ -43,10 +51,19 @@ export function renderTaxReceipt(ctx: AppContext): void {
   const row = must(accounts.series.at(-1), "ultimo anno del rendiconto");
   const missions = stateMissions(row);
   const total = missions.reduce((sum, item) => sum + item.value, 0);
-  if (!missions.length || total <= 0) return;
+  const answer = ctx.elements.taxAnswer;
+  // Senza il dettaglio per missione lo scontrino non si compila: lo si dice dove il lettore
+  // guarda, nella frase in cima e nella card, invece di lasciarle vuote o «in caricamento».
+  if (!missions.length || total <= 0) {
+    const message = t`Il dettaglio della spesa del ${row.year} non è disponibile: lo scontrino non si può compilare.`;
+    receipt.innerHTML = `<p class="tax-receipt-empty">${escapeHtml(message)}</p>`;
+    if (answer) answer.textContent = message;
+    return;
+  }
   const income = Math.max(0, Number(must(ctx.elements.taxIncome, "#tax-income").value) || 0);
   const amountField = must(ctx.elements.taxAmount, "#tax-amount");
-  if (amountField.dataset["manual"] !== "1") amountField.value = String(Math.round(estimateIrpef(income)));
+  const manual = amountField.dataset["manual"] === "1";
+  if (!manual) amountField.value = String(Math.round(estimateIrpef(income)));
   const amount = Math.max(0, Number(amountField.value) || 0);
   // Come nel sito che ha ispirato la pagina: lo Stato spende più di quanto incassa,
   // quindi la spesa fatta "a tuo nome" è la tua IRPEF più una parte presa in prestito,
@@ -71,33 +88,41 @@ export function renderTaxReceipt(ctx: AppContext): void {
   must(ctx.elements.taxNote, "#tax-note").textContent =
     income <= 0
       ? t`Scrivi un reddito, oppure direttamente l’IRPEF che paghi.`
-      : amountField.dataset["manual"] === "1"
+      : manual
         ? t`Stai usando ${euroFormatter.format(amount)} l’anno, l’importo scritto da te. La nostra stima a scaglioni sarebbe ${euroFormatter.format(Math.round(estimateIrpef(income)))}.`
         : t`Stima a scaglioni: ${euroFormatter.format(amount)} l’anno, circa ${euroFormatter.format(monthly)} al mese. Se conosci la tua IRPEF, correggila nel campo qui sopra.`;
-  // Con l'IRPEF a zero (campo svuotato per scrivere il proprio importo) l'elenco
-  // diventerebbe tredici righe da 0 €, con le loro percentuali, mentre il resto della
-  // pagina sparisce: una frase sola dentro la stessa card è più onesta e non fa
-  // sgonfiare la pagina sotto le dita.
-  receipt.innerHTML =
-    amount <= 0
-      ? `
-    <p class="tax-receipt-empty">${t`Scrivi il tuo reddito e lo scontrino si compila da solo.`}</p>
-  `
-      : `
-    <header>
-      <p>${t`La spesa pubblica fatta a tuo nome · calcolo del portale sul rendiconto ${row.year}`}</p>
-      <b>${euroFormatter.format(spendShare)}</b>
-      <small>${
-        borrowed > 0
-          ? t`la tua IRPEF (${euroFormatter.format(amount)}) più ${euroFormatter.format(borrowed)} presi in prestito: il bilancio autorizzava ${formatBillions(row.actual.finalSpending)} di spese a fronte di ${formatBillions(row.actual.finalRevenue)} di entrate previste`
-          : t`la tua IRPEF, divisa come la spesa dello Stato`
-      } · ${t`tocca una voce per capire che cosa contiene`}</small>
-    </header>
-    <ul>${lines
-      .map(item => {
-        const share = item.value / total;
-        const open = ctx.state.taxFocus === item.code;
-        return `<li class="${open ? "open" : ""}">
+  // La frase-risposta in cima alla pagina: il reddito del modulo, l'IRPEF (la stima del portale,
+  // oppure l'importo scritto da chi legge, detto come tale) e la voce più grande dello scontrino.
+  // Della voce si dà la quota e non gli euro: gli euro della riga sono una parte della spesa
+  // fatta a tuo nome (IRPEF più la parte presa in prestito), non della sola IRPEF, e due cifre
+  // diverse per la stessa riga costringerebbero a rileggere. La voce più grande è la prima
+  // missione, mai «Tutte le altre voci», che è un gruppo.
+  if (answer) {
+    const largest = must(missions[0], "missione più grande del rendiconto");
+    const largestShare = (largest.value / total) * 100;
+    const paid =
+      amount <= 0
+        ? t`Scrivi un reddito, oppure direttamente l’IRPEF che paghi.`
+        : !manual
+          ? t`Con un reddito di ${euroFormatter.format(income)} paghi circa ${euroFormatter.format(amount)} di IRPEF (stima del portale).`
+          : income > 0
+            ? t`Con un reddito di ${euroFormatter.format(income)} paghi ${euroFormatter.format(amount)} di IRPEF, l’importo scritto da te.`
+            : t`Paghi ${euroFormatter.format(amount)} di IRPEF, l’importo scritto da te.`;
+    const where = t`Divisa come la spesa dello Stato, la voce più grande è “${tidyLabel(missionLabel(largest.code) ?? largest.label)}”: ${numberArticle(largestShare)}${decimalFormatter.format(largestShare)}%.`;
+    answer.innerHTML = `<b>${escapeHtml(paid)}</b>${amount > 0 ? ` ${escapeHtml(where)}` : ""}`;
+  }
+  // Le righe oltre la quinta stanno in un dettaglio nativo. La prima volta parte aperto solo se
+  // il modulo sta accanto allo scontrino; poi resta come il lettore l'ha lasciato (ogni cifra
+  // digitata ridisegna lo scontrino), e si apre da solo quando la voce scelta sta lì dentro,
+  // altrimenti il tocco su una riga la farebbe sparire.
+  const folded = lines.slice(RECEIPT_OPEN_LINES);
+  const previous = receipt.querySelector(".tax-receipt-more");
+  const showAll =
+    (previous ? previous.hasAttribute("open") : window.matchMedia(RECEIPT_SIDE_BY_SIDE).matches) || folded.some(item => item.code === ctx.state.taxFocus);
+  const renderLine = (item: MissionTotal): string => {
+    const share = item.value / total;
+    const open = ctx.state.taxFocus === item.code;
+    return `<li class="${open ? "open" : ""}">
         <button type="button" data-mission="${escapeHtml(item.code)}" aria-expanded="${open}">
           <span>${escapeLabel(missionLabel(item.code) ?? item.label)}</span>
           <b>${euroFormatter.format(spendShare * share)}</b>
@@ -129,8 +154,32 @@ export function renderTaxReceipt(ctx: AppContext): void {
             : ""
         }
       </li>`;
-      })
-      .join("")}</ul>
+  };
+  // Con l'IRPEF a zero (campo svuotato per scrivere il proprio importo) l'elenco
+  // diventerebbe tredici righe da 0 €, con le loro percentuali, mentre il resto della
+  // pagina sparisce: una frase sola dentro la stessa card è più onesta e non fa
+  // sgonfiare la pagina sotto le dita.
+  receipt.innerHTML =
+    amount <= 0
+      ? `
+    <p class="tax-receipt-empty">${t`Scrivi il tuo reddito e lo scontrino si compila da solo.`}</p>
+  `
+      : `
+    <header>
+      <p>${t`La spesa pubblica fatta a tuo nome · calcolo del portale sul rendiconto ${row.year}`}</p>
+      <b>${euroFormatter.format(spendShare)}</b>
+      <small>${
+        borrowed > 0
+          ? t`la tua IRPEF (${euroFormatter.format(amount)}) più ${euroFormatter.format(borrowed)} presi in prestito: il bilancio autorizzava ${formatBillions(row.actual.finalSpending)} di spese a fronte di ${formatBillions(row.actual.finalRevenue)} di entrate previste`
+          : t`la tua IRPEF, divisa come la spesa dello Stato`
+      } · ${t`tocca una voce per capire che cosa contiene`}</small>
+    </header>
+    <ul>${lines.slice(0, RECEIPT_OPEN_LINES).map(renderLine).join("")}</ul>
+    ${
+      folded.length
+        ? `<details class="tax-receipt-more"${showAll ? " open" : ""}><summary>${folded.length === 1 ? t`Un’altra riga dello scontrino` : t`Altre ${folded.length} righe dello scontrino`}</summary><ul>${folded.map(renderLine).join("")}</ul></details>`
+        : ""
+    }
   `;
   // Area viva ridotta al solo totale: prima l'annuncio copriva tutto lo scontrino e a
   // ogni cifra digitata il lettore di schermo rileggeva titolo, totale e tredici voci.

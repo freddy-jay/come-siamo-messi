@@ -5,6 +5,7 @@ import { parseDelimited, SOURCE_CODES } from "../scripts/sync-state-account.ts";
 import { siteSource } from "../scripts/site-modules.ts";
 import { SnapshotShapeError } from "../scripts/errors.ts";
 import { must } from "../src/site/errors.ts";
+import { EN } from "../src/site/i18n/en.ts";
 import { isStateAccountSnapshot } from "../src/site/types.ts";
 import type { AccountAmounts, AccountDetails, StateAccountRow, StateAccountSnapshot } from "../src/site/types.ts";
 
@@ -151,6 +152,38 @@ void test("la pagina delle tasse espone lo scontrino e le sue avvertenze", async
   assert.match(html, /id="tax-receipt"/);
   assert.match(html, /id="tax-contrib"/);
   assert.match(html, /id="tax-boundary"/);
+});
+
+// /le-mie-tasse apre con la domanda del menu, parola per parola, e con la risposta: la frase
+// scritta dal codice (con 30.000 € di reddito, quanta IRPEF e dove va la fetta più grande) e lo
+// scontrino già compilato, prima dei campi che lo cambiano. Prima il titolo era «Dove finiscono
+// le mie tasse?» e sul telefono tre comandi stavano fra il titolo e la cifra che risponde.
+void test("il titolo di /le-mie-tasse è la domanda del menu, e lo scontrino viene prima del modulo", async () => {
+  const question = "Dove vanno le mie tasse?";
+  const nav = await readFile(new URL("../src/site/app/nav.ts", import.meta.url), "utf8");
+  assert.match(nav, new RegExp(`href: "/le-mie-tasse",[\\s\\S]{0,160}question: t\`${question.replace(/[?]/g, "\\?")}\``), "la domanda è quella di NAV_LINKS");
+  for (const [page, title] of [
+    ["../public/le-mie-tasse.html", question],
+    ["../public/en/le-mie-tasse.html", EN[question]]
+  ] as const) {
+    const html = await readFile(new URL(page, import.meta.url), "utf8");
+    assert.equal(/<h1[^>]*>([^<]*)<\/h1>/.exec(html)?.[1], title, `${page}: il titolo è la domanda del menu`);
+    const order = ['id="tax-answer"', 'id="tax-receipt"', 'id="tax-form"', 'id="tax-contrib"'].map(id => html.indexOf(id));
+    assert.ok(!order.includes(-1), `${page}: risposta, scontrino, modulo e contributi ci sono tutti`);
+    assert.deepEqual(
+      order,
+      [...order].sort((left, right) => left - right),
+      `${page}: la risposta, poi lo scontrino, poi il modulo`
+    );
+  }
+  // La frase dice la stima come stima, e della voce più grande dà la quota, non gli euro: gli
+  // euro delle righe sono una parte della spesa a tuo nome, non della sola IRPEF.
+  const receipt = await readFile(new URL("../src/site/app/tax-receipt.ts", import.meta.url), "utf8");
+  assert.match(
+    receipt,
+    /t`Con un reddito di \$\{euroFormatter\.format\(income\)\} paghi circa \$\{euroFormatter\.format\(amount\)\} di IRPEF \(stima del portale\)\.`/
+  );
+  assert.match(receipt, /la voce più grande è “[^`]*”: \$\{numberArticle\(largestShare\)\}\$\{decimalFormatter\.format\(largestShare\)\}%\./);
 });
 
 // Analisi e la sezione "Argomenti" non sono ancora pubblicate: le pagine restano nel

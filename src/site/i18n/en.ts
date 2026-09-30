@@ -214,6 +214,15 @@ export const EN: Readonly<Record<string, string>> = {
     "your IRPEF ({0}) plus {1} borrowed: the budget authorised {2} of spending against {3} of expected revenue",
   "la tua IRPEF, divisa come la spesa dello Stato": "your IRPEF, split the same way as State spending",
   "tocca una voce per capire che cosa contiene": "tap an item to see what it contains",
+  "Il dettaglio della spesa del {0} non è disponibile: lo scontrino non si può compilare.":
+    "The breakdown of {0} spending is not available, so the receipt cannot be filled in.",
+  "Con un reddito di {0} paghi circa {1} di IRPEF (stima del portale).":
+    "With an income of {0} you pay about {1} of IRPEF, the personal income tax (a portal estimate).",
+  "Con un reddito di {0} paghi {1} di IRPEF, l’importo scritto da te.": "With an income of {0} you pay {1} of IRPEF, the amount you entered yourself.",
+  "Paghi {0} di IRPEF, l’importo scritto da te.": "You pay {0} of IRPEF, the amount you entered yourself.",
+  "Divisa come la spesa dello Stato, la voce più grande è “{0}”: {1}{2}%.": "Split the same way as State spending, the largest item is “{0}”: {1}{2}%.",
+  "Un’altra riga dello scontrino": "One more receipt line",
+  "Altre {0} righe dello scontrino": "{0} more receipt lines",
   "Com’è composta nel rendiconto:": "How it breaks down in the final accounts:",
   "Nel rendiconto: “{0}”": "In the final accounts: “{0}”",
   "Una delle voci più specifiche del bilancio: la trovi per esteso nel rendiconto, dal catalogo dei dati.":

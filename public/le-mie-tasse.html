@@ -58,11 +58,21 @@
         <div class="section-heading">
           <div>
             <p class="eyebrow"><span></span> Il tuo contributo</p>
-            <h1>Dove finiscono<br>le mie tasse?</h1>
+            <h1>Dove vanno le mie tasse?</h1>
           </div>
-          <p>Scrivi il tuo reddito: stimiamo l’IRPEF che paghi in un anno e la dividiamo tra le voci di spesa dello Stato, nelle stesse proporzioni del rendiconto. Il tuo scontrino fiscale, voce per voce. <a href="#tax-boundary">Fonte e metodo ↓</a></p>
+          <!-- La frase-risposta la scrive tax-receipt.js con il reddito del modulo (30.000 € di
+               partenza): quanta IRPEF, e la voce più grande dello scontrino. -->
+          <p><span id="tax-answer"></span> <a href="#tax-form">Cambia il reddito ↓</a> · <a href="#tax-boundary">Fonte e metodo ↓</a></p>
         </div>
         <div class="tax-receipt-layout">
+          <!-- Lo scontrino viene prima del modulo: la pagina risponde subito con il reddito di
+               esempio e i campi per cambiarlo vengono dopo il fatto. Testo di riserva: la card
+               ha bordo, sfondo e altezza minima, così finché app.js e state-account.json non
+               arrivano il lettore vede che sta caricando e la pagina non si allunga di colpo
+               sotto il dito. L'aria-live non sta qui: copriva tutte e tredici le voci e il
+               lettore di schermo le rileggeva a ogni cifra digitata. Annuncia solo il totale,
+               in #tax-live. -->
+          <div class="tax-receipt" id="tax-receipt"><p class="tax-receipt-empty">Stiamo caricando i dati del rendiconto…</p></div>
           <form class="tax-inputs" id="tax-form">
             <label for="tax-income">
               <span>Reddito imponibile annuo</span>
@@ -76,14 +86,8 @@
             </label>
             <p class="tax-inputs-note" id="tax-note"></p>
           </form>
-          <!-- Testo di riserva: la card ha bordo, sfondo e altezza minima, così finché
-               app.js e state-account.json non arrivano il lettore vede che sta caricando
-               e la pagina non si allunga di colpo sotto il dito. L'aria-live non sta più
-               qui: copriva tutte e tredici le voci e il lettore di schermo le rileggeva
-               a ogni cifra digitata. Ora annuncia solo il totale, in #tax-live. -->
-          <div class="tax-receipt" id="tax-receipt"><p class="tax-receipt-empty">Stiamo caricando i dati del rendiconto…</p></div>
-          <!-- Fuori dal form: su mobile la colonna diventa una sola e i contributi devono
-               restare *dopo* lo scontrino, altrimenti il loro "qui sopra" indica il nulla. -->
+          <!-- Fuori dal form: su mobile la colonna diventa una sola e i contributi restano dopo
+               scontrino e modulo. -->
           <div class="tax-contrib" id="tax-contrib"></div>
         </div>
         <p class="visually-hidden" id="tax-live" role="status" aria-live="polite"></p>
