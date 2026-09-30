@@ -9,10 +9,11 @@
 //
 // Le mani di Playwright sui segnali sono spente (handleSIGTERM & co.): con i suoi gestori
 // installati il processo chiuderebbe il browser ma potrebbe non uscire, e la suite resterebbe
-// appesa alla fine.
+// appesa alla fine. L'indirizzo è 127.0.0.1: senza host Playwright ascolta su tutte le interfacce,
+// e chiunque sulla stessa rete potrebbe guidare il browser mentre la suite gira.
 import { chromium } from "playwright";
 
-const browserServer = await chromium.launchServer({ handleSIGINT: false, handleSIGTERM: false, handleSIGHUP: false });
+const browserServer = await chromium.launchServer({ host: "127.0.0.1", handleSIGINT: false, handleSIGTERM: false, handleSIGHUP: false });
 
 function shutdown(): void {
   void browserServer.close().finally(() => {

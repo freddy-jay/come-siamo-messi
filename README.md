@@ -158,6 +158,8 @@ npm run check
 
 Esegue in ordine `build:site`, `typecheck` (`tsc -b --noEmit`), `lint` (ESLint), `format:check` (Prettier), `check:escapes` (nessun `any`, nessun `@ts-ignore`) e `npm test`. È lo stesso comando che gira in CI su ogni push e ogni pull request (`.github/workflows/check.yml`, Node 24). I test controllano la normalizzazione, il vincolo sui domini ufficiali e l’integrità dello snapshot locale.
 
+`npm run e2e` apre il sito in Chromium con Playwright (la prima volta serve `npx playwright install chromium`) e ne clicca i comandi, controllandoli contro [`docs/comportamento-atteso.md`](docs/comportamento-atteso.md): ogni test porta il codice di un controllo di quel documento (`SITO-05`, `PEN-12`…), le schermate dei fallimenti e il rapporto dei comportamenti «da confermare» finiscono in `verifica/e2e/`. Non fa parte di `npm run check`: gira sulle pull request (`.github/workflows/e2e.yml`).
+
 ## Direzione del prodotto
 
 Il prodotto pubblica ora i principali collegamenti emersi dal catalogo: ciclo previsione–variazioni–rendiconto, composizione e riscossione delle entrate, confronti storici, pagamenti mensili, opere, territori, sanità, pubblico impiego e accrediti europei.

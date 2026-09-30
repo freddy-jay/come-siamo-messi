@@ -41,6 +41,7 @@ node scripts/snapshot-report.ts [--since <ref>]   # acquisition date and latest 
 npm test                # node --test "test/**/*.test.ts" (Node strips the types itself); `pretest` runs build:site first
 node scripts/contrast.ts <light|dark> --nome --altro-nome   # misura i contrasti WCAG 2.1 leggendo i fogli di stile veri; --separazione misura la distanza fra due tinte di serie, anche in visione anomala
 npm run check           # build:site + typecheck + lint + format:check + check:escapes + test — run this before considering work done
+npm run e2e             # build:site, then Playwright clicks the site against the numbered checks of docs/comportamento-atteso.md (test/e2e/*.e2e.ts on the helpers of test/e2e/harness.ts; one server on E2E_PORT, default 4400, and one Chromium per run; failure screenshots and the "(da confermare)" report in verifica/e2e/). Not part of check; runs on pull requests (.github/workflows/e2e.yml)
 ```
 
 Run a single test file: `node --test test/state-account.test.ts` — that path skips `pretest`, so it reads whatever `public/` currently holds.

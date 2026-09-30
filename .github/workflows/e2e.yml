@@ -1,0 +1,33 @@
+# La suite che apre il sito in Chromium e ne clicca i comandi (`npm run e2e`), controllandoli
+# contro docs/comportamento-atteso.md. Gira sulle pull request e a mano, non a ogni push come
+# `npm run check`: è più lenta e ha bisogno di un browser. È lo stesso comando che si lancia sul
+# proprio computer. Se fallisce, le schermate dei test falliti e il rapporto dei comportamenti da
+# confermare (verifica/e2e/) restano scaricabili come artefatto del lavoro.
+name: e2e
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          # La stessa versione dichiarata in engines.node di package.json.
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      # Chromium e le librerie di sistema che gli servono, della versione che vuole il pacchetto
+      # playwright installato da npm ci.
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verifica-e2e
+          path: verifica/e2e/
+          if-no-files-found: ignore
