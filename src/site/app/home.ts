@@ -334,11 +334,10 @@ function renderAccountLedger(ctx: AppContext, selected: StateAccountRow, previou
     const share = shareOf(item.value, total);
     const shareText = share === null ? "" : ` · ${decimalFormatter.format(share)}%`;
     // Una sola tinta per tutte le barre (il primario del sito), rossa solo per la parte
-    // non coperta: le tinte chiare del sankey non arrivavano a 3:1 su un segno alto 6 px. La
-    // cifra della parte da finanziare è scritta nel rosso del negativo scritto a parole, come
-    // nella tessera che sul computer stava sotto il diagramma: la barra la segna, la cifra la dice.
-    const gapClass = item.id === "financingGap" ? ' class="account-ledger-gap"' : "";
-    return `<button type="button"${gapClass} data-ledger-row="${index}" data-account-id="${escapeHtml(item.id)}" aria-controls="sankey-detail"><span>${escapeHtml(item.label)} <b>${escapeHtml(formatBillions(item.value))}${escapeHtml(shareText)}</b></span><span class="account-ledger-bar${tail ? (item.id === "surplus" ? " surplus" : " uncovered") : ""}" aria-hidden="true"><i style="width:${share ?? 0}%"></i></span><span class="account-ledger-action">${tail ? t`Come si calcola` : t`Apri il dettaglio`} <i aria-hidden="true">→</i></span></button>`;
+    // non coperta: le tinte chiare del sankey non arrivavano a 3:1 su un segno alto 6 px.
+    // La cifra resta nell'inchiostro anche su «Da finanziare»: è un importo positivo, e il rosso
+    // sta solo nella barra accanto.
+    return `<button type="button" data-ledger-row="${index}" data-account-id="${escapeHtml(item.id)}" aria-controls="sankey-detail"><span>${escapeHtml(item.label)} <b>${escapeHtml(formatBillions(item.value))}${escapeHtml(shareText)}</b></span><span class="account-ledger-bar${tail ? (item.id === "surplus" ? " surplus" : " uncovered") : ""}" aria-hidden="true"><i style="width:${share ?? 0}%"></i></span><span class="account-ledger-action">${tail ? t`Come si calcola` : t`Apri il dettaglio`} <i aria-hidden="true">→</i></span></button>`;
   };
   // La frase con le due cifre sta in cima alla scheda, prima dell'anno e della rivalutazione:
   // qui resta solo l'invito, che sul telefono dice che le righe si toccano.
@@ -348,7 +347,11 @@ function renderAccountLedger(ctx: AppContext, selected: StateAccountRow, previou
     groups
       .map((group, groupIndex) => {
         const realNote = state.valueMode === "real" ? ` · ${t`al netto dell’inflazione`}` : "";
-        const change = previous ? t`${formatPercent(changePercent(group.value, group.previous))} rispetto al ${previous.year}` + realNote : "";
+        const changeValue = previous ? changePercent(group.value, group.previous) : null;
+        const change = previous ? t`${formatPercent(changeValue)} rispetto al ${previous.year}` + realNote : "";
+        // Un calo sull'anno prima è un valore negativo: si scrive col meno vero e la parola, e nel
+        // rosso del negativo scritto a parole (--negative-ink). Una crescita resta grigia.
+        const falling = changeValue !== null && changeValue < 0 ? " is-negative" : "";
         // Il denominatore delle barre è dichiarato una volta sola, sopra la prima colonna:
         // è il totale del conto, non il totale del gruppo, così le due colonne si confrontano.
         const base =
@@ -363,7 +366,7 @@ function renderAccountLedger(ctx: AppContext, selected: StateAccountRow, previou
         const more = hidden.length
           ? `<details class="account-ledger-more"${showAll ? " open" : ""}><summary>${escapeHtml(t`Tutte le ${group.items.length} voci di spesa`)}</summary>${hidden.map(item => rowMarkup(item, false)).join("")}</details>`
           : "";
-        return `<section class="account-ledger-group"><h3>${escapeHtml(group.label)} <strong>${escapeHtml(formatBillions(group.value))}</strong></h3><p class="account-ledger-change">${escapeHtml(change)}</p>${base}${shown.map(item => rowMarkup(item, false)).join("")}${more}${group.tail.map(item => rowMarkup(item, true)).join("")}</section>`;
+        return `<section class="account-ledger-group"><h3>${escapeHtml(group.label)} <strong>${escapeHtml(formatBillions(group.value))}</strong></h3><p class="account-ledger-change${falling}">${escapeHtml(change)}</p>${base}${shown.map(item => rowMarkup(item, false)).join("")}${more}${group.tail.map(item => rowMarkup(item, true)).join("")}</section>`;
       })
       .join("") +
     `<div class="account-ledger-balance"><p>${escapeHtml(balanceNote(values))}</p></div>`;
