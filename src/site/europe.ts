@@ -33,7 +33,8 @@ import {
 import { must, mustBe, PortalError } from "./errors.ts";
 import { echartsLibrary } from "./echarts.ts";
 import { escapeHtml, numberFormat } from "./text.ts";
-import type { EChartsInstance, EChartsOption } from "./echarts.ts";
+import type { EChartsGraphicRect, EChartsInstance, EChartsOption } from "./echarts.ts";
+import type { Theme } from "./theme.ts";
 import type { EuropeMetric, EuropeObservation, EuropeSnapshot, Translate } from "./types.ts";
 
 // ---------------------------------------------------------------------------
@@ -219,7 +220,13 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
   // L'ordine della scheda è quello del test del cittadino: la risposta, il grafico, poi i comandi.
   // Voce, misura e anno stanno sotto le barre e fuori da [data-output], che si nasconde quando la
   // scelta non ha anni in comune: resta così la strada per cambiarla.
-  root.innerHTML = `
+  // Tutto sta dentro un contenitore nuovo a ogni montaggio, come su /regioni: al cambio di tema
+  // app.ts rimonta il confronto sullo stesso [data-europe], e gli ascoltatori appesi al riquadro
+  // restavano vivi. Il montaggio di prima rispondeva ancora ai menu e riscriveva il suo stato (la
+  // misura, l'anno) nei menu nuovi. Appesi al contenitore, escono dal DOM con lui.
+  const host = document.createElement("div");
+  root.replaceChildren(host);
+  host.innerHTML = `
     <div class="europe-answer" data-answer data-output></div>
     <p class="europe-announcement" role="status" data-announcement></p>
     <div class="europe-visuals"><section class="europe-panel europe-ranking">
@@ -258,8 +265,8 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
       </details></div>
     <details class="europe-method"><summary>${escapeHtml(t`Fonti e metodo di calcolo`)}</summary><div data-method></div></details>`;
 
-  const el = (selector: string): HTMLElement => mustBe(root.querySelector(selector), HTMLElement, selector);
-  const selectEl = (selector: string): HTMLSelectElement => mustBe(root.querySelector(selector), HTMLSelectElement, selector);
+  const el = (selector: string): HTMLElement => mustBe(host.querySelector(selector), HTMLElement, selector);
+  const selectEl = (selector: string): HTMLSelectElement => mustBe(host.querySelector(selector), HTMLSelectElement, selector);
   const charts: EChartsInstance[] = [];
   // Se la libreria non è arrivata (rete lenta, blocco del browser) il riquadro sparisce e la
   // pagina resta leggibile con la tabella dei valori: prima questa pagina era l'unica a
@@ -281,6 +288,17 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
   // (chart-theme.ts): render() si segna quelli usati, e l'osservatore in fondo ridisegna quando
   // una soglia cambia lato (il telefono ruotato, la finestra allargata oltre una colonna).
   let fitted: { readonly bar: number; readonly points: number; readonly dense: boolean } | null = null;
+  // La fascia della riga dell'Italia, in pixel del grafico: la posizione la decide render(), la
+  // larghezza la prende ogni volta dal grafico. Letta una volta sola al disegno, dopo un
+  // ridimensionamento che non cambia soglia (1280 → 991px) la fascia si fermava a metà riga.
+  let italyBand: { readonly y: number; readonly height: number } | null = null;
+  const italyRect = (theme: Theme, band: { readonly y: number; readonly height: number }, width: number): EChartsGraphicRect => ({
+    type: "rect",
+    silent: true,
+    z: 0,
+    shape: { x: 0, y: band.y, width, height: band.height, r: theme.chart.radius },
+    style: { fill: theme.rowItaly }
+  });
   let announceNext = false;
   // La serie storica si disegna solo quando il pannello è aperto: chi lo apre, e la prima resa,
   // riusano l'ultima configurazione costruita da render().
@@ -314,7 +332,7 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
     // Una pillola che non si può premere non si mostra: la nota qui sopra dice perché manca. Le
     // pillole si disegnano una volta sola e qui cambiano solo stato e visibilità, così il fuoco
     // resta sul pulsante appena premuto.
-    root.querySelectorAll("[data-europe-unit]").forEach(node => {
+    host.querySelectorAll("[data-europe-unit]").forEach(node => {
       const button = mustBe(node, HTMLButtonElement, "[data-europe-unit]");
       const unit = button.dataset["europeUnit"];
       button.hidden = unit === "spending" && shareInapplicable;
@@ -339,7 +357,7 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
     ];
     if (oldUnit !== state.unit) notices.push(t`Misura aggiornata a % del PIL: la quota sulla spesa totale non si applica a questo indicatore.`);
     el("[data-announcement]").textContent = notices.filter(Boolean).join(" ");
-    root.querySelectorAll("[data-output]").forEach(node => {
+    host.querySelectorAll("[data-output]").forEach(node => {
       mustBe(node, HTMLElement, "[data-output]").hidden = !years.length;
     });
     const unitHelp =
@@ -528,6 +546,7 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
     const { top: gridTop, bottom: gridBottom } = theme.chart.inset;
     const band = (barsHeight - gridTop - gridBottom) / Math.max(visibleRows.length, 1);
     const italyRow = visibleRows.findIndex(row => row.geo === "IT");
+    italyBand = italyRow < 0 ? null : { y: gridTop + italyRow * band, height: band };
     const dot = theme.chart.radius * 2;
     // Lo spazio delle etichette è dichiarato (8 di margine + i 120 dei blocchi qui sotto)
     // invece che misurato da containLabel: alla prima resa containLabel ne riservava meno e la
@@ -536,18 +555,7 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
       {
         animation: false,
         grid,
-        graphic:
-          italyRow < 0
-            ? []
-            : [
-                {
-                  type: "rect",
-                  silent: true,
-                  z: 0,
-                  shape: { x: 0, y: gridTop + italyRow * band, width: barsNode.clientWidth, height: band, r: theme.chart.radius },
-                  style: { fill: theme.rowItaly }
-                }
-              ],
+        graphic: italyBand ? [italyRect(theme, italyBand, bars.getWidth())] : [],
         tooltip: {
           ...chartTooltip(theme, "item"),
           formatter: (p: EuropeIndexParam): string => {
@@ -767,7 +775,7 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
         .map(source => `${escapeHtml(source.code)}: ${escapeHtml(t`aggiornato il ${date(source.updated)}`)}`)
         .join(" · ")}</p>`;
   }
-  root.addEventListener("change", event => {
+  host.addEventListener("change", event => {
     const target = mustBe(event.target, HTMLElement, "bersaglio del cambio nel confronto europeo");
     const historyGeo = target.dataset["historyGeo"];
     if (historyGeo) {
@@ -825,14 +833,14 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
     state.historyHidden = state.historyHidden.includes(geo) ? state.historyHidden.filter(item => item !== geo) : [...state.historyHidden, geo];
     render();
     // La legenda viene riscritta: il fuoco torna sulla stessa pastiglia, non sulla prima.
-    const chip = root.querySelector(`[data-history-legend] [data-toggle-geo="${geo}"]`);
+    const chip = host.querySelector(`[data-history-legend] [data-toggle-geo="${geo}"]`);
     if (chip instanceof HTMLElement) chip.focus({ preventScroll: true });
   });
   el("[data-expand]").addEventListener("click", () => {
     state.expanded = !state.expanded;
     render();
   });
-  const disclosure = mustBe(root.querySelector("[data-history-disclosure]"), HTMLDetailsElement, "[data-history-disclosure]");
+  const disclosure = mustBe(host.querySelector("[data-history-disclosure]"), HTMLDetailsElement, "[data-history-disclosure]");
   disclosure.addEventListener("toggle", () => {
     if (!disclosure.open) return;
     history ??= initChart("[data-history]");
@@ -846,6 +854,8 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
     // attaccato: i grafici di prima sono usciti dal DOM, e non devono ridisegnare niente.
     if (!barsBox.isConnected) return;
     for (const chart of charts) chart.resize();
+    // La fascia dell'Italia segue la larghezza nuova del grafico anche quando non si ridisegna.
+    if (bars && italyBand) bars.setOption({ graphic: [italyRect(siteTheme(), italyBand, bars.getWidth())] });
     if (!fitted) return;
     // Un grafico nascosto (larghezza 0, il pannello storico chiuso) non decide niente: si
     // ridisegna quando torna visibile con una misura diversa da quella usata.
@@ -858,7 +868,7 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
     )
       render();
   });
-  resize.observe(root);
+  resize.observe(host);
   render();
   history = initChart("[data-history]");
   applyHistoryOption();
