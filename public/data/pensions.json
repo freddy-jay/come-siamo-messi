@@ -1,9 +1,9 @@
 {
   "source": {
-    "label": "Eurostat · spesa, entrate e beneficiari della protezione sociale; popolazione e previsioni demografiche per l'Italia",
-    "note": "Serie esterna dichiarata: non proviene da BDAP. Eurostat raccoglie e pubblica, in formato armonizzato, i dati che l'Italia trasmette tramite ISTAT nell'ambito di ESSPROS (Sistema europeo di statistiche integrate della protezione sociale) ed EUROPOP (previsioni di popolazione). Le entrate coprono l'intera protezione sociale, non le sole pensioni: il finanziamento è comune a tutte le prestazioni sociali, non tracciabile per singola prestazione.",
+    "label": "Eurostat · spesa, entrate e beneficiari della protezione sociale; occupati; popolazione e previsioni demografiche per l'Italia",
+    "note": "Serie esterna dichiarata: non proviene da BDAP. Eurostat raccoglie e pubblica, in formato armonizzato, i dati che l'Italia trasmette tramite ISTAT nell'ambito di ESSPROS (Sistema europeo di statistiche integrate della protezione sociale), dell'indagine sulle forze di lavoro (occupati) ed EUROPOP (previsioni di popolazione). Le entrate coprono l'intera protezione sociale, non le sole pensioni: il finanziamento è comune a tutte le prestazioni sociali, non tracciabile per singola prestazione.",
     "url": "https://ec.europa.eu/eurostat/databrowser/",
-    "retrievedAt": "2026-08-05T07:49:27.385Z",
+    "retrievedAt": "2026-09-30T17:52:52.010Z",
     "datasets": [
       {
         "id": "expenditureTotal",
@@ -70,6 +70,18 @@
         "code": "spr_pns_ben",
         "label": "Beneficiari di pensione, invalidità",
         "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/spr_pns_ben/A.TOTAL.TOTAL.DIS.T.PER.IT?format=SDMX-CSV"
+      },
+      {
+        "id": "beneficiariesTotal",
+        "code": "spr_pns_ben",
+        "label": "Beneficiari di pensione, totale: persone con almeno una pensione, contate una volta",
+        "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/spr_pns_ben/A.TOTAL.TOTAL.TOTAL.T.PER.IT?format=SDMX-CSV"
+      },
+      {
+        "id": "employed",
+        "code": "lfsi_emp_a",
+        "label": "Occupati da 15 a 64 anni, media annua (indagine sulle forze di lavoro)",
+        "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/lfsi_emp_a/A.EMP_LFS.T.Y15-64.THS_PER.IT?format=SDMX-CSV"
       },
       {
         "id": "population65",
@@ -351,9 +363,16 @@
     {
       "year": 2023,
       "total": 331851000000,
-      "oldAge": 229901000000,
-      "survivors": 49311000000,
-      "disability": 12770000000
+      "oldAge": 230094000000,
+      "survivors": 49184000000,
+      "disability": 12681000000
+    },
+    {
+      "year": 2024,
+      "total": 350367000000,
+      "oldAge": 246052000000,
+      "survivors": 51839000000,
+      "disability": 13503000000
     }
   ],
   "receipts": [
@@ -590,10 +609,17 @@
     },
     {
       "year": 2023,
-      "total": 637508000000,
-      "contributions": 308109000000,
-      "generalGovernment": 318093000000,
-      "other": 11306000000
+      "total": 636429000000,
+      "contributions": 306977000000,
+      "generalGovernment": 318125000000,
+      "other": 11327000000
+    },
+    {
+      "year": 2024,
+      "total": 670340000000,
+      "contributions": 319262000000,
+      "generalGovernment": 338480000000,
+      "other": 12598000000
     }
   ],
   "beneficiaries": [
@@ -1699,6 +1725,111 @@
       "age65": 619886,
       "age66": 616356,
       "age67": 612477
+    }
+  ],
+  "workersAndPensioners": [
+    {
+      "year": 2006,
+      "employed": null,
+      "pensioners": 16543737
+    },
+    {
+      "year": 2007,
+      "employed": null,
+      "pensioners": 16640272
+    },
+    {
+      "year": 2008,
+      "employed": null,
+      "pensioners": 16643396
+    },
+    {
+      "year": 2009,
+      "employed": 22147000,
+      "pensioners": 16591344
+    },
+    {
+      "year": 2010,
+      "employed": 21961000,
+      "pensioners": 16571414
+    },
+    {
+      "year": 2011,
+      "employed": 22037000,
+      "pensioners": 16531745
+    },
+    {
+      "year": 2012,
+      "employed": 21891000,
+      "pensioners": 16321632
+    },
+    {
+      "year": 2013,
+      "employed": 21420000,
+      "pensioners": 16108741
+    },
+    {
+      "year": 2014,
+      "employed": 21458000,
+      "pensioners": 15964002
+    },
+    {
+      "year": 2015,
+      "employed": 21634000,
+      "pensioners": 15864407
+    },
+    {
+      "year": 2016,
+      "employed": 21938000,
+      "pensioners": 15730028
+    },
+    {
+      "year": 2017,
+      "employed": 22161000,
+      "pensioners": 15692603
+    },
+    {
+      "year": 2018,
+      "employed": 22333000,
+      "pensioners": 15633707,
+      "flags": {
+        "employed": "b"
+      }
+    },
+    {
+      "year": 2019,
+      "employed": 22443000,
+      "pensioners": 15645340
+    },
+    {
+      "year": 2020,
+      "employed": 21721000,
+      "pensioners": 15645559
+    },
+    {
+      "year": 2021,
+      "employed": 21849000,
+      "pensioners": 15682545
+    },
+    {
+      "year": 2022,
+      "employed": 22412000,
+      "pensioners": 15694751
+    },
+    {
+      "year": 2023,
+      "employed": 22835000,
+      "pensioners": 15760850
+    },
+    {
+      "year": 2024,
+      "employed": 23150000,
+      "pensioners": 15813171
+    },
+    {
+      "year": 2025,
+      "employed": 23251000,
+      "pensioners": null
     }
   ]
 }
