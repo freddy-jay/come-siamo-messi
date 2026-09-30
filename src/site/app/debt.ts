@@ -704,6 +704,10 @@ export function restoreDebtLocation(): void {
   const requested = new URLSearchParams(window.location.search).get("scene");
   const scene = debtScenes.find(item => item.id === requested);
   const anchor = window.location.hash.slice(1);
+  // La prima scheda sta già sotto la frase-risposta, nella prima schermata: un ?scene= che nomina
+  // lei (lo scrive anche il link dell'altra lingua, senza che il lettore abbia toccato nulla) non
+  // fa scorrere la pagina, o il titolo e la risposta finirebbero sopra lo schermo.
+  if (!anchor && scene?.id === "stock") return;
   const sharedAnchor = ["debt-playground", "debt-playground-stage", "debito-esplora"].includes(anchor);
   const id = (!anchor || sharedAnchor) && scene ? debtSectionId(scene.id) : anchor;
   const target = id ? document.getElementById(id) : null;
