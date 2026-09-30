@@ -213,7 +213,13 @@ void test("/regioni apre con la domanda del menu e la risposta, senza mazzo di s
     ["../public/en/regioni.html", EN[question]]
   ] as const) {
     const html = await readFile(new URL(page, import.meta.url), "utf8");
-    assert.equal(/<h1[^>]*>([^<]*)<\/h1>/.exec(html)?.[1], title, `${page}: il titolo`);
+    // Un <br> è un a capo deciso dalla copia, non una parola.
+    const heading = /<h1[^>]*>([\s\S]*?)<\/h1>/
+      .exec(html)?.[1]
+      ?.replace(/<br\s*\/?>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    assert.equal(heading, title, `${page}: il titolo`);
     assert.match(html, /<p><span data-regions-lead><\/span> /, `${page}: la risposta la scrive il codice in apertura`);
     assert.doesNotMatch(html, /class="eyebrow"/, `${page}: niente occhiello sopra la domanda`);
   }

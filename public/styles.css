@@ -2263,6 +2263,7 @@ dialog h3 { margin-top: 32px; }
    scatole affiancate finché c'è spazio, le pillole (Mostra, Misura) larghe quanto i loro nomi. */
 .regions-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); align-items: start; gap: 12px; }
 .regions-controls .view-switch { grid-column: 1 / -1; justify-self: start; max-width: 100%; }
+.regions-stage-inner > .regions-controls { margin-top: 16px; }
 .regions-table-details summary { cursor: pointer; color: var(--primary); font-weight: 700; font-size: 14px; padding: 12px 0; }
 .regions-table-details small { display: block; color: var(--muted); font-weight: 400; font-size: 12px; }
 .regions-method { margin-top: 24px; padding: 16px 0 0; }

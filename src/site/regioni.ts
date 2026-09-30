@@ -269,17 +269,22 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
   const pills = (label: string, attribute: string, options: readonly SelectOption[]): string =>
     `<div class="view-switch regions-switch" role="group" aria-label="${escapeHtml(label)}">${options.map(option => `<button type="button" ${attribute}="${escapeHtml(option.value)}" aria-pressed="false">${escapeHtml(option.label)}</button>`).join("")}</div>`;
   const tableDetails = `<details class="regions-table-details"><summary>${escapeHtml(t`Tutti i valori in tabella`)}</summary><div class="europe-table-scroll" data-table></div></details>`;
-  const card = (id: string, labelledBy: string, head: string, controls: string): string =>
+  // Dove stanno i comandi, come nell'anatomia di /pensioni: sotto una serie storica dentro il palco,
+  // subito sotto il grafico (a 1280px nella colonna del grafico); sotto una classifica di un anno
+  // solo nel posto della fila degli anni (a 1280px nella colonna della risposta). Sul telefono,
+  // in tutti e due i casi, dopo il grafico.
+  type ControlsPlace = "stage" | "slot";
+  const card = (id: string, labelledBy: string, head: string, controls: string, place: ControlsPlace): string =>
     `<article class="analysis-playground playground-split" id="${id}" aria-labelledby="${labelledBy}">
       <header class="playground-head"><div>${head}<div class="playground-answer" data-answer></div></div></header>
-      <div class="playground-stage regions-stage"><div class="regions-stage-inner"><p class="regions-hint" data-hint></p><div class="regions-chart" data-chart role="img"></div><div data-notes></div></div></div>
-      <div class="playground-years regions-controls">${controls}</div>
+      <div class="playground-stage regions-stage"><div class="regions-stage-inner"><p class="regions-hint" data-hint></p><div class="regions-chart" data-chart role="img"></div><div data-notes></div>${place === "stage" ? `<div class="regions-controls">${controls}</div>` : ""}</div></div>
+      ${place === "slot" ? `<div class="playground-years regions-controls">${controls}</div>` : ""}
       <div class="playground-readout" data-readout></div>
       <footer class="playground-foot">${tableDetails}<details class="supporting-details card-method"><summary>${escapeHtml(t`Metodo e limiti`)}</summary><p data-boundary></p></details><p data-source></p></footer>
     </article>`;
 
   root.innerHTML = `
-    ${card("regions-residual", "regioni-title", "", select(t`Anno`, "year", yearOptions))}
+    ${card("regions-residual", "regioni-title", "", select(t`Anno`, "year", yearOptions), "slot")}
     ${card(
       "regions-history",
       "regions-history-title",
@@ -291,7 +296,8 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
         pills(t`Mostra`, "data-regions-show", [
           { value: "residuo", label: t`Residuo` },
           { value: "flussi", label: t`Entrate e spese` }
-        ])
+        ]),
+      "stage"
     )}
     ${
       stateSpending
@@ -308,7 +314,8 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
                 t`Anno`,
                 "stateYear",
                 [...stateSpending.years].reverse().map(item => ({ value: item, label: String(item) }))
-              )
+              ),
+            "slot"
           )}</details>`
         : ""
     }
