@@ -957,7 +957,7 @@ function renderWealthDepositsScene(ctx: AppContext): SceneView {
       ? t`L’indice ISTAT non copre tutti gli anni della serie: qui il confronto resta in euro come pubblicati.`
       : ctx.state.valueMode === "real"
         ? t`I valori sono già corretti per l’inflazione, in euro ${ctx.state.inflationBaseYear}: dal ${firstPoint.year} al ${latestPoint.year} la variazione è ${formatPercent(realChange)}.`
-        : t`Sono euro come pubblicati: in euro di oggi il ${firstPoint.year} varrebbe ${formatCompactMoney(realStart)}, quindi dal ${firstPoint.year} al ${latestPoint.year} la variazione al netto dell’inflazione è ${formatPercent(realChange)}. Per vederla sul grafico accendi «In euro di oggi», qui sotto.`;
+        : t`Sono euro come pubblicati: in euro di oggi il ${firstPoint.year} varrebbe ${formatCompactMoney(realStart)}, quindi dal ${firstPoint.year} al ${latestPoint.year} la variazione al netto dell’inflazione è ${formatPercent(realChange)}. Per vederla sul grafico accendi «In euro di oggi», qui sopra.`;
   return {
     controls: controlSelect(
       "measure",
@@ -1424,7 +1424,10 @@ export function createWealthPlayground(ctx: AppContext): PlaygroundController {
       },
       guard: () => !!(ctx.state.wealth && ctx.state.households),
       onControlChange: (_sceneId, key, selection) => {
-        // Cambiando misura o gruppo cambia la serie: l'anno scelto sull'altra non vale più.
+        // Cambiando misura o gruppo cambia la serie: l'anno scelto sull'altra non vale più, e la scheda
+        // torna all'ultimo. Vale per la misura scelta dal menu («Conti e depositi») come per quella
+        // scelta dall'interruttore sotto il grafico («Com'è cambiata nel tempo?»): anche i comandi sul
+        // palco passano da updateControl (playground.ts), e quindi da qui.
         if (key === "measure") delete selection["focus"];
         if (key === "tenure") delete selection["focus"];
       }

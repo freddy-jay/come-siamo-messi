@@ -228,8 +228,8 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
     selections[sceneId] = { ...selections[sceneId], ...restored };
   }
 
-  // Una scelta della scena, dal menu o dalla fila degli anni: la si scrive, la si lascia
-  // correggere alla pagina (onControlChange) e si ridisegna.
+  // Una scelta della scena, dal menu, dalla fila degli anni o da un comando sul palco: la si
+  // scrive, la si lascia correggere alla pagina (onControlChange) e si ridisegna.
   function updateControl(name: string, value: string): void {
     const sceneId = activeSceneId();
     if (fixedScene !== undefined) deck?.writeSceneId(ctx.state, sceneId);
@@ -436,13 +436,12 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
         event.preventDefault();
       }
       const target = mustBe(node, HTMLElement, "[data-stage-key]");
-      const sceneId = activeSceneId();
-      const selections = readSelections(ctx.state);
-      const selection = selections[sceneId] ?? {};
-      selection[must(target.dataset["stageKey"], "data-stage-key")] = must(target.dataset["stageValue"], "data-stage-value");
-      selections[sceneId] = selection;
-      render();
-      syncUrl();
+      // Un comando sul palco (l'interruttore della misura sotto il grafico, un pulsante della
+      // legenda) è una scelta come un menu: passa da updateControl, e la pagina la corregge con le
+      // stesse regole (onControlChange). Prima non ci passava, e sulla ricchezza cambiare misura
+      // azzerava l'anno scelto dal menu di «Conti e depositi» ma non dall'interruttore di «Com'è
+      // cambiata nel tempo?».
+      updateControl(must(target.dataset["stageKey"], "data-stage-key"), must(target.dataset["stageValue"], "data-stage-value"));
     };
     stage.addEventListener("click", selectStageTarget);
     stage.addEventListener("keydown", selectStageTarget);
