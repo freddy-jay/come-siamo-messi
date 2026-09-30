@@ -61,6 +61,11 @@ export interface EChartsRichStyle {
   readonly fontWeight?: number | undefined;
   readonly fontFamily?: string | undefined;
   readonly overflow?: string | undefined;
+  // Un blocco senza testo, pieno di un colore: il pallino dell'Italia accanto al suo nome
+  // nella classifica di /europa.
+  readonly height?: number | undefined;
+  readonly backgroundColor?: string | undefined;
+  readonly borderRadius?: number | undefined;
 }
 
 // Il parametro dei formatter è dichiarato never perché ogni grafico ne riceve uno diverso
@@ -109,7 +114,8 @@ export interface EChartsAxisLabel {
   readonly overflow?: string | undefined;
   readonly hideOverlap?: boolean | undefined;
   readonly rich?: Readonly<Record<string, EChartsRichStyle>> | undefined;
-  readonly interval?: ((index: number) => boolean) | undefined;
+  // 0 vuol dire "scrivi tutte le etichette": senza, ECharts ne salta alcune quando le crede strette.
+  readonly interval?: number | ((index: number) => boolean) | undefined;
   readonly formatter?: string | ((value: never, index: never) => string) | undefined;
 }
 
@@ -213,6 +219,16 @@ export interface EChartsGraphicText {
   readonly left?: number | string | undefined;
   readonly right?: number | undefined;
   readonly rotation?: number | undefined;
+}
+
+// Una fascia disegnata sotto le serie, in pixel del riquadro: la riga dell'Italia nella
+// classifica di /europa, che deve prendere anche la colonna dei nomi, fuori dalla griglia.
+export interface EChartsGraphicRect {
+  readonly type: "rect";
+  readonly silent?: boolean | undefined;
+  readonly z?: number | undefined;
+  readonly shape: { readonly x: number; readonly y: number; readonly width: number; readonly height: number; readonly r?: number | undefined };
+  readonly style: { readonly fill: string };
 }
 
 // ---------------------------------------------------------------------------
@@ -339,7 +355,7 @@ export interface EChartsOption {
   readonly xAxis?: EChartsAxis | readonly EChartsAxis[] | undefined;
   readonly yAxis?: EChartsAxis | readonly EChartsAxis[] | undefined;
   readonly series?: readonly EChartsSeries[] | undefined;
-  readonly graphic?: readonly EChartsGraphicText[] | undefined;
+  readonly graphic?: readonly (EChartsGraphicText | EChartsGraphicRect)[] | undefined;
 }
 
 // ---------------------------------------------------------------------------

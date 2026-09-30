@@ -76,6 +76,7 @@ const THEME: Readonly<Theme> = {
   onDarkGrid: "onDarkGrid",
   onDarkLabel: "onDarkLabel",
   italyBlue: "italyBlue",
+  rowItaly: "rowItaly",
   aggregateGrey: "aggregateGrey",
   barGrey: "barGrey",
   countryPalette: ["country1", "country2", "country3", "country4"],

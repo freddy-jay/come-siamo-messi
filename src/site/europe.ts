@@ -212,33 +212,40 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
     .sort((a, b) => metricNames[a].localeCompare(metricNames[b], locale))
     .map(metric => option(metric, metricNames[metric]))
     .join("");
-  const unitOptions = Object.entries(units)
-    .map(([id, name]) => option(id, name))
-    .join("");
+  // Le misure sono tre: pillole del design system (.view-switch), non un menu a tendina, perché
+  // un menu nasconde le scelte e tre scelte stanno in vista. Sul pulsante va il nome breve; quello
+  // per esteso resta sotto la risposta e sopra le barre.
+  const unitButtons: Record<EuropeDisplayUnit, string> = { gdp: t`% del PIL`, spending: t`% della spesa`, perCapita: t`€ per abitante` };
+  // L'ordine della scheda è quello del test del cittadino: la risposta, il grafico, poi i comandi.
+  // Voce, misura e anno stanno sotto le barre e fuori da [data-output], che si nasconde quando la
+  // scelta non ha anni in comune: resta così la strada per cambiarla.
   root.innerHTML = `
-    <div class="europe-answer" data-answer></div>
-    <div class="europe-controls">
-      ${full ? `<label class="field-box"><span>${escapeHtml(t`Che cosa confrontiamo`)}</span><select data-control="metric">${metricOptions}</select></label>` : ""}
-      <label class="field-box"><span>${escapeHtml(t`Misura`)}</span><select data-control="unit" aria-describedby="${escapeHtml(shareHelpId)}">${unitOptions}</select></label>
-      <p class="europe-chart-hint" id="${escapeHtml(shareHelpId)}" data-share-help hidden></p>
-    </div>
-
+    <div class="europe-answer" data-answer data-output></div>
     <p class="europe-announcement" role="status" data-announcement></p>
-    <div data-output>
-      <div class="europe-visuals"><section class="europe-panel europe-ranking">
-        <div class="europe-chart-heading"><h2 data-heading></h2><label class="field-box europe-year-label"><span>${escapeHtml(t`Anno`)}</span><select data-control="year"></select></label></div>
-        <p class="europe-chart-hint" data-ranking-subject></p>
-        <p class="europe-chart-hint" data-ranking-note></p>
-        <p class="europe-chart-hint europe-benchmark" data-benchmark></p>
-        <div class="europe-bars" data-bars role="img"></div>
-        <button type="button" class="europe-expand" data-expand aria-expanded="false">${escapeHtml(t`Apri la classifica completa`)}</button>
-        <p data-coverage></p>
-        <p class="europe-chart-hint" data-flags></p>
-        <p class="europe-chart-hint" data-missing></p>
-        <details class="europe-history-details"><summary>${escapeHtml(t`Tutti i valori in tabella`)}</summary><div data-ranking></div><p class="europe-chart-hint" data-ranking-table-note></p></details>
-        <p class="europe-panel-foot" data-ranking-source></p>
+    <div class="europe-visuals"><section class="europe-panel europe-ranking">
+        <div data-output>
+          <div class="europe-chart-heading"><h2 data-heading></h2></div>
+          <p class="europe-chart-hint" data-ranking-subject></p>
+          <p class="europe-chart-hint" data-ranking-note></p>
+          <p class="europe-chart-hint europe-benchmark" data-benchmark></p>
+          <div class="europe-bars" data-bars role="img"></div>
+          <button type="button" class="europe-expand" data-expand aria-expanded="false">${escapeHtml(t`Apri la classifica completa`)}</button>
+        </div>
+        <div class="europe-controls">
+          ${full ? `<label class="field-box"><span>${escapeHtml(t`Che cosa confrontiamo`)}</span><select data-control="metric">${metricOptions}</select></label>` : ""}
+          <label class="field-box"><span>${escapeHtml(t`Anno`)}</span><select data-control="year"></select></label>
+          <div class="view-switch europe-unit-switch" role="group" aria-label="${escapeHtml(t`Misura`)}" aria-describedby="${escapeHtml(shareHelpId)}" data-unit-switch>${DISPLAY_UNITS.map(unit => `<button type="button" data-europe-unit="${unit}" aria-pressed="false">${escapeHtml(unitButtons[unit])}</button>`).join("")}</div>
+          <p class="europe-chart-hint" id="${escapeHtml(shareHelpId)}" data-share-help hidden></p>
+        </div>
+        <div data-output>
+          <p data-coverage></p>
+          <p class="europe-chart-hint" data-flags></p>
+          <p class="europe-chart-hint" data-missing></p>
+          <details class="europe-history-details"><summary>${escapeHtml(t`Tutti i valori in tabella`)}</summary><div data-ranking></div><p class="europe-chart-hint" data-ranking-table-note></p></details>
+          <p class="europe-panel-foot" data-ranking-source></p>
+        </div>
       </section>
-      <details class="europe-panel europe-history-panel" data-history-disclosure open><summary>${escapeHtml(t`Come è cambiato nel tempo`)}</summary>
+      <details class="europe-panel europe-history-panel" data-history-disclosure data-output open><summary>${escapeHtml(t`Come è cambiato nel tempo`)}</summary>
         <p data-history-subject></p>
         <p class="europe-chart-hint" data-history-selection></p>
         <details class="europe-country-picker"><summary>${escapeHtml(t`Aggiungi o rimuovi paesi`)}</summary><fieldset data-history-countries><legend>${escapeHtml(t`Paesi e aggregati nella serie storica`)}</legend></fieldset></details>
@@ -249,7 +256,6 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
         <details class="europe-history-details"><summary>${escapeHtml(t`Apri tutti i valori storici`)}</summary><div class="europe-table-scroll" data-history-table></div><p class="europe-chart-hint" data-history-table-note></p></details>
         <p class="europe-panel-foot" data-history-source></p>
       </details></div>
-    </div>
     <details class="europe-method"><summary>${escapeHtml(t`Fonti e metodo di calcolo`)}</summary><div data-method></div></details>`;
 
   const el = (selector: string): HTMLElement => mustBe(root.querySelector(selector), HTMLElement, selector);
@@ -293,14 +299,9 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
     if (full) selectEl('[data-control="metric"]').value = state.metric;
     const oldYear = state.year;
     const oldUnit = state.unit;
-    const shareOption = mustBe(
-      root.querySelector('[data-control="unit"] option[value="spending"]'),
-      HTMLOptionElement,
-      '[data-control="unit"] option[value="spending"]'
-    );
-    shareOption.disabled = ["debt", "TOTAL", "pensions"].includes(state.metric);
-    // La nota sta accanto al menu "Misura", non due blocchi più in basso: spiega perché una voce
-    // del menu è grigia, e sotto il numero grande sembrava invece un limite del numero stesso.
+    const shareInapplicable = ["debt", "TOTAL", "pensions"].includes(state.metric);
+    // La nota sta accanto alle pillole della misura, non due blocchi più in basso: spiega perché
+    // la quota sulla spesa non c'è, e sotto il numero grande sembrava invece un limite del numero.
     const shareHelpText: Partial<Record<EuropeChartMetric, string>> = {
       debt: t`Per il debito la % della spesa non si applica: si accumula negli anni, non è una spesa annuale.`,
       pensions: t`Per le pensioni la % della spesa non si applica: queste pensioni includono regimi pubblici e privati.`,
@@ -309,8 +310,17 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
     const shareHelp = shareHelpText[state.metric];
     el("[data-share-help]").textContent = shareHelp ?? "";
     el("[data-share-help]").hidden = !shareHelp;
-    if (shareOption.disabled && state.unit === "spending") state.unit = "gdp";
-    selectEl('[data-control="unit"]').value = state.unit;
+    if (shareInapplicable && state.unit === "spending") state.unit = "gdp";
+    // Una pillola che non si può premere non si mostra: la nota qui sopra dice perché manca. Le
+    // pillole si disegnano una volta sola e qui cambiano solo stato e visibilità, così il fuoco
+    // resta sul pulsante appena premuto.
+    root.querySelectorAll("[data-europe-unit]").forEach(node => {
+      const button = mustBe(node, HTMLButtonElement, "[data-europe-unit]");
+      const unit = button.dataset["europeUnit"];
+      button.hidden = unit === "spending" && shareInapplicable;
+      button.classList.toggle("active", unit === state.unit);
+      button.setAttribute("aria-pressed", String(unit === state.unit));
+    });
     const years = availableYears(snapshot, state.metric, state.unit, geos);
     const chosenYear = state.year;
     if (chosenYear === null || !years.includes(chosenYear)) state.year = years.at(-1) ?? null;
@@ -329,8 +339,9 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
     ];
     if (oldUnit !== state.unit) notices.push(t`Misura aggiornata a % del PIL: la quota sulla spesa totale non si applica a questo indicatore.`);
     el("[data-announcement]").textContent = notices.filter(Boolean).join(" ");
-    el("[data-output]").hidden = !years.length;
-    el("[data-answer]").hidden = !years.length;
+    root.querySelectorAll("[data-output]").forEach(node => {
+      mustBe(node, HTMLElement, "[data-output]").hidden = !years.length;
+    });
     const unitHelp =
       state.unit === "gdp"
         ? t`Quanto pesa sull’economia del Paese. Fonte: Eurostat.`
@@ -390,10 +401,7 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
         : t`I primi 4 paesi e l’Italia, con la sua posizione reale: ${italyIndex - 4} paesi non sono mostrati.`;
     el("[data-answer]").innerHTML =
       `<div class="europe-result-main"><span>${escapeHtml(t`Italia`)} · ${escapeHtml(metricNames[state.metric])} · ${year}</span><strong>${showCell(italy)}</strong><span>${escapeHtml(units[state.unit])}</span></div>
-      <div class="europe-result-context"><strong>${escapeHtml(italyRank ? t`${italyRank.rank}ª su ${ranks.rows.length}` : t`Non disponibile`)}</strong><span>${escapeHtml(t`tra gli Stati UE con dati, dal valore più alto al più basso`)}${italyRank?.tied ? ` · ${escapeHtml(t`a pari merito`)}` : ""}</span>
-      <!-- Lo scarto è una sottrazione fatta dal portale: niente grassetto, che lo faceva sembrare
-           il dato più solido dei tre, e la dicitura accanto al numero, non solo nel metodo. -->
-      <p>${escapeHtml(t`UE-27 nel complesso: ${format(aggregate.value)} (Eurostat). Differenza Italia-UE27: ${gap(italy.value, aggregate.value)}, calcolo del portale.`)}</p></div>
+      <div class="europe-result-context"><strong>${escapeHtml(italyRank ? t`${italyRank.rank}ª su ${ranks.rows.length}` : t`Non disponibile`)}</strong><span>${escapeHtml(t`tra gli Stati UE con dati, dal valore più alto al più basso`)}${italyRank?.tied ? ` · ${escapeHtml(t`a pari merito`)}` : ""}</span></div>
       <p class="europe-result-note">${escapeHtml(unitHelp)}${state.metric === "pensions" ? ` ${escapeHtml(t`Pensioni: regimi collettivi pubblici e privati (ESSPROS).`)}` : ""}</p>`;
     const rankSaid = italyRank ? t`${italyRank.rank}ª su ${ranks.rows.length}` : t`posizione non disponibile`;
     // Il valore porta già il simbolo (% o €): qui serve solo la coda che dice di che cosa è quota,
@@ -405,7 +413,12 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
       el("[data-announcement]").innerHTML =
         `<span class="visually-hidden">${escapeHtml(t`${metricNames[state.metric]}, Italia ${year}: ${format(italy.value)} ${unitSaid}, ${rankSaid}.`)}</span>${escapeHtml(el("[data-announcement]").textContent)}`;
     renderLead(italy, italyRank, ranks, aggregate);
-    el("[data-benchmark]").textContent = t`Riferimento UE-27: ${format(aggregate.value)}, Italia inclusa.`;
+    // Il valore UE-27 e lo scarto stanno accanto alla linea tratteggiata che li disegna, non più nel
+    // riquadro della risposta: la frase d’apertura dice già il valore UE-27, e tre volte lo stesso
+    // numero nella prima schermata spingevano le barre fuori. Lo scarto è una sottrazione del
+    // portale, e lo dice accanto al numero.
+    el("[data-benchmark]").textContent =
+      `${t`Riferimento UE-27: ${format(aggregate.value)}, Italia inclusa.`} ${t`Differenza Italia-UE27: ${gap(italy.value, aggregate.value)}, calcolo del portale.`}`;
     el("[data-missing]").textContent = ranks.missing.length ? t`Dati non disponibili` + ": " + ranks.missing.map(geo => label(geo)).join(", ") : "";
     el("[data-coverage]").textContent =
       ranks.rows.length < 27 ? t`${ranks.rows.length} paesi su 27 con dati nel ${year}. Aggregati esclusi dalla classifica.` : "";
@@ -503,16 +516,38 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
     // di ECharts: carattere di ripiego del browser, 13px, tooltip bianco anche nel tema scuro.
     const theme = siteTheme();
     const barsNode = el("[data-bars]");
-    barsNode.style.height = `${visibleRows.length * theme.chart.row + 55}px`;
+    const barsHeight = visibleRows.length * theme.chart.row + 55;
+    barsNode.style.height = `${barsHeight}px`;
     bars?.resize();
     const barSize = barThickness(theme, barsNode.clientWidth);
-    // Lo spazio delle etichette è dichiarato (8 di margine + i 116 dei due blocchi qui sotto)
+    // La riga dell'Italia: una fascia del fondo delle tabelle (--row-italy) larga quanto il
+    // grafico, nomi compresi, e un pallino azzurro accanto al nome. Il nome resta dello stesso
+    // peso degli altri: prima era in grassetto, e il grassetto diceva "più importante" di un
+    // paese che nella classifica è uno dei ventisette.
+    const grid = chartGrid(theme, { left: 128, right: 80, containLabel: false });
+    const { top: gridTop, bottom: gridBottom } = theme.chart.inset;
+    const band = (barsHeight - gridTop - gridBottom) / Math.max(visibleRows.length, 1);
+    const italyRow = visibleRows.findIndex(row => row.geo === "IT");
+    const dot = theme.chart.radius * 2;
+    // Lo spazio delle etichette è dichiarato (8 di margine + i 120 dei blocchi qui sotto)
     // invece che misurato da containLabel: alla prima resa containLabel ne riservava meno e la
     // colonna delle posizioni finiva fuori dal riquadro, per ricomparire solo al primo tocco.
     bars?.setOption(
       {
         animation: false,
-        grid: chartGrid(theme, { left: 128, right: 80, containLabel: false }),
+        grid,
+        graphic:
+          italyRow < 0
+            ? []
+            : [
+                {
+                  type: "rect",
+                  silent: true,
+                  z: 0,
+                  shape: { x: 0, y: gridTop + italyRow * band, width: barsNode.clientWidth, height: band, r: theme.chart.radius },
+                  style: { fill: theme.rowItaly }
+                }
+              ],
         tooltip: {
           ...chartTooltip(theme, "item"),
           formatter: (p: EuropeIndexParam): string => {
@@ -527,21 +562,25 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
         yAxis: {
           type: "category",
           inverse: true,
-          data: visibleRows.map(row => {
-            const tag = row.geo === "IT" ? "b" : "n";
-            return { value: `{r${tag}|${row.rank}${row.tied ? "=" : ""}}{${tag}|${label(row.geo)}}` };
-            // 32px bastano al numero più lungo con il segno di pari merito ("27="), 84 al nome più lungo
-            // ("Lussemburgo"): insieme fanno i 116 riservati da grid.left, meno gli 8 di margine.
-          }),
-          // La posizione è un numero in colonna (Roboto Mono), il nome un nome (Titillium); l'Italia
-          // in grassetto in tutti e due i blocchi.
+          // 24px bastano al numero più lungo con il segno di pari merito ("27="), 14 al pallino e al
+          // suo stacco, 82 al nome più lungo ("Lussemburgo"): insieme fanno i 120 riservati da
+          // grid.left, meno gli 8 di margine. Gli altri paesi hanno lo stesso stacco vuoto, così i
+          // nomi restano in colonna.
+          data: visibleRows.map(row => ({
+            value: `{rank|${row.rank}${row.tied ? "=" : ""}}${row.geo === "IT" ? "{italy| }{gap| }" : "{none| }"}{name|${label(row.geo)}}`
+          })),
+          // La posizione è un numero in colonna (Roboto Mono), il nome un nome (Titillium), tutti
+          // allo stesso peso.
           axisLabel: {
             ...chartName(theme),
             rich: {
-              rn: { width: 32, align: "left", ...chartNumber(theme, false, theme.ink) },
-              rb: { width: 32, align: "left", ...chartNumber(theme, true) },
-              n: { width: 84, align: "left", overflow: "truncate", ...chartName(theme) },
-              b: { width: 84, align: "left", overflow: "truncate", ...chartName(theme, true) }
+              rank: { width: 24, align: "left", ...chartNumber(theme, false, theme.ink) },
+              // Ogni blocco dichiara align: "left": un blocco senza, in mezzo alla riga, fa centrare
+              // a ECharts anche quelli che seguono, e i nomi uscivano dalla colonna.
+              italy: { width: dot, height: dot, align: "left", backgroundColor: theme.italyBlue, borderRadius: theme.chart.radius },
+              gap: { width: 6, align: "left" },
+              none: { width: dot + 6, align: "left" },
+              name: { width: 82, align: "left", overflow: "truncate", ...chartName(theme) }
             }
           },
           axisTick: { show: false },
@@ -574,7 +613,9 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
             barGap: "-100%",
             barMaxWidth: barSize,
             itemStyle: { color: "transparent" },
-            data: visibleRows.map(row => row.value),
+            // Sulla riga dell'Italia la pastiglia del numero prende il fondo della fascia, o
+            // resterebbe un rettangolo bianco dentro la riga azzurra.
+            data: visibleRows.map(row => (row.geo === "IT" ? { value: row.value, label: { backgroundColor: theme.rowItaly } } : row.value)),
             label: {
               show: true,
               position: "right",
@@ -679,7 +720,7 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
     };
     const measure =
       state.unit === "gdp"
-        ? t`vale ${article(italyValue)}${format(italyValue)} del PIL`
+        ? t`vale ${article(italyValue)}${format(italyValue)} del prodotto interno lordo (PIL)`
         : state.unit === "spending"
           ? t`assorbe ${article(italyValue)}${format(italyValue)} della spesa pubblica`
           : t`vale ${format(italyValue)} per abitante`;
@@ -696,7 +737,9 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
     const tied = italyRank?.tied ? ` (${t`a pari merito`})` : "";
     // "scuola" mandava a vuoto: nel menu la voce si chiama "Istruzione" e chi la cercava alla S
     // non la trovava. Le quattro parole citate sono ora i nomi esatti di quattro voci del menu.
-    lead.textContent = `${t`Nel ${state.year} ${subject} ${measure}: ${position}${tied}.`} ${t`UE-27 nel complesso: ${format(aggregate.value)}.`} ${t`Cambia voce e misura qui sotto: sanità, istruzione, difesa, pensioni.`}`;
+    // La risposta in grassetto, come su /pensioni: il resto della frase (il riferimento UE-27 e
+    // l’invito ai comandi) resta nel colore della frase d’apertura. PIL si scioglie la prima volta.
+    lead.innerHTML = `<b>${escapeHtml(t`Nel ${state.year} ${subject} ${measure}: ${position}${tied}.`)}</b> ${escapeHtml(t`UE-27 nel complesso: ${format(aggregate.value)}.`)} ${escapeHtml(t`Cambia voce e misura qui sotto: sanità, istruzione, difesa, pensioni.`)}`;
   }
 
   function renderMethod(): void {
@@ -749,13 +792,27 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
       case "metric":
         state.metric = pick(chartMetrics, value, "la voce del confronto");
         break;
-      case "unit":
-        state.unit = pick(DISPLAY_UNITS, value, "la misura del confronto");
-        break;
       default:
         throw new PortalError(`Controllo inatteso nel confronto europeo: ${control}`);
     }
     // Il lettore ha cambiato voce, misura o anno: l'annuncio dice il numero nuovo, una volta sola.
+    announceNext = true;
+    render();
+  });
+  // Le pillole della misura: stesso effetto dei due menu (la serie storica torna ai paesi della
+  // classifica, l'annuncio dice il numero nuovo), ma con un tocco solo.
+  el("[data-unit-switch]").addEventListener("click", event => {
+    const found = mustBe(event.target, Element, "bersaglio del clic sulle pillole della misura").closest("[data-europe-unit]");
+    if (!found) return;
+    const unit = pick(
+      DISPLAY_UNITS,
+      must(mustBe(found, HTMLElement, "[data-europe-unit]").dataset["europeUnit"], "misura della pillola"),
+      "la misura del confronto"
+    );
+    if (unit === state.unit) return;
+    state.unit = unit;
+    state.historyGeos = null;
+    state.historyHidden = [];
     announceNext = true;
     render();
   });

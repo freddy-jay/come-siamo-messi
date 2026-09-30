@@ -138,6 +138,8 @@ export interface Theme {
   readonly onDarkGrid: string;
   readonly onDarkLabel: string;
   readonly italyBlue: string;
+  // Il fondo della riga dell’Italia nelle classifiche fra paesi: lo stesso della riga nelle tabelle.
+  readonly rowItaly: string;
   readonly aggregateGrey: string;
   readonly barGrey: string;
   readonly countryPalette: CountryPalette;
@@ -257,6 +259,7 @@ function readTheme(): Theme {
 
     // Confronti fra paesi.
     italyBlue: read("--italy-blue"),
+    rowItaly: read("--row-italy"),
     aggregateGrey: read("--aggregate-grey"),
     barGrey: read("--bar-grey"),
     countryPalette,

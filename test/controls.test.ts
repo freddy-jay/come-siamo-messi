@@ -118,7 +118,6 @@ const PILLS = [
   ".stack-legend button",
   ".sankey-toolbar-actions button",
   ".tax-average",
-  ".regions-back",
   ".year-chip",
   ".timeline-action",
   ".playground-share"
@@ -200,8 +199,12 @@ void test("ogni campo è una scatola con l'etichetta dentro, nelle pagine e nei 
 
 void test("/europa e /redditi usano il campo del sito", async () => {
   const europe = readSiteModule("europe.ts");
-  for (const control of ["metric", "unit", "year"])
+  for (const control of ["metric", "year"])
     assert.match(europe, new RegExp(`<label class="field-box[^"]*"><span>[^<]*</span><select data-control="${control}"`), `il menu ${control} di /europa`);
+  // La misura ha tre scelte: un menu da cinque voci o meno diventa la fila di pillole del design
+  // system (.view-switch), con il nome del gruppo per chi usa un lettore di schermo.
+  assert.match(europe, /<div class="view-switch[^"]*" role="group" aria-label="[^"]+"[^>]*data-unit-switch>/, "la misura di /europa è una fila di pillole");
+  assert.doesNotMatch(europe, /data-control="unit"/, "la misura di /europa non è più un menu a tendina");
   for (const page of ["public/redditi.html", "public/en/redditi.html"]) {
     const html = await readText(page);
     assert.match(

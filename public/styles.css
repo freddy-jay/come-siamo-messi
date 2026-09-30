@@ -1549,6 +1549,16 @@ i.mix-financial { background: var(--stack-3); }
 /* La risposta scritta dal codice dentro la frase-risposta, quando la pagina la separa dal resto
    (/debito-pubblico): in grassetto e nell'inchiostro, il resto della frase resta attenuato. */
 .section-heading > p b { color: var(--ink); }
+/* Le pagine che aprono con la domanda del menu e la risposta scritta dal codice (/regioni, /europa):
+   la risposta è più alta della domanda, e con le due colonne allineate in fondo la domanda
+   scendeva lasciando 110-140px vuoti in alto a sinistra a 1280px. Qui partono tutte e due in alto,
+   e le colonne sono uguali: la domanda va su due righe e la risposta su meno righe, così le due
+   altezze si avvicinano invece di lasciare il vuoto sotto la domanda. Sotto i 1200px la testata
+   è già una colonna sola. */
+.section-heading.question-heading { align-items: start; }
+@media (min-width: 1200px) {
+  .section-heading.question-heading { grid-template-columns: 1fr 1fr; }
+}
 .theme-strip { display: grid; grid-template-columns: repeat(6, 1fr); border-block: 1px solid var(--line); }
 .theme-pill { min-height: 138px; padding: 20px 16px; display: flex; flex-direction: column; align-items: flex-start; border: 0; border-right: 1px solid var(--line); color: var(--ink); background: transparent; text-align: left; cursor: pointer; }
 .theme-pill:last-child { border-right: 0; }
@@ -1913,7 +1923,7 @@ dialog h3 { margin-top: 32px; }
    allegato dell'altra. I 10px sopra e sotto portano la riga a 44px di area toccabile e mettono il
    testo alla stessa altezza del titolo di sinistra, centrato nei primi 44px della sua riga. */
 .europe-history-panel > summary { color: var(--ink); padding: 12px 0; min-height: 44px; cursor: pointer; }
-.europe-controls { max-width: 720px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.europe-controls { max-width: 720px; margin: 16px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .europe-announcement { color: var(--muted); font-size: 14px; }
 .europe-announcement:empty { display: none; }
 .europe-panel { min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
@@ -1963,7 +1973,6 @@ dialog h3 { margin-top: 32px; }
    "risposta", non "Italia". L'azzurro dell'Italia sta nelle linee, nelle barre e nelle pastiglie. */
 .europe-result-main > strong { display: block; color: var(--primary); font-size: clamp(32px, 9vw, 40px); line-height: 1.2; margin: 8px 0; }
 .europe-result-context > strong { display: block; color: var(--ink); font-size: 20px; line-height: 1.2; margin: 4px 0; }
-.europe-result-context p { font-size: 14px; margin: 8px 0 0; }
 .europe-result-note { grid-column: 1 / -1; font-size: 14px; color: var(--muted); margin: 0; }
 .europe-chart-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 /* Il titolo sta nei primi 44px della riga, alla stessa altezza del titolo della scheda accanto;
@@ -2002,10 +2011,10 @@ dialog h3 { margin-top: 32px; }
 /* --- pagina Europa (e riquadro europeo dentro /debito-pubblico): correzioni della critica --- */
 /* La nota sulla misura sta dentro il blocco dei controlli, a tutta larghezza sotto le tendine. */
 .europe-controls .europe-chart-hint { grid-column: 1 / -1; margin: 0; }
-/* Il menu dell'anno aveva l'etichetta nascosta: era l'unico controllo della pagina senza nome
-   scritto, e cambia anche il numero grande e la frase d'apertura, non solo le barre accanto. Ora
-   è un campo come gli altri; accanto al titolo non si stringe sotto la larghezza dell'anno. */
-.europe-year-label { flex: none; }
+/* Le tre misure sono pillole del design system (.view-switch) su una riga sola, larghe quanto i
+   loro nomi e non quanto la colonna: sotto la voce e l'anno, prima della nota che dice perché
+   la quota sulla spesa a volte manca. */
+.europe-unit-switch { grid-column: 1 / -1; justify-self: start; max-width: 100%; }
 /* Piè di scheda con la fonte, come le altre schede del sito: chi legge o condivide solo la
    classifica deve vedere da dove vengono i numeri senza aprire il pannello del metodo. */
 .europe-panel-foot { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
@@ -2032,6 +2041,8 @@ dialog h3 { margin-top: 32px; }
   /* Una tendina per riga: a due colonne il testo utile era 135px e 8 voci su 13 non ci stavano
      ("Cultura, ricreazione e religione" ne misura 211). */
   .europe-controls { grid-template-columns: 1fr; }
+  /* A 390px le tre pillole stanno su una riga con 10px di lato invece di 16. */
+  .europe-unit-switch button, .regions-switch button { padding-inline: 10px; }
 }
 
 .account-ledger, .account-flow-toggle { display: none; }
@@ -2248,30 +2259,28 @@ dialog h3 { margin-top: 32px; }
 .regions-stage { min-height: 0; padding: 20px 12px; }
 .regions-stage-inner { width: min(100%, 1020px); }
 .regions-hint { margin: 0 0 8px; color: var(--muted); font-size: 14px; }
-.regions-hint b { color: var(--primary); }
 .regions-chart { width: 100%; height: 300px; }
 .regions-chart.tall { height: 600px; }
-.regions-back { min-height: 44px; padding: 8px 16px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--card); color: var(--primary); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
-.regions-back:hover { background: var(--paper); }
-.regions-readout .pos { color: var(--primary); }
-.regions-readout .neg { color: var(--primary); }
-.regions-table-details { padding: 0 20px; border-top: 1px solid var(--line); }
+/* I comandi di una scheda stanno sotto il grafico, nel posto della fila degli anni: i menu sono
+   scatole affiancate finché c'è spazio, le pillole (Mostra, Misura) larghe quanto i loro nomi. */
+.regions-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); align-items: start; gap: 12px; }
+.regions-controls .view-switch { grid-column: 1 / -1; justify-self: start; max-width: 100%; }
+.regions-stage-inner > .regions-controls { margin-top: 16px; }
+/* La tabella sta nel piede della scheda, che è una griglia: senza min-width: 0 la colonna si
+   allargava quanto la tabella aperta (celle senza a capo) e il piede usciva dalla scheda, con il
+   metodo e la fonte tagliati a destra. Così la colonna resta larga quanto la scheda e la tabella
+   scorre dentro il suo riquadro. */
+.regions-table-details { min-width: 0; }
 .regions-table-details summary { cursor: pointer; color: var(--primary); font-weight: 700; font-size: 14px; padding: 12px 0; }
 .regions-table-details small { display: block; color: var(--muted); font-weight: 400; font-size: 12px; }
 .regions-method { margin-top: 24px; padding: 16px 0 0; }
 .regions-method p { margin: 0 0 12px; }
-.regions-method a, .regions-playground .playground-foot a { color: var(--primary); font-weight: 700; }
-@media (max-width: 767px) {
-  .regions-playground .playground-controls .regions-back { grid-column: 1 / -1; }
-}
+.regions-method a { color: var(--primary); font-weight: 700; }
 @media (min-width: 992px) {
   .regions-stage { padding: 32px 32px; }
   .regions-chart { height: 360px; }
   .regions-chart.tall { height: 690px; }
-  .regions-table-details { padding: 0 32px; }
 }
-[data-regions] .question-card small { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; font-weight: 600; }
-[data-regions] .question-card[aria-selected="true"] small { color: var(--on-primary); }
 
 /* "Come va l'Italia?" (lavoro, crescita, pressione fiscale): schede del sito con i governi sullo sfondo. */
 .come-va-page .section-heading { margin-bottom: 24px; }
@@ -2387,7 +2396,7 @@ dialog h3 { margin-top: 32px; }
    .load-more, che eredita display: inline-flex da .button e finora restava in pagina
    anche quando renderCatalog lo dichiarava nascosto. */
 .hero-proof[hidden], .theme-strip[hidden], .catalog-tools[hidden], .results-line[hidden],
-.view-switch-note[hidden], .load-more[hidden], .europe-answer[hidden] { display: none; }
+.view-switch-note[hidden], .load-more[hidden], .europe-answer[hidden], .europe-visuals > .europe-panel[hidden] { display: none; }
 
 /* La pastiglia di copertura ora vive dentro una cella, per poterle premettere il nome
    della colonna quando l'intestazione non si vede (vedi il blocco mobile qui sotto). */
@@ -2437,30 +2446,18 @@ dialog h3 { margin-top: 32px; }
 /* Pagina /regioni: correzioni della critica di design. Regole solo di questa pagina,
    aggiunte in coda per non riscrivere quelle condivise. */
 
-/* L'intestazione del sito è fissa e alta 70px sotto i 1020px: senza questo margine il
-   salto dalla domanda 1 alla domanda 2 nasconde l'occhiello e la prima riga del titolo,
-   cioè il nome della regione appena scelta, che è la conferma di quel che è successo. */
-.regions-playground { scroll-margin-top: 64px; }
-
 /* Il testo non indossa mai il colore del dato: la tinta sta nella pastiglia, la parola
    resta nel colore del testo. Il teal var(--accent) come testo dava 3,2:1, sotto il minimo AA. */
 .regions-hint .regions-key { display: inline-flex; align-items: center; gap: 4px; color: var(--ink); font-weight: 700; white-space: nowrap; }
 .regions-hint .regions-key i { width: 14px; height: 6px; border-radius: var(--radius); }
-/* L'avvertenza sul cambio di perimetro della domanda 3 è il testo più importante sopra
-   quel grafico: nel primario del .regions-hint b condiviso si leggerebbe come una cifra in
-   evidenza, non come un'avvertenza. */
+/* L'avvertenza sul cambio di perimetro della spesa dello Stato è il testo più importante sopra
+   quel grafico: nell'inchiostro, non nel grigio della riga né nel primario, che la farebbe
+   leggere come una cifra in evidenza. */
 .regions-hint .regions-alert { color: var(--ink); }
 
 /* Ventuno righe con barre da 18px invece di 12 hanno bisogno di più altezza,
    altrimenti le barre si toccano e la traccia di fondo non si distingue. */
 .regions-chart.tall { height: 760px; }
-
-@media (max-width: 767px) {
-  /* Tre schede da 145px non entrano nei 358px utili: la terza restava visibile per 48px
-     e il testo era tagliato a metà parola ("Quan / lo Sta / abitan"). A due schede per
-     schermo la terza sporge e si legge come "c'è dell'altro", che è quel che deve dire. */
-  [data-regions] .question-deck { grid-auto-columns: minmax(0, 47%); }
-}
 
 @media (min-width: 992px) {
   .regions-chart.tall { height: 860px; }
@@ -2654,4 +2651,3 @@ i.mix-financial { background: var(--accent); }
 .playground-answer b.wordy { font-family: var(--font-sans); font-size: 20px; }
 .playground-answer small { max-width: var(--measure); }
 .playground-head > .playground-answer { margin-top: 0; }
-.regions-playground .playground-answer .pos, .regions-playground .playground-answer .neg { color: var(--primary); }
