@@ -143,6 +143,23 @@ void test("i bottoni con un segno solo sono cerchi da almeno 44px", async () => 
   }
 });
 
+// Il link dell'altra lingua è disegnato in una pastiglia alta 26px, ma si tocca su 44x44px: il
+// bersaglio è un riquadro trasparente del link stesso (::before), centrato su di lui, così né la
+// pastiglia né l'intestazione crescono.
+void test("il link dell'altra lingua si tocca su 44x44px", async () => {
+  const rules = cssRules(await stylesheet());
+  assert.ok(
+    rulesFor(rules, ".lang-toggle a", "position").some(found => found.get("position") === "relative"),
+    ".lang-toggle a { position: relative }: il riquadro si misura sul link"
+  );
+  const target = rulesFor(rules, ".lang-toggle a::before", "height");
+  assert.equal(target.length, 1, ".lang-toggle a::before: il bersaglio trasparente del link");
+  const found = must(target[0], "regola del bersaglio");
+  assert.equal(found.get("height"), "44px", ".lang-toggle a::before: alto 44px");
+  assert.equal(found.get("width"), "max(100%, 44px)", ".lang-toggle a::before: largo almeno 44px");
+  assert.equal(found.get("transform"), "translate(-50%, -50%)", ".lang-toggle a::before: centrato sul link");
+});
+
 void test("i bottoni con una parola sono pillole", async () => {
   const rules = cssRules(await stylesheet());
   for (const selector of PILLS) {
