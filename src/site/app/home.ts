@@ -33,7 +33,7 @@ import {
   tidyLabel
 } from "./format.ts";
 import { LANG, localHref, localized, t } from "./i18n.ts";
-import { inflationRateBetween, valueModeNote } from "./inflation.ts";
+import { inflationRateBetween, realFactor, valueModeNote } from "./inflation.ts";
 import { renderInflationNote } from "./inflation-note.ts";
 import { controlSelect, explorerSelection, metric, mountPlayground, sourceMarkup } from "./playground.ts";
 import { balanceChangeNote, balanceDirectionNote, isBalanceMeasure, shareOf } from "./state.ts";
@@ -265,24 +265,56 @@ function expandedSankeyItems(ctx: AppContext, items: readonly SankeyItem[], sele
   });
 }
 
+// Una riga del libro mastro del telefono: la voce che apre (per le spese anche il codice del
+// macroaggregato del rendiconto), il nome da leggere e la cifra.
+interface LedgerRow {
+  readonly id: AccountDetailId;
+  readonly childCode: string | null;
+  readonly label: string;
+  readonly value: number;
+}
+
 // Un gruppo del libro mastro: il titolo, il totale, le righe e la riga di chiusura (la parte
 // da finanziare o l'avanzo), che sta in fondo e non è una voce come le altre.
 interface LedgerGroup {
   readonly label: string;
   readonly value: number;
   readonly previous: number | undefined;
-  readonly items: readonly SankeyItem[];
-  readonly tail: readonly SankeyItem[];
+  readonly items: readonly LedgerRow[];
+  // Quante righe si vedono prima di «Tutte le N voci di spesa»: le entrate tutte.
+  readonly visible: number;
+  readonly tail: readonly LedgerRow[];
 }
 
-function renderAccountLedger(
-  ctx: AppContext,
-  selected: StateAccountRow,
-  previous: StateAccountRow | null,
-  sourceItems: readonly SankeyItem[],
-  destinationItems: readonly SankeyItem[],
-  total: number
-): void {
+// Le voci di spesa che si vedono subito. Le spese sono divise nei sette macroaggregati del
+// rendiconto (otto fino al 2007), dal più grande al più piccolo: le prime quattro fanno quasi
+// tutta la spesa, e fra loro ci sono gli interessi sul debito; le altre sono voci piccole dal
+// nome tecnico e stanno dietro «Tutte le N voci di spesa», che le apre sotto le prime.
+const LEDGER_VISIBLE_SPENDING = 4;
+
+// Le spese dell'anno per macroaggregato, con i nomi in italiano corrente di budget.ts: sono le
+// stesse righe (dopo il raccordo del portale, netGroupItems) che il dettaglio apre e che il
+// diagramma disegna, quindi la cifra della riga è quella del dettaglio. Il nome ufficiale resta
+// il titolo del dettaglio. Se un anno non avesse il ripartito, restano le due voci di sempre.
+function ledgerSpendingRows(selected: StateAccountRow): readonly LedgerRow[] {
+  const groups = ["currentSpending", "capitalSpending"] as const;
+  const rows = groups.flatMap(group =>
+    netGroupItems(selected.details[group]).map(item => ({
+      id: group,
+      childCode: item.code,
+      label: spendingMacroLabel(`${group}:${item.code}`) ?? tidyLabel(item.label),
+      value: item.value
+    }))
+  );
+  if (!rows.length)
+    return [
+      { id: "currentSpending", childCode: null, label: t`Spesa corrente`, value: selected.actual.currentSpending },
+      { id: "capitalSpending", childCode: null, label: t`Spesa in conto capitale`, value: selected.actual.capitalSpending }
+    ];
+  return [...rows].sort((a, b) => b.value - a.value);
+}
+
+function renderAccountLedger(ctx: AppContext, selected: StateAccountRow, previous: StateAccountRow | null, total: number): void {
   const { elements, state } = ctx;
   const ledgerNode = document.querySelector("[data-account-ledger]");
   if (!ledgerNode) return;
@@ -298,6 +330,9 @@ function renderAccountLedger(
   if (!compactSankeyQuery.matches || state.accountFlowOpen) return;
   const values = selected.actual;
   const gap = Math.max(0, -values.netBalance);
+  const surplus = Math.max(0, values.netBalance);
+  // L'elenco aperto resta aperto quando la scheda si ridisegna (anno, rivalutazione).
+  const showAll = ledger.querySelector(".account-ledger-more")?.hasAttribute("open") ?? false;
   // "Da finanziare" chiude la colonna delle entrate: senza quella riga le due colonne
   // non quadrano a vista e la barra più lunga delle entrate sembrava fermarsi all'80%
   // per un errore. Resta rossa, come nel diagramma di flusso, e non è un'entrata.
@@ -306,29 +341,34 @@ function renderAccountLedger(
       label: t`Entrate previste`,
       value: values.finalRevenue,
       previous: previous?.actual.finalRevenue,
-      items: sourceItems.filter(item => item.id !== "financingGap"),
-      tail: sourceItems.filter(item => item.id === "financingGap")
+      items: [
+        { id: "taxRevenue", childCode: null, label: t`Entrate tributarie`, value: values.taxRevenue },
+        { id: "otherRevenue", childCode: null, label: t`Altre entrate`, value: values.nonTaxRevenue + values.assetSaleRevenue }
+      ],
+      visible: 2,
+      tail: gap ? [{ id: "financingGap", childCode: null, label: t`Da finanziare`, value: gap }] : []
     },
     {
       label: t`Spese autorizzate`,
       value: values.finalSpending,
       previous: previous?.actual.finalSpending,
-      items: destinationItems.filter(item => item.id !== "surplus"),
-      tail: destinationItems.filter(item => item.id === "surplus")
+      items: ledgerSpendingRows(selected),
+      visible: LEDGER_VISIBLE_SPENDING,
+      tail: surplus ? [{ id: "surplus", childCode: null, label: t`Avanzo`, value: surplus }] : []
     }
   ];
-  const items: SankeyItem[] = [];
-  const rowMarkup = (item: SankeyItem, tail: boolean): string => {
+  const items: LedgerRow[] = [];
+  const rowMarkup = (item: LedgerRow, tail: boolean): string => {
     const index = items.push(item) - 1;
     const share = shareOf(item.value, total);
     const shareText = share === null ? "" : ` · ${decimalFormatter.format(share)}%`;
     // Una sola tinta per tutte le barre (il primario del sito), rossa solo per la parte
     // non coperta: le tinte chiare del sankey non arrivavano a 3:1 su un segno alto 6 px.
-    return `<button type="button" data-ledger-row="${index}" data-account-id="${escapeHtml(item.id)}" aria-controls="sankey-detail"><span>${escapeHtml(item.fullLabel ?? item.label)} <b>${escapeHtml(formatBillions(item.value))}${escapeHtml(shareText)}</b></span><span class="account-ledger-bar${tail ? (item.id === "surplus" ? " surplus" : " uncovered") : ""}" aria-hidden="true"><i style="width:${share ?? 0}%"></i></span><span class="account-ledger-action">${tail ? t`Come si calcola` : t`Apri il dettaglio`} <i aria-hidden="true">→</i></span></button>`;
+    return `<button type="button" data-ledger-row="${index}" data-account-id="${escapeHtml(item.id)}" aria-controls="sankey-detail"><span>${escapeHtml(item.label)} <b>${escapeHtml(formatBillions(item.value))}${escapeHtml(shareText)}</b></span><span class="account-ledger-bar${tail ? (item.id === "surplus" ? " surplus" : " uncovered") : ""}" aria-hidden="true"><i style="width:${share ?? 0}%"></i></span><span class="account-ledger-action">${tail ? t`Come si calcola` : t`Apri il dettaglio`} <i aria-hidden="true">→</i></span></button>`;
   };
-  // Su telefono la frase dell'attacco è nascosta e il sankey non c'è: senza questa riga
-  // il lettore arriva su "Entrate previste 754,6 mld €" senza sapere che cosa sta guardando.
-  const lead = `<p class="account-ledger-lead">${escapeHtml(t`Nel ${selected.year} il bilancio dello Stato autorizzava ${formatBillions(values.finalSpending)} di spese a fronte di ${formatBillions(values.finalRevenue)} di entrate previste. Tocca una voce per vedere che cosa c’è dentro.`)}</p>`;
+  // La frase con le due cifre sta in cima alla scheda, prima dell'anno e della rivalutazione:
+  // qui resta solo l'invito, che sul telefono dice che le righe si toccano.
+  const lead = `<p class="account-ledger-lead">${escapeHtml(t`Tocca una voce per vedere che cosa c’è dentro.`)}</p>`;
   ledger.innerHTML =
     lead +
     groups
@@ -341,7 +381,15 @@ function renderAccountLedger(
           groupIndex === 0
             ? `<p class="account-ledger-base">${escapeHtml(t`Ogni barra è in proporzione al totale del conto, ${formatBillions(total)}: le due colonne si leggono sulla stessa scala.`)}</p>`
             : "";
-        return `<section class="account-ledger-group"><h3>${escapeHtml(group.label)} <strong>${escapeHtml(formatBillions(group.value))}</strong></h3><p class="account-ledger-change">${escapeHtml(change)}</p>${base}${group.items.map(item => rowMarkup(item, false)).join("")}${group.tail.map(item => rowMarkup(item, true)).join("")}</section>`;
+        const shown = group.items.slice(0, group.visible);
+        const hidden = group.items.slice(group.visible);
+        // Il riassunto tiene il triangolo del browser e il colore dei comandi (styles.css): senza,
+        // «Tutte le 7 voci di spesa» si leggeva come il titolo di una sezione, non come qualcosa
+        // che si apre.
+        const more = hidden.length
+          ? `<details class="account-ledger-more"${showAll ? " open" : ""}><summary>${escapeHtml(t`Tutte le ${group.items.length} voci di spesa`)}</summary>${hidden.map(item => rowMarkup(item, false)).join("")}</details>`
+          : "";
+        return `<section class="account-ledger-group"><h3>${escapeHtml(group.label)} <strong>${escapeHtml(formatBillions(group.value))}</strong></h3><p class="account-ledger-change">${escapeHtml(change)}</p>${base}${shown.map(item => rowMarkup(item, false)).join("")}${more}${group.tail.map(item => rowMarkup(item, true)).join("")}</section>`;
       })
       .join("") +
     `<div class="account-ledger-balance"><p>${escapeHtml(gap ? t`“Da finanziare” è la differenza tra spese autorizzate ed entrate previste: non è un’entrata e non è automaticamente nuovo debito.` : t`Le entrate previste superano le spese autorizzate: la differenza è l’avanzo.`)}</p></div>`;
@@ -349,10 +397,23 @@ function renderAccountLedger(
     const row = mustBe(event.target, Element, "bersaglio del click sul libro mastro").closest("[data-ledger-row]");
     if (!row) return;
     const item = must(items[Number(mustBe(row, HTMLElement, "[data-ledger-row]").dataset["ledgerRow"])], "riga del libro mastro");
-    openAccountDetail(ctx, item.id, item.childCode ?? null, item.leafCode ?? null);
+    openAccountDetail(ctx, item.id, item.childCode, null);
     must(elements.sankeyDetail, "#sankey-detail").scrollIntoView({ block: "start", behavior: "instant" });
     must(elements.detailClose, "#detail-close").focus({ preventScroll: true });
   };
+}
+
+// La risposta del conto, prima dell'anno e della rivalutazione: quanto il bilancio autorizzava
+// a spendere e quanto prevedeva di incassare nell'anno scelto. Sono previsioni definitive di
+// competenza, non pagamenti né incassi: la frase dice «autorizzava» e «previste». Con
+// "Rivalutato a oggi" le cifre sono rivalutate, e la frase lo dice.
+function renderAccountAnswer(ctx: AppContext, selected: StateAccountRow): void {
+  const node = document.querySelector("[data-account-answer]");
+  if (!node) return;
+  const values = selected.actual;
+  const revalued =
+    ctx.state.valueMode === "real" && realFactor(ctx, selected.year) !== null ? ` ${t`Importi rivalutati a euro ${ctx.state.inflationBaseYear}.`}` : "";
+  node.textContent = `${t`Nel ${selected.year} il bilancio dello Stato autorizzava ${formatBillions(values.finalSpending)} di spese a fronte di ${formatBillions(values.finalRevenue)} di entrate previste.`}${revalued}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -434,7 +495,8 @@ export function renderSankey(ctx: AppContext): void {
   );
   const maximumItems = Math.max(sourceItems.length, destinationItems.length);
   const compact = compactSankeyQuery.matches;
-  renderAccountLedger(ctx, selected, previous, sourceItems, destinationItems, total);
+  renderAccountAnswer(ctx, selected);
+  renderAccountLedger(ctx, selected, previous, total);
   const container = elements.accountSankey;
   const library = echartsLibrary();
   if (!library || !container) return;

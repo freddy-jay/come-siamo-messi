@@ -1,6 +1,6 @@
-// Il registro delle pagine e i componenti che ne nascono: menu a gruppi, piè di pagina,
-// griglia "Le altre domande" in home e le domande dello stesso gruppo in fondo alle altre
-// pagine. Aggiungere una pagina vuol dire aggiungere una voce a NAV_LINKS.
+// Il registro delle pagine e i componenti che ne nascono: menu a gruppi, piè di pagina con
+// l'elenco completo delle pagine e le domande dello stesso gruppo in fondo alle altre pagine.
+// Aggiungere una pagina vuol dire aggiungere una voce a NAV_LINKS.
 
 import { must } from "../errors.ts";
 import { countLabel, escapeHtml } from "./format.ts";
@@ -41,9 +41,10 @@ export interface NavSource {
 
 // Il registro delle pagine: ogni pagina pubblicata è una voce qui, con il gruppo del
 // menu, la domanda a cui risponde e una riga di presentazione. Da questo elenco nascono
-// il menu a gruppi dell'header, la griglia "Le altre domande" in home e i controlli dei
-// test (menu statico, sitemap, manifest di pubblicazione). Aggiungere una pagina =
-// aggiungere una voce qui, poi allineare i file elencati in AGENTS.md.
+// il menu a gruppi dell'header, l'elenco delle pagine nel piè di pagina, le schede del
+// carosello in home e i controlli dei test (menu statico, sitemap, manifest di
+// pubblicazione). Aggiungere una pagina = aggiungere una voce qui, poi allineare i file
+// elencati in AGENTS.md.
 // Le pagine contengono solo <header class="site-header" data-source="…"> con il menu
 // statico per i crawler: app.js lo riscrive.
 export const NAV_GROUPS = [
@@ -301,19 +302,10 @@ export function renderSiteFooter(): void {
   );
 }
 
-// La griglia "Le altre domande" in home elenca tutte le pagine del registro: l'HTML ne
-// contiene una copia statica per i crawler, riscritta qui così resta allineata al menu.
-export function renderHomeQuestions(): void {
-  const grid = document.querySelector(".next-grid");
-  if (!grid) return;
-  grid.innerHTML = NAV_LINKS.filter(link => !link.href.startsWith("/#"))
-    .map(link => `<a href="${localHref(link.href)}"><span>${link.label}</span><h3>${link.question}</h3><p>${link.blurb}</p></a>`)
-    .join("\n");
-}
-
-// In fondo a ogni pagina (home esclusa: ha già la griglia), sopra il footer, le altre
-// domande dello stesso gruppo del menu. Chi arriva da un link esterno non vede mai la
-// home: a fine lettura trova il passo successivo senza aprire il menu.
+// In fondo a ogni pagina, sopra il footer, le altre domande dello stesso gruppo del menu.
+// Chi arriva da un link esterno non vede mai la home: a fine lettura trova il passo
+// successivo senza aprire il menu. La home non le ha: apre col carosello delle domande, e il
+// piè di pagina, subito sotto, elenca tutte le pagine; una terza lista le ripeteva.
 export function renderRelatedQuestions(): void {
   const footer = document.querySelector("footer[data-footer]");
   const path = pagePath();

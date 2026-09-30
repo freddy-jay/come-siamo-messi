@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import { siteSource } from "../scripts/site-modules.ts";
 import { must } from "../src/site/errors.ts";
+import { EN } from "../src/site/i18n/en.ts";
 
 // Il menu e i link del piè di pagina esistono anche come HTML statico: il modulo del menu li
 // riscrive, ma un crawler che non esegue JavaScript deve trovare le altre pagine.
@@ -58,22 +59,38 @@ void test("ogni pagina pubblicata contiene il menu statico con le stesse mete di
   }
 });
 
-// Ogni pagina del registro è raggiungibile anche dalla home ("Le altre domande", copia statica
-// della griglia che app.js riscrive) e sta nella sitemap in entrambe le lingue.
-void test("ogni pagina del registro sta nella griglia della home e nella sitemap, in entrambe le lingue", async () => {
+// Ogni pagina del registro sta nella sitemap in entrambe le lingue. Dalla home la raggiungono il
+// menu statico (controllato qui sopra, anche per index.html) e, con JavaScript, l'elenco
+// completo del piè di pagina. La home non ha più la griglia «Le altre domande»: era una terza
+// lista delle stesse pagine, dopo il carosello e prima del piè di pagina che le elenca tutte.
+void test("ogni pagina del registro sta nella sitemap, in entrambe le lingue, e la home non ripete l'elenco delle pagine", async () => {
   const pages = navTargets().filter(target => !target.startsWith("/#"));
-  const home = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
-  const homeEn = await readFile(new URL("../public/en/index.html", import.meta.url), "utf8");
   const sitemap = await readFile(new URL("../public/sitemap.xml", import.meta.url), "utf8");
-  const gridMatch = must(/<div class="next-grid">([\s\S]*?)<\/div>/.exec(home), "griglia next-grid in index.html");
-  const grid = must(gridMatch[1], "griglia next-grid in index.html");
-  const gridEnMatch = must(/<div class="next-grid">([\s\S]*?)<\/div>/.exec(homeEn), "griglia next-grid in en/index.html");
-  const gridEn = must(gridEnMatch[1], "griglia next-grid in en/index.html");
   for (const page of pages) {
-    assert.ok(grid.includes(`href="${page}"`), `index.html: la griglia "Le altre domande" non linka ${page}`);
-    assert.ok(gridEn.includes(`href="/en${page}"`), `en/index.html: la griglia non linka /en${page}`);
     assert.ok(sitemap.includes(`<loc>https://www.comesiamomessi.it${page}</loc>`), `sitemap.xml: manca ${page}`);
     assert.ok(sitemap.includes(`<loc>https://www.comesiamomessi.it/en${page}</loc>`), `sitemap.xml: manca /en${page}`);
+  }
+  for (const file of ["../public/index.html", "../public/en/index.html"]) {
+    const home = await readFile(new URL(file, import.meta.url), "utf8");
+    assert.doesNotMatch(home, /class="next-grid"/, `${file}: le pagine le elencano il menu e il piè di pagina, non una griglia in più`);
+  }
+});
+
+// Il conto dello Stato in home si apre con la domanda di «I conti» nel menu, parola per parola:
+// chi tocca «I conti» arriva su #conti e ritrova la domanda che ha scelto. In inglese la sua
+// traduzione.
+void test("il conto della home si apre con la domanda del menu, in italiano e in inglese", async () => {
+  const source = siteSource();
+  const question = must(/href: "\/#conti",[\s\S]{0,120}?question: t`([^`]+)`/.exec(source)?.[1], "domanda di /#conti in NAV_LINKS");
+  for (const [file, expected] of [
+    ["../public/index.html", question],
+    ["../public/en/index.html", must(EN[question], `traduzione di «${question}»`)]
+  ] as const) {
+    const html = await readFile(new URL(file, import.meta.url), "utf8");
+    const head = must(/<div class="account-head">([\s\S]*?)<\/div>/.exec(html)?.[1], `${file}: .account-head nel conto`);
+    assert.equal(/<h2>([^<]*)<\/h2>/.exec(head)?.[1], expected, `${file}: il titolo del conto è la domanda del menu`);
+    assert.match(head, /<p data-account-answer>[^<]*\d/, `${file}: sotto la domanda la risposta con le cifre, che app.js riscrive`);
+    assert.ok(html.indexOf('class="account-head"') < html.indexOf('id="account-year"'), `${file}: la risposta viene prima dell'anno e della rivalutazione`);
   }
 });
 

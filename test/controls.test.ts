@@ -111,7 +111,6 @@ const PILLS = [
   ".button",
   ".source-link",
   ".question-slide-open",
-  ".question-theme",
   ".europe-expand",
   ".account-flow-toggle",
   ".europe-history-legend button",

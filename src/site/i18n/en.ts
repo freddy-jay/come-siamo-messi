@@ -1416,8 +1416,10 @@ export const EN: Readonly<Record<string, string>> = {
   "resta sopra zero, ma è calato": "still above zero, but lower",
   "resta sopra zero, ed è cresciuto": "still above zero, and higher",
   "resta sopra zero, allo stesso livello": "still above zero, at the same level",
-  "Nel {0} il bilancio dello Stato autorizzava {1} di spese a fronte di {2} di entrate previste. Tocca una voce per vedere che cosa c’è dentro.":
-    "In {0} the State budget authorised {1} of spending against {2} of expected revenue. Tap an item to see what is inside it.",
+  "Nel {0} il bilancio dello Stato autorizzava {1} di spese a fronte di {2} di entrate previste.":
+    "In {0} the State budget authorised {1} of spending against {2} of expected revenue.",
+  "Tocca una voce per vedere che cosa c’è dentro.": "Tap an item to see what is inside it.",
+  "Tutte le {0} voci di spesa": "All {0} spending items",
   "Ogni barra è in proporzione al totale del conto, {0}: le due colonne si leggono sulla stessa scala.":
     "Every bar is in proportion to the total of the account, {0}: the two columns are read on the same scale.",
   "“Da finanziare” è la differenza tra spese autorizzate ed entrate previste: non è un’entrata e non è automaticamente nuovo debito.":
@@ -1695,19 +1697,10 @@ export const EN: Readonly<Record<string, string>> = {
   "Apri la pagina": "Open the page",
   "Condividi questa domanda": "Share this question",
   "Debito pubblico · Eurostat": "Public debt · Eurostat",
-  "Filtra le domande per tema": "Filter the questions by topic",
   "Lavoro · Eurostat": "Jobs · Eurostat",
-  "Le mie tasse · MEF": "My taxes · MEF",
-  "Calcola le mie tasse": "Work out my taxes",
-  "{0}%": "{0}%",
-  voce: "item",
-  voci: "items",
-  "di ogni euro che il bilancio {0} autorizza a spendere va alla voce più grande: {1}. Le altre {2} si dividono il resto.":
-    "of every euro the {0} budget authorises for spending goes to the largest item: {1}. The other {2} share the rest.",
   "Pensioni · Eurostat": "Pensions · Eurostat",
   "Redditi · MEF, Dipartimento delle Finanze": "Incomes · MEF, Department of Finance",
   "Ricchezza · Banca d’Italia": "Household wealth · Banca d’Italia",
-  Tutte: "All",
   "a fine {0}: il {1}% di quello che l’Italia produce in un anno.": "at the end of {0}: {1}% of what Italy produces in a year.",
   "da {0} a {1}\u00a0€": "€{0} to €{1}",
   "oltre {0}\u00a0€": "over €{0}",

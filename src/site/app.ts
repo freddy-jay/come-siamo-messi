@@ -48,7 +48,7 @@ import {
 import { renderInflationNote } from "./app/inflation-note.ts";
 import { LANG, LOCALE_TAG, t } from "./app/i18n.ts";
 import { rebuildDisplaySeries } from "./app/inflation.ts";
-import { renderHomeQuestions, renderRelatedQuestions, renderSiteFooter, renderSiteHeader, setNavGroup } from "./app/nav.ts";
+import { renderRelatedQuestions, renderSiteFooter, renderSiteHeader, setNavGroup } from "./app/nav.ts";
 import { renderHomeCarousel } from "./app/questions.ts";
 import { createPensionsPlayground, pensionScenes, renderPensionMissionCard, renderPensionsExplorer, restorePensionLocation } from "./app/pensions.ts";
 import { pageSize, unitMode } from "./app/state.ts";
@@ -80,7 +80,6 @@ function mustBeOneOf<T extends string>(value: string | undefined, allowed: reado
 // l'interruttore leggendo la preferenza.
 applyStoredTheme();
 renderSiteHeader();
-renderHomeQuestions();
 // Il carosello vive nell'intestazione della home e non dipende dallo stato: si disegna qui,
 // con la domanda e la fonte di ogni scheda, e le cifre gli arrivano dai suoi snapshot.
 renderHomeCarousel();
