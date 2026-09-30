@@ -80,13 +80,18 @@ export interface TimeLineOptions {
   // allora il loro grafico resta com'era. La riga «anno · valore» sopra la tela della PR #24 non
   // c'è: nelle schede di /pensioni la risposta sopra il grafico dice già anno e valore scelti.
   readonly anatomy?: boolean | undefined;
+  // Perché un anno non ha il valore, per il riquadro di «Confronta due anni» quando uno dei due anni
+  // è un buco della serie: la scheda sa quale dato manca, il grafico no. Senza, il riquadro resta
+  // nascosto come prima.
+  readonly missingNote?: ((year: number) => string) | undefined;
 }
 
-// Quello che serve a compareSummary: le tre informazioni che cambiano il testo.
+// Quello che serve a compareSummary: le informazioni che cambiano il testo.
 export interface CompareSummaryOptions {
   readonly formatValue: (value: number) => string;
   readonly money: boolean;
   readonly share: boolean;
+  readonly missingNote: ((year: number) => string) | null;
 }
 
 // Il ritratto della serie disegnata, riletto dai gestori di evento legati una volta sola:
@@ -99,6 +104,7 @@ interface TimeLineBinding {
   readonly formatValue: (value: number) => string;
   readonly money: boolean;
   readonly share: boolean;
+  readonly missingNote: ((year: number) => string) | null;
   readonly dark: boolean;
 }
 
@@ -173,10 +179,18 @@ function compareSummary(
   points: readonly TimeLinePoint[],
   fromIndex: number,
   toIndex: number,
-  { formatValue, money, share }: CompareSummaryOptions
+  { formatValue, money, share, missingNote }: CompareSummaryOptions
 ): string | null {
   const [start, end] = fromIndex <= toIndex ? [points[fromIndex], points[toIndex]] : [points[toIndex], points[fromIndex]];
-  if (!start || !end || !isFiniteValue(start.value) || !isFiniteValue(end.value)) return null;
+  if (!start || !end) return null;
+  // Uno dei due anni è un buco della serie: la differenza non si calcola. Se la scheda sa dire
+  // quale dato manca lo si scrive in una riga, e la fascia del confronto resta disegnata; se non lo
+  // sa, il riquadro resta nascosto come prima.
+  if (!isFiniteValue(start.value) || !isFiniteValue(end.value)) {
+    if (!missingNote) return null;
+    const notes = [start, end].filter(point => !isFiniteValue(point.value)).map(point => missingNote(point.year));
+    return `<b>${start.year} → ${end.year}</b><small>${escapeHtml(notes.join(" "))}</small>`;
+  }
   // Con la rivalutazione accesa un anno che l'indice ISTAT non copre resta in euro come
   // pubblicati: fra quello e un anno rivalutato la differenza mescolerebbe due monete.
   if (money && !samePriceBasis(ctx, start.year, end.year))
@@ -276,7 +290,8 @@ export function renderEchartsTimeLine(
     money = false,
     share = false,
     breakLabel = t`interruzione di serie`,
-    anatomy = false
+    anatomy = false,
+    missingNote = null
   } = options;
   const library = echartsLibrary();
   if (!library || !container) return;
@@ -302,7 +317,7 @@ export function renderEchartsTimeLine(
   // Cambiando misura o scena la serie non è più la stessa: un confronto ereditato
   // punterebbe ad anni che non ci sono più.
   const signature = years.join(",");
-  const binding: TimeLineBinding = { years, selectedYear, onSelectYear, points, formatValue, money, share, dark };
+  const binding: TimeLineBinding = { years, selectedYear, onSelectYear, points, formatValue, money, share, missingNote, dark };
   // La chiave del confronto nell'URL: quella che la scheda dichiara sul palco
   // (data-chart-state-key), altrimenti l'id del grafico o del suo palco, più la scena.
   const stageNode = container.parentElement;

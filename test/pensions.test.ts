@@ -12,7 +12,15 @@ import {
   type EurostatObservation,
   type PensionSeriesByMeasure
 } from "../scripts/sync-pensions.ts";
-import { isPensionsSnapshot, type PensionsSnapshot, type PensionReceiptsRow, type PensionExpenditureRow } from "../src/site/types.ts";
+import {
+  isPensionsSnapshot,
+  type PensionsSnapshot,
+  type PensionReceiptsRow,
+  type PensionExpenditureRow,
+  type PensionWorkersRow,
+  type Translate
+} from "../src/site/types.ts";
+import { workersBreaks, workersMissing, workersMissingNote, workersRatio } from "../src/site/pensions-model.ts";
 import { SnapshotShapeError } from "../scripts/errors.ts";
 import { must } from "../src/site/errors.ts";
 import { EN } from "../src/site/i18n/en.ts";
@@ -178,7 +186,40 @@ void test("buildSnapshot si ferma se occupati e pensionati non hanno nemmeno un 
           ]
     ])
   );
-  assert.throws(() => buildSnapshot(seriesByMeasure), SnapshotShapeError);
+  // Il messaggio preciso, non un SnapshotShapeError qualunque: deve fermarsi il controllo sugli anni
+  // in comune, non un altro controllo dello snapshot che fallisce per caso con gli stessi dati.
+  assert.throws(
+    () => buildSnapshot(seriesByMeasure),
+    (error: unknown) =>
+      error instanceof SnapshotShapeError &&
+      error.message === "Nessuna riga completa per gli occupati e i pensionati dello stesso anno: la lettura da Eurostat è incompleta"
+  );
+});
+
+// La t del sito in italiano, dove il testo sorgente è anche la traduzione: rimette i valori al
+// loro posto e basta.
+const italian: Translate = (strings, ...values) => strings.reduce((text, part, index) => text + (index ? String(values[index - 1]) : "") + part, "");
+
+// «Confronta due anni» fra un anno col rapporto e uno senza (prima del 2009, il 2025) mostrava un
+// riquadro vuoto: ora dice quale serie manca. La stessa frase sta sotto la risposta «n.d.».
+void test("il rapporto fra occupati e pensionati dice quale serie manca negli anni senza rapporto", () => {
+  const rows: readonly PensionWorkersRow[] = [
+    { year: 2008, employed: null, pensioners: 16643396 },
+    { year: 2009, employed: 22147000, pensioners: 16591344 },
+    { year: 2018, employed: 22333000, pensioners: 15633707, flags: { employed: "b", pensioners: "p", other: "b" } },
+    { year: 2025, employed: 23251000, pensioners: null }
+  ];
+  const [missingEmployed, complete, flagged, missingPensioners] = rows;
+  assert.equal(workersMissingNote(italian, rows, 2025), "Per il 2025 il rapporto non si calcola: manca il dato dei pensionati.");
+  assert.equal(workersMissingNote(italian, rows, 2008), "Per il 2008 il rapporto non si calcola: manca il dato degli occupati.");
+  assert.equal(workersMissingNote(italian, rows, 2030), "Per il 2030 il rapporto non si calcola: manca il dato di tutte e due le serie.");
+  assert.equal(workersMissingNote(italian, rows, 2009), "", "un anno col rapporto non ha niente da spiegare");
+  assert.deepEqual(workersMissing(missingEmployed), ["employed"]);
+  assert.deepEqual(workersMissing(missingPensioners), ["pensioners"]);
+  assert.equal(workersRatio(must(complete, "riga 2009")), 22147000 / 16591344);
+  assert.equal(workersRatio(must(missingPensioners, "riga 2025")), null, "mai uno zero né una stima al posto del buco");
+  // Solo il flag "b" disegna l'interruzione, e solo sulle due colonne della scheda.
+  assert.deepEqual(workersBreaks(must(flagged, "riga 2018")), ["employed"]);
 });
 
 async function readPensionsSnapshot(): Promise<PensionsSnapshot> {
