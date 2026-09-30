@@ -136,18 +136,56 @@ void test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP
   assert.ok(topDeposits > bottomDeposits, "anche i depositi medi devono crescere con la fascia");
 });
 
-void test("la pagina della ricchezza espone la card di collocamento, il mazzo e il pannello interattivo", async () => {
-  const html = await readFile(new URL("../public/ricchezza.html", import.meta.url), "utf8");
-  assert.match(html, /id="ricchezza"/);
-  assert.match(html, /id="value-mode-switch"/);
-  assert.match(html, /id="wealth-amount"/, "la card «Dove ti collochi?» deve avere il campo per il patrimonio");
-  assert.match(html, /id="wealth-placement"/);
-  assert.match(html, /id="wealth-median"/);
-  assert.match(html, /id="wealth-deck"/);
-  assert.match(html, /id="wealth-playground"/);
-  assert.match(html, /id="wealth-playground-stage"/);
-  assert.match(html, /id="wealth-playground-readout"/);
-  assert.match(html, /id="wealth-playground-source"/);
+// La pagina apre con la domanda del menu e la risposta (la famiglia di mezzo e il 10% più ricco,
+// con la mediana spiegata fra parentesi), poi tre domande in vista, in quest'ordine: come è divisa,
+// dove ti collochi, com'è fatta. Le altre cinque, com'è cambiata nel tempo per prima, stanno in un
+// dettaglio solo, chiuso, in fondo alla pagina: con una scheda in più in vista la pagina sul
+// telefono era più lunga di tre schermate rispetto a main. Niente mazzo, niente comando in cima,
+// niente righe di ancore sotto la prima scheda.
+void test("la pagina della ricchezza apre con la risposta, tre domande in vista e le altre in un dettaglio", async () => {
+  const visible = ["wealth-playground", "wealth-locator", "wealth-composizione"];
+  const folded = ["wealth-quanto", "wealth-distanza", "wealth-scenario", "wealth-gradino", "wealth-conti"];
+  for (const page of ["../public/ricchezza.html", "../public/en/ricchezza.html"]) {
+    const html = await readFile(new URL(page, import.meta.url), "utf8");
+    assert.match(html, /id="ricchezza"/);
+    assert.match(html, /<p data-wealth-lead>[^<]*(?:mediano|median wealth) \([^)]+\)/, `${page}: la mediana spiegata fra parentesi nella frase-risposta`);
+    assert.doesNotMatch(html, /id="value-mode-switch"/, `${page}: il comando in cima alla pagina è l’interruttore dentro le schede`);
+    assert.doesNotMatch(html, /id="wealth-deck"|role="tablist"|class="section-links"/, `${page}: niente mazzo né ancore sotto la prima scheda`);
+    for (const id of ["wealth-amount", "wealth-placement", "wealth-median"])
+      assert.match(html, new RegExp(`id="${id}"`), `${page}: la card «Dove ti collochi?» ha #${id}`);
+    for (const id of [...visible.filter(id => id !== "wealth-locator"), ...folded]) {
+      for (const part of ["stage", "readout", "controls", "boundary", "source", "euro"])
+        assert.match(html, new RegExp(`id="${id}-${part}"`), `${page}: #${id}-${part}`);
+    }
+    assert.equal((html.match(/<details class="page-detail"/g) ?? []).length, 1, `${page}: le altre domande stanno in un dettaglio solo`);
+    const detailsStart = html.indexOf('<details class="page-detail" id="wealth-more">');
+    const detailsEnd = html.indexOf("</details>", detailsStart);
+    assert.ok(detailsStart > 0 && detailsEnd > detailsStart, `${page}: il dettaglio #wealth-more`);
+    assert.match(
+      html.slice(detailsStart),
+      /^<details class="page-detail" id="wealth-more">\s*<summary>(?:Altre 5 domande|5 more questions)/,
+      `${page}: il dettaglio dice quante domande contiene`
+    );
+    const order = ["data-wealth-lead", ...visible.map(id => `id="${id}"`)].map(marker => html.indexOf(marker));
+    assert.ok(!order.includes(-1), `${page}: ${JSON.stringify(order)}`);
+    assert.deepEqual(
+      order,
+      [...order].sort((left, right) => left - right),
+      `${page}: risposta, come è divisa, dove ti collochi, com’è fatta`
+    );
+    assert.ok(Math.max(...order) < detailsStart, `${page}: le tre domande in vista stanno prima del dettaglio`);
+    assert.equal((html.slice(0, detailsStart).match(/<article\b/g) ?? []).length, 3, `${page}: tre domande in vista, non di più`);
+    for (const id of folded) {
+      const at = html.indexOf(`id="${id}"`);
+      assert.ok(at > detailsStart && at < detailsEnd, `${page}: #${id} sta nel dettaglio delle altre domande`);
+    }
+    const foldedOrder = folded.map(id => html.indexOf(`id="${id}"`));
+    assert.deepEqual(
+      foldedOrder,
+      [...foldedOrder].sort((left, right) => left - right),
+      `${page}: nel dettaglio viene prima com’è cambiata nel tempo`
+    );
+  }
 });
 
 // Il vincolo è che il browser non carichi nulla da terzi: gli asset devono restare locali.

@@ -1070,7 +1070,6 @@ html.nav-locked { overflow: hidden; }
 /* In fondo al pannello dei movimenti (/analisi) il confine chiude la scheda come nelle altre: un
    filo lo stacca dall'elenco delle voci sopra. */
 .driver-panel .analysis-boundary { border-top: 1px solid var(--line); }
-.analysis-pair { margin-top: 12px; display: grid; grid-template-columns: 1fr; gap: 16px; }
 /* Le schede occupano tutta la larghezza disponibile: su desktop niente "scatolina"
    centrata, il grafico cresce insieme allo schermo. */
 .analysis-card { width: 100%; min-width: 0; margin-inline: auto; padding: 24px 32px 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-soft); }
@@ -1127,9 +1126,6 @@ html.nav-locked { overflow: hidden; }
    della pagina resta libero, quello orizzontale lo prende il grafico. */
 .analysis-echart { touch-action: pan-y; }
 .analysis-play-hint { max-width: 100%; margin: 8px 0; padding: 0; color: var(--ink-secondary); font-size: 14px; font-weight: 400; text-align: left; }
-/* Chart guidance reads as a caption; the unit switch keeps its own full-width row. */
-.chart-toolbar { margin: 12px 0 4px; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 8px 12px; }
-.chart-toolbar .analysis-play-hint { margin: 0; }
 /* L'interruttore sta su una riga sua: dentro alla riga del suggerimento la nota avrebbe
    la larghezza dei due pulsanti e si spezzerebbe una parola per riga. */
 .chart-units { flex-basis: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
@@ -1287,9 +1283,16 @@ html.nav-locked { overflow: hidden; }
 .card-euro[hidden] { display: none; }
 /* Una riga sotto il grafico che dice quello che la fonte dice (o non dice) di un tratto della serie. */
 .chart-note { width: 100%; max-width: var(--measure); margin: 8px 0 0; justify-self: start; color: var(--ink-secondary); font-size: 14px; line-height: 1.5; text-align: left; }
-/* Le schede di una pagina con l'anatomia nuova si seguono una sotto l'altra; i dettagli da aprire
-   (la missione del bilancio, le previsioni di popolazione) stanno dopo, divisi da un filo. */
-.playground-split + .playground-split { margin-top: 24px; }
+/* Le schede di una pagina con l'anatomia nuova si seguono una sotto l'altra, anche quando fra due
+   schede interattive ce n'è una fissa (gli interessi su /debito-pubblico, «Dove ti collochi?» su
+   /ricchezza); i dettagli da aprire stanno dopo, divisi da un filo. */
+:is(.playground-split, .analysis-card) + :is(.playground-split, .analysis-card) { margin-top: 24px; }
+/* Una scheda con una cifra sola la porta in cima, come risposta: la riga delle cifre di contorno
+   resta vuota e non occupa spazio. */
+.playground-readout:empty { display: none; }
+/* La scelta della misura sta nel palco, sotto il grafico e la fila degli anni: allineata a
+   sinistra come il suggerimento, non centrata come la tela. */
+.stage-units { width: 100%; margin-top: 4px; }
 .playground-split, .page-detail { scroll-margin-top: 96px; }
 .playground-split .playground-controls:empty { display: none; }
 /* Il piede in una colonna: «Metodo e limiti», la fonte e «Condividi» uno sotto l'altro, a ogni
@@ -1836,7 +1839,6 @@ dialog h3 { margin-top: 32px; }
   .driver-summary div, .driver-summary div:first-child, .driver-summary div:last-child { padding: 0; border: 0; }
   .driver-list { padding: 24px 20px 12px; gap: 16px; }
   .analysis-boundary { padding-inline: 20px; }
-  .analysis-pair { grid-template-columns: 1fr; }
   .analysis-card { padding: 24px 20px 0; }
   .analysis-card .analysis-boundary { margin-inline: -20px; }
   .analysis-explorer { margin-top: 64px; }
@@ -2502,14 +2504,6 @@ i.mix-financial { background: var(--accent); }
 .scenario-row b { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
 .scenario-row b span:last-child { color: var(--muted); font-weight: 600; }
 
-/* Sette domande, più che su ogni altra pagina: con la larghezza minima condivisa di 172px
-   la settima ("Conti e depositi") finiva 42px oltre il bordo destro e restava tagliata di
-   netto a 1280px, dove nessuno si aspetta di dover scorrere in orizzontale. Sopra i 1100px
-   le sette schede si dividono la riga; sotto resta lo scorrimento già previsto. */
-@media (min-width: 1200px) {
-  #ricchezza-esplora .question-deck { grid-auto-columns: minmax(0, 1fr); }
-}
-
 /* I selettori di questa pagina portano nomi lunghi ("In affitto a prezzo di mercato",
    "Tutte le famiglie (totale)"): con la larghezza minima condivisa di 150px il valore
    restava tagliato a metà parola sotto la freccetta, e sul tablet lo era in quattro scene
@@ -2525,32 +2519,17 @@ i.mix-financial { background: var(--accent); }
 }
 
 /* ── Pagina /debito-pubblico ──────────────────────────────────────────────────
-   Solo quello che serve a questa pagina: le componenti condivise (.question-deck,
-   .analysis-echart, .analysis-card-value) restano come sono. */
+   Solo quello che serve a questa pagina: le componenti condivise (.analysis-echart,
+   .analysis-card-value, le schede con l'anatomia) restano come sono. */
 
 /* La risposta in cifre apre il paragrafo della sezione: il resto della frase resta grigio,
    così la prima cosa che si legge è quanto debito c'è. La scrive app.js dai dati. */
 #debito-intro-answer:empty { display: none; }
 
-/* Il pannello viene portato in vista dopo ogni domanda scelta: l'intestazione appiccicosa
-   è alta 70px e il mazzo delle quattro domande ne occupa altri ~120, quindi senza margine
-   di scorrimento sparivano insieme e il lettore non vedeva più quale domanda aveva scelto. */
+/* Il collegamento "come stiamo rispetto agli altri paesi UE" salta qui dentro la pagina: senza
+   margine il titolo della sezione finiva sotto l'intestazione appiccicosa. */
 @media (max-width: 991px) {
-  /* 70px di intestazione più l'altezza del mazzo: una riga sola sopra i 760px, due sotto. */
-  #debt-playground { scroll-margin-top: 96px; }
-  /* Il collegamento "come stiamo rispetto agli altri paesi UE" salta qui dentro la pagina:
-     senza margine il titolo della sezione finiva sotto l'intestazione appiccicosa. */
   #confronto-europeo { scroll-margin-top: 64px; }
-}
-@media (max-width: 767px) {
-  #debt-playground { scroll-margin-top: 96px; }
-}
-
-/* Sotto i 760px il mazzo passa a due righe di due schede: a 390px le quattro schede da
-   145px ne mostravano due e mezza, e "Chi lo possiede" e "Con che durata" non esistevano. */
-@media (max-width: 767px) {
-  #debt-deck { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-columns: auto; overflow-x: visible; }
-  #debt-deck .question-card { min-height: 66px; padding: 12px 12px; }
 }
 
 .playground-loading { margin: 0; padding: 32px; color: var(--muted); font-size: 14px; }
@@ -2568,7 +2547,7 @@ i.mix-financial { background: var(--accent); }
 
 /* Il riquadro di confine della scheda "Con quale durata" è lungo: due paragrafi invece di
    nove righe di seguito. Il testo arriva da textContent, quindi lo stacco è un a capo. */
-#debt-playground-boundary { white-space: pre-line; }
+#debt-maturity-boundary { white-space: pre-line; }
 
 /* --- /lavoro, /crescita, /pressione-fiscale (public/come-va.js) ------------------------- */
 
@@ -2663,7 +2642,6 @@ i.mix-financial { background: var(--accent); }
 .income-method-grid > .supporting-details { margin: 0; padding: 0; border: 0; }
 @media (max-width: 767px) {
   .europe-panel { padding: 12px 8px; }
-  .chart-toolbar { margin-block: 8px; }
   .playground-head { gap: 16px; }
 }
 

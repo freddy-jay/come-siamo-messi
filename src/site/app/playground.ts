@@ -515,6 +515,22 @@ export function controlSelect(key: string, label: string, options: readonly Cont
     .join("")}</select></label>`;
 }
 
+// La scelta della misura di un grafico, dentro il palco e sotto la tela: i due o tre modi di
+// leggere la stessa serie (% del PIL o euro, mediana o media). È l'interruttore del sito
+// (.view-switch), non un menu: le voci sono poche e si vedono tutte, e sul telefono arrivano dopo
+// il grafico invece di stare fra la risposta e il disegno. I pulsanti portano data-stage-key, così
+// il tocco passa dallo stesso gestore delle voci sotto le barre e la scelta va nell'URL con le
+// altre della scheda.
+export function stageSwitch(key: string, label: string, options: readonly ControlOption[], selected: string | number | null): string {
+  const buttons = options
+    .map(option => {
+      const active = String(option.value) === String(selected);
+      return `<button type="button"${active ? ' class="active"' : ""} data-stage-key="${escapeHtml(key)}" data-stage-value="${escapeHtml(option.value)}" aria-pressed="${active}">${escapeHtml(option.label)}</button>`;
+    })
+    .join("");
+  return `<div class="chart-units stage-units"><div class="view-switch unit-switch" role="group" aria-label="${escapeHtml(label)}">${buttons}</div></div>`;
+}
+
 export function explorerSelection(ctx: AppContext, id: ExplorerSelectionId, defaults: SceneSelection): SceneSelection {
   const selection: SceneSelection = { ...defaults, ...(ctx.state.explorerSelections[id] ?? {}) };
   ctx.state.explorerSelections[id] = selection;

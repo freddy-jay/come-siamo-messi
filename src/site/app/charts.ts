@@ -853,8 +853,11 @@ export function mountStackedBar(
 // Barre orizzontali ECharts per la scomposizione in categorie (finanziamento pensioni,
 // strumenti/detentori/durate del debito). Il tocco su una barra o sulla sua etichetta
 // apre la spiegazione nel riquadro sotto il grafico.
-export function categoryBarStage(items: readonly CategoryBarItem[], selected: CategoryBarItem, ariaLabel: string, key = "slice"): string {
-  const total = items.reduce((sum, item) => sum + item.value, 0) || 1;
+// base è il cento per cento delle barre: di solito la somma delle voci, ma quando la fonte pubblica
+// il totale a parte (il patrimonio di tutte le famiglie, con le quote delle fasce arrotondate che
+// sommano a 99,9) le barre si misurano su quello, così la barra dice la stessa quota della risposta.
+export function categoryBarStage(items: readonly CategoryBarItem[], selected: CategoryBarItem, ariaLabel: string, key = "slice", base?: number): string {
+  const total = base ?? (items.reduce((sum, item) => sum + item.value, 0) || 1);
   // Il grafico ECharts è un'immagine sola: senza questi pulsanti la scelta di una voce
   // passerebbe solo dal click, e su schermo stretto la barra mostra la sola percentuale.
   const legend = items
@@ -871,7 +874,8 @@ export function mountCategoryBars(
   stage: HTMLElement,
   items: readonly CategoryBarItem[],
   selectedKey: string | undefined,
-  onSelectKey: (key: string) => void
+  onSelectKey: (key: string) => void,
+  base?: number
 ): void {
   const node = stage.querySelector(".stage-echart");
   const library = echartsLibrary();
@@ -879,7 +883,9 @@ export function mountCategoryBars(
   const container = mustBe(node, HTMLElement, ".stage-echart");
   const chart = chartFor(library, container);
   const theme = siteTheme();
-  const total = items.reduce((sum, item) => sum + item.value, 0) || 1;
+  // Lo stesso cento per cento di categoryBarStage: le etichette sulle barre e i pulsanti sotto
+  // devono dire la stessa quota.
+  const total = base ?? (items.reduce((sum, item) => sum + item.value, 0) || 1);
   // Su contenitori stretti "1063,2 mld € · 34,3%" non sta né dentro né fuori dalla barra:
   // resta solo la percentuale, l'importo completo è nel riquadro di spiegazione e nei numeri sotto.
   const narrow = container.clientWidth > 0 && container.clientWidth < theme.chart.narrow;
@@ -960,7 +966,7 @@ export function mountCategoryBars(
     onSelectKey,
     narrow,
     remount: () => {
-      mountCategoryBars(ctx, stage, items, selectedKey, onSelectKey);
+      mountCategoryBars(ctx, stage, items, selectedKey, onSelectKey, base);
     }
   });
   if (!barsBound) {

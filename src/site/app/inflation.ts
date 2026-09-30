@@ -6,13 +6,6 @@ import type { AppContext } from "../context.ts";
 import type { AccountAmounts, AccountDeepDetails, AccountDetailItem, AccountDetails, StateAccountRow } from "../types.ts";
 import { t } from "./i18n.ts";
 
-// Il risultato del taglio: le righe rimaste e quante ne sono state tolte. Chi lo riceve
-// scrive la nota solo se trimmed non è zero.
-export interface InflationCoverageTrim<T> {
-  readonly rows: readonly T[];
-  readonly trimmed: number;
-}
-
 // Il secondo livello del rendiconto: per ogni codice del primo livello le sue voci.
 type DeepDetailGroup = Readonly<Record<string, readonly AccountDetailItem[]>>;
 
@@ -35,10 +28,11 @@ export function inflationFactor(ctx: AppContext, year: number): number {
 }
 
 // L'indice ISTAT parte dal 2003, come il conto dello Stato. Le serie Eurostat però risalgono
-// più indietro (il debito pubblico parte dal 1995): per quegli anni un fattore non esiste, e
-// il fallback a 1 di inflationFactor mescolerebbe valori nominali e rivalutati nella stessa
-// serie, inventando un salto che nei dati non c'è. Chi disegna serie più lunghe del 2003 deve
-// tagliarle qui e dirlo, invece di lasciar credere che siano tutte "rivalutate a oggi".
+// più indietro (il debito pubblico parte dal 1995): per quegli anni un fattore non esiste, e il
+// fallback a 1 di inflationFactor li lascia in euro come pubblicati. Le schede non tagliano la
+// serie: tutti gli anni pubblicati restano, quelli che l'indice non copre sono tratteggiati e lo
+// dicono (inflationCoverageNote), e le differenze si fanno solo fra anni con la stessa base
+// (samePriceBasis). Questo è il primo anno coperto, per le frasi che lo devono nominare.
 export function inflationCoverageStartYear(ctx: AppContext): number | null {
   const index = ctx.state.inflationIndex;
   if (!index) return null;
@@ -47,25 +41,6 @@ export function inflationCoverageStartYear(ctx: AppContext): number | null {
     .filter(year => Number.isFinite(year));
   return years.length ? Math.min(...years) : null;
 }
-
-// Taglia una serie al primo anno coperto dall'indice, ma solo in modalità "rivalutato":
-// "come pubblicato" deve continuare a mostrare tutto quello che la fonte pubblica.
-export function trimToInflationCoverage<T extends { readonly year: number }>(ctx: AppContext, rows: readonly T[]): InflationCoverageTrim<T> {
-  if (ctx.state.valueMode !== "real") return { rows, trimmed: 0 };
-  const start = inflationCoverageStartYear(ctx);
-  if (start === null) return { rows, trimmed: 0 };
-  const kept = rows.filter(row => row.year >= start);
-  return { rows: kept, trimmed: rows.length - kept.length };
-}
-
-export function inflationTrimNote(trimmed: number, sourceStartYear: number, shownStartYear: number): string {
-  if (!trimmed) return "";
-  return ` ${t`Con “Rivalutato a oggi” la serie parte dal ${shownStartYear}: l’indice ISTAT dei prezzi al consumo che usiamo comincia da lì, e gli anni precedenti (dal ${sourceStartYear} al ${shownStartYear - 1}) sono nascosti invece di comparire non rivalutati accanto a quelli rivalutati. Per l’intera serie, usa “Come pubblicato”.`}`;
-}
-
-// Le schede con l'anatomia nuova (oggi /pensioni) non tagliano la serie: tutti gli anni pubblicati
-// restano, e quelli che l'indice non copre restano nominali e lo dicono. Il taglio qui sopra resta
-// per /debito-pubblico e /ricchezza finché non passano anche loro all'anatomia nuova.
 
 // Due anni hanno la stessa base di prezzo quando sono tutti e due rivalutati o tutti e due
 // nominali: solo fra due così una differenza ha senso. In "come pubblicato" lo sono sempre.
