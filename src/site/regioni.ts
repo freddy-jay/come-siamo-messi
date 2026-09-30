@@ -283,7 +283,13 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
       <footer class="playground-foot">${tableDetails}<details class="supporting-details card-method"><summary>${escapeHtml(t`Metodo e limiti`)}</summary><p data-boundary></p></details><p data-source></p></footer>
     </article>`;
 
-  root.innerHTML = `
+  // Tutto sta dentro un contenitore nuovo a ogni montaggio: al cambio di tema app.ts rimonta la
+  // pagina sullo stesso [data-regions], e gli ascoltatori del montaggio di prima, appesi al
+  // contenitore vecchio, escono dal DOM con lui. Appesi a root, restavano vivi e riscrivevano nei
+  // menu nuovi le scelte di prima.
+  const host = document.createElement("div");
+  root.replaceChildren(host);
+  host.innerHTML = `
     ${card("regions-residual", "regioni-title", "", select(t`Anno`, "year", yearOptions), "slot")}
     ${card(
       "regions-history",
@@ -324,7 +330,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
   // I nodi scritti qui sopra ci sono sempre: se uno manca, il markup e il codice si sono separati.
   const el = (parent: ParentNode, selector: string): HTMLElement => mustBe(parent.querySelector(selector), HTMLElement, selector);
   const cardNodes = (id: string): RegionsCard => {
-    const article = el(root, `#${id}`);
+    const article = el(host, `#${id}`);
     return {
       article,
       answer: el(article, "[data-answer]"),
@@ -340,7 +346,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
   const residualCard = cardNodes("regions-residual");
   const historyCard = cardNodes("regions-history");
   const stateCard = stateSpending ? cardNodes("regions-state-card") : null;
-  const stateDetail = stateSpending ? mustBe(root.querySelector("[data-state-detail]"), HTMLDetailsElement, "[data-state-detail]") : null;
+  const stateDetail = stateSpending ? mustBe(host.querySelector("[data-state-detail]"), HTMLDetailsElement, "[data-state-detail]") : null;
 
   // Se la libreria non è arrivata (rete lenta, blocco del browser) il grafico sparisce e la
   // tabella dei valori si apre da sola: la scheda resta leggibile.
@@ -889,7 +895,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
   }
 
   function renderMethod(): void {
-    el(root, "[data-method]").innerHTML = `
+    el(host, "[data-method]").innerHTML = `
       <p><b>${escapeHtml(t`Che cosa c’è dentro.`)}</b> ${escapeHtml(t`Entrate e spese di Stato, Regioni, Province, Comuni ed enti di previdenza: i Conti Pubblici Territoriali lo chiamano “settore Pubblica Amministrazione consolidato”. Restano fuori le imprese pubbliche (per esempio Ferrovie o Poste), che i CPT contano in un insieme più largo, il “settore pubblico allargato”, non usato qui.`)}</p>
       <p><b>${escapeHtml(t`Il residuo lo calcoliamo noi.`)}</b> ${escapeHtml(t`I CPT pubblicano le entrate e le spese di ogni regione; la sottrazione è del portale ed è etichettata come tale. Dice dove i soldi pubblici entrano e dove escono in un anno, non chi “mantiene” chi.`)}</p>
       <p><b>${escapeHtml(t`Come i CPT assegnano i soldi ai territori.`)}</b> ${escapeHtml(t`La spesa va alla regione in cui l’amministrazione lavora o investe (il posto di lavoro del personale, le opere), gli interessi sul debito dello Stato alla regione di chi ne detiene i titoli, le entrate alla regione in cui nasce la base su cui si pagano le imposte. La stessa guida avverte che con questi criteri la differenza fra entrate e spese non è un residuo fiscale in senso stretto: servirebbero correzioni, per esempio togliere gli interessi e ripartire per abitanti la spesa per difesa e sicurezza. Qui la differenza è calcolata sui dati come pubblicati, senza quelle correzioni.`)} <a href="${escapeHtml(`${CPT_GUIDE_URL}#page=91`)}" target="_blank" rel="noreferrer">${escapeHtml(t`Guida ai Conti Pubblici Territoriali, paragrafi 5.1 e 5.3`)} ↗</a> · <a href="${escapeHtml(accounts.source.methodUrl)}" target="_blank" rel="noreferrer">${escapeHtml(t`Sistema CPT`)} ↗</a></p>
@@ -901,7 +907,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
   // I comandi si aggiornano, non si riscrivono: i due menu dell'anno mostrano lo stesso anno, le
   // pillole dicono con aria-pressed quale scelta è attiva.
   function syncControls(): void {
-    root.querySelectorAll("[data-control]").forEach(node => {
+    host.querySelectorAll("[data-control]").forEach(node => {
       const control = mustBe(node, HTMLSelectElement, "[data-control]");
       const id = CONTROL_IDS.find(item => item === control.dataset["control"]);
       if (id === undefined) return;
@@ -920,7 +926,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
       }
     });
     const press = (selector: string, active: (button: HTMLButtonElement) => boolean): void => {
-      root.querySelectorAll(selector).forEach(node => {
+      host.querySelectorAll(selector).forEach(node => {
         const button = mustBe(node, HTMLButtonElement, selector);
         const on = active(button);
         button.classList.toggle("active", on);
@@ -963,14 +969,14 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
     }
   }
 
-  root.addEventListener("change", event => {
+  host.addEventListener("change", event => {
     const target = mustBe(event.target, HTMLElement, "controllo della pagina regioni");
     const control = target.dataset["control"];
     if (!control) return;
     applyControl(control, mustBe(target, HTMLSelectElement, `menu ${control}`).value);
     render();
   });
-  root.addEventListener("click", event => {
+  host.addEventListener("click", event => {
     const target = mustBe(event.target, Element, "bersaglio del clic sulla pagina regioni");
     const show = target.closest("[data-regions-show]");
     if (show) {
@@ -1055,7 +1061,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
       (stateCard !== null && stateDetail?.open === true && layoutAt(stateCard.chart.clientWidth) !== layoutAt(widths.state));
     if (changed) render();
   });
-  resize.observe(root);
+  resize.observe(host);
 
   renderMethod();
   render();
