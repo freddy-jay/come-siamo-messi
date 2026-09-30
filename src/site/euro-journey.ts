@@ -35,7 +35,7 @@ import { echartsLibrary } from "./echarts.ts";
 import type { EChartsAxis, EChartsAxisTooltipParams, EChartsInstance, EChartsSeries, EChartsTooltip } from "./echarts.ts";
 import { escapeHtml } from "./text.ts";
 import { siteTheme } from "./theme.ts";
-import type { EuroJourneyCaseId, EuroJourneyFuelYear, EuroJourneyRate, EuroJourneySnapshot, InflationSnapshot, Translate } from "./types.ts";
+import type { EuroJourneyCaseId, EuroJourneyFuelYear, EuroJourneyLawId, EuroJourneyRate, EuroJourneySnapshot, InflationSnapshot, Translate } from "./types.ts";
 
 // Quello che app.ts passa alla pagina: i due snapshot (l'indice ISTAT può mancare: allora la
 // scheda del risparmio lo dice e il resto della pagina funziona lo stesso).
@@ -981,6 +981,21 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
       const found = snapshot.source.datasets.find(item => item.id === id);
       return found ? `<a href="${escapeHtml(found.apiUrl)}" target="_blank" rel="noreferrer">${escapeHtml(found.code)} ↗</a>` : "";
     };
+    // Una norma con il link al testo ufficiale. Il riferimento resta in italiano anche nella pagina
+    // inglese: è il nome della fonte, come i titoli dei dataset.
+    const lawLink = (reference: string, url: string): string => `<a href="${escapeHtml(url)}" target="_blank" rel="noreferrer">${escapeHtml(reference)} ↗</a>`;
+    const law = (id: EuroJourneyLawId): string => {
+      const found = must(
+        snapshot.source.laws.find(item => item.id === id),
+        `norma ${id}`
+      );
+      return lawLink(found.reference, found.url);
+    };
+    // Nell'elenco delle aliquote la norma è testo e il link porta il nome del sito: undici righe
+    // tutte sottolineate e in grassetto si leggevano come un muro.
+    const siteName = (url: string): string => (new URL(url).hostname === "eur-lex.europa.eu" ? "EUR-Lex" : "Normattiva");
+    const rateItem = (label: string, entry: EuroJourneyRate): string =>
+      `<li>${escapeHtml(label)}: ${escapeHtml(entry.reference)} · <a href="${escapeHtml(entry.url)}" target="_blank" rel="noreferrer">${siteName(entry.url)} ↗</a></li>`;
     const retrieved = longDate(snapshot.source.retrievedAt);
     part(root, "[data-method]").innerHTML = `
       <p class="eyebrow"><span></span> ${t`Fonte e metodo`}</p>
@@ -988,11 +1003,11 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
       <div class="journey-method-grid">
         <div>
           <h3>${t`Dal costo del lavoro al netto`}</h3>
-          <p>${t`Costo del lavoro, stipendio lordo, contributi a carico del lavoratore, imposte sul reddito, assegni familiari e netto sono di Eurostat (${dataset("earnings")}): il modello fiscale con cui la Commissione europea confronta i paesi, per quattro casi tipo. Il salario medio è quello lordo di chi lavora a tempo pieno nell’industria e nei servizi di mercato: ${euros(earningsFor(findCase(snapshot, "average"), coverage.latestYear).gross)} l’anno nel ${coverage.latestYear}. I contributi del datore sono la differenza fra costo del lavoro e lordo. Fino al 2023 le stime sono dell’OCSE, dal 2024 del Centro comune di ricerca della Commissione (EUROMOD): Eurostat segnala il ${coverage.breakYear ?? 2024} come interruzione di serie. Verifica: il cuneo fiscale ricalcolato dal portale coincide con quello pubblicato da Eurostat (${dataset("taxWedge")}).`}</p>
+          <p>${t`Costo del lavoro, stipendio lordo, contributi a carico del lavoratore, imposte sul reddito, assegni familiari e netto sono di Eurostat (${dataset("earnings")}): il modello fiscale con cui la Commissione europea confronta i paesi, per quattro casi tipo. Il salario medio è il lordo medio di chi lavora nell’industria e nei servizi (le sezioni da B a N della classificazione NACE; fino al 2007 da C a K): ${euros(earningsFor(findCase(snapshot, "average"), coverage.latestYear).gross)} l’anno nel ${coverage.latestYear}. I contributi del datore sono la differenza fra costo del lavoro e lordo. Fino al 2023 le stime sono dell’OCSE, dal 2024 del Centro comune di ricerca della Commissione (EUROMOD): Eurostat segnala il ${coverage.breakYear ?? 2024} come interruzione di serie. Verifica: il cuneo fiscale ricalcolato dal portale coincide con quello pubblicato da Eurostat (${dataset("taxWedge")}).`}</p>
         </div>
         <div>
           <h3>${t`Dal netto al carrello`}</h3>
-          <p>${t`La spesa media usa il gettito di IVA e di accise e imposte di consumo di tutte le amministrazioni pubbliche (${dataset("taxes")}) diviso la spesa per consumi finali delle famiglie (${dataset("consumption")}): è una stima del portale, un po’ per eccesso perché parte di IVA e accise la pagano imprese ed enti pubblici, un po’ per difetto perché altre imposte sui consumi restano fuori. Per la benzina il portale usa i prezzi settimanali con e senza tasse del Bollettino petrolifero della Commissione europea, in media sull’anno; l’accisa è la differenza fra prezzo senza IVA e prezzo senza tasse. Per gli altri panieri conta solo l’IVA, alle aliquote di legge.`}</p>
+          <p>${t`La spesa media usa il gettito di IVA e di accise e imposte di consumo di tutte le amministrazioni pubbliche (${dataset("taxes")}) diviso la spesa per consumi finali delle famiglie (${dataset("consumption")}): è una stima del portale, un po’ per eccesso perché parte di IVA e accise la pagano imprese ed enti pubblici, un po’ per difetto perché altre imposte sui consumi restano fuori. Per la benzina il portale usa i prezzi settimanali con e senza tasse del Bollettino petrolifero della Commissione europea, in media sull’anno. La benzina paga l’IVA ordinaria (${law("petrolVat")}), calcolata sul prezzo che comprende già l’accisa (${law("vatOnExcise")}): per questo l’accisa è la differenza fra prezzo senza IVA e prezzo senza tasse, e una parte dell’IVA cade sull’accisa. Per gli altri panieri conta solo l’IVA, alle aliquote di legge.`}</p>
         </div>
         <div>
           <h3>${t`Il risparmio`}</h3>
@@ -1000,17 +1015,15 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
         </div>
         <div>
           <h3>${t`Le aliquote di legge`}</h3>
-          <p>${t`IVA, tasse sui redditi finanziari e bollo sono parametri curati a mano, con la norma accanto a ciascuno:`}</p>
+          <p>${t`IVA, tasse sui redditi finanziari e bollo sono parametri curati a mano. Accanto a ciascuno c’è la norma, con il link al testo ufficiale:`}</p>
           <ul class="journey-laws">${[
-            ...snapshot.rates.vatStandard.map(entry => t`IVA ordinaria ${rate(entry.rate)} (${since(entry.since)}): ${entry.reference}`),
-            ...snapshot.rates.vatReduced.map(entry => t`IVA ridotta ${rate(entry.rate)}: ${entry.reference}`),
-            ...snapshot.rates.vatSuperReduced.map(entry => t`IVA minima ${rate(entry.rate)}: ${entry.reference}`),
-            ...snapshot.rates.governmentBonds.map(entry => t`Titoli di Stato ${rate(entry.rate)}: ${entry.reference}`),
-            ...snapshot.rates.otherInvestments.map(entry => t`Altri redditi finanziari ${rate(entry.rate)} (${since(entry.since)}): ${entry.reference}`),
-            ...snapshot.rates.stampDuty.map(entry => t`Bollo ${rate(entry.rate)} (${since(entry.since)}): ${entry.reference}`)
-          ]
-            .map(item => `<li>${escapeHtml(item)}</li>`)
-            .join("")}</ul>
+            ...snapshot.rates.vatStandard.map(entry => rateItem(t`IVA ordinaria ${rate(entry.rate)} (${since(entry.since)})`, entry)),
+            ...snapshot.rates.vatReduced.map(entry => rateItem(t`IVA ridotta ${rate(entry.rate)}`, entry)),
+            ...snapshot.rates.vatSuperReduced.map(entry => rateItem(t`IVA minima ${rate(entry.rate)}`, entry)),
+            ...snapshot.rates.governmentBonds.map(entry => rateItem(t`Titoli di Stato ${rate(entry.rate)}`, entry)),
+            ...snapshot.rates.otherInvestments.map(entry => rateItem(t`Altri redditi finanziari ${rate(entry.rate)} (${since(entry.since)})`, entry)),
+            ...snapshot.rates.stampDuty.map(entry => rateItem(t`Bollo ${rate(entry.rate)} (${since(entry.since)})`, entry))
+          ].join("")}</ul>
         </div>
       </div>
       <div class="tax-sources">

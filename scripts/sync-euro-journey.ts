@@ -3,9 +3,10 @@
 // il cuneo fiscale pubblicato (earn_nt_taxwedge, solo per verifica), il gettito di IVA e accise
 // (gov_10a_taxag), la spesa per consumi delle famiglie (nama_10_gdp) e il rendimento del BTP
 // decennale (irt_lt_mcby_a); dal Bollettino petrolifero settimanale della Commissione europea
-// (DG Energia) i prezzi dei carburanti con e senza tasse. Le aliquote di legge (IVA, redditi
-// finanziari, bollo) sono curate a mano qui sotto, ognuna con la sua norma, come l'indice ISTAT
-// di sync-inflation.ts. Nessuna di queste fonti è BDAP: sono fonti esterne dichiarate.
+// (DG Energia) i prezzi della benzina con e senza tasse. Le aliquote di legge (IVA, redditi
+// finanziari, bollo) sono curate a mano qui sotto, ognuna con la norma e l'indirizzo del testo
+// ufficiale, come l'indice ISTAT di sync-inflation.ts. Nessuna di queste fonti è BDAP: sono
+// fonti esterne dichiarate.
 import { mkdir, writeFile, rename } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -16,7 +17,10 @@ import type {
   EuroJourneyEarnings,
   EuroJourneyFuel,
   EuroJourneyFuelPrice,
+  EuroJourneyFuelWeek,
   EuroJourneyFuelYear,
+  EuroJourneyLaw,
+  EuroJourneyLawId,
   EuroJourneyRate,
   EuroJourneyRates,
   EuroJourneySnapshot,
@@ -59,29 +63,131 @@ export type DatasetId = SourceDataset["id"];
 export const OIL_BULLETIN_PAGE = "https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en";
 const OIL_BULLETIN_HOST = "energy.ec.europa.eu";
 
-// Le aliquote di legge, curate a mano: la data da cui valgono e la norma. since: null vuol dire
-// «già in vigore nel 2002». Le aliquote dei redditi finanziari e il bollo partono dal 2012
-// perché prima cambiavano da prodotto a prodotto e il bollo non era proporzionale: la pagina
-// lo dice invece di inventare un valore unico.
+// ---------------------------------------------------------------------------
+// Le norme: aliquote e regole curate a mano, ciascuna con il testo ufficiale
+// ---------------------------------------------------------------------------
+
+// Il testo di legge si apre su Normattiva nella versione in vigore a questa data. La vista di
+// oggi non basta: dal 1° gennaio 2027 l'art. 16 e la tabella A del DPR 633/1972 sono abrogati dal
+// D.Lgs. 19 gennaio 2026, n. 10, e l'art. 2 del D.Lgs. 239/1996 dal D.Lgs. 24 marzo 2025, n. 33,
+// e chi apriva il link avrebbe letto «articolo abrogato». Quando la serie arriverà al 2027, le
+// aliquote di quell'anno andranno cercate nei nuovi testi unici.
+const LAW_TEXT_DATE = "2025-12-31";
+
+const normattiva = (urn: string): string => `https://www.normattiva.it/uri-res/N2Ls?${urn}!vig=${LAW_TEXT_DATE}`;
+
+const DPR_633_ART_16 = normattiva("urn:nir:stato:decreto.del.presidente.della.repubblica:1972-10-26;633~art16");
+const DL_138_2011_ART_2 = normattiva("urn:nir:stato:decreto.legge:2011-08-13;138~art2");
+const DL_201_2011_ART_19 = normattiva("urn:nir:stato:decreto.legge:2011-12-06;201~art19");
+
+// Le aliquote di legge, curate a mano: la data da cui valgono, la norma con articolo e comma e il
+// testo ufficiale. since: null vuol dire «già in vigore nel 2002». Ogni indirizzo è stato aperto
+// e letto: il testo alla data LAW_TEXT_DATE contiene la misura scritta qui (per la L. 147/2013 il
+// comma 581 sta nella sesta pagina dell'articolo, che Normattiva divide in pagine da cento
+// commi). Le aliquote dei redditi finanziari e il bollo partono dal 2012 perché prima cambiavano
+// da prodotto a prodotto e il bollo non era proporzionale: la pagina lo dice invece di inventare
+// un valore unico.
 export const RATES: Readonly<EuroJourneyRates> = {
   vatStandard: [
-    { since: null, rate: 20, reference: "DPR 26 ottobre 1972, n. 633, art. 16" },
-    { since: "2011-09-17", rate: 21, reference: "D.L. 13 agosto 2011, n. 138, art. 2 (convertito dalla L. 148/2011)" },
-    { since: "2013-10-01", rate: 22, reference: "L. 24 dicembre 2012, n. 228 (legge di stabilità 2013) e D.L. 28 giugno 2013, n. 76" }
+    {
+      since: null,
+      rate: 20,
+      reference: "D.L. 29 settembre 1997, n. 328, art. 1, commi 1 e 7 (dal 1° ottobre 1997)",
+      url: normattiva("urn:nir:stato:decreto.legge:1997-09-29;328~art1")
+    },
+    {
+      since: "2011-09-17",
+      rate: 21,
+      reference:
+        "D.L. 13 agosto 2011, n. 138, art. 2, commi 2-bis e 2-ter, aggiunti dalla legge di conversione 14 settembre 2011, n. 148, in vigore dal 17 settembre 2011",
+      url: DL_138_2011_ART_2
+    },
+    {
+      since: "2013-10-01",
+      rate: 22,
+      reference:
+        "D.L. 6 luglio 2011, n. 98, art. 40, comma 1-ter, come modificato dalla L. 24 dicembre 2012, n. 228, art. 1, comma 480, e dal D.L. 28 giugno 2013, n. 76, art. 11, comma 1, lettera a)",
+      url: normattiva("urn:nir:stato:decreto.legge:2011-07-06;98~art40")
+    }
   ],
-  vatReduced: [{ since: null, rate: 10, reference: "DPR 26 ottobre 1972, n. 633, tabella A, parte III" }],
-  vatSuperReduced: [{ since: null, rate: 4, reference: "DPR 26 ottobre 1972, n. 633, tabella A, parte II" }],
-  governmentBonds: [{ since: null, rate: 12.5, reference: "D.Lgs. 1° aprile 1996, n. 239; esclusi dagli aumenti del D.L. 138/2011 e del D.L. 66/2014" }],
+  vatReduced: [
+    {
+      since: null,
+      rate: 10,
+      reference:
+        "DPR 26 ottobre 1972, n. 633, art. 16, secondo comma, e tabella A, parte III, n. 121 (somministrazioni di alimenti e bevande); già al 10% nel 1997: D.L. 29 settembre 1997, n. 328, art. 1, comma 6",
+      url: DPR_633_ART_16
+    }
+  ],
+  vatSuperReduced: [
+    {
+      since: null,
+      rate: 4,
+      reference:
+        "DPR 26 ottobre 1972, n. 633, art. 16, secondo comma, e tabella A, parte II, n. 3 (latte fresco) e n. 15 (pane); già al 4% nel 1997: D.L. 29 settembre 1997, n. 328, art. 1, comma 6",
+      url: DPR_633_ART_16
+    }
+  ],
+  governmentBonds: [
+    {
+      since: null,
+      rate: 12.5,
+      reference:
+        "D.Lgs. 1° aprile 1996, n. 239, art. 2, comma 1; esclusi dagli aumenti al 20% e al 26%: D.L. 138/2011, art. 2, comma 7, lettera a), e D.L. 66/2014, art. 3, comma 2, lettera a)",
+      url: normattiva("urn:nir:stato:decreto.legislativo:1996-04-01;239~art2")
+    }
+  ],
   otherInvestments: [
-    { since: "2012-01-01", rate: 20, reference: "D.L. 13 agosto 2011, n. 138, art. 2" },
-    { since: "2014-07-01", rate: 26, reference: "D.L. 24 aprile 2014, n. 66, art. 3" }
+    { since: "2012-01-01", rate: 20, reference: "D.L. 13 agosto 2011, n. 138, art. 2, commi 6 e 9", url: DL_138_2011_ART_2 },
+    {
+      since: "2014-07-01",
+      rate: 26,
+      reference: "D.L. 24 aprile 2014, n. 66, art. 3, commi 1 e 6",
+      url: normattiva("urn:nir:stato:decreto.legge:2014-04-24;66~art3")
+    }
   ],
   stampDuty: [
-    { since: "2012-01-01", rate: 0.1, reference: "D.L. 6 dicembre 2011, n. 201, art. 19" },
-    { since: "2013-01-01", rate: 0.15, reference: "D.L. 6 dicembre 2011, n. 201, art. 19" },
-    { since: "2014-01-01", rate: 0.2, reference: "L. 27 dicembre 2013, n. 147, art. 1, comma 581" }
+    {
+      since: "2012-01-01",
+      rate: 0.1,
+      reference: "D.L. 6 dicembre 2011, n. 201, art. 19, comma 1, che riscrive la tariffa del DPR 26 ottobre 1972, n. 642, art. 13, comma 2-ter",
+      url: DL_201_2011_ART_19
+    },
+    { since: "2013-01-01", rate: 0.15, reference: "D.L. 6 dicembre 2011, n. 201, art. 19, comma 1", url: DL_201_2011_ART_19 },
+    {
+      since: "2014-01-01",
+      rate: 0.2,
+      reference: "L. 27 dicembre 2013, n. 147, art. 1, comma 581, lettera a)",
+      url: normattiva("urn:nir:stato:legge:2013-12-27;147~art1-com581")
+    }
   ]
 };
+
+// Le due regole che la scomposizione del litro usa, nell'ordine in cui la pagina le cita. La
+// benzina per i veicoli non compare nella tabella A (vi compaiono solo i prodotti petroliferi per
+// produrre energia elettrica e per l'agricoltura e la pesca, parte III, n. 104 e n. 106), quindi
+// paga l'aliquota ordinaria; e nella base su cui si calcola l'IVA entrano le altre imposte, accisa
+// compresa, come dice la direttiva europea sull'IVA che il DPR 633/1972 recepisce.
+export const LAWS: readonly EuroJourneyLaw[] = [
+  { id: "petrolVat", reference: "DPR 26 ottobre 1972, n. 633, art. 16, primo comma, e tabella A", url: DPR_633_ART_16 },
+  {
+    id: "vatOnExcise",
+    reference: "Direttiva 2006/112/CE, art. 78, primo comma, lettera a)",
+    url: "https://eur-lex.europa.eu/legal-content/IT/TXT/?uri=CELEX:32006L0112"
+  }
+];
+
+// I siti dei testi di legge: Normattiva per le norme italiane, EUR-Lex per quelle europee. Un
+// indirizzo di norma su un altro host ferma la validazione: la norma accanto a un'aliquota deve
+// portare al testo ufficiale, non a un riassunto.
+const LEGAL_HOSTS: ReadonlySet<string> = new Set(["www.normattiva.it", "eur-lex.europa.eu"]);
+
+export function officialLegalUrl(value: string): URL {
+  const url = new URL(value);
+  if (url.protocol !== "https:" || !LEGAL_HOSTS.has(url.hostname) || url.port || url.username || url.password)
+    throw new OfficialHostError(url.href, `Testo di legge fuori dai siti ufficiali: ${url.origin}${url.pathname}`);
+  return url;
+}
 
 // Le chiavi delle aliquote, per scorrerle con il loro tipo invece che con Object.entries.
 const RATE_KEYS = [
@@ -302,13 +408,6 @@ export function excelDate(serial: string): string | null {
   return new Date(Date.UTC(1899, 11, 30) + Number(serial) * 86_400_000).toISOString().slice(0, 10);
 }
 
-// Una settimana per l'Italia: i due prezzi, benzina e gasolio, in euro al litro.
-interface FuelWeek {
-  readonly date: string;
-  readonly petrol: EuroJourneyFuelPrice;
-  readonly diesel: EuroJourneyFuelPrice;
-}
-
 // La colonna di una serie, cercata per nome nella prima riga del foglio.
 function columnOf(rows: SheetRows, name: string): number {
   const index = (rows[0] ?? []).indexOf(name);
@@ -316,64 +415,60 @@ function columnOf(rows: SheetRows, name: string): number {
   return index;
 }
 
-// Data -> [benzina, gasolio] in euro per 1000 litri, come li pubblica il foglio.
-function weeklyPrices(rows: SheetRows, petrolColumn: string, dieselColumn: string): Map<string, readonly [number, number]> {
-  const petrol = columnOf(rows, petrolColumn);
-  const diesel = columnOf(rows, dieselColumn);
-  const prices = new Map<string, readonly [number, number]>();
+// Data -> prezzo della benzina in euro per 1000 litri, come lo pubblica il foglio. Il gasolio
+// resta nel file: la pagina parla di un litro di benzina, e una serie scaricata e mai mostrata
+// sarebbe un dato in più da validare senza un lettore.
+function weeklyPrices(rows: SheetRows, column: string): Map<string, number> {
+  const index = columnOf(rows, column);
+  const prices = new Map<string, number>();
   for (const row of rows) {
     const date = excelDate(row[0] ?? "");
-    const petrolValue = Number(row[petrol] ?? "");
-    const dieselValue = Number(row[diesel] ?? "");
-    if (date === null || !(petrolValue > 0) || !(dieselValue > 0)) continue;
-    prices.set(date, [petrolValue, dieselValue]);
+    const value = Number(row[index] ?? "");
+    if (date === null || !(value > 0)) continue;
+    prices.set(date, value);
   }
   return prices;
 }
 
-export function readFuelWeeks(workbook: Workbook): FuelWeek[] {
+// Una settimana per l'Italia: il litro di benzina con e senza tasse, in euro al litro. Una
+// settimana in cui il prezzo con le tasse non supera quello senza non è un prezzo ma un errore
+// del foglio, e resta fuori dalle medie: il 1° aprile 2013 il file porta 193 euro per mille litri
+// in tutti e due i fogli, e contarla abbassava di tre centesimi la media della benzina del 2013.
+export function readFuelWeeks(workbook: Workbook): EuroJourneyFuelWeek[] {
   const withTaxes = workbook.get("Prices with taxes");
   const withoutTaxes = workbook.get("Prices wo taxes");
   if (withTaxes === undefined || withoutTaxes === undefined) throw new ScriptError("Fogli dei prezzi mancanti nel Bollettino petrolifero");
-  const gross = weeklyPrices(withTaxes, "IT_price_with_tax_euro95", "IT_price_with_tax_diesel");
-  const net = weeklyPrices(withoutTaxes, "IT_price_wo_tax_euro95", "IT_price_wo_tax_diesel");
+  const gross = weeklyPrices(withTaxes, "IT_price_with_tax_euro95");
+  const net = weeklyPrices(withoutTaxes, "IT_price_wo_tax_euro95");
   const litre = (value: number): number => Math.round(value * 10) / 10_000;
   return [...gross]
-    .flatMap(([date, [petrolWith, dieselWith]]): FuelWeek[] => {
-      const other = net.get(date);
-      if (other === undefined) return [];
-      const [petrolWithout, dieselWithout] = other;
-      return [
-        {
-          date,
-          petrol: { withTaxes: litre(petrolWith), withoutTaxes: litre(petrolWithout) },
-          diesel: { withTaxes: litre(dieselWith), withoutTaxes: litre(dieselWithout) }
-        }
-      ];
+    .flatMap(([date, priceWith]): EuroJourneyFuelWeek[] => {
+      const priceWithout = net.get(date);
+      if (priceWithout === undefined || !(priceWith > priceWithout)) return [];
+      return [{ date, petrol: { withTaxes: litre(priceWith), withoutTaxes: litre(priceWithout) } }];
     })
     .sort((left, right) => (left.date < right.date ? -1 : left.date > right.date ? 1 : 0));
 }
 
 // Le medie annue delle settimane pubblicate, per i soli anni conclusi: l'anno dell'ultima
 // settimana è ancora aperto e la sua media non sarebbe confrontabile con le altre.
-export function buildFuel(weeks: readonly FuelWeek[]): EuroJourneyFuel {
+export function buildFuel(weeks: readonly EuroJourneyFuelWeek[]): EuroJourneyFuel {
   const latest = weeks.at(-1);
   if (latest === undefined) throw new ScriptError("Nessuna settimana per l'Italia nel Bollettino petrolifero");
   const openYear = Number(latest.date.slice(0, 4));
-  const byYear = new Map<number, FuelWeek[]>();
+  const byYear = new Map<number, EuroJourneyFuelWeek[]>();
   for (const week of weeks) {
     const year = Number(week.date.slice(0, 4));
     if (year >= openYear) continue;
     byYear.set(year, [...(byYear.get(year) ?? []), week]);
   }
-  const average = (list: readonly FuelWeek[], pick: (week: FuelWeek) => number): number =>
-    Math.round((list.reduce((sum, week) => sum + pick(week), 0) / list.length) * 10_000) / 10_000;
+  const average = (list: readonly EuroJourneyFuelWeek[], pick: (price: EuroJourneyFuelPrice) => number): number =>
+    Math.round((list.reduce((sum, week) => sum + pick(week.petrol), 0) / list.length) * 10_000) / 10_000;
   const years = [...byYear]
     .map(([year, list]): EuroJourneyFuelYear => ({
       year,
       weeks: list.length,
-      petrol: { withTaxes: average(list, week => week.petrol.withTaxes), withoutTaxes: average(list, week => week.petrol.withoutTaxes) },
-      diesel: { withTaxes: average(list, week => week.diesel.withTaxes), withoutTaxes: average(list, week => week.diesel.withoutTaxes) }
+      petrol: { withTaxes: average(list, price => price.withTaxes), withoutTaxes: average(list, price => price.withoutTaxes) }
     }))
     .sort((left, right) => left.year - right.year);
   return { years, latest };
@@ -385,7 +480,7 @@ export function buildFuel(weeks: readonly FuelWeek[]): EuroJourneyFuel {
 
 export interface EuroJourneyInputs {
   readonly csvByDataset: Readonly<Record<DatasetId, string>>;
-  readonly fuelWeeks: readonly FuelWeek[];
+  readonly fuelWeeks: readonly EuroJourneyFuelWeek[];
   readonly oilBulletinFile: string;
   readonly retrievedAt?: string;
 }
@@ -413,7 +508,8 @@ export function buildSnapshot({ csvByDataset, fuelWeeks, oilBulletinFile, retrie
       label: "Eurostat · Commissione europea",
       retrievedAt,
       datasets: SOURCE_DATASETS.map(spec => ({ id: spec.id, code: spec.code, apiUrl: queryUrl(spec), updated: updatedOf(tables[spec.id]) })),
-      oilBulletin: { pageUrl: OIL_BULLETIN_PAGE, fileUrl: oilBulletinFile, latestWeek: fuelWeeks.at(-1)?.date ?? "" }
+      oilBulletin: { pageUrl: OIL_BULLETIN_PAGE, fileUrl: oilBulletinFile, latestWeek: fuelWeeks.at(-1)?.date ?? "" },
+      laws: LAWS
     },
     coverage: { startYear: START_YEAR, latestYear, breakYear },
     cases,
@@ -431,12 +527,15 @@ function contiguous(years: readonly number[], first: number, last: number): bool
   return years.length === last - first + 1 && years.every((year, index) => year === first + index);
 }
 
+// Le regole di legge, nell'ordine della pagina: gli id attesi, una norma scritta e un indirizzo.
+const LAW_IDS = ["petrolVat", "vatOnExcise"] as const satisfies readonly EuroJourneyLawId[];
+
 function ratesInOrder(list: readonly EuroJourneyRate[]): boolean {
   return (
     list.length > 0 &&
     list.every((entry, index) => {
       const previous = list[index - 1];
-      if (!(entry.rate > 0 && entry.rate < 100) || entry.reference.trim() === "") return false;
+      if (!(entry.rate > 0 && entry.rate < 100) || entry.reference.trim() === "" || entry.url.trim() === "") return false;
       if (entry.since !== null && !/^\d{4}-\d{2}-\d{2}$/.test(entry.since)) return false;
       // Solo la prima voce può non avere data; le altre vengono dopo la precedente.
       if (previous === undefined) return true;
@@ -517,11 +616,10 @@ export function validateSnapshot(snapshot: EuroJourneySnapshot, publishedWedge: 
       lastFuel
     )
   )
-    fail("Anni dei carburanti incompleti");
+    fail("Anni della benzina incompleti");
   for (const row of fuelYears) {
-    const prices = [row.petrol, row.diesel];
-    if (row.weeks < 40 || !prices.every(price => price.withTaxes > price.withoutTaxes && price.withoutTaxes > 0))
-      fail(`Prezzi dei carburanti non validi nel ${row.year}`);
+    if (row.weeks < 40 || !(row.petrol.withTaxes > row.petrol.withoutTaxes && row.petrol.withoutTaxes > 0))
+      fail(`Prezzi della benzina non validi nel ${row.year}`);
   }
   const { latest } = snapshot.fuel;
   if (latest.date !== snapshot.source.oilBulletin.latestWeek || !(latest.petrol.withTaxes > latest.petrol.withoutTaxes)) fail("Ultima settimana non valida");
@@ -538,7 +636,11 @@ export function validateSnapshot(snapshot: EuroJourneySnapshot, publishedWedge: 
   if (!yields.every(row => Number.isFinite(row.value) && row.value > -5 && row.value < 20)) fail("Rendimenti dei BTP non plausibili");
   for (const key of RATE_KEYS) {
     if (!ratesInOrder(snapshot.rates[key])) fail(`Aliquote non valide: ${key}`);
+    for (const entry of snapshot.rates[key]) officialLegalUrl(entry.url);
   }
+  const { laws } = snapshot.source;
+  if (JSON.stringify(laws.map(law => law.id)) !== JSON.stringify(LAW_IDS) || laws.some(law => law.reference.trim() === "")) fail("Regole di legge non valide");
+  for (const law of laws) officialLegalUrl(law.url);
 }
 
 // ---------------------------------------------------------------------------
@@ -573,7 +675,7 @@ export async function syncEuroJourney({ output = OUTPUT, fetchImpl = fetch }: Sy
   await writeFile(temporary, `${JSON.stringify(snapshot)}\n`, "utf8");
   await rename(temporary, output);
   console.log(
-    `Il viaggio di un euro: redditi e consumi ${snapshot.coverage.startYear}–${snapshot.coverage.latestYear}, carburanti fino al ${snapshot.fuel.latest.date} → ${output}`
+    `Il viaggio di un euro: redditi e consumi ${snapshot.coverage.startYear}–${snapshot.coverage.latestYear}, benzina fino al ${snapshot.fuel.latest.date} → ${output}`
   );
   return snapshot;
 }

@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import {
   CASES,
+  LAWS,
   RATES,
   SOURCE_DATASETS,
   buildCase,
@@ -11,7 +12,9 @@ import {
   excelDate,
   findHistoryFileUrl,
   officialEnergyUrl,
+  officialLegalUrl,
   queryUrl,
+  readFuelWeeks,
   readSdmxTable,
   validateSnapshot
 } from "../scripts/sync-euro-journey.ts";
@@ -38,7 +41,7 @@ import {
 } from "../src/site/euro-journey-model.ts";
 import { must } from "../src/site/errors.ts";
 import { OfficialHostError, SnapshotShapeError } from "../scripts/errors.ts";
-import { isEuroJourneySnapshot, isInflationSnapshot, type EuroJourneySnapshot, type InflationSnapshot } from "../src/site/types.ts";
+import { isEuroJourneySnapshot, isInflationSnapshot, type EuroJourneyFuelWeek, type EuroJourneySnapshot, type InflationSnapshot } from "../src/site/types.ts";
 
 const SNAPSHOT_PATH = fileURLToPath(new URL("../public/data/euro-journey.json", import.meta.url));
 const INFLATION_PATH = fileURLToPath(new URL("../public/data/inflation.json", import.meta.url));
@@ -132,15 +135,39 @@ void test("buildCase tiene gli anni con tutte e sei le voci e porta il segno di 
   );
 });
 
+void test("readFuelWeeks legge la sola benzina e scarta una settimana in cui il prezzo con le tasse non supera quello senza", () => {
+  // 41365 è il 1° aprile 2013: nel file vero la benzina vale 193 in tutti e due i fogli.
+  const sheet = (column: string, rows: readonly (readonly [string, string])[]): string[][] => [
+    ["Prices in force on", column],
+    ...rows.map(([date, value]) => [date, value])
+  ];
+  const workbook = new Map([
+    [
+      "Prices with taxes",
+      sheet("IT_price_with_tax_euro95", [
+        ["41358", "1780.4"],
+        ["41365", "193"],
+        ["41372", "1771"]
+      ])
+    ],
+    [
+      "Prices wo taxes",
+      sheet("IT_price_wo_tax_euro95", [
+        ["41358", "743"],
+        ["41365", "193"],
+        ["41372", "735.3"]
+      ])
+    ]
+  ]);
+  assert.deepEqual(readFuelWeeks(workbook), [
+    { date: "2013-03-25", petrol: { withTaxes: 1.7804, withoutTaxes: 0.743 } },
+    { date: "2013-04-08", petrol: { withTaxes: 1.771, withoutTaxes: 0.7353 } }
+  ]);
+  assert.throws(() => readFuelWeeks(new Map([["Prices with taxes", sheet("IT_price_with_tax_euro95", [])]])), /Fogli dei prezzi mancanti/);
+});
+
 void test("buildFuel fa le medie dei soli anni conclusi e tiene a parte l'ultima settimana", () => {
-  const week = (
-    date: string,
-    petrol: number
-  ): { date: string; petrol: { withTaxes: number; withoutTaxes: number }; diesel: { withTaxes: number; withoutTaxes: number } } => ({
-    date,
-    petrol: { withTaxes: petrol, withoutTaxes: petrol / 2 },
-    diesel: { withTaxes: petrol - 0.1, withoutTaxes: petrol / 2 }
-  });
+  const week = (date: string, petrol: number): EuroJourneyFuelWeek => ({ date, petrol: { withTaxes: petrol, withoutTaxes: petrol / 2 } });
   const fuel = buildFuel([week("2024-12-23", 1.8), week("2024-12-30", 1.6), week("2025-01-06", 2)]);
   assert.deepEqual(
     fuel.years.map(row => [row.year, row.weeks, row.petrol.withTaxes]),
@@ -194,7 +221,41 @@ void test("validateSnapshot rifiuta un cuneo che non torna, anni mancanti e un n
   const noFuel = { ...data, fuel: { ...data.fuel, years: data.fuel.years.slice(1) } };
   assert.throws(() => {
     validateSnapshot(noFuel, wedge);
-  }, /carburanti/);
+  }, /benzina/);
+});
+
+// Ogni aliquota e ogni regola portano al testo ufficiale: Normattiva nella versione in vigore alla
+// fine del 2025 (la vista di oggi dà alcuni articoli come abrogati dal 2027) o EUR-Lex.
+void test("le norme dello snapshot portano al testo ufficiale, e un indirizzo su un altro sito si ferma", async () => {
+  const data = await snapshot();
+  assert.deepEqual(data.source.laws, LAWS, "le regole dello snapshot sono quelle curate nello script");
+  const entries = [...Object.values(RATES).flat(), ...LAWS];
+  assert.ok(entries.length >= 13);
+  for (const entry of entries) {
+    const url = officialLegalUrl(entry.url);
+    assert.ok(entry.reference.length > 10, entry.reference);
+    if (url.hostname === "www.normattiva.it") assert.ok(url.href.endsWith("!vig=2025-12-31"), entry.url);
+  }
+  for (const bad of [
+    "http://www.normattiva.it/uri-res/N2Ls?x",
+    "https://www.brocardi.it/dpr-633-1972/art16.html",
+    "https://normattiva.it.example.org/x",
+    "https://www.normattiva.it:8443/x"
+  ]) {
+    assert.throws(() => officialLegalUrl(bad), OfficialHostError, bad);
+  }
+  const wedge = wedgeOf(data);
+  const elsewhere = {
+    ...data,
+    rates: { ...data.rates, vatStandard: data.rates.vatStandard.map(entry => ({ ...entry, url: "https://www.brocardi.it/iva.html" })) }
+  };
+  assert.throws(() => {
+    validateSnapshot(elsewhere, wedge);
+  }, OfficialHostError);
+  const withoutLaw = { ...data, source: { ...data.source, laws: data.source.laws.slice(1) } };
+  assert.throws(() => {
+    validateSnapshot(withoutLaw, wedge);
+  }, /Regole di legge/);
 });
 
 void test("il viaggio torna al centesimo: ogni euro di costo del lavoro finisce in una delle cinque destinazioni", async () => {
@@ -307,8 +368,9 @@ void test("la media pesata per tratti coincide con il conto giorno per giorno e 
   }
   // Nel 2011 le aliquote degli altri investimenti non c'erano ancora: nessuna media inventata.
   assert.throws(() => taxShareInYear(RATES.otherInvestments, 2011), /Aliquota mancante il 2011-01-01/);
-  assert.throws(() => taxShareInYear([{ since: "2012-07-01", rate: 20, reference: "prova" }], 2012), /Aliquota mancante il 2012-01-01/);
-  assert.throws(() => taxShareInYear([{ since: "1° luglio 2012", rate: 20, reference: "prova" }], 2012), /Data non valida/);
+  const url = "https://www.normattiva.it/";
+  assert.throws(() => taxShareInYear([{ since: "2012-07-01", rate: 20, reference: "prova", url }], 2012), /Aliquota mancante il 2012-01-01/);
+  assert.throws(() => taxShareInYear([{ since: "1° luglio 2012", rate: 20, reference: "prova", url }], 2012), /Data non valida/);
 });
 
 void test("il giorno di liberazione conta i giorni dell'anno, bisestili compresi", () => {
@@ -367,16 +429,22 @@ void test("isEuroJourneySnapshot rifiuta consumi, rendimenti, carburante, aliquo
   const broken: readonly (readonly [string, unknown])[] = [
     ["consumi con un importo testuale", { ...data, consumption: [{ ...firstConsumption, vat: "12" }] }],
     ["rendimento senza valore", { ...data, bondYields: [{ year: 2002 }] }],
-    ["anno del carburante senza settimane", { ...data, fuel: { ...data.fuel, years: [{ ...firstFuel, weeks: null }] } }],
-    [
-      "anno del carburante senza gasolio",
-      { ...data, fuel: { ...data.fuel, years: [{ year: firstFuel.year, weeks: firstFuel.weeks, petrol: firstFuel.petrol }] } }
-    ],
-    ["ultima settimana senza data", { ...data, fuel: { ...data.fuel, latest: { petrol: data.fuel.latest.petrol, diesel: data.fuel.latest.diesel } } }],
+    ["anno della benzina senza settimane", { ...data, fuel: { ...data.fuel, years: [{ ...firstFuel, weeks: null }] } }],
+    ["anno della benzina senza prezzi", { ...data, fuel: { ...data.fuel, years: [{ year: firstFuel.year, weeks: firstFuel.weeks }] } }],
+    ["ultima settimana senza data", { ...data, fuel: { ...data.fuel, latest: { petrol: data.fuel.latest.petrol } } }],
     ["ultima settimana con un prezzo mancante", { ...data, fuel: { ...data.fuel, latest: { ...data.fuel.latest, petrol: { withTaxes: 1.8 } } } }],
-    ["aliquota con la data numerica", { ...data, rates: { ...data.rates, vatStandard: [{ since: 2011, rate: 21, reference: "prova" }] } }],
-    ["aliquota senza norma", { ...data, rates: { ...data.rates, stampDuty: [{ since: null, rate: 0.2 }] } }],
+    [
+      "aliquota con la data numerica",
+      { ...data, rates: { ...data.rates, vatStandard: [{ since: 2011, rate: 21, reference: "prova", url: "https://www.normattiva.it/" }] } }
+    ],
+    ["aliquota senza norma", { ...data, rates: { ...data.rates, stampDuty: [{ since: null, rate: 0.2, url: "https://www.normattiva.it/" }] } }],
+    ["aliquota senza il testo ufficiale", { ...data, rates: { ...data.rates, stampDuty: [{ since: null, rate: 0.2, reference: "prova" }] } }],
     ["aliquote senza il bollo", { ...data, rates: { ...data.rates, stampDuty: undefined } }],
+    ["regole di legge mancanti", { ...data, source: { ...data.source, laws: undefined } }],
+    [
+      "regola sull'accisa senza indirizzo",
+      { ...data, source: { ...data.source, laws: data.source.laws.map(law => ({ id: law.id, reference: law.reference })) } }
+    ],
     ["dataset senza indirizzo", { ...data, source: { ...data.source, datasets: [{ ...firstDataset, apiUrl: undefined }] } }]
   ];
   for (const [label, value] of broken) assert.equal(isEuroJourneySnapshot(value), false, label);

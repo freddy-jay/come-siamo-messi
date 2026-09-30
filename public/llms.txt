@@ -21,7 +21,7 @@ Ogni pagina esiste anche in inglese sotto /en (per esempio https://www.comesiamo
 - BDAP, bdap-opendata.rgs.mef.gov.it (MEF, Ragioneria Generale dello Stato)
 - ISTAT, indice NIC dei prezzi al consumo (per la rivalutazione all'inflazione)
 - Eurostat (EU-SILC, ESSPROS, debito di Maastricht, forze di lavoro, redditi netti e cuneo fiscale, gettito di IVA e accise, consumi delle famiglie, rendimenti dei titoli di Stato)
-- Commissione europea, DG Energia: Bollettino petrolifero settimanale (prezzi dei carburanti con e senza tasse)
+- Commissione europea, DG Energia: Bollettino petrolifero settimanale (prezzi della benzina con e senza tasse)
 - Banca d'Italia, Conti distributivi sulla ricchezza delle famiglie (DWA)
 - Presidenza del Consiglio dei Ministri, Dipartimento per le politiche di coesione: Conti Pubblici Territoriali (CPT), catalogo open su politichecoesione.governo.it, licenza CC BY 3.0
 
