@@ -17,7 +17,7 @@ import type {
 } from "../types.ts";
 import { echartsLibrary, mountEuroSwitch, scrollChartToLatest } from "./charts.ts";
 import { mountYearControls } from "./chart-controls.ts";
-import { readSceneUrl, writeSceneUrl, type SceneUrlKeys } from "./chart-state.ts";
+import { acceptSceneUrl, readSceneUrl, writeCardUrl, type SceneUrlKeys, type SceneUrlValues } from "./chart-state.ts";
 import { escapeHtml, escapeLabel, formatCompactMoney } from "./format.ts";
 import { t } from "./i18n.ts";
 import { amountDisclosure } from "./inflation.ts";
@@ -89,6 +89,12 @@ export interface PlaygroundOptions<SceneId extends string> {
   readonly chartStateKey?: string;
   // I nomi dei parametri dell'URL, scena per scena: campo della scelta → parametro.
   readonly sceneUrlKeys?: Readonly<Partial<Record<SceneId, SceneUrlKeys>>>;
+  // I valori che ogni scena accetta dall'URL, campo per campo (acceptSceneUrl in chart-state.ts):
+  // gli anni della serie, le voci, le età del menu. Si chiedono al primo disegno con i dati, perché
+  // gli anni li conosce solo lo snapshot; restored sono le scelte lette, per le scene in cui un
+  // campo dipende da un altro (gli anni dell'onda dipendono dall'età). Chi dichiara sceneUrlKeys
+  // dichiara anche questi: senza, un valore scritto a mano arriva alla scena così com'è.
+  readonly sceneUrlValues?: (sceneId: SceneId, restored: SceneSelection) => SceneUrlValues;
   readonly deck?: PlaygroundDeck<SceneId>;
   readonly deckScenes: readonly PlaygroundScene<SceneId>[];
   readonly deepScenes?: readonly PlaygroundScene<SceneId>[];
@@ -145,7 +151,8 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
     anatomy = false,
     fixedScene,
     chartStateKey,
-    sceneUrlKeys
+    sceneUrlKeys,
+    sceneUrlValues
   } = options;
   const allScenes: readonly PlaygroundScene<SceneId>[] = [...deckScenes, ...deepScenes];
   // Tutti i parametri che le scene di questo pannello scrivono nell'URL: passando da una scena
@@ -160,6 +167,8 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
   // risalita closest() + querySelector() per movimento è lavoro che nessun'altra riga di
   // questa funzione fa: tutti gli altri nodi arrivano già risolti da collectElements().
   const answerNode = new WeakMap<HTMLElement, HTMLElement>();
+  // Se la scheda ha già letto le sue scelte dall'URL (restoreFromUrl, al primo disegno con i dati).
+  let urlRestored = !anatomy;
 
   function firstSceneId(): SceneId {
     return must(allScenes[0], "prima scena del pannello").id;
@@ -176,35 +185,48 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
   // scelta deliberata (menu, tocco sul palco, fila degli anni) e quando si condivide, non a ogni
   // passaggio del puntatore sul grafico: replaceState a ogni movimento del mouse è rumore, e
   // Safari lo limita. Con le schede fisse l'URL racconta una scheda sola, quella toccata per
-  // ultima: le altre non lo riscrivono finché il lettore non le tocca.
+  // ultima: le altre non lo riscrivono finché il lettore non le tocca. Nell'URL vanno solo le
+  // scelte del lettore: le pagine non mettono nella scelta i valori di partenza, e una scheda senza
+  // scelte non scrive niente (tranne con Condividi, force).
   function syncUrl(force = false): void {
-    if (!anatomy) return;
+    // Prima del primo disegno con i dati la scheda non ha ancora letto l'URL (restoreFromUrl): lo
+    // lascia com'è, o un Condividi premuto mentre i dati arrivano cancellerebbe le scelte del link.
+    if (!anatomy || !urlRestored) return;
     if (fixedScene !== undefined && deck) {
       if (force) deck.writeSceneId(ctx.state, fixedScene);
       else if (deck.readSceneId(ctx.state) !== fixedScene) return;
     }
     const url = new URL(window.location.href);
     const sceneId = activeSceneId();
-    if (deck) url.searchParams.set(deck.urlParam, sceneId);
-    writeSceneUrl(url.searchParams, readSelections(ctx.state)[sceneId] ?? {}, sceneUrlKeys?.[sceneId] ?? {}, ownedParameters);
-    window.history.replaceState(null, "", url);
+    // Senza scelte del lettore la scheda non scrive niente: vedi writeCardUrl.
+    const written = writeCardUrl(url.searchParams, {
+      sceneParam: deck?.urlParam ?? null,
+      sceneId,
+      selection: readSelections(ctx.state)[sceneId] ?? {},
+      keys: sceneUrlKeys?.[sceneId] ?? {},
+      owned: ownedParameters,
+      force
+    });
+    if (written) window.history.replaceState(null, "", url);
   }
 
-  // Al primo disegno le scelte arrivano dall'URL: si scrivono nello stato della scena prima che la
-  // scena le legga, e la scena le valida come qualunque valore (un anno che non c'è ricade
-  // sull'ultimo). La scena la dice l'URL stesso: al montaggio lo stato non la conosce ancora.
+  // Al primo disegno con i dati le scelte arrivano dall'URL: si scrivono nello stato della scena
+  // prima che la scena le legga, e restano solo i valori che la scena accetta (sceneUrlValues):
+  // ?eta=68 fermava la scheda dell'onda, e il dettaglio che la contiene non disegnava più niente.
+  // Non al montaggio: lì i dati non ci sono ancora, e un anno non si può controllare. La scena la
+  // dice l'URL stesso.
   function restoreFromUrl(): void {
-    if (!anatomy) return;
+    urlRestored = true;
     const params = new URLSearchParams(window.location.search);
     const requested = deck ? params.get(deck.urlParam) : null;
     const sceneId = allScenes.find(item => item.id === requested)?.id ?? (fixedScene === undefined ? activeSceneId() : firstSceneId());
     if (fixedScene !== undefined && fixedScene !== sceneId) return;
-    const restored = readSceneUrl(params, sceneUrlKeys?.[sceneId] ?? {});
+    const read = readSceneUrl(params, sceneUrlKeys?.[sceneId] ?? {});
+    const restored = sceneUrlValues ? acceptSceneUrl(read, sceneUrlValues(sceneId, read)) : read;
     if (!Object.keys(restored).length) return;
     const selections = readSelections(ctx.state);
     selections[sceneId] = { ...selections[sceneId], ...restored };
   }
-  restoreFromUrl();
 
   // Una scelta della scena, dal menu o dalla fila degli anni: la si scrive, la si lascia
   // correggere alla pagina (onControlChange) e si ridisegna.
@@ -224,6 +246,7 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
     const els = elementsFor();
     const stage = els.stage;
     if (!stage || !guard()) return;
+    if (!urlRestored) restoreFromUrl();
     const sceneId = activeSceneId();
     const scene = allScenes.find(item => item.id === sceneId) ?? must(allScenes[0], "prima scena del pannello");
     // La scena e la chiave del confronto stanno sul palco: renderEchartsTimeLine le legge per

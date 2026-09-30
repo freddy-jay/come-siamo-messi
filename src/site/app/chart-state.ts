@@ -2,7 +2,7 @@
 // (?anno=, ?voce=…) e il confronto fra due anni di un grafico (?da.<chiave>=, ?a.<chiave>=).
 // Funzioni pure sui parametri dell'URL: niente DOM, niente stato, così si provano sotto Node
 // (test/chart-state.test.ts).
-import type { SceneSelection } from "../types.ts";
+import type { SceneSelection, ValueMode } from "../types.ts";
 import type { CompareRange } from "../context.ts";
 
 // Gli estremi del confronto finiscono nell'URL come anni, mai come posizioni nella serie: una
@@ -43,6 +43,21 @@ export function readSceneUrl(params: URLSearchParams, keys: SceneUrlKeys): Scene
   return selection;
 }
 
+// I valori che una scena accetta dall'URL, campo per campo. Un link si scrive anche a mano, o resta
+// da una versione vecchia della pagina: ?eta=68, un anno che la serie non ha, una voce che non
+// esiste. La scena li prenderebbe per una scelta del lettore, e un'età fuori dal menu la fermava.
+export type SceneUrlValues = Readonly<Record<string, readonly string[]>>;
+
+// Delle scelte lette dall'URL restano solo quelle che la scena conosce. Un campo senza elenco non
+// passa: chi legge un parametro dall'URL dice anche quali valori può avere.
+export function acceptSceneUrl(restored: SceneSelection, allowed: SceneUrlValues): SceneSelection {
+  const accepted: SceneSelection = {};
+  for (const [field, value] of Object.entries(restored)) {
+    if (value !== null && allowed[field]?.includes(String(value))) accepted[field] = value;
+  }
+  return accepted;
+}
+
 // Si tolgono prima tutti i parametri delle scene della pagina (ownedParameters), poi si scrivono
 // quelli della scena attiva: passando a una scena che non ha l'anno, un ?anno= rimasto dalla scena
 // di prima riaprirebbe il link su un anno che nessuno ha scelto.
@@ -52,4 +67,62 @@ export function writeSceneUrl(params: URLSearchParams, selection: SceneSelection
     const value = selection[field];
     if (value !== null && value !== undefined && value !== "") params.set(parameter, String(value));
   }
+}
+
+// Una scheda da scrivere nell'URL: il parametro che nomina la scena (null dove la pagina non ne ha
+// uno), la scena, le scelte del lettore e i nomi dei parametri. force è Condividi: il lettore ha
+// chiesto il link di quella scheda, anche se non ha cambiato niente.
+export interface CardUrl {
+  readonly sceneParam: string | null;
+  readonly sceneId: string;
+  readonly selection: SceneSelection;
+  readonly keys: SceneUrlKeys;
+  readonly owned: readonly string[];
+  readonly force: boolean;
+}
+
+// Nell'URL finisce solo quello che il lettore ha cambiato. Una scheda che nessuno ha toccato non
+// scrive niente, nemmeno ?scene=: il link dell'altra lingua (che si legge dall'URL) la portava con
+// sé, e sull'altra pagina ?scene= faceva scorrere fino alla scheda, oltre il titolo. Le scelte di
+// partenza di una scena non stanno nella scelta (la scena le legge con un ripiego), quindi non
+// arrivano qui. Restituisce true se ha scritto.
+export function writeCardUrl(params: URLSearchParams, card: CardUrl): boolean {
+  const chosen = Object.keys(card.keys).some(field => {
+    const value = card.selection[field];
+    return value !== null && value !== undefined && value !== "";
+  });
+  if (!chosen && !card.force) return false;
+  if (card.sceneParam !== null) params.set(card.sceneParam, card.sceneId);
+  writeSceneUrl(params, card.selection, card.keys, card.owned);
+  return true;
+}
+
+// Le schede di una pagina, per decidere dove portare chi apre un link: l'id di ogni scheda per
+// scena, la prima (che sta già sotto il titolo) e le ancore che il pannello unico di prima usava
+// per sé e che oggi valgono solo insieme a ?scene=.
+export interface PageCards {
+  readonly sceneParam: string;
+  readonly cards: Readonly<Record<string, string>>;
+  readonly firstCard: string;
+  readonly sceneAnchors: readonly string[];
+}
+
+// L'id a cui far scorrere la pagina all'arrivo, o null per restare in cima. Un'ancora esplicita
+// vince; ?scene= porta alla sua scheda, ma mai alla prima, che si vede già dall'inizio: scorrere
+// fino a lei nasconderebbe la domanda e la frase-risposta. Così chi arriva dal link dell'altra
+// lingua senza aver scelto niente, o avendo scelto solo nella prima scheda, resta sul titolo.
+export function cardToScrollTo(params: URLSearchParams, anchor: string, page: PageCards): string | null {
+  if (anchor && !page.sceneAnchors.includes(anchor)) return anchor;
+  const requested = params.get(page.sceneParam);
+  const card = requested !== null && Object.hasOwn(page.cards, requested) ? page.cards[requested] : undefined;
+  return card === undefined || card === page.firstCard ? null : card;
+}
+
+// La rivalutazione della pagina nell'URL: ?euro=oggi quando il lettore l'ha accesa, niente quando
+// no, qualunque comando l'abbia cambiata (l'interruttore delle schede o quello in cima alla home).
+// Il valore di partenza, come pubblicato, non si scrive: il link dell'altra lingua porta solo
+// quello che il lettore ha cambiato. app.ts lo rilegge all'arrivo.
+export function writeValueModeUrl(params: URLSearchParams, mode: ValueMode): void {
+  if (mode === "real") params.set("euro", "oggi");
+  else params.delete("euro");
 }

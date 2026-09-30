@@ -17,6 +17,17 @@ interface YearControlOptions {
   readonly onCompare: ((range: CompareRange | null) => void) | null;
 }
 
+// Dove si apre l'elenco di tutti gli anni: sul telefono una finestra dal basso (<dialog>), sullo
+// schermo largo un riquadro sotto il pulsante (popover). Senza la Popover API (Safari prima della
+// 17, Firefox prima della 125, Chrome prima della 114) il riquadro non si apre, e chiederne lo stato
+// con :popover-open fa un errore: lì si usa la finestra anche sullo schermo largo, e il foglio di
+// stile nasconde il riquadro (@supports not selector(:popover-open)).
+export type YearPickerSurface = "dialog" | "popover";
+
+export function yearPickerSurface(popoverSupported: boolean, phone: boolean): YearPickerSurface {
+  return popoverSupported && !phone ? "popover" : "dialog";
+}
+
 export function createYearControls(container: HTMLElement): HTMLElement {
   const host = document.createElement("div");
   host.className = "timeline-controls";
@@ -31,12 +42,14 @@ export function mountYearControls(host: HTMLElement, options: YearControlOptions
   const { years, selected, compare, onSelect, onCompare } = options;
   host.hidden = years.length < 2;
   if (host.hidden) return;
+  const popoverSupported = "showPopover" in HTMLElement.prototype;
+  const popoverOpen = (node: HTMLElement): boolean => popoverSupported && node.matches(":popover-open");
   const signature = years.join(",");
   if (host.dataset["years"] !== signature) {
     const previous = host.querySelector("dialog");
     if (previous instanceof HTMLDialogElement && previous.open) previous.close();
     const previousPopover = host.querySelector("[popover]");
-    if (previousPopover instanceof HTMLElement && previousPopover.matches(":popover-open")) previousPopover.hidePopover();
+    if (previousPopover instanceof HTMLElement && popoverOpen(previousPopover)) previousPopover.hidePopover();
     host.dataset["years"] = signature;
     const choices = years.map(year => `<option value="${year}">${year}</option>`).join("");
     const yearButton = (year: number): string => `<button type="button" class="year-chip" data-year="${year}" aria-pressed="false">${year}</button>`;
@@ -89,9 +102,9 @@ export function mountYearControls(host: HTMLElement, options: YearControlOptions
     button.disabled = !onSelect;
   });
   const closePicker = (): void => {
-    const wasOpen = dialog.open || popover.matches(":popover-open");
+    const wasOpen = dialog.open || popoverOpen(popover);
     if (dialog.open) dialog.close();
-    if (popover.matches(":popover-open")) popover.hidePopover();
+    if (popoverOpen(popover)) popover.hidePopover();
     if (wasOpen) opener.focus({ preventScroll: true });
   };
   const outside = (event: PointerEvent): void => {
@@ -106,14 +119,14 @@ export function mountYearControls(host: HTMLElement, options: YearControlOptions
     opener.focus({ preventScroll: true });
   };
   const open = (): void => {
-    if (dialog.open || popover.matches(":popover-open")) return;
+    if (dialog.open || popoverOpen(popover)) return;
     dialog.onclose = close;
     popover.ontoggle = () => {
-      if (!popover.matches(":popover-open")) close();
+      if (!popoverOpen(popover)) close();
     };
     window.addEventListener("resize", resized);
     let active: HTMLElement;
-    if (matchMedia("(max-width: 767px)").matches) {
+    if (yearPickerSurface(popoverSupported, matchMedia("(max-width: 767px)").matches) === "dialog") {
       dialog.showModal();
       active = dialog;
     } else {

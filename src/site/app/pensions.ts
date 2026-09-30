@@ -8,7 +8,18 @@ import { missionSeriesPoints, missionValue } from "./budget.ts";
 import type { AppContext } from "../context.ts";
 import { playground } from "../context.ts";
 import { assertNever, must } from "../errors.ts";
-import type { PensionBeneficiariesRow, PensionCohortRow, PensionSceneId, PlaygroundController, SceneSelection, SceneView, StateAccountRow } from "../types.ts";
+import type {
+  PensionBeneficiariesRow,
+  PensionCohortRow,
+  PensionExpenditureRow,
+  PensionReceiptsRow,
+  PensionSceneId,
+  PensionsSnapshot,
+  PlaygroundController,
+  SceneSelection,
+  SceneView,
+  StateAccountRow
+} from "../types.ts";
 import { categoryBarStage, echartsStage, mountCategoryBars, mountEuroSwitch, mountStageTimeLine, renderEchartsTimeLine } from "./charts.ts";
 import {
   billionsAxisLabel,
@@ -24,6 +35,7 @@ import {
 } from "./format.ts";
 import { t } from "./i18n.ts";
 import { appendAmountDisclosure, euroValueModeNote, inflationCoverageStartYear, inflationFactor, realFactor, samePriceBasis } from "./inflation.ts";
+import { cardToScrollTo, type SceneUrlValues } from "./chart-state.ts";
 import { type PlaygroundScene, controlSelect, metric, mountPlayground, mountUnitSwitch, unavailableScene } from "./playground.ts";
 import { shareOf, unitView } from "./state.ts";
 
@@ -80,8 +92,10 @@ function renderPensionAnalysis(ctx: AppContext, row: StateAccountRow): void {
   // In euro la spesa previdenziale sale sempre; in quota sulle spese finali si vede
   // un'altra cosa, cioè se sta prendendo più o meno posto nel bilancio.
   const view = unitView(ctx, "pension", "finalSpending");
+  // In quota sulle spese finali la scheda non è in euro: al posto dell'interruttore la riga che
+  // dice perché l'inflazione non la cambia.
   mountEuroSwitch(ctx.elements.pensionEuro, {
-    kind: "euro",
+    kind: view.isShare ? "share" : "euro",
     checked: ctx.state.valueMode === "real",
     onChange: checked => document.dispatchEvent(new CustomEvent("valuemodechange", { detail: checked ? "real" : "nominal" }))
   });
@@ -211,8 +225,12 @@ export const pensionScenes = [
   }
 ] as const satisfies readonly PlaygroundScene<PensionSceneId>[];
 
-function pensionSelection(ctx: AppContext, id: PensionSceneId, defaults: SceneSelection): SceneSelection {
-  const selection: SceneSelection = { ...defaults, ...(ctx.state.pensionSelections[id] ?? {}) };
+// Le scelte del lettore in una scena. I valori di partenza (l'ultimo anno, i contributi, i 67 anni)
+// non si scrivono qui: la scena li legge con un ripiego nel punto in cui li usa. Quello che sta
+// nella scelta finisce nell'URL, e un valore di partenza nell'URL era un valore che nessuno aveva
+// scelto: il link dell'altra lingua lo portava con sé, e l'altra pagina si apriva sulla scheda.
+function pensionSelection(ctx: AppContext, id: PensionSceneId): SceneSelection {
+  const selection: SceneSelection = ctx.state.pensionSelections[id] ?? {};
   ctx.state.pensionSelections[id] = selection;
   return selection;
 }
@@ -252,6 +270,24 @@ function renderPensionsIntro(ctx: AppContext): void {
   answer.textContent = t`Nel ${latest.year} in Italia le pensioni sono costate ${formatCompactMoney(latest.total)}.`;
 }
 
+// Le righe che ogni scena disegna, scelte in un punto solo: la scena le usa per il grafico, e
+// pensionUrlValues per scartare dall'URL un anno che la serie non ha.
+function spendRows(data: PensionsSnapshot): readonly PensionExpenditureRow[] {
+  return data.expenditure.filter(row => publishedNumber(row.total) !== null);
+}
+
+function fundingRows(data: PensionsSnapshot): readonly PensionReceiptsRow[] {
+  return data.receipts.filter(row => publishedNumber(row.total) !== null);
+}
+
+// Senza le tre componenti la somma non si può fare: con `?? 0` un anno a cui ne mancasse
+// una verrebbe disegnato come un crollo invece che come un buco.
+function beneficiaryRows(data: PensionsSnapshot): readonly PensionBeneficiariesRow[] {
+  return data.beneficiaries.filter(
+    row => publishedNumber(row.oldAge) !== null && publishedNumber(row.survivors) !== null && publishedNumber(row.disability) !== null
+  );
+}
+
 // Un anno della serie della spesa: il totale e le tre componenti, già rivalutate. Le
 // componenti possono mancare anche quando il totale c'è.
 interface PensionSpendPoint {
@@ -271,8 +307,8 @@ function renderPensionSpendScene(ctx: AppContext): SceneView {
       t`Nessun anno di questa serie è disponibile in questi dati.`,
       pensionDatasetSource(ctx, "expenditureTotal", { via: "Eurostat (ESSPROS)" })
     );
-  const selection = pensionSelection(ctx, "spend", { focus: null });
-  const available = data.expenditure.filter(row => publishedNumber(row.total) !== null);
+  const selection = pensionSelection(ctx, "spend");
+  const available = spendRows(data);
   // Tutti gli anni pubblicati restano: ESSPROS parte dal 1990, l'indice ISTAT dal 2003, e con
   // la rivalutazione accesa gli anni prima del 2003 restano in euro come pubblicati, tratteggiati
   // nel grafico. Le differenze qui sotto si calcolano solo fra anni con la stessa base.
@@ -370,10 +406,13 @@ function renderPensionSpendScene(ctx: AppContext): SceneView {
   };
 }
 
+// Le tre voci delle entrate, nell'ordine delle barre: sono anche i soli valori che ?voce= può avere.
+const PENSION_FUNDING_KEYS = ["contributions", "generalGovernment", "other"] as const;
+
 // Una voce delle entrate della protezione sociale: short è il nome corto sulla barra,
 // label la spiegazione per esteso nel riquadro sotto.
 interface PensionFundingItem {
-  readonly key: string;
+  readonly key: (typeof PENSION_FUNDING_KEYS)[number];
   readonly short: string;
   readonly label: string;
   readonly value: number;
@@ -389,14 +428,15 @@ function renderPensionFundingScene(ctx: AppContext): SceneView {
     );
   // Tutti gli anni pubblicati si possono scegliere: quelli che l'indice ISTAT non copre, con la
   // rivalutazione accesa, restano in euro come pubblicati e la risposta lo dice.
-  const rows = data.receipts.filter(row => publishedNumber(row.total) !== null);
+  const rows = fundingRows(data);
   const latest = rows.at(-1);
   if (latest === undefined)
     return unavailableScene(
       t`Nessun anno di questa serie è disponibile in questi dati.`,
       pensionDatasetSource(ctx, "receiptsTotal", { via: "Eurostat (ESSPROS)" })
     );
-  const selection = pensionSelection(ctx, "funding", { year: String(latest.year), slice: "contributions" });
+  // Senza una scelta del lettore: l'ultimo anno pubblicato e la voce dei contributi.
+  const selection = pensionSelection(ctx, "funding");
   const row = rows.find(item => item.year === Number(selection["year"])) ?? latest;
   const factor = inflationFactor(ctx, row.year);
   // Le tre voci sono scritte qui, non cercate in una tabella: contributions è anche il
@@ -441,6 +481,9 @@ function renderPensionFundingScene(ctx: AppContext): SceneView {
       mountCategoryBars(ctx, stage, items, selected.key, key => {
         selection["slice"] = key;
         renderPensionsExplorer(ctx, "funding");
+        // Il tocco su una barra è una scelta come quello sui pulsanti sotto: va nell'URL subito.
+        // Il tocco ha già reso questa la scheda dell'URL (pointerdown in mountPlayground).
+        document.dispatchEvent(new Event("capturepagestate"));
       });
     },
     readout:
@@ -498,12 +541,8 @@ function renderPensionersScene(ctx: AppContext): SceneView {
   const data = ctx.state.pensions;
   // Senza lo snapshot la scena dice che i dati non ci sono, invece di fermare la pagina.
   if (data === null) return unavailableScene(t`Nessun anno di questa serie è disponibile in questi dati.`, pensionDatasetSource(ctx, "beneficiariesOldAge"));
-  const selection = pensionSelection(ctx, "pensioners", { focus: null });
-  // Senza le tre componenti la somma non si può fare: con `?? 0` un anno a cui ne mancasse
-  // una verrebbe disegnato come un crollo invece che come un buco.
-  const rows = data.beneficiaries.filter(
-    row => publishedNumber(row.oldAge) !== null && publishedNumber(row.survivors) !== null && publishedNumber(row.disability) !== null
-  );
+  const selection = pensionSelection(ctx, "pensioners");
+  const rows = beneficiaryRows(data);
   const points: readonly PensionBeneficiaryPoint[] = rows.map(row => ({
     year: row.year,
     value: row.oldAge + row.survivors + row.disability,
@@ -565,9 +604,13 @@ const RETIREMENT_AGES = ["65", "66", "67"] as const;
 
 type RetirementAge = (typeof RETIREMENT_AGES)[number];
 
-// L'età si sceglie solo dal menu, che offre 65, 66 e 67: un altro valore vorrebbe dire
-// markup cambiato sotto al codice, e ci si ferma qui invece di leggere una colonna che non
-// esiste (era `age${selection.age}`, che dava "ageundefined" e una serie vuota).
+// L'età che la scheda mostra finché il lettore non ne sceglie un'altra.
+const RETIREMENT_DEFAULT_AGE: RetirementAge = "67";
+
+// L'età si sceglie solo dal menu, che offre 65, 66 e 67 (quella di un link passa prima da
+// pensionUrlValues, che scarta le altre): un altro valore vorrebbe dire markup cambiato sotto al
+// codice, e ci si ferma qui invece di leggere una colonna che non esiste (era
+// `age${selection.age}`, che dava "ageundefined" e una serie vuota).
 function retirementAge(value: string | number | null | undefined): RetirementAge {
   return must(
     RETIREMENT_AGES.find(item => item === String(value)),
@@ -601,20 +644,13 @@ interface RetirementPoint extends RetirementCandidate {
   readonly value: number;
 }
 
-function renderRetirementWaveScene(ctx: AppContext): SceneView {
-  const data = ctx.state.pensions;
-  const selection = pensionSelection(ctx, "retirement", { age: "67", focus: null });
-  const age = retirementAge(selection["age"]);
-  // Senza lo snapshot la scena dice che i dati non ci sono, invece di fermare la pagina.
-  if (data === null)
-    return unavailableScene(
-      t`Nessun anno di questa serie è disponibile in questi dati.`,
-      pensionDatasetSource(ctx, `projection${age}`, { via: "Eurostat (EUROPOP)" })
-    );
+// L'onda di chi compie l'età scelta: quindici anni osservati e al più dieci di previsione, solo gli
+// anni in cui Eurostat pubblica quella coorte.
+function retirementPoints(data: PensionsSnapshot, age: RetirementAge): readonly RetirementPoint[] {
   const lastObserved = data.coverage.cohortLatestObservedYear;
   const windowStart = lastObserved - 14;
   const windowEnd = Math.min(data.coverage.cohortLatestProjectedYear, lastObserved + 10);
-  const points: readonly RetirementPoint[] = data.cohorts
+  return data.cohorts
     .filter(row => row.year >= windowStart && row.year <= windowEnd)
     .map((row): RetirementCandidate => ({
       year: row.year,
@@ -623,6 +659,20 @@ function renderRetirementWaveScene(ctx: AppContext): SceneView {
       flag: row.projected && row.year === lastObserved + 1 ? "b" : null
     }))
     .filter((item): item is RetirementPoint => item.value !== null);
+}
+
+function renderRetirementWaveScene(ctx: AppContext): SceneView {
+  const data = ctx.state.pensions;
+  const selection = pensionSelection(ctx, "retirement");
+  const age = retirementAge(selection["age"] ?? RETIREMENT_DEFAULT_AGE);
+  // Senza lo snapshot la scena dice che i dati non ci sono, invece di fermare la pagina.
+  if (data === null)
+    return unavailableScene(
+      t`Nessun anno di questa serie è disponibile in questi dati.`,
+      pensionDatasetSource(ctx, `projection${age}`, { via: "Eurostat (EUROPOP)" })
+    );
+  const lastObserved = data.coverage.cohortLatestObservedYear;
+  const points = retirementPoints(data, age);
   const latest = points.at(-1);
   const first = points[0];
   // Nessun anno della finestra pubblica quella coorte: la scena lo dice invece di fermarsi
@@ -694,6 +744,32 @@ function pensionSectionId(scene: PensionSceneId): string {
   return scene === "spend" ? "pensions-playground" : `pensions-${scene}`;
 }
 
+function yearValues(rows: readonly { readonly year: number }[]): readonly string[] {
+  return rows.map(row => String(row.year));
+}
+
+// I valori che ogni scena accetta da un link: gli anni che la sua serie disegna, le tre voci delle
+// entrate, le tre età del menu. Gli anni dell'onda dipendono dall'età, quindi si leggono per l'età
+// del link se è una delle tre, altrimenti per quella di partenza.
+function pensionUrlValues(ctx: AppContext, sceneId: PensionSceneId, restored: SceneSelection): SceneUrlValues {
+  const data = ctx.state.pensions;
+  if (data === null) return {};
+  switch (sceneId) {
+    case "spend":
+      return { focus: yearValues(spendRows(data)) };
+    case "funding":
+      return { year: yearValues(fundingRows(data)), slice: PENSION_FUNDING_KEYS };
+    case "pensioners":
+      return { focus: yearValues(beneficiaryRows(data)) };
+    case "retirement": {
+      const age = RETIREMENT_AGES.find(item => item === restored["age"]) ?? RETIREMENT_DEFAULT_AGE;
+      return { age: RETIREMENT_AGES, focus: yearValues(retirementPoints(data, age)) };
+    }
+    default:
+      return assertNever(sceneId, "pensionUrlValues");
+  }
+}
+
 // Quattro schede fisse, una per scena, invece del mazzo che cambiava la scena di un pannello
 // solo. Il mazzo resta dichiarato (senza pulsanti) perché ?scene= nei link vecchi e in quelli
 // di Condividi dice a quale scheda appartengono ?anno=, ?voce= ed ?eta=. Come per il debito,
@@ -720,6 +796,7 @@ export function createPensionsPlayground(ctx: AppContext): PlaygroundController 
         pensioners: { focus: "anno" },
         retirement: { focus: "anno", age: "eta" }
       },
+      sceneUrlValues: (sceneId, restored) => pensionUrlValues(ctx, sceneId, restored),
       readSelections: state => state.pensionSelections,
       renderers: {
         spend: () => renderPensionSpendScene(ctx),
@@ -777,14 +854,17 @@ export function createPensionsPlayground(ctx: AppContext): PlaygroundController 
 }
 
 // Un link con ?scene= o con l'ancora di una scheda porta a quella scheda, e se sta in un
-// dettaglio chiuso lo apre. Le ancore del pannello unico di prima portano alla scheda della scena.
+// dettaglio chiuso lo apre. La prima scheda no: sta già sotto il titolo, e scorrere fino a lei
+// nasconderebbe la domanda (cardToScrollTo). Le ancore del pannello unico di prima valgono solo
+// insieme a ?scene=, che dice di quale scheda si parla.
 export function restorePensionLocation(): void {
-  const requested = new URLSearchParams(window.location.search).get("scene");
-  const scene = pensionScenes.find(item => item.id === requested);
-  const anchor = window.location.hash.slice(1);
-  const sharedAnchor = ["pensions-playground", "pensions-playground-stage", "pensioni-esplora"].includes(anchor);
-  const id = (!anchor || sharedAnchor) && scene ? pensionSectionId(scene.id) : anchor;
-  const target = id ? document.getElementById(id) : null;
+  const id = cardToScrollTo(new URLSearchParams(window.location.search), window.location.hash.slice(1), {
+    sceneParam: "scene",
+    cards: Object.fromEntries(pensionScenes.map(scene => [scene.id, pensionSectionId(scene.id)])),
+    firstCard: pensionSectionId("spend"),
+    sceneAnchors: ["pensions-playground", "pensions-playground-stage", "pensioni-esplora"]
+  });
+  const target = id === null ? null : document.getElementById(id);
   if (!target) return;
   const details = target.closest("details");
   if (details instanceof HTMLDetailsElement) details.open = true;
@@ -793,9 +873,11 @@ export function restorePensionLocation(): void {
   });
 }
 
+// sceneId ridisegna una scheda sola. Non la rende la scheda dell'URL: qui arriva anche il puntatore
+// che passa sopra un grafico (updateAxisPointer → onSelectYear), e una scelta fatta in un'altra
+// scheda andava persa al primo passaggio. La scheda dell'URL la cambiano solo il tocco, il fuoco e
+// i comandi (mountPlayground).
 export function renderPensionsExplorer(ctx: AppContext, sceneId?: PensionSceneId): void {
-  // La scheda toccata per ultima è quella che l'URL racconta.
-  if (sceneId !== undefined) ctx.state.pensionSceneId = sceneId;
   renderPensionsIntro(ctx);
   playground(ctx, "pensions").render(sceneId);
 }

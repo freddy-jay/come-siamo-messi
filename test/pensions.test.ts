@@ -229,6 +229,17 @@ void test("la pagina delle pensioni apre con la risposta e tiene schede e dettag
   }
 });
 
+// Nella scelta di una scena (e quindi nell'URL, e nel link dell'altra lingua) stanno solo le scelte
+// del lettore. Con i valori di partenza scritti nella scelta, il link IT/EN di una pagina mai
+// toccata portava ?scene=spend, e quello di chi aveva scelto un anno portava anche ?voce=contributions.
+void test("le scene delle pensioni non scrivono i valori di partenza nella scelta del lettore", async () => {
+  const source = await readFile(new URL("../src/site/app/pensions.ts", import.meta.url), "utf8");
+  const calls = [...source.matchAll(/pensionSelection\(ctx, "[a-z]+"([^)]*)\)/g)];
+  assert.equal(calls.length, 4, "una chiamata per scena");
+  for (const call of calls) assert.equal(call[1], "", `${call[0]}: i valori di partenza si leggono con un ripiego, non si scrivono nella scelta`);
+  assert.doesNotMatch(source, /\.\.\.defaults/, "nessuna scelta nasce dai valori di partenza");
+});
+
 // Come per il debito: gli asset restano locali, ma la citazione deve poter puntare alla fonte
 // reale. Questa pagina è costruita quasi tutta su Eurostat, non su BDAP.
 void test("il client non carica asset da servizi esterni sulla pagina delle pensioni", async () => {
