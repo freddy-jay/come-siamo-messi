@@ -6,6 +6,8 @@ import { COUNTRIES, FUNCTIONS, observation, availableYears, historyYears, rankin
 import { must } from "../src/site/errors.ts";
 import { SnapshotShapeError } from "../scripts/errors.ts";
 import { isEuropeSnapshot, type EuropeSnapshot, type EuropeMetric, type EuropeUnit } from "../src/site/types.ts";
+import { EN } from "../src/site/i18n/en.ts";
+import { readSiteModule } from "../scripts/site-modules.ts";
 
 void test("featured ranking shows five countries, preserving Italy's actual position", () => {
   const rows = ["FR", "DE", "EL", "BE", "AT", "IT", "ES"].map((geo, i) => ({ geo, rank: i + 1 }));
@@ -274,4 +276,35 @@ void test("the committed snapshot has official provenance and usable coverage fo
     validateSnapshot(missingAggregate);
   });
   assert.equal(snapshot.source.datasets.length, SOURCE_DATASETS.length);
+});
+
+// Il titolo della pagina è la domanda del menu, parola per parola, in italiano e in inglese, come su
+// /pensioni: chi arriva dal menu ritrova la domanda che ha scelto. Un <br> è un a capo deciso dalla
+// copia, non una parola.
+const titleOf = (html: string): string | undefined =>
+  /<h1[^>]*>([\s\S]*?)<\/h1>/
+    .exec(html)?.[1]
+    ?.replace(/<br\s*\/?>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+void test("il titolo di /europa è la domanda del menu, in italiano e in inglese", async () => {
+  const question = "E rispetto ai francesi? Ai tedeschi?";
+  const nav = await readFile(new URL("../src/site/app/nav.ts", import.meta.url), "utf8");
+  assert.match(nav, new RegExp(`href: "/europa",[\\s\\S]{0,120}question: t\`${question.replace(/[?]/g, "\\?")}\``), "la domanda è quella di NAV_LINKS");
+  assert.equal(titleOf(await readFile(new URL("../public/europa.html", import.meta.url), "utf8")), question);
+  assert.equal(titleOf(await readFile(new URL("../public/en/europa.html", import.meta.url), "utf8")), EN[question]);
+});
+
+// Nella classifica l'Italia si riconosce dal pallino azzurro accanto al nome e dalla fascia della sua
+// riga, non dal grassetto: nomi e posizioni hanno tutti lo stesso peso. Prima l'Italia era in 700 e
+// gli altri paesi in 600, e il grassetto diceva "più importante" di uno dei ventisette.
+void test("la classifica di /europa scrive tutti i paesi allo stesso peso", () => {
+  const source = readSiteModule("europe.ts");
+  const start = source.indexOf("rich: {");
+  const blocks = source.slice(start, source.indexOf("axisTick", start));
+  assert.ok(start > 0 && blocks.includes("name:") && blocks.includes("rank:"), "i blocchi dei nomi e delle posizioni della classifica");
+  assert.doesNotMatch(blocks, /chartName\(theme, true\)|chartNumber\(theme, true\)/, "nessun blocco in grassetto per l'Italia");
+  assert.match(blocks, /backgroundColor: theme\.italyBlue/, "il pallino dell'Italia");
+  assert.match(source, /fill: theme\.rowItaly/, "la fascia della riga dell'Italia");
 });

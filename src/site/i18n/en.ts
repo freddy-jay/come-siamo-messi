@@ -984,6 +984,7 @@ export const EN: Readonly<Record<string, string>> = {
   Istruzione: "Education",
   "Protezione sociale": "Social protection",
   "% del PIL": "% of GDP",
+  "% della spesa": "% of spending",
   "% della spesa pubblica totale": "% of total government expenditure",
   "Euro per abitante": "Euros per person",
   "UE ({0} paesi)": "EU ({0} countries)",
@@ -1017,8 +1018,7 @@ export const EN: Readonly<Record<string, string>> = {
   "I primi 4 paesi e l’Italia, con la sua posizione reale: 1 paese non è mostrato.": "The top 4 countries and Italy, at its real rank: 1 country is not shown.",
   "I primi 4 paesi e l’Italia, con la sua posizione reale: {0} paesi non sono mostrati.":
     "The top 4 countries and Italy, at its real rank: {0} countries are not shown.",
-  "UE-27 nel complesso: {0} (Eurostat). Differenza Italia-UE27: {1}, calcolo del portale.":
-    "EU-27 as a whole: {0} (Eurostat). Italy minus EU-27: {1}, calculated by this portal.",
+  "Differenza Italia-UE27: {0}, calcolo del portale.": "Italy minus EU-27: {0}, calculated by this portal.",
   "posizione non disponibile": "rank not available",
   "del PIL": "of GDP",
   "della spesa pubblica totale": "of total public spending",
@@ -1149,7 +1149,7 @@ export const EN: Readonly<Record<string, string>> = {
   "la spesa per le pensioni in Italia": "Italy’s pension expenditure",
   "la spesa pubblica italiana": "Italy’s total public expenditure",
   "la spesa pubblica italiana in {0}": "Italy’s public spending on {0}",
-  "vale {0}{1} del PIL": "is {0}{1} of GDP",
+  "vale {0}{1} del prodotto interno lordo (PIL)": "is {0}{1} of gross domestic product (GDP)",
   "assorbe {0}{1} della spesa pubblica": "takes {0}{1} of total public expenditure",
   "vale {0} per abitante": "is {0} per person",
   "il valore più alto tra i {0} Stati UE con dati": "the highest value among the {0} EU countries with data",
