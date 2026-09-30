@@ -1260,6 +1260,13 @@ html.nav-locked { overflow: hidden; }
 @media (max-width: 767px) {
   dialog.year-picker { position: fixed; inset: auto 0 0; width: 100%; max-width: none; max-height: 75dvh; padding-bottom: max(16px, env(safe-area-inset-bottom)); border-radius: var(--radius) var(--radius) 0 0; box-shadow: var(--elevation-high); }
 }
+/* Senza la Popover API (Safari prima della 17, Firefox prima della 125, Chrome prima della 114) il
+   riquadro sarebbe un div qualunque, fisso e visibile sopra la pagina: si nasconde, e l'elenco si
+   apre nella finestra (chart-controls.ts), al centro sullo schermo largo. */
+@supports not selector(:popover-open) {
+  .year-picker[popover] { display: none; }
+  dialog.year-picker { margin: auto; }
+}
 .playground-years { padding: 0 16px 12px; background: var(--card); }
 /* La cifra come pubblicata sotto quella rivalutata: una nota, non una seconda risposta. */
 .amount-disclosure { display: block; margin: 8px 0 0; padding-top: 8px; border-top: 1px solid var(--line-soft); color: var(--ink-secondary); font-size: 14px; font-weight: 400; line-height: 1.5; }

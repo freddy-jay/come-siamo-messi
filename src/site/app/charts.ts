@@ -1011,6 +1011,9 @@ export function mountEuroSwitch(host: HTMLElement | null, options: EuroSwitchOpt
   if (kind === null) {
     host.replaceChildren();
     host.hidden = true;
+    // Il segno dice che cosa c'è dentro: svuotato l'ospite, lasciarlo a "euro" farebbe credere al
+    // giro dopo che l'interruttore ci sia ancora, e la ricerca di .euro-switch si fermerebbe.
+    delete host.dataset["euroHost"];
     return;
   }
   host.hidden = false;
