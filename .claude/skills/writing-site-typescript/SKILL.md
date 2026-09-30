@@ -33,12 +33,16 @@ declared once in `src/site/echarts.ts`.
 | `consistent-type-assertions` (`assertionStyle: never`) | No `as`. Narrow a DOM node with `instanceof` or `mustBe(value, HTMLInputElement, "what it was")`. `as const` is the one allowed form. |
 | `no-non-null-assertion` | No `!`. Use `must(value, "what was missing")` from `src/site/errors.ts`, which throws a typed error naming the thing. |
 | `switch-exhaustiveness-check` | Cover every member of the union and call `assertNever(value, "what it was")` in the default — `tsc` then proves the switch is complete. |
-| `no-restricted-syntax` on module-level `let` or a mutable object | State travels inside `AppContext` (`src/site/context.ts`), passed explicitly. A constant table becomes `as const` or is annotated `readonly` / `Readonly<…>`. |
+| `consistent-type-definitions` (`"interface"`) | An object shape is an `interface`; `type` is for unions, tuples and aliases. |
+| `no-unnecessary-condition` | The types say the check can never go the other way. Remove it, or fix the type that made it dead (narrow the `unknown`); never widen a type to keep a check alive. |
+| `restrict-template-expressions` (numbers and booleans allowed) | Anything else is formatted first (`src/site/app/format.ts`). A value that can be `null` is handled explicitly: the reader sees `n.d.`, never `null` or `0`. |
+| `no-restricted-syntax` on module-level `let` or a mutable object | State travels inside `AppContext` (`src/site/context.ts`), passed explicitly. A constant table becomes `as const` or is annotated `readonly` / `Readonly<…>`. The palette `let` in `src/site/theme.ts` is the single derogation, written in `eslint.config.js`: not a pattern to copy. |
 | `no-restricted-syntax` on `TSEnumDeclaration` | A closed set is a union of string literals; Node's type stripping does not remove `enum`. |
 | `import/no-default-export`, `no-restricted-exports` | Named exports only, so `grep` finds the definition from the call site. |
-| `import/extensions` | Import with the explicit `.ts` extension: `import { THEME } from "../theme.ts"`. |
+| `import/no-mutable-exports` | Export a `const` or a function. Shared state goes in `AppContext`. |
+| `import/extensions` | Import with the explicit `.ts` extension: `import { siteTheme } from "../theme.ts"`. |
 | `import/no-cycle` | A real cycle is a design bug; break it. A cycle made only of `import type` is already ignored by the rule. |
-| `no-unused-vars` with `caughtErrors: "all"`, `no-empty` | An error is used or rethrown. Never `catch (e) {}`. Throw the typed errors from `src/site/errors.ts` (`PortalError`, `SnapshotError`, `MissingElementError`). |
+| `no-unused-vars` with `caughtErrors: "all"`, `no-empty`, `only-throw-error` | An error is used or rethrown. Never `catch (e) {}`, never `throw "text"`. The site throws the typed errors of `src/site/errors.ts` (`PortalError`, `SnapshotError`, `MissingElementError`); scripts throw those of `scripts/errors.ts` (`ScriptError`, `OfficialHostError`, `SnapshotShapeError`). |
 
 `npm run check:escapes` (`scripts/check-no-any.ts`) is the second net: no `any`, no
 `@ts-ignore`, no double cast, anywhere.
@@ -52,12 +56,16 @@ declared once in `src/site/echarts.ts`.
 - **A snapshot field is declared in `src/site/types.ts` first.** Every sync script and the
   frontend import those interfaces, so writer and reader break together at typecheck time.
   Adding the field in the script alone leaves the reader untyped.
-- **No hex and no `rgba()` outside `:root` in `public/styles.css` and `src/site/theme.ts`** —
-  comments included. `test/theme.test.ts` walks every emitted module and fails otherwise.
-  Import the frozen `THEME` object; a missing variable makes `theme.ts` throw with the
-  variable's name instead of drawing an invisible colour. `src/site/europe-model.ts` and
-  `src/site/come-va.ts` are imported by Node tests, so they take colours as arguments or
-  load the theme dynamically.
+- **No hex and no `rgba()` outside the two colour blocks of `public/styles.css`** (`:root`
+  and `:root[data-theme="dark"]`) **and `src/site/theme.ts`** — comments included.
+  `test/theme.test.ts` walks every emitted module and fails otherwise. The CSS keyword
+  `white` is banned by the same house rule (text over a solid fill uses `--on-primary`,
+  `--on-negative`, `--on-selected` or `--stack-1/2/3-text`), but no test sees it: grep for it.
+  Read colours with `siteTheme()`, a function and not a constant because the site has two
+  themes (`refreshTheme()` re-reads the palette once per theme change); a missing variable
+  makes `theme.ts` throw with the variable's name instead of drawing an invisible colour.
+  `src/site/europe-model.ts` and `src/site/come-va.ts` are imported by Node tests, so they
+  take colours as arguments or load the theme dynamically.
 - **Source and inference stay separate in the UI**, not only in the README. Every number
   traces to BDAP (host-checked against `rgs.mef.gov.it`) or a declared external source
   (ISTAT, Eurostat, Banca d'Italia, MEF Dipartimento delle Finanze, CPT). Every portal

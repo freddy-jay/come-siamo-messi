@@ -4,10 +4,10 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository. The project philosophy and the checklist for adding a page live in `AGENTS.md` (imported above, shared with Codex and Gemini).
 
-Two committed skills under `.claude/skills/` carry the working rules an agent needs at the moment it needs them, so they do not have to be reconstructed from this file every session:
+Committed skills under `.claude/skills/` carry the working rules an agent needs at the moment it needs them, so they do not have to be reconstructed from this file every session:
 
-- **`writing-site-typescript`** — read before editing any `.ts` or `.js` file: the house fix for each lint error in `eslint.config.js`, and the rules no lint catches (``t`…` `` for every reader-facing string, snapshot fields declared in `src/site/types.ts` first, colours only through `THEME`, source vs. inference in the UI).
-- **`preparing-a-merge`** — read before committing, pushing or merging: `npm run check`, translations, the `?v=` bump, the registration files (`NAV_LINKS`, `site-assets.json`, `.vercelignore`, `package.json` sync chain), documentation, and the visual check at 390/820/1280 px.
+- **`writing-site-typescript`** — read before editing any `.ts` or `.js` file: the house fix for each lint error in `eslint.config.js`, and the rules no lint catches (``t`…` `` for every reader-facing string, snapshot fields declared in `src/site/types.ts` first, colours only through `siteTheme()`, source vs. inference in the UI).
+- **`preparing-a-merge`** — read before opening, updating or merging a pull request: scope and base, `npm run check` plus CI and the test count, then one skill per check in this order: `reviewing-a-pr`, `verifying-visuals` (`npm run verifica:visiva`), `checking-readability` (`npm run misura:pagina`), `testing-interactions`, `checking-data-honesty`; then translations, assets, docs, `?v=`, conflicts and the merge itself. `.github/pull_request_template.md` is the same list as checkboxes.
 
 ## What this is
 

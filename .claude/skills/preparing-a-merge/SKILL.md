@@ -1,106 +1,93 @@
 ---
 name: preparing-a-merge
-description: Use when work on a branch of "Come siamo messi?" looks finished and is about to be committed, pushed, merged or opened as a pull request — or when asked whether a change is ready to ship.
+description: Use when a pull request of "Come siamo messi?" is about to be opened, marked ready, updated from its base or merged, or when asked whether a PR is ready to merge. The short gate that runs the other check skills in order; `.github/pull_request_template.md` is the same list as checkboxes.
 ---
 
 # Preparing a merge
 
-## Overview
+Steps run in order. Each one passes, or the PR body says it failed or was skipped: a partial
+pass is not a pass. Why the rules exist: `AGENTS.md`. Commands are POSIX shell (Git Bash on
+Windows). `<base>` is the PR's base branch (`main`, or the head branch of the PR it is
+stacked on), `<n>` the PR number, `<branch>` its head branch.
 
-The gate before any branch of this repository is merged. Nothing here is optional and
-nothing here is inferred: every step names a command that exists in `package.json` or a
-file that exists in the tree. A step that fails is reported as failed — a partial pass is
-not a pass.
+## Steps
 
-Generic branch-finishing mechanics (worktree cleanup, merge vs. PR menu) live in
-`superpowers:finishing-a-development-branch`. This skill is the project-specific delta
-that runs **before** it.
+1. **Scope and base.** One feature per PR, never a commit on `main`.
+   ```sh
+   git log --oneline origin/<base>..HEAD
+   git diff --stat origin/<base>...HEAD
+   gh pr view <n> --json baseRefName
+   ```
+   A stacked PR names its base PR in the first line of the body. When that base merges:
+   `gh pr edit <n> --base main`, then step 9.
+2. **Check, CI, test count.**
+   ```sh
+   npm run check
+   gh run list --workflow check --branch <base> --limit 1 --json databaseId --jq '.[0].databaseId'
+   gh run view <run id> --log | grep -E 'ℹ (tests|pass|fail|skipped|todo) '
+   git diff origin/<base>...HEAD -- test/
+   gh pr checks <n> --watch
+   ```
+3. **Code review**: skill `reviewing-a-pr`.
+4. **Rendering**: skill `verifying-visuals`.
+5. **Readability, the citizen test**: skill `checking-readability`.
+6. **Interactions**: skill `testing-interactions`.
+7. **Data honesty**: skill `checking-data-honesty`.
+8. **Translations, assets, docs, cache.**
+   ```sh
+   node scripts/i18n-keys.ts --missing
+   git diff --name-status origin/<base>...HEAD -- public src/site scripts package.json
+   git show origin/main:public/index.html | grep -oE '\?v=[0-9]+' | sort -u
+   grep -rhoE '\?v=[0-9]+' public --include=*.html | sort | uniq -c
+   ```
+   A new page follows the whole list in `AGENTS.md`, "Aggiungere una pagina". `npm test`
+   checks `site-assets.json`, `.vercelignore`, the sitemap, the static menu and the EN ids;
+   nothing checks `public/llms.txt`: `grep -c "<slug>" public/llms.txt`.
+9. **Conflicts.** Update with a merge, no force-push, then read every resolved hunk:
+   ```sh
+   git fetch origin && git merge origin/<base>
+   git show --remerge-diff HEAD
+   ```
+   Then step 2 again, and steps 4 to 6 on the pages the conflicted files render.
+10. **Merge**, only with the owner's OK in writing.
+    ```sh
+    gh pr ready <n>
+    gh pr merge <n> --squash --subject "<type>(<scope>): <title> (#<n>)" --match-head-commit <sha checked in step 2>
+    gh pr list --base <branch>
+    gh pr edit <m> --base main
+    git push origin --delete <branch>
+    gh api 'repos/{owner}/{repo}/commits/<merge sha>/status' --jq '.statuses[] | select(.context=="Vercel") | .state'
+    ```
+    `--subject` is needed: for a one-commit PR the repository's default squash title is the
+    commit message, not the PR title. Retarget every stacked PR (`gh pr edit`, one per PR
+    listed) before deleting the branch. When the status prints `success`, run
+    `verifying-visuals` on production (`--origin https://www.comesiamomessi.it --widths 390`)
+    for every changed page.
 
-## Checklist
+## Passa se
 
-Create one todo per item and work through them in order.
+- **Step 1**: every commit and file serves the PR title; a stacked PR names its base.
+- **Step 2**: `npm run check` exits 0 with `ℹ fail 0`, `ℹ skipped 0`, `ℹ todo 0`; `ℹ tests`
+  is not lower than the base's, or each removed test is named with its reason; no assertion
+  in `test/` removed or loosened (wider tolerance, shorter expected list, `assert.ok` in place
+  of `assert.equal`, `skip`, `todo`); `gh pr checks` shows `pass` on every row: two `check`
+  (push and pull_request), `Vercel`, `Vercel Preview Comments`.
+- **Steps 3 to 7**: the «Passa se» of each skill.
+- **Step 8**: `--missing` prints `{}`; every changed IT page has its `public/en/` twin changed
+  the same way; after any change under `src/site/` or to `public/styles.css`, `uniq -c`
+  prints one `?v=` line, higher than main's, raised again before merging if another PR merged
+  first with the same value; `README.md` (source, method, limits) covers every new claim,
+  `analyses.md` every shipped analysis, `CLAUDE.md` every added, removed or renamed module,
+  snapshot or npm script.
+- **Step 9**: check green again, every resolved hunk read, steps 4 to 6 green on the pages the
+  conflict touched.
+- **Step 10**: squash-merged with a Conventional Commits title; no PR left on the deleted
+  branch; `git ls-remote --heads origin <branch>` prints nothing; the production pages pass at
+  390 px.
 
-### 1. `npm run check` is green
+## Nel corpo della PR
 
-```sh
-npm run check
-```
-
-It runs, in order: `build:site` (`tsc -p tsconfig.site.json --noCheck`) → `typecheck`
-(`tsc -b --noEmit`) → `lint` (`eslint .`) → `format:check` (`prettier --check`) →
-`check:escapes` (`node scripts/check-no-any.ts`) → `test` (`node --test "test/**/*.test.ts"`).
-
-The same command runs in CI on every push and pull request
-(`.github/workflows/check.yml`, Node 24). Red here is red in CI.
-
-If the tests need snapshots that are missing or stale, run `npm run sync` first — the
-tests under `test/` assert on the real `public/data/*.json` files. `npm run sync` does
-**not** cover the two snapshots of `/regioni`: for those run
-`node scripts/sync-territorial-accounts.ts` and `node scripts/sync-state-spending-regions.ts`
-by hand, because neither is wired to an npm script yet.
-
-### 2. Code follows the house rules
-
-Read `.claude/skills/writing-site-typescript/SKILL.md` and check the change against it.
-The mechanical rules are already lints; that skill covers what no lint catches.
-
-### 3. Copy and translations
-
-- Every reader-facing string in `src/site/**/*.ts` is written as ``t`Testo italiano` ``,
-  never `t("…")` — the extractor only sees the tagged form.
-- `node scripts/i18n-keys.ts --missing` prints nothing. Anything it prints goes into
-  `src/site/i18n/en.ts` with the same `{n}` placeholders.
-- A change to a static page under `public/` is mirrored in `public/en/`.
-- Italian copy read as copy: counters agree in number (`countLabel`), no bare numerals for
-  computed fractions, no percentage on a negative or sign-changing base, `"qui sopra"` /
-  `"qui sotto"` still true in the single-column mobile layout.
-
-### 4. `?v=` bumped
-
-After any edit under `src/site/` or to `public/styles.css`, raise the `?v=` query on
-**every** page, Italian and English. `test/i18n.test.ts` only checks that IT and EN carry
-the *same* value — it cannot tell you that you forgot to raise it. Forgetting it serves a
-stale `styles.css` (cached 300 s) to readers.
-
-### 5. Registration files, if the change adds something
-
-| Added | Must also appear in |
-|---|---|
-| A page | `NAV_LINKS` in `src/site/app/nav.ts`; the static menu and footer in the IT and EN HTML; the "Le altre domande" grid in `public/index.html` and `public/en/index.html`; `public/sitemap.xml`; `public/llms.txt` |
-| A page, an emitted `.js`, or a `data/*.json` it reads | `site-assets.json` (alphabetical) and `.vercelignore` — missing there means **404 in production**; `test/site-assets.test.ts` checks it against the emitted output, so run it after `build:site` |
-| A page module with its own file | The mounting branch in `src/site/app.ts` (`await import("./<name>.ts")` behind an element or attribute check) — without it the page loads and does nothing |
-| A sync script | `sync:<name>` in `package.json` **and** its link in the `sync` chain; a snapshot type in `src/site/types.ts`; a test on the snapshot |
-| A new external host | An `OFFICIAL_HOST` check in the sync script |
-
-### 6. Documentation
-
-- `README.md` — source, method, limits, for any new claim shown to the reader.
-- `analyses.md` — shipped vs. planned.
-- `CLAUDE.md` — the architecture section, when a module, snapshot or npm script was added
-  or renamed. `AGENTS.md` when a shared rule changed.
-
-### 7. Visual verification
-
-Open the page in the browser at **390, 820 and 1280 px**, in Italian and in English. No
-horizontal scrolling, no clipped labels, tap targets at least 44 px. The tests do not see
-the rendering.
-
-### 8. Git
-
-- Conventional Commits for the message and the pull-request title.
-- Never commit to the repository's default branch (`main` here — confirm with
-  `git remote show origin | grep "HEAD branch"`); branch first.
-- Squash and merge.
-- Commit and push only when the user asks.
-
-## Red flags
-
-- "The tests were green before my last edit" — run `npm run check` again.
-- "`site-assets.json` is only for new files" — an existing page that starts reading a new
-  JSON snapshot needs the line too.
-- "I bumped `?v=` on the Italian pages" — the English clones under `public/en/` are pages too.
-- "I edited `public/app.js`" — every `.js` under `public/` except `public/vendor/` is
-  `tsc` output and gitignored; the next build overwrites it. Edit `src/site/**/*.ts`.
-  `public/vendor/echarts.min.js` is the opposite case: committed, vendored, not regenerable.
-- "The typecheck passes so the build is fine" — `build:site` compiles with `--noCheck`;
-  `typecheck` is the only thing standing between a type error and production.
+Use `.github/pull_request_template.md`. Under «Verifica»: the `ℹ tests`, `ℹ pass`, `ℹ fail`
+lines of `npm run check` next to the base's count, what each check skill asks for, and one
+line per conflicted file saying what each side wanted and what was kept. Under «Resta
+aperto»: every failed or skipped step, and each removed test with its reason.
