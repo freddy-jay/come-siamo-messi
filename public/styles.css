@@ -958,9 +958,11 @@ html.nav-locked { overflow: hidden; }
 .account-head { padding: 24px 24px 8px; }
 .account-head h2 { margin: 0 0 8px; }
 .account-head p { max-width: var(--measure); margin: 0; color: var(--ink-secondary); font-size: var(--type-lead); line-height: 1.55; text-wrap: pretty; }
-.sankey-toolbar { min-height: 64px; padding: 8px 24px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px; font-weight: 700; }
+/* Quando anno, lettura e suggerimento non stanno sulla riga di «Rendiconto 2025» (a 820px) la
+   riga va a capo intera, invece di spezzare le parole dentro le pillole («Come / pubblicato»). */
+.sankey-toolbar { min-height: 64px; padding: 8px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px; font-weight: 700; }
 .sankey-toolbar > div { display: flex; align-items: center; gap: 8px; color: var(--ink); }
-.sankey-toolbar .sankey-toolbar-actions { gap: 16px; color: var(--muted); }
+.sankey-toolbar .sankey-toolbar-actions { flex-wrap: wrap; gap: 16px; color: var(--muted); }
 .sankey-year { min-height: 52px; padding: 4px 12px; display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--card); }
 .sankey-year span { color: var(--muted); font-size: 14px; }
 .sankey-year select { border: 0; color: var(--ink); background: transparent; font-size: 12px; font-weight: 700; cursor: pointer; }
