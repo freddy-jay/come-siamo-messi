@@ -7,7 +7,8 @@ description: Use when a change in "Come siamo messi?" touches a page's HTML, pub
 
 ## Steps
 
-1. Build and serve the branch (pick a free port if someone else is serving):
+1. Build and serve the branch (pick a free port if someone else is serving). The first time on
+   a machine, Playwright needs its browser: `npx playwright install chromium`.
    ```sh
    npm run build:site
    PORT=4173 node server.ts
