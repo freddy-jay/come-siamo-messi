@@ -24,9 +24,9 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=195">
-    <link rel="stylesheet" href="/styles.css?v=195">
-    <script type="module" src="/app.js?v=195"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=203">
+    <link rel="stylesheet" href="/styles.css?v=203">
+    <script type="module" src="/app.js?v=203"></script>
     <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
     <script defer src="/_vercel/insights/script.js"></script>
   </head>
@@ -66,8 +66,8 @@
              il lettore ha già confrontato il numero sbagliato quando legge come farlo giusto. -->
         <p id="income-help" class="income-note">Usa il reddito complessivo 2024 prima dell’IRPEF, <strong>includendo gli affitti soggetti a cedolare secca</strong> (l’imposta fissa sugli affitti). La misura MEF esclude i redditi del quadro LM (forfetario e regime di vantaggio). RAL (retribuzione annua lorda), netto in busta, fatturato e patrimonio sono grandezze diverse.</p>
         <form id="income-form" class="income-form">
-          <label for="income-amount">Reddito complessivo annuo dichiarato<div class="income-input"><input id="income-amount" type="number" step="any" inputmode="decimal" placeholder="Es. 30000" aria-describedby="income-help income-input-error" required disabled><span>€/anno</span></div></label>
-          <label for="income-age">Con chi vuoi confrontarti?<select id="income-age" disabled><option value="all">Tutte le età</option><option value="0 - 14">0–14 anni</option><option value="15 - 24">15–24 anni</option><option value="25 - 44">25–44 anni</option><option value="45 - 64">45–64 anni</option><option value="oltre 64">65 anni e oltre</option></select></label>
+          <label for="income-amount" class="field-box"><span>Reddito complessivo annuo dichiarato</span><div class="field-number"><input id="income-amount" type="number" step="any" inputmode="decimal" placeholder="Es. 30000" aria-describedby="income-help income-input-error" required disabled><b>€/anno</b></div></label>
+          <label for="income-age" class="field-box"><span>Con chi vuoi confrontarti?</span><select id="income-age" disabled><option value="all">Tutte le età</option><option value="0 - 14">0–14 anni</option><option value="15 - 24">15–24 anni</option><option value="25 - 44">25–44 anni</option><option value="45 - 64">45–64 anni</option><option value="oltre 64">65 anni e oltre</option></select></label>
           <button type="submit" class="button button-primary" id="income-submit" disabled>Confronta →</button>
         </form>
         <p id="income-input-error" class="income-input-error" role="alert" hidden></p>

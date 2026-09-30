@@ -24,9 +24,9 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=195">
-    <link rel="stylesheet" href="/styles.css?v=195">
-    <script type="module" src="/app.js?v=195"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=203">
+    <link rel="stylesheet" href="/styles.css?v=203">
+    <script type="module" src="/app.js?v=203"></script>
     <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
     <script defer src="/_vercel/insights/script.js"></script>
   </head>
@@ -66,8 +66,8 @@
              button, the reader has already compared the wrong number. -->
         <p id="income-help" class="income-note">Use total 2024 income before IRPEF, <strong>including rental income taxed under cedolare secca</strong> (the flat tax on rental income). The MEF measure excludes income reported in quadro LM (forfetario and regime di vantaggio). Gross salary, take-home pay, business revenue and wealth are different measures.</p>
         <form id="income-form" class="income-form">
-          <label for="income-amount">Annual total declared income<div class="income-input"><input id="income-amount" type="number" step="any" inputmode="decimal" placeholder="e.g. 30000" aria-describedby="income-help income-input-error" required disabled><span>€/year</span></div></label>
-          <label for="income-age">Who would you like to compare with?<select id="income-age" disabled><option value="all">All ages</option><option value="0 - 14">Ages 0-14</option><option value="15 - 24">Ages 15-24</option><option value="25 - 44">Ages 25-44</option><option value="45 - 64">Ages 45-64</option><option value="oltre 64">Ages 65+</option></select></label>
+          <label for="income-amount" class="field-box"><span>Annual total declared income</span><div class="field-number"><input id="income-amount" type="number" step="any" inputmode="decimal" placeholder="e.g. 30000" aria-describedby="income-help income-input-error" required disabled><b>€/year</b></div></label>
+          <label for="income-age" class="field-box"><span>Who would you like to compare with?</span><select id="income-age" disabled><option value="all">All ages</option><option value="0 - 14">Ages 0-14</option><option value="15 - 24">Ages 15-24</option><option value="25 - 44">Ages 25-44</option><option value="45 - 64">Ages 45-64</option><option value="oltre 64">Ages 65+</option></select></label>
           <button type="submit" class="button button-primary" id="income-submit" disabled>Compare →</button>
         </form>
         <p id="income-input-error" class="income-input-error" role="alert" hidden></p>

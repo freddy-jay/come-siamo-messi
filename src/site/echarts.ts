@@ -59,6 +59,7 @@ export interface EChartsRichStyle {
   readonly color?: string | undefined;
   readonly fontSize?: number | undefined;
   readonly fontWeight?: number | undefined;
+  readonly fontFamily?: string | undefined;
   readonly overflow?: string | undefined;
 }
 
@@ -194,6 +195,7 @@ export interface EChartsGraphicStyle {
   readonly font?: string | undefined;
   readonly fontSize?: number | undefined;
   readonly fontWeight?: number | undefined;
+  readonly fontFamily?: string | undefined;
   readonly align?: string | undefined;
   readonly verticalAlign?: string | undefined;
   readonly stroke?: string | undefined;

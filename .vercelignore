@@ -44,6 +44,7 @@
 !/public/app/theme-switch.js
 !/public/app/wealth.js
 !/public/app.js
+!/public/chart-theme.js
 !/public/context.js
 !/public/errors.js
 !/public/types.js
