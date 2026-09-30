@@ -20,8 +20,8 @@ const valuesOf = (rules: readonly { selector: string; body: string }[], selector
     .filter(([name]) => name === property)
     .map(([, value]) => value);
 
-// Il totale dello scontrino di /le-mie-tasse è la risposta della pagina (la spesa fatta a tuo
-// nome): era nell'inchiostro mentre ogni altra risposta del sito è primaria.
+// Il totale dello scontrino di /le-mie-tasse è la risposta della pagina (la tua IRPEF, divisa fra
+// le voci di spesa): era nell'inchiostro mentre ogni altra risposta del sito è primaria.
 const ANSWERS = [
   ".analysis-card-value:not(.come-va-values) > div:first-child b",
   ".playground-answer b",

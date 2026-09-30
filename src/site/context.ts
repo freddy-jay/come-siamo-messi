@@ -71,6 +71,7 @@ export function createAppState(): AppState {
     pensionCardYear: null,
     interestCardYear: null,
     taxFocus: null,
+    taxReceiptExpanded: null,
     debtSceneId: "stock",
     debtSelections: {},
     wealth: null,

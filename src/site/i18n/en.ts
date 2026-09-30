@@ -209,6 +209,11 @@ export const EN: Readonly<Record<string, string>> = {
     "Bracket estimate: {0} a year, about {1} a month. If you know your actual IRPEF, correct it in the field above.",
   "La tua IRPEF, voce per voce · calcolo del portale sul rendiconto {0}": "Your IRPEF, item by item · portal calculation, {0} final accounts",
   "Scrivi il tuo reddito e lo scontrino si compila da solo.": "Enter your income and the receipt fills in by itself.",
+  "Scrivi nel campo l’IRPEF che paghi e lo scontrino si compila da solo.": "Enter the IRPEF you pay in the field and the receipt fills in by itself.",
+  "Con un reddito di {0} la stima del portale sarebbe {1} di IRPEF: scrivi nel campo l’IRPEF che paghi e lo scontrino si compila.":
+    "With an income of {0} the portal estimate would be {1} of IRPEF: enter the IRPEF you pay in the field and the receipt fills in.",
+  "Con un reddito di {0} la stima del portale è {1} di IRPEF: non c’è niente da dividere fra le voci di spesa.":
+    "With an income of {0} the portal estimate is {1} of IRPEF: there is nothing to split across the spending items.",
   "La tua IRPEF divisa fra le voci di spesa: {0} l’anno.": "Your IRPEF split across the spending items: {0} a year.",
   "stima del portale, divisa come la spesa dello Stato": "portal estimate, split the same way as State spending",
   "l’importo scritto da te, diviso come la spesa dello Stato": "the amount you entered yourself, split the same way as State spending",

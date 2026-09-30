@@ -1416,6 +1416,9 @@ export interface AppState {
   pensionCardYear: number | null;
   interestCardYear: number | null;
   taxFocus: string | null;
+  // Le righe dello scontrino oltre la quinta: aperte o chiuse come le ha lasciate il lettore; null
+  // finché non le ha toccate, e allora decide la larghezza (aperte dove il modulo sta accanto).
+  taxReceiptExpanded: boolean | null;
   debtSceneId: DebtSceneId;
   debtSelections: Partial<Record<DebtSceneId, SceneSelection>>;
   wealth: WealthSnapshot | null;
