@@ -6,6 +6,7 @@ import { siteSource } from "../scripts/site-modules.ts";
 import { isAnalysesSnapshot, type AnalysesSnapshot } from "../src/site/types.ts";
 import { SnapshotShapeError } from "../scripts/errors.ts";
 import { EN } from "../src/site/i18n/en.ts";
+import { must } from "../src/site/errors.ts";
 
 function closeEnough(left: number, right: number): boolean {
   return Math.abs(left - right) <= Math.max(1, Math.abs(left) * 1e-8);
@@ -134,12 +135,44 @@ void test("il titolo di /previsto-e-speso è la domanda del menu, e la risposta 
     assert.ok(answer > 0, `${page}: la frase-risposta la scrive il codice dai dati`);
     assert.ok(answer < html.indexOf('id="execution-summary"'), `${page}: la risposta viene prima delle tessere`);
   }
-  // Il pagato della frase è quello della terza tessera, di sola competenza: con gli arretrati la
-  // sottrazione che il lettore fa a mente non tornerebbe con il «rimasto sulla carta».
+  // Le cifre della frase sono quelle di executionAnswerFigures (provate qui sotto sullo snapshot):
+  // il pagato di sola competenza, come la terza tessera, e la differenza fatta sulle cifre stampate.
   const execution = await readFile(new URL("../src/site/app/execution.ts", import.meta.url), "utf8");
   assert.match(
     execution,
-    /aveva autorizzato \$\{formatBillions\(out\.definitive\)\} di spese e nell’anno ne ha pagati \$\{formatBillions\(out\.paidCompetence\)\}/
+    /aveva autorizzato \$\{formatBillions\(figures\.authorised\)\} di spese e nell’anno ne ha pagati \$\{formatBillions\(figures\.paid\)\}: \$\{formatBillions\(figures\.unspent\)\} sono rimasti sulla carta\./
   );
   assert.doesNotMatch(execution, /ha speso/, "le spese autorizzate non sono spese fatte");
+});
+
+// La sottrazione che il lettore fa a mente sulla frase di /previsto-e-speso deve tornare, in ogni
+// anno dello snapshot: sui valori pieni il 2025 dava 941,6 − 843,9 = «97,6», perché 97,64 si
+// arrotonda per difetto mentre le due cifre si arrotondano per conto loro. Il modulo si carica in
+// Node con un documento finto: la lingua della pagina la legge da <html lang> all'avvio.
+void test("la frase di /previsto-e-speso fa la differenza sulle cifre che stampa", async () => {
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, "document");
+  Object.defineProperty(globalThis, "document", { value: { documentElement: { lang: "it" } }, configurable: true, writable: true });
+  try {
+    const { executionAnswerFigures, spendingExecutionTotals } = await import("../src/site/app/budget.ts");
+    const { formatBillions } = await import("../src/site/app/format.ts");
+    const tenths = (text: string): number => Math.round(Number(text.replace(/[^\d,]/g, "").replace(",", ".")) * 10);
+    const data = await snapshot();
+    assert.ok(data.budgetExecution.length > 5, `anni letti: ${data.budgetExecution.length}`);
+    for (const row of data.budgetExecution) {
+      const figures = executionAnswerFigures(spendingExecutionTotals(row));
+      const shown = [figures.authorised, figures.paid, figures.unspent].map(value => tenths(formatBillions(value)));
+      assert.equal(
+        must(shown[0], "autorizzato") - must(shown[1], "pagato"),
+        shown[2],
+        `${row.year}: ${formatBillions(figures.authorised)} − ${formatBillions(figures.paid)} = ${formatBillions(figures.unspent)}`
+      );
+    }
+    // Il caso che il lettore vede oggi, finché lo snapshot si ferma al 2025.
+    const latestRow = must(data.budgetExecution.at(-1), "ultimo anno");
+    if (latestRow.year === 2025)
+      assert.equal(formatBillions(executionAnswerFigures(spendingExecutionTotals(latestRow)).unspent), `97,7\u00a0mld\u00a0€`, "2025: 941,6 − 843,9");
+  } finally {
+    if (descriptor) Object.defineProperty(globalThis, "document", descriptor);
+    else Reflect.deleteProperty(globalThis, "document");
+  }
 });
