@@ -15,7 +15,7 @@ import { must, mustBe } from "./errors.ts";
 import type { ComeVaSnapshot, Government, Translate } from "./types.ts";
 import type { Theme } from "./theme.ts";
 import { echartsLibrary } from "./echarts.ts";
-import { chartTooltip, initChart, keepChartFitted, scrollTable } from "./chart-frame.ts";
+import { chartTooltip, fillScrollTable, initChart, keepChartFitted } from "./chart-frame.ts";
 import { escapeHtml } from "./text.ts";
 import type {
   EChartsAxis,
@@ -569,7 +569,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       ${shared.hint}
       <div class="come-va-legend">${MEASURES.map(([, name, color]) => `<span><i style="color:${color}"></i>${name}</span>`).join("")}</div>
       <p class="come-va-note" data-note aria-live="polite"></p>
-      <details class="europe-history-details"><summary>${t`Apri tutti i valori (${periods.length} trimestri, dal ${must(periods[0], "primo trimestre").year})`}</summary><div data-table></div></details>
+      <details class="europe-history-details"><summary>${t`Apri tutti i valori (${periods.length} trimestri, dal ${must(periods[0], "primo trimestre").year})`}</summary><p class="scroll-table-caption" aria-hidden="true" data-table-caption></p><div class="europe-table-scroll" data-table></div></details>
       <p class="analysis-boundary">${t`Occupati (15–64 anni) e disoccupati (15–74 anni) sono destagionalizzati: Eurostat toglie l’effetto delle stagioni. Gli inattivi (15–64 anni) no, perché la serie destagionalizzata non è pubblicata. Sono le serie trimestrali di Eurostat, non i dati mensili ISTAT citati dai giornali: i totali possono differire di qualche decina di migliaia.`}</p>
       ${shared.method(["employed", "unemployed", "inactive"], t`Fonte: Eurostat, indagine sulle forze di lavoro. Le variazioni “durante il governo” sono calcolate dal portale come differenza tra l’ultimo trimestre attribuito al governo e l’ultimo trimestre concluso prima del suo insediamento.`)}
     </article>`;
@@ -578,6 +578,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       values = mustBe(host.querySelector("[data-values]"), HTMLElement, "[data-values]"),
       valuesHead = mustBe(host.querySelector("[data-values-head]"), HTMLElement, "[data-values-head]"),
       note = mustBe(host.querySelector("[data-note]"), HTMLElement, "[data-note]"),
+      captionNode = mustBe(host.querySelector("[data-table-caption]"), HTMLElement, "[data-table-caption]"),
       table = mustBe(host.querySelector("[data-table]"), HTMLElement, "[data-table]");
     select.innerHTML = governmentOptions(periods);
     select.value = highlight;
@@ -785,7 +786,9 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
         view === "levels"
           ? t`Migliaia di persone, per trimestre. Il governo di ogni trimestre è un’attribuzione del portale.`
           : t`Persone in più o in meno rispetto all’ultimo trimestre prima dell’insediamento del governo di quel trimestre, in migliaia. Attribuzione e differenze sono calcoli del portale.`;
-      table.innerHTML = scrollTable(
+      fillScrollTable(
+        captionNode,
+        table,
         caption,
         `<tr><th scope="col">${t`Trimestre`}</th><th scope="col">${t`Governo`}</th>${MEASURES.map(([, name]) => `<th scope="col">${name}<small>${t`migliaia`}</small></th>`).join("")}</tr>`,
         rows
@@ -866,7 +869,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       <div class="analysis-echart come-va-chart" data-chart role="img" aria-label="${escapeHtml(title)}"></div>
       ${shared.hint}
       <details class="europe-country-picker"><summary>${t`Aggiungi o rimuovi paesi`}</summary><p class="come-va-note" data-picker-note hidden></p><fieldset data-picker><legend class="visually-hidden">${t`Paesi nella serie storica`}</legend>${[...AGGREGATES, ...countries].map(geo => `<label><input type="checkbox" data-geo="${geo}" ${geos.includes(geo) ? "checked" : ""}>${escapeHtml(geoLabel(geo))}</label>`).join("")}</fieldset></details>
-      <details class="europe-history-details"><summary>${annual ? t`Apri tutti i valori (${periods.length} anni, dal ${must(periods[0], "primo periodo").year})` : t`Apri tutti i valori (${periods.length} trimestri, dal ${must(periods[0], "primo periodo").year})`}</summary><div data-table></div></details>
+      <details class="europe-history-details"><summary>${annual ? t`Apri tutti i valori (${periods.length} anni, dal ${must(periods[0], "primo periodo").year})` : t`Apri tutti i valori (${periods.length} trimestri, dal ${must(periods[0], "primo periodo").year})`}</summary><p class="scroll-table-caption" aria-hidden="true" data-table-caption></p><div class="europe-table-scroll" data-table></div></details>
       <p class="analysis-boundary">${boundary}</p>
       ${shared.method(datasets, methodNote)}
     </article>`;
@@ -877,6 +880,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       legend = mustBe(host.querySelector("[data-legend]"), HTMLElement, "[data-legend]"),
       picker = mustBe(host.querySelector("[data-picker]"), HTMLElement, "[data-picker]"),
       pickerNote = mustBe(host.querySelector("[data-picker-note]"), HTMLElement, "[data-picker-note]"),
+      captionNode = mustBe(host.querySelector("[data-table-caption]"), HTMLElement, "[data-table-caption]"),
       table = mustBe(host.querySelector("[data-table]"), HTMLElement, "[data-table]");
     select.innerHTML = governmentOptions(periods);
     select.value = highlight;
@@ -1009,7 +1013,9 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
           return `<tr class="${rowGovernment?.id === highlight ? "is-highlight" : ""}"><th scope="row">${periodLabel(period)}</th><td>${escapeHtml(rowGovernment?.name ?? "–")}</td>${cells}</tr>`;
         })
         .join("");
-      table.innerHTML = scrollTable(
+      fillScrollTable(
+        captionNode,
+        table,
         `${tableCaption} ${t`Il governo di ogni periodo è un’attribuzione del portale.`}`,
         `<tr><th scope="col">${annual ? t`Anno` : t`Trimestre`}</th><th scope="col">${t`Governo`}</th>${geos.map(geo => `<th scope="col" class="${geo === "IT" ? "is-italy" : ""}">${escapeHtml(geoLabel(geo))}</th>`).join("")}</tr>`,
         rows

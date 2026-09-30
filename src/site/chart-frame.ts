@@ -10,6 +10,7 @@
 // ed echartsLibrary() compaiono solo dentro le funzioni, e la tavolozza arriva come argomento.
 import { echartsLibrary } from "./echarts.ts";
 import type { EChartsInstance, EChartsTooltip } from "./echarts.ts";
+import { escapeHtml } from "./text.ts";
 import type { Theme } from "./theme.ts";
 
 // "axis" per le serie nel tempo, con il cursore verticale; "item" per barre e tasselli.
@@ -71,11 +72,19 @@ export function keepChartFitted<Datum>(chart: EChartsInstance<Datum>, node: HTML
   }, 0);
 }
 
-// Una tabella più larga del telefono scorre nel suo riquadro. La didascalia sta sopra il riquadro
-// e va a capo con la scheda: dentro la tabella era larga quanto la tabella, e a 390px il telefono
-// la tagliava al bordo («Il governo di o» su /crescita). Chi usa un lettore di schermo trova la
-// stessa frase nella <caption>, nascosta alla vista. I tre pezzi arrivano già in HTML: la
-// didascalia, la riga di intestazione e le righe del corpo.
-export function scrollTable(caption: string, head: string, body: string): string {
-  return `<p class="scroll-table-caption" aria-hidden="true">${caption}</p><div class="europe-table-scroll"><table class="europe-table"><caption class="visually-hidden">${caption}</caption><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
+// Una tabella più larga del telefono scorre nel suo riquadro. Il markup della scheda scrive una
+// volta sola i due nodi, fratelli:
+//   <p class="scroll-table-caption" aria-hidden="true" data-…-caption></p>
+//   <div class="europe-table-scroll" data-…-table></div>
+// e fillScrollTable riscrive soltanto il testo della didascalia e la tabella dentro il riquadro.
+// Il riquadro resta lo stesso nodo, e con lui la posizione a cui il lettore l'ha fatto scorrere: se
+// lo si ricostruisse a ogni ridisegno, un tocco su una fascia del grafico, un cambio di governo o
+// una rimisura riporterebbero la tabella in cima (e a 390px tutta a sinistra). La didascalia sta
+// fuori dal riquadro e va a capo con la scheda: dentro la tabella era larga quanto la tabella, e a
+// 390px il telefono la tagliava al bordo («Il governo di o» su /crescita). Chi usa un lettore di
+// schermo trova la stessa frase nella <caption>, nascosta alla vista. text è testo semplice;
+// head e body arrivano già in HTML: la riga di intestazione e le righe del corpo.
+export function fillScrollTable(caption: HTMLElement, box: HTMLElement, text: string, head: string, body: string): void {
+  caption.textContent = text;
+  box.innerHTML = `<table class="europe-table"><caption class="visually-hidden">${escapeHtml(text)}</caption><thead>${head}</thead><tbody>${body}</tbody></table>`;
 }
