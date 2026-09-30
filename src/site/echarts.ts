@@ -114,7 +114,8 @@ export interface EChartsAxisLabel {
   readonly overflow?: string | undefined;
   readonly hideOverlap?: boolean | undefined;
   readonly rich?: Readonly<Record<string, EChartsRichStyle>> | undefined;
-  readonly interval?: ((index: number) => boolean) | undefined;
+  // 0 vuol dire "scrivi tutte le etichette": senza, ECharts ne salta alcune quando le crede strette.
+  readonly interval?: number | ((index: number) => boolean) | undefined;
   readonly formatter?: string | ((value: never, index: never) => string) | undefined;
 }
 

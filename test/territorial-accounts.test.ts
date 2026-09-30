@@ -18,6 +18,8 @@ import {
 import { isTerritorialAccountsSnapshot } from "../src/site/types.ts";
 import { must } from "../src/site/errors.ts";
 import { SnapshotShapeError } from "../scripts/errors.ts";
+import { readSiteModule } from "../scripts/site-modules.ts";
+import { EN } from "../src/site/i18n/en.ts";
 
 const REVENUE = SOURCE_FILES[0];
 
@@ -197,4 +199,39 @@ void test("lo snapshot locale è coerente, dichiarato come fonte esterna a BDAP 
   // basso vuol dire che il file è cambiato di unità o di universo.
   assert.ok(totals.revenue > 800_000 && totals.spending > 800_000, `totali ${JSON.stringify(totals)} in milioni: unità o universo cambiati?`);
   assert.ok(snapshot.regions.some(region => region.name === "Lombardia") && snapshot.regions.some(region => region.name.includes("Trento")));
+});
+
+// Il titolo della pagina è la domanda del menu, parola per parola, in italiano e in inglese, come su
+// /pensioni: chi arriva dal menu ritrova la domanda che ha scelto. Sotto, la risposta la scrive il
+// codice dentro la frase d'apertura, e nessun mazzo di schede si mette fra la risposta e il grafico.
+void test("/regioni apre con la domanda del menu e la risposta, senza mazzo di schede", async () => {
+  const question = "Quali regioni versano più di quanto ricevono?";
+  const nav = await readFile(new URL("../src/site/app/nav.ts", import.meta.url), "utf8");
+  assert.match(nav, new RegExp(`href: "/regioni",[\\s\\S]{0,120}question: t\`${question.replace(/[?]/g, "\\?")}\``), "la domanda è quella di NAV_LINKS");
+  for (const [page, title] of [
+    ["../public/regioni.html", question],
+    ["../public/en/regioni.html", EN[question]]
+  ] as const) {
+    const html = await readFile(new URL(page, import.meta.url), "utf8");
+    assert.equal(/<h1[^>]*>([^<]*)<\/h1>/.exec(html)?.[1], title, `${page}: il titolo`);
+    assert.match(html, /<p><span data-regions-lead><\/span> /, `${page}: la risposta la scrive il codice in apertura`);
+    assert.doesNotMatch(html, /class="eyebrow"/, `${page}: niente occhiello sopra la domanda`);
+  }
+  const source = readSiteModule("regioni.ts");
+  assert.doesNotMatch(source, /question-deck|role="tablist"/, "niente mazzo di schede fra la risposta e il grafico");
+});
+
+// La nota sul Lazio dice la regola della guida dei Conti Pubblici Territoriali e porta al paragrafo
+// che la scrive, sul sito della Presidenza del Consiglio: la regola, non una spiegazione inventata.
+void test("la nota sul Lazio cita la guida CPT, paragrafo 5.1, sul dominio ufficiale", () => {
+  const source = readSiteModule("regioni.ts");
+  const guide = /const CPT_GUIDE_URL = "([^"]+)"/.exec(source)?.[1];
+  assert.ok(guide, "l'indirizzo della guida CPT sta in una costante con nome");
+  assert.match(new URL(guide).hostname, /(^|\.)politichecoesione\.governo\.it$/);
+  assert.match(
+    source,
+    /Un’avvertenza sul Lazio:[^`]*`\)\} <a href="\$\{escapeHtml\(`\$\{CPT_GUIDE_URL\}#page=91`\)\}"/,
+    "la nota porta alla pagina del paragrafo 5.1"
+  );
+  assert.match(source, /t`Guida ai Conti Pubblici Territoriali, paragrafo 5\.1`/);
 });

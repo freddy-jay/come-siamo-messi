@@ -118,7 +118,6 @@ const PILLS = [
   ".stack-legend button",
   ".sankey-toolbar-actions button",
   ".tax-average",
-  ".regions-back",
   ".year-chip",
   ".timeline-action",
   ".playground-share"

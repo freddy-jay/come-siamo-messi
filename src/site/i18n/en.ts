@@ -1209,12 +1209,6 @@ export const EN: Readonly<Record<string, string>> = {
   "I dati sulle regioni non sono disponibili in questo momento. Riprova ricaricando la pagina.":
     "Regional data are not available right now. Reload the page to try again.",
   "mld €": "bn €",
-  "Chi versa più di quanto riceve?": "Who pays in more than they receive?",
-  "Residuo fiscale, tutte le regioni": "Fiscal residual, all regions",
-  "Com’è cambiato dal {0}?": "How has it changed since {0}?",
-  "Una regione alla volta": "One region at a time",
-  "Solo bilancio dello Stato, dati BDAP": "State budget only, BDAP data",
-  "Domande sulle regioni": "Questions about the regions",
   "Come leggere questi numeri": "How to read these figures",
   "Il residuo è una differenza calcolata dal portale: i Conti Pubblici Territoriali pubblicano entrate e spese di Stato, Regioni, Comuni ed enti di previdenza (settore PA consolidato), non il residuo. Restano fuori le imprese pubbliche. Niente percentuali: il segno cambia da regione a regione.":
     "The residual is a difference calculated by this portal: the Territorial Public Accounts publish revenue and spending of the State, regions, municipalities and social security bodies (consolidated general government), not the residual. Public enterprises are left out. No percentages: the sign changes from region to region.",
@@ -1222,8 +1216,6 @@ export const EN: Readonly<Record<string, string>> = {
     "Source: Territorial Public Accounts (CPT), Prime Minister’s Office, Department for Cohesion Policies. Tables {0}, consolidated general government, millions of euros at current prices, series from {1} to {2}, retrieved on {3}.",
   "Residuo = entrate meno spese: calcolo del portale.": "Residual = revenue minus spending: calculated by this portal.",
   "Catalogo open CPT": "Open CPT catalogue",
-  "Domanda 1 di {0} · Conti Pubblici Territoriali": "Question 1 of {0} · Territorial Public Accounts",
-  "Residuo fiscale: chi versa più di quanto riceve?": "Fiscal residual: who pays in more than they receive?",
   "Tocca una regione": "Tap a region",
   "per vedere com’è cambiata dal {0}.": "to see how it has changed since {0}.",
   Residuo: "Residual",
@@ -1231,9 +1223,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Residuo più alto": "Highest residual",
   "Residuo più basso": "Lowest residual",
   "Residuo (calcolo del portale)": "Residual (calculated by this portal)",
-  "Domanda 2 di {0} · Conti Pubblici Territoriali": "Question 2 of {0} · Territorial Public Accounts",
   "{0}: com’è cambiato dal {1}?": "{0}: how has it changed since {1}?",
-  "Tutte le regioni": "All regions",
   Mostra: "Show",
   "Entrate e spese": "Revenue and spending",
   "Entrate e spese pubbliche nella regione, anno per anno.": "Public revenue and spending in the region, year by year.",
@@ -1249,13 +1239,10 @@ export const EN: Readonly<Record<string, string>> = {
   "{0}: entrate, spese e residuo per anno, miliardi di euro": "{0}: revenue, spending and residual by year, billions of euros",
   "€ per abitante": "€ per person",
   "% del PIL regionale": "% of regional GDP",
-  "Domanda 3 di {0} · BDAP, Spesa Statale Regionalizzata": "Question 3 of {0} · BDAP, State spending by region",
   "Quanto spende lo Stato in ogni regione?": "How much does the State spend in each region?",
   "Spesa del bilancio dello Stato attribuita a ogni regione nel {0}, come pubblicata da BDAP. Non è la spesa pubblica totale: mancano Regioni, Comuni e previdenza.":
     "State budget spending attributed to each region in {0}, as published by BDAP. It is not total public spending: regions, municipalities and social security are missing.",
   "Per abitante": "Per person",
-  "Totale, miliardi": "Total, billions",
-  "In % del PIL regionale": "As % of regional GDP",
   "Totale in miliardi: le regioni grandi spendono di più perché hanno più abitanti.":
     "Totals in billions: larger regions spend more because they have more residents.",
   "Spesa dello Stato per regione nel {0}, {1}. I valori sono nella tabella.": "State spending by region in {0}, {1}. The values are in the table.",
@@ -1276,8 +1263,6 @@ export const EN: Readonly<Record<string, string>> = {
   "I CPT pubblicano le entrate e le spese di ogni regione; la sottrazione è del portale ed è etichettata come tale. Dice dove i soldi pubblici entrano e dove escono in un anno, non chi “mantiene” chi.":
     "The CPT publish the revenue and spending of each region; the subtraction is this portal’s and is labelled as such. It says where public money comes in and goes out in a year, not who “supports” whom.",
   "Come i CPT assegnano i soldi ai territori.": "How the CPT assign money to territories.",
-  "Le regole con cui entrate e spese, comprese quelle delle amministrazioni centrali, vengono attribuite a una regione sono nella guida metodologica del Sistema CPT.":
-    "The rules by which revenue and spending, including those of central government, are attributed to a region are in the methodological guide of the CPT System.",
   "Sistema CPT": "CPT System",
   "Valori come pubblicati.": "Values as published.",
   "Niente percentuali sul residuo.": "No percentages on the residual.",
@@ -1468,17 +1453,25 @@ export const EN: Readonly<Record<string, string>> = {
   "Miliardi di euro dell’anno, come pubblicati.": "Billions of euro of the year, as published.",
   "Miliardi di euro dell’anno, come pubblicati: dal {0} al {1} i prezzi sono saliti di circa il {2}%, quindi una parte della salita è aumento dei prezzi. Confronto con l’indice ISTAT dei prezzi al consumo, calcolo del portale.":
     "Billions of euro of the year, as published: from {0} to {1} prices rose by about {2}%, so part of the rise is higher prices, not a higher residual. Compared with the ISTAT consumer price index, a calculation by this portal.",
-  "Nel {0} un territorio su {1} ha versato più di quanto ha ricevuto.": "In {0} one territory out of {1} paid in more than it received.",
-  "Nel {0} {1} territori su {2} hanno versato più di quanto hanno ricevuto.": "In {0}, {1} territories out of {2} paid in more than they received.",
   "In cima {0}: {1}\u00a0miliardi in più. In fondo {2}: {3}\u00a0miliardi in meno.":
     "At the top {0}: {1}\u00a0billion more. At the bottom {2}: {3}\u00a0billion less.",
   "In cima {0}: {1}\u00a0miliardi in più.": "At the top {0}: {1}\u00a0billion more.",
-  "La differenza fra quanto un territorio versa e quanto riceve si chiama residuo fiscale: è un calcolo del portale sui Conti Pubblici Territoriali della Presidenza del Consiglio.":
-    "The gap between what a territory pays in and what it receives is called the fiscal residual: it is a calculation by this portal on the Territorial Public Accounts of the Prime Minister’s Office.",
-  "Entrate meno spese pubbliche in ogni territorio nel {0}, in miliardi di euro. Sono importi totali: i territori con più abitanti stanno in cima e in fondo anche per questo.":
-    "Public revenue minus public spending in each territory in {0}, in billions of euro. These are total amounts: territories with more inhabitants sit at the top and at the bottom partly for that reason.",
   "Residuo fiscale per territorio nel {0}. I valori sono nella tabella.": "Fiscal residual by territory in {0}. The values are in the table.",
   "Territori che versano più di quanto ricevono": "Territories that pay in more than they receive",
+  "In miliardi": "In billions",
+  "Nel {0}, un territorio su {1} (19 regioni più Trento e Bolzano) ha versato più di quanto ha ricevuto.":
+    "In {0}, one territory out of {1} (19 regions plus Trento and Bolzano) paid in more than it received.",
+  "Nel {0}, {1} territori su {2} (19 regioni più Trento e Bolzano) hanno versato più di quanto hanno ricevuto.":
+    "In {0}, {1} territories out of {2} (19 regions plus Trento and Bolzano) paid in more than they received.",
+  "Entrate meno spese, in miliardi di euro, nel {0}.": "Revenue minus spending, in billions of euros, in {0}.",
+  "Sono importi totali: i territori con più abitanti stanno in cima e in fondo anche per questo.":
+    "These are total amounts: territories with more inhabitants sit at the top and at the bottom partly for that reason.",
+  "Un’avvertenza sul Lazio: i CPT assegnano la spesa per il personale, gli acquisti e gli investimenti alla regione in cui si trovano uffici e opere, quindi la spesa delle sedi centrali dei ministeri, a Roma, conta come spesa del Lazio.":
+    "A note on Lazio: the CPT assign spending on staff, purchases and investment to the region where the offices and works are located, so the spending of the ministries’ head offices, in Rome, counts as spending in Lazio.",
+  "Guida ai Conti Pubblici Territoriali, paragrafo 5.1": "Guida ai Conti Pubblici Territoriali (the CPT guide), section 5.1",
+  "La spesa va alla regione in cui l’amministrazione lavora o investe (il posto di lavoro del personale, le opere), gli interessi sul debito dello Stato alla regione di chi ne detiene i titoli, le entrate alla regione in cui nasce la base su cui si pagano le imposte. La stessa guida avverte che con questi criteri la differenza fra entrate e spese non è un residuo fiscale in senso stretto: servirebbero correzioni, per esempio togliere gli interessi e ripartire per abitanti la spesa per difesa e sicurezza. Qui la differenza è calcolata sui dati come pubblicati, senza quelle correzioni.":
+    "Spending goes to the region where the administration works or invests (where its staff work, where its works are built), interest on State debt to the region of those who hold the bonds, revenue to the region where the base on which taxes are paid arises. The same guide warns that with these criteria the gap between revenue and spending is not a fiscal residual in the strict sense: it would need corrections, for example leaving out interest and sharing defence and security spending by population. Here the gap is calculated on the data as published, without those corrections.",
+  "Guida ai Conti Pubblici Territoriali, paragrafi 5.1 e 5.3": "Guida ai Conti Pubblici Territoriali (the CPT guide), sections 5.1 and 5.3",
   "nel {0}: 19 regioni più Trento e Bolzano": "in {0}: 19 regions plus Trento and Bolzano",
   "Residuo fiscale per territorio nel {0}, miliardi di euro": "Fiscal residual by territory in {0}, billions of euro",
   "Scegli l’anno dal menu Anno o toccalo sul grafico: i riquadri seguono.": "Pick the year from the Year menu, or tap it on the chart: the boxes below follow.",
