@@ -399,8 +399,11 @@ export const EN: Readonly<Record<string, string>> = {
   Autorizzato: "Authorised",
   "previsione definitiva, dopo le variazioni in corso d’anno": "final forecast, after the in-year changes",
   "più {0} di impegni di anni precedenti saldati adesso: {1} in tutto": "plus {0} of commitments from previous years settled now: {1} in all",
-  "Rimasto sulla carta: {0}, cioè {1}\u00a0euro ogni 100 autorizzati non sono stati pagati nell’anno. ":
-    "Left on paper: {0}, that is {1}\u00a0euros in every 100 authorised were not paid within the year. ",
+  "Nel {0} lo Stato aveva autorizzato {1} di spese e nell’anno ne ha pagati {2}: {3} sono rimasti sulla carta.":
+    "In {0} the State had authorised {1} of spending and paid {2} of it within the year: {3} stayed on paper.",
+  "Nel {0} lo Stato aveva autorizzato {1} di spese e nell’anno ne ha pagati {2}.":
+    "In {0} the State had authorised {1} of spending and paid {2} of it within the year.",
+  "Su 100 euro autorizzati, {0} non sono stati pagati nell’anno. ": "Out of every 100 euros authorised, {0} were not paid within the year. ",
   "Somme e scarti sono calcoli del portale.": "The sums and the gaps are calculations made by the portal.",
   "incassato davvero nell’anno": "actually collected during the year",
   "Accertato, cioè il diritto a incassare maturato nell’anno: {0}. ": "Assessed, that is the right to collect that accrued during the year: {0}. ",

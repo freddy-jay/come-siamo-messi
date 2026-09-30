@@ -30,10 +30,21 @@ export function renderExecutionSummary(ctx: AppContext): void {
   const shortfall = inc.definitive - inc.collected;
   const card = (kicker: string, cells: readonly ExecutionCell[], note: string): string =>
     `<article class="execution-card"><p class="analysis-number">${kicker}</p><div class="execution-grid">${cells.map(([label, value, small]) => `<div><span>${label}</span><b>${escapeHtml(value)}</b><small>${small}</small></div>`).join("")}</div><p>${note}</p></article>`;
+  // La risposta alla domanda della pagina, in cima e prima delle tessere: quanto il bilancio
+  // autorizzava e quanto è uscito davvero nell'anno. "Pagato" è lo stesso della terza tessera,
+  // il pagato di competenza, e "rimasto sulla carta" la stessa sottrazione: gli arretrati saldati
+  // nell'anno restano fuori, dichiarati nella tessera. Le spese autorizzate non si chiamano mai
+  // spese fatte: la previsione definitiva è un tetto, non un pagamento.
+  const answer = ctx.elements.executionAnswer;
+  if (answer)
+    answer.textContent =
+      unspent > 0
+        ? t`Nel ${spending.year} lo Stato aveva autorizzato ${formatBillions(out.definitive)} di spese e nell’anno ne ha pagati ${formatBillions(out.paidCompetence)}: ${formatBillions(unspent)} sono rimasti sulla carta.`
+        : t`Nel ${spending.year} lo Stato aveva autorizzato ${formatBillions(out.definitive)} di spese e nell’anno ne ha pagati ${formatBillions(out.paidCompetence)}.`;
+  // La frase in cima dice già quanto è rimasto sulla carta: qui resta la proporzione, che la
+  // frase non dà, invece della stessa cifra ripetuta due righe più sotto.
   const spendingNote =
-    (unspentShare === null
-      ? ""
-      : t`Rimasto sulla carta: ${formatBillions(unspent)}, cioè ${decimalFormatter.format(unspentShare)}\u00a0euro ogni 100 autorizzati non sono stati pagati nell’anno. `) +
+    (unspentShare === null ? "" : t`Su 100 euro autorizzati, ${decimalFormatter.format(unspentShare)} non sono stati pagati nell’anno. `) +
     t`Somme e scarti sono calcoli del portale.`;
   // Le entrate usano la stessa terna della spesa (legge di bilancio, autorizzato, incassato).
   // Con l'accertato al centro la sequenza a schermo era 728,8 poi 783,2 poi 728,4: primo e

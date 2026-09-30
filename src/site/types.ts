@@ -1504,6 +1504,7 @@ export interface PageElements {
   readonly analysisPlayground: HTMLElement | null;
   readonly executionSummary: HTMLElement | null;
   readonly executionBoundary: HTMLElement | null;
+  readonly executionAnswer: HTMLElement | null;
   readonly playgroundNumber: HTMLElement | null;
   readonly playgroundTitle: HTMLElement | null;
   readonly playgroundLead: HTMLElement | null;
@@ -1512,6 +1513,7 @@ export interface PageElements {
   readonly playgroundReadout: HTMLElement | null;
   readonly playgroundBoundary: HTMLElement | null;
   readonly playgroundSource: HTMLElement | null;
+  readonly taxAnswer: HTMLElement | null;
   readonly taxForm: HTMLFormElement | null;
   readonly taxIncome: HTMLInputElement | null;
   readonly taxAmount: HTMLInputElement | null;
