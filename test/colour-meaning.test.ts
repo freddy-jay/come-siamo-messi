@@ -20,11 +20,14 @@ const valuesOf = (rules: readonly { selector: string; body: string }[], selector
     .filter(([name]) => name === property)
     .map(([, value]) => value);
 
+// Il totale dello scontrino di /le-mie-tasse è la risposta della pagina (la spesa fatta a tuo
+// nome): era nell'inchiostro mentre ogni altra risposta del sito è primaria.
 const ANSWERS = [
   ".analysis-card-value:not(.come-va-values) > div:first-child b",
   ".playground-answer b",
   ".question-slide-value",
-  ".europe-result-main > strong"
+  ".europe-result-main > strong",
+  ".tax-receipt header b"
 ] as const;
 
 void test("la risposta è una sola ed è primaria; sulle schede scure prende l'accento chiaro", async () => {

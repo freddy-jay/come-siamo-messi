@@ -58,11 +58,26 @@
         <div class="section-heading">
           <div>
             <p class="eyebrow"><span></span> Your contribution</p>
-            <h1>Where do<br>my taxes go?</h1>
+            <h1>Where do my taxes go?</h1>
           </div>
-          <p>Enter your income: we estimate the IRPEF (personal income tax) you pay in a year and split it across the State’s spending items, in the same proportions as the final accounts. Your tax receipt, item by item. <a href="#tax-boundary">Source and method ↓</a></p>
+          <!-- La frase-risposta la scrive tax-receipt.js con il reddito del modulo (30.000 € di
+               partenza): quanta IRPEF, e la voce più grande dello scontrino. -->
+          <p><span id="tax-answer"></span> <a href="#tax-form">Change the income ↓</a> · <a href="#tax-boundary">Source and method ↓</a></p>
         </div>
         <div class="tax-receipt-layout">
+          <!-- Lo scontrino viene prima del modulo: la pagina risponde subito con il reddito di
+               esempio e i campi per cambiarlo vengono dopo il fatto. Testo di riserva: la card
+               ha bordo, sfondo e altezza minima, così finché app.js e state-account.json non
+               arrivano il lettore vede che sta caricando e la pagina non si allunga di colpo
+               sotto il dito. L'aria-live non sta qui: copriva tutte e tredici le voci e il
+               lettore di schermo le rileggeva a ogni cifra digitata. Annuncia solo il totale,
+               in #tax-live. -->
+          <div class="tax-receipt-column">
+            <div class="tax-receipt" id="tax-receipt"><p class="tax-receipt-empty">Loading the final accounts data…</p></div>
+            <!-- La parte che lo Stato prende in prestito, in una riga sua: il totale dello
+                 scontrino qui sopra è la sola IRPEF, e le righe sommano a quello. -->
+            <p class="tax-borrowed" id="tax-borrowed" hidden></p>
+          </div>
           <form class="tax-inputs" id="tax-form">
             <label for="tax-income">
               <span>Annual taxable income</span>
@@ -76,14 +91,8 @@
             </label>
             <p class="tax-inputs-note" id="tax-note"></p>
           </form>
-          <!-- Testo di riserva: la card ha bordo, sfondo e altezza minima, così finché
-               app.js e state-account.json non arrivano il lettore vede che sta caricando
-               e la pagina non si allunga di colpo sotto il dito. L'aria-live non sta più
-               qui: copriva tutte e tredici le voci e il lettore di schermo le rileggeva
-               a ogni cifra digitata. Ora annuncia solo il totale, in #tax-live. -->
-          <div class="tax-receipt" id="tax-receipt"><p class="tax-receipt-empty">Loading the final accounts data…</p></div>
-          <!-- Fuori dal form: su mobile la colonna diventa una sola e i contributi devono
-               restare *dopo* lo scontrino, altrimenti il loro "qui sopra" indica il nulla. -->
+          <!-- Fuori dal form: su mobile la colonna diventa una sola e i contributi restano dopo
+               scontrino e modulo. -->
           <div class="tax-contrib" id="tax-contrib"></div>
         </div>
         <p class="visually-hidden" id="tax-live" role="status" aria-live="polite"></p>

@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { siteSource } from "../scripts/site-modules.ts";
 import { isAnalysesSnapshot, type AnalysesSnapshot } from "../src/site/types.ts";
 import { SnapshotShapeError } from "../scripts/errors.ts";
+import { EN } from "../src/site/i18n/en.ts";
 
 function closeEnough(left: number, right: number): boolean {
   return Math.abs(left - right) <= Math.max(1, Math.abs(left) * 1e-8);
@@ -110,4 +111,35 @@ void test("l’interfaccia presenta una sola scena interattiva per tutte le doma
     assert.match(app, new RegExp(`id: "${id}"`), `${id} deve restare raggiungibile in link diretto`);
   }
   assert.equal([...register.matchAll(/^### \d+\./gm)].length, 10);
+});
+
+// /previsto-e-speso apre con la domanda del menu, parola per parola, e con la frase-risposta
+// scritta dal codice (autorizzato, pagato nell'anno, rimasto sulla carta) prima delle tessere:
+// prima il titolo era «Previsto, autorizzato, pagato.» e la risposta stava in fondo alla scheda.
+void test("il titolo di /previsto-e-speso è la domanda del menu, e la risposta viene prima delle tessere", async () => {
+  const question = "Quanto era previsto e quanto è uscito davvero?";
+  const nav = await readFile(new URL("../src/site/app/nav.ts", import.meta.url), "utf8");
+  assert.match(
+    nav,
+    new RegExp(`href: "/previsto-e-speso",[\\s\\S]{0,160}question: t\`${question.replace(/[?]/g, "\\?")}\``),
+    "la domanda è quella di NAV_LINKS"
+  );
+  for (const [page, title] of [
+    ["../public/previsto-e-speso.html", question],
+    ["../public/en/previsto-e-speso.html", EN[question]]
+  ] as const) {
+    const html = await readFile(new URL(page, import.meta.url), "utf8");
+    assert.equal(/<h1[^>]*>([^<]*)<\/h1>/.exec(html)?.[1], title, `${page}: il titolo è la domanda del menu`);
+    const answer = html.indexOf('<b id="execution-answer"></b>');
+    assert.ok(answer > 0, `${page}: la frase-risposta la scrive il codice dai dati`);
+    assert.ok(answer < html.indexOf('id="execution-summary"'), `${page}: la risposta viene prima delle tessere`);
+  }
+  // Il pagato della frase è quello della terza tessera, di sola competenza: con gli arretrati la
+  // sottrazione che il lettore fa a mente non tornerebbe con il «rimasto sulla carta».
+  const execution = await readFile(new URL("../src/site/app/execution.ts", import.meta.url), "utf8");
+  assert.match(
+    execution,
+    /aveva autorizzato \$\{formatBillions\(out\.definitive\)\} di spese e nell’anno ne ha pagati \$\{formatBillions\(out\.paidCompetence\)\}/
+  );
+  assert.doesNotMatch(execution, /ha speso/, "le spese autorizzate non sono spese fatte");
 });

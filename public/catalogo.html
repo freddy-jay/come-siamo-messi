@@ -58,18 +58,18 @@
         <div class="section-heading">
           <div>
             <p class="eyebrow"><span></span> Catalogo ragionato</p>
-            <h1>Che cosa c’è dentro?</h1>
+            <h1>Quali dati pubblica il MEF?</h1>
             <div class="hero-proof" aria-label="Copertura dei dati indicizzati">
               <span><b id="dataset-count">…</b> pubblicazioni del Ministero dell’Economia e delle Finanze (MEF)</span>
               <span><b id="family-count">…</b> famiglie di dati</span>
               <span><b id="theme-count">…</b> temi</span>
             </div>
           </div>
-          <p>Ogni scheda porta tema, descrizione, periodo e formato; il collegamento alla fonte ufficiale MEF si apre insieme alla scheda. Le etichette di contenuto e di copertura le aggiungiamo noi, e lo diciamo chiaramente.</p>
+          <p>Una famiglia raccoglie le pubblicazioni che il MEF ripete ogni mese, ogni anno o per ogni regione. Titoli, descrizioni e file sono del MEF; le famiglie e le etichette di contenuto e di copertura le aggiunge il portale.</p>
         </div>
 
-        <div class="theme-strip" id="theme-strip" aria-label="Principali temi del catalogo"></div>
-
+        <!-- Prima la ricerca, poi i filtri a un tocco: temi, contenuto e copertura stanno nel
+             dettaglio qui sotto invece di occupare il primo schermo del telefono. -->
         <form class="catalog-tools" id="catalog-form" role="search">
           <label class="search-field">
             <span class="visually-hidden">Cerca nel catalogo</span>
@@ -77,25 +77,31 @@
             <input id="search" type="search" placeholder="Cerca: rendiconto, stipendi, sanità…" autocomplete="off">
             <kbd>⌘ K</kbd>
           </label>
-          <label>
-            <span>Contenuto</span>
-            <select id="content-filter"><option value="">Tutti</option></select>
-          </label>
-          <label>
-            <span>Tema MEF</span>
-            <select id="theme-filter"><option value="">Tutti</option></select>
-          </label>
-          <label>
-            <span>Copertura</span>
-            <select id="cadence-filter">
-              <option value="">Tutte</option>
-              <option>Serie storica</option>
-              <option>Mensile</option>
-              <option>Annuale</option>
-              <option>Fotografia</option>
-              <option>Non dichiarata</option>
-            </select>
-          </label>
+          <details class="catalog-filters">
+            <summary>Filtra per tema, contenuto e copertura</summary>
+            <div class="theme-strip" id="theme-strip" aria-label="Principali temi del catalogo"></div>
+            <div class="catalog-filter-grid">
+              <label>
+                <span>Contenuto</span>
+                <select id="content-filter"><option value="">Tutti</option></select>
+              </label>
+              <label>
+                <span>Tema MEF</span>
+                <select id="theme-filter"><option value="">Tutti</option></select>
+              </label>
+              <label>
+                <span>Copertura</span>
+                <select id="cadence-filter">
+                  <option value="">Tutte</option>
+                  <option>Serie storica</option>
+                  <option>Mensile</option>
+                  <option>Annuale</option>
+                  <option>Fotografia</option>
+                  <option>Non dichiarata</option>
+                </select>
+              </label>
+            </div>
+          </details>
         </form>
 
         <div class="results-line" aria-live="polite">
@@ -132,7 +138,12 @@
           </div>
           <p id="atlas-method">Per i dieci sistemi di dati principali spieghiamo che cosa c’è davvero nei file: quali colonne contengono, che cosa misurano e quali limiti hanno.</p>
         </div>
-        <div class="atlas-grid" id="atlas-grid"></div>
+        <!-- Le dieci schede sono lunghe (sul telefono una decina di schermate): stanno in un
+             dettaglio, che si apre da solo quando si arriva con #atlante (catalog.ts). -->
+        <details class="page-detail">
+          <summary>Le schede dei dieci sistemi</summary>
+          <div class="atlas-grid" id="atlas-grid"></div>
+        </details>
       </section>
 
       <section class="connections-section" id="collegamenti">

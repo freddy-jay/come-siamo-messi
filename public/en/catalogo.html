@@ -58,18 +58,18 @@
         <div class="section-heading">
           <div>
             <p class="eyebrow"><span></span> Curated catalogue</p>
-            <h1>What’s inside?</h1>
+            <h1>What data does the MEF publish?</h1>
             <div class="hero-proof" aria-label="Coverage of the indexed data">
               <span><b id="dataset-count">…</b> publications by the Ministry of Economy and Finance (MEF)</span>
               <span><b id="family-count">…</b> data families</span>
               <span><b id="theme-count">…</b> themes</span>
             </div>
           </div>
-          <p>Every card carries a theme, description, period and format; the link to the official MEF source opens together with the card. The content and coverage labels are added by the portal, and we say so clearly.</p>
+          <p>A family groups the publications that the MEF repeats every month, every year or for every region. Titles, descriptions and files come from the MEF; the families and the content and coverage labels are added by the portal.</p>
         </div>
 
-        <div class="theme-strip" id="theme-strip" aria-label="Main themes in the catalogue"></div>
-
+        <!-- Prima la ricerca, poi i filtri a un tocco: temi, contenuto e copertura stanno nel
+             dettaglio qui sotto invece di occupare il primo schermo del telefono. -->
         <form class="catalog-tools" id="catalog-form" role="search">
           <label class="search-field">
             <span class="visually-hidden">Search the catalogue</span>
@@ -77,25 +77,31 @@
             <input id="search" type="search" placeholder="Search: final accounts, salaries, health…" autocomplete="off">
             <kbd>⌘ K</kbd>
           </label>
-          <label>
-            <span>Content</span>
-            <select id="content-filter"><option value="">All</option></select>
-          </label>
-          <label>
-            <span>MEF theme</span>
-            <select id="theme-filter"><option value="">All</option></select>
-          </label>
-          <label>
-            <span>Coverage</span>
-            <select id="cadence-filter">
-              <option value="">All</option>
-              <option>Historical series</option>
-              <option>Monthly</option>
-              <option>Annual</option>
-              <option>Snapshot</option>
-              <option>Not declared</option>
-            </select>
-          </label>
+          <details class="catalog-filters">
+            <summary>Filter by theme, content and coverage</summary>
+            <div class="theme-strip" id="theme-strip" aria-label="Main themes in the catalogue"></div>
+            <div class="catalog-filter-grid">
+              <label>
+                <span>Content</span>
+                <select id="content-filter"><option value="">All</option></select>
+              </label>
+              <label>
+                <span>MEF theme</span>
+                <select id="theme-filter"><option value="">All</option></select>
+              </label>
+              <label>
+                <span>Coverage</span>
+                <select id="cadence-filter">
+                  <option value="">All</option>
+                  <option>Historical series</option>
+                  <option>Monthly</option>
+                  <option>Annual</option>
+                  <option>Snapshot</option>
+                  <option>Not declared</option>
+                </select>
+              </label>
+            </div>
+          </details>
         </form>
 
         <div class="results-line" aria-live="polite">
@@ -132,7 +138,12 @@
           </div>
           <p id="atlas-method">For the ten main data systems, we explain what’s really in the files: which columns they contain, what they measure, and what their limits are.</p>
         </div>
-        <div class="atlas-grid" id="atlas-grid"></div>
+        <!-- Le dieci schede sono lunghe (sul telefono una decina di schermate): stanno in un
+             dettaglio, che si apre da solo quando si arriva con #atlante (catalog.ts). -->
+        <details class="page-detail">
+          <summary>The cards of the ten systems</summary>
+          <div class="atlas-grid" id="atlas-grid"></div>
+        </details>
       </section>
 
       <section class="connections-section" id="collegamenti">

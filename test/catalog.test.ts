@@ -82,6 +82,36 @@ void test("l'atlante copre tutti i temi e cita solo prodotti presenti", async ()
   }
 });
 
+// /catalogo resta fuori dal menu (lo linka il piè di pagina), ma il suo titolo è una domanda come
+// quello di ogni altra pagina, e i conteggi dello snapshot la seguono subito. Sotto, la ricerca
+// resta aperta mentre temi, contenuto e copertura stanno in un dettaglio, e le dieci schede
+// dell'atlante in un altro: sul telefono la pagina passava da 25 schermate a 14.
+void test("il catalogo apre con una domanda, e filtri e atlante stanno a un tocco", async () => {
+  for (const [page, title, lang] of [
+    ["../public/catalogo.html", "Quali dati pubblica il MEF?", "it"],
+    ["../public/en/catalogo.html", "What data does the MEF publish?", "en"]
+  ] as const) {
+    const html = await readFile(new URL(page, import.meta.url), "utf8");
+    assert.equal(/<h1[^>]*>([^<]*)<\/h1>/.exec(html)?.[1], title, `${page}: il titolo è una domanda`);
+    assert.ok(html.indexOf('id="dataset-count"') < html.indexOf('id="search"'), `${page}: i conteggi vengono prima della ricerca`);
+    const form = must(/<form class="catalog-tools"[\s\S]*?<\/form>/.exec(html)?.[0], `${page}: il modulo del catalogo`);
+    const filters = must(/<details class="catalog-filters">[\s\S]*?<\/details>/.exec(form)?.[0], `${page}: i filtri stanno in un dettaglio`);
+    for (const id of ["theme-strip", "content-filter", "theme-filter", "cadence-filter"])
+      assert.match(filters, new RegExp(`id="${id}"`), `${page}: #${id} dentro i filtri`);
+    assert.doesNotMatch(form.replace(filters, ""), /<select/, `${page}: fuori dal dettaglio resta solo la ricerca`);
+    const atlas = must(/<section class="atlas-section" id="atlante">[\s\S]*?<\/section>/.exec(html)?.[0], `${page}: la sezione dell'atlante`);
+    assert.match(
+      atlas,
+      /<details class="page-detail">\s*<summary>[^<]+<\/summary>\s*<div class="atlas-grid" id="atlas-grid"><\/div>\s*<\/details>/,
+      `${page}: le schede dell'atlante in un dettaglio (${lang})`
+    );
+  }
+  // Chi arriva da «Atlante dei sistemi» (/catalogo#atlante) trova le schede aperte.
+  const catalog = await readFile(new URL("../src/site/app/catalog.ts", import.meta.url), "utf8");
+  assert.match(catalog, /window\.location\.hash === "#atlante"\) details\.open = true/);
+  assert.match(catalog, /addEventListener\("hashchange", openOnAnchor\)/);
+});
+
 void test("il client non carica dati o asset da servizi esterni", async () => {
   for (const page of ["index.html", "catalogo.html"]) {
     const html = await readFile(new URL(`../public/${page}`, import.meta.url), "utf8");
