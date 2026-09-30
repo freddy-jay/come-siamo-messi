@@ -1936,9 +1936,9 @@ export const EN: Readonly<Record<string, string>> = {
     "Portal calculation: as if all the net pay went on a single kind of spending.",
   "Il litro di benzina, tassa per tassa": "The litre of petrol, tax by tax",
   "Nel {0}, {1} di tasse su {2} al litro: il {3} del prezzo.": "In {0}, {1} of tax out of {2} a litre: {3} of the price.",
-  "{0}: nel carrello {1} euro su 100 nel {2}, {3} nel {4}.": "{0}: {1} euros out of 100 in the cart in {2}, {3} in {4}.",
-  "Fra stipendio basso e stipendio alto la distanza è passata da {0} a {1} euro su 100.":
-    "Between the low and the high wage, the gap went from {0} to {1} euros out of 100.",
+  "{0}: nel carrello {1}\u00a0euro su 100 nel {2}, {3} nel {4}.": "{0}: {1}\u00a0euros out of 100 in the cart in {2}, {3} in {4}.",
+  "Fra stipendio basso e stipendio alto la distanza è passata da {0} a {1}\u00a0euro su 100.":
+    "Between the low and the high wage, the gap went from {0} to {1}\u00a0euros out of 100.",
   "Dal {0} Eurostat calcola in un altro modo (la linea tratteggiata): per questo i confronti si fermano al {1}. Con il nuovo calcolo, nel {2} ne arrivano {3} su 100.":
     "From {0} Eurostat calculates in a different way (the dashed line): that is why the comparisons stop at {1}. With the new calculation, {3} out of 100 reach the cart in {2}.",
   "Investiti in BTP decennali, nel {0} sono {1}, tolte le tasse.": "Invested in 10-year BTPs, by {0} they are {1}, after tax.",

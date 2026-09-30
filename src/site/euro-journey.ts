@@ -30,11 +30,26 @@ import {
   type SavingsPoint,
   type StepId
 } from "./euro-journey-model.ts";
-import { chartTooltip, initChart, keepChartFitted, scrollTable } from "./chart-frame.ts";
+import { initChart, keepChartFitted, scrollTable } from "./chart-frame.ts";
+import {
+  axisLine,
+  axisTicks,
+  barRadius,
+  barThickness,
+  chartLine,
+  chartName,
+  chartTooltip,
+  gridLines,
+  pointSize,
+  seriesBreak,
+  tileSeam,
+  type LineDash,
+  type TileBorder
+} from "./chart-theme.ts";
 import { assertNever, must, mustBe } from "./errors.ts";
 import { echartsLibrary } from "./echarts.ts";
 import type { EChartsAxis, EChartsAxisTooltipParams, EChartsInstance, EChartsSeries } from "./echarts.ts";
-import { escapeHtml } from "./text.ts";
+import { escapeHtml, numberFormat } from "./text.ts";
 import { siteTheme } from "./theme.ts";
 import type { EuroJourneyCaseId, EuroJourneyFuelYear, EuroJourneyLawId, EuroJourneyRate, EuroJourneySnapshot, InflationSnapshot, Translate } from "./types.ts";
 
@@ -92,13 +107,14 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
   const theme = siteTheme();
 
   // ---------------------------------------------------------------- formattatori
-  // Il punto delle migliaia anche a quattro cifre: in italiano Intl scrive «1962», e la scheda del
-  // risparmio metteva «1000 €» sotto il titolo «1.000 euro».
-  const integer = new Intl.NumberFormat(locale, { maximumFractionDigits: 0, useGrouping: "always" });
-  const oneDecimal = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  const twoDecimals = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  // numberFormat (text.ts) mette il punto delle migliaia anche a quattro cifre (in italiano Intl
+  // scrive «1962», e la scheda del risparmio metteva «1000 €» sotto il titolo «1.000 euro») e il
+  // meno vero al posto del trattino.
+  const integer = numberFormat(locale, { maximumFractionDigits: 0 });
+  const oneDecimal = numberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const twoDecimals = numberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   // Le aliquote di legge si scrivono come nella norma: 12,5%, 26%, 0,15%.
-  const rateFormat = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
+  const rateFormat = numberFormat(locale, { maximumFractionDigits: 2 });
   const dayMonth = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", timeZone: "UTC" });
   const fullDate = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
   const monthShort = new Intl.DateTimeFormat(locale, { month: "narrow", timeZone: "UTC" });
@@ -403,9 +419,9 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
     type: "category",
     data: years.map(String),
     boundaryGap: true,
-    axisLine: { lineStyle: { color: theme.axisLine } },
+    axisLine: axisLine(theme),
     axisTick: { show: false },
-    axisLabel: { color: theme.axisText, fontFamily: theme.fontMono, fontSize: 12, hideOverlap: true }
+    axisLabel: { ...axisTicks(theme), hideOverlap: true }
   });
   // Gli assi dei valori partono da zero, come in tutto il sito: con un asse che si adatta ai dati
   // una differenza di mezzo euro sembrava un'impennata, e la conclusione la decideva l'asse
@@ -414,8 +430,8 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
     type: "value",
     min: 0,
     splitNumber: 4,
-    axisLabel: { color: theme.axisText, fontFamily: theme.fontMono, fontSize: 12, formatter },
-    splitLine: { lineStyle: { color: theme.grid } }
+    axisLabel: { ...axisTicks(theme), formatter },
+    splitLine: gridLines(theme)
   });
   // Una tacca del tooltip: il pallino del colore della serie e il testo.
   const dot = (color: string): string => `<i class="journey-dot" style="--dot:${color}" aria-hidden="true"></i>`;
@@ -624,6 +640,11 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
     const chart = charts.fuel;
     if (chart === null) return;
     const litres = fuelYears.map(litreFor);
+    const barMax = barThickness(theme, chart.getWidth());
+    // L'anno scelto ha l'anello della scelta (--selected); gli altri il filo del fondo che separa
+    // le due parti della barra, come i tasselli del sito.
+    const fuelBorder = (index: number): TileBorder =>
+      fuelYears[index]?.year === selected ? { borderColor: theme.selected, borderWidth: theme.chart.ring } : tileSeam(theme);
     chart.setOption(
       {
         animation: false,
@@ -646,14 +667,10 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
             name: t`Prodotto e distribuzione`,
             type: "bar",
             stack: "litre",
-            barMaxWidth: 22,
+            barMaxWidth: barMax,
             data: litres.map((item, index) => ({
               value: item.product,
-              itemStyle: {
-                color: theme.journey.goods,
-                borderColor: fuelYears[index]?.year === selected ? theme.selected : theme.card,
-                borderWidth: fuelYears[index]?.year === selected ? 2 : 1
-              }
+              itemStyle: { color: theme.journey.goods, ...fuelBorder(index) }
             }))
           },
           {
@@ -661,15 +678,14 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
             name: t`Accisa e IVA`,
             type: "bar",
             stack: "litre",
-            barMaxWidth: 22,
+            barMaxWidth: barMax,
             data: litres.map((item, index) => ({
               value: item.taxes,
               itemStyle: {
                 color: theme.journey.consumption,
-                borderColor: fuelYears[index]?.year === selected ? theme.selected : theme.card,
-                borderWidth: fuelYears[index]?.year === selected ? 2 : 1,
-                // La barra del sito: quadrata sullo zero, con la punta arrotondata di 4px.
-                borderRadius: [4, 4, 0, 0]
+                ...fuelBorder(index),
+                // La barra del sito: quadrata sullo zero, con la punta tonda (barRadius di chart-theme.ts).
+                borderRadius: barRadius(theme, item.taxes, "vertical")
               }
             }))
           }
@@ -751,7 +767,7 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
     answer.innerHTML =
       first === null || end === null
         ? ""
-        : t`${caseName(caseId)}: nel carrello ${big(tenths(first))} euro su 100 nel ${firstYear}, ${big(tenths(end))} nel ${endYear}.`;
+        : t`${caseName(caseId)}: nel carrello ${big(tenths(first))}\u00a0euro su 100 nel ${firstYear}, ${big(tenths(end))} nel ${endYear}.`;
     // La scoperta non dipende dal profilo scelto: la distanza fra la linea dello stipendio basso e
     // quella dello stipendio alto, due single che differiscono solo per quanto guadagnano.
     const gap = (when: number): number | null => {
@@ -764,7 +780,7 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
     part(root, "[data-history-aha]").textContent =
       gapFirst === null || gapEnd === null
         ? ""
-        : t`Fra stipendio basso e stipendio alto la distanza è passata da ${tenths(gapFirst)} a ${tenths(gapEnd)} euro su 100.`;
+        : t`Fra stipendio basso e stipendio alto la distanza è passata da ${tenths(gapFirst)} a ${tenths(gapEnd)}\u00a0euro su 100.`;
     part(root, "[data-history-note]").textContent =
       breakYear === null || endYear === year || last === null
         ? ""
@@ -782,7 +798,7 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
               const index = params[0]?.dataIndex ?? 0;
               return `<b>${years[index] ?? ""}</b><br>${CASE_IDS.map(id => {
                 const value = seriesOf(id)[index];
-                return `${dot(id === caseId ? theme.primary : theme.aggregateGrey)}${escapeHtml(caseName(id))}: <b>${value === null || value === undefined ? t`n.d.` : `${tenths(value)} €`}</b>`;
+                return `${dot(id === caseId ? theme.primary : theme.aggregateGrey)}${escapeHtml(caseName(id))}: <b>${value === null || value === undefined ? t`n.d.` : `${tenths(value)}\u00a0€`}</b>`;
               }).join("<br>")}`;
             }
           },
@@ -795,7 +811,7 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
             z: id === caseId ? 3 : 2,
             showSymbol: false,
             symbol: "circle",
-            symbolSize: 8,
+            symbolSize: pointSize(theme, id === caseId ? "focus" : "peer"),
             data: [...seriesOf(id)],
             // Il nome del profilo scritto in fondo alla linea: la legenda non serve, e il testo
             // resta inchiostro anche per il profilo scelto: il colore della serie sta nella linea.
@@ -803,13 +819,10 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
               show: true,
               distance: 6,
               formatter: shortCaseName(id),
-              color: id === caseId ? theme.ink : theme.muted,
-              fontSize: 12,
-              fontWeight: id === caseId ? 700 : 400,
-              fontFamily: theme.fontSans
+              ...chartName(theme, id === caseId, id === caseId ? theme.ink : theme.muted)
             },
             // Gli spessori dell'Italia fra gli altri paesi (/europa, /crescita): 4 contro 1,75.
-            lineStyle: { color: id === caseId ? theme.primary : theme.aggregateGrey, width: id === caseId ? 4 : 1.75 },
+            lineStyle: chartLine(theme, id === caseId ? theme.primary : theme.aggregateGrey, id === caseId ? "focus" : "peer"),
             itemStyle: { color: id === caseId ? theme.primary : theme.aggregateGrey },
             ...(id === caseId && breakYear !== null && years.includes(breakYear)
               ? {
@@ -819,10 +832,10 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
                     data: [
                       {
                         xAxis: years.indexOf(breakYear),
-                        lineStyle: { color: theme.axisLine, width: 1, type: "dashed" },
+                        lineStyle: seriesBreak(theme),
                         // In basso, dove l'asse da zero lascia spazio: in alto la scritta
                         // copriva le linee sul telefono.
-                        label: { show: true, position: "insideStartTop", color: theme.muted, fontSize: 12, formatter: t`nuovo modello` }
+                        label: { show: true, position: "insideStartTop", ...chartName(theme, false, theme.muted), formatter: t`nuovo modello` }
                       }
                     ]
                   }
@@ -892,7 +905,7 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
     // La grammatica dei grafici del sito: pieno per ciò che si osserva, tratteggiato per ciò che
     // non è un'osservazione ordinaria (una soglia, un'ipotesi); niente puntinato. La linea della
     // risposta è la sola a 2,5 px, le altre stanno a 1,75.
-    const lines: readonly (readonly [SavingsLine, string, string, string])[] = [
+    const lines: readonly (readonly [SavingsLine, string, string, LineDash])[] = [
       ["needed", t`Quanto serve per comprare le stesse cose`, theme.ink, "dashed"],
       ["bondGross", t`BTP se non ci fossero tasse`, theme.stack3, "dashed"],
       ["bondNet", t`BTP dopo le tasse`, theme.primary, "solid"],
@@ -924,7 +937,7 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
             type: "line",
             showSymbol: false,
             data: path.map(point => point[key]),
-            lineStyle: { color, width: key === "bondNet" ? 2.5 : 1.75, type },
+            lineStyle: chartLine(theme, color, key === "bondNet" ? "series" : "peer", type),
             itemStyle: { color }
           }))
         },

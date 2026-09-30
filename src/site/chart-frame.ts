@@ -1,38 +1,15 @@
-// La cornice dei grafici che più pagine condividono, scritta una volta sola: il tooltip del sito,
-// il riquadro che si rimisura quando cambia larghezza e la tabella che scorre sotto il grafico con
-// la sua didascalia. Prima vivevano in due copie, in come-va.ts (/lavoro, /crescita,
-// /pressione-fiscale) e in euro-journey.ts (/viaggio-di-un-euro), e una correzione fatta in una
-// non arrivava all'altra: la didascalia delle tabelle tagliata a 390px era stata sistemata solo
-// sul viaggio.
+// La cornice dei grafici che più pagine condividono, scritta una volta sola: il riquadro che si
+// rimisura quando cambia larghezza e la tabella che scorre sotto il grafico con la sua didascalia.
+// Prima vivevano in due copie, in come-va.ts (/lavoro, /crescita, /pressione-fiscale) e in
+// euro-journey.ts (/viaggio-di-un-euro), e una correzione fatta in una non arrivava all'altra: la
+// didascalia delle tabelle tagliata a 390px era stata sistemata solo sul viaggio. Il tooltip no:
+// quello del sito è chartTooltip in chart-theme.ts, che decide come appare ogni grafico.
 //
 // Il modulo non tocca il DOM quando viene importato: come-va.ts lo importa staticamente e arriva
 // anche in Node, dove i test prendono le sue funzioni pure sui governi. ResizeObserver, setTimeout
-// ed echartsLibrary() compaiono solo dentro le funzioni, e la tavolozza arriva come argomento.
+// ed echartsLibrary() compaiono solo dentro le funzioni.
 import { echartsLibrary } from "./echarts.ts";
-import type { EChartsInstance, EChartsTooltip } from "./echarts.ts";
-import type { Theme } from "./theme.ts";
-
-// "axis" per le serie nel tempo, con il cursore verticale; "item" per barre e tasselli.
-export type TooltipTrigger = "axis" | "item";
-
-// Il tooltip del sito, uno solo: fondo della scheda, filo grigio, raggio di 4px, ombra media,
-// Titillium 12px. Il cursore verticale è grigio e mai del colore di una serie, che si
-// scambierebbe per la serie stessa. Chi lo usa aggiunge solo il formatter.
-export function chartTooltip(theme: Theme, trigger: TooltipTrigger): EChartsTooltip {
-  return {
-    trigger,
-    triggerOn: "mousemove|click",
-    axisPointer: trigger === "axis" ? { type: "line", lineStyle: { color: theme.pointer, width: 1 } } : undefined,
-    backgroundColor: theme.card,
-    borderColor: theme.axisLine,
-    borderWidth: 1,
-    borderRadius: 4,
-    padding: [8, 12],
-    extraCssText: `box-shadow: ${theme.elevationMedium};`,
-    textStyle: { color: theme.ink, fontSize: 12, fontFamily: theme.fontSans },
-    confine: true
-  };
-}
+import type { EChartsInstance } from "./echarts.ts";
 
 // Un grafico nuovo nel suo nodo, disegnato in SVG. Se nel nodo c'era già un grafico (la pagina si
 // ridisegna nello stesso nodo) quello vecchio si chiude prima, invece di restare vivo nel

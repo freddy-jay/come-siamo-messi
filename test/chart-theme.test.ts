@@ -98,6 +98,7 @@ const THEME: Readonly<Theme> = {
     },
     note: "sankeyNote"
   },
+  journey: { employer: "employer", employee: "employee", incomeTax: "incomeTax", consumption: "consumption", goods: "goods" },
   chart: {
     fontSize: 12,
     line: 2.5,
