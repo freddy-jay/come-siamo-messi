@@ -5,6 +5,7 @@ import { netGroupItems } from "./analyses.ts";
 import { missionValue, spendingMacroLabel } from "./budget.ts";
 import { type AppContext, playground } from "../context.ts";
 import { assertNever, must, mustBe } from "../errors.ts";
+import { glossaryLink } from "../glossary.ts";
 import type {
   AccountAmounts,
   AccountDetailId,
@@ -32,7 +33,7 @@ import {
   shortLabel,
   tidyLabel
 } from "./format.ts";
-import { LANG, localHref, localized, t } from "./i18n.ts";
+import { LANG, LOCALE_TAG, localHref, localized, t } from "./i18n.ts";
 import { inflationRateBetween, valueModeNote } from "./inflation.ts";
 import { controlSelect, explorerSelection, flowMarkup, metric, mountPlayground, sourceMarkup } from "./playground.ts";
 import { balanceChangeNote, balanceDirectionNote, isBalanceMeasure, shareOf } from "./state.ts";
@@ -340,7 +341,9 @@ function renderAccountLedger(
         return `<section class="account-ledger-group"><h3>${escapeHtml(group.label)} <strong>${escapeHtml(formatBillions(group.value))}</strong></h3><p class="account-ledger-change">${escapeHtml(change)}</p>${base}${group.items.map(item => rowMarkup(item, false)).join("")}${group.tail.map(item => rowMarkup(item, true)).join("")}</section>`;
       })
       .join("") +
-    `<div class="account-ledger-balance"><p>${escapeHtml(gap ? t`“Da finanziare” è la differenza tra spese autorizzate ed entrate previste: non è un’entrata e non è automaticamente nuovo debito.` : t`Le entrate previste superano le spese autorizzate: la differenza è l’avanzo.`)}</p></div>`;
+    // Sul telefono il libro mastro è la prima cosa che si legge del conto: qui le due glosse
+    // portano al vocabolario, come la nota «In breve» che su schermo largo sta sotto il diagramma.
+    `<div class="account-ledger-balance"><p>${gap ? t`“${glossaryLink("saldo-netto-da-finanziare", t`Da finanziare`, LOCALE_TAG)}” è la differenza tra ${glossaryLink("previsione-definitiva", t`spese autorizzate`, LOCALE_TAG)} ed entrate previste: non è un’entrata e non è automaticamente nuovo debito.` : escapeHtml(t`Le entrate previste superano le spese autorizzate: la differenza è l’avanzo.`)}</p></div>`;
   ledger.onclick = event => {
     const row = mustBe(event.target, Element, "bersaglio del click sul libro mastro").closest("[data-ledger-row]");
     if (!row) return;

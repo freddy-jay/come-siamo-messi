@@ -1415,8 +1415,8 @@ export const EN: Readonly<Record<string, string>> = {
     "In {0} the State budget authorised {1} of spending against {2} of expected revenue. Tap an item to see what is inside it.",
   "Ogni barra è in proporzione al totale del conto, {0}: le due colonne si leggono sulla stessa scala.":
     "Every bar is in proportion to the total of the account, {0}: the two columns are read on the same scale.",
-  "“Da finanziare” è la differenza tra spese autorizzate ed entrate previste: non è un’entrata e non è automaticamente nuovo debito.":
-    "“To be financed” is the difference between authorised spending and expected revenue: it is not revenue and it does not automatically become new debt.",
+  "“{0}” è la differenza tra {1} ed entrate previste: non è un’entrata e non è automaticamente nuovo debito.":
+    "“{0}” is the difference between {1} and expected revenue: it is not revenue and it does not automatically become new debt.",
   "Le entrate previste superano le spese autorizzate: la differenza è l’avanzo.":
     "Expected revenue exceeds authorised spending: the difference is the surplus.",
   "Quanto passa\ndal conto": "What flows\nthrough the account",
@@ -1873,5 +1873,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Entrate finali del rendiconto dello Stato (BDAP, Ragioneria Generale dello Stato), senza i nuovi prestiti, come nel resto del sito. La divisione per 100 € è un calcolo del portale. Quello che non è stato riscosso non coincide con l’evasione: contano i tempi e le regole di contabilità.":
     "Final revenue from the State’s final accounts (BDAP, State General Accounting Department), excluding new borrowing, as on the rest of the site. Dividing by €100 is a portal calculation. What was not collected is not the same as evasion: timing and accounting rules matter.",
   "Il percorso voce per voce è in «Previsto e speso»": "The item-by-item path is in “Planned vs spent”",
-  "non raggiunto": "not reached"
+  "non raggiunto": "not reached",
+  "spese autorizzate": "authorised spending"
 };

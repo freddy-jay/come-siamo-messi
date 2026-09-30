@@ -137,6 +137,8 @@ void test("ogni collegamento al vocabolario, nei moduli e nelle pagine statiche,
 // posto a cui non porta nessuno. Ogni pagina italiana ha il suo clone inglese con lo stesso link.
 void test("le glosse delle pagine principali portano alla loro parola, in italiano e in inglese", async () => {
   const modules: readonly (readonly [string, string])[] = [
+    ["app/home.ts", "previsione-definitiva"],
+    ["app/home.ts", "saldo-netto-da-finanziare"],
     ["app/execution.ts", "previsione-definitiva"],
     ["app/execution.ts", "accertato"],
     ["app/wealth.ts", "mediana"],
