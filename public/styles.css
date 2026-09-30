@@ -864,7 +864,7 @@ html.nav-locked { overflow: hidden; }
   font: 700 var(--type-title-3)/1.15 var(--font-display); letter-spacing: var(--tracking-short); text-wrap: balance;
 }
 .next-grid h3, .tax-contrib h3, .detail-breakdown h4, .dataset-card h3, .empty-state h3, dialog h3,
-.europe-chart-heading h2, .europe-method h2, .europe-history-panel > summary, .income-row-panel-head h3,
+.europe-chart-heading h2, .europe-method h2, .europe-history-panel > summary, .page-detail > summary, .income-row-panel-head h3,
 .account-ledger-group h3, .next-chapter a {
   font: 700 var(--type-title-4)/1.2 var(--font-display); letter-spacing: var(--tracking-short); text-wrap: balance;
 }
@@ -1280,6 +1280,35 @@ html.nav-locked { overflow: hidden; }
 .playground-share:hover { border-color: var(--primary); }
 @media (prefers-reduced-motion: reduce) {
   .euro-switch-track, .euro-switch-knob { transition: none; }
+}
+.playground-euro { padding: 0 16px; background: var(--card); }
+.playground-euro[hidden] { display: none; }
+.card-euro { margin: 12px 0; }
+.card-euro[hidden] { display: none; }
+/* Una riga sotto il grafico che dice quello che la fonte dice (o non dice) di un tratto della serie. */
+.chart-note { width: 100%; max-width: var(--measure); margin: 8px 0 0; justify-self: start; color: var(--ink-secondary); font-size: 14px; line-height: 1.5; text-align: left; }
+/* Le schede di una pagina con l'anatomia nuova si seguono una sotto l'altra; i dettagli da aprire
+   (la missione del bilancio, le previsioni di popolazione) stanno dopo, divisi da un filo. */
+.playground-split + .playground-split { margin-top: 24px; }
+.playground-split, .page-detail { scroll-margin-top: 96px; }
+.playground-split .playground-controls:empty { display: none; }
+/* Il piede in una colonna: «Metodo e limiti», la fonte e «Condividi» uno sotto l'altro, a ogni
+   larghezza, invece di una griglia a due colonne che lasciava Condividi sotto il metodo. */
+.playground-split > .playground-foot { grid-template-columns: 1fr; gap: 12px; }
+.page-detail { margin-top: 24px; border-top: 1px solid var(--line); }
+.page-detail > summary { min-height: 44px; padding: 16px 0; color: var(--ink); cursor: pointer; }
+.page-detail[open] > summary { margin-bottom: 16px; }
+/* Da 992px la scheda va su due colonne: a sinistra la risposta, la fila degli anni, le cifre di
+   contorno, l'interruttore e il piede; a destra il grafico, che prende due terzi della larghezza.
+   Sotto resta una colonna sola, nell'ordine in cui si legge: risposta, grafico, cifre, piede. */
+@media (min-width: 992px) {
+  .playground-split { display: grid; grid-template-columns: minmax(0, 34fr) minmax(0, 66fr); grid-template-rows: auto auto auto auto 1fr; grid-template-areas: "head stage" "years stage" "readout stage" "euro stage" "foot stage"; }
+  .playground-split > .playground-head { grid-area: head; flex-direction: column; align-items: stretch; gap: 16px; border-bottom: 0; }
+  .playground-split > .playground-stage { grid-area: stage; min-height: 0; padding: 24px; align-content: start; border-left: 1px solid var(--line); }
+  .playground-split > .playground-years { grid-area: years; }
+  .playground-split > .playground-readout { grid-area: readout; grid-template-columns: 1fr; border-top: 0; }
+  .playground-split > .playground-euro { grid-area: euro; }
+  .playground-split > .playground-foot { grid-area: foot; align-content: start; border-top: 1px solid var(--line); }
 }
 
 /* Un piccolo vocabolario di forme riusato dalle storie. */
@@ -2312,10 +2341,6 @@ dialog h3 { margin-top: 32px; }
 .analysis-card-source { margin: 16px 0 0; color: var(--ink-secondary); font-size: 14px; line-height: 1.45; }
 .analysis-card-source a { color: var(--primary); font-weight: 700; }
 
-/* Il pannello viene portato in vista dopo ogni domanda scelta, ma l'intestazione appiccicosa
-   è alta 70px e copriva l'inizio della risposta. */
-#pensions-playground { scroll-margin-top: 96px; }
-
 /* Sagome di attesa: finché pensions.json e state-account.json non arrivano, la pagina
    mostrava il titolo, un interruttore e sotto il vuoto. */
 .value-skeleton, .analysis-echart.is-loading, .question-deck[aria-busy="true"] {
@@ -2330,14 +2355,6 @@ dialog h3 { margin-top: 32px; }
   .value-skeleton, .analysis-echart.is-loading, .question-deck[aria-busy="true"] { animation: none; }
 }
 @keyframes skeleton-sweep { from { background-position: 100% 0; } to { background-position: -100% 0; } }
-
-/* Sotto i 760px il mazzo passa a due righe di due card: a 390px le quattro card da 145px
-   ne facevano vedere due e mezza, con la terza tagliata a metà parola ("Chi le") e nessun
-   segnale che il mazzo scorresse. */
-@media (max-width: 767px) {
-  #pensions-deck { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-columns: auto; overflow-x: visible; }
-  #pensions-deck .question-card { min-height: 66px; padding: 12px 12px; }
-}
 
 /* Pagina Catalogo (/catalogo, /en/catalogo): regole aggiunte dalla revisione di design. */
 

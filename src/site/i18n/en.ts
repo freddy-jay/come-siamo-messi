@@ -643,8 +643,6 @@ export const EN: Readonly<Record<string, string>> = {
   'Fonte: {0}, dati trasmessi dall’Italia tramite ISTAT · <a href="{1}" target="_blank" rel="noreferrer">apri la serie ↗</a>':
     'Source: {0}, data transmitted by Italy via ISTAT · <a href="{1}" target="_blank" rel="noreferrer">open the series ↗</a>',
   "Fonte: {0}, dati trasmessi dall’Italia tramite ISTAT.": "Source: {0}, data transmitted by Italy via ISTAT.",
-  "Nessun anno di questa serie è coperto dall’indice ISTAT: passa a “Come pubblicato” per vederla intera.":
-    "No year of this series is covered by the ISTAT index: switch to “As published” to see the whole thing.",
   "Spesa pensionistica dal {0} al {1}": "Pension spending from {0} to {1}",
   "spesa pensionistica totale (ESSPROS)": "total pension spending (ESSPROS)",
   "Quota vecchiaia": "Old-age share",
@@ -661,10 +659,10 @@ export const EN: Readonly<Record<string, string>> = {
     "Returns on investments and other minor revenue of social protection schemes",
   "entrate totali della protezione sociale, non solo pensioni": "total social protection revenue, not just pensions",
   "Bilancio dello Stato": "State budget",
-  "missione “Politiche previdenziali”: parte della fiscalità generale qui sopra, non un importo separato":
-    "the “Pension policy” mission: part of the general taxation above, not a separate amount",
-  "Le entrate mostrate coprono l’intera protezione sociale (pensioni, sanità, disoccupazione, famiglia…), non le sole pensioni: il finanziamento è comune, non tracciabile prestazione per prestazione. La fiscalità generale qui sopra comprende la missione “Politiche previdenziali” del bilancio dello Stato, ma è più ampia: la missione è una singola voce di spesa statale, la fiscalità generale è tutto quello che le amministrazioni pubbliche trasferiscono al sistema di protezione sociale.":
-    "The revenue shown covers the whole of social protection (pensions, healthcare, unemployment, family…), not just pensions: the funding is shared and can’t be traced benefit by benefit. The general taxation above includes the “Pension policy” mission of the State budget, but it’s broader: the mission is a single State spending item, while general taxation is everything public bodies transfer to the social protection system.",
+  "missione “Politiche previdenziali”: è dentro la voce “Fiscalità generale”, non un importo in più":
+    "the “Pension policy” mission: it sits inside the “General taxation” item, not on top of it",
+  "Le entrate mostrate coprono l’intera protezione sociale (pensioni, sanità, disoccupazione, famiglia…), non le sole pensioni: il finanziamento è comune, non tracciabile prestazione per prestazione. La voce “Fiscalità generale” comprende la missione “Politiche previdenziali” del bilancio dello Stato, ma è più ampia: la missione è una singola voce di spesa statale, la fiscalità generale è tutto quello che le amministrazioni pubbliche trasferiscono al sistema di protezione sociale.":
+    "The revenue shown covers the whole of social protection (pensions, healthcare, unemployment, family…), not just pensions: the funding is shared and can’t be traced benefit by benefit. The “General taxation” item includes the “Pension policy” mission of the State budget, but it’s broader: the mission is a single State spending item, while general taxation is everything public bodies transfer to the social protection system.",
   "Beneficiari di pensione dal {0} al {1}": "Pension recipients from {0} to {1}",
   "Di cui vecchiaia": "Of which old age",
   "Persone di 65 anni": "People aged 65",
@@ -1369,10 +1367,10 @@ export const EN: Readonly<Record<string, string>> = {
     "In {0} the “Politiche previdenziali” mission had {1} appropriated, {2}% of authorised final spending: it is spending the budget authorises, not spending already made.",
   "Nel {0} per la missione “Politiche previdenziali” erano stanziati {1}: è spesa che il bilancio autorizza, non spesa già sostenuta. La quota sulle spese finali non è disponibile per quell’anno.":
     "In {0} the “Politiche previdenziali” mission had {1} appropriated: it is spending the budget authorises, not spending already made. The share of final spending is not available for that year.",
-  "In euro la voce sale; in quota sulle spese finali è passata dal {0}% del {1} al {2}% del {3}: le due letture stanno nell’interruttore qui sopra.":
-    "In euros the item keeps rising; as a share of final spending it went from {0}% in {1} to {2}% in {3}: both readings are in the switch above.",
-  "Questo grafico misura solo la voce “Politiche previdenziali” del bilancio dello Stato, non il costo dell’intero sistema pensionistico: per quello, guarda le schede qui sotto.":
-    "This chart measures only the “Pension policy” line item in the State budget, not the cost of the whole pension system: for that, see the cards below.",
+  "In euro la voce sale; in quota sulle spese finali è passata dal {0}% del {1} al {2}% del {3}: le due letture si scelgono sotto il grafico.":
+    "In euros the item keeps rising; as a share of final spending it went from {0}% in {1} to {2}% in {3}: you pick either reading below the chart.",
+  "Questo grafico misura solo la voce “Politiche previdenziali” del bilancio dello Stato, non il costo dell’intero sistema pensionistico: quello è nella prima scheda, in cima alla pagina.":
+    "This chart measures only the “Pension policy” line item in the State budget, not the cost of the whole pension system: that is in the first card, at the top of the page.",
   'Fonte: BDAP, bilancio dello Stato, missione 025 “Politiche previdenziali” · <a href="{0}" target="_blank" rel="noreferrer">apri il dataset ↗</a>':
     'Source: BDAP, State budget, mission 025 “Politiche previdenziali” · <a href="{0}" target="_blank" rel="noreferrer">open the dataset ↗</a>',
   "Fonte: BDAP, bilancio dello Stato, missione 025 “Politiche previdenziali”.": "Source: BDAP, State budget, mission 025 “Politiche previdenziali”.",
@@ -1396,8 +1394,8 @@ export const EN: Readonly<Record<string, string>> = {
   "la componente più numerosa: {0} prestazioni": "the largest component: {0} benefits",
   "quante ne compiono in un anno: è un flusso annuale, non coincide con i beneficiari, si può andare in pensione prima o dopo":
     "how many turn that age in a year: it is a yearly flow, it does not match the beneficiaries, people can retire earlier or later",
-  "I beneficiari sono conteggiati per tipo di prestazione, non per persona: chi riceve più pensioni (per esempio vecchiaia e superstiti insieme) può comparire in più conteggi. Il confronto con le persone che compiono 65 anni in un anno è solo illustrativo: l’età pensionabile effettiva varia in base alla storia contributiva. Questa scheda conta persone, non euro: l’interruttore “Rivalutato a oggi” non la cambia.":
-    "Beneficiaries are counted by type of benefit, not by person: someone who receives more than one pension (for example old age and survivors together) can appear in more than one count. The comparison with the people who turn 65 in a year is illustrative only: the actual retirement age varies with each contribution history. This card counts people, not euros: the “In today’s euros” switch does not change it.",
+  "I beneficiari sono conteggiati per tipo di prestazione, non per persona: chi riceve più pensioni (per esempio vecchiaia e superstiti insieme) può comparire in più conteggi. Il confronto con le persone che compiono 65 anni in un anno è solo illustrativo: l’età pensionabile effettiva varia in base alla storia contributiva.":
+    "Beneficiaries are counted by type of benefit, not by person: someone who receives more than one pension (for example old age and survivors together) can appear in more than one count. The comparison with the people who turn 65 in a year is illustrative only: the actual retirement age varies with each contribution history.",
   "La linea è la somma, calcolata dal portale, delle tre serie Eurostat vecchiaia, superstiti e invalidità: il collegamento apre la prima.":
     "The line is the sum, calculated by the portal, of the three Eurostat series for old age, survivors and disability: the link opens the first one.",
   "persone che compiono {0} anni · previsione Eurostat, scenario base": "people turning {0} · Eurostat projection, baseline scenario",
@@ -1756,5 +1754,12 @@ export const EN: Readonly<Record<string, string>> = {
   "Rivalutazione del portale con l’indice ISTAT dei prezzi, in euro del {0}.": "Revalued by this site with the ISTAT price index, in {0}\u00a0euros.",
   "Link copiato": "Link copied",
   "Metodo e limiti": "Method and limits",
-  Condividi: "Share"
+  Condividi: "Share",
+  "Nel {0} in Italia le pensioni sono costate {1}.": "In {0}, pensions in Italy cost {1}.",
+  "Fra il {0} e il {1} i beneficiari di pensioni di vecchiaia calano di {2} e quelli di invalidità crescono di {3} (calcolo del portale sui dati Eurostat).":
+    "Between {0} and {1}, old-age pension beneficiaries fall by {2} and disability pension beneficiaries rise by {3} (calculated by this site from Eurostat data).",
+  "Eurostat segnala un’interruzione di serie in quegli anni: la linea tratteggiata la mostra.":
+    "Eurostat flags a break in the series in those years: the dashed line marks it.",
+  "Eurostat non segnala un’interruzione di serie in quegli anni e non ne spiega il motivo.":
+    "Eurostat flags no break in the series in those years and gives no reason for the movement."
 };

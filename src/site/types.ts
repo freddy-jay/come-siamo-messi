@@ -1484,6 +1484,7 @@ export interface PageElements {
   readonly driverList: HTMLElement | null;
   readonly pensionValue: HTMLElement | null;
   readonly pensionUnits: HTMLElement | null;
+  readonly pensionEuro: HTMLElement | null;
   readonly interestUnits: HTMLElement | null;
   readonly pensionChart: HTMLElement | null;
   readonly pensionSummary: HTMLElement | null;
@@ -1538,16 +1539,8 @@ export interface PageElements {
   readonly debtPlaygroundReadout: HTMLElement | null;
   readonly debtPlaygroundBoundary: HTMLElement | null;
   readonly debtPlaygroundSource: HTMLElement | null;
-  readonly pensionsDeck: HTMLElement | null;
   readonly pensionsPlayground: HTMLElement | null;
-  readonly pensionsPlaygroundNumber: HTMLElement | null;
-  readonly pensionsPlaygroundTitle: HTMLElement | null;
-  readonly pensionsPlaygroundLead: HTMLElement | null;
-  readonly pensionsPlaygroundControls: HTMLElement | null;
-  readonly pensionsPlaygroundStage: HTMLElement | null;
-  readonly pensionsPlaygroundReadout: HTMLElement | null;
-  readonly pensionsPlaygroundBoundary: HTMLElement | null;
-  readonly pensionsPlaygroundSource: HTMLElement | null;
+  readonly pensionsIntroAnswer: HTMLElement | null;
   readonly wealthDeck: HTMLElement | null;
   readonly wealthPlayground: HTMLElement | null;
   readonly wealthPlaygroundNumber: HTMLElement | null;

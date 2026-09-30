@@ -50,7 +50,7 @@ import { LANG, LOCALE_TAG, t } from "./app/i18n.ts";
 import { rebuildDisplaySeries } from "./app/inflation.ts";
 import { renderHomeQuestions, renderRelatedQuestions, renderSiteFooter, renderSiteHeader, setNavGroup } from "./app/nav.ts";
 import { renderHomeCarousel } from "./app/questions.ts";
-import { createPensionsPlayground, pensionScenes, renderPensionMissionCard, renderPensionsExplorer } from "./app/pensions.ts";
+import { createPensionsPlayground, pensionScenes, renderPensionMissionCard, renderPensionsExplorer, restorePensionLocation } from "./app/pensions.ts";
 import { pageSize, unitMode } from "./app/state.ts";
 import { applyStoredTheme, bindThemeSwitch, onThemeChange } from "./app/theme-switch.ts";
 import { renderTaxReceipt } from "./app/tax-receipt.ts";
@@ -141,7 +141,7 @@ function repaintPage(context: AppContext): void {
     renderExplorer(context);
   }
   if (elements.pensionValue) renderPensionMissionCard(context);
-  if (elements.pensionsDeck) renderPensionsExplorer(context);
+  if (elements.pensionsPlayground) renderPensionsExplorer(context);
   if (elements.interestValue) renderInterestMissionCard(context);
   if (elements.debtDeck) renderDebtExplorer(context);
   if (elements.wealthDeck) renderWealthExplorer(context);
@@ -577,7 +577,7 @@ async function initializeAnalysis(context: AppContext): Promise<void> {
 }
 
 async function initializePensions(context: AppContext): Promise<void> {
-  const { elements, state } = context;
+  const { state } = context;
   const [accounts, inflation, pensions] = await Promise.all([
     fetchJson("/data/state-account.json", isStateAccountSnapshot),
     fetchJson("/data/inflation.json", isInflationSnapshot),
@@ -596,10 +596,9 @@ async function initializePensions(context: AppContext): Promise<void> {
   bindEvents(context);
   renderPensionMissionCard(context);
   renderPensionsExplorer(context);
-  if (requestedScene)
-    requestAnimationFrame(() => {
-      must(elements.pensionsPlayground, "#pensions-playground").scrollIntoView({ block: "center" });
-    });
+  // Un link a una scheda (?scene= o l'ancora) porta a quella scheda, e apre il dettaglio che la
+  // contiene se è chiuso.
+  restorePensionLocation();
 }
 
 async function initializeDebt(context: AppContext): Promise<void> {
@@ -669,7 +668,7 @@ async function initialize(context: AppContext): Promise<void> {
       bindEvents(context);
       const { initializeIncome } = await import("./redditi.ts");
       await initializeIncome({ t, locale: LOCALE_TAG });
-    } else if (elements.pensionsDeck) await initializePensions(context);
+    } else if (elements.pensionsPlayground) await initializePensions(context);
     else if (elements.debtDeck) await initializeDebt(context);
     else if (elements.wealthDeck) await initializeWealth(context);
     else if (elements.executionSummary) await initializeExecution(context);
