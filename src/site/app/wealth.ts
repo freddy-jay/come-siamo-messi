@@ -1378,11 +1378,19 @@ export function restoreWealthLocation(): void {
   const id = (!anchor || sharedAnchor) && scene ? wealthSectionId(scene.id) : anchor;
   const target = id ? document.getElementById(id) : null;
   if (!target) return;
+  const scroll = (): void => {
+    requestAnimationFrame(() => {
+      target.scrollIntoView({ block: "start" });
+    });
+  };
+  // Il dettaglio disegna le sue schede quando si apre (l'ascoltatore di bind, registrato prima):
+  // si scorre dopo, quando le schede che stanno sopra quella chiesta hanno già la loro altezza.
+  // Scorrendo subito, le tre schede sopra i conti crescevano dopo e la spingevano giù.
   const details = target.closest("details");
-  if (details instanceof HTMLDetailsElement) details.open = true;
-  requestAnimationFrame(() => {
-    target.scrollIntoView({ block: "start" });
-  });
+  if (details instanceof HTMLDetailsElement && !details.open) {
+    details.addEventListener("toggle", scroll, { once: true });
+    details.open = true;
+  } else scroll();
 }
 
 export function renderWealthExplorer(ctx: AppContext, sceneId?: WealthSceneId): void {

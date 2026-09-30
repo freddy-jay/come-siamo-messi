@@ -708,11 +708,18 @@ export function restoreDebtLocation(): void {
   const id = (!anchor || sharedAnchor) && scene ? debtSectionId(scene.id) : anchor;
   const target = id ? document.getElementById(id) : null;
   if (!target) return;
+  const scroll = (): void => {
+    requestAnimationFrame(() => {
+      target.scrollIntoView({ block: "start" });
+    });
+  };
+  // Il dettaglio disegna la sua scheda quando si apre (l'ascoltatore di bind, registrato prima):
+  // si scorre dopo, quando la scheda ha già la sua altezza.
   const details = target.closest("details");
-  if (details instanceof HTMLDetailsElement) details.open = true;
-  requestAnimationFrame(() => {
-    target.scrollIntoView({ block: "start" });
-  });
+  if (details instanceof HTMLDetailsElement && !details.open) {
+    details.addEventListener("toggle", scroll, { once: true });
+    details.open = true;
+  } else scroll();
 }
 
 // La frase-risposta in cima alla pagina, scritta dai dati appena arrivano: lo stock dell'ultimo
