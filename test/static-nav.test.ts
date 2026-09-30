@@ -21,7 +21,8 @@ const PAGES = [
   "crescita",
   "pressione-fiscale",
   "viaggio-di-un-euro",
-  "catalogo"
+  "catalogo",
+  "vocabolario"
 ] as const;
 
 function navTargets(): string[] {

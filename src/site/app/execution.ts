@@ -1,11 +1,12 @@
 // Pagina "Previsto e speso": quanto era autorizzato, quanto è stato impegnato e quanto
 // pagato davvero, per spese finali ed entrate finali dell'ultimo anno pubblicato.
 
-import { revenueCollectionTotals, spendingExecutionTotals } from "./budget.ts";
+import { revenueCollectionTotals, spendingExecutionTotals } from "../budget-totals.ts";
 import { decimalFormatter, escapeHtml, formatBillions } from "./format.ts";
-import { t } from "./i18n.ts";
+import { LOCALE_TAG, t } from "./i18n.ts";
 import type { AppContext } from "../context.ts";
 import { must } from "../errors.ts";
+import { glossaryLink } from "../glossary.ts";
 import { analysisSource } from "./playground.ts";
 
 // Una casella della tessera: etichetta in alto, cifra al centro, testo piccolo sotto.
@@ -52,7 +53,7 @@ export function renderExecutionSummary(ctx: AppContext): void {
   // quanto previsto. Accertato e versato stanno nella riga di lettura, dove c'è spazio per
   // spiegarli invece di infilarli nel testo piccolo di una casella.
   const revenueNote =
-    t`Accertato, cioè il diritto a incassare maturato nell’anno: ${formatBillions(inc.assessed)}. ` +
+    t`${glossaryLink("accertato", t`Accertato`, LOCALE_TAG)}, cioè il diritto a incassare maturato nell’anno: ${formatBillions(inc.assessed)}. ` +
     (uncollectedShare === null ? "" : t`Di questi, ${decimalFormatter.format(uncollectedShare)}\u00a0euro ogni 100 non sono ancora entrati in cassa. `) +
     (shortfall >= 0
       ? t`La riscossione resta ${formatBillions(shortfall)} sotto quanto il bilancio prevedeva a fine anno. `
@@ -63,11 +64,17 @@ export function renderExecutionSummary(ctx: AppContext): void {
       t`Spese finali · ${spending.year}`,
       [
         [t`Legge di bilancio`, formatBillions(out.initial), t`previsione iniziale, votata dal Parlamento`],
-        [t`Autorizzato`, formatBillions(out.definitive), t`previsione definitiva, dopo le variazioni in corso d’anno`],
+        // Le glosse restano in linea e portano al vocabolario: la prima volta che la pagina
+        // nomina la previsione definitiva e gli impegni, non a ogni ripetizione.
+        [
+          t`Autorizzato`,
+          formatBillions(out.definitive),
+          t`${glossaryLink("previsione-definitiva", t`previsione definitiva`, LOCALE_TAG)}, dopo le variazioni in corso d’anno`
+        ],
         [
           t`Pagato nell’anno`,
           formatBillions(out.paidCompetence),
-          t`più ${formatBillions(out.paidResiduals)} di impegni di anni precedenti saldati adesso: ${formatBillions(paid)} in tutto`
+          t`più ${formatBillions(out.paidResiduals)} di ${glossaryLink("impegno", t`impegni`, LOCALE_TAG)} di anni precedenti saldati adesso: ${formatBillions(paid)} in tutto`
         ]
       ],
       spendingNote

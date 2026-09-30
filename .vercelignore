@@ -134,3 +134,11 @@
 !/public/euro-journey-model.js
 !/public/euro-journey.js
 !/public/viaggio-di-un-euro.html
+
+# Il vocabolario (/vocabolario) e le tre foglie che condivide con le altre pagine.
+!/public/budget-totals.js
+!/public/en/vocabolario.html
+!/public/glossary.js
+!/public/irpef.js
+!/public/vocabolario.html
+!/public/vocabolario.js

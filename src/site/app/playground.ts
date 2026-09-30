@@ -44,6 +44,10 @@ export interface PlaygroundScene<SceneId extends string> {
   readonly short?: string;
   readonly title?: string;
   readonly lead?: string;
+  // L'introduzione con dei collegamenti dentro, per le glosse che portano al vocabolario: è
+  // markup già messo in sicurezza da chi lo scrive (glossaryLink passa il testo da escapeHtml).
+  // Vale quando la view non riscrive l'introduzione; tutte le altre scene restano testo.
+  readonly leadMarkup?: string;
 }
 
 // I nodi del pannello, cercati a ogni render. null vuol dire "questa pagina non ha quella
@@ -264,7 +268,10 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
     // view. Quando non ci sono, il nodo si svuota: fermare la pagina con un errore, o
     // stamparci dentro "undefined", vorrebbe dire dare per scritta una frase che non c'è.
     if (els.title) els.title.textContent = view.title ?? scene.title ?? "";
-    if (els.lead) els.lead.textContent = view.lead ?? scene.lead ?? "";
+    if (els.lead) {
+      if (view.lead === undefined && scene.leadMarkup !== undefined) els.lead.innerHTML = scene.leadMarkup;
+      else els.lead.textContent = view.lead ?? scene.lead ?? "";
+    }
     must(els.controls, "controlli del pannello").innerHTML = view.controls;
     // Premendo Invio su un pulsante dello stage il markup viene riscritto e quel pulsante
     // sparisce: il fuoco tornerebbe al body a ogni scelta. Ce lo ricordiamo per rimetterlo

@@ -23,6 +23,7 @@
   "app/theme-switch.js",
   "app/wealth.js",
   "apple-touch-icon.png",
+  "budget-totals.js",
   "catalogo.html",
   "chart-frame.js",
   "chart-theme.js",
@@ -61,6 +62,7 @@
   "en/regioni.html",
   "en/ricchezza.html",
   "en/viaggio-di-un-euro.html",
+  "en/vocabolario.html",
   "errors.js",
   "euro-journey-model.js",
   "euro-journey.js",
@@ -82,9 +84,11 @@
   "fonts/titillium-web-latin-ext-400italic.woff2",
   "fonts/titillium-web-latin-ext-600.woff2",
   "fonts/titillium-web-latin-ext-700.woff2",
+  "glossary.js",
   "i18n/en.js",
   "income-model.js",
   "index.html",
+  "irpef.js",
   "lavoro.html",
   "le-mie-tasse.html",
   "llms.txt",
@@ -106,5 +110,7 @@
   "types.js",
   "vendor/echarts.min.js",
   "vendor/tokens-italia.css",
-  "viaggio-di-un-euro.html"
+  "viaggio-di-un-euro.html",
+  "vocabolario.html",
+  "vocabolario.js"
 ]

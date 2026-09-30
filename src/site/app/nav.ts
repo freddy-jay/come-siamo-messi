@@ -270,7 +270,9 @@ export function setNavGroup(button: Element, open: boolean): void {
 }
 
 // Stessa logica per il footer: la pagina fornisce solo il paragrafo descrittivo,
-// marchio e collegamenti comuni (catalogo, atlante, copertura, fonte) arrivano da qui.
+// marchio e collegamenti comuni (vocabolario, catalogo, atlante, copertura, fonte) arrivano da qui.
+// Il vocabolario sta qui e non nel menu, come il catalogo: ci si arriva dal piede di ogni
+// pagina e dalle glosse in linea, che portano alla parola (glossary.ts).
 export function renderSiteFooter(): void {
   const footer = document.querySelector("footer[data-footer]");
   if (!footer) return;
@@ -302,6 +304,7 @@ export function renderSiteFooter(): void {
   footer.insertAdjacentHTML(
     "beforeend",
     `
+      <a href="${localHref("/vocabolario")}">${t`Vocabolario`}</a>
       <a href="${localHref("/catalogo")}">${t`Catalogo dei dati`}</a>
       <a href="${localHref("/catalogo#atlante")}">${t`Atlante dei sistemi`}</a>
       <a href="${localHref("/catalogo#copertura")}">${t`Quali domande reggono i dati`}</a>

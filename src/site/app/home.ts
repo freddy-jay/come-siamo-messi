@@ -6,6 +6,7 @@ import { netGroupItems } from "./analyses.ts";
 import { missionValue, spendingMacroLabel } from "./budget.ts";
 import type { AppContext } from "../context.ts";
 import { assertNever, must, mustBe } from "../errors.ts";
+import { glossaryLink } from "../glossary.ts";
 import type { AccountAmounts, AccountDetailId, AccountDetailItem, AccountDetails, DriverMeasure, StateAccountRow } from "../types.ts";
 import { renderEchartsTimeLine, type TimeLinePoint } from "./charts.ts";
 import { echartsLibrary } from "../echarts.ts";
@@ -23,7 +24,7 @@ import {
   shortLabel,
   tidyLabel
 } from "./format.ts";
-import { LANG, localHref, localized, t } from "./i18n.ts";
+import { LANG, LOCALE_TAG, localHref, localized, t } from "./i18n.ts";
 import { inflationRateBetween, realFactor, valueModeNote } from "./inflation.ts";
 import { renderInflationNote } from "./inflation-note.ts";
 import { balanceDirectionNote, isBalanceMeasure, shareOf } from "./state.ts";
@@ -369,7 +370,9 @@ function renderAccountLedger(ctx: AppContext, selected: StateAccountRow, previou
         return `<section class="account-ledger-group"><h3>${escapeHtml(group.label)} <strong>${escapeHtml(formatBillions(group.value))}</strong></h3><p class="account-ledger-change${falling}">${escapeHtml(change)}</p>${base}${shown.map(item => rowMarkup(item, false)).join("")}${more}${group.tail.map(item => rowMarkup(item, true)).join("")}</section>`;
       })
       .join("") +
-    `<div class="account-ledger-balance"><p>${escapeHtml(balanceNote(values))}</p></div>`;
+    // Sul telefono il libro mastro è la prima cosa che si legge del conto: qui le due glosse
+    // portano al vocabolario, come la stessa frase sotto il diagramma su schermo largo.
+    `<div class="account-ledger-balance"><p>${balanceNote(values)}</p></div>`;
   ledger.onclick = event => {
     const row = mustBe(event.target, Element, "bersaglio del click sul libro mastro").closest("[data-ledger-row]");
     if (!row) return;
@@ -381,11 +384,12 @@ function renderAccountLedger(ctx: AppContext, selected: StateAccountRow, previou
 }
 
 // Che cosa vuol dire la riga di chiusura del conto: la differenza fra spese autorizzate ed
-// entrate previste, che non è un'entrata e non diventa da sola nuovo debito; o l'avanzo.
+// entrate previste, che non è un'entrata e non diventa da sola nuovo debito; o l'avanzo. È
+// markup: le due glosse portano al vocabolario (glossaryLink passa il testo da escapeHtml).
 function balanceNote(values: AccountAmounts): string {
   return values.netBalance < 0
-    ? t`“Da finanziare” è la differenza tra spese autorizzate ed entrate previste: non è un’entrata e non è automaticamente nuovo debito.`
-    : t`Le entrate previste superano le spese autorizzate: la differenza è l’avanzo.`;
+    ? t`“${glossaryLink("saldo-netto-da-finanziare", t`Da finanziare`, LOCALE_TAG)}” è la differenza tra ${glossaryLink("previsione-definitiva", t`spese autorizzate`, LOCALE_TAG)} ed entrate previste: non è un’entrata e non è automaticamente nuovo debito.`
+    : escapeHtml(t`Le entrate previste superano le spese autorizzate: la differenza è l’avanzo.`);
 }
 
 // La risposta del conto, prima dell'anno e della rivalutazione: quanto il bilancio autorizzava
@@ -697,7 +701,7 @@ export function renderSankey(ctx: AppContext): void {
   // la sola cosa che il diagramma non dice: che cos'è «Da finanziare». Sul telefono la stessa
   // frase chiude l'elenco, e questa riga compare solo con il flusso completo aperto (styles.css).
   const flowNote = document.querySelector("[data-account-flow-note]");
-  if (flowNote) flowNote.textContent = balanceNote(values);
+  if (flowNote) flowNote.innerHTML = balanceNote(values);
   if (state.accountDetail) renderAccountDetail(ctx, state.accountDetail);
 }
 

@@ -29,6 +29,7 @@ import {
 } from "./chart-theme.ts";
 import type { ChartFont } from "./chart-theme.ts";
 import { must, mustBe } from "./errors.ts";
+import { glossaryLink } from "./glossary.ts";
 import type { ComeVaSnapshot, Government, Translate } from "./types.ts";
 import type { Theme } from "./theme.ts";
 import { echartsLibrary } from "./echarts.ts";
@@ -595,7 +596,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       ${shared.hint}
       <p class="come-va-note" data-note aria-live="polite"></p>
       <details class="europe-history-details"><summary>${t`Apri tutti i valori (${periods.length} trimestri, dal ${must(periods[0], "primo trimestre").year})`}</summary><div data-table></div></details>
-      <p class="analysis-boundary">${t`Occupati (15–64 anni) e disoccupati (15–74 anni) sono destagionalizzati: Eurostat toglie l’effetto delle stagioni. Gli inattivi (15–64 anni) no, perché la serie destagionalizzata non è pubblicata. Sono le serie trimestrali di Eurostat, non i dati mensili ISTAT citati dai giornali: i totali possono differire di qualche decina di migliaia.`}</p>
+      <p class="analysis-boundary">${t`${glossaryLink("occupati", t`Occupati`, locale)} (15–64 anni) e disoccupati (15–74 anni) sono destagionalizzati: Eurostat toglie l’effetto delle stagioni. Gli inattivi (15–64 anni) no, perché la serie destagionalizzata non è pubblicata. Sono le serie trimestrali di Eurostat, non i dati mensili ISTAT citati dai giornali: i totali possono differire di qualche decina di migliaia.`}</p>
       ${shared.method(["employed", "unemployed", "inactive"], t`Fonte: Eurostat, indagine sulle forze di lavoro. Le variazioni “durante il governo” sono calcolate dal portale come differenza tra l’ultimo trimestre attribuito al governo e l’ultimo trimestre concluso prima del suo insediamento.`)}
     </article>`;
     const chartNode = mustBe(host.querySelector("[data-chart]"), HTMLElement, "[data-chart]"),
@@ -1111,7 +1112,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       title: t`Quanto è cresciuto il PIL dal 2000?`,
       // La glossa del PIL sta al primo incontro, sotto il titolo: prima compariva quattro volte
       // prima di essere spiegata, e la spiegazione stava seicento pixel più in basso.
-      chartLabel: t`Il PIL (prodotto interno lordo: il valore di tutto ciò che un paese produce in un anno) è a prezzi costanti, cioè senza l’effetto dell’inflazione. Indice: 2015 = 100, sopra 100 l’economia è più grande che nel 2015.`,
+      chartLabel: t`Il ${glossaryLink("pil", t`PIL`, locale)} (prodotto interno lordo: il valore di tutto ciò che un paese produce in un anno) è a prezzi costanti, cioè senza l’effetto dell’inflazione. Indice: 2015 = 100, sopra 100 l’economia è più grande che nel 2015.`,
       // Un decimale sempre: senza il minimo la stessa colonna alternava "102" e "102,2" e le
       // unità finivano incolonnate sotto i decimi.
       format: value => one.format(value),
@@ -1174,7 +1175,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       datasets: ["taxes"],
       number: t`Tasse · dal 1995, ogni anno`,
       title: t`Com’è cambiata la pressione fiscale dal 1995?`,
-      chartLabel: t`Pressione fiscale: tutte le tasse e i contributi sociali incassati, divisi per il PIL (prodotto interno lordo: il valore di tutto ciò che il paese produce in un anno).`,
+      chartLabel: t`${glossaryLink("pressione-fiscale", t`Pressione fiscale`, locale)}: tutte le tasse e i contributi sociali incassati, divisi per il ${glossaryLink("pil", t`PIL`, locale)} (prodotto interno lordo: il valore di tutto ciò che il paese produce in un anno).`,
       format: percent,
       axisFormat: value => `${tick.format(value)}%`,
       boundary: t`È la pressione fiscale come la calcola Eurostat per tutti i paesi con le stesse regole; il dato ISTAT usato nei documenti del governo italiano può differire di qualche decimale. La cronologia dei governi del portale parte da giugno 2001: i periodi precedenti restano senza fascia e, in tabella, senza governo.`,
