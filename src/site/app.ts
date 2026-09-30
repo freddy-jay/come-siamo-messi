@@ -43,9 +43,9 @@ import {
   renderDriverPanel,
   renderHistory,
   renderHomeAnomalies,
-  renderInflationNote,
   renderSankey
 } from "./app/home.ts";
+import { renderInflationNote } from "./app/inflation-note.ts";
 import { LANG, LOCALE_TAG, t } from "./app/i18n.ts";
 import { rebuildDisplaySeries } from "./app/inflation.ts";
 import { renderHomeQuestions, renderRelatedQuestions, renderSiteFooter, renderSiteHeader, setNavGroup } from "./app/nav.ts";

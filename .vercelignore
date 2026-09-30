@@ -34,6 +34,7 @@
 !/public/app/format.js
 !/public/app/home.js
 !/public/app/i18n.js
+!/public/app/inflation-note.js
 !/public/app/inflation.js
 !/public/app/nav.js
 !/public/app/pensions.js
