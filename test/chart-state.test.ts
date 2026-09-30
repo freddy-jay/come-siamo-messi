@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readChartCompare, readSceneUrl, writeChartCompare, writeSceneUrl } from "../src/site/app/chart-state.ts";
+import { cardToScrollTo, readChartCompare, readSceneUrl, writeCardUrl, writeChartCompare, writeSceneUrl, type PageCards } from "../src/site/app/chart-state.ts";
 
 // Lo stato di una scheda nell'URL: un link condiviso deve riaprire la stessa lettura (anno, voce,
 // confronto fra due anni) e non deve portarsi dietro le scelte di una scena che non le ha.
@@ -41,4 +41,52 @@ void test("il confronto nell'URL salva anni, non posizioni, e rifiuta estremi ch
   assert.equal(params.has("da.pensioni.spesa"), false);
   assert.equal(params.get("da.altro"), "2005", "il confronto di un altro grafico resta");
   assert.equal(params.get("anno"), "2020");
+});
+
+// Il link dell'altra lingua si costruisce dall'URL: una scheda che nessuno ha toccato non deve
+// scriverci niente. Prima ?scene=spend arrivava sull'altra pagina e la faceva scorrere oltre il
+// titolo (scrollY 288 a 390px, su una pagina mai toccata).
+const FUNDING = { sceneParam: "scene", sceneId: "funding", keys: { year: "anno", slice: "voce" }, owned: ["anno", "voce", "eta"] } as const;
+
+void test("una scheda senza scelte del lettore non scrive niente nell'URL, nemmeno ?scene=", () => {
+  const params = new URLSearchParams("euro=oggi");
+  assert.equal(writeCardUrl(params, { ...FUNDING, selection: {}, force: false }), false);
+  assert.equal(params.toString(), "euro=oggi", "l'URL resta com'era");
+  assert.equal(writeCardUrl(params, { ...FUNDING, selection: { year: null, slice: "" }, force: false }), false, "vuoto e null non sono scelte");
+  assert.equal(params.has("scene"), false);
+});
+
+void test("nell'URL vanno solo le scelte fatte, mai i valori di partenza", () => {
+  const params = new URLSearchParams("scene=spend&anno=1990");
+  // Il lettore ha scelto l'anno; la voce resta quella di partenza e quindi non c'è nella scelta.
+  assert.equal(writeCardUrl(params, { ...FUNDING, selection: { year: "2015" }, force: false }), true);
+  assert.equal(params.toString(), "scene=funding&anno=2015", "l'anno della scheda di prima sparisce, la voce di partenza non compare");
+});
+
+void test("Condividi nomina la scheda anche se il lettore non ha cambiato niente", () => {
+  const params = new URLSearchParams();
+  assert.equal(writeCardUrl(params, { ...FUNDING, selection: {}, force: true }), true);
+  assert.equal(params.toString(), "scene=funding");
+});
+
+// Chi arriva (dal link dell'altra lingua, da un link condiviso) resta sul titolo, a meno che il
+// link nomini una scheda scelta dal lettore che non sia la prima: la prima sta già sotto il titolo.
+const PENSIONS: Readonly<PageCards> = {
+  sceneParam: "scene",
+  cards: { spend: "pensions-playground", funding: "pensions-funding", pensioners: "pensions-pensioners", retirement: "pensions-retirement" },
+  firstCard: "pensions-playground",
+  sceneAnchors: ["pensions-playground", "pensions-playground-stage", "pensioni-esplora"]
+};
+
+void test("all'arrivo la pagina resta sul titolo, tranne quando il link nomina una scheda scelta", () => {
+  const scrollFor = (search: string, anchor = ""): string | null => cardToScrollTo(new URLSearchParams(search), anchor, PENSIONS);
+  assert.equal(scrollFor(""), null, "nessun parametro: la pagina resta in cima");
+  assert.equal(scrollFor("scene=spend"), null, "la prima scheda sta già sotto il titolo");
+  assert.equal(scrollFor("scene=spend&anno=2010&euro=oggi"), null, "anche con le sue scelte");
+  assert.equal(scrollFor("scene=spend", "pensions-playground"), null, "l'ancora del pannello di prima non basta");
+  assert.equal(scrollFor("scene=nessuna"), null, "una scena che non c'è non sposta niente");
+  assert.equal(scrollFor("scene=funding&anno=2015"), "pensions-funding");
+  assert.equal(scrollFor("scene=retirement&eta=65"), "pensions-retirement");
+  assert.equal(scrollFor("scene=funding", "pensioni-esplora"), "pensions-funding", "i link vecchi al mazzo portano alla scheda della scena");
+  assert.equal(scrollFor("", "pensions-pensioners"), "pensions-pensioners", "un'ancora esplicita vince");
 });
