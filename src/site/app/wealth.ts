@@ -730,6 +730,9 @@ function renderWealthCompositionScene(ctx: AppContext): SceneView {
       mountCategoryBars(ctx, stage, items, selected.key, key => {
         selection["slice"] = key;
         renderWealthExplorer(ctx, "composizione");
+        // Il tocco su una barra è una scelta come quello sui pulsanti sotto: va nell'URL subito. Il
+        // tocco ha già reso questa la scheda dell'URL (pointerdown in mountPlayground).
+        document.dispatchEvent(new Event("capturepagestate"));
       });
     },
     // La cifra grande è la voce scelta (le case, all'apertura), non il totale delle attività: il
@@ -841,6 +844,8 @@ function renderWealthDistributionScene(ctx: AppContext): SceneView {
         key => {
           selection["slice"] = key;
           renderWealthExplorer(ctx, "distribuzione");
+          // Il tocco su una barra va nell'URL subito, come i pulsanti sotto.
+          document.dispatchEvent(new Event("capturepagestate"));
         },
         nationalTotal
       );

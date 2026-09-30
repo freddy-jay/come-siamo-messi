@@ -449,6 +449,9 @@ function renderDebtInstrumentScene(ctx: AppContext): SceneView {
       mountCategoryBars(ctx, stage, items, selected.key, key => {
         selection["slice"] = key;
         renderDebtExplorer(ctx, "instruments");
+        // Il tocco su una barra è una scelta come quello sui pulsanti sotto: va nell'URL subito. Il
+        // tocco ha già reso questa la scheda dell'URL (pointerdown in mountPlayground).
+        document.dispatchEvent(new Event("capturepagestate"));
       });
     },
     readout: debtSliceAnswer(ctx, selected, total, row, DEBT_INSTRUMENT_KEYS),
@@ -535,6 +538,8 @@ function renderDebtHolderScene(ctx: AppContext): SceneView {
       mountCategoryBars(ctx, stage, items, selected.key, key => {
         selection["slice"] = key;
         renderDebtExplorer(ctx, "holders");
+        // Il tocco su una barra va nell'URL subito, come i pulsanti sotto.
+        document.dispatchEvent(new Event("capturepagestate"));
       });
     },
     readout:
@@ -603,6 +608,8 @@ function renderDebtMaturityScene(ctx: AppContext): SceneView {
       mountCategoryBars(ctx, stage, items, selected.key, key => {
         selection["slice"] = key;
         renderDebtExplorer(ctx, "maturity");
+        // Il tocco su una barra va nell'URL subito, come i pulsanti sotto.
+        document.dispatchEvent(new Event("capturepagestate"));
       });
     },
     readout:
