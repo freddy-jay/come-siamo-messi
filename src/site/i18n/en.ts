@@ -1418,6 +1418,7 @@ export const EN: Readonly<Record<string, string>> = {
   "scarto di {0}, sotto la soglia di 50 milioni che usiamo noi": "a gap of {0}, below the 50 million threshold we use",
   "rendiconto MEF · in euro {0}": "MEF final accounts · in {0}\u00a0euros",
   "rendiconto MEF, competenza": "MEF final accounts, accruals",
+  "sotto zero": "below zero",
   "{0}, previsione definitiva": "{0}, final forecast",
   "I due confronti sono calcoli del portale sulle cifre del rendiconto: differenza con l’anno prima e con la legge di bilancio.":
     "The two comparisons are calculations by this site on the final accounts figures: the difference from the year before and from the budget law.",

@@ -43,6 +43,7 @@ const PAIRS: readonly DeclaredPair[] = [
   { foreground: "--surface-dark", background: "--on-dark-accent", minimum: 4.5, why: "la sigla dentro il bollo della fonte" },
   { foreground: "--negative-ink", background: "--card", minimum: 4.5, why: "il negativo scritto a parole" },
   { foreground: "--negative-ink", background: "--paper", minimum: 4.5, why: "il negativo scritto a parole fuori da una scheda" },
+  { foreground: "--on-dark-negative", background: "--surface-dark", minimum: 4.5, why: "un valore sotto zero sui pannelli scuri («Un dato, tanti anni»)" },
   { foreground: "--success-ink", background: "--success-bg", minimum: 4.5, why: "la pastiglia «fonte diretta»" },
   { foreground: "--warning-ink", background: "--warning-bg", minimum: 4.5, why: "la pastiglia «derivata»" },
   { foreground: "--error-ink", background: "--error-bg", minimum: 4.5, why: "i messaggi del modulo di /redditi" },
