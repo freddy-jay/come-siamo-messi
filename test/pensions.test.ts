@@ -14,7 +14,6 @@ import {
 import { isPensionsSnapshot, type PensionsSnapshot, type PensionReceiptsRow, type PensionExpenditureRow } from "../src/site/types.ts";
 import { SnapshotShapeError } from "../scripts/errors.ts";
 import { must } from "../src/site/errors.ts";
-import { EN } from "../src/site/i18n/en.ts";
 
 // Lo snapshot su disco ha colonne (entrate, spesa) che possono mancare per un anno:
 // mergeYearRows aggiunge una colonna solo quando la serie Eurostat ha quell'anno. Il tipo
@@ -228,18 +227,6 @@ void test("la pagina delle pensioni apre con la risposta e tiene schede e dettag
     );
     assert.ok(!order.includes(-1));
   }
-});
-
-// Il titolo della pagina è la domanda del menu, parola per parola, in tutte e due le lingue: chi
-// arriva dal menu ritrova la domanda che ha scelto.
-void test("il titolo di /pensioni è la domanda del menu, in italiano e in inglese", async () => {
-  const question = "Quanto costano le pensioni e chi le paga?";
-  const nav = await readFile(new URL("../src/site/app/nav.ts", import.meta.url), "utf8");
-  assert.match(nav, new RegExp(`href: "/pensioni",[\\s\\S]{0,120}question: t\`${question.replace(/[?]/g, "\\?")}\``), "la domanda è quella di NAV_LINKS");
-  const italian = await readFile(new URL("../public/pensioni.html", import.meta.url), "utf8");
-  const english = await readFile(new URL("../public/en/pensioni.html", import.meta.url), "utf8");
-  assert.equal(/<h1[^>]*>([^<]*)<\/h1>/.exec(italian)?.[1], question);
-  assert.equal(/<h1[^>]*>([^<]*)<\/h1>/.exec(english)?.[1], EN[question]);
 });
 
 // Come per il debito: gli asset restano locali, ma la citazione deve poter puntare alla fonte

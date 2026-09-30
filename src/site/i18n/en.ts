@@ -29,8 +29,6 @@ export const EN: Readonly<Record<string, string>> = {
   "n.d.": "n/a",
   Dati: "Data",
   "serie non disponibile": "series not available",
-  "Con “Rivalutato a oggi” la serie parte dal {0}: l’indice ISTAT dei prezzi al consumo che usiamo comincia da lì, e gli anni precedenti (dal {1} al {2}) sono nascosti invece di comparire non rivalutati accanto a quelli rivalutati. Per l’intera serie, usa “Come pubblicato”.":
-    "With “In today’s euros” the series starts from {0}: the ISTAT consumer price index we use begins there, so earlier years (from {1} to {2}) are hidden rather than shown unrevalued next to revalued ones. For the full series, use “As published”.",
   "euro rivalutati a oggi ({0}), corretti per l’inflazione": "euros revalued to today’s value ({0}), adjusted for inflation",
   "euro come pubblicati dal MEF, senza rivalutazione": "euros as published by the MEF, not revalued",
   "Snapshot non ancora sincronizzato": "Snapshot not yet synced",
@@ -639,7 +637,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Eurostat pubblica questi dati con un ritardo di {0} {1} rispetto al conto dello Stato: il {2} è l’anno più recente disponibile.":
     "Eurostat publishes this data with a lag of {0} {1} behind the State account: {2} is the most recent year available.",
   "Il {0} è l’anno più recente pubblicato da Eurostat.": "{0} is the most recent year published by Eurostat.",
-  "euro come pubblicati da Eurostat, senza rivalutazione": "euros as published by Eurostat, not revalued",
   'Fonte: {0}, dati trasmessi dall’Italia tramite ISTAT · <a href="{1}" target="_blank" rel="noreferrer">apri la serie ↗</a>':
     'Source: {0}, data transmitted by Italy via ISTAT · <a href="{1}" target="_blank" rel="noreferrer">open the series ↗</a>',
   "Fonte: {0}, dati trasmessi dall’Italia tramite ISTAT.": "Source: {0}, data transmitted by Italy via ISTAT.",
@@ -699,14 +696,10 @@ export const EN: Readonly<Record<string, string>> = {
   "Nessun anno di questa serie è disponibile in questi dati.": "No year of this series is available in this data.",
   "quota sul PIL": "share of GDP",
   "valore assoluto": "absolute value",
-  "Valore assoluto": "Absolute value",
   "Debito pubblico dal {0} al {1} ({2})": "Public debt from {0} to {1} ({2})",
   "Debito pubblico dal {0} al {1}": "Public debt from {0} to {1}",
   "quota del debito pubblico sul PIL": "public debt as a share of GDP",
   "stock del debito pubblico consolidato": "consolidated public debt stock",
-  "Che debito è": "What debt this is",
-  "Il debito di tutto il settore pubblico": "The debt of the whole public sector",
-  "Stato, Regioni, Comuni ed enti di previdenza messi insieme": "The State, Regions, Municipalities and pension bodies together",
   "È il debito di tutto il settore pubblico italiano messo insieme (Stato, Regioni, Comuni, enti di previdenza), contando una sola volta i debiti che questi enti hanno tra loro. È la misura che l’Europa usa per confrontare i paesi: in gergo si chiama debito di Maastricht. Attenzione: è il totale accumulato in decenni, non quanto lo Stato prende in prestito quest’anno, e non coincide con i titoli emessi nell’anno.":
     "This is the debt of the whole Italian public sector put together (the State, Regions, Municipalities, pension bodies), counting only once the debts these bodies have between themselves. It’s the measure Europe uses to compare countries: in jargon it’s called Maastricht debt. Note: it’s the total built up over decades, not how much the State borrows this year, and it doesn’t match the bonds issued in the year.",
   "per strumento": "by instrument",
@@ -720,7 +713,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Banconote, monete e depositi che rientrano nella definizione statistica di debito pubblico.":
     "Banknotes, coins and deposits that fall within the statistical definition of public debt.",
   "Composizione del debito per strumento": "Composition of debt by instrument",
-  "quota sul totale": "share of the total",
   "dal {0}": "from {0}",
   "per detentore": "by holder",
   "Banca d’Italia": "Banca d’Italia",
@@ -757,9 +749,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Durata all’emissione del debito": "Debt maturity at issue",
   "Debito a breve termine": "Short-term debt",
   "Quanta ricchezza": "How much wealth",
-  "Quanto possiedono le famiglie italiane?": "How much do Italian households own?",
-  "Il patrimonio netto, cioè tutto quello che le famiglie possiedono meno i debiti, nel tempo: mediana (la famiglia di mezzo), media (totale diviso famiglie) e totale nazionale.":
-    "Net wealth, that is everything households own minus debts, over time: the median (the household in the middle), the average (total divided by households) and the national total.",
   "Com’è fatta": "What it’s made of",
   "Com’è fatta questa ricchezza?": "What is this wealth made of?",
   "Case, conti, titoli, imprese: di che cosa è composto il patrimonio delle famiglie, e quanto pesano i debiti.":
@@ -785,7 +774,6 @@ export const EN: Readonly<Record<string, string>> = {
   "apri i dati": "open the data",
   "Fonte: Banca d’Italia, Conti distributivi sulla ricchezza delle famiglie (statistiche sperimentali)":
     "Source: Banca d’Italia, distributional wealth accounts for households (experimental statistics)",
-  "euro come pubblicati dalla Banca d’Italia, senza rivalutazione": "euros as published by Banca d’Italia, not revalued",
   "Metà meno ricca": "Less wealthy half",
   "10% più ricco": "Richest 10%",
   "Fascia {0}–{1}%": "{0}-{1}% group",
@@ -816,11 +804,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Totale nazionale": "National total",
   "il patrimonio netto di tutte le famiglie messe insieme": "the net wealth of all households put together",
   "Patrimonio netto delle famiglie dal {0} al {1} ({2})": "Net wealth of households from {0} to {1} ({2})",
-  "Media contro mediana": "Average vs median",
   "{0} volte": "{0} times",
-  Famiglie: "Households",
   "{0}\u00a0milioni": "{0}\u00a0million",
-  "numero ricavato dal rapporto fra totale e valore per famiglia": "a figure derived from the ratio between the total and the value per household",
   "Patrimonio netto: tutto quello che le famiglie possiedono (case e immobili a valore di mercato, conti, titoli, imprese) meno mutui e altri debiti. Ogni anno mostra il valore di fine anno (ultimo trimestre pubblicato). La mediana dice com’è messa la famiglia “di mezzo”; la media risente dei patrimoni più grandi, e la distanza fra le due è già una misura di quanto la ricchezza è concentrata.":
     "Net wealth: everything households own (homes and property at market value, accounts, securities, businesses) minus mortgages and other debts. Each year shows the year end value (the latest published quarter). The median shows how the household “in the middle” is doing; the average is pulled up by the largest fortunes, and the gap between the two is itself a measure of how concentrated wealth is.",
   "Case e immobili": "Homes and property",
@@ -855,13 +840,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Confronta le fasce": "Compare the groups",
   "Composizione del patrimonio, in media per famiglia: {0}": "Wealth composition, average per household: {0}",
   "Composizione del patrimonio delle famiglie": "Composition of household wealth",
-  "attività in media per una famiglia della fascia · {0}": "average assets for a household in the group · {0}",
-  "Di cui case e immobili": "Of which homes and property",
   "Patrimonio netto": "Net wealth",
   "attività meno debiti, in media per famiglia della fascia": "assets minus debts, average per household in the group",
-  "tutte le attività delle famiglie · {0}": "all household assets · {0}",
-  Debiti: "Debts",
-  "mutui e altri debiti, già sottratti nel patrimonio netto": "mortgages and other debts, already subtracted in net wealth",
   "attività meno debiti": "assets minus debts",
   "Le famiglie dalla prima alla 50ª su cento nella classifica del patrimonio": "Households ranked from 1st to 50th out of a hundred by wealth",
   "Le famiglie fra la {0}ª e la {1}ª posizione su cento": "Households between {0}th and {1}th position out of a hundred",
@@ -871,7 +851,6 @@ export const EN: Readonly<Record<string, string>> = {
   "quota di tutta la ricchezza netta nel {0}": "share of all net wealth in {0}",
   "Il 5% più ricco": "The wealthiest 5%",
   "Indice di Gini": "Gini index",
-  "da 0 (patrimoni tutti uguali) a 100 (tutto a una famiglia sola)": "from 0 (all wealth equal) to 100 (all held by a single household)",
   "in media per famiglia": "on average per household",
   "in tutto, su conti e depositi": "in total, in accounts and deposits",
   "Media nel 10% più ricco": "Average in the wealthiest 10%",
@@ -1494,10 +1473,6 @@ export const EN: Readonly<Record<string, string>> = {
     "Millions of euro of the year, with no correction for inflation; here we show them in billions with one decimal. Trento and Bolzano are two separate territories, as in the source: there are twenty-one entries, that is nineteen regions plus the two autonomous provinces.",
   "Quanto è lontana la cima": "How far away the top is",
   "Chi fatica con la casa": "Who struggles with housing",
-  "La famiglia italiana a metà classifica possiede {0} fra casa, conti e titoli, tolti i debiti. Il 10% più ricco possiede il {1}% di tutta la ricchezza netta, la metà meno ricca il {2}%. Qui puoi vedere quanta ricchezza c’è, come è divisa, e dove ti collochi tu.":
-    "The Italian household halfway up the ranking owns {0} in home, accounts and securities, after debts. The wealthiest 10% own {1}% of all net wealth, the less wealthy half own {2}%. Here you can see how much wealth there is, how it’s divided, and where you stand.",
-  "Il 10% più ricco possiede il {0}% di tutta la ricchezza netta delle famiglie, la metà meno ricca il {1}%. Per l’ultimo anno la Banca d’Italia non pubblica il patrimonio della famiglia a metà classifica. Qui puoi vedere quanta ricchezza c’è, come è divisa, e dove ti collochi tu.":
-    "The wealthiest 10% own {0}% of all household net wealth, the less wealthy half own {1}%. For the latest year Banca d’Italia does not publish the wealth of the household halfway up the ranking. Here you can see how much wealth there is, how it’s divided, and where you stand.",
   "Scrivi il patrimonio netto della tua famiglia per vedere dove si colloca.": "Enter your household’s net wealth to see where it stands.",
   "Le soglie ufficiali dei decili non sono disponibili in questi dati.": "The official decile thresholds are not available in this data.",
   "della metà meno ricca": "in the less wealthy half",
@@ -1514,10 +1489,6 @@ export const EN: Readonly<Record<string, string>> = {
     "There’s no official ranking without property: the thresholds only apply to total wealth. Households {0} own {1} on average in home, accounts, securities and businesses, and {2} of that is homes and property: {3}. Once mortgages and other debts are taken out, {4} is left per household on average; once property is taken out too, {5}.{6}",
   "Una classifica ufficiale senza gli immobili non esiste: le soglie valgono solo sul patrimonio totale. Le famiglie {0} possiedono in media {1} fra casa, conti, titoli e imprese, e tolti mutui e altri debiti restano in media {2} a famiglia. Per questa fascia la Banca d’Italia non pubblica il valore delle case nell’ultimo anno: senza quel dato non possiamo dire quanto pesa la casa, né quanto resterebbe togliendola.{3}":
     "There’s no official ranking without property: the thresholds only apply to total wealth. Households {0} own {1} on average in home, accounts, securities and businesses, and once mortgages and other debts are taken out, {2} is left per household on average. For this group Banca d’Italia does not publish the value of homes for the latest year: without that figure we cannot say how much of it is property, nor what would be left without it.{3}",
-  "Le soglie sono pubblicate dalla Banca d’Italia ({0}) e valgono per il patrimonio netto dell’intera famiglia, non della singola persona. Il patrimonio mediano del pulsante è quello della famiglia a metà classifica: metà delle famiglie possiede meno, metà possiede di più. Fra una soglia e l’altra la posizione è stimata dal portale per interpolazione: per questo diciamo “circa”. Le medie di gruppo vengono dalla stessa fonte; la quota della casa e il patrimonio senza immobili sono calcoli del portale su quelle medie. Questa scheda resta come pubblicata, senza rivalutazione: soglie e medie sono dell’ultimo anno disponibile, quindi l’interruttore “Rivalutato a oggi” non le cambia.":
-    "The thresholds are published by Banca d’Italia ({0}) and apply to the net wealth of the whole household, not of a single person. The median wealth in the button is that of the household in the middle of the ranking: half of households own less, half own more. Between one threshold and the next, the position is a portal estimate found by interpolation, which is why we say “about”. The group averages come from the same source; the housing share and the wealth without property are portal calculations on those averages. This card stays as published, with no revaluation: thresholds and averages are from the latest available year, so the “In today’s euros” switch does not change them.",
-  "rapporto fra la media e la mediana pubblicate, calcolato dal portale: i patrimoni grandi tirano su la media":
-    "ratio between the published average and median, calculated by the portal: large fortunes pull the average up",
   "le sette voci della fonte, qui raccolte in tre gruppi": "the seven items from the source, grouped here into three",
   "{0}% case": "{0}% homes",
   "{0}% conti e titoli": "{0}% accounts and securities",
@@ -1527,8 +1498,6 @@ export const EN: Readonly<Record<string, string>> = {
   "la fascia con la quota più alta in case e immobili": "the group with the highest share in homes and property",
   "totale nazionale nel {0}: è una media pesata sul patrimonio, e il 10% più ricco, che possiede la fetta più grande, la tira verso il basso":
     "national total in {0}: it is an average weighted by wealth, and the wealthiest 10%, which owns the biggest slice, pulls it down",
-  "Ogni barra somma al 100% le attività medie di una famiglia della fascia; le quote sono rapporti fra le voci pubblicate, calcolati dal portale. “Imprese e partecipazioni” somma due voci della fonte, dichiarandolo; “conti, titoli, fondi e assicurazioni” raggruppa le attività finanziarie restanti. I debiti qui non compaiono: si confrontano le attività, il patrimonio netto li sottrae. È il motivo per cui un rincaro delle case ridistribuisce le quote: la ricchezza di mezzo sta nel mattone, quella in cima nelle imprese e nella finanza. Sono quote, cioè rapporti fra voci dello stesso anno: l’interruttore “Rivalutato a oggi” non le cambia.":
-    "Each bar adds up to 100% of the average assets of a household in the group; the shares are ratios between the published items, calculated by the portal. “Businesses and holdings” adds together two items from the source, as declared; “accounts, securities, funds and insurance” groups the remaining financial assets. Debts don’t appear here: these are assets being compared, and net wealth is what subtracts them. That’s why a rise in house prices redistributes the shares: wealth in the middle sits in bricks and mortar, wealth at the top sits in businesses and finance. These are shares, that is ratios between items from the same year: the “In today’s euros” switch does not change them.",
   "Le case e gli altri immobili sono la voce più grande: da soli pesano {0} delle attività delle famiglie nel {1}.":
     "Homes and other property are the biggest item: on their own they account for {0} of household assets in {1}.",
   "Le case e gli altri immobili sono la voce più grande, ma pesano meno di una volta: {0} delle attività delle famiglie nel {1}, erano {2} nel {3}.":
@@ -1540,13 +1509,6 @@ export const EN: Readonly<Record<string, string>> = {
     "Some items are not published for {0} and are therefore not shown: {1}. The percentages are calculated on the items that are there.",
   "Per questo anno la fonte non pubblica il valore delle case e degli altri immobili: la loro quota sulle attività delle famiglie non si può calcolare.":
     "For this year the source does not publish the value of homes and other property: their share of household assets cannot be worked out.",
-  "rapporto fra due voci pubblicate, calcolato dal portale": "ratio between two published items, calculated by the portal",
-  "{0} Il patrimonio cambia faccia lungo la classifica: dalla metà meno ricca fino al nono decile la voce più grande è quella delle case, mentre per il 10% più ricco la maggior parte sta in imprese, partecipazioni e attività finanziarie. È la chiave della domanda «E se le case valessero di più?». I valori sono medie per famiglia della fascia; “Imprese e partecipazioni” somma due voci della fonte (partecipazioni finanziarie e ricchezza d’impresa non finanziaria), le altre voci sono come pubblicate. Gli importi sono come pubblicati; le percentuali sono il loro rapporto sul totale delle sette voci, calcolato dal portale.":
-    "{0} Wealth changes shape along the ranking: from the less wealthy half up to the ninth decile, homes are the biggest item, while for the wealthiest 10% most of it sits in businesses, holdings and financial assets. That’s the key to the question “what if house prices were higher?”. The values are averages per household in the group; “Businesses and holdings” adds together two items from the source (financial holdings and non-financial business wealth), the other items are as published. The amounts are as published; the percentages are their ratio to the total of the seven items, calculated by the portal.",
-  "{0} Per questo la domanda “e senza la casa?” cambia così tanto le classifiche. “Imprese e partecipazioni” somma due voci della fonte (partecipazioni finanziarie e ricchezza d’impresa non finanziaria); le altre voci sono come pubblicate. I depositi comprendono conti correnti e depositi a risparmio. Gli importi sono come pubblicati; le percentuali sono il loro rapporto sul totale delle sette voci, calcolato dal portale.":
-    "{0} That’s why the question “and without the home?” changes the rankings so much. “Businesses and holdings” adds together two items from the source (financial holdings and non-financial business wealth); the other items are as published. Deposits include current accounts and savings deposits. The amounts are as published; the percentages are their ratio to the total of the seven items, calculated by the portal.",
-  "Le quote pubblicate sono arrotondate a un decimale e sommano a {0}: la percentuale scritta sulla barra, che è il rapporto sul totale delle sei fasce, può differire di un decimo dalla quota pubblicata qui sotto.":
-    "The published shares are rounded to one decimal and add up to {0}: the percentage written on the bar, which is the ratio to the total of the six groups, can differ by a tenth from the published share below.",
   "cinque famiglie su cento, cioè la metà di sopra del 10% più ricco: da sole hanno quasi tutto quel {0}%":
     "five households in a hundred, that is the upper half of the wealthiest 10%: on their own they hold almost all of that {0}%",
   "Le fasce non contengono lo stesso numero di famiglie: la metà meno ricca ne raggruppa cinquanta su cento, le altre dieci ciascuna. Per questo la prima barra va confrontata con la somma delle altre cinque, non con una sola. Se la ricchezza fosse distribuita in parti uguali, la metà meno ricca ne avrebbe il 50% e il 10% più ricco il 10%: le barre mostrano quanto la realtà si discosta da lì.{0} Le fasce sono ordinate per patrimonio, non per reddito: una famiglia con stipendio alto e casa in affitto può stare in basso.":
@@ -1555,8 +1517,6 @@ export const EN: Readonly<Record<string, string>> = {
     "The ISTAT index does not cover every year of the series: the comparison here stays in euros as published.",
   "I valori sono già corretti per l’inflazione, in euro {0}: dal {1} al {2} la variazione è {3}.":
     "The values are already adjusted for inflation, in {0}\u00a0euros: from {1} to {2} the change is {3}.",
-  "Sono euro come pubblicati: in euro di oggi il {0} varrebbe {1}, quindi dal {2} al {3} la variazione al netto dell’inflazione è {4}. Per vederla sul grafico usa “Rivalutato a oggi”, nella barra “Apri i valori” in cima alla pagina.":
-    "These are euros as published: in today’s euros {0} would be worth {1}, so from {2} to {3} the change after inflation is {4}. To see it on the chart use “In today’s euros”, in the “Read the values” bar at the top of the page.",
   "Conti e depositi delle famiglie dal {0} al {1} ({2})": "Household accounts and deposits from {0} to {1} ({2})",
   "la stessa famiglia media, oltre ai conti: somma di quattro voci della fonte (titoli di debito, azioni quotate, quote di fondi e riserve assicurative), calcolata dal portale. Il quadro completo è in «Com’è fatta questa ricchezza?»":
     "the same average household, beyond accounts: the sum of four items from the source (debt securities, listed shares, fund units and insurance reserves), calculated by the portal. The full picture is in «What is this wealth made of?»",
@@ -1597,16 +1557,8 @@ export const EN: Readonly<Record<string, string>> = {
   " · la quota sulle spese finali è un calcolo del portale": " · the share of final spending is calculated by this site",
   "quota sulle spese finali non disponibile · {0}": "share of final spending not available · {0}",
   "quota sulle spese finali non disponibile": "share of final spending not available",
-  "Nel {0} per gli interessi sul debito erano stanziati {1}; la quota sulle spese finali autorizzate non è disponibile. Anche senza contare gli interessi il conto sarebbe già in rosso di {2}: con gli interessi si arriva a {3} da finanziare. Per sapere quanto debito c’è in tutto, com’è fatto e chi lo possiede, guarda le schede qui sotto.":
-    "In {0}, {1} was set aside for interest on the debt; the share of authorised final spending is not available. Even without counting interest, the account would already be {2} in the red: with interest it reaches {3} to be financed. To find out how much debt there is in total, what it is made of and who holds it, see the cards below.",
-  "Nel {0} per gli interessi sul debito erano stanziati {1}; la quota sulle spese finali autorizzate non è disponibile. Senza contare gli interessi il conto sarebbe in attivo di {2}: sono gli interessi a portarlo a {3}. Per sapere quanto debito c’è in tutto, com’è fatto e chi lo possiede, guarda le schede qui sotto.":
-    "In {0}, {1} was set aside for interest on the debt; the share of authorised final spending is not available. Without counting interest, the account would be {2} in surplus: it is interest that takes it to {3}. To find out how much debt there is in total, what it is made of and who holds it, see the cards below.",
   "Spesa per interessi: {0} nel {1}; la quota sulle spese finali non è disponibile.":
     "Interest spending: {0} in {1}; the share of final spending is not available.",
-  "Nel {0} per gli interessi sul debito erano stanziati {1}, {2}{3}% delle spese finali autorizzate. Anche senza contare gli interessi il conto sarebbe già in rosso di {4}: con gli interessi si arriva a {5} da finanziare. Per sapere quanto debito c’è in tutto, com’è fatto e chi lo possiede, guarda le schede qui sotto.":
-    "In {0}, {1} was set aside for interest on the debt, {2}{3}% of authorised final spending. Even without counting interest, the account would already be {4} in the red: with interest it reaches {5} to be financed. To find out how much debt there is in total, what it is made of and who holds it, see the cards below.",
-  "Nel {0} per gli interessi sul debito erano stanziati {1}, {2}{3}% delle spese finali autorizzate. Senza contare gli interessi il conto sarebbe in attivo di {4}: sono gli interessi a portarlo a {5}. Per sapere quanto debito c’è in tutto, com’è fatto e chi lo possiede, guarda le schede qui sotto.":
-    "In {0}, {1} was set aside for interest on the debt, {2}{3}% of authorised final spending. Without counting interest, the account would be {4} in surplus: it is interest that takes it to {5}. To find out how much debt there is in total, what it is made of and who holds it, see the cards below.",
   "Quanto debito ha in tutto il settore pubblico italiano, in valore assoluto o in % del PIL.":
     "How much debt Italy’s public sector has in total, in absolute value or as a % of GDP.",
   "apri le serie": "open the series",
@@ -1616,19 +1568,14 @@ export const EN: Readonly<Record<string, string>> = {
   "{0}{1}\u00a0punti percentuali": "{0}{1}\u00a0percentage points",
   "variazione della quota sul PIL, calcolo del portale": "change in the share of GDP, calculated by this site",
   "variazione dello stock (calcolo del portale), {0}": "change in the stock (calculated by this site), {0}",
-  "stock totale nella scomposizione per strumento, {0}": "total stock in the breakdown by instrument, {0}",
-  "lo stock totale copre dal {0}, la scomposizione per strumento solo dal {1}":
-    "the total stock is covered from {0}, the breakdown by instrument only from {1}",
   "anno pubblicato": "published year",
   "anni pubblicati": "published years",
   "La scomposizione per strumento è disponibile su un periodo più corto dello stock totale: Eurostat la pubblica dal {0}. Nei {1} i titoli di Stato non scendono mai sotto {2}{3}% del totale: è un conto del portale sulle quote Eurostat.":
     "The breakdown by instrument is available over a shorter period than the total stock: Eurostat has published it since {0}. Across the {1} government bonds never fall below {2}{3}% of the total: that count is made by this site from the Eurostat shares.",
-  "stock totale nella scomposizione per detentore, {0}": "total stock in the breakdown by holder, {0}",
   "somma delle cinque componenti italiane, calcolo del portale; il resto è in mano a investitori esteri":
     "sum of the five Italian components, calculated by this site; the rest is held by foreign investors",
   "La scomposizione per detentore è disponibile solo dal {0}: Eurostat non la pubblica per gli anni precedenti, mentre lo stock totale parte dal {1}. La classificazione segue la residenza del proprietario finale dichiarata a Eurostat, non chi ha collocato il titolo sul mercato. Banca d’Italia è qui separata dalle altre banche perché i suoi acquisti rispondono alla politica monetaria comune, non a una scelta di investimento.":
     "The breakdown by holder is only available from {0}: Eurostat does not publish it for earlier years, while the total stock starts in {1}. The classification follows the residence of the final owner as declared to Eurostat, not who placed the bond on the market. Banca d’Italia is shown separately from other banks here because its purchases follow common monetary policy, not an investment choice.",
-  "stock totale nella scomposizione per durata all’emissione, {0}": "total stock in the breakdown by maturity at issue, {0}",
   "emesso con durata originaria entro l’anno; è il primo anno pubblicato": "issued with an original maturity within the year; this is the first published year",
   "emesso con durata originaria entro l’anno; era {0}% nel {1} (calcolo del portale)":
     "issued with an original maturity within the year; it was {0}% in {1} (calculated by this site)",
@@ -1636,10 +1583,6 @@ export const EN: Readonly<Record<string, string>> = {
     "A thirty-year BTP issued years ago stays in “over 30 years” even when there is little time left to repayment. So this card does not say how much debt needs refinancing in the next twelve months: that is the average residual maturity, a different measure that this series does not contain.",
   "Una quota più alta a breve termine espone a rifinanziamenti più frequenti, non necessariamente a un costo maggiore: il tasso pagato dipende dalle condizioni di mercato al momento dell’emissione.":
     "A higher short-term share means more frequent refinancing, not necessarily a higher cost: the rate paid depends on market conditions at the time of issue.",
-  " Gli importi in euro sono rivalutati a oggi con l’indice ISTAT dei prezzi.": " The euro amounts are revalued to today with the ISTAT price index.",
-  "Nel {0} il debito pubblico vale {1}{2}% del PIL: {3}\u00a0punti percentuali sotto il massimo del {4}, mentre in euro nello stesso periodo è cresciuto di {5}. La quota scende quando il PIL cresce più del debito: le due differenze sono un calcolo del portale.{6}":
-    "In {0} public debt is worth {1}{2}% of GDP: {3}\u00a0percentage points below the {4} peak, while in euros it grew by {5} over the same period. The share falls when GDP grows faster than debt: both differences are calculated by this site.{6}",
-  "Nel {0} il debito pubblico vale {1}{2}% del PIL, pari a {3}.{4}": "In {0} public debt is worth {1}{2}% of GDP, that is {3}.{4}",
   "A fine {0} il debito pubblico italiano vale {1}, {2}{3}% del PIL.": "At the end of {0} Italy’s public debt is worth {1}, {2}{3}% of GDP.",
   "Apri tutti i valori ({0} trimestri, dal {1})": "Open all values ({0} quarters, since {1})",
   "Apri tutti i valori ({0} anni, dal {1})": "Open all values ({0} years, since {1})",
@@ -1761,5 +1704,49 @@ export const EN: Readonly<Record<string, string>> = {
   "Eurostat segnala un’interruzione di serie in quegli anni: la linea tratteggiata la mostra.":
     "Eurostat flags a break in the series in those years: the dashed line marks it.",
   "Eurostat non segnala un’interruzione di serie in quegli anni e non ne spiega il motivo.":
-    "Eurostat flags no break in the series in those years and gives no reason for the movement."
+    "Eurostat flags no break in the series in those years and gives no reason for the movement.",
+  "Nel {0} per gli interessi sul debito erano stanziati {1}; la quota sulle spese finali autorizzate non è disponibile. Anche senza contare gli interessi il conto sarebbe già in rosso di {2}: con gli interessi si arriva a {3} da finanziare.":
+    "In {0}, {1} was set aside for interest on the debt; the share of authorised final spending is not available. Even without counting interest, the account would already be {2} in the red: with interest it reaches {3} to be financed.",
+  "Nel {0} per gli interessi sul debito erano stanziati {1}; la quota sulle spese finali autorizzate non è disponibile. Senza contare gli interessi il conto sarebbe in attivo di {2}: sono gli interessi a portarlo a {3}.":
+    "In {0}, {1} was set aside for interest on the debt; the share of authorised final spending is not available. Without counting interest, the account would be {2} in surplus: it is interest that takes it to {3}.",
+  "Nel {0} per gli interessi sul debito erano stanziati {1}, {2}{3}% delle spese finali autorizzate. Anche senza contare gli interessi il conto sarebbe già in rosso di {4}: con gli interessi si arriva a {5} da finanziare.":
+    "In {0}, {1} was set aside for interest on the debt, {2}{3}% of authorised final spending. Even without counting interest, the account would already be {4} in the red: with interest it reaches {5} to be financed.",
+  "Nel {0} per gli interessi sul debito erano stanziati {1}, {2}{3}% delle spese finali autorizzate. Senza contare gli interessi il conto sarebbe in attivo di {4}: sono gli interessi a portarlo a {5}.":
+    "In {0}, {1} was set aside for interest on the debt, {2}{3}% of authorised final spending. Without counting interest, the account would be {4} in surplus: it is interest that takes it to {5}.",
+  "{0}, {1}": "{0}, {1}",
+  "{0} su {1} · {2}": "{0} out of {1} · {2}",
+  "Misura del grafico": "Chart measure",
+  "La quota sul PIL può scendere anche quando il debito in euro sale: succede quando il PIL cresce più del debito.":
+    "The share of GDP can fall even when the debt in euros rises: it happens when GDP grows faster than the debt.",
+  "Com’è cambiata nel tempo?": "How has it changed over time?",
+  "Il patrimonio netto (tutto quello che le famiglie possiedono, meno i debiti) anno per anno: la famiglia di mezzo, la media o il totale nazionale.":
+    "Net wealth (everything households own, minus debts) year by year: the household in the middle, the average or the national total.",
+  "Il 10% più ricco possiede il {0}% di tutta la ricchezza netta delle famiglie, la metà meno ricca il {1}%. Per l’ultimo anno la Banca d’Italia non pubblica il patrimonio della famiglia a metà classifica.":
+    "The wealthiest 10% own {0}% of all household net wealth, the less wealthy half own {1}%. For the latest year Banca d’Italia does not publish the wealth of the household halfway up the ranking.",
+  "La famiglia italiana di mezzo possiede {0} fra casa, conti e titoli, tolti i debiti: è il patrimonio mediano (metà delle famiglie ha di meno, metà di più). Il 10% più ricco possiede il {1}% di tutta la ricchezza netta, la metà meno ricca il {2}%.":
+    "The Italian household in the middle owns {0} in home, accounts and securities, after debts: this is the median wealth (half of households have less, half have more). The wealthiest 10% own {1}% of all net wealth, the less wealthy half own {2}%.",
+  "Le soglie sono pubblicate dalla Banca d’Italia ({0}) e valgono per il patrimonio netto dell’intera famiglia, non della singola persona. Il patrimonio mediano del pulsante è quello della famiglia a metà classifica: metà delle famiglie possiede meno, metà possiede di più. Fra una soglia e l’altra la posizione è stimata dal portale per interpolazione: per questo diciamo “circa”. Le medie di gruppo vengono dalla stessa fonte; la quota della casa e il patrimonio senza immobili sono calcoli del portale su quelle medie. Questa scheda resta come pubblicata, senza rivalutazione: soglie e medie sono dell’ultimo anno disponibile, quindi l’interruttore «In euro di oggi» delle altre schede non le cambia.":
+    "The thresholds are published by Banca d’Italia ({0}) and apply to the net wealth of the whole household, not of a single person. The median wealth in the button is that of the household in the middle of the ranking: half of households own less, half own more. Between one threshold and the next, the position is a portal estimate found by interpolation, which is why we say “about”. The group averages come from the same source; the housing share and the wealth without property are portal calculations on those averages. This card stays as published, with no revaluation: thresholds and averages are from the latest available year, so the “In today’s euros” switch on the other cards does not change them.",
+  Mediana: "Median",
+  Media: "Average",
+  "{0}, calcolo del portale · {1}": "{0}, calculated by this site · {1}",
+  "Nel {0} la media è {1} volte la mediana (rapporto calcolato dal portale): i patrimoni grandi tirano su la media.":
+    "In {0} the average is {1} times the median (a ratio calculated by this site): large fortunes pull the average up.",
+  "Ogni barra somma al 100% le attività medie di una famiglia della fascia; le quote sono rapporti fra le voci pubblicate, calcolati dal portale. “Imprese e partecipazioni” somma due voci della fonte, dichiarandolo; “conti, titoli, fondi e assicurazioni” raggruppa le attività finanziarie restanti. I debiti qui non compaiono: si confrontano le attività, il patrimonio netto li sottrae. È il motivo per cui un rincaro delle case ridistribuisce le quote: la ricchezza di mezzo sta nel mattone, quella in cima nelle imprese e nella finanza. Sono quote, cioè rapporti fra voci dello stesso anno: l’interruttore «In euro di oggi» non le cambia.":
+    "Each bar adds up to 100% of the average assets of a household in the group; the shares are ratios between the published items, calculated by the portal. “Businesses and holdings” adds together two items from the source, as declared; “accounts, securities, funds and insurance” groups the remaining financial assets. Debts don’t appear here: these are assets being compared, and net wealth is what subtracts them. That’s why a rise in house prices redistributes the shares: wealth in the middle sits in bricks and mortar, wealth at the top sits in businesses and finance. These are shares, that is ratios between items from the same year: the “In today’s euros” switch does not change them.",
+  "delle attività medie di una famiglia della fascia: {0} su {1} · {2}": "of the average assets of a household in the group: {0} out of {1} · {2}",
+  "delle attività delle famiglie: {0} su {1} · {2}": "of household assets: {0} out of {1} · {2}",
+  "attività meno {0} di mutui e altri debiti": "assets minus {0} of mortgages and other debts",
+  "{0} Il patrimonio cambia faccia lungo la classifica: dalla metà meno ricca fino al nono decile la voce più grande è quella delle case, mentre per il 10% più ricco la maggior parte sta in imprese, partecipazioni e attività finanziarie. È la chiave della domanda «E se le case valessero di più?». I valori sono medie per famiglia della fascia; “Imprese e partecipazioni” somma due voci della fonte (partecipazioni finanziarie e ricchezza d’impresa non finanziaria), le altre voci sono come pubblicate. Gli importi sono in {1}; le percentuali sono il loro rapporto sul totale delle sette voci, calcolato dal portale.":
+    "{0} Wealth changes shape along the ranking: from the less wealthy half up to the ninth decile, homes are the biggest item, while for the wealthiest 10% most of it sits in businesses, holdings and financial assets. That’s the key to the question “what if house prices were higher?”. The values are averages per household in the group; “Businesses and holdings” adds together two items from the source (financial holdings and non-financial business wealth), the other items are as published. The amounts are in {1}; the percentages are their ratio to the total of the seven items, calculated by the portal.",
+  "{0} Per questo la domanda “e senza la casa?” cambia così tanto le classifiche. “Imprese e partecipazioni” somma due voci della fonte (partecipazioni finanziarie e ricchezza d’impresa non finanziaria); le altre voci sono come pubblicate. I depositi comprendono conti correnti e depositi a risparmio. Gli importi sono in {1}; le percentuali sono il loro rapporto sul totale delle sette voci, calcolato dal portale.":
+    "{0} That’s why the question “and without the home?” changes the rankings so much. “Businesses and holdings” adds together two items from the source (financial holdings and non-financial business wealth); the other items are as published. Deposits include current accounts and savings deposits. The amounts are in {1}; the percentages are their ratio to the total of the seven items, calculated by the portal.",
+  "Per il {0} la ripartizione per fasce è incompleta: non ricalcoliamo le quote sulle sole fasce disponibili.":
+    "For {0} the breakdown by group is incomplete: we do not recalculate the shares on the groups that are available.",
+  "L’indice di Gini, la misura ufficiale di concentrazione, da 0 (patrimoni tutti uguali) a 100 (tutto a una famiglia sola), nel {0} vale {1}.":
+    "The Gini index, the official measure of concentration, from 0 (all wealth equal) to 100 (all held by a single household), was {1} in {0}.",
+  "Sono euro come pubblicati: in euro di oggi il {0} varrebbe {1}, quindi dal {2} al {3} la variazione al netto dell’inflazione è {4}. Per vederla sul grafico accendi «In euro di oggi», qui sotto.":
+    "These are euros as published: in today’s euros {0} would be worth {1}, so from {2} to {3} the change after inflation is {4}. To see it on the chart, turn on “In today’s euros” below.",
+  "Le quote pubblicate sono arrotondate a un decimale e sommano a {0}%: le mostriamo come sono, senza riportarle a 100%.":
+    "The published shares are rounded to one decimal and add up to {0}%: we show them as they are, without scaling them back to 100%."
 };

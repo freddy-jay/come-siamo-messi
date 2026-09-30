@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import { siteSource } from "../scripts/site-modules.ts";
 import { must } from "../src/site/errors.ts";
+import { EN } from "../src/site/i18n/en.ts";
 
 // Il menu e i link del piè di pagina esistono anche come HTML statico: il modulo del menu li
 // riscrive, ma un crawler che non esegue JavaScript deve trovare le altre pagine.
@@ -74,6 +75,23 @@ void test("ogni pagina del registro sta nella griglia della home e nella sitemap
     assert.ok(gridEn.includes(`href="/en${page}"`), `en/index.html: la griglia non linka /en${page}`);
     assert.ok(sitemap.includes(`<loc>https://www.comesiamomessi.it${page}</loc>`), `sitemap.xml: manca ${page}`);
     assert.ok(sitemap.includes(`<loc>https://www.comesiamomessi.it/en${page}</loc>`), `sitemap.xml: manca /en${page}`);
+  }
+});
+
+// Il titolo della pagina è la domanda del menu, parola per parola, in tutte e due le lingue: chi
+// arriva dal menu ritrova la domanda che ha scelto. Vale per le pagine passate alle schede con
+// l'anatomia condivisa; le altre entrano nell'elenco quando passano anche loro.
+const QUESTION_TITLES = ["/pensioni", "/debito-pubblico", "/ricchezza"] as const;
+
+void test("il titolo delle pagine con le schede nuove è la domanda del menu, in italiano e in inglese", async () => {
+  const block = /(?:export )?const NAV_LINKS = \[([\s\S]*?)\];/.exec(siteSource());
+  const links = must(block?.[1], "NAV_LINKS non trovato nei moduli del sito");
+  for (const href of QUESTION_TITLES) {
+    const question = must(new RegExp(`href: "${href}",[\\s\\S]{0,160}?question: t\`([^\`]+)\``).exec(links)?.[1], `domanda di ${href} in NAV_LINKS`);
+    const italian = await readFile(new URL(`../public${href}.html`, import.meta.url), "utf8");
+    const english = await readFile(new URL(`../public/en${href}.html`, import.meta.url), "utf8");
+    assert.equal(/<h1[^>]*>([^<]*)<\/h1>/.exec(italian)?.[1], question, `public${href}.html: il titolo è la domanda del menu`);
+    assert.equal(/<h1[^>]*>([^<]*)<\/h1>/.exec(english)?.[1], EN[question], `public/en${href}.html: il titolo è la traduzione della domanda del menu`);
   }
 });
 

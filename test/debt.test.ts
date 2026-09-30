@@ -172,16 +172,53 @@ void test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP
   }
 });
 
-void test("la pagina del debito pubblico espone il mazzo di domande e il pannello interattivo", async () => {
-  const html = await readFile(new URL("../public/debito-pubblico.html", import.meta.url), "utf8");
-  assert.match(html, /id="debito"/);
-  assert.match(html, /id="value-mode-switch"/);
-  assert.match(html, /id="interest-chart"/, "la scheda fissa «Quanto ci costano gli interessi?» deve vivere qui, non più su Analisi");
-  assert.match(html, /id="debt-deck"/);
-  assert.match(html, /id="debt-playground"/);
-  assert.match(html, /id="debt-playground-stage"/);
-  assert.match(html, /id="debt-playground-readout"/);
-  assert.match(html, /id="debt-playground-source"/);
+// La pagina apre con la domanda del menu e la risposta (lo stock in euro e in % del PIL, scritta
+// dal codice), poi lo stock nel tempo, gli interessi e chi possiede il debito in tre schede sempre
+// aperte; la forma e la durata del debito restano raggiungibili in due dettagli, e il confronto
+// europeo sta sotto. Niente mazzo, niente comando in cima, niente righe di ancore sotto la prima
+// scheda: sarebbero un secondo modo di navigare la pagina.
+void test("la pagina del debito apre con la risposta e tiene schede e dettagli raggiungibili", async () => {
+  for (const page of ["../public/debito-pubblico.html", "../public/en/debito-pubblico.html"]) {
+    const html = await readFile(new URL(page, import.meta.url), "utf8");
+    assert.match(html, /id="debito"/);
+    assert.match(html, /<b id="debito-intro-answer"><\/b>/, `${page}: la frase-risposta la scrive il codice dai dati`);
+    assert.match(html, /(?:PIL|GDP) \([^)]+\)/, `${page}: il PIL spiegato fra parentesi la prima volta`);
+    assert.doesNotMatch(html, /id="value-mode-switch"/, `${page}: il comando in cima alla pagina è l’interruttore dentro le schede`);
+    assert.doesNotMatch(html, /id="debt-deck"|role="tablist"|class="section-links"/, `${page}: niente mazzo né ancore sotto la prima scheda`);
+    assert.match(html, /id="interest-chart"/, "la scheda fissa «Quanto ci costano gli interessi?» deve vivere qui, non più su Analisi");
+    assert.match(html, /id="interest-euro"/, `${page}: la scheda degli interessi ha l’interruttore «In euro di oggi»`);
+    for (const id of ["debt-playground", "debt-holders", "debt-instruments", "debt-maturity"]) {
+      for (const part of ["stage", "readout", "controls", "boundary", "source", "euro"])
+        assert.match(html, new RegExp(`id="${id}-${part}"`), `${page}: #${id}-${part}`);
+    }
+    const order = [
+      "debito-intro-answer",
+      "debt-playground",
+      "debt-interest",
+      "debt-holders",
+      "debt-instruments-detail",
+      "debt-maturity-detail",
+      "confronto-europeo"
+    ].map(id => html.indexOf(`id="${id}"`));
+    assert.ok(!order.includes(-1), `${page}: ${JSON.stringify(order)}`);
+    assert.deepEqual(
+      order,
+      [...order].sort((left, right) => left - right),
+      `${page}: risposta, stock, interessi, detentori, i due dettagli, poi il confronto europeo`
+    );
+    // Forma e durata stanno nei dettagli chiusi; stock, interessi e detentori restano aperti.
+    for (const id of ["debt-instruments", "debt-maturity"])
+      assert.match(
+        html,
+        new RegExp(`<details class="page-detail" id="${id}-detail">\\s*<summary>[^<]+</summary>\\s*<article[^>]*id="${id}"`),
+        `${page}: #${id} dentro il suo dettaglio`
+      );
+    assert.doesNotMatch(
+      html,
+      /<details[^>]*>\s*<summary>[^<]*<\/summary>\s*<article[^>]*id="debt-(?:playground|holders)"/,
+      `${page}: stock e detentori non stanno in un dettaglio`
+    );
+  }
 });
 
 // Il vincolo è che il browser non carichi nulla da terzi: gli asset (src/href di stylesheet)

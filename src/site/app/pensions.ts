@@ -227,15 +227,6 @@ function pensionLagNote(ctx: AppContext, latestYear: number): string {
     : t`Il ${latestYear} è l’anno più recente pubblicato da Eurostat.`;
 }
 
-// In quali euro è una cifra di Eurostat. La usano anche le schede di /debito-pubblico, che
-// tagliano ancora la serie agli anni coperti dall'indice: qui le schede usano euroValueModeNote
-// (inflation.ts), che sa dire anche quando un anno resta in euro come pubblicati.
-export function pensionValueModeNote(ctx: AppContext): string {
-  return ctx.state.valueMode === "real"
-    ? t`euro rivalutati a oggi (${ctx.state.inflationBaseYear}), corretti per l’inflazione`
-    : t`euro come pubblicati da Eurostat, senza rivalutazione`;
-}
-
 // Chi pubblica la serie: Eurostat, oppure la sigla del programma dentro Eurostat.
 interface PensionSourceOptions {
   readonly via?: string;

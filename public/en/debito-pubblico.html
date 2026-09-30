@@ -58,56 +58,73 @@
       <section class="analysis-section" id="debito">
         <div class="section-heading">
           <div>
-            <p class="eyebrow"><span></span> How much debt there is, in four questions</p>
-            <h1>Public debt:<br>how much, what form, whose.</h1>
+            <h1 id="debito-title">How much debt do we have, and who holds it?</h1>
           </div>
-          <p><b id="debito-intro-answer"></b> The State account only shows how much we pay in interest each year, not how much debt we have in total. Here we use Eurostat data (transmitted by Italy via ISTAT) to answer four questions: how much debt there is, in what form, who holds it, and for how long it was borrowed.</p>
+          <p><b id="debito-intro-answer"></b> GDP (gross domestic product) is the value of everything Italy produces in a year.</p>
         </div>
 
-        <div class="analysis-toolbar">
-          <span>Read the values</span>
-          <div class="view-switch value-switch" id="value-mode-switch" role="group" aria-label="Adjust the values for inflation">
-            <button type="button" class="active" data-value-mode="nominal" aria-pressed="true">As published</button>
-            <button type="button" data-value-mode="real" aria-pressed="false">In today’s euros</button>
-          </div>
-        </div>
-        <details class="supporting-details value-switch-note"><summary>How the euro values are adjusted</summary><p>“As published” means the figures exactly as the source recorded them at the time. “In today’s euros” means the same figures converted into today’s euros using the ISTAT price index, so distant years can be compared.</p></details>
+        <article class="analysis-playground playground-split" id="debt-playground" aria-labelledby="debito-title" aria-busy="true">
+          <header class="playground-head">
+            <div><div class="playground-answer" data-playground-answer></div></div>
+            <div class="playground-controls" id="debt-playground-controls"></div>
+          </header>
+          <div class="playground-stage" id="debt-playground-stage"><p class="playground-loading">Loading the Eurostat debt data…</p></div>
+          <div class="playground-readout" id="debt-playground-readout"></div>
+          <div class="playground-euro" id="debt-playground-euro"></div>
+          <footer class="playground-foot"><p id="debt-playground-boundary"></p><p id="debt-playground-source"></p></footer>
+        </article>
 
-        <div class="analysis-pair">
-          <article class="analysis-card analysis-card-dark" aria-labelledby="interest-title">
-            <p class="analysis-number">Financial charges</p>
-            <h2 id="interest-title">How much does interest cost us?</h2>
-            <div class="analysis-card-value" id="interest-value"></div>
-            <div class="chart-toolbar">
-              <p class="analysis-play-hint"><span aria-hidden="true">↔</span> Tap a year to select it · drag from one year to another to compare them</p>
-              <div class="chart-units" id="interest-units"></div>
-            </div>
-            <div id="interest-chart" class="analysis-play-chart analysis-echart" role="img" aria-label="Interest spending over time"></div>
-            <p class="visually-hidden" id="interest-summary"></p>
-            <p class="analysis-card-source" id="interest-source">Source: BDAP, the State account (central government only, not regions, municipalities and social security bodies).</p>
-            <p class="analysis-boundary" id="interest-story"></p>
-          </article>
-        </div>
+        <article class="analysis-card" id="debt-interest" aria-labelledby="interest-title">
+          <p class="analysis-number">Financial charges</p>
+          <h2 id="interest-title">How much does interest cost us?</h2>
+          <div class="analysis-card-value" id="interest-value"></div>
+          <div id="interest-chart" class="analysis-play-chart analysis-echart" role="img" aria-label="Interest spending over time"></div>
+          <p class="analysis-play-hint"><span aria-hidden="true">↔</span> Tap a year to select it · drag from one year to another to compare them</p>
+          <div class="chart-units" id="interest-units"></div>
+          <div class="card-euro" id="interest-euro"></div>
+          <p class="visually-hidden" id="interest-summary"></p>
+          <p class="analysis-card-source" id="interest-source">Source: BDAP, the State account (central government only, not regions, municipalities and social security bodies).</p>
+          <p class="analysis-boundary" id="interest-story"></p>
+        </article>
 
-        <div class="analysis-explorer" id="debito-esplora">
-          <div class="explorer-intro">
-            <div>
-              <p class="eyebrow"><span></span> Your turn</p>
-              <h3>One question at a time.</h3>
-            </div>
-            <p>Choose a question: the chart and the numbers below change to answer it.</p>
-          </div>
-          <div class="question-deck" id="debt-deck" role="tablist" aria-label="Questions about public debt" aria-busy="true"></div>
-          <article class="analysis-playground" id="debt-playground" aria-live="polite" aria-busy="true">
+        <article class="analysis-playground playground-split" id="debt-holders" aria-labelledby="debt-holders-title" aria-busy="true">
+          <header class="playground-head">
+            <div><h2 id="debt-holders-title">Who holds Italy’s public debt?</h2><p id="debt-holders-lead">Banca d’Italia, Italian banks and insurers, households, foreign investors: who holds the bonds.</p><div class="playground-answer" data-playground-answer></div></div>
+            <div class="playground-controls" id="debt-holders-controls"></div>
+          </header>
+          <div class="playground-stage" id="debt-holders-stage"></div>
+          <div class="playground-readout" id="debt-holders-readout"></div>
+          <div class="playground-euro" id="debt-holders-euro"></div>
+          <footer class="playground-foot"><p id="debt-holders-boundary"></p><p id="debt-holders-source"></p></footer>
+        </article>
+
+        <details class="page-detail" id="debt-instruments-detail">
+          <summary>What form the debt is in: bonds, loans, deposits</summary>
+          <article class="analysis-playground playground-split" id="debt-instruments" aria-labelledby="debt-instruments-title" aria-busy="true">
             <header class="playground-head">
-              <div><p class="analysis-number" id="debt-playground-number">Interactive analysis</p><h3 id="debt-playground-title">How much public debt do we have?</h3><p id="debt-playground-lead">How much debt the whole Italian public sector has, in absolute value or as a % of GDP.</p><div class="playground-answer" data-playground-answer></div></div>
-              <div class="playground-controls" id="debt-playground-controls"></div>
+              <div><h2 id="debt-instruments-title">What form is the debt in?</h2><p id="debt-instruments-lead">Government bonds, loans, currency and deposits: the breakdown by financial instrument.</p><div class="playground-answer" data-playground-answer></div></div>
+              <div class="playground-controls" id="debt-instruments-controls"></div>
             </header>
-            <div class="playground-stage" id="debt-playground-stage"><p class="playground-loading">Loading the Eurostat debt data…</p></div>
-            <div class="playground-readout" id="debt-playground-readout"></div>
-            <footer class="playground-foot"><p id="debt-playground-boundary"></p><p id="debt-playground-source"></p></footer>
+            <div class="playground-stage" id="debt-instruments-stage"></div>
+            <div class="playground-readout" id="debt-instruments-readout"></div>
+            <div class="playground-euro" id="debt-instruments-euro"></div>
+            <footer class="playground-foot"><p id="debt-instruments-boundary"></p><p id="debt-instruments-source"></p></footer>
           </article>
-        </div>
+        </details>
+
+        <details class="page-detail" id="debt-maturity-detail">
+          <summary>How long the debt was issued for</summary>
+          <article class="analysis-playground playground-split" id="debt-maturity" aria-labelledby="debt-maturity-title" aria-busy="true">
+            <header class="playground-head">
+              <div><h2 id="debt-maturity-title">With what maturity is the debt issued?</h2><p id="debt-maturity-lead">The distribution by original maturity: the term the debt was issued with, not how long is left until repayment.</p><div class="playground-answer" data-playground-answer></div></div>
+              <div class="playground-controls" id="debt-maturity-controls"></div>
+            </header>
+            <div class="playground-stage" id="debt-maturity-stage"></div>
+            <div class="playground-readout" id="debt-maturity-readout"></div>
+            <div class="playground-euro" id="debt-maturity-euro"></div>
+            <footer class="playground-foot"><p id="debt-maturity-boundary"></p><p id="debt-maturity-source"></p></footer>
+          </article>
+        </details>
         <p class="next-chapter"><a href="#confronto-europeo">First: how we compare with the other EU countries&nbsp;↓</a></p>
       </section>
 

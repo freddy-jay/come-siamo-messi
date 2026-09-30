@@ -8,7 +8,7 @@
 
 import { createAnalysisPlayground, deepDiveQuestions, explorerQuestions, renderExplorer } from "./app/analyses.ts";
 import { openDataset, openFamily, readFilters, renderAtlas, renderCatalog, renderSummary } from "./app/catalog.ts";
-import { createDebtPlayground, debtScenes, renderDebtExplorer, renderInterestMissionCard } from "./app/debt.ts";
+import { createDebtPlayground, debtScenes, renderDebtExplorer, renderInterestMissionCard, restoreDebtLocation } from "./app/debt.ts";
 import { type AppContext, createAppContext, playground } from "./context.ts";
 import {
   type AccountMeasure,
@@ -54,7 +54,7 @@ import { createPensionsPlayground, pensionScenes, renderPensionMissionCard, rend
 import { pageSize, unitMode } from "./app/state.ts";
 import { applyStoredTheme, bindThemeSwitch, onThemeChange } from "./app/theme-switch.ts";
 import { renderTaxReceipt } from "./app/tax-receipt.ts";
-import { createWealthPlayground, renderWealthExplorer, renderWealthPlacement, wealthScenes } from "./app/wealth.ts";
+import { createWealthPlayground, renderWealthExplorer, renderWealthPlacement, restoreWealthLocation, wealthScenes } from "./app/wealth.ts";
 
 // Gli insiemi chiusi che arrivano dal DOM (il valore di un menu a tendina, un data-*
 // scritto nel markup) elencati una volta sola, per poterli restringere senza asserzioni.
@@ -114,8 +114,7 @@ ctx.playgrounds.set("homeAnomalies", createHomeAnomaliesPlayground(ctx));
 // L'interruttore «In euro di oggi» dentro le schede: uno stato per pagina, che cambia tutte le
 // schede in euro insieme e va nell'URL come ?euro=oggi, così un link condiviso apre la stessa
 // lettura. Non si porta da una pagina all'altra: ogni pagina parte come pubblicata. Il comando in
-// cima alle pagine che lo hanno ancora (home, /debito-pubblico, /ricchezza) resta com'era e l'URL
-// non lo tocca.
+// cima alla home, l'unica pagina che lo ha ancora, resta com'era e l'URL non lo tocca.
 function applyValueMode(context: AppContext, mode: ValueMode): void {
   const { state } = context;
   if (mode === state.valueMode) return;
@@ -143,8 +142,8 @@ function repaintPage(context: AppContext): void {
   if (elements.pensionValue) renderPensionMissionCard(context);
   if (elements.pensionsPlayground) renderPensionsExplorer(context);
   if (elements.interestValue) renderInterestMissionCard(context);
-  if (elements.debtDeck) renderDebtExplorer(context);
-  if (elements.wealthDeck) renderWealthExplorer(context);
+  if (elements.debtPlayground) renderDebtExplorer(context);
+  if (elements.wealthPlayground) renderWealthExplorer(context);
   if (elements.homeAnomaliesStage) renderHomeAnomalies(context);
   // La ricevuta delle tasse e la riga «Dove ti collochi?» disegnano anche loro dei grafici, e
   // l'interruttore euro/quota non le toccava perché i loro numeri non dipendono dalla
@@ -602,7 +601,7 @@ async function initializePensions(context: AppContext): Promise<void> {
 }
 
 async function initializeDebt(context: AppContext): Promise<void> {
-  const { elements, state } = context;
+  const { state } = context;
   const [accounts, inflation, debt] = await Promise.all([
     fetchJson("/data/state-account.json", isStateAccountSnapshot),
     fetchJson("/data/inflation.json", isInflationSnapshot),
@@ -621,10 +620,9 @@ async function initializeDebt(context: AppContext): Promise<void> {
   bindEvents(context);
   renderInterestMissionCard(context);
   renderDebtExplorer(context);
-  if (requestedScene)
-    requestAnimationFrame(() => {
-      must(elements.debtPlayground, "#debt-playground").scrollIntoView({ block: "center" });
-    });
+  // Un link a una scheda (?scene= o l'ancora) porta a quella scheda, e apre il dettaglio che la
+  // contiene se è chiuso.
+  restoreDebtLocation();
 }
 
 async function initializeTaxes(context: AppContext): Promise<void> {
@@ -634,7 +632,7 @@ async function initializeTaxes(context: AppContext): Promise<void> {
 }
 
 async function initializeWealth(context: AppContext): Promise<void> {
-  const { elements, state } = context;
+  const { state } = context;
   const [accounts, inflation, wealth, households] = await Promise.all([
     fetchJson("/data/state-account.json", isStateAccountSnapshot),
     fetchJson("/data/inflation.json", isInflationSnapshot),
@@ -655,10 +653,9 @@ async function initializeWealth(context: AppContext): Promise<void> {
   bindEvents(context);
   renderWealthPlacement(context);
   renderWealthExplorer(context);
-  if (requestedScene)
-    requestAnimationFrame(() => {
-      must(elements.wealthPlayground, "#wealth-playground").scrollIntoView({ block: "center" });
-    });
+  // Come su /pensioni e /debito-pubblico: ?scene= o l'ancora portano alla scheda, e aprono il
+  // dettaglio delle altre domande se la scheda sta lì dentro.
+  restoreWealthLocation();
 }
 
 async function initialize(context: AppContext): Promise<void> {
@@ -669,8 +666,8 @@ async function initialize(context: AppContext): Promise<void> {
       const { initializeIncome } = await import("./redditi.ts");
       await initializeIncome({ t, locale: LOCALE_TAG });
     } else if (elements.pensionsPlayground) await initializePensions(context);
-    else if (elements.debtDeck) await initializeDebt(context);
-    else if (elements.wealthDeck) await initializeWealth(context);
+    else if (elements.debtPlayground) await initializeDebt(context);
+    else if (elements.wealthPlayground) await initializeWealth(context);
     else if (elements.executionSummary) await initializeExecution(context);
     else if (elements.analysisDeck) await initializeAnalysis(context);
     else if (elements.taxForm) await initializeTaxes(context);
