@@ -113,6 +113,8 @@ export interface EChartsAxisLabel {
   readonly width?: number | undefined;
   readonly overflow?: string | undefined;
   readonly hideOverlap?: boolean | undefined;
+  // false toglie l'etichetta sul massimo quando il massimo non cade su una tacca ("… 90 120 130").
+  readonly showMaxLabel?: boolean | undefined;
   readonly rich?: Readonly<Record<string, EChartsRichStyle>> | undefined;
   // 0 vuol dire "scrivi tutte le etichette": senza, ECharts ne salta alcune quando le crede strette.
   readonly interval?: number | ((index: number) => boolean) | undefined;
