@@ -8,6 +8,7 @@ import {
   mergeYearRows,
   buildCohorts,
   buildSnapshot,
+  buildWorkersAndPensioners,
   type EurostatObservation,
   type PensionSeriesByMeasure
 } from "../scripts/sync-pensions.ts";
@@ -140,6 +141,44 @@ void test("buildSnapshot tiene i flag di Eurostat sui beneficiari, e solo dove E
   assert.deepEqual(must(flagged, "beneficiari 2023").flags, { oldAge: "b" });
   const spending = must(snapshot.expenditure[1], "spesa 2023");
   assert.equal("flags" in spending, false, "la spesa non porta flag");
+});
+
+// Il rapporto fra occupati e pensionati si calcola solo dove ci sono tutte e due le serie: gli anni
+// dell'una restano anche dove l'altra manca, con null e non con uno zero, e il flag di Eurostat
+// resta sulla colonna che lo porta. Gli occupati arrivano in migliaia e diventano persone.
+void test("buildWorkersAndPensioners affianca occupati e pensionati senza inventare gli anni che mancano", () => {
+  const rows = buildWorkersAndPensioners({
+    employed: [
+      { year: 2009, value: 22147, flag: null },
+      { year: 2010, value: 21961, flag: "b" }
+    ],
+    beneficiariesTotal: [
+      { year: 2008, value: 16643396, flag: null },
+      { year: 2009, value: 16591344, flag: null }
+    ]
+  });
+  assert.deepEqual(rows, [
+    { year: 2008, employed: null, pensioners: 16643396 },
+    { year: 2009, employed: 22147000, pensioners: 16591344 },
+    { year: 2010, employed: 21961000, pensioners: null, flags: { employed: "b" } }
+  ]);
+});
+
+// Senza un anno in comune la scheda non avrebbe un rapporto da mostrare: la sincronizzazione si
+// ferma e lascia in piedi lo snapshot di prima, invece di scriverne uno con la scheda vuota.
+void test("buildSnapshot si ferma se occupati e pensionati non hanno nemmeno un anno in comune", () => {
+  const seriesByMeasure: PensionSeriesByMeasure = Object.fromEntries(
+    SOURCE_DATASETS.map((item): readonly [string, readonly EurostatObservation[]] => [
+      item.id,
+      item.id === "employed"
+        ? [{ year: 2030, value: 23000, flag: null }]
+        : [
+            { year: 2022, value: 100, flag: null },
+            { year: 2023, value: 110, flag: null }
+          ]
+    ])
+  );
+  assert.throws(() => buildSnapshot(seriesByMeasure), SnapshotShapeError);
 });
 
 async function readPensionsSnapshot(): Promise<PensionsSnapshot> {

@@ -9,7 +9,8 @@ import type {
   PensionCohortRow,
   PensionExpenditureRow,
   PensionReceiptsRow,
-  PensionsSnapshot
+  PensionsSnapshot,
+  PensionWorkersRow
 } from "../src/site/types.ts";
 import { OfficialHostError, SnapshotShapeError } from "./errors.ts";
 
@@ -35,6 +36,8 @@ type PensionSeriesId =
   | "beneficiariesOldAge"
   | "beneficiariesSurvivors"
   | "beneficiariesDisability"
+  | "beneficiariesTotal"
+  | "employed"
   | `population${CohortAge}`
   | `projection${CohortAge}`;
 
@@ -93,9 +96,18 @@ export type PensionSeriesByMeasure = Readonly<Record<string, readonly EurostatOb
 
 // Serie esterna dichiarata: non proviene da BDAP. Eurostat raccoglie e pubblica, in formato
 // armonizzato, i dati che l'Italia trasmette tramite ISTAT: ESSPROS (spesa, entrate e
-// beneficiari della protezione sociale) ed EUROPOP (popolazione e previsioni demografiche).
-// La chiave di interrogazione (dopo il codice dataset) è la combinazione di dimensioni SDMX
-// verificata per isolare la sola serie annuale italiana.
+// beneficiari della protezione sociale), l'indagine sulle forze di lavoro (occupati) ed EUROPOP
+// (popolazione e previsioni demografiche). La chiave di interrogazione (dopo il codice dataset)
+// è la combinazione di dimensioni SDMX verificata per isolare la sola serie annuale italiana.
+//
+// Le due serie del rapporto fra occupati e pensionati:
+// - beneficiariesTotal è il totale di spr_pns_ben (spdepb=TOTAL): per la scheda di metadati
+//   ESSPROS (spr_esms) conta le persone che ricevono almeno una pensione, una volta sola anche
+//   se ne ricevono più d'una. Le tre serie per tipo qui sopra contano invece la stessa persona in
+//   ogni tipo di pensione che riceve, e la loro somma non è un numero di persone.
+// - employed è lfsi_emp_a, gli occupati da 15 a 64 anni in migliaia (THS_PER): la serie annuale
+//   gemella di lfsi_emp_q, che /lavoro usa per gli stessi occupati trimestre per trimestre
+//   (scripts/sync-come-va.ts), con le interruzioni di serie principali già corrette da Eurostat.
 export const SOURCE_DATASETS = [
   { id: "expenditureTotal", code: "spr_exp_pens", key: "A.TOTAL.TOTAL.MIO_EUR.IT", label: "Spesa pensionistica, totale" },
   { id: "expenditureOldAge", code: "spr_exp_pens", key: "A.OLD.TOTAL.MIO_EUR.IT", label: "Spesa pensionistica, vecchiaia" },
@@ -108,6 +120,13 @@ export const SOURCE_DATASETS = [
   { id: "beneficiariesOldAge", code: "spr_pns_ben", key: "A.TOTAL.TOTAL.OLD.T.PER.IT", label: "Beneficiari di pensione, vecchiaia" },
   { id: "beneficiariesSurvivors", code: "spr_pns_ben", key: "A.TOTAL.TOTAL.SRV.T.PER.IT", label: "Beneficiari di pensione, superstiti" },
   { id: "beneficiariesDisability", code: "spr_pns_ben", key: "A.TOTAL.TOTAL.DIS.T.PER.IT", label: "Beneficiari di pensione, invalidità" },
+  {
+    id: "beneficiariesTotal",
+    code: "spr_pns_ben",
+    key: "A.TOTAL.TOTAL.TOTAL.T.PER.IT",
+    label: "Beneficiari di pensione, totale: persone con almeno una pensione, contate una volta"
+  },
+  { id: "employed", code: "lfsi_emp_a", key: "A.EMP_LFS.T.Y15-64.THS_PER.IT", label: "Occupati da 15 a 64 anni, media annua (indagine sulle forze di lavoro)" },
   ...COHORT_AGES.map((age): PensionDataset => ({
     id: `population${age}`,
     code: "demo_pjan",
@@ -275,6 +294,24 @@ export function buildCohorts(seriesByMeasure: PensionSeriesByMeasure): readonly 
     .filter(hasEveryAge);
 }
 
+// Occupati e pensionati nella stessa riga dell'anno. Gli anni sono quelli di tutte e due le serie
+// (gli occupati per età partono dal 2009, i pensionati dal 2006 e arrivano un anno prima): dove
+// una manca la colonna vale null, e la pagina scrive "n.d." invece di stimare l'anno che non c'è.
+// Gli occupati arrivano in migliaia (THS_PER) e diventano persone, come i pensionati.
+export function buildWorkersAndPensioners(seriesByMeasure: PensionSeriesByMeasure): readonly PensionWorkersRow[] {
+  const employedSeries = seriesFor(seriesByMeasure, "employed");
+  const pensionersSeries = seriesFor(seriesByMeasure, "beneficiariesTotal");
+  const flags = { employed: seriesFlags(employedSeries), pensioners: seriesFlags(pensionersSeries) };
+  return mergeYearRows({
+    employed: seriesToRows(employedSeries, { scale: 1000 }),
+    pensioners: seriesToRows(pensionersSeries)
+  }).map((row): PensionWorkersRow => {
+    const values = { year: row.year, employed: numberColumn(row, "employed") ?? null, pensioners: numberColumn(row, "pensioners") ?? null };
+    const flagsOfYear = flagsForYear(flags, row.year);
+    return flagsOfYear === undefined ? values : { ...values, flags: flagsOfYear };
+  });
+}
+
 export function buildSnapshot(seriesByMeasure: PensionSeriesByMeasure): PensionsSnapshot {
   const expenditure = requireRows(
     keepComplete(
@@ -321,14 +358,21 @@ export function buildSnapshot(seriesByMeasure: PensionSeriesByMeasure): Pensions
     "i beneficiari di pensione"
   );
   const cohorts = requireRows(buildCohorts(seriesByMeasure), "le coorti demografiche");
+  const workersAndPensioners = buildWorkersAndPensioners(seriesByMeasure);
+  // Senza nemmeno un anno con tutte e due le serie la scheda non ha un rapporto da calcolare: la
+  // lettura da Eurostat è andata storta, e la scrittura atomica lascia in piedi lo snapshot buono.
+  requireRows(
+    workersAndPensioners.filter(row => row.employed !== null && row.pensioners !== null),
+    "gli occupati e i pensionati dello stesso anno"
+  );
   const observedYears = [...expenditure, ...receipts, ...beneficiaries].map(row => row.year);
   const cohortObservedYears = cohorts.filter(row => !row.projected).map(row => row.year);
   if (!cohortObservedYears.length) throw new SnapshotShapeError(DEFAULT_OUTPUT, "Nessun anno osservato fra le coorti: restano solo le proiezioni EUROPOP");
 
   return {
     source: {
-      label: "Eurostat · spesa, entrate e beneficiari della protezione sociale; popolazione e previsioni demografiche per l'Italia",
-      note: "Serie esterna dichiarata: non proviene da BDAP. Eurostat raccoglie e pubblica, in formato armonizzato, i dati che l'Italia trasmette tramite ISTAT nell'ambito di ESSPROS (Sistema europeo di statistiche integrate della protezione sociale) ed EUROPOP (previsioni di popolazione). Le entrate coprono l'intera protezione sociale, non le sole pensioni: il finanziamento è comune a tutte le prestazioni sociali, non tracciabile per singola prestazione.",
+      label: "Eurostat · spesa, entrate e beneficiari della protezione sociale; occupati; popolazione e previsioni demografiche per l'Italia",
+      note: "Serie esterna dichiarata: non proviene da BDAP. Eurostat raccoglie e pubblica, in formato armonizzato, i dati che l'Italia trasmette tramite ISTAT nell'ambito di ESSPROS (Sistema europeo di statistiche integrate della protezione sociale), dell'indagine sulle forze di lavoro (occupati) ed EUROPOP (previsioni di popolazione). Le entrate coprono l'intera protezione sociale, non le sole pensioni: il finanziamento è comune a tutte le prestazioni sociali, non tracciabile per singola prestazione.",
       url: "https://ec.europa.eu/eurostat/databrowser/",
       retrievedAt: new Date().toISOString(),
       datasets: SOURCE_DATASETS.map((item): EurostatDatasetRef => ({ id: item.id, code: item.code, label: item.label, apiUrl: eurostatUrl(item) }))
@@ -345,7 +389,8 @@ export function buildSnapshot(seriesByMeasure: PensionSeriesByMeasure): Pensions
     expenditure,
     receipts,
     beneficiaries,
-    cohorts
+    cohorts,
+    workersAndPensioners
   };
 }
 
@@ -369,7 +414,7 @@ export interface SyncPensionsOptions {
 }
 
 export async function syncPensions({ output = DEFAULT_OUTPUT }: SyncPensionsOptions = {}): Promise<PensionsSnapshot> {
-  console.log("Lettura di spesa, entrate, beneficiari e demografia pensionistica da Eurostat…");
+  console.log("Lettura di spesa, entrate, beneficiari, occupati e demografia pensionistica da Eurostat…");
   const results = await Promise.all(
     SOURCE_DATASETS.map(async (item): Promise<readonly [PensionSeriesId, readonly EurostatObservation[]]> => {
       const text = await fetchEurostatCsv(eurostatUrl(item));
@@ -382,8 +427,9 @@ export async function syncPensions({ output = DEFAULT_OUTPUT }: SyncPensionsOpti
   const temporary = `${output}.tmp`;
   await writeFile(temporary, `${JSON.stringify(snapshot, null, 2)}\n`);
   await rename(temporary, output);
+  const commonYears = snapshot.workersAndPensioners.filter(row => row.employed !== null && row.pensioners !== null).map(row => row.year);
   console.log(
-    `Dati pensionistici scritti in ${output}: ${snapshot.coverage.startYear}–${snapshot.coverage.latestYear} (coorti fino al ${snapshot.coverage.cohortLatestProjectedYear}).`
+    `Dati pensionistici scritti in ${output}: ${snapshot.coverage.startYear}–${snapshot.coverage.latestYear} (coorti fino al ${snapshot.coverage.cohortLatestProjectedYear}; occupati e pensionati insieme ${Math.min(...commonYears)}–${Math.max(...commonYears)}).`
   );
   return snapshot;
 }

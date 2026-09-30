@@ -859,6 +859,23 @@ export interface PensionCohortRow {
   readonly age67: number;
 }
 
+// Occupati e pensionati nello stesso anno: le due serie da cui la pagina calcola quanti occupati
+// ci sono per ogni pensionato. Il rapporto non sta qui, perché non è un dato pubblicato: lo calcola
+// la pagina dove lo stampa, e lì lo dichiara. Gli anni sono quelli di tutte e due le serie; null
+// vuol dire che quell'anno una delle due non è pubblicata, mai uno zero.
+export interface PensionWorkersRow {
+  readonly year: number;
+  // Occupati da 15 a 64 anni, media dell'anno, in persone: indagine sulle forze di lavoro
+  // (Eurostat lfsi_emp_a, la serie annuale gemella di quella trimestrale di /lavoro).
+  readonly employed: number | null;
+  // Persone che al 31 dicembre ricevono almeno una pensione, contate una volta sola anche se ne
+  // ricevono più d'una (ESSPROS, spr_pns_ben, totale).
+  readonly pensioners: number | null;
+  // I flag di Eurostat delle due colonne, solo quando ce n'è uno ("b" = interruzione di serie):
+  // un anno senza flag non ha la chiave, come nelle righe dei beneficiari.
+  readonly flags?: EurostatFlags;
+}
+
 export interface PensionsSnapshot {
   readonly source: PensionsSource;
   readonly coverage: PensionsCoverage;
@@ -866,6 +883,7 @@ export interface PensionsSnapshot {
   readonly receipts: readonly PensionReceiptsRow[];
   readonly beneficiaries: readonly PensionBeneficiariesRow[];
   readonly cohorts: readonly PensionCohortRow[];
+  readonly workersAndPensioners: readonly PensionWorkersRow[];
 }
 
 export function isPensionsSnapshot(value: unknown): value is PensionsSnapshot {
