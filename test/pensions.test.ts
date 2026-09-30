@@ -234,10 +234,42 @@ void test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP
   );
 });
 
+// Le due serie del rapporto fra occupati e pensionati: persone, non migliaia (gli occupati arrivano
+// in THS_PER e devono essere moltiplicati), un anno per riga, null e mai zero dove una serie manca,
+// e almeno un anno con tutte e due, perché la scheda ha bisogno di un rapporto da mostrare.
+void test("occupati e pensionati nello snapshot sono persone, anno per anno, con almeno un anno in comune", async () => {
+  const data = await readPensionsSnapshot();
+  const rows = data.workersAndPensioners;
+  const years = rows.map(row => row.year);
+  assert.deepEqual(
+    years,
+    [...years].sort((left, right) => left - right)
+  );
+  assert.equal(new Set(years).size, years.length);
+  for (const row of rows) {
+    assert.ok(row.employed === null || (row.employed > 18_000_000 && row.employed < 28_000_000), `Occupati fuori scala nel ${row.year}: ${row.employed}`);
+    assert.ok(
+      row.pensioners === null || (row.pensioners > 12_000_000 && row.pensioners < 20_000_000),
+      `Pensionati fuori scala nel ${row.year}: ${row.pensioners}`
+    );
+    assert.ok(row.employed !== null || row.pensioners !== null, `Una riga senza nessuna delle due serie nel ${row.year}`);
+  }
+  assert.ok(
+    rows.some(row => row.employed !== null && row.pensioners !== null),
+    "Nessun anno con occupati e pensionati insieme"
+  );
+  for (const id of ["employed", "beneficiariesTotal"]) {
+    const dataset = data.source.datasets.find(item => item.id === id);
+    assert.ok(dataset, `Fonte ${id} mancante`);
+    assert.match(new URL(dataset.apiUrl).hostname, /(^|\.)ec\.europa\.eu$/);
+  }
+});
+
 // La pagina apre con la domanda del menu e la frase-risposta, poi la spesa complessiva, chi la
-// paga e chi la riceve in tre schede sempre aperte; la missione del bilancio e le previsioni di
-// popolazione restano raggiungibili in due dettagli. Niente mazzo né righe di ancore sotto la
-// prima scheda: sarebbero un secondo modo di navigare la pagina.
+// paga, quanti occupati ci sono per ogni pensionato e chi la riceve in quattro schede sempre
+// aperte; la missione del bilancio e le previsioni di popolazione restano raggiungibili in due
+// dettagli. Niente mazzo né righe di ancore sotto la prima scheda: sarebbero un secondo modo di
+// navigare la pagina.
 void test("la pagina delle pensioni apre con la risposta e tiene schede e dettagli raggiungibili", async () => {
   for (const page of ["../public/pensioni.html", "../public/en/pensioni.html"]) {
     const html = await readFile(new URL(page, import.meta.url), "utf8");
@@ -246,7 +278,7 @@ void test("la pagina delle pensioni apre con la risposta e tiene schede e dettag
     assert.match(html, /ESSPROS \([^)]+\)/, `${page}: ESSPROS spiegato fra parentesi la prima volta`);
     assert.doesNotMatch(html, /id="value-mode-switch"/, `${page}: il comando in cima alla pagina è l’interruttore dentro le schede`);
     assert.doesNotMatch(html, /id="pensions-deck"|role="tablist"|class="section-links"/, `${page}: niente mazzo né ancore sotto la prima scheda`);
-    for (const id of ["pensions-playground", "pensions-funding", "pensions-pensioners", "pensions-retirement"]) {
+    for (const id of ["pensions-playground", "pensions-funding", "pensions-workers", "pensions-pensioners", "pensions-retirement"]) {
       for (const part of ["stage", "readout", "controls", "boundary", "source", "euro"])
         assert.match(html, new RegExp(`id="${id}-${part}"`), `${page}: #${id}-${part}`);
     }
@@ -256,6 +288,7 @@ void test("la pagina delle pensioni apre con la risposta e tiene schede e dettag
       "pensioni-intro-answer",
       "pensions-playground",
       "pensions-funding",
+      "pensions-workers",
       "pensions-pensioners",
       "pension-state-detail",
       "pension-projections"
@@ -263,7 +296,7 @@ void test("la pagina delle pensioni apre con la risposta e tiene schede e dettag
     assert.deepEqual(
       order,
       [...order].sort((left, right) => left - right),
-      `${page}: risposta, spesa, finanziamento, beneficiari, poi i due dettagli`
+      `${page}: risposta, spesa, finanziamento, occupati per pensionato, beneficiari, poi i due dettagli`
     );
     assert.ok(!order.includes(-1));
   }

@@ -53,7 +53,7 @@ export type AccountDetailId = "taxRevenue" | "otherRevenue" | "financingGap" | "
 // Il catalogo si guarda per famiglie o per singole pubblicazioni.
 export type CatalogMode = "families" | "datasets";
 
-export type PensionSceneId = "spend" | "funding" | "pensioners" | "retirement";
+export type PensionSceneId = "spend" | "funding" | "workers" | "pensioners" | "retirement";
 
 export type DebtSceneId = "stock" | "instruments" | "holders" | "maturity";
 
@@ -888,7 +888,7 @@ export interface PensionsSnapshot {
 
 export function isPensionsSnapshot(value: unknown): value is PensionsSnapshot {
   if (!isRecord(value) || !isExternalSource(value, "source")) return false;
-  if (!hasRecordArrays(value, ["expenditure", "receipts", "beneficiaries", "cohorts"])) return false;
+  if (!hasRecordArrays(value, ["expenditure", "receipts", "beneficiaries", "cohorts", "workersAndPensioners"])) return false;
   const coverage = recordAt(value, "coverage");
   return (
     coverage !== undefined && hasNumbers(coverage, ["startYear", "latestYear", "cohortStartYear", "cohortLatestObservedYear", "cohortLatestProjectedYear"])
