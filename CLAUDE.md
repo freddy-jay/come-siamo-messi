@@ -39,6 +39,8 @@ npm run typecheck       # tsc -b --noEmit on both projects (tsconfig.site.json, 
 npm run lint            # eslint . (typescript-eslint strict + eslint-plugin-import; the house rules as lints, see eslint.config.js)
 npm run format          # prettier --write on all TypeScript; format:check only verifies
 npm run check:escapes   # node scripts/check-no-any.ts: no any, no @ts-ignore, no double casts
+npm run verifica:visiva -- --port 4173 --pages pensioni,en/pensioni   # Playwright, needs a running server: full-page PNGs at 390/820/1280 x light/dark + verifica/verifica-visiva.json (overflow, console errors); not part of check
+npm run misura:pagina -- --port 4173 --pages pensioni                  # Playwright at 390x844: h1 vs NAV_LINKS question, first sentence, controls and charts on the first screen, height in screens; --origin https://www.comesiamomessi.it measures main
 npm run enrich          # node scripts/enrich-catalog.ts
 npm test                # node --test "test/**/*.test.ts" (Node strips the types itself); `pretest` runs build:site first
 node scripts/contrast.ts <light|dark> --nome --altro-nome   # misura i contrasti WCAG 2.1 leggendo i fogli di stile veri; --separazione misura la distanza fra due tinte di serie, anche in visione anomala
