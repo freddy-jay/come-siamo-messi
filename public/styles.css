@@ -2052,9 +2052,13 @@ dialog h3 { margin-top: 32px; }
 .europe-country-picker summary { cursor: pointer; padding: 12px 0; color: var(--primary); }
 /* Una pillola larga quanto il suo testo, come le altre: a tutta larghezza era lunga 1.165px. */
 .europe-expand { min-height: 46px; padding: 12px 24px; background: transparent; color: var(--primary); border: 1px solid var(--primary); border-radius: var(--radius-pill); font: inherit; font-weight: 700; cursor: pointer; }
-.europe-country-picker fieldset { border: 0; padding: 8px 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
-.europe-country-picker label { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; }
-.europe-country-picker input { width: 20px; height: 20px; accent-color: var(--primary); }
+/* I paesi sono pillole in colonne da 160px, tante quante ne entrano: due colonne fisse lasciavano
+   vuota metà del riquadro da 768px in su (a 1280 l'elenco era alto 840px, ora cinque righe). */
+.europe-country-picker fieldset { border: 0; padding: 8px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; }
+.europe-country-picker label { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 14px 4px 10px; border: 1px solid var(--line); border-radius: var(--radius-pill); font-size: 14px; line-height: 1.25; cursor: pointer; }
+.europe-country-picker label:has(input:checked) { border-color: var(--primary); }
+.europe-country-picker label:has(input:disabled) { color: var(--muted); cursor: default; }
+.europe-country-picker input { flex-shrink: 0; width: 20px; height: 20px; accent-color: var(--primary); }
 
 /* Il riquadro della risposta sta in colonna unica fino ai 1000px: sul telefono due colonnine da
    115px spezzavano l'etichetta accanto al numero. Il numero è il protagonista, la posizione in

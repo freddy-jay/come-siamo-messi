@@ -392,7 +392,7 @@ export function mountEuropeComparison(root: HTMLElement, wire: EuropeWireSnapsho
     // storica non poteva averla in nessun modo e il tratteggio "aggregato" non compariva mai.
     const pickable = [...AGGREGATES, ...[...COUNTRIES].sort((a, b) => label(a).localeCompare(label(b), locale))];
     el("[data-history-countries]").innerHTML =
-      `<legend>${escapeHtml(t`Paesi e aggregati nella serie storica`)}</legend>${pickable.map(geo => `<label><input type="checkbox" data-history-geo="${geo}" ${historyGeos.includes(geo) ? "checked" : ""}${!historyGeos.includes(geo) && geo !== "IT" && !AGGREGATES.includes(geo) && pickedCountries >= historyPalette.length ? " disabled" : ""}>${escapeHtml(label(geo))}</label>`).join("")}${pickedCountries >= historyPalette.length ? `<p class="europe-chart-hint">${escapeHtml(t`Puoi confrontare fino a ${historyPalette.length} paesi oltre all’Italia: per aggiungerne un altro togline uno.`)}</p>` : ""}`;
+      `<legend>${escapeHtml(t`Paesi e aggregati nella serie storica`)}</legend>${pickable.map(geo => `<label><input type="checkbox" data-history-geo="${geo}" ${historyGeos.includes(geo) ? "checked" : ""}${!historyGeos.includes(geo) && geo !== "IT" && !AGGREGATES.includes(geo) && pickedCountries >= historyPalette.length ? " disabled" : ""}><span>${escapeHtml(label(geo))}</span></label>`).join("")}${pickedCountries >= historyPalette.length ? `<p class="europe-chart-hint">${escapeHtml(t`Puoi confrontare fino a ${historyPalette.length} paesi oltre all’Italia: per aggiungerne un altro togline uno.`)}</p>` : ""}`;
     el("[data-flags]").textContent = flagLegend(visibleRows);
     const italy = must(
       data.find(row => row.geo === "IT"),
