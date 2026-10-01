@@ -39,7 +39,7 @@ npm run typecheck       # tsc -b --noEmit on both projects (tsconfig.site.json, 
 npm run lint            # eslint . (typescript-eslint strict + eslint-plugin-import; the house rules as lints, see eslint.config.js)
 npm run format          # prettier --write on all TypeScript; format:check only verifies
 npm run check:escapes   # node scripts/check-no-any.ts: no any, no @ts-ignore, no double casts
-npm run verifica:visiva -- --port 4173 --pages pensioni,en/pensioni   # Playwright, needs a running server: full-page PNGs at 390/820/1280/1440 x light/dark with every details open + verifica/verifica-visiva.json (overflow, console errors, 4xx/5xx requests, dead space and repeated figures per card from scripts/card-checks.ts); exits 1 on any finding; not part of check
+npm run verifica:visiva -- --port 4173 --pages pensioni,en/pensioni   # Playwright, needs a running server: full-page PNGs at 390/820/1280/1440 x light/dark with every details open + verifica/verifica-visiva.json (overflow, console errors, 4xx/5xx requests, dead space and repeated figures per data card, SITO-73/74, same rules as test/e2e/harness.ts, via scripts/card-checks.ts; grid tiles only as warnings); exits 1 on any finding; not part of check
 SITE_ROOT=dist node server.ts   # serve dist/ (after npm run build) instead of public/: the tree Vercel publishes
 npm run misura:pagina -- --port 4173 --pages pensioni                  # Playwright at 390x844: h1 vs NAV_LINKS question, first sentence, controls and charts on the first screen, height in screens; --origin https://www.comesiamomessi.it measures main
 npm run enrich          # node scripts/enrich-catalog.ts

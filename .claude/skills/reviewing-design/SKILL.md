@@ -54,7 +54,10 @@ majors block the merge.
 8. One grid per page: aligned left edges, gutters 16px on the phone and 32px on desktop, the
    4px spacing scale.
 9. No dead space: no card column or band empty over 20% of the card or 200 px; no tiny boxes
-   on desktop; cards of the same kind have the same anatomy and spacing on every page.
+   on desktop; cards of the same kind have the same anatomy and spacing on every page. The data
+   cards fail by script (SITO-73); equal-height tiles in a grid (catalogue, «Lo sapevi?», home
+   carousel, vocabulary) come out of `npm run verifica:visiva` as «avviso»: the reviewer judges
+   them by eye, and a tile row that looks empty is a finding like any other.
 10. Density fits the question: the first screen holds the answer and one chart; detail is one
     tap away.
 

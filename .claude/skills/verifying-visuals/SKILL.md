@@ -45,15 +45,21 @@ argument that starts with `/` into a disk path. Quote a list that holds `&`.
 stubs `/_vercel/*`, and for each page, width and theme records:
 - HTTP status, applied theme, horizontal overflow, console errors;
 - every request that answered 4xx or 5xx, or never answered, with its path;
-- **dead space** (`scripts/card-checks.ts`), with `details` closed and open: in a card (an
-  `article`, `section`, `aside`, or a class ending in `card`, `panel`, `shell`, `playground`),
-  the tallest vertical band of a column with no visible content must stay within 20% of the
-  card height and 200 px;
-- **repeated figures**, as the page first appears: the same figure with its unit (`319,3 mld €`,
-  `47,6%`, `23,2 milioni`, chart labels included, tables excluded) at most twice in a card.
+- **dead space** (SITO-73), with `details` open and also closed: in every card of
+  `main :is(.analysis-playground, .analysis-card, .execution-card, .europe-panel)`, the tallest
+  continuous strip of a column with nothing in it stays within 20% of the card height and
+  200 px (columns: the card's children grouped by left edge);
+- **repeated figures** (SITO-74), with `details` open: the same figure written as data (unit plus
+  a decimal, a thousands separator or a scale word: `319,3 mld €`, `47,6%`, `23,2 milioni`, chart
+  labels included) at most twice in a card; table cells, hidden text (`.visually-hidden`
+  included) and whole-number percentages naming a group («il 10% più ricco») do not count;
+- **warnings**, not failures: equal-height tiles in a grid (catalogue cards, «Lo sapevi?» tiles,
+  home carousel, vocabulary entries) with a tall empty strip, printed as «avviso» for the eye.
 
-It writes one full-page PNG per view and `verifica/verifica-visiva.json`, and exits 1 on any
-finding.
+The rules are the ones of `test/e2e/harness.ts` and `docs/comportamento-atteso.md` (SITO-73,
+SITO-74, «Misure comuni»): `scripts/card-checks.ts` applies the same definition, one for both
+tools. It writes one full-page PNG per view and `verifica/verifica-visiva.json`, and exits 1 on
+any finding (warnings do not change the exit code).
 
 ## Passa se
 

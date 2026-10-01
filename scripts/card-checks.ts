@@ -1,142 +1,142 @@
 // I due controlli sulle schede di verifica-visiva.ts, come funzioni pure: il browser misura
-// (scripts/verifica-visiva.ts raccoglie rettangoli e testi), qui si decide. Stanno in un file a sé
-// perché test/card-checks.test.ts li prova su dati scritti a mano, senza browser.
+// (scripts/verifica-visiva.ts raccoglie rettangoli e testi), qui si decide. Le regole sono le
+// stesse di test/e2e/harness.ts e di docs/comportamento-atteso.md (SITO-73 e SITO-74, «Misure
+// comuni»): una definizione sola per ogni controllo, due strumenti che la applicano.
 //
-// 1. Spazio vuoto: in nessuna colonna di una scheda una fascia verticale senza contenuto visibile
-//    supera il 20% dell'altezza della scheda o i 200 px (/pensioni, ottobre 2026: la colonna del
-//    grafico era vuota per il 30-69% della scheda a 1280 e 1440 px).
-// 2. Cifra ripetuta: dentro una scheda la stessa cifra con la sua unità ("319,3 mld €", "47,6%",
-//    "23,2 milioni") non compare tre volte o più (la stessa scheda la mostrava quattro volte).
+// SITO-73, fascia vuota: in ogni colonna di una scheda, il tratto verticale più alto senza nulla
+//   (dentro il bordo interno della scheda) resta entro il 20% dell'altezza della scheda e 200 px.
+// SITO-74, cifra ripetuta: la stessa cifra scritta come dato compare al massimo due volte nella
+//   stessa scheda (la risposta e il grafico).
+
+// Le schede che falliscono: quelle con la serie o le barre, le schede di /lavoro, /crescita,
+// /pressione-fiscale, del bilancio e del viaggio, quelle di /previsto-e-speso e i pannelli di
+// /europa. Le schede-vetrina in griglia (catalogo, «Lo sapevi?», carosello, vocabolario) la griglia
+// le allunga all'altezza della vicina: per loro la fascia vuota è un avviso da giudicare a occhio.
+export const CARD_SELECTOR = "main :is(.analysis-playground, .analysis-card, .execution-card, .europe-panel)";
 
 export const DEAD_SPACE_MAX_SHARE = 0.2;
 export const DEAD_SPACE_MAX_PX = 200;
 export const FIGURE_MAX_REPEATS = 2;
 
-// Un intervallo verticale in pixel della pagina, e un rettangolo con anche i lati.
-export interface Band {
+export interface Box {
   readonly top: number;
   readonly bottom: number;
-}
-
-export interface Box extends Band {
   readonly left: number;
   readonly right: number;
 }
 
-// Una colonna: la sua striscia orizzontale e l'altezza della riga in cui sta (la colonna più
-// alta fra quelle affiancate), così lo spazio vuoto conta anche se il riquadro non è stirato.
-export interface ColumnSample extends Box {
-  readonly label: string;
+// Una colonna: i figli diretti della scheda con lo stesso bordo sinistro (scendendo nei contenitori
+// con un figlio solo), dal bordo sinistro al bordo destro più stretto fra loro.
+export interface ColumnSpan {
+  readonly left: number;
+  readonly right: number;
 }
 
-export interface CardGeometry extends Box {
+export interface CardGeometry {
   readonly label: string;
-  readonly columns: readonly ColumnSample[];
+  // Il riquadro della scheda e il suo bordo interno (senza padding e bordo), in px della pagina.
+  readonly box: Box;
+  readonly innerTop: number;
+  readonly innerBottom: number;
+  readonly columns: readonly ColumnSpan[];
   readonly content: readonly Box[];
 }
 
-export interface CardText {
-  readonly label: string;
-  readonly texts: readonly string[];
-}
-
-export interface EmptyBand extends Band {
-  readonly column: string;
-  readonly size: number;
-}
-
-export interface DeadSpaceFinding extends EmptyBand {
+export interface DeadSpaceFinding {
   readonly card: string;
-  readonly cardHeight: number;
+  readonly height: number;
+  readonly emptyPx: number;
   readonly share: number;
+  // Dove sta la fascia, in px dal bordo della scheda: «colonna 413–1214, da 330 a 956».
+  readonly where: string;
+  readonly ok: boolean;
 }
 
 export interface RepeatedFigure {
   readonly card: string;
+  // Come compare la prima volta, spazi ridotti: «319,3 mld €», «47,6%», «€319.3bn».
   readonly figure: string;
   readonly count: number;
 }
 
-// Un contenuto appartiene a una colonna se almeno metà della sua larghezza (o di quella della
-// colonna, se è più stretta) ci sta sopra: un titolo a tutta larghezza conta per ogni colonna,
-// il testo della colonna accanto no.
-function belongsTo(column: Box, item: Box): boolean {
-  const overlap = Math.min(column.right, item.right) - Math.max(column.left, item.left);
-  return overlap > 0 && overlap >= Math.min(item.right - item.left, column.right - column.left) / 2;
-}
-
-// La fascia verticale più alta della colonna in cui nessun contenuto della colonna compare.
-export function largestEmptyBand(column: ColumnSample, content: readonly Box[]): EmptyBand {
+// Il tratto più alto della colonna fra innerTop e innerBottom che nessun contenuto copre. Conta come
+// contenuto della colonna tutto quello che le sta sopra anche in parte (più di un pixel).
+export function largestGap(
+  column: ColumnSpan,
+  innerTop: number,
+  innerBottom: number,
+  content: readonly Box[]
+): { readonly size: number; readonly from: number } {
   const spans = content
-    .filter(item => belongsTo(column, item))
-    .map(item => ({ top: Math.max(item.top, column.top), bottom: Math.min(item.bottom, column.bottom) }))
+    .filter(rect => rect.right > column.left + 1 && rect.left < column.right - 1)
+    .map(rect => ({ top: Math.max(rect.top, innerTop), bottom: Math.min(rect.bottom, innerBottom) }))
     .filter(span => span.bottom > span.top)
     .sort((first, second) => first.top - second.top);
-  let cursor = column.top;
-  let best: EmptyBand = { column: column.label, top: column.top, bottom: column.top, size: 0 };
+  let cursor = innerTop;
+  let size = 0;
+  let from = innerTop;
   for (const span of spans) {
-    if (span.top - cursor > best.size) best = { column: column.label, top: cursor, bottom: span.top, size: span.top - cursor };
+    if (span.top - cursor > size) {
+      size = span.top - cursor;
+      from = cursor;
+    }
     cursor = Math.max(cursor, span.bottom);
   }
-  if (column.bottom - cursor > best.size) best = { column: column.label, top: cursor, bottom: column.bottom, size: column.bottom - cursor };
-  return best;
-}
-
-// null se la scheda passa; altrimenti la fascia peggiore, in pixel dall'alto della scheda.
-export function deadSpaceFinding(card: CardGeometry): DeadSpaceFinding | null {
-  const height = card.bottom - card.top;
-  if (height <= 0) return null;
-  const whole: ColumnSample = { label: card.label, top: card.top, bottom: card.bottom, left: card.left, right: card.right };
-  const worst = [whole, ...card.columns]
-    .map(column => largestEmptyBand(column, card.content))
-    .reduce((first, second) => (second.size > first.size ? second : first));
-  const share = worst.size / height;
-  if (share <= DEAD_SPACE_MAX_SHARE && worst.size <= DEAD_SPACE_MAX_PX) return null;
-  return { ...worst, top: worst.top - card.top, bottom: worst.bottom - card.top, card: card.label, cardHeight: height, share };
-}
-
-const UNITS = [
-  "miliardi di euro",
-  "milioni di euro",
-  "punti percentuali",
-  "mld €",
-  "mln €",
-  "mila €",
-  "miliardi",
-  "milioni",
-  "mila",
-  "mld",
-  "mln",
-  "billion",
-  "million",
-  "thousand",
-  "bn",
-  "€",
-  "%"
-] as const;
-
-// Segno, euro davanti (in inglese: "€122.2bn"), cifra con separatori, unità dopo. Una cifra senza
-// unità né euro (un anno, un'etichetta d'asse senza unità) non è una cifra da contare.
-const FIGURE: Readonly<RegExp> = new RegExp(`(?<![\\p{L}\\p{N}.,])([+\\-−]?)(€?)(\\p{N}+(?:[.,]\\p{N}+)*) ?(${UNITS.join("|")})?(?![\\p{L}\\p{N}])`, "gu");
-
-// "319,3 mld €" scritto con lo spazio normale o con quello indivisibile è la stessa cifra (\s in
-// JavaScript copre anche U+00A0 e U+202F): gli spazi diventano uno, il trattino diventa il meno.
-export function figureTokens(text: string): string[] {
-  const flat = text.replace(/\s+/gu, " ");
-  const tokens: string[] = [];
-  for (const match of flat.matchAll(FIGURE)) {
-    const sign = (match[1] ?? "").replace("-", "−");
-    const euro = match[2] ?? "";
-    const number = match[3] ?? "";
-    const unit = match[4] ?? "";
-    if (euro === "" && unit === "") continue;
-    tokens.push(`${sign}${euro}${number}${unit === "" || unit === "%" ? unit : ` ${unit}`}`);
+  if (innerBottom - cursor > size) {
+    size = innerBottom - cursor;
+    from = cursor;
   }
-  return tokens;
+  return { size, from };
 }
 
-export function repeatedFigures(card: CardText): RepeatedFigure[] {
-  const counts = new Map<string, number>();
-  for (const text of card.texts) for (const figure of figureTokens(text)) counts.set(figure, (counts.get(figure) ?? 0) + 1);
-  return [...counts].filter(([, count]) => count > FIGURE_MAX_REPEATS).map(([figure, count]) => ({ card: card.label, figure, count }));
+// La fascia peggiore della scheda fra tutte le sue colonne (la scheda intera se non ne ha).
+export function deadSpace(card: CardGeometry): DeadSpaceFinding {
+  const height = card.box.bottom - card.box.top;
+  const columns = card.columns.length > 0 ? card.columns : [{ left: card.box.left, right: card.box.right }];
+  let worst = 0;
+  let where = "";
+  for (const column of columns) {
+    const gap = largestGap(column, card.innerTop, card.innerBottom, card.content);
+    if (gap.size > worst) {
+      worst = gap.size;
+      const left = Math.round(column.left - card.box.left);
+      const right = Math.round(column.right - card.box.left);
+      where = `colonna ${left}–${right}, da ${Math.round(gap.from - card.box.top)} a ${Math.round(gap.from + gap.size - card.box.top)}`;
+    }
+  }
+  const share = height > 0 ? worst / height : 0;
+  return { card: card.label, height, emptyPx: worst, share, where, ok: worst <= Math.min(DEAD_SPACE_MAX_SHARE * height, DEAD_SPACE_MAX_PX) };
+}
+
+// Una cifra scritta come dato: con l'unità (€, %, punti, mld, mln, mila, milioni, miliardi, bn, m,
+// k, million, billion, thousand) e con la virgola decimale, il separatore delle migliaia o una
+// scala. Anni, numeri nudi e percentuali intere che nominano un gruppo («il 10% più ricco») no.
+const FIGURE: Readonly<RegExp> =
+  /(?<![\p{L}\p{N}.,])[-+−]?(?:€ ?)?\d+(?:[.,]\d+)*(?: ?(?:mld|mln|mila|milioni|miliardi|bn|m|k|million|billion|thousand)(?!\p{L}))?(?: ?(?:€|%|punti(?!\p{L})|points(?!\p{L})|pp(?!\p{L})))?/gu;
+const HAS_UNIT: Readonly<RegExp> = /€|%|\p{L}/u;
+const IS_DATUM: Readonly<RegExp> = /\d[.,]\d|\p{L}/u;
+
+// Le cifre di un blocco di testo, come compaiono (spazi ridotti a uno).
+export function figureTokens(text: string): string[] {
+  const normalized = text.replace(/\s+/g, " ");
+  return [...normalized.matchAll(FIGURE)].map(match => match[0].trim()).filter(found => HAS_UNIT.test(found) && IS_DATUM.test(found));
+}
+
+// "319,3 mld €" e "319,3mld€", il meno e il trattino: la stessa cifra.
+function figureKey(figure: string): string {
+  return figure.replace(/\s+/g, "").replaceAll("−", "-");
+}
+
+// blocks: il testo visibile della scheda per blocchi (un elemento non inline, un <text> SVG), senza
+// celle di tabella né testo nascosto: lo raccoglie il browser.
+export function repeatedFigures(card: string, blocks: readonly string[]): RepeatedFigure[] {
+  const counts = new Map<string, { figure: string; count: number }>();
+  for (const text of blocks) {
+    for (const figure of figureTokens(text)) {
+      const key = figureKey(figure);
+      const known = counts.get(key);
+      counts.set(key, { figure: known?.figure ?? figure, count: (known?.count ?? 0) + 1 });
+    }
+  }
+  return [...counts.values()].filter(entry => entry.count > FIGURE_MAX_REPEATS).map(entry => ({ card, figure: entry.figure, count: entry.count }));
 }

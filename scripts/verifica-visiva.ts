@@ -1,10 +1,11 @@
 // Verifica visiva: fotografa a pagina intera le pagine indicate, a ogni larghezza e in ogni
 // tema (con ogni <details> aperto), e scrive accanto alle immagini un JSON con, per ogni vista,
-// lo scorrimento orizzontale, gli errori della console e i due controlli sulle schede di
-// scripts/card-checks.ts: lo spazio vuoto dentro una scheda (con i <details> chiusi e aperti) e
-// la stessa cifra mostrata tre volte nella stessa scheda (com'è al primo arrivo). Non fa parte di
-// npm run check (serve un server acceso e un browser): si lancia a mano, e le immagini vanno poi
-// aperte e guardate una per una, perché i numeri non vedono un'etichetta tagliata.
+// lo scorrimento orizzontale, gli errori della console, le richieste fallite e i due controlli
+// sulle schede di scripts/card-checks.ts, con le stesse regole di test/e2e/harness.ts (SITO-73,
+// fascia vuota, con i <details> aperti e anche chiusi; SITO-74, cifra ripetuta, con i <details>
+// aperti). Le schede-vetrina in griglia danno solo un avviso. Non fa parte di npm run check (serve
+// un server acceso e un browser): si lancia a mano, e le immagini vanno poi aperte e guardate una
+// per una, perché i numeri non vedono un'etichetta tagliata.
 //
 //   npm run verifica:visiva -- --port 4173 --pages pensioni,debito-pubblico
 //   npm run verifica:visiva -- --port 4173 --pages en/pensioni --widths 390 --themes light
@@ -13,23 +14,14 @@
 // Valori di partenza: --widths 390,820,1280,1440, --themes light,dark, --out verifica, --port 4173.
 // Esce con 1 se una vista scorre di lato, scrive un errore in console, risponde con un codice
 // HTTP di errore, chiede un file che risponde 4xx o 5xx, non prende il tema chiesto, ha una scheda
-// con spazio vuoto o una cifra ripetuta. Per la build del deploy: npm run build, poi
+// con una fascia vuota o una cifra ripetuta. Per la build del deploy: npm run build, poi
 // SITE_ROOT=dist node server.ts, poi questo script sulla stessa porta.
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { chromium, type Browser, type Page } from "playwright";
 import { loadSitePage, siteOrigin, sitePages, stubAnalytics } from "./browser-pages.ts";
-import {
-  deadSpaceFinding,
-  repeatedFigures,
-  type Box,
-  type CardGeometry,
-  type CardText,
-  type ColumnSample,
-  type DeadSpaceFinding,
-  type RepeatedFigure
-} from "./card-checks.ts";
+import { CARD_SELECTOR, deadSpace, repeatedFigures, type Box, type CardGeometry, type DeadSpaceFinding, type RepeatedFigure } from "./card-checks.ts";
 import { ScriptError } from "./errors.ts";
 
 type ThemeName = "light" | "dark";
@@ -51,6 +43,8 @@ interface ViewReport {
   readonly failedRequests: readonly string[];
   readonly deadSpace: readonly DeadSpaceReport[];
   readonly repeatedFigures: readonly RepeatedFigure[];
+  // Le schede-vetrina in griglia con una fascia vuota: avvisi, da giudicare a occhio.
+  readonly tileWarnings: readonly DeadSpaceReport[];
   readonly screenshot: string;
 }
 
@@ -59,9 +53,11 @@ interface ViewMeasure {
   readonly appliedTheme: string | null;
 }
 
-interface CardSamples {
-  readonly geometry: readonly CardGeometry[];
-  readonly texts: readonly CardText[];
+interface CardSample {
+  readonly geometry: CardGeometry;
+  readonly blocks: readonly string[];
+  // true per una scheda di CARD_SELECTOR, false per una scheda-vetrina in griglia.
+  readonly checked: boolean;
 }
 
 // Eseguita nella pagina prima di ogni suo script (addInitScript): la stessa chiave che legge lo
@@ -78,138 +74,113 @@ function measureView(): ViewMeasure {
 }
 
 function openAllDetails(): void {
-  for (const details of document.querySelectorAll("main details:not([open])")) {
-    if (details instanceof HTMLDetailsElement) details.open = true;
-  }
+  for (const details of document.querySelectorAll("details")) details.open = true;
 }
 
-// Eseguita nella pagina, autosufficiente perché Playwright la serializza. Misura, non decide:
-// per ogni scheda dentro <main> restituisce i rettangoli del contenuto visibile, le colonne e i
-// testi visibili; i giudizi stanno in card-checks.ts.
-//
-// Una scheda è un article, section o aside, o un elemento con una classe che finisce in card,
-// panel, shell o playground (analysis-card, europe-panel, sankey-shell, analysis-playground…),
-// largo almeno 240 px e alto almeno 120. Ogni contenuto appartiene alla scheda più interna che lo
-// contiene: per la scheda madre una scheda figlia è un blocco pieno. Contenuto visibile vuol dire
-// righe di testo, svg, canvas, immagini, campi e pulsanti, e i rettangoli colorati senza figli,
-// tagliati dagli antenati che nascondono quello che sborda. Una colonna è un elemento affiancato
-// a un fratello, largo almeno un quinto della scheda: la sua altezza è quella della riga, cioè del
-// più alto fra i fratelli affiancati. Il testo delle tabelle non entra nel conteggio delle cifre:
-// in una tabella due celle uguali sono due dati, non una cifra ripetuta.
-function collectCards(): CardSamples {
-  const main = document.querySelector("main") ?? document.body;
-  const cardClass = /(^|-)(card|panel|shell|playground)$/;
-  const graphic = "svg, canvas, img, video, iframe, input, select, textarea, button, progress, meter, hr";
-  const isCard = (element: Element): boolean => {
-    if (!element.matches("article, section, aside") && ![...element.classList].some(name => cardClass.test(name))) return false;
-    const rect = element.getBoundingClientRect();
-    return rect.width >= 240 && rect.height >= 120;
-  };
-  const cards = [...main.querySelectorAll("*")].filter(isCard);
-  const cardSet = new Set(cards);
-  const innermostCard = (element: Element): Element | null => {
-    for (let node: Element | null = element; node !== null; node = node.parentElement) if (cardSet.has(node)) return node;
-    return null;
-  };
-  const transparent = (colour: string): boolean => colour === "transparent" || colour === "rgba(0, 0, 0, 0)";
-  const painted = (style: CSSStyleDeclaration): boolean =>
-    !transparent(style.backgroundColor) ||
-    [style.borderTopWidth, style.borderRightWidth, style.borderBottomWidth, style.borderLeftWidth].some(width => Number.parseFloat(width) > 0);
-  // La parte visibile di un rettangolo: niente se l'elemento è nascosto o largo un pixel (il testo
-  // per i lettori di schermo), tagliato dagli antenati con overflow fino alla scheda.
-  const visibleBox = (element: Element, card: Element, rect: DOMRect): Box | null => {
-    if (!element.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return null;
-    let { top, bottom, left, right } = rect;
-    for (let node: Element | null = element; node !== null && node !== card.parentElement; node = node.parentElement) {
-      const style = getComputedStyle(node);
-      if (style.display === "contents") continue;
-      const box = node.getBoundingClientRect();
-      if (box.width <= 1 || box.height <= 1) return null;
-      if (node !== element && (style.overflowX !== "visible" || style.overflowY !== "visible")) {
-        top = Math.max(top, box.top);
-        bottom = Math.min(bottom, box.bottom);
-        left = Math.max(left, box.left);
-        right = Math.min(right, box.right);
-      }
-    }
-    return bottom > top && right > left ? { top: top + scrollY, bottom: bottom + scrollY, left, right } : null;
-  };
-  const textRects = (element: Element): DOMRect[] => {
-    const rects: DOMRect[] = [];
-    for (const node of element.childNodes) {
-      if (node.nodeType !== Node.TEXT_NODE || (node.textContent ?? "").trim() === "") continue;
-      const range = document.createRange();
-      range.selectNodeContents(node);
-      for (const rect of range.getClientRects()) if (rect.width > 0 && rect.height > 0) rects.push(rect);
-    }
-    return rects;
-  };
-  const label = (element: Element): string => {
-    const name = `${element.tagName.toLowerCase()}${element.id ? `#${element.id}` : ""}${element.classList[0] ? `.${element.classList[0]}` : ""}`;
+// Eseguita nella pagina, autosufficiente perché Playwright la serializza. Misura come
+// measureDeadSpace() e measureRepeatedFigures() di test/e2e/harness.ts, non decide: i giudizi stanno
+// in card-checks.ts. Le schede sono quelle di cardSelector; con checked false tornano anche le
+// schede-vetrina (un article, o una classe che finisce in -card, -panel, -shell), per gli avvisi.
+// Colonne: i figli diretti raggruppati per bordo sinistro, scendendo nei contenitori con un figlio
+// solo. Contenuto: pezzi di testo, immagini, SVG e canvas, comandi, elementi senza figli che
+// dipingono uno sfondo o un bordo; non conta quello che è nascosto o dentro un antenato largo o alto
+// un pixel (.visually-hidden). Testo per le cifre: per blocchi (un elemento non inline, un <text>
+// SVG), senza celle di tabella.
+function collectCards(cardSelector: string): CardSample[] {
+  const visible = (element: Element): boolean => element.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+  const describe = (element: Element): string => {
+    const classes = [...element.classList]
+      .slice(0, 2)
+      .map(name => `.${name}`)
+      .join("");
     const heading = (element.querySelector("h1, h2, h3, h4")?.textContent ?? "").replace(/\s+/g, " ").trim();
+    const name = `${element.tagName.toLowerCase()}${element.id === "" ? "" : `#${element.id}`}${classes}`;
     return heading === "" ? name : `${name} «${heading.length > 60 ? `${heading.slice(0, 60)}…` : heading}»`;
   };
-  const geometry: CardGeometry[] = [];
-  const texts: CardText[] = [];
-  for (const card of cards) {
-    const cardRect = card.getBoundingClientRect();
-    const content: Box[] = [];
-    const add = (element: Element, rect: DOMRect): void => {
-      const box = visibleBox(element, card, rect);
-      if (box) content.push(box);
-    };
-    const visit = (element: Element): void => {
-      for (const rect of textRects(element)) add(element, rect);
-      for (const child of element.children) {
-        if (cardSet.has(child) || child.matches(graphic)) {
-          add(child, child.getBoundingClientRect());
-          continue;
-        }
-        if (child.children.length === 0 && painted(getComputedStyle(child))) add(child, child.getBoundingClientRect());
-        visit(child);
-      }
-    };
-    visit(card);
-    const limit = Math.min(0.2 * cardRect.height, 200);
-    const columns: ColumnSample[] = [];
-    const cardBox = { top: cardRect.top + scrollY, bottom: cardRect.bottom + scrollY, left: cardRect.left, right: cardRect.right };
-    for (const element of card.querySelectorAll("*")) {
-      const parent = element.parentElement;
-      if (parent === null || innermostCard(element) !== card || element.closest("svg") !== null) continue;
-      const box = visibleBox(element, card, element.getBoundingClientRect());
-      if (box === null || box.bottom - box.top <= limit || box.right - box.left < 0.2 * cardRect.width) continue;
-      let rowTop = box.top;
-      let rowBottom = box.bottom;
-      let beside = false;
-      for (const sibling of parent.children) {
-        if (sibling === element) continue;
-        const other = visibleBox(sibling, card, sibling.getBoundingClientRect());
-        if (other === null) continue;
-        const vertical = Math.min(box.bottom, other.bottom) - Math.max(box.top, other.top);
-        const horizontal = Math.min(box.right, other.right) - Math.max(box.left, other.left);
-        if (vertical > 0 && horizontal <= 1) {
-          beside = true;
-          rowTop = Math.min(rowTop, other.top);
-          rowBottom = Math.max(rowBottom, other.bottom);
-        }
-      }
-      if (beside) columns.push({ label: label(element), top: rowTop, bottom: rowBottom, left: box.left, right: box.right });
+  const clippedAway = (element: Element, card: Element): boolean => {
+    for (let node: Element | null = element; node !== null && node !== card; node = node.parentElement) {
+      const rect = node.getBoundingClientRect();
+      if (rect.width <= 1 || rect.height <= 1) return true;
     }
-    geometry.push({ label: label(card), ...cardBox, columns, content });
-    const cardTexts: string[] = [];
+    return false;
+  };
+  const paints = (element: Element): boolean => {
+    const style = getComputedStyle(element);
+    const hasBackground = style.backgroundColor !== "rgba(0, 0, 0, 0)" && style.backgroundColor !== "transparent";
+    const hasBorder = [style.borderTopWidth, style.borderRightWidth, style.borderBottomWidth, style.borderLeftWidth].some(
+      width => Number.parseFloat(width) > 0
+    );
+    return hasBackground || style.backgroundImage !== "none" || hasBorder;
+  };
+  const page = (rect: DOMRect): Box => ({ top: rect.top + scrollY, bottom: rect.bottom + scrollY, left: rect.left, right: rect.right });
+  const graphic = "img, svg, canvas, video, iframe, input, select, textarea, button, hr, progress, meter, object";
+  const blockOf = (element: Element, card: Element): Element => {
+    const svgText = element.closest("text");
+    if (svgText !== null && card.contains(svgText)) return svgText;
+    for (let node: Element | null = element; node !== null && node !== card; node = node.parentElement) {
+      const display = getComputedStyle(node).display;
+      if (display !== "inline" && display !== "contents") return node;
+    }
+    return card;
+  };
+  const measure = (card: Element, checked: boolean): CardSample | null => {
+    if (!visible(card)) return null;
+    const rect = card.getBoundingClientRect();
+    if (rect.width < 50 || rect.height < 50) return null;
+    const style = getComputedStyle(card);
+    const innerTop = rect.top + scrollY + Number.parseFloat(style.paddingTop) + Number.parseFloat(style.borderTopWidth);
+    const innerBottom = rect.bottom + scrollY - Number.parseFloat(style.paddingBottom) - Number.parseFloat(style.borderBottomWidth);
+    const laidOut = (element: Element): Element[] =>
+      [...element.children].filter(child => {
+        const position = getComputedStyle(child).position;
+        return visible(child) && child.getBoundingClientRect().height > 0 && position !== "absolute" && position !== "fixed";
+      });
+    let children = laidOut(card);
+    while (children.length === 1 && children[0] !== undefined) children = laidOut(children[0]);
+    const columns = new Map<number, { left: number; right: number }>();
+    for (const child of children) {
+      const box = child.getBoundingClientRect();
+      const key = Math.round(box.left);
+      const known = columns.get(key);
+      if (known === undefined || box.right < known.right) columns.set(key, { left: box.left, right: box.right });
+    }
+    const content: Box[] = [];
+    const blocks = new Map<Element, string>();
     const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
       const parent = node.parentElement;
       const text = node.textContent ?? "";
-      if (parent === null || text.trim() === "" || innermostCard(parent) !== card || parent.closest("table") !== null) continue;
+      if (parent === null || text.trim() === "" || !visible(parent) || clippedAway(parent, card)) continue;
       const range = document.createRange();
       range.selectNodeContents(node);
-      const rect = range.getBoundingClientRect();
-      if (rect.width > 0 && rect.height > 0 && visibleBox(parent, card, rect) !== null) cardTexts.push(text);
+      const box = range.getBoundingClientRect();
+      if (box.width >= 1 && box.height >= 1) content.push(page(box));
+      if (parent.closest("td, th") !== null) continue;
+      const block = blockOf(parent, card);
+      blocks.set(block, `${blocks.get(block) ?? ""}${text}`);
     }
-    texts.push({ label: label(card), texts: cardTexts });
-  }
-  return { geometry, texts };
+    for (const element of card.querySelectorAll("*")) {
+      if (!element.matches(graphic) && (element.children.length > 0 || !paints(element))) continue;
+      if (!visible(element) || clippedAway(element, card)) continue;
+      const box = element.getBoundingClientRect();
+      if (box.width >= 2 && box.height >= 2) content.push(page(box));
+    }
+    return {
+      geometry: { label: describe(card), box: page(rect), innerTop, innerBottom, columns: [...columns.values()], content },
+      blocks: [...blocks.values()],
+      checked
+    };
+  };
+  const checkedCards = [...document.querySelectorAll(cardSelector)];
+  const tileClass = /-(card|panel|shell)$/;
+  const tiles = [...document.querySelectorAll("main *")].filter(
+    element =>
+      (element.tagName === "ARTICLE" || [...element.classList].some(name => tileClass.test(name))) &&
+      !element.matches(cardSelector) &&
+      element.querySelector(cardSelector) === null &&
+      element.closest(cardSelector) === null
+  );
+  return [...checkedCards.map(card => measure(card, true)), ...tiles.map(tile => measure(tile, false))].filter(sample => sample !== null);
 }
 
 function listOption(value: string | undefined, fallback: string): string[] {
@@ -239,12 +210,24 @@ function fileSlug(page: string): string {
   return slug === "" ? "home" : slug;
 }
 
-async function deadSpaceIn(tab: Page, details: DetailsState): Promise<DeadSpaceReport[]> {
-  const samples = await tab.evaluate(collectCards);
-  return samples.geometry.flatMap(card => {
-    const finding = deadSpaceFinding(card);
-    return finding ? [{ ...finding, details }] : [];
-  });
+interface CardResults {
+  readonly cards: readonly DeadSpaceReport[];
+  readonly tiles: readonly DeadSpaceReport[];
+  readonly repeated: readonly RepeatedFigure[];
+}
+
+async function checkCards(tab: Page, details: DetailsState): Promise<CardResults> {
+  const samples = await tab.evaluate(collectCards, CARD_SELECTOR);
+  const failing = (checked: boolean): DeadSpaceReport[] =>
+    samples
+      .filter(sample => sample.checked === checked)
+      .map(sample => ({ ...deadSpace(sample.geometry), details }))
+      .filter(finding => !finding.ok);
+  return {
+    cards: failing(true),
+    tiles: failing(false),
+    repeated: samples.filter(sample => sample.checked).flatMap(sample => repeatedFigures(sample.geometry.label, sample.blocks))
+  };
 }
 
 async function captureView(browser: Browser, origin: string, page: string, width: number, theme: ThemeName, out: string): Promise<ViewReport> {
@@ -274,16 +257,11 @@ async function captureView(browser: Browser, origin: string, page: string, width
     });
     const url = new URL(page, origin).href;
     const httpStatus = await loadSitePage(tab, url);
-    // Le cifre si contano come le vede chi arriva; lo spazio vuoto con i dettagli chiusi e aperti.
-    const firstLook = await tab.evaluate(collectCards);
-    const repeated = firstLook.texts.flatMap(repeatedFigures);
-    const closedSpace = firstLook.geometry.flatMap(card => {
-      const finding = deadSpaceFinding(card);
-      return finding ? [{ ...finding, details: "chiusi" as const }] : [];
-    });
+    // Come in harness.ts si misura con i <details> aperti; la fascia vuota anche prima, chiusi.
+    const closed = await checkCards(tab, "chiusi");
     await tab.evaluate(openAllDetails);
     await tab.waitForTimeout(800);
-    const openSpace = await deadSpaceIn(tab, "aperti");
+    const open = await checkCards(tab, "aperti");
     const measure = await tab.evaluate(measureView);
     const screenshot = join(out, `${fileSlug(page)}-${width}-${theme}.png`);
     await tab.screenshot({ path: screenshot, fullPage: true });
@@ -297,8 +275,9 @@ async function captureView(browser: Browser, origin: string, page: string, width
       overflowPx: measure.overflowPx,
       consoleErrors,
       failedRequests,
-      deadSpace: [...closedSpace, ...openSpace],
-      repeatedFigures: repeated,
+      deadSpace: [...closed.cards, ...open.cards],
+      repeatedFigures: open.repeated,
+      tileWarnings: [...closed.tiles, ...open.tiles],
       screenshot
     };
   } finally {
@@ -318,14 +297,13 @@ function problemsOf(view: ViewReport): string[] {
   if (view.overflowPx > 0) problems.push(`scorre di lato di ${view.overflowPx} px`);
   if (view.consoleErrors.length > 0) problems.push(`${countOf(view.consoleErrors.length, "errore", "errori")} in console`);
   if (view.failedRequests.length > 0) problems.push(countOf(view.failedRequests.length, "richiesta fallita", "richieste fallite"));
-  if (view.deadSpace.length > 0) problems.push(`${countOf(view.deadSpace.length, "scheda", "schede")} con spazio vuoto`);
+  if (view.deadSpace.length > 0) problems.push(`${countOf(view.deadSpace.length, "fascia vuota", "fasce vuote")} in una scheda`);
   if (view.repeatedFigures.length > 0) problems.push(countOf(view.repeatedFigures.length, "cifra ripetuta", "cifre ripetute"));
   return problems;
 }
 
 function describeDeadSpace(finding: DeadSpaceReport): string {
-  const share = Math.round(finding.share * 100);
-  return `vuoto: ${finding.card}, dettagli ${finding.details}: fascia di ${Math.round(finding.size)} px (${share}% di ${Math.round(finding.cardHeight)} px) da ${Math.round(finding.top)} a ${Math.round(finding.bottom)} px, colonna ${finding.column}`;
+  return `${finding.card}, dettagli ${finding.details}: ${Math.round(finding.emptyPx)} px vuoti (${Math.round(finding.share * 100)}% di ${Math.round(finding.height)} px), ${finding.where}`;
 }
 
 async function runVisualCheck(): Promise<void> {
@@ -370,8 +348,9 @@ async function runVisualCheck(): Promise<void> {
     );
     for (const message of view.consoleErrors) console.log(`      console: ${message}`);
     for (const request of view.failedRequests) console.log(`      richiesta: ${request}`);
-    for (const finding of view.deadSpace) console.log(`      ${describeDeadSpace(finding)}`);
+    for (const finding of view.deadSpace) console.log(`      fascia vuota: ${describeDeadSpace(finding)}`);
     for (const figure of view.repeatedFigures) console.log(`      cifra ripetuta: ${figure.card}: «${figure.figure}» ${figure.count} volte`);
+    for (const finding of view.tileWarnings) console.log(`      avviso, scheda in griglia (da guardare): ${describeDeadSpace(finding)}`);
   }
   console.log(`${countOf(views.length, "vista", "viste")}, ${failing} con problemi. Dati in ${report}. Ora apri e guarda ogni immagine.`);
   if (failing > 0) process.exitCode = 1;
