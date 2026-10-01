@@ -25,9 +25,11 @@ export interface GovernmentSpan {
   readonly truncated: boolean;
 }
 
-// La frase d'apertura in due parti, come su /pensioni: la risposta sull'Italia in grassetto, il
-// confronto con la UE-27 dopo, in tondo.
+// La frase d'apertura in tre parti: il governo e il periodo in tondo, poi la risposta sull'Italia
+// in grassetto (D9: in grassetto solo la risposta, non tutta la frase), poi il confronto con la
+// UE-27, in tondo.
 export interface Lead {
+  readonly intro: string;
   readonly answer: string;
   readonly more: string;
 }
@@ -225,7 +227,8 @@ export function labourLead(t: Translate, locale: string, snapshot: ComeVaSnapsho
   const say = (value: number, still: string): string => (value > 0 ? t`${words.people(value)} in più` : value < 0 ? t`${words.people(value)} in meno` : still);
   const range = t`dal ${words.glossedPeriod(must(periods[span.base], "punto zero"))} al ${words.periodLabel(must(periods[span.end], "ultimo periodo"))}`;
   return {
-    answer: t`Con il ${words.governmentName(government)}, ${range}, gli occupati sono ${say(delta("employed"), t`rimasti fermi`)}, i disoccupati ${say(delta("unemployed"), t`fermi`)} e gli inattivi ${say(delta("inactive"), t`fermi`)}.`,
+    intro: t`Con il ${words.governmentName(government)}, ${range},`,
+    answer: t`gli occupati sono ${say(delta("employed"), t`rimasti fermi`)}, i disoccupati ${say(delta("unemployed"), t`fermi`)} e gli inattivi ${say(delta("inactive"), t`fermi`)}.`,
     more: ""
   };
 }
@@ -253,7 +256,7 @@ export function growthLead(t: Translate, locale: string, snapshot: ComeVaSnapsho
         ? t`è calata ${words.ofArticle(value)}${words.percent(Math.abs(value))}`
         : t`è rimasta ferma`;
   const range = t`dal ${words.glossedPeriod(must(periods[span.base], "punto zero"))} al ${words.periodLabel(must(periods[it.end], "ultimo periodo"))}`;
-  const sentence = t`${range}, con il ${words.governmentName(government)}, il PIL italiano ${grew(it.value)}.`;
+  const intro = t`${range}, con il ${words.governmentName(government)},`;
   // Se la serie europea finisce in un altro trimestre lo si dice: la stessa frase farebbe
   // passare per stesso periodo un confronto sbilanciato.
   const more = !eu
@@ -261,7 +264,7 @@ export function growthLead(t: Translate, locale: string, snapshot: ComeVaSnapsho
     : eu.end === it.end
       ? t`Nello stesso periodo la media UE-27 ${grewF(eu.value)}.`
       : t`La media UE-27, fino al ${words.periodLabel(must(periods[eu.end], "ultimo periodo UE"))}, ${grewF(eu.value)}.`;
-  return { answer: `${sentence.charAt(0).toLocaleUpperCase(locale)}${sentence.slice(1)}`, more };
+  return { intro: `${intro.charAt(0).toLocaleUpperCase(locale)}${intro.slice(1)}`, answer: t`il PIL italiano ${grew(it.value)}.`, more };
 }
 
 // /pressione-fiscale: da quanto a quanto è passata la pressione fiscale durante il governo, in
@@ -284,7 +287,8 @@ export function taxLead(t: Translate, locale: string, snapshot: ComeVaSnapshot, 
         : t`invariata`;
   const startYear = must(periods[span.base], "punto zero").year;
   return {
-    answer: t`Con il ${words.governmentName(government)} la pressione fiscale è passata ${words.fromPercent(it.from)} del ${startYear} ${words.toPercent(it.to)} del ${must(periods[it.end], "ultimo anno").year}: ${move}.`,
+    intro: t`Con il ${words.governmentName(government)} la pressione fiscale è passata ${words.fromPercent(it.from)} del ${startYear}`,
+    answer: t`${words.toPercent(it.to)} del ${must(periods[it.end], "ultimo anno").year}: ${move}.`,
     more: eu
       ? t`Nella UE-27 è passata ${words.fromPercent(eu.from)} del ${startYear} ${words.toPercent(eu.to)} del ${must(periods[eu.end], "ultimo anno").year}.`
       : ""
