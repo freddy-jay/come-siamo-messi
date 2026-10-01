@@ -661,15 +661,18 @@ function renderWorkersScene(ctx: AppContext): SceneView {
           ? pensionersMissing(selected.year)
           : t`persone con almeno una pensione al 31 dicembre, contate una volta: ${formatPersonCount(selected.pensioners)}`
       ),
-    boundary: [
+    // Il limite della cifra, visibile nel piede: è un rapporto fra due conteggi di persone, non un
+    // conto di chi paga. Tutto il resto (copertura, rilevazioni, residenza, interruzioni) sta in
+    // «Metodo e limiti».
+    boundary: t`Il rapporto è un calcolo del portale fra due conteggi di persone: non dice quanto paga ciascun occupato, perché le pensioni si pagano con i contributi e con la fiscalità generale, come mostra la scheda «Da dove arrivano i soldi delle pensioni?».`,
+    method: [
       t`Il rapporto è un calcolo del portale: gli occupati divisi per i pensionati dello stesso anno. Il portale non stima gli anni in cui una delle due serie manca e non prolunga la linea nel futuro: gli occupati da 15 a 64 anni sono pubblicati dal ${firstEmployed ?? firstComputed.year}, i pensionati fino al ${lastPensioners ?? latestComputed.year}.`,
       t`Le due serie vengono da due rilevazioni diverse: gli occupati dall’indagine sulle forze di lavoro, che intervista le famiglie che vivono in Italia; i pensionati dalle statistiche europee sulla protezione sociale (ESSPROS). Chi lavora e riceve già una pensione è in tutti e due i conteggi; gli occupati con più di 64 anni non sono contati.`,
       // La scheda di metadati ESSPROS di Eurostat (spr_esms, 3.6 «Statistical population»): «Benefits
       // paid to non-residents are included in ESSPROS data». Si cita, non se ne stima il peso.
       t`Secondo la scheda di metadati ESSPROS di Eurostat (spr_esms, punto 3.6), i dati comprendono anche le prestazioni pagate a chi non risiede in Italia; gli occupati invece sono solo persone che vivono in Italia.`,
       ...breakSentences,
-      t`Nella scheda «Quanti beneficiari, per tipo di pensione?» la stessa persona conta in ogni tipo di pensione che riceve: sono due conteggi diversi, e i due numeri non coincidono.`,
-      t`Il rapporto non dice quanto paga ciascun occupato: le pensioni si pagano con i contributi e con la fiscalità generale, come mostra la scheda «Da dove arrivano i soldi delle pensioni?».`
+      t`Nella scheda «Quanti beneficiari, per tipo di pensione?» la stessa persona conta in ogni tipo di pensione che riceve: sono due conteggi diversi, e i due numeri non coincidono.`
     ].join(" "),
     amounts: "count",
     source: workersSource(ctx)
