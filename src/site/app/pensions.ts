@@ -119,15 +119,15 @@ function renderPensionAnalysis(ctx: AppContext, row: StateAccountRow): void {
     const realPercent = changePercent(value * factorNow, baseline.value * factorThen);
     return t`euro come pubblicati: in euro di oggi sono ${escapeHtml(formatBillions(realDelta, { signed: true }))} (${escapeHtml(formatPercent(realPercent))})`;
   })();
+  // La scheda ha l'anatomia delle altre: la cifra dell'anno è la risposta, sotto il titolo; il
+  // confronto col primo anno è una cifra di contorno, sotto il grafico.
   pensionValue.innerHTML = view.isShare
-    ? `
-    <div><span>${t`${row.year}, stanziato nel bilancio dello Stato`}</span><b>${share !== null ? escapeHtml(view.formatValue(share)) : t`n.d.`}</b><small>${share !== null ? t`delle spese finali autorizzate · ${escapeHtml(formatBillions(value))}` : `${t`dato non disponibile`} · ${escapeHtml(formatBillions(value))}`}</small></div>
-    <div><span>${t`Dal ${baseline?.row.year ?? t`n.d.`}`}</span><b>${shareDelta !== null ? escapeHtml(t`${shareDelta > 0 ? "+" : ""}${decimalFormatter.format(shareDelta)}\u00a0punti`) : t`n.d.`}</b><small>${baselineShare !== null ? t`dal ${escapeHtml(view.formatValue(baselineShare))} di allora` : t`serie non disponibile`}</small></div>
-  `
-    : `
-    <div><span>${t`${row.year}, stanziato nel bilancio dello Stato`}</span><b>${escapeHtml(formatBillions(value))}</b><small>${share !== null ? t`${escapeHtml(decimalFormatter.format(share))}% delle spese finali autorizzate` : t`dato non disponibile`}</small></div>
-    <div><span>${t`Dal ${baseline?.row.year ?? t`n.d.`}`}</span><b>${longDelta !== null ? escapeHtml(formatBillions(longDelta, { signed: true })) : t`n.d.`}</b><small>${baseline !== null ? escapeHtml(formatPercent(changePercent(value, baseline.value))) : t`serie non disponibile`}${realChangeNote ? ` · ${realChangeNote}` : ""}</small></div>
-  `;
+    ? `<div><span>${t`${row.year}, stanziato nel bilancio dello Stato`}</span><b>${share !== null ? escapeHtml(view.formatValue(share)) : t`n.d.`}</b><small>${share !== null ? t`delle spese finali autorizzate · ${escapeHtml(formatBillions(value))}` : `${t`dato non disponibile`} · ${escapeHtml(formatBillions(value))}`}</small></div>`
+    : `<div><span>${t`${row.year}, stanziato nel bilancio dello Stato`}</span><b>${escapeHtml(formatBillions(value))}</b><small>${share !== null ? t`${escapeHtml(decimalFormatter.format(share))}% delle spese finali autorizzate` : t`dato non disponibile`}</small></div>`;
+  const readout = view.isShare
+    ? `<div><span>${t`Dal ${baseline?.row.year ?? t`n.d.`}`}</span><b>${shareDelta !== null ? escapeHtml(t`${shareDelta > 0 ? "+" : ""}${decimalFormatter.format(shareDelta)}\u00a0punti`) : t`n.d.`}</b><small>${baselineShare !== null ? t`dal ${escapeHtml(view.formatValue(baselineShare))} di allora` : t`serie non disponibile`}</small></div>`
+    : `<div><span>${t`Dal ${baseline?.row.year ?? t`n.d.`}`}</span><b>${longDelta !== null ? escapeHtml(formatBillions(longDelta, { signed: true })) : t`n.d.`}</b><small>${baseline !== null ? escapeHtml(formatPercent(changePercent(value, baseline.value))) : t`serie non disponibile`}${realChangeNote ? ` · ${realChangeNote}` : ""}</small></div>`;
+  if (ctx.elements.pensionReadout) ctx.elements.pensionReadout.innerHTML = readout;
   // Con l'interruttore acceso, sotto la cifra rivalutata quella come il rendiconto la pubblica.
   const publishedRow = ctx.state.accounts?.series.find(item => item.year === row.year);
   appendAmountDisclosure(ctx, pensionValue.firstElementChild, row.year, publishedRow ? missionValue(publishedRow, "025") : null, formatBillions);

@@ -1245,7 +1245,7 @@ html.nav-locked { overflow: hidden; }
    barra o il punto scelti, non del primario dei comandi. */
 .year-chip, .timeline-action { min-width: 44px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--ink); background: var(--card); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; }
 .year-chip:hover, .timeline-action:hover { border-color: var(--primary); }
-.year-chip[aria-pressed="true"] { color: var(--on-selected); border-color: var(--selected); background: var(--selected); }
+.year-chip[aria-pressed="true"], .timeline-action[data-chosen] { color: var(--on-selected); border-color: var(--selected); background: var(--selected); }
 .year-chip:disabled, .timeline-action:disabled { color: var(--muted); cursor: default; }
 .compare-fields { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .compare-fields .field-box { min-width: 120px; }
@@ -1290,8 +1290,6 @@ html.nav-locked { overflow: hidden; }
 }
 .playground-euro { padding: 0 16px; background: var(--card); }
 .playground-euro[hidden] { display: none; }
-.card-euro { margin: 12px 0; }
-.card-euro[hidden] { display: none; }
 /* Una riga sotto il grafico che dice quello che la fonte dice (o non dice) di un tratto della serie. */
 .chart-note { width: 100%; max-width: var(--measure); margin: 8px 0 0; justify-self: start; color: var(--ink-secondary); font-size: 14px; line-height: 1.5; text-align: left; }
 /* Le schede di una pagina con l'anatomia nuova si seguono una sotto l'altra; i dettagli da aprire
@@ -1322,6 +1320,18 @@ html.nav-locked { overflow: hidden; }
   .playground-split > :is(.playground-head, .playground-years, .playground-stage, .playground-readout, .playground-euro, .playground-foot) { padding-inline: max(24px, calc((100% - 1020px) / 2)); }
   .playground-split > .playground-readout > div { padding-inline: 0; }
 }
+/* Sul telefono lo stesso bordo per tutti: il palco e il piede avevano 8 e 20px, la risposta e le
+   cifre 16, e la riga sotto le barre e la fila degli anni stavano 8px più a sinistra del resto. */
+@media (max-width: 767px) {
+  .playground-split > :is(.playground-stage, .playground-foot) { padding-inline: 16px; }
+}
+/* Il suggerimento, il commutatore euro/quota e le note del palco partono dal bordo della colonna,
+   come la fila degli anni: centrati, il suggerimento sembrava una didascalia del grafico. */
+.playground-split .playground-stage > :is(.analysis-play-hint, .chart-units) { width: 100%; margin-inline: 0; }
+/* Le cifre di contorno affiancate partono tutte dall'alto, così le etichette stanno sulla stessa
+   riga; le frasi sotto la cifra si leggono a 14px (i 12px restano per le etichette in neretto). */
+.playground-split > .playground-readout > div { justify-content: flex-start; }
+.playground-split > .playground-readout small { font-size: 14px; line-height: 1.45; }
 .page-detail { margin-top: 24px; border-top: 1px solid var(--line); }
 .page-detail > summary { min-height: 44px; padding: 16px 0; color: var(--ink); cursor: pointer; }
 .page-detail[open] > summary { margin-bottom: 16px; }
@@ -1371,6 +1381,9 @@ html.nav-locked { overflow: hidden; }
    raggiungibile con Tab, con un bersaglio da 44px e con l'importo in euro, che sulla barra non
    c'è: lì c'è la quota. */
 .bar-list-legend { width: min(100%, 1020px); margin-top: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 8px; }
+@media (min-width: 992px) {
+  .bar-list-legend { grid-template-columns: repeat(var(--bar-columns, 4), minmax(0, 1fr)); }
+}
 .bar-list-legend button { min-height: 44px; padding: 8px 12px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); color: var(--ink); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
 .bar-list-legend button b { font-weight: 700; }
 .bar-list-legend button span { color: var(--muted); font-variant-numeric: tabular-nums; }
