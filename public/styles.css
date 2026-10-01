@@ -390,7 +390,11 @@
   --font-display: var(--font-sans); /* il sistema ha un carattere solo: alias, così le 56
                                        dichiarazioni esistenti non si toccano */
   --font-mono: "Roboto Mono", ui-monospace, Consolas, monospace; /* --it-font-mono, --it-data-font:
-                                       importi, percentuali, anni, assi e etichette dei grafici */
+                                       solo le tacche degli assi (e le scale che fanno da asse) e i
+                                       codici dei dataset. Le colonne di valori e gli scontrini
+                                       sono in Titillium con tabular-nums: in Roboto Mono la
+                                       virgola prende una casella intera e «+52,5» si legge
+                                       «+52 , 5» */
 
   /* ---------------------------------------------------------------- tipografia
      Il sistema definisce il tracking in pixel assoluti, non in em: in em un titolo che cresce con
@@ -1176,7 +1180,7 @@ html.nav-locked { overflow: hidden; }
 .timeline-compare[hidden] { display: none; }
 .timeline-compare > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; min-width: 0; }
 .timeline-compare b { font-family: var(--font-display); font-size: 14px; letter-spacing: var(--tracking-short); }
-.timeline-compare span { font-family: var(--font-mono); font-size: 14px; font-weight: 500; color: var(--primary); }
+.timeline-compare span { font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 600; color: var(--primary); }
 .timeline-compare small { flex-basis: 100%; color: var(--muted); font-size: 12px; line-height: 1.45; }
 .timeline-compare button { flex: none; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: var(--radius-round); color: var(--muted); background: var(--card); font-size: 16px; line-height: 1; cursor: pointer; }
 .timeline-compare button:hover { color: var(--ink); }
@@ -1531,7 +1535,7 @@ i.mix-financial { background: var(--stack-3); }
    tratteggiata compare al passaggio e col fuoco da tastiera. */
 .tax-receipt li > button span { min-width: 0; font-size: 14px; line-height: 1.3; text-underline-offset: 3px; }
 .tax-receipt li > button:hover span, .tax-receipt li > button:focus-visible span, .tax-receipt li.open > button span { text-decoration: underline dashed var(--line-strong); }
-.tax-receipt li b { font-family: var(--font-mono); font-size: 14px; font-weight: 500; white-space: nowrap; }
+.tax-receipt li b { font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 600; white-space: nowrap; }
 .tax-receipt li small { min-width: 48px; color: var(--muted); font-size: 12px; text-align: right; }
 /* Barra dentro il pulsante, non in fondo al <li>: con il dettaglio aperto restava
    agganciata alla riga invece di scivolare sotto il pannello di spiegazione. Pista,
@@ -1551,7 +1555,7 @@ i.mix-financial { background: var(--stack-3); }
 .tax-line-sub { margin: 8px 0 0; padding: 0; list-style: none; }
 .tax-line-sub li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 4px 0; }
 .tax-line-sub span { color: var(--muted); font-size: 14px; }
-.tax-line-sub b { font-family: var(--font-mono); font-size: 14px; font-weight: 500; white-space: nowrap; }
+.tax-line-sub b { font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 600; white-space: nowrap; }
 .tax-contrib { margin: 0; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
 .tax-contrib:empty { display: none; }
 .tax-contrib .eyebrow { margin-bottom: 8px; }
@@ -2836,7 +2840,7 @@ i.mix-financial { background: var(--accent); }
 .journey-coin-key { margin: 0; padding: 0; display: grid; gap: 8px; list-style: none; }
 .journey-coin-key li { display: grid; grid-template-columns: 12px 2.5ch minmax(0, 1fr); align-items: center; gap: 8px; color: var(--ink); font-size: 16px; line-height: 1.3; }
 .journey-coin-key .journey-swatch { margin-right: 0; }
-.journey-coin-key b { font-family: var(--font-mono); font-weight: 500; text-align: right; }
+.journey-coin-key b { font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
 .journey-coin-key li[data-step="goods"] { padding-top: 8px; border-top: 1px solid var(--line); font-weight: 700; }
 .journey-coin-key li[data-step="goods"] b { color: var(--primary-strong); font-weight: 700; }
 /* La scoperta della scheda, la frase che cambia il modo di guardare il numero: il riquadro con
@@ -2848,7 +2852,7 @@ i.mix-financial { background: var(--accent); }
 .journey-receipt th, .journey-receipt td { padding: 6px 4px; border-bottom: 1px solid var(--line-soft); text-align: right; white-space: nowrap; }
 .journey-receipt th[scope="row"], .journey-receipt thead th:first-child { padding-left: 0; font-weight: 400; text-align: left; white-space: normal; }
 .journey-receipt thead th { color: var(--muted); font-size: 12px; font-weight: 700; }
-.journey-receipt td { font-family: var(--font-mono); }
+.journey-receipt td { font-family: var(--font-sans); font-variant-numeric: tabular-nums; }
 .journey-receipt td:last-child { color: var(--muted); }
 .journey-receipt tr:is(.is-total, .is-sum) th[scope="row"] { font-weight: 700; }
 .journey-receipt tr:is(.is-total, .is-sum) td { font-weight: 500; }
@@ -2905,7 +2909,7 @@ i.mix-financial { background: var(--accent); }
 .journey-litre-parts { margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 8px 16px; list-style: none; }
 .journey-litre-parts li { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; align-items: center; gap: 8px; color: var(--ink); font-size: 14px; }
 .journey-litre-parts i { width: 12px; height: 12px; border-radius: 50%; }
-.journey-litre-parts b { font-family: var(--font-mono); font-weight: 500; }
+.journey-litre-parts b { font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-weight: 600; }
 
 /* Cinque carrelli: la stessa busta paga spesa in cinque modi, sulla stessa scala di 100 euro di
    costo del lavoro. Il pieno è quello che arriva nel carrello (--journey-goods, come le monete), il
@@ -2926,7 +2930,7 @@ i.mix-financial { background: var(--accent); }
 .journey-cart { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name value" "bar bar"; align-items: baseline; gap: 4px 8px; }
 .journey-cart-name { grid-area: name; margin: 0; color: var(--ink); font-size: 14px; line-height: 1.4; }
 .journey-cart-name small { color: var(--muted); font-size: 14px; }
-.journey-cart-value { grid-area: value; color: var(--ink); font-family: var(--font-mono); font-size: 14px; font-weight: 500; white-space: nowrap; }
+.journey-cart-value { grid-area: value; color: var(--ink); font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 600; white-space: nowrap; }
 .journey-cart-bar, .journey-cart-missing { grid-area: bar; }
 .journey-cart-bar { height: 22px; display: flex; gap: 2px; }
 .journey-cart-bar span { flex-basis: 0; min-width: 2px; }
@@ -3059,7 +3063,7 @@ i.mix-financial { background: var(--accent); }
 .vocabulary-example { max-width: 760px; margin-top: 16px; padding: 20px; border-radius: var(--radius); background: var(--surface-soft); }
 .vocabulary-example-status { margin: 0; color: var(--ink-secondary); font-size: 14px; }
 .vocabulary-range { margin-bottom: 12px; display: grid; gap: 4px; color: var(--ink-secondary); font-size: 14px; font-weight: 600; }
-.vocabulary-range b { color: var(--ink); font-family: var(--font-mono); font-weight: 500; }
+.vocabulary-range b { color: var(--ink); font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-weight: 600; }
 .vocabulary-range input { width: 100%; min-height: 44px; margin: 0; accent-color: var(--primary); cursor: pointer; }
 .vocabulary-range input:focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-offset); }
 .vocabulary-answer { margin: 0 0 16px; display: flex; flex-direction: column; gap: 4px; }
@@ -3068,7 +3072,7 @@ i.mix-financial { background: var(--accent); }
 .vocabulary-bars { margin-bottom: 16px; display: grid; gap: 12px; }
 .vocabulary-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "label value" "track track"; gap: 4px 12px; align-items: baseline; font-size: 14px; }
 .vocabulary-bar > span:first-child { grid-area: label; color: var(--ink-secondary); font-weight: 700; }
-.vocabulary-bar > b { grid-area: value; color: var(--ink); font-family: var(--font-mono); font-weight: 500; }
+.vocabulary-bar > b { grid-area: value; color: var(--ink); font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-weight: 600; }
 .vocabulary-bar-track { grid-area: track; height: 14px; display: block; overflow: hidden; border-radius: var(--radius-pill); background: var(--surface-track); }
 /* La barra di cui parla la risposta prende il gradino più forte della scala dei blu (lo stesso
    colore della cifra grande, in tutti e due i temi); quella di confronto il gradino tenue. */
@@ -3090,7 +3094,7 @@ i.mix-financial { background: var(--accent); }
 .vocabulary-tick::before { content: ""; position: absolute; top: -8px; left: 50%; width: 1px; height: 6px; background: var(--line-strong); }
 .vocabulary-irpef-lines { margin: 0 0 12px; padding: 0; display: grid; list-style: none; font-size: 14px; }
 .vocabulary-irpef-lines li { padding: 6px 0; display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line-soft); }
-.vocabulary-irpef-lines b { font-family: var(--font-mono); font-weight: 500; text-align: right; white-space: nowrap; }
+.vocabulary-irpef-lines b { font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; white-space: nowrap; }
 .vocabulary-irpef-lines li.is-empty { color: var(--muted); }
 .vocabulary-method { margin-top: 56px; padding-top: 32px; border-top: 1px solid var(--line); }
 /* Il filo sopra la nota arriva fino in fondo come quelli dei gruppi; il testo resta stretto. */

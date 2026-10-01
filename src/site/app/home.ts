@@ -540,7 +540,7 @@ export function renderSankey(ctx: AppContext): void {
     const layoutValue = (item: SankeyItem): number => Math.max(item.value, layoutFloor, 1);
     container.setAttribute("aria-label", t`Flusso dalle entrate alle spese dello Stato nel ${selected.year}`);
     chart.resize();
-    // Il nome della voce in Titillium, la cifra sotto in Roboto Mono, come in tutti i grafici:
+    // Il nome della voce in Titillium 700, la cifra sotto in Titillium 600 come le colonne di valori:
     // prima tutte e due le righe finivano nel carattere di ripiego del browser.
     const nodeLabel = (side: SankeySide): EChartsLabel => ({
       position: side === "source" ? "left" : "right",

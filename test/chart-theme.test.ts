@@ -124,12 +124,15 @@ const THEME: Readonly<Theme> = {
   }
 };
 
-void test("il testo dei grafici: nomi in Titillium 600 o 700, numeri in Roboto Mono 400 o 500, sempre alla stessa misura", () => {
+void test("il testo dei grafici: nomi in Titillium 600 o 700, tacche in Roboto Mono 400, colonne di valori in Titillium 600", () => {
   assert.deepEqual(chartName(THEME), { color: "ink", fontFamily: "fontSans", fontSize: 12, fontWeight: 600 });
   assert.equal(chartName(THEME, true).fontWeight, 700, "il soggetto (l'Italia, la voce scelta) è in 700");
   assert.deepEqual(chartNumber(THEME), { color: "axisText", fontFamily: "fontMono", fontSize: 12, fontWeight: 400 });
-  assert.equal(chartNumber(THEME, true).fontWeight, 500, "Roboto Mono ha solo 400 e 500: le colonne di valori sono 500");
-  assert.equal(chartNumber(THEME, true).color, "ink");
+  assert.deepEqual(
+    chartNumber(THEME, true),
+    { color: "ink", fontFamily: "fontSans", fontSize: 12, fontWeight: 600 },
+    "in Roboto Mono la virgola prendeva una casella intera: «+52 , 5»"
+  );
 });
 
 void test("un tooltip solo: fondo della scheda, filo grigio, raggio del sito; il cursore c'è solo sulle serie nel tempo", () => {
