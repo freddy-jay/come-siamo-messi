@@ -2,8 +2,8 @@
 // finestra di dettaglio e l'atlante delle amministrazioni.
 
 import type { AppContext } from "../context.ts";
-import { must } from "../errors.ts";
-import type { CatalogCount, CatalogDataset, CatalogFamily, CatalogFilters, CatalogResource } from "../types.ts";
+import { must, mustBe } from "../errors.ts";
+import type { CatalogCount, CatalogDataset, CatalogFamily, CatalogFilters, CatalogMode, CatalogResource, CatalogSnapshot } from "../types.ts";
 import { countLabel, escapeHtml, escapeLabel, formatBytes, formatDate, normalizeSearch, numberArticle, numberFormatter } from "./format.ts";
 import { dataLabel, t } from "./i18n.ts";
 import { pageSize } from "./state.ts";
@@ -392,4 +392,95 @@ export function readFilters(ctx: AppContext): void {
   state.filters.theme = must(elements.themeFilter, "#theme-filter").value;
   state.filters.cadence = must(elements.cadenceFilter, "#cadence-filter").value;
   renderCatalog(ctx, { resetVisible: true });
+}
+
+const CATALOG_MODES = ["families", "datasets"] as const satisfies readonly CatalogMode[];
+
+// I comandi del catalogo: ricerca e filtri, «Mostra altre», temi, famiglie e pubblicazioni, la
+// finestra di dettaglio, ⌘K. Stanno qui e non in app.ts perché questo modulo lo carica solo /catalogo
+// (import() dinamico, precaricato da page-start.ts). loadFullCatalog arriva da app.ts, che ha fetchJson.
+export function bindCatalog(ctx: AppContext, loadFullCatalog: (ctx: AppContext) => Promise<CatalogSnapshot>): void {
+  const { elements, state } = ctx;
+  const grid = must(elements.grid, "#dataset-grid");
+  const form = must(elements.form, "#catalog-form");
+  form.addEventListener("input", () => {
+    readFilters(ctx);
+  });
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+  });
+  must(elements.loadMore, "#load-more").addEventListener("click", () => {
+    state.visible += pageSize();
+    renderCatalog(ctx);
+  });
+  must(elements.reset, "#reset-filters").addEventListener("click", () => {
+    form.reset();
+    readFilters(ctx);
+  });
+  must(elements.themeStrip, "#theme-strip").addEventListener("click", event => {
+    const node = mustBe(event.target, Element, "bersaglio del click sui temi").closest("[data-theme]");
+    if (!node) return;
+    must(elements.themeFilter, "#theme-filter").value = must(mustBe(node, HTMLElement, "[data-theme]").dataset["theme"], "data-theme");
+    readFilters(ctx);
+    grid.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  grid.addEventListener("click", event => {
+    const target = mustBe(event.target, Element, "bersaglio del click sulla griglia");
+    const familyNode = target.closest("[data-family-id]");
+    if (familyNode) {
+      const familyId = mustBe(familyNode, HTMLElement, "[data-family-id]").dataset["familyId"];
+      openFamily(ctx, familyId);
+      // La finestra è già aperta con quello che dice l'indice; le pubblicazioni del gruppo si
+      // aggiungono appena arriva catalog.json, se la stessa famiglia è ancora quella aperta.
+      if (state.catalog === null) {
+        void loadFullCatalog(ctx).then(() => {
+          const dialog = must(elements.dialog, "#dataset-dialog");
+          if (dialog.open && must(elements.dialogContent, "#dialog-content").dataset["family"] === familyId) openFamily(ctx, familyId);
+        });
+      }
+      return;
+    }
+    const datasetNode = target.closest("[data-dataset-id]");
+    if (datasetNode) openDataset(ctx, mustBe(datasetNode, HTMLElement, "[data-dataset-id]").dataset["datasetId"]);
+  });
+  // L'interruttore Famiglie/Pubblicazioni cambiava solo la classe .active: al lettore di
+  // schermo i due pulsanti sembravano identici e nessuno dei due risultava premuto.
+  document.querySelectorAll("[data-mode]").forEach(node => {
+    const button = mustBe(node, HTMLElement, "[data-mode]");
+    button.addEventListener("click", () => {
+      state.mode = must(
+        CATALOG_MODES.find(mode => mode === button.dataset["mode"]),
+        "data-mode"
+      );
+      document.querySelectorAll("[data-mode]").forEach(item => {
+        item.classList.toggle("active", item === button);
+        item.setAttribute("aria-pressed", String(item === button));
+      });
+      renderCatalog(ctx, { resetVisible: true });
+      // Le pubblicazioni stanno in catalog.json: la vista aspetta (renderCatalog lo dice) e si
+      // ridisegna appena arrivano, con i filtri che il lettore ha nel frattempo.
+      if (state.mode === "datasets" && state.catalog === null) {
+        void loadFullCatalog(ctx).then(() => {
+          renderCatalog(ctx);
+        });
+      }
+    });
+  });
+  must(document.querySelector(".dialog-close"), ".dialog-close").addEventListener("click", () => {
+    must(elements.dialog, "#dataset-dialog").close();
+  });
+  must(elements.dialogContent, "#dialog-content").addEventListener("click", event => {
+    const node = mustBe(event.target, Element, "bersaglio del click nella scheda").closest("[data-dialog-dataset]");
+    if (node) openDataset(ctx, mustBe(node, HTMLElement, "[data-dialog-dataset]").dataset["dialogDataset"]);
+  });
+  const dialog = must(elements.dialog, "#dataset-dialog");
+  dialog.addEventListener("click", event => {
+    if (event.target === dialog) dialog.close();
+  });
+  document.addEventListener("keydown", event => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLocaleLowerCase() === "k") {
+      event.preventDefault();
+      must(elements.search, "#search").focus();
+    }
+  });
 }

@@ -3,7 +3,7 @@
 // dichiarata tale; la ripartizione è un esercizio illustrativo, non un rendiconto.
 
 import type { AppContext } from "../context.ts";
-import { must } from "../errors.ts";
+import { must, mustBe } from "../errors.ts";
 import { numberFormat } from "../text.ts";
 import type { MissionBreakdownPart, MissionTotal } from "./budget.ts";
 import { missionBreakdown, missionExample, missionLabel, stateMissions } from "./budget.ts";
@@ -360,4 +360,44 @@ export function renderTaxReceipt(ctx: AppContext): void {
     `
         : "";
   }
+}
+
+// I comandi dello scontrino: reddito, IRPEF corretta a mano, righe che si aprono, reddito medio.
+// Stanno qui e non in app.ts perché questo modulo lo carica solo /le-mie-tasse (import() dinamico,
+// precaricato da page-start.ts): le altre pagine non scaricano lo scontrino.
+export function bindTaxReceipt(ctx: AppContext): void {
+  const { elements, state } = ctx;
+  must(elements.taxForm, "#tax-form").addEventListener("submit", event => {
+    event.preventDefault();
+  });
+  const taxIncome = must(elements.taxIncome, "#tax-income");
+  const taxAmount = must(elements.taxAmount, "#tax-amount");
+  const taxReceipt = must(elements.taxReceipt, "#tax-receipt");
+  taxIncome.addEventListener("input", () => {
+    // Cambiare il reddito riattiva la stima automatica dell'IRPEF.
+    taxAmount.dataset["manual"] = "0";
+    renderTaxReceipt(ctx);
+  });
+  taxAmount.addEventListener("input", () => {
+    taxAmount.dataset["manual"] = "1";
+    renderTaxReceipt(ctx);
+  });
+  taxReceipt.addEventListener("click", event => {
+    const line = mustBe(event.target, Element, "bersaglio del click sullo scontrino").closest("[data-mission]");
+    if (!line) return;
+    const code = must(mustBe(line, HTMLElement, "[data-mission]").dataset["mission"], "data-mission");
+    state.taxFocus = state.taxFocus === code ? null : code;
+    renderTaxReceipt(ctx);
+    // Il render riscrive l'intero scontrino: il pulsante appena premuto viene distrutto
+    // e ricreato, quindi senza questa riga il fuoco tornerebbe al body e il nuovo
+    // aria-expanded non verrebbe mai annunciato. preventScroll perché la pagina non
+    // deve saltare a ogni apertura.
+    const reopened = taxReceipt.querySelector(`[data-mission="${CSS.escape(code)}"]`);
+    if (reopened) mustBe(reopened, HTMLElement, "[data-mission]").focus({ preventScroll: true });
+  });
+  elements.taxAverage?.addEventListener("click", () => {
+    taxIncome.value = "25820";
+    taxAmount.dataset["manual"] = "0";
+    renderTaxReceipt(ctx);
+  });
 }
