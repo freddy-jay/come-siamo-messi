@@ -1164,7 +1164,7 @@ export function renderHistory(ctx: AppContext): void {
     budgetDelta === null
       ? t`dato non disponibile`
       : budgetTiny
-        ? t`scarto di ${formatCompactMoney(Math.abs(budgetDelta))}, sotto la soglia di 50 milioni che usiamo noi`
+        ? t`scarto di ${formatCompactMoney(Math.abs(budgetDelta))}, sotto la soglia di 5000a0milioni che usiamo noi`
         : t`previsione definitiva meno legge di bilancio`;
   const publishedNote = state.valueMode === "real" ? t`rendiconto MEF · in euro ${state.inflationBaseYear}` : t`rendiconto MEF, competenza`;
   // Un valore sotto zero (il saldo netto, il saldo primario, il risparmio pubblico di molti anni)

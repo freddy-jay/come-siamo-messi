@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
 import { MINUS, NBSP, numberFormat, unbreakable } from "../src/site/text.ts";
 import { readSiteModule, siteModules } from "../scripts/site-modules.ts";
 
@@ -55,6 +56,36 @@ void test("fra la cifra e la sua unità lo spazio non va a capo, in italiano e i
     /\$\{formatters\.decimal\.format\(amount\)\}\\u00a0mld\\u00a0€/,
     "formatBillions (billions in leads.ts): 3.095,9 mld € tutto su una riga"
   );
+});
+
+// La stessa regola per le cifre scritte a mano, che il segnaposto qui sopra non vede: «100 €»,
+// «25.820 €», «50 milioni» nei moduli (commenti esclusi) e nel testo delle pagine statiche.
+const DIGIT_UNIT_AFTER_PLAIN_SPACE = /\d[ ](mila|milioni|mln|mld|miliardi|punti|€|thousand|million|billion|points)(?!\p{L})/gu;
+
+void test("le cifre scritte a mano si attaccano all'unità con lo spazio che non va a capo", () => {
+  const inModules = siteModules().flatMap(file =>
+    readSiteModule(file)
+      .split("\n")
+      .filter(line => !/^\s*(\/\/|\/?\*)/.test(line))
+      .flatMap(line => [...line.matchAll(DIGIT_UNIT_AFTER_PLAIN_SPACE)].map(match => `src/site/${file}: …${match[0]}`))
+  );
+  const pages = [
+    ...readdirSync("public")
+      .filter(name => name.endsWith(".html"))
+      .map(name => `public/${name}`),
+    ...readdirSync("public/en")
+      .filter(name => name.endsWith(".html"))
+      .map(name => `public/en/${name}`)
+  ];
+  assert.ok(pages.length >= 30, `pagine lette: ${pages.length}`);
+  const inPages = pages.flatMap(page => {
+    const text = readFileSync(page, "utf8")
+      .replace(/<!--[\s\S]*?-->/g, "")
+      .replace(/<script[\s\S]*?<\/script>/g, "")
+      .replace(/<[^>]+>/g, " ");
+    return [...text.matchAll(DIGIT_UNIT_AFTER_PLAIN_SPACE)].map(match => `${page}: …${match[0]}`);
+  });
+  assert.deepEqual([...inModules, ...inPages], [], "cifra e unità staccate da uno spazio normale: nei moduli \\u00a0, nelle pagine &nbsp;");
 });
 
 void test("ogni numero del sito passa da numberFormat", () => {

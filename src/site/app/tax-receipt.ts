@@ -311,7 +311,7 @@ export function renderTaxReceipt(ctx: AppContext): void {
   const spendingDataset = accounts.source.datasets.find(item => item.role === "spending-deep");
   must(ctx.elements.taxBoundary, "#tax-boundary").innerHTML = `
     <p>${t`<b>Come leggerlo.</b> La stima dell’IRPEF usa gli ${glossaryLink("scaglione", t`scaglioni`, LOCALE_TAG)} in vigore dal ${IRPEF_BRACKETS_SINCE} (${irpefBracketList(t, LOCALE_TAG)}), senza detrazioni, addizionali o bonus: la tua imposta reale può essere diversa.`}</p>
-    <p>${t`Il “reddito medio” del pulsante è il reddito complessivo medio dichiarato ai fini IRPEF: 25.820 €, statistiche del MEF sulle dichiarazioni 2025 (redditi 2024).`}</p>
+    <p>${t`Il “reddito medio” del pulsante è il reddito complessivo medio dichiarato ai fini IRPEF: 25.82000a0€, statistiche del MEF sulle dichiarazioni 2025 (redditi 2024).`}</p>
     <p>${t`Lo scontrino divide la tua IRPEF nelle proporzioni della spesa del rendiconto ${row.year}: le proporzioni sono del MEF, la divisione è un calcolo del portale, con le righe arrotondate all’euro in modo che sommino al totale. È un esercizio illustrativo, perché l’IRPEF finanzia il bilancio insieme a tutte le altre entrate e ai prestiti. I nomi delle voci sono riscritti in italiano corrente: quello ufficiale del rendiconto compare quando apri la riga.`}</p>
     <div class="tax-sources" id="tax-fonti">
       <strong>${t`MEF · Rendiconto generale dello Stato ${row.year}`}</strong>

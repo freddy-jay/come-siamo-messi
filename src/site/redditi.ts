@@ -172,7 +172,7 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
     [200000, null]
   ] as const;
   const broadBands: readonly BandRow[] = [
-    { label: "≤ 0 €", indices: [0, 1, 2] },
+    { label: "≤ 000a0€", indices: [0, 1, 2] },
     ...broadRanges.map(([lower, upper]) => ({
       label: upper === null ? t`oltre ${money(200000)}` : t`${lower / 1000}–${upper / 1000}\u00a0mila\u00a0€`,
       indices: data.bands.flatMap((band, i) =>
