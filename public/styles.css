@@ -1121,6 +1121,10 @@ html.nav-locked { overflow: hidden; }
 /* Le glosse che portano al vocabolario sono parole del testo: non prendono il grassetto e
    l'allineamento dei collegamenti che chiudono la nota (Previsto e speso, le fonti). */
 .account-source-note a.term-link { display: inline; font-weight: inherit; text-align: inherit; }
+/* Le glosse dentro una frase si toccano su 44px di altezza (D14) senza cambiare l'interlinea: il
+   riempimento verticale di un elemento in linea allarga la sua scatola, e quindi il bersaglio del
+   dito, ma non l'altezza della riga. Erano alte 21px nelle note di /previsto-e-speso. */
+a.term-link { padding-block: 12px; }
 .analysis-section { padding-top: 20px; background: var(--paper); }
 .analysis-section .section-heading { margin-bottom: 40px; }
 .analysis-toolbar { margin-bottom: 24px; display: flex; align-items: center; gap: 12px; }
