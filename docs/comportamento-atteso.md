@@ -727,6 +727,7 @@ Comportamenti che le fonti scritte non stabiliscono (visti solo nel codice, o no
 - SITO-72: il punto dell'anno scelto non disegnato sulle serie lunghe a 390 px [#39].
 - HOME-42: nomi tagliati nel diagramma a 390 px col flusso aperto [#37].
 - CAT-17: «Monthly» su `/en/catalogo` dà 0 famiglie [#38].
+- REG-07: nella classifica di /regioni il valore scritto sulla barra passa da due arrotondamenti (prima a due decimali, poi a uno): Emilia Romagna dice +13,4 e Veneto +13,3, la tabella e il riquadro +13,3 e +13,2 [#40].
 
 ### Eccezioni dichiarate
 
