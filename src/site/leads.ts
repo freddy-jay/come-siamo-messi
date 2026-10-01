@@ -332,3 +332,32 @@ export function incomeCardAnswer(t: Translate, formatters: MoneyFormatters, data
     sentence: t`è la classe del contribuente a metà classifica nell’anno d’imposta ${data.taxYear}: metà dei ${personRound(t, formatters, data.total)} che dichiarano sta sotto.`
   };
 }
+
+// /viaggio-di-un-euro: per lo stipendio medio, nell'ultimo anno pubblicato, quante delle 100 monete
+// del costo del lavoro arrivano nel carrello (la spesa media), come la prima scheda. Due frasi, due
+// elementi: la risposta in neretto (data-lead="euro-journey") e il resto, con la parola di gergo
+// spiegata (data-lead="euro-journey-detail"). Non si confronta con il 2002: nel 2024 Eurostat è
+// passata dal modello OCSE a quello del Centro comune di ricerca, e il confronto nel tempo sta
+// nella scheda storica, dove l'interruzione è segnata. I tre numeri li calcola
+// euroJourneyLeadInput (euro-journey-model.ts): leads.ts sta nel percorso critico di ogni pagina
+// e non si porta dietro il modello del viaggio.
+export interface EuroJourneyLeadInput {
+  readonly year: number;
+  // Lo stipendio lordo medio dell'anno, in euro.
+  readonly gross: number;
+  // Le monete su 100 che arrivano nel carrello.
+  readonly goods: number;
+}
+
+export interface EuroJourneyLead {
+  readonly answer: string;
+  readonly detail: string;
+}
+
+export function euroJourneyLead(t: Translate, formatters: MoneyFormatters, { year, gross: grossValue, goods }: EuroJourneyLeadInput): EuroJourneyLead {
+  const gross = t`${formatters.integer.format(Math.round(grossValue))}\u00a0€`;
+  return {
+    answer: t`Di 100 euro che costa il lavoro di chi guadagna lo stipendio medio, nel carrello ne arrivano ${goods}.`,
+    detail: t`Gli altri ${100 - goods} vanno in contributi, imposte sul reddito, IVA e accise. Lo stipendio medio è di ${gross} lordi l’anno nel ${year}: la media di chi lavora nell’industria e nei servizi.`
+  };
+}

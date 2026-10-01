@@ -17,7 +17,7 @@ const ANSWER = "--type-answer";
 const FIGURE = "--type-figure";
 
 // I componenti che portano una cifra: nessuno di loro può scriversi la misura da sé.
-const NUMBER_RULES = [".playground-answer b", ".playground-readout b", ".analysis-card-value b"] as const;
+const NUMBER_RULES = [".playground-answer b", ".playground-readout b"] as const;
 
 const rootBlock = (css: string): string => {
   const start = css.indexOf(":root {");

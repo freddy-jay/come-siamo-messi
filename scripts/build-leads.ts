@@ -17,11 +17,14 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { EN } from "../src/site/i18n/en.ts";
 import { growthLead, labourLead, taxLead } from "../src/site/come-va-model.ts";
+import { euroJourneyLeadInput } from "../src/site/euro-journey-model.ts";
 import {
   catalogCounts,
   catalogLead,
   debtCardAnswer,
   debtLead,
+  type EuroJourneyLead,
+  euroJourneyLead,
   executionLead,
   incomeCardAnswer,
   incomeLead,
@@ -42,6 +45,7 @@ import {
   isCatalogIndexSnapshot,
   isComeVaSnapshot,
   isDebtSnapshot,
+  isEuroJourneySnapshot,
   isEuropeWireSnapshot,
   isExecutionSnapshot,
   isIncomeSnapshot,
@@ -62,6 +66,12 @@ function snapshot<T>(file: string, guard: SnapshotGuard<T>): T {
   const payload: unknown = JSON.parse(readFileSync(path, "utf8"));
   if (!guard(payload)) throw new SnapshotShapeError(path.pathname, `snapshot ${file} fuori forma`);
   return payload;
+}
+
+// La frase del viaggio di un euro: i numeri dal modello, il testo da leads.ts.
+function journeyLead(t: Translate, locale: string): EuroJourneyLead | null {
+  const input = euroJourneyLeadInput(snapshot("euro-journey.json", isEuroJourneySnapshot));
+  return input === null ? null : euroJourneyLead(t, moneyFormatters(locale), input);
 }
 
 interface LeadContext {
@@ -109,7 +119,9 @@ export const LEADS: Readonly<Record<string, (context: LeadContext) => string | n
   "card-wealth-value": ({ t, locale }) => wealthCardAnswer(t, moneyFormatters(locale), snapshot("wealth.json", isWealthSnapshot))?.value ?? null,
   "card-wealth-sentence": ({ t, locale }) => wealthCardAnswer(t, moneyFormatters(locale), snapshot("wealth.json", isWealthSnapshot))?.sentence ?? null,
   "card-income-value": ({ t, locale }) => incomeCardAnswer(t, moneyFormatters(locale), snapshot("income.json", isIncomeSnapshot))?.value ?? null,
-  "card-income-sentence": ({ t, locale }) => incomeCardAnswer(t, moneyFormatters(locale), snapshot("income.json", isIncomeSnapshot))?.sentence ?? null
+  "card-income-sentence": ({ t, locale }) => incomeCardAnswer(t, moneyFormatters(locale), snapshot("income.json", isIncomeSnapshot))?.sentence ?? null,
+  "euro-journey": ({ t, locale }) => journeyLead(t, locale)?.answer ?? null,
+  "euro-journey-detail": ({ t, locale }) => journeyLead(t, locale)?.detail ?? null
 };
 
 function regionsLeadFor(t: Translate, locale: string): ReturnType<typeof regionsLead> {

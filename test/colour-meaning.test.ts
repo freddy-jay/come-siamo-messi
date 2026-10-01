@@ -23,18 +23,12 @@ const valuesOf = (rules: readonly { selector: string; body: string }[], selector
 
 // Il totale dello scontrino di /le-mie-tasse è la risposta della pagina (la tua IRPEF, divisa fra
 // le voci di spesa): era nell'inchiostro mentre ogni altra risposta del sito è primaria.
-const ANSWERS = [
-  ".analysis-card-value > div:first-child b",
-  ".playground-answer b",
-  ".question-slide-value",
-  ".europe-result-main > strong",
-  ".tax-receipt header b"
-] as const;
+// .analysis-card-value non c'è più: dopo #30, #37 e #39 nessuna scheda la usava (integrazione).
+const ANSWERS = [".playground-answer b", ".question-slide-value", ".europe-result-main > strong", ".tax-receipt header b"] as const;
 
-void test("la risposta è una sola ed è primaria; sulle schede scure prende l'accento chiaro", async () => {
+void test("la risposta è una sola ed è primaria", async () => {
   const rules = cssRules(await stylesheet());
   for (const selector of ANSWERS) assert.deepEqual(valuesOf(rules, selector, "color"), ["var(--primary)"], `${selector}: la risposta è var(--primary)`);
-  assert.deepEqual(valuesOf(rules, `.analysis-card-dark ${ANSWERS[0]}`, "color"), ["var(--on-dark-accent)"], "sulle schede scure il primario fa 2,36:1");
   assert.deepEqual(
     valuesOf(rules, ".playground-readout b", "color"),
     [],

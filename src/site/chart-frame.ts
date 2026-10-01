@@ -1,9 +1,8 @@
 // La cornice dei grafici che più pagine condividono, scritta una volta sola: il riquadro che si
-// rimisura quando cambia larghezza e la tabella che scorre sotto il grafico con la sua didascalia.
-// Prima vivevano in due copie, in come-va.ts (/lavoro, /crescita, /pressione-fiscale) e in
-// euro-journey.ts (/viaggio-di-un-euro), e una correzione fatta in una non arrivava all'altra: la
-// didascalia delle tabelle tagliata a 390px era stata sistemata solo sul viaggio. Il tooltip no:
-// quello del sito è chartTooltip in chart-theme.ts, che decide come appare ogni grafico.
+// rimisura quando cambia larghezza e la tabella che scorre sotto il grafico con la sua
+// didascalia. Prima vivevano in due copie, in come-va.ts (/lavoro, /crescita, /pressione-fiscale)
+// e in euro-journey.ts (/viaggio-di-un-euro). L'aspetto dei grafici (tooltip compreso) sta in
+// chart-theme.ts; qui c'è solo la loro cornice.
 //
 // Il modulo non tocca il DOM quando viene importato: come-va.ts lo importa staticamente e arriva
 // anche in Node, dove i test prendono le sue funzioni pure sui governi. ResizeObserver, setTimeout

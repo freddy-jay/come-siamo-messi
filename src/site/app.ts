@@ -820,20 +820,19 @@ async function initializeEuroJourney(): Promise<void> {
   const root = document.querySelector("[data-euro-journey]");
   if (!root) return;
   try {
-    const [snapshot, inflation, { mountEuroJourney, euroJourneyLead }] = await Promise.all([
+    const [snapshot, inflation, { mountEuroJourney, refreshEuroJourneyLead }] = await Promise.all([
       fetchJson("/data/euro-journey.json", isEuroJourneySnapshot),
       fetchJson("/data/inflation.json", isInflationSnapshot).catch((error: unknown) => {
         console.error(error);
         return null;
       }),
-      import("./euro-journey.ts")
+      import("./euro-journey.ts"),
+      echartsReady()
     ]);
     const journeyRoot = mustBe(root, HTMLElement, "[data-euro-journey]");
-    // La frase d'apertura sta nell'intestazione, fuori dal nodo che il modulo riscrive: il testo
-    // di riserva nell'HTML ha i numeri dell'ultima sincronizzazione, questa li rilegge dallo snapshot.
-    const lead = document.querySelector("[data-euro-lead]");
-    const sentence = euroJourneyLead(snapshot, { t, locale: LOCALE_TAG });
-    if (lead && sentence) lead.textContent = sentence;
+    // La frase d'apertura è già nell'HTML (scripts/build-leads.ts, dalla stessa euroJourneyLead):
+    // qui si riscrive solo se lo snapshot arrivato dice altro, così la pagina non si muove.
+    refreshEuroJourneyLead(snapshot, { t, locale: LOCALE_TAG });
     const drawJourney = (): void => {
       mountEuroJourney(journeyRoot, { snapshot, inflation }, { t, locale: LOCALE_TAG });
     };
@@ -843,6 +842,9 @@ async function initializeEuroJourney(): Promise<void> {
     console.error(error);
     root.textContent = t`I dati sul viaggio di un euro non sono disponibili in questo momento. Riprova ricaricando la pagina.`;
     root.setAttribute("role", "alert");
+  } finally {
+    // Le sagome dell'HTML tengono il posto finché la pagina non è disegnata, anche se fallisce.
+    root.removeAttribute("aria-busy");
   }
 }
 

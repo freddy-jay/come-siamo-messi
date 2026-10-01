@@ -25,7 +25,7 @@
     "sync:europe": "node scripts/sync-europe.ts && npm run build:leads",
     "sync:income": "node scripts/sync-income.ts",
     "sync:come-va": "node scripts/sync-come-va.ts",
-    "sync:euro-journey": "node scripts/sync-euro-journey.ts",
+    "sync:euro-journey": "node scripts/sync-euro-journey.ts && npm run build:leads",
     "sync:regions": "node scripts/sync-territorial-accounts.ts && node scripts/sync-state-spending-regions.ts",
     "build:site": "tsc -p tsconfig.site.json --noCheck",
     "build:leads": "node scripts/build-leads.ts",
