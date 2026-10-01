@@ -63,9 +63,9 @@
     <link rel="modulepreload" href="/types.js">
     <!-- precarichi:fine -->
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=211">
-    <link rel="stylesheet" href="/styles.css?v=211">
-    <script type="module" src="/app.js?v=211"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=213">
+    <link rel="stylesheet" href="/styles.css?v=213">
+    <script type="module" src="/app.js?v=213"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -93,6 +93,7 @@
       <section class="analysis-section" id="pensioni">
         <div class="section-heading">
           <div>
+            <p class="eyebrow"><span></span> Eurostat ESSPROS · Bilancio dello Stato</p>
             <h1 id="pensioni-title">Quanto costano le pensioni e chi le paga?</h1>
           </div>
           <p><b id="pensioni-intro-answer"></b> È la spesa contata da ESSPROS (le statistiche europee sulla protezione sociale): somma le pensioni pagate dall’INPS e dagli altri enti di previdenza. Nel bilancio dello Stato ne passa solo una parte.</p>
@@ -146,7 +147,7 @@
             </div>
             <div class="playground-readout" id="pension-readout"></div>
             <div class="playground-euro" id="pension-euro"></div>
-            <footer class="playground-foot"><p id="pension-source">Fonte: BDAP, bilancio dello Stato, missione 025 “Politiche previdenziali”.</p></footer>
+            <footer class="playground-foot"><details class="supporting-details card-method"><summary>Metodo e limiti</summary><p>Previsioni definitive di competenza della missione 025 “Politiche previdenziali” nel rendiconto dello Stato, dal 2008: spesa che il bilancio autorizza, non spesa pagata. La quota è il rapporto con le spese finali autorizzate dello stesso anno, calcolato dal portale; “Rivalutato a oggi” usa l’indice ISTAT dei prezzi al consumo.</p></details><p id="pension-source">Fonte: BDAP, bilancio dello Stato, missione 025 “Politiche previdenziali”.</p><button type="button" class="playground-share" data-share-card="pension-budget">Condividi</button></footer>
           </article>
         </details>
 
