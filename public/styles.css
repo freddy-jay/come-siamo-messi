@@ -2992,7 +2992,6 @@ i.mix-financial { background: var(--accent); }
    spiegazione a destra, così la riga resta sotto i 65 caratteri senza scatoline. Gli esempi
    stanno chiusi dietro un pulsante: il primo schermo è solo testo. Colori solo dai ruoli. */
 .vocabulary-page .section-heading { margin-bottom: 32px; }
-.vocabulary-loading { margin: 0; color: var(--muted); }
 .vocabulary-index { margin-bottom: 40px; display: grid; gap: 20px; }
 .vocabulary-index-group p { margin: 0 0 8px; color: var(--muted); font-size: 14px; font-weight: 700; }
 .vocabulary-index-group ul { margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; list-style: none; }
@@ -3063,7 +3062,9 @@ i.mix-financial { background: var(--accent); }
 .vocabulary-irpef-lines li { padding: 6px 0; display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line-soft); }
 .vocabulary-irpef-lines b { font-family: var(--font-mono); font-weight: 500; text-align: right; white-space: nowrap; }
 .vocabulary-irpef-lines li.is-empty { color: var(--muted); }
-.vocabulary-method { max-width: 960px; margin-top: 56px; padding-top: 32px; border-top: 1px solid var(--line); }
+.vocabulary-method { margin-top: 56px; padding-top: 32px; border-top: 1px solid var(--line); }
+/* Il filo sopra la nota arriva fino in fondo come quelli dei gruppi; il testo resta stretto. */
+.vocabulary-method > * { max-width: 960px; }
 .vocabulary-method > p { max-width: var(--measure); color: var(--ink-secondary); }
 .vocabulary-method ul { margin: 0 0 16px; padding-left: 20px; display: grid; gap: 8px; color: var(--ink-secondary); }
 
