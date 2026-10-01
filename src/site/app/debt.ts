@@ -243,7 +243,8 @@ function debtCompositionRows<Row>(rows: readonly Row[], keys: readonly (keyof Ro
 
 function debtUnavailableScene(ctx: AppContext, what: string): SceneView {
   const view = unavailableScene(t`Nessun anno con la scomposizione ${what} completa in questi dati.`, debtDatasetSource(ctx, null));
-  view.boundary = t`La scomposizione viene mostrata solo per gli anni in cui Eurostat pubblica tutte le sue componenti: una riga incompleta darebbe quote che non sommano al totale.`;
+  view.boundary = t`La scomposizione appare solo negli anni in cui Eurostat pubblica tutte le sue componenti.`;
+  view.method = t`Una riga incompleta darebbe quote che non sommano al totale.`;
   return view;
 }
 
@@ -406,8 +407,8 @@ function renderDebtStockScene(ctx: AppContext): SceneView {
       ) +
       otherMeasure +
       change,
-    boundary: t`Il debito è il totale accumulato in decenni, non quanto lo Stato prende in prestito quest’anno, e non coincide con i titoli emessi nell’anno.`,
-    method: `${t`È il debito di tutto il settore pubblico italiano messo insieme (Stato, Regioni, Comuni, enti di previdenza), contando una sola volta i debiti che questi enti hanno tra loro. È la misura che l’Europa usa per confrontare i paesi: in gergo si chiama debito di Maastricht.`} ${t`La quota sul PIL può scendere anche quando il debito in euro sale: succede quando il PIL cresce più del debito.`}`,
+    boundary: t`Il debito è il totale accumulato in decenni, non quanto lo Stato prende in prestito quest’anno.`,
+    method: `${t`È il debito di tutto il settore pubblico italiano messo insieme (Stato, Regioni, Comuni, enti di previdenza), contando una sola volta i debiti che questi enti hanno tra loro. È la misura che l’Europa usa per confrontare i paesi: in gergo si chiama debito di Maastricht.`} ${t`Non coincide con i titoli emessi nell’anno.`} ${t`La quota sul PIL può scendere anche quando il debito in euro sale: succede quando il PIL cresce più del debito.`}`,
     amounts: isGdp ? "share" : "euro",
     ...(isGdp ? {} : { money: { year: selected.year, nominalValue: stockRow?.euro ?? null } }),
     source: debtDatasetSource(ctx, isGdp ? "stockGdpShare" : "stockEuro")
@@ -646,8 +647,8 @@ function renderDebtMaturityScene(ctx: AppContext): SceneView {
     },
     readout: debtSliceAnswer(ctx, pick, row, DEBT_MATURITY_KEYS) + sinceFirst,
     // Senza la frase sulla durata all'emissione: l'occhiello sopra il grafico la dice già.
-    boundary: t`Un BTP trentennale emesso anni fa resta in “oltre 30 anni” anche quando manca poco al rimborso. Questa scheda non dice quindi quanto debito va rifinanziato nei prossimi dodici mesi: quella è la vita media residua, una misura diversa che questa serie non contiene.`,
-    method: t`Una quota più alta a breve termine espone a rifinanziamenti più frequenti, non necessariamente a un costo maggiore: il tasso pagato dipende dalle condizioni di mercato al momento dell’emissione.`,
+    boundary: t`Questa scheda non dice quanto debito scade nei prossimi dodici mesi.`,
+    method: `${t`Un BTP trentennale emesso anni fa resta in “oltre 30 anni” anche quando manca poco al rimborso: quanto manca lo dice la vita media residua, una misura diversa che questa serie non contiene.`} ${t`Una quota più alta a breve termine espone a rifinanziamenti più frequenti, non necessariamente a un costo maggiore: il tasso pagato dipende dalle condizioni di mercato al momento dell’emissione.`}`,
     amounts: "euro",
     source: debtDatasetSources(ctx, items)
   };
