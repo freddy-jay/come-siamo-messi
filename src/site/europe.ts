@@ -254,7 +254,7 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
           <p class="europe-chart-hint" data-missing></p>
           <details class="europe-history-details"><summary>${escapeHtml(t`Tutti i valori in tabella`)}</summary><div data-ranking></div><p class="europe-chart-hint" data-ranking-table-note></p></details>
         </div>
-        <footer class="playground-foot"><details class="supporting-details card-method"><summary>${escapeHtml(t`Metodo e limiti`)}</summary><div data-method></div></details><p data-ranking-source></p><button type="button" class="playground-share" data-share>${escapeHtml(t`Condividi`)}</button></footer>
+        <footer class="playground-foot"><p class="card-boundary">${escapeHtml(t`Stesso anno e stessa definizione Eurostat per tutti i paesi; la posizione è calcolata dal portale sui valori mostrati.`)}</p><details class="supporting-details card-method"><summary>${escapeHtml(t`Metodo e limiti`)}</summary><div data-method></div></details><p data-ranking-source></p><button type="button" class="playground-share" data-share>${escapeHtml(t`Condividi`)}</button></footer>
       </section>
       <details class="europe-panel europe-history-panel" id="${escapeHtml(panelId)}-storia" data-history-disclosure data-output open><summary><h2>${escapeHtml(t`Come è cambiato nel tempo?`)}</h2></summary>
         <p data-history-subject></p>
@@ -265,7 +265,7 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
         <div class="europe-history" data-history role="img"></div>
         <p class="europe-chart-hint" data-history-flags></p>
         <details class="europe-history-details"><summary>${escapeHtml(t`Apri tutti i valori storici`)}</summary><div class="europe-table-scroll" data-history-table></div><p class="europe-chart-hint" data-history-table-note></p></details>
-        <footer class="playground-foot"><details class="supporting-details card-method"><summary>${escapeHtml(t`Metodo e limiti`)}</summary><p data-history-method></p></details><p data-history-source></p><button type="button" class="playground-share" data-share>${escapeHtml(t`Condividi`)}</button></footer>
+        <footer class="playground-foot"><p class="card-boundary">${escapeHtml(t`Valori come li pubblica Eurostat oggi: i punti vuoti sono quelli che la fonte segnala (per esempio un valore provvisorio o stimato).`)}</p><details class="supporting-details card-method"><summary>${escapeHtml(t`Metodo e limiti`)}</summary><p data-history-method></p></details><p data-history-source></p><button type="button" class="playground-share" data-share>${escapeHtml(t`Condividi`)}</button></footer>
       </details></div>`;
 
   const el = (selector: string): HTMLElement => mustBe(host.querySelector(selector), HTMLElement, selector);

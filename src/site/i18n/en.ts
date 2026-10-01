@@ -1760,6 +1760,12 @@ export const EN: Readonly<Record<string, string>> = {
   "Rivalutazione del portale con l’indice ISTAT dei prezzi, in euro del {0}.": "Revalued by this site with the ISTAT price index, in {0}\u00a0euros.",
   "Link copiato": "Link copied",
   "Metodo e limiti": "Method and limits",
+  "Stesso anno e stessa definizione Eurostat per tutti i paesi; la posizione è calcolata dal portale sui valori mostrati.":
+    "Same year and same Eurostat definition for every country; the rank is calculated by this portal on the values shown.",
+  "Valori come li pubblica Eurostat oggi: i punti vuoti sono quelli che la fonte segnala (per esempio un valore provvisorio o stimato).":
+    "Values as Eurostat publishes them today: hollow points are the ones the source flags (for example a provisional or estimated value).",
+  "Solo il bilancio dello Stato, non la spesa pubblica totale: questi valori non si sommano e non si confrontano con quelli del residuo.":
+    "Only the State budget, not total public spending: these values do not add up with, and do not compare with, those of the residual.",
   Condividi: "Share",
   "Nel {0} in Italia le pensioni sono costate {1}.": "In {0}, pensions in Italy cost {1}.",
   "Fra il {0} e il {1} i beneficiari di pensioni di vecchiaia calano di {2} e quelli di invalidità crescono di {3} (calcolo del portale sui dati Eurostat).":

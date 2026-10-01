@@ -265,7 +265,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
       <div class="timeline-controls playground-years" data-years></div>
       <div class="playground-stage regions-stage"><div class="regions-stage-inner"><p class="regions-hint" data-hint></p><div class="regions-chart" data-chart role="img"></div><div data-notes></div>${controls ? `<div class="regions-controls">${controls}</div>` : ""}</div></div>
       <div class="playground-readout" data-readout></div>
-      <footer class="playground-foot">${tableDetails}<details class="supporting-details card-method"><summary>${escapeHtml(t`Metodo e limiti`)}</summary><p data-boundary></p><div class="regions-method" data-method></div></details><p data-source></p><button type="button" class="playground-share" data-share>${escapeHtml(t`Condividi`)}</button></footer>
+      <footer class="playground-foot"><p class="card-boundary" data-boundary></p>${tableDetails}<details class="supporting-details card-method"><summary>${escapeHtml(t`Metodo e limiti`)}</summary><div class="regions-method" data-method></div></details><p data-source></p><button type="button" class="playground-share" data-share>${escapeHtml(t`Condividi`)}</button></footer>
     </article>`;
 
   // Tutto sta dentro un contenitore nuovo a ogni montaggio: al cambio di tema app.ts rimonta la
@@ -875,15 +875,19 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
       [t`Regione`, unit],
       rows.map(row => [`${escapeHtml(row.name)} <small>${escapeHtml(row.official)}</small>`, format(row.value)])
     );
-    stateCard.boundary.textContent = t`Solo il bilancio dello Stato, quota attribuita alle regioni, al netto degli interessi sul debito: è quello che BDAP pubblica come Spesa Statale Regionalizzata. Perimetro diverso dai Conti Pubblici Territoriali su cui è calcolato il residuo: questi valori non si sommano e non si confrontano con quelli del residuo. Trentino-Alto Adige è pubblicato come una sola voce.`;
+    // Il limite resta una frase visibile in testa al piede; il perimetro per esteso sta in «Metodo e limiti».
+    stateCard.boundary.textContent = t`Solo il bilancio dello Stato, non la spesa pubblica totale: questi valori non si sommano e non si confrontano con quelli del residuo.`;
+    stateCard.method.innerHTML = `<p>${escapeHtml(t`Solo il bilancio dello Stato, quota attribuita alle regioni, al netto degli interessi sul debito: è quello che BDAP pubblica come Spesa Statale Regionalizzata. Perimetro diverso dai Conti Pubblici Territoriali su cui è calcolato il residuo: questi valori non si sommano e non si confrontano con quelli del residuo. Trentino-Alto Adige è pubblicato come una sola voce.`)}</p>`;
     mountYears(stateCard, snapshot.years, year, chosen => {
       state.stateYear = chosen;
     });
     stateCard.source.innerHTML = `${escapeHtml(t`Fonte: BDAP (MEF), Spesa Statale Regionalizzata, tavola “Territorio destinatario finale della spesa consolidata”, anno ${year}.`)} ${dataset?.observedAt ? escapeHtml(t`Dati osservati dalla fonte al ${date(dataset.observedAt)}.`) : ""} ${dataset ? `<a href="${escapeHtml(dataset.url)}" target="_blank" rel="noreferrer">${escapeHtml(t`Tavola BDAP`)} ↗</a>` : ""}`;
   }
 
+  // Il metodo dei Conti Pubblici Territoriali sta in «Metodo e limiti» delle due schede che li usano:
+  // chi condivide la storia di una regione porta con sé anche come è fatto il residuo.
   function renderMethod(): void {
-    residualCard.method.innerHTML = `
+    historyCard.method.innerHTML = residualCard.method.innerHTML = `
       <p><b>${escapeHtml(t`Che cosa c’è dentro.`)}</b> ${escapeHtml(t`Entrate e spese di Stato, Regioni, Province, Comuni ed enti di previdenza: i Conti Pubblici Territoriali lo chiamano “settore Pubblica Amministrazione consolidato”. Restano fuori le imprese pubbliche (per esempio Ferrovie o Poste), che i CPT contano in un insieme più largo, il “settore pubblico allargato”, non usato qui.`)}</p>
       <p><b>${escapeHtml(t`Il residuo lo calcoliamo noi.`)}</b> ${escapeHtml(t`I CPT pubblicano le entrate e le spese di ogni regione; la sottrazione è del portale ed è etichettata come tale. Dice dove i soldi pubblici entrano e dove escono in un anno, non chi “mantiene” chi.`)}</p>
       <p><b>${escapeHtml(t`Come i CPT assegnano i soldi ai territori.`)}</b> ${escapeHtml(t`Secondo la guida CPT del 2007, la spesa va alla regione in cui l’amministrazione lavora o investe (il posto di lavoro del personale, le opere), gli interessi sul debito dello Stato alla regione di chi ne detiene i titoli, le entrate alla regione in cui nasce la base su cui si pagano le imposte. La stessa guida avverte che con questi criteri la differenza fra entrate e spese non è un residuo fiscale in senso stretto: servirebbero correzioni, per esempio togliere gli interessi e ripartire per abitanti la spesa per difesa e sicurezza. Qui la differenza è calcolata sui dati come pubblicati, senza quelle correzioni. Dal 2022, per la spesa dei ministeri, i CPT partono dai dati della Ragioneria generale dello Stato.`)} <a href="${escapeHtml(`${CPT_GUIDE_URL}#page=91`)}" target="_blank" rel="noreferrer">${escapeHtml(t`Guida CPT del 2007, paragrafi 5.1 e 5.3`)} ↗</a> · <a href="${escapeHtml(`${CPT_UPDATE_2022_URL}#page=3`)}" target="_blank" rel="noreferrer">${escapeHtml(t`Aggiornamenti metodologici CPT del 2022`)} ↗</a> · <a href="${escapeHtml(accounts.source.methodUrl)}" target="_blank" rel="noreferrer">${escapeHtml(t`Sistema CPT`)} ↗</a></p>
