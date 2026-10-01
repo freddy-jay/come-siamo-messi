@@ -108,10 +108,12 @@ void test("il catalogo apre con una domanda, e filtri e atlante stanno a un tocc
       `${page}: le schede dell'atlante in un dettaglio (${lang})`
     );
   }
-  // Chi arriva da «Atlante dei sistemi» (/catalogo#atlante) trova le schede aperte.
+  // Chi arriva da «Atlante dei sistemi» (/catalogo#atlante) trova le schede aperte, e le ritrova
+  // aperte se le ha richiuse e tocca di nuovo quel link: l'ancora è la stessa, niente hashchange.
   const catalog = await readFile(new URL("../src/site/app/catalog.ts", import.meta.url), "utf8");
   assert.match(catalog, /window\.location\.hash === "#atlante"\) details\.open = true/);
   assert.match(catalog, /addEventListener\("hashchange", openOnAnchor\)/);
+  assert.match(catalog, /closest\('a\[href\$="#atlante"\]'\)\) details\.open = true/);
 });
 
 void test("il client non carica dati o asset da servizi esterni", async () => {

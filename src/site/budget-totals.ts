@@ -31,6 +31,31 @@ export interface RevenueCollectionTotals {
   collected: number;
 }
 
+// Le tre cifre della frase-risposta di /previsto-e-speso, al decimo di miliardo come le stampa
+// formatBillions. La differenza si fa sulle cifre già arrotondate, così la sottrazione che il
+// lettore fa a mente torna: 941,6 − 843,9 = 97,7, mentre sui valori pieni veniva 97,6.
+export interface ExecutionAnswerFigures {
+  readonly authorised: number;
+  readonly paid: number;
+  readonly unspent: number;
+}
+
+export function executionAnswerFigures(totals: SpendingExecutionTotals): ExecutionAnswerFigures {
+  const tenth = 100_000_000;
+  const authorised = Math.round(totals.definitive / tenth);
+  const paid = Math.round(totals.paidCompetence / tenth);
+  return { authorised: authorised * tenth, paid: paid * tenth, unspent: (authorised - paid) * tenth };
+}
+
+// Un importo come lo stampa formatCompactMoney: al decimo di miliardo, al decimo di milione o
+// all'euro. Le differenze fra cifre stampate nella stessa scheda si fanno su questi valori, così
+// «rimasto sulla carta» nel pannello «Voce per voce» dice 97,7 come la frase in cima alla pagina.
+export function asShownCompact(value: number): number {
+  const size = Math.abs(value);
+  const step = size >= 1_000_000_000 ? 100_000_000 : size >= 1_000_000 ? 100_000 : 1;
+  return Math.round(value / step) * step;
+}
+
 export function spendingExecutionTotals(row: BudgetExecutionYear): SpendingExecutionTotals {
   const totals: SpendingExecutionTotals = { initial: 0, variations: 0, definitive: 0, paidCompetence: 0, paidResiduals: 0 };
   for (const item of row.categories) {

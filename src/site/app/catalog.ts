@@ -284,6 +284,11 @@ export function renderAtlas(ctx: AppContext): void {
     };
     openOnAnchor();
     window.addEventListener("hashchange", openOnAnchor);
+    // Su /catalogo#atlante il collegamento del piè di pagina porta alla stessa ancora: l'indirizzo
+    // non cambia e hashchange non arriva, quindi un atlante richiuso si riapre al tocco del link.
+    document.addEventListener("click", event => {
+      if (event.target instanceof Element && event.target.closest('a[href$="#atlante"]')) details.open = true;
+    });
   }
   must(elements.atlasMethod, "#atlas-method").textContent = atlas.method;
   grid.innerHTML = atlas.profiles

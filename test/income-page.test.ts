@@ -221,9 +221,12 @@ void test("on the phone the table shows one age column, picked by its own menu",
       // intestazione, nove celle e il totale: undici celle per età
       assert.equal((table.innerHTML.match(new RegExp(`data-income-cohort="${key}"`, "g")) ?? []).length, 11, key);
     }
+    const drawn = table.innerHTML;
     picker.value = "25 - 44";
     fire(picker, "change");
     assert.equal(table.attrs["data-income-mobile-cohort"], "25 - 44");
+    // Cambiare colonna non ridisegna la tabella: un ridisegno chiudeva la fascia aperta.
+    assert.equal(table.innerHTML, drawn, "la tabella resta quella di prima, con le fasce aperte");
     assert.equal(get("income-age").value, "all", "la colonna della tabella non cambia il confronto personale");
     // Con le 34 classi la colonna scelta resta la stessa.
     fire(get("income-detail"), "click");

@@ -184,17 +184,13 @@ void test("il titolo di /le-mie-tasse è la domanda del menu, e lo scontrino vie
   const receipt = await readFile(new URL("../src/site/app/tax-receipt.ts", import.meta.url), "utf8");
   assert.match(
     receipt,
-    /t`Con un reddito di \$\{euroFormatter\.format\(income\)\} paghi circa \$\{euroFormatter\.format\(amount\)\} di IRPEF \(stima del portale\)\.`/
+    /t`Con un reddito di \$\{euroFormatter\.format\(income\)\} paghi circa \$\{euroFormatter\.format\(whole\)\} di IRPEF \(stima del portale\)\.`/
   );
   assert.match(
     receipt,
     /la voce più grande è “[^`]*”: \$\{numberArticle\(largestShare\)\}\$\{decimalFormatter\.format\(largestShare\)\}%, cioè \$\{euroFormatter\.format\(largest\.euros\)\}\./
   );
-  assert.match(
-    receipt,
-    /<header>[\s\S]*?<b>\$\{euroFormatter\.format\(Math\.round\(amount\)\)\}<\/b>[\s\S]*?<\/header>/,
-    "il totale dello scontrino è la tua IRPEF"
-  );
+  assert.match(receipt, /<header>[\s\S]*?<b>\$\{euroFormatter\.format\(whole\)\}<\/b>[\s\S]*?<\/header>/, "il totale dello scontrino è la tua IRPEF");
   assert.match(receipt, /<b>\$\{euroFormatter\.format\(item\.euros\)\}<\/b>/, "ogni riga mostra la sua parte della tua IRPEF");
   assert.match(receipt, /le spese autorizzate a tuo nome superano la tua IRPEF di circa \$\{euroFormatter\.format\(borrowed\)\} \(calcolo del portale\)\./);
 });
@@ -229,10 +225,34 @@ void test("le righe dello scontrino sommano alla tua IRPEF, euro per euro", asyn
     assert.ok(Math.abs(first.euros - (7100 * first.value) / total) < 1);
     assert.deepEqual(splitEuros(10, [1, 1, 1]), [4, 3, 3], "l'euro che avanza va alla riga più in alto a parità di resto");
     assert.deepEqual(splitEuros(0, [1, 2]), [0, 0]);
+    // Sotto l'euro l'IRPEF non si divide: 0,4 € non diventa tredici righe da 0 €. La pagina guarda
+    // l'IRPEF in euro interi (whole), non l'importo scritto.
+    assert.deepEqual(
+      splitReceipt(missions, 0.4).lines.map(line => line.euros),
+      splitReceipt(missions, 0.4).lines.map(() => 0)
+    );
+    // Le sottovoci di una riga aperta dividono gli euro della riga e sommano a quelli: arrotondate
+    // una per una, la riga 024 da 506 € aveva sottovoci che sommavano a 507 €.
+    const { missionBreakdown } = await import("../src/site/app/budget.ts");
+    const split = splitReceipt(missions, 7100);
+    for (const line of split.lines) {
+      const parts = line.code === "others" ? split.rest.map(mission => mission.value) : missionBreakdown(row, line.code).map(part => part.value);
+      if (parts.length < 2) continue;
+      assert.equal(
+        splitEuros(line.euros, parts).reduce((sum, part) => sum + part, 0),
+        line.euros,
+        `${line.code}: le sottovoci sommano ai ${line.euros} € della riga`
+      );
+    }
   } finally {
     if (descriptor) Object.defineProperty(globalThis, "document", descriptor);
     else Reflect.deleteProperty(globalThis, "document");
   }
+  // Il modulo usa proprio queste due divisioni, e guarda l'IRPEF in euro interi.
+  const receipt = await readFile(new URL("../src/site/app/tax-receipt.ts", import.meta.url), "utf8");
+  assert.match(receipt, /const partEuros = splitEuros\(\s*item\.euros,\s*parts\.map\(part => part\.value\)\s*\)/);
+  assert.match(receipt, /const whole = Math\.round\(amount\);/);
+  assert.doesNotMatch(receipt, /amount [<>]=? 0/, "le condizioni guardano whole, non l'importo scritto");
 });
 
 // Analisi e la sezione "Argomenti" non sono ancora pubblicate: le pagine restano nel

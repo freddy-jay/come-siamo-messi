@@ -22,7 +22,7 @@ import type {
 import type { BudgetCategoryLike } from "./budget.ts";
 import { budgetCategoryLabel } from "./budget.ts";
 import type { RevenueCollectionTotals, SpendingExecutionTotals } from "../budget-totals.ts";
-import { revenueCollectionTotals, spendingExecutionTotals } from "../budget-totals.ts";
+import { asShownCompact, revenueCollectionTotals, spendingExecutionTotals } from "../budget-totals.ts";
 import { echartsStage, mountStackedBar, mountStageTimeLine, stackedBarStage } from "./charts.ts";
 import { changePercent, decimalFormatter, escapeHtml, formatCompactMoney, formatPercent, numberFormatter } from "./format.ts";
 import { localized, ordinal, t } from "./i18n.ts";
@@ -160,7 +160,8 @@ function renderSpendingExecutionScene(ctx: AppContext, analyses: AnalysesSnapsho
       : (categories.find(item => item.code === selection["category"]) ?? spendingExecutionTotals(row));
   const scopeLabel = budgetScopeLabel(categories, selection["category"], true);
   const realization = data.definitive ? (data.paidCompetence / data.definitive) * 100 : null;
-  const unspent = data.definitive - data.paidCompetence;
+  // La differenza fra le due cifre come le stampa la tappa del percorso, così la sottrazione torna.
+  const unspent = asShownCompact(data.definitive) - asShownCompact(data.paidCompetence);
   return {
     title: t`Lo Stato ha speso quanto aveva previsto?`,
     lead: t`Seguiamo i soldi dal piano di inizio anno fino ai pagamenti effettivi.`,

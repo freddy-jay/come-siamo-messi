@@ -1547,8 +1547,11 @@ i.mix-financial { background: var(--stack-3); }
 .tax-facts { margin: 40px 0 0; }
 .tax-facts:empty { display: none; }
 .tax-facts .eyebrow { margin-bottom: 16px; }
-.tax-facts-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-.tax-facts-grid article { padding: 20px 24px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+/* Le quattro tessere hanno testi lunghi da una a cinque righe: in una griglia a due colonne la
+   più corta restava vuota per un terzo accanto alla più lunga. In due colonne di testo ognuna è
+   alta quanto il suo contenuto e le colonne si pareggiano da sole. */
+.tax-facts-grid { columns: 2; column-gap: 16px; }
+.tax-facts-grid article { break-inside: avoid; margin-bottom: 16px; padding: 20px 24px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
 .tax-facts-grid span { display: block; color: var(--primary); font-size: 12px; font-weight: 700; }
 .tax-facts-grid h4 { margin: 8px 0 8px; }
 .tax-facts-grid p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
@@ -1881,7 +1884,7 @@ dialog h3 { margin-top: 32px; }
   .tax-inputs { position: static; gap: 12px; }
   .tax-receipt { padding: 16px 20px 16px; }
   .tax-receipt-empty { min-height: 440px; }
-  .tax-facts-grid { grid-template-columns: 1fr; }
+  .tax-facts-grid { columns: 1; }
   .next-grid { grid-template-columns: 1fr; }
   .execution-grid { grid-template-columns: 1fr; }
   .accounts-section { padding-top: 16px; }
