@@ -71,7 +71,7 @@ export type PlaygroundId = "analysis" | "pensions" | "debt" | "wealth" | "homeAn
 // quando "nessuna voce aperta").
 export type SceneSelection = Record<string, string | number | null>;
 
-// Che cosa mostra una scheda, per l'interruttore «In euro di oggi»: le schede in euro lo
+// Che cosa mostra una scheda, per il commutatore «Come pubblicato / Rivalutato a oggi»: le schede in euro lo
 // prendono, quelle in quota o in conteggio no, e dicono perché. Dichiarato dalla scena, mai
 // dedotto: una scheda che non lo dichiara non prende né l'interruttore né la frase.
 export type SceneAmounts = "euro" | "share" | "count";
@@ -93,6 +93,9 @@ export interface SceneView {
   stage: string;
   readout: string;
   boundary: string;
+  // I dettagli del metodo, dentro «Metodo e limiti» nelle schede con l'anatomia; il limite della
+  // cifra (boundary) resta invece una frase visibile nel piede.
+  method?: string;
   source: string;
   mount?: (stage: HTMLElement) => void;
 }

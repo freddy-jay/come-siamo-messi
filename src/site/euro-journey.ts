@@ -94,6 +94,20 @@ function part(root: HTMLElement, selector: string): HTMLElement {
   return mustBe(root.querySelector(selector), HTMLElement, selector);
 }
 
+// Le scelte del lettore stanno nell'indirizzo (D30): ?profilo= per «Chi lavora» e ?anno= per il
+// litro di benzina. Si scrivono solo a un tocco o a un tasto, mai al passaggio del puntatore, e un
+// valore uguale a quello di partenza si toglie, così l'indirizzo della pagina intatta resta pulito.
+// «Condividi» manda l'indirizzo così com'è, e chi lo apre ritrova la stessa vista.
+const CASE_PARAM = "profilo";
+const FUEL_YEAR_PARAM = "anno";
+
+function writeChoice(name: string, value: string | null): void {
+  const url = new URL(window.location.href);
+  if (value === null) url.searchParams.delete(name);
+  else url.searchParams.set(name, value);
+  window.history.replaceState(window.history.state, "", url);
+}
+
 function reducedMotion(): boolean {
   return typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
@@ -289,7 +303,7 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
   // vista, «Metodo e limiti» da aprire, la fonte e «Condividi».
   const foot = (boundary: string, method: string, source: string, boundaryAttribute = ""): string => `
       <footer class="playground-foot">
-        <p${boundaryAttribute}>${boundary}</p>
+        <p class="card-boundary"${boundaryAttribute}>${boundary}</p>
         <details class="supporting-details card-method"><summary>${t`Metodo e limiti`}</summary>${method}</details>
         <p>${source}</p>
         <button type="button" class="playground-share" data-share>${t`Condividi`}</button>
@@ -309,6 +323,14 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
     echartsLibrary()?.getInstanceByDom(node)?.dispose();
   });
   const fuelYears = snapshot.fuel.years;
+  const latestFuelYear = must(fuelYears.at(-1), "ultimo anno dei carburanti").year;
+  const fromUrl = root.dataset["journeyUrlRead"] === undefined ? new URL(window.location.href).searchParams : null;
+  root.dataset["journeyUrlRead"] = "1";
+  const urlCase = fromUrl?.get(CASE_PARAM) ?? undefined;
+  if (isCaseId(urlCase)) root.dataset["journeyCase"] = urlCase;
+  const urlFuelYear = Number(fromUrl?.get(FUEL_YEAR_PARAM));
+  const sharedFuelYear = fuelYears.some(item => item.year === urlFuelYear);
+  if (sharedFuelYear) root.dataset["journeyFuelYear"] = String(urlFuelYear);
   const firstFuelYear = must(fuelYears[0], "primo anno dei carburanti").year;
   const averageGross = euros(earningsFor(findCase(snapshot, "average"), year).gross);
   root.innerHTML = `
@@ -350,7 +372,7 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
       </div>
       <div class="playground-readout" data-coins-readout></div>
       ${foot(
-        t`Monete calcolate dal portale su dati Eurostat; IVA e accise sono una stima. I contributi non sono soldi persi: pagano anche la pensione di chi li versa.`,
+        t`Calcolo del portale su dati Eurostat; IVA e accise sono una stima. I contributi pagano anche la pensione di chi li versa.`,
         `<p>${t`Costo del lavoro, stipendio lordo, contributi a carico del lavoratore, imposte sul reddito, assegni familiari e netto sono di Eurostat (${dataset("earnings")}): il modello fiscale con cui la Commissione europea confronta i paesi, per quattro casi tipo. Lo stipendio medio è il lordo medio di chi lavora nell’industria e nei servizi (le sezioni da B a N della classificazione NACE; fino al 2007 da C a K): ${averageGross} l’anno nel ${year}. I contributi del datore sono la differenza fra costo del lavoro e lordo. Verifica: il cuneo fiscale ricalcolato dal portale coincide con quello pubblicato da Eurostat (${dataset("taxWedge")}).`}</p>
         <p>${t`IVA e accise della spesa media sono il gettito di IVA e di accise e imposte di consumo di tutte le amministrazioni pubbliche (${dataset("taxes")}) diviso la spesa per consumi finali delle famiglie (${dataset("consumption")}): una stima del portale, un po’ per eccesso perché parte di IVA e accise la pagano imprese ed enti pubblici, un po’ per difetto perché altre imposte sui consumi restano fuori.`}</p>`,
         t`Fonte: Eurostat, ${dataset("earnings")} · ${dataset("taxes")} · ${dataset("consumption")}`
@@ -427,7 +449,7 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
       <div class="playground-readout" data-history-readout></div>
       ${foot(
         t`Calcolo del portale su dati Eurostat, con la spesa media.`,
-        `<p>${t`Fino al 2023 le stime sono dell’OCSE, dal 2024 del Centro comune di ricerca della Commissione (EUROMOD): ${breakSentence} I confronti si fanno dentro lo stesso metodo di calcolo.`}</p>`,
+        `<p>${t`Euro nel carrello su 100 euro di costo del lavoro, con la spesa media. Fino al 2023 le stime sono dell’OCSE, dal 2024 del Centro comune di ricerca della Commissione (EUROMOD): ${breakSentence} Sul grafico ogni interruzione è una linea tratteggiata, e i confronti si fanno dentro lo stesso metodo di calcolo.`}</p>`,
         t`Fonte: Eurostat, ${dataset("earnings")}`,
         " data-history-note"
       )}
@@ -453,7 +475,7 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
       </div>
       <div class="playground-readout" data-savings-values></div>
       ${foot(
-        t`Scenario calcolato dal portale: ogni anno il rendimento medio del BTP decennale, meno le tasse sugli interessi; i prezzi seguono l’indice ISTAT.`,
+        t`Scenario del portale: rendimento medio del BTP decennale, meno le tasse sugli interessi; prezzi secondo l’indice ISTAT.`,
         `<p>${t`Lo scenario dei 1.000 euro è un calcolo del portale: ogni anno la somma rende il rendimento medio del BTP decennale di quell’anno (${dataset("bondYield")}), meno le tasse sugli interessi dei titoli di Stato; il prezzo delle stesse cose segue l’indice ISTAT dei prezzi al consumo (NIC). Il livello dei prezzi del 2002 è ricavato dalla variazione del 2003 pubblicata da ISTAT. Non conta il bollo, le commissioni né le variazioni di prezzo dei titoli.`}</p>
         <p>${t`Le tasse sugli interessi dei titoli di Stato (BTP e BOT): ${snapshot.rates.governmentBonds.map(entry => `${rate(entry.rate)} (${escapeHtml(since(entry.since))})`).join(", ")}. Il bollo sugli investimenti non è contato: con il bollo il risultato sarebbe un po’ più basso.`}</p>`,
         `${t`Fonte: Eurostat, ${dataset("bondYield")}`}${
@@ -1000,11 +1022,9 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
           )
         : ""
     ].join("");
-    part(root, "[data-history-note]").textContent = !broken
-      ? t`Calcolo del portale su dati Eurostat, con la spesa media.`
-      : shownBreaks.length > 1
-        ? t`Calcolo del portale su dati Eurostat, con la spesa media. Dal ${firstBreak} Eurostat calcola in un altro modo (le linee tratteggiate segnano ogni interruzione): per questo i confronti si fermano al ${endYear}.`
-        : t`Calcolo del portale su dati Eurostat, con la spesa media. Dal ${firstBreak} Eurostat calcola in un altro modo (la linea tratteggiata): per questo i confronti si fermano al ${endYear}.`;
+    part(root, "[data-history-note]").textContent = broken
+      ? t`Calcolo del portale su dati Eurostat. Dal ${firstBreak} Eurostat calcola in un altro modo: i confronti si fermano al ${endYear}.`
+      : t`Calcolo del portale su dati Eurostat, con la spesa media.`;
     const chartNode = part(root, "[data-history-chart]");
     chartNode.setAttribute("aria-label", answer.textContent);
     if (charts.history) {
@@ -1100,7 +1120,7 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
   const renderSavings = (): void => {
     const note = part(root, "[data-savings-note]");
     if (inflation === null) {
-      note.textContent = t`L’indice dei prezzi ISTAT non è disponibile in questo momento: la scheda del risparmio non si può calcolare. Riprova ricaricando la pagina.`;
+      note.textContent = t`Manca l’indice dei prezzi ISTAT: lo scenario del risparmio non si può calcolare. Riprova ricaricando la pagina.`;
       part(root, "[data-savings-values]").hidden = true;
       part(root, "#journey-savings-more").hidden = true;
       return;
@@ -1277,6 +1297,7 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
     const caseButton = target?.closest("button[data-case]");
     if (caseButton instanceof HTMLElement && isCaseId(caseButton.dataset["case"])) {
       root.dataset["journeyCase"] = caseButton.dataset["case"];
+      writeChoice(CASE_PARAM, caseButton.dataset["case"] === "average" ? null : caseButton.dataset["case"]);
       renderCase();
       return;
     }
@@ -1299,6 +1320,7 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
       const picked = fuelYears[index]?.year;
       if (picked === undefined || picked === fuelYear().year) return;
       root.dataset["journeyFuelYear"] = String(picked);
+      writeChoice(FUEL_YEAR_PARAM, picked === latestFuelYear ? null : String(picked));
       renderFuel();
     };
     chart.getZr().on("click", event => {
@@ -1311,7 +1333,7 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
     node.setAttribute("role", "slider");
     node.setAttribute("aria-orientation", "horizontal");
     node.setAttribute("aria-valuemin", String(firstFuelYear));
-    node.setAttribute("aria-valuemax", String(must(fuelYears.at(-1), "ultimo anno dei carburanti").year));
+    node.setAttribute("aria-valuemax", String(latestFuelYear));
     node.addEventListener("keydown", event => {
       const index = fuelYears.findIndex(item => item.year === fuelYear().year);
       const next =
@@ -1335,6 +1357,9 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
   renderFuel();
   renderSavings();
   root.removeAttribute("aria-busy");
+  // Un link con l'anno del litro porta alla scheda della benzina, come i link condivisi delle altre
+  // schede del sito.
+  if (sharedFuelYear) part(root, "#journey-fuel").scrollIntoView({ block: "start" });
 }
 
 // La frase d'apertura della pagina, scritta dallo snapshot: il profilo medio, la spesa media e
