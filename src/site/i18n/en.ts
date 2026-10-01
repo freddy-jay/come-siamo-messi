@@ -902,7 +902,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Nessun anno con le medie di entrambe le fasce in questi dati.": "No year in this data has averages for both groups.",
   "Distanza fra il patrimonio medio del 10% più ricco e quello della metà meno ricca, dal {0} al {1}":
     "Gap between the average wealth of the richest 10% and that of the less wealthy half, from {0} to {1}",
-  "distanza fra il patrimonio medio delle due fasce · {0}": "gap between the average wealth of the two groups · {0}",
+  "distanza fra il patrimonio medio delle due fasce": "gap between the average wealth of the two groups",
   "In proporzione": "In proportion",
   "la misura ufficiale di concentrazione nello stesso anno": "the official measure of concentration in the same year",
   "Rincaro simulato": "Simulated price rise",
@@ -1563,7 +1563,7 @@ export const EN: Readonly<Record<string, string>> = {
   "stesso anno, quota del debito sul PIL": "same year, debt as a share of GDP",
   "{0}{1}\u00a0punti percentuali": "{0}{1}\u00a0percentage points",
   "variazione della quota sul PIL, calcolo del portale": "change in the share of GDP, calculated by this site",
-  "variazione dello stock (calcolo del portale), {0}": "change in the stock (calculated by this site), {0}",
+  "variazione dello stock, calcolo del portale": "change in the stock, calculated by this site",
   "anno pubblicato": "published year",
   "anni pubblicati": "published years",
   "somma delle cinque componenti italiane, calcolo del portale; il resto è in mano a investitori esteri":
@@ -1673,7 +1673,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Eurostat non segnala un’interruzione di serie in quegli anni e non ne spiega il motivo.":
     "Eurostat flags no break in the series in those years and gives no reason for the movement.",
   "{0}, {1}": "{0}, {1}",
-  "{0} su {1} · {2}": "{0} out of {1} · {2}",
   "Misura del grafico": "Chart measure",
   "La quota sul PIL può scendere anche quando il debito in euro sale: succede quando il PIL cresce più del debito.":
     "The share of GDP can fall even when the debt in euros rises: it happens when GDP grows faster than the debt.",
@@ -1683,11 +1682,11 @@ export const EN: Readonly<Record<string, string>> = {
   "la famiglia di mezzo": "the household in the middle",
   Mediana: "Median",
   Media: "Average",
-  "{0}, calcolo del portale · {1}": "{0}, calculated by this site · {1}",
+  "{0}, calcolo del portale": "{0}, calculated by this site",
   "Nel {0} la media è {1} volte la mediana (rapporto calcolato dal portale): i patrimoni grandi tirano su la media.":
     "In {0} the average is {1} times the median (a ratio calculated by this site): large fortunes pull the average up.",
-  "delle attività medie di una famiglia della fascia: {0} su {1} · {2}": "of the average assets of a household in the group: {0} out of {1} · {2}",
-  "delle attività delle famiglie: {0} su {1} · {2}": "of household assets: {0} out of {1} · {2}",
+  "delle attività medie di una famiglia della fascia: {0} su {1}": "of the average assets of a household in the group: {0} out of {1}",
+  "delle attività delle famiglie: {0} su {1}": "of household assets: {0} out of {1}",
   "attività meno {0} di mutui e altri debiti": "assets minus {0} of mortgages and other debts",
   "Per il {0} la ripartizione per fasce è incompleta: non ricalcoliamo le quote sulle sole fasce disponibili.":
     "For {0} the breakdown by group is incomplete: we do not recalculate the shares on the groups that are available.",
@@ -2076,7 +2075,8 @@ export const EN: Readonly<Record<string, string>> = {
     "Without counting interest the State account would be in surplus; it is interest that takes it to {0} in {1}.",
   "Interessi in quota sulle spese finali dello Stato, dal {0} al {1}": "Interest as a share of the State's final spending, {0} to {1}",
   "Spesa per interessi del conto dello Stato, dal {0} al {1}": "Interest spending in the State account, {0} to {1}",
-  "in gergo: saldo primario · {0}": "in jargon: primary balance · {0}",
+  "in gergo: saldo primario": "in jargon: primary balance",
+  "stesso anno": "same year",
   "Sono previsioni definitive del bilancio: la spesa che lo Stato autorizza per l’anno, non quella già pagata.":
     "These are final budget forecasts: the spending the State authorises for the year, not what has already been paid.",
   "Qui c’è solo il conto dello Stato (l’amministrazione centrale): il debito delle altre schede è quello di tutto il settore pubblico, Regioni, Comuni ed enti di previdenza compresi.":
@@ -2095,7 +2095,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Guadagno in euro della famiglia media di ogni fascia: {0}. Ogni fascia è anche un pulsante qui sotto, con il guadagno in percentuale del patrimonio che ha già.":
     "Gain in euros for the average household of each group: {0}. Each group is also a button below, with the gain as a percentage of the wealth it already has.",
   "Quanto guadagnerebbe la famiglia media di ogni fascia nel {0}": "How much the average household of each group would gain in {0}",
-  "guadagno della famiglia media della fascia · {0}": "gain for the average household of the group · {0}",
+  "guadagno della famiglia media della fascia": "gain for the average household of the group",
   primo: "first",
   secondo: "second",
   terzo: "third",

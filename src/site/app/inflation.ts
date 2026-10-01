@@ -71,6 +71,12 @@ export function revaluedValueNote(ctx: AppContext, year?: number): string {
   return ctx.state.valueMode === "real" ? euroValueModeNote(ctx, year) : "";
 }
 
+// La riga sotto una cifra in euro con la nota attaccata dopo « · » solo quando c'è.
+export function withRevaluedNote(ctx: AppContext, text: string, year?: number): string {
+  const note = revaluedValueNote(ctx, year);
+  return note ? `${text} · ${note}` : text;
+}
+
 // Sotto la cifra rivalutata, la cifra come la fonte l'ha pubblicata: il lettore vede tutte e due.
 // nominal è il valore dello snapshot, non quello già rivalutato (rivalutarlo due volte è l'errore
 // da evitare); derived dice che la cifra è un calcolo del portale e non un dato pubblicato.

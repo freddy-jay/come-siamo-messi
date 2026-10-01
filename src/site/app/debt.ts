@@ -35,7 +35,7 @@ import {
   numberArticle
 } from "./format.ts";
 import { LANG, t } from "./i18n.ts";
-import { euroValueModeNote, inflationFactor, samePriceBasis } from "./inflation.ts";
+import { inflationFactor, samePriceBasis, withRevaluedNote } from "./inflation.ts";
 import { type PlaygroundScene, metric, mountPlayground, stageSwitch, unavailableScene } from "./playground.ts";
 import { shareOf, unitViewFor } from "./state.ts";
 
@@ -137,7 +137,13 @@ function renderDebtInterestScene(ctx: AppContext): SceneView {
     : metric(
         t`Interessi, ${row.year}`,
         formatBillions(value),
-        `${share === null ? t`quota sulle spese finali non disponibile` : t`${decimalFormatter.format(share)}% delle spese finali dello Stato, calcolo del portale`} · ${euroValueModeNote(ctx, row.year)}`
+        withRevaluedNote(
+          ctx,
+          share === null
+            ? t`quota sulle spese finali non disponibile`
+            : t`${decimalFormatter.format(share)}% delle spese finali dello Stato, calcolo del portale`,
+          row.year
+        )
       );
   const publishedRow = ctx.state.accounts?.series.find(item => item.year === row.year);
   // Il metodo dice che cosa sono questi numeri, senza ripetere le cifre della testa: la sola cifra
@@ -180,7 +186,7 @@ function renderDebtInterestScene(ctx: AppContext): SceneView {
         }
       });
     },
-    readout: answer + metric(t`Il conto senza gli interessi`, primaryText, t`in gergo: saldo primario · ${euroValueModeNote(ctx, row.year)}`),
+    readout: answer + metric(t`Il conto senza gli interessi`, primaryText, withRevaluedNote(ctx, t`in gergo: saldo primario`, row.year)),
     boundary: t`Sono previsioni definitive del bilancio: la spesa che lo Stato autorizza per l’anno, non quella già pagata.`,
     method: `${story} ${t`Qui c’è solo il conto dello Stato (l’amministrazione centrale): il debito delle altre schede è quello di tutto il settore pubblico, Regioni, Comuni ed enti di previdenza compresi.`}`,
     // Anche nella vista in quota la scheda porta cifre in euro (gli interessi nella nota, il saldo
@@ -296,7 +302,7 @@ function debtSliceAnswer(ctx: AppContext, pick: BreakdownPick<DebtBarItem>, row:
   return metric(
     t`${pick.selected.short}, ${row.year}`,
     `${decimalFormatter.format(pick.share)}%`,
-    t`${formatCompactMoney(pick.selected.value)} su ${formatCompactMoney(pick.total)} · ${euroValueModeNote(ctx, row.year)}` + debtProvisionalNote(row, keys)
+    withRevaluedNote(ctx, t`${formatCompactMoney(pick.selected.value)} su ${formatCompactMoney(pick.total)}`, row.year) + debtProvisionalNote(row, keys)
   );
 }
 
@@ -355,10 +361,15 @@ function renderDebtStockScene(ctx: AppContext): SceneView {
   // L'altra misura dello stesso anno, sotto la risposta: la quota sul PIL può scendere mentre il
   // debito in euro sale, ed è l'equivoco più comune su questo numero. Nella vista in % la scheda
   // non segue la rivalutazione (lo dice la riga sotto le cifre), quindi qui gli euro restano come
-  // pubblicati, e la nota lo scrive.
+  // pubblicati: con «Rivalutato a oggi» acceso la nota lo scrive, con «Come pubblicato» lo dice già
+  // il commutatore della pagina.
   const otherMeasure = isGdp
     ? stockRow !== undefined && Number.isFinite(stockRow.euro)
-      ? metric(t`In euro`, formatCompactMoney(stockRow.euro), t`stesso anno, ${t`euro come pubblicati dalla fonte, senza rivalutazione`}`)
+      ? metric(
+          t`In euro`,
+          formatCompactMoney(stockRow.euro),
+          ctx.state.valueMode === "real" ? t`stesso anno, ${t`euro come pubblicati dalla fonte, senza rivalutazione`}` : t`stesso anno`
+        )
       : ""
     : stockRow !== undefined && Number.isFinite(stockRow.gdpShare)
       ? metric(t`In % del PIL`, `${decimalFormatter.format(stockRow.gdpShare)}%`, t`stesso anno, quota del debito sul PIL`)
@@ -370,9 +381,7 @@ function renderDebtStockScene(ctx: AppContext): SceneView {
       : metric(
           t`Dal ${first.year} al ${selected.year}`,
           isGdp ? t`${delta >= 0 ? "+" : ""}${decimalFormatter.format(delta)}\u00a0punti percentuali` : formatCompactMoney(delta, { signed: true }),
-          isGdp
-            ? t`variazione della quota sul PIL, calcolo del portale`
-            : t`variazione dello stock (calcolo del portale), ${euroValueModeNote(ctx, selected.year)}`
+          isGdp ? t`variazione della quota sul PIL, calcolo del portale` : withRevaluedNote(ctx, t`variazione dello stock, calcolo del portale`, selected.year)
         );
   return {
     controls: "",
@@ -414,7 +423,7 @@ function renderDebtStockScene(ctx: AppContext): SceneView {
       metric(
         `${selected.year}`,
         formatValue(selected.value),
-        (isGdp ? t`quota del debito pubblico sul PIL` : `${t`stock del debito pubblico consolidato`} · ${euroValueModeNote(ctx, selected.year)}`) + provisional
+        (isGdp ? t`quota del debito pubblico sul PIL` : withRevaluedNote(ctx, t`stock del debito pubblico consolidato`, selected.year)) + provisional
       ) +
       otherMeasure +
       change,
