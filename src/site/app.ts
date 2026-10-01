@@ -16,6 +16,7 @@ import {
   type AccountMeasure,
   type CatalogMode,
   type DriverMeasure,
+  type EuropeWireSnapshot,
   type SnapshotGuard,
   type UnitKey,
   type UnitMode,
@@ -26,7 +27,8 @@ import {
   isComeVaSnapshot,
   isDebtSnapshot,
   isEuroJourneySnapshot,
-  isEuropeSnapshot,
+  isEuropeDebtSnapshot,
+  isEuropeWireSnapshot,
   isHouseholdsSnapshot,
   isInflationSnapshot,
   isPensionsSnapshot,
@@ -743,13 +745,23 @@ async function initialize(context: AppContext): Promise<void> {
 void initialize(ctx);
 
 // Il confronto europeo si carica per conto suo: se i dati Eurostat non arrivano, la pagina
-// del debito pubblico resta comunque utilizzabile con i soli dati italiani.
+// del debito pubblico resta comunque utilizzabile con i soli dati italiani. /europa legge
+// europe.json intero; il confronto dentro /debito-pubblico, fermo sul debito, legge la sua fetta
+// (europe-debt.json, 11 KB invece di 51): due funzioni, una per indirizzo, come in page-start.ts.
 async function initializeEuropeComparison(): Promise<void> {
-  const root = document.querySelector("[data-europe]");
-  if (!root) return;
+  const root = document.querySelector("[data-europe-full]");
+  if (root) await mountEurope(root, fetchJson("/data/europe.json", isEuropeWireSnapshot));
+}
+
+async function initializeEuropeDebt(): Promise<void> {
+  const root = document.querySelector("[data-europe-debt]");
+  if (root) await mountEurope(root, fetchJson("/data/europe-debt.json", isEuropeDebtSnapshot));
+}
+
+async function mountEurope(root: Element, data: Promise<EuropeWireSnapshot>): Promise<void> {
   try {
     // Il confronto è fatto di grafici: la libreria parte insieme ai dati, non dopo.
-    const [snapshot, { mountEuropeComparison }] = await Promise.all([fetchJson("/data/europe.json", isEuropeSnapshot), import("./europe.ts"), echartsReady()]);
+    const [snapshot, { mountEuropeComparison }] = await Promise.all([data, import("./europe.ts"), echartsReady()]);
     // Il restringimento sta dentro il try apposta: se [data-europe] non fosse un nodo HTML
     // il codice di prima falliva qui su root.dataset, e il catch mostrava il messaggio di
     // ripiego. Con mustBe cambia il tipo dell'errore, non la strada che prende.
@@ -778,6 +790,7 @@ async function initializeEuropeComparison(): Promise<void> {
 }
 
 void initializeEuropeComparison();
+void initializeEuropeDebt();
 
 // Pagina Regioni: residuo fiscale (CPT, Presidenza del Consiglio) e spesa dello
 // Stato per regione (BDAP). Il modulo è caricato solo qui, come per Europa.

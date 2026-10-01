@@ -33,11 +33,7 @@ const JSON_OVER_BUDGET: Readonly<Record<string, { readonly ceilingKb: number; re
   "en/catalogo.html": { ceilingKb: 335, reason: "come la pagina italiana" },
   "analisi.html": { ceilingKb: 470, reason: "pagina non pubblicata (fuori dal menu), legge analyses.json intero" },
   "index.html": { ceilingKb: 490, reason: "le anomalie in fondo alla home leggono analyses.json intero, chiesto dopo i conti (page-start.ts, later)" },
-  "en/index.html": { ceilingKb: 490, reason: "come la pagina italiana" },
-  "debito-pubblico.html": { ceilingKb: 96, reason: "europe.json (65 KB) per il confronto europeo incluso nella pagina" },
-  "en/debito-pubblico.html": { ceilingKb: 96, reason: "come la pagina italiana" },
-  "europa.html": { ceilingKb: 65, reason: "europe.json porta tutte le serie dei 27 Stati in una volta" },
-  "en/europa.html": { ceilingKb: 65, reason: "come la pagina italiana" }
+  "en/index.html": { ceilingKb: 490, reason: "come la pagina italiana" }
 };
 
 // Il JavaScript ha un tetto più stretto dei 170 KB di D35: il peso di oggi più il 3% circa, così

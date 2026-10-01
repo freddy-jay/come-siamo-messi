@@ -132,12 +132,20 @@ export function ranking(snapshot: EuropeSeriesHolder, metric: EuropeMetric, unit
   };
 }
 
-// I primi cinque della classifica restano quelli veri; se l'Italia non c'è, prende il posto
-// del quinto, così le altre quattro posizioni non cambiano.
-export function featuredCountries<Row extends { readonly geo: string }>(rows: readonly Row[]): readonly Row[] {
-  const first = rows.slice(0, 5);
-  const italy = rows.find(row => row.geo === "IT");
-  return italy && !first.some(row => row.geo === "IT") ? [...first.slice(0, 4), italy] : first;
+// I paesi della domanda della pagina («E rispetto ai francesi? Ai tedeschi?»): l'Italia, la
+// Francia e la Germania stanno sempre nella classifica breve e nella serie storica di partenza.
+export const FEATURED_ANCHORS: readonly string[] = ["IT", "FR", "DE"];
+
+// Cinque righe della classifica, nell'ordine vero: i tre paesi della domanda (quelli con un dato) e,
+// fino a cinque, i primi della classifica. Prima erano i primi cinque con l'Italia al posto del
+// quinto, e la Germania, undicesima per debito, non compariva.
+export function featuredCountries<Row extends { readonly geo: string }>(rows: readonly Row[], size = 5): readonly Row[] {
+  const picked = new Set(rows.filter(row => FEATURED_ANCHORS.includes(row.geo)).map(row => row.geo));
+  for (const row of rows) {
+    if (picked.size >= size) break;
+    picked.add(row.geo);
+  }
+  return rows.filter(row => picked.has(row.geo));
 }
 
 // --- colori dei confronti fra paesi ------------------------------------------------------------
@@ -146,6 +154,16 @@ export function featuredCountries<Row extends { readonly geo: string }>(rows: re
 // grigio degli aggregati, le quattro tinte dei paesi e la mappa paese-tinta) stanno in
 // public/theme.js, che li legge dal blocco :root di public/styles.css.
 //
+// La tinta di ogni paese come la chiede il design system (D22): segue il paese, mai il posto in
+// lista. I quattro paesi con una tinta fissa (`fixed`: Germania, Francia, Spagna, Paesi Bassi)
+// prendono la loro; tutti gli altri la tinta neutra, e si riconoscono dal nome scritto in fondo
+// alla linea. Con assignCountryColors la Grecia, in elenco prima della Germania, prendeva il viola
+// che sulle altre pagine è della Germania. Italia e aggregati hanno colori propri e non passano
+// di qui.
+export function fixedCountryColors(geos: readonly string[], fixed: Readonly<Record<string, string>>, neutral: string): Map<string, string> {
+  return new Map(geos.filter(geo => geo !== "IT" && !AGGREGATES.includes(geo)).map(geo => [geo, fixed[geo] ?? neutral]));
+}
+
 // Assegna una tinta a ogni paese selezionato, data la palette. I paesi con una tinta fissa
 // (`fixed`, la mappa DE/FR/ES/NL di theme.js) prendono sempre la loro, anche se la teneva un
 // paese senza tinta fissa: è l'unico caso in cui una linea già disegnata cambia colore. Gli
@@ -183,3 +201,7 @@ export function assignCountryColors(
   }
   return colors;
 }
+
+// Le voci del menu "Che cosa confrontiamo": lo snapshot pubblica anche le due serie di
+// popolazione, che servono solo al calcolo per abitante.
+export type EuropeChartMetric = Exclude<EuropeMetric, "populationAverage" | "populationJanuary">;

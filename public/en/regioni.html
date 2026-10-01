@@ -66,6 +66,7 @@
     <link rel="modulepreload" href="/irpef.js" fetchpriority="low">
     <link rel="modulepreload" href="/leads.js" fetchpriority="low">
     <link rel="modulepreload" href="/page-start.js" fetchpriority="low">
+    <link rel="modulepreload" href="/regioni-model.js" fetchpriority="low">
     <link rel="modulepreload" href="/regioni.js" fetchpriority="low">
     <link rel="modulepreload" href="/text.js" fetchpriority="low">
     <link rel="modulepreload" href="/theme.js" fetchpriority="low">
@@ -96,16 +97,36 @@
     </header>
 
     <main id="contenuto">
-      <section class="analysis-section regions-page" id="regioni">
-        <div class="section-heading question-heading">
+      <section class="analysis-section" id="regioni">
+        <div class="section-heading">
           <div>
+            <p class="eyebrow"><span></span> Conti Pubblici Territoriali · Presidenza del Consiglio</p>
             <h1 id="regioni-title">Which regions pay in<br> more than they receive?</h1>
           </div>
-          <!-- regioni.js writes the answer in figures into the span as soon as the data arrives, for the
-               year chosen in the ranking; the definition of the residual stays here, even without JavaScript. -->
-          <p><span data-regions-lead></span> The gap between what a territory pays in and what it receives is called the <a class="term-link" href="/en/vocabolario#residuo-fiscale">fiscal residual</a>: it is a calculation by this portal on the Territorial Public Accounts (CPT, Conti Pubblici Territoriali) of the Prime Minister’s Office.</p>
+          <!-- npm run build:leads writes the answer in figures from territorial-accounts.json (regionsLead,
+               regioni-model.ts); regioni.js rewrites it only when the reader picks another year. -->
+          <p><b data-regions-lead data-lead="regions">In 2023, 9 territories out of 21 (19 regions plus Trento and Bolzano) paid in more than they received.</b> <span data-lead="regions-ends">At the top, Lombardia, with a residual of +52.5 bn €; at the bottom, Sicilia, with −17.5 bn €.</span> The gap between what a territory pays in and what it receives is called the <a class="term-link" href="/en/vocabolario#residuo-fiscale">fiscal residual</a>: it is a calculation by this portal on the Territorial Public Accounts (CPT, Conti Pubblici Territoriali) of the Prime Minister’s Office.</p>
         </div>
-        <div id="regions-explorer" data-regions aria-busy="true"><p>Loading official data…</p></div>
+        <div id="regions-explorer" data-regions aria-busy="true">
+          <p class="visually-hidden">Loading official data…</p>
+          <!-- Sagome: la stessa struttura che regioni.js disegna (risposta, fila degli anni, grafico, cifre),
+               una riga di testo per riga; il primo disegno le sostituisce senza spostare lo schermo. -->
+          <div aria-hidden="true">
+          <article class="analysis-playground playground-split" data-skeleton aria-busy="true">
+            <header class="playground-head"><div><div class="playground-answer"></div></div></header>
+            <div class="timeline-controls playground-years"></div>
+            <div class="playground-stage regions-stage"><div class="regions-stage-inner"><p class="regions-hint">&nbsp;</p><div class="regions-chart tall"></div></div></div>
+            <div class="playground-readout"><div class="skeleton-metric"></div><div class="skeleton-metric"></div></div>
+          </article>
+          <article class="analysis-playground playground-split" data-skeleton aria-busy="true">
+            <header class="playground-head"><div><p class="regions-hint">&nbsp;</p><div class="playground-answer"></div></div></header>
+            <div class="timeline-controls playground-years"></div>
+            <div class="playground-stage regions-stage"><div class="regions-stage-inner"><p class="regions-hint">&nbsp;</p><div class="regions-chart"></div></div></div>
+            <div class="playground-readout"><div class="skeleton-metric"></div><div class="skeleton-metric"></div></div>
+          </article>
+          <details class="page-detail"><summary>How much does the State spend in each region?</summary></details>
+          </div>
+        </div>
         <noscript><p>Enable JavaScript to explore the data. <a href="https://politichecoesione.governo.it/it/politica-di-coesione/misurazione-valutazione-e-trasparenza/la-misurazione-delle-politiche-di-coesione/conti-pubblici-territoriali-cpt/i-dati/catalogo-open-cpt/">Open CPT catalogue</a></p></noscript>
         <p class="next-chapter"><a href="/en/le-mie-tasse">And the taxes you pay, where do they go? See your receipt&nbsp;→</a></p>
       </section>

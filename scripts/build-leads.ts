@@ -18,7 +18,18 @@ import { pathToFileURL } from "node:url";
 import { EN } from "../src/site/i18n/en.ts";
 import { debtLead, moneyFormatters, pensionsLead, translator, wealthLead } from "../src/site/leads.ts";
 import { escapeHtml } from "../src/site/text.ts";
-import { type SnapshotGuard, type Translate, isDebtSnapshot, isPensionsSnapshot, isWealthSnapshot } from "../src/site/types.ts";
+import {
+  type SnapshotGuard,
+  type Translate,
+  isDebtSnapshot,
+  isEuropeWireSnapshot,
+  isPensionsSnapshot,
+  isTerritorialAccountsSnapshot,
+  isWealthSnapshot
+} from "../src/site/types.ts";
+import { decodeEuropeSnapshot } from "../src/site/europe-wire.ts";
+import { defaultEuropeChoice, europeLead } from "../src/site/europe-lead.ts";
+import { regionsLead } from "../src/site/regioni-model.ts";
 import { pageLanguage, sitePages, type PageLanguage } from "./build-preloads.ts";
 import { ScriptError, SnapshotShapeError } from "./errors.ts";
 
@@ -42,8 +53,27 @@ interface LeadContext {
 export const LEADS: Readonly<Record<string, (context: LeadContext) => string | null>> = {
   pensions: ({ t, locale }) => pensionsLead(t, moneyFormatters(locale), snapshot("pensions.json", isPensionsSnapshot)),
   debt: ({ t, locale, lang }) => debtLead(t, moneyFormatters(locale), lang, snapshot("debt.json", isDebtSnapshot)),
-  wealth: ({ t, locale }) => wealthLead(t, moneyFormatters(locale), snapshot("wealth.json", isWealthSnapshot))
+  wealth: ({ t, locale }) => wealthLead(t, moneyFormatters(locale), snapshot("wealth.json", isWealthSnapshot)),
+  // /regioni: la risposta in grassetto e le due estremità della classifica, per l'ultimo anno (la
+  // scelta di partenza della pagina). Due elementi perché la frase ha una parte in grassetto.
+  regions: ({ t, locale }) => regionsLeadFor(t, locale)?.answer ?? null,
+  "regions-ends": ({ t, locale }) => regionsLeadFor(t, locale)?.ends ?? null,
+  // /europa: debito in % del PIL, ultimo anno comune a Italia e UE-27, come alla prima resa.
+  europe: ({ t, locale }) => europeLeadFor(t, locale)?.answer ?? null,
+  "europe-context": ({ t, locale }) => europeLeadFor(t, locale)?.context ?? null
 };
+
+function regionsLeadFor(t: Translate, locale: string): ReturnType<typeof regionsLead> {
+  const accounts = snapshot("territorial-accounts.json", isTerritorialAccountsSnapshot);
+  const year = accounts.years.at(-1);
+  return year === undefined ? null : regionsLead(t, locale, accounts, year);
+}
+
+function europeLeadFor(t: Translate, locale: string): ReturnType<typeof europeLead> {
+  const data = decodeEuropeSnapshot(snapshot("europe.json", isEuropeWireSnapshot));
+  const choice = defaultEuropeChoice(data);
+  return choice === null ? null : europeLead(t, locale, data, choice);
+}
 
 export function leadContext(lang: PageLanguage): LeadContext {
   return lang === "en" ? { t: translator(EN), locale: "en-GB", lang } : { t: translator({}), locale: "it-IT", lang };
