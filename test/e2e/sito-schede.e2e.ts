@@ -17,7 +17,9 @@ import {
   startE2E,
   toConfirm,
   waitForData,
-  type Lang
+  type Lang,
+  toggleEuroSwitch,
+  euroSwitchChecked
 } from "./harness.ts";
 
 const run = await startE2E();
@@ -337,7 +339,7 @@ check(
     await dragYears(page, chart, 1995, 2015);
     const uncovered = await compareText(chart);
     assert.match(uncovered, /L’indice ISTAT non copre uno dei due anni/, `anno scoperto: «${uncovered}»`);
-    await page.locator("#pensions-playground .euro-switch").click();
+    await toggleEuroSwitch(page.locator("#pensions-playground .euro-switch"));
     await settle(page);
     await dragYears(page, chart, 2005, 2015);
     const real = await compareText(chart);
@@ -376,7 +378,7 @@ check(
   "con «In euro di oggi» acceso, un anno coperto dall'indice ISTAT e uno scoperto: nessuna differenza fra basi diverse, e il pannello dice come fare",
   async ({ open }) => {
     const page = await open("/pensioni", sizeFor(1280));
-    await page.locator("#pensions-playground .euro-switch").click();
+    await toggleEuroSwitch(page.locator("#pensions-playground .euro-switch"));
     await settle(page);
     const chart = chartOf(page, "#pensions-playground");
     await dragYears(page, chart, 1995, 2010);
@@ -572,13 +574,16 @@ check(
     const switches = page.locator(".euro-switch");
     const count = await switches.count();
     assert.ok(count >= 3, `${count} interruttori`);
-    const states = async (): Promise<readonly (string | null)[]> => switches.evaluateAll(nodes => nodes.map(node => node.getAttribute("aria-checked")));
+    const states = async (): Promise<readonly (string | null)[]> =>
+      switches.evaluateAll(nodes =>
+        nodes.map(node => (node.getAttribute("data-euro-state") === "real" ? "true" : node.getAttribute("data-euro-state") === "nominal" ? "false" : null))
+      );
     assert.deepEqual(new Set(await states()), new Set(["false"]));
     await switches.first().click();
     await settle(page);
     assert.deepEqual(new Set(await states()), new Set(["true"]), "tutte le schede passano agli euro di oggi");
     assert.equal(new URL(page.url()).searchParams.get("euro"), "oggi", "l'indirizzo prende ?euro=oggi");
-    await page.locator(".euro-switch").nth(1).click();
+    await toggleEuroSwitch(page.locator(".euro-switch").nth(1));
     await settle(page);
     assert.deepEqual(new Set(await states()), new Set(["false"]), "spegnendolo tutto torna come pubblicato");
     assert.equal(new URL(page.url()).searchParams.has("euro"), false, "euro esce dall'indirizzo");
@@ -593,9 +598,9 @@ check(
     const page = await open("/pensioni", sizeFor(1280));
     const card = page.locator("#pensions-playground");
     const before = normalizeText(await card.locator("[data-playground-answer]").innerText());
-    await card.locator(".euro-switch").click();
+    await toggleEuroSwitch(card.locator(".euro-switch"));
     await settle(page);
-    assert.equal(await card.locator(".euro-switch").getAttribute("aria-checked"), "true");
+    assert.equal(await euroSwitchChecked(card.locator(".euro-switch")), "true");
     const after = normalizeText(await card.locator("[data-playground-answer]").innerText());
     assert.notEqual(after, before, "la cifra grande è cambiata");
     assert.match(after, /come pubblicat/i, `sotto la cifra rivalutata c'è la cifra come pubblicata: «${after}»`);
@@ -614,7 +619,11 @@ for (const entry of [
 ] as const) {
   check(run, "SITO-57", `${entry.path}?euro=oggi si apre già in euro di oggi`, async ({ open }) => {
     const page = await open(`${entry.path}?euro=oggi`, sizeFor(1280));
-    const states = await page.locator(".euro-switch").evaluateAll(nodes => nodes.map(node => node.getAttribute("aria-checked")));
+    const states = await page
+      .locator(".euro-switch")
+      .evaluateAll(nodes =>
+        nodes.map(node => (node.getAttribute("data-euro-state") === "real" ? "true" : node.getAttribute("data-euro-state") === "nominal" ? "false" : null))
+      );
     assert.ok(states.length >= 1);
     assert.deepEqual(new Set(states), new Set(["true"]), `${entry.name}: tutte le schede in euro di oggi`);
   });
@@ -632,7 +641,11 @@ toConfirm(run, "SITO-57", "passando a un'altra pagina la scelta non si porta die
   await page.locator('#nav-group-stato a[href="/debito-pubblico"]').click();
   await page.waitForURL(url => url.pathname === "/debito-pubblico");
   await waitForData(page);
-  const states = await page.locator(".euro-switch").evaluateAll(nodes => nodes.map(node => node.getAttribute("aria-checked")));
+  const states = await page
+    .locator(".euro-switch")
+    .evaluateAll(nodes =>
+      nodes.map(node => (node.getAttribute("data-euro-state") === "real" ? "true" : node.getAttribute("data-euro-state") === "nominal" ? "false" : null))
+    );
   observe("interruttori sull'altra pagina", states);
   observe("indirizzo", page.url());
   assert.deepEqual(new Set(states), new Set(["false"]));
@@ -704,7 +717,7 @@ check(
     const page = await open("/pensioni", { ...sizeFor(390), share: "system", touch: true });
     const spend = page.locator("#pensions-playground");
     await spend.scrollIntoViewIfNeeded();
-    await spend.locator(".euro-switch").click();
+    await toggleEuroSwitch(spend.locator(".euro-switch"));
     await spend.locator("[data-compare-start]").click();
     await settle(page);
     await spend.locator(".playground-share").click();

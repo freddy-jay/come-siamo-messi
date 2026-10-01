@@ -23,7 +23,9 @@ import {
   startE2E,
   toConfirm,
   waitForData,
-  type OpenOptions
+  type OpenOptions,
+  toggleEuroSwitch,
+  euroSwitchChecked
 } from "./harness.ts";
 import { E2EError, PROJECT_ROOT } from "./services.ts";
 import {
@@ -393,7 +395,7 @@ check(
     const plain = await open(DEB_PATH);
     assert.equal(await textOf(plain.locator("#debito-intro-answer")), expected);
     const revalued = await open(`${DEB_PATH}?euro=oggi`);
-    assert.equal((await revalued.locator('.euro-switch[aria-checked="true"]').count()) > 0, true, "la pagina si apre in euro di oggi");
+    assert.equal((await revalued.locator('.euro-switch[data-euro-state="real"]').count()) > 0, true, "la pagina si apre in euro di oggi");
     assert.equal(await textOf(revalued.locator("#debito-intro-answer")), expected, "la frase resta come pubblicata");
   }
 );
@@ -573,9 +575,9 @@ async function openRealStock(open: (path: string, options?: OpenOptions) => Prom
   const card = stockCard(page);
   await card.locator('[data-stage-value="euro"]').click();
   await settle(page);
-  await card.locator(".euro-switch").click();
+  await toggleEuroSwitch(card.locator(".euro-switch"));
   await settle(page);
-  assert.equal(await card.locator(".euro-switch").getAttribute("aria-checked"), "true", "«In euro di oggi» acceso");
+  assert.equal(await euroSwitchChecked(card.locator(".euro-switch")), "true", "«In euro di oggi» acceso");
   return { page, card };
 }
 
@@ -638,9 +640,9 @@ check(
     const page = await open(DEB_PATH, { width: 1280, height: HEIGHTS[1280] });
     const card = page.locator("#debt-interest");
     assert.ok((await card.locator(".recent-years .year-chip").count()) >= 3, "la fila degli anni c'è");
-    await card.locator(".euro-switch").click();
+    await toggleEuroSwitch(card.locator(".euro-switch"));
     await settle(page);
-    assert.equal(await card.locator(".euro-switch").getAttribute("aria-checked"), "true");
+    assert.equal(await euroSwitchChecked(card.locator(".euro-switch")), "true");
     await card.locator('.recent-years .year-chip[data-year="2023"]').click();
     await settle(page);
     const row = must(

@@ -20,7 +20,9 @@ import {
   settle,
   startE2E,
   toConfirm,
-  waitForData
+  waitForData,
+  toggleEuroSwitch,
+  euroSwitchChecked
 } from "./harness.ts";
 import { decodeEuropeSnapshot } from "../../src/site/europe-wire.ts";
 import { E2EError } from "./services.ts";
@@ -1720,9 +1722,9 @@ check(run, "RIC-13", "«Come stimiamo la posizione» spiega il metodo; «In euro
   const text = plain(await method.innerText());
   assert.match(text, /la posizione è stimata dal portale per interpolazione: per questo diciamo “circa”/);
   assert.match(text, /Questa scheda resta come pubblicata, senza rivalutazione/);
-  await page.locator("#wealth-playground-euro .euro-switch").click();
+  await toggleEuroSwitch(page.locator("#wealth-playground-euro .euro-switch"));
   await settle(page);
-  assert.equal(await page.locator("#wealth-playground-euro .euro-switch").getAttribute("aria-checked"), "true");
+  assert.equal(await euroSwitchChecked(page.locator("#wealth-playground-euro .euro-switch")), "true");
   const after = plain(await page.locator("#wealth-placement").innerText());
   assert.equal(after, before, "la posizione resta com'era");
   assert.ok(
@@ -1767,7 +1769,7 @@ check(run, "RIC-14", "nella scheda «Com'è fatta questa ricchezza?» fascia, co
   await card.locator('.year-picker:visible .year-chip[data-year="2018"]').click();
   await settle(page);
   const nominal = plain(await card.locator(".playground-readout").innerText());
-  await card.locator(".euro-switch").click();
+  await toggleEuroSwitch(card.locator(".euro-switch"));
   await settle(page);
   assert.notEqual(plain(await card.locator(".playground-readout").innerText()), nominal, "gli importi passano agli euro di oggi");
 });
@@ -1825,10 +1827,10 @@ check(
     await settle(page);
     assert.ok((await answer()).includes(`${italian(total / 1e9, 1)} mld €`), await answer());
     const nominal = await answer();
-    await card.locator(".euro-switch").click();
+    await toggleEuroSwitch(card.locator(".euro-switch"));
     await settle(page);
     assert.notEqual(await answer(), nominal, "rivalutata");
-    assert.equal(await card.locator(".euro-switch").getAttribute("aria-checked"), "true");
+    assert.equal(await euroSwitchChecked(card.locator(".euro-switch")), "true");
     const links = await card
       .locator("#wealth-quanto-lead a.term-link")
       .evaluateAll(anchors => anchors.map(anchor => `${anchor.textContent}→${anchor.getAttribute("href")}`));

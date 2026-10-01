@@ -19,7 +19,7 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { after, test, type TestContext } from "node:test";
-import { chromium, type Browser, type BrowserContext, type ConsoleMessage, type Page } from "playwright";
+import { chromium, type Browser, type BrowserContext, type ConsoleMessage, type Locator, type Page } from "playwright";
 import { isRecord, isUnknownArray } from "../../scripts/guards.ts";
 import { assertNever } from "../../src/site/errors.ts";
 import {
@@ -123,7 +123,7 @@ export const SITE_PAGES = [
   { path: "/redditi", code: "RED", inMenu: true, answer: "[data-income-lead]", ready: "#income-distribution[aria-busy='false']" },
   { path: "/ricchezza", code: "RIC", inMenu: true, answer: "[data-wealth-lead]", ready: "#wealth-playground:not([aria-busy])" },
   { path: "/catalogo", code: "CAT", inMenu: false, answer: ".hero-proof", ready: "#dataset-grid[aria-busy='false']" },
-  { path: "/vocabolario", code: "VOC", inMenu: false, answer: "[data-vocabulary-lead]", ready: "#vocabolario-voci[aria-busy='false']" },
+  { path: "/vocabolario", code: "VOC", inMenu: false, answer: "[data-vocabulary-lead]", ready: "#vocabolario-voci .vocabulary-entry" },
   { path: "/viaggio-di-un-euro", code: "VIA", inMenu: true, answer: "[data-euro-lead]", ready: "#viaggio:not([aria-busy])" }
 ] as const satisfies readonly SitePage[];
 
@@ -661,6 +661,22 @@ function measureTapTargets(fieldBoxSelector: string): TapTarget[] {
 export async function tapTargets(page: Page): Promise<readonly TapTarget[]> {
   await scrollToTop(page);
   return page.evaluate(measureTapTargets, FIELD_BOX_SELECTOR);
+}
+
+// ─── Il commutatore «Come pubblicato / Rivalutato a oggi» (D36) ────────────────────────────────
+
+// Il commutatore delle schede in euro è un gruppo di due pulsanti (.euro-switch, con
+// data-euro-state="nominal" o "real" e [data-euro-mode] con aria-pressed), non più un
+// interruttore role=switch con aria-checked. Questi due aiuti tengono il linguaggio dei test:
+// «acceso» vuol dire «Rivalutato a oggi» scelto.
+export async function euroSwitchChecked(euroSwitch: Locator): Promise<"true" | "false" | null> {
+  const state = await euroSwitch.getAttribute("data-euro-state");
+  return state === "real" ? "true" : state === "nominal" ? "false" : null;
+}
+
+// Preme la voce del commutatore che non è scelta: da «Come pubblicato» a «Rivalutato a oggi» e ritorno.
+export async function toggleEuroSwitch(euroSwitch: Locator): Promise<void> {
+  await euroSwitch.locator('[data-euro-mode]:not([aria-pressed="true"])').click();
 }
 
 // ─── Impaginazione delle schede (SITO-73, SITO-74) ───────────────────────────────────────────

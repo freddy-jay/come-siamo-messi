@@ -14,7 +14,20 @@ import { workersBreaks, workersRatio } from "../../src/site/pensions-model.ts";
 import { numberFormat } from "../../src/site/text.ts";
 import { isComeVaSnapshot, isPensionsSnapshot } from "../../src/site/types.ts";
 import type { ComeVaSnapshot, Government, PensionsSnapshot } from "../../src/site/types.ts";
-import { LANGS, THEMES, check, firstScreen, horizontalOverflow, scrollToTop, settle, sharedUrls, startE2E, toConfirm } from "./harness.ts";
+import {
+  LANGS,
+  THEMES,
+  check,
+  firstScreen,
+  horizontalOverflow,
+  scrollToTop,
+  settle,
+  sharedUrls,
+  startE2E,
+  toConfirm,
+  toggleEuroSwitch,
+  euroSwitchChecked
+} from "./harness.ts";
 import type { Lang } from "./harness.ts";
 import { E2EError, PROJECT_ROOT } from "./services.ts";
 
@@ -204,9 +217,9 @@ check(run, "PEN-02", "la prima frase dà l'ultimo anno pubblicato da Eurostat, i
 check(run, "PEN-02", "con «In euro di oggi» acceso la frase non cambia cifra", async ({ open }) => {
   const page = await open("/pensioni");
   const before = await readText(page.locator("#pensioni-intro-answer"));
-  await page.locator("#pensions-playground .euro-switch").click();
+  await toggleEuroSwitch(page.locator("#pensions-playground .euro-switch"));
   await settle(page);
-  assert.equal(await page.locator("#pensions-playground .euro-switch").getAttribute("aria-checked"), "true");
+  assert.equal(await euroSwitchChecked(page.locator("#pensions-playground .euro-switch")), "true");
   assert.equal(await readText(page.locator("#pensioni-intro-answer")), before);
 });
 
@@ -348,9 +361,9 @@ check(
     const page = await open("/pensioni");
     const scene = card(page, "spend");
     assert.equal(await dashedLines(scene), 0, "senza rivalutazione nessun tratteggio");
-    await scene.locator(".euro-switch").click();
+    await toggleEuroSwitch(scene.locator(".euro-switch"));
     await settle(page);
-    assert.equal(await scene.locator(".euro-switch").getAttribute("aria-checked"), "true");
+    assert.equal(await euroSwitchChecked(scene.locator(".euro-switch")), "true");
     assert.equal(new URL(page.url()).searchParams.get("euro"), "oggi");
     const answer = await readText(scene.locator("[data-playground-answer]"));
     assert.ok(answer.includes("euro rivalutati a oggi"), answer);
@@ -362,7 +375,7 @@ check(
     assert.ok(refused.includes("spegni «In euro di oggi»"), refused);
     const second = await compareYears(scene, 2005, 2023);
     assert.ok(second.includes("Valori già rivalutati a euro"), `fra due anni coperti il confronto si calcola: ${second}`);
-    await scene.locator(".euro-switch").click();
+    await toggleEuroSwitch(scene.locator(".euro-switch"));
     await settle(page);
     assert.equal(new URL(page.url()).searchParams.get("euro"), null, "spegnendolo euro esce dall'indirizzo");
     assert.equal(await dashedLines(scene), 0);
@@ -628,7 +641,7 @@ check(
     assert.ok((await detail.locator("#pension-chart svg path").count()) > 0, "il grafico si disegna all'apertura");
     assert.ok(((await detail.locator("#pension-chart").boundingBox())?.width ?? 0) > 200, "il grafico non è largo zero");
     assert.deepEqual(await detail.locator("#pension-units button").allInnerTexts(), ["In euro", "In % delle spese finali"]);
-    assert.equal(await detail.locator("#pension-euro .euro-switch").getAttribute("aria-checked"), "false");
+    assert.equal(await euroSwitchChecked(detail.locator("#pension-euro .euro-switch")), "false");
     assert.ok((await detail.locator(".year-chip").count()) >= 3, "la fila degli anni");
     const story = await readText(detail.locator("#pension-story"));
     assert.ok(
@@ -733,7 +746,7 @@ check(
 check(run, "PEN-23", "?euro=oggi&scene=spend&anno=2010&da…&a… apre la spesa in euro di oggi sul 2010 con il confronto 2008-2023, in cima", async ({ open }) => {
   const page = await open("/pensioni?euro=oggi&scene=spend&anno=2010&da.pensioni.spend=2008&a.pensioni.spend=2023", { width: 1280, height: 800 });
   const scene = card(page, "spend");
-  assert.equal(await scene.locator(".euro-switch").getAttribute("aria-checked"), "true");
+  assert.equal(await euroSwitchChecked(scene.locator(".euro-switch")), "true");
   assert.equal(await sliderOf(scene).getAttribute("aria-valuenow"), "2010");
   const panel = scene.locator(".timeline-compare");
   assert.equal(await panel.isVisible(), true, "il pannello del confronto è aperto");
@@ -772,7 +785,7 @@ check(run, "PEN-24", "«Condividi» di ogni scheda dà un indirizzo che riapre l
 check(run, "PEN-24", "«Condividi» sulla spesa porta anche euro di oggi e confronto, e la pagina nuova li riapre", async ({ open }) => {
   const page = await open("/pensioni", { width: 1280, height: 800, share: "clipboard" });
   const scene = card(page, "spend");
-  await scene.locator(".euro-switch").click();
+  await toggleEuroSwitch(scene.locator(".euro-switch"));
   await pickYear(scene, 2021);
   await compareYears(scene, 2008, 2023);
   await scene.locator(".playground-share").click();
@@ -783,17 +796,17 @@ check(run, "PEN-24", "«Condividi» sulla spesa porta anche euro di oggi e confr
   assert.equal(shared.searchParams.get("a.pensioni.spend"), "2023");
   const reopened = await open(`${shared.pathname}${shared.search}`, { width: 1280, height: 800 });
   const again = card(reopened, "spend");
-  assert.equal(await again.locator(".euro-switch").getAttribute("aria-checked"), "true");
+  assert.equal(await euroSwitchChecked(again.locator(".euro-switch")), "true");
   assert.equal(await sliderOf(again).getAttribute("aria-valuenow"), "2021");
   assert.ok((await readText(again.locator(".timeline-compare"))).startsWith("2008 → 2023"));
 });
 
 check(run, "PEN-25", "le schede che contano persone non hanno l'interruttore «In euro di oggi»", async ({ open }) => {
   const page = await open("/pensioni");
-  for (const scene of ["workers", "pensioners"] as const) assert.equal(await card(page, scene).locator('[role="switch"]').count(), 0, `scheda ${scene}`);
+  for (const scene of ["workers", "pensioners"] as const) assert.equal(await card(page, scene).locator(".euro-switch").count(), 0, `scheda ${scene}`);
   await page.locator("#pension-projections > summary").click();
-  assert.equal(await card(page, "retirement").locator('[role="switch"]').count(), 0, "scheda delle previsioni");
-  assert.equal(await card(page, "spend").locator('[role="switch"]').count(), 1, "la scheda della spesa ce l'ha");
+  assert.equal(await card(page, "retirement").locator(".euro-switch").count(), 0, "scheda delle previsioni");
+  assert.equal(await card(page, "spend").locator(".euro-switch").count(), 1, "la scheda della spesa ce l'ha");
 });
 
 toConfirm(run, "PEN-25", "le schede che contano persone dicono con una riga che l'inflazione non le cambia", async ({ open, observe }) => {
