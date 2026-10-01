@@ -2510,9 +2510,9 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
    da 44px con la sua nota. "bars": il palco a barre di categoryBarStage (app/charts.ts), con
    data-skeleton-bars voci: 52px a barra più 30 di margine, una riga di nota, i pulsanti della
    legenda (una colonna sul telefono, tre fino a 991px, poi una fila fino a cinque voci e due oltre:
-   la regola di charts.ts) e il riquadro del dettaglio. "switch": sopra il palco arriva la fila delle
-   scene, 44px più il suo margine: il posto lo tiene il margine del palco, così il palco non si
-   sposta quando la fila nasce. */
+   la regola di charts.ts) e il riquadro del dettaglio. La fila degli anni sopra il palco sta già
+   nell'HTML, vuota: la tiene alla sua altezza la regola di .playground-years:empty, e la scheda la
+   riempie dove sta (prima la simulava un margine del palco, 16px più corto della fila vera). */
 .analysis-playground[data-skeleton-bars="3"] { --skeleton-bars: 3; }
 .analysis-playground[data-skeleton-bars="5"] { --skeleton-bars: 5; }
 .analysis-playground[data-skeleton-bars="6"] { --skeleton-bars: 6; }
@@ -2527,7 +2527,6 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
       1.4 * 14px
   );
 }
-.analysis-playground[data-skeleton~="switch"][aria-busy="true"] > .playground-stage { margin-top: calc(44px + 12px); }
 @media (max-width: 991px) {
   .analysis-playground[data-skeleton~="bars"][aria-busy="true"] > .playground-stage { --skeleton-legend-rows: round(up, var(--skeleton-bars) / 3, 1); }
 }
