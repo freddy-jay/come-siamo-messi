@@ -8,7 +8,7 @@ import { glossaryLink } from "../glossary.ts";
 // Gli scaglioni stanno in irpef.ts, una volta sola: li legge anche l'esempio del vocabolario.
 // La stima è dichiarata tale nel testo a fianco; la ripartizione sulle missioni è un
 // esercizio illustrativo, perché l'IRPEF finanzia il bilancio insieme a tutte le altre entrate.
-import { estimateIrpef } from "../irpef.ts";
+import { IRPEF_BRACKETS_SINCE, estimateIrpef, irpefBracketList } from "../irpef.ts";
 import { numberFormat } from "../text.ts";
 import type { MissionBreakdownPart, MissionTotal } from "./budget.ts";
 import { missionBreakdown, missionExample, missionLabel, stateMissions } from "./budget.ts";
@@ -296,7 +296,7 @@ export function renderTaxReceipt(ctx: AppContext): void {
   // righe di grigio senza un solo link per risalire ai dati.
   const spendingDataset = accounts.source.datasets.find(item => item.role === "spending-deep");
   must(ctx.elements.taxBoundary, "#tax-boundary").innerHTML = `
-    <p>${t`<b>Come leggerlo.</b> La stima dell’IRPEF usa i tre ${glossaryLink("scaglione", t`scaglioni`, LOCALE_TAG)} in vigore dal 2026 (23% fino a 28.000 €, 33% fino a 50.000 €, 43% oltre), senza detrazioni, addizionali o bonus: la tua imposta reale può essere diversa.`}</p>
+    <p>${t`<b>Come leggerlo.</b> La stima dell’IRPEF usa gli ${glossaryLink("scaglione", t`scaglioni`, LOCALE_TAG)} in vigore dal ${IRPEF_BRACKETS_SINCE} (${irpefBracketList(t, LOCALE_TAG)}), senza detrazioni, addizionali o bonus: la tua imposta reale può essere diversa.`}</p>
     <p>${t`Il “reddito medio” del pulsante è il reddito complessivo medio dichiarato ai fini IRPEF: 25.820 €, statistiche del MEF sulle dichiarazioni 2025 (redditi 2024).`}</p>
     <p>${t`Lo scontrino divide la tua IRPEF nelle proporzioni della spesa del rendiconto ${row.year}: le proporzioni sono del MEF, la divisione è un calcolo del portale, con le righe arrotondate all’euro in modo che sommino al totale. È un esercizio illustrativo, perché l’IRPEF finanzia il bilancio insieme a tutte le altre entrate e ai prestiti. I nomi delle voci sono riscritti in italiano corrente: quello ufficiale del rendiconto compare quando apri la riga.`}</p>
     <div class="tax-sources" id="tax-fonti">

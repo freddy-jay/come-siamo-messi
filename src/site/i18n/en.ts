@@ -252,8 +252,8 @@ export const EN: Readonly<Record<string, string>> = {
     "Hospitals, GPs and medicines don’t appear as their own item: the State funds health by passing the money to the Regions, so almost all of it sits in the “Money for Regions and Municipalities” item. The “Health services run directly by the State” line is worth {0}% for that reason, not because health costs little.",
   "Ospedali, medici di famiglia e farmaci non compaiono come voce a sé: lo Stato finanzia la sanità girando i soldi alle Regioni, quindi stanno quasi tutti nella voce “Soldi a Regioni e Comuni”. La sanità gestita direttamente dallo Stato vale lo {0}% e nell’elenco è dentro “Tutte le altre voci”: è piccola per questo, non perché la sanità costi poco.":
     "Hospitals, GPs and medicines don’t appear as their own item: the State funds health by passing the money to the Regions, so almost all of it sits in the “Money for Regions and Municipalities” item. Health run directly by the State is worth {0}% and in the list it sits inside “All other items”: it is small for that reason, not because health costs little.",
-  "<b>Come leggerlo.</b> La stima dell’IRPEF usa i tre {0} in vigore dal 2026 (23% fino a 28.000 €, 33% fino a 50.000 €, 43% oltre), senza detrazioni, addizionali o bonus: la tua imposta reale può essere diversa.":
-    "<b>How to read it.</b> The IRPEF estimate uses the three {0} in force from 2026 (23% up to €28,000, 33% up to €50,000, 43% above), with no deductions, local surtaxes or bonuses: your actual tax may be different.",
+  "<b>Come leggerlo.</b> La stima dell’IRPEF usa gli {0} in vigore dal {1} ({2}), senza detrazioni, addizionali o bonus: la tua imposta reale può essere diversa.":
+    "<b>How to read it.</b> The IRPEF estimate uses the {0} in force from {1} ({2}), with no deductions, local surtaxes or bonuses: your actual tax may be different.",
   "Il “reddito medio” del pulsante è il reddito complessivo medio dichiarato ai fini IRPEF: 25.820 €, statistiche del MEF sulle dichiarazioni 2025 (redditi 2024).":
     "The “average income” on the button is the average total income declared for IRPEF: €25,820, MEF statistics on the 2025 tax returns (2024 incomes).",
   "Lo scontrino divide la tua IRPEF nelle proporzioni della spesa del rendiconto {0}: le proporzioni sono del MEF, la divisione è un calcolo del portale, con le righe arrotondate all’euro in modo che sommino al totale. È un esercizio illustrativo, perché l’IRPEF finanzia il bilancio insieme a tutte le altre entrate e ai prestiti. I nomi delle voci sono riscritti in italiano corrente: quello ufficiale del rendiconto compare quando apri la riga.":
@@ -2001,10 +2001,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Una delle grandi voci in cui il bilancio dello Stato divide la spesa secondo lo scopo: istruzione, difesa, pensioni, debito. Sul sito i nomi delle missioni sono riscritti in italiano corrente; quello ufficiale compare quando apri la voce.":
     "One of the broad headings into which the State budget divides spending by purpose: education, defence, pensions, debt. On this site mission names are rewritten in plain language; the official one appears when you open the item.",
   Impegno: "Commitment",
-  "Il primo passo di una spesa: lo Stato si obbliga a pagare una somma, per esempio firmando un contratto, entro il limite autorizzato. Il pagamento può arrivare anche anni dopo: gli impegni degli anni precedenti saldati oggi sono gli arretrati.":
-    "The first step of spending: the State binds itself to pay a sum, for example by signing a contract, within the authorised limit. Payment can come years later: commitments from previous years settled today are the arrears.",
-  "I soldi usciti davvero dalle casse dello Stato. Il «pagato nell’anno» del sito riguarda le spese di quell’anno; gli arretrati, cioè gli impegni degli anni precedenti saldati adesso, sono indicati a parte.":
-    "The money that actually left the State’s coffers. This site’s “paid during the year” covers that year’s spending; arrears, that is commitments from previous years settled now, are shown separately.",
   "Il primo passo di un’entrata: lo Stato stabilisce che una somma gli è dovuta, da chi e per quanto. È il diritto a incassare maturato nell’anno, non ancora l’incasso, e può superare la previsione.":
     "The first step of revenue: the State establishes that a sum is owed to it, by whom and how much. It is the right to collect accrued during the year, not yet the collection, and it can exceed the forecast.",
   "Il secondo passo: la somma accertata viene incassata davvero. Quello che resta da riscuotere non è per forza evasione: contano i tempi e le regole con cui si registrano le entrate.":
@@ -2081,13 +2077,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Sto caricando i dati…": "Loading the data…",
   "Anno di partenza:": "Starting year:",
   "n.d.: l’indice ISTAT non copre il {0}.": "n/a: the ISTAT index does not cover {0}.",
-  "in un anno": "in one year",
-  "in {0} anni": "in {0} years",
-  "In media i prezzi sono saliti {0} {1}.": "On average, prices rose by {0} {1}.",
-  "In media i prezzi sono scesi {0} {1}.": "On average, prices fell by {0} {1}.",
   "servono nel {0} per comprare quello che nel {1} costava {2}.": "are needed in {0} to buy what cost {2} in {1}.",
-  "Calcolo del portale sull’indice ISTAT dei prezzi al consumo (NIC), anno per anno: è il paniere medio del paese, non la spesa della tua famiglia. È lo stesso calcolo del pulsante «Rivalutato a oggi».":
-    "Portal calculation on the ISTAT consumer price index (NIC), year by year: it is the country’s average basket, not your household’s spending. It is the same calculation as the “In today’s euros” button.",
   "Fonte: ISTAT": "Source: ISTAT",
   "Reddito imponibile:": "Taxable income:",
   "fino a {0}": "up to {0}",
@@ -2103,8 +2093,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Anno:": "Year:",
   "n.d.: la Banca d’Italia non pubblica media e mediana per il {0}.": "n/a: the Banca d’Italia does not publish the average and the median for {0}.",
   "Fra {0} e {1} delle famiglie possiede meno della media.": "Between {0} and {1} of households own less than the average.",
-  "Più {0} delle famiglie possiede meno della media.": "More than {0} of households own less than the average.",
-  "Meno {0} delle famiglie possiede meno della media.": "Fewer than {0} of households own less than the average.",
   "è la mediana del {0}: il patrimonio netto della famiglia di mezzo.": "is the median for {0}: the net wealth of the household in the middle.",
   "La media è {0}, {1} volte la mediana: i patrimoni più grandi la tirano su.": "The average is {0}, {1} times the median: the largest fortunes pull it up.",
   "Media e mediana del patrimonio netto per famiglia sono della Banca d’Italia (Conti distributivi sulla ricchezza, statistiche sperimentali). Il rapporto fra le due e il confronto con le soglie dei decili sono calcoli del portale.":
@@ -2120,5 +2108,16 @@ export const EN: Readonly<Record<string, string>> = {
     "Final revenue from the State’s final accounts (BDAP, State General Accounting Department), excluding new borrowing, as on the rest of the site. Dividing by €100 is a portal calculation. What was not collected is not the same as evasion: timing and accounting rules matter.",
   "Il percorso voce per voce è in «Previsto e speso»": "The item-by-item path is in “Planned vs spent”",
   "non raggiunto": "not reached",
-  "spese autorizzate": "authorised spending"
+  "spese autorizzate": "authorised spending",
+  "Il primo passo di una spesa: lo Stato si obbliga a pagare una somma, per esempio con un contratto, entro il limite autorizzato. Se a fine anno non è ancora pagata, resta fra i residui (spese impegnate e non pagate: un debito dello Stato).":
+    "The first step of spending: the State binds itself to pay a sum, for example with a contract, within the authorised limit. If it is still unpaid at year end, it stays among the residui (spending committed but not paid: a debt of the State).",
+  "I soldi usciti davvero dalle casse dello Stato. Il «pagato nell’anno» del sito riguarda le spese di quell’anno; quanto si paga sui residui (impegni degli anni precedenti non ancora saldati) è indicato a parte.":
+    "The money that actually left the State’s coffers. This site’s “paid during the year” covers that year’s spending; what is paid on the residui (commitments from previous years not yet settled) is shown separately.",
+  "Nelle fonti:": "In the sources:",
+  "Rispetto al {0}, il paniere medio del {1} costa {2} in più.": "Compared with {0}, the average basket in {1} costs {2} more.",
+  "Rispetto al {0}, il paniere medio del {1} costa {2} in meno.": "Compared with {0}, the average basket in {1} costs {2} less.",
+  "Calcolo del portale sull’indice ISTAT dei prezzi al consumo (NIC), con base {0}, l’ultimo anno dell’indice: è il paniere medio del paese, non la spesa della tua famiglia. È la stessa formula del pulsante «Rivalutato a oggi», che porta le cifre agli euro dell’ultimo anno del rendiconto.":
+    "Portal calculation on the ISTAT consumer price index (NIC), with {0}, the index’s latest year, as the base: it is the country’s average basket, not your household’s spending. It is the same formula as the “In today’s euros” button, which brings figures to the euros of the latest year of the final accounts.",
+  "Oltre {0} delle famiglie possiede meno della media.": "More than {0} of households own less than the average.",
+  "Al massimo {0} delle famiglie possiede meno della media.": "At most {0} of households own less than the average."
 };
