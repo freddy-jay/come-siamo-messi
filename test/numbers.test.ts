@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { MINUS, numberFormat } from "../src/site/text.ts";
+import { MINUS, NBSP, numberFormat, unbreakable } from "../src/site/text.ts";
 import { readSiteModule, siteModules } from "../scripts/site-modules.ts";
 
 // Un numero negativo si scrive con il meno tipografico (U+2212), in tutte e due le lingue e in un
@@ -37,4 +37,33 @@ void test("ogni numero del sito passa da numberFormat", () => {
     [],
     `questi moduli formattano i numeri da sé, con il trattino al posto del meno: usa numberFormat di src/site/text.ts\n${found.join("\n")}`
   );
+});
+
+// Un numero e la sua unità non vanno a capo separati ("+55,4 / punti", "30.000 / €"): i
+// formattatori condivisi li uniscono con lo spazio che non va a capo (U+00A0). Nessuna uscita ha
+// uno spazio normale, in nessuna scala: euro, milioni e miliardi, mila e milioni di persone, tacche
+// degli assi, dimensioni dei file.
+void test("i formattatori condivisi attaccano l'unità al numero con lo spazio che non va a capo", async () => {
+  assert.equal(NBSP, " ");
+  assert.equal(unbreakable("3,1 mld €"), `3,1${NBSP}mld${NBSP}€`);
+  assert.doesNotMatch(numberFormat("it-IT", { style: "currency", currency: "EUR" }).format(30000), / /);
+  // format.ts legge la lingua da <html lang> quando viene caricato: qui è l'italiano.
+  Object.defineProperty(globalThis, "document", { value: { documentElement: { lang: "it" } }, configurable: true });
+  const format = await import("../src/site/app/format.ts");
+  const values = [0.4, 7, 99, 25_820, 30_000, 987_000, 1_500_000, 23_400_000, 186_900_000_000, 3_095_900_000_000];
+  const outputs = values.flatMap(value => [
+    format.formatBillions(value),
+    format.formatBillions(-value, { signed: true }),
+    format.formatCompactMoney(value),
+    format.formatCompactMoney(-value, { signed: true }),
+    format.formatPersonRound(value),
+    format.personAxisLabel(value),
+    format.billionsAxisLabel(value),
+    format.formatBytes(value) ?? ""
+  ]);
+  const loose = outputs.filter(text => text.includes(" "));
+  assert.deepEqual(loose, [], `uscite con uno spazio normale fra numero e unità:\n${loose.join("\n")}`);
+  assert.equal(format.formatCompactMoney(30_000), `30.000${NBSP}€`);
+  assert.equal(format.formatCompactMoney(25_820), `25.820${NBSP}€`);
+  assert.equal(format.formatPersonRound(987_000), `987${NBSP}mila`);
 });

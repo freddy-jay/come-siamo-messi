@@ -81,6 +81,17 @@ export function escapeLabel(value: string | number | null | undefined = ""): str
 // il resto, cifre, separatori, valuta e segno più, resta quello della lingua.
 export const MINUS = "\u2212";
 
+// Un numero e la sua unit\u00e0 non vanno a capo separati: "+55,4 / punti" o "30.000 / \u20ac" in fondo a
+// una riga si leggono male. Fra i due c'\u00e8 lo spazio che non va a capo (U+00A0, quello che Intl
+// scrive gi\u00e0 prima del simbolo dell'euro); il design system non ne chiede un altro.
+// unbreakable lo mette al posto di ogni spazio di una cifra formattata con la sua unit\u00e0
+// ("3,1 mld \u20ac", "23,4 milioni"): si usa solo su stringhe che sono un numero e la sua unit\u00e0.
+export const NBSP = "\u00a0";
+
+export function unbreakable(text: string): string {
+  return text.replace(/ /g, NBSP);
+}
+
 export interface NumberFormat {
   readonly format: (value: number) => string;
 }
@@ -91,7 +102,7 @@ export function numberFormat(locale: string, options: Intl.NumberFormatOptions =
     format: (value: number): string =>
       formatter
         .formatToParts(value)
-        .map(part => (part.type === "minusSign" ? MINUS : part.value))
+        .map(part => (part.type === "minusSign" ? MINUS : unbreakable(part.value)))
         .join("")
   });
 }
