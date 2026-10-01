@@ -33,6 +33,7 @@ import {
   isWealthSnapshot
 } from "./types.ts";
 import { PortalError, SnapshotError, must, mustBe } from "./errors.ts";
+import { writeValueModeUrl } from "./app/chart-state.ts";
 import { renderExecutionSummary } from "./app/execution.ts";
 import { bindHomeMedia, closeAccountDetail, renderAccounts, renderAnalyses, renderDriverPanel, renderHistory, renderSankey } from "./app/home.ts";
 import { renderInflationNote } from "./app/inflation-note.ts";
@@ -102,16 +103,15 @@ ctx.playgrounds.set("wealth", createWealthPlayground(ctx));
 // L'interruttore «In euro di oggi» dentro le schede: uno stato per pagina, che cambia tutte le
 // schede in euro insieme e va nell'URL come ?euro=oggi, così un link condiviso apre la stessa
 // lettura. Non si porta da una pagina all'altra: ogni pagina parte come pubblicata. Il comando in
-// cima alle pagine che lo hanno ancora (home, /debito-pubblico, /ricchezza) resta com'era e l'URL
-// non lo tocca.
+// cima alle pagine che lo hanno ancora passa di qui anche lui: con un corpo suo lasciava ?euro=oggi
+// nell'URL dopo «Come pubblicato», e il link dell'altra lingua lo portava con sé.
 function applyValueMode(context: AppContext, mode: ValueMode): void {
   const { state } = context;
   if (mode === state.valueMode) return;
   state.valueMode = mode;
   if (state.valueMode === "real") state.inflationPanelDismissed = false;
   const url = new URL(window.location.href);
-  if (mode === "real") url.searchParams.set("euro", "oggi");
-  else url.searchParams.delete("euro");
+  writeValueModeUrl(url.searchParams, mode);
   window.history.replaceState(null, "", url);
   rebuildDisplaySeries(context);
   repaintPage(context);
@@ -262,12 +262,7 @@ function bindEvents(context: AppContext): void {
   elements.valueModeSwitch?.addEventListener("click", event => {
     const node = mustBe(event.target, Element, "bersaglio del click su Come pubblicato/Rivalutato").closest("[data-value-mode]");
     if (!node) return;
-    const mode = mustBeOneOf(mustBe(node, HTMLElement, "[data-value-mode]").dataset["valueMode"], VALUE_MODES, "data-value-mode");
-    if (mode === state.valueMode) return;
-    state.valueMode = mode;
-    if (state.valueMode === "real") state.inflationPanelDismissed = false;
-    rebuildDisplaySeries(context);
-    repaintPage(context);
+    applyValueMode(context, mustBeOneOf(mustBe(node, HTMLElement, "[data-value-mode]").dataset["valueMode"], VALUE_MODES, "data-value-mode"));
   });
   // Lo stesso cambio dagli interruttori «In euro di oggi» dentro le schede: qualunque scheda lo
   // accenda, lo stato è uno e lo applica un posto solo.

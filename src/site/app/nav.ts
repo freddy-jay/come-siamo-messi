@@ -236,22 +236,33 @@ export function renderSiteHeader(): void {
   header.addEventListener("contextmenu", updateLanguageLink, { capture: true });
 }
 
+// Il pulsante che dice «Link copiato»: basta il testo e il posto dove ricordare quello di prima.
+export type ShareButton = Pick<HTMLButtonElement, "textContent" | "dataset">;
+
 // Condividi un indirizzo: navigator.share dove c'è (telefono), altrimenti la copia negli appunti.
 // In nessuno dei due casi si apre una finestra che il lettore non ha chiesto. Quando si copia e
 // c'è un pulsante, il pulsante lo dice per due secondi: senza, il tocco non risponde e il lettore
 // lo ripete. La usano il carosello della home e il piede delle schede.
-export function sharePage(url: string, button: HTMLButtonElement | null = null): void {
+export function sharePage(url: string, button: ShareButton | null = null): void {
   if (typeof navigator.share === "function") {
     void navigator.share({ url });
     return;
   }
   void navigator.clipboard.writeText(url).then(() => {
     if (!button) return;
-    const label = button.textContent;
+    // L'etichetta di prima si ricorda una volta sola, e un secondo tocco rinvia il ritorno invece
+    // di aggiungerne un altro: letta di nuovo al secondo tocco sarebbe stata «Link copiato», e il
+    // pulsante sarebbe rimasto così.
+    const label = (button.dataset["shareLabel"] ??= button.textContent);
+    window.clearTimeout(Number(button.dataset["shareTimer"]));
     button.textContent = t`Link copiato`;
-    window.setTimeout(() => {
-      button.textContent = label;
-    }, 2000);
+    button.dataset["shareTimer"] = String(
+      window.setTimeout(() => {
+        button.textContent = label;
+        delete button.dataset["shareLabel"];
+        delete button.dataset["shareTimer"];
+      }, 2000)
+    );
   });
 }
 
