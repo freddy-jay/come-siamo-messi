@@ -655,6 +655,7 @@ Valgono per le serie storiche con la scelta dell'anno: home («Un dato, tanti an
 Comportamenti che le fonti scritte non stabiliscono (visti solo nel codice, o non visti). Il test li segnala senza bloccare.
 
 - SITO-11: sotto i 992 px l'interruttore del tema sta nel pannello del menu, con l'etichetta scritta.
+- SITO-16: la home inglese: il link EN della home porta a `/en/` (barra finale), il documento dice `/en` (in produzione `trailingSlash: false` la riporta a `/en`) [CLAUDE.md].
 - SITO-13: /lavoro, /crescita e /pressione-fiscale tengono le scelte dopo un cambio di tema.
 - SITO-20: le righe chiuse dei gruppi nel pannello dicono quante pagine contengono.
 - SITO-21: col pannello aperto la pagina sotto non scorre e non prende il fuoco.
@@ -715,6 +716,7 @@ Comportamenti che le fonti scritte non stabiliscono (visti solo nel codice, o no
 - VIA-16: nessuno stato nell'indirizzo.
 - SITO-69: se l'ingresso a dissolvenza e scorrimento (`stage-in`, 320 ms) che il grafico ripete a ogni scelta di anno o di voce conta come «barre o linee che si animano» (visto su /pensioni, /debito-pubblico e /ricchezza) [#31; #35; #39].
 - SITO-38: che cosa conta come numero elaborato dal portale e come «frase equivalente» all'etichetta «calcolo del portale»: non misurabile in modo certo (visto: la scheda «Politiche previdenziali» di /pensioni dice una quota, una variazione e una rivalutazione senza l'etichetta) [#35; #39].
+- SITO-42: se, scegliendo un anno dopo aver scelto una voce, la voce deve restare: su /pensioni, scheda del finanziamento, la voce torna a «Contributi» e `voce` esce dall'indirizzo [#35].
 
 ### Da confermare all'unione
 

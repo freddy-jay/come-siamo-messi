@@ -110,7 +110,7 @@ function measureCharts(): ChartReport[] {
         if (!(text instanceof SVGGraphicsElement)) continue;
         const rect = text.getBoundingClientRect();
         if (rect.width < 1 || rect.height < 1) continue;
-        if ((text.textContent ?? "").trim() === "") continue;
+        if (text.textContent.trim() === "") continue;
         // Orizzontale: 1,5 px. Verticale: 4 px, perché il riquadro di un testo SVG include l'interlinea
         // e i segni veri (cifre, lettere senza discendenti) non arrivano ai suoi bordi.
         const tolerance = 1.5;
@@ -121,7 +121,9 @@ function measureCharts(): ChartReport[] {
           rect.top < svgRect.top - verticalTolerance ||
           rect.bottom > svgRect.bottom + verticalTolerance;
         if (outside) {
-          clipped.push(`«${(text.textContent ?? "").trim().slice(0, 40)}» (da ${Math.round(rect.left - svgRect.left)} a ${Math.round(rect.right - svgRect.left)} su ${Math.round(svgRect.width)} px)`);
+          clipped.push(
+            `«${text.textContent.trim().slice(0, 40)}» (da ${Math.round(rect.left - svgRect.left)} a ${Math.round(rect.right - svgRect.left)} su ${Math.round(svgRect.width)} px)`
+          );
         }
       }
     }
@@ -226,7 +228,9 @@ export function figureProblems(block: VisibleBlock, lang: "it" | "en"): readonly
   }
   // Una cifra separata dall'unità da uno spazio normale: l'unità può andare a capo da sola.
   if (lang === "it") {
-    for (const match of text.matchAll(new RegExp(`(?<![\\p{L}\\p{N}.,])[−+]?\\d[\\d.]*(?:,\\d+)? (?:mld|mln|mila|milioni|miliardi|€|%|punti)(?![\\p{L}])`, "gu"))) {
+    for (const match of text.matchAll(
+      new RegExp(`(?<![\\p{L}\\p{N}.,])[−+]?\\d[\\d.]*(?:,\\d+)? (?:mld|mln|mila|milioni|miliardi|€|%|punti)(?![\\p{L}])`, "gu")
+    )) {
       add("spazio semplice fra cifra e unità (serve U+00A0)", match[0]);
     }
   }
@@ -251,12 +255,12 @@ function measureWrappedFigures(): WrappedFigure[] {
     }
     return document.body;
   };
-  const pattern = /(?<![\p{L}\p{N}.,])([−+-]?\d[\d.]*(?:,\d+)?)([   ])(mld|mln|mila|milioni|miliardi|€|%|punti)(?![\p{L}])/gu;
+  const pattern = /(?<![\p{L}\p{N}.,])([\u2212+-]?\d[\d.]*(?:,\d+)?)(\s)(mld|mln|mila|milioni|miliardi|€|%|punti)(?![\p{L}])/gu;
   const blocks = new Map<Element, Text[]>();
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let node = walker.nextNode(); node instanceof Text; node = walker.nextNode()) {
     const parent = node.parentElement;
-    if (parent === null || node.textContent === null || node.textContent.trim() === "") continue;
+    if (parent === null || node.textContent.trim() === "") continue;
     if (parent.closest("script, style, noscript, svg, template, .visually-hidden") !== null || !visible(parent)) continue;
     const rect = parent.getBoundingClientRect();
     if (rect.width <= 1 || rect.height <= 1) continue;
@@ -264,13 +268,13 @@ function measureWrappedFigures(): WrappedFigure[] {
     blocks.set(block, [...(blocks.get(block) ?? []), node]);
   }
   for (const [block, nodes] of blocks) {
-    const full = nodes.map(node => node.textContent ?? "").join("");
+    const full = nodes.map(node => node.textContent).join("");
     const rectAt = (start: number, end: number): DOMRect | null => {
       let offset = 0;
       let first: { node: Text; at: number } | null = null;
       let last: { node: Text; at: number } | null = null;
       for (const node of nodes) {
-        const length = (node.textContent ?? "").length;
+        const length = node.textContent.length;
         if (first === null && start < offset + length) first = { node, at: start - offset };
         if (end <= offset + length) {
           last = { node, at: end - offset };
@@ -326,7 +330,10 @@ export function checkHealthyCell(run: E2ERun, id: CheckId, title: string, body: 
         open: async (path, options = {}) => {
           const page = await openPage(run, path, options);
           const name = path.replace(/[?#].*$/, "").replace(/^\/+/, "");
-          opened.push({ page, label: `${name === "" ? "home" : name}-${options.width ?? 390}-${options.theme ?? "light"}-${options.lang ?? "it"}-${opened.length}` });
+          opened.push({
+            page,
+            label: `${name === "" ? "home" : name}-${options.width ?? 390}-${options.theme ?? "light"}-${options.lang ?? "it"}-${opened.length}`
+          });
           return page;
         }
       });
