@@ -1568,9 +1568,6 @@ export const EN: Readonly<Record<string, string>> = {
     "sum of the five Italian components, calculated by this site; the rest is held by foreign investors",
   "La scomposizione per detentore è disponibile solo dal {0}: Eurostat non la pubblica per gli anni precedenti, mentre lo stock totale parte dal {1}. La classificazione segue la residenza del proprietario finale dichiarata a Eurostat, non chi ha collocato il titolo sul mercato. Banca d’Italia è qui separata dalle altre banche perché i suoi acquisti rispondono alla politica monetaria comune, non a una scelta di investimento.":
     "The breakdown by holder is only available from {0}: Eurostat does not publish it for earlier years, while the total stock starts in {1}. The classification follows the residence of the final owner as declared to Eurostat, not who placed the bond on the market. Banca d’Italia is shown separately from other banks here because its purchases follow common monetary policy, not an investment choice.",
-  "Fino a 1 anno, {0}": "Up to 1 year, {0}",
-  "il debito a breve termine nel primo anno pubblicato, calcolo del portale; quello del {0} è sulla sua barra qui sopra":
-    "short-term debt in the first published year, calculated by this site; the {0} figure is on its bar above",
   "Un BTP trentennale emesso anni fa resta in “oltre 30 anni” anche quando manca poco al rimborso. Questa scheda non dice quindi quanto debito va rifinanziato nei prossimi dodici mesi: quella è la vita media residua, una misura diversa che questa serie non contiene.":
     "A thirty-year BTP issued years ago stays in “over 30 years” even when there is little time left to repayment. So this card does not say how much debt needs refinancing in the next twelve months: that is the average residual maturity, a different measure that this series does not contain.",
   "Una quota più alta a breve termine espone a rifinanziamenti più frequenti, non necessariamente a un costo maggiore: il tasso pagato dipende dalle condizioni di mercato al momento dell’emissione.":
@@ -1751,5 +1748,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Gli interessi": "Interest",
   "Quanto ci costano gli interessi?": "How much does interest cost us?",
   "Quanto lo Stato mette in bilancio per gli interessi sul debito, anno per anno: in euro o in quota sulle spese finali.":
-    "How much the State budgets for interest on the debt, year by year: in euros or as a share of final spending."
+    "How much the State budgets for interest on the debt, year by year: in euros or as a share of final spending.",
+  "Rispetto al {0}, primo anno della serie": "Compared with {0}, the first year of the series",
+  "il {0} è il primo anno che Eurostat pubblica per questa scomposizione": "{0} is the first year Eurostat publishes for this breakdown",
+  "{0}: era {1}% nel {2}; variazione della quota, calcolo del portale": "{0}: it was {1}% in {2}; change in the share, calculated by this site"
 };

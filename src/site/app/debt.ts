@@ -602,13 +602,32 @@ function renderDebtMaturityScene(ctx: AppContext): SceneView {
   ];
   const pick = pickBreakdown(items, selection["slice"], must(items[0], "prima voce della scomposizione per durata"));
   const { selected } = pick;
-  // Sotto il grafico resta solo la cifra che il grafico non ha: la quota a breve termine del primo
-  // anno pubblicato, la sola notizia di una serie di sei anni. Quella dell'anno scelto sta sulla
-  // barra «Fino a 1 anno» (e nella risposta, all'apertura): ripeterla qui la scriveva tre volte.
+  // Sotto il grafico la voce scelta (quella della risposta) confrontata con sé stessa nel primo anno
+  // della serie, il primo che Eurostat pubblica: la variazione in punti, con la quota di allora nella
+  // nota. La quota dell'anno scelto sta già sulla barra e nella risposta. La riga c'è sempre, anche
+  // con il primo anno scelto, così la scheda non cambia altezza: lì dice che non c'è confronto.
+  // Prima parlava sempre del breve termine, anche con «Oltre 30 anni» scelto, e spariva sul 2020.
   const firstRow = must(rows[0], "primo anno della scomposizione per durata");
   const shareIn = (source: DebtMaturityRow, key: DebtMaturityKey): number =>
     (source[key] / DEBT_MATURITY_KEYS.reduce<number>((sum, field) => sum + source[field], 0)) * 100;
-  const shortTermThen = firstRow.year === row.year ? null : shareIn(firstRow, "upTo1");
+  const selectedKey = must(
+    DEBT_MATURITY_KEYS.find(key => key === selected.key),
+    "voce della scomposizione per durata"
+  );
+  const firstShare = shareIn(firstRow, selectedKey);
+  const delta = pick.share - firstShare;
+  const sinceFirst =
+    firstRow.year === row.year
+      ? metric(
+          t`Rispetto al ${firstRow.year}, primo anno della serie`,
+          t`nessun confronto`,
+          t`il ${row.year} è il primo anno che Eurostat pubblica per questa scomposizione`
+        )
+      : metric(
+          t`Rispetto al ${firstRow.year}, primo anno della serie`,
+          t`${delta >= 0 ? "+" : "−"}${decimalFormatter.format(Math.abs(delta))}\u00a0punti`,
+          t`${selected.short}: era ${decimalFormatter.format(firstShare)}% nel ${firstRow.year}; variazione della quota, calcolo del portale`
+        );
   return {
     controls: "",
     year: { key: "year", selected: row.year, years: rows.map(item => item.year) },
@@ -621,15 +640,7 @@ function renderDebtMaturityScene(ctx: AppContext): SceneView {
         document.dispatchEvent(new Event("capturepagestate"));
       });
     },
-    readout:
-      debtSliceAnswer(ctx, pick, row, DEBT_MATURITY_KEYS) +
-      (shortTermThen === null
-        ? ""
-        : metric(
-            t`Fino a 1 anno, ${firstRow.year}`,
-            `${decimalFormatter.format(shortTermThen)}%`,
-            t`il debito a breve termine nel primo anno pubblicato, calcolo del portale; quello del ${row.year} è sulla sua barra qui sopra`
-          )),
+    readout: debtSliceAnswer(ctx, pick, row, DEBT_MATURITY_KEYS) + sinceFirst,
     // Due paragrafi invece di un muro di nove righe sul telefono, e senza la prima frase:
     // l'occhiello sopra il grafico dice già che è la durata all'emissione.
     boundary:
