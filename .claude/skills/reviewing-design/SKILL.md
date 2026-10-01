@@ -67,7 +67,8 @@ majors block the merge.
    series at least as much as the light one). Report the smallest distance it prints.
 10. Measure the opener on every page the PR touches and on two pages it does not touch, for
     comparison: `npm run misura:pagina -- --port 4173 --pages <pages>` prints the h1, its top
-    edge in px, the first sentence and the controls on the first screen (rule A5). The «avviso»
+    edge in px, whether an eyebrow sits above it, the first sentence and the controls on the first
+    screen (rule A5). The «avviso»
     lines of `verifica:visiva` about space above the h1 and between sections belong here too.
 11. Go through the rubric below page by page, first screen at 390×844 and 1280×800 first.
 
@@ -91,10 +92,12 @@ written as `/pensioni`: Git Bash rewrites them into disk paths otherwise.
 3. Nothing looks unfinished: no empty band, no placeholder text, no flash of unstyled fonts,
    no layout shift as data arrives (CLS above 0.05 is a finding).
 4. One clear next step (a question to tap), not five competing ones.
-5. Every page opens with the same anatomy: eyebrow, h1 that is the question, the answer lead in
-   bold with a real number, one card surface, the controls under the chart. The h1's top edge is
-   the same on every page (`misura:pagina`, «h1 dall'alto della pagina»; more than 8 px apart is
-   a finding).
+5. Every page opens like /pensioni, the model (with /debito-pubblico, /ricchezza, /regioni and
+   /europa matching it): the h1 that is the question, then the answer lead in bold with a real
+   number, one card surface, the controls under the chart. No eyebrow above the h1: the source is
+   named in the header chip and in each card's foot. An eyebrow still above the h1 is a finding
+   (`misura:pagina`, «occhiello sopra l'h1: sì»). The h1's top edge is the same on every page
+   («h1 dall'alto della pagina»; more than 8 px apart is a finding).
 
 ### B. Gerarchia e tipografia
 5. Heading roles from the design system (display, title-1 to title-4, one h1); the answer

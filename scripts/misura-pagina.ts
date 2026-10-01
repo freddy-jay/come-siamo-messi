@@ -20,6 +20,9 @@ interface PageMeasure {
   readonly h1: string | null;
   // Il bordo alto dell’h1 in px dall’inizio della pagina: deve essere lo stesso su ogni pagina.
   readonly h1Top: number | null;
+  // Un occhiello (.eyebrow) sopra l’h1, nell’apertura: la pagina modello (/pensioni) non ne ha, la
+  // fonte sta nella pastiglia dell’intestazione e nel piede di ogni scheda (reviewing-design, A5).
+  readonly eyebrowAboveH1: boolean;
   readonly question: string | null;
   readonly firstSentence: string | null;
   readonly sentenceBeforeControls: boolean;
@@ -69,6 +72,11 @@ function measurePage(): PageMeasure {
   return {
     h1: clean(heading?.innerText),
     h1Top: heading === null ? null : Math.round(pageTop(heading)),
+    eyebrowAboveH1:
+      heading !== null &&
+      [...main.querySelectorAll(".eyebrow")].some(
+        eyebrow => isShown(eyebrow) && pageTop(eyebrow) < pageTop(heading) && pageTop(heading) - pageTop(eyebrow) < 200
+      ),
     question: clean(question?.textContent),
     firstSentence,
     sentenceBeforeControls: lead !== undefined && pageTop(lead) < firstControlTop,
@@ -91,6 +99,7 @@ function describeMeasure(page: string, url: string, status: number | null, measu
     `${page}  (${url}, HTTP ${status ?? "senza risposta"})`,
     `  h1: ${measure.h1 ?? "(nessun h1)"}`,
     `  h1 dall’alto della pagina: ${measure.h1Top === null ? "n.d." : `${measure.h1Top} px`}`,
+    `  occhiello sopra l’h1: ${yesNo(measure.eyebrowAboveH1)}`,
     `  domanda nel menu (NAV_LINKS): ${measure.question ?? "(nessuna)"}`,
     `  h1 uguale alla domanda: ${yesNo(measure.h1 !== null && measure.h1 === measure.question)}`,
     `  prima frase dopo l'h1: ${measure.firstSentence ?? "(nessuna)"}`,
