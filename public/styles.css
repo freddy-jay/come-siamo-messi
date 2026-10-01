@@ -2801,6 +2801,9 @@ i.mix-financial { background: var(--accent); }
 /* Durante il viaggio le monete non ancora arrivate sono solo il contorno: tutte del lavoro, poi
    ogni destinazione riempie le sue. Alla fine resta il pieno, cioè la vista di sempre. */
 .journey-coins.is-playing .journey-coin:not(.is-revealed) { background: transparent; box-shadow: inset 0 0 0 2px var(--journey-goods); }
+/* La moneta tratteggiata ha già il suo contorno: senza questa riga, durante il viaggio, i due
+   contorni insieme facevano una ruota dentata. */
+.journey-coins.is-playing .journey-coin.is-extra:not(.is-revealed) { box-shadow: none; }
 .journey-coins.is-playing .journey-coin.is-revealed { animation: journey-coin-in .3s ease-out both; }
 @keyframes journey-coin-in { from { transform: translateY(-6px) scale(1.18); } to { transform: none; } }
 .journey-extra-note { margin: 8px 0 0; color: var(--ink-secondary); font-size: 14px; }
