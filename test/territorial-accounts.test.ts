@@ -205,6 +205,7 @@ void test("lo snapshot locale è coerente, dichiarato come fonte esterna a BDAP 
 // Il titolo della pagina è la domanda del menu, parola per parola, in italiano e in inglese, come su
 // /pensioni: chi arriva dal menu ritrova la domanda che ha scelto. Sotto, la risposta la scrive il
 // codice dentro la frase d'apertura, e nessun mazzo di schede si mette fra la risposta e il grafico.
+// Sopra la domanda c'è l'occhiello di ogni pagina (D9): il trattino, poi fonte e ambito.
 void test("/regioni apre con la domanda del menu e la risposta, senza mazzo di schede", async () => {
   const question = "Quali regioni versano più di quanto ricevono?";
   const nav = await readFile(new URL("../src/site/app/nav.ts", import.meta.url), "utf8");
@@ -222,7 +223,11 @@ void test("/regioni apre con la domanda del menu e la risposta, senza mazzo di s
       .trim();
     assert.equal(heading, title, `${page}: il titolo`);
     assert.match(html, /<p><span data-regions-lead><\/span> /, `${page}: la risposta la scrive il codice in apertura`);
-    assert.doesNotMatch(html, /class="eyebrow"/, `${page}: niente occhiello sopra la domanda`);
+    assert.match(
+      html,
+      /<p class="eyebrow"><span><\/span> Conti Pubblici Territoriali · Presidenza del Consiglio<\/p>\s*<h1/,
+      `${page}: l'occhiello sopra la domanda`
+    );
   }
   const source = readSiteModule("regioni.ts");
   assert.doesNotMatch(source, /question-deck|role="tablist"/, "niente mazzo di schede fra la risposta e il grafico");

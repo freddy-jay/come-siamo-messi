@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { officialEurostatUrl, decodeDataset, fetchOfficialJson, validateSnapshot, SOURCE_DATASETS } from "../scripts/sync-europe.ts";
-import { COUNTRIES, FUNCTIONS, observation, availableYears, historyYears, ranking, featuredCountries } from "../src/site/europe-model.ts";
+import { COUNTRIES, FUNCTIONS, observation, availableYears, historyYears, ranking, featuredCountries, fixedCountryColors } from "../src/site/europe-model.ts";
 import { must } from "../src/site/errors.ts";
 import { SnapshotShapeError } from "../scripts/errors.ts";
 import { isEuropeSnapshot, type EuropeSnapshot, type EuropeMetric, type EuropeUnit } from "../src/site/types.ts";
@@ -324,4 +324,30 @@ void test("la classifica di /europa scrive tutti i paesi allo stesso peso", () =
   assert.doesNotMatch(blocks, /chartName\(theme, true\)|chartNumber\(theme, true\)/, "nessun blocco in grassetto per l'Italia");
   assert.match(blocks, /backgroundColor: theme\.italyBlue/, "il pallino dell'Italia");
   assert.match(source, /fill: theme\.rowItaly/, "la fascia della riga dell'Italia");
+});
+
+// La tinta segue il paese, non il posto in lista (D22): Germania, Francia, Spagna e Paesi Bassi
+// hanno la loro, gli altri paesi la tinta neutra. Con la tavolozza assegnata in ordine la Grecia,
+// prima nella classifica del debito, prendeva il viola della Germania.
+void test("ogni paese del confronto ha la sua tinta fissa, gli altri la tinta neutra", () => {
+  const fixed = { DE: "viola", FR: "mattone", ES: "ocra", NL: "smeraldo" };
+  const colors = fixedCountryColors(["EL", "IT", "FR", "BE", "DE", "EU27_2020"], fixed, "grigio");
+  assert.deepEqual(
+    [...colors],
+    [
+      ["EL", "grigio"],
+      ["FR", "mattone"],
+      ["BE", "grigio"],
+      ["DE", "viola"]
+    ]
+  );
+  assert.equal(
+    fixedCountryColors(["DE"], fixed, "grigio").get("DE"),
+    fixedCountryColors(["EL", "PT", "DE"], fixed, "grigio").get("DE"),
+    "la Germania ha la stessa tinta in ogni selezione"
+  );
+  // /europa usa questa regola, non l'assegnazione in ordine.
+  const source = readSiteModule("europe.ts");
+  assert.match(source, /fixedCountryColors\(historyGeos, siteTheme\(\)\.countryColors, siteTheme\(\)\.aggregateGrey\)/);
+  assert.doesNotMatch(source, /assignCountryColors/);
 });

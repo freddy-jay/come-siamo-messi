@@ -154,6 +154,16 @@ export function featuredCountries<Row extends { readonly geo: string }>(rows: re
 // grigio degli aggregati, le quattro tinte dei paesi e la mappa paese-tinta) stanno in
 // public/theme.js, che li legge dal blocco :root di public/styles.css.
 //
+// La tinta di ogni paese come la chiede il design system (D22): segue il paese, mai il posto in
+// lista. I quattro paesi con una tinta fissa (`fixed`: Germania, Francia, Spagna, Paesi Bassi)
+// prendono la loro; tutti gli altri la tinta neutra, e si riconoscono dal nome scritto in fondo
+// alla linea. Con assignCountryColors la Grecia, in elenco prima della Germania, prendeva il viola
+// che sulle altre pagine è della Germania. Italia e aggregati hanno colori propri e non passano
+// di qui.
+export function fixedCountryColors(geos: readonly string[], fixed: Readonly<Record<string, string>>, neutral: string): Map<string, string> {
+  return new Map(geos.filter(geo => geo !== "IT" && !AGGREGATES.includes(geo)).map(geo => [geo, fixed[geo] ?? neutral]));
+}
+
 // Assegna una tinta a ogni paese selezionato, data la palette. I paesi con una tinta fissa
 // (`fixed`, la mappa DE/FR/ES/NL di theme.js) prendono sempre la loro, anche se la teneva un
 // paese senza tinta fissa: è l'unico caso in cui una linea già disegnata cambia colore. Gli

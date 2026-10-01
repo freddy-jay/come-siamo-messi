@@ -1002,7 +1002,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Che cosa confrontiamo": "What to compare",
   "Apri la classifica completa": "Open the full ranking",
   "Tutti i valori in tabella": "All values in a table",
-  "Come è cambiato nel tempo": "How it has changed over time",
+  "Come è cambiato nel tempo?": "How has it changed over time?",
   "Gli stessi paesi della classifica, seguiti nel tempo.": "The same countries from the ranking, tracked over time.",
   "Fonte: Eurostat": "Source: Eurostat",
   "importo per abitante: calcolo del portale": "amount per person: calculated by this portal",
@@ -1038,7 +1038,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Cambia voce e misura qui sotto: sanità, istruzione, difesa, pensioni.": "Change the indicator and the measure below: health, education, defence, pensions.",
   "Aggiungi o rimuovi paesi": "Add or remove countries",
   "Apri tutti i valori storici": "Open all historical values",
-  "Fonti e metodo di calcolo": "Sources and calculation method",
   "Nessun anno comune disponibile per questo confronto. Prova un’altra misura.": "No common year is available for this comparison. Try another measure.",
   "Anno aggiornato da {0} a {1}: è l’ultimo anno comune disponibile per questa selezione.":
     "Year changed from {0} to {1}: this is the latest common year available for this selection.",
@@ -1050,7 +1049,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Euro nominali per abitante, senza correzione per il costo della vita. Fonte: Eurostat; calcolo del portale.":
     "Nominal euros per person, without cost-of-living adjustment. Source: Eurostat; portal calculation.",
   "Mostra solo 5 paesi": "Show only 5 countries",
-  Classifica: "Ranking",
+  "Dove si colloca l’Italia?": "Where does Italy rank?",
   "Dal valore più alto al più basso, non dal migliore al peggiore.": "From highest to lowest value, not from best to worst.",
   Italia: "Italy",
   "{0}ª su {1}": "Rank {0} of {1}",
@@ -1073,7 +1072,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Aggiungi un paese per vedere la serie storica.": "Add a country to see its history.",
   "Area euro": "Euro area",
   "{0} in {1}. I valori sono disponibili nelle tabelle.": "{0} in {1}. Values are available in the tables.",
-  "Come leggere il confronto": "How to read the comparison",
+  "Ogni punto è il valore che Eurostat pubblica oggi per quell’anno, e la fonte può rivedere anche gli anni passati. Le linee tratteggiate sono aggregati (UE-27, area euro), non paesi. Germania, Francia, Spagna e Paesi Bassi hanno una tinta loro, la stessa su ogni pagina del sito; gli altri paesi sono grigi e si riconoscono dal nome in fondo alla linea.":
+    "Each point is the value Eurostat publishes today for that year, and the source can revise past years too. Dashed lines are aggregates (EU-27, euro area), not countries. Germany, France, Spain and the Netherlands have a colour of their own, the same on every page of the site; the other countries are grey and are recognised by the name at the end of the line.",
   "Pensioni ESSPROS: regimi collettivi pubblici e privati, inclusi vecchiaia, invalidità, superstiti e pensionamento anticipato. Il valore per abitante non è la pensione media dei pensionati.":
     "ESSPROS pensions: public and private collective schemes, including old-age, disability, survivors and early retirement. The amount per person is not the average pension received by pensioners.",
   "Stesso anno e stessa definizione per tutti: amministrazioni pubbliche, inclusi enti locali e previdenza. Le categorie europee COFOG non coincidono con le missioni del bilancio dello Stato.":
@@ -1212,7 +1212,6 @@ export const EN: Readonly<Record<string, string>> = {
   "I dati sulle regioni non sono disponibili in questo momento. Riprova ricaricando la pagina.":
     "Regional data are not available right now. Reload the page to try again.",
   "mld €": "bn €",
-  "Come leggere questi numeri": "How to read these figures",
   "Il residuo è una differenza calcolata dal portale: i Conti Pubblici Territoriali pubblicano entrate e spese di Stato, Regioni, Comuni ed enti di previdenza (settore PA consolidato), non il residuo. Restano fuori le imprese pubbliche. Niente percentuali: il segno cambia da regione a regione.":
     "The residual is a difference calculated by this portal: the Territorial Public Accounts publish revenue and spending of the State, regions, municipalities and social security bodies (consolidated general government), not the residual. Public enterprises are left out. No percentages: the sign changes from region to region.",
   "Fonte: Conti Pubblici Territoriali (CPT), Presidenza del Consiglio dei Ministri, Dipartimento per le politiche di coesione. Tavole {0}, settore PA consolidato, milioni di euro dell’anno, serie dal {1} al {2}, acquisite il {3}.":
@@ -1455,9 +1454,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Miliardi di euro dell’anno, come pubblicati.": "Billions of euro of the year, as published.",
   "Miliardi di euro dell’anno, come pubblicati: dal {0} al {1} i prezzi sono saliti di circa il {2}%, quindi una parte della salita è aumento dei prezzi. Confronto con l’indice ISTAT dei prezzi al consumo, calcolo del portale.":
     "Billions of euro of the year, as published: from {0} to {1} prices rose by about {2}%, so part of the rise is higher prices, not a higher residual. Compared with the ISTAT consumer price index, a calculation by this portal.",
-  "In cima {0}: {1}\u00a0miliardi in più. In fondo {2}: {3}\u00a0miliardi in meno.":
-    "At the top {0}: {1}\u00a0billion more. At the bottom {2}: {3}\u00a0billion less.",
-  "In cima {0}: {1}\u00a0miliardi in più.": "At the top {0}: {1}\u00a0billion more.",
+  "In cima {0}, con un residuo di {1}; in fondo {2}, con {3}.": "At the top, {0}, with a residual of {1}; at the bottom, {2}, with {3}.",
+  "In cima {0}, con un residuo di {1}.": "At the top, {0}, with a residual of {1}.",
   "Residuo fiscale per territorio nel {0}. I valori sono nella tabella.": "Fiscal residual by territory in {0}. The values are in the table.",
   "Territori che versano più di quanto ricevono": "Territories that pay in more than they receive",
   "In miliardi": "In billions",
@@ -1480,7 +1478,8 @@ export const EN: Readonly<Record<string, string>> = {
   "nel {0}: 19 regioni più Trento e Bolzano": "in {0}: 19 regions plus Trento and Bolzano",
   "Residuo fiscale per territorio nel {0}, miliardi di euro. Residuo = entrate meno spese, calcolo del portale.":
     "Fiscal residual by territory in {0}, billions of euros. Residual = revenue minus spending, calculated by this portal.",
-  "Scegli l’anno dal menu Anno o toccalo sul grafico: i riquadri seguono.": "Pick the year from the Year menu, or tap it on the chart: the boxes below follow.",
+  "Scegli l’anno con i pulsanti degli anni o toccalo nel grafico: le cifre seguono.":
+    "Pick the year with the year buttons or tap it on the chart: the figures follow.",
   "Il {0} è evidenziato.": "{0} is highlighted.",
   "{0}: entrate e spese pubbliche dal {1} al {2}. I valori sono nella tabella.":
     "{0}: public revenue and spending from {1} to {2}. The values are in the table.",

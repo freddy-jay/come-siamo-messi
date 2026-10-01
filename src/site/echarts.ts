@@ -328,6 +328,10 @@ export interface EChartsSeries {
   readonly lineStyle?: EChartsLineStyle | undefined;
   readonly areaStyle?: { readonly color: string; readonly origin?: number | undefined } | undefined;
   readonly label?: EChartsLabel | undefined;
+  // Il nome scritto in fondo alla linea (le linee dei paesi, D22) e come ECharts sposta le
+  // etichette che si sovrappongono: in verticale, una sopra l'altra.
+  readonly endLabel?: EChartsLabel | undefined;
+  readonly labelLayout?: { readonly moveOverlap?: "shiftX" | "shiftY" | undefined; readonly hideOverlap?: boolean | undefined } | undefined;
   readonly markLine?: EChartsMarkLine | undefined;
   readonly markArea?: EChartsMarkArea | undefined;
   readonly markPoint?: EChartsMarkPoint | undefined;

@@ -1308,10 +1308,10 @@ html.nav-locked { overflow: hidden; }
    parti vanno una sotto l'altra, andando a capo. La direzione si scrive: sotto i 768px la regola
    del piede del sito (footer) mette in colonna ogni <footer>, e in colonna la fonte, con la sua
    base da 320px, diventava alta 320px. */
-.playground-split > .playground-foot { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
-.playground-split > .playground-foot > .card-method { flex: none; margin: 0; }
-.playground-split > .playground-foot > .card-method[open] { flex-basis: 100%; }
-.playground-split > .playground-foot > p { flex: 1 1 320px; }
+:is(.playground-split, .europe-panel) > .playground-foot { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+:is(.playground-split, .europe-panel) > .playground-foot > .card-method { flex: none; margin: 0; }
+:is(.playground-split, .europe-panel) > .playground-foot > .card-method[open] { flex-basis: 100%; }
+:is(.playground-split, .europe-panel) > .playground-foot > p { flex: 1 1 320px; }
 /* «apri la serie ↗» non si spezza: la freccia da sola a capo non dice più che cosa apre. */
 .playground-split > .playground-foot a { white-space: nowrap; }
 /* Il grafico non va oltre i 1020px (.stage-echart): da 768px tutta la scheda tiene quella colonna,
@@ -1564,14 +1564,9 @@ i.mix-financial { background: var(--stack-3); }
 .section-heading > p b { color: var(--ink); }
 /* Le pagine che aprono con la domanda del menu e la risposta scritta dal codice (/regioni, /europa):
    la risposta è più alta della domanda, e con le due colonne allineate in fondo la domanda
-   scendeva lasciando 110-140px vuoti in alto a sinistra a 1280px. Qui partono tutte e due in alto,
-   e le colonne sono uguali: la domanda va su due righe e la risposta su meno righe, così le due
-   altezze si avvicinano invece di lasciare il vuoto sotto la domanda. Sotto i 1200px la testata
-   è già una colonna sola. */
+   scendeva lasciando 110-140px vuoti in alto a sinistra a 1280px. Qui partono tutte e due in alto
+   (PageOpener del design system, D9), con le colonne 1,35 / 0,65 di ogni testata. */
 .section-heading.question-heading { align-items: start; }
-@media (min-width: 1200px) {
-  .section-heading.question-heading { grid-template-columns: 1fr 1fr; }
-}
 .theme-strip { display: grid; grid-template-columns: repeat(6, 1fr); border-block: 1px solid var(--line); }
 .theme-pill { min-height: 138px; padding: 20px 16px; display: flex; flex-direction: column; align-items: flex-start; border: 0; border-right: 1px solid var(--line); color: var(--ink); background: transparent; text-align: left; cursor: pointer; }
 .theme-pill:last-child { border-right: 0; }
@@ -1989,7 +1984,7 @@ dialog h3 { margin-top: 32px; }
 .europe-result-main > span, .europe-result-context > span { display: block; font-size: 14px; color: var(--muted); }
 /* Il numero grande è la risposta, primaria come ogni risposta del sito: qui il colore dice
    "risposta", non "Italia". L'azzurro dell'Italia sta nelle linee, nelle barre e nelle pastiglie. */
-.europe-result-main > strong { display: block; color: var(--primary); font-size: clamp(32px, 9vw, 40px); line-height: 1.2; margin: 8px 0; }
+.europe-result-main > strong { display: block; color: var(--primary); font-family: var(--font-display); font-size: var(--type-answer); line-height: 1.1; margin: 8px 0; }
 .europe-result-context > strong { display: block; color: var(--ink); font-size: 20px; line-height: 1.2; margin: 4px 0; }
 .europe-result-note { grid-column: 1 / -1; font-size: 14px; color: var(--muted); margin: 0; }
 .europe-chart-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
@@ -2024,10 +2019,9 @@ dialog h3 { margin-top: 32px; }
    loro nomi e non quanto la colonna: sotto la voce e l'anno, prima della nota che dice perché
    la quota sulla spesa a volte manca. */
 .europe-unit-switch { grid-column: 1 / -1; justify-self: start; max-width: 100%; }
-/* Piè di scheda con la fonte, come le altre schede del sito: chi legge o condivide solo la
-   classifica deve vedere da dove vengono i numeri senza aprire il pannello del metodo. */
-.europe-panel-foot { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
-.europe-panel-foot a { color: inherit; }
+/* Il piede delle schede del confronto è quello di ogni scheda del sito (D36): «Metodo e limiti»,
+   la fonte, «Condividi», su una riga dove ci stanno. Qui la scheda ha già il suo margine interno. */
+.europe-panel > .playground-foot { margin-top: 16px; padding: 12px 0 0; border-top: 1px solid var(--line); background: transparent; }
 /* Intestazioni della tabella della classifica sopra la colonna che descrivono: il rango sta in
    <td> (a destra per la regola generale) sotto un "#" a sinistra, e "Paese" finiva a destra sopra
    nomi allineati a sinistra. La regola è su una classe propria perché .europe-table serve anche
@@ -2263,22 +2257,15 @@ dialog h3 { margin-top: 32px; }
 /* Regioni: residuo fiscale (CPT) e spesa dello Stato per regione (BDAP). Mobile
    first: il grafico a barre orizzontali tiene tutte le 21 righe leggibili a 390px. */
 [data-regions] { min-width: 0; }
-.analysis-section.regions-page { padding-top: 16px; }
-.regions-page .section-heading { margin-bottom: 24px; }
 .regions-stage { min-height: 0; padding: 20px 12px; }
 .regions-stage-inner { width: min(100%, 1020px); }
 .regions-hint { margin: 0 0 8px; color: var(--muted); font-size: 14px; }
 .regions-chart { width: 100%; height: 300px; }
 .regions-chart.tall { height: 600px; }
-/* I comandi di una scheda stanno sotto il grafico, nel posto della fila degli anni: i menu sono
-   scatole affiancate finché c'è spazio, le pillole (Mostra, Misura) larghe quanto i loro nomi. */
+/* Gli altri comandi di una scheda (la regione, le pillole Mostra e Misura) stanno sotto il grafico;
+   gli anni sono la fila degli anni del sito, sopra. Il menu si ferma a 280px: da solo, a tutta
+   scheda, era lungo 1.180px a 1280. */
 .regions-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 280px)); align-items: start; gap: 12px; }
-/* Con le schede a una colonna il menu dell'anno, da solo nel suo posto, si allargava a tutta la
-   scheda (1.180px a 1280): le colonne si fermano a 280px, e da 768px il posto dei comandi si allinea
-   alla colonna del grafico, come il palco. */
-@media (min-width: 768px) {
-  .playground-split > .playground-years.regions-controls { padding-inline: max(16px, calc((100% - 1020px) / 2)); }
-}
 .regions-controls .view-switch { grid-column: 1 / -1; justify-self: start; max-width: 100%; }
 .regions-stage-inner > .regions-controls { margin-top: 16px; }
 /* La tabella sta nel piede della scheda, che è una griglia: senza min-width: 0 la colonna si
@@ -2294,7 +2281,7 @@ dialog h3 { margin-top: 32px; }
 .europe-history-panel > summary h2 { display: inline; margin: 0; font: inherit; letter-spacing: inherit; }
 .regions-table-details summary { cursor: pointer; color: var(--primary); font-weight: 700; font-size: 14px; padding: 12px 0; }
 .regions-table-details small { display: block; color: var(--muted); font-weight: 400; font-size: 12px; }
-.regions-method { margin-top: 24px; padding: 16px 0 0; }
+.regions-method { margin-top: 12px; }
 .regions-method p { margin: 0 0 12px; }
 .regions-method a { color: var(--primary); font-weight: 700; }
 @media (min-width: 992px) {

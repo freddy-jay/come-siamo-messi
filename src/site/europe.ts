@@ -1,16 +1,6 @@
 // Il modello puro sta in europe-model.ts, i colori in theme.ts (letti dal :root di styles.css);
 // la versione (?v=) è quella con cui è stato caricato questo file.
-import {
-  COUNTRIES,
-  AGGREGATES,
-  FUNCTIONS,
-  observation,
-  availableYears,
-  historyYears,
-  ranking,
-  featuredCountries,
-  assignCountryColors
-} from "./europe-model.ts";
+import { COUNTRIES, AGGREGATES, FUNCTIONS, observation, availableYears, historyYears, ranking, featuredCountries, fixedCountryColors } from "./europe-model.ts";
 import type { EuropeDisplayUnit, EuropeRankedRow, EuropeRanking } from "./europe-model.ts";
 import { siteTheme } from "./theme.ts";
 import {
@@ -28,11 +18,13 @@ import {
   gridLines,
   labelChip,
   pointSize,
-  referenceLine
+  referenceLine,
+  textHalo
 } from "./chart-theme.ts";
 import { must, mustBe, PortalError } from "./errors.ts";
 import { echartsLibrary } from "./echarts.ts";
 import { escapeHtml, numberFormat } from "./text.ts";
+import { sharePage } from "./app/nav.ts";
 import type { EChartsGraphicRect, EChartsInstance, EChartsOption } from "./echarts.ts";
 import type { Theme } from "./theme.ts";
 import type { EuropeMetric, EuropeObservation, EuropeSnapshot, Translate } from "./types.ts";
@@ -136,10 +128,21 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
     GF10: t`Protezione sociale`
   };
   const chartMetrics: readonly EuropeChartMetric[] = ["debt", "pensions", ...FUNCTIONS.filter(isChartMetric)];
-  // I colori stanno in theme.ts e la regola di assegnazione in europe-model.ts, condivisi con le
-  // pagine "Come va
-  // l'Italia?": lo stesso paese ha la stessa tinta ovunque, l'Italia è l'unica azzurra e finite
-  // le tinte le caselle in eccesso si disattivano.
+  // Un link condiviso da /europa porta voce, misura e anno (D30). Dentro /debito-pubblico il
+  // confronto non legge e non scrive l'indirizzo: lì ?anno è delle schede del debito.
+  if (full) {
+    const asked = new URLSearchParams(window.location.search);
+    const askedMetric = chartMetrics.find(metric => metric === asked.get("voce"));
+    if (askedMetric !== undefined) state.metric = askedMetric;
+    const askedUnit = DISPLAY_UNITS.find(unit => unit === asked.get("misura"));
+    if (askedUnit !== undefined) state.unit = askedUnit;
+    const askedYear = Number(asked.get("anno"));
+    if (Number.isInteger(askedYear) && askedYear > 0) state.year = askedYear;
+  }
+  // I colori stanno in theme.ts e la regola in europe-model.ts (fixedCountryColors): Germania,
+  // Francia, Spagna e Paesi Bassi hanno la loro tinta, la stessa delle pagine "Come va l'Italia?";
+  // gli altri paesi sono grigi e portano il nome in fondo alla linea; l'Italia è l'unica azzurra.
+  // Oltre quattro paesi le caselle in eccesso si disattivano (D22: l'Italia più quattro).
   let historyColors = new Map<string, string>();
   const historyPalette = siteTheme().countryPalette;
   const historyColor = (geo: string): string =>
@@ -208,7 +211,8 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
   const panelSource = (): string =>
     `${escapeHtml(t`Fonte: Eurostat`)} · ${sourceCodes().map(codeLink).join(" · ")}${state.unit === "perCapita" ? ` · ${escapeHtml(t`importo per abitante: calcolo del portale`)}` : ""}`;
   const option = (value: string | number, name: string | number): string => `<option value="${escapeHtml(value)}">${escapeHtml(name)}</option>`;
-  const shareHelpId = `${root.id || "europe"}-share-help`;
+  const panelId = root.id || "europe";
+  const shareHelpId = `${panelId}-share-help`;
   const metricOptions = [...chartMetrics]
     .sort((a, b) => metricNames[a].localeCompare(metricNames[b], locale))
     .map(metric => option(metric, metricNames[metric]))
@@ -229,7 +233,7 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
   host.innerHTML = `
     <div class="europe-answer" data-answer data-output></div>
     <p class="europe-announcement" role="status" data-announcement></p>
-    <div class="europe-visuals"><section class="europe-panel europe-ranking">
+    <div class="europe-visuals"><section class="europe-panel europe-ranking" id="${escapeHtml(panelId)}-classifica">
         <div data-output>
           <div class="europe-chart-heading"><h2 data-heading></h2></div>
           <p class="europe-chart-hint" data-ranking-subject></p>
@@ -249,10 +253,10 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
           <p class="europe-chart-hint" data-flags></p>
           <p class="europe-chart-hint" data-missing></p>
           <details class="europe-history-details"><summary>${escapeHtml(t`Tutti i valori in tabella`)}</summary><div data-ranking></div><p class="europe-chart-hint" data-ranking-table-note></p></details>
-          <p class="europe-panel-foot" data-ranking-source></p>
         </div>
+        <footer class="playground-foot"><details class="supporting-details card-method"><summary>${escapeHtml(t`Metodo e limiti`)}</summary><div data-method></div></details><p data-ranking-source></p><button type="button" class="playground-share" data-share>${escapeHtml(t`Condividi`)}</button></footer>
       </section>
-      <details class="europe-panel europe-history-panel" data-history-disclosure data-output open><summary><h2>${escapeHtml(t`Come è cambiato nel tempo`)}</h2></summary>
+      <details class="europe-panel europe-history-panel" id="${escapeHtml(panelId)}-storia" data-history-disclosure data-output open><summary><h2>${escapeHtml(t`Come è cambiato nel tempo?`)}</h2></summary>
         <p data-history-subject></p>
         <p class="europe-chart-hint" data-history-selection></p>
         <details class="europe-country-picker"><summary>${escapeHtml(t`Aggiungi o rimuovi paesi`)}</summary><fieldset data-history-countries><legend>${escapeHtml(t`Paesi e aggregati nella serie storica`)}</legend></fieldset></details>
@@ -261,9 +265,8 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
         <div class="europe-history" data-history role="img"></div>
         <p class="europe-chart-hint" data-history-flags></p>
         <details class="europe-history-details"><summary>${escapeHtml(t`Apri tutti i valori storici`)}</summary><div class="europe-table-scroll" data-history-table></div><p class="europe-chart-hint" data-history-table-note></p></details>
-        <p class="europe-panel-foot" data-history-source></p>
-      </details></div>
-    <details class="europe-method"><summary>${escapeHtml(t`Fonti e metodo di calcolo`)}</summary><div data-method></div></details>`;
+        <footer class="playground-foot"><details class="supporting-details card-method"><summary>${escapeHtml(t`Metodo e limiti`)}</summary><p data-history-method></p></details><p data-history-source></p><button type="button" class="playground-share" data-share>${escapeHtml(t`Condividi`)}</button></footer>
+      </details></div>`;
 
   const el = (selector: string): HTMLElement => mustBe(host.querySelector(selector), HTMLElement, selector);
   const selectEl = (selector: string): HTMLSelectElement => mustBe(host.querySelector(selector), HTMLSelectElement, selector);
@@ -380,7 +383,7 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
     const visibleRows = state.expanded ? ranks.rows : featured;
     state.historyGeos ??= featured.map(row => row.geo);
     const historyGeos = state.historyGeos;
-    historyColors = assignCountryColors(historyGeos, historyColors, siteTheme().countryPalette, siteTheme().countryColors);
+    historyColors = fixedCountryColors(historyGeos, siteTheme().countryColors, siteTheme().aggregateGrey);
     // Le linee spente restano nella legenda: spegnerle e’ reversibile con lo stesso tocco.
     const visibleGeos = historyGeos.filter(geo => !state.historyHidden.includes(geo));
     // Italia e aggregati hanno un colore proprio e non consumano la tavolozza: il limite vale solo
@@ -403,7 +406,7 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
       data.find(row => row.geo === state.aggregate),
       `riga dell'aggregato ${state.aggregate}`
     );
-    el("[data-heading]").textContent = t`Classifica`;
+    el("[data-heading]").textContent = t`Dove si colloca l’Italia?`;
     // Sotto il titolo la scheda dice che cosa mette in fila e in quale unità: scorrendo fino alle
     // barre il riquadro della risposta e i due menu sono già fuori schermo.
     el("[data-ranking-subject]").textContent =
@@ -518,6 +521,8 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
       .filter(Boolean)
       .join(" ");
     el("[data-history-source]").innerHTML = panelSource();
+    el("[data-history-method]").textContent =
+      t`Ogni punto è il valore che Eurostat pubblica oggi per quell’anno, e la fonte può rivedere anche gli anni passati. Le linee tratteggiate sono aggregati (UE-27, area euro), non paesi. Germania, Francia, Spagna e Paesi Bassi hanno una tinta loro, la stessa su ogni pagina del sito; gli altri paesi sono grigi e si riconoscono dal nome in fondo alla linea.`;
     // Il pallino davanti a ogni riga è quello della serie: nel tooltip il colore della linea si
     // ritrova accanto al nome del paese, azzurro per l'Italia.
     // Le righe scendono dal valore più alto al più basso, come le linee sul bordo destro: così la
@@ -642,13 +647,18 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
     );
     const shownFlags: EuropeObservation[] = [];
     // Su un telefono con venticinque anni di punti quelli dei paesi scendono di un pixel.
-    const dense = denseSeries(theme, historyYearsList.length, el("[data-history]").clientWidth);
+    const historyWidth = el("[data-history]").clientWidth;
+    const dense = denseSeries(theme, historyYearsList.length, historyWidth);
+    // Il nome di ogni linea sta in fondo alla linea (D22): la pastiglia colorata da sola chiedeva di
+    // abbinare a occhio una tinta a un nome. A destra resta lo spazio del nome più lungo; sul
+    // telefono i nomi lunghi si accorciano con i puntini.
+    const nameRoom = historyWidth > 0 && historyWidth < theme.chart.narrow ? 76 : 100;
     fitted = { bar: barSize, points: historyYearsList.length, dense };
     historyOption = {
       animation: false,
       color: visibleGeos.map(geo => historyColor(geo)),
       legend: { show: false },
-      grid: chartGrid(theme, { top: 16 }),
+      grid: chartGrid(theme, { top: 16, right: nameRoom + 8 }),
       tooltip: {
         ...chartTooltip(theme, "axis"),
         formatter: (params: readonly EuropeTooltipParam[]): string => `${escapeHtml(params[0]?.axisValue ?? "")}<br>${tooltipRows(params)}`
@@ -676,6 +686,16 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
           symbolSize: size,
           z: italy ? 5 : 3,
           lineStyle: chartLine(theme, historyColor(geo), italy ? "focus" : "peer", geo === "EA21" ? "dotted" : AGGREGATES.includes(geo) ? "dashed" : "solid"),
+          endLabel: {
+            show: true,
+            distance: 6,
+            width: nameRoom,
+            overflow: "truncate",
+            ...chartName(theme, italy),
+            ...textHalo(theme),
+            formatter: AGGREGATES.includes(geo) ? (geo === "EA21" ? t`Area euro` : t`UE-27`) : label(geo)
+          },
+          labelLayout: { moveOverlap: "shiftY" },
           // Un punto segnalato dalla fonte (provvisorio, stimato, interruzione di serie) si disegna
           // vuoto: su venticinque anni un salto di definizione non deve sembrare un fatto.
           data: historyYearsList.map(historyYear => {
@@ -763,8 +783,8 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
       ...(state.unit === "perCapita" ? [state.metric === "debt" ? "populationJanuary" : "populationAverage"] : [])
     ];
     const date = (value: string): string => new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(value));
-    el("[data-method]").innerHTML = `<h2>${escapeHtml(t`Come leggere il confronto`)}</h2>
-      <p>${escapeHtml(state.metric === "pensions" ? t`Pensioni ESSPROS: regimi collettivi pubblici e privati, inclusi vecchiaia, invalidità, superstiti e pensionamento anticipato. Il valore per abitante non è la pensione media dei pensionati.` : t`Stesso anno e stessa definizione per tutti: amministrazioni pubbliche, inclusi enti locali e previdenza. Le categorie europee COFOG non coincidono con le missioni del bilancio dello Stato.`)}</p>
+    el("[data-method]").innerHTML =
+      `<p>${escapeHtml(state.metric === "pensions" ? t`Pensioni ESSPROS: regimi collettivi pubblici e privati, inclusi vecchiaia, invalidità, superstiti e pensionamento anticipato. Il valore per abitante non è la pensione media dei pensionati.` : t`Stesso anno e stessa definizione per tutti: amministrazioni pubbliche, inclusi enti locali e previdenza. Le categorie europee COFOG non coincidono con le missioni del bilancio dello Stato.`)}</p>
       <p>${escapeHtml(state.metric === "debt" ? t`Il debito è lo stock lordo consolidato di Maastricht a fine anno: la stessa definizione Eurostat usata nella pagina Debito. Gli interessi BDAP sono invece una spesa annuale del bilancio dello Stato.` : state.metric === "pensions" ? t`Spesa annuale per pensioni pubblicata da Eurostat; il perimetro non coincide con la sola spesa delle amministrazioni pubbliche.` : t`La spesa è un flusso annuale di contabilità nazionale. Protezione sociale comprende più delle sole pensioni; servizi pubblici generali comprende anche gli interessi.`)}</p>
       <p>${escapeHtml(t`Gli aggregati comprendono l’Italia e usano totali europei, non la media aritmetica dei valori nazionali. Le serie storiche mantengono la composizione fissa indicata dalla fonte.`)} ${escapeHtml(snapshot.geographies[state.aggregate])}.</p>
       ${state.unit === "perCapita" ? `<p>${escapeHtml(t`Elaborazione del portale: importo Eurostat in milioni di euro × 1.000.000 ÷ popolazione dello stesso territorio. Euro nominali, senza correzione per il costo della vita.`)} ${escapeHtml(state.metric === "debt" ? t`Per il debito di fine anno si usa la popolazione al 1° gennaio dell’anno successivo. Non è un debito personale di ciascun abitante.` : t`Per la spesa si usa la popolazione media dello stesso anno.`)}</p>` : `<p>${escapeHtml(t`Le percentuali sono pubblicate direttamente da Eurostat. Gli scarti sono in punti percentuali; il controllo di rivalutazione monetaria non si applica a questi rapporti.`)}</p>`}
@@ -807,6 +827,7 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
     // Il lettore ha cambiato voce, misura o anno: l'annuncio dice il numero nuovo, una volta sola.
     announceNext = true;
     render();
+    syncUrl();
   });
   // Le pillole della misura: stesso effetto dei due menu (la serie storica torna ai paesi della
   // classifica, l'annuncio dice il numero nuovo), ma con un tocco solo.
@@ -824,6 +845,31 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
     state.historyHidden = [];
     announceNext = true;
     render();
+    syncUrl();
+  });
+  // Le scelte del lettore nell'indirizzo, solo su /europa e solo se diverse da quelle di partenza.
+  // Condividi aggiunge la scheda (#…) da cui parte; dentro /debito-pubblico porta la pagina e la scheda.
+  function syncUrl(anchor: string | null = null): string {
+    const url = new URL(window.location.href);
+    if (full) {
+      const write = (name: string, value: string, fallback: string): void => {
+        if (value === fallback) url.searchParams.delete(name);
+        else url.searchParams.set(name, value);
+      };
+      const latest = availableYears(snapshot, state.metric, state.unit, geographies()).at(-1);
+      write("voce", state.metric, "debt");
+      write("misura", state.unit, "gdp");
+      write("anno", String(state.year ?? ""), String(latest ?? ""));
+    }
+    if (anchor !== null) url.hash = anchor;
+    if (full || anchor !== null) window.history.replaceState(null, "", url);
+    return url.href;
+  }
+  host.addEventListener("click", event => {
+    const found = mustBe(event.target, Element, "bersaglio del clic nel confronto europeo").closest("[data-share]");
+    if (!(found instanceof HTMLButtonElement)) return;
+    const panel = found.closest(".europe-panel");
+    sharePage(syncUrl(panel ? `#${panel.id}` : null), found);
   });
   el("[data-history-legend]").addEventListener("click", event => {
     const target = mustBe(event.target, HTMLElement, "bersaglio del clic sulla legenda");
@@ -873,6 +919,9 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
   render();
   history = initChart("[data-history]");
   applyHistoryOption();
+  // La scheda nominata dal link (#…) nasce qui, dopo il caricamento: il browser non l'ha trovata.
+  const named = window.location.hash.length > 1 ? host.querySelector(`.europe-panel#${CSS.escape(window.location.hash.slice(1))}`) : null;
+  if (named) named.scrollIntoView({ block: "start" });
   return () => {
     resize.disconnect();
     for (const chart of charts) chart.dispose();
