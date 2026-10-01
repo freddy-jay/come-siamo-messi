@@ -355,7 +355,7 @@ function renderAccountLedger(ctx: AppContext, selected: StateAccountRow, previou
         // è il totale del conto, non il totale del gruppo, così le due colonne si confrontano.
         const base =
           groupIndex === 0
-            ? `<p class="account-ledger-base">${escapeHtml(t`Ogni barra è in proporzione al totale del conto, ${formatBillions(total)}: le due colonne si leggono sulla stessa scala.`)}</p>`
+            ? `<p class="account-ledger-base">${escapeHtml(t`Ogni barra è in proporzione al totale del conto, il più grande fra entrate previste e spese autorizzate: le due colonne si leggono sulla stessa scala.`)}</p>`
             : "";
         const shown = group.items.slice(0, group.visible);
         const hidden = group.items.slice(group.visible);

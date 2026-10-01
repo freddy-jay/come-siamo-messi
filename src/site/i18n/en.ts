@@ -1393,8 +1393,8 @@ export const EN: Readonly<Record<string, string>> = {
     "In {0} the State budget authorised {1} of spending against {2} of expected revenue.",
   "Tocca una voce per vedere che cosa c’è dentro.": "Tap an item to see what is inside it.",
   "Tutte le {0} voci di spesa": "All {0} spending items",
-  "Ogni barra è in proporzione al totale del conto, {0}: le due colonne si leggono sulla stessa scala.":
-    "Every bar is in proportion to the total of the account, {0}: the two columns are read on the same scale.",
+  "Ogni barra è in proporzione al totale del conto, il più grande fra entrate previste e spese autorizzate: le due colonne si leggono sulla stessa scala.":
+    "Every bar is in proportion to the total of the account, the larger of expected revenue and authorised spending: the two columns are read on the same scale.",
   "“Da finanziare” è la differenza tra spese autorizzate ed entrate previste: non è un’entrata e non è automaticamente nuovo debito.":
     "“To be financed” is the difference between authorised spending and expected revenue: it is not revenue and it does not automatically become new debt.",
   "Le entrate previste superano le spese autorizzate: la differenza è l’avanzo.":
