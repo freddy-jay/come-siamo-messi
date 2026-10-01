@@ -1336,10 +1336,13 @@ html.nav-locked { overflow: hidden; }
 .playground-split > .playground-foot > p { flex: 1 1 320px; }
 /* «apri la serie ↗» non si spezza: la freccia da sola a capo non dice più che cosa apre. */
 .playground-split > .playground-foot a { white-space: nowrap; }
-/* Il grafico non va oltre i 1020px (.stage-echart): da lì il palco tiene la stessa colonna per il
-   grafico, la fila degli anni e le note, che si allineano al grafico e non al bordo della scheda. */
+/* Il grafico non va oltre i 1020px (.stage-echart): da 768px tutta la scheda tiene quella colonna,
+   così risposta, fila degli anni, grafico, cifre di contorno, interruttore e piede partono dallo
+   stesso bordo sinistro. Prima la fila degli anni delle barre e il piede stavano sul bordo della
+   scheda, 80px a sinistra del grafico. */
 @media (min-width: 768px) {
-  .playground-split > .playground-stage { padding-inline: max(16px, calc((100% - 1020px) / 2)); }
+  .playground-split > :is(.playground-head, .playground-years, .playground-stage, .playground-readout, .playground-euro, .playground-foot) { padding-inline: max(24px, calc((100% - 1020px) / 2)); }
+  .playground-split > .playground-readout > div { padding-inline: 0; }
 }
 .page-detail { margin-top: 24px; border-top: 1px solid var(--line); }
 .page-detail > summary { min-height: 44px; padding: 16px 0; color: var(--ink); cursor: pointer; }
