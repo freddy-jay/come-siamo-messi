@@ -15,6 +15,7 @@ import {
   axisTicks,
   bandLabel,
   canvasFont,
+  canvasTickFont,
   chartGrid,
   chartLine,
   chartName,
@@ -350,6 +351,21 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
   const page = host.dataset["comeVa"];
   const governments = snapshot.governments;
   const current = must(governments.at(-1), "ultimo governo della cronologia");
+  // Le scelte del lettore stanno nell'indirizzo (D30): ?governo=, ?vista= su /lavoro, ?paesi= su
+  // /crescita e /pressione-fiscale. Al cambio di tema app.ts rimonta la pagina da capo, e senza
+  // l'indirizzo il governo scelto tornava quello in carica (SITO-13); così anche un link condiviso
+  // apre la scheda con la stessa scelta. Un valore uguale a quello di partenza esce dall'indirizzo.
+  const params = new URLSearchParams(window.location.search);
+  const chosenGovernment = governments.find(item => item.id === params.get("governo"))?.id ?? current.id;
+  const writeChoice = (name: string, value: string | null): void => {
+    const url = new URL(window.location.href);
+    if (value === null) url.searchParams.delete(name);
+    else url.searchParams.set(name, value);
+    window.history.replaceState(window.history.state, "", url);
+  };
+  const writeGovernment = (id: string): void => {
+    writeChoice("governo", id === current.id ? null : id);
+  };
   const number = (digits = 1): NumberFormat => numberFormat(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits });
   const one = number(1),
     whole = number(0),
@@ -718,8 +734,8 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       ["unemployed", t`Disoccupati`, theme.unemployed],
       ["inactive", t`Inattivi`, theme.inactive]
     ];
-    let view: LabourView = "levels",
-      highlight = current.id;
+    let view: LabourView = params.get("vista") === "delta" ? "delta" : "levels",
+      highlight = chosenGovernment;
     // La scheda condivisa del sito (D26), come su /pensioni: la domanda e una risposta sola in
     // testa (gli occupati), poi il grafico con i suoi comandi sotto, le altre due misure come cifre
     // di contorno, il piede con confine, metodo, fonte e «Condividi». Nessun occhiello dentro la
@@ -735,8 +751,8 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
         ${shared.hint}
         <div class="come-va-tools">
           <div class="view-switch" role="group" aria-label="${t`Come leggere le serie`}">
-            <button type="button" class="active" data-view="levels" aria-pressed="true">${t`Quante persone`}</button>
-            <button type="button" data-view="delta" aria-pressed="false">${t`Dall’inizio di ogni governo`}</button>
+            <button type="button" class="${view === "levels" ? "active" : ""}" data-view="levels" aria-pressed="${view === "levels"}">${t`Quante persone`}</button>
+            <button type="button" class="${view === "delta" ? "active" : ""}" data-view="delta" aria-pressed="${view === "delta"}">${t`Dall’inizio di ogni governo`}</button>
           </div>
           ${shared.select("lavoro")}
         </div>
@@ -803,12 +819,21 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
         // Solo il primo pannello porta i nomi dei governi: agli altri due basta un margine
         // normale sopra la serie. Il margine sinistro è fisso e uguale per i tre riquadri,
         // perché containLabel lo adattava alla larghezza dell'etichetta ("4 mln" è più corta
-        // di "25 mln") e disallineava di cinque pixel le fasce di uno stesso anno.
+        // di "25 mln") e disallineava di cinque pixel le fasce di uno stesso anno. Fisso, ma misurato
+        // sulla tacca più larga che l'asse può scrivere: a 48px «24 million» in inglese perdeva la
+        // prima cifra sul bordo (SITO-08). La tacca più alta sta al massimo un milione sopra il dato.
+        const widestTick = Math.max(
+          ...MEASURES.map(([key]) => {
+            const top = Math.max(...L[key]);
+            return nameWidth(axisPeople((Math.ceil(top / 1000) + 1) * 1000), canvasTickFont(theme));
+          })
+        );
+        const tickRoom = Math.ceil(widestTick) + 14;
         const ax = (i: number): { xAxis: EChartsAxis; yAxis: EChartsAxis } => axes({ topGap: i === 0 ? bandTopGap(chart) : "10%" });
         chart.setOption({
           animation: false,
           // Ogni riquadro alto il 21%: col 19% sotto il terzo restavano 70px vuoti a 390px.
-          grid: MEASURES.map((_, i): EChartsGrid => ({ left: 48, right: 8, top: `${6 + i * 32}%`, height: "21%", containLabel: false })),
+          grid: MEASURES.map((_, i): EChartsGrid => ({ left: tickRoom, right: 8, top: `${6 + i * 32}%`, height: "21%", containLabel: false })),
           title: MEASURES.map(([, name], i): EChartsTitle => ({
             text: i === 2 ? t`Inattivi (non destagionalizzati)` : name,
             left: 12,
@@ -1000,6 +1025,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
     const setGovernment = (id: string): void => {
       highlight = id;
       select.value = id;
+      writeGovernment(id);
       render();
     };
     select.addEventListener("change", () => {
@@ -1010,6 +1036,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       const button = mustBe(node, HTMLElement, "[data-view]");
       button.addEventListener("click", () => {
         view = must(button.dataset["view"], "[data-view]") === "delta" ? "delta" : "levels";
+        writeChoice("vista", view === "delta" ? "delta" : null);
         host.querySelectorAll("[data-view]").forEach(item => {
           const on = item === button;
           item.classList.toggle("active", on);
@@ -1046,8 +1073,19 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
     const seriesOf = (geo: string): readonly (number | null)[] => must(series[geo], `serie del paese ${geo}`);
     const xmin = must(periods[0], "primo periodo").start,
       xmax = must(periods.at(-1), "ultimo periodo").end + (annual ? 120 : 45) * DAY;
-    let highlight = current.id,
-      geos = ["IT", "EU27_2020", "DE", "FR", "ES"];
+    const defaultGeos = ["IT", "EU27_2020", "DE", "FR", "ES"];
+    // I paesi scelti tornano dall'indirizzo, solo quelli che lo snapshot conosce e al massimo
+    // COUNTRY_SLOTS paesi oltre all'Italia e agli aggregati, come se li avesse spuntati il lettore.
+    const urlGeos = (params.get("paesi") ?? "").split(",").filter(geo => geo === "IT" || AGGREGATES.includes(geo) || snapshot.geographies.includes(geo));
+    const keptGeos = [...new Set(urlGeos)].filter(
+      (geo, _, list) =>
+        geo === "IT" || AGGREGATES.includes(geo) || list.filter(item => item !== "IT" && !AGGREGATES.includes(item)).indexOf(geo) < COUNTRY_SLOTS
+    );
+    let highlight = chosenGovernment,
+      geos = params.has("paesi") ? keptGeos : defaultGeos;
+    const writeGeos = (): void => {
+      writeChoice("paesi", geos.join(",") === defaultGeos.join(",") ? null : geos.join(","));
+    };
     // Le linee spente restano nella legenda: nasconderle e’ reversibile, toglierle no.
     const hidden = new Set<string>();
     const visible = (): string[] => geos.filter(geo => !hidden.has(geo));
@@ -1076,7 +1114,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
         ${shared.hint}
         <div class="come-va-tools">${shared.select("paesi")}</div>
         <details class="europe-country-picker"><summary>${t`Aggiungi o rimuovi paesi`}</summary><p class="come-va-note" data-picker-note hidden></p><fieldset data-picker><legend class="visually-hidden">${t`Paesi nella serie storica`}</legend>${[...AGGREGATES, ...countries].map(geo => `<label><input type="checkbox" data-geo="${geo}" ${geos.includes(geo) ? "checked" : ""}>${escapeHtml(geoLabel(geo))}</label>`).join("")}</fieldset></details>
-        <details class="europe-history-details"><summary>${annual ? t`Apri tutti i valori (${periods.length} anni, dal ${must(periods[0], "primo periodo").year})` : t`Apri tutti i valori (${periods.length} trimestri, dal ${must(periods[0], "primo periodo").year})`}</summary>${shared.table}</details>
+        <details class="europe-history-details"><summary>${annual ? t`Apri tutti i valori (${periods.length} anni, dal ${must(periods[0], "primo periodo").year})` : t`Apri tutti i valori (${periods.length} trimestri, dal ${must(periods[0], "primo periodo").year})`}</summary>${shared.table}<p class="come-va-note" data-table-note></p></details>
       </div>
       <div class="playground-readout" data-values></div>
       ${shared.foot(datasets, boundary, methodNote, sourceName)}
@@ -1089,7 +1127,8 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       legend = mustBe(host.querySelector("[data-legend]"), HTMLElement, "[data-legend]"),
       picker = mustBe(host.querySelector("[data-picker]"), HTMLElement, "[data-picker]"),
       pickerNote = mustBe(host.querySelector("[data-picker-note]"), HTMLElement, "[data-picker-note]"),
-      table = mustBe(host.querySelector("[data-table]"), HTMLElement, "[data-table]");
+      table = mustBe(host.querySelector("[data-table]"), HTMLElement, "[data-table]"),
+      tableNote = mustBe(host.querySelector("[data-table-note]"), HTMLElement, "[data-table-note]");
     bindTableEdge(table);
     select.innerHTML = governmentOptions(periods);
     select.value = highlight;
@@ -1248,11 +1287,29 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
         })
         .join("");
       table.innerHTML = `<table class="europe-table"><caption>${tableCaption} ${t`Il governo di ogni periodo è un’attribuzione del portale.`}</caption><thead><tr><th scope="col">${annual ? t`Anno` : t`Trimestre`}</th><th scope="col">${t`Governo`}</th>${geos.map(geo => `<th scope="col" class="${geo === "IT" ? "is-italy" : ""}">${escapeHtml(geoLabel(geo))}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>`;
+      // Un dato che manca dice perché (SITO-36): in coda alla serie è un periodo che Eurostat non
+      // ha ancora pubblicato per quel paese (la pressione fiscale 2025 c'è per l'Italia, non per la
+      // UE-27); prima della serie è un periodo che Eurostat non pubblica per quel paese.
+      const lastPeriod = periods.length - 1;
+      const late = geos.filter(geo => lastObservedIndex(seriesOf(geo), lastPeriod) < lastPeriod);
+      const firstMissing = (geo: string): number => lastObservedIndex(seriesOf(geo), lastPeriod) + 1;
+      const earlier = geos.some(geo => seriesOf(geo).some((value, index) => value == null && index < firstMissing(geo)));
+      const pending = late.map(geo => {
+        const from = must(periods[firstMissing(geo)], "primo periodo mancante");
+        return `${geoLabel(geo)} (${firstMissing(geo) === lastPeriod ? periodLabel(from) : t`dal ${periodLabel(from)}`})`;
+      });
+      tableNote.textContent = [
+        pending.length ? t`«n.d.»: Eurostat non ha ancora pubblicato il dato per ${pending.join(", ")}.` : "",
+        earlier ? t`Gli altri «n.d.» sono periodi che Eurostat non pubblica per quel paese.` : ""
+      ]
+        .filter(Boolean)
+        .join(" ");
       tableEdge(table);
     };
     const setGovernment = (id: string): void => {
       highlight = id;
       select.value = id;
+      writeGovernment(id);
       render();
     };
     select.addEventListener("change", () => {
@@ -1265,6 +1322,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       if (!geo) return;
       hidden.delete(geo);
       geos = box.checked ? [...geos, geo] : geos.filter(item => item !== geo);
+      writeGeos();
       render();
     });
     legend.addEventListener("click", event => {

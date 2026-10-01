@@ -1729,5 +1729,7 @@ export const EN: Readonly<Record<string, string>> = {
     "The two values next to the government are the last year completed before it took office and the last year assigned to the government; the portal computes the difference in points.",
   "Eurostat, entrate fiscali e contributive delle amministrazioni pubbliche": "Eurostat, tax and social contribution receipts of general government",
   "differenza calcolata dal portale": "difference computed by the portal",
-  "Italia, durante il {0}": "Italy, under the {0}"
+  "Italia, durante il {0}": "Italy, under the {0}",
+  "«n.d.»: Eurostat non ha ancora pubblicato il dato per {0}.": "“n/a”: Eurostat has not yet published the value for {0}.",
+  "Gli altri «n.d.» sono periodi che Eurostat non pubblica per quel paese.": "The other “n/a” cells are periods Eurostat does not publish for that country."
 };
