@@ -668,8 +668,10 @@ export const EN: Readonly<Record<string, string>> = {
     "According to Eurostat’s ESSPROS metadata (spr_esms, point 3.6), the data also include benefits paid to people who do not live in Italy; the employed, by contrast, are only people who live in Italy.",
   "Nella scheda «Quanti beneficiari, per tipo di pensione?» la stessa persona conta in ogni tipo di pensione che riceve: sono due conteggi diversi, e i due numeri non coincidono.":
     "In the card “How many beneficiaries, by type of pension?” the same person counts in every type of pension they receive: they are two different counts, and the two numbers do not match.",
-  "Il rapporto è un calcolo del portale fra due conteggi di persone: non dice quanto paga ciascun occupato, perché le pensioni si pagano con i contributi e con la fiscalità generale, come mostra la scheda «Da dove arrivano i soldi delle pensioni?».":
-    "The ratio is a portal calculation between two counts of people: it does not say how much each employed person pays, because pensions are paid for with contributions and with general taxation, as the card “Where does the money for pensions come from?” shows.",
+  "Il rapporto è un calcolo del portale fra due conteggi di persone: non dice quanto paga ciascun occupato.":
+    "The ratio is a portal calculation between two counts of people: it does not say how much each employed person pays.",
+  "Le pensioni si pagano con i contributi e con la fiscalità generale, come mostra la scheda «Da dove arrivano i soldi delle pensioni?».":
+    "Pensions are paid for with contributions and with general taxation, as the card “Where does the money for pensions come from?” shows.",
   "Chi si avvicina": "Who’s approaching",
   "Quante persone si avvicinano alla pensione?": "How many people are approaching retirement?",
   "Eurostat pubblica questi dati con un ritardo di {0} {1} rispetto al conto dello Stato: il {2} è l’anno più recente disponibile.":
