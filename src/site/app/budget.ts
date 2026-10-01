@@ -288,6 +288,15 @@ export function executionAnswerFigures(totals: SpendingExecutionTotals): Executi
   return { authorised: authorised * tenth, paid: paid * tenth, unspent: (authorised - paid) * tenth };
 }
 
+// Un importo come lo stampa formatCompactMoney: al decimo di miliardo, al decimo di milione o
+// all'euro. Le differenze fra cifre stampate nella stessa scheda si fanno su questi valori, così
+// «rimasto sulla carta» nel pannello «Voce per voce» dice 97,7 come la frase in cima alla pagina.
+export function asShownCompact(value: number): number {
+  const size = Math.abs(value);
+  const step = size >= 1_000_000_000 ? 100_000_000 : size >= 1_000_000 ? 100_000 : 1;
+  return Math.round(value / step) * step;
+}
+
 export function spendingExecutionTotals(row: BudgetExecutionYear): SpendingExecutionTotals {
   const totals: SpendingExecutionTotals = { initial: 0, variations: 0, definitive: 0, paidCompetence: 0, paidResiduals: 0 };
   for (const item of row.categories) {

@@ -167,6 +167,33 @@ void test("la frase di /previsto-e-speso fa la differenza sulle cifre che stampa
         `${row.year}: ${formatBillions(figures.authorised)} − ${formatBillions(figures.paid)} = ${formatBillions(figures.unspent)}`
       );
     }
+    // Il pannello «Voce per voce» fa la stessa sottrazione sulle cifre delle sue tappe, per il
+    // totale e per ogni voce: «rimasto sulla carta» non dice 97,6 sotto una frase che dice 97,7.
+    const { asShownCompact } = await import("../src/site/app/budget.ts");
+    const { formatCompactMoney } = await import("../src/site/app/format.ts");
+    const shownNumber = (text: string): number =>
+      Number(
+        text
+          .replace(/[^\d,−-]/g, "")
+          .replace(",", ".")
+          .replace("−", "-")
+      );
+    const unit = (text: string): number => (text.includes("mld") ? 1e9 : text.includes("mln") ? 1e6 : 1);
+    const asEuro = (text: string): number => Math.round(shownNumber(text) * unit(text));
+    for (const row of data.budgetExecution) {
+      for (const item of [spendingExecutionTotals(row), ...row.categories.filter(category => category.definitive > 0)]) {
+        const gap = asShownCompact(item.definitive) - asShownCompact(item.paidCompetence);
+        // Con unità diverse (1,7 mld € − 320,7 mln €) il risultato si arrotonda di nuovo: si controlla
+        // dove le tre cifre stanno nella stessa unità, che è il caso del totale.
+        const units = [item.definitive, item.paidCompetence, gap].map(value => unit(formatCompactMoney(value)));
+        if (new Set(units).size > 1) continue;
+        assert.equal(
+          asEuro(formatCompactMoney(gap)),
+          asEuro(formatCompactMoney(item.definitive)) - asEuro(formatCompactMoney(item.paidCompetence)),
+          `${row.year}: ${formatCompactMoney(item.definitive)} − ${formatCompactMoney(item.paidCompetence)} = ${formatCompactMoney(gap)}`
+        );
+      }
+    }
     // Il caso che il lettore vede oggi, finché lo snapshot si ferma al 2025.
     const latestRow = must(data.budgetExecution.at(-1), "ultimo anno");
     if (latestRow.year === 2025)
