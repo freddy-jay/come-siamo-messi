@@ -1,6 +1,6 @@
 ---
 name: testing-interactions
-description: Use when a PR of "Come siamo messi?" touches a page's controls, charts, scripts or HTML (anything under src/site/ or public/*.html), before merging (step 6 of preparing-a-merge). Runs the click-through suite if it exists, then clicks every control of the touched pages against docs/comportamento-atteso.md.
+description: Use when a PR of "Come siamo messi?" touches a page's controls, charts, scripts or HTML (anything under src/site/ or public/*.html), before merging (step 7 of preparing-a-merge). Runs the click-through suite if it exists, then clicks every control of the touched pages against docs/comportamento-atteso.md.
 ---
 
 # Testing interactions

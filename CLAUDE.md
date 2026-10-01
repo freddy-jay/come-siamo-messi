@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Committed skills under `.claude/skills/` carry the working rules an agent needs at the moment it needs them, so they do not have to be reconstructed from this file every session:
 
 - **`writing-site-typescript`** — read before editing any `.ts` or `.js` file: the house fix for each lint error in `eslint.config.js`, and the rules no lint catches (``t`…` `` for every reader-facing string, snapshot fields declared in `src/site/types.ts` first, colours only through `siteTheme()`, source vs. inference in the UI).
-- **`preparing-a-merge`** — read before opening, updating or merging a pull request: scope and base, `npm run check` plus CI and the test count, then one skill per check in this order: `reviewing-a-pr`, `verifying-visuals` (`npm run verifica:visiva`), `checking-readability` (`npm run misura:pagina`), `testing-interactions`, `checking-data-honesty`; then translations, assets, docs, `?v=`, conflicts and the merge itself. `.github/pull_request_template.md` is the same list as checkboxes.
+- **`preparing-a-merge`** — read before opening, updating or merging a pull request: scope and base, `npm run check` plus CI and the test count, then one skill per check in this order: `reviewing-a-pr`, `verifying-visuals` (`npm run verifica:visiva`), `reviewing-design` (the A to H design rubric, on the deploy build), `checking-readability` (`npm run misura:pagina`), `testing-interactions`, `checking-data-honesty`; then translations, assets, docs, `?v=`, conflicts and the merge itself. Previews and combined branches are checked on the deploy build (`npm run build`, then `SITE_ROOT=dist node server.ts`). `.github/pull_request_template.md` is the same list as checkboxes.
 
 ## What this is
 
@@ -39,7 +39,8 @@ npm run typecheck       # tsc -b --noEmit on both projects (tsconfig.site.json, 
 npm run lint            # eslint . (typescript-eslint strict + eslint-plugin-import; the house rules as lints, see eslint.config.js)
 npm run format          # prettier --write on all TypeScript; format:check only verifies
 npm run check:escapes   # node scripts/check-no-any.ts: no any, no @ts-ignore, no double casts
-npm run verifica:visiva -- --port 4173 --pages pensioni,en/pensioni   # Playwright, needs a running server: full-page PNGs at 390/820/1280 x light/dark + verifica/verifica-visiva.json (overflow, console errors); not part of check
+npm run verifica:visiva -- --port 4173 --pages pensioni,en/pensioni   # Playwright, needs a running server: full-page PNGs at 390/820/1280/1440 x light/dark with every details open + verifica/verifica-visiva.json (overflow, console errors, 4xx/5xx requests, dead space and repeated figures per card from scripts/card-checks.ts); exits 1 on any finding; not part of check
+SITE_ROOT=dist node server.ts   # serve dist/ (after npm run build) instead of public/: the tree Vercel publishes
 npm run misura:pagina -- --port 4173 --pages pensioni                  # Playwright at 390x844: h1 vs NAV_LINKS question, first sentence, controls and charts on the first screen, height in screens; --origin https://www.comesiamomessi.it measures main
 npm run enrich          # node scripts/enrich-catalog.ts
 npm test                # node --test "test/**/*.test.ts" (Node strips the types itself); `pretest` runs build:site first

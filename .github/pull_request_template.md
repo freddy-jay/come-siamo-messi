@@ -12,13 +12,15 @@ e le skill che richiama, una per controllo.
 ## Verifica
 
 - `npm run check`: `ℹ tests … · ℹ pass … · ℹ fail 0` (la base ne ha …)
-- Revisione:
-- Schermate, tutte aperte e guardate:
+- Revisione del codice:
+- `npm run verifica:visiva`, ramo e produzione:
+- Schermate, tutte aperte e lette scheda per scheda, a tutta altezza:
 
-| Pagina | 390 chiaro | 390 scuro | 820 chiaro | 820 scuro | 1280 chiaro | 1280 scuro | EN 390 |
-|---|---|---|---|---|---|---|---|
-| /… | | | | | | | |
+| Pagina | 390 chiaro | 390 scuro | 820 chiaro | 820 scuro | 1280 chiaro | 1280 scuro | 1440 chiaro | 1440 scuro | EN 390 |
+|---|---|---|---|---|---|---|---|---|---|
+| /… | | | | | | | | | |
 
+- Revisione del design (rilievi e verdetto per pagina):
 - Misure a 390 px, main e PR:
 - Interazioni provate:
 - Numeri nuovi e loro fonte:
@@ -31,10 +33,11 @@ e le skill che richiama, una per controllo.
 - [ ] Una funzione sola; se la PR è impilata, la base è nominata nella prima riga (`preparing-a-merge`, passo 1)
 - [ ] `npm run check` verde, CI verde sull'ultimo commit (i due `check` e Vercel), test non meno della base, nessun test allentato (`preparing-a-merge`, passo 2)
 - [ ] Revisione del codice: `/code-review high`, rilievi smistati, confermati corretti, respinti elencati (`reviewing-a-pr`)
-- [ ] Pagine toccate a 390, 820 e 1280 px, chiaro e scuro, più EN a 390: schermate guardate, niente scorrimento laterale, niente errori in console (`verifying-visuals`)
-- [ ] Sul telefono il titolo è la domanda di `NAV_LINKS`, la frase con il numero vero viene prima di ogni comando, si legge in una passata, niente trattino lungo, gergo spiegato, nessun modo nuovo di navigare (`checking-readability`)
+- [ ] Pagine toccate e loro link profondi a 390, 820, 1280 e 1440 px, chiaro e scuro, più EN a 390: ogni scheda letta a tutta altezza con i dettagli aperti, `npm run verifica:visiva` senza rilievi nuovi (spazio vuoto, cifre ripetute, richieste fallite, scorrimento laterale, console); anteprime e rami combinati sulla build del deploy (`verifying-visuals`)
+- [ ] Revisione del design sulla build del deploy, con la griglia A-H: nessun bloccante, nessun rilievo maggiore aperto, CLS al massimo 0,05 (`reviewing-design`)
+- [ ] Sul telefono il titolo è la domanda di `NAV_LINKS`, la frase con il numero vero viene prima di ogni comando, ogni cifra ha una casa sola nella scheda, si legge in una passata, niente trattino lungo, gergo spiegato, nessun modo nuovo di navigare (`checking-readability`)
 - [ ] `npm run e2e` (se esiste) e ogni comando delle pagine toccate provato a mano, confrontato con `docs/comportamento-atteso.md` (`testing-interactions`)
 - [ ] Fonte dichiarata, controllo `OFFICIAL_HOST` per un dominio nuovo, calcoli del portale etichettati, "n.d." e non 0, nessuna percentuale su base negativa o che cambia segno, "spese autorizzate" e mai "ha speso" (`checking-data-honesty`)
-- [ ] `node scripts/i18n-keys.ts --missing` stampa `{}`, clone in `public/en/`, asset e sitemap per una pagina nuova, documenti aggiornati, `?v=` più alto di quello di `main` (`preparing-a-merge`, passo 8)
-- [ ] Dopo un aggiornamento dalla base: check di nuovo, righe risolte rilette, pagine del conflitto riverificate, ogni risoluzione scritta qui sopra (`preparing-a-merge`, passo 9)
-- [ ] Merge solo con l'OK del proprietario: squash con titolo in Conventional Commits, PR impilate spostate su `main`, ramo cancellato, pagine controllate in produzione a 390 px (`preparing-a-merge`, passo 10)
+- [ ] `node scripts/i18n-keys.ts --missing` stampa `{}`, clone in `public/en/`, asset e sitemap per una pagina nuova, documenti aggiornati, `?v=` più alto di quello di `main` (`preparing-a-merge`, passo 9)
+- [ ] Dopo un aggiornamento dalla base: check di nuovo, righe risolte rilette, pagine del conflitto riverificate, ogni risoluzione scritta qui sopra (`preparing-a-merge`, passo 10)
+- [ ] Merge solo con l'OK del proprietario: squash con titolo in Conventional Commits, PR impilate spostate su `main`, ramo cancellato, pagine controllate in produzione a 390 px (`preparing-a-merge`, passo 11)

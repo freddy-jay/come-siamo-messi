@@ -19,7 +19,7 @@ stacked on), `<n>` the PR number, `<branch>` its head branch.
    gh pr view <n> --json baseRefName
    ```
    A stacked PR names its base PR in the first line of the body. When that base merges:
-   `gh pr edit <n> --base main`, then step 9.
+   `gh pr edit <n> --base main`, then step 10.
 2. **Check, CI, test count.**
    ```sh
    npm run check
@@ -29,11 +29,19 @@ stacked on), `<n>` the PR number, `<branch>` its head branch.
    gh pr checks <n> --watch
    ```
 3. **Code review**: skill `reviewing-a-pr`.
-4. **Rendering**: skill `verifying-visuals`.
-5. **Readability, the citizen test**: skill `checking-readability`.
-6. **Interactions**: skill `testing-interactions`.
-7. **Data honesty**: skill `checking-data-honesty`.
-8. **Translations, assets, docs, cache.**
+4. **Rendering**: skill `verifying-visuals`. A preview and a combined branch (several PRs
+   merged together) are checked on the deploy build, the same tree Vercel serves:
+   ```sh
+   npm run build
+   SITE_ROOT=dist PORT=4173 node server.ts
+   ```
+   `npm run verifica:visiva` against it logs every request that answered 4xx or 5xx, with its
+   path (`/_vercel/insights/script.js` is stubbed and never counts).
+5. **Design**: skill `reviewing-design`, on the same build.
+6. **Readability, the citizen test**: skill `checking-readability`.
+7. **Interactions**: skill `testing-interactions`.
+8. **Data honesty**: skill `checking-data-honesty`.
+9. **Translations, assets, docs, cache.**
    ```sh
    node scripts/i18n-keys.ts --missing
    git diff --name-status origin/<base>...HEAD -- public src/site scripts package.json
@@ -43,13 +51,13 @@ stacked on), `<n>` the PR number, `<branch>` its head branch.
    A new page follows the whole list in `AGENTS.md`, "Aggiungere una pagina". `npm test`
    checks `site-assets.json`, `.vercelignore`, the sitemap, the static menu and the EN ids;
    nothing checks `public/llms.txt`: `grep -c "<slug>" public/llms.txt`.
-9. **Conflicts.** Update with a merge, no force-push, then read every resolved hunk:
-   ```sh
-   git fetch origin && git merge origin/<base>
-   git show --remerge-diff HEAD
-   ```
-   Then step 2 again, and steps 4 to 6 on the pages the conflicted files render.
-10. **Merge**, only with the owner's OK in writing.
+10. **Conflicts.** Update with a merge, no force-push, then read every resolved hunk:
+    ```sh
+    git fetch origin && git merge origin/<base>
+    git show --remerge-diff HEAD
+    ```
+    Then step 2 again, and steps 4 to 7 on the pages the conflicted files render.
+11. **Merge**, only with the owner's OK in writing.
     ```sh
     gh pr ready <n>
     gh pr merge <n> --squash --subject "<type>(<scope>): <title> (#<n>)" --match-head-commit <sha checked in step 2>
@@ -72,16 +80,17 @@ stacked on), `<n>` the PR number, `<branch>` its head branch.
   in `test/` removed or loosened (wider tolerance, shorter expected list, `assert.ok` in place
   of `assert.equal`, `skip`, `todo`); `gh pr checks` shows `pass` on every row: two `check`
   (push and pull_request), `Vercel`, `Vercel Preview Comments`.
-- **Steps 3 to 7**: the «Passa se» of each skill.
-- **Step 8**: `--missing` prints `{}`; every changed IT page has its `public/en/` twin changed
+- **Steps 3 to 8**: the «Passa se» of each skill; on a preview or a combined branch, also no
+  request answering 4xx or 5xx on the deploy build.
+- **Step 9**: `--missing` prints `{}`; every changed IT page has its `public/en/` twin changed
   the same way; after any change under `src/site/` or to `public/styles.css`, `uniq -c`
   prints one `?v=` line, higher than main's, raised again before merging if another PR merged
   first with the same value; `README.md` (source, method, limits) covers every new claim,
   `analyses.md` every shipped analysis, `CLAUDE.md` every added, removed or renamed module,
   snapshot or npm script.
-- **Step 9**: check green again, every resolved hunk read, steps 4 to 6 green on the pages the
+- **Step 10**: check green again, every resolved hunk read, steps 4 to 7 green on the pages the
   conflict touched.
-- **Step 10**: squash-merged with a Conventional Commits title; no PR left on the deleted
+- **Step 11**: squash-merged with a Conventional Commits title; no PR left on the deleted
   branch; `git ls-remote --heads origin <branch>` prints nothing; the production pages pass at
   390 px.
 

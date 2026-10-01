@@ -1,6 +1,6 @@
 ---
 name: checking-readability
-description: Use when a PR of "Come siamo messi?" adds a page or changes a page's title, opening sentence, copy or the controls near the top (step 5 of preparing-a-merge). The citizen test, measured on a 390×844 phone and compared between main and the PR.
+description: Use when a PR of "Come siamo messi?" adds a page or changes a page's title, opening sentence, copy or the controls near the top (step 6 of preparing-a-merge). The citizen test, measured on a 390×844 phone and compared between main and the PR.
 ---
 
 # Checking readability (the citizen test, measured)
@@ -37,6 +37,9 @@ inside `main`, at least half inside the window; links do not count.
 - The first sentence answers with a real number from the snapshot, and comes before any
   control.
 - At most one chart on the first screen; horizontal overflow 0 px.
+- Each figure has one home in a card: it appears at most twice, as the answer and in one place
+  of the chart (not again in a legend, a callout and a readout). `npm run verifica:visiva`
+  counts it as «cifra ripetuta».
 - Controls on the first screen and page height are not higher than on main, or the PR body
   says why.
 - One reading at 390 px is enough: short sentences, jargon glossed in brackets the first time

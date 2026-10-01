@@ -1,6 +1,6 @@
 ---
 name: checking-data-honesty
-description: Use when a PR of "Come siamo messi?" shows a new number, rewrites a sentence that states a figure, adds a snapshot field or a sync script, or downloads from a new domain (step 7 of preparing-a-merge).
+description: Use when a PR of "Come siamo messi?" shows a new number, rewrites a sentence that states a figure, adds a snapshot field or a sync script, or downloads from a new domain (step 8 of preparing-a-merge).
 ---
 
 # Checking data honesty
