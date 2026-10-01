@@ -465,8 +465,14 @@ function bindEvents(context: AppContext): void {
 // Il confine dei dati: nessuno snapshot entra nel sito senza la sua guardia. La guardia
 // controlla le chiavi di primo livello (la validazione profonda l'ha già fatta lo script
 // di sync) e chi chiama riceve un valore già del tipo giusto, senza asserzioni.
+//
+// La richiesta è quella predefinita, senza opzioni di cache: è identica al <link rel="preload"
+// as="fetch" crossorigin> che la testata di ogni pagina apre per lo stesso indirizzo, e il browser
+// riusa la risposta già partita invece di scaricarla una seconda volta. Con cache: "no-store" il
+// precarico andava sprecato e ogni visita riscaricava il JSON intero; ora il server lo manda con
+// no-cache e il browser lo rivalida (un 304 di poche centinaia di byte se non è cambiato).
 export async function fetchJson<T>(path: string, guard: SnapshotGuard<T>): Promise<T> {
-  const response = await fetch(path, { cache: "no-store" });
+  const response = await fetch(path);
   if (!response.ok) throw new SnapshotError(path, `HTTP ${response.status} da ${path}`);
   const payload: unknown = await response.json();
   if (!guard(payload)) throw new SnapshotError(path, `Struttura inattesa nello snapshot ${path}`);
