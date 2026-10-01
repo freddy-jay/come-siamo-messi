@@ -661,8 +661,10 @@ export const EN: Readonly<Record<string, string>> = {
   "Bilancio dello Stato": "State budget",
   "missione “Politiche previdenziali”: è dentro la voce “Fiscalità generale”, non un importo in più":
     "the “Pension policy” mission: it sits inside the “General taxation” item, not on top of it",
-  "Le entrate mostrate coprono l’intera protezione sociale (pensioni, sanità, disoccupazione, famiglia…), non le sole pensioni: il finanziamento è comune, non tracciabile prestazione per prestazione. La voce “Fiscalità generale” comprende la missione “Politiche previdenziali” del bilancio dello Stato, ma è più ampia: la missione è una singola voce di spesa statale, la fiscalità generale è tutto quello che le amministrazioni pubbliche trasferiscono al sistema di protezione sociale.":
-    "The revenue shown covers the whole of social protection (pensions, healthcare, unemployment, family…), not just pensions: the funding is shared and can’t be traced benefit by benefit. The “General taxation” item includes the “Pension policy” mission of the State budget, but it’s broader: the mission is a single State spending item, while general taxation is everything public bodies transfer to the social protection system.",
+  "Le entrate mostrate coprono l’intera protezione sociale (pensioni, sanità, disoccupazione, famiglia…), non le sole pensioni: il finanziamento è comune, non tracciabile prestazione per prestazione.":
+    "The revenue shown covers the whole of social protection (pensions, healthcare, unemployment, family…), not just pensions: the funding is shared and can’t be traced benefit by benefit.",
+  "La voce “Fiscalità generale” comprende la missione “Politiche previdenziali” del bilancio dello Stato, ma è più ampia: la missione è una singola voce di spesa statale, la fiscalità generale è tutto quello che le amministrazioni pubbliche trasferiscono al sistema di protezione sociale.":
+    "The “General taxation” item includes the “Pension policy” mission of the State budget, but it’s broader: the mission is a single State spending item, while general taxation is everything public bodies transfer to the social protection system.",
   "Beneficiari di pensione dal {0} al {1}": "Pension recipients from {0} to {1}",
   "Di cui vecchiaia": "Of which old age",
   "Persone di 65 anni": "People aged 65",
@@ -674,8 +676,10 @@ export const EN: Readonly<Record<string, string>> = {
   "da qui in poi previsione Eurostat": "Eurostat forecast from here on",
   "Ultimo anno osservato": "Last observed year",
   "da qui in poi: previsione, non dato rilevato": "from here on: a forecast, not recorded data",
-  "L’età pensionabile effettiva non è un singolo numero: dipende dalla storia contributiva. Questa scheda mostra quante persone compiono {0} anni ogni anno, come indicazione approssimativa di chi si avvicina alla pensione, non una previsione di quante pensioni verranno effettivamente liquidate. Gli anni dopo il {1} sono la previsione di popolazione di Eurostat (scenario base), non un dato osservato né una stima del portale.":
-    "The actual retirement age isn’t a single number: it depends on each person’s contribution history. This card shows how many people turn {0} every year, as a rough indication of who is approaching retirement, not a forecast of how many pensions will actually be granted. The years after {1} are Eurostat’s population forecast (baseline scenario), not observed data or a portal estimate.",
+  "Questa scheda mostra quante persone compiono {0} anni ogni anno, come indicazione approssimativa di chi si avvicina alla pensione, non una previsione di quante pensioni verranno effettivamente liquidate.":
+    "This card shows how many people turn {0} every year, as a rough indication of who is approaching retirement, not a forecast of how many pensions will actually be granted.",
+  "L’età pensionabile effettiva non è un singolo numero: dipende dalla storia contributiva. Gli anni dopo il {0} sono la previsione di popolazione di Eurostat (scenario base), non un dato osservato né una stima del portale.":
+    "The actual retirement age isn’t a single number: it depends on each person’s contribution history. The years after {0} are Eurostat’s population forecast (baseline scenario), not observed data or a portal estimate.",
   "Quanto debito": "How much debt",
   "Quanto debito pubblico abbiamo?": "How much public debt do we have?",
   "In che forma": "What form",
@@ -1394,8 +1398,10 @@ export const EN: Readonly<Record<string, string>> = {
   "la componente più numerosa: {0} prestazioni": "the largest component: {0} benefits",
   "quante ne compiono in un anno: è un flusso annuale, non coincide con i beneficiari, si può andare in pensione prima o dopo":
     "how many turn that age in a year: it is a yearly flow, it does not match the beneficiaries, people can retire earlier or later",
-  "I beneficiari sono conteggiati per tipo di prestazione, non per persona: chi riceve più pensioni (per esempio vecchiaia e superstiti insieme) può comparire in più conteggi. Il confronto con le persone che compiono 65 anni in un anno è solo illustrativo: l’età pensionabile effettiva varia in base alla storia contributiva.":
-    "Beneficiaries are counted by type of benefit, not by person: someone who receives more than one pension (for example old age and survivors together) can appear in more than one count. The comparison with the people who turn 65 in a year is illustrative only: the actual retirement age varies with each contribution history.",
+  "I beneficiari sono conteggiati per tipo di prestazione, non per persona: chi riceve più pensioni (per esempio vecchiaia e superstiti insieme) può comparire in più conteggi.":
+    "Beneficiaries are counted by type of benefit, not by person: someone who receives more than one pension (for example old age and survivors together) can appear in more than one count.",
+  "Il confronto con le persone che compiono 65 anni in un anno è solo illustrativo: l’età pensionabile effettiva varia in base alla storia contributiva.":
+    "The comparison with the people who turn 65 in a year is illustrative only: the actual retirement age varies with each contribution history.",
   "La linea è la somma, calcolata dal portale, delle tre serie Eurostat vecchiaia, superstiti e invalidità: il collegamento apre la prima.":
     "The line is the sum, calculated by the portal, of the three Eurostat series for old age, survivors and disability: the link opens the first one.",
   "persone che compiono {0} anni · previsione Eurostat, scenario base": "people turning {0} · Eurostat projection, baseline scenario",

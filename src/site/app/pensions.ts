@@ -125,11 +125,11 @@ function renderPensionAnalysis(ctx: AppContext, row: StateAccountRow): void {
   // La scheda ha l'anatomia delle altre: la cifra dell'anno è la risposta, sotto il titolo; il
   // confronto col primo anno è una cifra di contorno, sotto il grafico.
   pensionValue.innerHTML = view.isShare
-    ? `<div><span>${t`${row.year}, stanziato nel bilancio dello Stato`}</span><b>${share !== null ? escapeHtml(view.formatValue(share)) : t`n.d.`}</b><small>${share !== null ? t`delle spese finali autorizzate · ${escapeHtml(formatBillions(value))}` : `${t`dato non disponibile`} · ${escapeHtml(formatBillions(value))}`}</small></div>`
-    : `<div><span>${t`${row.year}, stanziato nel bilancio dello Stato`}</span><b>${escapeHtml(formatBillions(value))}</b><small>${share !== null ? t`${escapeHtml(decimalFormatter.format(share))}% delle spese finali autorizzate` : t`dato non disponibile`}</small></div>`;
+    ? `<div><span>${t`${row.year}, stanziato nel bilancio dello Stato`}</span><b>${share !== null ? escapeHtml(view.formatValue(share)) : t`n.d.`}</b><small>${share !== null ? `${t`delle spese finali autorizzate · ${escapeHtml(formatBillions(value))}`} · ${t`calcolo del portale`}` : `${t`dato non disponibile`} · ${escapeHtml(formatBillions(value))}`}</small></div>`
+    : `<div><span>${t`${row.year}, stanziato nel bilancio dello Stato`}</span><b>${escapeHtml(formatBillions(value))}</b><small>${share !== null ? `${t`${escapeHtml(decimalFormatter.format(share))}% delle spese finali autorizzate`} · ${t`calcolo del portale`}` : t`dato non disponibile`}</small></div>`;
   const readout = view.isShare
-    ? `<div><span>${t`Dal ${baseline?.row.year ?? t`n.d.`}`}</span><b>${shareDelta !== null ? escapeHtml(t`${shareDelta > 0 ? "+" : ""}${decimalFormatter.format(shareDelta)}\u00a0punti`) : t`n.d.`}</b><small>${baselineShare !== null ? t`dal ${escapeHtml(view.formatValue(baselineShare))} di allora` : t`serie non disponibile`}</small></div>`
-    : `<div><span>${t`Dal ${baseline?.row.year ?? t`n.d.`}`}</span><b>${longDelta !== null ? escapeHtml(formatBillions(longDelta, { signed: true })) : t`n.d.`}</b><small>${baseline !== null ? escapeHtml(formatPercent(changePercent(value, baseline.value))) : t`serie non disponibile`}${realChangeNote ? ` · ${realChangeNote}` : ""}</small></div>`;
+    ? `<div><span>${t`Dal ${baseline?.row.year ?? t`n.d.`}`}</span><b>${shareDelta !== null ? escapeHtml(t`${shareDelta > 0 ? "+" : ""}${decimalFormatter.format(shareDelta)}\u00a0punti`) : t`n.d.`}</b><small>${baselineShare !== null ? `${t`dal ${escapeHtml(view.formatValue(baselineShare))} di allora`} · ${t`calcolo del portale`}` : t`serie non disponibile`}</small></div>`
+    : `<div><span>${t`Dal ${baseline?.row.year ?? t`n.d.`}`}</span><b>${longDelta !== null ? escapeHtml(formatBillions(longDelta, { signed: true })) : t`n.d.`}</b><small>${baseline !== null ? `${escapeHtml(formatPercent(changePercent(value, baseline.value)))}${realChangeNote ? ` · ${realChangeNote}` : ""} · ${t`calcolo del portale`}` : t`serie non disponibile`}</small></div>`;
   if (ctx.elements.pensionReadout) ctx.elements.pensionReadout.innerHTML = readout;
   // Con l'interruttore acceso, sotto la cifra rivalutata quella come il rendiconto la pubblica.
   const publishedRow = ctx.state.accounts?.series.find(item => item.year === row.year);
@@ -402,7 +402,8 @@ function renderPensionSpendScene(ctx: AppContext): SceneView {
       metric(t`Dal ${first.year} al ${selected.year}`, formatCompactMoney(delta, { signed: true }), euroValueModeNote(ctx, selected.year)),
     // Il ponte fra i due numeri della pagina, 122 mld nel bilancio e 331 in tutto, sta qui e non
     // in fondo, o il sito sembra contraddirsi.
-    boundary: `${((): string => {
+    boundary: t`Include tutte le prestazioni pensionistiche italiane rilevate da Eurostat (INPS e altri enti), non solo la quota che compare nel bilancio dello Stato.`,
+    method: `${((): string => {
       // Il numeratore stava fisso sull'ultimo anno del bilancio mentre il denominatore
       // seguiva l'anno toccato sul grafico: sul 1990 la frase diceva "se ne vede il 106,4%".
       // Ora i due termini sono dello stesso anno, e se per quell'anno il bilancio non c'è
@@ -411,7 +412,7 @@ function renderPensionSpendScene(ctx: AppContext): SceneView {
       const budgetAmount = budgetRow === undefined ? null : missionValue(budgetRow, "025");
       if (budgetRow === undefined || budgetAmount === null || !budgetAmount || !(selected.value > 0)) return "";
       return t`Calcolo del portale: nel bilancio dello Stato se ne vede il ${decimalFormatter.format((budgetAmount / selected.value) * 100)}%, cioè ${formatBillions(budgetAmount)} stanziati nel ${budgetRow.year} sui ${formatBillions(selected.value)} spesi nel ${selected.year} secondo Eurostat. Al numeratore c’è una spesa autorizzata dal bilancio, al denominatore una spesa rilevata: il resto passa dall’INPS e dagli altri enti previdenziali. `;
-    })()}${pensionLagNote(ctx, latest.year)} ${t`Include tutte le prestazioni pensionistiche italiane rilevate da Eurostat (INPS e altri enti), non solo la quota che compare nel bilancio dello Stato.`}${((): string => {
+    })()}${pensionLagNote(ctx, latest.year)}${((): string => {
       // +217,1 mld dal 1990 è in buona parte aumento dei prezzi, e il portale non può
       // correggerlo: l'indice ISTAT parte dal 2003. "Senza rivalutazione" non basta, non
       // dice la conseguenza.
@@ -515,7 +516,8 @@ function renderPensionFundingScene(ctx: AppContext): SceneView {
         missionAmount ? formatCompactMoney(missionAmount) : t`n.d.`,
         t`missione “Politiche previdenziali”: è dentro la voce “Fiscalità generale”, non un importo in più`
       ),
-    boundary: `${pensionLagNote(ctx, latest.year)} ${t`Le entrate mostrate coprono l’intera protezione sociale (pensioni, sanità, disoccupazione, famiglia…), non le sole pensioni: il finanziamento è comune, non tracciabile prestazione per prestazione. La voce “Fiscalità generale” comprende la missione “Politiche previdenziali” del bilancio dello Stato, ma è più ampia: la missione è una singola voce di spesa statale, la fiscalità generale è tutto quello che le amministrazioni pubbliche trasferiscono al sistema di protezione sociale.`}`,
+    boundary: t`Le entrate mostrate coprono l’intera protezione sociale (pensioni, sanità, disoccupazione, famiglia…), non le sole pensioni: il finanziamento è comune, non tracciabile prestazione per prestazione.`,
+    method: `${pensionLagNote(ctx, latest.year)} ${t`La voce “Fiscalità generale” comprende la missione “Politiche previdenziali” del bilancio dello Stato, ma è più ampia: la missione è una singola voce di spesa statale, la fiscalità generale è tutto quello che le amministrazioni pubbliche trasferiscono al sistema di protezione sociale.`}`,
     amounts: "euro",
     money: { year: row.year, nominalValue: row.total },
     source: pensionDatasetSource(ctx, "receiptsTotal", { via: "Eurostat (ESSPROS)" })
@@ -607,7 +609,8 @@ function renderPensionersScene(ctx: AppContext): SceneView {
         population65 !== null ? formatPersonRound(population65) : t`n.d.`,
         t`quante ne compiono in un anno: è un flusso annuale, non coincide con i beneficiari, si può andare in pensione prima o dopo`
       ),
-    boundary: t`I beneficiari sono conteggiati per tipo di prestazione, non per persona: chi riceve più pensioni (per esempio vecchiaia e superstiti insieme) può comparire in più conteggi. Il confronto con le persone che compiono 65 anni in un anno è solo illustrativo: l’età pensionabile effettiva varia in base alla storia contributiva.`,
+    boundary: t`I beneficiari sono conteggiati per tipo di prestazione, non per persona: chi riceve più pensioni (per esempio vecchiaia e superstiti insieme) può comparire in più conteggi.`,
+    method: t`Il confronto con le persone che compiono 65 anni in un anno è solo illustrativo: l’età pensionabile effettiva varia in base alla storia contributiva.`,
     amounts: "count",
     // La linea non è una serie pubblicata da Eurostat: è la somma di tre serie distinte,
     // e il collegamento portava a una sola delle tre.
@@ -749,7 +752,8 @@ function renderRetirementWaveScene(ctx: AppContext): SceneView {
           ? t`persone che compiono ${age} anni: l’anno più alto della finestra è il ${peak.year}, con ${formatPersonCount(peak.value)}`
           : t`persone che compiono ${age} anni, non spesa pensionistica`
       ),
-    boundary: t`L’età pensionabile effettiva non è un singolo numero: dipende dalla storia contributiva. Questa scheda mostra quante persone compiono ${escapeHtml(age)} anni ogni anno, come indicazione approssimativa di chi si avvicina alla pensione, non una previsione di quante pensioni verranno effettivamente liquidate. Gli anni dopo il ${lastObserved} sono la previsione di popolazione di Eurostat (scenario base), non un dato osservato né una stima del portale.`,
+    boundary: t`Questa scheda mostra quante persone compiono ${age} anni ogni anno, come indicazione approssimativa di chi si avvicina alla pensione, non una previsione di quante pensioni verranno effettivamente liquidate.`,
+    method: t`L’età pensionabile effettiva non è un singolo numero: dipende dalla storia contributiva. Gli anni dopo il ${lastObserved} sono la previsione di popolazione di Eurostat (scenario base), non un dato osservato né una stima del portale.`,
     amounts: "count",
     source: pensionDatasetSource(ctx, `projection${age}`, { via: "Eurostat (EUROPOP)" })
   };
@@ -841,7 +845,6 @@ export function createPensionsPlayground(ctx: AppContext): PlaygroundController 
       },
       guard: () => ctx.state.pensions !== null,
       onControlChange: (sceneId, key, selection) => {
-        if (sceneId === "funding" && key === "year") delete selection["slice"];
         if (sceneId === "retirement" && key === "age") delete selection["focus"];
       }
     })

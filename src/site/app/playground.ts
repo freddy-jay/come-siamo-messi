@@ -291,6 +291,10 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
       stage.querySelectorAll(".stage-echart").forEach(node => {
         if (node instanceof HTMLElement) echartsLibrary()?.getInstanceByDom(node)?.dispose();
       });
+      // La dissolvenza d'ingresso è per il cambio di scena. Un anno o una voce diversi nella stessa
+      // scena riscrivono il palco senza animazione: i grafici non animano i dati.
+      stage.toggleAttribute("data-stage-still", stage.dataset["renderedScene"] === scene.id);
+      stage.dataset["renderedScene"] = scene.id;
       stage.innerHTML = view.stage;
       stageMarkup.set(stage, view.stage);
       scrollChartToLatest(stage);
@@ -359,16 +363,24 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
     });
     const boundary = must(els.boundary, "confini del pannello");
     boundary.textContent = view.boundary;
-    // Metodo e limiti si aprono a richiesta: il piede della scheda resta corto, e la nota che
-    // spiega il perimetro dei dati è a un tocco, non a una pagina di distanza.
-    if (anatomy && !boundary.closest(".card-method") && boundary.parentElement?.classList.contains("playground-foot")) {
-      const details = document.createElement("details");
-      details.className = "supporting-details card-method";
-      const summary = document.createElement("summary");
-      summary.textContent = t`Metodo e limiti`;
-      details.append(summary);
-      boundary.before(details);
-      details.append(boundary);
+    // Il limite della cifra resta una frase visibile in testa al piede, mai piegata (D36): è
+    // l'onestà della scheda. I dettagli del metodo (view.method) si aprono a richiesta in «Metodo e
+    // limiti», accanto alla fonte e a Condividi.
+    const foot = boundary.parentElement;
+    if (anatomy && foot?.classList.contains("playground-foot")) {
+      boundary.classList.add("card-boundary");
+      let details = foot.querySelector(":scope > .card-method");
+      if (!(details instanceof HTMLDetailsElement)) {
+        details = document.createElement("details");
+        details.className = "supporting-details card-method";
+        const summary = document.createElement("summary");
+        summary.textContent = t`Metodo e limiti`;
+        details.append(summary, document.createElement("p"));
+        boundary.after(details);
+      }
+      const method = mustBe(details, HTMLDetailsElement, "Metodo e limiti");
+      method.hidden = !view.method;
+      mustBe(method.querySelector(":scope > p"), HTMLElement, "testo di Metodo e limiti").textContent = view.method ?? "";
     }
     must(els.source, "fonte del pannello").innerHTML = view.source;
     if (anatomy) els.playground?.removeAttribute("aria-busy");
