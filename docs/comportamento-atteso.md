@@ -283,13 +283,13 @@ Valgono per le serie storiche con la scelta dell'anno: home («Un dato, tanti an
 - **PEN-03.** Subito dopo → ESSPROS spiegato fra parentesi (le statistiche europee sulla protezione sociale) e la frase che nel bilancio dello Stato ne passa solo una parte [#35; rev. #24].
 - **PEN-04.** Prima schermata a 390×844 → il grafico della spesa tutto intero (misurato fra circa 555 e 810 px); prima della frase nessun comando, e nessun pulsante in tutta la prima schermata [#35; #36].
 - **PEN-05.** Scorrere la pagina → quattro schede sempre aperte, in quest'ordine: la spesa (la prima, senza titolo suo: la sua domanda è l'`h1`), «Da dove arrivano i soldi delle pensioni?», «Quante persone lavorano per ogni pensionato?», «Quanti beneficiari, per tipo di pensione?»; poi due dettagli chiusi, «Le pensioni nel bilancio dello Stato» e «Chi si avvicina alla pensione: le previsioni di popolazione»; in fondo «Continua» e le altre domande del gruppo [#35; #36]. (selettore: `#pensions-playground`, `#pensions-funding`, `#pensions-workers`, `#pensions-pensioners`, `#pension-state-detail`, `#pension-projections`)
-- **PEN-06.** Da 992 px → ogni scheda è su due colonne [#35].
+- **PEN-06.** Da 992 px → ogni scheda sta in una colonna sola da 1020 px, centrata: risposta, fila degli anni, grafico, cifre di contorno, interruttore e piede partono tutti dal bordo sinistro del grafico; una scheda su due colonne (risposta e grafico affiancati) è un errore [#35 c.8].
 
 ### Controlli
 
 - **PEN-07.** Scheda della spesa: scegliere un anno → cifre e grafico passano a quell'anno; valgono SITO-42…SITO-55 [#35].
 - **PEN-08.** Scheda della spesa: accendere «In euro di oggi» → importi rivalutati, cifra come pubblicata sotto, anni scoperti tratteggiati; confrontare il 1995 col 2023 → confronto rifiutato fra due basi diverse (SITO-48) [#35].
-- **PEN-09.** Scheda del finanziamento: toccare una barra o una voce (contributi, fiscalità generale, altre entrate) → la cifra grande è la quota di quella voce sul totale delle entrate, detta calcolo del portale; la fila degli anni sotto le barre cambia l'anno [#35]. (selettore: `#pensions-funding [data-stage-key]`)
+- **PEN-09.** Scheda del finanziamento: toccare una barra o una voce (contributi, fiscalità generale, altre entrate) → la voce scelta ha `aria-pressed="true"` ed entra nell'indirizzo; la cifra grande resta il totale delle entrate dell'anno, e la quota di ogni voce sul totale sta sulla sua barra, con la didascalia «Quote sul totale: calcolo del portale» (una cifra ha un posto solo); la fila degli anni sotto le barre cambia l'anno [#35]. (selettore: `#pensions-funding [data-stage-key]`)
 - **PEN-10.** Scheda del finanziamento: leggere il testo → nessun «qui sopra» che nella scheda a due colonne non sia vero; la voce è nominata («la voce “Fiscalità generale”») [#35].
 - **PEN-11.** Scheda degli occupati per pensionato: guardarla a 390 px dall'arrivo sul suo bordo → titolo, le due definizioni (occupati da 15 a 64 anni, media dell'anno; pensionati al 31 dicembre, contati una volta), la cifra e il grafico si leggono senza scorrere dentro la scheda (misurato: cifra a 189 px dal bordo della scheda, grafico fra 317 e 597 px) [#36].
 - **PEN-12.** Stessa scheda, all'apertura → la risposta è «<anno> · <r> · occupati per ogni pensionato · calcolo del portale: occupati ÷ pensionati», con due decimali, sull'ultimo anno che ha tutte e due le serie (con lo snapshot della #36: 2024, 1,46) [#36].
@@ -714,8 +714,6 @@ Comportamenti che le fonti scritte non stabiliscono (visti solo nel codice, o no
 - VIA-16: nessuno stato nell'indirizzo.
 - VIA-09: l'ordine dei carrelli: il documento dice «dal meno (benzina) al più (pane e latte)», la pagina li mette dal più al meno, dall'alto (pane e latte per primo, benzina per ultima) [#30].
 - TAS-16: il dettaglio «Altre 8 righe» non ha niente da riaprire quando si sceglie una voce piegata: una riga piegata si tocca solo a dettaglio aperto, e il codice lascia il dettaglio come l'ha lasciato il lettore (TAS-17) [#38].
-- PEN-06: da 992 px le schede di /pensioni stanno su una colonna sola (la #35 c.8 le tiene in una colonna da 1020 px: risposta, grafico e cifre una sotto l'altra), non su due [#35].
-- PEN-09: nella scheda del finanziamento la cifra grande resta il totale delle entrate; la quota della voce sta sulla sua barra («Quote sul totale: calcolo del portale»), non nella cifra grande [#35].
 
 ### Da confermare all'unione
 
@@ -733,6 +731,8 @@ Comportamenti che le fonti scritte non stabiliscono (visti solo nel codice, o no
 - TAS-03: a 390×844 la terza riga dello scontrino finisce a 863 px, oltre la prima schermata (la frase, il totale e le prime due righe ci stanno) [#38].
 - VOC-01: la copia statica del piè di pagina di `/viaggio-di-un-euro` (e di `/en/viaggio-di-un-euro`) non ha il link «Vocabolario» (solo Catalogo, Atlante e copertura): senza JavaScript la pagina non rimanda al vocabolario [#30].
 - RED-04: a 390×844 la terza fascia della tabella finisce a 875 px, oltre la prima schermata (menu, intestazione e prime due fasce ci stanno) [#38].
+- REG-07: nella classifica di /regioni il valore scritto sulla barra passa da due arrotondamenti (prima a due decimali, poi a uno): Emilia Romagna dice +13,4 e Veneto +13,3, la tabella e il riquadro +13,3 e +13,2 [#40].
+- HOME-27: nel 2023 la riga «−3,6% rispetto al 2022» delle entrate è nel grigio delle altre righe (`--muted`), non in `--negative-ink`, in tutti e due i temi [#37].
 
 ### Eccezioni dichiarate
 

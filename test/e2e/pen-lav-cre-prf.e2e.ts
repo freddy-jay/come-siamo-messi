@@ -267,29 +267,55 @@ check(run, "PEN-05", "quattro schede aperte nell'ordine giusto, poi due dettagli
   assert.equal(order.relatedAfter, true, "le altre domande del gruppo stanno in fondo");
 });
 
-toConfirm(run, "PEN-06", "da 992 px ogni scheda è su due colonne (la risposta e il grafico affiancati)", async ({ open, observe }) => {
-  for (const width of [992, 1280]) {
-    const page = await open("/pensioni", { width, height: 900 });
-    const layout = await page.evaluate(() =>
-      [...document.querySelectorAll("article.analysis-playground")].map(article => {
-        const head = article.querySelector(".playground-head")?.getBoundingClientRect();
-        const stage = article.querySelector(".playground-stage")?.getBoundingClientRect();
-        return {
-          id: article.id,
-          headRight: head === undefined ? null : Math.round(head.right),
-          stageLeft: stage === undefined ? null : Math.round(stage.left),
-          side: head !== undefined && stage !== undefined && stage.left >= head.right - 1
-        };
-      })
-    );
-    observe(
-      `schede a ${width} px (bordo destro della testa, bordo sinistro del grafico)`,
-      layout.map(item => `${item.id}: ${String(item.headRight)} / ${String(item.stageLeft)}`)
-    );
-    assert.ok(layout.length >= 4);
-    for (const item of layout) assert.ok(item.side, `${item.id} a ${width} px: il grafico sta sotto la testa, non accanto`);
+check(
+  run,
+  "PEN-06",
+  "da 992 px ogni scheda è una colonna sola da 1020 px, con risposta, anni, cifre e piede sul bordo sinistro del grafico",
+  async ({ open }) => {
+    for (const width of [992, 1280, 1440]) {
+      const page = await open("/pensioni", { width, height: 900 });
+      const layout = await page.evaluate(() =>
+        [...document.querySelectorAll("article.analysis-playground")]
+          .filter(article => article.checkVisibility())
+          .map(article => {
+            const left = (selector: string): number | null => {
+              const rect = article.querySelector(selector)?.getBoundingClientRect();
+              return rect === undefined ? null : Math.round(rect.left);
+            };
+            const head = article.querySelector(".playground-head")?.getBoundingClientRect();
+            const stage = article.querySelector(".playground-stage")?.getBoundingClientRect();
+            return {
+              id: article.id,
+              stacked: head !== undefined && stage !== undefined && stage.top >= head.bottom - 1,
+              width: Math.round(article.querySelector(".stage-echart")?.getBoundingClientRect().width ?? 0),
+              chart: left(".stage-echart"),
+              answer: left("[data-playground-answer]"),
+              years: left(".recent-years"),
+              readout: left(".playground-readout > div"),
+              foot: left(".playground-foot > *")
+            };
+          })
+      );
+      assert.ok(layout.length >= 4, `schede visibili a ${width} px: ${layout.length}`);
+      for (const item of layout) {
+        assert.ok(item.stacked, `${item.id} a ${width} px: il grafico sta accanto alla testa, non sotto`);
+        if (item.chart === null) continue;
+        assert.ok(item.width <= 1020 + 1, `${item.id} a ${width} px: il grafico è largo ${item.width} px, oltre la colonna da 1020`);
+        for (const [name, edge] of [
+          ["risposta", item.answer],
+          ["fila degli anni", item.years],
+          ["cifre di contorno", item.readout],
+          ["piede", item.foot]
+        ] as const) {
+          assert.ok(
+            edge !== null && Math.abs(edge - item.chart) <= 2,
+            `${item.id} a ${width} px: ${name} parte a ${String(edge)} px, il grafico a ${item.chart} px`
+          );
+        }
+      }
+    }
   }
-});
+);
 
 check(run, "PEN-07", "scheda della spesa: scegliere un anno porta cifra e grafico a quell'anno, con chip, frecce e tasti Home e Fine", async ({ open }) => {
   const page = await open("/pensioni");
@@ -360,6 +386,8 @@ check(
     assert.equal(await voce.getAttribute("aria-pressed"), "true");
     assert.equal(await scene.locator('[data-stage-value="contributions"]').getAttribute("aria-pressed"), "false");
     assert.equal(new URL(page.url()).searchParams.get("voce"), "generalGovernment");
+    assert.equal(await readText(scene.locator("[data-playground-answer] b")), billions(latest.total), "la cifra grande resta il totale delle entrate");
+    assert.ok((await readText(scene.locator(".playground-stage"))).includes(share(latest.generalGovernment)), "la quota della voce sta sulla sua barra");
     await pickYear(scene, 2022);
     const row = must(
       pensions.receipts.find(item => item.year === 2022),
@@ -370,17 +398,6 @@ check(
     assert.equal(new URL(page.url()).searchParams.get("voce"), null, "cambiando anno la voce torna a quella di partenza");
   }
 );
-
-toConfirm(run, "PEN-09", "scheda del finanziamento: la cifra grande è la quota della voce scelta sul totale delle entrate", async ({ open, observe }) => {
-  const page = await open("/pensioni");
-  const scene = card(page, "funding");
-  await scene.locator('[data-stage-value="generalGovernment"]').click();
-  const latest = must(pensions.receipts.at(-1), "ultimo anno delle entrate");
-  const bigFigure = await readText(scene.locator("[data-playground-answer] b"));
-  observe("cifra grande dopo aver scelto «Fiscalità generale»", bigFigure);
-  observe("riquadro sotto il grafico", await readText(scene.locator(".playground-readout")));
-  assert.equal(bigFigure, `${FORMATS.it.one.format((latest.generalGovernment / latest.total) * 100)}%`);
-});
 
 check(run, "PEN-10", "scheda del finanziamento: nessun «qui sopra» o «qui sotto» e la voce è nominata, a 390 e a 1280 px", async ({ open }) => {
   for (const width of [390, 1280]) {
