@@ -225,7 +225,7 @@ function compareSummary(
         // Stessa regola di sopra: su valori negativi la percentuale si legge sulla grandezza.
         const realPercent = bothPositive ? changePercent(realEnd, realStart) : bothNegative ? changePercent(Math.abs(realEnd), Math.abs(realStart)) : null;
         lines.push(
-          `<small>${t`In euro di oggi il ${start.year} vale ${escapeHtml(formatValue(realStart))}: al netto dell’inflazione la differenza è ${escapeHtml(`${realSign}${formatValue(realDelta)}`)}${realPercent === null ? "" : ` (${escapeHtml(formatPercent(realPercent))})`}.`}</small>`
+          `<small>${t`Rivalutato a oggi, il ${start.year} vale ${escapeHtml(formatValue(realStart))}: al netto dell’inflazione la differenza è ${escapeHtml(`${realSign}${formatValue(realDelta)}`)}${realPercent === null ? "" : ` (${escapeHtml(formatPercent(realPercent))})`}.`}</small>`
         );
       } else {
         lines.push(`<small>${t`L’indice ISTAT non copre uno dei due anni: qui il confronto resta in euro come pubblicati.`}</small>`);
@@ -1077,7 +1077,7 @@ export function mountCategoryBars(
 }
 
 // ---------------------------------------------------------------------------
-// L'interruttore dei valori: «Come pubblicato / Rivalutato a oggi»
+// Il commutatore «Come pubblicato / Rivalutato a oggi» dentro le schede
 // ---------------------------------------------------------------------------
 
 export interface EuroSwitchOptions {
@@ -1089,13 +1089,12 @@ export interface EuroSwitchOptions {
   readonly onChange: (checked: boolean) => void;
 }
 
-// «Come pubblicato / Rivalutato a oggi»: un interruttore, non un'altra voce della misura. La
-// rivalutazione è un sì o un no che vale per tutte le schede in euro della pagina, e la frase
-// accanto lo dice prima del tocco: sembra un comando della scheda, e non lo è. Le due parole sono
-// le stesse del comando in cima alla home (D36: una parola per idea), una per lato, e quella in
-// vigore è in grassetto. Sta sotto la riga di lettura, dove
-// il lettore sta già guardando le cifre che cambia. Sulle schede in quota o in conteggio al suo
-// posto c'è la riga che dice perché non c'è, invece di un comando spento che non si capisce.
+// «Come pubblicato / Rivalutato a oggi»: lo stesso commutatore a due voci del resto del sito, con le
+// stesse parole (una parola per idea: «In euro di oggi» era un secondo nome per la stessa cosa). Vale
+// per tutte le schede in euro della pagina, e la frase accanto lo dice prima del tocco: sembra un
+// comando della scheda, e non lo è. Sta sotto la riga di lettura, dove il lettore sta già guardando
+// le cifre che cambia. Sulle schede in quota o in conteggio al suo posto c'è la riga che dice perché
+// non c'è, invece di un comando spento che non si capisce.
 export function mountEuroSwitch(host: HTMLElement | null, options: EuroSwitchOptions): void {
   if (!host) return;
   const { kind, checked, onChange } = options;
@@ -1124,15 +1123,22 @@ export function mountEuroSwitch(host: HTMLElement | null, options: EuroSwitchOpt
     host.dataset["euroHost"] = "euro";
     host.classList.remove("euro-note");
     host.classList.add("euro-switch-row");
-    const note = t`Vale per tutte le schede in euro di questa pagina`;
-    host.innerHTML = `<button type="button" class="euro-switch" role="switch" aria-label="${escapeHtml(`${t`Rivalutato a oggi`}. ${note}`)}"><span class="euro-switch-control" aria-hidden="true"><span class="euro-switch-state">${t`Come pubblicato`}</span><span class="euro-switch-track"><span class="euro-switch-knob"></span></span><span class="euro-switch-state">${t`Rivalutato a oggi`}</span></span><small>${note}</small></button>`;
+    host.innerHTML = `<div class="view-switch euro-switch" role="group" aria-label="${t`Valori della scheda: come pubblicati o rivalutati a oggi`}"><button type="button" data-euro-mode="nominal">${t`Come pubblicato`}</button><button type="button" data-euro-mode="real">${t`Rivalutato a oggi`}</button></div><small class="euro-switch-note">${t`Vale per tutte le schede in euro di questa pagina`}</small>`;
   }
   // La proprietà e non addEventListener: onChange arriva nuovo a ogni render mentre il markup
   // resta quello della prima volta, e un ascoltatore aggiunto una volta resterebbe legato al primo.
   host.onclick = (event): void => {
-    const button = mustBe(event.target, Element, "bersaglio del click sull’interruttore degli euro").closest(".euro-switch");
-    if (!button) return;
-    onChange(button.getAttribute("aria-checked") !== "true");
+    const button = mustBe(event.target, Element, "bersaglio del click sul commutatore degli euro").closest("[data-euro-mode]");
+    if (!(button instanceof HTMLElement)) return;
+    const real = button.dataset["euroMode"] === "real";
+    if (real !== checked) onChange(real);
   };
-  mustBe(host.querySelector(".euro-switch"), HTMLButtonElement, ".euro-switch").setAttribute("aria-checked", String(checked));
+  const group = mustBe(host.querySelector(".euro-switch"), HTMLElement, ".euro-switch");
+  group.setAttribute("data-euro-state", checked ? "real" : "nominal");
+  group.querySelectorAll("[data-euro-mode]").forEach(node => {
+    const button = mustBe(node, HTMLButtonElement, "voce del commutatore degli euro");
+    const active = (button.dataset["euroMode"] === "real") === checked;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
 }

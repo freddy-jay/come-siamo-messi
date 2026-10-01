@@ -1230,7 +1230,7 @@ html.nav-locked { overflow: hidden; }
 
 /* ---------------------------------------------------------------- l'anatomia delle schede
    I comandi che le schede con grafico condividono: la fila degli anni con «Confronta due anni»
-   sotto la tela, la riga che spiega il tratteggio sopra, l'interruttore «In euro di oggi», la nota
+   sotto la tela, la riga che spiega il tratteggio sopra, il commutatore «Come pubblicato / Rivalutato a oggi», la nota
    con la cifra come pubblicata, «Metodo e limiti» e «Condividi» nel piede. Li disegnano
    src/site/app/charts.ts, chart-controls.ts e playground.ts quando la pagina chiede l'anatomia
    (oggi /pensioni). Forme del sito: una parola si preme su una pillola, un segno solo su un
@@ -1269,27 +1269,14 @@ html.nav-locked { overflow: hidden; }
 .playground-years { padding: 0 16px 12px; background: var(--card); }
 /* La cifra come pubblicata sotto quella rivalutata: una nota, non una seconda risposta. */
 .amount-disclosure { display: block; margin: 8px 0 0; padding-top: 8px; border-top: 1px solid var(--line-soft); color: var(--ink-secondary); font-size: 14px; font-weight: 400; line-height: 1.5; }
-/* «In euro di oggi»: tutta la riga è il bersaglio, non il pomello, che da solo sarebbe largo
-   20px. La frase sotto l'etichetta dice che vale per tutta la pagina prima del tocco. */
-.euro-switch-row { border-top: 1px solid var(--line); }
-/* «Come pubblicato [interruttore] Rivalutato a oggi», poi la frase che dice a che cosa vale: la parola
-   in vigore è in grassetto e in ink, l'altra in muted. Sul telefono la frase va a capo sotto. */
-.euro-switch { width: 100%; min-height: 56px; padding: 6px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; border: 0; color: var(--ink); background: transparent; text-align: left; cursor: pointer; }
-.euro-switch-control { display: inline-flex; align-items: center; gap: 10px; }
-.euro-switch-state { color: var(--muted); font-size: 14px; font-weight: 600; }
-.euro-switch:not([aria-checked="true"]) .euro-switch-state:first-child, .euro-switch[aria-checked="true"] .euro-switch-state:last-child { color: var(--ink); font-weight: 700; }
-.euro-switch > small { color: var(--muted); font-size: 14px; line-height: 1.4; }
-.euro-switch-track { flex: none; width: 44px; height: 26px; padding: 3px; display: flex; align-items: center; border-radius: var(--radius-pill); background: var(--line-strong); transition: background-color .15s ease-out; }
-.euro-switch[aria-checked="true"] .euro-switch-track { background: var(--primary); }
-.euro-switch-knob { width: 20px; height: 20px; border-radius: var(--radius-round); background: var(--card); transition: transform .15s ease-out; }
-.euro-switch[aria-checked="true"] .euro-switch-knob { transform: translateX(18px); }
+/* «Come pubblicato / Rivalutato a oggi» dentro la scheda: lo stesso commutatore a due voci del
+   resto del sito (.view-switch), con accanto la frase che dice che vale per tutta la pagina. */
+.euro-switch-row { padding: 12px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; border-top: 1px solid var(--line); }
+.euro-switch-note { color: var(--muted); font-size: 14px; line-height: 1.45; }
 .euro-note { margin: 0; padding: 12px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; line-height: 1.45; }
 .card-method { margin: 0; }
 .playground-share { justify-self: start; min-height: 44px; padding: 9px 14px; border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--primary); background: transparent; font-size: 14px; font-weight: 700; cursor: pointer; }
 .playground-share:hover { border-color: var(--primary); }
-@media (prefers-reduced-motion: reduce) {
-  .euro-switch-track, .euro-switch-knob { transition: none; }
-}
 .playground-euro { padding: 0 16px; background: var(--card); }
 .playground-euro[hidden] { display: none; }
 /* Una riga sotto il grafico che dice quello che la fonte dice (o non dice) di un tratto della serie. */
@@ -1319,6 +1306,8 @@ html.nav-locked { overflow: hidden; }
 .playground-split > .playground-foot > .card-method { flex: none; margin: 0; }
 .playground-split > .playground-foot > .card-method[open] { flex-basis: 100%; }
 .playground-split > .playground-foot > p { flex: 1 1 320px; }
+/* Il limite della cifra apre il piede su una riga sua, sempre visibile (D36). */
+.playground-split > .playground-foot > .card-boundary { flex: 1 1 100%; margin: 0; color: var(--ink-secondary); font-size: 14px; line-height: 1.5; }
 /* «apri la serie ↗» non si spezza: la freccia da sola a capo non dice più che cosa apre. */
 .playground-split > .playground-foot a { white-space: nowrap; }
 /* Il grafico non va oltre i 1020px (.stage-echart): da 768px tutta la scheda tiene quella colonna,
@@ -1571,11 +1560,9 @@ i.mix-financial { background: var(--stack-3); }
 .inflation-note-demo .flow-steps { width: 100%; }
 
 .catalog-section { background: var(--card); }
-.section-heading { margin-bottom: 48px; display: grid; grid-template-columns: 1.35fr .65fr; gap: 56px; align-items: end; }
-/* PageOpener (D9): il titolo e la risposta allineati in alto, così il titolo parte alla stessa altezza
-   su ogni pagina. Qui solo le due pagine di questo giro; la regola comune cambia quando tutte le
-   aperture sono passate. */
-#debito > .section-heading:first-child, #ricchezza > .section-heading:first-child { align-items: start; }
+/* Allineata in alto (D9): il titolo parte alla stessa altezza su ogni pagina. In basso, con la
+   frase-risposta più alta del titolo, restava una fascia vuota sopra l'occhiello. */
+.section-heading { margin-bottom: 48px; display: grid; grid-template-columns: 1.35fr .65fr; gap: 56px; align-items: start; }
 .section-heading > p { max-width: 500px; margin: 0; color: var(--muted); }
 /* La risposta scritta dal codice dentro la frase-risposta, quando la pagina la separa dal resto
    (/debito-pubblico): in grassetto e nell'inchiostro, il resto della frase resta attenuato. */

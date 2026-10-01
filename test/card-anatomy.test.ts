@@ -6,14 +6,14 @@ import type { CategoryBarItem, EuroSwitchOptions } from "../src/site/app/charts.
 import type { SceneAmounts } from "../src/site/types.ts";
 
 // I pezzi condivisi delle schede che si possono provare senza un browser: Condividi premuto due
-// volte, l'interruttore «In euro di oggi» che sparisce e torna, la scelta fra finestra e riquadro
+// volte, il commutatore «Come pubblicato / Rivalutato a oggi» che sparisce e torna, la scelta fra finestra e riquadro
 // per l'elenco di tutti gli anni, una cifra per posto nelle barre per categoria, la scheda in una
 // colonna sola. Al caricamento i moduli del sito leggono la lingua della pagina (i18n.ts) e i
 // colori del foglio di stile (theme.ts): qui ricevono un documento finto con quel poco che
 // leggono, installato prima di importarli.
 
-// Il pulsante dell'interruttore, dentro l'ospite: basta che mustBe lo riconosca come
-// HTMLButtonElement e che tenga aria-checked.
+// Il commutatore dentro l'ospite: basta che mustBe lo riconosca come HTMLElement e che tenga
+// lo stato scritto in data-euro-state. Le due voci non servono a questi test.
 class FakeButton {
   readonly #attributes = new Map<string, string>();
   setAttribute(name: string, value: string): void {
@@ -21,6 +21,9 @@ class FakeButton {
   }
   getAttribute(name: string): string | null {
     return this.#attributes.get(name) ?? null;
+  }
+  querySelectorAll(): readonly FakeButton[] {
+    return [];
   }
 }
 
@@ -47,7 +50,7 @@ class FakeElement {
   }
   set innerHTML(markup: string) {
     this.#markup = markup;
-    this.#switch = markup.includes('class="euro-switch"') ? new FakeButton() : null;
+    this.#switch = /class="[^"]*\beuro-switch\b/.test(markup) ? new FakeButton() : null;
   }
   get textContent(): string {
     return this.#markup;
@@ -102,6 +105,7 @@ install("document", { documentElement: { lang: "it" }, createElement: (): FakeEl
 install("getComputedStyle", () => ({ getPropertyValue: (): string => "1px" }));
 install("window", globalThis);
 install("HTMLButtonElement", FakeButton);
+install("HTMLElement", FakeButton);
 
 const { sharePage } = await import("../src/site/app/nav.ts");
 const { categoryBarStage, mountEuroSwitch } = await import("../src/site/app/charts.ts");
@@ -157,7 +161,7 @@ const euroOptions = (kind: SceneAmounts | null, changes: boolean[]): EuroSwitchO
   }
 });
 
-void test("l'interruttore «In euro di oggi» torna dopo una scena senza importi", () => {
+void test("il commutatore «Come pubblicato / Rivalutato a oggi» torna dopo una scena senza importi", () => {
   const changes: boolean[] = [];
   const host = document.createElement("div");
   mountEuroSwitch(host, euroOptions("euro", changes));
@@ -169,11 +173,11 @@ void test("l'interruttore «In euro di oggi» torna dopo una scena senza importi
   // .euro-switch che non c'era più (MissingElementError).
   mountEuroSwitch(host, euroOptions("euro", changes));
   assert.equal(host.hidden, false);
-  assert.equal(host.querySelector(".euro-switch")?.getAttribute("aria-checked"), "true");
+  assert.equal(host.querySelector(".euro-switch")?.getAttribute("data-euro-state"), "real");
   mountEuroSwitch(host, euroOptions("share", changes));
-  assert.equal(host.querySelector(".euro-switch"), null, "in quota al posto dell'interruttore c'è la riga che dice perché");
+  assert.equal(host.querySelector(".euro-switch"), null, "in quota al posto del commutatore c'è la riga che dice perché");
   mountEuroSwitch(host, euroOptions("euro", changes));
-  assert.equal(host.querySelector(".euro-switch")?.getAttribute("aria-checked"), "true");
+  assert.equal(host.querySelector(".euro-switch")?.getAttribute("data-euro-state"), "real");
   assert.deepEqual(changes, [], "disegnarlo non lo preme");
 });
 
