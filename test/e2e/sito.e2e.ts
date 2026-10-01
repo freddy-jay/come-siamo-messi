@@ -17,7 +17,6 @@ import {
   consoleErrors,
   firstScreen,
   horizontalOverflow,
-  knownDefect,
   localizedPath,
   normalizeText,
   openAllDetails,
@@ -30,7 +29,7 @@ import {
   type SitePage,
   type Theme
 } from "./harness.ts";
-import { chartReports, clippedBoxes, perturbAllSnapshots, checkHealthyCell } from "./sito-support.ts";
+import { chartReports, clippedBoxes, perturbAllSnapshots } from "./sito-support.ts";
 import { PROJECT_ROOT } from "./services.ts";
 
 const run = await startE2E();
@@ -199,16 +198,9 @@ async function labelFindings(page: Page, entry: SitePage, width: number): Promis
   return findings.filter(item => !(entry.path === "/" && width === 390 && `${item.where}${item.text}`.includes("sankey")));
 }
 
-const LABEL_DEFECTS: readonly { readonly path: string; readonly lang: Lang; readonly width: number }[] = [
-  { path: "/lavoro", lang: "en", width: 390 },
-  { path: "/lavoro", lang: "en", width: 820 },
-  { path: "/lavoro", lang: "en", width: 1280 }
-];
-
 for (const lang of ALL_LANGS) {
   for (const entry of SITE_PAGES) {
     for (const cell of CELLS) {
-      const defective = LABEL_DEFECTS.some(item => item.path === entry.path && item.lang === lang && item.width === cell.width);
       const title = `${entry.path} (${lang}) a ${cell.label}: nessuna etichetta tagliata nei grafici e nessun testo tagliato nelle scatole`;
       const body = async ({ open }: { readonly open: (path: string, options?: Parameters<typeof openPage>[2]) => Promise<Page> }): Promise<void> => {
         const page = await open(entry.path, { lang, theme: cell.theme, ...sizeFor(cell.width) });
@@ -218,8 +210,7 @@ for (const lang of ALL_LANGS) {
           []
         );
       };
-      if (defective) knownDefect(run, "SITO-08", title, body);
-      else checkHealthyCell(run, "SITO-08", title, body);
+      check(run, "SITO-08", title, body);
     }
   }
 }
@@ -470,30 +461,46 @@ check(run, "SITO-13", "/debito-pubblico: l'anno scelto resta dopo un cambio di t
   );
 });
 
-for (const entry of [
-  { path: "/regioni", control: "main select" },
-  { path: "/europa", control: "#europe-comparison [data-control] select, #europe-comparison select" },
-  { path: "/debito-pubblico", control: "[data-europe] select" }
-] as const) {
-  check(
-    run,
-    "SITO-13",
-    `${entry.path}: dopo un cambio di tema la pagina si rimonta e torna alle scelte iniziali (comportamento dichiarato)`,
-    async ({ open }) => {
-      const page = await open(entry.path, { ...sizeFor(1280) });
-      const select = page.locator(entry.control).first();
-      const initial = await select.inputValue();
-      const options = await select.locator("option").evaluateAll(nodes => nodes.map(node => (node instanceof HTMLOptionElement ? node.value : "")));
-      const other = options.find(value => value !== "" && value !== initial);
-      assert.notEqual(other, undefined, "il menu ha un'altra scelta");
-      await select.selectOption(other ?? initial);
-      assert.notEqual(await select.inputValue(), initial);
-      await pressThemeToggle(page);
-      await waitForData(page);
-      assert.equal(await page.locator(entry.control).first().inputValue(), initial, "dopo il cambio di tema il menu è tornato alla scelta iniziale");
-    }
-  );
+// /regioni e /europa tengono la scelta del lettore dopo un cambio di tema: la pagina si rimonta,
+// ma la scelta sta nell'indirizzo (D30) e il montaggio la rilegge. Il riquadro europeo di
+// /debito-pubblico non scrive l'indirizzo e torna alle scelte iniziali, comportamento dichiarato [#40].
+async function chooseOther(page: Page, control: string): Promise<{ readonly initial: string; readonly chosen: string }> {
+  const select = page.locator(control).first();
+  const initial = await select.inputValue();
+  const options = await select.locator("option").evaluateAll(nodes => nodes.map(node => (node instanceof HTMLOptionElement ? node.value : "")));
+  const other = options.find(value => value !== "" && value !== initial);
+  assert.notEqual(other, undefined, "il menu ha un'altra scelta");
+  await select.selectOption(other ?? initial);
+  const chosen = await select.inputValue();
+  assert.notEqual(chosen, initial);
+  return { initial, chosen };
 }
+
+for (const entry of [
+  { path: "/regioni", control: "main select:visible" },
+  { path: "/europa", control: "#europe-comparison select:visible" }
+] as const) {
+  check(run, "SITO-13", `${entry.path}: dopo un cambio di tema la pagina si rimonta e tiene la scelta del lettore`, async ({ open }) => {
+    const page = await open(entry.path, { ...sizeFor(1280) });
+    const { chosen } = await chooseOther(page, entry.control);
+    await pressThemeToggle(page);
+    await waitForData(page);
+    assert.equal(await page.locator(entry.control).first().inputValue(), chosen, "dopo il cambio di tema il menu tiene la scelta");
+  });
+}
+
+check(
+  run,
+  "SITO-13",
+  "/debito-pubblico: dopo un cambio di tema il riquadro europeo torna alle scelte iniziali (comportamento dichiarato)",
+  async ({ open }) => {
+    const page = await open("/debito-pubblico", { ...sizeFor(1280) });
+    const { initial } = await chooseOther(page, "[data-europe] select");
+    await pressThemeToggle(page);
+    await waitForData(page);
+    assert.equal(await page.locator("[data-europe] select").first().inputValue(), initial, "dopo il cambio di tema il menu è tornato alla scelta iniziale");
+  }
+);
 
 for (const entry of [{ path: "/lavoro" }, { path: "/crescita" }, { path: "/pressione-fiscale" }] as const) {
   toConfirm(run, "SITO-13", `${entry.path}: le scelte del lettore restano dopo un cambio di tema`, async ({ open, observe }) => {
@@ -595,7 +602,8 @@ toConfirm(run, "SITO-16", "la home: EN porta a /en, senza parametri e in cima, e
   await page.locator('.lang-toggle a[hreflang="en"]').click();
   await page.waitForURL(url => url.pathname === "/en" || url.pathname === "/en/");
   await waitForData(page);
-  observe("indirizzo dopo EN", new URL(page.url()).pathname);
+  const englishPath = new URL(page.url()).pathname;
+  observe("indirizzo dopo EN", englishPath);
   assert.equal(new URL(page.url()).search, "", "nessun parametro ? dopo EN");
   assert.equal(await page.evaluate(() => window.scrollY), 0, "la pagina inglese si apre in cima");
   assert.equal(await page.evaluate(() => document.documentElement.lang), "en");
@@ -603,7 +611,8 @@ toConfirm(run, "SITO-16", "la home: EN porta a /en, senza parametri e in cima, e
   await page.waitForURL(url => url.pathname === "/");
   await waitForData(page);
   assert.equal(new URL(page.url()).search, "", "nessun parametro ? dopo IT");
-  assert.equal(new URL(page.url()).pathname, "/en", "il documento dice /en, senza barra finale");
+  // Si confronta l'indirizzo letto dopo EN: quello di adesso, dopo IT, è la home italiana.
+  assert.equal(englishPath, "/en", "il documento dice /en, senza barra finale");
 });
 
 // SITO-19: il link dell'altra lingua porta solo le scelte del lettore.
@@ -967,7 +976,8 @@ for (const lang of ALL_LANGS) {
         ["/#conti", "/previsto-e-speso", "/debito-pubblico", "/pensioni", "/lavoro"],
         ["/le-mie-tasse", "/viaggio-di-un-euro", "/redditi", "/ricchezza"],
         ["/regioni", "/europa", "/crescita", "/pressione-fiscale"]
-      ].map(group => group.map(path => `${prefix}${path}`));
+        // L'ancora della home in inglese è /en#conti, senza barra (trailingSlash: false, src/site/app/i18n.ts).
+      ].map(group => group.map(path => (prefix !== "" && path.startsWith("/#") ? `${prefix}${path.slice(1)}` : `${prefix}${path}`)));
       const expectedMenu = expectedGroups.flat();
       for (const entry of SITE_PAGES) {
         const page = await open(entry.path, { lang });
@@ -1073,7 +1083,6 @@ for (const lang of ALL_LANGS) {
 // SITO-28: con JavaScript spento intestazione e piè di pagina hanno le copie statiche.
 for (const lang of ALL_LANGS) {
   for (const entry of SITE_PAGES) {
-    const defective = entry.path === "/viaggio-di-un-euro";
     const title = `${entry.path} (${lang}) con JavaScript spento: copie statiche del menu e del piè di pagina, h1 leggibile`;
     const body = async ({ open }: { readonly open: (path: string, options?: Parameters<typeof openPage>[2]) => Promise<Page> }): Promise<void> => {
       const page = await open(entry.path, { lang, javaScript: false, width: 1280, height: 800 });
@@ -1098,9 +1107,7 @@ for (const lang of ALL_LANGS) {
       assert.notEqual(report.h1, "", "l'h1 si legge anche senza JavaScript");
       if (entry.path !== "/") assert.equal(report.h1Visible, true, "e si vede");
     };
-    // DIFETTO: il piè di pagina statico di /viaggio-di-un-euro non ha «Vocabolario» (#30).
-    if (defective) knownDefect(run, "SITO-28", title, body);
-    else checkHealthyCell(run, "SITO-28", title, body);
+    check(run, "SITO-28", title, body);
   }
 }
 

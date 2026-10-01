@@ -13,7 +13,6 @@ import {
   consoleErrors,
   firstScreen,
   horizontalOverflow,
-  knownDefect,
   normalizeText,
   routeSnapshot,
   scrollToTop,
@@ -130,6 +129,48 @@ async function rewrites(page: Page): Promise<number> {
   return page.evaluate(() => Number(document.documentElement.dataset["e2eRewrites"] ?? "0"));
 }
 
+// Sceglie un anno dalla fila degli anni di una scheda (D26): gli ultimi tre a un tocco, gli altri
+// da «Tutti gli anni ▾», che sul telefono è una finestra dal basso e sullo schermo largo un riquadro.
+async function pickYear(page: Page, card: string, year: number): Promise<void> {
+  const chip = page.locator(`${card} .recent-years [data-year="${year}"]`);
+  if (await chip.isVisible()) await chip.click();
+  else {
+    await page.locator(`${card} [data-all-years]`).click();
+    await page.locator(`${card} .year-picker:visible .year-chip[data-year="${year}"]`).click();
+  }
+  await settle(page);
+}
+
+// L'anno scelto in una scheda: il pulsante dell'anno con aria-pressed, oppure l'anno scritto in
+// «Tutti gli anni ▾» quando non è fra gli ultimi tre.
+async function pickedYear(page: Page, card: string): Promise<number> {
+  const pressed = page.locator(`${card} .recent-years [data-year][aria-pressed="true"]`);
+  if ((await pressed.count()) === 1) return Number(await pressed.getAttribute("data-year"));
+  const label = (await page.locator(`${card} [data-all-years]`).getAttribute("aria-label")) ?? "";
+  return Number(must(/(\d{4})/.exec(label)?.[1], `l'anno scelto in ${card}: «${label}»`));
+}
+
+// L'occhiello sopra l'h1 (D9): un <p class="eyebrow"> subito prima dell'h1, nello stesso contenitore,
+// con fonte e ambito separati da «·»; prima del contenitore non c'è nulla.
+async function openerHeading(page: Page): Promise<{
+  readonly h1: string;
+  readonly children: readonly string[];
+  readonly eyebrow: string;
+  readonly previousOfBox: string | null;
+}> {
+  return page.evaluate(() => {
+    const h1 = document.querySelector("main h1");
+    const box = h1?.parentElement ?? null;
+    const previous = h1?.previousElementSibling ?? null;
+    return {
+      h1: h1 instanceof HTMLElement ? h1.innerText : "",
+      children: box === null ? [] : [...box.children].map(child => `${child.tagName.toLowerCase()}${child.classList.contains("eyebrow") ? ".eyebrow" : ""}`),
+      eyebrow: previous instanceof HTMLElement && previous.classList.contains("eyebrow") ? previous.innerText : "",
+      previousOfBox: box?.previousElementSibling?.tagName ?? null
+    };
+  });
+}
+
 // ─── REG: /regioni ───────────────────────────────────────────────────────────────────────────
 
 const REG_YEARS = territorial.years;
@@ -167,46 +208,49 @@ function chartName(name: string): string {
   return name.replace("Provincia Autonoma di ", "Prov. aut. ").replace(/Friuli[ -]Venezia Giulia/, "Friuli V. G.");
 }
 
-// La frase in cima, riscritta dai dati (REG-02).
-function regionLead(year: number): string {
+// La frase in cima, riscritta dai dati (REG-02): la risposta, in grassetto, e le due estremità
+// della classifica, con la cifra e l'unità come nel resto della pagina («+52,5 mld €»).
+function regionLead(year: number): { readonly answer: string; readonly ends: string } {
   const rows = regionRows(year);
   const positive = rows.filter(row => row.residual > 0).length;
   const top = must(rows[0], "primo territorio");
   const bottom = must(rows.at(-1), "ultimo territorio");
-  return `Nel ${year}, ${positive} territori su ${rows.length} (19 regioni più Trento e Bolzano) hanno versato più di quanto hanno ricevuto. In cima ${top.name}: ${billionsText(top.residual, false)} miliardi in più. In fondo ${bottom.name}: ${billionsText(Math.abs(bottom.residual), false)} miliardi in meno.`;
+  return {
+    answer: `Nel ${year}, ${positive} territori su ${rows.length} (19 regioni più Trento e Bolzano) hanno versato più di quanto hanno ricevuto.`,
+    ends: `In cima ${top.name}, con un residuo di ${billionsText(top.residual, true)} mld €; in fondo ${bottom.name}, con ${billionsText(bottom.residual, true)} mld €.`
+  };
 }
 
-check(run, "REG-01", "l'h1 è la domanda, senza occhiello, in italiano e in inglese", async ({ open }) => {
+// La frase in cima come la legge il lettore: la risposta in grassetto ([data-regions-lead]) e le due
+// estremità ([data-lead="regions-ends"]).
+async function readRegionLead(page: Page): Promise<{ readonly answer: string; readonly ends: string }> {
+  return {
+    answer: plain(await page.locator("[data-regions-lead]").innerText()),
+    ends: plain(await page.locator('[data-lead="regions-ends"]').innerText())
+  };
+}
+
+check(run, "REG-01", "l'h1 è la domanda, con l'occhiello della fonte sopra, in italiano e in inglese", async ({ open }) => {
   for (const lang of ["it", "en"] as const) {
     const page = await open("/regioni", { lang });
-    const heading = await page.evaluate(() => {
-      const h1 = document.querySelector("main h1");
-      const box = h1?.parentElement ?? null;
-      return {
-        h1: h1 instanceof HTMLElement ? h1.innerText : "",
-        // L'occhiello è un elemento prima dell'h1 o accanto a lui nello stesso contenitore.
-        siblingsInBox: box === null ? -1 : box.children.length,
-        previousInBox: h1?.previousElementSibling?.tagName ?? null,
-        previousOfBox: box?.previousElementSibling?.tagName ?? null
-      };
-    });
+    const heading = await openerHeading(page);
     assert.equal(normalizeText(heading.h1), lang === "it" ? "Quali regioni versano più di quanto ricevono?" : "Which regions pay in more than they receive?");
-    assert.equal(heading.siblingsInBox, 1, `${lang}: l'h1 è solo nel suo contenitore, nessun occhiello accanto`);
-    assert.equal(heading.previousInBox, null, `${lang}: niente prima dell'h1`);
+    assert.deepEqual(heading.children, ["p.eyebrow", "h1"], `${lang}: nel contenitore dell'h1 solo l'occhiello, subito prima`);
+    assert.equal(normalizeText(heading.eyebrow), "Conti Pubblici Territoriali · Presidenza del Consiglio", `${lang}: l'occhiello dice fonte · ambito`);
     assert.equal(heading.previousOfBox, null, `${lang}: niente prima del contenitore dell'h1`);
   }
 });
 
 check(run, "REG-02", `la prima frase dice quanti territori su 21 versano di più e chi sta in cima e in fondo, per il ${REG_LAST}`, async ({ open }) => {
   const page = await open("/regioni");
-  const lead = await visibleText(page.locator("[data-regions-lead]"));
-  assert.equal(plain(lead), regionLead(REG_LAST));
-  assert.equal(await page.locator("[data-regions-lead] b").count(), 1, "la prima frase è in grassetto");
-  const bold = plain(await page.locator("[data-regions-lead] b").innerText());
-  assert.ok(lead.startsWith(bold), "il grassetto è la prima frase");
+  const expected = regionLead(REG_LAST);
+  assert.deepEqual(await readRegionLead(page), expected);
+  assert.equal(await page.locator("[data-regions-lead]").evaluate(element => element.tagName), "B", "la risposta è in grassetto");
+  const paragraph = plain(await page.locator(".section-heading > p").innerText());
+  assert.ok(paragraph.startsWith(`${expected.answer} ${expected.ends}`), `il grassetto apre la frase, poi le estremità: ${paragraph}`);
   const english = await open("/regioni", { lang: "en" });
   const rows = regionRows(REG_LAST);
-  const englishLead = plain(await english.locator("[data-regions-lead]").innerText());
+  const englishLead = plain(await english.locator(".section-heading > p").innerText());
   assert.ok(
     englishLead.includes(String(REG_LAST)) && englishLead.includes(must(rows[0], "primo").name),
     `la frase inglese cita l'anno e il primo territorio: ${englishLead}`
@@ -216,7 +260,7 @@ check(run, "REG-02", `la prima frase dice quanti territori su 21 versano di più
 check(run, "REG-03", "la definizione del residuo viene subito dopo, è detta calcolo del portale e si legge anche senza JavaScript", async ({ open }) => {
   for (const lang of ["it", "en"] as const) {
     const page = await open("/regioni", { lang });
-    const paragraph = await visibleText(page.locator(".section-heading p"));
+    const paragraph = await visibleText(page.locator(".section-heading > p"));
     assert.match(
       paragraph,
       lang === "it" ? /residuo fiscale: è un calcolo del portale sui Conti Pubblici Territoriali \(CPT\)/ : /fiscal residual.*calculation by this portal.*CPT/
@@ -229,46 +273,71 @@ check(run, "REG-03", "la definizione del residuo viene subito dopo, è detta cal
     assert.equal(await page.locator("#residuo-fiscale").count(), 1, `${lang}: la parola del vocabolario esiste`);
   }
   const noScript = await open("/regioni", { javaScript: false });
-  const definition = await visibleText(noScript.locator(".section-heading p"));
+  const definition = await visibleText(noScript.locator(".section-heading > p"));
   assert.match(definition, /residuo fiscale: è un calcolo del portale sui Conti Pubblici Territoriali/, "la definizione c'è anche senza JavaScript");
 });
 
-check(run, "REG-04", "a 390×844 nessun comando nella prima schermata: la classifica parte sotto la frase", async ({ open }) => {
-  const page = await open("/regioni", FIRST_SCREEN);
-  const screen = await firstScreen(page);
-  assert.deepEqual(screen.controlsBeforeAnswer, []);
-  assert.ok(
-    screen.firstControl === null || screen.firstControl.top >= FIRST_SCREEN.height,
-    `il primo comando sta sotto la piega: ${screen.firstControl?.control} a ${screen.firstControl?.top} px`
-  );
-  const chartTop = await page.locator("#regions-residual [data-chart]").evaluate(element => Math.round(element.getBoundingClientRect().top));
-  assert.ok(chartTop > screen.answerBottom, `la classifica (a ${chartTop} px) parte sotto la frase (che finisce a ${screen.answerBottom} px)`);
-});
+check(
+  run,
+  "REG-04",
+  "a 390×844 nessun comando prima della frase; il primo è la fila degli anni sotto la risposta della classifica, e la classifica parte sotto la frase",
+  async ({ open }) => {
+    const page = await open("/regioni", FIRST_SCREEN);
+    const screen = await firstScreen(page);
+    assert.deepEqual(screen.controlsBeforeAnswer, []);
+    // L'anatomia della scheda (D26): la domanda e la risposta, poi la fila degli anni, poi il grafico.
+    const order = await page.evaluate(() => {
+      const first = [...document.querySelectorAll('main :is(button, select, input:not([type="hidden"]), summary, [role="slider"])')]
+        .filter(element => element.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
+        .map(element => ({ element, rect: element.getBoundingClientRect() }))
+        .filter(({ rect }) => rect.width > 0 && rect.height > 0)
+        .sort((a, b) => a.rect.top - b.rect.top || a.rect.left - b.rect.left)[0];
+      const answer = document.querySelector("#regions-residual [data-answer]")?.getBoundingClientRect();
+      return {
+        inYears: first !== undefined && first.element.closest("#regions-residual [data-years]") !== null,
+        controlTop: Math.round(first?.rect.top ?? Number.NaN),
+        cardAnswerBottom: Math.round(answer?.bottom ?? Number.NaN),
+        leadBottom: Math.round(document.querySelector(".section-heading > p")?.getBoundingClientRect().bottom ?? Number.NaN)
+      };
+    });
+    assert.equal(order.inYears, true, `il primo comando è la fila degli anni della classifica: ${screen.firstControl?.control}`);
+    assert.ok(
+      order.controlTop >= order.cardAnswerBottom,
+      `la fila degli anni (a ${order.controlTop} px) sta sotto la risposta della scheda (${order.cardAnswerBottom} px)`
+    );
+    const chartTop = await page.locator("#regions-residual [data-chart]").evaluate(element => Math.round(element.getBoundingClientRect().top));
+    assert.ok(chartTop > order.leadBottom, `la classifica (a ${chartTop} px) parte sotto la frase (che finisce a ${order.leadBottom} px)`);
+  }
+);
 
-check(run, "REG-05", "a 1280 px titolo e frase partono alla stessa altezza, su due colonne uguali", async ({ open }) => {
+check(run, "REG-05", "a 1280 px l'apertura sta su due colonne: occhiello e titolo a sinistra, frase a destra, allineati in alto", async ({ open }) => {
   const page = await open("/regioni", { width: 1280, height: HEIGHTS[1280] });
   const tracks = await page.evaluate(() => {
-    const heading = document.querySelector(".question-heading");
+    const heading = document.querySelector(".section-heading");
     return heading === null ? "" : getComputedStyle(heading).gridTemplateColumns;
   });
   const widths = tracks.split(" ").map(Number.parseFloat);
   assert.equal(widths.length, 2, `titolo e frase sono due colonne: ${tracks}`);
-  const [titleWidth, leadWidth] = widths;
-  assert.ok(titleWidth !== undefined && leadWidth !== undefined);
-  assert.ok(Math.abs(titleWidth - leadWidth) <= 2, `colonne uguali: ${Math.round(titleWidth)} e ${Math.round(leadWidth)} px`);
   const tops = await page.evaluate(() => {
     const top = (selector: string): number => document.querySelector(selector)?.getBoundingClientRect().top ?? Number.NaN;
-    return { h1: top(".question-heading h1"), lead: top(".question-heading p") };
+    return {
+      title: top(".section-heading > div"),
+      lead: top(".section-heading > p"),
+      h1: top(".section-heading h1"),
+      eyebrow: top(".section-heading .eyebrow")
+    };
   });
-  assert.ok(Math.abs(tops.h1 - tops.lead) <= 6, `titolo e frase partono alla stessa altezza: ${Math.round(tops.h1)} e ${Math.round(tops.lead)} px`);
+  // Apertura allineata in alto (D9): il blocco del titolo, che parte dall'occhiello, e la frase partono insieme.
+  assert.ok(Math.abs(tops.title - tops.lead) <= 8, `titolo e frase partono alla stessa altezza: ${Math.round(tops.title)} e ${Math.round(tops.lead)} px`);
+  assert.ok(tops.eyebrow < tops.h1, "l'occhiello sta sopra l'h1");
 });
 
-check(run, "REG-06", "cambiare «Anno» nella classifica porta classifica, frase in cima e cifre a quell'anno", async ({ open }) => {
+check(run, "REG-06", "cambiare l'anno nella classifica porta classifica, frase in cima, cifre e indirizzo a quell'anno", async ({ open }) => {
   const page = await open("/regioni");
   const year = must(REG_YEARS.at(-4), "un anno per provare");
-  await page.locator('#regions-residual [data-control="year"]').selectOption(String(year));
-  await settle(page);
-  assert.equal(plain(await page.locator("[data-regions-lead]").innerText()), regionLead(year));
+  await pickYear(page, "#regions-residual", year);
+  assert.deepEqual(await readRegionLead(page), regionLead(year));
+  assert.equal(new URL(page.url()).searchParams.get("anno"), String(year), "l'anno scelto va nell'indirizzo (D30)");
   const rows = regionRows(year);
   const top = must(rows[0], "primo territorio");
   const bottom = must(rows.at(-1), "ultimo territorio");
@@ -318,7 +387,8 @@ function splitRankingLabels(labels: readonly LabelBox[]): RankedLabels {
   };
 }
 
-knownDefect(
+// REG-07 era un DIFETTO NOTO (doppio arrotondamento), corretto nell'integrazione del 1° ottobre 2026.
+check(
   run,
   "REG-07",
   "la classifica a 390 px scrive tutti i 21 nomi e i 21 valori col meno vero, su un asse solo; le barre corte restano corte",
@@ -454,8 +524,9 @@ check(
     );
     const index = REG_YEARS.indexOf(2015);
     await history.locator('[data-control="region"]').selectOption(sicilia.code);
-    await history.locator('[data-control="year"]').selectOption("2015");
     await settle(page);
+    await pickYear(page, "#regions-history", 2015);
+    assert.equal(await pickedYear(page, "#regions-history"), 2015, "la fila degli anni dice il 2015");
     const revenue = must(sicilia.revenue.total[index], "entrate");
     const spending = must(sicilia.spending.total[index], "spese");
     assert.equal(await history.locator("[data-title]").innerText(), `Sicilia: com’è cambiato dal ${REG_FIRST}?`);
@@ -568,9 +639,10 @@ check(run, "REG-11", "«Quanto spende lo Stato in ogni regione?» disegna il gra
   await settle(page);
   await checkMeasure("gdpShare", lastYear);
   const earlier = must(stateSpending.years.at(-5), "un anno BDAP");
-  await card.locator('[data-control="stateYear"]').selectOption(String(earlier));
-  await settle(page);
+  await pickYear(page, "#regions-state-card", earlier);
   await checkMeasure("gdpShare", earlier);
+  const url = new URL(page.url()).searchParams;
+  assert.equal(url.get("misura"), "gdpShare", "la misura scelta va nell'indirizzo (D30)");
 });
 
 check(run, "REG-12", "nella spesa dello Stato in miliardi l'asse si ferma alla regione più alta, non al totale Italia, con tacche intere", async ({ open }) => {
@@ -658,7 +730,7 @@ check(run, "REG-14", "«Tutti i valori in tabella» scorre dentro il suo riquadr
   }
 });
 
-check(run, "REG-15", "«Metodo e limiti» e «Come leggere questi numeri» si aprono e dicono del paragrafo 5.3 della guida CPT", async ({ open }) => {
+check(run, "REG-15", "«Metodo e limiti» si apre in ogni scheda; nella classifica e nella storia dice del paragrafo 5.3 della guida CPT", async ({ open }) => {
   const page = await open("/regioni");
   await openStateSpending(page);
   const methods = page.locator("details.card-method");
@@ -667,51 +739,74 @@ check(run, "REG-15", "«Metodo e limiti» e «Come leggere questi numeri» si ap
     const method = methods.nth(index);
     await method.locator("summary").click();
     assert.equal(await method.evaluate(element => (element instanceof HTMLDetailsElement ? element.open : null)), true);
-    assert.ok((await visibleText(method.locator("[data-boundary]"))).length > 60, "il metodo c'è");
+    assert.ok((await visibleText(method.locator("[data-method]"))).length > 60, "il metodo c'è");
   }
-  const reading = page.locator("details.regions-method");
-  await reading.locator("summary").click();
-  const text = plain(await reading.innerText());
-  assert.match(text, /paragrafi 5\.1 e 5\.3/);
-  assert.match(text, /la differenza fra entrate e spese non è un residuo fiscale in senso stretto/);
-  assert.match(text, /senza quelle correzioni/);
+  // Il metodo dei Conti Pubblici Territoriali sta nel piede delle due schede che li usano (D36).
+  for (const card of ["#regions-residual", "#regions-history"]) {
+    const text = plain(await page.locator(`${card} details.card-method [data-method]`).innerText());
+    assert.match(text, /paragrafi 5\.1 e 5\.3/, card);
+    assert.match(text, /la differenza fra entrate e spese non è un residuo fiscale in senso stretto/, card);
+    assert.match(text, /senza quelle correzioni/, card);
+  }
 });
 
-check(run, "REG-16", "dopo un cambio di tema la pagina si rimonta alle scelte iniziali e ogni cambio risponde una volta sola", async ({ open }) => {
+check(run, "REG-16", "dopo un cambio di tema la pagina si rimonta con le scelte del lettore e ogni cambio risponde una volta sola", async ({ open }) => {
   const page = await open("/regioni", { width: 1280, height: HEIGHTS[1280] });
   const first = await firstScreen(page);
-  await page.locator('#regions-residual [data-control="year"]').selectOption(String(must(REG_YEARS.at(-5), "anno")));
-  await page.locator('#regions-history [data-control="region"]').selectOption(must(territorial.regions[3], "regione").code);
+  const chosenYear = must(REG_YEARS.at(-5), "anno");
+  const chosenRegion = must(territorial.regions[3], "regione").code;
+  assert.notEqual(chosenRegion, "03", "una regione diversa dalla Lombardia di partenza");
+  await pickYear(page, "#regions-residual", chosenYear);
+  await page.locator('#regions-history [data-control="region"]').selectOption(chosenRegion);
   await settle(page);
   await toggleTheme(page);
-  await page.locator('#regions-residual [data-control="year"]').waitFor();
+  await page.locator('#regions-history [data-control="region"]').waitFor();
   await settle(page);
-  assert.equal(await page.locator('#regions-residual [data-control="year"]').inputValue(), String(REG_LAST), "l'anno è tornato quello iniziale");
-  assert.equal(await page.locator('#regions-history [data-control="region"]').inputValue(), "03", "la regione è tornata la Lombardia");
-  assert.equal(plain(await page.locator("[data-regions-lead]").innerText()), regionLead(REG_LAST));
+  // Le scelte stanno nell'indirizzo (D30) e il montaggio nuovo le rilegge da lì (SITO-13).
+  assert.equal(await pickedYear(page, "#regions-residual"), chosenYear, "l'anno scelto resta");
+  assert.equal(await page.locator('#regions-history [data-control="region"]').inputValue(), chosenRegion, "la regione scelta resta");
+  assert.deepEqual(await readRegionLead(page), regionLead(chosenYear));
   // Dopo, ogni cambio risponde una volta sola.
+  const nextYear = must(REG_YEARS.at(-3), "anno");
   await watchRewrites(page, "[data-regions-lead]");
-  await page.locator('#regions-residual [data-control="year"]').selectOption(String(must(REG_YEARS.at(-3), "anno")));
-  await settle(page);
+  await pickYear(page, "#regions-residual", nextYear);
   assert.equal(await rewrites(page), 1, "la frase in cima si riscrive una volta sola per ogni cambio");
-  assert.equal(plain(await page.locator("[data-regions-lead]").innerText()), regionLead(must(REG_YEARS.at(-3), "anno")));
+  assert.deepEqual(await readRegionLead(page), regionLead(nextYear));
   const second = await firstScreen(page);
   assert.equal(second.h1, first.h1);
   assert.equal(second.menuQuestion, first.menuQuestion);
   assert.deepEqual(await consoleErrors(page), []);
 });
 
-check(run, "REG-17", "qui non ci sono «In euro di oggi», «Confronta due anni», stato nell'indirizzo e «Condividi»", async ({ open }) => {
-  const page = await open("/regioni");
-  assert.equal(await page.locator(".euro-switch, [data-compare-start], .playground-share, .timeline-controls, [data-all-years]").count(), 0);
-  await page.locator('#regions-residual [data-control="year"]').selectOption(String(must(REG_YEARS.at(-4), "anno")));
-  await page.locator('#regions-history [data-regions-show="flussi"]').click();
-  await settle(page);
-  assert.equal(new URL(page.url()).search, "", "le scelte non finiscono nell'indirizzo");
-  const link = await page.locator('.lang-toggle a[hreflang="en"]').getAttribute("href");
-  assert.equal(new URL(must(link, "il link EN"), page.url()).search, "", "il link IT/EN non porta scelte");
-  assert.equal(new URL(must(link, "il link EN"), page.url()).pathname, "/en/regioni");
-});
+check(
+  run,
+  "REG-17",
+  "qui non ci sono «Come pubblicato / Rivalutato a oggi» né «Confronta due anni»; le scelte vanno nell'indirizzo, «Condividi» sta nel piede e il link IT/EN le porta",
+  async ({ open }) => {
+    const page = await open("/regioni");
+    assert.equal(await page.locator(".euro-switch").count(), 0, "i valori restano come pubblicati: nessun commutatore");
+    assert.equal(await page.locator("main [data-compare-start]:visible").count(), 0, "niente «Confronta due anni»");
+    assert.equal(
+      await page.locator("#regions-residual .playground-foot .playground-share, #regions-history .playground-foot .playground-share").count(),
+      2,
+      "«Condividi» nel piede delle due schede"
+    );
+    assert.equal(new URL(page.url()).search, "", "una pagina non toccata non scrive l'indirizzo");
+    const fresh = await page.locator('.lang-toggle a[hreflang="en"]').getAttribute("href");
+    assert.equal(new URL(must(fresh, "il link EN"), page.url()).search, "", "su una pagina non toccata il link IT/EN non porta scelte");
+    // Una scelta deliberata va nell'indirizzo (D30): qui l'anno, letto anche dalla pagina inglese.
+    const year = must(REG_YEARS.at(-4), "anno");
+    await pickYear(page, "#regions-residual", year);
+    await page.locator('#regions-history [data-regions-show="flussi"]').click();
+    await settle(page);
+    assert.equal(new URL(page.url()).searchParams.get("anno"), String(year), "l'anno scelto è nell'indirizzo");
+    await page.locator('.lang-toggle a[hreflang="en"]').click();
+    await page.waitForURL(url => url.pathname === "/en/regioni");
+    await waitForData(page);
+    assert.equal(new URL(page.url()).searchParams.get("anno"), String(year), "la pagina inglese riceve l'anno scelto");
+    assert.equal(await pickedYear(page, "#regions-residual"), year, "e lo applica");
+  }
+);
 
 check(run, "REG-18", "non c'è «← Tutte le regioni» né un mazzo di tre domande", async ({ open }) => {
   for (const lang of ["it", "en"] as const) {
@@ -832,25 +927,22 @@ const EUR_DEBT = italyRank("debt", "PC_GDP", EUR_DEBT_YEAR);
 const EUR_DEBT_EU = must(europeValue("debt", "PC_GDP", "EU27_2020", EUR_DEBT_YEAR), "debito UE-27");
 const ORDINALS: Readonly<Record<number, string>> = { 2: "secondo" };
 
-check(run, "EUR-01", "l'h1 è la domanda, senza occhiello, in italiano e in inglese", async ({ open }) => {
+check(run, "EUR-01", "l'h1 è la domanda, con l'occhiello della fonte sopra, in italiano e in inglese", async ({ open }) => {
   for (const lang of ["it", "en"] as const) {
     const page = await open("/europa", { lang });
-    const heading = await page.evaluate(() => {
-      const h1 = document.querySelector("main h1");
-      const box = h1?.parentElement ?? null;
-      return {
-        h1: h1 instanceof HTMLElement ? h1.innerText : "",
-        siblingsInBox: box === null ? -1 : box.children.length,
-        previousOfBox: box?.previousElementSibling?.tagName ?? null
-      };
-    });
+    const heading = await openerHeading(page);
     assert.equal(normalizeText(heading.h1), lang === "it" ? "E rispetto ai francesi? Ai tedeschi?" : "And compared with the French? The Germans?");
-    assert.equal(heading.siblingsInBox, 1, `${lang}: nessun occhiello accanto all'h1`);
-    assert.equal(heading.previousOfBox, null, `${lang}: niente prima dell'h1`);
+    assert.deepEqual(heading.children, ["p.eyebrow", "h1"], `${lang}: nel contenitore dell'h1 solo l'occhiello, subito prima`);
+    assert.equal(
+      normalizeText(heading.eyebrow),
+      lang === "it" ? "Eurostat · 27 Stati UE" : "Eurostat · 27 EU countries",
+      `${lang}: l'occhiello dice fonte · ambito`
+    );
+    assert.equal(heading.previousOfBox, null, `${lang}: niente prima del contenitore dell'h1`);
   }
 });
 
-check(run, "EUR-02", "la prima frase è la risposta in grassetto, con il PIL sciolto la prima volta, e la scrive il codice dai dati", async ({ open }) => {
+check(run, "EUR-02", "la prima frase è la risposta in grassetto, con il PIL sciolto la prima volta, scritta dai dati già nell'HTML", async ({ open }) => {
   const page = await open("/europa");
   const lead = plain(await page.locator("[data-europe-lead]").innerText());
   const ordinal = must(ORDINALS[EUR_DEBT.rank], `la posizione ${EUR_DEBT.rank} non è nel test: aggiungila a ORDINALS`);
@@ -858,9 +950,11 @@ check(run, "EUR-02", "la prima frase è la risposta in grassetto, con il PIL sci
   assert.ok(lead.startsWith(sentence), `attesa «${sentence}», letta «${lead}»`);
   assert.ok(lead.includes(`UE-27 nel complesso: ${percent(EUR_DEBT_EU)}`), lead);
   assert.equal(plain(await page.locator("[data-europe-lead] b").innerText()), sentence, "la risposta è in grassetto");
-  // La scrive il codice: il testo statico dell'HTML, quello di riserva, è un altro.
-  const fallback = await readFile(new URL("../../public/europa.html", import.meta.url), "utf8");
-  assert.ok(!fallback.includes(sentence), "la frase non è nell'HTML statico");
+  // La risposta è già nell'HTML (D33), scritta dallo snapshot: la stessa frase che la pagina
+  // mostra dopo il caricamento, non un testo di riserva rimasto indietro.
+  const staticHtml = await readFile(new URL("../../public/europa.html", import.meta.url), "utf8");
+  const prerendered = must(/<b data-lead="europe">([^<]*)<\/b>/.exec(staticHtml)?.[1], "la risposta nell'HTML statico");
+  assert.equal(plain(prerendered), sentence, "la frase dell'HTML statico è quella dei dati");
 });
 
 check(run, "EUR-03", "a 390×844 nessun comando fra titolo e risposta; nella scheda prima la risposta, poi le barre, poi i comandi", async ({ open }) => {
@@ -1141,19 +1235,35 @@ function barNames(measure: BarsMeasure): string[] {
   return [...rowLabels(measure)].sort((a, b) => a.top - b.top).map(label => label.text);
 }
 
+// I paesi della domanda della pagina: stanno sempre nella classifica chiusa (D22).
+const EUR_ANCHORS: readonly string[] = ["IT", "FR", "DE"];
+
+// La classifica chiusa: Italia, Francia e Germania, e fino a cinque righe i primi della
+// classifica, tutti nell'ordine vero.
+function closedRanking(order: readonly string[]): string[] {
+  const picked = new Set(EUR_ANCHORS.filter(code => order.includes(code)));
+  for (const code of order) {
+    if (picked.size >= 5) break;
+    picked.add(code);
+  }
+  return order.filter(code => picked.has(code)).map(countryName);
+}
+
 check(
   run,
   "EUR-11",
-  "a classifica chiusa cinque righe (i primi cinque, o i primi quattro più l'Italia); «Apri la classifica completa» ne mostra 27",
+  "a classifica chiusa cinque righe (Italia, Francia, Germania e i primi della classifica, nell'ordine vero); «Apri la classifica completa» ne mostra 27",
   async ({ open }) => {
     const page = await open("/europa");
     const closedDebt = barNames(await measureBars(page));
-    assert.deepEqual(closedDebt, EUR_DEBT.order.slice(0, 5).map(countryName), "debito: l'Italia è seconda, quindi i primi cinque");
+    assert.deepEqual(closedDebt, closedRanking(EUR_DEBT.order), "debito: i paesi della domanda e i primi della classifica");
     const gfYear = latestFullYear("GF07", "PC_GDP");
     const health = italyRank("GF07", "PC_GDP", gfYear);
-    assert.ok(health.rank > 5, "la sanità mette l'Italia oltre il quinto posto: serve per la prova");
     await pickMetric(page, "GF07");
-    assert.deepEqual(barNames(await measureBars(page)), [...health.order.slice(0, 4).map(countryName), "Italia"], "sanità: i primi quattro più l'Italia");
+    const closedHealth = barNames(await measureBars(page));
+    assert.deepEqual(closedHealth, closedRanking(health.order), "sanità: i paesi della domanda e i primi della classifica");
+    assert.equal(closedHealth.length, 5, "cinque righe");
+    for (const name of ["Italia", "Francia", "Germania"]) assert.ok(closedHealth.includes(name), `${name} sta nella classifica chiusa`);
     await page.locator("[data-expand]").click();
     await settle(page);
     assert.equal(barNames(await measureBars(page)).length, health.count, "la classifica completa");
@@ -1268,12 +1378,19 @@ toConfirm(run, "EUR-13", "oltre il limite di paesi le altre caselle si spengono 
   assert.match(note, /Puoi confrontare fino a 4 paesi oltre all’Italia: per aggiungerne un altro togline uno\./);
 });
 
-check(run, "EUR-14", "«Fonti e metodo di calcolo» dice che la fonte è solo Eurostat, con i collegamenti alle tabelle", async ({ open }) => {
+check(run, "EUR-14", "«Metodo e limiti» della classifica dice che la fonte è solo Eurostat, con i collegamenti alle tabelle", async ({ open }) => {
   const page = await open("/europa");
-  const method = page.locator("details.europe-method");
+  // Il metodo sta nel piede della scheda (D36), come in tutte le schede del sito.
+  const method = page.locator(".europe-ranking details.card-method");
   await method.locator("summary").click();
   const text = plain(await method.innerText());
   assert.match(text, /Stesso anno e stessa definizione per tutti/);
+  assert.match(text, /Fonte esclusiva: Eurostat/);
+  const tables = await method.locator("a[href^='http']").evaluateAll(anchors => anchors.map(anchor => anchor.getAttribute("href") ?? ""));
+  assert.ok(
+    tables.some(href => href.includes("/eurostat/databrowser/view/")),
+    `il metodo porta alle tabelle Eurostat: ${tables.join(" | ")}`
+  );
   const hrefs = await page.locator("main a[href^='http']").evaluateAll(anchors => anchors.map(anchor => anchor.getAttribute("href") ?? ""));
   assert.ok(hrefs.length > 0);
   assert.deepEqual(
@@ -1283,18 +1400,22 @@ check(run, "EUR-14", "«Fonti e metodo di calcolo» dice che la fonte è solo Eu
   );
 });
 
-check(run, "EUR-15", "dopo un cambio di tema la pagina si ridisegna e torna alle scelte iniziali", async ({ open }) => {
+check(run, "EUR-15", "dopo un cambio di tema la pagina si ridisegna e tiene le scelte del lettore", async ({ open }) => {
   const page = await open("/europa", { width: 1280, height: HEIGHTS[1280] });
   await pickMetric(page, "GF07");
   await page.locator('[data-europe-unit="perCapita"]').click();
   await settle(page);
+  const year = await page.locator('select[data-control="year"]').inputValue();
+  const lead = plain(await page.locator("[data-europe-lead]").innerText());
   await toggleTheme(page);
   await page.locator('#europe-comparison [data-control="metric"]').waitFor();
   await settle(page);
-  assert.equal(await page.locator('select[data-control="metric"]').inputValue(), "debt");
-  assert.equal(await page.locator('[data-europe-unit="gdp"]').getAttribute("aria-pressed"), "true");
-  assert.equal(await page.locator('select[data-control="year"]').inputValue(), String(EUR_DEBT_YEAR));
-  assert.ok(plain(await page.locator("[data-europe-lead]").innerText()).startsWith(`Nel ${EUR_DEBT_YEAR} il debito pubblico`));
+  // Le scelte stanno nell'indirizzo (D30) e il montaggio nuovo le rilegge da lì (SITO-13).
+  assert.equal(await page.locator('select[data-control="metric"]').inputValue(), "GF07", "la voce scelta resta");
+  assert.equal(await page.locator('[data-europe-unit="perCapita"]').getAttribute("aria-pressed"), "true", "la misura scelta resta");
+  assert.equal(await page.locator('select[data-control="year"]').inputValue(), year, "l'anno resta");
+  assert.equal(plain(await page.locator("[data-europe-lead]").innerText()), lead, "la frase in cima resta quella della scelta");
+  assert.match(plain(await page.locator(".europe-result-main").innerText()), /Euro per abitante/);
   assert.deepEqual(await consoleErrors(page), []);
 });
 
@@ -1385,6 +1506,13 @@ check(run, "EUR-21", "«primo» non vale «migliore»: la classifica dice sempre
     assert.doesNotMatch(lead, /\b(?:migliore|peggiore|il primo paese|è il primo)\b/i, `${metric}: ${lead}`);
   }
   await pickMetric(page, "debt");
+  // A classifica chiusa la nota dice quali paesi restano e quanti ne salta; aperta, dice l'ordine.
+  assert.match(
+    plain(await page.locator("[data-ranking-note]").innerText()),
+    /restano sempre l’Italia, la Francia e la Germania, nella loro posizione reale: \d+ paes[ei] non (?:è mostrato|sono mostrati)\./
+  );
+  await page.locator("[data-expand]").click();
+  await settle(page);
   assert.match(plain(await page.locator("[data-ranking-note]").innerText()), /Dal valore più alto al più basso, non dal migliore al peggiore\./);
 });
 
@@ -1423,18 +1551,39 @@ check(run, "RIC-01", "l'h1 è la domanda, in italiano e in inglese", async ({ op
   }
 });
 
+// Il periodo della frase in cima: l'ultimo anno della serie può fermarsi a un trimestre prima del
+// quarto, e allora la frase dice quale («Nel primo trimestre 2026»), altrimenti «A fine <anno>».
+const QUARTER_WORDS: Readonly<Record<number, string>> = { 1: "primo", 2: "secondo", 3: "terzo" };
+const WEALTH_QUARTER = wealth.coverage.latestQuarter === null ? undefined : QUARTER_WORDS[wealth.coverage.latestQuarter];
+const WEALTH_PERIOD =
+  WEALTH_YEAR === wealth.coverage.latestYear && WEALTH_QUARTER !== undefined ? `Nel ${WEALTH_QUARTER} trimestre ${WEALTH_YEAR}` : `A fine ${WEALTH_YEAR}`;
+const WEALTH_LEAD_ANSWER = `${WEALTH_PERIOD} la famiglia italiana di mezzo possiede ${euros(WEALTH_MEDIAN)} fra casa, conti e titoli, tolti i debiti.`;
+const WEALTH_LEAD_GLOSS = "È il patrimonio mediano (metà delle famiglie ha di meno, metà di più).";
+
 check(
   run,
   "RIC-02",
-  "la prima frase dà la mediana, la quota del 10% più ricco e quella della metà meno ricca, con la mediana spiegata, senza promesse",
+  "la prima frase dà la mediana, spiegata fra parentesi, senza promesse; le quote delle fasce sono la risposta della prima scheda",
   async ({ open }) => {
     const page = await open("/ricchezza");
     const lead = plain(await page.locator("[data-wealth-lead]").innerText());
-    assert.ok(lead.includes(`possiede ${euros(WEALTH_MEDIAN)} fra casa, conti e titoli, tolti i debiti`), lead);
-    assert.ok(lead.includes("è il patrimonio mediano (metà delle famiglie ha di meno, metà di più)"), "la mediana è spiegata fra parentesi");
-    assert.ok(lead.includes(`Il 10% più ricco possiede il ${italian(WEALTH_TOP, 1)}% di tutta la ricchezza netta`), lead);
-    assert.ok(lead.includes(`la metà meno ricca il ${italian(WEALTH_BOTTOM, 1)}%`), lead);
+    assert.ok(lead.startsWith(WEALTH_LEAD_ANSWER), lead);
+    assert.equal(plain(await page.locator("[data-wealth-lead] b").innerText()), WEALTH_LEAD_ANSWER, "la risposta è in grassetto");
+    assert.ok(lead.includes(WEALTH_LEAD_GLOSS), "la mediana è spiegata fra parentesi");
     assert.doesNotMatch(lead, /Qui puoi|Qui vedi|Qui potrai|scopri|esplora/i);
+    // Le quote del 10% più ricco e della metà meno ricca non si ripetono nella frase (D27): la prima
+    // la dice la risposta della prima scheda, subito sotto, la seconda la sua barra.
+    assert.ok(!lead.includes(`${italian(WEALTH_TOP, 1)}%`), `la quota del 10% più ricco non è nella frase: ${lead}`);
+    const firstAnswer = plain(await page.locator("#wealth-playground [data-playground-answer]").innerText());
+    assert.match(firstAnswer, new RegExp(`10% più ricco.*${italian(WEALTH_TOP, 1)}%`), firstAnswer);
+    const labels = (await textsOf(page.locator("#wealth-playground .stage-echart svg text"))).map(plain);
+    assert.ok(labels.includes("Metà meno ricca"), `la barra della metà meno ricca: ${labels.join(" | ")}`);
+    assert.ok(
+      plain((await page.locator("#wealth-playground .stage-echart").getAttribute("aria-label")) ?? "").includes(
+        `Metà meno ricca ${italian(WEALTH_BOTTOM, 1)}%`
+      ),
+      "la quota della metà meno ricca sta sulla sua barra"
+    );
   }
 );
 
@@ -1442,10 +1591,7 @@ toConfirm(run, "RIC-02", "le parole esatte della frase in cima", async ({ open, 
   const page = await open("/ricchezza");
   const lead = plain(await page.locator("[data-wealth-lead]").innerText());
   observe("frase", lead);
-  assert.equal(
-    lead,
-    `La famiglia italiana di mezzo possiede ${euros(WEALTH_MEDIAN)} fra casa, conti e titoli, tolti i debiti: è il patrimonio mediano (metà delle famiglie ha di meno, metà di più). Il 10% più ricco possiede il ${italian(WEALTH_TOP, 1)}% di tutta la ricchezza netta, la metà meno ricca il ${italian(WEALTH_BOTTOM, 1)}%.`
-  );
+  assert.equal(lead, `${WEALTH_LEAD_ANSWER} ${WEALTH_LEAD_GLOSS}`);
 });
 
 check(
@@ -1538,15 +1684,16 @@ check(
   }
 );
 
-check(run, "RIC-06", "la barra del 10% più ricco e la frase dicono la stessa quota", async ({ open }) => {
+// La risposta della prima scheda porta la quota del 10% più ricco: la frase in cima dice la mediana
+// e le quote non le ripete (D27), quindi il confronto è fra la barra e la risposta della scheda.
+check(run, "RIC-06", "la barra del 10% più ricco e la risposta della prima scheda dicono la stessa quota, quella pubblicata", async ({ open }) => {
   const page = await open("/ricchezza");
   const topText = `${italian(WEALTH_TOP, 1)}%`;
-  assert.ok(plain(await page.locator("[data-wealth-lead]").innerText()).includes(`il ${topText}`));
+  assert.equal(plain(await page.locator("#wealth-playground [data-playground-answer] b").innerText()), topText);
   const aria = plain((await page.locator("#wealth-playground .stage-echart").getAttribute("aria-label")) ?? "");
   assert.ok(aria.includes(`10% più ricco ${topText}`), aria);
   const labels = (await textsOf(page.locator("#wealth-playground .stage-echart svg text"))).map(plain);
   assert.ok(labels.includes(topText), `l'etichetta della barra dice ${topText}: ${labels.join(" | ")}`);
-  assert.equal(plain(await page.locator("#wealth-playground [data-playground-answer] b").innerText()), topText);
 });
 
 // Un anno in cui una fascia manca: se lo snapshot non ne ha, se ne toglie uno dalla risposta che la pagina riceve.
@@ -1635,14 +1782,15 @@ check(run, "RIC-08", "«Dove si colloca…» all'apertura risponde, e «Usa il p
     expected => (document.querySelector("#wealth-placement-headline")?.textContent ?? "").replaceAll(" ", " ").includes(expected),
     `Con ${euros(WEALTH_MEDIAN)}`
   );
-  assert.equal(await page.locator("#wealth-amount").inputValue(), String(WEALTH_MEDIAN));
+  // Il campo scrive il patrimonio con il punto delle migliaia, come si legge (178.262, non 178262).
+  assert.equal(await page.locator("#wealth-amount").inputValue(), italian(WEALTH_MEDIAN, 0));
   assert.equal(writtenPercentile(plain(await page.locator("#wealth-placement-headline").innerText())), 50);
 });
 
 toConfirm(run, "RIC-08", "il campo parte dal patrimonio mediano", async ({ open, observe }) => {
   const page = await open("/ricchezza");
   observe("campo", await page.locator("#wealth-amount").inputValue());
-  assert.equal(await page.locator("#wealth-amount").inputValue(), String(WEALTH_MEDIAN));
+  assert.equal(await page.locator("#wealth-amount").inputValue(), italian(WEALTH_MEDIAN, 0));
 });
 
 check(
@@ -1794,7 +1942,8 @@ check(run, "RIC-15", "«Altre 5 domande sulla ricchezza» disegna le cinque sche
     "Chi fatica a pagare la casa?",
     "Quanto c’è su conti e depositi?"
   ]);
-  for (const id of ["wealth-quanto", "wealth-distanza", "wealth-gradino", "wealth-conti"]) {
+  // Anche la simulazione delle case è un grafico a barre: prima era un tabellone a parte.
+  for (const id of ["wealth-quanto", "wealth-distanza", "wealth-scenario", "wealth-gradino", "wealth-conti"]) {
     const size = await page
       .locator(`#${id} svg`)
       .first()
@@ -1804,7 +1953,6 @@ check(run, "RIC-15", "«Altre 5 domande sulla ricchezza» disegna le cinque sche
       });
     assert.ok(size.width > 100 && size.height > 50 && size.shapes > 3, `${id}: grafico disegnato ${JSON.stringify(size)}`);
   }
-  assert.ok(((await page.locator("#wealth-scenario .scenario-board").boundingBox())?.height ?? 0) > 50, "la simulazione è disegnata");
 });
 
 check(
@@ -1942,21 +2090,28 @@ check(run, "RIC-22", "fuori dal dettaglio «Altre 5 domande» le domande in vist
   }
 });
 
-check(run, "RIC-23", "la barra del 10% più ricco non ha una quota diversa dalla frase, a ogni larghezza e nei due temi", async ({ open }) => {
+check(run, "RIC-23", "la barra del 10% più ricco non ha una quota diversa dalla risposta della scheda, a ogni larghezza e nei due temi", async ({ open }) => {
   for (const width of WIDTHS) {
     for (const theme of ["light", "dark"] as const) {
       const page = await open("/ricchezza", { width, height: HEIGHTS[width], theme });
       const labels = (await textsOf(page.locator("#wealth-playground .stage-echart svg text"))).map(plain);
+      assert.equal(
+        plain(await page.locator("#wealth-playground [data-playground-answer] b").innerText()),
+        `${italian(WEALTH_TOP, 1)}%`,
+        `${width} ${theme}: la risposta`
+      );
       assert.ok(labels.includes(`${italian(WEALTH_TOP, 1)}%`), `${width} ${theme}: ${labels.join(" | ")}`);
-      assert.ok(plain(await page.locator("[data-wealth-lead]").innerText()).includes(`il ${italian(WEALTH_TOP, 1)}%`));
     }
   }
 });
 
 check(run, "RIC-24", "in cima non c'è «Come pubblicato / Rivalutato a oggi», né il mazzo né «Una domanda alla volta»", async ({ open }) => {
   const page = await open("/ricchezza");
-  const text = plain(await page.locator("main").innerText());
-  assert.doesNotMatch(text, /Come pubblicato|Rivalutato a oggi|Una domanda alla volta/);
+  // Il commutatore vive dentro le schede (D36), non nell'apertura della pagina.
+  assert.doesNotMatch(plain(await page.locator(".section-heading").innerText()), /Come pubblicato|Rivalutato a oggi|Una domanda alla volta/);
+  assert.doesNotMatch(plain(await page.locator("main").innerText()), /Una domanda alla volta/);
+  const loose = await page.locator(".euro-switch").evaluateAll(switches => switches.filter(element => element.closest("main article") === null).length);
+  assert.equal(loose, 0, "ogni «Come pubblicato / Rivalutato a oggi» sta dentro una scheda");
   const topControls = await page.evaluate(() => {
     const heading = document.querySelector("main h1")?.getBoundingClientRect().bottom ?? 0;
     const card = document.querySelector("#wealth-playground")?.getBoundingClientRect().top ?? 0;

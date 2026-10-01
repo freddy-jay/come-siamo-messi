@@ -35,7 +35,6 @@ type OpenFn = (path: string, options?: Parameters<typeof openPage>[2]) => Promis
 // ─── SITO-31: bersagli da 44×44 px ───────────────────────────────────────────────────────────
 
 // Difetto noto sulla home: i punti del carosello delle domande misurano 20×44 px.
-const TAP_DEFECTS: readonly string[] = ["/"];
 
 for (const entry of SITE_PAGES) {
   for (const width of WIDTHS) {
@@ -52,8 +51,7 @@ for (const entry of SITE_PAGES) {
       ];
       assert.deepEqual(lines, []);
     };
-    if (TAP_DEFECTS.includes(entry.path)) knownDefect(run, "SITO-31", title, body);
-    else checkHealthyCell(run, "SITO-31", title, body);
+    check(run, "SITO-31", title, body);
   }
 }
 
@@ -414,8 +412,7 @@ for (const lang of ALL_LANGS) {
         []
       );
     };
-    if (entry.path === "/pressione-fiscale") knownDefect(run, "SITO-36", title, body);
-    else checkHealthyCell(run, "SITO-36", title, body);
+    check(run, "SITO-36", title, body);
   }
 }
 
@@ -619,7 +616,8 @@ function measureDirections(): string[] {
   const graphic = "svg, canvas, [_echarts_instance_], .stage-echart";
   const referentFor = (context: string): string => {
     if (/campo/i.test(context)) return "input, select, textarea";
-    if (/grafico|barra|barre|percorso|serie/i.test(context)) return `${graphic}, .execution-card, .analysis-playground`;
+    // Il percorso di /previsto-e-speso è una fila di passi (.flow-step) dentro .playground-stage, senza SVG.
+    if (/grafico|barra|barre|percorso|serie/i.test(context)) return `${graphic}, .playground-stage, .flow-step, .execution-card, .analysis-playground`;
     if (/tabella/i.test(context)) return "table";
     if (/interruttore|«/i.test(context)) return "button, .euro-switch";
     return `${graphic}, table, input, select, button, b, strong, figure, h2, h3, p`;

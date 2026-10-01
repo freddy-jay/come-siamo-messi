@@ -8,7 +8,6 @@ import type { Locator, Page } from "playwright";
 import {
   HEIGHTS,
   check,
-  knownDefect,
   normalizeText,
   openAllDetails,
   openPage,
@@ -203,9 +202,9 @@ check(run, "SITO-42", "la home, andamento: toccare un anno porta la cifra e il c
   assert.match(normalizeText(await page.locator("#history-comparison").innerText()), /2010/);
 });
 
-// SITO-72: a 390 px il punto dell'anno scelto non è disegnato sulle serie lunghe.
+// SITO-72 (corretto, D31): a 390 px il punto dell'anno scelto è disegnato anche sulle serie lunghe.
 for (const timeline of TIMELINES.slice(0, 2)) {
-  knownDefect(run, "SITO-72", `${timeline.name} a 390 px: il punto dell'anno scelto è disegnato per ogni anno`, async ({ open }) => {
+  check(run, "SITO-72", `${timeline.name} a 390 px: il punto dell'anno scelto è disegnato per ogni anno`, async ({ open }) => {
     const page = await open(timeline.path, sizeFor(390));
     const chart = chartOf(page, timeline.card);
     const { min, max } = await chartYears(chart);
@@ -334,7 +333,7 @@ check(
     const chart = chartOf(page, "#pensions-playground");
     await dragYears(page, chart, 2005, 2015);
     const covered = await compareText(chart);
-    assert.match(covered, /In euro di oggi il 2005 vale/, `anni coperti: «${covered}»`);
+    assert.match(covered, /Rivalutato a oggi, il 2005 vale/, `anni coperti: «${covered}»`);
     assert.match(covered, /al netto dell’inflazione la differenza è/);
     await dragYears(page, chart, 1995, 2015);
     const uncovered = await compareText(chart);
@@ -384,7 +383,7 @@ check(
     await dragYears(page, chart, 1995, 2010);
     const mixed = await compareText(chart);
     assert.match(mixed, /fra due basi diverse la differenza non si calcola/, `pannello: «${mixed}»`);
-    assert.match(mixed, /Scegli due anni coperti dall’indice ISTAT dei prezzi, oppure spegni «In euro di oggi»/);
+    assert.match(mixed, /Scegli due anni coperti dall’indice ISTAT dei prezzi, oppure torna a «Come pubblicato»/);
     assert.doesNotMatch(mixed, /[+−]\s?\d+[.,]?\d*\s?mld/, "nessuna differenza calcolata");
   }
 );
