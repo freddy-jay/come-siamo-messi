@@ -744,7 +744,7 @@
    c’è sul dispositivo, altrimenti la famiglia salta alla successiva di --font-sans. */
 @font-face { font-family: "Titillium Web ripiego Segoe"; font-weight: 400; src: local("Segoe UI"); size-adjust: 94.7%; ascent-override: 119.3%; descent-override: 41.2%; line-gap-override: 0%; }
 @font-face { font-family: "Titillium Web ripiego Segoe"; font-weight: 600; src: local("Segoe UI Semibold"); size-adjust: 93.8%; ascent-override: 120.5%; descent-override: 41.6%; line-gap-override: 0%; }
-@font-face { font-family: "Titillium Web ripiego Segoe"; font-weight: 700; src: local("Segoe UI Bold"); size-adjust: 91.8%; ascent-override: 123.1%; descent-override: 42.5%; line-gap-override: 0%; }
+@font-face { font-family: "Titillium Web ripiego Segoe"; font-weight: 700; src: local("Segoe UI Bold"); size-adjust: 90.8%; ascent-override: 124.4%; descent-override: 43%; line-gap-override: 0%; }
 @font-face { font-family: "Titillium Web ripiego Roboto"; font-weight: 400; src: local("Roboto"); size-adjust: 103.1%; ascent-override: 109.6%; descent-override: 37.8%; line-gap-override: 0%; }
 @font-face { font-family: "Titillium Web ripiego Roboto"; font-weight: 600; src: local("Roboto Bold"); size-adjust: 99.8%; ascent-override: 113.3%; descent-override: 39.1%; line-gap-override: 0%; }
 @font-face { font-family: "Titillium Web ripiego Roboto"; font-weight: 700; src: local("Roboto Bold"); size-adjust: 101.1%; ascent-override: 111.8%; descent-override: 38.6%; line-gap-override: 0%; }
