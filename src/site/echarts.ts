@@ -212,6 +212,9 @@ export interface EChartsGraphicStyle {
 
 export interface EChartsGraphicText {
   readonly type: string;
+  // Con l'id un secondo setOption aggiunge l'elemento invece di sostituire quello allo stesso
+  // indice: le etichette di fine linea di come-va convivono così con i nomi dei governi.
+  readonly id?: string | undefined;
   readonly style: EChartsGraphicStyle;
   readonly silent?: boolean | undefined;
   readonly z?: number | undefined;
@@ -434,6 +437,11 @@ export interface EChartsGridFinder {
   readonly gridIndex: number;
 }
 
+// La conversione rispetto all'asse dei valori: dove cade in verticale un numero della serie.
+export interface EChartsYAxisFinder {
+  readonly yAxisIndex: number;
+}
+
 // setOption fonde la nuova configurazione con quella già disegnata; notMerge la sostituisce.
 export interface EChartsUpdateOptions {
   readonly notMerge: boolean;
@@ -447,7 +455,7 @@ export interface EChartsInstance<Datum = never> {
   getZr(): EChartsZRender;
   dispatchAction(payload: Readonly<Record<string, unknown>>): void;
   containPixel(finder: EChartsGridFinder, point: readonly [number, number]): boolean;
-  convertToPixel(finder: EChartsAxisFinder, value: number): number;
+  convertToPixel(finder: EChartsAxisFinder | EChartsYAxisFinder, value: number): number;
   // Su una griglia cartesiana la conversione ridà sempre la coppia [x, y], o null se il punto
   // cade fuori; rispetto a un asse solo ridà la coordinata su quell'asse.
   convertFromPixel(finder: EChartsSeriesFinder, point: readonly [number, number]): readonly [number, number] | null;

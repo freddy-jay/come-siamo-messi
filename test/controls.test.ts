@@ -90,12 +90,11 @@ void test("nessun modulo del sito disegna o toglie l'anello da sé", () => {
 // Rotondo vuol dire "si preme"
 // ---------------------------------------------------------------------------
 
-// Bottoni con un segno solo (×, ←, frecce, menu, tema, condividi): un cerchio di almeno 44px.
+// Bottoni con un segno solo (×, ←, frecce, menu, tema): un cerchio di almeno 44px.
 const ROUND_BUTTONS = [
   ".nav-toggle",
   ".theme-switch",
   ".question-step",
-  ".question-slide-share",
   ".detail-close",
   ".inflation-panel-close",
   ".timeline-compare button",

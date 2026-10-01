@@ -16,17 +16,23 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { EN } from "../src/site/i18n/en.ts";
+import { growthLead, labourLead, taxLead } from "../src/site/come-va-model.ts";
 import {
   catalogCounts,
   catalogLead,
+  debtCardAnswer,
   debtLead,
   executionLead,
+  incomeCardAnswer,
   incomeLead,
   incomeLeadDetail,
+  labourCardAnswer,
   moneyFormatters,
+  pensionsCardAnswer,
   pensionsLead,
   taxesLead,
   translator,
+  wealthCardAnswer,
   wealthLead
 } from "../src/site/leads.ts";
 import { escapeHtml } from "../src/site/text.ts";
@@ -34,6 +40,7 @@ import {
   type SnapshotGuard,
   type Translate,
   isCatalogIndexSnapshot,
+  isComeVaSnapshot,
   isDebtSnapshot,
   isEuropeWireSnapshot,
   isExecutionSnapshot,
@@ -84,7 +91,25 @@ export const LEADS: Readonly<Record<string, (context: LeadContext) => string | n
   "catalog-families": ({ locale }) => catalogCounts(moneyFormatters(locale), snapshot("catalog-families.json", isCatalogIndexSnapshot)).families,
   "catalog-themes": ({ locale }) => catalogCounts(moneyFormatters(locale), snapshot("catalog-families.json", isCatalogIndexSnapshot)).themes,
   income: ({ t, locale }) => incomeLead(t, locale, snapshot("income.json", isIncomeSnapshot)),
-  "income-detail": ({ t }) => incomeLeadDetail(t, snapshot("income.json", isIncomeSnapshot))
+  "income-detail": ({ t }) => incomeLeadDetail(t, snapshot("income.json", isIncomeSnapshot)),
+  // /lavoro, /crescita, /pressione-fiscale: la risposta in grassetto e il confronto UE-27 dopo,
+  // per il governo in carica (l'ultimo della cronologia).
+  labour: ({ t, locale }) => labourLead(t, locale, snapshot("come-va.json", isComeVaSnapshot))?.answer ?? null,
+  growth: ({ t, locale }) => growthLead(t, locale, snapshot("come-va.json", isComeVaSnapshot))?.answer ?? null,
+  "growth-more": ({ t, locale }) => growthLead(t, locale, snapshot("come-va.json", isComeVaSnapshot))?.more ?? null,
+  tax: ({ t, locale }) => taxLead(t, locale, snapshot("come-va.json", isComeVaSnapshot))?.answer ?? null,
+  "tax-more": ({ t, locale }) => taxLead(t, locale, snapshot("come-va.json", isComeVaSnapshot))?.more ?? null,
+  // Il carosello della home: cifra e frase di ogni scheda.
+  "card-debt-value": ({ t, locale }) => debtCardAnswer(t, moneyFormatters(locale), snapshot("debt.json", isDebtSnapshot))?.value ?? null,
+  "card-debt-sentence": ({ t, locale }) => debtCardAnswer(t, moneyFormatters(locale), snapshot("debt.json", isDebtSnapshot))?.sentence ?? null,
+  "card-pensions-value": ({ t, locale }) => pensionsCardAnswer(t, moneyFormatters(locale), snapshot("pensions.json", isPensionsSnapshot))?.value ?? null,
+  "card-pensions-sentence": ({ t, locale }) => pensionsCardAnswer(t, moneyFormatters(locale), snapshot("pensions.json", isPensionsSnapshot))?.sentence ?? null,
+  "card-labour-value": ({ t, locale }) => labourCardAnswer(t, moneyFormatters(locale), snapshot("come-va.json", isComeVaSnapshot))?.value ?? null,
+  "card-labour-sentence": ({ t, locale }) => labourCardAnswer(t, moneyFormatters(locale), snapshot("come-va.json", isComeVaSnapshot))?.sentence ?? null,
+  "card-wealth-value": ({ t, locale }) => wealthCardAnswer(t, moneyFormatters(locale), snapshot("wealth.json", isWealthSnapshot))?.value ?? null,
+  "card-wealth-sentence": ({ t, locale }) => wealthCardAnswer(t, moneyFormatters(locale), snapshot("wealth.json", isWealthSnapshot))?.sentence ?? null,
+  "card-income-value": ({ t, locale }) => incomeCardAnswer(t, moneyFormatters(locale), snapshot("income.json", isIncomeSnapshot))?.value ?? null,
+  "card-income-sentence": ({ t, locale }) => incomeCardAnswer(t, moneyFormatters(locale), snapshot("income.json", isIncomeSnapshot))?.sentence ?? null
 };
 
 function regionsLeadFor(t: Translate, locale: string): ReturnType<typeof regionsLead> {

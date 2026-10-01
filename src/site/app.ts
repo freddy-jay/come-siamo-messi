@@ -803,6 +803,10 @@ async function initializeComeVa(): Promise<void> {
     console.error(error);
     root.textContent = t`I dati su lavoro, crescita e tasse non sono disponibili in questo momento. Riprova ricaricando la pagina.`;
     root.setAttribute("role", "alert");
+  } finally {
+    // L'attesa finisce comunque: disegnata la scheda, o scritto l'avviso, la sagoma non tiene più
+    // il posto (mountComeVa la toglie già a fine disegno; qui anche quando qualcosa fallisce).
+    root.removeAttribute("aria-busy");
   }
 }
 

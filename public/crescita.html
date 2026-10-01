@@ -53,6 +53,7 @@
     <link rel="modulepreload" href="/budget-totals.js" fetchpriority="low">
     <link rel="modulepreload" href="/chart-frame.js" fetchpriority="low">
     <link rel="modulepreload" href="/chart-theme.js" fetchpriority="low">
+    <link rel="modulepreload" href="/come-va-model.js" fetchpriority="low">
     <link rel="modulepreload" href="/come-va.js" fetchpriority="low">
     <link rel="modulepreload" href="/context.js" fetchpriority="low">
     <link rel="modulepreload" href="/echarts.js" fetchpriority="low">
@@ -98,15 +99,15 @@
       <section class="analysis-section come-va-page" id="crescita">
         <div class="section-heading">
           <div>
-            <p class="eyebrow"><span></span> Eurostat · Conti nazionali trimestrali</p>
+            <p class="eyebrow"><span></span> Eurostat · Italia e Stati UE, dal 2000</p>
             <h1>Cresciamo quanto<br>gli altri?</h1>
           </div>
           <!-- Testo di riserva con i numeri dello snapshot: come-va.js lo riscrive a ogni governo scelto. -->
-          <p data-come-va-lead>Dal T3 2022 al T2 2026, con il governo Meloni, il PIL italiano è cresciuto del 2,6%; la media UE-27 è cresciuta del 4,0%.</p>
+          <p data-come-va-lead><b data-lead="growth">Dal T3 2022 (il terzo trimestre, da luglio a settembre) al T2 2026, con il governo Meloni, il PIL italiano è cresciuto del 2,6%.</b> <span data-lead="growth-more">Nello stesso periodo la media UE-27 è cresciuta del 4,0%.</span></p>
         </div>
         <div id="come-va" data-come-va="crescita" aria-busy="true"><p>Caricamento dei dati Eurostat…</p></div>
         <noscript><p>Attiva JavaScript per esplorare i dati. <a href="https://ec.europa.eu/eurostat/databrowser/">Eurostat</a></p></noscript>
-        <p class="next-chapter"><a href="/pressione-fiscale">E le tasse? Vedi se la pressione fiscale è salita o scesa&nbsp;→</a></p>
+        <p class="next-chapter"><a href="/pressione-fiscale">Continua: quanto pesano tasse e contributi sul PIL, e se il peso è salito&nbsp;→</a></p>
       </section>
     </main>
 

@@ -93,7 +93,7 @@ export const MAIN_PAGES: readonly (readonly [MainPageId, StartEntry])[] = [
   ["vocabulary", { selector: "[data-vocabulary]", data: [], later: [], module: "/vocabolario.js" }],
   ["ownModule", { selector: "[data-europe], [data-regions], [data-come-va], [data-euro-journey]", data: [], later: [], module: null }],
   ["static", { selector: "[data-static-page]", data: [], later: [], module: null }],
-  // La home non chiede analyses.json: serviva solo alle bolle dei movimenti, tolte con #37.
+  // La home non chiede più analyses.json: serviva alle anomalie, che non ci sono più (#37).
   ["home", { selector: null, data: ["/data/state-account.json", "/data/inflation.json"], later: [], module: null }]
 ];
 

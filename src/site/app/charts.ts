@@ -727,7 +727,9 @@ export function renderEchartsSparkline(container: HTMLElement | null, bars: read
             type: "line",
             symbol: "circle",
             lineStyle: chartLine(theme, theme.primary),
-            areaStyle: { color: theme.primaryFill },
+            // Niente area sotto la linea: l'asse si adatta ai dati (scale) e non parte da zero,
+            // quindi il riempimento fino al bordo del grafico faceva sembrare enorme una crescita
+            // di pochi punti. La linea da sola dice la forma senza dire una quantità falsa.
             // Si disegna solo il punto da guardare, l'ultimo anno o quello indicato: gli altri
             // punti hanno misura zero, la linea basta a dire la forma.
             data: bars.map((bar, index) => ({

@@ -53,6 +53,7 @@
     <link rel="modulepreload" href="/budget-totals.js" fetchpriority="low">
     <link rel="modulepreload" href="/chart-frame.js" fetchpriority="low">
     <link rel="modulepreload" href="/chart-theme.js" fetchpriority="low">
+    <link rel="modulepreload" href="/come-va-model.js" fetchpriority="low">
     <link rel="modulepreload" href="/come-va.js" fetchpriority="low">
     <link rel="modulepreload" href="/context.js" fetchpriority="low">
     <link rel="modulepreload" href="/echarts.js" fetchpriority="low">
@@ -99,15 +100,15 @@
       <section class="analysis-section come-va-page" id="lavoro">
         <div class="section-heading">
           <div>
-            <p class="eyebrow"><span></span> Eurostat · Labour force survey</p>
+            <p class="eyebrow"><span></span> Eurostat · Italy, since 2009, every quarter</p>
             <h1>How are jobs changing in Italy?</h1>
           </div>
           <!-- Fallback text with the snapshot figures: come-va.js rewrites it for the selected government. -->
-          <p data-come-va-lead>Under the Meloni government, from Q3 2022 to Q2 2026, employment is up by 1.1 million, unemployment down by 560 thousand and the inactive population down by 822 thousand.</p>
+          <p data-come-va-lead><b data-lead="labour">Under the Meloni government, from Q3 2022 (the third quarter, July to September) to Q2 2026, employment is up by 1.1 million, unemployment down by 560 thousand and the inactive population down by 822 thousand.</b></p>
         </div>
         <div id="come-va" data-come-va="lavoro" aria-busy="true"><p>Loading Eurostat data…</p></div>
         <noscript><p>Enable JavaScript to explore the data. <a href="https://ec.europa.eu/eurostat/databrowser/">Eurostat</a></p></noscript>
-        <p class="next-chapter"><a href="/en/crescita">And GDP? See whether Italy grows like Europe&nbsp;→</a></p>
+        <p class="next-chapter"><a href="/en/crescita">Continue: whether Italy’s economy grows as fast as the rest of Europe&nbsp;→</a></p>
       </section>
     </main>
 

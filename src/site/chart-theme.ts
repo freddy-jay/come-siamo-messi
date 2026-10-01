@@ -77,6 +77,12 @@ export function canvasFont(theme: Theme, strong = false): string {
   return `${strong ? WEIGHT.strong : WEIGHT.name} ${theme.chart.fontSize}px ${theme.fontSans}`;
 }
 
+// Il carattere delle tacche degli assi (axisTicks) nella stessa scorciatoia: serve a misurare
+// quanto è larga l'etichetta più lunga di un asse quando il margine non lo calcola ECharts.
+export function canvasTickFont(theme: Theme): string {
+  return `${WEIGHT.number} ${theme.chart.fontSize}px ${theme.fontMono}`;
+}
+
 // La pastiglia sotto un'etichetta che sta sopra le barre (il valore di una barra, il nome di una
 // linea di riferimento): fondo della scheda, raggio del sito.
 export interface LabelChip {

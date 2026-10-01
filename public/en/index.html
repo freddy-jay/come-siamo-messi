@@ -101,13 +101,66 @@
     <main id="contenuto">
       <section class="hero" id="top">
         <div class="hero-copy">
-          <!-- The heading stays in the document but not on screen: the first thing you read is
-               the first card's question with its figure. Removing it outright would leave the
-               home page without a heading for search engines and screen readers. -->
-          <h1 class="visually-hidden">How are we doing? Italy&rsquo;s public accounts, one question at a time</h1>
+          <!-- The heading and one line saying what the site is and where the figures come from:
+               without them the first screen never said so. On a phone the first card and its
+               figure stay on the first screen. -->
+          <h1>How are we doing?</h1>
+          <p class="hero-lead">Italy&rsquo;s public accounts explained with official data: the State General Accounting Office, ISTAT, Eurostat, Banca d&rsquo;Italia, the Department of Finance and the Territorial Public Accounts.</p>
           <!-- The question carousel: one card per page, each with its answer in figures.
                app.js draws it (src/site/app/questions.ts) as soon as the home page loads. -->
-          <div class="question-carousel" data-question-carousel></div>
+          <div class="question-carousel" data-question-carousel>
+            <div class="question-head"><p class="question-counter" data-question-counter="">Question 1 of 5</p>
+            <div class="question-steps">
+            <button type="button" class="question-step" data-question-step="-1" aria-label="Previous question"><span aria-hidden="true">‹</span></button>
+            <button type="button" class="question-step" data-question-step="1" aria-label="Next question"><span aria-hidden="true">›</span></button></div>
+            </div><div class="question-track" data-question-track="">
+            <article class="question-slide" data-slide="0">
+            <p class="question-slide-source">Public debt · Eurostat</p>
+            <h2>How much debt do we have, and who holds it?</h2>
+            <p class="question-slide-value" data-slide-value="" data-lead="card-debt-value">€3,095.9bn</p>
+            <p class="question-slide-lead" data-slide-lead="" data-lead="card-debt-sentence">at the end of 2025: 137% of what Italy produces in a year.</p>
+            <div class="question-slide-spark" data-slide-spark="" role="img" aria-label="Recent years: How much debt do we have, and who holds it?"></div>
+            <div class="question-slide-actions">
+            <a class="question-slide-open" href="/en/debito-pubblico">Open the page</a></div>
+            </article>
+            <article class="question-slide" data-slide="1">
+            <p class="question-slide-source">Pensions · Eurostat</p>
+            <h2>How much do pensions cost, and who pays?</h2>
+            <p class="question-slide-value" data-slide-value="" data-lead="card-pensions-value">€350.4bn</p>
+            <p class="question-slide-lead" data-slide-lead="" data-lead="card-pensions-sentence">of pensions in 2024: old age, survivors and disability together.</p>
+            <div class="question-slide-spark" data-slide-spark="" role="img" aria-label="Recent years: How much do pensions cost, and who pays?"></div>
+            <div class="question-slide-actions">
+            <a class="question-slide-open" href="/en/pensioni">Open the page</a></div>
+            </article>
+            <article class="question-slide" data-slide="2">
+            <p class="question-slide-source">Jobs · Eurostat</p>
+            <h2>How are jobs changing in Italy?</h2>
+            <p class="question-slide-value" data-slide-value="" data-lead="card-labour-value">23.4 million</p>
+            <p class="question-slide-lead" data-slide-lead="" data-lead="card-labour-sentence">people in work in Q2 2026, employees and self-employed together.</p>
+            <div class="question-slide-spark" data-slide-spark="" role="img" aria-label="Recent years: How are jobs changing in Italy?"></div>
+            <div class="question-slide-actions">
+            <a class="question-slide-open" href="/en/lavoro">Open the page</a></div>
+            </article>
+            <article class="question-slide" data-slide="3">
+            <p class="question-slide-source">Household wealth · Banca d’Italia</p>
+            <h2>How wealthy are Italian households?</h2>
+            <p class="question-slide-value" data-slide-value="" data-lead="card-wealth-value">€178,262</p>
+            <p class="question-slide-lead" data-slide-lead="" data-lead="card-wealth-sentence">is the net wealth of the household in the middle: half of households have less.</p>
+            <div class="question-slide-spark" data-slide-spark="" role="img" aria-label="Recent years: How wealthy are Italian households?"></div>
+            <div class="question-slide-actions">
+            <a class="question-slide-open" href="/en/ricchezza">Open the page</a></div>
+            </article>
+            <article class="question-slide" data-slide="4">
+            <p class="question-slide-source">Incomes · MEF, Department of Finance</p>
+            <h2>How much do Italians declare, and where do you stand?</h2>
+            <p class="question-slide-value" data-slide-value="" data-lead="card-income-value">€20,000 to €26,000</p>
+            <p class="question-slide-lead" data-slide-lead="" data-lead="card-income-sentence">is the band of the taxpayer in the middle for tax year 2024: half of the 42.8 million who file are below it.</p>
+            <div class="question-slide-spark" data-slide-spark="" role="img" aria-label="Recent years: How much do Italians declare, and where do you stand?"></div>
+            <div class="question-slide-actions">
+            <a class="question-slide-open" href="/en/redditi">Open the page</a></div>
+            </article></div>
+            <div class="question-dots" role="group" aria-label="Go to a question" data-question-dots=""></div>
+          </div>
         </div>
       </section>
 

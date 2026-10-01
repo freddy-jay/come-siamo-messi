@@ -7,7 +7,7 @@ import { LANG, LOCALE_TAG, t } from "./i18n.ts";
 // foglia senza dipendenze condivisa con le pagine. Qui si ri-esportano perché le schede
 // del catalogo e delle analisi li chiedono da sempre a questo modulo.
 import { escapeHtml, escapeLabel, numberFormat, tidyLabel } from "../text.ts";
-import { compactMoney, percentArticle, type MoneyFormatters } from "../leads.ts";
+import { billions, compactMoney, percentArticle, personRound, type MoneyFormatters } from "../leads.ts";
 
 export { escapeHtml, escapeLabel, tidyLabel };
 
@@ -70,10 +70,9 @@ export function formatBytes(value: number | null | undefined): string | null {
   return `${numberFormat(LOCALE_TAG, { maximumFractionDigits: 1 }).format(amount)}\u00a0${unit}`;
 }
 
+// Il corpo sta in leads.ts (billions), che scrive anche le cifre del carosello nell'HTML.
 export function formatBillions(value: number, { signed = false }: MoneyFormatOptions = {}): string {
-  const amount = value / 1_000_000_000;
-  const sign = signed && amount > 0 ? "+" : "";
-  return t`${sign}${decimalFormatter.format(amount)}\u00a0mld\u00a0€`;
+  return billions(t, MONEY_FORMATTERS, value, signed);
 }
 
 // L'articolo davanti a un numero segue la pronuncia, non la cifra: "l'11,1%", "il 3%",
@@ -121,10 +120,7 @@ export function formatPersonCount(value: number | null | undefined): string {
 // beneficiari sono contati per prestazione. Nei riquadri sta il numero arrotondato, il
 // conteggio esatto resta nella riga sotto.
 export function formatPersonRound(value: number | null | undefined): string {
-  if (!isFiniteNumber(value)) return t`n.d.`;
-  if (Math.abs(value) >= 1_000_000) return t`${decimalFormatter.format(value / 1_000_000)}\u00a0milioni`;
-  if (Math.abs(value) >= 10_000) return t`${numberFormatter.format(Math.round(value / 1000))}\u00a0mila`;
-  return numberFormatter.format(Math.round(value));
+  return personRound(t, MONEY_FORMATTERS, value);
 }
 
 // Le tacche dell'asse di un conteggio di persone: per esteso ("17.400.000") si prendono un

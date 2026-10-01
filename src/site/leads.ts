@@ -11,9 +11,10 @@
 import { executionAnswerFigures, spendingExecutionTotals } from "./budget-totals.ts";
 import { nationalBounds, type CountBounds } from "./income-model.ts";
 import { estimateIrpef } from "./irpef.ts";
-import { numberFormat, type NumberFormat } from "./text.ts";
+import { numberFormat, tidyLabel, type NumberFormat } from "./text.ts";
 import type {
   CatalogIndexSnapshot,
+  ComeVaSnapshot,
   DebtSnapshot,
   ExecutionSnapshot,
   IncomeBand,
@@ -219,4 +220,115 @@ export function incomeLeadDetail(t: Translate, data: IncomeSnapshot): string {
     )
   );
   return t`Sotto i 20.000 euro l’anno: ${under} di loro. Sopra i 50.000: ${over}.`;
+}
+
+// Un importo in miliardi con una cifra decimale: "3.095,9 mld €". È il corpo di formatBillions
+// (app/format.ts), come compactMoney lo è di formatCompactMoney.
+export function billions(t: Translate, formatters: MoneyFormatters, value: number, signed = false): string {
+  const amount = value / 1_000_000_000;
+  const sign = signed && amount > 0 ? "+" : "";
+  return t`${sign}${formatters.decimal.format(amount)}\u00a0mld\u00a0€`;
+}
+
+// Un numero di persone arrotondato ("23,4 milioni", "804 mila"): il corpo di formatPersonRound.
+export function personRound(t: Translate, formatters: MoneyFormatters, value: number | null | undefined): string {
+  if (typeof value !== "number" || !Number.isFinite(value)) return t`n.d.`;
+  if (Math.abs(value) >= 1_000_000) return t`${formatters.decimal.format(value / 1_000_000)}\u00a0milioni`;
+  if (Math.abs(value) >= 10_000) return t`${formatters.integer.format(Math.round(value / 1000))}\u00a0mila`;
+  return formatters.integer.format(Math.round(value));
+}
+
+// --- il carosello della home ---------------------------------------------------------------------
+// La cifra e la frase di ogni scheda del carosello. Stanno nell'HTML della home dalla prima
+// pittura (scripts/build-leads.ts, D33): disegnate dal JavaScript dopo i cinque JSON, sul telefono
+// arrivavano secondi dopo il titolo e spingevano giù il conto dello Stato.
+export interface CardAnswer {
+  readonly value: string;
+  readonly sentence: string;
+}
+
+export function debtCardAnswer(t: Translate, formatters: MoneyFormatters, data: DebtSnapshot): CardAnswer | null {
+  const last = data.stock.at(-1);
+  if (!last) return null;
+  return {
+    value: billions(t, formatters, last.euro),
+    sentence: t`a fine ${last.year}: il ${Math.round(last.gdpShare)}% di quello che l’Italia produce in un anno.`
+  };
+}
+
+export function pensionsCardAnswer(t: Translate, formatters: MoneyFormatters, data: PensionsSnapshot): CardAnswer | null {
+  const last = data.expenditure.at(-1);
+  if (!last) return null;
+  return { value: billions(t, formatters, last.total), sentence: t`di pensioni nel ${last.year}: vecchiaia, superstiti e invalidità messe insieme.` };
+}
+
+// Eurostat scrive i trimestri come "2026-Q1": nella frase diventa "T1 2026", la forma di /lavoro.
+export function quarterName(t: Translate, quarter: string): string {
+  const [year, part] = quarter.split("-Q");
+  return year !== undefined && part !== undefined ? t`T${part} ${year}` : quarter;
+}
+
+export function labourCardAnswer(t: Translate, formatters: MoneyFormatters, data: ComeVaSnapshot): CardAnswer | null {
+  const employed = data.labour.employed.at(-1);
+  const quarter = data.labour.quarters.at(-1);
+  if (employed === undefined || quarter === undefined) return null;
+  // Eurostat pubblica le forze di lavoro in migliaia: senza il fattore mille la scheda direbbe
+  // "23 mila occupati" invece di ventitré milioni.
+  return {
+    value: personRound(t, formatters, employed * 1000),
+    sentence: t`di persone al lavoro nel ${quarterName(t, quarter)}, fra dipendenti e autonomi.`
+  };
+}
+
+// Gli euro di una famiglia, non di un paese: "178.112 €".
+export function euroAmount(t: Translate, formatters: MoneyFormatters, value: number): string {
+  return t`${formatters.integer.format(Math.round(value))}\u00a0€`;
+}
+
+export function wealthCardAnswer(t: Translate, formatters: MoneyFormatters, data: WealthSnapshot): CardAnswer | null {
+  const median = data.thresholds.at(-1)?.p50;
+  if (median === undefined || !Number.isFinite(median)) return null;
+  return {
+    value: euroAmount(t, formatters, median),
+    sentence: t`è la ricchezza netta della famiglia a metà classifica: metà delle famiglie ne ha meno.`
+  };
+}
+
+// Quanti contribuenti stanno in una classe, sommando le cinque fasce d’età. Una cella che il MEF
+// non pubblica vale zero in questa somma, che serve solo a ordinare le classi fra loro.
+export function bandCounts(data: IncomeSnapshot): readonly number[] {
+  return data.bands.map((_, index) => data.groups.reduce((sum, group) => sum + (group.counts[index] ?? 0), 0));
+}
+
+// La classe in cui cade il contribuente a metà classifica: si dice la classe, non una cifra
+// inventata dentro la classe (lo stesso confine di /redditi).
+function medianBandIndex(counts: readonly number[]): number | null {
+  const total = counts.reduce((sum, count) => sum + count, 0);
+  if (total <= 0) return null;
+  let running = 0;
+  for (const [index, count] of counts.entries()) {
+    running += count;
+    if (running >= total / 2) return index;
+  }
+  return null;
+}
+
+// Il nome della classe come cifra della scheda: "da 20.000 a 26.000 €". Le classi aperte si
+// leggono come le scrive il MEF.
+function bandFigure(t: Translate, formatters: MoneyFormatters, band: IncomeBand): string {
+  const { lower, upper } = band;
+  if (lower !== null && upper !== null) return t`da ${formatters.integer.format(lower)} a ${formatters.integer.format(upper)}\u00a0€`;
+  if (lower !== null) return t`oltre ${formatters.integer.format(lower)}\u00a0€`;
+  if (upper !== null) return t`meno di ${formatters.integer.format(upper)}\u00a0€`;
+  return tidyLabel(band.label);
+}
+
+export function incomeCardAnswer(t: Translate, formatters: MoneyFormatters, data: IncomeSnapshot): CardAnswer | null {
+  const median = medianBandIndex(bandCounts(data));
+  const band = median === null ? undefined : data.bands[median];
+  if (!band) return null;
+  return {
+    value: bandFigure(t, formatters, band),
+    sentence: t`è la classe del contribuente a metà classifica nell’anno d’imposta ${data.taxYear}: metà dei ${personRound(t, formatters, data.total)} che dichiarano sta sotto.`
+  };
 }
