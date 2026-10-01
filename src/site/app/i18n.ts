@@ -1,9 +1,10 @@
 // Lingua della pagina, traduzioni e indirizzi interni. La lingua la decide <html lang>:
 // l'italiano è il testo sorgente, l'inglese arriva da /i18n/en.js e i collegamenti
 // interni passano tutti da localHref, che sotto /en aggiunge il prefisso.
-// Questo modulo importa solo tipi: è la base su cui poggiano tutti gli altri.
+// Questo modulo importa solo tipi e la foglia leads.ts: è la base su cui poggiano tutti gli altri.
 
 import type { Bilingual, Translate } from "../types.ts";
+import { translator } from "../leads.ts";
 
 // La lingua la decide <html lang>. L'italiano è il testo sorgente: in inglese
 // ogni t`…` cerca la traduzione in /i18n/en.js e, se manca, resta in italiano
@@ -18,15 +19,10 @@ export const LOCALE_TAG = LANG === "en" ? "en-GB" : "it-IT";
 const TRANSLATIONS: Readonly<Record<string, string>> = LANG === "en" ? (await import("../i18n/en.ts")).EN : {};
 
 // t`Altre ${n} pubblicazioni` → chiave "Altre {0} pubblicazioni", tradotta con i
-// valori rimessi al loro posto (anche in ordine diverso, se l'inglese lo richiede).
-export const t: Translate = (strings, ...values) => {
-  const key = strings.reduce((text, part, index) => text + (index ? `{${index - 1}}` : "") + part, "");
-  const template = TRANSLATIONS[key] ?? key;
-  return template.replace(/\{(\d+)\}/g, (_: string, index: string) => {
-    const value: unknown = values[Number(index)] ?? "";
-    return String(value);
-  });
-};
+// valori rimessi al loro posto (anche in ordine diverso, se l'inglese lo richiede). La funzione
+// sta in src/site/leads.ts, la foglia che usa anche scripts/build-leads.ts per scrivere le frasi
+// d'apertura nell'HTML in tutte e due le lingue.
+export const t: Translate = translator(TRANSLATIONS);
 
 // I collegamenti interni sono scritti una volta sola, in italiano (/pensioni):
 // in inglese vanno sotto /en (/en/pensioni). pagePath toglie quel prefisso, così

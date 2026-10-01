@@ -28,12 +28,14 @@ import {
   escapeHtml,
   formatBillions,
   formatCompactMoney,
+  MONEY_FORMATTERS,
   formatPercent,
   formatPersonCount,
   formatPersonRound,
   personAxisLabel
 } from "./format.ts";
 import { t } from "./i18n.ts";
+import { pensionsLead } from "../leads.ts";
 import { appendAmountDisclosure, euroValueModeNote, inflationCoverageStartYear, inflationFactor, realFactor, samePriceBasis } from "./inflation.ts";
 import { cardToScrollTo, type SceneUrlValues } from "./chart-state.ts";
 import { sharePage } from "./nav.ts";
@@ -123,11 +125,11 @@ function renderPensionAnalysis(ctx: AppContext, row: StateAccountRow): void {
   // La scheda ha l'anatomia delle altre: la cifra dell'anno è la risposta, sotto il titolo; il
   // confronto col primo anno è una cifra di contorno, sotto il grafico.
   pensionValue.innerHTML = view.isShare
-    ? `<div><span>${t`${row.year}, stanziato nel bilancio dello Stato`}</span><b>${share !== null ? escapeHtml(view.formatValue(share)) : t`n.d.`}</b><small>${share !== null ? t`delle spese finali autorizzate · ${escapeHtml(formatBillions(value))}` : `${t`dato non disponibile`} · ${escapeHtml(formatBillions(value))}`}</small></div>`
-    : `<div><span>${t`${row.year}, stanziato nel bilancio dello Stato`}</span><b>${escapeHtml(formatBillions(value))}</b><small>${share !== null ? t`${escapeHtml(decimalFormatter.format(share))}% delle spese finali autorizzate` : t`dato non disponibile`}</small></div>`;
+    ? `<div><span>${t`${row.year}, stanziato nel bilancio dello Stato`}</span><b>${share !== null ? escapeHtml(view.formatValue(share)) : t`n.d.`}</b><small>${share !== null ? `${t`delle spese finali autorizzate · ${escapeHtml(formatBillions(value))}`} · ${t`calcolo del portale`}` : `${t`dato non disponibile`} · ${escapeHtml(formatBillions(value))}`}</small></div>`
+    : `<div><span>${t`${row.year}, stanziato nel bilancio dello Stato`}</span><b>${escapeHtml(formatBillions(value))}</b><small>${share !== null ? `${t`${escapeHtml(decimalFormatter.format(share))}% delle spese finali autorizzate`} · ${t`calcolo del portale`}` : t`dato non disponibile`}</small></div>`;
   const readout = view.isShare
-    ? `<div><span>${t`Dal ${baseline?.row.year ?? t`n.d.`}`}</span><b>${shareDelta !== null ? escapeHtml(t`${shareDelta > 0 ? "+" : ""}${decimalFormatter.format(shareDelta)}\u00a0punti`) : t`n.d.`}</b><small>${baselineShare !== null ? t`dal ${escapeHtml(view.formatValue(baselineShare))} di allora` : t`serie non disponibile`}</small></div>`
-    : `<div><span>${t`Dal ${baseline?.row.year ?? t`n.d.`}`}</span><b>${longDelta !== null ? escapeHtml(formatBillions(longDelta, { signed: true })) : t`n.d.`}</b><small>${baseline !== null ? escapeHtml(formatPercent(changePercent(value, baseline.value))) : t`serie non disponibile`}${realChangeNote ? ` · ${realChangeNote}` : ""}</small></div>`;
+    ? `<div><span>${t`Dal ${baseline?.row.year ?? t`n.d.`}`}</span><b>${shareDelta !== null ? escapeHtml(t`${shareDelta > 0 ? "+" : ""}${decimalFormatter.format(shareDelta)}\u00a0punti`) : t`n.d.`}</b><small>${baselineShare !== null ? `${t`dal ${escapeHtml(view.formatValue(baselineShare))} di allora`} · ${t`calcolo del portale`}` : t`serie non disponibile`}</small></div>`
+    : `<div><span>${t`Dal ${baseline?.row.year ?? t`n.d.`}`}</span><b>${longDelta !== null ? escapeHtml(formatBillions(longDelta, { signed: true })) : t`n.d.`}</b><small>${baseline !== null ? `${escapeHtml(formatPercent(changePercent(value, baseline.value)))}${realChangeNote ? ` · ${realChangeNote}` : ""} · ${t`calcolo del portale`}` : t`serie non disponibile`}</small></div>`;
   if (ctx.elements.pensionReadout) ctx.elements.pensionReadout.innerHTML = readout;
   // Con l'interruttore acceso, sotto la cifra rivalutata quella come il rendiconto la pubblica.
   const publishedRow = ctx.state.accounts?.series.find(item => item.year === row.year);
@@ -275,11 +277,16 @@ function pensionDatasetSource(ctx: AppContext, id: string, { via = "Eurostat" }:
 // spesa ESSPROS, come Eurostat la pubblica. Non segue il commutatore «Rivalutato a oggi», che vale
 // per le schede: una frase che cambiasse cifra senza dirlo sarebbe un numero rivalutato
 // spacciato per pubblicato.
+//
+// La frase la scrive anche scripts/build-leads.ts nell'HTML, dalla stessa pensionsLead: qui si
+// riscrive solo se lo snapshot arrivato dice qualcosa di diverso (un HTML rimasto indietro), così
+// il testo già sulla pagina non viene toccato.
 function renderPensionsIntro(ctx: AppContext): void {
   const answer = ctx.elements.pensionsIntroAnswer;
-  const latest = ctx.state.pensions?.expenditure.filter(row => publishedNumber(row.total) !== null).at(-1);
-  if (!answer || latest === undefined) return;
-  answer.textContent = t`Nel ${latest.year} in Italia le pensioni sono costate ${formatCompactMoney(latest.total)}.`;
+  const data = ctx.state.pensions;
+  if (!answer || !data) return;
+  const lead = pensionsLead(t, MONEY_FORMATTERS, data);
+  if (lead !== null && answer.textContent !== lead) answer.textContent = lead;
 }
 
 // Le righe che ogni scena disegna, scelte in un punto solo: la scena le usa per il grafico, e
@@ -838,7 +845,6 @@ export function createPensionsPlayground(ctx: AppContext): PlaygroundController 
       },
       guard: () => ctx.state.pensions !== null,
       onControlChange: (sceneId, key, selection) => {
-        if (sceneId === "funding" && key === "year") delete selection["slice"];
         if (sceneId === "retirement" && key === "age") delete selection["focus"];
       }
     })
