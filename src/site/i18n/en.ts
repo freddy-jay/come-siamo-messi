@@ -1406,8 +1406,8 @@ export const EN: Readonly<Record<string, string>> = {
     "In {0} the State budget authorised {1} of spending against {2} of expected revenue.",
   "Tocca una voce per vedere che cosa c’è dentro.": "Tap an item to see what is inside it.",
   "Tutte le {0} voci di spesa": "All {0} spending items",
-  "Ogni barra è in proporzione al totale del conto, {0}: le due colonne si leggono sulla stessa scala.":
-    "Every bar is in proportion to the total of the account, {0}: the two columns are read on the same scale.",
+  "Ogni barra è in proporzione al totale del conto, il più grande fra entrate previste e spese autorizzate: le due colonne si leggono sulla stessa scala.":
+    "Every bar is in proportion to the total of the account, the larger of expected revenue and authorised spending: the two columns are read on the same scale.",
   "“{0}” è la differenza tra {1} ed entrate previste: non è un’entrata e non è automaticamente nuovo debito.":
     "“{0}” is the difference between {1} and expected revenue: it is not revenue and it does not automatically become new debt.",
   "Le entrate previste superano le spese autorizzate: la differenza è l’avanzo.":
@@ -1431,6 +1431,7 @@ export const EN: Readonly<Record<string, string>> = {
   "scarto di {0}, sotto la soglia di 50 milioni che usiamo noi": "a gap of {0}, below the 50 million threshold we use",
   "rendiconto MEF · in euro {0}": "MEF final accounts · in {0}\u00a0euros",
   "rendiconto MEF, competenza": "MEF final accounts, accruals",
+  "sotto zero": "below zero",
   "{0}, previsione definitiva": "{0}, final forecast",
   "I due confronti sono calcoli del portale sulle cifre del rendiconto: differenza con l’anno prima e con la legge di bilancio.":
     "The two comparisons are calculations by this site on the final accounts figures: the difference from the year before and from the budget law.",

@@ -6,9 +6,10 @@ import { cssRules, declarations, selectorList } from "../scripts/css-rules.ts";
 // Un colore, un significato. La risposta di una scheda è una sola ed è primaria (sui pannelli scuri
 // l'accento chiaro); ogni altra cifra resta nell'inchiostro. Una scelta fra i dati (il tassello, la
 // voce sotto le barre) prende --selected con --on-selected; il primario resta agli
-// stati dei comandi. La direzione di una variazione la dicono la colonna e il segno, non il verde
-// e il rosso delle pastiglie di stato. Prima la risposta aveva tre colori, la scelta tre, e le
-// bolle dicevano che spendere di più è bene e di meno è male.
+// stati dei comandi. Un valore sotto zero si scrive in --negative-ink, col meno vero e una parola;
+// una variazione non prende mai colore, di qualunque segno: la sua direzione la dicono la colonna,
+// il segno e la parola, non il verde e il rosso delle pastiglie di stato. Prima la risposta aveva
+// tre colori, la scelta tre, e le bolle dicevano che spendere di più è bene e di meno è male.
 const root = new URL("../", import.meta.url);
 const stylesheet = (): Promise<string> => readFile(new URL("public/styles.css", root), "utf8");
 
@@ -45,4 +46,18 @@ void test("una scelta fra i dati prende --selected, con la scritta in --on-selec
     assert.deepEqual(valuesOf(rules, selector, "background"), ["var(--selected)"], `${selector}: il fondo della scelta`);
     assert.deepEqual(valuesOf(rules, selector, "color"), ["var(--on-selected)"], `${selector}: la scritta sopra la scelta`);
   }
+});
+
+// Il rosso del negativo scritto a parole scrive un VALORE sotto zero (il saldo di «Un dato, tanti
+// anni»), col meno vero e una parola. Una variazione non lo prende mai, di qualunque segno:
+// «−3,6% rispetto al 2022» nell'elenco del conto resta nel grigio delle note, come «+2,6%».
+const NEGATIVE_VALUES = [".history-comparison b.is-negative"] as const;
+
+void test("il rosso del negativo scrive un valore sotto zero, mai una variazione", async () => {
+  const rules = cssRules(await stylesheet());
+  const writers = rules
+    .filter(({ body }) => declarations(body).some(([property, value]) => property === "color" && value === "var(--negative-ink)"))
+    .flatMap(({ selector }) => selectorList(selector));
+  assert.deepEqual(writers.sort(), [...NEGATIVE_VALUES].sort(), "--negative-ink colora solo i valori sotto zero elencati qui");
+  assert.deepEqual(valuesOf(rules, ".account-ledger-change", "color"), ["var(--muted)"], "la variazione sull'anno prima resta grigia, di qualunque segno");
 });

@@ -249,8 +249,9 @@ export function budgetCategoryLabel(item: BudgetCategoryLike, isSpesa: boolean):
 }
 
 // I macroaggregati del rendiconto arrivano col nome tecnico e con l'abbreviazione
-// "c/capitale": nelle bolle li scriviamo in italiano corrente, e la riga di lettura
-// tiene visibile il nome ufficiale ("Nel rendiconto: …") come nella ricevuta delle tasse.
+// "c/capitale": nell'elenco del conto sul telefono li scriviamo in italiano corrente, e il
+// dettaglio che la riga apre tiene visibile il nome ufficiale («Nel rendiconto: …»), come la
+// ricevuta delle tasse.
 export const SPENDING_MACRO_LABELS = {
   "currentSpending:1": t`Funzionamento dello Stato`,
   "currentSpending:2": t`Interventi e trasferimenti`,

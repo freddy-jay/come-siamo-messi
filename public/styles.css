@@ -188,6 +188,9 @@
   --on-dark-accent: var(--primary-light); /* blue-77: numeri in evidenza, linea del grafico
                                      scuro, cifra dentro il nodo centrale del sankey. 7,17:1.
                                      Sostituisce il lime, che il sistema non ha */
+  --on-dark-negative: var(--it-color-red-80); /* red-80, lo stesso nei due temi: un valore sotto zero
+                                     sui pannelli scuri, 7,00:1 su --surface-dark. Il rosso scuro di
+                                     --negative-ink del tema chiaro lì darebbe 1,68:1 */
   --on-dark-axis: var(--on-dark-muted);
   --on-dark-label: var(--on-dark-soft);
   --on-dark-axis-line: rgba(255, 255, 255, 0.42); /* 3,61:1 su --surface-dark */
@@ -354,7 +357,7 @@
 
   /* ---------------------------------------------------------------- ombre
      Due livelli, luce da una sola direzione: medio per ciò che si solleva o si apre sopra il
-     resto (tooltip, schede al passaggio, bolle, menu, avvisi), alto per la finestra modale. */
+     resto (tooltip, schede al passaggio, menu, avvisi), alto per la finestra modale. */
   --elevation-medium: 0 8px 16px 0 rgba(0, 0, 0, 0.10); /* letta anche da theme.ts, per l'ombra
                             del tooltip ECharts (extraCssText). Il motivo per cui va letta da qui e
                             non scritta a mano è test/theme.test.ts:32-38, che vieta la
@@ -933,6 +936,13 @@ html.nav-locked { overflow: hidden; }
    seconda si intravede e si capisce che ce n'è un'altra; da 992px diventa una griglia a tre
    colonne e non scorre più niente. */
 .question-carousel { margin-top: 0; }
+/* Finché app.js non disegna il carosello il riquadro è vuoto: senza un'altezza riservata tutto
+   quello che sta sotto saltava giù di oltre 200px appena arrivava (CLS 0,08 a 1280px). L'altezza
+   è quella del carosello disegnato, misurata a 390 e 1280px. */
+.question-carousel:empty { min-height: 576px; }
+@media (min-width: 768px) {
+  .question-carousel:empty { min-height: 585px; }
+}
 /* La riga sopra al carosello: a che punto si è e che si scorre. Sostituisce occhiello,
    titolo e frase d'attacco: la prima cosa che si legge è la domanda della prima scheda. */
 .question-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
@@ -967,10 +977,13 @@ html.nav-locked { overflow: hidden; }
 .question-slide { scroll-snap-align: start; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
 .question-slide:first-child { box-shadow: var(--elevation-medium); }
 .question-slide-source { margin: 0; color: var(--primary); font-size: 14px; font-weight: 700; }
-/* La domanda tiene sempre almeno due righe: a 1280px "Chi ha creato più posti di lavoro?" ne
+/* La domanda tiene sempre almeno due righe: a 1280px "Come cambia il lavoro in Italia?" ne
    occupa una sola e la sua cifra saliva di 15px rispetto alle schede accanto. */
 .question-slide h3 { margin: 0; min-height: 2lh; }
 .question-slide-value { margin: 4px 0 0; min-height: 56px; color: var(--primary); font-family: var(--font-display); font-size: var(--type-hero-figure); font-weight: 700; line-height: 1.05; letter-spacing: var(--tracking-tight); }
+/* Mentre la cifra arriva la scheda tiene due righe: la classe dei redditi («da 20.000 a 26.000 €»)
+   ne occupa due, e la fila, alta quanto la scheda più alta, cresceva di 45px all'arrivo dei dati. */
+.question-slide-value:has(.value-skeleton) { min-height: 2lh; }
 .question-slide-lead { margin: 0; color: var(--ink-secondary); font-size: 16px; line-height: 1.45; }
 /* Il grafico della scheda porta gli anni sotto le barre: serve l'altezza per l'asse. */
 .question-slide-spark { height: 92px; }
@@ -1062,15 +1075,31 @@ html.nav-locked { overflow: hidden; }
    tessere che ripetevano in grande le cifre della frase in cima alla scheda. */
 .account-flow-note { margin: 0; padding: 16px 24px 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
 .history-panel { margin-top: 20px; padding: 40px; display: grid; grid-template-columns: .32fr .68fr; gap: 56px; border-radius: var(--radius); color: var(--on-dark); background: var(--surface-dark); }
+/* Il pannello resta scuro nei due temi: il negativo scritto a parole prende qui il gradino chiaro,
+   come i link prendono --primary-light. La regola che lo usa resta «un valore sotto zero è
+   --negative-ink», su ogni fondo. */
+.history-panel { --negative-ink: var(--on-dark-negative); }
 .history-copy .eyebrow { color: var(--on-dark-accent); }
 .history-copy h3 { margin: 0 0 20px; }
 .history-copy > p:not(.eyebrow) { margin: 0 0 24px; color: var(--on-dark-soft); font-size: 14px; }
 .history-copy label { width: 100%; color: var(--ink); background: var(--card); border-color: transparent; }
 .history-visual { min-width: 0; }
+/* Da 768px: il testo e la frase che legge il grafico a sinistra, il grafico a destra, e la lettura dell'anno scelto
+   sotto, larga quanto la scheda. Prima la lettura stava sotto il grafico, nella colonna di destra,
+   e la colonna del testo restava vuota per circa 200px (il 35% della scheda a 1280px). */
+@media (min-width: 768px) {
+  .history-panel { grid-template-areas: "copy visual" "readout readout"; row-gap: 0; }
+  .history-copy { grid-area: copy; }
+  .history-visual { grid-area: visual; }
+  .history-panel > .history-comparison { grid-area: readout; }
+}
 .history-comparison { margin-top: 16px; padding-top: 20px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; border-top: 1px solid var(--on-dark-divider); }
 .history-comparison div { display: flex; flex-direction: column; }
 .history-comparison span { color: var(--on-dark-muted); font-size: 12px; font-weight: 700; }
 .history-comparison b { color: var(--on-dark); font-size: 14px; }
+/* Un valore sotto zero (il saldo netto di quasi ogni anno): meno vero, la parola «sotto zero» nella
+   riga sotto, e il rosso del negativo scritto a parole. Una variazione non prende mai colore. */
+.history-comparison b.is-negative { color: var(--negative-ink); }
 .history-comparison small { color: var(--on-dark-muted); font-size: 12px; }
 .account-source-note { margin-top: 20px; padding: 20px 4px 0; display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: start; color: var(--ink-secondary); font-size: 14px; }
 .account-source-note p { max-width: 770px; margin: 0; }
@@ -1245,9 +1274,6 @@ html.nav-locked { overflow: hidden; }
 .playground-head :is(h2, h3) { max-width: 720px; margin: 0; }
 .playground-head > div:first-child > p:not(.analysis-number) { max-width: 700px; margin: 12px 0 0; color: var(--muted); font-size: 14px; }
 .playground-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); align-items: stretch; gap: 8px; }
-/* In home la scheda non ha titolo proprio (sta nell'intestazione della sezione): senza
-   questa regola la testata resterebbe una fascia bianca vuota sopra ai controlli. */
-#home-anomalies-playground .playground-head { padding: 20px 32px; justify-content: flex-end; }
 .playground-controls label { min-width: 0; min-height: 44px; padding: 8px 12px 8px; display: flex; flex-direction: column; justify-content: center; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
 .playground-controls span { color: var(--muted); font-size: 12px; font-weight: 700; }
 .playground-controls select, .playground-controls input { width: 100%; min-width: 0; border: 0; color: var(--ink); background: transparent; font-size: 14px; font-weight: 700; cursor: pointer; }
@@ -1785,7 +1811,6 @@ dialog h3 { margin-top: 32px; }
   .theme-pill:nth-child(3) { border-right: 0; }
   .theme-pill:nth-child(-n+3) { border-bottom: 1px solid var(--line); }
   .dataset-grid { grid-template-columns: 1fr 1fr; }
-  .history-panel { grid-template-columns: .4fr .6fr; gap: 32px; }
   .inflation-panel { grid-template-columns: 1fr; gap: 24px; }
   .inflation-panel.open { max-height: 900px; }
   .driver-list { grid-template-columns: 1fr; }
@@ -1872,6 +1897,12 @@ dialog h3 { margin-top: 32px; }
     padding: 8px 16px 16px; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--elevation-medium);
   }
 }
+/* «Un dato, tanti anni» fino a 1199px: una colonna sola, come sul telefono. Affiancati, sotto 1200px il
+   testo va a capo più volte ed è più alto del grafico: a 820px la colonna di destra restava vuota
+   per 165px (il 24% della scheda), a 1000px in inglese per 144px. */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .history-panel { grid-template-columns: 1fr; grid-template-areas: "copy" "visual" "readout"; row-gap: 32px; }
+}
 
 @media (max-width: 767px) {
   .hero { width: calc(100% - 32px); min-height: auto; padding: 24px 0 16px; }
@@ -1891,8 +1922,7 @@ dialog h3 { margin-top: 32px; }
   .analysis-section { padding-top: 0; }
   .trend-section { padding: 0 16px var(--section-pad); }
   .account-head { padding: 16px 16px 4px; }
-  .sankey-toolbar { padding: 12px 16px; flex-wrap: wrap; gap: 8px 16px; }
-  .sankey-toolbar .sankey-toolbar-actions { flex-wrap: wrap; }
+  .sankey-toolbar { padding: 12px 16px; }
   .sankey-hint { display: none; }
   /* Il suggerimento torna quando il diagramma è davvero in pagina (flusso completo aperto). */
   .sankey-shell.show-full-flow .sankey-hint { display: inline; }
@@ -2112,8 +2142,6 @@ dialog h3 { margin-top: 32px; }
   .account-ledger-group h3 { margin: 0; }
   .account-ledger-group h3 strong { display: block; font-size: 24px; color: var(--primary); }
   .account-ledger-change { margin: 1px 0 8px; font-size: 14px; color: var(--muted); }
-  /* Un calo sull'anno prima («−3,6% rispetto al 2022»): il negativo scritto a parole. */
-  .account-ledger-change.is-negative { color: var(--negative-ink); }
   .account-ledger button { width: 100%; min-height: 48px; border: 0; padding: 8px 0; background: transparent; color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
   [data-ledger-row] > span:first-child { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
   [data-ledger-row] b { flex-shrink: 0; font-size: 14px; }
@@ -2473,11 +2501,13 @@ dialog h3 { margin-top: 32px; }
   .coverage-cell::before { content: attr(data-label) ": "; color: var(--muted); font-weight: 700; }
 }
 
-/* Home (index.html): correzioni della critica di design sulla scheda del conto,
-   sul pannello storico e sulla scheda delle bolle. */
+/* Home (index.html): correzioni della critica di design sulla scheda del conto e sul
+   pannello storico. */
 /* La frase di lettura del grafico storico era solo per i lettori di schermo: senza
-   toccare il grafico nessun valore era leggibile in nessun altro modo. */
-.history-summary-note { margin: 12px 0 0; color: var(--on-dark-soft); font-size: 14px; }
+   toccare il grafico nessun valore era leggibile in nessun altro modo. Sta nella colonna del
+   testo, sotto la scelta del dato: sotto il grafico allungava la colonna di destra e lasciava
+   vuota quella di sinistra (oltre il 20% della scheda a 1440px). */
+.history-summary-note { margin: 16px 0 0; color: var(--on-dark-soft); font-size: 14px; }
 /* I due confronti sotto il grafico sono calcoli del portale, non righe della fonte. */
 .history-comparison-note { grid-column: 1 / -1; margin: 0; color: var(--on-dark-muted); font-size: 12px; }
 

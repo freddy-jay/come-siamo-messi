@@ -266,8 +266,9 @@ const LEDGER_VISIBLE_SPENDING = 4;
 
 // Le spese dell'anno per macroaggregato, con i nomi in italiano corrente di budget.ts: sono le
 // stesse righe (dopo il raccordo del portale, netGroupItems) che il dettaglio apre e che il
-// diagramma disegna, quindi la cifra della riga è quella del dettaglio. Il nome ufficiale resta
-// il titolo del dettaglio. Se un anno non avesse il ripartito, restano le due voci di sempre.
+// diagramma disegna, quindi la cifra della riga è quella del dettaglio. Il dettaglio tiene il nome
+// della riga come titolo e sotto quello del rendiconto («Nel rendiconto: …»). Se un anno non
+// avesse il ripartito, restano le due voci di sempre.
 function ledgerSpendingRows(selected: StateAccountRow): readonly LedgerRow[] {
   const groups = ["currentSpending", "capitalSpending"] as const;
   const rows = groups.flatMap(group =>
@@ -338,7 +339,7 @@ function renderAccountLedger(ctx: AppContext, selected: StateAccountRow, previou
     // non coperta: le tinte chiare del sankey non arrivavano a 3:1 su un segno alto 6 px.
     // La cifra resta nell'inchiostro anche su «Da finanziare»: è un importo positivo, e il rosso
     // sta solo nella barra accanto.
-    return `<button type="button" data-ledger-row="${index}" data-account-id="${escapeHtml(item.id)}" aria-controls="sankey-detail"><span>${escapeHtml(item.label)} <b>${escapeHtml(formatBillions(item.value))}${escapeHtml(shareText)}</b></span><span class="account-ledger-bar${tail ? (item.id === "surplus" ? " surplus" : " uncovered") : ""}" aria-hidden="true"><i style="width:${share ?? 0}%"></i></span><span class="account-ledger-action">${tail ? t`Come si calcola` : t`Apri il dettaglio`} <i aria-hidden="true">→</i></span></button>`;
+    return `<button type="button" data-ledger-row="${index}" data-account-id="${escapeHtml(item.id)}" data-child-code="${escapeHtml(item.childCode ?? "")}" aria-controls="sankey-detail"><span>${escapeHtml(item.label)} <b>${escapeHtml(formatBillions(item.value))}${escapeHtml(shareText)}</b></span><span class="account-ledger-bar${tail ? (item.id === "surplus" ? " surplus" : " uncovered") : ""}" aria-hidden="true"><i style="width:${share ?? 0}%"></i></span><span class="account-ledger-action">${tail ? t`Come si calcola` : t`Apri il dettaglio`} <i aria-hidden="true">→</i></span></button>`;
   };
   // La frase con le due cifre sta in cima alla scheda, prima dell'anno e della rivalutazione:
   // qui resta solo l'invito, che sul telefono dice che le righe si toccano.
@@ -348,16 +349,14 @@ function renderAccountLedger(ctx: AppContext, selected: StateAccountRow, previou
     groups
       .map((group, groupIndex) => {
         const realNote = state.valueMode === "real" ? ` · ${t`al netto dell’inflazione`}` : "";
-        const changeValue = previous ? changePercent(group.value, group.previous) : null;
-        const change = previous ? t`${formatPercent(changeValue)} rispetto al ${previous.year}` + realNote : "";
-        // Un calo sull'anno prima è un valore negativo: si scrive col meno vero e la parola, e nel
-        // rosso del negativo scritto a parole (--negative-ink). Una crescita resta grigia.
-        const falling = changeValue !== null && changeValue < 0 ? " is-negative" : "";
+        // Una variazione sull'anno prima resta grigia, di qualunque segno: il colore non giudica
+        // un cambiamento ordinario, la direzione la dicono il segno e la parola.
+        const change = previous ? t`${formatPercent(changePercent(group.value, group.previous))} rispetto al ${previous.year}` + realNote : "";
         // Il denominatore delle barre è dichiarato una volta sola, sopra la prima colonna:
         // è il totale del conto, non il totale del gruppo, così le due colonne si confrontano.
         const base =
           groupIndex === 0
-            ? `<p class="account-ledger-base">${escapeHtml(t`Ogni barra è in proporzione al totale del conto, ${formatBillions(total)}: le due colonne si leggono sulla stessa scala.`)}</p>`
+            ? `<p class="account-ledger-base">${escapeHtml(t`Ogni barra è in proporzione al totale del conto, il più grande fra entrate previste e spese autorizzate: le due colonne si leggono sulla stessa scala.`)}</p>`
             : "";
         const shown = group.items.slice(0, group.visible);
         const hidden = group.items.slice(group.visible);
@@ -367,7 +366,7 @@ function renderAccountLedger(ctx: AppContext, selected: StateAccountRow, previou
         const more = hidden.length
           ? `<details class="account-ledger-more"${showAll ? " open" : ""}><summary>${escapeHtml(t`Tutte le ${group.items.length} voci di spesa`)}</summary>${hidden.map(item => rowMarkup(item, false)).join("")}</details>`
           : "";
-        return `<section class="account-ledger-group"><h3>${escapeHtml(group.label)} <strong>${escapeHtml(formatBillions(group.value))}</strong></h3><p class="account-ledger-change${falling}">${escapeHtml(change)}</p>${base}${shown.map(item => rowMarkup(item, false)).join("")}${more}${group.tail.map(item => rowMarkup(item, true)).join("")}</section>`;
+        return `<section class="account-ledger-group"><h3>${escapeHtml(group.label)} <strong>${escapeHtml(formatBillions(group.value))}</strong></h3><p class="account-ledger-change">${escapeHtml(change)}</p>${base}${shown.map(item => rowMarkup(item, false)).join("")}${more}${group.tail.map(item => rowMarkup(item, true)).join("")}</section>`;
       })
       .join("") +
     // Sul telefono il libro mastro è la prima cosa che si legge del conto: qui le due glosse
@@ -691,7 +690,7 @@ export function renderSankey(ctx: AppContext): void {
   must(elements.accountEdition, "#account-edition").textContent = t`Rendiconto ${selected.year}`;
   const sankeyBack = must(elements.sankeyBack, "#sankey-back");
   sankeyBack.hidden = !state.accountDetail;
-  sankeyBack.textContent = state.accountChild ? t`← Torna alle categorie` : t`× Chiudi dettaglio`;
+  sankeyBack.textContent = detailStepsBack(ctx) ? t`← Torna alle categorie` : t`× Chiudi dettaglio`;
   const realMode = state.valueMode === "real";
   const revaluedNote = realMode ? ` ${t`Importi rivalutati a euro ${state.inflationBaseYear}.`}` : "";
   must(elements.sankeySummary, "#sankey-summary").textContent =
@@ -944,9 +943,19 @@ function renderAccountDetail(ctx: AppContext, id: AccountDetailId): void {
   const singleRow = items.length === 1 && onlyItem !== undefined && hasValue && Math.abs(onlyItem.value - value) <= Math.max(1_000_000, Math.abs(value) * 1e-6);
 
   const realSuffix = state.valueMode === "real" ? ` · ${t`rivalutato a oggi`}` : "";
+  // Il macroaggregato di spesa ha nell'elenco del telefono il nome in italiano corrente di
+  // budget.ts («Interessi e oneri sul debito»): il titolo del dettaglio resta quello che il lettore
+  // ha toccato, e sotto c'è il nome del rendiconto («Oneri del debito pubblico»), come nella
+  // ricevuta delle tasse. Le missioni (un livello sotto) hanno già il nome ufficiale.
+  const plainLabel =
+    state.accountChild !== null && state.accountLeaf === null && state.accountChild.parentId === id
+      ? spendingMacroLabel(`${id}:${state.accountChild.code}`)
+      : undefined;
+  const officialLine = plainLabel ? `<p>${t`Nel rendiconto: “${escapeLabel(config.label)}”`}</p>` : "";
   must(elements.detailCopy, "#detail-copy").innerHTML = `
     <p class="detail-kicker">${t`${row.year} · rendiconto`}</p>
-    <h3>${escapeLabel(config.label)}</h3>
+    <h3>${escapeLabel(plainLabel ?? config.label)}</h3>
+    ${officialLine}
     <strong>${hasValue ? escapeHtml(formatBillions(value)) : t`Dato non disponibile`}</strong>
     <p>${escapeLabel(config.description)}</p>
     <div class="detail-change"><span>${t`Dal ${firstRow.year} al ${row.year}`}${realSuffix}</span><b>${hasValue ? `${escapeHtml(formatBillions(value - firstValue, { signed: true }))} · ${escapeHtml(formatPercent(changePercent(value, firstValue)))}` : t`Nessun dato per il ${row.year}`}</b></div>
@@ -954,8 +963,9 @@ function renderAccountDetail(ctx: AppContext, id: AccountDetailId): void {
     ${/debito/i.test(config.label) ? `<p class="detail-next"><a href="${localHref("/debito-pubblico")}">${t`Questo è il costo di un anno solo. Quanto debito abbiamo in tutto?`} →</a></p>` : ""}
   `;
   const detailClose = must(elements.detailClose, "#detail-close");
-  detailClose.textContent = state.accountChild ? "←" : "×";
-  detailClose.setAttribute("aria-label", state.accountChild ? t`Torna al livello precedente` : t`Chiudi approfondimento`);
+  const stepsBack = detailStepsBack(ctx);
+  detailClose.textContent = stepsBack ? "←" : "×";
+  detailClose.setAttribute("aria-label", stepsBack ? t`Torna al livello precedente` : t`Chiudi approfondimento`);
   renderDetailChart(ctx, config);
   must(elements.detailChartSummary, "#detail-chart-summary").textContent = hasValue
     ? `${config.label}: ${t`${formatBillions(firstValue)} nel ${firstRow.year} e ${formatBillions(value)} nel ${row.year}, una variazione di ${formatBillions(value - firstValue, { signed: true })}.`}`
@@ -1022,10 +1032,18 @@ function openAccountDetail(ctx: AppContext, id: AccountDetailId, childCode: stri
   // il pannello che si apre subito sotto si nota da solo.
 }
 
+// Il dettaglio di una sotto-voce torna al livello sopra solo se il lettore l'ha attraversato, cioè
+// quando ci è arrivato dal diagramma (sul computer, o sul telefono a flusso aperto). Sul telefono,
+// dall'elenco, una riga di spesa apre direttamente la sua voce: il livello sopra (spesa corrente o
+// in conto capitale) l'elenco non lo mostra, e tornarci voleva due tocchi per chiudere.
+function detailStepsBack(ctx: AppContext): boolean {
+  return ctx.state.accountChild !== null && !(compactSankeyQuery.matches && !ctx.state.accountFlowOpen);
+}
+
 export function closeAccountDetail(ctx: AppContext): void {
   const { elements, state } = ctx;
   const url = new URL(window.location.href);
-  if (state.accountChild) {
+  if (detailStepsBack(ctx)) {
     state.accountChild = null;
     state.accountLeaf = null;
     url.searchParams.delete("child");
@@ -1034,11 +1052,21 @@ export function closeAccountDetail(ctx: AppContext): void {
     renderSankey(ctx);
     return;
   }
+  const closedDetail = state.accountDetail;
+  const closedChild = state.accountChild?.code ?? "";
   state.accountDetail = null;
+  state.accountChild = null;
+  state.accountLeaf = null;
   must(elements.sankeyDetail, "#sankey-detail").hidden = true;
   renderSankey(ctx);
   url.searchParams.delete("detail");
+  url.searchParams.delete("child");
+  url.searchParams.delete("leaf");
   window.history.replaceState(null, "", url);
+  // Chiuso il dettaglio, il fuoco torna sulla riga dell'elenco che l'aveva aperto: il pulsante
+  // di chiusura sparisce con il pannello, e senza questo il lettore da tastiera ripartirebbe da capo.
+  const row = closedDetail ? document.querySelector(`[data-ledger-row][data-account-id="${closedDetail}"][data-child-code="${closedChild}"]`) : null;
+  if (row instanceof HTMLElement && row.offsetParent !== null) row.focus();
 }
 
 export function renderHistory(ctx: AppContext): void {
@@ -1102,8 +1130,12 @@ export function renderHistory(ctx: AppContext): void {
         ? t`scarto di ${formatCompactMoney(Math.abs(budgetDelta))}, sotto la soglia di 50 milioni che usiamo noi`
         : t`previsione definitiva meno legge di bilancio`;
   const publishedNote = state.valueMode === "real" ? t`rendiconto MEF · in euro ${state.inflationBaseYear}` : t`rendiconto MEF, competenza`;
+  // Un valore sotto zero (il saldo netto, il saldo primario, il risparmio pubblico di molti anni)
+  // si scrive col meno vero, con la parola «sotto zero» e nel rosso del negativo (styles.css).
+  const selectedValue = row.actual[measure.id];
+  const belowZero = selectedValue < 0;
   must(elements.historyComparison, "#history-comparison").innerHTML = `
-    <div><span>${t`${row.year}, previsione definitiva`}</span><b>${escapeHtml(formatBillions(row.actual[measure.id]))}</b><small>${publishedNote}</small></div>
+    <div><span>${t`${row.year}, previsione definitiva`}</span><b${belowZero ? ' class="is-negative"' : ""}>${escapeHtml(formatBillions(selectedValue))}</b><small>${belowZero ? `${t`sotto zero`} · ` : ""}${publishedNote}</small></div>
     <div><span>${t`Rispetto al ${previousYearLabel}`}</span><b>${yearDeltaText}</b><small>${yearCompareNote}</small></div>
     <div><span>${t`Rispetto alla legge`}</span><b>${budgetDeltaText}</b><small>${budgetNote}</small></div>
     <p class="history-comparison-note">${t`I due confronti sono calcoli del portale sulle cifre del rendiconto: differenza con l’anno prima e con la legge di bilancio.`}</p>
