@@ -1216,8 +1216,8 @@ export const EN: Readonly<Record<string, string>> = {
   "I dati sulle regioni non sono disponibili in questo momento. Riprova ricaricando la pagina.":
     "Regional data are not available right now. Reload the page to try again.",
   "mld €": "bn €",
-  "Il residuo è una differenza calcolata dal portale: i Conti Pubblici Territoriali pubblicano entrate e spese di Stato, Regioni, Comuni ed enti di previdenza (settore PA consolidato), non il residuo. Restano fuori le imprese pubbliche. Niente percentuali: il segno cambia da regione a regione.":
-    "The residual is a difference calculated by this portal: the Territorial Public Accounts publish revenue and spending of the State, regions, municipalities and social security bodies (consolidated general government), not the residual. Public enterprises are left out. No percentages: the sign changes from region to region.",
+  "Il residuo è un calcolo del portale: entrate meno spese dei Conti Pubblici Territoriali, che non pubblicano il residuo.":
+    "The residual is calculated by this portal: revenue minus spending from the Territorial Public Accounts, which do not publish it.",
   "Fonte: Conti Pubblici Territoriali (CPT), Presidenza del Consiglio dei Ministri, Dipartimento per le politiche di coesione. Tavole {0}, settore PA consolidato, milioni di euro dell’anno, serie dal {1} al {2}, acquisite il {3}.":
     "Source: Territorial Public Accounts (CPT), Prime Minister’s Office, Department for Cohesion Policies. Tables {0}, consolidated general government, millions of euros at current prices, series from {1} to {2}, retrieved on {3}.",
   "Residuo = entrate meno spese: calcolo del portale.": "Residual = revenue minus spending: calculated by this portal.",
