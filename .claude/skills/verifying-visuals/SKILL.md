@@ -30,7 +30,9 @@ checking any width by script alone is not allowed.
    npm run verifica:visiva -- --origin https://www.comesiamomessi.it --pages pensioni --out verifica/main
    ```
 4. Open every PNG in `verifica/` and read every card at full height, not only the first
-   screens; the screenshots are taken with every `details` open. Look for:
+   screens; the screenshots are taken with every `details` open. To look at one card closely,
+   use a viewport shot or `page.screenshot({ clip })` after scrolling to it: an element
+   screenshot repaints the fixed header and skip link over the card. Look for:
    - an empty column or an empty band inside a card;
    - a chart smaller than its frame, or a chart that is not drawn;
    - the same figure shown three or more times in a card;
@@ -53,6 +55,9 @@ stubs `/_vercel/*`, and for each page, width and theme records:
   a decimal, a thousands separator or a scale word: `319,3 mld €`, `47,6%`, `23,2 milioni`, chart
   labels included) at most twice in a card; table cells, hidden text (`.visually-hidden`
   included) and whole-number percentages naming a group («il 10% più ricco») do not count;
+- **controls** under 768 px (rule E17, `scripts/control-checks.ts`): every control in `main` at
+  least 44×44 px (a field in its `label` box measured on the box, a link inside a sentence
+  exempt), every `select`, `input` and `textarea` at 16 px or more;
 - **warnings**, not failures: equal-height tiles in a grid (catalogue cards, «Lo sapevi?» tiles,
   home carousel, vocabulary entries) with a tall empty strip, printed as «avviso» for the eye.
 

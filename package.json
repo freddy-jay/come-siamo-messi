@@ -32,7 +32,8 @@
     "format:check": "prettier --check \"src/**/*.ts\" \"scripts/**/*.ts\" \"test/**/*.ts\" server.ts eslint.config.js",
     "check:escapes": "node scripts/check-no-any.ts",
     "verifica:visiva": "node scripts/verifica-visiva.ts",
-    "misura:pagina": "node scripts/misura-pagina.ts"
+    "misura:pagina": "node scripts/misura-pagina.ts",
+    "misura:cls": "node scripts/misura-cls.ts"
   },
   "engines": {
     "node": "24.x"

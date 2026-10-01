@@ -14,7 +14,8 @@
 // Valori di partenza: --widths 390,820,1280,1440, --themes light,dark, --out verifica, --port 4173.
 // Esce con 1 se una vista scorre di lato, scrive un errore in console, risponde con un codice
 // HTTP di errore, chiede un file che risponde 4xx o 5xx, non prende il tema chiesto, ha una scheda
-// con una fascia vuota o una cifra ripetuta. Per la build del deploy: npm run build, poi
+// con una fascia vuota o una cifra ripetuta, o (sotto i 768 px) un comando più piccolo di 44×44
+// px o un campo che scrive sotto i 16 px (scripts/control-checks.ts). Per la build del deploy: npm run build, poi
 // SITE_ROOT=dist node server.ts, poi questo script sulla stessa porta.
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -22,6 +23,7 @@ import { parseArgs } from "node:util";
 import { chromium, type Browser, type Page } from "playwright";
 import { loadSitePage, siteOrigin, sitePages, stubAnalytics } from "./browser-pages.ts";
 import { CARD_SELECTOR, deadSpace, repeatedFigures, type Box, type CardGeometry, type DeadSpaceFinding, type RepeatedFigure } from "./card-checks.ts";
+import { controlFindings, PHONE_MAX_WIDTH, type ControlFinding, type ControlSample } from "./control-checks.ts";
 import { ScriptError } from "./errors.ts";
 
 type ThemeName = "light" | "dark";
@@ -45,6 +47,8 @@ interface ViewReport {
   readonly repeatedFigures: readonly RepeatedFigure[];
   // Le schede-vetrina in griglia con una fascia vuota: avvisi, da giudicare a occhio.
   readonly tileWarnings: readonly DeadSpaceReport[];
+  // Sotto i 768 px: comandi più piccoli di 44×44 e campi che scrivono sotto i 16 px (E17).
+  readonly controls: readonly ControlFinding[];
   readonly screenshot: string;
 }
 
@@ -183,6 +187,48 @@ function collectCards(cardSelector: string): CardSample[] {
   return [...checkedCards.map(card => measure(card, true)), ...tiles.map(tile => measure(tile, false))].filter(sample => sample !== null);
 }
 
+// Eseguita nella pagina, autosufficiente: i comandi visibili dentro <main>, con il riquadro e, per
+// i campi, la dimensione del carattere. Decide control-checks.ts.
+function collectControls(): ControlSample[] {
+  const main = document.querySelector("main") ?? document.body;
+  const samples: ControlSample[] = [];
+  for (const element of main.querySelectorAll(
+    "a[href], button, select, input:not([type='hidden']), textarea, summary, [role='button'], [role='tab'], [role='switch'], [role='slider']"
+  )) {
+    if (!element.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+    const own = element.getBoundingClientRect();
+    if (own.width === 0 || own.height === 0) continue;
+    const style = getComputedStyle(element);
+    const field = element.matches("select, input, textarea");
+    // Un campo dentro la sua scatola (<label class="field-box">…</label>) si tocca su tutta la
+    // scatola: la misura è quella dell'etichetta che lo contiene.
+    const box = field ? element.closest("label") : null;
+    const rect = box === null ? own : box.getBoundingClientRect();
+    const classes = [...element.classList]
+      .slice(0, 2)
+      .map(name => `.${name}`)
+      .join("");
+    const ownText = field ? "" : element.textContent.replace(/\s+/g, " ").trim();
+    const boxText =
+      box === null
+        ? ""
+        : [...box.childNodes]
+            .filter(node => !(node instanceof Element && node.matches("select, input, textarea")))
+            .map(node => node.textContent ?? "")
+            .join(" ");
+    const named = element.getAttribute("aria-label") ?? element.getAttribute("name") ?? boxText.replace(/\s+/g, " ").trim();
+    const text = (ownText === "" ? named : ownText).slice(0, 30);
+    samples.push({
+      label: `${element.tagName.toLowerCase()}${element.id === "" ? "" : `#${element.id}`}${classes}${text === "" ? "" : ` «${text}»`}`,
+      width: rect.width,
+      height: rect.height,
+      inlineLink: element.tagName === "A" && style.display === "inline" && element.closest("p, li, dd, td, figcaption") !== null,
+      fieldFontPx: field ? Number.parseFloat(style.fontSize) : null
+    });
+  }
+  return samples;
+}
+
 function listOption(value: string | undefined, fallback: string): string[] {
   return (value ?? fallback)
     .split(",")
@@ -258,6 +304,7 @@ async function captureView(browser: Browser, origin: string, page: string, width
     const url = new URL(page, origin).href;
     const httpStatus = await loadSitePage(tab, url);
     // Come in harness.ts si misura con i <details> aperti; la fascia vuota anche prima, chiusi.
+    const controls = width <= PHONE_MAX_WIDTH ? controlFindings(await tab.evaluate(collectControls)) : [];
     const closed = await checkCards(tab, "chiusi");
     await tab.evaluate(openAllDetails);
     await tab.waitForTimeout(800);
@@ -278,6 +325,7 @@ async function captureView(browser: Browser, origin: string, page: string, width
       deadSpace: [...closed.cards, ...open.cards],
       repeatedFigures: open.repeated,
       tileWarnings: [...closed.tiles, ...open.tiles],
+      controls,
       screenshot
     };
   } finally {
@@ -299,6 +347,7 @@ function problemsOf(view: ViewReport): string[] {
   if (view.failedRequests.length > 0) problems.push(countOf(view.failedRequests.length, "richiesta fallita", "richieste fallite"));
   if (view.deadSpace.length > 0) problems.push(`${countOf(view.deadSpace.length, "fascia vuota", "fasce vuote")} in una scheda`);
   if (view.repeatedFigures.length > 0) problems.push(countOf(view.repeatedFigures.length, "cifra ripetuta", "cifre ripetute"));
+  if (view.controls.length > 0) problems.push(countOf(view.controls.length, "comando troppo piccolo", "comandi troppo piccoli"));
   return problems;
 }
 
@@ -350,6 +399,7 @@ async function runVisualCheck(): Promise<void> {
     for (const request of view.failedRequests) console.log(`      richiesta: ${request}`);
     for (const finding of view.deadSpace) console.log(`      fascia vuota: ${describeDeadSpace(finding)}`);
     for (const figure of view.repeatedFigures) console.log(`      cifra ripetuta: ${figure.card}: «${figure.figure}» ${figure.count} volte`);
+    for (const finding of view.controls) console.log(`      comando: ${finding.label}: ${finding.problem}`);
     for (const finding of view.tileWarnings) console.log(`      avviso, scheda in griglia (da guardare): ${describeDeadSpace(finding)}`);
   }
   console.log(`${countOf(views.length, "vista", "viste")}, ${failing} con problemi. Dati in ${report}. Ora apri e guarda ogni immagine.`);

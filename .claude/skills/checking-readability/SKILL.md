@@ -38,8 +38,9 @@ inside `main`, at least half inside the window; links do not count.
   control.
 - At most one chart on the first screen; horizontal overflow 0 px.
 - Each figure has one home in a card: it appears at most twice, as the answer and in one place
-  of the chart (not again in a legend, a callout and a readout). `npm run verifica:visiva`
-  counts it as «cifra ripetuta».
+  of the chart (not again in a legend, a callout and a readout). The page's opening sentence
+  may also give it, as the first card's answer (rule D12). `npm run verifica:visiva` counts
+  repeats inside a card as «cifra ripetuta».
 - Controls on the first screen and page height are not higher than on main, or the PR body
   says why.
 - One reading at 390 px is enough: short sentences, jargon glossed in brackets the first time

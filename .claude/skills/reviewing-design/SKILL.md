@@ -19,19 +19,50 @@ majors block the merge.
 
 1. Serve the deploy build: `npm run build`, then `SITE_ROOT=dist PORT=4173 node server.ts`.
 2. Run `verifying-visuals` on every page the PR touches, at 390, 820, 1280 and 1440 px, light
-   and dark: its screenshots and its JSON (dead space, repeated figures, failed requests) are
-   the material of this review.
-3. Measure layout shift on each page at 390 and 1280 px with Playwright, then read
-   `window.__cls` after the page settles:
-   ```js
-   await context.addInitScript(() => {
-     new PerformanceObserver(list => {
-       for (const entry of list.getEntries()) if (!entry.hadRecentInput) window.__cls = (window.__cls ?? 0) + entry.value;
-     }).observe({ type: "layout-shift", buffered: true });
-   });
+   and dark: its screenshots and its JSON are the material of this review. Under 768 px the
+   script also measures rule E17: every control in `main` at least 44×44 px (a field inside its
+   `label` box is measured on the box; a link inside a sentence is exempt), and every `select`,
+   `input` and `textarea` written at 16 px or more; a miss fails the run like the card checks.
+3. Measure layout shift (rules A3, G22), limit 0.05 in each condition:
+   ```sh
+   npm run misura:cls -- --port 4173 --pages home,pensioni
    ```
-4. Measure every new colour pair: `node scripts/contrast.ts <light|dark> --<name> --<other-name>`.
-5. Go through the rubric below page by page, first screen at 390×844 and 1280×800 first.
+   It loads each page four times: 390 px as a phone (`isMobile`, touch), 390 px with a desktop
+   browser, 1280 px, and 1280 px with `/data/*.json` delayed 1.2 s and the fonts 0.6 s (a slow
+   network). Each line names the elements that moved. The desktop runs matter: a page can be
+   still on a phone and jump by 0.2 to 0.9 on a computer.
+4. Open every deep link the page supports, at 390 and 1280 px. Take the real parameter names
+   and values from the page module (`grep -n "searchParams\|params.get" src/site -r`): today
+   `/?detail=taxRevenue` on the home and `?scene=spend|funding|pensioners|retirement` on
+   /pensioni; on the card pages of PR #35 also `?anno=`, `?voce=`, `?euro=oggi` and
+   `?da.<pagina>.<scheda>=` / `?a.<pagina>.<scheda>=` (`src/site/app/chart-state.ts`). Pass: the
+   linked card is scrolled into view (its top inside the first screen, under the header), the
+   choice is applied (the year, item or switch shows as chosen, `aria-pressed="true"` where it
+   applies), and `npm run verifica:visiva` on the same URL has no finding.
+5. On a page nobody has touched, move the pointer across every chart and hover every control
+   without clicking (`page.mouse.move` in steps over each chart's box). Pass: `page.url()` is
+   the same before and after; only a tap, a click or a key may write to the URL.
+6. Measure every new colour pair: `node scripts/contrast.ts <light|dark> --<name> --<other-name>`.
+   Pass: text 4.5:1, large text and UI parts 3:1, in both themes. `--separazione` is advisory: it
+   prints the CIE76 distance between series colours in normal and anomalous vision, with no
+   absolute threshold; the binding rule is `test/contrast.test.ts` (the dark theme separates its
+   series at least as much as the light one). Report the smallest distance it prints.
+7. Measure the opener on every page the PR touches and on two pages it does not touch, for
+   comparison: `npm run misura:pagina -- --port 4173 --pages <pages>` prints the h1, its top
+   edge in px, the first sentence and the controls on the first screen (rule A5).
+8. Go through the rubric below page by page, first screen at 390×844 and 1280×800 first.
+
+Screenshots of one card: use a viewport shot or `page.screenshot({ clip })` after scrolling
+the card into view. An element screenshot repaints fixed elements (the header, the skip link)
+over the card and shows a defect that is not there.
+
+Running a script from outside the repository (a scratch folder): Node finds `playwright` only
+through a `node_modules` on the script's path. Either make a junction to the repository's,
+`cmd //c mklink /J <folder>\node_modules <repository>\node_modules`, or import it by URL,
+`import { chromium } from "file:///C:/…/node_modules/playwright/index.mjs"` (an absolute Windows
+path must be a `file://` URL). On Git Bash, prefix `MSYS_NO_PATHCONV=1` to commands with
+arguments that look like paths, such as `git show origin/<branch>:public/styles.css` or a page
+written as `/pensioni`: Git Bash rewrites them into disk paths otherwise.
 
 ## La griglia
 
@@ -41,6 +72,10 @@ majors block the merge.
 3. Nothing looks unfinished: no empty band, no placeholder text, no flash of unstyled fonts,
    no layout shift as data arrives (CLS above 0.05 is a finding).
 4. One clear next step (a question to tap), not five competing ones.
+5. Every page opens with the same anatomy: eyebrow, h1 that is the question, the answer lead in
+   bold with a real number, one card surface, the controls under the chart. The h1's top edge is
+   the same on every page (`misura:pagina`, «h1 dall'alto della pagina»; more than 8 px apart is
+   a finding).
 
 ### B. Gerarchia e tipografia
 5. Heading roles from the design system (display, title-1 to title-4, one h1); the answer
@@ -64,6 +99,8 @@ majors block the merge.
 ### D. Grafici
 11. Each chart answers the card's question; its title or caption says what is plotted and the unit.
 12. Direct labels over legends, at most one legend, no repeated figures (one home per number).
+    Allowed: the answer in the page's opening sentence and the same figure as the first card's
+    answer; inside a card, the answer and one place in the chart.
 13. Faint gridlines, muted axes, ticks of at least 12px, sensible proportions (line charts not
     squashed, bar charts sized to their rows), zero-based where the design system says so, no
     truncated labels.
@@ -77,7 +114,7 @@ majors block the merge.
     for icons); no control before the answer; hover, focus-visible, pressed and disabled states
     all distinct.
 17. Tap targets at least 44×44; selects at least 16px on phones (no iOS zoom); labels inside
-    field boxes.
+    field boxes. Measured by `npm run verifica:visiva` under 768 px (step 2).
 
 ### F. Accessibilità (WCAG 2.2 AA)
 18. Contrast at least 4.5:1 for text and 3:1 for large text and UI parts, in both themes; a
@@ -96,8 +133,10 @@ majors block the merge.
 
 ## Passa se
 
-No blocker and no major left open; every minor is listed. CLS at most 0.05 on every page
-measured; `npm run verifica:visiva` with no new finding (see `verifying-visuals`).
+No blocker and no major left open; every minor is listed. `npm run misura:cls`: at most 0.05
+in all four conditions on every page; `npm run verifica:visiva` with no new finding (cards,
+tap targets, fields; see `verifying-visuals`); every deep link opens on its card with the choice
+applied; hovering never changes the URL; h1 top edges within 8 px of each other.
 
 ## Nel corpo della PR
 
