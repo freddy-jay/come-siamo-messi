@@ -361,6 +361,270 @@ toConfirm(run, "SITO-35", "in inglese il resto del formato: virgola delle miglia
   assert.deepEqual(problems, [], "numeri in formato italiano nelle pagine inglesi");
 });
 
+// ─── SITO-36…41: dati mancanti, basi negative, etichette, previsioni, contatori, «qui sopra» ──
+
+// SITO-36: dove un dato manca c'è «n.d.» con il motivo, mai una casella vuota.
+const MISSING_CELL = /^(?:n\.d\.|n\/a)$/;
+const MISSING_REASON = /non (?:ancora )?(?:pubblicat|disponibil)|non è (?:ancora )?(?:pubblicat|disponibil)|not (?:yet )?(?:published|available)|ancora|yet|manca|missing/i;
+
+for (const lang of ALL_LANGS) {
+  for (const entry of SITE_PAGES) {
+    const title = `${entry.path} (${lang}): un dato che manca è «n.d.» con il motivo, mai una cella vuota`;
+    const body = async ({ open }: { readonly open: OpenFn }): Promise<void> => {
+      const page = await open(entry.path, { lang, ...sizeFor(1280) });
+      await openAllDetails(page);
+      const report = await page.evaluate(() => {
+        const empty: string[] = [];
+        for (const cell of document.querySelectorAll("td")) {
+          if (cell.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && (cell.textContent ?? "").trim() === "") {
+            empty.push(`${cell.closest("table")?.className ?? "tabella"}: «${(cell.closest("tr")?.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 60)}»`);
+          }
+        }
+        const missing: { readonly row: string; readonly card: string }[] = [];
+        for (const cell of document.querySelectorAll("td, th, span, b, small")) {
+          if (cell.children.length > 0 || !cell.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+          if (/^(?:n\.d\.|n\/a)$/.test((cell.textContent ?? "").trim())) {
+            const card = cell.closest("article, section, .analysis-card, .europe-panel") ?? document.body;
+            missing.push({ row: (cell.closest("tr, div")?.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 60), card: (card.textContent ?? "").replace(/\s+/g, " ") });
+          }
+        }
+        return { empty, missing };
+      });
+      assert.deepEqual(report.empty, [], "celle vuote");
+      const unexplained = report.missing.filter(item => !MISSING_REASON.test(item.card.replace(/n\.d\./g, "")));
+      assert.deepEqual(
+        unexplained.map(item => `«n.d.» senza motivo nella scheda: ${item.row}`),
+        []
+      );
+    };
+    void MISSING_CELL;
+    if (entry.path === "/pressione-fiscale") knownDefect(run, "SITO-36", title, body);
+    else checkHealthyCell(run, "SITO-36", title, body);
+  }
+}
+
+// SITO-37: nessuna percentuale dove la base è negativa o cambia segno (home, «Saldo netto» e «Saldo primario»).
+for (const measure of ["netBalance", "primaryBalance", "publicSaving"] as const) {
+  check(run, "SITO-37", `la home, serie «${measure}»: nessuna percentuale nel confronto con l'anno prima quando la base è negativa o cambia segno`, async ({ open }) => {
+    const page = await open("/", sizeFor(1280));
+    const years = await page.evaluate(async (key: string) => {
+      const response = await fetch("/data/state-account.json");
+      const data: unknown = await response.json();
+      const rows = typeof data === "object" && data !== null ? Reflect.get(data, "series") : null;
+      if (!Array.isArray(rows)) return [];
+      return rows.map(row => {
+        const budget: unknown = typeof row === "object" && row !== null ? Reflect.get(row, "budget") : null;
+        const value: unknown = typeof budget === "object" && budget !== null ? Reflect.get(budget, key) : null;
+        const year: unknown = typeof row === "object" && row !== null ? Reflect.get(row, "year") : null;
+        return { year: Number(year), value: Number(value) };
+      });
+    }, measure);
+    assert.ok(years.length >= 20, "la serie c'è");
+    await page.locator("#history-measure").selectOption(measure);
+    await page.locator("#history-chart").focus();
+    await page.keyboard.press("End");
+    const problems: string[] = [];
+    let checked = 0;
+    for (let index = years.length - 1; index >= 1; index -= 1) {
+      const current = years[index];
+      const previous = years[index - 1];
+      if (current === undefined || previous === undefined) continue;
+      const valuetext = (await page.locator("#history-chart").getAttribute("aria-valuetext")) ?? "";
+      assert.ok(valuetext.startsWith(String(current.year)), `l'anno scelto è il ${current.year} (${valuetext})`);
+      const comparison = normalizeText(await page.locator("#history-comparison").innerText());
+      const row = /Rispetto al \d{4}.*?(?=Rispetto alla legge|$)/s.exec(comparison)?.[0] ?? "";
+      if (previous.value <= 0 || current.value <= 0) {
+        checked += 1;
+        if (row.includes("%")) problems.push(`${current.year}: «${row}»`);
+      }
+      await page.keyboard.press("ArrowLeft");
+    }
+    assert.ok(checked > 0, "almeno un anno con base negativa");
+    assert.deepEqual(problems, []);
+  });
+}
+
+// SITO-38: accanto a ogni numero elaborato dal portale l'etichetta sul posto. Un controllo vero
+// non si può scrivere (quali numeri sono elaborati? che cosa vale come «frase equivalente»?): qui si
+// segnano le schede che hanno un segno di elaborazione (quota «pari al», variazione «Dal 2008 +…»,
+// «in euro di oggi sono», «in media … a famiglia») e nessuna parola di etichetta.
+const DERIVED_MARK = /pari al \d|in euro di oggi sono|Dal \d{4}\s?[+−-]\d|in media [\d.,]+ \S+ a famiglia|[\d.,]+% (?:delle|dei|del) /i;
+const PORTAL_LABEL = /(?:calcol|stim|elaborazion|attribuzion|rivalutazion)\p{L}*[^.]{0,60}portale|portale[^.]{0,30}(?:calcola|stima)|calcolat\p{L}* dal portale|portal(?:'s)? (?:calculation|estimate)|calculated by the portal|portal (?:calculation|estimate)|calculation by the portal/iu;
+
+toConfirm(run, "SITO-38", "ogni scheda con numeri elaborati dal portale ha accanto l'etichetta («calcolo del portale», «stima del portale» o equivalente)", async ({ open, observe }) => {
+  const without: string[] = [];
+  for (const entry of SITE_PAGES) {
+    const page = await open(entry.path, sizeFor(1280));
+    await openAllDetails(page);
+    const cards = await page.evaluate(() =>
+      [...document.querySelectorAll("main :is(.analysis-playground, .analysis-card, .execution-card, .europe-panel)")]
+        .filter(card => card.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
+        .map(card => ({ id: card.id === "" ? card.className.split(" ")[0] ?? "" : card.id, text: (card.textContent ?? "").replace(/\s+/g, " ") }))
+    );
+    for (const card of cards) if (DERIVED_MARK.test(card.text) && !PORTAL_LABEL.test(card.text)) without.push(`${entry.path} ${card.id}`);
+    await page.context().close();
+  }
+  observe("schede con numeri elaborati e nessuna etichetta", without);
+  assert.deepEqual(without, []);
+});
+
+// SITO-39: «previsione definitiva», «spese autorizzate», «entrate previste» per le previsioni; per
+// l'esecuzione «pagato», «riscosso», «accertato», «versato».
+for (const lang of ALL_LANGS) {
+  const forecast =
+    lang === "it" ? /previsione definitiva|previsioni definitive|spese autorizzate|spesa autorizzata|entrate previste|stanziat/i : /final forecast|authorised spending|authorised|expected revenue|allocated/i;
+  const execution = lang === "it" ? /pagat|riscoss|accertat|versat/i : /paid|collected|assessed|remitted|settled/i;
+  for (const path of ["/", "/previsto-e-speso", "/le-mie-tasse", "/pensioni"] as const) {
+    check(run, "SITO-39", `${path} (${lang}): le cifre del bilancio dello Stato sono dette previsioni definitive, spese autorizzate o entrate previste`, async ({ open }) => {
+      const page = await open(path, { lang, ...sizeFor(1280) });
+      const text = (await allBlocks(page)).map(block => block.text).join(" ");
+      assert.match(text, forecast, "manca il vocabolario delle previsioni");
+    });
+  }
+  check(run, "SITO-39", `/previsto-e-speso (${lang}): per l'esecuzione si dice pagato, riscosso, accertato o versato`, async ({ open }) => {
+    const page = await open("/previsto-e-speso", { lang, ...sizeFor(1280) });
+    const text = (await allBlocks(page)).map(block => block.text).join(" ");
+    assert.match(text, execution);
+    assert.doesNotMatch(text, lang === "it" ? /\bspes[ao] (?:effettiv|sostenut)/i : /actually spent/i, "spesa «sostenuta» detta di una previsione");
+  });
+}
+
+// SITO-40: contatori che concordano nel numero.
+const COUNTED_NOUNS: readonly { readonly one: string; readonly many: string; readonly lang: Lang }[] = [
+  { one: "pubblicazione", many: "pubblicazioni", lang: "it" },
+  { one: "famiglia", many: "famiglie", lang: "it" },
+  { one: "voce", many: "voci", lang: "it" },
+  { one: "anno", many: "anni", lang: "it" },
+  { one: "scheda", many: "schede", lang: "it" },
+  { one: "pagina", many: "pagine", lang: "it" },
+  { one: "paese", many: "paesi", lang: "it" },
+  { one: "governo", many: "governi", lang: "it" },
+  { one: "regione", many: "regioni", lang: "it" },
+  { one: "territorio", many: "territori", lang: "it" },
+  { one: "parola", many: "parole", lang: "it" },
+  { one: "tema", many: "temi", lang: "it" },
+  { one: "classe", many: "classi", lang: "it" },
+  { one: "fascia", many: "fasce", lang: "it" },
+  { one: "risultato", many: "risultati", lang: "it" },
+  { one: "dataset", many: "datasets", lang: "en" },
+  { one: "publication", many: "publications", lang: "en" },
+  { one: "page", many: "pages", lang: "en" },
+  { one: "country", many: "countries", lang: "en" },
+  { one: "year", many: "years", lang: "en" },
+  { one: "item", many: "items", lang: "en" },
+  { one: "theme", many: "themes", lang: "en" },
+  { one: "government", many: "governments", lang: "en" },
+  { one: "word", many: "words", lang: "en" },
+  { one: "region", many: "regions", lang: "en" },
+  { one: "result", many: "results", lang: "en" }
+];
+
+function counterProblems(text: string, lang: Lang): readonly string[] {
+  const problems: string[] = [];
+  for (const noun of COUNTED_NOUNS.filter(item => item.lang === lang)) {
+    for (const match of text.matchAll(new RegExp(`(?<![\\p{L}\\p{N}.,])(\\d+)\\s(${noun.one}|${noun.many})(?![\\p{L}])`, "giu"))) {
+      const count = Number(match[1]);
+      const word = (match[2] ?? "").toLowerCase();
+      if (count === 1 && word === noun.many) problems.push(`«${match[0]}»: con 1 serve «${noun.one}»`);
+      if (count !== 1 && word === noun.one) problems.push(`«${match[0]}»: con ${count} serve «${noun.many}»`);
+    }
+  }
+  return problems;
+}
+
+for (const lang of ALL_LANGS) {
+  for (const entry of SITE_PAGES) {
+    check(run, "SITO-40", `${entry.path} (${lang}): i contatori concordano nel numero («1 pubblicazione», «2 pubblicazioni»)`, async ({ open }) => {
+      const page = await open(entry.path, { lang, ...sizeFor(1280) });
+      const found: string[] = [];
+      for (const block of await allBlocks(page)) for (const problem of counterProblems(block.text, lang)) found.push(`${problem} in ${block.where}`);
+      assert.deepEqual([...new Set(found)], []);
+    });
+  }
+}
+
+check(run, "SITO-40", "/catalogo: con un solo risultato il contatore dice «1 famiglia» e «1 pubblicazione»; con zero, «0 famiglie»", async ({ open }) => {
+  const page = await open("/catalogo", sizeFor(1280));
+  const count = page.locator("#result-count").locator("..");
+  const label = page.locator("#result-label");
+  await page.locator("#search").fill("zzzzqq");
+  await page.waitForTimeout(250);
+  assert.match(normalizeText(await count.innerText()), /^0 famiglie/);
+  assert.equal(normalizeText(await label.innerText()), "famiglie");
+  const titles = await page.evaluate(async () => {
+    const response = await fetch("/data/catalog.json");
+    const data: unknown = await response.json();
+    const families = typeof data === "object" && data !== null ? Reflect.get(data, "families") : null;
+    return Array.isArray(families) ? families.map(item => String(typeof item === "object" && item !== null ? Reflect.get(item, "title") : "")).filter(title => title !== "") : [];
+  });
+  assert.ok(titles.length > 50, "il catalogo ha famiglie");
+  let single: string | null = null;
+  for (const title of titles.slice(0, 80)) {
+    await page.locator("#search").fill(title);
+    await page.waitForTimeout(120);
+    if (/^1 famiglia(?!e)/.test(normalizeText(await count.innerText()))) {
+      single = title;
+      break;
+    }
+  }
+  assert.notEqual(single, null, "una ricerca con un solo risultato");
+  assert.equal(normalizeText(await label.innerText()), "famiglia", "con una sola famiglia l'etichetta è al singolare");
+  const cardText = normalizeText(await page.locator("#dataset-grid").innerText());
+  assert.deepEqual(counterProblems(cardText, "it"), []);
+});
+
+// SITO-41: «qui sopra» e «qui sotto» devono restare veri nella colonna singola del telefono. Non
+// si può leggere il significato della frase: per ogni occorrenza si cerca, nella stessa scheda, il
+// riferimento che la frase nomina (campo, grafico o barra, tabella, comando) dal lato che dice, a 390
+// px e a 1280 px; se la frase non nomina niente di riconoscibile basta che dal lato indicato ci sia
+// altro contenuto visibile.
+function measureDirections(): string[] {
+  const problems: string[] = [];
+  const graphic = "svg, canvas, [_echarts_instance_], .stage-echart";
+  const referentFor = (context: string): string => {
+    if (/campo/i.test(context)) return "input, select, textarea";
+    if (/grafico|barra|barre|percorso|serie/i.test(context)) return `${graphic}, .execution-card, .analysis-playground`;
+    if (/tabella/i.test(context)) return "table";
+    if (/interruttore|«/i.test(context)) return "button, .euro-switch";
+    return `${graphic}, table, input, select, button, b, strong, figure, h2, h3, p`;
+  };
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+    const text = node.textContent ?? "";
+    const match = /qui (sopra|sotto)/i.exec(text);
+    const parent = node.parentElement;
+    if (match === null || parent === null || !parent.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+    if (parent.closest("script, style, .visually-hidden") !== null) continue;
+    const direction = (match[1] ?? "").toLowerCase();
+    const block = parent.closest("p, small, div, li") ?? parent;
+    const blockRect = block.getBoundingClientRect();
+    if (blockRect.width < 1 || blockRect.height < 1) continue;
+    const scope = block.closest(".analysis-playground, .analysis-card, .execution-card, .europe-panel, article") ?? document.querySelector("main") ?? document.body;
+    const context = text.slice(Math.max(0, match.index - 60), match.index + 20);
+    const hasReferent = (root: Element): boolean =>
+      [...root.querySelectorAll(referentFor(context))].some(element => {
+        if (element === block || element.contains(block) || block.contains(element)) return false;
+        if (!element.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false;
+        const rect = element.getBoundingClientRect();
+        if (rect.width < 1 || rect.height < 1) return false;
+        return direction === "sopra" ? rect.bottom <= blockRect.top + 2 : rect.top >= blockRect.bottom - 2;
+      });
+    const found = hasReferent(scope) || hasReferent(document.querySelector("main") ?? document.body);
+    if (!found) problems.push(`«…${context.trim()} qui ${direction}…» (${parent.tagName.toLowerCase()}${parent.id === "" ? "" : `#${parent.id}`}): nessun riferimento ${direction === "sopra" ? "sopra" : "sotto"} nella scheda`);
+  }
+  return problems;
+}
+
+for (const entry of SITE_PAGES) {
+  for (const width of [390, 1280] as const) {
+    check(run, "SITO-41", `${entry.path} a ${width} px: ogni «qui sopra» e «qui sotto» ha il suo riferimento dal lato giusto (controllo euristico)`, async ({ open }) => {
+      const page = await open(entry.path, sizeFor(width));
+      await openAllDetails(page);
+      assert.deepEqual(await page.evaluate(measureDirections), []);
+    });
+  }
+}
+
 // SITO-63: «NaN», «undefined», «null», «Infinity», «[object Object]» nel testo visibile e nei
 // suggerimenti dei grafici.
 const BROKEN_VALUE = /(?<![\p{L}\p{N}_])(?:NaN|undefined|null|Infinity|\[object Object\])(?![\p{L}\p{N}_])/u;

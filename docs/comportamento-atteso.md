@@ -714,6 +714,7 @@ Comportamenti che le fonti scritte non stabiliscono (visti solo nel codice, o no
 - VIA-07: «Guarda il viaggio» e `prefers-reduced-motion`.
 - VIA-16: nessuno stato nell'indirizzo.
 - SITO-69: se l'ingresso a dissolvenza e scorrimento (`stage-in`, 320 ms) che il grafico ripete a ogni scelta di anno o di voce conta come «barre o linee che si animano» (visto su /pensioni, /debito-pubblico e /ricchezza) [#31; #35; #39].
+- SITO-38: che cosa conta come numero elaborato dal portale e come «frase equivalente» all'etichetta «calcolo del portale»: non misurabile in modo certo (visto: la scheda «Politiche previdenziali» di /pensioni dice una quota, una variazione e una rivalutazione senza l'etichetta) [#35; #39].
 
 ### Da confermare all'unione
 
@@ -732,6 +733,7 @@ Comportamenti che le fonti scritte non stabiliscono (visti solo nel codice, o no
 - SITO-28: `/viaggio-di-un-euro` (IT ed EN) con JavaScript spento: il piè di pagina statico non ha il link «Vocabolario» [#30].
 - SITO-31: la home: i punti del carosello delle domande misurano 20×44 px, meno dei 44 px richiesti in larghezza [main #22; #37].
 - SITO-34: spazio semplice, non indivisibile, fra cifra e unità: «+55,4 punti» (`/debito-pubblico`, `/europa`), «30.000 €» e «25.820 €» (`/le-mie-tasse`), «100 €» e «1 €» (`/viaggio-di-un-euro`) [#39; #40; #38; #30].
+- SITO-36: `/pressione-fiscale` (IT ed EN): la tabella scrive «n.d.» (in inglese «n/a») per il 2025 di UE-27, Germania, Francia e Spagna senza dire perché il dato manca [#37].
 
 ### Eccezioni dichiarate
 
