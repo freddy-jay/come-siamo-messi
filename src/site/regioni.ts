@@ -35,7 +35,7 @@ import {
   textHalo,
   zeroLine
 } from "./chart-theme.ts";
-import { echartsLibrary } from "./echarts.ts";
+import { echartsLibrary, echartsReady } from "./echarts.ts";
 import { mountYearControls } from "./app/chart-controls.ts";
 import { sharePage } from "./app/nav.ts";
 import { escapeHtml, numberFormat } from "./text.ts";
@@ -325,18 +325,19 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
   const stateCard = stateSpending ? cardNodes("regions-state-card") : null;
   const stateDetail = stateSpending ? mustBe(host.querySelector("[data-state-detail]"), HTMLDetailsElement, "[data-state-detail]") : null;
 
-  // Se la libreria non è arrivata (rete lenta, blocco del browser) il grafico sparisce e la
-  // tabella dei valori si apre da sola: la scheda resta leggibile.
-  const initChart = (target: RegionsCard): EChartsInstance | null => {
-    const chart = echartsLibrary()?.init(target.chart, null, { renderer: "svg" }) ?? null;
-    if (!chart) {
-      target.chart.hidden = true;
-      mustBe(target.article.querySelector(".regions-table-details"), HTMLDetailsElement, ".regions-table-details").open = true;
-    }
-    return chart;
+  // La pagina non aspetta la libreria dei grafici: risposta, cifre, note e tabelle si scrivono
+  // appena arrivano i dati, e i grafici nascono quando ECharts è pronto (in fondo, echartsReady).
+  // Finché non c'è, initChart restituisce null e i render lasciano stare il grafico; il riquadro
+  // tiene già la sua altezza dal CSS, quindi la pagina non si muove quando il disegno arriva.
+  const initChart = (target: RegionsCard): EChartsInstance | null => echartsLibrary()?.init(target.chart, null, { renderer: "svg" }) ?? null;
+  // Se la libreria non arriva (rete lenta, blocco del browser) il grafico sparisce e la tabella
+  // dei valori si apre da sola: la scheda resta leggibile.
+  const withoutChart = (target: RegionsCard): void => {
+    target.chart.hidden = true;
+    mustBe(target.article.querySelector(".regions-table-details"), HTMLDetailsElement, ".regions-table-details").open = true;
   };
-  const residualChart = initChart(residualCard);
-  const historyChart = initChart(historyCard);
+  let residualChart = initChart(residualCard);
+  let historyChart = initChart(historyCard);
   // La spesa dello Stato sta in un dettaglio chiuso: il suo grafico nasce quando il lettore lo
   // apre, perché dentro un <details> chiuso ECharts disegnerebbe una tela larga zero.
   let stateChart: EChartsInstance | null = null;
@@ -1009,7 +1010,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
     syncUrl();
     historyCard.article.scrollIntoView({ block: "start", behavior: "smooth" });
   }
-  if (residualChart) {
+  function bindResidualChart(residualChart: EChartsInstance): void {
     // Il nome sull'asse sta fuori dalla griglia, quindi lo raccoglie l'evento di ECharts.
     residualChart.on("click", params => {
       if (params.componentType !== "yAxis") return;
@@ -1028,7 +1029,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
       openRegion(row === undefined ? undefined : byCode.get(row.code));
     });
   }
-  if (historyChart) {
+  function bindHistoryChart(historyChart: EChartsInstance): void {
     // Nella storia di una regione un anno è largo circa 12px a 390px: vale tutta la colonna
     // dell'anno, dentro la griglia.
     historyChart.getZr().on("click", event => {
@@ -1068,6 +1069,28 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
   // Un link con la misura della spesa dello Stato, o che punta alla sua scheda, la apre.
   if (stateDetail && (askedMeasure !== undefined || window.location.hash === "#regions-state-card")) stateDetail.open = true;
   render();
+  if (residualChart) bindResidualChart(residualChart);
+  if (historyChart) bindHistoryChart(historyChart);
+  // I grafici arrivano dopo le cifre: pronta la libreria, nascono nei loro riquadri e la pagina si
+  // ridisegna una volta (le cifre restano quelle, cambia solo il disegno). Se non arriva, le
+  // tabelle si aprono al posto dei grafici. Se nel frattempo la pagina è stata rimontata (cambio di
+  // tema) il contenitore è uscito dal DOM: ci pensa il montaggio nuovo.
+  if (!residualChart || !historyChart)
+    void echartsReady().then(library => {
+      if (!host.isConnected) return;
+      if (!library) {
+        withoutChart(residualCard);
+        withoutChart(historyCard);
+        if (stateCard) withoutChart(stateCard);
+        return;
+      }
+      residualChart ??= initChart(residualCard);
+      historyChart ??= initChart(historyCard);
+      if (residualChart) bindResidualChart(residualChart);
+      if (historyChart) bindHistoryChart(historyChart);
+      if (stateCard && stateDetail?.open === true) stateChart ??= initChart(stateCard);
+      render();
+    });
   // La scheda nominata dal link (#…) nasce qui, dopo il caricamento: il browser non l'ha trovata.
   const named = window.location.hash.length > 1 ? host.querySelector(`article#${CSS.escape(window.location.hash.slice(1))}`) : null;
   if (named) named.scrollIntoView({ block: "start" });

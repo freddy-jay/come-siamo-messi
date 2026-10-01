@@ -23,7 +23,7 @@ import {
   textHalo
 } from "./chart-theme.ts";
 import { must, mustBe, PortalError } from "./errors.ts";
-import { echartsLibrary } from "./echarts.ts";
+import { echartsLibrary, echartsReady } from "./echarts.ts";
 import { escapeHtml, numberFormat } from "./text.ts";
 import { sharePage } from "./app/nav.ts";
 import type { EChartsGraphicRect, EChartsInstance, EChartsOption } from "./echarts.ts";
@@ -257,20 +257,17 @@ export function mountEuropeComparison(root: HTMLElement, wire: EuropeWireSnapsho
   const el = (selector: string): HTMLElement => mustBe(host.querySelector(selector), HTMLElement, selector);
   const selectEl = (selector: string): HTMLSelectElement => mustBe(host.querySelector(selector), HTMLSelectElement, selector);
   const charts: EChartsInstance[] = [];
-  // Se la libreria non è arrivata (rete lenta, blocco del browser) il riquadro sparisce e la
-  // pagina resta leggibile con la tabella dei valori: prima questa pagina era l'unica a
-  // fermarsi con un errore, mentre le altre quattro degradavano. Ora fanno tutte così.
+  // La pagina non aspetta la libreria dei grafici: la risposta, la classifica in parole e le
+  // tabelle si scrivono appena arrivano i dati, e i due grafici nascono quando ECharts è pronto (in
+  // fondo, echartsReady). Finché non c'è, initChart restituisce null e render() salta il disegno;
+  // i riquadri tengono la loro altezza dal CSS. Se la libreria non arriva (rete lenta, blocco del
+  // browser) i riquadri spariscono e la pagina resta leggibile con la tabella dei valori.
   const initChart = (selector: string): EChartsInstance | null => {
-    const node = el(selector);
-    const chart = echartsLibrary()?.init(node, null, { renderer: "svg" }) ?? null;
-    if (!chart) {
-      node.hidden = true;
-      return null;
-    }
-    charts.push(chart);
+    const chart = echartsLibrary()?.init(el(selector), null, { renderer: "svg" }) ?? null;
+    if (chart) charts.push(chart);
     return chart;
   };
-  const bars = initChart("[data-bars]");
+  let bars = initChart("[data-bars]");
   let history: EChartsInstance | null = null;
   let historyOption: EChartsOption | null = null;
   // Lo spessore delle barre e la misura dei punti dipendono dalla larghezza dei due grafici
@@ -866,6 +863,20 @@ export function mountEuropeComparison(root: HTMLElement, wire: EuropeWireSnapsho
   render();
   history = initChart("[data-history]");
   applyHistoryOption();
+  if (!bars)
+    void echartsReady().then(library => {
+      // Rimontato nel frattempo (cambio di tema): il montaggio nuovo ha i suoi grafici.
+      if (!barsBox.isConnected) return;
+      if (!library) {
+        barsBox.hidden = true;
+        historyBox.hidden = true;
+        return;
+      }
+      bars = initChart("[data-bars]");
+      history ??= initChart("[data-history]");
+      render();
+      applyHistoryOption();
+    });
   // La scheda nominata dal link (#…) nasce qui, dopo il caricamento: il browser non l'ha trovata.
   const named = window.location.hash.length > 1 ? host.querySelector(`.europe-panel#${CSS.escape(window.location.hash.slice(1))}`) : null;
   if (named) named.scrollIntoView({ block: "start" });

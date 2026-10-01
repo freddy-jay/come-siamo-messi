@@ -538,6 +538,13 @@ export function echartsReady(): Promise<EChartsLike | null> {
   return settled;
 }
 
+// La libreria è stata chiesta e non è arrivata: chi scrive «grafico non disponibile» al posto del
+// disegno lo fa solo allora, non mentre il file sta ancora arrivando.
+export function echartsFailed(): boolean {
+  const script = document.querySelector("script[data-echarts]");
+  return script instanceof HTMLScriptElement && script.dataset["echarts"] === "failed";
+}
+
 // Il ripiego dei grafici montati prima che la libreria arrivi: la stessa chiamata si rifà appena
 // echartsReady() risolve, se il contenitore è ancora nella pagina (un ridisegno della scheda può
 // averlo sostituito nel frattempo, e il grafico vale per il nodo nuovo). Più chiamate in attesa

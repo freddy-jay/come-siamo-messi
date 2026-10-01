@@ -47,7 +47,7 @@ import {
   seriesBreak
 } from "./chart-theme.ts";
 import { assertNever, must, mustBe } from "./errors.ts";
-import { echartsLibrary } from "./echarts.ts";
+import { echartsFailed, echartsLibrary } from "./echarts.ts";
 import type { EChartsAxis, EChartsAxisTooltipParams, EChartsInstance, EChartsMarkPointItem, EChartsSeries } from "./echarts.ts";
 import { sharePage } from "./app/nav.ts";
 import { euroJourneyLead, moneyFormatters } from "./leads.ts";
@@ -523,12 +523,15 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
   });
 
   // ---------------------------------------------------------------- grafici
-  // Il grafico nasce e si rimisura con la cornice condivisa (chart-frame.ts); se la libreria non è
-  // arrivata, al suo posto resta una frase che manda alla tabella.
+  // Il grafico nasce e si rimisura con la cornice condivisa (chart-frame.ts). La pagina si monta
+  // prima che la libreria arrivi (app.ts la rimonta quando è pronta): nel frattempo il riquadro resta
+  // vuoto alla sua altezza. Se la libreria non arriva, al suo posto resta una frase che manda alla
+  // tabella.
   const chartOn = (selector: string): EChartsInstance<number> | null => {
     const node = part(root, selector);
     const chart = initChart<number>(node);
     if (chart === null) {
+      if (!echartsFailed()) return null;
       node.innerHTML = `<p class="playground-empty">${t`Il grafico non è disponibile: i valori sono nella tabella qui sotto.`}</p>`;
       node.classList.add("is-empty");
       return null;
