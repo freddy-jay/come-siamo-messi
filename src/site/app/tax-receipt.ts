@@ -286,7 +286,7 @@ export function renderTaxReceipt(ctx: AppContext): void {
         <article>
           <span>${t`Interessi sul debito`}</span>
           <h4>${t`${escapeHtml(euroFormatter.format(userInterest))} non comprano niente`}</h4>
-          <p>${t`Lo Stato paga ${escapeHtml(formatBillions(interest))} l’anno di interessi sul debito: circa ${escapeHtml(numberFormatter.format(Math.round(interest / secondsPerYear)))}\u00a0€ al secondo. Questa parte della tua quota non paga strade, scuole o stipendi: salda i prestiti già fatti.`} <a href="${localHref("/debito-pubblico")}">${t`Quanto debito abbiamo in tutto, e chi lo possiede`} →</a></p>
+          <p>${t`Lo Stato paga ${escapeHtml(formatBillions(interest))} l’anno di interessi sul debito: circa ${escapeHtml(numberFormatter.format(Math.round(interest / secondsPerYear)))}\u00a0€ al secondo. Questa parte della tua quota non paga strade, scuole o stipendi: salda i prestiti già fatti.`} <a href="${localHref("/debito-pubblico")}">${t`Quanto debito abbiamo in tutto, e chi lo possiede`}&nbsp;→</a></p>
         </article>
         <article>
           <span>${t`Velocità della spesa`}</span>
@@ -355,7 +355,7 @@ export function renderTaxReceipt(ctx: AppContext): void {
         </div>
       </div>
       ${whole > 0 && employerShare > whole ? `<p class="tax-contrib-punch">${t`Messi uno accanto all’altro: il tuo datore di lavoro versa per la tua pensione ${escapeHtml(euroFormatter.format(employerShare))} l’anno, più dei ${escapeHtml(euroFormatter.format(whole))} che tu paghi di IRPEF. È un costo del tuo lavoro che in busta paga non vedi.`}</p>` : ""}
-      <p class="tax-contrib-note">${t`Stima per il lavoro dipendente su ${escapeHtml(euroFormatter.format(income))} di reddito; artigiani, commercianti e autonomi hanno aliquote diverse.`} <a href="${localHref("/pensioni")}">${t`Come funziona il sistema pensionistico`} →</a></p>
+      <p class="tax-contrib-note">${t`Stima per il lavoro dipendente su ${escapeHtml(euroFormatter.format(income))} di reddito; artigiani, commercianti e autonomi hanno aliquote diverse.`} <a href="${localHref("/pensioni")}">${t`Come funziona il sistema pensionistico`}&nbsp;→</a></p>
     `
         : "";
   }
