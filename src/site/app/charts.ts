@@ -76,7 +76,7 @@ export interface TimeLineOptions {
   readonly money?: boolean | undefined;
   readonly share?: boolean | undefined;
   readonly breakLabel?: string | undefined;
-  // L'anatomia condivisa delle schede: la fila degli anni con «Confronta due anni» sotto la tela,
+  // L'anatomia condivisa delle schede: la fila degli anni con «Confronta due anni» sopra la tela,
   // e il confronto scritto nell'URL (?da.<chiave>=, ?a.<chiave>=) così un link lo riapre. Oggi
   // la chiede /pensioni; le altre pagine la prendono quando passano all'anatomia nuova, e fino ad
   // allora il loro grafico resta com'era. La riga «anno · valore» sopra la tela della PR #24 non

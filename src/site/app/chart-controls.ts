@@ -1,9 +1,11 @@
-// La fila degli anni sotto un grafico: gli ultimi tre anni a un tocco, «Tutti gli anni» per gli
-// altri, e «Confronta due anni» con i due campi Da e A. È la versione da tastiera e da dito di
-// quello che il grafico fa già con il puntatore (toccare un anno, trascinare da un anno all'altro):
-// su un telefono il trascinamento non lo scopre nessuno, e un anno lontano non si centra col dito.
-// La disegna renderEchartsTimeLine sotto le serie storiche con l'anatomia delle schede, e
-// mountPlayground sotto le scene che dichiarano view.year (la barra delle entrate di /pensioni).
+// La fila degli anni sopra un grafico (D26: testa, anni, grafico): gli ultimi tre anni a un tocco,
+// «Tutti gli anni» per gli altri, e «Confronta due anni» con i due campi Da e A. È la versione da
+// tastiera e da dito di quello che il grafico fa già con il puntatore (toccare un anno, trascinare
+// da un anno all'altro): su un telefono il trascinamento non lo scopre nessuno, e un anno lontano
+// non si centra col dito. La disegna renderEchartsTimeLine sopra le serie storiche con l'anatomia
+// delle schede, e mountPlayground sopra le scene che dichiarano view.year (la barra delle entrate
+// di /pensioni). Sotto i 768px «Confronta due anni» sta dentro l'elenco di tutti gli anni: in fila
+// con le tre pillole e «Tutti gli anni ▾» andava a capo da solo, una seconda riga per un pulsante.
 import { mustBe } from "../errors.ts";
 import type { CompareRange } from "../context.ts";
 import { t } from "./i18n.ts";
@@ -31,7 +33,7 @@ export function yearPickerSurface(popoverSupported: boolean, phone: boolean): Ye
 export function createYearControls(container: HTMLElement): HTMLElement {
   const host = document.createElement("div");
   host.className = "timeline-controls";
-  container.after(host);
+  container.before(host);
   return host;
 }
 
@@ -53,8 +55,11 @@ export function mountYearControls(host: HTMLElement, options: YearControlOptions
     host.dataset["years"] = signature;
     const choices = years.map(year => `<option value="${year}">${year}</option>`).join("");
     const yearButton = (year: number): string => `<button type="button" class="year-chip" data-year="${year}" aria-pressed="false">${year}</button>`;
+    const compareButton = (where: string): string =>
+      `<button type="button" class="timeline-action ${where}" data-compare-start aria-expanded="false">${t`Confronta due anni`}</button>`;
     const pickerContent = `<div class="year-picker-head"><b>${t`Tutti gli anni`}</b><button type="button" class="year-picker-close" data-years-close aria-label="${t`Chiudi l’elenco degli anni`}">×</button></div>
-      <div class="year-grid" role="group" aria-label="${t`Anno`}">${[...years].reverse().map(yearButton).join("")}</div>`;
+      <div class="year-grid" role="group" aria-label="${t`Anno`}">${[...years].reverse().map(yearButton).join("")}</div>
+      ${compareButton("year-picker-compare")}`;
     // Il pannello con tutti gli anni c'è due volte: sul telefono è una finestra dal basso
     // (<dialog>, showModal), sullo schermo largo un riquadro sotto il pulsante (popover). Stanno
     // tutti e due nello strato superiore del browser, fuori dal ritaglio della scheda.
@@ -62,7 +67,7 @@ export function mountYearControls(host: HTMLElement, options: YearControlOptions
       ${years.slice(-3).map(yearButton).join("")}
       <button type="button" class="timeline-action" data-all-years aria-haspopup="dialog"><span data-all-years-label>${t`Tutti gli anni`}</span> <span aria-hidden="true">▾</span></button>
     </div>
-    <button type="button" class="timeline-action" data-compare-start aria-expanded="false">${t`Confronta due anni`}</button>
+    ${compareButton("compare-inline")}
     <div class="compare-fields" hidden>
       <label class="field-box"><span>${t`Da`}</span><select data-compare-from>${choices}</select></label>
       <label class="field-box"><span>${t`A`}</span><select data-compare-to>${choices}</select></label>
@@ -74,13 +79,18 @@ export function mountYearControls(host: HTMLElement, options: YearControlOptions
   const dialog = mustBe(host.querySelector("dialog"), HTMLDialogElement, "selettore degli anni");
   const popover = mustBe(host.querySelector("[popover]"), HTMLElement, "riquadro degli anni");
   const opener = mustBe(host.querySelector("[data-all-years]"), HTMLButtonElement, "Tutti gli anni");
-  const start = mustBe(host.querySelector("[data-compare-start]"), HTMLButtonElement, "Confronta due anni");
+  // «Confronta due anni» c'è tre volte: in fila (da 768px), nella finestra e nel riquadro degli anni
+  // (sotto i 768px). Il foglio di stile ne mostra uno per larghezza; lo stato vale per tutti.
+  const starts = [...host.querySelectorAll("[data-compare-start]")].map(node => mustBe(node, HTMLButtonElement, "Confronta due anni"));
+  const start = mustBe(host.querySelector(".compare-inline"), HTMLButtonElement, "Confronta due anni in fila");
   const fields = mustBe(host.querySelector(".compare-fields"), HTMLElement, "campi del confronto");
   const from = mustBe(host.querySelector("[data-compare-from]"), HTMLSelectElement, "anno di partenza del confronto");
   const to = mustBe(host.querySelector("[data-compare-to]"), HTMLSelectElement, "anno di arrivo del confronto");
   fields.hidden = compare === null;
-  start.hidden = onCompare === null || compare !== null;
-  start.setAttribute("aria-expanded", String(compare !== null));
+  starts.forEach(button => {
+    button.hidden = onCompare === null || compare !== null;
+    button.setAttribute("aria-expanded", String(compare !== null));
+  });
   if (compare) {
     const first = Math.min(compare.from, compare.to);
     const last = Math.max(compare.from, compare.to);
@@ -101,11 +111,18 @@ export function mountYearControls(host: HTMLElement, options: YearControlOptions
     button.setAttribute("aria-pressed", String(Number(button.dataset["year"]) === selected));
     button.disabled = !onSelect;
   });
+  // Chiuso l'elenco il fuoco torna su «Tutti gli anni», o su «Da» se dall'elenco è partito il
+  // confronto. La finestra annuncia la chiusura dopo, con l'evento close: il segno sta sull'host,
+  // che resta lo stesso fra un render e l'altro, e non in questa chiusura, che il render rifà.
+  const returnFocus = (): void => {
+    const target = host.dataset["focusAfterClose"] === "compare" ? from : opener;
+    target.focus({ preventScroll: true });
+  };
   const closePicker = (): void => {
     const wasOpen = dialog.open || popoverOpen(popover);
     if (dialog.open) dialog.close();
     if (popoverOpen(popover)) popover.hidePopover();
-    if (wasOpen) opener.focus({ preventScroll: true });
+    if (wasOpen) returnFocus();
   };
   const outside = (event: PointerEvent): void => {
     if (event.target instanceof Node && !popover.contains(event.target) && !opener.contains(event.target)) closePicker();
@@ -116,7 +133,8 @@ export function mountYearControls(host: HTMLElement, options: YearControlOptions
   const close = (): void => {
     document.removeEventListener("pointerdown", outside);
     window.removeEventListener("resize", resized);
-    opener.focus({ preventScroll: true });
+    returnFocus();
+    delete host.dataset["focusAfterClose"];
   };
   const open = (): void => {
     if (dialog.open || popoverOpen(popover)) return;
@@ -168,10 +186,15 @@ export function mountYearControls(host: HTMLElement, options: YearControlOptions
     else if (button.hasAttribute("data-compare-start")) {
       const end = Math.max(1, selected === null ? years.length - 1 : years.indexOf(selected));
       onCompare?.({ from: Math.max(0, end - 1), to: end });
-      from.focus();
+      if (dialog.open || popoverOpen(popover)) {
+        host.dataset["focusAfterClose"] = "compare";
+        closePicker();
+      } else from.focus();
     } else if (button.hasAttribute("data-compare-exit")) {
       onCompare?.(null);
-      start.focus();
+      // Sul telefono «Confronta due anni» in fila non si vede: il fuoco torna su «Tutti gli anni»,
+      // da dove il confronto si riapre.
+      (start.checkVisibility() ? start : opener).focus();
     }
   };
   const change = (): void => {

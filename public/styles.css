@@ -1292,7 +1292,7 @@ html.nav-locked { overflow: hidden; }
 
 /* ---------------------------------------------------------------- l'anatomia delle schede
    I comandi che le schede con grafico condividono: la fila degli anni con «Confronta due anni»
-   sotto la tela, la riga che spiega il tratteggio sopra, il commutatore «Come pubblicato / Rivalutato a oggi», la nota
+   sopra la tela, la riga che spiega il tratteggio sopra, il commutatore «Come pubblicato / Rivalutato a oggi», la nota
    con la cifra come pubblicata, «Metodo e limiti» e «Condividi» nel piede. Li disegnano
    src/site/app/charts.ts, chart-controls.ts e playground.ts quando la pagina chiede l'anatomia
    (oggi /pensioni). Forme del sito: una parola si preme su una pillola, un segno solo su un
@@ -1308,6 +1308,15 @@ html.nav-locked { overflow: hidden; }
 .year-chip:hover, .timeline-action:hover { border-color: var(--primary); }
 .year-chip[aria-pressed="true"], .timeline-action[data-chosen] { color: var(--on-selected); border-color: var(--selected); background: var(--selected); }
 .year-chip:disabled, .timeline-action:disabled { color: var(--muted); cursor: default; }
+/* «Confronta due anni» in fila da 768px; sotto, dentro l'elenco di tutti gli anni, perché in fila
+   andava a capo da solo. */
+.year-picker-compare { margin-top: 12px; }
+@media (max-width: 767px) {
+  .timeline-controls .compare-inline { display: none; }
+}
+@media (min-width: 768px) {
+  .timeline-controls .year-picker-compare { display: none; }
+}
 .compare-fields { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .compare-fields .field-box { min-width: 120px; }
 /* Tutti gli anni: sullo schermo largo un riquadro sotto il pulsante, sul telefono una finestra che
