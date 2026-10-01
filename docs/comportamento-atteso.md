@@ -713,6 +713,7 @@ Comportamenti che le fonti scritte non stabiliscono (visti solo nel codice, o no
 - VIA-05: quali schede cambiano con «Chi lavora», e se cambia la frase in cima.
 - VIA-07: «Guarda il viaggio» e `prefers-reduced-motion`.
 - VIA-16: nessuno stato nell'indirizzo.
+- SITO-69: se l'ingresso a dissolvenza e scorrimento (`stage-in`, 320 ms) che il grafico ripete a ogni scelta di anno o di voce conta come «barre o linee che si animano» (visto su /pensioni, /debito-pubblico e /ricchezza) [#31; #35; #39].
 
 ### Da confermare all'unione
 
@@ -727,6 +728,10 @@ Comportamenti che le fonti scritte non stabiliscono (visti solo nel codice, o no
 - SITO-72: il punto dell'anno scelto non disegnato sulle serie lunghe a 390 px [#39].
 - HOME-42: nomi tagliati nel diagramma a 390 px col flusso aperto [#37].
 - CAT-17: «Monthly» su `/en/catalogo` dà 0 famiglie [#38].
+- SITO-08: `/en/lavoro`: le tacche dell'asse «24 million» perdono la prima cifra a sinistra del grafico, e a 390 px la scheda ritaglia a destra la tessera «Inactive» e la tabella [#37].
+- SITO-28: `/viaggio-di-un-euro` (IT ed EN) con JavaScript spento: il piè di pagina statico non ha il link «Vocabolario» [#30].
+- SITO-31: la home: i punti del carosello delle domande misurano 20×44 px, meno dei 44 px richiesti in larghezza [main #22; #37].
+- SITO-34: spazio semplice, non indivisibile, fra cifra e unità: «+55,4 punti» (`/debito-pubblico`, `/europa`), «30.000 €» e «25.820 €» (`/le-mie-tasse`), «100 €» e «1 €» (`/viaggio-di-un-euro`) [#39; #40; #38; #30].
 
 ### Eccezioni dichiarate
 
