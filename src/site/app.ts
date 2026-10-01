@@ -33,6 +33,7 @@ import {
   isWealthSnapshot
 } from "./types.ts";
 import { PortalError, SnapshotError, must, mustBe } from "./errors.ts";
+import { echartsReady } from "./echarts.ts";
 import { writeValueModeUrl } from "./app/chart-state.ts";
 import { renderExecutionSummary } from "./app/execution.ts";
 import {
@@ -708,7 +709,8 @@ async function initializeEuropeComparison(): Promise<void> {
   const root = document.querySelector("[data-europe]");
   if (!root) return;
   try {
-    const [snapshot, { mountEuropeComparison }] = await Promise.all([fetchJson("/data/europe.json", isEuropeSnapshot), import("./europe.ts")]);
+    // Il confronto è fatto di grafici: la libreria parte insieme ai dati, non dopo.
+    const [snapshot, { mountEuropeComparison }] = await Promise.all([fetchJson("/data/europe.json", isEuropeSnapshot), import("./europe.ts"), echartsReady()]);
     // Il restringimento sta dentro il try apposta: se [data-europe] non fosse un nodo HTML
     // il codice di prima falliva qui su root.dataset, e il catch mostrava il messaggio di
     // ripiego. Con mustBe cambia il tipo dell'errore, non la strada che prende.
@@ -748,7 +750,9 @@ async function initializeRegions(): Promise<void> {
         console.error(error);
         return null;
       }),
-      import("./regioni.ts")
+      import("./regioni.ts"),
+      // La pagina è un grafico: la libreria parte insieme ai dati, non dopo.
+      echartsReady()
     ]);
     const drawRegions = (): void => {
       mountRegionsExplorer(root, { accounts, stateSpending, inflation }, { t, locale: LOCALE_TAG });
@@ -770,7 +774,8 @@ async function initializeComeVa(): Promise<void> {
   const root = document.querySelector("[data-come-va]");
   if (!root) return;
   try {
-    const [snapshot, { mountComeVa }] = await Promise.all([fetchJson("/data/come-va.json", isComeVaSnapshot), import("./come-va.ts")]);
+    // La frase d'apertura è già nell'HTML, il resto sono grafici: la libreria parte insieme ai dati.
+    const [snapshot, { mountComeVa }] = await Promise.all([fetchJson("/data/come-va.json", isComeVaSnapshot), import("./come-va.ts"), echartsReady()]);
     const drawComeVa = (): void => {
       mountComeVa(root, snapshot, { t, locale: LOCALE_TAG });
     };
