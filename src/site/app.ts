@@ -703,8 +703,12 @@ async function initializeEuropeComparison(): Promise<void> {
     // il codice di prima falliva qui su root.dataset, e il catch mostrava il messaggio di
     // ripiego. Con mustBe cambia il tipo dell'errore, non la strada che prende.
     const europeRoot = mustBe(root, HTMLElement, "[data-europe]");
+    // Il montaggio restituisce la sua pulizia (l'osservatore delle misure e le istanze ECharts): si
+    // chiama prima di rimontare, o a ogni cambio di tema restavano in memoria i grafici di prima.
+    let disposeEurope: (() => void) | null = null;
     const drawEurope = (): void => {
-      mountEuropeComparison(europeRoot, snapshot, { t, locale: LOCALE_TAG });
+      disposeEurope?.();
+      disposeEurope = mountEuropeComparison(europeRoot, snapshot, { t, locale: LOCALE_TAG });
     };
     drawEurope();
     // I colori dei grafici ECharts sono cotti dentro setOption: cambiare il tema senza ridisegnare
@@ -740,8 +744,12 @@ async function initializeRegions(): Promise<void> {
       }),
       import("./regioni.ts")
     ]);
+    // Come per Europa: la pulizia del montaggio di prima (osservatore e tre istanze ECharts) si
+    // chiama prima di rimontare, altrimenti ogni cambio di tema lasciava tre grafici in memoria.
+    let disposeRegions: (() => void) | null = null;
     const drawRegions = (): void => {
-      mountRegionsExplorer(root, { accounts, stateSpending, inflation }, { t, locale: LOCALE_TAG });
+      disposeRegions?.();
+      disposeRegions = mountRegionsExplorer(root, { accounts, stateSpending, inflation }, { t, locale: LOCALE_TAG });
     };
     drawRegions();
     onThemeChange(drawRegions);

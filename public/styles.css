@@ -2052,19 +2052,10 @@ dialog h3 { margin-top: 32px; }
 .europe-country-picker fieldset p { grid-column: 1 / -1; margin: 8px 0 0; color: var(--muted); font-size: 14px; }
 [data-coverage]:empty, [data-missing]:empty, [data-flags]:empty, [data-history-empty]:empty { display: none; }
 [data-ranking-subject]:empty, [data-history-subject]:empty, [data-history-flags]:empty, [data-ranking-table-note]:empty, [data-history-table-note]:empty { display: none; }
+/* La classifica e la serie storica stanno una sotto l'altra a ogni larghezza, come le schede del
+   sito. Affiancate da 992px si allungavano alla stessa altezza: con la storia aperta (e le sue
+   tabelle) la classifica restava vuota per quasi metà della sua altezza (935px a 1280px). */
 @media (min-width: 992px) {
-  /* I due pannelli stanno sulla stessa riga: si allungano insieme, così i bordi inferiori
-     si allineano. Prima erano align-items: start e ognuno prendeva l'altezza del suo contenuto.
-     Il pannello storico è un <details>: quando lo si chiude torna alto quanto la sua riga, o
-     resterebbe una scatola alta e vuota. */
-  .europe-visuals { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: stretch; }
-  .europe-visuals .europe-history-panel:not([open]) { align-self: start; }
-  .europe-history-panel { margin-top: 0; }
-  /* Con i due pannelli alti uguali, il più corto lasciava la fonte a metà scatola e un
-     vuoto sotto. Lo spazio in più va all'apertura della tabella, così le due note di
-     fonte finiscono appaiate in fondo. */
-  .europe-visuals > .europe-panel { display: flex; flex-direction: column; }
-  .europe-visuals > .europe-panel > .europe-history-details { margin-bottom: auto; }
   .europe-answer { grid-template-columns: 1fr 2fr; }
 }
 
@@ -2327,7 +2318,13 @@ dialog h3 { margin-top: 32px; }
 .regions-chart.tall { height: 600px; }
 /* I comandi di una scheda stanno sotto il grafico, nel posto della fila degli anni: i menu sono
    scatole affiancate finché c'è spazio, le pillole (Mostra, Misura) larghe quanto i loro nomi. */
-.regions-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); align-items: start; gap: 12px; }
+.regions-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 280px)); align-items: start; gap: 12px; }
+/* Con le schede a una colonna il menu dell'anno, da solo nel suo posto, si allargava a tutta la
+   scheda (1.180px a 1280): le colonne si fermano a 280px, e da 768px il posto dei comandi si allinea
+   alla colonna del grafico, come il palco. */
+@media (min-width: 768px) {
+  .playground-split > .playground-years.regions-controls { padding-inline: max(16px, calc((100% - 1020px) / 2)); }
+}
 .regions-controls .view-switch { grid-column: 1 / -1; justify-self: start; max-width: 100%; }
 .regions-stage-inner > .regions-controls { margin-top: 16px; }
 /* La tabella sta nel piede della scheda, che è una griglia: senza min-width: 0 la colonna si
