@@ -713,6 +713,7 @@ Comportamenti che le fonti scritte non stabiliscono (visti solo nel codice, o no
 - VIA-05: quali schede cambiano con «Chi lavora», e se cambia la frase in cima.
 - VIA-07: «Guarda il viaggio» e `prefers-reduced-motion`.
 - VIA-16: nessuno stato nell'indirizzo.
+- VIA-09: l'ordine dei carrelli: il documento dice «dal meno (benzina) al più (pane e latte)», la pagina li mette dal più al meno, dall'alto (pane e latte per primo, benzina per ultima) [#30].
 - TAS-16: il dettaglio «Altre 8 righe» non ha niente da riaprire quando si sceglie una voce piegata: una riga piegata si tocca solo a dettaglio aperto, e il codice lascia il dettaglio come l'ha lasciato il lettore (TAS-17) [#38].
 
 ### Da confermare all'unione
