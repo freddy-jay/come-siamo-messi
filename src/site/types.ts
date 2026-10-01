@@ -35,7 +35,7 @@ export type ValueMode = "nominal" | "real";
 export type UnitMode = "absolute" | "share";
 
 // Le schede che oggi hanno l'interruttore euro/quota.
-export type UnitKey = "pension" | "interest";
+export type UnitKey = "pension";
 
 // Il denominatore dichiarato delle quote: sta in SHARE_BASES ed è nominato sul pulsante.
 export type ShareBaseId = "finalSpending";
@@ -55,7 +55,7 @@ export type CatalogMode = "families" | "datasets";
 
 export type PensionSceneId = "spend" | "funding" | "pensioners" | "retirement";
 
-export type DebtSceneId = "stock" | "instruments" | "holders" | "maturity";
+export type DebtSceneId = "stock" | "interest" | "instruments" | "holders" | "maturity";
 
 export type WealthSceneId = "quanto" | "composizione" | "distribuzione" | "distanza" | "scenario" | "gradino" | "conti";
 
@@ -1414,7 +1414,6 @@ export interface AppState {
   pensionSceneId: PensionSceneId;
   pensionSelections: Partial<Record<PensionSceneId, SceneSelection>>;
   pensionCardYear: number | null;
-  interestCardYear: number | null;
   taxFocus: string | null;
   debtSceneId: DebtSceneId;
   debtSelections: Partial<Record<DebtSceneId, SceneSelection>>;
@@ -1485,17 +1484,10 @@ export interface PageElements {
   readonly pensionValue: HTMLElement | null;
   readonly pensionUnits: HTMLElement | null;
   readonly pensionEuro: HTMLElement | null;
-  readonly interestUnits: HTMLElement | null;
-  readonly interestEuro: HTMLElement | null;
   readonly pensionChart: HTMLElement | null;
   readonly pensionSummary: HTMLElement | null;
   readonly pensionStory: HTMLElement | null;
   readonly pensionSource: HTMLElement | null;
-  readonly interestValue: HTMLElement | null;
-  readonly interestStory: HTMLElement | null;
-  readonly interestChart: HTMLElement | null;
-  readonly interestSummary: HTMLElement | null;
-  readonly interestSource: HTMLElement | null;
   readonly analysisProvenance: HTMLElement | null;
   readonly inflationExample: HTMLElement | null;
   readonly inflationSource: HTMLElement | null;

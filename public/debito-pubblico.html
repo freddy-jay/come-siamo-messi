@@ -74,17 +74,15 @@
           <footer class="playground-foot"><p id="debt-playground-boundary"></p><p id="debt-playground-source"></p></footer>
         </article>
 
-        <article class="analysis-card" id="debt-interest" aria-labelledby="interest-title">
-          <p class="analysis-number">Oneri finanziari</p>
-          <h2 id="interest-title">Quanto ci costano gli interessi?</h2>
-          <div class="analysis-card-value" id="interest-value"></div>
-          <div id="interest-chart" class="analysis-play-chart analysis-echart" role="img" aria-label="Andamento della spesa per interessi"></div>
-          <p class="analysis-play-hint"><span aria-hidden="true">↔</span> Tocca un anno per sceglierlo · trascina da un anno all’altro per confrontarli</p>
-          <div class="chart-units" id="interest-units"></div>
-          <div class="card-euro" id="interest-euro"></div>
-          <p class="visually-hidden" id="interest-summary"></p>
-          <p class="analysis-card-source" id="interest-source">Fonte: BDAP, conto dello Stato (solo amministrazione centrale, non Regioni, Comuni ed enti di previdenza).</p>
-          <p class="analysis-boundary" id="interest-story"></p>
+        <article class="analysis-playground playground-split" id="debt-interest" aria-labelledby="debt-interest-title" aria-busy="true">
+          <header class="playground-head">
+            <div><h2 id="debt-interest-title">Quanto ci costano gli interessi?</h2><p id="debt-interest-lead">Quanto lo Stato mette in bilancio per gli interessi sul debito, anno per anno: in euro o in quota sulle spese finali.</p><div class="playground-answer" data-playground-answer></div></div>
+            <div class="playground-controls" id="debt-interest-controls"></div>
+          </header>
+          <div class="playground-stage" id="debt-interest-stage"></div>
+          <div class="playground-readout" id="debt-interest-readout"></div>
+          <div class="playground-euro" id="debt-interest-euro"></div>
+          <footer class="playground-foot"><p id="debt-interest-boundary"></p><p id="debt-interest-source"></p></footer>
         </article>
 
         <article class="analysis-playground playground-split" id="debt-holders" aria-labelledby="debt-holders-title" aria-busy="true">

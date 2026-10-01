@@ -74,17 +74,15 @@
           <footer class="playground-foot"><p id="debt-playground-boundary"></p><p id="debt-playground-source"></p></footer>
         </article>
 
-        <article class="analysis-card" id="debt-interest" aria-labelledby="interest-title">
-          <p class="analysis-number">Financial charges</p>
-          <h2 id="interest-title">How much does interest cost us?</h2>
-          <div class="analysis-card-value" id="interest-value"></div>
-          <div id="interest-chart" class="analysis-play-chart analysis-echart" role="img" aria-label="Interest spending over time"></div>
-          <p class="analysis-play-hint"><span aria-hidden="true">↔</span> Tap a year to select it · drag from one year to another to compare them</p>
-          <div class="chart-units" id="interest-units"></div>
-          <div class="card-euro" id="interest-euro"></div>
-          <p class="visually-hidden" id="interest-summary"></p>
-          <p class="analysis-card-source" id="interest-source">Source: BDAP, the State account (central government only, not regions, municipalities and social security bodies).</p>
-          <p class="analysis-boundary" id="interest-story"></p>
+        <article class="analysis-playground playground-split" id="debt-interest" aria-labelledby="debt-interest-title" aria-busy="true">
+          <header class="playground-head">
+            <div><h2 id="debt-interest-title">How much does interest cost us?</h2><p id="debt-interest-lead">How much the State budgets for interest on the debt, year by year: in euros or as a share of final spending.</p><div class="playground-answer" data-playground-answer></div></div>
+            <div class="playground-controls" id="debt-interest-controls"></div>
+          </header>
+          <div class="playground-stage" id="debt-interest-stage"></div>
+          <div class="playground-readout" id="debt-interest-readout"></div>
+          <div class="playground-euro" id="debt-interest-euro"></div>
+          <footer class="playground-foot"><p id="debt-interest-boundary"></p><p id="debt-interest-source"></p></footer>
         </article>
 
         <article class="analysis-playground playground-split" id="debt-holders" aria-labelledby="debt-holders-title" aria-busy="true">

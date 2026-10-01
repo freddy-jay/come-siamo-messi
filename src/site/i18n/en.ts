@@ -309,13 +309,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Politiche previdenziali: nel {0} erano stanziati {1}; la quota sulle spese finali non è disponibile per quell’anno.":
     "Pension policy: {1} appropriated in {0}; the share of final spending is not available for that year.",
   "Il conto senza gli interessi": "The account without interest",
-  "in gergo: saldo primario": "in jargon: primary balance",
-  "{0}, interessi": "{0}, interest",
   "Quota degli interessi sulle spese finali dello Stato": "Share of interest in the State’s final spending",
   "Spesa per interessi del conto dello Stato": "Interest spending in the State account",
-  "Spesa per interessi: {0} delle spese finali nel {1}, pari a {2}.": "Interest spending: {0} of final spending in {1}, that is {2}.",
-  "Spesa per interessi: {0} nel {1}, pari al {2}% delle spese finali.": "Interest spending: {0} in {1}, that is {2}% of final spending.",
-  "Il MEF pubblica inoltre un saldo primario di {0} e un saldo netto di {1}.": "The MEF also publishes a primary balance of {0} and a net balance of {1}.",
   "Anno precedente ({0})": "Previous year ({0})",
   'Fonte comune: Rendiconto generale dello Stato · <a href="{0}" target="_blank" rel="noreferrer">{1} ↗</a>. Valori in {2}.':
     'Common source: General Final Accounts of the State · <a href="{0}" target="_blank" rel="noreferrer">{1} ↗</a>. Values in {2}.',
@@ -1553,15 +1548,9 @@ export const EN: Readonly<Record<string, string>> = {
   "divario fra i gruppi: calcolo del portale": "gap between the groups: portal calculation",
   "In rosso di {0}": "{0} in the red",
   "In attivo di {0}": "{0} in surplus",
-  "delle spese finali dello Stato · {0}": "of the State’s final spending · {0}",
-  "{0}% delle spese finali dello Stato": "{0}% of the State’s final spending",
   "Fonte: BDAP, conto dello Stato (solo amministrazione centrale, non Regioni, Comuni ed enti di previdenza)":
     "Source: BDAP, the State account (central government only, not regions, municipalities and social security bodies)",
-  " · la quota sulle spese finali è un calcolo del portale": " · the share of final spending is calculated by this site",
-  "quota sulle spese finali non disponibile · {0}": "share of final spending not available · {0}",
   "quota sulle spese finali non disponibile": "share of final spending not available",
-  "Spesa per interessi: {0} nel {1}; la quota sulle spese finali non è disponibile.":
-    "Interest spending: {0} in {1}; the share of final spending is not available.",
   "Quanto debito ha in tutto il settore pubblico italiano, in valore assoluto o in % del PIL.":
     "How much debt Italy’s public sector has in total, in absolute value or as a % of GDP.",
   "apri le serie": "open the series",
@@ -1708,14 +1697,6 @@ export const EN: Readonly<Record<string, string>> = {
     "Eurostat flags a break in the series in those years: the dashed line marks it.",
   "Eurostat non segnala un’interruzione di serie in quegli anni e non ne spiega il motivo.":
     "Eurostat flags no break in the series in those years and gives no reason for the movement.",
-  "Nel {0} per gli interessi sul debito erano stanziati {1}; la quota sulle spese finali autorizzate non è disponibile. Anche senza contare gli interessi il conto sarebbe già in rosso di {2}: con gli interessi si arriva a {3} da finanziare.":
-    "In {0}, {1} was set aside for interest on the debt; the share of authorised final spending is not available. Even without counting interest, the account would already be {2} in the red: with interest it reaches {3} to be financed.",
-  "Nel {0} per gli interessi sul debito erano stanziati {1}; la quota sulle spese finali autorizzate non è disponibile. Senza contare gli interessi il conto sarebbe in attivo di {2}: sono gli interessi a portarlo a {3}.":
-    "In {0}, {1} was set aside for interest on the debt; the share of authorised final spending is not available. Without counting interest, the account would be {2} in surplus: it is interest that takes it to {3}.",
-  "Nel {0} per gli interessi sul debito erano stanziati {1}, {2}{3}% delle spese finali autorizzate. Anche senza contare gli interessi il conto sarebbe già in rosso di {4}: con gli interessi si arriva a {5} da finanziare.":
-    "In {0}, {1} was set aside for interest on the debt, {2}{3}% of authorised final spending. Even without counting interest, the account would already be {4} in the red: with interest it reaches {5} to be financed.",
-  "Nel {0} per gli interessi sul debito erano stanziati {1}, {2}{3}% delle spese finali autorizzate. Senza contare gli interessi il conto sarebbe in attivo di {4}: sono gli interessi a portarlo a {5}.":
-    "In {0}, {1} was set aside for interest on the debt, {2}{3}% of authorised final spending. Without counting interest, the account would be {4} in surplus: it is interest that takes it to {5}.",
   "{0}, {1}": "{0}, {1}",
   "{0} su {1} · {2}": "{0} out of {1} · {2}",
   "Misura del grafico": "Chart measure",
@@ -1751,5 +1732,24 @@ export const EN: Readonly<Record<string, string>> = {
   "Sono euro come pubblicati: in euro di oggi il {0} varrebbe {1}, quindi dal {2} al {3} la variazione al netto dell’inflazione è {4}. Per vederla sul grafico accendi «In euro di oggi», qui sopra.":
     "These are euros as published: in today’s euros {0} would be worth {1}, so from {2} to {3} the change after inflation is {4}. To see it on the chart, turn on “In today’s euros” above.",
   "Le quote pubblicate sono arrotondate a un decimale e sommano a {0}%: le mostriamo come sono, senza riportarle a 100%.":
-    "The published shares are rounded to one decimal and add up to {0}%: we show them as they are, without scaling them back to 100%."
+    "The published shares are rounded to one decimal and add up to {0}%: we show them as they are, without scaling them back to 100%.",
+  "Interessi, {0}": "Interest, {0}",
+  "quota sulle spese finali non disponibile; in euro {0}": "share of final spending not available; in euros {0}",
+  "delle spese finali dello Stato, calcolo del portale; in euro {0}": "of the State's final spending, calculated by this site; in euros {0}",
+  "{0}% delle spese finali dello Stato, calcolo del portale": "{0}% of the State's final spending, calculated by this site",
+  "Anche senza contare gli interessi il conto dello Stato sarebbe già in rosso; con gli interessi si arriva a {0} da finanziare nel {1}.":
+    "Even without counting interest the State account would already be in the red; with interest it reaches {0} to be financed in {1}.",
+  "Senza contare gli interessi il conto dello Stato sarebbe in attivo; sono gli interessi a portarlo a {0} nel {1}.":
+    "Without counting interest the State account would be in surplus; it is interest that takes it to {0} in {1}.",
+  "Interessi in quota sulle spese finali dello Stato, dal {0} al {1}": "Interest as a share of the State's final spending, {0} to {1}",
+  "Spesa per interessi del conto dello Stato, dal {0} al {1}": "Interest spending in the State account, {0} to {1}",
+  "in gergo: saldo primario · {0}": "in jargon: primary balance · {0}",
+  "Sono previsioni definitive del bilancio: la spesa che lo Stato autorizza per l’anno, non quella già pagata.":
+    "These are final budget forecasts: the spending the State authorises for the year, not what has already been paid.",
+  "Qui c’è solo il conto dello Stato (l’amministrazione centrale): il debito delle altre schede è quello di tutto il settore pubblico, Regioni, Comuni ed enti di previdenza compresi.":
+    "This is only the State account (central government): the debt in the other cards is that of the whole public sector, including Regions, Municipalities and social security bodies.",
+  "Gli interessi": "Interest",
+  "Quanto ci costano gli interessi?": "How much does interest cost us?",
+  "Quanto lo Stato mette in bilancio per gli interessi sul debito, anno per anno: in euro o in quota sulle spese finali.":
+    "How much the State budgets for interest on the debt, year by year: in euros or as a share of final spending."
 };

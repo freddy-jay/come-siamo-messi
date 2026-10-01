@@ -8,7 +8,7 @@
 
 import { createAnalysisPlayground, deepDiveQuestions, explorerQuestions, renderExplorer } from "./app/analyses.ts";
 import { openDataset, openFamily, readFilters, renderAtlas, renderCatalog, renderSummary } from "./app/catalog.ts";
-import { createDebtPlayground, debtScenes, renderDebtExplorer, renderInterestMissionCard, restoreDebtLocation } from "./app/debt.ts";
+import { createDebtPlayground, debtScenes, renderDebtExplorer, restoreDebtLocation } from "./app/debt.ts";
 import { type AppContext, createAppContext, playground } from "./context.ts";
 import {
   type AccountMeasure,
@@ -63,7 +63,7 @@ const ACCOUNT_MEASURES = ["finalRevenue", "finalSpending", "netBalance", "primar
 const DRIVER_MEASURES = ["finalSpending", "finalRevenue"] as const satisfies readonly DriverMeasure[];
 const CATALOG_MODES = ["families", "datasets"] as const satisfies readonly CatalogMode[];
 const VALUE_MODES = ["nominal", "real"] as const satisfies readonly ValueMode[];
-const UNIT_KEYS = ["pension", "interest"] as const satisfies readonly UnitKey[];
+const UNIT_KEYS = ["pension"] as const satisfies readonly UnitKey[];
 const UNIT_MODES = ["absolute", "share"] as const satisfies readonly UnitMode[];
 
 // Una stringa presa dal DOM ristretta all'insieme che il markup promette. Se il valore non
@@ -142,7 +142,6 @@ function repaintPage(context: AppContext): void {
   }
   if (elements.pensionValue) renderPensionMissionCard(context);
   if (elements.pensionsPlayground) renderPensionsExplorer(context);
-  if (elements.interestValue) renderInterestMissionCard(context);
   if (elements.debtPlayground) renderDebtExplorer(context);
   if (elements.wealthPlayground) renderWealthExplorer(context);
   if (elements.homeAnomaliesStage) renderHomeAnomalies(context);
@@ -614,7 +613,6 @@ async function initializeDebt(context: AppContext): Promise<void> {
   if (debtScene) state.debtSceneId = debtScene.id;
   renderInflationNote(context);
   bindEvents(context);
-  renderInterestMissionCard(context);
   renderDebtExplorer(context);
   // Un link a una scheda (?scene= o l'ancora) porta a quella scheda, e apre il dettaglio che la
   // contiene se è chiuso.

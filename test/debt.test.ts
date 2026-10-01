@@ -185,9 +185,10 @@ void test("la pagina del debito apre con la risposta e tiene schede e dettagli r
     assert.match(html, /(?:PIL|GDP) \([^)]+\)/, `${page}: il PIL spiegato fra parentesi la prima volta`);
     assert.doesNotMatch(html, /id="value-mode-switch"/, `${page}: il comando in cima alla pagina è l’interruttore dentro le schede`);
     assert.doesNotMatch(html, /id="debt-deck"|role="tablist"|class="section-links"/, `${page}: niente mazzo né ancore sotto la prima scheda`);
-    assert.match(html, /id="interest-chart"/, "la scheda fissa «Quanto ci costano gli interessi?» deve vivere qui, non più su Analisi");
-    assert.match(html, /id="interest-euro"/, `${page}: la scheda degli interessi ha l’interruttore «In euro di oggi»`);
-    for (const id of ["debt-playground", "debt-holders", "debt-instruments", "debt-maturity"]) {
+    // Gli interessi sono una scheda come le altre: stessa anatomia, interruttore «In euro di oggi»
+    // compreso (#debt-interest-euro). Prima avevano uno stile loro e ripetevano le cifre della testa.
+    assert.doesNotMatch(html, /id="interest-chart"|class="analysis-card" id="debt-interest"/, `${page}: gli interessi non hanno più una scheda a parte`);
+    for (const id of ["debt-playground", "debt-interest", "debt-holders", "debt-instruments", "debt-maturity"]) {
       for (const part of ["stage", "readout", "controls", "boundary", "source", "euro"])
         assert.match(html, new RegExp(`id="${id}-${part}"`), `${page}: #${id}-${part}`);
     }
@@ -251,7 +252,7 @@ void test("la pagina del debito pubblico cita Eurostat, non solo BDAP", async ()
 void test("le scene del debito non scrivono i valori di partenza nella scelta, e ridisegnare non sposta l'URL", async () => {
   const source = await readFile(new URL("../src/site/app/debt.ts", import.meta.url), "utf8");
   const calls = [...source.matchAll(/debtSelection\(ctx, "[a-z]+"([^)]*)\)/g)];
-  assert.equal(calls.length, 4, "una chiamata per scena");
+  assert.equal(calls.length, 5, "una chiamata per scena");
   for (const call of calls) assert.equal(call[1], "", `${call[0]}: i valori di partenza si leggono con un ripiego, non si scrivono nella scelta`);
   assert.doesNotMatch(source, /\.\.\.defaults/, "nessuna scelta nasce dai valori di partenza");
   assert.doesNotMatch(source, /ctx\.state\.debtSceneId\s*=/, "la scheda che racconta l'URL la decidono tocco, fuoco e comandi, non il ridisegno");

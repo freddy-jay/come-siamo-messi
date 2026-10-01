@@ -2550,17 +2550,6 @@ i.mix-financial { background: var(--accent); }
 
 .playground-loading { margin: 0; padding: 32px; color: var(--muted); font-size: 14px; }
 
-/* A 1280px la scheda occupa tutti i 1216px della colonna: i due numeri chiave finivano a
-   690px l'uno dall'altro e la frase di chiusura correva su righe da ~240 caratteri.
-   Vanno letti insieme (con e senza interessi), quindi stanno accostati appena c'è spazio
-   per due colonne vere; a 390px restano quelle condivise, che il telefono stringe da sé. */
-@media (min-width: 768px) {
-  #interest-value { grid-template-columns: repeat(2, minmax(0, max-content)); gap: 12px 56px; }
-  /* La fascia chiara resta larga quanto la scheda (un max-width la troncherebbe a metà
-     cartoncino): a fermarsi è solo il testo. */
-  #interest-story { padding-right: max(34px, calc(100% - 74ch)); }
-}
-
 /* Il riquadro di confine della scheda "Con quale durata" è lungo: due paragrafi invece di
    nove righe di seguito. Il testo arriva da textContent, quindi lo stacco è un a capo. */
 #debt-maturity-boundary { white-space: pre-line; }
