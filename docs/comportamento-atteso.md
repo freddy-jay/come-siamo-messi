@@ -182,14 +182,14 @@ Valgono per le serie storiche con la scelta dell'anno: home («Un dato, tanti an
 - **HOME-17.** Toccare una barra del piccolo grafico di una scheda → il suggerimento mostra la cifra nel formato del sito («3.095,9 mld €»), mai il numero grezzo (da confermare).
 - **HOME-18.** Cambiare «Anno» → la frase del conto, l'elenco o il diagramma e «Un dato, tanti anni» passano all'anno scelto; all'apertura l'anno è l'ultimo del rendiconto [#37]. (selettore: `#account-year`)
 - **HOME-19.** Premere «Rivalutato a oggi» → gli importi passano agli euro di oggi e la frase del conto aggiunge «Importi rivalutati a euro <anno>.»; si apre il pannello «100 euro di ieri non sono 100 euro di oggi.» e l'esempio disegna i suoi due passaggi [#37; #31]. (selettore: `#value-mode-switch [data-value-mode="real"]`, `#inflation-panel.open`)
-- **HOME-20.** Premere la × del pannello → il pannello si chiude (da confermare). Premere «Come pubblicato» → gli importi tornano come pubblicati e la frase perde la nota [#37]. Questo comando in cima alla home non scrive `?euro=oggi` nell'indirizzo (da confermare). (selettore: `#inflation-panel-close`)
+- **HOME-20.** Premere la × del pannello → il pannello si chiude. Premere «Rivalutato a oggi» → l'indirizzo prende `?euro=oggi` (una scelta esplicita diventa condivisibile; solo le pagine non toccate non scrivono l'indirizzo). Premere «Come pubblicato» → gli importi tornano come pubblicati, la frase perde la nota ed `euro` esce dall'indirizzo [#37]. (selettore: `#inflation-panel-close`)
 - **HOME-21.** A 820 px → la riga dell'anno e della rivalutazione va a capo intera; nessuna parola si spezza dentro una pillola («Come / pubblicato») [#37].
 - **HOME-22.** Sotto i 768 px → al posto del diagramma un elenco: «Entrate previste» e «Spese autorizzate», le spese per macroaggregato con i nomi riscritti (Interventi e trasferimenti, Investimenti, Funzionamento dello Stato, Interessi e oneri sul debito). Le quattro più grandi si vedono subito, le altre dietro «Tutte le 7 voci di spesa», un sommario col triangolo del browser e il colore dei comandi [#37]. (selettore: `[data-account-ledger]`, `details.account-ledger-more`)
 - **HOME-23.** Scegliere un anno con un numero diverso di voci → il sommario lo dice: nel 2005 «Tutte le 8 voci di spesa» [#37].
 - **HOME-24.** Aprire «Tutte le 7 voci di spesa», poi cambiare anno → l'elenco resta aperto [#37].
-- **HOME-25.** Toccare la riga «Interessi e oneri sul debito» → si apre il dettaglio col nome ufficiale come titolo, «Oneri del debito pubblico», e il suo importo (105,7 mld € nel 2025, misurato nella #37); la cifra della riga è la stessa del dettaglio [#37]. (selettore: `[data-ledger-row]`, `#sankey-detail`)
+- **HOME-25.** Toccare la riga «Interessi e oneri sul debito» → si apre il dettaglio col nome riscritto come titolo e, sotto, «Nel rendiconto: “Oneri del debito pubblico”» (il nome ufficiale resta raggiungibile, AGENTS.md p.2), e il suo importo (105,7 mld € nel 2025, misurato nella #37); la cifra della riga è la stessa del dettaglio [#37]. (selettore: `[data-ledger-row]`, `#sankey-detail`)
 - **HOME-26.** Toccare «Entrate tributarie» → il dettaglio si apre; la × lo chiude [#37]. (selettore: `#detail-close`)
-- **HOME-27.** Scegliere il 2023 → sulle entrate la riga «−3,6% rispetto al 2022» è scritta in `--negative-ink`, col meno vero e la parola; «+2,6%» delle spese resta grigio; l'importo «Da finanziare» resta nell'inchiostro e il rosso sta solo nella sua barra; nei due temi [#37].
+- **HOME-27.** Scegliere il 2023 → le due righe di variazione, «−3,6% rispetto al 2022» delle entrate e «+2,6%» delle spese, sono tutte e due in `--muted`, la entrata col meno vero e la parola (il rosso scrive un valore negativo, non giudica una variazione ordinaria: README DS); l'importo «Da finanziare» resta nell'inchiostro e il rosso sta solo nella sua barra; nei due temi [#37].
 - **HOME-28.** Sotto i 768 px premere «Apri il flusso completo» → l'elenco sparisce e compare il diagramma, con sotto la frase su «Da finanziare» («la differenza tra spese autorizzate ed entrate previste: non è un'entrata e non è automaticamente nuovo debito»); il pulsante ha `aria-expanded="true"` [#37]. Premendolo di nuovo («Torna all'elenco») torna l'elenco (da confermare). (selettore: `[data-flow-toggle]`)
 - **HOME-29.** Da 768 px → il diagramma si vede subito; sotto non ci sono tessere che ripetono le cifre della frase; al loro posto la frase su «Da finanziare» [#37].
 - **HOME-30.** Toccare un flusso o un nodo del diagramma → si apre il dettaglio della voce con il suo grafico nel tempo e la scomposizione; l'indirizzo prende `?detail=<voce>` (e `child`, `leaf` al secondo livello); «← Indietro» risale di un livello, la × chiude [CLAUDE.md]. (selettore: `#account-sankey`, `#sankey-back`, `#detail-close`)
@@ -678,7 +678,6 @@ Comportamenti che le fonti scritte non stabiliscono (visti solo nel codice, o no
 - HOME-12: ← e → muovono il carosello solo col fuoco sulla fila.
 - HOME-16: una scheda senza snapshot resta con domanda e fonte.
 - HOME-17: il suggerimento del piccolo grafico nel formato del sito.
-- HOME-20: la × chiude il pannello dell'inflazione; il comando in cima non scrive `?euro=oggi`.
 - HOME-28: «Torna all'elenco» riporta l'elenco.
 - PES-11: le etichette dei collegamenti alle pubblicazioni BDAP.
 - DEB-13: il saldo primario detto a parole («in rosso», «in attivo»).
@@ -713,7 +712,6 @@ Comportamenti che le fonti scritte non stabiliscono (visti solo nel codice, o no
 - VIA-05: quali schede cambiano con «Chi lavora», e se cambia la frase in cima.
 - VIA-07: «Guarda il viaggio» e `prefers-reduced-motion`.
 - VIA-16: nessuno stato nell'indirizzo.
-- HOME-25: il titolo del dettaglio aperto dalla riga «Interessi e oneri sul debito» è il nome riscritto, e il nome ufficiale «Oneri del debito pubblico» sta nella riga «Nel rendiconto: …» sotto (la #37 dice «nome ufficiale come titolo»; AGENTS.md p.2 chiede i due nomi leggibili) [#37].
 
 ### Da confermare all'unione
 

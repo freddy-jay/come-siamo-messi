@@ -1319,17 +1319,17 @@ check(
   }
 );
 
-toConfirm(
+check(
   run,
   "HOME-20",
-  "la × chiude il pannello; «Come pubblicato» riporta gli importi e toglie la nota; il comando non scrive ?euro=oggi",
-  async ({ open, observe }) => {
+  "la × chiude il pannello; «Rivalutato a oggi» scrive ?euro=oggi; «Come pubblicato» riporta gli importi, toglie la nota ed euro dall'indirizzo",
+  async ({ open }) => {
     const page = await open("/", HOME_DESKTOP);
+    assert.equal(new URL(page.url()).searchParams.get("euro"), null, "una pagina non toccata non scrive l'indirizzo");
     await page.locator('#value-mode-switch [data-value-mode="real"]').click();
     await settle(page);
     assert.equal(await page.locator("#inflation-panel").isVisible(), true);
-    observe("indirizzo con la rivalutazione accesa", page.url());
-    const writtenUrl = page.url();
+    assert.equal(new URL(page.url()).searchParams.get("euro"), "oggi", "la scelta esplicita diventa condivisibile");
     await page.locator("#inflation-panel-close").click();
     await settle(page);
     assert.equal(await page.locator("#inflation-panel").isVisible(), false, "la × chiude il pannello");
@@ -1344,7 +1344,7 @@ toConfirm(
       accountSentence(LATEST_ACCOUNT.year),
       "come pubblicato: gli importi tornano e la nota sparisce"
     );
-    assert.equal(new URL(writtenUrl).searchParams.get("euro"), null, "il comando in cima non scrive ?euro=oggi");
+    assert.equal(new URL(page.url()).searchParams.get("euro"), null, "«Come pubblicato» toglie euro dall'indirizzo");
   }
 );
 
@@ -1440,11 +1440,11 @@ check(run, "HOME-24", "aperto «Tutte le voci di spesa», cambiare anno lascia l
   );
 });
 
-toConfirm(
+check(
   run,
   "HOME-25",
-  "toccare «Interessi e oneri sul debito» apre il dettaglio con il nome ufficiale e il suo importo, uguale a quello della riga",
-  async ({ open, observe }) => {
+  "toccare «Interessi e oneri sul debito» apre il dettaglio col nome riscritto, «Nel rendiconto: …» col nome ufficiale e il suo importo, uguale a quello della riga",
+  async ({ open }) => {
     const page = await open("/", HOME_PHONE);
     const row = page.locator('button[data-ledger-row][data-child-code="7"]');
     const official = must(
@@ -1458,11 +1458,9 @@ toConfirm(
     const detail = page.locator("#sankey-detail");
     assert.equal(await detail.isVisible(), true, "il dettaglio si apre");
     const copy = await textOf(page.locator("#detail-copy"));
-    assert.ok(copy.includes("Oneri del debito pubblico"), `il nome ufficiale è nel dettaglio: ${copy}`);
+    assert.ok(copy.includes(`Nel rendiconto: “${official.label}”`), `il nome ufficiale è raggiungibile sotto il titolo: ${copy}`);
     assert.ok(copy.includes(billions(official.value)), `l'importo ${billions(official.value)} è nel dettaglio: ${copy}`);
-    const title = await textOf(page.locator("#detail-copy h3"));
-    observe("titolo del dettaglio", title);
-    assert.equal(title, "Oneri del debito pubblico", "il nome ufficiale è il titolo");
+    assert.equal(await textOf(page.locator("#detail-copy h3")), "Interessi e oneri sul debito", "il titolo è il nome riscritto");
   }
 );
 
@@ -1479,10 +1477,10 @@ check(run, "HOME-26", "toccare «Entrate tributarie» apre il dettaglio e la × 
 });
 
 for (const theme of ["light", "dark"] as const) {
-  knownDefect(
+  check(
     run,
     "HOME-27",
-    `nel 2023 la riga delle entrate scende in rosso col meno vero e la parola; le spese restano grigie; «Da finanziare» resta nell'inchiostro (tema ${theme})`,
+    `nel 2023 le righe di variazione sono tutte e due in --muted, la entrata col meno vero e la parola; «Da finanziare» resta nell'inchiostro, il rosso sta nella barra (tema ${theme})`,
     async ({ open }) => {
       const page = await open("/", { ...HOME_PHONE, theme });
       await page.locator("#account-year").selectOption("2023");
@@ -1520,8 +1518,9 @@ for (const theme of ["light", "dark"] as const) {
           negative: probe("--negative")
         };
       });
-      assert.equal(colors.revenueChange, colors.negativeInk, "entrate: --negative-ink");
-      assert.notEqual(colors.spendingChange, colors.negativeInk, "spese: non rosso");
+      assert.equal(colors.revenueChange, colors.muted, "entrate: --muted, come ogni variazione ordinaria");
+      assert.equal(colors.spendingChange, colors.muted, "spese: --muted");
+      assert.notEqual(colors.revenueChange, colors.negativeInk, "entrate: non in --negative-ink");
       assert.equal(colors.gap, colors.taxes, "«Da finanziare» nell'inchiostro delle altre voci");
       assert.notEqual(colors.gap, colors.negativeInk, "l'importo non è rosso");
       assert.equal(colors.gapBar, colors.negative, "il rosso sta nella barra");
