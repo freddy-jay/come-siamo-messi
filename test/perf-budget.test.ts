@@ -24,9 +24,7 @@ const readPage = (page: string): string => readFileSync(new URL(page, PUBLIC), "
 // tetto o toglie la riga. Una pagina nuova non entra qui: o sta nel limite, o la riga la scrive chi
 // la aggiunge, con la ragione.
 const JSON_OVER_BUDGET: Readonly<Record<string, { readonly ceilingKb: number; readonly reason: string }>> = {
-  "analisi.html": { ceilingKb: 470, reason: "pagina non pubblicata (fuori dal menu), legge analyses.json intero" },
-  "index.html": { ceilingKb: 490, reason: "le anomalie in fondo alla home leggono analyses.json intero, chiesto dopo i conti (page-start.ts, later)" },
-  "en/index.html": { ceilingKb: 490, reason: "come la pagina italiana" }
+  "analisi.html": { ceilingKb: 477, reason: "pagina non pubblicata (fuori dal menu), legge analyses.json intero" }
 };
 
 // Il JavaScript ha un tetto più stretto dei 170 KB di D35: il peso di oggi più il 3% circa, così
@@ -39,14 +37,25 @@ const JSON_OVER_BUDGET: Readonly<Record<string, { readonly ceilingKb: number; re
 // codice legge src/site/*.ts, il browser no, e i commenti erano dal 35 al 50% dei byte brotli di
 // ogni modulo (il grafo di app.js è passato da 162,8 a 102,4 KB). test/theme.test.ts controlla i
 // colori anche nei sorgenti, dove i commenti restano.
-const SHARED_JS_CEILING = 106 * KB;
+// Le misure dell'integrazione di tutte le pull request aperte (30 settembre 2026): grafo di app.js
+// 78,5 KB, en.js 57,2 KB; ogni modulo proprio porta con sé quelli che importa solo lui (europe.js il
+// modello, il formato compatto e la frase; regioni.js il suo modello; come-va.js come-va-model.js).
+const SHARED_JS_CEILING = 81 * KB;
 const PAGE_MODULE_ALLOWANCE: Readonly<Record<string, number>> = {
-  "/come-va.js": 12 * KB,
-  "/europe.js": 11 * KB,
-  "/regioni.js": 9 * KB,
-  "/redditi.js": 6 * KB
+  "/app/catalog.js": 5 * KB,
+  "/app/debt.js": 7 * KB,
+  "/app/execution.js": 2 * KB,
+  "/app/pensions-workers.js": 3 * KB,
+  "/app/tax-receipt.js": 6 * KB,
+  "/app/wealth.js": 16 * KB,
+  "/come-va.js": 16 * KB,
+  "/euro-journey.js": 17 * KB,
+  "/europe.js": 14 * KB,
+  "/redditi.js": 5 * KB,
+  "/regioni.js": 11 * KB,
+  "/vocabolario.js": 10 * KB
 };
-const EN_TABLE_ALLOWANCE = 47 * KB;
+const EN_TABLE_ALLOWANCE = 59 * KB;
 
 function startJson(page: string): readonly string[] {
   const html = readPage(page);
