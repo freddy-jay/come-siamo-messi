@@ -33,7 +33,9 @@ import {
   isTerritorialAccountsSnapshot,
   isWealthSnapshot
 } from "./types.ts";
-import { PortalError, SnapshotError, must, mustBe } from "./errors.ts";
+import { PortalError, SnapshotError, assertNever, must, mustBe } from "./errors.ts";
+import { mainPage } from "./page-start.ts";
+import { echartsReady } from "./echarts.ts";
 import { writeValueModeUrl } from "./app/chart-state.ts";
 import { renderExecutionSummary } from "./app/execution.ts";
 import { bindHomeMedia, closeAccountDetail, renderAccounts, renderAnalyses, renderDriverPanel, renderHistory, renderSankey } from "./app/home.ts";
@@ -452,8 +454,14 @@ function bindEvents(context: AppContext): void {
 // Il confine dei dati: nessuno snapshot entra nel sito senza la sua guardia. La guardia
 // controlla le chiavi di primo livello (la validazione profonda l'ha già fatta lo script
 // di sync) e chi chiama riceve un valore già del tipo giusto, senza asserzioni.
+//
+// La richiesta è quella predefinita, senza opzioni di cache: è identica al <link rel="preload"
+// as="fetch" crossorigin> che la testata di ogni pagina apre per lo stesso indirizzo, e il browser
+// riusa la risposta già partita invece di scaricarla una seconda volta. Con cache: "no-store" il
+// precarico andava sprecato e ogni visita riscaricava il JSON intero; ora il server lo manda con
+// no-cache e il browser lo rivalida (un 304 di poche centinaia di byte se non è cambiato).
 export async function fetchJson<T>(path: string, guard: SnapshotGuard<T>): Promise<T> {
-  const response = await fetch(path, { cache: "no-store" });
+  const response = await fetch(path);
   if (!response.ok) throw new SnapshotError(path, `HTTP ${response.status} da ${path}`);
   const payload: unknown = await response.json();
   if (!guard(payload)) throw new SnapshotError(path, `Struttura inattesa nello snapshot ${path}`);
@@ -651,25 +659,60 @@ async function initializeVocabulary(context: AppContext): Promise<void> {
   mountVocabulary(root, { t, locale: LOCALE_TAG, pages: NAV_LINKS, fetchJson });
 }
 
+async function initializeIncomePage(context: AppContext): Promise<void> {
+  bindEvents(context);
+  const { initializeIncome } = await import("./redditi.ts");
+  await initializeIncome({ t, locale: LOCALE_TAG });
+}
+
 async function initialize(context: AppContext): Promise<void> {
   const { elements } = context;
   try {
-    if (document.getElementById("income-form")) {
-      bindEvents(context);
-      const { initializeIncome } = await import("./redditi.ts");
-      await initializeIncome({ t, locale: LOCALE_TAG });
-    } else if (document.querySelector("[data-vocabulary]")) await initializeVocabulary(context);
-    else if (elements.pensionsPlayground) await initializePensions(context);
-    else if (elements.debtPlayground) await initializeDebt(context);
-    else if (elements.wealthPlayground) await initializeWealth(context);
-    else if (elements.executionSummary) await initializeExecution(context);
-    else if (elements.analysisDeck) await initializeAnalysis(context);
-    else if (elements.taxForm) await initializeTaxes(context);
-    else if (elements.grid) await initializeCatalog(context);
-    // La pagina Europa monta il suo modulo a parte (initializeEuropeComparison), ma menu,
-    // hamburger e tasti condivisi vivono in bindEvents: senza questa riga il menu resta muto.
-    else if (document.querySelector("[data-europe], [data-regions], [data-come-va], [data-euro-journey]")) bindEvents(context);
-    else await initializeHome(context);
+    // La pagina si riconosce con i selettori di src/site/page-start.ts, gli stessi da cui
+    // scripts/build-preloads.ts ricava i precarichi della testata.
+    const page = mainPage(selector => document.querySelector(selector) !== null);
+    switch (page) {
+      case "income":
+        await initializeIncomePage(context);
+        break;
+      case "pensions":
+        await initializePensions(context);
+        break;
+      case "debt":
+        await initializeDebt(context);
+        break;
+      case "wealth":
+        await initializeWealth(context);
+        break;
+      case "execution":
+        await initializeExecution(context);
+        break;
+      case "analysis":
+        await initializeAnalysis(context);
+        break;
+      case "taxes":
+        await initializeTaxes(context);
+        break;
+      case "catalog":
+        await initializeCatalog(context);
+        break;
+      case "vocabulary":
+        await initializeVocabulary(context);
+        break;
+      // Europa, regioni e come-va montano il loro modulo a parte (initializeEuropeComparison e
+      // le altre qui sotto), ma menu, hamburger e tasti condivisi vivono in bindEvents: senza
+      // questa riga il menu resta muto.
+      // Le pagine senza dati (static, la 404) uguale: menu e piè di pagina e basta.
+      case "ownModule":
+      case "static":
+        bindEvents(context);
+        break;
+      case "home":
+        await initializeHome(context);
+        break;
+      default:
+        assertNever(page, "pagina");
+    }
   } catch (error) {
     console.error(error);
     // Sul catalogo il solo riquadro rosso in basso a destra lasciava i puntini nei
@@ -698,7 +741,8 @@ async function initializeEuropeComparison(): Promise<void> {
   const root = document.querySelector("[data-europe]");
   if (!root) return;
   try {
-    const [snapshot, { mountEuropeComparison }] = await Promise.all([fetchJson("/data/europe.json", isEuropeSnapshot), import("./europe.ts")]);
+    // Il confronto è fatto di grafici: la libreria parte insieme ai dati, non dopo.
+    const [snapshot, { mountEuropeComparison }] = await Promise.all([fetchJson("/data/europe.json", isEuropeSnapshot), import("./europe.ts"), echartsReady()]);
     // Il restringimento sta dentro il try apposta: se [data-europe] non fosse un nodo HTML
     // il codice di prima falliva qui su root.dataset, e il catch mostrava il messaggio di
     // ripiego. Con mustBe cambia il tipo dell'errore, non la strada che prende.
@@ -719,6 +763,10 @@ async function initializeEuropeComparison(): Promise<void> {
     console.error(error);
     root.textContent = t`Il confronto europeo non è disponibile in questo momento. Riprova ricaricando la pagina.`;
     root.setAttribute("role", "alert");
+  } finally {
+    // Disegnato o fallito, il riquadro non è più in attesa: main:has([aria-busy]) in styles.css
+    // smette di tenere uno schermo intero per lui.
+    root.removeAttribute("aria-busy");
   }
 }
 
@@ -742,7 +790,9 @@ async function initializeRegions(): Promise<void> {
         console.error(error);
         return null;
       }),
-      import("./regioni.ts")
+      import("./regioni.ts"),
+      // La pagina è un grafico: la libreria parte insieme ai dati, non dopo.
+      echartsReady()
     ]);
     // Come per Europa: la pulizia del montaggio di prima (osservatore e tre istanze ECharts) si
     // chiama prima di rimontare, altrimenti ogni cambio di tema lasciava tre grafici in memoria.
@@ -757,6 +807,9 @@ async function initializeRegions(): Promise<void> {
     console.error(error);
     root.textContent = t`I dati sulle regioni non sono disponibili in questo momento. Riprova ricaricando la pagina.`;
     root.setAttribute("role", "alert");
+  } finally {
+    // Come per il confronto europeo: finita l'attesa, il riquadro non tiene più il posto.
+    root.removeAttribute("aria-busy");
   }
 }
 
@@ -768,7 +821,8 @@ async function initializeComeVa(): Promise<void> {
   const root = document.querySelector("[data-come-va]");
   if (!root) return;
   try {
-    const [snapshot, { mountComeVa }] = await Promise.all([fetchJson("/data/come-va.json", isComeVaSnapshot), import("./come-va.ts")]);
+    // La frase d'apertura è già nell'HTML, il resto sono grafici: la libreria parte insieme ai dati.
+    const [snapshot, { mountComeVa }] = await Promise.all([fetchJson("/data/come-va.json", isComeVaSnapshot), import("./come-va.ts"), echartsReady()]);
     const drawComeVa = (): void => {
       mountComeVa(root, snapshot, { t, locale: LOCALE_TAG });
     };

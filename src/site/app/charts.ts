@@ -28,7 +28,7 @@ import {
 } from "../chart-theme.ts";
 import { t } from "./i18n.ts";
 import { inflationCoverageNote, realFactor, samePriceBasis } from "./inflation.ts";
-import { echartsLibrary } from "../echarts.ts";
+import { drawWhenEchartsArrives, echartsLibrary } from "../echarts.ts";
 import { createYearControls, mountYearControls } from "./chart-controls.ts";
 import { readChartCompare, writeChartCompare } from "./chart-state.ts";
 import type {
@@ -295,8 +295,14 @@ export function renderEchartsTimeLine(
     anatomy = false,
     missingNote = null
   } = options;
+  if (!container) return;
   const library = echartsLibrary();
-  if (!library || !container) return;
+  if (!library) {
+    drawWhenEchartsArrives(container, () => {
+      renderEchartsTimeLine(ctx, container, points, selectedYear, options);
+    });
+    return;
+  }
   const theme = siteTheme();
   // Con la rivalutazione accesa, gli anni che l'indice ISTAT non copre restano in euro come
   // pubblicati: non si nascondono, si disegnano tratteggiati su una serie loro, e la linea si
@@ -670,8 +676,14 @@ export interface MiniBarOptions {
 }
 
 export function renderEchartsSparkline(container: HTMLElement | null, bars: readonly MiniBar[], options: MiniBarOptions): void {
+  if (!container || !bars.length) return;
   const library = echartsLibrary();
-  if (!library || !container || !bars.length) return;
+  if (!library) {
+    drawWhenEchartsArrives(container, () => {
+      renderEchartsSparkline(container, bars, options);
+    });
+    return;
+  }
   const { ariaTitle, formatValue, axis = false, highlight, shape = "bars" } = options;
   const chart = chartFor(library, container);
   const theme = siteTheme();
@@ -802,8 +814,14 @@ export function mountStackedBar(
   onSelectKey: (key: string) => void
 ): void {
   const node = stage.querySelector(".stack-echart");
+  if (node === null) return;
   const library = echartsLibrary();
-  if (!library || node === null) return;
+  if (!library) {
+    drawWhenEchartsArrives(node, () => {
+      mountStackedBar(ctx, stage, items, selectedKey, onSelectKey);
+    });
+    return;
+  }
   const container = mustBe(node, HTMLElement, ".stack-echart");
   const chart = chartFor(library, container);
   const theme = siteTheme();
@@ -952,8 +970,14 @@ export function mountCategoryBars(
   base?: number
 ): void {
   const node = stage.querySelector(".stage-echart");
+  if (node === null) return;
   const library = echartsLibrary();
-  if (!library || node === null) return;
+  if (!library) {
+    drawWhenEchartsArrives(node, () => {
+      mountCategoryBars(ctx, stage, items, selectedKey, onSelectKey);
+    });
+    return;
+  }
   const container = mustBe(node, HTMLElement, ".stage-echart");
   const chart = chartFor(library, container);
   const theme = siteTheme();

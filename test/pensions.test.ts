@@ -314,7 +314,9 @@ void test("la pagina delle pensioni apre con la risposta e tiene schede e dettag
   for (const page of ["../public/pensioni.html", "../public/en/pensioni.html"]) {
     const html = await readFile(new URL(page, import.meta.url), "utf8");
     assert.match(html, /id="pensioni"/);
-    assert.match(html, /<b id="pensioni-intro-answer"><\/b>/, `${page}: la frase-risposta la scrive il codice dai dati`);
+    // La frase-risposta viene dai dati ma è già nell'HTML: la scrive scripts/build-leads.ts dopo ogni
+    // sync (test/leads.test.ts controlla che sia quella dello snapshot), e il codice la riscrive uguale.
+    assert.match(html, /<b id="pensioni-intro-answer" data-lead="pensions">[^<]*\d[^<]*<\/b>/, `${page}: la frase-risposta, con la cifra, sta già nell'HTML`);
     assert.match(html, /ESSPROS \([^)]+\)/, `${page}: ESSPROS spiegato fra parentesi la prima volta`);
     assert.doesNotMatch(html, /id="value-mode-switch"/, `${page}: il comando in cima alla pagina è l’interruttore dentro le schede`);
     assert.doesNotMatch(html, /id="pensions-deck"|role="tablist"|class="section-links"/, `${page}: niente mazzo né ancore sotto la prima scheda`);

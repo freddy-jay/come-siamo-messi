@@ -10,7 +10,7 @@
     "rewriteRelativeImportExtensions": true,
     "allowImportingTsExtensions": true,
     "noEmitOnError": true,
-    "removeComments": false,
+    "removeComments": true,
     "newLine": "lf"
   },
   "include": ["src/site/**/*.ts"]

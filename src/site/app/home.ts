@@ -9,7 +9,7 @@ import { assertNever, must, mustBe } from "../errors.ts";
 import { glossaryLink } from "../glossary.ts";
 import type { AccountAmounts, AccountDetailId, AccountDetailItem, AccountDetails, DriverMeasure, StateAccountRow } from "../types.ts";
 import { renderEchartsTimeLine, type TimeLinePoint } from "./charts.ts";
-import { echartsLibrary } from "../echarts.ts";
+import { drawWhenEchartsArrives, echartsLibrary } from "../echarts.ts";
 import type { EChartsGraphicText, EChartsInstance, EChartsItemStyle, EChartsLabel } from "../echarts.ts";
 import {
   axisNumberFormatter,
@@ -486,8 +486,14 @@ export function renderSankey(ctx: AppContext): void {
   renderAccountAnswer(ctx, selected);
   renderAccountLedger(ctx, selected, previous, total);
   const container = elements.accountSankey;
+  if (!container) return;
   const library = echartsLibrary();
-  if (!library || !container) return;
+  if (!library) {
+    drawWhenEchartsArrives(container, () => {
+      renderSankey(ctx);
+    });
+    return;
+  }
   if (!compact || state.accountFlowOpen) {
     const chart: EChartsInstance<SankeyDatum> =
       library.getInstanceByDom<SankeyDatum>(container) ?? library.init<SankeyDatum>(container, null, { renderer: "svg" });
