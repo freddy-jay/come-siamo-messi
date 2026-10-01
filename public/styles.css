@@ -2395,6 +2395,8 @@ dialog h3 { margin-top: 32px; }
      cifre di contorno (un .skeleton-metric per cifra, scritto nell'HTML) e l'interruttore degli
      euro (.skeleton-switch). Le sagome le sostituisce il primo disegno della scheda. */
 main:has([aria-busy="true"]) { min-height: 100vh; }
+/* Su desktop la colonna della risposta è larga quanto il suo contenuto: vuota, la sagoma sparirebbe. */
+.analysis-playground[data-skeleton][aria-busy="true"] > .playground-head > div:first-child { flex: 1; }
 .analysis-playground[data-skeleton][aria-busy="true"] .playground-answer:empty {
   display: block; font-size: 14px; line-height: 1.45;
   min-height: calc(3lh + 1.1 * var(--type-answer) + 2 * 4px);
