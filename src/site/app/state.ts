@@ -143,5 +143,11 @@ function euroView(): EuroUnitView {
 }
 
 export function unitView(ctx: AppContext, key: UnitKey, baseId: ShareBaseId): UnitView {
-  return unitMode(ctx, key) === "share" ? shareView(SHARE_BASES[baseId]) : euroView();
+  return unitViewFor(unitMode(ctx, key), baseId);
+}
+
+// La stessa vista per una scheda che tiene la misura nella sua scelta (e quindi nell'URL), come
+// gli interessi su /debito-pubblico, invece che nel registro delle unità.
+export function unitViewFor(mode: UnitMode, baseId: ShareBaseId): UnitView {
+  return mode === "share" ? shareView(SHARE_BASES[baseId]) : euroView();
 }

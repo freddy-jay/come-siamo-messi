@@ -1,0 +1,141 @@
+// Che cosa chiede ogni pagina appena si apre: gli snapshot e il modulo proprio. È scritto qui una
+// volta sola perché lo leggono in tre: src/site/app.ts, che riconosce la pagina con questi stessi
+// selettori; scripts/build-preloads.ts, che ne ricava i <link rel="preload"> e
+// <link rel="modulepreload"> nella testata di ogni pagina, così il browser chiede i dati mentre
+// scarica ancora app.js invece di aspettarlo; test/preloads.test.ts, che controlla che gli
+// indirizzi scritti qui siano proprio quelli che il codice chiede (i letterali "/data/…" dentro la
+// funzione che carica la pagina) e che ogni pagina abbia la testata rigenerata.
+//
+// Foglia senza dipendenze e senza DOM: la caricano anche Node e i test.
+
+// La pagina principale: una sola per documento, riconosciuta nell'ordine di MAIN_PAGES (il primo
+// selettore presente vince, come nella catena di if che c'era in app.ts). "ownModule" sono le
+// pagine che montano un modulo proprio (europa, regioni, lavoro, crescita, pressione fiscale,
+// il viaggio di un euro):
+// la parte principale lì lega solo il menu. "static" sono le pagine senza dati (la 404): menu e
+// piè di pagina, nient'altro. "home" è il ripiego, senza selettore.
+export type MainPageId =
+  "income" | "pensions" | "debt" | "wealth" | "execution" | "analysis" | "taxes" | "catalog" | "vocabulary" | "ownModule" | "static" | "home";
+
+// Le parti che si montano da sole, accanto alla pagina principale: il confronto europeo vive
+// anche dentro /debito-pubblico, il carosello delle domande solo in home.
+export type SideFeatureId = "europe" | "europeDebt" | "regions" | "comeVa" | "euroJourney" | "carousel";
+
+// Un indirizzo che cambia con la lingua: l'atlante del catalogo ha la copia tradotta.
+export interface LocalizedPath {
+  readonly it: string;
+  readonly en: string;
+}
+
+export type StartPath = string | LocalizedPath;
+
+export interface StartEntry {
+  // Il selettore che riconosce la pagina (null solo per la home, il ripiego).
+  readonly selector: string | null;
+  // Gli snapshot chiesti appena la pagina parte: si precaricano.
+  readonly data: readonly StartPath[];
+  // Gli snapshot che la pagina chiede apposta dopo il primo disegno, perché pesano e servono più
+  // in basso: non si precaricano, così non tolgono banda alla risposta in cima.
+  readonly later: readonly StartPath[];
+  // Il modulo caricato con import() dinamico, come lo emette tsc sotto public/.
+  readonly module: string | null;
+}
+
+export const MAIN_PAGES: readonly (readonly [MainPageId, StartEntry])[] = [
+  ["income", { selector: "#income-form", data: ["/data/income.json"], later: [], module: "/redditi.js" }],
+  [
+    "pensions",
+    {
+      selector: "#pensions-playground",
+      data: ["/data/state-account.json", "/data/inflation.json", "/data/pensions.json"],
+      later: [],
+      // La scheda degli occupati per pensionato: solo qui, non nel grafo di app.js.
+      module: "/app/pensions-workers.js"
+    }
+  ],
+  ["debt", { selector: "#debt-playground", data: ["/data/state-account.json", "/data/inflation.json", "/data/debt.json"], later: [], module: "/app/debt.js" }],
+  [
+    "wealth",
+    {
+      selector: "#wealth-playground",
+      data: ["/data/state-account.json", "/data/inflation.json", "/data/wealth.json", "/data/households.json"],
+      later: [],
+      module: "/app/wealth.js"
+    }
+  ],
+  [
+    // execution.json: il ritaglio di analyses.json che legge /previsto-e-speso (sync-analyses.ts).
+    "execution",
+    { selector: "#execution-summary", data: ["/data/execution.json"], later: [], module: "/app/execution.js" }
+  ],
+  [
+    "analysis",
+    {
+      selector: "#analysis-deck",
+      data: ["/data/state-account.json", "/data/inflation.json", "/data/households.json", "/data/analyses.json"],
+      later: [],
+      module: null
+    }
+  ],
+  ["taxes", { selector: "#tax-form", data: ["/data/state-account.json"], later: [], module: "/app/tax-receipt.js" }],
+  // Il primo disegno legge catalog-families.json (le famiglie, senza le pubblicazioni); catalog.json
+  // arriva solo se il lettore chiede le pubblicazioni (loadFullCatalog in app.ts): non è un dato
+  // d'avvio, quindi non sta né in data né in later.
+  [
+    "catalog",
+    {
+      selector: "#dataset-grid",
+      data: ["/data/catalog-families.json", { it: "/data/atlas.json", en: "/data/atlas.en.json" }],
+      later: [],
+      module: "/app/catalog.js"
+    }
+  ],
+  // Il vocabolario chiede i suoi snapshot solo quando il lettore apre un esempio: all'avvio nessuno.
+  ["vocabulary", { selector: "[data-vocabulary]", data: [], later: [], module: "/vocabolario.js" }],
+  ["ownModule", { selector: "[data-europe], [data-regions], [data-come-va], [data-euro-journey]", data: [], later: [], module: null }],
+  ["static", { selector: "[data-static-page]", data: [], later: [], module: null }],
+  // La home non chiede più analyses.json: serviva alle anomalie, che non ci sono più (#37).
+  ["home", { selector: null, data: ["/data/state-account.json", "/data/inflation.json"], later: [], module: null }]
+];
+
+export const SIDE_FEATURES: readonly (readonly [SideFeatureId, StartEntry])[] = [
+  // /europa legge tutto il confronto; dentro /debito-pubblico il confronto è fermo sul debito e
+  // legge la sua fetta di europe.json (scripts/sync-europe.ts, debtSlice).
+  ["europe", { selector: "[data-europe-full]", data: ["/data/europe.json"], later: [], module: "/europe.js" }],
+  ["europeDebt", { selector: "[data-europe-debt]", data: ["/data/europe-debt.json"], later: [], module: "/europe.js" }],
+  [
+    "regions",
+    {
+      selector: "[data-regions]",
+      data: ["/data/territorial-accounts.json", "/data/state-spending-regions.json", "/data/inflation.json"],
+      later: [],
+      module: "/regioni.js"
+    }
+  ],
+  ["comeVa", { selector: "[data-come-va]", data: ["/data/come-va.json"], later: [], module: "/come-va.js" }],
+  ["euroJourney", { selector: "[data-euro-journey]", data: ["/data/euro-journey.json", "/data/inflation.json"], later: [], module: "/euro-journey.js" }],
+  [
+    "carousel",
+    {
+      selector: "[data-question-carousel]",
+      data: ["/data/debt.json", "/data/pensions.json", "/data/come-va.json", "/data/wealth.json", "/data/income.json"],
+      later: [],
+      module: null
+    }
+  ]
+];
+
+// La pagina principale del documento: has dice se un selettore c'è (nel browser querySelector,
+// nei test una ricerca nel testo dell'HTML).
+export function mainPage(has: (selector: string) => boolean): MainPageId {
+  for (const [id, entry] of MAIN_PAGES) if (entry.selector !== null && has(entry.selector)) return id;
+  return "home";
+}
+
+export function sideFeatures(has: (selector: string) => boolean): readonly SideFeatureId[] {
+  return SIDE_FEATURES.filter(([, entry]) => entry.selector !== null && has(entry.selector)).map(([id]) => id);
+}
+
+export function startPath(path: StartPath, lang: "it" | "en"): string {
+  return typeof path === "string" ? path : path[lang];
+}

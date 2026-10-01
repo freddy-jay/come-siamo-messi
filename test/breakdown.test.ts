@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { GROUPS } from "../scripts/sync-wealth.ts";
 import { breakdownShare, breakdownTotal, pickBreakdown } from "../src/site/breakdown.ts";
-import { WEALTH_GROUP_KEYS, hasCompleteWealthGroups } from "../src/site/wealth-model.ts";
+import { WEALTH_GROUP_KEYS, hasCompleteWealthGroups, parseWealthAmount } from "../src/site/wealth-model.ts";
 import { numberFormat } from "../src/site/text.ts";
 import { isDebtSnapshot, isWealthSnapshot, type DebtHoldersRow, type DebtSnapshot, type WealthSnapshot } from "../src/site/types.ts";
 import { must } from "../src/site/errors.ts";
@@ -111,6 +111,23 @@ void test("la ripartizione per fasce è completa solo con tutte e sei le fasce, 
   }
 });
 
+// «Dove ti collochi?» mostra il patrimonio con i separatori delle migliaia («178.112»), e legge
+// quello che il lettore scrive con o senza: punto, virgola, apostrofo, spazio, «€», il meno
+// tipografico, i decimali. Un testo che non è un numero non diventa un patrimonio.
+void test("il campo del patrimonio legge i numeri come li scrive una persona", () => {
+  assert.equal(parseWealthAmount("178112"), 178112);
+  assert.equal(parseWealthAmount("178.112"), 178112);
+  assert.equal(parseWealthAmount("178,112"), 178112, "la virgola delle migliaia in inglese");
+  assert.equal(parseWealthAmount("1.250.000 €"), 1250000);
+  assert.equal(parseWealthAmount("1 250 000"), 1250000);
+  assert.equal(parseWealthAmount("1'250'000"), 1250000);
+  assert.equal(parseWealthAmount("178.112,50"), 178112.5);
+  assert.equal(parseWealthAmount("−15.000"), -15000, "un patrimonio netto negativo, con il meno tipografico");
+  assert.equal(parseWealthAmount(""), null);
+  assert.equal(parseWealthAmount("abc"), null);
+  assert.equal(parseWealthAmount("12.34.5"), null, "gruppi che non sono migliaia");
+});
+
 // /debito-pubblico: nelle scomposizioni la cifra grande è la voce scelta, non il totale dell'anno.
 // debtSliceAnswer (app/debt.ts) stampa quello che pickBreakdown sceglie: la voce, il totale delle
 // barre e la quota. La voce di partenza (la prima barra) non sta nella scelta del lettore: la si
@@ -178,14 +195,14 @@ void test("le barre delle fasce dicono la quota della risposta, come la pubblica
     const label = must(/aria-label="([^"]*)"/.exec(markup)?.[1], "frase dell'immagine");
     return new Map(bars.map(bar => [bar.key, must(new RegExp(`${bar.short} ([\\d.,]+)%`).exec(label)?.[1], `quota di ${bar.key}`)]));
   };
-  const withBase = categoryBarStage(bars, top, "Ricchezza netta per fascia di famiglie", "slice", base, "source");
+  const withBase = categoryBarStage(bars, top, "Ricchezza netta per fascia di famiglie", { base, sharesFrom: "source" });
   const published = sharesOf(withBase);
   for (const bar of bars) assert.equal(published.get(bar.key), oneDecimal.format(bar.published), `${bar.key}: la barra dice la quota pubblicata`);
   assert.match(withBase, /<p class="bar-list-note">Quote come le pubblica la fonte\.<\/p>/, "la riga sotto le barre dice che le quote sono della fonte");
   assert.doesNotMatch(withBase, /calcolo del portale/, "e non le chiama un calcolo del portale");
   const publishedSum = bars.reduce((sum, bar) => sum + bar.published, 0);
   if (Math.abs(publishedSum - 100) >= 0.05) {
-    const withoutBase = sharesOf(categoryBarStage(bars, top, "Ricchezza netta per fascia di famiglie", "slice"));
+    const withoutBase = sharesOf(categoryBarStage(bars, top, "Ricchezza netta per fascia di famiglie"));
     assert.ok(
       bars.some(bar => withoutBase.get(bar.key) !== oneDecimal.format(bar.published)),
       "senza la base le quote si riportano a cento e almeno una cambia"

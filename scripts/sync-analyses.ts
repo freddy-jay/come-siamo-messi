@@ -13,6 +13,7 @@ import type {
   CatalogResource,
   CatalogSnapshot,
   EmploymentBlock,
+  ExecutionSnapshot,
   EmploymentContract,
   EuropeanFundsBlock,
   EuropeanFundsQuarter,
@@ -1058,12 +1059,37 @@ async function readCatalog(path: string): Promise<CatalogSnapshot> {
   return payload;
 }
 
+// Le pubblicazioni che /previsto-e-speso cita: le stesse due che legge (rendiconto delle spese e
+// delle entrate).
+const EXECUTION_ROLES: readonly string[] = ["budget-execution", "revenue-collection"];
+
+// execution.json: la parte di analyses.json che legge /previsto-e-speso, così la pagina scarica il
+// rendiconto voce per voce e non i 4,4 MB delle altre analisi. Stessi valori, nessun calcolo: un
+// test controlla che il file pubblicato sia proprio questo ritaglio di analyses.json.
+export function buildExecutionSnapshot(analyses: ExecutionSnapshot): ExecutionSnapshot {
+  return {
+    source: {
+      name: analyses.source.name,
+      retrievedAt: analyses.source.retrievedAt,
+      datasets: analyses.source.datasets.filter(dataset => EXECUTION_ROLES.includes(dataset.role))
+    },
+    budgetExecution: analyses.budgetExecution,
+    revenueCollection: analyses.revenueCollection
+  };
+}
+
 export interface SyncAnalysesOptions {
   readonly catalogPath?: string;
   readonly output?: string;
+  // Il ritaglio per /previsto-e-speso; di norma accanto ad analyses.json.
+  readonly executionOutput?: string;
 }
 
-export async function syncAnalyses({ catalogPath = DEFAULT_CATALOG, output = DEFAULT_OUTPUT }: SyncAnalysesOptions = {}): Promise<AnalysesSnapshot> {
+export async function syncAnalyses({
+  catalogPath = DEFAULT_CATALOG,
+  output = DEFAULT_OUTPUT,
+  executionOutput = resolve(dirname(output), "execution.json")
+}: SyncAnalysesOptions = {}): Promise<AnalysesSnapshot> {
   const catalog = await readCatalog(catalogPath);
   const sources: AnalysesDataset[] = [];
   const budgetCollection = await syncBudgetAndCollection(catalog, sources);
@@ -1095,6 +1121,11 @@ export async function syncAnalyses({ catalogPath = DEFAULT_CATALOG, output = DEF
   await writeFile(temporary, `${JSON.stringify(snapshot, null, 2)}\n`);
   await rename(temporary, output);
   console.log(`Snapshot analisi scritto in ${output}.`);
+  // Stessa scrittura atomica per il ritaglio: compatto, perché lo scarica il telefono.
+  const executionTemporary = `${executionOutput}.tmp`;
+  await writeFile(executionTemporary, `${JSON.stringify(buildExecutionSnapshot(snapshot))}\n`);
+  await rename(executionTemporary, executionOutput);
+  console.log(`Ritaglio per /previsto-e-speso scritto in ${executionOutput}.`);
   return snapshot;
 }
 

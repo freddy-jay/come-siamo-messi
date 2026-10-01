@@ -28,7 +28,7 @@ import {
 } from "../chart-theme.ts";
 import { t } from "./i18n.ts";
 import { inflationCoverageNote, realFactor, samePriceBasis } from "./inflation.ts";
-import { echartsLibrary } from "../echarts.ts";
+import { drawWhenEchartsArrives, echartsLibrary } from "../echarts.ts";
 import { createYearControls, mountYearControls } from "./chart-controls.ts";
 import { readChartCompare, writeChartCompare } from "./chart-state.ts";
 import type {
@@ -39,7 +39,8 @@ import type {
   EChartsLike,
   EChartsMarkArea,
   EChartsMarkAreaBound,
-  EChartsMarkLineItem
+  EChartsMarkLineItem,
+  EChartsMarkPointItem
 } from "../echarts.ts";
 
 // La descrizione della libreria sta tutta in src/site/echarts.ts. Qui resta solo il passaggio
@@ -81,9 +82,7 @@ export interface TimeLineOptions {
   // allora il loro grafico resta com'era. La riga «anno · valore» sopra la tela della PR #24 non
   // c'è: nelle schede di /pensioni la risposta sopra il grafico dice già anno e valore scelti.
   readonly anatomy?: boolean | undefined;
-  // Perché un anno non ha il valore, per il riquadro di «Confronta due anni» quando uno dei due anni
-  // è un buco della serie: la scheda sa quale dato manca, il grafico no. Senza, il riquadro resta
-  // nascosto come prima.
+  // Perché un anno è un buco della serie, per il riquadro del confronto (facoltativo).
   readonly missingNote?: ((year: number) => string) | undefined;
 }
 
@@ -184,9 +183,7 @@ function compareSummary(
 ): string | null {
   const [start, end] = fromIndex <= toIndex ? [points[fromIndex], points[toIndex]] : [points[toIndex], points[fromIndex]];
   if (!start || !end) return null;
-  // Uno dei due anni è un buco della serie: la differenza non si calcola. Se la scheda sa dire
-  // quale dato manca lo si scrive in una riga, e la fascia del confronto resta disegnata; se non lo
-  // sa, il riquadro resta nascosto come prima.
+  // Un anno senza valore: niente differenza, una riga col dato che manca se la scheda la sa dire.
   if (!isFiniteValue(start.value) || !isFiniteValue(end.value)) {
     if (!missingNote) return null;
     const notes = [start, end].filter(point => !isFiniteValue(point.value)).map(point => missingNote(point.year));
@@ -195,7 +192,7 @@ function compareSummary(
   // Con la rivalutazione accesa un anno che l'indice ISTAT non copre resta in euro come
   // pubblicati: fra quello e un anno rivalutato la differenza mescolerebbe due monete.
   if (money && !samePriceBasis(ctx, start.year, end.year))
-    return `<b>${start.year} → ${end.year}</b><small>${t`Uno dei due anni è in euro come pubblicati e l’altro è rivalutato: fra due basi diverse la differenza non si calcola. Scegli due anni coperti dall’indice ISTAT dei prezzi, oppure spegni «In euro di oggi».`}</small>`;
+    return `<b>${start.year} → ${end.year}</b><small>${t`Uno dei due anni è in euro come pubblicati e l’altro è rivalutato: fra due basi diverse la differenza non si calcola. Scegli due anni coperti dall’indice ISTAT dei prezzi, oppure torna a «Come pubblicato».`}</small>`;
   const delta = end.value - start.value;
   const sign = delta > 0 ? "+" : "";
   // Su una serie di quote la differenza si misura in punti percentuali, non in percentuale:
@@ -238,7 +235,7 @@ function compareSummary(
         // Stessa regola di sopra: su valori negativi la percentuale si legge sulla grandezza.
         const realPercent = bothPositive ? changePercent(realEnd, realStart) : bothNegative ? changePercent(Math.abs(realEnd), Math.abs(realStart)) : null;
         lines.push(
-          `<small>${t`In euro di oggi il ${start.year} vale ${escapeHtml(formatValue(realStart))}: al netto dell’inflazione la differenza è ${escapeHtml(`${realSign}${formatValue(realDelta)}`)}${realPercent === null ? "" : ` (${escapeHtml(formatPercent(realPercent))})`}.`}</small>`
+          `<small>${t`Rivalutato a oggi, il ${start.year} vale ${escapeHtml(formatValue(realStart))}: al netto dell’inflazione la differenza è ${escapeHtml(`${realSign}${formatValue(realDelta)}`)}${realPercent === null ? "" : ` (${escapeHtml(formatPercent(realPercent))})`}.`}</small>`
         );
       } else {
         lines.push(`<small>${t`L’indice ISTAT non copre uno dei due anni: qui il confronto resta in euro come pubblicati.`}</small>`);
@@ -294,8 +291,14 @@ export function renderEchartsTimeLine(
     anatomy = false,
     missingNote = null
   } = options;
+  if (!container) return;
   const library = echartsLibrary();
-  if (!library || !container) return;
+  if (!library) {
+    drawWhenEchartsArrives(container, () => {
+      renderEchartsTimeLine(ctx, container, points, selectedYear, options);
+    });
+    return;
+  }
   const theme = siteTheme();
   // Con la rivalutazione accesa, gli anni che l'indice ISTAT non copre restano in euro come
   // pubblicati: non si nascondono, si disegnano tratteggiati su una serie loro, e la linea si
@@ -345,6 +348,14 @@ export function renderEchartsTimeLine(
   }
   chartState.binding = binding;
   container.setAttribute("aria-label", ariaTitle);
+  const selectedMarker = (): readonly EChartsMarkPointItem[] => {
+    const index = points.findIndex(item => item.year === selectedYear);
+    const value = points[index]?.value;
+    if (index < 0 || !isFiniteValue(value)) return [];
+    return [
+      { coord: [index, value], symbol: "circle", symbolSize: pointSize(theme, "selected"), itemStyle: selectedPoint(theme, dark), label: { show: false } }
+    ];
+  };
   const markAreas = (): EChartsMarkArea | undefined => {
     const ranges: (readonly [EChartsMarkAreaBound, EChartsMarkAreaBound])[] = [];
     if (firstProjected >= 0)
@@ -415,7 +426,11 @@ export function renderEchartsTimeLine(
               data: breakLines
             }
           : undefined,
-        markArea: markAreas()
+        markArea: markAreas(),
+        // Il punto dell'anno scelto si disegna sempre. Con molti anni e poco spazio (a 390px, 34
+        // anni) ECharts dirada i simboli della linea (showAllSymbol "auto": ne restavano 7) e
+        // quello dell'anno scelto spariva finché il lettore non toccava il grafico.
+        markPoint: { data: selectedMarker() }
       },
       {
         // Gli anni in euro come pubblicati quando la rivalutazione è accesa: tratteggiati, "non
@@ -537,7 +552,18 @@ export function renderEchartsTimeLine(
         /* niente cattura da rilasciare */
       }
     };
-    container.addEventListener("pointerup", endDrag);
+    // Un tocco o un clic sul grafico è una scelta come un anno della fila: va nell'URL subito. Il
+    // puntatore che passa sopra no (updateAxisPointer qui sotto non scrive niente).
+    container.addEventListener("pointerup", event => {
+      const tapped = dragOrigin !== null && !chartState.dragging;
+      const index = tapped && anatomy ? indexAt(event) : null;
+      endDrag(event);
+      const meta = chartState.binding;
+      const year = index === null ? undefined : meta.years[index];
+      if (year === undefined || !meta.onSelectYear) return;
+      if (year !== meta.selectedYear) meta.onSelectYear(year);
+      document.dispatchEvent(new Event("capturepagestate"));
+    });
     container.addEventListener("pointercancel", endDrag);
     // updateAxisPointer copre sia il tocco singolo sia il passaggio sul grafico:
     // sostituisce il vecchio scrub manuale. Il confronto con selectedYear evita re-render a vuoto.
@@ -588,6 +614,7 @@ export function renderEchartsTimeLine(
         if (nextYear === undefined || nextYear === meta.selectedYear) return;
         event.preventDefault();
         select(nextYear);
+        if (anatomy) document.dispatchEvent(new Event("capturepagestate"));
       });
     }
     new ResizeObserver(() => {
@@ -645,8 +672,14 @@ export interface MiniBarOptions {
 }
 
 export function renderEchartsSparkline(container: HTMLElement | null, bars: readonly MiniBar[], options: MiniBarOptions): void {
+  if (!container || !bars.length) return;
   const library = echartsLibrary();
-  if (!library || !container || !bars.length) return;
+  if (!library) {
+    drawWhenEchartsArrives(container, () => {
+      renderEchartsSparkline(container, bars, options);
+    });
+    return;
+  }
   const { ariaTitle, formatValue, axis = false, highlight, shape = "bars" } = options;
   const chart = chartFor(library, container);
   const theme = siteTheme();
@@ -694,7 +727,9 @@ export function renderEchartsSparkline(container: HTMLElement | null, bars: read
             type: "line",
             symbol: "circle",
             lineStyle: chartLine(theme, theme.primary),
-            areaStyle: { color: theme.primaryFill },
+            // Niente area sotto la linea: l'asse si adatta ai dati (scale) e non parte da zero,
+            // quindi il riempimento fino al bordo del grafico faceva sembrare enorme una crescita
+            // di pochi punti. La linea da sola dice la forma senza dire una quantità falsa.
             // Si disegna solo il punto da guardare, l'ultimo anno o quello indicato: gli altri
             // punti hanno misura zero, la linea basta a dire la forma.
             data: bars.map((bar, index) => ({
@@ -777,8 +812,14 @@ export function mountStackedBar(
   onSelectKey: (key: string) => void
 ): void {
   const node = stage.querySelector(".stack-echart");
+  if (node === null) return;
   const library = echartsLibrary();
-  if (!library || node === null) return;
+  if (!library) {
+    drawWhenEchartsArrives(node, () => {
+      mountStackedBar(ctx, stage, items, selectedKey, onSelectKey);
+    });
+    return;
+  }
   const container = mustBe(node, HTMLElement, ".stack-echart");
   const chart = chartFor(library, container);
   const theme = siteTheme();
@@ -869,6 +910,27 @@ export function mountStackedBar(
 // Chi ha fatto le quote sulle barre: il portale (il caso comune) o la fonte stessa.
 export type CategorySharesFrom = "portal" | "source";
 
+// Le cifre di un grafico a voci che non è una scomposizione (i guadagni simulati della ricchezza):
+// la scritta sulla barra, il valore nel pulsante della voce, la riga sotto le barre e la frase per
+// lo screen reader, che riceve l'elenco «voce valore» delle barre.
+export interface CategoryBarFigures {
+  readonly bar: (item: CategoryBarItem) => string;
+  readonly button: (item: CategoryBarItem) => string;
+  readonly note: string;
+  readonly aria: (values: string) => string;
+}
+
+// Le scelte di un grafico a voci, tutte facoltative. key è il nome della scelta che i pulsanti
+// scrivono ("slice"); base il cento per cento delle barre quando la fonte pubblica il totale a parte
+// (o il fondo scala fisso di un grafico che non è una scomposizione); sharesFrom chi ha fatto le
+// quote; figures le cifre di un grafico che non mostra quote.
+export interface CategoryBarOptions {
+  readonly key?: string;
+  readonly base?: number;
+  readonly sharesFrom?: CategorySharesFrom;
+  readonly figures?: CategoryBarFigures;
+}
+
 // La quota di una voce sul totale delle barre, come la si legge sulla barra.
 function categoryShare(item: CategoryBarItem, total: number): string {
   return `${decimalFormatter.format(breakdownShare(item.value, total))}%`;
@@ -886,33 +948,35 @@ function categoryShare(item: CategoryBarItem, total: number): string {
 // Il conto sta in breakdown.ts, lo stesso delle risposte delle schede, provato sotto Node.
 // sharesFrom dice chi ha fatto le quote: di solito il portale, che divide gli importi pubblicati;
 // "source" quando le barre ridanno le quote che la fonte stessa pubblica (le fasce della ricchezza),
-// e chiamarle un calcolo del portale sarebbe dire il falso sulla loro origine.
-export function categoryBarStage(
-  items: readonly CategoryBarItem[],
-  selected: CategoryBarItem,
-  ariaLabel: string,
-  key = "slice",
-  base?: number,
-  sharesFrom: CategorySharesFrom = "portal"
-): string {
+// e chiamarle un calcolo del portale sarebbe dire il falso sulla loro origine. Con figures le barre
+// non mostrano quote ma le cifre che la scheda sceglie, e la riga sotto le barre dice quali.
+export function categoryBarStage(items: readonly CategoryBarItem[], selected: CategoryBarItem, ariaLabel: string, options: CategoryBarOptions = {}): string {
+  const { key = "slice", base, sharesFrom = "portal", figures } = options;
   const total = breakdownTotal(
     items.map(item => item.value),
     base
   );
+  const barText = (item: CategoryBarItem): string => (figures ? figures.bar(item) : categoryShare(item, total));
+  const buttonText = (item: CategoryBarItem): string => (figures ? figures.button(item) : formatCompactMoney(item.value));
   // Il grafico ECharts è un'immagine sola: senza questi pulsanti la scelta di una voce passerebbe
   // solo dal click, e l'importo non si leggerebbe da nessuna parte.
   const legend = items
     .map(
       item =>
-        `<button type="button" data-stage-key="${escapeHtml(key)}" data-stage-value="${escapeHtml(item.key)}" aria-pressed="${item.key === selected.key}"><b>${escapeHtml(item.short)}</b><span>${escapeHtml(formatCompactMoney(item.value))}</span></button>`
+        `<button type="button" data-stage-key="${escapeHtml(key)}" data-stage-value="${escapeHtml(item.key)}" aria-pressed="${item.key === selected.key}"><b>${escapeHtml(item.short)}</b><span>${escapeHtml(buttonText(item))}</span></button>`
     )
     .join("");
   // Chi usa uno screen reader sente le quote dall'immagine, come chi guarda le legge sulle barre.
-  const shares = items.map(item => `${item.short ?? item.label} ${categoryShare(item, total)}`).join(", ");
+  const shares = items.map(item => `${item.short ?? item.label} ${barText(item)}`).join(", ");
   const sharesText = sharesFrom === "source" ? t`Quote come le pubblica la fonte: ${shares}.` : t`Quote sul totale, calcolo del portale: ${shares}.`;
-  const note = sharesFrom === "source" ? t`Quote come le pubblica la fonte.` : t`Quote sul totale: calcolo del portale.`;
-  const label = `${ariaLabel}. ${sharesText} ${t`Ogni voce è anche un pulsante qui sotto, con il suo importo.`}`;
-  return `<div class="stage-echart analysis-echart stage-echart-bars" role="img" aria-label="${escapeHtml(label)}" style="height:${items.length * 52 + 30}px"></div><p class="bar-list-note">${note}</p><div class="bar-list-legend">${legend}</div><div class="bar-list-detail"><p>${escapeHtml(selected.label)}</p></div>`;
+  const note = figures ? figures.note : sharesFrom === "source" ? t`Quote come le pubblica la fonte.` : t`Quote sul totale: calcolo del portale.`;
+  const label = figures
+    ? `${ariaLabel}. ${figures.aria(shares)}`
+    : `${ariaLabel}. ${sharesText} ${t`Ogni voce è anche un pulsante qui sotto, con il suo importo.`}`;
+  // Sullo schermo largo i pulsanti stanno su una riga fino a cinque voci, oltre su due righe pari
+  // (sei: 3+3, sette: 4+3), invece di lasciarne uno da solo sotto gli altri (4+1).
+  const columns = items.length <= 5 ? items.length : Math.ceil(items.length / 2);
+  return `<div class="stage-echart analysis-echart stage-echart-bars" role="img" aria-label="${escapeHtml(label)}" style="height:${items.length * 52 + 30}px"></div><p class="bar-list-note">${note}</p><div class="bar-list-legend" style="--bar-columns:${columns}">${legend}</div><div class="bar-list-detail"><p>${escapeHtml(selected.label)}</p></div>`;
 }
 
 export function mountCategoryBars(
@@ -921,11 +985,18 @@ export function mountCategoryBars(
   items: readonly CategoryBarItem[],
   selectedKey: string | undefined,
   onSelectKey: (key: string) => void,
-  base?: number
+  options: CategoryBarOptions = {}
 ): void {
+  const { base, figures } = options;
   const node = stage.querySelector(".stage-echart");
+  if (node === null) return;
   const library = echartsLibrary();
-  if (!library || node === null) return;
+  if (!library) {
+    drawWhenEchartsArrives(node, () => {
+      mountCategoryBars(ctx, stage, items, selectedKey, onSelectKey);
+    });
+    return;
+  }
   const container = mustBe(node, HTMLElement, ".stage-echart");
   const chart = chartFor(library, container);
   const theme = siteTheme();
@@ -989,7 +1060,8 @@ export function mountCategoryBars(
             const item = items[params.dataIndex];
             if (!item) return "";
             // Sulla barra la quota, a ogni larghezza: l'importo sta nel pulsante della voce, sotto.
-            return categoryShare(item, total);
+            // Con figures, la cifra che la scheda ha scelto per la barra.
+            return figures ? figures.bar(item) : categoryShare(item, total);
           }
         }
       },
@@ -1013,7 +1085,7 @@ export function mountCategoryBars(
     onSelectKey,
     narrow,
     remount: () => {
-      mountCategoryBars(ctx, stage, items, selectedKey, onSelectKey, base);
+      mountCategoryBars(ctx, stage, items, selectedKey, onSelectKey, options);
     }
   });
   if (!barsBound) {
@@ -1058,7 +1130,7 @@ export function mountCategoryBars(
 }
 
 // ---------------------------------------------------------------------------
-// L'interruttore «In euro di oggi»
+// Il commutatore «Come pubblicato / Rivalutato a oggi» dentro le schede
 // ---------------------------------------------------------------------------
 
 export interface EuroSwitchOptions {
@@ -1070,11 +1142,12 @@ export interface EuroSwitchOptions {
   readonly onChange: (checked: boolean) => void;
 }
 
-// «In euro di oggi»: un interruttore, non un'altra voce della misura. La rivalutazione è un sì o
-// un no che vale per tutte le schede in euro della pagina, e la frase sotto l'etichetta lo dice
-// prima del tocco: sembra un comando della scheda, e non lo è. Sta sotto la riga di lettura, dove
-// il lettore sta già guardando le cifre che cambia. Sulle schede in quota o in conteggio al suo
-// posto c'è la riga che dice perché non c'è, invece di un comando spento che non si capisce.
+// «Come pubblicato / Rivalutato a oggi»: lo stesso commutatore a due voci del resto del sito, con le
+// stesse parole (una parola per idea: «In euro di oggi» era un secondo nome per la stessa cosa). Vale
+// per tutte le schede in euro della pagina, e la frase accanto lo dice prima del tocco: sembra un
+// comando della scheda, e non lo è. Sta sotto la riga di lettura, dove il lettore sta già guardando
+// le cifre che cambia. Sulle schede in quota o in conteggio al suo posto c'è la riga che dice perché
+// non c'è, invece di un comando spento che non si capisce.
 export function mountEuroSwitch(host: HTMLElement | null, options: EuroSwitchOptions): void {
   if (!host) return;
   const { kind, checked, onChange } = options;
@@ -1103,14 +1176,22 @@ export function mountEuroSwitch(host: HTMLElement | null, options: EuroSwitchOpt
     host.dataset["euroHost"] = "euro";
     host.classList.remove("euro-note");
     host.classList.add("euro-switch-row");
-    host.innerHTML = `<button type="button" class="euro-switch" role="switch"><span class="euro-switch-label"><b>${t`In euro di oggi`}</b><small>${t`Vale per tutte le schede in euro di questa pagina`}</small></span><span class="euro-switch-track" aria-hidden="true"><span class="euro-switch-knob"></span></span></button>`;
+    host.innerHTML = `<div class="view-switch euro-switch" role="group" aria-label="${t`Valori della scheda: come pubblicati o rivalutati a oggi`}"><button type="button" data-euro-mode="nominal">${t`Come pubblicato`}</button><button type="button" data-euro-mode="real">${t`Rivalutato a oggi`}</button></div><small class="euro-switch-note">${t`Vale per tutte le schede in euro di questa pagina`}</small>`;
   }
   // La proprietà e non addEventListener: onChange arriva nuovo a ogni render mentre il markup
   // resta quello della prima volta, e un ascoltatore aggiunto una volta resterebbe legato al primo.
   host.onclick = (event): void => {
-    const button = mustBe(event.target, Element, "bersaglio del click sull’interruttore degli euro").closest(".euro-switch");
-    if (!button) return;
-    onChange(button.getAttribute("aria-checked") !== "true");
+    const button = mustBe(event.target, Element, "bersaglio del click sul commutatore degli euro").closest("[data-euro-mode]");
+    if (!(button instanceof HTMLElement)) return;
+    const real = button.dataset["euroMode"] === "real";
+    if (real !== checked) onChange(real);
   };
-  mustBe(host.querySelector(".euro-switch"), HTMLButtonElement, ".euro-switch").setAttribute("aria-checked", String(checked));
+  const group = mustBe(host.querySelector(".euro-switch"), HTMLElement, ".euro-switch");
+  group.setAttribute("data-euro-state", checked ? "real" : "nominal");
+  group.querySelectorAll("[data-euro-mode]").forEach(node => {
+    const button = mustBe(node, HTMLButtonElement, "voce del commutatore degli euro");
+    const active = (button.dataset["euroMode"] === "real") === checked;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
 }

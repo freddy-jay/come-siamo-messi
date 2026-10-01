@@ -15,7 +15,7 @@ import {
   type CsvByDataset
 } from "../scripts/sync-come-va.ts";
 import { GOVERNMENTS, GOVERNMENT_SOURCES } from "../scripts/sync-analyses.ts";
-import { governmentFor, governmentSpan, lastObservedIndex, quarterPeriod, yearPeriod } from "../src/site/come-va.ts";
+import { governmentFor, governmentSpan, lastObservedIndex, quarterPeriod, yearPeriod } from "../src/site/come-va-model.ts";
 import { must } from "../src/site/errors.ts";
 import { EN } from "../src/site/i18n/en.ts";
 import { SnapshotShapeError } from "../scripts/errors.ts";
@@ -225,6 +225,22 @@ void test("il titolo di /lavoro, /crescita e /pressione-fiscale è la domanda de
     const english = await readFile(new URL(`../public/en/${page}.html`, import.meta.url), "utf8");
     assert.equal(pageHeading(italian), question, `public/${page}.html: il titolo è la domanda del menu`);
     assert.equal(pageHeading(english), EN[question], `public/en/${page}.html: il titolo è la traduzione della domanda del menu`);
+    // L'apertura del sito (D9, PageOpener): l'occhiello nella forma unica, il trattino e «fonte ·
+    // ambito», subito sopra la domanda; poi la risposta, con la parte che risponde in grassetto.
+    // Nessun occhiello dentro la scheda.
+    for (const [file, html] of [
+      [`public/${page}.html`, italian],
+      [`public/en/${page}.html`, english]
+    ] as const) {
+      assert.match(
+        html,
+        /<p class="eyebrow"><span><\/span> Eurostat · [^<]+<\/p>\s*<h1>/,
+        `${file}: l'occhiello è il trattino con «fonte · ambito», sopra la domanda`
+      );
+      assert.equal((html.match(/class="eyebrow"/g) ?? []).length, 1, `${file}: un occhiello solo, nell'apertura`);
+      assert.match(html, /<p data-come-va-lead><b data-lead="[a-z]+">/, `${file}: la risposta in testa è in grassetto, scritta nell'HTML da build-leads`);
+    }
+    assert.ok(!module.includes(`class="analysis-number"`), "src/site/come-va.ts: nessun occhiello dentro la scheda");
     assert.ok(!module.includes(`title: t\`${question}\``), `src/site/come-va.ts: la scheda di /${page} non ripete la domanda della pagina`);
   }
 });

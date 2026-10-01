@@ -24,12 +24,49 @@
     <title>Where do my taxes go? Italy’s State budget as your receipt · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=226">
+    <link rel="stylesheet" href="/styles.css?v=226">
+    <script type="module" src="/app.js?v=226"></script>
+    <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
+    <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
-    <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=210">
-    <link rel="stylesheet" href="/styles.css?v=210">
-    <script type="module" src="/app.js?v=210"></script>
+    <link rel="preload" href="/fonts/titillium-web-latin-600.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
+    <link rel="preload" href="/fonts/roboto-mono-latin-400.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
+    <link rel="modulepreload" href="/app/analyses.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/budget.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/chart-controls.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/chart-state.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/charts.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/format.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/home.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/i18n.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/inflation-note.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/inflation.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/nav.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/pensions.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/playground.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/questions.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/state.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/tax-receipt.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/theme-switch.js" fetchpriority="low">
+    <link rel="modulepreload" href="/breakdown.js" fetchpriority="low">
+    <link rel="modulepreload" href="/budget-totals.js" fetchpriority="low">
+    <link rel="modulepreload" href="/chart-theme.js" fetchpriority="low">
+    <link rel="modulepreload" href="/context.js" fetchpriority="low">
+    <link rel="modulepreload" href="/echarts.js" fetchpriority="low">
+    <link rel="modulepreload" href="/errors.js" fetchpriority="low">
+    <link rel="modulepreload" href="/glossary.js" fetchpriority="low">
+    <link rel="modulepreload" href="/i18n/en.js" fetchpriority="low">
+    <link rel="modulepreload" href="/income-model.js" fetchpriority="low">
+    <link rel="modulepreload" href="/irpef.js" fetchpriority="low">
+    <link rel="modulepreload" href="/leads.js" fetchpriority="low">
+    <link rel="modulepreload" href="/page-start.js" fetchpriority="low">
+    <link rel="modulepreload" href="/text.js" fetchpriority="low">
+    <link rel="modulepreload" href="/theme.js" fetchpriority="low">
+    <link rel="modulepreload" href="/types.js" fetchpriority="low">
+    <!-- precarichi:fine -->
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -58,12 +95,13 @@
       <section class="taxes-section" id="mie-tasse">
         <div class="section-heading">
           <div>
-            <p class="eyebrow"><span></span> Your contribution</p>
+            <p class="eyebrow"><span></span> MEF · State spending by mission</p>
             <h1>Where do my taxes go?</h1>
           </div>
-          <!-- La frase-risposta la scrive tax-receipt.js con il reddito del modulo (30.000 € di
-               partenza): quanta IRPEF, e la voce più grande dello scontrino. -->
-          <p><span id="tax-answer"></span> <a href="#tax-form">Change the income ↓</a> · <a href="#tax-boundary">Source and method ↓</a></p>
+          <!-- La frase-risposta per il reddito di partenza (30.000 €) sta già qui: la prima la scrive
+               scripts/build-leads.ts, la seconda è la copia di riserva che test/tax-answer-en.test.ts
+               confronta con lo scontrino. tax-receipt.js le riscrive se il lettore cambia il reddito. -->
+          <p><span id="tax-answer"><b data-lead="taxes">With an income of €30,000 you pay about €7,100 of IRPEF, the personal income tax (a portal estimate).</b> <span>Split the same way as State spending, the largest item is “Money for Regions and Municipalities (health is included)”: 16.4%, that is €1,162.</span></span> <a href="#tax-form">Change the income ↓</a> · <a href="#tax-boundary">Source and method ↓</a></p>
         </div>
         <div class="tax-receipt-layout">
           <!-- Lo scontrino viene prima del modulo: la pagina risponde subito con il reddito di
@@ -80,15 +118,15 @@
             <p class="tax-borrowed" id="tax-borrowed" hidden></p>
           </div>
           <form class="tax-inputs" id="tax-form">
-            <label for="tax-income">
+            <label for="tax-income" class="field-box">
               <span>Annual taxable income</span>
-              <div class="tax-input-field"><input type="number" id="tax-income" min="0" max="10000000" step="500" value="30000" inputmode="numeric"><b>€</b></div>
+              <div class="field-number"><input type="number" id="tax-income" min="0" max="10000000" step="500" value="30000" inputmode="numeric"><b>€</b></div>
             </label>
             <p class="tax-field-note">Example: €30,000. Enter your own taxable income.</p>
             <button type="button" class="tax-average" id="tax-average">Use the average declared income (€25,820)</button>
-            <label for="tax-amount">
+            <label for="tax-amount" class="field-box">
               <span>Estimated IRPEF: you can adjust it</span>
-              <div class="tax-input-field"><input type="number" id="tax-amount" min="0" max="10000000" step="50" inputmode="numeric"><b>€</b></div>
+              <div class="field-number"><input type="number" id="tax-amount" min="0" max="10000000" step="50" inputmode="numeric"><b>€</b></div>
             </label>
             <p class="tax-inputs-note" id="tax-note"></p>
           </form>
@@ -99,6 +137,7 @@
         <p class="visually-hidden" id="tax-live" role="status" aria-live="polite"></p>
         <div class="tax-facts" id="tax-facts"></div>
         <div class="tax-boundary" id="tax-boundary"></div>
+        <p class="next-chapter"><a href="/en/redditi">Continue: how much do Italians declare, and where do you stand?&nbsp;→</a></p>
       </section>
     </main>
 

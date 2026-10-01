@@ -414,3 +414,12 @@ export function savingsPath(
   }
   return points;
 }
+
+// I tre numeri della frase d'apertura (euroJourneyLead in leads.ts): per lo stipendio medio e la
+// spesa media, nell'ultimo anno pubblicato, il lordo e le monete che arrivano nel carrello. null
+// se l'anno manca.
+export function euroJourneyLeadInput(snapshot: EuroJourneySnapshot): { readonly year: number; readonly gross: number; readonly goods: number } | null {
+  const year = snapshot.coverage.latestYear;
+  const latest = journey(snapshot, "average", "average", year);
+  return latest === null ? null : { year, gross: latest.gross, goods: allocateCoins(latest).counts.goods };
+}

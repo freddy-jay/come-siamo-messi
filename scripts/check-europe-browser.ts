@@ -3,7 +3,8 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { isEuropeSnapshot, type EuropeMetric, type EuropeSnapshot, type EuropeUnit } from "../src/site/types.ts";
+import { isEuropeWireSnapshot, type EuropeMetric, type EuropeSnapshot, type EuropeUnit } from "../src/site/types.ts";
+import { decodeEuropeSnapshot, encodeEuropeSnapshot } from "../src/site/europe-wire.ts";
 import { ScriptError, SnapshotShapeError } from "./errors.ts";
 
 // La sola parte dell'API di Playwright che questo script usa. È locale (non i tipi del
@@ -185,8 +186,8 @@ function chartSeriesCount(node: HTMLElement): number {
 
 const snapshotPath = fileURLToPath(new URL("../public/data/europe.json", import.meta.url));
 const parsedSnapshot: unknown = JSON.parse(await readFile(snapshotPath, "utf8"));
-if (!isEuropeSnapshot(parsedSnapshot)) throw new SnapshotShapeError(snapshotPath, "Snapshot europe.json non nella forma attesa");
-const snapshot: EuropeSnapshot = parsedSnapshot;
+if (!isEuropeWireSnapshot(parsedSnapshot)) throw new SnapshotShapeError(snapshotPath, "Snapshot europe.json non nella forma attesa");
+const snapshot: EuropeSnapshot = decodeEuropeSnapshot(parsedSnapshot);
 
 const origin = process.env["EUROPE_ORIGIN"] ?? "http://127.0.0.1:4174";
 const { chromium } = await loadPlaywright(process.env["PLAYWRIGHT_MODULE"] ?? "playwright");
@@ -330,7 +331,7 @@ try {
   const populationNR = geoSeriesFor(partial, "populationJanuary", "NR");
   const populationIT = required(populationNR["IT"], "Italia mancante in populationJanuary/NR");
   populationIT[latest + 1] = { value: null, flag: "m" };
-  await page.route("**/data/europe.json", route => route.fulfill({ json: partial }));
+  await page.route("**/data/europe.json", route => route.fulfill({ json: encodeEuropeSnapshot(partial) }));
   await page.goto(`${origin}/europa`);
   await page.locator("[data-bars] svg").first().waitFor();
   await page.locator('[data-control="unit"]').selectOption("perCapita");
@@ -339,7 +340,7 @@ try {
   await page.unroute("**/data/europe.json");
   const empty = cloneEuropeSnapshot(snapshot);
   delete geoSeriesFor(empty, "debt", "PC_GDP")["IT"];
-  await page.route("**/data/europe.json", route => route.fulfill({ json: empty }));
+  await page.route("**/data/europe.json", route => route.fulfill({ json: encodeEuropeSnapshot(empty) }));
   await page.reload();
   await page.locator("[data-announcement]").waitFor();
   assert.equal(await page.locator("[data-output]").isVisible(), false);

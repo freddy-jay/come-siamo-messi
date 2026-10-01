@@ -30,15 +30,16 @@ const rootBlock = (css: string): string => {
 // sulla sola public/ vedeva i file in cima e saltava in silenzio i sedici sotto public/app/,
 // cioè charts.js e home.js, proprio quelli dove un colore scritto a mano può finire.
 void test("nessun modulo JavaScript pubblicato scrive un colore: solo theme.js li conosce", async () => {
-  const modules = siteModules()
-    .map(emittedPath)
-    .filter(name => name !== "theme.js");
+  const modules = siteModules().filter(name => name !== "theme.ts");
   assert.ok(
     modules.length >= 25,
     `i moduli controllati sono ${modules.length}: se sono meno di venticinque l'elenco ha smesso di scendere nelle sottocartelle di src/site/`
   );
-  for (const name of modules) {
-    const source = await readText(`public/${name}`);
+  for (const file of modules) {
+    const name = emittedPath(file);
+    // Il file emesso e il sorgente: tsc toglie i commenti (removeComments in tsconfig.site.json),
+    // e la regola vale anche lì, quindi i commenti si controllano nel .ts.
+    const source = `${await readText(`public/${name}`)}\n${await readText(`src/site/${file}`)}`;
     const hex = source.match(HEX) ?? [];
     assert.deepEqual(hex, [], `public/${name} scrive ${hex.join(", ")}: i colori vanno letti da theme.js (THEME.…), che li prende dal :root di styles.css`);
     assert.ok(!source.includes("rgba("), `public/${name} scrive un rgba(): anche i colori trasparenti sono variabili in :root, lette da theme.js`);

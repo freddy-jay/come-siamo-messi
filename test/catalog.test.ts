@@ -3,9 +3,10 @@ import assert from "node:assert/strict";
 import { mkdtemp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { enrichCatalog, normalizeDataset, syncCatalog, type CkanDataset } from "../scripts/sync-catalog.ts";
+import { gzipSync } from "node:zlib";
+import { buildCatalogIndex, enrichCatalog, normalizeDataset, syncCatalog, type CkanDataset } from "../scripts/sync-catalog.ts";
 import { siteSource } from "../scripts/site-modules.ts";
-import { isCatalogSnapshot, isAtlasSnapshot, type CatalogSnapshot, type AtlasSnapshot } from "../src/site/types.ts";
+import { isCatalogIndexSnapshot, isCatalogSnapshot, isAtlasSnapshot, type CatalogSnapshot, type AtlasSnapshot } from "../src/site/types.ts";
 import { SnapshotShapeError, SourceUnavailableError } from "../scripts/errors.ts";
 import { must } from "../src/site/errors.ts";
 
@@ -357,4 +358,46 @@ void test("syncCatalog si ferma se package_show risponde con un altro dataset", 
     (error: unknown) => error instanceof SnapshotShapeError && error.message.includes("dataset-99") && error.message.includes("dataset-2")
   );
   await assert.rejects(readFile(output, "utf8"), /ENOENT/);
+});
+
+// Il segnaposto della ricerca suggerisce delle parole: ognuna deve trovare almeno una famiglia,
+// con la stessa regola della pagina. «stipendi» ne trovava zero, e chi la provava vedeva il
+// catalogo vuoto alla prima ricerca.
+void test("ogni parola suggerita dal segnaposto della ricerca trova almeno una famiglia", async () => {
+  const catalog = await readCatalogSnapshot();
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, "document");
+  Object.defineProperty(globalThis, "document", { value: { documentElement: { lang: "it" } }, configurable: true, writable: true });
+  try {
+    const { catalogSearchTokens, matchesCatalogSearch } = await import("../src/site/app/catalog.ts");
+    for (const page of ["public/catalogo.html", "public/en/catalogo.html"]) {
+      const html = await readFile(new URL(`../${page}`, import.meta.url), "utf8");
+      const placeholder = must(/<input id="search"[^>]*placeholder="([^"]+)"/.exec(html)?.[1], `segnaposto della ricerca in ${page}`);
+      const terms = must(placeholder.split(":")[1], `parole dopo i due punti in ${page}`)
+        .replace(/…/g, "")
+        .split(",")
+        .map(term => term.trim())
+        .filter(Boolean);
+      assert.ok(terms.length >= 2, `${page}: il segnaposto deve suggerire almeno due parole`);
+      for (const term of terms) {
+        const tokens = catalogSearchTokens(term);
+        const found = catalog.families.filter(family => matchesCatalogSearch(tokens, family, family.cadences)).length;
+        assert.ok(found >= 1, `${page}: «${term}» non trova nessuna famiglia`);
+      }
+    }
+  } finally {
+    if (descriptor) Object.defineProperty(globalThis, "document", descriptor);
+    else Reflect.deleteProperty(globalThis, "document");
+  }
+});
+
+// /catalogo disegna il primo schermo da catalog-families.json: il ritaglio deve essere proprio quello
+// che sync-catalog.ts ricava da catalog.json (stesse famiglie, stessi conteggi), senza le pubblicazioni.
+void test("catalog-families.json è il catalogo senza le pubblicazioni", async () => {
+  const path = "public/data/catalog-families.json";
+  const parsed: unknown = JSON.parse(await readFile(new URL(`../${path}`, import.meta.url), "utf8"));
+  if (!isCatalogIndexSnapshot(parsed)) throw new SnapshotShapeError(path, "Snapshot catalog-families.json non nella forma attesa");
+  assert.ok(!("datasets" in parsed), "il ritaglio non porta le pubblicazioni");
+  assert.deepEqual(parsed, buildCatalogIndex(await readCatalogSnapshot()));
+  // Nel budget di una pagina (60 KB compressi): con catalog.json intero erano più di 500 KB.
+  assert.ok(gzipSync(JSON.stringify(parsed)).length < 60_000);
 });

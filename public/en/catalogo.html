@@ -24,12 +24,50 @@
     <title>Italian public budget open data (BDAP): the catalogue · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=226">
+    <link rel="stylesheet" href="/styles.css?v=226">
+    <script type="module" src="/app.js?v=226"></script>
+    <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
+    <link rel="preload" href="/data/catalog-families.json" as="fetch" crossorigin>
+    <link rel="preload" href="/data/atlas.en.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
-    <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=210">
-    <link rel="stylesheet" href="/styles.css?v=210">
-    <script type="module" src="/app.js?v=210"></script>
+    <link rel="preload" href="/fonts/titillium-web-latin-600.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
+    <link rel="preload" href="/fonts/roboto-mono-latin-400.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
+    <link rel="modulepreload" href="/app/analyses.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/budget.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/catalog.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/chart-controls.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/chart-state.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/charts.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/format.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/home.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/i18n.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/inflation-note.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/inflation.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/nav.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/pensions.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/playground.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/questions.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/state.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/theme-switch.js" fetchpriority="low">
+    <link rel="modulepreload" href="/breakdown.js" fetchpriority="low">
+    <link rel="modulepreload" href="/budget-totals.js" fetchpriority="low">
+    <link rel="modulepreload" href="/chart-theme.js" fetchpriority="low">
+    <link rel="modulepreload" href="/context.js" fetchpriority="low">
+    <link rel="modulepreload" href="/echarts.js" fetchpriority="low">
+    <link rel="modulepreload" href="/errors.js" fetchpriority="low">
+    <link rel="modulepreload" href="/glossary.js" fetchpriority="low">
+    <link rel="modulepreload" href="/i18n/en.js" fetchpriority="low">
+    <link rel="modulepreload" href="/income-model.js" fetchpriority="low">
+    <link rel="modulepreload" href="/irpef.js" fetchpriority="low">
+    <link rel="modulepreload" href="/leads.js" fetchpriority="low">
+    <link rel="modulepreload" href="/page-start.js" fetchpriority="low">
+    <link rel="modulepreload" href="/text.js" fetchpriority="low">
+    <link rel="modulepreload" href="/theme.js" fetchpriority="low">
+    <link rel="modulepreload" href="/types.js" fetchpriority="low">
+    <!-- precarichi:fine -->
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -58,15 +96,15 @@
       <section class="catalog-section" id="catalogo">
         <div class="section-heading">
           <div>
-            <p class="eyebrow"><span></span> Curated catalogue</p>
+            <p class="eyebrow"><span></span> MEF · BDAP open data</p>
             <h1>What data does the MEF publish?</h1>
             <div class="hero-proof" aria-label="Coverage of the indexed data">
-              <span><b id="dataset-count">…</b> publications by the Ministry of Economy and Finance (MEF)</span>
-              <span><b id="family-count">…</b> data families</span>
-              <span><b id="theme-count">…</b> themes</span>
+              <span><b id="dataset-count" data-lead="catalog-datasets">3,660</b> publications by the Ministry of Economy and Finance (MEF)</span>
+              <span><b id="family-count" data-lead="catalog-families">207</b> data families</span>
+              <span><b id="theme-count" data-lead="catalog-themes">10</b> themes</span>
             </div>
           </div>
-          <p>A family groups the publications that the MEF repeats every month, every year or for every region. Titles, descriptions and files come from the MEF; the families and the content and coverage labels are added by the portal.</p>
+          <p><b id="catalog-answer" data-lead="catalog">Mostly the State’s accounts: 59% of the publications are about its spending and its budget.</b> A family groups the publications that the MEF repeats every month, every year or for every region. Titles, descriptions and files come from the MEF; the families and the content and coverage labels are added by the portal.</p>
         </div>
 
         <!-- Prima la ricerca, poi i filtri a un tocco: temi, contenuto e copertura stanno nel
@@ -75,7 +113,7 @@
           <label class="search-field">
             <span class="visually-hidden">Search the catalogue</span>
             <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
-            <input id="search" type="search" placeholder="Search: final accounts, salaries, health…" autocomplete="off">
+            <input id="search" type="search" placeholder="Search in Italian: rendiconto, sanità…" autocomplete="off">
             <kbd>⌘ K</kbd>
           </label>
           <details class="catalog-filters">
@@ -94,19 +132,22 @@
                 <span>Coverage</span>
                 <select id="cadence-filter">
                   <option value="">All</option>
-                  <option>Historical series</option>
-                  <option>Monthly</option>
-                  <option>Annual</option>
-                  <option>Snapshot</option>
-                  <option>Not declared</option>
+                  <option value="Serie storica">Time series</option>
+                  <option value="Mensile">Monthly</option>
+                  <option value="Annuale">Annual</option>
+                  <option value="Fotografia">Snapshot</option>
+                  <option value="Non dichiarata">Not stated</option>
                 </select>
               </label>
             </div>
           </details>
         </form>
 
-        <div class="results-line" aria-live="polite">
-          <p><strong id="result-count">…</strong> <span id="result-label">families</span></p>
+        <!-- Il titolo che mancava fra l'h1 e gli h3 delle schede; l'area viva annuncia solo il
+             conteggio, non i bottoni accanto. -->
+        <h2 class="visually-hidden">The catalogue cards</h2>
+        <div class="results-line">
+          <p aria-live="polite"><strong id="result-count">…</strong> <span id="result-label">families</span></p>
           <div class="result-actions">
             <div class="view-switch" role="group" aria-label="Catalogue level">
               <button class="active" type="button" data-mode="families" aria-pressed="true">Families</button>
@@ -116,6 +157,7 @@
           </div>
         </div>
         <details class="supporting-details view-switch-note"><summary>Families and publications: what changes</summary><p>Families: the publications the MEF repeats every month or for every region, grouped by the portal. Publications: every single file, exactly as the MEF publishes it.</p></details>
+        <p class="catalog-grid-note" id="family-note">In families, each card’s description is that of a single publication in the group, not of all of them.</p>
         <!-- Grey waiting cards: without them, before catalog.json arrives all you see is empty
              space under the dotted counters. renderCatalog replaces them by rewriting the grid. -->
         <div class="dataset-grid" id="dataset-grid" aria-busy="true">
@@ -215,6 +257,7 @@
             </dl>
           </div>
         </div>
+        <p class="next-chapter"><a href="/en#conti">Continue: where does the State’s money come from, and where does it go?&nbsp;→</a></p>
       </section>
     </main>
 

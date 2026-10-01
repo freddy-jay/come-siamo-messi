@@ -1,8 +1,9 @@
-// Le somme dei capitoli del rendiconto, scritte una volta sola: le usano la scena
-// "Previsto e speso" (app/analyses.ts), le tessere della stessa pagina (app/execution.ts) e
-// l'esempio di accertato, riscosso e versato del vocabolario. Stanno in una foglia senza DOM
-// perché vocabolario.ts deve restare importabile dai test in Node, e i numeri dell'esempio
-// devono essere gli stessi di /previsto-e-speso, non una seconda somma che prima o poi diverge.
+// Le somme dei capitoli del rendiconto, scritte una volta sola: le usano la scena «Voce per voce»
+// (app/analyses.ts), le schede della stessa pagina (app/execution.ts), la frase-risposta di
+// /previsto-e-speso scritta nell'HTML (leads.ts, scripts/build-leads.ts) e l'esempio di accertato,
+// riscosso e versato del vocabolario. Stanno in una foglia senza DOM perché quella frase la calcola
+// anche Node e vocabolario.ts deve restare importabile dai test: devono essere le stesse somme del
+// browser, non una seconda somma che prima o poi diverge.
 
 import type { BudgetExecutionYear, RevenueCollectionYear } from "./types.ts";
 

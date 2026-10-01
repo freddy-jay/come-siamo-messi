@@ -7,6 +7,7 @@ import { MissingElementError, must, mustBe } from "../errors.ts";
 import type {
   AnalysesDataset,
   AppState,
+  ExecutionSnapshot,
   ExplorerSelectionId,
   PlaygroundController,
   SceneSelection,
@@ -63,7 +64,7 @@ export interface PlaygroundElements {
   readonly boundary: HTMLElement | null;
   readonly source: HTMLElement | null;
   readonly playground: HTMLElement | null;
-  // Il posto dell'interruttore «In euro di oggi», sotto la riga di lettura: ce l'hanno solo le
+  // Il posto del commutatore «Come pubblicato / Rivalutato a oggi», sotto la riga di lettura: ce l'hanno solo le
   // schede con l'anatomia nuova (oggi /pensioni).
   readonly euro?: HTMLElement | null;
 }
@@ -298,6 +299,10 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
       stage.querySelectorAll(".stage-echart").forEach(node => {
         if (node instanceof HTMLElement) echartsLibrary()?.getInstanceByDom(node)?.dispose();
       });
+      // La dissolvenza d'ingresso è per il cambio di scena. Un anno o una voce diversi nella stessa
+      // scena riscrivono il palco senza animazione: i grafici non animano i dati.
+      stage.toggleAttribute("data-stage-still", stage.dataset["renderedScene"] === scene.id);
+      stage.dataset["renderedScene"] = scene.id;
       stage.innerHTML = view.stage;
       stageMarkup.set(stage, view.stage);
       scrollChartToLatest(stage);
@@ -366,16 +371,24 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
     });
     const boundary = must(els.boundary, "confini del pannello");
     boundary.textContent = view.boundary;
-    // Metodo e limiti si aprono a richiesta: il piede della scheda resta corto, e la nota che
-    // spiega il perimetro dei dati è a un tocco, non a una pagina di distanza.
-    if (anatomy && !boundary.closest(".card-method") && boundary.parentElement?.classList.contains("playground-foot")) {
-      const details = document.createElement("details");
-      details.className = "supporting-details card-method";
-      const summary = document.createElement("summary");
-      summary.textContent = t`Metodo e limiti`;
-      details.append(summary);
-      boundary.before(details);
-      details.append(boundary);
+    // Il limite della cifra resta una frase visibile in testa al piede, mai piegata (D36): è
+    // l'onestà della scheda. I dettagli del metodo (view.method) si aprono a richiesta in «Metodo e
+    // limiti», accanto alla fonte e a Condividi.
+    const foot = boundary.parentElement;
+    if (anatomy && foot?.classList.contains("playground-foot")) {
+      boundary.classList.add("card-boundary");
+      let details = foot.querySelector(":scope > .card-method");
+      if (!(details instanceof HTMLDetailsElement)) {
+        details = document.createElement("details");
+        details.className = "supporting-details card-method";
+        const summary = document.createElement("summary");
+        summary.textContent = t`Metodo e limiti`;
+        details.append(summary, document.createElement("p"));
+        boundary.after(details);
+      }
+      const method = mustBe(details, HTMLDetailsElement, "Metodo e limiti");
+      method.hidden = !view.method;
+      mustBe(method.querySelector(":scope > p"), HTMLElement, "testo di Metodo e limiti").textContent = view.method ?? "";
     }
     must(els.source, "fonte del pannello").innerHTML = view.source;
     if (anatomy) els.playground?.removeAttribute("aria-busy");
@@ -526,7 +539,8 @@ export interface ControlOption {
 export type ControlChoice = string | number | ControlOption;
 
 export function controlSelect(key: string, label: string, options: readonly ControlChoice[], selected: string | number | null): string {
-  return `<label><span>${escapeHtml(label)}</span><select data-control="${escapeHtml(key)}">${options
+  // Una FieldBox (D15): l'etichetta dentro il riquadro, sopra il valore.
+  return `<label class="field-box"><span>${escapeHtml(label)}</span><select data-control="${escapeHtml(key)}">${options
     .map(option => {
       const value = typeof option === "object" ? option.value : option;
       const text = typeof option === "object" ? option.label : option;
@@ -557,10 +571,17 @@ export function explorerSelection(ctx: AppContext, id: ExplorerSelectionId, defa
   return selection;
 }
 
-// Senza analyses.json non c'è nessuna pubblicazione da citare: si restituisce undefined e
-// sourceMarkup scrive la fonte senza il link, invece di far saltare la scheda.
+// Il rendiconto voce per voce: execution.json su /previsto-e-speso, che scarica solo quello;
+// analyses.json sulle pagine che leggono anche le altre analisi. Stessa forma per questi campi.
+export function executionData(ctx: AppContext): ExecutionSnapshot | null {
+  return ctx.state.execution ?? ctx.state.analyses;
+}
+
+// Senza snapshot non c'è nessuna pubblicazione da citare: si restituisce undefined e
+// sourceMarkup scrive la fonte senza il link, invece di far saltare la scheda. Le pubblicazioni
+// delle altre analisi stanno solo in analyses.json; quelle del rendiconto anche in execution.json.
 export function analysisSource(ctx: AppContext, role: string): AnalysesDataset | undefined {
-  return ctx.state.analyses?.source.datasets.filter(item => item.role === role).at(-1);
+  return (ctx.state.analyses ?? ctx.state.execution)?.source.datasets.filter(item => item.role === role).at(-1);
 }
 
 export interface SourceMarkupOptions {

@@ -9,7 +9,7 @@
 // schermo. Da qui in poi la descrizione è una sola.
 //
 // Questo modulo è una foglia senza dipendenze, e deve restare tale: non importa nulla e
-// tocca window solo dentro il corpo di echartsLibrary(). Serve perché come-va.ts viene
+// tocca window e document solo dentro il corpo delle sue funzioni. Serve perché come-va.ts viene
 // caricato anche in Node (test/come-va.test.ts prende da lì le funzioni pure sui governi) e
 // non può tirarsi dietro theme.ts, che senza DOM non si carica.
 //
@@ -212,6 +212,9 @@ export interface EChartsGraphicStyle {
 
 export interface EChartsGraphicText {
   readonly type: string;
+  // Con l'id un secondo setOption aggiunge l'elemento invece di sostituire quello allo stesso
+  // indice: le etichette di fine linea di come-va convivono così con i nomi dei governi.
+  readonly id?: string | undefined;
   readonly style: EChartsGraphicStyle;
   readonly silent?: boolean | undefined;
   readonly z?: number | undefined;
@@ -328,9 +331,11 @@ export interface EChartsSeries {
   readonly lineStyle?: EChartsLineStyle | undefined;
   readonly areaStyle?: { readonly color: string; readonly origin?: number | undefined } | undefined;
   readonly label?: EChartsLabel | undefined;
-  // Il nome scritto in fondo a una linea (serie "line"): lo usa il grafico storico di
-  // /viaggio-di-un-euro, dove tre linee grigie senza nome non si distinguerebbero.
+  // Il nome scritto in fondo alla linea (le linee dei paesi, D22; le tre linee grigie del grafico
+  // storico di /viaggio-di-un-euro) e come ECharts sposta le etichette che si sovrappongono: in
+  // verticale, una sopra l'altra.
   readonly endLabel?: EChartsLabel | undefined;
+  readonly labelLayout?: { readonly moveOverlap?: "shiftX" | "shiftY" | undefined; readonly hideOverlap?: boolean | undefined } | undefined;
   readonly markLine?: EChartsMarkLine | undefined;
   readonly markArea?: EChartsMarkArea | undefined;
   readonly markPoint?: EChartsMarkPoint | undefined;
@@ -432,6 +437,11 @@ export interface EChartsGridFinder {
   readonly gridIndex: number;
 }
 
+// La conversione rispetto all'asse dei valori: dove cade in verticale un numero della serie.
+export interface EChartsYAxisFinder {
+  readonly yAxisIndex: number;
+}
+
 // setOption fonde la nuova configurazione con quella già disegnata; notMerge la sostituisce.
 export interface EChartsUpdateOptions {
   readonly notMerge: boolean;
@@ -445,7 +455,7 @@ export interface EChartsInstance<Datum = never> {
   getZr(): EChartsZRender;
   dispatchAction(payload: Readonly<Record<string, unknown>>): void;
   containPixel(finder: EChartsGridFinder, point: readonly [number, number]): boolean;
-  convertToPixel(finder: EChartsAxisFinder, value: number): number;
+  convertToPixel(finder: EChartsAxisFinder | EChartsYAxisFinder, value: number): number;
   // Su una griglia cartesiana la conversione ridà sempre la coppia [x, y], o null se il punto
   // cade fuori; rispetto a un asse solo ridà la coordinata su quell'asse.
   convertFromPixel(finder: EChartsSeriesFinder, point: readonly [number, number]): readonly [number, number] | null;
@@ -473,10 +483,67 @@ function isEChartsLike(value: unknown): value is EChartsLike {
 }
 
 // La libreria è un file statico caricato con un <script> classico: se non è arrivata (rete
-// lenta, blocco del browser) i grafici non si disegnano e il resto della pagina resta
-// leggibile. Per questo qui si restituisce null invece di fermare tutto: chi chiama scrive
-// il proprio "grafico non disponibile" e va avanti.
+// lenta, blocco del browser, o semplicemente non ancora) i grafici non si disegnano e il resto
+// della pagina resta leggibile. Per questo qui si restituisce null invece di fermare tutto: chi
+// chiama aspetta echartsReady() oppure scrive il proprio "grafico non disponibile" e va avanti.
 export function echartsLibrary(): EChartsLike | null {
   const library: unknown = window.echarts;
   return isEChartsLike(library) ? library : null;
+}
+
+// La versione della libreria vendorizzata, ripetuta nell'indirizzo: /vendor/* parte con una cache
+// di un anno (vercel.json, immutable), quindi un file nuovo deve avere un indirizzo nuovo. Il
+// ?v= delle pagine non c'entra: cambia a ogni modifica del sito, la libreria quasi mai.
+// test/perf-budget.test.ts controlla che il numero sia quello scritto dentro echarts.min.js.
+export const ECHARTS_VERSION = "6.1.0";
+export const ECHARTS_SRC = `/vendor/echarts.min.js?echarts=${ECHARTS_VERSION}`;
+
+// ECharts pesa 370 KB compressi, più di tutto il resto della pagina. Prima arrivava con un
+// <script defer> nella testata e app.js partiva solo dopo averla eseguita: sul telefono la
+// richiesta dei dati aspettava la libreria anche sulle pagine che al caricamento non disegnano
+// nessun grafico. Ora la pagina non la nomina: il primo grafico che si monta chiama questa
+// funzione, che aggiunge lo <script> una volta sola e risolve quando la libreria è pronta (null
+// se il file non arriva). Il "già chiesto" sta nel DOM, sull'attributo data-echarts dello script,
+// non in una variabile di modulo: due chiamate ritrovano lo stesso elemento.
+export function echartsReady(): Promise<EChartsLike | null> {
+  const ready = echartsLibrary();
+  if (ready) return Promise.resolve(ready);
+  const found = document.querySelector("script[data-echarts]");
+  const script = found instanceof HTMLScriptElement ? found : document.createElement("script");
+  const state = script.dataset["echarts"];
+  if (state === "failed" || state === "loaded") return Promise.resolve(echartsLibrary());
+  const settled = new Promise<EChartsLike | null>(resolve => {
+    script.addEventListener(
+      "load",
+      () => {
+        script.dataset["echarts"] = "loaded";
+        resolve(echartsLibrary());
+      },
+      { once: true }
+    );
+    script.addEventListener(
+      "error",
+      () => {
+        script.dataset["echarts"] = "failed";
+        resolve(null);
+      },
+      { once: true }
+    );
+  });
+  if (!found) {
+    script.dataset["echarts"] = "loading";
+    script.src = ECHARTS_SRC;
+    document.head.append(script);
+  }
+  return settled;
+}
+
+// Il ripiego dei grafici montati prima che la libreria arrivi: la stessa chiamata si rifà appena
+// echartsReady() risolve, se il contenitore è ancora nella pagina (un ridisegno della scheda può
+// averlo sostituito nel frattempo, e il grafico vale per il nodo nuovo). Più chiamate in attesa
+// si rifanno nell'ordine in cui sono arrivate, quindi vince l'ultimo stato chiesto.
+export function drawWhenEchartsArrives(container: Element, draw: () => void): void {
+  void echartsReady().then(library => {
+    if (library && container.isConnected) draw();
+  });
 }

@@ -16,18 +16,28 @@ import type {
   EurostatFlags,
   PlaygroundController,
   SceneSelection,
-  SceneView,
-  StateAccountRow
+  SceneView
 } from "../types.ts";
+import { debtLead } from "../leads.ts";
 import { type BreakdownPick, pickBreakdown } from "../breakdown.ts";
 import { missionSeriesPoints } from "./budget.ts";
 import { cardToScrollTo, type SceneUrlValues } from "./chart-state.ts";
-import { categoryBarStage, echartsStage, mountCategoryBars, mountEuroSwitch, mountStageTimeLine, renderEchartsTimeLine } from "./charts.ts";
-import { billionsAxisLabel, countLabel, decimalFormatter, escapeHtml, escapeLabel, formatBillions, formatCompactMoney, numberArticle } from "./format.ts";
-import { t } from "./i18n.ts";
-import { appendAmountDisclosure, euroValueModeNote, inflationFactor, samePriceBasis } from "./inflation.ts";
-import { type PlaygroundScene, metric, mountPlayground, mountUnitSwitch, stageSwitch, unavailableScene } from "./playground.ts";
-import { shareOf, unitView } from "./state.ts";
+import { categoryBarStage, echartsStage, mountCategoryBars, mountStageTimeLine } from "./charts.ts";
+import {
+  billionsAxisLabel,
+  countLabel,
+  decimalFormatter,
+  escapeHtml,
+  escapeLabel,
+  formatBillions,
+  formatCompactMoney,
+  MONEY_FORMATTERS,
+  numberArticle
+} from "./format.ts";
+import { LANG, t } from "./i18n.ts";
+import { euroValueModeNote, inflationFactor, samePriceBasis } from "./inflation.ts";
+import { type PlaygroundScene, metric, mountPlayground, stageSwitch, unavailableScene } from "./playground.ts";
+import { shareOf, unitViewFor } from "./state.ts";
 
 // Le voci di ogni scomposizione, come chiavi delle righe dello snapshot: servono sia a
 // filtrare gli anni completi sia a leggere le note di qualità Eurostat.
@@ -67,124 +77,118 @@ interface DebtFlaggedRow {
 const DEBT_STOCK_UNITS = ["gdpShare", "euro"] as const;
 type DebtStockUnit = (typeof DEBT_STOCK_UNITS)[number];
 
-export function renderInterestMissionCard(ctx: AppContext): void {
-  if (!ctx.elements.interestValue) return;
-  const series = ctx.state.displaySeries;
-  if (!series.length) return;
-  const last = must(series.at(-1), "ultimo anno del conto dello Stato");
-  const selectedYear = ctx.state.interestCardYear ?? last.year;
-  const row = series.find(item => item.year === selectedYear) ?? last;
-  renderInterestAnalysis(ctx, row);
+// Le due misure della scheda degli interessi: i valori che l'interruttore sotto il grafico scrive
+// nella scelta, e i soli che ?misura= può avere.
+const DEBT_INTEREST_UNITS = ["euro", "share"] as const;
+type DebtInterestUnit = (typeof DEBT_INTEREST_UNITS)[number];
+
+// La serie degli interessi nella misura scelta: la scena la disegna, debtUrlValues ne accetta gli
+// anni da un link. Gli importi sono quelli di displaySeries, già portati in euro di oggi quando la
+// rivalutazione è accesa; la quota è un rapporto fra due importi dello stesso anno.
+function debtInterestPoints(ctx: AppContext, unit: DebtInterestUnit): ReturnType<typeof missionSeriesPoints> {
+  const view = unitViewFor(unit === "share" ? "share" : "absolute", "finalSpending");
+  return missionSeriesPoints(ctx.state.displaySeries, item => view.value(item.actual.interestSpending, item));
 }
 
-function renderInterestAnalysis(ctx: AppContext, row: StateAccountRow): void {
-  const valueNode = ctx.elements.interestValue;
-  if (!valueNode) return;
+// La fonte della scheda: il conto dello Stato di BDAP, non Eurostat come il resto della pagina.
+function debtInterestSource(ctx: AppContext): string {
+  const dataset = ctx.state.accounts?.source.datasets.find(item => item.role === "actual");
+  const text = t`Fonte: BDAP, conto dello Stato (solo amministrazione centrale, non Regioni, Comuni ed enti di previdenza)`;
+  return dataset
+    ? `${escapeHtml(text)} · <a href="${escapeHtml(dataset.apiUrl)}" target="_blank" rel="noreferrer">${t`apri la pubblicazione ↗`}</a>`
+    : escapeHtml(text);
+}
+
+// Gli interessi del conto dello Stato, sulla stessa anatomia delle altre schede: la risposta è la
+// spesa per interessi dell'anno scelto, sotto il grafico il conto senza interessi (il saldo
+// primario), nel metodo che cosa sono questi numeri. Prima era una scheda con uno stile suo, e la
+// frase di chiusura ripeteva le tre cifre della testa.
+function renderDebtInterestScene(ctx: AppContext): SceneView {
   const series = ctx.state.displaySeries;
+  const selection = debtSelection(ctx, "interest");
+  const unitId: DebtInterestUnit = selection["unit"] === "share" ? "share" : "euro";
+  const view = unitViewFor(unitId === "share" ? "share" : "absolute", "finalSpending");
+  const points = debtInterestPoints(ctx, unitId);
+  if (!points.length) return unavailableScene(t`Nessun anno di questa serie è disponibile in questi dati.`, debtInterestSource(ctx));
+  const first = must(points[0], "primo anno degli interessi");
+  const latest = must(points.at(-1), "ultimo anno degli interessi");
+  const selectedYear = points.find(item => item.year === Number(selection["focus"]))?.year ?? latest.year;
+  const row = must(
+    series.find(item => item.year === selectedYear),
+    `riga del conto dello Stato per il ${selectedYear}`
+  );
   const value = row.actual.interestSpending;
-  // shareOf restituisce null quando le spese finali dell'anno non sono positive, o quando
-  // uno dei due importi non è un numero: su quel denominatore una quota non significa
-  // niente e non si può inventare. La scheda non si ferma per questo, dice
-  // "n.d." dove la quota andrebbe scritta e mostra lo stesso gli euro degli interessi, il
-  // saldo primario e il grafico: un dato che manca si dichiara, non si stampa come uno zero.
+  // shareOf dà null quando le spese finali non sono positive: la quota non si inventa, si dice
+  // che manca, e gli euro restano.
   const share = shareOf(value, row.actual.finalSpending);
-  // Gli interessi in euro sono tornati sopra i livelli di vent'anni fa, ma la quota che si
-  // prendono del bilancio no: senza l'interruttore le due letture non si vedono insieme.
-  const view = unitView(ctx, "interest", "finalSpending");
-  // «In euro di oggi»: anche nella vista in quota la scheda porta cifre in euro (gli interessi
-  // sotto la quota, il saldo primario), quindi l'interruttore c'è in tutte e due le viste.
-  mountEuroSwitch(ctx.elements.interestEuro, {
-    kind: "euro",
-    checked: ctx.state.valueMode === "real",
-    onChange: checked => document.dispatchEvent(new CustomEvent("valuemodechange", { detail: checked ? "real" : "nominal" }))
-  });
-  mountUnitSwitch(ctx, ctx.elements.interestUnits, {
-    key: "interest",
-    baseId: "finalSpending",
-    onChange: () => {
-      renderInterestMissionCard(ctx);
-    }
-  });
-  // Il secondo riquadro resta in euro nei due modi: il saldo primario non è una variante
-  // della voce ma un'altra grandezza, e su un saldo negativo una quota non vuol dire nulla.
-  // Il verdetto sta dentro il valore: "-82,2 mld €" accanto a "104,8 mld €" si legge come
-  // una sottrazione, e affidare a un segno meno la tesi della scheda non basta.
   const primary = row.actual.primaryBalance;
+  const net = row.actual.netBalance;
+  // Il verdetto sta dentro il valore: "-82,2 mld €" accanto agli interessi si leggeva come una
+  // sottrazione, e affidare a un segno meno la tesi della scheda non basta.
   const primaryText = primary < 0 ? t`In rosso di ${formatBillions(Math.abs(primary))}` : t`In attivo di ${formatBillions(primary)}`;
-  const primaryBox = `<div><span>${t`Il conto senza gli interessi`}</span><b class="wordy">${escapeHtml(primaryText)}</b><small>${t`in gergo: saldo primario`}</small></div>`;
-  // Senza la quota la tessera non sparisce: in modalità percentuale il numero grande
-  // diventa "n.d." e gli euro restano nella riga sotto, che sono pubblicati lo stesso.
-  const interestBox = view.isShare
-    ? share === null
-      ? `<div><span>${t`${row.year}, interessi`}</span><b>${t`n.d.`}</b><small>${t`quota sulle spese finali non disponibile · ${escapeHtml(formatBillions(value))}`}</small></div>`
-      : `<div><span>${t`${row.year}, interessi`}</span><b>${escapeHtml(view.formatValue(share))}</b><small>${t`delle spese finali dello Stato · ${escapeHtml(formatBillions(value))}`}</small></div>`
-    : `<div><span>${t`${row.year}, interessi`}</span><b>${escapeHtml(formatBillions(value))}</b><small>${
-        share === null ? t`quota sulle spese finali non disponibile` : t`${escapeHtml(decimalFormatter.format(share))}% delle spese finali dello Stato`
-      }</small></div>`;
-  valueNode.innerHTML = `${interestBox}${primaryBox}`;
-  // Con l'interruttore acceso, sotto le cifre rivalutate quelle come il rendiconto le pubblica:
-  // gli interessi e il saldo primario, le due cifre in euro della scheda.
+  const answer = view.isShare
+    ? metric(
+        t`Interessi, ${row.year}`,
+        share === null ? t`n.d.` : view.formatValue(share),
+        share === null
+          ? t`quota sulle spese finali non disponibile; in euro ${formatBillions(value)}`
+          : t`delle spese finali dello Stato, calcolo del portale; in euro ${formatBillions(value)}`
+      )
+    : metric(
+        t`Interessi, ${row.year}`,
+        formatBillions(value),
+        `${share === null ? t`quota sulle spese finali non disponibile` : t`${decimalFormatter.format(share)}% delle spese finali dello Stato, calcolo del portale`} · ${euroValueModeNote(ctx, row.year)}`
+      );
   const publishedRow = ctx.state.accounts?.series.find(item => item.year === row.year);
-  appendAmountDisclosure(ctx, valueNode.firstElementChild, row.year, publishedRow?.actual.interestSpending ?? null, formatBillions);
-  appendAmountDisclosure(ctx, valueNode.lastElementChild, row.year, publishedRow?.actual.primaryBalance ?? null, formatBillions);
-  // La fonte accanto al grafico: il resto della pagina parla del debito di tutto il settore
-  // pubblico (Eurostat), questa scheda del solo conto dello Stato (BDAP). Sul telefono il
-  // piè di pagina, dove la distinzione è scritta, sta cinquemila pixel più in basso.
-  const sourceNode = ctx.elements.interestSource;
-  if (sourceNode) {
-    const dataset = ctx.state.accounts?.source.datasets.find(item => item.role === "actual");
-    const text = t`Fonte: BDAP, conto dello Stato (solo amministrazione centrale, non Regioni, Comuni ed enti di previdenza)`;
-    const portalNote = t` · la quota sulle spese finali è un calcolo del portale`;
-    sourceNode.innerHTML = dataset
-      ? `${escapeHtml(text)} · <a href="${escapeHtml(dataset.apiUrl)}" target="_blank" rel="noreferrer">${t`apri la pubblicazione ↗`}</a>${escapeHtml(portalNote)}`
-      : `${escapeHtml(text)}${escapeHtml(portalNote)}`;
-  }
-  // La storia che i tre numeri raccontano insieme, invece di lasciarla alla sottrazione
-  // del lettore: il conto sarebbe in rosso comunque, gli interessi lo raddoppiano. La frase
-  // che rimandava alle schede "qui sotto" non c'è più: lo stock ora sta sopra questa scheda.
-  const storyNode = ctx.elements.interestStory;
-  if (storyNode) {
-    const net = row.actual.netBalance;
-    // "il 11,1%" si legge come una frase scritta da una macchina: l'articolo davanti a un
-    // numero segue la pronuncia, quindi "l'11,1%".
-    const shareArticle = numberArticle(share);
-    // Quando la quota manca cade solo l'inciso con la percentuale: il resto della frase
-    // (il conto senza interessi, il saldo da finanziare) sta in piedi da solo.
-    storyNode.textContent =
-      share === null
-        ? primary < 0
-          ? t`Nel ${row.year} per gli interessi sul debito erano stanziati ${formatBillions(value)}; la quota sulle spese finali autorizzate non è disponibile. Anche senza contare gli interessi il conto sarebbe già in rosso di ${formatBillions(Math.abs(primary))}: con gli interessi si arriva a ${formatBillions(Math.abs(net))} da finanziare.`
-          : t`Nel ${row.year} per gli interessi sul debito erano stanziati ${formatBillions(value)}; la quota sulle spese finali autorizzate non è disponibile. Senza contare gli interessi il conto sarebbe in attivo di ${formatBillions(primary)}: sono gli interessi a portarlo a ${formatBillions(net)}.`
-        : primary < 0
-          ? t`Nel ${row.year} per gli interessi sul debito erano stanziati ${formatBillions(value)}, ${shareArticle}${decimalFormatter.format(share)}% delle spese finali autorizzate. Anche senza contare gli interessi il conto sarebbe già in rosso di ${formatBillions(Math.abs(primary))}: con gli interessi si arriva a ${formatBillions(Math.abs(net))} da finanziare.`
-          : t`Nel ${row.year} per gli interessi sul debito erano stanziati ${formatBillions(value)}, ${shareArticle}${decimalFormatter.format(share)}% delle spese finali autorizzate. Senza contare gli interessi il conto sarebbe in attivo di ${formatBillions(primary)}: sono gli interessi a portarlo a ${formatBillions(net)}.`;
-  }
-  const interestPoints = missionSeriesPoints(series, item => view.value(item.actual.interestSpending, item));
-  // La scheda è chiara come le altre della pagina: la fila degli anni, «Confronta due anni» e
-  // l'interruttore degli euro sono i comandi di tutte le schede, e su un fondo scuro non hanno
-  // colori loro.
-  renderEchartsTimeLine(ctx, ctx.elements.interestChart, interestPoints, row.year, {
-    formatValue: view.formatValue,
-    shortFormat: view.shortFormat,
-    zeroBased: view.zeroBased,
-    money: view.money,
-    share: view.share,
-    anatomy: true,
-    ariaTitle: view.isShare ? t`Quota degli interessi sulle spese finali dello Stato` : t`Spesa per interessi del conto dello Stato`,
-    onSelectYear: year => {
-      ctx.state.interestCardYear = year;
-      renderInterestMissionCard(ctx);
-    }
-  });
-  // Il riassunto per i lettori di schermo segue la stessa regola della tessera: senza quota
-  // resta la cifra in euro, e l'assenza è detta invece di essere arrotondata a zero.
-  must(ctx.elements.interestSummary, "#interest-summary").textContent = `${
-    share === null
-      ? t`Spesa per interessi: ${formatBillions(value)} nel ${row.year}; la quota sulle spese finali non è disponibile.`
-      : view.isShare
-        ? t`Spesa per interessi: ${view.formatValue(share)} delle spese finali nel ${row.year}, pari a ${formatBillions(value)}.`
-        : t`Spesa per interessi: ${formatBillions(value)} nel ${row.year}, pari al ${decimalFormatter.format(share)}% delle spese finali.`
-  } ${t`Il MEF pubblica inoltre un saldo primario di ${formatBillions(row.actual.primaryBalance)} e un saldo netto di ${formatBillions(row.actual.netBalance)}.`}`;
+  // Il metodo dice che cosa sono questi numeri, senza ripetere le cifre della testa: la sola cifra
+  // nuova è il saldo da finanziare, che la scheda non mostra altrove.
+  const story =
+    primary < 0
+      ? t`Anche senza contare gli interessi il conto dello Stato sarebbe già in rosso; con gli interessi si arriva a ${formatBillions(Math.abs(net))} da finanziare nel ${row.year}.`
+      : t`Senza contare gli interessi il conto dello Stato sarebbe in attivo; sono gli interessi a portarlo a ${formatBillions(net)} nel ${row.year}.`;
+  return {
+    controls: "",
+    // Il grafico viene prima, poi la fila degli anni e la scelta della misura, come nello stock.
+    stage:
+      echartsStage(
+        view.isShare
+          ? t`Interessi in quota sulle spese finali dello Stato, dal ${first.year} al ${latest.year}`
+          : t`Spesa per interessi del conto dello Stato, dal ${first.year} al ${latest.year}`,
+        true
+      ) +
+      stageSwitch(
+        "unit",
+        t`Misura del grafico`,
+        [
+          { value: "euro", label: t`In euro` },
+          { value: "share", label: t`In % delle spese finali` }
+        ],
+        unitId
+      ),
+    mount: stage => {
+      mountStageTimeLine(ctx, stage, points, row.year, {
+        formatValue: view.formatValue,
+        shortFormat: view.shortFormat,
+        zeroBased: view.zeroBased,
+        money: view.money,
+        share: view.share,
+        anatomy: true,
+        ariaTitle: view.isShare ? t`Quota degli interessi sulle spese finali dello Stato` : t`Spesa per interessi del conto dello Stato`,
+        onSelectYear: year => {
+          selection["focus"] = String(year);
+          renderDebtExplorer(ctx, "interest");
+        }
+      });
+    },
+    readout: answer + metric(t`Il conto senza gli interessi`, primaryText, t`in gergo: saldo primario · ${euroValueModeNote(ctx, row.year)}`),
+    boundary: t`Sono previsioni definitive del bilancio: la spesa che lo Stato autorizza per l’anno, non quella già pagata.`,
+    method: `${story} ${t`Qui c’è solo il conto dello Stato (l’amministrazione centrale): il debito delle altre schede è quello di tutto il settore pubblico, Regioni, Comuni ed enti di previdenza compresi.`}`,
+    // Anche nella vista in quota la scheda porta cifre in euro (gli interessi nella nota, il saldo
+    // primario), quindi l'interruttore «Come pubblicato / Rivalutato a oggi» resta.
+    amounts: "euro",
+    ...(view.isShare ? {} : { money: { year: row.year, nominalValue: publishedRow?.actual.interestSpending ?? null } }),
+    source: debtInterestSource(ctx)
+  };
 }
 
 export const debtScenes = [
@@ -195,6 +199,12 @@ export const debtScenes = [
     short: t`Quanto debito`,
     title: t`Quanto debito pubblico abbiamo?`,
     lead: t`Quanto debito ha in tutto il settore pubblico italiano, in valore assoluto o in % del PIL.`
+  },
+  {
+    id: "interest",
+    short: t`Gli interessi`,
+    title: t`Quanto ci costano gli interessi?`,
+    lead: t`Quanto lo Stato mette in bilancio per gli interessi sul debito, anno per anno: in euro o in quota sulle spese finali.`
   },
   {
     id: "instruments",
@@ -244,7 +254,8 @@ function debtCompositionRows<Row>(rows: readonly Row[], keys: readonly (keyof Ro
 
 function debtUnavailableScene(ctx: AppContext, what: string): SceneView {
   const view = unavailableScene(t`Nessun anno con la scomposizione ${what} completa in questi dati.`, debtDatasetSource(ctx, null));
-  view.boundary = t`La scomposizione viene mostrata solo per gli anni in cui Eurostat pubblica tutte le sue componenti: una riga incompleta darebbe quote che non sommano al totale.`;
+  view.boundary = t`La scomposizione appare solo negli anni in cui Eurostat pubblica tutte le sue componenti.`;
+  view.method = t`Una riga incompleta darebbe quote che non sommano al totale.`;
   return view;
 }
 
@@ -407,7 +418,8 @@ function renderDebtStockScene(ctx: AppContext): SceneView {
       ) +
       otherMeasure +
       change,
-    boundary: `${t`È il debito di tutto il settore pubblico italiano messo insieme (Stato, Regioni, Comuni, enti di previdenza), contando una sola volta i debiti che questi enti hanno tra loro. È la misura che l’Europa usa per confrontare i paesi: in gergo si chiama debito di Maastricht. Attenzione: è il totale accumulato in decenni, non quanto lo Stato prende in prestito quest’anno, e non coincide con i titoli emessi nell’anno.`} ${t`La quota sul PIL può scendere anche quando il debito in euro sale: succede quando il PIL cresce più del debito.`}`,
+    boundary: t`Il debito è il totale accumulato in decenni, non quanto lo Stato prende in prestito quest’anno.`,
+    method: `${t`È il debito di tutto il settore pubblico italiano messo insieme (Stato, Regioni, Comuni, enti di previdenza), contando una sola volta i debiti che questi enti hanno tra loro. È la misura che l’Europa usa per confrontare i paesi: in gergo si chiama debito di Maastricht.`} ${t`Non coincide con i titoli emessi nell’anno.`} ${t`La quota sul PIL può scendere anche quando il debito in euro sale: succede quando il PIL cresce più del debito.`}`,
     amounts: isGdp ? "share" : "euro",
     ...(isGdp ? {} : { money: { year: selected.year, nominalValue: stockRow?.euro ?? null } }),
     source: debtDatasetSource(ctx, isGdp ? "stockGdpShare" : "stockEuro")
@@ -468,7 +480,8 @@ function renderDebtInstrumentScene(ctx: AppContext): SceneView {
     readout: debtSliceAnswer(ctx, pick, row, DEBT_INSTRUMENT_KEYS),
     // "I titoli dominano da sempre" era un'affermazione storica che sei anni di dati non
     // possono sostenere: al suo posto quello che le righe pubblicate dicono davvero.
-    boundary: t`La scomposizione per strumento è disponibile su un periodo più corto dello stock totale: Eurostat la pubblica dal ${data.coverage.compositionStartYear}. Nei ${countLabel(rows.length, t`anno pubblicato`, t`anni pubblicati`)} i titoli di Stato non scendono mai sotto ${numberArticle(minSecuritiesShare)}${Math.floor(minSecuritiesShare)}% del totale: è un conto del portale sulle quote Eurostat.`,
+    boundary: t`La scomposizione per strumento è disponibile su un periodo più corto dello stock totale: Eurostat la pubblica dal ${data.coverage.compositionStartYear}.`,
+    method: t`Nei ${countLabel(rows.length, t`anno pubblicato`, t`anni pubblicati`)} i titoli di Stato non scendono mai sotto ${numberArticle(minSecuritiesShare)}${Math.floor(minSecuritiesShare)}% del totale: è un conto del portale sulle quote Eurostat.`,
     amounts: "euro",
     source: debtDatasetSources(ctx, items)
   };
@@ -562,7 +575,8 @@ function renderDebtHolderScene(ctx: AppContext): SceneView {
         `${decimalFormatter.format(domesticShare)}%`,
         t`somma delle cinque componenti italiane, calcolo del portale; il resto è in mano a investitori esteri`
       ),
-    boundary: t`La scomposizione per detentore è disponibile solo dal ${data.coverage.compositionStartYear}: Eurostat non la pubblica per gli anni precedenti, mentre lo stock totale parte dal ${data.coverage.startYear}. La classificazione segue la residenza del proprietario finale dichiarata a Eurostat, non chi ha collocato il titolo sul mercato. Banca d’Italia è qui separata dalle altre banche perché i suoi acquisti rispondono alla politica monetaria comune, non a una scelta di investimento.`,
+    boundary: t`La classificazione segue la residenza del proprietario finale dichiarata a Eurostat, non chi ha collocato il titolo sul mercato.`,
+    method: t`La scomposizione per detentore è disponibile solo dal ${data.coverage.compositionStartYear}: Eurostat non la pubblica per gli anni precedenti, mentre lo stock totale parte dal ${data.coverage.startYear}. Banca d’Italia è qui separata dalle altre banche perché i suoi acquisti rispondono alla politica monetaria comune, non a una scelta di investimento.`,
     amounts: "euro",
     source: debtDatasetSources(ctx, items)
   };
@@ -604,13 +618,32 @@ function renderDebtMaturityScene(ctx: AppContext): SceneView {
   ];
   const pick = pickBreakdown(items, selection["slice"], must(items[0], "prima voce della scomposizione per durata"));
   const { selected } = pick;
-  // Sotto il grafico resta solo la cifra che il grafico non ha: la quota a breve termine del primo
-  // anno pubblicato, la sola notizia di una serie di sei anni. Quella dell'anno scelto sta sulla
-  // barra «Fino a 1 anno» (e nella risposta, all'apertura): ripeterla qui la scriveva tre volte.
+  // Sotto il grafico la voce scelta (quella della risposta) confrontata con sé stessa nel primo anno
+  // della serie, il primo che Eurostat pubblica: la variazione in punti, con la quota di allora nella
+  // nota. La quota dell'anno scelto sta già sulla barra e nella risposta. La riga c'è sempre, anche
+  // con il primo anno scelto, così la scheda non cambia altezza: lì dice che non c'è confronto.
+  // Prima parlava sempre del breve termine, anche con «Oltre 30 anni» scelto, e spariva sul 2020.
   const firstRow = must(rows[0], "primo anno della scomposizione per durata");
   const shareIn = (source: DebtMaturityRow, key: DebtMaturityKey): number =>
     (source[key] / DEBT_MATURITY_KEYS.reduce<number>((sum, field) => sum + source[field], 0)) * 100;
-  const shortTermThen = firstRow.year === row.year ? null : shareIn(firstRow, "upTo1");
+  const selectedKey = must(
+    DEBT_MATURITY_KEYS.find(key => key === selected.key),
+    "voce della scomposizione per durata"
+  );
+  const firstShare = shareIn(firstRow, selectedKey);
+  const delta = pick.share - firstShare;
+  const sinceFirst =
+    firstRow.year === row.year
+      ? metric(
+          t`Rispetto al ${firstRow.year}, primo anno della serie`,
+          t`nessun confronto`,
+          t`il ${row.year} è il primo anno che Eurostat pubblica per questa scomposizione`
+        )
+      : metric(
+          t`Rispetto al ${firstRow.year}, primo anno della serie`,
+          t`${delta >= 0 ? "+" : "−"}${decimalFormatter.format(Math.abs(delta))}\u00a0punti`,
+          t`${selected.short}: era ${decimalFormatter.format(firstShare)}% nel ${firstRow.year}; variazione della quota, calcolo del portale`
+        );
   return {
     controls: "",
     year: { key: "year", selected: row.year, years: rows.map(item => item.year) },
@@ -623,21 +656,10 @@ function renderDebtMaturityScene(ctx: AppContext): SceneView {
         document.dispatchEvent(new Event("capturepagestate"));
       });
     },
-    readout:
-      debtSliceAnswer(ctx, pick, row, DEBT_MATURITY_KEYS) +
-      (shortTermThen === null
-        ? ""
-        : metric(
-            t`Fino a 1 anno, ${firstRow.year}`,
-            `${decimalFormatter.format(shortTermThen)}%`,
-            t`il debito a breve termine nel primo anno pubblicato, calcolo del portale; quello del ${row.year} è sulla sua barra qui sopra`
-          )),
-    // Due paragrafi invece di un muro di nove righe sul telefono, e senza la prima frase:
-    // l'occhiello sopra il grafico dice già che è la durata all'emissione.
-    boundary:
-      t`Un BTP trentennale emesso anni fa resta in “oltre 30 anni” anche quando manca poco al rimborso. Questa scheda non dice quindi quanto debito va rifinanziato nei prossimi dodici mesi: quella è la vita media residua, una misura diversa che questa serie non contiene.` +
-      "\n\n" +
-      t`Una quota più alta a breve termine espone a rifinanziamenti più frequenti, non necessariamente a un costo maggiore: il tasso pagato dipende dalle condizioni di mercato al momento dell’emissione.`,
+    readout: debtSliceAnswer(ctx, pick, row, DEBT_MATURITY_KEYS) + sinceFirst,
+    // Senza la frase sulla durata all'emissione: l'occhiello sopra il grafico la dice già.
+    boundary: t`Questa scheda non dice quanto debito scade nei prossimi dodici mesi.`,
+    method: `${t`Un BTP trentennale emesso anni fa resta in “oltre 30 anni” anche quando manca poco al rimborso: quanto manca lo dice la vita media residua, una misura diversa che questa serie non contiene.`} ${t`Una quota più alta a breve termine espone a rifinanziamenti più frequenti, non necessariamente a un costo maggiore: il tasso pagato dipende dalle condizioni di mercato al momento dell’emissione.`}`,
     amounts: "euro",
     source: debtDatasetSources(ctx, items)
   };
@@ -660,6 +682,10 @@ function debtUrlYears(rows: readonly { readonly year: number }[]): readonly stri
 // la quota sul PIL. Un valore scritto a mano, o rimasto da una versione vecchia della pagina, non
 // arriva alla scena e non torna nell'URL.
 function debtUrlValues(ctx: AppContext, sceneId: DebtSceneId, restored: SceneSelection): SceneUrlValues {
+  if (sceneId === "interest") {
+    const unit = restored["unit"] === "share" ? "share" : "euro";
+    return { unit: DEBT_INTEREST_UNITS, focus: debtUrlYears(debtInterestPoints(ctx, unit)) };
+  }
   const data = ctx.state.debt;
   if (data === null) return {};
   switch (sceneId) {
@@ -697,6 +723,7 @@ export function createDebtPlayground(ctx: AppContext): PlaygroundController {
       deckScenes: debtScenes,
       sceneUrlKeys: {
         stock: { focus: "anno", unit: "misura" },
+        interest: { focus: "anno", unit: "misura" },
         instruments: { year: "anno", slice: "voce" },
         holders: { year: "anno", slice: "voce" },
         maturity: { year: "anno", slice: "voce" }
@@ -705,6 +732,7 @@ export function createDebtPlayground(ctx: AppContext): PlaygroundController {
       readSelections: state => state.debtSelections,
       renderers: {
         stock: () => renderDebtStockScene(ctx),
+        interest: () => renderDebtInterestScene(ctx),
         instruments: () => renderDebtInstrumentScene(ctx),
         holders: () => renderDebtHolderScene(ctx),
         maturity: () => renderDebtMaturityScene(ctx)
@@ -727,7 +755,8 @@ export function createDebtPlayground(ctx: AppContext): PlaygroundController {
           euro: document.getElementById(`${prefix}-euro`)
         };
       },
-      guard: () => ctx.state.debt !== null
+      // La scheda degli interessi legge il conto dello Stato (BDAP), le altre lo snapshot Eurostat.
+      guard: () => (scene.id === "interest" ? ctx.state.displaySeries.length > 0 : ctx.state.debt !== null)
     })
   );
   return {
@@ -790,16 +819,16 @@ export function restoreDebtLocation(): void {
 // La frase-risposta in cima alla pagina, scritta dai dati appena arrivano: lo stock dell'ultimo
 // anno in euro e in % del PIL, come Eurostat lo pubblica. Senza, il primo numero grande della
 // pagina sarebbe un altro, e un lettore che scorre lo leggerebbe come il debito. Non segue
-// l'interruttore «In euro di oggi», che vale per le schede: una frase che cambiasse cifra senza
+// l'interruttore «Come pubblicato / Rivalutato a oggi», che vale per le schede: una frase che cambiasse cifra senza
 // dirlo sarebbe un numero rivalutato spacciato per pubblicato.
 function renderDebtIntroAnswer(ctx: AppContext): void {
   const answer = ctx.elements.debtIntroAnswer;
   const debt = ctx.state.debt;
   if (!answer || !debt) return;
-  const row = [...debt.stock].reverse().find(item => Number.isFinite(item.euro) && Number.isFinite(item.gdpShare));
-  answer.textContent = row
-    ? t`A fine ${row.year} il debito pubblico italiano vale ${formatCompactMoney(row.euro)}, ${numberArticle(row.gdpShare)}${decimalFormatter.format(row.gdpShare)}% del PIL.`
-    : "";
+  // La frase la scrive anche scripts/build-leads.ts nell'HTML, dalla stessa debtLead: qui si riscrive
+  // solo se lo snapshot arrivato dice qualcosa di diverso, così il testo già sulla pagina non si muove.
+  const lead = debtLead(t, MONEY_FORMATTERS, LANG, debt) ?? "";
+  if (answer.textContent !== lead) answer.textContent = lead;
 }
 
 // Ridisegna la pagina, o la sola scheda che è cambiata. Non decide quale scheda racconta l'URL: lo

@@ -23,13 +23,51 @@
     <title>Quanto ci costa ogni euro che spendiamo? Il viaggio di un euro · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=226">
+    <link rel="stylesheet" href="/styles.css?v=226">
+    <script type="module" src="/app.js?v=226"></script>
+    <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
+    <link rel="preload" href="/data/euro-journey.json" as="fetch" crossorigin>
+    <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
-    <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=210">
-    <link rel="stylesheet" href="/styles.css?v=210">
-    <script defer src="/vendor/echarts.min.js?v=210"></script>
-    <script type="module" src="/app.js?v=210"></script>
+    <link rel="preload" href="/fonts/titillium-web-latin-600.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
+    <link rel="preload" href="/fonts/roboto-mono-latin-400.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
+    <link rel="modulepreload" href="/app/analyses.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/budget.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/chart-controls.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/chart-state.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/charts.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/format.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/home.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/i18n.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/inflation-note.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/inflation.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/nav.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/pensions.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/playground.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/questions.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/state.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/theme-switch.js" fetchpriority="low">
+    <link rel="modulepreload" href="/breakdown.js" fetchpriority="low">
+    <link rel="modulepreload" href="/budget-totals.js" fetchpriority="low">
+    <link rel="modulepreload" href="/chart-frame.js" fetchpriority="low">
+    <link rel="modulepreload" href="/chart-theme.js" fetchpriority="low">
+    <link rel="modulepreload" href="/context.js" fetchpriority="low">
+    <link rel="modulepreload" href="/echarts.js" fetchpriority="low">
+    <link rel="modulepreload" href="/errors.js" fetchpriority="low">
+    <link rel="modulepreload" href="/euro-journey-model.js" fetchpriority="low">
+    <link rel="modulepreload" href="/euro-journey.js" fetchpriority="low">
+    <link rel="modulepreload" href="/glossary.js" fetchpriority="low">
+    <link rel="modulepreload" href="/income-model.js" fetchpriority="low">
+    <link rel="modulepreload" href="/irpef.js" fetchpriority="low">
+    <link rel="modulepreload" href="/leads.js" fetchpriority="low">
+    <link rel="modulepreload" href="/page-start.js" fetchpriority="low">
+    <link rel="modulepreload" href="/text.js" fetchpriority="low">
+    <link rel="modulepreload" href="/theme.js" fetchpriority="low">
+    <link rel="modulepreload" href="/types.js" fetchpriority="low">
+    <!-- precarichi:fine -->
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -64,18 +102,50 @@
             <p class="eyebrow"><span></span> Eurostat · Commissione europea · ISTAT</p>
             <h1>Quanto ci costa ogni euro che spendiamo?</h1>
           </div>
-          <!-- Testo di riserva con i numeri dello snapshot: euro-journey.js lo riscrive dallo snapshot appena arriva. -->
-          <p data-euro-lead>Per chi guadagna lo stipendio medio (40.056 € lordi l’anno nel 2025, la media di chi lavora nell’industria e nei servizi), di 100 euro che il suo lavoro costa, nel carrello ne arrivano 45. Gli altri 55 vanno in contributi, imposte sul reddito, IVA e accise.</p>
+          <!-- La frase la scrive scripts/build-leads.ts dallo snapshot (npm run build:leads); app.js la riscrive solo se lo snapshot arrivato dice altro. -->
+          <p data-euro-lead><b data-lead="euro-journey">Di 100 euro che costa il lavoro di chi guadagna lo stipendio medio, nel carrello ne arrivano 45.</b> <span data-lead="euro-journey-detail">Gli altri 55 vanno in contributi, imposte sul reddito, IVA e accise. Lo stipendio medio è di 40.056 € lordi l’anno nel 2025: la media di chi lavora nell’industria e nei servizi.</span></p>
         </div>
-        <div id="viaggio" data-euro-journey aria-busy="true"><p class="playground-loading">Caricamento dei dati Eurostat…</p></div>
+        <div id="viaggio" data-euro-journey aria-busy="true"><p class="visually-hidden">Caricamento dei dati Eurostat…</p>
+          <article class="analysis-playground playground-split" data-skeleton aria-busy="true" aria-labelledby="journey-skeleton-coins">
+            <header class="playground-head"><div><h2 id="journey-skeleton-coins">Dove finiscono 100 euro del tuo lavoro?</h2><p>Ogni moneta è un euro di quello che il tuo lavoro costa a chi ti paga: lo stipendio lordo più i contributi che versa lui.</p><div class="playground-answer"></div></div></header>
+            <div class="playground-stage"><div class="skeleton-block is-chips" aria-hidden="true"></div><div class="skeleton-block is-coins" aria-hidden="true"></div></div>
+            <div class="playground-readout"><div class="skeleton-metric" aria-hidden="true"></div><div class="skeleton-metric" aria-hidden="true"></div></div>
+            <footer class="playground-foot"><div class="skeleton-block is-foot" aria-hidden="true"></div></footer>
+          </article>
+          <article class="analysis-playground playground-split" data-skeleton aria-busy="true" aria-labelledby="journey-skeleton-carts">
+            <header class="playground-head"><div><h2 id="journey-skeleton-carts">Con 100 euro del tuo lavoro, quanto finisce nel carrello?</h2><div class="playground-answer"></div></div></header>
+            <div class="playground-stage"><div class="skeleton-block is-carts" aria-hidden="true"></div></div>
+            <div class="playground-readout"><div class="skeleton-metric" aria-hidden="true"></div></div>
+            <footer class="playground-foot"><div class="skeleton-block is-foot" aria-hidden="true"></div></footer>
+          </article>
+          <article class="analysis-playground playground-split" data-skeleton aria-busy="true" aria-labelledby="journey-skeleton-fuel">
+            <header class="playground-head"><div><h2 id="journey-skeleton-fuel">In un litro di benzina, quante tasse ci sono?</h2><div class="playground-answer"></div></div></header>
+            <div class="playground-stage"><div class="skeleton-block is-litre" aria-hidden="true"></div><div class="skeleton-block is-aha" aria-hidden="true"></div></div>
+            <div class="playground-readout"><div class="skeleton-metric" aria-hidden="true"></div></div>
+            <footer class="playground-foot"><div class="skeleton-block is-foot" aria-hidden="true"></div></footer>
+          </article>
+          <article class="analysis-playground playground-split" data-skeleton aria-busy="true" aria-labelledby="journey-skeleton-history">
+            <header class="playground-head"><div><h2 id="journey-skeleton-history">Dal 2002 a oggi è cambiato qualcosa?</h2><div class="playground-answer"></div></div></header>
+            <div class="playground-stage"><div class="skeleton-block journey-chart" aria-hidden="true"></div></div>
+            <div class="playground-readout"><div class="skeleton-metric" aria-hidden="true"></div><div class="skeleton-metric" aria-hidden="true"></div></div>
+            <footer class="playground-foot"><div class="skeleton-block is-foot" aria-hidden="true"></div></footer>
+          </article>
+          <article class="analysis-playground playground-split" data-skeleton aria-busy="true" aria-labelledby="journey-skeleton-savings">
+            <header class="playground-head"><div><h2 id="journey-skeleton-savings">Che fine hanno fatto 1.000 euro del 2002?</h2><div class="playground-answer"></div></div></header>
+            <div class="playground-stage"><div class="skeleton-block is-aha" aria-hidden="true"></div><div class="skeleton-block is-summary" aria-hidden="true"></div></div>
+            <div class="playground-readout"><div class="skeleton-metric" aria-hidden="true"></div><div class="skeleton-metric" aria-hidden="true"></div><div class="skeleton-metric" aria-hidden="true"></div></div>
+            <footer class="playground-foot"><div class="skeleton-block is-foot" aria-hidden="true"></div></footer>
+          </article>
+        </div>
         <noscript><p>Attiva JavaScript per esplorare i dati. <a href="https://ec.europa.eu/eurostat/databrowser/">Eurostat</a></p></noscript>
-        <p class="next-chapter"><a href="/le-mie-tasse">E le imposte che paghi, dove finiscono? Il tuo scontrino fiscale&nbsp;→</a></p>
+        <p class="next-chapter"><a href="/le-mie-tasse">Continua: le imposte che paghi, dove finiscono? Il tuo scontrino fiscale&nbsp;→</a></p>
       </section>
     </main>
 
     <footer data-footer>
       <p>Redditi, cuneo fiscale, gettito di IVA e accise, consumi delle famiglie e rendimenti dei BTP: Eurostat. Prezzi della benzina con e senza tasse: Bollettino petrolifero settimanale della Commissione europea. Inflazione: ISTAT. Aliquote di legge curate a mano, ciascuna con il link al testo ufficiale; quote, giorno di liberazione e scenario del risparmio sono calcoli del portale, dichiarati come tali.</p>
       <nav class="footer-links" data-static-links>
+        <a href="/vocabolario">Vocabolario</a>
         <a href="/catalogo">Catalogo dei dati</a>
         <a href="/catalogo#atlante">Atlante dei sistemi</a>
         <a href="/catalogo#copertura">Quali domande reggono i dati</a>

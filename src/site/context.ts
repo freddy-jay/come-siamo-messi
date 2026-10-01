@@ -4,7 +4,7 @@
 // mutabile in cima al file e chi legge una funzione vede da dove arriva quello che tocca.
 
 import { must, mustBe } from "./errors.ts";
-import type { AppState, PageElements, PlaygroundController, PlaygroundId, UnitKey, UnitMode } from "./types.ts";
+import type { AppState, PageElements, PlaygroundController, PlaygroundId, SceneView, UnitKey, UnitMode } from "./types.ts";
 // Solo tipi: a runtime charts.ts e home.ts importano il contesto, non il contrario.
 import type { CategoryBarsState, StackState, TimeLineState } from "./app/charts.ts";
 import type { SankeyKeyboardState } from "./app/home.ts";
@@ -40,16 +40,26 @@ export interface AppContext {
   readonly chartStacks: WeakMap<HTMLElement, StackState>;
   readonly chartCategoryBars: WeakMap<HTMLElement, CategoryBarsState>;
   readonly sankeyKeyboard: WeakMap<HTMLElement, SankeyKeyboardState>;
+  // Le scene caricate con import() solo sulla pagina che le mostra, perché il loro codice non pesi
+  // sul percorso critico delle altre: oggi la scheda degli occupati di /pensioni. Le mette qui la
+  // pagina prima del primo disegno, le legge il pannello quando disegna la scena.
+  readonly lazyScenes: Map<LazySceneId, (ctx: AppContext) => SceneView>;
 }
+
+// Le scene caricate a richiesta: l'insieme è chiuso, una chiave per scena.
+export type LazySceneId = "pensionWorkers";
 
 // Lo stato di partenza, con gli stessi valori che il sito ha sempre avuto al primo
 // caricamento: niente snapshot, valori come pubblicati, prima scena di ogni pagina.
 export function createAppState(): AppState {
   return {
     catalog: null,
+    catalogIndex: null,
+    catalogRequest: null,
     atlas: null,
     accounts: null,
     analyses: null,
+    execution: null,
     households: null,
     pensions: null,
     debt: null,
@@ -69,7 +79,6 @@ export function createAppState(): AppState {
     pensionSceneId: "spend",
     pensionSelections: {},
     pensionCardYear: null,
-    interestCardYear: null,
     taxFocus: null,
     taxReceiptExpanded: null,
     debtSceneId: "stock",
@@ -155,19 +164,13 @@ export function collectElements(root: Document): PageElements {
     driverSummary: query(root, "#driver-summary", HTMLElement),
     driverList: query(root, "#driver-list", HTMLElement),
     pensionValue: query(root, "#pension-value", HTMLElement),
+    pensionReadout: query(root, "#pension-readout", HTMLElement),
     pensionUnits: query(root, "#pension-units", HTMLElement),
     pensionEuro: query(root, "#pension-euro", HTMLElement),
-    interestUnits: query(root, "#interest-units", HTMLElement),
-    interestEuro: query(root, "#interest-euro", HTMLElement),
     pensionChart: query(root, "#pension-chart", HTMLElement),
     pensionSummary: query(root, "#pension-summary", HTMLElement),
     pensionStory: query(root, "#pension-story", HTMLElement),
     pensionSource: query(root, "#pension-source", HTMLElement),
-    interestValue: query(root, "#interest-value", HTMLElement),
-    interestStory: query(root, "#interest-story", HTMLElement),
-    interestChart: query(root, "#interest-chart", HTMLElement),
-    interestSummary: query(root, "#interest-summary", HTMLElement),
-    interestSource: query(root, "#interest-source", HTMLElement),
     analysisProvenance: query(root, "#analysis-provenance", HTMLElement),
     inflationExample: query(root, "#inflation-example", HTMLElement),
     inflationSource: query(root, "#inflation-source", HTMLElement),
@@ -176,7 +179,6 @@ export function collectElements(root: Document): PageElements {
     analysisDeck: query(root, "#analysis-deck", HTMLElement),
     analysisPlayground: query(root, "#analysis-playground", HTMLElement),
     executionSummary: query(root, "#execution-summary", HTMLElement),
-    executionBoundary: query(root, "#execution-boundary", HTMLElement),
     executionAnswer: query(root, "#execution-answer", HTMLElement),
     playgroundNumber: query(root, "#playground-number", HTMLElement),
     playgroundTitle: query(root, "#playground-title", HTMLElement),
@@ -209,7 +211,8 @@ export function collectElements(root: Document): PageElements {
     wealthPlacement: query(root, "#wealth-placement", HTMLElement),
     wealthPlacementHeadline: query(root, "#wealth-placement-headline", HTMLElement),
     wealthPlacementGroup: query(root, "#wealth-placement-group", HTMLElement),
-    wealthLead: query(root, "[data-wealth-lead]", HTMLElement),
+    wealthIntroAnswer: query(root, "#ricchezza-intro-answer", HTMLElement),
+    wealthIntroContext: query(root, "#ricchezza-intro-context", HTMLElement),
     wealthEstimateMethod: query(root, "#wealth-estimate-method", HTMLElement),
     wealthLocatorBoundary: query(root, "#wealth-locator-boundary", HTMLElement),
     error: query(root, "#error-toast", HTMLElement)
@@ -227,7 +230,8 @@ export function createAppContext(root: Document): AppContext {
     chartTimeLines: new WeakMap(),
     chartStacks: new WeakMap(),
     chartCategoryBars: new WeakMap(),
-    sankeyKeyboard: new WeakMap()
+    sankeyKeyboard: new WeakMap(),
+    lazyScenes: new Map()
   };
 }
 

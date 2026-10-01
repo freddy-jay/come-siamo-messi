@@ -24,13 +24,53 @@
     <title>Bilancio dello Stato italiano spiegato con i dati · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=226">
+    <link rel="stylesheet" href="/styles.css?v=226">
+    <script type="module" src="/app.js?v=226"></script>
+    <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
+    <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
+    <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
+    <link rel="preload" href="/data/debt.json" as="fetch" crossorigin>
+    <link rel="preload" href="/data/pensions.json" as="fetch" crossorigin>
+    <link rel="preload" href="/data/come-va.json" as="fetch" crossorigin>
+    <link rel="preload" href="/data/wealth.json" as="fetch" crossorigin>
+    <link rel="preload" href="/data/income.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
-    <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=210">
-    <link rel="stylesheet" href="/styles.css?v=210">
-    <script defer src="/vendor/echarts.min.js?v=210"></script>
-    <script type="module" src="/app.js?v=210"></script>
+    <link rel="preload" href="/fonts/titillium-web-latin-600.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
+    <link rel="preload" href="/fonts/roboto-mono-latin-400.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
+    <link rel="modulepreload" href="/app/analyses.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/budget.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/chart-controls.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/chart-state.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/charts.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/format.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/home.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/i18n.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/inflation-note.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/inflation.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/nav.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/pensions.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/playground.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/questions.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/state.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/theme-switch.js" fetchpriority="low">
+    <link rel="modulepreload" href="/breakdown.js" fetchpriority="low">
+    <link rel="modulepreload" href="/budget-totals.js" fetchpriority="low">
+    <link rel="modulepreload" href="/chart-theme.js" fetchpriority="low">
+    <link rel="modulepreload" href="/context.js" fetchpriority="low">
+    <link rel="modulepreload" href="/echarts.js" fetchpriority="low">
+    <link rel="modulepreload" href="/errors.js" fetchpriority="low">
+    <link rel="modulepreload" href="/glossary.js" fetchpriority="low">
+    <link rel="modulepreload" href="/income-model.js" fetchpriority="low">
+    <link rel="modulepreload" href="/irpef.js" fetchpriority="low">
+    <link rel="modulepreload" href="/leads.js" fetchpriority="low">
+    <link rel="modulepreload" href="/page-start.js" fetchpriority="low">
+    <link rel="modulepreload" href="/text.js" fetchpriority="low">
+    <link rel="modulepreload" href="/theme.js" fetchpriority="low">
+    <link rel="modulepreload" href="/types.js" fetchpriority="low">
+    <!-- precarichi:fine -->
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -60,14 +100,66 @@
     <main id="contenuto">
       <section class="hero" id="top">
         <div class="hero-copy">
-          <!-- Il titolo resta nel documento ma non a schermo: la prima cosa che si legge è la
-               domanda della prima scheda, con la sua risposta in cifre. Toglierlo del tutto
-               lascerebbe la home senza intestazione per i motori di ricerca e per chi legge
-               con lo screen reader. -->
-          <h1 class="visually-hidden">Come siamo messi? I conti pubblici italiani, una domanda alla volta</h1>
+          <!-- Il titolo e una riga che dice che cos'è il sito e da dove vengono i numeri: senza, la
+               prima schermata non lo diceva mai. Sul telefono la prima scheda e la sua cifra restano
+               nella prima schermata. -->
+          <h1>Come siamo messi?</h1>
+          <p class="hero-lead">I conti pubblici dell’Italia spiegati con i dati ufficiali: Ragioneria generale dello Stato, ISTAT, Eurostat, Banca d’Italia, Dipartimento delle Finanze e Conti pubblici territoriali.</p>
           <!-- Il carosello delle domande: una scheda per pagina, con la risposta in cifre.
                Lo disegna app.js (src/site/app/questions.ts) appena la home si carica. -->
-          <div class="question-carousel" data-question-carousel></div>
+          <div class="question-carousel" data-question-carousel>
+            <div class="question-head"><p class="question-counter" data-question-counter="">Domanda 1 di 5</p>
+            <div class="question-steps">
+            <button type="button" class="question-step" data-question-step="-1" aria-label="Domanda precedente"><span aria-hidden="true">‹</span></button>
+            <button type="button" class="question-step" data-question-step="1" aria-label="Domanda successiva"><span aria-hidden="true">›</span></button></div>
+            </div><div class="question-track" data-question-track="">
+            <article class="question-slide" data-slide="0">
+            <p class="question-slide-source">Debito pubblico · Eurostat</p>
+            <h2>Quanto debito abbiamo e chi lo possiede?</h2>
+            <p class="question-slide-value" data-slide-value="" data-lead="card-debt-value">3.095,9 mld €</p>
+            <p class="question-slide-lead" data-slide-lead="" data-lead="card-debt-sentence">a fine 2025: il 137% di quello che l’Italia produce in un anno.</p>
+            <div class="question-slide-spark" data-slide-spark="" role="img" aria-label="Andamento degli ultimi anni: Quanto debito abbiamo e chi lo possiede?"></div>
+            <div class="question-slide-actions">
+            <a class="question-slide-open" href="/debito-pubblico">Apri la pagina</a></div>
+            </article>
+            <article class="question-slide" data-slide="1">
+            <p class="question-slide-source">Pensioni · Eurostat</p>
+            <h2>Quanto costano le pensioni e chi le paga?</h2>
+            <p class="question-slide-value" data-slide-value="" data-lead="card-pensions-value">350,4 mld €</p>
+            <p class="question-slide-lead" data-slide-lead="" data-lead="card-pensions-sentence">di pensioni nel 2024: vecchiaia, superstiti e invalidità messe insieme.</p>
+            <div class="question-slide-spark" data-slide-spark="" role="img" aria-label="Andamento degli ultimi anni: Quanto costano le pensioni e chi le paga?"></div>
+            <div class="question-slide-actions">
+            <a class="question-slide-open" href="/pensioni">Apri la pagina</a></div>
+            </article>
+            <article class="question-slide" data-slide="2">
+            <p class="question-slide-source">Lavoro · Eurostat</p>
+            <h2>Come cambia il lavoro in Italia?</h2>
+            <p class="question-slide-value" data-slide-value="" data-lead="card-labour-value">23,4 milioni</p>
+            <p class="question-slide-lead" data-slide-lead="" data-lead="card-labour-sentence">di persone al lavoro nel T2 2026, fra dipendenti e autonomi.</p>
+            <div class="question-slide-spark" data-slide-spark="" role="img" aria-label="Andamento degli ultimi anni: Come cambia il lavoro in Italia?"></div>
+            <div class="question-slide-actions">
+            <a class="question-slide-open" href="/lavoro">Apri la pagina</a></div>
+            </article>
+            <article class="question-slide" data-slide="3">
+            <p class="question-slide-source">Ricchezza · Banca d’Italia</p>
+            <h2>Quanto sono ricche le famiglie italiane?</h2>
+            <p class="question-slide-value" data-slide-value="" data-lead="card-wealth-value">178.262 €</p>
+            <p class="question-slide-lead" data-slide-lead="" data-lead="card-wealth-sentence">è la ricchezza netta della famiglia a metà classifica: metà delle famiglie ne ha meno.</p>
+            <div class="question-slide-spark" data-slide-spark="" role="img" aria-label="Andamento degli ultimi anni: Quanto sono ricche le famiglie italiane?"></div>
+            <div class="question-slide-actions">
+            <a class="question-slide-open" href="/ricchezza">Apri la pagina</a></div>
+            </article>
+            <article class="question-slide" data-slide="4">
+            <p class="question-slide-source">Redditi · MEF, Dipartimento delle Finanze</p>
+            <h2>Quanto dichiarano gli italiani, e tu dove ti collochi?</h2>
+            <p class="question-slide-value" data-slide-value="" data-lead="card-income-value">da 20.000 a 26.000 €</p>
+            <p class="question-slide-lead" data-slide-lead="" data-lead="card-income-sentence">è la classe del contribuente a metà classifica nell’anno d’imposta 2024: metà dei 42,8 milioni che dichiarano sta sotto.</p>
+            <div class="question-slide-spark" data-slide-spark="" role="img" aria-label="Andamento degli ultimi anni: Quanto dichiarano gli italiani, e tu dove ti collochi?"></div>
+            <div class="question-slide-actions">
+            <a class="question-slide-open" href="/redditi">Apri la pagina</a></div>
+            </article></div>
+            <div class="question-dots" role="group" aria-label="Vai a una domanda" data-question-dots=""></div>
+          </div>
         </div>
       </section>
 

@@ -35,7 +35,7 @@ export type ValueMode = "nominal" | "real";
 export type UnitMode = "absolute" | "share";
 
 // Le schede che oggi hanno l'interruttore euro/quota.
-export type UnitKey = "pension" | "interest";
+export type UnitKey = "pension";
 
 // Il denominatore dichiarato delle quote: sta in SHARE_BASES ed è nominato sul pulsante.
 export type ShareBaseId = "finalSpending";
@@ -55,7 +55,7 @@ export type CatalogMode = "families" | "datasets";
 
 export type PensionSceneId = "spend" | "funding" | "workers" | "pensioners" | "retirement";
 
-export type DebtSceneId = "stock" | "instruments" | "holders" | "maturity";
+export type DebtSceneId = "stock" | "interest" | "instruments" | "holders" | "maturity";
 
 export type WealthSceneId = "quanto" | "composizione" | "distribuzione" | "distanza" | "scenario" | "gradino" | "conti";
 
@@ -64,14 +64,14 @@ export type ExplorerId = "budget" | "taxes" | "rigidity" | "governments" | "hous
 // Le scene che salvano le loro scelte in explorerSelections: quelle del mazzo di Analisi.
 export type ExplorerSelectionId = ExplorerId;
 
-export type PlaygroundId = "analysis" | "pensions" | "debt" | "wealth";
+export type PlaygroundId = "analysis" | "pensions" | "debt" | "wealth" | "wealthLocator";
 
 // Le scelte di una scena: le chiavi sono i data-control del suo markup, i valori
 // arrivano dai controlli (stringhe) o dai valori di partenza (numeri, oppure null
 // quando "nessuna voce aperta").
 export type SceneSelection = Record<string, string | number | null>;
 
-// Che cosa mostra una scheda, per l'interruttore «In euro di oggi»: le schede in euro lo
+// Che cosa mostra una scheda, per il commutatore «Come pubblicato / Rivalutato a oggi»: le schede in euro lo
 // prendono, quelle in quota o in conteggio no, e dicono perché. Dichiarato dalla scena, mai
 // dedotto: una scheda che non lo dichiara non prende né l'interruttore né la frase.
 export type SceneAmounts = "euro" | "share" | "count";
@@ -93,6 +93,9 @@ export interface SceneView {
   stage: string;
   readout: string;
   boundary: string;
+  // I dettagli del metodo, dentro «Metodo e limiti» nelle schede con l'anatomia; il limite della
+  // cifra (boundary) resta invece una frase visibile nel piede.
+  method?: string;
   source: string;
   mount?: (stage: HTMLElement) => void;
 }
@@ -384,16 +387,27 @@ export interface CatalogFamily {
   readonly tags: readonly string[];
 }
 
-export interface CatalogSnapshot {
+// public/data/catalog-families.json: il catalogo senza le 3.659 pubblicazioni, quello che /catalogo
+// legge per il primo disegno (conteggi, menu, schede delle famiglie). Lo scrive sync-catalog.ts
+// insieme a catalog.json (buildCatalogIndex); le pubblicazioni arrivano da catalog.json solo
+// quando il lettore le chiede (vista «Pubblicazioni», scheda di una famiglia o di una pubblicazione).
+export interface CatalogIndexSnapshot {
   readonly source: CatalogSource;
   readonly quality: CatalogQuality;
   readonly stats: CatalogStats;
-  readonly datasets: readonly CatalogDataset[];
   readonly families: readonly CatalogFamily[];
 }
 
+export interface CatalogSnapshot extends CatalogIndexSnapshot {
+  readonly datasets: readonly CatalogDataset[];
+}
+
 export function isCatalogSnapshot(value: unknown): value is CatalogSnapshot {
-  if (!isRecord(value) || !hasRecordArrays(value, ["datasets", "families"])) return false;
+  return isRecord(value) && hasRecordArrays(value, ["datasets"]) && isCatalogIndexSnapshot(value);
+}
+
+export function isCatalogIndexSnapshot(value: unknown): value is CatalogIndexSnapshot {
+  if (!isRecord(value) || !hasRecordArrays(value, ["families"])) return false;
   const source = recordAt(value, "source");
   if (source === undefined || !hasStrings(source, ["name", "organization", "documentationUrl", "apiUrl", "license", "retrievedAt"])) return false;
   const quality = recordAt(value, "quality");
@@ -705,6 +719,29 @@ export interface AnalysesSnapshot {
   readonly employment: EmploymentBlock;
   readonly europeanFunds: EuropeanFundsBlock;
   readonly governments: readonly Government[];
+}
+
+// public/data/execution.json: la parte di analyses.json che legge /previsto-e-speso (rendiconto
+// voce per voce, spese ed entrate, e le due pubblicazioni BDAP da citare). Lo scrive
+// sync-analyses.ts insieme ad analyses.json (buildExecutionSnapshot): la pagina scaricava 4,4 MB
+// per usarne 160 KB. AnalysesSnapshot ha la stessa forma per questi campi, quindi le scene che
+// leggono il rendiconto accettano l'uno o l'altro (executionData in app/analyses.ts).
+export interface ExecutionSource {
+  readonly name: string;
+  readonly retrievedAt: string;
+  readonly datasets: readonly AnalysesDataset[];
+}
+
+export interface ExecutionSnapshot {
+  readonly source: ExecutionSource;
+  readonly budgetExecution: readonly BudgetExecutionYear[];
+  readonly revenueCollection: readonly RevenueCollectionYear[];
+}
+
+export function isExecutionSnapshot(value: unknown): value is ExecutionSnapshot {
+  if (!isRecord(value) || !hasRecordArrays(value, ["budgetExecution", "revenueCollection"])) return false;
+  const source = recordAt(value, "source");
+  return source !== undefined && hasStrings(source, ["name", "retrievedAt"]) && hasRecordArrays(source, ["datasets"]);
 }
 
 export function isAnalysesSnapshot(value: unknown): value is AnalysesSnapshot {
@@ -1482,6 +1519,51 @@ export function isEuropeSnapshot(value: unknown): value is EuropeSnapshot {
   return source !== undefined && hasStrings(source, ["label", "retrievedAt"]) && hasRecordArrays(source, ["datasets"]);
 }
 
+// europe.json come viaggia: per ogni paese il primo anno e i valori anno per anno (null dove
+// Eurostat non pubblica), con le note di qualità solo dove ci sono. È lo stesso contenuto di
+// EuropeSnapshot con un quinto dei byte in meno (65 → 51 KB brotli, sotto i 60 KB per pagina di
+// D35): una cella {"value":7.2,"flag":""} per ogni anno pesava più del numero. Lo scrive
+// encodeEuropeSnapshot (sync-europe.ts), lo legge decodeEuropeSnapshot (europe-model.ts).
+export interface EuropeWireSeries {
+  readonly from: number;
+  readonly values: readonly (number | null)[];
+  readonly flags?: Readonly<Record<string, string>>;
+}
+
+export type EuropeWireUnitSeries = Readonly<Partial<Record<EuropeUnit, Readonly<Record<string, EuropeWireSeries>>>>>;
+
+export interface EuropeWireSnapshot {
+  readonly source: EuropeSource;
+  readonly geographies: Readonly<Record<string, string>>;
+  readonly series: Readonly<Partial<Record<EuropeMetric, EuropeWireUnitSeries>>>;
+}
+
+export function isEuropeWireSnapshot(value: unknown): value is EuropeWireSnapshot {
+  if (!isRecord(value) || !hasRecords(value, ["geographies", "series"])) return false;
+  const source = recordAt(value, "source");
+  if (source === undefined || !hasStrings(source, ["label", "retrievedAt"]) || !hasRecordArrays(source, ["datasets"])) return false;
+  const series = recordAt(value, "series");
+  if (series === undefined) return false;
+  // Ogni serie di paese ha il suo primo anno e un elenco di valori: la forma vecchia (un oggetto per
+  // anno) non passa, e la pagina si ferma con un errore leggibile invece di disegnare buchi.
+  return Object.values(series).every(
+    units =>
+      isRecord(units) &&
+      Object.values(units).every(
+        geos => isRecord(geos) && Object.values(geos).every(entry => isRecord(entry) && typeof entry["from"] === "number" && Array.isArray(entry["values"]))
+      )
+  );
+}
+
+// public/data/europe-debt.json: la fetta di europe.json che legge il confronto dentro
+// /debito-pubblico, nella stessa forma compatta, con solo il debito e la popolazione al 1° gennaio
+// (scripts/sync-europe.ts, debtSlice). Il file intero porta tredici voci per servirne una.
+export type EuropeDebtSnapshot = EuropeWireSnapshot;
+
+export function isEuropeDebtSnapshot(value: unknown): value is EuropeDebtSnapshot {
+  return isEuropeWireSnapshot(value) && Object.keys(value.series).every(metric => metric === "debt" || metric === "populationJanuary");
+}
+
 // ---------------------------------------------------------------------------
 // public/data/state-spending-regions.json — spesa statale regionalizzata (BDAP)
 // ---------------------------------------------------------------------------
@@ -1630,9 +1712,15 @@ export interface CatalogFilters {
 // sito tiene che cosa è stato caricato e che cosa sta guardando chi legge.
 export interface AppState {
   catalog: CatalogSnapshot | null;
+  // Il catalogo senza le pubblicazioni, per il primo disegno di /catalogo; catalog arriva dopo.
+  catalogIndex: CatalogIndexSnapshot | null;
+  // Il catalogo completo mentre arriva: chi lo chiede due volte aspetta la stessa richiesta.
+  catalogRequest: Promise<CatalogSnapshot> | null;
   atlas: AtlasSnapshot | null;
   accounts: StateAccountSnapshot | null;
   analyses: AnalysesSnapshot | null;
+  // Solo su /previsto-e-speso: il rendiconto voce per voce, senza il resto di analyses.json.
+  execution: ExecutionSnapshot | null;
   households: HouseholdsSnapshot | null;
   pensions: PensionsSnapshot | null;
   debt: DebtSnapshot | null;
@@ -1652,7 +1740,6 @@ export interface AppState {
   pensionSceneId: PensionSceneId;
   pensionSelections: Partial<Record<PensionSceneId, SceneSelection>>;
   pensionCardYear: number | null;
-  interestCardYear: number | null;
   taxFocus: string | null;
   // Le righe dello scontrino oltre la quinta: aperte o chiuse come le ha lasciate il lettore; null
   // finché non le ha toccate, e allora decide la larghezza (aperte dove il modulo sta accanto).
@@ -1723,19 +1810,13 @@ export interface PageElements {
   readonly driverSummary: HTMLElement | null;
   readonly driverList: HTMLElement | null;
   readonly pensionValue: HTMLElement | null;
+  readonly pensionReadout: HTMLElement | null;
   readonly pensionUnits: HTMLElement | null;
   readonly pensionEuro: HTMLElement | null;
-  readonly interestUnits: HTMLElement | null;
-  readonly interestEuro: HTMLElement | null;
   readonly pensionChart: HTMLElement | null;
   readonly pensionSummary: HTMLElement | null;
   readonly pensionStory: HTMLElement | null;
   readonly pensionSource: HTMLElement | null;
-  readonly interestValue: HTMLElement | null;
-  readonly interestStory: HTMLElement | null;
-  readonly interestChart: HTMLElement | null;
-  readonly interestSummary: HTMLElement | null;
-  readonly interestSource: HTMLElement | null;
   readonly analysisProvenance: HTMLElement | null;
   readonly inflationExample: HTMLElement | null;
   readonly inflationSource: HTMLElement | null;
@@ -1744,7 +1825,6 @@ export interface PageElements {
   readonly analysisDeck: HTMLElement | null;
   readonly analysisPlayground: HTMLElement | null;
   readonly executionSummary: HTMLElement | null;
-  readonly executionBoundary: HTMLElement | null;
   readonly executionAnswer: HTMLElement | null;
   readonly playgroundNumber: HTMLElement | null;
   readonly playgroundTitle: HTMLElement | null;
@@ -1777,7 +1857,8 @@ export interface PageElements {
   readonly wealthPlacement: HTMLElement | null;
   readonly wealthPlacementHeadline: HTMLElement | null;
   readonly wealthPlacementGroup: HTMLElement | null;
-  readonly wealthLead: HTMLElement | null;
+  readonly wealthIntroAnswer: HTMLElement | null;
+  readonly wealthIntroContext: HTMLElement | null;
   readonly wealthEstimateMethod: HTMLElement | null;
   readonly wealthLocatorBoundary: HTMLElement | null;
   readonly error: HTMLElement | null;

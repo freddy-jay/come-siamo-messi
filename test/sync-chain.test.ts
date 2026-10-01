@@ -114,5 +114,9 @@ void test("npm run sync raggiunge ogni scripts/sync-*.ts, e il catalogo parte pe
 void test("sync:regions esegue i due snapshot della pagina Regioni e npm run sync lo richiama", () => {
   const commands = packageScripts();
   assert.deepEqual(syncScriptsRunBy("sync:regions", commands), ["sync-territorial-accounts.ts", "sync-state-spending-regions.ts"]);
-  assert.ok(commands.get("sync")?.endsWith("npm run sync:regions"), "sync:regions va in fondo alla catena, dopo il catalogo che state-spending-regions legge");
+  // Le frasi d'apertura (npm run build:leads, #44) si riscrivono dopo l'ultimo snapshot: dopo
+  // sync:regions c'è solo quel passo, che non scarica niente. Fra gli script di sync, i due della
+  // pagina Regioni restano gli ultimi, dopo il catalogo che state-spending-regions legge.
+  assert.ok(commands.get("sync")?.includes("npm run sync:regions"), "npm run sync richiama sync:regions");
+  assert.equal(syncScriptsRunBy("sync", commands).at(-1), "sync-state-spending-regions.ts", "sync:regions va in fondo alla catena degli scaricamenti");
 });

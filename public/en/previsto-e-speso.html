@@ -24,13 +24,49 @@
     <title>Planned, authorised, paid: Italy’s State budget side by side · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=226">
+    <link rel="stylesheet" href="/styles.css?v=226">
+    <script type="module" src="/app.js?v=226"></script>
+    <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
+    <link rel="preload" href="/data/execution.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
-    <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=210">
-    <link rel="stylesheet" href="/styles.css?v=210">
-    <script defer src="/vendor/echarts.min.js?v=210"></script>
-    <script type="module" src="/app.js?v=210"></script>
+    <link rel="preload" href="/fonts/titillium-web-latin-600.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
+    <link rel="preload" href="/fonts/roboto-mono-latin-400.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
+    <link rel="modulepreload" href="/app/analyses.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/budget.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/chart-controls.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/chart-state.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/charts.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/execution.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/format.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/home.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/i18n.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/inflation-note.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/inflation.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/nav.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/pensions.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/playground.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/questions.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/state.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/theme-switch.js" fetchpriority="low">
+    <link rel="modulepreload" href="/breakdown.js" fetchpriority="low">
+    <link rel="modulepreload" href="/budget-totals.js" fetchpriority="low">
+    <link rel="modulepreload" href="/chart-theme.js" fetchpriority="low">
+    <link rel="modulepreload" href="/context.js" fetchpriority="low">
+    <link rel="modulepreload" href="/echarts.js" fetchpriority="low">
+    <link rel="modulepreload" href="/errors.js" fetchpriority="low">
+    <link rel="modulepreload" href="/glossary.js" fetchpriority="low">
+    <link rel="modulepreload" href="/i18n/en.js" fetchpriority="low">
+    <link rel="modulepreload" href="/income-model.js" fetchpriority="low">
+    <link rel="modulepreload" href="/irpef.js" fetchpriority="low">
+    <link rel="modulepreload" href="/leads.js" fetchpriority="low">
+    <link rel="modulepreload" href="/page-start.js" fetchpriority="low">
+    <link rel="modulepreload" href="/text.js" fetchpriority="low">
+    <link rel="modulepreload" href="/theme.js" fetchpriority="low">
+    <link rel="modulepreload" href="/types.js" fetchpriority="low">
+    <!-- precarichi:fine -->
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -59,26 +95,31 @@
       <section class="analysis-section" id="tre-numeri">
         <div class="section-heading">
           <div>
-            <p class="eyebrow"><span></span> Three figures for every item</p>
+            <p class="eyebrow"><span></span> MEF · General State final accounts</p>
             <h1>How much was planned, and how much actually went out?</h1>
           </div>
-          <p><b id="execution-answer"></b> Authorised is the final forecast, the spending ceiling used across the site. Sums and gap are portal calculations.</p>
+          <p><b id="execution-answer" data-lead="execution">In 2025 the State had authorised €941.6bn of spending and paid €843.9bn of it within the year: €97.7bn stayed on paper.</b> Authorised is the final forecast, the spending ceiling used across the site. Sums and gap are portal calculations.</p>
         </div>
 
-        <div id="execution-summary" class="execution-summary"><p class="playground-empty">The three figures from the final accounts are on their way from the BDAP data…</p></div>
-        <p class="analysis-boundary" id="execution-boundary"></p>
+        <div id="execution-summary" class="execution-summary">
+          <!-- Le due schede stanno già qui con domanda, limite e fonte: execution.js scrive solo le cifre
+               (sagome finché i dati non arrivano), il metodo e il collegamento alla pubblicazione. -->
+          <article class="analysis-playground playground-split" id="spese-finali" data-skeleton aria-labelledby="spese-finali-title" aria-busy="true">
+            <header class="playground-head"><div><h2 id="spese-finali-title">How much of the authorised spending was paid within the year?</h2><div class="playground-answer"></div></div></header>
+            <div class="playground-readout"><div class="skeleton-metric" aria-hidden="true"></div><div class="skeleton-metric" aria-hidden="true"></div><div class="skeleton-metric" aria-hidden="true"></div></div>
+            <footer class="playground-foot"><p class="card-boundary">Spending less than forecast doesn’t automatically mean savings: it can point to efficiency, delay, or the plan simply not being carried out.</p><details class="supporting-details card-method"><summary>Method and limits</summary><p></p></details><p>Source: BDAP · Ragioneria Generale dello Stato · <a data-source-link target="_blank" rel="noreferrer">open the spending publication ↗</a></p><button type="button" class="playground-share" data-share-card="spese-finali">Share</button></footer>
+          </article>
+          <article class="analysis-playground playground-split" id="entrate-finali" data-skeleton aria-labelledby="entrate-finali-title" aria-busy="true">
+            <header class="playground-head"><div><h2 id="entrate-finali-title">How much of the expected revenue was collected?</h2><div class="playground-answer"></div></div></header>
+            <div class="playground-readout"><div class="skeleton-metric" aria-hidden="true"></div><div class="skeleton-metric" aria-hidden="true"></div><div class="skeleton-metric" aria-hidden="true"></div></div>
+            <footer class="playground-foot"><p class="card-boundary">The amounts still to be collected are not the same as tax evasion: timing, carry-overs and accounting rules all play a part.</p><details class="supporting-details card-method"><summary>Method and limits</summary><p></p></details><p>Source: BDAP · Ragioneria Generale dello Stato · <a data-source-link target="_blank" rel="noreferrer">open the revenue publication ↗</a></p><button type="button" class="playground-share" data-share-card="entrate-finali">Share</button></footer>
+          </article>
+        </div>
 
-        <div class="analysis-explorer" id="voce-per-voce">
-          <div class="explorer-intro">
-            <div>
-              <p class="eyebrow"><span></span> Item by item</p>
-              <h2>Were the forecasts right?</h2>
-            </div>
-            <p>Choose spending or revenue, the year and the item: the path below runs from the starting plan to the money actually moved.</p>
-          </div>
-          <article class="analysis-playground" id="analysis-playground" aria-live="polite">
+        <div id="voce-per-voce">
+          <article class="analysis-playground playground-split" id="analysis-playground" aria-labelledby="voce-per-voce-title" aria-live="polite">
             <header class="playground-head">
-              <div class="playground-answer" data-playground-answer></div>
+              <div><h2 id="voce-per-voce-title">Were the forecasts right?</h2><p>Choose spending or revenue, the year and the item: the path below runs from the starting plan to the money actually moved.</p><div class="playground-answer" data-playground-answer></div></div>
               <div class="playground-controls" id="playground-controls"></div>
             </header>
             <div class="playground-stage" id="playground-stage"><p class="playground-empty">The path of the money is on its way from the BDAP data…</p></div>
@@ -86,6 +127,7 @@
             <footer class="playground-foot"><p id="playground-boundary"></p><p id="playground-source"></p></footer>
           </article>
         </div>
+        <p class="next-chapter"><a href="/en/debito-pubblico">Continue: how much debt we have, who holds it, and how much it costs us each year&nbsp;→</a></p>
       </section>
     </main>
 

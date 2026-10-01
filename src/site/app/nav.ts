@@ -181,7 +181,7 @@ export function renderSiteHeader(): void {
   // Il link dell’altra lingua porta con sé la domanda e il segno della pagina (?anno=, #scheda):
   // chi cambia lingua a metà lettura ritrova la stessa scheda nello stesso stato. Arrivano
   // dall’URL, cioè da chiunque abbia scritto il link: si escapano prima di finire nell’HTML.
-  const switchHref = escapeHtml(otherLanguageHref(path) + window.location.search + window.location.hash);
+  const switchHref = escapeHtml(otherLanguageHref(languagePath()) + window.location.search + window.location.hash);
   const isCurrent = (link: NavLink): boolean => link.href === path || (isHome && link.href === "/#conti");
   const navHref = (link: NavLink): string => (isHome && link.href.startsWith("/#") ? link.href.slice(1) : localHref(link.href));
   // Il menu è a gruppi: ogni gruppo è un pulsante che apre l'elenco delle sue pagine,
@@ -236,7 +236,7 @@ export function renderSiteHeader(): void {
     if (!(event.target instanceof Element) || !event.target.closest(".lang-toggle a")) return;
     document.dispatchEvent(new CustomEvent("capturepagestate"));
     const link = header.querySelector(".lang-toggle a");
-    if (link instanceof HTMLAnchorElement) link.href = otherLanguageHref(pagePath()) + window.location.search + window.location.hash;
+    if (link instanceof HTMLAnchorElement) link.href = otherLanguageHref(languagePath()) + window.location.search + window.location.hash;
   };
   header.addEventListener("click", updateLanguageLink, { capture: true });
   header.addEventListener("auxclick", updateLanguageLink, { capture: true });
@@ -249,7 +249,7 @@ export type ShareButton = Pick<HTMLButtonElement, "textContent" | "dataset">;
 // Condividi un indirizzo: navigator.share dove c'è (telefono), altrimenti la copia negli appunti.
 // In nessuno dei due casi si apre una finestra che il lettore non ha chiesto. Quando si copia e
 // c'è un pulsante, il pulsante lo dice per due secondi: senza, il tocco non risponde e il lettore
-// lo ripete. La usano il carosello della home e il piede delle schede.
+// lo ripete. La usa il piede delle schede.
 export function sharePage(url: string, button: ShareButton | null = null): void {
   if (typeof navigator.share === "function") {
     void navigator.share({ url });
@@ -271,6 +271,13 @@ export function sharePage(url: string, button: ShareButton | null = null): void 
       }, 2000)
     );
   });
+}
+
+// La pagina a cui porta il link dell'altra lingua. La 404 (main con data-static-page) risponde a
+// qualunque indirizzo sbagliato: lo stesso indirizzo nell'altra lingua è sbagliato uguale, quindi
+// il link porta alla pagina iniziale dell'altra lingua.
+function languagePath(): string {
+  return document.querySelector("main[data-static-page]") ? "/" : pagePath();
 }
 
 // Apre o chiude un gruppo del menu: il pulsante dice se è aperto, l'elenco si mostra o si nasconde.
@@ -327,19 +334,23 @@ export function renderSiteFooter(): void {
 // Chi arriva da un link esterno non vede mai la home: a fine lettura trova il passo
 // successivo senza aprire il menu. La home non le ha: apre col carosello delle domande, e il
 // piè di pagina, subito sotto, elenca tutte le pagine; una terza lista le ripeteva.
+// Le pagine fuori dal menu che chiudono anche loro con le altre domande di un gruppo: il catalogo
+// raccoglie i dati che il MEF pubblica sui conti pubblici, quindi le domande su «Lo Stato».
+const HUB_GROUPS: Readonly<Partial<Record<string, NavGroupId>>> = { "/catalogo": "stato" };
+
 export function renderRelatedQuestions(): void {
   const footer = document.querySelector("footer[data-footer]");
   const path = pagePath();
   if (!footer || path === "/") return;
-  const current = NAV_LINKS.find(link => link.href === path);
-  if (!current) return;
-  const group = NAV_GROUPS.find(item => item.id === current.group);
-  const others = NAV_LINKS.filter(link => link.group === current.group && link.href !== path);
+  const groupId = NAV_LINKS.find(link => link.href === path)?.group ?? HUB_GROUPS[path];
+  if (!groupId) return;
+  const group = NAV_GROUPS.find(item => item.id === groupId);
+  const others = NAV_LINKS.filter(link => link.group === groupId && link.href !== path);
   if (!group || !others.length) return;
   footer.insertAdjacentHTML(
     "beforebegin",
     `<section class="related-questions" aria-label="${t`Altre domande`}">
-      <p class="eyebrow"><span></span> ${t`Altre domande`} · ${group.label}</p>
+      <h2 class="eyebrow"><span></span> ${t`Altre domande`} · ${group.label}</h2>
       <div class="next-grid">${others.map(link => `<a href="${localHref(link.href)}"><span>${link.label}</span><h3>${link.question}</h3></a>`).join("")}</div>
     </section>`
   );

@@ -13,11 +13,14 @@ import { ScriptError, SnapshotShapeError } from "./errors.ts";
 import { assertNever } from "../src/site/errors.ts";
 import {
   isAnalysesSnapshot,
+  isCatalogIndexSnapshot,
   isCatalogSnapshot,
   isComeVaSnapshot,
   isDebtSnapshot,
   isEuroJourneySnapshot,
-  isEuropeSnapshot,
+  isEuropeDebtSnapshot,
+  isExecutionSnapshot,
+  isEuropeWireSnapshot,
   isHouseholdsSnapshot,
   isIncomeSnapshot,
   isInflationSnapshot,
@@ -29,22 +32,26 @@ import {
   type EuropeMetric,
   type EuropeSnapshot
 } from "../src/site/types.ts";
+import { decodeEuropeSnapshot } from "../src/site/europe-wire.ts";
 import { isRecord } from "./guards.ts";
 
 const REPO_ROOT = fileURLToPath(new URL("../", import.meta.url));
 const DATA_DIR = `${REPO_ROOT}public/data/`;
 
-// I quattordici snapshot che `npm run sync` riscrive, nell'ordine della catena.
+// I diciassette snapshot che `npm run sync` riscrive, nell'ordine della catena.
 export const SNAPSHOT_FILES = [
   "catalog.json",
+  "catalog-families.json",
   "state-account.json",
   "analyses.json",
+  "execution.json",
   "inflation.json",
   "households.json",
   "pensions.json",
   "debt.json",
   "wealth.json",
   "europe.json",
+  "europe-debt.json",
   "income.json",
   "come-va.json",
   "euro-journey.json",
@@ -93,6 +100,11 @@ export function summarizeSnapshot(file: SnapshotFile, value: unknown): SnapshotS
         period: `${value.stats.totalDatasets} pubblicazioni in ${value.stats.totalFamilies} famiglie, l'ultima modificata il ${newest.slice(0, 10)}`
       };
     }
+    // Il ritaglio di catalog.json che legge /catalogo (#38): le famiglie, senza le pubblicazioni.
+    case "catalog-families.json": {
+      if (!isCatalogIndexSnapshot(value)) throw shapeError(file);
+      return { file, acquiredAt: value.source.retrievedAt, period: `${value.stats.totalFamilies} famiglie di ${value.stats.totalDatasets} pubblicazioni` };
+    }
     case "state-account.json": {
       if (!isStateAccountSnapshot(value)) throw shapeError(file);
       return {
@@ -115,6 +127,15 @@ export function summarizeSnapshot(file: SnapshotFile, value: unknown): SnapshotS
         `${value.works.reduce((total, region) => total + region.projectCount, 0)} progetti di opere`
       ];
       return { file, acquiredAt: value.source.retrievedAt, period: parts.join("; ") };
+    }
+    // Il ritaglio di analyses.json che legge /previsto-e-speso (#38).
+    case "execution.json": {
+      if (!isExecutionSnapshot(value)) throw shapeError(file);
+      return {
+        file,
+        acquiredAt: value.source.retrievedAt,
+        period: `esecuzione del bilancio ${value.budgetExecution.at(-1)?.year ?? "n.d."}, riscossione ${value.revenueCollection.at(-1)?.year ?? "n.d."}`
+      };
     }
     case "inflation.json": {
       if (!isInflationSnapshot(value)) throw shapeError(file);
@@ -142,14 +163,25 @@ export function summarizeSnapshot(file: SnapshotFile, value: unknown): SnapshotS
       };
     }
     case "europe.json": {
-      if (!isEuropeSnapshot(value)) throw shapeError(file);
+      // Forma compatta (#40, europe-wire.ts): la si decodifica come fa la pagina.
+      if (!isEuropeWireSnapshot(value)) throw shapeError(file);
+      const europe = decodeEuropeSnapshot(value);
       const parts = [
-        `debito ${latestItalianYear(value, "debt")}`,
-        `pensioni ${latestItalianYear(value, "pensions")}`,
-        `spesa per funzione ${latestItalianYear(value, "TOTAL")}`,
-        `popolazione ${latestItalianYear(value, "populationAverage")}`
+        `debito ${latestItalianYear(europe, "debt")}`,
+        `pensioni ${latestItalianYear(europe, "pensions")}`,
+        `spesa per funzione ${latestItalianYear(europe, "TOTAL")}`,
+        `popolazione ${latestItalianYear(europe, "populationAverage")}`
       ];
       return { file, acquiredAt: value.source.retrievedAt, period: `Italia: ${parts.join(", ")}` };
+    }
+    case "europe-debt.json": {
+      if (!isEuropeDebtSnapshot(value)) throw shapeError(file);
+      const debt = decodeEuropeSnapshot(value);
+      return {
+        file,
+        acquiredAt: value.source.retrievedAt,
+        period: `Italia: debito ${latestItalianYear(debt, "debt")}, popolazione al 1° gennaio ${latestItalianYear(debt, "populationJanuary")}`
+      };
     }
     case "income.json": {
       if (!isIncomeSnapshot(value)) throw shapeError(file);

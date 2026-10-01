@@ -90,12 +90,11 @@ void test("nessun modulo del sito disegna o toglie l'anello da sé", () => {
 // Rotondo vuol dire "si preme"
 // ---------------------------------------------------------------------------
 
-// Bottoni con un segno solo (×, ←, frecce, menu, tema, condividi): un cerchio di almeno 44px.
+// Bottoni con un segno solo (×, ←, frecce, menu, tema): un cerchio di almeno 44px.
 const ROUND_BUTTONS = [
   ".nav-toggle",
   ".theme-switch",
   ".question-step",
-  ".question-slide-share",
   ".detail-close",
   ".inflation-panel-close",
   ".timeline-compare button",
@@ -216,10 +215,11 @@ void test("/europa e /redditi usano il campo del sito", async () => {
 });
 
 // iOS Safari ingrandisce la pagina quando il fuoco va su un controllo scritto sotto i 16px, e il
-// sito non blocca lo zoom (niente maximum-scale, che non va aggiunto). Nelle scatole il valore del
-// menu è a 14px: sul telefono sale a 16px. Il test legge le regole che valgono a 390px (fuori dalle
-// media query, o dentro una di sola larghezza che comprende 390px) e, per ogni select e input
-// dentro una scatola, tiene l'ultima misura scritta nel foglio.
+// sito non blocca lo zoom (niente maximum-scale, che non va aggiunto). I campi scrivono il valore a
+// 12-14px; sotto i 768px li porta a 16px una regola sola, l'ultima del foglio, che pesa più delle
+// regole dei componenti. Il test legge le regole che valgono a 390px (fuori dalle media query, o
+// dentro una di sola larghezza che comprende 390px) e fallisce se una regola scrive un controllo
+// sotto i 16px e vincerebbe sulla regola finale: dopo di lei, con più specificità o con !important.
 const PHONE_WIDTH = 390;
 const MIN_CONTROL_TEXT = 16;
 
@@ -258,25 +258,72 @@ const rulesAtWidth = (css: string, width: number): { selector: string; body: str
   return rules;
 };
 
-void test("sul telefono select e input dentro una scatola sono scritti ad almeno 16px", async () => {
-  const sizes = new Map<string, string>();
-  for (const { selector, body } of rulesAtWidth(await stylesheet(), PHONE_WIDTH))
-    for (const item of selectorList(selector)) {
-      if (!/\.field-(?:box|number)\b/.test(item) || !/(?:^|[\s>])(?:select|input)(?::[a-z-]+)?$/.test(item)) continue;
-      for (const [property, value] of declarations(body)) {
-        const size = property === "font-size" ? value : property === "font" ? /\d+(?:\.\d+)?px/.exec(value)?.[0] : undefined;
-        if (size !== undefined) sizes.set(item, size);
-      }
+// La specificità di un selettore semplice come [id, classi/attributi/pseudo-classi, tag]:
+// :is() e :not() valgono quanto il loro argomento più pesante, :where() zero.
+type Specificity = readonly [number, number, number];
+const heavier = (a: Specificity, b: Specificity): boolean => (a[0] !== b[0] ? a[0] > b[0] : a[1] !== b[1] ? a[1] > b[1] : a[2] > b[2]);
+const specificity = (selector: string): Specificity => {
+  let rest = selector;
+  let total: [number, number, number] = [0, 0, 0];
+  for (let found = /:(is|not|where)\(/.exec(rest); found; found = /:(is|not|where)\(/.exec(rest)) {
+    let depth = 1;
+    let end = found.index + found[0].length;
+    for (; end < rest.length && depth > 0; end += 1) {
+      if (rest.charAt(end) === "(") depth += 1;
+      if (rest.charAt(end) === ")") depth -= 1;
     }
-  assert.ok(sizes.has(".field-box select"), "nessuna regola dà una misura a .field-box select");
-  const small = [...sizes]
-    .filter(([, size]) => !/^\d+(?:\.\d+)?px$/.test(size) || Number.parseFloat(size) < MIN_CONTROL_TEXT)
-    .map(([item, size]) => `${item}: ${size}`);
+    const inner = rest.slice(found.index + found[0].length, end - 1);
+    if (found[1] !== "where") {
+      const best = selectorList(inner)
+        .map(specificity)
+        .reduce<Specificity>((max, item) => (heavier(item, max) ? item : max), [0, 0, 0]);
+      total = [total[0] + best[0], total[1] + best[1], total[2] + best[2]];
+    }
+    rest = `${rest.slice(0, found.index)} ${rest.slice(end)}`;
+  }
+  const count = (pattern: RegExp): number => (rest.match(pattern) ?? []).length;
+  return [
+    total[0] + count(/#[\w-]+/g),
+    total[1] + count(/\.[\w-]+/g) + count(/\[[^\]]*\]/g) + count(/(?<!:):(?!:)[\w-]+/g),
+    total[2] + count(/(?:^|[\s>+~])[a-z][\w-]*/g) + count(/::[\w-]+/g)
+  ];
+};
+
+// Un selettore colpisce un controllo quando l'ultimo pezzo è un select, una textarea o un input.
+const targetsControl = (item: string): boolean => /(?:^|[\s>+~])(?:select|textarea|input)\b[^\s>+~]*$/.test(item);
+const pixels = (body: string): number | undefined => {
+  for (const [property, value] of declarations(body).reverse()) {
+    if (property !== "font-size" && property !== "font") continue;
+    const size = /(\d+(?:\.\d+)?)px/.exec(value)?.[1];
+    if (size !== undefined) return Number(size);
+  }
+  return undefined;
+};
+
+void test("sul telefono ogni campo è scritto ad almeno 16px, e la regola che lo fa resta l'ultima del foglio", async () => {
+  const css = await stylesheet();
+  const rules = rulesAtWidth(css, PHONE_WIDTH);
+  const guard = must(rules.at(-1), "ultima regola del foglio");
+  const last = must(cssRules(css).at(-1), "ultima regola del foglio");
+  assert.equal(guard.selector, last.selector, "l'ultima regola del foglio deve valere sul telefono (dentro @media (max-width: 767px))");
+  assert.match(guard.selector, /^:root :is\(select, textarea, input/, "l'ultima regola del foglio è quella dei campi a 16px");
+  assert.equal(pixels(guard.body), MIN_CONTROL_TEXT, "la regola finale scrive i campi a 16px");
+  const weight = specificity(guard.selector);
+  const winners = rules.slice(0, -1).flatMap(({ selector, body }) => {
+    const size = pixels(body);
+    if (size === undefined || size >= MIN_CONTROL_TEXT) return [];
+    return selectorList(selector)
+      .filter(item => targetsControl(item) && (heavier(specificity(item), weight) || /font(?:-size)?\s*:[^;]*!important/.test(body)))
+      .map(item => `${item}: ${size}px`);
+  });
   assert.deepEqual(
-    small,
+    winners,
     [],
-    `a ${PHONE_WIDTH}px questi controlli sono sotto i ${MIN_CONTROL_TEXT}px e iOS ingrandisce la pagina quando prendono il fuoco:\n${small.join("\n")}`
+    `a ${PHONE_WIDTH}px queste regole scrivono un campo sotto i ${MIN_CONTROL_TEXT}px e pesano più della regola finale:\n${winners.join("\n")}`
   );
+  // Il test vede davvero le regole che la regola finale corregge.
+  const corrected = rules.filter(({ selector, body }) => selectorList(selector).some(targetsControl) && (pixels(body) ?? MIN_CONTROL_TEXT) < MIN_CONTROL_TEXT);
+  assert.ok(corrected.length >= 5, `regole di campi sotto i 16px trovate: ${corrected.length}`);
 });
 
 void test("il controllo dentro una scatola non ha un bordo suo", async () => {

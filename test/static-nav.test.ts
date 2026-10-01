@@ -32,8 +32,23 @@ function navTargets(): string[] {
   return [...list.matchAll(/href: "([^"]+)"/g)].map(entry => must(entry[1], "href in NAV_LINKS"));
 }
 
+// I link comuni che renderSiteFooter aggiunge in fondo al piè di pagina (catalogo, atlante, …),
+// letti dal sorgente: la copia statica di ogni pagina li deve contenere tutti. Prima il test
+// cercava solo il catalogo, e una pagina a cui mancava un link aggiunto più tardi al piè di pagina
+// (il vocabolario) passava lo stesso.
+function footerTargets(): string[] {
+  const body = /export function renderSiteFooter\(\): void \{([\s\S]*?)\n\}\n/.exec(siteSource());
+  assert.ok(body, "renderSiteFooter non trovato nei moduli del sito");
+  const source = must(body[1], "corpo di renderSiteFooter");
+  const tail = source.slice(source.indexOf('"beforeend"'));
+  assert.ok(tail.startsWith('"beforeend"'), "renderSiteFooter non aggiunge più i link comuni in fondo al piè di pagina");
+  return [...tail.matchAll(/localHref\("([^"]+)"\)/g)].map(entry => must(entry[1], "href del piè di pagina"));
+}
+
 void test("ogni pagina pubblicata contiene il menu statico con le stesse mete di NAV_LINKS, in entrambe le lingue", async () => {
   const targets = navTargets();
+  const footerLinks = footerTargets();
+  assert.ok(footerLinks.includes("/catalogo"), `link comuni del piè di pagina: ${footerLinks.join(", ")}`);
   assert.ok(targets.length >= 5);
   for (const page of PAGES) {
     for (const lang of ["it", "en"]) {
@@ -53,10 +68,10 @@ void test("ogni pagina pubblicata contiene il menu statico con le stesse mete di
       assert.ok(footer, `${file}: mancano i link statici del piè di pagina`);
       const footerContent = must(footer[1], `${file}: mancano i link statici del piè di pagina`);
       assert.ok(footerContent.includes("data-static-links"), `${file}: mancano i link statici del piè di pagina`);
-      assert.ok(
-        footerContent.includes(lang === "it" ? 'href="/catalogo"' : 'href="/en/catalogo"'),
-        `${file}: il piè di pagina statico deve linkare il catalogo`
-      );
+      for (const target of footerLinks) {
+        const href = lang === "it" ? target : `/en${target}`;
+        assert.ok(footerContent.includes(`href="${href}"`), `${file}: il piè di pagina statico non linka ${href}, che renderSiteFooter scrive`);
+      }
     }
   }
 });
@@ -122,4 +137,24 @@ void test("ogni pagina HTML carica Vercel Web Analytics", async () => {
     assert.match(html, /window\.va = window\.va \|\| function/, `${file}: manca la coda degli eventi Analytics`);
     assert.match(html, /<script defer src="\/_vercel\/insights\/script\.js"><\/script>/, `${file}: manca lo script Vercel Analytics`);
   }
+});
+
+// vercel.json ha trailingSlash: false: la home inglese è /en, e /en/ costa un redirect. Il selettore
+// di lingua e localHref scrivono /en (e /en#ancora per le ancore della home), come le copie
+// statiche del menu; nessun modulo e nessuna pagina scrive più "/en/" da solo.
+void test("il selettore di lingua porta alla home inglese come /en, senza barra finale", async () => {
+  Object.defineProperty(globalThis, "document", { value: { documentElement: { lang: "it" } }, configurable: true });
+  const { otherLanguageHref, localHref } = await import("../src/site/app/i18n.ts");
+  assert.equal(otherLanguageHref("/"), "/en");
+  assert.equal(otherLanguageHref("/#conti"), "/en#conti");
+  assert.equal(otherLanguageHref("/pensioni"), "/en/pensioni");
+  assert.equal(localHref("/"), "/", "in italiano la home resta /");
+  assert.doesNotMatch(siteSource(), /["'`]\/en\/["'`]/, 'un modulo del sito scrive ancora "/en/"');
+  for (const page of PAGES)
+    for (const file of [`../public/${page}.html`, `../public/en/${page}.html`])
+      assert.doesNotMatch(
+        await readFile(new URL(file, import.meta.url), "utf8"),
+        /href="\/en\/(?:#[^"]*)?"/,
+        `${file}: link alla home inglese con la barra finale`
+      );
 });

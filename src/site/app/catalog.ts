@@ -2,10 +2,11 @@
 // finestra di dettaglio e l'atlante delle amministrazioni.
 
 import type { AppContext } from "../context.ts";
-import { must } from "../errors.ts";
-import type { CatalogCount, CatalogDataset, CatalogFamily, CatalogFilters, CatalogResource } from "../types.ts";
-import { countLabel, escapeHtml, escapeLabel, formatBytes, formatDate, normalizeSearch, numberFormatter } from "./format.ts";
-import { dataLabel, t } from "./i18n.ts";
+import { must, mustBe } from "../errors.ts";
+import type { CatalogCount, CatalogDataset, CatalogFamily, CatalogFilters, CatalogMode, CatalogResource, CatalogSnapshot } from "../types.ts";
+import { catalogCounts, catalogLead } from "../leads.ts";
+import { MONEY_FORMATTERS, countLabel, escapeHtml, escapeLabel, formatBytes, formatDate, normalizeSearch, numberFormatter } from "./format.ts";
+import { LANG, dataLabel, t } from "./i18n.ts";
 import { pageSize } from "./state.ts";
 
 function populateSelect(select: HTMLSelectElement, values: readonly CatalogCount[]): void {
@@ -17,12 +18,29 @@ function populateSelect(select: HTMLSelectElement, values: readonly CatalogCount
 
 export function renderSummary(ctx: AppContext): void {
   const { elements } = ctx;
-  const { stats, source } = must(ctx.state.catalog, "catalog.json");
-  must(elements.datasetCount, "#dataset-count").textContent = numberFormatter.format(stats.totalDatasets);
-  must(elements.familyCount, "#family-count").textContent = numberFormatter.format(stats.totalFamilies);
-  must(elements.themeCount, "#theme-count").textContent = numberFormatter.format(stats.themes.length);
+  const { stats, source } = must(ctx.state.catalogIndex ?? ctx.state.catalog, "catalog-families.json");
+  // Conteggi e frase-risposta sono già nell'HTML (scripts/build-leads.ts, stesse funzioni di
+  // leads.ts): si riscrivono solo se lo snapshot arrivato dice altro.
+  const index = must(ctx.state.catalogIndex ?? ctx.state.catalog, "catalog-families.json");
+  const counts = catalogCounts(MONEY_FORMATTERS, index);
+  for (const [node, text] of [
+    [must(elements.datasetCount, "#dataset-count"), counts.datasets],
+    [must(elements.familyCount, "#family-count"), counts.families],
+    [must(elements.themeCount, "#theme-count"), counts.themes]
+  ] as const) {
+    if (node.textContent !== text) node.textContent = text;
+  }
   must(elements.retrievedAt, "#retrieved-at").textContent = source.retrievedAt ? formatDate(source.retrievedAt) : t`Snapshot non ancora sincronizzato`;
   must(elements.license, "#license").textContent = source.license;
+  // La risposta alla domanda della pagina: la quota delle pubblicazioni sui conti dello Stato,
+  // calcolo del portale sui conteggi del catalogo (catalogLead in leads.ts).
+  const answer = document.getElementById("catalog-answer");
+  const lead = catalogLead(t, LANG, index);
+  if (answer && lead !== null && answer.textContent !== lead) answer.textContent = lead;
+  // La scorciatoia per la ricerca è ⌘ K sul Mac e Ctrl K altrove (app.ts ascolta tutte e due);
+  // sui telefoni il CSS la nasconde.
+  const shortcut = elements.search?.parentElement?.querySelector("kbd");
+  if (shortcut) shortcut.textContent = /Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌘ K" : "Ctrl K";
   populateSelect(must(elements.contentFilter, "#content-filter"), stats.contentTypes);
   populateSelect(must(elements.themeFilter, "#theme-filter"), stats.themes);
 
@@ -57,29 +75,58 @@ interface FilteredDatasets {
   readonly items: readonly CatalogDataset[];
 }
 
-type FilteredItems = FilteredFamilies | FilteredDatasets;
+// Le pubblicazioni stanno in catalog.json, che arriva solo quando il lettore le chiede: finché non
+// c'è, la vista «Pubblicazioni» aspetta invece di dire «nessun risultato».
+interface FilteredWaiting {
+  readonly mode: "waiting";
+}
 
-function matchesFilters(filters: CatalogFilters, tokens: readonly string[], item: CatalogFamily | CatalogDataset, cadences: readonly string[]): boolean {
+type FilteredItems = FilteredFamilies | FilteredDatasets | FilteredWaiting;
+
+// I filtri confrontano i valori del catalogo (in italiano, come li scrive sync-catalog.ts), mai le
+// etichette tradotte: in inglese «Monthly» non è un valore dei dati, e il menu in inglese dava zero
+// famiglie. Esportata perché i test provano i menu delle due lingue contro catalog.json.
+export function matchesCatalogFilters(
+  filters: CatalogFilters,
+  tokens: readonly string[],
+  item: CatalogFamily | CatalogDataset,
+  cadences: readonly string[]
+): boolean {
   if (filters.content && item.contentType !== filters.content) return false;
   if (filters.theme && item.theme !== filters.theme) return false;
   if (filters.cadence && !cadences.includes(filters.cadence)) return false;
+  return matchesCatalogSearch(tokens, item, cadences);
+}
+
+// Le parole cercate, senza accenti e in minuscolo: la stessa forma della stringa in cui si cercano.
+export function catalogSearchTokens(query: string): readonly string[] {
+  return normalizeSearch(query.trim()).split(/\s+/).filter(Boolean);
+}
+
+// Una scheda risponde alla ricerca se contiene tutte le parole. Esportata perché i test provano
+// contro catalog.json le parole che il segnaposto della ricerca suggerisce: «stipendi» non
+// trovava niente. Tema, contenuto e copertura entrano anche con l'etichetta che la scheda mostra
+// (dataLabel): in inglese «monthly» trova le famiglie mensili come «mensile» in italiano.
+export function matchesCatalogSearch(tokens: readonly string[], item: CatalogFamily | CatalogDataset, cadences: readonly string[]): boolean {
   if (!tokens.length) return true;
   // Le famiglie non hanno il codice del rendiconto: nella stringa cercata quella casella
   // resta vuota, esattamente come prima, perché join() la salta senza toglierla.
   const code = "code" in item ? item.code : undefined;
-  const haystack = normalizeSearch([item.title, item.description, code, item.theme, item.contentType, ...item.tags].join(" "));
+  const labels = [item.theme, item.contentType, ...cadences].flatMap(value => [value, dataLabel(value)]);
+  const haystack = normalizeSearch([item.title, item.description, code, ...labels, ...item.tags].join(" "));
   return tokens.every(token => haystack.includes(token));
 }
 
 function filteredItems(ctx: AppContext): FilteredItems {
   const { filters } = ctx.state;
-  const catalog = must(ctx.state.catalog, "catalog.json");
-  const query = normalizeSearch(filters.search.trim());
-  const tokens = query.split(/\s+/).filter(Boolean);
+  const tokens = catalogSearchTokens(filters.search);
   if (ctx.state.mode === "families") {
-    return { mode: "families", items: catalog.families.filter(item => matchesFilters(filters, tokens, item, item.cadences)) };
+    const index = must(ctx.state.catalogIndex ?? ctx.state.catalog, "catalog-families.json");
+    return { mode: "families", items: index.families.filter(item => matchesCatalogFilters(filters, tokens, item, item.cadences)) };
   }
-  return { mode: "datasets", items: catalog.datasets.filter(item => matchesFilters(filters, tokens, item, [item.temporal.cadence])) };
+  const catalog = ctx.state.catalog;
+  if (catalog === null) return { mode: "waiting" };
+  return { mode: "datasets", items: catalog.datasets.filter(item => matchesCatalogFilters(filters, tokens, item, [item.temporal.cadence])) };
 }
 
 // La descrizione della famiglia è quella di un solo membro del gruppo (sync-catalog.ts
@@ -114,12 +161,11 @@ function familyCard(family: CatalogFamily): string {
       <p class="dataset-theme">${escapeHtml(dataLabel(family.theme))}</p>
       <h3>${escapeLabel(family.title)}</h3>
       <p>${description ? escapeLabel(description) : t`Descrizione non disponibile nei metadati.`}</p>
-      ${family.datasetCount > 1 ? `<p class="card-provenance">${t`Descrizione di una sola pubblicazione del gruppo, non di tutte.`}</p>` : ""}
       <div class="dataset-facts">
         <span><b>${t`Periodo catalogo`}</b>${escapeHtml(String(period || t`n.d.`))}</span>
         <span><b>${t`Formato`}</b>${escapeHtml(family.formats.join(", ") || t`n.d.`)}</span>
       </div>
-      <button type="button" class="card-link" data-family-id="${escapeHtml(family.id)}">${t`Capire questa famiglia`} <span aria-hidden="true">↗</span></button>
+      <button type="button" class="card-link" data-family-id="${escapeHtml(family.id)}">${t`Capire questa famiglia`} <span aria-hidden="true">→</span></button>
     </article>
   `;
 }
@@ -144,7 +190,7 @@ function datasetCard(dataset: CatalogDataset): string {
         <span><b>${t`Periodo`}</b>${escapeHtml(String(period))}</span>
         <span><b>${t`Formato`}</b>${escapeHtml(formats.join(", ") || t`n.d.`)}</span>
       </div>
-      <button type="button" class="card-link" data-dataset-id="${escapeHtml(dataset.id)}">${t`Apri la scheda`} <span aria-hidden="true">↗</span></button>
+      <button type="button" class="card-link" data-dataset-id="${escapeHtml(dataset.id)}">${t`Apri la scheda`} <span aria-hidden="true">→</span></button>
     </article>
   `;
 }
@@ -157,6 +203,19 @@ export function renderCatalog(ctx: AppContext, { resetVisible = false }: RenderC
   const { state, elements } = ctx;
   if (resetVisible) state.visible = pageSize();
   const filtered = filteredItems(ctx);
+  const grid = must(elements.grid, "#dataset-grid");
+  const familyNote = document.getElementById("family-note");
+  if (filtered.mode === "waiting") {
+    const count = (state.catalogIndex ?? state.catalog)?.stats.totalDatasets ?? 0;
+    must(elements.resultCount, "#result-count").textContent = "…";
+    must(elements.resultLabel, "#result-label").textContent = t`pubblicazioni`;
+    grid.innerHTML = `<p class="playground-empty">${t`Le ${numberFormatter.format(count)} pubblicazioni stanno arrivando dal catalogo BDAP…`}</p>`;
+    grid.setAttribute("aria-busy", "true");
+    if (familyNote) familyNote.hidden = true;
+    must(elements.empty, "#empty-state").hidden = true;
+    must(elements.loadMore, "#load-more").hidden = true;
+    return;
+  }
   const total = filtered.items.length;
   const shown = Math.min(state.visible, total);
   const singular = state.mode === "families" ? t`famiglia` : t`pubblicazione`;
@@ -167,7 +226,6 @@ export function renderCatalog(ctx: AppContext, { resetVisible = false }: RenderC
   must(elements.resultCount, "#result-count").textContent =
     shown < total ? t`${numberFormatter.format(shown)} di ${numberFormatter.format(total)}` : numberFormatter.format(total);
   must(elements.resultLabel, "#result-label").textContent = total === 1 ? singular : plural;
-  const grid = must(elements.grid, "#dataset-grid");
   grid.innerHTML =
     filtered.mode === "families"
       ? filtered.items
@@ -179,6 +237,8 @@ export function renderCatalog(ctx: AppContext, { resetVisible = false }: RenderC
           .map(item => datasetCard(item))
           .join("");
   grid.setAttribute("aria-busy", "false");
+  // La nota sulla descrizione delle famiglie vale solo per le famiglie.
+  if (familyNote) familyNote.hidden = filtered.mode !== "families" || total === 0;
   must(elements.empty, "#empty-state").hidden = total !== 0;
   const loadMore = must(elements.loadMore, "#load-more");
   loadMore.hidden = total <= state.visible;
@@ -212,6 +272,7 @@ export function openDataset(ctx: AppContext, id: string | undefined): void {
   const { elements } = ctx;
   const dataset = must(ctx.state.catalog, "catalog.json").datasets.find(item => item.id === id);
   if (!dataset) return;
+  delete must(elements.dialogContent, "#dialog-content").dataset["family"];
   const yearLabel = dataset.temporal.years.length ? dataset.temporal.years.join(", ") : t`Non esplicitato`;
   must(elements.dialogContent, "#dialog-content").innerHTML = `
     <p class="dialog-theme">${escapeHtml(dataLabel(dataset.theme))}</p>
@@ -233,15 +294,18 @@ export function openDataset(ctx: AppContext, id: string | undefined): void {
   if (!dialog.open) dialog.showModal();
 }
 
+// La finestra si apre subito con quello che l'indice sa della famiglia; le pubblicazioni del gruppo
+// stanno in catalog.json e, se non è ancora arrivato, la lista dice che stanno arrivando: app.ts
+// richiama openFamily appena il catalogo c'è (data-family sulla finestra dice quale famiglia è aperta).
 export function openFamily(ctx: AppContext, id: string | undefined): void {
   const { elements } = ctx;
-  const catalog = must(ctx.state.catalog, "catalog.json");
-  const family = catalog.families.find(item => item.id === id);
+  const family = must(ctx.state.catalogIndex ?? ctx.state.catalog, "catalog-families.json").families.find(item => item.id === id);
   if (!family) return;
-  const members = catalog.datasets.filter(dataset => dataset.familyId === id);
+  const members = ctx.state.catalog?.datasets.filter(dataset => dataset.familyId === family.id) ?? null;
   // Una famiglia senza nessuna pubblicazione non esiste nello snapshot: se capitasse ci si
   // ferma qui, come prima, invece di disegnare una finestra senza record rappresentativo.
-  const representative = must(members.find(dataset => dataset.id === family.representativeId) ?? members[0], `pubblicazioni della famiglia ${id}`);
+  const representative =
+    members === null ? null : must(members.find(dataset => dataset.id === family.representativeId) ?? members[0], `pubblicazioni della famiglia ${family.id}`);
   const period = family.yearStart ? `${family.yearStart}${family.yearEnd !== family.yearStart ? `–${family.yearEnd}` : ""}` : t`Non espresso nei titoli`;
   must(elements.dialogContent, "#dialog-content").innerHTML = `
     <p class="dialog-theme">${escapeHtml(dataLabel(family.theme))} · ${t`Famiglia di dati`}</p>
@@ -254,6 +318,16 @@ export function openFamily(ctx: AppContext, id: string | undefined): void {
       <div><span>${t`Formati dati`}</span><b>${escapeHtml(family.formats.join(", ") || t`n.d.`)}</b></div>
     </div>
     <h3>${t`Pubblicazioni più recenti`}</h3>
+    ${members === null || representative === null ? `<p class="edition-note">${t`Le pubblicazioni della famiglia stanno arrivando dal catalogo BDAP…`}</p>` : familyMembers(members, representative)}
+  `;
+  const content = must(elements.dialogContent, "#dialog-content");
+  content.dataset["family"] = family.id;
+  const dialog = must(elements.dialog, "#dataset-dialog");
+  if (!dialog.open) dialog.showModal();
+}
+
+function familyMembers(members: readonly CatalogDataset[], representative: CatalogDataset): string {
+  return `
     <ul class="edition-list">${members
       .slice(0, 8)
       .map(
@@ -265,8 +339,6 @@ export function openFamily(ctx: AppContext, id: string | undefined): void {
     ${members.length > 8 ? `<p class="edition-note">${members.length - 8 === 1 ? t`Un’altra pubblicazione della stessa famiglia è ricercabile nel catalogo.` : t`Altre ${numberFormatter.format(members.length - 8)} pubblicazioni della stessa famiglia sono ricercabili nel catalogo.`}</p>` : ""}
     <a class="api-link" href="${escapeHtml(representative.apiUrl)}" target="_blank" rel="noreferrer">${t`Apri un record rappresentativo nell’API BDAP`} ↗</a>
   `;
-  const dialog = must(elements.dialog, "#dataset-dialog");
-  if (!dialog.open) dialog.showModal();
 }
 
 export function renderAtlas(ctx: AppContext): void {
@@ -301,11 +373,11 @@ export function renderAtlas(ctx: AppContext): void {
         <div><dt>${t`Livello di dettaglio`}</dt><dd>${escapeHtml(profile.grain)}</dd></div>
         <div><dt>${t`Copertura`}</dt><dd>${escapeHtml(profile.coverage)}</dd></div>
         <div><dt>${t`Misure osservate`}</dt><dd>${escapeHtml(profile.measures.join(" · "))}</dd></div>
-        <div><dt>${t`Chiavi`}</dt><dd>${escapeHtml(profile.keys.join(" · "))}</dd></div>
+        <div><dt>${t`Codici per incrociare i dati`}</dt><dd>${escapeHtml(profile.keys.join(" · "))}</dd></div>
       </dl>
       <p class="atlas-use"><b>${t`Ci permette di`}</b> ${escapeHtml(profile.use)}</p>
       <p class="atlas-limit"><b>${t`Attenzione`}</b> ${escapeHtml(profile.limit)}</p>
-      <div class="atlas-evidence">${t`Schemi verificati:`} ${profile.evidence.map(code => `<code>${escapeHtml(code)}</code>`).join(" ")}</div>
+      <div class="atlas-evidence">${t`Pubblicazioni di cui il portale ha letto le colonne:`} ${profile.evidence.map(code => `<code>${escapeHtml(code)}</code>`).join(" ")}</div>
     </article>
   `
     )
@@ -319,4 +391,95 @@ export function readFilters(ctx: AppContext): void {
   state.filters.theme = must(elements.themeFilter, "#theme-filter").value;
   state.filters.cadence = must(elements.cadenceFilter, "#cadence-filter").value;
   renderCatalog(ctx, { resetVisible: true });
+}
+
+const CATALOG_MODES = ["families", "datasets"] as const satisfies readonly CatalogMode[];
+
+// I comandi del catalogo: ricerca e filtri, «Mostra altre», temi, famiglie e pubblicazioni, la
+// finestra di dettaglio, ⌘K. Stanno qui e non in app.ts perché questo modulo lo carica solo /catalogo
+// (import() dinamico, precaricato da page-start.ts). loadFullCatalog arriva da app.ts, che ha fetchJson.
+export function bindCatalog(ctx: AppContext, loadFullCatalog: (ctx: AppContext) => Promise<CatalogSnapshot>): void {
+  const { elements, state } = ctx;
+  const grid = must(elements.grid, "#dataset-grid");
+  const form = must(elements.form, "#catalog-form");
+  form.addEventListener("input", () => {
+    readFilters(ctx);
+  });
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+  });
+  must(elements.loadMore, "#load-more").addEventListener("click", () => {
+    state.visible += pageSize();
+    renderCatalog(ctx);
+  });
+  must(elements.reset, "#reset-filters").addEventListener("click", () => {
+    form.reset();
+    readFilters(ctx);
+  });
+  must(elements.themeStrip, "#theme-strip").addEventListener("click", event => {
+    const node = mustBe(event.target, Element, "bersaglio del click sui temi").closest("[data-theme]");
+    if (!node) return;
+    must(elements.themeFilter, "#theme-filter").value = must(mustBe(node, HTMLElement, "[data-theme]").dataset["theme"], "data-theme");
+    readFilters(ctx);
+    grid.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  grid.addEventListener("click", event => {
+    const target = mustBe(event.target, Element, "bersaglio del click sulla griglia");
+    const familyNode = target.closest("[data-family-id]");
+    if (familyNode) {
+      const familyId = mustBe(familyNode, HTMLElement, "[data-family-id]").dataset["familyId"];
+      openFamily(ctx, familyId);
+      // La finestra è già aperta con quello che dice l'indice; le pubblicazioni del gruppo si
+      // aggiungono appena arriva catalog.json, se la stessa famiglia è ancora quella aperta.
+      if (state.catalog === null) {
+        void loadFullCatalog(ctx).then(() => {
+          const dialog = must(elements.dialog, "#dataset-dialog");
+          if (dialog.open && must(elements.dialogContent, "#dialog-content").dataset["family"] === familyId) openFamily(ctx, familyId);
+        });
+      }
+      return;
+    }
+    const datasetNode = target.closest("[data-dataset-id]");
+    if (datasetNode) openDataset(ctx, mustBe(datasetNode, HTMLElement, "[data-dataset-id]").dataset["datasetId"]);
+  });
+  // L'interruttore Famiglie/Pubblicazioni cambiava solo la classe .active: al lettore di
+  // schermo i due pulsanti sembravano identici e nessuno dei due risultava premuto.
+  document.querySelectorAll("[data-mode]").forEach(node => {
+    const button = mustBe(node, HTMLElement, "[data-mode]");
+    button.addEventListener("click", () => {
+      state.mode = must(
+        CATALOG_MODES.find(mode => mode === button.dataset["mode"]),
+        "data-mode"
+      );
+      document.querySelectorAll("[data-mode]").forEach(item => {
+        item.classList.toggle("active", item === button);
+        item.setAttribute("aria-pressed", String(item === button));
+      });
+      renderCatalog(ctx, { resetVisible: true });
+      // Le pubblicazioni stanno in catalog.json: la vista aspetta (renderCatalog lo dice) e si
+      // ridisegna appena arrivano, con i filtri che il lettore ha nel frattempo.
+      if (state.mode === "datasets" && state.catalog === null) {
+        void loadFullCatalog(ctx).then(() => {
+          renderCatalog(ctx);
+        });
+      }
+    });
+  });
+  must(document.querySelector(".dialog-close"), ".dialog-close").addEventListener("click", () => {
+    must(elements.dialog, "#dataset-dialog").close();
+  });
+  must(elements.dialogContent, "#dialog-content").addEventListener("click", event => {
+    const node = mustBe(event.target, Element, "bersaglio del click nella scheda").closest("[data-dialog-dataset]");
+    if (node) openDataset(ctx, mustBe(node, HTMLElement, "[data-dialog-dataset]").dataset["dialogDataset"]);
+  });
+  const dialog = must(elements.dialog, "#dataset-dialog");
+  dialog.addEventListener("click", event => {
+    if (event.target === dialog) dialog.close();
+  });
+  document.addEventListener("keydown", event => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLocaleLowerCase() === "k") {
+      event.preventDefault();
+      must(elements.search, "#search").focus();
+    }
+  });
 }

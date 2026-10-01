@@ -24,13 +24,52 @@
     <title>Italy vs Europe: debt, expenditure and rankings · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=226">
+    <link rel="stylesheet" href="/styles.css?v=226">
+    <script type="module" src="/app.js?v=226"></script>
+    <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
+    <link rel="preload" href="/data/europe.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
-    <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=210">
-    <link rel="stylesheet" href="/styles.css?v=210">
-    <script defer src="/vendor/echarts.min.js?v=210"></script>
-    <script type="module" src="/app.js?v=210"></script>
+    <link rel="preload" href="/fonts/titillium-web-latin-600.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
+    <link rel="preload" href="/fonts/roboto-mono-latin-400.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
+    <link rel="modulepreload" href="/app/analyses.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/budget.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/chart-controls.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/chart-state.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/charts.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/format.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/home.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/i18n.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/inflation-note.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/inflation.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/nav.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/pensions.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/playground.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/questions.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/state.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/theme-switch.js" fetchpriority="low">
+    <link rel="modulepreload" href="/breakdown.js" fetchpriority="low">
+    <link rel="modulepreload" href="/budget-totals.js" fetchpriority="low">
+    <link rel="modulepreload" href="/chart-theme.js" fetchpriority="low">
+    <link rel="modulepreload" href="/context.js" fetchpriority="low">
+    <link rel="modulepreload" href="/echarts.js" fetchpriority="low">
+    <link rel="modulepreload" href="/errors.js" fetchpriority="low">
+    <link rel="modulepreload" href="/europe-lead.js" fetchpriority="low">
+    <link rel="modulepreload" href="/europe-model.js" fetchpriority="low">
+    <link rel="modulepreload" href="/europe-wire.js" fetchpriority="low">
+    <link rel="modulepreload" href="/europe.js" fetchpriority="low">
+    <link rel="modulepreload" href="/glossary.js" fetchpriority="low">
+    <link rel="modulepreload" href="/i18n/en.js" fetchpriority="low">
+    <link rel="modulepreload" href="/income-model.js" fetchpriority="low">
+    <link rel="modulepreload" href="/irpef.js" fetchpriority="low">
+    <link rel="modulepreload" href="/leads.js" fetchpriority="low">
+    <link rel="modulepreload" href="/page-start.js" fetchpriority="low">
+    <link rel="modulepreload" href="/text.js" fetchpriority="low">
+    <link rel="modulepreload" href="/theme.js" fetchpriority="low">
+    <link rel="modulepreload" href="/types.js" fetchpriority="low">
+    <!-- precarichi:fine -->
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -57,15 +96,24 @@
 
     <main id="contenuto">
       <section class="analysis-section" id="europa">
-        <div class="section-heading question-heading">
+        <div class="section-heading">
           <div>
+            <p class="eyebrow"><span></span> Eurostat · 27 EU countries</p>
             <h1>And compared with the French?<br> The Germans?</h1>
           </div>
-          <!-- Fallback text: as soon as the data arrives, europe.js replaces it with the answer
-               for the selected indicator, measure and year, so the opening is a fact, not a promise. -->
-          <p data-europe-lead>Debt, health, education, pensions: Italy compared with the other 26 EU countries, using the same definition and the same year for everyone. Eurostat data only. Change the indicator and the measure below.</p>
+          <!-- npm run build:leads writes the answer from europe.json (europeLead, europe-model.ts):
+               europe.js rewrites it only when the reader changes indicator, measure or year. -->
+          <p data-europe-lead><b data-lead="europe">In 2025, Italy’s public debt is 137.1% of gross domestic product (GDP): the second-highest value among the 27 EU countries (highest: Greece).</b> <span data-lead="europe-context">EU-27 as a whole: 81.7%. Change the indicator and the measure below: health, education, defence, pensions.</span></p>
         </div>
-        <div id="europe-comparison" data-europe="all"><p>Loading official Eurostat data…</p></div>
+        <div id="europe-comparison" data-europe="all" data-europe-full aria-busy="true">
+          <p class="visually-hidden">Loading official Eurostat data…</p>
+          <!-- Sagome: la risposta e la classifica come le disegna europe.js, una riga di testo per riga, e le
+               barre alla loro altezza di cinque righe; il primo disegno le sostituisce senza spostare lo schermo. -->
+          <div aria-hidden="true">
+            <div class="europe-answer"><div class="europe-result-main"><span>&nbsp;</span><strong>&nbsp;</strong><span>&nbsp;</span></div><div class="europe-result-context"><strong>&nbsp;</strong><span>&nbsp;</span></div><p class="europe-result-note">&nbsp;</p></div>
+            <div class="europe-visuals"><section class="europe-panel europe-ranking"><div class="europe-chart-heading"><h2>&nbsp;</h2></div><p class="europe-chart-hint">&nbsp;</p><p class="europe-chart-hint">&nbsp;</p><p class="europe-chart-hint">&nbsp;</p><div class="europe-bars"></div></section><section class="europe-panel europe-history-panel"><div class="europe-chart-heading"><h2>&nbsp;</h2></div><p class="europe-chart-hint">&nbsp;</p><div class="europe-history"></div></section></div>
+          </div>
+        </div>
         <noscript><p>Enable JavaScript to explore the comparisons. <a href="https://ec.europa.eu/eurostat/databrowser/">Eurostat</a></p></noscript>
         <p class="next-chapter"><a href="/en/crescita">Next: are we growing as much as other countries?&nbsp;→</a></p>
       </section>
