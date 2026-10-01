@@ -93,6 +93,9 @@ export interface SceneView {
   stage: string;
   readout: string;
   boundary: string;
+  // I dettagli del metodo, dentro «Metodo e limiti» nelle schede con l'anatomia; il limite della
+  // cifra (boundary) resta invece una frase visibile nel piede.
+  method?: string;
   source: string;
   mount?: (stage: HTMLElement) => void;
 }

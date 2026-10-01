@@ -1289,9 +1289,6 @@ html.nav-locked { overflow: hidden; }
    grafico a destra) lasciavano vuota fino a due terzi della scheda: il grafico ha un'altezza sua,
    la colonna del testo era molto più alta. Da 768px le cifre di contorno stanno affiancate. */
 .playground-split + .playground-split { margin-top: 24px; }
-/* L'apertura di /pensioni allineata in alto (D9): con la frase-risposta più alta del titolo,
-   l'allineamento in basso lasciava una fascia vuota sopra l'occhiello. */
-#pensioni > .section-heading { align-items: start; }
 .playground-split, .page-detail { scroll-margin-top: 96px; }
 .playground-split .playground-controls:empty { display: none; }
 /* Il piede su una riga dove ci sta: «Metodo e limiti», la fonte e «Condividi». Aperto, il metodo
@@ -1303,6 +1300,8 @@ html.nav-locked { overflow: hidden; }
 .playground-split > .playground-foot > .card-method { flex: none; margin: 0; }
 .playground-split > .playground-foot > .card-method[open] { flex-basis: 100%; }
 .playground-split > .playground-foot > p { flex: 1 1 320px; }
+/* Il limite della cifra apre il piede su una riga sua, sempre visibile (D36). */
+.playground-split > .playground-foot > .card-boundary { flex: 1 1 100%; margin: 0; color: var(--ink-secondary); font-size: 14px; line-height: 1.5; }
 /* «apri la serie ↗» non si spezza: la freccia da sola a capo non dice più che cosa apre. */
 .playground-split > .playground-foot a { white-space: nowrap; }
 /* Il grafico non va oltre i 1020px (.stage-echart): da 768px tutta la scheda tiene quella colonna,
@@ -1563,7 +1562,9 @@ i.mix-financial { background: var(--stack-3); }
 .inflation-note-demo .flow-steps { width: 100%; }
 
 .catalog-section { background: var(--card); }
-.section-heading { margin-bottom: 48px; display: grid; grid-template-columns: 1.35fr .65fr; gap: 56px; align-items: end; }
+/* Allineata in alto (D9): il titolo parte alla stessa altezza su ogni pagina. In basso, con la
+   frase-risposta più alta del titolo, restava una fascia vuota sopra l'occhiello. */
+.section-heading { margin-bottom: 48px; display: grid; grid-template-columns: 1.35fr .65fr; gap: 56px; align-items: start; }
 .section-heading > p { max-width: 500px; margin: 0; color: var(--muted); }
 /* La risposta scritta dal codice dentro la frase-risposta, quando la pagina la separa dal resto
    (/debito-pubblico): in grassetto e nell'inchiostro, il resto della frase resta attenuato. */

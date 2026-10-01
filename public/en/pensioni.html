@@ -27,10 +27,10 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=213">
-    <link rel="stylesheet" href="/styles.css?v=213">
-    <script defer src="/vendor/echarts.min.js?v=213"></script>
-    <script type="module" src="/app.js?v=213"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=214">
+    <link rel="stylesheet" href="/styles.css?v=214">
+    <script defer src="/vendor/echarts.min.js?v=214"></script>
+    <script type="module" src="/app.js?v=214"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -107,12 +107,11 @@
               <div id="pension-chart" class="analysis-play-chart analysis-echart is-loading" role="img" aria-label="Pension policy spending over time" aria-busy="true"></div>
               <p class="analysis-play-hint"><span aria-hidden="true">↔</span> Tap a year to select it · drag from one year to another to compare them</p>
               <div class="chart-units" id="pension-units"></div>
-              <p class="chart-note" id="pension-story">This chart measures only the “Pension policy” line item in the State budget, not the cost of the whole pension system: that is in the first card, at the top of the page.</p>
               <p class="visually-hidden" id="pension-summary"></p>
             </div>
             <div class="playground-readout" id="pension-readout"></div>
             <div class="playground-euro" id="pension-euro"></div>
-            <footer class="playground-foot"><details class="supporting-details card-method"><summary>Method and limits</summary><p>Final appropriations (previsioni definitive di competenza) for mission 025 “Politiche previdenziali” in the State budget, from 2008: spending the budget authorises, not spending paid. The share is the ratio to authorised final spending in the same year, calculated by the portal; “In today’s euros” uses the ISTAT consumer price index.</p></details><p id="pension-source">Source: BDAP, State budget, mission 025 “Politiche previdenziali”.</p><button type="button" class="playground-share" data-share-card="pension-budget">Share</button></footer>
+            <footer class="playground-foot"><p class="card-boundary" id="pension-story">This chart measures only the “Pension policy” line item in the State budget, not the cost of the whole pension system: that is in the first card, at the top of the page.</p><details class="supporting-details card-method"><summary>Method and limits</summary><p>Final appropriations (previsioni definitive di competenza) for mission 025 “Politiche previdenziali” in the State budget, from 2008: spending the budget authorises, not spending paid. The share is the ratio to authorised final spending in the same year, calculated by the portal; “In today’s euros” uses the ISTAT consumer price index.</p></details><p id="pension-source">Source: BDAP, State budget, mission 025 “Politiche previdenziali”.</p><button type="button" class="playground-share" data-share-card="pension-budget">Share</button></footer>
           </article>
         </details>
 
