@@ -2679,14 +2679,15 @@ i.mix-financial { background: var(--accent); }
    delle cinque destinazioni sono le --journey-* dei due blocchi dei colori: qui si usano soltanto,
    e monete, legenda e scontrino le prendono dal proprio data-step, senza colori scritti dal modulo. */
 [data-euro-journey] { min-width: 0; display: grid; gap: 24px; }
-.journey-card { padding-bottom: 24px; }
+/* La scheda ha il fondo bianco delle schede del sito (come /pensioni), non quello azzurrino di .analysis-card: i riquadri interni restano distinti dal bordo, il riquadro della scoperta dal fondo --surface-soft. */
+.journey-card { padding-bottom: 24px; background: var(--card); }
 .journey-card h2 { margin: 0 0 8px; font-family: var(--font-display); font-size: clamp(28px, 3vw, 40px); line-height: 1.05; letter-spacing: var(--tracking-narrow); }
 .journey-choices { min-width: 0; margin: 16px 0 8px; }
 .journey-choices-label { display: block; margin: 0 0 8px; color: var(--muted); font-size: 12px; font-weight: 700; }
 .journey-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .journey-chip { min-width: 0; min-height: 44px; padding: 8px 12px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--card); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
 .journey-chip b { font-size: 14px; line-height: 1.2; }
-.journey-chip small { color: var(--muted); font-size: 12px; line-height: 1.3; }
+.journey-chip small { color: var(--muted); font-size: 14px; line-height: 1.3; }
 .journey-chip:hover { border-color: var(--primary); }
 .journey-chip[aria-pressed="true"] { color: var(--on-primary); border-color: var(--primary); background: var(--primary); }
 .journey-chip[aria-pressed="true"] small { color: var(--on-primary); }
@@ -2731,8 +2732,7 @@ i.mix-financial { background: var(--accent); }
 /* La scoperta di ogni scheda, la frase che cambia il modo di guardare il numero: un riquadro con
    il filo del primario, come quello delle aliquote. Sulla scheda (--surface-soft) il riquadro è
    --card; dentro il pannello delle monete, che è già --card, si rovescia. */
-.journey-aha { margin: 0; padding: 12px 16px; border-left: 4px solid var(--primary); border-radius: 0 var(--radius) var(--radius) 0; background: var(--card); color: var(--ink); font-size: 16px; line-height: 1.5; }
-.journey-stage .journey-aha { background: var(--surface-soft); }
+.journey-aha { margin: 0; padding: 12px 16px; border-left: 4px solid var(--primary); border-radius: 0 var(--radius) var(--radius) 0; background: var(--surface-soft); color: var(--ink); font-size: 16px; line-height: 1.5; }
 .journey-aha:empty { display: none; }
 .journey-small { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
 .journey-small:empty { display: none; }
@@ -2741,8 +2741,8 @@ i.mix-financial { background: var(--accent); }
 .journey-card > .journey-aha { margin-top: 16px; }
 .journey-card > .journey-small { margin-top: 12px; }
 .europe-history-details > .journey-small { margin: 0 0 12px; }
-.journey-receipt { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
-.journey-receipt caption { padding-bottom: 8px; color: var(--muted); font-size: 12px; font-weight: 700; text-align: left; }
+.journey-receipt { width: 100%; max-width: 640px; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.journey-receipt caption { padding-bottom: 8px; color: var(--muted); font-size: 14px; font-weight: 700; text-align: left; }
 .journey-receipt th, .journey-receipt td { padding: 6px 4px; border-bottom: 1px solid var(--line-soft); text-align: right; white-space: nowrap; }
 .journey-receipt th[scope="row"], .journey-receipt thead th:first-child { padding-left: 0; font-weight: 400; text-align: left; white-space: normal; }
 .journey-receipt thead th { color: var(--muted); font-size: 12px; font-weight: 700; }
@@ -2752,7 +2752,24 @@ i.mix-financial { background: var(--accent); }
 .journey-receipt tr:is(.is-total, .is-sum) td { font-weight: 500; }
 .journey-receipt tr.is-sum > * { border-bottom-color: var(--line); }
 .journey-swatch { display: inline-block; width: 12px; height: 12px; margin-right: 8px; border-radius: 50%; background: var(--coin); vertical-align: -1px; }
-.journey-receipt-note { margin: 6px 0 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
+/* Le tabelle dei valori sul telefono: niente scorrimento di lato e nessuna intestazione tagliata.
+   Ogni riga diventa una schedina con l'anno (o il carrello) in grassetto e le coppie
+   nome–valore su due colonne; il nome viene dall'attributo data-label della cella, quindi
+   l'intestazione della tabella non serve più e si nasconde. Da 576px torna la tabella. */
+@media (max-width: 575px) {
+  .journey-stack.europe-table-scroll { max-height: none; overflow: visible; }
+  .journey-stack .europe-table { display: block; min-width: 0; margin: 8px 0 0; }
+  .journey-stack .europe-table thead { display: none; }
+  .journey-stack .europe-table tbody { display: grid; gap: 8px; }
+  .journey-stack .europe-table tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 16px; padding: 10px 12px; border: 1px solid var(--line-soft); border-radius: var(--radius); }
+  .journey-stack .europe-table tr > * { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; min-width: 0; padding: 2px 0; border: 0; white-space: normal; text-align: right; }
+  .journey-stack .europe-table th[scope="row"], .journey-stack .europe-table td[colspan] { grid-column: 1 / -1; justify-content: flex-start; text-align: left; }
+  .journey-stack .europe-table td::before { content: attr(data-label); color: var(--muted); font-weight: 400; text-align: left; }
+  .journey-stack .europe-table td[colspan]::before { content: none; }
+  .journey-stack .europe-table td.is-italy { padding-inline: 6px; border-radius: var(--radius); }
+  .journey-stack .europe-table tr.is-highlight { border-color: var(--line-strong); background: var(--surface-soft); }
+}
+.journey-receipt-note { max-width: 640px; margin: 6px 0 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
 
 .journey-calendar { margin-top: 16px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
 .journey-calendar-title { margin: 0 0 12px; color: var(--ink); font-size: 16px; }

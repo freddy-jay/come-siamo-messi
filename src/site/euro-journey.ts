@@ -296,7 +296,7 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
         <summary>${t`Apri tutti i valori`}</summary>
         <p class="journey-small" data-carts-method></p>
         <p class="scroll-table-caption" aria-hidden="true" data-carts-caption></p>
-        <div class="europe-table-scroll" data-carts-table></div>
+        <div class="europe-table-scroll journey-stack" data-carts-table></div>
       </details>
     </article>
 
@@ -313,7 +313,7 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
         <p class="analysis-play-hint">${t`Tocca un anno per vederne il litro qui sopra.`}</p>
         <p class="journey-small" data-fuel-latest></p>
         <p class="scroll-table-caption" aria-hidden="true" data-fuel-caption></p>
-        <div class="europe-table-scroll" data-fuel-table></div>
+        <div class="europe-table-scroll journey-stack" data-fuel-table></div>
       </details>
     </article>
 
@@ -327,7 +327,7 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
       <details class="europe-history-details">
         <summary>${t`Apri tutti i valori`}</summary>
         <p class="scroll-table-caption" aria-hidden="true" data-history-caption></p>
-        <div class="europe-table-scroll" data-history-table></div>
+        <div class="europe-table-scroll journey-stack" data-history-table></div>
       </details>
     </article>
 
@@ -345,7 +345,7 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
         <div class="analysis-echart journey-chart" data-savings-chart role="img"></div>
         <div class="journey-rates" data-rates></div>
         <p class="scroll-table-caption" aria-hidden="true" data-savings-caption></p>
-        <div class="europe-table-scroll" data-savings-table></div>
+        <div class="europe-table-scroll journey-stack" data-savings-table></div>
       </details>
     </article>
 
@@ -424,6 +424,10 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
   });
   // Una tacca del tooltip: il pallino del colore della serie e il testo.
   const dot = (color: string): string => `<i class="journey-dot" style="--dot:${color}" aria-hidden="true"></i>`;
+  // Una cella delle tabelle dei valori, con il nome della sua colonna: sul telefono la riga diventa
+  // una schedina e il nome si legge accanto al valore (data-label), senza scorrere di lato.
+  const cell = (label: string, value: string, className = ""): string =>
+    `<td data-label="${escapeHtml(label)}"${className ? ` class="${className}"` : ""}>${value}</td>`;
 
   // ---------------------------------------------------------------- 1. le monete
   // L'animazione vive dentro il montaggio: il timer si cancella a ogni nuova scelta del lettore.
@@ -626,10 +630,18 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
     }`;
     part(root, "[data-carts-method]").textContent =
       t`La spesa media usa la stima di IVA e accise del portale, il ${percent(average.taxShare)} della spesa nel ${year}; la benzina il prezzo medio dell’anno con e senza tasse; gli altri carrelli la sola IVA di legge.`;
+    const columns = [t`Tasse sul prezzo`, t`Nel carrello`, t`IVA e accise`, t`Lavoro per 1 €`] as const;
     const tableRows = [
       ...carts.map(
         cart =>
-          `<tr><th scope="row">${escapeHtml(basketName(cart.basket))}</th><td>${percent(cart.taxShare)}</td><td>${cents(cart.goods)}</td><td>${cents(cart.consumptionTaxes)}</td><td>${cents(cart.labourPerGoods)}</td></tr>`
+          `<tr><th scope="row">${escapeHtml(basketName(cart.basket))}</th>${[
+            percent(cart.taxShare),
+            cents(cart.goods),
+            cents(cart.consumptionTaxes),
+            cents(cart.labourPerGoods)
+          ]
+            .map((value, index) => cell(columns[index] ?? "", value))
+            .join("")}</tr>`
       ),
       ...comparison.missing.map(basket => `<tr><th scope="row">${escapeHtml(basketName(basket))}</th><td colspan="4">${t`n.d.`}</td></tr>`)
     ];
@@ -637,7 +649,7 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
       part(root, "[data-carts-caption]"),
       part(root, "[data-carts-table]"),
       t`Su 100 € di costo del lavoro: ${caseName(caseId).toLowerCase()}, ${year}. Calcolo del portale su dati Eurostat e del Bollettino petrolifero della Commissione europea.`,
-      `<tr><th scope="col">${t`Carrello`}</th><th scope="col">${t`Tasse sul prezzo`}</th><th scope="col">${t`Nel carrello`}</th><th scope="col">${t`IVA e accise`}</th><th scope="col">${t`Lavoro per 1 €`}</th></tr>`,
+      `<tr><th scope="col">${t`Carrello`}</th>${columns.map(name => `<th scope="col">${name}</th>`).join("")}</tr>`,
       tableRows.join("")
     );
   };
@@ -753,7 +765,7 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
         .reverse()
         .map(item => {
           const value = litreFor(item);
-          return `<tr${item.year === row.year ? ' class="is-highlight"' : ""}><th scope="row">${item.year}</th><td>${cents(value.price)}</td><td>${cents(value.product)}</td><td>${cents(value.excise)}</td><td>${cents(value.vatOnProduct + value.vatOnExcise)}</td><td>${percent(value.taxShare)}</td></tr>`;
+          return `<tr${item.year === row.year ? ' class="is-highlight"' : ""}><th scope="row">${item.year}</th>${cell(t`Prezzo`, cents(value.price))}${cell(t`Senza tasse`, cents(value.product))}${cell(t`Accisa`, cents(value.excise))}${cell(t`IVA`, cents(value.vatOnProduct + value.vatOnExcise))}${cell(t`Tasse sul prezzo`, percent(value.taxShare))}</tr>`;
         })
         .join("")
     );
@@ -887,7 +899,7 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
           when =>
             `<tr><th scope="row">${when}${breakYears.includes(when) ? " (b)" : ""}</th>${CASE_IDS.map(id => {
               const value = valueIn(id, when);
-              return `<td${id === caseId ? ' class="is-italy"' : ""}>${value === null ? t`n.d.` : tenths(value)}</td>`;
+              return cell(caseName(id), value === null ? t`n.d.` : tenths(value), id === caseId ? "is-italy" : "");
             }).join("")}</tr>`
         )
         .join("")
@@ -991,7 +1003,7 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
         .reverse()
         .map(
           point =>
-            `<tr><th scope="row">${point.year}</th><td>${point.yieldRate === null ? "–" : `${twoDecimals.format(point.yieldRate)}%`}</td><td>${point.inflationRate === null ? "–" : `${oneDecimal.format(point.inflationRate)}%`}</td><td>${euros(point.needed)}</td><td>${euros(point.bondNet)}</td><td>${euros(point.taxesPaid)}</td></tr>`
+            `<tr><th scope="row">${point.year}</th>${cell(t`Rendimento`, point.yieldRate === null ? "–" : `${twoDecimals.format(point.yieldRate)}%`)}${cell(t`Inflazione`, point.inflationRate === null ? "–" : `${oneDecimal.format(point.inflationRate)}%`)}${cell(t`Stesse cose`, euros(point.needed))}${cell(t`BTP netto`, euros(point.bondNet))}${cell(t`Tasse pagate`, euros(point.taxesPaid))}</tr>`
         )
         .join("")
     );
