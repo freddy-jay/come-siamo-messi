@@ -409,6 +409,8 @@ export interface EChartsAxisTooltipParams {
 export interface EChartsZRenderMouseEvent {
   readonly offsetX: number;
   readonly offsetY: number;
+  // L'evento del browser da cui nasce il click: un touchend per un tocco, un click per il mouse.
+  readonly event?: Event;
 }
 
 export interface EChartsZRender {
