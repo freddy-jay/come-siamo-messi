@@ -714,6 +714,8 @@ Comportamenti che le fonti scritte non stabiliscono (visti solo nel codice, o no
 - VIA-16: nessuno stato nell'indirizzo.
 - VIA-09: l'ordine dei carrelli: il documento dice «dal meno (benzina) al più (pane e latte)», la pagina li mette dal più al meno, dall'alto (pane e latte per primo, benzina per ultima) [#30].
 - TAS-16: il dettaglio «Altre 8 righe» non ha niente da riaprire quando si sceglie una voce piegata: una riga piegata si tocca solo a dettaglio aperto, e il codice lascia il dettaglio come l'ha lasciato il lettore (TAS-17) [#38].
+- PEN-06: da 992 px le schede di /pensioni stanno su una colonna sola (la #35 c.8 le tiene in una colonna da 1020 px: risposta, grafico e cifre una sotto l'altra), non su due [#35].
+- PEN-09: nella scheda del finanziamento la cifra grande resta il totale delle entrate; la quota della voce sta sulla sua barra («Quote sul totale: calcolo del portale»), non nella cifra grande [#35].
 
 ### Da confermare all'unione
 
