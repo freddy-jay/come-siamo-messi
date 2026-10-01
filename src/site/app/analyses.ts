@@ -21,6 +21,7 @@ import type {
 } from "../types.ts";
 import type { BudgetCategoryLike, RevenueCollectionTotals, SpendingExecutionTotals } from "./budget.ts";
 import { asShownCompact, budgetCategoryLabel, revenueCollectionTotals, spendingExecutionTotals } from "./budget.ts";
+import type { SceneUrlValues } from "./chart-state.ts";
 import { echartsStage, mountStackedBar, mountStageTimeLine, stackedBarStage } from "./charts.ts";
 import { changePercent, decimalFormatter, escapeHtml, formatCompactMoney, formatPercent, numberFormatter } from "./format.ts";
 import { localized, ordinal, t } from "./i18n.ts";
@@ -83,10 +84,10 @@ export const deepDiveQuestions = [
   }
 ] as const satisfies readonly PlaygroundScene<ExplorerId>[];
 
-// Una differenza calcolata sui valori pieni e stampata arrotondata non coincide sempre con
-// la sottrazione dei due numeri arrotondati a schermo: lo diciamo invece di far dubitare
-// il lettore, e non ricalcoliamo lo scarto sugli arrotondati (falserebbe la cifra vera).
-const ROUNDING_NOTE = t` Le differenze sono calcolate sui valori pieni: una sottrazione fra i numeri arrotondati a schermo può discostarsi di 0,1.`;
+// Scarti e totali del percorso si fanno sulle cifre come le stampano le tappe (asShownCompact),
+// così la sottrazione o la somma che il lettore fa a mente torna; le percentuali restano sui
+// valori pieni. La nota dice proprio questo: prima diceva il contrario di quello che fa il codice.
+const ROUNDING_NOTE = t` Scarti e totali sono fatti sulle cifre mostrate, così una sottrazione a mente torna; le percentuali sui valori pieni.`;
 
 // I due menu del percorso "previsto → pagato" sono gli stessi per la spesa e per le
 // entrate: cambiano solo le colonne dei dati, quindi il markup dei controlli sta qui una
@@ -144,7 +145,10 @@ function renderBudgetExplorer(ctx: AppContext): SceneView {
     category: "total",
     mode: "spesa"
   };
-  const selection = explorerSelection(ctx, "budget", defaults);
+  // I valori di partenza non entrano nello stato: lì restano solo le scelte del lettore, che sono
+  // anche le sole che finiscono nell'URL (writeCardUrl). Con explorerSelection, che li salva,
+  // anche una pagina mai toccata avrebbe scritto ?ambito=spesa&anno=…&voce=total.
+  const selection: SceneSelection = { ...defaults, ...(ctx.state.explorerSelections.budget ?? {}) };
   return selection["mode"] === "entrate" ? renderRevenueCollectionScene(ctx, analyses, selection) : renderSpendingExecutionScene(ctx, analyses, selection);
 }
 
@@ -191,7 +195,7 @@ function renderSpendingExecutionScene(ctx: AppContext, analyses: AnalysesSnapsho
       metric(
         t`Arretrati pagati · ${row.year}`,
         formatCompactMoney(data.paidResiduals),
-        t`impegni presi negli anni scorsi e saldati adesso: si sommano al pagato nell’anno, che con loro arriva a ${formatCompactMoney(data.paidCompetence + data.paidResiduals)}`
+        t`impegni presi negli anni scorsi e saldati adesso: si sommano al pagato nell’anno, che con loro arriva a ${formatCompactMoney(asShownCompact(data.paidCompetence) + asShownCompact(data.paidResiduals))}`
       ),
     // La frase che il lettore cercherebbe da solo con una sottrazione: la facciamo noi.
     boundary:
@@ -217,7 +221,7 @@ function renderRevenueCollectionScene(ctx: AppContext, analyses: AnalysesSnapsho
       : (categories.find(item => item.code === selection["category"]) ?? revenueCollectionTotals(row));
   const scopeLabel = budgetScopeLabel(categories, selection["category"], false);
   const collectionShare = data.assessed ? (data.collected / data.assessed) * 100 : null;
-  const assessedGap = data.assessed - data.definitive;
+  const assessedGap = asShownCompact(data.assessed) - asShownCompact(data.definitive);
   return {
     title: t`Lo Stato ha incassato quanto aveva previsto?`,
     lead: t`Accertato, riscosso, versato: quanto resta sulla carta a ogni passaggio.`,
@@ -825,6 +829,20 @@ function renderHouseholdsExplorer(ctx: AppContext): SceneView {
 
 // Il pannello delle analisi nasce da una funzione che riceve il contesto: le scene lo
 // ricevono a loro volta, invece di leggere uno stato appeso al modulo.
+// I valori che «Voce per voce» accetta dall'URL: i due ambiti, gli anni e le voci dell'ambito
+// letto (le voci di tutti gli anni: una voce che quell'anno non ha ricade sul totale, come dal
+// menu). Un ?anno=1990 scritto a mano non arriva alla scena.
+function budgetUrlValues(ctx: AppContext, sceneId: ExplorerId, restored: SceneSelection): SceneUrlValues {
+  const analyses = ctx.state.analyses;
+  if (sceneId !== "budget" || analyses === null) return {};
+  const rows = restored["mode"] === "entrate" ? analyses.revenueCollection : analyses.budgetExecution;
+  return {
+    mode: ["spesa", "entrate"],
+    year: rows.map(row => String(row.year)),
+    category: ["total", ...new Set(rows.flatMap(row => row.categories.map(item => item.code)))]
+  };
+}
+
 export function createAnalysisPlayground(ctx: AppContext): PlaygroundController {
   return mountPlayground<ExplorerId>(ctx, {
     deck: {
@@ -838,6 +856,10 @@ export function createAnalysisPlayground(ctx: AppContext): PlaygroundController 
     deckScenes: explorerQuestions,
     deepScenes: deepDiveQuestions,
     readSelections: state => state.explorerSelections,
+    // «Voce per voce» di /previsto-e-speso: ambito, anno e voce nell'URL, così un link riapre la
+    // stessa lettura. Le altre scene del mazzo (/analisi, non pubblicata) non ne scrivono.
+    sceneUrlKeys: { budget: { mode: "ambito", year: "anno", category: "voce" } },
+    sceneUrlValues: (sceneId, restored) => budgetUrlValues(ctx, sceneId, restored),
     renderers: {
       budget: () => renderBudgetExplorer(ctx),
       taxes: () => renderTaxesExplorer(ctx),
@@ -862,6 +884,9 @@ export function createAnalysisPlayground(ctx: AppContext): PlaygroundController 
     }),
     guard: () => ctx.state.analyses !== null && ctx.state.households !== null,
     onControlChange: (sceneId, key, selection) => {
+      // Le voci delle spese e delle entrate hanno codici diversi: cambiando ambito la voce torna
+      // al totale, invece di restare nell'URL una voce che l'altro ambito non ha.
+      if (sceneId === "budget" && key === "mode") delete selection["category"];
       if (sceneId === "territories" && key === "region") delete selection["municipality"];
       if (sceneId === "works" && key === "region") selection["project"] = "total";
       if (sceneId === "households" && key === "measure") delete selection["focus"];

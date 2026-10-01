@@ -151,3 +151,33 @@ void test("collassa mese, territorio e anno in famiglie di prodotto", () => {
   assert.equal(family.datasetCount, 2);
   assert.equal(first.familyId, "PBS_SPE_MXX_MISS_001");
 });
+
+// Il segnaposto della ricerca suggerisce delle parole: ognuna deve trovare almeno una famiglia,
+// con la stessa regola della pagina. «stipendi» ne trovava zero, e chi la provava vedeva il
+// catalogo vuoto alla prima ricerca.
+void test("ogni parola suggerita dal segnaposto della ricerca trova almeno una famiglia", async () => {
+  const catalog = await readCatalogSnapshot();
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, "document");
+  Object.defineProperty(globalThis, "document", { value: { documentElement: { lang: "it" } }, configurable: true, writable: true });
+  try {
+    const { catalogSearchTokens, matchesCatalogSearch } = await import("../src/site/app/catalog.ts");
+    for (const page of ["public/catalogo.html", "public/en/catalogo.html"]) {
+      const html = await readFile(new URL(`../${page}`, import.meta.url), "utf8");
+      const placeholder = must(/<input id="search"[^>]*placeholder="([^"]+)"/.exec(html)?.[1], `segnaposto della ricerca in ${page}`);
+      const terms = must(placeholder.split(":")[1], `parole dopo i due punti in ${page}`)
+        .replace(/…/g, "")
+        .split(",")
+        .map(term => term.trim())
+        .filter(Boolean);
+      assert.ok(terms.length >= 2, `${page}: il segnaposto deve suggerire almeno due parole`);
+      for (const term of terms) {
+        const tokens = catalogSearchTokens(term);
+        const found = catalog.families.filter(family => matchesCatalogSearch(tokens, family, family.cadences)).length;
+        assert.ok(found >= 1, `${page}: «${term}» non trova nessuna famiglia`);
+      }
+    }
+  } finally {
+    if (descriptor) Object.defineProperty(globalThis, "document", descriptor);
+    else Reflect.deleteProperty(globalThis, "document");
+  }
+});

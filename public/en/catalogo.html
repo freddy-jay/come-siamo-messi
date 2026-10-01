@@ -27,9 +27,9 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=208">
-    <link rel="stylesheet" href="/styles.css?v=208">
-    <script type="module" src="/app.js?v=208"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=211">
+    <link rel="stylesheet" href="/styles.css?v=211">
+    <script type="module" src="/app.js?v=211"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -57,7 +57,6 @@
       <section class="catalog-section" id="catalogo">
         <div class="section-heading">
           <div>
-            <p class="eyebrow"><span></span> Curated catalogue</p>
             <h1>What data does the MEF publish?</h1>
             <div class="hero-proof" aria-label="Coverage of the indexed data">
               <span><b id="dataset-count">…</b> publications by the Ministry of Economy and Finance (MEF)</span>
@@ -74,7 +73,7 @@
           <label class="search-field">
             <span class="visually-hidden">Search the catalogue</span>
             <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
-            <input id="search" type="search" placeholder="Search: final accounts, salaries, health…" autocomplete="off">
+            <input id="search" type="search" placeholder="Search in Italian: rendiconto, sanità…" autocomplete="off">
             <kbd>⌘ K</kbd>
           </label>
           <details class="catalog-filters">
@@ -93,19 +92,22 @@
                 <span>Coverage</span>
                 <select id="cadence-filter">
                   <option value="">All</option>
-                  <option>Historical series</option>
-                  <option>Monthly</option>
-                  <option>Annual</option>
-                  <option>Snapshot</option>
-                  <option>Not declared</option>
+                  <option value="Serie storica">Time series</option>
+                  <option value="Mensile">Monthly</option>
+                  <option value="Annuale">Annual</option>
+                  <option value="Fotografia">Snapshot</option>
+                  <option value="Non dichiarata">Not stated</option>
                 </select>
               </label>
             </div>
           </details>
         </form>
 
-        <div class="results-line" aria-live="polite">
-          <p><strong id="result-count">…</strong> <span id="result-label">families</span></p>
+        <!-- Il titolo che mancava fra l'h1 e gli h3 delle schede; l'area viva annuncia solo il
+             conteggio, non i bottoni accanto. -->
+        <h2 class="visually-hidden">The catalogue cards</h2>
+        <div class="results-line">
+          <p aria-live="polite"><strong id="result-count">…</strong> <span id="result-label">families</span></p>
           <div class="result-actions">
             <div class="view-switch" role="group" aria-label="Catalogue level">
               <button class="active" type="button" data-mode="families" aria-pressed="true">Families</button>
@@ -115,6 +117,7 @@
           </div>
         </div>
         <details class="supporting-details view-switch-note"><summary>Families and publications: what changes</summary><p>Families: the publications the MEF repeats every month or for every region, grouped by the portal. Publications: every single file, exactly as the MEF publishes it.</p></details>
+        <p class="catalog-grid-note" id="family-note">In families, each card’s description is that of a single publication in the group, not of all of them.</p>
         <!-- Grey waiting cards: without them, before catalog.json arrives all you see is empty
              space under the dotted counters. renderCatalog replaces them by rewriting the grid. -->
         <div class="dataset-grid" id="dataset-grid" aria-busy="true">

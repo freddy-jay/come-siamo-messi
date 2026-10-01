@@ -226,6 +226,7 @@ export function renderTaxReceipt(ctx: AppContext): void {
   `
       : `
     <header>
+      <h2 class="visually-hidden">${t`Il tuo scontrino`}</h2>
       <p>${t`La tua IRPEF, voce per voce · calcolo del portale sul rendiconto ${row.year}`}</p>
       <b>${euroFormatter.format(whole)}</b>
       <small>${manual ? t`l’importo scritto da te, diviso come la spesa dello Stato` : t`stima del portale, divisa come la spesa dello Stato`} · ${t`tocca una voce per capire che cosa contiene`}</small>
@@ -281,26 +282,26 @@ export function renderTaxReceipt(ctx: AppContext): void {
     facts.innerHTML =
       whole > 0
         ? `
-      <p class="eyebrow"><span></span> ${t`Lo sapevi?`}</p>
+      <h2 class="eyebrow"><span></span> ${t`Lo sapevi?`}</h2>
       <div class="tax-facts-grid">
         <article>
           <span>${t`Interessi sul debito`}</span>
-          <h4>${t`${escapeHtml(euroFormatter.format(userInterest))} non comprano niente`}</h4>
+          <h3>${t`${escapeHtml(euroFormatter.format(userInterest))} non comprano niente`}</h3>
           <p>${t`Lo Stato paga ${escapeHtml(formatBillions(interest))} l’anno di interessi sul debito: circa ${escapeHtml(numberFormatter.format(Math.round(interest / secondsPerYear)))}\u00a0€ al secondo. Questa parte della tua quota non paga strade, scuole o stipendi: salda i prestiti già fatti.`} <a href="${localHref("/debito-pubblico")}">${t`Quanto debito abbiamo in tutto, e chi lo possiede`}&nbsp;→</a></p>
         </article>
         <article>
           <span>${t`Velocità della spesa`}</span>
-          <h4>${t`Il tuo versamento dura ${escapeHtml(burnLabel)}`}</h4>
+          <h3>${t`Il tuo versamento dura ${escapeHtml(burnLabel)}`}</h3>
           <p>${t`Il bilancio autorizza circa ${escapeHtml(numberFormatter.format(Math.round(spendPerSecond)))}\u00a0€ di spese al secondo: la tua IRPEF (${escapeHtml(euroFormatter.format(whole))}) ne copre ${escapeHtml(burnLabel)}.`}</p>
         </article>
         <article>
           <span>${t`Giorno per giorno`}</span>
-          <h4>${t`${escapeHtml(euroFormatter.format(whole / 365))} al giorno`}</h4>
+          <h3>${t`${escapeHtml(euroFormatter.format(whole / 365))} al giorno`}</h3>
           <p>${t`Spalmata sull’anno, la tua IRPEF vale ${escapeHtml(euroFormatter.format(whole / 365))} al giorno, circa ${escapeHtml(euroFormatter.format(whole / 12))} al mese.`}</p>
         </article>
         <article>
           <span>${t`Dov’è la sanità?`}</span>
-          <h4>${t`La sanità non ha una riga sua`}</h4>
+          <h3>${t`La sanità non ha una riga sua`}</h3>
           <p>${
             healthShown
               ? t`Ospedali, medici di famiglia e farmaci non compaiono come voce a sé: lo Stato finanzia la sanità girando i soldi alle Regioni, quindi stanno quasi tutti nella voce “Soldi a Regioni e Comuni”. La riga “Sanità gestita direttamente dallo Stato” vale lo ${escapeHtml(decimalFormatter.format(healthShare))}% per questo, non perché la sanità costi poco.`
@@ -335,7 +336,7 @@ export function renderTaxReceipt(ctx: AppContext): void {
       income > 0
         ? `
       <p class="eyebrow"><span></span> ${t`E la pensione?`}</p>
-      <h3>${t`Dal tuo lavoro escono due prelievi diversi.`}</h3>
+      <h2>${t`Dal tuo lavoro escono due prelievi diversi.`}</h2>
       <p class="tax-contrib-intro">${t`Lo scontrino di questa pagina riguarda solo l’IRPEF. I contributi previdenziali sono un’altra cosa: non vanno allo Stato ma all’INPS, e pagano le pensioni di chi è in pensione oggi, costruendo intanto il tuo diritto alla pensione di domani.`}</p>
       <div class="tax-contrib-cards">
         <div>

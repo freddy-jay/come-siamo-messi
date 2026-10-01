@@ -158,6 +158,9 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
   // Tutti i parametri che le scene di questo pannello scrivono nell'URL: passando da una scena
   // all'altra si tolgono tutti, poi si scrivono quelli della scena attiva.
   const ownedParameters = [...new Set(allScenes.flatMap(scene => Object.values(sceneUrlKeys?.[scene.id] ?? {})))];
+  // Le scelte vanno nell'URL con l'anatomia nuova, o quando la pagina dichiara i parametri delle
+  // sue scene senza aver ancora il piede condiviso (/previsto-e-speso, «Voce per voce»).
+  const writesUrl = anatomy || sceneUrlKeys !== undefined;
   // Il markup già disegnato sul palco, tenuto per nodo: era una proprietà appesa al nodo
   // stesso (_markup) e la mappa debole si comporta allo stesso modo, senza inventare un
   // campo che il DOM non ha. Se il palco viene sostituito, il nodo nuovo non ha voce.
@@ -168,7 +171,7 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
   // questa funzione fa: tutti gli altri nodi arrivano già risolti da collectElements().
   const answerNode = new WeakMap<HTMLElement, HTMLElement>();
   // Se la scheda ha già letto le sue scelte dall'URL (restoreFromUrl, al primo disegno con i dati).
-  let urlRestored = !anatomy;
+  let urlRestored = !writesUrl;
 
   function firstSceneId(): SceneId {
     return must(allScenes[0], "prima scena del pannello").id;
@@ -191,7 +194,7 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
   function syncUrl(force = false): void {
     // Prima del primo disegno con i dati la scheda non ha ancora letto l'URL (restoreFromUrl): lo
     // lascia com'è, o un Condividi premuto mentre i dati arrivano cancellerebbe le scelte del link.
-    if (!anatomy || !urlRestored) return;
+    if (!writesUrl || !urlRestored) return;
     if (fixedScene !== undefined && deck) {
       if (force) deck.writeSceneId(ctx.state, fixedScene);
       else if (deck.readSceneId(ctx.state) !== fixedScene) return;
@@ -380,7 +383,7 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
     if (!stage) return;
     // Prima di un gesto che porta l'URL fuori dalla pagina (il link dell'altra lingua), chi lo
     // manda chiede a ogni scheda di scrivere lo stato che il puntatore non scrive a ogni movimento.
-    if (anatomy)
+    if (writesUrl)
       document.addEventListener("capturepagestate", () => {
         syncUrl();
       });
@@ -412,6 +415,8 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
         } else {
           const url = new URL(window.location.href);
           url.searchParams.set(deckOptions.urlParam, scene.id);
+          // Le scelte della scena di prima non valgono per quella nuova.
+          for (const parameter of ownedParameters) url.searchParams.delete(parameter);
           window.history.replaceState(null, "", url);
           render();
         }

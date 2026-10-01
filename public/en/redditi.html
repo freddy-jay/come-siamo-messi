@@ -24,9 +24,9 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=208">
-    <link rel="stylesheet" href="/styles.css?v=208">
-    <script type="module" src="/app.js?v=208"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=211">
+    <link rel="stylesheet" href="/styles.css?v=211">
+    <script type="module" src="/app.js?v=211"></script>
     <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
     <script defer src="/_vercel/insights/script.js"></script>
   </head>
@@ -40,9 +40,9 @@
     </header>
     <main id="contenuto" class="income-page">
       <section class="income-intro" aria-labelledby="income-title">
-        <div><p class="eyebrow">Ministry of Economy and Finance (MEF) · 2024 incomes</p><h1 id="income-title">How much do Italians declare, and where do you stand?</h1>
+        <div><h1 id="income-title">How much do Italians declare, and where do you stand?</h1>
         <!-- Fallback text: as soon as the data arrives, redditi.js replaces it with the snapshot figures. -->
-        <p class="income-lead" data-income-lead>In 2024, 42.8 million people declared an income. Below 20,000 euros a year: 47% of them. Above 50,000: under 8%.</p></div>
+        <p class="income-lead" data-income-lead><b>In 2024, 42.8 million people declared an income.</b> Below 20,000 euros a year: 47% of them. Above 50,000: 8%.</p></div>
         <div class="income-intro-links"><a href="#fonti-redditi">Source and method ↓</a><a class="income-personal-link" href="#personal-title">Where do you stand? ↓</a></div>
       </section>
 
@@ -51,7 +51,7 @@
         <p class="income-reading">Each age column totals <strong>100%</strong> of 2024 taxpayers. Income in <strong>thousands of euros</strong>.</p>
         <div class="income-grid-legend"><span class="income-key">In each column: from the smallest band <i aria-hidden="true"></i> to the largest one</span></div>
         <!-- Solo sotto i 768px: la tabella mostra una colonna d’età alla volta, questa. -->
-        <label for="income-distribution-age" class="field-box income-cohort-picker"><span>Age group</span><select id="income-distribution-age" disabled><option value="all">All ages</option><option value="0 - 14">Ages 0-14</option><option value="15 - 24">Ages 15-24</option><option value="25 - 44">Ages 25-44</option><option value="45 - 64">Ages 45-64</option><option value="oltre 64">Ages 65+</option></select></label>
+        <label for="income-distribution-age" class="field-box income-cohort-picker"><span>Age group</span><select id="income-distribution-age" disabled><option value="all">All ages</option><option value="0 - 14">Ages 0&ndash;14</option><option value="15 - 24">Ages 15&ndash;24</option><option value="25 - 44">Ages 25&ndash;44</option><option value="45 - 64">Ages 45&ndash;64</option><option value="oltre 64">Ages 65+</option></select></label>
         <div class="income-axes">
           <p class="income-axis-x" aria-hidden="true">Age</p>
           <p class="income-axis-y" aria-hidden="true">Income<small>thousand €</small></p>
@@ -69,7 +69,7 @@
         <p id="income-help" class="income-note">Use total 2024 income before IRPEF, <strong>including rental income taxed under cedolare secca</strong> (the flat tax on rental income). The MEF measure excludes income reported in quadro LM (forfetario and regime di vantaggio). Gross salary, take-home pay, business revenue and wealth are different measures.</p>
         <form id="income-form" class="income-form">
           <label for="income-amount" class="field-box"><span>Annual total declared income</span><div class="field-number"><input id="income-amount" type="number" step="any" inputmode="decimal" placeholder="e.g. 30000" aria-describedby="income-help income-input-error" required disabled><b>€/year</b></div></label>
-          <label for="income-age" class="field-box"><span>Who would you like to compare with?</span><select id="income-age" disabled><option value="all">All ages</option><option value="0 - 14">Ages 0-14</option><option value="15 - 24">Ages 15-24</option><option value="25 - 44">Ages 25-44</option><option value="45 - 64">Ages 45-64</option><option value="oltre 64">Ages 65+</option></select></label>
+          <label for="income-age" class="field-box"><span>Who would you like to compare with?</span><select id="income-age" disabled><option value="all">All ages</option><option value="0 - 14">Ages 0&ndash;14</option><option value="15 - 24">Ages 15&ndash;24</option><option value="25 - 44">Ages 25&ndash;44</option><option value="45 - 64">Ages 45&ndash;64</option><option value="oltre 64">Ages 65+</option></select></label>
           <button type="submit" class="button button-primary" id="income-submit" disabled>Compare →</button>
         </form>
         <p id="income-input-error" class="income-input-error" role="alert" hidden></p>

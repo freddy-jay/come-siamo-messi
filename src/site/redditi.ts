@@ -204,7 +204,10 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
       )
     );
     const millions = numberFormat(locale, { maximumFractionDigits: 1 }).format(data.total / 1_000_000);
-    lead.textContent = t`Nel ${data.taxYear} hanno dichiarato un reddito ${millions}\u00a0milioni di persone. Sotto i 20.000 euro l’anno: ${under} di loro. Sopra i 50.000: ${over}.`;
+    // La risposta in grassetto, come l'apertura di /pensioni; il resto della frase la spiega.
+    const answer = t`Nel ${data.taxYear} hanno dichiarato un reddito ${millions}\u00a0milioni di persone.`;
+    const detail = t`Sotto i 20.000 euro l’anno: ${under} di loro. Sopra i 50.000: ${over}.`;
+    lead.innerHTML = `<b>${escapeHtml(answer)}</b> ${escapeHtml(detail)}`;
   }
 
   let openRow: number | null = null;

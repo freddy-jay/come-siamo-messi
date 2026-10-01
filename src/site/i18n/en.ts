@@ -235,6 +235,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Una delle voci più specifiche del bilancio: la trovi per esteso nel rendiconto, dal catalogo dei dati.":
     "One of the more specific items in the budget: you can find it in full in the final accounts, from the data catalogue.",
   "Lo sapevi?": "Did you know?",
+  "Il tuo scontrino": "Your receipt",
   "Interessi sul debito": "Interest on the debt",
   "{0} non comprano niente": "{0} buys nothing",
   "Lo Stato paga {0} l’anno di interessi sul debito: circa {1}\u00a0€ al secondo. Questa parte della tua quota non paga strade, scuole o stipendi: salda i prestiti già fatti.":
@@ -427,8 +428,8 @@ export const EN: Readonly<Record<string, string>> = {
   "La riscossione supera di {0} quanto il bilancio prevedeva a fine anno. ": "Collection is {0} above what the budget expected by year end. ",
   "Dei soldi riscossi, {0} sono già arrivati in Tesoreria (il conto dello Stato in Banca d’Italia) e {1} sono ancora per strada. Somme e scarti sono calcoli del portale.":
     "Of the money collected, {0} has already reached the Treasury (the State’s account at the Bank of Italy) and {1} is still on its way. The sums and the gaps are calculations made by the portal.",
-  "Somme dei capitoli del rendiconto {0} pubblicato dal MEF; spese finali ed entrate finali come nel resto del sito (senza rimborso e accensione di prestiti). Le somme, gli scarti e le percentuali sono calcoli del portale, fatti sui valori pieni: una sottrazione fra i numeri arrotondati qui sopra può discostarsi di 0,1.":
-    "Sums of the chapters of the {0} final accounts published by the MEF; final spending and final revenue as in the rest of the site (excluding loan repayments and new borrowing). The sums, the gaps and the percentages are calculations made by the portal, worked out on the full values: a subtraction between the rounded figures above can differ by 0.1.",
+  "Somme dei capitoli del rendiconto {0} pubblicato dal MEF; spese finali ed entrate finali come nel resto del sito (senza rimborso e accensione di prestiti). Le somme, gli scarti e le percentuali sono calcoli del portale: scarti e totali sono fatti sulle cifre mostrate, così una sottrazione a mente torna; le percentuali sui valori pieni.":
+    "Sums of the chapters of the {0} final accounts published by the MEF; final spending and final revenue as in the rest of the site (excluding loan repayments and new borrowing). The sums, the gaps and the percentages are calculations made by the portal: gaps and totals are worked out on the figures shown, so a mental subtraction adds up; percentages on the full values.",
   Pagato: "Paid",
   "Entrate finali · {0}": "Final revenue · {0}",
   Accertato: "Assessed",
@@ -444,8 +445,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Tutte le entrate finali": "All final revenue",
   "tutte le spese finali": "all final spending",
   "tutte le entrate finali": "all final revenue",
-  " Le differenze sono calcolate sui valori pieni: una sottrazione fra i numeri arrotondati a schermo può discostarsi di 0,1.":
-    " The differences are worked out on the full values: a subtraction between the rounded figures on screen can differ by 0.1.",
+  " Scarti e totali sono fatti sulle cifre mostrate, così una sottrazione a mente torna; le percentuali sui valori pieni.":
+    " Gaps and totals are worked out on the figures shown, so a mental subtraction adds up; percentages on the full values.",
   "Previsione iniziale": "Initial forecast",
   "votata dal Parlamento": "voted by Parliament",
   Variazioni: "Changes",
@@ -950,7 +951,6 @@ export const EN: Readonly<Record<string, string>> = {
   pubblicazione: "publication",
   pubblicazioni: "publications",
   "Descrizione non disponibile nei metadati.": "Description not available in the metadata.",
-  "Descrizione di una sola pubblicazione del gruppo, non di tutte.": "Description of a single publication in the group, not of all of them.",
   "{0} di {1}": "{0} of {1}",
   "Il catalogo non è disponibile in questo momento. Riprova ricaricando la pagina.": "The catalogue isn’t available right now. Try reloading the page.",
   "Periodo catalogo": "Catalogue period",
@@ -983,10 +983,10 @@ export const EN: Readonly<Record<string, string>> = {
   "Apri un record rappresentativo nell’API BDAP": "Open a representative record in the BDAP API",
   "Livello di dettaglio": "Level of detail",
   "Misure osservate": "Observed measures",
-  Chiavi: "Keys",
+  "Codici per incrociare i dati": "Codes for linking the data",
   "Ci permette di": "This lets us",
   Attenzione: "Caution",
-  "Schemi verificati:": "Verified schemas:",
+  "Pubblicazioni di cui il portale ha letto le colonne:": "Publications whose columns the portal has read:",
   "Chiudi il menu": "Close the menu",
   "Il confronto europeo non è disponibile in questo momento. Riprova ricaricando la pagina.":
     "The European comparison is unavailable at the moment. Please reload the page.",
@@ -1186,8 +1186,8 @@ export const EN: Readonly<Record<string, string>> = {
   "da {0} a {1}": "{0} to {1}",
   "{0}–{1}\u00a0mila\u00a0€": "{0}–{1}\u00a0thousand\u00a0€",
   "tra {0}% e {1}%": "between {0}% and {1}%",
-  "Nel {0} hanno dichiarato un reddito {1}\u00a0milioni di persone. Sotto i 20.000 euro l’anno: {2} di loro. Sopra i 50.000: {3}.":
-    "In {0}, {1}\u00a0million people declared an income. Below 20,000 euros a year: {2} of them. Above 50,000: {3}.",
+  "Nel {0} hanno dichiarato un reddito {1}\u00a0milioni di persone.": "In {0}, {1}\u00a0million people declared an income.",
+  "Sotto i 20.000 euro l’anno: {0} di loro. Sopra i 50.000: {1}.": "Below 20,000 euros a year: {0} of them. Above 50,000: {1}.",
   "Tutte le età": "All ages",
   "Apri i dettagli": "Open details",
   Tutti: "All",

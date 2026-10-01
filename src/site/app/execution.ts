@@ -1,7 +1,7 @@
 // Pagina "Previsto e speso": quanto era autorizzato, quanto è stato impegnato e quanto
 // pagato davvero, per spese finali ed entrate finali dell'ultimo anno pubblicato.
 
-import { executionAnswerFigures, revenueCollectionTotals, spendingExecutionTotals } from "./budget.ts";
+import { asShownCompact, executionAnswerFigures, revenueCollectionTotals, spendingExecutionTotals } from "./budget.ts";
 import { decimalFormatter, escapeHtml, formatBillions } from "./format.ts";
 import { t } from "./i18n.ts";
 import type { AppContext } from "../context.ts";
@@ -22,12 +22,13 @@ export function renderExecutionSummary(ctx: AppContext): void {
   // "rimasto sulla carta": con il pagato comprensivo di arretrati la sottrazione che il lettore
   // fa a mente non tornava (941,6 meno 884,3 fa 57,3, ma la riga sotto dichiarava 97,6). Gli
   // arretrati e il totale di cassa restano, dichiarati, nel sottotitolo della tessera.
-  const paid = out.paidCompetence + out.paidResiduals;
+  // Totali e scarti sulle cifre come le stampano le tessere, così tornano a mente (884,2 = 843,9 + 40,3).
+  const paid = asShownCompact(out.paidCompetence) + asShownCompact(out.paidResiduals);
   const unspent = out.definitive - out.paidCompetence;
   const unspentShare = out.definitive ? (unspent / out.definitive) * 100 : null;
   const uncollected = inc.assessed - inc.collected;
   const uncollectedShare = inc.assessed ? (uncollected / inc.assessed) * 100 : null;
-  const shortfall = inc.definitive - inc.collected;
+  const shortfall = asShownCompact(inc.definitive) - asShownCompact(inc.collected);
   const card = (kicker: string, cells: readonly ExecutionCell[], note: string): string =>
     `<article class="execution-card"><p class="analysis-number">${kicker}</p><div class="execution-grid">${cells.map(([label, value, small]) => `<div><span>${label}</span><b>${escapeHtml(value)}</b><small>${small}</small></div>`).join("")}</div><p>${note}</p></article>`;
   // La risposta alla domanda della pagina, in cima e prima delle tessere: quanto il bilancio
@@ -91,7 +92,7 @@ export function renderExecutionSummary(ctx: AppContext): void {
   };
   must(ctx.elements.executionBoundary, "#execution-boundary").innerHTML =
     escapeHtml(
-      t`Somme dei capitoli del rendiconto ${spending.year} pubblicato dal MEF; spese finali ed entrate finali come nel resto del sito (senza rimborso e accensione di prestiti). Le somme, gli scarti e le percentuali sono calcoli del portale, fatti sui valori pieni: una sottrazione fra i numeri arrotondati qui sopra può discostarsi di 0,1.`
+      t`Somme dei capitoli del rendiconto ${spending.year} pubblicato dal MEF; spese finali ed entrate finali come nel resto del sito (senza rimborso e accensione di prestiti). Le somme, gli scarti e le percentuali sono calcoli del portale: scarti e totali sono fatti sulle cifre mostrate, così una sottrazione a mente torna; le percentuali sui valori pieni.`
     ) +
     " " +
     escapeHtml(t`Fonte: BDAP · Ragioneria Generale dello Stato`) +

@@ -23,6 +23,10 @@ export function renderSummary(ctx: AppContext): void {
   must(elements.themeCount, "#theme-count").textContent = numberFormatter.format(stats.themes.length);
   must(elements.retrievedAt, "#retrieved-at").textContent = source.retrievedAt ? formatDate(source.retrievedAt) : t`Snapshot non ancora sincronizzato`;
   must(elements.license, "#license").textContent = source.license;
+  // La scorciatoia per la ricerca è ⌘ K sul Mac e Ctrl K altrove (app.ts ascolta tutte e due);
+  // sui telefoni il CSS la nasconde.
+  const shortcut = elements.search?.parentElement?.querySelector("kbd");
+  if (shortcut) shortcut.textContent = /Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌘ K" : "Ctrl K";
   populateSelect(must(elements.contentFilter, "#content-filter"), stats.contentTypes);
   populateSelect(must(elements.themeFilter, "#theme-filter"), stats.themes);
 
@@ -59,27 +63,48 @@ interface FilteredDatasets {
 
 type FilteredItems = FilteredFamilies | FilteredDatasets;
 
-function matchesFilters(filters: CatalogFilters, tokens: readonly string[], item: CatalogFamily | CatalogDataset, cadences: readonly string[]): boolean {
+// I filtri confrontano i valori del catalogo (in italiano, come li scrive sync-catalog.ts), mai le
+// etichette tradotte: in inglese «Monthly» non è un valore dei dati, e il menu in inglese dava zero
+// famiglie. Esportata perché i test provano i menu delle due lingue contro catalog.json.
+export function matchesCatalogFilters(
+  filters: CatalogFilters,
+  tokens: readonly string[],
+  item: CatalogFamily | CatalogDataset,
+  cadences: readonly string[]
+): boolean {
   if (filters.content && item.contentType !== filters.content) return false;
   if (filters.theme && item.theme !== filters.theme) return false;
   if (filters.cadence && !cadences.includes(filters.cadence)) return false;
+  return matchesCatalogSearch(tokens, item, cadences);
+}
+
+// Le parole cercate, senza accenti e in minuscolo: la stessa forma della stringa in cui si cercano.
+export function catalogSearchTokens(query: string): readonly string[] {
+  return normalizeSearch(query.trim()).split(/\s+/).filter(Boolean);
+}
+
+// Una scheda risponde alla ricerca se contiene tutte le parole. Esportata perché i test provano
+// contro catalog.json le parole che il segnaposto della ricerca suggerisce: «stipendi» non
+// trovava niente. Tema, contenuto e copertura entrano anche con l'etichetta che la scheda mostra
+// (dataLabel): in inglese «monthly» trova le famiglie mensili come «mensile» in italiano.
+export function matchesCatalogSearch(tokens: readonly string[], item: CatalogFamily | CatalogDataset, cadences: readonly string[]): boolean {
   if (!tokens.length) return true;
   // Le famiglie non hanno il codice del rendiconto: nella stringa cercata quella casella
   // resta vuota, esattamente come prima, perché join() la salta senza toglierla.
   const code = "code" in item ? item.code : undefined;
-  const haystack = normalizeSearch([item.title, item.description, code, item.theme, item.contentType, ...item.tags].join(" "));
+  const labels = [item.theme, item.contentType, ...cadences].flatMap(value => [value, dataLabel(value)]);
+  const haystack = normalizeSearch([item.title, item.description, code, ...labels, ...item.tags].join(" "));
   return tokens.every(token => haystack.includes(token));
 }
 
 function filteredItems(ctx: AppContext): FilteredItems {
   const { filters } = ctx.state;
   const catalog = must(ctx.state.catalog, "catalog.json");
-  const query = normalizeSearch(filters.search.trim());
-  const tokens = query.split(/\s+/).filter(Boolean);
+  const tokens = catalogSearchTokens(filters.search);
   if (ctx.state.mode === "families") {
-    return { mode: "families", items: catalog.families.filter(item => matchesFilters(filters, tokens, item, item.cadences)) };
+    return { mode: "families", items: catalog.families.filter(item => matchesCatalogFilters(filters, tokens, item, item.cadences)) };
   }
-  return { mode: "datasets", items: catalog.datasets.filter(item => matchesFilters(filters, tokens, item, [item.temporal.cadence])) };
+  return { mode: "datasets", items: catalog.datasets.filter(item => matchesCatalogFilters(filters, tokens, item, [item.temporal.cadence])) };
 }
 
 // La descrizione della famiglia è quella di un solo membro del gruppo (sync-catalog.ts
@@ -114,12 +139,11 @@ function familyCard(family: CatalogFamily): string {
       <p class="dataset-theme">${escapeHtml(dataLabel(family.theme))}</p>
       <h3>${escapeLabel(family.title)}</h3>
       <p>${description ? escapeLabel(description) : t`Descrizione non disponibile nei metadati.`}</p>
-      ${family.datasetCount > 1 ? `<p class="card-provenance">${t`Descrizione di una sola pubblicazione del gruppo, non di tutte.`}</p>` : ""}
       <div class="dataset-facts">
         <span><b>${t`Periodo catalogo`}</b>${escapeHtml(String(period || t`n.d.`))}</span>
         <span><b>${t`Formato`}</b>${escapeHtml(family.formats.join(", ") || t`n.d.`)}</span>
       </div>
-      <button type="button" class="card-link" data-family-id="${escapeHtml(family.id)}">${t`Capire questa famiglia`} <span aria-hidden="true">↗</span></button>
+      <button type="button" class="card-link" data-family-id="${escapeHtml(family.id)}">${t`Capire questa famiglia`} <span aria-hidden="true">→</span></button>
     </article>
   `;
 }
@@ -144,7 +168,7 @@ function datasetCard(dataset: CatalogDataset): string {
         <span><b>${t`Periodo`}</b>${escapeHtml(String(period))}</span>
         <span><b>${t`Formato`}</b>${escapeHtml(formats.join(", ") || t`n.d.`)}</span>
       </div>
-      <button type="button" class="card-link" data-dataset-id="${escapeHtml(dataset.id)}">${t`Apri la scheda`} <span aria-hidden="true">↗</span></button>
+      <button type="button" class="card-link" data-dataset-id="${escapeHtml(dataset.id)}">${t`Apri la scheda`} <span aria-hidden="true">→</span></button>
     </article>
   `;
 }
@@ -179,6 +203,9 @@ export function renderCatalog(ctx: AppContext, { resetVisible = false }: RenderC
           .map(item => datasetCard(item))
           .join("");
   grid.setAttribute("aria-busy", "false");
+  // La nota sulla descrizione delle famiglie vale solo per le famiglie.
+  const familyNote = document.getElementById("family-note");
+  if (familyNote) familyNote.hidden = filtered.mode !== "families" || total === 0;
   must(elements.empty, "#empty-state").hidden = total !== 0;
   const loadMore = must(elements.loadMore, "#load-more");
   loadMore.hidden = total <= state.visible;
@@ -301,11 +328,11 @@ export function renderAtlas(ctx: AppContext): void {
         <div><dt>${t`Livello di dettaglio`}</dt><dd>${escapeHtml(profile.grain)}</dd></div>
         <div><dt>${t`Copertura`}</dt><dd>${escapeHtml(profile.coverage)}</dd></div>
         <div><dt>${t`Misure osservate`}</dt><dd>${escapeHtml(profile.measures.join(" · "))}</dd></div>
-        <div><dt>${t`Chiavi`}</dt><dd>${escapeHtml(profile.keys.join(" · "))}</dd></div>
+        <div><dt>${t`Codici per incrociare i dati`}</dt><dd>${escapeHtml(profile.keys.join(" · "))}</dd></div>
       </dl>
       <p class="atlas-use"><b>${t`Ci permette di`}</b> ${escapeHtml(profile.use)}</p>
       <p class="atlas-limit"><b>${t`Attenzione`}</b> ${escapeHtml(profile.limit)}</p>
-      <div class="atlas-evidence">${t`Schemi verificati:`} ${profile.evidence.map(code => `<code>${escapeHtml(code)}</code>`).join(" ")}</div>
+      <div class="atlas-evidence">${t`Pubblicazioni di cui il portale ha letto le colonne:`} ${profile.evidence.map(code => `<code>${escapeHtml(code)}</code>`).join(" ")}</div>
     </article>
   `
     )

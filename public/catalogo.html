@@ -27,9 +27,9 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=208">
-    <link rel="stylesheet" href="/styles.css?v=208">
-    <script type="module" src="/app.js?v=208"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=211">
+    <link rel="stylesheet" href="/styles.css?v=211">
+    <script type="module" src="/app.js?v=211"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -57,7 +57,6 @@
       <section class="catalog-section" id="catalogo">
         <div class="section-heading">
           <div>
-            <p class="eyebrow"><span></span> Catalogo ragionato</p>
             <h1>Quali dati pubblica il MEF?</h1>
             <div class="hero-proof" aria-label="Copertura dei dati indicizzati">
               <span><b id="dataset-count">…</b> pubblicazioni del Ministero dell’Economia e delle Finanze (MEF)</span>
@@ -74,7 +73,7 @@
           <label class="search-field">
             <span class="visually-hidden">Cerca nel catalogo</span>
             <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
-            <input id="search" type="search" placeholder="Cerca: rendiconto, stipendi, sanità…" autocomplete="off">
+            <input id="search" type="search" placeholder="Cerca: rendiconto, personale, sanità…" autocomplete="off">
             <kbd>⌘ K</kbd>
           </label>
           <details class="catalog-filters">
@@ -93,19 +92,22 @@
                 <span>Copertura</span>
                 <select id="cadence-filter">
                   <option value="">Tutte</option>
-                  <option>Serie storica</option>
-                  <option>Mensile</option>
-                  <option>Annuale</option>
-                  <option>Fotografia</option>
-                  <option>Non dichiarata</option>
+                  <option value="Serie storica">Serie storica</option>
+                  <option value="Mensile">Mensile</option>
+                  <option value="Annuale">Annuale</option>
+                  <option value="Fotografia">Fotografia</option>
+                  <option value="Non dichiarata">Non dichiarata</option>
                 </select>
               </label>
             </div>
           </details>
         </form>
 
-        <div class="results-line" aria-live="polite">
-          <p><strong id="result-count">…</strong> <span id="result-label">famiglie</span></p>
+        <!-- Il titolo che mancava fra l'h1 e gli h3 delle schede; l'area viva annuncia solo il
+             conteggio, non i bottoni accanto. -->
+        <h2 class="visually-hidden">Le schede del catalogo</h2>
+        <div class="results-line">
+          <p aria-live="polite"><strong id="result-count">…</strong> <span id="result-label">famiglie</span></p>
           <div class="result-actions">
             <div class="view-switch" role="group" aria-label="Livello del catalogo">
               <button class="active" type="button" data-mode="families" aria-pressed="true">Famiglie</button>
@@ -115,6 +117,7 @@
           </div>
         </div>
         <details class="supporting-details view-switch-note"><summary>Famiglie e pubblicazioni: cosa cambia</summary><p>Famiglie: le pubblicazioni che il MEF ripete ogni mese o per ogni regione, raggruppate dal portale. Pubblicazioni: ogni singolo file, così come lo pubblica il MEF.</p></details>
+        <p class="catalog-grid-note" id="family-note">Nelle famiglie la descrizione di ogni scheda è quella di una sola pubblicazione del gruppo, non di tutte.</p>
         <!-- Schede grigie di attesa: senza, prima che catalog.json arrivi si vede solo il vuoto
              sotto ai puntini dei contatori. renderCatalog le sostituisce riscrivendo la griglia. -->
         <div class="dataset-grid" id="dataset-grid" aria-busy="true">
