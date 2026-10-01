@@ -22,8 +22,26 @@ import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { chromium, type Browser, type Page } from "playwright";
 import { loadSitePage, siteOrigin, sitePages, stubAnalytics } from "./browser-pages.ts";
-import { CARD_SELECTOR, deadSpace, repeatedFigures, type Box, type CardGeometry, type DeadSpaceFinding, type RepeatedFigure } from "./card-checks.ts";
+import {
+  CARD_SELECTOR,
+  chartTableMismatches,
+  deadSpace,
+  halfEmptyBlocks,
+  narrowRun,
+  OPENER_GAP_WARN_PX,
+  PAGE_BAND_WARN_PX,
+  pageBand,
+  repeatedFigures,
+  type Box,
+  type CardGeometry,
+  type ChartLabel,
+  type DeadSpaceFinding,
+  type RepeatedFigure,
+  type TableRow,
+  type ValueMismatch
+} from "./card-checks.ts";
 import { controlFindings, PHONE_MAX_WIDTH, type ControlFinding, type ControlSample } from "./control-checks.ts";
+import { clippedLabels, scrollFindings, type ClipSample, type OverflowFinding, type ScrollSample } from "./overflow-checks.ts";
 import { ScriptError } from "./errors.ts";
 
 type ThemeName = "light" | "dark";
@@ -49,6 +67,12 @@ interface ViewReport {
   readonly tileWarnings: readonly DeadSpaceReport[];
   // Sotto i 768 px: comandi più piccoli di 44×44 e campi che scrivono sotto i 16 px (E17).
   readonly controls: readonly ControlFinding[];
+  // Riquadri che scorrono di lato senza segnale, etichette tagliate.
+  readonly overflow: readonly OverflowFinding[];
+  // Lo stesso dato con due valori fra grafico e tabella.
+  readonly mismatches: readonly ValueMismatch[];
+  // Avvisi da guardare: blocchi mezzi vuoti, contenuto stretto a sinistra, vuoti fuori dalle schede.
+  readonly layoutWarnings: readonly string[];
   readonly screenshot: string;
 }
 
@@ -60,6 +84,10 @@ interface ViewMeasure {
 interface CardSample {
   readonly geometry: CardGeometry;
   readonly blocks: readonly string[];
+  readonly innerLeft: number;
+  readonly innerRight: number;
+  readonly chartLabels: readonly ChartLabel[];
+  readonly tableRows: readonly TableRow[];
   // true per una scheda di CARD_SELECTOR, false per una scheda-vetrina in griglia.
   readonly checked: boolean;
 }
@@ -169,9 +197,44 @@ function collectCards(cardSelector: string): CardSample[] {
       const box = element.getBoundingClientRect();
       if (box.width >= 2 && box.height >= 2) content.push(page(box));
     }
+    // Le righe delle tabelle (nome nella prima cella, numeri nelle altre) e, nei grafici SVG, le
+    // etichette con lo stesso nome di una riga accanto al numero scritto sulla stessa linea.
+    const tableRows: TableRow[] = [];
+    for (const row of card.querySelectorAll("tr")) {
+      const cells = [...row.querySelectorAll("th, td")].map(cell => cell.textContent.replace(/\s+/g, " ").trim());
+      const [name, ...rest] = cells;
+      if (name !== undefined && name !== "") tableRows.push({ name, values: rest.filter(value => /\d/.test(value)) });
+    }
+    const names = new Set(tableRows.map(row => row.name.toLowerCase()));
+    const chartLabels: ChartLabel[] = [];
+    for (const svg of card.querySelectorAll("svg")) {
+      const texts = [...svg.querySelectorAll("text")]
+        .filter(text => visible(text))
+        .map(text => {
+          const box = text.getBoundingClientRect();
+          return { text: text.textContent.replace(/\s+/g, " ").trim(), middle: (box.top + box.bottom) / 2 };
+        });
+      for (const label of texts) {
+        if (!names.has(label.text.toLowerCase())) continue;
+        const value = texts.find(other => other !== label && /\d/.test(other.text) && Math.abs(other.middle - label.middle) <= 4);
+        if (value !== undefined) chartLabels.push({ name: label.text, value: value.text });
+      }
+    }
     return {
-      geometry: { label: describe(card), box: page(rect), innerTop, innerBottom, columns: [...columns.values()], content },
+      geometry: {
+        label: describe(card),
+        box: page(rect),
+        innerTop,
+        innerBottom,
+        columns: [...columns.values()],
+        content,
+        blocks: children.map(child => page(child.getBoundingClientRect()))
+      },
       blocks: [...blocks.values()],
+      innerLeft: rect.left + Number.parseFloat(style.paddingLeft) + Number.parseFloat(style.borderLeftWidth),
+      innerRight: rect.right - Number.parseFloat(style.paddingRight) - Number.parseFloat(style.borderRightWidth),
+      chartLabels,
+      tableRows,
       checked
     };
   };
@@ -182,7 +245,9 @@ function collectCards(cardSelector: string): CardSample[] {
       (element.tagName === "ARTICLE" || [...element.classList].some(name => tileClass.test(name))) &&
       !element.matches(cardSelector) &&
       element.querySelector(cardSelector) === null &&
-      element.closest(cardSelector) === null
+      element.closest(cardSelector) === null &&
+      // Le voci di un elenco di definizioni (il vocabolario) sono righe di testo, non schede.
+      element.closest("dl") === null
   );
   return [...checkedCards.map(card => measure(card, true)), ...tiles.map(tile => measure(tile, false))].filter(sample => sample !== null);
 }
@@ -229,6 +294,114 @@ function collectControls(): ControlSample[] {
   return samples;
 }
 
+interface OverflowSamples {
+  readonly scroll: readonly ScrollSample[];
+  readonly clips: readonly ClipSample[];
+}
+
+// Eseguita nella pagina: i riquadri che scorrono di lato dentro <main>, con l'eventuale segnale che
+// il contenuto continua, e i testi tagliati dal loro elemento. Decide overflow-checks.ts.
+function collectOverflow(): OverflowSamples {
+  const main = document.querySelector("main") ?? document.body;
+  const describe = (element: Element): string =>
+    `${element.tagName.toLowerCase()}${element.id === "" ? "" : `#${element.id}`}${[...element.classList]
+      .slice(0, 2)
+      .map(name => `.${name}`)
+      .join("")}`;
+  const scroll: ScrollSample[] = [];
+  const clips: ClipSample[] = [];
+  for (const element of main.querySelectorAll("*")) {
+    if (!(element instanceof HTMLElement) || !element.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+    if (element.clientWidth <= 1) continue;
+    const style = getComputedStyle(element);
+    if (style.overflowX === "auto" || style.overflowX === "scroll") {
+      // Solo i riquadri con una tabella: un carosello o una fila di pillole scorre per scelta, con
+      // le sue frecce e i suoi puntini.
+      if (element.querySelector("table") === null) continue;
+      const parent = element.parentElement;
+      const painted = (node: Element | null, pseudo: "::before" | "::after"): boolean =>
+        node !== null && getComputedStyle(node, pseudo).backgroundImage !== "none";
+      const masked = (node: Element | null): boolean => node !== null && getComputedStyle(node).maskImage !== "none";
+      const parentWords = parent === null ? "" : parent.textContent.replace(element.textContent, "");
+      const hasHint =
+        painted(element, "::before") ||
+        painted(element, "::after") ||
+        painted(parent, "::before") ||
+        painted(parent, "::after") ||
+        masked(element) ||
+        masked(parent) ||
+        /scorri|scroll|→|↔/iu.test(parentWords);
+      scroll.push({ label: describe(element), scrollWidth: element.scrollWidth, clientWidth: element.clientWidth, hasHint });
+      continue;
+    }
+    const ownText = [...element.childNodes]
+      .filter(node => node.nodeType === Node.TEXT_NODE)
+      .map(node => node.textContent ?? "")
+      .join("")
+      .replace(/\s+/g, " ")
+      .trim();
+    const clipping = style.overflowX === "hidden" || style.overflowX === "clip" || style.textOverflow === "ellipsis";
+    if (ownText !== "" && clipping)
+      clips.push({ label: describe(element), text: ownText.slice(0, 40), scrollWidth: element.scrollWidth, clientWidth: element.clientWidth });
+  }
+  return { scroll, clips };
+}
+
+interface PageSample {
+  readonly content: readonly Box[];
+  readonly left: number;
+  readonly right: number;
+  readonly headerBottom: number | null;
+  readonly h1Top: number | null;
+}
+
+// Eseguita nella pagina: il contenuto visibile di tutto <main> (testo, grafici, comandi, elementi
+// dipinti senza figli), per le fasce vuote fuori dalle schede, e dove finiscono l'intestazione e
+// comincia l'h1, per il vuoto sopra l'apertura.
+function collectPage(): PageSample {
+  const main = document.querySelector("main") ?? document.body;
+  const visible = (element: Element): boolean => element.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+  const tiny = (element: Element): boolean => {
+    for (let node: Element | null = element; node !== null && node !== main; node = node.parentElement) {
+      const rect = node.getBoundingClientRect();
+      if (rect.width <= 1 || rect.height <= 1) return true;
+    }
+    return false;
+  };
+  const page = (rect: DOMRect): Box => ({ top: rect.top + scrollY, bottom: rect.bottom + scrollY, left: rect.left, right: rect.right });
+  const content: Box[] = [];
+  const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+    const parent = node.parentElement;
+    if (parent === null || (node.textContent ?? "").trim() === "" || !visible(parent) || tiny(parent)) continue;
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    const box = range.getBoundingClientRect();
+    if (box.width >= 1 && box.height >= 1) content.push(page(box));
+  }
+  for (const element of main.querySelectorAll("*")) {
+    const style = getComputedStyle(element);
+    const paints =
+      (style.backgroundColor !== "rgba(0, 0, 0, 0)" && style.backgroundColor !== "transparent") ||
+      style.backgroundImage !== "none" ||
+      [style.borderTopWidth, style.borderBottomWidth].some(width => Number.parseFloat(width) > 0);
+    if (!element.matches("img, svg, canvas, video, iframe, input, select, textarea, button, hr") && (element.children.length > 0 || !paints)) continue;
+    if (!visible(element) || tiny(element)) continue;
+    const box = element.getBoundingClientRect();
+    if (box.width >= 2 && box.height >= 2) content.push(page(box));
+  }
+  const mainRect = main.getBoundingClientRect();
+  const header = document.querySelector(".site-header");
+  const h1 = main.querySelector("h1");
+  return {
+    content,
+    left: mainRect.left,
+    right: mainRect.right,
+    headerBottom: header === null ? null : header.getBoundingClientRect().bottom + scrollY,
+    h1Top: h1 === null || !visible(h1) || tiny(h1) ? null : h1.getBoundingClientRect().top + scrollY
+  };
+}
+
 function listOption(value: string | undefined, fallback: string): string[] {
   return (value ?? fallback)
     .split(",")
@@ -260,20 +433,53 @@ interface CardResults {
   readonly cards: readonly DeadSpaceReport[];
   readonly tiles: readonly DeadSpaceReport[];
   readonly repeated: readonly RepeatedFigure[];
+  // Avvisi: blocchi vuoti per più del 40% sommando le fasce, contenuto stretto a sinistra.
+  readonly layoutWarnings: readonly string[];
+  readonly mismatches: readonly ValueMismatch[];
 }
 
-async function checkCards(tab: Page, details: DetailsState): Promise<CardResults> {
+async function checkCards(tab: Page, details: DetailsState, lang: "it" | "en"): Promise<CardResults> {
   const samples = await tab.evaluate(collectCards, CARD_SELECTOR);
   const failing = (checked: boolean): DeadSpaceReport[] =>
     samples
       .filter(sample => sample.checked === checked)
       .map(sample => ({ ...deadSpace(sample.geometry), details }))
       .filter(finding => !finding.ok);
+  const checked = samples.filter(sample => sample.checked);
+  const layoutWarnings = checked.flatMap(sample => {
+    const top = sample.geometry.box.top;
+    const half = halfEmptyBlocks(sample.geometry).map(
+      found =>
+        `${sample.geometry.label}, dettagli ${details}: un blocco da ${Math.round(found.block.top - top)} a ${Math.round(found.block.bottom - top)} px è vuoto per ${Math.round(found.emptyPx)} px (${Math.round(found.share * 100)}%), in più fasce`
+    );
+    const narrow = narrowRun(sample.geometry, sample.innerLeft, sample.innerRight);
+    return narrow === null
+      ? half
+      : [
+          ...half,
+          `${sample.geometry.label}, dettagli ${details}: per ${Math.round(narrow.height)} px, da ${Math.round(narrow.from - top)} px, il contenuto occupa solo il ${Math.round(narrow.usedShare * 100)}% della larghezza`
+        ];
+  });
   return {
     cards: failing(true),
     tiles: failing(false),
-    repeated: samples.filter(sample => sample.checked).flatMap(sample => repeatedFigures(sample.geometry.label, sample.blocks))
+    repeated: checked.flatMap(sample => repeatedFigures(sample.geometry.label, sample.blocks)),
+    layoutWarnings,
+    mismatches: checked.flatMap(sample => chartTableMismatches(sample.geometry.label, sample.chartLabels, sample.tableRows, lang))
   };
+}
+
+// Le fasce vuote fuori dalle schede, come avvisi: la più alta di <main> e quella sopra l'h1.
+async function pageWarnings(tab: Page): Promise<string[]> {
+  const sample = await tab.evaluate(collectPage);
+  const warnings: string[] = [];
+  const band = pageBand(sample.content, sample.left, sample.right);
+  if (band.size > PAGE_BAND_WARN_PX)
+    warnings.push(`fascia vuota fra le sezioni: ${Math.round(band.size)} px, da ${Math.round(band.from)} px dall'alto della pagina`);
+  if (sample.headerBottom !== null && sample.h1Top !== null && sample.h1Top - sample.headerBottom > OPENER_GAP_WARN_PX) {
+    warnings.push(`sopra l'h1: ${Math.round(sample.h1Top - sample.headerBottom)} px vuoti fra l'intestazione e il titolo`);
+  }
+  return warnings;
 }
 
 async function captureView(browser: Browser, origin: string, page: string, width: number, theme: ThemeName, out: string): Promise<ViewReport> {
@@ -304,11 +510,16 @@ async function captureView(browser: Browser, origin: string, page: string, width
     const url = new URL(page, origin).href;
     const httpStatus = await loadSitePage(tab, url);
     // Come in harness.ts si misura con i <details> aperti; la fascia vuota anche prima, chiusi.
+    const lang = page === "/en" || page.startsWith("/en/") ? "en" : "it";
     const controls = width <= PHONE_MAX_WIDTH ? controlFindings(await tab.evaluate(collectControls)) : [];
-    const closed = await checkCards(tab, "chiusi");
+    const closed = await checkCards(tab, "chiusi", lang);
     await tab.evaluate(openAllDetails);
     await tab.waitForTimeout(800);
-    const open = await checkCards(tab, "aperti");
+    const open = await checkCards(tab, "aperti", lang);
+    // Con i <details> aperti: le tabelle che scorrono stanno quasi tutte dentro un dettaglio.
+    const overflowSamples = await tab.evaluate(collectOverflow);
+    const overflow = [...scrollFindings(overflowSamples.scroll), ...clippedLabels(overflowSamples.clips)];
+    const pageLevel = await pageWarnings(tab);
     const measure = await tab.evaluate(measureView);
     const screenshot = join(out, `${fileSlug(page)}-${width}-${theme}.png`);
     await tab.screenshot({ path: screenshot, fullPage: true });
@@ -326,6 +537,9 @@ async function captureView(browser: Browser, origin: string, page: string, width
       repeatedFigures: open.repeated,
       tileWarnings: [...closed.tiles, ...open.tiles],
       controls,
+      overflow,
+      mismatches: open.mismatches,
+      layoutWarnings: [...closed.layoutWarnings, ...open.layoutWarnings, ...pageLevel],
       screenshot
     };
   } finally {
@@ -348,6 +562,9 @@ function problemsOf(view: ViewReport): string[] {
   if (view.deadSpace.length > 0) problems.push(`${countOf(view.deadSpace.length, "fascia vuota", "fasce vuote")} in una scheda`);
   if (view.repeatedFigures.length > 0) problems.push(countOf(view.repeatedFigures.length, "cifra ripetuta", "cifre ripetute"));
   if (view.controls.length > 0) problems.push(countOf(view.controls.length, "comando troppo piccolo", "comandi troppo piccoli"));
+  if (view.overflow.length > 0) problems.push(countOf(view.overflow.length, "contenuto tagliato o nascosto di lato", "contenuti tagliati o nascosti di lato"));
+  if (view.mismatches.length > 0)
+    problems.push(countOf(view.mismatches.length, "valore discorde fra grafico e tabella", "valori discordi fra grafico e tabella"));
   return problems;
 }
 
@@ -400,6 +617,10 @@ async function runVisualCheck(): Promise<void> {
     for (const finding of view.deadSpace) console.log(`      fascia vuota: ${describeDeadSpace(finding)}`);
     for (const figure of view.repeatedFigures) console.log(`      cifra ripetuta: ${figure.card}: «${figure.figure}» ${figure.count} volte`);
     for (const finding of view.controls) console.log(`      comando: ${finding.label}: ${finding.problem}`);
+    for (const finding of view.overflow) console.log(`      di lato: ${finding.label}: ${finding.problem}`);
+    for (const found of view.mismatches)
+      console.log(`      due valori: ${found.card}: «${found.name}» ${found.chart} nel grafico, ${found.table} nella tabella`);
+    for (const warning of view.layoutWarnings) console.log(`      avviso (da guardare): ${warning}`);
     for (const finding of view.tileWarnings) console.log(`      avviso, scheda in griglia (da guardare): ${describeDeadSpace(finding)}`);
   }
   console.log(`${countOf(views.length, "vista", "viste")}, ${failing} con problemi. Dati in ${report}. Ora apri e guarda ogni immagine.`);

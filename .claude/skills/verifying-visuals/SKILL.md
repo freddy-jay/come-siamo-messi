@@ -58,8 +58,21 @@ stubs `/_vercel/*`, and for each page, width and theme records:
 - **controls** under 768 px (rule E17, `scripts/control-checks.ts`): every control in `main` at
   least 44×44 px (a field in its `label` box measured on the box, a link inside a sentence
   exempt), every `select`, `input` and `textarea` at 16 px or more;
-- **warnings**, not failures: equal-height tiles in a grid (catalogue cards, «Lo sapevi?» tiles,
-  home carousel, vocabulary entries) with a tall empty strip, printed as «avviso» for the eye.
+- **sideways content** (`scripts/overflow-checks.ts`), with `details` open: a box holding a table
+  that scrolls sideways inside itself with no visible hint (a fade or shadow on its edge, a mask,
+  or «scorri» / → next to it), and a label cut by its element (overflow hidden or an ellipsis);
+- **two values for one quantity**: in a card, a chart label next to a name that is also a table
+  row (for example «Veneto» in the bars and in «Tutti i valori in tabella») must match one of that
+  row's numbers; +13,3 against +13,2 is the same figure rounded twice and fails;
+- **warnings**, not failures, printed as «avviso» for the eye:
+  - equal-height tiles in a grid (catalogue cards, «Lo sapevi?» tiles, home carousel) with a tall
+    empty strip; entries of a definition list (`dl`, the vocabulary) are not tiles;
+  - a block of a data card empty for more than 40% and 150 px in total, even when the emptiness
+    is split above and below a centred chart (each strip under the SITO-73 limit: /previsto-e-speso);
+  - on a card at least 1000 px wide, a stretch of 200 px or more where text and tables fill less
+    than 60% of the width (the white right half of /regioni with details open);
+  - outside the cards: a band of more than 240 px with nothing in it between sections, and more
+    than 120 px between the header and the h1.
 
 The rules are the ones of `test/e2e/harness.ts` and `docs/comportamento-atteso.md` (SITO-73,
 SITO-74, «Misure comuni»): `scripts/card-checks.ts` applies the same definition, one for both
@@ -69,7 +82,9 @@ any finding (warnings do not change the exit code).
 ## Passa se
 
 - Every view: HTTP 200, the requested theme, 0 px of overflow, no console error, no failed
-  request, no dead space, no repeated figure. A finding that production shows on the same page
+  request, no dead space, no repeated figure, no small control or field under 768 px, no table
+  scrolling sideways without a hint, no cut label, no chart label disagreeing with its table.
+  Every «avviso» was looked at in the screenshot and either explained or listed as a finding. A finding that production shows on the same page
   too is not new: it goes under «Resta aperto» with production's output.
 - Every PNG was opened and read card by card, and none shows a defect from step 4.
 

@@ -40,6 +40,8 @@ export interface CardGeometry {
   readonly innerBottom: number;
   readonly columns: readonly ColumnSpan[];
   readonly content: readonly Box[];
+  // I blocchi della scheda: i figli diretti (scendendo nei contenitori con un figlio solo).
+  readonly blocks: readonly Box[];
 }
 
 export interface DeadSpaceFinding {
@@ -108,6 +110,88 @@ export function deadSpace(card: CardGeometry): DeadSpaceFinding {
   return { card: card.label, height, emptyPx: worst, share, where, ok: worst <= Math.min(DEAD_SPACE_MAX_SHARE * height, DEAD_SPACE_MAX_PX) };
 }
 
+// ─── Avvisi oltre SITO-73: il vuoto che la fascia più alta non vede ─────────────────────────────
+// Non fanno fallire: la regola condivisa con harness.ts resta largestGap/deadSpace. Questi tre
+// misurano il vuoto che si divide in più fasce o che sta a destra, e il revisore lo guarda.
+
+export const HALF_EMPTY_BLOCK_MIN_PX = 150;
+export const HALF_EMPTY_BLOCK_SHARE = 0.4;
+export const NARROW_CARD_MIN_WIDTH = 1000;
+export const NARROW_CONTENT_SHARE = 0.6;
+export const NARROW_RUN_MIN_PX = 200;
+
+export interface EmptyBlock {
+  readonly block: Box;
+  readonly emptyPx: number;
+  readonly share: number;
+}
+
+// Quanto di un blocco resta vuoto in verticale, sommando tutte le fasce: un grafico centrato in un
+// riquadro alto lascia due fasce di 80 px, ciascuna sotto la soglia di SITO-73, 160 px in tutto
+// (/previsto-e-speso, il percorso delle previsioni). Avviso se supera 150 px e il 40% del blocco.
+export function halfEmptyBlocks(card: CardGeometry): EmptyBlock[] {
+  const found: EmptyBlock[] = [];
+  for (const block of card.blocks) {
+    const height = block.bottom - block.top;
+    if (height <= 0) continue;
+    const spans = card.content
+      .filter(rect => rect.right > block.left + 1 && rect.left < block.right - 1)
+      .map(rect => ({ top: Math.max(rect.top, block.top), bottom: Math.min(rect.bottom, block.bottom) }))
+      .filter(span => span.bottom > span.top)
+      .sort((first, second) => first.top - second.top);
+    let cursor = block.top;
+    let covered = 0;
+    for (const span of spans) {
+      const start = Math.max(cursor, span.top);
+      if (span.bottom > start) covered += span.bottom - start;
+      cursor = Math.max(cursor, span.bottom);
+    }
+    const emptyPx = height - covered;
+    if (emptyPx > HALF_EMPTY_BLOCK_MIN_PX && emptyPx / height > HALF_EMPTY_BLOCK_SHARE) found.push({ block, emptyPx, share: emptyPx / height });
+  }
+  return found;
+}
+
+export interface NarrowRun {
+  readonly height: number;
+  // Il bordo destro più lontano del contenuto in quel tratto, in quota della larghezza interna.
+  readonly usedShare: number;
+  readonly from: number;
+}
+
+// Su una scheda larga almeno 1000 px, il tratto verticale più alto in cui il contenuto non supera
+// il 60% della larghezza: tabelle e testi del metodo che riempiono la metà sinistra di una scheda di
+// 1215 px, con 700 px bianchi a destra (/regioni, dettagli aperti). null se non c'è, o se è più
+// basso di 200 px.
+export function narrowRun(card: CardGeometry, innerLeft: number, innerRight: number): NarrowRun | null {
+  const width = innerRight - innerLeft;
+  if (width < NARROW_CARD_MIN_WIDTH) return null;
+  const edges = [...new Set(card.content.flatMap(rect => [Math.max(rect.top, card.innerTop), Math.min(rect.bottom, card.innerBottom)]))]
+    .filter(edge => edge >= card.innerTop && edge <= card.innerBottom)
+    .sort((first, second) => first - second);
+  let best: NarrowRun | null = null;
+  let runStart: number | null = null;
+  let runUsed = 0;
+  for (let index = 0; index + 1 < edges.length; index += 1) {
+    const top = edges[index] ?? 0;
+    const bottom = edges[index + 1] ?? top;
+    const covering = card.content.filter(rect => rect.top < bottom && rect.bottom > top);
+    const used = covering.length === 0 ? null : (Math.max(...covering.map(rect => rect.right)) - innerLeft) / width;
+    if (used !== null && used < NARROW_CONTENT_SHARE) {
+      if (runStart === null) {
+        runStart = top;
+        runUsed = 0;
+      }
+      runUsed = Math.max(runUsed, used);
+      const height = bottom - runStart;
+      if (height >= NARROW_RUN_MIN_PX && (best === null || height > best.height)) best = { height, usedShare: runUsed, from: runStart };
+    } else if (used !== null) {
+      runStart = null;
+    }
+  }
+  return best;
+}
+
 // Una cifra scritta come dato: con l'unità (€, %, punti, mld, mln, mila, milioni, miliardi, bn, m,
 // k, million, billion, thousand) e con la virgola decimale, il separatore delle migliaia o una
 // scala. Anni, numeri nudi e percentuali intere che nominano un gruppo («il 10% più ricco») no.
@@ -139,4 +223,70 @@ export function repeatedFigures(card: string, blocks: readonly string[]): Repeat
     }
   }
   return [...counts.values()].filter(entry => entry.count > FIGURE_MAX_REPEATS).map(entry => ({ card, figure: entry.figure, count: entry.count }));
+}
+
+// ─── Il vuoto fuori dalle schede ──────────────────────────────────────────────────────────────
+// Le fasce bianche fra una sezione e l'altra e quella sopra l'h1 dell'apertura: avvisi, perché lo
+// spazio fra le sezioni è voluto (section-pad, 110 px sul computer); le soglie sono sopra quello.
+
+export const PAGE_BAND_WARN_PX = 240;
+export const OPENER_GAP_WARN_PX = 120;
+
+// La fascia più alta di <main>, dalla prima riga di contenuto all'ultima, in cui non c'è niente su
+// tutta la larghezza.
+export function pageBand(content: readonly Box[], left: number, right: number): { readonly size: number; readonly from: number } {
+  if (content.length === 0) return { size: 0, from: 0 };
+  const top = Math.min(...content.map(rect => rect.top));
+  const bottom = Math.max(...content.map(rect => rect.bottom));
+  return largestGap({ left, right }, top, bottom, content);
+}
+
+// ─── La stessa quantità, due valori ───────────────────────────────────────────────────────────
+// Un'etichetta del grafico e la riga della tabella della stessa voce devono dire lo stesso numero:
+// su /regioni il grafico scriveva +13,3 e la tabella +13,2 (due arrotondamenti diversi).
+
+export interface ChartLabel {
+  readonly name: string;
+  readonly value: string;
+}
+
+export interface TableRow {
+  readonly name: string;
+  readonly values: readonly string[];
+}
+
+export interface ValueMismatch {
+  readonly card: string;
+  readonly name: string;
+  readonly chart: string;
+  readonly table: string;
+}
+
+// "+13,3" → 13.3, "1.234,5" → 1234.5 in italiano; "1,234.5" → 1234.5 in inglese. null se non c'è
+// un numero.
+export function parseShownNumber(text: string, lang: "it" | "en"): number | null {
+  const match = /[-+−]?\d+(?:[.,]\d+)*/u.exec(text.replace(/\s+/g, ""));
+  if (match === null) return null;
+  const raw = match[0].replace("−", "-");
+  const thousands = lang === "it" ? "." : ",";
+  const decimal = lang === "it" ? "," : ".";
+  const value = Number(raw.split(thousands).join("").replace(decimal, "."));
+  return Number.isFinite(value) ? value : null;
+}
+
+// Una discordanza è un'etichetta che non coincide con nessun numero della sua riga ma ne sfiora uno
+// (entro 0,15 o l'1%): la stessa quantità arrotondata due volte, non due quantità diverse.
+export function chartTableMismatches(card: string, labels: readonly ChartLabel[], rows: readonly TableRow[], lang: "it" | "en"): ValueMismatch[] {
+  const normalize = (name: string): string => name.replace(/\s+/g, " ").trim().toLowerCase();
+  const found: ValueMismatch[] = [];
+  for (const label of labels) {
+    const chartValue = parseShownNumber(label.value, lang);
+    const row = rows.find(candidate => normalize(candidate.name) === normalize(label.name));
+    if (chartValue === null || row === undefined) continue;
+    const tableValues = row.values.map(text => ({ text, number: parseShownNumber(text, lang) }));
+    if (tableValues.some(value => value.number !== null && Math.abs(value.number - chartValue) < 1e-9)) continue;
+    const near = tableValues.find(value => value.number !== null && Math.abs(value.number - chartValue) <= Math.max(0.15, Math.abs(chartValue) * 0.01));
+    if (near !== undefined) found.push({ card, name: label.name, chart: label.value, table: near.text });
+  }
+  return found;
 }

@@ -23,7 +23,8 @@ const SPLIT_CARD: Readonly<CardGeometry> = {
     box(40, 180, 470, 1280),
     box(220, 270, 470, 1290),
     box(275, 370, 470, 1290)
-  ]
+  ],
+  blocks: []
 };
 
 void test("la fascia vuota è il tratto continuo più alto di una colonna, non la somma dei vuoti", () => {
@@ -50,6 +51,7 @@ void test("la scheda a due colonne con il grafico in alto non passa; la stessa s
     innerTop: 20,
     innerBottom: 880,
     columns: [],
+    blocks: [],
     content: [box(30, 100, 20, 1280), box(110, 300, 20, 1280), box(320, 600, 20, 1280), box(620, 870, 20, 1280)]
   };
   assert.equal(deadSpace(oneColumn).ok, true);
@@ -62,6 +64,7 @@ void test("la soglia è il 20% della scheda e anche 200 px: una scheda alta non 
     innerTop: 0,
     innerBottom: 2000,
     columns: [],
+    blocks: [],
     content: [box(0, 1000, 0, 600), box(gapEnd, 2000, 0, 600)]
   });
   assert.equal(deadSpace(tall(1250)).ok, false);

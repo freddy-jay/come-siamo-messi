@@ -27,30 +27,49 @@ majors block the merge.
    ```sh
    npm run misura:cls -- --port 4173 --pages home,pensioni
    ```
-   It loads each page four times: 390 px as a phone (`isMobile`, touch), 390 px with a desktop
-   browser, 1280 px, and 1280 px with `/data/*.json` delayed 1.2 s and the fonts 0.6 s (a slow
-   network). Each line names the elements that moved. The desktop runs matter: a page can be
-   still on a phone and jump by 0.2 to 0.9 on a computer.
-4. Open every deep link the page supports, at 390 and 1280 px. Take the real parameter names
+   It loads each page five times: 390 px as a phone (`isMobile`, touch), 390 px with a desktop
+   browser, 1280 px, and on a slow network (`/data/*.json` delayed 1.2 s, fonts 0.6 s) at 390 as
+   a phone and at 1280. Each line names the elements that moved. Run it again with
+   `--ritardo-dati 600` and `--ritardo-dati 400`: the shift depends on when the data lands
+   (/regioni reads 0 on a fast phone and 0.71 with the data 600 ms late). A page can be still on
+   a phone and jump by 0.2 to 0.9 on a computer.
+4. Look at the page before it is ready: `npm run misura:cls -- --port 4173 --pages <pages>
+   --filmstrip verifica/filmstrip` also saves the first screen at 300, 700 and 1500 ms, at 390
+   and 1280, with data, scripts and fonts late. Open the six frames per page. Pass: no white or
+   empty card, no bare «Caricamento…» / «stanno arrivando…» text as the main thing on screen, no
+   footer in the middle of the first screen, the h1 already in place.
+5. Open every deep link the page supports, at 390 and 1280 px. Take the real parameter names
    and values from the page module (`grep -n "searchParams\|params.get" src/site -r`): today
    `/?detail=taxRevenue` on the home and `?scene=spend|funding|pensioners|retirement` on
    /pensioni; on the card pages of PR #35 also `?anno=`, `?voce=`, `?euro=oggi` and
    `?da.<pagina>.<scheda>=` / `?a.<pagina>.<scheda>=` (`src/site/app/chart-state.ts`). Pass: the
    linked card is scrolled into view (its top inside the first screen, under the header), the
    choice is applied (the year, item or switch shows as chosen, `aria-pressed="true"` where it
-   applies), and `npm run verifica:visiva` on the same URL has no finding.
-5. On a page nobody has touched, move the pointer across every chart and hover every control
+   applies), and `npm run verifica:visiva` on the same URL has no finding. Then change the
+   choice and press Back (`page.goBack()`): the page shows the linked state again, and a second
+   Back leaves for the page you came from, not a second copy of the same page.
+6. On a page nobody has touched, move the pointer across every chart and hover every control
    without clicking (`page.mouse.move` in steps over each chart's box). Pass: `page.url()` is
    the same before and after; only a tap, a click or a key may write to the URL.
-6. Measure every new colour pair: `node scripts/contrast.ts <light|dark> --<name> --<other-name>`.
+7. Open a mistyped address, `/pensionii` and `/en/pensionii`, on the deploy build and on the
+   Vercel preview. Pass: a branded page in the right language with the site header and menu, a
+   sentence that says the page does not exist and a way back to the questions; not a bare
+   «Pagina non trovata» or Vercel's own 404. (On `main` today there is no `public/404.html`:
+   the local server answers with plain text.)
+8. Compare each chart with its table: `npm run verifica:visiva` fails when a chart label next to
+   a row name disagrees with that row (+13,3 against +13,2). For the charts it cannot pair (a
+   line chart, a stacked tile), read the year or item shown in the chart and look it up in «Tutti
+   i valori in tabella»: same figure, same rounding.
+9. Measure every new colour pair: `node scripts/contrast.ts <light|dark> --<name> --<other-name>`.
    Pass: text 4.5:1, large text and UI parts 3:1, in both themes. `--separazione` is advisory: it
    prints the CIE76 distance between series colours in normal and anomalous vision, with no
    absolute threshold; the binding rule is `test/contrast.test.ts` (the dark theme separates its
    series at least as much as the light one). Report the smallest distance it prints.
-7. Measure the opener on every page the PR touches and on two pages it does not touch, for
-   comparison: `npm run misura:pagina -- --port 4173 --pages <pages>` prints the h1, its top
-   edge in px, the first sentence and the controls on the first screen (rule A5).
-8. Go through the rubric below page by page, first screen at 390×844 and 1280×800 first.
+10. Measure the opener on every page the PR touches and on two pages it does not touch, for
+    comparison: `npm run misura:pagina -- --port 4173 --pages <pages>` prints the h1, its top
+    edge in px, the first sentence and the controls on the first screen (rule A5). The «avviso»
+    lines of `verifica:visiva` about space above the h1 and between sections belong here too.
+11. Go through the rubric below page by page, first screen at 390×844 and 1280×800 first.
 
 Screenshots of one card: use a viewport shot or `page.screenshot({ clip })` after scrolling
 the card into view. An element screenshot repaints fixed elements (the header, the skip link)
@@ -134,9 +153,12 @@ written as `/pensioni`: Git Bash rewrites them into disk paths otherwise.
 ## Passa se
 
 No blocker and no major left open; every minor is listed. `npm run misura:cls`: at most 0.05
-in all four conditions on every page; `npm run verifica:visiva` with no new finding (cards,
+in all five conditions and at every data delay tried; the filmstrip frames show no empty card or
+footer mid-screen; a mistyped address lands on the branded 404 in both languages; Back returns
+to the linked state; `npm run verifica:visiva` with no new finding (cards,
 tap targets, fields; see `verifying-visuals`); every deep link opens on its card with the choice
-applied; hovering never changes the URL; h1 top edges within 8 px of each other.
+applied; hovering never changes the URL; chart and table agree; h1 top edges within 8 px of each
+other.
 
 ## Nel corpo della PR
 
