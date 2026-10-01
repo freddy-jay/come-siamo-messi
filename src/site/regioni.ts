@@ -240,7 +240,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
   // tre scelte stanno in vista, e un menu le nasconde dietro un tocco in più.
   const pills = (label: string, attribute: string, options: readonly SelectOption[]): string =>
     `<div class="view-switch regions-switch" role="group" aria-label="${escapeHtml(label)}">${options.map(option => `<button type="button" ${attribute}="${escapeHtml(option.value)}" aria-pressed="false">${escapeHtml(option.label)}</button>`).join("")}</div>`;
-  const tableDetails = `<details class="regions-table-details"><summary>${escapeHtml(t`Tutti i valori in tabella`)}</summary><div class="europe-table-scroll" data-table tabindex="0" role="region" aria-label="${escapeHtml(t`Tabella dei valori: scorre di lato se non entra`)}"></div></details>`;
+  const tableDetails = `<details class="regions-table-details"><summary>${escapeHtml(t`Tutti i valori in tabella`)}</summary><div class="europe-table-scroll" data-table tabindex="0" role="region" aria-label="${escapeHtml(t`Tabella dei valori, scorre se non entra`)}"></div></details>`;
   // Dove stanno i comandi, come nell'anatomia di /pensioni: sotto una serie storica dentro il palco,
   // subito sotto il grafico (a 1280px nella colonna del grafico); sotto una classifica di un anno
   // solo nel posto della fila degli anni (a 1280px nella colonna della risposta). Sul telefono,

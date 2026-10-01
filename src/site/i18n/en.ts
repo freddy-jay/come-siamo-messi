@@ -1061,7 +1061,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Dati non disponibili": "Data unavailable",
   "{0} paesi su 27 con dati nel {1}. Aggregati esclusi dalla classifica.": "{0} of 27 countries have data in {1}. Aggregates are excluded from the ranking.",
   Paese: "Country",
-  "Tabella dei valori: scorre di lato se non entra": "Table of values: scrolls sideways if it does not fit",
+  "Tabella dei valori, scorre se non entra": "Table of values, scrolls if it does not fit",
   "Nascondi {0} dal grafico": "Hide {0} from the chart",
   "Mostra {0} nel grafico": "Show {0} in the chart",
   "Tutte le linee sono spente: tocca una pastiglia per riaccenderla.": "Every line is switched off: tap a chip to switch one back on.",
