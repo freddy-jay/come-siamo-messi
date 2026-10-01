@@ -386,7 +386,7 @@
      Pesi disponibili: Titillium 400, 400 corsivo, 600, 700 (800 non esiste, il browser lo
      simulerebbe); Roboto Mono 400 e 500 soltanto, quindi NESSUN numero in --font-mono va oltre
      il peso 500 o il browser sintetizza un finto grassetto sulle cifre. */
-  --font-sans: "Titillium Web", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; /* --it-font-sans */
+  --font-sans: "Titillium Web", "Titillium Web ripiego Segoe", "Titillium Web ripiego Roboto", "Titillium Web ripiego Arial", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; /* --it-font-sans */
   --font-display: var(--font-sans); /* il sistema ha un carattere solo: alias, così le 56
                                        dichiarazioni esistenti non si toccano */
   --font-mono: "Roboto Mono", ui-monospace, Consolas, monospace; /* --it-font-mono, --it-data-font:
@@ -732,6 +732,25 @@
 @font-face { font-family: "Roboto Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/roboto-mono-latin-ext-400.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: "Roboto Mono"; font-style: normal; font-weight: 500; font-display: swap; src: url(/fonts/roboto-mono-latin-500.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Roboto Mono"; font-style: normal; font-weight: 500; font-display: swap; src: url(/fonts/roboto-mono-latin-ext-500.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+/* Il ripiego con le misure di Titillium. Con font-display: swap il testo compare subito nel carattere
+   di sistema e cambia quando arriva il woff2: Segoe UI, Roboto e Arial sono più larghi o più stretti
+   di Titillium, quindi le righe andavano a capo in un altro punto e il titolo, la frase d’apertura e
+   tutto quello che sta sotto si spostavano (CLS fino a 0,1 sul telefono con i caratteri in ritardo).
+   Queste tre famiglie sono lo stesso carattere di sistema ridimensionato (size-adjust) alla
+   larghezza di Titillium, con ascendenti e discendenti di Titillium: lo scambio cambia il disegno
+   delle lettere, non gli a capo. Rapporti misurati in Chromium sulla frase d’apertura di /pensioni
+   (larghezza Titillium / larghezza del ripiego, peso per peso). local() trova il carattere solo se
+   c’è sul dispositivo, altrimenti la famiglia salta alla successiva di --font-sans. */
+@font-face { font-family: "Titillium Web ripiego Segoe"; font-weight: 400; src: local("Segoe UI"); size-adjust: 94.7%; ascent-override: 119.3%; descent-override: 41.2%; line-gap-override: 0%; }
+@font-face { font-family: "Titillium Web ripiego Segoe"; font-weight: 600; src: local("Segoe UI Semibold"); size-adjust: 93.8%; ascent-override: 120.5%; descent-override: 41.6%; line-gap-override: 0%; }
+@font-face { font-family: "Titillium Web ripiego Segoe"; font-weight: 700; src: local("Segoe UI Bold"); size-adjust: 91.8%; ascent-override: 123.1%; descent-override: 42.5%; line-gap-override: 0%; }
+@font-face { font-family: "Titillium Web ripiego Roboto"; font-weight: 400; src: local("Roboto"); size-adjust: 103.1%; ascent-override: 109.6%; descent-override: 37.8%; line-gap-override: 0%; }
+@font-face { font-family: "Titillium Web ripiego Roboto"; font-weight: 600; src: local("Roboto Bold"); size-adjust: 99.8%; ascent-override: 113.3%; descent-override: 39.1%; line-gap-override: 0%; }
+@font-face { font-family: "Titillium Web ripiego Roboto"; font-weight: 700; src: local("Roboto Bold"); size-adjust: 101.1%; ascent-override: 111.8%; descent-override: 38.6%; line-gap-override: 0%; }
+@font-face { font-family: "Titillium Web ripiego Arial"; font-weight: 400; src: local("Arial"); size-adjust: 93.1%; ascent-override: 121.4%; descent-override: 41.9%; line-gap-override: 0%; }
+@font-face { font-family: "Titillium Web ripiego Arial"; font-weight: 600; src: local("Arial Bold"); size-adjust: 88.9%; ascent-override: 127.1%; descent-override: 43.9%; line-gap-override: 0%; }
+@font-face { font-family: "Titillium Web ripiego Arial"; font-weight: 700; src: local("Arial Bold"); size-adjust: 90.1%; ascent-override: 125.5%; descent-override: 43.3%; line-gap-override: 0%; }
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
