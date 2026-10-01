@@ -520,7 +520,8 @@ function renderWealthTotalScene(ctx: AppContext): SceneView {
     },
     readout:
       metric(`${measure.label}, ${selected.year}`, formatCompactMoney(selected.value), `${measure.note} · ${euroValueModeNote(ctx, selected.year)}`) + change,
-    boundary: `${t`Patrimonio netto: tutto quello che le famiglie possiedono (case e immobili a valore di mercato, conti, titoli, imprese) meno mutui e altri debiti. Ogni anno mostra il valore di fine anno (ultimo trimestre pubblicato). La mediana dice com’è messa la famiglia “di mezzo”; la media risente dei patrimoni più grandi, e la distanza fra le due è già una misura di quanto la ricchezza è concentrata.`}${ratioNote}`,
+    boundary: t`Patrimonio netto: tutto quello che le famiglie possiedono (case e immobili a valore di mercato, conti, titoli, imprese) meno mutui e altri debiti.`,
+    method: `${t`Ogni anno mostra il valore di fine anno (ultimo trimestre pubblicato). La mediana dice com’è messa la famiglia “di mezzo”; la media risente dei patrimoni più grandi, e la distanza fra le due è già una misura di quanto la ricchezza è concentrata.`}${ratioNote}`,
     amounts: "euro",
     money: { year: selected.year, nominalValue: measure.value(row) },
     source: wealthSource(ctx)
@@ -701,7 +702,8 @@ function renderWealthBandMixScene(ctx: AppContext, data: WealthSnapshot, rows: r
           ? t`dato non disponibile`
           : t`totale nazionale nel ${row.year}: è una media pesata sul patrimonio, e il 10% più ricco, che possiede la fetta più grande, la tira verso il basso`
       ),
-    boundary: `${t`Ogni barra somma al 100% le attività medie di una famiglia della fascia; le quote sono rapporti fra le voci pubblicate, calcolati dal portale. “Imprese e partecipazioni” somma due voci della fonte, dichiarandolo; “conti, titoli, fondi e assicurazioni” raggruppa le attività finanziarie restanti. I debiti qui non compaiono: si confrontano le attività, il patrimonio netto li sottrae. È il motivo per cui un rincaro delle case ridistribuisce le quote: la ricchezza di mezzo sta nel mattone, quella in cima nelle imprese e nella finanza. Sono quote, cioè rapporti fra voci dello stesso anno: «Rivalutato a oggi» non le cambia.`}${skippedNote}`,
+    boundary: t`Ogni barra somma al 100% le attività medie di una famiglia della fascia; le quote sono rapporti fra le voci pubblicate, calcolati dal portale.`,
+    method: `${t`“Imprese e partecipazioni” somma due voci della fonte, dichiarandolo; “conti, titoli, fondi e assicurazioni” raggruppa le attività finanziarie restanti. I debiti qui non compaiono: si confrontano le attività, il patrimonio netto li sottrae. È il motivo per cui un rincaro delle case ridistribuisce le quote: la ricchezza di mezzo sta nel mattone, quella in cima nelle imprese e nella finanza. Sono quote, cioè rapporti fra voci dello stesso anno: «Rivalutato a oggi» non le cambia.`}${skippedNote}`,
     amounts: "share",
     source: wealthSource(ctx)
   };
@@ -809,8 +811,13 @@ function renderWealthCompositionScene(ctx: AppContext): SceneView {
             debts === null ? t`attività meno debiti` : t`attività meno ${formatCompactMoney(debts * factor)} di mutui e altri debiti`
           )),
     boundary: group
-      ? `${t`${housingTrend} Il patrimonio cambia faccia lungo la classifica: dalla metà meno ricca fino al nono decile la voce più grande è quella delle case, mentre per il 10% più ricco la maggior parte sta in imprese, partecipazioni e attività finanziarie. È la chiave della domanda «E se le case valessero di più?». I valori sono medie per famiglia della fascia; “Imprese e partecipazioni” somma due voci della fonte (partecipazioni finanziarie e ricchezza d’impresa non finanziaria), le altre voci sono come pubblicate. Gli importi sono in ${euroValueModeNote(ctx, row.year)}; le percentuali sono il loro rapporto sul totale delle sette voci, calcolato dal portale.`}${missingNote}`
-      : `${t`${housingTrend} Per questo la domanda “e senza la casa?” cambia così tanto le classifiche. “Imprese e partecipazioni” somma due voci della fonte (partecipazioni finanziarie e ricchezza d’impresa non finanziaria); le altre voci sono come pubblicate. I depositi comprendono conti correnti e depositi a risparmio. Gli importi sono in ${euroValueModeNote(ctx, row.year)}; le percentuali sono il loro rapporto sul totale delle sette voci, calcolato dal portale.`}${missingNote}`,
+      ? t`I valori sono medie per famiglia della fascia; “Imprese e partecipazioni” somma due voci della fonte (partecipazioni finanziarie e ricchezza d’impresa non finanziaria), le altre voci sono come pubblicate.`
+      : t`“Imprese e partecipazioni” somma due voci della fonte (partecipazioni finanziarie e ricchezza d’impresa non finanziaria); le altre voci sono come pubblicate.`,
+    method: `${
+      group
+        ? t`${housingTrend} Il patrimonio cambia faccia lungo la classifica: dalla metà meno ricca fino al nono decile la voce più grande è quella delle case, mentre per il 10% più ricco la maggior parte sta in imprese, partecipazioni e attività finanziarie. È la chiave della domanda «E se le case valessero di più?».`
+        : t`${housingTrend} Per questo la domanda “e senza la casa?” cambia così tanto le classifiche. I depositi comprendono conti correnti e depositi a risparmio.`
+    } ${t`Gli importi sono in ${euroValueModeNote(ctx, row.year)}; le percentuali sono il loro rapporto sul totale delle sette voci, calcolato dal portale.`}${missingNote}`,
     amounts: "euro",
     source: wealthSource(ctx)
   };
@@ -917,8 +924,9 @@ function renderWealthDistributionScene(ctx: AppContext): SceneView {
         top5Share === null ? t`n.d.` : `${decimalFormatter.format(top5Share)}%`,
         t`cinque famiglie su cento, cioè la metà di sopra del 10% più ricco: da sole hanno quasi tutta la quota della sua barra, qui sopra`
       ),
-    boundary:
-      t`Le fasce non contengono lo stesso numero di famiglie: la metà meno ricca ne raggruppa cinquanta su cento, le altre dieci ciascuna. Per questo la prima barra va confrontata con la somma delle altre cinque, non con una sola. Se la ricchezza fosse distribuita in parti uguali, la metà meno ricca ne avrebbe il 50% e il 10% più ricco il 10%: le barre mostrano quanto la realtà si discosta da lì.${roundingNote} Le fasce sono ordinate per patrimonio, non per reddito: una famiglia con stipendio alto e casa in affitto può stare in basso.` +
+    boundary: t`Le fasce non contengono lo stesso numero di famiglie: la metà meno ricca ne raggruppa cinquanta su cento, le altre dieci ciascuna.`,
+    method:
+      t`Per questo la prima barra va confrontata con la somma delle altre cinque, non con una sola. Se la ricchezza fosse distribuita in parti uguali, la metà meno ricca ne avrebbe il 50% e il 10% più ricco il 10%: le barre mostrano quanto la realtà si discosta da lì.${roundingNote} Le fasce sono ordinate per patrimonio, non per reddito: una famiglia con stipendio alto e casa in affitto può stare in basso.` +
       giniNote,
     amounts: "euro",
     source: wealthSource(ctx)
@@ -1040,7 +1048,8 @@ function renderWealthDepositsScene(ctx: AppContext): SceneView {
       (view.key === "b50"
         ? metric(t`Nel 10% più ricco`, formatCompactMoney(topDeposits), t`depositi medi per famiglia della fascia`)
         : metric(t`Nella metà meno ricca`, formatCompactMoney(bottomDeposits), t`depositi medi per famiglia della fascia`)),
-    boundary: t`Qui si contano solo i soldi tenuti liquidi: conti correnti, depositi a risparmio e strumenti simili (la voce “Depositi” dei conti finanziari). Titoli, fondi, azioni e polizze non ci sono: sono contati a parte, e per le fasce si vedono in «Com’è fatta questa ricchezza?» scegliendo chi guardare. La media nasconde distanze grandi: una famiglia del 10% più ricco tiene sui conti molte volte quello che tiene una famiglia della metà meno ricca. Un “10% meno ricco” non esiste in questi dati: la fonte pubblica la parte bassa della classifica come metà meno ricca, in blocco unico. ${inflationNote}`,
+    boundary: t`Qui si contano solo i soldi tenuti liquidi: conti correnti, depositi a risparmio e strumenti simili (la voce “Depositi” dei conti finanziari).`,
+    method: t`Titoli, fondi, azioni e polizze non ci sono: sono contati a parte, e per le fasce si vedono in «Com’è fatta questa ricchezza?» scegliendo chi guardare. La media nasconde distanze grandi: una famiglia del 10% più ricco tiene sui conti molte volte quello che tiene una famiglia della metà meno ricca. Un “10% meno ricco” non esiste in questi dati: la fonte pubblica la parte bassa della classifica come metà meno ricca, in blocco unico. ${inflationNote}`,
     amounts: "euro",
     money: { year: selected.year, nominalValue: baseRows.find(item => item.year === selected.year)?.value ?? null },
     source: wealthSource(ctx)
@@ -1110,7 +1119,8 @@ function renderWealthGapScene(ctx: AppContext): SceneView {
         t`il patrimonio medio del 10% più ricco rispetto a quello della metà meno ricca: divisione fra due medie pubblicate, calcolo del portale`
       ) +
       metric(t`Indice di Gini`, row?.gini == null ? t`n.d.` : decimalFormatter.format(row.gini), t`la misura ufficiale di concentrazione nello stesso anno`),
-    boundary: t`Gini e distanza in euro rispondono a domande diverse: il Gini guarda le proporzioni (se tutti i patrimoni raddoppiassero non si muoverebbe), la distanza guarda gli euro (raddoppierebbe anche lei). Per questo possono raccontare storie diverse sullo stesso anno. In Italia dal 2010 sono saliti entrambi. Ogni anno è fotografato al quarto trimestre, come pubblica la Banca d’Italia. Le medie per fascia sono pubblicate dalla fonte; la sottrazione e il rapporto in volte sono calcoli del portale.`,
+    boundary: t`Gini e distanza in euro rispondono a domande diverse: il Gini guarda le proporzioni (se tutti i patrimoni raddoppiassero non si muoverebbe), la distanza guarda gli euro (raddoppierebbe anche lei).`,
+    method: t`Per questo possono raccontare storie diverse sullo stesso anno. In Italia dal 2010 sono saliti entrambi. Ogni anno è fotografato al quarto trimestre, come pubblica la Banca d’Italia. Le medie per fascia sono pubblicate dalla fonte; la sottrazione e il rapporto in volte sono calcoli del portale.`,
     amounts: "euro",
     money: { year: selected.year, nominalValue: topRow.perHousehold.netWealth - bottomRow.perHousehold.netWealth, derived: true },
     source: wealthSource(ctx)
@@ -1281,7 +1291,8 @@ function renderWealthScenarioScene(ctx: AppContext): SceneView {
         `${decimalFormatter.format(topBand.share)}% → ${decimalFormatter.format(topBand.newShare)}%`,
         t`la fetta del totale in mano al 10% più ricco scenderebbe un po’: in proporzione guadagna meno delle altre fasce`
       ),
-    boundary: t`È una simulazione del portale, non un dato pubblicato: prendiamo l'ultimo anno disponibile e aumentiamo solo il valore delle abitazioni, tenendo fermo tutto il resto (affitti, mutui, altri prezzi, comportamenti). Chi ha quasi tutto in case guadagna pochi euro ma tanto in proporzione; chi ha molto altro guadagna molti euro ma pochi punti. Per questo un rincaro allarga le distanze in euro mentre avvicina le quote: lo stesso risultato trovato dal Tesoro della Nuova Zelanda, da cui viene l'idea. La percentuale è calcolata sul patrimonio netto, cioè dopo aver tolto mutui e altri debiti: per la metà meno ricca la casa da sola vale già più di tutto il patrimonio netto della fascia, quindi quel numero misura anche quanto la fascia è indebitata. Nella domanda «Com'è fatta questa ricchezza?» lo stesso rapporto è calcolato sulle attività totali, e viene più basso. E le fasce non distinguono chi la casa la possiede da chi è in affitto: per chi non possiede nulla, ogni rincaro allontana il primo gradino della scala.`,
+    boundary: t`È una simulazione del portale, non un dato pubblicato: prendiamo l'ultimo anno disponibile e aumentiamo solo il valore delle abitazioni, tenendo fermo tutto il resto (affitti, mutui, altri prezzi, comportamenti).`,
+    method: t`Chi ha quasi tutto in case guadagna pochi euro ma tanto in proporzione; chi ha molto altro guadagna molti euro ma pochi punti. Per questo un rincaro allarga le distanze in euro mentre avvicina le quote: lo stesso risultato trovato dal Tesoro della Nuova Zelanda, da cui viene l'idea. La percentuale è calcolata sul patrimonio netto, cioè dopo aver tolto mutui e altri debiti: per la metà meno ricca la casa da sola vale già più di tutto il patrimonio netto della fascia, quindi quel numero misura anche quanto la fascia è indebitata. Nella domanda «Com'è fatta questa ricchezza?» lo stesso rapporto è calcolato sulle attività totali, e viene più basso. E le fasce non distinguono chi la casa la possiede da chi è in affitto: per chi non possiede nulla, ogni rincaro allontana il primo gradino della scala.`,
     amounts: "euro",
     money: { year: row.year, nominalValue: (selected.housingPerHousehold * pct) / 100, derived: true },
     source: `${wealthSource(ctx)} · ${t`guadagni simulati: calcolo del portale`}`
@@ -1378,7 +1389,8 @@ function renderWealthLadderScene(ctx: AppContext): SceneView {
         t`${selected.value - first.value >= 0 ? "+" : "−"}${decimalFormatter.format(Math.abs(selected.value - first.value))}\u00a0punti`,
         t`variazione della quota dal primo anno pubblicato al ${selected.year}; nel mezzo il massimo è ${percent(peak.value)} nel ${peak.year}`
       ),
-    boundary: t`Nei costi dell’abitazione Eurostat conta quanto si spende per abitare (affitto o interessi del mutuo, utenze, manutenzione), non il prezzo per comprare casa, né la parte di rata che ripaga il capitale. La curva dice solo quante persone spendono oltre il 40% del proprio reddito per abitare, e non scende in modo regolare: nel gruppo scelto sale fino al ${peak.year} (${percent(peak.value)}) e nel ${latestPoint.year} è ${percent(latestPoint.value)}. Da questi dati non si legge il perché (redditi, canoni e tassi dei mutui si muovono insieme), e non significa che comprare la prima casa sia diventato più facile: il prezzo d’acquisto qui non entra. Questa scena usa Eurostat, non la Banca d’Italia: il patrimonio delle persone in affitto non si può incrociare con i decili delle altre domande di questa pagina.`,
+    boundary: t`Nei costi dell’abitazione Eurostat conta quanto si spende per abitare (affitto o interessi del mutuo, utenze, manutenzione), non il prezzo per comprare casa, né la parte di rata che ripaga il capitale.`,
+    method: t`La curva dice solo quante persone spendono oltre il 40% del proprio reddito per abitare, e non scende in modo regolare: nel gruppo scelto sale fino al ${peak.year} (${percent(peak.value)}) e nel ${latestPoint.year} è ${percent(latestPoint.value)}. Da questi dati non si legge il perché (redditi, canoni e tassi dei mutui si muovono insieme), e non significa che comprare la prima casa sia diventato più facile: il prezzo d’acquisto qui non entra. Questa scena usa Eurostat, non la Banca d’Italia: il patrimonio delle persone in affitto non si può incrociare con i decili delle altre domande di questa pagina.`,
     amounts: "share",
     source: `${dataset ? `${t`Fonte: Eurostat, EU-SILC, dati trasmessi dall’Italia tramite ISTAT`} · <a href="${escapeHtml(dataset.apiUrl)}" target="_blank" rel="noreferrer">${t`apri la serie`} ↗</a>` : t`Fonte: Eurostat, EU-SILC, dati trasmessi dall’Italia tramite ISTAT`} · ${t`divario fra i gruppi: calcolo del portale`}`
   };

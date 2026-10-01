@@ -2533,10 +2533,6 @@ i.mix-financial { background: var(--accent); }
 
 .playground-loading { margin: 0; padding: 32px; color: var(--muted); font-size: 14px; }
 
-/* Il riquadro di confine della scheda "Con quale durata" è lungo: due paragrafi invece di
-   nove righe di seguito. Il testo arriva da textContent, quindi lo stacco è un a capo. */
-#debt-maturity-boundary { white-space: pre-line; }
-
 /* --- /lavoro, /crescita, /pressione-fiscale (public/come-va.js) ------------------------- */
 
 /* Riga unica sopra le tessere: governo, periodo e "lo calcola il portale". Prima il nome del
