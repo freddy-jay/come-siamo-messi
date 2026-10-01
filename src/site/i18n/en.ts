@@ -235,6 +235,10 @@ export const EN: Readonly<Record<string, string>> = {
   "Una delle voci più specifiche del bilancio: la trovi per esteso nel rendiconto, dal catalogo dei dati.":
     "One of the more specific items in the budget: you can find it in full in the final accounts, from the data catalogue.",
   "Lo sapevi?": "Did you know?",
+  "I conti dello Stato prima di tutto: {0}{1}% delle pubblicazioni riguarda le sue spese e il suo bilancio.":
+    "The State’s accounts first: {0}{1}% of the publications are about its spending and its budget.",
+  "Soprattutto i conti dello Stato: {0}{1}% delle pubblicazioni riguarda le sue spese e il suo bilancio.":
+    "Mostly the State’s accounts: {0}{1}% of the publications are about its spending and its budget.",
   "Somme dei capitoli del rendiconto {0} pubblicato dal MEF; entrate finali come nel resto del sito, senza i nuovi prestiti. Dei soldi riscossi, {1} sono già arrivati in Tesoreria (il conto dello Stato in Banca d’Italia) e {2} sono ancora per strada.":
     "Sums of the chapters of the {0} final accounts published by the MEF; final revenue as in the rest of the site, excluding new borrowing. Of the money collected, {1} has already reached the Treasury (the State’s account at the Bank of Italy) and {2} is still on its way.",
   "il diritto a incassare maturato nell’anno: {0}\u00a0euro ogni 100 non sono ancora entrati in cassa":

@@ -4,9 +4,12 @@
 import type { AppContext } from "../context.ts";
 import { must } from "../errors.ts";
 import type { CatalogCount, CatalogDataset, CatalogFamily, CatalogFilters, CatalogResource } from "../types.ts";
-import { countLabel, escapeHtml, escapeLabel, formatBytes, formatDate, normalizeSearch, numberFormatter } from "./format.ts";
+import { countLabel, escapeHtml, escapeLabel, formatBytes, formatDate, normalizeSearch, numberArticle, numberFormatter } from "./format.ts";
 import { dataLabel, t } from "./i18n.ts";
 import { pageSize } from "./state.ts";
+
+// I due temi del catalogo che parlano dei conti dello Stato (nomi assegnati da sync-catalog.ts).
+const STATE_THEMES: readonly string[] = ["Gestione delle spese dello Stato", "Bilancio finanziario dello Stato"];
 
 function populateSelect(select: HTMLSelectElement, values: readonly CatalogCount[]): void {
   select.insertAdjacentHTML(
@@ -23,6 +26,18 @@ export function renderSummary(ctx: AppContext): void {
   must(elements.themeCount, "#theme-count").textContent = numberFormatter.format(stats.themes.length);
   must(elements.retrievedAt, "#retrieved-at").textContent = source.retrievedAt ? formatDate(source.retrievedAt) : t`Snapshot non ancora sincronizzato`;
   must(elements.license, "#license").textContent = source.license;
+  // La risposta alla domanda della pagina, scritta dai conteggi dello snapshot: la quota delle
+  // pubblicazioni nei due temi che sync-catalog.ts dà ai conti dello Stato. È un calcolo del portale
+  // sui conteggi del catalogo; la copia nell'HTML dice la stessa cosa prima che i dati arrivino.
+  const answer = document.getElementById("catalog-answer");
+  const stateCount = stats.themes.filter(theme => STATE_THEMES.includes(theme.name)).reduce((sum, theme) => sum + theme.count, 0);
+  if (answer && stateCount > 0 && stats.totalDatasets > 0) {
+    const share = Math.round((stateCount / stats.totalDatasets) * 100);
+    answer.textContent =
+      share > 50
+        ? t`Soprattutto i conti dello Stato: ${numberArticle(share)}${share}% delle pubblicazioni riguarda le sue spese e il suo bilancio.`
+        : t`I conti dello Stato prima di tutto: ${numberArticle(share)}${share}% delle pubblicazioni riguarda le sue spese e il suo bilancio.`;
+  }
   // La scorciatoia per la ricerca è ⌘ K sul Mac e Ctrl K altrove (app.ts ascolta tutte e due);
   // sui telefoni il CSS la nasconde.
   const shortcut = elements.search?.parentElement?.querySelector("kbd");

@@ -24,9 +24,9 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=212">
-    <link rel="stylesheet" href="/styles.css?v=212">
-    <script type="module" src="/app.js?v=212"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=213">
+    <link rel="stylesheet" href="/styles.css?v=213">
+    <script type="module" src="/app.js?v=213"></script>
     <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
     <script defer src="/_vercel/insights/script.js"></script>
   </head>
@@ -47,7 +47,7 @@
       </section>
 
       <section class="income-overview" aria-labelledby="distribution-title">
-        <h2 id="distribution-title">All incomes. All ages.</h2>
+        <h2 id="distribution-title">How much does each age group declare?</h2>
         <p class="income-reading">Each age column totals <strong>100%</strong> of 2024 taxpayers. Income in <strong>thousands of euros</strong>.</p>
         <div class="income-grid-legend"><span class="income-key">In each column: from the smallest band <i aria-hidden="true"></i> to the largest one</span></div>
         <!-- Solo sotto i 768px: la tabella mostra una colonna d’età alla volta, questa. -->
@@ -86,6 +86,7 @@
         </div>
         <details><summary>How do we handle unpublished cells?</summary><p>For each age group, we subtract published counts from the official total. The remainder stays unallocated: for a set of bands, the minimum includes known counts, while the maximum may include the remainder. If the set contains every missing cell, the whole remainder belongs to it. We do not reconstruct individual cells.</p></details>
         <div class="income-sources"><strong>MEF · Dipartimento delle Finanze</strong><p>Tax year 2024 · tax returns filed in 2025 · source updated 23 April 2026. This source is separate from the BDAP catalogue.</p><a href="https://www1.finanze.gov.it/finanze/analisi_stat/public/v_4_0_0/contenuti/cla_anno_calcolo_irpef_2025.csv?d=1615465800">Income × age: original CSV ↗</a><a href="https://www1.finanze.gov.it/finanze/analisi_stat/public/index.php?aggiornato=1615465800&amp;export=3&amp;tree=2025AAPFTOT0104">Age totals: original CSV ↗</a><a href="https://www1.finanze.gov.it/finanze/analisi_stat/public/v_4_0_0/contenuti/analisi_dati_2024_irpef.pdf">MEF definitions and analysis (PDF) ↗</a><a href="/data/income.json" download>Download this page’s data (JSON) ↓</a></div>
+        <p class="next-chapter"><a href="/en/ricchezza">Continue: how wealthy are Italian households?&nbsp;→</a></p>
       </section>
     </main>
     <footer data-footer><p>Distribution of declared income for IRPEF: MEF, Department of Finance. Aggregations, percentages and ranges are calculated by this website.</p><nav class="footer-links" data-static-links><a href="/en/catalogo">Data catalogue</a><a href="/en/catalogo#atlante">Systems atlas</a><a href="/en/catalogo#copertura">What the data can answer</a></nav></footer>

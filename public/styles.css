@@ -857,7 +857,7 @@ html.nav-locked { overflow: hidden; }
 .explorer-intro :is(h2, h3), .history-copy h3, .income-page h2 {
   font: 700 var(--type-title-1)/1.02 var(--font-display); letter-spacing: var(--tracking-narrow); text-wrap: balance;
 }
-.analysis-card :is(h2, h3), .driver-head h3, .playground-head :is(h2, h3), .detail-copy h3, dialog h2 {
+.analysis-card :is(h2, h3), .driver-head h3, .playground-head :is(h2, h3), .detail-copy h3, dialog h2, .income-page .income-overview h2 {
   font: 700 var(--type-title-2)/1.1 var(--font-display); letter-spacing: var(--tracking-narrow); text-wrap: balance;
 }
 .question-slide h3, .inflation-panel :is(h2, h3), .tax-facts-grid h3, .atlas-card h3, .connection-card h3 {
@@ -1440,10 +1440,12 @@ i.mix-financial { background: var(--stack-3); }
    più utile. Stessa ragione per le righe dello scontrino, più sotto. */
 .tax-average { align-self: flex-start; min-height: 44px; display: inline-flex; align-items: center; padding: 12px 20px; border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--primary); background: var(--card); font-size: 14px; font-weight: 700; cursor: pointer; }
 .tax-average:hover { border-color: var(--primary); }
-.tax-inputs label { display: flex; flex-direction: column; padding: 12px 16px 8px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+/* /le-mie-tasse usa la scatola del design system (.field-box + .field-number); la vecchia scatola
+   resta per /ricchezza finché la sua pagina non passa alla stessa. */
+.tax-inputs label:not(.field-box) { display: flex; flex-direction: column; padding: 12px 16px 8px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
 /* Il campo dentro l'etichetta non ha contorno di fuoco: l'anello lo disegna l'etichetta, come per
    ogni campo del sito (vedi "il fuoco", in cima). */
-.tax-inputs label span { color: var(--muted); font-size: 12px; font-weight: 700; }
+.tax-inputs label:not(.field-box) span { color: var(--muted); font-size: 12px; font-weight: 700; }
 .tax-input-field { display: flex; align-items: baseline; gap: 8px; }
 .tax-input-field input { width: 100%; min-width: 0; border: 0; color: var(--ink); background: transparent; font-family: var(--font-display); font-size: 24px; font-weight: 700; letter-spacing: var(--tracking-short); }
 .tax-input-field b { color: var(--muted); }
