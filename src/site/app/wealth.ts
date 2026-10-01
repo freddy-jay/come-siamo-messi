@@ -22,10 +22,20 @@ import type {
   WealthSnapshot,
   WealthThresholdsRow
 } from "../types.ts";
-import { hasCompleteWealthGroups } from "../wealth-model.ts";
+import { hasCompleteWealthGroups, parseWealthAmount } from "../wealth-model.ts";
 import { cardToScrollTo, type SceneUrlValues } from "./chart-state.ts";
 import { type CategoryBarFigures, type CategoryBarItem, categoryBarStage, echartsStage, mountCategoryBars, mountStageTimeLine } from "./charts.ts";
-import { changePercent, countLabel, decimalFormatter, escapeHtml, escapeLabel, formatCompactMoney, formatPercent, percentText } from "./format.ts";
+import {
+  changePercent,
+  countLabel,
+  decimalFormatter,
+  escapeHtml,
+  escapeLabel,
+  formatCompactMoney,
+  formatPercent,
+  numberFormatter,
+  percentText
+} from "./format.ts";
 import { LANG, t } from "./i18n.ts";
 import { euroValueModeNote, inflationFactor, realFactor, samePriceBasis } from "./inflation.ts";
 import { type PlaygroundScene, controlSelect, metric, mountPlayground, stageSwitch, unavailableScene } from "./playground.ts";
@@ -218,6 +228,22 @@ function renderWealthLead(ctx: AppContext): void {
   context.textContent = t`È il patrimonio mediano (metà delle famiglie ha di meno, metà di più).`;
 }
 
+// Il patrimonio come sta nel campo: con i separatori delle migliaia della lingua della pagina,
+// «178.112» e non «178112», che si legge a fatica. Senza decimali: il campo chiede un patrimonio, e i
+// centesimi non spostano la posizione.
+export function wealthAmountText(value: number): string {
+  return numberFormatter.format(Math.round(value));
+}
+
+// Quando il lettore lascia il campo, il numero che ha scritto torna con i separatori. Non mentre
+// scrive: riscrivere il campo a ogni tasto farebbe saltare il cursore.
+export function tidyWealthAmountField(ctx: AppContext): void {
+  const field = ctx.elements.wealthAmount;
+  if (!field) return;
+  const amount = parseWealthAmount(field.value);
+  if (amount !== null) field.value = wealthAmountText(amount);
+}
+
 export function renderWealthPlacement(ctx: AppContext): void {
   if (!ctx.elements.wealthPlacement || !ctx.state.wealth) return;
   renderWealthLead(ctx);
@@ -246,8 +272,10 @@ export function renderWealthPlacement(ctx: AppContext): void {
   // stringa "null" e mandare il lettore in un risultato vuoto.
   medianButton.textContent =
     median === null ? t`Patrimonio mediano non pubblicato per l’ultimo anno` : t`Usa il patrimonio mediano (${formatCompactMoney(median)})`;
-  if (median !== null && !ctx.state.wealthAmountTouched && amountField.value === "") amountField.value = String(median);
-  const amount = Number.parseFloat(amountField.value);
+  if (median !== null && !ctx.state.wealthAmountTouched && amountField.value === "") amountField.value = wealthAmountText(median);
+  // Il campo è testo, con i separatori delle migliaia: parseWealthAmount (wealth-model.ts) lo legge
+  // con o senza. Un testo che non è un numero vale come campo vuoto.
+  const amount = parseWealthAmount(amountField.value) ?? Number.NaN;
   // Un pulsante che riscrive il numero già presente nel campo non fa niente: resta in
   // pagina, perché è anche il modo in cui il lettore legge la mediana, ma disattivato.
   medianButton.disabled = median === null || amount === median;

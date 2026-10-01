@@ -1157,7 +1157,9 @@ html.nav-locked { overflow: hidden; }
 .wealth-locator .tax-inputs { grid-area: auto; grid-column: 1; }
 .wealth-locator .wealth-placement { grid-column: 2; }
 .wealth-locator .tax-inputs label { border-color: var(--on-dark-border); }
-.wealth-locator .wealth-field-note { color: var(--on-dark-soft); }
+/* La nota sotto il campo è una frase intera da leggere, non una didascalia: 14px come il resto del
+   testo di servizio delle schede (la regola comune dei campi la tiene a 12px). */
+.wealth-locator .wealth-field-note { color: var(--on-dark-soft); font-size: 14px; }
 .wealth-locator .tax-average { border-color: var(--on-dark-border); background: var(--on-dark-fill); color: var(--on-dark-accent); }
 .wealth-locator .tax-average:hover { border-color: var(--on-dark-accent); }
 .wealth-placement { display: flex; flex-direction: column; gap: 16px; }

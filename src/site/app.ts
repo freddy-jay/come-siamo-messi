@@ -55,7 +55,15 @@ import { createPensionsPlayground, pensionScenes, renderPensionMissionCard, rend
 import { pageSize, unitMode } from "./app/state.ts";
 import { applyStoredTheme, bindThemeSwitch, onThemeChange } from "./app/theme-switch.ts";
 import { renderTaxReceipt } from "./app/tax-receipt.ts";
-import { createWealthPlayground, renderWealthExplorer, renderWealthPlacement, restoreWealthLocation, wealthScenes } from "./app/wealth.ts";
+import {
+  createWealthPlayground,
+  renderWealthExplorer,
+  renderWealthPlacement,
+  restoreWealthLocation,
+  tidyWealthAmountField,
+  wealthAmountText,
+  wealthScenes
+} from "./app/wealth.ts";
 
 // Gli insiemi chiusi che arrivano dal DOM (il valore di un menu a tendina, un data-*
 // scritto nel markup) elencati una volta sola, per poterli restringere senza asserzioni.
@@ -346,13 +354,17 @@ function bindEvents(context: AppContext): void {
         renderWealthPlacement(context);
       }, 500);
     });
+    // Lasciando il campo, il numero torna con i separatori delle migliaia («178.112»).
+    wealthAmount.addEventListener("change", () => {
+      tidyWealthAmountField(context);
+    });
     must(elements.wealthMedian, "#wealth-median").addEventListener("click", () => {
       // Stessa mediana esatta del campo precaricato: arrotondata al migliaio finiva sotto
       // la soglia p50 e il pulsante spingeva il lettore nella metà meno ricca.
       const median = state.wealth?.series.at(-1)?.medianWealth;
       if (!median) return;
       window.clearTimeout(placementTimer);
-      wealthAmount.value = String(median);
+      wealthAmount.value = wealthAmountText(median);
       state.wealthAmountTouched = true;
       renderWealthPlacement(context);
     });
