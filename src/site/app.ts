@@ -5,16 +5,16 @@
 // I moduli stanno in src/site/app/ e si importano staticamente: il browser scarica tutto
 // il grafo in parallelo e li rivalida a ogni caricamento (Cache-Control su .js), quindi
 // non serve propagare il ?v= della pagina fin dentro ogni file. Fanno eccezione i moduli di una
-// pagina sola (app/debt.ts, app/wealth.ts, e quelli di redditi, europa, regioni, come-va): entrano
+// pagina sola (app/debt.ts, app/wealth.ts, app/catalog.ts, app/execution.ts, app/tax-receipt.ts, e
+// quelli di redditi, europa, regioni, come-va, vocabolario e del viaggio di un euro): entrano
 // con import() dalla funzione che carica la pagina, e src/site/page-start.ts li fa precaricare
 // solo lì, così le altre pagine non ne scaricano il codice.
 
 import { createAnalysisPlayground, deepDiveQuestions, explorerQuestions, renderExplorer } from "./app/analyses.ts";
-import { openDataset, openFamily, readFilters, renderAtlas, renderCatalog, renderSummary } from "./app/catalog.ts";
 import { type AppContext, createAppContext, playground } from "./context.ts";
 import {
   type AccountMeasure,
-  type CatalogMode,
+  type CatalogSnapshot,
   type DriverMeasure,
   type EuropeWireSnapshot,
   type SnapshotGuard,
@@ -23,12 +23,14 @@ import {
   type ValueMode,
   isAnalysesSnapshot,
   isAtlasSnapshot,
+  isCatalogIndexSnapshot,
   isCatalogSnapshot,
   isComeVaSnapshot,
   isDebtSnapshot,
   isEuroJourneySnapshot,
   isEuropeDebtSnapshot,
   isEuropeWireSnapshot,
+  isExecutionSnapshot,
   isHouseholdsSnapshot,
   isInflationSnapshot,
   isPensionsSnapshot,
@@ -41,23 +43,20 @@ import { PortalError, SnapshotError, assertNever, must, mustBe } from "./errors.
 import { mainPage } from "./page-start.ts";
 import { echartsReady } from "./echarts.ts";
 import { writeValueModeUrl } from "./app/chart-state.ts";
-import { renderExecutionSummary } from "./app/execution.ts";
 import { bindHomeMedia, closeAccountDetail, renderAccounts, renderAnalyses, renderDriverPanel, renderHistory, renderSankey } from "./app/home.ts";
 import { renderInflationNote } from "./app/inflation-note.ts";
 import { LANG, LOCALE_TAG, t } from "./app/i18n.ts";
 import { rebuildDisplaySeries } from "./app/inflation.ts";
-import { NAV_LINKS, renderRelatedQuestions, renderSiteFooter, renderSiteHeader, setNavGroup } from "./app/nav.ts";
+import { NAV_LINKS, renderRelatedQuestions, renderSiteFooter, renderSiteHeader, setNavGroup, sharePage } from "./app/nav.ts";
 import { renderHomeCarousel } from "./app/questions.ts";
 import { createPensionsPlayground, pensionScenes, renderPensionMissionCard, renderPensionsExplorer, restorePensionLocation } from "./app/pensions.ts";
-import { pageSize, unitMode } from "./app/state.ts";
+import { unitMode } from "./app/state.ts";
 import { applyStoredTheme, bindThemeSwitch, onThemeChange } from "./app/theme-switch.ts";
-import { renderTaxReceipt } from "./app/tax-receipt.ts";
 
 // Gli insiemi chiusi che arrivano dal DOM (il valore di un menu a tendina, un data-*
 // scritto nel markup) elencati una volta sola, per poterli restringere senza asserzioni.
 const ACCOUNT_MEASURES = ["finalRevenue", "finalSpending", "netBalance", "primaryBalance", "publicSaving"] as const satisfies readonly AccountMeasure[];
 const DRIVER_MEASURES = ["finalSpending", "finalRevenue"] as const satisfies readonly DriverMeasure[];
-const CATALOG_MODES = ["families", "datasets"] as const satisfies readonly CatalogMode[];
 const VALUE_MODES = ["nominal", "real"] as const satisfies readonly ValueMode[];
 const UNIT_KEYS = ["pension"] as const satisfies readonly UnitKey[];
 const UNIT_MODES = ["absolute", "share"] as const satisfies readonly UnitMode[];
@@ -140,10 +139,10 @@ function repaintPage(context: AppContext): void {
   // resta com'è: è «come pubblicato», non cambia con la rivalutazione né con il tema.
   if (elements.debtPlayground) context.playgrounds.get("debt")?.render();
   if (elements.wealthPlayground) context.playgrounds.get("wealth")?.render();
-  // La ricevuta delle tasse e la riga «Dove ti collochi?» disegnano anche loro dei grafici, e
-  // l'interruttore euro/quota non le toccava perché i loro numeri non dipendono dalla
-  // rivalutazione. Il tema sì: qui ci sono perché ci sono dei colori, non dei numeri.
-  if (elements.taxReceipt) renderTaxReceipt(context);
+  // La riga «Dove ti collochi?» disegna anche lei dei grafici, e l'interruttore euro/quota non la
+  // toccava perché i suoi numeri non dipendono dalla rivalutazione. Il tema sì: qui c'è perché ci
+  // sono dei colori, non dei numeri. Lo scontrino delle tasse si ridisegna dal suo modulo
+  // (initializeTaxes), che le altre pagine non caricano.
   if (elements.wealthPlacement) context.playgrounds.get("wealthLocator")?.render();
 }
 
@@ -329,106 +328,6 @@ function bindEvents(context: AppContext): void {
   context.playgrounds.get("wealthLocator")?.bind();
   // Le schede-missione (pensioni e interessi) sono gestite da ECharts:
   // click, trascinamento e tooltip arrivano dagli eventi della libreria.
-  if (elements.taxForm) {
-    elements.taxForm.addEventListener("submit", event => {
-      event.preventDefault();
-    });
-    const taxIncome = must(elements.taxIncome, "#tax-income");
-    const taxAmount = must(elements.taxAmount, "#tax-amount");
-    const taxReceipt = must(elements.taxReceipt, "#tax-receipt");
-    taxIncome.addEventListener("input", () => {
-      // Cambiare il reddito riattiva la stima automatica dell'IRPEF.
-      taxAmount.dataset["manual"] = "0";
-      renderTaxReceipt(context);
-    });
-    taxAmount.addEventListener("input", () => {
-      taxAmount.dataset["manual"] = "1";
-      renderTaxReceipt(context);
-    });
-    taxReceipt.addEventListener("click", event => {
-      const line = mustBe(event.target, Element, "bersaglio del click sullo scontrino").closest("[data-mission]");
-      if (!line) return;
-      const code = must(mustBe(line, HTMLElement, "[data-mission]").dataset["mission"], "data-mission");
-      state.taxFocus = state.taxFocus === code ? null : code;
-      renderTaxReceipt(context);
-      // Il render riscrive l'intero scontrino: il pulsante appena premuto viene distrutto
-      // e ricreato, quindi senza questa riga il fuoco tornerebbe al body e il nuovo
-      // aria-expanded non verrebbe mai annunciato. preventScroll perché la pagina non
-      // deve saltare a ogni apertura.
-      const reopened = taxReceipt.querySelector(`[data-mission="${CSS.escape(code)}"]`);
-      if (reopened) mustBe(reopened, HTMLElement, "[data-mission]").focus({ preventScroll: true });
-    });
-    elements.taxAverage?.addEventListener("click", () => {
-      taxIncome.value = "25820";
-      taxAmount.dataset["manual"] = "0";
-      renderTaxReceipt(context);
-    });
-  }
-  if (elements.grid) {
-    const grid = elements.grid;
-    const form = must(elements.form, "#catalog-form");
-    form.addEventListener("input", () => {
-      readFilters(context);
-    });
-    form.addEventListener("submit", event => {
-      event.preventDefault();
-    });
-    must(elements.loadMore, "#load-more").addEventListener("click", () => {
-      state.visible += pageSize();
-      renderCatalog(context);
-    });
-    must(elements.reset, "#reset-filters").addEventListener("click", () => {
-      form.reset();
-      readFilters(context);
-    });
-    must(elements.themeStrip, "#theme-strip").addEventListener("click", event => {
-      const node = mustBe(event.target, Element, "bersaglio del click sui temi").closest("[data-theme]");
-      if (!node) return;
-      must(elements.themeFilter, "#theme-filter").value = must(mustBe(node, HTMLElement, "[data-theme]").dataset["theme"], "data-theme");
-      readFilters(context);
-      grid.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
-    grid.addEventListener("click", event => {
-      const target = mustBe(event.target, Element, "bersaglio del click sulla griglia");
-      const familyNode = target.closest("[data-family-id]");
-      if (familyNode) {
-        openFamily(context, mustBe(familyNode, HTMLElement, "[data-family-id]").dataset["familyId"]);
-        return;
-      }
-      const datasetNode = target.closest("[data-dataset-id]");
-      if (datasetNode) openDataset(context, mustBe(datasetNode, HTMLElement, "[data-dataset-id]").dataset["datasetId"]);
-    });
-    // L'interruttore Famiglie/Pubblicazioni cambiava solo la classe .active: al lettore di
-    // schermo i due pulsanti sembravano identici e nessuno dei due risultava premuto.
-    document.querySelectorAll("[data-mode]").forEach(node => {
-      const button = mustBe(node, HTMLElement, "[data-mode]");
-      button.addEventListener("click", () => {
-        state.mode = mustBeOneOf(button.dataset["mode"], CATALOG_MODES, "data-mode");
-        document.querySelectorAll("[data-mode]").forEach(item => {
-          item.classList.toggle("active", item === button);
-          item.setAttribute("aria-pressed", String(item === button));
-        });
-        renderCatalog(context, { resetVisible: true });
-      });
-    });
-    must(document.querySelector(".dialog-close"), ".dialog-close").addEventListener("click", () => {
-      must(elements.dialog, "#dataset-dialog").close();
-    });
-    must(elements.dialogContent, "#dialog-content").addEventListener("click", event => {
-      const node = mustBe(event.target, Element, "bersaglio del click nella scheda").closest("[data-dialog-dataset]");
-      if (node) openDataset(context, mustBe(node, HTMLElement, "[data-dialog-dataset]").dataset["dialogDataset"]);
-    });
-    const dialog = must(elements.dialog, "#dataset-dialog");
-    dialog.addEventListener("click", event => {
-      if (event.target === dialog) dialog.close();
-    });
-    document.addEventListener("keydown", event => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLocaleLowerCase() === "k") {
-        event.preventDefault();
-        must(elements.search, "#search").focus();
-      }
-    });
-  }
 }
 
 // Il confine dei dati: nessuno snapshot entra nel sito senza la sua guardia. La guardia
@@ -472,14 +371,44 @@ async function initializeHome(context: AppContext): Promise<void> {
   }
 }
 
+// Il catalogo completo (catalog.json, 6,4 MB, 330 KB compresso) serve solo a chi apre le
+// pubblicazioni: la vista «Pubblicazioni» e la finestra di una famiglia. La richiesta è una sola
+// anche se il lettore tocca due volte; se fallisce si può riprovare, e la pagina lo dice invece
+// di restare in attesa.
+function loadFullCatalog(context: AppContext): Promise<CatalogSnapshot> {
+  const { state, elements } = context;
+  if (state.catalog !== null) return Promise.resolve(state.catalog);
+  if (state.catalogRequest !== null) return state.catalogRequest;
+  const request = fetchJson("/data/catalog.json", isCatalogSnapshot).then(
+    catalog => {
+      state.catalog = catalog;
+      state.catalogRequest = null;
+      return catalog;
+    },
+    (error: unknown) => {
+      state.catalogRequest = null;
+      const grid = must(elements.grid, "#dataset-grid");
+      grid.innerHTML = `<p class="playground-empty">${t`Le pubblicazioni non sono arrivate. Ricarica la pagina per riprovare.`}</p>`;
+      grid.setAttribute("aria-busy", "false");
+      throw error;
+    }
+  );
+  state.catalogRequest = request;
+  return request;
+}
+
+// /catalogo disegna conteggi, menu e schede delle famiglie da catalog-families.json (il catalogo
+// senza le 3.659 pubblicazioni, scritto da sync-catalog.ts): 18 KB compressi invece di 330.
 async function initializeCatalog(context: AppContext): Promise<void> {
   const { state } = context;
-  const [catalog, atlas] = await Promise.all([
-    fetchJson("/data/catalog.json", isCatalogSnapshot),
+  const [catalogIndex, atlas, { bindCatalog, renderAtlas, renderCatalog, renderSummary }] = await Promise.all([
+    fetchJson("/data/catalog-families.json", isCatalogIndexSnapshot),
     // L'atlante è testo scritto dal portale: in inglese c'è la copia tradotta atlas.en.json.
-    fetchJson(LANG === "en" ? "/data/atlas.en.json" : "/data/atlas.json", isAtlasSnapshot)
+    fetchJson(LANG === "en" ? "/data/atlas.en.json" : "/data/atlas.json", isAtlasSnapshot),
+    // Il modulo del catalogo lo carica solo questa pagina (page-start.ts lo precarica).
+    import("./app/catalog.ts")
   ]);
-  state.catalog = catalog;
+  state.catalogIndex = catalogIndex;
   state.atlas = atlas;
   renderSummary(context);
   // resetVisible allinea state.visible a pageSize(): lo stato iniziale nasce a modulo
@@ -487,6 +416,7 @@ async function initializeCatalog(context: AppContext): Promise<void> {
   renderCatalog(context, { resetVisible: true });
   renderAtlas(context);
   bindEvents(context);
+  bindCatalog(context, loadFullCatalog);
   if (window.location.hash) {
     const anchor = document.querySelector(window.location.hash);
     if (anchor)
@@ -496,23 +426,34 @@ async function initializeCatalog(context: AppContext): Promise<void> {
   }
 }
 
+// /previsto-e-speso legge solo il rendiconto voce per voce: execution.json, il ritaglio di
+// analyses.json che scrive sync-analyses.ts (circa 20 KB compressi invece di 557). Conto dello
+// Stato, inflazione e famiglie non servono a nessuna delle sue cifre, e sul telefono lento
+// la frase-risposta aspettava tutti e quattro i file.
 async function initializeExecution(context: AppContext): Promise<void> {
   const { state } = context;
-  const [accounts, inflation, households, analyses] = await Promise.all([
-    fetchJson("/data/state-account.json", isStateAccountSnapshot),
-    fetchJson("/data/inflation.json", isInflationSnapshot),
-    fetchJson("/data/households.json", isHouseholdsSnapshot),
-    fetchJson("/data/analyses.json", isAnalysesSnapshot)
-  ]);
-  state.accounts = accounts;
-  state.inflation = inflation;
-  state.households = households;
-  state.inflationIndex = inflation.index;
-  state.inflationBaseYear = accounts.coverage.latestActualYear;
-  rebuildDisplaySeries(context);
-  state.analyses = analyses;
-  state.explorerId = "budget";
-  renderExecutionSummary(context);
+  // Il modulo delle schede del rendiconto lo carica solo questa pagina (page-start.ts lo precarica).
+  try {
+    const [execution, { renderExecutionSummary }] = await Promise.all([fetchJson("/data/execution.json", isExecutionSnapshot), import("./app/execution.ts")]);
+    state.execution = execution;
+    state.explorerId = "budget";
+    renderExecutionSummary(context);
+  } finally {
+    // Le due schede smettono di aspettare a disegno finito, o se i dati non arrivano: le sagome non
+    // restano a pulsare su una pagina ferma.
+    document.querySelectorAll("#execution-summary [aria-busy]").forEach(card => {
+      card.removeAttribute("aria-busy");
+    });
+  }
+  // «Condividi» delle due schede del rendiconto: l'indirizzo della pagina con l'ancora della scheda.
+  // Il contenitore resta, le schede si riscrivono: l'ascolto sta sul contenitore.
+  must(context.elements.executionSummary, "#execution-summary").addEventListener("click", event => {
+    const button = mustBe(event.target, Element, "bersaglio del click sulle schede del rendiconto").closest("[data-share-card]");
+    if (!(button instanceof HTMLButtonElement)) return;
+    const url = new URL(window.location.href);
+    url.hash = must(button.dataset["shareCard"], "data-share-card");
+    sharePage(url.href, button);
+  });
   bindEvents(context);
   renderExplorer(context);
 }
@@ -615,9 +556,19 @@ async function initializeDebt(context: AppContext): Promise<void> {
 }
 
 async function initializeTaxes(context: AppContext): Promise<void> {
-  context.state.accounts = await fetchJson("/data/state-account.json", isStateAccountSnapshot);
+  // Lo scontrino è un modulo della sola /le-mie-tasse (page-start.ts lo precarica).
+  const [accounts, { bindTaxReceipt, renderTaxReceipt }] = await Promise.all([
+    fetchJson("/data/state-account.json", isStateAccountSnapshot),
+    import("./app/tax-receipt.ts")
+  ]);
+  context.state.accounts = accounts;
   bindEvents(context);
+  bindTaxReceipt(context);
   renderTaxReceipt(context);
+  // Lo scontrino disegna anche delle barre: al cambio di tema si ridisegna con i colori nuovi.
+  onThemeChange(() => {
+    renderTaxReceipt(context);
+  });
 }
 
 async function initializeWealth(context: AppContext): Promise<void> {

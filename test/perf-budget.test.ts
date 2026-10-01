@@ -24,13 +24,6 @@ const readPage = (page: string): string => readFileSync(new URL(page, PUBLIC), "
 // tetto o toglie la riga. Una pagina nuova non entra qui: o sta nel limite, o la riga la scrive chi
 // la aggiunge, con la ragione.
 const JSON_OVER_BUDGET: Readonly<Record<string, { readonly ceilingKb: number; readonly reason: string }>> = {
-  "previsto-e-speso.html": {
-    ceilingKb: 470,
-    reason: "analyses.json intero (oltre 400 KB) per esecuzione e riscossione: lo snapshot ridotto è nella pull request #38"
-  },
-  "en/previsto-e-speso.html": { ceilingKb: 470, reason: "come la pagina italiana" },
-  "catalogo.html": { ceilingKb: 335, reason: "catalog.json, 3.659 schede BDAP: lo snapshot ridotto è nella pull request #38" },
-  "en/catalogo.html": { ceilingKb: 335, reason: "come la pagina italiana" },
   "analisi.html": { ceilingKb: 470, reason: "pagina non pubblicata (fuori dal menu), legge analyses.json intero" },
   "index.html": { ceilingKb: 490, reason: "le anomalie in fondo alla home leggono analyses.json intero, chiesto dopo i conti (page-start.ts, later)" },
   "en/index.html": { ceilingKb: 490, reason: "come la pagina italiana" }

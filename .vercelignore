@@ -49,6 +49,7 @@
 !/public/app/theme-switch.js
 !/public/app/wealth.js
 !/public/app.js
+!/public/budget-totals.js
 !/public/chart-theme.js
 !/public/context.js
 !/public/errors.js
@@ -62,9 +63,11 @@
 !/public/data/atlas.en.json
 !/public/data/atlas.json
 !/public/data/catalog.json
+!/public/data/catalog-families.json
 !/public/data/debt.json
 !/public/data/europe-debt.json
 !/public/data/europe.json
+!/public/data/execution.json
 !/public/data/households.json
 !/public/data/income.json
 !/public/data/inflation.json

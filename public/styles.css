@@ -907,13 +907,13 @@ html.nav-locked { overflow: hidden; }
 .explorer-intro :is(h2, h3), .history-copy h3, .income-page h2, .vocabulary-group h2, .vocabulary-method h2 {
   font: 700 var(--type-title-1)/1.02 var(--font-display); letter-spacing: var(--tracking-narrow); text-wrap: balance;
 }
-.analysis-card :is(h2, h3), .driver-head h3, .playground-head :is(h2, h3), .detail-copy h3, dialog h2, .account-head h2 {
+.analysis-card :is(h2, h3), .driver-head h3, .playground-head :is(h2, h3), .detail-copy h3, dialog h2, .account-head h2, .income-page .income-overview h2 {
   font: 700 var(--type-title-2)/1.1 var(--font-display); letter-spacing: var(--tracking-narrow); text-wrap: balance;
 }
-.question-slide h3, .inflation-panel :is(h2, h3), .tax-facts-grid h4, .atlas-card h3, .connection-card h3, .journey-method h2, .vocabulary-entry h3 {
+.question-slide h3, .inflation-panel :is(h2, h3), .tax-facts-grid h3, .atlas-card h3, .connection-card h3, .journey-method h2, .vocabulary-entry h3 {
   font: 700 var(--type-title-3)/1.15 var(--font-display); letter-spacing: var(--tracking-short); text-wrap: balance;
 }
-.next-grid h3, .tax-contrib h3, .detail-breakdown h4, .dataset-card h3, .empty-state h3, dialog h3,
+.next-grid h3, .tax-contrib h2, .detail-breakdown h4, .dataset-card h3, .empty-state h3, dialog h3,
 .europe-chart-heading h2, .europe-method h2, .europe-history-panel > summary, .page-detail > summary, .income-row-panel-head h3,
 .account-ledger-group h3, .next-chapter a, .journey-rates h3, .journey-method h3 {
   font: 700 var(--type-title-4)/1.2 var(--font-display); letter-spacing: var(--tracking-short); text-wrap: balance;
@@ -1294,7 +1294,8 @@ html.nav-locked { overflow: hidden; }
 .playground-readout span { color: var(--muted); font-size: 12px; font-weight: 700; }
 .playground-readout b { font-family: var(--font-display); font-size: var(--type-figure); letter-spacing: var(--tracking-short); line-height: 1.05; }
 .playground-readout b.wordy { font-family: var(--font-sans); font-size: 16px; font-weight: 700; letter-spacing: 0; line-height: 1.3; }
-.playground-readout small { color: var(--muted); font-size: 12px; }
+/* Le note sotto le cifre sono frasi: 14px, come ogni frase del sito. */
+.playground-readout small { color: var(--muted); font-size: 14px; line-height: 1.45; }
 /* La colonna della fonte si adatta al contenuto ma non oltre 340px: con "auto" una
    fonte lunga si prendeva tutta la larghezza e schiacciava il testo di confine
    in una colonnina illeggibile sui tablet. */
@@ -1478,6 +1479,9 @@ i.mix-financial { background: var(--stack-3); }
    proporzionale alla quota, disegnata dentro il pulsante (.tax-line-bar) con il fondo
    scala sulla voce più grande, come mountCategoryBars. */
 .taxes-section { padding: 88px max(32px, calc((100% - 1320px) / 2)) 100px; background: var(--card); }
+/* L'apertura di /le-mie-tasse e /catalogo parte a 20px dall'intestazione (0 sul telefono), come
+   .analysis-section di /pensioni; l'allineamento in alto è quello di .section-heading per tutti. */
+.taxes-section, .catalog-section { padding-top: 20px; }
 /* La risposta prima dei comandi: lo scontrino, già compilato con il reddito di esempio, viene
    prima del modulo che lo cambia. Su desktop sta a sinistra su tutta l'altezza, con input e
    contributi a destra; sotto i 1200px diventa una colonna sola nello stesso ordine del codice:
@@ -1496,13 +1500,12 @@ i.mix-financial { background: var(--stack-3); }
    più utile. Stessa ragione per le righe dello scontrino, più sotto. */
 .tax-average { align-self: flex-start; min-height: 44px; display: inline-flex; align-items: center; padding: 12px 20px; border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--primary); background: var(--card); font-size: 14px; font-weight: 700; cursor: pointer; }
 .tax-average:hover { border-color: var(--primary); }
-.tax-inputs label { display: flex; flex-direction: column; padding: 12px 16px 8px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+/* /le-mie-tasse usa la scatola del design system (.field-box + .field-number); la vecchia scatola
+   resta per i moduli che non ci sono ancora passati. */
+.tax-inputs label:not(.field-box) { display: flex; flex-direction: column; padding: 12px 16px 8px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
 /* Il campo dentro l'etichetta non ha contorno di fuoco: l'anello lo disegna l'etichetta, come per
    ogni campo del sito (vedi "il fuoco", in cima). */
-.tax-inputs label span { color: var(--muted); font-size: 12px; font-weight: 700; }
-.tax-input-field { display: flex; align-items: baseline; gap: 8px; }
-.tax-input-field input { width: 100%; min-width: 0; border: 0; color: var(--ink); background: transparent; font-family: var(--font-display); font-size: 24px; font-weight: 700; letter-spacing: var(--tracking-short); }
-.tax-input-field b { color: var(--muted); }
+.tax-inputs label:not(.field-box) span { color: var(--muted); font-size: 12px; font-weight: 700; }
 .tax-field-note { margin: -8px 2px 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
 .tax-inputs-note { margin: 2px 2px 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
 /* La parte presa in prestito, una riga sotto lo scontrino e fuori dal suo totale. */
@@ -1556,7 +1559,7 @@ i.mix-financial { background: var(--stack-3); }
 .tax-contrib { margin: 0; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
 .tax-contrib:empty { display: none; }
 .tax-contrib .eyebrow { margin-bottom: 8px; }
-.tax-contrib h3 { margin: 0 0 8px; }
+.tax-contrib h2 { margin: 0 0 8px; }
 .tax-contrib-intro { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
 .tax-contrib-cards { margin-top: 16px; display: grid; grid-template-columns: 1fr; gap: 12px; }
 .tax-contrib-cards > div { padding: 16px 0; border-top: 1px solid var(--line); }
@@ -1575,7 +1578,7 @@ i.mix-financial { background: var(--stack-3); }
 .tax-facts-grid { columns: 2; column-gap: 16px; }
 .tax-facts-grid article { break-inside: avoid; margin-bottom: 16px; padding: 20px 24px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
 .tax-facts-grid span { display: block; color: var(--primary); font-size: 12px; font-weight: 700; }
-.tax-facts-grid h4 { margin: 8px 0 8px; }
+.tax-facts-grid h3 { margin: 8px 0 8px; }
 .tax-facts-grid p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
 .tax-boundary { max-width: 960px; margin: 24px 0 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
 .tax-boundary b { color: var(--ink); }
@@ -1585,19 +1588,12 @@ i.mix-financial { background: var(--stack-3); }
 .tax-sources { margin-top: 20px; font-size: 14px; }
 .tax-sources strong { color: var(--ink); }
 .tax-sources p { margin: 4px 0 12px; }
-.tax-sources a { display: inline-block; margin: 0 24px 8px 0; color: var(--primary); font-weight: 700; text-underline-offset: 4px; }
+.tax-sources a { display: inline-flex; align-items: center; min-height: 44px; margin: 0 24px 0 0; color: var(--primary); font-weight: 700; text-underline-offset: 4px; }
 .trend-section { padding: 0 max(32px, calc((100% - 1320px) / 2)) var(--section-pad); background: var(--paper); }
 /* Previsto e speso: i tre numeri di spese ed entrate, uno accanto all'altro. */
-.execution-summary { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
-.execution-card { padding: 24px 24px 24px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
-.execution-card .analysis-number { margin: 0 0 16px; }
-.execution-card > p:last-child { margin: 16px 0 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
-.execution-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-.execution-grid div { padding: 12px 0; border-top: 1px solid var(--line); }
-.execution-grid span { display: block; color: var(--primary); font-size: 12px; font-weight: 700; }
-.execution-grid b { display: block; margin: 8px 0 4px; font-family: var(--font-display); font-size: clamp(24px, 2vw, 32px); letter-spacing: var(--tracking-short); line-height: 1; white-space: nowrap; }
-.execution-grid small { color: var(--muted); font-size: 12px; line-height: 1.45; }
-#execution-boundary { margin: 16px 0 44px; padding: 0 4px; }
+/* /previsto-e-speso: le due schede condivise (spese, entrate) una sotto l'altra, poi «Voce per
+   voce», con lo stesso stacco di .playground-split + .playground-split. */
+.execution-summary { display: grid; gap: 24px; margin-bottom: 24px; }
 /* Le altre domande dello stesso gruppo, schede-link in fondo alle pagine (.related-questions). */
 .next-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
 .next-grid a { display: block; padding: 20px 24px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); color: inherit; text-decoration: none; transition: transform .18s, border-color .18s, box-shadow .18s; }
@@ -1808,7 +1804,6 @@ dialog h3 { margin-top: 32px; }
 
 @media (max-width: 991px) {
   .next-grid { grid-template-columns: repeat(2, 1fr); }
-  .execution-summary { grid-template-columns: 1fr; }
 }
 /* Con tre gruppi in barra la navigazione estesa sta comoda oltre i ~1020px: sotto si passa
    all'hamburger, sticky ma discreto: si ritira scorrendo in giù e riappare appena si torna
@@ -1905,9 +1900,8 @@ dialog h3 { margin-top: 32px; }
   .tax-receipt-empty { min-height: 440px; }
   .tax-facts-grid { columns: 1; }
   .next-grid { grid-template-columns: 1fr; }
-  .execution-grid { grid-template-columns: 1fr; }
   .accounts-section { padding-top: 16px; }
-  .analysis-section { padding-top: 0; }
+  .analysis-section, .taxes-section, .catalog-section { padding-top: 0; }
   .trend-section { padding: 0 16px var(--section-pad); }
   .account-head { padding: 16px 16px 4px; }
   .sankey-toolbar { padding: 12px 16px; }
@@ -2162,9 +2156,18 @@ dialog h3 { margin-top: 32px; }
 
 /* Pagina Redditi: distribuzione per età e confronto personale (fonte MEF, Dipartimento delle Finanze). */
 .income-page { width: min(1240px, calc(100% - 64px)); margin: 0 auto; padding-bottom: 64px; }
-.income-intro { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: end; padding: 32px 0 24px; }
+.income-intro { display: grid; grid-template-columns: 1fr; gap: 12px; padding: 20px 0 24px; }
 .income-intro p:not(.eyebrow) { max-width: 650px; margin-bottom: 0; color: var(--muted); }
+/* La risposta della frase d’apertura in grassetto e nell’inchiostro, come in .section-heading > p b. */
+.income-intro .income-lead b { color: var(--ink); }
 .income-page .eyebrow { font-size: 14px; margin-bottom: 12px; }
+/* L'occhiello di apertura ha lo stacco di tutte le aperture (.eyebrow), così il titolo sta alla
+   stessa altezza che su /pensioni e sulle altre pagine. */
+.income-intro .eyebrow { margin-bottom: 20px; }
+/* Finché income.json non arriva, la tabella tiene il posto delle sue righe: l'intestazione (etichetta
+   su una riga, conteggio sotto), le nove fasce e il totale da 44px, con i 2px fra le righe. Senza,
+   arrivando spingeva giù la scheda del confronto e il piede (CLS 0,15 a 820px). */
+#income-distribution[aria-busy="true"] { min-height: calc(2 * 8px + 1.55 * 14px + 1.2 * 12px + 2px + 10 * 44px + 12 * 2px); }
 .income-overview { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
 .income-section-head { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .income-page h2 { margin: 0; }
@@ -2194,7 +2197,8 @@ dialog h3 { margin-top: 32px; }
    faceva l'outline di prima: dentro la cella spariva proprio sulle celle più scure della rampa. */
 .income-table .income-total-col { box-shadow: 0 0 0 1px var(--line); }
 .income-compact-value, .income-mobile-only { display: none; }
-.income-intro-links { display: grid; gap: 12px; font-size: 14px; color: var(--muted); }
+.income-intro-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; font-size: 14px; color: var(--muted); }
+.income-intro-links a { min-height: 44px; display: inline-flex; align-items: center; }
 .income-personal-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--primary); font-weight: 700; font-size: 16px; text-underline-offset: 5px; padding: 8px 0; }
 .income-grid-legend { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; color: var(--muted); }
 .income-tap-hint { color: var(--ink-secondary); font-size: 14px; margin: 12px 0 12px; }
@@ -2274,15 +2278,15 @@ dialog h3 { margin-top: 32px; }
 .income-method .supporting-details > p { margin: 0 0 12px; }
 .income-sources { font-size: 14px; }
 .income-sources p { color: var(--muted); }
-.income-sources a { display: inline-block; margin: 0 24px 12px 0; text-underline-offset: 4px; }
+.income-sources a { display: inline-flex; align-items: center; min-height: 44px; margin: 0 24px 0 0; text-underline-offset: 4px; }
 .income-noscript { margin: 24px; }
 
 @media (max-width: 991px) {
   .income-page { width: calc(100% - 32px); }
-  .income-intro { grid-template-columns: 1fr; gap: 12px; padding: 20px 0; }
-  .income-intro .eyebrow { margin-bottom: 8px; }
-  .income-intro-links { gap: 4px; }
-  .income-overview { padding: 16px 12px 8px; }
+  /* Spazi stretti sul telefono perché la tabella mostri intestazione e prime tre fasce nel primo
+     schermo da 844px (RED-04): si stringe il ritmo, non il testo. */
+  .income-intro { grid-template-columns: 1fr; gap: 8px; padding: 0 0 12px; }
+  .income-overview { padding: 12px 12px 8px; }
   .income-reading { margin: 8px 0 12px; font-size: 14px; }
   .income-grid-legend { flex-wrap: wrap; gap: 4px 12px; }
   .income-key i { width: 30px; height: 10px; }
@@ -2418,9 +2422,6 @@ dialog h3 { margin-top: 32px; }
      restano sulla stessa linea di base anche quando una nota va a capo su due righe. */
   #voce-per-voce .playground-readout > div { justify-content: flex-start; }
   #voce-per-voce .playground-readout small { margin-top: auto; }
-  /* Quattro caselle alte circa 130px dentro un palco da 430px lasciavano trecento pixel di
-     sfondo vuoto e spingevano la frase di lettura sotto la piega. */
-  #voce-per-voce .playground-stage { min-height: 300px; }
 }
 
 /* Pagina /pensioni: regole della sola scheda "Politiche previdenziali" e del suo mazzo di
@@ -2546,7 +2547,13 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .dataset-theme + h3 { margin-top: 8px; }
 /* Da dove viene il testo della scheda famiglia: la descrizione è di un membro solo, il
    conteggio accanto è di tutto il gruppo. */
-.dataset-card > .card-provenance { display: block; margin: 12px 0 0; padding-top: 12px; border-top: 1px dashed var(--line); color: var(--muted); font-size: 12px; line-height: 1.45; }
+/* Una volta sopra la griglia invece che su ogni scheda: la descrizione di una famiglia è quella di
+   una sola sua pubblicazione. */
+.catalog-grid-note { max-width: 660px; margin: 0 0 20px; color: var(--muted); font-size: 14px; line-height: 1.55; }
+/* La scorciatoia da tastiera non serve dove non c'è una tastiera. */
+@media (hover: none) {
+  .search-field kbd { display: none; }
+}
 /* Che cosa distingue le due viste dell'interruttore: "famiglia" è un raggruppamento del
    portale, non una parola del MEF, e finora non era spiegata da nessuna parte. */
 .view-switch-note { max-width: 660px; margin: 0 0 20px; color: var(--muted); font-size: 14px; line-height: 1.55; }
@@ -2754,14 +2761,10 @@ i.mix-financial { background: var(--accent); }
    di schermo), invece di sparire con display: none: la riga dei dettagli di una fascia occupa
    sette colonne, e senza le sette colonne vere la tabella ne creava di vuote e la colonna
    scelta si stringeva a 41px appena la si apriva. Senza il nome dell’asse orizzontale la
-   griglia perde la prima riga. I due collegamenti sotto
-   la frase d’apertura stanno su una riga sola, tutti e due da 44px: uno sopra l’altro spingevano
-   la tabella fuori dal primo schermo. */
+   griglia perde la prima riga. */
 .income-cohort-picker { display: none; }
 @media (max-width: 767px) {
-  .income-intro-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; }
-  .income-intro-links a { min-height: 44px; display: inline-flex; align-items: center; }
-  .income-cohort-picker { display: flex; margin: 0 0 12px; }
+  .income-cohort-picker { display: flex; margin: 0 0 8px; }
   .income-axes { grid-template-areas: "y table"; }
   .income-axis-x { display: none; }
   .income-table-scroll[data-income-mobile-cohort="all"] [data-income-cohort]:not([data-income-cohort="all"]),
@@ -2801,7 +2804,10 @@ i.mix-financial { background: var(--accent); }
 .playground-answer { flex: 1; min-width: 0; margin-top: 16px; }
 .playground-answer:empty, .playground-readout:empty { display: none; }
 .playground-answer > div { display: flex; flex-direction: column; gap: 4px; }
-.playground-answer span, .playground-answer small { color: var(--ink-secondary); font-size: 14px; line-height: 1.45; }
+/* L’etichetta della risposta ha lo stile delle etichette delle cifre accanto (.playground-readout
+   span): 12px, grassetto, attenuata; la frase sotto la cifra resta a 14px. */
+.playground-answer span { color: var(--muted); font-size: 12px; font-weight: 700; line-height: 1.45; }
+.playground-answer small { color: var(--ink-secondary); font-size: 14px; line-height: 1.45; }
 .playground-answer b { color: var(--primary); font-family: var(--font-display); font-size: var(--type-answer); line-height: 1.1; }
 .playground-answer b.wordy { font-family: var(--font-sans); font-size: 20px; }
 .playground-answer small { max-width: var(--measure); }
@@ -3093,10 +3099,10 @@ i.mix-financial { background: var(--accent); }
    anno del conto): una regola per componente restava sotto la prima regola successiva della stessa
    specificità. Qui una regola sola, per ogni select, textarea e campo di testo sotto i 768px: sta in
    fondo e pesa più di ".componente select", così vince su tutte. Restano fuori le caselle, i
-   cursori e i bottoni, e i due campi che scrivono il numero grande (24px). Nessuna regola dopo
+   cursori e i bottoni, e i campi che scrivono il numero grande (.field-number, 24px). Nessuna regola dopo
    questa e nessun !important sulla misura di un campo: test/controls.test.ts lo controlla. */
 @media (max-width: 767px) {
-  :root :is(select, textarea, input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"], [type="reset"], [type="color"], [type="file"], [type="image"], [type="hidden"])):not(.field-number input, .tax-input-field input) {
+  :root :is(select, textarea, input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"], [type="reset"], [type="color"], [type="file"], [type="image"], [type="hidden"])):not(.field-number input) {
     font-size: 16px;
   }
 }

@@ -16,13 +16,28 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { EN } from "../src/site/i18n/en.ts";
-import { debtLead, moneyFormatters, pensionsLead, translator, wealthLead } from "../src/site/leads.ts";
+import {
+  catalogCounts,
+  catalogLead,
+  debtLead,
+  executionLead,
+  incomeLead,
+  incomeLeadDetail,
+  moneyFormatters,
+  pensionsLead,
+  taxesLead,
+  translator,
+  wealthLead
+} from "../src/site/leads.ts";
 import { escapeHtml } from "../src/site/text.ts";
 import {
   type SnapshotGuard,
   type Translate,
+  isCatalogIndexSnapshot,
   isDebtSnapshot,
   isEuropeWireSnapshot,
+  isExecutionSnapshot,
+  isIncomeSnapshot,
   isPensionsSnapshot,
   isTerritorialAccountsSnapshot,
   isWealthSnapshot
@@ -60,7 +75,16 @@ export const LEADS: Readonly<Record<string, (context: LeadContext) => string | n
   "regions-ends": ({ t, locale }) => regionsLeadFor(t, locale)?.ends ?? null,
   // /europa: debito in % del PIL, ultimo anno comune a Italia e UE-27, come alla prima resa.
   europe: ({ t, locale }) => europeLeadFor(t, locale)?.answer ?? null,
-  "europe-context": ({ t, locale }) => europeLeadFor(t, locale)?.context ?? null
+  "europe-context": ({ t, locale }) => europeLeadFor(t, locale)?.context ?? null,
+  execution: ({ t, locale }) => executionLead(t, moneyFormatters(locale), snapshot("execution.json", isExecutionSnapshot)),
+  // Non legge uno snapshot: la stima dipende solo dagli scaglioni e dal reddito di partenza.
+  taxes: ({ t, locale }) => taxesLead(t, locale),
+  catalog: ({ t, locale }) => catalogLead(t, locale.slice(0, 2), snapshot("catalog-families.json", isCatalogIndexSnapshot)),
+  "catalog-datasets": ({ locale }) => catalogCounts(moneyFormatters(locale), snapshot("catalog-families.json", isCatalogIndexSnapshot)).datasets,
+  "catalog-families": ({ locale }) => catalogCounts(moneyFormatters(locale), snapshot("catalog-families.json", isCatalogIndexSnapshot)).families,
+  "catalog-themes": ({ locale }) => catalogCounts(moneyFormatters(locale), snapshot("catalog-families.json", isCatalogIndexSnapshot)).themes,
+  income: ({ t, locale }) => incomeLead(t, locale, snapshot("income.json", isIncomeSnapshot)),
+  "income-detail": ({ t }) => incomeLeadDetail(t, snapshot("income.json", isIncomeSnapshot))
 };
 
 function regionsLeadFor(t: Translate, locale: string): ReturnType<typeof regionsLead> {

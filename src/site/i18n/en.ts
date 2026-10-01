@@ -232,6 +232,33 @@ export const EN: Readonly<Record<string, string>> = {
   "Una delle voci più specifiche del bilancio: la trovi per esteso nel rendiconto, dal catalogo dei dati.":
     "One of the more specific items in the budget: you can find it in full in the final accounts, from the data catalogue.",
   "Lo sapevi?": "Did you know?",
+  "I conti dello Stato prima di tutto: {0}{1}% delle pubblicazioni riguarda le sue spese e il suo bilancio.":
+    "The State’s accounts first: {0}{1}% of the publications are about its spending and its budget.",
+  "Soprattutto i conti dello Stato: {0}{1}% delle pubblicazioni riguarda le sue spese e il suo bilancio.":
+    "Mostly the State’s accounts: {0}{1}% of the publications are about its spending and its budget.",
+  "Somme dei capitoli del rendiconto {0} pubblicato dal MEF; entrate finali come nel resto del sito, senza i nuovi prestiti. Dei soldi riscossi, {1} sono già arrivati in Tesoreria (il conto dello Stato in Banca d’Italia) e {2} sono ancora per strada.":
+    "Sums of the chapters of the {0} final accounts published by the MEF; final revenue as in the rest of the site, excluding new borrowing. Of the money collected, {1} has already reached the Treasury (the State’s account at the Bank of Italy) and {2} is still on its way.",
+  "Accertato · {0}": "Assessed · {0}",
+  "Previsto · {0}": "Expected · {0}",
+  "incassato davvero nell’anno: {0} sopra quanto il bilancio prevedeva a fine anno, calcolo del portale":
+    "actually collected in the year: {0} above what the budget expected at year end, portal calculation",
+  "incassato davvero nell’anno: {0} sotto quanto il bilancio prevedeva a fine anno, calcolo del portale":
+    "actually collected in the year: {0} below what the budget expected at year end, portal calculation",
+  "Riscosso · {0}": "Collected · {0}",
+  "Somme dei capitoli del rendiconto {0} pubblicato dal MEF; spese finali come nel resto del sito, senza il rimborso dei prestiti. «Pagato nell’anno» è il pagato di competenza: le spese di quell’anno pagate nello stesso anno.":
+    "Sums of the chapters of the {0} final accounts published by the MEF; final spending as in the rest of the site, excluding loan repayments. “Paid within the year” is the amount paid against the year’s commitments: that year’s spending paid in the same year.",
+  "Autorizzato · {0}": "Authorised · {0}",
+  "Legge di bilancio · {0}": "Budget law · {0}",
+  "su 100 euro autorizzati, {0} non sono stati pagati nell’anno: calcolo del portale":
+    "out of every 100 euros authorised, {0} were not paid within the year: portal calculation",
+  "spese finali, pagato di competenza": "final spending, paid against the year’s commitments",
+  "Pagato nell’anno · {0}": "Paid within the year · {0}",
+  "Somme, scarti e percentuali sono calcoli del portale: scarti e totali sono fatti sulle cifre mostrate, così una sottrazione a mente torna; le percentuali sui valori pieni.":
+    "Sums, gaps and percentages are calculations made by the portal: gaps and totals are worked out on the figures shown, so a mental subtraction adds up; percentages on the full values.",
+  "Le {0} pubblicazioni stanno arrivando dal catalogo BDAP…": "The {0} publications are on their way from the BDAP catalogue…",
+  "Le pubblicazioni della famiglia stanno arrivando dal catalogo BDAP…": "The family’s publications are on their way from the BDAP catalogue…",
+  "Le pubblicazioni non sono arrivate. Ricarica la pagina per riprovare.": "The publications didn’t arrive. Reload the page to try again.",
+  "Il tuo scontrino": "Your receipt",
   "Interessi sul debito": "Interest on the debt",
   "{0} non comprano niente": "{0} buys nothing",
   "Lo Stato paga {0} l’anno di interessi sul debito: circa {1}\u00a0€ al secondo. Questa parte della tua quota non paga strade, scuole o stipendi: salda i prestiti già fatti.":
@@ -368,8 +395,6 @@ export const EN: Readonly<Record<string, string>> = {
   "In euro": "In euros",
   "Unità di misura del grafico: in euro o in quota {0}": "Chart unit: in euros or as a share {0}",
   "Fonte: BDAP · Ragioneria Generale dello Stato": "Source: BDAP · Ragioneria Generale dello Stato",
-  "apri la pubblicazione sulle spese ↗": "open the spending publication ↗",
-  "apri la pubblicazione sulle entrate ↗": "open the revenue publication ↗",
   "apri la pubblicazione ↗": "open the publication ↗",
   " Questa scheda resta come pubblicata, senza rivalutazione.": " This card stays as published, not revalued.",
   "passaggio successivo": "next step",
@@ -400,27 +425,15 @@ export const EN: Readonly<Record<string, string>> = {
   "Entrate non tributarie": "Non-tax revenue",
   "Vendita di beni pubblici e crediti riscossi": "Sale of public assets and collected receivables",
   "Nuovi prestiti accesi dallo Stato": "New borrowing by the State",
-  "Spese finali · {0}": "Final spending · {0}",
   "Legge di bilancio": "Budget law",
   "previsione iniziale, votata dal Parlamento": "initial forecast, voted by Parliament",
-  Autorizzato: "Authorised",
   "previsione definitiva, dopo le variazioni in corso d’anno": "final forecast, after the in-year changes",
   "Nel {0} lo Stato aveva autorizzato {1} di spese e nell’anno ne ha pagati {2}: {3} sono rimasti sulla carta.":
     "In {0} the State had authorised {1} of spending and paid {2} of it within the year: {3} stayed on paper.",
   "Nel {0} lo Stato aveva autorizzato {1} di spese e nell’anno ne ha pagati {2}.":
     "In {0} the State had authorised {1} of spending and paid {2} of it within the year.",
-  "Su 100 euro autorizzati, {0} non sono stati pagati nell’anno. ": "Out of every 100 euros authorised, {0} were not paid within the year. ",
-  "Somme e scarti sono calcoli del portale.": "The sums and the gaps are calculations made by the portal.",
   "incassato davvero nell’anno": "actually collected during the year",
-  "Di questi, {0}\u00a0euro ogni 100 non sono ancora entrati in cassa. ": "Of that, {0}\u00a0euros in every 100 have not yet come in. ",
-  "La riscossione resta {0} sotto quanto il bilancio prevedeva a fine anno. ": "Collection stays {0} below what the budget expected by year end. ",
-  "La riscossione supera di {0} quanto il bilancio prevedeva a fine anno. ": "Collection is {0} above what the budget expected by year end. ",
-  "Dei soldi riscossi, {0} sono già arrivati in Tesoreria (il conto dello Stato in Banca d’Italia) e {1} sono ancora per strada. Somme e scarti sono calcoli del portale.":
-    "Of the money collected, {0} has already reached the Treasury (the State’s account at the Bank of Italy) and {1} is still on its way. The sums and the gaps are calculations made by the portal.",
-  "Somme dei capitoli del rendiconto {0} pubblicato dal MEF; spese finali ed entrate finali come nel resto del sito (senza rimborso e accensione di prestiti). Le somme, gli scarti e le percentuali sono calcoli del portale, fatti sui valori pieni: una sottrazione fra i numeri arrotondati qui sopra può discostarsi di 0,1.":
-    "Sums of the chapters of the {0} final accounts published by the MEF; final spending and final revenue as in the rest of the site (excluding loan repayments and new borrowing). The sums, the gaps and the percentages are calculations made by the portal, worked out on the full values: a subtraction between the rounded figures above can differ by 0.1.",
   Pagato: "Paid",
-  "Entrate finali · {0}": "Final revenue · {0}",
   Accertato: "Assessed",
   "il diritto a incassare maturato nell’anno": "the right to collect that accrued in the year",
   Riscosso: "Collected",
@@ -434,8 +447,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Tutte le entrate finali": "All final revenue",
   "tutte le spese finali": "all final spending",
   "tutte le entrate finali": "all final revenue",
-  " Le differenze sono calcolate sui valori pieni: una sottrazione fra i numeri arrotondati a schermo può discostarsi di 0,1.":
-    " The differences are worked out on the full values: a subtraction between the rounded figures on screen can differ by 0.1.",
+  " Scarti e totali sono fatti sulle cifre mostrate, così una sottrazione a mente torna; le percentuali sui valori pieni.":
+    " Gaps and totals are worked out on the figures shown, so a mental subtraction adds up; percentages on the full values.",
   "Previsione iniziale": "Initial forecast",
   "votata dal Parlamento": "voted by Parliament",
   Variazioni: "Changes",
@@ -933,7 +946,6 @@ export const EN: Readonly<Record<string, string>> = {
   pubblicazione: "publication",
   pubblicazioni: "publications",
   "Descrizione non disponibile nei metadati.": "Description not available in the metadata.",
-  "Descrizione di una sola pubblicazione del gruppo, non di tutte.": "Description of a single publication in the group, not of all of them.",
   "{0} di {1}": "{0} of {1}",
   "Il catalogo non è disponibile in questo momento. Riprova ricaricando la pagina.": "The catalogue isn’t available right now. Try reloading the page.",
   "Periodo catalogo": "Catalogue period",
@@ -966,10 +978,10 @@ export const EN: Readonly<Record<string, string>> = {
   "Apri un record rappresentativo nell’API BDAP": "Open a representative record in the BDAP API",
   "Livello di dettaglio": "Level of detail",
   "Misure osservate": "Observed measures",
-  Chiavi: "Keys",
+  "Codici per incrociare i dati": "Codes for linking the data",
   "Ci permette di": "This lets us",
   Attenzione: "Caution",
-  "Schemi verificati:": "Verified schemas:",
+  "Pubblicazioni di cui il portale ha letto le colonne:": "Publications whose columns the portal has read:",
   "Chiudi il menu": "Close the menu",
   "Il confronto europeo non è disponibile in questo momento. Riprova ricaricando la pagina.":
     "The European comparison is unavailable at the moment. Please reload the page.",
@@ -1172,8 +1184,8 @@ export const EN: Readonly<Record<string, string>> = {
   "da {0} a {1}": "{0} to {1}",
   "{0}–{1}\u00a0mila\u00a0€": "{0}–{1}\u00a0thousand\u00a0€",
   "tra {0}% e {1}%": "between {0}% and {1}%",
-  "Nel {0} hanno dichiarato un reddito {1}\u00a0milioni di persone. Sotto i 20.000 euro l’anno: {2} di loro. Sopra i 50.000: {3}.":
-    "In {0}, {1}\u00a0million people declared an income. Below 20,000 euros a year: {2} of them. Above 50,000: {3}.",
+  "Nel {0} hanno dichiarato un reddito {1}\u00a0milioni di persone.": "In {0}, {1}\u00a0million people declared an income.",
+  "Sotto i 20.000 euro l’anno: {0} di loro. Sopra i 50.000: {1}.": "Below 20,000 euros a year: {0} of them. Above 50,000: {1}.",
   "Tutte le età": "All ages",
   "Apri i dettagli": "Open details",
   Tutti: "All",
@@ -1916,11 +1928,15 @@ export const EN: Readonly<Record<string, string>> = {
   "Scenario calcolato dal portale: ogni anno il rendimento medio del BTP decennale, meno le tasse sugli interessi; i prezzi seguono l’indice ISTAT.":
     "Scenario calculated by the portal: each year the average 10-year BTP yield, minus the tax on the interest; prices follow the ISTAT index.",
   "Per comprare le stesse cose ne servono {0}.": "Buying the same things takes {0}.",
-  "{0}, cioè il diritto a incassare maturato nell’anno: {1}. ": "{0}, that is the right to collect that accrued during the year: {1}. ",
   "previsione definitiva": "final forecast",
   "{0}, dopo le variazioni in corso d’anno": "{0}, after the in-year changes",
   impegni: "commitments",
-  "più {0} di {1} di anni precedenti saldati adesso: {2} in tutto": "plus {0} of {1} from previous years settled now: {2} in all",
+  "{0} di anni precedenti saldati adesso: con il pagato nell’anno fanno {1}":
+    "{0} from previous years settled now: with the amount paid within the year they make {1}",
+  accertato: "assessed",
+  "{0}: il diritto a incassare maturato nell’anno": "{0}: the right to collect accrued in the year",
+  "{0}: il diritto a incassare maturato nell’anno, e {1}\u00a0euro ogni 100 non sono ancora entrati in cassa":
+    "{0}: the right to collect accrued in the year, and {1}\u00a0euros in every 100 have not yet reached the coffers",
   Vocabolario: "Glossary",
   scaglioni: "brackets",
   "contributi previdenziali": "social contributions",

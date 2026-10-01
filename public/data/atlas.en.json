@@ -51,7 +51,7 @@
       "measures": ["planned and actual costs", "funding sources", "savings", "amounts completed and still to complete", "payments", "starting price and award amount"],
       "keys": ["local project code", "CUP", "CIG", "holder’s tax code", "body code"],
       "use": "Measure delays, spending capacity, tender discounts, and the gap between funding, completion and payment.",
-      "limit": "The national projects table exceeds 419 MB; it needs incremental ingestion and checks for the many identical dates or zero amounts.",
+      "limit": "The national projects table exceeds 419 MB; it has to be downloaded in pieces, updating only the new parts, and checked for the many identical dates and zero amounts.",
       "evidence": ["MOP_PRG_MON_REG13_001", "MOP_PDC_MON_REG00_001", "MOP_SAL_MON_REG00_001", "MOP_GAR_MON_REG00_001"]
     },
     {

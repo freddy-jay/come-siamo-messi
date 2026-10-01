@@ -54,9 +54,12 @@ export type LazySceneId = "pensionWorkers";
 export function createAppState(): AppState {
   return {
     catalog: null,
+    catalogIndex: null,
+    catalogRequest: null,
     atlas: null,
     accounts: null,
     analyses: null,
+    execution: null,
     households: null,
     pensions: null,
     debt: null,
@@ -176,7 +179,6 @@ export function collectElements(root: Document): PageElements {
     analysisDeck: query(root, "#analysis-deck", HTMLElement),
     analysisPlayground: query(root, "#analysis-playground", HTMLElement),
     executionSummary: query(root, "#execution-summary", HTMLElement),
-    executionBoundary: query(root, "#execution-boundary", HTMLElement),
     executionAnswer: query(root, "#execution-answer", HTMLElement),
     playgroundNumber: query(root, "#playground-number", HTMLElement),
     playgroundTitle: query(root, "#playground-title", HTMLElement),

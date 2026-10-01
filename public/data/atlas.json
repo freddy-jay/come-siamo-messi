@@ -51,7 +51,7 @@
       "measures": ["costi previsti ed effettivi", "fonti di finanziamento", "economie", "importi realizzati e da realizzare", "pagamenti", "base d'asta e aggiudicazione"],
       "keys": ["codice locale progetto", "CUP", "CIG", "codice fiscale titolare", "codice ente"],
       "use": "Misurare ritardi, capacità di spesa, ribassi di gara e distanza tra finanziamento, realizzazione e pagamento.",
-      "limit": "La tabella nazionale dei progetti supera 419 MB; servono ingestione incrementale e controlli sulle molte date uguali o importi a zero.",
+      "limit": "La tabella nazionale dei progetti supera 419 MB; va scaricata a pezzi, aggiornando solo le parti nuove, e controllata per le molte date uguali e gli importi a zero.",
       "evidence": ["MOP_PRG_MON_REG13_001", "MOP_PDC_MON_REG00_001", "MOP_SAL_MON_REG00_001", "MOP_GAR_MON_REG00_001"]
     },
     {

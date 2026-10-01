@@ -63,13 +63,9 @@ export const MAIN_PAGES: readonly (readonly [MainPageId, StartEntry])[] = [
     }
   ],
   [
+    // execution.json: il ritaglio di analyses.json che legge /previsto-e-speso (sync-analyses.ts).
     "execution",
-    {
-      selector: "#execution-summary",
-      data: ["/data/state-account.json", "/data/inflation.json", "/data/households.json", "/data/analyses.json"],
-      later: [],
-      module: null
-    }
+    { selector: "#execution-summary", data: ["/data/execution.json"], later: [], module: "/app/execution.js" }
   ],
   [
     "analysis",
@@ -80,8 +76,19 @@ export const MAIN_PAGES: readonly (readonly [MainPageId, StartEntry])[] = [
       module: null
     }
   ],
-  ["taxes", { selector: "#tax-form", data: ["/data/state-account.json"], later: [], module: null }],
-  ["catalog", { selector: "#dataset-grid", data: ["/data/catalog.json", { it: "/data/atlas.json", en: "/data/atlas.en.json" }], later: [], module: null }],
+  ["taxes", { selector: "#tax-form", data: ["/data/state-account.json"], later: [], module: "/app/tax-receipt.js" }],
+  // Il primo disegno legge catalog-families.json (le famiglie, senza le pubblicazioni); catalog.json
+  // arriva solo se il lettore chiede le pubblicazioni (loadFullCatalog in app.ts): non è un dato
+  // d'avvio, quindi non sta né in data né in later.
+  [
+    "catalog",
+    {
+      selector: "#dataset-grid",
+      data: ["/data/catalog-families.json", { it: "/data/atlas.json", en: "/data/atlas.en.json" }],
+      later: [],
+      module: "/app/catalog.js"
+    }
+  ],
   // Il vocabolario chiede i suoi snapshot solo quando il lettore apre un esempio: all'avvio nessuno.
   ["vocabulary", { selector: "[data-vocabulary]", data: [], later: [], module: "/vocabolario.js" }],
   ["ownModule", { selector: "[data-europe], [data-regions], [data-come-va], [data-euro-journey]", data: [], later: [], module: null }],

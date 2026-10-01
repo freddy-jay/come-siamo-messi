@@ -29,17 +29,13 @@
     <link rel="stylesheet" href="/styles.css?v=224">
     <script type="module" src="/app.js?v=224"></script>
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
-    <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
-    <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
-    <link rel="preload" href="/data/households.json" as="fetch" crossorigin>
-    <link rel="preload" href="/data/analyses.json" as="fetch" crossorigin>
+    <link rel="preload" href="/data/execution.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-600.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
     <link rel="preload" href="/fonts/roboto-mono-latin-400.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
     <link rel="modulepreload" href="/app/analyses.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/budget.js" fetchpriority="low">
-    <link rel="modulepreload" href="/app/catalog.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/chart-controls.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/chart-state.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/charts.js" fetchpriority="low">
@@ -54,7 +50,6 @@
     <link rel="modulepreload" href="/app/playground.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/questions.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/state.js" fetchpriority="low">
-    <link rel="modulepreload" href="/app/tax-receipt.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/theme-switch.js" fetchpriority="low">
     <link rel="modulepreload" href="/breakdown.js" fetchpriority="low">
     <link rel="modulepreload" href="/budget-totals.js" fetchpriority="low">
@@ -63,6 +58,7 @@
     <link rel="modulepreload" href="/echarts.js" fetchpriority="low">
     <link rel="modulepreload" href="/errors.js" fetchpriority="low">
     <link rel="modulepreload" href="/glossary.js" fetchpriority="low">
+    <link rel="modulepreload" href="/income-model.js" fetchpriority="low">
     <link rel="modulepreload" href="/irpef.js" fetchpriority="low">
     <link rel="modulepreload" href="/leads.js" fetchpriority="low">
     <link rel="modulepreload" href="/page-start.js" fetchpriority="low">
@@ -98,26 +94,31 @@
       <section class="analysis-section" id="tre-numeri">
         <div class="section-heading">
           <div>
-            <p class="eyebrow"><span></span> Tre numeri per ogni voce</p>
+            <p class="eyebrow"><span></span> MEF · Rendiconto generale dello Stato</p>
             <h1>Quanto era previsto e quanto è uscito davvero?</h1>
           </div>
-          <p><b id="execution-answer"></b> Autorizzato vuol dire previsione definitiva: il tetto di spesa di fine anno, lo stesso numero del resto del sito. Somme e differenza sono calcoli del portale.</p>
+          <p><b id="execution-answer" data-lead="execution">Nel 2025 lo Stato aveva autorizzato 941,6 mld € di spese e nell’anno ne ha pagati 843,9 mld €: 97,7 mld € sono rimasti sulla carta.</b> Autorizzato vuol dire previsione definitiva: il tetto di spesa di fine anno, lo stesso numero del resto del sito. Somme e differenza sono calcoli del portale.</p>
         </div>
 
-        <div id="execution-summary" class="execution-summary"><p class="playground-empty">I tre numeri del rendiconto stanno arrivando dai dati BDAP…</p></div>
-        <p class="analysis-boundary" id="execution-boundary"></p>
+        <div id="execution-summary" class="execution-summary">
+          <!-- Le due schede stanno già qui con domanda, limite e fonte: execution.js scrive solo le cifre
+               (sagome finché i dati non arrivano), il metodo e il collegamento alla pubblicazione. -->
+          <article class="analysis-playground playground-split" id="spese-finali" data-skeleton aria-labelledby="spese-finali-title" aria-busy="true">
+            <header class="playground-head"><div><h2 id="spese-finali-title">Quanta parte della spesa autorizzata è stata pagata nell’anno?</h2><div class="playground-answer"></div></div></header>
+            <div class="playground-readout"><div class="skeleton-metric" aria-hidden="true"></div><div class="skeleton-metric" aria-hidden="true"></div><div class="skeleton-metric" aria-hidden="true"></div></div>
+            <footer class="playground-foot"><p class="card-boundary">Spendere meno del previsto non significa automaticamente risparmiare: può indicare efficienza, rinvio o mancata attuazione.</p><details class="supporting-details card-method"><summary>Metodo e limiti</summary><p></p></details><p>Fonte: BDAP · Ragioneria Generale dello Stato · <a data-source-link target="_blank" rel="noreferrer">apri la pubblicazione sulle spese ↗</a></p><button type="button" class="playground-share" data-share-card="spese-finali">Condividi</button></footer>
+          </article>
+          <article class="analysis-playground playground-split" id="entrate-finali" data-skeleton aria-labelledby="entrate-finali-title" aria-busy="true">
+            <header class="playground-head"><div><h2 id="entrate-finali-title">Quanta parte delle entrate previste è stata riscossa?</h2><div class="playground-answer"></div></div></header>
+            <div class="playground-readout"><div class="skeleton-metric" aria-hidden="true"></div><div class="skeleton-metric" aria-hidden="true"></div><div class="skeleton-metric" aria-hidden="true"></div></div>
+            <footer class="playground-foot"><p class="card-boundary">Le somme da riscuotere non coincidono con l’evasione: contano tempi, residui e regole di contabilizzazione.</p><details class="supporting-details card-method"><summary>Metodo e limiti</summary><p></p></details><p>Fonte: BDAP · Ragioneria Generale dello Stato · <a data-source-link target="_blank" rel="noreferrer">apri la pubblicazione sulle entrate ↗</a></p><button type="button" class="playground-share" data-share-card="entrate-finali">Condividi</button></footer>
+          </article>
+        </div>
 
-        <div class="analysis-explorer" id="voce-per-voce">
-          <div class="explorer-intro">
-            <div>
-              <p class="eyebrow"><span></span> Voce per voce</p>
-              <h2>Le previsioni erano corrette?</h2>
-            </div>
-            <p>Scegli spesa o entrate, l’anno e la voce: il percorso qui sotto va dal piano di partenza ai soldi davvero mossi.</p>
-          </div>
-          <article class="analysis-playground" id="analysis-playground" aria-live="polite">
+        <div id="voce-per-voce">
+          <article class="analysis-playground playground-split" id="analysis-playground" aria-labelledby="voce-per-voce-title" aria-live="polite">
             <header class="playground-head">
-              <div class="playground-answer" data-playground-answer></div>
+              <div><h2 id="voce-per-voce-title">Le previsioni erano corrette?</h2><p>Scegli spesa o entrate, l’anno e la voce: il percorso qui sotto va dal piano di partenza ai soldi davvero mossi.</p><div class="playground-answer" data-playground-answer></div></div>
               <div class="playground-controls" id="playground-controls"></div>
             </header>
             <div class="playground-stage" id="playground-stage"><p class="playground-empty">Il percorso dei soldi sta arrivando dai dati BDAP…</p></div>
@@ -125,6 +126,7 @@
             <footer class="playground-foot"><p id="playground-boundary"></p><p id="playground-source"></p></footer>
           </article>
         </div>
+        <p class="next-chapter"><a href="/debito-pubblico">Continua: quanto debito abbiamo, chi lo possiede e quanto ci costa ogni anno&nbsp;→</a></p>
       </section>
     </main>
 

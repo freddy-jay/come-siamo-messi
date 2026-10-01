@@ -6,7 +6,7 @@ import { type AppContext, playground } from "../context.ts";
 import { must } from "../errors.ts";
 import type {
   AccountDetailItem,
-  AnalysesSnapshot,
+  ExecutionSnapshot,
   BudgetExecutionCategory,
   ExplorerId,
   Government,
@@ -19,15 +19,21 @@ import type {
   SceneView,
   StateAccountRow
 } from "../types.ts";
+import {
+  type RevenueCollectionTotals,
+  type SpendingExecutionTotals,
+  asShownCompact,
+  revenueCollectionTotals,
+  spendingExecutionTotals
+} from "../budget-totals.ts";
 import type { BudgetCategoryLike } from "./budget.ts";
 import { budgetCategoryLabel } from "./budget.ts";
-import type { RevenueCollectionTotals, SpendingExecutionTotals } from "../budget-totals.ts";
-import { asShownCompact, revenueCollectionTotals, spendingExecutionTotals } from "../budget-totals.ts";
+import type { SceneUrlValues } from "./chart-state.ts";
 import { echartsStage, mountStackedBar, mountStageTimeLine, stackedBarStage } from "./charts.ts";
 import { changePercent, decimalFormatter, escapeHtml, formatCompactMoney, formatPercent, numberFormatter } from "./format.ts";
 import { localized, ordinal, t } from "./i18n.ts";
 import { valueModeNote } from "./inflation.ts";
-import { type PlaygroundScene, controlSelect, explorerSelection, flowMarkup, metric, mountPlayground, sourceMarkup } from "./playground.ts";
+import { type PlaygroundScene, controlSelect, executionData, explorerSelection, flowMarkup, metric, mountPlayground, sourceMarkup } from "./playground.ts";
 
 export const explorerQuestions = [
   {
@@ -85,10 +91,10 @@ export const deepDiveQuestions = [
   }
 ] as const satisfies readonly PlaygroundScene<ExplorerId>[];
 
-// Una differenza calcolata sui valori pieni e stampata arrotondata non coincide sempre con
-// la sottrazione dei due numeri arrotondati a schermo: lo diciamo invece di far dubitare
-// il lettore, e non ricalcoliamo lo scarto sugli arrotondati (falserebbe la cifra vera).
-const ROUNDING_NOTE = t` Le differenze sono calcolate sui valori pieni: una sottrazione fra i numeri arrotondati a schermo può discostarsi di 0,1.`;
+// Scarti e totali del percorso si fanno sulle cifre come le stampano le tappe (asShownCompact),
+// così la sottrazione o la somma che il lettore fa a mente torna; le percentuali restano sui
+// valori pieni. La nota dice proprio questo: prima diceva il contrario di quello che fa il codice.
+const ROUNDING_NOTE = t` Scarti e totali sono fatti sulle cifre mostrate, così una sottrazione a mente torna; le percentuali sui valori pieni.`;
 
 // I due menu del percorso "previsto → pagato" sono gli stessi per la spesa e per le
 // entrate: cambiano solo le colonne dei dati, quindi il markup dei controlli sta qui una
@@ -140,17 +146,20 @@ function budgetScopeLabel(categories: readonly BudgetCategoryLike[], selectedCat
 }
 
 function renderBudgetExplorer(ctx: AppContext): SceneView {
-  const analyses = must(ctx.state.analyses, "analyses.json");
+  const analyses = must(executionData(ctx), "execution.json");
   const defaults: SceneSelection = {
     year: must(analyses.budgetExecution.at(-1), "analyses.budgetExecution").year,
     category: "total",
     mode: "spesa"
   };
-  const selection = explorerSelection(ctx, "budget", defaults);
+  // I valori di partenza non entrano nello stato: lì restano solo le scelte del lettore, che sono
+  // anche le sole che finiscono nell'URL (writeCardUrl). Con explorerSelection, che li salva,
+  // anche una pagina mai toccata avrebbe scritto ?ambito=spesa&anno=…&voce=total.
+  const selection: SceneSelection = { ...defaults, ...(ctx.state.explorerSelections.budget ?? {}) };
   return selection["mode"] === "entrate" ? renderRevenueCollectionScene(ctx, analyses, selection) : renderSpendingExecutionScene(ctx, analyses, selection);
 }
 
-function renderSpendingExecutionScene(ctx: AppContext, analyses: AnalysesSnapshot, selection: SceneSelection): SceneView {
+function renderSpendingExecutionScene(ctx: AppContext, analyses: ExecutionSnapshot, selection: SceneSelection): SceneView {
   const rows = analyses.budgetExecution;
   const row = must(rows.find(item => item.year === Number(selection["year"])) ?? rows.at(-1), "analyses.budgetExecution");
   const categories = row.categories.filter(item => item.definitive > 0);
@@ -193,23 +202,25 @@ function renderSpendingExecutionScene(ctx: AppContext, analyses: AnalysesSnapsho
       metric(
         t`Arretrati pagati · ${row.year}`,
         formatCompactMoney(data.paidResiduals),
-        t`impegni presi negli anni scorsi e saldati adesso: si sommano al pagato nell’anno, che con loro arriva a ${formatCompactMoney(data.paidCompetence + data.paidResiduals)}`
+        t`impegni presi negli anni scorsi e saldati adesso: si sommano al pagato nell’anno, che con loro arriva a ${formatCompactMoney(asShownCompact(data.paidCompetence) + asShownCompact(data.paidResiduals))}`
       ),
-    // La frase che il lettore cercherebbe da solo con una sottrazione: la facciamo noi.
-    boundary:
+    // Il limite della cifra resta visibile nel piede (D36); la sottrazione che il lettore farebbe da
+    // solo, il perimetro e la regola di arrotondamento stanno in «Metodo e limiti».
+    boundary: t`Spendere meno del previsto non significa automaticamente risparmiare: può indicare efficienza, rinvio o mancata attuazione.`,
+    method: (
       (unspent > 0 && data.definitive > 0
         ? t`Di ${formatCompactMoney(data.definitive)} previsti a fine anno ne sono stati pagati ${formatCompactMoney(data.paidCompetence)}: ${decimalFormatter.format((unspent / data.definitive) * 100)}\u00a0euro ogni 100 sono rimasti sulla carta. `
         : "") +
-      t`Spendere meno del previsto non significa automaticamente risparmiare: può indicare efficienza, rinvio o mancata attuazione.` +
       (selection["category"] === "total"
         ? t` “Tutte le spese finali” lascia fuori il rimborso dei prestiti in scadenza, che trovi come voce a sé: sono le stesse spese finali del resto del sito.`
         : "") +
-      ROUNDING_NOTE,
+      ROUNDING_NOTE
+    ).trim(),
     source: sourceMarkup(ctx, "budget-execution", t`Fonte: BDAP · Ragioneria Generale dello Stato; quota pagata e rimasto sulla carta sono calcoli del portale`)
   };
 }
 
-function renderRevenueCollectionScene(ctx: AppContext, analyses: AnalysesSnapshot, selection: SceneSelection): SceneView {
+function renderRevenueCollectionScene(ctx: AppContext, analyses: ExecutionSnapshot, selection: SceneSelection): SceneView {
   const rows = analyses.revenueCollection;
   const row = must(rows.find(item => item.year === Number(selection["year"])) ?? rows.at(-1), "analyses.revenueCollection");
   const categories = row.categories.filter(item => item.definitive > 0 || item.assessed > 0);
@@ -219,7 +230,7 @@ function renderRevenueCollectionScene(ctx: AppContext, analyses: AnalysesSnapsho
       : (categories.find(item => item.code === selection["category"]) ?? revenueCollectionTotals(row));
   const scopeLabel = budgetScopeLabel(categories, selection["category"], false);
   const collectionShare = data.assessed ? (data.collected / data.assessed) * 100 : null;
-  const assessedGap = data.assessed - data.definitive;
+  const assessedGap = asShownCompact(data.assessed) - asShownCompact(data.definitive);
   return {
     title: t`Lo Stato ha incassato quanto aveva previsto?`,
     lead: t`Accertato, riscosso, versato: quanto resta sulla carta a ogni passaggio.`,
@@ -244,7 +255,8 @@ function renderRevenueCollectionScene(ctx: AppContext, analyses: AnalysesSnapsho
         formatCompactMoney(data.awaitingTransfer),
         t`già incassato, non ancora in Tesoreria (il conto dello Stato in Banca d’Italia)`
       ),
-    boundary:
+    boundary: t`Le somme da riscuotere non coincidono con l’evasione: contano tempi, residui e regole di contabilizzazione.`,
+    method: (
       (collectionShare === null
         ? ""
         : t`Di ${formatCompactMoney(data.assessed)} accertati ne sono stati riscossi ${formatCompactMoney(data.collected)}: ${decimalFormatter.format(100 - collectionShare)}\u00a0euro ogni 100 non sono stati riscossi nell’anno. `) +
@@ -255,11 +267,11 @@ function renderRevenueCollectionScene(ctx: AppContext, analyses: AnalysesSnapsho
           ? t`L’accertato supera di ${formatCompactMoney(assessedGap)} la previsione definitiva: il diritto a incassare maturato nell’anno non è un tetto di bilancio, quindi il primo passaggio del percorso può salire. `
           : t`L’accertato resta ${formatCompactMoney(-assessedGap)} sotto la previsione definitiva. `
         : "") +
-      t`Le somme da riscuotere non coincidono con l’evasione: contano tempi, residui e regole di contabilizzazione.` +
       (selection["category"] === "total"
         ? t` “Tutte le entrate finali” lascia fuori i nuovi prestiti accesi dallo Stato, che trovi come voce a sé: sono le stesse entrate finali del resto del sito.`
         : "") +
-      ROUNDING_NOTE,
+      ROUNDING_NOTE
+    ).trim(),
     source: sourceMarkup(
       ctx,
       "revenue-collection",
@@ -827,8 +839,24 @@ function renderHouseholdsExplorer(ctx: AppContext): SceneView {
 
 // Il pannello delle analisi nasce da una funzione che riceve il contesto: le scene lo
 // ricevono a loro volta, invece di leggere uno stato appeso al modulo.
+// I valori che «Voce per voce» accetta dall'URL: i due ambiti, gli anni e le voci dell'ambito
+// letto (le voci di tutti gli anni: una voce che quell'anno non ha ricade sul totale, come dal
+// menu). Un ?anno=1990 scritto a mano non arriva alla scena.
+function budgetUrlValues(ctx: AppContext, sceneId: ExplorerId, restored: SceneSelection): SceneUrlValues {
+  const analyses = executionData(ctx);
+  if (sceneId !== "budget" || analyses === null) return {};
+  const rows = restored["mode"] === "entrate" ? analyses.revenueCollection : analyses.budgetExecution;
+  return {
+    mode: ["spesa", "entrate"],
+    year: rows.map(row => String(row.year)),
+    category: ["total", ...new Set(rows.flatMap(row => row.categories.map(item => item.code)))]
+  };
+}
+
 export function createAnalysisPlayground(ctx: AppContext): PlaygroundController {
   return mountPlayground<ExplorerId>(ctx, {
+    // La scheda condivisa (D26): «Metodo e limiti», «Condividi» e le scelte nell'URL, come /pensioni.
+    anatomy: true,
     deck: {
       attr: "explorer-id",
       urlParam: "analysis",
@@ -840,6 +868,10 @@ export function createAnalysisPlayground(ctx: AppContext): PlaygroundController 
     deckScenes: explorerQuestions,
     deepScenes: deepDiveQuestions,
     readSelections: state => state.explorerSelections,
+    // «Voce per voce» di /previsto-e-speso: ambito, anno e voce nell'URL, così un link riapre la
+    // stessa lettura. Le altre scene del mazzo (/analisi, non pubblicata) non ne scrivono.
+    sceneUrlKeys: { budget: { mode: "ambito", year: "anno", category: "voce" } },
+    sceneUrlValues: (sceneId, restored) => budgetUrlValues(ctx, sceneId, restored),
     renderers: {
       budget: () => renderBudgetExplorer(ctx),
       taxes: () => renderTaxesExplorer(ctx),
@@ -862,8 +894,13 @@ export function createAnalysisPlayground(ctx: AppContext): PlaygroundController 
       source: ctx.elements.playgroundSource,
       playground: ctx.elements.analysisPlayground
     }),
-    guard: () => ctx.state.analyses !== null && ctx.state.households !== null,
+    // «Voce per voce» chiede solo il rendiconto (execution.json su /previsto-e-speso); le altre
+    // scene di /analisi anche le famiglie.
+    guard: () => (ctx.state.explorerId === "budget" ? executionData(ctx) !== null : ctx.state.analyses !== null && ctx.state.households !== null),
     onControlChange: (sceneId, key, selection) => {
+      // Le voci delle spese e delle entrate hanno codici diversi: cambiando ambito la voce torna
+      // al totale, invece di restare nell'URL una voce che l'altro ambito non ha.
+      if (sceneId === "budget" && key === "mode") delete selection["category"];
       if (sceneId === "territories" && key === "region") delete selection["municipality"];
       if (sceneId === "works" && key === "region") selection["project"] = "total";
       if (sceneId === "households" && key === "measure") delete selection["focus"];

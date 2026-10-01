@@ -7,7 +7,7 @@ import { LANG, LOCALE_TAG, t } from "./i18n.ts";
 // foglia senza dipendenze condivisa con le pagine. Qui si ri-esportano perché le schede
 // del catalogo e delle analisi li chiedono da sempre a questo modulo.
 import { escapeHtml, escapeLabel, numberFormat, tidyLabel } from "../text.ts";
-import { compactMoney, type MoneyFormatters, numberArticleFor } from "../leads.ts";
+import { compactMoney, percentArticle, type MoneyFormatters } from "../leads.ts";
 
 export { escapeHtml, escapeLabel, tidyLabel };
 
@@ -76,11 +76,13 @@ export function formatBillions(value: number, { signed = false }: MoneyFormatOpt
   return t`${sign}${decimalFormatter.format(amount)}\u00a0mld\u00a0€`;
 }
 
-// L'articolo davanti a un numero ("l'11,1%", "il 3%", "lo 0,9%") nella lingua della pagina: la
-// regola sta in numberArticleFor (src/site/leads.ts), che la scrive anche nelle frasi d'apertura
-// dell'HTML. Stessa regola già scritta in src/site/europe.ts, qui per le schede di app.ts.
+// L'articolo davanti a un numero segue la pronuncia, non la cifra: "l'11,1%", "il 3%",
+// "lo 0,9%". Con la virgola conta la parte intera ("undici virgola uno"). Si inserisce
+// dentro il t`…` come segnaposto: in inglese la traduzione lo lascia cadere.
+// Stessa regola già scritta in src/site/europe.ts, qui per le schede di app.ts.
+// La regola sta in leads.ts (percentArticle), che la usa anche per le frasi scritte nell'HTML.
 export function numberArticle(value: number | null | undefined): string {
-  return numberArticleFor(LANG, value);
+  return percentArticle(LANG, value);
 }
 
 export function changePercent(current: number | null | undefined, previous: number | null | undefined): number | null {

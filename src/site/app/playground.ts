@@ -7,6 +7,7 @@ import { MissingElementError, must, mustBe } from "../errors.ts";
 import type {
   AnalysesDataset,
   AppState,
+  ExecutionSnapshot,
   ExplorerSelectionId,
   PlaygroundController,
   SceneSelection,
@@ -570,10 +571,17 @@ export function explorerSelection(ctx: AppContext, id: ExplorerSelectionId, defa
   return selection;
 }
 
-// Senza analyses.json non c'è nessuna pubblicazione da citare: si restituisce undefined e
-// sourceMarkup scrive la fonte senza il link, invece di far saltare la scheda.
+// Il rendiconto voce per voce: execution.json su /previsto-e-speso, che scarica solo quello;
+// analyses.json sulle pagine che leggono anche le altre analisi. Stessa forma per questi campi.
+export function executionData(ctx: AppContext): ExecutionSnapshot | null {
+  return ctx.state.execution ?? ctx.state.analyses;
+}
+
+// Senza snapshot non c'è nessuna pubblicazione da citare: si restituisce undefined e
+// sourceMarkup scrive la fonte senza il link, invece di far saltare la scheda. Le pubblicazioni
+// delle altre analisi stanno solo in analyses.json; quelle del rendiconto anche in execution.json.
 export function analysisSource(ctx: AppContext, role: string): AnalysesDataset | undefined {
-  return ctx.state.analyses?.source.datasets.filter(item => item.role === role).at(-1);
+  return (ctx.state.analyses ?? ctx.state.execution)?.source.datasets.filter(item => item.role === role).at(-1);
 }
 
 export interface SourceMarkupOptions {

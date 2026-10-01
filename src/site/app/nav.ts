@@ -334,14 +334,18 @@ export function renderSiteFooter(): void {
 // Chi arriva da un link esterno non vede mai la home: a fine lettura trova il passo
 // successivo senza aprire il menu. La home non le ha: apre col carosello delle domande, e il
 // piè di pagina, subito sotto, elenca tutte le pagine; una terza lista le ripeteva.
+// Le pagine fuori dal menu che chiudono anche loro con le altre domande di un gruppo: il catalogo
+// raccoglie i dati che il MEF pubblica sui conti pubblici, quindi le domande su «Lo Stato».
+const HUB_GROUPS: Readonly<Partial<Record<string, NavGroupId>>> = { "/catalogo": "stato" };
+
 export function renderRelatedQuestions(): void {
   const footer = document.querySelector("footer[data-footer]");
   const path = pagePath();
   if (!footer || path === "/") return;
-  const current = NAV_LINKS.find(link => link.href === path);
-  if (!current) return;
-  const group = NAV_GROUPS.find(item => item.id === current.group);
-  const others = NAV_LINKS.filter(link => link.group === current.group && link.href !== path);
+  const groupId = NAV_LINKS.find(link => link.href === path)?.group ?? HUB_GROUPS[path];
+  if (!groupId) return;
+  const group = NAV_GROUPS.find(item => item.id === groupId);
+  const others = NAV_LINKS.filter(link => link.group === groupId && link.href !== path);
   if (!group || !others.length) return;
   footer.insertAdjacentHTML(
     "beforebegin",
