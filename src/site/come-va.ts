@@ -198,8 +198,15 @@ interface EuropeCardOptions {
   readonly datasets: readonly string[];
   readonly tableCaption: string;
   readonly valuesFor: (government: Government, span: GovernmentSpan, shown: (geo: string) => boolean) => ValueTiles;
-  readonly leadFor: (government: Government, span: GovernmentSpan) => string;
+  readonly leadFor: (government: Government, span: GovernmentSpan) => Lead | null;
   readonly baseline?: Baseline | null | undefined;
+}
+
+// La frase d'apertura in due parti, come su /pensioni: la risposta sull'Italia in grassetto, il
+// confronto con la UE-27 dopo, in tondo.
+interface Lead {
+  readonly answer: string;
+  readonly more: string;
 }
 
 // La variazione percentuale del PIL durante un governo, con l'indice dell'ultimo periodo
@@ -341,15 +348,48 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
   const percent = (value: number): string => `${one.format(value)}%`;
   const percentDelta = (value: number): string => `${sign(value)}${one.format(Math.abs(value))}%`;
   const periodLabel = (period: Period): string => (period.quarter ? t`T${period.quarter} ${period.year}` : String(period.year));
+  // «T3 2022» spiegato la prima volta che si incontra, nella frase d'apertura: chi non legge le
+  // statistiche non sa che T vuol dire trimestre. Le altre occorrenze restano brevi.
+  const glossedPeriod = (period: Period): string => {
+    switch (period.quarter) {
+      case 1:
+        return t`${periodLabel(period)} (il primo trimestre, da gennaio a marzo)`;
+      case 2:
+        return t`${periodLabel(period)} (il secondo trimestre, da aprile a giugno)`;
+      case 3:
+        return t`${periodLabel(period)} (il terzo trimestre, da luglio a settembre)`;
+      case 4:
+        return t`${periodLabel(period)} (il quarto trimestre, da ottobre a dicembre)`;
+      // Le serie annuali (null) non hanno trimestre da spiegare.
+      case null:
+      default:
+        return periodLabel(period);
+    }
+  };
+  // «dal 41,7%», «dall’8%», «dallo 0,9%», e così «al»: l'articolo segue la pronuncia del numero,
+  // come ofArticle qui sotto. In inglese resta il numero e la preposizione sta nella traduzione.
+  const elided = (value: number): "o" | "elided" | "plain" => {
+    const n = Math.floor(Math.abs(value));
+    if (n === 0) return "o";
+    return n === 1 || n === 8 || n === 11 || (n >= 80 && n <= 89) || (n >= 800 && n <= 899) ? "elided" : "plain";
+  };
+  const fromPercent = (value: number): string => {
+    if (!locale.startsWith("it")) return percent(value);
+    const kind = elided(value);
+    return `${kind === "o" ? "dallo " : kind === "elided" ? "dall’" : "dal "}${percent(value)}`;
+  };
+  const toPercent = (value: number): string => {
+    if (!locale.startsWith("it")) return percent(value);
+    const kind = elided(value);
+    return `${kind === "o" ? "allo " : kind === "elided" ? "all’" : "al "}${percent(value)}`;
+  };
   const governmentName = (government: Government): string => t`governo ${government.name}`;
   // L'articolo davanti a un numero segue la pronuncia ("dello 0,9%", "dell'8%", "del 12%"); la
   // traduzione inglese lascia cadere il segnaposto.
   const ofArticle = (value: number): string => {
     if (!locale.startsWith("it")) return "";
-    const n = Math.floor(Math.abs(value));
-    if (n === 0) return "dello ";
-    const vowel = n === 1 || n === 8 || n === 11 || (n >= 80 && n <= 89) || (n >= 800 && n <= 899);
-    return vowel ? "dell’" : "del ";
+    const kind = elided(value);
+    return kind === "o" ? "dello " : kind === "elided" ? "dell’" : "del ";
   };
   const regionNames = new Intl.DisplayNames([locale], { type: "region" });
   const geoLabel = (geo: string): string =>
@@ -361,6 +401,21 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       `dataset ${id} nello snapshot`
     );
     return `<a href="${escapeHtml(dataset.apiUrl)}" target="_blank" rel="noreferrer">${escapeHtml(dataset.code)}</a>: ${t`aggiornato il ${new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(new Date(dataset.updated))}`}`;
+  };
+  // La tabella dei valori scorre di lato sul telefono: data-more accende la sfumatura sul bordo
+  // destro (styles.css) finché c'è altro da vedere, e la spegne quando si arriva in fondo. Le
+  // righe della tabella hanno un fondo pieno, quindi un'ombra disegnata sotto non si vedeva.
+  const tableEdge = (scroller: HTMLElement): void => {
+    scroller.toggleAttribute("data-more", scroller.scrollLeft + scroller.clientWidth < scroller.scrollWidth - 1);
+  };
+  const bindTableEdge = (scroller: HTMLElement): void => {
+    const update = (): void => {
+      tableEdge(scroller);
+    };
+    scroller.addEventListener("scroll", update, { passive: true });
+    // Chiusa, la tabella non ha larghezza: si misura quando si apre.
+    scroller.closest("details")?.addEventListener("toggle", update);
+    window.addEventListener("resize", update);
   };
   const dot = (color: string): string =>
     `<i style="display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:50%;background:${color};vertical-align:middle"></i>`;
@@ -626,6 +681,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       valuesHead = mustBe(host.querySelector("[data-values-head]"), HTMLElement, "[data-values-head]"),
       note = mustBe(host.querySelector("[data-note]"), HTMLElement, "[data-note]"),
       table = mustBe(host.querySelector("[data-table]"), HTMLElement, "[data-table]");
+    bindTableEdge(table);
     select.innerHTML = governmentOptions(periods);
     select.value = highlight;
     const chart = initChart(chartNode);
@@ -669,7 +725,8 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
         const ax = (i: number): { xAxis: EChartsAxis; yAxis: EChartsAxis } => axes({ topGap: i === 0 ? bandTopGap(chart) : "10%" });
         chart.setOption({
           animation: false,
-          grid: MEASURES.map((_, i): EChartsGrid => ({ left: 48, right: 8, top: `${6 + i * 32}%`, height: "19%", containLabel: false })),
+          // Ogni riquadro alto il 21%: col 19% sotto il terzo restavano 70px vuoti a 390px.
+          grid: MEASURES.map((_, i): EChartsGrid => ({ left: 48, right: 8, top: `${6 + i * 32}%`, height: "21%", containLabel: false })),
           title: MEASURES.map(([, name], i): EChartsTitle => ({
             text: i === 2 ? t`Inattivi (non destagionalizzati)` : name,
             left: 12,
@@ -785,7 +842,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
         const delta = (key: LabourKey): number => must(L[key][span.end], `${key} all'ultimo periodo`) - must(L[key][span.base], `${key} al punto zero`);
         const say = (value: number, more: (n: string) => string, less: (n: string) => string, same: string): string =>
           value > 0 ? more(people(value)) : value < 0 ? less(people(value)) : same;
-        const range = t`dal ${periodLabel(must(periods[span.base], "punto zero"))} al ${periodLabel(must(periods[span.end], "ultimo periodo"))}`;
+        const range = t`dal ${glossedPeriod(must(periods[span.base], "punto zero"))} al ${periodLabel(must(periods[span.end], "ultimo periodo"))}`;
         const employed = say(
             delta("employed"),
             n => t`${n} in più`,
@@ -806,7 +863,8 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
           );
         // L'invito a toccare sta nella pillola accanto al grafico: qui era la stessa frase
         // ripetuta settecento pixel più in alto, dove il grafico non si vede nemmeno.
-        lead.textContent = t`Con il ${governmentName(government)}, ${range}, gli occupati sono ${employed}, i disoccupati ${unemployed} e gli inattivi ${inactive}.`;
+        // In grassetto, come la risposta in testa a /pensioni: la frase è la risposta della pagina.
+        lead.innerHTML = `<b>${escapeHtml(t`Con il ${governmentName(government)}, ${range}, gli occupati sono ${employed}, i disoccupati ${unemployed} e gli inattivi ${inactive}.`)}</b>`;
       }
       // La tabella segue la vista scelta: in "Dall'inizio di ogni governo" il grafico disegna
       // differenze dal punto zero del governo e la tabella pubblicava comunque i livelli, così
@@ -835,6 +893,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
           ? t`Migliaia di persone, per trimestre. Il governo di ogni trimestre è un’attribuzione del portale.`
           : t`Persone in più o in meno rispetto all’ultimo trimestre prima dell’insediamento del governo di quel trimestre, in migliaia. Attribuzione e differenze sono calcoli del portale.`;
       table.innerHTML = `<table class="europe-table"><caption>${caption}</caption><thead><tr><th scope="col">${t`Trimestre`}</th><th scope="col">${t`Governo`}</th>${MEASURES.map(([, name]) => `<th scope="col">${name}<small>${t`migliaia`}</small></th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>`;
+      tableEdge(table);
     };
     const setGovernment = (id: string): void => {
       highlight = id;
@@ -926,6 +985,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       picker = mustBe(host.querySelector("[data-picker]"), HTMLElement, "[data-picker]"),
       pickerNote = mustBe(host.querySelector("[data-picker-note]"), HTMLElement, "[data-picker-note]"),
       table = mustBe(host.querySelector("[data-table]"), HTMLElement, "[data-table]");
+    bindTableEdge(table);
     select.innerHTML = governmentOptions(periods);
     select.value = highlight;
     const chart = initChart(chartNode);
@@ -1041,7 +1101,8 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       const tiles = span ? valuesFor(government, span, shown) : { head: "", html: "" };
       valuesHead.textContent = tiles.head;
       values.innerHTML = tiles.html;
-      if (lead && span) lead.textContent = leadFor(government, span);
+      const opening = span ? leadFor(government, span) : null;
+      if (lead && opening) lead.innerHTML = `<b>${escapeHtml(opening.answer)}</b>${opening.more ? ` ${escapeHtml(opening.more)}` : ""}`;
       // Le righe del governo evidenziato sono marcate anche in tabella: è il governo che
       // comanda tendina, fascia lime e tessere, e cercarlo a mano fra decine di righe era
       // l'unico pezzo della scheda che non teneva la promessa "governo per governo".
@@ -1060,6 +1121,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
         })
         .join("");
       table.innerHTML = `<table class="europe-table"><caption>${tableCaption} ${t`Il governo di ogni periodo è un’attribuzione del portale.`}</caption><thead><tr><th scope="col">${annual ? t`Anno` : t`Trimestre`}</th><th scope="col">${t`Governo`}</th>${geos.map(geo => `<th scope="col" class="${geo === "IT" ? "is-italy" : ""}">${escapeHtml(geoLabel(geo))}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>`;
+      tableEdge(table);
     };
     const setGovernment = (id: string): void => {
       highlight = id;
@@ -1162,12 +1224,17 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       leadFor: (government, span) => {
         const it = change("IT", span),
           eu = change("EU27_2020", span);
-        if (!it) return "";
-        const range = t`dal ${periodLabel(must(periods[span.base], "punto zero"))} al ${periodLabel(must(periods[it.end], "ultimo periodo"))}`;
-        const italy = grew(it.value);
-        const europe = eu ? t`; la media UE-27 ${grewF(eu.value)}` : "";
-        const sentence = t`${range}, con il ${governmentName(government)}, il PIL italiano ${italy}${europe}.`;
-        return `${sentence.charAt(0).toLocaleUpperCase(locale)}${sentence.slice(1)}`;
+        if (!it) return null;
+        const range = t`dal ${glossedPeriod(must(periods[span.base], "punto zero"))} al ${periodLabel(must(periods[it.end], "ultimo periodo"))}`;
+        const sentence = t`${range}, con il ${governmentName(government)}, il PIL italiano ${grew(it.value)}.`;
+        // Se la serie europea finisce in un altro trimestre lo si dice: la stessa frase farebbe
+        // passare per stesso periodo un confronto sbilanciato.
+        const more = !eu
+          ? ""
+          : eu.end === it.end
+            ? t`Nello stesso periodo la media UE-27 ${grewF(eu.value)}.`
+            : t`La media UE-27, fino al ${periodLabel(must(periods[eu.end], "ultimo periodo UE"))}, ${grewF(eu.value)}.`;
+        return { answer: `${sentence.charAt(0).toLocaleUpperCase(locale)}${sentence.slice(1)}`, more };
       }
     });
   }
@@ -1210,7 +1277,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
               const diff = item.to - item.from;
               const move = diff === 0 ? t`invariata` : t`${sign(diff)}${one.format(Math.abs(diff))}\u00a0punti`;
               const notes = [
-                t`da ${percent(item.from)} nel ${must(periods[span.base], "punto zero").year} a ${percent(item.to)} nel ${must(periods[item.end], "ultimo anno").year}`,
+                t`${fromPercent(item.from)} del ${must(periods[span.base], "punto zero").year} ${toPercent(item.to)} del ${must(periods[item.end], "ultimo anno").year}`,
                 shown(geo) ? "" : t`linea spenta nel grafico`
               ].filter(Boolean);
               return `<div><span>${escapeHtml(geoLabel(geo))}</span><b>${move}</b><small>${notes.join(" · ")}</small></div>`;
@@ -1221,11 +1288,17 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       leadFor: (government, span) => {
         const it = between("IT", span),
           eu = between("EU27_2020", span);
-        if (!it) return "";
+        if (!it) return null;
         const diff = it.to - it.from;
         const move =
           diff > 0 ? t`${one.format(Math.abs(diff))}\u00a0punti in più` : diff < 0 ? t`${one.format(Math.abs(diff))}\u00a0punti in meno` : t`invariata`;
-        return `${t`Con il ${governmentName(government)} la pressione fiscale è passata da ${percent(it.from)} nel ${must(periods[span.base], "punto zero").year} a ${percent(it.to)} nel ${must(periods[it.end], "ultimo anno").year}: ${move}.`}${eu ? ` ${t`Nella UE-27 è passata da ${percent(eu.from)} nel ${must(periods[span.base], "punto zero").year} a ${percent(eu.to)} nel ${must(periods[eu.end], "ultimo anno").year}.`}` : ""}`;
+        const startYear = must(periods[span.base], "punto zero").year;
+        return {
+          answer: t`Con il ${governmentName(government)} la pressione fiscale è passata ${fromPercent(it.from)} del ${startYear} ${toPercent(it.to)} del ${must(periods[it.end], "ultimo anno").year}: ${move}.`,
+          more: eu
+            ? t`Nella UE-27 è passata ${fromPercent(eu.from)} del ${startYear} ${toPercent(eu.to)} del ${must(periods[eu.end], "ultimo anno").year}.`
+            : ""
+        };
       }
     });
   }

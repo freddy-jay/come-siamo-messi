@@ -213,7 +213,8 @@ function expandedSankeyItems(ctx: AppContext, items: readonly SankeyItem[], sele
           id: item.id,
           childCode: detail.code,
           leafCode: child.code,
-          label: shortLabel(child.label, compactSankeyQuery.matches ? 18 : side === "destination" ? 47 : 31),
+          // Sul telefono il nome intero: va a capo in renderSankey invece di essere tagliato a 18 lettere.
+          label: compactSankeyQuery.matches ? tidyLabel(child.label) : shortLabel(child.label, side === "destination" ? 47 : 31),
           fullLabel: child.label,
           value: child.value,
           color: rampColor(ramp, childIndex, item.color),
@@ -224,7 +225,7 @@ function expandedSankeyItems(ctx: AppContext, items: readonly SankeyItem[], sele
       return {
         id: item.id,
         childCode: detail.code === "other" ? null : detail.code,
-        label: shortLabel(detail.label, compactSankeyQuery.matches ? 18 : 31),
+        label: compactSankeyQuery.matches ? tidyLabel(detail.label) : shortLabel(detail.label, 31),
         fullLabel: detail.label,
         value: detail.value,
         color: rampColor(ramp, index, item.color),
@@ -447,6 +448,25 @@ export interface SankeyKeyboardState {
   focus: number;
 }
 
+// Spezza un nome in righe non più larghe di width, misurandole con il carattere del grafico.
+// Una parola sola più larga resta intera: la tronca ECharts, ed è il caso raro.
+function wrapToWidth(text: string, width: number, font: string): readonly string[] {
+  const measure = document.createElement("canvas").getContext("2d");
+  if (!measure) return [text];
+  measure.font = font;
+  const lines: string[] = [];
+  let line = "";
+  for (const word of text.split(/\s+/).filter(Boolean)) {
+    const next = line ? `${line} ${word}` : word;
+    if (line && measure.measureText(next).width > width) {
+      lines.push(line);
+      line = word;
+    } else line = next;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
 export function renderSankey(ctx: AppContext): void {
   const { elements, state } = ctx;
   const index = state.displaySeries.findIndex(item => item.year === state.accountYear);
@@ -487,27 +507,38 @@ export function renderSankey(ctx: AppContext): void {
   if (!compact || state.accountFlowOpen) {
     const chart: EChartsInstance<SankeyDatum> =
       library.getInstanceByDom<SankeyDatum>(container) ?? library.init<SankeyDatum>(container, null, { renderer: "svg" });
+    const theme = siteTheme();
+    // Sul telefono il nome va a capo invece di essere tagliato: «Entrate tributa…» e «Spesa in
+    // conto…» non dicevano più quale voce fosse (HOME-42). Le righe si calcolano qui, misurate
+    // con il carattere vero del grafico, perché l'a capo di ECharts (overflow "break") spezza
+    // anche la riga della cifra e la spinge fuori dal riquadro.
+    const labelWidth = compact ? 88 : 175;
+    const lineHeight = compact ? 13 : 16;
+    const nameLines = (label: string): readonly string[] => (compact ? wrapToWidth(label, labelWidth, canvasFont(theme, true)) : [label]);
+    const tallest = Math.max(...[...sourceItems, ...destinationItems].map(item => nameLines(item.label).length), 1);
+    // Ogni voce è alta almeno quanto il suo nome e la sua cifra: con il nome su più righe le
+    // etichette di due voci vicine non si toccano.
+    const floorHeight = compact ? Math.max(28, (tallest + 1) * lineHeight + 4) : 34;
     // L'altezza cresce con le corsie del drill-down, così le etichette non si accavallano.
-    const containerHeight = Math.max(compact ? 400 : 500, maximumItems * (compact ? 40 : 48) + 130);
+    const containerHeight = Math.max(compact ? 400 : 500, maximumItems * (compact ? floorHeight + 12 : 48) + 130);
     container.style.height = `${containerHeight}px`;
     // Una voce piccolissima diventerebbe una striscia di pochi pixel con l'etichetta sopra
     // quella accanto: nel layout ogni voce vale almeno quanto serve a un'altezza leggibile.
     // Etichette e tooltip mostrano sempre il valore vero (_meta.value), non quello del layout.
     const usableHeight = containerHeight - 30 - (compact ? 10 : 16) * Math.max(0, maximumItems - 1);
-    const layoutFloor = (total * (compact ? 28 : 34)) / usableHeight;
+    const layoutFloor = (total * floorHeight) / usableHeight;
     const layoutValue = (item: SankeyItem): number => Math.max(item.value, layoutFloor, 1);
     container.setAttribute("aria-label", t`Flusso dalle entrate alle spese dello Stato nel ${selected.year}`);
     chart.resize();
-    const theme = siteTheme();
     // Il nome della voce in Titillium, la cifra sotto in Roboto Mono, come in tutti i grafici:
     // prima tutte e due le righe finivano nel carattere di ripiego del browser.
     const nodeLabel = (side: SankeySide): EChartsLabel => ({
       position: side === "source" ? "left" : "right",
       ...chartName(theme, true),
-      lineHeight: compact ? 13 : 16,
-      width: compact ? 88 : 175,
+      lineHeight,
+      width: labelWidth,
       overflow: "truncate",
-      formatter: (params: SankeyLabelParams): string => `${params.data._meta.label}\n{value|${formatBillions(params.data._meta.value)}}`,
+      formatter: (params: SankeyLabelParams): string => `${nameLines(params.data._meta.label).join("\n")}\n{value|${formatBillions(params.data._meta.value)}}`,
       rich: { value: chartNumber(theme, true, theme.sankey.note) }
     });
     const itemStyleFor = (item: SankeyItem): EChartsItemStyle =>
@@ -1311,6 +1342,13 @@ export function renderAccounts(ctx: AppContext): void {
   renderInflationNote(ctx);
   renderSankey(ctx);
   renderHistory(ctx);
+  // Un link che apre una voce (/?detail=currentSpending) porta alla voce: prima il dettaglio si
+  // apriva ma la pagina restava in cima, sotto il carosello, e chi seguiva il link non lo vedeva.
+  // Il carosello tiene già il suo posto prima di riempirsi, quindi l'arrivo non si sposta dopo.
+  if (isAccountDetailId(requestedDetail)) {
+    const detail = must(elements.sankeyDetail, "#sankey-detail");
+    if (!detail.hidden) detail.scrollIntoView({ block: "start", behavior: "instant" });
+  }
 }
 
 export function renderDriverPanel(ctx: AppContext): void {

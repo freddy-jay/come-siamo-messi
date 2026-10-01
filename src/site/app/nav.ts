@@ -242,7 +242,7 @@ export type ShareButton = Pick<HTMLButtonElement, "textContent" | "dataset">;
 // Condividi un indirizzo: navigator.share dove c'è (telefono), altrimenti la copia negli appunti.
 // In nessuno dei due casi si apre una finestra che il lettore non ha chiesto. Quando si copia e
 // c'è un pulsante, il pulsante lo dice per due secondi: senza, il tocco non risponde e il lettore
-// lo ripete. La usano il carosello della home e il piede delle schede.
+// lo ripete. La usa il piede delle schede.
 export function sharePage(url: string, button: ShareButton | null = null): void {
   if (typeof navigator.share === "function") {
     void navigator.share({ url });

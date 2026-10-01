@@ -818,7 +818,7 @@ html.nav-locked { overflow: hidden; }
   width: min(1320px, calc(100% - 64px));
   min-height: 420px;
   margin: 0 auto;
-  padding: 56px 0 40px;
+  padding: 40px 0 40px;
   display: flex;
   align-items: center;
 }
@@ -827,6 +827,9 @@ html.nav-locked { overflow: hidden; }
    è testo, e restare a 1050px dentro una sezione da 1320px lasciava una scheda tagliata
    sul bordo destro con lo spazio vuoto accanto. */
 .hero-copy { width: 100%; }
+/* Il titolo del sito e la riga che dice che cos'è, sopra il carosello: la frase resta corta di
+   riga come le altre frasi d'attacco, e lascia la prima scheda nella prima schermata. */
+.hero-lead { max-width: 720px; margin: 12px 0 24px; color: var(--ink-secondary); font-size: var(--type-lead); line-height: 1.55; text-wrap: pretty; }
 /* ---------------------------------------------------------------- il campo (FieldBox)
    Un campo si presenta sempre allo stesso modo: una scatola con l'etichetta dentro, sopra il
    valore ("Anno · 2025"). /europa e /redditi avevano l'etichetta sopra e un select a sé, due
@@ -863,7 +866,7 @@ html.nav-locked { overflow: hidden; }
 .analysis-card :is(h2, h3), .driver-head h3, .playground-head :is(h2, h3), .detail-copy h3, dialog h2, .account-head h2 {
   font: 700 var(--type-title-2)/1.1 var(--font-display); letter-spacing: var(--tracking-narrow); text-wrap: balance;
 }
-.question-slide h3, .inflation-panel :is(h2, h3), .tax-facts-grid h4, .atlas-card h3, .connection-card h3 {
+.question-slide h2, .inflation-panel :is(h2, h3), .tax-facts-grid h4, .atlas-card h3, .connection-card h3 {
   font: 700 var(--type-title-3)/1.15 var(--font-display); letter-spacing: var(--tracking-short); text-wrap: balance;
 }
 .next-grid h3, .tax-contrib h3, .detail-breakdown h4, .dataset-card h3, .empty-state h3, dialog h3,
@@ -890,8 +893,7 @@ html.nav-locked { overflow: hidden; }
 @media (min-width: 768px) {
   .question-carousel:empty { min-height: 585px; }
 }
-/* La riga sopra al carosello: a che punto si è e che si scorre. Sostituisce occhiello,
-   titolo e frase d'attacco: la prima cosa che si legge è la domanda della prima scheda. */
+/* La riga sopra al carosello, sotto il titolo del sito: quali schede si vedono e che si scorre. */
 .question-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
 /* Il contatore ha una classe sua e non riusa .eyebrow: là dentro `.eyebrow span` è il
    trattino blu decorativo da 22x2px, e il contatore è uno span — prendeva quello stile e
@@ -908,7 +910,7 @@ html.nav-locked { overflow: hidden; }
 .question-step:disabled { color: var(--muted); cursor: default; opacity: .45; }
 /* La fila si scorre anche da tastiera, quindi prende il fuoco: senza un contorno visibile
    chi naviga con il tasto tab non saprebbe dov’è arrivato. */
-.question-track { display: grid; grid-auto-flow: column; grid-auto-columns: min(326px, 84vw); gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 4px; }
+.question-track { display: grid; grid-auto-flow: column; grid-auto-columns: min(326px, 84vw); grid-template-rows: repeat(6, auto); gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 4px; }
 /* Su schermo largo le schede si dividono la fila in tre parti uguali invece di restare
    a 326px: con una larghezza fissa la quarta scheda restava tagliata a metà sul bordo
    destro, che si legge come un difetto e non come "ce n’è un’altra". Le schede oltre
@@ -917,17 +919,17 @@ html.nav-locked { overflow: hidden; }
   .question-track { grid-auto-columns: calc((100% - 24px) / 3); }
 }
 .question-track::-webkit-scrollbar { display: none; }
-/* space-between e non un margine automatico sul grafico: le schede sono alte uguali (le
-   decide la più alta, quella dei redditi, che ha la domanda su tre righe e la cifra su
-   due) e lo scarto va diviso fra tutti gli spazi invece di raccogliersi in un buco solo
-   sopra il grafico — sul telefono erano 130px di vuoto in mezzo a quattro schede su cinque. */
-.question-slide { scroll-snap-align: start; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+/* Le sei righe di ogni scheda (fonte, domanda, cifra, frase, grafico, comando) sono le sei righe
+   della fila (subgrid): ogni riga è alta quanto la più alta fra le schede, così cifre e grafici
+   stanno alla stessa altezza anche quando la cifra dei redditi («da 20.000 a 26.000 €») va su due
+   righe. Prima ogni scheda divideva lo scarto per conto suo e i grafici scendevano a scalini. */
+.question-slide { grid-row: 1 / span 6; scroll-snap-align: start; display: grid; grid-template-rows: subgrid; row-gap: 8px; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
 .question-slide:first-child { box-shadow: var(--elevation-medium); }
 .question-slide-source { margin: 0; color: var(--primary); font-size: 14px; font-weight: 700; }
-/* La domanda tiene sempre almeno due righe: a 1280px "Come cambia il lavoro in Italia?" ne
-   occupa una sola e la sua cifra saliva di 15px rispetto alle schede accanto. */
-.question-slide h3 { margin: 0; min-height: 2lh; }
-.question-slide-value { margin: 4px 0 0; min-height: 56px; color: var(--primary); font-family: var(--font-display); font-size: var(--type-hero-figure); font-weight: 700; line-height: 1.05; letter-spacing: var(--tracking-tight); }
+.question-slide h2 { margin: 0; }
+/* La riga della cifra è alta quanto la cifra più alta (i redditi vanno su due righe): una cifra
+   su una riga sola sta in fondo alla sua riga, attaccata alla frase che la spiega. */
+.question-slide-value { align-self: end; margin: 4px 0 0; color: var(--primary); font-family: var(--font-display); font-size: var(--type-hero-figure); font-weight: 700; line-height: 1.05; letter-spacing: var(--tracking-tight); }
 /* Mentre la cifra arriva la scheda tiene due righe: la classe dei redditi («da 20.000 a 26.000 €»)
    ne occupa due, e la fila, alta quanto la scheda più alta, cresceva di 45px all'arrivo dei dati. */
 .question-slide-value:has(.value-skeleton) { min-height: 2lh; }
@@ -935,13 +937,14 @@ html.nav-locked { overflow: hidden; }
 /* Il grafico della scheda porta gli anni sotto le barre: serve l'altezza per l'asse. */
 .question-slide-spark { height: 92px; }
 .question-slide-spark[hidden] { display: none; }
-.question-slide-actions { display: flex; align-items: center; gap: 8px; }
+/* Il comando resta nell'ultima riga anche quando il grafico manca (snapshot non arrivato). */
+.question-slide-actions { grid-row: 6; display: flex; align-items: center; gap: 8px; }
 .question-slide-open { flex: 1; min-height: 48px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-pill); background: var(--primary); color: var(--on-primary); font-size: 16px; font-weight: 700; text-decoration: none; }
-.question-slide-share { width: 48px; height: 48px; border: 1px solid var(--line-strong); border-radius: var(--radius-round); background: var(--card); color: var(--primary); font-size: 18px; cursor: pointer; }
 /* Gli indicatori portano dove dicono: sono pulsanti, con l'area toccabile a 44px attorno al
-   segno da 6px, così il bersaglio è quello del dito e il disegno resta quello di prima. */
-.question-dots { display: flex; justify-content: center; gap: 6px; margin-top: 4px; }
-.question-dot { width: 20px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+   segno da 6px, così il bersaglio è quello del dito e il disegno resta quello di prima. I 44px
+   valgono in larghezza e in altezza: larghi 20px, i bersagli dei punti vicini si toccavano. */
+.question-dots { display: flex; justify-content: center; gap: 0; margin-top: 4px; }
+.question-dot { width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 .question-dot::before { content: ""; width: 6px; height: 6px; border-radius: var(--radius-pill); background: var(--line-strong); transition: width .2s; }
 .question-dot.active::before { width: 20px; background: var(--ink); }
 
@@ -1020,6 +1023,8 @@ html.nav-locked { overflow: hidden; }
 .detail-breakdown > p { margin: 16px 0 0; color: var(--muted); font-size: 14px; }
 /* Sotto il diagramma, che cosa vuol dire «Da finanziare» (o l'avanzo). Prima qui c'erano tre
    tessere che ripetevano in grande le cifre della frase in cima alla scheda. */
+/* Chi arriva con un link a una voce (/?detail=…) vede il bordo della scheda, non il testo a filo. */
+#sankey-detail { scroll-margin-top: 24px; }
 .account-flow-note { margin: 0; padding: 16px 24px 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
 .history-panel { margin-top: 20px; padding: 40px; display: grid; grid-template-columns: .32fr .68fr; gap: 56px; border-radius: var(--radius); color: var(--on-dark); background: var(--surface-dark); }
 /* Il pannello resta scuro nei due temi: il negativo scritto a parole prende qui il gradino chiaro,
@@ -1048,9 +1053,9 @@ html.nav-locked { overflow: hidden; }
    riga sotto, e il rosso del negativo scritto a parole. Una variazione non prende mai colore. */
 .history-comparison b.is-negative { color: var(--negative-ink); }
 .history-comparison small { color: var(--on-dark-muted); font-size: 12px; }
-.account-source-note { margin-top: 20px; padding: 20px 4px 0; display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: start; color: var(--ink-secondary); font-size: 14px; }
+.account-source-note { margin-top: 20px; padding: 20px 4px 0; display: grid; grid-template-columns: 1fr; gap: 12px; align-items: start; color: var(--ink-secondary); font-size: 14px; }
 .account-source-note p { max-width: 770px; margin: 0; }
-.account-source-note a { display: block; color: var(--primary); font-weight: 700; text-align: right; }
+.account-source-note a { display: block; color: var(--primary); font-weight: 700; }
 /* Il rimando a Previsto e speso è la seconda frase della nota: segue la prima, non va a capo da solo. */
 .account-source-note p a { display: inline; }
 .analysis-section { padding-top: 20px; background: var(--paper); }
@@ -1845,8 +1850,6 @@ dialog h3 { margin-top: 32px; }
   .sankey-year { min-height: 44px; padding: 8px 12px; }
   .sankey-scroll { padding: 12px 8px 0; }
   .account-flow-note { padding: 12px 16px 16px; }
-  .account-source-note { grid-template-columns: 1fr; gap: 12px; }
-  .account-source-note a { text-align: left; }
   .history-panel { padding: 24px 20px; grid-template-columns: 1fr; gap: 32px; }
   .inflation-panel { padding: 24px 20px; grid-template-columns: 1fr; gap: 24px; }
   .inflation-panel.open { margin: 16px 16px; padding: 24px 40px 24px 20px; max-height: 1000px; }
@@ -2312,7 +2315,19 @@ dialog h3 { margin-top: 32px; }
 .come-va-legend i { display: inline-block; width: 16px; height: 0; margin-right: 8px; border-top: 3px solid currentColor; border-radius: var(--radius); vertical-align: middle; }
 .come-va-note { margin: 8px 0 12px; color: var(--ink-secondary); font-size: 14px; }
 .come-va-note:empty { display: none; }
+/* Una scheda bianca sola, come /pensioni: il fondo tinto di .analysis-card faceva della scheda
+   un secondo piano rispetto al titolo, e /pensioni no. */
+.come-va-card { background: var(--card); }
+/* Le pastiglie dei paesi accese sono blu primario, il colore dei comandi: accese in nero sembravano
+   un'altra cosa rispetto al resto della scheda. Il pallino porta un anello chiaro, o l'azzurro
+   dell'Italia sparirebbe nel blu del fondo. */
+.come-va-card .europe-history-legend button[aria-pressed="true"] { color: var(--on-primary); border-color: var(--primary); background: var(--primary); }
+.come-va-card .europe-history-legend button[aria-pressed="true"] i { box-shadow: 0 0 0 2px var(--on-primary); }
 .come-va-card .europe-history-details { margin: 8px 0 16px; }
+/* La tabella dei valori scorre di lato sul telefono: finché c'è altro oltre il bordo destro
+   (data-more, scritto da come-va.ts) le ultime colonne sfumano, e chi legge capisce che la tabella
+   continua. In fondo la sfumatura sparisce. La maschera usa solo l'opacità del colore. */
+.come-va-card .europe-table-scroll[data-more] { mask-image: linear-gradient(to right, var(--ink) calc(100% - 48px), transparent); }
 .come-va-card .europe-method { margin: 0 -32px; padding: 16px 32px; }
 .come-va-page .next-chapter { margin-top: 24px; }
 @media (max-width: 767px) {
@@ -2324,7 +2339,8 @@ dialog h3 { margin-top: 32px; }
   .come-va-values.values-3 b { font-size: clamp(16px, 5.4vw, 28px); }
   .come-va-values.values-2 b { font-size: clamp(20px, 6vw, 28px); }
   .come-va-chart { height: 320px; width: calc(100% + 24px); margin-inline: -12px; }
-  .come-va-chart.tall { height: 500px; }
+  /* Tre pannelli impilati: a 500px ognuno restava alto poco più di cento pixel. */
+  .come-va-chart.tall { height: 620px; }
   .come-va-card .europe-method { margin: 0 -20px; padding: 16px 20px; }
 }
 
@@ -2443,16 +2459,13 @@ dialog h3 { margin-top: 32px; }
 /* I due confronti sotto il grafico sono calcoli del portale, non righe della fonte. */
 .history-comparison-note { grid-column: 1 / -1; margin: 0; color: var(--on-dark-muted); font-size: 12px; }
 
-/* Home: elenco delle fonti della scheda del conto, richiudibile. */
-.account-sources summary { min-height: 44px; display: flex; align-items: center; justify-content: flex-end; color: var(--primary); font-weight: 700; cursor: pointer; }
-.account-sources ul { margin: 4px 0 0; padding: 0; display: grid; gap: 12px; justify-items: end; list-style: none; }
-.account-source-note .account-sources a { display: inline; text-align: right; }
-.account-sources small { display: block; color: var(--muted); font-size: 12px; text-align: right; }
-@media (max-width: 767px) {
-  .account-sources summary { justify-content: flex-start; }
-  .account-sources ul { justify-items: start; }
-  .account-sources small { text-align: left; }
-}
+/* Home: elenco delle fonti della scheda del conto, richiudibile. Sta sotto la nota, a tutta
+   larghezza, e si legge da sinistra a ogni larghezza, come già sul telefono: aperto nella colonna
+   stretta di destra lasciava un vuoto di 800px accanto a sei righe allineate a destra. */
+.account-sources summary { min-height: 44px; display: flex; align-items: center; color: var(--primary); font-weight: 700; cursor: pointer; }
+.account-sources ul { margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; justify-items: start; list-style: none; }
+.account-source-note .account-sources a { display: inline; }
+.account-sources small { display: block; color: var(--muted); font-size: 12px; }
 
 /* Home: il diagramma di flusso è raggiungibile con Tab, frecce per scorrere le voci. */
 

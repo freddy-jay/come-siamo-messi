@@ -12,8 +12,8 @@ import { renderEchartsSparkline, type MiniBar } from "./charts.ts";
 import { formatBillions, formatPersonCount, formatPersonRound, numberFormatter } from "./format.ts";
 import { localHref, t } from "./i18n.ts";
 import { onThemeChange } from "./theme-switch.ts";
-import { escapeHtml, escapeLabel, tidyLabel } from "../text.ts";
-import { NAV_LINKS, sharePage } from "./nav.ts";
+import { escapeLabel, tidyLabel } from "../text.ts";
+import { NAV_LINKS } from "./nav.ts";
 import { must, mustBe, SnapshotError } from "../errors.ts";
 import {
   isComeVaSnapshot,
@@ -272,13 +272,16 @@ function cardMarkup(card: QuestionCard, index: number): string {
   return (
     `<article class="question-slide" data-slide="${index}">` +
     `<p class="question-slide-source">${escapeLabel(card.source)}</p>` +
-    `<h3>${escapeLabel(link.question)}</h3>` +
+    // h2: sopra le schede c'è il titolo del sito (h1), e un h3 saltava un livello.
+    `<h2>${escapeLabel(link.question)}</h2>` +
     `<p class="question-slide-value" data-slide-value><span class="value-skeleton" aria-hidden="true"></span></p>` +
     `<p class="question-slide-lead" data-slide-lead>${escapeLabel(link.blurb)}</p>` +
     `<div class="question-slide-spark" data-slide-spark role="img" aria-label="${escapeLabel(t`Andamento degli ultimi anni`)}"></div>` +
+    // Un comando solo per scheda. Il ↗ rotondo «Condividi» è uscito: ↗ dice «si apre altrove», e
+    // senza navigator.share copiava il link senza dirlo. Si condivide dalla pagina aperta (su
+    // /pensioni ogni scheda ha il suo «Condividi» nel piede, che dice «Link copiato»).
     `<div class="question-slide-actions">` +
     `<a class="question-slide-open" href="${localHref(card.href)}">${escapeLabel(t`Apri la pagina`)}</a>` +
-    `<button type="button" class="question-slide-share" data-slide-share="${escapeHtml(card.href)}" aria-label="${t`Condividi questa domanda`}">↗</button>` +
     `</div></article>`
   );
 }
@@ -316,7 +319,7 @@ function drawSpark({ node, answer }: FilledCard, startYear: number | null): void
   // Il grafico prende il nome dalla domanda della sua scheda: cinque etichette identiche
   // ("Andamento degli ultimi anni") lasciavano chi legge con lo screen reader senza sapere
   // di quale scheda fosse il grafico appena annunciato.
-  const question = node.querySelector("h3")?.textContent ?? "";
+  const question = node.querySelector("h2")?.textContent ?? "";
   // La finestra vale per le serie storiche. La scheda dei redditi non ha anni sull’asse ma le
   // 34 classi di reddito del MEF, e tagliarle vorrebbe dire mostrarne una parte come se
   // fossero tutte.
@@ -409,7 +412,10 @@ function bindIndicators(track: HTMLElement, dots: HTMLElement, counter: HTMLElem
       node.classList.toggle("active", active);
       node.setAttribute("aria-current", String(active));
     });
-    if (counter) counter.textContent = t`Domanda ${index + 1} di ${slides.length}`;
+    // Il contatore dice le schede che si vedono, non solo la prima: con tre schede a schermo
+    // «Domanda 3 di 5» in fondo alla fila sembrava dire che 4 e 5 erano ancora da vedere.
+    const last = Math.min(index + slidesPerView(track, slides), slides.length);
+    if (counter) counter.textContent = last > index + 1 ? t`Domande ${index + 1}–${last} di ${slides.length}` : t`Domanda ${index + 1} di ${slides.length}`;
   };
   const refresh = (): void => {
     slides = trackSlides(track);
@@ -420,10 +426,6 @@ function bindIndicators(track: HTMLElement, dots: HTMLElement, counter: HTMLElem
   window.addEventListener("resize", refresh);
   refresh();
   return { refresh, slides: () => slides, current: () => leadingIndex(track, slides) };
-}
-
-function shareQuestion(href: string): void {
-  sharePage(new URL(localHref(href), window.location.origin).toString());
 }
 
 // Si porta in testa una scheda precisa, al suo scatto, senza chiedere un’animazione.
@@ -518,9 +520,6 @@ export function renderHomeCarousel(): void {
       steps();
       return;
     }
-    const share = target.closest("[data-slide-share]");
-    if (!share) return;
-    shareQuestion(must(mustBe(share, HTMLElement, "[data-slide-share]").dataset["slideShare"], "data-slide-share"));
   });
   // Gli snapshot arrivano dopo, uno per scheda e in parallelo: la home non aspetta nessuno
   // di loro per disegnarsi. Uno che non arriva lascia la scheda con la sua domanda e la sua

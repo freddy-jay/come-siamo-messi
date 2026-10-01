@@ -27,10 +27,10 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=209">
-    <link rel="stylesheet" href="/styles.css?v=209">
-    <script defer src="/vendor/echarts.min.js?v=209"></script>
-    <script type="module" src="/app.js?v=209"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=211">
+    <link rel="stylesheet" href="/styles.css?v=211">
+    <script defer src="/vendor/echarts.min.js?v=211"></script>
+    <script type="module" src="/app.js?v=211"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -59,10 +59,11 @@
     <main id="contenuto">
       <section class="hero" id="top">
         <div class="hero-copy">
-          <!-- The heading stays in the document but not on screen: the first thing you read is
-               the first card's question with its figure. Removing it outright would leave the
-               home page without a heading for search engines and screen readers. -->
-          <h1 class="visually-hidden">How are we doing? Italy&rsquo;s public accounts, one question at a time</h1>
+          <!-- The heading and one line saying what the site is and where the figures come from:
+               without them the first screen never said so. On a phone the first card and its
+               figure stay on the first screen. -->
+          <h1>How are we doing?</h1>
+          <p class="hero-lead">Italy&rsquo;s public accounts explained with official data: the State General Accounting Office, ISTAT, Eurostat, Banca d&rsquo;Italia, the Department of Finance and the Territorial Public Accounts.</p>
           <!-- The question carousel: one card per page, each with its answer in figures.
                app.js draws it (src/site/app/questions.ts) as soon as the home page loads. -->
           <div class="question-carousel" data-question-carousel></div>

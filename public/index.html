@@ -27,10 +27,10 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=209">
-    <link rel="stylesheet" href="/styles.css?v=209">
-    <script defer src="/vendor/echarts.min.js?v=209"></script>
-    <script type="module" src="/app.js?v=209"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=211">
+    <link rel="stylesheet" href="/styles.css?v=211">
+    <script defer src="/vendor/echarts.min.js?v=211"></script>
+    <script type="module" src="/app.js?v=211"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -59,11 +59,11 @@
     <main id="contenuto">
       <section class="hero" id="top">
         <div class="hero-copy">
-          <!-- Il titolo resta nel documento ma non a schermo: la prima cosa che si legge è la
-               domanda della prima scheda, con la sua risposta in cifre. Toglierlo del tutto
-               lascerebbe la home senza intestazione per i motori di ricerca e per chi legge
-               con lo screen reader. -->
-          <h1 class="visually-hidden">Come siamo messi? I conti pubblici italiani, una domanda alla volta</h1>
+          <!-- Il titolo e una riga che dice che cos'è il sito e da dove vengono i numeri: senza, la
+               prima schermata non lo diceva mai. Sul telefono la prima scheda e la sua cifra restano
+               nella prima schermata. -->
+          <h1>Come siamo messi?</h1>
+          <p class="hero-lead">I conti pubblici dell’Italia spiegati con i dati ufficiali: Ragioneria generale dello Stato, ISTAT, Eurostat, Banca d’Italia, Dipartimento delle Finanze e Conti pubblici territoriali.</p>
           <!-- Il carosello delle domande: una scheda per pagina, con la risposta in cifre.
                Lo disegna app.js (src/site/app/questions.ts) appena la home si carica. -->
           <div class="question-carousel" data-question-carousel></div>
