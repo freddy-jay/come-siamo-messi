@@ -825,7 +825,6 @@ export const EN: Readonly<Record<string, string>> = {
     "The groups for which the source does not publish every item in {0} are not shown: {1} out of {2}.",
   "Conti, titoli, fondi e assicurazioni": "Accounts, securities, funds and insurance",
   "{0}% in case": "{0}% in homes",
-  "La metà meno ricca": "The less wealthy half",
   "Il 10% più ricco": "The wealthiest 10%",
   "il resto è soprattutto in imprese, partecipazioni e attività finanziarie": "the rest is mostly in businesses, holdings and financial assets",
   "Tutte le famiglie": "All households",
@@ -867,7 +866,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Case a +10%": "Homes up 10%",
   "Case a +20%": "Homes up 20%",
   "Case a +30%": "Homes up 30%",
-  "per la famiglia media della fascia": "for the average household in the group",
   "Le quote": "The shares",
   "la fetta del totale in mano al 10% più ricco scenderebbe un po’: in proporzione guadagna meno delle altre fasce":
     "the slice of the total held by the richest 10% would fall slightly: in proportion, it gains less than the other groups",
@@ -1525,15 +1523,6 @@ export const EN: Readonly<Record<string, string>> = {
     "the average wealth of the richest 10% compared with that of the less wealthy half: a division between two published averages, a portal calculation",
   "Gini e distanza in euro rispondono a domande diverse: il Gini guarda le proporzioni (se tutti i patrimoni raddoppiassero non si muoverebbe), la distanza guarda gli euro (raddoppierebbe anche lei). Per questo possono raccontare storie diverse sullo stesso anno. In Italia dal 2010 sono saliti entrambi. Ogni anno è fotografato al quarto trimestre, come pubblica la Banca d’Italia. Le medie per fascia sono pubblicate dalla fonte; la sottrazione e il rapporto in volte sono calcoli del portale.":
     "The Gini index and the euro gap answer different questions: the Gini index looks at proportions (if everyone’s wealth doubled, it wouldn’t move), the gap looks at euros (it would double too). That’s why they can tell different stories about the same year. In Italy, both have risen since 2010. Each year is a snapshot of the fourth quarter, as Banca d’Italia publishes it. The averages by group are published by the source; the subtraction and the ratio in times over are portal calculations.",
-  "Quanto guadagnerebbe la famiglia media di ogni fascia nel {0}, in euro ({1})":
-    "How much the average household in each group would gain in {0}, in euros ({1})",
-  "fondo scala: il guadagno più alto con le case a +30%, {0}": "full scale: the highest gain with homes up 30%, {0}",
-  "+{0}% del patrimonio che ha già": "+{0}% of the wealth it already has",
-  "per la famiglia media della fascia · {0}": "for the average household in the group · {0}",
-  "pochi euro ma pari a +{0}% del patrimonio netto della famiglia media: quel poco che le resta, tolti i debiti, è quasi tutto casa · {1}":
-    "a few euros but equal to +{0}% of the average household’s net wealth: the little it has left, once debts are taken out, is almost all home · {1}",
-  "molti euro ma solo +{0}% del patrimonio netto della famiglia media: il grosso non è in case":
-    "many euros but only +{0}% of the average household’s net wealth: most of it isn’t in homes",
   "È una simulazione del portale, non un dato pubblicato: prendiamo l'ultimo anno disponibile e aumentiamo solo il valore delle abitazioni, tenendo fermo tutto il resto (affitti, mutui, altri prezzi, comportamenti). Chi ha quasi tutto in case guadagna pochi euro ma tanto in proporzione; chi ha molto altro guadagna molti euro ma pochi punti. Per questo un rincaro allarga le distanze in euro mentre avvicina le quote: lo stesso risultato trovato dal Tesoro della Nuova Zelanda, da cui viene l'idea. La percentuale è calcolata sul patrimonio netto, cioè dopo aver tolto mutui e altri debiti: per la metà meno ricca la casa da sola vale già più di tutto il patrimonio netto della fascia, quindi quel numero misura anche quanto la fascia è indebitata. Nella domanda «Com'è fatta questa ricchezza?» lo stesso rapporto è calcolato sulle attività totali, e viene più basso. E le fasce non distinguono chi la casa la possiede da chi è in affitto: per chi non possiede nulla, ogni rincaro allontana il primo gradino della scala.":
     "This is a portal simulation, not published data: we take the latest available year and increase only the value of homes, holding everything else fixed (rents, mortgages, other prices, behaviour). Those with almost everything in homes gain few euros but a lot in proportion; those with much else besides gain many euros but few points. That’s why a price rise widens the gap in euros while narrowing the shares: the same result found by the New Zealand Treasury, where the idea comes from. The percentage is calculated on net wealth, that is once mortgages and other debts have been taken out: for the less wealthy half the home alone is already worth more than the whole net wealth of the group, so that number also measures how indebted the group is. In the question «What is this wealth made of?» the same ratio is calculated on total assets, and comes out lower. And the groups don’t distinguish homeowners from renters: for those who own nothing, every price rise pushes the first rung of the ladder further away.",
   "gruppo di riferimento": "reference group",
@@ -1751,5 +1740,13 @@ export const EN: Readonly<Record<string, string>> = {
     "How much the State budgets for interest on the debt, year by year: in euros or as a share of final spending.",
   "Rispetto al {0}, primo anno della serie": "Compared with {0}, the first year of the series",
   "il {0} è il primo anno che Eurostat pubblica per questa scomposizione": "{0} is the first year Eurostat publishes for this breakdown",
-  "{0}: era {1}% nel {2}; variazione della quota, calcolo del portale": "{0}: it was {1}% in {2}; change in the share, calculated by this site"
+  "{0}: era {1}% nel {2}; variazione della quota, calcolo del portale": "{0}: it was {1}% in {2}; change in the share, calculated by this site",
+  "n.d. sul patrimonio che ha già": "n/a of the wealth it already has",
+  "+{0}% sul patrimonio che ha già": "+{0}% of the wealth it already has",
+  "Sulle barre il guadagno in euro, sulla stessa scala con le case a +10, +20 o +30%: il fondo è il guadagno più alto a +30%, {0}. Nei pulsanti, quanto vale sul patrimonio netto che la famiglia media della fascia ha già. Calcoli del portale.":
+    "On the bars, the gain in euros, on the same scale with homes at +10, +20 or +30%: the full scale is the highest gain at +30%, {0}. In the buttons, what it is worth against the net wealth the average household of the group already has. Calculated by this site.",
+  "Guadagno in euro della famiglia media di ogni fascia: {0}. Ogni fascia è anche un pulsante qui sotto, con il guadagno in percentuale del patrimonio che ha già.":
+    "Gain in euros for the average household of each group: {0}. Each group is also a button below, with the gain as a percentage of the wealth it already has.",
+  "Quanto guadagnerebbe la famiglia media di ogni fascia nel {0}": "How much the average household of each group would gain in {0}",
+  "guadagno della famiglia media della fascia · {0}": "gain for the average household of the group · {0}"
 };

@@ -1381,19 +1381,11 @@ html.nav-locked { overflow: hidden; }
 .bar-list-legend button[aria-pressed="true"] span { color: var(--on-selected); }
 .bar-list-detail { width: min(100%, 1020px); margin-top: 4px; padding: 16px 20px; border-left: var(--callout-rule) solid var(--primary); border-radius: 0 var(--radius) var(--radius) 0; background: var(--card); box-shadow: var(--elevation-medium); }
 .bar-list-detail p { margin: 0; color: var(--ink); font-size: 14px; line-height: 1.4; }
-/* Scena "E se le case valessero di più?": per ogni fascia due barrette, la quota di
-   oggi (grigia) e quella simulata (primaria), con i numeri sempre in testo pieno accanto. */
-.scenario-board { width: min(100%, 880px); display: grid; gap: 16px; }
+/* La legenda della vista "Confronta le fasce" (le barre di "E se le case valessero di più?" sono
+   quelle del grafico a voci, con le regole di .bar-list-*). */
 .scenario-legend { margin: 0 0 2px; display: flex; flex-wrap: wrap; gap: 8px 20px; color: var(--muted); font-size: 12px; font-weight: 700; }
 .scenario-legend span { display: inline-flex; align-items: center; gap: 8px; }
 .scenario-legend i { width: 16px; height: 8px; border-radius: var(--radius-pill); background: var(--line); }
-.scenario-legend i.after { background: var(--primary); }
-.scenario-row { display: grid; grid-template-columns: minmax(118px, 160px) 1fr auto; gap: 4px 16px; align-items: center; }
-.scenario-row > span { overflow: hidden; font-size: 14px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
-.scenario-bars { display: grid; gap: 2px; }
-.scenario-bars i { display: block; height: 8px; min-width: 5px; border-radius: var(--radius-pill); background: var(--line); }
-.scenario-bars i.after { background: var(--primary); }
-.scenario-row b { font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* Vista "Confronta le fasce": una barra al 100% per fascia, tre voci di attività.
    Stessi tre colori delle barre a tasselli del resto del portale. */
 .bandmix-board { width: min(100%, 880px); display: grid; gap: 16px; }
@@ -1880,11 +1872,8 @@ dialog h3 { margin-top: 32px; }
   .data-bubble { --size: 125px; }
   .bubble-columns { flex-direction: column; align-items: stretch; gap: 24px; }
   .bubble-columns > .bubble-group:first-child:not(:last-child) { padding-right: 0; padding-bottom: 20px; border-right: 0; border-bottom: 1px dashed var(--line); }
-  /* Sul telefono il nome della fascia sta sopra le barrette e i numeri sotto,
-     così le barre usano tutta la larghezza e nulla finisce tagliato. */
-  .scenario-board { width: 100%; }
-  .scenario-row { grid-template-columns: 1fr auto; }
-  .scenario-bars { grid-column: 1 / -1; }
+  /* Sul telefono il nome della fascia sta sopra la barra e i numeri sotto,
+     così la barra usa tutta la larghezza e nulla finisce tagliato. */
   .bandmix-board { width: 100%; }
   .bandmix-row { grid-template-columns: 1fr auto; }
   .bandmix-bar { grid-column: 1 / -1; }
@@ -2508,17 +2497,6 @@ dialog h3 { margin-top: 32px; }
 .scenario-legend i { width: 22px; height: 12px; border-radius: var(--radius); box-shadow: var(--inset-legend); }
 i.mix-financial { background: var(--accent); }
 
-/* Scena "E se le case valessero di più?": la barra parte da una base dritta (arrotondata
-   solo alla punta) e ha dietro la traccia grigia a tutta larghezza, così si vede da dove
-   parte la misura e quanto manca al fondo scala. */
-.scenario-bars { background: var(--track-fill); border-radius: 0 var(--radius) var(--radius) 0; }
-.scenario-bars i, .scenario-bars i.after { border-radius: 0 var(--radius) var(--radius) 0; }
-/* Unità, anno e modalità dei valori stavano nel testo più piccolo della scheda. */
-.scenario-board .scenario-legend { color: var(--ink); font-size: 14px; font-weight: 600; }
-/* La percentuale non è la grandezza disegnata dalla barra: va su una riga a sé, non
-   attaccata all'importo con un punto medio come nelle scene dove le due cose coincidono. */
-.scenario-row b { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
-.scenario-row b span:last-child { color: var(--muted); font-weight: 600; }
 
 /* I selettori di questa pagina portano nomi lunghi ("In affitto a prezzo di mercato",
    "Tutte le famiglie (totale)"): con la larghezza minima condivisa di 150px il valore

@@ -24,7 +24,7 @@ import type {
 } from "../types.ts";
 import { hasCompleteWealthGroups } from "../wealth-model.ts";
 import { cardToScrollTo, type SceneUrlValues } from "./chart-state.ts";
-import { type CategoryBarItem, categoryBarStage, echartsStage, mountCategoryBars, mountStageTimeLine } from "./charts.ts";
+import { type CategoryBarFigures, type CategoryBarItem, categoryBarStage, echartsStage, mountCategoryBars, mountStageTimeLine } from "./charts.ts";
 import { changePercent, countLabel, decimalFormatter, escapeHtml, escapeLabel, formatCompactMoney, formatPercent, percentText } from "./format.ts";
 import { LANG, t } from "./i18n.ts";
 import { euroValueModeNote, inflationFactor, realFactor, samePriceBasis } from "./inflation.ts";
@@ -795,10 +795,7 @@ function renderWealthDistributionScene(ctx: AppContext): SceneView {
   const items: readonly WealthDistributionItem[] = data.groups.flatMap(group => {
     const groupRow = group.years.find(item => item.year === year);
     if (groupRow?.shareOfNetWealth == null) return [];
-    const who =
-      group.key === "b50"
-        ? t`Le famiglie dalla prima alla 50ª su cento nella classifica del patrimonio`
-        : t`Le famiglie fra la ${group.fromPercentile}ª e la ${group.toPercentile}ª posizione su cento`;
+    const who = wealthGroupWho(group);
     return [
       {
         key: group.key,
@@ -844,7 +841,7 @@ function renderWealthDistributionScene(ctx: AppContext): SceneView {
     year: yearRow,
     // Le quote delle fasce sono quelle che la Banca d'Italia pubblica, non un calcolo del portale: la
     // riga sotto le barre lo dice.
-    stage: categoryBarStage(items, selected, t`Ricchezza netta per fascia di famiglie`, "slice", nationalTotal, "source"),
+    stage: categoryBarStage(items, selected, t`Ricchezza netta per fascia di famiglie`, { base: nationalTotal, sharesFrom: "source" }),
     mount: stage => {
       mountCategoryBars(
         ctx,
@@ -857,7 +854,7 @@ function renderWealthDistributionScene(ctx: AppContext): SceneView {
           // Il tocco su una barra va nell'URL subito, come i pulsanti sotto.
           document.dispatchEvent(new Event("capturepagestate"));
         },
-        nationalTotal
+        { base: nationalTotal }
       );
     },
     // La cifra grande è la fascia scelta, il 10% più ricco all'apertura: la domanda del titolo.
@@ -1124,6 +1121,14 @@ function wealthScenarioBands(data: WealthSnapshot, row: WealthSeriesRowWithScena
   });
 }
 
+// Chi sta in una fascia, senza cifre: il riquadro sotto le barre spiega la fascia scelta, le cifre
+// stanno sulla barra e nel pulsante.
+function wealthGroupWho(group: WealthGroup): string {
+  return group.key === "b50"
+    ? t`Le famiglie dalla prima alla 50ª su cento nella classifica del patrimonio`
+    : t`Le famiglie fra la ${group.fromPercentile}ª e la ${group.toPercentile}ª posizione su cento`;
+}
+
 function renderWealthScenarioScene(ctx: AppContext): SceneView {
   const data = wealthData(ctx);
   const years = data.series.filter(hasScenarioTotals);
@@ -1131,8 +1136,8 @@ function renderWealthScenarioScene(ctx: AppContext): SceneView {
   const pct = [10, 20, 30].includes(Number(selection["pct"])) ? Number(selection["pct"]) : 10;
   // La simulazione ripartisce di nuovo tutto il patrimonio netto fra le fasce: se ne manca
   // anche una il valore delle case è incompleto e ogni quota nuova sarebbe sbagliata.
-  // Si prende quindi l'ultimo anno completo, non l'ultimo pubblicato: la legenda e i
-  // riquadri dicono di quale anno si parla, quindi il salto indietro è dichiarato.
+  // Si prende quindi l'ultimo anno completo, non l'ultimo pubblicato: la risposta e la frase
+  // dell'immagine dicono di quale anno si parla, quindi il salto indietro è dichiarato.
   const complete = [...years]
     .reverse()
     .map(candidate => ({ row: candidate, bands: wealthScenarioBands(data, candidate) }))
@@ -1155,21 +1160,35 @@ function renderWealthScenarioScene(ctx: AppContext): SceneView {
   // non esiste, e mostrare solo le barre di mezzo direbbe un'altra cosa.
   if (!topBand || !bottomBand) return unavailableScene(t`Nessun anno con la ripartizione per fasce completa in questi dati.`, wealthSource(ctx));
   // Fondo scala fisso sul rincaro più alto simulabile (+30%): normalizzando sul massimo
-  // dello scenario scelto la percentuale si semplificava e il disegno restava identico
-  // passando da +10% a +30%, cioè il comando principale della scena sembrava rotto.
+  // dello scenario scelto il disegno restava identico passando da +10% a +30%, cioè il comando
+  // principale della scena sembrava rotto. È la base del grafico a voci.
   const fullScaleGain = Math.max(...gains.map(band => band.housingPerHousehold * 0.3 * factor));
-  const stage = `<div class="scenario-board">
-    <p class="scenario-legend"><span>${t`Quanto guadagnerebbe la famiglia media di ogni fascia nel ${row.year}, in euro (${euroValueModeNote(ctx, row.year)})`}</span><span>${t`fondo scala: il guadagno più alto con le case a +30%, ${formatCompactMoney(fullScaleGain)}`}</span></p>
-    ${gains
-      .map(
-        band => `<div class="scenario-row">
-      <span>${escapeLabel(band.short)}</span>
-      <div class="scenario-bars" aria-hidden="true"><i class="after" style="width:${Math.max((band.gain / fullScaleGain) * 100, 1)}%"></i></div>
-      <b><span>+${formatCompactMoney(band.gain)}</span>${band.relGain === null ? "" : `<span>${t`+${decimalFormatter.format(band.relGain)}% del patrimonio che ha già`}</span>`}</b>
-    </div>`
-      )
-      .join("")}
-  </div>`;
+  // Senza una scelta del lettore la risposta è la metà meno ricca: pochi euro, ma la fascia per
+  // cui il rincaro pesa di più sul patrimonio che ha già.
+  const selected = gains.find(band => band.key === selection["slice"]) ?? bottomBand;
+  const items: readonly CategoryBarItem[] = gains.map(band => {
+    const group = must(findWealthGroup(data, band.key), `fascia ${band.key}`);
+    return { key: band.key, short: band.short, label: `${wealthGroupWho(group)}.`, value: band.gain };
+  });
+  const selectedItem = must(
+    items.find(item => item.key === selected.key),
+    "fascia scelta"
+  );
+  // Ogni cifra un posto solo: il guadagno in euro sulla barra (e, per la fascia scelta, nella
+  // risposta), quanto vale sul patrimonio che la fascia ha già nel suo pulsante, il fondo scala
+  // nella riga sotto le barre. Prima la scena aveva barre sue, sottili, e la stessa cifra stava
+  // due volte (sulla barra e nelle cifre sotto).
+  const relGainOf = (item: CategoryBarItem): number | null => gains.find(band => band.key === item.key)?.relGain ?? null;
+  const figures: CategoryBarFigures = {
+    bar: item => `+${formatCompactMoney(item.value)}`,
+    button: item => {
+      const relGain = relGainOf(item);
+      return relGain === null ? t`n.d. sul patrimonio che ha già` : t`+${decimalFormatter.format(relGain)}% sul patrimonio che ha già`;
+    },
+    note: t`Sulle barre il guadagno in euro, sulla stessa scala con le case a +10, +20 o +30%: il fondo è il guadagno più alto a +30%, ${formatCompactMoney(fullScaleGain)}. Nei pulsanti, quanto vale sul patrimonio netto che la famiglia media della fascia ha già. Calcoli del portale.`,
+    aria: values =>
+      t`Guadagno in euro della famiglia media di ogni fascia: ${values}. Ogni fascia è anche un pulsante qui sotto, con il guadagno in percentuale del patrimonio che ha già.`
+  };
   return {
     controls: controlSelect(
       "pct",
@@ -1181,21 +1200,27 @@ function renderWealthScenarioScene(ctx: AppContext): SceneView {
       ],
       String(pct)
     ),
-    stage,
+    stage: categoryBarStage(items, selectedItem, t`Quanto guadagnerebbe la famiglia media di ogni fascia nel ${row.year}`, { base: fullScaleGain, figures }),
+    mount: stage => {
+      mountCategoryBars(
+        ctx,
+        stage,
+        items,
+        selectedItem.key,
+        key => {
+          selection["slice"] = key;
+          renderWealthExplorer(ctx, "scenario");
+          // Il tocco su una barra va nell'URL subito, come i pulsanti sotto.
+          document.dispatchEvent(new Event("capturepagestate"));
+        },
+        { base: fullScaleGain, figures }
+      );
+    },
     readout:
       metric(
-        t`La metà meno ricca`,
-        `+${formatCompactMoney(bottomBand.gain)}`,
-        bottomBand.relGain === null
-          ? t`per la famiglia media della fascia · ${euroValueModeNote(ctx, row.year)}`
-          : t`pochi euro ma pari a +${decimalFormatter.format(bottomBand.relGain)}% del patrimonio netto della famiglia media: quel poco che le resta, tolti i debiti, è quasi tutto casa · ${euroValueModeNote(ctx, row.year)}`
-      ) +
-      metric(
-        t`Il 10% più ricco`,
-        `+${formatCompactMoney(topBand.gain)}`,
-        topBand.relGain === null
-          ? t`per la famiglia media della fascia`
-          : t`molti euro ma solo +${decimalFormatter.format(topBand.relGain)}% del patrimonio netto della famiglia media: il grosso non è in case`
+        t`${selected.short}, ${row.year}`,
+        `+${formatCompactMoney(selected.gain)}`,
+        t`guadagno della famiglia media della fascia · ${euroValueModeNote(ctx, row.year)}`
       ) +
       // "po’" con l'apostrofo tipografico: tidyLabel rimette gli accenti alle etichette BDAP
       // scritte "Competitivita'", e con l'apostrofo dritto trasformava "un po'" in "un pò".
@@ -1206,7 +1231,7 @@ function renderWealthScenarioScene(ctx: AppContext): SceneView {
       ),
     boundary: t`È una simulazione del portale, non un dato pubblicato: prendiamo l'ultimo anno disponibile e aumentiamo solo il valore delle abitazioni, tenendo fermo tutto il resto (affitti, mutui, altri prezzi, comportamenti). Chi ha quasi tutto in case guadagna pochi euro ma tanto in proporzione; chi ha molto altro guadagna molti euro ma pochi punti. Per questo un rincaro allarga le distanze in euro mentre avvicina le quote: lo stesso risultato trovato dal Tesoro della Nuova Zelanda, da cui viene l'idea. La percentuale è calcolata sul patrimonio netto, cioè dopo aver tolto mutui e altri debiti: per la metà meno ricca la casa da sola vale già più di tutto il patrimonio netto della fascia, quindi quel numero misura anche quanto la fascia è indebitata. Nella domanda «Com'è fatta questa ricchezza?» lo stesso rapporto è calcolato sulle attività totali, e viene più basso. E le fasce non distinguono chi la casa la possiede da chi è in affitto: per chi non possiede nulla, ogni rincaro allontana il primo gradino della scala.`,
     amounts: "euro",
-    money: { year: row.year, nominalValue: (bottomBand.housingPerHousehold * pct) / 100, derived: true },
+    money: { year: row.year, nominalValue: (selected.housingPerHousehold * pct) / 100, derived: true },
     source: `${wealthSource(ctx)} · ${t`guadagni simulati: calcolo del portale`}`
   };
 }
@@ -1344,7 +1369,7 @@ function wealthUrlValues(ctx: AppContext, sceneId: WealthSceneId, restored: Scen
       return { focus: wealthUrlYears(data.series.filter(row => published(top, row.year) && published(bottom, row.year))) };
     }
     case "scenario":
-      return { pct: ["10", "20", "30"] };
+      return { pct: ["10", "20", "30"], slice: groupKeys };
     case "gradino": {
       const tenure = WEALTH_LADDER_TENURES.find(item => item.id === restored["tenure"]) ?? WEALTH_LADDER_TENURES[0];
       const rows = ctx.state.households?.series.filter(row => row[tenure.id] != null) ?? [];
@@ -1384,7 +1409,7 @@ export function createWealthPlayground(ctx: AppContext): PlaygroundController {
         composizione: { year: "anno", band: "fascia", slice: "voce" },
         quanto: { focus: "anno", measure: "misura" },
         distanza: { focus: "anno" },
-        scenario: { pct: "rincaro" },
+        scenario: { pct: "rincaro", slice: "voce" },
         gradino: { focus: "anno", tenure: "abitazione" },
         conti: { focus: "anno", measure: "misura" }
       },

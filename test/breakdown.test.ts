@@ -178,14 +178,14 @@ void test("le barre delle fasce dicono la quota della risposta, come la pubblica
     const label = must(/aria-label="([^"]*)"/.exec(markup)?.[1], "frase dell'immagine");
     return new Map(bars.map(bar => [bar.key, must(new RegExp(`${bar.short} ([\\d.,]+)%`).exec(label)?.[1], `quota di ${bar.key}`)]));
   };
-  const withBase = categoryBarStage(bars, top, "Ricchezza netta per fascia di famiglie", "slice", base, "source");
+  const withBase = categoryBarStage(bars, top, "Ricchezza netta per fascia di famiglie", { base, sharesFrom: "source" });
   const published = sharesOf(withBase);
   for (const bar of bars) assert.equal(published.get(bar.key), oneDecimal.format(bar.published), `${bar.key}: la barra dice la quota pubblicata`);
   assert.match(withBase, /<p class="bar-list-note">Quote come le pubblica la fonte\.<\/p>/, "la riga sotto le barre dice che le quote sono della fonte");
   assert.doesNotMatch(withBase, /calcolo del portale/, "e non le chiama un calcolo del portale");
   const publishedSum = bars.reduce((sum, bar) => sum + bar.published, 0);
   if (Math.abs(publishedSum - 100) >= 0.05) {
-    const withoutBase = sharesOf(categoryBarStage(bars, top, "Ricchezza netta per fascia di famiglie", "slice"));
+    const withoutBase = sharesOf(categoryBarStage(bars, top, "Ricchezza netta per fascia di famiglie"));
     assert.ok(
       bars.some(bar => withoutBase.get(bar.key) !== oneDecimal.format(bar.published)),
       "senza la base le quote si riportano a cento e almeno una cambia"
