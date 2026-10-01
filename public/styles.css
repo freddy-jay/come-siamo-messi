@@ -2774,7 +2774,7 @@ i.mix-financial { background: var(--accent); }
 .journey-chip:hover { border-color: var(--primary); }
 .journey-chip[aria-pressed="true"] { color: var(--on-primary); border-color: var(--primary); background: var(--primary); }
 .journey-chip[aria-pressed="true"] small { color: var(--on-primary); }
-[data-euro-journey] :is(button, summary, a):focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-offset); }
+[data-euro-journey] :is(button, summary, a, .journey-chart):focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-offset); }
 
 .journey-stage { padding: 16px; display: grid; gap: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
 .journey-coins-wrap { width: 100%; max-width: 460px; min-width: 0; margin-inline: auto; }

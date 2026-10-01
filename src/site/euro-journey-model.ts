@@ -265,32 +265,34 @@ export function basketComparison(snapshot: EuroJourneySnapshot, caseId: EuroJour
   };
 }
 
-// Le monete: 100 per il costo del lavoro, più quelle dei trasferimenti ricevuti. Si dividono con
-// il metodo dei resti più alti, così la somma è esatta e nessuna destinazione sparisce per un
-// arrotondamento se vale almeno mezza moneta.
+// Le monete. Cento sono il costo del lavoro: ognuna delle quattro uscite (contributi del datore,
+// contributi tuoi, imposte sul reddito, IVA e accise) si arrotonda per conto suo su quelle cento, e
+// quello che resta è la merce nel carrello, così la somma fa esattamente 100 e un'uscita che vale
+// almeno mezza moneta non sparisce. I trasferimenti ricevuti (assegni per i figli, altri
+// trasferimenti) non tolgono nulla alle uscite: aggiungono soltanto monete di merce, tratteggiate,
+// oltre le cento. Le monete di IVA e accise sono tutte quelle pagate sulla spesa, anche sulla
+// parte che viene dai trasferimenti: così la griglia intera (cento più le tratteggiate) torna al
+// centesimo con lo scontrino. Arrotondare ogni uscita da sola vuol dire che due profili con gli stessi
+// contributi hanno le stesse monete di contributi: prima si ridivideva tutto sul totale con i
+// trasferimenti, e poi anche un resto più alto in un'altra voce spostava la moneta, e la
+// famiglia, che ha lo stesso costo del lavoro dello stipendio medio, prendeva 25 monete di
+// contributi del datore invece di 24, mentre la risposta diceva «su 100» sopra 113 monete.
 export interface CoinAllocation {
+  // Le cento monete del costo del lavoro: le quattro uscite e la merce comprata con il resto.
   readonly counts: Readonly<Record<StepId, number>>;
+  // Le monete di merce in più, comprate con i trasferimenti ricevuti.
   readonly extra: number;
-  readonly total: number;
 }
+
+// Le quattro uscite, nell'ordine del viaggio: la quinta destinazione, la merce, è il resto.
+const OUTFLOW_IDS = ["employer", "employee", "incomeTax", "consumption"] as const satisfies readonly StepId[];
 
 export function allocateCoins(value: Journey): CoinAllocation {
   const amounts = stepAmounts(value);
-  const per100 = STEP_IDS.map(id => (amounts[id] / value.labourCost) * 100);
-  const exactTotal = per100.reduce((sum, item) => sum + item, 0);
-  const extra = Math.max(0, Math.round(exactTotal - 100));
-  const total = 100 + extra;
-  const scaled = per100.map(item => (item / exactTotal) * total);
-  const floors = scaled.map(item => Math.floor(item));
-  let missing = total - floors.reduce((sum, item) => sum + item, 0);
-  const order = scaled.map((item, index) => ({ index, remainder: item - Math.floor(item) })).sort((left, right) => right.remainder - left.remainder);
-  for (const { index } of order) {
-    if (missing <= 0) break;
-    floors[index] = (floors[index] ?? 0) + 1;
-    missing -= 1;
-  }
-  const [employer = 0, employee = 0, incomeTax = 0, consumption = 0, goods = 0] = floors;
-  return { counts: { employer, employee, incomeTax, consumption, goods }, extra, total };
+  const [employer = 0, employee = 0, incomeTax = 0, consumption = 0] = OUTFLOW_IDS.map(id => Math.round((amounts[id] / value.labourCost) * 100));
+  const goods = 100 - employer - employee - incomeTax - consumption;
+  const extra = Math.max(0, Math.round((value.transfers / value.labourCost) * 100));
+  return { counts: { employer, employee, incomeTax, consumption, goods }, extra };
 }
 
 // Il giorno di liberazione: se l'anno di lavoro pagasse prima contributi e tasse (al netto dei

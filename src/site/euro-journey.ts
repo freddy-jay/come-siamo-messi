@@ -30,7 +30,7 @@ import {
   type SavingsPoint,
   type StepId
 } from "./euro-journey-model.ts";
-import { initChart, keepChartFitted, scrollTable } from "./chart-frame.ts";
+import { fillScrollTable, initChart, keepChartFitted } from "./chart-frame.ts";
 import {
   axisLine,
   axisTicks,
@@ -159,14 +159,15 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
         return assertNever(id, "caseName");
     }
   };
+  // Una parola sola per la stessa cosa: «stipendio medio», spiegato nella frase d'apertura.
   const caseDetail = (id: EuroJourneyCaseId): string => {
     switch (id) {
       case "low":
-        return t`single, 67% del salario medio`;
+        return t`single, 67% dello stipendio medio`;
       case "average":
-        return t`single, salario medio`;
+        return t`single, lo stipendio medio`;
       case "high":
-        return t`single, 167% del salario medio`;
+        return t`single, 167% dello stipendio medio`;
       case "family":
         return t`un solo stipendio medio, due figli`;
       default:
@@ -205,7 +206,7 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
   const basketDetail = (id: BasketId): string => {
     switch (id) {
       case "average":
-        return t`IVA e accise, stima del portale`;
+        return t`(tutto quello che comprano le famiglie) IVA e accise, stima del portale`;
       case "fuel":
         return t`accisa e IVA`;
       case "food":
@@ -310,7 +311,8 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
       <details class="europe-history-details">
         <summary>${t`Apri tutti i valori`}</summary>
         <p class="journey-small" data-carts-method></p>
-        <div data-carts-table></div>
+        <p class="scroll-table-caption" aria-hidden="true" data-carts-caption></p>
+        <div class="europe-table-scroll" data-carts-table></div>
       </details>
     </article>
 
@@ -326,7 +328,8 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
         <div class="analysis-echart journey-chart" data-fuel-chart role="img"></div>
         <p class="analysis-play-hint">${t`Tocca un anno per vederne il litro qui sopra.`}</p>
         <p class="journey-small" data-fuel-latest></p>
-        <div data-fuel-table></div>
+        <p class="scroll-table-caption" aria-hidden="true" data-fuel-caption></p>
+        <div class="europe-table-scroll" data-fuel-table></div>
       </details>
     </article>
 
@@ -339,7 +342,8 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
       <p class="journey-small" data-history-note></p>
       <details class="europe-history-details">
         <summary>${t`Apri tutti i valori`}</summary>
-        <div data-history-table></div>
+        <p class="scroll-table-caption" aria-hidden="true" data-history-caption></p>
+        <div class="europe-table-scroll" data-history-table></div>
       </details>
     </article>
 
@@ -356,7 +360,8 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
         <div class="journey-legend" data-savings-legend></div>
         <div class="analysis-echart journey-chart" data-savings-chart role="img"></div>
         <div class="journey-rates" data-rates></div>
-        <div data-savings-table></div>
+        <p class="scroll-table-caption" aria-hidden="true" data-savings-caption></p>
+        <div class="europe-table-scroll" data-savings-table></div>
       </details>
     </article>
 
@@ -470,19 +475,28 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
 
   const renderCoins = (value: Journey): void => {
     const coins = allocateCoins(value);
-    const cells: string[] = [];
-    let index = 0;
-    for (const id of STEP_IDS) {
-      for (let count = 0; count < coins.counts[id]; count += 1) {
-        const extra = index >= 100;
-        cells.push(`<span class="journey-coin${extra ? " is-extra" : ""}" data-step="${id}"></span>`);
-        index += 1;
-      }
-    }
+    // Le cento monete del costo del lavoro, nell'ordine del viaggio; in fondo, tratteggiate, le
+    // monete dei trasferimenti ricevuti, che si spendono anche loro. Testo, legenda ed etichetta per i
+    // lettori di schermo contano tutti sulle stesse cento.
+    const cells = [
+      ...STEP_IDS.flatMap(id => Array.from({ length: coins.counts[id] }, () => `<span class="journey-coin" data-step="${id}"></span>`)),
+      ...Array.from({ length: coins.extra }, () => `<span class="journey-coin is-extra" data-step="goods"></span>`)
+    ];
     coinsNode.innerHTML = cells.join("");
+    const extraLabel =
+      coins.extra === 0
+        ? ""
+        : coins.extra === 1
+          ? t`In più c’è 1 moneta di trasferimenti ricevuti, che si spende anche lei.`
+          : t`In più ci sono ${coins.extra} monete di trasferimenti ricevuti, che si spendono anche loro.`;
     coinsNode.setAttribute(
       "aria-label",
-      t`${coins.counts.goods} monete su ${coins.total} arrivano nel carrello. ${coins.counts.employer} vanno in contributi del datore di lavoro, ${coins.counts.employee} in contributi a carico tuo, ${coins.counts.incomeTax} in imposte sul reddito e ${coins.counts.consumption} in ${consumptionName}.`
+      [
+        t`${coins.counts.goods} monete su 100 arrivano nel carrello. ${coins.counts.employer} vanno in contributi del datore di lavoro, ${coins.counts.employee} in contributi a carico tuo, ${coins.counts.incomeTax} in imposte sul reddito e ${coins.counts.consumption} in ${consumptionName}.`,
+        extraLabel
+      ]
+        .filter(Boolean)
+        .join(" ")
     );
     const note = part(root, "[data-extra-note]");
     note.hidden = coins.extra === 0;
@@ -502,9 +516,22 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
     const total = value.labourCost;
     const row = (label: string, amount: string, share: string, step: StepId | null, kind: "total" | "minus" | "plus" | "sum"): string =>
       `<tr class="is-${kind}"${step ? ` data-step="${step}"` : ""}><th scope="row">${step ? `<i class="journey-swatch" aria-hidden="true"></i>` : ""}${escapeHtml(label)}</th><td>${amount}</td><td>${share}</td></tr>`;
-    // Dal 2022 gli assegni per i figli sono l'assegno unico, che l'INPS paga a parte: il netto di
-    // Eurostat li comprende, la busta paga no. Con gli assegni la riga dice che cosa somma.
-    const netName = value.familyAllowances > 0 ? t`Netto più assegni per i figli` : t`Netto in busta paga`;
+    // Gli altri trasferimenti hanno una riga solo quando valgono almeno mezzo euro.
+    const hasOthers = value.otherTransfers >= 0.5;
+    // Un segno per nota, nell'ordine delle righe: * la prima, ** la seconda. Con lo stesso
+    // asterisco su due righe non si capiva quale nota andava con quale riga.
+    const othersMark = "*";
+    const consumptionMark = hasOthers ? "**" : "*";
+    // La riga di somma dice che cosa somma. Dal 2022 gli assegni per i figli sono l'assegno unico,
+    // che l'INPS paga a parte: il netto di Eurostat li comprende, la busta paga no; e gli altri
+    // trasferimenti, quando ci sono, stanno anche loro dentro il netto pubblicato.
+    const netName = hasOthers
+      ? value.familyAllowances > 0
+        ? t`Netto più assegni e altri trasferimenti`
+        : t`Netto più trasferimenti`
+      : value.familyAllowances > 0
+        ? t`Netto più assegni per i figli`
+        : t`Netto in busta paga`;
     const rows = [
       row(t`Costo del tuo lavoro`, euros(total), per100(total, total), null, "total"),
       row(stepName("employer"), `−${euros(value.employerContributions)}`, per100(value.employerContributions, total), "employer", "minus"),
@@ -514,18 +541,18 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
       ...(value.familyAllowances > 0
         ? [row(t`Assegni per i figli`, `+${euros(value.familyAllowances)}`, per100(value.familyAllowances, total), null, "plus")]
         : []),
-      ...(value.otherTransfers >= 0.5
-        ? [row(t`Altri trasferimenti*`, `+${euros(value.otherTransfers)}`, per100(value.otherTransfers, total), null, "plus")]
+      ...(hasOthers
+        ? [row(`${t`Altri trasferimenti`}${othersMark}`, `+${euros(value.otherTransfers)}`, per100(value.otherTransfers, total), null, "plus")]
         : []),
       row(netName, euros(value.net), per100(value.net, total), null, "sum"),
-      row(`${stepName("consumption")}*`, `−${euros(value.consumptionTaxes)}`, per100(value.consumptionTaxes, total), "consumption", "minus"),
+      row(`${stepName("consumption")}${consumptionMark}`, `−${euros(value.consumptionTaxes)}`, per100(value.consumptionTaxes, total), "consumption", "minus"),
       row(stepName("goods"), euros(value.goods), per100(value.goods, total), "goods", "sum")
     ];
     const notes = [
-      value.otherTransfers >= 0.5
-        ? t`* Altri trasferimenti: la parte del netto pubblicato che Eurostat non attribuisce a imposte, contributi o assegni per i figli.`
+      hasOthers
+        ? `${othersMark} ${t`Altri trasferimenti: la parte del netto pubblicato che Eurostat non attribuisce a imposte, contributi o assegni per i figli.`}`
         : "",
-      t`* IVA e accise: stima del portale, il ${percent(value.consumptionShare)} della spesa, cioè il gettito di IVA e accise diviso i consumi delle famiglie nel ${year}.`
+      `${consumptionMark} ${t`IVA e accise: stima del portale, il ${percent(value.consumptionShare)} della spesa, cioè il gettito di IVA e accise diviso i consumi delle famiglie nel ${year}.`}`
     ].filter(Boolean);
     part(root, "[data-receipt]").innerHTML = `
       <table class="journey-receipt">
@@ -622,7 +649,9 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
       ),
       ...comparison.missing.map(basket => `<tr><th scope="row">${escapeHtml(basketName(basket))}</th><td colspan="4">${t`n.d.`}</td></tr>`)
     ];
-    part(root, "[data-carts-table]").innerHTML = scrollTable(
+    fillScrollTable(
+      part(root, "[data-carts-caption]"),
+      part(root, "[data-carts-table]"),
       t`Su 100 € di costo del lavoro: ${caseName(caseId).toLowerCase()}, ${year}. Calcolo del portale su dati Eurostat e del Bollettino petrolifero della Commissione europea.`,
       `<tr><th scope="col">${t`Carrello`}</th><th scope="col">${t`Tasse sul prezzo`}</th><th scope="col">${t`Nel carrello`}</th><th scope="col">${t`IVA e accise`}</th><th scope="col">${t`Lavoro per 1 €`}</th></tr>`,
       tableRows.join("")
@@ -719,13 +748,21 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
       <p class="journey-small journey-litre-note">${t`Prezzo con e senza tasse: Bollettino petrolifero. Accisa e IVA le divide il portale, con l’aliquota IVA di legge.`}</p>`;
     part(root, "[data-fuel-legend]").innerHTML =
       `<span class="is-product"><i aria-hidden="true"></i>${t`Prodotto e distribuzione`}</span><span class="is-taxes"><i aria-hidden="true"></i>${t`Accisa e IVA`}</span>`;
-    part(root, "[data-fuel-chart]").setAttribute("aria-label", t`Prezzo medio di un litro di benzina e tasse, anno per anno dal ${firstFuelYear}`);
+    const fuelChartNode = part(root, "[data-fuel-chart]");
+    fuelChartNode.setAttribute("aria-label", t`Prezzo medio di un litro di benzina e tasse, anno per anno dal ${firstFuelYear}`);
+    // Il cursore da tastiera dice su quale anno si trova e che cosa c'è in quel litro.
+    if (charts.fuel !== null) {
+      fuelChartNode.setAttribute("aria-valuenow", String(row.year));
+      fuelChartNode.setAttribute("aria-valuetext", t`${row.year}: ${cents(litre.taxes)} di tasse su ${cents(litre.price)} al litro`);
+    }
     const latest = snapshot.fuel.latest;
     const now = litreBreakdown(latest.petrol, must(rateOn(snapshot.rates.vatStandard, latest.date), "IVA ordinaria nella settimana del Bollettino"));
     part(root, "[data-fuel-latest]").textContent =
       t`Nell’ultima settimana pubblicata, quella del ${longDate(latest.date)}, il litro costava ${cents(now.price)}, di cui ${cents(now.taxes)} di tasse.`;
     drawFuelChart(row.year);
-    part(root, "[data-fuel-table]").innerHTML = scrollTable(
+    fillScrollTable(
+      part(root, "[data-fuel-caption]"),
+      part(root, "[data-fuel-table]"),
       t`Benzina, media delle settimane dell’anno, euro al litro. Accisa e IVA sull’accisa sono calcoli del portale.`,
       `<tr><th scope="col">${t`Anno`}</th><th scope="col">${t`Prezzo`}</th><th scope="col">${t`Senza tasse`}</th><th scope="col">${t`Accisa`}</th><th scope="col">${t`IVA`}</th><th scope="col">${t`Tasse sul prezzo`}</th></tr>`,
       [...fuelYears]
@@ -741,7 +778,7 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
   // ---------------------------------------------------------------- 4. dal 2002 a oggi
   // La stessa unità delle monete e dei carrelli: euro che arrivano nel carrello su 100 euro di
   // lavoro. Le quattro serie si calcolano una volta: non dipendono dalle scelte del lettore.
-  const years = snapshot.cases[0]?.years.map(row => row.year) ?? [];
+  const years = must(snapshot.cases[0], "primo profilo").years.map(row => row.year);
   const historySeries = new Map(
     CASE_IDS.map(id => [
       id,
@@ -751,15 +788,19 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
       })
     ])
   );
-  const seriesOf = (id: EuroJourneyCaseId): readonly (number | null)[] => historySeries.get(id) ?? [];
+  const seriesOf = (id: EuroJourneyCaseId): readonly (number | null)[] => must(historySeries.get(id), `serie storica ${id}`);
   const valueIn = (id: EuroJourneyCaseId, when: number): number | null => seriesOf(id)[years.indexOf(when)] ?? null;
+  // Gli anni in cui Eurostat interrompe la serie: tutti segnati sul grafico e nella tabella. La
+  // validazione dello snapshot garantisce che ci sia almeno il 2024 (dall'OCSE al Centro comune di
+  // ricerca): se mancasse, qui ci si ferma invece di scrivere un anno inventato.
+  const breakYears = coverage.breakYears;
+  const firstBreak = must(breakYears[0], "prima interruzione di serie");
   const renderHistory = (caseId: EuroJourneyCaseId): void => {
     const firstYear = must(years[0], "primo anno");
-    const { breakYear } = coverage;
     // I confronti si fanno dentro lo stesso metodo di calcolo: dal 2024 Eurostat usa un altro
-    // modello, e un salto a cavallo del cambio non si legge come un cambio delle tasse. Se
-    // l'interruzione non c'è, il confronto arriva all'ultimo anno.
-    const endYear = breakYear !== null && breakYear - 1 > firstYear && breakYear <= year ? breakYear - 1 : year;
+    // modello, e un salto a cavallo del cambio non si legge come un cambio delle tasse. Il
+    // confronto si ferma all'anno prima della prima interruzione.
+    const endYear = firstBreak - 1 > firstYear && firstBreak <= year ? firstBreak - 1 : year;
     const first = valueIn(caseId, firstYear);
     const end = valueIn(caseId, endYear);
     const last = valueIn(caseId, year);
@@ -781,10 +822,14 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
       gapFirst === null || gapEnd === null
         ? ""
         : t`Fra stipendio basso e stipendio alto la distanza è passata da ${tenths(gapFirst)} a ${tenths(gapEnd)}\u00a0euro su 100.`;
+    // Le interruzioni che cadono dentro il grafico, ciascuna con la sua linea tratteggiata.
+    const shownBreaks = breakYears.filter(when => years.includes(when));
     part(root, "[data-history-note]").textContent =
-      breakYear === null || endYear === year || last === null
+      endYear === year || last === null
         ? ""
-        : t`Dal ${breakYear} Eurostat calcola in un altro modo (la linea tratteggiata): per questo i confronti si fermano al ${endYear}. Con il nuovo calcolo, nel ${year} ne arrivano ${tenths(last)} su 100.`;
+        : shownBreaks.length > 1
+          ? t`Dal ${firstBreak} Eurostat calcola in un altro modo (le linee tratteggiate segnano ogni interruzione): per questo i confronti si fermano al ${endYear}. Con il nuovo calcolo, nel ${year} ne arrivano ${tenths(last)} su 100.`
+          : t`Dal ${firstBreak} Eurostat calcola in un altro modo (la linea tratteggiata): per questo i confronti si fermano al ${endYear}. Con il nuovo calcolo, nel ${year} ne arrivano ${tenths(last)} su 100.`;
     const chartNode = part(root, "[data-history-chart]");
     chartNode.setAttribute("aria-label", answer.textContent);
     if (charts.history) {
@@ -824,20 +869,18 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
             // Gli spessori dell'Italia fra gli altri paesi (/europa, /crescita): 4 contro 1,75.
             lineStyle: chartLine(theme, id === caseId ? theme.primary : theme.aggregateGrey, id === caseId ? "focus" : "peer"),
             itemStyle: { color: id === caseId ? theme.primary : theme.aggregateGrey },
-            ...(id === caseId && breakYear !== null && years.includes(breakYear)
+            ...(id === caseId && shownBreaks.length > 0
               ? {
                   markLine: {
                     silent: true,
                     symbol: "none",
-                    data: [
-                      {
-                        xAxis: years.indexOf(breakYear),
-                        lineStyle: seriesBreak(theme),
-                        // In basso, dove l'asse da zero lascia spazio: in alto la scritta
-                        // copriva le linee sul telefono.
-                        label: { show: true, position: "insideStartTop", ...chartName(theme, false, theme.muted), formatter: t`nuovo modello` }
-                      }
-                    ]
+                    data: shownBreaks.map(when => ({
+                      xAxis: years.indexOf(when),
+                      lineStyle: seriesBreak(theme),
+                      // In basso, dove l'asse da zero lascia spazio: in alto la scritta
+                      // copriva le linee sul telefono.
+                      label: { show: true, position: "insideStartTop", ...chartName(theme, false, theme.muted), formatter: t`nuovo modello` }
+                    }))
                   }
                 }
               : {})
@@ -846,14 +889,16 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
         { notMerge: true }
       );
     }
-    part(root, "[data-history-table]").innerHTML = scrollTable(
-      t`Euro che arrivano nel carrello su 100 euro di costo del lavoro (spesa media). Calcolo del portale su dati Eurostat; dal ${breakYear ?? year} il modello di calcolo è un altro.`,
+    fillScrollTable(
+      part(root, "[data-history-caption]"),
+      part(root, "[data-history-table]"),
+      t`Euro che arrivano nel carrello su 100 euro di costo del lavoro (spesa media). Calcolo del portale su dati Eurostat; (b) segna gli anni in cui Eurostat interrompe la serie perché cambia il modello di calcolo.`,
       `<tr><th scope="col">${t`Anno`}</th>${CASE_IDS.map(id => `<th scope="col"${id === caseId ? ' class="is-italy"' : ""}>${escapeHtml(caseName(id))}</th>`).join("")}</tr>`,
       [...years]
         .reverse()
         .map(
           when =>
-            `<tr><th scope="row">${when}${breakYear === when ? " (b)" : ""}</th>${CASE_IDS.map(id => {
+            `<tr><th scope="row">${when}${breakYears.includes(when) ? " (b)" : ""}</th>${CASE_IDS.map(id => {
               const value = valueIn(id, when);
               return `<td${id === caseId ? ' class="is-italy"' : ""}>${value === null ? t`n.d.` : tenths(value)}</td>`;
             }).join("")}</tr>`
@@ -950,7 +995,9 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
         <li><b>${t`Titoli di Stato (BTP e BOT)`}</b>: ${snapshot.rates.governmentBonds.map(entry => `${rate(entry.rate)} (${escapeHtml(since(entry.since))})`).join(", ")}</li>
         <li>${t`Il bollo sugli investimenti non è contato: con il bollo il risultato sarebbe un po’ più basso.`}</li>
       </ul>`;
-    part(root, "[data-savings-table]").innerHTML = scrollTable(
+    fillScrollTable(
+      part(root, "[data-savings-caption]"),
+      part(root, "[data-savings-table]"),
       t`1.000 euro del ${coverage.startYear}, euro correnti. Rendimento: BTP decennale, media dell’anno (Eurostat). Inflazione: ISTAT, indice NIC. Scenario calcolato dal portale.`,
       `<tr><th scope="col">${t`Anno`}</th><th scope="col">${t`Rendimento`}</th><th scope="col">${t`Inflazione`}</th><th scope="col">${t`Stesse cose`}</th><th scope="col">${t`BTP netto`}</th><th scope="col">${t`Tasse pagate`}</th></tr>`,
       [...path]
@@ -985,13 +1032,18 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
     const rateItem = (label: string, entry: EuroJourneyRate): string =>
       `<li>${escapeHtml(label)}: ${escapeHtml(entry.reference)} · <a href="${escapeHtml(entry.url)}" target="_blank" rel="noreferrer">${siteName(entry.url)} ↗</a></li>`;
     const retrieved = longDate(snapshot.source.retrievedAt);
+    // Tutti gli anni che Eurostat segna come interruzione di serie, con il numero giusto.
+    const breakSentence =
+      breakYears.length === 1
+        ? t`Eurostat segnala il ${firstBreak} come interruzione di serie.`
+        : t`Eurostat segnala come interruzioni di serie gli anni ${breakYears.join(", ")}.`;
     part(root, "[data-method]").innerHTML = `
       <p class="eyebrow"><span></span> ${t`Fonte e metodo`}</p>
       <h2 id="journey-method-title">${t`Che cosa è fonte e che cosa è calcolo`}</h2>
       <div class="journey-method-grid">
         <div>
           <h3>${t`Dal costo del lavoro al netto`}</h3>
-          <p>${t`Costo del lavoro, stipendio lordo, contributi a carico del lavoratore, imposte sul reddito, assegni familiari e netto sono di Eurostat (${dataset("earnings")}): il modello fiscale con cui la Commissione europea confronta i paesi, per quattro casi tipo. Il salario medio è il lordo medio di chi lavora nell’industria e nei servizi (le sezioni da B a N della classificazione NACE; fino al 2007 da C a K): ${euros(earningsFor(findCase(snapshot, "average"), coverage.latestYear).gross)} l’anno nel ${coverage.latestYear}. I contributi del datore sono la differenza fra costo del lavoro e lordo. Fino al 2023 le stime sono dell’OCSE, dal 2024 del Centro comune di ricerca della Commissione (EUROMOD): Eurostat segnala il ${coverage.breakYear ?? 2024} come interruzione di serie. Verifica: il cuneo fiscale ricalcolato dal portale coincide con quello pubblicato da Eurostat (${dataset("taxWedge")}).`}</p>
+          <p>${t`Costo del lavoro, stipendio lordo, contributi a carico del lavoratore, imposte sul reddito, assegni familiari e netto sono di Eurostat (${dataset("earnings")}): il modello fiscale con cui la Commissione europea confronta i paesi, per quattro casi tipo. Lo stipendio medio è il lordo medio di chi lavora nell’industria e nei servizi (le sezioni da B a N della classificazione NACE; fino al 2007 da C a K): ${euros(earningsFor(findCase(snapshot, "average"), coverage.latestYear).gross)} l’anno nel ${coverage.latestYear}. I contributi del datore sono la differenza fra costo del lavoro e lordo. Fino al 2023 le stime sono dell’OCSE, dal 2024 del Centro comune di ricerca della Commissione (EUROMOD): ${breakSentence} Verifica: il cuneo fiscale ricalcolato dal portale coincide con quello pubblicato da Eurostat (${dataset("taxWedge")}).`}</p>
         </div>
         <div>
           <h3>${t`Dal netto al carrello`}</h3>
@@ -1055,7 +1107,12 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
       employee: t`${coins.counts.employee} vanno all’INPS dalla tua busta paga: i contributi a carico tuo.`,
       incomeTax: t`${coins.counts.incomeTax} sono imposte sul reddito.`,
       consumption: t`Quando spendi, ${coins.counts.consumption} finiscono in ${consumptionName}.`,
-      goods: t`Restano ${coins.counts.goods} monete di cose nel carrello.`
+      goods:
+        coins.extra === 0
+          ? t`Restano ${coins.counts.goods} monete di cose nel carrello.`
+          : coins.extra === 1
+            ? t`Restano ${coins.counts.goods} monete di cose nel carrello, più 1 tratteggiata: un trasferimento ricevuto, speso anche lui.`
+            : t`Restano ${coins.counts.goods} monete di cose nel carrello, più ${coins.extra} tratteggiate: i trasferimenti ricevuti, spesi anche loro.`
     };
     if (reducedMotion()) {
       captionNode.textContent = STEP_IDS.map(id => captions[id]).join(" ");
@@ -1107,14 +1164,40 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
     charts.fuel = chartOn("[data-fuel-chart]");
     const chart = charts.fuel;
     if (chart === null) return;
-    chart.getZr().on("click", event => {
-      const index = Math.round(chart.convertFromPixel({ xAxisIndex: 0 }, event.offsetX));
+    const pick = (index: number): void => {
       const picked = fuelYears[index]?.year;
-      if (picked === undefined) return;
+      if (picked === undefined || picked === fuelYear().year) return;
       root.dataset["journeyFuelYear"] = String(picked);
       renderFuel();
+    };
+    chart.getZr().on("click", event => {
+      pick(Math.round(chart.convertFromPixel({ xAxisIndex: 0 }, event.offsetX)));
     });
-    drawFuelChart(fuelYear().year);
+    // Da tastiera, come gli altri grafici del sito: il grafico è un solo stop di tabulazione, un
+    // cursore sugli anni; le frecce vanno all'anno prima e dopo, Home e Fine agli estremi.
+    const node = part(root, "[data-fuel-chart]");
+    node.tabIndex = 0;
+    node.setAttribute("role", "slider");
+    node.setAttribute("aria-orientation", "horizontal");
+    node.setAttribute("aria-valuemin", String(firstFuelYear));
+    node.setAttribute("aria-valuemax", String(must(fuelYears.at(-1), "ultimo anno dei carburanti").year));
+    node.addEventListener("keydown", event => {
+      const index = fuelYears.findIndex(item => item.year === fuelYear().year);
+      const next =
+        event.key === "ArrowLeft" || event.key === "ArrowDown"
+          ? Math.max(0, index - 1)
+          : event.key === "ArrowRight" || event.key === "ArrowUp"
+            ? Math.min(fuelYears.length - 1, index + 1)
+            : event.key === "Home"
+              ? 0
+              : event.key === "End"
+                ? fuelYears.length - 1
+                : null;
+      if (next === null) return;
+      event.preventDefault();
+      pick(next);
+    });
+    renderFuel();
   });
 
   renderCase();
@@ -1131,10 +1214,13 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
 // confronto nel tempo sta nella scheda storica, dove l'interruzione è segnata. Sta fuori da
 // mountEuroJourney perché vive nell'intestazione della pagina, sopra la scheda, e app.ts la
 // scrive anche se i grafici non partono.
-export function euroJourneyLead(snapshot: EuroJourneySnapshot, { t }: MountEuroJourneyOptions): string {
-  const latest = journey(snapshot, "average", COINS_BASKET, snapshot.coverage.latestYear);
+export function euroJourneyLead(snapshot: EuroJourneySnapshot, { t, locale }: MountEuroJourneyOptions): string {
+  const year = snapshot.coverage.latestYear;
+  const latest = journey(snapshot, "average", COINS_BASKET, year);
   if (latest === null) return "";
-  // Le monete del profilo medio: 100, perché i suoi trasferimenti non arrivano a mezza moneta.
+  // Le cento monete del costo del lavoro: quelle che arrivano nel carrello e le altre.
   const goods = allocateCoins(latest).counts.goods;
-  return t`Per chi guadagna lo stipendio medio: di 100 euro che il suo lavoro costa, nel carrello ne arrivano ${goods}. Gli altri ${100 - goods} vanno in contributi, imposte sul reddito, IVA e accise.`;
+  // «Stipendio medio» è la prima parola di gergo della pagina: la spiega la parentesi, con la cifra.
+  const gross = `${numberFormat(locale, { maximumFractionDigits: 0 }).format(latest.gross)}\u00a0€`;
+  return t`Per chi guadagna lo stipendio medio (${gross} lordi l’anno nel ${year}, la media di chi lavora nell’industria e nei servizi), di 100 euro che il suo lavoro costa, nel carrello ne arrivano ${goods}. Gli altri ${100 - goods} vanno in contributi, imposte sul reddito, IVA e accise.`;
 }

@@ -26,6 +26,7 @@ import type {
   EuroJourneySnapshot,
   EuroJourneyYield
 } from "../src/site/types.ts";
+import { averageRateInYear, litreBreakdown, rateOn } from "../src/site/euro-journey-model.ts";
 import { OfficialHostError, ScriptError, SnapshotShapeError } from "./errors.ts";
 import { isoUpdated, officialEurostatUrl } from "./sync-come-va.ts";
 import { parseWorkbook, type SheetRows, type Workbook } from "./sync-wealth.ts";
@@ -35,6 +36,11 @@ const API = "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/";
 
 // Il primo anno raccontato: il 2002, quando l'euro è arrivato nei portafogli.
 export const START_YEAR = 2002;
+
+// Il primo anno stimato dal Centro comune di ricerca della Commissione (EUROMOD) invece che
+// dall'OCSE: i metadati di Eurostat (earn_net_esms) dicono che per questo il 2024 è segnato "b".
+// La pagina racconta quel passaggio; se Eurostat smettesse di segnarlo, la validazione si ferma.
+export const JRC_FIRST_YEAR = 2024;
 
 // I quattro casi del modello fiscale, nell'ordine in cui la pagina li propone.
 export const CASES = [
@@ -430,10 +436,8 @@ function weeklyPrices(rows: SheetRows, column: string): Map<string, number> {
   return prices;
 }
 
-// Una settimana per l'Italia: il litro di benzina con e senza tasse, in euro al litro. Una
-// settimana in cui il prezzo con le tasse non supera quello senza non è un prezzo ma un errore
-// del foglio, e resta fuori dalle medie: il 1° aprile 2013 il file porta 193 euro per mille litri
-// in tutti e due i fogli, e contarla abbassava di tre centesimi la media della benzina del 2013.
+// Una settimana per l'Italia: il litro di benzina con e senza tasse, in euro al litro, per ogni
+// data che ha tutti e due i prezzi. Quali settimane sono prezzi veri lo decide plausibleWeeks.
 export function readFuelWeeks(workbook: Workbook): EuroJourneyFuelWeek[] {
   const withTaxes = workbook.get("Prices with taxes");
   const withoutTaxes = workbook.get("Prices wo taxes");
@@ -444,10 +448,45 @@ export function readFuelWeeks(workbook: Workbook): EuroJourneyFuelWeek[] {
   return [...gross]
     .flatMap(([date, priceWith]): EuroJourneyFuelWeek[] => {
       const priceWithout = net.get(date);
-      if (priceWithout === undefined || !(priceWith > priceWithout)) return [];
+      if (priceWithout === undefined) return [];
       return [{ date, petrol: { withTaxes: litre(priceWith), withoutTaxes: litre(priceWithout) } }];
     })
     .sort((left, right) => (left.date < right.date ? -1 : left.date > right.date ? 1 : 0));
+}
+
+// L'accisa che un prezzo implica, in euro al litro: prezzo con le tasse diviso (1 + IVA ordinaria
+// di quel giorno) meno prezzo senza tasse. È la stessa scomposizione del litro che fa la pagina.
+export function impliedExcise(price: EuroJourneyFuelPrice, date: string): number {
+  const vat = rateOn(RATES.vatStandard, date);
+  if (vat === null) throw new ScriptError(`Aliquota IVA ordinaria mancante il ${date}`);
+  return litreBreakdown(price, vat).excise;
+}
+
+// La fascia in cui l'accisa implicita di una settimana è un prezzo vero. Sulle 1.086 settimane del
+// file letto il 30 settembre 2026 va da 0,473 (primavera 2026) a 0,731 euro al litro (2014): fuori
+// dalla fascia c'era solo il 1° aprile 2013, con 193 euro per mille litri in tutti e due i fogli.
+export const EXCISE_RANGE = { min: 0.4, max: 0.9 } as const;
+
+export function excisePlausible(excise: number): boolean {
+  return excise >= EXCISE_RANGE.min && excise <= EXCISE_RANGE.max;
+}
+
+// Le settimane che sono prezzi veri e quelle che sono errori del foglio: il prezzo con le tasse
+// deve superare quello senza, e l'accisa implicita deve stare nella fascia. Le scartate restano
+// fuori dalle medie e anche dall'ultima settimana, e la sincronizzazione le elenca.
+export interface FuelWeekSplit {
+  readonly kept: readonly EuroJourneyFuelWeek[];
+  readonly dropped: readonly EuroJourneyFuelWeek[];
+}
+
+export function plausibleWeeks(weeks: readonly EuroJourneyFuelWeek[]): FuelWeekSplit {
+  const kept: EuroJourneyFuelWeek[] = [];
+  const dropped: EuroJourneyFuelWeek[] = [];
+  for (const week of weeks) {
+    const valid = week.petrol.withTaxes > week.petrol.withoutTaxes && excisePlausible(impliedExcise(week.petrol, week.date));
+    (valid ? kept : dropped).push(week);
+  }
+  return { kept, dropped };
 }
 
 // Le medie annue delle settimane pubblicate, per i soli anni conclusi: l'anno dell'ultima
@@ -496,25 +535,36 @@ export function buildSnapshot({ csvByDataset, fuelWeeks, oilBulletinFile, retrie
   const allCases = CASES.map(spec => buildCase(tables.earnings, spec));
   const allConsumption = buildConsumption(tables.taxes, tables.consumption);
   // L'ultimo anno raccontato è quello che hanno tutti: i quattro casi e i consumi. Se Eurostat
-  // pubblica un anno di redditi prima dei conti nazionali, quell'anno aspetta.
-  const lastYears = [...allCases.map(item => item.years.at(-1)?.year ?? START_YEAR), allConsumption.at(-1)?.year ?? START_YEAR];
+  // pubblica un anno di redditi prima dei conti nazionali, quell'anno aspetta. Un elenco vuoto
+  // ferma la sincronizzazione qui, con il suo nome, invece di diventare un anno inventato.
+  const lastYearOf = (years: readonly { readonly year: number }[], what: string): number => {
+    const last = years.at(-1);
+    if (last === undefined) throw new ScriptError(`Nessun anno pubblicato per ${what}`);
+    return last.year;
+  };
+  const lastYears = [...allCases.map(item => lastYearOf(item.years, item.code)), lastYearOf(allConsumption, "i consumi")];
   const latestYear = Math.min(...lastYears);
   const inWindow = (year: number): boolean => year >= START_YEAR && year <= latestYear;
   const cases = allCases.map(item => ({ ...item, years: item.years.filter(row => inWindow(row.year)) }));
   const consumption = allConsumption.filter(row => inWindow(row.year));
-  const breakYear = cases.flatMap(item => item.years.filter(row => row.flag.includes("b")).map(row => row.year)).sort((left, right) => left - right)[0] ?? null;
+  // Tutti gli anni che Eurostat segna come interruzione di serie in almeno un caso, una volta sola
+  // e in ordine: la pagina li segna tutti, non solo il primo.
+  const breakYears = [...new Set(cases.flatMap(item => item.years.filter(row => row.flag.includes("b")).map(row => row.year)))].sort(
+    (left, right) => left - right
+  );
+  const fuel = buildFuel(fuelWeeks);
   const snapshot: EuroJourneySnapshot = {
     source: {
       label: "Eurostat · Commissione europea",
       retrievedAt,
       datasets: SOURCE_DATASETS.map(spec => ({ id: spec.id, code: spec.code, apiUrl: queryUrl(spec), updated: updatedOf(tables[spec.id]) })),
-      oilBulletin: { pageUrl: OIL_BULLETIN_PAGE, fileUrl: oilBulletinFile, latestWeek: fuelWeeks.at(-1)?.date ?? "" },
+      oilBulletin: { pageUrl: OIL_BULLETIN_PAGE, fileUrl: oilBulletinFile, latestWeek: fuel.latest.date },
       laws: LAWS
     },
-    coverage: { startYear: START_YEAR, latestYear, breakYear },
+    coverage: { startYear: START_YEAR, latestYear, breakYears },
     cases,
     consumption,
-    fuel: buildFuel(fuelWeeks),
+    fuel,
     bondYields: buildYields(tables.bondYield),
     rates: RATES
   };
@@ -551,6 +601,19 @@ export function validateSnapshot(snapshot: EuroJourneySnapshot, publishedWedge: 
   const { coverage } = snapshot;
   if (!Number.isFinite(Date.parse(snapshot.source.retrievedAt))) fail("retrievedAt non valido");
   if (coverage.startYear !== START_YEAR || coverage.latestYear < 2024) fail(`Copertura inattesa: ${coverage.startYear}–${coverage.latestYear}`);
+  // Le interruzioni di serie: in ordine, una volta sola, dentro la finestra; fra queste il
+  // passaggio al Centro comune di ricerca; e ogni anno segnato "b" in un caso è nell'elenco.
+  const { breakYears } = coverage;
+  const ordered = breakYears.every(
+    (year, index) => year >= coverage.startYear && year <= coverage.latestYear && (index === 0 || year > (breakYears[index - 1] ?? Number.POSITIVE_INFINITY))
+  );
+  if (!ordered) fail(`Interruzioni di serie non valide: ${breakYears.join(", ")}`);
+  if (!breakYears.includes(JRC_FIRST_YEAR)) fail(`Manca l'interruzione di serie del ${JRC_FIRST_YEAR}, il passaggio dall'OCSE al Centro comune di ricerca`);
+  for (const item of snapshot.cases) {
+    for (const row of item.years) {
+      if (row.flag.includes("b") && !breakYears.includes(row.year)) fail(`Interruzione di serie del ${row.year} (${item.code}) non segnata`);
+    }
+  }
   for (const spec of SOURCE_DATASETS) {
     const dataset = snapshot.source.datasets.find(item => item.id === spec.id);
     if (dataset?.code !== spec.code || dataset.apiUrl !== queryUrl(spec) || !/^\d{4}-\d{2}-\d{2}$/.test(dataset.updated)) fail(`Fonte non valida: ${spec.id}`);
@@ -617,12 +680,20 @@ export function validateSnapshot(snapshot: EuroJourneySnapshot, publishedWedge: 
     )
   )
     fail("Anni della benzina incompleti");
+  // Le medie dell'anno e l'ultima settimana passano la stessa prova delle settimane: un'accisa
+  // implicita fuori dalla fascia vuol dire che i due prezzi della fonte non tornano con l'IVA.
   for (const row of fuelYears) {
-    if (row.weeks < 40 || !(row.petrol.withTaxes > row.petrol.withoutTaxes && row.petrol.withoutTaxes > 0))
-      fail(`Prezzi della benzina non validi nel ${row.year}`);
+    const excise = litreBreakdown(row.petrol, averageRateInYear(snapshot.rates.vatStandard, row.year)).excise;
+    if (row.weeks < 40 || !(row.petrol.withTaxes > row.petrol.withoutTaxes && row.petrol.withoutTaxes > 0) || !excisePlausible(excise))
+      fail(`Prezzi della benzina non validi nel ${row.year}: accisa implicita ${excise.toFixed(3)}`);
   }
   const { latest } = snapshot.fuel;
-  if (latest.date !== snapshot.source.oilBulletin.latestWeek || !(latest.petrol.withTaxes > latest.petrol.withoutTaxes)) fail("Ultima settimana non valida");
+  if (
+    latest.date !== snapshot.source.oilBulletin.latestWeek ||
+    !(latest.petrol.withTaxes > latest.petrol.withoutTaxes) ||
+    !excisePlausible(impliedExcise(latest.petrol, latest.date))
+  )
+    fail("Ultima settimana non valida");
   const yields = snapshot.bondYields;
   if (
     !contiguous(
@@ -665,9 +736,13 @@ export async function syncEuroJourney({ output = OUTPUT, fetchImpl = fetch }: Sy
   const { earnings, taxWedge, taxes, consumption, bondYield } = csvByDataset;
   if (earnings === undefined || taxWedge === undefined || taxes === undefined || consumption === undefined || bondYield === undefined)
     throw new ScriptError("CSV Eurostat mancante");
+  const { kept, dropped } = plausibleWeeks(readFuelWeeks(parseWorkbook(buffer)));
+  // Le settimane scartate si dicono, con i loro prezzi: se un giorno fossero molte, il file è cambiato.
+  for (const week of dropped)
+    console.log(`Bollettino petrolifero: settimana del ${week.date} scartata (${week.petrol.withTaxes} con tasse, ${week.petrol.withoutTaxes} senza)`);
   const snapshot = buildSnapshot({
     csvByDataset: { earnings, taxWedge, taxes, consumption, bondYield },
-    fuelWeeks: readFuelWeeks(parseWorkbook(buffer)),
+    fuelWeeks: kept,
     oilBulletinFile: fileUrl.href
   });
   await mkdir(dirname(output), { recursive: true });
