@@ -2265,7 +2265,13 @@ dialog h3 { margin-top: 32px; }
 .regions-chart.tall { height: 600px; }
 /* I comandi di una scheda stanno sotto il grafico, nel posto della fila degli anni: i menu sono
    scatole affiancate finché c'è spazio, le pillole (Mostra, Misura) larghe quanto i loro nomi. */
-.regions-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); align-items: start; gap: 12px; }
+.regions-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 280px)); align-items: start; gap: 12px; }
+/* Con le schede a una colonna il menu dell'anno, da solo nel suo posto, si allargava a tutta la
+   scheda (1.180px a 1280): le colonne si fermano a 280px, e da 768px il posto dei comandi si allinea
+   alla colonna del grafico, come il palco. */
+@media (min-width: 768px) {
+  .playground-split > .playground-years.regions-controls { padding-inline: max(16px, calc((100% - 1020px) / 2)); }
+}
 .regions-controls .view-switch { grid-column: 1 / -1; justify-self: start; max-width: 100%; }
 .regions-stage-inner > .regions-controls { margin-top: 16px; }
 /* La tabella sta nel piede della scheda, che è una griglia: senza min-width: 0 la colonna si
