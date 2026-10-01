@@ -603,10 +603,10 @@ function renderDebtMaturityScene(ctx: AppContext): SceneView {
     }
   ];
   const pick = pickBreakdown(items, selection["slice"], must(items[0], "prima voce della scomposizione per durata"));
-  const { selected, total } = pick;
-  const shortTermShare = (must(items[0], "voce del debito a breve termine").value / total) * 100;
-  // Il riquadro del breve termine porta il confronto con il primo anno pubblicato, che è la sola
-  // notizia contenuta in una serie di sei anni: con "Fino a 1 anno" scelto non ripete la risposta.
+  const { selected } = pick;
+  // Sotto il grafico resta solo la cifra che il grafico non ha: la quota a breve termine del primo
+  // anno pubblicato, la sola notizia di una serie di sei anni. Quella dell'anno scelto sta sulla
+  // barra «Fino a 1 anno» (e nella risposta, all'apertura): ripeterla qui la scriveva tre volte.
   const firstRow = must(rows[0], "primo anno della scomposizione per durata");
   const shareIn = (source: DebtMaturityRow, key: DebtMaturityKey): number =>
     (source[key] / DEBT_MATURITY_KEYS.reduce<number>((sum, field) => sum + source[field], 0)) * 100;
@@ -625,13 +625,13 @@ function renderDebtMaturityScene(ctx: AppContext): SceneView {
     },
     readout:
       debtSliceAnswer(ctx, pick, row, DEBT_MATURITY_KEYS) +
-      metric(
-        t`Debito a breve termine`,
-        `${decimalFormatter.format(shortTermShare)}%`,
-        shortTermThen === null
-          ? t`emesso con durata originaria entro l’anno; è il primo anno pubblicato`
-          : t`emesso con durata originaria entro l’anno; era ${decimalFormatter.format(shortTermThen)}% nel ${firstRow.year} (calcolo del portale)`
-      ),
+      (shortTermThen === null
+        ? ""
+        : metric(
+            t`Fino a 1 anno, ${firstRow.year}`,
+            `${decimalFormatter.format(shortTermThen)}%`,
+            t`il debito a breve termine nel primo anno pubblicato, calcolo del portale; quello del ${row.year} è sulla sua barra qui sopra`
+          )),
     // Due paragrafi invece di un muro di nove righe sul telefono, e senza la prima frase:
     // l'occhiello sopra il grafico dice già che è la durata all'emissione.
     boundary:

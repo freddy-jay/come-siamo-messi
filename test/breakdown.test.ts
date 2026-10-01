@@ -158,12 +158,13 @@ function install(name: string, value: unknown): void {
   Object.defineProperty(globalThis, name, { value, configurable: true, writable: true, enumerable: true });
 }
 
-// Il grafico a voci stesso: sotto le barre categoryBarStage scrive un pulsante per voce (le voci per
-// tastiera e lettori di schermo), con la quota che la barra disegna. Con il patrimonio di tutte le
-// famiglie come base, il pulsante del 10% più ricco dice 60,6% come la risposta; senza, 60,7%. Al
-// caricamento app/charts.ts legge la lingua della pagina e i colori del foglio di stile: riceve un
-// documento finto con quel poco, installato prima di importarlo.
-void test("sotto le barre delle fasce il grafico scrive la quota della risposta, non una riportata a cento", async () => {
+// Il grafico a voci stesso: categoryBarStage scrive le quote delle barre nella frase dell'immagine
+// (quella che lo screen reader legge, con le stesse cifre disegnate sulle barre) e, sotto le barre, da
+// dove vengono. Con il patrimonio di tutte le famiglie come base il 10% più ricco dice 60,6% come la
+// risposta; senza, 60,7%. Le quote delle fasce sono quelle pubblicate: la riga sotto le barre non le
+// chiama un calcolo del portale. Al caricamento app/charts.ts legge la lingua della pagina e i colori
+// del foglio di stile: riceve un documento finto con quel poco, installato prima di importarlo.
+void test("le barre delle fasce dicono la quota della risposta, come la pubblica la fonte", async () => {
   install("document", { documentElement: { lang: "it" } });
   install("getComputedStyle", () => ({ getPropertyValue: (): string => "1px" }));
   install("window", globalThis);
@@ -173,16 +174,15 @@ void test("sotto le barre delle fasce il grafico scrive la quota della risposta,
     bars.find(bar => bar.key === "d10"),
     "il 10% più ricco"
   );
-  const sharesOf = (markup: string): Map<string, string> =>
-    new Map(
-      [...markup.matchAll(/data-stage-value="([^"]+)"[^>]*><b>[^<]*<\/b><span>[^<]*· ([\d.,]+)%<\/span>/g)].map(match => [
-        must(match[1], "voce"),
-        must(match[2], "quota")
-      ])
-    );
-  const withBase = sharesOf(categoryBarStage(bars, top, "Ricchezza netta per fascia di famiglie", "slice", base));
-  assert.equal(withBase.size, bars.length, "un pulsante per fascia");
-  for (const bar of bars) assert.equal(withBase.get(bar.key), oneDecimal.format(bar.published), `${bar.key}: il pulsante dice la quota pubblicata`);
+  const sharesOf = (markup: string): Map<string, string> => {
+    const label = must(/aria-label="([^"]*)"/.exec(markup)?.[1], "frase dell'immagine");
+    return new Map(bars.map(bar => [bar.key, must(new RegExp(`${bar.short} ([\\d.,]+)%`).exec(label)?.[1], `quota di ${bar.key}`)]));
+  };
+  const withBase = categoryBarStage(bars, top, "Ricchezza netta per fascia di famiglie", "slice", base, "source");
+  const published = sharesOf(withBase);
+  for (const bar of bars) assert.equal(published.get(bar.key), oneDecimal.format(bar.published), `${bar.key}: la barra dice la quota pubblicata`);
+  assert.match(withBase, /<p class="bar-list-note">Quote come le pubblica la fonte\.<\/p>/, "la riga sotto le barre dice che le quote sono della fonte");
+  assert.doesNotMatch(withBase, /calcolo del portale/, "e non le chiama un calcolo del portale");
   const publishedSum = bars.reduce((sum, bar) => sum + bar.published, 0);
   if (Math.abs(publishedSum - 100) >= 0.05) {
     const withoutBase = sharesOf(categoryBarStage(bars, top, "Ricchezza netta per fascia di famiglie", "slice"));

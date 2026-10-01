@@ -714,7 +714,8 @@ function renderWealthCompositionScene(ctx: AppContext): SceneView {
         : ` ${t`Voci non pubblicate per il ${row.year} e quindi non mostrate: ${missingList}. Le percentuali sono calcolate sulle voci presenti.`}`;
   // La frase di lettura diceva “più di metà della ricchezza è nelle case”: vero nel 2010
   // (55,7%), falso dal 2021 in poi (46,0% nel 2025), e sotto una barra etichettata 46,0%.
-  // Ora la quota si calcola e si dice accanto a quella del primo anno pubblicato.
+  // Ora dice la quota del primo anno pubblicato e rimanda alla barra per quella dell'anno scelto:
+  // scritta anche qui, la stessa cifra stava tre volte nella scheda (risposta, barra, metodo).
   const firstRow = must(rows[0], "primo anno con le attività totali");
   const firstShare = firstRow.housing === null ? null : shareOf(firstRow.housing, firstRow.totalAssets);
   const shareText = (value: number | null): string => (value === null ? t`n.d.` : `${decimalFormatter.format(value)}%`);
@@ -722,8 +723,10 @@ function renderWealthCompositionScene(ctx: AppContext): SceneView {
     housingShare === null
       ? t`Per questo anno la fonte non pubblica il valore delle case e degli altri immobili: la loro quota sulle attività delle famiglie non si può calcolare.`
       : firstShare === null || firstRow.year === row.year
-        ? t`Le case e gli altri immobili sono la voce più grande: da soli pesano ${shareText(housingShare)} delle attività delle famiglie nel ${row.year}.`
-        : t`Le case e gli altri immobili sono la voce più grande, ma pesano meno di una volta: ${shareText(housingShare)} delle attività delle famiglie nel ${row.year}, erano ${shareText(firstShare)} nel ${firstRow.year}.`;
+        ? t`Le case e gli altri immobili sono la voce più grande: quanto pesano sulle attività delle famiglie nel ${row.year} lo dice la loro barra, qui sopra.`
+        : housingShare < firstShare
+          ? t`Le case e gli altri immobili sono la voce più grande, ma pesano meno di una volta: nel ${firstRow.year} erano ${shareText(firstShare)} delle attività delle famiglie, e la loro barra qui sopra dice quanto pesano nel ${row.year}.`
+          : t`Le case e gli altri immobili sono la voce più grande, e pesano più di una volta: nel ${firstRow.year} erano ${shareText(firstShare)} delle attività delle famiglie, e la loro barra qui sopra dice quanto pesano nel ${row.year}.`;
   return {
     controls: bandControl,
     year: yearRow,
@@ -767,7 +770,7 @@ function renderWealthCompositionScene(ctx: AppContext): SceneView {
 }
 
 // Una fascia della classifica nel grafico a barre: la voce di categoryBarStage più la quota
-// pubblicata, che il riquadro sotto stampa così com'è.
+// pubblicata, che la risposta in cima alla scheda stampa così com'è.
 interface WealthDistributionItem extends CategoryBarItem {
   // Il nome corto qui c'è sempre (lo scrive wealthGroupShort) e finisce anche nel riquadro
   // di lettura, che vuole una stringa: nel tipo condiviso è invece facoltativo.
@@ -818,7 +821,6 @@ function renderWealthDistributionScene(ctx: AppContext): SceneView {
   );
   // Senza una scelta del lettore la cifra grande è il 10% più ricco: la domanda del titolo.
   const selected = items.find(item => item.key === selection["slice"]) ?? top;
-  const topShare = top.share;
   // Le quote pubblicate sono arrotondate a un decimale e sommano a 99,9, non a 100. Barre e
   // pulsanti si misurano sul patrimonio di tutte le famiglie, come la risposta: riportare a cento
   // la somma delle sei fasce trasformerebbe il 60,6% della frase in cima in un 60,7% sulla barra.
@@ -840,7 +842,9 @@ function renderWealthDistributionScene(ctx: AppContext): SceneView {
   return {
     controls: "",
     year: yearRow,
-    stage: categoryBarStage(items, selected, t`Ricchezza netta per fascia di famiglie`, "slice", nationalTotal),
+    // Le quote delle fasce sono quelle che la Banca d'Italia pubblica, non un calcolo del portale: la
+    // riga sotto le barre lo dice.
+    stage: categoryBarStage(items, selected, t`Ricchezza netta per fascia di famiglie`, "slice", nationalTotal, "source"),
     mount: stage => {
       mountCategoryBars(
         ctx,
@@ -862,7 +866,7 @@ function renderWealthDistributionScene(ctx: AppContext): SceneView {
       metric(
         t`Il 5% più ricco`,
         top5Share === null ? t`n.d.` : `${decimalFormatter.format(top5Share)}%`,
-        t`cinque famiglie su cento, cioè la metà di sopra del 10% più ricco: da sole hanno quasi tutto quel ${decimalFormatter.format(topShare)}%`
+        t`cinque famiglie su cento, cioè la metà di sopra del 10% più ricco: da sole hanno quasi tutta la quota della sua barra, qui sopra`
       ),
     boundary:
       t`Le fasce non contengono lo stesso numero di famiglie: la metà meno ricca ne raggruppa cinquanta su cento, le altre dieci ciascuna. Per questo la prima barra va confrontata con la somma delle altre cinque, non con una sola. Se la ricchezza fosse distribuita in parti uguali, la metà meno ricca ne avrebbe il 50% e il 10% più ricco il 10%: le barre mostrano quanto la realtà si discosta da lì.${roundingNote} Le fasce sono ordinate per patrimonio, non per reddito: una famiglia con stipendio alto e casa in affitto può stare in basso.` +
