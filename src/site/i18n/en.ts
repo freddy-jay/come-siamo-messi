@@ -1813,9 +1813,6 @@ export const EN: Readonly<Record<string, string>> = {
   "pagate in {0} anni": "paid over {0} years",
   "Se vengono dallo stipendio, quei 1.000 euro hanno già pagato contributi e imposte. Sugli interessi si paga ancora, anche sulla parte che serve solo a stare dietro ai prezzi.":
     "If they come from a wage, those 1,000 euros have already paid contributions and taxes. Interest is taxed again, even the part that only keeps up with prices.",
-  "di 100 euro che il suo lavoro costa, nel carrello ne arrivano {0}.": "of every 100 euros their work costs, {0} reach the shopping cart.",
-  "Per chi guadagna lo stipendio medio ({0} lordi l’anno nel {1}, la media di chi lavora nell’industria e nei servizi), {2} Gli altri {3} vanno in contributi, imposte sul reddito, IVA e accise.":
-    "For someone on the average wage ({0} gross a year in {1}, the average of people working in industry and services), {2} The other {3} go to social contributions, income tax, VAT and excise.",
   "Calcolo del portale su dati Eurostat; IVA e accise sono una stima. I contributi pagano anche la pensione di chi li versa.":
     "Portal calculation from Eurostat data; VAT and excise are an estimate. Contributions also pay the pension of those who pay them.",
   "Euro nel carrello su 100 euro di costo del lavoro, con la spesa media. Fino al 2023 le stime sono dell’OCSE, dal 2024 del Centro comune di ricerca della Commissione (EUROMOD): {0} Sul grafico ogni interruzione è una linea tratteggiata, e i confronti si fanno dentro lo stesso metodo di calcolo.":
@@ -1826,6 +1823,10 @@ export const EN: Readonly<Record<string, string>> = {
     "Portal calculation from Eurostat data. From {0} Eurostat calculates differently: comparisons stop at {1}.",
   "Manca l’indice dei prezzi ISTAT: lo scenario del risparmio non si può calcolare. Riprova ricaricando la pagina.":
     "The ISTAT price index is missing: the savings scenario cannot be calculated. Try reloading the page.",
+  "Di 100 euro che costa il lavoro di chi guadagna lo stipendio medio, nel carrello ne arrivano {0}.":
+    "Of every 100 euros that the work of someone on the average wage costs, {0} reach the shopping cart.",
+  "Gli altri {0} vanno in contributi, imposte sul reddito, IVA e accise. Lo stipendio medio è di {1} lordi l’anno nel {2}: la media di chi lavora nell’industria e nei servizi.":
+    "The other {0} go to social contributions, income tax, VAT and excise. The average wage is {1} gross a year in {2}: the average of people working in industry and services.",
   "Guarda il viaggio": "Watch the journey",
   "Apri tutti i valori": "Open all the values",
   "In un litro di benzina, quante tasse ci sono?": "How much tax is in a litre of petrol?",

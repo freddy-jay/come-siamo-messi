@@ -2417,7 +2417,8 @@ dialog h3 { margin-top: 32px; }
 
 /* Sagome di attesa: finché pensions.json e state-account.json non arrivano, la pagina
    mostrava il titolo, un interruttore e sotto il vuoto. */
-.value-skeleton, .analysis-echart.is-loading, .question-deck[aria-busy="true"] {
+.value-skeleton, .analysis-echart.is-loading, .question-deck[aria-busy="true"],
+.analysis-playground[data-skeleton][aria-busy="true"] :is(.playground-answer:empty, .skeleton-metric, .skeleton-switch) {
   border-radius: var(--radius);
   background: linear-gradient(100deg, var(--track-fill) 30%, var(--grid) 50%, var(--track-fill) 70%);
   background-size: 300% 100%;
@@ -2426,8 +2427,48 @@ dialog h3 { margin-top: 32px; }
 .value-skeleton { min-height: 62px; }
 .question-deck[aria-busy="true"] { min-height: 76px; }
 @media (prefers-reduced-motion: reduce) {
-  .value-skeleton, .analysis-echart.is-loading, .question-deck[aria-busy="true"] { animation: none; }
+  .value-skeleton, .analysis-echart.is-loading, .question-deck[aria-busy="true"],
+  .analysis-playground[data-skeleton][aria-busy="true"] :is(.playground-answer:empty, .skeleton-metric, .skeleton-switch) { animation: none; }
 }
+
+/* La pagina ferma al caricamento. Prima del JSON la pagina era corta: piè di pagina e "Altre
+   domande" stavano nel primo schermo e poi venivano spinti giù dai dati, e sul telefono quel salto
+   era più di metà schermo (CLS 0,3-0,97). Due regole, valide solo finché qualcosa è in attesa
+   (aria-busy="true"), così a dati arrivati non resta spazio vuoto:
+   - main occupa almeno uno schermo, e tutto quello che sta dopo (piè di pagina, altre domande,
+     scritti o allungati da app.js) nasce sotto il bordo, dove spostarsi non si vede;
+   - le schede con data-skeleton tengono il posto a ogni riga che arriverà, con l'altezza scritta
+     in righe di testo e nelle misure del foglio (corpo, interlinea, bersaglio da 44px, altezza del
+     grafico), mai in pixel copiati da una pagina già disegnata: la risposta (un'etichetta, la
+     cifra, due righe di nota), il palco (grafico, una fila di comandi, una riga di aiuto), le
+     cifre di contorno (un .skeleton-metric per cifra, scritto nell'HTML) e l'interruttore degli
+     euro (.skeleton-switch). Le sagome le sostituisce il primo disegno della scheda. */
+main:has([aria-busy="true"]) { min-height: 100vh; }
+/* Su desktop la colonna della risposta è larga quanto il suo contenuto: vuota, la sagoma sparirebbe. */
+.analysis-playground[data-skeleton][aria-busy="true"] > .playground-head > div:first-child { flex: 1; }
+.analysis-playground[data-skeleton][aria-busy="true"] .playground-answer:empty {
+  display: block; font-size: 14px; line-height: 1.45;
+  min-height: calc(3lh + 1.1 * var(--type-answer) + 2 * 4px);
+}
+.analysis-playground[data-skeleton][aria-busy="true"] > .playground-stage {
+  min-height: calc(var(--chart-height-stage) + 2 * 20px + 3 * 8px + 44px + 1.55 * 14px);
+}
+.analysis-playground[data-skeleton][aria-busy="true"] .skeleton-metric {
+  min-height: calc(1.45 * 12px + 1.05 * var(--type-figure) + 2 * 1.45 * 14px + 2 * 8px);
+}
+.analysis-playground[data-skeleton][aria-busy="true"] .skeleton-switch { min-height: calc(2 * 6px + 1.55 * 14px + 1.4 * 14px + 2px); }
+@media (max-width: 767px) {
+  /* Sul telefono i comandi del grafico vanno su due file e l'aiuto su due righe, le cifre di
+     contorno stanno una per riga e la nota dell'interruttore va a capo. */
+  .analysis-playground[data-skeleton][aria-busy="true"] > .playground-stage {
+    min-height: calc(var(--chart-height-stage) + 2 * 16px + 2 * 20px + 3 * 8px + 2 * 44px + 2 * 1.55 * 14px);
+  }
+  .analysis-playground[data-skeleton][aria-busy="true"] .skeleton-metric {
+    min-height: calc(1.45 * 12px + 1.05 * var(--type-figure) + 2 * 1.45 * 14px + 2 * 12px);
+  }
+  .analysis-playground[data-skeleton][aria-busy="true"] .skeleton-switch { min-height: calc(2 * 6px + 1.55 * 14px + 2 * 1.4 * 14px + 2px); }
+}
+.analysis-playground:not([aria-busy="true"]) :is(.skeleton-metric, .skeleton-switch) { display: none; }
 @keyframes skeleton-sweep { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 
 /* Pagina Catalogo (/catalogo, /en/catalogo): regole aggiunte dalla revisione di design. */
@@ -2926,8 +2967,46 @@ i.mix-financial { background: var(--accent); }
    freccia della fonte) a 390px le faceva uscire dalla scheda. */
 .journey-laws a, [data-euro-journey] .card-method a { white-space: normal; overflow-wrap: anywhere; }
 
+/* Le sagome del viaggio. Le cinque schede le disegna euro-journey.js quando arrivano i dati; fino ad
+   allora l'HTML ha cinque schede in attesa (data-skeleton, aria-busy="true") con la domanda, la
+   sagoma della risposta, quella delle cifre di contorno (.skeleton-metric) e del piede. Il palco
+   non è un grafico: la sua sagoma è la forma della figura che arriverà, in righe di testo, bersagli
+   da 44px e misure delle figure del foglio (la barra del litro, le barre dei carrelli, la griglia
+   delle monete), mai pixel copiati da una pagina già disegnata. */
+[data-euro-journey] .skeleton-block {
+  border-radius: var(--radius);
+  background: linear-gradient(100deg, var(--track-fill) 30%, var(--grid) 50%, var(--track-fill) 70%);
+  background-size: 300% 100%;
+  animation: skeleton-sweep 1.5s linear infinite;
+}
+[data-euro-journey] .analysis-playground[data-skeleton][aria-busy="true"] > .playground-stage { min-height: 0; }
+/* «Chi lavora»: l'etichetta e quattro bottoni da due righe, due per fila sul telefono. */
+[data-euro-journey] .skeleton-block.is-chips { min-height: calc(1.45 * 12px + 8px + 2 * (2 * 8px + 1.2 * 14px + 2 * 1.3 * 14px + 2px) + 8px); }
+/* Le cento monete: dieci per dieci, larghe al più 460px. */
+[data-euro-journey] .skeleton-block.is-coins { width: min(100%, 460px); aspect-ratio: 1; }
+/* Cinque carrelli: la legenda, la scala e cinque righe, nome e cifra sopra una barra da 22px. */
+[data-euro-journey] .skeleton-block.is-carts { min-height: calc(2 * 1.45 * 14px + 1.4 * 12px + 2 * 12px + 5 * (2 * 1.4 * 14px + 4px + 22px) + 4 * 14px); }
+/* Il litro: la barra da 32px e le quattro parti, una per riga sul telefono. */
+[data-euro-journey] .skeleton-block.is-litre { min-height: calc(32px + 12px + 4 * 1.45 * 14px + 3 * 8px); }
+/* La scoperta: tre righe nel riquadro. */
+[data-euro-journey] .skeleton-block.is-aha { min-height: calc(2 * 12px + 3 * 1.5 * 16px); }
+/* Un «apri» chiuso: il suo bersaglio da 44px. */
+[data-euro-journey] .skeleton-block.is-summary { min-height: 44px; }
+/* Il piede: la frase di confine su due righe, poi la fila di «Metodo e limiti», fonte e Condividi. */
+[data-euro-journey] .skeleton-block.is-foot { flex: 1 1 100%; min-height: calc(2 * 1.5 * 14px + 12px + 44px); }
+@media (max-width: 767px) {
+  /* Sul telefono le parti del piede vanno una sotto l'altra. */
+  [data-euro-journey] .skeleton-block.is-foot { min-height: calc(3 * 1.5 * 14px + 3 * 12px + 44px + 2 * 1.5 * 14px + 44px); }
+}
+@media (min-width: 768px) {
+  /* I bottoni di «Chi lavora» stanno su una fila sola; le parti del litro anche; la scoperta in due righe. */
+  [data-euro-journey] .skeleton-block.is-chips { min-height: calc(1.45 * 12px + 8px + 2 * 8px + 1.2 * 14px + 2 * 1.3 * 14px + 2px); }
+  [data-euro-journey] .skeleton-block.is-litre { min-height: calc(32px + 12px + 1.45 * 14px); }
+  [data-euro-journey] .skeleton-block.is-aha { min-height: calc(2 * 12px + 2 * 1.5 * 16px); }
+}
 @media (prefers-reduced-motion: reduce) {
   .journey-coin { transition: none; }
+  [data-euro-journey] .skeleton-block { animation: none; }
   .journey-coins.is-playing .journey-coin.is-revealed { animation: none; }
 }
 @media (max-width: 767px) {

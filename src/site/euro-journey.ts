@@ -18,6 +18,7 @@ import {
   basketComparison,
   basketStartYear,
   earningsFor,
+  euroJourneyLeadInput,
   findCase,
   freedomDay,
   journey,
@@ -49,6 +50,7 @@ import { assertNever, must, mustBe } from "./errors.ts";
 import { echartsLibrary } from "./echarts.ts";
 import type { EChartsAxis, EChartsAxisTooltipParams, EChartsInstance, EChartsMarkPointItem, EChartsSeries } from "./echarts.ts";
 import { sharePage } from "./app/nav.ts";
+import { euroJourneyLead, moneyFormatters } from "./leads.ts";
 import { escapeHtml, numberFormat } from "./text.ts";
 import { siteTheme } from "./theme.ts";
 import type { EuroJourneyCaseId, EuroJourneyFuelYear, EuroJourneyLawId, EuroJourneyRate, EuroJourneySnapshot, InflationSnapshot, Translate } from "./types.ts";
@@ -1356,28 +1358,23 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
   renderCase();
   renderFuel();
   renderSavings();
-  root.removeAttribute("aria-busy");
   // Un link con l'anno del litro porta alla scheda della benzina, come i link condivisi delle altre
   // schede del sito.
   if (sharedFuelYear) part(root, "#journey-fuel").scrollIntoView({ block: "start" });
 }
 
-// La frase d'apertura della pagina, scritta dallo snapshot: il profilo medio, la spesa media e
-// l'ultimo anno, nella stessa unità delle monete (su 100 euro di lavoro, quante arrivano nel
-// carrello). Non si confronta con il 2002: nel 2024 Eurostat è passata dal modello OCSE a quello
-// del Centro comune di ricerca, e buona parte della differenza viene dal cambio di modello; il
-// confronto nel tempo sta nella scheda storica, dove l'interruzione è segnata. Sta fuori da
-// mountEuroJourney perché vive nell'intestazione della pagina, sopra la scheda, e app.ts la
-// scrive anche se i grafici non partono. Restituisce HTML: la frase della risposta è in neretto,
-// come nell'apertura delle altre pagine; i valori sono numeri formattati, niente testo libero.
-export function euroJourneyLead(snapshot: EuroJourneySnapshot, { t, locale }: MountEuroJourneyOptions): string {
-  const year = snapshot.coverage.latestYear;
-  const latest = journey(snapshot, "average", COINS_BASKET, year);
-  if (latest === null) return "";
-  // Le cento monete del costo del lavoro: quelle che arrivano nel carrello e le altre.
-  const goods = allocateCoins(latest).counts.goods;
-  // «Stipendio medio» è la prima parola di gergo della pagina: la spiega la parentesi, con la cifra.
-  const gross = `${numberFormat(locale, { maximumFractionDigits: 0 }).format(latest.gross)}\u00a0€`;
-  const answer = `<b>${t`di 100 euro che il suo lavoro costa, nel carrello ne arrivano ${goods}.`}</b>`;
-  return t`Per chi guadagna lo stipendio medio (${gross} lordi l’anno nel ${year}, la media di chi lavora nell’industria e nei servizi), ${answer} Gli altri ${100 - goods} vanno in contributi, imposte sul reddito, IVA e accise.`;
+// La frase d'apertura, che sta nell'intestazione fuori dal nodo che il modulo riscrive. È già
+// nell'HTML (scripts/build-leads.ts, dalla stessa euroJourneyLead di leads.ts): qui si riscrive
+// solo se lo snapshot arrivato dice altro, così la pagina non si muove.
+export function refreshEuroJourneyLead(snapshot: EuroJourneySnapshot, { t, locale }: MountEuroJourneyOptions): void {
+  const input = euroJourneyLeadInput(snapshot);
+  if (input === null) return;
+  const lead = euroJourneyLead(t, moneyFormatters(locale), input);
+  for (const [name, text] of [
+    ["euro-journey", lead.answer],
+    ["euro-journey-detail", lead.detail]
+  ] as const) {
+    const node = document.querySelector(`[data-lead="${name}"]`);
+    if (node && node.textContent !== text) node.textContent = text;
+  }
 }

@@ -125,7 +125,10 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
   // fonte. Il messaggio è in linea, dove il lettore sta guardando, non solo nel toast in basso.
   let data: IncomeSnapshot;
   try {
-    const response = await fetch("/data/income.json", { cache: "no-cache" });
+    // Nessuna opzione di cache: la richiesta deve essere identica a quella del <link rel="preload">
+    // nella testata della pagina, o il browser la scarica una seconda volta. Il server manda il JSON
+    // con no-cache, quindi il browser lo rivalida comunque a ogni visita.
+    const response = await fetch("/data/income.json");
     if (!response.ok) throw new SnapshotError("/data/income.json", `HTTP ${response.status} da /data/income.json`);
     const payload: unknown = await response.json();
     if (!isIncomeSnapshot(payload)) throw new SnapshotError("/data/income.json", "Snapshot dei redditi fuori forma");
