@@ -2409,7 +2409,9 @@ dialog h3 { margin-top: 32px; }
    La maschera usa solo l'opacità del colore. */
 .come-va-card .europe-table th[scope="row"], .come-va-card .europe-table thead th:first-child { position: sticky; left: 0; background: var(--card); }
 .come-va-card .europe-table thead th:first-child { z-index: 2; }
-.come-va-card .europe-table-scroll[data-more] { mask-image: linear-gradient(to right, var(--ink) calc(100% - 48px), transparent); }
+/* Vale per ogni tabella che lo dichiara: le schede di /lavoro, /crescita, /pressione-fiscale e la
+   tabella storica di /europa e /debito-pubblico (europe.ts). */
+.europe-table-scroll[data-more] { mask-image: linear-gradient(to right, var(--ink) calc(100% - 48px), transparent); }
 .come-va-page .next-chapter { margin-top: 24px; }
 @media (max-width: 767px) {
   .come-va-tools { flex-direction: column; align-items: stretch; }

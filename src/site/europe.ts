@@ -250,11 +250,21 @@ export function mountEuropeComparison(root: HTMLElement, wire: EuropeWireSnapsho
         <p data-history-empty></p>
         <div class="europe-history" data-history role="img"></div>
         <p class="europe-chart-hint" data-history-flags></p>
-        <details class="europe-history-details"><summary>${escapeHtml(t`Apri tutti i valori storici`)}</summary><div class="europe-table-scroll" data-history-table></div><p class="europe-chart-hint" data-history-table-note></p></details>
+        <details class="europe-history-details"><summary>${escapeHtml(t`Apri tutti i valori storici`)}</summary><div class="europe-table-scroll" data-history-table tabindex="0" role="region" aria-label="${escapeHtml(t`Tabella dei valori, scorre se non entra`)}"></div><p class="europe-chart-hint" data-history-table-note></p></details>
         <footer class="playground-foot"><p class="card-boundary">${escapeHtml(t`Valori come li pubblica Eurostat oggi: i punti vuoti sono quelli che la fonte segnala (per esempio un valore provvisorio o stimato).`)}</p><details class="supporting-details card-method"><summary>${escapeHtml(t`Metodo e limiti`)}</summary><p data-history-method></p></details><p data-history-source></p><button type="button" class="playground-share" data-share>${escapeHtml(t`Condividi`)}</button></footer>
       </details></div>`;
 
   const el = (selector: string): HTMLElement => mustBe(host.querySelector(selector), HTMLElement, selector);
+  // La tabella storica con cinque colonne di paesi a 390px scorre di lato di 14-21px: data-more
+  // accende la sfumatura sul bordo destro finché c'è altro da vedere (D32), come su /lavoro.
+  const historyTableBox = el("[data-history-table]");
+  const historyTableEdge = (): void => {
+    historyTableBox.toggleAttribute("data-more", historyTableBox.scrollLeft + historyTableBox.clientWidth < historyTableBox.scrollWidth - 1);
+  };
+  historyTableBox.addEventListener("scroll", historyTableEdge, { passive: true });
+  // Il riquadro cambia misura quando il dettaglio si apre o la finestra si allarga: l'osservatore
+  // sta sul nodo e non sulla finestra, così un rimontaggio (cambio di tema) non lascia ascoltatori.
+  new ResizeObserver(historyTableEdge).observe(historyTableBox);
   const selectEl = (selector: string): HTMLSelectElement => mustBe(host.querySelector(selector), HTMLSelectElement, selector);
   const charts: EChartsInstance[] = [];
   // Se la libreria non è arrivata (rete lenta, blocco del browser) il riquadro sparisce e la
@@ -480,22 +490,22 @@ export function mountEuropeComparison(root: HTMLElement, wire: EuropeWireSnapsho
     // Nelle intestazioni della tabella storica torna il pallino della linea e la colonna Italia è
     // evidenziata come nella classifica: il colore è l'unico modo per ritrovare la serie appena
     // vista nel grafico.
-    el("[data-history-table]").innerHTML =
-      `<table class="europe-table europe-history-table"><caption>${escapeHtml(metricNames[state.metric])} · ${escapeHtml(units[state.unit])}</caption><thead><tr><th scope="col">${escapeHtml(t`Anno`)}</th>${historyGeos.map(geo => `<th scope="col" class="${geo === "IT" ? "is-italy" : ""}"><i aria-hidden="true" style="--chip:${historyColor(geo)}"></i>${escapeHtml(label(geo))}</th>`).join("")}</tr></thead><tbody>${[
-        ...historyYearsList
-      ]
-        .reverse()
-        .map(
-          historyYear =>
-            `<tr><th scope="row">${historyYear}</th>${historyGeos
-              .map(geo => {
-                const cell = observation(snapshot, state.metric, state.unit, geo, historyYear);
-                historyCells.push(cell);
-                return `<td class="${geo === "IT" ? "is-italy" : ""}">${showCell(cell, state.unit, true)}</td>`;
-              })
-              .join("")}</tr>`
-        )
-        .join("")}</tbody></table>`;
+    historyTableBox.innerHTML = `<table class="europe-table europe-history-table"><caption>${escapeHtml(metricNames[state.metric])} · ${escapeHtml(units[state.unit])}</caption><thead><tr><th scope="col">${escapeHtml(t`Anno`)}</th>${historyGeos.map(geo => `<th scope="col" class="${geo === "IT" ? "is-italy" : ""}"><i aria-hidden="true" style="--chip:${historyColor(geo)}"></i>${escapeHtml(label(geo))}</th>`).join("")}</tr></thead><tbody>${[
+      ...historyYearsList
+    ]
+      .reverse()
+      .map(
+        historyYear =>
+          `<tr><th scope="row">${historyYear}</th>${historyGeos
+            .map(geo => {
+              const cell = observation(snapshot, state.metric, state.unit, geo, historyYear);
+              historyCells.push(cell);
+              return `<td class="${geo === "IT" ? "is-italy" : ""}">${showCell(cell, state.unit, true)}</td>`;
+            })
+            .join("")}</tr>`
+      )
+      .join("")}</tbody></table>`;
+    historyTableEdge();
     // La nota sta fuori dal riquadro che scorre di lato, quindi si legge per intero: la didascalia
     // dentro la tabella è larga quanto la tabella e con molti paesi scorre via a destra.
     el("[data-history-table-note]").textContent = [
