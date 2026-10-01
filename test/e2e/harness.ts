@@ -25,11 +25,14 @@ import { assertNever } from "../../src/site/errors.ts";
 import {
   isAnalysesSnapshot,
   isAtlasSnapshot,
+  isCatalogIndexSnapshot,
   isCatalogSnapshot,
   isComeVaSnapshot,
   isDebtSnapshot,
   isEuroJourneySnapshot,
-  isEuropeSnapshot,
+  isEuropeDebtSnapshot,
+  isEuropeWireSnapshot,
+  isExecutionSnapshot,
   isHouseholdsSnapshot,
   isIncomeSnapshot,
   isInflationSnapshot,
@@ -40,11 +43,14 @@ import {
   isWealthSnapshot,
   type AnalysesSnapshot,
   type AtlasSnapshot,
+  type CatalogIndexSnapshot,
   type CatalogSnapshot,
   type ComeVaSnapshot,
   type DebtSnapshot,
   type EuroJourneySnapshot,
-  type EuropeSnapshot,
+  type EuropeDebtSnapshot,
+  type EuropeWireSnapshot,
+  type ExecutionSnapshot,
   type HouseholdsSnapshot,
   type IncomeSnapshot,
   type InflationSnapshot,
@@ -934,16 +940,20 @@ export async function sharedUrls(page: Page): Promise<readonly string[]> {
   return recorded.split("\n").filter(line => line !== "");
 }
 
-// Gli snapshot di public/data/ e il loro tipo in src/site/types.ts.
+// Gli snapshot di public/data/ e il loro tipo in src/site/types.ts. europe.json è il formato compatto
+// di trasporto (EuropeWireSnapshot): chi vuole le serie le ricava con decodeEuropeSnapshot().
 export interface SnapshotTypes {
   analyses: AnalysesSnapshot;
   atlas: AtlasSnapshot;
   "atlas.en": AtlasSnapshot;
   catalog: CatalogSnapshot;
+  "catalog-families": CatalogIndexSnapshot;
   "come-va": ComeVaSnapshot;
   debt: DebtSnapshot;
   "euro-journey": EuroJourneySnapshot;
-  europe: EuropeSnapshot;
+  europe: EuropeWireSnapshot;
+  "europe-debt": EuropeDebtSnapshot;
+  execution: ExecutionSnapshot;
   households: HouseholdsSnapshot;
   income: IncomeSnapshot;
   inflation: InflationSnapshot;
@@ -961,10 +971,13 @@ const SNAPSHOT_GUARDS: Readonly<{ [Name in SnapshotName]: (value: unknown) => va
   atlas: isAtlasSnapshot,
   "atlas.en": isAtlasSnapshot,
   catalog: isCatalogSnapshot,
+  "catalog-families": isCatalogIndexSnapshot,
   "come-va": isComeVaSnapshot,
   debt: isDebtSnapshot,
   "euro-journey": isEuroJourneySnapshot,
-  europe: isEuropeSnapshot,
+  europe: isEuropeWireSnapshot,
+  "europe-debt": isEuropeDebtSnapshot,
+  execution: isExecutionSnapshot,
   households: isHouseholdsSnapshot,
   income: isIncomeSnapshot,
   inflation: isInflationSnapshot,

@@ -22,9 +22,10 @@ import {
   toConfirm,
   waitForData
 } from "./harness.ts";
+import { decodeEuropeSnapshot } from "../../src/site/europe-wire.ts";
 import { E2EError } from "./services.ts";
 import {
-  isEuropeSnapshot,
+  isEuropeWireSnapshot,
   isTerritorialAccountsSnapshot,
   isWealthSnapshot,
   type EuropeSnapshot,
@@ -43,7 +44,8 @@ async function loadSnapshot<Snapshot>(name: string, guard: (value: unknown) => v
 }
 
 const territorial: TerritorialAccountsSnapshot = await loadSnapshot("territorial-accounts", isTerritorialAccountsSnapshot);
-const europe: EuropeSnapshot = await loadSnapshot("europe", isEuropeSnapshot);
+// europe.json è il formato compatto di trasporto: le serie si ricavano con la stessa funzione del sito.
+const europe: EuropeSnapshot = decodeEuropeSnapshot(await loadSnapshot("europe", isEuropeWireSnapshot));
 const wealth: WealthSnapshot = await loadSnapshot("wealth", isWealthSnapshot);
 
 const NBSP = " ";
