@@ -2,14 +2,15 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { cssRules, declarations, selectorList } from "../scripts/css-rules.ts";
-import type { EuroSwitchOptions } from "../src/site/app/charts.ts";
+import type { CategoryBarItem, EuroSwitchOptions } from "../src/site/app/charts.ts";
 import type { SceneAmounts } from "../src/site/types.ts";
 
 // I pezzi condivisi delle schede che si possono provare senza un browser: Condividi premuto due
 // volte, l'interruttore «In euro di oggi» che sparisce e torna, la scelta fra finestra e riquadro
-// per l'elenco di tutti gli anni, la scheda in una colonna sola. Al caricamento i moduli del sito
-// leggono la lingua della pagina (i18n.ts) e i colori del foglio di stile (theme.ts): qui ricevono
-// un documento finto con quel poco che leggono, installato prima di importarli.
+// per l'elenco di tutti gli anni, una cifra per posto nelle barre per categoria, la scheda in una
+// colonna sola. Al caricamento i moduli del sito leggono la lingua della pagina (i18n.ts) e i
+// colori del foglio di stile (theme.ts): qui ricevono un documento finto con quel poco che
+// leggono, installato prima di importarli.
 
 // Il pulsante dell'interruttore, dentro l'ospite: basta che mustBe lo riconosca come
 // HTMLButtonElement e che tenga aria-checked.
@@ -103,8 +104,9 @@ install("window", globalThis);
 install("HTMLButtonElement", FakeButton);
 
 const { sharePage } = await import("../src/site/app/nav.ts");
-const { mountEuroSwitch } = await import("../src/site/app/charts.ts");
+const { categoryBarStage, mountEuroSwitch } = await import("../src/site/app/charts.ts");
 const { yearPickerSurface } = await import("../src/site/app/chart-controls.ts");
+const { decimalFormatter, formatCompactMoney } = await import("../src/site/app/format.ts");
 
 const settle = (): Promise<void> =>
   new Promise(resolve => {
@@ -197,6 +199,39 @@ void test("senza la Popover API il riquadro degli anni non resta visibile sopra 
   const block = /@supports not selector\(:popover-open\)\s*\{([\s\S]*?)\n\}/.exec(css)?.[1];
   assert.ok(block, "manca @supports not selector(:popover-open) in public/styles.css");
   assert.match(block, /\.year-picker\[popover\]\s*\{\s*display:\s*none;?\s*\}/);
+});
+
+// Nella scheda delle entrate di /pensioni la stessa cifra compariva fino a quattro volte:
+// sull'etichetta della barra, nel pulsante, nel riquadro e nella riga di lettura. Ora ognuna ha un
+// posto solo: la quota sulla barra (disegnata da ECharts, quindi non nel markup), l'importo nel
+// pulsante della voce, la spiegazione nel riquadro.
+const BAR_ITEMS: readonly CategoryBarItem[] = [
+  { key: "contributions", short: "Contributi", label: "Contributi obbligatori versati da lavoratori e datori di lavoro.", value: 308.1e9 },
+  { key: "generalGovernment", short: "Fiscalità generale", label: "Fondi trasferiti dalle amministrazioni pubbliche.", value: 318.1e9 },
+  { key: "other", short: "Altro", label: "Rendimenti da investimenti e altre entrate minori.", value: 11.3e9 }
+];
+
+const count = (text: string, part: string): number => text.split(part).length - 1;
+
+void test("nelle barre per categoria ogni cifra ha un posto solo", () => {
+  const selected = BAR_ITEMS[1] ?? BAR_ITEMS[0];
+  assert.ok(selected);
+  const markup = categoryBarStage(BAR_ITEMS, selected, "Entrate della protezione sociale nel 2023");
+  // Quello che si vede: il markup senza la frase per lo screen reader.
+  const visible = markup.replace(/ aria-label="[^"]*"/g, "");
+  for (const item of BAR_ITEMS)
+    assert.equal(count(visible, formatCompactMoney(item.value)), 1, `l'importo di ${item.short ?? item.key} sta solo nel suo pulsante`);
+  assert.doesNotMatch(visible, /%/, "la quota sta sulla barra, non nei pulsanti né nel riquadro");
+  assert.equal(count(visible, "Quote sul totale: calcolo del portale."), 1, "una riga sola dice che le quote sono un calcolo del portale");
+  assert.match(
+    visible,
+    /<div class="bar-list-detail"><p>Fondi trasferiti dalle amministrazioni pubbliche\.<\/p><\/div>/,
+    "il riquadro spiega la voce, senza cifre"
+  );
+  // Chi usa uno screen reader le quote le sente dall'immagine, come chi guarda le legge sulle barre.
+  const label = /aria-label="([^"]*)"/.exec(markup)?.[1] ?? "";
+  for (const item of BAR_ITEMS) assert.ok(label.includes(`${item.short ?? item.key} ${decimalFormatter.format((item.value / 637.5e9) * 100)}%`), label);
+  assert.ok(label.includes("Ogni voce è anche un pulsante qui sotto, con il suo importo."), label);
 });
 
 // Il numero di colonne di una griglia: le parti separate da spazi fuori dalle parentesi, o il

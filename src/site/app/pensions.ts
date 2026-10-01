@@ -164,19 +164,21 @@ function renderPensionAnalysis(ctx: AppContext, row: StateAccountRow): void {
         : t`Politiche previdenziali: stanziati ${formatBillions(value)} nel ${row.year}, pari al ${decimalFormatter.format(share)}% delle spese finali${baseline !== null && longDelta !== null ? t`; ${formatBillions(longDelta, { signed: true })} dal ${baseline.row.year}` : ""}.`;
   // La parola "stanziati" viveva solo nel riassunto per lo screen reader: chi vede lo schermo
   // leggeva 122,2 mld senza sapere che è spesa autorizzata, e poche schermate sotto trovava
-  // 331,9 mld di spesa davvero sostenuta. La stessa frase, in chiaro, come nella scheda interessi.
+  // 331,9 mld di spesa davvero sostenuta. La frase lo dice in chiaro, senza ripetere le cifre
+  // della risposta qui sopra: lo stanziamento e la sua quota stavano tre volte nella stessa scheda.
   if (ctx.elements.pensionStory) {
     const opening =
       share === null
-        ? t`Nel ${row.year} per la missione “Politiche previdenziali” erano stanziati ${formatBillions(value)}: è spesa che il bilancio autorizza, non spesa già sostenuta. La quota sulle spese finali non è disponibile per quell’anno.`
-        : t`Nel ${row.year} per la missione “Politiche previdenziali” erano stanziati ${formatBillions(value)}, il ${decimalFormatter.format(share)}% delle spese finali autorizzate: è spesa che il bilancio autorizza, non spesa già sostenuta.`;
+        ? t`Lo stanziamento del ${row.year} è spesa che il bilancio autorizza, non spesa già sostenuta. La quota sulle spese finali non è disponibile per quell’anno.`
+        : t`Lo stanziamento del ${row.year} è spesa che il bilancio autorizza, non spesa già sostenuta.`;
     // Il titolo della scheda chiede quanto pesano le pensioni sul bilancio, ma la vista che si
-    // apre per prima è in euro: la riga dice subito com'è andata la quota, senza obbligare a
-    // premere l'interruttore. Serve la quota di entrambi gli anni: se ne manca una il confronto
-    // non si scrive, invece di confrontare un numero con un buco.
+    // apre per prima è in euro: la riga dice subito da dove parte la quota, senza obbligare a
+    // premere l'interruttore; la quota dell'anno scelto è nella risposta qui sopra. Serve la quota
+    // di entrambi gli anni: se ne manca una il confronto non si scrive, invece di confrontare un
+    // numero con un buco.
     const bothViews =
       baseline !== null && baselineShare !== null && share !== null && baseline.row.year !== row.year
-        ? ` ${t`In euro la voce sale; in quota sulle spese finali è passata dal ${decimalFormatter.format(baselineShare)}% del ${baseline.row.year} al ${decimalFormatter.format(share)}% del ${row.year}: le due letture si scelgono sotto il grafico.`}`
+        ? ` ${t`In euro la voce sale; in quota sulle spese finali si passa dal ${decimalFormatter.format(baselineShare)}% del ${baseline.row.year} alla quota del ${row.year} qui sopra: le due letture si scelgono sotto il grafico.`}`
         : "";
     ctx.elements.pensionStory.textContent = `${opening}${bothViews} ${t`Questo grafico misura solo la voce “Politiche previdenziali” del bilancio dello Stato, non il costo dell’intero sistema pensionistico: quello è nella prima scheda, in cima alla pagina.`}`;
   }
@@ -479,13 +481,10 @@ function renderPensionFundingScene(ctx: AppContext): SceneView {
     controls: "",
     // L'anno si sceglie dalla fila degli anni sotto le barre, come nelle schede con la serie.
     year: { key: "year", selected: row.year, years: rows.map(item => item.year) },
-    // Con una frase fissa il grafico era muto per chi usa uno screen reader: role="img"
-    // nasconde l'SVG sotto, e due voci su tre non erano raggiungibili in nessun modo.
-    stage: categoryBarStage(
-      items,
-      selected,
-      t`Entrate della protezione sociale nel ${row.year}, ${formatCompactMoney(total)} in tutto: ${items.map(item => t`${item.short} ${formatCompactMoney(item.value)} (${decimalFormatter.format((item.value / total) * 100)}%)`).join(", ")}`
-    ),
+    // Con una frase fissa il grafico era muto per chi usa uno screen reader: role="img" nasconde
+    // l'SVG sotto. La frase dice l'anno e il totale; le quote di ogni voce le aggiunge
+    // categoryBarStage, gli importi stanno nei pulsanti sotto il grafico.
+    stage: categoryBarStage(items, selected, t`Entrate della protezione sociale nel ${row.year}, ${formatCompactMoney(total)} in tutto`),
     mount: stage => {
       mountCategoryBars(ctx, stage, items, selected.key, key => {
         selection["slice"] = key;
@@ -501,7 +500,8 @@ function renderPensionFundingScene(ctx: AppContext): SceneView {
         formatCompactMoney(total),
         `${t`entrate totali della protezione sociale, non solo pensioni`} · ${euroValueModeNote(ctx, row.year)}`
       ) +
-      metric(selected.short, `${decimalFormatter.format((selected.value / total) * 100)}%`, t`quota sul totale delle entrate, calcolo del portale`) +
+      // La quota della voce scelta sta già sulla sua barra: qui resta solo la cifra che il grafico
+      // non ha, la missione del bilancio dello Stato.
       metric(
         t`Bilancio dello Stato`,
         missionAmount ? formatCompactMoney(missionAmount) : t`n.d.`,

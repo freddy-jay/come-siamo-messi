@@ -422,7 +422,7 @@
   --chart-grid-left: 12px;
   --chart-link-opacity: 0.58;     /* i flussi del sankey */
   --chart-band-names: 480px;      /* sotto: i nomi dei governi escono dalle fasce */
-  --chart-narrow: 520px;          /* sotto: barre sottili, etichette con la sola percentuale */
+  --chart-narrow: 520px;          /* sotto: barre sottili */
   --chart-stack-names: 560px;     /* sotto: niente nomi dentro i tasselli */
   --chart-compact: 600px;         /* sotto: nomi abbreviati, margini stretti, meno tacche */
   --chart-wide: 700px;            /* sopra: gli assi del tempo chiedono più tacche */
@@ -1362,9 +1362,11 @@ html.nav-locked { overflow: hidden; }
 .stack-legend { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; }
 .stack-legend button { padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--ink); background: var(--card); font-size: 14px; font-weight: 700; cursor: pointer; }
 .stack-legend button.selected { color: var(--on-selected); border-color: var(--selected); background: var(--selected); }
+/* Sotto le barre, la riga che dice di chi sono le quote: allineata alle barre e ai pulsanti. */
+.bar-list-note { width: min(100%, 1020px); margin: 8px 0 0; color: var(--ink-secondary); font-size: 14px; line-height: 1.5; }
 /* I pulsanti sotto le barre categoriali: stessa scelta che si fa toccando una barra, ma
-   raggiungibile con Tab, con un bersaglio da 44px e con l'importo in euro sempre scritto,
-   anche sotto i 520px dove sulla barra resta la sola percentuale. */
+   raggiungibile con Tab, con un bersaglio da 44px e con l'importo in euro, che sulla barra non
+   c'è: lì c'è la quota. */
 .bar-list-legend { width: min(100%, 1020px); margin-top: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 8px; }
 .bar-list-legend button { min-height: 44px; padding: 8px 12px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); color: var(--ink); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
 .bar-list-legend button b { font-weight: 700; }
@@ -1372,7 +1374,6 @@ html.nav-locked { overflow: hidden; }
 .bar-list-legend button[aria-pressed="true"] { color: var(--on-selected); border-color: var(--selected); background: var(--selected); }
 .bar-list-legend button[aria-pressed="true"] span { color: var(--on-selected); }
 .bar-list-detail { width: min(100%, 1020px); margin-top: 4px; padding: 16px 20px; border-left: var(--callout-rule) solid var(--primary); border-radius: 0 var(--radius) var(--radius) 0; background: var(--card); box-shadow: var(--elevation-medium); }
-.bar-list-detail b { display: block; margin-bottom: 4px; color: var(--primary); font-size: 12px; font-weight: 700; }
 .bar-list-detail p { margin: 0; color: var(--ink); font-size: 14px; line-height: 1.4; }
 /* Scena "E se le case valessero di più?": per ogni fascia due barrette, la quota di
    oggi (grigia) e quella simulata (primaria), con i numeri sempre in testo pieno accanto. */
