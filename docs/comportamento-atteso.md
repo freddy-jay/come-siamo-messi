@@ -182,14 +182,14 @@ Valgono per le serie storiche con la scelta dell'anno: home («Un dato, tanti an
 - **HOME-17.** Toccare una barra del piccolo grafico di una scheda → il suggerimento mostra la cifra nel formato del sito («3.095,9 mld €»), mai il numero grezzo (da confermare).
 - **HOME-18.** Cambiare «Anno» → la frase del conto, l'elenco o il diagramma e «Un dato, tanti anni» passano all'anno scelto; all'apertura l'anno è l'ultimo del rendiconto [#37]. (selettore: `#account-year`)
 - **HOME-19.** Premere «Rivalutato a oggi» → gli importi passano agli euro di oggi e la frase del conto aggiunge «Importi rivalutati a euro <anno>.»; si apre il pannello «100 euro di ieri non sono 100 euro di oggi.» e l'esempio disegna i suoi due passaggi [#37; #31]. (selettore: `#value-mode-switch [data-value-mode="real"]`, `#inflation-panel.open`)
-- **HOME-20.** Premere la × del pannello → il pannello si chiude (da confermare). Premere «Come pubblicato» → gli importi tornano come pubblicati e la frase perde la nota [#37]. Questo comando in cima alla home non scrive `?euro=oggi` nell'indirizzo (da confermare). (selettore: `#inflation-panel-close`)
+- **HOME-20.** Premere la × del pannello → il pannello si chiude. Premere «Rivalutato a oggi» → l'indirizzo prende `?euro=oggi` (una scelta esplicita diventa condivisibile; solo le pagine non toccate non scrivono l'indirizzo). Premere «Come pubblicato» → gli importi tornano come pubblicati, la frase perde la nota ed `euro` esce dall'indirizzo [#37]. (selettore: `#inflation-panel-close`)
 - **HOME-21.** A 820 px → la riga dell'anno e della rivalutazione va a capo intera; nessuna parola si spezza dentro una pillola («Come / pubblicato») [#37].
 - **HOME-22.** Sotto i 768 px → al posto del diagramma un elenco: «Entrate previste» e «Spese autorizzate», le spese per macroaggregato con i nomi riscritti (Interventi e trasferimenti, Investimenti, Funzionamento dello Stato, Interessi e oneri sul debito). Le quattro più grandi si vedono subito, le altre dietro «Tutte le 7 voci di spesa», un sommario col triangolo del browser e il colore dei comandi [#37]. (selettore: `[data-account-ledger]`, `details.account-ledger-more`)
 - **HOME-23.** Scegliere un anno con un numero diverso di voci → il sommario lo dice: nel 2005 «Tutte le 8 voci di spesa» [#37].
 - **HOME-24.** Aprire «Tutte le 7 voci di spesa», poi cambiare anno → l'elenco resta aperto [#37].
-- **HOME-25.** Toccare la riga «Interessi e oneri sul debito» → si apre il dettaglio col nome ufficiale come titolo, «Oneri del debito pubblico», e il suo importo (105,7 mld € nel 2025, misurato nella #37); la cifra della riga è la stessa del dettaglio [#37]. (selettore: `[data-ledger-row]`, `#sankey-detail`)
+- **HOME-25.** Toccare la riga «Interessi e oneri sul debito» → si apre il dettaglio col nome riscritto come titolo e, sotto, «Nel rendiconto: “Oneri del debito pubblico”» (il nome ufficiale resta raggiungibile, AGENTS.md p.2), e il suo importo (105,7 mld € nel 2025, misurato nella #37); la cifra della riga è la stessa del dettaglio [#37]. (selettore: `[data-ledger-row]`, `#sankey-detail`)
 - **HOME-26.** Toccare «Entrate tributarie» → il dettaglio si apre; la × lo chiude [#37]. (selettore: `#detail-close`)
-- **HOME-27.** Scegliere il 2023 → sulle entrate la riga «−3,6% rispetto al 2022» è scritta in `--negative-ink`, col meno vero e la parola; «+2,6%» delle spese resta grigio; l'importo «Da finanziare» resta nell'inchiostro e il rosso sta solo nella sua barra; nei due temi [#37].
+- **HOME-27.** Scegliere il 2023 → le due righe di variazione, «−3,6% rispetto al 2022» delle entrate e «+2,6%» delle spese, sono tutte e due in `--muted`, la entrata col meno vero e la parola (il rosso scrive un valore negativo, non giudica una variazione ordinaria: README DS); l'importo «Da finanziare» resta nell'inchiostro e il rosso sta solo nella sua barra; nei due temi [#37].
 - **HOME-28.** Sotto i 768 px premere «Apri il flusso completo» → l'elenco sparisce e compare il diagramma, con sotto la frase su «Da finanziare» («la differenza tra spese autorizzate ed entrate previste: non è un'entrata e non è automaticamente nuovo debito»); il pulsante ha `aria-expanded="true"` [#37]. Premendolo di nuovo («Torna all'elenco») torna l'elenco (da confermare). (selettore: `[data-flow-toggle]`)
 - **HOME-29.** Da 768 px → il diagramma si vede subito; sotto non ci sono tessere che ripetono le cifre della frase; al loro posto la frase su «Da finanziare» [#37].
 - **HOME-30.** Toccare un flusso o un nodo del diagramma → si apre il dettaglio della voce con il suo grafico nel tempo e la scomposizione; l'indirizzo prende `?detail=<voce>` (e `child`, `leaf` al secondo livello); «← Indietro» risale di un livello, la × chiude [CLAUDE.md]. (selettore: `#account-sankey`, `#sankey-back`, `#detail-close`)
@@ -283,13 +283,13 @@ Valgono per le serie storiche con la scelta dell'anno: home («Un dato, tanti an
 - **PEN-03.** Subito dopo → ESSPROS spiegato fra parentesi (le statistiche europee sulla protezione sociale) e la frase che nel bilancio dello Stato ne passa solo una parte [#35; rev. #24].
 - **PEN-04.** Prima schermata a 390×844 → il grafico della spesa tutto intero (misurato fra circa 555 e 810 px); prima della frase nessun comando, e nessun pulsante in tutta la prima schermata [#35; #36].
 - **PEN-05.** Scorrere la pagina → quattro schede sempre aperte, in quest'ordine: la spesa (la prima, senza titolo suo: la sua domanda è l'`h1`), «Da dove arrivano i soldi delle pensioni?», «Quante persone lavorano per ogni pensionato?», «Quanti beneficiari, per tipo di pensione?»; poi due dettagli chiusi, «Le pensioni nel bilancio dello Stato» e «Chi si avvicina alla pensione: le previsioni di popolazione»; in fondo «Continua» e le altre domande del gruppo [#35; #36]. (selettore: `#pensions-playground`, `#pensions-funding`, `#pensions-workers`, `#pensions-pensioners`, `#pension-state-detail`, `#pension-projections`)
-- **PEN-06.** Da 992 px → ogni scheda è su due colonne [#35].
+- **PEN-06.** Da 992 px → ogni scheda sta in una colonna sola da 1020 px, centrata: risposta, fila degli anni, grafico, cifre di contorno, interruttore e piede partono tutti dal bordo sinistro del grafico; una scheda su due colonne (risposta e grafico affiancati) è un errore [#35 c.8].
 
 ### Controlli
 
 - **PEN-07.** Scheda della spesa: scegliere un anno → cifre e grafico passano a quell'anno; valgono SITO-42…SITO-55 [#35].
 - **PEN-08.** Scheda della spesa: accendere «In euro di oggi» → importi rivalutati, cifra come pubblicata sotto, anni scoperti tratteggiati; confrontare il 1995 col 2023 → confronto rifiutato fra due basi diverse (SITO-48) [#35].
-- **PEN-09.** Scheda del finanziamento: toccare una barra o una voce (contributi, fiscalità generale, altre entrate) → la cifra grande è la quota di quella voce sul totale delle entrate, detta calcolo del portale; la fila degli anni sotto le barre cambia l'anno [#35]. (selettore: `#pensions-funding [data-stage-key]`)
+- **PEN-09.** Scheda del finanziamento: toccare una barra o una voce (contributi, fiscalità generale, altre entrate) → la voce scelta ha `aria-pressed="true"` ed entra nell'indirizzo; la cifra grande resta il totale delle entrate dell'anno, e la quota di ogni voce sul totale sta sulla sua barra, con la didascalia «Quote sul totale: calcolo del portale» (una cifra ha un posto solo); la fila degli anni sotto le barre cambia l'anno [#35]. (selettore: `#pensions-funding [data-stage-key]`)
 - **PEN-10.** Scheda del finanziamento: leggere il testo → nessun «qui sopra» che nella scheda a due colonne non sia vero; la voce è nominata («la voce “Fiscalità generale”») [#35].
 - **PEN-11.** Scheda degli occupati per pensionato: guardarla a 390 px dall'arrivo sul suo bordo → titolo, le due definizioni (occupati da 15 a 64 anni, media dell'anno; pensionati al 31 dicembre, contati una volta), la cifra e il grafico si leggono senza scorrere dentro la scheda (misurato: cifra a 189 px dal bordo della scheda, grafico fra 317 e 597 px) [#36].
 - **PEN-12.** Stessa scheda, all'apertura → la risposta è «<anno> · <r> · occupati per ogni pensionato · calcolo del portale: occupati ÷ pensionati», con due decimali, sull'ultimo anno che ha tutte e due le serie (con lo snapshot della #36: 2024, 1,46) [#36].
@@ -469,7 +469,7 @@ Valgono per le serie storiche con la scelta dell'anno: home («Un dato, tanti an
 - **TAS-13.** Scrivere un reddito oltre il massimo del campo (10.000.000 €) → (da confermare).
 - **TAS-14.** Togliere dallo snapshot il dettaglio per missione (`page.route` su `state-account.json`) → frase e scontrino dicono che lo scontrino non si può compilare, invece di restare vuoti o «in caricamento» [#38 c.2].
 - **TAS-15.** Toccare una riga dello scontrino → la riga si apre e dice che cosa contiene, col nome ufficiale «Nel rendiconto: “…”»; `aria-expanded` segue; il fuoco resta sulla riga [CLAUDE.md]. (selettore: `[data-mission]`)
-- **TAS-16.** Scegliere una voce che sta nelle righe piegate → il dettaglio «Altre 8 righe» si apre da solo [#38 c.2].
+- **TAS-16.** Le righe piegate si raggiungono solo a dettaglio «Altre 8 righe» aperto: toccarne una la apre, e il dettaglio resta come l'ha lasciato il lettore (TAS-17), senza aprirsi o chiudersi da solo [#38 c.2].
 - **TAS-17.** Aprire o chiudere «Altre 8 righe», poi scrivere un altro reddito → il dettaglio resta come il lettore l'ha lasciato [#38 c.2].
 - **TAS-18.** Guardare il riquadro dei contributi → separato dallo scontrino, che riguarda solo l'IRPEF; dice che i contributi vanno all'INPS, non allo Stato [CLAUDE.md; #38 c.7].
 - **TAS-19.** Leggere «Lo sapevi?» → parte dalla tua IRPEF: gli interessi sono gli euro della riga del debito pubblico dello scontrino, e la velocità della spesa dice «il bilancio autorizza … di spese al secondo» [#38 c.7].
@@ -631,7 +631,7 @@ Valgono per le serie storiche con la scelta dell'anno: home («Un dato, tanti an
 - **VIA-06.** Prima scheda, «Dove finiscono 100 euro del tuo lavoro?» → le 100 monete, quante arrivano nel carrello, e la scoperta (quante escono prima ancora della busta paga, quanto deve costare il lavoro per mettere 1 € nel carrello); le monete dicono di essere un calcolo del portale e che IVA e accise sono una stima; le monete che restano a te hanno il colore della risposta [#30].
 - **VIA-07.** Premere «Guarda il viaggio» → le monete si muovono passo per passo, con una didascalia che dice il passo (da confermare; e con `prefers-reduced-motion` da confermare). (selettore: `[data-play]`)
 - **VIA-08.** Aprire «Lo scontrino in euro» e «Il giorno di liberazione» → si aprono lo scontrino in euro e il giorno di liberazione del caso scelto [#30].
-- **VIA-09.** Seconda scheda, «Con 100 euro del tuo lavoro, quanto finisce nel carrello?» → i carrelli, da quello in cui arriva meno (benzina) a quello in cui arriva di più (pane e latte), e la scoperta che contributi e imposte pesano uguale in ogni carrello e cambiano solo IVA e accise; «Apri tutti i valori» apre metodo e tabella [#30].
+- **VIA-09.** Seconda scheda, «Con 100 euro del tuo lavoro, quanto finisce nel carrello?» → i carrelli, in ordine decrescente, dall'alto, da quello in cui arriva di più (pane e latte) a quello in cui arriva meno (benzina), e la scoperta che contributi e imposte pesano uguale in ogni carrello e cambiano solo IVA e accise; «Apri tutti i valori» apre metodo e tabella [#30].
 - **VIA-10.** Terza scheda, «In un litro di benzina, quante tasse ci sono?» → le tasse sul prezzo del litro (euro e percentuale) e la parte che è IVA pagata sull'accisa; il litro dice che accisa e IVA le divide il portale con l'aliquota di legge [#30].
 - **VIA-11.** Aprire «Dal 2005 a oggi, anno per anno» e toccare un anno sul grafico → il litro disegnato sopra passa a quell'anno; sotto l'ultima settimana del Bollettino e la tabella [#30].
 - **VIA-12.** Quarta scheda, «Dal 2002 a oggi è cambiato qualcosa?» → quanto arrivava nel carrello nel primo e nell'ultimo anno, la distanza fra stipendio basso e alto, «calcolo del portale su dati Eurostat»; il grafico segna l'interruzione del modello (OCSE fino al 2023, JRC/EUROMOD dal 2024); «Apri tutti i valori» apre la tabella [#30].
@@ -679,7 +679,6 @@ Comportamenti che le fonti scritte non stabiliscono (visti solo nel codice, o no
 - HOME-12: ← e → muovono il carosello solo col fuoco sulla fila.
 - HOME-16: una scheda senza snapshot resta con domanda e fonte.
 - HOME-17: il suggerimento del piccolo grafico nel formato del sito.
-- HOME-20: la × chiude il pannello dell'inflazione; il comando in cima non scrive `?euro=oggi`.
 - HOME-28: «Torna all'elenco» riporta l'elenco.
 - PES-11: le etichette dei collegamenti alle pubblicazioni BDAP.
 - DEB-13: il saldo primario detto a parole («in rosso», «in attivo»).
@@ -736,6 +735,11 @@ Comportamenti che le fonti scritte non stabiliscono (visti solo nel codice, o no
 - SITO-31: la home: i punti del carosello delle domande misurano 20×44 px, meno dei 44 px richiesti in larghezza [main #22; #37].
 - SITO-34: spazio semplice, non indivisibile, fra cifra e unità: «+55,4 punti» (`/debito-pubblico`, `/europa`), «30.000 €» e «25.820 €» (`/le-mie-tasse`), «100 €» e «1 €» (`/viaggio-di-un-euro`) [#39; #40; #38; #30].
 - SITO-36: `/pressione-fiscale` (IT ed EN): la tabella scrive «n.d.» (in inglese «n/a») per il 2025 di UE-27, Germania, Francia e Spagna senza dire perché il dato manca [#37].
+- TAS-03: a 390×844 la terza riga dello scontrino finisce a 863 px, oltre la prima schermata (la frase, il totale e le prime due righe ci stanno) [#38].
+- VOC-01: la copia statica del piè di pagina di `/viaggio-di-un-euro` (e di `/en/viaggio-di-un-euro`) non ha il link «Vocabolario» (solo Catalogo, Atlante e copertura): senza JavaScript la pagina non rimanda al vocabolario [#30].
+- RED-04: a 390×844 la terza fascia della tabella finisce a 875 px, oltre la prima schermata (menu, intestazione e prime due fasce ci stanno) [#38].
+- REG-07: nella classifica di /regioni il valore scritto sulla barra passa da due arrotondamenti (prima a due decimali, poi a uno): Emilia Romagna dice +13,4 e Veneto +13,3, la tabella e il riquadro +13,3 e +13,2 [#40].
+- HOME-27: nel 2023 la riga «−3,6% rispetto al 2022» delle entrate è nel grigio delle altre righe (`--muted`), non in `--negative-ink`, in tutti e due i temi [#37].
 
 ### Eccezioni dichiarate
 
