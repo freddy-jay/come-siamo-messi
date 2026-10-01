@@ -888,12 +888,6 @@ html.nav-locked { overflow: hidden; }
 .field-number { display: flex; align-items: baseline; gap: 8px; }
 .field-number input { width: 100%; min-width: 0; padding: 0; border: 0; color: var(--ink); background: transparent; font-family: var(--font-display); font-size: 24px; font-weight: 700; letter-spacing: var(--tracking-short); }
 .field-number b { color: var(--muted); white-space: nowrap; font-size: 14px; }
-/* iOS Safari ingrandisce la pagina quando il fuoco va su un controllo scritto sotto i 16px, e il
-   sito non blocca lo zoom (niente maximum-scale): sul telefono il valore del menu sale a 16px,
-   come i menu di /europa e /redditi prima della scatola. L'etichetta resta a 12px. */
-@media (max-width: 767px) {
-  .field-box select { font-size: 16px; }
-}
 .eyebrow { margin: 0 0 20px; color: var(--muted); font-size: 14px; font-weight: 700; }
 .eyebrow span { display: inline-block; width: 22px; height: 2px; margin: 0 8px 4px 0; background: var(--primary); }
 /* ---------------------------------------------------------------- titoli per ruolo
@@ -3034,3 +3028,18 @@ i.mix-financial { background: var(--accent); }
 .vocabulary-method { max-width: 960px; margin-top: 56px; padding-top: 32px; border-top: 1px solid var(--line); }
 .vocabulary-method > p { max-width: var(--measure); color: var(--ink-secondary); }
 .vocabulary-method ul { margin: 0 0 16px; padding-left: 20px; display: grid; gap: 8px; color: var(--ink-secondary); }
+
+/* ---------------------------------------------------------------- controlli a 16px sul telefono
+   QUESTA REGOLA RESTA L'ULTIMA DEL FOGLIO. iOS Safari ingrandisce la pagina quando il fuoco va su
+   un controllo scritto sotto i 16px, e il sito non blocca lo zoom (niente maximum-scale, che non va
+   aggiunto). I campi del sito scrivono il valore a 12-14px (scatole, palchi, catalogo, come-va,
+   anno del conto): una regola per componente restava sotto la prima regola successiva della stessa
+   specificità. Qui una regola sola, per ogni select, textarea e campo di testo sotto i 768px: sta in
+   fondo e pesa più di ".componente select", così vince su tutte. Restano fuori le caselle, i
+   cursori e i bottoni, e i due campi che scrivono il numero grande (24px). Nessuna regola dopo
+   questa e nessun !important sulla misura di un campo: test/controls.test.ts lo controlla. */
+@media (max-width: 767px) {
+  :root :is(select, textarea, input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"], [type="reset"], [type="color"], [type="file"], [type="image"], [type="hidden"])):not(.field-number input, .tax-input-field input) {
+    font-size: 16px;
+  }
+}

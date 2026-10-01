@@ -123,3 +123,23 @@ void test("ogni pagina HTML carica Vercel Web Analytics", async () => {
     assert.match(html, /<script defer src="\/_vercel\/insights\/script\.js"><\/script>/, `${file}: manca lo script Vercel Analytics`);
   }
 });
+
+// vercel.json ha trailingSlash: false: la home inglese è /en, e /en/ costa un redirect. Il selettore
+// di lingua e localHref scrivono /en (e /en#ancora per le ancore della home), come le copie
+// statiche del menu; nessun modulo e nessuna pagina scrive più "/en/" da solo.
+void test("il selettore di lingua porta alla home inglese come /en, senza barra finale", async () => {
+  Object.defineProperty(globalThis, "document", { value: { documentElement: { lang: "it" } }, configurable: true });
+  const { otherLanguageHref, localHref } = await import("../src/site/app/i18n.ts");
+  assert.equal(otherLanguageHref("/"), "/en");
+  assert.equal(otherLanguageHref("/#conti"), "/en#conti");
+  assert.equal(otherLanguageHref("/pensioni"), "/en/pensioni");
+  assert.equal(localHref("/"), "/", "in italiano la home resta /");
+  assert.doesNotMatch(siteSource(), /["'`]\/en\/["'`]/, 'un modulo del sito scrive ancora "/en/"');
+  for (const page of PAGES)
+    for (const file of [`../public/${page}.html`, `../public/en/${page}.html`])
+      assert.doesNotMatch(
+        await readFile(new URL(file, import.meta.url), "utf8"),
+        /href="\/en\/(?:#[^"]*)?"/,
+        `${file}: link alla home inglese con la barra finale`
+      );
+});
