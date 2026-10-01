@@ -1546,7 +1546,6 @@ export interface PageElements {
   readonly analysisDeck: HTMLElement | null;
   readonly analysisPlayground: HTMLElement | null;
   readonly executionSummary: HTMLElement | null;
-  readonly executionBoundary: HTMLElement | null;
   readonly executionAnswer: HTMLElement | null;
   readonly playgroundNumber: HTMLElement | null;
   readonly playgroundTitle: HTMLElement | null;

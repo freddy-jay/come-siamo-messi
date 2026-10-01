@@ -845,6 +845,8 @@ function budgetUrlValues(ctx: AppContext, sceneId: ExplorerId, restored: SceneSe
 
 export function createAnalysisPlayground(ctx: AppContext): PlaygroundController {
   return mountPlayground<ExplorerId>(ctx, {
+    // La scheda condivisa (D26): «Metodo e limiti», «Condividi» e le scelte nell'URL, come /pensioni.
+    anatomy: true,
     deck: {
       attr: "explorer-id",
       urlParam: "analysis",

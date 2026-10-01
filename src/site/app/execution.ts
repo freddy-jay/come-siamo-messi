@@ -8,33 +8,51 @@ import type { AppContext } from "../context.ts";
 import { must } from "../errors.ts";
 import { analysisSource, executionData } from "./playground.ts";
 
-// Una casella della tessera: etichetta in alto, cifra al centro, testo piccolo sotto.
-type ExecutionCell = readonly [label: string, value: string, small: string];
+// Una cifra della scheda: etichetta con l'anno e il tipo di importo, cifra, nota sotto.
+type ExecutionFigure = readonly [label: string, value: string, small: string];
 
-// Pagina "Previsto e speso": i tre numeri dell'ultimo anno, per spese finali ed entrate finali.
+interface ExecutionCardOptions {
+  readonly id: string;
+  readonly question: string;
+  readonly answer: ExecutionFigure;
+  readonly readout: readonly ExecutionFigure[];
+  readonly method: string;
+  readonly source: string;
+}
+
+// La scheda condivisa (D26), come quelle di /pensioni: domanda, una risposta sola in primo piano,
+// le cifre di contorno, e il piede con «Metodo e limiti», la fonte e «Condividi». Prima erano due
+// tessere a parte (execution-card) con tre cifre uguali in nero: nessuna diceva qual era la
+// risposta, e la pagina aveva un secondo tipo di scheda.
+function executionCard({ id, question, answer, readout, method, source }: ExecutionCardOptions): string {
+  const figure = ([label, value, small]: ExecutionFigure): string =>
+    `<div><span>${escapeHtml(label)}</span><b>${escapeHtml(value)}</b><small>${escapeHtml(small)}</small></div>`;
+  return `<article class="analysis-playground playground-split" id="${id}" aria-labelledby="${id}-title">
+    <header class="playground-head"><div><h2 id="${id}-title">${escapeHtml(question)}</h2><div class="playground-answer">${figure(answer)}</div></div></header>
+    <div class="playground-readout">${readout.map(figure).join("")}</div>
+    <footer class="playground-foot"><details class="supporting-details card-method"><summary>${escapeHtml(t`Metodo e limiti`)}</summary><p>${escapeHtml(method)}</p></details><p>${source}</p><button type="button" class="playground-share" data-share-card="${id}">${escapeHtml(t`Condividi`)}</button></footer>
+  </article>`;
+}
+
+// Pagina "Previsto e speso": la frase-risposta e le due schede dell'ultimo anno, spese ed entrate.
 export function renderExecutionSummary(ctx: AppContext): void {
   const analyses = must(executionData(ctx), "execution.json");
   const spending = must(analyses.budgetExecution.at(-1), "budgetExecution");
   const revenue = must(analyses.revenueCollection.find(row => row.year === spending.year) ?? analyses.revenueCollection.at(-1), "revenueCollection");
   const out = spendingExecutionTotals(spending);
   const inc = revenueCollectionTotals(revenue);
-  // La terza tessera porta il pagato di sola competenza, cioè la stessa base su cui è calcolato
-  // "rimasto sulla carta": con il pagato comprensivo di arretrati la sottrazione che il lettore
-  // fa a mente non tornava (941,6 meno 884,3 fa 57,3, ma la riga sotto dichiarava 97,6). Gli
-  // arretrati e il totale di cassa restano, dichiarati, nel sottotitolo della tessera.
-  // Totali e scarti sulle cifre come le stampano le tessere, così tornano a mente (884,2 = 843,9 + 40,3).
+  // La risposta della scheda delle spese è il pagato di sola competenza, cioè la stessa base su cui
+  // è calcolato "rimasto sulla carta": con il pagato comprensivo di arretrati la sottrazione che il
+  // lettore fa a mente non tornava. Gli arretrati e il totale di cassa restano, dichiarati, tra le
+  // cifre di contorno. Totali e scarti sulle cifre come le stampa la scheda (884,2 = 843,9 + 40,3).
   const paid = asShownCompact(out.paidCompetence) + asShownCompact(out.paidResiduals);
   const unspent = out.definitive - out.paidCompetence;
   const unspentShare = out.definitive ? (unspent / out.definitive) * 100 : null;
   const uncollected = inc.assessed - inc.collected;
   const uncollectedShare = inc.assessed ? (uncollected / inc.assessed) * 100 : null;
   const shortfall = asShownCompact(inc.definitive) - asShownCompact(inc.collected);
-  const card = (kicker: string, cells: readonly ExecutionCell[], note: string): string =>
-    `<article class="execution-card"><p class="analysis-number">${kicker}</p><div class="execution-grid">${cells.map(([label, value, small]) => `<div><span>${label}</span><b>${escapeHtml(value)}</b><small>${small}</small></div>`).join("")}</div><p>${note}</p></article>`;
-  // La risposta alla domanda della pagina, in cima e prima delle tessere: quanto il bilancio
-  // autorizzava e quanto è uscito davvero nell'anno. "Pagato" è lo stesso della terza tessera,
-  // il pagato di competenza, e "rimasto sulla carta" la stessa sottrazione: gli arretrati saldati
-  // nell'anno restano fuori, dichiarati nella tessera. Le spese autorizzate non si chiamano mai
+  // La risposta alla domanda della pagina, in cima e prima delle schede: quanto il bilancio
+  // autorizzava e quanto è uscito davvero nell'anno. Le spese autorizzate non si chiamano mai
   // spese fatte: la previsione definitiva è un tetto, non un pagamento.
   const answer = ctx.elements.executionAnswer;
   if (answer) {
@@ -44,58 +62,59 @@ export function renderExecutionSummary(ctx: AppContext): void {
         ? t`Nel ${spending.year} lo Stato aveva autorizzato ${formatBillions(figures.authorised)} di spese e nell’anno ne ha pagati ${formatBillions(figures.paid)}: ${formatBillions(figures.unspent)} sono rimasti sulla carta.`
         : t`Nel ${spending.year} lo Stato aveva autorizzato ${formatBillions(figures.authorised)} di spese e nell’anno ne ha pagati ${formatBillions(figures.paid)}.`;
   }
-  // La frase in cima dice già quanto è rimasto sulla carta: qui resta la proporzione, che la
-  // frase non dà, invece della stessa cifra ripetuta due righe più sotto.
-  const spendingNote =
-    (unspentShare === null ? "" : t`Su 100 euro autorizzati, ${decimalFormatter.format(unspentShare)} non sono stati pagati nell’anno. `) +
-    t`Somme e scarti sono calcoli del portale.`;
-  // Le entrate usano la stessa terna della spesa (legge di bilancio, autorizzato, incassato).
-  // Con l'accertato al centro la sequenza a schermo era 728,8 poi 783,2 poi 728,4: primo e
-  // ultimo numero quasi uguali, e il lettore ne ricavava che lo Stato ha incassato esattamente
-  // quanto previsto. Accertato e versato stanno nella riga di lettura, dove c'è spazio per
-  // spiegarli invece di infilarli nel testo piccolo di una casella.
-  const revenueNote =
-    t`Accertato, cioè il diritto a incassare maturato nell’anno: ${formatBillions(inc.assessed)}. ` +
-    (uncollectedShare === null ? "" : t`Di questi, ${decimalFormatter.format(uncollectedShare)}\u00a0euro ogni 100 non sono ancora entrati in cassa. `) +
-    (shortfall >= 0
-      ? t`La riscossione resta ${formatBillions(shortfall)} sotto quanto il bilancio prevedeva a fine anno. `
-      : t`La riscossione supera di ${formatBillions(-shortfall)} quanto il bilancio prevedeva a fine anno. `) +
-    t`Dei soldi riscossi, ${formatBillions(inc.paidToTreasury)} sono già arrivati in Tesoreria (il conto dello Stato in Banca d’Italia) e ${formatBillions(inc.awaitingTransfer)} sono ancora per strada. Somme e scarti sono calcoli del portale.`;
+  // Due schede, due pubblicazioni: chi vuole verificare i numeri delle entrate non deve finire sul
+  // rendiconto delle spese, quindi ogni scheda cita la sua.
+  const source = (role: string, label: string): string => {
+    const dataset = analysisSource(ctx, role);
+    const name = escapeHtml(t`Fonte: BDAP · Ragioneria Generale dello Stato`);
+    return dataset ? `${name} · <a href="${escapeHtml(dataset.apiUrl)}" target="_blank" rel="noreferrer">${escapeHtml(label)}</a>` : name;
+  };
+  const rounding = t`Somme, scarti e percentuali sono calcoli del portale: scarti e totali sono fatti sulle cifre mostrate, così una sottrazione a mente torna; le percentuali sui valori pieni.`;
   must(ctx.elements.executionSummary, "#execution-summary").innerHTML =
-    card(
-      t`Spese finali · ${spending.year}`,
-      [
-        [t`Legge di bilancio`, formatBillions(out.initial), t`previsione iniziale, votata dal Parlamento`],
-        [t`Autorizzato`, formatBillions(out.definitive), t`previsione definitiva, dopo le variazioni in corso d’anno`],
+    executionCard({
+      id: "spese-finali",
+      question: t`Quanta parte della spesa autorizzata è stata pagata nell’anno?`,
+      answer: [
+        t`Pagato nell’anno · ${spending.year}`,
+        formatBillions(out.paidCompetence),
+        unspentShare === null
+          ? t`spese finali, pagato di competenza`
+          : t`su 100 euro autorizzati, ${decimalFormatter.format(unspentShare)} non sono stati pagati nell’anno: calcolo del portale`
+      ],
+      readout: [
+        [t`Legge di bilancio · ${spending.year}`, formatBillions(out.initial), t`previsione iniziale, votata dal Parlamento`],
+        [t`Autorizzato · ${spending.year}`, formatBillions(out.definitive), t`previsione definitiva, dopo le variazioni in corso d’anno`],
         [
-          t`Pagato nell’anno`,
-          formatBillions(out.paidCompetence),
-          t`più ${formatBillions(out.paidResiduals)} di impegni di anni precedenti saldati adesso: ${formatBillions(paid)} in tutto`
+          t`Arretrati pagati · ${spending.year}`,
+          formatBillions(out.paidResiduals),
+          t`impegni di anni precedenti saldati adesso: con il pagato nell’anno fanno ${formatBillions(paid)}`
         ]
       ],
-      spendingNote
-    ) +
-    card(
-      t`Entrate finali · ${revenue.year}`,
-      [
-        [t`Legge di bilancio`, formatBillions(inc.initial), t`previsione iniziale, votata dal Parlamento`],
-        [t`Autorizzato`, formatBillions(inc.definitive), t`previsione definitiva, dopo le variazioni in corso d’anno`],
-        [t`Riscosso`, formatBillions(inc.collected), t`incassato davvero nell’anno`]
+      method: `${t`Somme dei capitoli del rendiconto ${spending.year} pubblicato dal MEF; spese finali come nel resto del sito, senza il rimborso dei prestiti. «Pagato nell’anno» è il pagato di competenza: le spese di quell’anno pagate nello stesso anno.`} ${rounding}`,
+      source: source("budget-execution", t`apri la pubblicazione sulle spese ↗`)
+    }) +
+    executionCard({
+      id: "entrate-finali",
+      question: t`Quanta parte delle entrate previste è stata riscossa?`,
+      answer: [
+        t`Riscosso · ${revenue.year}`,
+        formatBillions(inc.collected),
+        shortfall >= 0
+          ? t`incassato davvero nell’anno: ${formatBillions(shortfall)} sotto quanto il bilancio prevedeva a fine anno, calcolo del portale`
+          : t`incassato davvero nell’anno: ${formatBillions(-shortfall)} sopra quanto il bilancio prevedeva a fine anno, calcolo del portale`
       ],
-      revenueNote
-    );
-  // Due schede, due pubblicazioni: chi vuole verificare i numeri delle entrate non deve
-  // finire sul rendiconto delle spese, quindi i link stanno tutti e due qui.
-  const publicationLink = (role: string, label: string): string => {
-    const source = analysisSource(ctx, role);
-    return source ? ` · <a href="${escapeHtml(source.apiUrl)}" target="_blank" rel="noreferrer">${escapeHtml(label)}</a>` : "";
-  };
-  must(ctx.elements.executionBoundary, "#execution-boundary").innerHTML =
-    escapeHtml(
-      t`Somme dei capitoli del rendiconto ${spending.year} pubblicato dal MEF; spese finali ed entrate finali come nel resto del sito (senza rimborso e accensione di prestiti). Le somme, gli scarti e le percentuali sono calcoli del portale: scarti e totali sono fatti sulle cifre mostrate, così una sottrazione a mente torna; le percentuali sui valori pieni.`
-    ) +
-    " " +
-    escapeHtml(t`Fonte: BDAP · Ragioneria Generale dello Stato`) +
-    publicationLink("budget-execution", t`apri la pubblicazione sulle spese ↗`) +
-    publicationLink("revenue-collection", t`apri la pubblicazione sulle entrate ↗`);
+      readout: [
+        [t`Legge di bilancio · ${revenue.year}`, formatBillions(inc.initial), t`previsione iniziale, votata dal Parlamento`],
+        [t`Previsto · ${revenue.year}`, formatBillions(inc.definitive), t`previsione definitiva, dopo le variazioni in corso d’anno`],
+        [
+          t`Accertato · ${revenue.year}`,
+          formatBillions(inc.assessed),
+          uncollectedShare === null
+            ? t`il diritto a incassare maturato nell’anno`
+            : t`il diritto a incassare maturato nell’anno: ${decimalFormatter.format(uncollectedShare)}\u00a0euro ogni 100 non sono ancora entrati in cassa`
+        ]
+      ],
+      method: `${t`Somme dei capitoli del rendiconto ${revenue.year} pubblicato dal MEF; entrate finali come nel resto del sito, senza i nuovi prestiti. Dei soldi riscossi, ${formatBillions(inc.paidToTreasury)} sono già arrivati in Tesoreria (il conto dello Stato in Banca d’Italia) e ${formatBillions(inc.awaitingTransfer)} sono ancora per strada.`} ${rounding}`,
+      source: source("revenue-collection", t`apri la pubblicazione sulle entrate ↗`)
+    });
 }

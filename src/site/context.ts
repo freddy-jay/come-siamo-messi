@@ -178,7 +178,6 @@ export function collectElements(root: Document): PageElements {
     analysisDeck: query(root, "#analysis-deck", HTMLElement),
     analysisPlayground: query(root, "#analysis-playground", HTMLElement),
     executionSummary: query(root, "#execution-summary", HTMLElement),
-    executionBoundary: query(root, "#execution-boundary", HTMLElement),
     executionAnswer: query(root, "#execution-answer", HTMLElement),
     playgroundNumber: query(root, "#playground-number", HTMLElement),
     playgroundTitle: query(root, "#playground-title", HTMLElement),

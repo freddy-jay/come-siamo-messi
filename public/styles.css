@@ -1532,16 +1532,9 @@ i.mix-financial { background: var(--stack-3); }
 .tax-sources a { display: inline-flex; align-items: center; min-height: 44px; margin: 0 24px 0 0; color: var(--primary); font-weight: 700; text-underline-offset: 4px; }
 .trend-section { padding: 0 max(32px, calc((100% - 1320px) / 2)) var(--section-pad); background: var(--paper); }
 /* Previsto e speso: i tre numeri di spese ed entrate, uno accanto all'altro. */
-.execution-summary { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
-.execution-card { padding: 24px 24px 24px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
-.execution-card .analysis-number { margin: 0 0 16px; }
-.execution-card > p:last-child { margin: 16px 0 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
-.execution-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-.execution-grid div { padding: 12px 0; border-top: 1px solid var(--line); }
-.execution-grid span { display: block; color: var(--primary); font-size: 12px; font-weight: 700; }
-.execution-grid b { display: block; margin: 8px 0 4px; font-family: var(--font-display); font-size: clamp(24px, 2vw, 32px); letter-spacing: var(--tracking-short); line-height: 1; white-space: nowrap; }
-.execution-grid small { color: var(--muted); font-size: 14px; line-height: 1.45; }
-#execution-boundary { margin: 16px 0 44px; padding: 0 4px; }
+/* /previsto-e-speso: le due schede condivise (spese, entrate) una sotto l'altra, poi «Voce per
+   voce», con lo stesso stacco di .playground-split + .playground-split. */
+.execution-summary { display: grid; gap: 24px; margin-bottom: 24px; }
 /* Le altre domande: quattro schede-link alle pagine, in fondo alla home. */
 .next-section { padding: 0 max(32px, calc((100% - 1320px) / 2)) var(--section-pad); background: var(--paper); }
 .next-section .section-heading { margin-bottom: 32px; }
@@ -1754,7 +1747,6 @@ dialog h3 { margin-top: 32px; }
 
 @media (max-width: 991px) {
   .next-grid { grid-template-columns: repeat(2, 1fr); }
-  .execution-summary { grid-template-columns: 1fr; }
 }
 /* Con tre gruppi in barra la navigazione estesa sta comoda oltre i ~1020px: sotto si passa
    all'hamburger, sticky ma discreto: si ritira scorrendo in giù e riappare appena si torna
@@ -1845,7 +1837,6 @@ dialog h3 { margin-top: 32px; }
   .tax-receipt-empty { min-height: 440px; }
   .tax-facts-grid { columns: 1; }
   .next-grid { grid-template-columns: 1fr; }
-  .execution-grid { grid-template-columns: 1fr; }
   .accounts-section { padding-top: 16px; }
   .analysis-section, .taxes-section, .catalog-section { padding-top: 0; }
   .trend-section, .next-section { padding: 0 16px var(--section-pad); }

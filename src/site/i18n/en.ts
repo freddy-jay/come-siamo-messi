@@ -235,6 +235,31 @@ export const EN: Readonly<Record<string, string>> = {
   "Una delle voci più specifiche del bilancio: la trovi per esteso nel rendiconto, dal catalogo dei dati.":
     "One of the more specific items in the budget: you can find it in full in the final accounts, from the data catalogue.",
   "Lo sapevi?": "Did you know?",
+  "Somme dei capitoli del rendiconto {0} pubblicato dal MEF; entrate finali come nel resto del sito, senza i nuovi prestiti. Dei soldi riscossi, {1} sono già arrivati in Tesoreria (il conto dello Stato in Banca d’Italia) e {2} sono ancora per strada.":
+    "Sums of the chapters of the {0} final accounts published by the MEF; final revenue as in the rest of the site, excluding new borrowing. Of the money collected, {1} has already reached the Treasury (the State’s account at the Bank of Italy) and {2} is still on its way.",
+  "il diritto a incassare maturato nell’anno: {0}\u00a0euro ogni 100 non sono ancora entrati in cassa":
+    "the right to collect accrued in the year: {0}\u00a0euros in every 100 have not yet reached the coffers",
+  "Accertato · {0}": "Assessed · {0}",
+  "Previsto · {0}": "Expected · {0}",
+  "incassato davvero nell’anno: {0} sopra quanto il bilancio prevedeva a fine anno, calcolo del portale":
+    "actually collected in the year: {0} above what the budget expected at year end, portal calculation",
+  "incassato davvero nell’anno: {0} sotto quanto il bilancio prevedeva a fine anno, calcolo del portale":
+    "actually collected in the year: {0} below what the budget expected at year end, portal calculation",
+  "Riscosso · {0}": "Collected · {0}",
+  "Quanta parte delle entrate previste è stata riscossa?": "How much of the expected revenue was collected?",
+  "Somme dei capitoli del rendiconto {0} pubblicato dal MEF; spese finali come nel resto del sito, senza il rimborso dei prestiti. «Pagato nell’anno» è il pagato di competenza: le spese di quell’anno pagate nello stesso anno.":
+    "Sums of the chapters of the {0} final accounts published by the MEF; final spending as in the rest of the site, excluding loan repayments. “Paid within the year” is the amount paid against the year’s commitments: that year’s spending paid in the same year.",
+  "impegni di anni precedenti saldati adesso: con il pagato nell’anno fanno {0}":
+    "commitments from previous years settled now: with the amount paid within the year they make {0}",
+  "Autorizzato · {0}": "Authorised · {0}",
+  "Legge di bilancio · {0}": "Budget law · {0}",
+  "su 100 euro autorizzati, {0} non sono stati pagati nell’anno: calcolo del portale":
+    "out of every 100 euros authorised, {0} were not paid within the year: portal calculation",
+  "spese finali, pagato di competenza": "final spending, paid against the year’s commitments",
+  "Pagato nell’anno · {0}": "Paid within the year · {0}",
+  "Quanta parte della spesa autorizzata è stata pagata nell’anno?": "How much of the authorised spending was paid within the year?",
+  "Somme, scarti e percentuali sono calcoli del portale: scarti e totali sono fatti sulle cifre mostrate, così una sottrazione a mente torna; le percentuali sui valori pieni.":
+    "Sums, gaps and percentages are calculations made by the portal: gaps and totals are worked out on the figures shown, so a mental subtraction adds up; percentages on the full values.",
   "Le {0} pubblicazioni stanno arrivando dal catalogo BDAP…": "The {0} publications are on their way from the BDAP catalogue…",
   "Le pubblicazioni della famiglia stanno arrivando dal catalogo BDAP…": "The family’s publications are on their way from the BDAP catalogue…",
   "Le pubblicazioni non sono arrivate. Ricarica la pagina per riprovare.": "The publications didn’t arrive. Reload the page to try again.",
@@ -412,29 +437,15 @@ export const EN: Readonly<Record<string, string>> = {
   "Entrate non tributarie": "Non-tax revenue",
   "Vendita di beni pubblici e crediti riscossi": "Sale of public assets and collected receivables",
   "Nuovi prestiti accesi dallo Stato": "New borrowing by the State",
-  "Spese finali · {0}": "Final spending · {0}",
   "Legge di bilancio": "Budget law",
   "previsione iniziale, votata dal Parlamento": "initial forecast, voted by Parliament",
-  Autorizzato: "Authorised",
   "previsione definitiva, dopo le variazioni in corso d’anno": "final forecast, after the in-year changes",
-  "più {0} di impegni di anni precedenti saldati adesso: {1} in tutto": "plus {0} of commitments from previous years settled now: {1} in all",
   "Nel {0} lo Stato aveva autorizzato {1} di spese e nell’anno ne ha pagati {2}: {3} sono rimasti sulla carta.":
     "In {0} the State had authorised {1} of spending and paid {2} of it within the year: {3} stayed on paper.",
   "Nel {0} lo Stato aveva autorizzato {1} di spese e nell’anno ne ha pagati {2}.":
     "In {0} the State had authorised {1} of spending and paid {2} of it within the year.",
-  "Su 100 euro autorizzati, {0} non sono stati pagati nell’anno. ": "Out of every 100 euros authorised, {0} were not paid within the year. ",
-  "Somme e scarti sono calcoli del portale.": "The sums and the gaps are calculations made by the portal.",
   "incassato davvero nell’anno": "actually collected during the year",
-  "Accertato, cioè il diritto a incassare maturato nell’anno: {0}. ": "Assessed, that is the right to collect that accrued during the year: {0}. ",
-  "Di questi, {0}\u00a0euro ogni 100 non sono ancora entrati in cassa. ": "Of that, {0}\u00a0euros in every 100 have not yet come in. ",
-  "La riscossione resta {0} sotto quanto il bilancio prevedeva a fine anno. ": "Collection stays {0} below what the budget expected by year end. ",
-  "La riscossione supera di {0} quanto il bilancio prevedeva a fine anno. ": "Collection is {0} above what the budget expected by year end. ",
-  "Dei soldi riscossi, {0} sono già arrivati in Tesoreria (il conto dello Stato in Banca d’Italia) e {1} sono ancora per strada. Somme e scarti sono calcoli del portale.":
-    "Of the money collected, {0} has already reached the Treasury (the State’s account at the Bank of Italy) and {1} is still on its way. The sums and the gaps are calculations made by the portal.",
-  "Somme dei capitoli del rendiconto {0} pubblicato dal MEF; spese finali ed entrate finali come nel resto del sito (senza rimborso e accensione di prestiti). Le somme, gli scarti e le percentuali sono calcoli del portale: scarti e totali sono fatti sulle cifre mostrate, così una sottrazione a mente torna; le percentuali sui valori pieni.":
-    "Sums of the chapters of the {0} final accounts published by the MEF; final spending and final revenue as in the rest of the site (excluding loan repayments and new borrowing). The sums, the gaps and the percentages are calculations made by the portal: gaps and totals are worked out on the figures shown, so a mental subtraction adds up; percentages on the full values.",
   Pagato: "Paid",
-  "Entrate finali · {0}": "Final revenue · {0}",
   Accertato: "Assessed",
   "il diritto a incassare maturato nell’anno": "the right to collect that accrued in the year",
   Riscosso: "Collected",

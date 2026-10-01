@@ -52,7 +52,7 @@ import {
 import { renderInflationNote } from "./app/inflation-note.ts";
 import { LANG, LOCALE_TAG, t } from "./app/i18n.ts";
 import { rebuildDisplaySeries } from "./app/inflation.ts";
-import { renderHomeQuestions, renderRelatedQuestions, renderSiteFooter, renderSiteHeader, setNavGroup } from "./app/nav.ts";
+import { renderHomeQuestions, renderRelatedQuestions, renderSiteFooter, renderSiteHeader, setNavGroup, sharePage } from "./app/nav.ts";
 import { renderHomeCarousel } from "./app/questions.ts";
 import { createPensionsPlayground, pensionScenes, renderPensionMissionCard, renderPensionsExplorer, restorePensionLocation } from "./app/pensions.ts";
 import { pageSize, unitMode } from "./app/state.ts";
@@ -578,6 +578,15 @@ async function initializeExecution(context: AppContext): Promise<void> {
   state.execution = await fetchJson("/data/execution.json", isExecutionSnapshot);
   state.explorerId = "budget";
   renderExecutionSummary(context);
+  // «Condividi» delle due schede del rendiconto: l'indirizzo della pagina con l'ancora della scheda.
+  // Il contenitore resta, le schede si riscrivono: l'ascolto sta sul contenitore.
+  must(context.elements.executionSummary, "#execution-summary").addEventListener("click", event => {
+    const button = mustBe(event.target, Element, "bersaglio del click sulle schede del rendiconto").closest("[data-share-card]");
+    if (!(button instanceof HTMLButtonElement)) return;
+    const url = new URL(window.location.href);
+    url.hash = must(button.dataset["shareCard"], "data-share-card");
+    sharePage(url.href, button);
+  });
   bindEvents(context);
   renderExplorer(context);
 }
