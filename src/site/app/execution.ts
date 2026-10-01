@@ -16,21 +16,23 @@ interface ExecutionCardOptions {
   readonly question: string;
   readonly answer: ExecutionFigure;
   readonly readout: readonly ExecutionFigure[];
+  readonly boundary: string;
   readonly method: string;
   readonly source: string;
 }
 
 // La scheda condivisa (D26), come quelle di /pensioni: domanda, una risposta sola in primo piano,
-// le cifre di contorno, e il piede con «Metodo e limiti», la fonte e «Condividi». Prima erano due
+// le cifre di contorno, e il piede con il limite della cifra (frase visibile, D36), «Metodo e
+// limiti», la fonte e «Condividi»: lo stesso piede che mountPlayground scrive per le altre schede. Prima erano due
 // tessere a parte (execution-card) con tre cifre uguali in nero: nessuna diceva qual era la
 // risposta, e la pagina aveva un secondo tipo di scheda.
-function executionCard({ id, question, answer, readout, method, source }: ExecutionCardOptions): string {
+function executionCard({ id, question, answer, readout, boundary, method, source }: ExecutionCardOptions): string {
   const figure = ([label, value, small]: ExecutionFigure): string =>
     `<div><span>${escapeHtml(label)}</span><b>${escapeHtml(value)}</b><small>${escapeHtml(small)}</small></div>`;
   return `<article class="analysis-playground playground-split" id="${id}" aria-labelledby="${id}-title">
     <header class="playground-head"><div><h2 id="${id}-title">${escapeHtml(question)}</h2><div class="playground-answer">${figure(answer)}</div></div></header>
     <div class="playground-readout">${readout.map(figure).join("")}</div>
-    <footer class="playground-foot"><details class="supporting-details card-method"><summary>${escapeHtml(t`Metodo e limiti`)}</summary><p>${escapeHtml(method)}</p></details><p>${source}</p><button type="button" class="playground-share" data-share-card="${id}">${escapeHtml(t`Condividi`)}</button></footer>
+    <footer class="playground-foot"><p class="card-boundary">${escapeHtml(boundary)}</p><details class="supporting-details card-method"><summary>${escapeHtml(t`Metodo e limiti`)}</summary><p>${escapeHtml(method)}</p></details><p>${source}</p><button type="button" class="playground-share" data-share-card="${id}">${escapeHtml(t`Condividi`)}</button></footer>
   </article>`;
 }
 
@@ -90,6 +92,7 @@ export function renderExecutionSummary(ctx: AppContext): void {
           t`impegni di anni precedenti saldati adesso: con il pagato nell’anno fanno ${formatBillions(paid)}`
         ]
       ],
+      boundary: t`Spendere meno del previsto non significa automaticamente risparmiare: può indicare efficienza, rinvio o mancata attuazione.`,
       method: `${t`Somme dei capitoli del rendiconto ${spending.year} pubblicato dal MEF; spese finali come nel resto del sito, senza il rimborso dei prestiti. «Pagato nell’anno» è il pagato di competenza: le spese di quell’anno pagate nello stesso anno.`} ${rounding}`,
       source: source("budget-execution", t`apri la pubblicazione sulle spese ↗`)
     }) +
@@ -114,6 +117,7 @@ export function renderExecutionSummary(ctx: AppContext): void {
             : t`il diritto a incassare maturato nell’anno: ${decimalFormatter.format(uncollectedShare)}\u00a0euro ogni 100 non sono ancora entrati in cassa`
         ]
       ],
+      boundary: t`Le somme da riscuotere non coincidono con l’evasione: contano tempi, residui e regole di contabilizzazione.`,
       method: `${t`Somme dei capitoli del rendiconto ${revenue.year} pubblicato dal MEF; entrate finali come nel resto del sito, senza i nuovi prestiti. Dei soldi riscossi, ${formatBillions(inc.paidToTreasury)} sono già arrivati in Tesoreria (il conto dello Stato in Banca d’Italia) e ${formatBillions(inc.awaitingTransfer)} sono ancora per strada.`} ${rounding}`,
       source: source("revenue-collection", t`apri la pubblicazione sulle entrate ↗`)
     });

@@ -197,16 +197,18 @@ function renderSpendingExecutionScene(ctx: AppContext, analyses: ExecutionSnapsh
         formatCompactMoney(data.paidResiduals),
         t`impegni presi negli anni scorsi e saldati adesso: si sommano al pagato nell’anno, che con loro arriva a ${formatCompactMoney(asShownCompact(data.paidCompetence) + asShownCompact(data.paidResiduals))}`
       ),
-    // La frase che il lettore cercherebbe da solo con una sottrazione: la facciamo noi.
-    boundary:
+    // Il limite della cifra resta visibile nel piede (D36); la sottrazione che il lettore farebbe da
+    // solo, il perimetro e la regola di arrotondamento stanno in «Metodo e limiti».
+    boundary: t`Spendere meno del previsto non significa automaticamente risparmiare: può indicare efficienza, rinvio o mancata attuazione.`,
+    method: (
       (unspent > 0 && data.definitive > 0
         ? t`Di ${formatCompactMoney(data.definitive)} previsti a fine anno ne sono stati pagati ${formatCompactMoney(data.paidCompetence)}: ${decimalFormatter.format((unspent / data.definitive) * 100)}\u00a0euro ogni 100 sono rimasti sulla carta. `
         : "") +
-      t`Spendere meno del previsto non significa automaticamente risparmiare: può indicare efficienza, rinvio o mancata attuazione.` +
       (selection["category"] === "total"
         ? t` “Tutte le spese finali” lascia fuori il rimborso dei prestiti in scadenza, che trovi come voce a sé: sono le stesse spese finali del resto del sito.`
         : "") +
-      ROUNDING_NOTE,
+      ROUNDING_NOTE
+    ).trim(),
     source: sourceMarkup(ctx, "budget-execution", t`Fonte: BDAP · Ragioneria Generale dello Stato; quota pagata e rimasto sulla carta sono calcoli del portale`)
   };
 }
@@ -246,7 +248,8 @@ function renderRevenueCollectionScene(ctx: AppContext, analyses: ExecutionSnapsh
         formatCompactMoney(data.awaitingTransfer),
         t`già incassato, non ancora in Tesoreria (il conto dello Stato in Banca d’Italia)`
       ),
-    boundary:
+    boundary: t`Le somme da riscuotere non coincidono con l’evasione: contano tempi, residui e regole di contabilizzazione.`,
+    method: (
       (collectionShare === null
         ? ""
         : t`Di ${formatCompactMoney(data.assessed)} accertati ne sono stati riscossi ${formatCompactMoney(data.collected)}: ${decimalFormatter.format(100 - collectionShare)}\u00a0euro ogni 100 non sono stati riscossi nell’anno. `) +
@@ -257,11 +260,11 @@ function renderRevenueCollectionScene(ctx: AppContext, analyses: ExecutionSnapsh
           ? t`L’accertato supera di ${formatCompactMoney(assessedGap)} la previsione definitiva: il diritto a incassare maturato nell’anno non è un tetto di bilancio, quindi il primo passaggio del percorso può salire. `
           : t`L’accertato resta ${formatCompactMoney(-assessedGap)} sotto la previsione definitiva. `
         : "") +
-      t`Le somme da riscuotere non coincidono con l’evasione: contano tempi, residui e regole di contabilizzazione.` +
       (selection["category"] === "total"
         ? t` “Tutte le entrate finali” lascia fuori i nuovi prestiti accesi dallo Stato, che trovi come voce a sé: sono le stesse entrate finali del resto del sito.`
         : "") +
-      ROUNDING_NOTE,
+      ROUNDING_NOTE
+    ).trim(),
     source: sourceMarkup(
       ctx,
       "revenue-collection",
