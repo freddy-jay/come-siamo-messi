@@ -1067,7 +1067,9 @@ export const EN: Readonly<Record<string, string>> = {
   "Tutte le linee sono spente: tocca una pastiglia per riaccenderla.": "Every line is switched off: tap a chip to switch one back on.",
   "Puoi confrontare fino a {0} paesi oltre all’Italia: per aggiungerne un altro togline uno.":
     "You can compare up to {0} countries besides Italy: to add another one, remove one first.",
-  "Ogni voce è anche un pulsante qui sotto, con importo e quota.": "Each item is also a button below, with its amount and share.",
+  "Ogni voce è anche un pulsante qui sotto, con il suo importo.": "Each item is also a button below, with its amount.",
+  "Quote sul totale, calcolo del portale: {0}.": "Shares of the total, portal calculation: {0}.",
+  "Quote sul totale: calcolo del portale.": "Shares of the total: portal calculation.",
   "Aggiungi un paese per vedere la serie storica.": "Add a country to see its history.",
   "Area euro": "Euro area",
   "{0} in {1}. I valori sono disponibili nelle tabelle.": "{0} in {1}. Values are available in the tables.",
@@ -1346,12 +1348,12 @@ export const EN: Readonly<Record<string, string>> = {
   "{0}, stanziato nel bilancio dello Stato": "{0}, appropriated in the State budget",
   "delle spese finali autorizzate · {0}": "of authorised final spending · {0}",
   "{0}% delle spese finali autorizzate": "{0}% of authorised final spending",
-  "Nel {0} per la missione “Politiche previdenziali” erano stanziati {1}, il {2}% delle spese finali autorizzate: è spesa che il bilancio autorizza, non spesa già sostenuta.":
-    "In {0} the “Politiche previdenziali” mission had {1} appropriated, {2}% of authorised final spending: it is spending the budget authorises, not spending already made.",
-  "Nel {0} per la missione “Politiche previdenziali” erano stanziati {1}: è spesa che il bilancio autorizza, non spesa già sostenuta. La quota sulle spese finali non è disponibile per quell’anno.":
-    "In {0} the “Politiche previdenziali” mission had {1} appropriated: it is spending the budget authorises, not spending already made. The share of final spending is not available for that year.",
-  "In euro la voce sale; in quota sulle spese finali è passata dal {0}% del {1} al {2}% del {3}: le due letture si scelgono sotto il grafico.":
-    "In euros the item keeps rising; as a share of final spending it went from {0}% in {1} to {2}% in {3}: you pick either reading below the chart.",
+  "Lo stanziamento del {0} è spesa che il bilancio autorizza, non spesa già sostenuta.":
+    "The {0} appropriation is spending the budget authorises, not spending already made.",
+  "Lo stanziamento del {0} è spesa che il bilancio autorizza, non spesa già sostenuta. La quota sulle spese finali non è disponibile per quell’anno.":
+    "The {0} appropriation is spending the budget authorises, not spending already made. The share of final spending is not available for that year.",
+  "In euro la voce sale; in quota sulle spese finali si passa dal {0}% del {1} alla quota del {2} qui sopra: le due letture si scelgono sotto il grafico.":
+    "In euros the item keeps rising; as a share of final spending it goes from {0}% in {1} to the {2} share shown above: you pick either reading below the chart.",
   "Questo grafico misura solo la voce “Politiche previdenziali” del bilancio dello Stato, non il costo dell’intero sistema pensionistico: quello è nella prima scheda, in cima alla pagina.":
     "This chart measures only the “Pension policy” line item in the State budget, not the cost of the whole pension system: that is in the first card, at the top of the page.",
   'Fonte: BDAP, bilancio dello Stato, missione 025 “Politiche previdenziali” · <a href="{0}" target="_blank" rel="noreferrer">apri il dataset ↗</a>':
@@ -1369,9 +1371,7 @@ export const EN: Readonly<Record<string, string>> = {
     "Portal calculation: the State budget shows {0}% of it, that is {1} appropriated in {2} out of the {3} spent in {4} according to Eurostat. The numerator is spending authorised by the budget, the denominator is spending recorded: the rest goes through INPS and the other social security bodies. ",
   "Una parte dell’aumento dal {0} è aumento dei prezzi, non più pensioni pagate: l’indice ISTAT del portale parte dal {1}, quindi per gli anni precedenti non possiamo tradurre gli importi in euro di oggi.":
     "Part of the rise since {0} is higher prices, not more pensions paid: the ISTAT index we use starts in {1}, so for earlier years we cannot convert the amounts into today’s euros.",
-  "{0} {1} ({2}%)": "{0} {1} ({2}%)",
-  "Entrate della protezione sociale nel {0}, {1} in tutto: {2}": "Social protection receipts in {0}, {1} in total: {2}",
-  "quota sul totale delle entrate, calcolo del portale": "share of total receipts, portal calculation",
+  "Entrate della protezione sociale nel {0}, {1} in tutto": "Social protection receipts in {0}, {1} in total",
   "pensioni per vecchiaia, superstiti e invalidità: {0} in tutto, somma calcolata dal portale":
     "old age, survivors and disability pensions: {0} in total, a sum calculated by the portal",
   "la componente più numerosa: {0} prestazioni": "the largest component: {0} benefits",

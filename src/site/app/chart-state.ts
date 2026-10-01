@@ -2,7 +2,7 @@
 // (?anno=, ?voce=…) e il confronto fra due anni di un grafico (?da.<chiave>=, ?a.<chiave>=).
 // Funzioni pure sui parametri dell'URL: niente DOM, niente stato, così si provano sotto Node
 // (test/chart-state.test.ts).
-import type { SceneSelection } from "../types.ts";
+import type { SceneSelection, ValueMode } from "../types.ts";
 import type { CompareRange } from "../context.ts";
 
 // Gli estremi del confronto finiscono nell'URL come anni, mai come posizioni nella serie: una
@@ -41,6 +41,21 @@ export function readSceneUrl(params: URLSearchParams, keys: SceneUrlKeys): Scene
     if (value !== null && value !== "") selection[field] = value;
   }
   return selection;
+}
+
+// I valori che una scena accetta dall'URL, campo per campo. Un link si scrive anche a mano, o resta
+// da una versione vecchia della pagina: ?eta=68, un anno che la serie non ha, una voce che non
+// esiste. La scena li prenderebbe per una scelta del lettore, e un'età fuori dal menu la fermava.
+export type SceneUrlValues = Readonly<Record<string, readonly string[]>>;
+
+// Delle scelte lette dall'URL restano solo quelle che la scena conosce. Un campo senza elenco non
+// passa: chi legge un parametro dall'URL dice anche quali valori può avere.
+export function acceptSceneUrl(restored: SceneSelection, allowed: SceneUrlValues): SceneSelection {
+  const accepted: SceneSelection = {};
+  for (const [field, value] of Object.entries(restored)) {
+    if (value !== null && allowed[field]?.includes(String(value))) accepted[field] = value;
+  }
+  return accepted;
 }
 
 // Si tolgono prima tutti i parametri delle scene della pagina (ownedParameters), poi si scrivono
@@ -101,4 +116,13 @@ export function cardToScrollTo(params: URLSearchParams, anchor: string, page: Pa
   const requested = params.get(page.sceneParam);
   const card = requested !== null && Object.hasOwn(page.cards, requested) ? page.cards[requested] : undefined;
   return card === undefined || card === page.firstCard ? null : card;
+}
+
+// La rivalutazione della pagina nell'URL: ?euro=oggi quando il lettore l'ha accesa, niente quando
+// no, qualunque comando l'abbia cambiata (l'interruttore delle schede o quello in cima alla home).
+// Il valore di partenza, come pubblicato, non si scrive: il link dell'altra lingua porta solo
+// quello che il lettore ha cambiato. app.ts lo rilegge all'arrivo.
+export function writeValueModeUrl(params: URLSearchParams, mode: ValueMode): void {
+  if (mode === "real") params.set("euro", "oggi");
+  else params.delete("euro");
 }

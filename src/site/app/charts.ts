@@ -850,23 +850,34 @@ export function mountStackedBar(
   }
 }
 
+// La quota di una voce sul totale delle barre, come la si legge sulla barra.
+function categoryShare(item: CategoryBarItem, total: number): string {
+  return `${decimalFormatter.format((item.value / total) * 100)}%`;
+}
+
 // Barre orizzontali ECharts per la scomposizione in categorie (finanziamento pensioni,
-// strumenti/detentori/durate del debito). Il tocco su una barra o sulla sua etichetta
-// apre la spiegazione nel riquadro sotto il grafico.
+// strumenti/detentori/durate del debito). Ogni cifra ha un posto solo: la quota sulla barra, con
+// la riga sotto che dice che è un calcolo del portale; l'importo nel pulsante della voce; il
+// riquadro spiega la voce scelta senza ripetere né l'una né l'altro. Prima la stessa cifra
+// compariva fino a quattro volte in una scheda. Il tocco su una barra o sul suo pulsante sceglie
+// la voce.
 // base è il cento per cento delle barre: di solito la somma delle voci, ma quando la fonte pubblica
 // il totale a parte (il patrimonio di tutte le famiglie, con le quote delle fasce arrotondate che
 // sommano a 99,9) le barre si misurano su quello, così la barra dice la stessa quota della risposta.
 export function categoryBarStage(items: readonly CategoryBarItem[], selected: CategoryBarItem, ariaLabel: string, key = "slice", base?: number): string {
   const total = base ?? (items.reduce((sum, item) => sum + item.value, 0) || 1);
-  // Il grafico ECharts è un'immagine sola: senza questi pulsanti la scelta di una voce
-  // passerebbe solo dal click, e su schermo stretto la barra mostra la sola percentuale.
+  // Il grafico ECharts è un'immagine sola: senza questi pulsanti la scelta di una voce passerebbe
+  // solo dal click, e l'importo non si leggerebbe da nessuna parte.
   const legend = items
     .map(
       item =>
-        `<button type="button" data-stage-key="${escapeHtml(key)}" data-stage-value="${escapeHtml(item.key)}" aria-pressed="${item.key === selected.key}"><b>${escapeHtml(item.short)}</b><span>${escapeHtml(formatCompactMoney(item.value))} · ${escapeHtml(decimalFormatter.format((item.value / total) * 100))}%</span></button>`
+        `<button type="button" data-stage-key="${escapeHtml(key)}" data-stage-value="${escapeHtml(item.key)}" aria-pressed="${item.key === selected.key}"><b>${escapeHtml(item.short)}</b><span>${escapeHtml(formatCompactMoney(item.value))}</span></button>`
     )
     .join("");
-  return `<div class="stage-echart analysis-echart stage-echart-bars" role="img" aria-label="${escapeHtml(ariaLabel)}. ${escapeHtml(t`Ogni voce è anche un pulsante qui sotto, con importo e quota.`)}" style="height:${items.length * 52 + 30}px"></div><div class="bar-list-legend">${legend}</div><div class="bar-list-detail"><b>${escapeHtml(selected.short)} · ${escapeHtml(formatCompactMoney(selected.value))}</b><p>${escapeHtml(selected.label)}</p></div>`;
+  // Chi usa uno screen reader sente le quote dall'immagine, come chi guarda le legge sulle barre.
+  const shares = items.map(item => `${item.short ?? item.label} ${categoryShare(item, total)}`).join(", ");
+  const label = `${ariaLabel}. ${t`Quote sul totale, calcolo del portale: ${shares}.`} ${t`Ogni voce è anche un pulsante qui sotto, con il suo importo.`}`;
+  return `<div class="stage-echart analysis-echart stage-echart-bars" role="img" aria-label="${escapeHtml(label)}" style="height:${items.length * 52 + 30}px"></div><p class="bar-list-note">${t`Quote sul totale: calcolo del portale.`}</p><div class="bar-list-legend">${legend}</div><div class="bar-list-detail"><p>${escapeHtml(selected.label)}</p></div>`;
 }
 
 export function mountCategoryBars(
@@ -883,14 +894,13 @@ export function mountCategoryBars(
   const container = mustBe(node, HTMLElement, ".stage-echart");
   const chart = chartFor(library, container);
   const theme = siteTheme();
-  // Lo stesso cento per cento di categoryBarStage: le etichette sulle barre e i pulsanti sotto
-  // devono dire la stessa quota.
+  // Lo stesso cento per cento di categoryBarStage: le quote sulle barre e i pulsanti sotto devono
+  // dire la stessa quota.
   const total = base ?? (items.reduce((sum, item) => sum + item.value, 0) || 1);
-  // Su contenitori stretti "1063,2 mld € · 34,3%" non sta né dentro né fuori dalla barra:
-  // resta solo la percentuale, l'importo completo è nel riquadro di spiegazione e nei numeri sotto.
+  // Sotto la soglia stretta le barre si assottigliano (--chart-bar-compact): attraversandola, il
+  // ResizeObserver qui sotto ridisegna con lo spessore nuovo. La zona di tocco prende lo stesso
+  // spessore, così resta sovrapposta alla barra che copre (barGap "-100%").
   const narrow = container.clientWidth > 0 && container.clientWidth < theme.chart.narrow;
-  // Sotto la stessa soglia anche le barre si assottigliano (--chart-bar-compact). Il tocco non
-  // dipende dallo spessore: lo raccoglie lo strato di disegno su tutta la riga (più sotto).
   const thickness = barThickness(theme, container.clientWidth);
   chart.setOption({
     animation: false,
@@ -940,8 +950,8 @@ export function mountCategoryBars(
             // Barra senza voce corrispondente: resta senza etichetta, meglio muta che finta.
             const item = items[params.dataIndex];
             if (!item) return "";
-            const share = `${decimalFormatter.format((item.value / total) * 100)}%`;
-            return narrow ? share : `${formatCompactMoney(item.value)} · ${share}`;
+            // Sulla barra la quota, a ogni larghezza: l'importo sta nel pulsante della voce, sotto.
+            return categoryShare(item, total);
           }
         }
       },
@@ -1033,6 +1043,9 @@ export function mountEuroSwitch(host: HTMLElement | null, options: EuroSwitchOpt
   if (kind === null) {
     host.replaceChildren();
     host.hidden = true;
+    // Il segno dice che cosa c'è dentro: svuotato l'ospite, lasciarlo a "euro" farebbe credere al
+    // giro dopo che l'interruttore ci sia ancora, e la ricerca di .euro-switch si fermerebbe.
+    delete host.dataset["euroHost"];
     return;
   }
   host.hidden = false;
