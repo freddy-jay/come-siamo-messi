@@ -3,7 +3,7 @@
 // Node (regioni.ts importa theme.ts, che legge il foglio di stile appena caricato).
 import { must } from "./errors.ts";
 import { numberFormat } from "./text.ts";
-import type { TerritorialAccountsSnapshot, TerritorialRegion } from "./types.ts";
+import type { TerritorialAccountsSnapshot, TerritorialRegion, Translate } from "./types.ts";
 
 // Residuo fiscale in milioni di euro: entrate meno spese dello stesso anno.
 // Calcolo del portale, non un dato della fonte.
@@ -67,4 +67,35 @@ export function residualTableRows(accounts: TerritorialAccountsSnapshot, year: n
   return rankByResidual(accounts, year).map(
     row => [row.name, billionsLabel(row.revenue, locale), billionsLabel(row.spending, locale), residualLabel(row.residual, locale)] as const
   );
+}
+
+// Un importo in miliardi con la sua unità, un decimale: "+52,5 mld €" (D36, una parola per unità).
+export function mldLabel(t: Translate, locale: string, millions: number, signed = false): string {
+  return `${numberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: signed ? "exceptZero" : "auto" }).format(millions / 1000)}\u00a0${t`mld €`}`;
+}
+
+// La frase d'apertura di /regioni per un anno: la risposta (in grassetto nella pagina) e le due
+// estremità della classifica. La usano la pagina e scripts/build-leads.ts, che la scrive nell'HTML.
+export function regionsLead(
+  t: Translate,
+  locale: string,
+  accounts: TerritorialAccountsSnapshot,
+  year: number
+): { readonly answer: string; readonly ends: string } | null {
+  const rows = rankByResidual(accounts, year);
+  if (!rows.length) return null;
+  const positive = rows.filter(row => row.residual > 0).length,
+    total = rows.length;
+  const top = must(rows[0], "prima riga della classifica per residuo"),
+    bottom = must(rows.at(-1), "ultima riga della classifica per residuo");
+  return {
+    answer:
+      positive === 1
+        ? t`Nel ${year}, un territorio su ${total} (19 regioni più Trento e Bolzano) ha versato più di quanto ha ricevuto.`
+        : t`Nel ${year}, ${positive} territori su ${total} (19 regioni più Trento e Bolzano) hanno versato più di quanto hanno ricevuto.`,
+    ends:
+      bottom.residual < 0
+        ? t`In cima ${top.name}, con un residuo di ${mldLabel(t, locale, top.residual, true)}; in fondo ${bottom.name}, con ${mldLabel(t, locale, bottom.residual, true)}.`
+        : t`In cima ${top.name}, con un residuo di ${mldLabel(t, locale, top.residual, true)}.`
+  };
 }

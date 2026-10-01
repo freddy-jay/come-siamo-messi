@@ -1940,7 +1940,9 @@ dialog h3 { margin-top: 32px; }
 .europe-announcement { color: var(--muted); font-size: 14px; }
 .europe-announcement:empty { display: none; }
 .europe-panel { min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
-.europe-bars { height: 290px; width: 100%; }
+/* Cinque righe della classifica breve più i margini del grafico, come le misura europe.js
+   (righe × --chart-row + 55): la sagoma ha già l'altezza delle barre che arrivano. */
+.europe-bars { height: calc(5 * var(--chart-row) + 55px); width: 100%; }
 .europe-history { height: 320px; width: 100%; }
 .europe-history-panel { margin-top: 16px; }
 .europe-table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 12px 0; font-variant-numeric: tabular-nums; }
@@ -2418,6 +2420,20 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
   .analysis-playground[data-skeleton][aria-busy="true"] .skeleton-switch { min-height: calc(2 * 6px + 1.55 * 14px + 2 * 1.4 * 14px + 2px); }
 }
 .analysis-playground:not([aria-busy="true"]) :is(.skeleton-metric, .skeleton-switch) { display: none; }
+/* La fila degli anni ancora vuota tiene il posto della sua fila di pillole (bersaglio da 44px). */
+.analysis-playground[data-skeleton][aria-busy="true"] > .playground-years:empty { min-height: calc(44px + 12px); }
+/* Il confronto europeo non è una scheda condivisa: la sua sagoma (in europa.html e dentro
+   debito-pubblico.html) è la struttura che europe.js disegna, una riga di testo per riga, con la
+   risposta e le barre nel colore delle sagome. */
+[data-europe][aria-busy="true"] :is(.europe-answer, .europe-bars, .europe-history) {
+  border-left-color: transparent;
+  background: linear-gradient(100deg, var(--track-fill) 30%, var(--grid) 50%, var(--track-fill) 70%);
+  background-size: 300% 100%;
+  animation: skeleton-sweep 1.5s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-europe][aria-busy="true"] :is(.europe-answer, .europe-bars, .europe-history) { animation: none; }
+}
 @keyframes skeleton-sweep { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 
 /* Pagina Catalogo (/catalogo, /en/catalogo): regole aggiunte dalla revisione di design. */

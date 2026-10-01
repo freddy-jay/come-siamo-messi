@@ -222,7 +222,11 @@ void test("/regioni apre con la domanda del menu e la risposta, senza mazzo di s
       .replace(/\s+/g, " ")
       .trim();
     assert.equal(heading, title, `${page}: il titolo`);
-    assert.match(html, /<p><span data-regions-lead><\/span> /, `${page}: la risposta la scrive il codice in apertura`);
+    assert.match(
+      html,
+      /<p><b data-regions-lead data-lead="regions">[^<]*\d[^<]*<\/b> <span data-lead="regions-ends">[^<]*\d/,
+      `${page}: la risposta con le cifre è già nell'HTML`
+    );
     assert.match(
       html,
       /<p class="eyebrow"><span><\/span> Conti Pubblici Territoriali · Presidenza del Consiglio<\/p>\s*<h1/,

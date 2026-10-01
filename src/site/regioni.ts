@@ -39,7 +39,7 @@ import { echartsLibrary } from "./echarts.ts";
 import { mountYearControls } from "./app/chart-controls.ts";
 import { sharePage } from "./app/nav.ts";
 import { escapeHtml, numberFormat } from "./text.ts";
-import { billionsLabel, rankByResidual, residual, residualChartLabels, residualLabel, residualTableRows } from "./regioni-model.ts";
+import { billionsLabel, mldLabel, rankByResidual, regionsLead, residual, residualChartLabels, residualLabel, residualTableRows } from "./regioni-model.ts";
 import type { EChartsGrid, EChartsInstance, EChartsLabel, EChartsMarkPoint, EChartsSeries } from "./echarts.ts";
 import type { InflationSnapshot, StateSpendingRegionsSnapshot, TerritorialAccountsSnapshot, TerritorialRegion, Translate } from "./types.ts";
 
@@ -237,7 +237,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
   const grouped = (value: number, decimals = 0): string =>
     numberFormat(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(value);
   const billions = (value: number): number => value / 1000;
-  const mld = (value: number, signed = false): string => `${number(billions(value), 1, signed)}\u00a0${t`mld €`}`;
+  const mld = (value: number, signed = false): string => mldLabel(t, locale, value, signed);
   const date = (value: string): string => new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(new Date(value));
 
   // ---------------------------------------------------------------------------
@@ -379,27 +379,20 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
   // tolto ai margini va alle barre, che per tredici territori su ventuno sono corte.
   const rankingGrid = (compact: boolean): EChartsGrid => ({ left: compact ? 108 : 176, right: compact ? 48 : 62, top: 8, bottom: 30 });
 
-  // L'attacco della pagina è un fatto, non una definizione: appena i dati arrivano scriviamo la
-  // risposta per l'anno scelto nella classifica, come su /europa. La prima frase è la risposta e
-  // va in grassetto; la definizione del residuo resta nel testo della pagina, dopo.
+  // L'attacco della pagina è un fatto, non una definizione: la risposta per l'anno scelto nella
+  // classifica, in grassetto, poi le due estremità. La scrive la stessa funzione che la mette
+  // nell'HTML (regionsLead, in regioni-model.ts, con scripts/build-leads.ts): si riscrive solo se
+  // cambia, così alla prima resa la pagina non si muove (D33).
   function renderLead(): void {
-    const lead = document.querySelector("[data-regions-lead]");
+    const lead = regionsLead(t, locale, accounts, state.year);
     if (!lead) return;
-    const rows = rankByResidual(accounts, state.year);
-    if (!rows.length) return;
-    const positive = rows.filter(row => row.residual > 0).length,
-      total = rows.length;
-    const top = must(rows[0], "prima riga della classifica per residuo"),
-      bottom = must(rows.at(-1), "ultima riga della classifica per residuo");
-    const count =
-      positive === 1
-        ? t`Nel ${state.year}, un territorio su ${total} (19 regioni più Trento e Bolzano) ha versato più di quanto ha ricevuto.`
-        : t`Nel ${state.year}, ${positive} territori su ${total} (19 regioni più Trento e Bolzano) hanno versato più di quanto hanno ricevuto.`;
-    const ends =
-      bottom.residual < 0
-        ? t`In cima ${top.name}, con un residuo di ${mld(top.residual, true)}; in fondo ${bottom.name}, con ${mld(bottom.residual, true)}.`
-        : t`In cima ${top.name}, con un residuo di ${mld(top.residual, true)}.`;
-    lead.innerHTML = `<b>${escapeHtml(count)}</b> ${escapeHtml(ends)}`;
+    for (const [name, value] of [
+      ["regions", lead.answer],
+      ["regions-ends", lead.ends]
+    ] as const) {
+      const node = document.querySelector(`[data-lead="${name}"]`);
+      if (node && node.textContent !== value) node.textContent = value;
+    }
   }
 
   function renderResidual(): void {

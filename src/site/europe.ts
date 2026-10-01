@@ -1,7 +1,8 @@
 // Il modello puro sta in europe-model.ts, i colori in theme.ts (letti dal :root di styles.css);
 // la versione (?v=) è quella con cui è stato caricato questo file.
 import { COUNTRIES, AGGREGATES, FUNCTIONS, observation, availableYears, historyYears, ranking, featuredCountries, fixedCountryColors } from "./europe-model.ts";
-import type { EuropeDisplayUnit, EuropeRankedRow, EuropeRanking } from "./europe-model.ts";
+import { europeLead, europeMetricNames, europeValueFormatter } from "./europe-lead.ts";
+import type { EuropeChartMetric, EuropeDisplayUnit } from "./europe-model.ts";
 import { siteTheme } from "./theme.ts";
 import {
   axisLine,
@@ -32,10 +33,6 @@ import type { EuropeMetric, EuropeObservation, EuropeSnapshot, Translate } from 
 // ---------------------------------------------------------------------------
 // Gli insiemi chiusi della pagina
 // ---------------------------------------------------------------------------
-
-// Le grandezze che entrano nel menu "Che cosa confrontiamo": lo snapshot pubblica anche le due
-// serie di popolazione, che servono solo al calcolo per abitante e non sono voci del menu.
-type EuropeChartMetric = Exclude<EuropeMetric, "populationAverage" | "populationJanuary">;
 
 // Le tre misure del menu: sono le stesse di EuropeDisplayUnit e servono anche a controllare il
 // valore che torna dal menu.
@@ -112,21 +109,7 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
   const full = root.dataset["europe"] !== "debt";
   const state: EuropeState = { metric: "debt", unit: "gdp", aggregate: "EU27_2020", year: null, expanded: false, historyGeos: null, historyHidden: [] };
   const names = new Intl.DisplayNames([locale], { type: "region" });
-  const metricNames: Record<EuropeChartMetric, string> = {
-    pensions: t`Pensioni`,
-    debt: t`Debito pubblico`,
-    TOTAL: t`Spesa pubblica totale`,
-    GF01: t`Servizi pubblici generali`,
-    GF02: t`Difesa`,
-    GF03: t`Ordine pubblico e sicurezza`,
-    GF04: t`Affari economici`,
-    GF05: t`Protezione dell’ambiente`,
-    GF06: t`Abitazioni e servizi collettivi`,
-    GF07: t`Sanità`,
-    GF08: t`Cultura, ricreazione e religione`,
-    GF09: t`Istruzione`,
-    GF10: t`Protezione sociale`
-  };
+  const metricNames = europeMetricNames(t);
   const chartMetrics: readonly EuropeChartMetric[] = ["debt", "pensions", ...FUNCTIONS.filter(isChartMetric)];
   // Un link condiviso da /europa porta voce, misura e anno (D30). Dentro /debito-pubblico il
   // confronto non legge e non scrive l'indirizzo: lì ?anno è delle schede del debito.
@@ -169,13 +152,13 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
   };
   // I formattatori, costruiti una volta per montaggio: costruirne uno a ogni cifra voleva dire un
   // Intl.NumberFormat per ogni riga, cella, tacca ed etichetta a ogni disegno (oltre duecento).
-  // Euro per abitante interi, quote con un decimale; lo scarto porta sempre il segno.
+  // Euro per abitante interi, quote con un decimale (europeValueFormatter, condiviso con la frase
+  // d'apertura); lo scarto porta sempre il segno.
   const whole = numberFormat(locale, { minimumFractionDigits: 0, maximumFractionDigits: 0 }),
-    tenths = numberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
     signedWhole = numberFormat(locale, { minimumFractionDigits: 0, maximumFractionDigits: 0, signDisplay: "exceptZero" }),
     signedTenths = numberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: "exceptZero" });
-  const format = (value: number | null, unit: EuropeDisplayUnit = state.unit): string =>
-    isFiniteNumber(value) ? (unit === "perCapita" ? whole : tenths).format(value) + (unit === "perCapita" ? " €" : "%") : t`Non disponibile`;
+  const valueFormat = europeValueFormatter(t, locale);
+  const format = (value: number | null, unit: EuropeDisplayUnit = state.unit): string => valueFormat(value, unit);
   // Sugli assi bastano i numeri interi: i decimali restano nelle etichette e nelle tabelle.
   const formatAxis = (value: number): string => whole.format(value) + (state.unit === "perCapita" ? " €" : "%");
   const gap = (a: number | null, b: number | null, unit: EuropeDisplayUnit = state.unit): string => {
@@ -434,7 +417,7 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
     if (speak)
       el("[data-announcement]").innerHTML =
         `<span class="visually-hidden">${escapeHtml(t`${metricNames[state.metric]}, Italia ${year}: ${format(italy.value)} ${unitSaid}, ${rankSaid}.`)}</span>${escapeHtml(el("[data-announcement]").textContent)}`;
-    renderLead(italy, italyRank, ranks, aggregate);
+    renderLead(year);
     // Il valore UE-27 e lo scarto stanno accanto alla linea tratteggiata che li disegna, non più nel
     // riquadro della risposta: la frase d’apertura dice già il valore UE-27, e tre volte lo stesso
     // numero nella prima schermata spingevano le barre fuori. Lo scarto è una sottrazione del
@@ -715,60 +698,19 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
     for (const chart of charts) chart.resize();
   }
 
-  // La frase d'apertura della pagina Europa: la risposta con i numeri della selezione corrente,
-  // riscritta a ogni cambio di voce, misura o anno. Sulla pagina Debito non c'è.
-  function renderLead(italy: EuropeObservation, italyRank: EuropeRankedRow | undefined, ranks: EuropeRanking, aggregate: EuropeObservation): void {
-    const lead = document.querySelector("[data-europe-lead]");
-    const italyValue = italy.value;
-    if (!lead || !isFiniteNumber(italyValue)) return;
-    const name = metricNames[state.metric];
-    const subject =
-      state.metric === "debt"
-        ? t`il debito pubblico italiano`
-        : state.metric === "pensions"
-          ? t`la spesa per le pensioni in Italia`
-          : state.metric === "TOTAL"
-            ? t`la spesa pubblica italiana`
-            : t`la spesa pubblica italiana in ${name.toLocaleLowerCase(locale)}`;
-    // L'articolo davanti a un numero segue la pronuncia: "lo 0,9%", "l'8%", "l'11%", "l'81,7%", "il 137,1%".
-    // In inglese la traduzione lascia cadere il segnaposto dell'articolo.
-    const article = (value: number): string => {
-      if (!locale.startsWith("it")) return "";
-      const n = Math.floor(Math.abs(value));
-      if (n === 0) return "lo ";
-      const vowel =
-        n === 1 ||
-        n === 8 ||
-        n === 11 ||
-        (n >= 80 && n <= 89) ||
-        (n >= 800 && n <= 899) ||
-        (n >= 8000 && n <= 8999) ||
-        (n >= 11000 && n <= 11999) ||
-        (n >= 80000 && n <= 89999);
-      return vowel ? "l’" : "il ";
-    };
-    const measure =
-      state.unit === "gdp"
-        ? t`vale ${article(italyValue)}${format(italyValue)} del prodotto interno lordo (PIL)`
-        : state.unit === "spending"
-          ? t`assorbe ${article(italyValue)}${format(italyValue)} della spesa pubblica`
-          : t`vale ${format(italyValue)} per abitante`;
-    const count = ranks.rows.length;
-    const top = ranks.rows[0];
-    const first = top && top.geo !== "IT" ? label(top.geo) : "";
-    const position = !italyRank
-      ? ""
-      : italyRank.rank === 1
-        ? t`il valore più alto tra i ${count} Stati UE con dati`
-        : italyRank.rank === 2
-          ? t`il secondo valore più alto tra i ${count} Stati UE (il più alto: ${first})`
-          : t`${italyRank.rank}ª su ${count} Stati UE, dal valore più alto al più basso`;
-    const tied = italyRank?.tied ? ` (${t`a pari merito`})` : "";
-    // "scuola" mandava a vuoto: nel menu la voce si chiama "Istruzione" e chi la cercava alla S
-    // non la trovava. Le quattro parole citate sono ora i nomi esatti di quattro voci del menu.
-    // La risposta in grassetto, come su /pensioni: il resto della frase (il riferimento UE-27 e
-    // l’invito ai comandi) resta nel colore della frase d’apertura. PIL si scioglie la prima volta.
-    lead.innerHTML = `<b>${escapeHtml(t`Nel ${state.year} ${subject} ${measure}: ${position}${tied}.`)}</b> ${escapeHtml(t`UE-27 nel complesso: ${format(aggregate.value)}.`)} ${escapeHtml(t`Cambia voce e misura qui sotto: sanità, istruzione, difesa, pensioni.`)}`;
+  // La frase d'apertura della pagina Europa: la stessa funzione che scripts/build-leads.ts usa per
+  // scriverla nell'HTML (europeLead, in europe-lead.ts). Si riscrive solo se cambia, così alla prima
+  // resa non si muove niente. Sulla pagina Debito non c'è.
+  function renderLead(year: number): void {
+    const lead = europeLead(t, locale, snapshot, { metric: state.metric, unit: state.unit, year, aggregate: state.aggregate });
+    if (!lead) return;
+    for (const [name, value] of [
+      ["europe", lead.answer],
+      ["europe-context", lead.context]
+    ] as const) {
+      const node = document.querySelector(`[data-europe-lead] [data-lead="${name}"]`);
+      if (node && node.textContent !== value) node.textContent = value;
+    }
   }
 
   function renderMethod(): void {

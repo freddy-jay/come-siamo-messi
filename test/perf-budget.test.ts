@@ -47,9 +47,17 @@ const JS_OVER_BUDGET: Readonly<Record<string, { readonly ceilingKb: number; read
   "lavoro.html": { ceilingKb: 182, reason: "come-va.js, il modulo delle tre pagine Come va l'Italia" },
   "crescita.html": { ceilingKb: 182, reason: "come-va.js" },
   "pressione-fiscale.html": { ceilingKb: 182, reason: "come-va.js" },
-  "debito-pubblico.html": { ceilingKb: 180, reason: "europe.js per il confronto europeo incluso nella pagina" },
-  "europa.html": { ceilingKb: 180, reason: "europe.js" },
-  "regioni.html": { ceilingKb: 176, reason: "regioni.js" },
+  "debito-pubblico.html": {
+    ceilingKb: 184,
+    reason:
+      "europe.js per il confronto europeo incluso nella pagina, con europe-lead.js (la frase d'apertura condivisa con build-leads), il piede comune, l'indirizzo condivisibile e i nomi in fondo alle linee (#40)"
+  },
+  "europa.html": { ceilingKb: 184, reason: "europe.js ed europe-lead.js, come su /debito-pubblico" },
+  "regioni.html": {
+    ceilingKb: 180,
+    reason:
+      "regioni.js e regioni-model.js: la fila degli anni, il piede comune, l'indirizzo condivisibile e la frase d'apertura condivisa con build-leads (#40)"
+  },
   "redditi.html": { ceilingKb: 171, reason: "redditi.js e income-model.js" }
 };
 const EN_TABLE_ALLOWANCE = 48 * KB;

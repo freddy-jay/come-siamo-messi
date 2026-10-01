@@ -201,3 +201,7 @@ export function assignCountryColors(
   }
   return colors;
 }
+
+// Le voci del menu "Che cosa confrontiamo": lo snapshot pubblica anche le due serie di
+// popolazione, che servono solo al calcolo per abitante.
+export type EuropeChartMetric = Exclude<EuropeMetric, "populationAverage" | "populationJanuary">;

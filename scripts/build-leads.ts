@@ -18,7 +18,9 @@ import { pathToFileURL } from "node:url";
 import { EN } from "../src/site/i18n/en.ts";
 import { moneyFormatters, pensionsLead, translator } from "../src/site/leads.ts";
 import { escapeHtml } from "../src/site/text.ts";
-import { type SnapshotGuard, type Translate, isPensionsSnapshot } from "../src/site/types.ts";
+import { type SnapshotGuard, type Translate, isEuropeSnapshot, isPensionsSnapshot, isTerritorialAccountsSnapshot } from "../src/site/types.ts";
+import { defaultEuropeChoice, europeLead } from "../src/site/europe-lead.ts";
+import { regionsLead } from "../src/site/regioni-model.ts";
 import { pageLanguage, sitePages, type PageLanguage } from "./build-preloads.ts";
 import { ScriptError, SnapshotShapeError } from "./errors.ts";
 
@@ -39,8 +41,27 @@ interface LeadContext {
 // Le frasi, una per nome. Ognuna legge il suo snapshot e restituisce il testo semplice (null se
 // lo snapshot non basta: lo script si ferma invece di lasciare la pagina senza risposta).
 export const LEADS: Readonly<Record<string, (context: LeadContext) => string | null>> = {
-  pensions: ({ t, locale }) => pensionsLead(t, moneyFormatters(locale), snapshot("pensions.json", isPensionsSnapshot))
+  pensions: ({ t, locale }) => pensionsLead(t, moneyFormatters(locale), snapshot("pensions.json", isPensionsSnapshot)),
+  // /regioni: la risposta in grassetto e le due estremità della classifica, per l'ultimo anno (la
+  // scelta di partenza della pagina). Due elementi perché la frase ha una parte in grassetto.
+  regions: ({ t, locale }) => regionsLeadFor(t, locale)?.answer ?? null,
+  "regions-ends": ({ t, locale }) => regionsLeadFor(t, locale)?.ends ?? null,
+  // /europa: debito in % del PIL, ultimo anno comune a Italia e UE-27, come alla prima resa.
+  europe: ({ t, locale }) => europeLeadFor(t, locale)?.answer ?? null,
+  "europe-context": ({ t, locale }) => europeLeadFor(t, locale)?.context ?? null
 };
+
+function regionsLeadFor(t: Translate, locale: string): ReturnType<typeof regionsLead> {
+  const accounts = snapshot("territorial-accounts.json", isTerritorialAccountsSnapshot);
+  const year = accounts.years.at(-1);
+  return year === undefined ? null : regionsLead(t, locale, accounts, year);
+}
+
+function europeLeadFor(t: Translate, locale: string): ReturnType<typeof europeLead> {
+  const data = snapshot("europe.json", isEuropeSnapshot);
+  const choice = defaultEuropeChoice(data);
+  return choice === null ? null : europeLead(t, locale, data, choice);
+}
 
 export function leadContext(lang: PageLanguage): LeadContext {
   return lang === "en" ? { t: translator(EN), locale: "en-GB" } : { t: translator({}), locale: "it-IT" };
