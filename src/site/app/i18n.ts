@@ -33,7 +33,16 @@ export const t: Translate = (strings, ...values) => {
 // menu e selettore lingua ragionano sullo stesso indirizzo in entrambe le lingue.
 export function localHref(path: string): string {
   if (LANG !== "en" || !path.startsWith("/") || path.startsWith("//")) return path;
-  return path === "/" ? "/en/" : `/en${path}`;
+  return englishHref(path);
+}
+
+// L'indirizzo inglese di una pagina, nella forma che il sito serve senza redirect: vercel.json
+// ha trailingSlash: false, quindi la home inglese è /en e non /en/ (che costava un 301), e
+// un'ancora della home resta /en#conti. Le copie statiche del menu scrivono già così.
+function englishHref(path: string): string {
+  if (path === "/") return "/en";
+  if (path.startsWith("/#")) return `/en${path.slice(1)}`;
+  return `/en${path}`;
 }
 
 // Numero ordinale: "12°" in italiano, "12th" in inglese (st/nd/rd secondo la regola inglese).
@@ -66,5 +75,5 @@ export function pagePath(): string {
 
 export function otherLanguageHref(path: string): string {
   if (LANG === "en") return path;
-  return path === "/" ? "/en/" : `/en${path}`;
+  return englishHref(path);
 }
