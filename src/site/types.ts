@@ -384,16 +384,27 @@ export interface CatalogFamily {
   readonly tags: readonly string[];
 }
 
-export interface CatalogSnapshot {
+// public/data/catalog-families.json: il catalogo senza le 3.659 pubblicazioni, quello che /catalogo
+// legge per il primo disegno (conteggi, menu, schede delle famiglie). Lo scrive sync-catalog.ts
+// insieme a catalog.json (buildCatalogIndex); le pubblicazioni arrivano da catalog.json solo
+// quando il lettore le chiede (vista «Pubblicazioni», scheda di una famiglia o di una pubblicazione).
+export interface CatalogIndexSnapshot {
   readonly source: CatalogSource;
   readonly quality: CatalogQuality;
   readonly stats: CatalogStats;
-  readonly datasets: readonly CatalogDataset[];
   readonly families: readonly CatalogFamily[];
 }
 
+export interface CatalogSnapshot extends CatalogIndexSnapshot {
+  readonly datasets: readonly CatalogDataset[];
+}
+
 export function isCatalogSnapshot(value: unknown): value is CatalogSnapshot {
-  if (!isRecord(value) || !hasRecordArrays(value, ["datasets", "families"])) return false;
+  return isRecord(value) && hasRecordArrays(value, ["datasets"]) && isCatalogIndexSnapshot(value);
+}
+
+export function isCatalogIndexSnapshot(value: unknown): value is CatalogIndexSnapshot {
+  if (!isRecord(value) || !hasRecordArrays(value, ["families"])) return false;
   const source = recordAt(value, "source");
   if (source === undefined || !hasStrings(source, ["name", "organization", "documentationUrl", "apiUrl", "license", "retrievedAt"])) return false;
   const quality = recordAt(value, "quality");
@@ -705,6 +716,29 @@ export interface AnalysesSnapshot {
   readonly employment: EmploymentBlock;
   readonly europeanFunds: EuropeanFundsBlock;
   readonly governments: readonly Government[];
+}
+
+// public/data/execution.json: la parte di analyses.json che legge /previsto-e-speso (rendiconto
+// voce per voce, spese ed entrate, e le due pubblicazioni BDAP da citare). Lo scrive
+// sync-analyses.ts insieme ad analyses.json (buildExecutionSnapshot): la pagina scaricava 4,4 MB
+// per usarne 160 KB. AnalysesSnapshot ha la stessa forma per questi campi, quindi le scene che
+// leggono il rendiconto accettano l'uno o l'altro (executionData in app/analyses.ts).
+export interface ExecutionSource {
+  readonly name: string;
+  readonly retrievedAt: string;
+  readonly datasets: readonly AnalysesDataset[];
+}
+
+export interface ExecutionSnapshot {
+  readonly source: ExecutionSource;
+  readonly budgetExecution: readonly BudgetExecutionYear[];
+  readonly revenueCollection: readonly RevenueCollectionYear[];
+}
+
+export function isExecutionSnapshot(value: unknown): value is ExecutionSnapshot {
+  if (!isRecord(value) || !hasRecordArrays(value, ["budgetExecution", "revenueCollection"])) return false;
+  const source = recordAt(value, "source");
+  return source !== undefined && hasStrings(source, ["name", "retrievedAt"]) && hasRecordArrays(source, ["datasets"]);
 }
 
 export function isAnalysesSnapshot(value: unknown): value is AnalysesSnapshot {
@@ -1392,9 +1426,15 @@ export interface CatalogFilters {
 // sito tiene che cosa è stato caricato e che cosa sta guardando chi legge.
 export interface AppState {
   catalog: CatalogSnapshot | null;
+  // Il catalogo senza le pubblicazioni, per il primo disegno di /catalogo; catalog arriva dopo.
+  catalogIndex: CatalogIndexSnapshot | null;
+  // Il catalogo completo mentre arriva: chi lo chiede due volte aspetta la stessa richiesta.
+  catalogRequest: Promise<CatalogSnapshot> | null;
   atlas: AtlasSnapshot | null;
   accounts: StateAccountSnapshot | null;
   analyses: AnalysesSnapshot | null;
+  // Solo su /previsto-e-speso: il rendiconto voce per voce, senza il resto di analyses.json.
+  execution: ExecutionSnapshot | null;
   households: HouseholdsSnapshot | null;
   pensions: PensionsSnapshot | null;
   debt: DebtSnapshot | null;

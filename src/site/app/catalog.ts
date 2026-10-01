@@ -17,7 +17,7 @@ function populateSelect(select: HTMLSelectElement, values: readonly CatalogCount
 
 export function renderSummary(ctx: AppContext): void {
   const { elements } = ctx;
-  const { stats, source } = must(ctx.state.catalog, "catalog.json");
+  const { stats, source } = must(ctx.state.catalogIndex ?? ctx.state.catalog, "catalog-families.json");
   must(elements.datasetCount, "#dataset-count").textContent = numberFormatter.format(stats.totalDatasets);
   must(elements.familyCount, "#family-count").textContent = numberFormatter.format(stats.totalFamilies);
   must(elements.themeCount, "#theme-count").textContent = numberFormatter.format(stats.themes.length);
@@ -61,7 +61,13 @@ interface FilteredDatasets {
   readonly items: readonly CatalogDataset[];
 }
 
-type FilteredItems = FilteredFamilies | FilteredDatasets;
+// Le pubblicazioni stanno in catalog.json, che arriva solo quando il lettore le chiede: finché non
+// c'è, la vista «Pubblicazioni» aspetta invece di dire «nessun risultato».
+interface FilteredWaiting {
+  readonly mode: "waiting";
+}
+
+type FilteredItems = FilteredFamilies | FilteredDatasets | FilteredWaiting;
 
 // I filtri confrontano i valori del catalogo (in italiano, come li scrive sync-catalog.ts), mai le
 // etichette tradotte: in inglese «Monthly» non è un valore dei dati, e il menu in inglese dava zero
@@ -99,11 +105,13 @@ export function matchesCatalogSearch(tokens: readonly string[], item: CatalogFam
 
 function filteredItems(ctx: AppContext): FilteredItems {
   const { filters } = ctx.state;
-  const catalog = must(ctx.state.catalog, "catalog.json");
   const tokens = catalogSearchTokens(filters.search);
   if (ctx.state.mode === "families") {
-    return { mode: "families", items: catalog.families.filter(item => matchesCatalogFilters(filters, tokens, item, item.cadences)) };
+    const index = must(ctx.state.catalogIndex ?? ctx.state.catalog, "catalog-families.json");
+    return { mode: "families", items: index.families.filter(item => matchesCatalogFilters(filters, tokens, item, item.cadences)) };
   }
+  const catalog = ctx.state.catalog;
+  if (catalog === null) return { mode: "waiting" };
   return { mode: "datasets", items: catalog.datasets.filter(item => matchesCatalogFilters(filters, tokens, item, [item.temporal.cadence])) };
 }
 
@@ -181,6 +189,19 @@ export function renderCatalog(ctx: AppContext, { resetVisible = false }: RenderC
   const { state, elements } = ctx;
   if (resetVisible) state.visible = pageSize();
   const filtered = filteredItems(ctx);
+  const grid = must(elements.grid, "#dataset-grid");
+  const familyNote = document.getElementById("family-note");
+  if (filtered.mode === "waiting") {
+    const count = (state.catalogIndex ?? state.catalog)?.stats.totalDatasets ?? 0;
+    must(elements.resultCount, "#result-count").textContent = "…";
+    must(elements.resultLabel, "#result-label").textContent = t`pubblicazioni`;
+    grid.innerHTML = `<p class="playground-empty">${t`Le ${numberFormatter.format(count)} pubblicazioni stanno arrivando dal catalogo BDAP…`}</p>`;
+    grid.setAttribute("aria-busy", "true");
+    if (familyNote) familyNote.hidden = true;
+    must(elements.empty, "#empty-state").hidden = true;
+    must(elements.loadMore, "#load-more").hidden = true;
+    return;
+  }
   const total = filtered.items.length;
   const shown = Math.min(state.visible, total);
   const singular = state.mode === "families" ? t`famiglia` : t`pubblicazione`;
@@ -191,7 +212,6 @@ export function renderCatalog(ctx: AppContext, { resetVisible = false }: RenderC
   must(elements.resultCount, "#result-count").textContent =
     shown < total ? t`${numberFormatter.format(shown)} di ${numberFormatter.format(total)}` : numberFormatter.format(total);
   must(elements.resultLabel, "#result-label").textContent = total === 1 ? singular : plural;
-  const grid = must(elements.grid, "#dataset-grid");
   grid.innerHTML =
     filtered.mode === "families"
       ? filtered.items
@@ -204,7 +224,6 @@ export function renderCatalog(ctx: AppContext, { resetVisible = false }: RenderC
           .join("");
   grid.setAttribute("aria-busy", "false");
   // La nota sulla descrizione delle famiglie vale solo per le famiglie.
-  const familyNote = document.getElementById("family-note");
   if (familyNote) familyNote.hidden = filtered.mode !== "families" || total === 0;
   must(elements.empty, "#empty-state").hidden = total !== 0;
   const loadMore = must(elements.loadMore, "#load-more");
@@ -239,6 +258,7 @@ export function openDataset(ctx: AppContext, id: string | undefined): void {
   const { elements } = ctx;
   const dataset = must(ctx.state.catalog, "catalog.json").datasets.find(item => item.id === id);
   if (!dataset) return;
+  delete must(elements.dialogContent, "#dialog-content").dataset["family"];
   const yearLabel = dataset.temporal.years.length ? dataset.temporal.years.join(", ") : t`Non esplicitato`;
   must(elements.dialogContent, "#dialog-content").innerHTML = `
     <p class="dialog-theme">${escapeHtml(dataLabel(dataset.theme))}</p>
@@ -260,15 +280,18 @@ export function openDataset(ctx: AppContext, id: string | undefined): void {
   if (!dialog.open) dialog.showModal();
 }
 
+// La finestra si apre subito con quello che l'indice sa della famiglia; le pubblicazioni del gruppo
+// stanno in catalog.json e, se non è ancora arrivato, la lista dice che stanno arrivando: app.ts
+// richiama openFamily appena il catalogo c'è (data-family sulla finestra dice quale famiglia è aperta).
 export function openFamily(ctx: AppContext, id: string | undefined): void {
   const { elements } = ctx;
-  const catalog = must(ctx.state.catalog, "catalog.json");
-  const family = catalog.families.find(item => item.id === id);
+  const family = must(ctx.state.catalogIndex ?? ctx.state.catalog, "catalog-families.json").families.find(item => item.id === id);
   if (!family) return;
-  const members = catalog.datasets.filter(dataset => dataset.familyId === id);
+  const members = ctx.state.catalog?.datasets.filter(dataset => dataset.familyId === family.id) ?? null;
   // Una famiglia senza nessuna pubblicazione non esiste nello snapshot: se capitasse ci si
   // ferma qui, come prima, invece di disegnare una finestra senza record rappresentativo.
-  const representative = must(members.find(dataset => dataset.id === family.representativeId) ?? members[0], `pubblicazioni della famiglia ${id}`);
+  const representative =
+    members === null ? null : must(members.find(dataset => dataset.id === family.representativeId) ?? members[0], `pubblicazioni della famiglia ${family.id}`);
   const period = family.yearStart ? `${family.yearStart}${family.yearEnd !== family.yearStart ? `–${family.yearEnd}` : ""}` : t`Non espresso nei titoli`;
   must(elements.dialogContent, "#dialog-content").innerHTML = `
     <p class="dialog-theme">${escapeHtml(dataLabel(family.theme))} · ${t`Famiglia di dati`}</p>
@@ -281,6 +304,16 @@ export function openFamily(ctx: AppContext, id: string | undefined): void {
       <div><span>${t`Formati dati`}</span><b>${escapeHtml(family.formats.join(", ") || t`n.d.`)}</b></div>
     </div>
     <h3>${t`Pubblicazioni più recenti`}</h3>
+    ${members === null || representative === null ? `<p class="edition-note">${t`Le pubblicazioni della famiglia stanno arrivando dal catalogo BDAP…`}</p>` : familyMembers(members, representative)}
+  `;
+  const content = must(elements.dialogContent, "#dialog-content");
+  content.dataset["family"] = family.id;
+  const dialog = must(elements.dialog, "#dataset-dialog");
+  if (!dialog.open) dialog.showModal();
+}
+
+function familyMembers(members: readonly CatalogDataset[], representative: CatalogDataset): string {
+  return `
     <ul class="edition-list">${members
       .slice(0, 8)
       .map(
@@ -292,8 +325,6 @@ export function openFamily(ctx: AppContext, id: string | undefined): void {
     ${members.length > 8 ? `<p class="edition-note">${members.length - 8 === 1 ? t`Un’altra pubblicazione della stessa famiglia è ricercabile nel catalogo.` : t`Altre ${numberFormatter.format(members.length - 8)} pubblicazioni della stessa famiglia sono ricercabili nel catalogo.`}</p>` : ""}
     <a class="api-link" href="${escapeHtml(representative.apiUrl)}" target="_blank" rel="noreferrer">${t`Apri un record rappresentativo nell’API BDAP`} ↗</a>
   `;
-  const dialog = must(elements.dialog, "#dataset-dialog");
-  if (!dialog.open) dialog.showModal();
 }
 
 export function renderAtlas(ctx: AppContext): void {

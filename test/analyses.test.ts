@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { siteSource } from "../scripts/site-modules.ts";
-import { isAnalysesSnapshot, type AnalysesSnapshot } from "../src/site/types.ts";
+import { gzipSync } from "node:zlib";
+import { buildExecutionSnapshot } from "../scripts/sync-analyses.ts";
+import { isAnalysesSnapshot, isExecutionSnapshot, type AnalysesSnapshot } from "../src/site/types.ts";
 import { SnapshotShapeError } from "../scripts/errors.ts";
 import { EN } from "../src/site/i18n/en.ts";
 import { must } from "../src/site/errors.ts";
@@ -202,4 +204,25 @@ void test("la frase di /previsto-e-speso fa la differenza sulle cifre che stampa
     if (descriptor) Object.defineProperty(globalThis, "document", descriptor);
     else Reflect.deleteProperty(globalThis, "document");
   }
+});
+
+// /previsto-e-speso scarica execution.json, non analyses.json: il ritaglio deve essere proprio quello
+// che sync-analyses.ts ne ricava, con le due pubblicazioni del rendiconto da citare e niente altro.
+void test("execution.json è il ritaglio di analyses.json che legge /previsto-e-speso", async () => {
+  const path = fileURLToPath(new URL("../public/data/execution.json", import.meta.url));
+  const parsed: unknown = JSON.parse(await readFile(path, "utf8"));
+  if (!isExecutionSnapshot(parsed)) throw new SnapshotShapeError(path, "Snapshot execution.json non nella forma attesa");
+  assert.deepEqual(parsed, buildExecutionSnapshot(await snapshot()));
+  assert.deepEqual([...new Set(parsed.source.datasets.map(item => item.role))].sort(), ["budget-execution", "revenue-collection"]);
+  // Nel budget di una pagina (60 KB compressi): con analyses.json intero erano 557 KB.
+  assert.ok(gzipSync(JSON.stringify(parsed)).length < 60_000);
+});
+
+void test("/previsto-e-speso legge solo execution.json", () => {
+  const app = siteSource();
+  const init = must(/async function initializeExecution[\s\S]*?\n}\n/.exec(app)?.[0], "initializeExecution in app.ts");
+  assert.deepEqual(
+    [...init.matchAll(/"\/data\/([^"]+)"/g)].map(match => match[1]),
+    ["execution.json"]
+  );
 });

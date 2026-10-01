@@ -6,7 +6,7 @@ import { type AppContext, playground } from "../context.ts";
 import { must } from "../errors.ts";
 import type {
   AccountDetailItem,
-  AnalysesSnapshot,
+  ExecutionSnapshot,
   BudgetExecutionCategory,
   ExplorerId,
   Government,
@@ -26,7 +26,7 @@ import { echartsStage, mountStackedBar, mountStageTimeLine, stackedBarStage } fr
 import { changePercent, decimalFormatter, escapeHtml, formatCompactMoney, formatPercent, numberFormatter } from "./format.ts";
 import { localized, ordinal, t } from "./i18n.ts";
 import { valueModeNote } from "./inflation.ts";
-import { type PlaygroundScene, controlSelect, explorerSelection, flowMarkup, metric, mountPlayground, sourceMarkup } from "./playground.ts";
+import { type PlaygroundScene, controlSelect, executionData, explorerSelection, flowMarkup, metric, mountPlayground, sourceMarkup } from "./playground.ts";
 
 export const explorerQuestions = [
   {
@@ -139,7 +139,7 @@ function budgetScopeLabel(categories: readonly BudgetCategoryLike[], selectedCat
 }
 
 function renderBudgetExplorer(ctx: AppContext): SceneView {
-  const analyses = must(ctx.state.analyses, "analyses.json");
+  const analyses = must(executionData(ctx), "execution.json");
   const defaults: SceneSelection = {
     year: must(analyses.budgetExecution.at(-1), "analyses.budgetExecution").year,
     category: "total",
@@ -152,7 +152,7 @@ function renderBudgetExplorer(ctx: AppContext): SceneView {
   return selection["mode"] === "entrate" ? renderRevenueCollectionScene(ctx, analyses, selection) : renderSpendingExecutionScene(ctx, analyses, selection);
 }
 
-function renderSpendingExecutionScene(ctx: AppContext, analyses: AnalysesSnapshot, selection: SceneSelection): SceneView {
+function renderSpendingExecutionScene(ctx: AppContext, analyses: ExecutionSnapshot, selection: SceneSelection): SceneView {
   const rows = analyses.budgetExecution;
   const row = must(rows.find(item => item.year === Number(selection["year"])) ?? rows.at(-1), "analyses.budgetExecution");
   const categories = row.categories.filter(item => item.definitive > 0);
@@ -211,7 +211,7 @@ function renderSpendingExecutionScene(ctx: AppContext, analyses: AnalysesSnapsho
   };
 }
 
-function renderRevenueCollectionScene(ctx: AppContext, analyses: AnalysesSnapshot, selection: SceneSelection): SceneView {
+function renderRevenueCollectionScene(ctx: AppContext, analyses: ExecutionSnapshot, selection: SceneSelection): SceneView {
   const rows = analyses.revenueCollection;
   const row = must(rows.find(item => item.year === Number(selection["year"])) ?? rows.at(-1), "analyses.revenueCollection");
   const categories = row.categories.filter(item => item.definitive > 0 || item.assessed > 0);
@@ -833,7 +833,7 @@ function renderHouseholdsExplorer(ctx: AppContext): SceneView {
 // letto (le voci di tutti gli anni: una voce che quell'anno non ha ricade sul totale, come dal
 // menu). Un ?anno=1990 scritto a mano non arriva alla scena.
 function budgetUrlValues(ctx: AppContext, sceneId: ExplorerId, restored: SceneSelection): SceneUrlValues {
-  const analyses = ctx.state.analyses;
+  const analyses = executionData(ctx);
   if (sceneId !== "budget" || analyses === null) return {};
   const rows = restored["mode"] === "entrate" ? analyses.revenueCollection : analyses.budgetExecution;
   return {
@@ -882,7 +882,9 @@ export function createAnalysisPlayground(ctx: AppContext): PlaygroundController 
       source: ctx.elements.playgroundSource,
       playground: ctx.elements.analysisPlayground
     }),
-    guard: () => ctx.state.analyses !== null && ctx.state.households !== null,
+    // «Voce per voce» chiede solo il rendiconto (execution.json su /previsto-e-speso); le altre
+    // scene di /analisi anche le famiglie.
+    guard: () => (ctx.state.explorerId === "budget" ? executionData(ctx) !== null : ctx.state.analyses !== null && ctx.state.households !== null),
     onControlChange: (sceneId, key, selection) => {
       // Le voci delle spese e delle entrate hanno codici diversi: cambiando ambito la voce torna
       // al totale, invece di restare nell'URL una voce che l'altro ambito non ha.

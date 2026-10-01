@@ -13,6 +13,7 @@ import { type AppContext, createAppContext, playground } from "./context.ts";
 import {
   type AccountMeasure,
   type CatalogMode,
+  type CatalogSnapshot,
   type DriverMeasure,
   type SnapshotGuard,
   type UnitKey,
@@ -20,10 +21,12 @@ import {
   type ValueMode,
   isAnalysesSnapshot,
   isAtlasSnapshot,
+  isCatalogIndexSnapshot,
   isCatalogSnapshot,
   isComeVaSnapshot,
   isDebtSnapshot,
   isEuropeSnapshot,
+  isExecutionSnapshot,
   isHouseholdsSnapshot,
   isInflationSnapshot,
   isPensionsSnapshot,
@@ -423,7 +426,16 @@ function bindEvents(context: AppContext): void {
       const target = mustBe(event.target, Element, "bersaglio del click sulla griglia");
       const familyNode = target.closest("[data-family-id]");
       if (familyNode) {
-        openFamily(context, mustBe(familyNode, HTMLElement, "[data-family-id]").dataset["familyId"]);
+        const familyId = mustBe(familyNode, HTMLElement, "[data-family-id]").dataset["familyId"];
+        openFamily(context, familyId);
+        // La finestra è già aperta con quello che dice l'indice; le pubblicazioni del gruppo si
+        // aggiungono appena arriva catalog.json, se la stessa famiglia è ancora quella aperta.
+        if (state.catalog === null) {
+          void loadFullCatalog(context).then(() => {
+            const dialog = must(elements.dialog, "#dataset-dialog");
+            if (dialog.open && must(elements.dialogContent, "#dialog-content").dataset["family"] === familyId) openFamily(context, familyId);
+          });
+        }
         return;
       }
       const datasetNode = target.closest("[data-dataset-id]");
@@ -440,6 +452,13 @@ function bindEvents(context: AppContext): void {
           item.setAttribute("aria-pressed", String(item === button));
         });
         renderCatalog(context, { resetVisible: true });
+        // Le pubblicazioni stanno in catalog.json: la vista aspetta (renderCatalog lo dice) e si
+        // ridisegna appena arrivano, con i filtri che il lettore ha nel frattempo.
+        if (state.mode === "datasets" && state.catalog === null) {
+          void loadFullCatalog(context).then(() => {
+            renderCatalog(context);
+          });
+        }
       });
     });
     must(document.querySelector(".dialog-close"), ".dialog-close").addEventListener("click", () => {
@@ -498,14 +517,42 @@ async function initializeHome(context: AppContext): Promise<void> {
   renderHomeAnomalies(context);
 }
 
+// Il catalogo completo (catalog.json, 6,4 MB, 330 KB compresso) serve solo a chi apre le
+// pubblicazioni: la vista «Pubblicazioni» e la finestra di una famiglia. La richiesta è una sola
+// anche se il lettore tocca due volte; se fallisce si può riprovare, e la pagina lo dice invece
+// di restare in attesa.
+function loadFullCatalog(context: AppContext): Promise<CatalogSnapshot> {
+  const { state, elements } = context;
+  if (state.catalog !== null) return Promise.resolve(state.catalog);
+  if (state.catalogRequest !== null) return state.catalogRequest;
+  const request = fetchJson("/data/catalog.json", isCatalogSnapshot).then(
+    catalog => {
+      state.catalog = catalog;
+      state.catalogRequest = null;
+      return catalog;
+    },
+    (error: unknown) => {
+      state.catalogRequest = null;
+      const grid = must(elements.grid, "#dataset-grid");
+      grid.innerHTML = `<p class="playground-empty">${t`Le pubblicazioni non sono arrivate. Ricarica la pagina per riprovare.`}</p>`;
+      grid.setAttribute("aria-busy", "false");
+      throw error;
+    }
+  );
+  state.catalogRequest = request;
+  return request;
+}
+
+// /catalogo disegna conteggi, menu e schede delle famiglie da catalog-families.json (il catalogo
+// senza le 3.659 pubblicazioni, scritto da sync-catalog.ts): 18 KB compressi invece di 330.
 async function initializeCatalog(context: AppContext): Promise<void> {
   const { state } = context;
-  const [catalog, atlas] = await Promise.all([
-    fetchJson("/data/catalog.json", isCatalogSnapshot),
+  const [catalogIndex, atlas] = await Promise.all([
+    fetchJson("/data/catalog-families.json", isCatalogIndexSnapshot),
     // L'atlante è testo scritto dal portale: in inglese c'è la copia tradotta atlas.en.json.
     fetchJson(LANG === "en" ? "/data/atlas.en.json" : "/data/atlas.json", isAtlasSnapshot)
   ]);
-  state.catalog = catalog;
+  state.catalogIndex = catalogIndex;
   state.atlas = atlas;
   renderSummary(context);
   // resetVisible allinea state.visible a pageSize(): lo stato iniziale nasce a modulo
@@ -522,21 +569,13 @@ async function initializeCatalog(context: AppContext): Promise<void> {
   }
 }
 
+// /previsto-e-speso legge solo il rendiconto voce per voce: execution.json, il ritaglio di
+// analyses.json che scrive sync-analyses.ts (circa 20 KB compressi invece di 557). Conto dello
+// Stato, inflazione e famiglie non servono a nessuna delle sue cifre, e sul telefono lento
+// la frase-risposta aspettava tutti e quattro i file.
 async function initializeExecution(context: AppContext): Promise<void> {
   const { state } = context;
-  const [accounts, inflation, households, analyses] = await Promise.all([
-    fetchJson("/data/state-account.json", isStateAccountSnapshot),
-    fetchJson("/data/inflation.json", isInflationSnapshot),
-    fetchJson("/data/households.json", isHouseholdsSnapshot),
-    fetchJson("/data/analyses.json", isAnalysesSnapshot)
-  ]);
-  state.accounts = accounts;
-  state.inflation = inflation;
-  state.households = households;
-  state.inflationIndex = inflation.index;
-  state.inflationBaseYear = accounts.coverage.latestActualYear;
-  rebuildDisplaySeries(context);
-  state.analyses = analyses;
+  state.execution = await fetchJson("/data/execution.json", isExecutionSnapshot);
   state.explorerId = "budget";
   renderExecutionSummary(context);
   bindEvents(context);

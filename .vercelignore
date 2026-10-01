@@ -56,8 +56,10 @@
 !/public/data/atlas.en.json
 !/public/data/atlas.json
 !/public/data/catalog.json
+!/public/data/catalog-families.json
 !/public/data/debt.json
 !/public/data/europe.json
+!/public/data/execution.json
 !/public/data/households.json
 !/public/data/income.json
 !/public/data/inflation.json

@@ -6,14 +6,14 @@ import { decimalFormatter, escapeHtml, formatBillions } from "./format.ts";
 import { t } from "./i18n.ts";
 import type { AppContext } from "../context.ts";
 import { must } from "../errors.ts";
-import { analysisSource } from "./playground.ts";
+import { analysisSource, executionData } from "./playground.ts";
 
 // Una casella della tessera: etichetta in alto, cifra al centro, testo piccolo sotto.
 type ExecutionCell = readonly [label: string, value: string, small: string];
 
 // Pagina "Previsto e speso": i tre numeri dell'ultimo anno, per spese finali ed entrate finali.
 export function renderExecutionSummary(ctx: AppContext): void {
-  const analyses = must(ctx.state.analyses, "analyses.json");
+  const analyses = must(executionData(ctx), "execution.json");
   const spending = must(analyses.budgetExecution.at(-1), "budgetExecution");
   const revenue = must(analyses.revenueCollection.find(row => row.year === spending.year) ?? analyses.revenueCollection.at(-1), "revenueCollection");
   const out = spendingExecutionTotals(spending);

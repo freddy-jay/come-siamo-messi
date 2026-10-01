@@ -11,6 +11,7 @@ import type {
   CatalogCount,
   CatalogDataset,
   CatalogFamily,
+  CatalogIndexSnapshot,
   CatalogResource,
   CatalogSnapshot,
   CatalogSource,
@@ -536,6 +537,28 @@ function finishCatalog(catalog: EnrichedCatalog, destination: string): CatalogSn
   return { source, quality, stats: catalog.stats, datasets, families: catalog.families };
 }
 
+// catalog-families.json: il catalogo senza le pubblicazioni, quello che /catalogo legge per il
+// primo disegno (140 KB invece di 6,4 MB). Stessi oggetti di catalog.json: un test controlla che il
+// file pubblicato sia proprio questo ritaglio.
+export function buildCatalogIndex(catalog: CatalogSnapshot): CatalogIndexSnapshot {
+  return { source: catalog.source, quality: catalog.quality, stats: catalog.stats, families: catalog.families };
+}
+
+// catalog.json e il suo ritaglio si scrivono insieme, ognuno su un file temporaneo poi rinominato:
+// li usano syncCatalog e enrich-catalog.ts, così nessuno dei due aggiorna uno senza l'altro.
+export async function writeCatalogFiles(catalog: CatalogSnapshot, destination: string): Promise<void> {
+  await mkdir(dirname(destination), { recursive: true });
+  const index = resolve(dirname(destination), "catalog-families.json");
+  for (const [path, body] of [
+    [destination, catalog],
+    [index, buildCatalogIndex(catalog)]
+  ] as const) {
+    const temporary = `${path}.tmp`;
+    await writeFile(temporary, JSON.stringify(body));
+    await rename(temporary, path);
+  }
+}
+
 export async function syncCatalog({
   pageSize = DEFAULT_PAGE_SIZE,
   concurrency = DEFAULT_CONCURRENCY,
@@ -583,10 +606,7 @@ export async function syncCatalog({
   });
   const catalog = finishCatalog(enriched, destination);
 
-  await mkdir(dirname(destination), { recursive: true });
-  const temporary = `${destination}.tmp`;
-  await writeFile(temporary, JSON.stringify(catalog));
-  await rename(temporary, destination);
+  await writeCatalogFiles(catalog, destination);
   console.log(`Catalogo scritto in ${destination}: ${datasets.length} dataset.`);
   return catalog;
 }

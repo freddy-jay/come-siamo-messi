@@ -47,9 +47,12 @@ export interface AppContext {
 export function createAppState(): AppState {
   return {
     catalog: null,
+    catalogIndex: null,
+    catalogRequest: null,
     atlas: null,
     accounts: null,
     analyses: null,
+    execution: null,
     households: null,
     pensions: null,
     debt: null,
