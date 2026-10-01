@@ -862,7 +862,9 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
       write("anno", String(state.year ?? ""), String(latest ?? ""));
     }
     if (anchor !== null) url.hash = anchor;
-    if (full || anchor !== null) window.history.replaceState(null, "", url);
+    // Dentro /debito-pubblico l'indirizzo resta quello delle schede del debito: la scheda (#…) va
+    // solo nel link condiviso, altrimenti il Condividi del debito la porterebbe con sé.
+    if (full) window.history.replaceState(null, "", url);
     return url.href;
   }
   host.addEventListener("click", event => {
