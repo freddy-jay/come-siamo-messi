@@ -1655,14 +1655,11 @@ export const EN: Readonly<Record<string, string>> = {
   A: "To",
   "Esci dal confronto": "Leave the comparison",
   "Tutti gli anni, scelto il {0}": "All years, {0} selected",
-  "Uno dei due anni è in euro come pubblicati e l’altro è rivalutato: fra due basi diverse la differenza non si calcola. Scegli due anni coperti dall’indice ISTAT dei prezzi, oppure spegni «In euro di oggi».":
-    "One of the two years is in euros as published and the other is revalued: we don’t calculate a difference between two different bases. Pick two years covered by the ISTAT price index, or turn off “In today’s euros”.",
   "L’indice ISTAT dei prezzi non copre questi anni: la differenza è fra euro come pubblicati.":
     "The ISTAT price index doesn’t cover these years: the difference is between euros as published.",
   "euro come pubblicati: l’indice ISTAT dei prezzi non copre quest’anno": "euros as published: the ISTAT price index doesn’t cover this year",
   "Una quota non cambia con l’inflazione: questa scheda resta uguale.": "A share doesn’t change with inflation: this card stays the same.",
   "Questa scheda conta persone, non euro: l’inflazione non la cambia.": "This card counts people, not euros: inflation doesn’t change it.",
-  "In euro di oggi": "In today’s euros",
   "Vale per tutte le schede in euro di questa pagina": "Applies to every card in euros on this page",
   "Gli anni senza indice ISTAT dei prezzi restano in euro come pubblicati: il tratteggio li distingue, e la linea si interrompe dove cambia la base.":
     "Years without the ISTAT price index stay in euros as published: the dashes set them apart, and the line breaks where the basis changes.",
@@ -1691,15 +1688,11 @@ export const EN: Readonly<Record<string, string>> = {
   "Com’è cambiata nel tempo?": "How has it changed over time?",
   "Il patrimonio netto (tutto quello che le famiglie possiedono, meno i debiti) anno per anno: la famiglia di mezzo, la media o il totale nazionale.":
     "Net wealth (everything households own, minus debts) year by year: the household in the middle, the average or the national total.",
-  "Le soglie sono pubblicate dalla Banca d’Italia ({0}) e valgono per il patrimonio netto dell’intera famiglia, non della singola persona. Il patrimonio mediano del pulsante è quello della famiglia a metà classifica: metà delle famiglie possiede meno, metà possiede di più. Fra una soglia e l’altra la posizione è stimata dal portale per interpolazione: per questo diciamo “circa”. Le medie di gruppo vengono dalla stessa fonte; la quota della casa e il patrimonio senza immobili sono calcoli del portale su quelle medie. Questa scheda resta come pubblicata, senza rivalutazione: soglie e medie sono dell’ultimo anno disponibile, quindi l’interruttore «In euro di oggi» delle altre schede non le cambia.":
-    "The thresholds are published by Banca d’Italia ({0}) and apply to the net wealth of the whole household, not of a single person. The median wealth in the button is that of the household in the middle of the ranking: half of households own less, half own more. Between one threshold and the next, the position is a portal estimate found by interpolation, which is why we say “about”. The group averages come from the same source; the housing share and the wealth without property are portal calculations on those averages. This card stays as published, with no revaluation: thresholds and averages are from the latest available year, so the “In today’s euros” switch on the other cards does not change them.",
   Mediana: "Median",
   Media: "Average",
   "{0}, calcolo del portale · {1}": "{0}, calculated by this site · {1}",
   "Nel {0} la media è {1} volte la mediana (rapporto calcolato dal portale): i patrimoni grandi tirano su la media.":
     "In {0} the average is {1} times the median (a ratio calculated by this site): large fortunes pull the average up.",
-  "Ogni barra somma al 100% le attività medie di una famiglia della fascia; le quote sono rapporti fra le voci pubblicate, calcolati dal portale. “Imprese e partecipazioni” somma due voci della fonte, dichiarandolo; “conti, titoli, fondi e assicurazioni” raggruppa le attività finanziarie restanti. I debiti qui non compaiono: si confrontano le attività, il patrimonio netto li sottrae. È il motivo per cui un rincaro delle case ridistribuisce le quote: la ricchezza di mezzo sta nel mattone, quella in cima nelle imprese e nella finanza. Sono quote, cioè rapporti fra voci dello stesso anno: l’interruttore «In euro di oggi» non le cambia.":
-    "Each bar adds up to 100% of the average assets of a household in the group; the shares are ratios between the published items, calculated by the portal. “Businesses and holdings” adds together two items from the source, as declared; “accounts, securities, funds and insurance” groups the remaining financial assets. Debts don’t appear here: these are assets being compared, and net wealth is what subtracts them. That’s why a rise in house prices redistributes the shares: wealth in the middle sits in bricks and mortar, wealth at the top sits in businesses and finance. These are shares, that is ratios between items from the same year: the “In today’s euros” switch does not change them.",
   "delle attività medie di una famiglia della fascia: {0} su {1} · {2}": "of the average assets of a household in the group: {0} out of {1} · {2}",
   "delle attività delle famiglie: {0} su {1} · {2}": "of household assets: {0} out of {1} · {2}",
   "attività meno {0} di mutui e altri debiti": "assets minus {0} of mortgages and other debts",
@@ -1711,8 +1704,6 @@ export const EN: Readonly<Record<string, string>> = {
     "For {0} the breakdown by group is incomplete: we do not recalculate the shares on the groups that are available.",
   "L’indice di Gini, la misura ufficiale di concentrazione, da 0 (patrimoni tutti uguali) a 100 (tutto a una famiglia sola), nel {0} vale {1}.":
     "The Gini index, the official measure of concentration, from 0 (all wealth equal) to 100 (all held by a single household), was {1} in {0}.",
-  "Sono euro come pubblicati: in euro di oggi il {0} varrebbe {1}, quindi dal {2} al {3} la variazione al netto dell’inflazione è {4}. Per vederla sul grafico accendi «In euro di oggi», qui sopra.":
-    "These are euros as published: in today’s euros {0} would be worth {1}, so from {2} to {3} the change after inflation is {4}. To see it on the chart, turn on “In today’s euros” above.",
   "Le quote pubblicate sono arrotondate a un decimale e sommano a {0}%: le mostriamo come sono, senza riportarle a 100%.":
     "The published shares are rounded to one decimal and add up to {0}%: we show them as they are, without scaling them back to 100%.",
   "Interessi, {0}": "Interest, {0}",
@@ -1756,5 +1747,15 @@ export const EN: Readonly<Record<string, string>> = {
   "Nel {0} trimestre {1} la famiglia italiana di mezzo possiede {2} fra casa, conti e titoli, tolti i debiti.":
     "In the {0} quarter of {1} the Italian household in the middle owns {2} in home, accounts and securities, after debts.",
   "È il patrimonio mediano (metà delle famiglie ha di meno, metà di più).": "This is the median wealth (half of households have less, half have more).",
-  "quota di tutta la ricchezza netta nel {0} trimestre {1}": "share of all net wealth in the {0} quarter of {1}"
+  "quota di tutta la ricchezza netta nel {0} trimestre {1}": "share of all net wealth in the {0} quarter of {1}",
+  "Uno dei due anni è in euro come pubblicati e l’altro è rivalutato: fra due basi diverse la differenza non si calcola. Scegli due anni coperti dall’indice ISTAT dei prezzi, oppure torna a «Come pubblicato».":
+    "One of the two years is in euros as published and the other is revalued: we don’t calculate a difference between two different bases. Pick two years covered by the ISTAT price index, or go back to “As published”.",
+  "Le soglie sono pubblicate dalla Banca d’Italia ({0}) e valgono per il patrimonio netto dell’intera famiglia, non della singola persona. Il patrimonio mediano del pulsante è quello della famiglia a metà classifica: metà delle famiglie possiede meno, metà possiede di più. Fra una soglia e l’altra la posizione è stimata dal portale per interpolazione: per questo diciamo “circa”. Le medie di gruppo vengono dalla stessa fonte; la quota della casa e il patrimonio senza immobili sono calcoli del portale su quelle medie. Questa scheda resta come pubblicata, senza rivalutazione: soglie e medie sono dell’ultimo anno disponibile, quindi «Rivalutato a oggi» delle altre schede non le cambia.":
+    "The thresholds are published by Banca d’Italia ({0}) and apply to the net wealth of the whole household, not of a single person. The median wealth in the button is that of the household in the middle of the ranking: half of households own less, half own more. Between one threshold and the next, the position is a portal estimate found by interpolation, which is why we say “about”. The group averages come from the same source; the housing share and the wealth without property are portal calculations on those averages. This card stays as published, with no revaluation: thresholds and averages are from the latest available year, so “In today’s euros” on the other cards does not change them.",
+  "Ogni barra somma al 100% le attività medie di una famiglia della fascia; le quote sono rapporti fra le voci pubblicate, calcolati dal portale. “Imprese e partecipazioni” somma due voci della fonte, dichiarandolo; “conti, titoli, fondi e assicurazioni” raggruppa le attività finanziarie restanti. I debiti qui non compaiono: si confrontano le attività, il patrimonio netto li sottrae. È il motivo per cui un rincaro delle case ridistribuisce le quote: la ricchezza di mezzo sta nel mattone, quella in cima nelle imprese e nella finanza. Sono quote, cioè rapporti fra voci dello stesso anno: «Rivalutato a oggi» non le cambia.":
+    "Each bar adds up to 100% of the average assets of a household in the group; the shares are ratios between the published items, calculated by the portal. “Businesses and holdings” adds together two items from the source, as declared; “accounts, securities, funds and insurance” groups the remaining financial assets. Debts don’t appear here: these are assets being compared, and net wealth is what subtracts them. That’s why a rise in house prices redistributes the shares: wealth in the middle sits in bricks and mortar, wealth at the top sits in businesses and finance. These are shares, that is ratios between items from the same year: “In today’s euros” does not change them.",
+  "Sono euro come pubblicati: in euro di oggi il {0} varrebbe {1}, quindi dal {2} al {3} la variazione al netto dell’inflazione è {4}. Per vederla sul grafico scegli «Rivalutato a oggi», qui sopra.":
+    "These are euros as published: in today’s euros {0} would be worth {1}, so from {2} to {3} the change after inflation is {4}. To see it on the chart, pick “In today’s euros” above.",
+  "Come pubblicato": "As published",
+  "Rivalutato a oggi": "In today’s euros"
 };

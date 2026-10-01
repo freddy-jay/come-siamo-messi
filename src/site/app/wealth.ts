@@ -202,7 +202,7 @@ function wealthPartialQuarter(coverage: WealthCoverage, year: number): string | 
 // alla domanda del titolo (la famiglia di mezzo, con il periodo), poi la mediana spiegata fra
 // parentesi. Nel sorgente c'è una copia con i numeri dello snapshot (per chi legge prima che i dati
 // arrivino), qui la riscriviamo dai dati veri. Resta come la Banca d'Italia la pubblica:
-// l'interruttore «In euro di oggi» vale per le schede. Le quote delle fasce non stanno qui: sono la
+// «Rivalutato a oggi» vale per le schede. Le quote delle fasce non stanno qui: sono la
 // risposta della prima scheda, subito sotto, e ripeterle le scriveva due volte di fila.
 function renderWealthLead(ctx: AppContext): void {
   const answer = ctx.elements.wealthIntroAnswer;
@@ -374,7 +374,7 @@ export function renderWealthPlacement(ctx: AppContext): void {
   const wasOpen = groupNode.querySelector("details")?.open ?? false;
   groupNode.innerHTML = `<details class="supporting-details"${wasOpen ? " open" : ""}><summary>${t`E senza contare la casa?`}</summary><p>${escapeHtml(groupText)}</p></details>`;
   must(ctx.elements.wealthLocatorBoundary, "#wealth-locator-boundary").textContent =
-    t`Le soglie sono pubblicate dalla Banca d’Italia (${wealthQuarterLabel(data.coverage)}) e valgono per il patrimonio netto dell’intera famiglia, non della singola persona. Il patrimonio mediano del pulsante è quello della famiglia a metà classifica: metà delle famiglie possiede meno, metà possiede di più. Fra una soglia e l’altra la posizione è stimata dal portale per interpolazione: per questo diciamo “circa”. Le medie di gruppo vengono dalla stessa fonte; la quota della casa e il patrimonio senza immobili sono calcoli del portale su quelle medie. Questa scheda resta come pubblicata, senza rivalutazione: soglie e medie sono dell’ultimo anno disponibile, quindi l’interruttore «In euro di oggi» delle altre schede non le cambia.`;
+    t`Le soglie sono pubblicate dalla Banca d’Italia (${wealthQuarterLabel(data.coverage)}) e valgono per il patrimonio netto dell’intera famiglia, non della singola persona. Il patrimonio mediano del pulsante è quello della famiglia a metà classifica: metà delle famiglie possiede meno, metà possiede di più. Fra una soglia e l’altra la posizione è stimata dal portale per interpolazione: per questo diciamo “circa”. Le medie di gruppo vengono dalla stessa fonte; la quota della casa e il patrimonio senza immobili sono calcoli del portale su quelle medie. Questa scheda resta come pubblicata, senza rivalutazione: soglie e medie sono dell’ultimo anno disponibile, quindi «Rivalutato a oggi» delle altre schede non le cambia.`;
 }
 
 // Un punto della linea del tempo di questa pagina: l'anno e il valore già rivalutato. Il
@@ -701,7 +701,7 @@ function renderWealthBandMixScene(ctx: AppContext, data: WealthSnapshot, rows: r
           ? t`dato non disponibile`
           : t`totale nazionale nel ${row.year}: è una media pesata sul patrimonio, e il 10% più ricco, che possiede la fetta più grande, la tira verso il basso`
       ),
-    boundary: `${t`Ogni barra somma al 100% le attività medie di una famiglia della fascia; le quote sono rapporti fra le voci pubblicate, calcolati dal portale. “Imprese e partecipazioni” somma due voci della fonte, dichiarandolo; “conti, titoli, fondi e assicurazioni” raggruppa le attività finanziarie restanti. I debiti qui non compaiono: si confrontano le attività, il patrimonio netto li sottrae. È il motivo per cui un rincaro delle case ridistribuisce le quote: la ricchezza di mezzo sta nel mattone, quella in cima nelle imprese e nella finanza. Sono quote, cioè rapporti fra voci dello stesso anno: l’interruttore «In euro di oggi» non le cambia.`}${skippedNote}`,
+    boundary: `${t`Ogni barra somma al 100% le attività medie di una famiglia della fascia; le quote sono rapporti fra le voci pubblicate, calcolati dal portale. “Imprese e partecipazioni” somma due voci della fonte, dichiarandolo; “conti, titoli, fondi e assicurazioni” raggruppa le attività finanziarie restanti. I debiti qui non compaiono: si confrontano le attività, il patrimonio netto li sottrae. È il motivo per cui un rincaro delle case ridistribuisce le quote: la ricchezza di mezzo sta nel mattone, quella in cima nelle imprese e nella finanza. Sono quote, cioè rapporti fra voci dello stesso anno: «Rivalutato a oggi» non le cambia.`}${skippedNote}`,
     amounts: "share",
     source: wealthSource(ctx)
   };
@@ -1001,7 +1001,7 @@ function renderWealthDepositsScene(ctx: AppContext): SceneView {
       ? t`L’indice ISTAT non copre tutti gli anni della serie: qui il confronto resta in euro come pubblicati.`
       : ctx.state.valueMode === "real"
         ? t`I valori sono già corretti per l’inflazione, in euro ${ctx.state.inflationBaseYear}: dal ${firstPoint.year} al ${latestPoint.year} la variazione è ${formatPercent(realChange)}.`
-        : t`Sono euro come pubblicati: in euro di oggi il ${firstPoint.year} varrebbe ${formatCompactMoney(realStart)}, quindi dal ${firstPoint.year} al ${latestPoint.year} la variazione al netto dell’inflazione è ${formatPercent(realChange)}. Per vederla sul grafico accendi «In euro di oggi», qui sopra.`;
+        : t`Sono euro come pubblicati: in euro di oggi il ${firstPoint.year} varrebbe ${formatCompactMoney(realStart)}, quindi dal ${firstPoint.year} al ${latestPoint.year} la variazione al netto dell’inflazione è ${formatPercent(realChange)}. Per vederla sul grafico scegli «Rivalutato a oggi», qui sopra.`;
   return {
     controls: controlSelect(
       "measure",

@@ -59,7 +59,7 @@ export interface PlaygroundElements {
   readonly boundary: HTMLElement | null;
   readonly source: HTMLElement | null;
   readonly playground: HTMLElement | null;
-  // Il posto dell'interruttore «In euro di oggi», sotto la riga di lettura: ce l'hanno solo le
+  // Il posto dell'interruttore «Come pubblicato / Rivalutato a oggi», sotto la riga di lettura: ce l'hanno solo le
   // schede con l'anatomia nuova (oggi /pensioni).
   readonly euro?: HTMLElement | null;
 }
@@ -519,7 +519,8 @@ export interface ControlOption {
 export type ControlChoice = string | number | ControlOption;
 
 export function controlSelect(key: string, label: string, options: readonly ControlChoice[], selected: string | number | null): string {
-  return `<label><span>${escapeHtml(label)}</span><select data-control="${escapeHtml(key)}">${options
+  // Una FieldBox (D15): l'etichetta dentro il riquadro, sopra il valore.
+  return `<label class="field-box"><span>${escapeHtml(label)}</span><select data-control="${escapeHtml(key)}">${options
     .map(option => {
       const value = typeof option === "object" ? option.value : option;
       const text = typeof option === "object" ? option.label : option;

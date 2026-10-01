@@ -182,7 +182,7 @@ function compareSummary(
   // Con la rivalutazione accesa un anno che l'indice ISTAT non copre resta in euro come
   // pubblicati: fra quello e un anno rivalutato la differenza mescolerebbe due monete.
   if (money && !samePriceBasis(ctx, start.year, end.year))
-    return `<b>${start.year} → ${end.year}</b><small>${t`Uno dei due anni è in euro come pubblicati e l’altro è rivalutato: fra due basi diverse la differenza non si calcola. Scegli due anni coperti dall’indice ISTAT dei prezzi, oppure spegni «In euro di oggi».`}</small>`;
+    return `<b>${start.year} → ${end.year}</b><small>${t`Uno dei due anni è in euro come pubblicati e l’altro è rivalutato: fra due basi diverse la differenza non si calcola. Scegli due anni coperti dall’indice ISTAT dei prezzi, oppure torna a «Come pubblicato».`}</small>`;
   const delta = end.value - start.value;
   const sign = delta > 0 ? "+" : "";
   // Su una serie di quote la differenza si misura in punti percentuali, non in percentuale:
@@ -1077,7 +1077,7 @@ export function mountCategoryBars(
 }
 
 // ---------------------------------------------------------------------------
-// L'interruttore «In euro di oggi»
+// L'interruttore dei valori: «Come pubblicato / Rivalutato a oggi»
 // ---------------------------------------------------------------------------
 
 export interface EuroSwitchOptions {
@@ -1089,9 +1089,11 @@ export interface EuroSwitchOptions {
   readonly onChange: (checked: boolean) => void;
 }
 
-// «In euro di oggi»: un interruttore, non un'altra voce della misura. La rivalutazione è un sì o
-// un no che vale per tutte le schede in euro della pagina, e la frase sotto l'etichetta lo dice
-// prima del tocco: sembra un comando della scheda, e non lo è. Sta sotto la riga di lettura, dove
+// «Come pubblicato / Rivalutato a oggi»: un interruttore, non un'altra voce della misura. La
+// rivalutazione è un sì o un no che vale per tutte le schede in euro della pagina, e la frase
+// accanto lo dice prima del tocco: sembra un comando della scheda, e non lo è. Le due parole sono
+// le stesse del comando in cima alla home (D36: una parola per idea), una per lato, e quella in
+// vigore è in grassetto. Sta sotto la riga di lettura, dove
 // il lettore sta già guardando le cifre che cambia. Sulle schede in quota o in conteggio al suo
 // posto c'è la riga che dice perché non c'è, invece di un comando spento che non si capisce.
 export function mountEuroSwitch(host: HTMLElement | null, options: EuroSwitchOptions): void {
@@ -1122,7 +1124,8 @@ export function mountEuroSwitch(host: HTMLElement | null, options: EuroSwitchOpt
     host.dataset["euroHost"] = "euro";
     host.classList.remove("euro-note");
     host.classList.add("euro-switch-row");
-    host.innerHTML = `<button type="button" class="euro-switch" role="switch"><span class="euro-switch-label"><b>${t`In euro di oggi`}</b><small>${t`Vale per tutte le schede in euro di questa pagina`}</small></span><span class="euro-switch-track" aria-hidden="true"><span class="euro-switch-knob"></span></span></button>`;
+    const note = t`Vale per tutte le schede in euro di questa pagina`;
+    host.innerHTML = `<button type="button" class="euro-switch" role="switch" aria-label="${escapeHtml(`${t`Rivalutato a oggi`}. ${note}`)}"><span class="euro-switch-control" aria-hidden="true"><span class="euro-switch-state">${t`Come pubblicato`}</span><span class="euro-switch-track"><span class="euro-switch-knob"></span></span><span class="euro-switch-state">${t`Rivalutato a oggi`}</span></span><small>${note}</small></button>`;
   }
   // La proprietà e non addEventListener: onChange arriva nuovo a ogni render mentre il markup
   // resta quello della prima volta, e un ascoltatore aggiunto una volta resterebbe legato al primo.

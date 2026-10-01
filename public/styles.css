@@ -1152,9 +1152,12 @@ html.nav-locked { overflow: hidden; }
 .wealth-locator { margin-top: 24px; margin-bottom: 24px; display: grid; grid-template-columns: .38fr .62fr; gap: 20px 32px; align-items: center; }
 /* I campi arrivano dallo scontrino fiscale, che li posiziona con grid-area "input":
    qui quell'area non esiste e va azzerata, o il form finisce in una colonna implicita. */
-.wealth-locator .tax-inputs { grid-area: auto; grid-column: 1; }
+/* Il campo del patrimonio è una FieldBox (.field-box con .field-number, come su /redditi); il
+   modulo intorno mette in colonna campo, nota e pulsante della mediana. */
+.wealth-inputs { display: flex; flex-direction: column; gap: 16px; }
+.wealth-locator .wealth-inputs { grid-column: 1; }
 .wealth-locator .wealth-placement { grid-column: 2; }
-.wealth-locator .tax-inputs label { border-color: var(--on-dark-border); }
+.wealth-locator .field-box { border-color: var(--on-dark-border); }
 /* La nota sotto il campo è una frase intera da leggere, non una didascalia: 14px come il resto del
    testo di servizio delle schede (la regola comune dei campi la tiene a 12px). */
 .wealth-locator .wealth-field-note { color: var(--on-dark-soft); font-size: 14px; }
@@ -1170,7 +1173,7 @@ html.nav-locked { overflow: hidden; }
 .wealth-placement-empty { margin: 0; color: var(--on-dark-soft); font-size: 16px; }
 @media (max-width: 767px) {
   .wealth-locator { grid-template-columns: 1fr; }
-  .wealth-locator .tax-inputs, .wealth-locator .wealth-placement { grid-column: 1; }
+  .wealth-locator .wealth-inputs, .wealth-locator .wealth-placement { grid-column: 1; }
 }
 .analysis-provenance { margin: 16px 4px 0; color: var(--ink-secondary); font-size: 14px; }
 .analysis-provenance a { color: var(--primary); font-weight: 700; }
@@ -1269,10 +1272,13 @@ html.nav-locked { overflow: hidden; }
 /* «In euro di oggi»: tutta la riga è il bersaglio, non il pomello, che da solo sarebbe largo
    20px. La frase sotto l'etichetta dice che vale per tutta la pagina prima del tocco. */
 .euro-switch-row { border-top: 1px solid var(--line); }
-.euro-switch { width: 100%; min-height: 56px; padding: 6px 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; border: 0; color: var(--ink); background: transparent; text-align: left; cursor: pointer; }
-.euro-switch-label { display: grid; gap: 2px; }
-.euro-switch-label b { font-size: 14px; font-weight: 700; }
-.euro-switch-label small { color: var(--muted); font-size: 14px; line-height: 1.4; }
+/* «Come pubblicato [interruttore] Rivalutato a oggi», poi la frase che dice a che cosa vale: la parola
+   in vigore è in grassetto e in ink, l'altra in muted. Sul telefono la frase va a capo sotto. */
+.euro-switch { width: 100%; min-height: 56px; padding: 6px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; border: 0; color: var(--ink); background: transparent; text-align: left; cursor: pointer; }
+.euro-switch-control { display: inline-flex; align-items: center; gap: 10px; }
+.euro-switch-state { color: var(--muted); font-size: 14px; font-weight: 600; }
+.euro-switch:not([aria-checked="true"]) .euro-switch-state:first-child, .euro-switch[aria-checked="true"] .euro-switch-state:last-child { color: var(--ink); font-weight: 700; }
+.euro-switch > small { color: var(--muted); font-size: 14px; line-height: 1.4; }
 .euro-switch-track { flex: none; width: 44px; height: 26px; padding: 3px; display: flex; align-items: center; border-radius: var(--radius-pill); background: var(--line-strong); transition: background-color .15s ease-out; }
 .euro-switch[aria-checked="true"] .euro-switch-track { background: var(--primary); }
 .euro-switch-knob { width: 20px; height: 20px; border-radius: var(--radius-round); background: var(--card); transition: transform .15s ease-out; }
@@ -1566,6 +1572,10 @@ i.mix-financial { background: var(--stack-3); }
 
 .catalog-section { background: var(--card); }
 .section-heading { margin-bottom: 48px; display: grid; grid-template-columns: 1.35fr .65fr; gap: 56px; align-items: end; }
+/* PageOpener (D9): il titolo e la risposta allineati in alto, così il titolo parte alla stessa altezza
+   su ogni pagina. Qui solo le due pagine di questo giro; la regola comune cambia quando tutte le
+   aperture sono passate. */
+#debito > .section-heading:first-child, #ricchezza > .section-heading:first-child { align-items: start; }
 .section-heading > p { max-width: 500px; margin: 0; color: var(--muted); }
 /* La risposta scritta dal codice dentro la frase-risposta, quando la pagina la separa dal resto
    (/debito-pubblico): in grassetto e nell'inchiostro, il resto della frase resta attenuato. */

@@ -58,6 +58,7 @@
       <section class="analysis-section" id="ricchezza">
         <div class="section-heading">
           <div>
+            <p class="eyebrow"><span></span> Banca d’Italia · Famiglie italiane</p>
             <h1 id="ricchezza-title">Quanto sono ricche le famiglie italiane?</h1>
           </div>
           <!-- Testo di riserva con i numeri dello snapshot: app.js lo riscrive quando wealth.json arriva. -->
@@ -78,10 +79,10 @@
         <article class="analysis-card analysis-card-dark" id="wealth-locator" aria-labelledby="wealth-locator-title">
           <h2 id="wealth-locator-title">Dove si colloca la tua famiglia nella classifica?</h2>
           <div class="wealth-locator">
-            <form class="tax-inputs" id="wealth-form" novalidate>
-              <label for="wealth-amount">
+            <form class="wealth-inputs" id="wealth-form" novalidate>
+              <label for="wealth-amount" class="field-box">
                 <span>Patrimonio netto della tua famiglia</span>
-                <div class="tax-input-field"><input type="text" id="wealth-amount" inputmode="numeric" autocomplete="off" spellcheck="false"><b>€</b></div>
+                <div class="field-number"><input type="text" id="wealth-amount" inputmode="numeric" autocomplete="off" spellcheck="false"><b>€</b></div>
               </label>
               <p class="tax-field-note wealth-field-note">Conta tutto quello che la famiglia possiede (casa al valore di mercato, conti, titoli, imprese) meno mutui e altri debiti.</p>
               <button type="button" class="tax-average" id="wealth-median"></button>

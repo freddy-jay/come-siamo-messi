@@ -172,7 +172,7 @@ function renderDebtInterestScene(ctx: AppContext): SceneView {
     readout: answer + metric(t`Il conto senza gli interessi`, primaryText, t`in gergo: saldo primario · ${euroValueModeNote(ctx, row.year)}`),
     boundary: `${t`Sono previsioni definitive del bilancio: la spesa che lo Stato autorizza per l’anno, non quella già pagata.`} ${story} ${t`Qui c’è solo il conto dello Stato (l’amministrazione centrale): il debito delle altre schede è quello di tutto il settore pubblico, Regioni, Comuni ed enti di previdenza compresi.`}`,
     // Anche nella vista in quota la scheda porta cifre in euro (gli interessi nella nota, il saldo
-    // primario), quindi l'interruttore «In euro di oggi» resta.
+    // primario), quindi l'interruttore «Come pubblicato / Rivalutato a oggi» resta.
     amounts: "euro",
     ...(view.isShare ? {} : { money: { year: row.year, nominalValue: publishedRow?.actual.interestSpending ?? null } }),
     source: debtInterestSource(ctx)
@@ -806,7 +806,7 @@ export function restoreDebtLocation(): void {
 // La frase-risposta in cima alla pagina, scritta dai dati appena arrivano: lo stock dell'ultimo
 // anno in euro e in % del PIL, come Eurostat lo pubblica. Senza, il primo numero grande della
 // pagina sarebbe un altro, e un lettore che scorre lo leggerebbe come il debito. Non segue
-// l'interruttore «In euro di oggi», che vale per le schede: una frase che cambiasse cifra senza
+// l'interruttore «Come pubblicato / Rivalutato a oggi», che vale per le schede: una frase che cambiasse cifra senza
 // dirlo sarebbe un numero rivalutato spacciato per pubblicato.
 function renderDebtIntroAnswer(ctx: AppContext): void {
   const answer = ctx.elements.debtIntroAnswer;

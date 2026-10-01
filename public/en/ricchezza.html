@@ -58,6 +58,7 @@
       <section class="analysis-section" id="ricchezza">
         <div class="section-heading">
           <div>
+            <p class="eyebrow"><span></span> Banca d’Italia · Italian households</p>
             <h1 id="ricchezza-title">How wealthy are Italian households?</h1>
           </div>
           <!-- Fallback text with the snapshot figures: app.js replaces it once wealth.json arrives. -->
@@ -78,10 +79,10 @@
         <article class="analysis-card analysis-card-dark" id="wealth-locator" aria-labelledby="wealth-locator-title">
           <h2 id="wealth-locator-title">Where does your household sit in the ranking?</h2>
           <div class="wealth-locator">
-            <form class="tax-inputs" id="wealth-form" novalidate>
-              <label for="wealth-amount">
+            <form class="wealth-inputs" id="wealth-form" novalidate>
+              <label for="wealth-amount" class="field-box">
                 <span>Your household’s net wealth</span>
-                <div class="tax-input-field"><input type="text" id="wealth-amount" inputmode="numeric" autocomplete="off" spellcheck="false"><b>€</b></div>
+                <div class="field-number"><input type="text" id="wealth-amount" inputmode="numeric" autocomplete="off" spellcheck="false"><b>€</b></div>
               </label>
               <p class="tax-field-note wealth-field-note">This includes everything the household owns (home at market value, accounts, securities, businesses) minus mortgages and other debts.</p>
               <button type="button" class="tax-average" id="wealth-median"></button>

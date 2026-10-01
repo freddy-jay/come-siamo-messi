@@ -71,7 +71,7 @@ export type PlaygroundId = "analysis" | "pensions" | "debt" | "wealth" | "homeAn
 // quando "nessuna voce aperta").
 export type SceneSelection = Record<string, string | number | null>;
 
-// Che cosa mostra una scheda, per l'interruttore «In euro di oggi»: le schede in euro lo
+// Che cosa mostra una scheda, per l'interruttore «Come pubblicato / Rivalutato a oggi»: le schede in euro lo
 // prendono, quelle in quota o in conteggio no, e dicono perché. Dichiarato dalla scena, mai
 // dedotto: una scheda che non lo dichiara non prende né l'interruttore né la frase.
 export type SceneAmounts = "euro" | "share" | "count";
