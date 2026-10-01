@@ -206,6 +206,11 @@ export const EN: Readonly<Record<string, string>> = {
     "Bracket estimate: {0} a year, about {1} a month. If you know your actual IRPEF, correct it in the field above.",
   "La tua IRPEF, voce per voce · calcolo del portale sul rendiconto {0}": "Your IRPEF, item by item · portal calculation, {0} final accounts",
   "Scrivi il tuo reddito e lo scontrino si compila da solo.": "Enter your income and the receipt fills in by itself.",
+  "Scrivi nel campo l’IRPEF che paghi e lo scontrino si compila da solo.": "Enter the IRPEF you pay in the field and the receipt fills in by itself.",
+  "Con un reddito di {0} la stima del portale sarebbe {1} di IRPEF: scrivi nel campo l’IRPEF che paghi e lo scontrino si compila.":
+    "With an income of {0} the portal estimate would be {1} of IRPEF: enter the IRPEF you pay in the field and the receipt fills in.",
+  "Con un reddito di {0} la stima del portale è {1} di IRPEF: non c’è niente da dividere fra le voci di spesa.":
+    "With an income of {0} the portal estimate is {1} of IRPEF: there is nothing to split across the spending items.",
   "La tua IRPEF divisa fra le voci di spesa: {0} l’anno.": "Your IRPEF split across the spending items: {0} a year.",
   "stima del portale, divisa come la spesa dello Stato": "portal estimate, split the same way as State spending",
   "l’importo scritto da te, diviso come la spesa dello Stato": "the amount you entered yourself, split the same way as State spending",
@@ -247,8 +252,8 @@ export const EN: Readonly<Record<string, string>> = {
     "Hospitals, GPs and medicines don’t appear as their own item: the State funds health by passing the money to the Regions, so almost all of it sits in the “Money for Regions and Municipalities” item. The “Health services run directly by the State” line is worth {0}% for that reason, not because health costs little.",
   "Ospedali, medici di famiglia e farmaci non compaiono come voce a sé: lo Stato finanzia la sanità girando i soldi alle Regioni, quindi stanno quasi tutti nella voce “Soldi a Regioni e Comuni”. La sanità gestita direttamente dallo Stato vale lo {0}% e nell’elenco è dentro “Tutte le altre voci”: è piccola per questo, non perché la sanità costi poco.":
     "Hospitals, GPs and medicines don’t appear as their own item: the State funds health by passing the money to the Regions, so almost all of it sits in the “Money for Regions and Municipalities” item. Health run directly by the State is worth {0}% and in the list it sits inside “All other items”: it is small for that reason, not because health costs little.",
-  "<b>Come leggerlo.</b> La stima dell’IRPEF usa i tre {0} in vigore dal 2026 (23% fino a 28.000 €, 33% fino a 50.000 €, 43% oltre), senza detrazioni, addizionali o bonus: la tua imposta reale può essere diversa.":
-    "<b>How to read it.</b> The IRPEF estimate uses the three {0} in force from 2026 (23% up to €28,000, 33% up to €50,000, 43% above), with no deductions, local surtaxes or bonuses: your actual tax may be different.",
+  "<b>Come leggerlo.</b> La stima dell’IRPEF usa gli {0} in vigore dal {1} ({2}), senza detrazioni, addizionali o bonus: la tua imposta reale può essere diversa.":
+    "<b>How to read it.</b> The IRPEF estimate uses the {0} in force from {1} ({2}), with no deductions, local surtaxes or bonuses: your actual tax may be different.",
   "Il “reddito medio” del pulsante è il reddito complessivo medio dichiarato ai fini IRPEF: 25.820 €, statistiche del MEF sulle dichiarazioni 2025 (redditi 2024).":
     "The “average income” on the button is the average total income declared for IRPEF: €25,820, MEF statistics on the 2025 tax returns (2024 incomes).",
   "Lo scontrino divide la tua IRPEF nelle proporzioni della spesa del rendiconto {0}: le proporzioni sono del MEF, la divisione è un calcolo del portale, con le righe arrotondate all’euro in modo che sommino al totale. È un esercizio illustrativo, perché l’IRPEF finanzia il bilancio insieme a tutte le altre entrate e ai prestiti. I nomi delle voci sono riscritti in italiano corrente: quello ufficiale del rendiconto compare quando apri la riga.":
@@ -634,14 +639,15 @@ export const EN: Readonly<Record<string, string>> = {
   "Eurostat non pubblica questo dato per il {0}": "Eurostat does not publish this figure for {0}",
   "Eurostat non ha ancora pubblicato i pensionati del {0}": "Eurostat has not yet published the pensioners for {0}",
   "il dato di tutte e due le serie": "the figure from both series",
-  "il numero degli occupati": "the number of employed people",
-  "il numero dei pensionati": "the number of pensioners",
+  "il dato degli occupati": "the figure for the employed",
+  "il dato dei pensionati": "the figure for pensioners",
+  "Per il {0} il rapporto non si calcola: manca {1}.": "For {0} the ratio cannot be calculated: {1} is missing.",
   "Eurostat segnala un’interruzione di serie {0} nel {1}: la linea tratteggiata la mostra.":
     "Eurostat flags a series break {0} in {1}: the dashed line marks it.",
   "interruzione di serie {0}, segnalata da Eurostat": "series break {0}, flagged by Eurostat",
   "Occupati per ogni pensionato dal {0} al {1}, calcolo del portale": "Employed people per pensioner from {0} to {1}, a portal calculation",
   "{0} occupati per ogni pensionato": "{0} employed people per pensioner",
-  "occupati per ogni pensionato: non si calcola, perché per il {0} manca {1}": "employed people per pensioner: not calculated, because {1} for {0} is missing",
+  "occupati per ogni pensionato": "employed people per pensioner",
   "occupati per ogni pensionato · calcolo del portale: occupati ÷ pensionati": "employed people per pensioner · portal calculation: employed ÷ pensioners",
   "da 15 a 64 anni, media del {0}: {1}": "aged 15 to 64, average for {0}: {1}",
   Pensionati: "Pensioners",
@@ -650,6 +656,8 @@ export const EN: Readonly<Record<string, string>> = {
     "The ratio is a portal calculation: the employed divided by the pensioners of the same year. The portal does not estimate the years in which either series is missing and does not extend the line into the future: employed people aged 15 to 64 are published from {0}, pensioners up to {1}.",
   "Le due serie vengono da due rilevazioni diverse: gli occupati dall’indagine sulle forze di lavoro, che intervista le famiglie che vivono in Italia; i pensionati dalle statistiche europee sulla protezione sociale (ESSPROS). Chi lavora e riceve già una pensione è in tutti e due i conteggi; gli occupati con più di 64 anni non sono contati.":
     "The two series come from two different sources: the employed from the Labour Force Survey, which interviews households living in Italy; the pensioners from the European statistics on social protection (ESSPROS). Someone who works and already receives a pension is in both counts; employed people over 64 are not counted.",
+  "Secondo la scheda di metadati ESSPROS di Eurostat (spr_esms, punto 3.6), i dati comprendono anche le prestazioni pagate a chi non risiede in Italia; gli occupati invece sono solo persone che vivono in Italia.":
+    "According to Eurostat’s ESSPROS metadata (spr_esms, point 3.6), the data also include benefits paid to people who do not live in Italy; the employed, by contrast, are only people who live in Italy.",
   "Nella scheda «Quanti beneficiari, per tipo di pensione?» la stessa persona conta in ogni tipo di pensione che riceve: sono due conteggi diversi, e i due numeri non coincidono.":
     "In the card “How many beneficiaries, by type of pension?” the same person counts in every type of pension they receive: they are two different counts, and the two numbers do not match.",
   "Il rapporto non dice quanto paga ciascun occupato: le pensioni si pagano con i contributi e con la fiscalità generale, come mostra la scheda «Da dove arrivano i soldi delle pensioni?».":
@@ -769,7 +777,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Emesso con durata originaria superiore a 30 anni: la parte più lontana nel tempo al momento dell’emissione.":
     "Issued with an original maturity of more than 30 years: the part furthest away in time at the moment of issue.",
   "Durata all’emissione del debito": "Debt maturity at issue",
-  "Debito a breve termine": "Short-term debt",
   "Quanta ricchezza": "How much wealth",
   "Com’è fatta": "What it’s made of",
   "Com’è fatta questa ricchezza?": "What is this wealth made of?",
@@ -1067,7 +1074,11 @@ export const EN: Readonly<Record<string, string>> = {
   "Tutte le linee sono spente: tocca una pastiglia per riaccenderla.": "Every line is switched off: tap a chip to switch one back on.",
   "Puoi confrontare fino a {0} paesi oltre all’Italia: per aggiungerne un altro togline uno.":
     "You can compare up to {0} countries besides Italy: to add another one, remove one first.",
-  "Ogni voce è anche un pulsante qui sotto, con importo e quota.": "Each item is also a button below, with its amount and share.",
+  "Ogni voce è anche un pulsante qui sotto, con il suo importo.": "Each item is also a button below, with its amount.",
+  "Quote sul totale, calcolo del portale: {0}.": "Shares of the total, portal calculation: {0}.",
+  "Quote sul totale: calcolo del portale.": "Shares of the total: portal calculation.",
+  "Quote come le pubblica la fonte: {0}.": "Shares as the source publishes them: {0}.",
+  "Quote come le pubblica la fonte.": "Shares as the source publishes them.",
   "Aggiungi un paese per vedere la serie storica.": "Add a country to see its history.",
   "Area euro": "Euro area",
   "{0} in {1}. I valori sono disponibili nelle tabelle.": "{0} in {1}. Values are available in the tables.",
@@ -1249,8 +1260,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Valore più basso": "Lowest value",
   "Spesa dello Stato per regione nel {0}, {1}": "State spending by region in {0}, {1}",
   "Regione (nome come pubblicato da BDAP)": "Region (name as published by BDAP)",
-  "Solo il bilancio dello Stato, quota attribuita alle regioni, al netto degli interessi sul debito: è quello che BDAP pubblica come Spesa Statale Regionalizzata. Perimetro diverso dai Conti Pubblici Territoriali delle altre due domande: i due grafici non si sommano e non si confrontano tra loro. Trentino-Alto Adige è pubblicato come una sola voce.":
-    "State budget only, the share attributed to regions, net of interest on the debt: this is what BDAP publishes as Spesa Statale Regionalizzata. A different perimeter from the Territorial Public Accounts of the other two questions: the two charts neither add up nor compare with each other. Trentino-Alto Adige is published as a single entry.",
+  "Solo il bilancio dello Stato, quota attribuita alle regioni, al netto degli interessi sul debito: è quello che BDAP pubblica come Spesa Statale Regionalizzata. Perimetro diverso dai Conti Pubblici Territoriali su cui è calcolato il residuo: questi valori non si sommano e non si confrontano con quelli del residuo. Trentino-Alto Adige è pubblicato come una sola voce.":
+    "State budget only, the share attributed to regions, net of interest on the debt: this is what BDAP publishes as Spesa Statale Regionalizzata. A different perimeter from the Territorial Public Accounts on which the residual is calculated: these values neither add up nor compare with the residual ones. Trentino-Alto Adige is published as a single entry.",
   "Fonte: BDAP (MEF), Spesa Statale Regionalizzata, tavola “Territorio destinatario finale della spesa consolidata”, anno {0}.":
     "Source: BDAP (MEF), Spesa Statale Regionalizzata, table “Territorio destinatario finale della spesa consolidata”, year {0}.",
   "Dati osservati dalla fonte al {0}.": "Data observed by the source as of {0}.",
@@ -1346,12 +1357,12 @@ export const EN: Readonly<Record<string, string>> = {
   "{0}, stanziato nel bilancio dello Stato": "{0}, appropriated in the State budget",
   "delle spese finali autorizzate · {0}": "of authorised final spending · {0}",
   "{0}% delle spese finali autorizzate": "{0}% of authorised final spending",
-  "Nel {0} per la missione “Politiche previdenziali” erano stanziati {1}, il {2}% delle spese finali autorizzate: è spesa che il bilancio autorizza, non spesa già sostenuta.":
-    "In {0} the “Politiche previdenziali” mission had {1} appropriated, {2}% of authorised final spending: it is spending the budget authorises, not spending already made.",
-  "Nel {0} per la missione “Politiche previdenziali” erano stanziati {1}: è spesa che il bilancio autorizza, non spesa già sostenuta. La quota sulle spese finali non è disponibile per quell’anno.":
-    "In {0} the “Politiche previdenziali” mission had {1} appropriated: it is spending the budget authorises, not spending already made. The share of final spending is not available for that year.",
-  "In euro la voce sale; in quota sulle spese finali è passata dal {0}% del {1} al {2}% del {3}: le due letture si scelgono sotto il grafico.":
-    "In euros the item keeps rising; as a share of final spending it went from {0}% in {1} to {2}% in {3}: you pick either reading below the chart.",
+  "Lo stanziamento del {0} è spesa che il bilancio autorizza, non spesa già sostenuta.":
+    "The {0} appropriation is spending the budget authorises, not spending already made.",
+  "Lo stanziamento del {0} è spesa che il bilancio autorizza, non spesa già sostenuta. La quota sulle spese finali non è disponibile per quell’anno.":
+    "The {0} appropriation is spending the budget authorises, not spending already made. The share of final spending is not available for that year.",
+  "In euro la voce sale; in quota sulle spese finali si passa dal {0}% del {1} alla quota del {2} qui sopra: le due letture si scelgono sotto il grafico.":
+    "In euros the item keeps rising; as a share of final spending it goes from {0}% in {1} to the {2} share shown above: you pick either reading below the chart.",
   "Questo grafico misura solo la voce “Politiche previdenziali” del bilancio dello Stato, non il costo dell’intero sistema pensionistico: quello è nella prima scheda, in cima alla pagina.":
     "This chart measures only the “Pension policy” line item in the State budget, not the cost of the whole pension system: that is in the first card, at the top of the page.",
   'Fonte: BDAP, bilancio dello Stato, missione 025 “Politiche previdenziali” · <a href="{0}" target="_blank" rel="noreferrer">apri il dataset ↗</a>':
@@ -1369,9 +1380,7 @@ export const EN: Readonly<Record<string, string>> = {
     "Portal calculation: the State budget shows {0}% of it, that is {1} appropriated in {2} out of the {3} spent in {4} according to Eurostat. The numerator is spending authorised by the budget, the denominator is spending recorded: the rest goes through INPS and the other social security bodies. ",
   "Una parte dell’aumento dal {0} è aumento dei prezzi, non più pensioni pagate: l’indice ISTAT del portale parte dal {1}, quindi per gli anni precedenti non possiamo tradurre gli importi in euro di oggi.":
     "Part of the rise since {0} is higher prices, not more pensions paid: the ISTAT index we use starts in {1}, so for earlier years we cannot convert the amounts into today’s euros.",
-  "{0} {1} ({2}%)": "{0} {1} ({2}%)",
-  "Entrate della protezione sociale nel {0}, {1} in tutto: {2}": "Social protection receipts in {0}, {1} in total: {2}",
-  "quota sul totale delle entrate, calcolo del portale": "share of total receipts, portal calculation",
+  "Entrate della protezione sociale nel {0}, {1} in tutto": "Social protection receipts in {0}, {1} in total",
   "pensioni per vecchiaia, superstiti e invalidità: {0} in tutto, somma calcolata dal portale":
     "old age, survivors and disability pensions: {0} in total, a sum calculated by the portal",
   "la componente più numerosa: {0} prestazioni": "the largest component: {0} benefits",
@@ -1397,8 +1406,8 @@ export const EN: Readonly<Record<string, string>> = {
     "In {0} the State budget authorised {1} of spending against {2} of expected revenue.",
   "Tocca una voce per vedere che cosa c’è dentro.": "Tap an item to see what is inside it.",
   "Tutte le {0} voci di spesa": "All {0} spending items",
-  "Ogni barra è in proporzione al totale del conto, {0}: le due colonne si leggono sulla stessa scala.":
-    "Every bar is in proportion to the total of the account, {0}: the two columns are read on the same scale.",
+  "Ogni barra è in proporzione al totale del conto, il più grande fra entrate previste e spese autorizzate: le due colonne si leggono sulla stessa scala.":
+    "Every bar is in proportion to the total of the account, the larger of expected revenue and authorised spending: the two columns are read on the same scale.",
   "“{0}” è la differenza tra {1} ed entrate previste: non è un’entrata e non è automaticamente nuovo debito.":
     "“{0}” is the difference between {1} and expected revenue: it is not revenue and it does not automatically become new debt.",
   "Le entrate previste superano le spese autorizzate: la differenza è l’avanzo.":
@@ -1422,6 +1431,7 @@ export const EN: Readonly<Record<string, string>> = {
   "scarto di {0}, sotto la soglia di 50 milioni che usiamo noi": "a gap of {0}, below the 50 million threshold we use",
   "rendiconto MEF · in euro {0}": "MEF final accounts · in {0}\u00a0euros",
   "rendiconto MEF, competenza": "MEF final accounts, accruals",
+  "sotto zero": "below zero",
   "{0}, previsione definitiva": "{0}, final forecast",
   "I due confronti sono calcoli del portale sulle cifre del rendiconto: differenza con l’anno prima e con la legge di bilancio.":
     "The two comparisons are calculations by this site on the final accounts figures: the difference from the year before and from the budget law.",
@@ -1449,12 +1459,15 @@ export const EN: Readonly<Record<string, string>> = {
   "Entrate meno spese, in miliardi di euro, nel {0}.": "Revenue minus spending, in billions of euros, in {0}.",
   "Sono importi totali: i territori con più abitanti stanno in cima e in fondo anche per questo.":
     "These are total amounts: territories with more inhabitants sit at the top and at the bottom partly for that reason.",
-  "Un’avvertenza sul Lazio: i CPT assegnano la spesa per il personale, gli acquisti e gli investimenti alla regione in cui si trovano uffici e opere, quindi la spesa delle sedi centrali dei ministeri, a Roma, conta come spesa del Lazio.":
-    "A note on Lazio: the CPT assign spending on staff, purchases and investment to the region where the offices and works are located, so the spending of the ministries’ head offices, in Rome, counts as spending in Lazio.",
-  "Guida ai Conti Pubblici Territoriali, paragrafo 5.1": "Guida ai Conti Pubblici Territoriali (the CPT guide), section 5.1",
-  "La spesa va alla regione in cui l’amministrazione lavora o investe (il posto di lavoro del personale, le opere), gli interessi sul debito dello Stato alla regione di chi ne detiene i titoli, le entrate alla regione in cui nasce la base su cui si pagano le imposte. La stessa guida avverte che con questi criteri la differenza fra entrate e spese non è un residuo fiscale in senso stretto: servirebbero correzioni, per esempio togliere gli interessi e ripartire per abitanti la spesa per difesa e sicurezza. Qui la differenza è calcolata sui dati come pubblicati, senza quelle correzioni.":
-    "Spending goes to the region where the administration works or invests (where its staff work, where its works are built), interest on State debt to the region of those who hold the bonds, revenue to the region where the base on which taxes are paid arises. The same guide warns that with these criteria the gap between revenue and spending is not a fiscal residual in the strict sense: it would need corrections, for example leaving out interest and sharing defence and security spending by population. Here the gap is calculated on the data as published, without those corrections.",
-  "Guida ai Conti Pubblici Territoriali, paragrafi 5.1 e 5.3": "Guida ai Conti Pubblici Territoriali (the CPT guide), sections 5.1 and 5.3",
+  "Un’avvertenza sul Lazio: secondo la guida CPT del 2007, la spesa per il personale, gli acquisti e gli investimenti va alla regione in cui si trovano uffici e opere, quindi la spesa delle sedi centrali dei ministeri, a Roma, conta come spesa del Lazio.":
+    "A note on Lazio: according to the 2007 CPT guide, spending on staff, purchases and investment goes to the region where the offices and works are located, so the spending of the ministries’ head offices, in Rome, counts as spending in Lazio.",
+  "Guida CPT del 2007, paragrafo 5.1": "2007 CPT guide (Guida ai Conti Pubblici Territoriali), section 5.1",
+  "Dal 2022, per la spesa dei ministeri, i CPT partono dai dati della Ragioneria generale dello Stato (la Spesa Statale Regionalizzata) e hanno rivisto i criteri per la parte che la Ragioneria non attribuisce a una regione.":
+    "Since 2022, for the ministries’ spending, the CPT start from the data of the State General Accounting Office (Ragioneria generale dello Stato, the Spesa Statale Regionalizzata) and have revised the criteria for the part the Accounting Office does not attribute to a region.",
+  "Aggiornamenti metodologici CPT del 2022": "2022 CPT methodological updates (Aggiornamenti metodologici)",
+  "Secondo la guida CPT del 2007, la spesa va alla regione in cui l’amministrazione lavora o investe (il posto di lavoro del personale, le opere), gli interessi sul debito dello Stato alla regione di chi ne detiene i titoli, le entrate alla regione in cui nasce la base su cui si pagano le imposte. La stessa guida avverte che con questi criteri la differenza fra entrate e spese non è un residuo fiscale in senso stretto: servirebbero correzioni, per esempio togliere gli interessi e ripartire per abitanti la spesa per difesa e sicurezza. Qui la differenza è calcolata sui dati come pubblicati, senza quelle correzioni. Dal 2022, per la spesa dei ministeri, i CPT partono dai dati della Ragioneria generale dello Stato.":
+    "According to the 2007 CPT guide, spending goes to the region where the administration works or invests (where its staff work, where its works are built), interest on State debt to the region of those who hold the bonds, revenue to the region where the base on which taxes are paid arises. The same guide warns that with these criteria the gap between revenue and spending is not a fiscal residual in the strict sense: it would need corrections, for example leaving out interest and sharing defence and security spending by population. Here the gap is calculated on the data as published, without those corrections. Since 2022, for the ministries’ spending, the CPT start from the data of the State General Accounting Office (Ragioneria generale dello Stato).",
+  "Guida CPT del 2007, paragrafi 5.1 e 5.3": "2007 CPT guide (Guida ai Conti Pubblici Territoriali), sections 5.1 and 5.3",
   "nel {0}: 19 regioni più Trento e Bolzano": "in {0}: 19 regions plus Trento and Bolzano",
   "Residuo fiscale per territorio nel {0}, miliardi di euro": "Fiscal residual by territory in {0}, billions of euro",
   "Scegli l’anno dal menu Anno o toccalo sul grafico: i riquadri seguono.": "Pick the year from the Year menu, or tap it on the chart: the boxes below follow.",
@@ -1463,8 +1476,8 @@ export const EN: Readonly<Record<string, string>> = {
     "{0}: public revenue and spending from {1} to {2}. The values are in the table.",
   "{0}: residuo fiscale dal {1} al {2}. I valori sono nella tabella.": "{0}: fiscal residual from {1} to {2}. The values are in the table.",
   mld: "bn",
-  "Attenzione: qui c’è solo il bilancio dello Stato, non la spesa pubblica totale delle prime due domande: i due grafici non si confrontano.":
-    "Careful: this is only the State budget, not the total public spending of the first two questions. The two charts cannot be compared.",
+  "Attenzione: qui c’è solo il bilancio dello Stato, non la spesa pubblica totale dei Conti Pubblici Territoriali su cui è calcolato il residuo: questo grafico non si confronta con la classifica e con la storia del residuo.":
+    "Careful: this is only the State budget, not the total public spending of the Territorial Public Accounts on which the residual is calculated: this chart cannot be compared with the residual ranking or with a region’s residual over time.",
   "La linea grigia tratteggiata segna il valore Italia.": "The dashed grey line marks the Italy value.",
   "Milioni di euro dell’anno, senza correzione per l’inflazione; qui li mostriamo in miliardi con un decimale. Trento e Bolzano sono due territori separati, come nella fonte: le voci sono ventuno, cioè diciannove regioni più le due province autonome.":
     "Millions of euro of the year, with no correction for inflation; here we show them in billions with one decimal. Trento and Bolzano are two separate territories, as in the source: there are twenty-one entries, that is nineteen regions plus the two autonomous provinces.",
@@ -1495,10 +1508,12 @@ export const EN: Readonly<Record<string, string>> = {
   "la fascia con la quota più alta in case e immobili": "the group with the highest share in homes and property",
   "totale nazionale nel {0}: è una media pesata sul patrimonio, e il 10% più ricco, che possiede la fetta più grande, la tira verso il basso":
     "national total in {0}: it is an average weighted by wealth, and the wealthiest 10%, which owns the biggest slice, pulls it down",
-  "Le case e gli altri immobili sono la voce più grande: da soli pesano {0} delle attività delle famiglie nel {1}.":
-    "Homes and other property are the biggest item: on their own they account for {0} of household assets in {1}.",
-  "Le case e gli altri immobili sono la voce più grande, ma pesano meno di una volta: {0} delle attività delle famiglie nel {1}, erano {2} nel {3}.":
-    "Homes and other property are the biggest item, but they weigh less than they used to: {0} of household assets in {1}, against {2} in {3}.",
+  "Le case e gli altri immobili sono la voce più grande: quanto pesano sulle attività delle famiglie nel {0} lo dice la loro barra, qui sopra.":
+    "Homes and other property are the biggest item: how much they weigh in household assets in {0} is on their bar, above.",
+  "Le case e gli altri immobili sono la voce più grande, ma pesano meno di una volta: nel {0} erano {1} delle attività delle famiglie, e la loro barra qui sopra dice quanto pesano nel {2}.":
+    "Homes and other property are the biggest item, but they weigh less than they used to: in {0} they were {1} of household assets, and their bar above shows how much they weigh in {2}.",
+  "Le case e gli altri immobili sono la voce più grande, e pesano più di una volta: nel {0} erano {1} delle attività delle famiglie, e la loro barra qui sopra dice quanto pesano nel {2}.":
+    "Homes and other property are the biggest item, and they weigh more than they used to: in {0} they were {1} of household assets, and their bar above shows how much they weigh in {2}.",
   "Per questo anno la fonte non pubblica nessuna delle voci del patrimonio.": "For this year the source publishes none of the wealth items.",
   "Voce non pubblicata per il {0} e quindi non mostrata: {1}. Le percentuali sono calcolate sulle voci presenti.":
     "One item is not published for {0} and is therefore not shown: {1}. The percentages are calculated on the items that are there.",
@@ -1506,8 +1521,8 @@ export const EN: Readonly<Record<string, string>> = {
     "Some items are not published for {0} and are therefore not shown: {1}. The percentages are calculated on the items that are there.",
   "Per questo anno la fonte non pubblica il valore delle case e degli altri immobili: la loro quota sulle attività delle famiglie non si può calcolare.":
     "For this year the source does not publish the value of homes and other property: their share of household assets cannot be worked out.",
-  "cinque famiglie su cento, cioè la metà di sopra del 10% più ricco: da sole hanno quasi tutto quel {0}%":
-    "five households in a hundred, that is the upper half of the wealthiest 10%: on their own they hold almost all of that {0}%",
+  "cinque famiglie su cento, cioè la metà di sopra del 10% più ricco: da sole hanno quasi tutta la quota della sua barra, qui sopra":
+    "five households in a hundred, that is the upper half of the wealthiest 10%: on their own they hold almost all of the share on its bar, above",
   "Le fasce non contengono lo stesso numero di famiglie: la metà meno ricca ne raggruppa cinquanta su cento, le altre dieci ciascuna. Per questo la prima barra va confrontata con la somma delle altre cinque, non con una sola. Se la ricchezza fosse distribuita in parti uguali, la metà meno ricca ne avrebbe il 50% e il 10% più ricco il 10%: le barre mostrano quanto la realtà si discosta da lì.{0} Le fasce sono ordinate per patrimonio, non per reddito: una famiglia con stipendio alto e casa in affitto può stare in basso.":
     "The groups do not contain the same number of households: the less wealthy half groups fifty out of a hundred, the others ten each. That’s why the first bar has to be compared with the sum of the other five, not with a single one. If wealth were shared out equally, the less wealthy half would have 50% of it and the wealthiest 10% would have 10%: the bars show how far reality is from that.{0} The groups are ordered by wealth, not by income: a household with a high salary and a rented home can rank low.",
   "L’indice ISTAT non copre tutti gli anni della serie: qui il confronto resta in euro come pubblicati.":
@@ -1573,9 +1588,9 @@ export const EN: Readonly<Record<string, string>> = {
     "sum of the five Italian components, calculated by this site; the rest is held by foreign investors",
   "La scomposizione per detentore è disponibile solo dal {0}: Eurostat non la pubblica per gli anni precedenti, mentre lo stock totale parte dal {1}. La classificazione segue la residenza del proprietario finale dichiarata a Eurostat, non chi ha collocato il titolo sul mercato. Banca d’Italia è qui separata dalle altre banche perché i suoi acquisti rispondono alla politica monetaria comune, non a una scelta di investimento.":
     "The breakdown by holder is only available from {0}: Eurostat does not publish it for earlier years, while the total stock starts in {1}. The classification follows the residence of the final owner as declared to Eurostat, not who placed the bond on the market. Banca d’Italia is shown separately from other banks here because its purchases follow common monetary policy, not an investment choice.",
-  "emesso con durata originaria entro l’anno; è il primo anno pubblicato": "issued with an original maturity within the year; this is the first published year",
-  "emesso con durata originaria entro l’anno; era {0}% nel {1} (calcolo del portale)":
-    "issued with an original maturity within the year; it was {0}% in {1} (calculated by this site)",
+  "Fino a 1 anno, {0}": "Up to 1 year, {0}",
+  "il debito a breve termine nel primo anno pubblicato, calcolo del portale; quello del {0} è sulla sua barra qui sopra":
+    "short-term debt in the first published year, calculated by this site; the {0} figure is on its bar above",
   "Un BTP trentennale emesso anni fa resta in “oltre 30 anni” anche quando manca poco al rimborso. Questa scheda non dice quindi quanto debito va rifinanziato nei prossimi dodici mesi: quella è la vita media residua, una misura diversa che questa serie non contiene.":
     "A thirty-year BTP issued years ago stays in “over 30 years” even when there is little time left to repayment. So this card does not say how much debt needs refinancing in the next twelve months: that is the average residual maturity, a different measure that this series does not contain.",
   "Una quota più alta a breve termine espone a rifinanziamenti più frequenti, non necessariamente a un costo maggiore: il tasso pagato dipende dalle condizioni di mercato al momento dell’emissione.":
@@ -1730,8 +1745,8 @@ export const EN: Readonly<Record<string, string>> = {
     "For {0} the breakdown by group is incomplete: we do not recalculate the shares on the groups that are available.",
   "L’indice di Gini, la misura ufficiale di concentrazione, da 0 (patrimoni tutti uguali) a 100 (tutto a una famiglia sola), nel {0} vale {1}.":
     "The Gini index, the official measure of concentration, from 0 (all wealth equal) to 100 (all held by a single household), was {1} in {0}.",
-  "Sono euro come pubblicati: in euro di oggi il {0} varrebbe {1}, quindi dal {2} al {3} la variazione al netto dell’inflazione è {4}. Per vederla sul grafico accendi «In euro di oggi», qui sotto.":
-    "These are euros as published: in today’s euros {0} would be worth {1}, so from {2} to {3} the change after inflation is {4}. To see it on the chart, turn on “In today’s euros” below.",
+  "Sono euro come pubblicati: in euro di oggi il {0} varrebbe {1}, quindi dal {2} al {3} la variazione al netto dell’inflazione è {4}. Per vederla sul grafico accendi «In euro di oggi», qui sopra.":
+    "These are euros as published: in today’s euros {0} would be worth {1}, so from {2} to {3} the change after inflation is {4}. To see it on the chart, turn on “In today’s euros” above.",
   "Le quote pubblicate sono arrotondate a un decimale e sommano a {0}%: le mostriamo come sono, senza riportarle a 100%.":
     "The published shares are rounded to one decimal and add up to {0}%: we show them as they are, without scaling them back to 100%.",
   // Il viaggio di un euro (/viaggio-di-un-euro)
@@ -1746,9 +1761,9 @@ export const EN: Readonly<Record<string, string>> = {
   "Stipendio medio": "Average wage",
   "Stipendio alto": "High wage",
   Famiglia: "Family",
-  "single, 67% del salario medio": "single, 67% of the average wage",
-  "single, salario medio": "single, average wage",
-  "single, 167% del salario medio": "single, 167% of the average wage",
+  "single, 67% dello stipendio medio": "single, 67% of the average wage",
+  "single, lo stipendio medio": "single, the average wage",
+  "single, 167% dello stipendio medio": "single, 167% of the average wage",
   "un solo stipendio medio, due figli": "one average wage, two children",
   "Spesa media": "Average spending",
   Benzina: "Petrol",
@@ -1757,7 +1772,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Vestiti e telefono": "Clothes and a phone",
   "IVA al {0}": "{0} VAT",
   "IVA al {0}, al {1} dal {2}": "{0} VAT, {1} from {2}",
-  "IVA e accise, stima del portale": "VAT and excise, portal estimate",
+  "(tutto quello che comprano le famiglie) IVA e accise, stima del portale": "(everything households buy) VAT and excise, portal estimate",
   "accisa e IVA": "excise and VAT",
   "IVA e accise": "VAT and excise",
   IVA: "VAT",
@@ -1777,19 +1792,24 @@ export const EN: Readonly<Record<string, string>> = {
   "E se li metti da parte? · Eurostat e ISTAT": "And if you save them? · Eurostat and ISTAT",
   "Che fine hanno fatto 1.000 euro del {0}?": "What became of 1,000 euros from {0}?",
   "Il grafico non è disponibile: i valori sono nella tabella qui sotto.": "The chart is not available: the values are in the table below.",
-  "{0} monete su {1} arrivano nel carrello. {2} vanno in contributi del datore di lavoro, {3} in contributi a carico tuo, {4} in imposte sul reddito e {5} in {6}.":
-    "{0} coins out of {1} reach the cart. {2} go to employer contributions, {3} to your contributions, {4} to income taxes and {5} to {6}.",
+  "{0} monete su 100 arrivano nel carrello. {1} vanno in contributi del datore di lavoro, {2} in contributi a carico tuo, {3} in imposte sul reddito e {4} in {5}.":
+    "{0} coins out of 100 reach the cart. {1} go to employer contributions, {2} to your contributions, {3} to income taxes and {4} to {5}.",
+  "In più c’è 1 moneta di trasferimenti ricevuti, che si spende anche lei.": "On top of these there is 1 coin of transfers received, which is spent too.",
+  "In più ci sono {0} monete di trasferimenti ricevuti, che si spendono anche loro.":
+    "On top of these there are {0} coins of transfers received, which are spent too.",
   "Le {0} monete tratteggiate in fondo non vengono dallo stipendio: sono assegni per i figli e altri trasferimenti pubblici, e si spendono anche loro.":
     "The {0} dashed coins at the end do not come from the wage: they are child allowances and other public transfers, and they are spent too.",
   "Costo del tuo lavoro": "Cost of your work",
   "Stipendio lordo": "Gross wage",
   "Assegni per i figli": "Child allowances",
-  "Altri trasferimenti*": "Other transfers*",
+  "Altri trasferimenti": "Other transfers",
   "Netto in busta paga": "Take-home pay",
-  "* Altri trasferimenti: la parte del netto pubblicato che Eurostat non attribuisce a imposte, contributi o assegni per i figli.":
-    "* Other transfers: the part of the published net pay that Eurostat does not assign to taxes, contributions or child allowances.",
-  "* IVA e accise: stima del portale, il {0} della spesa, cioè il gettito di IVA e accise diviso i consumi delle famiglie nel {1}.":
-    "* VAT and excise: the portal's estimate, {0} of spending, that is VAT and excise revenue divided by household consumption in {1}.",
+  "Netto più trasferimenti": "Net pay plus transfers",
+  "Netto più assegni e altri trasferimenti": "Net pay plus child allowances and other transfers",
+  "Altri trasferimenti: la parte del netto pubblicato che Eurostat non attribuisce a imposte, contributi o assegni per i figli.":
+    "Other transfers: the part of the published net pay that Eurostat does not assign to taxes, contributions or child allowances.",
+  "IVA e accise: stima del portale, il {0} della spesa, cioè il gettito di IVA e accise diviso i consumi delle famiglie nel {1}.":
+    "VAT and excise: the portal's estimate, {0} of spending, that is VAT and excise revenue divided by household consumption in {1}.",
   "Lo scontrino del tuo euro: {0}, {1}, euro l’anno": "Your euro's receipt: {0}, {1}, euros a year",
   "Euro l’anno": "Euros a year",
   "Su 100 €": "Per €100",
@@ -1830,8 +1850,8 @@ export const EN: Readonly<Record<string, string>> = {
   "BTP netto": "BTP net",
   "Che cosa è fonte e che cosa è calcolo": "What is source and what is calculation",
   "Dal costo del lavoro al netto": "From labour cost to net pay",
-  "Costo del lavoro, stipendio lordo, contributi a carico del lavoratore, imposte sul reddito, assegni familiari e netto sono di Eurostat ({0}): il modello fiscale con cui la Commissione europea confronta i paesi, per quattro casi tipo. Il salario medio è il lordo medio di chi lavora nell’industria e nei servizi (le sezioni da B a N della classificazione NACE; fino al 2007 da C a K): {1} l’anno nel {2}. I contributi del datore sono la differenza fra costo del lavoro e lordo. Fino al 2023 le stime sono dell’OCSE, dal 2024 del Centro comune di ricerca della Commissione (EUROMOD): Eurostat segnala il {3} come interruzione di serie. Verifica: il cuneo fiscale ricalcolato dal portale coincide con quello pubblicato da Eurostat ({4}).":
-    "Labour cost, gross wage, employee contributions, income taxes, family allowances and net pay come from Eurostat ({0}): the tax-benefit model the European Commission uses to compare countries, for four typical cases. The average wage is the average gross wage of people working in industry and services (sections B to N of the NACE classification; up to 2007, C to K): {1} a year in {2}. Employer contributions are the difference between labour cost and gross wage. Up to 2023 the estimates are the OECD's, from 2024 the Commission's Joint Research Centre's (EUROMOD): Eurostat flags {3} as a break in the series. Check: the tax wedge recalculated by the portal matches the one published by Eurostat ({4}).",
+  "Costo del lavoro, stipendio lordo, contributi a carico del lavoratore, imposte sul reddito, assegni familiari e netto sono di Eurostat ({0}): il modello fiscale con cui la Commissione europea confronta i paesi, per quattro casi tipo. Lo stipendio medio è il lordo medio di chi lavora nell’industria e nei servizi (le sezioni da B a N della classificazione NACE; fino al 2007 da C a K): {1} l’anno nel {2}. I contributi del datore sono la differenza fra costo del lavoro e lordo. Fino al 2023 le stime sono dell’OCSE, dal 2024 del Centro comune di ricerca della Commissione (EUROMOD): {3} Verifica: il cuneo fiscale ricalcolato dal portale coincide con quello pubblicato da Eurostat ({4}).":
+    "Labour cost, gross wage, employee contributions, income taxes, family allowances and net pay come from Eurostat ({0}): the tax-benefit model the European Commission uses to compare countries, for four typical cases. The average wage is the average gross wage of people working in industry and services (sections B to N of the NACE classification; up to 2007, C to K): {1} a year in {2}. Employer contributions are the difference between labour cost and gross wage. Up to 2023 the estimates are the OECD's, from 2024 the Commission's Joint Research Centre's (EUROMOD): {3} Check: the tax wedge recalculated by the portal matches the one published by Eurostat ({4}).",
   "Dal netto al carrello": "From net pay to the cart",
   "La spesa media usa il gettito di IVA e di accise e imposte di consumo di tutte le amministrazioni pubbliche ({0}) diviso la spesa per consumi finali delle famiglie ({1}): è una stima del portale, un po’ per eccesso perché parte di IVA e accise la pagano imprese ed enti pubblici, un po’ per difetto perché altre imposte sui consumi restano fuori. Per la benzina il portale usa i prezzi settimanali con e senza tasse del Bollettino petrolifero della Commissione europea, in media sull’anno. La benzina paga l’IVA ordinaria ({2}), calcolata sul prezzo che comprende già l’accisa ({3}): per questo l’accisa è la differenza fra prezzo senza IVA e prezzo senza tasse, e una parte dell’IVA cade sull’accisa. Per gli altri panieri conta solo l’IVA, alle aliquote di legge.":
     "Average spending uses the revenue from VAT and from excise and consumption taxes of all public administrations ({0}) divided by household final consumption expenditure ({1}): it is the portal's estimate, a little too high because businesses and public bodies pay part of VAT and excise, a little too low because other taxes on consumption are left out. For petrol the portal uses the weekly prices with and without taxes from the European Commission Oil Bulletin, averaged over the year. Petrol pays the standard VAT rate ({2}), charged on a price that already includes excise ({3}): so excise is the difference between the price without VAT and the price without taxes, and part of the VAT falls on the excise. For the other baskets only VAT counts, at the statutory rates.",
@@ -1857,6 +1877,10 @@ export const EN: Readonly<Record<string, string>> = {
   "{0} sono imposte sul reddito.": "{0} are income taxes.",
   "Quando spendi, {0} finiscono in {1}.": "When you spend, {0} end up as {1}.",
   "Restano {0} monete di cose nel carrello.": "{0} coins of goods are left in the cart.",
+  "Restano {0} monete di cose nel carrello, più 1 tratteggiata: un trasferimento ricevuto, speso anche lui.":
+    "{0} coins of goods are left in the cart, plus 1 dashed one: a transfer received, spent too.",
+  "Restano {0} monete di cose nel carrello, più {1} tratteggiate: i trasferimenti ricevuti, spesi anche loro.":
+    "{0} coins of goods are left in the cart, plus {1} dashed ones: the transfers received, spent too.",
   Ferma: "Stop",
   "All’inizio le monete sono tutte tue: è quello che il tuo lavoro costa al datore.":
     "At first all the coins are yours: this is what your work costs your employer.",
@@ -1904,8 +1928,10 @@ export const EN: Readonly<Record<string, string>> = {
   "Nell’ultima settimana pubblicata, quella del {0}, il litro costava {1}, di cui {2} di tasse.":
     "In the latest published week, the week of {0}, a litre cost {1}, of which {2} was tax.",
   "Dal {0} a oggi è cambiato qualcosa?": "Has anything changed since {0}?",
-  "Euro che arrivano nel carrello su 100 euro di costo del lavoro (spesa media). Calcolo del portale su dati Eurostat; dal {0} il modello di calcolo è un altro.":
-    "Euros that reach the cart out of 100 euros of labour cost (average spending). Portal calculation on Eurostat data; from {0} the calculation model is a different one.",
+  "Euro che arrivano nel carrello su 100 euro di costo del lavoro (spesa media). Calcolo del portale su dati Eurostat; (b) segna gli anni in cui Eurostat interrompe la serie perché cambia il modello di calcolo.":
+    "Euros that reach the cart out of 100 euros of labour cost (average spending). Portal calculation on Eurostat data; (b) marks the years in which Eurostat breaks the series because the calculation model changes.",
+  "Eurostat segnala il {0} come interruzione di serie.": "Eurostat flags {0} as a break in the series.",
+  "Eurostat segnala come interruzioni di serie gli anni {0}.": "Eurostat flags the years {0} as breaks in the series.",
   "In un anno su {0} il BTP, tolte le tasse, ha reso meno dell’inflazione: le tasse si sono pagate lo stesso.":
     "In one year out of {0} the BTP, after tax, returned less than inflation: the tax was paid all the same.",
   "Apri il conto, anno per anno": "Open the account, year by year",
@@ -1918,8 +1944,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Il bollo sugli investimenti non è contato: con il bollo il risultato sarebbe un po’ più basso.":
     "Stamp duty on investments is not counted: with it the result would be slightly lower.",
   "Tasse pagate": "Tax paid",
-  "Per chi guadagna lo stipendio medio: di 100 euro che il suo lavoro costa, nel carrello ne arrivano {0}. Gli altri {1} vanno in contributi, imposte sul reddito, IVA e accise.":
-    "For someone on the average wage: of every 100 euros their work costs, {0} reach the shopping cart. The other {1} go to social contributions, income tax, VAT and excise.",
+  "Per chi guadagna lo stipendio medio ({0} lordi l’anno nel {1}, la media di chi lavora nell’industria e nei servizi), di 100 euro che il suo lavoro costa, nel carrello ne arrivano {2}. Gli altri {3} vanno in contributi, imposte sul reddito, IVA e accise.":
+    "For someone on the average wage ({0} gross a year in {1}, the average of people working in industry and services), of every 100 euros their work costs, {2} reach the shopping cart. The other {3} go to social contributions, income tax, VAT and excise.",
   "Dipende da che cosa compri: da {0} di {1} a {2} di {3}.": "It depends on what you buy: from {0} of {1} to {2} of {3}.",
   "Contributi e imposte, al netto dei trasferimenti, sono gli stessi {0} in ogni carrello: cambia solo quanto si prendono IVA e accise.":
     "Contributions and taxes, net of transfers, are the same {0} in every cart: only the share taken by VAT and excise changes.",
@@ -1934,6 +1960,9 @@ export const EN: Readonly<Record<string, string>> = {
     "Between the low and the high wage, the gap went from {0} to {1}\u00a0euros out of 100.",
   "Dal {0} Eurostat calcola in un altro modo (la linea tratteggiata): per questo i confronti si fermano al {1}. Con il nuovo calcolo, nel {2} ne arrivano {3} su 100.":
     "From {0} Eurostat calculates in a different way (the dashed line): that is why the comparisons stop at {1}. With the new calculation, {3} out of 100 reach the cart in {2}.",
+  "Dal {0} Eurostat calcola in un altro modo (le linee tratteggiate segnano ogni interruzione): per questo i confronti si fermano al {1}. Con il nuovo calcolo, nel {2} ne arrivano {3} su 100.":
+    "From {0} Eurostat calculates in a different way (the dashed lines mark each break): that is why the comparisons stop at {1}. With the new calculation, {3} out of 100 reach the cart in {2}.",
+  "{0}: {1} di tasse su {2} al litro": "{0}: {1} of taxes on {2} a litre",
   "Investiti in BTP decennali, nel {0} sono {1}, tolte le tasse.": "Invested in 10-year BTPs, by {0} they are {1}, after tax.",
   "Se vengono dallo stipendio, quei 1.000 euro hanno già pagato contributi e imposte. Sugli interessi si paga ancora: {0} in {1} anni, anche sulla parte che serve solo a stare dietro ai prezzi.":
     "If they come from a wage, those 1,000 euros have already paid contributions and taxes. The interest is taxed again: {0} over {1} years, even on the part that only keeps up with prices.",
@@ -1972,10 +2001,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Una delle grandi voci in cui il bilancio dello Stato divide la spesa secondo lo scopo: istruzione, difesa, pensioni, debito. Sul sito i nomi delle missioni sono riscritti in italiano corrente; quello ufficiale compare quando apri la voce.":
     "One of the broad headings into which the State budget divides spending by purpose: education, defence, pensions, debt. On this site mission names are rewritten in plain language; the official one appears when you open the item.",
   Impegno: "Commitment",
-  "Il primo passo di una spesa: lo Stato si obbliga a pagare una somma, per esempio firmando un contratto, entro il limite autorizzato. Il pagamento può arrivare anche anni dopo: gli impegni degli anni precedenti saldati oggi sono gli arretrati.":
-    "The first step of spending: the State binds itself to pay a sum, for example by signing a contract, within the authorised limit. Payment can come years later: commitments from previous years settled today are the arrears.",
-  "I soldi usciti davvero dalle casse dello Stato. Il «pagato nell’anno» del sito riguarda le spese di quell’anno; gli arretrati, cioè gli impegni degli anni precedenti saldati adesso, sono indicati a parte.":
-    "The money that actually left the State’s coffers. This site’s “paid during the year” covers that year’s spending; arrears, that is commitments from previous years settled now, are shown separately.",
   "Il primo passo di un’entrata: lo Stato stabilisce che una somma gli è dovuta, da chi e per quanto. È il diritto a incassare maturato nell’anno, non ancora l’incasso, e può superare la previsione.":
     "The first step of revenue: the State establishes that a sum is owed to it, by whom and how much. It is the right to collect accrued during the year, not yet the collection, and it can exceed the forecast.",
   "Il secondo passo: la somma accertata viene incassata davvero. Quello che resta da riscuotere non è per forza evasione: contano i tempi e le regole con cui si registrano le entrate.":
@@ -2052,13 +2077,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Sto caricando i dati…": "Loading the data…",
   "Anno di partenza:": "Starting year:",
   "n.d.: l’indice ISTAT non copre il {0}.": "n/a: the ISTAT index does not cover {0}.",
-  "in un anno": "in one year",
-  "in {0} anni": "in {0} years",
-  "In media i prezzi sono saliti {0} {1}.": "On average, prices rose by {0} {1}.",
-  "In media i prezzi sono scesi {0} {1}.": "On average, prices fell by {0} {1}.",
   "servono nel {0} per comprare quello che nel {1} costava {2}.": "are needed in {0} to buy what cost {2} in {1}.",
-  "Calcolo del portale sull’indice ISTAT dei prezzi al consumo (NIC), anno per anno: è il paniere medio del paese, non la spesa della tua famiglia. È lo stesso calcolo del pulsante «Rivalutato a oggi».":
-    "Portal calculation on the ISTAT consumer price index (NIC), year by year: it is the country’s average basket, not your household’s spending. It is the same calculation as the “In today’s euros” button.",
   "Fonte: ISTAT": "Source: ISTAT",
   "Reddito imponibile:": "Taxable income:",
   "fino a {0}": "up to {0}",
@@ -2074,8 +2093,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Anno:": "Year:",
   "n.d.: la Banca d’Italia non pubblica media e mediana per il {0}.": "n/a: the Banca d’Italia does not publish the average and the median for {0}.",
   "Fra {0} e {1} delle famiglie possiede meno della media.": "Between {0} and {1} of households own less than the average.",
-  "Più {0} delle famiglie possiede meno della media.": "More than {0} of households own less than the average.",
-  "Meno {0} delle famiglie possiede meno della media.": "Fewer than {0} of households own less than the average.",
   "è la mediana del {0}: il patrimonio netto della famiglia di mezzo.": "is the median for {0}: the net wealth of the household in the middle.",
   "La media è {0}, {1} volte la mediana: i patrimoni più grandi la tirano su.": "The average is {0}, {1} times the median: the largest fortunes pull it up.",
   "Media e mediana del patrimonio netto per famiglia sono della Banca d’Italia (Conti distributivi sulla ricchezza, statistiche sperimentali). Il rapporto fra le due e il confronto con le soglie dei decili sono calcoli del portale.":
@@ -2091,5 +2108,16 @@ export const EN: Readonly<Record<string, string>> = {
     "Final revenue from the State’s final accounts (BDAP, State General Accounting Department), excluding new borrowing, as on the rest of the site. Dividing by €100 is a portal calculation. What was not collected is not the same as evasion: timing and accounting rules matter.",
   "Il percorso voce per voce è in «Previsto e speso»": "The item-by-item path is in “Planned vs spent”",
   "non raggiunto": "not reached",
-  "spese autorizzate": "authorised spending"
+  "spese autorizzate": "authorised spending",
+  "Il primo passo di una spesa: lo Stato si obbliga a pagare una somma, per esempio con un contratto, entro il limite autorizzato. Se a fine anno non è ancora pagata, resta fra i residui (spese impegnate e non pagate: un debito dello Stato).":
+    "The first step of spending: the State binds itself to pay a sum, for example with a contract, within the authorised limit. If it is still unpaid at year end, it stays among the residui (spending committed but not paid: a debt of the State).",
+  "I soldi usciti davvero dalle casse dello Stato. Il «pagato nell’anno» del sito riguarda le spese di quell’anno; quanto si paga sui residui (impegni degli anni precedenti non ancora saldati) è indicato a parte.":
+    "The money that actually left the State’s coffers. This site’s “paid during the year” covers that year’s spending; what is paid on the residui (commitments from previous years not yet settled) is shown separately.",
+  "Nelle fonti:": "In the sources:",
+  "Rispetto al {0}, il paniere medio del {1} costa {2} in più.": "Compared with {0}, the average basket in {1} costs {2} more.",
+  "Rispetto al {0}, il paniere medio del {1} costa {2} in meno.": "Compared with {0}, the average basket in {1} costs {2} less.",
+  "Calcolo del portale sull’indice ISTAT dei prezzi al consumo (NIC), con base {0}, l’ultimo anno dell’indice: è il paniere medio del paese, non la spesa della tua famiglia. È la stessa formula del pulsante «Rivalutato a oggi», che porta le cifre agli euro dell’ultimo anno del rendiconto.":
+    "Portal calculation on the ISTAT consumer price index (NIC), with {0}, the index’s latest year, as the base: it is the country’s average basket, not your household’s spending. It is the same formula as the “In today’s euros” button, which brings figures to the euros of the latest year of the final accounts.",
+  "Oltre {0} delle famiglie possiede meno della media.": "More than {0} of households own less than the average.",
+  "Al massimo {0} delle famiglie possiede meno della media.": "At most {0} of households own less than the average."
 };

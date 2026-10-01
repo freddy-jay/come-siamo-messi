@@ -1323,11 +1323,12 @@ export interface EuroJourneyRates {
 }
 
 // Gli anni che la pagina può raccontare: quelli in cui ci sono sia i redditi sia i consumi.
-// breakYear è il primo anno segnato "b" nei redditi, se c'è.
+// breakYears sono tutti gli anni segnati "b" nei redditi di almeno un caso, in ordine: la pagina
+// li segna tutti, e ferma i confronti prima del primo.
 export interface EuroJourneyCoverage {
   readonly startYear: number;
   readonly latestYear: number;
-  readonly breakYear: number | null;
+  readonly breakYears: readonly number[];
 }
 
 export interface EuroJourneySnapshot {
@@ -1379,7 +1380,8 @@ export function isEuroJourneySnapshot(value: unknown): value is EuroJourneySnaps
   if (!hasJourneyLaws(source)) return false;
   const coverage = recordAt(value, "coverage");
   if (coverage === undefined || !hasNumbers(coverage, ["startYear", "latestYear"])) return false;
-  if (coverage["breakYear"] !== null && typeof coverage["breakYear"] !== "number") return false;
+  const breakYears = coverage["breakYears"];
+  if (!Array.isArray(breakYears) || !breakYears.every(year => typeof year === "number")) return false;
   // Ogni caso ha i suoi anni, e ogni anno i sei importi che la pagina legge riga per riga.
   const cases = value["cases"];
   if (!Array.isArray(cases)) return false;
@@ -1652,6 +1654,9 @@ export interface AppState {
   pensionCardYear: number | null;
   interestCardYear: number | null;
   taxFocus: string | null;
+  // Le righe dello scontrino oltre la quinta: aperte o chiuse come le ha lasciate il lettore; null
+  // finché non le ha toccate, e allora decide la larghezza (aperte dove il modulo sta accanto).
+  taxReceiptExpanded: boolean | null;
   debtSceneId: DebtSceneId;
   debtSelections: Partial<Record<DebtSceneId, SceneSelection>>;
   wealth: WealthSnapshot | null;

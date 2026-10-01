@@ -429,9 +429,11 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
     detailed = !detailed;
     renderTable();
   });
+  // Cambiare colonna non ridisegna la tabella: la colonna scelta è un attributo che il CSS legge,
+  // e un ridisegno chiudeva il dettaglio della fascia aperta (renderTable azzera openRow).
   distributionAge.addEventListener("change", () => {
     distributionCohort = cohortKeys.includes(distributionAge.value) ? distributionAge.value : "all";
-    renderTable();
+    tableRoot.setAttribute("data-income-mobile-cohort", distributionCohort);
   });
   form.noValidate = true;
   // Il risultato vive in aria-live: ricostruirlo a ogni tasto faceva annunciare 3 €, 30 €,

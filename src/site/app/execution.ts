@@ -1,7 +1,7 @@
 // Pagina "Previsto e speso": quanto era autorizzato, quanto è stato impegnato e quanto
 // pagato davvero, per spese finali ed entrate finali dell'ultimo anno pubblicato.
 
-import { revenueCollectionTotals, spendingExecutionTotals } from "../budget-totals.ts";
+import { executionAnswerFigures, revenueCollectionTotals, spendingExecutionTotals } from "../budget-totals.ts";
 import { decimalFormatter, escapeHtml, formatBillions } from "./format.ts";
 import { LOCALE_TAG, t } from "./i18n.ts";
 import type { AppContext } from "../context.ts";
@@ -37,11 +37,13 @@ export function renderExecutionSummary(ctx: AppContext): void {
   // nell'anno restano fuori, dichiarati nella tessera. Le spese autorizzate non si chiamano mai
   // spese fatte: la previsione definitiva è un tetto, non un pagamento.
   const answer = ctx.elements.executionAnswer;
-  if (answer)
+  if (answer) {
+    const figures = executionAnswerFigures(out);
     answer.textContent =
-      unspent > 0
-        ? t`Nel ${spending.year} lo Stato aveva autorizzato ${formatBillions(out.definitive)} di spese e nell’anno ne ha pagati ${formatBillions(out.paidCompetence)}: ${formatBillions(unspent)} sono rimasti sulla carta.`
-        : t`Nel ${spending.year} lo Stato aveva autorizzato ${formatBillions(out.definitive)} di spese e nell’anno ne ha pagati ${formatBillions(out.paidCompetence)}.`;
+      figures.unspent > 0
+        ? t`Nel ${spending.year} lo Stato aveva autorizzato ${formatBillions(figures.authorised)} di spese e nell’anno ne ha pagati ${formatBillions(figures.paid)}: ${formatBillions(figures.unspent)} sono rimasti sulla carta.`
+        : t`Nel ${spending.year} lo Stato aveva autorizzato ${formatBillions(figures.authorised)} di spese e nell’anno ne ha pagati ${formatBillions(figures.paid)}.`;
+  }
   // La frase in cima dice già quanto è rimasto sulla carta: qui resta la proporzione, che la
   // frase non dà, invece della stessa cifra ripetuta due righe più sotto.
   const spendingNote =

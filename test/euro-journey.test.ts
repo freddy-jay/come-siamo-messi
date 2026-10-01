@@ -4,15 +4,20 @@ import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import {
   CASES,
+  EXCISE_RANGE,
+  JRC_FIRST_YEAR,
   LAWS,
   RATES,
   SOURCE_DATASETS,
   buildCase,
   buildFuel,
   excelDate,
+  excisePlausible,
   findHistoryFileUrl,
+  impliedExcise,
   officialEnergyUrl,
   officialLegalUrl,
+  plausibleWeeks,
   queryUrl,
   readFuelWeeks,
   readSdmxTable,
@@ -135,8 +140,9 @@ void test("buildCase tiene gli anni con tutte e sei le voci e porta il segno di 
   );
 });
 
-void test("readFuelWeeks legge la sola benzina e scarta una settimana in cui il prezzo con le tasse non supera quello senza", () => {
-  // 41365 è il 1° aprile 2013: nel file vero la benzina vale 193 in tutti e due i fogli.
+void test("readFuelWeeks legge la sola benzina, e plausibleWeeks scarta le settimane che non sono prezzi veri", () => {
+  // 41365 è il 1° aprile 2013: nel file vero la benzina vale 193 in tutti e due i fogli. 41379 è
+  // una settimana inventata con un'accisa implicita di 1,35 euro al litro, fuori dalla fascia.
   const sheet = (column: string, rows: readonly (readonly [string, string])[]): string[][] => [
     ["Prices in force on", column],
     ...rows.map(([date, value]) => [date, value])
@@ -147,7 +153,8 @@ void test("readFuelWeeks legge la sola benzina e scarta una settimana in cui il 
       sheet("IT_price_with_tax_euro95", [
         ["41358", "1780.4"],
         ["41365", "193"],
-        ["41372", "1771"]
+        ["41372", "1771"],
+        ["41379", "2500"]
       ])
     ],
     [
@@ -155,14 +162,31 @@ void test("readFuelWeeks legge la sola benzina e scarta una settimana in cui il 
       sheet("IT_price_wo_tax_euro95", [
         ["41358", "743"],
         ["41365", "193"],
-        ["41372", "735.3"]
+        ["41372", "735.3"],
+        ["41379", "700"]
       ])
     ]
   ]);
-  assert.deepEqual(readFuelWeeks(workbook), [
+  const weeks = readFuelWeeks(workbook);
+  assert.deepEqual(
+    weeks.map(week => week.date),
+    ["2013-03-25", "2013-04-01", "2013-04-08", "2013-04-15"]
+  );
+  const { kept, dropped } = plausibleWeeks(weeks);
+  assert.deepEqual(kept, [
     { date: "2013-03-25", petrol: { withTaxes: 1.7804, withoutTaxes: 0.743 } },
     { date: "2013-04-08", petrol: { withTaxes: 1.771, withoutTaxes: 0.7353 } }
   ]);
+  assert.deepEqual(
+    dropped.map(week => week.date),
+    ["2013-04-01", "2013-04-15"]
+  );
+  // Con l'IVA al 21% del 2013 l'accisa implicita della prima settimana è 1,7804 / 1,21 − 0,743.
+  assert.ok(Math.abs(impliedExcise({ withTaxes: 1.7804, withoutTaxes: 0.743 }, "2013-03-25") - (1.7804 / 1.21 - 0.743)) < 1e-12);
+  assert.equal(excisePlausible(EXCISE_RANGE.min), true);
+  assert.equal(excisePlausible(EXCISE_RANGE.max + 0.001), false);
+  // L'ultima settimana passa la stessa prova: se è sbagliata, l'ultima diventa quella prima.
+  assert.equal(buildFuel(plausibleWeeks(weeks).kept).latest.date, "2013-04-08");
   assert.throws(() => readFuelWeeks(new Map([["Prices with taxes", sheet("IT_price_with_tax_euro95", [])]])), /Fogli dei prezzi mancanti/);
 });
 
@@ -183,7 +207,7 @@ void test("lo snapshot locale è coerente, dichiarato e verificato sul cuneo fis
   });
   assert.equal(data.coverage.startYear, 2002);
   assert.ok(data.coverage.latestYear >= 2025, `ultimo anno ${data.coverage.latestYear}`);
-  assert.equal(data.coverage.breakYear, 2024, "dal 2024 le stime sono del JRC: l'interruzione di serie va dichiarata");
+  assert.deepEqual(data.coverage.breakYears, [JRC_FIRST_YEAR], "dal 2024 le stime sono del JRC: l'interruzione di serie va dichiarata");
   assert.deepEqual(
     data.cases.map(item => item.id),
     [...CASE_IDS]
@@ -222,6 +246,45 @@ void test("validateSnapshot rifiuta un cuneo che non torna, anni mancanti e un n
   assert.throws(() => {
     validateSnapshot(noFuel, wedge);
   }, /benzina/);
+  // Un'accisa implicita fuori dalla fascia ferma la validazione, nelle medie dell'anno e
+  // nell'ultima settimana.
+  const [firstFuel, ...otherFuel] = data.fuel.years;
+  const oddYear = {
+    ...data,
+    fuel: { ...data.fuel, years: [{ ...must(firstFuel, "primo anno"), petrol: { withTaxes: 2.5, withoutTaxes: 0.7 } }, ...otherFuel] }
+  };
+  assert.throws(() => {
+    validateSnapshot(oddYear, wedge);
+  }, /Prezzi della benzina non validi/);
+  const oddWeek = { ...data, fuel: { ...data.fuel, latest: { ...data.fuel.latest, petrol: { withTaxes: 2.5, withoutTaxes: 0.7 } } } };
+  assert.throws(() => {
+    validateSnapshot(oddWeek, wedge);
+  }, /Ultima settimana non valida/);
+});
+
+// Le interruzioni di serie: tutte, in ordine, e fra queste il passaggio al Centro comune di ricerca.
+// Un anno che manca non diventa un anno inventato: la validazione si ferma.
+void test("validateSnapshot tiene tutte le interruzioni di serie e si ferma se ne manca una", async () => {
+  const data = await snapshot();
+  const wedge = wedgeOf(data);
+  const withCoverage = (breakYears: readonly number[]): EuroJourneySnapshot => ({ ...data, coverage: { ...data.coverage, breakYears } });
+  assert.throws(() => {
+    validateSnapshot(withCoverage([]), wedge);
+  }, /Manca l'interruzione di serie del 2024/);
+  assert.throws(() => {
+    validateSnapshot(withCoverage([2024, 2010]), wedge);
+  }, /Interruzioni di serie non valide/);
+  // Un anno segnato "b" in un caso deve stare nell'elenco.
+  const flagged = {
+    ...data,
+    cases: data.cases.map(item => ({ ...item, years: item.years.map(row => (row.year === 2010 ? { ...row, flag: "b" } : row)) }))
+  };
+  assert.throws(() => {
+    validateSnapshot(flagged, wedge);
+  }, /Interruzione di serie del 2010/);
+  assert.doesNotThrow(() => {
+    validateSnapshot({ ...flagged, coverage: { ...flagged.coverage, breakYears: [2010, 2024] } }, wedge);
+  });
 });
 
 // Ogni aliquota e ogni regola portano al testo ufficiale: Normattiva nella versione in vigore alla
@@ -270,16 +333,48 @@ void test("il viaggio torna al centesimo: ogni euro di costo del lavoro finisce 
         assert.ok(Math.abs(spent - (value.labourCost + value.transfers)) < 0.01, `${caseId} ${basket} ${year}`);
         assert.ok(Math.abs(value.goods + value.consumptionTaxes - value.net) < 0.01);
         assert.ok(value.labourPerGoods > 1 && value.labourPerGoods < 10, `${caseId} ${basket} ${year}: ${value.labourPerGoods}`);
+        // Le cento monete del costo del lavoro fanno cento; i trasferimenti sono monete in più.
         const coins = allocateCoins(value);
         assert.equal(
           STEP_IDS.reduce((sum, id) => sum + coins.counts[id], 0),
-          coins.total
+          100,
+          `${caseId} ${basket} ${year}`
         );
-        assert.equal(coins.total, 100 + coins.extra);
+        assert.equal(coins.extra, Math.max(0, Math.round((value.transfers / value.labourCost) * 100)));
         assert.ok(STEP_IDS.every(id => coins.counts[id] >= 0));
       }
     }
   }
+});
+
+// Le uscite si contano sulle cento monete del costo del lavoro, e i trasferimenti aggiungono solo
+// monete di merce: due profili con lo stesso costo del lavoro e gli stessi contributi hanno le
+// stesse monete di contributi. Prima la famiglia ne prendeva 25 del datore contro 24 dello
+// stipendio medio, perché tutto si ridivideva sul totale con gli assegni.
+void test("monete: la famiglia e lo stipendio medio hanno le stesse monete di contributi, e gli assegni sono monete di merce in più", async () => {
+  const data = await snapshot();
+  for (let year = data.coverage.startYear; year <= data.coverage.latestYear; year += 1) {
+    const average = must(journey(data, "average", "average", year), `medio ${year}`);
+    const family = must(journey(data, "family", "average", year), `famiglia ${year}`);
+    assert.equal(family.labourCost, average.labourCost, `${year}: stesso costo del lavoro`);
+    const averageCoins = allocateCoins(average);
+    const familyCoins = allocateCoins(family);
+    assert.equal(familyCoins.counts.employer, averageCoins.counts.employer, `${year}: contributi del datore`);
+    assert.ok(familyCoins.extra > 0, `${year}: gli assegni per i figli sono monete in più`);
+    // La merce della famiglia sulle cento monete più le monete in più: nessuna uscita diventa merce.
+    const outflows = familyCoins.counts.employer + familyCoins.counts.employee + familyCoins.counts.incomeTax + familyCoins.counts.consumption;
+    assert.equal(familyCoins.counts.goods, 100 - outflows);
+  }
+  // Lo stipendio basso del 2025 ha una moneta di trasferimenti, lo stipendio medio nessuna: la
+  // risposta, le monete e la legenda contano tutte sulle stesse cento.
+  const low = allocateCoins(must(journey(data, "low", "average", data.coverage.latestYear), "basso"));
+  const average = allocateCoins(must(journey(data, "average", "average", data.coverage.latestYear), "medio"));
+  assert.equal(
+    STEP_IDS.reduce((sum, id) => sum + low.counts[id], 0),
+    100
+  );
+  assert.equal(average.extra, 0);
+  assert.deepEqual(average.counts, { employer: 24, employee: 7, incomeTax: 16, consumption: 8, goods: 45 });
 });
 
 void test("i cinque carrelli: lo stesso prelievo prima della spesa, cambia solo IVA e accise, e la benzina manca prima del 2005", async () => {
@@ -441,6 +536,8 @@ void test("isEuroJourneySnapshot rifiuta consumi, rendimenti, carburante, aliquo
     ["aliquota senza il testo ufficiale", { ...data, rates: { ...data.rates, stampDuty: [{ since: null, rate: 0.2, reference: "prova" }] } }],
     ["aliquote senza il bollo", { ...data, rates: { ...data.rates, stampDuty: undefined } }],
     ["regole di legge mancanti", { ...data, source: { ...data.source, laws: undefined } }],
+    ["interruzioni di serie mancanti", { ...data, coverage: { startYear: data.coverage.startYear, latestYear: data.coverage.latestYear } }],
+    ["interruzione di serie scritta come testo", { ...data, coverage: { ...data.coverage, breakYears: ["2024"] } }],
     [
       "regola sull'accisa senza indirizzo",
       { ...data, source: { ...data.source, laws: data.source.laws.map(law => ({ id: law.id, reference: law.reference })) } }

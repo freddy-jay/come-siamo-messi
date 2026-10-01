@@ -5,6 +5,7 @@
 import type { AppContext } from "../context.ts";
 import type { SceneAmounts } from "../types.ts";
 import { mustBe } from "../errors.ts";
+import { breakdownShare, breakdownTotal } from "../breakdown.ts";
 import { changePercent, decimalFormatter, escapeHtml, escapeLabel, formatCompactMoney, formatPercent } from "./format.ts";
 import { siteTheme } from "../theme.ts";
 import {
@@ -80,13 +81,18 @@ export interface TimeLineOptions {
   // allora il loro grafico resta com'era. La riga «anno · valore» sopra la tela della PR #24 non
   // c'è: nelle schede di /pensioni la risposta sopra il grafico dice già anno e valore scelti.
   readonly anatomy?: boolean | undefined;
+  // Perché un anno non ha il valore, per il riquadro di «Confronta due anni» quando uno dei due anni
+  // è un buco della serie: la scheda sa quale dato manca, il grafico no. Senza, il riquadro resta
+  // nascosto come prima.
+  readonly missingNote?: ((year: number) => string) | undefined;
 }
 
-// Quello che serve a compareSummary: le tre informazioni che cambiano il testo.
+// Quello che serve a compareSummary: le informazioni che cambiano il testo.
 export interface CompareSummaryOptions {
   readonly formatValue: (value: number) => string;
   readonly money: boolean;
   readonly share: boolean;
+  readonly missingNote: ((year: number) => string) | null;
 }
 
 // Il ritratto della serie disegnata, riletto dai gestori di evento legati una volta sola:
@@ -99,6 +105,7 @@ interface TimeLineBinding {
   readonly formatValue: (value: number) => string;
   readonly money: boolean;
   readonly share: boolean;
+  readonly missingNote: ((year: number) => string) | null;
   readonly dark: boolean;
 }
 
@@ -173,10 +180,18 @@ function compareSummary(
   points: readonly TimeLinePoint[],
   fromIndex: number,
   toIndex: number,
-  { formatValue, money, share }: CompareSummaryOptions
+  { formatValue, money, share, missingNote }: CompareSummaryOptions
 ): string | null {
   const [start, end] = fromIndex <= toIndex ? [points[fromIndex], points[toIndex]] : [points[toIndex], points[fromIndex]];
-  if (!start || !end || !isFiniteValue(start.value) || !isFiniteValue(end.value)) return null;
+  if (!start || !end) return null;
+  // Uno dei due anni è un buco della serie: la differenza non si calcola. Se la scheda sa dire
+  // quale dato manca lo si scrive in una riga, e la fascia del confronto resta disegnata; se non lo
+  // sa, il riquadro resta nascosto come prima.
+  if (!isFiniteValue(start.value) || !isFiniteValue(end.value)) {
+    if (!missingNote) return null;
+    const notes = [start, end].filter(point => !isFiniteValue(point.value)).map(point => missingNote(point.year));
+    return `<b>${start.year} → ${end.year}</b><small>${escapeHtml(notes.join(" "))}</small>`;
+  }
   // Con la rivalutazione accesa un anno che l'indice ISTAT non copre resta in euro come
   // pubblicati: fra quello e un anno rivalutato la differenza mescolerebbe due monete.
   if (money && !samePriceBasis(ctx, start.year, end.year))
@@ -276,7 +291,8 @@ export function renderEchartsTimeLine(
     money = false,
     share = false,
     breakLabel = t`interruzione di serie`,
-    anatomy = false
+    anatomy = false,
+    missingNote = null
   } = options;
   const library = echartsLibrary();
   if (!library || !container) return;
@@ -302,7 +318,7 @@ export function renderEchartsTimeLine(
   // Cambiando misura o scena la serie non è più la stessa: un confronto ereditato
   // punterebbe ad anni che non ci sono più.
   const signature = years.join(",");
-  const binding: TimeLineBinding = { years, selectedYear, onSelectYear, points, formatValue, money, share, dark };
+  const binding: TimeLineBinding = { years, selectedYear, onSelectYear, points, formatValue, money, share, missingNote, dark };
   // La chiave del confronto nell'URL: quella che la scheda dichiara sul palco
   // (data-chart-state-key), altrimenti l'id del grafico o del suo palco, più la scena.
   const stageNode = container.parentElement;
@@ -850,23 +866,53 @@ export function mountStackedBar(
   }
 }
 
+// Chi ha fatto le quote sulle barre: il portale (il caso comune) o la fonte stessa.
+export type CategorySharesFrom = "portal" | "source";
+
+// La quota di una voce sul totale delle barre, come la si legge sulla barra.
+function categoryShare(item: CategoryBarItem, total: number): string {
+  return `${decimalFormatter.format(breakdownShare(item.value, total))}%`;
+}
+
 // Barre orizzontali ECharts per la scomposizione in categorie (finanziamento pensioni,
-// strumenti/detentori/durate del debito). Il tocco su una barra o sulla sua etichetta
-// apre la spiegazione nel riquadro sotto il grafico.
+// strumenti/detentori/durate del debito). Ogni cifra ha un posto solo: la quota sulla barra, con
+// la riga sotto che dice che è un calcolo del portale; l'importo nel pulsante della voce; il
+// riquadro spiega la voce scelta senza ripetere né l'una né l'altro. Prima la stessa cifra
+// compariva fino a quattro volte in una scheda. Il tocco su una barra o sul suo pulsante sceglie
+// la voce.
 // base è il cento per cento delle barre: di solito la somma delle voci, ma quando la fonte pubblica
 // il totale a parte (il patrimonio di tutte le famiglie, con le quote delle fasce arrotondate che
 // sommano a 99,9) le barre si misurano su quello, così la barra dice la stessa quota della risposta.
-export function categoryBarStage(items: readonly CategoryBarItem[], selected: CategoryBarItem, ariaLabel: string, key = "slice", base?: number): string {
-  const total = base ?? (items.reduce((sum, item) => sum + item.value, 0) || 1);
-  // Il grafico ECharts è un'immagine sola: senza questi pulsanti la scelta di una voce
-  // passerebbe solo dal click, e su schermo stretto la barra mostra la sola percentuale.
+// Il conto sta in breakdown.ts, lo stesso delle risposte delle schede, provato sotto Node.
+// sharesFrom dice chi ha fatto le quote: di solito il portale, che divide gli importi pubblicati;
+// "source" quando le barre ridanno le quote che la fonte stessa pubblica (le fasce della ricchezza),
+// e chiamarle un calcolo del portale sarebbe dire il falso sulla loro origine.
+export function categoryBarStage(
+  items: readonly CategoryBarItem[],
+  selected: CategoryBarItem,
+  ariaLabel: string,
+  key = "slice",
+  base?: number,
+  sharesFrom: CategorySharesFrom = "portal"
+): string {
+  const total = breakdownTotal(
+    items.map(item => item.value),
+    base
+  );
+  // Il grafico ECharts è un'immagine sola: senza questi pulsanti la scelta di una voce passerebbe
+  // solo dal click, e l'importo non si leggerebbe da nessuna parte.
   const legend = items
     .map(
       item =>
-        `<button type="button" data-stage-key="${escapeHtml(key)}" data-stage-value="${escapeHtml(item.key)}" aria-pressed="${item.key === selected.key}"><b>${escapeHtml(item.short)}</b><span>${escapeHtml(formatCompactMoney(item.value))} · ${escapeHtml(decimalFormatter.format((item.value / total) * 100))}%</span></button>`
+        `<button type="button" data-stage-key="${escapeHtml(key)}" data-stage-value="${escapeHtml(item.key)}" aria-pressed="${item.key === selected.key}"><b>${escapeHtml(item.short)}</b><span>${escapeHtml(formatCompactMoney(item.value))}</span></button>`
     )
     .join("");
-  return `<div class="stage-echart analysis-echart stage-echart-bars" role="img" aria-label="${escapeHtml(ariaLabel)}. ${escapeHtml(t`Ogni voce è anche un pulsante qui sotto, con importo e quota.`)}" style="height:${items.length * 52 + 30}px"></div><div class="bar-list-legend">${legend}</div><div class="bar-list-detail"><b>${escapeHtml(selected.short)} · ${escapeHtml(formatCompactMoney(selected.value))}</b><p>${escapeHtml(selected.label)}</p></div>`;
+  // Chi usa uno screen reader sente le quote dall'immagine, come chi guarda le legge sulle barre.
+  const shares = items.map(item => `${item.short ?? item.label} ${categoryShare(item, total)}`).join(", ");
+  const sharesText = sharesFrom === "source" ? t`Quote come le pubblica la fonte: ${shares}.` : t`Quote sul totale, calcolo del portale: ${shares}.`;
+  const note = sharesFrom === "source" ? t`Quote come le pubblica la fonte.` : t`Quote sul totale: calcolo del portale.`;
+  const label = `${ariaLabel}. ${sharesText} ${t`Ogni voce è anche un pulsante qui sotto, con il suo importo.`}`;
+  return `<div class="stage-echart analysis-echart stage-echart-bars" role="img" aria-label="${escapeHtml(label)}" style="height:${items.length * 52 + 30}px"></div><p class="bar-list-note">${note}</p><div class="bar-list-legend">${legend}</div><div class="bar-list-detail"><p>${escapeHtml(selected.label)}</p></div>`;
 }
 
 export function mountCategoryBars(
@@ -883,14 +929,16 @@ export function mountCategoryBars(
   const container = mustBe(node, HTMLElement, ".stage-echart");
   const chart = chartFor(library, container);
   const theme = siteTheme();
-  // Lo stesso cento per cento di categoryBarStage: le etichette sulle barre e i pulsanti sotto
+  // Lo stesso cento per cento di categoryBarStage: le barre e l'elenco letto dallo screen reader
   // devono dire la stessa quota.
-  const total = base ?? (items.reduce((sum, item) => sum + item.value, 0) || 1);
-  // Su contenitori stretti "1063,2 mld € · 34,3%" non sta né dentro né fuori dalla barra:
-  // resta solo la percentuale, l'importo completo è nel riquadro di spiegazione e nei numeri sotto.
+  const total = breakdownTotal(
+    items.map(item => item.value),
+    base
+  );
+  // Sotto la soglia stretta le barre si assottigliano (--chart-bar-compact): attraversandola, il
+  // ResizeObserver qui sotto ridisegna con lo spessore nuovo. La zona di tocco prende lo stesso
+  // spessore, così resta sovrapposta alla barra che copre (barGap "-100%").
   const narrow = container.clientWidth > 0 && container.clientWidth < theme.chart.narrow;
-  // Sotto la stessa soglia anche le barre si assottigliano (--chart-bar-compact). La zona di tocco
-  // prende lo stesso spessore, così resta sovrapposta alla barra che copre (barGap "-100%").
   const thickness = barThickness(theme, container.clientWidth);
   chart.setOption({
     animation: false,
@@ -899,7 +947,6 @@ export function mountCategoryBars(
     yAxis: {
       type: "category",
       inverse: true,
-      triggerEvent: true,
       data: items.map(item => item.short ?? item.label),
       axisLine: { show: false },
       axisTick: { show: false },
@@ -941,14 +988,14 @@ export function mountCategoryBars(
             // Barra senza voce corrispondente: resta senza etichetta, meglio muta che finta.
             const item = items[params.dataIndex];
             if (!item) return "";
-            const share = `${decimalFormatter.format((item.value / total) * 100)}%`;
-            return narrow ? share : `${formatCompactMoney(item.value)} · ${share}`;
+            // Sulla barra la quota, a ogni larghezza: l'importo sta nel pulsante della voce, sotto.
+            return categoryShare(item, total);
           }
         }
       },
       {
-        // Zona di tocco invisibile larga quanto tutta la riga: una barra dell'1,8%
-        // sarebbe altrimenti quasi impossibile da centrare col dito.
+        // Zona invisibile sopra la barra, lunga quanto la traccia: con il mouse la manina compare
+        // anche accanto a una barra corta. Il tocco non passa di qui (vedi lo strato di disegno).
         type: "bar",
         barWidth: thickness,
         barGap: "-100%",
@@ -970,13 +1017,30 @@ export function mountCategoryBars(
     }
   });
   if (!barsBound) {
-    chart.on("click", params => {
-      // Stessa guardia della barra a tasselli: senza stato il click non fa nulla.
+    // Il bersaglio è tutta la riga, dal nome alla fine della traccia, qualunque sia lo spessore
+    // della barra (18px sotto --chart-narrow): una voce dell'1,8% si sceglie toccando un punto
+    // qualsiasi della sua riga, alta circa 52px. Lo strato di disegno raccoglie il tocco ovunque;
+    // il punto si porta sullo zero dell'asse dei valori, dentro la griglia, e se ne tiene solo
+    // l'altezza, che dice la riga. Come in regioni.ts, sopra e sotto le righe non succede niente.
+    chart.getZr().on("click", event => {
+      // Stessa guardia della barra a tasselli: senza stato il tocco non fa nulla.
       const meta = ctx.chartCategoryBars.get(container);
       if (!meta) return;
-      const index = params.componentType === "yAxis" ? meta.items.findIndex(item => (item.short ?? item.label) === params.value) : params.dataIndex;
-      const item = meta.items[index];
-      if (item) meta.onSelectKey(item.key);
+      const point: readonly [number, number] = [chart.convertToPixel({ xAxisIndex: 0 }, 0) + 1, event.offsetY];
+      if (!chart.containPixel({ gridIndex: 0 }, point)) return;
+      const coords = chart.convertFromPixel({ seriesIndex: 0 }, point);
+      const item = coords ? meta.items[Math.round(coords[1])] : undefined;
+      if (!item) return;
+      // Sul telefono un tocco arriva due volte: dal touchend, che lo strato di disegno trasforma in
+      // click, e dal click che il browser simula subito dopo. La scelta ridisegna la scena con un
+      // grafico nuovo, spostato di qualche pixel, e il click simulato ci cadeva sopra scegliendo la
+      // riga accanto. Annullato il touchend, il browser non lo simula.
+      if (event.event?.type === "touchend") event.event.preventDefault();
+      // La scena si ridisegna dopo il giro dell'evento: rifatta durante il click, lo strato di
+      // disegno continuava a consegnarlo al grafico appena buttato, che lanciava un errore.
+      window.setTimeout(() => {
+        meta.onSelectKey(item.key);
+      }, 0);
     });
     new ResizeObserver(() => {
       // Quando la scena cambia il contenitore esce dal DOM ma l'osservatore scatta
@@ -1017,6 +1081,9 @@ export function mountEuroSwitch(host: HTMLElement | null, options: EuroSwitchOpt
   if (kind === null) {
     host.replaceChildren();
     host.hidden = true;
+    // Il segno dice che cosa c'è dentro: svuotato l'ospite, lasciarlo a "euro" farebbe credere al
+    // giro dopo che l'interruttore ci sia ancora, e la ricerca di .euro-switch si fermerebbe.
+    delete host.dataset["euroHost"];
     return;
   }
   host.hidden = false;

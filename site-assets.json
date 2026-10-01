@@ -23,6 +23,7 @@
   "app/theme-switch.js",
   "app/wealth.js",
   "apple-touch-icon.png",
+  "breakdown.js",
   "budget-totals.js",
   "catalogo.html",
   "chart-frame.js",
@@ -95,6 +96,7 @@
   "logo.png",
   "og-image.png",
   "pensioni.html",
+  "pensions-model.js",
   "pressione-fiscale.html",
   "previsto-e-speso.html",
   "redditi.html",
@@ -112,5 +114,6 @@
   "vendor/tokens-italia.css",
   "viaggio-di-un-euro.html",
   "vocabolario.html",
-  "vocabolario.js"
+  "vocabolario.js",
+  "wealth-model.js"
 ]

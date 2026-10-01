@@ -113,6 +113,8 @@ export interface EChartsAxisLabel {
   readonly width?: number | undefined;
   readonly overflow?: string | undefined;
   readonly hideOverlap?: boolean | undefined;
+  // false toglie l'etichetta sul massimo quando il massimo non cade su una tacca ("… 90 120 130").
+  readonly showMaxLabel?: boolean | undefined;
   readonly rich?: Readonly<Record<string, EChartsRichStyle>> | undefined;
   // 0 vuol dire "scrivi tutte le etichette": senza, ECharts ne salta alcune quando le crede strette.
   readonly interval?: number | ((index: number) => boolean) | undefined;
@@ -409,6 +411,8 @@ export interface EChartsAxisTooltipParams {
 export interface EChartsZRenderMouseEvent {
   readonly offsetX: number;
   readonly offsetY: number;
+  // L'evento del browser da cui nasce il click: un touchend per un tocco, un click per il mouse.
+  readonly event?: Event;
 }
 
 export interface EChartsZRender {

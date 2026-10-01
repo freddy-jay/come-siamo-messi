@@ -215,6 +215,70 @@ void test("/europa e /redditi usano il campo del sito", async () => {
   }
 });
 
+// iOS Safari ingrandisce la pagina quando il fuoco va su un controllo scritto sotto i 16px, e il
+// sito non blocca lo zoom (niente maximum-scale, che non va aggiunto). Nelle scatole il valore del
+// menu è a 14px: sul telefono sale a 16px. Il test legge le regole che valgono a 390px (fuori dalle
+// media query, o dentro una di sola larghezza che comprende 390px) e, per ogni select e input
+// dentro una scatola, tiene l'ultima misura scritta nel foglio.
+const PHONE_WIDTH = 390;
+const MIN_CONTROL_TEXT = 16;
+
+// Una media query di sola larghezza in pixel; ogni altra condizione (movimento ridotto, puntatore)
+// non vale, perché non è quella che cambia le misure dei campi.
+const mediaApplies = (query: string, width: number): boolean =>
+  [...query.matchAll(/\(([^)]*)\)/g)].every(match => {
+    const size = /^(min|max)-width:\s*(\d+)px$/.exec(must(match[1], "condizione").trim());
+    if (!size) return false;
+    const limit = Number(size[2]);
+    return size[1] === "min" ? width >= limit : width <= limit;
+  });
+
+// Le regole che valgono a una larghezza, nell'ordine del foglio. Le altre regole @ restano fuori.
+const rulesAtWidth = (css: string, width: number): { selector: string; body: string }[] => {
+  const text = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  const rules: { selector: string; body: string }[] = [];
+  let index = 0;
+  while (index < text.length) {
+    const open = text.indexOf("{", index);
+    if (open === -1) break;
+    // Un'istruzione @ chiusa da un punto e virgola (@import, @charset) non fa parte del selettore.
+    const prelude = text.slice(Math.max(index, text.lastIndexOf(";", open) + 1), open).trim();
+    let depth = 1;
+    let close = open + 1;
+    for (; close < text.length && depth > 0; close += 1) {
+      if (text.charAt(close) === "{") depth += 1;
+      if (text.charAt(close) === "}") depth -= 1;
+    }
+    const inner = text.slice(open + 1, close - 1);
+    if (prelude.startsWith("@media")) {
+      if (mediaApplies(prelude.slice("@media".length), width)) rules.push(...cssRules(inner));
+    } else if (!prelude.startsWith("@")) rules.push({ selector: prelude.replace(/\s+/g, " "), body: inner });
+    index = close;
+  }
+  return rules;
+};
+
+void test("sul telefono select e input dentro una scatola sono scritti ad almeno 16px", async () => {
+  const sizes = new Map<string, string>();
+  for (const { selector, body } of rulesAtWidth(await stylesheet(), PHONE_WIDTH))
+    for (const item of selectorList(selector)) {
+      if (!/\.field-(?:box|number)\b/.test(item) || !/(?:^|[\s>])(?:select|input)(?::[a-z-]+)?$/.test(item)) continue;
+      for (const [property, value] of declarations(body)) {
+        const size = property === "font-size" ? value : property === "font" ? /\d+(?:\.\d+)?px/.exec(value)?.[0] : undefined;
+        if (size !== undefined) sizes.set(item, size);
+      }
+    }
+  assert.ok(sizes.has(".field-box select"), "nessuna regola dà una misura a .field-box select");
+  const small = [...sizes]
+    .filter(([, size]) => !/^\d+(?:\.\d+)?px$/.test(size) || Number.parseFloat(size) < MIN_CONTROL_TEXT)
+    .map(([item, size]) => `${item}: ${size}`);
+  assert.deepEqual(
+    small,
+    [],
+    `a ${PHONE_WIDTH}px questi controlli sono sotto i ${MIN_CONTROL_TEXT}px e iOS ingrandisce la pagina quando prendono il fuoco:\n${small.join("\n")}`
+  );
+});
+
 void test("il controllo dentro una scatola non ha un bordo suo", async () => {
   const found = cssRules(await stylesheet())
     .filter(({ selector }) => selectorList(selector).some(item => /(?:^|[\s>])(?:select|input)(?::disabled)?$/.test(item)))

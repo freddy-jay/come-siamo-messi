@@ -34,6 +34,7 @@ import {
   isWealthSnapshot
 } from "./types.ts";
 import { PortalError, SnapshotError, must, mustBe } from "./errors.ts";
+import { writeValueModeUrl } from "./app/chart-state.ts";
 import { renderExecutionSummary } from "./app/execution.ts";
 import { bindHomeMedia, closeAccountDetail, renderAccounts, renderAnalyses, renderDriverPanel, renderHistory, renderSankey } from "./app/home.ts";
 import { renderInflationNote } from "./app/inflation-note.ts";
@@ -103,15 +104,15 @@ ctx.playgrounds.set("wealth", createWealthPlayground(ctx));
 // L'interruttore «In euro di oggi» dentro le schede: uno stato per pagina, che cambia tutte le
 // schede in euro insieme e va nell'URL come ?euro=oggi, così un link condiviso apre la stessa
 // lettura. Non si porta da una pagina all'altra: ogni pagina parte come pubblicata. Il comando in
-// cima alla home, l'unica pagina che lo ha ancora, resta com'era e l'URL non lo tocca.
+// cima alla home, l'unica pagina che lo ha ancora, passa di qui anche lui: con un corpo suo lasciava
+// ?euro=oggi nell'URL dopo «Come pubblicato», e il link dell'altra lingua lo portava con sé.
 function applyValueMode(context: AppContext, mode: ValueMode): void {
   const { state } = context;
   if (mode === state.valueMode) return;
   state.valueMode = mode;
   if (state.valueMode === "real") state.inflationPanelDismissed = false;
   const url = new URL(window.location.href);
-  if (mode === "real") url.searchParams.set("euro", "oggi");
-  else url.searchParams.delete("euro");
+  writeValueModeUrl(url.searchParams, mode);
   window.history.replaceState(null, "", url);
   rebuildDisplaySeries(context);
   repaintPage(context);
@@ -262,12 +263,7 @@ function bindEvents(context: AppContext): void {
   elements.valueModeSwitch?.addEventListener("click", event => {
     const node = mustBe(event.target, Element, "bersaglio del click su Come pubblicato/Rivalutato").closest("[data-value-mode]");
     if (!node) return;
-    const mode = mustBeOneOf(mustBe(node, HTMLElement, "[data-value-mode]").dataset["valueMode"], VALUE_MODES, "data-value-mode");
-    if (mode === state.valueMode) return;
-    state.valueMode = mode;
-    if (state.valueMode === "real") state.inflationPanelDismissed = false;
-    rebuildDisplaySeries(context);
-    repaintPage(context);
+    applyValueMode(context, mustBeOneOf(mustBe(node, HTMLElement, "[data-value-mode]").dataset["valueMode"], VALUE_MODES, "data-value-mode"));
   });
   // Lo stesso cambio dagli interruttori «In euro di oggi» dentro le schede: qualunque scheda lo
   // accenda, lo stato è uno e lo applica un posto solo.
@@ -707,8 +703,12 @@ async function initializeEuropeComparison(): Promise<void> {
     // il codice di prima falliva qui su root.dataset, e il catch mostrava il messaggio di
     // ripiego. Con mustBe cambia il tipo dell'errore, non la strada che prende.
     const europeRoot = mustBe(root, HTMLElement, "[data-europe]");
+    // Il montaggio restituisce la sua pulizia (l'osservatore delle misure e le istanze ECharts): si
+    // chiama prima di rimontare, o a ogni cambio di tema restavano in memoria i grafici di prima.
+    let disposeEurope: (() => void) | null = null;
     const drawEurope = (): void => {
-      mountEuropeComparison(europeRoot, snapshot, { t, locale: LOCALE_TAG });
+      disposeEurope?.();
+      disposeEurope = mountEuropeComparison(europeRoot, snapshot, { t, locale: LOCALE_TAG });
     };
     drawEurope();
     // I colori dei grafici ECharts sono cotti dentro setOption: cambiare il tema senza ridisegnare
@@ -744,8 +744,12 @@ async function initializeRegions(): Promise<void> {
       }),
       import("./regioni.ts")
     ]);
+    // Come per Europa: la pulizia del montaggio di prima (osservatore e tre istanze ECharts) si
+    // chiama prima di rimontare, altrimenti ogni cambio di tema lasciava tre grafici in memoria.
+    let disposeRegions: (() => void) | null = null;
     const drawRegions = (): void => {
-      mountRegionsExplorer(root, { accounts, stateSpending, inflation }, { t, locale: LOCALE_TAG });
+      disposeRegions?.();
+      disposeRegions = mountRegionsExplorer(root, { accounts, stateSpending, inflation }, { t, locale: LOCALE_TAG });
     };
     drawRegions();
     onThemeChange(drawRegions);

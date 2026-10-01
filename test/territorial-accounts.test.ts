@@ -227,17 +227,26 @@ void test("/regioni apre con la domanda del menu e la risposta, senza mazzo di s
   assert.doesNotMatch(source, /question-deck|role="tablist"/, "niente mazzo di schede fra la risposta e il grafico");
 });
 
-// La nota sul Lazio dice la regola della guida dei Conti Pubblici Territoriali e porta al paragrafo
-// che la scrive, sul sito della Presidenza del Consiglio: la regola, non una spiegazione inventata.
-void test("la nota sul Lazio cita la guida CPT, paragrafo 5.1, sul dominio ufficiale", () => {
+// La nota sul Lazio dice la regola della guida dei Conti Pubblici Territoriali con la sua data (2007)
+// e porta al paragrafo che la scrive, poi all'aggiornamento del 2022 che ha cambiato la base della
+// spesa dei ministeri: tutti e due sul sito della Presidenza del Consiglio. La regola, non una
+// spiegazione inventata.
+void test("la nota sul Lazio cita la guida CPT del 2007 e l'aggiornamento del 2022, sul dominio ufficiale", () => {
   const source = readSiteModule("regioni.ts");
-  const guide = /const CPT_GUIDE_URL = "([^"]+)"/.exec(source)?.[1];
-  assert.ok(guide, "l'indirizzo della guida CPT sta in una costante con nome");
-  assert.match(new URL(guide).hostname, /(^|\.)politichecoesione\.governo\.it$/);
+  for (const name of ["CPT_GUIDE_URL", "CPT_UPDATE_2022_URL"]) {
+    const url = new RegExp(`const ${name} = "([^"]+)"`).exec(source)?.[1];
+    assert.ok(url, `${name}: l'indirizzo sta in una costante con nome`);
+    assert.match(new URL(url).hostname, /(^|\.)politichecoesione\.governo\.it$/, `${name} sul dominio ufficiale`);
+  }
   assert.match(
     source,
-    /Un’avvertenza sul Lazio:[^`]*`\)\} <a href="\$\{escapeHtml\(`\$\{CPT_GUIDE_URL\}#page=91`\)\}"/,
-    "la nota porta alla pagina del paragrafo 5.1"
+    /Un’avvertenza sul Lazio: secondo la guida CPT del 2007,[^`]*`\)\} <a href="\$\{escapeHtml\(`\$\{CPT_GUIDE_URL\}#page=91`\)\}"/,
+    "la nota data la regola e porta alla pagina del paragrafo 5.1"
   );
-  assert.match(source, /t`Guida ai Conti Pubblici Territoriali, paragrafo 5\.1`/);
+  assert.match(source, /t`Guida CPT del 2007, paragrafo 5\.1`/);
+  assert.match(
+    source,
+    /t`Dal 2022, per la spesa dei ministeri,[^`]*`\)\} <a href="\$\{escapeHtml\(`\$\{CPT_UPDATE_2022_URL\}#page=3`\)\}"/,
+    "e cita l'aggiornamento del 2022"
+  );
 });

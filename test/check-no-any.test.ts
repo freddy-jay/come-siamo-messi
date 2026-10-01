@@ -28,6 +28,22 @@ void test("@ts-expect-error passa solo con il motivo dopo ' -- '", () => {
   assert.equal(scanForEscapes("// @ts-expect-error")[0]?.rule, "@ts-expect-error senza motivo (' -- perché')");
 });
 
+void test("un metodo che si chiama any, come AbortSignal.any, non è un tipo; any come tipo si trova comunque", () => {
+  assert.deepEqual(scanForEscapes("const signal = AbortSignal.any([a, b]);"), []);
+  assert.deepEqual(scanForEscapes("const signal = stop?.any([a, b]);"), []);
+  assert.deepEqual(
+    scanForEscapes(["const a: Array<any> = [];", "function f(x: any) {}", "const b = AbortSignal.any([a]) as any;"].join("\n")).map(hit => [
+      hit.line,
+      hit.rule
+    ]),
+    [
+      [1, "any esplicito"],
+      [2, "any esplicito"],
+      [3, "any esplicito"]
+    ]
+  );
+});
+
 void test("la parola any dentro una stringa non e' un tipo", () => {
   assert.deepEqual(scanForEscapes('const label = t`Any year`; const s = "any";'), []);
 });

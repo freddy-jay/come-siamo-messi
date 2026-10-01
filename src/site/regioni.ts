@@ -54,10 +54,14 @@ type StateMeasure = (typeof STATE_MEASURES)[number];
 const CONTROL_IDS = ["year", "region", "stateYear"] as const;
 type ControlId = (typeof CONTROL_IDS)[number];
 
-// La guida metodologica dei Conti Pubblici Territoriali, sul sito della Presidenza del Consiglio:
-// il paragrafo 5.1 (dalla pagina 91) dice come la spesa viene attribuita alle regioni, il 5.3
-// (pagina 98) perché la differenza fra entrate e spese non è un residuo fiscale in senso stretto.
+// La guida metodologica dei Conti Pubblici Territoriali (aprile 2007), sul sito della Presidenza del
+// Consiglio: il paragrafo 5.1 (dalla pagina 91) dice come la spesa viene attribuita alle regioni, il
+// 5.3 (pagina 98) perché la differenza fra entrate e spese non è un residuo fiscale in senso stretto.
 const CPT_GUIDE_URL = "https://politichecoesione.governo.it/media/lvijyngd/guida-ai-conti-pubblici-territoriali-cpt.pdf";
+// Gli aggiornamenti metodologici del 2022, pubblicati accanto alla guida: dalla pagina 3 la spesa dei
+// ministeri parte dai dati della Ragioneria generale dello Stato, con criteri rivisti per la parte
+// che la Ragioneria non attribuisce a una regione. Non dicono quanto cambia per il Lazio.
+const CPT_UPDATE_2022_URL = "https://politichecoesione.governo.it/media/rprhmduv/sistan_aggiornamenti-metodologici-rispetto-alla-guida-cpt_anno-2022.pdf";
 
 // Il valore arriva sempre da un <button> scritto qui sotto: se non è nell'insieme chiuso, il
 // markup e lo stato si sono disallineati e ci si ferma subito.
@@ -451,10 +455,11 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
     residualCard.hint.innerHTML = `${escapeHtml(t`Entrate meno spese, in miliardi di euro, nel ${year}.`)} ${key(theme.primary, t`versa più di quanto riceve`)} ${key(theme.negative, t`riceve più di quanto versa`)}`;
     // Sotto il grafico, due note: che cosa succede toccando una regione, con l'avvertenza che gli
     // importi sono totali, e come i CPT contano la spesa delle sedi centrali dello Stato, che è la
-    // prima domanda davanti al Lazio. La nota sul Lazio dice la regola della guida e la sua
-    // conseguenza diretta, non quanto pesa: quello la fonte non lo pubblica.
+    // prima domanda davanti al Lazio. La nota sul Lazio dice la regola della guida con la sua data
+    // e la sua conseguenza diretta, poi che cosa ha cambiato l'aggiornamento del 2022; non quanto
+    // pesa: quello la fonte non lo pubblica.
     residualCard.notes.innerHTML = `<p class="chart-note"><b>${escapeHtml(t`Tocca una regione`)}</b> ${escapeHtml(t`per vedere com’è cambiata dal ${firstYear}.`)} ${escapeHtml(t`Sono importi totali: i territori con più abitanti stanno in cima e in fondo anche per questo.`)}</p>
-      <p class="chart-note">${escapeHtml(t`Un’avvertenza sul Lazio: i CPT assegnano la spesa per il personale, gli acquisti e gli investimenti alla regione in cui si trovano uffici e opere, quindi la spesa delle sedi centrali dei ministeri, a Roma, conta come spesa del Lazio.`)} <a href="${escapeHtml(`${CPT_GUIDE_URL}#page=91`)}" target="_blank" rel="noreferrer">${escapeHtml(t`Guida ai Conti Pubblici Territoriali, paragrafo 5.1`)} ↗</a></p>`;
+      <p class="chart-note">${escapeHtml(t`Un’avvertenza sul Lazio: secondo la guida CPT del 2007, la spesa per il personale, gli acquisti e gli investimenti va alla regione in cui si trovano uffici e opere, quindi la spesa delle sedi centrali dei ministeri, a Roma, conta come spesa del Lazio.`)} <a href="${escapeHtml(`${CPT_GUIDE_URL}#page=91`)}" target="_blank" rel="noreferrer">${escapeHtml(t`Guida CPT del 2007, paragrafo 5.1`)}\u00a0↗</a> ${escapeHtml(t`Dal 2022, per la spesa dei ministeri, i CPT partono dai dati della Ragioneria generale dello Stato (la Spesa Statale Regionalizzata) e hanno rivisto i criteri per la parte che la Ragioneria non attribuisce a una regione.`)} <a href="${escapeHtml(`${CPT_UPDATE_2022_URL}#page=3`)}" target="_blank" rel="noreferrer">${escapeHtml(t`Aggiornamenti metodologici CPT del 2022`)}\u00a0↗</a></p>`;
     residualCard.chart.className = "regions-chart tall";
     residualCard.chart.setAttribute("aria-label", t`Residuo fiscale per territorio nel ${year}. I valori sono nella tabella.`);
     residualChart?.resize();
@@ -801,7 +806,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
     );
     // L'avvertenza sul perimetro sta sopra il grafico, dove guarda l'occhio: i due grafici a barre
     // della pagina si somigliano abbastanza da invitare al confronto, e non si confrontano.
-    const warning = `<b class="regions-alert">${escapeHtml(t`Attenzione: qui c’è solo il bilancio dello Stato, non la spesa pubblica totale delle prime due domande: i due grafici non si confrontano.`)}</b>`;
+    const warning = `<b class="regions-alert">${escapeHtml(t`Attenzione: qui c’è solo il bilancio dello Stato, non la spesa pubblica totale dei Conti Pubblici Territoriali su cui è calcolato il residuo: questo grafico non si confronta con la classifica e con la storia del residuo.`)}</b>`;
     stateCard.hint.innerHTML =
       measure === "total"
         ? `${warning} ${escapeHtml(t`Totale in miliardi: le regioni grandi spendono di più perché hanno più abitanti.`)}`
@@ -829,11 +834,16 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
           type: "value",
           min: 0,
           max: axisMax,
-          splitNumber: compact ? 3 : 5,
+          // Le cifre per abitante sono larghe ("15.000"): a 390px tre tacche si toccavano e
+          // hideOverlap ne toglieva una a caso, lasciando "0 5.000 15.000". Lì bastano due passi.
+          splitNumber: compact ? (measure === "perCapita" ? 2 : 3) : 5,
           // Sulle tacche bastano gli interi ("200", non "200,0"): i decimali restano nella colonna.
+          // Il massimo stretto sui dati (130 per 125) di solito non cade su una tacca: la sua
+          // etichetta si toglie, altrimenti l'asse leggeva "… 90 120 130" o "0 50 100 130".
           axisLabel: {
             ...axisTicks(theme),
             hideOverlap: true,
+            showMaxLabel: false,
             formatter: (value: number) => grouped(value, 0)
           },
           splitLine: gridLines(theme),
@@ -890,7 +900,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
       [t`Regione (nome come pubblicato da BDAP)`, t`Valore`],
       rows.map(row => [`${escapeHtml(row.name)} <small>${escapeHtml(row.official)}</small>`, `${format(row.value)}\u00a0${unit}`])
     );
-    stateCard.boundary.textContent = t`Solo il bilancio dello Stato, quota attribuita alle regioni, al netto degli interessi sul debito: è quello che BDAP pubblica come Spesa Statale Regionalizzata. Perimetro diverso dai Conti Pubblici Territoriali delle altre due domande: i due grafici non si sommano e non si confrontano tra loro. Trentino-Alto Adige è pubblicato come una sola voce.`;
+    stateCard.boundary.textContent = t`Solo il bilancio dello Stato, quota attribuita alle regioni, al netto degli interessi sul debito: è quello che BDAP pubblica come Spesa Statale Regionalizzata. Perimetro diverso dai Conti Pubblici Territoriali su cui è calcolato il residuo: questi valori non si sommano e non si confrontano con quelli del residuo. Trentino-Alto Adige è pubblicato come una sola voce.`;
     stateCard.source.innerHTML = `${escapeHtml(t`Fonte: BDAP (MEF), Spesa Statale Regionalizzata, tavola “Territorio destinatario finale della spesa consolidata”, anno ${year}.`)} ${dataset?.observedAt ? escapeHtml(t`Dati osservati dalla fonte al ${date(dataset.observedAt)}.`) : ""} ${dataset ? `<a href="${escapeHtml(dataset.url)}" target="_blank" rel="noreferrer">${escapeHtml(t`Tavola BDAP`)} ↗</a>` : ""}`;
   }
 
@@ -898,7 +908,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
     el(host, "[data-method]").innerHTML = `
       <p><b>${escapeHtml(t`Che cosa c’è dentro.`)}</b> ${escapeHtml(t`Entrate e spese di Stato, Regioni, Province, Comuni ed enti di previdenza: i Conti Pubblici Territoriali lo chiamano “settore Pubblica Amministrazione consolidato”. Restano fuori le imprese pubbliche (per esempio Ferrovie o Poste), che i CPT contano in un insieme più largo, il “settore pubblico allargato”, non usato qui.`)}</p>
       <p><b>${escapeHtml(t`Il residuo lo calcoliamo noi.`)}</b> ${escapeHtml(t`I CPT pubblicano le entrate e le spese di ogni regione; la sottrazione è del portale ed è etichettata come tale. Dice dove i soldi pubblici entrano e dove escono in un anno, non chi “mantiene” chi.`)}</p>
-      <p><b>${escapeHtml(t`Come i CPT assegnano i soldi ai territori.`)}</b> ${escapeHtml(t`La spesa va alla regione in cui l’amministrazione lavora o investe (il posto di lavoro del personale, le opere), gli interessi sul debito dello Stato alla regione di chi ne detiene i titoli, le entrate alla regione in cui nasce la base su cui si pagano le imposte. La stessa guida avverte che con questi criteri la differenza fra entrate e spese non è un residuo fiscale in senso stretto: servirebbero correzioni, per esempio togliere gli interessi e ripartire per abitanti la spesa per difesa e sicurezza. Qui la differenza è calcolata sui dati come pubblicati, senza quelle correzioni.`)} <a href="${escapeHtml(`${CPT_GUIDE_URL}#page=91`)}" target="_blank" rel="noreferrer">${escapeHtml(t`Guida ai Conti Pubblici Territoriali, paragrafi 5.1 e 5.3`)} ↗</a> · <a href="${escapeHtml(accounts.source.methodUrl)}" target="_blank" rel="noreferrer">${escapeHtml(t`Sistema CPT`)} ↗</a></p>
+      <p><b>${escapeHtml(t`Come i CPT assegnano i soldi ai territori.`)}</b> ${escapeHtml(t`Secondo la guida CPT del 2007, la spesa va alla regione in cui l’amministrazione lavora o investe (il posto di lavoro del personale, le opere), gli interessi sul debito dello Stato alla regione di chi ne detiene i titoli, le entrate alla regione in cui nasce la base su cui si pagano le imposte. La stessa guida avverte che con questi criteri la differenza fra entrate e spese non è un residuo fiscale in senso stretto: servirebbero correzioni, per esempio togliere gli interessi e ripartire per abitanti la spesa per difesa e sicurezza. Qui la differenza è calcolata sui dati come pubblicati, senza quelle correzioni. Dal 2022, per la spesa dei ministeri, i CPT partono dai dati della Ragioneria generale dello Stato.`)} <a href="${escapeHtml(`${CPT_GUIDE_URL}#page=91`)}" target="_blank" rel="noreferrer">${escapeHtml(t`Guida CPT del 2007, paragrafi 5.1 e 5.3`)} ↗</a> · <a href="${escapeHtml(`${CPT_UPDATE_2022_URL}#page=3`)}" target="_blank" rel="noreferrer">${escapeHtml(t`Aggiornamenti metodologici CPT del 2022`)} ↗</a> · <a href="${escapeHtml(accounts.source.methodUrl)}" target="_blank" rel="noreferrer">${escapeHtml(t`Sistema CPT`)} ↗</a></p>
       <p><b>${escapeHtml(t`Valori come pubblicati.`)}</b> ${escapeHtml(t`Milioni di euro dell’anno, senza correzione per l’inflazione; qui li mostriamo in miliardi con un decimale. Trento e Bolzano sono due territori separati, come nella fonte: le voci sono ventuno, cioè diciannove regioni più le due province autonome.`)}</p>
       <p><b>${escapeHtml(t`Niente percentuali sul residuo.`)}</b> ${escapeHtml(t`Cambia segno da regione a regione: un rapporto tra un più e un meno non dice nulla.`)}</p>
       <p>${escapeHtml(t`Dati acquisiti il ${date(accounts.source.retrievedAt)}.`)} ${escapeHtml(t`Licenza ${accounts.source.license.name}: riutilizzo libero citando la fonte.`)} <a href="${escapeHtml(accounts.source.license.termsUrl)}" target="_blank" rel="noreferrer">${escapeHtml(t`Note legali della fonte`)} ↗</a></p>`;

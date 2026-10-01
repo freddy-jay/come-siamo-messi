@@ -10,12 +10,18 @@ import { estimateIrpef } from "../src/site/irpef.ts";
 import { numberFormat } from "../src/site/text.ts";
 import { isAnalysesSnapshot, isInflationSnapshot, isWealthSnapshot } from "../src/site/types.ts";
 import type { AnalysesSnapshot, InflationSnapshot, Translate, WealthSnapshot } from "../src/site/types.ts";
-import { collectionExample, glossaryEntries, glossaryGroups, inflationExample, irpefExample, medianExample, vocabularyLead } from "../src/site/vocabolario.ts";
 
 // Il vocabolario è il secondo livello delle glosse: ogni parola ha due righe, una fonte
 // ufficiale e le pagine dove la si incontra, e ogni glossa in linea che porta qui deve trovare
 // la sua ancora. Questi controlli tengono insieme il registro (src/site/vocabolario.ts), le
 // ancore (src/site/glossary.ts) e i collegamenti scritti nelle pagine e nei moduli.
+
+// vocabolario.ts usa numberArticle e localHref del sito, che all'import leggono <html lang>:
+// il modulo si carica dopo un document finto con la lingua della pagina italiana, come fa
+// income-page.test.ts. Un file di test gira in un processo suo, quindi il finto non esce da qui.
+Object.defineProperty(globalThis, "document", { value: { documentElement: { lang: "it" } }, configurable: true, writable: true, enumerable: true });
+const { collectionExample, glossaryEntries, glossaryGroups, inflationExample, irpefExample, medianExample, vocabularyLead } =
+  await import("../src/site/vocabolario.ts");
 
 const root = new URL("../", import.meta.url);
 const readText = (path: string): Promise<string> => readFile(new URL(path, root), "utf8");
@@ -190,6 +196,10 @@ void test("l'esempio sull'inflazione fa lo stesso calcolo di «Rivalutato a oggi
   );
   assert.ok(view.output(year).html.includes(expected), `per il ${year} l'esempio deve scrivere ${expected}`);
   assert.match(view.note, /Calcolo del portale/);
+  assert.ok(
+    view.note.includes(`con base ${data.latestYear}`),
+    "la nota dice su quale anno rivaluta, così resta vera se il rendiconto e l'indice non finiscono lo stesso anno"
+  );
 });
 
 void test("l'esempio sull'IRPEF usa gli scaglioni di /le-mie-tasse e distingue aliquota marginale e media", () => {
@@ -250,4 +260,23 @@ void test("l'esempio su accertato, riscosso e versato usa le stesse somme di /pr
   assert.ok(html.includes(euro.format((totals.collected / totals.assessed) * 100)), "la quota riscossa ogni 100 € accertati non torna");
   assert.ok(html.includes(euro.format((totals.paidToTreasury / totals.assessed) * 100)), "la quota versata ogni 100 € accertati non torna");
   assert.match(view.note, /calcolo del portale/);
+});
+
+void test("gli scaglioni IRPEF sono scritti una volta sola, in irpef.ts: le frasi li leggono da lì", () => {
+  for (const file of ["app/tax-receipt.ts", "vocabolario.ts"]) {
+    assert.doesNotMatch(
+      readSiteModule(file),
+      /\b(?:28|50)[._]000\b/,
+      `src/site/${file}: una soglia IRPEF scritta a mano resterebbe indietro alla prossima legge di bilancio`
+    );
+  }
+  assert.ok(readSiteModule("app/tax-receipt.ts").includes("irpefBracketList("), "la nota di /le-mie-tasse deve scrivere gli scaglioni da irpef.ts");
+});
+
+void test("sotto il titolo compare il nome delle fonti quando è diverso, in italiano come in inglese", () => {
+  const differing = glossaryEntries(it, "it-IT")
+    .filter(entry => entry.official.toLocaleLowerCase("it") !== entry.term.toLocaleLowerCase("it"))
+    .map(entry => entry.id);
+  assert.deepEqual(differing, ["previsione-definitiva", "pagato", "accertato", "riscosso", "versato", "pil", "rivalutato-a-oggi"]);
+  assert.ok(readSiteModule("vocabolario.ts").includes("t`Nelle fonti:`"), "il nome delle fonti ha la sua etichetta");
 });

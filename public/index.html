@@ -27,10 +27,10 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=231">
-    <link rel="stylesheet" href="/styles.css?v=231">
-    <script defer src="/vendor/echarts.min.js?v=231"></script>
-    <script type="module" src="/app.js?v=231"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=210">
+    <link rel="stylesheet" href="/styles.css?v=210">
+    <script defer src="/vendor/echarts.min.js?v=210"></script>
+    <script type="module" src="/app.js?v=210"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -132,12 +132,12 @@
             <h3>Un dato, tanti anni.</h3>
             <p id="history-explanation"></p>
             <label for="history-measure"><span>Scegli il dato</span><select id="history-measure"></select></label>
+            <p class="history-summary-note" id="history-summary"></p>
           </div>
           <div class="history-visual">
             <div id="history-chart" class="analysis-echart history-echart" role="img" aria-label="Andamento storico del conto dello Stato"></div>
-            <p class="history-summary-note" id="history-summary"></p>
-            <div class="history-comparison" id="history-comparison"></div>
           </div>
+          <div class="history-comparison" id="history-comparison"></div>
         </div>
       </section>
 

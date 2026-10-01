@@ -25,16 +25,20 @@ export class OfficialHostError extends ScriptError {
 }
 
 // Uno stato HTTP che non è un successo. status decide se ritentare: una risorsa sparita (404)
-// non torna con un secondo tentativo, un 503 sì.
+// non torna con un secondo tentativo, un 503 sì. excerpt sono i primi caratteri del corpo della
+// risposta d'errore, vuoto se non ne ha: dice che cosa ha risposto la fonte, come per i corpi
+// sbagliati con stato 200.
 export class SourceHttpError extends ScriptError {
   readonly url: string;
   readonly status: number;
+  readonly excerpt: string;
 
-  constructor(url: string, status: number, options?: ErrorOptions) {
-    super(`HTTP ${status} da ${url}`, options);
+  constructor(url: string, status: number, excerpt: string, options?: ErrorOptions) {
+    super(`HTTP ${status} da ${url}${excerpt === "" ? "" : `. Inizio del corpo: ${excerpt}`}`, options);
     this.name = "SourceHttpError";
     this.url = url;
     this.status = status;
+    this.excerpt = excerpt;
   }
 }
 

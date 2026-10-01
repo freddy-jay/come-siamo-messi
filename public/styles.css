@@ -188,6 +188,9 @@
   --on-dark-accent: var(--primary-light); /* blue-77: numeri in evidenza, linea del grafico
                                      scuro, cifra dentro il nodo centrale del sankey. 7,17:1.
                                      Sostituisce il lime, che il sistema non ha */
+  --on-dark-negative: var(--it-color-red-80); /* red-80, lo stesso nei due temi: un valore sotto zero
+                                     sui pannelli scuri, 7,00:1 su --surface-dark. Il rosso scuro di
+                                     --negative-ink del tema chiaro lì darebbe 1,68:1 */
   --on-dark-axis: var(--on-dark-muted);
   --on-dark-label: var(--on-dark-soft);
   --on-dark-axis-line: rgba(255, 255, 255, 0.42); /* 3,61:1 su --surface-dark */
@@ -354,7 +357,7 @@
 
   /* ---------------------------------------------------------------- ombre
      Due livelli, luce da una sola direzione: medio per ciò che si solleva o si apre sopra il
-     resto (tooltip, schede al passaggio, bolle, menu, avvisi), alto per la finestra modale. */
+     resto (tooltip, schede al passaggio, menu, avvisi), alto per la finestra modale. */
   --elevation-medium: 0 8px 16px 0 rgba(0, 0, 0, 0.10); /* letta anche da theme.ts, per l'ombra
                             del tooltip ECharts (extraCssText). Il motivo per cui va letta da qui e
                             non scritta a mano è test/theme.test.ts:32-38, che vieta la
@@ -457,7 +460,7 @@
   --chart-grid-left: 12px;
   --chart-link-opacity: 0.58;     /* i flussi del sankey */
   --chart-band-names: 480px;      /* sotto: i nomi dei governi escono dalle fasce */
-  --chart-narrow: 520px;          /* sotto: barre sottili, etichette con la sola percentuale */
+  --chart-narrow: 520px;          /* sotto: barre sottili */
   --chart-stack-names: 560px;     /* sotto: niente nomi dentro i tasselli */
   --chart-compact: 600px;         /* sotto: nomi abbreviati, margini stretti, meno tacche */
   --chart-wide: 700px;            /* sopra: gli assi del tempo chiedono più tacche */
@@ -885,6 +888,12 @@ html.nav-locked { overflow: hidden; }
 .field-number { display: flex; align-items: baseline; gap: 8px; }
 .field-number input { width: 100%; min-width: 0; padding: 0; border: 0; color: var(--ink); background: transparent; font-family: var(--font-display); font-size: 24px; font-weight: 700; letter-spacing: var(--tracking-short); }
 .field-number b { color: var(--muted); white-space: nowrap; font-size: 14px; }
+/* iOS Safari ingrandisce la pagina quando il fuoco va su un controllo scritto sotto i 16px, e il
+   sito non blocca lo zoom (niente maximum-scale): sul telefono il valore del menu sale a 16px,
+   come i menu di /europa e /redditi prima della scatola. L'etichetta resta a 12px. */
+@media (max-width: 767px) {
+  .field-box select { font-size: 16px; }
+}
 .eyebrow { margin: 0 0 20px; color: var(--muted); font-size: 14px; font-weight: 700; }
 .eyebrow span { display: inline-block; width: 22px; height: 2px; margin: 0 8px 4px 0; background: var(--primary); }
 /* ---------------------------------------------------------------- titoli per ruolo
@@ -927,6 +936,13 @@ html.nav-locked { overflow: hidden; }
    seconda si intravede e si capisce che ce n'è un'altra; da 992px diventa una griglia a tre
    colonne e non scorre più niente. */
 .question-carousel { margin-top: 0; }
+/* Finché app.js non disegna il carosello il riquadro è vuoto: senza un'altezza riservata tutto
+   quello che sta sotto saltava giù di oltre 200px appena arrivava (CLS 0,08 a 1280px). L'altezza
+   è quella del carosello disegnato, misurata a 390 e 1280px. */
+.question-carousel:empty { min-height: 576px; }
+@media (min-width: 768px) {
+  .question-carousel:empty { min-height: 585px; }
+}
 /* La riga sopra al carosello: a che punto si è e che si scorre. Sostituisce occhiello,
    titolo e frase d'attacco: la prima cosa che si legge è la domanda della prima scheda. */
 .question-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
@@ -961,10 +977,13 @@ html.nav-locked { overflow: hidden; }
 .question-slide { scroll-snap-align: start; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
 .question-slide:first-child { box-shadow: var(--elevation-medium); }
 .question-slide-source { margin: 0; color: var(--primary); font-size: 14px; font-weight: 700; }
-/* La domanda tiene sempre almeno due righe: a 1280px "Chi ha creato più posti di lavoro?" ne
+/* La domanda tiene sempre almeno due righe: a 1280px "Come cambia il lavoro in Italia?" ne
    occupa una sola e la sua cifra saliva di 15px rispetto alle schede accanto. */
 .question-slide h3 { margin: 0; min-height: 2lh; }
 .question-slide-value { margin: 4px 0 0; min-height: 56px; color: var(--primary); font-family: var(--font-display); font-size: var(--type-hero-figure); font-weight: 700; line-height: 1.05; letter-spacing: var(--tracking-tight); }
+/* Mentre la cifra arriva la scheda tiene due righe: la classe dei redditi («da 20.000 a 26.000 €»)
+   ne occupa due, e la fila, alta quanto la scheda più alta, cresceva di 45px all'arrivo dei dati. */
+.question-slide-value:has(.value-skeleton) { min-height: 2lh; }
 .question-slide-lead { margin: 0; color: var(--ink-secondary); font-size: 16px; line-height: 1.45; }
 /* Il grafico della scheda porta gli anni sotto le barre: serve l'altezza per l'asse. */
 .question-slide-spark { height: 92px; }
@@ -1056,15 +1075,31 @@ html.nav-locked { overflow: hidden; }
    tessere che ripetevano in grande le cifre della frase in cima alla scheda. */
 .account-flow-note { margin: 0; padding: 16px 24px 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
 .history-panel { margin-top: 20px; padding: 40px; display: grid; grid-template-columns: .32fr .68fr; gap: 56px; border-radius: var(--radius); color: var(--on-dark); background: var(--surface-dark); }
+/* Il pannello resta scuro nei due temi: il negativo scritto a parole prende qui il gradino chiaro,
+   come i link prendono --primary-light. La regola che lo usa resta «un valore sotto zero è
+   --negative-ink», su ogni fondo. */
+.history-panel { --negative-ink: var(--on-dark-negative); }
 .history-copy .eyebrow { color: var(--on-dark-accent); }
 .history-copy h3 { margin: 0 0 20px; }
 .history-copy > p:not(.eyebrow) { margin: 0 0 24px; color: var(--on-dark-soft); font-size: 14px; }
 .history-copy label { width: 100%; color: var(--ink); background: var(--card); border-color: transparent; }
 .history-visual { min-width: 0; }
+/* Da 768px: il testo e la frase che legge il grafico a sinistra, il grafico a destra, e la lettura dell'anno scelto
+   sotto, larga quanto la scheda. Prima la lettura stava sotto il grafico, nella colonna di destra,
+   e la colonna del testo restava vuota per circa 200px (il 35% della scheda a 1280px). */
+@media (min-width: 768px) {
+  .history-panel { grid-template-areas: "copy visual" "readout readout"; row-gap: 0; }
+  .history-copy { grid-area: copy; }
+  .history-visual { grid-area: visual; }
+  .history-panel > .history-comparison { grid-area: readout; }
+}
 .history-comparison { margin-top: 16px; padding-top: 20px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; border-top: 1px solid var(--on-dark-divider); }
 .history-comparison div { display: flex; flex-direction: column; }
 .history-comparison span { color: var(--on-dark-muted); font-size: 12px; font-weight: 700; }
 .history-comparison b { color: var(--on-dark); font-size: 14px; }
+/* Un valore sotto zero (il saldo netto di quasi ogni anno): meno vero, la parola «sotto zero» nella
+   riga sotto, e il rosso del negativo scritto a parole. Una variazione non prende mai colore. */
+.history-comparison b.is-negative { color: var(--negative-ink); }
 .history-comparison small { color: var(--on-dark-muted); font-size: 12px; }
 .account-source-note { margin-top: 20px; padding: 20px 4px 0; display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: start; color: var(--ink-secondary); font-size: 14px; }
 .account-source-note p { max-width: 770px; margin: 0; }
@@ -1239,9 +1274,6 @@ html.nav-locked { overflow: hidden; }
 .playground-head :is(h2, h3) { max-width: 720px; margin: 0; }
 .playground-head > div:first-child > p:not(.analysis-number) { max-width: 700px; margin: 12px 0 0; color: var(--muted); font-size: 14px; }
 .playground-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); align-items: stretch; gap: 8px; }
-/* In home la scheda non ha titolo proprio (sta nell'intestazione della sezione): senza
-   questa regola la testata resterebbe una fascia bianca vuota sopra ai controlli. */
-#home-anomalies-playground .playground-head { padding: 20px 32px; justify-content: flex-end; }
 .playground-controls label { min-width: 0; min-height: 44px; padding: 8px 12px 8px; display: flex; flex-direction: column; justify-content: center; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
 .playground-controls span { color: var(--muted); font-size: 12px; font-weight: 700; }
 .playground-controls select, .playground-controls input { width: 100%; min-width: 0; border: 0; color: var(--ink); background: transparent; font-size: 14px; font-weight: 700; cursor: pointer; }
@@ -1302,6 +1334,13 @@ html.nav-locked { overflow: hidden; }
 @media (max-width: 767px) {
   dialog.year-picker { position: fixed; inset: auto 0 0; width: 100%; max-width: none; max-height: 75dvh; padding-bottom: max(16px, env(safe-area-inset-bottom)); border-radius: var(--radius) var(--radius) 0 0; box-shadow: var(--elevation-high); }
 }
+/* Senza la Popover API (Safari prima della 17, Firefox prima della 125, Chrome prima della 114) il
+   riquadro sarebbe un div qualunque, fisso e visibile sopra la pagina: si nasconde, e l'elenco si
+   apre nella finestra (chart-controls.ts), al centro sullo schermo largo. */
+@supports not selector(:popover-open) {
+  .year-picker[popover] { display: none; }
+  dialog.year-picker { margin: auto; }
+}
 .playground-years { padding: 0 16px 12px; background: var(--card); }
 /* La cifra come pubblicata sotto quella rivalutata: una nota, non una seconda risposta. */
 .amount-disclosure { display: block; margin: 8px 0 0; padding-top: 8px; border-top: 1px solid var(--line-soft); color: var(--ink-secondary); font-size: 14px; font-weight: 400; line-height: 1.5; }
@@ -1331,7 +1370,11 @@ html.nav-locked { overflow: hidden; }
 .chart-note { width: 100%; max-width: var(--measure); margin: 8px 0 0; justify-self: start; color: var(--ink-secondary); font-size: 14px; line-height: 1.5; text-align: left; }
 /* Le schede di una pagina con l'anatomia nuova si seguono una sotto l'altra, anche quando fra due
    schede interattive ce n'è una fissa (gli interessi su /debito-pubblico, «Dove ti collochi?» su
-   /ricchezza); i dettagli da aprire stanno dopo, divisi da un filo. */
+   /ricchezza); i dettagli da aprire stanno dopo, divisi da un filo. Ogni scheda è una colonna sola
+   a ogni larghezza, nell'ordine in cui si legge: risposta, anni, grafico, cifre di contorno,
+   interruttore, piede. Le due colonne da 992px (testo a sinistra, grafico a destra) lasciavano
+   vuota fino a due terzi della scheda: il grafico ha un'altezza sua, la colonna del testo era molto
+   più alta. Da 768px le cifre di contorno stanno affiancate. */
 :is(.playground-split, .analysis-card) + :is(.playground-split, .analysis-card) { margin-top: 24px; }
 /* Una scheda con una cifra sola la porta in cima, come risposta: la riga delle cifre di contorno
    resta vuota e non occupa spazio. */
@@ -1341,24 +1384,28 @@ html.nav-locked { overflow: hidden; }
 .stage-units { width: 100%; margin-top: 4px; }
 .playground-split, .page-detail { scroll-margin-top: 96px; }
 .playground-split .playground-controls:empty { display: none; }
-/* Il piede in una colonna: «Metodo e limiti», la fonte e «Condividi» uno sotto l'altro, a ogni
-   larghezza, invece di una griglia a due colonne che lasciava Condividi sotto il metodo. */
-.playground-split > .playground-foot { grid-template-columns: 1fr; gap: 12px; }
+/* Il piede su una riga dove ci sta: «Metodo e limiti», la fonte e «Condividi». Aperto, il metodo
+   prende tutta la riga, e la fonte e Condividi scendono sotto il suo testo; sul telefono le tre
+   parti vanno una sotto l'altra, andando a capo. La direzione si scrive: sotto i 768px la regola
+   del piede del sito (footer) mette in colonna ogni <footer>, e in colonna la fonte, con la sua
+   base da 320px, diventava alta 320px. */
+.playground-split > .playground-foot { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+.playground-split > .playground-foot > .card-method { flex: none; margin: 0; }
+.playground-split > .playground-foot > .card-method[open] { flex-basis: 100%; }
+.playground-split > .playground-foot > p { flex: 1 1 320px; }
+/* «apri la serie ↗» non si spezza: la freccia da sola a capo non dice più che cosa apre. */
+.playground-split > .playground-foot a { white-space: nowrap; }
+/* Il grafico non va oltre i 1020px (.stage-echart): da 768px tutta la scheda tiene quella colonna,
+   così risposta, fila degli anni, grafico, cifre di contorno, interruttore e piede partono dallo
+   stesso bordo sinistro. Prima la fila degli anni delle barre e il piede stavano sul bordo della
+   scheda, 80px a sinistra del grafico. */
+@media (min-width: 768px) {
+  .playground-split > :is(.playground-head, .playground-years, .playground-stage, .playground-readout, .playground-euro, .playground-foot) { padding-inline: max(24px, calc((100% - 1020px) / 2)); }
+  .playground-split > .playground-readout > div { padding-inline: 0; }
+}
 .page-detail { margin-top: 24px; border-top: 1px solid var(--line); }
 .page-detail > summary { min-height: 44px; padding: 16px 0; color: var(--ink); cursor: pointer; }
 .page-detail[open] > summary { margin-bottom: 16px; }
-/* Da 992px la scheda va su due colonne: a sinistra la risposta, la fila degli anni, le cifre di
-   contorno, l'interruttore e il piede; a destra il grafico, che prende due terzi della larghezza.
-   Sotto resta una colonna sola, nell'ordine in cui si legge: risposta, grafico, cifre, piede. */
-@media (min-width: 992px) {
-  .playground-split { display: grid; grid-template-columns: minmax(0, 34fr) minmax(0, 66fr); grid-template-rows: auto auto auto auto 1fr; grid-template-areas: "head stage" "years stage" "readout stage" "euro stage" "foot stage"; }
-  .playground-split > .playground-head { grid-area: head; flex-direction: column; align-items: stretch; gap: 16px; border-bottom: 0; }
-  .playground-split > .playground-stage { grid-area: stage; min-height: 0; padding: 24px; align-content: start; border-left: 1px solid var(--line); }
-  .playground-split > .playground-years { grid-area: years; }
-  .playground-split > .playground-readout { grid-area: readout; grid-template-columns: 1fr; border-top: 0; }
-  .playground-split > .playground-euro { grid-area: euro; }
-  .playground-split > .playground-foot { grid-area: foot; align-content: start; border-top: 1px solid var(--line); }
-}
 
 /* Un piccolo vocabolario di forme riusato dalle storie. */
 .flow-steps { width: min(100%, 1020px); display: grid; grid-template-columns: repeat(var(--steps, 4), 1fr); gap: 32px; align-items: center; }
@@ -1382,9 +1429,11 @@ html.nav-locked { overflow: hidden; }
 .stack-legend { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; }
 .stack-legend button { padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--ink); background: var(--card); font-size: 14px; font-weight: 700; cursor: pointer; }
 .stack-legend button.selected { color: var(--on-selected); border-color: var(--selected); background: var(--selected); }
+/* Sotto le barre, la riga che dice di chi sono le quote: allineata alle barre e ai pulsanti. */
+.bar-list-note { width: min(100%, 1020px); margin: 8px 0 0; color: var(--ink-secondary); font-size: 14px; line-height: 1.5; }
 /* I pulsanti sotto le barre categoriali: stessa scelta che si fa toccando una barra, ma
-   raggiungibile con Tab, con un bersaglio da 44px e con l'importo in euro sempre scritto,
-   anche sotto i 520px dove sulla barra resta la sola percentuale. */
+   raggiungibile con Tab, con un bersaglio da 44px e con l'importo in euro, che sulla barra non
+   c'è: lì c'è la quota. */
 .bar-list-legend { width: min(100%, 1020px); margin-top: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 8px; }
 .bar-list-legend button { min-height: 44px; padding: 8px 12px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); color: var(--ink); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
 .bar-list-legend button b { font-weight: 700; }
@@ -1392,7 +1441,6 @@ html.nav-locked { overflow: hidden; }
 .bar-list-legend button[aria-pressed="true"] { color: var(--on-selected); border-color: var(--selected); background: var(--selected); }
 .bar-list-legend button[aria-pressed="true"] span { color: var(--on-selected); }
 .bar-list-detail { width: min(100%, 1020px); margin-top: 4px; padding: 16px 20px; border-left: var(--callout-rule) solid var(--primary); border-radius: 0 var(--radius) var(--radius) 0; background: var(--card); box-shadow: var(--elevation-medium); }
-.bar-list-detail b { display: block; margin-bottom: 4px; color: var(--primary); font-size: 12px; font-weight: 700; }
 .bar-list-detail p { margin: 0; color: var(--ink); font-size: 14px; line-height: 1.4; }
 /* Scena "E se le case valessero di più?": per ogni fascia due barrette, la quota di
    oggi (grigia) e quella simulata (primaria), con i numeri sempre in testo pieno accanto. */
@@ -1525,8 +1573,11 @@ i.mix-financial { background: var(--stack-3); }
 .tax-facts { margin: 40px 0 0; }
 .tax-facts:empty { display: none; }
 .tax-facts .eyebrow { margin-bottom: 16px; }
-.tax-facts-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-.tax-facts-grid article { padding: 20px 24px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+/* Le quattro tessere hanno testi lunghi da una a cinque righe: in una griglia a due colonne la
+   più corta restava vuota per un terzo accanto alla più lunga. In due colonne di testo ognuna è
+   alta quanto il suo contenuto e le colonne si pareggiano da sole. */
+.tax-facts-grid { columns: 2; column-gap: 16px; }
+.tax-facts-grid article { break-inside: avoid; margin-bottom: 16px; padding: 20px 24px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
 .tax-facts-grid span { display: block; color: var(--primary); font-size: 12px; font-weight: 700; }
 .tax-facts-grid h4 { margin: 8px 0 8px; }
 .tax-facts-grid p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
@@ -1760,7 +1811,6 @@ dialog h3 { margin-top: 32px; }
   .theme-pill:nth-child(3) { border-right: 0; }
   .theme-pill:nth-child(-n+3) { border-bottom: 1px solid var(--line); }
   .dataset-grid { grid-template-columns: 1fr 1fr; }
-  .history-panel { grid-template-columns: .4fr .6fr; gap: 32px; }
   .inflation-panel { grid-template-columns: 1fr; gap: 24px; }
   .inflation-panel.open { max-height: 900px; }
   .driver-list { grid-template-columns: 1fr; }
@@ -1847,6 +1897,12 @@ dialog h3 { margin-top: 32px; }
     padding: 8px 16px 16px; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--elevation-medium);
   }
 }
+/* «Un dato, tanti anni» fino a 1199px: una colonna sola, come sul telefono. Affiancati, sotto 1200px il
+   testo va a capo più volte ed è più alto del grafico: a 820px la colonna di destra restava vuota
+   per 165px (il 24% della scheda), a 1000px in inglese per 144px. */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .history-panel { grid-template-columns: 1fr; grid-template-areas: "copy" "visual" "readout"; row-gap: 32px; }
+}
 
 @media (max-width: 767px) {
   .hero { width: calc(100% - 32px); min-height: auto; padding: 24px 0 16px; }
@@ -1859,15 +1915,14 @@ dialog h3 { margin-top: 32px; }
   .tax-inputs { position: static; gap: 12px; }
   .tax-receipt { padding: 16px 20px 16px; }
   .tax-receipt-empty { min-height: 440px; }
-  .tax-facts-grid { grid-template-columns: 1fr; }
+  .tax-facts-grid { columns: 1; }
   .next-grid { grid-template-columns: 1fr; }
   .execution-grid { grid-template-columns: 1fr; }
   .accounts-section { padding-top: 16px; }
   .analysis-section { padding-top: 0; }
   .trend-section { padding: 0 16px var(--section-pad); }
   .account-head { padding: 16px 16px 4px; }
-  .sankey-toolbar { padding: 12px 16px; flex-wrap: wrap; gap: 8px 16px; }
-  .sankey-toolbar .sankey-toolbar-actions { flex-wrap: wrap; }
+  .sankey-toolbar { padding: 12px 16px; }
   .sankey-hint { display: none; }
   /* Il suggerimento torna quando il diagramma è davvero in pagina (flusso completo aperto). */
   .sankey-shell.show-full-flow .sankey-hint { display: inline; }
@@ -2030,19 +2085,10 @@ dialog h3 { margin-top: 32px; }
 .europe-country-picker fieldset p { grid-column: 1 / -1; margin: 8px 0 0; color: var(--muted); font-size: 14px; }
 [data-coverage]:empty, [data-missing]:empty, [data-flags]:empty, [data-history-empty]:empty { display: none; }
 [data-ranking-subject]:empty, [data-history-subject]:empty, [data-history-flags]:empty, [data-ranking-table-note]:empty, [data-history-table-note]:empty { display: none; }
+/* La classifica e la serie storica stanno una sotto l'altra a ogni larghezza, come le schede del
+   sito. Affiancate da 992px si allungavano alla stessa altezza: con la storia aperta (e le sue
+   tabelle) la classifica restava vuota per quasi metà della sua altezza (935px a 1280px). */
 @media (min-width: 992px) {
-  /* I due pannelli stanno sulla stessa riga: si allungano insieme, così i bordi inferiori
-     si allineano. Prima erano align-items: start e ognuno prendeva l'altezza del suo contenuto.
-     Il pannello storico è un <details>: quando lo si chiude torna alto quanto la sua riga, o
-     resterebbe una scatola alta e vuota. */
-  .europe-visuals { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: stretch; }
-  .europe-visuals .europe-history-panel:not([open]) { align-self: start; }
-  .europe-history-panel { margin-top: 0; }
-  /* Con i due pannelli alti uguali, il più corto lasciava la fonte a metà scatola e un
-     vuoto sotto. Lo spazio in più va all'apertura della tabella, così le due note di
-     fonte finiscono appaiate in fondo. */
-  .europe-visuals > .europe-panel { display: flex; flex-direction: column; }
-  .europe-visuals > .europe-panel > .europe-history-details { margin-bottom: auto; }
   .europe-answer { grid-template-columns: 1fr 2fr; }
 }
 
@@ -2096,8 +2142,6 @@ dialog h3 { margin-top: 32px; }
   .account-ledger-group h3 { margin: 0; }
   .account-ledger-group h3 strong { display: block; font-size: 24px; color: var(--primary); }
   .account-ledger-change { margin: 1px 0 8px; font-size: 14px; color: var(--muted); }
-  /* Un calo sull'anno prima («−3,6% rispetto al 2022»): il negativo scritto a parole. */
-  .account-ledger-change.is-negative { color: var(--negative-ink); }
   .account-ledger button { width: 100%; min-height: 48px; border: 0; padding: 8px 0; background: transparent; color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
   [data-ledger-row] > span:first-child { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
   [data-ledger-row] b { flex-shrink: 0; font-size: 14px; }
@@ -2305,7 +2349,13 @@ dialog h3 { margin-top: 32px; }
 .regions-chart.tall { height: 600px; }
 /* I comandi di una scheda stanno sotto il grafico, nel posto della fila degli anni: i menu sono
    scatole affiancate finché c'è spazio, le pillole (Mostra, Misura) larghe quanto i loro nomi. */
-.regions-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); align-items: start; gap: 12px; }
+.regions-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 280px)); align-items: start; gap: 12px; }
+/* Con le schede a una colonna il menu dell'anno, da solo nel suo posto, si allargava a tutta la
+   scheda (1.180px a 1280): le colonne si fermano a 280px, e da 768px il posto dei comandi si allinea
+   alla colonna del grafico, come il palco. */
+@media (min-width: 768px) {
+  .playground-split > .playground-years.regions-controls { padding-inline: max(16px, calc((100% - 1020px) / 2)); }
+}
 .regions-controls .view-switch { grid-column: 1 / -1; justify-self: start; max-width: 100%; }
 .regions-stage-inner > .regions-controls { margin-top: 16px; }
 /* La tabella sta nel piede della scheda, che è una griglia: senza min-width: 0 la colonna si
@@ -2451,11 +2501,13 @@ dialog h3 { margin-top: 32px; }
   .coverage-cell::before { content: attr(data-label) ": "; color: var(--muted); font-weight: 700; }
 }
 
-/* Home (index.html): correzioni della critica di design sulla scheda del conto,
-   sul pannello storico e sulla scheda delle bolle. */
+/* Home (index.html): correzioni della critica di design sulla scheda del conto e sul
+   pannello storico. */
 /* La frase di lettura del grafico storico era solo per i lettori di schermo: senza
-   toccare il grafico nessun valore era leggibile in nessun altro modo. */
-.history-summary-note { margin: 12px 0 0; color: var(--on-dark-soft); font-size: 14px; }
+   toccare il grafico nessun valore era leggibile in nessun altro modo. Sta nella colonna del
+   testo, sotto la scelta del dato: sotto il grafico allungava la colonna di destra e lasciava
+   vuota quella di sinistra (oltre il 20% della scheda a 1440px). */
+.history-summary-note { margin: 16px 0 0; color: var(--on-dark-soft); font-size: 14px; }
 /* I due confronti sotto il grafico sono calcoli del portale, non righe della fonte. */
 .history-comparison-note { grid-column: 1 / -1; margin: 0; color: var(--on-dark-muted); font-size: 12px; }
 
@@ -2495,10 +2547,6 @@ dialog h3 { margin-top: 32px; }
 /* ── Pagina Ricchezza (/ricchezza) ──────────────────────────────────────────────
    Regole della sola pagina della ricchezza, aggiunte dopo la critica di design.
    Le regole condivise restano quelle scritte sopra: qui non si riscrive niente. */
-
-/* Il titolo di sezione è passato da <h2> a <h1> (la pagina non aveva nessun h1), quindi
-   i titoli interni scendono a <h2> per non saltare un livello. Le misure condivise sono
-   scritte sugli <h3>: queste tre righe le ridanno agli <h2> della sola pagina. */
 
 /* Il pulsante "Usa il patrimonio mediano" era alto 37px: sotto il minimo da dito di 44px,
    ed è uno dei due comandi principali della prima metà della pagina. Da disattivato resta
@@ -2726,7 +2774,7 @@ i.mix-financial { background: var(--accent); }
 .journey-chip:hover { border-color: var(--primary); }
 .journey-chip[aria-pressed="true"] { color: var(--on-primary); border-color: var(--primary); background: var(--primary); }
 .journey-chip[aria-pressed="true"] small { color: var(--on-primary); }
-[data-euro-journey] :is(button, summary, a):focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-offset); }
+[data-euro-journey] :is(button, summary, a, .journey-chart):focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-offset); }
 
 .journey-stage { padding: 16px; display: grid; gap: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
 .journey-coins-wrap { width: 100%; max-width: 460px; min-width: 0; margin-inline: auto; }
@@ -2925,10 +2973,15 @@ i.mix-financial { background: var(--accent); }
 .vocabulary-group { margin-top: 48px; }
 .vocabulary-group h2, .vocabulary-method h2 { margin: 0 0 8px; }
 .vocabulary-entry { padding: 24px 0; border-top: 1px solid var(--line); scroll-margin-top: 88px; }
-.vocabulary-entry:target { box-shadow: inset 0 3px 0 var(--primary); }
-.vocabulary-entry h3 { margin: 0 0 8px; }
-.vocabulary-entry:target h3 { color: var(--primary); }
-.vocabulary-official { display: block; margin-top: 2px; color: var(--muted); font-family: var(--font-sans); font-size: 14px; font-weight: 400; font-style: italic; letter-spacing: 0; }
+/* La voce cercata: :target quando il lettore tocca un'ancora nella pagina, .is-target quando
+   arriva da una glossa di un'altra pagina (le voci si disegnano dopo che il browser ha già
+   risolto l'ancora, e :target resterebbe vuoto). Una fascia tenue con il filo blu in alto. */
+.vocabulary-entry:is(:target, .is-target) { margin-inline: -16px; padding-inline: 16px; background: var(--surface-soft); box-shadow: inset 0 3px 0 var(--primary); }
+.vocabulary-term { margin-bottom: 8px; }
+.vocabulary-entry h3 { margin: 0; }
+.vocabulary-entry:is(:target, .is-target) h3 { color: var(--primary); }
+.vocabulary-official { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+.vocabulary-official span { font-style: italic; }
 .vocabulary-definition { max-width: var(--measure); margin: 0 0 8px; }
 .vocabulary-where { max-width: var(--measure); margin: 0; color: var(--ink-secondary); font-size: 14px; }
 .vocabulary-where span { color: var(--muted); font-weight: 700; }
@@ -2937,8 +2990,8 @@ i.mix-financial { background: var(--accent); }
 .vocabulary-example-toggle:focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-offset); }
 @media (min-width: 992px) {
   .vocabulary-entry { display: grid; grid-template-columns: minmax(200px, 280px) minmax(0, 1fr); column-gap: 40px; align-items: start; }
-  .vocabulary-entry > h3 { grid-column: 1; grid-row: 1 / span 4; margin: 0; }
-  .vocabulary-entry > :not(h3) { grid-column: 2; }
+  .vocabulary-entry > .vocabulary-term { grid-column: 1; grid-row: 1 / span 4; margin: 0; }
+  .vocabulary-entry > :not(.vocabulary-term) { grid-column: 2; }
 }
 /* L'esempio: un cursore, la risposta grande, un disegno fatto di barre HTML e la nota con la
    fonte. Sta sul fondo tenue delle fasce, come i riquadri di metodo delle altre pagine. */
@@ -2976,7 +3029,7 @@ i.mix-financial { background: var(--accent); }
 .vocabulary-tick::before { content: ""; position: absolute; top: -8px; left: 50%; width: 1px; height: 6px; background: var(--line-strong); }
 .vocabulary-irpef-lines { margin: 0 0 12px; padding: 0; display: grid; list-style: none; font-size: 14px; }
 .vocabulary-irpef-lines li { padding: 6px 0; display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line-soft); }
-.vocabulary-irpef-lines b { font-family: var(--font-mono); font-weight: 500; text-align: right; }
+.vocabulary-irpef-lines b { font-family: var(--font-mono); font-weight: 500; text-align: right; white-space: nowrap; }
 .vocabulary-irpef-lines li.is-empty { color: var(--muted); }
 .vocabulary-method { max-width: 960px; margin-top: 56px; padding-top: 32px; border-top: 1px solid var(--line); }
 .vocabulary-method > p { max-width: var(--measure); color: var(--ink-secondary); }
