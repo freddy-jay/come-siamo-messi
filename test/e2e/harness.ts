@@ -129,7 +129,7 @@ export const MENU_PAGES: readonly SitePage[] = SITE_PAGES.filter(page => page.in
 // Le misure comuni: tre larghezze, due temi, due lingue. La prima schermata è sempre 390×844.
 export const WIDTHS = [390, 820, 1280] as const;
 export const FIRST_SCREEN = { width: 390, height: 844 } as const;
-export const HEIGHTS = { 390: 844, 820: 1180, 1280: 800 } as const;
+export const HEIGHTS = { 390: 844, 820: 1180, 1280: 800, 1440: 900 } as const;
 export type Theme = "light" | "dark";
 export const THEMES: readonly Theme[] = ["light", "dark"];
 export type Lang = "it" | "en";
@@ -565,17 +565,7 @@ function measureOverflow(): OverflowReport {
 // Scorrimento orizzontale delle «Misure comuni». Con openAllDetails apre prima ogni <details> della
 // pagina (e li lascia aperti) e aspetta che i grafici dentro si ridisegnino (SITO-05, [#30]).
 export async function horizontalOverflow(page: Page, options: { readonly openAllDetails?: boolean } = {}): Promise<OverflowReport> {
-  if (options.openAllDetails === true) {
-    await page.evaluate(() => {
-      for (const details of document.querySelectorAll("details")) details.open = true;
-    });
-    // L'evento toggle arriva in un compito successivo e i grafici che si ridisegnano al toggle
-    // cambiano a loro volta l'altezza della pagina: due giri di attesa, non uno.
-    for (let round = 0; round < 2; round += 1) {
-      await page.waitForTimeout(50);
-      await settle(page);
-    }
-  }
+  if (options.openAllDetails === true) await openAllDetails(page);
   return page.evaluate(measureOverflow);
 }
 
@@ -665,6 +655,252 @@ function measureTapTargets(fieldBoxSelector: string): TapTarget[] {
 export async function tapTargets(page: Page): Promise<readonly TapTarget[]> {
   await scrollToTop(page);
   return page.evaluate(measureTapTargets, FIELD_BOX_SELECTOR);
+}
+
+// ─── Impaginazione delle schede (SITO-73, SITO-74) ───────────────────────────────────────────
+
+// Le schede dei dati: quelle con la serie o le barre (.analysis-playground, anche su /regioni), le
+// schede di /lavoro, /crescita, /pressione-fiscale, del viaggio e del bilancio (.analysis-card),
+// quelle di /previsto-e-speso (.execution-card) e i due pannelli di /europa. Restano fuori le
+// schede-vetrina in griglia (carosello della home, catalogo, «Lo sapevi?», voci del vocabolario):
+// la griglia le allunga all'altezza della vicina, e il vuoto in fondo viene da lì, non da loro.
+export const CARD_SELECTOR = "main :is(.analysis-playground, .analysis-card, .execution-card, .europe-panel)";
+
+// Apre ogni <details> della pagina e aspetta che i grafici dentro si ridisegnino. Li lascia aperti.
+export async function openAllDetails(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    for (const details of document.querySelectorAll("details")) details.open = true;
+  });
+  // L'evento toggle arriva in un compito successivo e i grafici che si ridisegnano al toggle
+  // cambiano a loro volta l'altezza della pagina: due giri di attesa, non uno.
+  for (let round = 0; round < 2; round += 1) {
+    await page.waitForTimeout(50);
+    await settle(page);
+  }
+}
+
+// Una scheda misurata da deadSpace(): la fascia vuota più alta che trova in una delle sue colonne.
+export interface DeadSpaceCard {
+  readonly card: string;
+  readonly width: number;
+  readonly height: number;
+  readonly emptyPx: number;
+  // emptyPx in percento dell'altezza della scheda.
+  readonly emptyPct: number;
+  // Dove sta la fascia, in px dal bordo della scheda: «colonna 413–1214, da 330 a 956».
+  readonly where: string;
+  // emptyPx entro il 20% dell'altezza della scheda e entro 200 px (SITO-73).
+  readonly ok: boolean;
+}
+
+interface CardMeasureArgs {
+  readonly cardSelector: string;
+  readonly limitRatio: number;
+  readonly limitPx: number;
+}
+
+// Eseguita nella pagina. Le colonne di una scheda sono i suoi figli diretti raggruppati per bordo
+// sinistro (scendendo nei contenitori che hanno un figlio solo). Il contenuto è quello che si vede:
+// i pezzi di testo, le immagini, gli SVG e i canvas dei grafici, i comandi, e gli elementi senza
+// figli che dipingono qualcosa (sfondo o bordo). Per ogni colonna si proietta in verticale il
+// contenuto che le sta sopra e si cerca il tratto più alto senza nulla, dentro il bordo interno
+// della scheda: è la fascia vuota. Un contenitore vuoto non è contenuto, quindi non copre niente.
+function measureDeadSpace(args: CardMeasureArgs): DeadSpaceCard[] {
+  const visible = (element: Element): boolean => element.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+  const describe = (element: Element): string => {
+    const classes = [...element.classList]
+      .slice(0, 2)
+      .map(name => `.${name}`)
+      .join("");
+    return `${element.tagName.toLowerCase()}${element.id === "" ? "" : `#${element.id}`}${classes}`;
+  };
+  // Un antenato largo o alto al più un pixel (.visually-hidden) nasconde quello che contiene.
+  const clippedAway = (element: Element, card: Element): boolean => {
+    for (let node: Element | null = element; node !== null && node !== card; node = node.parentElement) {
+      const rect = node.getBoundingClientRect();
+      if (rect.width <= 1 || rect.height <= 1) return true;
+    }
+    return false;
+  };
+  const paints = (element: Element): boolean => {
+    const style = getComputedStyle(element);
+    const hasBackground = style.backgroundColor !== "rgba(0, 0, 0, 0)" && style.backgroundColor !== "transparent";
+    const hasBorder = [style.borderTopWidth, style.borderRightWidth, style.borderBottomWidth, style.borderLeftWidth].some(
+      width => Number.parseFloat(width) > 0
+    );
+    return hasBackground || style.backgroundImage !== "none" || hasBorder;
+  };
+  const graphic = "img, svg, canvas, video, iframe, input, select, textarea, button, hr, progress, meter, object";
+  const results: DeadSpaceCard[] = [];
+  for (const card of document.querySelectorAll(args.cardSelector)) {
+    if (!visible(card)) continue;
+    const box = card.getBoundingClientRect();
+    if (box.width < 50 || box.height < 50) continue;
+    const style = getComputedStyle(card);
+    const innerTop = box.top + Number.parseFloat(style.paddingTop) + Number.parseFloat(style.borderTopWidth);
+    const innerBottom = box.bottom - Number.parseFloat(style.paddingBottom) - Number.parseFloat(style.borderBottomWidth);
+    const laidOut = (element: Element): Element[] =>
+      [...element.children].filter(child => {
+        const position = getComputedStyle(child).position;
+        return visible(child) && child.getBoundingClientRect().height > 0 && position !== "absolute" && position !== "fixed";
+      });
+    let root: Element = card;
+    let children = laidOut(root);
+    while (children.length === 1 && children[0] !== undefined) {
+      root = children[0];
+      children = laidOut(root);
+    }
+    const columns = new Map<number, { left: number; right: number }>();
+    for (const child of children) {
+      const rect = child.getBoundingClientRect();
+      const key = Math.round(rect.left);
+      const known = columns.get(key);
+      if (known === undefined || rect.right < known.right) columns.set(key, { left: rect.left, right: rect.right });
+    }
+    if (columns.size === 0) columns.set(Math.round(box.left), { left: box.left, right: box.right });
+    const content: DOMRect[] = [];
+    const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+      const parent = node.parentElement;
+      if (node.textContent === null || node.textContent.trim() === "" || parent === null || !visible(parent) || clippedAway(parent, card)) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const rect = range.getBoundingClientRect();
+      if (rect.width >= 1 && rect.height >= 1) content.push(rect);
+    }
+    for (const element of card.querySelectorAll("*")) {
+      if (!element.matches(graphic) && (element.children.length > 0 || !paints(element))) continue;
+      if (!visible(element) || clippedAway(element, card)) continue;
+      const rect = element.getBoundingClientRect();
+      if (rect.width >= 2 && rect.height >= 2) content.push(rect);
+    }
+    let worst = 0;
+    let where = "";
+    for (const column of columns.values()) {
+      const spans = content
+        .filter(rect => rect.right > column.left + 1 && rect.left < column.right - 1)
+        .map(rect => ({ top: Math.max(rect.top, innerTop), bottom: Math.min(rect.bottom, innerBottom) }))
+        .filter(span => span.bottom > span.top)
+        .sort((a, b) => a.top - b.top);
+      let cursor = innerTop;
+      let gap = 0;
+      let gapStart = innerTop;
+      for (const span of spans) {
+        if (span.top - cursor > gap) {
+          gap = span.top - cursor;
+          gapStart = cursor;
+        }
+        cursor = Math.max(cursor, span.bottom);
+      }
+      if (innerBottom - cursor > gap) {
+        gap = innerBottom - cursor;
+        gapStart = cursor;
+      }
+      if (gap > worst) {
+        worst = gap;
+        where = `colonna ${Math.round(column.left - box.left)}–${Math.round(column.right - box.left)}, da ${Math.round(gapStart - box.top)} a ${Math.round(gapStart + gap - box.top)}`;
+      }
+    }
+    results.push({
+      card: describe(card),
+      width: Math.round(box.width),
+      height: Math.round(box.height),
+      emptyPx: Math.round(worst),
+      emptyPct: Math.round((100 * worst) / box.height),
+      where,
+      ok: worst <= Math.min(args.limitRatio * box.height, args.limitPx)
+    });
+  }
+  return results;
+}
+
+// SITO-73: apre ogni <details>, poi misura in ogni scheda (CARD_SELECTOR, o cardSelector) la fascia
+// vuota più alta. Le schede in difetto: `.filter(card => !card.ok)`.
+export async function deadSpace(page: Page, options: { readonly cardSelector?: string } = {}): Promise<readonly DeadSpaceCard[]> {
+  await openAllDetails(page);
+  return page.evaluate(measureDeadSpace, { cardSelector: options.cardSelector ?? CARD_SELECTOR, limitRatio: 0.2, limitPx: 200 });
+}
+
+// Una cifra con unità che compare in una scheda più volte del consentito.
+export interface RepeatedFigure {
+  readonly card: string;
+  // Come compare la prima volta, spazi ridotti: «319,3 mld €», «47,6%», «€319.3bn».
+  readonly figure: string;
+  readonly count: number;
+}
+
+// Eseguita nella pagina. Il testo visibile di ogni scheda, compresi i <text> degli SVG dei grafici,
+// raccolto per blocchi (un elemento che non è inline, un pulsante, un <text> SVG) così che
+// «<b>319,3</b> mld €» resti una cifra sola; il testo nascosto (display, visibility, opacità,
+// .visually-hidden) non conta, e nemmeno le celle delle tabelle, che danno ogni valore nella sua
+// casella. Conta una cifra scritta come dato: con la sua unità (€, %, punti, mld, mln, mila, milioni,
+// miliardi, bn, m, k, million, billion, thousand) e con la virgola decimale, il separatore delle
+// migliaia o una scala. Anni, numeri nudi e percentuali intere che nominano un gruppo («il 10% più
+// ricco», «oltre il 40% del reddito») non contano.
+function measureRepeatedFigures(args: { readonly cardSelector: string; readonly maxRepeats: number }): RepeatedFigure[] {
+  const visible = (element: Element): boolean => element.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+  const describe = (element: Element): string => {
+    const classes = [...element.classList]
+      .slice(0, 2)
+      .map(name => `.${name}`)
+      .join("");
+    return `${element.tagName.toLowerCase()}${element.id === "" ? "" : `#${element.id}`}${classes}`;
+  };
+  const clippedAway = (element: Element, card: Element): boolean => {
+    for (let node: Element | null = element; node !== null && node !== card; node = node.parentElement) {
+      const rect = node.getBoundingClientRect();
+      if (rect.width <= 1 || rect.height <= 1) return true;
+    }
+    return false;
+  };
+  const blockOf = (element: Element, card: Element): Element => {
+    const svgText = element.closest("text");
+    if (svgText !== null && card.contains(svgText)) return svgText;
+    for (let node: Element | null = element; node !== null && node !== card; node = node.parentElement) {
+      const display = getComputedStyle(node).display;
+      if (display !== "inline" && display !== "contents") return node;
+    }
+    return card;
+  };
+  const figure =
+    /(?<![\p{L}\p{N}.,])[-+−]?(?:€ ?)?\d+(?:[.,]\d+)*(?: ?(?:mld|mln|mila|milioni|miliardi|bn|m|k|million|billion|thousand)(?!\p{L}))?(?: ?(?:€|%|punti(?!\p{L})|points(?!\p{L})|pp(?!\p{L})))?/gu;
+  const hasUnit = /€|%|\p{L}/u;
+  const isDatum = /\d[.,]\d|\p{L}/u;
+  const results: RepeatedFigure[] = [];
+  for (const card of document.querySelectorAll(args.cardSelector)) {
+    if (!visible(card)) continue;
+    const blocks = new Map<Element, string>();
+    const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+      const parent = node.parentElement;
+      if (node.textContent === null || parent?.closest("td, th") !== null) continue;
+      if (!visible(parent) || clippedAway(parent, card)) continue;
+      const block = blockOf(parent, card);
+      blocks.set(block, `${blocks.get(block) ?? ""}${node.textContent}`);
+    }
+    const counts = new Map<string, { figure: string; count: number }>();
+    for (const text of blocks.values()) {
+      const normalized = text.replace(/\s+/g, " ");
+      for (const match of normalized.matchAll(figure)) {
+        const found = match[0].trim();
+        if (!hasUnit.test(found) || !isDatum.test(found)) continue;
+        const key = found.replace(/\s+/g, "").replaceAll("−", "-");
+        const known = counts.get(key);
+        counts.set(key, { figure: known?.figure ?? found, count: (known?.count ?? 0) + 1 });
+      }
+    }
+    for (const { figure: shown, count } of counts.values()) {
+      if (count > args.maxRepeats) results.push({ card: describe(card), figure: shown, count });
+    }
+  }
+  return results;
+}
+
+// SITO-74: apre ogni <details>, poi conta in ogni scheda le cifre con unità, anche nei grafici. Vuoto =
+// nessuna cifra compare più di due volte nella stessa scheda (la risposta e il grafico).
+export async function repeatedFigures(page: Page, options: { readonly cardSelector?: string } = {}): Promise<readonly RepeatedFigure[]> {
+  await openAllDetails(page);
+  return page.evaluate(measureRepeatedFigures, { cardSelector: options.cardSelector ?? CARD_SELECTOR, maxRepeats: 2 });
 }
 
 // ─── Condividi, appunti, snapshot ────────────────────────────────────────────────────────────
