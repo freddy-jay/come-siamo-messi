@@ -315,7 +315,9 @@ void test("la pagina delle pensioni apre con la risposta e tiene schede e dettag
   for (const page of ["../public/pensioni.html", "../public/en/pensioni.html"]) {
     const html = await readFile(new URL(page, import.meta.url), "utf8");
     assert.match(html, /id="pensioni"/);
-    assert.match(html, /<b id="pensioni-intro-answer"><\/b>/, `${page}: la frase-risposta la scrive il codice dai dati`);
+    // La frase-risposta viene dai dati ma è già nell'HTML: la scrive scripts/build-leads.ts dopo ogni
+    // sync (test/leads.test.ts controlla che sia quella dello snapshot), e il codice la riscrive uguale.
+    assert.match(html, /<b id="pensioni-intro-answer" data-lead="pensions">[^<]*\d[^<]*<\/b>/, `${page}: la frase-risposta, con la cifra, sta già nell'HTML`);
     assert.match(html, /ESSPROS \([^)]+\)/, `${page}: ESSPROS spiegato fra parentesi la prima volta`);
     assert.doesNotMatch(html, /id="value-mode-switch"/, `${page}: il comando in cima alla pagina è l’interruttore dentro le schede`);
     assert.doesNotMatch(html, /id="pensions-deck"|role="tablist"|class="section-links"/, `${page}: niente mazzo né ancore sotto la prima scheda`);
@@ -347,7 +349,9 @@ void test("la pagina delle pensioni apre con la risposta e tiene schede e dettag
 // del lettore. Con i valori di partenza scritti nella scelta, il link IT/EN di una pagina mai
 // toccata portava ?scene=spend, e quello di chi aveva scelto un anno portava anche ?voce=contributions.
 void test("le scene delle pensioni non scrivono i valori di partenza nella scelta del lettore", async () => {
-  const source = await readFile(new URL("../src/site/app/pensions.ts", import.meta.url), "utf8");
+  // La scheda degli occupati sta in un modulo suo (app/pensions-workers.ts): le scene si contano in tutti e due.
+  const files = ["../src/site/app/pensions.ts", "../src/site/app/pensions-workers.ts"];
+  const source = (await Promise.all(files.map(path => readFile(new URL(path, import.meta.url), "utf8")))).join("\n");
   const calls = [...source.matchAll(/pensionSelection\(ctx, "[a-z]+"([^)]*)\)/g)];
   assert.equal(calls.length, 5, "una chiamata per scena");
   for (const call of calls) assert.equal(call[1], "", `${call[0]}: i valori di partenza si leggono con un ripiego, non si scrivono nella scelta`);

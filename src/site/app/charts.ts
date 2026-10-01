@@ -27,7 +27,7 @@ import {
 } from "../chart-theme.ts";
 import { t } from "./i18n.ts";
 import { inflationCoverageNote, realFactor, samePriceBasis } from "./inflation.ts";
-import { echartsLibrary } from "../echarts.ts";
+import { drawWhenEchartsArrives, echartsLibrary } from "../echarts.ts";
 import { createYearControls, mountYearControls } from "./chart-controls.ts";
 import { readChartCompare, writeChartCompare } from "./chart-state.ts";
 import type {
@@ -81,9 +81,7 @@ export interface TimeLineOptions {
   // allora il loro grafico resta com'era. La riga «anno · valore» sopra la tela della PR #24 non
   // c'è: nelle schede di /pensioni la risposta sopra il grafico dice già anno e valore scelti.
   readonly anatomy?: boolean | undefined;
-  // Perché un anno non ha il valore, per il riquadro di «Confronta due anni» quando uno dei due anni
-  // è un buco della serie: la scheda sa quale dato manca, il grafico no. Senza, il riquadro resta
-  // nascosto come prima.
+  // Perché un anno è un buco della serie, per il riquadro del confronto (facoltativo).
   readonly missingNote?: ((year: number) => string) | undefined;
 }
 
@@ -184,9 +182,7 @@ function compareSummary(
 ): string | null {
   const [start, end] = fromIndex <= toIndex ? [points[fromIndex], points[toIndex]] : [points[toIndex], points[fromIndex]];
   if (!start || !end) return null;
-  // Uno dei due anni è un buco della serie: la differenza non si calcola. Se la scheda sa dire
-  // quale dato manca lo si scrive in una riga, e la fascia del confronto resta disegnata; se non lo
-  // sa, il riquadro resta nascosto come prima.
+  // Un anno senza valore: niente differenza, una riga col dato che manca se la scheda la sa dire.
   if (!isFiniteValue(start.value) || !isFiniteValue(end.value)) {
     if (!missingNote) return null;
     const notes = [start, end].filter(point => !isFiniteValue(point.value)).map(point => missingNote(point.year));
@@ -294,8 +290,14 @@ export function renderEchartsTimeLine(
     anatomy = false,
     missingNote = null
   } = options;
+  if (!container) return;
   const library = echartsLibrary();
-  if (!library || !container) return;
+  if (!library) {
+    drawWhenEchartsArrives(container, () => {
+      renderEchartsTimeLine(ctx, container, points, selectedYear, options);
+    });
+    return;
+  }
   const theme = siteTheme();
   // Con la rivalutazione accesa, gli anni che l'indice ISTAT non copre restano in euro come
   // pubblicati: non si nascondono, si disegnano tratteggiati su una serie loro, e la linea si
@@ -669,8 +671,14 @@ export interface MiniBarOptions {
 }
 
 export function renderEchartsSparkline(container: HTMLElement | null, bars: readonly MiniBar[], options: MiniBarOptions): void {
+  if (!container || !bars.length) return;
   const library = echartsLibrary();
-  if (!library || !container || !bars.length) return;
+  if (!library) {
+    drawWhenEchartsArrives(container, () => {
+      renderEchartsSparkline(container, bars, options);
+    });
+    return;
+  }
   const { ariaTitle, formatValue, axis = false, highlight, shape = "bars" } = options;
   const chart = chartFor(library, container);
   const theme = siteTheme();
@@ -801,8 +809,14 @@ export function mountStackedBar(
   onSelectKey: (key: string) => void
 ): void {
   const node = stage.querySelector(".stack-echart");
+  if (node === null) return;
   const library = echartsLibrary();
-  if (!library || node === null) return;
+  if (!library) {
+    drawWhenEchartsArrives(node, () => {
+      mountStackedBar(ctx, stage, items, selectedKey, onSelectKey);
+    });
+    return;
+  }
   const container = mustBe(node, HTMLElement, ".stack-echart");
   const chart = chartFor(library, container);
   const theme = siteTheme();
@@ -928,8 +942,14 @@ export function mountCategoryBars(
   onSelectKey: (key: string) => void
 ): void {
   const node = stage.querySelector(".stage-echart");
+  if (node === null) return;
   const library = echartsLibrary();
-  if (!library || node === null) return;
+  if (!library) {
+    drawWhenEchartsArrives(node, () => {
+      mountCategoryBars(ctx, stage, items, selectedKey, onSelectKey);
+    });
+    return;
+  }
   const container = mustBe(node, HTMLElement, ".stage-echart");
   const chart = chartFor(library, container);
   const theme = siteTheme();
