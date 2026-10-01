@@ -2927,15 +2927,19 @@ i.mix-financial { background: var(--accent); }
 .journey-chart.is-empty { height: auto; }
 
 .journey-laws { margin: 0 0 16px; padding-left: 18px; }
-.journey-laws a, [data-euro-journey] .card-method a { overflow-wrap: anywhere; }
+/* Nel metodo i link sono norme lunghe: vanno a capo. La regola del piede (a capo vietato, per la
+   freccia della fonte) a 390px le faceva uscire dalla scheda. */
+.journey-laws a, [data-euro-journey] .card-method a { white-space: normal; overflow-wrap: anywhere; }
 
 @media (prefers-reduced-motion: reduce) {
   .journey-coin { transition: none; }
   .journey-coins.is-playing .journey-coin.is-revealed { animation: none; }
 }
 @media (max-width: 767px) {
-  .journey-chart { width: calc(100% + 24px); height: 300px; margin-inline: -12px; }
-  .journey-chart.is-empty { width: 100%; margin-inline: 0; }
+  /* Sul telefono il grafico prende 12px per lato dal margine della scheda; il prefisso batte il
+     margine zero che il palco del viaggio dà ai suoi figli. */
+  [data-euro-journey] .journey-chart { width: calc(100% + 24px); height: 300px; margin-inline: -12px; }
+  [data-euro-journey] .journey-chart.is-empty { width: 100%; margin-inline: 0; }
 }
 @media (min-width: 768px) {
   .journey-chips { grid-template-columns: repeat(4, minmax(0, 1fr)); }
