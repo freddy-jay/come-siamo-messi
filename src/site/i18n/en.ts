@@ -1292,7 +1292,6 @@ export const EN: Readonly<Record<string, string>> = {
   "governo {0}": "{0} government",
   oggi: "today",
   "Evidenzia un governo": "Highlight a government",
-  "Fonte e metodo": "Source and method",
   "Ogni periodo è assegnato al governo rimasto in carica per più giorni al suo interno; il punto zero di un governo è l’ultimo periodo concluso prima dell’insediamento. Il primo dato può essere ereditato; shock esterni, come la pandemia del 2020, e la composizione del Parlamento non sono attribuiti automaticamente al governo.":
     "Each period is assigned to the government that was in office for most of its days; a government's starting point is the last period completed before it took office. The first figure may be inherited; external shocks, such as the 2020 pandemic, and the makeup of Parliament are not automatically attributed to the government.",
   "Governi:": "Governments:",
@@ -1300,7 +1299,6 @@ export const EN: Readonly<Record<string, string>> = {
   Occupati: "Employed",
   Disoccupati: "Unemployed",
   Inattivi: "Inactive",
-  "Lavoro · dal 2009, ogni trimestre": "Jobs · since 2009, every quarter",
   "Quante persone lavorano, cercano lavoro o non lo cercano?": "How many people work, look for work or do not look for it?",
   "Come leggere le serie": "How to read the series",
   "Quante persone": "How many people",
@@ -1309,8 +1307,6 @@ export const EN: Readonly<Record<string, string>> = {
     "Employed, unemployed and inactive people in Italy, quarter by quarter, with the governments in office",
   "Occupati (15–64 anni) e disoccupati (15–74 anni) sono destagionalizzati: Eurostat toglie l’effetto delle stagioni. Gli inattivi (15–64 anni) no, perché la serie destagionalizzata non è pubblicata. Sono le serie trimestrali di Eurostat, non i dati mensili ISTAT citati dai giornali: i totali possono differire di qualche decina di migliaia.":
     "Employed (ages 15 to 64) and unemployed (ages 15 to 74) are seasonally adjusted: Eurostat removes the effect of the seasons. The inactive (ages 15 to 64) are not, because the seasonally adjusted series is not published. These are Eurostat's quarterly series, not the monthly ISTAT figures quoted by newspapers: totals may differ by a few tens of thousands.",
-  "Fonte: Eurostat, indagine sulle forze di lavoro. Le variazioni “durante il governo” sono calcolate dal portale come differenza tra l’ultimo trimestre attribuito al governo e l’ultimo trimestre concluso prima del suo insediamento.":
-    'Source: Eurostat, labour force survey. The changes "under the government" are computed by the portal as the difference between the last quarter assigned to the government and the last quarter completed before it took office.',
   "primo dato disponibile": "first available figure",
   "dal {0} al {1}": "from {0} to {1}",
   "{0} in più": "up by {0}",
@@ -1327,20 +1323,14 @@ export const EN: Readonly<Record<string, string>> = {
   "è cresciuta {0}{1}": "grew by {0}{1}",
   "è calata {0}{1}": "fell by {0}{1}",
   "è rimasta ferma": "was flat",
-  "Crescita · dal 2000, ogni trimestre": "Growth · since 2000, every quarter",
   "Quanto è cresciuto il PIL dal 2000?": "How much has GDP grown since 2000?",
-  "Fonte: Eurostat, conti nazionali trimestrali. La percentuale accanto al governo è calcolata dal portale tra l’ultimo trimestre concluso prima dell’insediamento e l’ultimo trimestre attribuito al governo.":
-    "Source: Eurostat, quarterly national accounts. The percentage next to the government is computed by the portal between the last quarter completed before it took office and the last quarter assigned to the government.",
   "Nello stesso periodo la media UE-27 {0}.": "Over the same period the EU-27 average {0}.",
   "La media UE-27, fino al {0}, {1}.": "The EU-27 average, up to {0}, {1}.",
   "{0}, con il {1}, il PIL italiano {2}.": "{0}, under the {1}, Italian GDP {2}.",
-  "Tasse · dal 1995, ogni anno": "Taxes · since 1995, every year",
   "Com’è cambiata la pressione fiscale dal 1995?": "How has the tax burden changed since 1995?",
   "Quanto pesano tasse e contributi sul PIL?": "How much do taxes and contributions weigh on GDP?",
-  "Fonte: Eurostat, entrate fiscali e contributive delle amministrazioni pubbliche. I due valori accanto al governo sono l’ultimo anno concluso prima dell’insediamento e l’ultimo anno attribuito al governo.":
-    "Source: Eurostat, tax and social contribution receipts of general government. The two values next to the government are the last year completed before it took office and the last year assigned to the government.",
-  "{0}\u00a0punti in più": "{0}\u00a0points more",
-  "{0}\u00a0punti in meno": "{0}\u00a0points less",
+  "{0}\u00a0punti percentuali in più": "{0}\u00a0percentage points more",
+  "{0}\u00a0punti percentuali in meno": "{0}\u00a0percentage points less",
   invariata: "unchanged",
   "Con il {0} la pressione fiscale è passata {1} del {2} {3} del {4}: {5}.": "Under the {0} the tax burden went from {1} in {2} to {3} in {4}: {5}.",
   "Altre domande": "Other questions",
@@ -1620,15 +1610,12 @@ export const EN: Readonly<Record<string, string>> = {
     "Three different scales: each panel fits its own numbers, so you see the movement and not the total. For the same reason, slopes cannot be compared from one panel to another.",
   "Ogni governo riparte da zero: la linea dice quante persone in più o in meno rispetto all’ultimo trimestre prima dell’insediamento. Per disoccupati e inattivi una linea che scende vuol dire meno persone in quella condizione.":
     "Every government starts again from zero: the line says how many more or fewer people there are than in the last quarter before it took office. For the unemployed and the inactive, a line going down means fewer people in that situation.",
-  "Variazioni durante il {0}, {1}: le calcola il portale sui livelli di Eurostat.":
-    "Changes during the {0}, {1}: the portal works them out from Eurostat levels.",
   "Il conteggio parte dal primo trimestre disponibile, non dall’insediamento.":
     "The count starts from the first quarter available, not from the day the government took office.",
   "Migliaia di persone, per trimestre. Il governo di ogni trimestre è un’attribuzione del portale.":
     "Thousands of people, by quarter. The government of each quarter is the portal’s own attribution.",
   "Persone in più o in meno rispetto all’ultimo trimestre prima dell’insediamento del governo di quel trimestre, in migliaia. Attribuzione e differenze sono calcoli del portale.":
     "People more or fewer than in the last quarter before that quarter’s government took office, in thousands. The attribution and the differences are the portal’s own calculations.",
-  migliaia: "thousands",
   "Il governo di ogni periodo è un’attribuzione del portale.": "The government of each period is the portal’s own attribution.",
   "Il PIL (prodotto interno lordo: il valore di tutto ciò che un paese produce in un anno) è a prezzi costanti, cioè senza l’effetto dell’inflazione. Indice: 2015 = 100, sopra 100 l’economia è più grande che nel 2015.":
     "GDP (gross domestic product: the value of everything a country produces in a year) is at constant prices, that is without the effect of inflation. Index: 2015 = 100, so above 100 the economy is larger than it was in 2015.",
@@ -1636,18 +1623,12 @@ export const EN: Readonly<Record<string, string>> = {
   "L’indice del PIL è quello pubblicato da Eurostat, a prezzi costanti e destagionalizzato, con il 2015 fissato a 100. La cronologia dei governi del portale parte da giugno 2001: i periodi precedenti restano senza fascia e, in tabella, senza governo.":
     "The GDP index is the one published by Eurostat, at constant prices and seasonally adjusted, with 2015 set to 100. The portal’s list of governments starts in June 2001: earlier periods have no band and, in the table, no government.",
   "PIL a prezzi costanti, indice 2015 = 100.": "GDP at constant prices, index 2015 = 100.",
-  "Variazione del PIL durante il {0}, {1}: la calcola il portale sull’indice di Eurostat.":
-    "Change in GDP during the {0}, {1}: the portal works it out from the Eurostat index.",
-  "Variazione del PIL durante il {0}: la calcola il portale sull’indice di Eurostat.":
-    "Change in GDP during the {0}: the portal works it out from the Eurostat index.",
   "linea spenta nel grafico": "line switched off in the chart",
   "Pressione fiscale: tutte le tasse e i contributi sociali incassati, divisi per il PIL (prodotto interno lordo: il valore di tutto ciò che il paese produce in un anno).":
     "Tax burden: all taxes and social contributions collected, divided by GDP (gross domestic product: the value of everything the country produces in a year).",
   "È la pressione fiscale come la calcola Eurostat per tutti i paesi con le stesse regole; il dato ISTAT usato nei documenti del governo italiano può differire di qualche decimale. La cronologia dei governi del portale parte da giugno 2001: i periodi precedenti restano senza fascia e, in tabella, senza governo.":
     "This is the tax burden as Eurostat calculates it for every country under the same rules; the ISTAT figure used in Italian government documents can differ by a few decimals. The portal’s list of governments starts in June 2001: earlier periods have no band and, in the table, no government.",
   "Pressione fiscale, % del PIL.": "Tax burden, % of GDP.",
-  "Pressione fiscale durante il {0}: i livelli sono di Eurostat, l’attribuzione degli anni al governo e la differenza in punti le calcola il portale.":
-    "Tax burden during the {0}: the levels come from Eurostat, while the portal works out which years belong to the government and the difference in points.",
   "{0} del {1} {2} del {3}": "from {0} in {1} to {2} in {3}",
   "Nella UE-27 è passata {0} del {1} {2} del {3}.": "In the EU-27 it went from {0} in {1} to {2} in {3}.",
 
@@ -1722,5 +1703,23 @@ export const EN: Readonly<Record<string, string>> = {
   "Eurostat segnala un’interruzione di serie in quegli anni: la linea tratteggiata la mostra.":
     "Eurostat flags a break in the series in those years: the dashed line marks it.",
   "Eurostat non segnala un’interruzione di serie in quegli anni e non ne spiega il motivo.":
-    "Eurostat flags no break in the series in those years and gives no reason for the movement."
+    "Eurostat flags no break in the series in those years and gives no reason for the movement.",
+  "Tabella dei valori, scorre se non entra": "Table of values, scrolls if it does not fit",
+  "Fonte: {0}": "Source: {0}",
+  "Le variazioni “durante il governo” sono calcolate dal portale come differenza tra l’ultimo trimestre attribuito al governo e l’ultimo trimestre concluso prima del suo insediamento.":
+    'The changes "under the government" are computed by the portal as the difference between the last quarter assigned to the government and the last quarter completed before it took office.',
+  "Eurostat, indagine sulle forze di lavoro": "Eurostat, labour force survey",
+  "calcolo del portale sui livelli di Eurostat": "portal calculation on Eurostat levels",
+  "Occupati durante il {0}, {1}": "Employed under the {0}, {1}",
+  "La percentuale accanto al governo è calcolata dal portale tra l’ultimo trimestre concluso prima dell’insediamento e l’ultimo trimestre attribuito al governo.":
+    "The percentage next to the government is computed by the portal between the last quarter completed before it took office and the last quarter assigned to the government.",
+  "Eurostat, conti nazionali trimestrali": "Eurostat, quarterly national accounts",
+  "Italia, durante il {0}, {1}": "Italy, under the {0}, {1}",
+  "variazione del PIL: calcolo del portale sull’indice di Eurostat": "change in GDP: portal calculation on the Eurostat index",
+  "UE-27, stesso calcolo": "EU-27, same calculation",
+  "I due valori accanto al governo sono l’ultimo anno concluso prima dell’insediamento e l’ultimo anno attribuito al governo; la differenza in punti la calcola il portale.":
+    "The two values next to the government are the last year completed before it took office and the last year assigned to the government; the portal computes the difference in points.",
+  "Eurostat, entrate fiscali e contributive delle amministrazioni pubbliche": "Eurostat, tax and social contribution receipts of general government",
+  "differenza calcolata dal portale": "difference computed by the portal",
+  "Italia, durante il {0}": "Italy, under the {0}"
 };

@@ -26,10 +26,10 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=211">
-    <link rel="stylesheet" href="/styles.css?v=211">
-    <script defer src="/vendor/echarts.min.js?v=211"></script>
-    <script type="module" src="/app.js?v=211"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=213">
+    <link rel="stylesheet" href="/styles.css?v=213">
+    <script defer src="/vendor/echarts.min.js?v=213"></script>
+    <script type="module" src="/app.js?v=213"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -60,6 +60,7 @@
       <section class="analysis-section come-va-page" id="crescita">
         <div class="section-heading">
           <div>
+            <p class="eyebrow"><span></span> Eurostat · Italy and EU countries, since 2000</p>
             <h1>Are we growing as much as other countries?</h1>
           </div>
           <!-- Fallback text with the snapshot figures: come-va.js rewrites it for the selected government. -->
@@ -67,7 +68,7 @@
         </div>
         <div id="come-va" data-come-va="crescita" aria-busy="true"><p>Loading Eurostat data…</p></div>
         <noscript><p>Enable JavaScript to explore the data. <a href="https://ec.europa.eu/eurostat/databrowser/">Eurostat</a></p></noscript>
-        <p class="next-chapter"><a href="/en/pressione-fiscale">And taxes? See whether the tax burden went up or down&nbsp;→</a></p>
+        <p class="next-chapter"><a href="/en/pressione-fiscale">Continue: how much taxes and contributions weigh on GDP, and whether the weight went up&nbsp;→</a></p>
       </section>
     </main>
 

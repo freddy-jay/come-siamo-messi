@@ -21,18 +21,17 @@ const valuesOf = (rules: readonly { selector: string; body: string }[], selector
     .filter(([name]) => name === property)
     .map(([, value]) => value);
 
-const ANSWERS = [
-  ".analysis-card-value:not(.come-va-values) > div:first-child b",
-  ".playground-answer b",
-  ".question-slide-value",
-  ".europe-result-main > strong"
-] as const;
+const ANSWERS = [".analysis-card-value > div:first-child b", ".playground-answer b", ".question-slide-value", ".europe-result-main > strong"] as const;
 
 void test("la risposta è una sola ed è primaria; sulle schede scure prende l'accento chiaro", async () => {
   const rules = cssRules(await stylesheet());
   for (const selector of ANSWERS) assert.deepEqual(valuesOf(rules, selector, "color"), ["var(--primary)"], `${selector}: la risposta è var(--primary)`);
   assert.deepEqual(valuesOf(rules, `.analysis-card-dark ${ANSWERS[0]}`, "color"), ["var(--on-dark-accent)"], "sulle schede scure il primario fa 2,36:1");
-  assert.deepEqual(valuesOf(rules, ".come-va-values b", "color"), [], "le misure parallele di come-va non sono la risposta: nessun colore loro");
+  assert.deepEqual(
+    valuesOf(rules, ".playground-readout b", "color"),
+    [],
+    "le cifre di contorno della scheda condivisa non sono la risposta: nessun colore loro"
+  );
 });
 
 const DATA_PICKS = [".stack-legend button.selected", '.bar-list-legend button[aria-pressed="true"]'] as const;

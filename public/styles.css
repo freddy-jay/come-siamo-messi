@@ -711,10 +711,10 @@ button, input, select { font: inherit; }
 /* Nei campi l'anello sta sulla scatola, che è il campo, e non sul controllo nudo dentro. :where()
    azzera la specificità dell'elenco, così la regola dei pannelli scuri qui sotto vince sempre: con
    :is() una voce più pesante lasciava un anello scuro su fondo scuro. */
-:where(.field-box, .playground-controls label, .analysis-controls label, .history-copy label, .come-va-select, .catalog-tools label, .tax-inputs label, .search-field, .sankey-year):focus-within {
+:where(.field-box, .playground-controls label, .analysis-controls label, .history-copy label, .catalog-tools label, .tax-inputs label, .search-field, .sankey-year):focus-within {
   outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-offset);
 }
-:where(.field-box, .playground-controls label, .analysis-controls label, .history-copy label, .come-va-select, .catalog-tools label, .tax-inputs label, .search-field, .sankey-year) :is(select, input):focus-visible { outline: 0; }
+:where(.field-box, .playground-controls label, .analysis-controls label, .history-copy label, .catalog-tools label, .tax-inputs label, .search-field, .sankey-year) :is(select, input):focus-visible { outline: 0; }
 :is(.history-panel, .analysis-card-dark, .connections-section, .method-section, [data-footer], .income-result-card) :is(:focus-visible, :focus-within) { outline-color: var(--focus-inverse); }
 button, a { -webkit-tap-highlight-color: transparent; }
 /* Nel corpo del testo un link è azzurro e sottolineato: il design system riserva la
@@ -1112,10 +1112,10 @@ html.nav-locked { overflow: hidden; }
    la prima porta la risposta, e il corpo e il colore lo dicono. La risposta è una sola ed è
    primaria, come nel carosello della home, nei palchi e su /europa; ogni altra cifra resta
    nell'inchiostro. Sulle schede scure prende l'accento chiaro (7,17:1), perché il primario lì
-   fa 2,36:1. Le schede di come-va sono misure parallele, nessuna è la risposta, e restano tutte
-   alla misura e nel colore delle cifre di contorno. */
-.analysis-card-value:not(.come-va-values) > div:first-child b { color: var(--primary); font-size: var(--type-answer); }
-.analysis-card-dark .analysis-card-value:not(.come-va-values) > div:first-child b { color: var(--on-dark-accent); }
+   fa 2,36:1. Le pagine di come-va usano ora la scheda condivisa (.playground-answer in testa,
+   .playground-readout per le cifre di contorno). */
+.analysis-card-value > div:first-child b { color: var(--primary); font-size: var(--type-answer); }
+.analysis-card-dark .analysis-card-value > div:first-child b { color: var(--on-dark-accent); }
 .analysis-card-value small { color: var(--muted); font-size: 12px; }
 /* Una cifra che è una frase ("In rosso di 82,2 mld €") si compone come testo: col corpo da numero
    andrebbe su tre righe e sembrerebbe più importante del titolo della scheda. */
@@ -2296,52 +2296,46 @@ dialog h3 { margin-top: 32px; }
 [data-regions] .question-card small { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; font-weight: 600; }
 [data-regions] .question-card[aria-selected="true"] small { color: var(--on-primary); }
 
-/* "Come va l'Italia?" (lavoro, crescita, pressione fiscale): schede del sito con i governi sullo sfondo. */
+/* "Come va l'Italia?" (lavoro, crescita, pressione fiscale): la scheda condivisa del sito
+   (.analysis-playground.playground-split, D26), con i governi sullo sfondo del grafico. Qui solo
+   le parti del grafico a fasce che la scheda di /pensioni non ha: altezza dei pannelli, comandi
+   sotto il grafico, pastiglie dei paesi, tabella che scorre. */
 .come-va-page .section-heading { margin-bottom: 24px; }
-.come-va-tools { margin-top: 16px; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; }
-.come-va-select { min-height: 44px; min-width: 210px; padding: 8px 12px 8px; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
-.come-va-select span { color: var(--muted); font-size: 12px; font-weight: 700; }
-.come-va-select select { width: 100%; min-width: 0; padding: 4px 0; border: 0; color: var(--ink); background: transparent; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
-.come-va-values.values-3 { grid-template-columns: repeat(3, 1fr); }
-/* Le due cifre da confrontare restano vicine anche su monitor larghi: distese sull'intera
-   larghezza della scheda distavano quasi seicento pixel e non si leggevano più come coppia.
-   Niente cifre a larghezza fissa nelle tessere: qui i numeri non si incolonnano (sono tessere
-   affiancate) e le larghezze uguali facevano leggere un valore grande come una serie di cifre
-   slegate. Restano nella tabella e sulle tacche, dove i numeri si incolonnano davvero. */
-.come-va-values.values-2 { grid-template-columns: 1fr 1fr; max-width: 560px; }
+/* Il palco di questa scheda contiene il grafico e i suoi comandi, uno sotto l'altro, a tutta
+   larghezza: la griglia centrata del palco condiviso li stringeva al centro. */
+.come-va-stage { min-height: 0; display: block; place-items: normal; }
+.come-va-stage > * { margin-inline: 0; }
+.come-va-tools { margin-top: 16px; display: flex; flex-wrap: wrap; align-items: end; justify-content: flex-start; gap: 12px 20px; }
+.come-va-tools .field-box { min-width: 210px; }
 .come-va-chart { height: clamp(300px, 34vw, 380px); }
 .come-va-chart.tall { height: clamp(470px, 52vw, 540px); }
-.come-va-legend { margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 8px 16px; color: var(--muted); font-size: 14px; }
-.come-va-legend i { display: inline-block; width: 16px; height: 0; margin-right: 8px; border-top: 3px solid currentColor; border-radius: var(--radius); vertical-align: middle; }
 .come-va-note { margin: 8px 0 12px; color: var(--ink-secondary); font-size: 14px; }
 .come-va-note:empty { display: none; }
-/* Una scheda bianca sola, come /pensioni: il fondo tinto di .analysis-card faceva della scheda
-   un secondo piano rispetto al titolo, e /pensioni no. */
-.come-va-card { background: var(--card); }
+/* Il confine nel piede è una frase intera, sempre visibile (D36): una riga sua, sopra «Metodo e
+   limiti», la fonte e «Condividi». */
+.playground-split > .playground-foot > .card-boundary { flex-basis: 100%; }
 /* Le pastiglie dei paesi accese sono blu primario, il colore dei comandi: accese in nero sembravano
    un'altra cosa rispetto al resto della scheda. Il pallino porta un anello chiaro, o l'azzurro
    dell'Italia sparirebbe nel blu del fondo. */
 .come-va-card .europe-history-legend button[aria-pressed="true"] { color: var(--on-primary); border-color: var(--primary); background: var(--primary); }
 .come-va-card .europe-history-legend button[aria-pressed="true"] i { box-shadow: 0 0 0 2px var(--on-primary); }
-.come-va-card .europe-history-details { margin: 8px 0 16px; }
-/* La tabella dei valori scorre di lato sul telefono: finché c'è altro oltre il bordo destro
-   (data-more, scritto da come-va.ts) le ultime colonne sfumano, e chi legge capisce che la tabella
-   continua. In fondo la sfumatura sparisce. La maschera usa solo l'opacità del colore. */
+.come-va-card .europe-history-details { margin: 8px 0 0; }
+/* La tabella dei valori scorre di lato sul telefono (D32): la prima colonna, il periodo, resta
+   ferma, così ogni cifra si legge con la sua riga; finché c'è altro oltre il bordo destro
+   (data-more, scritto da come-va.ts) le ultime colonne sfumano, e in fondo la sfumatura sparisce.
+   La maschera usa solo l'opacità del colore. */
+.come-va-card .europe-table th[scope="row"], .come-va-card .europe-table thead th:first-child { position: sticky; left: 0; background: var(--card); }
+.come-va-card .europe-table thead th:first-child { z-index: 2; }
 .come-va-card .europe-table-scroll[data-more] { mask-image: linear-gradient(to right, var(--ink) calc(100% - 48px), transparent); }
-.come-va-card .europe-method { margin: 0 -32px; padding: 16px 32px; }
 .come-va-page .next-chapter { margin-top: 24px; }
 @media (max-width: 767px) {
   .come-va-tools { flex-direction: column; align-items: stretch; }
   .come-va-tools .view-switch { width: 100%; }
   .come-va-tools .view-switch button { flex: 1; padding: 8px 8px; }
-  .come-va-select { min-width: 0; }
-  .come-va-values { gap: 8px; }
-  .come-va-values.values-3 b { font-size: clamp(16px, 5.4vw, 28px); }
-  .come-va-values.values-2 b { font-size: clamp(20px, 6vw, 28px); }
-  .come-va-chart { height: 320px; width: calc(100% + 24px); margin-inline: -12px; }
+  .come-va-tools .field-box { min-width: 0; }
+  .come-va-chart { height: 320px; }
   /* Tre pannelli impilati: a 500px ognuno restava alto poco più di cento pixel. */
   .come-va-chart.tall { height: 620px; }
-  .come-va-card .europe-method { margin: 0 -20px; padding: 16px 20px; }
 }
 
 /* "Altre domande" in fondo a ogni pagina: le pagine dello stesso gruppo del menu, sopra
@@ -2606,32 +2600,6 @@ i.mix-financial { background: var(--accent); }
 /* Il riquadro di confine della scheda "Con quale durata" è lungo: due paragrafi invece di
    nove righe di seguito. Il testo arriva da textContent, quindi lo stacco è un a capo. */
 #debt-playground-boundary { white-space: pre-line; }
-
-/* --- /lavoro, /crescita, /pressione-fiscale (public/come-va.js) ------------------------- */
-
-/* Riga unica sopra le tessere: governo, periodo e "lo calcola il portale". Prima il nome del
-   governo e il periodo erano ripetuti dentro ogni tessera, e in colonne larghe ottantasei
-   pixel sul telefono ogni tessera diventava alta cinque righe per un solo numero. */
-.come-va-values-head { margin: 20px 0 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
-.come-va-values-head:empty { display: none; }
-.come-va-values-head + .come-va-values { margin-top: 8px; }
-
-/* Il trattino colorato della legenda anche davanti all'etichetta della tessera: a 390px le tre
-   colonne sono strette e il colore è il modo più rapido per sapere quale numero è quale. */
-.come-va-values span i { display: inline-block; width: 14px; height: 0; margin-right: 8px; border-top: 3px solid currentColor; border-radius: var(--radius); vertical-align: middle; }
-/* In tre colonne da cento pixel "— Disoccupati" non ci sta: il trattino restava da solo su una
-   riga e quella tessera scivolava giù, sfalsando i tre numeri che vanno letti insieme. Un
-   trattino più corto basta, senza rimpicciolire l'etichetta. */
-@media (max-width: 767px) {
-  .come-va-values.values-3 span i { width: 10px; margin-right: 4px; }
-}
-
-/* Su /lavoro i due comandi (interruttore di lettura e tendina dei governi) governano gli stessi
-   numeri: su desktop space-between li spingeva a seicento pixel di distanza, agli angoli
-   opposti della scheda. Sulle altre due pagine la riga porta una nota lunga e resta distesa. */
-@media (min-width: 768px) {
-  .come-va-tools-start { justify-content: flex-start; gap: 12px 20px; }
-}
 
 /* L'unità di misura sotto il nome della colonna, su una riga sua: nella didascalia sparisce
    dopo dieci righe di scorrimento e "1250" si legge come milleduecentocinquanta persone invece
