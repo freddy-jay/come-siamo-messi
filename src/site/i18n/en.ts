@@ -1015,9 +1015,10 @@ export const EN: Readonly<Record<string, string>> = {
   "Per la spesa totale la % della spesa non si applica: sarebbe sempre 100% per ogni paese.":
     "The spending share does not apply to total expenditure: it would always be 100% for every country.",
   "calcolo del portale": "calculated by this portal",
-  "I primi 4 paesi e l’Italia, con la sua posizione reale: 1 paese non è mostrato.": "The top 4 countries and Italy, at its real rank: 1 country is not shown.",
-  "I primi 4 paesi e l’Italia, con la sua posizione reale: {0} paesi non sono mostrati.":
-    "The top 4 countries and Italy, at its real rank: {0} countries are not shown.",
+  "Con i primi della classifica restano sempre l’Italia, la Francia e la Germania, nella loro posizione reale: 1 paese non è mostrato.":
+    "Alongside the top of the ranking, Italy, France and Germany always stay, at their real rank: 1 country is not shown.",
+  "Con i primi della classifica restano sempre l’Italia, la Francia e la Germania, nella loro posizione reale: {0} paesi non sono mostrati.":
+    "Alongside the top of the ranking, Italy, France and Germany always stay, at their real rank: {0} countries are not shown.",
   "Differenza Italia-UE27: {0}, calcolo del portale.": "Italy minus EU-27: {0}, calculated by this portal.",
   "posizione non disponibile": "rank not available",
   "del PIL": "of GDP",
@@ -1060,7 +1061,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Dati non disponibili": "Data unavailable",
   "{0} paesi su 27 con dati nel {1}. Aggregati esclusi dalla classifica.": "{0} of 27 countries have data in {1}. Aggregates are excluded from the ranking.",
   Paese: "Country",
-  Valore: "Value",
+  "Tabella dei valori: scorre di lato se non entra": "Table of values: scrolls sideways if it does not fit",
   "Nascondi {0} dal grafico": "Hide {0} from the chart",
   "Mostra {0} nel grafico": "Show {0} in the chart",
   "Tutte le linee sono spente: tocca una pastiglia per riaccenderla.": "Every line is switched off: tap a chip to switch one back on.",
@@ -1224,7 +1225,7 @@ export const EN: Readonly<Record<string, string>> = {
   "{0} su {1}": "{0} of {1}",
   "Residuo più alto": "Highest residual",
   "Residuo più basso": "Lowest residual",
-  "Residuo (calcolo del portale)": "Residual (calculated by this portal)",
+  "Il residuo fiscale, territorio per territorio": "The fiscal residual, territory by territory",
   "{0}: com’è cambiato dal {1}?": "{0}: how has it changed since {1}?",
   Mostra: "Show",
   "Entrate e spese": "Revenue and spending",
@@ -1238,7 +1239,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Residuo fiscale (calcolo del portale)": "Fiscal residual (calculated by this portal)",
   "versa più di quanto riceve": "pays in more than it receives",
   "riceve più di quanto versa": "receives more than it pays in",
-  "{0}: entrate, spese e residuo per anno, miliardi di euro": "{0}: revenue, spending and residual by year, billions of euros",
+  "{0}: entrate, spese e residuo per anno, miliardi di euro. Residuo = entrate meno spese, calcolo del portale.":
+    "{0}: revenue, spending and residual by year, billions of euros. Residual = revenue minus spending, calculated by this portal.",
   "€ per abitante": "€ per person",
   "% del PIL regionale": "% of regional GDP",
   "Quanto spende lo Stato in ogni regione?": "How much does the State spend in each region?",
@@ -1250,8 +1252,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Spesa dello Stato per regione nel {0}, {1}. I valori sono nella tabella.": "State spending by region in {0}, {1}. The values are in the table.",
   "Valore più alto": "Highest value",
   "Valore più basso": "Lowest value",
-  "Spesa dello Stato per regione nel {0}, {1}": "State spending by region in {0}, {1}",
-  "Regione (nome come pubblicato da BDAP)": "Region (name as published by BDAP)",
+  "Spesa dello Stato per regione nel {0}, {1}. Sotto ogni nome, quello pubblicato da BDAP.":
+    "State spending by region in {0}, {1}. Under each name, the one published by BDAP.",
   "Solo il bilancio dello Stato, quota attribuita alle regioni, al netto degli interessi sul debito: è quello che BDAP pubblica come Spesa Statale Regionalizzata. Perimetro diverso dai Conti Pubblici Territoriali su cui è calcolato il residuo: questi valori non si sommano e non si confrontano con quelli del residuo. Trentino-Alto Adige è pubblicato come una sola voce.":
     "State budget only, the share attributed to regions, net of interest on the debt: this is what BDAP publishes as Spesa Statale Regionalizzata. A different perimeter from the Territorial Public Accounts on which the residual is calculated: these values neither add up nor compare with the residual ones. Trentino-Alto Adige is published as a single entry.",
   "Fonte: BDAP (MEF), Spesa Statale Regionalizzata, tavola “Territorio destinatario finale della spesa consolidata”, anno {0}.":
@@ -1476,7 +1478,8 @@ export const EN: Readonly<Record<string, string>> = {
     "According to the 2007 CPT guide, spending goes to the region where the administration works or invests (where its staff work, where its works are built), interest on State debt to the region of those who hold the bonds, revenue to the region where the base on which taxes are paid arises. The same guide warns that with these criteria the gap between revenue and spending is not a fiscal residual in the strict sense: it would need corrections, for example leaving out interest and sharing defence and security spending by population. Here the gap is calculated on the data as published, without those corrections. Since 2022, for the ministries’ spending, the CPT start from the data of the State General Accounting Office (Ragioneria generale dello Stato).",
   "Guida CPT del 2007, paragrafi 5.1 e 5.3": "2007 CPT guide (Guida ai Conti Pubblici Territoriali), sections 5.1 and 5.3",
   "nel {0}: 19 regioni più Trento e Bolzano": "in {0}: 19 regions plus Trento and Bolzano",
-  "Residuo fiscale per territorio nel {0}, miliardi di euro": "Fiscal residual by territory in {0}, billions of euro",
+  "Residuo fiscale per territorio nel {0}, miliardi di euro. Residuo = entrate meno spese, calcolo del portale.":
+    "Fiscal residual by territory in {0}, billions of euros. Residual = revenue minus spending, calculated by this portal.",
   "Scegli l’anno dal menu Anno o toccalo sul grafico: i riquadri seguono.": "Pick the year from the Year menu, or tap it on the chart: the boxes below follow.",
   "Il {0} è evidenziato.": "{0} is highlighted.",
   "{0}: entrate e spese pubbliche dal {1} al {2}. I valori sono nella tabella.":

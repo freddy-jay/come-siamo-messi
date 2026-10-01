@@ -1961,7 +1961,10 @@ dialog h3 { margin-top: 32px; }
    Il testo resta nell'inchiostro, perché nel portale nessun numero prende il colore di una serie. */
 .europe-table .is-italy { background: var(--row-italy); color: var(--ink); font-weight: 700; }
 .europe-flag { font-size: 12px; font-weight: 400; color: var(--muted); text-decoration: none; }
-.europe-table-scroll, [data-ranking] { max-width: 100%; max-height: 70vh; overflow: auto; overscroll-behavior: contain; }
+.europe-table-scroll { max-width: 100%; max-height: 70vh; overflow: auto; overscroll-behavior: contain; }
+/* La classifica completa si legge tutta, senza un secondo scorrimento dentro la pagina: scorre solo
+   di lato, se sul telefono non entra. */
+[data-ranking] { max-width: 100%; overflow-x: auto; }
 .europe-table-scroll .europe-table, [data-ranking] .europe-table { width: auto; min-width: 100%; }
 .europe-history-details summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; color: var(--primary); font-weight: 700; font-size: 14px; padding: 12px 0; }
 .europe-method { margin-top: 20px; padding: 16px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
@@ -1972,7 +1975,8 @@ dialog h3 { margin-top: 32px; }
 }
 
 .europe-country-picker summary { cursor: pointer; padding: 12px 0; color: var(--primary); }
-.europe-expand { width: 100%; min-height: 46px; padding: 12px; background: transparent; color: var(--primary); border: 1px solid var(--primary); border-radius: var(--radius-pill); font: inherit; font-weight: 700; cursor: pointer; }
+/* Una pillola larga quanto il suo testo, come le altre: a tutta larghezza era lunga 1.165px. */
+.europe-expand { min-height: 46px; padding: 12px 24px; background: transparent; color: var(--primary); border: 1px solid var(--primary); border-radius: var(--radius-pill); font: inherit; font-weight: 700; cursor: pointer; }
 .europe-country-picker fieldset { border: 0; padding: 8px 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
 .europe-country-picker label { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; }
 .europe-country-picker input { width: 20px; height: 20px; accent-color: var(--primary); }
@@ -2282,6 +2286,12 @@ dialog h3 { margin-top: 32px; }
    metodo e la fonte tagliati a destra. Così la colonna resta larga quanto la scheda e la tabella
    scorre dentro il suo riquadro. */
 .regions-table-details { min-width: 0; }
+/* Aperta, la tabella prende tutta la riga del piede e si allarga alla colonna del grafico: prima
+   restava larga quanto le sue celle, in metà scheda, con il resto bianco. */
+.playground-split > .playground-foot > .regions-table-details[open] { flex-basis: 100%; }
+.regions-table-details .europe-table { width: 100%; }
+/* Il titolo del pannello storico sta dentro il suo <summary>: prende il ruolo del summary. */
+.europe-history-panel > summary h2 { display: inline; margin: 0; font: inherit; letter-spacing: inherit; }
 .regions-table-details summary { cursor: pointer; color: var(--primary); font-weight: 700; font-size: 14px; padding: 12px 0; }
 .regions-table-details small { display: block; color: var(--muted); font-weight: 400; font-size: 12px; }
 .regions-method { margin-top: 24px; padding: 16px 0 0; }

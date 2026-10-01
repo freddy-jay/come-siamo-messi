@@ -23,6 +23,23 @@ void test("featured ranking shows five countries, preserving Italy's actual posi
   assert.deepEqual(featuredCountries(rows.slice(0, 2)), rows.slice(0, 2));
 });
 
+// La pagina chiede «E rispetto ai francesi? Ai tedeschi?»: Francia e Germania stanno sempre nella
+// classifica breve, accanto all'Italia, anche quando sono lontane dalla cima (il debito: la
+// Germania è undicesima). Le altre righe restano i primi della classifica, nell'ordine vero.
+void test("la classifica breve tiene sempre l'Italia, la Francia e la Germania", () => {
+  const debt = ["EL", "IT", "FR", "BE", "ES", "PT", "FI", "AT", "HU", "SI", "DE", "SK"].map((geo, i) => ({ geo, rank: i + 1 }));
+  assert.deepEqual(
+    featuredCountries(debt).map(row => row.geo),
+    ["EL", "IT", "FR", "BE", "DE"]
+  );
+  const far = ["LU", "IE", "NL", "BE", "AT", "ES", "PL", "FR", "DE", "IT"].map((geo, i) => ({ geo, rank: i + 1 }));
+  assert.deepEqual(
+    featuredCountries(far).map(row => row.geo),
+    ["LU", "IE", "FR", "DE", "IT"],
+    "i tre paesi della domanda più i primi due della classifica"
+  );
+});
+
 void test("uno snapshot senza serie dà dato mancante, non un'eccezione", () => {
   // Il file arriva da JSON: se `series` manca, il modello risponde "dato mancante" invece di
   // far cadere la pagina.

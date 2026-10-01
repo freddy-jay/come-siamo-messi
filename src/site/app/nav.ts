@@ -337,7 +337,7 @@ export function renderRelatedQuestions(): void {
   footer.insertAdjacentHTML(
     "beforebegin",
     `<section class="related-questions" aria-label="${t`Altre domande`}">
-      <p class="eyebrow"><span></span> ${t`Altre domande`} · ${group.label}</p>
+      <h2 class="eyebrow"><span></span> ${t`Altre domande`} · ${group.label}</h2>
       <div class="next-grid">${others.map(link => `<a href="${localHref(link.href)}"><span>${link.label}</span><h3>${link.question}</h3></a>`).join("")}</div>
     </section>`
   );

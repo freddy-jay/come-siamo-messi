@@ -116,6 +116,7 @@
 !/public/regioni.html
 !/public/en/regioni.html
 !/public/regioni.js
+!/public/regioni-model.js
 !/public/data/territorial-accounts.json
 !/public/data/state-spending-regions.json
 

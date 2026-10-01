@@ -36,6 +36,7 @@ import {
 } from "./chart-theme.ts";
 import { echartsLibrary } from "./echarts.ts";
 import { escapeHtml, numberFormat } from "./text.ts";
+import { billionsLabel, rankByResidual, residual, residualChartLabels, residualLabel, residualTableRows } from "./regioni-model.ts";
 import type { EChartsGrid, EChartsInstance, EChartsLabel, EChartsMarkPoint, EChartsSeries } from "./echarts.ts";
 import type { InflationSnapshot, StateSpendingRegionsSnapshot, TerritorialAccountsSnapshot, TerritorialRegion, Translate } from "./types.ts";
 
@@ -105,39 +106,6 @@ interface RegionsAxisParams {
 // ---------------------------------------------------------------------------
 // Il modello: residuo, classifica, nomi dei territori, massimo dell'asse
 // ---------------------------------------------------------------------------
-
-// Residuo fiscale in milioni di euro: entrate meno spese dello stesso anno.
-// Calcolo del portale, non un dato della fonte.
-export function residual(region: TerritorialRegion, index: number): number {
-  return (
-    must(region.revenue.total[index], `entrate di ${region.code} all'indice ${index}`) -
-    must(region.spending.total[index], `spese di ${region.code} all'indice ${index}`)
-  );
-}
-
-// Una riga della classifica: i due valori pubblicati e la differenza calcolata dal portale.
-export interface ResidualRow {
-  readonly code: string;
-  readonly name: string;
-  readonly revenue: number;
-  readonly spending: number;
-  readonly residual: number;
-}
-
-// Classifica per residuo, dal più alto al più basso (miliardi, un decimale).
-export function rankByResidual(accounts: TerritorialAccountsSnapshot, year: number): ResidualRow[] {
-  const index = accounts.years.indexOf(year);
-  if (index === -1) return [];
-  return accounts.regions
-    .map(region => ({
-      code: region.code,
-      name: region.name,
-      revenue: must(region.revenue.total[index], `entrate di ${region.code} all'indice ${index}`),
-      spending: must(region.spending.total[index], `spese di ${region.code} all'indice ${index}`),
-      residual: residual(region, index)
-    }))
-    .sort((a, b) => b.residual - a.residual || a.name.localeCompare(b.name, "it"));
-}
 
 // I nomi dei territori come pubblicati (BDAP li scrive in maiuscolo, con la
 // versione bilingue dopo la barra): riscritti per la lettura, l'originale resta
@@ -272,7 +240,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
   // tre scelte stanno in vista, e un menu le nasconde dietro un tocco in più.
   const pills = (label: string, attribute: string, options: readonly SelectOption[]): string =>
     `<div class="view-switch regions-switch" role="group" aria-label="${escapeHtml(label)}">${options.map(option => `<button type="button" ${attribute}="${escapeHtml(option.value)}" aria-pressed="false">${escapeHtml(option.label)}</button>`).join("")}</div>`;
-  const tableDetails = `<details class="regions-table-details"><summary>${escapeHtml(t`Tutti i valori in tabella`)}</summary><div class="europe-table-scroll" data-table></div></details>`;
+  const tableDetails = `<details class="regions-table-details"><summary>${escapeHtml(t`Tutti i valori in tabella`)}</summary><div class="europe-table-scroll" data-table tabindex="0" role="region" aria-label="${escapeHtml(t`Tabella dei valori: scorre di lato se non entra`)}"></div></details>`;
   // Dove stanno i comandi, come nell'anatomia di /pensioni: sotto una serie storica dentro il palco,
   // subito sotto il grafico (a 1280px nella colonna del grafico); sotto una classifica di un anno
   // solo nel posto della fila degli anni (a 1280px nella colonna della risposta). Sul telefono,
@@ -294,7 +262,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
   const host = document.createElement("div");
   root.replaceChildren(host);
   host.innerHTML = `
-    ${card("regions-residual", "regioni-title", "", select(t`Anno`, "year", yearOptions), "slot")}
+    ${card("regions-residual", "regioni-title", `<h2 class="visually-hidden">${escapeHtml(t`Il residuo fiscale, territorio per territorio`)}</h2>`, select(t`Anno`, "year", yearOptions), "slot")}
     ${card(
       "regions-history",
       "regions-history-title",
@@ -432,7 +400,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
     const rows = rankByResidual(accounts, year);
     const ascending = [...rows].reverse();
     const positive = rows.filter(row => row.residual > 0).length;
-    const values = ascending.map(row => Number(billions(row.residual).toFixed(2)));
+    const labels = residualChartLabels(accounts, year, locale);
     const width = widths.residual;
     const compact = compactAt(width);
     const theme = siteTheme();
@@ -514,7 +482,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
             axisLabel: {
               ...chartNumber(theme, true),
               interval: 0,
-              formatter: (_value: string, index: number) => number(seriesValue(values, index), 1, true)
+              formatter: (_value: string, index: number) => must(labels[index], `etichetta della riga ${index}`).label
             }
           }
         ],
@@ -529,7 +497,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
             showBackground: true,
             backgroundStyle: { color: theme.trackFill },
             data: ascending.map(row => ({
-              value: Number(billions(row.residual).toFixed(2)),
+              value: billions(row.residual),
               itemStyle: {
                 color: row.residual >= 0 ? theme.primary : theme.negative,
                 borderRadius: barRadius(theme, row.residual)
@@ -544,9 +512,9 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
       true
     );
     residualCard.table.innerHTML = table(
-      t`Residuo fiscale per territorio nel ${year}, miliardi di euro`,
-      [t`Territorio`, t`Entrate`, t`Spese`, t`Residuo (calcolo del portale)`],
-      rows.map(row => [escapeHtml(row.name), mld(row.revenue), mld(row.spending), mld(row.residual, true)])
+      t`Residuo fiscale per territorio nel ${year}, miliardi di euro. Residuo = entrate meno spese, calcolo del portale.`,
+      [t`Territorio`, t`Entrate`, t`Spese`, t`Residuo`],
+      residualTableRows(accounts, year, locale).map(([name, revenue, spending, value]) => [escapeHtml(name), revenue, spending, value])
     );
     residualCard.boundary.textContent = cptBoundary;
     residualCard.source.innerHTML = cptSource;
@@ -558,9 +526,9 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
     const index = years.indexOf(year);
     const last = years.length - 1;
     const compact = compactAt(widths.history);
-    const residuals = years.map((_, k) => Number(billions(residual(region, k)).toFixed(2)));
-    const revenue = years.map((_, k) => Number(billions(must(region.revenue.total[k], `entrate di ${region.code} all'indice ${k}`)).toFixed(2)));
-    const spending = years.map((_, k) => Number(billions(must(region.spending.total[k], `spese di ${region.code} all'indice ${k}`)).toFixed(2)));
+    const residuals = years.map((_, k) => billions(residual(region, k)));
+    const revenue = years.map((_, k) => billions(must(region.revenue.total[k], `entrate di ${region.code} all'indice ${k}`)));
+    const spending = years.map((_, k) => billions(must(region.spending.total[k], `spese di ${region.code} all'indice ${k}`)));
     const flows = state.show === "flussi";
     const theme = siteTheme();
     el(historyCard.article, "[data-title]").textContent = t`${region.name}: com’è cambiato dal ${firstYear}?`;
@@ -752,15 +720,15 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
       true
     );
     historyCard.table.innerHTML = table(
-      t`${region.name}: entrate, spese e residuo per anno, miliardi di euro`,
-      [t`Anno`, t`Entrate`, t`Spese`, t`Residuo (calcolo del portale)`],
+      t`${region.name}: entrate, spese e residuo per anno, miliardi di euro. Residuo = entrate meno spese, calcolo del portale.`,
+      [t`Anno`, t`Entrate`, t`Spese`, t`Residuo`],
       [...years].reverse().map(item => {
         const k = years.indexOf(item);
         return [
           String(item),
-          mld(must(region.revenue.total[k], `entrate di ${region.code} all'indice ${k}`)),
-          mld(must(region.spending.total[k], `spese di ${region.code} all'indice ${k}`)),
-          mld(residual(region, k), true)
+          billionsLabel(must(region.revenue.total[k], `entrate di ${region.code} all'indice ${k}`), locale),
+          billionsLabel(must(region.spending.total[k], `spese di ${region.code} all'indice ${k}`), locale),
+          residualLabel(residual(region, k), locale)
         ];
       })
     );
@@ -878,7 +846,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
             type: "bar",
             yAxisIndex: 0,
             barWidth: barThickness(theme, width),
-            data: ascending.map(row => Number(row.value.toFixed(2))),
+            data: ascending.map(row => row.value),
             itemStyle: { color: theme.primary, borderRadius: barRadius(theme, highestRow.value) },
             showBackground: true,
             backgroundStyle: { color: theme.trackFill },
@@ -887,18 +855,16 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
             // del dato ("riceve più di quanto versa") e riusarlo qui fa leggere l'Italia come una
             // soglia negativa. È la stessa linea di riferimento della classifica di /europa.
             markLine:
-              italyValue === null || measure === "total"
-                ? undefined
-                : referenceLine(theme, "x", Number(italyValue.toFixed(2)), `${t`Italia`} ${format(italyValue)}`, "end")
+              italyValue === null || measure === "total" ? undefined : referenceLine(theme, "x", italyValue, `${t`Italia`} ${format(italyValue)}`, "end")
           }
         ]
       },
       true
     );
     stateCard.table.innerHTML = table(
-      t`Spesa dello Stato per regione nel ${year}, ${unit}`,
-      [t`Regione (nome come pubblicato da BDAP)`, t`Valore`],
-      rows.map(row => [`${escapeHtml(row.name)} <small>${escapeHtml(row.official)}</small>`, `${format(row.value)}\u00a0${unit}`])
+      t`Spesa dello Stato per regione nel ${year}, ${unit}. Sotto ogni nome, quello pubblicato da BDAP.`,
+      [t`Regione`, unit],
+      rows.map(row => [`${escapeHtml(row.name)} <small>${escapeHtml(row.official)}</small>`, format(row.value)])
     );
     stateCard.boundary.textContent = t`Solo il bilancio dello Stato, quota attribuita alle regioni, al netto degli interessi sul debito: è quello che BDAP pubblica come Spesa Statale Regionalizzata. Perimetro diverso dai Conti Pubblici Territoriali su cui è calcolato il residuo: questi valori non si sommano e non si confrontano con quelli del residuo. Trentino-Alto Adige è pubblicato come una sola voce.`;
     stateCard.source.innerHTML = `${escapeHtml(t`Fonte: BDAP (MEF), Spesa Statale Regionalizzata, tavola “Territorio destinatario finale della spesa consolidata”, anno ${year}.`)} ${dataset?.observedAt ? escapeHtml(t`Dati osservati dalla fonte al ${date(dataset.observedAt)}.`) : ""} ${dataset ? `<a href="${escapeHtml(dataset.url)}" target="_blank" rel="noreferrer">${escapeHtml(t`Tavola BDAP`)} ↗</a>` : ""}`;

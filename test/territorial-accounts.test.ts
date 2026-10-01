@@ -15,11 +15,12 @@ import {
   type CptRow,
   type TerritorialAccountsDraft
 } from "../scripts/sync-territorial-accounts.ts";
-import { isTerritorialAccountsSnapshot } from "../src/site/types.ts";
+import { isTerritorialAccountsSnapshot, type TerritorialAccountsSnapshot } from "../src/site/types.ts";
 import { must } from "../src/site/errors.ts";
 import { SnapshotShapeError } from "../scripts/errors.ts";
 import { readSiteModule } from "../scripts/site-modules.ts";
 import { EN } from "../src/site/i18n/en.ts";
+import { residualChartLabels, residualTableRows } from "../src/site/regioni-model.ts";
 
 const REVENUE = SOURCE_FILES[0];
 
@@ -249,4 +250,30 @@ void test("la nota sul Lazio cita la guida CPT del 2007 e l'aggiornamento del 20
     /t`Dal 2022, per la spesa dei ministeri,[^`]*`\)\} <a href="\$\{escapeHtml\(`\$\{CPT_UPDATE_2022_URL\}#page=3`\)\}"/,
     "e cita l'aggiornamento del 2022"
   );
+});
+
+// Il residuo si arrotonda una volta sola: la colonna dei valori del grafico e la tabella lo scrivono
+// uguale, per ogni anno e ogni territorio. Prima il grafico riceveva miliardi già arrotondati a due
+// decimali e li riarrotondava a uno: Veneto 2023 era +13,3 nel grafico e +13,2 nella tabella.
+void test("il grafico e la tabella del residuo scrivono la stessa cifra, ogni anno e ogni territorio", async () => {
+  const path = fileURLToPath(new URL("../public/data/territorial-accounts.json", import.meta.url));
+  const snapshot: unknown = JSON.parse(await readFile(path, "utf8"));
+  if (!isTerritorialAccountsSnapshot(snapshot)) throw new SnapshotShapeError(path, "Snapshot territorial-accounts.json non nella forma attesa");
+  const accounts: TerritorialAccountsSnapshot = snapshot;
+  for (const locale of ["it-IT", "en-GB"]) {
+    for (const year of accounts.years) {
+      const chart = new Map<string, string>(residualChartLabels(accounts, year, locale).map(row => [row.name, row.label]));
+      const table = residualTableRows(accounts, year, locale);
+      assert.equal(chart.size, table.length, `${year}: stesse righe`);
+      for (const [name, , , cell] of table) assert.equal(chart.get(name), cell, `${locale} ${year} ${name}`);
+    }
+  }
+  const cells = new Map(residualTableRows(accounts, 2023, "it-IT").map(([name, , , cell]) => [name, cell]));
+  assert.equal(cells.get("Veneto"), "+13,2");
+  assert.equal(cells.get("Emilia Romagna"), "+13,3");
+  // La pagina usa queste due funzioni, e nessun arrotondamento a parte prima di ECharts.
+  const source = readSiteModule("regioni.ts");
+  assert.match(source, /residualChartLabels\(accounts, year, locale\)/);
+  assert.match(source, /residualTableRows\(accounts, year, locale\)/);
+  assert.doesNotMatch(source, /toFixed\(/, "nessun valore arrotondato prima del grafico");
 });

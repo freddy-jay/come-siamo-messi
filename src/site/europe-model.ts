@@ -132,12 +132,20 @@ export function ranking(snapshot: EuropeSeriesHolder, metric: EuropeMetric, unit
   };
 }
 
-// I primi cinque della classifica restano quelli veri; se l'Italia non c'è, prende il posto
-// del quinto, così le altre quattro posizioni non cambiano.
-export function featuredCountries<Row extends { readonly geo: string }>(rows: readonly Row[]): readonly Row[] {
-  const first = rows.slice(0, 5);
-  const italy = rows.find(row => row.geo === "IT");
-  return italy && !first.some(row => row.geo === "IT") ? [...first.slice(0, 4), italy] : first;
+// I paesi della domanda della pagina («E rispetto ai francesi? Ai tedeschi?»): l'Italia, la
+// Francia e la Germania stanno sempre nella classifica breve e nella serie storica di partenza.
+export const FEATURED_ANCHORS: readonly string[] = ["IT", "FR", "DE"];
+
+// Cinque righe della classifica, nell'ordine vero: i tre paesi della domanda (quelli con un dato) e,
+// fino a cinque, i primi della classifica. Prima erano i primi cinque con l'Italia al posto del
+// quinto, e la Germania, undicesima per debito, non compariva.
+export function featuredCountries<Row extends { readonly geo: string }>(rows: readonly Row[], size = 5): readonly Row[] {
+  const picked = new Set(rows.filter(row => FEATURED_ANCHORS.includes(row.geo)).map(row => row.geo));
+  for (const row of rows) {
+    if (picked.size >= size) break;
+    picked.add(row.geo);
+  }
+  return rows.filter(row => picked.has(row.geo));
 }
 
 // --- colori dei confronti fra paesi ------------------------------------------------------------

@@ -252,7 +252,7 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
           <p class="europe-panel-foot" data-ranking-source></p>
         </div>
       </section>
-      <details class="europe-panel europe-history-panel" data-history-disclosure data-output open><summary>${escapeHtml(t`Come è cambiato nel tempo`)}</summary>
+      <details class="europe-panel europe-history-panel" data-history-disclosure data-output open><summary><h2>${escapeHtml(t`Come è cambiato nel tempo`)}</h2></summary>
         <p data-history-subject></p>
         <p class="europe-chart-hint" data-history-selection></p>
         <details class="europe-country-picker"><summary>${escapeHtml(t`Aggiungi o rimuovi paesi`)}</summary><fieldset data-history-countries><legend>${escapeHtml(t`Paesi e aggregati nella serie storica`)}</legend></fieldset></details>
@@ -408,15 +408,16 @@ export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapsho
     // barre il riquadro della risposta e i due menu sono già fuori schermo.
     el("[data-ranking-subject]").textContent =
       `${metricNames[state.metric]} · ${units[state.unit]} · ${year}` + (state.unit === "perCapita" ? ` · ${t`calcolo del portale`}` : "");
-    // La nota confronta i paesi mostrati con i primi cinque veri, non la posizione dell'ultima
-    // riga: con i pari merito la posizione può restare sotto il cinque anche saltando un paese.
-    const italyIndex = ranks.rows.findIndex(row => row.geo === "IT");
-    const jumped = !state.expanded && featured.some((row, i) => row.geo !== ranks.rows[i]?.geo);
+    // La nota confronta i paesi mostrati con la classifica vera: quanti ne salta la classifica breve
+    // prima della sua ultima riga (con i pari merito la posizione da sola non basta).
+    const lastShown = ranks.rows.findIndex(row => row.geo === featured.at(-1)?.geo);
+    const skipped = lastShown + 1 - featured.length;
+    const jumped = !state.expanded && skipped > 0;
     el("[data-ranking-note]").textContent = !jumped
       ? t`Dal valore più alto al più basso, non dal migliore al peggiore.`
-      : italyIndex - 4 === 1
-        ? t`I primi 4 paesi e l’Italia, con la sua posizione reale: 1 paese non è mostrato.`
-        : t`I primi 4 paesi e l’Italia, con la sua posizione reale: ${italyIndex - 4} paesi non sono mostrati.`;
+      : skipped === 1
+        ? t`Con i primi della classifica restano sempre l’Italia, la Francia e la Germania, nella loro posizione reale: 1 paese non è mostrato.`
+        : t`Con i primi della classifica restano sempre l’Italia, la Francia e la Germania, nella loro posizione reale: ${skipped} paesi non sono mostrati.`;
     el("[data-answer]").innerHTML =
       `<div class="europe-result-main"><span>${escapeHtml(t`Italia`)} · ${escapeHtml(metricNames[state.metric])} · ${year}</span><strong>${showCell(italy)}</strong><span>${escapeHtml(units[state.unit])}</span></div>
       <div class="europe-result-context"><strong>${escapeHtml(italyRank ? t`${italyRank.rank}ª su ${ranks.rows.length}` : t`Non disponibile`)}</strong><span>${escapeHtml(t`tra gli Stati UE con dati, dal valore più alto al più basso`)}${italyRank?.tied ? ` · ${escapeHtml(t`a pari merito`)}` : ""}</span></div>
