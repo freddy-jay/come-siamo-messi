@@ -1,11 +1,20 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { officialEurostatUrl, decodeDataset, fetchOfficialJson, validateSnapshot, SOURCE_DATASETS } from "../scripts/sync-europe.ts";
+import {
+  officialEurostatUrl,
+  decodeDataset,
+  fetchOfficialJson,
+  validateSnapshot,
+  validateDebtSnapshot,
+  debtSlice,
+  SOURCE_DATASETS
+} from "../scripts/sync-europe.ts";
 import { COUNTRIES, FUNCTIONS, observation, availableYears, historyYears, ranking, featuredCountries, fixedCountryColors } from "../src/site/europe-model.ts";
 import { must } from "../src/site/errors.ts";
 import { SnapshotShapeError } from "../scripts/errors.ts";
-import { isEuropeSnapshot, type EuropeSnapshot, type EuropeMetric, type EuropeUnit } from "../src/site/types.ts";
+import { isEuropeDebtSnapshot, isEuropeWireSnapshot, type EuropeSnapshot, type EuropeMetric, type EuropeUnit } from "../src/site/types.ts";
+import { decodeEuropeSnapshot, encodeEuropeSnapshot } from "../src/site/europe-wire.ts";
 import { EN } from "../src/site/i18n/en.ts";
 import { readSiteModule } from "../scripts/site-modules.ts";
 
@@ -270,9 +279,11 @@ void test("ranks reporting countries only, gives tied competition ranks and excl
 
 void test("the committed snapshot has official provenance and usable coverage for every metric", async () => {
   const path = "public/data/europe.json";
-  const snapshot: unknown = JSON.parse(await readFile(new URL(`../${path}`, import.meta.url), "utf8"));
+  const wire: unknown = JSON.parse(await readFile(new URL(`../${path}`, import.meta.url), "utf8"));
+  // Il file viaggia compatto (europe-wire.ts): si legge come lo legge la pagina.
+  if (!isEuropeWireSnapshot(wire)) throw new SnapshotShapeError(path, "Snapshot europe.json non nella forma attesa");
+  const snapshot = decodeEuropeSnapshot(wire);
   validateSnapshot(snapshot);
-  if (!isEuropeSnapshot(snapshot)) throw new SnapshotShapeError(path, "Snapshot europe.json non nella forma attesa");
   assert.ok(availableYears(snapshot, "debt", "gdp", ["IT", "FR", "DE", "ES", "EU27_2020"]).length > 10);
   for (const metric of FUNCTIONS) assert.ok(availableYears(snapshot, metric, "gdp", ["IT", "FR", "DE", "ES", "EU27_2020"]).length > 10);
   const bad: unknown = {
@@ -350,4 +361,41 @@ void test("ogni paese del confronto ha la sua tinta fissa, gli altri la tinta ne
   const source = readSiteModule("europe.ts");
   assert.match(source, /fixedCountryColors\(historyGeos, siteTheme\(\)\.countryColors, siteTheme\(\)\.aggregateGrey\)/);
   assert.doesNotMatch(source, /assignCountryColors/);
+});
+
+// europe-debt.json è la fetta di europe.json che legge il confronto dentro /debito-pubblico: le fonti
+// ufficiali del debito e della popolazione, le due serie e nient'altro, e gli stessi numeri del file
+// intero (il prossimo sync li riscrive insieme; uno committato senza l'altro qui si vede).
+void test("europe-debt.json è la fetta del debito di europe.json, con le sue fonti ufficiali", async () => {
+  const read = async (file: string): Promise<unknown> => JSON.parse(await readFile(new URL(`../public/data/${file}`, import.meta.url), "utf8"));
+  const debt = await read("europe-debt.json");
+  if (!isEuropeDebtSnapshot(debt)) throw new SnapshotShapeError("public/data/europe-debt.json", "Snapshot europe-debt.json non nella forma attesa");
+  validateDebtSnapshot(decodeEuropeSnapshot(debt));
+  const full = await read("europe.json");
+  if (!isEuropeWireSnapshot(full)) throw new SnapshotShapeError("public/data/europe.json", "Snapshot europe.json non nella forma attesa");
+  assert.deepEqual(debt, encodeEuropeSnapshot(debtSlice(decodeEuropeSnapshot(full))));
+  assert.throws(() => {
+    validateDebtSnapshot(decodeEuropeSnapshot(full));
+  }, "il file intero non passa per la fetta");
+});
+
+// europe.json viaggia compatto (primo anno, valori in fila, note solo dove ci sono): letto come lo
+// legge la pagina, ogni cella e ogni intervallo di anni sono quelli dello snapshot scritto.
+void test("europe.json compatto si rilegge cella per cella, anche con buchi e note", () => {
+  const { snapshot, put } = snapshotFixture();
+  put("debt", "PC_GDP", "IT", 2010, 119.2);
+  put("debt", "PC_GDP", "IT", 2012, 123.4, "p");
+  put("debt", "PC_GDP", "FR", 2011, 90.1, "b");
+  put("debt", "MIO_EUR", "IT", 2012, 1_990_000);
+  put("populationJanuary", "NR", "IT", 2013, 59_685_227, "e");
+  const wire = encodeEuropeSnapshot(snapshot);
+  assert.deepEqual(wire.series.debt?.PC_GDP?.["IT"], { from: 2010, values: [119.2, null, 123.4], flags: { "2012": "p" } });
+  const back = decodeEuropeSnapshot(wire);
+  for (const geo of ["IT", "FR", "DE"])
+    for (let year = 2009; year <= 2014; year++)
+      for (const unit of ["gdp", "perCapita"] as const)
+        assert.deepEqual(observation(back, "debt", unit, geo, year), observation(snapshot, "debt", unit, geo, year), `${geo} ${year} ${unit}`);
+  assert.deepEqual(historyYears(back, "debt", "gdp", ["IT", "FR"]), historyYears(snapshot, "debt", "gdp", ["IT", "FR"]));
+  assert.ok(isEuropeWireSnapshot(JSON.parse(JSON.stringify(wire))));
+  assert.ok(!isEuropeWireSnapshot(JSON.parse(JSON.stringify(snapshot))), "la forma vecchia, un oggetto per anno, non passa");
 });

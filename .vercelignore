@@ -60,6 +60,7 @@
 !/public/data/atlas.json
 !/public/data/catalog.json
 !/public/data/debt.json
+!/public/data/europe-debt.json
 !/public/data/europe.json
 !/public/data/households.json
 !/public/data/income.json
@@ -81,6 +82,7 @@
 !/public/europa.html
 !/public/europe-lead.js
 !/public/europe-model.js
+!/public/europe-wire.js
 !/public/europe.js
 !/public/echarts.js
 !/public/apple-touch-icon.png

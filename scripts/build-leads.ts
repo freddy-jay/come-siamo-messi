@@ -18,7 +18,8 @@ import { pathToFileURL } from "node:url";
 import { EN } from "../src/site/i18n/en.ts";
 import { moneyFormatters, pensionsLead, translator } from "../src/site/leads.ts";
 import { escapeHtml } from "../src/site/text.ts";
-import { type SnapshotGuard, type Translate, isEuropeSnapshot, isPensionsSnapshot, isTerritorialAccountsSnapshot } from "../src/site/types.ts";
+import { type SnapshotGuard, type Translate, isEuropeWireSnapshot, isPensionsSnapshot, isTerritorialAccountsSnapshot } from "../src/site/types.ts";
+import { decodeEuropeSnapshot } from "../src/site/europe-wire.ts";
 import { defaultEuropeChoice, europeLead } from "../src/site/europe-lead.ts";
 import { regionsLead } from "../src/site/regioni-model.ts";
 import { pageLanguage, sitePages, type PageLanguage } from "./build-preloads.ts";
@@ -58,7 +59,7 @@ function regionsLeadFor(t: Translate, locale: string): ReturnType<typeof regions
 }
 
 function europeLeadFor(t: Translate, locale: string): ReturnType<typeof europeLead> {
-  const data = snapshot("europe.json", isEuropeSnapshot);
+  const data = decodeEuropeSnapshot(snapshot("europe.json", isEuropeWireSnapshot));
   const choice = defaultEuropeChoice(data);
   return choice === null ? null : europeLead(t, locale, data, choice);
 }

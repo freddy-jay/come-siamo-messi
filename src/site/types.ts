@@ -1247,6 +1247,51 @@ export function isEuropeSnapshot(value: unknown): value is EuropeSnapshot {
   return source !== undefined && hasStrings(source, ["label", "retrievedAt"]) && hasRecordArrays(source, ["datasets"]);
 }
 
+// europe.json come viaggia: per ogni paese il primo anno e i valori anno per anno (null dove
+// Eurostat non pubblica), con le note di qualità solo dove ci sono. È lo stesso contenuto di
+// EuropeSnapshot con un quinto dei byte in meno (65 → 51 KB brotli, sotto i 60 KB per pagina di
+// D35): una cella {"value":7.2,"flag":""} per ogni anno pesava più del numero. Lo scrive
+// encodeEuropeSnapshot (sync-europe.ts), lo legge decodeEuropeSnapshot (europe-model.ts).
+export interface EuropeWireSeries {
+  readonly from: number;
+  readonly values: readonly (number | null)[];
+  readonly flags?: Readonly<Record<string, string>>;
+}
+
+export type EuropeWireUnitSeries = Readonly<Partial<Record<EuropeUnit, Readonly<Record<string, EuropeWireSeries>>>>>;
+
+export interface EuropeWireSnapshot {
+  readonly source: EuropeSource;
+  readonly geographies: Readonly<Record<string, string>>;
+  readonly series: Readonly<Partial<Record<EuropeMetric, EuropeWireUnitSeries>>>;
+}
+
+export function isEuropeWireSnapshot(value: unknown): value is EuropeWireSnapshot {
+  if (!isRecord(value) || !hasRecords(value, ["geographies", "series"])) return false;
+  const source = recordAt(value, "source");
+  if (source === undefined || !hasStrings(source, ["label", "retrievedAt"]) || !hasRecordArrays(source, ["datasets"])) return false;
+  const series = recordAt(value, "series");
+  if (series === undefined) return false;
+  // Ogni serie di paese ha il suo primo anno e un elenco di valori: la forma vecchia (un oggetto per
+  // anno) non passa, e la pagina si ferma con un errore leggibile invece di disegnare buchi.
+  return Object.values(series).every(
+    units =>
+      isRecord(units) &&
+      Object.values(units).every(
+        geos => isRecord(geos) && Object.values(geos).every(entry => isRecord(entry) && typeof entry["from"] === "number" && Array.isArray(entry["values"]))
+      )
+  );
+}
+
+// public/data/europe-debt.json: la fetta di europe.json che legge il confronto dentro
+// /debito-pubblico, nella stessa forma compatta, con solo il debito e la popolazione al 1° gennaio
+// (scripts/sync-europe.ts, debtSlice). Il file intero porta tredici voci per servirne una.
+export type EuropeDebtSnapshot = EuropeWireSnapshot;
+
+export function isEuropeDebtSnapshot(value: unknown): value is EuropeDebtSnapshot {
+  return isEuropeWireSnapshot(value) && Object.keys(value.series).every(metric => metric === "debt" || metric === "populationJanuary");
+}
+
 // ---------------------------------------------------------------------------
 // public/data/state-spending-regions.json — spesa statale regionalizzata (BDAP)
 // ---------------------------------------------------------------------------

@@ -13,7 +13,7 @@ import {
   isCatalogSnapshot,
   isComeVaSnapshot,
   isDebtSnapshot,
-  isEuropeSnapshot,
+  isEuropeWireSnapshot,
   isHouseholdsSnapshot,
   isIncomeSnapshot,
   isInflationSnapshot,
@@ -137,7 +137,7 @@ const GUARD_CASES = [
   },
   {
     file: "europe.json",
-    guard: isEuropeSnapshot,
+    guard: isEuropeWireSnapshot,
     recordKeys: ["source", "geographies", "series"],
     missingPaths: [["source", "label"]]
   },

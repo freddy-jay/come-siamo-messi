@@ -33,11 +33,7 @@ const JSON_OVER_BUDGET: Readonly<Record<string, { readonly ceilingKb: number; re
   "en/catalogo.html": { ceilingKb: 335, reason: "come la pagina italiana" },
   "analisi.html": { ceilingKb: 470, reason: "pagina non pubblicata (fuori dal menu), legge analyses.json intero" },
   "index.html": { ceilingKb: 490, reason: "le anomalie in fondo alla home leggono analyses.json intero, chiesto dopo i conti (page-start.ts, later)" },
-  "en/index.html": { ceilingKb: 490, reason: "come la pagina italiana" },
-  "debito-pubblico.html": { ceilingKb: 96, reason: "europe.json (65 KB) per il confronto europeo incluso nella pagina" },
-  "en/debito-pubblico.html": { ceilingKb: 96, reason: "come la pagina italiana" },
-  "europa.html": { ceilingKb: 65, reason: "europe.json porta tutte le serie dei 27 Stati in una volta" },
-  "en/europa.html": { ceilingKb: 65, reason: "come la pagina italiana" }
+  "en/index.html": { ceilingKb: 490, reason: "come la pagina italiana" }
 };
 
 // Il modulo proprio della pagina (import() dinamico, ma chiesto subito) si somma al grafo di app.js.
@@ -48,11 +44,11 @@ const JS_OVER_BUDGET: Readonly<Record<string, { readonly ceilingKb: number; read
   "crescita.html": { ceilingKb: 182, reason: "come-va.js" },
   "pressione-fiscale.html": { ceilingKb: 182, reason: "come-va.js" },
   "debito-pubblico.html": {
-    ceilingKb: 184,
+    ceilingKb: 185,
     reason:
-      "europe.js per il confronto europeo incluso nella pagina, con europe-lead.js (la frase d'apertura condivisa con build-leads), il piede comune, l'indirizzo condivisibile e i nomi in fondo alle linee (#40)"
+      "europe.js per il confronto europeo incluso nella pagina, con europe-lead.js (la frase d'apertura condivisa con build-leads), europe-wire.js (europe.json compatto, 65 → 51 KB di dati), il piede comune, l'indirizzo condivisibile e i nomi in fondo alle linee (#40)"
   },
-  "europa.html": { ceilingKb: 184, reason: "europe.js ed europe-lead.js, come su /debito-pubblico" },
+  "europa.html": { ceilingKb: 185, reason: "europe.js, europe-lead.js ed europe-wire.js, come su /debito-pubblico" },
   "regioni.html": {
     ceilingKb: 180,
     reason:

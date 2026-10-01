@@ -28,7 +28,8 @@ import { escapeHtml, numberFormat } from "./text.ts";
 import { sharePage } from "./app/nav.ts";
 import type { EChartsGraphicRect, EChartsInstance, EChartsOption } from "./echarts.ts";
 import type { Theme } from "./theme.ts";
-import type { EuropeMetric, EuropeObservation, EuropeSnapshot, Translate } from "./types.ts";
+import type { EuropeMetric, EuropeObservation, EuropeWireSnapshot, Translate } from "./types.ts";
+import { decodeEuropeSnapshot } from "./europe-wire.ts";
 
 // ---------------------------------------------------------------------------
 // Gli insiemi chiusi della pagina
@@ -105,7 +106,9 @@ function pick<Value extends string>(values: readonly Value[], value: string, wha
 // dire ai tipi che le due serie di popolazione non passano di qui.
 const isChartMetric = (metric: EuropeMetric): metric is EuropeChartMetric => metric !== "populationAverage" && metric !== "populationJanuary";
 
-export function mountEuropeComparison(root: HTMLElement, snapshot: EuropeSnapshot, { t, locale }: EuropeComparisonOptions): () => void {
+export function mountEuropeComparison(root: HTMLElement, wire: EuropeWireSnapshot, { t, locale }: EuropeComparisonOptions): () => void {
+  // europe.json viaggia compatto (europe-wire.ts): qui torna alla forma che il modello legge.
+  const snapshot = decodeEuropeSnapshot(wire);
   const full = root.dataset["europe"] !== "debt";
   const state: EuropeState = { metric: "debt", unit: "gdp", aggregate: "EU27_2020", year: null, expanded: false, historyGeos: null, historyHidden: [] };
   const names = new Intl.DisplayNames([locale], { type: "region" });

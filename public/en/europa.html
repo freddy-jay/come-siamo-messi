@@ -61,6 +61,7 @@
     <link rel="modulepreload" href="/errors.js" fetchpriority="low">
     <link rel="modulepreload" href="/europe-lead.js" fetchpriority="low">
     <link rel="modulepreload" href="/europe-model.js" fetchpriority="low">
+    <link rel="modulepreload" href="/europe-wire.js" fetchpriority="low">
     <link rel="modulepreload" href="/europe.js" fetchpriority="low">
     <link rel="modulepreload" href="/i18n/en.js" fetchpriority="low">
     <link rel="modulepreload" href="/leads.js" fetchpriority="low">
@@ -103,7 +104,7 @@
                europe.js rewrites it only when the reader changes indicator, measure or year. -->
           <p data-europe-lead><b data-lead="europe">In 2025, Italy’s public debt is 137.1% of gross domestic product (GDP): the second-highest value among the 27 EU countries (highest: Greece).</b> <span data-lead="europe-context">EU-27 as a whole: 81.7%. Change the indicator and the measure below: health, education, defence, pensions.</span></p>
         </div>
-        <div id="europe-comparison" data-europe="all" aria-busy="true">
+        <div id="europe-comparison" data-europe="all" data-europe-full aria-busy="true">
           <p class="visually-hidden">Loading official Eurostat data…</p>
           <!-- Sagome: la risposta e la classifica come le disegna europe.js, una riga di testo per riga, e le
                barre alla loro altezza di cinque righe; il primo disegno le sostituisce senza spostare lo schermo. -->

@@ -32,7 +32,7 @@
     <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/debt.json" as="fetch" crossorigin>
-    <link rel="preload" href="/data/europe.json" as="fetch" crossorigin>
+    <link rel="preload" href="/data/europe-debt.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-600.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
@@ -64,6 +64,7 @@
     <link rel="modulepreload" href="/errors.js" fetchpriority="low">
     <link rel="modulepreload" href="/europe-lead.js" fetchpriority="low">
     <link rel="modulepreload" href="/europe-model.js" fetchpriority="low">
+    <link rel="modulepreload" href="/europe-wire.js" fetchpriority="low">
     <link rel="modulepreload" href="/europe.js" fetchpriority="low">
     <link rel="modulepreload" href="/i18n/en.js" fetchpriority="low">
     <link rel="modulepreload" href="/leads.js" fetchpriority="low">
@@ -154,7 +155,7 @@
 
       <section class="analysis-section" id="confronto-europeo">
         <div class="section-heading"><div><p class="eyebrow"><span></span>Eurostat · Europe</p><h2>Are we really the most indebted in Europe?</h2></div><p>The highest values among the 27 EU countries and Italy’s rank. Choose a percentage of GDP or euros per person, then explore the full ranking.</p></div>
-        <div id="europe-comparison" data-europe="debt" aria-busy="true">
+        <div id="europe-comparison" data-europe="debt" data-europe-debt aria-busy="true">
           <p class="visually-hidden">Loading official Eurostat data…</p>
           <!-- Sagome: la risposta e la classifica come le disegna europe.js, una riga di testo per riga, e le
                barre alla loro altezza di cinque righe; il primo disegno le sostituisce senza spostare lo schermo. -->
