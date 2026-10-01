@@ -1031,7 +1031,7 @@ html.nav-locked { overflow: hidden; }
 .history-copy > p:not(.eyebrow) { margin: 0 0 24px; color: var(--on-dark-soft); font-size: 14px; }
 .history-copy label { width: 100%; color: var(--ink); background: var(--card); border-color: transparent; }
 .history-visual { min-width: 0; }
-/* Da 768px: il testo a sinistra, il grafico e la sua frase a destra, e la lettura dell'anno scelto
+/* Da 768px: il testo e la frase che legge il grafico a sinistra, il grafico a destra, e la lettura dell'anno scelto
    sotto, larga quanto la scheda. Prima la lettura stava sotto il grafico, nella colonna di destra,
    e la colonna del testo restava vuota per circa 200px (il 35% della scheda a 1280px). */
 @media (min-width: 768px) {
@@ -1723,7 +1723,6 @@ dialog h3 { margin-top: 32px; }
   .theme-pill:nth-child(-n+3) { border-bottom: 1px solid var(--line); }
   .catalog-tools { grid-template-columns: 1fr 1fr; }
   .dataset-grid { grid-template-columns: 1fr 1fr; }
-  .history-panel { grid-template-columns: .4fr .6fr; gap: 32px; }
   .inflation-panel { grid-template-columns: 1fr; gap: 24px; }
   .inflation-panel.open { max-height: 900px; }
   .driver-list { grid-template-columns: 1fr; }
@@ -1809,6 +1808,12 @@ dialog h3 { margin-top: 32px; }
     height: auto; max-height: calc(100vh - 100% - 24px); max-height: calc(100dvh - 100% - 24px);
     padding: 8px 16px 16px; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--elevation-medium);
   }
+}
+/* «Un dato, tanti anni» fino a 1199px: una colonna sola, come sul telefono. Affiancati, sotto 1200px il
+   testo va a capo più volte ed è più alto del grafico: a 820px la colonna di destra restava vuota
+   per 165px (il 24% della scheda), a 1000px in inglese per 144px. */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .history-panel { grid-template-columns: 1fr; grid-template-areas: "copy" "visual" "readout"; row-gap: 32px; }
 }
 
 @media (max-width: 767px) {
@@ -2428,8 +2433,10 @@ dialog h3 { margin-top: 32px; }
 /* Home (index.html): correzioni della critica di design sulla scheda del conto e sul
    pannello storico. */
 /* La frase di lettura del grafico storico era solo per i lettori di schermo: senza
-   toccare il grafico nessun valore era leggibile in nessun altro modo. */
-.history-summary-note { margin: 12px 0 0; color: var(--on-dark-soft); font-size: 14px; }
+   toccare il grafico nessun valore era leggibile in nessun altro modo. Sta nella colonna del
+   testo, sotto la scelta del dato: sotto il grafico allungava la colonna di destra e lasciava
+   vuota quella di sinistra (oltre il 20% della scheda a 1440px). */
+.history-summary-note { margin: 16px 0 0; color: var(--on-dark-soft); font-size: 14px; }
 /* I due confronti sotto il grafico sono calcoli del portale, non righe della fonte. */
 .history-comparison-note { grid-column: 1 / -1; margin: 0; color: var(--on-dark-muted); font-size: 12px; }
 
