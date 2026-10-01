@@ -18,12 +18,23 @@ import type {
   SceneSelection,
   SceneView
 } from "../types.ts";
+import { debtLead } from "../leads.ts";
 import { type BreakdownPick, pickBreakdown } from "../breakdown.ts";
 import { missionSeriesPoints } from "./budget.ts";
 import { cardToScrollTo, type SceneUrlValues } from "./chart-state.ts";
 import { categoryBarStage, echartsStage, mountCategoryBars, mountStageTimeLine } from "./charts.ts";
-import { billionsAxisLabel, countLabel, decimalFormatter, escapeHtml, escapeLabel, formatBillions, formatCompactMoney, numberArticle } from "./format.ts";
-import { t } from "./i18n.ts";
+import {
+  billionsAxisLabel,
+  countLabel,
+  decimalFormatter,
+  escapeHtml,
+  escapeLabel,
+  formatBillions,
+  formatCompactMoney,
+  MONEY_FORMATTERS,
+  numberArticle
+} from "./format.ts";
+import { LANG, t } from "./i18n.ts";
 import { euroValueModeNote, inflationFactor, samePriceBasis } from "./inflation.ts";
 import { type PlaygroundScene, metric, mountPlayground, stageSwitch, unavailableScene } from "./playground.ts";
 import { shareOf, unitViewFor } from "./state.ts";
@@ -814,10 +825,10 @@ function renderDebtIntroAnswer(ctx: AppContext): void {
   const answer = ctx.elements.debtIntroAnswer;
   const debt = ctx.state.debt;
   if (!answer || !debt) return;
-  const row = [...debt.stock].reverse().find(item => Number.isFinite(item.euro) && Number.isFinite(item.gdpShare));
-  answer.textContent = row
-    ? t`A fine ${row.year} il debito pubblico italiano vale ${formatCompactMoney(row.euro)}, ${numberArticle(row.gdpShare)}${decimalFormatter.format(row.gdpShare)}% del PIL.`
-    : "";
+  // La frase la scrive anche scripts/build-leads.ts nell'HTML, dalla stessa debtLead: qui si riscrive
+  // solo se lo snapshot arrivato dice qualcosa di diverso, così il testo già sulla pagina non si muove.
+  const lead = debtLead(t, MONEY_FORMATTERS, LANG, debt) ?? "";
+  if (answer.textContent !== lead) answer.textContent = lead;
 }
 
 // Ridisegna la pagina, o la sola scheda che è cambiata. Non decide quale scheda racconta l'URL: lo

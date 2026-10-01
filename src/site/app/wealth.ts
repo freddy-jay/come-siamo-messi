@@ -22,6 +22,7 @@ import type {
   WealthSnapshot,
   WealthThresholdsRow
 } from "../types.ts";
+import { wealthLead, wealthPartialQuarter } from "../leads.ts";
 import { hasCompleteWealthGroups, parseWealthAmount } from "../wealth-model.ts";
 import { cardToScrollTo, type SceneUrlValues } from "./chart-state.ts";
 import { type CategoryBarFigures, type CategoryBarItem, categoryBarStage, echartsStage, mountCategoryBars, mountStageTimeLine } from "./charts.ts";
@@ -33,6 +34,7 @@ import {
   escapeLabel,
   formatCompactMoney,
   formatPercent,
+  MONEY_FORMATTERS,
   numberFormatter,
   percentText
 } from "./format.ts";
@@ -188,16 +190,6 @@ function wealthQuarterLabel(coverage: WealthCoverage): string {
   return coverage.latestQuarter ? t`${coverage.latestQuarter}° trimestre ${coverage.latestYear}` : `${coverage.latestYear}`;
 }
 
-// Il trimestre di un anno della serie quando non è il quarto: per ogni anno la fonte dà l'ultimo
-// trimestre pubblicato, e l'anno più recente può fermarsi prima. "Nel 2026" per un trimestre solo
-// direbbe un anno intero. Null per gli anni completi.
-function wealthPartialQuarter(coverage: WealthCoverage, year: number): string | null {
-  if (year !== coverage.latestYear || coverage.latestQuarter === null) return null;
-  // Il quarto trimestre chiude l'anno: lì la frase dice «a fine anno», non il trimestre.
-  const words: Readonly<Record<number, string>> = { 1: t`primo`, 2: t`secondo`, 3: t`terzo` };
-  return words[coverage.latestQuarter] ?? null;
-}
-
 // La frase di apertura della pagina, come su /pensioni e /debito-pubblico: in grassetto la risposta
 // alla domanda del titolo (la famiglia di mezzo, con il periodo), poi la mediana spiegata fra
 // parentesi. Nel sorgente c'è una copia con i numeri dello snapshot (per chi legge prima che i dati
@@ -219,13 +211,12 @@ function renderWealthLead(ctx: AppContext): void {
     context.textContent = t`Come è divisa la ricchezza fra le famiglie lo dice la scheda qui sotto.`;
     return;
   }
-  const quarter = wealthPartialQuarter(data.coverage, latest.year);
-  const median = formatCompactMoney(latest.medianWealth);
-  answer.textContent =
-    quarter === null
-      ? t`A fine ${latest.year} la famiglia italiana di mezzo possiede ${median} fra casa, conti e titoli, tolti i debiti.`
-      : t`Nel ${quarter} trimestre ${latest.year} la famiglia italiana di mezzo possiede ${median} fra casa, conti e titoli, tolti i debiti.`;
-  context.textContent = t`È il patrimonio mediano (metà delle famiglie ha di meno, metà di più).`;
+  // La frase la scrive anche scripts/build-leads.ts nell'HTML, dalla stessa wealthLead: qui si
+  // riscrive solo se lo snapshot arrivato dice qualcosa di diverso, così il testo non si muove.
+  const lead = wealthLead(t, MONEY_FORMATTERS, data) ?? "";
+  if (answer.textContent !== lead) answer.textContent = lead;
+  const gloss = t`È il patrimonio mediano (metà delle famiglie ha di meno, metà di più).`;
+  if (context.textContent !== gloss) context.textContent = gloss;
 }
 
 // Il patrimonio come sta nel campo: con i separatori delle migliaia della lingua della pagina,
@@ -237,11 +228,60 @@ export function wealthAmountText(value: number): string {
 
 // Quando il lettore lascia il campo, il numero che ha scritto torna con i separatori. Non mentre
 // scrive: riscrivere il campo a ogni tasto farebbe saltare il cursore.
-export function tidyWealthAmountField(ctx: AppContext): void {
+function tidyWealthAmountField(ctx: AppContext): void {
   const field = ctx.elements.wealthAmount;
   if (!field) return;
   const amount = parseWealthAmount(field.value);
   if (amount !== null) field.value = wealthAmountText(amount);
+}
+
+// «Dove si colloca la tua famiglia nella classifica?» con la stessa forma delle schede: render
+// ridisegna la riga (anche al cambio di tema, che ne cambia i colori), bind lega il campo e il
+// pulsante della mediana. app.ts la trova nel contesto come "wealthLocator" e non importa questo
+// modulo, che arriva con import() solo su /ricchezza.
+export function createWealthLocator(ctx: AppContext): PlaygroundController {
+  return {
+    render: () => {
+      renderWealthPlacement(ctx);
+    },
+    bind: () => {
+      bindWealthLocator(ctx);
+    }
+  };
+}
+
+function bindWealthLocator(ctx: AppContext): void {
+  const { elements, state } = ctx;
+  if (!elements.wealthForm) return;
+  elements.wealthForm.addEventListener("submit", event => {
+    event.preventDefault();
+  });
+  // La riga di risposta è una regione aria-live: ridisegnarla a ogni tasto premuto la faceva
+  // rileggere per intero sei volte mentre si scrive "178112". Aspettiamo mezzo secondo dall'ultima
+  // cifra; il tocco sul pulsante resta invece immediato.
+  let placementTimer: number | undefined;
+  const wealthAmount = must(elements.wealthAmount, "#wealth-amount");
+  wealthAmount.addEventListener("input", () => {
+    state.wealthAmountTouched = true;
+    window.clearTimeout(placementTimer);
+    placementTimer = window.setTimeout(() => {
+      renderWealthPlacement(ctx);
+    }, 500);
+  });
+  // Lasciando il campo, il numero torna con i separatori delle migliaia («178.112»).
+  wealthAmount.addEventListener("change", () => {
+    tidyWealthAmountField(ctx);
+  });
+  must(elements.wealthMedian, "#wealth-median").addEventListener("click", () => {
+    // Stessa mediana esatta del campo precaricato: arrotondata al migliaio finiva sotto la soglia
+    // p50 e il pulsante spingeva il lettore nella metà meno ricca.
+    const median = state.wealth?.series.at(-1)?.medianWealth;
+    if (!median) return;
+    window.clearTimeout(placementTimer);
+    wealthAmount.value = wealthAmountText(median);
+    state.wealthAmountTouched = true;
+    renderWealthPlacement(ctx);
+  });
 }
 
 export function renderWealthPlacement(ctx: AppContext): void {
@@ -870,7 +910,7 @@ function renderWealthDistributionScene(ctx: AppContext): SceneView {
   );
   // Senza una scelta del lettore la cifra grande è il 10% più ricco: la domanda del titolo.
   const selected = items.find(item => item.key === selection["slice"]) ?? top;
-  const quarter = wealthPartialQuarter(data.coverage, year);
+  const quarter = wealthPartialQuarter(t, data.coverage, year);
   // Le quote pubblicate sono arrotondate a un decimale e sommano a 99,9, non a 100. Barre e
   // pulsanti si misurano sul patrimonio di tutte le famiglie, come la risposta: riportare a cento
   // la somma delle sei fasce trasformerebbe il 60,6% della frase in cima in un 60,7% sulla barra.

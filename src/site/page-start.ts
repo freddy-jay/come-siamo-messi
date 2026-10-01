@@ -45,14 +45,14 @@ export const MAIN_PAGES: readonly (readonly [MainPageId, StartEntry])[] = [
     "pensions",
     { selector: "#pensions-playground", data: ["/data/state-account.json", "/data/inflation.json", "/data/pensions.json"], later: [], module: null }
   ],
-  ["debt", { selector: "#debt-playground", data: ["/data/state-account.json", "/data/inflation.json", "/data/debt.json"], later: [], module: null }],
+  ["debt", { selector: "#debt-playground", data: ["/data/state-account.json", "/data/inflation.json", "/data/debt.json"], later: [], module: "/app/debt.js" }],
   [
     "wealth",
     {
       selector: "#wealth-playground",
       data: ["/data/state-account.json", "/data/inflation.json", "/data/wealth.json", "/data/households.json"],
       later: [],
-      module: null
+      module: "/app/wealth.js"
     }
   ],
   [

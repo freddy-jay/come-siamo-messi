@@ -43,7 +43,6 @@
     <link rel="modulepreload" href="/app/chart-controls.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/chart-state.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/charts.js" fetchpriority="low">
-    <link rel="modulepreload" href="/app/debt.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/execution.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/format.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/home.js" fetchpriority="low">
@@ -102,17 +101,17 @@
             <h1 id="ricchezza-title">How wealthy are Italian households?</h1>
           </div>
           <!-- Fallback text with the snapshot figures: app.js replaces it once wealth.json arrives. -->
-          <p data-wealth-lead><b id="ricchezza-intro-answer">At the end of 2025 the Italian household in the middle owns €178,112 in home, accounts and securities, after debts.</b> <span id="ricchezza-intro-context">This is the median wealth (half of households have less, half have more).</span></p>
+          <p data-wealth-lead><b id="ricchezza-intro-answer" data-lead="wealth">At the end of 2025 the Italian household in the middle owns €178,112 in home, accounts and securities, after debts.</b> <span id="ricchezza-intro-context">This is the median wealth (half of households have less, half have more).</span></p>
         </div>
 
-        <article class="analysis-playground playground-split" id="wealth-playground" aria-labelledby="ricchezza-title" aria-busy="true">
+        <article class="analysis-playground playground-split" id="wealth-playground" data-skeleton="bars switch" data-skeleton-bars="6" aria-labelledby="ricchezza-title" aria-busy="true">
           <header class="playground-head">
             <div><div class="playground-answer" data-playground-answer></div></div>
             <div class="playground-controls" id="wealth-playground-controls"></div>
           </header>
           <div class="playground-stage" id="wealth-playground-stage"></div>
-          <div class="playground-readout" id="wealth-playground-readout"></div>
-          <div class="playground-euro" id="wealth-playground-euro"></div>
+          <div class="playground-readout" id="wealth-playground-readout"><div class="skeleton-metric" aria-hidden="true"></div></div>
+          <div class="playground-euro" id="wealth-playground-euro"><div class="skeleton-switch" aria-hidden="true"></div></div>
           <footer class="playground-foot"><p id="wealth-playground-boundary"></p><p id="wealth-playground-source"></p></footer>
         </article>
 
@@ -138,67 +137,67 @@
           </div>
         </article>
 
-        <article class="analysis-playground playground-split" id="wealth-composizione" aria-labelledby="wealth-composizione-title" aria-busy="true">
+        <article class="analysis-playground playground-split" id="wealth-composizione" data-skeleton="bars switch" data-skeleton-bars="7" aria-labelledby="wealth-composizione-title" aria-busy="true">
           <header class="playground-head">
             <div><h2 id="wealth-composizione-title">What is this wealth made of?</h2><p id="wealth-composizione-lead">Homes, accounts, bonds and shares, businesses: what household wealth is made up of, and how much debts weigh on it.</p><div class="playground-answer" data-playground-answer></div></div>
             <div class="playground-controls" id="wealth-composizione-controls"></div>
           </header>
           <div class="playground-stage" id="wealth-composizione-stage"></div>
-          <div class="playground-readout" id="wealth-composizione-readout"></div>
-          <div class="playground-euro" id="wealth-composizione-euro"></div>
+          <div class="playground-readout" id="wealth-composizione-readout"><div class="skeleton-metric" aria-hidden="true"></div></div>
+          <div class="playground-euro" id="wealth-composizione-euro"><div class="skeleton-switch" aria-hidden="true"></div></div>
           <footer class="playground-foot"><p id="wealth-composizione-boundary"></p><p id="wealth-composizione-source"></p></footer>
         </article>
 
         <details class="page-detail" id="wealth-more">
           <summary>5 more questions about wealth</summary>
-          <article class="analysis-playground playground-split" id="wealth-quanto" aria-labelledby="wealth-quanto-title" aria-busy="true">
+          <article class="analysis-playground playground-split" id="wealth-quanto" data-skeleton="units" aria-labelledby="wealth-quanto-title" aria-busy="true">
             <header class="playground-head">
               <div><h2 id="wealth-quanto-title">How has it changed over time?</h2><p id="wealth-quanto-lead">Net wealth (everything households own, minus debts) year by year: the household in the middle, the average or the national total.</p><div class="playground-answer" data-playground-answer></div></div>
               <div class="playground-controls" id="wealth-quanto-controls"></div>
             </header>
             <div class="playground-stage" id="wealth-quanto-stage"></div>
-            <div class="playground-readout" id="wealth-quanto-readout"></div>
-            <div class="playground-euro" id="wealth-quanto-euro"></div>
+            <div class="playground-readout" id="wealth-quanto-readout"><div class="skeleton-metric" aria-hidden="true"></div></div>
+            <div class="playground-euro" id="wealth-quanto-euro"><div class="skeleton-switch" aria-hidden="true"></div></div>
             <footer class="playground-foot"><p id="wealth-quanto-boundary"></p><p id="wealth-quanto-source"></p></footer>
           </article>
-          <article class="analysis-playground playground-split" id="wealth-distanza" aria-labelledby="wealth-distanza-title" aria-busy="true">
+          <article class="analysis-playground playground-split" id="wealth-distanza" data-skeleton aria-labelledby="wealth-distanza-title" aria-busy="true">
             <header class="playground-head">
               <div><h2 id="wealth-distanza-title">How far away is the top?</h2><p id="wealth-distanza-lead">The gap in euros between an average household in the richest 10% and one in the less wealthy half, year by year: another way, besides the Gini index, of reading the same inequality.</p><div class="playground-answer" data-playground-answer></div></div>
               <div class="playground-controls" id="wealth-distanza-controls"></div>
             </header>
             <div class="playground-stage" id="wealth-distanza-stage"></div>
-            <div class="playground-readout" id="wealth-distanza-readout"></div>
-            <div class="playground-euro" id="wealth-distanza-euro"></div>
+            <div class="playground-readout" id="wealth-distanza-readout"><div class="skeleton-metric" aria-hidden="true"></div><div class="skeleton-metric" aria-hidden="true"></div></div>
+            <div class="playground-euro" id="wealth-distanza-euro"><div class="skeleton-switch" aria-hidden="true"></div></div>
             <footer class="playground-foot"><p id="wealth-distanza-boundary"></p><p id="wealth-distanza-source"></p></footer>
           </article>
-          <article class="analysis-playground playground-split" id="wealth-scenario" aria-labelledby="wealth-scenario-title" aria-busy="true">
+          <article class="analysis-playground playground-split" id="wealth-scenario" data-skeleton="bars" data-skeleton-bars="6" aria-labelledby="wealth-scenario-title" aria-busy="true">
             <header class="playground-head">
               <div><h2 id="wealth-scenario-title">What if homes were worth more?</h2><p id="wealth-scenario-lead">A portal simulation: if all homes were worth 10, 20 or 30% more, how much would the average household in each group gain, and who would really benefit?</p><div class="playground-answer" data-playground-answer></div></div>
               <div class="playground-controls" id="wealth-scenario-controls"></div>
             </header>
             <div class="playground-stage" id="wealth-scenario-stage"></div>
-            <div class="playground-readout" id="wealth-scenario-readout"></div>
-            <div class="playground-euro" id="wealth-scenario-euro"></div>
+            <div class="playground-readout" id="wealth-scenario-readout"><div class="skeleton-metric" aria-hidden="true"></div></div>
+            <div class="playground-euro" id="wealth-scenario-euro"><div class="skeleton-switch" aria-hidden="true"></div></div>
             <footer class="playground-foot"><p id="wealth-scenario-boundary"></p><p id="wealth-scenario-source"></p></footer>
           </article>
-          <article class="analysis-playground playground-split" id="wealth-gradino" aria-labelledby="wealth-gradino-title" aria-busy="true">
+          <article class="analysis-playground playground-split" id="wealth-gradino" data-skeleton aria-labelledby="wealth-gradino-title" aria-busy="true">
             <header class="playground-head">
               <div><h2 id="wealth-gradino-title">Who struggles to pay for housing?</h2><p id="wealth-gradino-lead">Buying a home is the first rung on the wealth ladder. Eurostat counts who spends more than 40% of their income on housing: it happens far more often in rented homes than in owned ones.</p><div class="playground-answer" data-playground-answer></div></div>
               <div class="playground-controls" id="wealth-gradino-controls"></div>
             </header>
             <div class="playground-stage" id="wealth-gradino-stage"></div>
-            <div class="playground-readout" id="wealth-gradino-readout"></div>
+            <div class="playground-readout" id="wealth-gradino-readout"><div class="skeleton-metric" aria-hidden="true"></div><div class="skeleton-metric" aria-hidden="true"></div></div>
             <div class="playground-euro" id="wealth-gradino-euro"></div>
             <footer class="playground-foot"><p id="wealth-gradino-boundary"></p><p id="wealth-gradino-source"></p></footer>
           </article>
-          <article class="analysis-playground playground-split" id="wealth-conti" aria-labelledby="wealth-conti-title" aria-busy="true">
+          <article class="analysis-playground playground-split" id="wealth-conti" data-skeleton aria-labelledby="wealth-conti-title" aria-busy="true">
             <header class="playground-head">
               <div><h2 id="wealth-conti-title">How much is held in accounts and deposits?</h2><p id="wealth-conti-lead">The money households keep as cash: how much there is in total, how much on average per household, and how it is distributed.</p><div class="playground-answer" data-playground-answer></div></div>
               <div class="playground-controls" id="wealth-conti-controls"></div>
             </header>
             <div class="playground-stage" id="wealth-conti-stage"></div>
-            <div class="playground-readout" id="wealth-conti-readout"></div>
-            <div class="playground-euro" id="wealth-conti-euro"></div>
+            <div class="playground-readout" id="wealth-conti-readout"><div class="skeleton-metric" aria-hidden="true"></div><div class="skeleton-metric" aria-hidden="true"></div></div>
+            <div class="playground-euro" id="wealth-conti-euro"><div class="skeleton-switch" aria-hidden="true"></div></div>
             <footer class="playground-foot"><p id="wealth-conti-boundary"></p><p id="wealth-conti-source"></p></footer>
           </article>
         </details>

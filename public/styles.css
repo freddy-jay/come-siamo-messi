@@ -2411,6 +2411,44 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .analysis-playground:not([aria-busy="true"]) :is(.skeleton-metric, .skeleton-switch) { display: none; }
 @keyframes skeleton-sweep { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 
+/* Le altre due forme del palco, dichiarate nel valore di data-skeleton (le schede di /debito-pubblico
+   e /ricchezza). "units": sotto il grafico nel tempo c'è anche il commutatore euro/quota, una fila
+   da 44px con la sua nota. "bars": il palco a barre di categoryBarStage (app/charts.ts), con
+   data-skeleton-bars voci: 52px a barra più 30 di margine, una riga di nota, i pulsanti della
+   legenda (una colonna sul telefono, tre fino a 991px, poi una fila fino a cinque voci e due oltre:
+   la regola di charts.ts) e il riquadro del dettaglio. "switch": sopra il palco arriva la fila delle
+   scene, 44px più il suo margine: il posto lo tiene il margine del palco, così il palco non si
+   sposta quando la fila nasce. */
+.analysis-playground[data-skeleton-bars="3"] { --skeleton-bars: 3; }
+.analysis-playground[data-skeleton-bars="5"] { --skeleton-bars: 5; }
+.analysis-playground[data-skeleton-bars="6"] { --skeleton-bars: 6; }
+.analysis-playground[data-skeleton-bars="7"] { --skeleton-bars: 7; }
+.analysis-playground[data-skeleton~="units"][aria-busy="true"] > .playground-stage {
+  min-height: calc(var(--chart-height-stage) + 2 * 20px + 3 * 8px + 44px + 1.55 * 14px + 54px + 8px);
+}
+.analysis-playground[data-skeleton~="bars"][aria-busy="true"] > .playground-stage {
+  --skeleton-legend-rows: min(2, round(up, var(--skeleton-bars) / 5, 1));
+  min-height: calc(
+    var(--skeleton-bars) * 52px + 30px + 2 * 20px + 8px + 1.5 * 14px + 12px + var(--skeleton-legend-rows) * 44px + (var(--skeleton-legend-rows) - 1) * 8px + 4px + 2 * 16px +
+      1.4 * 14px
+  );
+}
+.analysis-playground[data-skeleton~="switch"][aria-busy="true"] > .playground-stage { margin-top: calc(44px + 12px); }
+@media (max-width: 991px) {
+  .analysis-playground[data-skeleton~="bars"][aria-busy="true"] > .playground-stage { --skeleton-legend-rows: round(up, var(--skeleton-bars) / 3, 1); }
+}
+@media (max-width: 767px) {
+  .analysis-playground[data-skeleton~="units"][aria-busy="true"] > .playground-stage {
+    min-height: calc(var(--chart-height-stage) + 2 * 16px + 2 * 20px + 3 * 8px + 2 * 44px + 2 * 1.55 * 14px + 54px + 20px);
+  }
+  .analysis-playground[data-skeleton~="bars"][aria-busy="true"] > .playground-stage {
+    min-height: calc(
+      var(--skeleton-bars) * 52px + 30px + 2 * 16px + 3 * 20px + 8px + 1.5 * 14px + 12px + var(--skeleton-bars) * 44px + (var(--skeleton-bars) - 1) * 8px + 4px + 2 * 16px +
+        2 * 1.4 * 14px
+    );
+  }
+}
+
 /* Pagina Catalogo (/catalogo, /en/catalogo): regole aggiunte dalla revisione di design. */
 
 /* Il tema è il campo su cui agiscono la tendina "Tema MEF" e le tessere in cima, ma sulla

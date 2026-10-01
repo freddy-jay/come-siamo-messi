@@ -43,7 +43,6 @@
     <link rel="modulepreload" href="/app/chart-controls.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/chart-state.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/charts.js" fetchpriority="low">
-    <link rel="modulepreload" href="/app/debt.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/execution.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/format.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/home.js" fetchpriority="low">
@@ -101,17 +100,17 @@
             <h1 id="ricchezza-title">Quanto sono ricche le famiglie italiane?</h1>
           </div>
           <!-- Testo di riserva con i numeri dello snapshot: app.js lo riscrive quando wealth.json arriva. -->
-          <p data-wealth-lead><b id="ricchezza-intro-answer">A fine 2025 la famiglia italiana di mezzo possiede 178.112 € fra casa, conti e titoli, tolti i debiti.</b> <span id="ricchezza-intro-context">È il patrimonio mediano (metà delle famiglie ha di meno, metà di più).</span></p>
+          <p data-wealth-lead><b id="ricchezza-intro-answer" data-lead="wealth">A fine 2025 la famiglia italiana di mezzo possiede 178.112 € fra casa, conti e titoli, tolti i debiti.</b> <span id="ricchezza-intro-context">È il patrimonio mediano (metà delle famiglie ha di meno, metà di più).</span></p>
         </div>
 
-        <article class="analysis-playground playground-split" id="wealth-playground" aria-labelledby="ricchezza-title" aria-busy="true">
+        <article class="analysis-playground playground-split" id="wealth-playground" data-skeleton="bars switch" data-skeleton-bars="6" aria-labelledby="ricchezza-title" aria-busy="true">
           <header class="playground-head">
             <div><div class="playground-answer" data-playground-answer></div></div>
             <div class="playground-controls" id="wealth-playground-controls"></div>
           </header>
           <div class="playground-stage" id="wealth-playground-stage"></div>
-          <div class="playground-readout" id="wealth-playground-readout"></div>
-          <div class="playground-euro" id="wealth-playground-euro"></div>
+          <div class="playground-readout" id="wealth-playground-readout"><div class="skeleton-metric" aria-hidden="true"></div></div>
+          <div class="playground-euro" id="wealth-playground-euro"><div class="skeleton-switch" aria-hidden="true"></div></div>
           <footer class="playground-foot"><p id="wealth-playground-boundary"></p><p id="wealth-playground-source"></p></footer>
         </article>
 
@@ -137,67 +136,67 @@
           </div>
         </article>
 
-        <article class="analysis-playground playground-split" id="wealth-composizione" aria-labelledby="wealth-composizione-title" aria-busy="true">
+        <article class="analysis-playground playground-split" id="wealth-composizione" data-skeleton="bars switch" data-skeleton-bars="7" aria-labelledby="wealth-composizione-title" aria-busy="true">
           <header class="playground-head">
             <div><h2 id="wealth-composizione-title">Com’è fatta questa ricchezza?</h2><p id="wealth-composizione-lead">Case, conti, titoli, imprese: di che cosa è composto il patrimonio delle famiglie, e quanto pesano i debiti.</p><div class="playground-answer" data-playground-answer></div></div>
             <div class="playground-controls" id="wealth-composizione-controls"></div>
           </header>
           <div class="playground-stage" id="wealth-composizione-stage"></div>
-          <div class="playground-readout" id="wealth-composizione-readout"></div>
-          <div class="playground-euro" id="wealth-composizione-euro"></div>
+          <div class="playground-readout" id="wealth-composizione-readout"><div class="skeleton-metric" aria-hidden="true"></div></div>
+          <div class="playground-euro" id="wealth-composizione-euro"><div class="skeleton-switch" aria-hidden="true"></div></div>
           <footer class="playground-foot"><p id="wealth-composizione-boundary"></p><p id="wealth-composizione-source"></p></footer>
         </article>
 
         <details class="page-detail" id="wealth-more">
           <summary>Altre 5 domande sulla ricchezza</summary>
-          <article class="analysis-playground playground-split" id="wealth-quanto" aria-labelledby="wealth-quanto-title" aria-busy="true">
+          <article class="analysis-playground playground-split" id="wealth-quanto" data-skeleton="units" aria-labelledby="wealth-quanto-title" aria-busy="true">
             <header class="playground-head">
               <div><h2 id="wealth-quanto-title">Com’è cambiata nel tempo?</h2><p id="wealth-quanto-lead">Il patrimonio netto (tutto quello che le famiglie possiedono, meno i debiti) anno per anno: la famiglia di mezzo, la media o il totale nazionale.</p><div class="playground-answer" data-playground-answer></div></div>
               <div class="playground-controls" id="wealth-quanto-controls"></div>
             </header>
             <div class="playground-stage" id="wealth-quanto-stage"></div>
-            <div class="playground-readout" id="wealth-quanto-readout"></div>
-            <div class="playground-euro" id="wealth-quanto-euro"></div>
+            <div class="playground-readout" id="wealth-quanto-readout"><div class="skeleton-metric" aria-hidden="true"></div></div>
+            <div class="playground-euro" id="wealth-quanto-euro"><div class="skeleton-switch" aria-hidden="true"></div></div>
             <footer class="playground-foot"><p id="wealth-quanto-boundary"></p><p id="wealth-quanto-source"></p></footer>
           </article>
-          <article class="analysis-playground playground-split" id="wealth-distanza" aria-labelledby="wealth-distanza-title" aria-busy="true">
+          <article class="analysis-playground playground-split" id="wealth-distanza" data-skeleton aria-labelledby="wealth-distanza-title" aria-busy="true">
             <header class="playground-head">
               <div><h2 id="wealth-distanza-title">Quanto è lontana la cima?</h2><p id="wealth-distanza-lead">La distanza in euro fra una famiglia media del 10% più ricco e una della metà meno ricca, anno per anno: un altro modo, oltre all’indice di Gini, di leggere la stessa disuguaglianza.</p><div class="playground-answer" data-playground-answer></div></div>
               <div class="playground-controls" id="wealth-distanza-controls"></div>
             </header>
             <div class="playground-stage" id="wealth-distanza-stage"></div>
-            <div class="playground-readout" id="wealth-distanza-readout"></div>
-            <div class="playground-euro" id="wealth-distanza-euro"></div>
+            <div class="playground-readout" id="wealth-distanza-readout"><div class="skeleton-metric" aria-hidden="true"></div><div class="skeleton-metric" aria-hidden="true"></div></div>
+            <div class="playground-euro" id="wealth-distanza-euro"><div class="skeleton-switch" aria-hidden="true"></div></div>
             <footer class="playground-foot"><p id="wealth-distanza-boundary"></p><p id="wealth-distanza-source"></p></footer>
           </article>
-          <article class="analysis-playground playground-split" id="wealth-scenario" aria-labelledby="wealth-scenario-title" aria-busy="true">
+          <article class="analysis-playground playground-split" id="wealth-scenario" data-skeleton="bars" data-skeleton-bars="6" aria-labelledby="wealth-scenario-title" aria-busy="true">
             <header class="playground-head">
               <div><h2 id="wealth-scenario-title">E se le case valessero di più?</h2><p id="wealth-scenario-lead">Una simulazione del portale: se tutte le case valessero il 10, 20 o 30% in più, quanto guadagnerebbe la famiglia media di ogni fascia, e chi ci guadagnerebbe davvero?</p><div class="playground-answer" data-playground-answer></div></div>
               <div class="playground-controls" id="wealth-scenario-controls"></div>
             </header>
             <div class="playground-stage" id="wealth-scenario-stage"></div>
-            <div class="playground-readout" id="wealth-scenario-readout"></div>
-            <div class="playground-euro" id="wealth-scenario-euro"></div>
+            <div class="playground-readout" id="wealth-scenario-readout"><div class="skeleton-metric" aria-hidden="true"></div></div>
+            <div class="playground-euro" id="wealth-scenario-euro"><div class="skeleton-switch" aria-hidden="true"></div></div>
             <footer class="playground-foot"><p id="wealth-scenario-boundary"></p><p id="wealth-scenario-source"></p></footer>
           </article>
-          <article class="analysis-playground playground-split" id="wealth-gradino" aria-labelledby="wealth-gradino-title" aria-busy="true">
+          <article class="analysis-playground playground-split" id="wealth-gradino" data-skeleton aria-labelledby="wealth-gradino-title" aria-busy="true">
             <header class="playground-head">
               <div><h2 id="wealth-gradino-title">Chi fatica a pagare la casa?</h2><p id="wealth-gradino-lead">Comprare casa è il primo gradino della scala della ricchezza. Eurostat conta chi spende più del 40% del reddito per l’abitazione: in affitto capita molto più spesso che in una casa di proprietà.</p><div class="playground-answer" data-playground-answer></div></div>
               <div class="playground-controls" id="wealth-gradino-controls"></div>
             </header>
             <div class="playground-stage" id="wealth-gradino-stage"></div>
-            <div class="playground-readout" id="wealth-gradino-readout"></div>
+            <div class="playground-readout" id="wealth-gradino-readout"><div class="skeleton-metric" aria-hidden="true"></div><div class="skeleton-metric" aria-hidden="true"></div></div>
             <div class="playground-euro" id="wealth-gradino-euro"></div>
             <footer class="playground-foot"><p id="wealth-gradino-boundary"></p><p id="wealth-gradino-source"></p></footer>
           </article>
-          <article class="analysis-playground playground-split" id="wealth-conti" aria-labelledby="wealth-conti-title" aria-busy="true">
+          <article class="analysis-playground playground-split" id="wealth-conti" data-skeleton aria-labelledby="wealth-conti-title" aria-busy="true">
             <header class="playground-head">
               <div><h2 id="wealth-conti-title">Quanto c’è su conti e depositi?</h2><p id="wealth-conti-lead">I soldi che le famiglie tengono liquidi: quanti sono in tutto, quanti in media a famiglia, e come sono distribuiti.</p><div class="playground-answer" data-playground-answer></div></div>
               <div class="playground-controls" id="wealth-conti-controls"></div>
             </header>
             <div class="playground-stage" id="wealth-conti-stage"></div>
-            <div class="playground-readout" id="wealth-conti-readout"></div>
-            <div class="playground-euro" id="wealth-conti-euro"></div>
+            <div class="playground-readout" id="wealth-conti-readout"><div class="skeleton-metric" aria-hidden="true"></div><div class="skeleton-metric" aria-hidden="true"></div></div>
+            <div class="playground-euro" id="wealth-conti-euro"><div class="skeleton-switch" aria-hidden="true"></div></div>
             <footer class="playground-foot"><p id="wealth-conti-boundary"></p><p id="wealth-conti-source"></p></footer>
           </article>
         </details>

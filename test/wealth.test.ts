@@ -151,7 +151,7 @@ void test("la pagina della ricchezza apre con la risposta, tre domande in vista 
     // Come su /pensioni: la risposta in grassetto, poi la mediana spiegata fra parentesi.
     assert.match(
       html,
-      /<p data-wealth-lead><b id="ricchezza-intro-answer">[^<]+<\/b> <span id="ricchezza-intro-context">[^<]*(?:mediano|median wealth) \([^)]+\)/,
+      /<p data-wealth-lead><b id="ricchezza-intro-answer"[^>]*>[^<]+<\/b> <span id="ricchezza-intro-context">[^<]*(?:mediano|median wealth) \([^)]+\)/,
       `${page}: la risposta in grassetto e la mediana spiegata fra parentesi`
     );
     assert.doesNotMatch(html, /id="value-mode-switch"/, `${page}: il comando in cima alla pagina è l’interruttore dentro le schede`);

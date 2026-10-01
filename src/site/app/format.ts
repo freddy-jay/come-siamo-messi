@@ -7,7 +7,7 @@ import { LANG, LOCALE_TAG, t } from "./i18n.ts";
 // foglia senza dipendenze condivisa con le pagine. Qui si ri-esportano perché le schede
 // del catalogo e delle analisi li chiedono da sempre a questo modulo.
 import { escapeHtml, escapeLabel, numberFormat, tidyLabel } from "../text.ts";
-import { compactMoney, type MoneyFormatters } from "../leads.ts";
+import { compactMoney, type MoneyFormatters, numberArticleFor } from "../leads.ts";
 
 export { escapeHtml, escapeLabel, tidyLabel };
 
@@ -76,23 +76,11 @@ export function formatBillions(value: number, { signed = false }: MoneyFormatOpt
   return t`${sign}${decimalFormatter.format(amount)}\u00a0mld\u00a0€`;
 }
 
-// L'articolo davanti a un numero segue la pronuncia, non la cifra: "l'11,1%", "il 3%",
-// "lo 0,9%". Con la virgola conta la parte intera ("undici virgola uno"). Si inserisce
-// dentro il t`…` come segnaposto: in inglese la traduzione lo lascia cadere.
-// Stessa regola già scritta in src/site/europe.ts, qui per le schede di app.ts.
+// L'articolo davanti a un numero ("l'11,1%", "il 3%", "lo 0,9%") nella lingua della pagina: la
+// regola sta in numberArticleFor (src/site/leads.ts), che la scrive anche nelle frasi d'apertura
+// dell'HTML. Stessa regola già scritta in src/site/europe.ts, qui per le schede di app.ts.
 export function numberArticle(value: number | null | undefined): string {
-  if (LANG !== "it" || !isFiniteNumber(value)) return "";
-  const whole = Math.floor(Math.abs(value));
-  if (whole === 0) return "lo ";
-  const vowelSound =
-    whole === 1 ||
-    whole === 8 ||
-    whole === 11 ||
-    (whole >= 80 && whole <= 89) ||
-    (whole >= 800 && whole <= 899) ||
-    (whole >= 8000 && whole <= 8999) ||
-    (whole >= 11000 && whole <= 11999);
-  return vowelSound ? "l’" : "il ";
+  return numberArticleFor(LANG, value);
 }
 
 export function changePercent(current: number | null | undefined, previous: number | null | undefined): number | null {

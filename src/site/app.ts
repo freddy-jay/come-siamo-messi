@@ -4,11 +4,13 @@
 //
 // I moduli stanno in src/site/app/ e si importano staticamente: il browser scarica tutto
 // il grafo in parallelo e li rivalida a ogni caricamento (Cache-Control su .js), quindi
-// non serve propagare il ?v= della pagina fin dentro ogni file.
+// non serve propagare il ?v= della pagina fin dentro ogni file. Fanno eccezione i moduli di una
+// pagina sola (app/debt.ts, app/wealth.ts, e quelli di redditi, europa, regioni, come-va): entrano
+// con import() dalla funzione che carica la pagina, e src/site/page-start.ts li fa precaricare
+// solo lì, così le altre pagine non ne scaricano il codice.
 
 import { createAnalysisPlayground, deepDiveQuestions, explorerQuestions, renderExplorer } from "./app/analyses.ts";
 import { openDataset, openFamily, readFilters, renderAtlas, renderCatalog, renderSummary } from "./app/catalog.ts";
-import { createDebtPlayground, debtScenes, renderDebtExplorer, restoreDebtLocation } from "./app/debt.ts";
 import { type AppContext, createAppContext, playground } from "./context.ts";
 import {
   type AccountMeasure,
@@ -57,15 +59,6 @@ import { createPensionsPlayground, pensionScenes, renderPensionMissionCard, rend
 import { pageSize, unitMode } from "./app/state.ts";
 import { applyStoredTheme, bindThemeSwitch, onThemeChange } from "./app/theme-switch.ts";
 import { renderTaxReceipt } from "./app/tax-receipt.ts";
-import {
-  createWealthPlayground,
-  renderWealthExplorer,
-  renderWealthPlacement,
-  restoreWealthLocation,
-  tidyWealthAmountField,
-  wealthAmountText,
-  wealthScenes
-} from "./app/wealth.ts";
 
 // Gli insiemi chiusi che arrivano dal DOM (il valore di un menu a tendina, un data-*
 // scritto nel markup) elencati una volta sola, per poterli restringere senza asserzioni.
@@ -106,12 +99,12 @@ const ctx = createAppContext(document);
 // schede con il commutatore «Come pubblicato / Rivalutato a oggi».
 if (new URLSearchParams(window.location.search).get("euro") === "oggi") ctx.state.valueMode = "real";
 // I pannelli interattivi vivono nel contesto: nascono qui, con il contesto in mano, e le
-// pagine li ritrovano con playground(ctx, ...). Nascono tutti e cinque al caricamento, come
-// prima, perché bindEvents() li lega tutti su ogni pagina.
+// pagine li ritrovano con playground(ctx, ...). Questi tre nascono al caricamento, perché
+// bindEvents() li lega su ogni pagina. Quelli del debito e della ricchezza nascono con il loro
+// modulo, che arriva con import() solo su quelle due pagine (initializeDebt, initializeWealth):
+// gli altri li cercano con ctx.playgrounds.get, che sulle altre pagine non trova niente.
 ctx.playgrounds.set("analysis", createAnalysisPlayground(ctx));
 ctx.playgrounds.set("pensions", createPensionsPlayground(ctx));
-ctx.playgrounds.set("debt", createDebtPlayground(ctx));
-ctx.playgrounds.set("wealth", createWealthPlayground(ctx));
 ctx.playgrounds.set("homeAnomalies", createHomeAnomaliesPlayground(ctx));
 
 // Ridisegna tutto quello che la pagina corrente ha davvero. Serve a due cose che chiedono la
@@ -152,14 +145,16 @@ function repaintPage(context: AppContext): void {
   }
   if (elements.pensionValue) renderPensionMissionCard(context);
   if (elements.pensionsPlayground) renderPensionsExplorer(context);
-  if (elements.debtPlayground) renderDebtExplorer(context);
-  if (elements.wealthPlayground) renderWealthExplorer(context);
+  // Senza argomento render ridisegna tutte le schede della pagina. La frase d'apertura del debito
+  // resta com'è: è «come pubblicato», non cambia con la rivalutazione né con il tema.
+  if (elements.debtPlayground) context.playgrounds.get("debt")?.render();
+  if (elements.wealthPlayground) context.playgrounds.get("wealth")?.render();
   if (elements.homeAnomaliesStage) renderHomeAnomalies(context);
   // La ricevuta delle tasse e la riga «Dove ti collochi?» disegnano anche loro dei grafici, e
   // l'interruttore euro/quota non le toccava perché i loro numeri non dipendono dalla
   // rivalutazione. Il tema sì: qui ci sono perché ci sono dei colori, non dei numeri.
   if (elements.taxReceipt) renderTaxReceipt(context);
-  if (elements.wealthPlacement) renderWealthPlacement(context);
+  if (elements.wealthPlacement) context.playgrounds.get("wealthLocator")?.render();
 }
 
 function bindEvents(context: AppContext): void {
@@ -337,40 +332,12 @@ function bindEvents(context: AppContext): void {
   }
   playground(context, "analysis").bind();
   playground(context, "pensions").bind();
-  playground(context, "debt").bind();
-  playground(context, "wealth").bind();
+  // Debito e ricchezza (schede e «Dove si colloca la tua famiglia?») esistono solo sulle loro
+  // pagine, dove initializeDebt e initializeWealth li creano prima di chiamare bindEvents.
+  context.playgrounds.get("debt")?.bind();
+  context.playgrounds.get("wealth")?.bind();
+  context.playgrounds.get("wealthLocator")?.bind();
   playground(context, "homeAnomalies").bind();
-  if (elements.wealthForm) {
-    elements.wealthForm.addEventListener("submit", event => {
-      event.preventDefault();
-    });
-    // La riga di risposta è una regione aria-live: ridisegnarla a ogni tasto premuto la
-    // faceva rileggere per intero sei volte mentre si scrive "178112". Aspettiamo mezzo
-    // secondo dall'ultima cifra; il tocco sul pulsante resta invece immediato.
-    let placementTimer: number | undefined;
-    const wealthAmount = must(elements.wealthAmount, "#wealth-amount");
-    wealthAmount.addEventListener("input", () => {
-      state.wealthAmountTouched = true;
-      window.clearTimeout(placementTimer);
-      placementTimer = window.setTimeout(() => {
-        renderWealthPlacement(context);
-      }, 500);
-    });
-    // Lasciando il campo, il numero torna con i separatori delle migliaia («178.112»).
-    wealthAmount.addEventListener("change", () => {
-      tidyWealthAmountField(context);
-    });
-    must(elements.wealthMedian, "#wealth-median").addEventListener("click", () => {
-      // Stessa mediana esatta del campo precaricato: arrotondata al migliaio finiva sotto
-      // la soglia p50 e il pulsante spingeva il lettore nella metà meno ricca.
-      const median = state.wealth?.series.at(-1)?.medianWealth;
-      if (!median) return;
-      window.clearTimeout(placementTimer);
-      wealthAmount.value = wealthAmountText(median);
-      state.wealthAmountTouched = true;
-      renderWealthPlacement(context);
-    });
-  }
   // Le schede-missione (pensioni e interessi) sono gestite da ECharts:
   // click, trascinamento e tooltip arrivano dagli eventi della libreria.
   if (elements.taxForm) {
@@ -617,28 +584,44 @@ async function initializePensions(context: AppContext): Promise<void> {
   restorePensionLocation();
 }
 
+// Disegnate o fallite, le schede non sono più in attesa. Il primo disegno di ogni scheda toglie già
+// aria-busy (mountPlayground), ma se i dati non arrivano non disegna nessuno: senza questo
+// main:has([aria-busy]) in styles.css terrebbe la pagina alta uno schermo, con le sagome accese.
+function releaseWaitingCards(): void {
+  for (const card of document.querySelectorAll('.analysis-playground[aria-busy="true"]')) card.removeAttribute("aria-busy");
+}
+
 async function initializeDebt(context: AppContext): Promise<void> {
   const { state } = context;
-  const [accounts, inflation, debt] = await Promise.all([
-    fetchJson("/data/state-account.json", isStateAccountSnapshot),
-    fetchJson("/data/inflation.json", isInflationSnapshot),
-    fetchJson("/data/debt.json", isDebtSnapshot)
-  ]);
-  state.accounts = accounts;
-  state.inflation = inflation;
-  state.debt = debt;
-  state.inflationIndex = inflation.index;
-  state.inflationBaseYear = accounts.coverage.latestActualYear;
-  rebuildDisplaySeries(context);
-  const requestedScene = new URLSearchParams(window.location.search).get("scene");
-  const debtScene = debtScenes.find(item => item.id === requestedScene);
-  if (debtScene) state.debtSceneId = debtScene.id;
-  renderInflationNote(context);
-  bindEvents(context);
-  renderDebtExplorer(context);
-  // Un link a una scheda (?scene= o l'ancora) porta a quella scheda, e apre il dettaglio che la
-  // contiene se è chiuso.
-  restoreDebtLocation();
+  try {
+    // I dati partono subito; il modulo della pagina arriva intanto (import(), solo su questa
+    // pagina: le altre non scaricano il codice del debito) e le schede nascono prima dei dati.
+    const data = Promise.all([
+      fetchJson("/data/state-account.json", isStateAccountSnapshot),
+      fetchJson("/data/inflation.json", isInflationSnapshot),
+      fetchJson("/data/debt.json", isDebtSnapshot)
+    ]);
+    const { createDebtPlayground, debtScenes, renderDebtExplorer, restoreDebtLocation } = await import("./app/debt.ts");
+    context.playgrounds.set("debt", createDebtPlayground(context));
+    const [accounts, inflation, debt] = await data;
+    state.accounts = accounts;
+    state.inflation = inflation;
+    state.debt = debt;
+    state.inflationIndex = inflation.index;
+    state.inflationBaseYear = accounts.coverage.latestActualYear;
+    rebuildDisplaySeries(context);
+    const requestedScene = new URLSearchParams(window.location.search).get("scene");
+    const debtScene = debtScenes.find(item => item.id === requestedScene);
+    if (debtScene) state.debtSceneId = debtScene.id;
+    renderInflationNote(context);
+    bindEvents(context);
+    renderDebtExplorer(context);
+    // Un link a una scheda (?scene= o l'ancora) porta a quella scheda, e apre il dettaglio che la
+    // contiene se è chiuso.
+    restoreDebtLocation();
+  } finally {
+    releaseWaitingCards();
+  }
 }
 
 async function initializeTaxes(context: AppContext): Promise<void> {
@@ -649,29 +632,39 @@ async function initializeTaxes(context: AppContext): Promise<void> {
 
 async function initializeWealth(context: AppContext): Promise<void> {
   const { state } = context;
-  const [accounts, inflation, wealth, households] = await Promise.all([
-    fetchJson("/data/state-account.json", isStateAccountSnapshot),
-    fetchJson("/data/inflation.json", isInflationSnapshot),
-    fetchJson("/data/wealth.json", isWealthSnapshot),
-    fetchJson("/data/households.json", isHouseholdsSnapshot)
-  ]);
-  state.accounts = accounts;
-  state.inflation = inflation;
-  state.wealth = wealth;
-  state.households = households;
-  state.inflationIndex = inflation.index;
-  state.inflationBaseYear = accounts.coverage.latestActualYear;
-  rebuildDisplaySeries(context);
-  const requestedScene = new URLSearchParams(window.location.search).get("scene");
-  const wealthScene = wealthScenes.find(item => item.id === requestedScene);
-  if (wealthScene) state.wealthSceneId = wealthScene.id;
-  renderInflationNote(context);
-  bindEvents(context);
-  renderWealthPlacement(context);
-  renderWealthExplorer(context);
-  // Come su /pensioni e /debito-pubblico: ?scene= o l'ancora portano alla scheda, e aprono il
-  // dettaglio delle altre domande se la scheda sta lì dentro.
-  restoreWealthLocation();
+  try {
+    // Come per il debito: i dati partono, il modulo della pagina arriva con import(), le schede e
+    // la riga «Dove si colloca la tua famiglia?» nascono prima dei dati.
+    const data = Promise.all([
+      fetchJson("/data/state-account.json", isStateAccountSnapshot),
+      fetchJson("/data/inflation.json", isInflationSnapshot),
+      fetchJson("/data/wealth.json", isWealthSnapshot),
+      fetchJson("/data/households.json", isHouseholdsSnapshot)
+    ]);
+    const { createWealthLocator, createWealthPlayground, renderWealthExplorer, restoreWealthLocation, wealthScenes } = await import("./app/wealth.ts");
+    context.playgrounds.set("wealth", createWealthPlayground(context));
+    context.playgrounds.set("wealthLocator", createWealthLocator(context));
+    const [accounts, inflation, wealth, households] = await data;
+    state.accounts = accounts;
+    state.inflation = inflation;
+    state.wealth = wealth;
+    state.households = households;
+    state.inflationIndex = inflation.index;
+    state.inflationBaseYear = accounts.coverage.latestActualYear;
+    rebuildDisplaySeries(context);
+    const requestedScene = new URLSearchParams(window.location.search).get("scene");
+    const wealthScene = wealthScenes.find(item => item.id === requestedScene);
+    if (wealthScene) state.wealthSceneId = wealthScene.id;
+    renderInflationNote(context);
+    bindEvents(context);
+    playground(context, "wealthLocator").render();
+    renderWealthExplorer(context);
+    // Come su /pensioni e /debito-pubblico: ?scene= o l'ancora portano alla scheda, e aprono il
+    // dettaglio delle altre domande se la scheda sta lì dentro.
+    restoreWealthLocation();
+  } finally {
+    releaseWaitingCards();
+  }
 }
 
 async function initializeIncomePage(context: AppContext): Promise<void> {

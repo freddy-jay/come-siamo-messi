@@ -64,7 +64,7 @@ export type ExplorerId = "budget" | "taxes" | "rigidity" | "governments" | "hous
 // Le anomalie in home riusano explorerSelections pur non essendo una scena del mazzo.
 export type ExplorerSelectionId = ExplorerId | "anomalies";
 
-export type PlaygroundId = "analysis" | "pensions" | "debt" | "wealth" | "homeAnomalies";
+export type PlaygroundId = "analysis" | "pensions" | "debt" | "wealth" | "wealthLocator" | "homeAnomalies";
 
 // Le scelte di una scena: le chiavi sono i data-control del suo markup, i valori
 // arrivano dai controlli (stringhe) o dai valori di partenza (numeri, oppure null

@@ -181,7 +181,9 @@ void test("la pagina del debito apre con la risposta e tiene schede e dettagli r
   for (const page of ["../public/debito-pubblico.html", "../public/en/debito-pubblico.html"]) {
     const html = await readFile(new URL(page, import.meta.url), "utf8");
     assert.match(html, /id="debito"/);
-    assert.match(html, /<b id="debito-intro-answer"><\/b>/, `${page}: la frase-risposta la scrive il codice dai dati`);
+    // La frase-risposta sta già nell'HTML (scripts/build-leads.ts, dalla stessa debtLead del browser),
+    // con la cifra: test/leads.test.ts controlla che dica quello che dice debt.json.
+    assert.match(html, /<b id="debito-intro-answer" data-lead="debt">[^<]*\d[^<]*<\/b>/, `${page}: la frase-risposta con la cifra già nell'HTML`);
     assert.match(html, /(?:PIL|GDP) \([^)]+\)/, `${page}: il PIL spiegato fra parentesi la prima volta`);
     assert.doesNotMatch(html, /id="value-mode-switch"/, `${page}: il comando in cima alla pagina è l’interruttore dentro le schede`);
     assert.doesNotMatch(html, /id="debt-deck"|role="tablist"|class="section-links"/, `${page}: niente mazzo né ancore sotto la prima scheda`);
