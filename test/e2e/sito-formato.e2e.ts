@@ -194,21 +194,20 @@ interface RingProblem {
   readonly why: string;
 }
 
-function ringProblems(stops: readonly FocusStop[]): { readonly firm: readonly string[]; readonly insetInTables: readonly string[] } {
+// Distanza dell'anello: 2 px fuori dal comando; sulle celle dense della tabella di /redditi l'anello sta dentro
+// (`focus-offset-inset` del design system, -2 px), voluto.
+function ringProblems(stops: readonly FocusStop[]): { readonly firm: readonly string[] } {
   const firm: string[] = [];
-  const insetInTables: string[] = [];
   const problems: RingProblem[] = [];
   for (const stop of stops) {
     const expected = stop.onDarkPanel ? "solid 2px --focus-inverse" : "solid 2px --focus";
     if (stop.ring !== expected) problems.push({ stop, why: `anello «${stop.ring}», atteso «${expected}»` });
-    if (stop.offset !== "2px") {
-      if (stop.inTable) insetInTables.push(`${stop.control}: distanza ${stop.offset}`);
-      else problems.push({ stop, why: `distanza ${stop.offset}, attesa 2px` });
-    }
+    const allowed = stop.inTable ? ["2px", "-2px"] : ["2px"];
+    if (!allowed.includes(stop.offset)) problems.push({ stop, why: `distanza ${stop.offset}, attesa ${allowed.join(" o ")}` });
     if (!stop.ownerIsSelf && !stop.ownerIsFieldBox) problems.push({ stop, why: "anello su un proprietario inatteso" });
   }
   for (const problem of problems) firm.push(`${problem.stop.control} (y ${problem.stop.y}): ${problem.why}`);
-  return { firm, insetInTables };
+  return { firm };
 }
 
 for (const entry of SITE_PAGES) {
@@ -240,28 +239,10 @@ for (const entry of SITE_PAGES) {
   }
 }
 
-toConfirm(
-  run,
-  "SITO-32",
-  "dove un comando sta in una tabella compatta l'anello può stare dentro (distanza negativa): il documento chiede 2 px di distanza ovunque",
-  async ({ open, observe }) => {
-    const deviations: string[] = [];
-    for (const entry of SITE_PAGES) {
-      const page = await open(entry.path, sizeFor(1280));
-      const walk = await walkWithTab(page);
-      for (const line of ringProblems(walk.stops).insetInTables) deviations.push(`${entry.path}: ${line}`);
-      await page.context().close();
-    }
-    observe("anelli con distanza diversa da 2px dentro le tabelle", deviations.slice(0, 12));
-    assert.deepEqual(deviations, []);
-  }
-);
-
-toConfirm(run, "SITO-32", "sotto i 992 px l'hamburger prende il fuoco prima di IT/EN, che sulla barra gli sta a sinistra", async ({ open, observe }) => {
+check(run, "SITO-32", "sotto i 992 px l'hamburger prende il fuoco prima di IT/EN, che sulla barra gli sta a sinistra", async ({ open }) => {
   const page = await open("/pensioni", sizeFor(390));
   const walk = await walkWithTab(page);
   const order = walk.stops.slice(0, 5).map(stop => stop.control);
-  observe("prime tappe", order);
   const hamburger = order.findIndex(item => item.includes("nav-toggle"));
   const language = order.findIndex(item => item.includes("«EN»"));
   assert.ok(hamburger >= 0 && language >= 0, "tutti e due raggiunti");

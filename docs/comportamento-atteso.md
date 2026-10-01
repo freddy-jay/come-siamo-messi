@@ -91,7 +91,7 @@ Descrive il comportamento, non il codice. Le attese vengono dalle intenzioni scr
 ### Comandi, tastiera, bersagli
 
 - **SITO-31.** Misurare ogni comando visibile (pulsanti, pillole, cerchi ×, frecce e punti del carosello, anni, menu nella loro scatola, interruttori, IT/EN, hamburger) → almeno 44×44 px, alle tre larghezze [AGENTS.md p.5; README DS; brief; richiesta]. Per le caselle di spunta si misura l'etichetta che le contiene (da confermare).
-- **SITO-32.** Partire dall'inizio della pagina e premere Tab fino in fondo → si raggiunge ogni comando, nell'ordine in cui si vede; ogni comando col fuoco mostra lo stesso anello: contorno pieno di 2 px nel colore `--focus`, a 2 px di distanza; sui pannelli scuri `--focus-inverse`; nei campi l'anello sta sulla scatola `.field-box`, non sul menu o sul campo che contiene [README DS; #31; richiesta]. Eccezione: sotto i 992 px l'hamburger prende il fuoco prima di IT/EN, che sulla barra gli sta a sinistra, perché a pannello aperto il fuoco passa dal pulsante ai gruppi (da confermare).
+- **SITO-32.** Partire dall'inizio della pagina e premere Tab fino in fondo → si raggiunge ogni comando, nell'ordine in cui si vede; ogni comando col fuoco mostra lo stesso anello: contorno pieno di 2 px nel colore `--focus`, a 2 px di distanza (sulle celle dense della tabella di `/redditi` l'anello sta dentro il comando, `focus-offset-inset` del design system, a -2 px); sui pannelli scuri `--focus-inverse`; nei campi l'anello sta sulla scatola `.field-box`, non sul menu o sul campo che contiene [README DS; #31; richiesta]. Eccezione: sotto i 992 px l'hamburger prende il fuoco prima di IT/EN, che sulla barra gli sta a sinistra, perché a pannello aperto il fuoco passa dal pulsante ai gruppi.
 - **SITO-33.** Con una finestra, una tendina o un pannello aperto → Esc lo chiude e il fuoco torna sul comando che l'ha aperto [richiesta]. Vale per il menu (SITO-21, SITO-23); per l'elenco degli anni e la finestra del catalogo (da confermare).
 
 ### Numeri e parole
@@ -662,7 +662,6 @@ Comportamenti che le fonti scritte non stabiliscono (visti solo nel codice, o no
 - SITO-22: allargando a 992 px il pannello aperto si chiude.
 - SITO-29: /catalogo e /vocabolario non hanno il blocco «Altre domande».
 - SITO-31: le caselle di spunta si misurano sull'etichetta che le contiene.
-- SITO-32: sotto i 992 px l'hamburger prende il fuoco prima di IT/EN.
 - SITO-33: Esc e ritorno del fuoco per l'elenco degli anni e la finestra del catalogo.
 - SITO-35: il formato inglese dei numeri, oltre al meno vero.
 - SITO-44: Home e Fine sul grafico.
