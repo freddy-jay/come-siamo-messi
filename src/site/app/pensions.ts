@@ -36,7 +36,7 @@ import {
 } from "./format.ts";
 import { t } from "./i18n.ts";
 import { pensionsLead } from "../leads.ts";
-import { appendAmountDisclosure, euroValueModeNote, inflationCoverageStartYear, inflationFactor, realFactor, samePriceBasis } from "./inflation.ts";
+import { appendAmountDisclosure, inflationCoverageStartYear, inflationFactor, realFactor, revaluedValueNote, samePriceBasis } from "./inflation.ts";
 import { cardToScrollTo, type SceneUrlValues } from "./chart-state.ts";
 import { sharePage } from "./nav.ts";
 import { type PlaygroundScene, controlSelect, metric, mountPlayground, mountUnitSwitch, unavailableScene } from "./playground.ts";
@@ -393,11 +393,19 @@ function renderPensionSpendScene(ctx: AppContext): SceneView {
       });
     },
     readout:
-      // La cifra grande dice in quali euro è: con l'interruttore acceso una risposta senza questa
-      // nota sarebbe un numero rivalutato spacciato per pubblicato.
-      metric(`${selected.year}`, formatCompactMoney(selected.value), `${t`spesa pensionistica totale (ESSPROS)`} · ${euroValueModeNote(ctx, selected.year)}`) +
+      // Con l'interruttore acceso la cifra grande dice in quali euro è: senza questa nota sarebbe un
+      // numero rivalutato spacciato per pubblicato. Con «Come pubblicato» lo dice il commutatore.
+      metric(
+        `${selected.year}`,
+        formatCompactMoney(selected.value),
+        [t`spesa pensionistica totale (ESSPROS)`, revaluedValueNote(ctx, selected.year)].filter(Boolean).join(" · ")
+      ) +
       metric(t`Quota vecchiaia`, oldAgeShare !== null ? `${decimalFormatter.format(oldAgeShare)}%` : t`n.d.`, compositionNote) +
-      metric(t`Dal ${first.year} al ${selected.year}`, formatCompactMoney(delta, { signed: true }), euroValueModeNote(ctx, selected.year)),
+      metric(
+        t`Dal ${first.year} al ${selected.year}`,
+        formatCompactMoney(delta, { signed: true }),
+        revaluedValueNote(ctx, selected.year) || t`calcolo del portale`
+      ),
     // Il ponte fra i due numeri della pagina, 122 mld nel bilancio e 331 in tutto, sta qui e non
     // in fondo, o il sito sembra contraddirsi.
     boundary: t`Include tutte le prestazioni pensionistiche italiane rilevate da Eurostat (INPS e altri enti), non solo la quota che compare nel bilancio dello Stato.`,
@@ -505,7 +513,7 @@ function renderPensionFundingScene(ctx: AppContext): SceneView {
       metric(
         `${row.year}`,
         formatCompactMoney(total),
-        `${t`entrate totali della protezione sociale, non solo pensioni`} · ${euroValueModeNote(ctx, row.year)}`
+        [t`entrate totali della protezione sociale, non solo pensioni`, revaluedValueNote(ctx, row.year)].filter(Boolean).join(" · ")
       ) +
       // La quota della voce scelta sta già sulla sua barra: qui resta solo la cifra che il grafico
       // non ha, la missione del bilancio dello Stato.
