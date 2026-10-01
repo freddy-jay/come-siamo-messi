@@ -713,6 +713,7 @@ Comportamenti che le fonti scritte non stabiliscono (visti solo nel codice, o no
 - VIA-05: quali schede cambiano con «Chi lavora», e se cambia la frase in cima.
 - VIA-07: «Guarda il viaggio» e `prefers-reduced-motion`.
 - VIA-16: nessuno stato nell'indirizzo.
+- TAS-16: il dettaglio «Altre 8 righe» non ha niente da riaprire quando si sceglie una voce piegata: una riga piegata si tocca solo a dettaglio aperto, e il codice lascia il dettaglio come l'ha lasciato il lettore (TAS-17) [#38].
 
 ### Da confermare all'unione
 
@@ -727,6 +728,8 @@ Comportamenti che le fonti scritte non stabiliscono (visti solo nel codice, o no
 - SITO-72: il punto dell'anno scelto non disegnato sulle serie lunghe a 390 px [#39].
 - HOME-42: nomi tagliati nel diagramma a 390 px col flusso aperto [#37].
 - CAT-17: «Monthly» su `/en/catalogo` dà 0 famiglie [#38].
+- TAS-03: a 390×844 la terza riga dello scontrino finisce a 863 px, oltre la prima schermata (la frase, il totale e le prime due righe ci stanno) [#38].
+- RED-04: a 390×844 la terza fascia della tabella finisce a 875 px, oltre la prima schermata (menu, intestazione e prime due fasce ci stanno) [#38].
 
 ### Eccezioni dichiarate
 
