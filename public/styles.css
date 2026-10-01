@@ -2372,7 +2372,8 @@ dialog h3 { margin-top: 32px; }
 
 /* Sagome di attesa: finché pensions.json e state-account.json non arrivano, la pagina
    mostrava il titolo, un interruttore e sotto il vuoto. */
-.value-skeleton, .analysis-echart.is-loading, .question-deck[aria-busy="true"] {
+.value-skeleton, .analysis-echart.is-loading, .question-deck[aria-busy="true"],
+.analysis-playground[data-skeleton][aria-busy="true"] :is(.playground-answer:empty, .skeleton-metric, .skeleton-switch) {
   border-radius: var(--radius);
   background: linear-gradient(100deg, var(--track-fill) 30%, var(--grid) 50%, var(--track-fill) 70%);
   background-size: 300% 100%;
@@ -2381,8 +2382,46 @@ dialog h3 { margin-top: 32px; }
 .value-skeleton { min-height: 62px; }
 .question-deck[aria-busy="true"] { min-height: 76px; }
 @media (prefers-reduced-motion: reduce) {
-  .value-skeleton, .analysis-echart.is-loading, .question-deck[aria-busy="true"] { animation: none; }
+  .value-skeleton, .analysis-echart.is-loading, .question-deck[aria-busy="true"],
+  .analysis-playground[data-skeleton][aria-busy="true"] :is(.playground-answer:empty, .skeleton-metric, .skeleton-switch) { animation: none; }
 }
+
+/* La pagina ferma al caricamento. Prima del JSON la pagina era corta: piè di pagina e "Altre
+   domande" stavano nel primo schermo e poi venivano spinti giù dai dati, e sul telefono quel salto
+   era più di metà schermo (CLS 0,3-0,97). Due regole, valide solo finché qualcosa è in attesa
+   (aria-busy="true"), così a dati arrivati non resta spazio vuoto:
+   - main occupa almeno uno schermo, e tutto quello che sta dopo (piè di pagina, altre domande,
+     scritti o allungati da app.js) nasce sotto il bordo, dove spostarsi non si vede;
+   - le schede con data-skeleton tengono il posto a ogni riga che arriverà, con l'altezza scritta
+     in righe di testo e nelle misure del foglio (corpo, interlinea, bersaglio da 44px, altezza del
+     grafico), mai in pixel copiati da una pagina già disegnata: la risposta (un'etichetta, la
+     cifra, due righe di nota), il palco (grafico, una fila di comandi, una riga di aiuto), le
+     cifre di contorno (un .skeleton-metric per cifra, scritto nell'HTML) e l'interruttore degli
+     euro (.skeleton-switch). Le sagome le sostituisce il primo disegno della scheda. */
+main:has([aria-busy="true"]) { min-height: 100vh; }
+.analysis-playground[data-skeleton][aria-busy="true"] .playground-answer:empty {
+  display: block; font-size: 14px; line-height: 1.45;
+  min-height: calc(3lh + 1.1 * var(--type-answer) + 2 * 4px);
+}
+.analysis-playground[data-skeleton][aria-busy="true"] > .playground-stage {
+  min-height: calc(var(--chart-height-stage) + 2 * 20px + 3 * 8px + 44px + 1.55 * 14px);
+}
+.analysis-playground[data-skeleton][aria-busy="true"] .skeleton-metric {
+  min-height: calc(1.45 * 12px + 1.05 * var(--type-figure) + 2 * 1.45 * 14px + 2 * 8px);
+}
+.analysis-playground[data-skeleton][aria-busy="true"] .skeleton-switch { min-height: calc(2 * 6px + 1.55 * 14px + 1.4 * 14px + 2px); }
+@media (max-width: 767px) {
+  /* Sul telefono i comandi del grafico vanno su due file e l'aiuto su due righe, le cifre di
+     contorno stanno una per riga e la nota dell'interruttore va a capo. */
+  .analysis-playground[data-skeleton][aria-busy="true"] > .playground-stage {
+    min-height: calc(var(--chart-height-stage) + 2 * 16px + 2 * 20px + 3 * 8px + 2 * 44px + 2 * 1.55 * 14px);
+  }
+  .analysis-playground[data-skeleton][aria-busy="true"] .skeleton-metric {
+    min-height: calc(1.45 * 12px + 1.05 * var(--type-figure) + 2 * 1.45 * 14px + 2 * 12px);
+  }
+  .analysis-playground[data-skeleton][aria-busy="true"] .skeleton-switch { min-height: calc(2 * 6px + 1.55 * 14px + 2 * 1.4 * 14px + 2px); }
+}
+.analysis-playground:not([aria-busy="true"]) :is(.skeleton-metric, .skeleton-switch) { display: none; }
 @keyframes skeleton-sweep { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 
 /* Pagina Catalogo (/catalogo, /en/catalogo): regole aggiunte dalla revisione di design. */

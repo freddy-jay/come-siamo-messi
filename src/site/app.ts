@@ -763,6 +763,10 @@ async function initializeEuropeComparison(): Promise<void> {
     console.error(error);
     root.textContent = t`Il confronto europeo non è disponibile in questo momento. Riprova ricaricando la pagina.`;
     root.setAttribute("role", "alert");
+  } finally {
+    // Disegnato o fallito, il riquadro non è più in attesa: main:has([aria-busy]) in styles.css
+    // smette di tenere uno schermo intero per lui.
+    root.removeAttribute("aria-busy");
   }
 }
 
@@ -799,6 +803,9 @@ async function initializeRegions(): Promise<void> {
     console.error(error);
     root.textContent = t`I dati sulle regioni non sono disponibili in questo momento. Riprova ricaricando la pagina.`;
     root.setAttribute("role", "alert");
+  } finally {
+    // Come per il confronto europeo: finita l'attesa, il riquadro non tiene più il posto.
+    root.removeAttribute("aria-busy");
   }
 }
 
