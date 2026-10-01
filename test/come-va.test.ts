@@ -15,7 +15,7 @@ import {
   type CsvByDataset
 } from "../scripts/sync-come-va.ts";
 import { GOVERNMENTS, GOVERNMENT_SOURCES } from "../scripts/sync-analyses.ts";
-import { governmentFor, governmentSpan, lastObservedIndex, quarterPeriod, yearPeriod } from "../src/site/come-va.ts";
+import { governmentFor, governmentSpan, lastObservedIndex, quarterPeriod, yearPeriod } from "../src/site/come-va-model.ts";
 import { must } from "../src/site/errors.ts";
 import { EN } from "../src/site/i18n/en.ts";
 import { SnapshotShapeError } from "../scripts/errors.ts";
@@ -238,7 +238,7 @@ void test("il titolo di /lavoro, /crescita e /pressione-fiscale è la domanda de
         `${file}: l'occhiello è il trattino con «fonte · ambito», sopra la domanda`
       );
       assert.equal((html.match(/class="eyebrow"/g) ?? []).length, 1, `${file}: un occhiello solo, nell'apertura`);
-      assert.match(html, /<p data-come-va-lead><b>/, `${file}: la risposta in testa è in grassetto`);
+      assert.match(html, /<p data-come-va-lead><b data-lead="[a-z]+">/, `${file}: la risposta in testa è in grassetto, scritta nell'HTML da build-leads`);
     }
     assert.ok(!module.includes(`class="analysis-number"`), "src/site/come-va.ts: nessun occhiello dentro la scheda");
     assert.ok(!module.includes(`title: t\`${question}\``), `src/site/come-va.ts: la scheda di /${page} non ripete la domanda della pagina`);

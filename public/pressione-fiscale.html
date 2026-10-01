@@ -23,13 +23,50 @@
     <title>Pressione fiscale, governo per governo: Italia ed Europa · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=224">
+    <link rel="stylesheet" href="/styles.css?v=224">
+    <script type="module" src="/app.js?v=224"></script>
+    <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
+    <link rel="preload" href="/data/come-va.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
-    <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=217">
-    <link rel="stylesheet" href="/styles.css?v=217">
-    <script defer src="/vendor/echarts.min.js?v=217"></script>
-    <script type="module" src="/app.js?v=217"></script>
+    <link rel="preload" href="/fonts/titillium-web-latin-600.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
+    <link rel="preload" href="/fonts/roboto-mono-latin-400.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
+    <link rel="modulepreload" href="/app/analyses.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/budget.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/catalog.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/chart-controls.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/chart-state.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/charts.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/debt.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/execution.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/format.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/home.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/i18n.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/inflation-note.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/inflation.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/nav.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/pensions.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/playground.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/questions.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/state.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/tax-receipt.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/theme-switch.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/wealth.js" fetchpriority="low">
+    <link rel="modulepreload" href="/chart-theme.js" fetchpriority="low">
+    <link rel="modulepreload" href="/come-va-model.js" fetchpriority="low">
+    <link rel="modulepreload" href="/come-va.js" fetchpriority="low">
+    <link rel="modulepreload" href="/context.js" fetchpriority="low">
+    <link rel="modulepreload" href="/echarts.js" fetchpriority="low">
+    <link rel="modulepreload" href="/errors.js" fetchpriority="low">
+    <link rel="modulepreload" href="/europe-model.js" fetchpriority="low">
+    <link rel="modulepreload" href="/leads.js" fetchpriority="low">
+    <link rel="modulepreload" href="/page-start.js" fetchpriority="low">
+    <link rel="modulepreload" href="/text.js" fetchpriority="low">
+    <link rel="modulepreload" href="/theme.js" fetchpriority="low">
+    <link rel="modulepreload" href="/types.js" fetchpriority="low">
+    <!-- precarichi:fine -->
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -64,7 +101,7 @@
             <h1>Quanto pesano tasse e contributi sul PIL?</h1>
           </div>
           <!-- Testo di riserva con i numeri dello snapshot: come-va.js lo riscrive a ogni governo scelto. -->
-          <p data-come-va-lead><b>Con il governo Meloni la pressione fiscale è passata dal 41,7% del 2022 al 43,1% del 2025: 1,4&nbsp;punti percentuali in più.</b> Nella UE-27 è passata dal 40,4% del 2022 al 40,2% del 2024.</p>
+          <p data-come-va-lead><b data-lead="tax">Con il governo Meloni la pressione fiscale è passata dal 41,7% del 2022 al 43,1% del 2025: 1,4 punti percentuali in più.</b> <span data-lead="tax-more">Nella UE-27 è passata dal 40,4% del 2022 al 40,2% del 2024.</span></p>
         </div>
         <div id="come-va" data-come-va="fisco" aria-busy="true"><p>Caricamento dei dati Eurostat…</p></div>
         <noscript><p>Attiva JavaScript per esplorare i dati. <a href="https://ec.europa.eu/eurostat/databrowser/">Eurostat</a></p></noscript>

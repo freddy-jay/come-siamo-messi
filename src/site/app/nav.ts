@@ -174,7 +174,7 @@ export function renderSiteHeader(): void {
   // Il link dell’altra lingua porta con sé la domanda e il segno della pagina (?anno=, #scheda):
   // chi cambia lingua a metà lettura ritrova la stessa scheda nello stesso stato. Arrivano
   // dall’URL, cioè da chiunque abbia scritto il link: si escapano prima di finire nell’HTML.
-  const switchHref = escapeHtml(otherLanguageHref(path) + window.location.search + window.location.hash);
+  const switchHref = escapeHtml(otherLanguageHref(languagePath()) + window.location.search + window.location.hash);
   const isCurrent = (link: NavLink): boolean => link.href === path || (isHome && link.href === "/#conti");
   const navHref = (link: NavLink): string => (isHome && link.href.startsWith("/#") ? link.href.slice(1) : localHref(link.href));
   // Il menu è a gruppi: ogni gruppo è un pulsante che apre l'elenco delle sue pagine,
@@ -229,7 +229,7 @@ export function renderSiteHeader(): void {
     if (!(event.target instanceof Element) || !event.target.closest(".lang-toggle a")) return;
     document.dispatchEvent(new CustomEvent("capturepagestate"));
     const link = header.querySelector(".lang-toggle a");
-    if (link instanceof HTMLAnchorElement) link.href = otherLanguageHref(pagePath()) + window.location.search + window.location.hash;
+    if (link instanceof HTMLAnchorElement) link.href = otherLanguageHref(languagePath()) + window.location.search + window.location.hash;
   };
   header.addEventListener("click", updateLanguageLink, { capture: true });
   header.addEventListener("auxclick", updateLanguageLink, { capture: true });
@@ -264,6 +264,13 @@ export function sharePage(url: string, button: ShareButton | null = null): void 
       }, 2000)
     );
   });
+}
+
+// La pagina a cui porta il link dell'altra lingua. La 404 (main con data-static-page) risponde a
+// qualunque indirizzo sbagliato: lo stesso indirizzo nell'altra lingua è sbagliato uguale, quindi
+// il link porta alla pagina iniziale dell'altra lingua.
+function languagePath(): string {
+  return document.querySelector("main[data-static-page]") ? "/" : pagePath();
 }
 
 // Apre o chiude un gruppo del menu: il pulsante dice se è aperto, l'elenco si mostra o si nasconde.

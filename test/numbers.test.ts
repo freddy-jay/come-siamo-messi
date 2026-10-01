@@ -49,10 +49,11 @@ void test("fra la cifra e la sua unità lo spazio non va a capo, in italiano e i
   assert.deepEqual(found, [], `unità staccate dalla cifra da uno spazio normale: scrivi lo spazio indivisibile come escape (u00a0)\n${found.join("\n")}`);
   // Il posto da cui passano quasi tutti gli importi del sito, nominato: la scansione qui sopra lo
   // copre già, ma una riga di formatBillions tornata allo spazio normale deve dire che cosa rompe.
+  // Il corpo di formatBillions sta in leads.ts (billions), che scrive anche il carosello nell'HTML.
   assert.match(
-    readSiteModule("app/format.ts"),
-    /\$\{decimalFormatter\.format\(amount\)\}\\u00a0mld\\u00a0€/,
-    "formatBillions: 3.095,9 mld € tutto su una riga"
+    readSiteModule("leads.ts"),
+    /\$\{formatters\.decimal\.format\(amount\)\}\\u00a0mld\\u00a0€/,
+    "formatBillions (billions in leads.ts): 3.095,9 mld € tutto su una riga"
   );
 });
 

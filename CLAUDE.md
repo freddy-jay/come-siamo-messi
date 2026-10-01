@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-"Come siamo messi?" is a civic-education portal that explains Italy's public accounts using only data from BDAP (Banca Dati delle Amministrazioni Pubbliche, MEF's open data catalog), plus a small number of explicitly declared external sources (ISTAT inflation index, Eurostat household, pension, debt and European comparison indicators, Banca d'Italia distributional wealth accounts, MEF Dipartimento delle Finanze income distribution, and the Conti Pubblici Territoriali of the Presidenza del Consiglio for regional revenue and spending). It's a Node.js static server + a strict-TypeScript frontend emitted by `tsc` (the one build step), no UI framework, no npm package imported by the site's own code (the dev toolchain is typescript, eslint, prettier). `dependencies` holds two packages, neither imported by the site: `typescript`, because Vercel installs with `npm ci --omit=dev` and the build invokes `tsc`, and `@vercel/analytics`, kept for the platform's own tooling — the pages load Vercel's `/_vercel/insights/script.js` with a plain `<script defer>` tag. The only frontend dependency is Apache ECharts, vendored as a single static file in `public/vendor/echarts.min.js` (loaded via a classic `<script>` tag, exposed as `window.echarts`). All UI copy is Italian.
+"Come siamo messi?" is a civic-education portal that explains Italy's public accounts using only data from BDAP (Banca Dati delle Amministrazioni Pubbliche, MEF's open data catalog), plus a small number of explicitly declared external sources (ISTAT inflation index, Eurostat household, pension, debt and European comparison indicators, Banca d'Italia distributional wealth accounts, MEF Dipartimento delle Finanze income distribution, and the Conti Pubblici Territoriali of the Presidenza del Consiglio for regional revenue and spending). It's a Node.js static server + a strict-TypeScript frontend emitted by `tsc` (the one build step), no UI framework, no npm package imported by the site's own code (the dev toolchain is typescript, eslint, prettier). `dependencies` holds two packages, neither imported by the site: `typescript`, because Vercel installs with `npm ci --omit=dev` and the build invokes `tsc`, and `@vercel/analytics`, kept for the platform's own tooling — the pages load Vercel's `/_vercel/insights/script.js` with a plain `<script defer>` tag. The only frontend dependency is Apache ECharts, vendored as a single static file in `public/vendor/echarts.min.js` (no page names it: the first chart mount calls `echartsReady()` in `src/site/echarts.ts`, which injects a classic `<script>` once, at `ECHARTS_SRC` — the URL carries the library version because `/vendor/*` is cached `immutable` — and exposes it as `window.echarts`). All UI copy is Italian.
 
 The product's core discipline: **strictly separate what BDAP actually says from what the portal infers.** Declared inferences (content type, cadence, grouping) are labeled as such in the UI and never silently presented as source data. External sources (ISTAT, Eurostat, Banca d'Italia, MEF Dipartimento delle Finanze, CPT) are cited separately, everywhere they're used. See `README.md` ("Che cosa è fonte e che cosa è inferenza") and `docs/catalogo-dati.md` for the full reasoning.
 
@@ -15,20 +15,22 @@ The product's core discipline: **strictly separate what BDAP actually says from 
 ```sh
 npm start              # build:site, then serve public/ on http://127.0.0.1:4173 (node server.ts)
 npm run dev             # server only, with --watch — it does NOT rebuild; run dev:site next to it
-npm run sync            # re-run the eleven wired sync scripts in order (catalog → state-account → analyses → inflation → households → pensions → debt → wealth → europe → income → come-va)
+npm run sync            # re-run the eleven wired sync scripts in order (catalog → state-account → analyses → inflation → households → pensions → debt → wealth → europe → income → come-va), then build:leads
 npm run sync:catalog    # re-fetch and normalize the BDAP dataset catalog
 npm run sync:accounts   # rebuild state-account.json from catalog.json (no network catalog re-fetch)
 npm run sync:analyses   # rebuild analyses.json from catalog.json
 npm run sync:inflation  # rebuild inflation.json (hand-curated ISTAT NIC series)
 npm run sync:households # rebuild households.json from Eurostat SDMX API
 npm run sync:wealth     # rebuild wealth.json from Banca d'Italia's DWA Excel file
-npm run sync:pensions   # rebuild pensions.json from the Eurostat SDMX 2.1 API (NOT from BDAP)
+npm run sync:pensions   # rebuild pensions.json from the Eurostat SDMX 2.1 API (NOT from BDAP), then build:leads
 npm run sync:debt       # rebuild debt.json from the Eurostat SDMX 2.1 API (NOT from BDAP)
 npm run sync:europe     # rebuild europe.json from the Eurostat API (27 EU states, debt/COFOG spending/pensions, population)
 npm run sync:income     # rebuild income.json from MEF Dipartimento delle Finanze CSVs (declared income by age band)
 npm run sync:come-va    # rebuild come-va.json from Eurostat (labour market, GDP index, tax burden; governments from sync-analyses.ts)
 npm run build:site      # tsc -p tsconfig.site.json --noCheck: emits public/**/*.js from src/site/**/*.ts (not committed)
 npm run dev:site        # same, --watch (run next to npm run dev while editing the site)
+npm run build:preloads  # build:site, then node scripts/build-preloads.ts: rewrites the <link rel="preload"/"modulepreload"> block in every page head from src/site/page-start.ts and the emitted imports (test/preloads.test.ts fails when a head is stale)
+npm run build:leads     # node scripts/build-leads.ts: writes each page's answer sentence (elements with data-lead) into the IT and EN HTML from public/data/*.json, with the pure functions of src/site/leads.ts; run after every sync and commit the HTML (test/leads.test.ts is the drift check)
 npm run build           # build:site + node scripts/build-site.ts: copies the files listed in site-assets.json into dist/ (what Vercel serves)
 npm run typecheck       # tsc -b --noEmit on both projects (tsconfig.site.json, tsconfig.node.json)
 npm run lint            # eslint . (typescript-eslint strict + eslint-plugin-import; the house rules as lints, see eslint.config.js)
