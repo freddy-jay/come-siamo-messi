@@ -1357,7 +1357,9 @@ export const EN: Readonly<Record<string, string>> = {
   "{0} del {1}: {2}.": "to {0} in {1}: {2}.",
   "Altre domande": "Other questions",
   "già rivalutati a oggi, corretti per l’inflazione": "already in today’s euros, adjusted for inflation",
-  "euro come pubblicati: rivalutati a oggi sono {0} ({1})": "euros as published: in today’s euros that is {0} ({1})",
+  "al netto dell’inflazione {0}": "{0} after inflation",
+  "In euro come pubblicati, dal {0} al {1}: {2}. Rivalutati a oggi con l’indice ISTAT dei prezzi al consumo gli euro del {3} valgono di più, e la variazione al netto dell’inflazione è {4} ({5}). Calcolo del portale.":
+    "In euros as published, from {0} to {1}: {2}. Revalued to today with the ISTAT consumer price index, the euros of {3} are worth more, and the change after inflation is {4} ({5}). Calculated by the portal.",
   "{0}, stanziato nel bilancio dello Stato": "{0}, appropriated in the State budget",
   "delle spese finali autorizzate · {0}": "of authorised final spending · {0}",
   "{0}% delle spese finali autorizzate": "{0}% of authorised final spending",

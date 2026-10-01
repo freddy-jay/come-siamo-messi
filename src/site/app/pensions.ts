@@ -111,17 +111,27 @@ function renderPensionAnalysis(ctx: AppContext, row: StateAccountRow): void {
   });
   // "+78,7% dal 2008" in euro come pubblicati dice più del doppio della crescita reale
   // (+32,6%). Il pannello del confronto trascinato lo sa già dire, ma solo a chi scopre il
-  // gesto: qui la riga piccola lo dice a tutti, con la stessa formula.
-  const realChangeNote = ((): string => {
-    if (ctx.state.valueMode === "real") return t`già rivalutati a oggi, corretti per l’inflazione`;
-    if (baseline === null || !Number.isFinite(value)) return "";
+  // gesto: qui la riga piccola lo dice a tutti, con la stessa formula. La riga resta corta (la
+  // percentuale al netto dell'inflazione); la cifra in euro rivalutati e il perché stanno in
+  // «Metodo e limiti»: tutto nella didascalia si doveva leggere due volte.
+  const realChange = ((): { readonly caption: string; readonly method: string } => {
+    if (ctx.state.valueMode === "real") return { caption: t`già rivalutati a oggi, corretti per l’inflazione`, method: "" };
+    if (baseline === null || !Number.isFinite(value)) return { caption: "", method: "" };
     const factorNow = realFactor(ctx, row.year);
     const factorThen = realFactor(ctx, baseline.row.year);
-    if (factorNow === null || factorThen === null || !Number.isFinite(factorNow) || !Number.isFinite(factorThen)) return "";
+    if (factorNow === null || factorThen === null || !Number.isFinite(factorNow) || !Number.isFinite(factorThen)) return { caption: "", method: "" };
     const realDelta = value * factorNow - baseline.value * factorThen;
-    const realPercent = changePercent(value * factorNow, baseline.value * factorThen);
-    return t`euro come pubblicati: rivalutati a oggi sono ${escapeHtml(formatBillions(realDelta, { signed: true }))} (${escapeHtml(formatPercent(realPercent))})`;
+    const realPercent = formatPercent(changePercent(value * factorNow, baseline.value * factorThen));
+    return {
+      caption: t`al netto dell’inflazione ${realPercent}`,
+      method: t`In euro come pubblicati, dal ${baseline.row.year} al ${row.year}: ${formatPercent(changePercent(value, baseline.value))}. Rivalutati a oggi con l’indice ISTAT dei prezzi al consumo gli euro del ${baseline.row.year} valgono di più, e la variazione al netto dell’inflazione è ${formatBillions(realDelta, { signed: true })} (${realPercent}). Calcolo del portale.`
+    };
   })();
+  const realChangeMethod = pensionValue.closest("article")?.querySelector("[data-pension-real-change]");
+  if (realChangeMethod instanceof HTMLElement) {
+    realChangeMethod.textContent = realChange.method;
+    realChangeMethod.hidden = realChange.method === "";
+  }
   // La scheda ha l'anatomia delle altre: la cifra dell'anno è la risposta, sotto il titolo; il
   // confronto col primo anno è una cifra di contorno, sotto il grafico.
   pensionValue.innerHTML = view.isShare
@@ -129,7 +139,7 @@ function renderPensionAnalysis(ctx: AppContext, row: StateAccountRow): void {
     : `<div><span>${t`${row.year}, stanziato nel bilancio dello Stato`}</span><b>${escapeHtml(formatBillions(value))}</b><small>${share !== null ? `${t`${escapeHtml(decimalFormatter.format(share))}% delle spese finali autorizzate`} · ${t`calcolo del portale`}` : t`dato non disponibile`}</small></div>`;
   const readout = view.isShare
     ? `<div><span>${t`Dal ${baseline?.row.year ?? t`n.d.`}`}</span><b>${shareDelta !== null ? escapeHtml(t`${shareDelta > 0 ? "+" : ""}${decimalFormatter.format(shareDelta)}\u00a0punti`) : t`n.d.`}</b><small>${baselineShare !== null ? `${t`dal ${escapeHtml(view.formatValue(baselineShare))} di allora`} · ${t`calcolo del portale`}` : t`serie non disponibile`}</small></div>`
-    : `<div><span>${t`Dal ${baseline?.row.year ?? t`n.d.`}`}</span><b>${longDelta !== null ? escapeHtml(formatBillions(longDelta, { signed: true })) : t`n.d.`}</b><small>${baseline !== null ? `${escapeHtml(formatPercent(changePercent(value, baseline.value)))}${realChangeNote ? ` · ${realChangeNote}` : ""} · ${t`calcolo del portale`}` : t`serie non disponibile`}</small></div>`;
+    : `<div><span>${t`Dal ${baseline?.row.year ?? t`n.d.`}`}</span><b>${longDelta !== null ? escapeHtml(formatBillions(longDelta, { signed: true })) : t`n.d.`}</b><small>${baseline !== null ? `${escapeHtml(formatPercent(changePercent(value, baseline.value)))}${realChange.caption ? ` · ${escapeHtml(realChange.caption)}` : ""} · ${t`calcolo del portale`}` : t`serie non disponibile`}</small></div>`;
   if (ctx.elements.pensionReadout) ctx.elements.pensionReadout.innerHTML = readout;
   // Con l'interruttore acceso, sotto la cifra rivalutata quella come il rendiconto la pubblica.
   const publishedRow = ctx.state.accounts?.series.find(item => item.year === row.year);
