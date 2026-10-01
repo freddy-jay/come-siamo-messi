@@ -989,6 +989,16 @@ html.nav-locked { overflow: hidden; }
 .question-slide-spark[hidden] { display: none; }
 /* Il comando resta nell'ultima riga anche quando il grafico manca (snapshot non arrivato). */
 .question-slide-actions { grid-row: 6; display: flex; align-items: center; gap: 8px; }
+/* Tutta la scheda apre la pagina: il velo di «Apri la pagina» la copre per intero, così resta un
+   link solo e una sola tappa del fuoco per scheda. La scheda porta un grafico, quindi al passaggio
+   si solleva ma non si inclina (D8). */
+.question-slide { position: relative; }
+.question-slide-open::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius); }
+@media (hover: hover) {
+  .question-slide:has(.question-slide-open:hover) { transform: translateY(-3px); border-color: var(--line-strong); }
+}
+/* La regola generale a:hover scuriva la parola sul fondo blu fino a farla sparire. */
+.question-slide-open:hover { color: var(--on-primary); }
 .question-slide-open { flex: 1; min-height: 48px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-pill); background: var(--primary); color: var(--on-primary); font-size: 16px; font-weight: 700; text-decoration: none; }
 /* Gli indicatori portano dove dicono: sono pulsanti, con l'area toccabile a 44px attorno al
    segno da 6px, così il bersaglio è quello del dito e il disegno resta quello di prima. I 44px
