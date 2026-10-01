@@ -31,16 +31,50 @@ function translator(lang: VocabularyLanguage): Translate {
   };
 }
 
-// I nomi delle pagine vengono dal registro NAV_LINKS, letto dal sorgente come fa
-// test/static-nav.test.ts: app/nav.ts in Node non si carica.
-function navPages(lang: VocabularyLanguage): { readonly href: string; readonly label: string }[] {
+// Le domande del sito sono il registro NAV_LINKS (con i gruppi di NAV_GROUPS), letto dal sorgente
+// come fa test/static-nav.test.ts: app/nav.ts in Node non si carica, e qui servono tutte e due le
+// lingue nello stesso processo.
+interface NavPage {
+  readonly href: string;
+  readonly group: string;
+  readonly label: string;
+  readonly question: string;
+}
+
+function translateKey(lang: VocabularyLanguage, key: string): string {
+  return lang === "en" ? (EN[key] ?? key) : key;
+}
+
+function navPages(lang: VocabularyLanguage): NavPage[] {
   const block = /export const NAV_LINKS = \[([\s\S]*?)\] as const/.exec(siteSource())?.[1];
   if (block === undefined) throw new ScriptError("NAV_LINKS non trovato nei moduli del sito");
-  return [...block.matchAll(/href: "([^"]+)",\s*group: "[^"]+",\s*label: t`([^`]+)`/g)].map(match => {
-    const [, href, label] = match;
-    if (href === undefined || label === undefined) throw new ScriptError("voce di NAV_LINKS illeggibile");
-    return { href, label: lang === "en" ? (EN[label] ?? label) : label };
+  return [...block.matchAll(/href: "([^"]+)",\s*group: "([^"]+)",\s*label: t`([^`]+)`,\s*question: t`([^`]+)`/g)].map(match => {
+    const [, href, group, label, question] = match;
+    if (href === undefined || group === undefined || label === undefined || question === undefined) throw new ScriptError("voce di NAV_LINKS illeggibile");
+    return { href, group, label: translateKey(lang, label), question: translateKey(lang, question) };
   });
+}
+
+function navGroupLabel(lang: VocabularyLanguage, id: string): string {
+  const groups = /export const NAV_GROUPS = \[([\s\S]*?)\] as const/.exec(siteSource())?.[1] ?? "";
+  const label = [...groups.matchAll(/\{ id: "([^"]+)", label: t`([^`]+)` \}/g)].find(match => match[1] === id)?.[2];
+  if (label === undefined) throw new ScriptError(`gruppo ${id} non trovato in NAV_GROUPS`);
+  return translateKey(lang, label);
+}
+
+// Il vocabolario non sta nel menu, quindi non ha un gruppo suo: in fondo propone le domande del
+// gruppo «Lo Stato», dove si incontra la maggior parte delle sue parole (bilancio, debito, lavoro).
+export const VOCABULARY_RELATED_GROUP = "stato";
+export const RELATED_START = "<!-- domande:inizio (scritto da scripts/build-vocabulary.ts) -->";
+export const RELATED_END = "<!-- domande:fine -->";
+
+// Lo stesso markup di renderRelatedQuestions() in src/site/app/nav.ts, che sulle altre pagine lo
+// disegna nel browser: qui sta nell'HTML, così il piè di pagina non scende quando parte il codice.
+function relatedQuestions(lang: VocabularyLanguage, href: (path: string) => string): string {
+  const others = navPages(lang).filter(page => page.group === VOCABULARY_RELATED_GROUP);
+  const title = translateKey(lang, "Altre domande");
+  const cards = others.map(page => `<a href="${href(page.href)}"><span>${page.label}</span><h3>${page.question}</h3></a>`).join("");
+  return `<section class="related-questions" aria-label="${title}"><p class="eyebrow"><span></span> ${title} · ${navGroupLabel(lang, VOCABULARY_RELATED_GROUP)}</p><div class="next-grid">${cards}</div></section>`;
 }
 
 // Gli indirizzi interni nella forma che il server risponde senza redirect: /en#conti, non
@@ -53,6 +87,7 @@ function canonicalHref(lang: VocabularyLanguage): (path: string) => string {
 export interface StaticVocabulary {
   readonly lead: string;
   readonly body: string;
+  readonly related: string;
 }
 
 export async function staticVocabulary(lang: VocabularyLanguage): Promise<StaticVocabulary> {
@@ -66,7 +101,8 @@ export async function staticVocabulary(lang: VocabularyLanguage): Promise<Static
   const locale = lang === "en" ? "en-GB" : "it-IT";
   return {
     lead: vocabularyLead(t, glossaryEntries(t, locale)),
-    body: vocabularyMarkup({ t, locale, pages: navPages(lang), href: canonicalHref(lang) })
+    body: vocabularyMarkup({ t, locale, pages: navPages(lang), href: canonicalHref(lang) }),
+    related: relatedQuestions(lang, canonicalHref(lang))
   };
 }
 
@@ -74,12 +110,17 @@ export function vocabularyPagePath(lang: VocabularyLanguage): URL {
   return new URL(lang === "en" ? "../public/en/vocabolario.html" : "../public/vocabolario.html", import.meta.url);
 }
 
-// L'HTML con le voci e la frase d'apertura aggiornate: fra i segnaposto e dentro data-vocabulary-lead.
+// L'HTML con le voci, le altre domande e la frase d'apertura aggiornate: fra i segnaposto e dentro
+// data-vocabulary-lead.
+function between(html: string, start: string, end: string, content: string): string {
+  const from = html.indexOf(start);
+  const to = html.indexOf(end);
+  if (from < 0 || to < from) throw new ScriptError(`segnaposto ${start} mancante nella pagina`);
+  return `${html.slice(0, from + start.length)}${content}${html.slice(to)}`;
+}
+
 export function withVocabulary(html: string, content: StaticVocabulary): string {
-  const start = html.indexOf(VOCABULARY_START);
-  const end = html.indexOf(VOCABULARY_END);
-  if (start < 0 || end < start) throw new ScriptError("segnaposto del vocabolario mancanti nella pagina");
-  const withBody = `${html.slice(0, start + VOCABULARY_START.length)}${content.body}${html.slice(end)}`;
+  const withBody = between(between(html, VOCABULARY_START, VOCABULARY_END, content.body), RELATED_START, RELATED_END, content.related);
   return withBody.replace(/<p data-vocabulary-lead>[\s\S]*?<\/p>/, `<p data-vocabulary-lead>${content.lead}</p>`);
 }
 

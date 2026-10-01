@@ -27,9 +27,9 @@
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-600.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=211">
-    <link rel="stylesheet" href="/styles.css?v=211">
-    <script type="module" src="/app.js?v=211"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=213">
+    <link rel="stylesheet" href="/styles.css?v=213">
+    <script type="module" src="/app.js?v=213"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -60,10 +60,10 @@
       <section class="analysis-section vocabulary-page" id="vocabolario">
         <div class="section-heading">
           <div>
-            <p class="eyebrow"><span></span> Glossary · the words used on this site</p>
+            <p class="eyebrow"><span></span> State General Accounting Department, Eurostat, ISTAT, Banca d’Italia · the words used on this site</p>
             <h1>What does it mean?</h1>
           </div>
-          <p data-vocabulary-lead>Here are the 23 words about the public accounts that you meet on this site, each explained in two lines, with the pages where we use it. For 4 of them there is also an example you can try, with figures from the official sources.</p>
+          <p data-vocabulary-lead>Here are <b>the 23 words about the public accounts that you meet on this site, each explained in two lines following the usage of an official source</b>: the glossary of the State General Accounting Department, Eurostat, ISTAT, the Banca d’Italia and the others listed at the bottom. For each word, the pages of this site where we use it. For 4 of them there is also an example you can try, with figures from the official sources.</p>
         </div>
         <div class="vocabulary" id="vocabolario-voci" data-vocabulary><!-- vocabolario:inizio (scritto da scripts/build-vocabulary.ts) --><nav class="vocabulary-index" aria-label="Index of words"><div class="vocabulary-index-group"><p>The State budget</p><ul><li><a href="#previsione-definitiva">Final forecast</a></li><li><a href="#saldo-netto-da-finanziare">Net balance to be financed</a></li><li><a href="#missione">Mission</a></li><li><a href="#impegno">Commitment</a></li><li><a href="#pagato">Paid</a></li><li><a href="#accertato">Assessed</a></li><li><a href="#riscosso">Collected</a></li><li><a href="#versato">Transferred</a></li></ul></div><div class="vocabulary-index-group"><p>Taxes</p><ul><li><a href="#irpef">IRPEF</a></li><li><a href="#scaglione">Tax bracket</a></li><li><a href="#contributi-sociali">Social contributions</a></li><li><a href="#pressione-fiscale">Tax burden</a></li><li><a href="#residuo-fiscale">Fiscal residual</a></li></ul></div><div class="vocabulary-index-group"><p>Debt, prices and jobs</p><ul><li><a href="#debito-pubblico">Public debt</a></li><li><a href="#interessi">Interest</a></li><li><a href="#pil">GDP</a></li><li><a href="#inflazione">Inflation</a></li><li><a href="#rivalutato-a-oggi">In today’s euros</a></li><li><a href="#occupati">Employed, unemployed, inactive</a></li></ul></div><div class="vocabulary-index-group"><p>Households</p><ul><li><a href="#media">Average</a></li><li><a href="#mediana">Median</a></li><li><a href="#decile">Decile</a></li><li><a href="#ricchezza-netta">Net wealth</a></li></ul></div></nav><section class="vocabulary-group" aria-labelledby="gruppo-bilancio"><h2 id="gruppo-bilancio">The State budget</h2><div class="vocabulary-entries"><article class="vocabulary-entry" id="previsione-definitiva" aria-labelledby="previsione-definitiva-titolo">
       <div class="vocabulary-term"><h3 id="previsione-definitiva-titolo">Final forecast</h3><p class="vocabulary-official">In the sources: <span lang="it">previsione definitiva di competenza</span></p></div>
@@ -152,7 +152,7 @@
       <button type="button" class="vocabulary-example-toggle" data-example="inflation" aria-expanded="false" aria-controls="esempio-inflazione">See it with an example</button><div class="vocabulary-example" id="esempio-inflazione" data-example-panel="inflation" hidden></div>
     </article><article class="vocabulary-entry" id="rivalutato-a-oggi" aria-labelledby="rivalutato-a-oggi-titolo">
       <div class="vocabulary-term"><h3 id="rivalutato-a-oggi-titolo">In today’s euros</h3><p class="vocabulary-official">In the sources: <span lang="it">rivalutazione monetaria</span></p></div>
-      <p class="vocabulary-definition">Figures from past years converted into today’s euros with the ISTAT price index, so that distant years can be compared. It is a portal calculation: the source figure remains the “As published” one.</p>
+      <p class="vocabulary-definition">The “In today’s euros” button brings past years’ figures to the value of the latest year with the ISTAT price index, so that distant years can be compared. It is a portal calculation: the source figure remains the “As published” one.</p>
       <p class="vocabulary-where"><span>On this site:</span> <a href="/en#conti">The accounts</a> · <a href="/en/pensioni">Pensions</a> · <a href="/en/debito-pubblico">Public debt</a> · <a href="/en/ricchezza">Wealth</a></p>
       
     </article><article class="vocabulary-entry" id="occupati" aria-labelledby="occupati-titolo">
@@ -187,9 +187,11 @@
     <p>The examples use the same data as the other pages: the ISTAT price index, the Banca d’Italia distributional accounts, the State’s final accounts on BDAP and the IRPEF brackets of the “My taxes” page. Every portal calculation is labelled as such next to the figure.</p>
   </section><!-- vocabolario:fine --></div>
         <noscript><p>Enable JavaScript to read the glossary. The definitions follow the <a href="https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html">glossary of the State General Accounting Department</a> and the glossaries of Eurostat, ISTAT and Banca d’Italia.</p></noscript>
-        <p class="next-chapter"><a href="/en#conti">Start from the first question: where does the money come from, and where does it go? →</a></p>
+        <p class="next-chapter"><a href="/en#conti">Continue: where does the State’s money come from, and where does it go? →</a></p>
       </section>
     </main>
+
+    <!-- domande:inizio (scritto da scripts/build-vocabulary.ts) --><section class="related-questions" aria-label="Other questions"><p class="eyebrow"><span></span> Other questions · The State</p><div class="next-grid"><a href="/en#conti"><span>The accounts</span><h3>Where does the money come from, and where does it go?</h3></a><a href="/en/previsto-e-speso"><span>Planned vs spent</span><h3>How much was planned, and how much actually went out?</h3></a><a href="/en/debito-pubblico"><span>Public debt</span><h3>How much debt do we have, and who holds it?</h3></a><a href="/en/pensioni"><span>Pensions</span><h3>How much do pensions cost, and who pays?</h3></a><a href="/en/lavoro"><span>Jobs</span><h3>Who created more jobs?</h3></a></div></section><!-- domande:fine -->
 
     <footer data-footer>
       <p>The definitions are this portal’s own text, written following the usage of the official sources listed at the bottom of the page. The examples use the same data as the other pages (ISTAT, Banca d’Italia, the State’s final accounts on BDAP); every portal calculation is declared next to the figure.</p>

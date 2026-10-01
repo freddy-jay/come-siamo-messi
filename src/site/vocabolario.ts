@@ -272,7 +272,7 @@ function glossaryBodies(t: Translate, locale: string): Readonly<Record<GlossaryI
       group: "debito",
       term: t`Rivalutato a oggi`,
       official: "rivalutazione monetaria",
-      definition: t`Le cifre degli anni passati tradotte in euro di oggi con l’indice ISTAT dei prezzi, per confrontare anni lontani. È un calcolo del portale: il dato della fonte resta quello «Come pubblicato».`,
+      definition: t`Il pulsante «Rivalutato a oggi» riporta le cifre degli anni passati al valore dell’ultimo anno con l’indice ISTAT dei prezzi, per confrontare anni lontani. È un calcolo del portale: il dato della fonte resta quello «Come pubblicato».`,
       pages: ["/#conti", "/pensioni", "/debito-pubblico", "/ricchezza"],
       source: { publisher: "istat", url: ISTAT_PRICES },
       example: null
@@ -382,7 +382,9 @@ export interface VocabularyOptions {
   readonly fetchJson: <T>(path: string, guard: SnapshotGuard<T>) => Promise<T>;
 }
 
-// La prima frase della pagina: che cosa trovi, con il numero vero delle parole.
+// La prima frase della pagina: che cosa trovi, con il numero vero delle parole, e da dove vengono
+// le definizioni. La risposta sta in grassetto, come in ogni apertura del sito: è markup, scritto
+// nell'HTML da scripts/build-vocabulary.ts, e i testi sono tutti del portale.
 export function vocabularyLead(t: Translate, entries: readonly GlossaryEntry[]): string {
   const count = entries.length;
   const examples = entries.filter(entry => entry.example !== null).length;
@@ -393,7 +395,8 @@ export function vocabularyLead(t: Translate, entries: readonly GlossaryEntry[]):
       : examples === 1
         ? ` ${t`Per una c’è anche un esempio da toccare, con i numeri delle fonti ufficiali.`}`
         : ` ${t`Per ${examples} di queste c’è anche un esempio da toccare, con i numeri delle fonti ufficiali.`}`;
-  return `${t`Qui trovi ${words} dei conti pubblici che incontri sul sito, ognuna spiegata in due righe, con le pagine dove la usiamo.`}${withExamples}`;
+  const answer = `<b>${t`${words} dei conti pubblici che incontri sul sito, ognuna spiegata in due righe secondo l’uso di una fonte ufficiale`}</b>`;
+  return `${t`Qui trovi ${answer}: il glossario della Ragioneria Generale dello Stato, Eurostat, ISTAT, la Banca d’Italia e le altre elencate in fondo. Per ogni parola, le pagine del sito dove la usiamo.`}${withExamples}`;
 }
 
 // Che cosa serve per scrivere le voci: la lingua (t e località), i nomi delle pagine del
@@ -495,7 +498,7 @@ export function mountVocabulary(root: HTMLElement, options: VocabularyOptions): 
   if (!root.querySelector(".vocabulary-entry")) {
     root.innerHTML = vocabularyMarkup({ t, locale, pages: options.pages, href: localHref });
     const lead = document.querySelector("[data-vocabulary-lead]");
-    if (lead) lead.textContent = vocabularyLead(t, glossaryEntries(t, locale));
+    if (lead) lead.innerHTML = vocabularyLead(t, glossaryEntries(t, locale));
   }
 
   // Con le voci già nella pagina il browser salta da solo all'ancora e :target funziona. La voce
@@ -740,12 +743,6 @@ export function irpefExample(t: Translate, locale: string): ExampleView {
       const reached = slices.filter(slice => slice.taxable > 0);
       const marginal = reached.at(-1)?.rate ?? must(slices[0], "primo scaglione").rate;
       const average = income > 0 ? (tax / income) * 100 : 0;
-      const rangeLabel = (from: number, to: number | null): string =>
-        from === 0 && to !== null
-          ? t`fino a ${euro0.format(to)}`
-          : to === null
-            ? t`oltre ${euro0.format(from)}`
-            : t`da ${euro0.format(from)} a ${euro0.format(to)}`;
       // La barra è il reddito sulla scala del cursore: cresce con lui, e le soglie dei tre
       // scaglioni restano ferme sotto, così si vede in quale fascia cade l'ultimo euro.
       const track = slices
@@ -762,10 +759,20 @@ export function irpefExample(t: Translate, locale: string): ExampleView {
           return `<span class="vocabulary-tick" style="left:${((at / IRPEF_EXAMPLE_MAX) * 100).toFixed(2)}%">${escapeHtml(euro0.format(at))}</span>`;
         })
         .join("");
+      // Le soglie stanno una volta sola, sotto la barra: le righe dicono solo l'aliquota e l'imposta,
+      // e la base («su 2000 €») solo per lo scaglione dell'ultimo euro, l'unica fetta non piena.
+      // Ogni cifra compare al più due volte nell'esempio (SITO-74).
+      const lastReached = reached.at(-1);
+      const lineValue = (slice: (typeof slices)[number]): string =>
+        slice.taxable <= 0
+          ? t`non raggiunto`
+          : slice === lastReached
+            ? t`${euro0.format(slice.tax)} su ${euro0.format(slice.taxable)}`
+            : euro0.format(slice.tax);
       const lines = slices
         .map(
           slice =>
-            `<li${slice.taxable > 0 ? "" : ' class="is-empty"'}><span>${escapeHtml(rangeLabel(slice.from, slice.to))} · ${escapeHtml(percent(slice.rate * 100, locale, 0))}</span><b>${escapeHtml(slice.taxable > 0 ? t`${euro0.format(slice.tax)} su ${euro0.format(slice.taxable)}` : t`non raggiunto`)}</b></li>`
+            `<li${slice.taxable > 0 ? "" : ' class="is-empty"'}><span>${escapeHtml(t`aliquota ${percent(slice.rate * 100, locale, 0)}`)}</span><b>${escapeHtml(lineValue(slice))}</b></li>`
         )
         .join("");
       return {
@@ -874,8 +881,7 @@ export function collectionExample(t: Translate, locale: string, snapshot: Analys
             { label: t`Accertato`, share: (100 / scale) * 100, value: t`${hundred} · ${billions(totals.assessed)}`, strong: false },
             { label: t`Riscosso`, share: (collected / scale) * 100, value: t`${per100(collected)} · ${billions(totals.collected)}`, strong: false },
             { label: t`Versato`, share: (paid / scale) * 100, value: t`${per100(paid)} · ${billions(totals.paidToTreasury)}`, strong: true }
-          ]) +
-          `<p class="vocabulary-example-text">${escapeHtml(t`Su ${hundred} accertati, ${per100(collected)} sono stati riscossi e ${per100(paid)} sono arrivati in Tesoreria entro l’anno.`)}</p>`,
+          ]),
         valueText: String(year)
       };
     },

@@ -27,9 +27,9 @@
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-600.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=211">
-    <link rel="stylesheet" href="/styles.css?v=211">
-    <script type="module" src="/app.js?v=211"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=213">
+    <link rel="stylesheet" href="/styles.css?v=213">
+    <script type="module" src="/app.js?v=213"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -60,10 +60,10 @@
       <section class="analysis-section vocabulary-page" id="vocabolario">
         <div class="section-heading">
           <div>
-            <p class="eyebrow"><span></span> Vocabolario · le parole del sito</p>
+            <p class="eyebrow"><span></span> Ragioneria Generale dello Stato, Eurostat, ISTAT, Banca d’Italia · le parole del sito</p>
             <h1>Che cosa vuol dire?</h1>
           </div>
-          <p data-vocabulary-lead>Qui trovi le 23 parole dei conti pubblici che incontri sul sito, ognuna spiegata in due righe, con le pagine dove la usiamo. Per 4 di queste c’è anche un esempio da toccare, con i numeri delle fonti ufficiali.</p>
+          <p data-vocabulary-lead>Qui trovi <b>le 23 parole dei conti pubblici che incontri sul sito, ognuna spiegata in due righe secondo l’uso di una fonte ufficiale</b>: il glossario della Ragioneria Generale dello Stato, Eurostat, ISTAT, la Banca d’Italia e le altre elencate in fondo. Per ogni parola, le pagine del sito dove la usiamo. Per 4 di queste c’è anche un esempio da toccare, con i numeri delle fonti ufficiali.</p>
         </div>
         <div class="vocabulary" id="vocabolario-voci" data-vocabulary><!-- vocabolario:inizio (scritto da scripts/build-vocabulary.ts) --><nav class="vocabulary-index" aria-label="Indice delle parole"><div class="vocabulary-index-group"><p>Il bilancio dello Stato</p><ul><li><a href="#previsione-definitiva">Previsione definitiva</a></li><li><a href="#saldo-netto-da-finanziare">Saldo netto da finanziare</a></li><li><a href="#missione">Missione</a></li><li><a href="#impegno">Impegno</a></li><li><a href="#pagato">Pagato</a></li><li><a href="#accertato">Accertato</a></li><li><a href="#riscosso">Riscosso</a></li><li><a href="#versato">Versato</a></li></ul></div><div class="vocabulary-index-group"><p>Le tasse</p><ul><li><a href="#irpef">IRPEF</a></li><li><a href="#scaglione">Scaglione</a></li><li><a href="#contributi-sociali">Contributi sociali</a></li><li><a href="#pressione-fiscale">Pressione fiscale</a></li><li><a href="#residuo-fiscale">Residuo fiscale</a></li></ul></div><div class="vocabulary-index-group"><p>Debito, prezzi e lavoro</p><ul><li><a href="#debito-pubblico">Debito pubblico</a></li><li><a href="#interessi">Interessi</a></li><li><a href="#pil">PIL</a></li><li><a href="#inflazione">Inflazione</a></li><li><a href="#rivalutato-a-oggi">Rivalutato a oggi</a></li><li><a href="#occupati">Occupati, disoccupati, inattivi</a></li></ul></div><div class="vocabulary-index-group"><p>Le famiglie</p><ul><li><a href="#media">Media</a></li><li><a href="#mediana">Mediana</a></li><li><a href="#decile">Decile</a></li><li><a href="#ricchezza-netta">Ricchezza netta</a></li></ul></div></nav><section class="vocabulary-group" aria-labelledby="gruppo-bilancio"><h2 id="gruppo-bilancio">Il bilancio dello Stato</h2><div class="vocabulary-entries"><article class="vocabulary-entry" id="previsione-definitiva" aria-labelledby="previsione-definitiva-titolo">
       <div class="vocabulary-term"><h3 id="previsione-definitiva-titolo">Previsione definitiva</h3><p class="vocabulary-official">Nelle fonti: <span lang="it">previsione definitiva di competenza</span></p></div>
@@ -152,7 +152,7 @@
       <button type="button" class="vocabulary-example-toggle" data-example="inflation" aria-expanded="false" aria-controls="esempio-inflazione">Guarda con un esempio</button><div class="vocabulary-example" id="esempio-inflazione" data-example-panel="inflation" hidden></div>
     </article><article class="vocabulary-entry" id="rivalutato-a-oggi" aria-labelledby="rivalutato-a-oggi-titolo">
       <div class="vocabulary-term"><h3 id="rivalutato-a-oggi-titolo">Rivalutato a oggi</h3><p class="vocabulary-official">Nelle fonti: <span lang="it">rivalutazione monetaria</span></p></div>
-      <p class="vocabulary-definition">Le cifre degli anni passati tradotte in euro di oggi con l’indice ISTAT dei prezzi, per confrontare anni lontani. È un calcolo del portale: il dato della fonte resta quello «Come pubblicato».</p>
+      <p class="vocabulary-definition">Il pulsante «Rivalutato a oggi» riporta le cifre degli anni passati al valore dell’ultimo anno con l’indice ISTAT dei prezzi, per confrontare anni lontani. È un calcolo del portale: il dato della fonte resta quello «Come pubblicato».</p>
       <p class="vocabulary-where"><span>Sul sito:</span> <a href="/#conti">I conti</a> · <a href="/pensioni">Pensioni</a> · <a href="/debito-pubblico">Debito pubblico</a> · <a href="/ricchezza">Ricchezza</a></p>
       
     </article><article class="vocabulary-entry" id="occupati" aria-labelledby="occupati-titolo">
@@ -187,9 +187,11 @@
     <p>Gli esempi usano gli stessi dati delle altre pagine: l’indice ISTAT dei prezzi, i conti distributivi della Banca d’Italia, il rendiconto dello Stato su BDAP e gli scaglioni IRPEF della pagina «Le mie tasse». Ogni calcolo del portale è indicato come tale accanto al numero.</p>
   </section><!-- vocabolario:fine --></div>
         <noscript><p>Attiva JavaScript per leggere il vocabolario. Le definizioni seguono il <a href="https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html">glossario della Ragioneria Generale dello Stato</a> e i glossari di Eurostat, ISTAT e Banca d’Italia.</p></noscript>
-        <p class="next-chapter"><a href="/#conti">Parti dalla prima domanda: da dove arrivano i soldi e dove finiscono? →</a></p>
+        <p class="next-chapter"><a href="/#conti">Continua: da dove arrivano i soldi dello Stato e dove finiscono? →</a></p>
       </section>
     </main>
+
+    <!-- domande:inizio (scritto da scripts/build-vocabulary.ts) --><section class="related-questions" aria-label="Altre domande"><p class="eyebrow"><span></span> Altre domande · Lo Stato</p><div class="next-grid"><a href="/#conti"><span>I conti</span><h3>Da dove arrivano i soldi e dove finiscono?</h3></a><a href="/previsto-e-speso"><span>Previsto e speso</span><h3>Quanto era previsto e quanto è uscito davvero?</h3></a><a href="/debito-pubblico"><span>Debito pubblico</span><h3>Quanto debito abbiamo e chi lo possiede?</h3></a><a href="/pensioni"><span>Pensioni</span><h3>Quanto costano le pensioni e chi le paga?</h3></a><a href="/lavoro"><span>Lavoro</span><h3>Chi ha creato più posti di lavoro?</h3></a></div></section><!-- domande:fine -->
 
     <footer data-footer>
       <p>Le definizioni sono testo del portale, scritto seguendo l’uso delle fonti ufficiali elencate in fondo alla pagina. Gli esempi usano gli stessi dati delle altre pagine (ISTAT, Banca d’Italia, rendiconto dello Stato su BDAP); ogni calcolo del portale è dichiarato accanto al numero.</p>

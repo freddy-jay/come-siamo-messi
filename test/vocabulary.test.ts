@@ -289,6 +289,11 @@ void test("le voci scritte nelle due pagine statiche sono quelle del registro, i
       `${lang}: voci statiche non allineate al registro, esegui node scripts/build-vocabulary.ts`
     );
     assert.equal((html.match(/class="vocabulary-entry"/g) ?? []).length, GLOSSARY_IDS.length, `${lang}: ogni parola ha la sua voce nell'HTML`);
+    assert.match(
+      html,
+      /<section class="related-questions"[^>]*>[\s\S]*?<div class="next-grid"><a href=/,
+      `${lang}: in fondo la griglia delle altre domande, scritta dal registro`
+    );
     assert.doesNotMatch(html, /aria-busy|vocabulary-loading/, `${lang}: niente segnaposto di caricamento`);
   }
 });

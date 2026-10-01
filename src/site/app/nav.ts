@@ -272,6 +272,9 @@ export function renderSiteFooter(): void {
 // La griglia "Le altre domande" in home elenca tutte le pagine del registro: l'HTML ne
 // contiene una copia statica per i crawler, riscritta qui così resta allineata al menu.
 export function renderHomeQuestions(): void {
+  // Solo in home: le altre pagine possono avere già nell'HTML la griglia delle domande vicine
+  // (/vocabolario la scrive da scripts/build-vocabulary.ts), che qui non va riscritta con tutte.
+  if (pagePath() !== "/") return;
   const grid = document.querySelector(".next-grid");
   if (!grid) return;
   grid.innerHTML = NAV_LINKS.filter(link => !link.href.startsWith("/#"))

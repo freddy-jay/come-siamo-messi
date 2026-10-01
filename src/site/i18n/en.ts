@@ -1782,8 +1782,6 @@ export const EN: Readonly<Record<string, string>> = {
   "La crescita dei prezzi nel tempo: con gli stessi euro si comprano meno cose. Il sito la misura con l’indice ISTAT dei prezzi al consumo (NIC), che segue il paniere medio delle famiglie italiane.":
     "The rise in prices over time: the same euros buy fewer things. This site measures it with the ISTAT consumer price index (NIC), which follows the average basket of Italian households.",
   "Rivalutato a oggi": "In today’s euros",
-  "Le cifre degli anni passati tradotte in euro di oggi con l’indice ISTAT dei prezzi, per confrontare anni lontani. È un calcolo del portale: il dato della fonte resta quello «Come pubblicato».":
-    "Figures from past years converted into today’s euros with the ISTAT price index, so that distant years can be compared. It is a portal calculation: the source figure remains the “As published” one.",
   "Occupati, disoccupati, inattivi": "Employed, unemployed, inactive",
   "Occupato è chi nella settimana dell’indagine ha lavorato almeno un’ora, o aveva un lavoro da cui era solo assente; disoccupato chi non lavora, cerca e potrebbe cominciare entro due settimane; inattivo chi non è né l’uno né l’altro.":
     "Employed means having worked at least one hour in the survey week, or having a job and being only temporarily away from it; unemployed means not working, looking for work and able to start within two weeks; inactive means being neither.",
@@ -1812,8 +1810,6 @@ export const EN: Readonly<Record<string, string>> = {
     "For one of them there is also an example you can try, with figures from the official sources.",
   "Per {0} di queste c’è anche un esempio da toccare, con i numeri delle fonti ufficiali.":
     "For {0} of them there is also an example you can try, with figures from the official sources.",
-  "Qui trovi {0} dei conti pubblici che incontri sul sito, ognuna spiegata in due righe, con le pagine dove la usiamo.":
-    "Here are {0} about the public accounts that you meet on this site, each explained in two lines, with the pages where we use it.",
   "Indice delle parole": "Index of words",
   "Guarda con un esempio": "See it with an example",
   "Sul sito:": "On this site:",
@@ -1834,7 +1830,6 @@ export const EN: Readonly<Record<string, string>> = {
   "servono nel {0} per comprare quello che nel {1} costava {2}.": "are needed in {0} to buy what cost {2} in {1}.",
   "Fonte: ISTAT": "Source: ISTAT",
   "Reddito imponibile:": "Taxable income:",
-  "fino a {0}": "up to {0}",
   "di IRPEF lorda stimata su {0} di reddito imponibile.": "of estimated gross IRPEF on {0} of taxable income.",
   "Aliquota marginale {0}: è quella sull’ultimo euro guadagnato. Aliquota media {1}: è l’imposta divisa per tutto il reddito.":
     "Marginal rate {0}: the rate on the last euro earned. Average rate {1}: the tax divided by the whole income.",
@@ -1856,8 +1851,6 @@ export const EN: Readonly<Record<string, string>> = {
   "n.d.: il rendiconto non riporta entrate accertate per il {0}.": "n/a: the final accounts report no assessed revenue for {0}.",
   "versati in Tesoreria nel {0} ogni {1} di entrate accertate.": "transferred to the Treasury in {0} for every {1} of assessed revenue.",
   "{0} · {1}": "{0} · {1}",
-  "Su {0} accertati, {1} sono stati riscossi e {2} sono arrivati in Tesoreria entro l’anno.":
-    "Out of {0} assessed, {1} was collected and {2} reached the Treasury within the year.",
   "Entrate finali del rendiconto dello Stato (BDAP, Ragioneria Generale dello Stato), senza i nuovi prestiti, come nel resto del sito. La divisione per 100 € è un calcolo del portale. Quello che non è stato riscosso non coincide con l’evasione: contano i tempi e le regole di contabilità.":
     "Final revenue from the State’s final accounts (BDAP, State General Accounting Department), excluding new borrowing, as on the rest of the site. Dividing by €100 is a portal calculation. What was not collected is not the same as evasion: timing and accounting rules matter.",
   "Il percorso voce per voce è in «Previsto e speso»": "The item-by-item path is in “Planned vs spent”",
@@ -1873,5 +1866,12 @@ export const EN: Readonly<Record<string, string>> = {
   "Calcolo del portale sull’indice ISTAT dei prezzi al consumo (NIC), con base {0}, l’ultimo anno dell’indice: è il paniere medio del paese, non la spesa della tua famiglia. È la stessa formula del pulsante «Rivalutato a oggi», che porta le cifre agli euro dell’ultimo anno del rendiconto.":
     "Portal calculation on the ISTAT consumer price index (NIC), with {0}, the index’s latest year, as the base: it is the country’s average basket, not your household’s spending. It is the same formula as the “In today’s euros” button, which brings figures to the euros of the latest year of the final accounts.",
   "Oltre {0} delle famiglie possiede meno della media.": "More than {0} of households own less than the average.",
-  "Al massimo {0} delle famiglie possiede meno della media.": "At most {0} of households own less than the average."
+  "Al massimo {0} delle famiglie possiede meno della media.": "At most {0} of households own less than the average.",
+  "Il pulsante «Rivalutato a oggi» riporta le cifre degli anni passati al valore dell’ultimo anno con l’indice ISTAT dei prezzi, per confrontare anni lontani. È un calcolo del portale: il dato della fonte resta quello «Come pubblicato».":
+    "The “In today’s euros” button brings past years’ figures to the value of the latest year with the ISTAT price index, so that distant years can be compared. It is a portal calculation: the source figure remains the “As published” one.",
+  "{0} dei conti pubblici che incontri sul sito, ognuna spiegata in due righe secondo l’uso di una fonte ufficiale":
+    "{0} about the public accounts that you meet on this site, each explained in two lines following the usage of an official source",
+  "Qui trovi {0}: il glossario della Ragioneria Generale dello Stato, Eurostat, ISTAT, la Banca d’Italia e le altre elencate in fondo. Per ogni parola, le pagine del sito dove la usiamo.":
+    "Here are {0}: the glossary of the State General Accounting Department, Eurostat, ISTAT, the Banca d’Italia and the others listed at the bottom. For each word, the pages of this site where we use it.",
+  "aliquota {0}": "{0} rate"
 };
