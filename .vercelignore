@@ -24,6 +24,7 @@
 !/public/fonts/
 !/public/i18n/
 !/public/vendor/
+!/public/404.html
 !/public/analisi.html
 !/public/app/analyses.js
 !/public/app/budget.js
@@ -50,6 +51,8 @@
 !/public/chart-theme.js
 !/public/context.js
 !/public/errors.js
+!/public/page-start.js
+!/public/leads.js
 !/public/types.js
 !/public/breakdown.js
 !/public/wealth-model.js
@@ -67,6 +70,7 @@
 !/public/data/state-account.json
 !/public/data/wealth.json
 !/public/debito-pubblico.html
+!/public/en/404.html
 !/public/en/catalogo.html
 !/public/en/debito-pubblico.html
 !/public/en/europa.html

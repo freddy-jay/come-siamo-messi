@@ -7,6 +7,7 @@ import { LANG, LOCALE_TAG, t } from "./i18n.ts";
 // foglia senza dipendenze condivisa con le pagine. Qui si ri-esportano perché le schede
 // del catalogo e delle analisi li chiedono da sempre a questo modulo.
 import { escapeHtml, escapeLabel, numberFormat, tidyLabel } from "../text.ts";
+import { compactMoney, type MoneyFormatters } from "../leads.ts";
 
 export { escapeHtml, escapeLabel, tidyLabel };
 
@@ -114,12 +115,12 @@ export function shortLabel(rawValue: string, maximum = 31): string {
   return value.length <= maximum ? value : `${value.slice(0, maximum - 1).trim()}…`;
 }
 
+// Il corpo sta in src/site/leads.ts, perché la stessa cifra la scrive anche scripts/build-leads.ts
+// nell'HTML delle pagine: una funzione sola, così le due copie non possono dire cose diverse.
+export const MONEY_FORMATTERS: Readonly<MoneyFormatters> = { decimal: decimalFormatter, integer: numberFormatter };
+
 export function formatCompactMoney(value: number | null | undefined, { signed = false }: MoneyFormatOptions = {}): string {
-  if (!isFiniteNumber(value)) return t`n.d.`;
-  const sign = signed && value > 0 ? "+" : "";
-  if (Math.abs(value) >= 1_000_000_000) return t`${sign}${decimalFormatter.format(value / 1_000_000_000)}\u00a0mld\u00a0€`;
-  if (Math.abs(value) >= 1_000_000) return t`${sign}${decimalFormatter.format(value / 1_000_000)}\u00a0mln\u00a0€`;
-  return t`${sign}${numberFormatter.format(Math.round(value))}\u00a0€`;
+  return compactMoney(t, MONEY_FORMATTERS, value, signed);
 }
 
 export function formatPersonCount(value: number | null | undefined): string {
