@@ -348,7 +348,9 @@ void test("la pagina delle pensioni apre con la risposta e tiene schede e dettag
 // del lettore. Con i valori di partenza scritti nella scelta, il link IT/EN di una pagina mai
 // toccata portava ?scene=spend, e quello di chi aveva scelto un anno portava anche ?voce=contributions.
 void test("le scene delle pensioni non scrivono i valori di partenza nella scelta del lettore", async () => {
-  const source = await readFile(new URL("../src/site/app/pensions.ts", import.meta.url), "utf8");
+  // La scheda degli occupati sta in un modulo suo (app/pensions-workers.ts): le scene si contano in tutti e due.
+  const files = ["../src/site/app/pensions.ts", "../src/site/app/pensions-workers.ts"];
+  const source = (await Promise.all(files.map(path => readFile(new URL(path, import.meta.url), "utf8")))).join("\n");
   const calls = [...source.matchAll(/pensionSelection\(ctx, "[a-z]+"([^)]*)\)/g)];
   // Cinque scene: spesa, finanziamento, occupati per pensionato, beneficiari, chi si avvicina.
   assert.equal(calls.length, 5, "una chiamata per scena");

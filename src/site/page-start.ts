@@ -44,7 +44,13 @@ export const MAIN_PAGES: readonly (readonly [MainPageId, StartEntry])[] = [
   ["income", { selector: "#income-form", data: ["/data/income.json"], later: [], module: "/redditi.js" }],
   [
     "pensions",
-    { selector: "#pensions-playground", data: ["/data/state-account.json", "/data/inflation.json", "/data/pensions.json"], later: [], module: null }
+    {
+      selector: "#pensions-playground",
+      data: ["/data/state-account.json", "/data/inflation.json", "/data/pensions.json"],
+      later: [],
+      // La scheda degli occupati per pensionato: solo qui, non nel grafo di app.js.
+      module: "/app/pensions-workers.js"
+    }
   ],
   ["debt", { selector: "#debt-playground", data: ["/data/state-account.json", "/data/inflation.json", "/data/debt.json"], later: [], module: null }],
   [

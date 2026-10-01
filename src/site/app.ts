@@ -567,11 +567,15 @@ async function initializeAnalysis(context: AppContext): Promise<void> {
 
 async function initializePensions(context: AppContext): Promise<void> {
   const { state } = context;
-  const [accounts, inflation, pensions] = await Promise.all([
+  // La scheda degli occupati per pensionato ha un modulo suo, chiesto insieme ai dati: su ogni altra
+  // pagina il suo codice non si scarica (page-start.ts lo precarica solo qui).
+  const [accounts, inflation, pensions, { renderWorkersScene }] = await Promise.all([
     fetchJson("/data/state-account.json", isStateAccountSnapshot),
     fetchJson("/data/inflation.json", isInflationSnapshot),
-    fetchJson("/data/pensions.json", isPensionsSnapshot)
+    fetchJson("/data/pensions.json", isPensionsSnapshot),
+    import("./app/pensions-workers.ts")
   ]);
+  context.lazyScenes.set("pensionWorkers", renderWorkersScene);
   state.accounts = accounts;
   state.inflation = inflation;
   state.pensions = pensions;

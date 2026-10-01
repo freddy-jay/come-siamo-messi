@@ -4,7 +4,7 @@
 // mutabile in cima al file e chi legge una funzione vede da dove arriva quello che tocca.
 
 import { must, mustBe } from "./errors.ts";
-import type { AppState, PageElements, PlaygroundController, PlaygroundId, UnitKey, UnitMode } from "./types.ts";
+import type { AppState, PageElements, PlaygroundController, PlaygroundId, SceneView, UnitKey, UnitMode } from "./types.ts";
 // Solo tipi: a runtime charts.ts e home.ts importano il contesto, non il contrario.
 import type { CategoryBarsState, StackState, TimeLineState } from "./app/charts.ts";
 import type { SankeyKeyboardState } from "./app/home.ts";
@@ -40,7 +40,14 @@ export interface AppContext {
   readonly chartStacks: WeakMap<HTMLElement, StackState>;
   readonly chartCategoryBars: WeakMap<HTMLElement, CategoryBarsState>;
   readonly sankeyKeyboard: WeakMap<HTMLElement, SankeyKeyboardState>;
+  // Le scene caricate con import() solo sulla pagina che le mostra, perché il loro codice non pesi
+  // sul percorso critico delle altre: oggi la scheda degli occupati di /pensioni. Le mette qui la
+  // pagina prima del primo disegno, le legge il pannello quando disegna la scena.
+  readonly lazyScenes: Map<LazySceneId, (ctx: AppContext) => SceneView>;
 }
+
+// Le scene caricate a richiesta: l'insieme è chiuso, una chiave per scena.
+export type LazySceneId = "pensionWorkers";
 
 // Lo stato di partenza, con gli stessi valori che il sito ha sempre avuto al primo
 // caricamento: niente snapshot, valori come pubblicati, prima scena di ogni pagina.
@@ -228,7 +235,8 @@ export function createAppContext(root: Document): AppContext {
     chartTimeLines: new WeakMap(),
     chartStacks: new WeakMap(),
     chartCategoryBars: new WeakMap(),
-    sankeyKeyboard: new WeakMap()
+    sankeyKeyboard: new WeakMap(),
+    lazyScenes: new Map()
   };
 }
 

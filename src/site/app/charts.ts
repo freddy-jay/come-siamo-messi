@@ -82,9 +82,7 @@ export interface TimeLineOptions {
   // allora il loro grafico resta com'era. La riga «anno · valore» sopra la tela della PR #24 non
   // c'è: nelle schede di /pensioni la risposta sopra il grafico dice già anno e valore scelti.
   readonly anatomy?: boolean | undefined;
-  // Perché un anno non ha il valore, per il riquadro di «Confronta due anni» quando uno dei due anni
-  // è un buco della serie: la scheda sa quale dato manca, il grafico no. Senza, il riquadro resta
-  // nascosto come prima.
+  // Perché un anno è un buco della serie, per il riquadro del confronto (facoltativo).
   readonly missingNote?: ((year: number) => string) | undefined;
 }
 
@@ -185,9 +183,7 @@ function compareSummary(
 ): string | null {
   const [start, end] = fromIndex <= toIndex ? [points[fromIndex], points[toIndex]] : [points[toIndex], points[fromIndex]];
   if (!start || !end) return null;
-  // Uno dei due anni è un buco della serie: la differenza non si calcola. Se la scheda sa dire
-  // quale dato manca lo si scrive in una riga, e la fascia del confronto resta disegnata; se non lo
-  // sa, il riquadro resta nascosto come prima.
+  // Un anno senza valore: niente differenza, una riga col dato che manca se la scheda la sa dire.
   if (!isFiniteValue(start.value) || !isFiniteValue(end.value)) {
     if (!missingNote) return null;
     const notes = [start, end].filter(point => !isFiniteValue(point.value)).map(point => missingNote(point.year));

@@ -23,12 +23,6 @@ const dateFormatter = new Intl.DateTimeFormat(LOCALE_TAG, { day: "2-digit", mont
 
 export const decimalFormatter = numberFormat(LOCALE_TAG, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
-// Il rapporto fra due conteggi di persone, come gli occupati per ogni pensionato: due decimali.
-// Da un anno all'altro cambia di qualche centesimo, e con un decimale solo due anni diversi si
-// leggerebbero uguali mentre la linea si muove (1,43 e 1,39 diventerebbero tutti e due 1,4), e un
-// aumento di 0,13 si leggerebbe 0,2.
-export const ratioFormatter = numberFormat(LOCALE_TAG, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
 // Le tacche dell'asse verticale sono numeri di riferimento, non misure: il decimale
 // sempre a zero ("0,0 mld", "350,0 mld") è rumore ripetuto su ogni riga della griglia.
 export const axisNumberFormatter = numberFormat(LOCALE_TAG, { maximumFractionDigits: 1 });

@@ -16,6 +16,7 @@
   "app/inflation-note.js",
   "app/inflation.js",
   "app/nav.js",
+  "app/pensions-workers.js",
   "app/pensions.js",
   "app/playground.js",
   "app/questions.js",
