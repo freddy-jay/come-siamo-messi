@@ -36,6 +36,7 @@ import {
 import { t } from "./i18n.ts";
 import { appendAmountDisclosure, euroValueModeNote, inflationCoverageStartYear, inflationFactor, realFactor, samePriceBasis } from "./inflation.ts";
 import { cardToScrollTo, type SceneUrlValues } from "./chart-state.ts";
+import { sharePage } from "./nav.ts";
 import { type PlaygroundScene, controlSelect, metric, mountPlayground, mountUnitSwitch, unavailableScene } from "./playground.ts";
 import { shareOf, unitView } from "./state.ts";
 
@@ -110,14 +111,14 @@ function renderPensionAnalysis(ctx: AppContext, row: StateAccountRow): void {
   // (+32,6%). Il pannello del confronto trascinato lo sa già dire, ma solo a chi scopre il
   // gesto: qui la riga piccola lo dice a tutti, con la stessa formula.
   const realChangeNote = ((): string => {
-    if (ctx.state.valueMode === "real") return t`già in euro di oggi, corretti per l’inflazione`;
+    if (ctx.state.valueMode === "real") return t`già rivalutati a oggi, corretti per l’inflazione`;
     if (baseline === null || !Number.isFinite(value)) return "";
     const factorNow = realFactor(ctx, row.year);
     const factorThen = realFactor(ctx, baseline.row.year);
     if (factorNow === null || factorThen === null || !Number.isFinite(factorNow) || !Number.isFinite(factorThen)) return "";
     const realDelta = value * factorNow - baseline.value * factorThen;
     const realPercent = changePercent(value * factorNow, baseline.value * factorThen);
-    return t`euro come pubblicati: in euro di oggi sono ${escapeHtml(formatBillions(realDelta, { signed: true }))} (${escapeHtml(formatPercent(realPercent))})`;
+    return t`euro come pubblicati: rivalutati a oggi sono ${escapeHtml(formatBillions(realDelta, { signed: true }))} (${escapeHtml(formatPercent(realPercent))})`;
   })();
   // La scheda ha l'anatomia delle altre: la cifra dell'anno è la risposta, sotto il titolo; il
   // confronto col primo anno è una cifra di contorno, sotto il grafico.
@@ -271,7 +272,7 @@ function pensionDatasetSource(ctx: AppContext, id: string, { via = "Eurostat" }:
 }
 
 // La frase-risposta in cima alla pagina, scritta dai dati appena arrivano: l'ultimo anno della
-// spesa ESSPROS, come Eurostat la pubblica. Non segue l'interruttore «In euro di oggi», che vale
+// spesa ESSPROS, come Eurostat la pubblica. Non segue il commutatore «Rivalutato a oggi», che vale
 // per le schede: una frase che cambiasse cifra senza dirlo sarebbe un numero rivalutato
 // spacciato per pubblicato.
 function renderPensionsIntro(ctx: AppContext): void {
@@ -848,6 +849,15 @@ export function createPensionsPlayground(ctx: AppContext): PlaygroundController 
       cards.forEach(card => {
         card.bind();
       });
+      // Condividi della scheda del bilancio: non è una scena, quindi il suo stato è quello che
+      // l'URL ha già (?euro=oggi, il confronto); l'ancora riapre il dettaglio e porta alla scheda.
+      const share = document.querySelector("[data-share-card]");
+      if (share instanceof HTMLButtonElement)
+        share.addEventListener("click", () => {
+          const url = new URL(window.location.href);
+          url.hash = share.dataset["shareCard"] ?? "";
+          sharePage(url.toString(), share);
+        });
       // I grafici dentro i due dettagli si disegnano quando il lettore li apre.
       document.querySelectorAll("#pensioni details.page-detail").forEach(details => {
         details.addEventListener("toggle", () => {

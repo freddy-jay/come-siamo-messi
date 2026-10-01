@@ -59,7 +59,7 @@ export interface PlaygroundElements {
   readonly boundary: HTMLElement | null;
   readonly source: HTMLElement | null;
   readonly playground: HTMLElement | null;
-  // Il posto dell'interruttore «In euro di oggi», sotto la riga di lettura: ce l'hanno solo le
+  // Il posto del commutatore «Come pubblicato / Rivalutato a oggi», sotto la riga di lettura: ce l'hanno solo le
   // schede con l'anatomia nuova (oggi /pensioni).
   readonly euro?: HTMLElement | null;
 }

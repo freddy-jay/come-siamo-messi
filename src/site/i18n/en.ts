@@ -275,7 +275,7 @@ export const EN: Readonly<Record<string, string>> = {
     "The value changes sign between the two years: a percentage change here wouldn’t mean anything.",
   "Valori già rivalutati a euro {0}: la differenza è al netto dell’inflazione.":
     "Values already revalued to {0}\u00a0euros: the difference is net of inflation.",
-  "In euro di oggi il {0} vale {1}: al netto dell’inflazione la differenza è {2}{3}.":
+  "Rivalutato a oggi, il {0} vale {1}: al netto dell’inflazione la differenza è {2}{3}.":
     "In today’s euros, {0} is worth {1}: net of inflation, the difference is {2}{3}.",
   "L’indice ISTAT non copre uno dei due anni: qui il confronto resta in euro come pubblicati.":
     "The ISTAT index doesn’t cover one of the two years: here the comparison stays in euros as published.",
@@ -1360,8 +1360,8 @@ export const EN: Readonly<Record<string, string>> = {
   invariata: "unchanged",
   "Con il {0} la pressione fiscale è passata da {1} nel {2} a {3} nel {4}: {5}.": "Under the {0} the tax burden went from {1} in {2} to {3} in {4}: {5}.",
   "Altre domande": "Other questions",
-  "già in euro di oggi, corretti per l’inflazione": "already in today’s euros, adjusted for inflation",
-  "euro come pubblicati: in euro di oggi sono {0} ({1})": "euros as published: in today’s euros that is {0} ({1})",
+  "già rivalutati a oggi, corretti per l’inflazione": "already in today’s euros, adjusted for inflation",
+  "euro come pubblicati: rivalutati a oggi sono {0} ({1})": "euros as published: in today’s euros that is {0} ({1})",
   "{0}, stanziato nel bilancio dello Stato": "{0}, appropriated in the State budget",
   "delle spese finali autorizzate · {0}": "of authorised final spending · {0}",
   "{0}% delle spese finali autorizzate": "{0}% of authorised final spending",
@@ -1741,7 +1741,9 @@ export const EN: Readonly<Record<string, string>> = {
   "euro come pubblicati: l’indice ISTAT dei prezzi non copre quest’anno": "euros as published: the ISTAT price index doesn’t cover this year",
   "Una quota non cambia con l’inflazione: questa scheda resta uguale.": "A share doesn’t change with inflation: this card stays the same.",
   "Questa scheda conta persone, non euro: l’inflazione non la cambia.": "This card counts people, not euros: inflation doesn’t change it.",
-  "In euro di oggi": "In today’s euros",
+  "Valori della scheda: come pubblicati o rivalutati a oggi": "Card values: as published or in today’s euros",
+  "Come pubblicato": "As published",
+  "Rivalutato a oggi": "In today’s euros",
   "Vale per tutte le schede in euro di questa pagina": "Applies to every card in euros on this page",
   "Gli anni senza indice ISTAT dei prezzi restano in euro come pubblicati: il tratteggio li distingue, e la linea si interrompe dove cambia la base.":
     "Years without the ISTAT price index stay in euros as published: the dashes set them apart, and the line breaks where the basis changes.",

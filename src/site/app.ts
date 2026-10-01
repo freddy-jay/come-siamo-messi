@@ -92,8 +92,8 @@ renderRelatedQuestions();
 // Stato condiviso, nodi della pagina, interruttori euro/quota e pannelli interattivi
 // viaggiano da qui in giù come parametro, invece di stare in cima a un modulo.
 const ctx = createAppContext(document);
-// Un link con ?euro=oggi apre la pagina già in euro di oggi: è lo stato che Condividi porta dalle
-// schede con l'interruttore «In euro di oggi».
+// Un link con ?euro=oggi apre la pagina già rivalutata a oggi: è lo stato che Condividi porta dalle
+// schede con il commutatore «Come pubblicato / Rivalutato a oggi».
 if (new URLSearchParams(window.location.search).get("euro") === "oggi") ctx.state.valueMode = "real";
 // I pannelli interattivi vivono nel contesto: nascono qui, con il contesto in mano, e le
 // pagine li ritrovano con playground(ctx, ...). Nascono tutti e cinque al caricamento, come
@@ -112,7 +112,7 @@ ctx.playgrounds.set("homeAnomalies", createHomeAnomaliesPlayground(ctx));
 // Ogni riga è protetta dal nodo che quella pagina ha: chiamarla su una pagina che non ha il
 // pannello corrispondente non fa niente, ed è il motivo per cui una funzione sola basta per
 // tutte e tredici le pagine.
-// L'interruttore «In euro di oggi» dentro le schede: uno stato per pagina, che cambia tutte le
+// Il commutatore «Come pubblicato / Rivalutato a oggi» dentro le schede: uno stato per pagina, che cambia tutte le
 // schede in euro insieme e va nell'URL come ?euro=oggi, così un link condiviso apre la stessa
 // lettura. Non si porta da una pagina all'altra: ogni pagina parte come pubblicata. Il comando in
 // cima alle pagine che lo hanno ancora passa di qui anche lui: con un corpo suo lasciava ?euro=oggi
@@ -277,7 +277,7 @@ function bindEvents(context: AppContext): void {
     if (!node) return;
     applyValueMode(context, mustBeOneOf(mustBe(node, HTMLElement, "[data-value-mode]").dataset["valueMode"], VALUE_MODES, "data-value-mode"));
   });
-  // Lo stesso cambio dagli interruttori «In euro di oggi» dentro le schede: qualunque scheda lo
+  // Lo stesso cambio dai commutatori «Come pubblicato / Rivalutato a oggi» dentro le schede: qualunque scheda lo
   // accenda, lo stato è uno e lo applica un posto solo.
   document.addEventListener("valuemodechange", event => {
     if (!(event instanceof CustomEvent)) return;
