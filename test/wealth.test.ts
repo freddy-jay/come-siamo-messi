@@ -148,7 +148,12 @@ void test("la pagina della ricchezza apre con la risposta, tre domande in vista 
   for (const page of ["../public/ricchezza.html", "../public/en/ricchezza.html"]) {
     const html = await readFile(new URL(page, import.meta.url), "utf8");
     assert.match(html, /id="ricchezza"/);
-    assert.match(html, /<p data-wealth-lead>[^<]*(?:mediano|median wealth) \([^)]+\)/, `${page}: la mediana spiegata fra parentesi nella frase-risposta`);
+    // Come su /pensioni: la risposta in grassetto, poi la mediana spiegata fra parentesi.
+    assert.match(
+      html,
+      /<p data-wealth-lead><b id="ricchezza-intro-answer">[^<]+<\/b> <span id="ricchezza-intro-context">[^<]*(?:mediano|median wealth) \([^)]+\)/,
+      `${page}: la risposta in grassetto e la mediana spiegata fra parentesi`
+    );
     assert.doesNotMatch(html, /id="value-mode-switch"/, `${page}: il comando in cima alla pagina è l’interruttore dentro le schede`);
     assert.doesNotMatch(html, /id="wealth-deck"|role="tablist"|class="section-links"/, `${page}: niente mazzo né ancore sotto la prima scheda`);
     for (const id of ["wealth-amount", "wealth-placement", "wealth-median"])

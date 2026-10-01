@@ -1691,10 +1691,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Com’è cambiata nel tempo?": "How has it changed over time?",
   "Il patrimonio netto (tutto quello che le famiglie possiedono, meno i debiti) anno per anno: la famiglia di mezzo, la media o il totale nazionale.":
     "Net wealth (everything households own, minus debts) year by year: the household in the middle, the average or the national total.",
-  "Il 10% più ricco possiede il {0}% di tutta la ricchezza netta delle famiglie, la metà meno ricca il {1}%. Per l’ultimo anno la Banca d’Italia non pubblica il patrimonio della famiglia a metà classifica.":
-    "The wealthiest 10% own {0}% of all household net wealth, the less wealthy half own {1}%. For the latest year Banca d’Italia does not publish the wealth of the household halfway up the ranking.",
-  "La famiglia italiana di mezzo possiede {0} fra casa, conti e titoli, tolti i debiti: è il patrimonio mediano (metà delle famiglie ha di meno, metà di più). Il 10% più ricco possiede il {1}% di tutta la ricchezza netta, la metà meno ricca il {2}%.":
-    "The Italian household in the middle owns {0} in home, accounts and securities, after debts: this is the median wealth (half of households have less, half have more). The wealthiest 10% own {1}% of all net wealth, the less wealthy half own {2}%.",
   "Le soglie sono pubblicate dalla Banca d’Italia ({0}) e valgono per il patrimonio netto dell’intera famiglia, non della singola persona. Il patrimonio mediano del pulsante è quello della famiglia a metà classifica: metà delle famiglie possiede meno, metà possiede di più. Fra una soglia e l’altra la posizione è stimata dal portale per interpolazione: per questo diciamo “circa”. Le medie di gruppo vengono dalla stessa fonte; la quota della casa e il patrimonio senza immobili sono calcoli del portale su quelle medie. Questa scheda resta come pubblicata, senza rivalutazione: soglie e medie sono dell’ultimo anno disponibile, quindi l’interruttore «In euro di oggi» delle altre schede non le cambia.":
     "The thresholds are published by Banca d’Italia ({0}) and apply to the net wealth of the whole household, not of a single person. The median wealth in the button is that of the household in the middle of the ranking: half of households own less, half own more. Between one threshold and the next, the position is a portal estimate found by interpolation, which is why we say “about”. The group averages come from the same source; the housing share and the wealth without property are portal calculations on those averages. This card stays as published, with no revaluation: thresholds and averages are from the latest available year, so the “In today’s euros” switch on the other cards does not change them.",
   Mediana: "Median",
@@ -1748,5 +1744,17 @@ export const EN: Readonly<Record<string, string>> = {
   "Guadagno in euro della famiglia media di ogni fascia: {0}. Ogni fascia è anche un pulsante qui sotto, con il guadagno in percentuale del patrimonio che ha già.":
     "Gain in euros for the average household of each group: {0}. Each group is also a button below, with the gain as a percentage of the wealth it already has.",
   "Quanto guadagnerebbe la famiglia media di ogni fascia nel {0}": "How much the average household of each group would gain in {0}",
-  "guadagno della famiglia media della fascia · {0}": "gain for the average household of the group · {0}"
+  "guadagno della famiglia media della fascia · {0}": "gain for the average household of the group · {0}",
+  primo: "first",
+  secondo: "second",
+  terzo: "third",
+  "Per l’ultimo anno la Banca d’Italia non pubblica il patrimonio della famiglia a metà classifica.":
+    "For the latest year Banca d’Italia does not publish the wealth of the household halfway up the ranking.",
+  "Come è divisa la ricchezza fra le famiglie lo dice la scheda qui sotto.": "How wealth is divided among households is in the card below.",
+  "A fine {0} la famiglia italiana di mezzo possiede {1} fra casa, conti e titoli, tolti i debiti.":
+    "At the end of {0} the Italian household in the middle owns {1} in home, accounts and securities, after debts.",
+  "Nel {0} trimestre {1} la famiglia italiana di mezzo possiede {2} fra casa, conti e titoli, tolti i debiti.":
+    "In the {0} quarter of {1} the Italian household in the middle owns {2} in home, accounts and securities, after debts.",
+  "È il patrimonio mediano (metà delle famiglie ha di meno, metà di più).": "This is the median wealth (half of households have less, half have more).",
+  "quota di tutta la ricchezza netta nel {0} trimestre {1}": "share of all net wealth in the {0} quarter of {1}"
 };

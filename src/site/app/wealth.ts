@@ -178,25 +178,44 @@ function wealthQuarterLabel(coverage: WealthCoverage): string {
   return coverage.latestQuarter ? t`${coverage.latestQuarter}° trimestre ${coverage.latestYear}` : `${coverage.latestYear}`;
 }
 
-// La frase di apertura della pagina, cioè la risposta alla domanda del titolo: nel sorgente c'è
-// una copia con i numeri dello snapshot (per chi legge prima che i dati arrivino), qui la
-// riscriviamo dai dati veri. La mediana è spiegata fra parentesi la prima volta che compare. Resta
-// come la Banca d'Italia la pubblica: l'interruttore «In euro di oggi» vale per le schede.
+// Il trimestre di un anno della serie quando non è il quarto: per ogni anno la fonte dà l'ultimo
+// trimestre pubblicato, e l'anno più recente può fermarsi prima. "Nel 2026" per un trimestre solo
+// direbbe un anno intero. Null per gli anni completi.
+function wealthPartialQuarter(coverage: WealthCoverage, year: number): string | null {
+  if (year !== coverage.latestYear || coverage.latestQuarter === null) return null;
+  // Il quarto trimestre chiude l'anno: lì la frase dice «a fine anno», non il trimestre.
+  const words: Readonly<Record<number, string>> = { 1: t`primo`, 2: t`secondo`, 3: t`terzo` };
+  return words[coverage.latestQuarter] ?? null;
+}
+
+// La frase di apertura della pagina, come su /pensioni e /debito-pubblico: in grassetto la risposta
+// alla domanda del titolo (la famiglia di mezzo, con il periodo), poi la mediana spiegata fra
+// parentesi. Nel sorgente c'è una copia con i numeri dello snapshot (per chi legge prima che i dati
+// arrivino), qui la riscriviamo dai dati veri. Resta come la Banca d'Italia la pubblica:
+// l'interruttore «In euro di oggi» vale per le schede. Le quote delle fasce non stanno qui: sono la
+// risposta della prima scheda, subito sotto, e ripeterle le scriveva due volte di fila.
 function renderWealthLead(ctx: AppContext): void {
-  const lead = ctx.elements.wealthLead;
-  if (!lead || !ctx.state.wealth) return;
+  const answer = ctx.elements.wealthIntroAnswer;
+  const context = ctx.elements.wealthIntroContext;
+  if (!answer || !context || !ctx.state.wealth) return;
   const data = ctx.state.wealth;
   const latest = data.series.at(-1);
-  const top = data.groups.find(group => group.key === "d10")?.years.at(-1);
-  const bottom = data.groups.find(group => group.key === "b50")?.years.at(-1);
-  if (!latest || top?.shareOfNetWealth == null || bottom?.shareOfNetWealth == null) return;
+  if (!latest) return;
   // Senza la mediana dell'ultimo anno la frase perde il suo numero di apertura e lo dice:
   // riscriverla con un "n.d." in mezzo, o lasciare la copia statica con il numero vecchio,
   // farebbe leggere come attuale un dato che non c'è.
-  lead.textContent =
-    latest.medianWealth === null
-      ? t`Il 10% più ricco possiede il ${decimalFormatter.format(top.shareOfNetWealth)}% di tutta la ricchezza netta delle famiglie, la metà meno ricca il ${decimalFormatter.format(bottom.shareOfNetWealth)}%. Per l’ultimo anno la Banca d’Italia non pubblica il patrimonio della famiglia a metà classifica.`
-      : t`La famiglia italiana di mezzo possiede ${formatCompactMoney(latest.medianWealth)} fra casa, conti e titoli, tolti i debiti: è il patrimonio mediano (metà delle famiglie ha di meno, metà di più). Il 10% più ricco possiede il ${decimalFormatter.format(top.shareOfNetWealth)}% di tutta la ricchezza netta, la metà meno ricca il ${decimalFormatter.format(bottom.shareOfNetWealth)}%.`;
+  if (latest.medianWealth === null) {
+    answer.textContent = t`Per l’ultimo anno la Banca d’Italia non pubblica il patrimonio della famiglia a metà classifica.`;
+    context.textContent = t`Come è divisa la ricchezza fra le famiglie lo dice la scheda qui sotto.`;
+    return;
+  }
+  const quarter = wealthPartialQuarter(data.coverage, latest.year);
+  const median = formatCompactMoney(latest.medianWealth);
+  answer.textContent =
+    quarter === null
+      ? t`A fine ${latest.year} la famiglia italiana di mezzo possiede ${median} fra casa, conti e titoli, tolti i debiti.`
+      : t`Nel ${quarter} trimestre ${latest.year} la famiglia italiana di mezzo possiede ${median} fra casa, conti e titoli, tolti i debiti.`;
+  context.textContent = t`È il patrimonio mediano (metà delle famiglie ha di meno, metà di più).`;
 }
 
 export function renderWealthPlacement(ctx: AppContext): void {
@@ -818,6 +837,7 @@ function renderWealthDistributionScene(ctx: AppContext): SceneView {
   );
   // Senza una scelta del lettore la cifra grande è il 10% più ricco: la domanda del titolo.
   const selected = items.find(item => item.key === selection["slice"]) ?? top;
+  const quarter = wealthPartialQuarter(data.coverage, year);
   // Le quote pubblicate sono arrotondate a un decimale e sommano a 99,9, non a 100. Barre e
   // pulsanti si misurano sul patrimonio di tutte le famiglie, come la risposta: riportare a cento
   // la somma delle sei fasce trasformerebbe il 60,6% della frase in cima in un 60,7% sulla barra.
@@ -859,7 +879,11 @@ function renderWealthDistributionScene(ctx: AppContext): SceneView {
     },
     // La cifra grande è la fascia scelta, il 10% più ricco all'apertura: la domanda del titolo.
     readout:
-      metric(selected.short, `${decimalFormatter.format(selected.share)}%`, t`quota di tutta la ricchezza netta nel ${year}`) +
+      metric(
+        selected.short,
+        `${decimalFormatter.format(selected.share)}%`,
+        quarter === null ? t`quota di tutta la ricchezza netta nel ${year}` : t`quota di tutta la ricchezza netta nel ${quarter} trimestre ${year}`
+      ) +
       metric(
         t`Il 5% più ricco`,
         top5Share === null ? t`n.d.` : `${decimalFormatter.format(top5Share)}%`,

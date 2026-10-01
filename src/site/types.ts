@@ -1532,7 +1532,8 @@ export interface PageElements {
   readonly wealthPlacement: HTMLElement | null;
   readonly wealthPlacementHeadline: HTMLElement | null;
   readonly wealthPlacementGroup: HTMLElement | null;
-  readonly wealthLead: HTMLElement | null;
+  readonly wealthIntroAnswer: HTMLElement | null;
+  readonly wealthIntroContext: HTMLElement | null;
   readonly wealthEstimateMethod: HTMLElement | null;
   readonly wealthLocatorBoundary: HTMLElement | null;
   readonly error: HTMLElement | null;
