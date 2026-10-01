@@ -801,7 +801,8 @@ async function initializeEuroJourney(): Promise<void> {
     // di riserva nell'HTML ha i numeri dell'ultima sincronizzazione, questa li rilegge dallo snapshot.
     const lead = document.querySelector("[data-euro-lead]");
     const sentence = euroJourneyLead(snapshot, { t, locale: LOCALE_TAG });
-    if (lead && sentence) lead.textContent = sentence;
+    // La frase arriva in HTML: la risposta è in neretto, come nel testo di riserva della pagina.
+    if (lead && sentence) lead.innerHTML = sentence;
     const drawJourney = (): void => {
       mountEuroJourney(journeyRoot, { snapshot, inflation }, { t, locale: LOCALE_TAG });
     };
