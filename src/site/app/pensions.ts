@@ -28,12 +28,14 @@ import {
   escapeHtml,
   formatBillions,
   formatCompactMoney,
+  MONEY_FORMATTERS,
   formatPercent,
   formatPersonCount,
   formatPersonRound,
   personAxisLabel
 } from "./format.ts";
 import { t } from "./i18n.ts";
+import { pensionsLead } from "../leads.ts";
 import { appendAmountDisclosure, euroValueModeNote, inflationCoverageStartYear, inflationFactor, realFactor, samePriceBasis } from "./inflation.ts";
 import { cardToScrollTo, type SceneUrlValues } from "./chart-state.ts";
 import { sharePage } from "./nav.ts";
@@ -275,11 +277,16 @@ function pensionDatasetSource(ctx: AppContext, id: string, { via = "Eurostat" }:
 // spesa ESSPROS, come Eurostat la pubblica. Non segue il commutatore «Rivalutato a oggi», che vale
 // per le schede: una frase che cambiasse cifra senza dirlo sarebbe un numero rivalutato
 // spacciato per pubblicato.
+//
+// La frase la scrive anche scripts/build-leads.ts nell'HTML, dalla stessa pensionsLead: qui si
+// riscrive solo se lo snapshot arrivato dice qualcosa di diverso (un HTML rimasto indietro), così
+// il testo già sulla pagina non viene toccato.
 function renderPensionsIntro(ctx: AppContext): void {
   const answer = ctx.elements.pensionsIntroAnswer;
-  const latest = ctx.state.pensions?.expenditure.filter(row => publishedNumber(row.total) !== null).at(-1);
-  if (!answer || latest === undefined) return;
-  answer.textContent = t`Nel ${latest.year} in Italia le pensioni sono costate ${formatCompactMoney(latest.total)}.`;
+  const data = ctx.state.pensions;
+  if (!answer || !data) return;
+  const lead = pensionsLead(t, MONEY_FORMATTERS, data);
+  if (lead !== null && answer.textContent !== lead) answer.textContent = lead;
 }
 
 // Le righe che ogni scena disegna, scelte in un punto solo: la scena le usa per il grafico, e

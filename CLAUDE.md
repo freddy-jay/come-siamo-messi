@@ -15,21 +15,22 @@ The product's core discipline: **strictly separate what BDAP actually says from 
 ```sh
 npm start              # build:site, then serve public/ on http://127.0.0.1:4173 (node server.ts)
 npm run dev             # server only, with --watch — it does NOT rebuild; run dev:site next to it
-npm run sync            # re-run the eleven wired sync scripts in order (catalog → state-account → analyses → inflation → households → pensions → debt → wealth → europe → income → come-va)
+npm run sync            # re-run the eleven wired sync scripts in order (catalog → state-account → analyses → inflation → households → pensions → debt → wealth → europe → income → come-va), then build:leads
 npm run sync:catalog    # re-fetch and normalize the BDAP dataset catalog
 npm run sync:accounts   # rebuild state-account.json from catalog.json (no network catalog re-fetch)
 npm run sync:analyses   # rebuild analyses.json from catalog.json
 npm run sync:inflation  # rebuild inflation.json (hand-curated ISTAT NIC series)
 npm run sync:households # rebuild households.json from Eurostat SDMX API
 npm run sync:wealth     # rebuild wealth.json from Banca d'Italia's DWA Excel file
-npm run sync:pensions   # rebuild pensions.json from the Eurostat SDMX 2.1 API (NOT from BDAP)
+npm run sync:pensions   # rebuild pensions.json from the Eurostat SDMX 2.1 API (NOT from BDAP), then build:leads
 npm run sync:debt       # rebuild debt.json from the Eurostat SDMX 2.1 API (NOT from BDAP)
 npm run sync:europe     # rebuild europe.json from the Eurostat API (27 EU states, debt/COFOG spending/pensions, population)
 npm run sync:income     # rebuild income.json from MEF Dipartimento delle Finanze CSVs (declared income by age band)
 npm run sync:come-va    # rebuild come-va.json from Eurostat (labour market, GDP index, tax burden; governments from sync-analyses.ts)
 npm run build:site      # tsc -p tsconfig.site.json --noCheck: emits public/**/*.js from src/site/**/*.ts (not committed)
-npm run build:preloads  # build:site, then node scripts/build-preloads.ts: rewrites the <link rel="preload"/"modulepreload"> block in every page head from src/site/page-start.ts and the emitted imports (test/preloads.test.ts fails when a head is stale)
 npm run dev:site        # same, --watch (run next to npm run dev while editing the site)
+npm run build:preloads  # build:site, then node scripts/build-preloads.ts: rewrites the <link rel="preload"/"modulepreload"> block in every page head from src/site/page-start.ts and the emitted imports (test/preloads.test.ts fails when a head is stale)
+npm run build:leads     # node scripts/build-leads.ts: writes each page's answer sentence (elements with data-lead) into the IT and EN HTML from public/data/*.json, with the pure functions of src/site/leads.ts; run after every sync and commit the HTML (test/leads.test.ts is the drift check)
 npm run build           # build:site + node scripts/build-site.ts: copies the files listed in site-assets.json into dist/ (what Vercel serves)
 npm run typecheck       # tsc -b --noEmit on both projects (tsconfig.site.json, tsconfig.node.json)
 npm run lint            # eslint . (typescript-eslint strict + eslint-plugin-import; the house rules as lints, see eslint.config.js)
