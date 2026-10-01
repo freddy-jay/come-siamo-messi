@@ -1146,8 +1146,6 @@ html.nav-locked { overflow: hidden; }
 .analysis-card-dark .analysis-number { color: var(--on-dark-accent); }
 .analysis-card-dark .analysis-card-value span, .analysis-card-dark .analysis-card-value small { color: var(--on-dark-soft); }
 .analysis-card-dark .analysis-play-hint { color: var(--on-dark-soft); }
-.analysis-card-dark .analysis-card-source { color: var(--on-dark-soft); }
-.analysis-card-dark .analysis-card-source a { color: var(--primary-light); }
 .analysis-card-dark .analysis-boundary { color: var(--on-dark-soft); border-color: var(--on-dark-divider); background: var(--on-dark-fill); }
 /* Ricchezza: la card "Dove ti collochi?": input a sinistra, risposta a destra.
    Riusa i campi dello scontrino fiscale, scuriti per stare nella card scura. */
@@ -2357,11 +2355,6 @@ dialog h3 { margin-top: 32px; }
    domande. Le componenti condivise (.question-deck, .analysis-echart) restano come sono:
    qui si aggiunge solo quello che serve a questa pagina. */
 
-
-/* La fonte accanto al grafico della scheda, come nelle quattro domande: sul telefono il
-   piè di pagina è a diverse schermate di distanza, quindi lì la fonte non è raggiungibile. */
-.analysis-card-source { margin: 16px 0 0; color: var(--ink-secondary); font-size: 14px; line-height: 1.45; }
-.analysis-card-source a { color: var(--primary); font-weight: 700; }
 
 /* Sagome di attesa: finché pensions.json e state-account.json non arrivano, la pagina
    mostrava il titolo, un interruttore e sotto il vuoto. */
