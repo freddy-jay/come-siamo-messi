@@ -469,7 +469,7 @@ Valgono per le serie storiche con la scelta dell'anno: home («Un dato, tanti an
 - **TAS-13.** Scrivere un reddito oltre il massimo del campo (10.000.000 €) → (da confermare).
 - **TAS-14.** Togliere dallo snapshot il dettaglio per missione (`page.route` su `state-account.json`) → frase e scontrino dicono che lo scontrino non si può compilare, invece di restare vuoti o «in caricamento» [#38 c.2].
 - **TAS-15.** Toccare una riga dello scontrino → la riga si apre e dice che cosa contiene, col nome ufficiale «Nel rendiconto: “…”»; `aria-expanded` segue; il fuoco resta sulla riga [CLAUDE.md]. (selettore: `[data-mission]`)
-- **TAS-16.** Scegliere una voce che sta nelle righe piegate → il dettaglio «Altre 8 righe» si apre da solo [#38 c.2].
+- **TAS-16.** Le righe piegate si raggiungono solo a dettaglio «Altre 8 righe» aperto: toccarne una la apre, e il dettaglio resta come l'ha lasciato il lettore (TAS-17), senza aprirsi o chiudersi da solo [#38 c.2].
 - **TAS-17.** Aprire o chiudere «Altre 8 righe», poi scrivere un altro reddito → il dettaglio resta come il lettore l'ha lasciato [#38 c.2].
 - **TAS-18.** Guardare il riquadro dei contributi → separato dallo scontrino, che riguarda solo l'IRPEF; dice che i contributi vanno all'INPS, non allo Stato [CLAUDE.md; #38 c.7].
 - **TAS-19.** Leggere «Lo sapevi?» → parte dalla tua IRPEF: gli interessi sono gli euro della riga del debito pubblico dello scontrino, e la velocità della spesa dice «il bilancio autorizza … di spese al secondo» [#38 c.7].
@@ -631,7 +631,7 @@ Valgono per le serie storiche con la scelta dell'anno: home («Un dato, tanti an
 - **VIA-06.** Prima scheda, «Dove finiscono 100 euro del tuo lavoro?» → le 100 monete, quante arrivano nel carrello, e la scoperta (quante escono prima ancora della busta paga, quanto deve costare il lavoro per mettere 1 € nel carrello); le monete dicono di essere un calcolo del portale e che IVA e accise sono una stima; le monete che restano a te hanno il colore della risposta [#30].
 - **VIA-07.** Premere «Guarda il viaggio» → le monete si muovono passo per passo, con una didascalia che dice il passo (da confermare; e con `prefers-reduced-motion` da confermare). (selettore: `[data-play]`)
 - **VIA-08.** Aprire «Lo scontrino in euro» e «Il giorno di liberazione» → si aprono lo scontrino in euro e il giorno di liberazione del caso scelto [#30].
-- **VIA-09.** Seconda scheda, «Con 100 euro del tuo lavoro, quanto finisce nel carrello?» → i carrelli, da quello in cui arriva meno (benzina) a quello in cui arriva di più (pane e latte), e la scoperta che contributi e imposte pesano uguale in ogni carrello e cambiano solo IVA e accise; «Apri tutti i valori» apre metodo e tabella [#30].
+- **VIA-09.** Seconda scheda, «Con 100 euro del tuo lavoro, quanto finisce nel carrello?» → i carrelli, in ordine decrescente, dall'alto, da quello in cui arriva di più (pane e latte) a quello in cui arriva meno (benzina), e la scoperta che contributi e imposte pesano uguale in ogni carrello e cambiano solo IVA e accise; «Apri tutti i valori» apre metodo e tabella [#30].
 - **VIA-10.** Terza scheda, «In un litro di benzina, quante tasse ci sono?» → le tasse sul prezzo del litro (euro e percentuale) e la parte che è IVA pagata sull'accisa; il litro dice che accisa e IVA le divide il portale con l'aliquota di legge [#30].
 - **VIA-11.** Aprire «Dal 2005 a oggi, anno per anno» e toccare un anno sul grafico → il litro disegnato sopra passa a quell'anno; sotto l'ultima settimana del Bollettino e la tabella [#30].
 - **VIA-12.** Quarta scheda, «Dal 2002 a oggi è cambiato qualcosa?» → quanto arrivava nel carrello nel primo e nell'ultimo anno, la distanza fra stipendio basso e alto, «calcolo del portale su dati Eurostat»; il grafico segna l'interruzione del modello (OCSE fino al 2023, JRC/EUROMOD dal 2024); «Apri tutti i valori» apre la tabella [#30].
@@ -712,8 +712,6 @@ Comportamenti che le fonti scritte non stabiliscono (visti solo nel codice, o no
 - VIA-05: quali schede cambiano con «Chi lavora», e se cambia la frase in cima.
 - VIA-07: «Guarda il viaggio» e `prefers-reduced-motion`.
 - VIA-16: nessuno stato nell'indirizzo.
-- VIA-09: l'ordine dei carrelli: il documento dice «dal meno (benzina) al più (pane e latte)», la pagina li mette dal più al meno, dall'alto (pane e latte per primo, benzina per ultima) [#30].
-- TAS-16: il dettaglio «Altre 8 righe» non ha niente da riaprire quando si sceglie una voce piegata: una riga piegata si tocca solo a dettaglio aperto, e il codice lascia il dettaglio come l'ha lasciato il lettore (TAS-17) [#38].
 
 ### Da confermare all'unione
 

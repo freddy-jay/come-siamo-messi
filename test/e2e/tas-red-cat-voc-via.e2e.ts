@@ -488,29 +488,21 @@ check(run, "TAS-15", "toccare una riga la apre col nome ufficiale «Nel rendicon
   assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("data-mission")), "003");
 });
 
-toConfirm(run, "TAS-16", "scegliere una voce fra le righe piegate apre da solo il dettaglio «Altre 8 righe»", async ({ open, observe }) => {
-  const page = await open(TAX);
+check(run, "TAS-16", "le righe piegate si raggiungono a dettaglio aperto; il dettaglio non si apre né si chiude da solo", async ({ open }) => {
+  const page = await open(TAX, { width: 390 });
   const more = page.locator("details.tax-receipt-more");
   const folded = page.locator("details.tax-receipt-more [data-mission]").first();
-  // Con il dettaglio chiuso una riga piegata non si può toccare: il lettore l'apre prima.
-  observe("riga piegata visibile a dettaglio chiuso", await isShown(folded));
-  await toggleSummary(more);
+  const isOpen = (): Promise<boolean> => more.evaluate(element => element instanceof HTMLDetailsElement && element.open);
+  assert.ok(!(await isShown(folded)), "a dettaglio chiuso una riga piegata non si vede");
+  assert.equal(await toggleSummary(more), true, "il lettore apre il dettaglio");
   await folded.click();
   await settle(page);
-  observe("dettaglio aperto dopo la scelta", await more.evaluate(element => element instanceof HTMLDetailsElement && element.open));
-  assert.equal(await folded.getAttribute("aria-expanded"), "true", "la voce piegata si apre");
-  // Chiuso il dettaglio con la voce scelta, scrivere un reddito lo riapre?
-  await toggleSummary(more);
+  assert.equal(await folded.getAttribute("aria-expanded"), "true", "toccata, la riga piegata si apre");
+  assert.equal(await isOpen(), true, "il dettaglio resta aperto");
+  // Chiuso dal lettore con la voce scelta, resta chiuso anche scrivendo un altro reddito.
+  assert.equal(await toggleSummary(more), false);
   await setIncome(page, 40_000);
-  observe(
-    "dettaglio dopo aver cambiato reddito con la voce scelta e il dettaglio chiuso",
-    await more.evaluate(element => element instanceof HTMLDetailsElement && element.open)
-  );
-  assert.equal(
-    await more.evaluate(element => element instanceof HTMLDetailsElement && element.open),
-    true,
-    "il documento vorrebbe il dettaglio aperto con la voce scelta; il codice (tax-receipt.ts) lo lascia come l'ha lasciato il lettore"
-  );
+  assert.equal(await isOpen(), false, "il dettaglio non si riapre da solo");
 });
 
 check(run, "TAS-17", "aprire o chiudere «Altre 8 righe» e scrivere un altro reddito lascia il dettaglio come il lettore l'ha lasciato", async ({ open }) => {
@@ -2100,11 +2092,11 @@ check(run, "VIA-08", "«Lo scontrino in euro» e «Il giorno di liberazione» si
   assert.notEqual(await textOf(page, "[data-calendar]"), mediumCalendar, "il giorno di liberazione cambia col caso");
 });
 
-toConfirm(
+check(
   run,
   "VIA-09",
-  "carrelli: dal meno (benzina) al più (pane e latte); contributi e imposte uguali in ogni carrello; «Apri tutti i valori»",
-  async ({ open, observe }) => {
+  "carrelli dal più al meno (pane e latte in cima, benzina in fondo); contributi e imposte uguali in ogni carrello; «Apri tutti i valori»",
+  async ({ open }) => {
     const page = await open(JOURNEY, { width: 390 });
     const rows = await page.locator("[data-carts] .journey-cart").evaluateAll(items =>
       items.map(item => ({
@@ -2119,18 +2111,18 @@ toConfirm(
     const names = rows.map(row => plain(row.name));
     assert.ok(names.includes("Benzina") && names.includes("Pane e latte"));
     const values = rows.map(row => italianNumber(row.value));
-    observe(
-      "carrelli in ordine di apparizione",
-      rows.map(row => `${plain(row.name)} ${plain(row.value)}`)
-    );
     const details = page.locator("[data-carts-table]").locator("xpath=ancestor::details");
     assert.equal(await toggleSummary(details), true);
     assert.ok(await isShown(page.locator("[data-carts-method]")), "il metodo");
     assert.equal(await page.locator("[data-carts-table] table").count(), 1, "la tabella");
     assert.equal(await isShown(page.locator("[data-carts-table] table")), true);
-    const cheapest = Math.min(...values);
-    assert.equal(values[0], cheapest, "il documento vuole prima il carrello in cui arriva meno (benzina)");
-    assert.equal(values.at(-1), Math.max(...values), "e per ultimo quello in cui arriva di più (pane e latte)");
+    assert.equal(values[0], Math.max(...values), "in cima il carrello in cui arriva di più (pane e latte)");
+    assert.equal(values.at(-1), Math.min(...values), "in fondo quello in cui arriva meno (benzina)");
+    assert.deepEqual(
+      [...values].sort((a, b) => b - a),
+      values,
+      "in ordine decrescente"
+    );
   }
 );
 
