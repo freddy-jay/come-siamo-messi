@@ -60,8 +60,10 @@ export interface EurostatObservation {
 }
 
 // I valori di una colonna, indicizzati per anno. I flag di qualità entrano nello snapshot solo
-// per i beneficiari (vedi FlagsByYear): la pagina segna sul grafico un'interruzione di serie che
-// Eurostat dichiara, e non ne deve inventare una dove Eurostat non la dichiara.
+// per i beneficiari per tipo e per le due serie di workersAndPensioners, occupati e pensionati
+// totali (vedi FlagsByYear): la pagina segna sul grafico un'interruzione di serie che Eurostat
+// dichiara, e non ne deve inventare una dove Eurostat non la dichiara. Spesa, entrate e coorti
+// restano senza flag.
 export type SeriesByYear = Readonly<Record<number, number>>;
 
 // I flag di una colonna, per anno: solo gli anni che ne hanno uno.

@@ -634,14 +634,15 @@ export const EN: Readonly<Record<string, string>> = {
   "Eurostat non pubblica questo dato per il {0}": "Eurostat does not publish this figure for {0}",
   "Eurostat non ha ancora pubblicato i pensionati del {0}": "Eurostat has not yet published the pensioners for {0}",
   "il dato di tutte e due le serie": "the figure from both series",
-  "il numero degli occupati": "the number of employed people",
-  "il numero dei pensionati": "the number of pensioners",
+  "il dato degli occupati": "the figure for the employed",
+  "il dato dei pensionati": "the figure for pensioners",
+  "Per il {0} il rapporto non si calcola: manca {1}.": "For {0} the ratio cannot be calculated: {1} is missing.",
   "Eurostat segnala un’interruzione di serie {0} nel {1}: la linea tratteggiata la mostra.":
     "Eurostat flags a series break {0} in {1}: the dashed line marks it.",
   "interruzione di serie {0}, segnalata da Eurostat": "series break {0}, flagged by Eurostat",
   "Occupati per ogni pensionato dal {0} al {1}, calcolo del portale": "Employed people per pensioner from {0} to {1}, a portal calculation",
   "{0} occupati per ogni pensionato": "{0} employed people per pensioner",
-  "occupati per ogni pensionato: non si calcola, perché per il {0} manca {1}": "employed people per pensioner: not calculated, because {1} for {0} is missing",
+  "occupati per ogni pensionato": "employed people per pensioner",
   "occupati per ogni pensionato · calcolo del portale: occupati ÷ pensionati": "employed people per pensioner · portal calculation: employed ÷ pensioners",
   "da 15 a 64 anni, media del {0}: {1}": "aged 15 to 64, average for {0}: {1}",
   Pensionati: "Pensioners",
@@ -650,6 +651,8 @@ export const EN: Readonly<Record<string, string>> = {
     "The ratio is a portal calculation: the employed divided by the pensioners of the same year. The portal does not estimate the years in which either series is missing and does not extend the line into the future: employed people aged 15 to 64 are published from {0}, pensioners up to {1}.",
   "Le due serie vengono da due rilevazioni diverse: gli occupati dall’indagine sulle forze di lavoro, che intervista le famiglie che vivono in Italia; i pensionati dalle statistiche europee sulla protezione sociale (ESSPROS). Chi lavora e riceve già una pensione è in tutti e due i conteggi; gli occupati con più di 64 anni non sono contati.":
     "The two series come from two different sources: the employed from the Labour Force Survey, which interviews households living in Italy; the pensioners from the European statistics on social protection (ESSPROS). Someone who works and already receives a pension is in both counts; employed people over 64 are not counted.",
+  "Secondo la scheda di metadati ESSPROS di Eurostat (spr_esms, punto 3.6), i dati comprendono anche le prestazioni pagate a chi non risiede in Italia; gli occupati invece sono solo persone che vivono in Italia.":
+    "According to Eurostat’s ESSPROS metadata (spr_esms, point 3.6), the data also include benefits paid to people who do not live in Italy; the employed, by contrast, are only people who live in Italy.",
   "Nella scheda «Quanti beneficiari, per tipo di pensione?» la stessa persona conta in ogni tipo di pensione che riceve: sono due conteggi diversi, e i due numeri non coincidono.":
     "In the card “How many beneficiaries, by type of pension?” the same person counts in every type of pension they receive: they are two different counts, and the two numbers do not match.",
   "Il rapporto non dice quanto paga ciascun occupato: le pensioni si pagano con i contributi e con la fiscalità generale, come mostra la scheda «Da dove arrivano i soldi delle pensioni?».":

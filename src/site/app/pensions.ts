@@ -15,12 +15,12 @@ import type {
   PensionReceiptsRow,
   PensionSceneId,
   PensionsSnapshot,
-  PensionWorkersRow,
   PlaygroundController,
   SceneSelection,
   SceneView,
   StateAccountRow
 } from "../types.ts";
+import { type WorkersColumn, workersBreaks, workersMissingNote, workersRatio } from "../pensions-model.ts";
 import { categoryBarStage, echartsStage, mountCategoryBars, mountEuroSwitch, mountStageTimeLine, renderEchartsTimeLine } from "./charts.ts";
 import {
   axisNumberFormatter,
@@ -528,14 +528,8 @@ interface WorkersPoint {
   readonly flag: string | null;
 }
 
-// Le due colonne della riga, dette con le parole della scheda. La mappa dei flag è aperta (una
-// chiave per colonna segnalata): una colonna che la scheda non conosce non ha un nome, e resta fuori.
-type WorkersColumn = "employed" | "pensioners";
-
-function workersColumn(column: string): WorkersColumn | null {
-  return column === "employed" || column === "pensioners" ? column : null;
-}
-
+// La serie in cui Eurostat segnala un'interruzione, detta con le parole della scheda. Il rapporto,
+// le serie che mancano e le interruzioni stanno in pensions-model.ts, che i test leggono in Node.
 function workersColumnName(column: WorkersColumn): string {
   switch (column) {
     case "employed":
@@ -545,21 +539,6 @@ function workersColumnName(column: WorkersColumn): string {
     default:
       return assertNever(column, "workersColumnName");
   }
-}
-
-// Le colonne in cui Eurostat segnala un'interruzione di serie (flag che contiene "b") in quell'anno.
-// Gli altri flag (provvisorio, stimato) non cambiano il disegno, come nella scheda dei beneficiari.
-function workersBreaks(row: PensionWorkersRow): readonly WorkersColumn[] {
-  return Object.entries(row.flags ?? {}).flatMap(([column, flag]) => {
-    const known = workersColumn(column);
-    return known !== null && flag.includes("b") ? [known] : [];
-  });
-}
-
-// Gli occupati divisi per i pensionati, solo con tutti e due i numeri e i pensionati sopra zero.
-function workersRatio(employed: number | null, pensioners: number | null): number | null {
-  if (employed === null || pensioners === null || !Number.isFinite(employed) || !Number.isFinite(pensioners) || pensioners <= 0) return null;
-  return employed / pensioners;
 }
 
 // "2018", "2018 e 2021", "2012, 2018 e 2021": gli anni scritti come si leggono.
@@ -583,11 +562,12 @@ function renderWorkersScene(ctx: AppContext): SceneView {
   const data = ctx.state.pensions;
   // Senza lo snapshot la scena dice che i dati non ci sono, invece di fermare la pagina.
   if (data === null) return unavailableScene(t`Nessun anno di questa serie è disponibile in questi dati.`, workersSource(ctx));
+  // Senza una scelta del lettore: l'ultimo anno con tutte e due le serie (il ripiego qui sotto).
   const selection = pensionSelection(ctx, "workers");
   const rows = data.workersAndPensioners;
   const points: readonly WorkersPoint[] = rows.map(row => ({
     year: row.year,
-    value: workersRatio(row.employed, row.pensioners),
+    value: workersRatio(row),
     employed: row.employed,
     pensioners: row.pensioners,
     flag: workersBreaks(row).length ? "b" : null
@@ -615,12 +595,6 @@ function renderWorkersScene(ctx: AppContext): SceneView {
     lastPensioners !== null && year > lastPensioners
       ? t`Eurostat non ha ancora pubblicato i pensionati del ${year}`
       : t`Eurostat non pubblica questo dato per il ${year}`;
-  const missingSide =
-    selected.employed === null && selected.pensioners === null
-      ? t`il dato di tutte e due le serie`
-      : selected.employed === null
-        ? t`il numero degli occupati`
-        : t`il numero dei pensionati`;
   // Le interruzioni di serie, colonna per colonna: la frase del metodo dice in quale serie e in
   // quale anno, l'etichetta del grafico lo ripete sul punto.
   const breakColumns = [...new Set(rows.flatMap(row => workersBreaks(row)))];
@@ -645,6 +619,9 @@ function renderWorkersScene(ctx: AppContext): SceneView {
         zeroBased: true,
         breakLabel,
         anatomy: true,
+        // «Confronta due anni» con un anno senza rapporto (prima del 2009, il 2025): il riquadro dice
+        // quale serie manca, invece di restare vuoto sotto la fascia del confronto.
+        missingNote: year => workersMissingNote(t, rows, year),
         ariaTitle: t`Occupati per ogni pensionato dal ${firstComputed.year} al ${latestComputed.year}, calcolo del portale`,
         onSelectYear: year => {
           selection["focus"] = String(year);
@@ -657,7 +634,7 @@ function renderWorkersScene(ctx: AppContext): SceneView {
         `${selected.year}`,
         selected.value === null ? null : ratioFormatter.format(selected.value),
         selected.value === null
-          ? t`occupati per ogni pensionato: non si calcola, perché per il ${selected.year} manca ${missingSide}`
+          ? `${t`occupati per ogni pensionato`} · ${workersMissingNote(t, rows, selected.year)}`
           : t`occupati per ogni pensionato · calcolo del portale: occupati ÷ pensionati`
       ) +
       metric(
@@ -675,6 +652,9 @@ function renderWorkersScene(ctx: AppContext): SceneView {
     boundary: [
       t`Il rapporto è un calcolo del portale: gli occupati divisi per i pensionati dello stesso anno. Il portale non stima gli anni in cui una delle due serie manca e non prolunga la linea nel futuro: gli occupati da 15 a 64 anni sono pubblicati dal ${firstEmployed ?? firstComputed.year}, i pensionati fino al ${lastPensioners ?? latestComputed.year}.`,
       t`Le due serie vengono da due rilevazioni diverse: gli occupati dall’indagine sulle forze di lavoro, che intervista le famiglie che vivono in Italia; i pensionati dalle statistiche europee sulla protezione sociale (ESSPROS). Chi lavora e riceve già una pensione è in tutti e due i conteggi; gli occupati con più di 64 anni non sono contati.`,
+      // La scheda di metadati ESSPROS di Eurostat (spr_esms, 3.6 «Statistical population»): «Benefits
+      // paid to non-residents are included in ESSPROS data». Si cita, non se ne stima il peso.
+      t`Secondo la scheda di metadati ESSPROS di Eurostat (spr_esms, punto 3.6), i dati comprendono anche le prestazioni pagate a chi non risiede in Italia; gli occupati invece sono solo persone che vivono in Italia.`,
       ...breakSentences,
       t`Nella scheda «Quanti beneficiari, per tipo di pensione?» la stessa persona conta in ogni tipo di pensione che riceve: sono due conteggi diversi, e i due numeri non coincidono.`,
       t`Il rapporto non dice quanto paga ciascun occupato: le pensioni si pagano con i contributi e con la fiscalità generale, come mostra la scheda «Da dove arrivano i soldi delle pensioni?».`
@@ -938,6 +918,8 @@ function pensionUrlValues(ctx: AppContext, sceneId: PensionSceneId, restored: Sc
       return { focus: yearValues(spendRows(data)) };
     case "funding":
       return { year: yearValues(fundingRows(data)), slice: PENSION_FUNDING_KEYS };
+    // Tutti gli anni dell'asse, anche quelli «n.d.» (prima del 2009, il 2025): la scheda li disegna
+    // come buchi e si possono scegliere, e un link che li nomina deve riaprirli con il loro perché.
     case "workers":
       return { focus: yearValues(data.workersAndPensioners) };
     case "pensioners":
