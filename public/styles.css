@@ -2738,7 +2738,11 @@ i.mix-financial { background: var(--accent); }
 [data-euro-journey] [data-step="incomeTax"] { --coin: var(--journey-income-tax); }
 [data-euro-journey] [data-step="consumption"] { --coin: var(--journey-consumption); }
 [data-euro-journey] [data-step="goods"] { --coin: var(--journey-goods); }
-.journey-coin.is-extra { border: 2px dashed var(--journey-goods); }
+/* La moneta in più (assegni e trasferimenti) è tratteggiata fuori dal suo pieno, staccata di un
+   pixel: un bordo sul ::after, non un anello (outline), che nel sito vuol dire soltanto «qui c'è il
+   fuoco». Un bordo sulla moneta stessa sparirebbe nel pieno, che ha lo stesso colore. */
+.journey-coin.is-extra { position: relative; }
+.journey-coin.is-extra::after { content: ""; position: absolute; inset: -3px; border: 2px dashed var(--journey-goods); border-radius: 50%; }
 /* Durante il viaggio le monete non ancora arrivate sono solo il contorno: tutte del lavoro, poi
    ogni destinazione riempie le sue. Alla fine resta il pieno, cioè la vista di sempre. */
 .journey-coins.is-playing .journey-coin:not(.is-revealed) { background: transparent; box-shadow: inset 0 0 0 2px var(--journey-goods); }
