@@ -261,3 +261,15 @@ void test("la pagina della ricchezza cita la Banca d'Italia, non solo BDAP", asy
   assert.match(html, /class="site-header" data-source="bancaditalia"/);
   assert.match(html, /Banca d’Italia/, "la Banca d'Italia va nominata nel testo, non solo nei link");
 });
+
+// Nella scelta di una scena (e quindi nell'URL, e nel link dell'altra lingua) stanno solo le scelte
+// del lettore. E nessuna scheda si prende l'URL perché la si ridisegna: onSelectYear arriva anche
+// al solo passaggio del puntatore sul grafico.
+void test("le scene della ricchezza non scrivono i valori di partenza nella scelta, e ridisegnare non sposta l'URL", async () => {
+  const source = await readFile(new URL("../src/site/app/wealth.ts", import.meta.url), "utf8");
+  const calls = [...source.matchAll(/wealthSelection\(ctx, "[a-z]+"([^)]*)\)/g)];
+  assert.equal(calls.length, 7, "una chiamata per scena");
+  for (const call of calls) assert.equal(call[1], "", `${call[0]}: i valori di partenza si leggono con un ripiego, non si scrivono nella scelta`);
+  assert.doesNotMatch(source, /\.\.\.defaults/, "nessuna scelta nasce dai valori di partenza");
+  assert.doesNotMatch(source, /ctx\.state\.wealthSceneId\s*=/, "la scheda che racconta l'URL la decidono tocco, fuoco e comandi, non il ridisegno");
+});

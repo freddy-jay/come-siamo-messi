@@ -5,6 +5,7 @@
 import type { AppContext } from "../context.ts";
 import type { SceneAmounts } from "../types.ts";
 import { mustBe } from "../errors.ts";
+import { breakdownShare, breakdownTotal } from "../breakdown.ts";
 import { changePercent, decimalFormatter, escapeHtml, escapeLabel, formatCompactMoney, formatPercent } from "./format.ts";
 import { siteTheme } from "../theme.ts";
 import {
@@ -865,9 +866,12 @@ export function mountStackedBar(
   }
 }
 
+// Chi ha fatto le quote sulle barre: il portale (il caso comune) o la fonte stessa.
+export type CategorySharesFrom = "portal" | "source";
+
 // La quota di una voce sul totale delle barre, come la si legge sulla barra.
 function categoryShare(item: CategoryBarItem, total: number): string {
-  return `${decimalFormatter.format((item.value / total) * 100)}%`;
+  return `${decimalFormatter.format(breakdownShare(item.value, total))}%`;
 }
 
 // Barre orizzontali ECharts per la scomposizione in categorie (finanziamento pensioni,
@@ -879,8 +883,22 @@ function categoryShare(item: CategoryBarItem, total: number): string {
 // base è il cento per cento delle barre: di solito la somma delle voci, ma quando la fonte pubblica
 // il totale a parte (il patrimonio di tutte le famiglie, con le quote delle fasce arrotondate che
 // sommano a 99,9) le barre si misurano su quello, così la barra dice la stessa quota della risposta.
-export function categoryBarStage(items: readonly CategoryBarItem[], selected: CategoryBarItem, ariaLabel: string, key = "slice", base?: number): string {
-  const total = base ?? (items.reduce((sum, item) => sum + item.value, 0) || 1);
+// Il conto sta in breakdown.ts, lo stesso delle risposte delle schede, provato sotto Node.
+// sharesFrom dice chi ha fatto le quote: di solito il portale, che divide gli importi pubblicati;
+// "source" quando le barre ridanno le quote che la fonte stessa pubblica (le fasce della ricchezza),
+// e chiamarle un calcolo del portale sarebbe dire il falso sulla loro origine.
+export function categoryBarStage(
+  items: readonly CategoryBarItem[],
+  selected: CategoryBarItem,
+  ariaLabel: string,
+  key = "slice",
+  base?: number,
+  sharesFrom: CategorySharesFrom = "portal"
+): string {
+  const total = breakdownTotal(
+    items.map(item => item.value),
+    base
+  );
   // Il grafico ECharts è un'immagine sola: senza questi pulsanti la scelta di una voce passerebbe
   // solo dal click, e l'importo non si leggerebbe da nessuna parte.
   const legend = items
@@ -891,8 +909,10 @@ export function categoryBarStage(items: readonly CategoryBarItem[], selected: Ca
     .join("");
   // Chi usa uno screen reader sente le quote dall'immagine, come chi guarda le legge sulle barre.
   const shares = items.map(item => `${item.short ?? item.label} ${categoryShare(item, total)}`).join(", ");
-  const label = `${ariaLabel}. ${t`Quote sul totale, calcolo del portale: ${shares}.`} ${t`Ogni voce è anche un pulsante qui sotto, con il suo importo.`}`;
-  return `<div class="stage-echart analysis-echart stage-echart-bars" role="img" aria-label="${escapeHtml(label)}" style="height:${items.length * 52 + 30}px"></div><p class="bar-list-note">${t`Quote sul totale: calcolo del portale.`}</p><div class="bar-list-legend">${legend}</div><div class="bar-list-detail"><p>${escapeHtml(selected.label)}</p></div>`;
+  const sharesText = sharesFrom === "source" ? t`Quote come le pubblica la fonte: ${shares}.` : t`Quote sul totale, calcolo del portale: ${shares}.`;
+  const note = sharesFrom === "source" ? t`Quote come le pubblica la fonte.` : t`Quote sul totale: calcolo del portale.`;
+  const label = `${ariaLabel}. ${sharesText} ${t`Ogni voce è anche un pulsante qui sotto, con il suo importo.`}`;
+  return `<div class="stage-echart analysis-echart stage-echart-bars" role="img" aria-label="${escapeHtml(label)}" style="height:${items.length * 52 + 30}px"></div><p class="bar-list-note">${note}</p><div class="bar-list-legend">${legend}</div><div class="bar-list-detail"><p>${escapeHtml(selected.label)}</p></div>`;
 }
 
 export function mountCategoryBars(
@@ -909,9 +929,12 @@ export function mountCategoryBars(
   const container = mustBe(node, HTMLElement, ".stage-echart");
   const chart = chartFor(library, container);
   const theme = siteTheme();
-  // Lo stesso cento per cento di categoryBarStage: le quote sulle barre e i pulsanti sotto devono
-  // dire la stessa quota.
-  const total = base ?? (items.reduce((sum, item) => sum + item.value, 0) || 1);
+  // Lo stesso cento per cento di categoryBarStage: le barre e l'elenco letto dallo screen reader
+  // devono dire la stessa quota.
+  const total = breakdownTotal(
+    items.map(item => item.value),
+    base
+  );
   // Sotto la soglia stretta le barre si assottigliano (--chart-bar-compact): attraversandola, il
   // ResizeObserver qui sotto ridisegna con lo spessore nuovo. La zona di tocco prende lo stesso
   // spessore, così resta sovrapposta alla barra che copre (barGap "-100%").

@@ -5,12 +5,13 @@
 // provvisori sono dichiarati tali invece di passare per definitivi.
 
 import { type AppContext, playground } from "../context.ts";
-import { must } from "../errors.ts";
+import { assertNever, must } from "../errors.ts";
 import type {
   DebtHoldersRow,
   DebtInstrumentsRow,
   DebtMaturityRow,
   DebtSceneId,
+  DebtSnapshot,
   DebtStockRow,
   EurostatFlags,
   PlaygroundController,
@@ -18,8 +19,9 @@ import type {
   SceneView,
   StateAccountRow
 } from "../types.ts";
+import { type BreakdownPick, pickBreakdown } from "../breakdown.ts";
 import { missionSeriesPoints } from "./budget.ts";
-import { cardToScrollTo } from "./chart-state.ts";
+import { cardToScrollTo, type SceneUrlValues } from "./chart-state.ts";
 import { categoryBarStage, echartsStage, mountCategoryBars, mountEuroSwitch, mountStageTimeLine, renderEchartsTimeLine } from "./charts.ts";
 import { billionsAxisLabel, countLabel, decimalFormatter, escapeHtml, escapeLabel, formatBillions, formatCompactMoney, numberArticle } from "./format.ts";
 import { t } from "./i18n.ts";
@@ -60,8 +62,10 @@ interface DebtFlaggedRow {
   readonly flags?: EurostatFlags | undefined;
 }
 
-// Le due misure dello stock: i valori che l'interruttore sotto il grafico scrive nella scelta.
-type DebtStockUnit = "gdpShare" | "euro";
+// Le due misure dello stock: i valori che l'interruttore sotto il grafico scrive nella scelta, e i
+// soli che ?misura= può avere.
+const DEBT_STOCK_UNITS = ["gdpShare", "euro"] as const;
+type DebtStockUnit = (typeof DEBT_STOCK_UNITS)[number];
 
 export function renderInterestMissionCard(ctx: AppContext): void {
   if (!ctx.elements.interestValue) return;
@@ -212,9 +216,11 @@ export const debtScenes = [
   }
 ] as const satisfies readonly PlaygroundScene<DebtSceneId>[];
 
-// Le scelte del lettore in una scena, come in pensions.ts: i valori di partenza (l'ultimo anno, la
-// quota del PIL, la prima voce) non si scrivono qui, la scena li legge con un ripiego nel punto in
-// cui li usa. Quello che sta nella scelta finisce nell'URL, e il link dell'altra lingua lo porta.
+// Le scelte del lettore in una scena, e solo quelle. I valori di partenza (la quota sul PIL,
+// l'ultimo anno, la prima voce) non si scrivono qui: la scena li legge con un ripiego nel punto in
+// cui li usa. Quello che sta nella scelta finisce nell'URL, e un valore di partenza nell'URL era un
+// valore che nessuno aveva scelto: il link dell'altra lingua di una pagina mai toccata portava
+// ?scene=stock&misura=gdpShare. Come per le pensioni.
 function debtSelection(ctx: AppContext, id: DebtSceneId): SceneSelection {
   const selection: SceneSelection = ctx.state.debtSelections[id] ?? {};
   ctx.state.debtSelections[id] = selection;
@@ -273,12 +279,13 @@ function debtDatasetSources(ctx: AppContext, items: readonly DebtBarItem[], { vi
 // La risposta di una scomposizione è la voce scelta, non il totale dell'anno: toccando una barra
 // o scegliendo un anno cambia la cifra grande. Prima la risposta era lo stock totale, che il tocco
 // su una barra non muoveva, e la quota scelta finiva sotto il grafico. Gli euro della voce e del
-// totale stanno nella nota, con la base di prezzo accanto.
-function debtSliceAnswer(ctx: AppContext, selected: DebtBarItem, total: number, row: DebtFlaggedRow, keys: readonly string[]): string {
+// totale stanno nella nota, con la base di prezzo accanto. La voce, il totale e la quota vengono da
+// pickBreakdown (breakdown.ts, provato sotto Node), lo stesso cento per cento delle barre.
+function debtSliceAnswer(ctx: AppContext, pick: BreakdownPick<DebtBarItem>, row: DebtFlaggedRow, keys: readonly string[]): string {
   return metric(
-    t`${selected.short}, ${row.year}`,
-    `${decimalFormatter.format((selected.value / total) * 100)}%`,
-    t`${formatCompactMoney(selected.value)} su ${formatCompactMoney(total)} · ${euroValueModeNote(ctx, row.year)}` + debtProvisionalNote(row, keys)
+    t`${pick.selected.short}, ${row.year}`,
+    `${decimalFormatter.format(pick.share)}%`,
+    t`${formatCompactMoney(pick.selected.value)} su ${formatCompactMoney(pick.total)} · ${euroValueModeNote(ctx, row.year)}` + debtProvisionalNote(row, keys)
   );
 }
 
@@ -289,6 +296,12 @@ function debtStockValue(row: DebtStockRow, unit: DebtStockUnit): number | undefi
   return row.euro;
 }
 
+// Gli anni dello stock che hanno la misura scelta: la scena li disegna, debtUrlValues li accetta da
+// un link.
+function debtStockRows(data: DebtSnapshot, unit: DebtStockUnit): readonly DebtStockRow[] {
+  return data.stock.filter(row => debtStockValue(row, unit) != null);
+}
+
 function renderDebtStockScene(ctx: AppContext): SceneView {
   const data = must(ctx.state.debt, "debt.json");
   const selection = debtSelection(ctx, "stock");
@@ -297,7 +310,7 @@ function renderDebtStockScene(ctx: AppContext): SceneView {
   // La quota sul PIL è già un rapporto: rivalutarla non ha senso e resta identica nei due modi.
   // Il valore assoluto invece sì, e tutti gli anni pubblicati restano: con la rivalutazione
   // accesa quelli che l'indice ISTAT non copre restano in euro come pubblicati, tratteggiati.
-  const available = data.stock.filter(row => debtStockValue(row, unitId) != null);
+  const available = debtStockRows(data, unitId);
   // L'anno entra nella serie solo se Eurostat ha pubblicato quella misura: l'anno senza
   // valore esce dai punti invece di passare per uno zero moltiplicato per il fattore.
   const points = available.flatMap(row => {
@@ -406,6 +419,7 @@ function renderDebtInstrumentScene(ctx: AppContext): SceneView {
   const rows: DebtInstrumentsRow[] = debtCompositionRows(data.instruments, DEBT_INSTRUMENT_KEYS);
   if (!rows.length) return debtUnavailableScene(ctx, t`per strumento`);
   const latest = must(rows.at(-1), "ultimo anno della scomposizione per strumento");
+  // Senza una scelta del lettore: l'ultimo anno e i titoli di Stato, la prima voce.
   const selection = debtSelection(ctx, "instruments");
   const row = rows.find(item => item.year === Number(selection["year"])) ?? latest;
   const factor = inflationFactor(ctx, row.year);
@@ -432,8 +446,8 @@ function renderDebtInstrumentScene(ctx: AppContext): SceneView {
       value: row.currencyDeposits * factor
     }
   ];
-  const total = items.reduce((sum, item) => sum + item.value, 0);
-  const selected = items.find(item => item.key === selection["slice"]) ?? must(items[0], "prima voce della scomposizione per strumento");
+  const pick = pickBreakdown(items, selection["slice"], must(items[0], "prima voce della scomposizione per strumento"));
+  const selected = pick.selected;
   // Quanto scende, al minimo, la quota dei titoli negli anni pubblicati: serve al riquadro
   // di confine per dire quello che i dati mostrano invece di un "da sempre" non verificabile.
   const minSecuritiesShare = Math.min(...rows.map(item => (item.securities / (item.securities + item.loans + item.currencyDeposits)) * 100));
@@ -446,9 +460,12 @@ function renderDebtInstrumentScene(ctx: AppContext): SceneView {
       mountCategoryBars(ctx, stage, items, selected.key, key => {
         selection["slice"] = key;
         renderDebtExplorer(ctx, "instruments");
+        // Il tocco su una barra è una scelta come quello sui pulsanti sotto: va nell'URL subito. Il
+        // tocco ha già reso questa la scheda dell'URL (pointerdown in mountPlayground).
+        document.dispatchEvent(new Event("capturepagestate"));
       });
     },
-    readout: debtSliceAnswer(ctx, selected, total, row, DEBT_INSTRUMENT_KEYS),
+    readout: debtSliceAnswer(ctx, pick, row, DEBT_INSTRUMENT_KEYS),
     // "I titoli dominano da sempre" era un'affermazione storica che sei anni di dati non
     // possono sostenere: al suo posto quello che le righe pubblicate dicono davvero.
     boundary: t`La scomposizione per strumento è disponibile su un periodo più corto dello stock totale: Eurostat la pubblica dal ${data.coverage.compositionStartYear}. Nei ${countLabel(rows.length, t`anno pubblicato`, t`anni pubblicati`)} i titoli di Stato non scendono mai sotto ${numberArticle(minSecuritiesShare)}${Math.floor(minSecuritiesShare)}% del totale: è un conto del portale sulle quote Eurostat.`,
@@ -462,6 +479,7 @@ function renderDebtHolderScene(ctx: AppContext): SceneView {
   const rows: DebtHoldersRow[] = debtCompositionRows(data.holders, DEBT_HOLDER_KEYS);
   if (!rows.length) return debtUnavailableScene(ctx, t`per detentore`);
   const latest = must(rows.at(-1), "ultimo anno della scomposizione per detentore");
+  // Senza una scelta del lettore: l'ultimo anno e la voce più grande, la prima barra.
   const selection = debtSelection(ctx, "holders");
   const row = rows.find(item => item.year === Number(selection["year"])) ?? latest;
   const factor = inflationFactor(ctx, row.year);
@@ -513,8 +531,8 @@ function renderDebtHolderScene(ctx: AppContext): SceneView {
   // riordinando a ogni anno le barre saltavano di posto (Banca d'Italia terza nel 2020,
   // seconda nel 2021, terza nel 2022) e spariva l'unico appiglio per confrontare due anni.
   items.sort((left, right) => latest[right.key] - latest[left.key]);
-  const total = items.reduce((sum, item) => sum + item.value, 0);
-  const selected = items.find(item => item.key === selection["slice"]) ?? must(items[0], "prima voce della scomposizione per detentore");
+  const pick = pickBreakdown(items, selection["slice"], must(items[0], "prima voce della scomposizione per detentore"));
+  const { selected, total } = pick;
   const domesticShare =
     ((total -
       must(
@@ -531,10 +549,12 @@ function renderDebtHolderScene(ctx: AppContext): SceneView {
       mountCategoryBars(ctx, stage, items, selected.key, key => {
         selection["slice"] = key;
         renderDebtExplorer(ctx, "holders");
+        // Il tocco su una barra va nell'URL subito, come i pulsanti sotto.
+        document.dispatchEvent(new Event("capturepagestate"));
       });
     },
     readout:
-      debtSliceAnswer(ctx, selected, total, row, DEBT_HOLDER_KEYS) +
+      debtSliceAnswer(ctx, pick, row, DEBT_HOLDER_KEYS) +
       // Eurostat pubblica le sei controparti, non un aggregato interno/estero: la somma delle
       // cinque italiane la fa il portale, ed è la cifra che il lettore riporterà per prima.
       metric(
@@ -553,6 +573,7 @@ function renderDebtMaturityScene(ctx: AppContext): SceneView {
   const rows: DebtMaturityRow[] = debtCompositionRows(data.maturity, DEBT_MATURITY_KEYS);
   if (!rows.length) return debtUnavailableScene(ctx, t`per durata all’emissione`);
   const latest = must(rows.at(-1), "ultimo anno della scomposizione per durata");
+  // Senza una scelta del lettore: l'ultimo anno e il breve termine, la prima voce.
   const selection = debtSelection(ctx, "maturity");
   const row = rows.find(item => item.year === Number(selection["year"])) ?? latest;
   const factor = inflationFactor(ctx, row.year);
@@ -581,11 +602,11 @@ function renderDebtMaturityScene(ctx: AppContext): SceneView {
       value: row.over30 * factor
     }
   ];
-  const total = items.reduce((sum, item) => sum + item.value, 0);
-  const selected = items.find(item => item.key === selection["slice"]) ?? must(items[0], "prima voce della scomposizione per durata");
-  const shortTermShare = (must(items[0], "voce del debito a breve termine").value / total) * 100;
-  // Il riquadro del breve termine porta il confronto con il primo anno pubblicato, che è la sola
-  // notizia contenuta in una serie di sei anni: con "Fino a 1 anno" scelto non ripete la risposta.
+  const pick = pickBreakdown(items, selection["slice"], must(items[0], "prima voce della scomposizione per durata"));
+  const { selected } = pick;
+  // Sotto il grafico resta solo la cifra che il grafico non ha: la quota a breve termine del primo
+  // anno pubblicato, la sola notizia di una serie di sei anni. Quella dell'anno scelto sta sulla
+  // barra «Fino a 1 anno» (e nella risposta, all'apertura): ripeterla qui la scriveva tre volte.
   const firstRow = must(rows[0], "primo anno della scomposizione per durata");
   const shareIn = (source: DebtMaturityRow, key: DebtMaturityKey): number =>
     (source[key] / DEBT_MATURITY_KEYS.reduce<number>((sum, field) => sum + source[field], 0)) * 100;
@@ -598,17 +619,19 @@ function renderDebtMaturityScene(ctx: AppContext): SceneView {
       mountCategoryBars(ctx, stage, items, selected.key, key => {
         selection["slice"] = key;
         renderDebtExplorer(ctx, "maturity");
+        // Il tocco su una barra va nell'URL subito, come i pulsanti sotto.
+        document.dispatchEvent(new Event("capturepagestate"));
       });
     },
     readout:
-      debtSliceAnswer(ctx, selected, total, row, DEBT_MATURITY_KEYS) +
-      metric(
-        t`Debito a breve termine`,
-        `${decimalFormatter.format(shortTermShare)}%`,
-        shortTermThen === null
-          ? t`emesso con durata originaria entro l’anno; è il primo anno pubblicato`
-          : t`emesso con durata originaria entro l’anno; era ${decimalFormatter.format(shortTermThen)}% nel ${firstRow.year} (calcolo del portale)`
-      ),
+      debtSliceAnswer(ctx, pick, row, DEBT_MATURITY_KEYS) +
+      (shortTermThen === null
+        ? ""
+        : metric(
+            t`Fino a 1 anno, ${firstRow.year}`,
+            `${decimalFormatter.format(shortTermThen)}%`,
+            t`il debito a breve termine nel primo anno pubblicato, calcolo del portale; quello del ${row.year} è sulla sua barra qui sopra`
+          )),
     // Due paragrafi invece di un muro di nove righe sul telefono, e senza la prima frase:
     // l'occhiello sopra il grafico dice già che è la durata all'emissione.
     boundary:
@@ -624,6 +647,33 @@ function renderDebtMaturityScene(ctx: AppContext): SceneView {
 // unico, così i link vecchi a quell'ancora portano ancora allo stock.
 function debtSectionId(scene: DebtSceneId): string {
   return scene === "stock" ? "debt-playground" : `debt-${scene}`;
+}
+
+// Gli anni come li scrive l'URL.
+function debtUrlYears(rows: readonly { readonly year: number }[]): readonly string[] {
+  return rows.map(row => String(row.year));
+}
+
+// I valori che ogni scena accetta da un link (acceptSceneUrl in chart-state.ts): gli anni che la sua
+// serie disegna, le due misure dello stock, le voci di ogni scomposizione. Gli anni dello stock
+// dipendono dalla misura, quindi si leggono per quella del link se è una delle due, altrimenti per
+// la quota sul PIL. Un valore scritto a mano, o rimasto da una versione vecchia della pagina, non
+// arriva alla scena e non torna nell'URL.
+function debtUrlValues(ctx: AppContext, sceneId: DebtSceneId, restored: SceneSelection): SceneUrlValues {
+  const data = ctx.state.debt;
+  if (data === null) return {};
+  switch (sceneId) {
+    case "stock":
+      return { unit: DEBT_STOCK_UNITS, focus: debtUrlYears(debtStockRows(data, restored["unit"] === "euro" ? "euro" : "gdpShare")) };
+    case "instruments":
+      return { year: debtUrlYears(debtCompositionRows(data.instruments, DEBT_INSTRUMENT_KEYS)), slice: DEBT_INSTRUMENT_KEYS };
+    case "holders":
+      return { year: debtUrlYears(debtCompositionRows(data.holders, DEBT_HOLDER_KEYS)), slice: DEBT_HOLDER_KEYS };
+    case "maturity":
+      return { year: debtUrlYears(debtCompositionRows(data.maturity, DEBT_MATURITY_KEYS)), slice: DEBT_MATURITY_KEYS };
+    default:
+      return assertNever(sceneId, "debtUrlValues");
+  }
 }
 
 // Quattro schede fisse, una per scena, invece del mazzo che cambiava la scena di un pannello
@@ -651,6 +701,7 @@ export function createDebtPlayground(ctx: AppContext): PlaygroundController {
         holders: { year: "anno", slice: "voce" },
         maturity: { year: "anno", slice: "voce" }
       },
+      sceneUrlValues: (sceneId, restored) => debtUrlValues(ctx, sceneId, restored),
       readSelections: state => state.debtSelections,
       renderers: {
         stock: () => renderDebtStockScene(ctx),
@@ -697,15 +748,22 @@ export function createDebtPlayground(ctx: AppContext): PlaygroundController {
           });
         });
       });
-      if (ctx.elements.debtPlayground) window.addEventListener("hashchange", restoreDebtLocation);
+      // Un'ancora nuova (un link nella pagina, un indirizzo scritto a mano) porta alla sua scheda.
+      // Tornando indietro da un'ancora l'indirizzo resta senza: non c'è niente da raggiungere, e
+      // ?scene= della scheda toccata per ultima riportava lì chi tornava da «Prima: come stiamo…».
+      if (ctx.elements.debtPlayground)
+        window.addEventListener("hashchange", () => {
+          if (!window.location.hash) return;
+          restoreDebtLocation();
+        });
     }
   };
 }
 
 // Un link con ?scene= o con l'ancora di una scheda porta a quella scheda, e se sta in un
 // dettaglio chiuso lo apre. La prima scheda no: sta già sotto il titolo, e scorrere fino a lei
-// nasconderebbe la domanda (cardToScrollTo, come su /pensioni). Le ancore del pannello unico di
-// prima valgono solo insieme a ?scene=, che dice di quale scheda si parla.
+// nasconderebbe la domanda e la risposta (cardToScrollTo, come su /pensioni). Le ancore del
+// pannello unico di prima valgono solo insieme a ?scene=, che dice di quale scheda si parla.
 export function restoreDebtLocation(): void {
   const id = cardToScrollTo(new URLSearchParams(window.location.search), window.location.hash.slice(1), {
     sceneParam: "scene",
@@ -744,9 +802,12 @@ function renderDebtIntroAnswer(ctx: AppContext): void {
     : "";
 }
 
+// Ridisegna la pagina, o la sola scheda che è cambiata. Non decide quale scheda racconta l'URL: lo
+// decidono il tocco e il fuoco sulla scheda (pointerdown e focusin in mountPlayground) e i suoi
+// comandi. onSelectYear arriva anche al solo passaggio del puntatore sul grafico: prima bastava
+// sfiorare lo stock per portargli via l'URL, e il link dell'altra lingua perdeva il detentore scelto
+// e apriva lo stock sull'anno sfiorato.
 export function renderDebtExplorer(ctx: AppContext, sceneId?: DebtSceneId): void {
-  // La scheda toccata per ultima è quella che l'URL racconta.
-  if (sceneId !== undefined) ctx.state.debtSceneId = sceneId;
   renderDebtIntroAnswer(ctx);
   playground(ctx, "debt").render(sceneId);
 }

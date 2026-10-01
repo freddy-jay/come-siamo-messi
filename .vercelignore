@@ -51,6 +51,8 @@
 !/public/context.js
 !/public/errors.js
 !/public/types.js
+!/public/breakdown.js
+!/public/wealth-model.js
 !/public/catalogo.html
 !/public/data/analyses.json
 !/public/data/atlas.en.json

@@ -772,7 +772,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Emesso con durata originaria superiore a 30 anni: la parte più lontana nel tempo al momento dell’emissione.":
     "Issued with an original maturity of more than 30 years: the part furthest away in time at the moment of issue.",
   "Durata all’emissione del debito": "Debt maturity at issue",
-  "Debito a breve termine": "Short-term debt",
   "Quanta ricchezza": "How much wealth",
   "Com’è fatta": "What it’s made of",
   "Com’è fatta questa ricchezza?": "What is this wealth made of?",
@@ -1073,6 +1072,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Ogni voce è anche un pulsante qui sotto, con il suo importo.": "Each item is also a button below, with its amount.",
   "Quote sul totale, calcolo del portale: {0}.": "Shares of the total, portal calculation: {0}.",
   "Quote sul totale: calcolo del portale.": "Shares of the total: portal calculation.",
+  "Quote come le pubblica la fonte: {0}.": "Shares as the source publishes them: {0}.",
+  "Quote come le pubblica la fonte.": "Shares as the source publishes them.",
   "Aggiungi un paese per vedere la serie storica.": "Add a country to see its history.",
   "Area euro": "Euro area",
   "{0} in {1}. I valori sono disponibili nelle tabelle.": "{0} in {1}. Values are available in the tables.",
@@ -1498,10 +1499,12 @@ export const EN: Readonly<Record<string, string>> = {
   "la fascia con la quota più alta in case e immobili": "the group with the highest share in homes and property",
   "totale nazionale nel {0}: è una media pesata sul patrimonio, e il 10% più ricco, che possiede la fetta più grande, la tira verso il basso":
     "national total in {0}: it is an average weighted by wealth, and the wealthiest 10%, which owns the biggest slice, pulls it down",
-  "Le case e gli altri immobili sono la voce più grande: da soli pesano {0} delle attività delle famiglie nel {1}.":
-    "Homes and other property are the biggest item: on their own they account for {0} of household assets in {1}.",
-  "Le case e gli altri immobili sono la voce più grande, ma pesano meno di una volta: {0} delle attività delle famiglie nel {1}, erano {2} nel {3}.":
-    "Homes and other property are the biggest item, but they weigh less than they used to: {0} of household assets in {1}, against {2} in {3}.",
+  "Le case e gli altri immobili sono la voce più grande: quanto pesano sulle attività delle famiglie nel {0} lo dice la loro barra, qui sopra.":
+    "Homes and other property are the biggest item: how much they weigh in household assets in {0} is on their bar, above.",
+  "Le case e gli altri immobili sono la voce più grande, ma pesano meno di una volta: nel {0} erano {1} delle attività delle famiglie, e la loro barra qui sopra dice quanto pesano nel {2}.":
+    "Homes and other property are the biggest item, but they weigh less than they used to: in {0} they were {1} of household assets, and their bar above shows how much they weigh in {2}.",
+  "Le case e gli altri immobili sono la voce più grande, e pesano più di una volta: nel {0} erano {1} delle attività delle famiglie, e la loro barra qui sopra dice quanto pesano nel {2}.":
+    "Homes and other property are the biggest item, and they weigh more than they used to: in {0} they were {1} of household assets, and their bar above shows how much they weigh in {2}.",
   "Per questo anno la fonte non pubblica nessuna delle voci del patrimonio.": "For this year the source publishes none of the wealth items.",
   "Voce non pubblicata per il {0} e quindi non mostrata: {1}. Le percentuali sono calcolate sulle voci presenti.":
     "One item is not published for {0} and is therefore not shown: {1}. The percentages are calculated on the items that are there.",
@@ -1509,8 +1512,8 @@ export const EN: Readonly<Record<string, string>> = {
     "Some items are not published for {0} and are therefore not shown: {1}. The percentages are calculated on the items that are there.",
   "Per questo anno la fonte non pubblica il valore delle case e degli altri immobili: la loro quota sulle attività delle famiglie non si può calcolare.":
     "For this year the source does not publish the value of homes and other property: their share of household assets cannot be worked out.",
-  "cinque famiglie su cento, cioè la metà di sopra del 10% più ricco: da sole hanno quasi tutto quel {0}%":
-    "five households in a hundred, that is the upper half of the wealthiest 10%: on their own they hold almost all of that {0}%",
+  "cinque famiglie su cento, cioè la metà di sopra del 10% più ricco: da sole hanno quasi tutta la quota della sua barra, qui sopra":
+    "five households in a hundred, that is the upper half of the wealthiest 10%: on their own they hold almost all of the share on its bar, above",
   "Le fasce non contengono lo stesso numero di famiglie: la metà meno ricca ne raggruppa cinquanta su cento, le altre dieci ciascuna. Per questo la prima barra va confrontata con la somma delle altre cinque, non con una sola. Se la ricchezza fosse distribuita in parti uguali, la metà meno ricca ne avrebbe il 50% e il 10% più ricco il 10%: le barre mostrano quanto la realtà si discosta da lì.{0} Le fasce sono ordinate per patrimonio, non per reddito: una famiglia con stipendio alto e casa in affitto può stare in basso.":
     "The groups do not contain the same number of households: the less wealthy half groups fifty out of a hundred, the others ten each. That’s why the first bar has to be compared with the sum of the other five, not with a single one. If wealth were shared out equally, the less wealthy half would have 50% of it and the wealthiest 10% would have 10%: the bars show how far reality is from that.{0} The groups are ordered by wealth, not by income: a household with a high salary and a rented home can rank low.",
   "L’indice ISTAT non copre tutti gli anni della serie: qui il confronto resta in euro come pubblicati.":
@@ -1576,9 +1579,9 @@ export const EN: Readonly<Record<string, string>> = {
     "sum of the five Italian components, calculated by this site; the rest is held by foreign investors",
   "La scomposizione per detentore è disponibile solo dal {0}: Eurostat non la pubblica per gli anni precedenti, mentre lo stock totale parte dal {1}. La classificazione segue la residenza del proprietario finale dichiarata a Eurostat, non chi ha collocato il titolo sul mercato. Banca d’Italia è qui separata dalle altre banche perché i suoi acquisti rispondono alla politica monetaria comune, non a una scelta di investimento.":
     "The breakdown by holder is only available from {0}: Eurostat does not publish it for earlier years, while the total stock starts in {1}. The classification follows the residence of the final owner as declared to Eurostat, not who placed the bond on the market. Banca d’Italia is shown separately from other banks here because its purchases follow common monetary policy, not an investment choice.",
-  "emesso con durata originaria entro l’anno; è il primo anno pubblicato": "issued with an original maturity within the year; this is the first published year",
-  "emesso con durata originaria entro l’anno; era {0}% nel {1} (calcolo del portale)":
-    "issued with an original maturity within the year; it was {0}% in {1} (calculated by this site)",
+  "Fino a 1 anno, {0}": "Up to 1 year, {0}",
+  "il debito a breve termine nel primo anno pubblicato, calcolo del portale; quello del {0} è sulla sua barra qui sopra":
+    "short-term debt in the first published year, calculated by this site; the {0} figure is on its bar above",
   "Un BTP trentennale emesso anni fa resta in “oltre 30 anni” anche quando manca poco al rimborso. Questa scheda non dice quindi quanto debito va rifinanziato nei prossimi dodici mesi: quella è la vita media residua, una misura diversa che questa serie non contiene.":
     "A thirty-year BTP issued years ago stays in “over 30 years” even when there is little time left to repayment. So this card does not say how much debt needs refinancing in the next twelve months: that is the average residual maturity, a different measure that this series does not contain.",
   "Una quota più alta a breve termine espone a rifinanziamenti più frequenti, non necessariamente a un costo maggiore: il tasso pagato dipende dalle condizioni di mercato al momento dell’emissione.":
@@ -1733,8 +1736,8 @@ export const EN: Readonly<Record<string, string>> = {
     "For {0} the breakdown by group is incomplete: we do not recalculate the shares on the groups that are available.",
   "L’indice di Gini, la misura ufficiale di concentrazione, da 0 (patrimoni tutti uguali) a 100 (tutto a una famiglia sola), nel {0} vale {1}.":
     "The Gini index, the official measure of concentration, from 0 (all wealth equal) to 100 (all held by a single household), was {1} in {0}.",
-  "Sono euro come pubblicati: in euro di oggi il {0} varrebbe {1}, quindi dal {2} al {3} la variazione al netto dell’inflazione è {4}. Per vederla sul grafico accendi «In euro di oggi», qui sotto.":
-    "These are euros as published: in today’s euros {0} would be worth {1}, so from {2} to {3} the change after inflation is {4}. To see it on the chart, turn on “In today’s euros” below.",
+  "Sono euro come pubblicati: in euro di oggi il {0} varrebbe {1}, quindi dal {2} al {3} la variazione al netto dell’inflazione è {4}. Per vederla sul grafico accendi «In euro di oggi», qui sopra.":
+    "These are euros as published: in today’s euros {0} would be worth {1}, so from {2} to {3} the change after inflation is {4}. To see it on the chart, turn on “In today’s euros” above.",
   "Le quote pubblicate sono arrotondate a un decimale e sommano a {0}%: le mostriamo come sono, senza riportarle a 100%.":
     "The published shares are rounded to one decimal and add up to {0}%: we show them as they are, without scaling them back to 100%.",
   // Il viaggio di un euro (/viaggio-di-un-euro)

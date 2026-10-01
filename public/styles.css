@@ -1342,12 +1342,13 @@ html.nav-locked { overflow: hidden; }
 .card-euro[hidden] { display: none; }
 /* Una riga sotto il grafico che dice quello che la fonte dice (o non dice) di un tratto della serie. */
 .chart-note { width: 100%; max-width: var(--measure); margin: 8px 0 0; justify-self: start; color: var(--ink-secondary); font-size: 14px; line-height: 1.5; text-align: left; }
-/* Le schede di una pagina con l'anatomia nuova si seguono una sotto l'altra, anche quando fra due schede interattive ce n'è una fissa (gli interessi su /debito-pubblico, «Dove ti collochi?» su /ricchezza); i dettagli da aprire
-   (la missione del bilancio, le previsioni di popolazione) stanno dopo, divisi da un filo. Ogni
-   scheda è una colonna sola a ogni larghezza, nell'ordine in cui si legge: risposta, anni,
-   grafico, cifre di contorno, interruttore, piede. Le due colonne da 992px (testo a sinistra,
-   grafico a destra) lasciavano vuota fino a due terzi della scheda: il grafico ha un'altezza sua,
-   la colonna del testo era molto più alta. Da 768px le cifre di contorno stanno affiancate. */
+/* Le schede di una pagina con l'anatomia nuova si seguono una sotto l'altra, anche quando fra due
+   schede interattive ce n'è una fissa (gli interessi su /debito-pubblico, «Dove ti collochi?» su
+   /ricchezza); i dettagli da aprire stanno dopo, divisi da un filo. Ogni scheda è una colonna sola
+   a ogni larghezza, nell'ordine in cui si legge: risposta, anni, grafico, cifre di contorno,
+   interruttore, piede. Le due colonne da 992px (testo a sinistra, grafico a destra) lasciavano
+   vuota fino a due terzi della scheda: il grafico ha un'altezza sua, la colonna del testo era molto
+   più alta. Da 768px le cifre di contorno stanno affiancate. */
 :is(.playground-split, .analysis-card) + :is(.playground-split, .analysis-card) { margin-top: 24px; }
 /* Una scheda con una cifra sola la porta in cima, come risposta: la riga delle cifre di contorno
    resta vuota e non occupa spazio. */
