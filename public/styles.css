@@ -2003,19 +2003,10 @@ dialog h3 { margin-top: 32px; }
 .europe-country-picker fieldset p { grid-column: 1 / -1; margin: 8px 0 0; color: var(--muted); font-size: 14px; }
 [data-coverage]:empty, [data-missing]:empty, [data-flags]:empty, [data-history-empty]:empty { display: none; }
 [data-ranking-subject]:empty, [data-history-subject]:empty, [data-history-flags]:empty, [data-ranking-table-note]:empty, [data-history-table-note]:empty { display: none; }
+/* La classifica e la serie storica stanno una sotto l'altra a ogni larghezza, come le schede del
+   sito. Affiancate da 992px si allungavano alla stessa altezza: con la storia aperta (e le sue
+   tabelle) la classifica restava vuota per quasi metà della sua altezza (935px a 1280px). */
 @media (min-width: 992px) {
-  /* I due pannelli stanno sulla stessa riga: si allungano insieme, così i bordi inferiori
-     si allineano. Prima erano align-items: start e ognuno prendeva l'altezza del suo contenuto.
-     Il pannello storico è un <details>: quando lo si chiude torna alto quanto la sua riga, o
-     resterebbe una scatola alta e vuota. */
-  .europe-visuals { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: stretch; }
-  .europe-visuals .europe-history-panel:not([open]) { align-self: start; }
-  .europe-history-panel { margin-top: 0; }
-  /* Con i due pannelli alti uguali, il più corto lasciava la fonte a metà scatola e un
-     vuoto sotto. Lo spazio in più va all'apertura della tabella, così le due note di
-     fonte finiscono appaiate in fondo. */
-  .europe-visuals > .europe-panel { display: flex; flex-direction: column; }
-  .europe-visuals > .europe-panel > .europe-history-details { margin-bottom: auto; }
   .europe-answer { grid-template-columns: 1fr 2fr; }
 }
 
