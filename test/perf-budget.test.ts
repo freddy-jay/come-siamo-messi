@@ -113,6 +113,6 @@ void test("ogni pagina precarica tutti i suoi JSON di avvio e tutti i moduli del
     const html = readPage(page);
     const { data, modules } = pagePreloads(html, pageLanguage(page));
     for (const path of data) assert.ok(html.includes(`<link rel="preload" href="${path}" as="fetch" crossorigin>`), `${page}: ${path} non è precaricato`);
-    for (const path of modules) assert.ok(html.includes(`<link rel="modulepreload" href="${path}">`), `${page}: ${path} non è precaricato`);
+    for (const path of modules) assert.ok(html.includes(`<link rel="modulepreload" href="${path}"`), `${page}: ${path} non è precaricato`);
   }
 });

@@ -27,12 +27,13 @@ const PUBLIC = new URL("../public/", import.meta.url);
 // I caratteri che il primo schermo usa davvero, misurati sulle pagine a 390 e 1280 px: Titillium
 // 400 (testo), 600 (gruppi del menu, etichette), 700 (titoli e cifre) e Roboto Mono 400 (anni e
 // assi). Solo il sottoinsieme latin: latin-ext serve a poche lettere e arriva da sé se serve.
-export const FONT_PRELOADS = [
-  "/fonts/titillium-web-latin-400.woff2",
-  "/fonts/titillium-web-latin-600.woff2",
-  "/fonts/titillium-web-latin-700.woff2",
-  "/fonts/roboto-mono-latin-400.woff2"
-] as const;
+// low: il precarico parte subito ma lascia la banda al foglio di stile (vedi preloadBlock).
+export const FONT_PRELOADS: readonly { readonly href: string; readonly low: boolean }[] = [
+  { href: "/fonts/titillium-web-latin-400.woff2", low: false },
+  { href: "/fonts/titillium-web-latin-700.woff2", low: false },
+  { href: "/fonts/titillium-web-latin-600.woff2", low: true },
+  { href: "/fonts/roboto-mono-latin-400.woff2", low: true }
+];
 
 export type PageLanguage = "it" | "en";
 
@@ -108,30 +109,48 @@ export function pagePreloads(html: string, lang: PageLanguage): PagePreloads {
   return { data, modules };
 }
 
+// L'ordine e le priorità sono misurati, non scelti a occhio (telefono simulato: 400 ms di latenza,
+// 1,6 Mbps). Con trenta precarichi tutti ad alta priorità messi prima del foglio di stile, il foglio
+// arrivava a 2,6 s invece che a 1,3 s e la prima pittura slittava di più di un secondo: la banda era
+// divisa in parti uguali. Così invece:
+// - il blocco sta dopo il foglio di stile e app.js, che il browser chiede per primi;
+// - i JSON e i due caratteri del testo (400 e 700) restano ad alta priorità: senza i dati la
+//   risposta non si scrive;
+// - i moduli e gli altri due caratteri vanno a fetchpriority="low": partono subito, senza aspettare
+//   che app.js venga letto livello per livello, ma lasciano passare prima il foglio di stile.
+// Risultato su /pensioni: prima pittura 1,5-1,6 s (1,4 s senza precarichi), dati e moduli pronti
+// prima che app.js li chieda.
 export function preloadBlock(preloads: PagePreloads): string {
+  const low = (isLow: boolean): string => (isLow ? ' fetchpriority="low"' : "");
   const lines = [
     PRELOADS_START,
     ...preloads.data.map(path => `<link rel="preload" href="${path}" as="fetch" crossorigin>`),
-    ...FONT_PRELOADS.map(path => `<link rel="preload" href="${path}" as="font" type="font/woff2" crossorigin>`),
-    ...preloads.modules.map(path => `<link rel="modulepreload" href="${path}">`),
+    ...FONT_PRELOADS.map(font => `<link rel="preload" href="${font.href}" as="font" type="font/woff2" crossorigin${low(font.low)}>`),
+    ...preloads.modules.map(path => `<link rel="modulepreload" href="${path}" fetchpriority="low">`),
     PRELOADS_END
   ];
   return lines.join("\n    ");
 }
 
-// L'HTML con il blocco al suo posto. La prima volta il blocco prende il posto dei precarichi dei
-// caratteri scritti a mano; poi si riscrive fra i due segnaposto.
+const HAND_WRITTEN_FONTS = /[ \t]*<link rel="preload" href="\/fonts\/[^"]+" as="font" type="font\/woff2" crossorigin>\r?\n/g;
+const MODULE_SCRIPT = /<script type="module" src="\/app\.js\?v=\d+"><\/script>\r?\n/;
+
+// L'HTML con il blocco al suo posto, subito dopo <script type="module" src="/app.js">: si toglie il
+// blocco di prima (e, la prima volta, i precarichi dei caratteri scritti a mano) e lo si riscrive lì.
 export function withPreloads(html: string, lang: PageLanguage): string {
   const block = preloadBlock(pagePreloads(html, lang));
-  const start = html.indexOf(PRELOADS_START);
-  const end = html.indexOf(PRELOADS_END);
-  if (start >= 0 && end > start) return `${html.slice(0, start)}${block}${html.slice(end + PRELOADS_END.length)}`;
-  const handWritten = /(<link rel="preload" href="\/fonts\/[^"]+" as="font" type="font\/woff2" crossorigin>\s*)+/;
-  if (handWritten.test(html)) return html.replace(handWritten, `${block}\n    `);
-  const anchor = html.indexOf('<link rel="apple-touch-icon"');
-  if (anchor < 0) throw new ScriptError("né segnaposto dei precarichi né apple-touch-icon nella pagina");
-  const lineEnd = html.indexOf("\n", anchor);
-  return `${html.slice(0, lineEnd + 1)}    ${block}\n${html.slice(lineEnd + 1)}`;
+  let rest = html.replace(HAND_WRITTEN_FONTS, "");
+  const start = rest.indexOf(PRELOADS_START);
+  const end = rest.indexOf(PRELOADS_END);
+  if (start >= 0 && end > start) {
+    const lineStart = rest.lastIndexOf("\n", start) + 1;
+    const lineEnd = rest.indexOf("\n", end) + 1;
+    rest = rest.slice(0, lineStart) + rest.slice(lineEnd);
+  }
+  const script = MODULE_SCRIPT.exec(rest);
+  if (script === null) throw new ScriptError('<script type="module" src="/app.js?v=…"> non trovato nella pagina');
+  const at = script.index + script[0].length;
+  return `${rest.slice(0, at)}    ${block}\n${rest.slice(at)}`;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

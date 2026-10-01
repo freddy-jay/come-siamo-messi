@@ -24,51 +24,51 @@
     <title>Fiscal residual by region: who pays in and who receives · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=218">
+    <link rel="stylesheet" href="/styles.css?v=218">
+    <script type="module" src="/app.js?v=218"></script>
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/territorial-accounts.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/state-spending-regions.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/fonts/titillium-web-latin-600.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/fonts/roboto-mono-latin-400.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="modulepreload" href="/app/analyses.js">
-    <link rel="modulepreload" href="/app/budget.js">
-    <link rel="modulepreload" href="/app/catalog.js">
-    <link rel="modulepreload" href="/app/chart-controls.js">
-    <link rel="modulepreload" href="/app/chart-state.js">
-    <link rel="modulepreload" href="/app/charts.js">
-    <link rel="modulepreload" href="/app/debt.js">
-    <link rel="modulepreload" href="/app/execution.js">
-    <link rel="modulepreload" href="/app/format.js">
-    <link rel="modulepreload" href="/app/home.js">
-    <link rel="modulepreload" href="/app/i18n.js">
-    <link rel="modulepreload" href="/app/inflation-note.js">
-    <link rel="modulepreload" href="/app/inflation.js">
-    <link rel="modulepreload" href="/app/nav.js">
-    <link rel="modulepreload" href="/app/pensions.js">
-    <link rel="modulepreload" href="/app/playground.js">
-    <link rel="modulepreload" href="/app/questions.js">
-    <link rel="modulepreload" href="/app/state.js">
-    <link rel="modulepreload" href="/app/tax-receipt.js">
-    <link rel="modulepreload" href="/app/theme-switch.js">
-    <link rel="modulepreload" href="/app/wealth.js">
-    <link rel="modulepreload" href="/chart-theme.js">
-    <link rel="modulepreload" href="/context.js">
-    <link rel="modulepreload" href="/echarts.js">
-    <link rel="modulepreload" href="/errors.js">
-    <link rel="modulepreload" href="/i18n/en.js">
-    <link rel="modulepreload" href="/leads.js">
-    <link rel="modulepreload" href="/page-start.js">
-    <link rel="modulepreload" href="/regioni.js">
-    <link rel="modulepreload" href="/text.js">
-    <link rel="modulepreload" href="/theme.js">
-    <link rel="modulepreload" href="/types.js">
+    <link rel="preload" href="/fonts/titillium-web-latin-600.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
+    <link rel="preload" href="/fonts/roboto-mono-latin-400.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
+    <link rel="modulepreload" href="/app/analyses.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/budget.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/catalog.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/chart-controls.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/chart-state.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/charts.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/debt.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/execution.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/format.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/home.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/i18n.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/inflation-note.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/inflation.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/nav.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/pensions.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/playground.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/questions.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/state.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/tax-receipt.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/theme-switch.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/wealth.js" fetchpriority="low">
+    <link rel="modulepreload" href="/chart-theme.js" fetchpriority="low">
+    <link rel="modulepreload" href="/context.js" fetchpriority="low">
+    <link rel="modulepreload" href="/echarts.js" fetchpriority="low">
+    <link rel="modulepreload" href="/errors.js" fetchpriority="low">
+    <link rel="modulepreload" href="/i18n/en.js" fetchpriority="low">
+    <link rel="modulepreload" href="/leads.js" fetchpriority="low">
+    <link rel="modulepreload" href="/page-start.js" fetchpriority="low">
+    <link rel="modulepreload" href="/regioni.js" fetchpriority="low">
+    <link rel="modulepreload" href="/text.js" fetchpriority="low">
+    <link rel="modulepreload" href="/theme.js" fetchpriority="low">
+    <link rel="modulepreload" href="/types.js" fetchpriority="low">
     <!-- precarichi:fine -->
-    <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=218">
-    <link rel="stylesheet" href="/styles.css?v=218">
-    <script type="module" src="/app.js?v=218"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>

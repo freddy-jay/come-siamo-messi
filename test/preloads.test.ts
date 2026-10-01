@@ -28,7 +28,7 @@ void test("ogni pagina precarica tutti gli snapshot che chiede all'avvio e i mod
     const html = readText(`public/${page}`);
     const expected = pagePreloads(html, pageLanguage(page));
     const fetched = [...html.matchAll(/<link rel="preload" href="([^"]+)" as="fetch" crossorigin>/g)].map(match => match[1]);
-    const modules = [...html.matchAll(/<link rel="modulepreload" href="([^"]+)">/g)].map(match => match[1]);
+    const modules = [...html.matchAll(/<link rel="modulepreload" href="([^"]+)"[^>]*>/g)].map(match => match[1]);
     assert.deepEqual(new Set(fetched), new Set(expected.data), `${page}: snapshot precaricati`);
     assert.deepEqual(new Set(modules), new Set(expected.modules), `${page}: moduli precaricati`);
     // Senza crossorigin il precarico parte con credenziali diverse da fetch() e il browser lo butta.
