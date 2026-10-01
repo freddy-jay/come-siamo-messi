@@ -1,8 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtemp, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import {
   BDAP_FETCH_DEFAULTS,
   bodyExcerpt,
+  cancelOnFailure,
   csvBodyProblem,
   fetchBdapCsv,
   fetchBdapJson,
@@ -316,4 +322,187 @@ void test("mapLimit, al primo errore, non fa partire altri elementi", async () =
   });
   assert.ok(started.length < 8, `dopo l'errore non devono partire altri scaricamenti (partiti: ${started.join(",")})`);
   assert.ok(!started.includes(8));
+});
+
+// Download in parallelo verso un BDAP finto. "manca" risponde 404 dopo una breve pausa (non si
+// ritenta), "lento-*" risponde 503 (si ritenta, e fra i tentativi c'è un'attesa), "appeso-*" non
+// risponde finché la richiesta non viene annullata. Senza lo stop dei fratelli le attese e le
+// richieste appese durerebbero minuti: per questo questi test hanno un tetto di 10 secondi, che
+// li fa fallire invece di restare sospesi.
+const DUMP = (name: string): string => `https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/${name}.csv`;
+
+function parallelNetwork(): { readonly fetchImpl: typeof fetch; readonly requested: string[] } {
+  const requested: string[] = [];
+  const fetchImpl: typeof fetch = (input, init) => {
+    const address = input instanceof URL ? input.href : typeof input === "string" ? input : input.url;
+    requested.push(address);
+    if (address.includes("appeso")) {
+      return new Promise<Response>((_resolve, reject) => {
+        const interrupted = (): void => {
+          reject(new DOMException("richiesta annullata", "AbortError"));
+        };
+        if (init?.signal?.aborted === true) interrupted();
+        init?.signal?.addEventListener("abort", interrupted, { once: true });
+      });
+    }
+    if (address.includes("manca")) {
+      return new Promise<Response>(resolve => {
+        setTimeout(() => {
+          resolve(new Response("non c'è", { status: 404 }));
+        }, 30);
+      });
+    }
+    return Promise.resolve(new Response("Servizio non disponibile", { status: 503 }));
+  };
+  return { fetchImpl, requested };
+}
+
+const SLOW_RETRIES = { baseDelayMs: 600_000, maxDelayMs: 600_000, timeoutMs: 600_000, random: () => 0, log: () => undefined } as const;
+
+function abortReasons(settled: readonly PromiseSettledResult<string>[]): string[] {
+  return settled.map(result => {
+    if (result.status === "fulfilled") return "riuscito";
+    const reason: unknown = result.reason;
+    return reason instanceof Error ? reason.name : "altro";
+  });
+}
+
+void test("mapLimit, al primo errore, ferma anche i download già partiti: attese e richieste in corso finiscono subito", { timeout: 10_000 }, async () => {
+  const network = parallelNetwork();
+  const downloads: Promise<string>[] = [];
+  const started = Date.now();
+  await assert.rejects(
+    mapLimit(["lento-1", "lento-2", "appeso-1", "manca"], 4, (name, _index, signal) => {
+      const download = fetchBdapCsv(DUMP(name), { fetchImpl: network.fetchImpl, signal, ...SLOW_RETRIES });
+      downloads.push(download);
+      return download;
+    }),
+    (error: unknown) => error instanceof SourceUnavailableError && error.url.includes("manca") && error.attempts === 1
+  );
+  assert.ok(Date.now() - started < 5_000, "mapLimit si chiude subito, non dopo dieci minuti di attesa dei fratelli");
+  const settled = await Promise.allSettled(downloads);
+  assert.ok(Date.now() - started < 5_000, "anche i fratelli si chiudono subito");
+  assert.deepEqual(
+    abortReasons(settled),
+    ["AbortError", "AbortError", "AbortError", "SourceUnavailableError"],
+    "i fratelli finiscono interrotti, senza involucro di errore"
+  );
+  assert.equal(network.requested.length, 4, "una richiesta per elemento: nessun tentativo in più dopo l'errore");
+});
+
+void test("cancelOnFailure ferma i fratelli di un Promise.all al primo errore", { timeout: 10_000 }, async () => {
+  const network = parallelNetwork();
+  const siblings: Promise<string>[] = [];
+  const started = Date.now();
+  await assert.rejects(
+    cancelOnFailure(signal => {
+      const options = { fetchImpl: network.fetchImpl, signal, ...SLOW_RETRIES };
+      siblings.push(fetchBdapCsv(DUMP("appeso-1"), options), fetchBdapCsv(DUMP("lento-1"), options));
+      return Promise.all([...siblings, fetchBdapCsv(DUMP("manca"), options)]);
+    }),
+    (error: unknown) => error instanceof SourceUnavailableError && error.url.includes("manca")
+  );
+  assert.deepEqual(abortReasons(await Promise.allSettled(siblings)), ["AbortError", "AbortError"]);
+  assert.ok(Date.now() - started < 5_000);
+  assert.equal(network.requested.length, 3, "nessun secondo tentativo dei fratelli");
+});
+
+void test("cancelOnFailure si ferma anche quando scatta il segnale del gruppo sopra, e da solo non scatta", async () => {
+  const parent = new AbortController();
+  const seen = await cancelOnFailure(signal => {
+    parent.abort();
+    return Promise.resolve(signal.aborted);
+  }, parent.signal);
+  assert.equal(seen, true);
+  assert.equal(await cancelOnFailure(signal => Promise.resolve(signal.aborted)), false);
+});
+
+void test("un download con il segnale già scattato non manda nessuna richiesta né ritenta", async () => {
+  const network = stubNetwork([respond(GOOD_CSV)], { signal: AbortSignal.abort() });
+  await assert.rejects(fetchBdapCsv(CSV_URL, network.options), (error: unknown) => error instanceof DOMException && error.name === "AbortError");
+  assert.deepEqual(network.requested, []);
+  assert.deepEqual(network.waits, []);
+});
+
+void test("con un segnale di chi chiama il timeout di ogni tentativo vale ancora", { timeout: 10_000 }, async () => {
+  const requested: string[] = [];
+  const fetchImpl: typeof fetch = (input, init) => {
+    requested.push(input instanceof URL ? input.href : typeof input === "string" ? input : input.url);
+    return new Promise<Response>((_resolve, reject) => {
+      init?.signal?.addEventListener(
+        "abort",
+        () => {
+          reject(init.signal?.reason instanceof Error ? init.signal.reason : new Error("segnale scattato"));
+        },
+        { once: true }
+      );
+    });
+  };
+  await assert.rejects(
+    fetchBdapCsv(CSV_URL, { fetchImpl, signal: new AbortController().signal, timeoutMs: 20, maxAttempts: 2, baseDelayMs: 0, log: () => undefined }),
+    (error: unknown) => error instanceof SourceUnavailableError && error.attempts === 2 && /timeout/i.test(error.message)
+  );
+  assert.equal(requested.length, 2, "il timeout ha fatto ritentare: il segnale di chi chiama non lo sostituisce");
+});
+
+void test("uno stato HTTP d'errore porta nell'errore l'inizio del corpo e rilascia il resto", { timeout: 10_000 }, async () => {
+  let released = false;
+  const endless: Step = () =>
+    new Response(
+      new ReadableStream<Uint8Array>({
+        pull(controller) {
+          controller.enqueue(new TextEncoder().encode("Servizio non disponibile. ".repeat(20)));
+        },
+        cancel() {
+          released = true;
+        }
+      }),
+      { status: 503 }
+    );
+  const network = stubNetwork([endless], { maxAttempts: 1 });
+  await assert.rejects(fetchBdapCsv(CSV_URL, network.options), (error: unknown) => {
+    assert.ok(error instanceof SourceUnavailableError);
+    assert.match(error.message, /HTTP 503; inizio del corpo: Servizio non disponibile\./);
+    const cause = error.cause;
+    assert.ok(cause instanceof SourceHttpError);
+    assert.equal(cause.status, 503);
+    assert.ok(cause.excerpt.startsWith("Servizio non disponibile."));
+    assert.ok(cause.excerpt.length <= 201, `l'estratto è di al più 200 caratteri: ${cause.excerpt.length}`);
+    assert.ok(cause.message.includes(`HTTP 503 da ${CSV_URL}. Inizio del corpo: Servizio non disponibile`));
+    return true;
+  });
+  assert.ok(released, "il corpo della risposta d'errore è stato rilasciato senza scaricarlo per intero");
+});
+
+void test("un tentativo ripetuto dopo uno stato d'errore dice nel log che cosa ha risposto BDAP", async () => {
+  const network = stubNetwork([respond("Bad gateway: il proxy non raggiunge il server", { status: 502 }), respond(GOOD_CSV)]);
+  assert.equal(await fetchBdapCsv(CSV_URL, network.options), GOOD_CSV);
+  assert.match(network.logs[0] ?? "", /HTTP 502; inizio del corpo: Bad gateway: il proxy non raggiunge il server \(tentativo 1 di 5/);
+});
+
+void test("uno stato d'errore senza corpo resta 'HTTP nnn da indirizzo', senza un estratto vuoto", async () => {
+  const network = stubNetwork([respond("", { status: 404 })]);
+  await assert.rejects(fetchBdapCsv(CSV_URL, network.options), (error: unknown) => {
+    assert.ok(error instanceof SourceUnavailableError);
+    assert.ok(error.cause instanceof SourceHttpError);
+    assert.equal(error.cause.excerpt, "");
+    assert.equal(error.cause.message, `HTTP 404 da ${CSV_URL}`);
+    assert.ok(error.message.endsWith("HTTP 404"));
+    return true;
+  });
+});
+
+void test("exitOnFailure stampa l'errore e chiude il processo a codice 1 anche con un timer ancora acceso", { timeout: 30_000 }, async () => {
+  const directory = await mkdtemp(join(tmpdir(), "exit-on-failure-"));
+  const script = join(directory, "fallisce.mts");
+  const module = pathToFileURL(fileURLToPath(new URL("../scripts/bdap-fetch.ts", import.meta.url))).href;
+  await writeFile(
+    script,
+    [`import { exitOnFailure } from "${module}";`, "setTimeout(() => undefined, 60_000);", 'exitOnFailure(new Error("fallito di proposito"));', ""].join("\n")
+  );
+  const started = Date.now();
+  const result = spawnSync(process.execPath, [script], { encoding: "utf8", timeout: 20_000 });
+  assert.equal(result.status, 1, result.stderr);
+  assert.ok(result.stderr.includes("fallito di proposito"), "il messaggio è uscito prima della chiusura");
+  assert.ok(Date.now() - started < 15_000, "il timer da un minuto non ha tenuto vivo il processo");
 });

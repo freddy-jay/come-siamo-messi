@@ -12,7 +12,7 @@ import { isCatalogSnapshot, type StateSpendingKind, type StateSpendingMeasures, 
 import { parseDelimited } from "./sync-state-account.ts";
 import { OfficialHostError, ScriptError, SnapshotShapeError } from "./errors.ts";
 // Il download da BDAP (tentativi, corpi d'errore con stato 200) sta in scripts/bdap-fetch.ts.
-import { fetchBdapCsv, type BdapFetchOptions } from "./bdap-fetch.ts";
+import { exitOnFailure, fetchBdapCsv, type BdapFetchOptions } from "./bdap-fetch.ts";
 // Le guardie sul JSON non fidato stanno in scripts/guards.ts: una sola versione per CKAN,
 // Eurostat e i CSV, così una stretta vale per tutti gli script insieme.
 import { isRecord, isUnknownArray } from "./guards.ts";
@@ -378,5 +378,5 @@ export async function syncStateSpendingRegions({
 
 const entryPoint = process.argv[1];
 if (entryPoint && import.meta.url === pathToFileURL(entryPoint).href) {
-  await syncStateSpendingRegions();
+  syncStateSpendingRegions().catch(exitOnFailure);
 }

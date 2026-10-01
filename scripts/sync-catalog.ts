@@ -20,7 +20,7 @@ import type {
 import { ScriptError, SnapshotShapeError } from "./errors.ts";
 // Il download da BDAP (tentativi, corpi d'errore con stato 200, esecuzione in parallelo) sta
 // in scripts/bdap-fetch.ts, comune a tutti gli script BDAP.
-import { fetchBdapJson, mapLimit, type BdapFetchOptions } from "./bdap-fetch.ts";
+import { exitOnFailure, fetchBdapJson, mapLimit, type BdapFetchOptions } from "./bdap-fetch.ts";
 // Le guardie sul JSON non fidato stanno in scripts/guards.ts: una sola versione per CKAN,
 // Eurostat e i CSV, così una stretta vale per tutti gli script insieme.
 import { isRecord, isUnknownArray } from "./guards.ts";
@@ -533,9 +533,9 @@ export async function syncCatalog({
   const ids = await fetchCkan(`${API_ROOT}/package_list`, parseIdentifiers, { timeoutMs: 60_000, ...fetchOptions });
   const starts = Array.from({ length: Math.ceil(ids.length / pageSize) }, (_, index) => index * pageSize);
   let completed = 0;
-  const pages = await mapLimit(starts, concurrency, async start => {
+  const pages = await mapLimit(starts, concurrency, async (start, _index, signal) => {
     const url = `${API_ROOT}/package_search?rows=${pageSize}&start=${start}`;
-    const page = await fetchCkan(url, parseSearchResults, { ...PAGE_FETCH, ...fetchOptions });
+    const page = await fetchCkan(url, parseSearchResults, { ...PAGE_FETCH, ...fetchOptions, signal });
     completed += 1;
     console.log(`Metadati: ${completed}/${starts.length} pagine`);
     return page;
@@ -552,9 +552,9 @@ export async function syncCatalog({
   // quality. Se uno non si riesce a leggere, o la fonte risponde con un altro dataset, lo script si
   // ferma: nessun dataset manca dal catalogo senza che si sappia perché.
   const missing = ids.filter(id => !unique.has(id));
-  const shown = await mapLimit(missing, concurrency, async id => {
+  const shown = await mapLimit(missing, concurrency, async (id, _index, signal) => {
     const url = `${API_ROOT}/package_show?id=${encodeURIComponent(id)}`;
-    const record = await fetchCkan(url, parseShownDataset, { ...PAGE_FETCH, ...fetchOptions });
+    const record = await fetchCkan(url, parseShownDataset, { ...PAGE_FETCH, ...fetchOptions, signal });
     if (record.id !== id) throw new SnapshotShapeError(url, `package_show ha restituito il dataset ${record.id} al posto di ${id}.`);
     return record;
   });
@@ -606,8 +606,5 @@ export async function syncCatalog({
 const entryPoint = process.argv[1];
 const isDirectRun = entryPoint !== undefined && import.meta.url === pathToFileURL(resolve(entryPoint)).href;
 if (isDirectRun) {
-  syncCatalog().catch((error: unknown) => {
-    console.error(error);
-    process.exitCode = 1;
-  });
+  syncCatalog().catch(exitOnFailure);
 }

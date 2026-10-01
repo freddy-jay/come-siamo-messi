@@ -19,9 +19,12 @@ import type {
 import { isCatalogSnapshot } from "../src/site/types.ts";
 import { OfficialHostError, ScriptError, SnapshotShapeError } from "./errors.ts";
 // Il download da BDAP (tentativi, corpi d'errore con stato 200) sta in scripts/bdap-fetch.ts.
-import { fetchBdapCsv } from "./bdap-fetch.ts";
+import { exitOnFailure, fetchBdapCsv } from "./bdap-fetch.ts";
 
 const OFFICIAL_HOST = /(^|\.)rgs\.mef\.gov\.it$/i;
+// I sei CSV del conto sono piccoli (il catalogo dichiara da 8 KB a 1,9 MB): un tentativo che non
+// risponde entro 30 s è un tentativo appeso.
+const DUMP_FETCH = { timeoutMs: 30_000 } as const;
 const DEFAULT_OUTPUT = resolve(dirname(fileURLToPath(import.meta.url)), "../public/data/state-account.json");
 const DEFAULT_CATALOG = resolve(dirname(fileURLToPath(import.meta.url)), "../public/data/catalog.json");
 
@@ -637,12 +640,14 @@ export async function syncStateAccount({
   // Uno dopo l'altro, non in parallelo: sono sei file piccoli, BDAP riceve una richiesta alla volta
   // e al primo che non si scarica lo script si ferma subito, senza lasciare gli altri cinque a
   // ritentare per minuti dopo l'errore (misurato: 246 s in parallelo, di cui l'errore già a 62 s).
-  const actualCsv = await fetchBdapCsv(actualSource.resourceUrl);
-  const budgetCsv = await fetchBdapCsv(budgetSource.resourceUrl);
-  const spendingCsv = await fetchBdapCsv(spendingSource.resourceUrl);
-  const revenueCsv = await fetchBdapCsv(revenueSource.resourceUrl);
-  const spendingDeepCsv = await fetchBdapCsv(spendingDeepSource.resourceUrl);
-  const revenueDeepCsv = await fetchBdapCsv(revenueDeepSource.resourceUrl);
+  // Con un file alla volta il timeout di un tentativo conta per intero: 30 s, non i 120 s di
+  // default, perché un dump sano risponde in meno di un secondo.
+  const actualCsv = await fetchBdapCsv(actualSource.resourceUrl, DUMP_FETCH);
+  const budgetCsv = await fetchBdapCsv(budgetSource.resourceUrl, DUMP_FETCH);
+  const spendingCsv = await fetchBdapCsv(spendingSource.resourceUrl, DUMP_FETCH);
+  const revenueCsv = await fetchBdapCsv(revenueSource.resourceUrl, DUMP_FETCH);
+  const spendingDeepCsv = await fetchBdapCsv(spendingDeepSource.resourceUrl, DUMP_FETCH);
+  const revenueDeepCsv = await fetchBdapCsv(revenueDeepSource.resourceUrl, DUMP_FETCH);
   const snapshot = buildSnapshot({
     actualRows: normalizeRows(actualCsv),
     budgetRows: normalizeRows(budgetCsv),
@@ -669,8 +674,5 @@ export async function syncStateAccount({
 const entryPoint = process.argv[1];
 const isDirectRun = entryPoint !== undefined && entryPoint !== "" && import.meta.url === pathToFileURL(resolve(entryPoint)).href;
 if (isDirectRun) {
-  syncStateAccount().catch((error: unknown) => {
-    console.error(error);
-    process.exitCode = 1;
-  });
+  syncStateAccount().catch(exitOnFailure);
 }

@@ -12,7 +12,12 @@
 //   secondo tentativo e ferma subito;
 // - un JSON o un CSV valido ma della forma sbagliata non è di questo file: è un cambio di
 //   schema e lo segnala chi lo legge, con SnapshotShapeError, senza ritentare;
-// - alla fine l'errore porta l'indirizzo e l'inizio del corpo che BDAP ha restituito.
+// - alla fine l'errore porta l'indirizzo e l'inizio del corpo che BDAP ha restituito, anche per
+//   uno stato HTTP d'errore;
+// - un download si può fermare da fuori con un AbortSignal (`signal`): la richiesta in corso e
+//   l'attesa fra due tentativi finiscono subito, senza altri tentativi. mapLimit e
+//   cancelOnFailure lo usano per fermare i fratelli al primo errore, così uno script fallito
+//   non continua a scaricare da BDAP né resta vivo per i timer dei tentativi degli altri.
 import { OfficialHostError, ScriptError, SourceBodyError, SourceHttpError, SourceUnavailableError } from "./errors.ts";
 import { isRecord } from "./guards.ts";
 
@@ -47,7 +52,11 @@ export interface BdapFetchOptions {
   // "manual" dice a fetch di non seguire i reindirizzamenti: uno stato 3xx allora ferma il
   // download invece di portarlo fuori da BDAP.
   readonly redirect?: RequestRedirect;
-  readonly sleep?: (milliseconds: number) => Promise<void>;
+  // Quando scatta, la richiesta in corso e l'attesa fra due tentativi finiscono subito e non ne
+  // parte un'altra. Può arrivare anche undefined: chi passa il segnale di un chiamante che non
+  // ce l'ha lo inoltra così com'è.
+  readonly signal?: AbortSignal | undefined;
+  readonly sleep?: (milliseconds: number, signal?: AbortSignal) => Promise<void>;
   readonly random?: () => number;
   readonly log?: (message: string) => void;
 }
@@ -168,7 +177,7 @@ function isRetryable(error: unknown): boolean {
 // Il motivo dell'ultimo errore, senza ripetere l'indirizzo che il messaggio finale ha già.
 function describeFailure(error: unknown): string {
   if (error instanceof SourceBodyError) return `${error.problem}; inizio del corpo: ${error.excerpt === "" ? "(vuoto)" : error.excerpt}`;
-  if (error instanceof SourceHttpError) return `HTTP ${error.status}`;
+  if (error instanceof SourceHttpError) return error.excerpt === "" ? `HTTP ${error.status}` : `HTTP ${error.status}; inizio del corpo: ${error.excerpt}`;
   if (error instanceof Error) return error.cause instanceof Error ? `${error.message} (${error.cause.message})` : error.message;
   return String(error);
 }
@@ -181,14 +190,50 @@ function officialBdapUrl(value: string): URL {
   return url;
 }
 
-function waitFor(milliseconds: number): Promise<void> {
-  return new Promise<void>(resolve => {
-    setTimeout(resolve, milliseconds);
+// L'attesa fra due tentativi. Se il segnale scatta, il timer si spegne subito e l'attesa finisce
+// con un AbortError: un timer rimasto acceso terrebbe vivo il processo per minuti dopo l'errore.
+function waitFor(milliseconds: number, signal?: AbortSignal): Promise<void> {
+  return new Promise<void>((resolve, reject) => {
+    if (signal?.aborted === true) {
+      reject(new DOMException("Scaricamento interrotto", "AbortError"));
+      return;
+    }
+    function interrupt(): void {
+      clearTimeout(timer);
+      reject(new DOMException("Scaricamento interrotto", "AbortError"));
+    }
+    const timer = setTimeout(() => {
+      signal?.removeEventListener("abort", interrupt);
+      resolve();
+    }, milliseconds);
+    signal?.addEventListener("abort", interrupt, { once: true });
   });
 }
 
 function warn(message: string): void {
   console.warn(message);
+}
+
+// L'inizio del corpo di una risposta d'errore, al più un paio di blocchi, poi il corpo si
+// rilascia: un 5xx non va scaricato per intero e lasciarlo aperto terrebbe occupata la
+// connessione. Se la lettura si interrompe resta lo stato HTTP, che è quello che conta.
+async function bodyStart(response: Response): Promise<string> {
+  const reader = response.body?.getReader();
+  if (reader === undefined) return "";
+  const decoder = new TextDecoder("utf-8");
+  let text = "";
+  try {
+    while (text.length < EXCERPT_LENGTH * 2) {
+      const chunk = await reader.read();
+      if (chunk.done) break;
+      text += decoder.decode(chunk.value, { stream: true });
+    }
+  } catch {
+    // Timeout o rete caduta a metà del corpo: dell'errore HTTP resta lo stato.
+  } finally {
+    await reader.cancel().catch(() => undefined);
+  }
+  return bodyExcerpt(text);
 }
 
 interface BodyRequest<T> {
@@ -209,6 +254,7 @@ async function fetchBdapBody<T>(address: string, request: BodyRequest<T>, option
     maxDelayMs = BDAP_FETCH_DEFAULTS.maxDelayMs,
     timeoutMs = BDAP_FETCH_DEFAULTS.timeoutMs,
     redirect = "follow",
+    signal: stop,
     sleep = waitFor,
     random = Math.random,
     log = warn
@@ -216,20 +262,25 @@ async function fetchBdapBody<T>(address: string, request: BodyRequest<T>, option
   const decoder = new TextDecoder(request.charset);
   for (let attempt = 1; ; attempt += 1) {
     try {
+      stop?.throwIfAborted();
+      const timeout = AbortSignal.timeout(timeoutMs);
       const response = await fetchImpl(url, {
         headers: { Accept: request.accept, "User-Agent": USER_AGENT },
         redirect,
-        signal: AbortSignal.timeout(timeoutMs)
+        signal: stop === undefined ? timeout : AbortSignal.any([stop, timeout])
       });
-      if (!response.ok) throw new SourceHttpError(address, response.status);
+      if (!response.ok) throw new SourceHttpError(address, response.status, await bodyStart(response));
       return request.interpret(decoder.decode(await response.arrayBuffer()), address);
     } catch (error) {
+      // Fermato da fuori: nessun altro tentativo e nessun involucro, l'errore che conta è quello
+      // che ha fatto scattare il segnale.
+      if (stop?.aborted === true) throw error;
       if (!isRetryable(error) || attempt >= maxAttempts) {
         throw new SourceUnavailableError(address, attempt, describeFailure(error), { cause: error });
       }
       const wait = retryDelayMs(attempt, { baseDelayMs, maxDelayMs }, random);
       log(`BDAP: ${describeFailure(error)} (tentativo ${attempt} di ${maxAttempts}, riprovo fra ${Math.round(wait / 1000)} s): ${address}`);
-      await sleep(wait);
+      await sleep(wait, stop);
     }
   }
 }
@@ -254,30 +305,63 @@ export function fetchBdapCsv(address: string, options: BdapFetchOptions = {}): P
 }
 
 // Applica mapper a ogni elemento con al più `limit` chiamate insieme e restituisce i risultati
-// nell'ordine degli elementi. Al primo errore i lavoratori non prendono altri elementi: prima
-// l'errore di una pagina non fermava gli altri, che continuavano a scaricare da BDAP a script
-// già fallito (misurato: un catalogo fallito alla pagina 29 ha continuato fino alla 78).
-export async function mapLimit<Item, Result>(items: readonly Item[], limit: number, mapper: (item: Item, index: number) => Promise<Result>): Promise<Result[]> {
+// nell'ordine degli elementi. Al primo errore i lavoratori non prendono altri elementi e scatta il
+// segnale che mapper riceve come terzo argomento: chi lo passa ai suoi download (`signal` di
+// BdapFetchOptions) li ferma subito, richiesta in corso e attesa fra i tentativi comprese. Prima
+// l'errore di una pagina non fermava gli altri, che continuavano a scaricare da BDAP a script già
+// fallito (misurato: un catalogo fallito alla pagina 29 ha continuato fino alla 78) e tenevano
+// vivo il processo con i timer dei loro tentativi, fino a 8 minuti e mezzo.
+export async function mapLimit<Item, Result>(
+  items: readonly Item[],
+  limit: number,
+  mapper: (item: Item, index: number, signal: AbortSignal) => Promise<Result>
+): Promise<Result[]> {
   const results = new Array<Result>(items.length);
+  const stop = new AbortController();
   let cursor = 0;
-  let failed = false;
   async function worker(): Promise<void> {
-    while (!failed && cursor < items.length) {
+    while (!stop.signal.aborted && cursor < items.length) {
       const index = cursor;
       cursor += 1;
       const item = items[index];
       // L'indice non supera mai la lunghezza: se succedesse, meglio fermarsi qui.
       if (item === undefined) throw new ScriptError(`Elemento mancante all'indice ${index}.`);
       try {
-        results[index] = await mapper(item, index);
+        results[index] = await mapper(item, index, stop.signal);
       } catch (error) {
-        failed = true;
+        stop.abort();
         throw error;
       }
     }
   }
   await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
   return results;
+}
+
+// Esegue run con un segnale che scatta al suo primo errore: i download del gruppo (un
+// Promise.all di più CSV) che ricevono il segnale si fermano subito invece di ritentare per
+// minuti dopo che il gruppo è già fallito. `parent`, se c'è, li ferma anche quando fallisce un
+// fratello più in alto (il gruppo dentro un mapLimit).
+export async function cancelOnFailure<T>(run: (signal: AbortSignal) => Promise<T>, parent?: AbortSignal): Promise<T> {
+  const own = new AbortController();
+  try {
+    return await run(parent === undefined ? own.signal : AbortSignal.any([own.signal, parent]));
+  } catch (error) {
+    own.abort();
+    throw error;
+  }
+}
+
+// Il gestore del .catch di uno script BDAP lanciato da riga di comando: stampa l'errore e chiude
+// il processo a codice 1 appena la stampa è uscita. `process.exitCode = 1` da solo lascia vivo il
+// processo finché c'è un timer o un socket aperto; con lo stop dei download non dovrebbe più
+// succedere, e questo è il paracadute. Il processo si chiude nel callback di una scrittura vuota
+// su stderr, che arriva dopo quella dell'errore: niente messaggio troncato.
+export function exitOnFailure(error: unknown): void {
+  console.error(error);
+  process.stderr.write("", () => {
+    process.exit(1);
+  });
 }
 
 // Un JSON di BDAP (l'API CKAN o l'OData), come valore ignoto: `success: false`, un campo
