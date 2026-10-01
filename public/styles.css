@@ -883,6 +883,13 @@ html.nav-locked { overflow: hidden; }
    seconda si intravede e si capisce che ce n'è un'altra; da 992px diventa una griglia a tre
    colonne e non scorre più niente. */
 .question-carousel { margin-top: 0; }
+/* Finché app.js non disegna il carosello il riquadro è vuoto: senza un'altezza riservata tutto
+   quello che sta sotto saltava giù di oltre 200px appena arrivava (CLS 0,08 a 1280px). L'altezza
+   è quella del carosello disegnato, misurata a 390 e 1280px. */
+.question-carousel:empty { min-height: 576px; }
+@media (min-width: 768px) {
+  .question-carousel:empty { min-height: 585px; }
+}
 /* La riga sopra al carosello: a che punto si è e che si scorre. Sostituisce occhiello,
    titolo e frase d'attacco: la prima cosa che si legge è la domanda della prima scheda. */
 .question-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
@@ -921,6 +928,9 @@ html.nav-locked { overflow: hidden; }
    occupa una sola e la sua cifra saliva di 15px rispetto alle schede accanto. */
 .question-slide h3 { margin: 0; min-height: 2lh; }
 .question-slide-value { margin: 4px 0 0; min-height: 56px; color: var(--primary); font-family: var(--font-display); font-size: var(--type-hero-figure); font-weight: 700; line-height: 1.05; letter-spacing: var(--tracking-tight); }
+/* Mentre la cifra arriva la scheda tiene due righe: la classe dei redditi («da 20.000 a 26.000 €»)
+   ne occupa due, e la fila, alta quanto la scheda più alta, cresceva di 45px all'arrivo dei dati. */
+.question-slide-value:has(.value-skeleton) { min-height: 2lh; }
 .question-slide-lead { margin: 0; color: var(--ink-secondary); font-size: 16px; line-height: 1.45; }
 /* Il grafico della scheda porta gli anni sotto le barre: serve l'altezza per l'asse. */
 .question-slide-spark { height: 92px; }
