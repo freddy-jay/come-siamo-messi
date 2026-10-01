@@ -14,6 +14,14 @@ void test("extractKeys legge i template con valori, annidamenti ed escape come f
   assert.deepEqual(extractKeys(source), ["Ciao", "Altre {0} voci di {1}", "con `backtick`"]);
 });
 
+// Lo spazio indivisibile fra cifra e unità si scrive come escape nel modello: la chiave che t()
+// calcola a runtime contiene il carattere, e l'estrattore deve produrre lo stesso carattere, non
+// le cinque lettere dopo la barra, o la chiave di src/site/i18n/en.ts non verrebbe mai trovata.
+void test("extractKeys legge lo spazio indivisibile scritto come escape, come fa JavaScript", () => {
+  const escape = "\\" + "u00a0";
+  assert.deepEqual(extractKeys("t`${n}" + escape + "mila`"), [`{0}${String.fromCharCode(0xa0)}mila`]);
+});
+
 void test("ogni t`…` dei moduli del sito e ogni etichetta inferita del catalogo ha la traduzione inglese in public/i18n/en.js", () => {
   const missing = allKeys().filter(key => !(key in EN));
   assert.deepEqual(missing, [], "chiavi senza traduzione: node scripts/i18n-keys.ts --missing");

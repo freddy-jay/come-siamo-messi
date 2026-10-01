@@ -34,6 +34,7 @@ import {
   isWealthSnapshot
 } from "./types.ts";
 import { PortalError, SnapshotError, must, mustBe } from "./errors.ts";
+import { writeValueModeUrl } from "./app/chart-state.ts";
 import { renderExecutionSummary } from "./app/execution.ts";
 import {
   bindHomeMedia,
@@ -44,14 +45,14 @@ import {
   renderDriverPanel,
   renderHistory,
   renderHomeAnomalies,
-  renderInflationNote,
   renderSankey
 } from "./app/home.ts";
+import { renderInflationNote } from "./app/inflation-note.ts";
 import { LANG, LOCALE_TAG, t } from "./app/i18n.ts";
 import { rebuildDisplaySeries } from "./app/inflation.ts";
 import { renderHomeQuestions, renderRelatedQuestions, renderSiteFooter, renderSiteHeader, setNavGroup } from "./app/nav.ts";
 import { renderHomeCarousel } from "./app/questions.ts";
-import { createPensionsPlayground, pensionScenes, renderPensionMissionCard, renderPensionsExplorer } from "./app/pensions.ts";
+import { createPensionsPlayground, pensionScenes, renderPensionMissionCard, renderPensionsExplorer, restorePensionLocation } from "./app/pensions.ts";
 import { pageSize, unitMode } from "./app/state.ts";
 import { applyStoredTheme, bindThemeSwitch, onThemeChange } from "./app/theme-switch.ts";
 import { renderTaxReceipt } from "./app/tax-receipt.ts";
@@ -92,6 +93,9 @@ renderRelatedQuestions();
 // Stato condiviso, nodi della pagina, interruttori euro/quota e pannelli interattivi
 // viaggiano da qui in giù come parametro, invece di stare in cima a un modulo.
 const ctx = createAppContext(document);
+// Un link con ?euro=oggi apre la pagina già in euro di oggi: è lo stato che Condividi porta dalle
+// schede con l'interruttore «In euro di oggi».
+if (new URLSearchParams(window.location.search).get("euro") === "oggi") ctx.state.valueMode = "real";
 // I pannelli interattivi vivono nel contesto: nascono qui, con il contesto in mano, e le
 // pagine li ritrovano con playground(ctx, ...). Nascono tutti e cinque al caricamento, come
 // prima, perché bindEvents() li lega tutti su ogni pagina.
@@ -109,6 +113,23 @@ ctx.playgrounds.set("homeAnomalies", createHomeAnomaliesPlayground(ctx));
 // Ogni riga è protetta dal nodo che quella pagina ha: chiamarla su una pagina che non ha il
 // pannello corrispondente non fa niente, ed è il motivo per cui una funzione sola basta per
 // tutte e tredici le pagine.
+// L'interruttore «In euro di oggi» dentro le schede: uno stato per pagina, che cambia tutte le
+// schede in euro insieme e va nell'URL come ?euro=oggi, così un link condiviso apre la stessa
+// lettura. Non si porta da una pagina all'altra: ogni pagina parte come pubblicata. Il comando in
+// cima alle pagine che lo hanno ancora passa di qui anche lui: con un corpo suo lasciava ?euro=oggi
+// nell'URL dopo «Come pubblicato», e il link dell'altra lingua lo portava con sé.
+function applyValueMode(context: AppContext, mode: ValueMode): void {
+  const { state } = context;
+  if (mode === state.valueMode) return;
+  state.valueMode = mode;
+  if (state.valueMode === "real") state.inflationPanelDismissed = false;
+  const url = new URL(window.location.href);
+  writeValueModeUrl(url.searchParams, mode);
+  window.history.replaceState(null, "", url);
+  rebuildDisplaySeries(context);
+  repaintPage(context);
+}
+
 function repaintPage(context: AppContext): void {
   const { elements } = context;
   renderInflationNote(context);
@@ -121,7 +142,7 @@ function repaintPage(context: AppContext): void {
     renderExplorer(context);
   }
   if (elements.pensionValue) renderPensionMissionCard(context);
-  if (elements.pensionsDeck) renderPensionsExplorer(context);
+  if (elements.pensionsPlayground) renderPensionsExplorer(context);
   if (elements.interestValue) renderInterestMissionCard(context);
   if (elements.debtDeck) renderDebtExplorer(context);
   if (elements.wealthDeck) renderWealthExplorer(context);
@@ -255,12 +276,13 @@ function bindEvents(context: AppContext): void {
   elements.valueModeSwitch?.addEventListener("click", event => {
     const node = mustBe(event.target, Element, "bersaglio del click su Come pubblicato/Rivalutato").closest("[data-value-mode]");
     if (!node) return;
-    const mode = mustBeOneOf(mustBe(node, HTMLElement, "[data-value-mode]").dataset["valueMode"], VALUE_MODES, "data-value-mode");
-    if (mode === state.valueMode) return;
-    state.valueMode = mode;
-    if (state.valueMode === "real") state.inflationPanelDismissed = false;
-    rebuildDisplaySeries(context);
-    repaintPage(context);
+    applyValueMode(context, mustBeOneOf(mustBe(node, HTMLElement, "[data-value-mode]").dataset["valueMode"], VALUE_MODES, "data-value-mode"));
+  });
+  // Lo stesso cambio dagli interruttori «In euro di oggi» dentro le schede: qualunque scheda lo
+  // accenda, lo stato è uno e lo applica un posto solo.
+  document.addEventListener("valuemodechange", event => {
+    if (!(event instanceof CustomEvent)) return;
+    applyValueMode(context, mustBeOneOf(typeof event.detail === "string" ? event.detail : undefined, VALUE_MODES, "valuemodechange"));
   });
   if (elements.accountSankey) {
     // Il click sui nodi/flussi del sankey passa dagli eventi ECharts (in renderSankey).
@@ -551,7 +573,7 @@ async function initializeAnalysis(context: AppContext): Promise<void> {
 }
 
 async function initializePensions(context: AppContext): Promise<void> {
-  const { elements, state } = context;
+  const { state } = context;
   const [accounts, inflation, pensions] = await Promise.all([
     fetchJson("/data/state-account.json", isStateAccountSnapshot),
     fetchJson("/data/inflation.json", isInflationSnapshot),
@@ -570,10 +592,9 @@ async function initializePensions(context: AppContext): Promise<void> {
   bindEvents(context);
   renderPensionMissionCard(context);
   renderPensionsExplorer(context);
-  if (requestedScene)
-    requestAnimationFrame(() => {
-      must(elements.pensionsPlayground, "#pensions-playground").scrollIntoView({ block: "center" });
-    });
+  // Un link a una scheda (?scene= o l'ancora) porta a quella scheda, e apre il dettaglio che la
+  // contiene se è chiuso.
+  restorePensionLocation();
 }
 
 async function initializeDebt(context: AppContext): Promise<void> {
@@ -643,7 +664,7 @@ async function initialize(context: AppContext): Promise<void> {
       bindEvents(context);
       const { initializeIncome } = await import("./redditi.ts");
       await initializeIncome({ t, locale: LOCALE_TAG });
-    } else if (elements.pensionsDeck) await initializePensions(context);
+    } else if (elements.pensionsPlayground) await initializePensions(context);
     else if (elements.debtDeck) await initializeDebt(context);
     else if (elements.wealthDeck) await initializeWealth(context);
     else if (elements.executionSummary) await initializeExecution(context);

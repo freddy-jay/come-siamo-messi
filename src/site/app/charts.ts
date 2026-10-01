@@ -3,22 +3,43 @@
 // scomposizioni. I moduli delle pagine descrivono i dati, il disegno sta qui.
 
 import type { AppContext } from "../context.ts";
+import type { SceneAmounts } from "../types.ts";
 import { mustBe } from "../errors.ts";
 import { changePercent, decimalFormatter, escapeHtml, escapeLabel, formatCompactMoney, formatPercent } from "./format.ts";
 import { siteTheme } from "../theme.ts";
+import {
+  axisLine,
+  axisTicks,
+  bandLabel,
+  barRadius,
+  barThickness,
+  chartGrid,
+  chartLine,
+  chartName,
+  chartTooltip,
+  gridLines,
+  pointSize,
+  selectedPoint,
+  seriesBreak,
+  tileFill,
+  tileSeam,
+  tileRadius
+} from "../chart-theme.ts";
 import { t } from "./i18n.ts";
-import { realFactor } from "./inflation.ts";
+import { inflationCoverageNote, realFactor, samePriceBasis } from "./inflation.ts";
 import { echartsLibrary } from "../echarts.ts";
+import { createYearControls, mountYearControls } from "./chart-controls.ts";
+import { readChartCompare, writeChartCompare } from "./chart-state.ts";
 import type {
   EChartsAxisTooltipParams,
   EChartsInstance,
-  EChartsItemStyle,
   EChartsItemTooltipParams,
   EChartsLabelParams,
   EChartsLike,
   EChartsMarkArea,
   EChartsMarkAreaBound,
-  EChartsMarkLineItem
+  EChartsMarkLineItem,
+  EChartsMarkPointItem
 } from "../echarts.ts";
 
 // La descrizione della libreria sta tutta in src/site/echarts.ts. Qui resta solo il passaggio
@@ -54,6 +75,12 @@ export interface TimeLineOptions {
   readonly money?: boolean | undefined;
   readonly share?: boolean | undefined;
   readonly breakLabel?: string | undefined;
+  // L'anatomia condivisa delle schede: la fila degli anni con «Confronta due anni» sotto la tela,
+  // e il confronto scritto nell'URL (?da.<chiave>=, ?a.<chiave>=) così un link lo riapre. Oggi
+  // la chiede /pensioni; le altre pagine la prendono quando passano all'anatomia nuova, e fino ad
+  // allora il loro grafico resta com'era. La riga «anno · valore» sopra la tela della PR #24 non
+  // c'è: nelle schede di /pensioni la risposta sopra il grafico dice già anno e valore scelti.
+  readonly anatomy?: boolean | undefined;
 }
 
 // Quello che serve a compareSummary: le tre informazioni che cambiano il testo.
@@ -77,6 +104,9 @@ interface TimeLineBinding {
 }
 
 export interface TimeLineState {
+  // La chiave del confronto nell'URL e la fila degli anni: ci sono solo con l'anatomia.
+  key: string;
+  controls: HTMLElement | null;
   binding: TimeLineBinding;
   signature: string | null;
   dragging: boolean;
@@ -148,6 +178,10 @@ function compareSummary(
 ): string | null {
   const [start, end] = fromIndex <= toIndex ? [points[fromIndex], points[toIndex]] : [points[toIndex], points[fromIndex]];
   if (!start || !end || !isFiniteValue(start.value) || !isFiniteValue(end.value)) return null;
+  // Con la rivalutazione accesa un anno che l'indice ISTAT non copre resta in euro come
+  // pubblicati: fra quello e un anno rivalutato la differenza mescolerebbe due monete.
+  if (money && !samePriceBasis(ctx, start.year, end.year))
+    return `<b>${start.year} → ${end.year}</b><small>${t`Uno dei due anni è in euro come pubblicati e l’altro è rivalutato: fra due basi diverse la differenza non si calcola. Scegli due anni coperti dall’indice ISTAT dei prezzi, oppure spegni «In euro di oggi».`}</small>`;
   const delta = end.value - start.value;
   const sign = delta > 0 ? "+" : "";
   // Su una serie di quote la differenza si misura in punti percentuali, non in percentuale:
@@ -157,7 +191,7 @@ function compareSummary(
     : "";
   if (share) {
     return (
-      `<b>${start.year} → ${end.year}</b><span>${escapeHtml(t`${sign}${decimalFormatter.format(delta)} punti`)}</span>` +
+      `<b>${start.year} → ${end.year}</b><span>${escapeHtml(t`${sign}${decimalFormatter.format(delta)}\u00a0punti`)}</span>` +
       `<small>${t`La quota passa da ${escapeHtml(formatValue(start.value))} a ${escapeHtml(formatValue(end.value))}. Essendo un rapporto, non cambia con la rivalutazione per l’inflazione.`}</small>` +
       projectedNote
     );
@@ -175,8 +209,10 @@ function compareSummary(
   if (percent === null) lines.push(`<small>${t`Il valore cambia segno tra i due anni: una variazione percentuale qui non direbbe nulla.`}</small>`);
   if (projectedNote) lines.push(projectedNote);
   if (money) {
-    if (ctx.state.valueMode === "real") {
+    if (ctx.state.valueMode === "real" && realFactor(ctx, start.year) !== null) {
       lines.push(`<small>${t`Valori già rivalutati a euro ${ctx.state.inflationBaseYear}: la differenza è al netto dell’inflazione.`}</small>`);
+    } else if (ctx.state.valueMode === "real") {
+      lines.push(`<small>${t`L’indice ISTAT dei prezzi non copre questi anni: la differenza è fra euro come pubblicati.`}</small>`);
     } else {
       const startFactor = realFactor(ctx, start.year);
       const endFactor = realFactor(ctx, end.year);
@@ -198,14 +234,11 @@ function compareSummary(
   return lines.join("");
 }
 
-// La palette del grafico: su fondi scuri (pannello storico, scheda interessi) si inverte.
+// I due colori della serie: su fondi scuri (pannello storico, scheda interessi) si inverte. Assi,
+// griglia, punto scelto e cursore li decide chart-theme.ts con lo stesso interruttore dark.
 interface TimeLinePalette {
   readonly line: string;
   readonly area: string;
-  readonly axis: string;
-  readonly axisLine: string;
-  readonly grid: string;
-  readonly selected: EChartsItemStyle;
 }
 
 // Il pannello del confronto vive accanto al grafico: così ogni serie del sito lo eredita
@@ -219,6 +252,10 @@ function createComparePanel(ctx: AppContext, container: HTMLElement): HTMLElemen
     if (!mustBe(event.target, Element, "bersaglio del click sul pannello di confronto").closest("[data-compare-clear]")) return;
     ctx.chartCompare.delete(container);
     ctx.chartTimeLines.get(container)?.renderCompare();
+    // Il × sparisce con il pannello: il fuoco torna su «Confronta due anni», dove era partito,
+    // invece di cadere sul body.
+    const start = ctx.chartTimeLines.get(container)?.controls?.querySelector("[data-compare-start]");
+    if (start instanceof HTMLElement) start.focus();
   });
   return panel;
 }
@@ -239,30 +276,22 @@ export function renderEchartsTimeLine(
     dark = false,
     money = false,
     share = false,
-    breakLabel = t`interruzione di serie`
+    breakLabel = t`interruzione di serie`,
+    anatomy = false
   } = options;
   const library = echartsLibrary();
   if (!library || !container) return;
-  // Su fondi scuri (pannello storico, scheda interessi) la palette si inverte: la linea prende
-  // il gradino chiaro del primario, i testi sono bianchi attenuati, il punto selezionato è
-  // bianco con un anello del fondo, che lo stacca dalla linea.
-  const palette: TimeLinePalette = dark
-    ? {
-        line: siteTheme().onDarkAccent,
-        area: siteTheme().onDarkAccentArea,
-        axis: siteTheme().onDarkAxis,
-        axisLine: siteTheme().onDarkAxisLine,
-        grid: siteTheme().onDarkGrid,
-        selected: { color: siteTheme().selectedInverse, borderColor: siteTheme().surfaceDark, borderWidth: 2 }
-      }
-    : {
-        line: siteTheme().primary,
-        area: siteTheme().primaryArea,
-        axis: siteTheme().axisText,
-        axisLine: siteTheme().axisLine,
-        grid: siteTheme().grid,
-        selected: { color: siteTheme().selected, borderColor: siteTheme().selectedRing, borderWidth: 2 }
-      };
+  const theme = siteTheme();
+  // Con la rivalutazione accesa, gli anni che l'indice ISTAT non copre restano in euro come
+  // pubblicati: non si nascondono, si disegnano tratteggiati su una serie loro, e la linea si
+  // interrompe dove cambia la base. Sulle serie che l'indice copre tutte (o che la pagina taglia
+  // da sé, come /debito-pubblico e /ricchezza) la seconda serie resta vuota.
+  const uncovered = (year: number): boolean => money && ctx.state.valueMode === "real" && realFactor(ctx, year) === null;
+  const uncoveredNote = t`euro come pubblicati: l’indice ISTAT dei prezzi non copre quest’anno`;
+  // Su fondi scuri (pannello storico, scheda interessi) la linea e l'area prendono il gradino
+  // chiaro del primario; tacche, griglia, cursore e punto scelto li inverte chart-theme.ts con lo
+  // stesso interruttore dark.
+  const palette: TimeLinePalette = dark ? { line: theme.onDarkAccent, area: theme.onDarkAccentArea } : { line: theme.primary, area: theme.primaryArea };
   const chart = chartFor(library, container);
   const years = points.map(item => item.year);
   // Interruzioni di serie (cambi di definizione, inizio delle previsioni): una linea
@@ -275,43 +304,63 @@ export function renderEchartsTimeLine(
   // punterebbe ad anni che non ci sono più.
   const signature = years.join(",");
   const binding: TimeLineBinding = { years, selectedYear, onSelectYear, points, formatValue, money, share, dark };
+  // La chiave del confronto nell'URL: quella che la scheda dichiara sul palco
+  // (data-chart-state-key), altrimenti l'id del grafico o del suo palco, più la scena.
+  const stageNode = container.parentElement;
+  const sceneKey = stageNode?.dataset["scene"];
+  const key = anatomy ? (stageNode?.dataset["chartStateKey"] ?? (container.id || (stageNode?.id ?? "")) + (sceneKey ? `.${sceneKey}` : "")) : "";
   const existing = ctx.chartTimeLines.get(container);
-  const chartState: TimeLineState = existing ?? { binding, signature: null, dragging: false, bound: false, renderCompare: () => undefined };
+  const chartState: TimeLineState = existing ?? {
+    key,
+    controls: anatomy ? createYearControls(container) : null,
+    binding,
+    signature: null,
+    dragging: false,
+    bound: false,
+    renderCompare: () => undefined
+  };
   if (!existing) ctx.chartTimeLines.set(container, chartState);
-  if (chartState.signature !== signature) {
+  if (chartState.signature !== signature || chartState.key !== key) {
     chartState.signature = signature;
+    chartState.key = key;
     ctx.chartCompare.delete(container);
+    // Un link con il confronto lo riapre: gli anni dell'URL valgono solo se la serie li ha.
+    const restored = key ? readChartCompare(new URLSearchParams(window.location.search), key, years) : null;
+    if (restored) ctx.chartCompare.set(container, restored);
   }
   chartState.binding = binding;
   container.setAttribute("aria-label", ariaTitle);
+  const selectedMarker = (): readonly EChartsMarkPointItem[] => {
+    const index = points.findIndex(item => item.year === selectedYear);
+    const value = points[index]?.value;
+    if (index < 0 || !isFiniteValue(value)) return [];
+    return [
+      { coord: [index, value], symbol: "circle", symbolSize: pointSize(theme, "selected"), itemStyle: selectedPoint(theme, dark), label: { show: false } }
+    ];
+  };
   const markAreas = (): EChartsMarkArea | undefined => {
     const ranges: (readonly [EChartsMarkAreaBound, EChartsMarkAreaBound])[] = [];
     if (firstProjected >= 0)
-      ranges.push([
-        { name: t`Previsione`, xAxis: Math.max(firstProjected - 1, 0), itemStyle: { color: siteTheme().forecastBand } },
-        { xAxis: points.length - 1 }
-      ]);
+      ranges.push([{ name: t`Previsione`, xAxis: Math.max(firstProjected - 1, 0), itemStyle: { color: theme.forecastBand } }, { xAxis: points.length - 1 }]);
     const compare = ctx.chartCompare.get(container);
     if (compare)
       ranges.push([
-        { xAxis: Math.min(compare.from, compare.to), itemStyle: { color: dark ? siteTheme().compareBandDark : siteTheme().compareBand } },
+        { xAxis: Math.min(compare.from, compare.to), itemStyle: { color: dark ? theme.compareBandDark : theme.compareBand } },
         { xAxis: Math.max(compare.from, compare.to) }
       ]);
     return ranges.length
       ? {
           silent: true,
-          label: { show: true, position: "insideTop", color: dark ? siteTheme().onDarkLabel : siteTheme().forecastLabel, fontSize: 12, fontWeight: 700 },
+          label: { show: true, position: "insideTop", ...bandLabel(theme, true, dark ? theme.onDarkLabel : theme.forecastLabel) },
           data: ranges
         }
       : undefined;
   };
   chart.setOption({
     animation: false,
-    grid: { left: 12, right: 16, top: 24, bottom: 8, containLabel: true },
+    grid: chartGrid(theme),
     tooltip: {
-      trigger: "axis",
-      triggerOn: "mousemove|click",
-      axisPointer: { type: "line", lineStyle: { color: dark ? siteTheme().pointerInverse : siteTheme().pointer, width: 1 } },
+      ...chartTooltip(theme, "axis", dark),
       formatter: (params: readonly EChartsAxisTooltipParams[]): string => {
         // Se la libreria chiama il formatter senza nessun punto sotto il puntatore non
         // c'è niente da dire: il tooltip resta chiuso invece di fermare la pagina.
@@ -319,23 +368,16 @@ export function renderEchartsTimeLine(
         if (!head) return "";
         const point = points[head.dataIndex];
         if (!point || !isFiniteValue(point.value)) return t`${head.axisValue}: dato non disponibile`;
-        return `${head.axisValue}: ${formatValue(point.value)}${point.projected ? `<br>${t`previsione, non dato osservato`}` : ""}${point.flag ? `<br>${breakLabel}` : ""}`;
-      },
-      backgroundColor: siteTheme().card,
-      borderColor: siteTheme().axisLine,
-      borderWidth: 1,
-      borderRadius: 4,
-      padding: [8, 12],
-      extraCssText: `box-shadow: ${siteTheme().elevationMedium};`,
-      textStyle: { color: siteTheme().ink, fontSize: 12, fontFamily: siteTheme().fontSans }
+        return `${head.axisValue}: ${formatValue(point.value)}${uncovered(point.year) ? `<br>${uncoveredNote}` : ""}${point.projected ? `<br>${t`previsione, non dato osservato`}` : ""}${point.flag ? `<br>${breakLabel}` : ""}`;
+      }
     },
     xAxis: {
       type: "category",
       data: years,
       boundaryGap: false,
-      axisLine: { lineStyle: { color: palette.axisLine } },
+      axisLine: axisLine(theme, dark),
       axisTick: { show: false },
-      axisLabel: { color: palette.axis, fontFamily: siteTheme().fontMono, fontSize: 12 }
+      axisLabel: axisTicks(theme, dark)
     },
     yAxis: {
       type: "value",
@@ -343,44 +385,99 @@ export function renderEchartsTimeLine(
       // per gli importi di bilancio invece lo zero resta il riferimento.
       min: zeroBased ? 0 : undefined,
       scale: !zeroBased,
-      axisLabel: { color: palette.axis, fontFamily: siteTheme().fontMono, fontSize: 12, formatter: (value: number): string => shortFormat(value) },
-      splitLine: { lineStyle: { color: palette.grid } }
+      axisLabel: { ...axisTicks(theme, dark), formatter: (value: number): string => shortFormat(value) },
+      splitLine: gridLines(theme, dark)
     },
     series: [
       {
+        id: "timeline-covered",
         type: "line",
         symbol: "circle",
         data: points.map(item => ({
-          value: isFiniteValue(item.value) ? item.value : null,
-          symbolSize: item.year === selectedYear ? 11 : 6,
-          itemStyle: item.year === selectedYear ? palette.selected : { color: item.projected ? siteTheme().forecast : palette.line }
+          value: isFiniteValue(item.value) && !uncovered(item.year) ? item.value : null,
+          symbolSize: pointSize(theme, item.year === selectedYear ? "selected" : "series"),
+          itemStyle: item.year === selectedYear ? selectedPoint(theme, dark) : { color: item.projected ? theme.forecast : palette.line }
         })),
-        lineStyle: { color: palette.line, width: 2.5 },
+        lineStyle: chartLine(theme, palette.line),
         areaStyle: zeroBased ? { color: palette.area } : undefined,
         markLine: breakLines.length
           ? {
               silent: true,
               symbol: "none",
-              lineStyle: { color: siteTheme().forecast, type: "dashed", width: 1.5, opacity: 0.6 },
+              lineStyle: seriesBreak(theme),
               data: breakLines
             }
           : undefined,
-        markArea: markAreas()
+        markArea: markAreas(),
+        // Il punto dell'anno scelto si disegna sempre. Con molti anni e poco spazio (a 390px, 34
+        // anni) ECharts dirada i simboli della linea (showAllSymbol "auto": ne restavano 7) e
+        // quello dell'anno scelto spariva finché il lettore non toccava il grafico.
+        markPoint: { data: selectedMarker() }
+      },
+      {
+        // Gli anni in euro come pubblicati quando la rivalutazione è accesa: tratteggiati, "non
+        // un'osservazione ordinaria" nella grammatica dei grafici. C'è sempre, anche vuota, così
+        // spegnendo la rivalutazione la serie si svuota invece di restare disegnata.
+        id: "timeline-uncovered",
+        type: "line",
+        symbol: "circle",
+        connectNulls: false,
+        data: points.map(item => ({
+          value: uncovered(item.year) && isFiniteValue(item.value) ? item.value : null,
+          symbolSize: pointSize(theme, item.year === selectedYear ? "selected" : "series"),
+          itemStyle: item.year === selectedYear ? selectedPoint(theme, dark) : { color: palette.line }
+        })),
+        lineStyle: chartLine(theme, palette.line, "series", "dashed")
       }
     ]
   });
+  // La riga che spiega il tratteggio, sopra la tela: nasce solo quando serve (rivalutazione
+  // accesa su una serie che l'indice non copre tutta) e si svuota quando non serve più.
+  const coverageText = money ? inflationCoverageNote(ctx, years) : "";
+  const coverageNode = stageNode?.querySelector(":scope > .timeline-price-coverage");
+  if (coverageText && !(coverageNode instanceof HTMLElement)) {
+    const note = document.createElement("p");
+    note.className = "timeline-price-coverage";
+    note.textContent = coverageText;
+    container.before(note);
+  } else if (coverageNode instanceof HTMLElement) {
+    coverageNode.textContent = coverageText;
+    coverageNode.hidden = !coverageText;
+  }
   const sibling = container.nextElementSibling;
   const panel = sibling?.classList.contains("timeline-compare") ? mustBe(sibling, HTMLElement, "pannello di confronto") : createComparePanel(ctx, container);
   if (dark) panel.classList.add("dark");
-  chartState.renderCompare = () => {
+  const renderCompare = (updateChart: boolean): void => {
     const meta = chartState.binding;
     const compare = ctx.chartCompare.get(container);
     const summary = compare ? compareSummary(ctx, meta.points, compare.from, compare.to, meta) : null;
     panel.hidden = !summary;
     if (summary) panel.innerHTML = `<div>${summary}</div><button type="button" data-compare-clear aria-label="${t`Azzera il confronto`}">×</button>`;
-    chart.setOption({ series: [{ markArea: markAreas() }] });
+    if (chartState.controls)
+      mountYearControls(chartState.controls, {
+        years: meta.years,
+        selected: meta.selectedYear,
+        compare: compare ?? null,
+        onSelect: meta.onSelectYear,
+        onCompare: range => {
+          if (range) ctx.chartCompare.set(container, range);
+          else ctx.chartCompare.delete(container);
+          chartState.renderCompare();
+        }
+      });
+    if (chartState.key) {
+      const url = new URL(window.location.href);
+      writeChartCompare(url.searchParams, chartState.key, meta.years, compare ?? null);
+      if (url.href !== window.location.href) window.history.replaceState(null, "", url);
+    }
+    if (updateChart) chart.setOption({ series: [{ markArea: markAreas() }] });
   };
-  chartState.renderCompare();
+  chartState.renderCompare = () => {
+    renderCompare(true);
+  };
+  // La configurazione completa qui sopra ha già la fascia del confronto: ridisegnarla a ogni
+  // anno scelto ripeterebbe il lavoro della libreria per niente.
+  renderCompare(false);
   if (!chartState.bound) {
     chartState.bound = true;
     // Trascinando da un punto all'altro si confrontano due anni; mentre il dito o il mouse
@@ -437,7 +534,18 @@ export function renderEchartsTimeLine(
         /* niente cattura da rilasciare */
       }
     };
-    container.addEventListener("pointerup", endDrag);
+    // Un tocco o un clic sul grafico è una scelta come un anno della fila: va nell'URL subito. Il
+    // puntatore che passa sopra no (updateAxisPointer qui sotto non scrive niente).
+    container.addEventListener("pointerup", event => {
+      const tapped = dragOrigin !== null && !chartState.dragging;
+      const index = tapped && anatomy ? indexAt(event) : null;
+      endDrag(event);
+      const meta = chartState.binding;
+      const year = index === null ? undefined : meta.years[index];
+      if (year === undefined || !meta.onSelectYear) return;
+      if (year !== meta.selectedYear) meta.onSelectYear(year);
+      document.dispatchEvent(new Event("capturepagestate"));
+    });
     container.addEventListener("pointercancel", endDrag);
     // updateAxisPointer copre sia il tocco singolo sia il passaggio sul grafico:
     // sostituisce il vecchio scrub manuale. Il confronto con selectedYear evita re-render a vuoto.
@@ -488,6 +596,7 @@ export function renderEchartsTimeLine(
         if (nextYear === undefined || nextYear === meta.selectedYear) return;
         event.preventDefault();
         select(nextYear);
+        if (anatomy) document.dispatchEvent(new Event("capturepagestate"));
       });
     }
     new ResizeObserver(() => {
@@ -497,12 +606,11 @@ export function renderEchartsTimeLine(
   const currentPoint = points.find(item => item.year === selectedYear);
   // Senza un anno selezionato lo screen reader non deve annunciare "null": si dice che il
   // dato manca, come ovunque nel portale.
-  container.setAttribute(
-    "aria-valuetext",
-    selectedYear === null
-      ? t`dato non disponibile`
-      : `${selectedYear}: ${currentPoint && isFiniteValue(currentPoint.value) ? formatValue(currentPoint.value) : t`dato non disponibile`}`
-  );
+  const currentValue =
+    currentPoint && isFiniteValue(currentPoint.value)
+      ? `${formatValue(currentPoint.value)}${uncovered(currentPoint.year) ? ` · ${uncoveredNote}` : ""}`
+      : t`dato non disponibile`;
+  container.setAttribute("aria-valuetext", selectedYear === null ? t`dato non disponibile` : `${selectedYear}: ${currentValue}`);
   // Con role="slider" lo screen reader annuncia una posizione: senza aria-valuenow e senza gli
   // estremi resta un cursore che non dice su quale anno si trova né quanti anni ha davanti.
   const firstYear = years[0];
@@ -550,29 +658,26 @@ export function renderEchartsSparkline(container: HTMLElement | null, bars: read
   if (!library || !container || !bars.length) return;
   const { ariaTitle, formatValue, axis = false, highlight, shape = "bars" } = options;
   const chart = chartFor(library, container);
+  const theme = siteTheme();
   container.setAttribute("aria-label", ariaTitle);
   const last = bars.length - 1;
   const filled = highlight ?? last;
+  // Il punto da guardare della linea è largo --chart-point-selected: quando cade sul valore più
+  // alto (o sul più basso) gli serve mezzo punto di margine, o la libreria lo taglia sul bordo.
+  const edge = shape === "line" ? Math.ceil(pointSize(theme, "selected") / 2) : 2;
   chart.setOption({
     animation: false,
-    grid: { left: 0, right: 0, top: 2, bottom: axis ? 18 : 2 },
+    grid: { left: 0, right: 0, top: edge, bottom: axis ? 18 : edge },
     tooltip: axis
       ? {
-          trigger: "axis",
-          axisPointer: { type: "line", lineStyle: { color: siteTheme().pointer, width: 1 } },
+          ...chartTooltip(theme, "axis"),
           formatter: (params: readonly EChartsAxisTooltipParams[]): string => {
             const head = params[0];
             if (!head) return "";
             const bar = bars[head.dataIndex];
             if (!bar) return "";
             return isFiniteValue(bar.value) ? `${bar.label}: ${formatValue(bar.value)}` : t`${bar.label}: dato non pubblicato`;
-          },
-          backgroundColor: siteTheme().card,
-          borderColor: siteTheme().axisLine,
-          borderWidth: 1,
-          borderRadius: 4,
-          padding: [8, 12],
-          textStyle: { color: siteTheme().ink, fontSize: 12, fontFamily: siteTheme().fontSans }
+          }
         }
       : undefined,
     xAxis: {
@@ -582,12 +687,7 @@ export function renderEchartsSparkline(container: HTMLElement | null, bars: read
       axisLine: { show: false },
       axisTick: { show: false },
       // Solo il primo e l'ultimo: in mezzo, a 326px, le etichette si accavallerebbero.
-      axisLabel: {
-        color: siteTheme().axisText,
-        fontFamily: siteTheme().fontMono,
-        fontSize: 12,
-        interval: (index: number): boolean => index === 0 || index === last
-      }
+      axisLabel: { ...axisTicks(theme), interval: (index: number): boolean => index === 0 || index === last }
     },
     yAxis: {
       type: "value",
@@ -602,12 +702,14 @@ export function renderEchartsSparkline(container: HTMLElement | null, bars: read
         ? {
             type: "line",
             symbol: "circle",
-            lineStyle: { color: siteTheme().primary, width: 2.5 },
-            areaStyle: { color: siteTheme().primaryFill },
+            lineStyle: chartLine(theme, theme.primary),
+            areaStyle: { color: theme.primaryFill },
+            // Si disegna solo il punto da guardare, l'ultimo anno o quello indicato: gli altri
+            // punti hanno misura zero, la linea basta a dire la forma.
             data: bars.map((bar, index) => ({
               value: isFiniteValue(bar.value) ? bar.value : null,
-              symbolSize: index === filled ? 9 : 0,
-              itemStyle: { color: siteTheme().primary }
+              symbolSize: index === filled ? pointSize(theme, "selected") : 0,
+              itemStyle: { color: theme.primary }
             }))
           }
         : {
@@ -615,7 +717,7 @@ export function renderEchartsSparkline(container: HTMLElement | null, bars: read
             barCategoryGap: "22%",
             data: bars.map((bar, index) => ({
               value: isFiniteValue(bar.value) ? bar.value : null,
-              itemStyle: { color: index === filled ? siteTheme().primary : siteTheme().primaryFill }
+              itemStyle: { color: index === filled ? theme.primary : theme.primaryFill, borderRadius: barRadius(theme, bar.value ?? 0, "vertical") }
             }))
           }
     ]
@@ -627,8 +729,13 @@ export function renderEchartsSparkline(container: HTMLElement | null, bars: read
 
 // Stage dei playground basato su ECharts: il markup resta stabile tra i render della stessa
 // scena, così il factory riusa il contenitore e l'istanza si aggiorna con setOption.
-export function echartsStage(ariaLabel: string): string {
-  return `<p class="analysis-play-hint"><span aria-hidden="true">↔</span> ${t`Tocca un anno per sceglierlo · trascina da un anno all’altro per confrontarli`}</p><div class="stage-echart analysis-echart" role="img" aria-label="${escapeHtml(ariaLabel)}"></div>`;
+// Con l'anatomia delle schede il grafico viene prima e il suggerimento dopo, sotto la fila degli
+// anni: sul telefono il grafico entra nella prima schermata, e il suggerimento spiega i comandi
+// che il lettore ha appena visto invece di anticiparli.
+export function echartsStage(ariaLabel: string, anatomy = false): string {
+  const hint = `<p class="analysis-play-hint"><span aria-hidden="true">↔</span> ${t`Tocca un anno per sceglierlo · trascina da un anno all’altro per confrontarli`}</p>`;
+  const chart = `<div class="stage-echart analysis-echart" role="img" aria-label="${escapeHtml(ariaLabel)}"></div>`;
+  return anatomy ? chart + hint : hint + chart;
 }
 
 export function mountStageTimeLine(
@@ -683,58 +790,54 @@ export function mountStackedBar(
   if (!library || node === null) return;
   const container = mustBe(node, HTMLElement, ".stack-echart");
   const chart = chartFor(library, container);
+  const theme = siteTheme();
   const total = items.reduce((sum, item) => sum + item.value, 0) || 1;
   // Sui contenitori stretti i nomi non stanno dentro i tasselli e si accavallano:
   // lì restano solo colori e tooltip, i nomi sono già tutti nella legenda sotto.
-  const narrow = container.clientWidth > 0 && container.clientWidth < 560;
+  const narrow = container.clientWidth > 0 && container.clientWidth < theme.chart.stackNames;
   chart.setOption({
     animation: false,
     grid: { left: 0, right: 0, top: 4, bottom: 4 },
     xAxis: { type: "value", show: false, max: total },
     yAxis: { type: "category", show: false, data: [""] },
     tooltip: {
-      trigger: "item",
-      confine: true,
+      ...chartTooltip(theme, "item"),
       formatter: (params: EChartsItemTooltipParams): string => {
         // Tassello chiesto ma non presente: nessun tooltip, non un tooltip inventato.
         const item = items[params.seriesIndex];
         if (!item) return "";
         return `${escapeLabel(item.short ?? item.label)}: ${formatCompactMoney(item.value)} · ${decimalFormatter.format((item.value / total) * 100)}%`;
-      },
-      backgroundColor: siteTheme().card,
-      borderColor: siteTheme().axisLine,
-      borderWidth: 1,
-      borderRadius: 4,
-      padding: [8, 12],
-      extraCssText: `box-shadow: ${siteTheme().elevationMedium};`,
-      textStyle: { color: siteTheme().ink, fontSize: 12, fontFamily: siteTheme().fontSans }
+      }
     },
     series: items.map((item, index) => {
       const share = item.value / total;
+      // L'indice è già ridotto con il modulo su una tupla non vuota, quindi il colore c'è
+      // sempre: il ?? serve solo perché il tipo dell'accesso a indice non lo sa.
+      const fill = tileFill(
+        theme,
+        { color: stackColors()[index % STACK_STEPS] ?? theme.primary, text: theme.stackText[index % STACK_STEPS] ?? theme.ink },
+        item.key === selectedKey
+      );
       return {
         name: item.short ?? item.label,
         type: "bar",
         stack: "totale",
-        barWidth: 72,
+        barWidth: theme.chart.stack,
         cursor: "pointer",
         data: [item.value],
         itemStyle: {
-          // L'indice è già ridotto con il modulo su una tupla non vuota, quindi il colore c'è
-          // sempre: il ?? serve solo perché il tipo dell'accesso a indice non lo sa.
-          color: stackColors()[index % STACK_STEPS] ?? siteTheme().primary,
-          borderColor: item.key === selectedKey ? siteTheme().white : siteTheme().onDarkBorder,
-          borderWidth: item.key === selectedKey ? 3 : 1,
-          borderRadius: items.length === 1 ? 18 : index === 0 ? [18, 0, 0, 18] : index === items.length - 1 ? [0, 18, 18, 0] : 0
+          color: fill.color,
+          ...tileSeam(theme),
+          borderRadius: tileRadius(theme, index, items.length)
         },
         label: {
           show: !narrow && share >= 0.16,
           // Il colore del testo dentro un tassello sta nel foglio di stile, un valore per gradino:
           // nel tema chiaro i primi due sono bianchi e il terzo scuro, nel tema scuro sono tutti e tre
-          // scuri, perche' li' i tasselli sono azzurri chiari. Scritto qui sarebbe una scelta di
-          // colore presa in TypeScript, che il secondo tema rende sbagliata in silenzio.
-          color: siteTheme().stackText[index % STACK_STEPS] ?? siteTheme().ink,
-          fontSize: 12,
-          fontWeight: 700,
+          // scuri, perche' li' i tasselli sono azzurri chiari; sul tassello scelto è --on-selected.
+          // Scritto qui sarebbe una scelta di colore presa in TypeScript, che il secondo tema rende
+          // sbagliata in silenzio.
+          ...chartName(theme, true, fill.text),
           overflow: "truncate",
           width: 150,
           formatter: () => item.short ?? item.label
@@ -765,27 +868,41 @@ export function mountStackedBar(
       // rimosso dal DOM non deve rimontare la scena vecchia su quella nuova.
       if (!container.isConnected) return;
       chart.resize();
-      const isNarrow = container.clientWidth > 0 && container.clientWidth < 560;
+      const isNarrow = container.clientWidth > 0 && container.clientWidth < siteTheme().chart.stackNames;
       const meta = ctx.chartStacks.get(container);
       if (isNarrow !== meta?.narrow) meta?.remount();
     }).observe(container);
   }
 }
 
+// La quota di una voce sul totale delle barre, come la si legge sulla barra.
+function categoryShare(item: CategoryBarItem, total: number): string {
+  return `${decimalFormatter.format((item.value / total) * 100)}%`;
+}
+
 // Barre orizzontali ECharts per la scomposizione in categorie (finanziamento pensioni,
-// strumenti/detentori/durate del debito). Il tocco su una barra o sulla sua etichetta
-// apre la spiegazione nel riquadro sotto il grafico.
+// strumenti/detentori/durate del debito). Ogni cifra ha un posto solo: la quota sulla barra, con
+// la riga sotto che dice che è un calcolo del portale; l'importo nel pulsante della voce; il
+// riquadro spiega la voce scelta senza ripetere né l'una né l'altro. Prima la stessa cifra
+// compariva fino a quattro volte in una scheda. Il tocco su una barra o sul suo pulsante sceglie
+// la voce.
 export function categoryBarStage(items: readonly CategoryBarItem[], selected: CategoryBarItem, ariaLabel: string, key = "slice"): string {
   const total = items.reduce((sum, item) => sum + item.value, 0) || 1;
-  // Il grafico ECharts è un'immagine sola: senza questi pulsanti la scelta di una voce
-  // passerebbe solo dal click, e su schermo stretto la barra mostra la sola percentuale.
+  // Il grafico ECharts è un'immagine sola: senza questi pulsanti la scelta di una voce passerebbe
+  // solo dal click, e l'importo non si leggerebbe da nessuna parte.
   const legend = items
     .map(
       item =>
-        `<button type="button" data-stage-key="${escapeHtml(key)}" data-stage-value="${escapeHtml(item.key)}" aria-pressed="${item.key === selected.key}"><b>${escapeHtml(item.short)}</b><span>${escapeHtml(formatCompactMoney(item.value))} · ${escapeHtml(decimalFormatter.format((item.value / total) * 100))}%</span></button>`
+        `<button type="button" data-stage-key="${escapeHtml(key)}" data-stage-value="${escapeHtml(item.key)}" aria-pressed="${item.key === selected.key}"><b>${escapeHtml(item.short)}</b><span>${escapeHtml(formatCompactMoney(item.value))}</span></button>`
     )
     .join("");
-  return `<div class="stage-echart analysis-echart stage-echart-bars" role="img" aria-label="${escapeHtml(ariaLabel)}. ${escapeHtml(t`Ogni voce è anche un pulsante qui sotto, con importo e quota.`)}" style="height:${items.length * 52 + 30}px"></div><div class="bar-list-legend">${legend}</div><div class="bar-list-detail"><b>${escapeHtml(selected.short)} · ${escapeHtml(formatCompactMoney(selected.value))}</b><p>${escapeHtml(selected.label)}</p></div>`;
+  // Chi usa uno screen reader sente le quote dall'immagine, come chi guarda le legge sulle barre.
+  const shares = items.map(item => `${item.short ?? item.label} ${categoryShare(item, total)}`).join(", ");
+  const label = `${ariaLabel}. ${t`Quote sul totale, calcolo del portale: ${shares}.`} ${t`Ogni voce è anche un pulsante qui sotto, con il suo importo.`}`;
+  // Sullo schermo largo i pulsanti stanno su una riga fino a cinque voci, oltre su due righe pari
+  // (sei: 3+3, sette: 4+3), invece di lasciarne uno da solo sotto gli altri (4+1).
+  const columns = items.length <= 5 ? items.length : Math.ceil(items.length / 2);
+  return `<div class="stage-echart analysis-echart stage-echart-bars" role="img" aria-label="${escapeHtml(label)}" style="height:${items.length * 52 + 30}px"></div><p class="bar-list-note">${t`Quote sul totale: calcolo del portale.`}</p><div class="bar-list-legend" style="--bar-columns:${columns}">${legend}</div><div class="bar-list-detail"><p>${escapeHtml(selected.label)}</p></div>`;
 }
 
 export function mountCategoryBars(
@@ -800,10 +917,13 @@ export function mountCategoryBars(
   if (!library || node === null) return;
   const container = mustBe(node, HTMLElement, ".stage-echart");
   const chart = chartFor(library, container);
+  const theme = siteTheme();
   const total = items.reduce((sum, item) => sum + item.value, 0) || 1;
-  // Su contenitori stretti "1063,2 mld € · 34,3%" non sta né dentro né fuori dalla barra:
-  // resta solo la percentuale, l'importo completo è nel riquadro di spiegazione e nei numeri sotto.
-  const narrow = container.clientWidth > 0 && container.clientWidth < 520;
+  // Sotto la soglia stretta le barre si assottigliano (--chart-bar-compact): attraversandola, il
+  // ResizeObserver qui sotto ridisegna con lo spessore nuovo. La zona di tocco prende lo stesso
+  // spessore, così resta sovrapposta alla barra che copre (barGap "-100%").
+  const narrow = container.clientWidth > 0 && container.clientWidth < theme.chart.narrow;
+  const thickness = barThickness(theme, container.clientWidth);
   chart.setOption({
     animation: false,
     grid: { left: 8, right: 12, top: 8, bottom: 8, containLabel: true },
@@ -815,16 +935,17 @@ export function mountCategoryBars(
       data: items.map(item => item.short ?? item.label),
       axisLine: { show: false },
       axisTick: { show: false },
-      axisLabel: { color: siteTheme().ink, fontFamily: siteTheme().fontSans, fontWeight: 700, fontSize: 12 }
+      axisLabel: chartName(theme, true)
     },
     tooltip: { show: false },
     series: [
       {
         type: "bar",
-        barWidth: 24,
+        barWidth: thickness,
         cursor: "pointer",
         showBackground: true,
-        backgroundStyle: { color: siteTheme().trackFill, borderRadius: 999 },
+        // La traccia è il totale, cioè il cento per cento: stessa punta della barra, fondo dritto.
+        backgroundStyle: { color: theme.trackFill, borderRadius: barRadius(theme, total) },
         data: items.map(item => {
           // L'etichetta sta fuori a destra, tranne sulle barre che occupano quasi tutta la
           // traccia, dove fuori non ci starebbe. Il confronto è sul totale, cioè sul fondo
@@ -832,22 +953,28 @@ export function mountCategoryBars(
           // finiva "dentro" pur essendo lunga pochi pixel, e a 390px l'importo si sovrapponeva
           // al nome della voce (")0,0%" su "Banche italiane").
           const inside = item.value / total > 0.72;
+          // La barra scelta è --selected, e la cifra scritta dentro prende --on-selected: sono due
+          // riempimenti diversi, e nel tema scuro restano due.
+          const selected = item.key === selectedKey;
           return {
             value: item.value,
-            itemStyle: { color: item.key === selectedKey ? siteTheme().selected : siteTheme().primary, borderRadius: 999 },
-            label: { position: inside ? "insideRight" : "right", color: inside ? siteTheme().onPrimary : siteTheme().ink, distance: inside ? 10 : 5 }
+            itemStyle: { color: selected ? theme.selected : theme.primary, borderRadius: barRadius(theme, item.value) },
+            label: {
+              position: inside ? "insideRight" : "right",
+              color: inside ? (selected ? theme.onSelected : theme.onPrimary) : theme.ink,
+              distance: inside ? 10 : 5
+            }
           };
         }),
         label: {
           show: true,
-          fontWeight: 700,
-          fontSize: 12,
+          ...chartName(theme, true),
           formatter: (params: EChartsLabelParams): string => {
             // Barra senza voce corrispondente: resta senza etichetta, meglio muta che finta.
             const item = items[params.dataIndex];
             if (!item) return "";
-            const share = `${decimalFormatter.format((item.value / total) * 100)}%`;
-            return narrow ? share : `${formatCompactMoney(item.value)} · ${share}`;
+            // Sulla barra la quota, a ogni larghezza: l'importo sta nel pulsante della voce, sotto.
+            return categoryShare(item, total);
           }
         }
       },
@@ -855,7 +982,7 @@ export function mountCategoryBars(
         // Zona di tocco invisibile larga quanto tutta la riga: una barra dell'1,8%
         // sarebbe altrimenti quasi impossibile da centrare col dito.
         type: "bar",
-        barWidth: 24,
+        barWidth: thickness,
         barGap: "-100%",
         z: 10,
         cursor: "pointer",
@@ -891,9 +1018,67 @@ export function mountCategoryBars(
       chart.resize();
       // Ruotando il telefono o ridimensionando la finestra il formato delle etichette
       // (solo percentuale vs importo completo) va ricalcolato.
-      const isNarrow = container.clientWidth > 0 && container.clientWidth < 520;
+      const isNarrow = container.clientWidth > 0 && container.clientWidth < siteTheme().chart.narrow;
       const meta = ctx.chartCategoryBars.get(container);
       if (isNarrow !== meta?.narrow) meta?.remount();
     }).observe(container);
   }
+}
+
+// ---------------------------------------------------------------------------
+// L'interruttore «In euro di oggi»
+// ---------------------------------------------------------------------------
+
+export interface EuroSwitchOptions {
+  // Che cosa mostra la scheda. null quando la scena non lo dichiara: niente interruttore e niente
+  // frase, perché non si afferma una cosa che nessuno ha detto.
+  readonly kind: SceneAmounts | null;
+  // Acceso o spento adesso. Lo stato non vive qui: è uno per pagina e sta in AppState.valueMode.
+  readonly checked: boolean;
+  readonly onChange: (checked: boolean) => void;
+}
+
+// «In euro di oggi»: un interruttore, non un'altra voce della misura. La rivalutazione è un sì o
+// un no che vale per tutte le schede in euro della pagina, e la frase sotto l'etichetta lo dice
+// prima del tocco: sembra un comando della scheda, e non lo è. Sta sotto la riga di lettura, dove
+// il lettore sta già guardando le cifre che cambia. Sulle schede in quota o in conteggio al suo
+// posto c'è la riga che dice perché non c'è, invece di un comando spento che non si capisce.
+export function mountEuroSwitch(host: HTMLElement | null, options: EuroSwitchOptions): void {
+  if (!host) return;
+  const { kind, checked, onChange } = options;
+  if (kind === null) {
+    host.replaceChildren();
+    host.hidden = true;
+    // Il segno dice che cosa c'è dentro: svuotato l'ospite, lasciarlo a "euro" farebbe credere al
+    // giro dopo che l'interruttore ci sia ancora, e la ricerca di .euro-switch si fermerebbe.
+    delete host.dataset["euroHost"];
+    return;
+  }
+  host.hidden = false;
+  if (kind !== "euro") {
+    host.dataset["euroHost"] = kind;
+    host.classList.remove("euro-switch-row");
+    host.classList.add("euro-note");
+    host.textContent =
+      kind === "share"
+        ? t`Una quota non cambia con l’inflazione: questa scheda resta uguale.`
+        : t`Questa scheda conta persone, non euro: l’inflazione non la cambia.`;
+    return;
+  }
+  // Il markup si scrive una volta sola: le schede si ridisegnano a ogni movimento del puntatore
+  // sul grafico, e riscriverlo porterebbe via il fuoco dall'interruttore appena premuto.
+  if (host.dataset["euroHost"] !== "euro") {
+    host.dataset["euroHost"] = "euro";
+    host.classList.remove("euro-note");
+    host.classList.add("euro-switch-row");
+    host.innerHTML = `<button type="button" class="euro-switch" role="switch"><span class="euro-switch-label"><b>${t`In euro di oggi`}</b><small>${t`Vale per tutte le schede in euro di questa pagina`}</small></span><span class="euro-switch-track" aria-hidden="true"><span class="euro-switch-knob"></span></span></button>`;
+  }
+  // La proprietà e non addEventListener: onChange arriva nuovo a ogni render mentre il markup
+  // resta quello della prima volta, e un ascoltatore aggiunto una volta resterebbe legato al primo.
+  host.onclick = (event): void => {
+    const button = mustBe(event.target, Element, "bersaglio del click sull’interruttore degli euro").closest(".euro-switch");
+    if (!button) return;
+    onChange(button.getAttribute("aria-checked") !== "true");
+  };
+  mustBe(host.querySelector(".euro-switch"), HTMLButtonElement, ".euro-switch").setAttribute("aria-checked", String(checked));
 }

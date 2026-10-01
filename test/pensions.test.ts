@@ -14,6 +14,7 @@ import {
 import { isPensionsSnapshot, type PensionsSnapshot, type PensionReceiptsRow, type PensionExpenditureRow } from "../src/site/types.ts";
 import { SnapshotShapeError } from "../scripts/errors.ts";
 import { must } from "../src/site/errors.ts";
+import { EN } from "../src/site/i18n/en.ts";
 
 // Lo snapshot su disco ha colonne (entrate, spesa) che possono mancare per un anno:
 // mergeYearRows aggiunge una colonna solo quando la serie Eurostat ha quell'anno. Il tipo
@@ -119,6 +120,28 @@ void test("buildSnapshot copre il periodo dichiarato e cita Eurostat, non BDAP",
   }
 });
 
+// La pagina segna sul grafico dei beneficiari un'interruzione di serie solo se Eurostat la
+// dichiara: per saperlo il flag deve arrivare nello snapshot. Gli altri flag delle altre tabelle
+// restano fuori, come prima.
+void test("buildSnapshot tiene i flag di Eurostat sui beneficiari, e solo dove Eurostat li mette", () => {
+  const flagFor = (id: string): string | null => (id === "beneficiariesOldAge" ? "b" : id === "expenditureTotal" ? "p" : null);
+  const seriesByMeasure: PensionSeriesByMeasure = Object.fromEntries(
+    SOURCE_DATASETS.map((item): readonly [string, readonly EurostatObservation[]] => [
+      item.id,
+      [
+        { year: 2022, value: 100, flag: null },
+        { year: 2023, value: 110, flag: flagFor(item.id) }
+      ]
+    ])
+  );
+  const snapshot = buildSnapshot(seriesByMeasure);
+  const [definitive, flagged] = snapshot.beneficiaries;
+  assert.equal(must(definitive, "beneficiari 2022").flags, undefined, "un anno senza flag non porta la chiave");
+  assert.deepEqual(must(flagged, "beneficiari 2023").flags, { oldAge: "b" });
+  const spending = must(snapshot.expenditure[1], "spesa 2023");
+  assert.equal("flags" in spending, false, "la spesa non porta flag");
+});
+
 async function readPensionsSnapshot(): Promise<PensionsSnapshot> {
   const path = fileURLToPath(new URL("../public/data/pensions.json", import.meta.url));
   const parsed: unknown = JSON.parse(await readFile(path, "utf8"));
@@ -172,16 +195,62 @@ void test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP
   );
 });
 
-void test("la pagina delle pensioni espone il mazzo di domande e il pannello interattivo", async () => {
-  const html = await readFile(new URL("../public/pensioni.html", import.meta.url), "utf8");
-  assert.match(html, /id="pensioni"/);
-  assert.match(html, /id="value-mode-switch"/);
-  assert.match(html, /id="pensions-deck"/);
-  assert.match(html, /id="pensions-playground"/);
-  assert.match(html, /id="pensions-playground-stage"/);
-  assert.match(html, /id="pensions-playground-readout"/);
-  assert.match(html, /id="pensions-playground-source"/);
-  assert.match(html, /id="pension-chart"/, "la scheda fissa «Quanto pesano le pensioni?» deve vivere qui, non più su Analisi");
+// La pagina apre con la domanda del menu e la frase-risposta, poi la spesa complessiva, chi la
+// paga e chi la riceve in tre schede sempre aperte; la missione del bilancio e le previsioni di
+// popolazione restano raggiungibili in due dettagli. Niente mazzo né righe di ancore sotto la
+// prima scheda: sarebbero un secondo modo di navigare la pagina.
+void test("la pagina delle pensioni apre con la risposta e tiene schede e dettagli raggiungibili", async () => {
+  for (const page of ["../public/pensioni.html", "../public/en/pensioni.html"]) {
+    const html = await readFile(new URL(page, import.meta.url), "utf8");
+    assert.match(html, /id="pensioni"/);
+    assert.match(html, /<b id="pensioni-intro-answer"><\/b>/, `${page}: la frase-risposta la scrive il codice dai dati`);
+    assert.match(html, /ESSPROS \([^)]+\)/, `${page}: ESSPROS spiegato fra parentesi la prima volta`);
+    assert.doesNotMatch(html, /id="value-mode-switch"/, `${page}: il comando in cima alla pagina è l’interruttore dentro le schede`);
+    assert.doesNotMatch(html, /id="pensions-deck"|role="tablist"|class="section-links"/, `${page}: niente mazzo né ancore sotto la prima scheda`);
+    for (const id of ["pensions-playground", "pensions-funding", "pensions-pensioners", "pensions-retirement"]) {
+      for (const part of ["stage", "readout", "controls", "boundary", "source", "euro"])
+        assert.match(html, new RegExp(`id="${id}-${part}"`), `${page}: #${id}-${part}`);
+    }
+    assert.match(html, /id="pension-chart"/, "la scheda fissa «Quanto costano le pensioni nel bilancio dello Stato?» deve vivere qui, non più su Analisi");
+    assert.match(html, /id="pension-euro"/);
+    const order = [
+      "pensioni-intro-answer",
+      "pensions-playground",
+      "pensions-funding",
+      "pensions-pensioners",
+      "pension-state-detail",
+      "pension-projections"
+    ].map(id => html.indexOf(`id="${id}"`));
+    assert.deepEqual(
+      order,
+      [...order].sort((left, right) => left - right),
+      `${page}: risposta, spesa, finanziamento, beneficiari, poi i due dettagli`
+    );
+    assert.ok(!order.includes(-1));
+  }
+});
+
+// Nella scelta di una scena (e quindi nell'URL, e nel link dell'altra lingua) stanno solo le scelte
+// del lettore. Con i valori di partenza scritti nella scelta, il link IT/EN di una pagina mai
+// toccata portava ?scene=spend, e quello di chi aveva scelto un anno portava anche ?voce=contributions.
+void test("le scene delle pensioni non scrivono i valori di partenza nella scelta del lettore", async () => {
+  const source = await readFile(new URL("../src/site/app/pensions.ts", import.meta.url), "utf8");
+  const calls = [...source.matchAll(/pensionSelection\(ctx, "[a-z]+"([^)]*)\)/g)];
+  assert.equal(calls.length, 4, "una chiamata per scena");
+  for (const call of calls) assert.equal(call[1], "", `${call[0]}: i valori di partenza si leggono con un ripiego, non si scrivono nella scelta`);
+  assert.doesNotMatch(source, /\.\.\.defaults/, "nessuna scelta nasce dai valori di partenza");
+});
+
+// Il titolo della pagina è la domanda del menu, parola per parola, in tutte e due le lingue: chi
+// arriva dal menu ritrova la domanda che ha scelto.
+void test("il titolo di /pensioni è la domanda del menu, in italiano e in inglese", async () => {
+  const question = "Quanto costano le pensioni e chi le paga?";
+  const nav = await readFile(new URL("../src/site/app/nav.ts", import.meta.url), "utf8");
+  assert.match(nav, new RegExp(`href: "/pensioni",[\\s\\S]{0,120}question: t\`${question.replace(/[?]/g, "\\?")}\``), "la domanda è quella di NAV_LINKS");
+  const italian = await readFile(new URL("../public/pensioni.html", import.meta.url), "utf8");
+  const english = await readFile(new URL("../public/en/pensioni.html", import.meta.url), "utf8");
+  assert.equal(/<h1[^>]*>([^<]*)<\/h1>/.exec(italian)?.[1], question);
+  assert.equal(/<h1[^>]*>([^<]*)<\/h1>/.exec(english)?.[1], EN[question]);
 });
 
 // Come per il debito: gli asset restano locali, ma la citazione deve poter puntare alla fonte

@@ -1,0 +1,193 @@
+// La fila degli anni sotto un grafico: gli ultimi tre anni a un tocco, «Tutti gli anni» per gli
+// altri, e «Confronta due anni» con i due campi Da e A. È la versione da tastiera e da dito di
+// quello che il grafico fa già con il puntatore (toccare un anno, trascinare da un anno all'altro):
+// su un telefono il trascinamento non lo scopre nessuno, e un anno lontano non si centra col dito.
+// La disegna renderEchartsTimeLine sotto le serie storiche con l'anatomia delle schede, e
+// mountPlayground sotto le scene che dichiarano view.year (la barra delle entrate di /pensioni).
+import { mustBe } from "../errors.ts";
+import type { CompareRange } from "../context.ts";
+import { t } from "./i18n.ts";
+
+interface YearControlOptions {
+  readonly years: readonly number[];
+  readonly selected: number | null;
+  // null dove il confronto non ha senso (una barra di un anno solo): il comando non si disegna.
+  readonly compare: CompareRange | null;
+  readonly onSelect: ((year: number) => void) | null;
+  readonly onCompare: ((range: CompareRange | null) => void) | null;
+}
+
+// Dove si apre l'elenco di tutti gli anni: sul telefono una finestra dal basso (<dialog>), sullo
+// schermo largo un riquadro sotto il pulsante (popover). Senza la Popover API (Safari prima della
+// 17, Firefox prima della 125, Chrome prima della 114) il riquadro non si apre, e chiederne lo stato
+// con :popover-open fa un errore: lì si usa la finestra anche sullo schermo largo, e il foglio di
+// stile nasconde il riquadro (@supports not selector(:popover-open)).
+export type YearPickerSurface = "dialog" | "popover";
+
+export function yearPickerSurface(popoverSupported: boolean, phone: boolean): YearPickerSurface {
+  return popoverSupported && !phone ? "popover" : "dialog";
+}
+
+export function createYearControls(container: HTMLElement): HTMLElement {
+  const host = document.createElement("div");
+  host.className = "timeline-controls";
+  container.after(host);
+  return host;
+}
+
+// Il markup si scrive solo quando cambia la serie degli anni: le schede si ridisegnano a ogni
+// movimento del puntatore sul grafico, e riscrivere qui porterebbe via il fuoco dal pulsante
+// appena premuto. A ogni giro cambiano solo aria-pressed, i campi del confronto e i gestori.
+export function mountYearControls(host: HTMLElement, options: YearControlOptions): void {
+  const { years, selected, compare, onSelect, onCompare } = options;
+  host.hidden = years.length < 2;
+  if (host.hidden) return;
+  const popoverSupported = "showPopover" in HTMLElement.prototype;
+  const popoverOpen = (node: HTMLElement): boolean => popoverSupported && node.matches(":popover-open");
+  const signature = years.join(",");
+  if (host.dataset["years"] !== signature) {
+    const previous = host.querySelector("dialog");
+    if (previous instanceof HTMLDialogElement && previous.open) previous.close();
+    const previousPopover = host.querySelector("[popover]");
+    if (previousPopover instanceof HTMLElement && popoverOpen(previousPopover)) previousPopover.hidePopover();
+    host.dataset["years"] = signature;
+    const choices = years.map(year => `<option value="${year}">${year}</option>`).join("");
+    const yearButton = (year: number): string => `<button type="button" class="year-chip" data-year="${year}" aria-pressed="false">${year}</button>`;
+    const pickerContent = `<div class="year-picker-head"><b>${t`Tutti gli anni`}</b><button type="button" class="year-picker-close" data-years-close aria-label="${t`Chiudi l’elenco degli anni`}">×</button></div>
+      <div class="year-grid" role="group" aria-label="${t`Anno`}">${[...years].reverse().map(yearButton).join("")}</div>`;
+    // Il pannello con tutti gli anni c'è due volte: sul telefono è una finestra dal basso
+    // (<dialog>, showModal), sullo schermo largo un riquadro sotto il pulsante (popover). Stanno
+    // tutti e due nello strato superiore del browser, fuori dal ritaglio della scheda.
+    host.innerHTML = `<div class="recent-years" role="group" aria-label="${t`Anno`}">
+      ${years.slice(-3).map(yearButton).join("")}
+      <button type="button" class="timeline-action" data-all-years aria-haspopup="dialog"><span data-all-years-label>${t`Tutti gli anni`}</span> <span aria-hidden="true">▾</span></button>
+    </div>
+    <button type="button" class="timeline-action" data-compare-start aria-expanded="false">${t`Confronta due anni`}</button>
+    <div class="compare-fields" hidden>
+      <label class="field-box"><span>${t`Da`}</span><select data-compare-from>${choices}</select></label>
+      <label class="field-box"><span>${t`A`}</span><select data-compare-to>${choices}</select></label>
+      <button type="button" class="timeline-action" data-compare-exit>${t`Esci dal confronto`}</button>
+    </div>
+    <dialog class="year-picker" data-year-picker aria-label="${t`Tutti gli anni`}">${pickerContent}</dialog>
+    <div popover="manual" role="dialog" class="year-picker" data-year-picker aria-label="${t`Tutti gli anni`}">${pickerContent}</div>`;
+  }
+  const dialog = mustBe(host.querySelector("dialog"), HTMLDialogElement, "selettore degli anni");
+  const popover = mustBe(host.querySelector("[popover]"), HTMLElement, "riquadro degli anni");
+  const opener = mustBe(host.querySelector("[data-all-years]"), HTMLButtonElement, "Tutti gli anni");
+  const start = mustBe(host.querySelector("[data-compare-start]"), HTMLButtonElement, "Confronta due anni");
+  const fields = mustBe(host.querySelector(".compare-fields"), HTMLElement, "campi del confronto");
+  const from = mustBe(host.querySelector("[data-compare-from]"), HTMLSelectElement, "anno di partenza del confronto");
+  const to = mustBe(host.querySelector("[data-compare-to]"), HTMLSelectElement, "anno di arrivo del confronto");
+  fields.hidden = compare === null;
+  start.hidden = onCompare === null || compare !== null;
+  start.setAttribute("aria-expanded", String(compare !== null));
+  if (compare) {
+    const first = Math.min(compare.from, compare.to);
+    const last = Math.max(compare.from, compare.to);
+    from.value = String(years[first]);
+    to.value = String(years[last]);
+    // Da non può superare A: gli anni che romperebbero l'ordine si spengono invece di sparire,
+    // così l'elenco resta lo stesso nei due campi.
+    [...from.options].forEach((option, index) => {
+      option.disabled = index >= last;
+    });
+    [...to.options].forEach((option, index) => {
+      option.disabled = index <= first;
+    });
+  }
+  opener.disabled = !onSelect;
+  host.querySelectorAll("[data-year]").forEach(node => {
+    const button = mustBe(node, HTMLButtonElement, "pulsante dell'anno");
+    button.setAttribute("aria-pressed", String(Number(button.dataset["year"]) === selected));
+    button.disabled = !onSelect;
+  });
+  const closePicker = (): void => {
+    const wasOpen = dialog.open || popoverOpen(popover);
+    if (dialog.open) dialog.close();
+    if (popoverOpen(popover)) popover.hidePopover();
+    if (wasOpen) opener.focus({ preventScroll: true });
+  };
+  const outside = (event: PointerEvent): void => {
+    if (event.target instanceof Node && !popover.contains(event.target) && !opener.contains(event.target)) closePicker();
+  };
+  const resized = (): void => {
+    closePicker();
+  };
+  const close = (): void => {
+    document.removeEventListener("pointerdown", outside);
+    window.removeEventListener("resize", resized);
+    opener.focus({ preventScroll: true });
+  };
+  const open = (): void => {
+    if (dialog.open || popoverOpen(popover)) return;
+    dialog.onclose = close;
+    popover.ontoggle = () => {
+      if (!popoverOpen(popover)) close();
+    };
+    window.addEventListener("resize", resized);
+    let active: HTMLElement;
+    if (yearPickerSurface(popoverSupported, matchMedia("(max-width: 767px)").matches) === "dialog") {
+      dialog.showModal();
+      active = dialog;
+    } else {
+      // Il riquadro si apre sotto il pulsante e resta dentro la finestra: la posizione si calcola
+      // dal pulsante, che è l'unica cosa che il foglio di stile non può sapere, e dalla misura
+      // del riquadro, che esiste solo dopo che si è aperto.
+      popover.showPopover();
+      const box = opener.getBoundingClientRect();
+      popover.style.left = `${Math.max(8, Math.min(box.left, innerWidth - popover.offsetWidth - 8))}px`;
+      popover.style.top = `${Math.max(8, Math.min(box.bottom + 8, innerHeight - popover.offsetHeight - 8))}px`;
+      active = popover;
+      document.addEventListener("pointerdown", outside);
+    }
+    const selectedButton = active.querySelector('[aria-pressed="true"]');
+    if (selectedButton instanceof HTMLElement) selectedButton.focus();
+  };
+  const dismiss = (event: KeyboardEvent): void => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closePicker();
+    }
+  };
+  dialog.onkeydown = dismiss;
+  popover.onkeydown = dismiss;
+  // I gestori si assegnano come proprietà e non con addEventListener: il markup resta quello
+  // della prima volta, ma onSelect e onCompare arrivano nuovi a ogni render, e un ascoltatore
+  // aggiunto una volta sola resterebbe legato al primo.
+  host.onclick = event => {
+    const button = event.target instanceof Element ? event.target.closest("button") : null;
+    if (!(button instanceof HTMLButtonElement)) return;
+    const year = button.dataset["year"];
+    if (year !== undefined) {
+      onSelect?.(Number(year));
+      closePicker();
+      // Una scelta deliberata va nell'URL subito, come Condividi: i movimenti del puntatore no.
+      document.dispatchEvent(new Event("capturepagestate"));
+    } else if (button.hasAttribute("data-all-years")) open();
+    else if (button.hasAttribute("data-years-close")) closePicker();
+    else if (button.hasAttribute("data-compare-start")) {
+      const end = Math.max(1, selected === null ? years.length - 1 : years.indexOf(selected));
+      onCompare?.({ from: Math.max(0, end - 1), to: end });
+      from.focus();
+    } else if (button.hasAttribute("data-compare-exit")) {
+      onCompare?.(null);
+      start.focus();
+    }
+  };
+  const change = (): void => {
+    const first = years.indexOf(Number(from.value));
+    const last = years.indexOf(Number(to.value));
+    if (first >= 0 && last >= 0) onCompare?.({ from: first, to: last });
+  };
+  from.onchange = change;
+  to.onchange = change;
+  // L'anno scelto può stare fuori dagli ultimi tre (un link con ?anno=2020): allora è il pulsante
+  // che apre l'elenco a mostrarlo, pieno come un anno scelto, invece di nessuna pillola premuta e
+  // «Tutti gli anni» come se non ci fosse una scelta.
+  const chosenElsewhere = selected !== null && years.includes(selected) && !years.slice(-3).includes(selected);
+  mustBe(opener.querySelector("[data-all-years-label]"), HTMLElement, "etichetta di Tutti gli anni").textContent = chosenElsewhere
+    ? String(selected)
+    : t`Tutti gli anni`;
+  opener.toggleAttribute("data-chosen", chosenElsewhere);
+  opener.setAttribute("aria-label", selected === null ? t`Tutti gli anni` : t`Tutti gli anni, scelto il ${selected}`);
+}

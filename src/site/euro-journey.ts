@@ -30,7 +30,8 @@ import {
   type SavingsPoint,
   type StepId
 } from "./euro-journey-model.ts";
-import { chartTooltip, fillScrollTable, initChart, keepChartFitted } from "./chart-frame.ts";
+import { fillScrollTable, initChart, keepChartFitted } from "./chart-frame.ts";
+import { chartTooltip } from "./chart-theme.ts";
 import { assertNever, must, mustBe } from "./errors.ts";
 import { echartsLibrary } from "./echarts.ts";
 import type { EChartsAxis, EChartsAxisTooltipParams, EChartsInstance, EChartsSeries } from "./echarts.ts";

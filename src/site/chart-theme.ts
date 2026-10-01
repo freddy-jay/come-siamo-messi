@@ -1,0 +1,364 @@
+// Il tema dei grafici: l'unico posto in cui si decide come appare un grafico del sito. Testi,
+// tooltip, assi, griglia, linee, punti, barre, linee di riferimento e fasce nascono qui, dalla
+// tavolozza di theme.ts e dalla geometria del blocco :root di styles.css (--chart-*). Le pagine
+// descrivono i dati e scelgono un ruolo ("la linea dell'Italia", "il punto scelto"), mai un numero
+// o un colore.
+//
+// Prima ogni modulo si scriveva i suoi valori e le pagine erano scivolate l'una dall'altra: la
+// classifica di /europa, il sankey della home e le barre delle regioni scrivevano nel carattere di
+// ripiego del browser, a 12,5, 13 e 15px; il tooltip di /europa restava bianco nel tema scuro;
+// /regioni animava le barre e disegnava la legenda dentro la tela; le linee andavano da 2 a 3px e i
+// punti da 4 a 12. test/chart-theme.test.ts tiene la regola: fuori da qui nessun modulo scrive più
+// una dimensione di carattere, un peso, uno spessore, una misura di punto o un raggio.
+//
+// Il modulo è puro: riceve la tavolozza come argomento e a tempo di esecuzione importa solo
+// errors.ts. Serve perché come-va.ts lo importa staticamente e arriva anche in Node (i test
+// prendono da lì le funzioni sui governi), dove theme.ts, che legge il DOM, non si carica.
+
+import { assertNever } from "./errors.ts";
+import type { Theme } from "./theme.ts";
+import type { EChartsGrid, EChartsItemStyle, EChartsLabel, EChartsLineStyle, EChartsMarkLine, EChartsMarkLineItem, EChartsTooltip } from "./echarts.ts";
+
+// I pesi dentro i grafici. Titillium ha 400, 600 e 700; Roboto Mono solo 400 e 500: un peso
+// diverso il browser lo simulerebbe ingrossando le lettere (era successo con l'800 dei nomi dei
+// governi su /lavoro).
+const WEIGHT = { name: 600, strong: 700, number: 400, column: 500 } as const;
+
+// Il filo del fondo intorno a un testo che sta sopra le linee: il nome di un governo sopra la sua
+// fascia, il numero accanto al punto scelto. Senza, una linea passa dentro le cifre.
+const HALO = 3;
+
+// La linea di riferimento: un tratteggio da 2px sopra un alone del fondo da 6px, così il grigio
+// resta leggibile anche dove passa sopra una barra scura.
+const REFERENCE = { halo: 6, line: 2, z: 6 } as const;
+
+// Un'interruzione di serie: tratteggio sottile e smorzato nel colore della previsione, perché dice
+// "qui la serie cambia", non è un dato.
+const SERIES_BREAK = { width: 1.5, opacity: 0.6 } as const;
+
+// Le linee di struttura (lo zero, il confine fra due governi) sono il tratto più sottile.
+const STRUCTURE_WIDTH = 1;
+
+// Il filo fra un tassello e l'altro della barra a tasselli.
+const TILE_SEAM = 1;
+
+// Oltre questo numero di punti, su un grafico più stretto di --chart-band-names, i punti dei paesi
+// scendono di un pixel: altrimenti a 390px si toccano.
+const DENSE_POINTS = 25;
+
+// ---------------------------------------------------------------------------
+// Il testo
+// ---------------------------------------------------------------------------
+
+// Un testo dentro il grafico: sempre a --chart-font-size (12px). Va bene per le etichette, per le
+// tacche degli assi, per i pezzi di un'etichetta scritta a blocchi (rich) e per i titoli.
+export interface ChartFont {
+  readonly color: string;
+  readonly fontFamily: string;
+  readonly fontSize: number;
+  readonly fontWeight: number;
+}
+
+// I nomi (paesi, regioni, voci, fasce, titoli dei pannelli) in Titillium: 600, e 700 per il
+// soggetto, cioè l'Italia, la voce scelta, l'etichetta che il grafico vuole far leggere per prima.
+export function chartName(theme: Theme, strong = false, color: string = theme.ink): ChartFont {
+  return { color, fontFamily: theme.fontSans, fontSize: theme.chart.fontSize, fontWeight: strong ? WEIGHT.strong : WEIGHT.name };
+}
+
+// I numeri che si incolonnano in Roboto Mono: 400 sulle tacche degli assi, 500 nelle colonne di
+// valori accanto alle barre e nella cifra sotto un nome.
+export function chartNumber(theme: Theme, column = false, color: string = column ? theme.ink : theme.axisText): ChartFont {
+  return { color, fontFamily: theme.fontMono, fontSize: theme.chart.fontSize, fontWeight: column ? WEIGHT.column : WEIGHT.number };
+}
+
+// Lo stesso testo scritto come il `font` di una tela o di un testo libero di ECharts: serve dove la
+// libreria vuole la scorciatoia (i nomi dei governi ruotati) e per misurare quanto è largo un nome.
+export function canvasFont(theme: Theme, strong = false): string {
+  return `${strong ? WEIGHT.strong : WEIGHT.name} ${theme.chart.fontSize}px ${theme.fontSans}`;
+}
+
+// La pastiglia sotto un'etichetta che sta sopra le barre (il valore di una barra, il nome di una
+// linea di riferimento): fondo della scheda, raggio del sito.
+export interface LabelChip {
+  readonly backgroundColor: string;
+  readonly padding: readonly number[];
+  readonly borderRadius: number;
+}
+
+export function labelChip(theme: Theme): LabelChip {
+  return { backgroundColor: theme.card, padding: [1, 4], borderRadius: theme.chart.radius };
+}
+
+// Il filo intorno a un testo che sta sopra una linea: del colore del fondo su cui sta il testo.
+export interface TextHalo {
+  readonly textBorderColor: string;
+  readonly textBorderWidth: number;
+}
+
+export function textHalo(theme: Theme, color: string = theme.card): TextHalo {
+  return { textBorderColor: color, textBorderWidth: HALO };
+}
+
+// Lo stesso filo per un testo libero di ECharts (graphic), che lo chiama tratto.
+export interface GraphicHalo {
+  readonly stroke: string;
+  readonly lineWidth: number;
+}
+
+export function graphicHalo(color: string): GraphicHalo {
+  return { stroke: color, lineWidth: HALO };
+}
+
+// ---------------------------------------------------------------------------
+// Assi, griglia, tooltip
+// ---------------------------------------------------------------------------
+
+// Le tacche degli assi: numeri e anni, quindi Roboto Mono nel grigio degli assi. Sui pannelli
+// scuri il grigio chiaro dei pannelli.
+export function axisTicks(theme: Theme, dark = false): ChartFont {
+  return chartNumber(theme, false, dark ? theme.onDarkAxis : theme.axisText);
+}
+
+// Un tratto con il solo colore: la linea di un asse, le linee della griglia.
+export interface ChartStroke {
+  readonly lineStyle: EChartsLineStyle;
+}
+
+export function axisLine(theme: Theme, dark = false): ChartStroke {
+  return { lineStyle: { color: dark ? theme.onDarkAxisLine : theme.axisLine } };
+}
+
+export function gridLines(theme: Theme, dark = false): ChartStroke {
+  return { lineStyle: { color: dark ? theme.onDarkGrid : theme.grid } };
+}
+
+// I margini del disegno dentro il riquadro, con le etichette degli assi comprese. Una pagina
+// cambia un margine solo quando deve far posto a qualcosa (i nomi dei governi in alto, la colonna
+// delle posizioni a sinistra), e lo dice passando quel margine.
+export function chartGrid(theme: Theme, override: EChartsGrid = {}): EChartsGrid {
+  const { inset } = theme.chart;
+  return { left: inset.left, right: inset.right, top: inset.top, bottom: inset.bottom, containLabel: true, ...override };
+}
+
+export type TooltipTrigger = "axis" | "item";
+
+// Il tooltip del sito, uno solo: fondo della scheda, filo grigio, raggio del sito, ombra media,
+// Titillium 12px. "axis" per le serie nel tempo, con il cursore verticale grigio (chiaro sui
+// pannelli scuri); "item" per barre, tasselli e nodi. Chi lo usa aggiunge solo il formatter.
+export function chartTooltip(theme: Theme, trigger: TooltipTrigger, dark = false): EChartsTooltip {
+  return {
+    trigger,
+    triggerOn: "mousemove|click",
+    confine: true,
+    axisPointer: trigger === "axis" ? { type: "line", lineStyle: { color: dark ? theme.pointerInverse : theme.pointer, width: 1 } } : undefined,
+    backgroundColor: theme.card,
+    borderColor: theme.axisLine,
+    borderWidth: 1,
+    borderRadius: theme.chart.radius,
+    padding: [8, 12],
+    extraCssText: `box-shadow: ${theme.elevationMedium};`,
+    textStyle: { color: theme.ink, fontSize: theme.chart.fontSize, fontFamily: theme.fontSans }
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Linee e punti
+// ---------------------------------------------------------------------------
+
+// Tre spessori. "series": la serie del grafico, o più misure alla pari (occupati, disoccupati,
+// inattivi). "focus": l'Italia fra altri paesi, la più spessa. "peer": gli altri paesi, gli
+// aggregati, i governi non scelti.
+export type LineRole = "series" | "focus" | "peer";
+
+export function lineWidth(theme: Theme, role: LineRole): number {
+  switch (role) {
+    case "series":
+      return theme.chart.line;
+    case "focus":
+      return theme.chart.lineFocus;
+    case "peer":
+      return theme.chart.linePeer;
+    default:
+      return assertNever(role, "spessore di una linea");
+  }
+}
+
+// Il tratto dice che cosa è la linea: pieno per i dati e la struttura, tratteggiato per un
+// aggregato o un riferimento, punteggiato per l'area euro.
+export type LineDash = "solid" | "dashed" | "dotted";
+
+export function chartLine(theme: Theme, color: string, role: LineRole = "series", dash: LineDash = "solid"): EChartsLineStyle {
+  return { color, width: lineWidth(theme, role), type: dash };
+}
+
+// Quattro misure di punto: il punto di una serie, il punto scelto (o quello da guardare, come
+// l'ultimo anno di una scheda), i punti dell'Italia e quelli degli altri paesi. Sui grafici densi
+// i punti dei paesi scendono di un pixel.
+export type PointRole = "series" | "selected" | "focus" | "peer";
+
+export function pointSize(theme: Theme, role: PointRole, dense = false): number {
+  const shrink = dense ? 1 : 0;
+  switch (role) {
+    case "series":
+      return theme.chart.point;
+    case "selected":
+      return theme.chart.pointSelected;
+    case "focus":
+      return theme.chart.pointFocus - shrink;
+    case "peer":
+      return theme.chart.pointPeer - shrink;
+    default:
+      return assertNever(role, "misura di un punto");
+  }
+}
+
+// Un grafico è denso quando ha più di 25 punti per serie e meno di --chart-band-names di larghezza.
+export function denseSeries(theme: Theme, points: number, width: number): boolean {
+  return points > DENSE_POINTS && width > 0 && width < theme.chart.bandNames;
+}
+
+// Il punto scelto: pieno nel colore della selezione, con un filo del fondo che lo stacca dalla
+// linea. Sui pannelli scuri è chiaro, con un filo del pannello.
+export function selectedPoint(theme: Theme, dark = false): EChartsItemStyle {
+  return dark
+    ? { color: theme.selectedInverse, borderColor: theme.surfaceDark, borderWidth: theme.chart.ring }
+    : { color: theme.selected, borderColor: theme.selectedRing, borderWidth: theme.chart.ring };
+}
+
+// Il punto da guardare di una serie colorata (le entrate, le spese): del colore della sua linea,
+// con lo stesso filo del fondo del punto scelto.
+export function markedPoint(theme: Theme, color: string): EChartsItemStyle {
+  return { color, borderColor: theme.card, borderWidth: theme.chart.ring };
+}
+
+// Il punto segnalato dalla fonte (provvisorio, stimato, interruzione di serie): vuoto, col filo
+// del colore della sua linea, e un pixel più grande dei punti della sua serie, o il vuoto non si
+// vede. size è la misura dei punti della serie.
+export interface FlaggedPoint {
+  readonly symbolSize: number;
+  readonly itemStyle: EChartsItemStyle;
+}
+
+export function flaggedPoint(theme: Theme, color: string, size: number): FlaggedPoint {
+  return { symbolSize: size + 1, itemStyle: { color: theme.card, borderColor: color, borderWidth: theme.chart.ring } };
+}
+
+// Un'interruzione di serie (un cambio di definizione nella fonte): una linea verticale tratteggiata.
+export function seriesBreak(theme: Theme): EChartsLineStyle {
+  return { color: theme.forecast, type: "dashed", width: SERIES_BREAK.width, opacity: SERIES_BREAK.opacity };
+}
+
+// ---------------------------------------------------------------------------
+// Barre
+// ---------------------------------------------------------------------------
+
+// Lo spessore di una barra: --chart-bar, e --chart-bar-compact sui grafici più stretti di
+// --chart-narrow. La soglia è quella stretta, non --chart-compact: la classifica di /europa a
+// 1280px sta in mezza pagina (548px) e con 600 avrebbe avuto barre più sottili sul computer che sul
+// tablet. Un grafico non ancora disposto (larghezza 0) prende la misura piena.
+export function barThickness(theme: Theme, chartWidth: number): number {
+  return chartWidth > 0 && chartWidth < theme.chart.narrow ? theme.chart.barCompact : theme.chart.bar;
+}
+
+// I quattro angoli nell'ordine di ECharts: in alto a sinistra, in alto a destra, in basso a
+// destra, in basso a sinistra.
+export type Corners = readonly [number, number, number, number];
+
+export type BarDirection = "horizontal" | "vertical";
+
+// Una barra parte dritta dallo zero e ha la punta tonda: la base squadrata dice dove comincia la
+// misura, la punta dove finisce. Il raggio segue il segno: una barra negativa ha la punta dall'altra
+// parte. Prima le barre delle categorie erano pillole tonde anche sullo zero.
+export function barRadius(theme: Theme, value: number, direction: BarDirection = "horizontal"): Corners {
+  const r = theme.chart.radius;
+  if (direction === "horizontal") return value < 0 ? [r, 0, 0, r] : [0, r, r, 0];
+  return value < 0 ? [0, 0, r, r] : [r, r, 0, 0];
+}
+
+// La barra a tasselli è una barra sola: sono tondi soltanto gli angoli esterni del primo e
+// dell'ultimo tassello, con il raggio del sito (prima 18px).
+export function tileRadius(theme: Theme, index: number, count: number): number | Corners {
+  const r = theme.chart.radius;
+  if (count <= 1) return r;
+  if (index === 0) return [r, 0, 0, r];
+  if (index === count - 1) return [0, r, r, 0];
+  return 0;
+}
+
+// Il filo che separa un tassello dal vicino: il fondo della scheda, in tutti e due i temi. Era il
+// bordo dei pannelli scuri, e il tassello scelto aveva un contorno bianco: il bianco è il fondo
+// della scheda solo nel tema chiaro. Il tassello scelto ora si riempie del colore di ogni scelta
+// fra i dati (tileFill), come la barra scelta delle barre per voce e la bolla scelta.
+export interface TileBorder {
+  readonly borderColor: string;
+  readonly borderWidth: number;
+}
+
+export function tileSeam(theme: Theme): TileBorder {
+  return { borderColor: theme.card, borderWidth: TILE_SEAM };
+}
+
+// Il riempimento e la scritta di un tassello: il suo gradino della scala, o --selected con
+// --on-selected se è quello scelto. Un contorno di --selected a 3px sul gradino più scuro faceva
+// 1,69:1 nel tema chiaro e 1,27:1 in quello scuro: il tassello scelto non si distingueva.
+export interface TileFill {
+  readonly color: string;
+  readonly text: string;
+}
+
+export function tileFill(theme: Theme, step: TileFill, selected: boolean): TileFill {
+  return selected ? { color: theme.selected, text: theme.onSelected } : step;
+}
+
+// ---------------------------------------------------------------------------
+// Linee di riferimento e di struttura
+// ---------------------------------------------------------------------------
+
+export type ValueAxis = "x" | "y";
+
+// Un estremo di linea sull'asse dei valori: x per le barre orizzontali, y per le serie.
+function onAxis(axis: ValueAxis, value: number, lineStyle: EChartsLineStyle, label?: EChartsLabel): EChartsMarkLineItem {
+  return axis === "x" ? { xAxis: value, lineStyle, label } : { yAxis: value, lineStyle, label };
+}
+
+// Una linea di struttura (lo zero, il confine fra due governi): piena e sottile. Mai tratteggiata,
+// perché nel sito il tratteggio vuol dire "non è un dato come gli altri".
+export function structureLine(color: string): EChartsLineStyle {
+  return { color, width: STRUCTURE_WIDTH, type: "solid" };
+}
+
+// Lo zero, sull'asse dei valori.
+export function zeroLineItem(theme: Theme, axis: ValueAxis): EChartsMarkLineItem {
+  return onAxis(axis, 0, structureLine(theme.zeroLine));
+}
+
+export function zeroLine(theme: Theme, axis: ValueAxis): EChartsMarkLine {
+  return { silent: true, symbol: "none", label: { show: false }, data: [zeroLineItem(theme, axis)] };
+}
+
+// Il riferimento (la UE-27 in classifica, il valore Italia fra le regioni): grigio perché è un
+// aggregato e non un paese, tratteggiato perché non è un dato come gli altri, sopra le barre su un
+// alone del fondo, con il nome su una pastiglia. position è dove sta il nome sulla linea.
+export function referenceLine(theme: Theme, axis: ValueAxis, value: number, name: string, position: string): EChartsMarkLine {
+  return {
+    z: REFERENCE.z,
+    silent: true,
+    symbol: "none",
+    label: { show: false },
+    data: [
+      onAxis(axis, value, { color: theme.card, type: "solid", width: REFERENCE.halo }),
+      onAxis(
+        axis,
+        value,
+        { color: theme.aggregateGrey, type: "dashed", width: REFERENCE.line },
+        { show: true, position, formatter: name, ...chartName(theme, true), ...labelChip(theme) }
+      )
+    ]
+  };
+}
+
+// Il nome scritto dentro una fascia (un governo, "Previsione"): Titillium 12px, 700 per quella
+// scelta. halo è il colore del filo che lo stacca dalle linee; senza, il nome sta sul fondo.
+export function bandLabel(theme: Theme, strong: boolean, color: string, halo?: string): EChartsLabel {
+  return { ...chartName(theme, strong, color), ...(halo === undefined ? {} : textHalo(theme, halo)) };
+}

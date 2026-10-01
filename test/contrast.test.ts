@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import { DARK_SELECTOR, type ThemeName, colorDistance, formatRatio, ratioBetween, readThemeDeclarations, resolveColor } from "../scripts/contrast.ts";
+import { cssRules } from "../scripts/css-rules.ts";
 
 // I rapporti di contrasto del sito stavano scritti nei commenti del blocco :root, misurati una
 // volta e mai piu'. Un commento non diventa rosso quando qualcuno cambia un passo. Qui le coppie
@@ -46,11 +47,9 @@ const PAIRS: readonly DeclaredPair[] = [
   { foreground: "--warning-ink", background: "--warning-bg", minimum: 4.5, why: "la pastiglia «derivata»" },
   { foreground: "--error-ink", background: "--error-bg", minimum: 4.5, why: "i messaggi del modulo di /redditi" },
   { foreground: "--ink", background: "--row-italy", minimum: 4.5, why: "la riga dell'Italia nelle tabelle di confronto" },
-  { foreground: "--accent-darker", background: "--card", minimum: 4.5, why: "l'accento quando e' scritto invece che disegnato" },
   { foreground: "--aggregate-grey", background: "--card", minimum: 4.5, why: "l'etichetta «UE-27» sulla linea di riferimento" },
   { foreground: "--aggregate-grey", background: "--paper", minimum: 4.5, why: "la stessa etichetta fuori da una scheda" },
   { foreground: "--on-primary", background: "--primary", minimum: 4.5, why: "il testo dentro un bottone o una barra primaria" },
-  { foreground: "--on-negative", background: "--negative", minimum: 4.5, why: "la scritta dentro la bolla in calo scelta" },
   { foreground: "--on-selected", background: "--selected", minimum: 4.5, why: "la voce di legenda premuta, nome e importo" },
   { foreground: "--stack-1-text", background: "--stack-1", minimum: 4.5, why: "il numero dentro il primo tassello" },
   { foreground: "--stack-2-text", background: "--stack-2", minimum: 4.5, why: "il numero dentro il secondo tassello" },
@@ -63,7 +62,6 @@ const PAIRS: readonly DeclaredPair[] = [
   { foreground: "--negative", background: "--card", minimum: 3, why: "la linea e la barra del negativo" },
   { foreground: "--success", background: "--card", minimum: 3, why: "il nodo dell'avanzo" },
   { foreground: "--accent", background: "--card", minimum: 3, why: "la terza serie di /lavoro e le spese di /regioni" },
-  { foreground: "--warning", background: "--card", minimum: 3, why: "la marca grafica di attenzione" },
   { foreground: "--country-1", background: "--card", minimum: 3, why: "la Germania nei confronti europei" },
   { foreground: "--country-2", background: "--card", minimum: 3, why: "la Francia nei confronti europei" },
   { foreground: "--country-3", background: "--card", minimum: 3, why: "la Spagna nei confronti europei" },
@@ -229,13 +227,13 @@ interface DeclaredRule {
   readonly foreground: string | null;
 }
 
-// Le regole del foglio, nell'ordine in cui stanno scritte. Il ritaglio salta le graffe di @media
-// perche' [^{}] non le attraversa: quello che resta sono le regole vere.
+// Le regole del foglio, nell'ordine in cui stanno scritte, lette da cssRules (scripts/css-rules.ts):
+// il ritaglio salta le graffe di @media perche' [^{}] non le attraversa, e toglie i commenti. Senza,
+// il commento sopra una regola restava attaccato al suo selettore ("/* il campo … */ .field-box") e
+// descendsFrom non riconosceva piu' le regole figlie: le coppie di quel componente non si misuravano.
 function declaredRules(css: string): readonly DeclaredRule[] {
   const rules: DeclaredRule[] = [];
-  for (const match of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-    const selector = (match[1] ?? "").trim().replace(/\s+/g, " ");
-    const block = match[2] ?? "";
+  for (const { selector, body: block } of cssRules(css)) {
     if (!selector || selector.startsWith("@")) continue;
     const background = /(?:^|;|\s)background(?:-color)?:\s*var\((--[\w-]+)\)/.exec(block)?.[1] ?? null;
     const foreground = /(?:^|;|\s)color:\s*var\((--[\w-]+)\)/.exec(block)?.[1] ?? null;

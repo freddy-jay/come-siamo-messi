@@ -8,7 +8,7 @@ import type { IncomeBand, IncomeGroup, IncomeSnapshot, Translate } from "./types
 import { MissingElementError, must, mustBe, SnapshotError } from "./errors.ts";
 // L'escape dell'HTML è quello condiviso di src/site/text.ts: una sola versione per tutto
 // il portale, apostrofo compreso (le etichette della fonte ne sono piene).
-import { escapeHtml } from "./text.ts";
+import { escapeHtml, numberFormat } from "./text.ts";
 
 // Una riga della tabella: l'etichetta della fascia e gli indici delle classi della fonte
 // che ci finiscono dentro (una sola nella vista a 34 classi, più d'una in quella a 9).
@@ -87,9 +87,9 @@ export interface InitializeIncomeOptions {
 }
 
 export async function initializeIncome({ t, locale }: InitializeIncomeOptions): Promise<void> {
-  const integer = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
-  const decimal = new Intl.NumberFormat(locale, { maximumFractionDigits: 1, minimumFractionDigits: 1 });
-  const money = (value: number): string => `${integer.format(value)} €`;
+  const integer = numberFormat(locale, { maximumFractionDigits: 0 });
+  const decimal = numberFormat(locale, { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+  const money = (value: number): string => `${integer.format(value)}\u00a0€`;
   const ageName = (key: string): string => (key === "oltre 64" ? t`65 anni e oltre` : t`${key.replaceAll(" - ", "–")} anni`);
   const numberRange = ([low, high]: CountBounds): string => (low === high ? integer.format(low) : `${integer.format(low)}–${integer.format(high)}`);
   const percentRange = ([low, high]: CountBounds, total: number): string => {
@@ -109,7 +109,7 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
         : band.lower === 0 && band.upper === 0
           ? t`zero`
           : band.upper === 0
-            ? t`da ${money(band.lower)} a 0 €`
+            ? t`da ${money(band.lower)} a 0\u00a0€`
             : t`da ${money(band.lower)} a ${money(band.upper)}`;
 
   const tableRoot = pageNode("income-distribution");
@@ -164,7 +164,7 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
   const broadBands: readonly BandRow[] = [
     { label: "≤ 0 €", indices: [0, 1, 2] },
     ...broadRanges.map(([lower, upper]) => ({
-      label: upper === null ? t`oltre ${money(200000)}` : t`${lower / 1000}–${upper / 1000} mila €`,
+      label: upper === null ? t`oltre ${money(200000)}` : t`${lower / 1000}–${upper / 1000}\u00a0mila\u00a0€`,
       indices: data.bands.flatMap((band, i) =>
         band.lower !== null && band.lower >= lower && band.upper !== 0 && (upper === null || (band.upper !== null && band.upper <= upper)) ? [i] : []
       )
@@ -197,15 +197,15 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
         indices(band => band.lower !== null && band.lower >= 50000)
       )
     );
-    const millions = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(data.total / 1_000_000);
-    lead.textContent = `${t`Nel ${data.taxYear} hanno dichiarato un reddito ${millions} milioni di persone. Sotto i 20.000 euro l’anno: ${under} di loro. Sopra i 50.000: ${over}.`} ${t`Qui vedi come si distribuiscono i redditi, fascia d’età per fascia d’età, e dove ti collochi tu.`}`;
+    const millions = numberFormat(locale, { maximumFractionDigits: 1 }).format(data.total / 1_000_000);
+    lead.textContent = `${t`Nel ${data.taxYear} hanno dichiarato un reddito ${millions}\u00a0milioni di persone. Sotto i 20.000 euro l’anno: ${under} di loro. Sopra i 50.000: ${over}.`} ${t`Qui vedi come si distribuiscono i redditi, fascia d’età per fascia d’età, e dove ti collochi tu.`}`;
   }
 
   let openRow: number | null = null;
   const compactBand = (row: BandRow): string => {
     const first = must(data.bands[must(row.indices[0], "prima classe della fascia")], "classe di reddito della fascia");
     const last = must(data.bands[must(row.indices.at(-1), "ultima classe della fascia")], "classe di reddito della fascia");
-    const fmt = (n: number): string => new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(n / 1000);
+    const fmt = (n: number): string => numberFormat(locale, { maximumFractionDigits: 1 }).format(n / 1000);
     if (first.lower === null && last.upper === 0) return "≤ 0";
     if (first.lower === null) return "< −1";
     if (last.upper === null) return "> " + fmt(first.lower);
@@ -224,8 +224,8 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
     // su 42,8 milioni) sembra grande quanto le altre proprio dove ha la cella più scura.
     const compactCount = (total: number): string =>
       total >= 1_000_000
-        ? t`${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(total / 1_000_000)} mln`
-        : t`${integer.format(Math.round(total / 1000))} mila`;
+        ? t`${numberFormat(locale, { maximumFractionDigits: 1 }).format(total / 1_000_000)}\u00a0mln`
+        : t`${integer.format(Math.round(total / 1000))}\u00a0mila`;
     // Il segno di percentuale anche nella vista stretta: "23" da solo non dice di che cosa
     // sia il 23. L'asterisco delle celle non pubblicate dalla fonte resta in coda.
     const withPercent = (value: string): string => (value.endsWith("*") ? value.slice(0, -1) + "%*" : value + "%");
@@ -234,7 +234,7 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
     const matrix = rows.map(row => cohorts.map(group => boundsFor(group, row)));
     // Il colore misura la quota della colonna, con una rampa lineare fino al valore più alto
     // della tabella. Con il vecchio «quota × 1,8, al massimo 95» ogni quota sopra il 52,8%
-    // riceveva lo stesso verde: 79,8% e 62,3% erano dipinti identici.
+    // riceveva lo stesso colore: 79,8% e 62,3% erano dipinti identici.
     // Il colore confronta le fasce dentro la stessa colonna, che e’ la lettura dichiarata
     // sopra la griglia (ogni colonna somma a 100). Con una rampa unica per tutta la tabella
     // la colonna 0–14, che sono 45 mila persone su 42,8 milioni, aveva da sola le due celle
@@ -339,7 +339,7 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
       cohorts.map(() => '<td><span class="income-wide-value">100%</span><span class="income-compact-value">100%</span></td>').join("") +
       "</tr></tfoot></table>";
     // La legenda dichiara i due estremi della scala di colore: senza, il lettore non può
-    // sapere che cosa significa il verde più scuro, e il massimo cambia fra 9 fasce e 34 classi.
+    // sapere che cosa significa il blu più scuro, e il massimo cambia fra 9 fasce e 34 classi.
     tableRoot.setAttribute("aria-busy", "false");
     detail.setAttribute("aria-pressed", String(detailed));
     // Il nome dell'asse verticale sale in alto solo nella vista lunga a 34 classi.

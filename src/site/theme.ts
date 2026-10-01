@@ -62,10 +62,44 @@ export interface JourneyPalette {
   readonly goods: string;
 }
 
+// I quattro margini del disegno dentro il riquadro di un grafico, in pixel.
+export interface ChartInset {
+  readonly top: number;
+  readonly right: number;
+  readonly bottom: number;
+  readonly left: number;
+}
+
+// La geometria dei grafici, letta dalle variabili --chart-* del blocco :root: spessori, punti,
+// barre, raggio, margini e le soglie di larghezza del grafico. Tutto in pixel, tranne l'opacità
+// dei flussi del sankey. La usa src/site/chart-theme.ts, non le pagine.
+export interface ChartGeometry {
+  readonly fontSize: number;
+  readonly line: number;
+  readonly lineFocus: number;
+  readonly linePeer: number;
+  readonly point: number;
+  readonly pointSelected: number;
+  readonly pointFocus: number;
+  readonly pointPeer: number;
+  readonly ring: number;
+  readonly bar: number;
+  readonly barCompact: number;
+  readonly row: number;
+  readonly stack: number;
+  readonly radius: number;
+  readonly inset: ChartInset;
+  readonly linkOpacity: number;
+  readonly bandNames: number;
+  readonly narrow: number;
+  readonly stackNames: number;
+  readonly compact: number;
+  readonly wide: number;
+}
+
 // La tavolozza del sito, in sola lettura: chi la riceve legge un colore, non lo cambia.
 export interface Theme {
   readonly card: string;
-  readonly white: string;
   readonly ink: string;
   readonly muted: string;
   readonly primary: string;
@@ -75,6 +109,7 @@ export interface Theme {
   readonly onDarkAccent: string;
   readonly negative: string;
   readonly selected: string;
+  readonly onSelected: string;
   readonly selectedInverse: string;
   readonly sankeyGap: string;
   readonly forecast: string;
@@ -113,7 +148,6 @@ export interface Theme {
   readonly onDarkAxisLine: string;
   readonly onDarkGrid: string;
   readonly onDarkLabel: string;
-  readonly onDarkBorder: string;
   readonly italyBlue: string;
   readonly aggregateGrey: string;
   readonly barGrey: string;
@@ -128,6 +162,7 @@ export interface Theme {
   readonly fontMono: string;
   readonly sankey: SankeyTheme;
   readonly journey: JourneyPalette;
+  readonly chart: ChartGeometry;
 }
 
 // Le quattro tinte dei paesi: viola, mattone, ocra, verde smeraldo. Nessun blu e nessun azzurro,
@@ -156,12 +191,20 @@ function readTheme(): Theme {
     return value;
   }
 
+  // Una misura della geometria dei grafici: pixel ("2.5px") o un numero puro ("0.58"). Un clamp()
+  // o una parola non sono un numero che ECharts possa usare, e lo si dice qui con il nome.
+  function readNumber(name: string): number {
+    const value = read(name);
+    const digits = /^(-?\d+(?:\.\d+)?)(?:px)?$/.exec(value)?.[1];
+    if (digits === undefined) throw new Error(`theme.js: la variabile ${name} vale "${value}", non un numero di pixel`);
+    return Number(digits);
+  }
+
   const countryPalette: CountryPalette = Object.freeze([read("--country-1"), read("--country-2"), read("--country-3"), read("--country-4")] as const);
 
   return Object.freeze({
     // Superfici e inchiostri.
     card: read("--card"),
-    white: read("--white"),
     ink: read("--ink"),
     muted: read("--muted"),
 
@@ -175,6 +218,7 @@ function readTheme(): Theme {
     // Rosso del segno, tinte della selezione, blu della previsione, teal, blu delle pile.
     negative: read("--negative"),
     selected: read("--selected"),
+    onSelected: read("--on-selected"),
     selectedInverse: read("--selected-inverse"),
     sankeyGap: read("--sankey-gap"),
     forecast: read("--forecast"),
@@ -222,7 +266,6 @@ function readTheme(): Theme {
     onDarkAxisLine: read("--on-dark-axis-line"),
     onDarkGrid: read("--on-dark-grid"),
     onDarkLabel: read("--on-dark-label"),
-    onDarkBorder: read("--on-dark-border"),
 
     // Confronti fra paesi.
     italyBlue: read("--italy-blue"),
@@ -273,6 +316,37 @@ function readTheme(): Theme {
       incomeTax: read("--journey-income-tax"),
       consumption: read("--journey-consumption"),
       goods: read("--journey-goods")
+    }),
+
+    // La geometria dei grafici. Il raggio è quello del sito (--radius, 4px): punte delle barre,
+    // pastiglie delle etichette, tooltip.
+    chart: Object.freeze({
+      fontSize: readNumber("--chart-font-size"),
+      line: readNumber("--chart-line"),
+      lineFocus: readNumber("--chart-line-focus"),
+      linePeer: readNumber("--chart-line-peer"),
+      point: readNumber("--chart-point"),
+      pointSelected: readNumber("--chart-point-selected"),
+      pointFocus: readNumber("--chart-point-focus"),
+      pointPeer: readNumber("--chart-point-peer"),
+      ring: readNumber("--chart-ring"),
+      bar: readNumber("--chart-bar"),
+      barCompact: readNumber("--chart-bar-compact"),
+      row: readNumber("--chart-row"),
+      stack: readNumber("--chart-stack"),
+      radius: readNumber("--radius"),
+      inset: Object.freeze({
+        top: readNumber("--chart-grid-top"),
+        right: readNumber("--chart-grid-right"),
+        bottom: readNumber("--chart-grid-bottom"),
+        left: readNumber("--chart-grid-left")
+      }),
+      linkOpacity: readNumber("--chart-link-opacity"),
+      bandNames: readNumber("--chart-band-names"),
+      narrow: readNumber("--chart-narrow"),
+      stackNames: readNumber("--chart-stack-names"),
+      compact: readNumber("--chart-compact"),
+      wide: readNumber("--chart-wide")
     })
   });
 }

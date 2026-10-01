@@ -34,16 +34,20 @@ import {
 } from "./format.ts";
 import { LANG, localHref, localized, t } from "./i18n.ts";
 import { inflationRateBetween, valueModeNote } from "./inflation.ts";
-import { controlSelect, explorerSelection, flowMarkup, metric, mountPlayground, sourceMarkup } from "./playground.ts";
+import { renderInflationNote } from "./inflation-note.ts";
+import { controlSelect, explorerSelection, metric, mountPlayground, sourceMarkup } from "./playground.ts";
 import { balanceChangeNote, balanceDirectionNote, isBalanceMeasure, shareOf } from "./state.ts";
 
 // I colori dei grafici stanno nel blocco :root di styles.css e li legge theme.js: qui dentro non
 // si scrive nessun esadecimale, così pagina e grafico non possono più scivolare l'uno dall'altro.
 import { type SankeyRamp, siteTheme } from "../theme.ts";
+import { canvasFont, chartName, chartNumber, chartTooltip } from "../chart-theme.ts";
 
 // Sotto questa soglia il sankey passa a una geometria compatta che sta tutta nello schermo,
-// invece di allargarsi oltre il bordo e costringere allo scroll orizzontale.
-const compactSankeyQuery = window.matchMedia("(max-width: 760px)");
+// invece di allargarsi oltre il bordo e costringere allo scroll orizzontale. È una decisione
+// sulla finestra, quindi usa il punto di rottura del foglio (767/768px): prima era 760, e fra
+// 761 e 767px il foglio mostrava già la versione del telefono mentre il grafico restava largo.
+const compactSankeyQuery = window.matchMedia("(max-width: 767px)");
 
 // ---------------------------------------------------------------------------
 // Le forme di questa pagina
@@ -318,7 +322,7 @@ function renderAccountLedger(
     const index = items.push(item) - 1;
     const share = shareOf(item.value, total);
     const shareText = share === null ? "" : ` · ${decimalFormatter.format(share)}%`;
-    // Una sola tinta per tutte le barre (il verde del sito), rossa solo per la parte
+    // Una sola tinta per tutte le barre (il primario del sito), rossa solo per la parte
     // non coperta: le tinte chiare del sankey non arrivavano a 3:1 su un segno alto 6 px.
     return `<button type="button" data-ledger-row="${index}" data-account-id="${escapeHtml(item.id)}" aria-controls="sankey-detail"><span>${escapeHtml(item.fullLabel ?? item.label)} <b>${escapeHtml(formatBillions(item.value))}${escapeHtml(shareText)}</b></span><span class="account-ledger-bar${tail ? (item.id === "surplus" ? " surplus" : " uncovered") : ""}" aria-hidden="true"><i style="width:${share ?? 0}%"></i></span><span class="account-ledger-action">${tail ? t`Come si calcola` : t`Apri il dettaglio`} <i aria-hidden="true">→</i></span></button>`;
   };
@@ -448,20 +452,21 @@ export function renderSankey(ctx: AppContext): void {
     const layoutValue = (item: SankeyItem): number => Math.max(item.value, layoutFloor, 1);
     container.setAttribute("aria-label", t`Flusso dalle entrate alle spese dello Stato nel ${selected.year}`);
     chart.resize();
+    const theme = siteTheme();
+    // Il nome della voce in Titillium, la cifra sotto in Roboto Mono, come in tutti i grafici:
+    // prima tutte e due le righe finivano nel carattere di ripiego del browser.
     const nodeLabel = (side: SankeySide): EChartsLabel => ({
       position: side === "source" ? "left" : "right",
-      fontSize: compact ? 12 : 12,
-      fontWeight: 700,
-      color: siteTheme().ink,
+      ...chartName(theme, true),
       lineHeight: compact ? 13 : 16,
       width: compact ? 88 : 175,
       overflow: "truncate",
       formatter: (params: SankeyLabelParams): string => `${params.data._meta.label}\n{value|${formatBillions(params.data._meta.value)}}`,
-      rich: { value: { color: siteTheme().sankey.note, fontSize: compact ? 12 : 12, fontWeight: 600 } }
+      rich: { value: chartNumber(theme, true, theme.sankey.note) }
     });
     const itemStyleFor = (item: SankeyItem): EChartsItemStyle =>
       item.leafCode !== undefined && item.leafCode === state.accountLeaf
-        ? { color: item.color, borderColor: siteTheme().selected, borderWidth: 2 }
+        ? { color: item.color, borderColor: theme.selected, borderWidth: theme.chart.ring }
         : { color: item.color };
     const nodes: readonly SankeyNodeOption[] = [
       ...sourceItems.map((item, position) => ({
@@ -472,23 +477,22 @@ export function renderSankey(ctx: AppContext): void {
       })),
       {
         name: "centro",
-        itemStyle: { color: siteTheme().surfaceDark },
+        itemStyle: { color: theme.surfaceDark },
         label: {
           // Il nodo centrale è largo pochi pixel: la scritta sta in una scatola scura tutta sua,
-          // così resta leggibile anche sopra i flussi chiari.
+          // così resta leggibile anche sopra i flussi chiari. Stesso testo a 12px e stesso raggio
+          // del resto del sito (prima 15px e 12px di raggio, gli unici).
           position: "inside",
-          color: siteTheme().onDark,
-          fontWeight: 700,
-          fontSize: compact ? 12 : 15,
-          lineHeight: compact ? 14 : 20,
-          backgroundColor: siteTheme().surfaceDark,
+          ...chartName(theme, true, theme.onDark),
+          lineHeight: compact ? 14 : 16,
+          backgroundColor: theme.surfaceDark,
           padding: compact ? [6, 8] : [10, 14],
-          borderRadius: 12,
+          borderRadius: theme.chart.radius,
           // Il numero al centro è il massimo fra entrate previste e spese autorizzate, cioè
           // tutto quello che attraversa il conto: ripetere qui il nome del grafico lo faceva
           // sembrare un terzo totale, uguale alla tessera "Spese autorizzate" ma con altro nome.
           formatter: () => `${t`Quanto passa\ndal conto`}\n{value|${formatBillions(total)}}`,
-          rich: { value: { color: siteTheme().onDarkAccent, fontSize: compact ? 12 : 12, fontWeight: 700 } }
+          rich: { value: chartNumber(theme, true, theme.onDarkAccent) }
         },
         _meta: { id: "total", label: t`Conto dello Stato`, fullLabel: t`Conto dello Stato`, value: total }
       },
@@ -504,14 +508,14 @@ export function renderSankey(ctx: AppContext): void {
         source: `s${position}`,
         target: "centro",
         value: layoutValue(item),
-        lineStyle: { color: item.color, opacity: 0.58 },
+        lineStyle: { color: item.color, opacity: theme.chart.linkOpacity },
         _meta: item
       })),
       ...destinationItems.map((item, position) => ({
         source: "centro",
         target: `d${position}`,
         value: layoutValue(item),
-        lineStyle: { color: item.color, opacity: 0.58 },
+        lineStyle: { color: item.color, opacity: theme.chart.linkOpacity },
         _meta: item
       }))
     ];
@@ -520,8 +524,8 @@ export function renderSankey(ctx: AppContext): void {
       top: 2,
       ...(align === "left" ? { left: 4 } : align === "right" ? { right: 4 } : { left: "center" }),
       // Il grigio più chiaro di prima, a 8-10px, dava 3,3:1 sul fondo carta: sono i testi che
-      // spiegano la grammatica del disegno, quindi passano al grigio verde dei testi secondari.
-      style: { text, fill: siteTheme().muted, fontSize: compact ? 12 : 12, fontWeight: 700 },
+      // spiegano la grammatica del disegno, quindi passano al grigio dei testi secondari (--muted).
+      style: { text, fill: theme.muted, font: canvasFont(theme, true) },
       silent: true
     });
     chart.setOption(
@@ -534,15 +538,7 @@ export function renderSankey(ctx: AppContext): void {
           ? [columnTitle(t`Entrate previste`, "left"), columnTitle(t`Spese autorizzate`, "right")]
           : [columnTitle(t`Entrate previste`, "left"), columnTitle(t`Conto dello Stato`, "center"), columnTitle(t`Spese autorizzate`, "right")],
         tooltip: {
-          trigger: "item",
-          confine: true,
-          backgroundColor: siteTheme().card,
-          borderColor: siteTheme().axisLine,
-          borderWidth: 1,
-          borderRadius: 4,
-          padding: [8, 12],
-          extraCssText: `box-shadow: ${siteTheme().elevationMedium};`,
-          textStyle: { color: siteTheme().ink, fontSize: 12, fontFamily: siteTheme().fontSans },
+          ...chartTooltip(theme, "item"),
           formatter: (params: SankeyDataParams): string => {
             const meta = params.data?._meta;
             return meta ? `${escapeLabel(meta.fullLabel ?? meta.label)}: ${formatBillions(meta.value)}` : "";
@@ -847,7 +843,7 @@ function renderDetailChart(ctx: AppContext, config: DetailConfig): void {
   }));
   renderEchartsTimeLine(ctx, elements.detailChart, points, state.accountYear, {
     formatValue: formatBillions,
-    shortFormat: value => t`${axisNumberFormatter.format(value / 1_000_000_000)} mld`,
+    shortFormat: value => t`${axisNumberFormatter.format(value / 1_000_000_000)}\u00a0mld`,
     zeroBased: false,
     money: true,
     ariaTitle: t`Andamento di ${config.label}`,
@@ -1025,7 +1021,7 @@ export function renderHistory(ctx: AppContext): void {
   const points: readonly TimeLinePoint[] = series.map(item => ({ year: item.year, value: item.actual[measure.id], flag: null }));
   renderEchartsTimeLine(ctx, elements.historyChart, points, state.accountYear, {
     formatValue: formatBillions,
-    shortFormat: value => t`${axisNumberFormatter.format(value / 1_000_000_000)} mld`,
+    shortFormat: value => t`${axisNumberFormatter.format(value / 1_000_000_000)}\u00a0mld`,
     zeroBased: false,
     dark: true,
     money: true,
@@ -1270,7 +1266,8 @@ function renderAnomaliesExplorer(ctx: AppContext): SceneView {
     // Pavimento più alto del cerchio: il nome della voce sta dentro la bolla e a 95px,
     // con il corpo del testo portato a una misura leggibile, usciva dal bordo.
     const size = 110 + (item.attention / maximum) * 75;
-    return `<button type="button" class="data-bubble ${item.delta >= 0 ? "up" : "down"}${item.key === focus?.key ? " selected" : ""}" style="--size:${size}px" data-stage-key="focus" data-stage-value="${escapeHtml(item.key)}"><b>${escapeHtml(formatCompactMoney(item.delta, { signed: true }))}</b><span>${escapeLabel(item.label)}</span></button>`;
+    // Niente colore per la direzione: la dicono la colonna ("In aumento", "In calo") e il segno.
+    return `<button type="button" class="data-bubble${item.key === focus?.key ? " selected" : ""}" style="--size:${size}px" data-stage-key="focus" data-stage-value="${escapeHtml(item.key)}"><b>${escapeHtml(formatCompactMoney(item.delta, { signed: true }))}</b><span>${escapeLabel(item.label)}</span></button>`;
   };
   const increases = items.filter(item => item.delta >= 0);
   const decreases = items.filter(item => item.delta < 0);
@@ -1349,52 +1346,6 @@ export function createHomeAnomaliesPlayground(ctx: AppContext): PlaygroundContro
 
 export function renderHomeAnomalies(ctx: AppContext): void {
   playground(ctx, "homeAnomalies").render();
-}
-
-export function renderInflationNote(ctx: AppContext): void {
-  const { elements, state } = ctx;
-  const valueModeSwitch = elements.valueModeSwitch;
-  if (valueModeSwitch) {
-    valueModeSwitch.querySelectorAll("[data-value-mode]").forEach(node => {
-      const button = mustBe(node, HTMLElement, "[data-value-mode]");
-      const mode = button.dataset["valueMode"];
-      button.classList.toggle("active", mode === state.valueMode);
-      button.setAttribute("aria-pressed", String(mode === state.valueMode));
-    });
-  }
-  const inflationExample = elements.inflationExample;
-  const inflation = state.inflation;
-  const inflationIndex = state.inflationIndex;
-  if (!inflationExample || !inflation || !inflationIndex) return;
-  // Lo snapshot del rendiconto e l’anno base non sono un dato che può mancare: ogni pagina che
-  // disegna questa nota li carica prima di chiamarla (initializeHome e le sorelle in app.ts),
-  // quindi qui ci si ferma solo se il portale è stato montato male.
-  const exampleYear = must(state.accounts, "state-account.json").coverage.startYear;
-  const baseYear = must(state.inflationBaseYear, "anno base dell’inflazione");
-  // L’indice ISTAT è tenuto a mano (scripts/sync-inflation.ts) mentre il rendiconto arriva da
-  // un’altra pipeline: appena il MEF pubblica un anno che l’indice non copre ancora, qui non
-  // c’è niente da calcolare. Si dice che il dato manca, invece di stampare un «≈ NaN €» o di
-  // far cadere l’intera home: diagramma, libro mastro, riquadri e storia restano in piedi.
-  const baseIndex = inflationIndex[baseYear];
-  const exampleIndex = inflationIndex[exampleYear];
-  if (baseIndex === undefined || exampleIndex === undefined || exampleIndex === 0) {
-    const missingYear = baseIndex === undefined ? baseYear : exampleYear;
-    inflationExample.innerHTML = `<p class="playground-empty">${escapeHtml(t`Esempio non disponibile: l’indice dei prezzi ISTAT non copre il ${missingYear}.`)}</p>`;
-  } else {
-    const todayValue = 100 * (baseIndex / exampleIndex);
-    inflationExample.innerHTML = flowMarkup([
-      { label: `${exampleYear}`, value: t`100 €`, note: t`prezzo di riferimento` },
-      { label: `${baseYear}`, value: t`≈ ${decimalFormatter.format(todayValue)} €`, note: t`stesso potere d’acquisto`, accent: true }
-    ]);
-  }
-  must(elements.inflationSource, "#inflation-source").innerHTML =
-    `${t`Fonte:`} <a href="${escapeHtml(inflation.source.url)}" target="_blank" rel="noreferrer">${escapeHtml(inflation.source.label)} ↗</a>. ${t`Serie esterna dichiarata, non proviene da BDAP.`}`;
-  const inflationPanel = elements.inflationPanel;
-  if (inflationPanel) {
-    inflationPanel.hidden = false;
-    const open = state.valueMode === "real" && !state.inflationPanelDismissed;
-    inflationPanel.classList.toggle("open", open);
-  }
 }
 
 export function renderAccounts(ctx: AppContext): void {

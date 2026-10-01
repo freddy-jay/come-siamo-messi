@@ -63,6 +63,59 @@ export function inflationTrimNote(trimmed: number, sourceStartYear: number, show
   return ` ${t`Con “Rivalutato a oggi” la serie parte dal ${shownStartYear}: l’indice ISTAT dei prezzi al consumo che usiamo comincia da lì, e gli anni precedenti (dal ${sourceStartYear} al ${shownStartYear - 1}) sono nascosti invece di comparire non rivalutati accanto a quelli rivalutati. Per l’intera serie, usa “Come pubblicato”.`}`;
 }
 
+// Le schede con l'anatomia nuova (oggi /pensioni) non tagliano la serie: tutti gli anni pubblicati
+// restano, e quelli che l'indice non copre restano nominali e lo dicono. Il taglio qui sopra resta
+// per /debito-pubblico e /ricchezza finché non passano anche loro all'anatomia nuova.
+
+// Due anni hanno la stessa base di prezzo quando sono tutti e due rivalutati o tutti e due
+// nominali: solo fra due così una differenza ha senso. In "come pubblicato" lo sono sempre.
+export function samePriceBasis(ctx: AppContext, yearA: number, yearB: number): boolean {
+  return ctx.state.valueMode !== "real" || (realFactor(ctx, yearA) === null) === (realFactor(ctx, yearB) === null);
+}
+
+// La riga sopra il grafico quando la serie mescola le due basi: vuota se non le mescola.
+export function inflationCoverageNote(ctx: AppContext, years: readonly number[]): string {
+  if (ctx.state.valueMode !== "real" || !years.some(year => realFactor(ctx, year) === null)) return "";
+  return t`Gli anni senza indice ISTAT dei prezzi restano in euro come pubblicati: il tratteggio li distingue, e la linea si interrompe dove cambia la base.`;
+}
+
+// In quali euro è la cifra di una scheda, detto accanto alla cifra: con l'interruttore acceso
+// una risposta senza questa nota sarebbe un numero rivalutato spacciato per pubblicato.
+export function euroValueModeNote(ctx: AppContext, year?: number): string {
+  if (ctx.state.valueMode === "real" && year !== undefined && realFactor(ctx, year) === null)
+    return t`euro come pubblicati: l’indice ISTAT dei prezzi non copre il ${year}`;
+  return ctx.state.valueMode === "real"
+    ? t`euro rivalutati a oggi (${ctx.state.inflationBaseYear}), corretti per l’inflazione`
+    : t`euro come pubblicati dalla fonte, senza rivalutazione`;
+}
+
+// Sotto la cifra rivalutata, la cifra come la fonte l'ha pubblicata: il lettore vede tutte e due.
+// nominal è il valore dello snapshot, non quello già rivalutato (rivalutarlo due volte è l'errore
+// da evitare); derived dice che la cifra è un calcolo del portale e non un dato pubblicato.
+export function amountDisclosure(ctx: AppContext, year: number, nominal: number | null, formatValue: (value: number) => string, derived = false): string {
+  if (nominal === null || !Number.isFinite(nominal)) return t`Valore come pubblicato non disponibile.`;
+  const published = derived ? t`Calcolo del portale, senza rivalutazione: ${formatValue(nominal)}.` : t`Come pubblicato: ${formatValue(nominal)}.`;
+  if (ctx.state.valueMode !== "real") return published;
+  if (realFactor(ctx, year) === null) return `${published} ${t`L’indice ISTAT dei prezzi non copre il ${year}: questo valore resta come pubblicato.`}`;
+  return `${published} ${t`Rivalutazione del portale con l’indice ISTAT dei prezzi, in euro del ${ctx.state.inflationBaseYear}.`}`;
+}
+
+// La stessa nota appesa a un riquadro già scritto (la scheda fissa del bilancio su /pensioni),
+// solo con l'interruttore acceso: senza rivalutazione la cifra è già quella pubblicata.
+export function appendAmountDisclosure(
+  ctx: AppContext,
+  host: Element | null,
+  year: number,
+  nominal: number | null,
+  formatValue: (value: number) => string
+): void {
+  if (!host || ctx.state.valueMode !== "real") return;
+  const note = document.createElement("small");
+  note.className = "amount-disclosure";
+  note.textContent = amountDisclosure(ctx, year, nominal, formatValue);
+  host.append(note);
+}
+
 function scaleAmounts(values: AccountAmounts, factor: number): AccountAmounts {
   if (factor === 1) return values;
   const scale = (value: number): number => (Number.isFinite(value) ? value * factor : value);
