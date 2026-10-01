@@ -1307,4 +1307,463 @@ knownDefect(run, "CAT-17", "su /en/catalogo «Monthly» dà lo stesso numero di 
   assert.equal(await resultTotal(english), expected, "stesso numero di famiglie nelle due lingue");
 });
 
+// ═══ /vocabolario (VOC) ══════════════════════════════════════════════════════════════════════
+
+const VOCABULARY = "/vocabolario";
+type ExampleKind = "inflation" | "irpef" | "median" | "collection";
+const EXAMPLE_KINDS: readonly ExampleKind[] = ["inflation", "irpef", "median", "collection"];
+// Le quattro parole con un esempio, per ancora (dal registro in src/site/vocabolario.ts).
+const EXAMPLE_ANCHORS: Readonly<Record<ExampleKind, string>> = { inflation: "inflazione", irpef: "irpef", median: "mediana", collection: "versato" };
+const EXAMPLE_FILES: Readonly<Record<ExampleKind, string>> = {
+  inflation: "/data/inflation.json",
+  irpef: "",
+  median: "/data/wealth.json",
+  collection: "/data/analyses.json"
+};
+const VOCABULARY_GROUPS = ["Il bilancio dello Stato", "Le tasse", "Debito, prezzi e lavoro", "Le famiglie"];
+const OFFICIAL_HOSTS = ["rgs.mef.gov.it", "normattiva.it", "agenziaentrate.gov.it", "ec.europa.eu", "istat.it", "bancaditalia.it", "politichecoesione.governo.it"];
+
+// Le richieste di rete della pagina dall'apertura: il percorso di ognuna.
+function recordRequests(requests: string[]): (page: Page) => Promise<void> {
+  return page => {
+    page.on("request", (request: Request) => {
+      requests.push(new URL(request.url()).pathname);
+    });
+    return Promise.resolve();
+  };
+}
+
+async function openExample(page: Page, kind: ExampleKind): Promise<void> {
+  await page.locator(`[data-example="${kind}"]`).click();
+  await page.locator(`[data-example-panel="${kind}"] [data-example-range]`).waitFor();
+  await settle(page);
+}
+
+async function setExampleRange(page: Page, kind: ExampleKind, value: number): Promise<void> {
+  await page.locator(`[data-example-range="${kind}"]`).evaluate((element, next) => {
+    if (!(element instanceof HTMLInputElement)) throw new Error("il cursore non è un input");
+    element.value = String(next);
+    element.dispatchEvent(new Event("input", { bubbles: true }));
+  }, value);
+  await page.waitForTimeout(50);
+}
+
+async function rangeBounds(page: Page, kind: ExampleKind): Promise<{ readonly min: number; readonly max: number; readonly value: number }> {
+  return page.locator(`[data-example-range="${kind}"]`).evaluate(element => {
+    if (!(element instanceof HTMLInputElement)) throw new Error("il cursore non è un input");
+    return { min: Number(element.min), max: Number(element.max), value: Number(element.value) };
+  });
+}
+
+async function exampleText(page: Page, kind: ExampleKind): Promise<string> {
+  return textOf(page, `[data-example-panel="${kind}"]`);
+}
+
+// La cifra grande dell'esempio: «≈ 143,2 €», «7.100 €», «98,5 €».
+async function exampleFigure(page: Page, kind: ExampleKind): Promise<number> {
+  return italianNumber(await textOf(page, `[data-example-panel="${kind}"] .vocabulary-answer b`));
+}
+
+// Un solo test per il codice (VOC-01 è un DIFETTO NOTO: la copia statica del piè di pagina di
+// /viaggio-di-un-euro non ha il link «Vocabolario»). Dentro, ogni pagina nelle due lingue, con e senza
+// JavaScript, e l'h1 e il menu della pagina stessa.
+knownDefect(run, "VOC-01", "l'h1 è «Che cosa vuol dire?», non è nel menu, e il link «Vocabolario» sta nel piè di pagina di ogni pagina, anche statico", async ({ open }) => {
+  for (const lang of LANGS_BOTH) {
+    const page = await open(VOCABULARY, { lang, width: 1280, height: 900 });
+    const expected = lang === "it" ? "Che cosa vuol dire?" : "What does it mean?";
+    assert.equal((await firstScreen(page)).h1, expected);
+    const groupLinks = await page.locator("#primary-nav .nav-group-links a").evaluateAll(anchors => anchors.map(anchor => anchor.getAttribute("href") ?? ""));
+    assert.ok(!groupLinks.some(href => href.includes("vocabolario")), "il vocabolario non è nei gruppi del menu");
+    const tax = await open("/le-mie-tasse", { lang });
+    const hrefs = await tax.locator('a[href*="vocabolario#"]').evaluateAll(anchors => anchors.map(anchor => anchor.getAttribute("href") ?? ""));
+    assert.ok(hrefs.length >= 2, "le parole collegate di /le-mie-tasse");
+  }
+  const missing: string[] = [];
+  for (const lang of LANGS_BOTH) {
+    for (const entry of SITE_PAGES) {
+      for (const javaScript of [true, false]) {
+        const page = await open(entry.path, { lang, javaScript });
+        const links = await page.locator("footer a").evaluateAll(anchors => anchors.map(anchor => anchor.getAttribute("href") ?? ""));
+        const wanted = lang === "it" ? "/vocabolario" : "/en/vocabolario";
+        if (!links.includes(wanted)) missing.push(`${lang} ${entry.path} ${javaScript ? "disegnato" : "statico"}`);
+      }
+    }
+  }
+  assert.deepEqual(missing, [], "pagine senza il link «Vocabolario» nel piè di pagina");
+});
+
+check(run, "VOC-02", "la prima frase dice quante parole ci sono e quante hanno un esempio (IT e EN)", async ({ open }) => {
+  for (const lang of LANGS_BOTH) {
+    const page = await open(VOCABULARY, { lang });
+    const words = await page.locator(".vocabulary-entry").count();
+    const examples = await page.locator("[data-example]").count();
+    assert.equal(words, 23);
+    assert.equal(examples, 4);
+    const lead = await textOf(page, "[data-vocabulary-lead]");
+    assert.deepEqual(numbersIn(lead), [words, examples], `${lang}: ${lead}`);
+  }
+});
+
+check(run, "VOC-03", "all'apertura nessuno snapshot viene scaricato", async ({ open }) => {
+  for (const anchor of ["", "#versato"]) {
+    const requests: string[] = [];
+    await open(`${VOCABULARY}${anchor}`, { prepare: recordRequests(requests) });
+    const data = requests.filter(path => path.startsWith("/data/"));
+    assert.deepEqual(data, [], `snapshot scaricati all'apertura di ${VOCABULARY}${anchor}`);
+  }
+});
+
+check(run, "VOC-04", "l'indice in cima: pillole alte 44 px, per gruppo, che sul telefono vanno a capo", async ({ open }) => {
+  const page = await open(VOCABULARY, { width: 390 });
+  const pills = await page.locator(".vocabulary-index a").evaluateAll(anchors =>
+    anchors.map(anchor => {
+      const rect = anchor.getBoundingClientRect();
+      return { text: anchor.textContent, href: anchor.getAttribute("href") ?? "", width: rect.width, height: rect.height, top: Math.round(rect.top + window.scrollY) };
+    })
+  );
+  assert.equal(pills.length, 23);
+  for (const pill of pills) {
+    assert.ok(pill.height >= 44 && pill.width >= 44, `«${pill.text}» misura ${Math.round(pill.width)}×${Math.round(pill.height)} px`);
+  }
+  assert.ok(new Set(pills.map(pill => pill.top)).size >= 8, "le pillole vanno a capo su più righe");
+  const groups = await page.locator(".vocabulary-index-group > p").allInnerTexts();
+  assert.deepEqual(groups.map(plain), VOCABULARY_GROUPS);
+  const wide = await open(VOCABULARY, { width: 1280, height: 900 });
+  const overflow = await horizontalOverflow(wide);
+  assert.equal(overflow.overflows, false);
+});
+
+check(run, "VOC-05", "le parole nell'ordine in cui le incontra un lettore: bilancio, tasse, debito, famiglie", async ({ open }) => {
+  const page = await open(VOCABULARY);
+  const headings = await page.locator(".vocabulary-group h2").allInnerTexts();
+  assert.deepEqual(headings.map(plain), VOCABULARY_GROUPS);
+  const order = await page.locator(".vocabulary-group").evaluateAll(groups =>
+    groups.map(group => [...group.querySelectorAll(".vocabulary-entry")].map(entry => entry.id))
+  );
+  assert.deepEqual(
+    order.map(group => group.length),
+    [8, 5, 6, 4]
+  );
+  assert.equal(order.flat().length, 23);
+  assert.deepEqual(order[0]?.slice(0, 2), ["previsione-definitiva", "saldo-netto-da-finanziare"]);
+  assert.equal(order[1]?.[0], "irpef");
+  assert.equal(order[3]?.at(-1), "ricchezza-netta");
+});
+
+check(run, "VOC-06", "ogni voce: al massimo due frasi, «Sul sito:» con le pagine; in inglese, accanto alla parola, il nome italiano delle fonti", async ({ open }) => {
+  for (const lang of LANGS_BOTH) {
+    const page = await open(VOCABULARY, { lang });
+    const entries = await page.locator(".vocabulary-entry").evaluateAll(nodes =>
+      nodes.map(node => ({
+        id: node.id,
+        term: node.querySelector("h3")?.textContent ?? "",
+        official: node.querySelector(".vocabulary-official")?.textContent ?? "",
+        officialLang: node.querySelector(".vocabulary-official [lang]")?.getAttribute("lang") ?? "",
+        where: node.querySelector(".vocabulary-where")?.textContent ?? "",
+        links: node.querySelectorAll(".vocabulary-where a").length
+      }))
+    );
+    assert.equal(entries.length, 23);
+    for (const entry of entries) {
+      assert.ok(entry.links >= 1, `${lang} «${entry.term}»: nessuna pagina in «Sul sito»`);
+      assert.match(plain(entry.where), lang === "it" ? /^Sul sito:/ : /^On this site:/);
+    }
+    const withOfficial = entries.filter(entry => entry.official !== "");
+    if (lang === "en") {
+      assert.ok(withOfficial.length >= 15, `in inglese ${withOfficial.length} voci col nome italiano`);
+      assert.ok(withOfficial.every(entry => entry.officialLang === "it"), "il nome delle fonti è marcato lang=it");
+    } else assert.ok(withOfficial.length >= 5, "anche in italiano, dove il nome ufficiale è diverso");
+  }
+});
+
+check(run, "VOC-07", "una pillola dell'indice porta alla parola (#parola)", async ({ open }) => {
+  const page = await open(VOCABULARY, { width: 390 });
+  for (const id of ["decile", "pagato", "irpef"]) {
+    await scrollToTop(page);
+    await page.locator(`.vocabulary-index a[href="#${id}"]`).click();
+    await page.waitForURL(url => url.hash === `#${id}`);
+    await settleScroll(page);
+    const box = await boxOf(page.locator(`#${id}`));
+    assert.ok(box.top >= -2 && box.top < 250, `#${id} arriva a ${Math.round(box.top)} px dal bordo`);
+  }
+});
+
+check(run, "VOC-08", "/vocabolario#parola porta alla parola e nessun esempio si apre da solo", async ({ open }) => {
+  for (const id of ["mediana", "decile", "inflazione"]) {
+    const page = await open(`${VOCABULARY}#${id}`, { width: 390 });
+    await settleScroll(page);
+    const box = await boxOf(page.locator(`#${id}`));
+    assert.ok(box.top >= -2 && box.top < 250, `#${id} arriva a ${Math.round(box.top)} px dal bordo`);
+    const expanded = await page.locator("[data-example]").evaluateAll(buttons => buttons.map(button => button.getAttribute("aria-expanded")));
+    assert.deepEqual(expanded, ["false", "false", "false", "false"]);
+  }
+});
+
+check(run, "VOC-09", "«Guarda con un esempio» apre solo adesso l'esempio e scarica solo il suo snapshot", async ({ open }) => {
+  for (const kind of EXAMPLE_KINDS) {
+    const requests: string[] = [];
+    const page = await open(VOCABULARY, { prepare: recordRequests(requests) });
+    const button = page.locator(`[data-example="${kind}"]`);
+    const panel = page.locator(`[data-example-panel="${kind}"]`);
+    assert.ok(!(await isShown(panel)), "chiuso all'arrivo");
+    const before = requests.length;
+    assert.equal(await button.innerText(), "Guarda con un esempio");
+    await openExample(page, kind);
+    assert.equal(await button.getAttribute("aria-expanded"), "true");
+    assert.equal(await button.innerText(), "Chiudi l’esempio", "il pulsante dice come chiuderlo");
+    assert.ok(await isShown(panel));
+    const data = requests.slice(before).filter(path => path.startsWith("/data/"));
+    const file = EXAMPLE_FILES[kind];
+    assert.deepEqual(data, file === "" ? [] : [file], `snapshot scaricati per «${kind}»`);
+  }
+});
+
+check(run, "VOC-10", "inflazione: il cursore dell'anno dà quanti euro servono oggi per 100 €, come «Rivalutato a oggi»", async ({ open }) => {
+  const page = await open(VOCABULARY);
+  await openExample(page, "inflation");
+  const bounds = await rangeBounds(page, "inflation");
+  const latest = must(inflation.index[String(inflation.latestYear)], "indice dell'ultimo anno");
+  for (const year of [bounds.min, Math.round((bounds.min + bounds.max) / 2), bounds.value, bounds.max]) {
+    await setExampleRange(page, "inflation", year);
+    const expected = (100 * latest) / must(inflation.index[String(year)], `indice del ${year}`);
+    assert.equal(await exampleFigure(page, "inflation"), Math.round(expected * 10) / 10, `${year}: ${await exampleText(page, "inflation")}`);
+    assert.ok((await exampleText(page, "inflation")).includes(`nel ${year} costava 100 €`));
+  }
+  const note = await exampleText(page, "inflation");
+  assert.match(note, /Calcolo del portale sull’indice ISTAT/);
+  assert.match(note, /Rivalutato a oggi/);
+});
+
+check(run, "VOC-11", "IRPEF: il cursore del reddito divide fra gli scaglioni, stima del portale; a 30.000 € l'IRPEF è 7.100 €, come su /le-mie-tasse", async ({ open }) => {
+  const page = await open(VOCABULARY);
+  await openExample(page, "irpef");
+  assert.equal((await rangeBounds(page, "irpef")).value, 30_000, "il cursore parte da 30.000 €");
+  for (const value of [0, 12_000, 28_000, 30_000, 50_000, 74_000, 100_000]) {
+    await setExampleRange(page, "irpef", value);
+    const text = await exampleText(page, "irpef");
+    assert.equal(await exampleFigure(page, "irpef"), Math.round(estimateIrpef(value)), `${value} €: ${text}`);
+    if (value > 0) assert.match(text, /Aliquota marginale \d+%.*Aliquota media [\d,]+%/);
+  }
+  const note = await exampleText(page, "irpef");
+  assert.match(note, /Stima del portale/);
+  assert.match(note, /senza detrazioni, addizionali o bonus/);
+  await setExampleRange(page, "irpef", 30_000);
+  assert.equal(await exampleFigure(page, "irpef"), 7100);
+  const tax = await open("/le-mie-tasse");
+  assert.equal(await receiptTotal(tax), 7100, "su /le-mie-tasse, con 30.000 €, la stessa IRPEF");
+});
+
+check(run, "VOC-12", "mediana: media e mediana della Banca d'Italia anno per anno; la quota sotto la media è un intervallo fra due soglie", async ({ open }) => {
+  const page = await open(VOCABULARY);
+  await openExample(page, "median");
+  const bounds = await rangeBounds(page, "median");
+  const years = wealth.series.filter(row => row.meanWealth !== null && row.medianWealth !== null);
+  for (const year of [bounds.min, bounds.max]) {
+    const row = must(
+      years.find(item => item.year === year),
+      `riga del ${year}`
+    );
+    await setExampleRange(page, "median", year);
+    const text = await exampleText(page, "median");
+    assert.equal(await exampleFigure(page, "median"), Math.round(must(row.medianWealth, "mediana")), `${year}: ${text}`);
+    assert.ok(text.includes(integerFormat.format(Math.round(must(row.meanWealth, "media")))), `${year}: la media`);
+    const thresholds = wealth.thresholds.find(item => item.year === year);
+    if (thresholds === undefined) continue;
+    const points = [
+      [20, thresholds.p20],
+      [40, thresholds.p40],
+      [50, thresholds.p50],
+      [60, thresholds.p60],
+      [70, thresholds.p70],
+      [80, thresholds.p80],
+      [90, thresholds.p90]
+    ] as const;
+    const mean = must(row.meanWealth, "media");
+    const below = points.filter(([, value]) => value <= mean).at(-1);
+    const above = points.find(([, value]) => value > mean);
+    const phrase = must(/(Fra .+ e .+|Oltre .+|Al massimo .+) delle famiglie possiede meno della media/.exec(text), `${year}: la frase sulla quota sotto la media`);
+    const found = percentsIn(must(phrase[1], "frase")).filter(value => value !== 0 || true);
+    const expected = below !== undefined && above !== undefined ? [below[0], above[0]] : below !== undefined ? [below[0]] : above !== undefined ? [above[0]] : [];
+    assert.deepEqual(found, expected, `${year}: «${phrase[0]}»`);
+  }
+  assert.match(await exampleText(page, "median"), /sono calcoli del portale/);
+});
+
+check(run, "VOC-13", "versato: accertato, riscosso e versato ogni 100 €, con le stesse somme di /previsto-e-speso", async ({ open }) => {
+  const page = await open(VOCABULARY);
+  await openExample(page, "collection");
+  const rows = [...analyses.revenueCollection].sort((a, b) => a.year - b.year);
+  const bounds = await rangeBounds(page, "collection");
+  for (const year of [bounds.min, bounds.value, bounds.max]) {
+    const row = must(
+      rows.find(item => item.year === year),
+      `riga del ${year}`
+    );
+    const totals = revenueCollectionTotals(row);
+    await setExampleRange(page, "collection", year);
+    const text = await exampleText(page, "collection");
+    if (totals.assessed <= 0) {
+      assert.match(text, /^.*n\.d\./);
+      continue;
+    }
+    const collected = Math.round((totals.collected / totals.assessed) * 1000) / 10;
+    assert.equal(await exampleFigure(page, "collection"), collected, `${year}: ${text}`);
+    assert.ok(text.includes(`${oneDecimal.format(totals.assessed / 1e9)} mld €`), `${year}: accertato`);
+    assert.ok(text.includes(`${oneDecimal.format(totals.paidToTreasury / 1e9)} mld €`), `${year}: versato`);
+  }
+  // Sull'ultimo anno le somme sono quelle che scrive /previsto-e-speso.
+  await setExampleRange(page, "collection", bounds.max);
+  const last = must(
+    rows.find(item => item.year === bounds.max),
+    "ultimo anno"
+  );
+  const totals = revenueCollectionTotals(last);
+  const execution = await open("/previsto-e-speso");
+  const executionText = plain(await execution.locator("main").innerText());
+  assert.ok(executionText.includes(`${oneDecimal.format(totals.assessed / 1e9)} mld €`), "su /previsto-e-speso la stessa somma accertata");
+  assert.ok(executionText.includes(`${oneDecimal.format(totals.paidToTreasury / 1e9)} mld €`), "su /previsto-e-speso lo stesso versato");
+});
+
+toConfirm(run, "VOC-14", "chiudere un esempio e riaprirlo: resta com'era, col cursore dove il lettore l'aveva lasciato", async ({ open, observe }) => {
+  const page = await open(VOCABULARY);
+  await openExample(page, "irpef");
+  await setExampleRange(page, "irpef", 64_000);
+  const before = await exampleText(page, "irpef");
+  await page.locator('[data-example="irpef"]').click();
+  assert.ok(!(await isShown(page.locator('[data-example-panel="irpef"]'))), "chiuso");
+  await page.locator('[data-example="irpef"]').click();
+  await settle(page);
+  observe("cursore dopo la riapertura", (await rangeBounds(page, "irpef")).value);
+  assert.equal((await rangeBounds(page, "irpef")).value, 64_000);
+  assert.equal(await exampleText(page, "irpef"), before);
+});
+
+toConfirm(run, "VOC-15", "snapshot bloccato: l'esempio dice che i dati non sono arrivati, senza fermare la pagina", async ({ open, observe }) => {
+  const page = await open(VOCABULARY, { prepare: target => blockSnapshot(target, "wealth") });
+  await page.locator('[data-example="median"]').click();
+  await page.locator('[data-example-panel="median"] .vocabulary-example-status').filter({ hasText: "non disponibile" }).waitFor();
+  const message = await exampleText(page, "median");
+  observe("frase", message);
+  assert.match(message, /Esempio non disponibile/);
+  await openExample(page, "irpef");
+  assert.ok(await isShown(page.locator('[data-example-panel="irpef"]')), "la pagina continua a funzionare");
+});
+
+check(run, "VOC-16", "i collegamenti «Sul sito:» e della nota sul metodo: nessun 404, nella lingua della pagina; fonti su domini ufficiali", async ({ open }) => {
+  for (const lang of LANGS_BOTH) {
+    const page = await open(VOCABULARY, { lang });
+    await openExample(page, "collection");
+    const origin = new URL(page.url()).origin;
+    const prefix = lang === "it" ? "" : "/en";
+    const internal = new Set(
+      await page.locator("#vocabolario-voci a").evaluateAll(anchors =>
+        anchors.map(anchor => anchor.getAttribute("href") ?? "").filter(href => href.startsWith("/"))
+      )
+    );
+    const pages = [...internal].filter(href => !href.startsWith("/vocabolario#") && !href.startsWith("/en/vocabolario#"));
+    assert.ok(pages.length >= 10, `${lang}: ${pages.length} pagine collegate`);
+    for (const href of pages) {
+      const path = href.split("#")[0] ?? href;
+      if (lang === "it") assert.ok(!href.startsWith("/en/"), `${lang}: ${href} non è italiano`);
+      else assert.ok(href.startsWith("/en"), `${lang}: ${href} non è nella lingua della pagina`);
+      const response = await page.request.get(`${origin}${path === "/" ? prefix || "/" : path}`);
+      assert.equal(response.status(), 200, `${lang}: ${href} risponde ${response.status()}`);
+    }
+    const external = await page.locator(".vocabulary-method a").evaluateAll(anchors => anchors.map(anchor => anchor.getAttribute("href") ?? ""));
+    assert.ok(external.length >= 20, `${lang}: ${external.length} fonti`);
+    for (const href of external) {
+      const host = new URL(href).hostname;
+      assert.ok(
+        OFFICIAL_HOSTS.some(allowed => host === allowed || host.endsWith(`.${allowed}`)),
+        `${lang}: ${href} non è su un dominio ufficiale`
+      );
+      assert.equal(new URL(href).protocol, "https:");
+    }
+  }
+});
+
+toConfirm(run, "VOC-17", "da /pensioni, /debito-pubblico e /ricchezza un collegamento al vocabolario per la rivalutazione", async ({ open, observe }) => {
+  let missing = 0;
+  for (const path of ["/pensioni", "/debito-pubblico", "/ricchezza"]) {
+    const page = await open(path);
+    const hrefs = await page.locator('main a[href*="vocabolario#"]').evaluateAll(anchors => anchors.map(anchor => anchor.getAttribute("href") ?? ""));
+    observe(`collegamenti al vocabolario su ${path}`, hrefs);
+    if (!hrefs.includes("/vocabolario#rivalutato-a-oggi")) missing += 1;
+  }
+  assert.equal(missing, 0, `${missing} pagine su 3 senza il collegamento a #rivalutato-a-oggi`);
+});
+
+check(run, "VOC-18", "nessun esempio aperto all'arrivo, nemmeno da un'ancora (IT e EN)", async ({ open }) => {
+  for (const lang of LANGS_BOTH) {
+    for (const kind of EXAMPLE_KINDS) {
+      const page = await open(`${VOCABULARY}#${EXAMPLE_ANCHORS[kind]}`, { lang });
+      await settleScroll(page);
+      const state = await page.locator("[data-example]").evaluateAll(buttons => buttons.map(button => button.getAttribute("aria-expanded")));
+      assert.deepEqual(state, ["false", "false", "false", "false"], `${lang} #${EXAMPLE_ANCHORS[kind]}`);
+      const shown = await page.locator("[data-example-panel]").evaluateAll(panels => panels.filter(panel => panel.checkVisibility()).length);
+      assert.equal(shown, 0);
+    }
+  }
+});
+
+check(run, "VOC-19", "analyses.json (7 MB) non si scarica prima che il lettore apra l'esempio del versato", async ({ open }) => {
+  for (const anchor of ["", "#versato"]) {
+    const requests: string[] = [];
+    const page = await open(`${VOCABULARY}${anchor}`, { prepare: recordRequests(requests) });
+    await openExample(page, "irpef");
+    await openExample(page, "inflation");
+    await openExample(page, "median");
+    await page.waitForTimeout(300);
+    assert.ok(!requests.includes("/data/analyses.json"), `analyses.json richiesto prima dell'esempio del versato (${anchor || "senza ancora"})`);
+    await openExample(page, "collection");
+    assert.ok(requests.includes("/data/analyses.json"), "con l'esempio del versato aperto, analyses.json arriva");
+  }
+});
+
+check(run, "VOC-20", "nessuna definizione di più di due frasi (IT e EN)", async ({ open }) => {
+  for (const lang of LANGS_BOTH) {
+    const page = await open(VOCABULARY, { lang });
+    const definitions = await page.locator(".vocabulary-definition").allInnerTexts();
+    assert.equal(definitions.length, 23);
+    for (const definition of definitions) {
+      const sentences = plain(definition)
+        .split(/(?<=[.!?])\s+(?=[A-ZÀ-Ý«“"])/)
+        .filter(part => part.trim() !== "");
+      assert.ok(sentences.length <= 2, `${lang}: ${sentences.length} frasi in «${definition}»`);
+    }
+  }
+});
+
+check(run, "VOC-21", "negli esempi nessun grafico ECharts: barre HTML e un cursore", async ({ open }) => {
+  const page = await open(VOCABULARY);
+  for (const kind of EXAMPLE_KINDS) await openExample(page, kind);
+  for (const kind of EXAMPLE_KINDS) {
+    const panel = page.locator(`[data-example-panel="${kind}"]`);
+    assert.equal(await panel.locator("canvas, svg, [_echarts_instance_]").count(), 0, `«${kind}» non ha grafici`);
+    assert.equal(await panel.locator('input[type="range"]').count(), 1, `«${kind}» ha un cursore`);
+    const bars = await panel.locator(".vocabulary-bars, .vocabulary-irpef").count();
+    assert.ok(bars >= 1, `«${kind}» ha barre HTML`);
+  }
+  assert.equal(await page.evaluate(() => document.querySelectorAll("[_echarts_instance_]").length), 0);
+});
+
+check(run, "VOC-22", "negli esempi nessuna cifra come «7100 €» senza separatore delle migliaia", async ({ open }) => {
+  const page = await open(VOCABULARY);
+  for (const kind of EXAMPLE_KINDS) await openExample(page, kind);
+  const unseparated = /(?<![\d.,])\d{4,}(?:,\d+)?\s?€/;
+  for (const value of [0, 1000, 28_000, 30_000, 50_000, 73_000, 100_000]) {
+    await setExampleRange(page, "irpef", value);
+    const text = await exampleText(page, "irpef");
+    assert.ok(!unseparated.test(text), `${value} €: ${text}`);
+  }
+  for (const kind of EXAMPLE_KINDS) {
+    const bounds = await rangeBounds(page, kind);
+    for (const value of [bounds.min, bounds.max]) {
+      await setExampleRange(page, kind, value);
+      const text = await exampleText(page, kind);
+      assert.ok(!unseparated.test(text), `${kind} ${value}: ${text}`);
+    }
+  }
+});
+
 // FINE-DEL-FILE

@@ -729,6 +729,7 @@ Comportamenti che le fonti scritte non stabiliscono (visti solo nel codice, o no
 - HOME-42: nomi tagliati nel diagramma a 390 px col flusso aperto [#37].
 - CAT-17: «Monthly» su `/en/catalogo` dà 0 famiglie [#38].
 - TAS-03: a 390×844 la terza riga dello scontrino finisce a 863 px, oltre la prima schermata (la frase, il totale e le prime due righe ci stanno) [#38].
+- VOC-01: la copia statica del piè di pagina di `/viaggio-di-un-euro` (e di `/en/viaggio-di-un-euro`) non ha il link «Vocabolario» (solo Catalogo, Atlante e copertura): senza JavaScript la pagina non rimanda al vocabolario [#30].
 - RED-04: a 390×844 la terza fascia della tabella finisce a 875 px, oltre la prima schermata (menu, intestazione e prime due fasce ci stanno) [#38].
 
 ### Eccezioni dichiarate
