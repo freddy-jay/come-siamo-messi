@@ -1295,28 +1295,33 @@ html.nav-locked { overflow: hidden; }
 /* Una riga sotto il grafico che dice quello che la fonte dice (o non dice) di un tratto della serie. */
 .chart-note { width: 100%; max-width: var(--measure); margin: 8px 0 0; justify-self: start; color: var(--ink-secondary); font-size: 14px; line-height: 1.5; text-align: left; }
 /* Le schede di una pagina con l'anatomia nuova si seguono una sotto l'altra; i dettagli da aprire
-   (la missione del bilancio, le previsioni di popolazione) stanno dopo, divisi da un filo. */
+   (la missione del bilancio, le previsioni di popolazione) stanno dopo, divisi da un filo. Ogni
+   scheda è una colonna sola a ogni larghezza, nell'ordine in cui si legge: risposta, anni,
+   grafico, cifre di contorno, interruttore, piede. Le due colonne da 992px (testo a sinistra,
+   grafico a destra) lasciavano vuota fino a due terzi della scheda: il grafico ha un'altezza sua,
+   la colonna del testo era molto più alta. Da 768px le cifre di contorno stanno affiancate. */
 .playground-split + .playground-split { margin-top: 24px; }
 .playground-split, .page-detail { scroll-margin-top: 96px; }
 .playground-split .playground-controls:empty { display: none; }
-/* Il piede in una colonna: «Metodo e limiti», la fonte e «Condividi» uno sotto l'altro, a ogni
-   larghezza, invece di una griglia a due colonne che lasciava Condividi sotto il metodo. */
-.playground-split > .playground-foot { grid-template-columns: 1fr; gap: 12px; }
+/* Il piede su una riga dove ci sta: «Metodo e limiti», la fonte e «Condividi». Aperto, il metodo
+   prende tutta la riga, e la fonte e Condividi scendono sotto il suo testo; sul telefono le tre
+   parti vanno una sotto l'altra, andando a capo. La direzione si scrive: sotto i 768px la regola
+   del piede del sito (footer) mette in colonna ogni <footer>, e in colonna la fonte, con la sua
+   base da 320px, diventava alta 320px. */
+.playground-split > .playground-foot { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+.playground-split > .playground-foot > .card-method { flex: none; margin: 0; }
+.playground-split > .playground-foot > .card-method[open] { flex-basis: 100%; }
+.playground-split > .playground-foot > p { flex: 1 1 320px; }
+/* «apri la serie ↗» non si spezza: la freccia da sola a capo non dice più che cosa apre. */
+.playground-split > .playground-foot a { white-space: nowrap; }
+/* Il grafico non va oltre i 1020px (.stage-echart): da lì il palco tiene la stessa colonna per il
+   grafico, la fila degli anni e le note, che si allineano al grafico e non al bordo della scheda. */
+@media (min-width: 768px) {
+  .playground-split > .playground-stage { padding-inline: max(16px, calc((100% - 1020px) / 2)); }
+}
 .page-detail { margin-top: 24px; border-top: 1px solid var(--line); }
 .page-detail > summary { min-height: 44px; padding: 16px 0; color: var(--ink); cursor: pointer; }
 .page-detail[open] > summary { margin-bottom: 16px; }
-/* Da 992px la scheda va su due colonne: a sinistra la risposta, la fila degli anni, le cifre di
-   contorno, l'interruttore e il piede; a destra il grafico, che prende due terzi della larghezza.
-   Sotto resta una colonna sola, nell'ordine in cui si legge: risposta, grafico, cifre, piede. */
-@media (min-width: 992px) {
-  .playground-split { display: grid; grid-template-columns: minmax(0, 34fr) minmax(0, 66fr); grid-template-rows: auto auto auto auto 1fr; grid-template-areas: "head stage" "years stage" "readout stage" "euro stage" "foot stage"; }
-  .playground-split > .playground-head { grid-area: head; flex-direction: column; align-items: stretch; gap: 16px; border-bottom: 0; }
-  .playground-split > .playground-stage { grid-area: stage; min-height: 0; padding: 24px; align-content: start; border-left: 1px solid var(--line); }
-  .playground-split > .playground-years { grid-area: years; }
-  .playground-split > .playground-readout { grid-area: readout; grid-template-columns: 1fr; border-top: 0; }
-  .playground-split > .playground-euro { grid-area: euro; }
-  .playground-split > .playground-foot { grid-area: foot; align-content: start; border-top: 1px solid var(--line); }
-}
 
 /* Un piccolo vocabolario di forme riusato dalle storie. */
 .flow-steps { width: min(100%, 1020px); display: grid; grid-template-columns: repeat(var(--steps, 4), 1fr); gap: 32px; align-items: center; }

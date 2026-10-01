@@ -1,14 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { cssRules, declarations, selectorList } from "../scripts/css-rules.ts";
 import type { EuroSwitchOptions } from "../src/site/app/charts.ts";
 import type { SceneAmounts } from "../src/site/types.ts";
 
 // I pezzi condivisi delle schede che si possono provare senza un browser: Condividi premuto due
 // volte, l'interruttore «In euro di oggi» che sparisce e torna, la scelta fra finestra e riquadro
-// per l'elenco di tutti gli anni. Al caricamento i moduli del sito leggono la lingua della pagina
-// (i18n.ts) e i colori del foglio di stile (theme.ts): qui ricevono un documento finto con quel
-// poco che leggono, installato prima di importarli.
+// per l'elenco di tutti gli anni, la scheda in una colonna sola. Al caricamento i moduli del sito
+// leggono la lingua della pagina (i18n.ts) e i colori del foglio di stile (theme.ts): qui ricevono
+// un documento finto con quel poco che leggono, installato prima di importarli.
 
 // Il pulsante dell'interruttore, dentro l'ospite: basta che mustBe lo riconosca come
 // HTMLButtonElement e che tenga aria-checked.
@@ -196,4 +197,39 @@ void test("senza la Popover API il riquadro degli anni non resta visibile sopra 
   const block = /@supports not selector\(:popover-open\)\s*\{([\s\S]*?)\n\}/.exec(css)?.[1];
   assert.ok(block, "manca @supports not selector(:popover-open) in public/styles.css");
   assert.match(block, /\.year-picker\[popover\]\s*\{\s*display:\s*none;?\s*\}/);
+});
+
+// Il numero di colonne di una griglia: le parti separate da spazi fuori dalle parentesi, o il
+// conteggio di un repeat().
+function trackCount(value: string): number {
+  const repeat = /^repeat\((\d+),/.exec(value.trim());
+  if (repeat) return Number(repeat[1]);
+  let depth = 0;
+  let tracks = 0;
+  let inTrack = false;
+  for (const char of value) {
+    if (char === "(") depth += 1;
+    if (char === ")") depth -= 1;
+    if (/\s/.test(char) && depth === 0) inTrack = false;
+    else if (!inTrack) {
+      inTrack = true;
+      tracks += 1;
+    }
+  }
+  return tracks;
+}
+
+// Da 992px la scheda andava su due colonne, il testo a sinistra e il grafico a destra: il grafico
+// ha un'altezza sua, la colonna del testo era molto più alta, e fino a due terzi della scheda
+// restavano vuoti (43-69% su /pensioni a 1280 e 1440 px).
+void test("le schede con l'anatomia stanno in una colonna sola a ogni larghezza", async () => {
+  const css = await readFile(new URL("../public/styles.css", import.meta.url), "utf8");
+  const found: string[] = [];
+  for (const { selector, body } of cssRules(css)) {
+    if (!selectorList(selector).some(part => part.endsWith(".playground-split"))) continue;
+    for (const [property, value] of declarations(body))
+      if (property === "grid-template-areas" || (property === "grid-template-columns" && trackCount(value) > 1))
+        found.push(`${selector} { ${property}: ${value} }`);
+  }
+  assert.deepEqual(found, [], `regole che rimettono la scheda su più colonne:\n${found.join("\n")}`);
 });
