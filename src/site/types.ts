@@ -35,7 +35,7 @@ export type ValueMode = "nominal" | "real";
 export type UnitMode = "absolute" | "share";
 
 // Le schede che oggi hanno l'interruttore euro/quota.
-export type UnitKey = "pension" | "interest";
+export type UnitKey = "pension";
 
 // Il denominatore dichiarato delle quote: sta in SHARE_BASES ed è nominato sul pulsante.
 export type ShareBaseId = "finalSpending";
@@ -55,7 +55,7 @@ export type CatalogMode = "families" | "datasets";
 
 export type PensionSceneId = "spend" | "funding" | "workers" | "pensioners" | "retirement";
 
-export type DebtSceneId = "stock" | "instruments" | "holders" | "maturity";
+export type DebtSceneId = "stock" | "interest" | "instruments" | "holders" | "maturity";
 
 export type WealthSceneId = "quanto" | "composizione" | "distribuzione" | "distanza" | "scenario" | "gradino" | "conti";
 
@@ -64,7 +64,7 @@ export type ExplorerId = "budget" | "taxes" | "rigidity" | "governments" | "hous
 // Le scene che salvano le loro scelte in explorerSelections: quelle del mazzo di Analisi.
 export type ExplorerSelectionId = ExplorerId;
 
-export type PlaygroundId = "analysis" | "pensions" | "debt" | "wealth";
+export type PlaygroundId = "analysis" | "pensions" | "debt" | "wealth" | "wealthLocator";
 
 // Le scelte di una scena: le chiavi sono i data-control del suo markup, i valori
 // arrivano dai controlli (stringhe) o dai valori di partenza (numeri, oppure null
@@ -1655,7 +1655,6 @@ export interface AppState {
   pensionSceneId: PensionSceneId;
   pensionSelections: Partial<Record<PensionSceneId, SceneSelection>>;
   pensionCardYear: number | null;
-  interestCardYear: number | null;
   taxFocus: string | null;
   // Le righe dello scontrino oltre la quinta: aperte o chiuse come le ha lasciate il lettore; null
   // finché non le ha toccate, e allora decide la larghezza (aperte dove il modulo sta accanto).
@@ -1729,17 +1728,10 @@ export interface PageElements {
   readonly pensionReadout: HTMLElement | null;
   readonly pensionUnits: HTMLElement | null;
   readonly pensionEuro: HTMLElement | null;
-  readonly interestUnits: HTMLElement | null;
-  readonly interestEuro: HTMLElement | null;
   readonly pensionChart: HTMLElement | null;
   readonly pensionSummary: HTMLElement | null;
   readonly pensionStory: HTMLElement | null;
   readonly pensionSource: HTMLElement | null;
-  readonly interestValue: HTMLElement | null;
-  readonly interestStory: HTMLElement | null;
-  readonly interestChart: HTMLElement | null;
-  readonly interestSummary: HTMLElement | null;
-  readonly interestSource: HTMLElement | null;
   readonly analysisProvenance: HTMLElement | null;
   readonly inflationExample: HTMLElement | null;
   readonly inflationSource: HTMLElement | null;
@@ -1781,7 +1773,8 @@ export interface PageElements {
   readonly wealthPlacement: HTMLElement | null;
   readonly wealthPlacementHeadline: HTMLElement | null;
   readonly wealthPlacementGroup: HTMLElement | null;
-  readonly wealthLead: HTMLElement | null;
+  readonly wealthIntroAnswer: HTMLElement | null;
+  readonly wealthIntroContext: HTMLElement | null;
   readonly wealthEstimateMethod: HTMLElement | null;
   readonly wealthLocatorBoundary: HTMLElement | null;
   readonly error: HTMLElement | null;

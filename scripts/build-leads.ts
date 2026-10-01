@@ -16,9 +16,9 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { EN } from "../src/site/i18n/en.ts";
-import { moneyFormatters, pensionsLead, translator } from "../src/site/leads.ts";
+import { debtLead, moneyFormatters, pensionsLead, translator, wealthLead } from "../src/site/leads.ts";
 import { escapeHtml } from "../src/site/text.ts";
-import { type SnapshotGuard, type Translate, isPensionsSnapshot } from "../src/site/types.ts";
+import { type SnapshotGuard, type Translate, isDebtSnapshot, isPensionsSnapshot, isWealthSnapshot } from "../src/site/types.ts";
 import { pageLanguage, sitePages, type PageLanguage } from "./build-preloads.ts";
 import { ScriptError, SnapshotShapeError } from "./errors.ts";
 
@@ -34,16 +34,19 @@ function snapshot<T>(file: string, guard: SnapshotGuard<T>): T {
 interface LeadContext {
   readonly t: Translate;
   readonly locale: string;
+  readonly lang: PageLanguage;
 }
 
 // Le frasi, una per nome. Ognuna legge il suo snapshot e restituisce il testo semplice (null se
 // lo snapshot non basta: lo script si ferma invece di lasciare la pagina senza risposta).
 export const LEADS: Readonly<Record<string, (context: LeadContext) => string | null>> = {
-  pensions: ({ t, locale }) => pensionsLead(t, moneyFormatters(locale), snapshot("pensions.json", isPensionsSnapshot))
+  pensions: ({ t, locale }) => pensionsLead(t, moneyFormatters(locale), snapshot("pensions.json", isPensionsSnapshot)),
+  debt: ({ t, locale, lang }) => debtLead(t, moneyFormatters(locale), lang, snapshot("debt.json", isDebtSnapshot)),
+  wealth: ({ t, locale }) => wealthLead(t, moneyFormatters(locale), snapshot("wealth.json", isWealthSnapshot))
 };
 
 export function leadContext(lang: PageLanguage): LeadContext {
-  return lang === "en" ? { t: translator(EN), locale: "en-GB" } : { t: translator({}), locale: "it-IT" };
+  return lang === "en" ? { t: translator(EN), locale: "en-GB", lang } : { t: translator({}), locale: "it-IT", lang };
 }
 
 // L'HTML con ogni data-lead riempito. L'elemento contiene solo testo, quindi il contenuto va

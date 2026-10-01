@@ -9,7 +9,7 @@
 // la lingua non la legge da <html lang> come app/i18n.ts, ma la riceve: t e locale sono
 // parametri, come nei moduli di europa, regioni e come-va.
 import { numberFormat, type NumberFormat } from "./text.ts";
-import type { PensionsSnapshot, Translate } from "./types.ts";
+import type { DebtSnapshot, PensionsSnapshot, Translate, WealthCoverage, WealthSnapshot } from "./types.ts";
 
 // Il t`…` del sito sopra una tabella di traduzioni: la chiave è il testo italiano con {0}, {1}
 // al posto dei valori, e in inglese i valori si rimettono anche in un ordine diverso. In
@@ -60,4 +60,59 @@ export function pensionsLead(t: Translate, formatters: MoneyFormatters, data: Pe
   const latest = data.expenditure.filter(row => published(row.total) !== null).at(-1);
   if (latest === undefined) return null;
   return t`Nel ${latest.year} in Italia le pensioni sono costate ${compactMoney(t, formatters, latest.total)}.`;
+}
+
+// La lingua della pagina, passata invece di letta da <html lang>: questa foglia la carica anche Node.
+export type LeadLanguage = "it" | "en";
+
+// L'articolo davanti a un numero segue la pronuncia, non la cifra: "l'11,1%", "il 3%", "lo 0,9%".
+// Con la virgola conta la parte intera ("undici virgola uno"). Si inserisce dentro il t`…` come
+// segnaposto: in inglese la traduzione lo lascia cadere, e qui resta vuoto. È il corpo di
+// numberArticle (app/format.ts), che lo chiama con la lingua della pagina.
+export function numberArticleFor(lang: LeadLanguage, value: number | null | undefined): string {
+  if (lang !== "it" || typeof value !== "number" || !Number.isFinite(value)) return "";
+  const whole = Math.floor(Math.abs(value));
+  if (whole === 0) return "lo ";
+  const vowelSound =
+    whole === 1 ||
+    whole === 8 ||
+    whole === 11 ||
+    (whole >= 80 && whole <= 89) ||
+    (whole >= 800 && whole <= 899) ||
+    (whole >= 8000 && whole <= 8999) ||
+    (whole >= 11000 && whole <= 11999);
+  return vowelSound ? "l’" : "il ";
+}
+
+// /debito-pubblico: l'ultimo anno con lo stock sia in euro sia in quota del PIL, come Eurostat lo
+// pubblica. Come su /pensioni non segue «Rivalutato a oggi», che vale per le schede. null se
+// nessun anno ha le due misure.
+export function debtLead(t: Translate, formatters: MoneyFormatters, lang: LeadLanguage, data: DebtSnapshot): string | null {
+  const row = [...data.stock].reverse().find(item => Number.isFinite(item.euro) && Number.isFinite(item.gdpShare));
+  if (row === undefined) return null;
+  return t`A fine ${row.year} il debito pubblico italiano vale ${compactMoney(t, formatters, row.euro)}, ${numberArticleFor(lang, row.gdpShare)}${formatters.decimal.format(row.gdpShare)}% del PIL.`;
+}
+
+// Il trimestre di un anno della serie della ricchezza quando non è il quarto: per ogni anno la fonte
+// dà l'ultimo trimestre pubblicato, e l'anno più recente può fermarsi prima. "Nel 2026" per un
+// trimestre solo direbbe un anno intero. Null per gli anni completi: il quarto trimestre chiude
+// l'anno, e lì la frase dice «a fine anno».
+export function wealthPartialQuarter(t: Translate, coverage: WealthCoverage, year: number): string | null {
+  if (year !== coverage.latestYear || coverage.latestQuarter === null) return null;
+  const words: Readonly<Record<number, string>> = { 1: t`primo`, 2: t`secondo`, 3: t`terzo` };
+  return words[coverage.latestQuarter] ?? null;
+}
+
+// /ricchezza: la famiglia di mezzo (il patrimonio mediano) nell'ultimo periodo pubblicato dalla
+// Banca d'Italia, come pubblicato. null se l'ultimo anno non ha la mediana: allora la pagina dice
+// che manca (app/wealth.ts), e lo script si ferma invece di scrivere un numero vecchio.
+export function wealthLead(t: Translate, formatters: MoneyFormatters, data: WealthSnapshot): string | null {
+  const latest = data.series.at(-1);
+  const medianWealth = latest?.medianWealth ?? null;
+  if (latest === undefined || medianWealth === null) return null;
+  const quarter = wealthPartialQuarter(t, data.coverage, latest.year);
+  const median = compactMoney(t, formatters, medianWealth);
+  return quarter === null
+    ? t`A fine ${latest.year} la famiglia italiana di mezzo possiede ${median} fra casa, conti e titoli, tolti i debiti.`
+    : t`Nel ${quarter} trimestre ${latest.year} la famiglia italiana di mezzo possiede ${median} fra casa, conti e titoli, tolti i debiti.`;
 }

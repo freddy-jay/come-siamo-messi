@@ -1221,18 +1221,21 @@ html.nav-locked { overflow: hidden; }
 .analysis-card-dark .analysis-number { color: var(--on-dark-accent); }
 .analysis-card-dark .analysis-card-value span, .analysis-card-dark .analysis-card-value small { color: var(--on-dark-soft); }
 .analysis-card-dark .analysis-play-hint { color: var(--on-dark-soft); }
-.analysis-card-dark .analysis-card-source { color: var(--on-dark-soft); }
-.analysis-card-dark .analysis-card-source a { color: var(--primary-light); }
 .analysis-card-dark .analysis-boundary { color: var(--on-dark-soft); border-color: var(--on-dark-divider); background: var(--on-dark-fill); }
 /* Ricchezza: la card "Dove ti collochi?": input a sinistra, risposta a destra.
    Riusa i campi dello scontrino fiscale, scuriti per stare nella card scura. */
 .wealth-locator { margin-top: 24px; margin-bottom: 24px; display: grid; grid-template-columns: .38fr .62fr; gap: 20px 32px; align-items: center; }
 /* I campi arrivano dallo scontrino fiscale, che li posiziona con grid-area "input":
    qui quell'area non esiste e va azzerata, o il form finisce in una colonna implicita. */
-.wealth-locator .tax-inputs { grid-area: auto; grid-column: 1; }
+/* Il campo del patrimonio è una FieldBox (.field-box con .field-number, come su /redditi); il
+   modulo intorno mette in colonna campo, nota e pulsante della mediana. */
+.wealth-inputs { display: flex; flex-direction: column; gap: 16px; }
+.wealth-locator .wealth-inputs { grid-column: 1; }
 .wealth-locator .wealth-placement { grid-column: 2; }
-.wealth-locator .tax-inputs label { border-color: var(--on-dark-border); }
-.wealth-locator .wealth-field-note { color: var(--on-dark-soft); }
+.wealth-locator .field-box { border-color: var(--on-dark-border); }
+/* La nota sotto il campo è una frase intera da leggere, non una didascalia: 14px come il resto del
+   testo di servizio delle schede (la regola comune dei campi la tiene a 12px). */
+.wealth-locator .wealth-field-note { color: var(--on-dark-soft); font-size: 14px; }
 .wealth-locator .tax-average { border-color: var(--on-dark-border); background: var(--on-dark-fill); color: var(--on-dark-accent); }
 .wealth-locator .tax-average:hover { border-color: var(--on-dark-accent); }
 .wealth-placement { display: flex; flex-direction: column; gap: 16px; }
@@ -1245,7 +1248,7 @@ html.nav-locked { overflow: hidden; }
 .wealth-placement-empty { margin: 0; color: var(--on-dark-soft); font-size: 16px; }
 @media (max-width: 767px) {
   .wealth-locator { grid-template-columns: 1fr; }
-  .wealth-locator .tax-inputs, .wealth-locator .wealth-placement { grid-column: 1; }
+  .wealth-locator .wealth-inputs, .wealth-locator .wealth-placement { grid-column: 1; }
 }
 .analysis-provenance { margin: 16px 4px 0; color: var(--ink-secondary); font-size: 14px; }
 .analysis-provenance a { color: var(--primary); font-weight: 700; }
@@ -1443,19 +1446,11 @@ html.nav-locked { overflow: hidden; }
 .bar-list-legend button[aria-pressed="true"] span { color: var(--on-selected); }
 .bar-list-detail { width: min(100%, 1020px); margin-top: 4px; padding: 16px 20px; border-left: var(--callout-rule) solid var(--primary); border-radius: 0 var(--radius) var(--radius) 0; background: var(--card); box-shadow: var(--elevation-medium); }
 .bar-list-detail p { margin: 0; color: var(--ink); font-size: 14px; line-height: 1.4; }
-/* Scena "E se le case valessero di più?": per ogni fascia due barrette, la quota di
-   oggi (grigia) e quella simulata (primaria), con i numeri sempre in testo pieno accanto. */
-.scenario-board { width: min(100%, 880px); display: grid; gap: 16px; }
+/* La legenda della vista "Confronta le fasce" (le barre di "E se le case valessero di più?" sono
+   quelle del grafico a voci, con le regole di .bar-list-*). */
 .scenario-legend { margin: 0 0 2px; display: flex; flex-wrap: wrap; gap: 8px 20px; color: var(--muted); font-size: 12px; font-weight: 700; }
 .scenario-legend span { display: inline-flex; align-items: center; gap: 8px; }
 .scenario-legend i { width: 16px; height: 8px; border-radius: var(--radius-pill); background: var(--line); }
-.scenario-legend i.after { background: var(--primary); }
-.scenario-row { display: grid; grid-template-columns: minmax(118px, 160px) 1fr auto; gap: 4px 16px; align-items: center; }
-.scenario-row > span { overflow: hidden; font-size: 14px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
-.scenario-bars { display: grid; gap: 2px; }
-.scenario-bars i { display: block; height: 8px; min-width: 5px; border-radius: var(--radius-pill); background: var(--line); }
-.scenario-bars i.after { background: var(--primary); }
-.scenario-row b { font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* Vista "Confronta le fasce": una barra al 100% per fascia, tre voci di attività.
    Stessi tre colori delle barre a tasselli del resto del portale. */
 .bandmix-board { width: min(100%, 880px); display: grid; gap: 16px; }
@@ -1967,11 +1962,8 @@ dialog h3 { margin-top: 32px; }
   .flow-steps { --steps: 1 !important; width: 100%; grid-template-columns: 1fr; gap: 24px; }
   .flow-step { padding: 16px; }
   .flow-step:not(:last-child)::after { content: "↓"; inset: auto auto -25px 50%; transform: translateX(-50%); }
-  /* Sul telefono il nome della fascia sta sopra le barrette e i numeri sotto,
-     così le barre usano tutta la larghezza e nulla finisce tagliato. */
-  .scenario-board { width: 100%; }
-  .scenario-row { grid-template-columns: 1fr auto; }
-  .scenario-bars { grid-column: 1 / -1; }
+  /* Sul telefono il nome della fascia sta sopra la barra e i numeri sotto,
+     così la barra usa tutta la larghezza e nulla finisce tagliato. */
   .bandmix-board { width: 100%; }
   .bandmix-row { grid-template-columns: 1fr auto; }
   .bandmix-bar { grid-column: 1 / -1; }
@@ -2442,11 +2434,6 @@ dialog h3 { margin-top: 32px; }
    qui si aggiunge solo quello che serve a questa pagina. */
 
 
-/* La fonte accanto al grafico della scheda, come nelle quattro domande: sul telefono il
-   piè di pagina è a diverse schermate di distanza, quindi lì la fonte non è raggiungibile. */
-.analysis-card-source { margin: 16px 0 0; color: var(--ink-secondary); font-size: 14px; line-height: 1.45; }
-.analysis-card-source a { color: var(--primary); font-weight: 700; }
-
 /* Sagome di attesa: finché pensions.json e state-account.json non arrivano, la pagina
    mostrava il titolo, un interruttore e sotto il vuoto. */
 .value-skeleton, .analysis-echart.is-loading, .question-deck[aria-busy="true"],
@@ -2502,6 +2489,44 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 }
 .analysis-playground:not([aria-busy="true"]) :is(.skeleton-metric, .skeleton-switch) { display: none; }
 @keyframes skeleton-sweep { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+
+/* Le altre due forme del palco, dichiarate nel valore di data-skeleton (le schede di /debito-pubblico
+   e /ricchezza). "units": sotto il grafico nel tempo c'è anche il commutatore euro/quota, una fila
+   da 44px con la sua nota. "bars": il palco a barre di categoryBarStage (app/charts.ts), con
+   data-skeleton-bars voci: 52px a barra più 30 di margine, una riga di nota, i pulsanti della
+   legenda (una colonna sul telefono, tre fino a 991px, poi una fila fino a cinque voci e due oltre:
+   la regola di charts.ts) e il riquadro del dettaglio. "switch": sopra il palco arriva la fila delle
+   scene, 44px più il suo margine: il posto lo tiene il margine del palco, così il palco non si
+   sposta quando la fila nasce. */
+.analysis-playground[data-skeleton-bars="3"] { --skeleton-bars: 3; }
+.analysis-playground[data-skeleton-bars="5"] { --skeleton-bars: 5; }
+.analysis-playground[data-skeleton-bars="6"] { --skeleton-bars: 6; }
+.analysis-playground[data-skeleton-bars="7"] { --skeleton-bars: 7; }
+.analysis-playground[data-skeleton~="units"][aria-busy="true"] > .playground-stage {
+  min-height: calc(var(--chart-height-stage) + 2 * 20px + 3 * 8px + 44px + 1.55 * 14px + 54px + 8px);
+}
+.analysis-playground[data-skeleton~="bars"][aria-busy="true"] > .playground-stage {
+  --skeleton-legend-rows: min(2, round(up, var(--skeleton-bars) / 5, 1));
+  min-height: calc(
+    var(--skeleton-bars) * 52px + 30px + 2 * 20px + 8px + 1.5 * 14px + 12px + var(--skeleton-legend-rows) * 44px + (var(--skeleton-legend-rows) - 1) * 8px + 4px + 2 * 16px +
+      1.4 * 14px
+  );
+}
+.analysis-playground[data-skeleton~="switch"][aria-busy="true"] > .playground-stage { margin-top: calc(44px + 12px); }
+@media (max-width: 991px) {
+  .analysis-playground[data-skeleton~="bars"][aria-busy="true"] > .playground-stage { --skeleton-legend-rows: round(up, var(--skeleton-bars) / 3, 1); }
+}
+@media (max-width: 767px) {
+  .analysis-playground[data-skeleton~="units"][aria-busy="true"] > .playground-stage {
+    min-height: calc(var(--chart-height-stage) + 2 * 16px + 2 * 20px + 3 * 8px + 2 * 44px + 2 * 1.55 * 14px + 54px + 20px);
+  }
+  .analysis-playground[data-skeleton~="bars"][aria-busy="true"] > .playground-stage {
+    min-height: calc(
+      var(--skeleton-bars) * 52px + 30px + 2 * 16px + 3 * 20px + 8px + 1.5 * 14px + 12px + var(--skeleton-bars) * 44px + (var(--skeleton-bars) - 1) * 8px + 4px + 2 * 16px +
+        2 * 1.4 * 14px
+    );
+  }
+}
 
 /* Pagina Catalogo (/catalogo, /en/catalogo): regole aggiunte dalla revisione di design. */
 
@@ -2610,17 +2635,6 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .scenario-legend i { width: 22px; height: 12px; border-radius: var(--radius); box-shadow: var(--inset-legend); }
 i.mix-financial { background: var(--accent); }
 
-/* Scena "E se le case valessero di più?": la barra parte da una base dritta (arrotondata
-   solo alla punta) e ha dietro la traccia grigia a tutta larghezza, così si vede da dove
-   parte la misura e quanto manca al fondo scala. */
-.scenario-bars { background: var(--track-fill); border-radius: 0 var(--radius) var(--radius) 0; }
-.scenario-bars i, .scenario-bars i.after { border-radius: 0 var(--radius) var(--radius) 0; }
-/* Unità, anno e modalità dei valori stavano nel testo più piccolo della scheda. */
-.scenario-board .scenario-legend { color: var(--ink); font-size: 14px; font-weight: 600; }
-/* La percentuale non è la grandezza disegnata dalla barra: va su una riga a sé, non
-   attaccata all'importo con un punto medio come nelle scene dove le due cose coincidono. */
-.scenario-row b { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
-.scenario-row b span:last-child { color: var(--muted); font-weight: 600; }
 
 /* I selettori di questa pagina portano nomi lunghi ("In affitto a prezzo di mercato",
    "Tutte le famiglie (totale)"): con la larghezza minima condivisa di 150px il valore
@@ -2651,21 +2665,6 @@ i.mix-financial { background: var(--accent); }
 }
 
 .playground-loading { margin: 0; padding: 32px; color: var(--muted); font-size: 14px; }
-
-/* A 1280px la scheda occupa tutti i 1216px della colonna: i due numeri chiave finivano a
-   690px l'uno dall'altro e la frase di chiusura correva su righe da ~240 caratteri.
-   Vanno letti insieme (con e senza interessi), quindi stanno accostati appena c'è spazio
-   per due colonne vere; a 390px restano quelle condivise, che il telefono stringe da sé. */
-@media (min-width: 768px) {
-  #interest-value { grid-template-columns: repeat(2, minmax(0, max-content)); gap: 12px 56px; }
-  /* La fascia chiara resta larga quanto la scheda (un max-width la troncherebbe a metà
-     cartoncino): a fermarsi è solo il testo. */
-  #interest-story { padding-right: max(34px, calc(100% - 74ch)); }
-}
-
-/* Il riquadro di confine della scheda "Con quale durata" è lungo: due paragrafi invece di
-   nove righe di seguito. Il testo arriva da textContent, quindi lo stacco è un a capo. */
-#debt-maturity-boundary { white-space: pre-line; }
 
 /* --- /lavoro, /crescita, /pressione-fiscale (public/come-va.js) ------------------------- */
 

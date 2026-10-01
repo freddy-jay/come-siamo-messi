@@ -538,7 +538,8 @@ export interface ControlOption {
 export type ControlChoice = string | number | ControlOption;
 
 export function controlSelect(key: string, label: string, options: readonly ControlChoice[], selected: string | number | null): string {
-  return `<label><span>${escapeHtml(label)}</span><select data-control="${escapeHtml(key)}">${options
+  // Una FieldBox (D15): l'etichetta dentro il riquadro, sopra il valore.
+  return `<label class="field-box"><span>${escapeHtml(label)}</span><select data-control="${escapeHtml(key)}">${options
     .map(option => {
       const value = typeof option === "object" ? option.value : option;
       const text = typeof option === "object" ? option.label : option;
