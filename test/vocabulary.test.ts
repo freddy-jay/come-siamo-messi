@@ -275,3 +275,20 @@ void test("sotto il titolo compare il nome delle fonti quando è diverso, in ita
   assert.deepEqual(differing, ["previsione-definitiva", "pagato", "accertato", "riscosso", "versato", "pil", "rivalutato-a-oggi"]);
   assert.ok(readSiteModule("vocabolario.ts").includes("t`Nelle fonti:`"), "il nome delle fonti ha la sua etichetta");
 });
+
+// Le voci stanno nell'HTML perché la pagina arrivi completa e non salti quando parte il
+// JavaScript; il testo però resta scritto una volta sola, in vocabolario.ts e en.ts. Se una delle
+// due copie non è più quella che il registro scrive: node scripts/build-vocabulary.ts.
+void test("le voci scritte nelle due pagine statiche sono quelle del registro, in italiano e in inglese", async () => {
+  const { staticVocabulary, vocabularyPagePath, withVocabulary } = await import("../scripts/build-vocabulary.ts");
+  for (const lang of ["it", "en"] as const) {
+    const html = await readFile(vocabularyPagePath(lang), "utf8");
+    assert.equal(
+      html,
+      withVocabulary(html, await staticVocabulary(lang)),
+      `${lang}: voci statiche non allineate al registro, esegui node scripts/build-vocabulary.ts`
+    );
+    assert.equal((html.match(/class="vocabulary-entry"/g) ?? []).length, GLOSSARY_IDS.length, `${lang}: ogni parola ha la sua voce nell'HTML`);
+    assert.doesNotMatch(html, /aria-busy|vocabulary-loading/, `${lang}: niente segnaposto di caricamento`);
+  }
+});

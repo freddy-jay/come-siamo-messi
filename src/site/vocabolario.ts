@@ -396,19 +396,31 @@ export function vocabularyLead(t: Translate, entries: readonly GlossaryEntry[]):
   return `${t`Qui trovi ${words} dei conti pubblici che incontri sul sito, ognuna spiegata in due righe, con le pagine dove la usiamo.`}${withExamples}`;
 }
 
-export function mountVocabulary(root: HTMLElement, options: VocabularyOptions): void {
+// Che cosa serve per scrivere le voci: la lingua (t e località), i nomi delle pagine del
+// registro e la regola degli indirizzi interni nella lingua della pagina.
+export interface VocabularyMarkupOptions {
+  readonly t: Translate;
+  readonly locale: string;
+  readonly pages: readonly VocabularyPage[];
+  readonly href: (path: string) => string;
+}
+
+// L'indice, i quattro gruppi con le voci e la nota sul metodo, come markup. È testo del portale
+// che non dipende da nessuno snapshot: scripts/build-vocabulary.ts lo scrive dentro
+// public/vocabolario.html e public/en/vocabolario.html, così la pagina arriva già completa e non
+// salta quando il JavaScript parte (prima il piè di pagina stava a metà schermo e poi scendeva
+// di quarantasei voci). test/vocabulary.test.ts controlla che le due copie siano quelle di qui.
+export function vocabularyMarkup(options: VocabularyMarkupOptions): string {
   const { t, locale } = options;
   const entries = glossaryEntries(t, locale);
   const groups = glossaryGroups(t);
-  const lead = document.querySelector("[data-vocabulary-lead]");
-  if (lead) lead.textContent = vocabularyLead(t, entries);
 
   const pageLink = (path: GlossaryPagePath): string => {
     const page = must(
       options.pages.find(item => item.href === path),
       `pagina ${path} nel registro NAV_LINKS`
     );
-    return `<a href="${localHref(path)}">${escapeHtml(page.label)}</a>`;
+    return `<a href="${options.href(path)}">${escapeHtml(page.label)}</a>`;
   };
 
   // L'indice in cima: le parole per gruppo, come pillole da 44px che vanno a capo.
@@ -473,22 +485,27 @@ export function mountVocabulary(root: HTMLElement, options: VocabularyOptions): 
     <p>${escapeHtml(t`Gli esempi usano gli stessi dati delle altre pagine: l’indice ISTAT dei prezzi, i conti distributivi della Banca d’Italia, il rendiconto dello Stato su BDAP e gli scaglioni IRPEF della pagina «Le mie tasse». Ogni calcolo del portale è indicato come tale accanto al numero.`)}</p>
   </section>`;
 
-  root.innerHTML = index + sections + method;
-  root.setAttribute("aria-busy", "false");
+  return index + sections + method;
+}
 
-  // Le voci arrivano dopo il caricamento: il salto all'ancora che il browser fa da solo è già
-  // passato, su una pagina vuota. Lo si rifà qui, una volta, quando le voci ci sono. Per lo
-  // stesso motivo :target resta vuoto, e chi arriva da una glossa (residuo fiscale su /regioni)
-  // non vedrebbe quale voce cercava: la voce prende is-target, che il CSS veste come :target,
-  // finché il lettore non tocca un'altra ancora. Da lì in poi :target funziona da solo.
+export function mountVocabulary(root: HTMLElement, options: VocabularyOptions): void {
+  const { t, locale } = options;
+  // Le voci sono già nell'HTML; se una pagina non le avesse (una copia vecchia in cache), le
+  // scrive qui con le stesse funzioni, invece di lasciare il lettore davanti al vuoto.
+  if (!root.querySelector(".vocabulary-entry")) {
+    root.innerHTML = vocabularyMarkup({ t, locale, pages: options.pages, href: localHref });
+    const lead = document.querySelector("[data-vocabulary-lead]");
+    if (lead) lead.textContent = vocabularyLead(t, glossaryEntries(t, locale));
+  }
+
+  // Con le voci già nella pagina il browser salta da solo all'ancora e :target funziona. La voce
+  // prende comunque is-target, vestita come :target, per il caso in cui le voci siano state
+  // scritte qui sopra, dopo che il browser aveva già risolto l'ancora; la classe se ne va alla
+  // prossima ancora toccata.
   const target = window.location.hash ? document.getElementById(window.location.hash.slice(1)) : null;
-  if (target && root.contains(target)) {
-    if (target.classList.contains("vocabulary-entry")) target.classList.add("is-target");
-    requestAnimationFrame(() => {
-      // Subito, come il salto del browser: con lo scorrimento morbido del foglio di stile la
-      // pagina scivolava dall'inizio fino alla voce, e chi arriva da un link cerca la parola.
-      target.scrollIntoView({ block: "start", behavior: "instant" });
-    });
+  if (target && root.contains(target) && target.classList.contains("vocabulary-entry")) {
+    target.classList.add("is-target");
+    if (!target.matches(":target")) target.scrollIntoView({ block: "start", behavior: "instant" });
   }
   window.addEventListener("hashchange", () => {
     root.querySelectorAll(".vocabulary-entry.is-target").forEach(node => {
@@ -852,11 +869,11 @@ export function collectionExample(t: Translate, locale: string, snapshot: Analys
       const scale = Math.max(100, collected, paid);
       return {
         html:
-          answerMarkup(per100(collected), t`riscossi nel ${year} ogni ${hundred} di entrate accertate.`) +
+          answerMarkup(per100(paid), t`versati in Tesoreria nel ${year} ogni ${hundred} di entrate accertate.`) +
           barsMarkup([
             { label: t`Accertato`, share: (100 / scale) * 100, value: t`${hundred} · ${billions(totals.assessed)}`, strong: false },
-            { label: t`Riscosso`, share: (collected / scale) * 100, value: t`${per100(collected)} · ${billions(totals.collected)}`, strong: true },
-            { label: t`Versato`, share: (paid / scale) * 100, value: t`${per100(paid)} · ${billions(totals.paidToTreasury)}`, strong: false }
+            { label: t`Riscosso`, share: (collected / scale) * 100, value: t`${per100(collected)} · ${billions(totals.collected)}`, strong: false },
+            { label: t`Versato`, share: (paid / scale) * 100, value: t`${per100(paid)} · ${billions(totals.paidToTreasury)}`, strong: true }
           ]) +
           `<p class="vocabulary-example-text">${escapeHtml(t`Su ${hundred} accertati, ${per100(collected)} sono stati riscossi e ${per100(paid)} sono arrivati in Tesoreria entro l’anno.`)}</p>`,
         valueText: String(year)

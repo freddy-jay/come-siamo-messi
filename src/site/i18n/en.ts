@@ -1854,7 +1854,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Fonte: Banca d’Italia": "Source: Banca d’Italia",
   "{0} mld €": "€{0}bn",
   "n.d.: il rendiconto non riporta entrate accertate per il {0}.": "n/a: the final accounts report no assessed revenue for {0}.",
-  "riscossi nel {0} ogni {1} di entrate accertate.": "collected in {0} for every {1} of assessed revenue.",
+  "versati in Tesoreria nel {0} ogni {1} di entrate accertate.": "transferred to the Treasury in {0} for every {1} of assessed revenue.",
   "{0} · {1}": "{0} · {1}",
   "Su {0} accertati, {1} sono stati riscossi e {2} sono arrivati in Tesoreria entro l’anno.":
     "Out of {0} assessed, {1} was collected and {2} reached the Treasury within the year.",
