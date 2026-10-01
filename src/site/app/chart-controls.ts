@@ -60,7 +60,7 @@ export function mountYearControls(host: HTMLElement, options: YearControlOptions
     // tutti e due nello strato superiore del browser, fuori dal ritaglio della scheda.
     host.innerHTML = `<div class="recent-years" role="group" aria-label="${t`Anno`}">
       ${years.slice(-3).map(yearButton).join("")}
-      <button type="button" class="timeline-action" data-all-years aria-haspopup="dialog">${t`Tutti gli anni`} <span aria-hidden="true">▾</span></button>
+      <button type="button" class="timeline-action" data-all-years aria-haspopup="dialog"><span data-all-years-label>${t`Tutti gli anni`}</span> <span aria-hidden="true">▾</span></button>
     </div>
     <button type="button" class="timeline-action" data-compare-start aria-expanded="false">${t`Confronta due anni`}</button>
     <div class="compare-fields" hidden>
@@ -181,6 +181,13 @@ export function mountYearControls(host: HTMLElement, options: YearControlOptions
   };
   from.onchange = change;
   to.onchange = change;
-  // L'anno scelto può stare fuori dagli ultimi tre: il pulsante che apre l'elenco lo dice.
+  // L'anno scelto può stare fuori dagli ultimi tre (un link con ?anno=2020): allora è il pulsante
+  // che apre l'elenco a mostrarlo, pieno come un anno scelto, invece di nessuna pillola premuta e
+  // «Tutti gli anni» come se non ci fosse una scelta.
+  const chosenElsewhere = selected !== null && years.includes(selected) && !years.slice(-3).includes(selected);
+  mustBe(opener.querySelector("[data-all-years-label]"), HTMLElement, "etichetta di Tutti gli anni").textContent = chosenElsewhere
+    ? String(selected)
+    : t`Tutti gli anni`;
+  opener.toggleAttribute("data-chosen", chosenElsewhere);
   opener.setAttribute("aria-label", selected === null ? t`Tutti gli anni` : t`Tutti gli anni, scelto il ${selected}`);
 }

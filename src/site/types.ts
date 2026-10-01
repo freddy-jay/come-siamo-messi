@@ -1482,6 +1482,7 @@ export interface PageElements {
   readonly driverSummary: HTMLElement | null;
   readonly driverList: HTMLElement | null;
   readonly pensionValue: HTMLElement | null;
+  readonly pensionReadout: HTMLElement | null;
   readonly pensionUnits: HTMLElement | null;
   readonly pensionEuro: HTMLElement | null;
   readonly pensionChart: HTMLElement | null;

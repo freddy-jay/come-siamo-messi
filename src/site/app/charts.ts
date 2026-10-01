@@ -39,7 +39,8 @@ import type {
   EChartsLike,
   EChartsMarkArea,
   EChartsMarkAreaBound,
-  EChartsMarkLineItem
+  EChartsMarkLineItem,
+  EChartsMarkPointItem
 } from "../echarts.ts";
 
 // La descrizione della libreria sta tutta in src/site/echarts.ts. Qui resta solo il passaggio
@@ -330,6 +331,14 @@ export function renderEchartsTimeLine(
   }
   chartState.binding = binding;
   container.setAttribute("aria-label", ariaTitle);
+  const selectedMarker = (): readonly EChartsMarkPointItem[] => {
+    const index = points.findIndex(item => item.year === selectedYear);
+    const value = points[index]?.value;
+    if (index < 0 || !isFiniteValue(value)) return [];
+    return [
+      { coord: [index, value], symbol: "circle", symbolSize: pointSize(theme, "selected"), itemStyle: selectedPoint(theme, dark), label: { show: false } }
+    ];
+  };
   const markAreas = (): EChartsMarkArea | undefined => {
     const ranges: (readonly [EChartsMarkAreaBound, EChartsMarkAreaBound])[] = [];
     if (firstProjected >= 0)
@@ -400,7 +409,11 @@ export function renderEchartsTimeLine(
               data: breakLines
             }
           : undefined,
-        markArea: markAreas()
+        markArea: markAreas(),
+        // Il punto dell'anno scelto si disegna sempre. Con molti anni e poco spazio (a 390px, 34
+        // anni) ECharts dirada i simboli della linea (showAllSymbol "auto": ne restavano 7) e
+        // quello dell'anno scelto spariva finché il lettore non toccava il grafico.
+        markPoint: { data: selectedMarker() }
       },
       {
         // Gli anni in euro come pubblicati quando la rivalutazione è accesa: tratteggiati, "non
@@ -522,7 +535,18 @@ export function renderEchartsTimeLine(
         /* niente cattura da rilasciare */
       }
     };
-    container.addEventListener("pointerup", endDrag);
+    // Un tocco o un clic sul grafico è una scelta come un anno della fila: va nell'URL subito. Il
+    // puntatore che passa sopra no (updateAxisPointer qui sotto non scrive niente).
+    container.addEventListener("pointerup", event => {
+      const tapped = dragOrigin !== null && !chartState.dragging;
+      const index = tapped && anatomy ? indexAt(event) : null;
+      endDrag(event);
+      const meta = chartState.binding;
+      const year = index === null ? undefined : meta.years[index];
+      if (year === undefined || !meta.onSelectYear) return;
+      if (year !== meta.selectedYear) meta.onSelectYear(year);
+      document.dispatchEvent(new Event("capturepagestate"));
+    });
     container.addEventListener("pointercancel", endDrag);
     // updateAxisPointer copre sia il tocco singolo sia il passaggio sul grafico:
     // sostituisce il vecchio scrub manuale. Il confronto con selectedYear evita re-render a vuoto.
@@ -573,6 +597,7 @@ export function renderEchartsTimeLine(
         if (nextYear === undefined || nextYear === meta.selectedYear) return;
         event.preventDefault();
         select(nextYear);
+        if (anatomy) document.dispatchEvent(new Event("capturepagestate"));
       });
     }
     new ResizeObserver(() => {
@@ -917,7 +942,10 @@ export function categoryBarStage(items: readonly CategoryBarItem[], selected: Ca
   const label = figures
     ? `${ariaLabel}. ${figures.aria(shares)}`
     : `${ariaLabel}. ${sharesText} ${t`Ogni voce è anche un pulsante qui sotto, con il suo importo.`}`;
-  return `<div class="stage-echart analysis-echart stage-echart-bars" role="img" aria-label="${escapeHtml(label)}" style="height:${items.length * 52 + 30}px"></div><p class="bar-list-note">${note}</p><div class="bar-list-legend">${legend}</div><div class="bar-list-detail"><p>${escapeHtml(selected.label)}</p></div>`;
+  // Sullo schermo largo i pulsanti stanno su una riga fino a cinque voci, oltre su due righe pari
+  // (sei: 3+3, sette: 4+3), invece di lasciarne uno da solo sotto gli altri (4+1).
+  const columns = items.length <= 5 ? items.length : Math.ceil(items.length / 2);
+  return `<div class="stage-echart analysis-echart stage-echart-bars" role="img" aria-label="${escapeHtml(label)}" style="height:${items.length * 52 + 30}px"></div><p class="bar-list-note">${note}</p><div class="bar-list-legend" style="--bar-columns:${columns}">${legend}</div><div class="bar-list-detail"><p>${escapeHtml(selected.label)}</p></div>`;
 }
 
 export function mountCategoryBars(
