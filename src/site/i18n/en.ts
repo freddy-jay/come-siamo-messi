@@ -1309,8 +1309,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Dall’inizio di ogni governo": "Since the start of each government",
   "Occupati, disoccupati e inattivi in Italia, trimestre per trimestre, con i governi in carica":
     "Employed, unemployed and inactive people in Italy, quarter by quarter, with the governments in office",
-  "Occupati (15–64 anni) e disoccupati (15–74 anni) sono destagionalizzati: Eurostat toglie l’effetto delle stagioni. Gli inattivi (15–64 anni) no, perché la serie destagionalizzata non è pubblicata. Sono le serie trimestrali di Eurostat, non i dati mensili ISTAT citati dai giornali: i totali possono differire di qualche decina di migliaia.":
-    "Employed (ages 15 to 64) and unemployed (ages 15 to 74) are seasonally adjusted: Eurostat removes the effect of the seasons. The inactive (ages 15 to 64) are not, because the seasonally adjusted series is not published. These are Eurostat's quarterly series, not the monthly ISTAT figures quoted by newspapers: totals may differ by a few tens of thousands.",
   "primo dato disponibile": "first available figure",
   "dal {0} al {1}": "from {0} to {1}",
   "{0} in più": "up by {0}",
@@ -1626,14 +1624,10 @@ export const EN: Readonly<Record<string, string>> = {
   "Il PIL (prodotto interno lordo: il valore di tutto ciò che un paese produce in un anno) è a prezzi costanti, cioè senza l’effetto dell’inflazione. Indice: 2015 = 100, sopra 100 l’economia è più grande che nel 2015.":
     "GDP (gross domestic product: the value of everything a country produces in a year) is at constant prices, that is without the effect of inflation. Index: 2015 = 100, so above 100 the economy is larger than it was in 2015.",
   "2015 = 100": "2015 = 100",
-  "L’indice del PIL è quello pubblicato da Eurostat, a prezzi costanti e destagionalizzato, con il 2015 fissato a 100. La cronologia dei governi del portale parte da giugno 2001: i periodi precedenti restano senza fascia e, in tabella, senza governo.":
-    "The GDP index is the one published by Eurostat, at constant prices and seasonally adjusted, with 2015 set to 100. The portal’s list of governments starts in June 2001: earlier periods have no band and, in the table, no government.",
   "PIL a prezzi costanti, indice 2015 = 100.": "GDP at constant prices, index 2015 = 100.",
   "linea spenta nel grafico": "line switched off in the chart",
   "Pressione fiscale: tutte le tasse e i contributi sociali incassati, divisi per il PIL (prodotto interno lordo: il valore di tutto ciò che il paese produce in un anno).":
     "Tax burden: all taxes and social contributions collected, divided by GDP (gross domestic product: the value of everything the country produces in a year).",
-  "È la pressione fiscale come la calcola Eurostat per tutti i paesi con le stesse regole; il dato ISTAT usato nei documenti del governo italiano può differire di qualche decimale. La cronologia dei governi del portale parte da giugno 2001: i periodi precedenti restano senza fascia e, in tabella, senza governo.":
-    "This is the tax burden as Eurostat calculates it for every country under the same rules; the ISTAT figure used in Italian government documents can differ by a few decimals. The portal’s list of governments starts in June 2001: earlier periods have no band and, in the table, no government.",
   "Pressione fiscale, % del PIL.": "Tax burden, % of GDP.",
   "{0} del {1} {2} del {3}": "from {0} in {1} to {2} in {3}",
   "Nella UE-27 è passata {0} del {1} {2} del {3}.": "In the EU-27 it went from {0} in {1} to {2} in {3}.",
@@ -1731,5 +1725,15 @@ export const EN: Readonly<Record<string, string>> = {
   "differenza calcolata dal portale": "difference computed by the portal",
   "Italia, durante il {0}": "Italy, under the {0}",
   "«n.d.»: Eurostat non ha ancora pubblicato il dato per {0}.": "“n/a”: Eurostat has not yet published the value for {0}.",
-  "Gli altri «n.d.» sono periodi che Eurostat non pubblica per quel paese.": "The other “n/a” cells are periods Eurostat does not publish for that country."
+  "Gli altri «n.d.» sono periodi che Eurostat non pubblica per quel paese.": "The other “n/a” cells are periods Eurostat does not publish for that country.",
+  "Sono le serie trimestrali di Eurostat, non i dati mensili ISTAT dei giornali: i totali possono differire di qualche decina di migliaia.":
+    "These are Eurostat's quarterly series, not the monthly ISTAT figures in the news: totals may differ by a few tens of thousands.",
+  "Occupati (15–64 anni) e disoccupati (15–74 anni) sono destagionalizzati: Eurostat toglie l’effetto delle stagioni. Gli inattivi (15–64 anni) no, perché la serie destagionalizzata non è pubblicata.":
+    "Employed (ages 15 to 64) and unemployed (ages 15 to 74) are seasonally adjusted: Eurostat removes the effect of the seasons. The inactive (ages 15 to 64) are not, because the seasonally adjusted series is not published.",
+  "La cronologia dei governi del portale parte da giugno 2001: i periodi precedenti restano senza fascia e, in tabella, senza governo.":
+    "The portal’s list of governments starts in June 2001: earlier periods have no band and, in the table, no government.",
+  "L’indice del PIL è quello di Eurostat, a prezzi costanti e destagionalizzato, con il 2015 fissato a 100.":
+    "The GDP index is Eurostat’s, at constant prices and seasonally adjusted, with 2015 set to 100.",
+  "È la pressione fiscale calcolata da Eurostat con regole uguali per tutti i paesi: il dato ISTAT può differire di qualche decimale.":
+    "This is the tax burden as Eurostat calculates it, with the same rules for every country: the ISTAT figure can differ by a few decimals."
 };

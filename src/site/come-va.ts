@@ -762,8 +762,10 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       <div class="playground-readout" data-values></div>
       ${shared.foot(
         ["employed", "unemployed", "inactive"],
-        t`Occupati (15–64 anni) e disoccupati (15–74 anni) sono destagionalizzati: Eurostat toglie l’effetto delle stagioni. Gli inattivi (15–64 anni) no, perché la serie destagionalizzata non è pubblicata. Sono le serie trimestrali di Eurostat, non i dati mensili ISTAT citati dai giornali: i totali possono differire di qualche decina di migliaia.`,
-        t`Le variazioni “durante il governo” sono calcolate dal portale come differenza tra l’ultimo trimestre attribuito al governo e l’ultimo trimestre concluso prima del suo insediamento.`,
+        // Il limite visibile è una frase sola, il più importante (si legge d'un fiato, ~140
+        // caratteri); il resto sta in «Metodo e limiti».
+        t`Sono le serie trimestrali di Eurostat, non i dati mensili ISTAT dei giornali: i totali possono differire di qualche decina di migliaia.`,
+        `${t`Occupati (15–64 anni) e disoccupati (15–74 anni) sono destagionalizzati: Eurostat toglie l’effetto delle stagioni. Gli inattivi (15–64 anni) no, perché la serie destagionalizzata non è pubblicata.`} ${t`Le variazioni “durante il governo” sono calcolate dal portale come differenza tra l’ultimo trimestre attribuito al governo e l’ultimo trimestre concluso prima del suo insediamento.`}`,
         t`Eurostat, indagine sulle forze di lavoro`
       )}
     </article>`;
@@ -1117,7 +1119,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
         <details class="europe-history-details"><summary>${annual ? t`Apri tutti i valori (${periods.length} anni, dal ${must(periods[0], "primo periodo").year})` : t`Apri tutti i valori (${periods.length} trimestri, dal ${must(periods[0], "primo periodo").year})`}</summary>${shared.table}<p class="come-va-note" data-table-note></p></details>
       </div>
       <div class="playground-readout" data-values></div>
-      ${shared.foot(datasets, boundary, methodNote, sourceName)}
+      ${shared.foot(datasets, boundary, `${methodNote} ${t`La cronologia dei governi del portale parte da giugno 2001: i periodi precedenti restano senza fascia e, in tabella, senza governo.`}`, sourceName)}
     </article>`;
     bindShare();
     const chartNode = mustBe(host.querySelector("[data-chart]"), HTMLElement, "[data-chart]"),
@@ -1377,7 +1379,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       format: value => one.format(value),
       axisFormat: value => tick.format(value),
       baseline: { value: 100, label: t`2015 = 100` },
-      boundary: t`L’indice del PIL è quello pubblicato da Eurostat, a prezzi costanti e destagionalizzato, con il 2015 fissato a 100. La cronologia dei governi del portale parte da giugno 2001: i periodi precedenti restano senza fascia e, in tabella, senza governo.`,
+      boundary: t`L’indice del PIL è quello di Eurostat, a prezzi costanti e destagionalizzato, con il 2015 fissato a 100.`,
       methodNote: t`La percentuale accanto al governo è calcolata dal portale tra l’ultimo trimestre concluso prima dell’insediamento e l’ultimo trimestre attribuito al governo.`,
       sourceName: t`Eurostat, conti nazionali trimestrali`,
       tableCaption: t`PIL a prezzi costanti, indice 2015 = 100.`,
@@ -1437,7 +1439,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       chartLabel: t`Pressione fiscale: tutte le tasse e i contributi sociali incassati, divisi per il PIL (prodotto interno lordo: il valore di tutto ciò che il paese produce in un anno).`,
       format: percent,
       axisFormat: value => `${tick.format(value)}%`,
-      boundary: t`È la pressione fiscale come la calcola Eurostat per tutti i paesi con le stesse regole; il dato ISTAT usato nei documenti del governo italiano può differire di qualche decimale. La cronologia dei governi del portale parte da giugno 2001: i periodi precedenti restano senza fascia e, in tabella, senza governo.`,
+      boundary: t`È la pressione fiscale calcolata da Eurostat con regole uguali per tutti i paesi: il dato ISTAT può differire di qualche decimale.`,
       methodNote: t`I due valori accanto al governo sono l’ultimo anno concluso prima dell’insediamento e l’ultimo anno attribuito al governo; la differenza in punti la calcola il portale.`,
       sourceName: t`Eurostat, entrate fiscali e contributive delle amministrazioni pubbliche`,
       tableCaption: t`Pressione fiscale, % del PIL.`,
