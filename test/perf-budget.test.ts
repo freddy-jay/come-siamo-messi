@@ -40,19 +40,24 @@ const JSON_OVER_BUDGET: Readonly<Record<string, { readonly ceilingKb: number; re
   "en/europa.html": { ceilingKb: 65, reason: "come la pagina italiana" }
 };
 
-// Il modulo proprio della pagina (import() dinamico, ma chiesto subito) si somma al grafo di app.js.
-// La tabella inglese i18n/en.js (tutte le traduzioni del sito, circa 46 KB) si somma sulle pagine
-// /en/: dividerla per pagina vuol dire import dinamici per pagina, rimandati a dopo l'uscita.
-const JS_OVER_BUDGET: Readonly<Record<string, { readonly ceilingKb: number; readonly reason: string }>> = {
-  "lavoro.html": { ceilingKb: 182, reason: "come-va.js, il modulo delle tre pagine Come va l'Italia" },
-  "crescita.html": { ceilingKb: 182, reason: "come-va.js" },
-  "pressione-fiscale.html": { ceilingKb: 182, reason: "come-va.js" },
-  "debito-pubblico.html": { ceilingKb: 180, reason: "europe.js per il confronto europeo incluso nella pagina" },
-  "europa.html": { ceilingKb: 180, reason: "europe.js" },
-  "regioni.html": { ceilingKb: 176, reason: "regioni.js" },
-  "redditi.html": { ceilingKb: 171, reason: "redditi.js e income-model.js" }
+// Il JavaScript ha un tetto più stretto dei 170 KB di D35: il peso di oggi più il 3% circa, così
+// una crescita si vede subito invece che a ridosso del limite. Il conto parte dal grafo di app.js,
+// comune a tutte le pagine, e somma il modulo proprio della pagina (import() dinamico, ma chiesto
+// subito) e, sulle pagine /en/, la tabella i18n/en.js con tutte le traduzioni del sito (dividerla
+// per pagina vuol dire import dinamici per pagina, rimandati a dopo l'uscita).
+//
+// I moduli emessi non hanno commenti: tsconfig.site.json ha removeComments: true. Chi legge il
+// codice legge src/site/*.ts, il browser no, e i commenti erano dal 35 al 50% dei byte brotli di
+// ogni modulo (il grafo di app.js è passato da 162,8 a 102,4 KB). test/theme.test.ts controlla i
+// colori anche nei sorgenti, dove i commenti restano.
+const SHARED_JS_CEILING = 106 * KB;
+const PAGE_MODULE_ALLOWANCE: Readonly<Record<string, number>> = {
+  "/come-va.js": 12 * KB,
+  "/europe.js": 11 * KB,
+  "/regioni.js": 9 * KB,
+  "/redditi.js": 6 * KB
 };
-const EN_TABLE_ALLOWANCE = 48 * KB;
+const EN_TABLE_ALLOWANCE = 47 * KB;
 
 function startJson(page: string): readonly string[] {
   const html = readPage(page);
@@ -83,13 +88,14 @@ void test("JSON per pagina: al massimo 60 KB brotli, o il tetto dichiarato con l
   }
 });
 
-void test("JavaScript sul percorso critico: al massimo 170 KB brotli, grafici esclusi", () => {
+void test("JavaScript sul percorso critico: il peso di oggi più il 3%, sempre sotto i 170 KB brotli, grafici esclusi", () => {
   for (const page of sitePages()) {
     const size = criticalJs(page);
-    const allowance = pageLanguage(page) === "en" ? EN_TABLE_ALLOWANCE : 0;
-    const over = JS_OVER_BUDGET[page.replace(/^en\//, "")];
-    const limit = (over ? over.ceilingKb * KB : JS_BUDGET) + allowance;
-    assert.ok(size <= limit, `${page}: ${kb(size)} di JavaScript prima di poter scrivere i dati, oltre ${kb(limit)}${over ? ` (${over.reason})` : ""}`);
+    const { modules } = pagePreloads(readPage(page), pageLanguage(page));
+    const own = Object.entries(PAGE_MODULE_ALLOWANCE).reduce((sum, [module, allowance]) => sum + (modules.includes(module) ? allowance : 0), 0);
+    const limit = SHARED_JS_CEILING + own + (pageLanguage(page) === "en" ? EN_TABLE_ALLOWANCE : 0);
+    assert.ok(limit <= JS_BUDGET, `${page}: il tetto di ${kb(limit)} supera i 170 KB della decisione D35`);
+    assert.ok(size <= limit, `${page}: ${kb(size)} di JavaScript prima di poter scrivere i dati, oltre il tetto di ${kb(limit)}`);
   }
 });
 
