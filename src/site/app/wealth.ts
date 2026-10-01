@@ -23,7 +23,7 @@ import type {
   WealthSnapshot,
   WealthThresholdsRow
 } from "../types.ts";
-import { wealthLead, wealthPartialQuarter } from "../leads.ts";
+import { wealthLead, wealthShareFigure, wealthTopLabel } from "../leads.ts";
 import { hasCompleteWealthGroups, parseWealthAmount } from "../wealth-model.ts";
 import { cardToScrollTo, type SceneUrlValues } from "./chart-state.ts";
 import { type CategoryBarFigures, type CategoryBarItem, categoryBarStage, echartsStage, mountCategoryBars, mountStageTimeLine } from "./charts.ts";
@@ -41,7 +41,7 @@ import {
 } from "./format.ts";
 import { LANG, LOCALE_TAG, t } from "./i18n.ts";
 import { euroValueModeNote, inflationFactor, realFactor, samePriceBasis } from "./inflation.ts";
-import { type PlaygroundScene, controlSelect, metric, mountPlayground, stageSwitch, unavailableScene } from "./playground.ts";
+import { type PlaygroundScene, controlSelect, metric, metricFigure, mountPlayground, stageSwitch, unavailableScene } from "./playground.ts";
 import { shareOf } from "./state.ts";
 
 // L'ordine è quello della pagina: la prima scena è la prima scheda (#wealth-playground, com'era il
@@ -136,7 +136,7 @@ function wealthSource(ctx: AppContext): string {
 // blocco unico, poi un gradino per ogni decile dal sesto in su.
 function wealthGroupShort(group: WealthGroup): string {
   if (group.key === "b50") return t`Metà meno ricca`;
-  if (group.key === "d10") return t`10% più ricco`;
+  if (group.key === "d10") return wealthTopLabel(t);
   return t`Fascia ${group.fromPercentile}–${group.toPercentile}%`;
 }
 
@@ -913,7 +913,6 @@ function renderWealthDistributionScene(ctx: AppContext): SceneView {
   );
   // Senza una scelta del lettore la cifra grande è il 10% più ricco: la domanda del titolo.
   const selected = items.find(item => item.key === selection["slice"]) ?? top;
-  const quarter = wealthPartialQuarter(t, data.coverage, year);
   // Le quote pubblicate sono arrotondate a un decimale e sommano a 99,9, non a 100. Barre e
   // pulsanti si misurano sul patrimonio di tutte le famiglie, come la risposta: riportare a cento
   // la somma delle sei fasce trasformerebbe il 60,6% della frase in cima in un 60,7% sulla barra.
@@ -955,11 +954,8 @@ function renderWealthDistributionScene(ctx: AppContext): SceneView {
     },
     // La cifra grande è la fascia scelta, il 10% più ricco all'apertura: la domanda del titolo.
     readout:
-      metric(
-        selected.short,
-        `${decimalFormatter.format(selected.share)}%`,
-        quarter === null ? t`quota di tutta la ricchezza netta nel ${year}` : t`quota di tutta la ricchezza netta nel ${quarter} trimestre ${year}`
-      ) +
+      // La stessa funzione scrive la cifra nell'HTML per la prima resa (scripts/build-leads.ts).
+      metricFigure(wealthShareFigure(t, MONEY_FORMATTERS, data.coverage, selected.short, selected.share, year)) +
       metric(
         t`Il 5% più ricco`,
         top5Share === null ? t`n.d.` : `${decimalFormatter.format(top5Share)}%`,

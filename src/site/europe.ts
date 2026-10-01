@@ -1,7 +1,7 @@
 // Il modello puro sta in europe-model.ts, i colori in theme.ts (letti dal :root di styles.css);
 // la versione (?v=) è quella con cui è stato caricato questo file.
 import { COUNTRIES, AGGREGATES, FUNCTIONS, observation, availableYears, historyYears, ranking, featuredCountries, fixedCountryColors } from "./europe-model.ts";
-import { europeLead, europeMetricNames, europeValueFormatter } from "./europe-lead.ts";
+import { europeAnswer, europeLead, europeMetricNames, europeUnitNames, europeValueFormatter } from "./europe-lead.ts";
 import type { EuropeChartMetric, EuropeDisplayUnit } from "./europe-model.ts";
 import { siteTheme } from "./theme.ts";
 import {
@@ -133,7 +133,7 @@ export function mountEuropeComparison(root: HTMLElement, wire: EuropeWireSnapsho
   const historyPalette = siteTheme().countryPalette;
   const historyColor = (geo: string): string =>
     geo === "IT" ? siteTheme().italyBlue : AGGREGATES.includes(geo) ? siteTheme().aggregateGrey : (historyColors.get(geo) ?? siteTheme().aggregateGrey);
-  const units: Record<EuropeDisplayUnit, string> = { gdp: t`% del PIL`, spending: t`% della spesa pubblica totale`, perCapita: t`Euro per abitante` };
+  const units = europeUnitNames(t);
   const label = (geo: string): string => {
     if (!AGGREGATES.includes(geo)) return must(names.of(geo === "EL" ? "GR" : geo), `nome del paese ${geo}`);
     const description = must(snapshot.geographies[geo], `descrizione dell'aggregato ${geo}`);
@@ -346,13 +346,6 @@ export function mountEuropeComparison(root: HTMLElement, wire: EuropeWireSnapsho
     host.querySelectorAll("[data-output]").forEach(node => {
       mustBe(node, HTMLElement, "[data-output]").hidden = !years.length;
     });
-    const unitHelp =
-      state.unit === "gdp"
-        ? t`Quanto pesa sull’economia del Paese. Fonte: Eurostat.`
-        : state.unit === "spending"
-          ? t`Su 100 euro di spesa pubblica, quanti vanno a questa voce. Fonte: Eurostat.`
-          : t`Euro nominali per abitante, senza correzione per il costo della vita. Fonte: Eurostat; calcolo del portale.`;
-
     renderMethod();
     if (!years.length) return;
     // Da qui in poi l'anno c'è per forza: la riga sopra ha appena scelto l'ultimo disponibile.
@@ -404,10 +397,12 @@ export function mountEuropeComparison(root: HTMLElement, wire: EuropeWireSnapsho
       : skipped === 1
         ? t`Con i primi della classifica restano sempre l’Italia, la Francia e la Germania, nella loro posizione reale: 1 paese non è mostrato.`
         : t`Con i primi della classifica restano sempre l’Italia, la Francia e la Germania, nella loro posizione reale: ${skipped} paesi non sono mostrati.`;
+    // Il testo del riquadro esce dalla funzione che lo scrive nell'HTML per la prima resa
+    // (europeAnswer, con scripts/build-leads.ts); la cifra passa da showCell, che aggiunge la sigla
+    // di una segnalazione Eurostat quando c'è.
+    const answer = europeAnswer(t, locale, snapshot, { metric: state.metric, unit: state.unit, year, aggregate: state.aggregate });
     el("[data-answer]").innerHTML =
-      `<div class="europe-result-main"><span>${escapeHtml(t`Italia`)} · ${escapeHtml(metricNames[state.metric])} · ${year}</span><strong>${showCell(italy)}</strong><span>${escapeHtml(units[state.unit])}</span></div>
-      <div class="europe-result-context"><strong>${escapeHtml(italyRank ? t`${italyRank.rank}ª su ${ranks.rows.length}` : t`Non disponibile`)}</strong><span>${escapeHtml(t`tra gli Stati UE con dati, dal valore più alto al più basso`)}${italyRank?.tied ? ` · ${escapeHtml(t`a pari merito`)}` : ""}</span></div>
-      <p class="europe-result-note">${escapeHtml(unitHelp)}${state.metric === "pensions" ? ` ${escapeHtml(t`Pensioni: regimi collettivi pubblici e privati (ESSPROS).`)}` : ""}</p>`;
+      `<div class="europe-result-main"><span>${escapeHtml(answer.heading)}</span><strong>${showCell(italy)}</strong><span>${escapeHtml(answer.unit)}</span></div><div class="europe-result-context"><strong>${escapeHtml(answer.rank)}</strong><span>${escapeHtml(answer.rankNote)}</span></div><p class="europe-result-note">${escapeHtml(answer.note)}</p>`;
     const rankSaid = italyRank ? t`${italyRank.rank}ª su ${ranks.rows.length}` : t`posizione non disponibile`;
     // Il valore porta già il simbolo (% o €): qui serve solo la coda che dice di che cosa è quota,
     // altrimenti l'annuncio dice "4,0% % del PIL".

@@ -106,7 +106,15 @@
           <!-- Fallback text with the snapshot figures: come-va.js rewrites it for the selected government. -->
           <p data-come-va-lead><b data-lead="labour">Under the Meloni government, from Q3 2022 (the third quarter, July to September) to Q2 2026, employment is up by 1.1 million, unemployment down by 560 thousand and the inactive population down by 822 thousand.</b></p>
         </div>
-        <div id="come-va" data-come-va="lavoro" aria-busy="true"><p>Loading Eurostat data…</p></div>
+        <div id="come-va" data-come-va="lavoro" aria-busy="true"><p class="visually-hidden">Loading Eurostat data…</p>
+          <!-- Card skeleton: the question, the answer and the supporting figures already written by npm run build:leads
+               (come-va-model.ts), the chart at its height; come-va.js replaces it without moving the screen. -->
+          <article class="analysis-playground playground-split come-va-card" data-skeleton aria-busy="true" aria-labelledby="come-va-skeleton-title">
+            <header class="playground-head"><div><h2 id="come-va-skeleton-title">How many people work, look for work or do not look for it?</h2><div class="playground-answer"><div><span data-lead="labour-card-label">Employed under the Meloni government, from Q3 2022 to Q2 2026</span><b data-lead="labour-card-value">+1.1 million</b><small data-lead="labour-card-note">+4.8% · portal calculation on Eurostat levels</small></div></div></div></header>
+            <div class="playground-stage come-va-stage"><div class="analysis-echart come-va-chart tall is-loading" aria-hidden="true"></div></div>
+            <div class="playground-readout"><div><span data-lead="labour-unemployed-label">Unemployed</span><b data-lead="labour-unemployed-value">−560 thousand</b><small data-lead="labour-unemployed-note">−27.3% · portal calculation on Eurostat levels</small></div><div><span data-lead="labour-inactive-label">Inactive</span><b data-lead="labour-inactive-value">−822 thousand</b><small data-lead="labour-inactive-note">−6.4% · portal calculation on Eurostat levels</small></div></div>
+          </article>
+        </div>
         <noscript><p>Enable JavaScript to explore the data. <a href="https://ec.europa.eu/eurostat/databrowser/">Eurostat</a></p></noscript>
         <p class="next-chapter"><a href="/en/crescita">Continue: whether Italy’s economy grows as fast as the rest of Europe&nbsp;→</a></p>
       </section>

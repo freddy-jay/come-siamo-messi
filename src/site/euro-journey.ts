@@ -17,11 +17,13 @@ import {
   averageRateInYear,
   basketComparison,
   basketStartYear,
+  coinsFigures,
   earningsFor,
   euroJourneyLeadInput,
   findCase,
   freedomDay,
   journey,
+  journeyCaseName,
   litreBreakdown,
   rateOn,
   savingsPath,
@@ -159,20 +161,7 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
   const per100 = (value: number, total: number): string => oneDecimal.format((value / total) * 100);
 
   // ---------------------------------------------------------------- nomi
-  const caseName = (id: EuroJourneyCaseId): string => {
-    switch (id) {
-      case "low":
-        return t`Stipendio basso`;
-      case "average":
-        return t`Stipendio medio`;
-      case "high":
-        return t`Stipendio alto`;
-      case "family":
-        return t`Famiglia`;
-      default:
-        return assertNever(id, "caseName");
-    }
-  };
+  const caseName = (id: EuroJourneyCaseId): string => journeyCaseName(t, id);
   // Una parola sola per la stessa cosa: «stipendio medio», spiegato nella frase d'apertura.
   const caseDetail = (id: EuroJourneyCaseId): string => {
     switch (id) {
@@ -646,20 +635,14 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
     const note = part(root, "[data-extra-note]");
     note.hidden = coins.extra === 0;
     note.textContent = coins.extra > 0 ? extraNote(value, coins.extra) : "";
-    // La risposta della scheda è il numero delle monete blu: lo stesso che il lettore vede.
-    part(root, "[data-coins-answer]").innerHTML = answerBlock(
-      t`${caseName(caseId)}, ${year}: monete che arrivano nel carrello`,
-      t`${coins.counts.goods} su 100`,
-      t`Le altre ${100 - coins.counts.goods} vanno in contributi, imposte sul reddito, IVA e accise.`
-    );
+    // La risposta della scheda è il numero delle monete blu: lo stesso che il lettore vede. Testo e
+    // cifre escono dalla funzione che li scrive nell'HTML per la prima resa (scripts/build-leads.ts).
+    const figures = coinsFigures(t, locale, caseId, year, value);
+    part(root, "[data-coins-answer]").innerHTML = answerBlock(figures.answer.label, figures.answer.value, figures.answer.note);
     part(root, "[data-coin-key]").innerHTML = STEP_IDS.map(
       id => `<li data-step="${id}"><i class="journey-swatch" aria-hidden="true"></i><b>${coins.counts[id]}</b><span>${escapeHtml(stepName(id))}</span></li>`
     ).join("");
-    const before = coins.counts.employer + coins.counts.employee + coins.counts.incomeTax;
-    part(root, "[data-coins-readout]").innerHTML = [
-      readoutItem(t`Prima della busta paga`, t`${before} monete`, t`contributi e imposte sul reddito, prima ancora dello stipendio netto`),
-      readoutItem(t`Per mettere 1 euro nel carrello`, cents(value.labourPerGoods), t`è quanto deve costare il lavoro`)
-    ].join("");
+    part(root, "[data-coins-readout]").innerHTML = [figures.before, figures.perGoods].map(item => readoutItem(item.label, item.value, item.note)).join("");
     captionNode.textContent = idleCaption;
   };
 

@@ -3,6 +3,7 @@
 // Qui stanno anche l'interruttore euro/quota e i pezzi di markup comuni a ogni scena.
 
 import type { AppContext } from "../context.ts";
+import type { CardFigure } from "../leads.ts";
 import { MissingElementError, must, mustBe } from "../errors.ts";
 import type {
   AnalysesDataset,
@@ -527,6 +528,12 @@ export function metric(label: string, value: string | null, note = ""): string {
   // definizione): col corpo da numerone finirebbero su tre righe, più grandi del titolo.
   const wordy = text.length > 18 ? ' class="wordy"' : "";
   return `<div><span>${escapeLabel(label)}</span><b${wordy}>${escapeLabel(text)}</b>${note ? `<small>${escapeLabel(note)}</small>` : ""}</div>`;
+}
+
+// La risposta di una scheda scritta da leads.ts: la stessa che scripts/build-leads.ts mette
+// nell'HTML per la prima resa.
+export function metricFigure(figure: CardFigure): string {
+  return metric(figure.label, figure.value, figure.note);
 }
 
 // Una voce del menu di una scena: o direttamente il valore (gli anni sono numeri) oppure

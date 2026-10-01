@@ -9,22 +9,23 @@ import {
   comeVaWords,
   date,
   DAY,
-  gdpChange,
   governmentAt,
   governmentFor,
   governmentSpan,
+  growthFigures,
   growthLead,
+  labourFigures,
   labourLead,
   lastObservedIndex,
   quarterPeriod,
-  taxChange,
+  taxFigures,
   taxLead,
   yearPeriod,
   type GovernmentSpan,
   type Lead,
-  type Period,
-  type TaxChange
+  type Period
 } from "./come-va-model.ts";
+import type { CardFigure } from "./leads.ts";
 import {
   axisLine,
   axisTicks,
@@ -166,12 +167,6 @@ interface FittedChart extends MountedChart {
 }
 
 // Una cifra della scheda: etichetta, cifra, riga di calcolo. Una risposta in testa, il resto contorno.
-interface CardFigure {
-  readonly label: string;
-  readonly figure: string;
-  readonly caption: string;
-}
-
 interface CardFigures {
   readonly answer: CardFigure | null;
   readonly readout: readonly CardFigure[];
@@ -215,12 +210,6 @@ interface EuropeCardOptions {
   readonly figuresFor: (government: Government, span: GovernmentSpan, shown: (geo: string) => boolean) => CardFigures;
   readonly leadFor: (governmentId: string) => Lead | null;
   readonly baseline?: Baseline | null | undefined;
-}
-
-// Un paese con il suo calcolo, dopo aver scartato quelli senza dati nel periodo.
-interface GeoTaxChange {
-  readonly geo: string;
-  readonly item: TaxChange;
 }
 
 // ---------------------------------------------------------------------------
@@ -275,10 +264,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
   const writeGovernment = (id: string): void => {
     writeChoice("governo", id === current.id ? null : id);
   };
-  const { one, whole, tick, sign, people, peopleDelta, axisPeople, percent, percentDelta, periodLabel, governmentName, fromPercent, toPercent } = comeVaWords(
-    t,
-    locale
-  );
+  const { one, whole, tick, sign, people, peopleDelta, axisPeople, percent, periodLabel, governmentName } = comeVaWords(t, locale);
   // La frase d'apertura è già nell'HTML (build-leads, D33): si riscrive solo se cambia governo.
   const leadAnswer = document.querySelector("[data-come-va-lead] [data-lead]:not([data-lead$='-more'])");
   const leadMore = document.querySelector("[data-come-va-lead] [data-lead$='-more']");
@@ -511,7 +497,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
     </footer>`
   };
   const figureHtml = (item: CardFigure): string =>
-    `<div><span>${escapeHtml(item.label)}</span><b>${escapeHtml(item.figure)}</b><small>${escapeHtml(item.caption)}</small></div>`;
+    `<div><span>${escapeHtml(item.label)}</span><b>${escapeHtml(item.value)}</b><small>${escapeHtml(item.note)}</small></div>`;
   const bindShare = (): void => {
     const button = host.querySelector("[data-share]");
     if (!(button instanceof HTMLButtonElement)) return;
@@ -784,22 +770,14 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
           // e per disoccupati e inattivi scendere vuol dire meno persone in quella condizione.
         }
       }
-      const when = span ? t`dal ${periodLabel(must(periods[span.base], "punto zero"))} al ${periodLabel(must(periods[span.end], "ultimo periodo"))}` : "";
-      // Accanto al numero la variazione in percentuale: +987 mila e −804 mila valgono +4,4% e
-      // −39,1% di basi molto diverse (sempre positive, quindi la percentuale è lecita).
-      const figureOf = ([key, name]: LabourMeasure, label: string): CardFigure => {
-        if (!span) return { label: name, figure: "", caption: "" };
-        const base = must(L[key][span.base], `${key} al punto zero`),
-          delta = must(L[key][span.end], `${key} all'ultimo periodo`) - base;
-        const share = base > 0 ? `${percentDelta((delta / base) * 100)} · ` : "";
-        return { label, figure: peopleDelta(delta), caption: `${share}${t`calcolo del portale sui livelli di Eurostat`}` };
-      };
-      const [employedMeasure, ...others] = MEASURES;
+      // Le cifre escono dalla funzione che le scrive nell'HTML per la prima resa (labourFigures, con
+      // scripts/build-leads.ts).
+      const figures = labourFigures(t, locale, snapshot, government.id);
       answer.innerHTML =
-        span && employedMeasure
-          ? `${figureHtml(figureOf(employedMeasure, t`Occupati durante il ${governmentName(government)}, ${when}`))}${span.truncated ? `<small>${escapeHtml(t`Il conteggio parte dal primo trimestre disponibile, non dall’insediamento.`)}</small>` : ""}`
+        span && figures.answer
+          ? `${figureHtml(figures.answer)}${span.truncated ? `<small>${escapeHtml(t`Il conteggio parte dal primo trimestre disponibile, non dall’insediamento.`)}</small>` : ""}`
           : "";
-      values.innerHTML = span ? others.map(measure => figureHtml(figureOf(measure, measure[1]))).join("") : "";
+      values.innerHTML = figures.readout.map(figureHtml).join("");
       writeLead(labourLead(t, locale, snapshot, government.id));
       // La tabella segue la vista scelta: in "Dall'inizio di ogni governo" il grafico disegna
       // differenze dal punto zero del governo e la tabella pubblicava comunque i livelli, così
@@ -1174,23 +1152,9 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       // La risposta è l'Italia; la UE-27 è la cifra di contorno, con il suo periodo: se la serie
       // europea finisce in un altro trimestre, il periodo lo dice invece di far passare per stesso
       // periodo un confronto sbilanciato.
-      figuresFor: (government, span, shown) => {
-        const it = gdpChange(snapshot, "IT", span),
-          eu = gdpChange(snapshot, "EU27_2020", span);
-        const range = (end: number): string =>
-          t`dal ${periodLabel(must(periods[span.base], "punto zero"))} al ${periodLabel(must(periods[end], "ultimo periodo"))}`;
-        const off = (geo: string): string => (shown(geo) ? "" : ` · ${t`linea spenta nel grafico`}`);
-        return {
-          answer: it
-            ? {
-                label: t`Italia, durante il ${governmentName(government)}, ${range(it.end)}`,
-                figure: percentDelta(it.value),
-                caption: `${t`variazione del PIL: calcolo del portale sull’indice di Eurostat`}${off("IT")}`
-              }
-            : null,
-          readout: eu ? [{ label: t`UE-27, stesso calcolo`, figure: percentDelta(eu.value), caption: `${range(eu.end)}${off("EU27_2020")}` }] : []
-        };
-      },
+      // Le cifre escono dalla funzione che le scrive nell'HTML per la prima resa (growthFigures, con
+      // scripts/build-leads.ts).
+      figuresFor: (government, _span, shown) => growthFigures(t, locale, snapshot, government.id, shown),
       leadFor: governmentId => growthLead(t, locale, snapshot, governmentId)
     });
   }
@@ -1216,23 +1180,9 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       // Il numero grande è la differenza in punti, non più la frase "da 41,7% a 43,1%", che
       // a 390 px andava a capo dentro la percentuale. «punti percentuali» sta nella frase in
       // testa alla pagina, la prima volta; qui basta «punti».
-      figuresFor: (government, span, shown) => {
-        const items: readonly GeoTaxChange[] = ["IT", "EU27_2020"]
-          .map(geo => ({ geo, item: taxChange(snapshot, geo, span) }))
-          .filter((entry): entry is GeoTaxChange => entry.item !== null);
-        const figures = items.map(({ geo, item }): readonly [string, CardFigure] => {
-          const diff = item.to - item.from;
-          const move = diff === 0 ? t`invariata` : t`${sign(diff)}${one.format(Math.abs(diff))}\u00a0punti`;
-          const notes = [
-            t`${fromPercent(item.from)} del ${must(periods[span.base], "punto zero").year} ${toPercent(item.to)} del ${must(periods[item.end], "ultimo anno").year}`,
-            geo === "IT" ? t`differenza calcolata dal portale` : "",
-            shown(geo) ? "" : t`linea spenta nel grafico`
-          ].filter(Boolean);
-          return [geo, { label: geo === "IT" ? t`Italia, durante il ${governmentName(government)}` : geoLabel(geo), figure: move, caption: notes.join(" · ") }];
-        });
-        const italy = figures.find(([geo]) => geo === "IT");
-        return { answer: italy ? italy[1] : null, readout: figures.filter(([geo]) => geo !== "IT").map(([, figure]) => figure) };
-      },
+      // Le cifre escono dalla funzione che le scrive nell'HTML per la prima resa (taxFigures, con
+      // scripts/build-leads.ts).
+      figuresFor: (government, _span, shown) => taxFigures(t, locale, snapshot, government.id, shown),
       leadFor: governmentId => taxLead(t, locale, snapshot, governmentId)
     });
   }

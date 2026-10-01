@@ -18,7 +18,7 @@ import type {
   SceneSelection,
   SceneView
 } from "../types.ts";
-import { debtLead } from "../leads.ts";
+import { debtLead, debtProvisionalNote as provisionalNote, debtShareFigure } from "../leads.ts";
 import { type BreakdownPick, pickBreakdown } from "../breakdown.ts";
 import { missionSeriesPoints } from "./budget.ts";
 import { cardToScrollTo, type SceneUrlValues } from "./chart-state.ts";
@@ -36,7 +36,7 @@ import {
 } from "./format.ts";
 import { LANG, t } from "./i18n.ts";
 import { euroValueModeNote, inflationFactor, samePriceBasis } from "./inflation.ts";
-import { type PlaygroundScene, metric, mountPlayground, stageSwitch, unavailableScene } from "./playground.ts";
+import { type PlaygroundScene, metric, metricFigure, mountPlayground, stageSwitch, unavailableScene } from "./playground.ts";
 import { shareOf, unitViewFor } from "./state.ts";
 
 // Le voci di ogni scomposizione, come chiavi delle righe dello snapshot: servono sia a
@@ -245,7 +245,7 @@ function debtSelection(ctx: AppContext, id: DebtSceneId): SceneSelection {
 // Mostrarli come definitivi sarebbe la stessa scorciatoia che il portale evita altrove, e
 // households.json li dichiara già: qui vale la stessa regola.
 function debtProvisionalNote(row: DebtFlaggedRow | undefined, keys: readonly string[]): string {
-  return keys.some(key => row?.flags?.[key] === "p") ? t` · dato provvisorio, Eurostat può ancora rivederlo` : "";
+  return provisionalNote(t, row?.flags, keys);
 }
 
 function debtCompositionRows<Row>(rows: readonly Row[], keys: readonly (keyof Row)[]): Row[] {
@@ -411,11 +411,15 @@ function renderDebtStockScene(ctx: AppContext): SceneView {
     readout:
       // La cifra grande segue l'anno scelto sul grafico o nella fila degli anni: è la risposta di
       // quell'anno, con l'altra misura sotto. La frase in cima alla pagina resta sull'ultimo anno.
-      metric(
-        `${selected.year}`,
-        formatValue(selected.value),
-        (isGdp ? t`quota del debito pubblico sul PIL` : `${t`stock del debito pubblico consolidato`} · ${euroValueModeNote(ctx, selected.year)}`) + provisional
-      ) +
+      // La quota sul PIL, la vista di partenza, esce dalla stessa funzione che scrive la cifra
+      // nell'HTML per la prima resa (scripts/build-leads.ts).
+      (isGdp
+        ? metricFigure(debtShareFigure(t, MONEY_FORMATTERS, selected.year, selected.value, provisional))
+        : metric(
+            `${selected.year}`,
+            formatValue(selected.value),
+            `${t`stock del debito pubblico consolidato`} · ${euroValueModeNote(ctx, selected.year)}` + provisional
+          )) +
       otherMeasure +
       change,
     boundary: t`Il debito è il totale accumulato in decenni, non quanto lo Stato prende in prestito quest’anno.`,

@@ -105,7 +105,15 @@
           <!-- Testo di riserva con i numeri dello snapshot: come-va.js lo riscrive a ogni governo scelto. -->
           <p data-come-va-lead><b data-lead="tax">Con il governo Meloni la pressione fiscale è passata dal 41,7% del 2022 al 43,1% del 2025: 1,4 punti percentuali in più.</b> <span data-lead="tax-more">Nella UE-27 è passata dal 40,4% del 2022 al 40,2% del 2024.</span></p>
         </div>
-        <div id="come-va" data-come-va="fisco" aria-busy="true"><p>Caricamento dei dati Eurostat…</p></div>
+        <div id="come-va" data-come-va="fisco" aria-busy="true"><p class="visually-hidden">Caricamento dei dati Eurostat…</p>
+          <!-- Sagoma della scheda: la domanda, la risposta e le cifre di contorno già scritte da npm run build:leads
+               (come-va-model.ts), il grafico alla sua altezza; come-va.js la sostituisce senza spostare lo schermo. -->
+          <article class="analysis-playground playground-split come-va-card" data-skeleton aria-busy="true" aria-labelledby="come-va-skeleton-title">
+            <header class="playground-head"><div><h2 id="come-va-skeleton-title">Com’è cambiata la pressione fiscale dal 1995?</h2><div class="playground-answer"><div><span data-lead="tax-card-label">Italia, durante il governo Meloni</span><b data-lead="tax-card-value">+1,4 punti</b><small data-lead="tax-card-note">dal 41,7% del 2022 al 43,1% del 2025 · differenza calcolata dal portale</small></div></div><p><a class="term-link" href="/vocabolario#pressione-fiscale">Pressione fiscale</a>: tutte le tasse e i contributi sociali incassati, divisi per il <a class="term-link" href="/vocabolario#pil">PIL</a> (prodotto interno lordo: il valore di tutto ciò che il paese produce in un anno).</p></div></header>
+            <div class="playground-stage come-va-stage"><div class="analysis-echart come-va-chart is-loading" aria-hidden="true"></div></div>
+            <div class="playground-readout"><div><span data-lead="tax-eu-label">UE-27</span><b data-lead="tax-eu-value">−0,2 punti</b><small data-lead="tax-eu-note">dal 40,4% del 2022 al 40,2% del 2024</small></div></div>
+          </article>
+        </div>
         <noscript><p>Attiva JavaScript per esplorare i dati. <a href="https://ec.europa.eu/eurostat/databrowser/">Eurostat</a></p></noscript>
         <p class="next-chapter"><a href="/europa">Continua: come siamo messi rispetto ai francesi e ai tedeschi&nbsp;→</a></p>
       </section>

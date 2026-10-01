@@ -39,7 +39,17 @@ import { echartsLibrary, echartsReady } from "./echarts.ts";
 import { mountYearControls } from "./app/chart-controls.ts";
 import { sharePage } from "./app/nav.ts";
 import { escapeHtml, numberFormat } from "./text.ts";
-import { billionsLabel, mldLabel, rankByResidual, regionsLead, residual, residualChartLabels, residualLabel, residualTableRows } from "./regioni-model.ts";
+import {
+  billionsLabel,
+  mldLabel,
+  rankByResidual,
+  regionsLead,
+  residual,
+  residualChartLabels,
+  residualFigures,
+  residualLabel,
+  residualTableRows
+} from "./regioni-model.ts";
 import type { EChartsGrid, EChartsInstance, EChartsLabel, EChartsMarkPoint, EChartsSeries } from "./echarts.ts";
 import type { InflationSnapshot, StateSpendingRegionsSnapshot, TerritorialAccountsSnapshot, TerritorialRegion, Translate } from "./types.ts";
 
@@ -400,27 +410,14 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
     const year = state.year;
     const rows = rankByResidual(accounts, year);
     const ascending = [...rows].reverse();
-    const positive = rows.filter(row => row.residual > 0).length;
     const labels = residualChartLabels(accounts, year, locale);
     const width = widths.residual;
     const compact = compactAt(width);
     const theme = siteTheme();
-    const top = must(rows[0], "prima riga della classifica per residuo"),
-      bottom = must(rows.at(-1), "ultima riga della classifica per residuo");
-    // La fonte pubblica ventuno voci: diciannove regioni più Trento e Bolzano. Le regioni italiane
-    // sono venti, quindi la risposta dice "territori", non "regioni".
-    figures(
-      residualCard,
-      {
-        label: t`Territori che versano più di quanto ricevono`,
-        value: t`${positive} su ${rows.length}`,
-        note: t`nel ${year}: 19 regioni più Trento e Bolzano`
-      },
-      [
-        { label: t`Residuo più alto`, value: mld(top.residual, true), note: top.name },
-        { label: t`Residuo più basso`, value: mld(bottom.residual, true), note: bottom.name }
-      ]
-    );
+    // La risposta e le due estremità escono dalla stessa funzione che le scrive nell'HTML per la
+    // prima resa (residualFigures, con scripts/build-leads.ts).
+    const residualText = must(residualFigures(t, locale, accounts, year), "cifre della classifica per residuo");
+    figures(residualCard, residualText.answer, [residualText.highest, residualText.lowest]);
     residualCard.hint.innerHTML = `${escapeHtml(t`Entrate meno spese, in miliardi di euro, nel ${year}.`)} ${key(theme.primary, t`versa più di quanto riceve`)} ${key(theme.negative, t`riceve più di quanto versa`)}`;
     // Sotto il grafico, due note: che cosa succede toccando una regione, con l'avvertenza che gli
     // importi sono totali, e come i CPT contano la spesa delle sedi centrali dello Stato, che è la

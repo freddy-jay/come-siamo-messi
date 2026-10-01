@@ -2492,15 +2492,16 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .analysis-playground[data-skeleton][aria-busy="true"] > .playground-years:empty { min-height: calc(44px + 12px); }
 /* Il confronto europeo non è una scheda condivisa: la sua sagoma (in europa.html e dentro
    debito-pubblico.html) è la struttura che europe.js disegna, una riga di testo per riga, con la
-   risposta e le barre nel colore delle sagome. */
-[data-europe][aria-busy="true"] :is(.europe-answer, .europe-bars, .europe-history) {
+   risposta e le barre nel colore delle sagome. Su /europa la risposta è già scritta nell'HTML
+   (data-lead, npm run build:leads): resta come sarà, senza la sagoma sopra. */
+[data-europe][aria-busy="true"] :is(.europe-answer:not(:has([data-lead])), .europe-bars, .europe-history) {
   border-left-color: transparent;
   background: linear-gradient(100deg, var(--track-fill) 30%, var(--grid) 50%, var(--track-fill) 70%);
   background-size: 300% 100%;
   animation: skeleton-sweep 1.5s linear infinite;
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-europe][aria-busy="true"] :is(.europe-answer, .europe-bars, .europe-history) { animation: none; }
+  [data-europe][aria-busy="true"] :is(.europe-answer:not(:has([data-lead])), .europe-bars, .europe-history) { animation: none; }
 }
 @keyframes skeleton-sweep { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 
@@ -2698,11 +2699,13 @@ i.mix-financial { background: var(--accent); }
    domande, piè di pagina) scivolava giù di intere schermate sotto il dito del lettore.
    Le altezze stanno sotto a quelle vere della scheda caricata (misurate: 1390 e 1153 px su
    /lavoro, 1167 e 998 su /crescita): meglio riservare un po' meno e far scendere il resto di
-   qualche decina di pixel che riservare troppo e farlo risalire sotto il dito. */
-[data-come-va][aria-busy="true"] { display: block; min-height: 1050px; padding: 24px 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-soft); color: var(--muted); }
+   qualche decina di pixel che riservare troppo e farlo risalire sotto il dito. Dentro c'è la sagoma
+   della scheda (domanda, risposta, grafico alla sua altezza, cifre di contorno): il riquadro non
+   ha più cornice né margini suoi, così la scheda vera nasce esattamente dove stava la sagoma. */
+[data-come-va][aria-busy="true"] { display: block; min-height: 1050px; }
 [data-come-va="lavoro"][aria-busy="true"] { min-height: 1280px; }
 @media (min-width: 768px) {
-  [data-come-va][aria-busy="true"] { min-height: 900px; padding: 24px 32px; }
+  [data-come-va][aria-busy="true"] { min-height: 900px; }
   [data-come-va="lavoro"][aria-busy="true"] { min-height: 1050px; }
 }
 

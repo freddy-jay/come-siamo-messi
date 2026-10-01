@@ -35,11 +35,11 @@ import {
   personAxisLabel
 } from "./format.ts";
 import { t } from "./i18n.ts";
-import { pensionsLead } from "../leads.ts";
+import { pensionsLead, pensionsSpendFigure } from "../leads.ts";
 import { appendAmountDisclosure, euroValueModeNote, inflationCoverageStartYear, inflationFactor, realFactor, samePriceBasis } from "./inflation.ts";
 import { cardToScrollTo, type SceneUrlValues } from "./chart-state.ts";
 import { sharePage } from "./nav.ts";
-import { type PlaygroundScene, controlSelect, metric, mountPlayground, mountUnitSwitch, unavailableScene } from "./playground.ts";
+import { type PlaygroundScene, controlSelect, metric, metricFigure, mountPlayground, mountUnitSwitch, unavailableScene } from "./playground.ts";
 import { shareOf, unitView } from "./state.ts";
 
 // Lo snapshot di pensions.json omette la colonna dell'anno quando Eurostat non pubblica
@@ -395,7 +395,8 @@ function renderPensionSpendScene(ctx: AppContext): SceneView {
     readout:
       // La cifra grande dice in quali euro è: con l'interruttore acceso una risposta senza questa
       // nota sarebbe un numero rivalutato spacciato per pubblicato.
-      metric(`${selected.year}`, formatCompactMoney(selected.value), `${t`spesa pensionistica totale (ESSPROS)`} · ${euroValueModeNote(ctx, selected.year)}`) +
+      // La stessa funzione scrive la cifra nell'HTML per la prima resa (scripts/build-leads.ts).
+      metricFigure(pensionsSpendFigure(t, MONEY_FORMATTERS, selected.year, selected.value, euroValueModeNote(ctx, selected.year))) +
       metric(t`Quota vecchiaia`, oldAgeShare !== null ? `${decimalFormatter.format(oldAgeShare)}%` : t`n.d.`, compositionNote) +
       metric(t`Dal ${first.year} al ${selected.year}`, formatCompactMoney(delta, { signed: true }), euroValueModeNote(ctx, selected.year)),
     // Il ponte fra i due numeri della pagina, 122 mld nel bilancio e 331 in tutto, sta qui e non
