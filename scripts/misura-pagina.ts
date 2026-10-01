@@ -18,6 +18,9 @@ import { loadSitePage, siteOrigin, sitePages, stubAnalytics } from "./browser-pa
 
 interface PageMeasure {
   readonly h1: string | null;
+  // Se la pagina non ha un h1: il primo titolo che c’è, con il suo livello («h2: …»), per dire
+  // che cosa fa da titolo al posto dell’h1 mancante.
+  readonly titleInstead: string | null;
   // Il bordo alto dell’h1 in px dall’inizio della pagina: deve essere lo stesso su ogni pagina.
   readonly h1Top: number | null;
   // Un occhiello (.eyebrow) sopra l’h1, nell’apertura: la pagina modello (/pensioni) non ne ha, la
@@ -71,6 +74,12 @@ function measurePage(): PageMeasure {
   const root = document.documentElement;
   return {
     h1: clean(heading?.innerText),
+    titleInstead: (() => {
+      if (heading !== null) return null;
+      const first = main.querySelector("h2, h3");
+      const text = clean(first instanceof HTMLElement ? first.innerText : first?.textContent);
+      return first === null || text === null ? null : `${first.tagName.toLowerCase()}: ${text}`;
+    })(),
     h1Top: heading === null ? null : Math.round(pageTop(heading)),
     eyebrowAboveH1:
       heading !== null &&
@@ -97,7 +106,7 @@ function describeMeasure(page: string, url: string, status: number | null, measu
   const screens = (measure.pageHeightPx / measure.viewportHeightPx).toFixed(1).replace(".", ",");
   return [
     `${page}  (${url}, HTTP ${status ?? "senza risposta"})`,
-    `  h1: ${measure.h1 ?? "(nessun h1)"}`,
+    `  h1: ${measure.h1 ?? `(nessun h1 nella pagina${measure.titleInstead === null ? "" : `; fa da titolo un ${measure.titleInstead}`})`}`,
     `  h1 dall’alto della pagina: ${measure.h1Top === null ? "n.d." : `${measure.h1Top} px`}`,
     `  occhiello sopra l’h1: ${yesNo(measure.eyebrowAboveH1)}`,
     `  domanda nel menu (NAV_LINKS): ${measure.question ?? "(nessuna)"}`,

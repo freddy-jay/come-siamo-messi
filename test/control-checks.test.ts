@@ -31,17 +31,20 @@ void test("un campo che scrive sotto i 16 px fa ingrandire la pagina al telefono
   assert.match(findings[0]?.problem ?? "", /14 px/);
 });
 
-void test("il CLS somma solo gli spostamenti che il lettore non ha provocato, soglia 0,05", () => {
-  const summary = summarizeShifts([
+void test("il CLS conta tutti gli spostamenti in una misura automatica, anche quelli che Chromium segna dopo un input", () => {
+  const entries = [
     { value: 0.03, hadRecentInput: false, sources: ["div.sankey-shell"] },
     { value: 0.04, hadRecentInput: false, sources: ["section#conti"] },
-    { value: 0.5, hadRecentInput: true, sources: ["details"] }
-  ]);
-  assert.equal(Math.round(summary.cls * 100) / 100, 0.07);
-  assert.equal(summary.ok, false);
+    { value: 0.5, hadRecentInput: true, sources: ["section.related-questions"] }
+  ];
+  const automatic = summarizeShifts(entries);
+  assert.equal(Math.round(automatic.cls * 100) / 100, 0.57);
+  assert.equal(automatic.ok, false);
   assert.deepEqual(
-    summary.worst.map(entry => entry.sources[0]),
-    ["section#conti", "div.sankey-shell"]
+    automatic.worst.map(entry => entry.sources[0]),
+    ["section.related-questions", "section#conti", "div.sankey-shell"]
   );
+  const afterOwnInput = summarizeShifts(entries, { inputByScript: true });
+  assert.equal(Math.round(afterOwnInput.cls * 100) / 100, 0.07);
   assert.equal(summarizeShifts([{ value: 0.05, hadRecentInput: false, sources: [] }]).ok, true);
 });

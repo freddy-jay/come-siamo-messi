@@ -29,7 +29,11 @@ majors block the merge.
    ```
    It loads each page five times: 390 px as a phone (`isMobile`, touch), 390 px with a desktop
    browser, 1280 px, and on a slow network (`/data/*.json` delayed 1.2 s, fonts 0.6 s) at 390 as
-   a phone and at 1280. Each line names the elements that moved. Run it again with
+   a phone and at 1280. Each line names the elements that moved. It counts every layout-shift entry,
+   including those Chromium marks `hadRecentInput`: in an automated run nobody touches the page,
+   and with `isMobile` Chromium marks the load shifts as following an input (skipping them read
+   0.000 on /regioni at 390 while it moves by 0.32 on `main`). A script that clicks or types
+   before measuring passes `inputByScript` to `summarizeShifts` and only then drops them. Run it again with
    `--ritardo-dati 600` and `--ritardo-dati 400`: the shift depends on when the data lands
    (/regioni reads 0 on a fast phone and 0.71 with the data 600 ms late). A page can be still on
    a phone and jump by 0.2 to 0.9 on a computer.
