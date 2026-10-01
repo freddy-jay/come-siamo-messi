@@ -1031,6 +1031,17 @@ html.nav-locked { overflow: hidden; }
 .history-copy > p:not(.eyebrow) { margin: 0 0 24px; color: var(--on-dark-soft); font-size: 14px; }
 .history-copy label { width: 100%; color: var(--ink); background: var(--card); border-color: transparent; }
 .history-visual { min-width: 0; }
+/* Da 768px: il testo a sinistra, il grafico e la sua frase a destra, e la lettura dell'anno scelto
+   sotto, larga quanto la scheda. Prima la lettura stava sotto il grafico, nella colonna di destra,
+   e la colonna del testo restava vuota per 200px (il 35% della scheda a 1280px). */
+@media (min-width: 768px) {
+  .history-panel { grid-template-areas: "copy chart" "copy summary" "readout readout"; row-gap: 12px; align-items: start; }
+  .history-visual { display: contents; }
+  .history-copy { grid-area: copy; }
+  .history-panel .history-echart { grid-area: chart; min-width: 0; }
+  .history-panel .history-summary-note { grid-area: summary; min-width: 0; margin: 0; }
+  .history-panel .history-comparison { grid-area: readout; min-width: 0; }
+}
 .history-comparison { margin-top: 16px; padding-top: 20px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; border-top: 1px solid var(--on-dark-divider); }
 .history-comparison div { display: flex; flex-direction: column; }
 .history-comparison span { color: var(--on-dark-muted); font-size: 12px; font-weight: 700; }
