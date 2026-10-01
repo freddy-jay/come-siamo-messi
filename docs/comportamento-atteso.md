@@ -713,6 +713,7 @@ Comportamenti che le fonti scritte non stabiliscono (visti solo nel codice, o no
 - VIA-05: quali schede cambiano con «Chi lavora», e se cambia la frase in cima.
 - VIA-07: «Guarda il viaggio» e `prefers-reduced-motion`.
 - VIA-16: nessuno stato nell'indirizzo.
+- HOME-25: il titolo del dettaglio aperto dalla riga «Interessi e oneri sul debito» è il nome riscritto, e il nome ufficiale «Oneri del debito pubblico» sta nella riga «Nel rendiconto: …» sotto (la #37 dice «nome ufficiale come titolo»; AGENTS.md p.2 chiede i due nomi leggibili) [#37].
 
 ### Da confermare all'unione
 
@@ -728,6 +729,7 @@ Comportamenti che le fonti scritte non stabiliscono (visti solo nel codice, o no
 - HOME-42: nomi tagliati nel diagramma a 390 px col flusso aperto [#37].
 - CAT-17: «Monthly» su `/en/catalogo` dà 0 famiglie [#38].
 - REG-07: nella classifica di /regioni il valore scritto sulla barra passa da due arrotondamenti (prima a due decimali, poi a uno): Emilia Romagna dice +13,4 e Veneto +13,3, la tabella e il riquadro +13,3 e +13,2 [#40].
+- HOME-27: nel 2023 la riga «−3,6% rispetto al 2022» delle entrate è nel grigio delle altre righe (`--muted`), non in `--negative-ink`, in tutti e due i temi [#37].
 
 ### Eccezioni dichiarate
 
