@@ -712,6 +712,8 @@ Comportamenti che le fonti scritte non stabiliscono (visti solo nel codice, o no
 - VIA-05: quali schede cambiano con «Chi lavora», e se cambia la frase in cima.
 - VIA-07: «Guarda il viaggio» e `prefers-reduced-motion`.
 - VIA-16: nessuno stato nell'indirizzo.
+- PEN-06: da 992 px le schede di /pensioni stanno su una colonna sola (la #35 c.8 le tiene in una colonna da 1020 px: risposta, grafico e cifre una sotto l'altra), non su due [#35].
+- PEN-09: nella scheda del finanziamento la cifra grande resta il totale delle entrate; la quota della voce sta sulla sua barra («Quote sul totale: calcolo del portale»), non nella cifra grande [#35].
 
 ### Da confermare all'unione
 
