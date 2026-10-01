@@ -32,7 +32,8 @@ import {
   isTerritorialAccountsSnapshot,
   isWealthSnapshot
 } from "./types.ts";
-import { PortalError, SnapshotError, must, mustBe } from "./errors.ts";
+import { PortalError, SnapshotError, assertNever, must, mustBe } from "./errors.ts";
+import { mainPage } from "./page-start.ts";
 import { echartsReady } from "./echarts.ts";
 import { writeValueModeUrl } from "./app/chart-state.ts";
 import { renderExecutionSummary } from "./app/execution.ts";
@@ -482,11 +483,13 @@ export async function fetchJson<T>(path: string, guard: SnapshotGuard<T>): Promi
 
 async function initializeHome(context: AppContext): Promise<void> {
   const { state } = context;
-  const analysesRequest = fetchJson("/data/analyses.json", isAnalysesSnapshot);
   const [accounts, inflation] = await Promise.all([
     fetchJson("/data/state-account.json", isStateAccountSnapshot),
     fetchJson("/data/inflation.json", isInflationSnapshot)
   ]);
+  // analyses.json pesa più di 400 KB compressi e serve solo alle anomalie, in fondo alla pagina:
+  // si chiede dopo i conti, così non toglie banda ai numeri in cima (page-start.ts, "later").
+  const analysesRequest = fetchJson("/data/analyses.json", isAnalysesSnapshot);
   state.accounts = accounts;
   state.inflation = inflation;
   state.inflationIndex = inflation.index;
@@ -663,24 +666,57 @@ async function initializeWealth(context: AppContext): Promise<void> {
     });
 }
 
+async function initializeIncomePage(context: AppContext): Promise<void> {
+  bindEvents(context);
+  const { initializeIncome } = await import("./redditi.ts");
+  await initializeIncome({ t, locale: LOCALE_TAG });
+}
+
 async function initialize(context: AppContext): Promise<void> {
   const { elements } = context;
   try {
-    if (document.getElementById("income-form")) {
-      bindEvents(context);
-      const { initializeIncome } = await import("./redditi.ts");
-      await initializeIncome({ t, locale: LOCALE_TAG });
-    } else if (elements.pensionsPlayground) await initializePensions(context);
-    else if (elements.debtDeck) await initializeDebt(context);
-    else if (elements.wealthDeck) await initializeWealth(context);
-    else if (elements.executionSummary) await initializeExecution(context);
-    else if (elements.analysisDeck) await initializeAnalysis(context);
-    else if (elements.taxForm) await initializeTaxes(context);
-    else if (elements.grid) await initializeCatalog(context);
-    // La pagina Europa monta il suo modulo a parte (initializeEuropeComparison), ma menu,
-    // hamburger e tasti condivisi vivono in bindEvents: senza questa riga il menu resta muto.
-    else if (document.querySelector("[data-europe], [data-regions], [data-come-va]")) bindEvents(context);
-    else await initializeHome(context);
+    // La pagina si riconosce con i selettori di src/site/page-start.ts, gli stessi da cui
+    // scripts/build-preloads.ts ricava i precarichi della testata.
+    const page = mainPage(selector => document.querySelector(selector) !== null);
+    switch (page) {
+      case "income":
+        await initializeIncomePage(context);
+        break;
+      case "pensions":
+        await initializePensions(context);
+        break;
+      case "debt":
+        await initializeDebt(context);
+        break;
+      case "wealth":
+        await initializeWealth(context);
+        break;
+      case "execution":
+        await initializeExecution(context);
+        break;
+      case "analysis":
+        await initializeAnalysis(context);
+        break;
+      case "taxes":
+        await initializeTaxes(context);
+        break;
+      case "catalog":
+        await initializeCatalog(context);
+        break;
+      // Europa, regioni e come-va montano il loro modulo a parte (initializeEuropeComparison e
+      // le altre qui sotto), ma menu, hamburger e tasti condivisi vivono in bindEvents: senza
+      // questa riga il menu resta muto.
+      // Le pagine senza dati (static, la 404) uguale: menu e piè di pagina e basta.
+      case "ownModule":
+      case "static":
+        bindEvents(context);
+        break;
+      case "home":
+        await initializeHome(context);
+        break;
+      default:
+        assertNever(page, "pagina");
+    }
   } catch (error) {
     console.error(error);
     // Sul catalogo il solo riquadro rosso in basso a destra lasciava i puntini nei

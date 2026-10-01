@@ -25,6 +25,7 @@
     "sync:income": "node scripts/sync-income.ts",
     "sync:come-va": "node scripts/sync-come-va.ts",
     "build:site": "tsc -p tsconfig.site.json --noCheck",
+    "build:preloads": "npm run build:site && node scripts/build-preloads.ts",
     "typecheck": "tsc -b --noEmit",
     "dev:site": "tsc -p tsconfig.site.json --noCheck --watch",
     "lint": "eslint .",

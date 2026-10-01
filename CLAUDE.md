@@ -28,6 +28,7 @@ npm run sync:europe     # rebuild europe.json from the Eurostat API (27 EU state
 npm run sync:income     # rebuild income.json from MEF Dipartimento delle Finanze CSVs (declared income by age band)
 npm run sync:come-va    # rebuild come-va.json from Eurostat (labour market, GDP index, tax burden; governments from sync-analyses.ts)
 npm run build:site      # tsc -p tsconfig.site.json --noCheck: emits public/**/*.js from src/site/**/*.ts (not committed)
+npm run build:preloads  # build:site, then node scripts/build-preloads.ts: rewrites the <link rel="preload"/"modulepreload"> block in every page head from src/site/page-start.ts and the emitted imports (test/preloads.test.ts fails when a head is stale)
 npm run dev:site        # same, --watch (run next to npm run dev while editing the site)
 npm run build           # build:site + node scripts/build-site.ts: copies the files listed in site-assets.json into dist/ (what Vercel serves)
 npm run typecheck       # tsc -b --noEmit on both projects (tsconfig.site.json, tsconfig.node.json)

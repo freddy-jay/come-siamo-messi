@@ -50,6 +50,7 @@
 !/public/chart-theme.js
 !/public/context.js
 !/public/errors.js
+!/public/page-start.js
 !/public/types.js
 !/public/catalogo.html
 !/public/data/analyses.json
