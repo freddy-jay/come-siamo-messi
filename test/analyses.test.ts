@@ -133,18 +133,21 @@ void test("il titolo di /previsto-e-speso è la domanda del menu, e la risposta 
   ] as const) {
     const html = await readFile(new URL(page, import.meta.url), "utf8");
     assert.equal(/<h1[^>]*>([^<]*)<\/h1>/.exec(html)?.[1], title, `${page}: il titolo è la domanda del menu`);
-    const answer = html.indexOf('<b id="execution-answer"></b>');
-    assert.ok(answer > 0, `${page}: la frase-risposta la scrive il codice dai dati`);
+    // La frase sta già nell'HTML (scripts/build-leads.ts, data-lead="execution"): test/leads.test.ts
+    // controlla che sia quella che si ricava dallo snapshot.
+    const answer = html.indexOf('<b id="execution-answer" data-lead="execution">');
+    assert.ok(answer > 0, `${page}: la frase-risposta è nell'HTML, scritta dai dati`);
     assert.ok(answer < html.indexOf('id="execution-summary"'), `${page}: la risposta viene prima delle tessere`);
   }
   // Le cifre della frase sono quelle di executionAnswerFigures (provate qui sotto sullo snapshot):
-  // il pagato di sola competenza, come la terza tessera, e la differenza fatta sulle cifre stampate.
-  const execution = await readFile(new URL("../src/site/app/execution.ts", import.meta.url), "utf8");
+  // il pagato di sola competenza, come la scheda delle spese, e la differenza fatta sulle cifre stampate.
+  const leads = await readFile(new URL("../src/site/leads.ts", import.meta.url), "utf8");
   assert.match(
-    execution,
-    /aveva autorizzato \$\{formatBillions\(figures\.authorised\)\} di spese e nell’anno ne ha pagati \$\{formatBillions\(figures\.paid\)\}: \$\{formatBillions\(figures\.unspent\)\} sono rimasti sulla carta\./
+    leads,
+    /aveva autorizzato \$\{authorised\} di spese e nell’anno ne ha pagati \$\{paid\}: \$\{compactMoney\(t, formatters, figures\.unspent\)\} sono rimasti sulla carta\./
   );
-  assert.doesNotMatch(execution, /ha speso/, "le spese autorizzate non sono spese fatte");
+  const execution = await readFile(new URL("../src/site/app/execution.ts", import.meta.url), "utf8");
+  for (const source of [leads, execution]) assert.doesNotMatch(source, /ha speso/, "le spese autorizzate non sono spese fatte");
 });
 
 // La sottrazione che il lettore fa a mente sulla frase di /previsto-e-speso deve tornare, in ogni
@@ -155,7 +158,7 @@ void test("la frase di /previsto-e-speso fa la differenza sulle cifre che stampa
   const descriptor = Object.getOwnPropertyDescriptor(globalThis, "document");
   Object.defineProperty(globalThis, "document", { value: { documentElement: { lang: "it" } }, configurable: true, writable: true });
   try {
-    const { executionAnswerFigures, spendingExecutionTotals } = await import("../src/site/app/budget.ts");
+    const { executionAnswerFigures, spendingExecutionTotals } = await import("../src/site/budget-totals.ts");
     const { formatBillions } = await import("../src/site/app/format.ts");
     const tenths = (text: string): number => Math.round(Number(text.replace(/[^\d,]/g, "").replace(",", ".")) * 10);
     const data = await snapshot();
@@ -171,7 +174,7 @@ void test("la frase di /previsto-e-speso fa la differenza sulle cifre che stampa
     }
     // Il pannello «Voce per voce» fa la stessa sottrazione sulle cifre delle sue tappe, per il
     // totale e per ogni voce: «rimasto sulla carta» non dice 97,6 sotto una frase che dice 97,7.
-    const { asShownCompact } = await import("../src/site/app/budget.ts");
+    const { asShownCompact } = await import("../src/site/budget-totals.ts");
     const { formatCompactMoney } = await import("../src/site/app/format.ts");
     const shownNumber = (text: string): number =>
       Number(

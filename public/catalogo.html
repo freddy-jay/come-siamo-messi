@@ -54,10 +54,12 @@
     <link rel="modulepreload" href="/app/state.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/theme-switch.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/wealth.js" fetchpriority="low">
+    <link rel="modulepreload" href="/budget-totals.js" fetchpriority="low">
     <link rel="modulepreload" href="/chart-theme.js" fetchpriority="low">
     <link rel="modulepreload" href="/context.js" fetchpriority="low">
     <link rel="modulepreload" href="/echarts.js" fetchpriority="low">
     <link rel="modulepreload" href="/errors.js" fetchpriority="low">
+    <link rel="modulepreload" href="/income-model.js" fetchpriority="low">
     <link rel="modulepreload" href="/leads.js" fetchpriority="low">
     <link rel="modulepreload" href="/page-start.js" fetchpriority="low">
     <link rel="modulepreload" href="/text.js" fetchpriority="low">
@@ -94,12 +96,12 @@
             <p class="eyebrow"><span></span> MEF · Dati aperti BDAP</p>
             <h1>Quali dati pubblica il MEF?</h1>
             <div class="hero-proof" aria-label="Copertura dei dati indicizzati">
-              <span><b id="dataset-count">…</b> pubblicazioni del Ministero dell’Economia e delle Finanze (MEF)</span>
-              <span><b id="family-count">…</b> famiglie di dati</span>
-              <span><b id="theme-count">…</b> temi</span>
+              <span><b id="dataset-count" data-lead="catalog-datasets">3.659</b> pubblicazioni del Ministero dell’Economia e delle Finanze (MEF)</span>
+              <span><b id="family-count" data-lead="catalog-families">207</b> famiglie di dati</span>
+              <span><b id="theme-count" data-lead="catalog-themes">10</b> temi</span>
             </div>
           </div>
-          <p><b id="catalog-answer">Soprattutto i conti dello Stato: il 59% delle pubblicazioni riguarda le sue spese e il suo bilancio.</b> Una famiglia raccoglie le pubblicazioni che il MEF ripete ogni mese, ogni anno o per ogni regione. Titoli, descrizioni e file sono del MEF; le famiglie e le etichette di contenuto e di copertura le aggiunge il portale.</p>
+          <p><b id="catalog-answer" data-lead="catalog">Soprattutto i conti dello Stato: il 59% delle pubblicazioni riguarda le sue spese e il suo bilancio.</b> Una famiglia raccoglie le pubblicazioni che il MEF ripete ogni mese, ogni anno o per ogni regione. Titoli, descrizioni e file sono del MEF; le famiglie e le etichette di contenuto e di copertura le aggiunge il portale.</p>
         </div>
 
         <!-- Prima la ricerca, poi i filtri a un tocco: temi, contenuto e copertura stanno nel

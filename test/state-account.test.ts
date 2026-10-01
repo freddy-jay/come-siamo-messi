@@ -181,11 +181,13 @@ void test("il titolo di /le-mie-tasse è la domanda del menu, e lo scontrino vie
   // La frase dice la stima come stima, e della voce più grande dà quota ed euro, gli stessi della
   // prima riga. Il totale in grande è la tua IRPEF: la parte presa in prestito sta in una riga sua,
   // dopo lo scontrino, detta calcolo del portale.
-  const receipt = await readFile(new URL("../src/site/app/tax-receipt.ts", import.meta.url), "utf8");
+  // La prima metà la scrivono leads.ts (taxesLead) e, per il reddito di partenza, build-leads.ts nell'HTML.
+  const leads = await readFile(new URL("../src/site/leads.ts", import.meta.url), "utf8");
   assert.match(
-    receipt,
-    /t`Con un reddito di \$\{euroFormatter\.format\(income\)\} paghi circa \$\{euroFormatter\.format\(whole\)\} di IRPEF \(stima del portale\)\.`/
+    leads,
+    /t`Con un reddito di \$\{euro\.format\(income\)\} paghi circa \$\{euro\.format\(Math\.round\(estimateIrpef\(income\)\)\)\} di IRPEF \(stima del portale\)\.`/
   );
+  const receipt = await readFile(new URL("../src/site/app/tax-receipt.ts", import.meta.url), "utf8");
   assert.match(
     receipt,
     /la voce più grande è “[^`]*”: \$\{numberArticle\(largestShare\)\}\$\{decimalFormatter\.format\(largestShare\)\}%, cioè \$\{euroFormatter\.format\(largest\.euros\)\}\./

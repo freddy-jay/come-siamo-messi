@@ -53,11 +53,13 @@
     <link rel="modulepreload" href="/app/tax-receipt.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/theme-switch.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/wealth.js" fetchpriority="low">
+    <link rel="modulepreload" href="/budget-totals.js" fetchpriority="low">
     <link rel="modulepreload" href="/chart-theme.js" fetchpriority="low">
     <link rel="modulepreload" href="/context.js" fetchpriority="low">
     <link rel="modulepreload" href="/echarts.js" fetchpriority="low">
     <link rel="modulepreload" href="/errors.js" fetchpriority="low">
     <link rel="modulepreload" href="/i18n/en.js" fetchpriority="low">
+    <link rel="modulepreload" href="/income-model.js" fetchpriority="low">
     <link rel="modulepreload" href="/leads.js" fetchpriority="low">
     <link rel="modulepreload" href="/page-start.js" fetchpriority="low">
     <link rel="modulepreload" href="/text.js" fetchpriority="low">
@@ -94,9 +96,10 @@
             <p class="eyebrow"><span></span> MEF · State spending by mission</p>
             <h1>Where do my taxes go?</h1>
           </div>
-          <!-- La frase-risposta la scrive tax-receipt.js con il reddito del modulo (30.000 € di
-               partenza): quanta IRPEF, e la voce più grande dello scontrino. -->
-          <p><span id="tax-answer"></span> <a href="#tax-form">Change the income ↓</a> · <a href="#tax-boundary">Source and method ↓</a></p>
+          <!-- La frase-risposta per il reddito di partenza (30.000 €) sta già qui: la prima la scrive
+               scripts/build-leads.ts, la seconda è la copia di riserva che test/tax-answer-en.test.ts
+               confronta con lo scontrino. tax-receipt.js le riscrive se il lettore cambia il reddito. -->
+          <p><span id="tax-answer"><b data-lead="taxes">With an income of €30,000 you pay about €7,100 of IRPEF, the personal income tax (a portal estimate).</b> <span>Split the same way as State spending, the largest item is “Money for Regions and Municipalities (health is included)”: 16.4%, that is €1,162.</span></span> <a href="#tax-form">Change the income ↓</a> · <a href="#tax-boundary">Source and method ↓</a></p>
         </div>
         <div class="tax-receipt-layout">
           <!-- Lo scontrino viene prima del modulo: la pagina risponde subito con il reddito di

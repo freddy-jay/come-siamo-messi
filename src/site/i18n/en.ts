@@ -250,7 +250,6 @@ export const EN: Readonly<Record<string, string>> = {
   "incassato davvero nell’anno: {0} sotto quanto il bilancio prevedeva a fine anno, calcolo del portale":
     "actually collected in the year: {0} below what the budget expected at year end, portal calculation",
   "Riscosso · {0}": "Collected · {0}",
-  "Quanta parte delle entrate previste è stata riscossa?": "How much of the expected revenue was collected?",
   "Somme dei capitoli del rendiconto {0} pubblicato dal MEF; spese finali come nel resto del sito, senza il rimborso dei prestiti. «Pagato nell’anno» è il pagato di competenza: le spese di quell’anno pagate nello stesso anno.":
     "Sums of the chapters of the {0} final accounts published by the MEF; final spending as in the rest of the site, excluding loan repayments. “Paid within the year” is the amount paid against the year’s commitments: that year’s spending paid in the same year.",
   "impegni di anni precedenti saldati adesso: con il pagato nell’anno fanno {0}":
@@ -261,7 +260,6 @@ export const EN: Readonly<Record<string, string>> = {
     "out of every 100 euros authorised, {0} were not paid within the year: portal calculation",
   "spese finali, pagato di competenza": "final spending, paid against the year’s commitments",
   "Pagato nell’anno · {0}": "Paid within the year · {0}",
-  "Quanta parte della spesa autorizzata è stata pagata nell’anno?": "How much of the authorised spending was paid within the year?",
   "Somme, scarti e percentuali sono calcoli del portale: scarti e totali sono fatti sulle cifre mostrate, così una sottrazione a mente torna; le percentuali sui valori pieni.":
     "Sums, gaps and percentages are calculations made by the portal: gaps and totals are worked out on the figures shown, so a mental subtraction adds up; percentages on the full values.",
   "Le {0} pubblicazioni stanno arrivando dal catalogo BDAP…": "The {0} publications are on their way from the BDAP catalogue…",
@@ -409,8 +407,6 @@ export const EN: Readonly<Record<string, string>> = {
   "In euro": "In euros",
   "Unità di misura del grafico: in euro o in quota {0}": "Chart unit: in euros or as a share {0}",
   "Fonte: BDAP · Ragioneria Generale dello Stato": "Source: BDAP · Ragioneria Generale dello Stato",
-  "apri la pubblicazione sulle spese ↗": "open the spending publication ↗",
-  "apri la pubblicazione sulle entrate ↗": "open the revenue publication ↗",
   "apri la pubblicazione ↗": "open the publication ↗",
   " Questa scheda resta come pubblicata, senza rivalutazione.": " This card stays as published, not revalued.",
   "passaggio successivo": "next step",

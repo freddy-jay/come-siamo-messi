@@ -468,10 +468,18 @@ async function initializeCatalog(context: AppContext): Promise<void> {
 async function initializeExecution(context: AppContext): Promise<void> {
   const { state } = context;
   // Il modulo delle schede del rendiconto lo carica solo questa pagina (page-start.ts lo precarica).
-  const [execution, { renderExecutionSummary }] = await Promise.all([fetchJson("/data/execution.json", isExecutionSnapshot), import("./app/execution.ts")]);
-  state.execution = execution;
-  state.explorerId = "budget";
-  renderExecutionSummary(context);
+  try {
+    const [execution, { renderExecutionSummary }] = await Promise.all([fetchJson("/data/execution.json", isExecutionSnapshot), import("./app/execution.ts")]);
+    state.execution = execution;
+    state.explorerId = "budget";
+    renderExecutionSummary(context);
+  } finally {
+    // Le due schede smettono di aspettare a disegno finito, o se i dati non arrivano: le sagome non
+    // restano a pulsare su una pagina ferma.
+    document.querySelectorAll("#execution-summary [aria-busy]").forEach(card => {
+      card.removeAttribute("aria-busy");
+    });
+  }
   // «Condividi» delle due schede del rendiconto: l'indirizzo della pagina con l'ancora della scheda.
   // Il contenitore resta, le schede si riscrivono: l'ascolto sta sul contenitore.
   must(context.elements.executionSummary, "#execution-summary").addEventListener("click", event => {

@@ -4,7 +4,7 @@
 
 import type { AppContext } from "../context.ts";
 import { must, mustBe } from "../errors.ts";
-import { numberFormat } from "../text.ts";
+import { estimateIrpef, euroFormat, taxesLead } from "../leads.ts";
 import type { MissionBreakdownPart, MissionTotal } from "./budget.ts";
 import { missionBreakdown, missionExample, missionLabel, stateMissions } from "./budget.ts";
 import { decimalFormatter, escapeHtml, escapeLabel, formatBillions, formatDate, numberArticle, numberFormatter, tidyLabel } from "./format.ts";
@@ -14,27 +14,9 @@ import { LOCALE_TAG, localHref, t } from "./i18n.ts";
 // ripartisce l'importo sulle missioni di spesa del rendiconto. La stima è dichiarata
 // tale nel testo a fianco; la ripartizione è un esercizio illustrativo, perché
 // l'IRPEF finanzia il bilancio insieme a tutte le altre entrate.
-const IRPEF_BRACKETS = [
-  { upTo: 28_000, rate: 0.23 },
-  { upTo: 50_000, rate: 0.33 },
-  { upTo: Infinity, rate: 0.43 }
-] as const;
-
-function estimateIrpef(income: number): number {
-  let remaining = Math.max(0, income);
-  let previousCap = 0;
-  let tax = 0;
-  for (const bracket of IRPEF_BRACKETS) {
-    const slice = Math.min(remaining, bracket.upTo - previousCap);
-    if (slice <= 0) break;
-    tax += slice * bracket.rate;
-    remaining -= slice;
-    previousCap = bracket.upTo;
-  }
-  return tax;
-}
-
-const euroFormatter = numberFormat(LOCALE_TAG, { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+// Gli scaglioni e la frase con l'IRPEF stimata stanno in leads.ts: la stessa frase la scrive
+// scripts/build-leads.ts nell'HTML per il reddito di partenza.
+const euroFormatter = euroFormat(LOCALE_TAG);
 
 // Le righe dello scontrino sempre aperte: le prime cinque voci fanno circa due terzi della spesa
 // (63% nel rendiconto 2025), le altre si aprono con un tocco. Lo scontrino ora viene prima del
@@ -78,6 +60,17 @@ export interface ReceiptSplit {
 // «Tutte le altre voci», con la tua IRPEF divisa nelle loro proporzioni. Le righe sommano alla tua
 // IRPEF e il totale in grande è la tua IRPEF: la parte che lo Stato prende in prestito sta fuori
 // dallo scontrino, in una riga sua (#tax-borrowed).
+// La seconda frase della risposta: la voce più grande dello scontrino, con la sua quota e i suoi
+// euro (gli stessi della prima riga, perché le righe dividono proprio quella IRPEF). La voce più
+// grande è la prima missione, mai «Tutte le altre voci», che è un gruppo. Con il reddito di partenza
+// la frase sta già nell'HTML come copia di riserva: test/tax-answer.test.ts la confronta con questa.
+export function largestItemSentence(missions: readonly MissionTotal[], whole: number): string {
+  const total = missions.reduce((sum, item) => sum + item.value, 0);
+  const largest = must(splitReceipt(missions, whole).lines[0], "voce più grande dello scontrino");
+  const largestShare = (largest.value / total) * 100;
+  return t`Divisa come la spesa dello Stato, la voce più grande è “${tidyLabel(missionLabel(largest.code) ?? largest.label)}”: ${numberArticle(largestShare)}${decimalFormatter.format(largestShare)}%, cioè ${euroFormatter.format(largest.euros)}.`;
+}
+
 export function splitReceipt(missions: readonly MissionTotal[], amount: number): ReceiptSplit {
   const rest = missions.slice(12);
   const groups: MissionTotal[] = [
@@ -148,12 +141,10 @@ export function renderTaxReceipt(ctx: AppContext): void {
   // con la sua quota e i suoi euro: gli stessi della prima riga, perché le righe dividono proprio
   // quella IRPEF. La voce più grande è la prima missione, mai «Tutte le altre voci», che è un gruppo.
   if (answer) {
-    const largest = must(lines[0], "voce più grande dello scontrino");
-    const largestShare = (largest.value / total) * 100;
     const paid =
       whole > 0
         ? !manual
-          ? t`Con un reddito di ${euroFormatter.format(income)} paghi circa ${euroFormatter.format(whole)} di IRPEF (stima del portale).`
+          ? taxesLead(t, LOCALE_TAG, income)
           : income > 0
             ? t`Con un reddito di ${euroFormatter.format(income)} paghi ${euroFormatter.format(whole)} di IRPEF, l’importo scritto da te.`
             : t`Paghi ${euroFormatter.format(whole)} di IRPEF, l’importo scritto da te.`
@@ -162,8 +153,11 @@ export function renderTaxReceipt(ctx: AppContext): void {
             ? t`Con un reddito di ${euroFormatter.format(income)} la stima del portale sarebbe ${euroFormatter.format(estimate)} di IRPEF: scrivi nel campo l’IRPEF che paghi e lo scontrino si compila.`
             : t`Con un reddito di ${euroFormatter.format(income)} la stima del portale è ${euroFormatter.format(0)} di IRPEF: non c’è niente da dividere fra le voci di spesa.`
           : t`Scrivi un reddito, oppure direttamente l’IRPEF che paghi.`;
-    const where = t`Divisa come la spesa dello Stato, la voce più grande è “${tidyLabel(missionLabel(largest.code) ?? largest.label)}”: ${numberArticle(largestShare)}${decimalFormatter.format(largestShare)}%, cioè ${euroFormatter.format(largest.euros)}.`;
-    answer.innerHTML = `<b>${escapeHtml(paid)}</b>${whole > 0 ? ` ${escapeHtml(where)}` : ""}`;
+    const where = largestItemSentence(missions, whole);
+    // Con il reddito di partenza la frase è già nell'HTML (build-leads.ts per la prima, la copia di
+    // riserva per la seconda): si riscrive solo se dice altro, così la pagina non si muove.
+    const text = whole > 0 ? `${paid} ${where}` : paid;
+    if (answer.textContent !== text) answer.innerHTML = `<b>${escapeHtml(paid)}</b>${whole > 0 ? ` ${escapeHtml(where)}` : ""}`;
   }
   // Le righe oltre la quinta stanno in un dettaglio nativo, aperto o chiuso come l'ha lasciato il
   // lettore: lo stato sta in ctx.state, aggiornato dall'evento toggle, perché ogni cifra digitata

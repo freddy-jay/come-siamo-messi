@@ -49,6 +49,7 @@
     <link rel="modulepreload" href="/app/state.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/theme-switch.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/wealth.js" fetchpriority="low">
+    <link rel="modulepreload" href="/budget-totals.js" fetchpriority="low">
     <link rel="modulepreload" href="/chart-theme.js" fetchpriority="low">
     <link rel="modulepreload" href="/context.js" fetchpriority="low">
     <link rel="modulepreload" href="/echarts.js" fetchpriority="low">
@@ -77,7 +78,7 @@
       <section class="income-intro" aria-labelledby="income-title">
         <div><p class="eyebrow"><span></span> MEF Department of Finance · 2024 incomes</p><h1 id="income-title">How much do Italians declare, and where do you stand?</h1>
         <!-- Fallback text: as soon as the data arrives, redditi.js replaces it with the snapshot figures. -->
-        <p class="income-lead" data-income-lead><b>In 2024, 42.8 million people declared an income.</b> Below 20,000 euros a year: 47% of them. Above 50,000: 8%.</p></div>
+        <p class="income-lead" data-income-lead><b data-lead="income">In 2024, 42.8 million people declared an income.</b> <span data-lead="income-detail">Below 20,000 euros a year: 47% of them. Above 50,000: 8%.</span></p></div>
         <div class="income-intro-links"><a href="#fonti-redditi">Source and method ↓</a><a class="income-personal-link" href="#personal-title">Where do you stand? ↓</a></div>
       </section>
 

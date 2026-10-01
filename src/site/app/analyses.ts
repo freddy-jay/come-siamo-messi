@@ -19,8 +19,15 @@ import type {
   SceneView,
   StateAccountRow
 } from "../types.ts";
-import type { BudgetCategoryLike, RevenueCollectionTotals, SpendingExecutionTotals } from "./budget.ts";
-import { asShownCompact, budgetCategoryLabel, revenueCollectionTotals, spendingExecutionTotals } from "./budget.ts";
+import {
+  type RevenueCollectionTotals,
+  type SpendingExecutionTotals,
+  asShownCompact,
+  revenueCollectionTotals,
+  spendingExecutionTotals
+} from "../budget-totals.ts";
+import type { BudgetCategoryLike } from "./budget.ts";
+import { budgetCategoryLabel } from "./budget.ts";
 import type { SceneUrlValues } from "./chart-state.ts";
 import { echartsStage, mountStackedBar, mountStageTimeLine, stackedBarStage } from "./charts.ts";
 import { changePercent, decimalFormatter, escapeHtml, formatCompactMoney, formatPercent, numberFormatter } from "./format.ts";

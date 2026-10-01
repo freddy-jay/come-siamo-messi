@@ -8,6 +8,7 @@ import type { IncomeBand, IncomeGroup, IncomeSnapshot, Translate } from "./types
 import { MissingElementError, must, mustBe, SnapshotError } from "./errors.ts";
 // L'escape dell'HTML è quello condiviso di src/site/text.ts: una sola versione per tutto
 // il portale, apostrofo compreso (le etichette della fonte ne sono piene).
+import { incomeLead, incomeLeadDetail } from "./leads.ts";
 import { escapeHtml, numberFormat } from "./text.ts";
 
 // Una riga della tabella: l'etichetta della fascia e gli indici delle classi della fonte
@@ -184,33 +185,12 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
   function renderLead(): void {
     const lead = document.querySelector("[data-income-lead]");
     if (!lead) return;
-    const indices = (test: (band: IncomeBand) => boolean): number[] => data.bands.flatMap((band, i) => (test(band) ? [i] : []));
-    // Nella frase d'apertura bastano i numeri interi: se l'intervallo (celle non pubblicate)
-    // cade dentro lo stesso intero si mostra un solo numero, altrimenti "tra X% e Y%".
-    const rough = ([low, high]: CountBounds): string => {
-      const a = Math.floor((low / data.total) * 100);
-      const b = Math.ceil((high / data.total) * 100);
-      return a === b || Math.round((low / data.total) * 100) === Math.round((high / data.total) * 100)
-        ? `${Math.round((low / data.total) * 100)}%`
-        : t`tra ${a}% e ${b}%`;
-    };
-    const under = rough(
-      nationalBounds(
-        data,
-        indices(band => band.upper !== null && band.upper <= 20000)
-      )
-    );
-    const over = rough(
-      nationalBounds(
-        data,
-        indices(band => band.lower !== null && band.lower >= 50000)
-      )
-    );
-    const millions = numberFormat(locale, { maximumFractionDigits: 1 }).format(data.total / 1_000_000);
-    // La risposta in grassetto, come l'apertura di /pensioni; il resto della frase la spiega.
-    const answer = t`Nel ${data.taxYear} hanno dichiarato un reddito ${millions}\u00a0milioni di persone.`;
-    const detail = t`Sotto i 20.000 euro l’anno: ${under} di loro. Sopra i 50.000: ${over}.`;
-    lead.innerHTML = `<b>${escapeHtml(answer)}</b> ${escapeHtml(detail)}`;
+    // La risposta in grassetto, come l'apertura di /pensioni; il resto della frase la spiega. Tutte e
+    // due le scrive anche scripts/build-leads.ts nell'HTML, dalle stesse funzioni di leads.ts: qui si
+    // riscrivono solo se lo snapshot arrivato dice qualcosa di diverso.
+    const answer = incomeLead(t, locale, data);
+    const detail = incomeLeadDetail(t, data);
+    if (lead.textContent !== `${answer} ${detail}`) lead.innerHTML = `<b>${escapeHtml(answer)}</b> ${escapeHtml(detail)}`;
   }
 
   let openRow: number | null = null;

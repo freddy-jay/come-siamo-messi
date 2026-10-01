@@ -16,9 +16,19 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { EN } from "../src/site/i18n/en.ts";
-import { moneyFormatters, pensionsLead, translator } from "../src/site/leads.ts";
+import {
+  catalogCounts,
+  catalogLead,
+  executionLead,
+  incomeLead,
+  incomeLeadDetail,
+  moneyFormatters,
+  pensionsLead,
+  taxesLead,
+  translator
+} from "../src/site/leads.ts";
 import { escapeHtml } from "../src/site/text.ts";
-import { type SnapshotGuard, type Translate, isPensionsSnapshot } from "../src/site/types.ts";
+import { type SnapshotGuard, type Translate, isCatalogIndexSnapshot, isExecutionSnapshot, isIncomeSnapshot, isPensionsSnapshot } from "../src/site/types.ts";
 import { pageLanguage, sitePages, type PageLanguage } from "./build-preloads.ts";
 import { ScriptError, SnapshotShapeError } from "./errors.ts";
 
@@ -39,7 +49,16 @@ interface LeadContext {
 // Le frasi, una per nome. Ognuna legge il suo snapshot e restituisce il testo semplice (null se
 // lo snapshot non basta: lo script si ferma invece di lasciare la pagina senza risposta).
 export const LEADS: Readonly<Record<string, (context: LeadContext) => string | null>> = {
-  pensions: ({ t, locale }) => pensionsLead(t, moneyFormatters(locale), snapshot("pensions.json", isPensionsSnapshot))
+  pensions: ({ t, locale }) => pensionsLead(t, moneyFormatters(locale), snapshot("pensions.json", isPensionsSnapshot)),
+  execution: ({ t, locale }) => executionLead(t, moneyFormatters(locale), snapshot("execution.json", isExecutionSnapshot)),
+  // Non legge uno snapshot: la stima dipende solo dagli scaglioni e dal reddito di partenza.
+  taxes: ({ t, locale }) => taxesLead(t, locale),
+  catalog: ({ t, locale }) => catalogLead(t, locale.slice(0, 2), snapshot("catalog-families.json", isCatalogIndexSnapshot)),
+  "catalog-datasets": ({ locale }) => catalogCounts(moneyFormatters(locale), snapshot("catalog-families.json", isCatalogIndexSnapshot)).datasets,
+  "catalog-families": ({ locale }) => catalogCounts(moneyFormatters(locale), snapshot("catalog-families.json", isCatalogIndexSnapshot)).families,
+  "catalog-themes": ({ locale }) => catalogCounts(moneyFormatters(locale), snapshot("catalog-families.json", isCatalogIndexSnapshot)).themes,
+  income: ({ t, locale }) => incomeLead(t, locale, snapshot("income.json", isIncomeSnapshot)),
+  "income-detail": ({ t }) => incomeLeadDetail(t, snapshot("income.json", isIncomeSnapshot))
 };
 
 export function leadContext(lang: PageLanguage): LeadContext {

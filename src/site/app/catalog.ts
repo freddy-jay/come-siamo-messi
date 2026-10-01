@@ -4,12 +4,10 @@
 import type { AppContext } from "../context.ts";
 import { must, mustBe } from "../errors.ts";
 import type { CatalogCount, CatalogDataset, CatalogFamily, CatalogFilters, CatalogMode, CatalogResource, CatalogSnapshot } from "../types.ts";
-import { countLabel, escapeHtml, escapeLabel, formatBytes, formatDate, normalizeSearch, numberArticle, numberFormatter } from "./format.ts";
-import { dataLabel, t } from "./i18n.ts";
+import { catalogCounts, catalogLead } from "../leads.ts";
+import { MONEY_FORMATTERS, countLabel, escapeHtml, escapeLabel, formatBytes, formatDate, normalizeSearch, numberFormatter } from "./format.ts";
+import { LANG, dataLabel, t } from "./i18n.ts";
 import { pageSize } from "./state.ts";
-
-// I due temi del catalogo che parlano dei conti dello Stato (nomi assegnati da sync-catalog.ts).
-const STATE_THEMES: readonly string[] = ["Gestione delle spese dello Stato", "Bilancio finanziario dello Stato"];
 
 function populateSelect(select: HTMLSelectElement, values: readonly CatalogCount[]): void {
   select.insertAdjacentHTML(
@@ -21,23 +19,24 @@ function populateSelect(select: HTMLSelectElement, values: readonly CatalogCount
 export function renderSummary(ctx: AppContext): void {
   const { elements } = ctx;
   const { stats, source } = must(ctx.state.catalogIndex ?? ctx.state.catalog, "catalog-families.json");
-  must(elements.datasetCount, "#dataset-count").textContent = numberFormatter.format(stats.totalDatasets);
-  must(elements.familyCount, "#family-count").textContent = numberFormatter.format(stats.totalFamilies);
-  must(elements.themeCount, "#theme-count").textContent = numberFormatter.format(stats.themes.length);
+  // Conteggi e frase-risposta sono già nell'HTML (scripts/build-leads.ts, stesse funzioni di
+  // leads.ts): si riscrivono solo se lo snapshot arrivato dice altro.
+  const index = must(ctx.state.catalogIndex ?? ctx.state.catalog, "catalog-families.json");
+  const counts = catalogCounts(MONEY_FORMATTERS, index);
+  for (const [node, text] of [
+    [must(elements.datasetCount, "#dataset-count"), counts.datasets],
+    [must(elements.familyCount, "#family-count"), counts.families],
+    [must(elements.themeCount, "#theme-count"), counts.themes]
+  ] as const) {
+    if (node.textContent !== text) node.textContent = text;
+  }
   must(elements.retrievedAt, "#retrieved-at").textContent = source.retrievedAt ? formatDate(source.retrievedAt) : t`Snapshot non ancora sincronizzato`;
   must(elements.license, "#license").textContent = source.license;
-  // La risposta alla domanda della pagina, scritta dai conteggi dello snapshot: la quota delle
-  // pubblicazioni nei due temi che sync-catalog.ts dà ai conti dello Stato. È un calcolo del portale
-  // sui conteggi del catalogo; la copia nell'HTML dice la stessa cosa prima che i dati arrivino.
+  // La risposta alla domanda della pagina: la quota delle pubblicazioni sui conti dello Stato,
+  // calcolo del portale sui conteggi del catalogo (catalogLead in leads.ts).
   const answer = document.getElementById("catalog-answer");
-  const stateCount = stats.themes.filter(theme => STATE_THEMES.includes(theme.name)).reduce((sum, theme) => sum + theme.count, 0);
-  if (answer && stateCount > 0 && stats.totalDatasets > 0) {
-    const share = Math.round((stateCount / stats.totalDatasets) * 100);
-    answer.textContent =
-      share > 50
-        ? t`Soprattutto i conti dello Stato: ${numberArticle(share)}${share}% delle pubblicazioni riguarda le sue spese e il suo bilancio.`
-        : t`I conti dello Stato prima di tutto: ${numberArticle(share)}${share}% delle pubblicazioni riguarda le sue spese e il suo bilancio.`;
-  }
+  const lead = catalogLead(t, LANG, index);
+  if (answer && lead !== null && answer.textContent !== lead) answer.textContent = lead;
   // La scorciatoia per la ricerca è ⌘ K sul Mac e Ctrl K altrove (app.ts ascolta tutte e due);
   // sui telefoni il CSS la nasconde.
   const shortcut = elements.search?.parentElement?.querySelector("kbd");

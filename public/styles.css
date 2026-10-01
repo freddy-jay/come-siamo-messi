@@ -2117,6 +2117,10 @@ dialog h3 { margin-top: 32px; }
 /* L'occhiello di apertura ha lo stacco di tutte le aperture (.eyebrow), così il titolo sta alla
    stessa altezza che su /pensioni e sulle altre pagine. */
 .income-intro .eyebrow { margin-bottom: 20px; }
+/* Finché income.json non arriva, la tabella tiene il posto delle sue righe: l'intestazione (etichetta
+   su una riga, conteggio sotto), le nove fasce e il totale da 44px, con i 2px fra le righe. Senza,
+   arrivando spingeva giù la scheda del confronto e il piede (CLS 0,15 a 820px). */
+#income-distribution[aria-busy="true"] { min-height: calc(2 * 8px + 1.55 * 14px + 1.2 * 12px + 2px + 10 * 44px + 12 * 2px); }
 .income-overview { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
 .income-section-head { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .income-page h2 { margin: 0; }

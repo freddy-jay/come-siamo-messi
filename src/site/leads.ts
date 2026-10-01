@@ -8,8 +8,10 @@
 // Foglia senza DOM e senza stato: la caricano il browser, lo script di Node e i test. Per questo
 // la lingua non la legge da <html lang> come app/i18n.ts, ma la riceve: t e locale sono
 // parametri, come nei moduli di europa, regioni e come-va.
+import { executionAnswerFigures, spendingExecutionTotals } from "./budget-totals.ts";
+import { nationalBounds, type CountBounds } from "./income-model.ts";
 import { numberFormat, type NumberFormat } from "./text.ts";
-import type { PensionsSnapshot, Translate } from "./types.ts";
+import type { CatalogIndexSnapshot, ExecutionSnapshot, IncomeBand, IncomeSnapshot, PensionsSnapshot, Translate } from "./types.ts";
 
 // Il t`…` del sito sopra una tabella di traduzioni: la chiave è il testo italiano con {0}, {1}
 // al posto dei valori, e in inglese i valori si rimettono anche in un ordine diverso. In
@@ -60,4 +62,133 @@ export function pensionsLead(t: Translate, formatters: MoneyFormatters, data: Pe
   const latest = data.expenditure.filter(row => published(row.total) !== null).at(-1);
   if (latest === undefined) return null;
   return t`Nel ${latest.year} in Italia le pensioni sono costate ${compactMoney(t, formatters, latest.total)}.`;
+}
+
+// L'articolo davanti a una percentuale segue la pronuncia, non la cifra: "l'11,1%", "il 3%", "lo
+// 0,9%"; con la virgola conta la parte intera. In inglese non c'è: la traduzione lascia cadere il
+// segnaposto. La lingua arriva come parametro; app/format.ts (numberArticle) passa quella della pagina.
+export function percentArticle(lang: string, value: number | null | undefined): string {
+  if (lang !== "it" || typeof value !== "number" || !Number.isFinite(value)) return "";
+  const whole = Math.floor(Math.abs(value));
+  if (whole === 0) return "lo ";
+  const vowelSound =
+    whole === 1 ||
+    whole === 8 ||
+    whole === 11 ||
+    (whole >= 80 && whole <= 89) ||
+    (whole >= 800 && whole <= 899) ||
+    (whole >= 8000 && whole <= 8999) ||
+    (whole >= 11000 && whole <= 11999);
+  return vowelSound ? "l’" : "il ";
+}
+
+// /previsto-e-speso: quanto il bilancio autorizzava e quanto è uscito nell'anno, sulle spese finali
+// dell'ultimo anno, al decimo di miliardo; la differenza sulle cifre stampate (97,7, non 97,6).
+// Le spese autorizzate non si chiamano mai spese fatte: la previsione definitiva è un tetto.
+export function executionLead(t: Translate, formatters: MoneyFormatters, data: ExecutionSnapshot): string | null {
+  const row = data.budgetExecution.at(-1);
+  if (row === undefined) return null;
+  const figures = executionAnswerFigures(spendingExecutionTotals(row));
+  const authorised = compactMoney(t, formatters, figures.authorised);
+  const paid = compactMoney(t, formatters, figures.paid);
+  return figures.unspent > 0
+    ? t`Nel ${row.year} lo Stato aveva autorizzato ${authorised} di spese e nell’anno ne ha pagati ${paid}: ${compactMoney(t, formatters, figures.unspent)} sono rimasti sulla carta.`
+    : t`Nel ${row.year} lo Stato aveva autorizzato ${authorised} di spese e nell’anno ne ha pagati ${paid}.`;
+}
+
+// /le-mie-tasse: la stima a scaglioni del portale, senza detrazioni, addizionali né bonus. Gli
+// scaglioni sono quelli in vigore dal 2026 (23% fino a 28.000 €, 33% fino a 50.000 €, 43% oltre).
+const IRPEF_BRACKETS = [
+  { upTo: 28_000, rate: 0.23 },
+  { upTo: 50_000, rate: 0.33 },
+  { upTo: Infinity, rate: 0.43 }
+] as const;
+
+export function estimateIrpef(income: number): number {
+  let remaining = Math.max(0, income);
+  let previousCap = 0;
+  let tax = 0;
+  for (const bracket of IRPEF_BRACKETS) {
+    const slice = Math.min(remaining, bracket.upTo - previousCap);
+    if (slice <= 0) break;
+    tax += slice * bracket.rate;
+    remaining -= slice;
+    previousCap = bracket.upTo;
+  }
+  return tax;
+}
+
+// Il reddito di partenza del modulo di /le-mie-tasse: quello che la pagina mostra prima che il
+// lettore scriva il suo, e con cui la frase in cima sta già nell'HTML.
+export const DEFAULT_TAX_INCOME = 30_000;
+
+export function euroFormat(locale: string): NumberFormat {
+  return numberFormat(locale, { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+}
+
+// La frase con l'IRPEF stimata per un reddito: la scrive nell'HTML scripts/build-leads.ts per il
+// reddito di partenza, e lo scontrino la riscrive uguale (o con il reddito scritto dal lettore).
+export function taxesLead(t: Translate, locale: string, income: number = DEFAULT_TAX_INCOME): string {
+  const euro = euroFormat(locale);
+  return t`Con un reddito di ${euro.format(income)} paghi circa ${euro.format(Math.round(estimateIrpef(income)))} di IRPEF (stima del portale).`;
+}
+
+// /catalogo: quanta parte delle pubblicazioni parla dei conti dello Stato, cioè dei due temi che
+// sync-catalog.ts dà alle spese e al bilancio dello Stato. Calcolo del portale sui conteggi.
+export const STATE_THEMES: readonly string[] = ["Gestione delle spese dello Stato", "Bilancio finanziario dello Stato"];
+
+export function catalogLead(t: Translate, lang: string, index: CatalogIndexSnapshot): string | null {
+  const { themes, totalDatasets } = index.stats;
+  const stateCount = themes.filter(theme => STATE_THEMES.includes(theme.name)).reduce((sum, theme) => sum + theme.count, 0);
+  if (stateCount <= 0 || totalDatasets <= 0) return null;
+  const share = Math.round((stateCount / totalDatasets) * 100);
+  const article = percentArticle(lang, share);
+  return share > 50
+    ? t`Soprattutto i conti dello Stato: ${article}${share}% delle pubblicazioni riguarda le sue spese e il suo bilancio.`
+    : t`I conti dello Stato prima di tutto: ${article}${share}% delle pubblicazioni riguarda le sue spese e il suo bilancio.`;
+}
+
+// I tre conteggi sotto il titolo di /catalogo: pubblicazioni, famiglie, temi.
+export function catalogCounts(
+  formatters: MoneyFormatters,
+  index: CatalogIndexSnapshot
+): { readonly datasets: string; readonly families: string; readonly themes: string } {
+  return {
+    datasets: formatters.integer.format(index.stats.totalDatasets),
+    families: formatters.integer.format(index.stats.totalFamilies),
+    themes: formatters.integer.format(index.stats.themes.length)
+  };
+}
+
+// /redditi: quante persone hanno dichiarato un reddito, in grassetto (incomeLead), e due fatti
+// della distribuzione nazionale (incomeLeadDetail): sotto i 20.000 euro e sopra i 50.000.
+export function incomeLead(t: Translate, locale: string, data: IncomeSnapshot): string {
+  const millions = numberFormat(locale, { maximumFractionDigits: 1 }).format(data.total / 1_000_000);
+  return t`Nel ${data.taxYear} hanno dichiarato un reddito ${millions}\u00a0milioni di persone.`;
+}
+
+export function incomeLeadDetail(t: Translate, data: IncomeSnapshot): string {
+  const indices = (test: (band: IncomeBand) => boolean): number[] => data.bands.flatMap((band, i) => (test(band) ? [i] : []));
+  // Nella frase d'apertura bastano i numeri interi: se l'intervallo (celle non pubblicate) cade
+  // dentro lo stesso intero si mostra un solo numero, altrimenti "tra X% e Y%".
+  const rough = ([low, high]: CountBounds): string => {
+    const a = Math.floor((low / data.total) * 100);
+    const b = Math.ceil((high / data.total) * 100);
+    return a === b || Math.round((low / data.total) * 100) === Math.round((high / data.total) * 100)
+      ? `${Math.round((low / data.total) * 100)}%`
+      : t`tra ${a}% e ${b}%`;
+  };
+  const under = rough(
+    nationalBounds(
+      data,
+      indices(band => band.upper !== null && band.upper <= 20000)
+    )
+  );
+  const over = rough(
+    nationalBounds(
+      data,
+      indices(band => band.lower !== null && band.lower >= 50000)
+    )
+  );
+  return t`Sotto i 20.000 euro l’anno: ${under} di loro. Sopra i 50.000: ${over}.`;
 }
