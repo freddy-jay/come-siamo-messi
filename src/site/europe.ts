@@ -943,6 +943,27 @@ function shapeDebtRankingCard(host: HTMLElement, t: Translate): void {
   const body = document.createElement("div");
   body.className = "card-details-body";
   historyPanel.classList.remove("europe-panel");
+  // Un livello solo dentro i dettagli (D38): niente dettagli dentro i dettagli. La serie storica resta
+  // aperta, con il suo titolo come intestazione e non come comando; i paesi si scelgono dalle caselle
+  // in vista; la tabella è una sola, la classifica completa. La tabella storica resta nel DOM (render()
+  // la scrive) ma nascosta: i valori di ogni anno li dice il grafico al tocco.
+  historyPanel.open = true;
+  const historySummary = historyPanel.querySelector(":scope > summary");
+  const historyTitle = document.createElement("h3");
+  historyTitle.textContent = historySummary?.textContent ?? "";
+  historySummary?.after(historyTitle);
+  const unwrapDetails = (selector: string, keep: boolean): void => {
+    host.querySelectorAll(selector).forEach(node => {
+      const box = document.createElement("div");
+      box.className = node.className;
+      box.hidden = !keep;
+      box.append(...[...node.childNodes].filter(child => !(child instanceof HTMLElement && child.tagName === "SUMMARY")));
+      node.replaceWith(box);
+    });
+  };
+  unwrapDetails("details.europe-country-picker", true);
+  unwrapDetails(".europe-ranking details.europe-history-details", true);
+  unwrapDetails("[data-history-disclosure] details.europe-history-details", false);
   body.append(chartBlock, controls, tableBlock, historyPanel, foot);
   details.append(summary, body);
   panel.append(chart, caption, details);

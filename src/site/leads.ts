@@ -524,7 +524,7 @@ export function executionCardFigure(t: Translate, formatters: MoneyFormatters, d
 // /debito-pubblico, «Quanto ci costano gli interessi?»: la spesa per interessi che il bilancio dello
 // Stato autorizza nell'anno scelto (previsione definitiva, BDAP), come pubblicata.
 export function debtInterestFigure(t: Translate, formatters: MoneyFormatters, year: number, value: number, valueNote: string): CardFigure {
-  return { label: t`${year}, interessi nel bilancio dello Stato`, value: billions(t, formatters, value), note: valueNote };
+  return { label: t`${year}, spesa per interessi nel bilancio dello Stato`, value: billions(t, formatters, value), note: valueNote };
 }
 
 export function debtInterestCardFigure(t: Translate, formatters: MoneyFormatters, data: StateAccountSnapshot): CardFigure | null {

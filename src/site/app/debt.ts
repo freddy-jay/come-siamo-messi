@@ -30,7 +30,7 @@ import {
   debtShareFigure
 } from "../leads.ts";
 import { type BreakdownPick, pickBreakdown } from "../breakdown.ts";
-import { missionSeriesPoints } from "./budget.ts";
+import { interestGapNote, missionSeriesPoints } from "./budget.ts";
 import { cardToScrollTo, type SceneUrlValues } from "./chart-state.ts";
 import { categoryListStage, lightChartStage, mountStageTimeLine } from "./charts.ts";
 import {
@@ -121,6 +121,7 @@ function renderDebtInterestScene(ctx: AppContext): SceneView {
   const primary = row.actual.primaryBalance;
   const net = row.actual.netBalance;
   const publishedRow = ctx.state.accounts?.series.find(item => item.year === row.year);
+  const gapNote = interestGapNote(row, formatBillions);
   // Il metodo dice che cosa sono questi numeri, senza ripetere la cifra della risposta.
   const story =
     primary < 0
@@ -152,7 +153,9 @@ function renderDebtInterestScene(ctx: AppContext): SceneView {
         t`Sulle spese finali, ${row.year}`,
         share === null ? t`n.d.` : `${decimalFormatter.format(share)}%`,
         share === null ? t`quota sulle spese finali non disponibile` : t`degli euro che lo Stato autorizza a spendere, calcolo del portale`
-      ),
+      ) +
+      // La home mostra un'altra cifra degli interessi dello stesso bilancio: la riga dice perché.
+      (gapNote === null ? "" : `<p>${escapeHtml(gapNote)}</p>`),
     caption: t`Interessi che il bilancio dello Stato autorizza ogni anno (BDAP): previsione definitiva, non pagato. Solo lo Stato centrale.`,
     boundary: t`Sono previsioni definitive del bilancio: la spesa che lo Stato autorizza per l’anno, non quella già pagata.`,
     method: `${story} ${t`Qui c’è solo il conto dello Stato (l’amministrazione centrale): il debito delle altre schede è quello di tutto il settore pubblico, Regioni, Comuni ed enti di previdenza compresi.`}`,

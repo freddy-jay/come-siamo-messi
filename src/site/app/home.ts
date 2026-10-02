@@ -3,7 +3,7 @@
 // /analisi, che usano le stesse righe del rendiconto.
 
 import { netGroupItems } from "./analyses.ts";
-import { missionValue, spendingMacroLabel } from "./budget.ts";
+import { interestGapNote, missionValue, spendingMacroLabel } from "./budget.ts";
 import type { AppContext } from "../context.ts";
 import { assertNever, must, mustBe } from "../errors.ts";
 import { glossaryLink } from "../glossary.ts";
@@ -21,6 +21,7 @@ import {
   formatBillions,
   formatCompactMoney,
   formatPercent,
+  numberArticle,
   shortLabel,
   tidyLabel
 } from "./format.ts";
@@ -254,15 +255,13 @@ interface LedgerGroup {
   readonly value: number;
   readonly previous: number | undefined;
   readonly items: readonly LedgerRow[];
-  // Quante righe si vedono prima di «Tutte le N voci di spesa»: le entrate tutte.
-  readonly visible: number;
   readonly tail: readonly LedgerRow[];
 }
 
 // Le voci di spesa che si vedono subito. Le spese sono divise nei sette macroaggregati del
 // rendiconto (otto fino al 2007), dal più grande al più piccolo: le prime quattro fanno quasi
 // tutta la spesa, e fra loro ci sono gli interessi sul debito; le altre sono voci piccole dal
-// nome tecnico e stanno dietro «Tutte le N voci di spesa», che le apre sotto le prime.
+// nome tecnico e stanno nell'elenco completo, dentro «Dettagli, metodo e fonte».
 const LEDGER_VISIBLE_SPENDING = 4;
 
 // Le spese dell'anno per macroaggregato, con i nomi in italiano corrente di budget.ts: sono le
@@ -291,8 +290,13 @@ function ledgerSpendingRows(selected: StateAccountRow): readonly LedgerRow[] {
 function renderAccountLedger(ctx: AppContext, selected: StateAccountRow, previous: StateAccountRow | null, total: number): void {
   const { elements, state } = ctx;
   const ledgerNode = document.querySelector("[data-account-ledger]");
-  if (!ledgerNode) return;
+  const fullNode = document.querySelector("[data-account-ledger-full]");
+  if (!ledgerNode || !fullNode) return;
   const ledger = mustBe(ledgerNode, HTMLElement, "[data-account-ledger]");
+  const full = mustBe(fullNode, HTMLElement, "[data-account-ledger-full]");
+  // La riga che spiega le due cifre degli interessi sta nei dettagli a ogni larghezza.
+  const interestNote = document.querySelector("[data-account-interest-note]");
+  if (interestNote) interestNote.textContent = interestGapNote(selected, formatBillions) ?? "";
   // Sul telefono l'elenco è il solo disegno del conto (D38): il pulsante «Apri il flusso completo»,
   // che apriva il diagramma di flusso come seconda divisione dello stesso totale, non c'è più. Su
   // schermo largo il disegno resta il diagramma, e l'elenco non si scrive.
@@ -300,11 +304,10 @@ function renderAccountLedger(ctx: AppContext, selected: StateAccountRow, previou
   const values = selected.actual;
   const gap = Math.max(0, -values.netBalance);
   const surplus = Math.max(0, values.netBalance);
-  // L'elenco aperto resta aperto quando la scheda si ridisegna (anno, rivalutazione).
-  const showAll = ledger.querySelector(".account-ledger-more")?.hasAttribute("open") ?? false;
   // "Da finanziare" chiude la colonna delle entrate: senza quella riga le due colonne
   // non quadrano a vista e la barra più lunga delle entrate sembrava fermarsi all'80%
   // per un errore. Resta rossa, come nel diagramma di flusso, e non è un'entrata.
+  const spending = ledgerSpendingRows(selected);
   const groups: readonly LedgerGroup[] = [
     {
       label: t`Entrate previste`,
@@ -314,36 +317,44 @@ function renderAccountLedger(ctx: AppContext, selected: StateAccountRow, previou
         { id: "taxRevenue", childCode: null, label: t`Entrate tributarie`, value: values.taxRevenue },
         { id: "otherRevenue", childCode: null, label: t`Altre entrate`, value: values.nonTaxRevenue + values.assetSaleRevenue }
       ],
-      visible: 2,
       tail: gap ? [{ id: "financingGap", childCode: null, label: t`Da finanziare`, value: gap }] : []
     },
     {
       label: t`Spese autorizzate`,
       value: values.finalSpending,
       previous: previous?.actual.finalSpending,
-      items: ledgerSpendingRows(selected),
-      visible: LEDGER_VISIBLE_SPENDING,
+      items: spending,
       tail: surplus ? [{ id: "surplus", childCode: null, label: t`Avanzo`, value: surplus }] : []
     }
   ];
   const items: LedgerRow[] = [];
-  const rowMarkup = (item: LedgerRow, tail: boolean): string => {
+  // La riga stessa è il pulsante (D38). withShare: nell'elenco completo dei dettagli la riga dice anche
+  // la quota sul totale del conto; nell'elenco in vista solo gli euro.
+  const rowMarkup = (item: LedgerRow, tail: boolean, withShare: boolean): string => {
     const index = items.push(item) - 1;
     const share = shareOf(item.value, total);
-    const shareText = share === null ? "" : ` · ${decimalFormatter.format(share)}%`;
+    const shareText = withShare && share !== null ? ` · ${decimalFormatter.format(share)}%` : "";
     // Una sola tinta per tutte le barre (il primario del sito), rossa solo per la parte
     // non coperta: le tinte chiare del sankey non arrivavano a 3:1 su un segno alto 6 px.
-    // La cifra resta nell'inchiostro anche su «Da finanziare»: è un importo positivo, e il rosso
-    // sta solo nella barra accanto.
-    // La riga stessa è il pulsante (D38): «Apri il dettaglio →» sotto ogni riga ripeteva sette volte
-    // quello che dice una volta sola la riga d'invito in cima all'elenco.
     return `<button type="button" data-ledger-row="${index}" data-account-id="${escapeHtml(item.id)}" data-child-code="${escapeHtml(item.childCode ?? "")}" aria-controls="sankey-detail"><span>${escapeHtml(item.label)} <b>${escapeHtml(formatBillions(item.value))}${escapeHtml(shareText)}</b></span><span class="account-ledger-bar${tail ? (item.id === "surplus" ? " surplus" : " uncovered") : ""}" aria-hidden="true"><i style="width:${share ?? 0}%"></i></span></button>`;
   };
-  // La frase con le due cifre sta in cima alla scheda, prima dell'anno e della rivalutazione:
-  // qui resta solo l'invito, che sul telefono dice che le righe si toccano.
-  const lead = `<p class="account-ledger-lead">${escapeHtml(t`Tocca una voce per vedere che cosa c’è dentro.`)}</p>`;
+  // In vista (D38): l'invito, le quattro voci di spesa più grandi in un elenco solo, e una riga sola per
+  // entrate e «Da finanziare». Le cifre totali le dice la frase in cima alla scheda.
+  const coverage = shareOf(values.finalRevenue, values.finalSpending);
+  const coverLine =
+    gap > 0
+      ? t`Le entrate previste coprono ${coverage === null ? t`una parte` : `${numberArticle(coverage)}${decimalFormatter.format(coverage)}%`} delle spese autorizzate: restano ${escapeHtml(formatBillions(gap))} “${glossaryLink("saldo-netto-da-finanziare", t`da finanziare`, LOCALE_TAG)}”.`
+      : escapeHtml(t`Le entrate previste superano le spese autorizzate: l’avanzo è di ${formatBillions(surplus)}.`);
   ledger.innerHTML =
-    lead +
+    `<p class="account-ledger-lead">${escapeHtml(t`Tocca una voce di spesa per vedere che cosa c’è dentro.`)}</p>` +
+    spending
+      .slice(0, LEDGER_VISIBLE_SPENDING)
+      .map(item => rowMarkup(item, false, false))
+      .join("") +
+    `<p class="account-ledger-cover">${coverLine}</p>`;
+  // Nei dettagli l'elenco completo: le due colonne con i loro nomi e la variazione sull'anno prima, le
+  // tre righe delle entrate e tutte le voci di spesa, senza un altro «apri».
+  full.innerHTML =
     groups
       .map((group, groupIndex) => {
         const realNote = state.valueMode === "real" ? ` · ${t`al netto dell’inflazione`}` : "";
@@ -356,23 +367,12 @@ function renderAccountLedger(ctx: AppContext, selected: StateAccountRow, previou
           groupIndex === 0
             ? `<p class="account-ledger-base">${escapeHtml(t`Barre in proporzione al totale del conto: le due colonne si leggono sulla stessa scala.`)}</p>`
             : "";
-        const shown = group.items.slice(0, group.visible);
-        const hidden = group.items.slice(group.visible);
-        // Il riassunto tiene il triangolo del browser e il colore dei comandi (styles.css): senza,
-        // «Tutte le 7 voci di spesa» si leggeva come il titolo di una sezione, non come qualcosa
-        // che si apre.
-        const more = hidden.length
-          ? `<details class="account-ledger-more"${showAll ? " open" : ""}><summary>${escapeHtml(t`Tutte le ${group.items.length} voci di spesa`)}</summary>${hidden.map(item => rowMarkup(item, false)).join("")}</details>`
-          : "";
-        // Il totale del gruppo non si ripete accanto al suo nome (D27): lo dice già la frase in cima
-        // alla scheda; qui restano il nome e la variazione sull'anno prima.
-        return `<section class="account-ledger-group"><h3>${escapeHtml(group.label)}</h3><p class="account-ledger-change">${escapeHtml(change)}</p>${base}${shown.map(item => rowMarkup(item, false)).join("")}${more}${group.tail.map(item => rowMarkup(item, true)).join("")}</section>`;
+        return `<section class="account-ledger-group"><h3>${escapeHtml(group.label)} <strong>${escapeHtml(formatBillions(group.value))}</strong></h3><p class="account-ledger-change">${escapeHtml(change)}</p>${base}${group.items.map(item => rowMarkup(item, false, true)).join("")}${group.tail.map(item => rowMarkup(item, true, true)).join("")}</section>`;
       })
       .join("") +
-    // Sul telefono il libro mastro è la prima cosa che si legge del conto: qui le due glosse
-    // portano al vocabolario, come la stessa frase sotto il diagramma su schermo largo.
+    // Le due glosse portano al vocabolario, come la stessa frase sotto il diagramma su schermo largo.
     `<div class="account-ledger-balance"><p>${balanceNote(values)}</p></div>`;
-  ledger.onclick = event => {
+  const openRow = (event: MouseEvent): void => {
     const row = mustBe(event.target, Element, "bersaglio del click sul libro mastro").closest("[data-ledger-row]");
     if (!row) return;
     const item = must(items[Number(mustBe(row, HTMLElement, "[data-ledger-row]").dataset["ledgerRow"])], "riga del libro mastro");
@@ -380,6 +380,8 @@ function renderAccountLedger(ctx: AppContext, selected: StateAccountRow, previou
     must(elements.sankeyDetail, "#sankey-detail").scrollIntoView({ block: "start", behavior: "instant" });
     must(elements.detailClose, "#detail-close").focus({ preventScroll: true });
   };
+  ledger.onclick = openRow;
+  full.onclick = openRow;
 }
 
 // Che cosa vuol dire la riga di chiusura del conto: la differenza fra spese autorizzate ed

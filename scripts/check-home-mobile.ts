@@ -57,7 +57,7 @@ try {
     assert.equal(await page.locator("[data-ledger-row]").count(), 4);
     assert.equal(await page.locator('[data-ledger-row][data-account-id="financingGap"]').count(), 0);
     const before = await page.locator("[data-account-ledger]").innerText();
-    await page.locator(".account-options > summary").click();
+    await page.locator("#account-details > summary").click();
     await page.locator("#account-year").selectOption("2020");
     assert.notEqual(await page.locator("[data-account-ledger]").innerText(), before);
     const nominal = await page.locator("[data-ledger-bar]").first().evaluate(readFirstSeriesValue);

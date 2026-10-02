@@ -948,7 +948,7 @@ html.nav-locked { overflow: hidden; }
 .next-grid h3, .tax-contrib h2, .detail-breakdown h4, .dataset-card h3, .empty-state h3, dialog h3,
 .page-detail > summary, .income-row-panel-head h3,
 .account-ledger-group h3, .next-chapter a,
-.europe-light .europe-history-panel > summary {
+.europe-light .europe-history-panel > h3 {
   font: 700 var(--type-title-4)/1.2 var(--font-display); letter-spacing: var(--tracking-short); text-wrap: balance;
 }
 /* La frase-risposta accanto al titolo della pagina: scritta dal codice con i numeri veri. È un
@@ -1071,12 +1071,11 @@ html.nav-locked { overflow: hidden; }
 .sankey-year select { border: 0; color: var(--ink); background: transparent; font-size: 12px; font-weight: 700; cursor: pointer; }
 .sankey-toolbar-actions button, .sankey-back { min-height: 44px; padding: 4px 12px; border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--primary); background: var(--card); font-size: 12px; font-weight: 700; cursor: pointer; }
 .sankey-toolbar-actions .value-switch { border-color: var(--line); }
-/* L'anno e «Come pubblicato / Rivalutato a oggi» del conto stanno dietro «Cambia anno o valori»
-   (D38): la scheda apre con la frase e il disegno, i comandi si aprono a richiesta. Il ritorno dal
-   dettaglio di un flusso resta fuori, sopra il diagramma, perché serve proprio mentre lo si guarda. */
-.account-options { border-bottom: 1px solid var(--line); }
-.account-options > summary { min-height: 44px; padding: 10px 24px; color: var(--primary); font-size: 14px; font-weight: 600; cursor: pointer; }
-.account-options > .sankey-toolbar { min-height: 0; padding-top: 0; border-bottom: 0; }
+/* L'anno e «Come pubblicato / Rivalutato a oggi» del conto stanno nell'unico «Dettagli, metodo e
+   fonte» della scheda (D38), con l'elenco completo e la nota sulle due cifre degli interessi. Il
+   ritorno dal dettaglio di un flusso resta fuori, sopra il diagramma, perché serve mentre lo si guarda. */
+.account-details .sankey-toolbar { min-height: 0; padding: 0; border-bottom: 0; }
+.account-interest-note { margin: 0; max-width: var(--measure); }
 .sankey-back { margin: 12px 24px 0; }
 .sankey-back[hidden] { display: none; }
 .sankey-toolbar-actions .value-switch button { font-size: 12px; }
@@ -1526,6 +1525,12 @@ a.term-link { padding-block: 12px; }
 .europe-light .card-details-body > .europe-history-panel { padding: 0; border: 0; }
 .europe-light :is(.card-details-body, .europe-history-panel) > .playground-foot { margin: 0; padding: 0; border-top: 0; }
 .europe-light .card-method-text p { margin: 0 0 8px; }
+/* Dentro i dettagli un livello solo: la serie storica è aperta e il suo titolo è un'intestazione, non
+   un comando; il grafico è più basso, perché qui è un contorno della classifica. */
+.europe-light .europe-history-panel > summary { display: none; }
+.europe-light .europe-history-panel > h3 { margin: 0 0 8px; color: var(--ink); }
+.europe-light .europe-history { height: 240px; }
+.europe-light .europe-country-picker fieldset { margin: 0; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); }
 @media (min-width: 768px) {
   .europe-light .europe-ranking > :is(.europe-head, [data-output], .card-caption),
   .europe-light .europe-ranking > .card-details > :is(summary, .card-details-body) { padding-inline: max(24px, calc((100% - 1020px) / 2)); }
@@ -2039,7 +2044,7 @@ dialog h3 { margin-top: 32px; }
   .trend-section { padding: 0 16px var(--section-pad); }
   .account-head { padding: 16px 16px 4px; }
   .sankey-toolbar { padding: 12px 16px; }
-  .account-options > summary { padding-inline: 16px; }
+  .sankey-shell > .card-details > :is(summary, .card-details-body) { padding-inline: 16px; }
   .sankey-hint { display: none; }
   /* I due comandi della scheda del conto arrivano al bersaglio da 44px. */
   .sankey-year { min-height: 44px; padding: 8px 12px; }
@@ -2258,6 +2263,9 @@ dialog h3 { margin-top: 32px; }
   .sankey-shell .account-flow-visual, .sankey-shell .account-flow-note { display: none; }
   .account-ledger-group + .account-ledger-group { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 16px; }
   .account-ledger-group h3 { margin: 0; }
+  .account-ledger-group h3 strong { display: block; font-size: 24px; color: var(--primary); }
+  .account-ledger.account-ledger-full { padding: 0; color: var(--ink); }
+  .account-ledger-cover { margin: 12px 0 0; color: var(--ink-secondary); font-size: 14px; line-height: 1.5; }
   .account-ledger-change { margin: 1px 0 8px; font-size: 14px; color: var(--muted); }
   .account-ledger button { width: 100%; min-height: 48px; border: 0; padding: 8px 0; background: transparent; color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
   [data-ledger-row] > span:first-child { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
@@ -2275,9 +2283,6 @@ dialog h3 { margin-top: 32px; }
   .account-ledger i { font-style: normal; color: var(--primary); }
   .account-ledger-balance { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
   .account-ledger-balance p { margin: 0; color: var(--muted); font-size: 14px; }
-  /* Le voci di spesa piccole stanno dietro questo riassunto. Tiene il triangolo del browser e il
-     colore dei comandi: in grassetto nero e senza segno si leggeva come il titolo di una sezione. */
-  .account-ledger-more > summary { min-height: 44px; padding: 12px 0; border-bottom: 1px solid var(--line); color: var(--primary); font-size: 14px; font-weight: 700; cursor: pointer; }
   #sankey-detail { scroll-margin-top: 64px; }
 }
 

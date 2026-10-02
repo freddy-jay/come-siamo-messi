@@ -25,9 +25,9 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=234">
-    <link rel="stylesheet" href="/styles.css?v=234">
-    <script type="module" src="/app.js?v=234"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=238">
+    <link rel="stylesheet" href="/styles.css?v=238">
+    <script type="module" src="/app.js?v=238"></script>
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -170,20 +170,6 @@
             <h2>Da dove arrivano i soldi e dove finiscono?</h2>
             <p data-account-answer>Nel 2025 il bilancio dello Stato autorizzava 941,6&nbsp;mld&nbsp;€ di spese a fronte di 754,6&nbsp;mld&nbsp;€ di entrate previste.</p>
           </div>
-          <details class="account-options">
-            <summary>Cambia anno o valori</summary>
-            <div class="sankey-toolbar">
-              <div><span class="live-dot"></span><strong id="account-edition">Rendiconto …</strong></div>
-              <div class="sankey-toolbar-actions">
-                <label class="sankey-year" for="account-year"><span>Anno</span><select id="account-year"></select></label>
-                <div class="view-switch value-switch" id="value-mode-switch" role="group" aria-label="Correggi i valori per l’inflazione">
-                  <button type="button" class="active" data-value-mode="nominal" aria-pressed="true">Come pubblicato</button>
-                  <button type="button" data-value-mode="real" aria-pressed="false">Rivalutato a oggi</button>
-                </div>
-                <span class="sankey-hint">Apri un flusso per vedere il dettaglio · miliardi di euro</span>
-              </div>
-            </div>
-          </details>
           <button class="sankey-back" id="sankey-back" type="button" hidden>← Indietro</button>
           <div class="inflation-panel" id="inflation-panel" hidden>
             <button class="inflation-panel-close" id="inflation-panel-close" type="button" aria-label="Chiudi la spiegazione">×</button>
@@ -210,6 +196,24 @@
             <div class="detail-breakdown" id="detail-breakdown"></div>
           </section>
           <p class="account-flow-note" data-account-flow-note></p>
+          <details class="card-details account-details" id="account-details">
+            <summary>Dettagli, metodo e fonte</summary>
+            <div class="card-details-body">
+              <div class="sankey-toolbar">
+                <div><span class="live-dot"></span><strong id="account-edition">Rendiconto …</strong></div>
+                <div class="sankey-toolbar-actions">
+                  <label class="sankey-year" for="account-year"><span>Anno</span><select id="account-year"></select></label>
+                  <div class="view-switch value-switch" id="value-mode-switch" role="group" aria-label="Correggi i valori per l’inflazione">
+                    <button type="button" class="active" data-value-mode="nominal" aria-pressed="true">Come pubblicato</button>
+                    <button type="button" data-value-mode="real" aria-pressed="false">Rivalutato a oggi</button>
+                  </div>
+                  <span class="sankey-hint">Apri un flusso per vedere il dettaglio · miliardi di euro</span>
+                </div>
+              </div>
+              <div class="account-ledger account-ledger-full" data-account-ledger-full></div>
+              <p class="account-interest-note" data-account-interest-note></p>
+            </div>
+          </details>
         </div>
 
         <div class="account-source-note">

@@ -25,9 +25,9 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=234">
-    <link rel="stylesheet" href="/styles.css?v=234">
-    <script type="module" src="/app.js?v=234"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=238">
+    <link rel="stylesheet" href="/styles.css?v=238">
+    <script type="module" src="/app.js?v=238"></script>
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -171,20 +171,6 @@
             <h2>Where does the money come from, and where does it go?</h2>
             <p data-account-answer>In 2025 the State budget authorised €941.6bn of spending against €754.6bn of expected revenue.</p>
           </div>
-          <details class="account-options">
-            <summary>Change year or values</summary>
-            <div class="sankey-toolbar">
-              <div><span class="live-dot"></span><strong id="account-edition">Final accounts …</strong></div>
-              <div class="sankey-toolbar-actions">
-                <label class="sankey-year" for="account-year"><span>Year</span><select id="account-year"></select></label>
-                <div class="view-switch value-switch" id="value-mode-switch" role="group" aria-label="Adjust the values for inflation">
-                  <button type="button" class="active" data-value-mode="nominal" aria-pressed="true">As published</button>
-                  <button type="button" data-value-mode="real" aria-pressed="false">In today’s euros</button>
-                </div>
-                <span class="sankey-hint">Open a flow to see the detail · billions of euros</span>
-              </div>
-            </div>
-          </details>
           <button class="sankey-back" id="sankey-back" type="button" hidden>← Back</button>
           <div class="inflation-panel" id="inflation-panel" hidden>
             <button class="inflation-panel-close" id="inflation-panel-close" type="button" aria-label="Close the explanation">×</button>
@@ -211,6 +197,24 @@
             <div class="detail-breakdown" id="detail-breakdown"></div>
           </section>
           <p class="account-flow-note" data-account-flow-note></p>
+          <details class="card-details account-details" id="account-details">
+            <summary>Details, method and source</summary>
+            <div class="card-details-body">
+              <div class="sankey-toolbar">
+                <div><span class="live-dot"></span><strong id="account-edition">Final accounts …</strong></div>
+                <div class="sankey-toolbar-actions">
+                  <label class="sankey-year" for="account-year"><span>Year</span><select id="account-year"></select></label>
+                  <div class="view-switch value-switch" id="value-mode-switch" role="group" aria-label="Adjust the values for inflation">
+                    <button type="button" class="active" data-value-mode="nominal" aria-pressed="true">As published</button>
+                    <button type="button" data-value-mode="real" aria-pressed="false">In today’s euros</button>
+                  </div>
+                  <span class="sankey-hint">Open a flow to see the detail · billions of euros</span>
+                </div>
+              </div>
+              <div class="account-ledger account-ledger-full" data-account-ledger-full></div>
+              <p class="account-interest-note" data-account-interest-note></p>
+            </div>
+          </details>
         </div>
 
         <div class="account-source-note">

@@ -1314,10 +1314,15 @@ export const EN: Readonly<Record<string, string>> = {
   "resta sopra zero, allo stesso livello": "still above zero, at the same level",
   "Nel {0} il bilancio dello Stato autorizzava {1} di spese a fronte di {2} di entrate previste.":
     "In {0} the State budget authorised {1} of spending against {2} of expected revenue.",
-  "Tocca una voce per vedere che cosa c’è dentro.": "Tap an item to see what is inside it.",
   "Barre in proporzione al totale del conto: le due colonne si leggono sulla stessa scala.":
     "Bars in proportion to the account total: the two columns read on the same scale.",
-  "Tutte le {0} voci di spesa": "All {0} spending items",
+  "Nel {0} «Interessi e oneri sul debito» (la voce «Oneri del debito pubblico» della spesa corrente, nella home) vale {1}; la riga «Spese per interessi» dei saldi del bilancio, in Debito pubblico, {2}. Sono due tabelle dello stesso rendiconto che classificano le voci in modo diverso, tutte e due previsioni definitive: non sono dati Eurostat.":
+    "In {0} “Interest and charges on the debt” (the item “Oneri del debito pubblico” of current spending, on the home page) is {1}; the line “Spese per interessi” of the budget balances, on the Public debt page, is {2}. They are two tables of the same final accounts that classify items differently, both final appropriations: they are not Eurostat data.",
+  "una parte": "part",
+  "da finanziare": "to be financed",
+  "Le entrate previste coprono {0} delle spese autorizzate: restano {1} “{2}”.": "Expected revenue covers {0} of authorised spending: {1} remain “{2}”.",
+  "Le entrate previste superano le spese autorizzate: l’avanzo è di {0}.": "Expected revenue exceeds authorised spending: the surplus is {0}.",
+  "Tocca una voce di spesa per vedere che cosa c’è dentro.": "Tap a spending item to see what is inside.",
   "“{0}” è la differenza tra {1} ed entrate previste: non è un’entrata e non è automaticamente nuovo debito.":
     "“{0}” is the difference between {1} and expected revenue: it is not revenue and it does not automatically become new debt.",
   "Le entrate previste superano le spese autorizzate: la differenza è l’avanzo.":
@@ -1963,6 +1968,11 @@ export const EN: Readonly<Record<string, string>> = {
     "Interest the State budget authorises each year (BDAP): final appropriation, not payments. Central government only.",
   "Quanto è grande il debito?": "How big is the debt?",
   "Quanto possiede la famiglia di mezzo?": "How much does the middle household own?",
+  "+{0} · +{1}%": "+{0} · +{1}%",
+  "Quanto guadagnerebbe la famiglia media di ogni fascia nel {0}, con le case a +{1}%: guadagno in euro e in percentuale del patrimonio che ha già":
+    "How much the average household of each group would gain in {0}, with homes up {1}%: gain in euros and as a percentage of the wealth it already has",
+  "Simulazione del portale: per ogni fascia il guadagno in euro e quanto vale sul patrimonio che ha già. Barre sulla scala del rincaro a +30%.":
+    "Portal simulation: for each group, the gain in euros and what it is worth on the wealth it already has. Bars on the scale of a 30% rise.",
   "Mediana e media: l’esempio con i numeri nel vocabolario": "Median and average: the worked example in the glossary",
   "Quanto ne ha il 10% più ricco?": "How much do the richest 10% hold?",
   "Patrimonio della famiglia di mezzo (mediana) dal {0} al {1}": "Wealth of the middle household (median), {0} to {1}",
@@ -2004,15 +2014,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Durata con cui il debito è stato emesso, non quanto manca al rimborso. Quote: calcolo del portale su dati Eurostat.":
     "The term the debt was issued for, not the time left to repayment. Shares: portal calculation on Eurostat data.",
   "{0}, debito in % del PIL": "{0}, debt as a % of GDP",
-  "{0}, interessi nel bilancio dello Stato": "{0}, interest in the State budget",
+  "{0}, spesa per interessi nel bilancio dello Stato": "{0}, interest spending in the State budget",
   "{0}, {1}: il gruppo più grande": "{0}, {1}: the largest group",
-  "n.d. sul patrimonio che ha già": "n/a of the wealth it already has",
-  "+{0}% sul patrimonio che ha già": "+{0}% of the wealth it already has",
-  "Sulle barre il guadagno in euro, sulla stessa scala con le case a +10, +20 o +30%: il fondo è il guadagno più alto a +30%, {0}. Nei pulsanti, quanto vale sul patrimonio netto che la famiglia media della fascia ha già. Calcoli del portale.":
-    "On the bars, the gain in euros, on the same scale with homes at +10, +20 or +30%: the full scale is the highest gain at +30%, {0}. In the buttons, what it is worth against the net wealth the average household of the group already has. Calculated by this site.",
-  "Guadagno in euro della famiglia media di ogni fascia: {0}. Ogni fascia è anche un pulsante qui sotto, con il guadagno in percentuale del patrimonio che ha già.":
-    "Gain in euros for the average household of each group: {0}. Each group is also a button below, with the gain as a percentage of the wealth it already has.",
-  "Quanto guadagnerebbe la famiglia media di ogni fascia nel {0}": "How much the average household of each group would gain in {0}",
   "guadagno della famiglia media della fascia": "gain for the average household of the group",
   primo: "first",
   secondo: "second",
