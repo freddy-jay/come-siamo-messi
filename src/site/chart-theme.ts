@@ -177,8 +177,9 @@ export function chartTooltip(theme: Theme, trigger: TooltipTrigger, dark = false
 
 // Tre spessori. "series": la serie del grafico, o più misure alla pari (occupati, disoccupati,
 // inattivi). "focus": l'Italia fra altri paesi, la più spessa. "peer": gli altri paesi, gli
-// aggregati, i governi non scelti.
-export type LineRole = "series" | "focus" | "peer";
+// aggregati, i governi non scelti. "context": tutti gli altri Stati sotto l'Italia, sottili e chiari
+// (le serie storiche di /europa): fanno da sfondo, non si leggono una per una.
+export type LineRole = "series" | "focus" | "peer" | "context";
 
 export function lineWidth(theme: Theme, role: LineRole): number {
   switch (role) {
@@ -188,6 +189,8 @@ export function lineWidth(theme: Theme, role: LineRole): number {
       return theme.chart.lineFocus;
     case "peer":
       return theme.chart.linePeer;
+    case "context":
+      return theme.chart.lineContext;
     default:
       return assertNever(role, "spessore di una linea");
   }

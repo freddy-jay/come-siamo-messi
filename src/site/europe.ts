@@ -1,6 +1,17 @@
 // Il modello puro sta in europe-model.ts, i colori in theme.ts (letti dal :root di styles.css);
 // la versione (?v=) è quella con cui è stato caricato questo file.
-import { COUNTRIES, AGGREGATES, FUNCTIONS, observation, availableYears, historyYears, ranking, featuredCountries, fixedCountryColors } from "./europe-model.ts";
+import {
+  COUNTRIES,
+  AGGREGATES,
+  FUNCTIONS,
+  observation,
+  availableYears,
+  historyYears,
+  historyExtremes,
+  ranking,
+  featuredCountries,
+  fixedCountryColors
+} from "./europe-model.ts";
 import { europeLead, europeRankingCaption, europeMetricNames, europeUnitNames, europeValueFormatter } from "./europe-lead.ts";
 import type { EuropeChartMetric, EuropeDisplayUnit, EuropeRankedRow } from "./europe-model.ts";
 import { siteTheme } from "./theme.ts";
@@ -26,7 +37,7 @@ import { must, mustBe, PortalError } from "./errors.ts";
 import { echartsLibrary, echartsReady } from "./echarts.ts";
 import { escapeHtml, numberFormat } from "./text.ts";
 import { sharePage } from "./app/nav.ts";
-import type { EChartsGraphicRect, EChartsInstance, EChartsOption } from "./echarts.ts";
+import type { EChartsGraphicRect, EChartsInstance, EChartsOption, EChartsSeries } from "./echarts.ts";
 import type { Theme } from "./theme.ts";
 import type { EuropeMetric, EuropeObservation, EuropeWireSnapshot, Translate } from "./types.ts";
 import { decodeEuropeSnapshot } from "./europe-wire.ts";
@@ -464,15 +475,29 @@ export function mountEuropeComparison(root: HTMLElement, wire: EuropeWireSnapsho
       .join(" ");
     el("[data-history-source]").innerHTML = panelSource();
     el("[data-history-method]").textContent =
-      t`Ogni punto è il valore che Eurostat pubblica oggi per quell’anno, e la fonte può rivedere anche gli anni passati. Le linee tratteggiate sono aggregati (UE-27, area euro), non paesi. Germania, Francia, Spagna e Paesi Bassi hanno una tinta loro, la stessa su ogni pagina del sito; gli altri paesi sono grigi e si riconoscono dal nome in fondo alla linea.`;
-    const tooltipRows = (params: readonly EuropeTooltipParam[]): string =>
-      [...params]
+      t`Ogni punto è il valore che Eurostat pubblica oggi per quell’anno, e la fonte può rivedere anche gli anni passati. Le linee tratteggiate sono aggregati (UE-27, area euro), non paesi. Le linee sottili chiare sono tutti gli altri Stati UE, per vedere dove sta l’Italia nel gruppo: se ne nominano solo il più alto e il più basso nell’ultimo anno, gli altri valori sono nella tabella Eurostat. I paesi che aggiungi prendono una linea propria: Germania, Francia, Spagna e Paesi Bassi con la loro tinta, la stessa su ogni pagina del sito, gli altri in grigio con il nome in fondo alla linea.`;
+    // Le linee chiare degli altri Stati (D38: l'Italia sopra tutti, come la pagina del debito del CBS):
+    // ogni Stato UE che il lettore non ha scelto. Di queste se ne nominano due, la più alta e la più
+    // bassa nell'ultimo anno dell'asse (historyExtremes, europe-model.ts); il tooltip di un anno dice
+    // le linee nominate e, fra le chiare, la più alta e la più bassa di quell'anno, non tutte e
+    // ventisei.
+    const contextGeos = COUNTRIES.filter(geo => !historyGeos.includes(geo));
+    const lastHistoryYear = historyYearsList.at(-1);
+    const extremes = lastHistoryYear === undefined ? null : historyExtremes(snapshot, state.metric, state.unit, contextGeos, lastHistoryYear);
+    const contextNames = new Set(contextGeos.map(geo => label(geo)));
+    const tooltipRows = (params: readonly EuropeTooltipParam[]): string => {
+      const valued = (p: EuropeTooltipParam): boolean => Number.isFinite(p.data?.value ?? Number.NaN);
+      const context = params.filter(p => contextNames.has(p.seriesName) && valued(p));
+      const byValue = [...context].sort((a, b) => (b.data?.value ?? 0) - (a.data?.value ?? 0));
+      const ends = new Set([byValue[0], byValue.at(-1)].filter((p): p is EuropeTooltipParam => p !== undefined));
+      return [...params.filter(p => !contextNames.has(p.seriesName)), ...ends]
         .sort((a, b) => (b.data?.value ?? -Infinity) - (a.data?.value ?? -Infinity))
         .map(p => {
           const cell = must(p.data, "punto della serie nel tooltip");
           return `${p.marker ?? ""}${escapeHtml(p.seriesName)}: ${escapeHtml(format(cell.value))}${cell.flag ? ` [${escapeHtml(flags(cell.flag))}]` : ""}`;
         })
         .join("<br>");
+    };
     // Stile di tooltip, testi, assi, spessori e punti: tutto da chart-theme.ts.
     const theme = siteTheme();
     const barsNode = el("[data-bars]");
@@ -594,7 +619,7 @@ export function mountEuropeComparison(root: HTMLElement, wire: EuropeWireSnapsho
     fitted = { bar: barSize, points: historyYearsList.length, dense };
     historyOption = {
       animation: false,
-      color: historyGeos.map(geo => historyColor(geo)),
+      color: [...contextGeos.map(() => theme.contextMark), ...historyGeos.map(geo => historyColor(geo))],
       legend: { show: false },
       grid: chartGrid(theme, { top: 16, right: nameRoom + 8 }),
       tooltip: {
@@ -610,43 +635,80 @@ export function mountEuropeComparison(root: HTMLElement, wire: EuropeWireSnapsho
         axisLabel: axisTicks(theme)
       },
       yAxis: { type: "value", axisLabel: { ...axisTicks(theme), formatter: (value: number): string => formatAxis(value) }, splitLine: gridLines(theme) },
-      // La linea dell'Italia è nettamente più spessa e passa sopra le altre; gli aggregati sono
-      // tratteggiati, l'area euro punteggiata, come su /crescita e /pressione-fiscale.
-      series: historyGeos.map(geo => {
-        const isItaly = geo === "IT";
-        const size = pointSize(theme, isItaly ? "focus" : "peer", dense);
-        return {
-          type: "line",
-          name: AGGREGATES.includes(geo) ? (geo === "EA21" ? t`Area euro` : t`UE-27`) : label(geo),
-          connectNulls: false,
-          symbol: "circle",
-          symbolSize: size,
-          z: isItaly ? 5 : 3,
-          lineStyle: chartLine(theme, historyColor(geo), isItaly ? "focus" : "peer", geo === "EA21" ? "dotted" : AGGREGATES.includes(geo) ? "dashed" : "solid"),
-          endLabel: {
-            show: true,
-            distance: 6,
-            width: nameRoom,
-            overflow: "truncate",
-            ...chartName(theme, isItaly),
-            ...textHalo(theme),
-            formatter: AGGREGATES.includes(geo) ? (geo === "EA21" ? t`Area euro` : t`UE-27`) : label(geo)
-          },
-          labelLayout: { moveOverlap: "shiftY" },
-          // Un punto segnalato dalla fonte (provvisorio, stimato, interruzione di serie) si disegna
-          // vuoto: su venticinque anni un salto di definizione non deve sembrare un fatto.
-          data: historyYearsList.map(historyYear => {
-            const cell = observation(snapshot, state.metric, state.unit, geo, historyYear);
-            if (cell.flag) shownFlags.push(cell);
-            return cell.flag ? { ...cell, ...flaggedPoint(theme, historyColor(geo), size) } : cell;
-          })
-        };
-      })
+      // Sotto tutto, gli altri Stati: linee sottili e chiare, senza punti e senza nome, tranne la più
+      // alta e la più bassa nell'ultimo anno. Sopra, la linea dell'Italia, nettamente più spessa; gli
+      // aggregati tratteggiati, l'area euro punteggiata, come su /crescita e /pressione-fiscale; i
+      // paesi aggiunti dal lettore nella loro tinta.
+      series: [
+        ...contextGeos.map((geo): EChartsSeries => {
+          const named = extremes !== null && (geo === extremes.highest || geo === extremes.lowest);
+          return {
+            type: "line",
+            name: label(geo),
+            connectNulls: false,
+            symbol: "none",
+            z: 1,
+            emphasis: { disabled: true },
+            lineStyle: chartLine(theme, theme.contextMark, "context"),
+            endLabel: named
+              ? {
+                  show: true,
+                  distance: 6,
+                  width: nameRoom,
+                  overflow: "truncate",
+                  ...chartName(theme, false, theme.muted),
+                  ...textHalo(theme),
+                  formatter: label(geo)
+                }
+              : { show: false },
+            labelLayout: { moveOverlap: "shiftY" },
+            data: historyYearsList.map(historyYear => observation(snapshot, state.metric, state.unit, geo, historyYear))
+          };
+        }),
+        ...historyGeos.map((geo): EChartsSeries => {
+          const isItaly = geo === "IT";
+          const size = pointSize(theme, isItaly ? "focus" : "peer", dense);
+          return {
+            type: "line",
+            name: AGGREGATES.includes(geo) ? (geo === "EA21" ? t`Area euro` : t`UE-27`) : label(geo),
+            connectNulls: false,
+            symbol: "circle",
+            symbolSize: size,
+            z: isItaly ? 5 : 3,
+            lineStyle: chartLine(
+              theme,
+              historyColor(geo),
+              isItaly ? "focus" : "peer",
+              geo === "EA21" ? "dotted" : AGGREGATES.includes(geo) ? "dashed" : "solid"
+            ),
+            endLabel: {
+              show: true,
+              distance: 6,
+              width: nameRoom,
+              overflow: "truncate",
+              ...chartName(theme, isItaly),
+              ...textHalo(theme),
+              formatter: AGGREGATES.includes(geo) ? (geo === "EA21" ? t`Area euro` : t`UE-27`) : label(geo)
+            },
+            labelLayout: { moveOverlap: "shiftY" },
+            // Un punto segnalato dalla fonte (provvisorio, stimato, interruzione di serie) si disegna
+            // vuoto: su venticinque anni un salto di definizione non deve sembrare un fatto.
+            data: historyYearsList.map(historyYear => {
+              const cell = observation(snapshot, state.metric, state.unit, geo, historyYear);
+              if (cell.flag) shownFlags.push(cell);
+              return cell.flag ? { ...cell, ...flaggedPoint(theme, historyColor(geo), size) } : cell;
+            })
+          };
+        })
+      ]
     };
     // La didascalia della serie storica: che cosa sono i punti vuoti, quando ci sono.
     el("[data-history-caption]").textContent = [
       historySubject,
       t`Valori come li pubblica Eurostat oggi; la UE-27 è tratteggiata.`,
+      extremes && lastHistoryYear !== undefined
+        ? t`Le linee chiare sono gli altri Stati UE: nominati solo il più alto e il più basso fra loro nel ${lastHistoryYear}.`
+        : "",
       shownFlags.length ? t`I punti vuoti sono segnalati dalla fonte (${flagLegend(shownFlags)}).` : ""
     ]
       .filter(Boolean)

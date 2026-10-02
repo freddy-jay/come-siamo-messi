@@ -19,7 +19,7 @@ export type MainPageId =
 
 // Le parti che si montano da sole, accanto alla pagina principale: il confronto europeo vive
 // anche dentro /debito-pubblico, il carosello delle domande solo in home.
-export type SideFeatureId = "europe" | "europeDebt" | "regions" | "comeVa" | "euroJourney" | "carousel";
+export type SideFeatureId = "europe" | "europeSpending" | "europeDebt" | "regions" | "comeVa" | "euroJourney" | "carousel";
 
 // Un indirizzo che cambia con la lingua: l'atlante del catalogo ha la copia tradotta.
 export interface LocalizedPath {
@@ -105,6 +105,8 @@ export const SIDE_FEATURES: readonly (readonly [SideFeatureId, StartEntry])[] = 
   // /europa legge tutto il confronto; dentro /debito-pubblico il confronto è fermo sul debito e
   // legge la sua fetta di europe.json (scripts/sync-europe.ts, debtSlice).
   ["europe", { selector: "[data-europe-full]", data: ["/data/europe.json"], later: [], module: "/europe.js" }],
+  // La scheda della spesa per funzione, prima scheda di /europa: stesso europe.json, modulo suo.
+  ["europeSpending", { selector: "[data-europe-spending]", data: ["/data/europe.json"], later: [], module: "/europe-spending.js" }],
   ["europeDebt", { selector: "[data-europe-debt]", data: ["/data/europe-debt.json"], later: [], module: "/europe.js" }],
   [
     "regions",

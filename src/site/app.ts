@@ -725,9 +725,35 @@ void initialize(ctx);
 // del debito pubblico resta comunque utilizzabile con i soli dati italiani. /europa legge
 // europe.json intero; il confronto dentro /debito-pubblico, fermo sul debito, legge la sua fetta
 // (europe-debt.json, 11 KB invece di 51): due funzioni, una per indirizzo, come in page-start.ts.
+// Su /europa la scheda della spesa per funzione ([data-europe-spending], europe-spending.ts) legge lo
+// stesso europe.json: una richiesta sola per le due parti, perché una seconda fetch dello stesso file
+// è un giro di rete in più (304) sul telefono lento.
 async function initializeEuropeComparison(): Promise<void> {
   const root = document.querySelector("[data-europe-full]");
-  if (root) await mountEurope(root, fetchJson("/data/europe.json", isEuropeWireSnapshot));
+  const spending = document.querySelector("[data-europe-spending]");
+  if (!root && !spending) return;
+  const data = fetchJson("/data/europe.json", isEuropeWireSnapshot);
+  await Promise.all([root ? mountEurope(root, data) : null, spending ? mountEuropeSpendingCard(spending, data) : null]);
+}
+
+async function mountEuropeSpendingCard(root: Element, data: Promise<EuropeWireSnapshot>): Promise<void> {
+  try {
+    const [snapshot, { mountEuropeSpending }] = await Promise.all([data, import("./europe-spending.ts")]);
+    const card = mustBe(root, HTMLElement, "[data-europe-spending]");
+    let dispose: (() => void) | null = null;
+    const draw = (): void => {
+      dispose?.();
+      dispose = mountEuropeSpending(card, snapshot, { t, locale: LOCALE_TAG });
+    };
+    draw();
+    // Come il confronto: i colori del grafico sono cotti dentro setOption, al cambio di tema si rimonta.
+    onThemeChange(draw);
+  } catch (error) {
+    console.error(error);
+    root.removeAttribute("aria-busy");
+    const stage = root.querySelector("[data-spending-chart]");
+    if (stage) stage.textContent = t`Il confronto europeo non è disponibile in questo momento. Riprova ricaricando la pagina.`;
+  }
 }
 
 async function initializeEuropeDebt(): Promise<void> {

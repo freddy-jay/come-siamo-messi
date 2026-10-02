@@ -243,6 +243,9 @@
                                    che su --card faceva 4,74:1 ma su --paper 4,35:1 e sul binario
                                    4,01:1, cioè la promessa valeva su una superficie sola */
   --bar-grey: var(--aggregate-grey);
+  --context-mark: var(--it-color-slate-68); /* slate-68: gli altri Stati come contesto (linee sottili e
+                                   punti chiari di /europa), 2,28:1 su --card. Non identifica una serie
+                                   da leggere: i valori stanno nelle tabelle, i nomi solo agli estremi */
   --baseline: var(--aggregate-grey); /* la linea di riferimento UE-27 è la stessa cosa del colore
                                         della serie UE-27: era una rgba a 2,85:1, sotto soglia */
   --country-1: #76388d;   /* viola, Germania. Fuori dal sistema: .italia non pubblica una
@@ -448,6 +451,7 @@
   --chart-line: 2.5px;            /* la serie del grafico, o più misure alla pari */
   --chart-line-focus: 4px;        /* l'Italia fra altri paesi: la più spessa, sopra le altre */
   --chart-line-peer: 1.75px;      /* gli altri paesi, gli aggregati, i governi non scelti */
+  --chart-line-context: 1px;      /* tutti gli altri Stati UE come contesto, sotto l'Italia (le serie storiche di /europa) */
   --chart-point: 6px;
   --chart-point-selected: 11px;   /* l'anno scelto, il punto da guardare di una serie */
   --chart-point-focus: 7px;       /* i punti della linea dell'Italia */
@@ -700,6 +704,8 @@
   --row-italy: var(--it-color-blue-20);      /* --ink sopra 11,57:1 */
   --aggregate-grey: var(--it-color-gray-64); /* su --card 6,00:1, su --paper 6,90:1: regge
                                l'etichetta "UE-27" della markLine */
+  --context-mark: var(--it-color-gray-45);   /* gli altri Stati come contesto: 3,19:1 su --card, sotto il
+                               grigio degli aggregati (gray-64) */
   --country-1: #d692c9;   /* Germania: il viola verso il magenta */
   --country-2: #c9694a;   /* Francia: mattone */
   --country-3: #edc366;   /* Spagna: ocra */
@@ -2168,6 +2174,12 @@ dialog h3 { margin-top: 32px; }
    il debito, sono otto righe, e la sagoma ha già l'altezza delle barre che arrivano. */
 .europe-bars { height: calc(8 * var(--chart-row) + 55px); width: 100%; }
 .europe-history { height: 320px; width: 100%; }
+/* Il grafico a punti della spesa per funzione: dieci righe (le voci COFOG, un insieme chiuso) da 34px,
+   nome sopra e punti sotto, più la fila delle tacche. L'altezza la decide qui il foglio di stile, non
+   europe-spending.js: la sagoma ha già la misura del grafico che arriva. */
+.europe-dots { height: calc(10 * 34px + 26px); width: 100%; }
+.europe-spending-table th[scope="row"] { white-space: normal; }
+.europe-spending-note { margin: 0; color: var(--muted); font-size: 14px; }
 .europe-details-output { display: grid; gap: 8px; min-width: 0; }
 .europe-details-output > p { margin: 0; }
 .europe-table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 12px 0; font-variant-numeric: tabular-nums; }
@@ -2567,14 +2579,16 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .analysis-playground[data-skeleton][aria-busy="true"] > .playground-years:empty { min-height: calc(44px + 12px); }
 /* La sagoma del confronto europeo (in europa.html e dentro debito-pubblico.html) è la scheda
    leggera che europe.js disegna: le barre stanno nel colore delle sagome finché non arrivano. */
-[data-europe][aria-busy="true"] :is(.europe-bars, .europe-history) {
+[data-europe][aria-busy="true"] :is(.europe-bars, .europe-history),
+[data-europe-spending][aria-busy="true"] .europe-dots {
   border-left-color: transparent;
   background: linear-gradient(100deg, var(--track-fill) 30%, var(--grid) 50%, var(--track-fill) 70%);
   background-size: 300% 100%;
   animation: skeleton-sweep 1.5s linear infinite;
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-europe][aria-busy="true"] :is(.europe-bars, .europe-history) { animation: none; }
+  [data-europe][aria-busy="true"] :is(.europe-bars, .europe-history),
+  [data-europe-spending][aria-busy="true"] .europe-dots { animation: none; }
 }
 @keyframes skeleton-sweep { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 

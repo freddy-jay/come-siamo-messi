@@ -25,9 +25,9 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=251">
-    <link rel="stylesheet" href="/styles.css?v=251">
-    <script type="module" src="/app.js?v=251"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=252">
+    <link rel="stylesheet" href="/styles.css?v=252">
+    <script type="module" src="/app.js?v=252"></script>
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/europe.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -57,6 +57,8 @@
     <link rel="modulepreload" href="/errors.js" fetchpriority="low">
     <link rel="modulepreload" href="/europe-lead.js" fetchpriority="low">
     <link rel="modulepreload" href="/europe-model.js" fetchpriority="low">
+    <link rel="modulepreload" href="/europe-spending-model.js" fetchpriority="low">
+    <link rel="modulepreload" href="/europe-spending.js" fetchpriority="low">
     <link rel="modulepreload" href="/europe-wire.js" fetchpriority="low">
     <link rel="modulepreload" href="/europe.js" fetchpriority="low">
     <link rel="modulepreload" href="/glossary.js" fetchpriority="low">
@@ -103,6 +105,20 @@
                europe.js la riscrive solo quando il lettore cambia voce, misura o anno. -->
           <p data-europe-lead><b data-lead="europe">Nel 2025 il debito pubblico italiano vale il 137,1% del prodotto interno lordo (PIL): il secondo valore più alto tra i 27 Stati UE (il più alto: Grecia).</b> <span data-lead="europe-context">UE-27 nel complesso: 81,7%. Cambia voce qui sotto: sanità, istruzione, difesa, pensioni.</span></p>
         </div>
+        <!-- La prima scheda: la spesa per funzione contro la UE-27 (europe-spending.ts). Risposta e
+             didascalia le scrive npm run build:leads da europe.json (europe-spending-model.ts); il
+             grafico ha già la sua altezza nel foglio di stile, così il primo disegno non sposta niente. -->
+        <article class="analysis-playground playground-split playground-light europe-panel europe-spending" id="europa-spesa" data-europe-spending aria-labelledby="europa-spesa-title" aria-busy="true">
+          <header class="playground-head">
+            <div><h2 id="europa-spesa-title">Dove spendiamo più e meno degli altri?</h2><div class="playground-answer" data-playground-answer><div><span data-lead="europe-spending-card-label">2024, la voce più sopra la UE-27, in punti percentuali di PIL (calcolo del portale)</span><b class="wordy" data-lead="europe-spending-card-value">Protezione sociale: +1,7 punti</b></div></div></div>
+          </header>
+          <div class="playground-stage europe-stage"><div class="europe-dots" data-spending-chart role="img"></div></div>
+          <p class="card-caption" data-lead="europe-spending-caption">Spesa pubblica in % del PIL nel 2024, dati Eurostat; i punti chiari sono gli altri Stati. Voci in ordine di scarto dalla UE-27: calcolo del portale.</p>
+          <details class="card-details">
+            <summary>Dettagli, metodo e fonte</summary>
+            <div class="card-details-body" data-spending-details></div>
+          </details>
+        </article>
         <div id="europe-comparison" data-europe="all" data-europe-full aria-busy="true">
           <p class="visually-hidden">Caricamento dei dati ufficiali Eurostat…</p>
           <!-- Sagoma: la scheda leggera come la disegna europe.js (domanda, comando, barre alla loro altezza,
