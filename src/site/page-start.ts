@@ -15,7 +15,20 @@
 // la parte principale lì lega solo il menu. "static" sono le pagine senza dati (la 404): menu e
 // piè di pagina, nient'altro. "home" è il ripiego, senza selettore.
 export type MainPageId =
-  "income" | "pensions" | "debt" | "wealth" | "inequality" | "execution" | "analysis" | "taxes" | "catalog" | "vocabulary" | "ownModule" | "static" | "home";
+  | "income"
+  | "pensions"
+  | "debt"
+  | "wealth"
+  | "inequality"
+  | "execution"
+  | "analysis"
+  | "taxes"
+  | "catalog"
+  | "vocabulary"
+  | "insights"
+  | "ownModule"
+  | "static"
+  | "home";
 
 // Le parti che si montano da sole, accanto alla pagina principale: il confronto europeo vive
 // anche dentro /debito-pubblico, il carosello delle domande solo in home.
@@ -97,6 +110,13 @@ export const MAIN_PAGES: readonly (readonly [MainPageId, StartEntry])[] = [
   ],
   // Il vocabolario chiede i suoi snapshot solo quando il lettore apre un esempio: all'avvio nessuno.
   ["vocabulary", { selector: "[data-vocabulary]", data: [], later: [], module: "/vocabolario.js" }],
+  // /in-un-grafico: i tre snapshot delle schede in vista. Le quattro schede dietro «Altri quattro
+  // fatti» chiedono i loro (pensioni, redditi, ricchezza, regioni) solo quando il lettore lo apre,
+  // come gli esempi del vocabolario: non sono dati d'avvio.
+  [
+    "insights",
+    { selector: "[data-insights]", data: ["/data/state-account.json", "/data/come-va.json", "/data/europe-debt.json"], later: [], module: "/in-un-grafico.js" }
+  ],
   ["ownModule", { selector: "[data-europe], [data-regions], [data-come-va], [data-euro-journey]", data: [], later: [], module: null }],
   ["static", { selector: "[data-static-page]", data: [], later: [], module: null }],
   // La home non chiede più analyses.json: serviva alle anomalie, che non ci sono più (#37).

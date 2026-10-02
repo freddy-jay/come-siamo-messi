@@ -73,6 +73,7 @@ import {
   isComeVaSnapshot,
   isDebtSnapshot,
   isEuroJourneySnapshot,
+  isEuropeDebtSnapshot,
   isEuropeWireSnapshot,
   isExecutionSnapshot,
   isIncomeSnapshot,
@@ -88,6 +89,17 @@ import { giniCardFigure, inequalityLead, povertyCardFigure, rankCardFigure, rank
 import { defaultEuropeChoice, europeLead, europeRankingCaption } from "../src/site/europe-lead.ts";
 import { spendingCaption, spendingCardFigure, spendingComparison } from "../src/site/europe-spending-model.ts";
 import { regionsLead, residualAnswer, residualCaption } from "../src/site/regioni-model.ts";
+import {
+  type Insight,
+  debtRankInsight,
+  growthInsight,
+  incomeInsight,
+  insightsLead,
+  interestInsight,
+  regionsInsight,
+  wealthInsight,
+  workersInsight
+} from "../src/site/insights-model.ts";
 import { pageLanguage, sitePages, type PageLanguage } from "./build-preloads.ts";
 import { ScriptError, SnapshotShapeError } from "./errors.ts";
 
@@ -136,6 +148,15 @@ function lightCardLeads(name: string, figure: (context: LeadContext) => CardFigu
   return {
     [`${name}-label`]: context => figure(context)?.label ?? null,
     [`${name}-value`]: context => figure(context)?.value ?? null
+  };
+}
+
+// Una scheda di /in-un-grafico: il fatto che fa da titolo e la riga di didascalia, dalle funzioni di
+// src/site/insights-model.ts che la pagina usa per disegnare la stessa scheda.
+function insightLeads(id: Insight["id"], insight: (context: LeadContext) => Insight | null): Readonly<Record<string, Lead>> {
+  return {
+    [`insight-${id}-title`]: context => insight(context)?.title ?? null,
+    [`insight-${id}-caption`]: context => insight(context)?.caption ?? null
   };
 }
 
@@ -281,7 +302,16 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   ...lightCardLeads("inequality-gini-card", ({ t, locale }) => giniCardFigure(t, locale, snapshot("inequality.json", isInequalitySnapshot))),
   ...lightCardLeads("inequality-poverty-card", ({ t, locale }) => povertyCardFigure(t, locale, snapshot("inequality.json", isInequalitySnapshot))),
   ...lightCardLeads("inequality-europe-card", ({ t, locale }) => rankCardFigure(t, locale, snapshot("inequality.json", isInequalitySnapshot))),
-  "inequality-europe-caption": ({ t }) => rankingCardCaption(t, snapshot("inequality.json", isInequalitySnapshot))
+  "inequality-europe-caption": ({ t }) => rankingCardCaption(t, snapshot("inequality.json", isInequalitySnapshot)),
+  // /in-un-grafico: la frase d'apertura e, per ognuna delle sette schede, il fatto e la didascalia.
+  insights: ({ t, locale }) => insightsLead(t, locale, snapshot("state-account.json", isStateAccountSnapshot)),
+  ...insightLeads("interest", ({ t, locale }) => interestInsight(t, locale, snapshot("state-account.json", isStateAccountSnapshot))),
+  ...insightLeads("growth", ({ t, locale }) => growthInsight(t, locale, snapshot("come-va.json", isComeVaSnapshot))),
+  ...insightLeads("debtRank", ({ t, locale }) => debtRankInsight(t, locale, snapshot("europe-debt.json", isEuropeDebtSnapshot))),
+  ...insightLeads("workers", ({ t, locale }) => workersInsight(t, locale, snapshot("pensions.json", isPensionsSnapshot))),
+  ...insightLeads("income", ({ t, locale }) => incomeInsight(t, locale, snapshot("income.json", isIncomeSnapshot))),
+  ...insightLeads("wealth", ({ t, locale }) => wealthInsight(t, locale, snapshot("wealth.json", isWealthSnapshot))),
+  ...insightLeads("regions", ({ t, locale }) => regionsInsight(t, locale, snapshot("territorial-accounts.json", isTerritorialAccountsSnapshot)))
 };
 
 function europeSpendingFor(): ReturnType<typeof spendingComparison> {

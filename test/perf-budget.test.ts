@@ -44,7 +44,9 @@ const JSON_OVER_BUDGET: Readonly<Record<string, { readonly ceilingKb: number; re
 // import() solo su /pensioni, insieme a pensions-workers.js che lo importa. Grafo di app.js 73,5 KB,
 // pensions-workers.js con pensions.js 10,4 KB. Sempre il 2 ottobre, chart-notes.js (le note sui salti, 1,2 KB)
 // arriva con pensions.js, debt.js e come-va.js: i margini di /pensioni e di come-va.js salgono di 1 KB.
-const SHARED_JS_CEILING = 76 * KB;
+// Dopo le unioni del 2 ottobre 2026 (percorso del bilancio #51, note sui grafici #53, disuguaglianza
+// #54, in un grafico #55): grafo di app.js 78,1 KB, en.js 60,8 KB; tetti al misurato più il 3%.
+const SHARED_JS_CEILING = 81 * KB;
 const PAGE_MODULE_ALLOWANCE: Readonly<Record<string, number>> = {
   "/app/catalog.js": 5 * KB,
   "/app/debt.js": 7 * KB,
@@ -59,11 +61,15 @@ const PAGE_MODULE_ALLOWANCE: Readonly<Record<string, number>> = {
   "/europe.js": 14 * KB,
   // La scheda della spesa per funzione di /europa (2 ottobre 2026) con il suo modello: 5,4 KB.
   "/europe-spending.js": 6 * KB,
+  // /in-un-grafico: il modulo della pagina con il modello delle sette schede e i modelli che riusa
+  // (classifica europea, residuo delle regioni, occupati per pensionato, cornice dei grafici):
+  // 15,1 KB il 2 ottobre 2026.
+  "/in-un-grafico.js": 16 * KB,
   "/redditi.js": 5 * KB,
   "/regioni.js": 11 * KB,
   "/vocabolario.js": 10 * KB
 };
-const EN_TABLE_ALLOWANCE = 59 * KB;
+const EN_TABLE_ALLOWANCE = 63 * KB;
 
 function startJson(page: string): readonly string[] {
   const html = readPage(page);

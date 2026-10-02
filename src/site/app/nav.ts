@@ -107,6 +107,13 @@ export const NAV_LINKS = [
     blurb: t`Occupati, disoccupati e inattivi trimestre per trimestre dal 2009, con i governi in carica sullo sfondo. Dati Eurostat.`
   },
   {
+    href: "/in-un-grafico",
+    group: "stato",
+    label: t`In un grafico`,
+    question: t`Che cosa dicono i conti, in un grafico?`,
+    blurb: t`Sette fatti dei conti pubblici, uno per grafico, ognuno con la pagina che lo spiega per intero. Dati MEF, Eurostat, Banca d’Italia e Conti Pubblici Territoriali.`
+  },
+  {
     href: "/crescita",
     group: "confronti",
     label: t`Crescita`,
