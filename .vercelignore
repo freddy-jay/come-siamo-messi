@@ -49,6 +49,7 @@
 !/public/app/theme-switch.js
 !/public/app/wealth.js
 !/public/app.js
+!/public/budget-path.js
 !/public/budget-totals.js
 !/public/chart-theme.js
 !/public/context.js

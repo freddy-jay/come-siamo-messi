@@ -2042,6 +2042,11 @@ export const EN: Readonly<Record<string, string>> = {
   "Occupati da 15 a 64 anni diviso pensionati: calcolo del portale. Tratteggio: cambio di serie Eurostat nel {0}.":
     "Employed people aged 15 to 64 divided by pensioners: a portal calculation. Dashed line: Eurostat series break in {0}.",
   "Entrate della protezione sociale nel {0}: quota sul totale (calcolo del portale) e importo di ogni voce":
-    "Social protection revenue in {0}: share of the total (a portal calculation) and amount of each item"
+    "Social protection revenue in {0}: share of the total (a portal calculation) and amount of each item",
+  // Il bilancio in 4 domande (src/site/budget-path.ts): la striscia del percorso fra le pagine.
+  "Quanto resta da finanziare?": "How much is left to be financed?",
+  "Il bilancio in 4 domande": "The budget in 4 questions",
+  "Capitolo {0} di {1}": "Chapter {0} of {1}",
+  "Continua: {0}": "Continue: {0}"
   // L'anatomia condivisa delle schede: fila degli anni, confronto, interruttore degli euro di oggi, piede.
 };
