@@ -81,20 +81,13 @@ export function chartNoteCaption(t: Translate): string {
 }
 
 // /pensioni, «Quanto spendiamo per le pensioni?». Serie: pensions.json, expenditure[].total (Eurostat,
-// spr_exp_pens, spesa pensionistica totale in euro dell'anno, come pubblicata). La nota: la variazione
-// più ampia fra due anni consecutivi, in euro come pubblicati (la scheda la mostra solo con «Come
-// pubblicato», perché con «Rivalutato a oggi» la linea disegna altri valori).
-//
-// Solo dal 1999, l'anno dell'euro. Prima, la serie in euro di spr_exp_pens (unità MIO_EUR) cala nel 1993
-// e nel 1995 e sale di 22,8 mld nel 1996, mentre la stessa serie in moneta nazionale (MIO_NAC) sale ogni
-// anno, di 12,4 mld nel 1996 (API Eurostat, lette il 2 ottobre 2026). Dal confronto delle due serie si
-// deduce (inferenza del portale, i metadati Eurostat non lo scrivono) che prima del 1999 gli euro
-// seguono il cambio della lira: una nota sul 1996 avrebbe indicato un salto del cambio come un salto
-// della spesa.
-const EURO_START = 1999;
+// spr_exp_pens, spesa pensionistica totale in euro, MIO_NAC: gli anni della lira convertiti al cambio
+// fisso, metadati spr_esms). La nota: la variazione più ampia fra due anni consecutivi, in euro come
+// pubblicati (la scheda la mostra solo con «Come pubblicato», perché con «Rivalutato a oggi» la linea
+// disegna altri valori).
 
 export function pensionsSpendNote(t: Translate, formatters: MoneyFormatters, data: PensionsSnapshot): ChartNote | null {
-  const rows = data.expenditure.filter(row => row.year >= EURO_START && Number.isFinite(row.total));
+  const rows = data.expenditure.filter(row => Number.isFinite(row.total));
   const { years, values } = denseYears(rows, row => row.total);
   const step = largestStep(values);
   const year = step === null ? undefined : years[step.index];
@@ -106,8 +99,8 @@ export function pensionsSpendNote(t: Translate, formatters: MoneyFormatters, dat
     text: t`${year}: ${compactMoney(t, formatters, step.change, true)} in un anno`,
     aria:
       step.change > 0
-        ? t`Nota sul grafico: dal ${year - 1} al ${year} la spesa sale di ${amount}, la variazione più ampia fra due anni dal ${EURO_START}, l’anno dell’euro (calcolo del portale, euro come pubblicati).`
-        : t`Nota sul grafico: dal ${year - 1} al ${year} la spesa scende di ${amount}, la variazione più ampia fra due anni dal ${EURO_START}, l’anno dell’euro (calcolo del portale, euro come pubblicati).`
+        ? t`Nota sul grafico: dal ${year - 1} al ${year} la spesa sale di ${amount}, la variazione più ampia fra due anni della serie (calcolo del portale, euro come pubblicati).`
+        : t`Nota sul grafico: dal ${year - 1} al ${year} la spesa scende di ${amount}, la variazione più ampia fra due anni della serie (calcolo del portale, euro come pubblicati).`
   };
 }
 

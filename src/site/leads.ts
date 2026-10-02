@@ -620,19 +620,20 @@ export function debtHoldersCardFigure(t: Translate, formatters: MoneyFormatters,
 }
 
 // La home, «Da dove arrivano i soldi e dove finiscono?»: la risposta della scheda del conto (D38), le
-// spese che il bilancio dello Stato autorizza nell'anno, con le entrate previste nella nota. Sono
-// previsioni definitive di competenza, non pagamenti né incassi. valueNote: la nota della rivalutazione.
-export function accountCardFigure(t: Translate, formatters: MoneyFormatters, year: number, spending: number, revenue: number, valueNote: string): CardFigure {
+// spese che il bilancio dello Stato autorizza nell'anno. Sono previsioni definitive di competenza, non
+// pagamenti né incassi. valueNote: la nota della rivalutazione. Le entrate previste non stanno più nella
+// nota (D38: una cifra sola nella risposta): sono nel conto dei dettagli, «Entrate previste».
+export function accountCardFigure(t: Translate, formatters: MoneyFormatters, year: number, spending: number, valueNote: string): CardFigure {
   return {
     label: t`${year}, spese autorizzate dal bilancio dello Stato`,
     value: billions(t, formatters, spending),
-    note: [t`a fronte di ${billions(t, formatters, revenue)} di entrate previste`, valueNote].filter(Boolean).join(" · ")
+    note: valueNote
   };
 }
 
 export function accountLatestCardFigure(t: Translate, formatters: MoneyFormatters, data: StateAccountSnapshot): CardFigure | null {
   const row = data.series.at(-1);
-  return row === undefined ? null : accountCardFigure(t, formatters, row.year, row.actual.finalSpending, row.actual.finalRevenue, "");
+  return row === undefined ? null : accountCardFigure(t, formatters, row.year, row.actual.finalSpending, "");
 }
 
 // La home, sotto la risposta del conto: le spese autorizzate dell'ultimo anno divise per chi risiede
@@ -663,8 +664,9 @@ export function perResidentLine(t: Translate, formatters: MoneyFormatters, figur
   return t`circa ${formatters.integer.format(figure.perResident)}\u00a0€ di spese autorizzate per abitante · calcolo del portale`;
 }
 
-// Il metodo nei dettagli: i due ingressi e la fonte della popolazione con la data di aggiornamento.
+// Il metodo nei dettagli: i due ingressi e la fonte della popolazione, con la versione Eurostat (updated)
+// e il giorno in cui il portale l'ha letta (read).
 // La spesa si nomina senza ripetere la cifra, che sta già in cima alla scheda (D27: al più due volte).
-export function perResidentMethod(t: Translate, formatters: MoneyFormatters, figure: SpendingPerResident, updated: string): string {
-  return t`Spesa per abitante, calcolo del portale: le spese autorizzate del ${figure.year} (la cifra in cima, previsione definitiva) divise per ${formatters.integer.format(figure.population)} residenti in Italia al 1° gennaio ${figure.year} (Eurostat, demo_pjan, aggiornato il ${updated}), arrotondate alle decine di euro. La riga compare solo sul ${figure.year} e con «Come pubblicato».`;
+export function perResidentMethod(t: Translate, formatters: MoneyFormatters, figure: SpendingPerResident, updated: string, read: string): string {
+  return t`Spesa per abitante, calcolo del portale: le spese autorizzate del ${figure.year} (la cifra in cima, previsione definitiva) divise per ${formatters.integer.format(figure.population)} residenti in Italia al 1° gennaio ${figure.year} (Eurostat, demo_pjan, versione del ${updated}, letta il ${read}), arrotondate alle decine di euro. La riga compare solo sul ${figure.year} e con «Come pubblicato».`;
 }

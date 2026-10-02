@@ -406,11 +406,10 @@ function renderAccountAnswer(ctx: AppContext, selected: StateAccountRow): void {
   if (!node) return;
   const values = selected.actual;
   const revalued = ctx.state.valueMode === "real" && realFactor(ctx, selected.year) !== null ? t`importi rivalutati a euro ${ctx.state.inflationBaseYear}` : "";
-  const figure = accountCardFigure(t, MONEY_FORMATTERS, selected.year, values.finalSpending, values.finalRevenue, revalued);
+  const figure = accountCardFigure(t, MONEY_FORMATTERS, selected.year, values.finalSpending, revalued);
   const parts: readonly (readonly [string, string])[] = [
     ["account-card-label", figure.label],
-    ["account-card-value", figure.value],
-    ["account-card-note", figure.note]
+    ["account-card-value", figure.value]
   ];
   for (const [name, text] of parts) {
     const part = node.querySelector(`[data-lead="${name}"]`);
@@ -423,6 +422,12 @@ function renderAccountAnswer(ctx: AppContext, selected: StateAccountRow): void {
   if (perResident instanceof HTMLElement) {
     const latestYear = ctx.state.accounts?.series.at(-1)?.year;
     perResident.hidden = selected.year !== latestYear || ctx.state.valueMode === "real";
+  }
+  // La nota della rivalutazione: c'è solo con «Rivalutato a oggi», e nascosta non tiene spazio.
+  const valueNote = node.querySelector("[data-account-value-note]");
+  if (valueNote instanceof HTMLElement) {
+    if (valueNote.textContent !== figure.note) valueNote.textContent = figure.note;
+    valueNote.hidden = figure.note === "";
   }
 }
 

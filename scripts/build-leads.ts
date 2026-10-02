@@ -189,7 +189,9 @@ export const LEADS: Readonly<Record<string, Lead>> = {
     pensionsFundingCardFigure(t, moneyFormatters(locale), snapshot("pensions.json", isPensionsSnapshot))
   ),
   // La home: la risposta della scheda del conto (D38), etichetta, cifra e nota.
-  ...cardLeads("account-card", ({ t, locale }) => accountLatestCardFigure(t, moneyFormatters(locale), snapshot("state-account.json", isStateAccountSnapshot))),
+  ...lightCardLeads("account-card", ({ t, locale }) =>
+    accountLatestCardFigure(t, moneyFormatters(locale), snapshot("state-account.json", isStateAccountSnapshot))
+  ),
   // /debito-pubblico: le risposte delle tre schede leggere (D38).
   ...lightCardLeads("debt-card", ({ t, locale }) => debtCardFigure(t, moneyFormatters(locale), snapshot("debt.json", isDebtSnapshot))),
   ...lightCardLeads("debt-interest-card", ({ t, locale }) =>
@@ -259,8 +261,8 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   },
   "account-per-head-method": ({ t, locale }) => {
     const figure = perResidentFor();
-    const updated = populationUpdated(locale);
-    return figure === null || updated === null ? null : perResidentMethod(t, moneyFormatters(locale), figure, updated);
+    const dates = populationDates(locale);
+    return figure === null || dates === null ? null : perResidentMethod(t, moneyFormatters(locale), figure, dates.updated, dates.read);
   }
 };
 
@@ -271,10 +273,13 @@ function perResidentFor(): SpendingPerResident | null {
   return spendingPerResident(snapshot("state-account.json", isStateAccountSnapshot), year => europe.series.populationJanuary?.NR?.["IT"]?.[String(year)]);
 }
 
-// Il giorno in cui Eurostat ha aggiornato la serie della popolazione, all'ora di Roma.
-function populationUpdated(locale: string): string | null {
-  const dataset = decodeEuropeSnapshot(snapshot("europe.json", isEuropeWireSnapshot)).source.datasets.find(item => item.id === "populationJanuary");
-  return dataset === undefined ? null : new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "Europe/Rome" }).format(new Date(dataset.updated));
+// La versione Eurostat della serie della popolazione e il giorno in cui il portale l'ha letta
+// (retrievedAt di europe.json), all'ora di Roma.
+function populationDates(locale: string): { readonly updated: string; readonly read: string } | null {
+  const source = decodeEuropeSnapshot(snapshot("europe.json", isEuropeWireSnapshot)).source;
+  const dataset = source.datasets.find(item => item.id === "populationJanuary");
+  const format = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "Europe/Rome" });
+  return dataset === undefined ? null : { updated: format.format(new Date(dataset.updated)), read: format.format(new Date(source.retrievedAt)) };
 }
 
 function regionsLeadFor(t: Translate, locale: string): ReturnType<typeof regionsLead> {

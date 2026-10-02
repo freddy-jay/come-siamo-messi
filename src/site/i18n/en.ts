@@ -1295,8 +1295,10 @@ export const EN: Readonly<Record<string, string>> = {
   "calcolo del portale sul totale ESSPROS": "portal calculation on the ESSPROS total",
   "Calcolo del portale: nel bilancio dello Stato se ne vede il {0}%, cioè {1} stanziati nel {2} sulla spesa del {3} rilevata da Eurostat (la cifra in cima alla scheda). Al numeratore c’è una spesa autorizzata dal bilancio, al denominatore una spesa rilevata: il resto passa dall’INPS e dagli altri enti previdenziali. ":
     "Portal calculation: the State budget shows {0}% of it, that is {1} appropriated in {2} out of the spending Eurostat recorded for {3} (the figure at the top of the card). The numerator is spending authorised by the budget, the denominator is spending recorded: the rest goes through INPS and the other social security bodies. ",
-  "Una parte dell’aumento dal {0} è aumento dei prezzi, non più pensioni pagate: l’indice ISTAT del portale parte dal {1}, quindi per gli anni precedenti non possiamo tradurre gli importi in euro di oggi.":
-    "Part of the rise since {0} is higher prices, not more pensions paid: the ISTAT index we use starts in {1}, so for earlier years we cannot convert the amounts into today’s euros.",
+  "Gli anni della lira sono convertiti in euro al cambio fisso, come Eurostat li pubblica per tutti gli anni (metadati ESSPROS, spr_esms).":
+    "The lira years are converted into euros at the fixed rate, as Eurostat publishes them for all years (ESSPROS metadata, spr_esms).",
+  "L’aumento dal {0} somma più pensioni, pensioni più alte e prezzi più alti: l’indice ISTAT del portale parte dal {1}, quindi per gli anni precedenti la parte dovuta ai prezzi non si può separare.":
+    "The rise since {0} adds up more pensions, higher pensions and higher prices: the ISTAT index we use starts in {1}, so for earlier years the part due to prices cannot be separated.",
   "persone che compiono {0} anni: l’anno più alto della finestra è il {1}, con {2}": "people turning {0}: the highest year in this window is {1}, with {2}",
   "persone che compiono {0} anni, non spesa pensionistica": "people turning {0}, not pension spending",
   "passa da sopra zero a sotto zero": "moves from above zero to below zero",
@@ -1311,7 +1313,6 @@ export const EN: Readonly<Record<string, string>> = {
     "Bars in proportion to the account total: the two columns read on the same scale.",
   "importi rivalutati a euro {0}": "amounts revalued to {0}\u00a0euros",
   "{0}, spese autorizzate dal bilancio dello Stato": "{0}, spending authorised by the State budget",
-  "a fronte di {0} di entrate previste": "against {0} of expected revenue",
   "una parte": "part",
   "da finanziare": "to be financed",
   "Le entrate previste coprono {0} delle spese autorizzate: restano {1} “{2}”.": "Expected revenue covers {0} of authorised spending: {1} remain “{2}”.",
@@ -2045,10 +2046,10 @@ export const EN: Readonly<Record<string, string>> = {
   // Le note sui salti delle serie (src/site/chart-notes.ts) e la spesa per abitante della home.
   "Nota sul grafico: calcolo del portale.": "Note on the chart: a portal calculation.",
   "{0}: {1} in un anno": "{0}: {1} in one year",
-  "Nota sul grafico: dal {0} al {1} la spesa sale di {2}, la variazione più ampia fra due anni dal {3}, l’anno dell’euro (calcolo del portale, euro come pubblicati).":
-    "Note on the chart: from {0} to {1} spending rises by {2}, the largest change between two years since {3}, when the euro started (a portal calculation, euros as published).",
-  "Nota sul grafico: dal {0} al {1} la spesa scende di {2}, la variazione più ampia fra due anni dal {3}, l’anno dell’euro (calcolo del portale, euro come pubblicati).":
-    "Note on the chart: from {0} to {1} spending falls by {2}, the largest change between two years since {3}, when the euro started (a portal calculation, euros as published).",
+  "Nota sul grafico: dal {0} al {1} la spesa sale di {2}, la variazione più ampia fra due anni della serie (calcolo del portale, euro come pubblicati).":
+    "Note on the chart: from {0} to {1} spending rises by {2}, the largest change between two years in the series (a portal calculation, euros as published).",
+  "Nota sul grafico: dal {0} al {1} la spesa scende di {2}, la variazione più ampia fra due anni della serie (calcolo del portale, euro come pubblicati).":
+    "Note on the chart: from {0} to {1} spending falls by {2}, the largest change between two years in the series (a portal calculation, euros as published).",
   "{0}: {1}{2}\u00a0punti in un anno": "{0}: {1}{2}\u00a0points in one year",
   "Nota sul grafico: dal {0} al {1} la quota sale di {2}\u00a0punti percentuali, la variazione più ampia fra due anni della serie (calcolo del portale).":
     "Note on the chart: from {0} to {1} the share rises by {2}\u00a0percentage points, the largest change between two years in the series (a portal calculation).",
@@ -2064,6 +2065,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Tocca una fascia per scegliere il governo; variazione e nota sul grafico sono calcoli del portale.":
     "Tap a band to choose the government; the change and the note on the chart are portal calculations.",
   "circa {0}\u00a0€ di spese autorizzate per abitante · calcolo del portale": "about €{0} of authorised spending per resident · a portal calculation",
-  "Spesa per abitante, calcolo del portale: le spese autorizzate del {0} (la cifra in cima, previsione definitiva) divise per {1} residenti in Italia al 1° gennaio {2} (Eurostat, demo_pjan, aggiornato il {3}), arrotondate alle decine di euro. La riga compare solo sul {4} e con «Come pubblicato».":
-    "Spending per resident, a portal calculation: authorised spending for {0} (the figure at the top, final appropriations) divided by {1} residents of Italy on 1 January {2} (Eurostat, demo_pjan, updated on {3}), rounded to the nearest ten euros. The line appears only for {4} and with “As published”."
+  "Spesa per abitante, calcolo del portale: le spese autorizzate del {0} (la cifra in cima, previsione definitiva) divise per {1} residenti in Italia al 1° gennaio {2} (Eurostat, demo_pjan, versione del {3}, letta il {4}), arrotondate alle decine di euro. La riga compare solo sul {5} e con «Come pubblicato».":
+    "Spending per resident, a portal calculation: authorised spending for {0} (the figure at the top, final appropriations) divided by {1} residents of Italy on 1 January {2} (Eurostat, demo_pjan, version of {3}, read on {4}), rounded to the nearest ten euros. The line appears only for {5} and with “As published”."
 };

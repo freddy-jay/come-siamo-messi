@@ -68,12 +68,8 @@ void test("quarterlyFall trova il calo percentuale più forte e niente se la ser
 
 void test("la nota della spesa pensionistica è la variazione più ampia fra due anni, in euro come pubblicati", () => {
   const data = snapshot("pensions.json", isPensionsSnapshot);
-  // Dal 1999: prima gli euro di Eurostat sono lire convertite al cambio di ogni anno (chart-notes.ts).
-  const expected = widestYearStep(
-    data.expenditure.filter(row => row.year >= 1999 && Number.isFinite(row.total)).map(row => ({ year: row.year, value: row.total }))
-  );
+  const expected = widestYearStep(data.expenditure.filter(row => Number.isFinite(row.total)).map(row => ({ year: row.year, value: row.total })));
   const note = pensionsSpendNote(IT, money, data);
-  assert.ok(expected.year >= 2000, "la nota non cade mai negli anni della lira");
   assert.ok(note !== null);
   assert.equal(note.year, expected.year);
   const billions = (Math.abs(expected.change) / 1e9).toFixed(1).replace(".", ",");
@@ -161,7 +157,7 @@ void test("la spesa per abitante della home: spese autorizzate e residenti al 1�
   assert.equal(figure.perResident % 10, 0);
   const line = perResidentLine(IT, money, figure);
   assert.match(line, /spese autorizzate per abitante · calcolo del portale$/);
-  assert.match(perResidentMethod(IT, money, figure, "14 agosto 2026"), /demo_pjan/);
+  assert.match(perResidentMethod(IT, money, figure, "14 agosto 2026", "5 settembre 2026"), /demo_pjan/);
   // Una popolazione segnalata (provvisoria, interruzione di serie) o mancante: niente riga.
   assert.equal(
     spendingPerResident(account, () => ({ value: 59_000_000, flag: "p" })),
