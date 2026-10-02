@@ -673,8 +673,13 @@ export interface FlowStep {
   readonly accent?: boolean;
 }
 
-export function flowMarkup(steps: readonly FlowStep[]): string {
-  return `<div class="flow-steps" style="--steps:${steps.length}">${steps.map((step, index) => `<div class="flow-step${step.accent ? " accent" : ""}"><span>${escapeHtml(step.label)}</span><b>${escapeHtml(step.value)}</b><small>${escapeHtml(step.note ?? (index < steps.length - 1 ? t`passaggio successivo` : t`dato osservato`))}</small></div>`).join("")}</div>`;
+// sum: le tappe si sommano (iniziale + variazioni) invece di seguirsi: fra una e l'altra c'è un «+».
+export interface FlowOptions {
+  readonly sum?: boolean;
+}
+
+export function flowMarkup(steps: readonly FlowStep[], { sum = false }: FlowOptions = {}): string {
+  return `<div class="flow-steps${sum ? " is-sum" : ""}" style="--steps:${steps.length}">${steps.map((step, index) => `<div class="flow-step${step.accent ? " accent" : ""}"><span>${escapeHtml(step.label)}</span><b>${escapeHtml(step.value)}</b><small>${escapeHtml(step.note ?? (index < steps.length - 1 ? t`passaggio successivo` : t`dato osservato`))}</small></div>`).join("")}</div>`;
 }
 
 // Quanto a lungo la scheda di un link resta agganciata in cima mentre la pagina finisce di

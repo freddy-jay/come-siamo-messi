@@ -199,7 +199,6 @@ export const EN: Readonly<Record<string, string>> = {
     "You are using {0} a year, the amount you entered yourself. Our bracket estimate would be {1}.",
   "Stima a scaglioni: {0} l’anno, circa {1} al mese. Se conosci la tua IRPEF, correggila nel campo qui sopra.":
     "Bracket estimate: {0} a year, about {1} a month. If you know your actual IRPEF, correct it in the field above.",
-  "La tua IRPEF, voce per voce · calcolo del portale sul rendiconto {0}": "Your IRPEF, item by item · portal calculation, {0} final accounts",
   "Scrivi il tuo reddito e lo scontrino si compila da solo.": "Enter your income and the receipt fills in by itself.",
   "Scrivi nel campo l’IRPEF che paghi e lo scontrino si compila da solo.": "Enter the IRPEF you pay in the field and the receipt fills in by itself.",
   "Con un reddito di {0} la stima del portale sarebbe {1} di IRPEF: scrivi nel campo l’IRPEF che paghi e lo scontrino si compila.":
@@ -207,11 +206,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Con un reddito di {0} la stima del portale è {1} di IRPEF: non c’è niente da dividere fra le voci di spesa.":
     "With an income of {0} the portal estimate is {1} of IRPEF: there is nothing to split across the spending items.",
   "La tua IRPEF divisa fra le voci di spesa: {0} l’anno.": "Your IRPEF split across the spending items: {0} a year.",
-  "stima del portale, divisa come la spesa dello Stato": "portal estimate, split the same way as State spending",
-  "l’importo scritto da te, diviso come la spesa dello Stato": "the amount you entered yourself, split the same way as State spending",
   "Il bilancio {0} autorizzava {1} di spese a fronte di {2} di entrate previste: la differenza si copre con prestiti. Nella stessa proporzione, le spese autorizzate a tuo nome superano la tua IRPEF di circa {3} (calcolo del portale).":
     "The {0} budget authorised {1} of spending against {2} of expected revenue: the gap is covered by borrowing. In the same proportion, the spending authorised in your name exceeds your IRPEF by about {3} (portal calculation).",
-  "tocca una voce per capire che cosa contiene": "tap an item to see what it contains",
   "Il dettaglio della spesa del {0} non è disponibile: lo scontrino non si può compilare.":
     "The breakdown of {0} spending is not available, so the receipt cannot be filled in.",
   "Con un reddito di {0} paghi circa {1} di IRPEF (stima del portale).":
@@ -227,6 +223,10 @@ export const EN: Readonly<Record<string, string>> = {
   "Una delle voci più specifiche del bilancio: la trovi per esteso nel rendiconto, dal catalogo dei dati.":
     "One of the more specific items in the budget: you can find it in full in the final accounts, from the data catalogue.",
   "Lo sapevi?": "Did you know?",
+  "Divisa come la spesa dello Stato: calcolo del portale. Tocca una voce per vedere che cosa contiene.":
+    "Split like State spending: portal calculation. Tap an item to see what it contains.",
+  "L’IRPEF scritta da te, sul rendiconto {0}": "The IRPEF you entered, on the {0} final accounts",
+  "La tua IRPEF stimata, sul rendiconto {0}": "Your estimated IRPEF, on the {0} final accounts",
   "Lo scontrino di questa pagina riguarda solo l’IRPEF. I {0} sono un’altra cosa: vanno all’INPS, e pagano le pensioni di chi è in pensione oggi, costruendo intanto il tuo diritto alla pensione di domani.":
     "The receipt on this page is about IRPEF only. The {0} are something else: they go to INPS and pay the pensions of today’s pensioners, while building your right to a pension tomorrow.",
   "Dettagli, metodo e fonte": "Details, method and source",
@@ -253,7 +253,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Le {0} pubblicazioni stanno arrivando dal catalogo BDAP…": "The {0} publications are on their way from the BDAP catalogue…",
   "Le pubblicazioni della famiglia stanno arrivando dal catalogo BDAP…": "The family’s publications are on their way from the BDAP catalogue…",
   "Le pubblicazioni non sono arrivate. Ricarica la pagina per riprovare.": "The publications didn’t arrive. Reload the page to try again.",
-  "Il tuo scontrino": "Your receipt",
   "Interessi sul debito": "Interest on the debt",
   "{0} non comprano niente": "{0} buys nothing",
   "Lo Stato paga {0} l’anno di interessi sul debito: circa {1}\u00a0€ al secondo. Questa parte della tua quota non paga strade, scuole o stipendi: salda i prestiti già fatti.":
@@ -442,11 +441,7 @@ export const EN: Readonly<Record<string, string>> = {
   "aggiunte durante l’anno": "added during the year",
   "riduzioni durante l’anno": "reduced during the year",
   "Previsione definitiva": "Final forecast",
-  "dopo le variazioni in corso d’anno": "after the in-year changes",
-  "Pagato nell’anno": "Paid during the year",
-  "uscito davvero dalle casse": "actually paid out",
   "Quota pagata · {0}": "Share paid · {0}",
-  "pagato diviso previsione definitiva su {0}: calcolo del portale": "paid divided by the final forecast on {0}: a portal calculation",
   "Rimasto sulla carta · {0}": "Left on paper · {0}",
   "previsione definitiva meno pagato nell’anno: calcolo del portale": "final forecast minus what was paid during the year: a portal calculation",
   "Arretrati pagati · {0}": "Arrears paid · {0}",
@@ -1013,6 +1008,14 @@ export const EN: Readonly<Record<string, string>> = {
   "Entrate previste e spese autorizzate del bilancio dello Stato, voce per voce, con i dati del MEF.":
     "Expected revenue and authorised spending of the State budget, item by item, with MEF data.",
   "Quanto era previsto e quanto è uscito davvero?": "How much was planned, and how much actually went out?",
+  "pagato nell’anno ({0}) diviso previsione definitiva: calcolo del portale": "paid within the year ({0}) divided by the final forecast: portal calculation",
+  "previsione iniziale più variazioni: il tetto di spesa di fine anno": "initial forecast plus changes: the year-end spending ceiling",
+  "Previsione definitiva · {0}": "Final forecast · {0}",
+  "variazioni in corso d’anno divise per la previsione iniziale su {0}: calcolo del portale":
+    "in-year changes divided by the initial forecast for {0}: portal calculation",
+  "Variazioni sulla legge di bilancio · {0}": "Changes to the budget law · {0}",
+  "Legge di bilancio e variazioni in corso d’anno, dal rendiconto MEF; la percentuale è un calcolo del portale.":
+    "Budget law and in-year changes, from the MEF final accounts; the percentage is a portal calculation.",
   "{0} in più del previsto": "{0} more than expected",
   "Entrate, {0}: riscosse oltre la previsione": "Revenue, {0}: collected beyond the forecast",
   "{0} non riscossi": "{0} not collected",
@@ -1038,6 +1041,7 @@ export const EN: Readonly<Record<string, string>> = {
     "Estimate your IRPEF and see how it splits across the spending items of the State budget.",
   Redditi: "Income",
   "Quanto dichiarano gli italiani, e tu dove ti collochi?": "How much do Italians declare, and where do you stand?",
+  "{0}, la classe del contribuente a metà classifica": "{0}, the band of the taxpayer in the middle",
   "Nella tua classe MEF ci sono {0} contribuenti; il confronto ne comprende {1}.": "Your MEF band has {0} taxpayers; the comparison covers {1}.",
   "Sei nella classe MEF «{0}» (euro). La fascia è l’intervallo possibile: calcolo del portale sui dati MEF {1}.":
     "You are in the MEF band «{0}» (euros). The band is the possible range: portal calculation on MEF data for {1}.",
@@ -1093,7 +1097,7 @@ export const EN: Readonly<Record<string, string>> = {
     "Detailed percentages keep their decimals; a range marks cells not published by the source. Positive bands exclude the lower limit and include the upper one.",
   "Dettagli: {0}": "Details: {0}",
   Totale: "Total",
-  "Torna alle 9 fasce": "Back to 9 bands",
+  "Torna alle 8 fasce": "Back to 8 bands",
   "Mostra tutte le 34 classi MEF": "Show all 34 MEF bands",
   "Inserisci un reddito in cifre. Vanno bene anche zero e importi negativi.": "Enter an income as a number. Zero and negative amounts are fine too.",
   "dei contribuenti di {0} dichiara meno di te": "of taxpayers ({0}) declare less than you",
@@ -1543,8 +1547,9 @@ export const EN: Readonly<Record<string, string>> = {
     "The data on the journey of a euro are not available right now. Try reloading the page.",
   "Il viaggio di un euro": "The journey of a euro",
   "Di 100 euro del tuo lavoro, quanti arrivano nel carrello?": "Of 100 euros of your work, how many reach the shopping cart?",
+  "{0}\u00a0euro su 100.": "{0}\u00a0euros out of 100.",
+  "Stipendio basso: {0} su 100. Stipendio alto: {1}.": "Low wage: {0} out of 100. High wage: {1}.",
   "Gli altri {0} se ne vanno in quattro tappe.": "The other {0} leave in four stops.",
-  "{0}.": "{0}.",
   "Accisa {0}, IVA {1}: e {2} di quell’IVA si pagano sull’accisa, una tassa sulla tassa.":
     "Excise {0}, VAT {1}: and {2} of that VAT is paid on the excise, a tax on a tax.",
   "Euro che arrivano nel carrello su 100 euro di costo del lavoro, dal {0} al {1}, per stipendio basso, medio e alto. I valori sono nella tabella.":
@@ -1580,7 +1585,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Benzina, {0}, media dell’anno": "Petrol, {0}, yearly average",
   "Da {0} {1} a {2} {3}": "From {0} {1} to {2} {3}",
   "{0}, {1}: euro nel carrello su 100": "{0}, {1}: euros in the cart out of 100",
-  "Stipendio basso {0} · alto {1} su 100.": "Low wage {0} · high {1} out of 100.",
   "{0}\u00a0euro su 100": "{0}\u00a0euros out of 100",
   "{0}, {1}: euro su 100 di costo del lavoro": "{0}, {1}: euros out of 100 of labour cost",
   "con vestiti e telefono": "with clothes and a phone",

@@ -22,11 +22,11 @@ const valuesOf = (rules: readonly { selector: string; body: string }[], selector
     .map(([, value]) => value);
 
 // Il totale dello scontrino di /le-mie-tasse è la risposta della pagina (la tua IRPEF, divisa fra
-// le voci di spesa): era nell'inchiostro mentre ogni altra risposta del sito è primaria.
+// le voci di spesa): dalla scheda leggera (D38) sta in .playground-answer b, come ogni altra risposta.
 // .analysis-card-value non c'è più: dopo #30, #37 e #39 nessuna scheda la usava (integrazione).
 // .europe-result-main > strong non c'è più: con la scheda leggera (D38) la classifica europea non ripete
 // la risposta, che sta nella frase d'apertura di /europa.
-const ANSWERS = [".playground-answer b", ".question-slide-value", ".tax-receipt header b"] as const;
+const ANSWERS = [".playground-answer b", ".question-slide-value"] as const;
 
 void test("la risposta è una sola ed è primaria", async () => {
   const rules = cssRules(await stylesheet());

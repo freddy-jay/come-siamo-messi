@@ -43,6 +43,7 @@ import {
   executionCardFigure,
   executionLead,
   incomeCardAnswer,
+  incomeCardFigure,
   incomeLead,
   incomeLeadDetail,
   labourCardAnswer,
@@ -210,6 +211,8 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   // /regioni: la risposta e le due cifre di contorno, dentro la sagoma della prima scheda.
   ...lightCardLeads("regions-card", regionsAnswerFor),
   "regions-caption": regionsCaptionFor,
+  // /redditi: la risposta della scheda della tabella.
+  ...lightCardLeads("income-card", ({ t, locale }) => incomeCardFigure(t, moneyFormatters(locale), snapshot("income.json", isIncomeSnapshot))),
   // /le-mie-tasse: la testa dello scontrino per il reddito di partenza, sull'ultimo rendiconto.
   ...cardLeads("tax-receipt", ({ t, locale }) => {
     const year = snapshot("state-account.json", isStateAccountSnapshot).series.at(-1)?.year;

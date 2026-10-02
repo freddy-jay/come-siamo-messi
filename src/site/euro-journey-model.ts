@@ -529,7 +529,7 @@ export function coinsRange(t: Translate, snapshot: EuroJourneySnapshot, year: nu
   const low = journey(snapshot, "low", "average", year);
   const high = journey(snapshot, "high", "average", year);
   if (low === null || high === null) return null;
-  return t`Stipendio basso ${allocateCoins(low).counts.goods} · alto ${allocateCoins(high).counts.goods} su 100.`;
+  return t`Stipendio basso: ${allocateCoins(low).counts.goods} su 100. Stipendio alto: ${allocateCoins(high).counts.goods}.`;
 }
 
 // I carrelli: la risposta (dal più pieno al meno pieno), la cifra di ogni carrello e la parte
