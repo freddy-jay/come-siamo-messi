@@ -429,10 +429,14 @@ export function mountEuropeComparison(root: HTMLElement, wire: EuropeWireSnapsho
     const historyYearsList = historyYears(snapshot, state.metric, state.unit, historyGeos);
     el("[data-history-empty]").textContent = historyYearsList.length ? "" : t`Nessun anno disponibile per questa selezione.`;
     el("[data-history]").hidden = !historyYearsList.length;
-    // Il titolo della scheda storica dice che cosa disegna e in quale misura.
+    // Il titolo della scheda storica è una domanda (D38); che cosa disegna, in quale misura e su
+    // quali anni lo dice la didascalia.
+    const historySubject = historyYearsList.length
+      ? `${metricNames[state.metric]}, ${units[state.unit]}, ${must(historyYearsList[0], "primo anno della serie storica")}-${must(historyYearsList.at(-1), "ultimo anno della serie storica")}.`
+      : `${metricNames[state.metric]}.`;
     el("[data-history-subject]").textContent = historyYearsList.length
-      ? `${metricNames[state.metric]}, ${units[state.unit]}, ${must(historyYearsList[0], "primo anno della serie storica")}-${must(historyYearsList.at(-1), "ultimo anno della serie storica")}`
-      : metricNames[state.metric];
+      ? t`Com’è cambiato dal ${must(historyYearsList[0], "primo anno della serie storica")}?`
+      : t`Com’è cambiato nel tempo?`;
     const historyCells: EuropeObservation[] = [];
     historyTableBox.innerHTML = `<table class="europe-table europe-history-table"><caption>${escapeHtml(metricNames[state.metric])} · ${escapeHtml(units[state.unit])}</caption><thead><tr><th scope="col">${escapeHtml(t`Anno`)}</th>${historyGeos.map(geo => `<th scope="col" class="${geo === "IT" ? "is-italy" : ""}"><i aria-hidden="true" style="--chip:${historyColor(geo)}"></i>${escapeHtml(label(geo))}</th>`).join("")}</tr></thead><tbody>${[
       ...historyYearsList
@@ -641,6 +645,7 @@ export function mountEuropeComparison(root: HTMLElement, wire: EuropeWireSnapsho
     };
     // La didascalia della serie storica: che cosa sono i punti vuoti, quando ci sono.
     el("[data-history-caption]").textContent = [
+      historySubject,
       t`Valori come li pubblica Eurostat oggi; la UE-27 è tratteggiata.`,
       shownFlags.length ? t`I punti vuoti sono segnalati dalla fonte (${flagLegend(shownFlags)}).` : ""
     ]
