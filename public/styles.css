@@ -3092,6 +3092,28 @@ i.mix-financial { background: var(--accent); }
 .vocabulary-method > p { max-width: var(--measure); color: var(--ink-secondary); }
 .vocabulary-method ul { margin: 0 0 16px; padding-left: 20px; display: grid; gap: 8px; color: var(--ink-secondary); }
 
+/* ---------------------------------------------------------------- il bilancio in 4 domande
+   La striscia del percorso (src/site/budget-path.ts, scritta nell'HTML da
+   scripts/build-budget-path.ts) in fondo alle tre pagine del percorso, subito prima del link al
+   capitolo successivo: il capitolo e la sua domanda, poi i quattro passi in una fila sola a ogni
+   larghezza, il passo di questa pagina in blu (è uno stato, D17). I passi sono link e non pillole:
+   portano a un'altra pagina, non cambiano qualcosa qui (D13). */
+.budget-path { margin: 32px 0 0; }
+.budget-path .eyebrow { margin-bottom: 8px; }
+.budget-path-head { margin: 0 0 12px; color: var(--ink); font-weight: 700; line-height: 1.4; text-wrap: balance; }
+.budget-path-steps { margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; list-style: none; }
+.budget-path-steps a { min-height: 44px; height: 100%; padding: 10px 8px 6px; display: flex; flex-direction: column; gap: 2px; border-top: 1px solid var(--line-strong); color: var(--muted); font-size: 14px; font-weight: 700; line-height: 1.25; text-decoration: none; }
+.budget-path-steps a:hover { color: var(--ink); }
+/* Il passo di questa pagina si distingue anche senza il colore: il filo è spesso 3px invece di 1. */
+.budget-path-steps a[aria-current="step"] { padding-top: 8px; border-top: 3px solid var(--primary); color: var(--primary); }
+.budget-path .next-chapter { margin-top: 20px; }
+.budget-path-number { font-size: 12px; font-variant-numeric: tabular-nums; }
+/* La voce in home, sotto la riga delle fonti e sopra il carosello: una riga sola, alta quanto un
+   bersaglio da 44px, che prende metà del margine della riga sopra. */
+.budget-path-entry { margin: -12px 0 12px; }
+.budget-path-entry a { min-height: 44px; display: inline-flex; align-items: center; color: var(--primary); font-weight: 700; text-decoration: none; }
+.budget-path-entry a:hover { text-decoration: underline; }
+
 /* ---------------------------------------------------------------- controlli a 16px sul telefono
    QUESTA REGOLA RESTA L'ULTIMA DEL FOGLIO. iOS Safari ingrandisce la pagina quando il fuoco va su
    un controllo scritto sotto i 16px, e il sito non blocca lo zoom (niente maximum-scale, che non va
