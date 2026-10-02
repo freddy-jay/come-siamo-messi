@@ -232,6 +232,17 @@ export const EN: Readonly<Record<string, string>> = {
   "Una delle voci più specifiche del bilancio: la trovi per esteso nel rendiconto, dal catalogo dei dati.":
     "One of the more specific items in the budget: you can find it in full in the final accounts, from the data catalogue.",
   "Lo sapevi?": "Did you know?",
+  "Lo scontrino di questa pagina riguarda solo l’IRPEF. I {0} sono un’altra cosa: vanno all’INPS, e pagano le pensioni di chi è in pensione oggi, costruendo intanto il tuo diritto alla pensione di domani.":
+    "The receipt on this page is about IRPEF only. The {0} are something else: they go to INPS and pay the pensions of today’s pensioners, while building your right to a pension tomorrow.",
+  "Dettagli, metodo e fonte": "Details, method and source",
+  "Il tuo datore li versa per la tua pensione, in aggiunta al tuo lordo: non vanno allo Stato e non sono nello scontrino. Stima del portale per il lavoro dipendente.":
+    "Your employer pays them towards your pension, on top of your gross pay: they do not go to the State and are not on the receipt. Portal estimate for employees.",
+  "Contributi del datore all’INPS, l’anno": "Employer contributions to INPS, per year",
+  "Di più: altri due modi di leggere la tua IRPEF": "More: two other ways to read your IRPEF",
+  Quota: "Share",
+  Euro: "Euros",
+  "La tua IRPEF divisa come la spesa del rendiconto {0}: euro e quota della spesa":
+    "Your IRPEF split like the spending in the {0} final accounts: euros and share of spending",
   "I conti dello Stato prima di tutto: {0}{1}% delle pubblicazioni riguarda le sue spese e il suo bilancio.":
     "The State’s accounts first: {0}{1}% of the publications are about its spending and its budget.",
   "Soprattutto i conti dello Stato: {0}{1}% delle pubblicazioni riguarda le sue spese e il suo bilancio.":
@@ -290,14 +301,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Spese per missione: CSV originale": "Spending by mission: original CSV",
   "Scarica i dati della pagina (JSON)": "Download this page’s data (JSON)",
   "E la pensione?": "What about your pension?",
-  "Dal tuo lavoro escono due prelievi diversi.": "Two different deductions come out of your job.",
-  "Lo scontrino di questa pagina riguarda solo l’IRPEF. I {0} sono un’altra cosa: non vanno allo Stato ma all’INPS, e pagano le pensioni di chi è in pensione oggi, costruendo intanto il tuo diritto alla pensione di domani.":
-    "The receipt on this page covers only IRPEF. Your {0} are a different matter: they don’t go to the State but to INPS, and they pay the pensions of people who are retired today, while building up your own pension entitlement for tomorrow.",
-  "va allo Stato e finanzia le voci dello scontrino.": "goes to the State and funds the items in the receipt.",
   "Contributi · tua quota (9,19%)": "Contributions · your share (9.19%)",
   "trattenuti in busta paga e versati all’INPS a tuo nome.": "withheld from your payslip and paid to INPS in your name.",
-  "Contributi · quota del datore (23,81%)": "Contributions · employer’s share (23.81%)",
-  "li versa il datore di lavoro all’INPS, in aggiunta al tuo lordo.": "paid by your employer to INPS, on top of your gross pay.",
   "Messi uno accanto all’altro: il tuo datore di lavoro versa per la tua pensione {0} l’anno, più dei {1} che tu paghi di IRPEF. È un costo del tuo lavoro che in busta paga non vedi.":
     "Side by side: your employer pays {0} a year towards your pension, more than the {1} you pay in IRPEF. It’s a cost of your job that you don’t see on your payslip.",
   "Stima per il lavoro dipendente su {0} di reddito; artigiani, commercianti e autonomi hanno aliquote diverse.":

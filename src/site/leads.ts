@@ -162,6 +162,24 @@ export function taxesLead(t: Translate, locale: string, income: number = DEFAULT
   return t`Con un reddito di ${euro.format(income)} paghi circa ${euro.format(Math.round(estimateIrpef(income)))} di IRPEF (stima del portale).`;
 }
 
+// /le-mie-tasse: la testa dello scontrino (che cosa è, la cifra, come leggerla). build-leads la
+// scrive nell'HTML per il reddito di partenza, e lo scontrino la riscrive uguale: alla prima resa la
+// cifra c'è già, invece di «Stiamo caricando…». manualAmount è l'IRPEF scritta dal lettore.
+export function taxReceiptFigure(
+  t: Translate,
+  locale: string,
+  year: number,
+  income: number = DEFAULT_TAX_INCOME,
+  manualAmount: number | null = null
+): CardFigure {
+  const note = manualAmount === null ? t`stima del portale, divisa come la spesa dello Stato` : t`l’importo scritto da te, diviso come la spesa dello Stato`;
+  return {
+    label: t`La tua IRPEF, voce per voce · calcolo del portale sul rendiconto ${year}`,
+    value: euroFormat(locale).format(Math.round(manualAmount ?? estimateIrpef(income))),
+    note: `${note} · ${t`tocca una voce per capire che cosa contiene`}`
+  };
+}
+
 // /catalogo: quanta parte delle pubblicazioni parla dei conti dello Stato, cioè dei due temi che
 // sync-catalog.ts dà alle spese e al bilancio dello Stato. Calcolo del portale sui conteggi.
 export const STATE_THEMES: readonly string[] = ["Gestione delle spese dello Stato", "Bilancio finanziario dello Stato"];

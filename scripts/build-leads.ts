@@ -39,6 +39,7 @@ import {
   pensionsFundingCardFigure,
   pensionsLead,
   taxesLead,
+  taxReceiptFigure,
   translator,
   wealthCardAnswer,
   wealthCardFigure,
@@ -56,6 +57,7 @@ import {
   isExecutionSnapshot,
   isIncomeSnapshot,
   isPensionsSnapshot,
+  isStateAccountSnapshot,
   isTerritorialAccountsSnapshot,
   isWealthSnapshot
 } from "../src/site/types.ts";
@@ -173,6 +175,11 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   ...cardLeads("regions-card", context => regionsFiguresFor(context)?.answer ?? null),
   ...cardLeads("regions-high", context => regionsFiguresFor(context)?.highest ?? null),
   ...cardLeads("regions-low", context => regionsFiguresFor(context)?.lowest ?? null),
+  // /le-mie-tasse: la testa dello scontrino per il reddito di partenza, sull'ultimo rendiconto.
+  ...cardLeads("tax-receipt", ({ t, locale }) => {
+    const year = snapshot("state-account.json", isStateAccountSnapshot).series.at(-1)?.year;
+    return year === undefined ? null : taxReceiptFigure(t, locale, year);
+  }),
   // /viaggio-di-un-euro: le tre schede leggere intere, monete e carrelli compresi (i pallini sono testo).
   ...lightCardLeads("coins-card", context => journeyFigures(context)?.coins.answer ?? null),
   ...Object.fromEntries(

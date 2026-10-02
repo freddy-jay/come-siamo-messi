@@ -10,7 +10,7 @@ import { glossaryLink } from "../glossary.ts";
 // a fianco; la ripartizione sulle missioni è un esercizio illustrativo, perché l'IRPEF finanzia il
 // bilancio insieme a tutte le altre entrate.
 import { IRPEF_BRACKETS_SINCE, estimateIrpef, irpefBracketList } from "../irpef.ts";
-import { euroFormat, taxesLead } from "../leads.ts";
+import { euroFormat, taxesLead, taxReceiptFigure } from "../leads.ts";
 import type { MissionBreakdownPart, MissionTotal } from "./budget.ts";
 import { missionBreakdown, missionExample, missionLabel, stateMissions } from "./budget.ts";
 import { decimalFormatter, escapeHtml, escapeLabel, formatBillions, formatDate, numberArticle, numberFormatter, tidyLabel } from "./format.ts";
@@ -165,16 +165,16 @@ export function renderTaxReceipt(ctx: AppContext): void {
   // cui rileggerlo. Finché il lettore non lo tocca decide la larghezza: aperto dove il modulo sta
   // accanto. Una riga piegata si sceglie solo a dettaglio aperto, quindi la voce scelta non ha
   // bisogno di riaprirlo: prima lo riapriva a ogni cifra anche dopo che il lettore l'aveva chiuso.
+  // La testa dello scontrino è la stessa che build-leads scrive nell'HTML per il reddito di partenza.
+  const head = taxReceiptFigure(t, LOCALE_TAG, row.year, income, manual ? whole : null);
   const folded = lines.slice(RECEIPT_OPEN_LINES);
   const showAll = ctx.state.taxReceiptExpanded ?? window.matchMedia(RECEIPT_SIDE_BY_SIDE).matches;
   const renderLine = (item: ReceiptLine): string => {
-    const share = item.value / total;
     const open = ctx.state.taxFocus === item.code;
     return `<li class="${open ? "open" : ""}">
         <button type="button" data-mission="${escapeHtml(item.code)}" aria-expanded="${open}">
           <span>${escapeLabel(missionLabel(item.code) ?? item.label)}</span>
           <b>${euroFormatter.format(item.euros)}</b>
-          <small>${decimalFormatter.format(share * 100)}%</small>
           <span class="tax-line-bar" aria-hidden="true"><i style="width:${((item.value / maxValue) * 100).toFixed(2)}%"></i></span>
         </button>
         ${
@@ -219,12 +219,7 @@ export function renderTaxReceipt(ctx: AppContext): void {
     <p class="tax-receipt-empty">${escapeHtml(emptyReceipt)}</p>
   `
       : `
-    <header>
-      <h2 class="visually-hidden">${t`Il tuo scontrino`}</h2>
-      <p>${t`La tua IRPEF, voce per voce · calcolo del portale sul rendiconto ${row.year}`}</p>
-      <b>${euroFormatter.format(whole)}</b>
-      <small>${manual ? t`l’importo scritto da te, diviso come la spesa dello Stato` : t`stima del portale, divisa come la spesa dello Stato`} · ${t`tocca una voce per capire che cosa contiene`}</small>
-    </header>
+    <header><h2 class="visually-hidden">${t`Il tuo scontrino`}</h2><p>${escapeHtml(head.label)}</p><b>${euroFormatter.format(whole)}</b><small>${escapeHtml(head.note)}</small></header>
     <ul>${lines.slice(0, RECEIPT_OPEN_LINES).map(renderLine).join("")}</ul>
     ${
       folded.length
@@ -251,17 +246,30 @@ export function renderTaxReceipt(ctx: AppContext): void {
   if (live) {
     live.textContent = whole > 0 ? t`La tua IRPEF divisa fra le voci di spesa: ${euroFormatter.format(whole)} l’anno.` : emptyReceipt;
   }
+  // La tabella dei dettagli: ogni riga dello scontrino con i suoi euro e la sua quota della spesa.
+  // Le righe in cima mostrano solo gli euro (D38): la quota si legge qui.
+  const table = document.getElementById("tax-table");
+  if (table)
+    table.innerHTML =
+      whole > 0
+        ? `<table><caption>${t`La tua IRPEF divisa come la spesa del rendiconto ${row.year}: euro e quota della spesa`}</caption><thead><tr><th scope="col">${t`Voce`}</th><th scope="col">${t`Euro`}</th><th scope="col">${t`Quota`}</th></tr></thead><tbody>${lines
+            .map(
+              item =>
+                `<tr><th scope="row">${escapeLabel(missionLabel(item.code) ?? item.label)}</th><td>${euroFormatter.format(item.euros)}</td><td>${decimalFormatter.format((item.value / total) * 100)}%</td></tr>`
+            )
+            .join("")}</tbody></table>`
+        : "";
   const facts = ctx.elements.taxFacts;
   if (facts) {
-    // Equivalenze concrete calcolate solo dai dati del rendiconto già caricati.
+    // Equivalenze concrete calcolate solo dai dati del rendiconto già caricati. Due restano in
+    // vista (D38: gli interessi che non comprano niente, la sanità che non ha una riga sua); le
+    // altre due stanno dietro «Di più».
     const secondsPerYear = 365 * 24 * 3600;
     // Gli interessi vengono presi dalla missione "Debito pubblico", la stessa riga che
     // compare nello scontrino: usare qui l'aggregato "Spese per interessi" darebbe due
     // numeri diversi per la stessa cosa nella stessa pagina.
     const interest = missions.find(item => item.code === "034")?.value ?? row.actual.interestSpending;
     const spendPerSecond = row.actual.finalSpending / secondsPerYear;
-    // La tua parte degli interessi è quella della riga dello scontrino, euro per euro, quando la
-    // riga c'è: le equivalenze qui sotto partono tutte dalla tua IRPEF, come lo scontrino.
     const userInterest = lines.find(item => item.code === "034")?.euros ?? whole * (interest / total);
     const burnSeconds = whole / spendPerSecond;
     // Sotto il decimo di secondo decimalFormatter stampa "0,0" e il titolo dichiarerebbe
@@ -269,10 +277,10 @@ export function renderTaxReceipt(ctx: AppContext): void {
     const burnLabel = burnSeconds >= 0.1 ? t`${decimalFormatter.format(burnSeconds)} secondi` : t`meno di un decimo di secondo`;
     // La missione 020 "Tutela della salute" entra nello scontrino solo se sta nelle prime
     // dodici: nel rendiconto 2025 è la venticinquesima su trentaquattro e finisce dentro
-    // "Tutte le altre voci". Citarla come riga visibile manderebbe il lettore a cercare
-    // qualcosa che nell'elenco non c'è.
+    // "Tutte le altre voci".
     const healthShare = ((missions.find(item => item.code === "020")?.value ?? 0) / total) * 100;
     const healthShown = lines.some(item => item.code === "020");
+    const factsOpen = facts.querySelector("details")?.open === true;
     facts.innerHTML =
       whole > 0
         ? `
@@ -284,16 +292,6 @@ export function renderTaxReceipt(ctx: AppContext): void {
           <p>${t`Lo Stato paga ${escapeHtml(formatBillions(interest))} l’anno di interessi sul debito: circa ${escapeHtml(numberFormatter.format(Math.round(interest / secondsPerYear)))}\u00a0€ al secondo. Questa parte della tua quota non paga strade, scuole o stipendi: salda i prestiti già fatti.`} <a href="${localHref("/debito-pubblico")}">${t`Quanto debito abbiamo in tutto, e chi lo possiede`}&nbsp;→</a></p>
         </article>
         <article>
-          <span>${t`Velocità della spesa`}</span>
-          <h3>${t`Il tuo versamento dura ${escapeHtml(burnLabel)}`}</h3>
-          <p>${t`Il bilancio autorizza circa ${escapeHtml(numberFormatter.format(Math.round(spendPerSecond)))}\u00a0€ di spese al secondo: la tua IRPEF (${escapeHtml(euroFormatter.format(whole))}) ne copre ${escapeHtml(burnLabel)}.`}</p>
-        </article>
-        <article>
-          <span>${t`Giorno per giorno`}</span>
-          <h3>${t`${escapeHtml(euroFormatter.format(whole / 365))} al giorno`}</h3>
-          <p>${t`Spalmata sull’anno, la tua IRPEF vale ${escapeHtml(euroFormatter.format(whole / 365))} al giorno, circa ${escapeHtml(euroFormatter.format(whole / 12))} al mese.`}</p>
-        </article>
-        <article>
           <span>${t`Dov’è la sanità?`}</span>
           <h3>${t`La sanità non ha una riga sua`}</h3>
           <p>${
@@ -302,7 +300,22 @@ export function renderTaxReceipt(ctx: AppContext): void {
               : t`Ospedali, medici di famiglia e farmaci non compaiono come voce a sé: lo Stato finanzia la sanità girando i soldi alle Regioni, quindi stanno quasi tutti nella voce “Soldi a Regioni e Comuni”. La sanità gestita direttamente dallo Stato vale lo ${escapeHtml(decimalFormatter.format(healthShare))}% e nell’elenco è dentro “Tutte le altre voci”: è piccola per questo, non perché la sanità costi poco.`
           }</p>
         </article>
-      </div>`
+      </div>
+      <details class="page-detail tax-facts-more"${factsOpen ? " open" : ""}>
+        <summary>${t`Di più: altri due modi di leggere la tua IRPEF`}</summary>
+        <div class="tax-facts-grid">
+          <article>
+            <span>${t`Velocità della spesa`}</span>
+            <h3>${t`Il tuo versamento dura ${escapeHtml(burnLabel)}`}</h3>
+            <p>${t`Il bilancio autorizza circa ${escapeHtml(numberFormatter.format(Math.round(spendPerSecond)))}\u00a0€ di spese al secondo: la tua IRPEF (${escapeHtml(euroFormatter.format(whole))}) ne copre ${escapeHtml(burnLabel)}.`}</p>
+          </article>
+          <article>
+            <span>${t`Giorno per giorno`}</span>
+            <h3>${t`${escapeHtml(euroFormatter.format(whole / 365))} al giorno`}</h3>
+            <p>${t`Spalmata sull’anno, la tua IRPEF vale ${escapeHtml(euroFormatter.format(whole / 365))} al giorno, circa ${escapeHtml(euroFormatter.format(whole / 12))} al mese.`}</p>
+          </article>
+        </div>
+      </details>`
         : "";
   }
   // Fonte e metodo come nella pagina Redditi: la fonte dichiarata in grassetto, la data di
@@ -321,36 +334,27 @@ export function renderTaxReceipt(ctx: AppContext): void {
     </div>`;
   const contrib = ctx.elements.taxContrib;
   if (contrib) {
-    // I contributi previdenziali non passano dal bilancio dello Stato ripartito qui
-    // sopra: vanno al sistema pensionistico. Tre carte separate rendono visibile
-    // il doppio binario, che a parole restava confuso.
+    // I contributi previdenziali non passano dal bilancio dello Stato ripartito qui sopra: vanno al
+    // sistema pensionistico. Una cifra sola (D38): quello che il datore versa per la tua pensione; la
+    // tua quota, il confronto con l'IRPEF e i limiti stanno nei dettagli.
     const workerShare = income * 0.0919;
     const employerShare = income * 0.2381;
+    const contribOpen = contrib.querySelector("details")?.open === true;
     contrib.innerHTML =
       income > 0
         ? `
-      <p class="eyebrow"><span></span> ${t`E la pensione?`}</p>
-      <h2>${t`Dal tuo lavoro escono due prelievi diversi.`}</h2>
-      <p class="tax-contrib-intro">${t`Lo scontrino di questa pagina riguarda solo l’IRPEF. I ${glossaryLink("contributi-sociali", t`contributi previdenziali`, LOCALE_TAG)} sono un’altra cosa: non vanno allo Stato ma all’INPS, e pagano le pensioni di chi è in pensione oggi, costruendo intanto il tuo diritto alla pensione di domani.`}</p>
-      <div class="tax-contrib-cards">
-        <div>
-          <span>IRPEF</span>
-          <b>${escapeHtml(euroFormatter.format(whole))}</b>
-          <p>${t`va allo Stato e finanzia le voci dello scontrino.`}</p>
+      <h2>${t`E la pensione?`}</h2>
+      <div class="playground-answer"><div><span>${t`Contributi del datore all’INPS, l’anno`}</span><b>${escapeHtml(euroFormatter.format(employerShare))}</b></div></div>
+      <p class="tax-contrib-intro">${t`Il tuo datore li versa per la tua pensione, in aggiunta al tuo lordo: non vanno allo Stato e non sono nello scontrino. Stima del portale per il lavoro dipendente.`}</p>
+      <details class="card-details"${contribOpen ? " open" : ""}>
+        <summary>${t`Dettagli, metodo e fonte`}</summary>
+        <div class="card-details-body">
+          <p>${t`Lo scontrino di questa pagina riguarda solo l’IRPEF. I ${glossaryLink("contributi-sociali", t`contributi previdenziali`, LOCALE_TAG)} sono un’altra cosa: vanno all’INPS, e pagano le pensioni di chi è in pensione oggi, costruendo intanto il tuo diritto alla pensione di domani.`}</p>
+          <div class="playground-readout"><div><span>${t`Contributi · tua quota (9,19%)`}</span><b>${escapeHtml(euroFormatter.format(workerShare))}</b><small>${t`trattenuti in busta paga e versati all’INPS a tuo nome.`}</small></div></div>
+          ${whole > 0 && employerShare > whole ? `<p>${t`Messi uno accanto all’altro: il tuo datore di lavoro versa per la tua pensione ${escapeHtml(euroFormatter.format(employerShare))} l’anno, più dei ${escapeHtml(euroFormatter.format(whole))} che tu paghi di IRPEF. È un costo del tuo lavoro che in busta paga non vedi.`}</p>` : ""}
+          <p>${t`Stima per il lavoro dipendente su ${escapeHtml(euroFormatter.format(income))} di reddito; artigiani, commercianti e autonomi hanno aliquote diverse.`} <a href="${localHref("/pensioni")}">${t`Come funziona il sistema pensionistico`}&nbsp;→</a></p>
         </div>
-        <div>
-          <span>${t`Contributi · tua quota (9,19%)`}</span>
-          <b>${escapeHtml(euroFormatter.format(workerShare))}</b>
-          <p>${t`trattenuti in busta paga e versati all’INPS a tuo nome.`}</p>
-        </div>
-        <div>
-          <span>${t`Contributi · quota del datore (23,81%)`}</span>
-          <b>${escapeHtml(euroFormatter.format(employerShare))}</b>
-          <p>${t`li versa il datore di lavoro all’INPS, in aggiunta al tuo lordo.`}</p>
-        </div>
-      </div>
-      ${whole > 0 && employerShare > whole ? `<p class="tax-contrib-punch">${t`Messi uno accanto all’altro: il tuo datore di lavoro versa per la tua pensione ${escapeHtml(euroFormatter.format(employerShare))} l’anno, più dei ${escapeHtml(euroFormatter.format(whole))} che tu paghi di IRPEF. È un costo del tuo lavoro che in busta paga non vedi.`}</p>` : ""}
-      <p class="tax-contrib-note">${t`Stima per il lavoro dipendente su ${escapeHtml(euroFormatter.format(income))} di reddito; artigiani, commercianti e autonomi hanno aliquote diverse.`} <a href="${localHref("/pensioni")}">${t`Come funziona il sistema pensionistico`}&nbsp;→</a></p>
+      </details>
     `
         : "";
   }

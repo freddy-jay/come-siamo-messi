@@ -110,10 +110,13 @@
                lettore di schermo le rileggeva a ogni cifra digitata. Annuncia solo il totale,
                in #tax-live. -->
           <div class="tax-receipt-column">
-            <div class="tax-receipt" id="tax-receipt"><p class="tax-receipt-empty tax-receipt-loading"><span class="visually-hidden">Stiamo caricando i dati del rendiconto…</span><i></i><i></i><i></i><i></i><i></i><i></i></p></div>
-            <!-- La parte che lo Stato prende in prestito, in una riga sua: il totale dello
-                 scontrino qui sopra è la sola IRPEF, e le righe sommano a quello. -->
-            <p class="tax-borrowed" id="tax-borrowed" hidden></p>
+            <div class="tax-receipt-card">
+              <div class="tax-receipt" id="tax-receipt"><header><h2 class="visually-hidden">Il tuo scontrino</h2><p data-lead="tax-receipt-label">La tua IRPEF, voce per voce · calcolo del portale sul rendiconto 2025</p><b data-lead="tax-receipt-value">7.100 €</b><small data-lead="tax-receipt-note">stima del portale, divisa come la spesa dello Stato · tocca una voce per capire che cosa contiene</small></header><ul class="tax-receipt-skeleton" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ul><p class="tax-receipt-skeleton-more" aria-hidden="true"></p><p class="visually-hidden">Stiamo caricando le righe dello scontrino…</p></div>
+              <details class="card-details" id="tax-details">
+                <summary>Dettagli, metodo e fonte</summary>
+                <div class="card-details-body"><p class="tax-borrowed" id="tax-borrowed" hidden></p><div class="card-table" id="tax-table" tabindex="0" role="region" aria-label="Tabella dello scontrino: euro e quota di ogni voce"></div><div class="tax-boundary" id="tax-boundary"></div></div>
+              </details>
+            </div>
           </div>
           <form class="tax-inputs" id="tax-form">
             <label for="tax-income" class="field-box">
@@ -134,7 +137,6 @@
         </div>
         <p class="visually-hidden" id="tax-live" role="status" aria-live="polite"></p>
         <div class="tax-facts" id="tax-facts"></div>
-        <div class="tax-boundary" id="tax-boundary"></div>
         <p class="next-chapter"><a href="/redditi">Continua: quanto dichiarano gli italiani, e tu dove ti collochi?&nbsp;→</a></p>
       </section>
     </main>
