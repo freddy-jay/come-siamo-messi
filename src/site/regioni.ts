@@ -540,7 +540,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
         }
       ]
     );
-    historyCard.caption.textContent = t`Residuo anno per anno, miliardi di euro dell’anno, in blu sopra lo zero: calcolo del portale sui CPT. Tocca un anno per sceglierlo.`;
+    historyCard.caption.textContent = t`Residuo per anno, in miliardi di euro dell’anno: calcolo del portale sui CPT. Tocca un anno per sceglierlo.`;
     historyCard.notes.innerHTML = `<p class="chart-note">${escapeHtml(inflationSentence())}</p>`;
     historyCard.chart.setAttribute("aria-label", t`${region.name}: residuo fiscale dal ${firstYear} al ${lastYear}. I valori sono nella tabella.`);
     // L'etichetta del punto attivo non deve mai finire sul segmento che entra nel punto:
