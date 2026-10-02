@@ -17,7 +17,6 @@ import type { EuropeChartMetric, EuropeDisplayUnit, EuropeRankedRow } from "./eu
 import { siteTheme } from "./theme.ts";
 import {
   axisLine,
-  axisTicks,
   barRadius,
   barThickness,
   chartGrid,
@@ -27,11 +26,15 @@ import {
   chartTooltip,
   denseSeries,
   flaggedPoint,
-  gridLines,
   labelChip,
   pointSize,
   referenceLine,
-  textHalo
+  seriesScale,
+  textHalo,
+  valueAxis,
+  type ValueAxisFormat,
+  yearAxisLabel,
+  yearLabels
 } from "./chart-theme.ts";
 import { must, mustBe, PortalError } from "./errors.ts";
 import { echartsLibrary, echartsReady } from "./echarts.ts";
@@ -166,8 +169,10 @@ export function mountEuropeComparison(root: HTMLElement, wire: EuropeWireSnapsho
   const whole = numberFormat(locale, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
   const valueFormat = europeValueFormatter(t, locale);
   const format = (value: number | null, unit: EuropeDisplayUnit = state.unit): string => valueFormat(value, unit);
-  // Sugli assi bastano i numeri interi: i decimali restano nelle etichette e nelle tabelle.
-  const formatAxis = (value: number): string => whole.format(value) + (state.unit === "perCapita" ? "\u00a0€" : "%");
+  // Sull'asse della serie storica i numeri interi, nudi, con l'unità una volta in cima: i decimali
+  // restano nelle etichette e nelle tabelle.
+  const axisUnits: Readonly<Record<EuropeDisplayUnit, string>> = { gdp: t`% del PIL`, spending: t`% della spesa`, perCapita: t`€ per abitante` };
+  const historyAxis = (): ValueAxisFormat => ({ unit: axisUnits[state.unit], tick: value => whole.format(value), value: value => format(value) });
   // Le sigle della fonte, una sola volta e in ordine: "pb" diventa "[b][p]" -> in tabella si legge
   // "[bp]" e la legenda sotto la tabella traduce ogni lettera.
   const flagCodes = (code: string): string[] => [...new Set(code.replaceAll(" ", ""))].sort();
@@ -615,12 +620,36 @@ export function mountEuropeComparison(root: HTMLElement, wire: EuropeWireSnapsho
     // Il nome di ogni linea sta in fondo alla linea (D22, D38): nessuna legenda. A destra resta lo
     // spazio del nome più lungo; sul telefono i nomi lunghi si accorciano con i puntini.
     const nameRoom = historyWidth > 0 && historyWidth < theme.chart.narrow ? 76 : 100;
+    // La scala e gli anni della serie storica da chart-theme.ts: 3 o 4 righe, l'unità in cima, il
+    // primo anno, i decenni e l'ultimo. Finché i dettagli sono chiusi la tela non ha larghezza: si
+    // stima da quella della classifica, che sta nella stessa colonna.
+    const axisFormat = historyAxis();
+    const plotWidth = Math.max(0, (historyWidth || barsNode.clientWidth) - nameRoom - 8 - 2 * theme.chart.labelGap - theme.chart.fontSize * 2);
+    const valuesOf = (geo: string): (number | null)[] =>
+      historyYearsList.map(historyYear => {
+        const value = observation(snapshot, state.metric, state.unit, geo, historyYear).value;
+        return isFiniteNumber(value) ? value : null;
+      });
+    const historyScale = seriesScale(
+      theme,
+      valuesOf("IT"),
+      [...contextGeos, ...historyGeos].flatMap(geo => valuesOf(geo).filter((value): value is number => value !== null)),
+      true,
+      axisFormat,
+      { width: plotWidth, height: Math.max(0, el("[data-history]").clientHeight - theme.chart.inset.top - 2 * theme.chart.labelGap - theme.chart.fontSize) },
+      false
+    );
+    const shownYears = yearLabels(
+      theme,
+      historyYearsList.map((historyYear, index) => ({ year: historyYear, at: index / Math.max(1, historyYearsList.length - 1) })),
+      plotWidth
+    );
     fitted = { bar: barSize, points: historyYearsList.length, dense };
     historyOption = {
       animation: false,
       color: [...contextGeos.map(() => theme.contextMark), ...historyGeos.map(geo => historyColor(geo))],
       legend: { show: false },
-      grid: chartGrid(theme, { top: 16, right: nameRoom + 8 }),
+      grid: chartGrid(theme, { right: nameRoom + 8 }),
       tooltip: {
         ...chartTooltip(theme, "axis"),
         formatter: (params: readonly EuropeTooltipParam[]): string => `${escapeHtml(params[0]?.axisValue ?? "")}<br>${tooltipRows(params)}`
@@ -631,9 +660,9 @@ export function mountEuropeComparison(root: HTMLElement, wire: EuropeWireSnapsho
         boundaryGap: false,
         axisLine: axisLine(theme),
         axisTick: { show: false },
-        axisLabel: axisTicks(theme)
+        axisLabel: { ...yearAxisLabel(theme), interval: (index: number): boolean => shownYears.has(index) }
       },
-      yAxis: { type: "value", axisLabel: { ...axisTicks(theme), formatter: (value: number): string => formatAxis(value) }, splitLine: gridLines(theme) },
+      yAxis: valueAxis(theme, historyScale, { unit: axisFormat.unit, tick: axisFormat.tick }),
       // Sotto tutto, gli altri Stati: linee sottili e chiare, senza punti e senza nome, tranne la più
       // alta e la più bassa nell'ultimo anno. Sopra, la linea dell'Italia, nettamente più spessa; gli
       // aggregati tratteggiati, l'area euro punteggiata, come su /crescita e /pressione-fiscale; i
@@ -824,7 +853,9 @@ export function mountEuropeComparison(root: HTMLElement, wire: EuropeWireSnapsho
   disclosure.addEventListener("toggle", () => {
     if (!disclosure.open) return;
     history ??= initChart("[data-history]");
-    applyHistoryOption();
+    // Si ricostruisce la configurazione ora che la tela ha una larghezza: gli anni scritti e la scala
+    // dipendono da quanto è largo il disegno (chart-theme.ts, yearLabels e seriesScale).
+    render();
     history?.resize();
   });
   const barsBox = el("[data-bars]"),

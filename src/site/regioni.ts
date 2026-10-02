@@ -19,20 +19,24 @@ import { must, mustBe } from "./errors.ts";
 import { siteTheme } from "./theme.ts";
 import {
   axisLine,
-  axisTicks,
   barRadius,
   barThickness,
-  canvasFont,
   chartGrid,
   chartLine,
   chartName,
   chartNumber,
   chartTooltip,
-  gridLines,
+  firstValueLabel,
+  labelAlign,
+  pickedLabel,
   pointSize,
   referenceLine,
   selectedPoint,
-  textHalo,
+  seriesScale,
+  valueAxis,
+  type ValueAxisFormat,
+  yearAxisLabel,
+  yearLabels,
   zeroLine
 } from "./chart-theme.ts";
 import { echartsLibrary, echartsReady } from "./echarts.ts";
@@ -51,7 +55,7 @@ import {
   residualLabel,
   residualTableRows
 } from "./regioni-model.ts";
-import type { EChartsGrid, EChartsInstance, EChartsLabel, EChartsSeries } from "./echarts.ts";
+import type { EChartsGrid, EChartsInstance, EChartsMarkPointItem, EChartsSeries } from "./echarts.ts";
 import type { InflationSnapshot, StateSpendingRegionsSnapshot, TerritorialAccountsSnapshot, TerritorialRegion, Translate } from "./types.ts";
 
 // Gli insiemi chiusi della pagina: la misura della spesa dello Stato e i nomi dei menu. Sono
@@ -511,7 +515,6 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
     const year = state.year;
     const index = years.indexOf(year);
     const last = years.length - 1;
-    const compact = compactAt(widths.history);
     const residuals = years.map((_, k) => billions(residual(region, k)));
     const revenue = years.map((_, k) => billions(must(region.revenue.total[k], `entrate di ${region.code} all'indice ${k}`)));
     const spending = years.map((_, k) => billions(must(region.spending.total[k], `spese di ${region.code} all'indice ${k}`)));
@@ -543,19 +546,52 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
     historyCard.caption.textContent = t`Residuo per anno, miliardi di euro dell’anno, calcolo del portale sui CPT. Tocca un anno.`;
     historyCard.notes.innerHTML = `<p class="chart-note">${escapeHtml(inflationSentence())}</p>`;
     historyCard.chart.setAttribute("aria-label", t`${region.name}: residuo fiscale dal ${firstYear} al ${lastYear}. I valori sono nella tabella.`);
-    // L'etichetta del punto attivo non deve mai finire sul segmento che entra nel punto:
-    // sull'ultimo anno non c'è segmento a destra, prima si guarda l'anno precedente.
-    const activeLabel = (data: readonly number[], formatter: string): EChartsLabel => ({
-      show: true,
-      position: index === last ? "right" : index > 0 && seriesValue(data, index - 1) > seriesValue(data, index) ? "bottom" : "top",
-      distance: 8,
-      ...chartName(theme, true),
-      formatter,
-      // Alone del colore della scheda: senza, la linea passa dentro le cifre e del "+"
-      // resta visibile solo il trattino, cioè il segno si legge rovesciato.
-      ...textHalo(theme)
-    });
-    const activeText = compact ? number(seriesValue(residuals, index), 1, true) : `${number(seriesValue(residuals, index), 1, true)}\u00a0${t`mld €`}`;
+    // L'asse dei valori e gli anni da chart-theme.ts: 3 o 4 righe con lo zero, «mld €» una volta in
+    // cima, le tacche nude; il primo anno, i decenni e l'ultimo.
+    const axisFormat: ValueAxisFormat = {
+      unit: t`mld €`,
+      tick: item => number(item, Number.isInteger(item) ? 0 : 1),
+      value: item => number(item, 1, true)
+    };
+    const plot = {
+      width: Math.max(0, widths.history - 2 * theme.chart.labelGap - theme.chart.fontSize * 2 - theme.chart.inset.right),
+      height: Math.max(0, historyCard.chart.clientHeight - theme.chart.inset.top - 2 * theme.chart.labelGap - theme.chart.fontSize)
+    };
+    const historyScale = seriesScale(theme, residuals, [], true, axisFormat, plot);
+    const shownYears = yearLabels(
+      theme,
+      years.map((item, k) => ({ year: item, at: k / Math.max(1, last) })),
+      plot.width
+    );
+    // L'etichetta del punto scelto, «anno · residuo» senza unità (l'unità sta sull'asse), non deve mai
+    // finire sul segmento che entra nel punto: sotto il punto quando l'anno prima stava più in alto.
+    // Il segno resta leggibile grazie all'alone del fondo (del «+» restava il trattino).
+    const activeText = `${years[index] ?? ""} · ${axisFormat.value(seriesValue(residuals, index))}`;
+    const activeLabel = pickedLabel(
+      theme,
+      activeText,
+      labelAlign(index / Math.max(1, last)),
+      index > 0 && seriesValue(residuals, index - 1) > seriesValue(residuals, index)
+    );
+    // Il primo anno scritto sulla linea, sotto il suo punto, o sopra quando il punto sta in basso.
+    const firstY = ((historyScale.max - seriesValue(residuals, 0)) / (historyScale.max - historyScale.min || 1)) * plot.height;
+    const firstMark: EChartsMarkPointItem[] =
+      index === 0
+        ? []
+        : [
+            {
+              coord: [0, seriesValue(residuals, 0)],
+              symbol: "circle",
+              symbolSize: 0,
+              label: firstValueLabel(
+                theme,
+                axisFormat.value(seriesValue(residuals, 0)),
+                false,
+                "left",
+                plot.height - firstY < theme.chart.labelBelow + theme.chart.labelGap
+              )
+            }
+          ];
     // Blu sopra lo zero, rosso sotto: la classifica insegna quel codice colore una scheda prima. Il
     // visualMap piecewise di ECharts va in errore in questa build, quindi il segno lo portano due aree
     // mute ritagliate a zero e la linea resta il tratto neutro che porta punto e tooltip.
@@ -574,12 +610,13 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
         emphasis: { focus: "none" },
         markPoint: {
           data: [
+            ...firstMark,
             {
               coord: [index, seriesValue(residuals, index)],
               symbol: "circle",
               symbolSize: pointSize(theme, "selected"),
               itemStyle: selectedPoint(theme),
-              label: activeLabel(residuals, activeText)
+              label: activeLabel
             }
           ]
         },
@@ -604,18 +641,14 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
         areaStyle: { color: theme.negativeFill, origin: 0 }
       }
     ];
-    // Il margine destro si misura sull'etichetta del punto scelto quando cade sull'ultimo anno (sta
-    // a destra del punto): con il margine fisso, a 820 e 1280px «+52,5 mld €» usciva di 3-5px dal
-    // grafico e il «€» restava tagliato. La misura usa il carattere dell'etichetta (canvasFont).
-    const ruler = document.createElement("canvas").getContext("2d");
-    if (ruler) ruler.font = canvasFont(theme, true);
-    const endLabelWidth = index === last && ruler ? ruler.measureText(activeText).width : 0;
-    const historyRight = Math.max(compact ? 48 : 74, Math.ceil(endLabelWidth + 8 + pointSize(theme, "selected") / 2 + 8));
+    // L'etichetta del punto scelto sta sopra o sotto il punto, allineata verso l'interno vicino ai
+    // bordi: il margine destro non deve più farle posto (prima stava a destra dell'ultimo anno e il
+    // margine si misurava su di lei).
     historyChart?.resize();
     historyChart?.setOption(
       {
         animation: false,
-        grid: chartGrid(theme, { right: historyRight, top: 32 }),
+        grid: chartGrid(theme),
         tooltip: {
           ...chartTooltip(theme, "axis"),
           formatter: (params: readonly RegionsAxisParams[]) => {
@@ -623,29 +656,17 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
             return `<b>${escapeHtml(region.name)}</b> · ${years[k]}<br>${escapeHtml(t`Entrate`)} ${escapeHtml(number(seriesValue(revenue, k)))} ${escapeHtml(t`mld €`)} · ${escapeHtml(t`Spese`)} ${escapeHtml(number(seriesValue(spending, k)))} ${escapeHtml(t`mld €`)}<br>${escapeHtml(t`Residuo`)} ${escapeHtml(number(seriesValue(residuals, k), 1, true))} ${escapeHtml(t`mld €`)}`;
           }
         },
-        // L'ultimo anno è l'informazione più cercata di una serie storica ed era l'unica che
-        // l'asse non diceva: la tacca finale resta sempre, la penultima salta se è troppo vicina.
+        // L'ultimo anno è l'informazione più cercata di una serie storica: la tacca finale resta
+        // sempre, un decennio troppo vicino cede il posto (chart-theme.ts, yearLabels).
         xAxis: {
           type: "category",
           data: years,
           boundaryGap: false,
-          axisLabel: {
-            ...axisTicks(theme),
-            interval: (item: number) => {
-              const step = compact ? 6 : 3;
-              return item === last || (item % step === 0 && last - item >= step / 2);
-            }
-          },
+          axisLabel: { ...yearAxisLabel(theme), interval: (item: number) => shownYears.has(item) },
           axisLine: axisLine(theme),
           axisTick: { show: false }
         },
-        yAxis: {
-          type: "value",
-          // L'unità sta sulle tacche ("60 mld"), come in ogni serie storica del sito (TimeLine).
-          axisLabel: { ...axisTicks(theme), formatter: (item: number) => `${number(item, 0)}\u00a0${t`mld`}` },
-          splitLine: gridLines(theme),
-          axisLine: { show: false }
-        },
+        yAxis: valueAxis(theme, historyScale, { unit: axisFormat.unit, tick: axisFormat.tick }),
         series
       },
       true

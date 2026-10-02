@@ -9,7 +9,7 @@ import { assertNever } from "../errors.ts";
 import { type WorkersColumn, workersBreaks, workersMissingNote, workersRatio } from "../pensions-model.ts";
 import type { SceneView } from "../types.ts";
 import { lightChartStage, mountStageTimeLine } from "./charts.ts";
-import { axisNumberFormatter, escapeHtml, formatPersonCount, formatPersonRound } from "./format.ts";
+import { escapeHtml, formatPersonCount, formatPersonRound, plainAxis } from "./format.ts";
 import { LOCALE_TAG, t } from "./i18n.ts";
 import { pensionsWorkersFigure, workersRatioFormat } from "../leads.ts";
 import { pensionSelection, pensionsReadNote, renderPensionsExplorer } from "./pensions.ts";
@@ -117,13 +117,12 @@ export function renderWorkersScene(ctx: AppContext): SceneView {
     mount: stage => {
       mountStageTimeLine(ctx, stage, points, selected.year, {
         formatValue: value => t`${ratioFormatter.format(value)} occupati per ogni pensionato`,
-        shortFormat: value => axisNumberFormatter.format(value),
+        axis: plainAxis(t`per pensionato`, 1, ratioFormatter),
         // Da zero, come i conteggi di persone della pagina: con l'asse adattivo il passaggio da 1,33
         // a 1,46 riempirebbe tutta l'altezza e sembrerebbe un raddoppio.
         zeroBased: true,
         breakLabel,
         anatomy: true,
-        pointLabel: value => ratioFormatter.format(value),
         tableFormat: value => ratioFormatter.format(value),
         valueLabel: t`Occupati per pensionato`,
         // «Confronta due anni» con un anno senza rapporto (prima del 2009, il 2025): il riquadro dice

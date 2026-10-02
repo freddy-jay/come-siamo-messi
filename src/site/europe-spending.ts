@@ -11,20 +11,21 @@ import { decodeEuropeSnapshot } from "./europe-wire.ts";
 import { siteTheme } from "./theme.ts";
 import type { Theme } from "./theme.ts";
 import {
-  axisLine,
-  axisTicks,
   canvasFont,
   chartGrid,
   chartName,
+  type ChartFont,
   chartTooltip,
   flaggedPoint,
-  gridLines,
+  graphicFont,
   markedPoint,
   pointSize,
-  labelChip
+  valueAxis,
+  valueScale,
+  yearAxisLabel
 } from "./chart-theme.ts";
 import { echartsLibrary, echartsReady } from "./echarts.ts";
-import type { EChartsInstance, EChartsLabel, EChartsScatterPoint } from "./echarts.ts";
+import type { EChartsGraphicCircle, EChartsGraphicText, EChartsInstance, EChartsScatterPoint } from "./echarts.ts";
 import { must, mustBe } from "./errors.ts";
 import { escapeHtml, numberFormat } from "./text.ts";
 import { sharePage } from "./app/nav.ts";
@@ -41,12 +42,13 @@ interface SpendingTooltipParam {
   readonly dataIndex: number;
 }
 
-// Dove sta, in altezza, ogni cosa di una riga: il nome in alto, i punti sotto. L'asse verticale va
-// da 0 a 10 (una unità per riga, dall'alto), quindi la riga i ha il nome a i + NAME_Y e i punti a
-// i + DOT_Y. L'altezza della riga in pixel la decide il foglio di stile (.europe-dots).
-const NAME_Y = 0.3;
-const DOT_Y = 0.72;
-// Lo spazio fra un punto e la sua etichetta, e fra due etichette sulla stessa riga.
+// Dove sta, in altezza, ogni cosa di una riga, in parti della riga (--chart-dot-row, 30px): il centro
+// del nome a 8px dalla cima (la linea di base a 12px), i punti e i valori a 21px. L'asse verticale va
+// da 0 a 10, una unità per riga dall'alto, quindi la riga i ha i punti a i + DOT_Y. L'altezza del
+// grafico la decide il foglio di stile (.europe-dots), con le stesse variabili.
+const NAME_Y = 8 / 30;
+const DOT_Y = 21 / 30;
+// Lo spazio fra il pallino della chiave e il suo nome, nell'intestazione.
 const LABEL_GAP = 6;
 
 export function mountEuropeSpending(root: HTMLElement, wire: EuropeWireSnapshot, { t, locale }: EuropeSpendingOptions): () => void {
@@ -105,122 +107,60 @@ export function mountEuropeSpending(root: HTMLElement, wire: EuropeWireSnapshot,
     t`Spesa pubblica per funzione in % del PIL nel ${comparison.year}: Italia, UE-27 e gli altri Stati. I valori sono nella tabella dei dettagli.`
   );
   let chart: EChartsInstance | null = null;
-  // La misura dei testi per decidere da che parte va un'etichetta: una tela sola per montaggio.
+  // La misura dei testi dell'intestazione (dove va il pallino accanto a «Italia»): una tela sola per
+  // montaggio.
   const measure = document.createElement("canvas").getContext("2d");
   const textWidth = (text: string, strong: boolean, theme: Theme): number => {
     if (!measure) return text.length * theme.chart.fontSize * 0.6;
     measure.font = canvasFont(theme, strong);
     return measure.measureText(text).width;
   };
+  // I valori nelle due colonne: nudi, con un decimale; l'unità («% del PIL») sta una volta nell'intestazione.
+  const tenths = numberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
-  // Le righe in ordine (la voce più sopra la UE-27 in cima), e per ogni riga la posizione delle due
-  // etichette: quella del punto più a destra va a destra; quella del punto più a sinistra a sinistra,
-  // se c'è posto, altrimenti tutte e due a destra, nell'ordine dei punti («1,3%  1,5%»). Nella prima riga le etichette
-  // portano anche il nome (Italia, UE-27): è la legenda, scritta sul grafico.
+  // Il grafico a punti, con la geometria della tavola «Grafici più puliti» (theme.chart.dot): in alto la
+  // riga delle intestazioni, con l'unità a sinistra e la chiave delle due colonne a destra («● Italia»,
+  // «● UE-27»); poi una riga per voce, il nome sopra e i punti sotto; a destra due colonne di valori,
+  // Italia e UE-27; in fondo i numeri dell'asse, nudi. Prima i valori stavano in pastiglie accanto ai
+  // punti e si accavallavano («6,1% ◖●◗ 7,7%»): ora si leggono tutti, in colonna. L'Italia è il punto
+  // più grande (11px), la UE-27 9px, gli altri Stati 5px; vuoti i punti che la fonte segnala.
   function draw(target: EChartsInstance, data: SpendingComparison): void {
     const theme = siteTheme();
     const width = target.getWidth();
     if (width <= 0) return;
-    const grid = chartGrid(theme, { left: 0, right: 8, top: 0, bottom: 26, containLabel: false });
-    const left = 0,
-      right = 8;
-    const plotWidth = width - left - right;
-    const maxValue = Math.max(...data.rows.flatMap(row => [row.italy.value, row.aggregate.value, ...row.others.map(other => other.value)]));
-    // L'asse parte da zero (sono quote del PIL) e arriva al primo multiplo di 5 sopra il massimo.
-    const axisMax = Math.max(5, Math.ceil(maxValue / 5) * 5);
-    const x = (value: number): number => left + (value / axisMax) * plotWidth;
+    const { dot } = theme.chart;
     const italySize = pointSize(theme, "selected");
-    // La UE-27 ha la misura dell'Italia: col filo del fondo un punto più piccolo spariva fra i chiari.
-    const aggregateSize = pointSize(theme, "selected");
+    const aggregateSize = theme.chart.pointAggregate;
     const otherSize = pointSize(theme, "peer");
+    // Le colonne dei valori, da destra: la UE-27 sul bordo, l'Italia una colonna e uno stacco prima;
+    // il disegno finisce uno stacco prima delle colonne e comincia dopo mezzo punto dell'Italia.
+    const aggregateRight = width;
+    const italyRight = width - dot.column - dot.columnGap;
+    const plotLeft = Math.ceil(italySize / 2);
+    const plotRight = italyRight - dot.column - dot.gap;
+    const rows = data.rows.length;
+    const maxValue = Math.max(...data.rows.flatMap(row => [row.italy.value, row.aggregate.value, ...row.others.map(other => other.value)]));
+    // L'asse parte da zero (sono quote del PIL) e finisce su una tacca: 3 o 4 righe (0 10 20 30).
+    const scale = valueScale(0, maxValue, true, "tick");
+    // In pixel della tela: il centro del nome e quello dei punti (e dei valori) della riga index.
+    const rowAt = (index: number, at: number): number => dot.head + (index + at) * dot.row;
     const strongName = chartName(theme, true);
     const quietName = chartName(theme, false, theme.muted);
     const italyPoints: EChartsScatterPoint[] = [];
     const aggregatePoints: EChartsScatterPoint[] = [];
+    const otherPoints: EChartsScatterPoint[] = [];
     // Il testo del tooltip di ogni punto, nell'ordine delle serie: Italia, UE-27, altri Stati.
     const tips: string[][] = [[], [], []];
-    const otherPoints: EChartsScatterPoint[] = [];
-    // Sul telefono (grafico sotto --chart-narrow) i punti chiari di una riga stanno in pochi pixel e
-    // finivano sotto le cifre: lì le due cifre vanno insieme fuori dalla nuvola, a destra del punto più
-    // alto della riga (o a sinistra del più basso), su un punto invisibile. Se non c'è posto né di qua
-    // né di là (la protezione sociale, che occupa quasi tutto l'asse) restano accanto ai loro punti.
-    const narrow = width < theme.chart.narrow;
-    const outsidePoints: EChartsScatterPoint[] = [];
+    const point = (dot: SpendingDot, y: number, size: number, color: string): EChartsScatterPoint =>
+      dot.flag
+        ? { value: [dot.value, y], ...flaggedPoint(theme, color, size - 1) }
+        : { value: [dot.value, y], symbolSize: size, itemStyle: markedPoint(theme, color) };
     data.rows.forEach((row, index) => {
       const y = index + DOT_Y;
-      const first = index === 0;
-      const italyText = first ? t`Italia ${format.share(row.italy.value)}` : format.share(row.italy.value);
-      const aggregateText = first ? t`UE-27 ${format.share(row.aggregate.value)}` : format.share(row.aggregate.value);
-      const italyHigh = row.italy.value >= row.aggregate.value;
-      const high = italyHigh
-        ? { text: italyText, strong: true, size: italySize, value: row.italy.value }
-        : { text: aggregateText, strong: false, size: aggregateSize, value: row.aggregate.value };
-      const low = italyHigh
-        ? { text: aggregateText, strong: false, size: aggregateSize, value: row.aggregate.value }
-        : { text: italyText, strong: true, size: italySize, value: row.italy.value };
-      // La pastiglia sotto l'etichetta copre i punti chiari e il binario che le passano dietro: col solo
-      // filo intorno alle lettere un punto fra due cifre faceva leggere «6;1%». La sua imbottitura conta
-      // nella larghezza.
-      const chip = labelChip(theme);
-      const pad = 2 * (chip.padding[1] ?? 0);
-      const lowFitsLeft = x(low.value) - low.size / 2 - LABEL_GAP - pad - textWidth(low.text, low.strong, theme) >= 0;
-      const highFitsRight = x(high.value) + high.size / 2 + LABEL_GAP + pad + textWidth(high.text, high.strong, theme) <= width;
-      const style = (strong: boolean): string => (strong ? "it" : "eu");
-      const rich = { it: { ...strongName }, eu: { ...quietName } };
-      const single = (text: string, strong: boolean, position: string): EChartsLabel => ({
-        show: true,
-        position,
-        distance: LABEL_GAP,
-        formatter: `{${style(strong)}|${text}}`,
-        rich,
-        ...chip
-      });
-      const both = (position: string, order: readonly (typeof high)[]): EChartsLabel => ({
-        show: true,
-        position,
-        distance: LABEL_GAP,
-        formatter: order.map(part => `{${style(part.strong)}|${part.text}}`).join(`{eu|  }`),
-        rich,
-        ...chip
-      });
-      // Tre casi: le due etichette ai due lati; tutte e due a destra del punto più alto; tutte e due
-      // a sinistra del più basso, quando a destra non c'è posto.
-      let highLabel: EChartsLabel | undefined;
-      let lowLabel: EChartsLabel | undefined;
-      const cloud = [row.italy.value, row.aggregate.value, ...row.others.map(other => other.value)];
-      const cloudMax = Math.max(...cloud),
-        cloudMin = Math.min(...cloud);
-      const pairWidth = textWidth(low.text, low.strong, theme) + textWidth(high.text, high.strong, theme) + textWidth("  ", false, theme) + pad;
-      const edge = italySize / 2 + LABEL_GAP;
-      const outsideRight = narrow && x(cloudMax) + edge + pairWidth <= width;
-      const outsideLeft = narrow && !outsideRight && x(cloudMin) - edge - pairWidth >= 0;
-      if (outsideRight || outsideLeft) {
-        outsidePoints.push({
-          value: [outsideRight ? cloudMax : cloudMin, y],
-          label: { ...both(outsideRight ? "right" : "left", [low, high]), distance: edge }
-        });
-      } else if (highFitsRight && lowFitsLeft) {
-        highLabel = single(high.text, high.strong, "right");
-        lowLabel = single(low.text, low.strong, "left");
-      } else if (highFitsRight) {
-        highLabel = both("right", [low, high]);
-      } else {
-        lowLabel = both("left", [low, high]);
-      }
-      italyPoints.push({
-        value: [row.italy.value, y],
-        symbolSize: italySize,
-        itemStyle: markedPoint(theme, theme.italyBlue),
-        label: italyHigh ? highLabel : lowLabel
-      });
-      aggregatePoints.push({
-        value: [row.aggregate.value, y],
-        symbolSize: aggregateSize,
-        itemStyle: markedPoint(theme, theme.aggregateGrey),
-        label: italyHigh ? lowLabel : highLabel
-      });
-      const tip = (dot: SpendingDot): string =>
-        `<b>${escapeHtml(label(dot.geo))}</b><br>${escapeHtml(names[row.fn])}: ${escapeHtml(format.share(dot.value))}${dot.flag ? ` [${escapeHtml(flagText(dot.flag))}]` : ""}`;
+      italyPoints.push(point(row.italy, y, italySize, theme.italyBlue));
+      aggregatePoints.push(point(row.aggregate, y, aggregateSize, theme.aggregateGrey));
+      const tip = (item: SpendingDot): string =>
+        `<b>${escapeHtml(label(item.geo))}</b><br>${escapeHtml(names[row.fn])}: ${escapeHtml(format.share(item.value))}${item.flag ? ` [${escapeHtml(flagText(item.flag))}]` : ""}`;
       must(tips[0], "tooltip dell'Italia").push(tip(row.italy));
       must(tips[1], "tooltip della UE-27").push(tip(row.aggregate));
       for (const other of row.others) {
@@ -228,28 +168,65 @@ export function mountEuropeSpending(root: HTMLElement, wire: EuropeWireSnapshot,
         must(tips[2], "tooltip degli altri Stati").push(tip(other));
       }
     });
+    // Le scritte fuori dal disegno, in pixel della tela: l'intestazione e le due colonne dei valori.
+    const headY = dot.head / 2;
+    const italyHead = t`Italia`;
+    const aggregateHead = t`UE-27`;
+    const text = (id: string, value: string, x: number, y: number, align: string, font: ChartFont): EChartsGraphicText => ({
+      type: "text",
+      id,
+      silent: true,
+      x,
+      y,
+      style: { text: value, align, verticalAlign: "middle", ...graphicFont(font) }
+    });
+    const key = (id: string, x: number, size: number, color: string): EChartsGraphicCircle => ({
+      type: "circle",
+      id,
+      silent: true,
+      shape: { cx: x, cy: headY, r: size / 2 },
+      style: { fill: color }
+    });
+    const graphic: (EChartsGraphicText | EChartsGraphicCircle)[] = [
+      text("unit", t`% del PIL`, 0, headY, "left", quietName),
+      key("key-italy", italyRight - textWidth(italyHead, true, theme) - LABEL_GAP - pointSize(theme, "focus") / 2, pointSize(theme, "focus"), theme.italyBlue),
+      text("head-italy", italyHead, italyRight, headY, "right", strongName),
+      key(
+        "key-aggregate",
+        aggregateRight - textWidth(aggregateHead, false, theme) - LABEL_GAP - pointSize(theme, "focus") / 2,
+        pointSize(theme, "focus"),
+        theme.aggregateGrey
+      ),
+      text("head-aggregate", aggregateHead, aggregateRight, headY, "right", quietName),
+      ...data.rows.flatMap((row, index) => [
+        text(`name-${index}`, names[row.fn], 0, rowAt(index, NAME_Y), "left", chartName(theme)),
+        text(`italy-${index}`, tenths.format(row.italy.value), italyRight, rowAt(index, DOT_Y), "right", strongName),
+        text(`aggregate-${index}`, tenths.format(row.aggregate.value), aggregateRight, rowAt(index, DOT_Y), "right", quietName)
+      ])
+    ];
     target.setOption(
       {
         animation: false,
         legend: { show: false },
-        grid,
+        grid: chartGrid(theme, { left: plotLeft, right: width - plotRight, top: dot.head, bottom: dot.foot, containLabel: false }),
+        graphic,
         tooltip: {
           ...chartTooltip(theme, "item"),
           formatter: (p: SpendingTooltipParam): string => tips[p.seriesIndex]?.[p.dataIndex] ?? ""
         },
         xAxis: {
-          type: "value",
-          min: 0,
-          max: axisMax,
-          splitNumber: 3,
-          axisLine: axisLine(theme),
-          axisTick: { show: false },
-          axisLabel: { ...axisTicks(theme), formatter: (value: number): string => `${whole.format(value)}%` },
-          splitLine: gridLines(theme)
+          ...valueAxis(theme, scale, { unit: "", tick: value => whole.format(value) }),
+          // I numeri dell'asse nudi, nella riga in fondo: lo zero allineato al bordo del disegno.
+          axisLabel: {
+            ...yearAxisLabel(theme),
+            margin: (dot.foot - theme.chart.fontSize) / 2,
+            alignMaxLabel: "center",
+            formatter: (value: number): string => whole.format(value)
+          }
         },
-        yAxis: { type: "value", min: 0, max: data.rows.length, inverse: true, show: false },
+        yAxis: { type: "value", min: 0, max: rows, inverse: true, show: false },
         series: [
-          // Prima le serie con un tooltip (Italia, UE-27, altri Stati: l'ordine di tips), poi i nomi.
+          // Le serie con un tooltip, nell'ordine di tips: Italia, UE-27, altri Stati.
           { type: "scatter", name: t`Italia`, z: 5, data: italyPoints },
           { type: "scatter", name: t`UE-27`, z: 4, data: aggregatePoints },
           {
@@ -259,17 +236,7 @@ export function mountEuropeSpending(root: HTMLElement, wire: EuropeWireSnapshot,
             symbolSize: otherSize,
             itemStyle: { color: theme.contextMark },
             data: otherPoints
-          },
-          // I nomi delle voci, sopra la loro riga.
-          {
-            type: "scatter",
-            silent: true,
-            symbolSize: 0,
-            data: data.rows.map((row, index) => ({ value: [0, index + NAME_Y], name: names[row.fn] })),
-            label: { show: true, position: "right", distance: 0, formatter: "{b}", ...chartName(theme) }
-          },
-          // Le cifre portate fuori dalla nuvola, sul telefono: punti che non si disegnano.
-          { type: "scatter", silent: true, z: 6, symbolSize: 0, data: outsidePoints }
+          }
         ]
       },
       true
@@ -359,7 +326,7 @@ export function mountEuropeSpending(root: HTMLElement, wire: EuropeWireSnapshot,
   const ready = echartsLibrary();
   if (ready) start(ready);
   else void echartsReady().then(start);
-  // Le etichette scelgono il loro lato sulla larghezza del grafico: a ogni cambio di misura si ridisegna.
+  // Le colonne dei valori stanno sul bordo destro: a ogni cambio di larghezza si ridisegna.
   let lastWidth = box.clientWidth;
   const resize = new ResizeObserver(() => {
     if (!box.isConnected || !chart) return;

@@ -376,7 +376,7 @@ trascrizione qui sopra aveva davvero 21 passi mancanti, scoperti proprio così.
 | Ambito | Prima | Adesso |
 |---|---|---|
 | Colore primario | `--green #164f36` | Blu Italia `blue-40`, in ogni ruolo |
-| Carattere | Segoe UI, Arial | Titillium Web; Roboto Mono sugli assi dei grafici |
+| Carattere | Segoe UI, Arial | Titillium Web, anche sugli assi dei grafici (cifre tabellari, da ottobre 2026); Roboto Mono per i codici dei dataset |
 | Scala tipografica | 104 corpi sotto i 12 px, il più piccolo 7,7 px | i gradini del sistema, minimo 12 px |
 | Tracking | 47 valori negativi in em | i tre gradini in pixel |
 | Maiuscole | 42 `text-transform: uppercase` | sentence case, etichette a peso 600 |

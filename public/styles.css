@@ -393,11 +393,11 @@
   --font-display: var(--font-sans); /* il sistema ha un carattere solo: alias, così le 56
                                        dichiarazioni esistenti non si toccano */
   --font-mono: "Roboto Mono", ui-monospace, Consolas, monospace; /* --it-font-mono, --it-data-font:
-                                       solo le tacche degli assi (e le scale che fanno da asse) e i
-                                       codici dei dataset. Le colonne di valori e gli scontrini
-                                       sono in Titillium con tabular-nums: in Roboto Mono la
-                                       virgola prende una casella intera e «+52,5» si legge
-                                       «+52 , 5» */
+                                       solo i codici dei dataset e le scale scritte in HTML che fanno
+                                       da asse. Le tacche dei grafici (da ottobre 2026), le colonne
+                                       di valori e gli scontrini sono in Titillium con tabular-nums:
+                                       in Roboto Mono la virgola prende una casella intera e «+52,5»
+                                       si legge «+52 , 5» */
 
   /* ---------------------------------------------------------------- tipografia
      Il sistema definisce il tracking in pixel assoluti, non in em: in em un titolo che cresce con
@@ -456,23 +456,35 @@
   --chart-point-selected: 11px;   /* l'anno scelto, il punto da guardare di una serie */
   --chart-point-focus: 7px;       /* i punti della linea dell'Italia */
   --chart-point-peer: 5px;        /* i punti degli altri paesi */
+  --chart-point-aggregate: 9px;   /* la UE-27 nel grafico a punti di /europa: più piccola dell'Italia */
   --chart-ring: 2px;              /* il filo intorno al punto scelto o segnalato dalla fonte */
   --chart-bar: 22px;
   --chart-bar-compact: 18px;      /* sotto --chart-narrow */
   --chart-row: 42px;              /* una riga della classifica dei paesi */
   --chart-stack: 72px;            /* lo spessore della barra a tasselli */
-  --chart-grid-top: 24px;         /* i quattro margini del disegno dentro il riquadro */
-  --chart-grid-right: 16px;
-  --chart-grid-bottom: 8px;
-  --chart-grid-left: 12px;
+  --chart-grid-top: 28px;         /* i quattro margini del disegno dentro il riquadro, numeri degli */
+  --chart-grid-right: 8px;        /* assi compresi: in alto il posto per l'etichetta del punto scelto, */
+  --chart-grid-bottom: 0px;       /* a sinistra e in basso solo le tacche (più --chart-label-gap) */
+  --chart-grid-left: 0px;
   --chart-link-opacity: 0.58;     /* i flussi del sankey */
   --chart-band-names: 480px;      /* sotto: i nomi dei governi escono dalle fasce */
   --chart-narrow: 520px;          /* sotto: barre sottili */
   --chart-stack-names: 560px;     /* sotto: niente nomi dentro i tasselli */
   --chart-compact: 600px;         /* sotto: nomi abbreviati, margini stretti, meno tacche */
-  --chart-wide: 700px;            /* sopra: gli assi del tempo chiedono più tacche */
-  --chart-height: clamp(250px, 34vw, 380px);       /* la serie storica dentro una scheda */
-  --chart-height-stage: clamp(280px, 24vw, 360px); /* il palco degli esploratori */
+  --chart-wide: 700px;            /* sopra: gli assi del tempo segnano anche i mezzi decenni */
+  --chart-height: clamp(240px, 34vw, 380px);       /* la serie storica dentro una scheda: 240px sul telefono */
+  --chart-height-stage: clamp(240px, 24vw, 360px); /* il palco degli esploratori: 240px sul telefono */
+  --chart-label-below: 18px;      /* la linea di base del primo valore, sotto il centro del suo punto */
+  --chart-label-above: 12px;      /* la linea di base dell'etichetta del punto scelto, sopra il centro */
+  --chart-label-gap: 8px;         /* fra le tacche e il disegno; un anno più vicino di così a un altro cade */
+  --chart-list-row: 54px;         /* una riga dell'elenco per voci (.bar-row): 6 + 20 di testo + 6 + barra + 8 */
+  --chart-list-bar: 14px;         /* la barra dell'elenco per voci, dritta sullo zero */
+  --chart-dot-head: 24px;         /* il grafico a punti per voce di /europa: la riga delle intestazioni, */
+  --chart-dot-row: 30px;          /* una riga per voce (nome sopra, punti sotto), */
+  --chart-dot-foot: 20px;         /* i numeri dell'asse, */
+  --chart-dot-column: 40px;       /* le due colonne dei valori (Italia, UE-27), */
+  --chart-dot-column-gap: 14px;   /* lo spazio fra le due colonne */
+  --chart-dot-gap: 12px;          /* e fra le colonne e il disegno */
 
   /* ---------------------------------------------------------------- testo dentro un riempimento
      Il testo che sta SOPRA una tinta piena del sito, non sopra una superficie. Erano la parola
@@ -1526,13 +1538,16 @@ a.term-link { padding-block: 12px; }
 
 /* L'elenco per voci della scheda leggera (categoryListStage in app/charts.ts): una riga per voce con
    nome, cifra e barra, e la riga è il pulsante. Prima del tocco tutte le barre nel
-   primario; la voce toccata è una scelta fra i dati, quindi --selected (D17). Altezze in righe fisse
-   (20px di testo, 18px di barra), così la sagoma di attesa le sa contare. */
-.bar-rows { width: min(100%, 1020px); margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
-.bar-row { width: 100%; min-height: 44px; padding: 8px 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 6px 12px; border: 0; border-radius: var(--radius); color: var(--ink); background: transparent; font: inherit; font-size: 14px; line-height: 20px; text-align: left; cursor: pointer; }
+   primario; la voce toccata è una scelta fra i dati, quindi --selected (D17). Altezze in righe fisse,
+   --chart-list-row (54px): 6px sopra il testo, 20px di testo, 6px, la barra da --chart-list-bar
+   (14px), 8px in fondo; resta un bottone più alto dei 44px di un tocco. Sulla riga la quota in
+   inchiostro 600, che è la risposta, e l'importo dopo il punto in grigio 400 (<small>), così si
+   legge prima la quota. Prima la riga era alta 64px con una barra da 18. */
+.bar-rows { width: min(100%, 1020px); margin: 0; padding: 0; list-style: none; display: grid; gap: 0; }
+.bar-row { width: 100%; min-height: var(--chart-list-row); padding: 6px 0 8px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 6px 12px; border: 0; border-radius: var(--radius); color: var(--ink); background: transparent; font: inherit; font-size: 14px; line-height: 20px; text-align: left; cursor: pointer; }
 .bar-row-name { font-weight: 700; }
 .bar-row-figure { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.bar-row-track { grid-column: 1 / -1; height: var(--chart-bar-compact); display: block; overflow: hidden; background: var(--track-fill); border-radius: 0 var(--radius) var(--radius) 0; }
+.bar-row-track { grid-column: 1 / -1; height: var(--chart-list-bar); display: block; overflow: hidden; background: var(--track-fill); border-radius: 0 var(--radius) var(--radius) 0; }
 .bar-row-bar { height: 100%; display: block; background: var(--primary); border-radius: 0 var(--radius) var(--radius) 0; }
 .bar-row[aria-pressed="true"] .bar-row-bar { background: var(--selected); }
 .bar-row[aria-pressed="true"] .bar-row-name { text-decoration: underline; text-underline-offset: 3px; }
@@ -1808,7 +1823,8 @@ i.mix-financial { background: var(--stack-3); }
    grassetto alzava ogni sua riga di quasi un pixel, e quando arrivava Titillium la frase si
    accorciava e spostava la pagina (4px su /europa a 1280, con una risposta di sei righe). Con i
    caratteri caricati la resa non cambia. */
-.section-heading > p b { color: var(--ink); line-height: 1; }.theme-strip { display: grid; grid-template-columns: repeat(6, 1fr); border-block: 1px solid var(--line); }
+.section-heading > p b { color: var(--ink); line-height: 1; }
+.theme-strip { display: grid; grid-template-columns: repeat(6, 1fr); border-block: 1px solid var(--line); }
 .theme-pill { min-height: 138px; padding: 20px 16px; display: flex; flex-direction: column; align-items: flex-start; border: 0; border-right: 1px solid var(--line); color: var(--ink); background: transparent; text-align: left; cursor: pointer; }
 .theme-pill:last-child { border-right: 0; }
 .theme-pill:hover { background: var(--surface-soft); }
@@ -2189,10 +2205,11 @@ dialog h3 { margin-top: 32px; }
    il debito, sono otto righe, e la sagoma ha già l'altezza delle barre che arrivano. */
 .europe-bars { height: calc(8 * var(--chart-row) + 55px); width: 100%; }
 .europe-history { height: 320px; width: 100%; }
-/* Il grafico a punti della spesa per funzione: dieci righe (le voci COFOG, un insieme chiuso) da 32px,
-   nome sopra e punti sotto, più la fila delle tacche. L'altezza la decide qui il foglio di stile, non
-   europe-spending.js: la sagoma ha già la misura del grafico che arriva. */
-.europe-dots { height: calc(10 * 32px + 26px); width: 100%; }
+/* Il grafico a punti della spesa per funzione: la riga delle intestazioni (l'unità, la chiave delle due
+   colonne), dieci righe (le voci COFOG, un insieme chiuso) da --chart-dot-row, nome sopra e punti sotto,
+   più la riga dei numeri dell'asse. L'altezza la decide qui il foglio di stile con le stesse variabili
+   che legge europe-spending.js: la sagoma ha già la misura del grafico che arriva (344px). */
+.europe-dots { height: calc(var(--chart-dot-head) + 10 * var(--chart-dot-row) + var(--chart-dot-foot)); width: 100%; }
 .europe-spending-table th[scope="row"] { white-space: normal; }
 .europe-spending-note { margin: 0; color: var(--muted); font-size: 14px; }
 .europe-details-output { display: grid; gap: 8px; min-width: 0; }

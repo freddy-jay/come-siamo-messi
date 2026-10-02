@@ -37,16 +37,23 @@ import {
 import { fillScrollTable, initChart, keepChartFitted } from "./chart-frame.ts";
 import {
   axisLine,
-  axisTicks,
   barRadius,
   barThickness,
   chartGrid,
   chartLine,
   chartName,
   chartTooltip,
-  gridLines,
+  firstValueLabel,
+  labelAlign,
+  pickedLabel,
+  type PlotSize,
   pointSize,
   selectedPoint,
+  seriesScale,
+  valueAxis,
+  type ValueAxisFormat,
+  yearAxisLabel,
+  yearLabels,
   seriesBreak
 } from "./chart-theme.ts";
 import { assertNever, must, mustBe } from "./errors.ts";
@@ -330,38 +337,59 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
     details.addEventListener("toggle", first);
   };
   const tooltipBase = chartTooltip(theme, "axis");
-  const categoryAxis = (years: readonly number[]): EChartsAxis => ({
-    type: "category",
-    data: years.map(String),
-    boundaryGap: true,
-    axisLine: axisLine(theme),
-    axisTick: { show: false },
-    axisLabel: { ...axisTicks(theme), hideOverlap: true }
+  // Gli anni sotto i due grafici: il primo, i decenni, l'ultimo (chart-theme.ts, yearLabels). bars
+  // per le barre della benzina, dove ogni anno sta al centro della sua colonna.
+  const categoryAxis = (years: readonly number[], width: number, bars = false): EChartsAxis => {
+    const count = years.length;
+    const shown = yearLabels(
+      theme,
+      years.map((when, index) => ({ year: when, at: bars ? (index + 0.5) / Math.max(1, count) : index / Math.max(1, count - 1) })),
+      width
+    );
+    return {
+      type: "category",
+      data: years.map(String),
+      boundaryGap: bars,
+      axisLine: axisLine(theme),
+      axisTick: { show: false },
+      axisLabel: { ...yearAxisLabel(theme), interval: (index: number): boolean => shown.has(index) }
+    };
+  };
+  // Il disegno stimato prima che ECharts lo disponga: la tela meno tacche, margini e anni.
+  const plotOf = (chart: EChartsInstance | EChartsInstance<number>, right: number): PlotSize => ({
+    width: Math.max(0, chart.getWidth() - right - 2 * theme.chart.labelGap - theme.chart.fontSize * 2),
+    height: Math.max(0, chart.getHeight() - theme.chart.inset.top - 2 * theme.chart.labelGap - theme.chart.fontSize)
   });
-  const valueAxis = (formatter: (value: number) => string): EChartsAxis => ({
-    type: "value",
-    min: 0,
-    splitNumber: 4,
-    axisLabel: { ...axisTicks(theme), formatter },
-    splitLine: gridLines(theme)
-  });
+  // L'asse degli euro su 100 di lavoro e quello del prezzo al litro: l'unità una volta in cima.
+  const historyAxis: ValueAxisFormat = { unit: t`€ su 100`, tick: value => integer.format(value), value: value => oneDecimal.format(value) };
+  const litreAxis: ValueAxisFormat = { unit: t`€ al litro`, tick: value => rateFormat.format(value), value: value => twoDecimals.format(value) };
   const dot = (color: string): string => `<i class="journey-dot" style="--dot:${color}" aria-hidden="true"></i>`;
   const cell = (label: string, value: string, className = ""): string =>
     `<td data-label="${escapeHtml(label)}"${className ? ` class="${className}"` : ""}>${value}</td>`;
-  const pickedPoints = (points: readonly (readonly [number, number | null])[]): readonly EChartsMarkPointItem[] =>
-    points.flatMap(([index, value]) =>
-      index < 0 || value === null
-        ? []
-        : [
-            {
-              coord: [index, value] as const,
-              symbol: "circle",
-              symbolSize: pointSize(theme, "selected"),
-              itemStyle: selectedPoint(theme),
-              label: { show: false }
-            }
-          ]
-    );
+  // Il primo anno e l'anno scelto scritti sulla linea (chart-theme.ts): il primo sotto il suo punto,
+  // che non si disegna; l'anno scelto sopra il punto scelto, «anno · valore» senza unità.
+  const lineMarks = (
+    first: readonly [number, number | null],
+    picked: readonly [number, number | null],
+    pickedYear: number,
+    count: number,
+    format: ValueAxisFormat
+  ): readonly EChartsMarkPointItem[] => [
+    ...(first[0] < 0 || first[1] === null || first[0] === picked[0]
+      ? []
+      : [{ coord: [first[0], first[1]] as const, symbol: "circle", symbolSize: 0, label: firstValueLabel(theme, format.value(first[1])) }]),
+    ...(picked[0] < 0 || picked[1] === null
+      ? []
+      : [
+          {
+            coord: [picked[0], picked[1]] as const,
+            symbol: "circle",
+            symbolSize: pointSize(theme, "selected"),
+            itemStyle: selectedPoint(theme),
+            label: pickedLabel(theme, `${pickedYear} · ${format.value(picked[1])}`, labelAlign(picked[0] / Math.max(1, count - 1)))
+          }
+        ])
+  ];
 
   // ---------------------------------------------------------------- 1. il viaggio di 100 euro
   const value = journey(snapshot, CASE, "average", year);
@@ -454,6 +482,9 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
     const chart = chartOn("[data-history-chart]");
     if (chart === null) return;
     const firstYear = must(years[0], "primo anno");
+    const plot = plotOf(chart, 56);
+    const caseValues = PAGE_CASE_IDS.flatMap(id => seriesOf(id).filter((point): point is number => point !== null));
+    const scale = seriesScale(theme, seriesOf(CASE), caseValues, true, historyAxis, plot);
     chart.setOption(
       {
         animation: false,
@@ -468,8 +499,8 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
             }).join("<br>")}`;
           }
         },
-        xAxis: categoryAxis(years),
-        yAxis: valueAxis(point => euros(point)),
+        xAxis: categoryAxis(years, plot.width),
+        yAxis: valueAxis(theme, scale, { unit: historyAxis.unit, tick: historyAxis.tick }),
         series: PAGE_CASE_IDS.map((id): EChartsSeries => ({
           id,
           name: caseName(id),
@@ -485,10 +516,7 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
           ...(id === CASE
             ? {
                 markPoint: {
-                  data: pickedPoints([
-                    [years.indexOf(firstYear), valueIn(id, firstYear)],
-                    [years.indexOf(year), valueIn(id, year)]
-                  ])
+                  data: lineMarks([years.indexOf(firstYear), valueIn(id, firstYear)], [years.indexOf(year), valueIn(id, year)], year, years.length, historyAxis)
                 }
               }
             : {}),
@@ -592,6 +620,16 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
     // L'anno scelto ha il filo del colore della selezione, le altre barre quello del fondo.
     const edge = (index: number): string => (fuelYears[index]?.year === selected ? theme.selected : theme.card);
     const thickness = barThickness(theme, chart.getWidth());
+    const plot = plotOf(chart, theme.chart.inset.right);
+    const litreScale = seriesScale(
+      theme,
+      litres.map(item => item.product + item.taxes),
+      [],
+      true,
+      litreAxis,
+      plot,
+      false
+    );
     chart.setOption(
       {
         animation: false,
@@ -606,8 +644,12 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
             return `<b>${when}</b><br>${t`Prezzo`}: <b>${cents(item.price)}</b><br>${dot(theme.aggregateGrey)}${t`Prodotto e distribuzione`}: ${cents(item.product)}<br>${dot(theme.primary)}${t`Accisa e IVA`}: ${cents(item.taxes)} (${percent(item.taxShare)})`;
           }
         },
-        xAxis: categoryAxis(fuelYears.map(item => item.year)),
-        yAxis: valueAxis(point => cents(point)),
+        xAxis: categoryAxis(
+          fuelYears.map(item => item.year),
+          plot.width,
+          true
+        ),
+        yAxis: valueAxis(theme, litreScale, { unit: litreAxis.unit, tick: litreAxis.tick }),
         series: [
           {
             id: "product",

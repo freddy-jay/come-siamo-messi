@@ -15,6 +15,10 @@ import {
   tileFill,
   tileRadius,
   tileSeam,
+  unitAxisLabel,
+  valueAxis,
+  valueScale,
+  yearLabels,
   zeroLine
 } from "../src/site/chart-theme.ts";
 import type { Theme } from "../src/site/theme.ts";
@@ -88,7 +92,6 @@ const THEME: Readonly<Theme> = {
   pointerInverse: "pointerInverse",
   elevationMedium: "elevationMedium",
   fontSans: "fontSans",
-  fontMono: "fontMono",
   sankey: {
     node: { taxRevenue: "tax", otherRevenue: "other", currentSpending: "current", capitalSpending: "capital", surplus: "surplus" },
     ramp: {
@@ -110,31 +113,101 @@ const THEME: Readonly<Theme> = {
     pointSelected: 11,
     pointFocus: 7,
     pointPeer: 5,
+    pointAggregate: 9,
     ring: 2,
     bar: 22,
     barCompact: 18,
     row: 42,
     stack: 72,
     radius: 4,
-    inset: { top: 24, right: 16, bottom: 8, left: 12 },
+    inset: { top: 28, right: 8, bottom: 0, left: 0 },
     linkOpacity: 0.58,
     bandNames: 480,
     narrow: 520,
     stackNames: 560,
     compact: 600,
-    wide: 700
+    wide: 700,
+    labelBelow: 18,
+    labelAbove: 12,
+    labelGap: 8,
+    dot: { head: 24, row: 30, foot: 20, column: 40, columnGap: 14, gap: 12 }
   }
 };
 
-void test("il testo dei grafici: nomi in Titillium 600 o 700, tacche in Roboto Mono 400, colonne di valori in Titillium 600", () => {
+void test("il testo dei grafici è tutto in Titillium: nomi 600 o 700, tacche 400, colonne di valori 600", () => {
   assert.deepEqual(chartName(THEME), { color: "ink", fontFamily: "fontSans", fontSize: 12, fontWeight: 600 });
   assert.equal(chartName(THEME, true).fontWeight, 700, "il soggetto (l'Italia, la voce scelta) è in 700");
-  assert.deepEqual(chartNumber(THEME), { color: "axisText", fontFamily: "fontMono", fontSize: 12, fontWeight: 400 });
+  assert.deepEqual(
+    chartNumber(THEME),
+    { color: "axisText", fontFamily: "fontSans", fontSize: 12, fontWeight: 400 },
+    "le tacche erano in Roboto Mono: «400 mld» prendeva 58px di margine a 390px"
+  );
   assert.deepEqual(
     chartNumber(THEME, true),
     { color: "ink", fontFamily: "fontSans", fontSize: 12, fontWeight: 600 },
     "in Roboto Mono la virgola prendeva una casella intera: «+52 , 5»"
   );
+});
+
+void test("la scala dell'asse: 3 o 4 righe, il passo è il numero tondo più vicino a un terzo, l'asse sale del 6% sopra il dato", () => {
+  // La spesa pensionistica 1990-2024 della tavola «Grafici più puliti»: da 90,2 a 350,4 mld €.
+  const pensions = valueScale(90.2, 350.4);
+  assert.equal(pensions.min, 0, "gli importi partono da zero");
+  assert.equal(pensions.interval, 100);
+  assert.equal(pensions.top, 300, "la tacca più alta, sotto cui sta l'unità");
+  assert.ok(Math.abs(pensions.max - 371.4) < 0.1, `l'asse arriva al massimo più il 6%: ${pensions.max}`);
+  assert.equal(pensions.maxIsTick, false, "sopra il 300 la riga del massimo non si disegna");
+  // Il debito in % del PIL fino a 155: righe a 0, 50, 100, 150.
+  assert.deepEqual([valueScale(40, 155).interval, valueScale(40, 155).top], [50, 150]);
+  // Un tasso che non parte da zero: dal multiplo del passo sotto il minimo.
+  const rate = valueScale(21, 23.5, false);
+  assert.equal(rate.interval, 1);
+  assert.equal(rate.min, 20);
+  assert.equal(rate.top, 23);
+  // Un saldo negativo: lo zero è una tacca, e le righe restano 3 o 4.
+  const balance = valueScale(-60, 10);
+  const lines = Math.round((balance.top - balance.min) / balance.interval) + 1;
+  assert.ok(lines >= 3 && lines <= 4, `righe: ${lines}`);
+  assert.equal(((balance.min % balance.interval) + balance.interval) % balance.interval, 0, "lo zero cade su una riga");
+  // L'asse che finisce su una tacca (il grafico a punti di /europa): da 0 a 30, passo 10.
+  const dots = valueScale(0, 21.3, true, "tick");
+  assert.deepEqual([dots.min, dots.max, dots.interval, dots.maxIsTick], [0, 30, 10, true]);
+});
+
+void test("l'unità sta una volta sola, sopra la tacca più alta; le altre tacche sono numeri nudi; niente linea d'asse", () => {
+  const scale = valueScale(90.2, 350.4);
+  const tick = (value: number): string => String(value);
+  const label = unitAxisLabel(THEME, scale, "mld €", tick);
+  assert.equal(label.formatter(100), "100");
+  assert.equal(label.formatter(300), "{unit|mld €}\n{tick|300}\n{tick|}", "tre righe: unità, numero, riga vuota, così il numero resta sulla sua riga");
+  const unit = must(label.rich["unit"], "lo stile dell'unità");
+  assert.equal(unit.align, "left", "l'unità comincia dove comincia il numero");
+  assert.ok(Math.abs((unit.width ?? 0) - 3 * 0.56 * 12) < 0.01, "la riga dell'unità è larga quanto «300»: il margine non cresce");
+  const axis = valueAxis(THEME, scale, { unit: "mld €", tick });
+  const ticks = must(axis.axisLabel, "le tacche dell'asse");
+  assert.equal(axis.axisLine?.show, false, "nessuna linea d'asse");
+  assert.equal(axis.axisTick?.show, false, "nessuna tacca");
+  assert.equal(axis.splitLine?.showMaxLine, false, "la riga del massimo (371,4) non si disegna");
+  assert.equal(ticks.showMaxLabel, false);
+  assert.equal(ticks.fontFamily, "fontSans");
+});
+
+void test("gli anni sull'asse: il primo, i decenni, l'ultimo; un decennio a meno di 8px da un vicino cade", () => {
+  const years = Array.from({ length: 35 }, (_, index) => 1990 + index);
+  const at =
+    (count: number) =>
+    (_: number, index: number): number =>
+      index / (count - 1);
+  const candidates = years.map((year, index) => ({ year, at: at(years.length)(year, index) }));
+  const shown = [...yearLabels(THEME, candidates, 287)].map(index => years[index]);
+  assert.deepEqual(shown, [1990, 2000, 2010, 2024], "a 390px il 2020 cederebbe il posto al 2024");
+  const wide = [...yearLabels(THEME, candidates, 980)].map(index => years[index]);
+  assert.deepEqual(wide, [1990, 1995, 2000, 2005, 2010, 2015, 2020, 2024], "sul computer anche i mezzi decenni");
+  // I trimestri: un'etichetta per anno tondo, sul suo primo trimestre.
+  const quarters = Array.from({ length: 104 }, (_, index) => 2000 + Math.floor(index / 4));
+  const quarterCandidates = quarters.map((year, index) => ({ year, at: index / (quarters.length - 1) }));
+  const quarterShown = [...yearLabels(THEME, quarterCandidates, 300)].map(index => quarters[index]);
+  assert.deepEqual(quarterShown, [2000, 2010, 2020, 2025]);
 });
 
 void test("un tooltip solo: fondo della scheda, filo grigio, raggio del sito; il cursore c'è solo sulle serie nel tempo", () => {

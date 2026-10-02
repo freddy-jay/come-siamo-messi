@@ -28,7 +28,7 @@ import {
 import type { InequalityPoint, InequalitySceneId, InequalitySnapshot, PlaygroundController, SceneSelection, SceneView } from "../types.ts";
 import { cardToScrollTo, type SceneUrlValues } from "./chart-state.ts";
 import { lightChartStage, mountStageTimeLine, type TimeLinePoint } from "./charts.ts";
-import { axisNumberFormatter, escapeHtml, formatDate } from "./format.ts";
+import { escapeHtml, formatDate, plainAxis } from "./format.ts";
 import { LOCALE_TAG, t } from "./i18n.ts";
 import { type PlaygroundScene, holdCardInView, metric, metricFigure, mountPlayground, unavailableScene } from "./playground.ts";
 
@@ -149,7 +149,7 @@ function renderGiniScene(ctx: AppContext): SceneView {
     mount: stage => {
       mountStageTimeLine(ctx, stage, timePoints(italy), year, {
         formatValue: value => valueFormat.format(value),
-        shortFormat: value => axisNumberFormatter.format(value),
+        axis: plainAxis(t`indice`, 1, valueFormat),
         // Da zero: con l'asse adattivo uno spostamento di un punto riempirebbe l'altezza della tela e
         // sembrerebbe un crollo; l'indice va da 0 a 100.
         zeroBased: true,
@@ -157,7 +157,6 @@ function renderGiniScene(ctx: AppContext): SceneView {
         anatomy: true,
         seriesName: t`Italia`,
         reference: { name: t`UE-27`, points: timePoints(data.gini.eu27), missingNote: unionMissingNote(data.gini.eu27) },
-        pointLabel: value => valueFormat.format(value),
         tableFormat: value => valueFormat.format(value),
         valueLabel: t`Italia`,
         ariaTitle: t`Indice di Gini del reddito in Italia e nell’UE-27 dal ${first.year} al ${last}`,
@@ -211,14 +210,13 @@ function renderPovertyScene(ctx: AppContext): SceneView {
     mount: stage => {
       mountStageTimeLine(ctx, stage, timePoints(italy), year, {
         formatValue: percent,
-        shortFormat: value => `${axisNumberFormatter.format(value)}%`,
+        axis: plainAxis(t`%`),
         // Una quota parte da zero, come tutte le quote del portale.
         zeroBased: true,
         share: true,
         anatomy: true,
         seriesName: t`Italia`,
         reference: { name: t`UE-27`, points: timePoints(data.poverty.eu27), missingNote: unionMissingNote(data.poverty.eu27) },
-        pointLabel: percent,
         tableFormat: percent,
         valueLabel: t`Italia`,
         ariaTitle: t`Persone a rischio di povertà in Italia e nell’UE-27 dal ${first.year} al ${last}, in percentuale della popolazione`,

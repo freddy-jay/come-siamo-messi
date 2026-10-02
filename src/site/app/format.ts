@@ -6,8 +6,9 @@ import { LANG, LOCALE_TAG, t } from "./i18n.ts";
 // L'escape dell'HTML e l'accento rimesso alle etichette BDAP stanno in src/site/text.ts,
 // foglia senza dipendenze condivisa con le pagine. Qui si ri-esportano perché le schede
 // del catalogo e delle analisi li chiedono da sempre a questo modulo.
-import { escapeHtml, escapeLabel, numberFormat, tidyLabel } from "../text.ts";
+import { escapeHtml, escapeLabel, numberFormat, tidyLabel, type NumberFormat } from "../text.ts";
 import { billions, compactMoney, percentArticle, personRound, type MoneyFormatters } from "../leads.ts";
+import type { ValueAxisFormat } from "../chart-theme.ts";
 
 export { escapeHtml, escapeLabel, tidyLabel };
 
@@ -26,6 +27,10 @@ export const decimalFormatter = numberFormat(LOCALE_TAG, { minimumFractionDigits
 // Le tacche dell'asse verticale sono numeri di riferimento, non misure: il decimale
 // sempre a zero ("0,0 mld", "350,0 mld") è rumore ripetuto su ogni riga della griglia.
 export const axisNumberFormatter = numberFormat(LOCALE_TAG, { maximumFractionDigits: 1 });
+
+// Le cifre intere scritte sulla linea di un conteggio («2035 · 925» mila persone): arrotondate, senza
+// i decimali che numberFormatter lascerebbe passare («925,422»).
+export const integerFormatter = numberFormat(LOCALE_TAG, { maximumFractionDigits: 0 });
 
 // Gli snapshot lasciano passare null dove il dato non è pubblicato, e un conto può finire
 // a NaN: i formattatori rispondono "n.d." invece di stampare "NaN". È lo stesso controllo
@@ -123,17 +128,29 @@ export function formatPersonRound(value: number | null | undefined): string {
   return personRound(t, MONEY_FORMATTERS, value);
 }
 
-// Le tacche dell'asse di un conteggio di persone: per esteso ("17.400.000") si prendono un
-// quinto della larghezza a 390px e dicono l'unità da nessuna parte.
-export function personAxisLabel(value: number): string {
-  return t`${decimalFormatter.format(value / 1_000_000)}\u00a0mln`;
+// L'asse dei valori di una serie (chart-theme.ts, ValueAxisFormat): l'unità scritta una volta in
+// cima, le tacche come numeri nudi («0 100 200 300»), la cifra sulla linea con un decimale («350,4»).
+// Per gli importi l'unità la sceglie il valore più grande disegnato, come formatCompactMoney: una
+// serie che arriva a 350 miliardi si legge in «mld €», un patrimonio familiare in «mila €».
+export function moneyAxis(values: readonly (number | null | undefined)[]): ValueAxisFormat {
+  const largest = Math.max(0, ...values.filter(isFiniteNumber).map(value => Math.abs(value)));
+  const [unit, divisor] =
+    largest >= 1_000_000_000 ? [t`mld €`, 1_000_000_000] : largest >= 1_000_000 ? [t`mln €`, 1_000_000] : largest >= 10_000 ? [t`mila €`, 1_000] : [t`€`, 1];
+  return {
+    unit,
+    tick: value => axisNumberFormatter.format(value / divisor),
+    value: value => (divisor === 1 ? numberFormatter.format(Math.round(value)) : decimalFormatter.format(value / divisor))
+  };
 }
 
-// Le tacche degli importi devono essere numeri tondi: "350,0 mld €" ripete sette volte un
-// decimale sempre a zero e l'unità, e a 390px quella colonna è larghezza rubata al disegno.
-export function billionsAxisLabel(value: number): string {
-  const billions = value / 1_000_000_000;
-  return t`${Number.isInteger(billions) ? numberFormatter.format(billions) : decimalFormatter.format(billions)}\u00a0mld`;
+// L'asse di una misura che non è un importo: l'unità data («% del PIL», «punti», «mln»), divisor
+// per scrivere le tacche in quell'unità (i conteggi di persone in milioni).
+export function plainAxis(unit: string, divisor = 1, valueFormatter: NumberFormat = decimalFormatter): ValueAxisFormat {
+  return {
+    unit,
+    tick: value => axisNumberFormatter.format(value / divisor),
+    value: value => valueFormatter.format(value / divisor)
+  };
 }
 
 // "il 50%" ma "l'81%": l'articolo segue il suono del numero letto ad alta voce
