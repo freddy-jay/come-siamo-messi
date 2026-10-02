@@ -15,11 +15,13 @@ import { numberFormat, tidyLabel, type NumberFormat } from "./text.ts";
 import type {
   CatalogIndexSnapshot,
   ComeVaSnapshot,
+  DebtHoldersRow,
   DebtSnapshot,
   ExecutionSnapshot,
   IncomeBand,
   IncomeSnapshot,
   PensionsSnapshot,
+  StateAccountSnapshot,
   Translate,
   WealthCoverage,
   WealthSnapshot
@@ -448,9 +450,10 @@ export function debtProvisionalNote(t: Translate, flags: Readonly<Record<string,
   return keys.some(key => flags?.[key] === "p") ? t` · dato provvisorio, Eurostat può ancora rivederlo` : "";
 }
 
-// La quota del debito sul PIL dell'anno scelto: la vista di partenza della prima scheda.
+// La quota del debito sul PIL dell'anno scelto: la risposta della prima scheda. Nella scheda leggera
+// (D38) l'etichetta dice anno e misura insieme; la nota resta solo per un dato provvisorio.
 export function debtShareFigure(t: Translate, formatters: MoneyFormatters, year: number, share: number, provisional: string): CardFigure {
-  return { label: `${year}`, value: `${formatters.decimal.format(share)}%`, note: t`quota del debito pubblico sul PIL` + provisional };
+  return { label: t`${year}, debito in % del PIL`, value: `${formatters.decimal.format(share)}%`, note: provisional.replace(/^ · /, "") };
 }
 
 export function debtCardFigure(t: Translate, formatters: MoneyFormatters, data: DebtSnapshot): CardFigure | null {
@@ -494,4 +497,57 @@ export function executionCardFigure(t: Translate, formatters: MoneyFormatters, d
         ? t`spese finali, pagato di competenza`
         : t`su 100 euro autorizzati, ${formatters.decimal.format(unspentShare)} non sono stati pagati nell’anno: calcolo del portale`
   };
+}
+
+// /debito-pubblico, «Quanto ci costano gli interessi?»: la spesa per interessi che il bilancio dello
+// Stato autorizza nell'anno scelto (previsione definitiva, BDAP), come pubblicata.
+export function debtInterestFigure(t: Translate, formatters: MoneyFormatters, year: number, value: number, valueNote: string): CardFigure {
+  return { label: t`${year}, interessi nel bilancio dello Stato`, value: billions(t, formatters, value), note: valueNote };
+}
+
+export function debtInterestCardFigure(t: Translate, formatters: MoneyFormatters, data: StateAccountSnapshot): CardFigure | null {
+  const row = data.series.filter(item => Number.isFinite(item.actual.interestSpending) && item.actual.interestSpending > 0).at(-1);
+  return row === undefined ? null : debtInterestFigure(t, formatters, row.year, row.actual.interestSpending, "");
+}
+
+// /debito-pubblico, «Chi possiede il debito?»: i sei detentori che Eurostat pubblica, con il nome corto
+// della riga. Li legge anche app/debt.ts, così la riga e la risposta scritta nell'HTML dicono lo stesso nome.
+export const DEBT_HOLDER_KEYS = ["centralBank", "otherBanks", "otherFinancial", "householdsOther", "nonFinancialCorp", "restOfWorld"] as const;
+export type DebtHolderKey = (typeof DEBT_HOLDER_KEYS)[number];
+
+export function debtHolderShort(t: Translate, key: DebtHolderKey): string {
+  switch (key) {
+    case "centralBank":
+      return t`Banca d’Italia`;
+    case "otherBanks":
+      return t`Banche italiane`;
+    case "otherFinancial":
+      return t`Assicurazioni e fondi`;
+    case "householdsOther":
+      return t`Famiglie italiane`;
+    case "nonFinancialCorp":
+      return t`Imprese italiane`;
+    case "restOfWorld":
+      return t`Investitori esteri`;
+  }
+}
+
+// La risposta: il detentore più grande dell'anno e la sua quota sulla somma dei sei (calcolo del
+// portale, lo stesso cento per cento delle righe). Il nome sta nell'etichetta, minuscolo dopo l'anno.
+export function debtHoldersFigure(t: Translate, formatters: MoneyFormatters, row: DebtHoldersRow): CardFigure {
+  const total = DEBT_HOLDER_KEYS.reduce((sum, key) => sum + row[key], 0);
+  const largest = DEBT_HOLDER_KEYS.reduce<DebtHolderKey>((best, key) => (row[key] > row[best] ? key : best), "restOfWorld");
+  // Dentro la frase il nome perde la maiuscola («investitori esteri»), tranne la Banca d'Italia.
+  const name = debtHolderShort(t, largest);
+  const inSentence = largest === "centralBank" ? name : name.charAt(0).toLocaleLowerCase() + name.slice(1);
+  return {
+    label: t`${row.year}, ${inSentence}: il gruppo più grande`,
+    value: `${formatters.decimal.format((row[largest] / total) * 100)}%`,
+    note: ""
+  };
+}
+
+export function debtHoldersCardFigure(t: Translate, formatters: MoneyFormatters, data: DebtSnapshot): CardFigure | null {
+  const row = data.holders.filter(item => DEBT_HOLDER_KEYS.every(key => Number.isFinite(item[key]))).at(-1);
+  return row === undefined ? null : debtHoldersFigure(t, formatters, row);
 }

@@ -24,6 +24,8 @@ import {
   catalogLead,
   debtCardAnswer,
   debtCardFigure,
+  debtHoldersCardFigure,
+  debtInterestCardFigure,
   debtLead,
   type EuroJourneyLead,
   euroJourneyLead,
@@ -56,6 +58,7 @@ import {
   isExecutionSnapshot,
   isIncomeSnapshot,
   isPensionsSnapshot,
+  isStateAccountSnapshot,
   isTerritorialAccountsSnapshot,
   isWealthSnapshot
 } from "../src/site/types.ts";
@@ -161,7 +164,12 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   ...lightCardLeads("pensions-funding-card", ({ t, locale }) =>
     pensionsFundingCardFigure(t, moneyFormatters(locale), snapshot("pensions.json", isPensionsSnapshot))
   ),
-  ...cardLeads("debt-card", ({ t, locale }) => debtCardFigure(t, moneyFormatters(locale), snapshot("debt.json", isDebtSnapshot))),
+  // /debito-pubblico: le risposte delle tre schede leggere (D38).
+  ...lightCardLeads("debt-card", ({ t, locale }) => debtCardFigure(t, moneyFormatters(locale), snapshot("debt.json", isDebtSnapshot))),
+  ...lightCardLeads("debt-interest-card", ({ t, locale }) =>
+    debtInterestCardFigure(t, moneyFormatters(locale), snapshot("state-account.json", isStateAccountSnapshot))
+  ),
+  ...lightCardLeads("debt-holders-card", ({ t, locale }) => debtHoldersCardFigure(t, moneyFormatters(locale), snapshot("debt.json", isDebtSnapshot))),
   ...cardLeads("wealth-card", ({ t, locale }) => wealthCardFigure(t, moneyFormatters(locale), snapshot("wealth.json", isWealthSnapshot))),
   ...cardLeads("execution-card", ({ t, locale }) => executionCardFigure(t, moneyFormatters(locale), snapshot("execution.json", isExecutionSnapshot))),
   // /regioni: la risposta e le due cifre di contorno, dentro la sagoma della prima scheda.
