@@ -412,7 +412,11 @@ export function labourCaption(t: Translate, key: LabourKey): string {
       : key === "unemployed"
         ? t`Disoccupati: chi non lavora e cerca lavoro (da 15 a 74 anni), dati Eurostat destagionalizzati.`
         : t`Inattivi: chi non lavora e non cerca lavoro (da 15 a 64 anni), dati Eurostat non destagionalizzati.`;
-  return `${who} ${t`Tocca una fascia per scegliere il governo; la variazione è un calcolo del portale.`}`;
+  // Sugli occupati il grafico porta anche la nota sul salto più ampio (chart-notes.ts): la riga dice
+  // che anche quella è un calcolo del portale.
+  return key === "employed"
+    ? `${who} ${t`Tocca una fascia per scegliere il governo; variazione e nota sul grafico sono calcoli del portale.`}`
+    : `${who} ${t`Tocca una fascia per scegliere il governo; la variazione è un calcolo del portale.`}`;
 }
 
 // /crescita: la risposta è l'Italia; la UE-27 è la cifra di contorno, con il suo periodo: se la serie

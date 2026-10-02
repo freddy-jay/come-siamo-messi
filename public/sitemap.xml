@@ -100,6 +100,8 @@
   <url><loc>https://www.comesiamomessi.it/en/europa</loc><lastmod>2026-09-09</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.comesiamomessi.it/redditi</loc><lastmod>2026-09-09</lastmod><changefreq>yearly</changefreq><priority>0.8</priority></url>
   <url><loc>https://www.comesiamomessi.it/en/redditi</loc><lastmod>2026-09-09</lastmod><changefreq>yearly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.comesiamomessi.it/disuguaglianza</loc><lastmod>2026-10-02</lastmod><changefreq>yearly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.comesiamomessi.it/en/disuguaglianza</loc><lastmod>2026-10-02</lastmod><changefreq>yearly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.comesiamomessi.it/regioni</loc><lastmod>2026-09-09</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://www.comesiamomessi.it/en/regioni</loc><lastmod>2026-09-09</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.comesiamomessi.it/lavoro</loc><lastmod>2026-09-09</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
@@ -110,4 +112,6 @@
   <url><loc>https://www.comesiamomessi.it/en/pressione-fiscale</loc><lastmod>2026-09-09</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.comesiamomessi.it/vocabolario</loc><lastmod>2026-09-30</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.comesiamomessi.it/en/vocabolario</loc><lastmod>2026-09-30</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://www.comesiamomessi.it/in-un-grafico</loc><lastmod>2026-10-02</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.comesiamomessi.it/en/in-un-grafico</loc><lastmod>2026-10-02</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
 </urlset>

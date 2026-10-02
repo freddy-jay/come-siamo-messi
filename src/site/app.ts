@@ -32,6 +32,7 @@ import {
   isEuropeWireSnapshot,
   isExecutionSnapshot,
   isHouseholdsSnapshot,
+  isInequalitySnapshot,
   isInflationSnapshot,
   isPensionsSnapshot,
   isStateAccountSnapshot,
@@ -145,6 +146,8 @@ function repaintPage(context: AppContext): void {
   // sono dei colori, non dei numeri. Lo scontrino delle tasse si ridisegna dal suo modulo
   // (initializeTaxes), che le altre pagine non caricano.
   if (elements.wealthPlacement) context.playgrounds.get("wealthLocator")?.render();
+  // /disuguaglianza: le tre schede esistono solo lì (initializeInequality); il tema ne cambia i colori.
+  context.playgrounds.get("inequality")?.render();
 }
 
 function bindEvents(context: AppContext): void {
@@ -327,6 +330,7 @@ function bindEvents(context: AppContext): void {
   context.playgrounds.get("debt")?.bind();
   context.playgrounds.get("wealth")?.bind();
   context.playgrounds.get("wealthLocator")?.bind();
+  context.playgrounds.get("inequality")?.bind();
   // Le schede-missione (pensioni e interessi) sono gestite da ECharts:
   // click, trascinamento e tooltip arrivano dagli eventi della libreria.
 }
@@ -634,6 +638,27 @@ async function initializeWealth(context: AppContext): Promise<void> {
   }
 }
 
+// /disuguaglianza: come per la ricchezza, i dati partono, il modulo della pagina arriva con
+// import() (solo qui: page-start.ts lo precarica solo su questa pagina) e le tre schede nascono prima
+// dei dati. Niente euro in pagina, quindi niente indice dei prezzi e niente interruttore.
+async function initializeInequality(context: AppContext): Promise<void> {
+  const { state } = context;
+  try {
+    const data = fetchJson("/data/inequality.json", isInequalitySnapshot);
+    const { createInequalityPlayground, inequalityScenes, renderInequalityExplorer, restoreInequalityLocation } = await import("./app/inequality.ts");
+    context.playgrounds.set("inequality", createInequalityPlayground(context));
+    state.inequality = await data;
+    const requestedScene = new URLSearchParams(window.location.search).get("scene");
+    const scene = inequalityScenes.find(item => item.id === requestedScene);
+    if (scene) state.inequalitySceneId = scene.id;
+    bindEvents(context);
+    renderInequalityExplorer(context);
+    restoreInequalityLocation();
+  } finally {
+    releaseWaitingCards();
+  }
+}
+
 // Pagina "Che cosa vuol dire?": il vocabolario ha un modulo suo, caricato solo qui come quelli
 // di redditi e regioni. Menu e tasti condivisi vivono in bindEvents; i dati degli esempi il
 // modulo li chiede da sé, e solo quando il lettore apre un esempio: la pagina si apre senza
@@ -643,6 +668,26 @@ async function initializeVocabulary(context: AppContext): Promise<void> {
   const root = mustBe(document.querySelector("[data-vocabulary]"), HTMLElement, "[data-vocabulary]");
   const { mountVocabulary } = await import("./vocabolario.ts");
   mountVocabulary(root, { t, locale: LOCALE_TAG, pages: NAV_LINKS, fetchJson });
+}
+
+// Pagina «Che cosa dicono i conti, in un grafico?»: sette fatti, uno per scheda. Qui i tre snapshot
+// delle schede in vista; quelli delle quattro schede dietro «Altri quattro fatti» li chiede il modulo
+// quando il lettore apre il dettaglio. Titoli e didascalie sono già nell'HTML (build-leads): il
+// modulo disegna i grafici e i dettagli, e si ridisegna al cambio di tema e quando ECharts arriva.
+async function initializeInsights(context: AppContext): Promise<void> {
+  bindEvents(context);
+  const root = mustBe(document.querySelector("[data-insights]"), HTMLElement, "[data-insights]");
+  const [stateAccount, comeVa, europeDebt, { mountInsights }] = await Promise.all([
+    fetchJson("/data/state-account.json", isStateAccountSnapshot),
+    fetchJson("/data/come-va.json", isComeVaSnapshot),
+    fetchJson("/data/europe-debt.json", isEuropeDebtSnapshot),
+    import("./in-un-grafico.ts")
+  ]);
+  const page = mountInsights(root, { stateAccount, comeVa, europeDebt }, { t, locale: LOCALE_TAG, fetchJson });
+  onThemeChange(page.redraw);
+  void echartsReady().then(() => {
+    page.redraw();
+  });
 }
 
 async function initializeIncomePage(context: AppContext): Promise<void> {
@@ -670,6 +715,9 @@ async function initialize(context: AppContext): Promise<void> {
       case "wealth":
         await initializeWealth(context);
         break;
+      case "inequality":
+        await initializeInequality(context);
+        break;
       case "execution":
         await initializeExecution(context);
         break;
@@ -684,6 +732,9 @@ async function initialize(context: AppContext): Promise<void> {
         break;
       case "vocabulary":
         await initializeVocabulary(context);
+        break;
+      case "insights":
+        await initializeInsights(context);
         break;
       // Europa, regioni e come-va montano il loro modulo a parte (initializeEuropeComparison e
       // le altre qui sotto), ma menu, hamburger e tasti condivisi vivono in bindEvents: senza
@@ -725,9 +776,35 @@ void initialize(ctx);
 // del debito pubblico resta comunque utilizzabile con i soli dati italiani. /europa legge
 // europe.json intero; il confronto dentro /debito-pubblico, fermo sul debito, legge la sua fetta
 // (europe-debt.json, 11 KB invece di 51): due funzioni, una per indirizzo, come in page-start.ts.
+// Su /europa la scheda della spesa per funzione ([data-europe-spending], europe-spending.ts) legge lo
+// stesso europe.json: una richiesta sola per le due parti, perché una seconda fetch dello stesso file
+// è un giro di rete in più (304) sul telefono lento.
 async function initializeEuropeComparison(): Promise<void> {
   const root = document.querySelector("[data-europe-full]");
-  if (root) await mountEurope(root, fetchJson("/data/europe.json", isEuropeWireSnapshot));
+  const spending = document.querySelector("[data-europe-spending]");
+  if (!root && !spending) return;
+  const data = fetchJson("/data/europe.json", isEuropeWireSnapshot);
+  await Promise.all([root ? mountEurope(root, data) : null, spending ? mountEuropeSpendingCard(spending, data) : null]);
+}
+
+async function mountEuropeSpendingCard(root: Element, data: Promise<EuropeWireSnapshot>): Promise<void> {
+  try {
+    const [snapshot, { mountEuropeSpending }] = await Promise.all([data, import("./europe-spending.ts")]);
+    const card = mustBe(root, HTMLElement, "[data-europe-spending]");
+    let dispose: (() => void) | null = null;
+    const draw = (): void => {
+      dispose?.();
+      dispose = mountEuropeSpending(card, snapshot, { t, locale: LOCALE_TAG });
+    };
+    draw();
+    // Come il confronto: i colori del grafico sono cotti dentro setOption, al cambio di tema si rimonta.
+    onThemeChange(draw);
+  } catch (error) {
+    console.error(error);
+    root.removeAttribute("aria-busy");
+    const stage = root.querySelector("[data-spending-chart]");
+    if (stage) stage.textContent = t`Il confronto europeo non è disponibile in questo momento. Riprova ricaricando la pagina.`;
+  }
 }
 
 async function initializeEuropeDebt(): Promise<void> {

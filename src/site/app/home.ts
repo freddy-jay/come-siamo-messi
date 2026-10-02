@@ -5,12 +5,13 @@
 import { netGroupItems } from "./analyses.ts";
 import { interestGapNote, missionValue, spendingMacroLabel } from "./budget.ts";
 import type { AppContext } from "../context.ts";
+import { budgetPathHtml } from "../budget-path.ts";
 import { assertNever, must, mustBe } from "../errors.ts";
 import { glossaryLink } from "../glossary.ts";
 import { accountCardFigure } from "../leads.ts";
 import type { AccountAmounts, AccountDetailId, AccountDetailItem, AccountDetails, DriverMeasure, StateAccountRow } from "../types.ts";
 import { renderEchartsTimeLine, type TimeLinePoint } from "./charts.ts";
-import { drawWhenEchartsArrives, echartsLibrary } from "../echarts.ts";
+import { drawWhenEchartsArrives, echartsLibrary, echartsReady } from "../echarts.ts";
 import type { EChartsGraphicText, EChartsInstance, EChartsItemStyle, EChartsLabel } from "../echarts.ts";
 import {
   axisNumberFormatter,
@@ -406,15 +407,28 @@ function renderAccountAnswer(ctx: AppContext, selected: StateAccountRow): void {
   if (!node) return;
   const values = selected.actual;
   const revalued = ctx.state.valueMode === "real" && realFactor(ctx, selected.year) !== null ? t`importi rivalutati a euro ${ctx.state.inflationBaseYear}` : "";
-  const figure = accountCardFigure(t, MONEY_FORMATTERS, selected.year, values.finalSpending, values.finalRevenue, revalued);
+  const figure = accountCardFigure(t, MONEY_FORMATTERS, selected.year, values.finalSpending, revalued);
   const parts: readonly (readonly [string, string])[] = [
     ["account-card-label", figure.label],
-    ["account-card-value", figure.value],
-    ["account-card-note", figure.note]
+    ["account-card-value", figure.value]
   ];
   for (const [name, text] of parts) {
     const part = node.querySelector(`[data-lead="${name}"]`);
     if (part && part.textContent !== text) part.textContent = text;
+  }
+  // La spesa per abitante (scripts/build-leads.ts, spendingPerResident in leads.ts) è calcolata
+  // sull'ultimo anno e in euro come pubblicati: con un altro anno o con «Rivalutato a oggi» la riga
+  // direbbe una cifra di un'altra base, quindi si nasconde.
+  const perResident = node.querySelector("[data-lead='account-per-head']");
+  if (perResident instanceof HTMLElement) {
+    const latestYear = ctx.state.accounts?.series.at(-1)?.year;
+    perResident.hidden = selected.year !== latestYear || ctx.state.valueMode === "real";
+  }
+  // La nota della rivalutazione: c'è solo con «Rivalutato a oggi», e nascosta non tiene spazio.
+  const valueNote = node.querySelector("[data-account-value-note]");
+  if (valueNote instanceof HTMLElement) {
+    if (valueNote.textContent !== figure.note) valueNote.textContent = figure.note;
+    valueNote.hidden = figure.note === "";
   }
 }
 
@@ -724,6 +738,19 @@ export function renderSankey(ctx: AppContext): void {
   const flowNote = document.querySelector("[data-account-flow-note]");
   if (flowNote) flowNote.innerHTML = balanceNote(values);
   if (state.accountDetail) renderAccountDetail(ctx, state.accountDetail);
+  syncBudgetPath(ctx);
+}
+
+// La striscia «Il bilancio in 4 domande» in fondo alla scheda dei conti: la home è il capitolo 1
+// (le entrate), e diventa il capitolo 3 quando è aperta la voce «Da finanziare», che è la tappa
+// del percorso (/?detail=financingGap). La copia nell'HTML dice capitolo 1; qui la si riscrive
+// solo quando il capitolo cambia, dalla stessa funzione che l'ha scritta (src/site/budget-path.ts).
+function syncBudgetPath(ctx: AppContext): void {
+  const strip = document.querySelector("[data-budget-path]");
+  if (!(strip instanceof HTMLElement)) return;
+  const current = ctx.state.accountDetail === "financingGap" ? "gap" : "revenue";
+  if (strip.dataset["budgetPath"] === current) return;
+  strip.outerHTML = budgetPathHtml(t, LANG, current);
 }
 
 // Il diagramma cambia geometria quando la finestra scende sotto la soglia compatta: era un
@@ -1340,9 +1367,23 @@ export function renderAccounts(ctx: AppContext): void {
   // Un link che apre una voce (/?detail=currentSpending) porta alla voce: prima il dettaglio si
   // apriva ma la pagina restava in cima, sotto il carosello, e chi seguiva il link non lo vedeva.
   // Il carosello tiene già il suo posto prima di riempirsi, quindi l'arrivo non si sposta dopo.
+  // Il dettaglio si apre solo quando il conto si disegna, cioè dopo l'arrivo della libreria dei
+  // grafici (renderSankey aspetta echartsReady anche sul telefono): se a questo punto è ancora chiuso,
+  // lo scorrimento aspetta la stessa promessa, che risolve dopo il disegno chiesto prima. E aspetta
+  // anche due fotogrammi: la voce che si apre sotto lo schermo e lo scorrimento nello stesso
+  // fotogramma contavano come spostamento della pagina (0,57 a 390px, misurato), separati no.
   if (isAccountDetailId(requestedDetail)) {
     const detail = must(elements.sankeyDetail, "#sankey-detail");
-    if (!detail.hidden) detail.scrollIntoView({ block: "start", behavior: "instant" });
+    const scrollToDetail = (): void => {
+      if (!detail.hidden) detail.scrollIntoView({ block: "start", behavior: "instant" });
+    };
+    if (detail.hidden)
+      void echartsReady().then(() =>
+        requestAnimationFrame(() => {
+          requestAnimationFrame(scrollToDetail);
+        })
+      );
+    else scrollToDetail();
   }
 }
 

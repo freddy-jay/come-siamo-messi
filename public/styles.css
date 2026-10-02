@@ -243,6 +243,9 @@
                                    che su --card faceva 4,74:1 ma su --paper 4,35:1 e sul binario
                                    4,01:1, cioè la promessa valeva su una superficie sola */
   --bar-grey: var(--aggregate-grey);
+  --context-mark: var(--it-color-slate-68); /* slate-68: gli altri Stati come contesto (linee sottili e
+                                   punti chiari di /europa), 2,28:1 su --card. Non identifica una serie
+                                   da leggere: i valori stanno nelle tabelle, i nomi solo agli estremi */
   --baseline: var(--aggregate-grey); /* la linea di riferimento UE-27 è la stessa cosa del colore
                                         della serie UE-27: era una rgba a 2,85:1, sotto soglia */
   --country-1: #76388d;   /* viola, Germania. Fuori dal sistema: .italia non pubblica una
@@ -448,6 +451,7 @@
   --chart-line: 2.5px;            /* la serie del grafico, o più misure alla pari */
   --chart-line-focus: 4px;        /* l'Italia fra altri paesi: la più spessa, sopra le altre */
   --chart-line-peer: 1.75px;      /* gli altri paesi, gli aggregati, i governi non scelti */
+  --chart-line-context: 1px;      /* tutti gli altri Stati UE come contesto, sotto l'Italia (le serie storiche di /europa) */
   --chart-point: 6px;
   --chart-point-selected: 11px;   /* l'anno scelto, il punto da guardare di una serie */
   --chart-point-focus: 7px;       /* i punti della linea dell'Italia */
@@ -700,6 +704,8 @@
   --row-italy: var(--it-color-blue-20);      /* --ink sopra 11,57:1 */
   --aggregate-grey: var(--it-color-gray-64); /* su --card 6,00:1, su --paper 6,90:1: regge
                                l'etichetta "UE-27" della markLine */
+  --context-mark: var(--it-color-gray-45);   /* gli altri Stati come contesto: 3,19:1 su --card, sotto il
+                               grigio degli aggregati (gray-64) */
   --country-1: #d692c9;   /* Germania: il viola verso il magenta */
   --country-2: #c9694a;   /* Francia: mattone */
   --country-3: #edc366;   /* Spagna: ocra */
@@ -942,7 +948,7 @@ html.nav-locked { overflow: hidden; }
 .analysis-card :is(h2, h3), .driver-head h3, .playground-head :is(h2, h3), .europe-history-panel > summary, .detail-copy h3, dialog h2, .account-head h2, .income-page .income-overview h2 {
   font: 700 var(--type-title-2)/1.1 var(--font-display); letter-spacing: var(--tracking-narrow); text-wrap: balance;
 }
-.question-slide h2, .inflation-panel :is(h2, h3), .tax-facts-grid h3, .atlas-card h3, .connection-card h3, .vocabulary-entry h3 {
+.question-slide h2, .inflation-panel :is(h2, h3), .tax-facts-grid h3, .atlas-card h3, .connection-card h3, .vocabulary-entry h3, .insight-card .playground-head h2 {
   font: 700 var(--type-title-3)/1.15 var(--font-display); letter-spacing: var(--tracking-short); text-wrap: balance;
 }
 .next-grid h3, .tax-contrib h2, .detail-breakdown h4, .dataset-card h3, .empty-state h3, dialog h3,
@@ -1172,7 +1178,10 @@ a.term-link { padding-block: 12px; }
 .value-switch-note { max-width: 960px; margin: -12px 0 24px; color: var(--ink-secondary); font-size: 14px; line-height: 1.55; }
 /* Il link è in linea, quindi il bilanciamento del suo ruolo si chiede al paragrafo che lo contiene. */
 .next-chapter { margin: 32px 0 0; padding-top: 24px; border-top: 1px solid var(--line); text-wrap: balance; }
-.next-chapter a { color: var(--primary); text-decoration: none; }
+/* Il link resta in linea, e il margine interno in alto e in basso allarga solo la zona che si tocca:
+   a un elemento in linea non sposta le righe. Ogni riga del link era alta 27px (31 da 768px), con
+   9px sopra e sotto arriva a 45 (49): il bersaglio da 44px di D14, senza cambiare l'aspetto. */
+.next-chapter a { padding-block: 9px; color: var(--primary); text-decoration: none; }
 .next-chapter a:hover { text-decoration: underline; }
 .driver-panel { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); box-shadow: 0 18px 55px var(--track-fill); }
 .driver-head { padding: 32px 32px 24px; display: flex; align-items: end; justify-content: space-between; gap: 32px; border-bottom: 1px solid var(--line); }
@@ -1528,6 +1537,15 @@ a.term-link { padding-block: 12px; }
 .bar-row[aria-pressed="true"] .bar-row-bar { background: var(--selected); }
 .bar-row[aria-pressed="true"] .bar-row-name { text-decoration: underline; text-underline-offset: 3px; }
 .bar-row:hover .bar-row-name { color: var(--primary); }
+/* /in-un-grafico: lo stesso elenco fermo, perché lì non c'è niente da scegliere (le righe non sono
+   pulsanti), con la risposta nel primario e il contesto in grigio (D38). Sotto la didascalia di ogni
+   scheda il link alla pagina che racconta il fatto per intero, alto 44px come ogni bersaglio. */
+.bar-row-static { cursor: default; }
+.bar-row-static:hover .bar-row-name { color: var(--ink); }
+.bar-row-bar.is-context { background: var(--aggregate-grey); }
+.insight-open { width: fit-content; min-height: 44px; display: flex; align-items: center; font-weight: 700; }
+/* Le tabelle delle schede hanno più colonne di cifre: le intestazioni si allineano a destra come le cifre. */
+.insight-card .card-table thead th:not(:first-child) { text-align: right; }
 
 
 /* Un piccolo vocabolario di forme riusato dalle storie. */
@@ -2168,6 +2186,12 @@ dialog h3 { margin-top: 32px; }
    il debito, sono otto righe, e la sagoma ha già l'altezza delle barre che arrivano. */
 .europe-bars { height: calc(8 * var(--chart-row) + 55px); width: 100%; }
 .europe-history { height: 320px; width: 100%; }
+/* Il grafico a punti della spesa per funzione: dieci righe (le voci COFOG, un insieme chiuso) da 32px,
+   nome sopra e punti sotto, più la fila delle tacche. L'altezza la decide qui il foglio di stile, non
+   europe-spending.js: la sagoma ha già la misura del grafico che arriva. */
+.europe-dots { height: calc(10 * 32px + 26px); width: 100%; }
+.europe-spending-table th[scope="row"] { white-space: normal; }
+.europe-spending-note { margin: 0; color: var(--muted); font-size: 14px; }
 .europe-details-output { display: grid; gap: 8px; min-width: 0; }
 .europe-details-output > p { margin: 0; }
 .europe-table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 12px 0; font-variant-numeric: tabular-nums; }
@@ -2567,14 +2591,16 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .analysis-playground[data-skeleton][aria-busy="true"] > .playground-years:empty { min-height: calc(44px + 12px); }
 /* La sagoma del confronto europeo (in europa.html e dentro debito-pubblico.html) è la scheda
    leggera che europe.js disegna: le barre stanno nel colore delle sagome finché non arrivano. */
-[data-europe][aria-busy="true"] :is(.europe-bars, .europe-history) {
+[data-europe][aria-busy="true"] :is(.europe-bars, .europe-history),
+[data-europe-spending][aria-busy="true"] .europe-dots {
   border-left-color: transparent;
   background: linear-gradient(100deg, var(--track-fill) 30%, var(--grid) 50%, var(--track-fill) 70%);
   background-size: 300% 100%;
   animation: skeleton-sweep 1.5s linear infinite;
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-europe][aria-busy="true"] :is(.europe-bars, .europe-history) { animation: none; }
+  [data-europe][aria-busy="true"] :is(.europe-bars, .europe-history),
+  [data-europe-spending][aria-busy="true"] .europe-dots { animation: none; }
 }
 @keyframes skeleton-sweep { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 
@@ -2621,6 +2647,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
    la regola di charts.ts) e il riquadro del dettaglio. La fila degli anni sopra il palco sta già
    nell'HTML, vuota: la tiene alla sua altezza la regola di .playground-years:empty, e la scheda la
    riempie dove sta (prima la simulava un margine del palco, 16px più corto della fila vera). */
+.analysis-playground[data-skeleton-bars="2"] { --skeleton-bars: 2; }
 .analysis-playground[data-skeleton-bars="3"] { --skeleton-bars: 3; }
 .analysis-playground[data-skeleton-bars="5"] { --skeleton-bars: 5; }
 .analysis-playground[data-skeleton-bars="6"] { --skeleton-bars: 6; }
@@ -2935,6 +2962,18 @@ i.mix-financial { background: var(--accent); }
 .journey-cart-track { background: var(--aggregate-grey); }
 .journey-cart-track .bar-row-bar { border-radius: 0; }
 
+/* /disuguaglianza: la classifica breve dei 27 Stati per indice di Gini. Le righe di .bar-row senza
+   bottone, come i carrelli qui sopra: l'Italia in blu, gli altri Stati in grigio (D21, D22); la
+   posizione in cifre a larghezza fissa prima del nome; la riga «…» dice quante posizioni salta. */
+.inequality-ranking .bar-row { cursor: default; }
+.inequality-ranking .bar-row:hover .bar-row-name { color: inherit; }
+.inequality-row .bar-row-bar { background: var(--bar-grey); }
+.inequality-row.is-italy .bar-row-bar { background: var(--primary); }
+.inequality-rank { display: inline-block; min-width: 3ch; color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+.bar-row-figure small { color: var(--muted); font-weight: 400; }
+.inequality-gap { color: var(--muted); font-size: 14px; line-height: 20px; }
+.inequality-ranking-table tr.is-italy :is(th, td) { font-weight: 700; }
+
 /* Il litro: a sinistra il prodotto, a destra le tasse, sopra una barra sola. */
 .journey-litre-split { width: min(100%, 1020px); display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; }
 .journey-litre-label { min-width: 0; margin: 0; display: grid; color: var(--ink); font-size: 14px; line-height: 20px; }
@@ -3091,6 +3130,28 @@ i.mix-financial { background: var(--accent); }
 .vocabulary-method > * { max-width: 960px; }
 .vocabulary-method > p { max-width: var(--measure); color: var(--ink-secondary); }
 .vocabulary-method ul { margin: 0 0 16px; padding-left: 20px; display: grid; gap: 8px; color: var(--ink-secondary); }
+
+/* ---------------------------------------------------------------- il bilancio in 4 domande
+   La striscia del percorso (src/site/budget-path.ts, scritta nell'HTML da
+   scripts/build-budget-path.ts) in fondo alle tre pagine del percorso, subito prima del link al
+   capitolo successivo: il capitolo e la sua domanda, poi i quattro passi in una fila sola a ogni
+   larghezza, il passo di questa pagina in blu (è uno stato, D17). I passi sono link e non pillole:
+   portano a un'altra pagina, non cambiano qualcosa qui (D13). */
+.budget-path { margin: 32px 0 0; }
+.budget-path .eyebrow { margin-bottom: 8px; }
+.budget-path-head { margin: 0 0 12px; color: var(--ink); font-weight: 700; line-height: 1.4; text-wrap: balance; }
+.budget-path-steps { margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; list-style: none; }
+.budget-path-steps a { min-height: 44px; height: 100%; padding: 10px 8px 6px; display: flex; flex-direction: column; gap: 2px; border-top: 1px solid var(--line-strong); color: var(--muted); font-size: 14px; font-weight: 700; line-height: 1.25; text-decoration: none; }
+.budget-path-steps a:hover { color: var(--ink); }
+/* Il passo di questa pagina si distingue anche senza il colore: il filo è spesso 3px invece di 1. */
+.budget-path-steps a[aria-current="step"] { padding-top: 8px; border-top: 3px solid var(--primary); color: var(--primary); }
+.budget-path .next-chapter { margin-top: 20px; }
+.budget-path-number { font-size: 12px; font-variant-numeric: tabular-nums; }
+/* La voce in home, sotto la riga delle fonti e sopra il carosello: una riga sola, alta quanto un
+   bersaglio da 44px, che prende metà del margine della riga sopra. */
+.budget-path-entry { margin: -12px 0 12px; }
+.budget-path-entry a { min-height: 44px; display: inline-flex; align-items: center; color: var(--primary); font-weight: 700; text-decoration: none; }
+.budget-path-entry a:hover { text-decoration: underline; }
 
 /* ---------------------------------------------------------------- controlli a 16px sul telefono
    QUESTA REGOLA RESTA L'ULTIMA DEL FOGLIO. iOS Safari ingrandisce la pagina quando il fuoco va su

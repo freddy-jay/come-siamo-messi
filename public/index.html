@@ -25,9 +25,9 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=251">
-    <link rel="stylesheet" href="/styles.css?v=251">
-    <script type="module" src="/app.js?v=251"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=257">
+    <link rel="stylesheet" href="/styles.css?v=257">
+    <script type="module" src="/app.js?v=257"></script>
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -56,6 +56,7 @@
     <link rel="modulepreload" href="/app/state.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/theme-switch.js" fetchpriority="low">
     <link rel="modulepreload" href="/breakdown.js" fetchpriority="low">
+    <link rel="modulepreload" href="/budget-path.js" fetchpriority="low">
     <link rel="modulepreload" href="/budget-totals.js" fetchpriority="low">
     <link rel="modulepreload" href="/chart-theme.js" fetchpriority="low">
     <link rel="modulepreload" href="/context.js" fetchpriority="low">
@@ -91,7 +92,9 @@
         <a href="/ricchezza">Ricchezza</a>
         <a href="/regioni">Regioni</a>
         <a href="/europa">Europa</a><a href="/lavoro">Lavoro</a><a href="/crescita">Crescita</a><a href="/pressione-fiscale">Pressione fiscale</a>
+        <a href="/in-un-grafico">In un grafico</a>
         <a href="/redditi">Redditi</a>
+        <a href="/disuguaglianza">Disuguaglianza</a>
         <a href="/en" hreflang="en" lang="en">English</a>
       </nav>
     </header>
@@ -104,6 +107,7 @@
                nella prima schermata. -->
           <h1>Come siamo messi?</h1>
           <p class="hero-lead">I conti pubblici dell’Italia spiegati con i dati ufficiali: Ragioneria generale dello Stato, ISTAT, Eurostat, Banca d’Italia, Dipartimento delle Finanze e Conti pubblici territoriali.</p>
+          <p class="budget-path-entry"><a href="#conti">Il bilancio in 4 domande&nbsp;→</a></p>
           <!-- Il carosello delle domande: una scheda per pagina, con la risposta in cifre.
                Lo disegna app.js (src/site/app/questions.ts) appena la home si carica. -->
           <div class="question-carousel" data-question-carousel>
@@ -168,7 +172,7 @@
                con i numeri dello snapshot: app.js lo riscrive per l'anno e la lettura scelti. -->
           <div class="account-head">
             <h2>Da dove arrivano i soldi e dove finiscono?</h2>
-            <p class="playground-answer account-answer" data-account-answer><span data-lead="account-card-label">2025, spese autorizzate dal bilancio dello Stato</span><b data-lead="account-card-value">941,6 mld €</b><small data-lead="account-card-note">a fronte di 754,6 mld € di entrate previste</small></p>
+            <p class="playground-answer account-answer" data-account-answer><span data-lead="account-card-label">2025, spese autorizzate dal bilancio dello Stato</span><b data-lead="account-card-value">941,6 mld €</b><small data-account-value-note hidden></small><small data-lead="account-per-head">circa 15.970 € di spese autorizzate per abitante · calcolo del portale</small></p>
           </div>
           <button class="sankey-back" id="sankey-back" type="button" hidden>← Indietro</button>
           <div class="inflation-panel" id="inflation-panel" hidden>
@@ -214,12 +218,13 @@
               <p class="account-interest-note" data-account-interest-note></p>
               <div class="account-source-note">
                 <p>Le cifre sono <a class="term-link" href="/vocabolario#previsione-definitiva">previsioni definitive</a>: le spese autorizzate e le entrate previste a fine anno, non quello che lo Stato ha davvero pagato o incassato. <a href="/previsto-e-speso">Il confronto con quanto è stato pagato e incassato è in Previsto e speso&nbsp;→</a></p>
+                <p data-lead="account-per-head-method">Spesa per abitante, calcolo del portale: le spese autorizzate del 2025 (la cifra in cima, previsione definitiva) divise per 58.943.464 residenti in Italia al 1° gennaio 2025 (Eurostat, demo_pjan, versione del 14 agosto 2026, letta il 5 settembre 2026), arrotondate alle decine di euro. La riga compare solo sul 2025 e con «Come pubblicato».</p>
                 <div id="account-source-links"></div>
               </div>
             </div>
           </details>
         </div>
-
+        <!-- percorso:inizio (scritto da scripts/build-budget-path.ts) --><nav class="budget-path" aria-label="Il bilancio in 4 domande" data-budget-path="revenue"><p class="eyebrow"><span></span> Il bilancio in 4 domande</p><p class="budget-path-head">Capitolo 1 di 4 · Da dove arrivano i soldi e dove finiscono?</p><ol class="budget-path-steps"><li><a href="/#conti" aria-current="step"><span class="budget-path-number">1</span> Entrate</a></li><li><a href="/previsto-e-speso"><span class="budget-path-number">2</span> Spese</a></li><li><a href="/?detail=financingGap"><span class="budget-path-number">3</span> Da finanziare</a></li><li><a href="/debito-pubblico"><span class="budget-path-number">4</span> Debito</a></li></ol><p class="next-chapter"><a href="/previsto-e-speso">Continua: quanto era previsto e quanto è uscito davvero?&nbsp;→</a></p></nav><!-- percorso:fine -->
       </section>
 
       <section class="trend-section" id="andamento">

@@ -25,9 +25,9 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=251">
-    <link rel="stylesheet" href="/styles.css?v=251">
-    <script type="module" src="/app.js?v=251"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=257">
+    <link rel="stylesheet" href="/styles.css?v=257">
+    <script type="module" src="/app.js?v=257"></script>
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/execution.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -51,6 +51,7 @@
     <link rel="modulepreload" href="/app/state.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/theme-switch.js" fetchpriority="low">
     <link rel="modulepreload" href="/breakdown.js" fetchpriority="low">
+    <link rel="modulepreload" href="/budget-path.js" fetchpriority="low">
     <link rel="modulepreload" href="/budget-totals.js" fetchpriority="low">
     <link rel="modulepreload" href="/chart-theme.js" fetchpriority="low">
     <link rel="modulepreload" href="/context.js" fetchpriority="low">
@@ -84,7 +85,9 @@
         <a href="/ricchezza">Ricchezza</a>
         <a href="/regioni">Regioni</a>
         <a href="/europa">Europa</a><a href="/lavoro">Lavoro</a><a href="/crescita">Crescita</a><a href="/pressione-fiscale">Pressione fiscale</a>
+        <a href="/in-un-grafico">In un grafico</a>
         <a href="/redditi">Redditi</a>
+        <a href="/disuguaglianza">Disuguaglianza</a>
         <a href="/en/previsto-e-speso" hreflang="en" lang="en">English</a>
       </nav>
     </header>
@@ -142,7 +145,7 @@
             </details>
           </article>
         </div>
-        <p class="next-chapter"><a href="/debito-pubblico">Continua: quanto debito abbiamo, chi lo possiede e quanto ci costa ogni anno&nbsp;→</a></p>
+        <!-- percorso:inizio (scritto da scripts/build-budget-path.ts) --><nav class="budget-path" aria-label="Il bilancio in 4 domande" data-budget-path="spending"><p class="eyebrow"><span></span> Il bilancio in 4 domande</p><p class="budget-path-head">Capitolo 2 di 4 · Quanto era previsto e quanto è uscito davvero?</p><ol class="budget-path-steps"><li><a href="/#conti"><span class="budget-path-number">1</span> Entrate</a></li><li><a href="/previsto-e-speso" aria-current="step"><span class="budget-path-number">2</span> Spese</a></li><li><a href="/?detail=financingGap"><span class="budget-path-number">3</span> Da finanziare</a></li><li><a href="/debito-pubblico"><span class="budget-path-number">4</span> Debito</a></li></ol><p class="next-chapter"><a href="/?detail=financingGap">Continua: quanto resta da finanziare?&nbsp;→</a></p></nav><!-- percorso:fine -->
       </section>
     </main>
 

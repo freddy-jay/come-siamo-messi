@@ -39,6 +39,7 @@ import {
 } from "./format.ts";
 import { t } from "./i18n.ts";
 import { pensionsFundingFigure, pensionsLead, pensionsSpendFigure } from "../leads.ts";
+import { chartNoteCaption, pensionsSpendNote } from "../chart-notes.ts";
 import { appendAmountDisclosure, inflationCoverageStartYear, inflationFactor, realFactor, revaluedValueNote, samePriceBasis } from "./inflation.ts";
 import { cardToScrollTo, type SceneUrlValues } from "./chart-state.ts";
 import { sharePage } from "./nav.ts";
@@ -345,6 +346,9 @@ function renderPensionSpendScene(ctx: AppContext): SceneView {
     );
   const selectedYear = Number(selection["focus"]) || latest.year;
   const selected = points.find(item => item.year === selectedYear) ?? latest;
+  // La nota sul salto è in euro come pubblicati: con «Rivalutato a oggi» la linea disegna altri valori
+  // e la nota non c'è.
+  const note = ctx.state.valueMode === "real" ? null : pensionsSpendNote(t, MONEY_FORMATTERS, data);
   // Il primo anno con la stessa base di prezzo dell'anno scelto: con la rivalutazione accesa e un
   // anno scelto dopo il 2003, il confronto parte dal 2003 e non dal 1990, che resta nominale.
   const first = must(
@@ -379,6 +383,7 @@ function renderPensionSpendScene(ctx: AppContext): SceneView {
         shortFormat: billionsAxisLabel,
         money: true,
         anatomy: true,
+        annotation: note,
         ariaTitle: t`Spesa pensionistica dal ${start.year} al ${latest.year}`,
         onSelectYear: year => {
           selection["focus"] = String(year);
@@ -402,7 +407,7 @@ function renderPensionSpendScene(ctx: AppContext): SceneView {
     caption:
       ctx.state.valueMode === "real"
         ? t`Euro rivalutati a oggi dal portale, su dati Eurostat (ESSPROS): tutte le pensioni, non solo quelle nel bilancio dello Stato.`
-        : t`Euro dell’anno, come li pubblica Eurostat (ESSPROS): tutte le pensioni, non solo quelle nel bilancio dello Stato.`,
+        : `${t`Euro dell’anno, come li pubblica Eurostat (ESSPROS): tutte le pensioni, non solo quelle nel bilancio dello Stato.`}${note === null ? "" : ` ${chartNoteCaption(t)}`}`,
     boundary: t`Include tutte le prestazioni pensionistiche italiane rilevate da Eurostat (INPS e altri enti), non solo la quota che compare nel bilancio dello Stato.`,
     method: `${((): string => {
       // Il numeratore stava fisso sull'ultimo anno del bilancio mentre il denominatore
@@ -414,12 +419,14 @@ function renderPensionSpendScene(ctx: AppContext): SceneView {
       if (budgetRow === undefined || budgetAmount === null || !budgetAmount || !(selected.value > 0)) return "";
       return t`Calcolo del portale: nel bilancio dello Stato se ne vede il ${decimalFormatter.format((budgetAmount / selected.value) * 100)}%, cioè ${formatBillions(budgetAmount)} stanziati nel ${budgetRow.year} sulla spesa del ${selected.year} rilevata da Eurostat (la cifra in cima alla scheda). Al numeratore c’è una spesa autorizzata dal bilancio, al denominatore una spesa rilevata: il resto passa dall’INPS e dagli altri enti previdenziali. `;
     })()}${pensionLagNote(ctx, latest.year)}${((): string => {
-      // +217,1 mld dal 1990 è in buona parte aumento dei prezzi, e il portale non può
-      // correggerlo: l'indice ISTAT parte dal 2003. "Senza rivalutazione" non basta, non
-      // dice la conseguenza.
+      // Gli importi sono MIO_NAC: gli anni della lira convertiti in euro al cambio fisso (spr_esms,
+      // scripts/sync-pensions.ts), quindi la serie non porta più gli sbalzi del cambio. L'aumento dal
+      // 1990 resta però in euro dell'anno: dentro ci sono più pensioni, pensioni più alte e prezzi più
+      // alti, e il portale non può separare i prezzi prima del 2003, dove parte l'indice ISTAT.
+      const units = ` ${t`Gli anni della lira sono convertiti in euro al cambio fisso, come Eurostat li pubblica per tutti gli anni (metadati ESSPROS, spr_esms).`}`;
       const indexStart = inflationCoverageStartYear(ctx);
-      if (ctx.state.valueMode === "real" || indexStart === null || first.year >= indexStart) return "";
-      return ` ${t`Una parte dell’aumento dal ${first.year} è aumento dei prezzi, non più pensioni pagate: l’indice ISTAT del portale parte dal ${indexStart}, quindi per gli anni precedenti non possiamo tradurre gli importi in euro di oggi.`}`;
+      if (ctx.state.valueMode === "real" || indexStart === null || first.year >= indexStart) return units;
+      return `${units} ${t`L’aumento dal ${first.year} somma più pensioni, pensioni più alte e prezzi più alti: l’indice ISTAT del portale parte dal ${indexStart}, quindi per gli anni precedenti la parte dovuta ai prezzi non si può separare.`}`;
     })()}${((): string => {
       // La nota della scheda dei beneficiari, che non c'è più: quello che i dati dicono (e non
       // dicono) del 2017-2019 resta leggibile accanto alla spesa.

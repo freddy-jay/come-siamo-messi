@@ -15,6 +15,7 @@ import {
   isDebtSnapshot,
   isEuropeWireSnapshot,
   isHouseholdsSnapshot,
+  isInequalitySnapshot,
   isIncomeSnapshot,
   isInflationSnapshot,
   isPensionsSnapshot,
@@ -104,6 +105,17 @@ const GUARD_CASES = [
     missingPaths: [
       ["source", "url"],
       ["coverage", "latestYear"]
+    ]
+  },
+  {
+    file: "inequality.json",
+    guard: isInequalitySnapshot,
+    recordKeys: ["source", "coverage", "gini", "poverty"],
+    missingPaths: [
+      ["source", "retrievedAt"],
+      ["coverage", "giniLatestYear"],
+      ["gini", "countries"],
+      ["poverty", "eu27"]
     ]
   },
   {

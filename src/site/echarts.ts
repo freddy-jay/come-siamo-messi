@@ -260,13 +260,22 @@ export interface EChartsMarkLineItem {
   readonly label?: EChartsLabel | undefined;
 }
 
-export interface EChartsMarkLine {
+// Un tratto fra due punti del grafico (il filo della nota su un salto, chart-theme.ts): lo stile sta sul
+// primo estremo.
+export interface EChartsMarkLineEnd {
+  readonly coord: readonly [number, number];
+  readonly lineStyle?: EChartsLineStyle | undefined;
+}
+
+export type EChartsMarkLineSegment = readonly [EChartsMarkLineEnd, EChartsMarkLineEnd];
+
+export interface EChartsMarkLine<Datum = EChartsMarkLineItem> {
   readonly silent?: boolean | undefined;
   readonly symbol?: string | undefined;
   readonly z?: number | undefined;
   readonly label?: EChartsLabel | undefined;
   readonly lineStyle?: EChartsLineStyle | undefined;
-  readonly data: readonly EChartsMarkLineItem[];
+  readonly data: readonly Datum[];
 }
 
 export interface EChartsMarkAreaBound {
@@ -302,9 +311,20 @@ export interface EChartsSankeyLink {
   readonly lineStyle?: { readonly color: string; readonly opacity: number } | undefined;
 }
 
+// Un punto di un grafico a dispersione su due assi di valori (il grafico a punti della spesa per
+// funzione di /europa): la coppia [x, y] con il suo stile, quando il punto ne ha uno suo (vuoto se
+// segnalato dalla fonte) o porta un'etichetta.
+export interface EChartsScatterPoint {
+  readonly value: readonly [number, number];
+  readonly name?: string | undefined;
+  readonly symbolSize?: number | undefined;
+  readonly itemStyle?: EChartsItemStyle | undefined;
+  readonly label?: EChartsLabel | undefined;
+}
+
 // Un punto della serie può essere il valore nudo, il punto scritto per esteso o la coppia
 // [istante, valore] delle serie sull'asse dei tempi.
-export type EChartsSeriesDatum = EChartsDataPoint | number | null | readonly (number | null | undefined)[];
+export type EChartsSeriesDatum = EChartsDataPoint | EChartsScatterPoint | number | null | readonly (number | null | undefined)[];
 
 export interface EChartsSeries {
   // L'id serve a ritrovare una serie per aggiornarla senza ridisegnare tutto il grafico.
@@ -337,7 +357,8 @@ export interface EChartsSeries {
   // verticale, una sopra l'altra.
   readonly endLabel?: EChartsLabel | undefined;
   readonly labelLayout?: { readonly moveOverlap?: "shiftX" | "shiftY" | undefined; readonly hideOverlap?: boolean | undefined } | undefined;
-  readonly markLine?: EChartsMarkLine | undefined;
+  // Una serie può portare anche tratti fra due punti (il filo della nota su un salto).
+  readonly markLine?: EChartsMarkLine<EChartsMarkLineItem | EChartsMarkLineSegment> | undefined;
   readonly markArea?: EChartsMarkArea | undefined;
   readonly markPoint?: EChartsMarkPoint | undefined;
   readonly data?: readonly EChartsSeriesDatum[] | undefined;

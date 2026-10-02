@@ -22,7 +22,9 @@ const PAGES = [
   "pressione-fiscale",
   "viaggio-di-un-euro",
   "catalogo",
-  "vocabolario"
+  "vocabolario",
+  "disuguaglianza",
+  "in-un-grafico"
 ] as const;
 
 function navTargets(): string[] {
@@ -118,7 +120,7 @@ void test("il conto della home si apre con la domanda del menu, in italiano e in
 // Il titolo della pagina è la domanda del menu, parola per parola, in tutte e due le lingue: chi
 // arriva dal menu ritrova la domanda che ha scelto. Vale per le pagine passate alle schede con
 // l'anatomia condivisa; le altre entrano nell'elenco quando passano anche loro.
-const QUESTION_TITLES = ["/pensioni", "/debito-pubblico", "/ricchezza"] as const;
+const QUESTION_TITLES = ["/pensioni", "/debito-pubblico", "/ricchezza", "/disuguaglianza", "/in-un-grafico"] as const;
 
 void test("il titolo delle pagine con le schede nuove è la domanda del menu, in italiano e in inglese", async () => {
   const block = /(?:export )?const NAV_LINKS = \[([\s\S]*?)\];/.exec(siteSource());

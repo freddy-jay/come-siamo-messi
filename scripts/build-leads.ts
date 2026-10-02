@@ -52,7 +52,11 @@ import {
   pensionsCardFigure,
   pensionsFundingCardFigure,
   pensionsLead,
+  perResidentLine,
+  perResidentMethod,
   revenueCardFigure,
+  type SpendingPerResident,
+  spendingPerResident,
   taxesLead,
   taxReceiptFigure,
   translator,
@@ -69,9 +73,11 @@ import {
   isComeVaSnapshot,
   isDebtSnapshot,
   isEuroJourneySnapshot,
+  isEuropeDebtSnapshot,
   isEuropeWireSnapshot,
   isExecutionSnapshot,
   isIncomeSnapshot,
+  isInequalitySnapshot,
   isPensionsSnapshot,
   isStateAccountSnapshot,
   isTerritorialAccountsSnapshot,
@@ -79,8 +85,21 @@ import {
 } from "../src/site/types.ts";
 import { decodeEuropeSnapshot } from "../src/site/europe-wire.ts";
 import { pensionsWorkersCardFigure } from "../src/site/pensions-model.ts";
+import { giniCardFigure, inequalityLead, povertyCardFigure, rankCardFigure, rankingCardCaption } from "../src/site/inequality-model.ts";
 import { defaultEuropeChoice, europeLead, europeRankingCaption } from "../src/site/europe-lead.ts";
+import { spendingCaption, spendingCardFigure, spendingComparison } from "../src/site/europe-spending-model.ts";
 import { regionsLead, residualAnswer, residualCaption } from "../src/site/regioni-model.ts";
+import {
+  type Insight,
+  debtRankInsight,
+  growthInsight,
+  incomeInsight,
+  insightsLead,
+  interestInsight,
+  regionsInsight,
+  wealthInsight,
+  workersInsight
+} from "../src/site/insights-model.ts";
 import { pageLanguage, sitePages, type PageLanguage } from "./build-preloads.ts";
 import { ScriptError, SnapshotShapeError } from "./errors.ts";
 
@@ -129,6 +148,15 @@ function lightCardLeads(name: string, figure: (context: LeadContext) => CardFigu
   return {
     [`${name}-label`]: context => figure(context)?.label ?? null,
     [`${name}-value`]: context => figure(context)?.value ?? null
+  };
+}
+
+// Una scheda di /in-un-grafico: il fatto che fa da titolo e la riga di didascalia, dalle funzioni di
+// src/site/insights-model.ts che la pagina usa per disegnare la stessa scheda.
+function insightLeads(id: Insight["id"], insight: (context: LeadContext) => Insight | null): Readonly<Record<string, Lead>> {
+  return {
+    [`insight-${id}-title`]: context => insight(context)?.title ?? null,
+    [`insight-${id}-caption`]: context => insight(context)?.caption ?? null
   };
 }
 
@@ -185,7 +213,9 @@ export const LEADS: Readonly<Record<string, Lead>> = {
     pensionsFundingCardFigure(t, moneyFormatters(locale), snapshot("pensions.json", isPensionsSnapshot))
   ),
   // La home: la risposta della scheda del conto (D38), etichetta, cifra e nota.
-  ...cardLeads("account-card", ({ t, locale }) => accountLatestCardFigure(t, moneyFormatters(locale), snapshot("state-account.json", isStateAccountSnapshot))),
+  ...lightCardLeads("account-card", ({ t, locale }) =>
+    accountLatestCardFigure(t, moneyFormatters(locale), snapshot("state-account.json", isStateAccountSnapshot))
+  ),
   // /debito-pubblico: le risposte delle tre schede leggere (D38).
   ...lightCardLeads("debt-card", ({ t, locale }) => debtCardFigure(t, moneyFormatters(locale), snapshot("debt.json", isDebtSnapshot))),
   ...lightCardLeads("debt-interest-card", ({ t, locale }) =>
@@ -247,8 +277,62 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   ...lightCardLeads("tax-card", ({ t, locale }) => taxFigures(t, locale, snapshot("come-va.json", isComeVaSnapshot)).answer),
   "tax-caption": ({ t }) => taxCaption(t, snapshot("come-va.json", isComeVaSnapshot)),
   // /europa e /debito-pubblico: la didascalia della classifica, sotto le barre della sagoma.
-  "europe-caption": ({ t }) => europeCaptionFor(t)
+  "europe-caption": ({ t }) => europeCaptionFor(t),
+  // /europa, prima scheda: la voce di spesa più lontana dalla UE-27 e la didascalia del grafico a punti.
+  ...lightCardLeads("europe-spending-card", ({ t, locale }) => {
+    const comparison = europeSpendingFor();
+    return comparison === null ? null : spendingCardFigure(t, locale, comparison);
+  }),
+  "europe-spending-caption": ({ t }) => {
+    const comparison = europeSpendingFor();
+    return comparison === null ? null : spendingCaption(t, comparison);
+  },
+  // La home: la spesa per abitante sotto la risposta del conto, e il suo metodo nei dettagli.
+  "account-per-head": ({ t, locale }) => {
+    const figure = perResidentFor();
+    return figure === null ? null : perResidentLine(t, moneyFormatters(locale), figure);
+  },
+  "account-per-head-method": ({ t, locale }) => {
+    const figure = perResidentFor();
+    const dates = populationDates(locale);
+    return figure === null || dates === null ? null : perResidentMethod(t, moneyFormatters(locale), figure, dates.updated, dates.read);
+  },
+  // /disuguaglianza: la frase d'apertura, le risposte delle tre schede leggere e la didascalia della classifica.
+  inequality: ({ t, locale }) => inequalityLead(t, locale, snapshot("inequality.json", isInequalitySnapshot)),
+  ...lightCardLeads("inequality-gini-card", ({ t, locale }) => giniCardFigure(t, locale, snapshot("inequality.json", isInequalitySnapshot))),
+  ...lightCardLeads("inequality-poverty-card", ({ t, locale }) => povertyCardFigure(t, locale, snapshot("inequality.json", isInequalitySnapshot))),
+  ...lightCardLeads("inequality-europe-card", ({ t, locale }) => rankCardFigure(t, locale, snapshot("inequality.json", isInequalitySnapshot))),
+  "inequality-europe-caption": ({ t }) => rankingCardCaption(t, snapshot("inequality.json", isInequalitySnapshot)),
+  // /in-un-grafico: la frase d'apertura e, per ognuna delle sette schede, il fatto e la didascalia.
+  insights: ({ t, locale }) => insightsLead(t, locale, snapshot("state-account.json", isStateAccountSnapshot)),
+  ...insightLeads("interest", ({ t, locale }) => interestInsight(t, locale, snapshot("state-account.json", isStateAccountSnapshot))),
+  ...insightLeads("growth", ({ t, locale }) => growthInsight(t, locale, snapshot("come-va.json", isComeVaSnapshot))),
+  ...insightLeads("debtRank", ({ t, locale }) => debtRankInsight(t, locale, snapshot("europe-debt.json", isEuropeDebtSnapshot))),
+  ...insightLeads("workers", ({ t, locale }) => workersInsight(t, locale, snapshot("pensions.json", isPensionsSnapshot))),
+  ...insightLeads("income", ({ t, locale }) => incomeInsight(t, locale, snapshot("income.json", isIncomeSnapshot))),
+  ...insightLeads("wealth", ({ t, locale }) => wealthInsight(t, locale, snapshot("wealth.json", isWealthSnapshot))),
+  ...insightLeads("regions", ({ t, locale }) => regionsInsight(t, locale, snapshot("territorial-accounts.json", isTerritorialAccountsSnapshot)))
 };
+
+function europeSpendingFor(): ReturnType<typeof spendingComparison> {
+  return spendingComparison(decodeEuropeSnapshot(snapshot("europe.json", isEuropeWireSnapshot)));
+}
+
+// Le spese autorizzate dell'ultimo anno (state-account.json) e i residenti al 1° gennaio dello stesso
+// anno (europe.json, Eurostat demo_pjan).
+function perResidentFor(): SpendingPerResident | null {
+  const europe = decodeEuropeSnapshot(snapshot("europe.json", isEuropeWireSnapshot));
+  return spendingPerResident(snapshot("state-account.json", isStateAccountSnapshot), year => europe.series.populationJanuary?.NR?.["IT"]?.[String(year)]);
+}
+
+// La versione Eurostat della serie della popolazione e il giorno in cui il portale l'ha letta
+// (retrievedAt di europe.json), all'ora di Roma.
+function populationDates(locale: string): { readonly updated: string; readonly read: string } | null {
+  const source = decodeEuropeSnapshot(snapshot("europe.json", isEuropeWireSnapshot)).source;
+  const dataset = source.datasets.find(item => item.id === "populationJanuary");
+  const format = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "Europe/Rome" });
+  return dataset === undefined ? null : { updated: format.format(new Date(dataset.updated)), read: format.format(new Date(source.retrievedAt)) };
+}
 
 function regionsLeadFor(t: Translate, locale: string): ReturnType<typeof regionsLead> {
   const accounts = snapshot("territorial-accounts.json", isTerritorialAccountsSnapshot);

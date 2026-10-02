@@ -49,7 +49,9 @@
 !/public/app/theme-switch.js
 !/public/app/wealth.js
 !/public/app.js
+!/public/budget-path.js
 !/public/budget-totals.js
+!/public/chart-notes.js
 !/public/chart-theme.js
 !/public/context.js
 !/public/errors.js
@@ -88,6 +90,8 @@
 !/public/europa.html
 !/public/europe-lead.js
 !/public/europe-model.js
+!/public/europe-spending-model.js
+!/public/europe-spending.js
 !/public/europe-wire.js
 !/public/europe.js
 !/public/echarts.js
@@ -158,3 +162,15 @@
 !/public/irpef.js
 !/public/vocabolario.html
 !/public/vocabolario.js
+
+# La disuguaglianza (/disuguaglianza): pagine, modulo, modello e snapshot EU-SILC.
+!/public/app/inequality.js
+!/public/data/inequality.json
+!/public/disuguaglianza.html
+!/public/en/disuguaglianza.html
+!/public/inequality-model.js
+# «Che cosa dicono i conti, in un grafico?» (/in-un-grafico): la pagina, il suo modulo e il modello.
+!/public/en/in-un-grafico.html
+!/public/in-un-grafico.html
+!/public/in-un-grafico.js
+!/public/insights-model.js
