@@ -174,11 +174,10 @@ export function taxReceiptFigure(
   income: number = DEFAULT_TAX_INCOME,
   manualAmount: number | null = null
 ): CardFigure {
-  const note = manualAmount === null ? t`stima del portale, divisa come la spesa dello Stato` : t`l’importo scritto da te, diviso come la spesa dello Stato`;
   return {
-    label: t`La tua IRPEF, voce per voce · calcolo del portale sul rendiconto ${year}`,
+    label: manualAmount === null ? t`La tua IRPEF stimata, sul rendiconto ${year}` : t`L’IRPEF scritta da te, sul rendiconto ${year}`,
     value: euroFormat(locale).format(Math.round(manualAmount ?? estimateIrpef(income))),
-    note: `${note} · ${t`tocca una voce per capire che cosa contiene`}`
+    note: t`Divisa come la spesa dello Stato: calcolo del portale. Tocca una voce per vedere che cosa contiene.`
   };
 }
 
@@ -343,6 +342,13 @@ function bandFigure(t: Translate, formatters: MoneyFormatters, band: IncomeBand)
   return tidyLabel(band.label);
 }
 
+// /redditi: la risposta della scheda della tabella (D38), la classe MEF del contribuente a metà
+// classifica con il suo nome ufficiale, la stessa del carosello della home.
+export function incomeCardFigure(t: Translate, formatters: MoneyFormatters, data: IncomeSnapshot): CardFigure | null {
+  const answer = incomeCardAnswer(t, formatters, data);
+  return answer === null ? null : { label: t`${data.taxYear}, la classe del contribuente a metà classifica`, value: answer.value, note: "" };
+}
+
 export function incomeCardAnswer(t: Translate, formatters: MoneyFormatters, data: IncomeSnapshot): CardAnswer | null {
   const median = medianBandIndex(bandCounts(data));
   const band = median === null ? undefined : data.bands[median];
@@ -371,7 +377,7 @@ export interface EuroJourneyLead {
 
 export function euroJourneyLead(t: Translate, { goods }: EuroJourneyLeadInput): EuroJourneyLead {
   return {
-    answer: t`${goods}.`,
+    answer: t`${goods}\u00a0euro su 100.`,
     detail: t`Gli altri ${100 - goods} se ne vanno in quattro tappe.`
   };
 }
@@ -610,4 +616,20 @@ export function debtHoldersFigure(t: Translate, formatters: MoneyFormatters, row
 export function debtHoldersCardFigure(t: Translate, formatters: MoneyFormatters, data: DebtSnapshot): CardFigure | null {
   const row = data.holders.filter(item => DEBT_HOLDER_KEYS.every(key => Number.isFinite(item[key]))).at(-1);
   return row === undefined ? null : debtHoldersFigure(t, formatters, row);
+}
+
+// La home, «Da dove arrivano i soldi e dove finiscono?»: la risposta della scheda del conto (D38), le
+// spese che il bilancio dello Stato autorizza nell'anno, con le entrate previste nella nota. Sono
+// previsioni definitive di competenza, non pagamenti né incassi. valueNote: la nota della rivalutazione.
+export function accountCardFigure(t: Translate, formatters: MoneyFormatters, year: number, spending: number, revenue: number, valueNote: string): CardFigure {
+  return {
+    label: t`${year}, spese autorizzate dal bilancio dello Stato`,
+    value: billions(t, formatters, spending),
+    note: [t`a fronte di ${billions(t, formatters, revenue)} di entrate previste`, valueNote].filter(Boolean).join(" · ")
+  };
+}
+
+export function accountLatestCardFigure(t: Translate, formatters: MoneyFormatters, data: StateAccountSnapshot): CardFigure | null {
+  const row = data.series.at(-1);
+  return row === undefined ? null : accountCardFigure(t, formatters, row.year, row.actual.finalSpending, row.actual.finalRevenue, "");
 }

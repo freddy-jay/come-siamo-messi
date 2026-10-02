@@ -24,9 +24,9 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=244">
-    <link rel="stylesheet" href="/styles.css?v=244">
-    <script type="module" src="/app.js?v=244"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=250">
+    <link rel="stylesheet" href="/styles.css?v=250">
+    <script type="module" src="/app.js?v=250"></script>
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/euro-journey.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -102,7 +102,7 @@
             <h1>Of 100 euros of your work, how many reach the shopping cart?</h1>
           </div>
           <!-- scripts/build-leads.ts writes the sentence from the snapshot (npm run build:leads); app.js rewrites it only if the snapshot that arrives says something else. -->
-          <p data-euro-lead><b data-lead="euro-journey">45.</b> <span data-lead="euro-journey-detail">The other 55 leave in four stops.</span></p>
+          <p data-euro-lead><b data-lead="euro-journey">45 euros out of 100.</b> <span data-lead="euro-journey-detail">The other 55 leave in four stops.</span></p>
         </div>
         <div id="viaggio" data-euro-journey aria-busy="true"><p class="visually-hidden">Loading Eurostat data…</p>
           <article class="analysis-playground playground-split playground-light" id="journey-coins" aria-labelledby="journey-coins-title">
@@ -114,7 +114,7 @@
               <li class="journey-step" data-step="consumption"><span class="journey-step-name">VAT and excise</span><b class="journey-step-count" data-lead="coins-step-consumption">−8</b><span class="journey-step-dots" aria-hidden="true" data-lead="coins-dots-consumption">●●●●●●●●</span></li>
               <li class="journey-step" data-step="goods"><span class="journey-step-name">In the cart</span><b class="journey-step-count" data-lead="coins-step-goods">45</b><span class="journey-step-dots" aria-hidden="true" data-lead="coins-dots-goods">●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●</span></li>
             </ol></div>
-            <p class="card-caption"><span data-lead="coins-range">Low wage 52 · high 39 out of 100.</span> Each dot is one euro; portal calculation on Eurostat data.</p>
+            <p class="card-caption"><span data-lead="coins-range">Low wage: 52 out of 100. High wage: 39.</span> Each dot is one euro; portal calculation on Eurostat data.</p>
             <details class="card-details" id="journey-coins-details"><summary>Details, method and source</summary><div class="card-details-body" data-coins-details></div></details>
           </article>
           <article class="analysis-playground playground-split playground-light" id="journey-carts" aria-labelledby="journey-carts-title">

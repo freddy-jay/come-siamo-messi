@@ -178,12 +178,12 @@ void test("the first view shows every age and all incomes without personal input
   await pageHarness("it", (get, snapshot) => {
     const table = get("income-distribution");
     assert.equal(table.attrs["aria-busy"], "false");
-    assert.equal((table.innerHTML.match(/scope="row"/g) ?? []).length, 10); // 9 fasce più il totale
+    assert.equal((table.innerHTML.match(/scope="row"/g) ?? []).length, 9); // 8 fasce più il totale
     assert.equal((table.innerHTML.match(/scope="col"/g) ?? []).length, 7); // etichette, Italia e 5 età
     // Nella tabella compatta del telefono ogni cella si porta dietro la propria età.
-    assert.equal((table.innerHTML.match(/data-label="Tutte le età"/g) ?? []).length, 9);
+    assert.equal((table.innerHTML.match(/data-label="Tutte le età"/g) ?? []).length, 8);
     for (const label of ["0–14 anni", "15–24 anni", "25–44 anni", "45–64 anni", "65 anni e oltre"]) {
-      assert.equal((table.innerHTML.match(new RegExp(`data-label="${label}"`, "g")) ?? []).length, 9, label);
+      assert.equal((table.innerHTML.match(new RegExp(`data-label="${label}"`, "g")) ?? []).length, 8, label);
     }
     for (const group of snapshot.groups) assert.ok(table.innerHTML.includes(new Intl.NumberFormat("it-IT").format(group.total)));
     // La frase d'apertura riporta i numeri dello snapshot, non una promessa.
@@ -204,7 +204,7 @@ void test("the first view shows every age and all incomes without personal input
     assert.equal(get("income-detail").attrs["aria-pressed"], "true");
     assert.equal((table.innerHTML.match(/--heat:100%/g) ?? []).length, snapshot.groups.length + 1);
     fire(get("income-detail"), "click");
-    assert.equal((table.innerHTML.match(/scope="row"/g) ?? []).length, 10);
+    assert.equal((table.innerHTML.match(/scope="row"/g) ?? []).length, 9);
   });
 });
 
@@ -218,8 +218,8 @@ void test("on the phone the table shows one age column, picked by its own menu",
     assert.equal(picker.disabled, false, "il menu si accende quando i dati ci sono");
     assert.equal(table.attrs["data-income-mobile-cohort"], "all");
     for (const key of ["all", "0 - 14", "15 - 24", "25 - 44", "45 - 64", "oltre 64"]) {
-      // intestazione, nove celle e il totale: undici celle per età
-      assert.equal((table.innerHTML.match(new RegExp(`data-income-cohort="${key}"`, "g")) ?? []).length, 11, key);
+      // intestazione, otto celle e il totale: dieci celle per età
+      assert.equal((table.innerHTML.match(new RegExp(`data-income-cohort="${key}"`, "g")) ?? []).length, 10, key);
     }
     const drawn = table.innerHTML;
     picker.value = "25 - 44";

@@ -29,6 +29,7 @@ import {
 } from "../src/site/come-va-model.ts";
 import { defaultJourneyFigures, euroJourneyLeadInput, type JourneyFirstFigures } from "../src/site/euro-journey-model.ts";
 import {
+  accountLatestCardFigure,
   type CardFigure,
   catalogCounts,
   catalogLead,
@@ -42,6 +43,7 @@ import {
   executionCardFigure,
   executionLead,
   incomeCardAnswer,
+  incomeCardFigure,
   incomeLead,
   incomeLeadDetail,
   labourCardAnswer,
@@ -182,6 +184,8 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   ...lightCardLeads("pensions-funding-card", ({ t, locale }) =>
     pensionsFundingCardFigure(t, moneyFormatters(locale), snapshot("pensions.json", isPensionsSnapshot))
   ),
+  // La home: la risposta della scheda del conto (D38), etichetta, cifra e nota.
+  ...cardLeads("account-card", ({ t, locale }) => accountLatestCardFigure(t, moneyFormatters(locale), snapshot("state-account.json", isStateAccountSnapshot))),
   // /debito-pubblico: le risposte delle tre schede leggere (D38).
   ...lightCardLeads("debt-card", ({ t, locale }) => debtCardFigure(t, moneyFormatters(locale), snapshot("debt.json", isDebtSnapshot))),
   ...lightCardLeads("debt-interest-card", ({ t, locale }) =>
@@ -207,6 +211,8 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   // /regioni: la risposta e le due cifre di contorno, dentro la sagoma della prima scheda.
   ...lightCardLeads("regions-card", regionsAnswerFor),
   "regions-caption": regionsCaptionFor,
+  // /redditi: la risposta della scheda della tabella.
+  ...lightCardLeads("income-card", ({ t, locale }) => incomeCardFigure(t, moneyFormatters(locale), snapshot("income.json", isIncomeSnapshot))),
   // /le-mie-tasse: la testa dello scontrino per il reddito di partenza, sull'ultimo rendiconto.
   ...cardLeads("tax-receipt", ({ t, locale }) => {
     const year = snapshot("state-account.json", isStateAccountSnapshot).series.at(-1)?.year;

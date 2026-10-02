@@ -499,14 +499,11 @@ function renderPensionFundingScene(ctx: AppContext): SceneView {
     controls: "",
     // L'anno si sceglie da «Tutti gli anni» nei dettagli (la scheda leggera non ha la fila degli anni).
     year: { key: "year", selected: row.year, years: rows.map(item => item.year) },
-    // Un elenco solo (D38): nome, barra e quota sulla stessa riga, e la riga è il pulsante. La
-    // risposta nomina contributi e tasse di tutti: le loro barre sono nel primario, «Altro» grigio.
-    // Gli importi in euro stanno nei dettagli, come la spiegazione di ogni voce.
+    // Un elenco solo (D38): nome, barra e «% · €» sulla stessa riga, e la riga è il pulsante. Prima
+    // del tocco tutte le barre hanno lo stesso colore; la spiegazione di ogni voce sta nei dettagli.
     stage: categoryListStage(items, {
-      ariaLabel: t`Entrate della protezione sociale nel ${row.year}: quota di ogni voce sul totale, calcolo del portale`,
-      selected: picked?.key ?? null,
-      highlight: ["contributions", "generalGovernment"],
-      amounts: false
+      ariaLabel: t`Entrate della protezione sociale nel ${row.year}: quota sul totale (calcolo del portale) e importo di ogni voce`,
+      selected: picked?.key ?? null
     }),
     readout:
       // La risposta in parole, con le quote: la stessa funzione la scrive nell'HTML alla prima resa.

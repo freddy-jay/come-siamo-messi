@@ -25,9 +25,9 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=244">
-    <link rel="stylesheet" href="/styles.css?v=244">
-    <script type="module" src="/app.js?v=244"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=250">
+    <link rel="stylesheet" href="/styles.css?v=250">
+    <script type="module" src="/app.js?v=250"></script>
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -193,18 +193,16 @@
             </details>
           </article>
         </details>
-        <p class="next-chapter"><a href="#confronto-europeo">First: how we compare with the other EU countries&nbsp;↓</a></p>
       </section>
 
       <section class="analysis-section" id="confronto-europeo">
-        <div class="section-heading"><div><p class="eyebrow"><span></span>Eurostat · Europe</p><h2>Are we really the most indebted in Europe?</h2></div><p>The EU countries in a row, from the highest debt to the lowest, as a % of GDP.</p></div>
         <div id="europe-comparison" data-europe="debt" data-europe-debt aria-busy="true">
           <p class="visually-hidden">Loading official Eurostat data…</p>
           <!-- Skeleton: the light card as europe.js draws it (question, control, bars at their height,
                caption written by npm run build:leads, details) and the closed history; the first drawing
                replaces it without moving the screen. -->
           <div aria-hidden="true" inert>
-            <article class="analysis-playground playground-split playground-light europe-panel europe-ranking" data-skeleton aria-busy="true"><header class="playground-head"><div><h2>Where does Italy stand?</h2></div></header><div class="playground-stage europe-stage"><div class="europe-bars"></div></div><p class="card-caption" data-lead="europe-caption">Public debt, % of GDP, 2025: from the highest value to the lowest, not from best to worst. The dashed line is the EU-27, Italy included.</p><details class="card-details"><summary>Details, method and source</summary></details></article>
+            <article class="analysis-playground playground-split playground-light europe-panel europe-ranking" data-skeleton aria-busy="true"><header class="playground-head"><div><h2>Where does Italy stand?</h2></div></header><div class="playground-stage europe-stage"><div class="europe-bars"></div></div><p class="card-caption" data-lead="europe-caption">Public debt, % of GDP, 2025: from the highest value to the lowest, not from best to worst.</p><details class="card-details"><summary>Details, method and source</summary></details></article>
             <details class="page-detail europe-panel europe-history-panel"><summary>How has it changed over time?</summary></details>
           </div>
         </div>
