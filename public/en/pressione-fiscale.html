@@ -24,9 +24,9 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=243">
-    <link rel="stylesheet" href="/styles.css?v=243">
-    <script type="module" src="/app.js?v=243"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=244">
+    <link rel="stylesheet" href="/styles.css?v=244">
+    <script type="module" src="/app.js?v=244"></script>
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/come-va.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -103,7 +103,7 @@
             <h1>How much do taxes and contributions weigh on GDP?</h1>
           </div>
           <!-- Fallback text with the snapshot figures: come-va.js rewrites it for the selected government. -->
-          <p data-come-va-lead><span data-lead="tax-intro">Under the Meloni government the tax burden went from 41.7% in 2022</span> <b data-lead="tax">to 42.4% in 2024: 0.7 percentage points more.</b> <span data-lead="tax-more">In the EU-27, over the same years, from 40.4% to 40.2%: 2024 is the last year with data for both.</span> <span>The <a class="term-link" href="/en/vocabolario#pressione-fiscale">tax burden</a> is all taxes and contributions divided by <a class="term-link" href="/en/vocabolario#pil">GDP</a>, the value of everything the country produces.</span></p>
+          <p data-come-va-lead><span data-lead="tax-intro">Under the Meloni government the tax burden went from 41.7% in 2022</span> <b data-lead="tax">to 42.4% in 2024: 0.7 percentage points more.</b> <span data-lead="tax-more">In the EU-27, over the same years, from 40.4% to 40.2%: 2024 is the last year with data for both.</span> <span>The <a class="term-link" href="/en/vocabolario#pressione-fiscale">tax burden</a> is all taxes and contributions divided by <a class="term-link" href="/en/vocabolario#pil">GDP</a> (gross domestic product: the value of everything the country produces).</span></p>
         </div>
         <div id="come-va" data-come-va="fisco" aria-busy="true"><p class="visually-hidden">Loading Eurostat data…</p>
           <!-- Card skeleton: the question, the answer and the supporting figures already written by npm run build:leads
