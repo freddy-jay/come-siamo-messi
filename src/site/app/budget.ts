@@ -176,12 +176,19 @@ export function missionBreakdown(row: StateAccountRow, missionCode: string): Mis
 // la home mostra la voce «Oneri del debito pubblico» della spesa corrente (macroaggregato 7 del
 // rendiconto, «Interessi e oneri sul debito»), /debito-pubblico la riga «Spese per interessi» del
 // dataset dei saldi. Le due tabelle classificano le voci in modo diverso e non coincidono: la frase lo
-// dice con le due cifre, nei dettagli di tutte e due le schede, così nessuno vede due numeri per la
-// stessa cosa senza spiegazione. null se l'anno non ha il macroaggregato.
-export function interestGapNote(row: StateAccountRow, format: (value: number) => string): string | null {
-  const charges = row.details.currentSpending.find(item => item.code === "7")?.value;
+// dice nei dettagli di tutte e due le schede, con la cifra dell'altra, così nessuno vede due numeri per
+// la stessa cosa senza spiegazione. null se l'anno non ha il macroaggregato.
+export function interestGapNote(published: StateAccountRow, format: (value: number) => string, page: "home" | "debt", revalued: boolean): string | null {
+  const charges = published.details.currentSpending.find(item => item.code === "7")?.value;
   if (charges === undefined || !Number.isFinite(charges)) return null;
-  return t`Nel ${row.year} «Interessi e oneri sul debito» (la voce «Oneri del debito pubblico» della spesa corrente, nella home) vale ${format(charges)}; la riga «Spese per interessi» dei saldi del bilancio, in Debito pubblico, ${format(row.actual.interestSpending)}. Sono due tabelle dello stesso rendiconto che classificano le voci in modo diverso, tutte e due previsioni definitive: non sono dati Eurostat.`;
+  // Ogni scheda scrive solo la cifra dell'altra: la sua sta già nella risposta e nel grafico (SITO-74,
+  // una cifra al massimo due volte per scheda). Le cifre sono sempre quelle del rendiconto come
+  // pubblicato (published): con «Rivalutato a oggi» acceso la frase lo dice.
+  const text =
+    page === "home"
+      ? t`In Debito pubblico gli interessi del ${published.year} sono ${format(published.actual.interestSpending)}: è la riga «Spese per interessi» dei saldi del bilancio, mentre qui «Interessi e oneri sul debito» è la voce «Oneri del debito pubblico» della spesa corrente. Sono due tabelle dello stesso rendiconto che classificano le voci in modo diverso, tutte e due previsioni definitive: non sono dati Eurostat.`
+      : t`Nella home «Interessi e oneri sul debito» del ${published.year} vale ${format(charges)}: è la voce «Oneri del debito pubblico» della spesa corrente, mentre qui c’è la riga «Spese per interessi» dei saldi del bilancio. Sono due tabelle dello stesso rendiconto che classificano le voci in modo diverso, tutte e due previsioni definitive: non sono dati Eurostat.`;
+  return revalued ? `${text} ${t`La cifra è come pubblicata, senza rivalutazione.`}` : text;
 }
 
 export function missionValue(row: StateAccountRow, missionCode: string): number {

@@ -296,7 +296,8 @@ function renderAccountLedger(ctx: AppContext, selected: StateAccountRow, previou
   const full = mustBe(fullNode, HTMLElement, "[data-account-ledger-full]");
   // La riga che spiega le due cifre degli interessi sta nei dettagli a ogni larghezza.
   const interestNote = document.querySelector("[data-account-interest-note]");
-  if (interestNote) interestNote.textContent = interestGapNote(selected, formatBillions) ?? "";
+  const publishedRow = state.accounts?.series.find(item => item.year === selected.year);
+  if (interestNote) interestNote.textContent = (publishedRow && interestGapNote(publishedRow, formatBillions, "home", state.valueMode === "real")) ?? "";
   // Sul telefono l'elenco è il solo disegno del conto (D38): il pulsante «Apri il flusso completo»,
   // che apriva il diagramma di flusso come seconda divisione dello stesso totale, non c'è più. Su
   // schermo largo il disegno resta il diagramma, e l'elenco non si scrive.
