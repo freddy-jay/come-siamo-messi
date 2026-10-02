@@ -101,9 +101,9 @@
             <p class="eyebrow"><span></span> Eurostat · 27 Stati UE</p>
             <h1>E rispetto ai francesi?<br> Ai tedeschi?</h1>
           </div>
-          <!-- La risposta la scrive npm run build:leads da europe.json (europeLead, europe-model.ts):
-               europe.js la riscrive solo quando il lettore cambia voce, misura o anno. -->
-          <p data-europe-lead><b data-lead="europe">Nel 2025 il debito pubblico italiano vale il 137,1% del prodotto interno lordo (PIL): il secondo valore più alto tra i 27 Stati UE (il più alto: Grecia).</b> <span data-lead="europe-context">UE-27 nel complesso: 81,7%. Cambia voce qui sotto: sanità, istruzione, difesa, pensioni.</span></p>
+          <!-- La risposta è quella della prima scheda: la scrive npm run build:leads da europe.json
+               (spendingLead, europe-spending-model.ts) e la pagina non la riscrive. -->
+          <p data-europe-lead><b data-lead="europe">Nel 2024 l’Italia spende più della UE-27 soprattutto in protezione sociale (+1,7 punti percentuali di PIL) e meno soprattutto in sanità e istruzione (−0,8 punti ciascuna).</b> <span data-lead="europe-context">Scarti in punti di PIL: calcolo del portale su dati Eurostat. Più sotto, la classifica dei 27 Stati a partire dal debito pubblico.</span></p>
         </div>
         <!-- La prima scheda: la spesa per funzione contro la UE-27 (europe-spending.ts). Risposta e
              didascalia le scrive npm run build:leads da europe.json (europe-spending-model.ts); il

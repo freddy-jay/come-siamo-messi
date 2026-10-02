@@ -12,7 +12,7 @@ import {
   featuredCountries,
   fixedCountryColors
 } from "./europe-model.ts";
-import { europeLead, europeRankingCaption, europeMetricNames, europeUnitNames, europeValueFormatter } from "./europe-lead.ts";
+import { europeRankingCaption, europeMetricNames, europeUnitNames, europeValueFormatter } from "./europe-lead.ts";
 import type { EuropeChartMetric, EuropeDisplayUnit, EuropeRankedRow } from "./europe-model.ts";
 import { siteTheme } from "./theme.ts";
 import {
@@ -397,7 +397,6 @@ export function mountEuropeComparison(root: HTMLElement, wire: EuropeWireSnapsho
     if (speak)
       el("[data-announcement]").innerHTML =
         `<span class="visually-hidden">${escapeHtml(t`${metricNames[state.metric]}, Italia ${year}: ${format(italy.value)} ${unitSaid}, ${rankSaid}.`)}</span>${escapeHtml(el("[data-announcement]").textContent)}`;
-    renderLead(year);
     el("[data-missing]").textContent = ranks.missing.length ? t`Dati non disponibili` + ": " + ranks.missing.map(geo => label(geo)).join(", ") : "";
     el("[data-coverage]").textContent =
       ranks.rows.length < 27 ? t`${ranks.rows.length} paesi su 27 con dati nel ${year}. Aggregati esclusi dalla classifica.` : "";
@@ -717,21 +716,6 @@ export function mountEuropeComparison(root: HTMLElement, wire: EuropeWireSnapsho
     for (const node of [el("[data-bars]"), el("[data-history]")])
       node.setAttribute("aria-label", t`${metricNames[state.metric]} in ${units[state.unit]}. I valori sono disponibili nelle tabelle.`);
     for (const chart of charts) chart.resize();
-  }
-
-  // La frase d'apertura della pagina Europa: la stessa funzione che scripts/build-leads.ts usa per
-  // scriverla nell'HTML (europeLead, in europe-lead.ts). Si riscrive solo se cambia, così alla prima
-  // resa non si muove niente. Sulla pagina Debito non c'è.
-  function renderLead(year: number): void {
-    const lead = europeLead(t, locale, snapshot, { metric: state.metric, unit: state.unit, year, aggregate: state.aggregate });
-    if (!lead) return;
-    for (const [name, value] of [
-      ["europe", lead.answer],
-      ["europe-context", lead.context]
-    ] as const) {
-      const node = document.querySelector(`[data-europe-lead] [data-lead="${name}"]`);
-      if (node && node.textContent !== value) node.textContent = value;
-    }
   }
 
   function renderMethod(): void {

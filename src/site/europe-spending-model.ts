@@ -120,6 +120,50 @@ function joinNames(t: Translate, locale: string, names: readonly string[]): stri
   return t`${[head, ...lower.slice(0, -1)].join(", ")} e ${lower.at(-1)}`;
 }
 
+// La frase d'apertura di /europa (D9: la risposta della prima scheda). In grassetto le due estremità:
+// dove l'Italia spende di più rispetto alla UE-27 (lo scarto positivo più grande) e dove di meno (il
+// più negativo), a pari merito tutte le voci; una parte manca se nessuna voce sta da quel lato. Dopo,
+// chi ha calcolato gli scarti e dove sta la classifica. La scrive scripts/build-leads.ts nell'HTML;
+// la pagina non la riscrive, perché non dipende da nessuna scelta del lettore.
+export function spendingLead(t: Translate, locale: string, comparison: SpendingComparison): { readonly answer: string; readonly context: string } | null {
+  const names = europeMetricNames(t);
+  const format = spendingFormatters(locale);
+  const top = Math.max(...comparison.rows.map(row => row.gap));
+  const bottom = Math.min(...comparison.rows.map(row => row.gap));
+  const side = (gap: number): string => {
+    const rows = comparison.rows.filter(row => row.gap === gap);
+    return joinNames(
+      t,
+      locale,
+      rows.map(row => names[row.fn].toLocaleLowerCase(locale))
+    );
+  };
+  const many = (gap: number): boolean => comparison.rows.filter(row => row.gap === gap).length > 1;
+  const more =
+    top > 0
+      ? many(top)
+        ? t`più della UE-27 soprattutto in ${side(top)} (${format.gap(top)}\u00a0punti percentuali di PIL ciascuna)`
+        : t`più della UE-27 soprattutto in ${side(top)} (${format.gap(top)}\u00a0punti percentuali di PIL)`
+      : "";
+  const less =
+    bottom < 0
+      ? many(bottom)
+        ? t`meno soprattutto in ${side(bottom)} (${format.gap(bottom)}\u00a0punti ciascuna)`
+        : t`meno soprattutto in ${side(bottom)} (${format.gap(bottom)}\u00a0punti)`
+      : "";
+  if (!more && !less) return null;
+  // Senza la parte "più" il riferimento alla UE-27 va scritto nella parte "meno".
+  const answer = more
+    ? less
+      ? t`Nel ${comparison.year} l’Italia spende ${more} e ${less}.`
+      : t`Nel ${comparison.year} l’Italia spende ${more}.`
+    : t`Nel ${comparison.year} l’Italia spende rispetto alla UE-27 ${less}.`;
+  return {
+    answer,
+    context: t`Scarti in punti di PIL: calcolo del portale su dati Eurostat. Più sotto, la classifica dei 27 Stati a partire dal debito pubblico.`
+  };
+}
+
 // La risposta della scheda: l'anno e che cosa è la cifra nell'etichetta, la voce e lo scarto nella
 // cifra. Lo scarto è un calcolo del portale e lo dice l'etichetta, accanto al numero.
 export function spendingCardFigure(t: Translate, locale: string, comparison: SpendingComparison): CardFigure | null {

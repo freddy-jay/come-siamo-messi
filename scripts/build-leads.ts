@@ -79,8 +79,8 @@ import {
 } from "../src/site/types.ts";
 import { decodeEuropeSnapshot } from "../src/site/europe-wire.ts";
 import { pensionsWorkersCardFigure } from "../src/site/pensions-model.ts";
-import { defaultEuropeChoice, europeLead, europeRankingCaption } from "../src/site/europe-lead.ts";
-import { spendingCaption, spendingCardFigure, spendingComparison } from "../src/site/europe-spending-model.ts";
+import { defaultEuropeChoice, europeRankingCaption } from "../src/site/europe-lead.ts";
+import { spendingCaption, spendingCardFigure, spendingComparison, spendingLead } from "../src/site/europe-spending-model.ts";
 import { regionsLead, residualAnswer, residualCaption } from "../src/site/regioni-model.ts";
 import { pageLanguage, sitePages, type PageLanguage } from "./build-preloads.ts";
 import { ScriptError, SnapshotShapeError } from "./errors.ts";
@@ -143,7 +143,7 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   // scelta di partenza della pagina). Due elementi perché la frase ha una parte in grassetto.
   regions: ({ t, locale }) => regionsLeadFor(t, locale)?.answer ?? null,
   "regions-ends": ({ t, locale }) => regionsLeadFor(t, locale)?.ends ?? null,
-  // /europa: debito in % del PIL, ultimo anno comune a Italia e UE-27, come alla prima resa.
+  // /europa: la risposta della prima scheda (D9), dove l'Italia spende più e meno della UE-27.
   europe: ({ t, locale }) => europeLeadFor(t, locale)?.answer ?? null,
   "europe-context": ({ t, locale }) => europeLeadFor(t, locale)?.context ?? null,
   execution: ({ t, locale }) => executionLead(t, moneyFormatters(locale), snapshot("execution.json", isExecutionSnapshot)),
@@ -281,10 +281,9 @@ function regionsCaptionFor({ t }: LeadContext): string | null {
   return year === undefined ? null : residualCaption(t, year);
 }
 
-function europeLeadFor(t: Translate, locale: string): ReturnType<typeof europeLead> {
-  const data = decodeEuropeSnapshot(snapshot("europe.json", isEuropeWireSnapshot));
-  const choice = defaultEuropeChoice(data);
-  return choice === null ? null : europeLead(t, locale, data, choice);
+function europeLeadFor(t: Translate, locale: string): ReturnType<typeof spendingLead> {
+  const comparison = europeSpendingFor();
+  return comparison === null ? null : spendingLead(t, locale, comparison);
 }
 
 function europeCaptionFor(t: Translate): string | null {
