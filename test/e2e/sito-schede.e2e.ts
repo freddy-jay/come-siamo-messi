@@ -1,8 +1,12 @@
 // «Tutto il sito», terza parte (docs/comportamento-atteso.md): i grafici a serie storica e le
 // schede che li contengono (SITO-42…62, SITO-72). Si provano su /pensioni, /debito-pubblico, /ricchezza
-// e sul grafico dell'andamento della home, che hanno tutti la fila degli anni, il confronto e
+// e sul grafico dell'andamento della home, che hanno tutti «Tutti gli anni», il confronto e
 // Condividi. Le pagine hanno ognuna le sue prove in <pagina>.e2e.ts; qui sta quello che il documento
-// chiede a ogni scheda.
+// chiede a ogni scheda. Dalla D38 («Un grafico, un messaggio») la scheda leggera tiene comandi degli
+// anni, confronto, tabella, metodo, fonte e Condividi dentro un solo «Dettagli, metodo e fonte», e il
+// commutatore «Come pubblicato / Rivalutato a oggi» è uno per pagina, nell'apertura. Ritirate con la
+// D38: SITO-56 sulle schede che contano persone («Quanti beneficiari» è tolta) e l'istanza
+// ?scene=pensioners di SITO-60.
 import assert from "node:assert/strict";
 import type { Locator, Page } from "playwright";
 import {
@@ -140,6 +144,22 @@ async function markersAt(chart: Locator, year: number): Promise<number> {
   }, point.x);
 }
 
+// Quante fasce evidenziate (markArea) ha la prima serie del grafico: col confronto aperto, almeno una.
+async function markBands(chart: Locator): Promise<number> {
+  return chart.evaluate(element => {
+    const library: unknown = Reflect.get(window, "echarts");
+    const getInstance: unknown = typeof library === "object" && library !== null ? Reflect.get(library, "getInstanceByDom") : undefined;
+    const instance: unknown = typeof getInstance === "function" ? Reflect.apply(getInstance, library, [element]) : null;
+    const getOption: unknown = typeof instance === "object" && instance !== null ? Reflect.get(instance, "getOption") : undefined;
+    const option: unknown = typeof getOption === "function" ? Reflect.apply(getOption, instance, []) : null;
+    const series: unknown = typeof option === "object" && option !== null ? Reflect.get(option, "series") : null;
+    const first: unknown = Array.isArray(series) ? series[0] : null;
+    const markArea: unknown = typeof first === "object" && first !== null ? Reflect.get(first, "markArea") : null;
+    const data: unknown = typeof markArea === "object" && markArea !== null ? Reflect.get(markArea, "data") : null;
+    return Array.isArray(data) ? data.length : 0;
+  });
+}
+
 interface Timeline {
   readonly name: string;
   readonly path: string;
@@ -171,25 +191,30 @@ function chartOf(page: Page, card: string): Locator {
 
 for (const timeline of TIMELINES) {
   for (const width of [1280, 390] as const) {
-    check(run, "SITO-42", `${timeline.name} a ${width} px: toccare un anno porta la cifra grande e la fila degli anni a quell'anno`, async ({ open }) => {
-      const page = await openTimeline(open, timeline, width);
-      const chart = chartOf(page, timeline.card);
-      const before = await chartYears(chart);
-      const target = timeline.far;
-      assert.notEqual(before.selected, target);
-      await clickYear(page, chart, target);
-      const after = await chartYears(chart);
-      assert.equal(after.selected, target, "il grafico segna l'anno toccato");
-      const valuetext = (await chart.getAttribute("aria-valuetext")) ?? "";
-      assert.ok(valuetext.startsWith(String(target)), `valuetext: ${valuetext}`);
-      const answer = normalizeText(await page.locator(`${timeline.card} [data-playground-answer]`).first().innerText());
-      assert.ok(answer.includes(String(target)), `la cifra grande porta il ${target}: «${answer.slice(0, 80)}»`);
-      assert.equal(
-        await page.locator(`${timeline.card} .timeline-controls [data-all-years]`).first().getAttribute("aria-label"),
-        `Tutti gli anni, scelto il ${target}`
-      );
-      if (width === 1280) assert.ok((await markersAt(chart, target)) >= 1, "il punto scelto è segnato sul grafico");
-    });
+    check(
+      run,
+      "SITO-42",
+      `${timeline.name} a ${width} px: toccare un anno porta la cifra grande e il nome di «Tutti gli anni» a quell'anno`,
+      async ({ open }) => {
+        const page = await openTimeline(open, timeline, width);
+        const chart = chartOf(page, timeline.card);
+        const before = await chartYears(chart);
+        const target = timeline.far;
+        assert.notEqual(before.selected, target);
+        await clickYear(page, chart, target);
+        const after = await chartYears(chart);
+        assert.equal(after.selected, target, "il grafico segna l'anno toccato");
+        const valuetext = (await chart.getAttribute("aria-valuetext")) ?? "";
+        assert.ok(valuetext.startsWith(String(target)), `valuetext: ${valuetext}`);
+        const answer = normalizeText(await page.locator(`${timeline.card} [data-playground-answer]`).first().innerText());
+        assert.ok(answer.includes(String(target)), `la cifra grande porta il ${target}: «${answer.slice(0, 80)}»`);
+        assert.equal(
+          await page.locator(`${timeline.card} .timeline-controls [data-all-years]`).first().getAttribute("aria-label"),
+          `Tutti gli anni, scelto il ${target}`
+        );
+        if (width === 1280) assert.ok((await markersAt(chart, target)) >= 1, "il punto scelto è segnato sul grafico");
+      }
+    );
   }
 }
 
@@ -249,18 +274,7 @@ for (const timeline of TIMELINES.slice(0, 2)) {
       const panel = await compareText(chart);
       assert.match(panel, new RegExp(`${from} → ${to}`), `pannello: «${panel}»`);
       assert.match(panel, /[+−-]\s?[\d.,]+/, "la differenza");
-      const bands = await chart.evaluate(element => {
-        const library: unknown = Reflect.get(window, "echarts");
-        const getInstance: unknown = typeof library === "object" && library !== null ? Reflect.get(library, "getInstanceByDom") : undefined;
-        const instance: unknown = typeof getInstance === "function" ? Reflect.apply(getInstance, library, [element]) : null;
-        const getOption: unknown = typeof instance === "object" && instance !== null ? Reflect.get(instance, "getOption") : undefined;
-        const option: unknown = typeof getOption === "function" ? Reflect.apply(getOption, instance, []) : null;
-        const series: unknown = typeof option === "object" && option !== null ? Reflect.get(option, "series") : null;
-        const first: unknown = Array.isArray(series) ? series[0] : null;
-        const markArea: unknown = typeof first === "object" && first !== null ? Reflect.get(first, "markArea") : null;
-        const data: unknown = typeof markArea === "object" && markArea !== null ? Reflect.get(markArea, "data") : null;
-        return Array.isArray(data) ? data.length : 0;
-      });
+      const bands = await markBands(chart);
       assert.ok(bands >= 1, "la fascia fra i due anni è evidenziata (markArea)");
       assert.match(page.url(), /[?&]da\./, "il confronto sta nell'indirizzo");
     }
@@ -433,7 +447,7 @@ toConfirm(run, "SITO-50", "un intervallo che contiene anni di previsione: il pan
   assert.match(panel, /anni di previsione/);
 });
 
-// ─── SITO-51…54: la fila degli anni ──────────────────────────────────────────────────────────
+// ─── SITO-51…54: i comandi degli anni, dentro «Dettagli» ─────────────────────────────────
 
 for (const timeline of TIMELINES) {
   check(
@@ -601,7 +615,7 @@ toConfirm(run, "SITO-54", "il confronto parte dall'anno prima di quello scelto, 
   assert.ok(disabled.includes(String(chosen - 1)), "gli anni fino a «Da» sono disattivati");
 });
 
-// ─── SITO-55…57: «In euro di oggi» ──────────────────────────────────────────────────────────
+// ─── SITO-55…57: «Rivalutato a oggi» ────────────────────────────────────────────────────
 
 check(
   run,
@@ -648,7 +662,7 @@ check(
     // La cifra come pubblicata sta nei dettagli (D38: sotto la cifra grande resta una nota sola).
     await openDetails(card);
     const details = normalizeText(await card.locator("details.card-details").first().innerText());
-    assert.match(details, /Come pubblicato: [\d.,]+ mld €/, `nei dettagli c'è la cifra come pubblicata: «${details.slice(0, 160)}»`);
+    assert.match(details, /Come pubblicato: [\d.,]+\s+mld\s+€/, `nei dettagli c'è la cifra come pubblicata: «${details.slice(0, 160)}»`);
     const coverage = card.locator(".timeline-price-coverage");
     assert.equal(await coverage.isVisible(), true, "la riga sugli anni non coperti");
     assert.match(normalizeText(await coverage.innerText()), /ISTAT/);
@@ -796,7 +810,12 @@ check(run, "SITO-59", "/pensioni: l'indirizzo copiato, aperto in una pagina nuov
   await spendFirst.waitForFunction(() => document.documentElement.dataset["e2eShared"] !== undefined);
   const url = new URL((await sharedUrls(spendFirst))[0] ?? "", spendFirst.url());
   const third = await open(`${url.pathname}${url.search}`, sizeFor(1280));
+  // Il confronto riaperto dall'indirizzo riempie il pannello ma lascia chiusi i dettagli che lo
+  // contengono (a differenza del trascinamento, che li apre): per leggerlo li apro io.
+  await openDetails(third.locator("#pensions-playground"));
+  await settle(third);
   assert.equal(await compareText(chartOf(third, "#pensions-playground")), text, "stesso confronto, col suo pannello");
+  assert.ok((await markBands(chartOf(third, "#pensions-playground"))) >= 1, "e la fascia fra i due anni è evidenziata sul grafico");
 });
 
 for (const scene of ["funding", "workers"] as const) {

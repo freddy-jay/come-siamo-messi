@@ -277,6 +277,13 @@ for (const width of [390, 1280] as const) {
       const page = await open("/pensioni", sizeFor(width));
       const card = page.locator("#pensions-playground");
       const opener = card.locator("[data-all-years]");
+      // Con D38 «Tutti gli anni ▾» sta dentro «Dettagli, metodo e fonte» (chiuso): si apre come farebbe il lettore.
+      await card
+        .locator("details.card-details")
+        .first()
+        .evaluate(node => {
+          if (node instanceof HTMLDetailsElement) node.open = true;
+        });
       await opener.click();
       const picker = card.locator(width < 768 ? "dialog.year-picker" : "[popover].year-picker");
       assert.equal(await picker.isVisible(), true, "l'elenco si apre");

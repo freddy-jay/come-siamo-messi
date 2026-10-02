@@ -6,7 +6,7 @@
 // tutte le pagine.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import type { Page } from "playwright";
+import type { Locator, Page } from "playwright";
 import {
   HEIGHTS,
   MENU_PAGES,
@@ -436,41 +436,66 @@ check(
   }
 );
 
+// Con D38 i comandi dell'anno stanno dentro «Dettagli, metodo e fonte» e le schede spostate dietro
+// «Altre domande su …» o «Di più: …»: prima di toccare un comando si aprono, come farebbe il
+// lettore, tutti i <details> che lo contengono.
+async function openDetailsAround(control: Locator): Promise<void> {
+  await control.first().evaluate(node => {
+    for (let parent = node.parentElement; parent !== null; parent = parent.parentElement) {
+      if (parent instanceof HTMLDetailsElement) parent.open = true;
+    }
+  });
+}
+
+// Sceglie un anno da «Tutti gli anni ▾»: nei dettagli, è il comando dell'anno di una scheda (D38:
+// niente fila di anni).
+async function pickYearFromAll(page: Page, card: Locator, year: number): Promise<void> {
+  const all = card.locator("[data-all-years]").first();
+  await openDetailsAround(all);
+  await all.click();
+  await card.locator(`.year-picker .year-chip[data-year="${year}"]:visible`).first().click();
+  await settle(page);
+}
+
+// L'anno con cui apre l'etichetta della cifra grande di una scheda («2022, spesa pensionistica totale»).
+async function answerYearOf(card: Locator): Promise<string> {
+  const label = await card.locator("[data-playground-answer] span").first().innerText();
+  return /^\d{4}/.exec(label.trim())?.[0] ?? `etichetta senza anno: «${label}»`;
+}
+
 // SITO-13: le scelte del lettore dopo un cambio di tema.
 check(run, "SITO-13", "/pensioni: l'anno scelto resta dopo un cambio di tema", async ({ open }) => {
   const page = await open("/pensioni", { ...sizeFor(1280) });
-  const chip = page.locator('#pensions-playground .year-chip[data-year="2022"]').first();
-  await chip.click();
-  await settle(page);
-  assert.equal(await chip.getAttribute("aria-pressed"), "true", "2022 è scelto");
+  await pickYearFromAll(page, page.locator("#pensions-playground"), 2022);
+  assert.equal(await answerYearOf(page.locator("#pensions-playground")), "2022", "2022 è scelto");
   await pressThemeToggle(page);
+  await waitForData(page);
   assert.equal(
     await page.locator('#pensions-playground .year-chip[data-year="2022"]').first().getAttribute("aria-pressed"),
     "true",
     "2022 è ancora scelto dopo il cambio di tema"
   );
-  assert.match(await page.locator("#pensions-playground [data-playground-answer]").innerText(), /2022/, "la cifra grande è ancora quella del 2020");
+  assert.equal(await answerYearOf(page.locator("#pensions-playground")), "2022", "la cifra grande è ancora quella del 2022");
 });
 
 check(run, "SITO-13", "/debito-pubblico: l'anno scelto resta dopo un cambio di tema", async ({ open }) => {
   const page = await open("/debito-pubblico", { ...sizeFor(1280) });
-  const all = page.locator("main .analysis-playground [data-all-years]").first();
-  await all.click();
-  await page.locator('[data-year-picker]:visible .year-chip[data-year="2010"]').first().click();
-  await settle(page);
+  await pickYearFromAll(page, page.locator("#debt-playground"), 2010);
+  assert.equal(await answerYearOf(page.locator("#debt-playground")), "2010", "2010 è scelto");
   await pressThemeToggle(page);
-  assert.equal(
-    await page.locator('main .analysis-playground .year-chip[data-year="2010"]').first().getAttribute("aria-pressed"),
-    "true",
-    "2010 è ancora scelto"
-  );
+  await waitForData(page);
+  assert.equal(await page.locator('#debt-playground .year-chip[data-year="2010"]').first().getAttribute("aria-pressed"), "true", "2010 è ancora scelto");
+  assert.equal(await answerYearOf(page.locator("#debt-playground")), "2010", "la cifra grande è ancora quella del 2010");
 });
 
 // /regioni e /europa tengono la scelta del lettore dopo un cambio di tema: la pagina si rimonta,
 // ma la scelta sta nell'indirizzo (D30) e il montaggio la rilegge. Il riquadro europeo di
 // /debito-pubblico non scrive l'indirizzo e torna alle scelte iniziali, comportamento dichiarato [#40].
+// Con D38 i menu stanno dentro i dettagli (il territorio di /regioni dietro «Di più», l'anno europeo
+// nei «Dettagli, metodo e fonte»): chooseOther li apre prima di scegliere.
 async function chooseOther(page: Page, control: string): Promise<{ readonly initial: string; readonly chosen: string }> {
   const select = page.locator(control).first();
+  await openDetailsAround(select);
   const initial = await select.inputValue();
   const options = await select.locator("option").evaluateAll(nodes => nodes.map(node => (node instanceof HTMLOptionElement ? node.value : "")));
   const other = options.find(value => value !== "" && value !== initial);
@@ -482,7 +507,7 @@ async function chooseOther(page: Page, control: string): Promise<{ readonly init
 }
 
 for (const entry of [
-  { path: "/regioni", control: "main select:visible" },
+  { path: "/regioni", control: 'main select[data-control="region"]' },
   { path: "/europa", control: "#europe-comparison select:visible" }
 ] as const) {
   check(run, "SITO-13", `${entry.path}: dopo un cambio di tema la pagina si rimonta e tiene la scelta del lettore`, async ({ open }) => {
@@ -507,7 +532,24 @@ check(
   }
 );
 
-for (const entry of [{ path: "/lavoro" }, { path: "/crescita" }, { path: "/pressione-fiscale" }] as const) {
+// /lavoro: con D38 la scelta del lettore non è più un menu ma il gruppo di persone («Occupati»,
+// «Disoccupati», «Inattivi»), tre pulsanti in un gruppo; la scelta sta in ?serie=.
+toConfirm(run, "SITO-13", "/lavoro: le scelte del lettore restano dopo un cambio di tema", async ({ open, observe }) => {
+  const page = await open("/lavoro", { ...sizeFor(1280) });
+  const other = page.locator('#come-va [data-series][aria-pressed="false"]').first();
+  const chosen = await other.getAttribute("data-series");
+  assert.notEqual(chosen, null, "il gruppo ha un'altra scelta");
+  await other.click();
+  await settle(page);
+  await pressThemeToggle(page);
+  await waitForData(page);
+  const pressed = await page.locator('#come-va [data-series][aria-pressed="true"]').first().getAttribute("data-series");
+  observe("scelta prima", chosen);
+  observe("scelta dopo", pressed);
+  assert.equal(pressed, chosen, "la scelta resta");
+});
+
+for (const entry of [{ path: "/crescita" }, { path: "/pressione-fiscale" }] as const) {
   toConfirm(run, "SITO-13", `${entry.path}: le scelte del lettore restano dopo un cambio di tema`, async ({ open, observe }) => {
     const page = await open(entry.path, { ...sizeFor(1280) });
     const select = page.locator("#come-va select").first();
@@ -640,9 +682,7 @@ for (const lang of ALL_LANGS) {
 // SITO-17, SITO-18, SITO-19 con una scelta fatta: /pensioni.
 check(run, "SITO-17", "/pensioni: l'anno scelto nella prima scheda arriva sulla pagina inglese, che resta sul titolo", async ({ open }) => {
   const page = await open("/pensioni", { ...sizeFor(1280) });
-  const chip = page.locator('#pensions-playground .year-chip[data-year="2022"]').first();
-  await chip.click();
-  await settle(page);
+  await pickYearFromAll(page, page.locator("#pensions-playground"), 2022);
   await page.locator('.lang-toggle a[hreflang="en"]').click();
   await page.waitForURL(url => url.pathname === "/en/pensioni");
   await waitForData(page);
@@ -653,6 +693,7 @@ check(run, "SITO-17", "/pensioni: l'anno scelto nella prima scheda arriva sulla 
     "true",
     "la pagina inglese ha lo stesso anno"
   );
+  assert.equal(await answerYearOf(page.locator("#pensions-playground")), "2022", "e la cifra grande della pagina inglese è quella del 2022");
   const scrollY = await page.evaluate(() => window.scrollY);
   assert.ok(scrollY < 200, `la pagina inglese resta sul titolo (scrollY ${scrollY})`);
 });
@@ -663,10 +704,8 @@ check(
   "/pensioni: l'anno scelto nella scheda del finanziamento, poi EN: ?scene=funding&anno=…, senza la voce di partenza, e scorre fino alla scheda",
   async ({ open }) => {
     const page = await open("/pensioni", { ...sizeFor(1280) });
-    const chip = page.locator('#pensions-funding .year-chip[data-year="2022"]').first();
-    await chip.scrollIntoViewIfNeeded();
-    await chip.click();
-    await settle(page);
+    await page.locator("#pensions-funding").scrollIntoViewIfNeeded();
+    await pickYearFromAll(page, page.locator("#pensions-funding"), 2022);
     await page.locator('.lang-toggle a[hreflang="en"]').click();
     await page.waitForURL(url => url.pathname === "/en/pensioni");
     await waitForData(page);
@@ -691,8 +730,7 @@ check(
   "/pensioni: dopo una scelta il link dell'altra lingua porta solo quella scelta, e i valori di partenza non finiscono nell'indirizzo",
   async ({ open }) => {
     const page = await open("/pensioni", { ...sizeFor(1280) });
-    await page.locator('#pensions-playground .year-chip[data-year="2022"]').first().click();
-    await settle(page);
+    await pickYearFromAll(page, page.locator("#pensions-playground"), 2022);
     await page.locator('.lang-toggle a[hreflang="en"]').dispatchEvent("contextmenu");
     const href = (await page.locator('.lang-toggle a[hreflang="en"]').getAttribute("href")) ?? "";
     const params = new URL(href, page.url()).searchParams;

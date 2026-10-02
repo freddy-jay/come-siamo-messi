@@ -6,7 +6,8 @@
 // Ogni codice ha almeno un test, tranne quelli ritirati con D38 («Un grafico, un messaggio»): DEB-08
 // (la scheda dello stock non ha più un commutatore da sostituire con la riga sulla quota), DEB-09 e
 // DEB-11 (lo stock non si disegna più in euro, e nessun grafico in euro della pagina ha anni fuori
-// dall'indice ISTAT), HOME-28 (sul telefono il pulsante «Apri il flusso completo» non c'è più). Un limite: HOME-13 («scorrere la fila col dito») si prova con
+// dall'indice ISTAT), HOME-28 (sul telefono il pulsante «Apri il flusso completo» non c'è più), HOME-17 (la scheda del
+// carosello è tutta un solo bersaglio di tocco, per scelta: il piccolo grafico non ha suggerimento). Un limite: HOME-13 («scorrere la fila col dito») si prova con
 // scrollLeft sulla fila, perché Playwright non fa un gesto di scorrimento con inerzia e aggancio:
 // la cosa provata è che contatore e punti seguono la scheda in testa.
 import assert from "node:assert/strict";
@@ -320,12 +321,11 @@ check(
   }
 );
 
-toConfirm(run, "PES-11", "i collegamenti «apri la pubblicazione» si aprono in una scheda nuova sulla pubblicazione BDAP", async ({ open, observe }) => {
+check(run, "PES-11", "i collegamenti «apri la pubblicazione» si aprono in una scheda nuova sulla pubblicazione BDAP", async ({ open }) => {
   const page = await open("/previsto-e-speso");
   // Le fonti stanno nell'unico «Dettagli, metodo e fonte» di ogni scheda (D38): si aprono prima.
   for (const card of [spendingCard(page), page.locator("#entrate-finali"), voiceCard(page)]) await openCardDetails(page, card);
   const links = page.locator("#execution-summary a[data-source-link]");
-  observe("etichette", await links.allInnerTexts());
   assert.deepEqual(await links.allInnerTexts(), ["apri la pubblicazione sulle spese ↗", "apri la pubblicazione sulle entrate ↗"]);
   for (const link of await links.all()) {
     assert.equal(await link.getAttribute("target"), "_blank");
@@ -892,11 +892,11 @@ check(run, "DEB-17", "?scene=maturity apre «Altre domande sul debito» e la pag
   }
 });
 
-toConfirm(
+check(
   run,
   "DEB-18",
   "«Condividi» su una scheda porta l'indirizzo con lo stato, e aperto in una pagina nuova rifà la stessa vista; la scheda degli interessi ha «Condividi»",
-  async ({ open, observe }) => {
+  async ({ open }) => {
     const page = await open(DEB_PATH, { width: 1280, height: HEIGHTS[1280], share: "clipboard" });
     const card = stockCard(page);
     await pickYear(page, card, 2020);
@@ -906,12 +906,10 @@ toConfirm(
     const [shared] = await sharedUrls(page);
     assert.ok(shared !== undefined, "l'indirizzo è stato copiato");
     const url = new URL(shared);
-    observe("indirizzo condiviso", shared);
     assert.equal(url.searchParams.get("scene"), "stock");
     assert.equal(url.searchParams.get("anno"), "2020");
     const reopened = await open(`${url.pathname}${url.search}`, { width: 1280, height: HEIGHTS[1280] });
     assert.deepEqual((await bigFigure(stockCard(reopened))).slice(0, 2), stockFigure(2020));
-    observe("«Condividi» nella scheda degli interessi", (await page.locator("#debt-interest .playground-share").count()) > 0);
     assert.ok((await page.locator("#debt-interest .playground-share").count()) > 0, "la scheda degli interessi ha «Condividi»");
   }
 );
@@ -1410,30 +1408,6 @@ toConfirm(
     }
     assert.equal(await page.locator("[data-question-carousel]").count(), 1, "la home non si rompe");
     assert.equal(await page.locator("#conti [data-account-answer]").isVisible(), true, "il conto sotto si legge");
-  }
-);
-
-toConfirm(
-  run,
-  "HOME-17",
-  "toccando il piccolo grafico di una scheda il suggerimento dà la cifra nel formato del sito, mai il numero grezzo",
-  async ({ open, observe }) => {
-    const page = await open("/", HOME_PHONE);
-    const spark = page.locator('.question-slide[data-slide="0"] [data-slide-spark]');
-    const box = must(await spark.boundingBox(), "il piccolo grafico");
-    await page.mouse.move(box.x + box.width * 0.95, box.y + box.height * 0.5);
-    await page.waitForTimeout(500);
-    const tips = await page.evaluate(() =>
-      [...document.querySelectorAll("div")]
-        .filter(element => element.style.position === "absolute" && /\d{4}: /.test(element.textContent))
-        .filter(element => element.children.length < 6)
-        .map(element => element.textContent.trim())
-    );
-    observe("suggerimento", tips);
-    assert.ok(
-      tips.some(tip => tip === `${LATEST_DEBT.year}: ${billions(LATEST_DEBT.euro)}`),
-      `il suggerimento dice «${LATEST_DEBT.year}: ${billions(LATEST_DEBT.euro)}»: ${tips.join(" / ")}`
-    );
   }
 );
 

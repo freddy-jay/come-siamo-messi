@@ -121,24 +121,24 @@ Valgono per le serie storiche con la scelta dell'anno: home («Un dato, tanti an
 
 ### Scheda condivisa (/pensioni, /debito-pubblico, /ricchezza)
 
-- **SITO-51.** Sopra ogni serie storica delle schede (dalla #45 la fila sta fra la risposta e il grafico) → la fila degli anni: gli ultimi tre anni come pulsanti (quello scelto ha `aria-pressed="true"`), «Tutti gli anni ▾» e, da 768 px, «Confronta due anni»; sotto i 768 px «Confronta due anni» sta dentro l'elenco di «Tutti gli anni» [#35 c.3; #45]. (selettore: `.timeline-controls`, `.year-chip[data-year]`, `[data-all-years]`, `[data-compare-start].compare-inline`, `.year-picker-compare`)
-- **SITO-52.** Premere «Tutti gli anni» → sul telefono si apre una finestra dal basso, sul computer un riquadro sotto il pulsante, con tutti gli anni (la soglia fra i due, 768 px: da confermare); scegliere un anno → il riquadro si chiude e l'anno diventa quello scelto; la × o Esc → si chiude senza cambiare [#35]. All'apertura il fuoco va sull'anno scelto, alla chiusura torna su «Tutti gli anni» (da confermare). (selettore: `dialog.year-picker`, `[popover].year-picker`, `[data-years-close]`)
-- **SITO-53.** Scegliere un anno che non è fra gli ultimi tre → il nome accessibile di «Tutti gli anni» lo dice: «Tutti gli anni, scelto il <anno>» (da confermare).
-- **SITO-54.** Premere «Confronta due anni» → compaiono i menu «Da» e «A» e il confronto parte; cambiare «Da» o «A» → il pannello del confronto si aggiorna; «Esci dal confronto» → il confronto sparisce [#35 c.3]. Il confronto parte dall'anno prima di quello scelto, e in «A» gli anni fino a «Da» sono disattivati (da confermare). (selettore: `[data-compare-from]`, `[data-compare-to]`, `[data-compare-exit]`)
-- **SITO-55.** Nelle schede in euro premere «Rivalutato a oggi» → la voce è scelta (`aria-pressed="true"`, il gruppo ha `data-euro-state="real"`); tutte le schede in euro della pagina passano agli euro di oggi; sotto la cifra rivalutata compare la cifra come pubblicata; gli anni che l'indice ISTAT non copre restano disegnati, tratteggiati, con una riga che lo dice; l'indirizzo prende `?euro=oggi`. Spegnerlo → tutto torna come pubblicato ed `euro` esce dall'indirizzo [#35 c.3; #39]. (selettore: `.euro-switch`, `[data-euro-mode]`)
-- **SITO-56.** Guardare una scheda in quota → al posto dell'interruttore una riga dice che una quota non cambia con l'inflazione [#39]. Nelle schede che contano persone una riga dice che l'inflazione non le cambia (da confermare).
+- **SITO-51.** Sopra ogni serie storica delle schede (dalla #45 la fila sta fra la risposta e il grafico) → dentro «Dettagli, metodo e fonte»: «Tutti gli anni ▾» (nome accessibile «Tutti gli anni, scelto il <anno>»; l'anno scelto è premuto nell'elenco) e, da 768 px, «Confronta due anni»; sotto i 768 px «Confronta due anni» sta dentro l'elenco di «Tutti gli anni». Nessuna fila di anni recenti: l'anno si sceglie sul grafico [#35 c.3; #45; D38]. (selettore: `details.card-details .timeline-controls`, `.year-picker .year-chip[data-year]`, `[data-all-years]`, `[data-compare-start].compare-inline`, `.year-picker-compare`)
+- **SITO-52.** Premere «Tutti gli anni» (dentro «Dettagli, metodo e fonte») → sul telefono si apre una finestra dal basso, sul computer un riquadro sotto il pulsante, con tutti gli anni (la soglia fra i due, 768 px: da confermare); scegliere un anno → il riquadro si chiude e l'anno diventa quello scelto; la × o Esc → si chiude senza cambiare [#35]. All'apertura il fuoco va sull'anno scelto, alla chiusura torna su «Tutti gli anni» (da confermare). (selettore: `dialog.year-picker`, `[popover].year-picker`, `[data-years-close]`)
+- **SITO-53.** Scegliere un anno → il nome accessibile di «Tutti gli anni» lo dice: «Tutti gli anni, scelto il <anno>» (da confermare).
+- **SITO-54.** Premere «Confronta due anni» (dentro «Dettagli, metodo e fonte») → compaiono i menu «Da» e «A» e il confronto parte; cambiare «Da» o «A» → il pannello del confronto si aggiorna; «Esci dal confronto» → il confronto sparisce [#35 c.3]. Il confronto parte dall'anno prima di quello scelto, e in «A» gli anni fino a «Da» sono disattivati (da confermare). (selettore: `[data-compare-from]`, `[data-compare-to]`, `[data-compare-exit]`)
+- **SITO-55.** Nell'apertura della pagina premere «Rivalutato a oggi» (il commutatore è uno per pagina, SITO-79) → la voce è scelta (`aria-pressed="true"`); tutte le schede in euro della pagina passano agli euro di oggi; la cifra grande dice «rivalutati a oggi» e la cifra come pubblicata sta nei dettagli («Come pubblicato: …»); gli anni che l'indice ISTAT non copre restano disegnati, tratteggiati, con una riga che lo dice; l'indirizzo prende `?euro=oggi`. Spegnerlo → tutto torna come pubblicato ed `euro` esce dall'indirizzo [#35 c.3; #39; D38]. (selettore: `#value-mode-switch`, `[data-value-mode]`)
+- **SITO-56.** Con «Rivalutato a oggi» guardare una scheda in quota → la quota non cambia; nei dettagli la cifra in euro resta «come pubblicati dalla fonte» e il pannello del confronto dice che un rapporto non cambia con l'inflazione [#39; D38]. Ritirato con D38: la riga per scheda al posto dell'interruttore e quella delle schede che contano persone (tolti l'interruttore per scheda e «Quanti beneficiari»).
 - **SITO-57.** Aprire un indirizzo con `?euro=oggi`, su qualunque pagina, anche la home → la pagina si apre già in euro di oggi [#35]. Passando a un'altra pagina la scelta non si porta dietro: ogni pagina parte come pubblicata (da confermare).
-- **SITO-58.** Premere «Condividi» nel piede di una scheda → sul computer l'indirizzo va negli appunti e il pulsante dice «Link copiato» per circa due secondi; sul telefono si apre la condivisione del sistema. In tutti e due i casi l'indirizzo porta la scheda e le scelte: `?scene=<scheda>`, anno, voce, misura, `euro=oggi` se acceso, confronto `da.<pagina>.<scheda>` e `a.<pagina>.<scheda>` [#35 c.3; #36; #39; richiesta]. (selettore: `.playground-share`)
-- **SITO-59.** Aprire in una pagina nuova l'indirizzo copiato → stessa scheda, stesso anno, stessa voce, stessa misura, stesso confronto evidenziato col suo pannello, stesso stato di «Rivalutato a oggi» [#35; #36; #39; richiesta].
-- **SITO-60.** Aprire un indirizzo con `?scene=<scheda>` che non è la prima → la pagina scorre fino alla scheda (bordo superiore a circa 96 px dal bordo della finestra), apre il `details` chiuso che la contiene e scorre solo dopo che le schede sopra hanno preso la loro altezza. Con la prima scheda, o senza `?scene=`, la pagina resta in cima [#35 c.8; #39 c.3].
-- **SITO-61.** Nel piede di ogni scheda → «Metodo e limiti» chiuso, che si apre al tocco; accanto la fonte con il suo collegamento [#35 c.3]. (selettore: `details.card-method`)
+- **SITO-58.** Premere «Condividi» (dentro «Dettagli, metodo e fonte») di una scheda → sul computer l'indirizzo va negli appunti e il pulsante dice «Link copiato» per circa due secondi; sul telefono si apre la condivisione del sistema. In tutti e due i casi l'indirizzo porta la scheda e le scelte: `?scene=<scheda>`, anno, voce, misura, `euro=oggi` se acceso, confronto `da.<pagina>.<scheda>` e `a.<pagina>.<scheda>` [#35 c.3; #36; #39; richiesta]. (selettore: `.playground-share`)
+- **SITO-59.** Aprire in una pagina nuova l'indirizzo copiato → stessa scheda, stesso anno, stessa voce, stessa misura, stesso confronto evidenziato col suo pannello (il pannello sta nei dettagli, che restano chiusi finché il lettore li apre), stesso stato di «Rivalutato a oggi» [#35; #36; #39; richiesta; D38].
+- **SITO-60.** Aprire un indirizzo con `?scene=<scheda>` che non è la prima → la pagina scorre fino alla scheda (bordo superiore a circa 96 px dal bordo della finestra), apre il `details` chiuso che la contiene e scorre solo dopo che le schede sopra hanno preso la loro altezza. Con la prima scheda, o senza `?scene=`, la pagina resta in cima [#35 c.8; #39 c.3]. Ritirato con D38: `?scene=pensioners` su /pensioni (la scheda «Quanti beneficiari» è stata tolta); restano `funding` e `workers`.
+- **SITO-61.** In ogni scheda → «Dettagli, metodo e fonte» chiuso, che si apre al tocco e mostra il metodo e la fonte con il suo collegamento [#35 c.3; D38]. (selettore: `details.card-details`, `.card-method-text`, `.playground-foot a[href^="http"]`)
 - **SITO-62.** Guardare le schede → nessuna ha l'occhiello «Analisi interattiva»; sotto la prima scheda non c'è una fila di ancore; nessun mazzo di schede da scegliere [#35; #39; rev. #24].
 
 ### Impaginazione delle schede
 
 - **SITO-73.** In ogni scheda, a 390, 820, 1280 e 1440 px, con i `details` aperti → nessuna fascia vuota supera il 20% dell'altezza della scheda né 200 px: sul computer nessuna colonna resta vuota sotto il grafico o sotto il testo [richiesta; anteprima del 1° ottobre 2026: su /pensioni, /debito-pubblico, /ricchezza e /regioni la colonna del grafico era vuota per il 30–69%]. (misura: «Fascia vuota» nelle Misure comuni)
 - **SITO-74.** In ogni scheda contare le cifre con la loro unità, anche quelle scritte nel grafico → la stessa cifra compare al massimo due volte: nella risposta e nel grafico [richiesta; anteprima del 1° ottobre 2026: una scheda a barre di /pensioni diceva «319,3 mld €» quattro volte]. (misura: «Cifre ripetute» nelle Misure comuni)
-- **SITO-75.** Aprire un indirizzo con `?scene=<scheda>&voce=<voce>&anno=<anno>` (per esempio `/pensioni?scene=funding&voce=contributions`) → si apre la scheda nominata, con la voce e l'anno scelti già applicati (la voce ha `aria-pressed="true"`), e senza difetti di impaginazione: nessuno scorrimento orizzontale (SITO-05), nessuna fascia vuota (SITO-73), nessuna cifra ripetuta (SITO-74) [richiesta; #35 c.8]. Lo scorrimento fino alla scheda è SITO-60.
+- **SITO-75.** Aprire un indirizzo con `?scene=<scheda>&voce=<voce>&anno=<anno>` (per esempio `/pensioni?scene=funding&voce=contributions`) → si apre la scheda nominata, con la voce e l'anno scelti già applicati (la voce ha `aria-pressed="true"`), e senza difetti di impaginazione: nessuno scorrimento orizzontale (SITO-05), nessuna fascia vuota (SITO-73), nessuna cifra ripetuta (SITO-74) [richiesta; #35 c.8]. Lo scorrimento fino alla scheda è SITO-60. Con D38 vale anche per le schede spostate dietro «Altre domande su …» (`?scene=retirement` su /pensioni; `instruments`, `maturity` su /debito-pubblico; `composizione`, `distanza`, `scenario`, `gradino`, `conti` su /ricchezza): il dettaglio si apre e, a 390 px, la scheda nominata arriva nella metà alta della finestra [D38].
 
 ### Schede leggere (D38 «Un grafico, un messaggio»)
 
@@ -173,7 +173,7 @@ Dal 2 ottobre 2026 (decisione D38 del design system, PR #47–#50) ogni scheda d
 
 - **HOME-01.** Aprire `/` → l'`h1` «Come siamo messi?» si vede, nella prima schermata, e sotto una riga nomina le fonti ufficiali (Ragioneria generale dello Stato, ISTAT, Eurostat, Banca d'Italia, …), tutte e due sopra il carosello [D34; #37]. (selettore: `main h1`, `.hero-lead`)
 - **HOME-02.** Prima schermata a 390×844 → il carosello delle domande: «Domanda 1 di 5» e la prima scheda, «Quanto debito abbiamo e chi lo possiede?», con la cifra (il debito in mld €, l'anno, la quota di quello che l'Italia produce in un anno), poi i cinque punti. Le frecce ‹ › stanno sopra la prima scheda: ECCEZIONE DICHIARATA, scelta della #22 [#37]. Sotto titolo e fonti (HOME-01), nella prima schermata i comandi sono solo le due frecce e i cinque punti; i titoli delle schede sono `h2` [#37]. (selettore: `[data-question-carousel]`, `[data-question-counter]`)
-- **HOME-03.** Sotto il carosello → la sezione del conto si apre con la domanda di «I conti» nel menu, «Da dove arrivano i soldi e dove finiscono?» (è un `h2`), e con la frase «Nel <anno> il bilancio dello Stato autorizzava <X> mld € di spese a fronte di <Y> mld € di entrate previste.» Frase e domanda vengono prima del menu «Anno» e di «Come pubblicato / Rivalutato a oggi», nell'ordine del documento e sullo schermo. A 390 px la domanda sta nella prima schermata; la frase può toccare la piega (misurato nella #37) [#37]. (selettore: `#conti .account-head h2`, `[data-account-answer]`)
+- **HOME-03.** Sotto il carosello → la sezione del conto si apre con la domanda di «I conti» nel menu, «Da dove arrivano i soldi e dove finiscono?» (è un `h2`), e con la frase «Nel <anno> il bilancio dello Stato autorizzava <X> mld € di spese a fronte di <Y> mld € di entrate previste.» Frase e domanda vengono prima del menu «Anno» e di «Come pubblicato / Rivalutato a oggi», che stanno in «Dettagli, metodo e fonte» della scheda del conto (D38), nell'ordine del documento e sullo schermo. A 390 px la domanda sta nella prima schermata; la frase può toccare la piega (misurato nella #37) [#37]. (selettore: `#conti .account-head h2`, `[data-account-answer]`)
 - **HOME-04.** A 820 e 1280 px → la stessa frase c'è anche sul computer, scritta dal codice per l'anno e la lettura scelti; nell'HTML resta il testo di riserva con i numeri dello snapshot [#37].
 - **HOME-05.** Registrare le richieste di rete all'apertura → la home chiede solo gli snapshot delle cinque schede del carosello, `state-account.json` e `inflation.json`; nessuna richiesta a `/data/analyses.json` [#37].
 - **HOME-06.** Contare le schede del carosello → cinque, una per pagina: /debito-pubblico, /pensioni, /lavoro, /ricchezza, /redditi [#37]. L'ordine è questo (da confermare). (selettore: `.question-slide[data-slide]`)
@@ -190,24 +190,24 @@ Dal 2 ottobre 2026 (decisione D38 del design system, PR #47–#50) ogni scheda d
 - **HOME-14.** Premere «Apri la pagina» su una scheda → si apre la pagina della scheda, nella lingua della home (`/en/…` in inglese) [main #22].
 - **HOME-15.** Nel carosello non c'è un ↗ né un pulsante di condivisione (D36); l'unico collegamento di ogni scheda, «Apri la pagina», porta alla pagina della scheda senza stato, nella lingua della home [D36; #37].
 - **HOME-16.** Bloccare lo snapshot di una scheda (`page.route` con errore) → quella scheda resta con domanda e fonte e senza cifra; le altre rispondono e la home non si rompe (da confermare).
-- **HOME-17.** Toccare una barra del piccolo grafico di una scheda → il suggerimento mostra la cifra nel formato del sito («3.095,9 mld €»), mai il numero grezzo (da confermare).
-- **HOME-18.** Cambiare «Anno» → la frase del conto, l'elenco o il diagramma e «Un dato, tanti anni» passano all'anno scelto; all'apertura l'anno è l'ultimo del rendiconto [#37]. (selettore: `#account-year`)
-- **HOME-19.** Premere «Rivalutato a oggi» → gli importi passano agli euro di oggi e la frase del conto aggiunge «Importi rivalutati a euro <anno>.»; si apre il pannello «100 euro di ieri non sono 100 euro di oggi.» e l'esempio disegna i suoi due passaggi [#37; #31]. (selettore: `#value-mode-switch [data-value-mode="real"]`, `#inflation-panel.open`)
+- **HOME-17.** Ritirato con D38: la scheda del carosello è tutta un solo bersaglio di tocco, per scelta, e il piccolo grafico non ha suggerimento.
+- **HOME-18.** In «Dettagli, metodo e fonte» della scheda del conto cambiare «Anno» → la frase del conto, l'elenco o il diagramma e «Un dato, tanti anni» (dietro «Di più: la serie storica») passano all'anno scelto; all'apertura l'anno è l'ultimo del rendiconto [#37]. (selettore: `#account-year`)
+- **HOME-19.** In «Dettagli, metodo e fonte» della scheda del conto premere «Rivalutato a oggi» → gli importi passano agli euro di oggi e la frase del conto aggiunge «Importi rivalutati a euro <anno>.»; si apre il pannello «100 euro di ieri non sono 100 euro di oggi.» e l'esempio disegna i suoi due passaggi [#37; #31]. (selettore: `#value-mode-switch [data-value-mode="real"]`, `#inflation-panel.open`)
 - **HOME-20.** Premere la × del pannello → il pannello si chiude. Premere «Rivalutato a oggi» → l'indirizzo prende `?euro=oggi` (una scelta esplicita diventa condivisibile; solo le pagine non toccate non scrivono l'indirizzo). Premere «Come pubblicato» → gli importi tornano come pubblicati, la frase perde la nota ed `euro` esce dall'indirizzo [#37]. (selettore: `#inflation-panel-close`)
 - **HOME-21.** A 820 px → la riga dell'anno e della rivalutazione va a capo intera; nessuna parola si spezza dentro una pillola («Come / pubblicato») [#37].
-- **HOME-22.** Sotto i 768 px → al posto del diagramma un elenco: «Entrate previste» e «Spese autorizzate», le spese per macroaggregato con i nomi riscritti (Interventi e trasferimenti, Investimenti, Funzionamento dello Stato, Interessi e oneri sul debito). Le quattro più grandi si vedono subito, le altre dietro «Tutte le 7 voci di spesa», un sommario col triangolo del browser e il colore dei comandi [#37]. (selettore: `[data-account-ledger]`, `details.account-ledger-more`)
-- **HOME-23.** Scegliere un anno con un numero diverso di voci → il sommario lo dice: nel 2005 «Tutte le 8 voci di spesa» [#37].
-- **HOME-24.** Aprire «Tutte le 7 voci di spesa», poi cambiare anno → l'elenco resta aperto [#37].
-- **HOME-25.** Toccare la riga «Interessi e oneri sul debito» → si apre il dettaglio col nome riscritto come titolo e, sotto, «Nel rendiconto: “Oneri del debito pubblico”» (il nome ufficiale resta raggiungibile, AGENTS.md p.2), e il suo importo (105,7 mld € nel 2025, misurato nella #37); la cifra della riga è la stessa del dettaglio [#37]. (selettore: `[data-ledger-row]`, `#sankey-detail`)
-- **HOME-26.** Toccare «Entrate tributarie» → il dettaglio si apre; la × lo chiude [#37]. (selettore: `#detail-close`)
-- **HOME-27.** Scegliere il 2023 → le due righe di variazione, «−3,6% rispetto al 2022» delle entrate e «+2,6%» delle spese, sono tutte e due in `--muted`, la entrata col meno vero e la parola (il rosso scrive un valore negativo, non giudica una variazione ordinaria: README DS); l'importo «Da finanziare» resta nell'inchiostro e il rosso sta solo nella sua barra; nei due temi [#37].
-- **HOME-28.** Sotto i 768 px premere «Apri il flusso completo» → l'elenco sparisce e compare il diagramma, con sotto la frase su «Da finanziare» («la differenza tra spese autorizzate ed entrate previste: non è un'entrata e non è automaticamente nuovo debito»); il pulsante ha `aria-expanded="true"` [#37]. Premendolo di nuovo («Torna all'elenco») torna l'elenco (da confermare). (selettore: `[data-flow-toggle]`)
+- **HOME-22.** Sotto i 768 px → al posto del diagramma un elenco solo: le quattro voci di spesa più grandi con i nomi riscritti (Interventi e trasferimenti, Investimenti, Funzionamento dello Stato, Interessi e oneri sul debito), nome, barra e mld €, e una riga per entrate previste e «da finanziare»; in «Dettagli, metodo e fonte» l'elenco completo «Entrate previste» e «Spese autorizzate» con tutte le voci di spesa [#37; D38]. (selettore: `[data-account-ledger]`, `[data-account-ledger-full]`)
+- **HOME-23.** Scegliere un anno con un numero diverso di voci → l'elenco completo dei dettagli lo segue: nel 2005 le voci di spesa sono 8 [#37; D38].
+- **HOME-24.** Aprire «Dettagli, metodo e fonte» della scheda del conto, poi cambiare anno → i dettagli restano aperti con l'elenco completo [#37; D38].
+- **HOME-25.** Toccare la riga «Interessi e oneri sul debito» dell'elenco in vista → si apre il dettaglio col nome riscritto come titolo e, sotto, «Nel rendiconto: “Oneri del debito pubblico”» (il nome ufficiale resta raggiungibile, AGENTS.md p.2), e il suo importo (105,7 mld € nel 2025, misurato nella #37); la cifra della riga è la stessa del dettaglio [#37]. (selettore: `[data-ledger-row]`, `#sankey-detail`)
+- **HOME-26.** In «Dettagli, metodo e fonte» toccare «Entrate tributarie» → il dettaglio si apre; la × lo chiude [#37]. (selettore: `#detail-close`)
+- **HOME-27.** Scegliere il 2023 → nell'elenco completo dei dettagli, le due righe di variazione, «−3,6% rispetto al 2022» delle entrate e «+2,6%» delle spese, sono tutte e due in `--muted`, la entrata col meno vero e la parola (il rosso scrive un valore negativo, non giudica una variazione ordinaria: README DS); l'importo «Da finanziare» resta nell'inchiostro e il rosso sta solo nella sua barra; nei due temi [#37].
+- **HOME-28.** Ritirato con D38: sul telefono il pulsante «Apri il flusso completo» non c'è più; il conto è il solo elenco (il diagramma ridivideva lo stesso totale in un secondo disegno).
 - **HOME-29.** Da 768 px → il diagramma si vede subito; sotto non ci sono tessere che ripetono le cifre della frase; al loro posto la frase su «Da finanziare» [#37].
 - **HOME-30.** Toccare un flusso o un nodo del diagramma → si apre il dettaglio della voce con il suo grafico nel tempo e la scomposizione; l'indirizzo prende `?detail=<voce>` (e `child`, `leaf` al secondo livello); «← Indietro» risale di un livello, la × chiude [CLAUDE.md]. (selettore: `#account-sankey`, `#sankey-back`, `#detail-close`)
 - **HOME-31.** Aprire in una pagina nuova un indirizzo con `?detail=<voce>` → la home si apre col dettaglio di quella voce già aperto [CLAUDE.md].
 - **HOME-32.** Sul grafico del dettaglio e su «Un dato, tanti anni» → valgono i gesti di SITO-42…SITO-50 [CLAUDE.md]. (selettore: `#detail-chart`, `#history-chart`)
-- **HOME-33.** Cambiare «Scegli il dato» → grafico e spiegazione di «Un dato, tanti anni» passano al dato scelto [pagina]. (selettore: `#history-measure`)
-- **HOME-34.** Sotto il grafico di «Un dato, tanti anni» → la cifra dell'anno scelto, detta come previsione definitiva («<anno>, previsione definitiva: <X> mld €») [#37].
+- **HOME-33.** Aprire «Di più: la serie storica», poi cambiare «Scegli il dato» → grafico e spiegazione di «Un dato, tanti anni» passano al dato scelto [pagina]. (selettore: `#history-measure`)
+- **HOME-34.** Aprire «Di più: la serie storica», poi sotto il grafico di «Un dato, tanti anni» → la cifra dell'anno scelto, detta come previsione definitiva («<anno>, previsione definitiva: <X> mld €») [#37].
 - **HOME-35.** Sotto il conto → due frasi: le cifre sono previsioni definitive (spese autorizzate ed entrate previste, non pagato o incassato) e il link «Il confronto con quanto è stato pagato e incassato è in Previsto e speso →», che porta a /previsto-e-speso [#37]. «previsioni definitive» nella nota porta al vocabolario; «Da finanziare» e «spese autorizzate» portano al vocabolario nella frase sotto il diagramma e nell'elenco del telefono (da confermare all'unione: la #33 collegava la nota vecchia, che la #37 ha riscritto; il ramo d'integrazione fa così in 903cd4a).
 
 ### Da non vedere mai
@@ -216,12 +216,12 @@ Dal 2 ottobre 2026 (decisione D38 del design system, PR #47–#50) ogni scheda d
 - **HOME-37.** Le pastiglie dei temi sopra il carosello (Tutte, Lo Stato, Dove ti collochi?, E rispetto agli altri?) [#37].
 - **HOME-38.** «Quali movimenti meritano attenzione?» e le bolle delle anomalie [#37; richiesta].
 - **HOME-39.** La griglia «Le altre domande» o il blocco «Altre domande» sulla home: le pagine si trovano nel menu e nel piè di pagina [#37; richiesta]. La scheda che la #30 aggiungeva a quella griglia non deve farla tornare: il viaggio di un euro sta nel menu e nel piè di pagina (da confermare all'unione; il ramo d'integrazione fa così in 83339a9).
-- **HOME-40.** Tre tessere sotto il diagramma che ripetono le cifre della frase; la nota lunga di nove righe; una seconda definizione di «Da finanziare» [#37].
+- **HOME-40.** Tessere che ripetono le cifre della frase; la nota lunga di nove righe; una seconda definizione di «Da finanziare», anche con «Dettagli, metodo e fonte» aperto (sul telefono la definizione sta sotto l'elenco completo) [#37; D38].
 - **HOME-41.** L'importo «Da finanziare» scritto in rosso [#37].
 
 ### Difetti noti
 
-- **HOME-42.** A 390 px, col flusso completo aperto, il diagramma non taglia i nomi («Entrate tributarie», «Spesa in conto capitale» interi) [#37]. Era un DIFETTO NOTO, corretto nell'integrazione del 1° ottobre 2026.
+- **HOME-42.** Alla larghezza più stretta col diagramma (820 px; sul telefono il diagramma non c'è più con D38) il diagramma non taglia i nomi («Entrate tributarie», «Spesa in conto capitale» interi) [#37; D38]. Era un DIFETTO NOTO, corretto nell'integrazione del 1° ottobre 2026.
 
 ## Previsto e speso (`/previsto-e-speso`)
 
@@ -231,23 +231,23 @@ Dal 2 ottobre 2026 (decisione D38 del design system, PR #47–#50) ogni scheda d
 - **PES-02.** Leggere la prima frase, in grassetto → «Nel <anno> lo Stato aveva autorizzato <X> mld € di spese e nell'anno ne ha pagati <Y> mld €: <Z> mld € sono rimasti sulla carta.», sulle spese finali dell'ultimo anno. Z è X meno Y calcolato sui valori pieni, quindi sulle cifre arrotondate può scostarsi di 0,1 (nella #38: 941,6 − 843,9 e 97,6; nell'integrazione del 1° ottobre 2026: 97,7) [#38 c.1]. (selettore: `#execution-answer`)
 - **PES-03.** Subito dopo la frase → «autorizzato» spiegato come previsione definitiva, e somme e differenza dette calcoli del portale [#38 c.1].
 - **PES-04.** Prima schermata a 390×844, italiano e inglese → titolo, frase e prima cifra delle tessere; nessun comando [#38; #38 c.6].
-- **PES-05.** Confrontare la frase con le tessere → «autorizzato» è la previsione definitiva della tessera delle spese e «pagati» è il pagato di sola competenza della stessa tessera [#38 c.1]. (selettore: `#execution-summary`)
-- **PES-06.** Leggere la nota sotto la risposta della scheda delle spese («Pagato nell'anno») → tiene la proporzione («su 100 euro autorizzati, <n> non sono stati pagati nell'anno: calcolo del portale») e non ripete l'importo rimasto sulla carta [#38 c.1].
+- **PES-05.** Confrontare la frase con la scheda delle spese → «autorizzato» è la tappa «Autorizzato» (previsione definitiva) e «pagati» la tappa «Pagato nell'anno» (pagato di sola competenza) del suo percorso, dello stesso anno dell'etichetta «Spese, <anno>: …» [#38 c.1; D38]. (selettore: `#spese-finali .flow-step`)
+- **PES-06.** Aprire «Dettagli, metodo e fonte» della scheda delle spese → la proporzione «Su 100 euro autorizzati · <anno>: <n> non pagati», detta calcolo del portale, senza ripetere l'importo rimasto sulla carta [#38 c.1; D38].
 
 ### Controlli
 
-- **PES-07.** Nel pannello «Voce per voce» scegliere spesa o entrate → il percorso passa dal piano di partenza ai soldi davvero mossi per quell'ambito [pagina]. (selettore: `#playground-controls [data-control="mode"]`)
+- **PES-07.** Nella scheda «Le previsioni erano corrette?», aperto «Scegli una voce», scegliere spesa o entrate → il percorso passa dal piano di partenza ai soldi davvero mossi per quell'ambito [pagina]. (selettore: `#playground-controls [data-control="mode"]`)
 - **PES-08.** Cambiare l'anno → percorso e cifre passano a quell'anno [pagina]. (selettore: `[data-control="year"]`)
 - **PES-09.** Cambiare la voce → percorso e cifre passano a quella voce; la voce di partenza è il totale [pagina]. (selettore: `[data-control="category"]`)
-- **PES-10.** Leggere le cifre sotto il percorso → ogni quota o differenza porta «calcolo del portale»; dove la base è zero o manca la quota è «n.d.» [brief 4; AGENTS.md p.3].
-- **PES-11.** Premere «apri la pubblicazione sulle spese ↗» o «… sulle entrate ↗» → si apre in una scheda nuova la pubblicazione BDAP [CLAUDE.md]. (da confermare le etichette)
+- **PES-10.** Leggere la risposta e, in «Dettagli, metodo e fonte», le cifre della scheda voce per voce → ogni quota o differenza porta «calcolo del portale»; dove la base è zero o manca la quota è «n.d.» [brief 4; AGENTS.md p.3].
+- **PES-11.** Premere «apri la pubblicazione sulle spese ↗» o «… sulle entrate ↗» → si apre in una scheda nuova la pubblicazione BDAP [CLAUDE.md]. Le pubblicazioni stanno in «Dettagli, metodo e fonte» di ogni scheda [D38].
 - **PES-12.** Le parole «previsione definitiva», «impegni», «accertato» → portano al vocabolario (SITO-30) [#33] (da confermare all'unione: la #38 ha riscritto la frase-risposta che la #33 collegava; il ramo d'integrazione tiene le glosse in 903cd4a).
 
 ### Da non vedere mai
 
 - **PES-13.** «ha speso» o «ha incassato» detti dell'autorizzato o del previsto; «lo Stato ha speso» al posto di «ha pagato» nella frase-risposta [CLAUDE.md; brief 4].
-- **PES-14.** Il rimasto sulla carta ripetuto in euro nella nota della tessera delle spese [#38 c.1].
-- **PES-15.** In inglese a 390 px, la cifra pagata sotto la piega [#38 c.6].
+- **PES-14.** Il rimasto sulla carta scritto più di una volta nella scheda delle spese: sta nella risposta («<Z> mld € rimasti sulla carta») e non si ripete nei dettagli [#38 c.1; D38; D27].
+- **PES-15.** In inglese a 390 px, la cifra della scheda delle spese («€<Z>bn left on paper») sotto la piega [#38 c.6; D38].
 
 ## Debito pubblico (`/debito-pubblico`)
 
@@ -256,31 +256,31 @@ Dal 2 ottobre 2026 (decisione D38 del design system, PR #47–#50) ogni scheda d
 - **DEB-01.** Aprire la pagina → l'`h1` è «Quanto debito abbiamo e chi lo possiede?» [#39].
 - **DEB-02.** Leggere la prima frase → «A fine <anno> il debito pubblico italiano vale <X> mld €, il <p>% del PIL.»: prima l'importo in euro, poi la quota sul PIL, dell'ultimo anno, sempre come pubblicata, anche con «Rivalutato a oggi» scelto [#39; rev. #24]. (selettore: `#debito-intro-answer`)
 - **DEB-03.** Subito dopo la frase → il PIL spiegato fra parentesi («prodotto interno lordo») [#39].
-- **DEB-04.** Prima schermata a 390×844 → `h1`, frase, la cifra della prima scheda e l'inizio del grafico dello stock (non serve che stia tutto intero); la fila degli anni sta fra la cifra e il grafico; prima della frase nessun comando [#39; #45; design system, 03-page-anatomy «The first screen»]. (selettore: `#debt-playground`)
-- **DEB-05.** Scorrere la pagina → in quest'ordine: la scheda dello stock, «Quanto ci costano gli interessi?», «Chi possiede il debito pubblico italiano?», due dettagli chiusi («In che forma è il debito: titoli, prestiti, depositi» e «Con quale durata è emesso il debito»), poi il confronto europeo «Siamo davvero i più indebitati d'Europa?»; in fondo «Continua» e le altre domande del gruppo [#39; #40].
+- **DEB-04.** Prima schermata a 390×844 → `h1`, frase, la cifra della prima scheda e l'inizio del grafico dello stock (non serve che stia tutto intero); fra la cifra e il grafico nessun comando dell'anno («Tutti gli anni ▾» sta in «Dettagli, metodo e fonte»); prima della frase nessun comando [#39; D38; design system, 03-page-anatomy «The first screen»]. (selettore: `#debt-playground`)
+- **DEB-05.** Scorrere la pagina → in quest'ordine: «Quanto è grande il debito?», «Quanto ci costano gli interessi?», «Chi possiede il debito?», un dettaglio chiuso «Altre domande sul debito» con dentro «In che forma è il debito?» e «Con quale durata è emesso il debito?», poi il confronto europeo «Siamo davvero i più indebitati d'Europa?»; in fondo «Continua» e le altre domande del gruppo [#39; #40; D38].
 
 ### Controlli
 
-- **DEB-06.** Nella scheda dello stock premere «In euro» o «In % del PIL» → grafico e cifra grande passano alla misura scelta; sotto la cifra grande c'è l'altra misura dello stesso anno [#39]. (selettore: `#debt-playground-stage .view-switch [data-stage-key]`)
-- **DEB-07.** Scegliere un anno (fila degli anni o grafico) → la cifra grande segue l'anno scelto; valgono SITO-42…SITO-54 [#39].
-- **DEB-08.** In «In % del PIL» → al posto del commutatore «Come pubblicato / Rivalutato a oggi» la riga che dice perché una quota non cambia con l'inflazione [#39].
-- **DEB-09.** In «In euro», scegliere «Rivalutato a oggi» → gli anni prima dell'inizio dell'indice ISTAT (oggi il 2003) restano disegnati e tratteggiati; sotto la cifra rivalutata c'è la cifra come pubblicata [#39].
-- **DEB-10.** Con «Rivalutato a oggi» scelto scegliere il 2000 → la cifra resta in euro come pubblicati e lo dice [#39].
-- **DEB-11.** Con «Rivalutato a oggi» scelto confrontare il 2000 con un anno coperto → confronto rifiutato come in SITO-48; il pannello chiude con «oppure torna a «Come pubblicato»» [#39].
-- **DEB-12.** Nella scheda degli interessi → fila degli anni, «Rivalutato a oggi» e, con «Rivalutato a oggi» scelto, la cifra come pubblicata sotto quella rivalutata [#39]; i gesti di SITO-42…SITO-54 [#39].
-- **DEB-13.** Nella scheda degli interessi premere «In % delle spese finali» → la cifra e il grafico passano alla quota sulle spese finali, detta calcolo del portale; «In euro» torna agli importi [#39; CLAUDE.md]. Il saldo senza interessi (saldo primario) accanto resta in euro in tutte e due le viste, perché la quota di un saldo non ha senso [CLAUDE.md]; è detto a parole, «in rosso» o «in attivo» (da confermare). (selettore: `#debt-interest [data-stage-key="unit"]`, `#debt-interest [data-playground-answer]`, `.playground-readout`)
-- **DEB-14.** Nella scheda «Chi possiede il debito pubblico italiano?» toccare una barra, o il suo pulsante sotto il grafico → la cifra grande diventa la voce scelta, con gli euro nella nota: «<voce>, <anno> · <p>% · <X> mld € su <T> mld €» [#39]. (selettore: `#debt-holders [data-stage-key]`)
+- **DEB-06.** Nella scheda dello stock → il grafico e la cifra grande sono la sola quota sul PIL, senza interruttore della misura; in «Dettagli, metodo e fonte» c'è il debito in euro dello stesso anno, che segue l'anno scelto [#39; D38]. (selettore: `#debt-playground-readout`)
+- **DEB-07.** Scegliere un anno (sul grafico, con le frecce o da «Tutti gli anni ▾» nei dettagli) → la cifra grande segue l'anno scelto; valgono SITO-42…SITO-54 [#39].
+- **DEB-08.** Ritirato con D38: la scheda dello stock non ha più un commutatore da sostituire; il commutatore è uno per pagina, nell'apertura, e gli euro nei dettagli dicono «euro come pubblicati dalla fonte».
+- **DEB-09.** Ritirato con D38: la scheda dello stock non disegna più gli euro, solo la quota sul PIL; nessun grafico in euro della pagina ha anni prima dell'indice ISTAT.
+- **DEB-10.** Con «Rivalutato a oggi» scelto nell'apertura scegliere il 2000 nella scheda dello stock → la quota resta uguale e il debito in euro dei dettagli resta come pubblicato e lo dice («euro come pubblicati dalla fonte») [#39; D38].
+- **DEB-11.** Ritirato con D38: il confronto dello stock è in punti di PIL, che non si rivalutano, e la serie in euro degli interessi (dal 2003) sta tutta dentro l'indice ISTAT.
+- **DEB-12.** Nella scheda degli interessi → «Tutti gli anni ▾» nei dettagli; con «Rivalutato a oggi» scelto nell'apertura la cifra grande è rivalutata e «Come pubblicato: <X> mld €» sta nei dettagli [#39; D38]; i gesti di SITO-42…SITO-54 [#39].
+- **DEB-13.** Nella scheda degli interessi → nessun interruttore della misura; in «Dettagli, metodo e fonte» la quota sulle spese finali, detta calcolo del portale; la riga del saldo primario non c'è più [#39; D38; CLAUDE.md]. (selettore: `#debt-interest-readout`)
+- **DEB-14.** Nella scheda «Chi possiede il debito?» (un elenco: nome, barra, «<p>% · <X> mld €» sulla stessa riga) toccare una riga, sul nome o sulla barra → la riga è scelta e in testa a «Dettagli, metodo e fonte», che si apre, c'è la voce: «<voce>, <anno> · <p>% · <X> mld € · <descrizione>» [#39; D38]. (selettore: `#debt-holders button.bar-row`)
 - **DEB-15.** Con una voce scelta, cambiare anno → la voce resta quella scelta [#39].
-- **DEB-16.** Aprire «In che forma è il debito…» e «Con quale durata…» → le schede si disegnano all'apertura e funzionano come DEB-14 e DEB-15 [#39].
-- **DEB-17.** Aprire `?scene=holders&anno=2021&voce=householdsOther` → la pagina scorre ai detentori (a circa 96 px dal bordo) con il 2021 e quella voce scelta [#39]. Aprire `?scene=maturity&…` → si apre il dettaglio della durata e la pagina ci scorre [#39]. Vale anche quando la libreria dei grafici arriva dopo i dati (D33): il test la ritarda di 800 ms. Era un DIFETTO NOTO, corretto con la #45.
-- **DEB-18.** Premere «Condividi» su una scheda e aprire l'indirizzo in una pagina nuova → SITO-58 e SITO-59 [#39]. La scheda degli interessi ha «Condividi» (da confermare).
+- **DEB-16.** Aprire «Altre domande sul debito» → «In che forma è il debito?» e «Con quale durata è emesso il debito?» si disegnano all'apertura e funzionano come DEB-14 e DEB-15 [#39].
+- **DEB-17.** Aprire `?scene=holders&anno=2021&voce=householdsOther` → la pagina scorre ai detentori (a circa 96 px dal bordo) con il 2021 e quella voce scelta [#39]. Aprire `?scene=maturity&…` → si apre «Altre domande sul debito» e la pagina scorre alla scheda della durata [#39; D38]. Vale anche quando la libreria dei grafici arriva dopo i dati (D33): il test la ritarda di 800 ms. Era un DIFETTO NOTO, corretto con la #45.
+- **DEB-18.** Premere «Condividi» su una scheda e aprire l'indirizzo in una pagina nuova → SITO-58 e SITO-59 [#39]. «Condividi» sta in «Dettagli, metodo e fonte»; anche la scheda degli interessi ce l'ha.
 - **DEB-19.** Su una pagina appena aperta premere EN → nessun parametro nell'indirizzo, niente `?scene=stock&misura=gdpShare`, e la pagina inglese resta in cima [integrazione 0faf054].
-- **DEB-20.** Nel riquadro europeo → lo stesso confronto di /europa senza il menu «Che cosa confrontiamo»: si scelgono anno e misura, la classifica si apre intera, la serie storica ha i suoi paesi; valgono EUR-06…EUR-14 [#40]. (selettore: `[data-europe="debt"]`)
-- **DEB-21.** Nel riquadro europeo guardare le pillole della misura → la pillola della quota sulla spesa non c'è, perché al debito non si applica, e la nota accanto dice perché [#40].
+- **DEB-20.** Nel riquadro europeo → una scheda leggera di classifica, senza il menu «Che cosa confrontiamo» e senza riquadro della risposta: anno e misura stanno in «Dettagli, metodo e fonte», dove la tabella è la classifica completa; la didascalia segue anno e misura; la serie storica, chiusa dietro «Come è cambiato nel tempo?», ha i suoi paesi; valgono EUR-06…EUR-14 [#40; D38]. (selettore: `[data-europe="debt"]`)
+- **DEB-21.** Nel riquadro europeo guardare le pillole della misura → la pillola della quota sulla spesa non c'è, perché al debito non si applica; la nota che lo spiegava è tolta con D38 [#40; D38].
 
 ### Da non vedere mai
 
-- **DEB-22.** Il comando «Come pubblicato / Rivalutato a oggi» in cima, il mazzo di schede o l'esploratore «Una domanda alla volta» [#39].
+- **DEB-22.** Il comando «Come pubblicato / Rivalutato a oggi» più di una volta, fuori dall'apertura o dentro una scheda (SITO-79); il mazzo di schede o l'esploratore «Una domanda alla volta» [#39; D38].
 - **DEB-23.** Una prima frase che apre con un rapporto o una differenza da rileggere («17,3 punti sotto il 2020 … +517,7 mld €») invece che con l'importo e la quota sul PIL [rev. #24].
 - **DEB-24.** Anni pubblicati spariti dal grafico perché l'indice ISTAT non li copre [#39].
 - **DEB-25.** La cifra grande che resta sul totale dell'anno quando si tocca una barra delle scomposizioni [#39].
@@ -292,31 +292,31 @@ Dal 2 ottobre 2026 (decisione D38 del design system, PR #47–#50) ogni scheda d
 - **PEN-01.** Aprire la pagina → l'`h1` è «Quanto costano le pensioni e chi le paga?» [#35].
 - **PEN-02.** Leggere la prima frase → «Nel <anno> in Italia le pensioni sono costate <X> mld €.», ultimo anno pubblicato da Eurostat, sempre come pubblicata (con lo snapshot della #36: 2024, 350,4 mld €) [#35; #36]. (selettore: `#pensioni-intro-answer`)
 - **PEN-03.** Subito dopo → ESSPROS spiegato fra parentesi (le statistiche europee sulla protezione sociale) e la frase che nel bilancio dello Stato ne passa solo una parte [#35; rev. #24].
-- **PEN-04.** Prima schermata a 390×844 → sopra la piega l'intestazione, l'occhiello, la domanda, la frase-risposta e la cifra della prima scheda; del grafico della spesa si vede l'inizio (non serve che stia tutto intero); prima della frase nessun comando; l'unico comando ammesso nella prima schermata è la fila degli anni, fra la cifra e il grafico [#35; #36; #45; design system, 03-page-anatomy «The first screen»].
-- **PEN-05.** Scorrere la pagina → quattro schede sempre aperte, in quest'ordine: la spesa (la prima, senza titolo suo: la sua domanda è l'`h1`), «Da dove arrivano i soldi delle pensioni?», «Quante persone lavorano per ogni pensionato?», «Quanti beneficiari, per tipo di pensione?»; poi due dettagli chiusi, «Le pensioni nel bilancio dello Stato» e «Chi si avvicina alla pensione: le previsioni di popolazione»; in fondo «Continua» e le altre domande del gruppo [#35; #36]. (selettore: `#pensions-playground`, `#pensions-funding`, `#pensions-workers`, `#pensions-pensioners`, `#pension-state-detail`, `#pension-projections`)
-- **PEN-06.** Da 992 px → ogni scheda sta in una colonna sola da 1020 px, centrata: risposta, fila degli anni, grafico, cifre di contorno, interruttore e piede partono tutti dal bordo sinistro del grafico; una scheda su due colonne (risposta e grafico affiancati) è un errore [#35 c.8].
+- **PEN-04.** Prima schermata a 390×844 → sopra la piega l'intestazione, l'occhiello, la domanda, la frase-risposta e la cifra della prima scheda; del grafico della spesa si vede l'inizio (non serve che stia tutto intero); prima della frase nessun comando; l'unico comando ammesso nella prima schermata è il commutatore «Come pubblicato / Rivalutato a oggi» della pagina, sotto la frase e prima della prima scheda; l'anno si sceglie sul grafico (misurato a 390: cifra fino a 598 px, grafico da 614) [#35; #36; D38; design system, 03-page-anatomy «The first screen»].
+- **PEN-05.** Scorrere la pagina → tre schede aperte, in quest'ordine: «Quanto spendiamo per le pensioni?», «Quante persone lavorano per ogni pensionato?», «Da dove arrivano i soldi?»; poi «Altre domande sulle pensioni», chiuso, con «Quanto costano le pensioni nel bilancio dello Stato?» e «Quante persone si avvicinano alla pensione?»; «Quanti beneficiari» non c'è più (D38); in fondo «Continua» e le altre domande del gruppo [#35; #36]. (selettore: `#pensions-playground`, `#pensions-workers`, `#pensions-funding`, `#pension-more`)
+- **PEN-06.** Da 992 px → ogni scheda sta in una colonna sola da 1020 px, centrata: risposta, didascalia, sommario «Dettagli, metodo e fonte», cifre di contorno e piede partono tutti dal bordo sinistro del grafico (bordo del contenuto); una scheda su due colonne (risposta e grafico affiancati) è un errore [#35 c.8].
 
 ### Controlli
 
-- **PEN-07.** Scheda della spesa: scegliere un anno → cifre e grafico passano a quell'anno; valgono SITO-42…SITO-55 [#35].
-- **PEN-08.** Scheda della spesa: scegliere «Rivalutato a oggi» → importi rivalutati, cifra come pubblicata sotto, anni scoperti tratteggiati; confrontare il 1995 col 2023 → confronto rifiutato fra due basi diverse (SITO-48) [#35].
-- **PEN-09.** Scheda del finanziamento: toccare una barra o una voce (contributi, fiscalità generale, altre entrate) → la voce scelta ha `aria-pressed="true"` ed entra nell'indirizzo; la cifra grande resta il totale delle entrate dell'anno, e la quota di ogni voce sul totale sta sulla sua barra, con la didascalia «Quote sul totale: calcolo del portale» (una cifra ha un posto solo); la fila degli anni sotto le barre cambia l'anno [#35]. (selettore: `#pensions-funding [data-stage-key]`)
-- **PEN-10.** Scheda del finanziamento: leggere il testo → nessun «qui sopra» che nella scheda a due colonne non sia vero; la voce è nominata («la voce “Fiscalità generale”») [#35].
-- **PEN-11.** Scheda degli occupati per pensionato: guardarla a 390 px dall'arrivo sul suo bordo → titolo, le due definizioni (occupati da 15 a 64 anni, media dell'anno; pensionati al 31 dicembre, contati una volta), la cifra e il grafico si leggono senza scorrere dentro la scheda; dalla #45 la fila degli anni sta fra la cifra e il grafico (misurato: grafico fra circa 394 e 674 px dal bordo della scheda) [#36; #45].
-- **PEN-12.** Stessa scheda, all'apertura → la risposta è «<anno> · <r> · occupati per ogni pensionato · calcolo del portale: occupati ÷ pensionati», con due decimali, sull'ultimo anno che ha tutte e due le serie (con lo snapshot della #36: 2024, 1,46) [#36].
+- **PEN-07.** Scheda della spesa: scegliere un anno dal grafico (frecce, Home, Fine, tocco) o da «Tutti gli anni ▾» nei dettagli → cifre e grafico passano a quell'anno; valgono SITO-42…SITO-55 [#35].
+- **PEN-08.** Scheda della spesa: scegliere «Rivalutato a oggi» → (commutatore nell'apertura della pagina) importi rivalutati, la cifra come pubblicata fra le cifre di contorno nei dettagli, anni scoperti tratteggiati; confrontare il 1995 col 2023 → confronto rifiutato fra due basi diverse (SITO-48) [#35].
+- **PEN-09.** Scheda del finanziamento: una lista, una riga per voce con la quota sulla riga (didascalia «Quote: calcolo del portale»); la risposta è detta in parole («Metà dai contributi, metà dalle tasse di tutti»); toccare una riga → `aria-pressed="true"`, la voce entra nell'indirizzo, i dettagli si aprono con i suoi euro per primi; «Tutti gli anni» nei dettagli cambia l'anno [#35; D38]. (selettore: `#pensions-funding button.bar-row[data-stage-key="slice"]`)
+- **PEN-10.** Scheda del finanziamento: leggere il testo → nessun «qui sopra» che nella scheda a due colonne non sia vero; la voce è nominata («la voce “Tasse di tutti”») [#35].
+- **PEN-11.** Scheda degli occupati per pensionato: guardarla a 390 px dall'arrivo sul suo bordo → titolo, cifra, grafico e didascalia si leggono senza scorrere (misurato: grafico fra circa 158 e 438 px dal bordo della scheda, didascalia fino a 504, scheda alta 551 px, al massimo 675); le due definizioni (occupati da 15 a 64 anni, media dell'anno; pensionati al 31 dicembre, contati una volta) stanno nel metodo, nei dettagli [D38] [#36; #45].
+- **PEN-12.** Stessa scheda, all'apertura → la risposta è «<anno>, occupati per pensionato · <r>» (la didascalia dice «calcolo del portale»), con due decimali, sull'ultimo anno che ha tutte e due le serie (con lo snapshot della #36: 2024, 1,46) [#36].
 - **PEN-13.** Stessa scheda, scegliere un anno in cui una serie manca (2025, 2006) → sul grafico quell'anno è un buco, non un punto stimato; la risposta scrive «n.d.» con il motivo: per il 2025 i pensionati non ancora pubblicati da Eurostat, per il 2006 la serie degli occupati che parte dal 2009 [#36].
-- **PEN-14.** Stessa scheda, sotto il grafico → occupati e pensionati dell'anno scelto, in milioni [#36]. «Metodo e limiti» dice: due rilevazioni diverse; chi lavora e ha già una pensione è in tutti e due i conteggi; gli occupati con più di 64 anni non sono contati; l'interruzione di serie 2018 degli occupati; perché il numero non coincide con la scheda dei beneficiari [#36]. Il limite visibile nel piede, sopra «Metodo e limiti», dice che il rapporto non dice quanto paga ciascun occupato [D36].
+- **PEN-14.** Stessa scheda, nei dettagli → occupati e pensionati dell'anno scelto, in milioni [#36]. «Metodo e limiti» dice: due rilevazioni diverse; chi lavora e ha già una pensione è in tutti e due i conteggi; gli occupati con più di 64 anni non sono contati; l'interruzione di serie 2018 degli occupati [#36]. La didascalia sotto il grafico dice che il rapporto non dice quanto paga ciascun occupato [D36].
 - **PEN-15.** Stessa scheda, passare sul 2018 → la linea è tratteggiata sull'interruzione di serie degli occupati e il suggerimento lo dice [#36].
 - **PEN-16.** Stessa scheda, confrontare il 2009 col 2024 → il pannello dice «+0,13 occupati per ogni pensionato» e la variazione percentuale (+9,7% con lo snapshot della #36) [#36].
 - **PEN-17.** Aprire `?scene=workers&anno=2015` → la pagina scorre alla scheda degli occupati per pensionato, sul 2015 [#36].
-- **PEN-18.** Scheda dei beneficiari: sotto il grafico → la riga sul 2017–2019: i beneficiari di vecchiaia calano e quelli di invalidità crescono (le due cifre), con «calcolo del portale», e la frase che Eurostat non segnala un'interruzione di serie in quegli anni e non ne spiega il motivo. Se lo snapshot porta il flag `b` in quegli anni → la linea è tratteggiata e la frase lo dice [#35].
-- **PEN-19.** Aprire «Le pensioni nel bilancio dello Stato» → la scheda si disegna all'apertura: la missione «Politiche previdenziali», stanziata e non spesa, con «In euro / In % delle spese finali», «Rivalutato a oggi» e la fila degli anni; il testo dice che è solo la voce del bilancio dello Stato, non il costo di tutte le pensioni [#35; CLAUDE.md].
-- **PEN-20.** Aprire «Chi si avvicina alla pensione…» e cambiare «Età» (65, 66, 67 anni) → la serie passa a quell'età; gli anni dopo l'ultimo osservato sono detti previsione Eurostat e la linea lo segna [#35]. (selettore: `#pensions-retirement [data-control="age"]`)
-- **PEN-21.** Aprire `?scene=retirement&eta=65&anno=2030` → il dettaglio delle previsioni si apre, sui 65 anni e sul 2030 [#35].
+- **PEN-18.** Dettagli della scheda della spesa, nel metodo → la riga sul 2017–2019: i beneficiari di vecchiaia calano e quelli di invalidità crescono (le due cifre), con «calcolo del portale», e la frase che Eurostat non segnala un'interruzione di serie in quegli anni e non ne spiega il motivo [#35].
+- **PEN-19.** Aprire «Altre domande sulle pensioni» → la scheda «Quanto costano le pensioni nel bilancio dello Stato?» si disegna all'apertura: la missione «Politiche previdenziali», stanziata e non spesa, con «In euro / In % delle spese finali» e «Tutti gli anni» nei dettagli; nessun commutatore suo (vale quello della pagina); il testo dice che è solo la voce del bilancio dello Stato, non il costo di tutte le pensioni [#35; CLAUDE.md].
+- **PEN-20.** Aprire «Altre domande sulle pensioni», scheda «Quante persone si avvicinano alla pensione?» e cambiare «Età» (65, 66, 67 anni) → la serie passa a quell'età; gli anni dopo l'ultimo osservato sono detti previsione Eurostat e la linea lo segna [#35]. (selettore: `#pensions-retirement [data-control="age"]`)
+- **PEN-21.** Aprire `?scene=retirement&eta=65&anno=2030` → «Altre domande sulle pensioni» si apre sulla scheda delle previsioni, sui 65 anni e sul 2030 [#35].
 - **PEN-22.** Aprire `?scene=funding&anno=2015&voce=generalGovernment` → la scheda del finanziamento sul 2015 con la fiscalità generale scelta [#35].
-- **PEN-23.** Aprire `?euro=oggi&scene=spend&anno=2010&da.pensioni.spend=2008&a.pensioni.spend=2023` → «Rivalutato a oggi» scelto, il 2010 scelto, il confronto 2008 → 2023 evidenziato col suo pannello; la pagina resta in cima perché è la prima scheda [#35].
+- **PEN-23.** Aprire `?euro=oggi&scene=spend&anno=2010&da.pensioni.spend=2008&a.pensioni.spend=2023` → «Rivalutato a oggi» scelto, il 2010 scelto, il confronto 2008 → 2023 evidenziato sul grafico, col suo pannello nei dettagli; la pagina resta in cima perché è la prima scheda [#35].
 - **PEN-24.** Premere «Condividi» su ogni scheda → SITO-58 e SITO-59 [#35; #36].
-- **PEN-25.** Schede che contano persone (occupati per pensionato, beneficiari, previsioni) → nessun commutatore «Come pubblicato / Rivalutato a oggi»; una riga dice che l'inflazione non le cambia (da confermare).
+- **PEN-25.** Nessuna scheda ha un commutatore «Come pubblicato / Rivalutato a oggi»: ce n'è uno solo, nell'apertura della pagina [D38]. (La riga «l'inflazione non le cambia» è «Ritirata con D38: il commutatore è uno per pagina e le schede non ne portano note».)
 
 ### Da non vedere mai
 
@@ -324,7 +324,7 @@ Dal 2 ottobre 2026 (decisione D38 del design system, PR #47–#50) ogni scheda d
 - **PEN-27.** Una spiegazione del calo 2017–2019 che la fonte non dà [#35; rev. #24].
 - **PEN-28.** Il rapporto occupati/pensionati con un decimale solo, un anno stimato o una linea prolungata nel futuro [#36].
 - **PEN-29.** «0» al posto di un anno che manca in una delle due serie [#36].
-- **PEN-30.** `?voce=contributions`, `?scene=spend` o altri valori di partenza nell'indirizzo senza che il lettore li abbia scelti [#35 c.8].
+- **PEN-30.** `?voce=contributions`, `?scene=spend` o altri valori di partenza nell'indirizzo senza che il lettore li abbia scelti [#35 c.8]. Toccare una voce scrive `?scene=funding&voce=…`: la scheda della scelta è una scelta del lettore (D30).
 
 ## Lavoro (`/lavoro`)
 
@@ -332,23 +332,23 @@ Dal 2 ottobre 2026 (decisione D38 del design system, PR #47–#50) ogni scheda d
 
 - **LAV-01.** Aprire la pagina → l'`h1` è «Come cambia il lavoro in Italia?» [#37].
 - **LAV-02.** Leggere la prima frase → «Con il governo <nome>, dal T<n> <anno> (il <n-esimo> trimestre, da <mese> a <mese>) al T<n> <anno>, gli occupati sono <quanti> in più (o in meno), i disoccupati <quanti> in più (o in meno) e gli inattivi <quanti> in più (o in meno).», sul governo in carica e fino all'ultimo trimestre pubblicato (con i dati della #34: fino al T2 2026) [#37; #34]. (selettore: `[data-come-va-lead]`)
-- **LAV-03.** Prima schermata a 390×844 → nessun comando; sotto la frase la scheda: domanda e risposta sugli occupati, poi il grafico con il nome di ogni pannello, nessuna legenda a colori (il grafico parte a circa 540 px); disoccupati e inattivi come cifre di contorno e i comandi vengono dopo il grafico [#37; D26].
-- **LAV-04.** Leggere il titolo della scheda → «Quante persone lavorano, cercano lavoro o non lo cercano?», che dice che cosa mostra il grafico [#37; rev. #24]. «occupati» porta al vocabolario da «Metodo e limiti», nel piede della scheda [#33; D36].
+- **LAV-03.** Prima schermata a 390×844 → sotto la frase la scheda: domanda, risposta sulla serie scelta, il segmento «Occupati · Disoccupati · Inattivi» (unico comando), il grafico con una serie sola e la fascia del governo, nessuna legenda (grafico da circa 596 px, scheda 666 px); da 480 px i nomi dei governi sono scritti sulle fasce [D38] [#37; D26].
+- **LAV-04.** Leggere il titolo della scheda → «Quante persone lavorano, cercano lavoro o non lo cercano?», che dice che cosa mostra il grafico [#37; rev. #24]. «occupati» porta al vocabolario dal metodo, dentro «Dettagli, metodo e fonte» [#33; D38].
 
 ### Controlli
 
-- **LAV-05.** Premere «Dall'inizio di ogni governo» → il grafico mostra le persone in più o in meno rispetto all'ultimo trimestre prima dell'insediamento di ogni governo; «Quante persone» torna ai livelli; la pillola scelta ha `aria-pressed="true"` [#37; pagina]. (selettore: `[data-view="levels"]`, `[data-view="delta"]`)
-- **LAV-06.** Cambiare «Evidenzia un governo» → la fascia di quel governo si evidenzia sul grafico [#37]; cifre della scheda (risposta e contorno) e frase in cima passano alle variazioni di quel governo (da confermare). (selettore: `select[data-government]`)
-- **LAV-07.** Toccare una fascia del grafico → quel governo si evidenzia, come col menu (da confermare).
-- **LAV-08.** Aprire «Apri tutti i valori (<n> trimestri, dal <anno>)» → la tabella scorre dentro il suo riquadro e la didascalia sta sopra, intera, anche a 390 px [#30].
-- **LAV-09.** Aprire «Metodo e limiti» → le serie Eurostat col codice, il metodo delle variazioni «durante il governo» detto calcolo del portale, il collegamento alla cronologia ufficiale dei governi [#37; CLAUDE.md]; fuori dal dettaglio, nel piede, «Fonte: Eurostat, indagine sulle forze di lavoro · apri la serie ↗» [D36].
-- **LAV-10.** Leggere le cifre delle tessere e della frase a 820 e 1280 px → «324 mila», «804 mila» e simili non vanno mai a capo fra cifra e unità [#35 c.1; #31].
+- **LAV-05.** Premere una voce del segmento «Occupati · Disoccupati · Inattivi» → il grafico mostra solo quella serie, la risposta e la didascalia la seguono, la voce ha `aria-pressed="true"` ed entra nell'indirizzo (`?serie=`); la frase in testa resta sulle tre [D38]. (selettore: `[data-series]`) (Riscritto con D38: la vista «Dall'inizio di ogni governo» è stata tolta.)
+- **LAV-06.** Scegliere un governo sul grafico (frecce o tocco) → la fascia di quel governo si evidenzia, le righe della tabella lo seguono, `?governo=` [D38]; risposta della scheda e frase in cima passano alle variazioni di quel governo (da confermare). (selettore: `[data-chart]` con `aria-valuetext`)
+- **LAV-07.** Toccare una fascia del grafico → quel governo si evidenzia, come con le frecce sul grafico (da confermare).
+- **LAV-08.** Aprire «Dettagli, metodo e fonte» → la tabella scorre dentro il suo riquadro e la didascalia sta sopra, intera, anche a 390 px [#30].
+- **LAV-09.** Aprire «Dettagli, metodo e fonte» → il metodo delle variazioni detto calcolo del portale e la regola dei governi; nel piede «Fonte: Eurostat, indagine sulle forze di lavoro · lfsi_emp_q ↗ · une_rt_q ↗ · lfsq_igan ↗ · Governi: cronologia ufficiale ↗» [#37; CLAUDE.md; D38].
+- **LAV-10.** Leggere le cifre della risposta e della frase a 820 e 1280 px → «324 mila», «804 mila» e simili non vanno mai a capo fra cifra e unità [#35 c.1; #31].
 
 ### Da non vedere mai
 
-- **LAV-11.** Comandi fra le tessere e il grafico [#37].
+- **LAV-11.** Sopra il grafico altri comandi oltre al segmento delle tre serie [D38].
 - **LAV-12.** Il titolo di scheda «Serie storica» [rev. #24].
-- **LAV-13.** La didascalia di una tabella tagliata a 390 px (come «Il governo di o» su /crescita prima della #30) [#30].
+- **LAV-13.** La didascalia di una tabella tagliata a 390 px, qualunque serie sia scelta (come «Il governo di o» su /crescita prima della #30) [#30].
 
 ## Regioni (`/regioni`)
 
@@ -357,21 +357,21 @@ Dal 2 ottobre 2026 (decisione D38 del design system, PR #47–#50) ogni scheda d
 - **REG-01.** Aprire la pagina → l'`h1` è «Quali regioni versano più di quanto ricevono?», con sopra l'occhiello «Conti Pubblici Territoriali · Presidenza del Consiglio» [#40; D9].
 - **REG-02.** Leggere la prima frase → «Nel <anno>, <n> territori su 21 (19 regioni più Trento e Bolzano) hanno versato più di quanto hanno ricevuto.» in grassetto, poi «In cima <regione>, con un residuo di +<x> mld €; in fondo <regione>, con −<y> mld €.», per l'anno scelto [#40]. (selettore: `[data-regions-lead]`, `[data-lead="regions-ends"]`)
 - **REG-03.** Subito dopo → la definizione del residuo fiscale, detto calcolo del portale sui Conti Pubblici Territoriali (CPT); la definizione si legge anche con JavaScript spento [#40]; «residuo fiscale» porta al vocabolario, in italiano e in inglese [#33; integrazione 903cd4a].
-- **REG-04.** Prima schermata a 390×844 → nessun comando prima della frase; il primo è la fila degli anni sotto la risposta della scheda della classifica (D26, a circa 600 px); la classifica parte sotto la frase [#40].
+- **REG-04.** Prima schermata a 390×844 → nessun comando prima della frase; la scheda della classifica non ha comandi sopra il grafico; il primo comando è «Dettagli, metodo e fonte», sotto la didascalia [D38]; la classifica parte sotto la frase [#40].
 - **REG-05.** A 1280 px → l'apertura del sito su due colonne (occhiello e titolo, frase), allineate in alto entro 8 px [#40; D9].
 
 ### Controlli
 
-- **REG-06.** Nella classifica cambiare «Anno» → classifica, frase in cima e cifre passano a quell'anno [#40]. La scelta va nell'indirizzo (`?anno`) [D30]. (selettore: la fila degli anni, `.year-chip[data-year]`, `[data-all-years]`)
-- **REG-07.** Guardare la classifica a 390 px → tutti i 21 nomi e tutti i 21 valori sono scritti, col segno e il meno vero; un asse solo per tutte le righe (misurato nella #40: da −20 a +60, tacche ogni 20); le barre corte restano corte, non si allungano per farsi vedere [#40].
-- **REG-08.** Toccare una regione nella classifica, sul nome o in un punto qualsiasi della riga → la scheda che segue apre la storia di quella regione e la pagina ci arriva [#40].
-- **REG-09.** Sotto la classifica → la riga sul Lazio (i CPT assegnano la spesa per personale, acquisti e investimenti alla regione dove stanno uffici e opere, quindi le sedi centrali dei ministeri a Roma contano come spesa del Lazio), col collegamento alla Guida ai Conti Pubblici Territoriali, paragrafo 5.1, che si apre in una scheda nuova. La riga dice la regola, non quanto pesa [#40].
-- **REG-10.** Nella storia di una regione cambiare «Regione», «Anno» o «Mostra» («Residuo» / «Entrate e spese») → grafico, risposta e cifre seguono; i comandi stanno subito sotto il grafico [#40]. (selettore: `#regions-history [data-control="region"]`, la fila degli anni `.year-chip[data-year]`, `[data-regions-show]`)
-- **REG-11.** Aprire «Quanto spende lo Stato in ogni regione?» → il grafico nasce all'apertura, con la spesa dello Stato per regione (BDAP); cambiare «Misura» («Per abitante», «In miliardi», «% del PIL») o «Anno» → il grafico segue [#40]. Misura e anno vanno nell'indirizzo (`?misura`, `?anno`) [D30]. (selettore: `#regions-state`, `[data-regions-measure]`, la fila degli anni)
+- **REG-06.** Nella classifica scegliere un anno da «Tutti gli anni ▾» (dentro «Dettagli, metodo e fonte») → classifica, frase in cima, didascalia e tabella passano a quell'anno [#40; D38]. La scelta va nell'indirizzo (`?anno`) [D30]. (selettore: «Tutti gli anni», `[data-all-years]`, dentro `details.card-details`)
+- **REG-07.** Guardare la classifica a 390 px → tutti i 21 nomi e tutti i 21 valori sono scritti, col segno e il meno vero; un asse solo per tutte le righe: ogni barra è lunga quanto il suo valore; niente tacche, le cifre stanno sulle righe [D38]; le barre corte restano corte, non si allungano per farsi vedere [#40].
+- **REG-08.** Toccare una regione nella classifica, sul nome o in un punto qualsiasi della riga → «Di più: com'è cambiato ogni territorio dal 2000», chiuso, si apre sulla storia di quella regione e la pagina ci arriva [D38] [#40].
+- **REG-09.** Sotto la classifica la didascalia chiude con «Il Lazio conta anche la spesa dei ministeri con sede a Roma: vedi Dettagli.»; nei dettagli la nota sul Lazio (i CPT assegnano la spesa per personale, acquisti e investimenti alla regione dove stanno uffici e opere, quindi le sedi centrali dei ministeri a Roma contano come spesa del Lazio), col collegamento alla Guida ai Conti Pubblici Territoriali, paragrafo 5.1, che si apre in una scheda nuova. La riga dice la regola, non quanto pesa [#40].
+- **REG-10.** Nella storia di una regione (in «Di più») cambiare «Territorio» o l'anno → grafico, risposta e cifre seguono; il menu del territorio è l'unica fila di comandi, sopra il grafico; entrate e spese stanno fra le cifre dei dettagli. «Mostra» ritirato con D38: una serie per grafico [#40]. (selettore: `#regions-history [data-control="region"]`, la fila degli anni `.year-chip[data-year]`, `[data-regions-show]`)
+- **REG-11.** Aprire «Altre domande sulle regioni», dove sta «Quanto spende lo Stato in ogni regione?» → il grafico nasce all'apertura, con la spesa dello Stato per regione (BDAP); cambiare «Misura» («Per abitante», «In miliardi», «% del PIL») o «Anno» → il grafico segue [#40]. Misura e anno vanno nell'indirizzo (`?misura`, `?anno`) [D30]. (selettore: `#regions-state`, `[data-regions-measure]`, la fila degli anni)
 - **REG-12.** Nella spesa dello Stato in miliardi → l'asse si ferma alla regione più alta, non al totale Italia, con tacche intere [#40].
-- **REG-13.** Nella spesa dello Stato → una riga avverte che è solo il bilancio dello Stato e non la spesa pubblica totale delle due schede sopra, quindi i grafici non si confrontano (da confermare la frase).
-- **REG-14.** Aprire «Tutti i valori in tabella» in una scheda → la tabella scorre dentro il suo riquadro e il piede della scheda resta dentro la scheda [#40 c.6].
-- **REG-15.** Aprire «Metodo e limiti» di ogni scheda → il metodo; in quelle della classifica e della storia, la frase sul paragrafo 5.3 della guida CPT: senza correzioni la differenza fra entrate e spese non dà residui fiscali significativi [#40].
+- **REG-13.** Nella spesa dello Stato → la didascalia avverte: «Solo il bilancio dello Stato, <anno>, come lo pubblica BDAP: non la spesa pubblica totale, quindi non si confronta con il residuo.» (da confermare la frase).
+- **REG-14.** Aprire «Dettagli, metodo e fonte» in una scheda → la tabella scorre dentro il suo riquadro e il piede della scheda resta dentro la scheda [#40 c.6].
+- **REG-15.** Aprire «Dettagli, metodo e fonte» di ogni scheda → il metodo; in quelle della classifica e della storia, la frase sul paragrafo 5.3 della guida CPT: senza correzioni la differenza fra entrate e spese non dà residui fiscali significativi [#40].
 - **REG-16.** Fare una scelta, cambiare tema, poi cambiare di nuovo anno → la pagina si è rimontata e ha tenuto le scelte del lettore, rilette dall'indirizzo [D30]; dopo, ogni cambio risponde una volta sola, menu e titoli restano coerenti, la console è pulita [#40 c.5].
 - **REG-17.** Cercare i comandi → qui non ci sono «Come pubblicato / Rivalutato a oggi» né «Confronta due anni»; «Condividi» sta nel piede di ogni scheda, le scelte (anno, regione, misura) vanno nell'indirizzo e il link IT/EN le porta; a pagina appena aperta l'indirizzo non ha parametri [#40; D30; D36].
 
@@ -389,21 +389,21 @@ Dal 2 ottobre 2026 (decisione D38 del design system, PR #47–#50) ogni scheda d
 
 - **EUR-01.** Aprire la pagina → l'`h1` è «E rispetto ai francesi? Ai tedeschi?», con sopra l'occhiello «Eurostat · 27 Stati UE» [#40; D9].
 - **EUR-02.** Leggere la prima frase → la risposta in grassetto: «Nel <anno> il debito pubblico italiano vale il <p>% del prodotto interno lordo (PIL): il <posizione> valore più alto tra i 27 Stati UE (il più alto: <paese>).», col PIL sciolto la prima volta [#40]. (selettore: `[data-europe-lead]`)
-- **EUR-03.** Prima schermata a 390×844 → nessun comando fra il titolo e la risposta; nella scheda della classifica prima la risposta, poi le barre, poi i comandi (misurato nella #40: risposta a 410 px, barre a 803 px) [#40].
-- **EUR-04.** In inglese a 390 px → la risposta sta nella prima schermata; le barre possono cominciare sulla piega (misurato: 842 px) [#40].
+- **EUR-03.** Prima schermata a 390×844 → nessun comando fra il titolo e la risposta; nella scheda della classifica una sola fila di comandi («Voce») sopra le barre, poi la didascalia, poi «Dettagli, metodo e fonte» con «Anno» e la misura; nessun riquadro della risposta [D38] [#40].
+- **EUR-04.** In inglese a 390 px → la risposta sta nella prima schermata [#40].
 
 ### Controlli
 
-- **EUR-05.** Cambiare «Che cosa confrontiamo» (13 voci) → classifica, frase in cima e serie storica passano alla voce scelta [#40]. (selettore: `[data-control="metric"]`)
-- **EUR-06.** Cambiare «Anno» → la classifica passa a quell'anno [#40]. Se la voce scelta non ha quell'anno, la pagina passa all'ultimo anno comune e lo dice (da confermare la frase). (selettore: `[data-control="year"]`)
-- **EUR-07.** Premere una pillola della misura (quota sul PIL, quota sulla spesa, euro per abitante) → classifica e frase passano a quella misura; la pillola scelta ha `aria-pressed="true"` [#40]. (selettore: `[data-europe-unit]`)
-- **EUR-08.** Scegliere il debito, la spesa totale o le pensioni → la pillola della quota sulla spesa non si mostra e la nota accanto dice perché [#40]. Se era scelta, la misura torna alla quota sul PIL e la pagina lo dice (da confermare).
+- **EUR-05.** Cambiare «Voce» (13 voci) → classifica, frase in cima e serie storica passano alla voce scelta [#40]. (selettore: `[data-control="metric"]`)
+- **EUR-06.** Cambiare «Anno» (dentro «Dettagli, metodo e fonte») → la classifica passa a quell'anno [#40]. Se la voce scelta non ha quell'anno, la pagina passa all'ultimo anno comune e lo dice (da confermare la frase). (selettore: `[data-control="year"]`)
+- **EUR-07.** Premere una pillola della misura (quota sul PIL, quota sulla spesa, euro per abitante; dentro «Dettagli, metodo e fonte») → classifica e frase passano a quella misura; la pillola scelta ha `aria-pressed="true"` [#40]. (selettore: `[data-europe-unit]`)
+- **EUR-08.** Scegliere il debito, la spesa totale o le pensioni → la pillola della quota sulla spesa non si mostra [#40]. Ritirato con D38: la nota «% della spesa» accanto alle pillole. Se era scelta, la misura torna alla quota sul PIL e la pagina lo dice (da confermare).
 - **EUR-09.** Guardare la classifica → nomi e posizioni hanno tutti lo stesso peso; l'Italia si riconosce dal pallino azzurro accanto al nome e dalla fascia della sua riga (`--row-italy`), larga quanto il grafico, nomi compresi [#40].
-- **EUR-10.** Guardare la linea tratteggiata → porta il valore UE-27 e lo scarto fra Italia e UE-27; il riquadro della risposta non li ripete [#40].
-- **EUR-11.** A classifica chiusa → al massimo cinque righe: Italia, Francia e Germania (i paesi della domanda) e i primi della classifica, nell'ordine vero; una nota dice quanti paesi salta [D22; #40]. Premere «Apri la classifica completa» → i 27 Stati [#31; #40]; il pulsante dice come richiuderla e ha `aria-expanded="true"` (da confermare). (selettore: `[data-expand]`)
-- **EUR-12.** Aprire «Tutti i valori in tabella» → la tabella della classifica [CLAUDE.md].
-- **EUR-13.** Nella serie storica («Come è cambiato nel tempo», aperta) → le linee dell'Italia e dei paesi scelti; le pastiglie della legenda accendono e spengono la loro linea; «Aggiungi o rimuovi paesi» aggiunge paesi fino a un massimo, oltre il quale le altre caselle si spengono e una nota dice perché (da confermare); «Apri tutti i valori storici» apre la tabella [CLAUDE.md]. (selettore: `[data-toggle-geo]`, `[data-history-geo]`)
-- **EUR-14.** Aprire «Metodo e limiti» della classifica → fonte esclusiva Eurostat, con i collegamenti alle tabelle usate [CLAUDE.md].
+- **EUR-10.** Guardare la linea tratteggiata → è etichettata UE-27; il valore UE-27 sta nella frase in cima e nella didascalia della tabella, la scheda non lo ripete. Ritirato con D38: la riga «Differenza Italia-UE27»
+- **EUR-11.** La classifica breve → cinque righe: Italia, Francia e Germania e i primi della classifica, nell'ordine vero; dove la classifica salta dei posti una riga «… altri N paesi …» («… un altro paese …») [D38]. La classifica completa (27 Stati) è la tabella dei dettagli. Ritirato con D38: «Apri la classifica completa» e il suo «da confermare»
+- **EUR-12.** Aprire «Dettagli, metodo e fonte» → la tabella della classifica [CLAUDE.md].
+- **EUR-13.** «Come è cambiato nel tempo?» parte chiuso [D38]; aperto, le linee dell'Italia e della UE-27; nei dettagli «Aggiungi paesi» aggiunge una linea fino a 4 paesi oltre all'Italia, oltre il limite il menu non offre altri paesi e una nota dice perché (da confermare); «×» toglie un paese; la tabella dà i valori. (selettore: `[data-history-add]`, `[data-history-remove]`, `[data-history-note]`)
+- **EUR-14.** Aprire «Dettagli, metodo e fonte» della classifica → fonte esclusiva Eurostat, con i collegamenti alle tabelle usate [CLAUDE.md].
 - **EUR-15.** Fare una scelta e cambiare tema → la pagina si ridisegna e tiene le scelte del lettore, rilette dall'indirizzo [#40; D30].
 - **EUR-16.** Leggere le cifre → formato del sito, col meno vero [#40; rev. #24].
 
@@ -413,49 +413,49 @@ Dal 2 ottobre 2026 (decisione D38 del design system, PR #47–#50) ogni scheda d
 - **EUR-18.** Il nome dell'Italia con un peso diverso dagli altri paesi [#40; rev. #24].
 - **EUR-19.** La pillola della quota sulla spesa visibile per debito, spesa totale o pensioni [#40].
 - **EUR-20.** Il valore UE-27 ripetuto tre volte nella prima schermata [#40].
-- **EUR-21.** «primo» usato per dire «migliore»: l'ordine è dal valore più alto al più basso; a classifica aperta la nota dice «Dal valore più alto al più basso, non dal migliore al peggiore.», chiusa dice quali paesi restano e quanti ne salta [AGENTS.md p.3; README DS].
+- **EUR-21.** «primo» usato per dire «migliore»: l'ordine è dal valore più alto al più basso; la didascalia sotto le barre dice «dal valore più alto al più basso, non dal migliore al peggiore»; i posti saltati li dice la riga di buco (EUR-11) [AGENTS.md p.3; README DS].
 
 ## Crescita (`/crescita`)
 
 ### All'apertura
 
 - **CRE-01.** Aprire la pagina → l'`h1` è «Cresciamo quanto gli altri?» [#37].
-- **CRE-02.** Leggere la prima frase → «Dal T<n> <anno> al T<n> <anno>, con il governo <nome>, il PIL italiano è cresciuto del <p>%. Nello stesso periodo la media UE-27 è cresciuta del <q>%. Il trimestre di partenza è spiegato fra parentesi («T<n> <anno> (il <n-esimo> trimestre, da <mese> a <mese>)»); se la serie UE-27 finisce in un altro trimestre, la seconda frase è «La media UE-27, fino al T<n> <anno>, …» [D36].» [#37]. (selettore: `[data-come-va-lead]`)
-- **CRE-03.** Prima schermata a 390×844 → sotto la frase domanda e risposta della scheda, poi la glossa del PIL, poi il grafico (parte a circa 630 px); nessun comando; la cifra UE-27 viene dopo il grafico [D26] [#37; rev. #24]. «PIL» porta al vocabolario [#33; integrazione 903cd4a].
-- **CRE-04.** Leggere il titolo della scheda → «Quanto è cresciuto il PIL dal 2000?», che non ripete la domanda della pagina [#37].
+- **CRE-02.** Leggere la prima frase → «Dal T<n> <anno> al T<n> <anno>, con il governo <nome>, il PIL italiano è cresciuto del <p>%. Nello stesso periodo la media UE-27 è cresciuta del <q>%. Il trimestre di partenza è spiegato fra parentesi («T<n> <anno> (il <n-esimo> trimestre, da <mese> a <mese>)»); se la serie UE-27 finisce in un altro trimestre, la seconda frase è «La media UE-27, fino al T<n> <anno>, …» [D36].» [#37]. (selettore: `[data-come-va-lead]`) Chiude la frase la glossa «Il PIL (prodotto interno lordo) è il valore di tutto ciò che un paese produce.» [D38]
+- **CRE-03.** Prima schermata a 390×844 → la frase con la glossa del PIL, poi domanda e risposta della scheda, «Governo ▾» (unico comando), il grafico (parte a circa 607 px, scheda 650 px); la UE-27 ha il suo valore in fondo alla sua linea [D26; D38] [#37; rev. #24]. «PIL» porta al vocabolario [#33; integrazione 903cd4a].
+- **CRE-04.** Leggere il titolo della scheda → «Di quanto è cresciuto il PIL con questo governo?», che non ripete la domanda della pagina [#37].
 
 ### Controlli
 
-- **CRE-05.** Premere una pastiglia della legenda → la linea di quel paese si spegne o si riaccende; la pastiglia resta in legenda (da confermare). (selettore: `[data-legend] [data-toggle-geo]`)
-- **CRE-06.** Cambiare «Evidenzia un governo» → la fascia di quel governo si evidenzia sul grafico [#37]; cifre della scheda (risposta e contorno) e frase in cima passano a quel governo (da confermare).
-- **CRE-07.** Toccare una fascia del grafico → quel governo si evidenzia (da confermare).
-- **CRE-08.** Aprire «Aggiungi o rimuovi paesi» e spuntare un paese → entra nel grafico e nella legenda, con il colore che ha anche su /europa; oltre il massimo le caselle si spengono e una nota dice perché (da confermare).
-- **CRE-09.** Aprire «Apri tutti i valori (…)» → la tabella scorre nel suo riquadro, didascalia sopra e intera a 390 px [#30].
-- **CRE-10.** Aprire «Metodo e limiti» → la variazione durante un governo è detta calcolo del portale sull'indice Eurostat [#37; CLAUDE.md]; nel piede «Fonte: Eurostat, conti nazionali trimestrali · apri la serie ↗» [D36].
+- **CRE-05.** Ritirato con D38: nessuna legenda, i nomi stanno in fondo alle linee; i paesi si tolgono col loro pulsante in «Aggiungi paesi» (CRE-08).
+- **CRE-06.** Cambiare «Governo ▾» → il grafico va dal punto zero del governo al suo ultimo trimestre, ogni linea parte da 100 (calcolo del portale) e la didascalia lo dice col numero vero («102,6 vuol dire +2,6%»); la tabella evidenzia le sue righe; `?governo=` [D38]; risposta e frase in cima passano a quel governo (da confermare).
+- **CRE-07.** Ritirato con D38: su /crescita non ci sono fasce dei governi, il governo si sceglie con «Governo ▾».
+- **CRE-08.** Nei dettagli scegliere un paese in «Aggiungi paesi» → entra nel grafico, in tabella e nell'indirizzo (`?paesi=`), con un pulsante «× » che lo toglie; oltre il massimo il menu offre solo gli aggregati e una nota dice perché (da confermare).
+- **CRE-09.** Aprire «Dettagli, metodo e fonte» → la tabella scorre nel suo riquadro, didascalia sopra e intera a 390 px [#30].
+- **CRE-10.** Aprire «Dettagli, metodo e fonte» → l'indice ricalcolato a 100 sul punto zero del governo è detto calcolo del portale sull'indice Eurostat; nel piede «Fonte: Eurostat, conti nazionali trimestrali · namq_10_gdp ↗» [#37; CLAUDE.md; D38]
 
 ### Da non vedere mai
 
-- **CRE-11.** La glossa del PIL sotto il grafico [rev. #24].
-- **CRE-12.** Comandi prima del grafico [#37].
-- **CRE-13.** La cifra dell'indice prima di dire la sua base («2015 = 100») [rev. #24] (da confermare come si legge oggi).
+- **CRE-11.** La glossa del PIL sotto il grafico o ripetuta (oggi sta nella frase d'apertura) [rev. #24].
+- **CRE-12.** Sopra il grafico altri comandi oltre a «Governo ▾» [D38].
+- **CRE-13.** Una cifra dell'indice nella risposta o nella frase; che cosa vuol dire 100 lo dice la didascalia del grafico [rev. #24] (da confermare).
 
 ## Pressione fiscale (`/pressione-fiscale`)
 
 ### All'apertura
 
 - **PRF-01.** Aprire la pagina → l'`h1` è «Quanto pesano tasse e contributi sul PIL?» [#37].
-- **PRF-02.** Leggere la prima frase → «Con il governo <nome> la pressione fiscale è passata dal <a>% del <anno> al <b>% del <anno>: <d> punti percentuali in più (o in meno), con l'articolo che segue la pronuncia (dall’, all’) [D36].», con l'Italia sull'ultimo anno pubblicato per l'Italia (con lo snapshot della #37: 43,1% del 2025), non sull'ultimo anno in comune con la UE-27; segue il confronto con la UE-27 [#37; rev. #24; pagina]. (selettore: `[data-come-va-lead]`)
-- **PRF-03.** Prima schermata a 390×844 → domanda e risposta della scheda, poi la glossa della pressione fiscale, poi il grafico (parte a circa 636 px); nessun comando; la cifra UE-27 viene dopo il grafico [D26] [#37]. «pressione fiscale» porta al vocabolario [#33; integrazione 903cd4a].
-- **PRF-04.** Leggere il titolo della scheda → «Com'è cambiata la pressione fiscale dal 1995?» [#37].
+- **PRF-02.** Leggere la prima frase → «Con il governo <nome> la pressione fiscale è passata dal <a>% del <anno> al <b>% del <anno>: <d> punti percentuali in più (o in meno), con l'articolo che segue la pronuncia (dall’, all’) [D36].», con Italia e UE-27 sugli stessi anni, fino all'ultimo con i dati di tutti e due (snapshot attuale: dal 41,7% del 2022 al 42,4% del 2024), poi «Nella UE-27, negli stessi anni, dal …% al …%: il <anno> è l'ultimo anno con i dati di tutti e due.», poi la glossa della pressione fiscale [D38] [#37; rev. #24; pagina]. (selettore: `[data-come-va-lead]`)
+- **PRF-03.** Prima schermata a 390×844 → la frase con la glossa della pressione fiscale, poi domanda e risposta della scheda, «Governo ▾» (unico comando), il grafico (parte a circa 659 px, scheda 671 px); la UE-27 ha il suo valore in fondo alla sua linea [D26; D38] [#37]. «pressione fiscale» porta al vocabolario [#33; integrazione 903cd4a].
+- **PRF-04.** Leggere il titolo della scheda → «Di quanto è cambiata la pressione fiscale con questo governo?» [#37].
 
 ### Controlli
 
-- **PRF-05.** Legenda, «Evidenzia un governo», fasce del grafico, «Aggiungi o rimuovi paesi», «Apri tutti i valori (…)» e «Metodo e limiti» → si comportano come CRE-05…CRE-10 [#37; #30].
-- **PRF-06.** Leggere una variazione della pressione fiscale → è in punti («+1,4 punti» nelle cifre; «1,4 punti percentuali in più» la prima volta, nella frase in testa, D36), non in percentuale [#37; README DS].
+- **PRF-05.** «Governo ▾», «Aggiungi paesi» e «Dettagli, metodo e fonte» → si comportano come CRE-06, CRE-08, CRE-09, CRE-10 [#37; #30].
+- **PRF-06.** Leggere una variazione della pressione fiscale → è in punti («+0,7 punti» nella risposta; «1,4 punti percentuali in più» la prima volta, nella frase in testa, D36), non in percentuale [#37; README DS].
 
 ### Da non vedere mai
 
-- **PRF-07.** La risposta sul 2024 comune con la UE-27 invece che sull'ultimo anno dell'Italia [rev. #24; #37].
+- **PRF-07.** Italia e UE-27 confrontate su anni diversi (l'Italia al 2025, la UE-27 al 2024): l'anno italiano in più sta nei dettagli e la didascalia lo dice [D38]. (Rovesciato con D38.)
 - **PRF-08.** La glossa della pressione fiscale sotto il grafico [rev. #24].
 
 ## Le mie tasse (`/le-mie-tasse`)
@@ -466,9 +466,9 @@ Dal 2 ottobre 2026 (decisione D38 del design system, PR #47–#50) ogni scheda d
 - **TAS-02.** Leggere la prima frase, col reddito di esempio del modulo (30.000 €) → «Con un reddito di 30.000 € paghi circa 7.100 € di IRPEF (stima del portale). Divisa come la spesa dello Stato, la voce più grande è “<voce>”: il <p>%, cioè <e> €.» L'IRPEF viene dagli scaglioni dichiarati nel metodo della pagina, quindi 7.100 € è un valore fisso finché non cambiano; voce, quota ed euro vengono dal rendiconto [#38 c.7; rev. #24]. (selettore: `#tax-answer`)
 - **TAS-03.** Prima schermata a 390×844 → la frase, poi il totale dello scontrino in grande, uguale all'IRPEF della frase e nel colore delle risposte (`--primary`), poi le prime tre righe [#38 c.2; #38 c.7].
 - **TAS-04.** Sotto i 1200 px → lo scontrino viene prima del modulo; da 1200 px lo scontrino sta a sinistra, modulo e contributi a destra [#38 c.2].
-- **TAS-05.** Guardare lo scontrino → le prime cinque righe aperte; le altre otto nel dettaglio «Altre 8 righe dello scontrino», chiuso sotto i 1200 px e aperto da 1200 px accanto al modulo [#38 c.2]. (selettore: `#tax-receipt`, `details.tax-receipt-more`)
+- **TAS-05.** Guardare lo scontrino → le prime cinque righe aperte; le altre otto nel dettaglio «Altre 8 righe dello scontrino», chiuso sotto i 1200 px e aperto da 1200 px accanto al modulo; ogni riga dice solo gli euro, la quota sta nella tabella di «Dettagli, metodo e fonte» [#38 c.2; D38]. (selettore: `#tax-receipt`, `details.tax-receipt-more`)
 - **TAS-06.** Confrontare la frase con lo scontrino → la voce più grande della frase è la prima riga, con la stessa quota e gli stessi euro [#38 c.7].
-- **TAS-07.** Sotto lo scontrino → la riga del prestito, fuori dal totale e detta calcolo del portale: «Il bilancio <anno> autorizzava <X> mld € di spese a fronte di <Y> mld € di entrate previste: la differenza si copre con prestiti. Nella stessa proporzione, le spese autorizzate a tuo nome superano la tua IRPEF di circa <Z> € (calcolo del portale).» [#38 c.7]. (selettore: `#tax-borrowed`)
+- **TAS-07.** Sotto lo scontrino, in «Dettagli, metodo e fonte» → la riga del prestito, fuori dal totale e detta calcolo del portale: «Il bilancio <anno> autorizzava <X> mld € di spese a fronte di <Y> mld € di entrate previste: la differenza si copre con prestiti. Nella stessa proporzione, le spese autorizzate a tuo nome superano la tua IRPEF di circa <Z> € (calcolo del portale).» [#38 c.7; D38]. (selettore: `#tax-borrowed`)
 
 ### Controlli
 
@@ -482,8 +482,8 @@ Dal 2 ottobre 2026 (decisione D38 del design system, PR #47–#50) ogni scheda d
 - **TAS-15.** Toccare una riga dello scontrino → la riga si apre e dice che cosa contiene, col nome ufficiale «Nel rendiconto: “…”»; `aria-expanded` segue; il fuoco resta sulla riga [CLAUDE.md]. (selettore: `[data-mission]`)
 - **TAS-16.** Le righe piegate si raggiungono solo a dettaglio «Altre 8 righe» aperto: toccarne una la apre, e il dettaglio resta come l'ha lasciato il lettore (TAS-17), senza aprirsi o chiudersi da solo [#38 c.2].
 - **TAS-17.** Aprire o chiudere «Altre 8 righe», poi scrivere un altro reddito → il dettaglio resta come il lettore l'ha lasciato [#38 c.2].
-- **TAS-18.** Guardare il riquadro dei contributi → separato dallo scontrino, che riguarda solo l'IRPEF; dice che i contributi vanno all'INPS, non allo Stato [CLAUDE.md; #38 c.7].
-- **TAS-19.** Leggere «Lo sapevi?» → parte dalla tua IRPEF: gli interessi sono gli euro della riga del debito pubblico dello scontrino, e la velocità della spesa dice «il bilancio autorizza … di spese al secondo» [#38 c.7].
+- **TAS-18.** Guardare il riquadro dei contributi → separato dallo scontrino, una cifra sola in vista (quello che il datore versa per la tua pensione) e la frase che non vanno allo Stato; nei suoi dettagli: lo scontrino riguarda solo l'IRPEF, i contributi vanno all'INPS [CLAUDE.md; #38 c.7; D38].
+- **TAS-19.** Leggere «Lo sapevi?» → in vista due riquadri (gli interessi che non comprano niente, la sanità che non ha una riga sua), gli altri dietro «Di più»; parte dalla tua IRPEF: gli interessi sono gli euro della riga del debito pubblico dello scontrino, e la velocità della spesa dice «il bilancio autorizza … di spese al secondo» [#38 c.7].
 - **TAS-20.** Premere «Cambia il reddito ↓» e «Fonte e metodo ↓» → la pagina scende al modulo e al metodo [pagina].
 - **TAS-21.** Le parole «scaglioni» e «contributi» → portano al vocabolario (SITO-30) [#33; integrazione 903cd4a].
 
@@ -501,17 +501,17 @@ Dal 2 ottobre 2026 (decisione D38 del design system, PR #47–#50) ogni scheda d
 - **RED-01.** Aprire la pagina → l'`h1` è «Quanto dichiarano gli italiani, e tu dove ti collochi?» [#38 c.3].
 - **RED-02.** Leggere la prima frase → «Nel <anno> hanno dichiarato un reddito <n> milioni di persone. Sotto i 20.000 euro l'anno: <p>% di loro. Sopra i 50.000: <q>%.», senza promesse («Qui vedi come…») [#38 c.3]. (selettore: `[data-income-lead]`)
 - **RED-03.** A 390 px, sotto la frase → «Fonte e metodo ↓» e «Dove ti collochi? ↓» su una riga, tutti e due alti 44 px [#38 c.3].
-- **RED-04.** Prima schermata a 390×844 → dopo `h1` e frase, il menu «Fascia d'età» sopra la tabella, poi la tabella con l'intestazione e le prime tre fasce. ECCEZIONE DICHIARATA a SITO-01: il menu sta sopra la tabella [#38]. (selettore: `#income-distribution-age`)
+- **RED-04.** Prima schermata a 390×844 → dopo `h1` e frase, il modulo del confronto con «Confronta →»; sotto, il menu «Fascia d'età» sopra la tabella [#48]. ECCEZIONE DICHIARATA a SITO-01: il menu sta sopra la tabella [#38]. (selettore: `#income-distribution-age`)
 - **RED-05.** Sotto i 768 px → la tabella mostra una colonna d'età alla volta; da 768 px la tabella è intera e il menu «Fascia d'età» sparisce [#38 c.3].
-- **RED-06.** Sotto i 768 px → «Tocca o clicca una fascia…» sta sotto la tabella [#38 c.3].
+- **RED-06.** Sotto i 768 px → l'invito «Tocca una fascia.» chiude la didascalia sotto la tabella [#38 c.3; D38].
 
 ### Controlli
 
 - **RED-07.** Cambiare «Fascia d'età» → la tabella mostra la colonna scelta (tutte le età, 0–14, 15–24, 25–44, 45–64, 65 e oltre) [#38 c.3].
 - **RED-08.** Toccare una fascia della tabella → si apre la riga dei valori dettagliati; con una colonna sola, la colonna resta larga (misurato: 246 px) e non si stringe [#38 c.3]. Toccarla di nuovo o chiuderla → la riga si chiude e il fuoco torna sul pulsante della fascia (da confermare). (selettore: `.income-band-button[data-income-row]`)
-- **RED-09.** Premere «Mostra tutte le 34 classi MEF» → la tabella passa dalle 9 fasce riassuntive alle 34 classi ufficiali, coi loro nomi; il pulsante ha `aria-pressed="true"`; premerlo di nuovo torna alle 9 fasce [CLAUDE.md; #38]. (selettore: `#income-detail`)
-- **RED-10.** Scrivere un reddito, scegliere con chi confrontarsi e premere «Confronta →» → il risultato è un intervallo («<a>–<b>%») di contribuenti che dichiarano meno, mai un punto solo interpolato dentro una classe; si vede il nome ufficiale della classe MEF in cui cade il reddito e quanti contribuenti entrano nel confronto; la posizione sulla barra è detta calcolo del portale [CLAUDE.md; AGENTS.md p.3; #38]. (selettore: `#income-form`, `#income-amount`, `#income-age`, `#income-submit`, `#income-result`)
-- **RED-11.** Scegliere una fascia d'età nel confronto → il risultato si riferisce a quella fascia; sotto una riga dà anche il confronto con tutta Italia (da confermare).
+- **RED-09.** Aprire «Dettagli, metodo e fonte» sotto la tabella e premere «Mostra tutte le 34 classi MEF» → la tabella passa dalle 9 fasce riassuntive alle 34 classi ufficiali, coi loro nomi; il pulsante ha `aria-pressed="true"`; premerlo di nuovo torna alle 9 fasce [CLAUDE.md; #38]. (selettore: `#income-detail`)
+- **RED-10.** Scrivere un reddito, scegliere con chi confrontarsi e premere «Confronta →» → la cifra grande dice in decimi quanti contribuenti dichiarano meno («Fra 7 e 8 su 10 dei contribuenti italiani dichiarano meno di te», senza decimali né complemento); nei dettagli l'intervallo esatto («<a>–<b>%»), mai un punto solo interpolato dentro una classe, e quanti contribuenti entrano nel confronto; in vista il nome ufficiale della classe MEF in cui cade il reddito; la posizione sulla barra è detta calcolo del portale [CLAUDE.md; AGENTS.md p.3; #38]. (selettore: `#income-form`, `#income-amount`, `#income-age`, `#income-submit`, `#income-result`)
+- **RED-11.** Scegliere una fascia d'età nel confronto → il risultato si riferisce a quella fascia; nei dettagli una riga dà anche il confronto con tutta Italia (da confermare).
 - **RED-12.** Premere «Confronta →» col campo vuoto o non numerico → un messaggio d'errore (`role="alert"`) e nessun risultato (da confermare la frase).
 - **RED-13.** Reddito 0 o negativo → accettato, con il suo intervallo (da confermare).
 - **RED-14.** Reddito molto alto (10.000.000 €) → cade nell'ultima classe ufficiale e l'intervallo lo dice, senza stime oltre la fonte (da confermare).
@@ -531,35 +531,35 @@ Dal 2 ottobre 2026 (decisione D38 del design system, PR #47–#50) ogni scheda d
 ### All'apertura
 
 - **RIC-01.** Aprire la pagina → l'`h1` è «Quanto sono ricche le famiglie italiane?» [#39].
-- **RIC-02.** Leggere la prima frase → «Nel <periodo> la famiglia italiana di mezzo possiede <X> € fra casa, conti e titoli, tolti i debiti. È il patrimonio mediano (metà delle famiglie ha di meno, metà di più).»; le quote del 10% più ricco e della metà meno ricca sono la risposta e le barre della prima scheda (D27); con la mediana spiegata fra parentesi e nessuna promessa [#39; AGENTS.md p.4]. Le cifre vengono dallo snapshot aggiornato dalla #34 (2026, primo trimestre), le parole dalla #39 (da confermare all'unione). (selettore: `[data-wealth-lead]`)
-- **RIC-03.** Prima schermata a 390×844 → `h1`, frase e cifra della prima scheda (la quota del 10% più ricco) prima di qualunque comando; la fila degli anni viene sopra le barre [#39].
-- **RIC-04.** Scorrere la pagina → tre domande in vista, in quest'ordine: come è divisa la ricchezza fra le fasce, «Dove si colloca la tua famiglia nella classifica?», «Com'è fatta questa ricchezza?»; poi un dettaglio chiuso, «Altre 5 domande sulla ricchezza»; in fondo «Continua» e le altre domande del gruppo [#39]. (selettore: `#wealth-playground`, `#wealth-locator`, `#wealth-composizione`, `#wealth-more`)
+- **RIC-02.** Leggere la prima frase → «Nel <periodo> la famiglia italiana di mezzo possiede <X> € fra casa, conti e titoli, tolti i debiti. È il patrimonio mediano (metà delle famiglie ha di meno, metà di più).»; la prima scheda è «Quanto possiede la famiglia di mezzo?» (la mediana); le quote del 10% più ricco e della metà meno ricca sono la risposta e le righe di «Quanto ne ha il 10% più ricco?» (D27, D38); con la mediana spiegata fra parentesi e nessuna promessa [#39; AGENTS.md p.4]. Le cifre vengono dallo snapshot aggiornato dalla #34 (2026, primo trimestre), le parole dalla #39 (da confermare all'unione). (selettore: `[data-wealth-lead]`)
+- **RIC-03.** `h1` e frase prima di qualunque comando; il primo comando è «Come pubblicato / Rivalutato a oggi», sotto la frase [D38]; nella prima scheda la cifra (la mediana) sta sopra il grafico e nessun comando viene prima del grafico; «Tutti gli anni ▾» sta nei dettagli
+- **RIC-04.** Scorrere la pagina → tre domande in vista, in quest'ordine: «Quanto possiede la famiglia di mezzo?», «Dove ti collochi?», «Quanto ne ha il 10% più ricco?»; poi un dettaglio chiuso, «Altre domande sulla ricchezza»; in fondo «Continua» e le altre domande del gruppo [#39]. (selettore: `#wealth-playground`, `#wealth-locator`, `#wealth-distribuzione`, `#wealth-more`)
 
 ### Controlli
 
-- **RIC-05.** Nella prima scheda toccare una barra o il suo pulsante → la cifra grande diventa la quota di quella fascia; cambiare anno → barre e cifra passano a quell'anno [#39].
-- **RIC-06.** Confrontare la barra del 10% più ricco con la risposta della prima scheda → la stessa quota (le barre si misurano sul patrimonio di tutte le famiglie: 60,6% e 60,6%, non 60,7%) [#39], anche quando la libreria dei grafici arriva dopo la scheda (il test la ritarda di 800 ms). Era un DIFETTO NOTO, corretto con la #45.
+- **RIC-05.** In «Quanto ne ha il 10% più ricco?» toccare una riga (nome o barra) → la riga è segnata e la sua quota compare nei dettagli; la risposta resta la quota del 10% più ricco [D38]; cambiare anno → righe e cifra passano a quell'anno
+- **RIC-06.** Confrontare la riga del 10% più ricco con la risposta della sua scheda («Quanto ne ha il 10% più ricco?») → la stessa quota (le barre si misurano sul patrimonio di tutte le famiglie: 60,6% e 60,6%, non 60,7%) [#39], anche quando la libreria dei grafici arriva dopo la scheda (il test la ritarda di 800 ms). Era un DIFETTO NOTO, corretto con la #45.
 - **RIC-07.** Scegliere un anno in cui una fascia manca → la fascia che manca non fa diventare le altre un nuovo cento per cento, e la scheda lo dice [#39].
 - **RIC-08.** Guardare «Dove si colloca…» all'apertura → con lo snapshot della #34 le soglie ufficiali dei decili ci sono e la scheda risponde [#34]. Il campo parte dal patrimonio mediano, scritto col punto delle migliaia («178.262») (da confermare); il pulsante «Usa il patrimonio mediano (<X> €)» scrive la mediana nel campo e la scheda risponde [README DS: il pulsante dice che cosa succede]. (selettore: `#wealth-amount`, `#wealth-median`)
 - **RIC-09.** Scrivere un patrimonio fra due soglie (per esempio 500.000 €) → la posizione, detta con «circa» ed etichettata come stima del portale sulle soglie della Banca d'Italia [CLAUDE.md; #39]. (selettore: `#wealth-placement-headline`)
 - **RIC-10.** Scrivere un patrimonio sotto la prima soglia pubblicata o sopra l'ultima → nessuna posizione più fine di quella che le soglie permettono: la scheda dice solo che la famiglia sta sotto o sopra, e che i dati pubblici non distinguono di più [CLAUDE.md; AGENTS.md p.3] (da confermare le frasi).
 - **RIC-11.** Svuotare il campo → nessuna posizione; la scheda chiede di scrivere un importo (da confermare).
 - **RIC-12.** Aprire «E senza contare la casa?» → la risposta usa le medie ufficiali della fascia e dice che una classifica ufficiale senza la casa non esiste [CLAUDE.md].
-- **RIC-13.** Aprire «Come stimiamo la posizione» → il metodo; la scheda resta come pubblicata, quindi «Rivalutato a oggi» delle altre schede non la cambia [#39].
-- **RIC-14.** Nella scheda «Com'è fatta questa ricchezza?» scegliere una fascia, «Confronta le fasce», una voce o un anno → grafico e cifre seguono; negli importi vale «Rivalutato a oggi» [#39].
-- **RIC-15.** Aprire «Altre 5 domande sulla ricchezza» → le cinque schede si disegnano all'apertura, in quest'ordine: «Com'è cambiata nel tempo?», «Quanto è lontana la cima?», «E se le case valessero di più?», «Chi fatica a pagare la casa?», «Quanto c'è su conti e depositi?» [#39].
-- **RIC-16.** In «Com'è cambiata nel tempo?» cambiare misura (mediana, media, totale) sotto il grafico → la serie cambia; con «Rivalutato a oggi» scelto la serie è rivalutata [#39]. «la famiglia di mezzo» e «media» portano al vocabolario [integrazione 903cd4a].
+- **RIC-13.** Aprire «Come stimiamo la posizione» → il metodo; la scheda resta come pubblicata, quindi «Rivalutato a oggi» della pagina, in testa, non la cambia [#39; D38].
+- **RIC-14.** Nella scheda «Com'è fatta questa ricchezza?» (in «Altre domande sulla ricchezza») scegliere una fascia, «Confronta le fasce», una voce o un anno → grafico e cifre seguono; negli importi vale «Rivalutato a oggi» della pagina, in testa [#39; D38].
+- **RIC-15.** Aprire «Altre domande sulla ricchezza» → le cinque schede si disegnano all'apertura, in quest'ordine: «Com'è fatta questa ricchezza?», «Quanto è lontana la cima?», «E se le case valessero di più?», «Chi fatica a pagare la casa?», «Quanto c'è su conti e depositi?» [#39].
+- **RIC-16.** «Quanto possiede la famiglia di mezzo?» disegna la mediana; media e totale stanno fra le cifre dei dettagli; con «Rivalutato a oggi» la serie è rivalutata; la mediana porta al vocabolario. Ritirato con D38: il commutatore mediana / media / totale
 - **RIC-17.** In «E se le case valessero di più?» cambiare il rincaro (10, 20, 30%) → la simulazione cambia ed è detta simulazione del portale [#39; pagina].
-- **RIC-18.** Aprire `/ricchezza?scene=conti&misura=d10&anno=2020` o `?scene=quanto&misura=total&anno=2015` → il dettaglio si apre e la pagina porta alla scheda (a circa 96 px dal bordo), con misura e anno scelti [#39]. Era un DIFETTO NOTO, corretto con la #45.
+- **RIC-18.** Aprire `/ricchezza?scene=conti&misura=d10&anno=2020` o `?scene=composizione&voce=deposits&anno=2015` → il dettaglio si apre e la pagina porta alla scheda (a circa 96 px dal bordo), con misura e anno scelti [#39]. `?scene=quanto&anno=2015` porta la prima scheda al 2015 e lascia chiuso il dettaglio. Era un DIFETTO NOTO, corretto con la #45.
 - **RIC-19.** Su una pagina appena aperta premere EN → nessun parametro nell'indirizzo (niente `?scene=distribuzione&anno=…&voce=d10`) e la pagina inglese resta in cima [integrazione 0faf054; #39].
 - **RIC-20.** Premere «Condividi» su una scheda → SITO-58 e SITO-59 [#39].
 
 ### Da non vedere mai
 
 - **RIC-21.** «Qui puoi vedere…» nella frase in cima [#39].
-- **RIC-22.** Più di tre domande in vista fuori dal dettaglio «Altre 5 domande» [#39; rev. #24].
-- **RIC-23.** La barra del 10% più ricco con una quota diversa dalla risposta della prima scheda, a ogni larghezza e nei due temi, anche con i grafici in ritardo [#39; D29]. Era un DIFETTO NOTO, corretto con la #45.
-- **RIC-24.** Il comando «Come pubblicato / Rivalutato a oggi» in cima, il mazzo o l'esploratore «Una domanda alla volta» [#39].
+- **RIC-22.** Più di tre domande in vista fuori dal dettaglio «Altre domande sulla ricchezza» [#39; rev. #24].
+- **RIC-23.** La riga del 10% più ricco con una quota diversa dalla risposta della sua scheda («Quanto ne ha il 10% più ricco?»), a ogni larghezza e nei due temi, anche con i grafici in ritardo [#39; D29]. Era un DIFETTO NOTO, corretto con la #45.
+- **RIC-24.** «Come pubblicato / Rivalutato a oggi» più di una volta, o dentro una scheda: c'è una volta sola, nell'apertura sotto la frase [D38]; il mazzo o l'esploratore «Una domanda alla volta»
 - **RIC-25.** Una posizione precisa sotto la prima soglia o sopra l'ultima, o una posizione senza «circa» fra due soglie [CLAUDE.md; AGENTS.md p.3].
 - **RIC-26.** «mediana» o «media» senza la spiegazione fra parentesi la prima volta [AGENTS.md p.4].
 
@@ -573,7 +573,7 @@ Dal 2 ottobre 2026 (decisione D38 del design system, PR #47–#50) ogni scheda d
 
 ### Controlli
 
-- **CAT-04.** Scrivere nella ricerca → le schede si filtrano e la riga dei risultati dice quante sono, con il contatore concordato [pagina; AGENTS.md p.4]. (selettore: `#search`, `#result-count`, `#result-label`)
+- **CAT-04.** Scrivere nella ricerca → le schede si filtrano e la riga dei risultati dice quante sono, con il contatore concordato ; alla prima resa e dopo ogni filtro si vedono cinque schede [pagina; AGENTS.md p.4; D38]. (selettore: `#search`, `#result-count`, `#result-label`)
 - **CAT-05.** Cercare una parola che non c'è → «Nessuna pubblicazione trovata» con il suggerimento di allargare la ricerca [pagina]. (selettore: `#empty-state`)
 - **CAT-06.** Premere ⌘K (Ctrl+K su Windows e Linux) → il fuoco va nella ricerca (da confermare).
 - **CAT-07.** Aprire «Filtra per tema, contenuto e copertura» e toccare un tema o scegliere un contenuto, un tema MEF o una copertura → i risultati si filtrano [#38 c.4]. (selettore: `details.catalog-filters`, `#theme-strip`, `#content-filter`, `#theme-filter`, `#cadence-filter`)
@@ -581,7 +581,7 @@ Dal 2 ottobre 2026 (decisione D38 del design system, PR #47–#50) ogni scheda d
 - **CAT-09.** Premere «Pubblicazioni» o «Famiglie» → il catalogo passa da un livello all'altro; conteggi ed etichette seguono; la pillola scelta ha `aria-pressed="true"` [pagina]. (selettore: `[data-mode]`)
 - **CAT-10.** Aprire «Famiglie e pubblicazioni: cosa cambia» → la spiegazione dei due livelli [pagina].
 - **CAT-11.** Premere una scheda di famiglia o «Apri la scheda ↗» → si apre una finestra con il dettaglio (titolo e descrizione del MEF, i file); dentro, una pubblicazione apre la sua scheda; la finestra si chiude con la × o con Esc (da confermare). (selettore: `#dataset-dialog`)
-- **CAT-12.** Premere «Mostra altre …» → arrivano altre schede; con una sola rimasta il pulsante lo dice al singolare [pagina; AGENTS.md p.4]. (selettore: `#load-more`)
+- **CAT-12.** Premere «Mostra altre …» → arrivano altre schede (12 sotto i 1050 px, 24 da lì, dopo le cinque della prima resa); con una sola rimasta il pulsante lo dice al singolare [pagina; AGENTS.md p.4]. (selettore: `#load-more`)
 - **CAT-13.** Arrivare con `/catalogo#atlante`, anche dal piè di pagina della stessa pagina → il dettaglio «Le schede dei dieci sistemi» si apre da solo e la pagina ci arriva [#38 c.4].
 - **CAT-14.** Arrivare con `/catalogo#copertura` («Quali domande reggono i dati» nel piè di pagina) → la pagina arriva alla sezione della copertura [CLAUDE.md].
 
@@ -613,7 +613,7 @@ Dal 2 ottobre 2026 (decisione D38 del design system, PR #47–#50) ogni scheda d
 - **VOC-10.** Esempio dell'inflazione: muovere il cursore dell'anno di partenza → quanti euro servono oggi per quello che in quell'anno costava 100 €, con lo stesso calcolo di «Rivalutato a oggi», detto calcolo del portale [#33]. (selettore: `[data-example-range]`)
 - **VOC-11.** Esempio dell'IRPEF: muovere il cursore del reddito → il reddito diviso fra gli scaglioni, con aliquota marginale e media, detto stima del portale, senza detrazioni; a 30.000 € l'IRPEF è 7.100 €, come su /le-mie-tasse [#33; integrazione 3d7844e].
 - **VOC-12.** Esempio della mediana: muovere il cursore dell'anno → media e mediana della Banca d'Italia; la quota di famiglie sotto la media è un intervallo fra due soglie, non un numero interpolato [#33].
-- **VOC-13.** Esempio del versato: muovere il cursore dell'anno → la cifra grande è il versato in Tesoreria ogni 100 € accertati; le barre danno accertato, riscosso e versato ogni 100 €, con le stesse somme di /previsto-e-speso (lì il versato sta in «Metodo e limiti» della scheda delle entrate) [#33; 8a2dacd].
+- **VOC-13.** Esempio del versato: muovere il cursore dell'anno → la cifra grande è il versato in Tesoreria ogni 100 € accertati; le barre danno accertato, riscosso e versato ogni 100 €, una cifra ciascuna; i miliardi stanno nella riga sotto, con le stesse somme di /previsto-e-speso (lì il versato sta in «Metodo e limiti» della scheda delle entrate) [#33; 8a2dacd].
 - **VOC-14.** Chiudere un esempio e riaprirlo → resta com'era, col cursore dove il lettore l'aveva lasciato (da confermare).
 - **VOC-15.** Bloccare lo snapshot di un esempio e aprirlo → l'esempio dice che i dati non sono arrivati, senza fermare la pagina (da confermare la frase).
 - **VOC-16.** Seguire i collegamenti «Sul sito:» e quelli della nota sul metodo → nessun 404; le pagine del sito nella lingua della pagina; le fonti su domini ufficiali (Ragioneria Generale dello Stato, Normattiva, Agenzia delle Entrate, Eurostat, ISTAT, Banca d'Italia, CPT) [#33].
@@ -631,25 +631,25 @@ Dal 2 ottobre 2026 (decisione D38 del design system, PR #47–#50) ogni scheda d
 
 ### All'apertura
 
-- **VIA-01.** Aprire la pagina → l'`h1` è «Quanto ci costa ogni euro che spendiamo?»; nel menu la pagina sta nel gruppo «Dove ti collochi?», accanto a Le mie tasse [#30].
-- **VIA-02.** Leggere la prima frase → apre, in grassetto, con la risposta: di 100 € che costa il lavoro di chi guadagna lo stipendio medio, quanti arrivano nel carrello (con lo snapshot della #30: 45); poi dove vanno gli altri (contributi, imposte sul reddito, IVA e accise) e lo stipendio medio lordo dell'ultimo anno [#30; D33]. (selettore: `[data-euro-lead]`)
-- **VIA-03.** Guardare la pagina → il lettore non deve scrivere nulla: un'unità sola (100 € di costo del lavoro), un comando solo («Chi lavora») e l'ultimo anno pubblicato [#30].
-- **VIA-04.** Guardare le cinque schede → ognuna è la scheda condivisa del sito: la domanda, la risposta (che cosa misura e l'anno, la cifra, una nota), la figura, le cifre di contorno (o la scoperta in un riquadro), il piede «Metodo e limiti · Fonte … ↗ · Condividi»; ogni calcolo del portale è etichettato sulla scheda [#30; D26; D36].
+- **VIA-01.** Aprire la pagina → l'`h1` è «Di 100 euro del tuo lavoro, quanti arrivano nel carrello?»; nel menu la pagina sta nel gruppo «Dove ti collochi?», accanto a Le mie tasse [#30].
+- **VIA-02.** Leggere la prima frase → apre, in grassetto, con la risposta: quanti dei 100 € del tuo lavoro arrivano nel carrello per lo stipendio medio (45), poi «Gli altri 55 se ne vanno in quattro tappe.» [#48; D33; D38]. (selettore: `[data-euro-lead]`)
+- **VIA-03.** Guardare la pagina → il lettore non deve scrivere nulla: un'unità sola (100 € di costo del lavoro), nessun comando sopra le figure e l'ultimo anno pubblicato [#30].
+- **VIA-04.** Guardare le tre schede → ognuna è la scheda leggera (D38): la domanda, una cifra (che cosa misura e l'anno), la figura, una didascalia, un solo «Dettagli, metodo e fonte» con metodo, fonte ↗ e «Condividi»; ogni calcolo del portale è etichettato [#48; D38].
 
 ### Controlli
 
-- **VIA-05.** Premere una scelta di «Chi lavora» (stipendio basso, medio, alto; famiglia monoreddito con due figli) → le cifre passano a quel caso e la scelta ha `aria-pressed="true"`; all'apertura è scelto lo stipendio medio [#30]. Quali schede cambiano, e se cambia anche la frase in cima (da confermare). (selettore: `button[data-case]`)
-- **VIA-06.** Prima scheda, «Dove finiscono 100 euro del tuo lavoro?» → le 100 monete e la risposta «N su 100»; sotto, nelle cifre di contorno, la scoperta (quante monete escono prima della busta paga, quanto deve costare il lavoro per mettere 1 € nel carrello); il piede dice che è un calcolo del portale e che IVA e accise sono una stima; le monete che restano a te hanno il colore della risposta [#30].
-- **VIA-07.** Premere «Guarda il viaggio» → le monete si muovono passo per passo, con una didascalia che dice il passo (da confermare; e con `prefers-reduced-motion` da confermare). (selettore: `[data-play]`)
-- **VIA-08.** Aprire «Lo scontrino in euro» e «Il giorno di liberazione» → si aprono lo scontrino in euro e il giorno di liberazione del caso scelto [#30].
-- **VIA-09.** Seconda scheda, «Con 100 euro del tuo lavoro, quanto finisce nel carrello?» → i carrelli, in ordine decrescente, dall'alto, da quello in cui arriva di più (pane e latte) a quello in cui arriva meno (benzina); la cifra di contorno dice che contributi e imposte pesano uguale in ogni carrello e cambiano solo IVA e accise; «Apri tutti i valori» apre la tabella, il metodo sta in «Metodo e limiti» [#30; D26].
-- **VIA-10.** Terza scheda, «In un litro di benzina, quante tasse ci sono?» → le tasse sul prezzo del litro (euro e percentuale) e la parte che è IVA pagata sull'accisa; il piede della scheda dice che accisa e IVA le divide il portale con l'aliquota di legge [#30; D26].
-- **VIA-11.** Aprire «Dal 2005 a oggi, anno per anno» e toccare un anno sul grafico → il litro disegnato sopra passa a quell'anno; l'ultima settimana del Bollettino è la cifra di contorno della scheda, la tabella sta nell'«apri» [#30; D26].
-- **VIA-12.** Quarta scheda, «Dal 2002 a oggi è cambiato qualcosa?» → quanto arrivava nel carrello nel primo e nell'ultimo anno; nella cifra di contorno la distanza fra stipendio basso e alto; nel piede «Calcolo del portale su dati Eurostat» e da quando Eurostat calcola in un altro modo; «Metodo e limiti» spiega il cambio di modello (OCSE fino al 2023, JRC/EUROMOD dal 2024, linea tratteggiata sul grafico); «Apri tutti i valori» apre la tabella [#30; D26].
-- **VIA-13.** Quinta scheda, «Che fine hanno fatto 1.000 euro del 2002?» → la risposta: quanto valgono in BTP tolte le tasse; nelle cifre di contorno sotto il materasso (1.000 €), quanti ne servono per le stesse cose e le tasse pagate; la scoperta sulle tasse pagate sugli interessi; «Apri il conto, anno per anno» apre grafico, anni in cui il BTP ha reso meno dell'inflazione e tabella; le aliquote sugli interessi stanno in «Metodo e limiti» [#30; D26].
-- **VIA-14.** Aprire «Le aliquote di legge e i dati della pagina» in fondo e «Metodo e limiti» delle schede → che cosa viene dalla fonte e che cosa è calcolo del portale; ogni aliquota con la sua norma e il link al testo ufficiale, su Normattiva (nella versione in vigore al 31 dicembre 2025) o su EUR-Lex [#30].
+- **VIA-05.** Ritirato con D38: il comando «Chi lavora» è stato tolto, la pagina segue solo lo stipendio medio.
+- **VIA-06.** Prima scheda, «Il viaggio di 100 euro» → le quattro tappe (contributi del datore, contributi tuoi, imposte sul reddito, IVA e accise) e il carrello fanno 100, un pallino per euro; la risposta «N su 100»; la didascalia dà gli stipendi basso e alto e dice calcolo del portale; nei dettagli la scoperta (quanto deve costare il lavoro per 1 € nel carrello, quanti euro escono prima della busta paga) e il metodo dice che IVA e accise sono una stima; i pallini del carrello hanno il colore della risposta [#48; D38].
+- **VIA-07.** Ritirato con D38: niente pulsante di animazione (D23).
+- **VIA-08.** Aprire i dettagli della prima scheda → lo scontrino in euro e il giorno di liberazione dello stipendio medio [#48; D38].
+- **VIA-09.** Seconda scheda, «Dipende da che cosa compri» → i carrelli, in ordine decrescente, dall'alto, da pane e latte a benzina, una barra sola per carrello; la risposta «Da X € con pane e latte a Y € con la benzina»; la didascalia dice che contributi e imposte, uguali per tutti, non sono disegnati; tabella e metodo nei dettagli [#48; D38].
+- **VIA-10.** Terza scheda, «In un litro di benzina» → «X € di tasse su Y €» e la barra delle tasse sul prezzo; nei dettagli la parte di IVA pagata sull'accisa; la didascalia dice che la divisione fra accisa e IVA è del portale [#48; D38].
+- **VIA-11.** Aprire i dettagli della benzina e toccare un anno sul grafico → la risposta e il litro passano a quell'anno; nei dettagli l'ultima settimana del Bollettino e la tabella [#30; D26; D38].
+- **VIA-12.** Aprire i dettagli della prima scheda → «Dal 2002 a oggi»: il grafico per i tre stipendi, la tabella con «(b)» sugli anni di interruzione; il metodo spiega il cambio di modello (OCSE fino al 2023, EUROMOD dal 2024, linea tratteggiata sul grafico) [#48; D38].
+- **VIA-13.** Ritirato con D38: la scheda del risparmio in BTP è stata tagliata.
+- **VIA-14.** Aprire «Le aliquote di legge e i dati della pagina» in fondo e il metodo nei dettagli delle schede → che cosa viene dalla fonte e che cosa è calcolo del portale; ogni aliquota con la sua norma e il link al testo ufficiale, su Normattiva (nella versione in vigore al 31 dicembre 2025) o su EUR-Lex [#30].
 - **VIA-15.** Aprire tutti gli «apri» a 390 px, chiaro e scuro → nessuno scorrimento orizzontale, nessuna didascalia tagliata [#30].
-- **VIA-16.** Premere EN dopo una scelta di «Chi lavora» → la scelta sta nell'indirizzo (`?profilo=`) e la pagina inglese riparte da quella scelta; tornare allo stipendio medio toglie il parametro [#30; D30] (da confermare).
+- **VIA-16.** Toccare un anno sul grafico della benzina e premere EN → l'anno sta nell'indirizzo (`?anno=`) e la pagina inglese riparte da quell'anno, coi dettagli della benzina aperti [#48; D30] (da confermare).
 
 ### Da non vedere mai
 
@@ -682,27 +682,18 @@ Comportamenti che le fonti scritte non stabiliscono (visti solo nel codice, o no
 - SITO-52: la soglia di 768 px fra finestra dal basso e riquadro; il fuoco sull'anno scelto all'apertura di «Tutti gli anni» e di nuovo sul pulsante alla chiusura.
 - SITO-53: il nome accessibile «Tutti gli anni, scelto il <anno>».
 - SITO-54: il confronto parte dall'anno prima; in «A» gli anni fino a «Da» sono disattivati.
-- SITO-56: la riga delle schede che contano persone.
 - SITO-57: `?euro=oggi` non passa alle altre pagine.
 - HOME-06: l'ordine delle cinque schede del carosello.
 - HOME-10: frecce disattivate agli estremi.
 - HOME-12: ← e → muovono il carosello solo col fuoco sulla fila.
 - HOME-16: una scheda senza snapshot resta con domanda e fonte.
-- HOME-17: il suggerimento del piccolo grafico nel formato del sito.
-- HOME-28: «Torna all'elenco» riporta l'elenco.
-- PES-11: le etichette dei collegamenti alle pubblicazioni BDAP.
-- DEB-13: il saldo primario detto a parole («in rosso», «in attivo»).
-- DEB-18: «Condividi» sulla scheda degli interessi.
-- PEN-25: la riga delle schede che contano persone.
 - LAV-06, CRE-06: tessere e frase in cima seguono il governo scelto.
-- LAV-07, CRE-07: il tocco su una fascia evidenzia il governo.
+- LAV-07: il tocco su una fascia evidenzia il governo.
 - REG-13: la frase che avverte che la spesa dello Stato non si confronta con le schede sopra.
 - EUR-06: il passaggio automatico all'ultimo anno comune, con l'avviso.
 - EUR-08: la misura che torna alla quota sul PIL, con l'avviso.
-- EUR-11: il testo per richiudere la classifica e `aria-expanded`.
 - EUR-13, CRE-08: il limite di paesi nella scelta e la nota che lo dice.
-- CRE-05: le pastiglie della legenda spengono e riaccendono le linee.
-- CRE-13: come si legge oggi la cifra dell'indice rispetto alla sua base.
+- CRE-13: la didascalia che dice che cosa vuol dire 100.
 - TAS-11: la nota del modulo con la stima del portale quando l'IRPEF è scritta a mano.
 - TAS-12: frasi e comportamento con reddito 0.
 - TAS-13: reddito oltre 10.000.000 €.
@@ -719,9 +710,7 @@ Comportamenti che le fonti scritte non stabiliscono (visti solo nel codice, o no
 - CAT-11: la finestra del catalogo si chiude con × o Esc.
 - VOC-14: l'esempio riaperto resta com'era.
 - VOC-15: la frase quando i dati di un esempio non arrivano.
-- VIA-05: quali schede cambiano con «Chi lavora», e se cambia la frase in cima.
-- VIA-07: «Guarda il viaggio» e `prefers-reduced-motion`.
-- VIA-16: la scelta di «Chi lavora» passa alla pagina inglese con `?profilo=`.
+- VIA-16: l'anno della benzina passa alla pagina inglese con `?anno=`.
 - SITO-69: se l'ingresso a dissolvenza e scorrimento (`stage-in`, 320 ms) che il grafico ripete a ogni scelta di anno o di voce conta come «barre o linee che si animano» (visto su /pensioni, /debito-pubblico e /ricchezza) [#31; #35; #39].
 - SITO-38: che cosa conta come numero elaborato dal portale e come «frase equivalente» all'etichetta «calcolo del portale»: non misurabile in modo certo (visto: la scheda «Politiche previdenziali» di /pensioni dice una quota, una variazione e una rivalutazione senza l'etichetta) [#35; #39].
 - SITO-42: se, scegliendo un anno dopo aver scelto una voce, la voce deve restare: su /pensioni, scheda del finanziamento, la voce torna a «Contributi» e `voce` esce dall'indirizzo [#35].
