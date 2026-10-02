@@ -1238,16 +1238,21 @@ for (const lang of ALL_LANGS) {
   });
 }
 
-for (const entry of [
-  { path: "/crescita", term: "PIL", gloss: "prodotto interno lordo" },
-  { path: "/pressione-fiscale", term: "PIL", gloss: "prodotto interno lordo" }
-] as const) {
-  check(run, "SITO-30", `${entry.path}: nel testo di partenza la glossa fra parentesi resta accanto al collegamento «${entry.term}»`, async ({ open }) => {
-    const page = await open(entry.path);
-    const text = await page
-      .locator(`a[href="/vocabolario#pil"]`)
-      .first()
-      .evaluate(anchor => (anchor.closest("p, div, li")?.textContent ?? "").replace(/\s+/g, " "));
-    assert.match(text, new RegExp(`${entry.term} \\(${entry.gloss}`), `la glossa fra parentesi: «${text.slice(0, 160)}»`);
-  });
-}
+check(run, "SITO-30", "/pressione-fiscale: nel testo di partenza la glossa fra parentesi resta accanto al collegamento «PIL»", async ({ open }) => {
+  const page = await open("/pressione-fiscale");
+  const text = await page
+    .locator(`a[href="/vocabolario#pil"]`)
+    .first()
+    .evaluate(anchor => (anchor.closest("p, div, li")?.textContent ?? "").replace(/\s+/g, " "));
+  assert.match(text, /PIL \(prodotto interno lordo/, `la glossa fra parentesi: «${text.slice(0, 160)}»`);
+});
+
+// Su /crescita la riga di glossa col collegamento è entrata nella frase d'apertura (743faaa0): il PIL
+// è glossato fra parentesi la prima volta che compare, dentro la frase.
+check(run, "SITO-30", "/crescita: la frase d'apertura glossa il PIL fra parentesi la prima volta che compare", async ({ open }) => {
+  const page = await open("/crescita");
+  const text = (await page.locator("[data-come-va-lead]").innerText()).replace(/\s+/g, " ");
+  const first = text.indexOf("PIL");
+  assert.ok(first >= 0, `la frase nomina il PIL: «${text.slice(0, 160)}»`);
+  assert.match(text.slice(first), /^PIL italiano \(prodotto interno lordo/, `la glossa fra parentesi alla prima volta: «${text.slice(0, 200)}»`);
+});

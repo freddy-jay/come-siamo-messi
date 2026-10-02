@@ -5,7 +5,7 @@
 // dettaglio (SITO-81); e l'indirizzo profondo che apre una scheda spostata in «Altre domande» (SITO-75).
 import assert from "node:assert/strict";
 import type { Page } from "playwright";
-import { SITE_PAGES, check, settle, startE2E } from "./harness.ts";
+import { SITE_PAGES, check, settle, sharedUrls, startCompare, startE2E } from "./harness.ts";
 
 const run = await startE2E();
 
@@ -222,6 +222,39 @@ for (const [path, scene, id] of MOVED_CARDS) {
     });
     assert.equal(state.open, true, "«Altre domande» è aperto");
     assert.ok(state.top >= 0 && state.top < 844 / 2, `la scheda è in vista (bordo superiore a ${Math.round(state.top)} px)`);
+  });
+}
+
+// L'indirizzo condiviso con un confronto (?da.<chiave>=…&a.<chiave>=…) riapre la scheda con i suoi
+// «Dettagli» aperti e il pannello del confronto in vista: il pannello sta lì dentro (D38).
+for (const [path, id] of [
+  ["/pensioni", "pensions-playground"],
+  ["/debito-pubblico", "debt-playground"]
+] as const) {
+  check(run, "SITO-75", `${path}: un indirizzo con un confronto apre i «Dettagli» di #${id} col pannello in vista`, async ({ open }) => {
+    const first = await open(path, { width: 1280, height: 800, share: "clipboard" });
+    const card = first.locator(`#${id}`);
+    await card.locator("details.card-details").evaluate(element => {
+      if (element instanceof HTMLDetailsElement) element.open = true;
+    });
+    await startCompare(card);
+    await settle(first);
+    await card.locator(".playground-share").click();
+    await first.waitForFunction(() => document.documentElement.dataset["e2eShared"] !== undefined);
+    const copied = new URL((await sharedUrls(first))[0] ?? "", first.url());
+    const keys = [...copied.searchParams.keys()];
+    assert.ok(keys.some(key => key.startsWith("da.")) && keys.some(key => key.startsWith("a.")), `l'indirizzo porta il confronto: ${copied.search}`);
+    const second = await open(`${copied.pathname}${copied.search}`, { width: 1280, height: 800 });
+    await settle(second);
+    const reopened = second.locator(`#${id}`);
+    assert.equal(
+      await reopened.locator("details.card-details").evaluate(element => (element instanceof HTMLDetailsElement ? element.open : null)),
+      true,
+      "i «Dettagli» sono aperti"
+    );
+    const panel = reopened.locator(".timeline-compare").first();
+    assert.equal(await panel.isVisible(), true, "il pannello del confronto si vede");
+    assert.match((await panel.innerText()).replace(/\s+/g, " "), /\d{4} → \d{4}/, "il pannello dice i due anni");
   });
 }
 

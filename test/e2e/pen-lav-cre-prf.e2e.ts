@@ -1170,7 +1170,8 @@ function gdpLeadText(government: Government): string {
   const italy = must(gdpChange("IT", span), "PIL italiano");
   const europe = gdpChange("EU27_2020", span);
   const range = `dal ${glossedPeriod(must(GDP_PERIODS[span.base], "punto zero"))} al ${periodText(must(GDP_PERIODS[italy.end], "ultimo periodo"), "it")}`;
-  const sentence = `${range}, con il governo ${government.name}, il PIL italiano ${grew(italy.value, false)}.`;
+  // 743faaa0: il PIL glossato fra parentesi alla prima volta, dentro la frase.
+  const sentence = `${range}, con il governo ${government.name}, il PIL italiano (prodotto interno lordo: il valore di tutto ciò che il paese produce) ${grew(italy.value, false)}.`;
   // Se la serie europea finisce in un altro trimestre la frase lo dice, invece di «Nello stesso periodo».
   const more =
     europe === null
@@ -1774,15 +1775,15 @@ check(run, "CRE-01", "l'h1 è «Cresciamo quanto gli altri?» e in inglese è la
 check(
   run,
   "CRE-02",
-  "la prima frase dà la crescita del PIL italiano durante il governo in carica e quella della UE-27, calcolate sull'indice, poi la glossa del PIL",
+  "la prima frase dà la crescita del PIL italiano durante il governo in carica e quella della UE-27, calcolate sull'indice, col PIL glossato fra parentesi",
   async ({ open }) => {
     for (const theme of THEMES) {
       const page = await open("/crescita", { theme });
       assert.equal(await leadText(page), gdpLeadText(CURRENT));
-      assert.ok(
-        (await readText(page.locator("[data-come-va-lead]"))).endsWith("Il PIL (prodotto interno lordo) è il valore di tutto ciò che un paese produce."),
-        "la glossa del PIL chiude la frase d'apertura"
-      );
+      // 743faaa0: la glossa sta fra parentesi alla prima volta, dentro la frase; la riga dopo la frase non c'è più.
+      const lead = await readText(page.locator("[data-come-va-lead]"));
+      assert.ok(lead.includes("il PIL italiano (prodotto interno lordo: il valore di tutto ciò che il paese produce)"), lead);
+      assert.ok(!lead.includes("Il PIL (prodotto interno lordo) è"), "nessuna seconda glossa in fondo alla frase");
     }
     const english = await leadText(await open("/crescita", { lang: "en" }));
     const span = spanOf(GDP_PERIODS, CURRENT);
@@ -1795,18 +1796,16 @@ check(
 check(
   run,
   "CRE-03",
-  "a 390×844 la frase con la glossa del PIL, la risposta, «Governo ▾» e il grafico; nessun altro comando; «PIL» porta al vocabolario",
+  "a 390×844 la frase con la glossa del PIL fra parentesi, la risposta, «Governo ▾» e il grafico; nessun altro comando",
   async ({ open }) => {
     const page = await open("/crescita", { width: 390, height: 844 });
     await scrollToTop(page);
     assert.deepEqual(await controlsInFirstScreen(page, "#come-va .playground-controls"), []);
-    const layout = await layoutOf(page, "pil");
-    const gloss = must(layout.gloss, "glossa del PIL");
+    // 743faaa0: la glossa del PIL è entrata fra parentesi nella frase d'apertura, senza collegamento.
+    const layout = await layoutOf(page, null);
+    assert.match(await readText(page.locator("[data-come-va-lead]")), /PIL italiano \(prodotto interno lordo/);
     assert.ok(
-      gloss.bottom <= layout.answer.top &&
-        layout.lead.bottom <= layout.answer.top &&
-        layout.answer.bottom <= layout.controls.top &&
-        layout.controls.bottom <= layout.chart.top,
+      layout.lead.bottom <= layout.answer.top && layout.answer.bottom <= layout.controls.top && layout.controls.bottom <= layout.chart.top,
       JSON.stringify(layout)
     );
     assert.ok(Math.abs(layout.chart.top - 607) <= 80, `il grafico parte a ${layout.chart.top} px, misurato a 607 dopo D38`);
@@ -1817,9 +1816,6 @@ check(
     const europe = must(gdpChange("EU27_2020", span), "UE-27");
     const labels = (await page.locator("[data-chart] svg text").allTextContents()).map(norm);
     assert.ok(labels.includes(`UE-27 ${signText(europe.value)}${FORMATS.it.one.format(Math.abs(europe.value))}%`), labels.join(" | "));
-    await page.locator('[data-come-va-lead] a.term-link[href="/vocabolario#pil"]').click();
-    await page.waitForURL(url => url.pathname === "/vocabolario" && url.hash === "#pil");
-    assert.ok((await page.locator("#pil").count()) > 0, "la parola «PIL» esiste nel vocabolario");
   }
 );
 
@@ -1958,10 +1954,14 @@ check(
 check(run, "CRE-11", "la glossa del PIL sta sopra il grafico, una volta sola, a tutte le larghezze", async ({ open }) => {
   for (const width of [390, 820, 1280]) {
     const page = await open("/crescita", { width, height: width === 820 ? 1180 : 844 });
-    const layout = await layoutOf(page, "pil");
-    const gloss = must(layout.gloss, "glossa del PIL");
-    assert.ok(gloss.bottom <= layout.chart.top, `a ${width} px la glossa (fino a ${gloss.bottom}) sta sotto l'inizio del grafico (${layout.chart.top})`);
-    assert.equal(await page.locator('main a.term-link[href="/vocabolario#pil"]').count(), 1, "la glossa compare una volta sola");
+    // 743faaa0: la glossa sta fra parentesi nella frase d'apertura, sopra il grafico.
+    const layout = await layoutOf(page, null);
+    assert.ok(
+      layout.lead.bottom <= layout.chart.top,
+      `a ${width} px la frase con la glossa (fino a ${layout.lead.bottom}) sta sopra il grafico (${layout.chart.top})`
+    );
+    const glosses = await page.locator("main").evaluate(element => element.textContent.split("prodotto interno lordo").length - 1);
+    assert.equal(glosses, 1, "la glossa compare una volta sola");
   }
 });
 
