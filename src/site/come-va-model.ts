@@ -317,18 +317,16 @@ export function taxLead(t: Translate, locale: string, snapshot: ComeVaSnapshot, 
 // Esce da qui perché scripts/build-leads.ts la scriva nell'HTML per la prima resa, uguale a quella
 // che come-va.ts riscrive a ogni governo scelto.
 
-// /crescita: come leggere l'indice ricalcolato, con il numero vero dell'Italia (102,6 vuol dire +2,6%).
-export function growthCaption(t: Translate, locale: string, snapshot: ComeVaSnapshot, governmentId: string | null = null): string | null {
-  const words = comeVaWords(t, locale);
+// /crescita: come leggere l'indice ricalcolato, con un esempio fisso (105 vuol dire +5%).
+export function growthCaption(t: Translate, snapshot: ComeVaSnapshot, governmentId: string | null = null): string | null {
   const periods = snapshot.gdp.quarters.map(quarterPeriod);
   const span = governmentSpan(snapshot.governments, periods, chosen(snapshot, governmentId));
   if (!span) return null;
-  const change = gdpChange(snapshot, "IT", span);
+  // L'esempio è fisso (105 vuol dire +5%): la cifra vera sta già nella risposta e in fondo alla linea,
+  // e una terza volta nella stessa scheda era troppo (SITO-74).
   const start = span.truncated
-    ? t`Ogni linea parte da 100 al primo trimestre disponibile.`
-    : change
-      ? t`Ogni linea parte da 100 all’inizio del governo scelto: ${words.one.format(100 + change.value)} vuol dire ${words.percentDelta(change.value)}.`
-      : t`Ogni linea parte da 100 all’inizio del governo scelto.`;
+    ? t`Ogni linea parte da 100 al primo trimestre disponibile: 105 vuol dire +5%.`
+    : t`Ogni linea parte da 100 all’inizio del governo scelto: 105 vuol dire +5%.`;
   return `${start} ${t`Indice ricalcolato dal portale sul PIL Eurostat a prezzi costanti.`}`;
 }
 
