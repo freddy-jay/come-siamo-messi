@@ -316,11 +316,15 @@ const THEMED_CHARTS: readonly { readonly path: string; readonly scope: string }[
 for (const chart of THEMED_CHARTS) {
   check(run, "SITO-10", `${chart.path}: cambiando tema i colori del grafico passano a quelli del tema nuovo`, async ({ open }) => {
     const page = await open(chart.path, { theme: "light", ...sizeFor(1280) });
+    // La libreria dei grafici arriva dopo i dati (D35): su una macchina lenta il grafico si disegna dopo
+    // che la pagina ha i suoi dati. Si aspetta che ci sia una serie, fino a 15 secondi.
+    for (let waited = 0; waited < 15_000 && (await mainSeriesColors(page, chart.scope)).length === 0; waited += 250) await page.waitForTimeout(250);
     const before = await mainSeriesColors(page, chart.scope);
     assert.notDeepEqual(before, [], "il grafico ha una serie con un colore");
     await pressThemeToggle(page);
     await settle(page);
     assert.equal(await currentTheme(page), "dark");
+    for (let waited = 0; waited < 15_000 && (await mainSeriesColors(page, chart.scope)).length === 0; waited += 250) await page.waitForTimeout(250);
     const after = await mainSeriesColors(page, chart.scope);
     assert.notDeepEqual(after, [], "dopo il cambio il grafico ha ancora una serie");
     assert.notDeepEqual(after, before, `i colori della serie non sono cambiati: ${before.join(", ")}`);
