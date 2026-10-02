@@ -67,6 +67,7 @@ export interface ChartGeometry {
   readonly line: number;
   readonly lineFocus: number;
   readonly linePeer: number;
+  readonly lineContext: number;
   readonly point: number;
   readonly pointSelected: number;
   readonly pointFocus: number;
@@ -153,6 +154,8 @@ export interface Theme {
   readonly rowItaly: string;
   readonly aggregateGrey: string;
   readonly barGrey: string;
+  // Gli altri Stati come contesto: linee sottili e punti chiari, sotto l'Italia e la UE-27.
+  readonly contextMark: string;
   readonly countryPalette: CountryPalette;
   readonly countryColors: Readonly<Record<CountryCode, string>>;
   readonly employed: string;
@@ -274,6 +277,7 @@ function readTheme(): Theme {
     rowItaly: read("--row-italy"),
     aggregateGrey: read("--aggregate-grey"),
     barGrey: read("--bar-grey"),
+    contextMark: read("--context-mark"),
     countryPalette,
     // Il colore segue il paese su tutte le pagine: la Germania è viola su /europa come su /crescita.
     countryColors: Object.freeze({ DE: countryPalette[0], FR: countryPalette[1], ES: countryPalette[2], NL: countryPalette[3] }),
@@ -319,6 +323,7 @@ function readTheme(): Theme {
       line: readNumber("--chart-line"),
       lineFocus: readNumber("--chart-line-focus"),
       linePeer: readNumber("--chart-line-peer"),
+      lineContext: readNumber("--chart-line-context"),
       point: readNumber("--chart-point"),
       pointSelected: readNumber("--chart-point-selected"),
       pointFocus: readNumber("--chart-point-focus"),

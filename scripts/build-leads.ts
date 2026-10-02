@@ -80,6 +80,7 @@ import {
 import { decodeEuropeSnapshot } from "../src/site/europe-wire.ts";
 import { pensionsWorkersCardFigure } from "../src/site/pensions-model.ts";
 import { defaultEuropeChoice, europeLead, europeRankingCaption } from "../src/site/europe-lead.ts";
+import { spendingCaption, spendingCardFigure, spendingComparison } from "../src/site/europe-spending-model.ts";
 import { regionsLead, residualAnswer, residualCaption } from "../src/site/regioni-model.ts";
 import { pageLanguage, sitePages, type PageLanguage } from "./build-preloads.ts";
 import { ScriptError, SnapshotShapeError } from "./errors.ts";
@@ -247,8 +248,21 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   ...lightCardLeads("tax-card", ({ t, locale }) => taxFigures(t, locale, snapshot("come-va.json", isComeVaSnapshot)).answer),
   "tax-caption": ({ t }) => taxCaption(t, snapshot("come-va.json", isComeVaSnapshot)),
   // /europa e /debito-pubblico: la didascalia della classifica, sotto le barre della sagoma.
-  "europe-caption": ({ t }) => europeCaptionFor(t)
+  "europe-caption": ({ t }) => europeCaptionFor(t),
+  // /europa, prima scheda: la voce di spesa più lontana dalla UE-27 e la didascalia del grafico a punti.
+  ...lightCardLeads("europe-spending-card", ({ t, locale }) => {
+    const comparison = europeSpendingFor();
+    return comparison === null ? null : spendingCardFigure(t, locale, comparison);
+  }),
+  "europe-spending-caption": ({ t }) => {
+    const comparison = europeSpendingFor();
+    return comparison === null ? null : spendingCaption(t, comparison);
+  }
 };
+
+function europeSpendingFor(): ReturnType<typeof spendingComparison> {
+  return spendingComparison(decodeEuropeSnapshot(snapshot("europe.json", isEuropeWireSnapshot)));
+}
 
 function regionsLeadFor(t: Translate, locale: string): ReturnType<typeof regionsLead> {
   const accounts = snapshot("territorial-accounts.json", isTerritorialAccountsSnapshot);

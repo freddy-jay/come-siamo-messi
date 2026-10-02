@@ -54,6 +54,8 @@ const PAGE_MODULE_ALLOWANCE: Readonly<Record<string, number>> = {
   "/come-va.js": 16 * KB,
   "/euro-journey.js": 17 * KB,
   "/europe.js": 14 * KB,
+  // La scheda della spesa per funzione di /europa (2 ottobre 2026) con il suo modello: 5,4 KB.
+  "/europe-spending.js": 6 * KB,
   "/redditi.js": 5 * KB,
   "/regioni.js": 11 * KB,
   "/vocabolario.js": 10 * KB

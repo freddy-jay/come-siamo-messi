@@ -53,6 +53,7 @@ const SOURCES: Readonly<Record<MainPageId | SideFeatureId, { readonly file: stri
   static: { file: "src/site/app.ts", fn: null },
   home: { file: "src/site/app.ts", fn: "initializeHome" },
   europe: { file: "src/site/app.ts", fn: "initializeEuropeComparison" },
+  europeSpending: { file: "src/site/app.ts", fn: "initializeEuropeComparison" },
   europeDebt: { file: "src/site/app.ts", fn: "initializeEuropeDebt" },
   regions: { file: "src/site/app.ts", fn: "initializeRegions" },
   comeVa: { file: "src/site/app.ts", fn: "initializeComeVa" },

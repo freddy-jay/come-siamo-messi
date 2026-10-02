@@ -132,6 +132,27 @@ export function ranking(snapshot: EuropeSeriesHolder, metric: EuropeMetric, unit
   };
 }
 
+// Le due linee di contesto da nominare nella serie storica (l'Italia sopra tutti gli altri Stati):
+// fra i paesi passati in `geos` (quelli disegnati chiari, senza l'Italia e senza i paesi scelti dal
+// lettore), quello con il valore più alto e quello con il più basso nell'anno `year`, l'ultimo
+// dell'asse. Un paese senza dato in quell'anno non concorre: un buco non è uno zero. A pari valore
+// decide l'ordine alfabetico del codice, così il nome scritto non cambia da un disegno all'altro.
+export function historyExtremes(
+  snapshot: EuropeSeriesHolder,
+  metric: EuropeMetric,
+  unit: EuropeDisplayUnit,
+  geos: readonly string[],
+  year: number
+): { readonly highest: string; readonly lowest: string } | null {
+  const valued = geos
+    .map(geo => ({ geo, value: observation(snapshot, metric, unit, geo, year).value }))
+    .filter((row): row is { geo: string; value: number } => isFiniteNumber(row.value))
+    .sort((a, b) => b.value - a.value || a.geo.localeCompare(b.geo));
+  const highest = valued[0];
+  const lowest = [...valued].sort((a, b) => a.value - b.value || a.geo.localeCompare(b.geo))[0];
+  return highest && lowest ? { highest: highest.geo, lowest: lowest.geo } : null;
+}
+
 // I paesi della domanda della pagina («E rispetto ai francesi? Ai tedeschi?»): l'Italia, la
 // Francia e la Germania stanno sempre nella classifica breve e nella serie storica di partenza.
 export const FEATURED_ANCHORS: readonly string[] = ["IT", "FR", "DE"];
