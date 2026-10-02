@@ -20,21 +20,24 @@ import {
   chartTooltip,
   gridLines,
   pointSize,
+  type PointRole,
   selectedPoint,
   seriesBreak,
   tileFill,
   tileSeam,
+  textHalo,
   tileRadius
 } from "../chart-theme.ts";
 import { t } from "./i18n.ts";
 import { inflationCoverageNote, realFactor, samePriceBasis } from "./inflation.ts";
 import { drawWhenEchartsArrives, echartsLibrary } from "../echarts.ts";
-import { createYearControls, mountYearControls } from "./chart-controls.ts";
+import { appendYearControls, createYearControls, detailsTools, mountYearControls } from "./chart-controls.ts";
 import { readChartCompare, writeChartCompare } from "./chart-state.ts";
 import type {
   EChartsAxisTooltipParams,
   EChartsInstance,
   EChartsItemTooltipParams,
+  EChartsLabel,
   EChartsLabelParams,
   EChartsLike,
   EChartsMarkArea,
@@ -84,6 +87,12 @@ export interface TimeLineOptions {
   readonly anatomy?: boolean | undefined;
   // Perché un anno è un buco della serie, per il riquadro del confronto (facoltativo).
   readonly missingNote?: ((year: number) => string) | undefined;
+  // Nella scheda leggera (D38, quando il palco ha i suoi dettagli in ctx.cardDetails): l'etichetta
+  // scritta accanto al punto scelto («2024 · 350,4 mld €») e la colonna dei valori nella tabella dei
+  // dettagli, con il suo titolo. Senza, valgono formatValue e «Valore».
+  readonly pointLabel?: ((value: number) => string) | undefined;
+  readonly tableFormat?: ((value: number) => string) | undefined;
+  readonly valueLabel?: string | undefined;
 }
 
 // Quello che serve a compareSummary: le informazioni che cambiano il testo.
@@ -117,6 +126,9 @@ export interface TimeLineState {
   dragging: boolean;
   bound: boolean;
   renderCompare: () => void;
+  // La tabella dei valori nei dettagli della scheda leggera, l'ultima scritta: si riscrive solo
+  // quando cambia (il grafico si ridisegna a ogni movimento del puntatore).
+  table: string;
 }
 
 export interface StackState {
@@ -254,11 +266,12 @@ interface TimeLinePalette {
 
 // Il pannello del confronto vive accanto al grafico: così ogni serie del sito lo eredita
 // senza che ciascuna pagina debba aggiungerlo al proprio markup.
-function createComparePanel(ctx: AppContext, container: HTMLElement): HTMLElement {
+function createComparePanel(ctx: AppContext, container: HTMLElement, tools: HTMLElement | null): HTMLElement {
   const panel = document.createElement("div");
   panel.className = "timeline-compare";
   panel.hidden = true;
-  container.insertAdjacentElement("afterend", panel);
+  if (tools) tools.append(panel);
+  else container.insertAdjacentElement("afterend", panel);
   panel.addEventListener("click", event => {
     if (!mustBe(event.target, Element, "bersaglio del click sul pannello di confronto").closest("[data-compare-clear]")) return;
     ctx.chartCompare.delete(container);
@@ -269,6 +282,21 @@ function createComparePanel(ctx: AppContext, container: HTMLElement): HTMLElemen
     if (start instanceof HTMLElement) start.focus();
   });
   return panel;
+}
+
+// La tabella dei valori di una serie, dal più recente: «n.d.» dove l'anno non ha un dato, e la nota
+// dove l'anno resta in euro come pubblicati con la rivalutazione accesa. Una tabella vera (intestazioni
+// di colonna), così lo screen reader legge anno e valore insieme.
+function valuesTable(points: readonly TimeLinePoint[], valueLabel: string, format: (value: number) => string, uncovered: (year: number) => boolean): string {
+  const rows = [...points]
+    .reverse()
+    .map(point => {
+      const value = isFiniteValue(point.value) ? escapeHtml(format(point.value)) : t`n.d.`;
+      const notes = [uncovered(point.year) ? t`come pubblicato` : "", point.projected ? t`previsione` : ""].filter(Boolean).join(", ");
+      return `<tr><th scope="row">${point.year}</th><td>${value}${notes ? ` <small>${escapeHtml(notes)}</small>` : ""}</td></tr>`;
+    })
+    .join("");
+  return `<table><caption>${t`Tutti i valori, dal più recente`}</caption><thead><tr><th scope="col">${t`Anno`}</th><th scope="col">${escapeHtml(valueLabel)}</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
 export function renderEchartsTimeLine(
@@ -289,7 +317,10 @@ export function renderEchartsTimeLine(
     share = false,
     breakLabel = t`interruzione di serie`,
     anatomy = false,
-    missingNote = null
+    missingNote = null,
+    pointLabel = formatValue,
+    tableFormat = formatValue,
+    valueLabel = t`Valore`
   } = options;
   if (!container) return;
   const library = echartsLibrary();
@@ -327,15 +358,24 @@ export function renderEchartsTimeLine(
   const stageNode = container.parentElement;
   const sceneKey = stageNode?.dataset["scene"];
   const key = anatomy ? (stageNode?.dataset["chartStateKey"] ?? (container.id || (stageNode?.id ?? "")) + (sceneKey ? `.${sceneKey}` : "")) : "";
+  // La scheda leggera (D38): «Tutti gli anni», il confronto, la riga sul tratteggio e la tabella dei
+  // valori stanno nei dettagli della scheda, non intorno al grafico. Il grafico resta da solo.
+  const detailsBody = stageNode ? (ctx.cardDetails.get(stageNode) ?? null) : null;
+  const tools = detailsBody ? detailsTools(detailsBody) : null;
+  const openDetails = (): void => {
+    const details = detailsBody?.parentElement;
+    if (details instanceof HTMLDetailsElement) details.open = true;
+  };
   const existing = ctx.chartTimeLines.get(container);
   const chartState: TimeLineState = existing ?? {
     key,
-    controls: anatomy ? createYearControls(container) : null,
+    controls: anatomy ? (tools ? appendYearControls(tools) : createYearControls(container)) : null,
     binding,
     signature: null,
     dragging: false,
     bound: false,
-    renderCompare: () => undefined
+    renderCompare: () => undefined,
+    table: ""
   };
   if (!existing) ctx.chartTimeLines.set(container, chartState);
   if (chartState.signature !== signature || chartState.key !== key) {
@@ -347,14 +387,37 @@ export function renderEchartsTimeLine(
     if (restored) ctx.chartCompare.set(container, restored);
   }
   chartState.binding = binding;
-  container.setAttribute("aria-label", ariaTitle);
+  // Il suggerimento sul tocco non sta più stampato sopra ogni grafico: lo dice il nome del grafico.
+  container.setAttribute(
+    "aria-label",
+    tools
+      ? `${ariaTitle}. ${t`Frecce per cambiare anno, Maiuscolo e frecce per confrontare due anni; i valori sono nella tabella in «Dettagli, metodo e fonte».`}`
+      : ariaTitle
+  );
+  // Nella scheda leggera la linea non ha i suoi punti: restano il punto scelto e quelli che dicono
+  // qualcosa (un anno di previsione, un'interruzione di serie).
+  const pointRole = (item: TimeLinePoint): PointRole => (item.year === selectedYear ? "selected" : tools && !item.projected && !item.flag ? "quiet" : "series");
   const selectedMarker = (): readonly EChartsMarkPointItem[] => {
     const index = points.findIndex(item => item.year === selectedYear);
     const value = points[index]?.value;
     if (index < 0 || !isFiniteValue(value)) return [];
-    return [
-      { coord: [index, value], symbol: "circle", symbolSize: pointSize(theme, "selected"), itemStyle: selectedPoint(theme, dark), label: { show: false } }
-    ];
+    // Nella scheda leggera il punto scelto porta scritti anno e valore (D38: le etichette sul grafico,
+    // la cifra toccata detta accanto al punto): sopra il punto, allineata verso l'interno vicino ai
+    // bordi, così non esce dalla tela.
+    const position = index / Math.max(1, points.length - 1);
+    const label: EChartsLabel = tools
+      ? {
+          show: true,
+          // Negli anni di previsione sopra il punto c'è il nome della fascia: l'etichetta va sotto.
+          position: points[index]?.projected ? "bottom" : "top",
+          distance: 8,
+          align: position > 0.66 ? "right" : position < 0.34 ? "left" : "center",
+          ...chartName(theme, true),
+          ...textHalo(theme),
+          formatter: () => `${points[index]?.year ?? ""} · ${pointLabel(value)}`
+        }
+      : { show: false };
+    return [{ coord: [index, value], symbol: "circle", symbolSize: pointSize(theme, "selected"), itemStyle: selectedPoint(theme, dark), label }];
   };
   const markAreas = (): EChartsMarkArea | undefined => {
     const ranges: (readonly [EChartsMarkAreaBound, EChartsMarkAreaBound])[] = [];
@@ -413,7 +476,7 @@ export function renderEchartsTimeLine(
         symbol: "circle",
         data: points.map(item => ({
           value: isFiniteValue(item.value) && !uncovered(item.year) ? item.value : null,
-          symbolSize: pointSize(theme, item.year === selectedYear ? "selected" : "series"),
+          symbolSize: pointSize(theme, pointRole(item)),
           itemStyle: item.year === selectedYear ? selectedPoint(theme, dark) : { color: item.projected ? theme.forecast : palette.line }
         })),
         lineStyle: chartLine(theme, palette.line),
@@ -442,7 +505,7 @@ export function renderEchartsTimeLine(
         connectNulls: false,
         data: points.map(item => ({
           value: uncovered(item.year) && isFiniteValue(item.value) ? item.value : null,
-          symbolSize: pointSize(theme, item.year === selectedYear ? "selected" : "series"),
+          symbolSize: pointSize(theme, pointRole(item)),
           itemStyle: item.year === selectedYear ? selectedPoint(theme, dark) : { color: palette.line }
         })),
         lineStyle: chartLine(theme, palette.line, "series", "dashed")
@@ -452,18 +515,32 @@ export function renderEchartsTimeLine(
   // La riga che spiega il tratteggio, sopra la tela: nasce solo quando serve (rivalutazione
   // accesa su una serie che l'indice non copre tutta) e si svuota quando non serve più.
   const coverageText = money ? inflationCoverageNote(ctx, years) : "";
-  const coverageNode = stageNode?.querySelector(":scope > .timeline-price-coverage");
+  const coverageNode = (tools ?? stageNode)?.querySelector(":scope > .timeline-price-coverage");
   if (coverageText && !(coverageNode instanceof HTMLElement)) {
     const note = document.createElement("p");
     note.className = "timeline-price-coverage";
     note.textContent = coverageText;
-    container.before(note);
+    if (tools) tools.prepend(note);
+    else container.before(note);
   } else if (coverageNode instanceof HTMLElement) {
     coverageNode.textContent = coverageText;
     coverageNode.hidden = !coverageText;
   }
-  const sibling = container.nextElementSibling;
-  const panel = sibling?.classList.contains("timeline-compare") ? mustBe(sibling, HTMLElement, "pannello di confronto") : createComparePanel(ctx, container);
+  const sibling = tools ? tools.querySelector(":scope > .timeline-compare") : container.nextElementSibling;
+  const panel = sibling?.classList.contains("timeline-compare")
+    ? mustBe(sibling, HTMLElement, "pannello di confronto")
+    : createComparePanel(ctx, container, tools);
+  // La tabella dei valori, anno per anno dal più recente: nei dettagli della scheda leggera, dove la
+  // annuncia anche il nome del grafico per lo screen reader.
+  if (tools) {
+    const table = valuesTable(points, valueLabel, tableFormat, uncovered);
+    if (table !== chartState.table) {
+      chartState.table = table;
+      const host = tools.querySelector(":scope > .card-table") ?? tools.appendChild(document.createElement("div"));
+      host.className = "card-table";
+      host.innerHTML = table;
+    }
+  }
   if (dark) panel.classList.add("dark");
   const renderCompare = (updateChart: boolean): void => {
     const meta = chartState.binding;
@@ -477,6 +554,7 @@ export function renderEchartsTimeLine(
         selected: meta.selectedYear,
         compare: compare ?? null,
         onSelect: meta.onSelectYear,
+        chips: tools === null,
         onCompare: range => {
           if (range) ctx.chartCompare.set(container, range);
           else ctx.chartCompare.delete(container);
@@ -534,6 +612,8 @@ export function renderEchartsTimeLine(
       chartState.dragging = true;
       ctx.chartCompare.set(container, { from: dragOrigin, to: index });
       chartState.renderCompare();
+      // Nella scheda leggera il riquadro del confronto sta nei dettagli: il trascinamento li apre.
+      openDetails();
     });
     const endDrag = (event: PointerEvent): void => {
       // Una pressione senza trascinamento è un tocco: azzera il confronto e lascia che
@@ -601,6 +681,7 @@ export function renderEchartsTimeLine(
           if (to === from && !compare) return;
           ctx.chartCompare.set(container, { from, to });
           chartState.renderCompare();
+          openDetails();
           return;
         }
         let next: number | null = null;
@@ -762,6 +843,12 @@ export function echartsStage(ariaLabel: string, anatomy = false): string {
   const hint = `<p class="analysis-play-hint"><span aria-hidden="true">↔</span> ${t`Tocca un anno per sceglierlo · trascina da un anno all’altro per confrontarli`}</p>`;
   const chart = `<div class="stage-echart analysis-echart" role="img" aria-label="${escapeHtml(ariaLabel)}"></div>`;
   return anatomy ? chart + hint : hint + chart;
+}
+
+// Il palco della scheda leggera (D38): il grafico da solo, senza il suggerimento sopra o sotto.
+// Come si sceglie un anno lo dice la didascalia della prima scheda della pagina e il nome del grafico.
+export function lightChartStage(ariaLabel: string): string {
+  return `<div class="stage-echart analysis-echart" role="img" aria-label="${escapeHtml(ariaLabel)}"></div>`;
 }
 
 export function mountStageTimeLine(
@@ -977,6 +1064,43 @@ export function categoryBarStage(items: readonly CategoryBarItem[], selected: Ca
   // (sei: 3+3, sette: 4+3), invece di lasciarne uno da solo sotto gli altri (4+1).
   const columns = items.length <= 5 ? items.length : Math.ceil(items.length / 2);
   return `<div class="stage-echart analysis-echart stage-echart-bars" role="img" aria-label="${escapeHtml(label)}" style="height:${items.length * 52 + 30}px"></div><p class="bar-list-note">${note}</p><div class="bar-list-legend" style="--bar-columns:${columns}">${legend}</div><div class="bar-list-detail"><p>${escapeHtml(selected.label)}</p></div>`;
+}
+
+// Le scelte dell'elenco per voci della scheda leggera. selected è la voce che il lettore ha toccato
+// (null finché non ne tocca una: nessuna riga premuta); highlight le voci che la risposta nomina,
+// disegnate nel primario, le altre restano grigie; amounts dice se la riga porta anche l'importo
+// accanto alla quota («34,3% · 1.063,2 mld €») o solo la quota, con gli importi nei dettagli.
+export interface CategoryListOptions {
+  readonly ariaLabel: string;
+  readonly selected: string | null;
+  readonly highlight: readonly string[];
+  readonly key?: string;
+  readonly base?: number;
+  readonly amounts?: boolean;
+}
+
+// L'elenco per voci della scheda leggera (D38): una riga per voce con il nome, la cifra e la barra
+// sulla stessa riga, e la riga stessa è il pulsante. Prima c'erano le barre disegnate da ECharts e
+// sotto un secondo elenco di pulsanti con gli stessi nomi. HTML e non tela: si legge, si tocca e si
+// sente con lo screen reader senza un doppione. Toccare una riga (data-stage-detail) la sceglie e
+// apre i dettagli, dove sta la spiegazione della voce. Il cento per cento delle barre è lo stesso di
+// categoryBarStage (breakdown.ts).
+export function categoryListStage(items: readonly CategoryBarItem[], options: CategoryListOptions): string {
+  const { ariaLabel, selected, highlight, key = "slice", base, amounts = true } = options;
+  const total = breakdownTotal(
+    items.map(item => item.value),
+    base
+  );
+  const rows = items
+    .map(item => {
+      const share = breakdownShare(item.value, total);
+      const figure = amounts ? `${categoryShare(item, total)} · ${formatCompactMoney(item.value)}` : categoryShare(item, total);
+      const tone = highlight.includes(item.key) ? " is-answer" : "";
+      const width = Math.max(0, Math.min(100, share));
+      return `<li><button type="button" class="bar-row" data-stage-key="${escapeHtml(key)}" data-stage-value="${escapeHtml(item.key)}" data-stage-detail aria-pressed="${item.key === selected}"><span class="bar-row-name">${escapeLabel(item.short ?? item.label)}</span><span class="bar-row-figure">${escapeHtml(figure)}</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar${tone}" style="width:${width.toFixed(2)}%"></span></span></button></li>`;
+    })
+    .join("");
+  return `<ul class="bar-rows" aria-label="${escapeHtml(ariaLabel)}">${rows}</ul>`;
 }
 
 export function mountCategoryBars(

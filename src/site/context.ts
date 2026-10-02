@@ -40,6 +40,11 @@ export interface AppContext {
   readonly chartStacks: WeakMap<HTMLElement, StackState>;
   readonly chartCategoryBars: WeakMap<HTMLElement, CategoryBarsState>;
   readonly sankeyKeyboard: WeakMap<HTMLElement, SankeyKeyboardState>;
+  // La scheda leggera (D38): per ogni palco, il corpo del suo «Dettagli, metodo e fonte». Lo scrive
+  // chi monta la scheda (mountPlayground, o la scheda fissa del bilancio su /pensioni); lo legge
+  // renderEchartsTimeLine, che lì dentro mette «Tutti gli anni», il confronto e la tabella dei
+  // valori invece di metterli intorno al grafico. Un palco senza voce è una scheda di prima.
+  readonly cardDetails: WeakMap<HTMLElement, HTMLElement>;
   // Le scene caricate con import() solo sulla pagina che le mostra, perché il loro codice non pesi
   // sul percorso critico delle altre: oggi la scheda degli occupati di /pensioni. Le mette qui la
   // pagina prima del primo disegno, le legge il pannello quando disegna la scena.
@@ -231,6 +236,7 @@ export function createAppContext(root: Document): AppContext {
     chartStacks: new WeakMap(),
     chartCategoryBars: new WeakMap(),
     sankeyKeyboard: new WeakMap(),
+    cardDetails: new WeakMap(),
     lazyScenes: new Map()
   };
 }

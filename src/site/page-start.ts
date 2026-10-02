@@ -49,7 +49,8 @@ export const MAIN_PAGES: readonly (readonly [MainPageId, StartEntry])[] = [
       selector: "#pensions-playground",
       data: ["/data/state-account.json", "/data/inflation.json", "/data/pensions.json"],
       later: [],
-      // La scheda degli occupati per pensionato: solo qui, non nel grafo di app.js.
+      // La scheda degli occupati per pensionato e, perché la importa, app/pensions.js con tutte le
+      // schede della pagina: solo qui, non nel grafo di app.js.
       module: "/app/pensions-workers.js"
     }
   ],

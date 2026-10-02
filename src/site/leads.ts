@@ -380,18 +380,67 @@ export function publishedEuroNote(t: Translate): string {
   return t`euro come pubblicati dalla fonte, senza rivalutazione`;
 }
 
-// /pensioni: la spesa ESSPROS dell'anno scelto.
+// /pensioni: la spesa ESSPROS dell'anno scelto. Nella scheda leggera (D38) l'etichetta dice anno e
+// misura insieme, e la nota resta solo quando serve: con «Rivalutato a oggi», per dire in quali euro.
 export function pensionsSpendFigure(t: Translate, formatters: MoneyFormatters, year: number, value: number, valueNote: string): CardFigure {
   return {
-    label: `${year}`,
+    label: t`${year}, spesa pensionistica totale`,
     value: compactMoney(t, formatters, value),
-    note: [t`spesa pensionistica totale (ESSPROS)`, valueNote].filter(Boolean).join(" · ")
+    note: valueNote
   };
 }
 
 export function pensionsCardFigure(t: Translate, formatters: MoneyFormatters, data: PensionsSnapshot): CardFigure | null {
   const latest = data.expenditure.filter(row => published(row.total) !== null).at(-1);
   return latest === undefined ? null : pensionsSpendFigure(t, formatters, latest.year, latest.total, "");
+}
+
+// Il rapporto fra occupati e pensionati: due decimali, perché da un anno all'altro cambia di qualche
+// centesimo (1,43 e 1,39 con un decimale si leggerebbero uguali).
+export function workersRatioFormat(locale: string): NumberFormat {
+  return numberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+// /pensioni, «Quante persone lavorano per ogni pensionato?»: il rapporto dell'anno scelto, calcolo del
+// portale. null quando una delle due serie quell'anno manca: la cifra è «n.d.» e la nota dice quale.
+export function pensionsWorkersFigure(t: Translate, ratio: NumberFormat, year: number, value: number | null, missingNote: string): CardFigure {
+  return {
+    label: t`${year}, occupati per pensionato`,
+    value: value === null ? t`n.d.` : ratio.format(value),
+    note: value === null ? missingNote : ""
+  };
+}
+
+// Contributi e fiscalità generale fra il 40 e il 60% delle entrate tutti e due: «metà e metà» dice
+// la cosa senza chiedere di leggere due decimali. Fuori da quella fascia la risposta dà le due quote.
+const HALF_LOW = 40;
+const HALF_HIGH = 60;
+
+// /pensioni, «Da dove arrivano i soldi?»: la risposta in parole, con le quote dello snapshot. Le quote
+// sono un calcolo del portale e non cambiano con la rivalutazione (un rapporto fra euro dello stesso anno).
+export function pensionsFundingFigure(
+  t: Translate,
+  formatters: MoneyFormatters,
+  year: number,
+  contributions: number,
+  generalGovernment: number,
+  total: number
+): CardFigure {
+  const contributionsShare = (contributions / total) * 100;
+  const generalShare = (generalGovernment / total) * 100;
+  const halves = [contributionsShare, generalShare].every(share => share >= HALF_LOW && share <= HALF_HIGH);
+  return {
+    label: t`${year}, entrate della protezione sociale`,
+    value: halves
+      ? t`Metà dai contributi, metà dalle tasse di tutti`
+      : t`${formatters.decimal.format(contributionsShare)}% dai contributi, ${formatters.decimal.format(generalShare)}% dalle tasse di tutti`,
+    note: ""
+  };
+}
+
+export function pensionsFundingCardFigure(t: Translate, formatters: MoneyFormatters, data: PensionsSnapshot): CardFigure | null {
+  const latest = data.receipts.filter(row => published(row.total) !== null && row.total > 0).at(-1);
+  return latest === undefined ? null : pensionsFundingFigure(t, formatters, latest.year, latest.contributions, latest.generalGovernment, latest.total);
 }
 
 // /debito-pubblico: la nota di un valore che Eurostat segna come provvisorio («p»).

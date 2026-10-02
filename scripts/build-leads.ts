@@ -36,6 +36,7 @@ import {
   moneyFormatters,
   pensionsCardAnswer,
   pensionsCardFigure,
+  pensionsFundingCardFigure,
   pensionsLead,
   taxesLead,
   translator,
@@ -59,6 +60,7 @@ import {
   isWealthSnapshot
 } from "../src/site/types.ts";
 import { decodeEuropeSnapshot } from "../src/site/europe-wire.ts";
+import { pensionsWorkersCardFigure } from "../src/site/pensions-model.ts";
 import { defaultEuropeChoice, europeAnswer, europeLead } from "../src/site/europe-lead.ts";
 import { regionsLead, residualFigures } from "../src/site/regioni-model.ts";
 import { pageLanguage, sitePages, type PageLanguage } from "./build-preloads.ts";
@@ -94,6 +96,16 @@ function cardLeads(name: string, figure: (context: LeadContext) => CardFigure | 
     [`${name}-label`]: context => figure(context)?.label ?? null,
     [`${name}-value`]: context => figure(context)?.value ?? null,
     [`${name}-note`]: context => figure(context)?.note ?? null
+  };
+}
+
+// La risposta di una scheda leggera (D38): etichetta e cifra. La nota alla prima resa è vuota (c'è
+// solo con «Rivalutato a oggi», che arriva da un gesto del lettore), quindi nell'HTML non c'è: un
+// <small> vuoto terrebbe 4px di spazio che la scheda poi toglie.
+function lightCardLeads(name: string, figure: (context: LeadContext) => CardFigure | null): Readonly<Record<string, Lead>> {
+  return {
+    [`${name}-label`]: context => figure(context)?.label ?? null,
+    [`${name}-value`]: context => figure(context)?.value ?? null
   };
 }
 
@@ -143,7 +155,12 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   "euro-journey": ({ t, locale }) => journeyLead(t, locale)?.answer ?? null,
   "euro-journey-detail": ({ t, locale }) => journeyLead(t, locale)?.detail ?? null,
   // La risposta della prima scheda di ogni pagina, alla scelta di partenza.
-  ...cardLeads("pensions-card", ({ t, locale }) => pensionsCardFigure(t, moneyFormatters(locale), snapshot("pensions.json", isPensionsSnapshot))),
+  ...lightCardLeads("pensions-card", ({ t, locale }) => pensionsCardFigure(t, moneyFormatters(locale), snapshot("pensions.json", isPensionsSnapshot))),
+  // /pensioni: le risposte delle altre due schede leggere, così nessuna scheda aspetta il JSON.
+  ...lightCardLeads("pensions-workers-card", ({ t, locale }) => pensionsWorkersCardFigure(t, locale, snapshot("pensions.json", isPensionsSnapshot))),
+  ...lightCardLeads("pensions-funding-card", ({ t, locale }) =>
+    pensionsFundingCardFigure(t, moneyFormatters(locale), snapshot("pensions.json", isPensionsSnapshot))
+  ),
   ...cardLeads("debt-card", ({ t, locale }) => debtCardFigure(t, moneyFormatters(locale), snapshot("debt.json", isDebtSnapshot))),
   ...cardLeads("wealth-card", ({ t, locale }) => wealthCardFigure(t, moneyFormatters(locale), snapshot("wealth.json", isWealthSnapshot))),
   ...cardLeads("execution-card", ({ t, locale }) => executionCardFigure(t, moneyFormatters(locale), snapshot("execution.json", isExecutionSnapshot))),

@@ -53,7 +53,7 @@ export type AccountDetailId = "taxRevenue" | "otherRevenue" | "financingGap" | "
 // Il catalogo si guarda per famiglie o per singole pubblicazioni.
 export type CatalogMode = "families" | "datasets";
 
-export type PensionSceneId = "spend" | "funding" | "workers" | "pensioners" | "retirement";
+export type PensionSceneId = "spend" | "funding" | "workers" | "retirement";
 
 export type DebtSceneId = "stock" | "interest" | "instruments" | "holders" | "maturity";
 
@@ -93,6 +93,10 @@ export interface SceneView {
   stage: string;
   readout: string;
   boundary: string;
+  // La riga sotto il grafico della scheda leggera (D38): che cosa è disegnato, chi l'ha calcolato,
+  // il limite principale, in una frase di circa 140 caratteri. Quando c'è, il limite per esteso
+  // (boundary) passa dentro «Dettagli, metodo e fonte»; senza, la didascalia è boundary.
+  caption?: string;
   // I dettagli del metodo, dentro «Metodo e limiti» nelle schede con l'anatomia; il limite della
   // cifra (boundary) resta invece una frase visibile nel piede.
   method?: string;
