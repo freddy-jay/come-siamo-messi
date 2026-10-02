@@ -2,8 +2,6 @@
 // Tabella di sola lettura testo italiano → testo inglese: le chiavi sono i testi t`…`.
 export const EN: Readonly<Record<string, string>> = {
   "Puoi anche toccare una fascia del grafico per evidenziare quel governo.": "You can also tap a band in the chart to highlight that government.",
-  "Apri il dettaglio": "Open the detail",
-  "Come si calcola": "How it is calculated",
   "I conti": "The accounts",
   "Previsto e speso": "Planned vs spent",
   "Le mie tasse": "My taxes",
@@ -32,8 +30,6 @@ export const EN: Readonly<Record<string, string>> = {
   "euro rivalutati a oggi ({0}), corretti per l’inflazione": "euros revalued to today’s value ({0}), adjusted for inflation",
   "euro come pubblicati dal MEF, senza rivalutazione": "euros as published by the MEF, not revalued",
   "Snapshot non ancora sincronizzato": "Snapshot not yet synced",
-  "Torna all’elenco": "Back to the list",
-  "Apri il flusso completo": "Open the full flow",
   "Entrate previste": "Expected revenue",
   "Spese autorizzate": "Authorised spending",
   "{0} rispetto al {1}": "{0} vs {1}",
@@ -1319,9 +1315,9 @@ export const EN: Readonly<Record<string, string>> = {
   "Nel {0} il bilancio dello Stato autorizzava {1} di spese a fronte di {2} di entrate previste.":
     "In {0} the State budget authorised {1} of spending against {2} of expected revenue.",
   "Tocca una voce per vedere che cosa c’è dentro.": "Tap an item to see what is inside it.",
+  "Barre in proporzione al totale del conto: le due colonne si leggono sulla stessa scala.":
+    "Bars in proportion to the account total: the two columns read on the same scale.",
   "Tutte le {0} voci di spesa": "All {0} spending items",
-  "Ogni barra è in proporzione al totale del conto, il più grande fra entrate previste e spese autorizzate: le due colonne si leggono sulla stessa scala.":
-    "Every bar is in proportion to the total of the account, the larger of expected revenue and authorised spending: the two columns are read on the same scale.",
   "“{0}” è la differenza tra {1} ed entrate previste: non è un’entrata e non è automaticamente nuovo debito.":
     "“{0}” is the difference between {1} and expected revenue: it is not revenue and it does not automatically become new debt.",
   "Le entrate previste superano le spese autorizzate: la differenza è l’avanzo.":

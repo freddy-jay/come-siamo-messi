@@ -1069,8 +1069,16 @@ html.nav-locked { overflow: hidden; }
 .sankey-year { min-height: 52px; padding: 4px 12px; display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--card); }
 .sankey-year span { color: var(--muted); font-size: 14px; }
 .sankey-year select { border: 0; color: var(--ink); background: transparent; font-size: 12px; font-weight: 700; cursor: pointer; }
-.sankey-toolbar-actions button { min-height: 44px; padding: 4px 12px; border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--primary); background: var(--card); font-size: 12px; font-weight: 700; cursor: pointer; }
+.sankey-toolbar-actions button, .sankey-back { min-height: 44px; padding: 4px 12px; border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--primary); background: var(--card); font-size: 12px; font-weight: 700; cursor: pointer; }
 .sankey-toolbar-actions .value-switch { border-color: var(--line); }
+/* L'anno e «Come pubblicato / Rivalutato a oggi» del conto stanno dietro «Cambia anno o valori»
+   (D38): la scheda apre con la frase e il disegno, i comandi si aprono a richiesta. Il ritorno dal
+   dettaglio di un flusso resta fuori, sopra il diagramma, perché serve proprio mentre lo si guarda. */
+.account-options { border-bottom: 1px solid var(--line); }
+.account-options > summary { min-height: 44px; padding: 10px 24px; color: var(--primary); font-size: 14px; font-weight: 600; cursor: pointer; }
+.account-options > .sankey-toolbar { min-height: 0; padding-top: 0; border-bottom: 0; }
+.sankey-back { margin: 12px 24px 0; }
+.sankey-back[hidden] { display: none; }
 .sankey-toolbar-actions .value-switch button { font-size: 12px; }
 .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--on-dark-accent); box-shadow: var(--halo-live); }
 .sankey-scroll { padding: 16px 16px 0; }
@@ -2031,9 +2039,8 @@ dialog h3 { margin-top: 32px; }
   .trend-section { padding: 0 16px var(--section-pad); }
   .account-head { padding: 16px 16px 4px; }
   .sankey-toolbar { padding: 12px 16px; }
+  .account-options > summary { padding-inline: 16px; }
   .sankey-hint { display: none; }
-  /* Il suggerimento torna quando il diagramma è davvero in pagina (flusso completo aperto). */
-  .sankey-shell.show-full-flow .sankey-hint { display: inline; }
   /* I due comandi della scheda del conto arrivano al bersaglio da 44px. */
   .sankey-year { min-height: 44px; padding: 8px 12px; }
   .sankey-scroll { padding: 12px 8px 0; }
@@ -2242,18 +2249,15 @@ dialog h3 { margin-top: 32px; }
   .europe-unit-switch button, .regions-switch button { padding-inline: 10px; }
 }
 
-.account-ledger, .account-flow-toggle { display: none; }
+.account-ledger { display: none; }
 @media (max-width: 767px) {
   .account-ledger { display: block; padding: 16px; }
   .sankey-shell .inflation-panel:not(.open) { padding-block: 0; border-width: 0; }
-  /* Sul telefono la stessa frase chiude l'elenco: sotto il diagramma serve solo a flusso aperto. */
-  .sankey-shell .account-flow-visual, .sankey-shell:not(.show-full-flow) .account-flow-note { display: none; }
-  .sankey-shell.show-full-flow .account-flow-visual { display: block; }
-  .sankey-shell.show-full-flow .account-ledger { display: none; }
-  .account-flow-toggle { display: block; width: calc(100% - 28px); margin: 0 16px 16px; min-height: 46px; border: 1px solid var(--primary); border-radius: var(--radius-pill); background: transparent; color: var(--primary); font: inherit; font-weight: 700; cursor: pointer; }
+  /* Sul telefono il conto è il solo elenco (D38): il diagramma di flusso e la frase sotto di lui
+     non si mostrano, la stessa frase chiude l'elenco. */
+  .sankey-shell .account-flow-visual, .sankey-shell .account-flow-note { display: none; }
   .account-ledger-group + .account-ledger-group { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 16px; }
   .account-ledger-group h3 { margin: 0; }
-  .account-ledger-group h3 strong { display: block; font-size: 24px; color: var(--primary); }
   .account-ledger-change { margin: 1px 0 8px; font-size: 14px; color: var(--muted); }
   .account-ledger button { width: 100%; min-height: 48px; border: 0; padding: 8px 0; background: transparent; color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
   [data-ledger-row] > span:first-child { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
@@ -2278,9 +2282,8 @@ dialog h3 { margin-top: 32px; }
 }
 
 @media (max-width: 767px) {
-  .account-ledger [data-ledger-row] { padding: 12px 0; margin: 0; border-bottom: 1px solid var(--line); background: transparent; }
+  .account-ledger [data-ledger-row] { padding: 8px 0; margin: 0; border-bottom: 1px solid var(--line); background: transparent; }
   .account-ledger [data-ledger-row]:active { background: var(--surface-track); }
-  .account-ledger-action { display: block; width: fit-content; margin: 8px 0 0 auto; color: var(--primary); font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 }
 
 /* Pagina Redditi: distribuzione per età e confronto personale (fonte MEF, Dipartimento delle Finanze). */

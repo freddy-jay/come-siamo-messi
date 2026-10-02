@@ -293,15 +293,10 @@ function renderAccountLedger(ctx: AppContext, selected: StateAccountRow, previou
   const ledgerNode = document.querySelector("[data-account-ledger]");
   if (!ledgerNode) return;
   const ledger = mustBe(ledgerNode, HTMLElement, "[data-account-ledger]");
-  const toggle = mustBe(document.querySelector("[data-flow-toggle]"), HTMLElement, "[data-flow-toggle]");
-  must(ledger.closest(".sankey-shell"), ".sankey-shell").classList.toggle("show-full-flow", state.accountFlowOpen);
-  toggle.textContent = state.accountFlowOpen ? t`Torna all’elenco` : t`Apri il flusso completo`;
-  toggle.setAttribute("aria-expanded", String(state.accountFlowOpen));
-  toggle.onclick = () => {
-    state.accountFlowOpen = !state.accountFlowOpen;
-    renderSankey(ctx);
-  };
-  if (!compactSankeyQuery.matches || state.accountFlowOpen) return;
+  // Sul telefono l'elenco è il solo disegno del conto (D38): il pulsante «Apri il flusso completo»,
+  // che apriva il diagramma di flusso come seconda divisione dello stesso totale, non c'è più. Su
+  // schermo largo il disegno resta il diagramma, e l'elenco non si scrive.
+  if (!compactSankeyQuery.matches) return;
   const values = selected.actual;
   const gap = Math.max(0, -values.netBalance);
   const surplus = Math.max(0, values.netBalance);
@@ -340,7 +335,9 @@ function renderAccountLedger(ctx: AppContext, selected: StateAccountRow, previou
     // non coperta: le tinte chiare del sankey non arrivavano a 3:1 su un segno alto 6 px.
     // La cifra resta nell'inchiostro anche su «Da finanziare»: è un importo positivo, e il rosso
     // sta solo nella barra accanto.
-    return `<button type="button" data-ledger-row="${index}" data-account-id="${escapeHtml(item.id)}" data-child-code="${escapeHtml(item.childCode ?? "")}" aria-controls="sankey-detail"><span>${escapeHtml(item.label)} <b>${escapeHtml(formatBillions(item.value))}${escapeHtml(shareText)}</b></span><span class="account-ledger-bar${tail ? (item.id === "surplus" ? " surplus" : " uncovered") : ""}" aria-hidden="true"><i style="width:${share ?? 0}%"></i></span><span class="account-ledger-action">${tail ? t`Come si calcola` : t`Apri il dettaglio`} <i aria-hidden="true">→</i></span></button>`;
+    // La riga stessa è il pulsante (D38): «Apri il dettaglio →» sotto ogni riga ripeteva sette volte
+    // quello che dice una volta sola la riga d'invito in cima all'elenco.
+    return `<button type="button" data-ledger-row="${index}" data-account-id="${escapeHtml(item.id)}" data-child-code="${escapeHtml(item.childCode ?? "")}" aria-controls="sankey-detail"><span>${escapeHtml(item.label)} <b>${escapeHtml(formatBillions(item.value))}${escapeHtml(shareText)}</b></span><span class="account-ledger-bar${tail ? (item.id === "surplus" ? " surplus" : " uncovered") : ""}" aria-hidden="true"><i style="width:${share ?? 0}%"></i></span></button>`;
   };
   // La frase con le due cifre sta in cima alla scheda, prima dell'anno e della rivalutazione:
   // qui resta solo l'invito, che sul telefono dice che le righe si toccano.
@@ -357,7 +354,7 @@ function renderAccountLedger(ctx: AppContext, selected: StateAccountRow, previou
         // è il totale del conto, non il totale del gruppo, così le due colonne si confrontano.
         const base =
           groupIndex === 0
-            ? `<p class="account-ledger-base">${escapeHtml(t`Ogni barra è in proporzione al totale del conto, il più grande fra entrate previste e spese autorizzate: le due colonne si leggono sulla stessa scala.`)}</p>`
+            ? `<p class="account-ledger-base">${escapeHtml(t`Barre in proporzione al totale del conto: le due colonne si leggono sulla stessa scala.`)}</p>`
             : "";
         const shown = group.items.slice(0, group.visible);
         const hidden = group.items.slice(group.visible);
@@ -367,7 +364,9 @@ function renderAccountLedger(ctx: AppContext, selected: StateAccountRow, previou
         const more = hidden.length
           ? `<details class="account-ledger-more"${showAll ? " open" : ""}><summary>${escapeHtml(t`Tutte le ${group.items.length} voci di spesa`)}</summary>${hidden.map(item => rowMarkup(item, false)).join("")}</details>`
           : "";
-        return `<section class="account-ledger-group"><h3>${escapeHtml(group.label)} <strong>${escapeHtml(formatBillions(group.value))}</strong></h3><p class="account-ledger-change">${escapeHtml(change)}</p>${base}${shown.map(item => rowMarkup(item, false)).join("")}${more}${group.tail.map(item => rowMarkup(item, true)).join("")}</section>`;
+        // Il totale del gruppo non si ripete accanto al suo nome (D27): lo dice già la frase in cima
+        // alla scheda; qui restano il nome e la variazione sull'anno prima.
+        return `<section class="account-ledger-group"><h3>${escapeHtml(group.label)}</h3><p class="account-ledger-change">${escapeHtml(change)}</p>${base}${shown.map(item => rowMarkup(item, false)).join("")}${more}${group.tail.map(item => rowMarkup(item, true)).join("")}</section>`;
       })
       .join("") +
     // Sul telefono il libro mastro è la prima cosa che si legge del conto: qui le due glosse
@@ -452,25 +451,6 @@ export interface SankeyKeyboardState {
   focus: number;
 }
 
-// Spezza un nome in righe non più larghe di width, misurandole con il carattere del grafico.
-// Una parola sola più larga resta intera: la tronca ECharts, ed è il caso raro.
-function wrapToWidth(text: string, width: number, font: string): readonly string[] {
-  const measure = document.createElement("canvas").getContext("2d");
-  if (!measure) return [text];
-  measure.font = font;
-  const lines: string[] = [];
-  let line = "";
-  for (const word of text.split(/\s+/).filter(Boolean)) {
-    const next = line ? `${line} ${word}` : word;
-    if (line && measure.measureText(next).width > width) {
-      lines.push(line);
-      line = word;
-    } else line = next;
-  }
-  if (line) lines.push(line);
-  return lines;
-}
-
 export function renderSankey(ctx: AppContext): void {
   const { elements, state } = ctx;
   const index = state.displaySeries.findIndex(item => item.year === state.accountYear);
@@ -514,28 +494,22 @@ export function renderSankey(ctx: AppContext): void {
     });
     return;
   }
-  if (!compact || state.accountFlowOpen) {
+  if (!compact) {
     const chart: EChartsInstance<SankeyDatum> =
       library.getInstanceByDom<SankeyDatum>(container) ?? library.init<SankeyDatum>(container, null, { renderer: "svg" });
     const theme = siteTheme();
-    // Sul telefono il nome va a capo invece di essere tagliato: «Entrate tributa…» e «Spesa in
-    // conto…» non dicevano più quale voce fosse (HOME-42). Le righe si calcolano qui, misurate
-    // con il carattere vero del grafico, perché l'a capo di ECharts (overflow "break") spezza
-    // anche la riga della cifra e la spinge fuori dal riquadro.
-    const labelWidth = compact ? 88 : 175;
-    const lineHeight = compact ? 13 : 16;
-    const nameLines = (label: string): readonly string[] => (compact ? wrapToWidth(label, labelWidth, canvasFont(theme, true)) : [label]);
-    const tallest = Math.max(...[...sourceItems, ...destinationItems].map(item => nameLines(item.label).length), 1);
-    // Ogni voce è alta almeno quanto il suo nome e la sua cifra: con il nome su più righe le
-    // etichette di due voci vicine non si toccano.
-    const floorHeight = compact ? Math.max(28, (tallest + 1) * lineHeight + 4) : 34;
+    // Il diagramma si disegna solo su schermo largo (sul telefono il conto è l'elenco, D38): il nome
+    // sta su una riga, e la cifra sotto.
+    const labelWidth = 175;
+    const lineHeight = 16;
+    const floorHeight = 34;
     // L'altezza cresce con le corsie del drill-down, così le etichette non si accavallano.
-    const containerHeight = Math.max(compact ? 400 : 500, maximumItems * (compact ? floorHeight + 12 : 48) + 130);
+    const containerHeight = Math.max(500, maximumItems * 48 + 130);
     container.style.height = `${containerHeight}px`;
     // Una voce piccolissima diventerebbe una striscia di pochi pixel con l'etichetta sopra
     // quella accanto: nel layout ogni voce vale almeno quanto serve a un'altezza leggibile.
     // Etichette e tooltip mostrano sempre il valore vero (_meta.value), non quello del layout.
-    const usableHeight = containerHeight - 30 - (compact ? 10 : 16) * Math.max(0, maximumItems - 1);
+    const usableHeight = containerHeight - 30 - 16 * Math.max(0, maximumItems - 1);
     const layoutFloor = (total * floorHeight) / usableHeight;
     const layoutValue = (item: SankeyItem): number => Math.max(item.value, layoutFloor, 1);
     container.setAttribute("aria-label", t`Flusso dalle entrate alle spese dello Stato nel ${selected.year}`);
@@ -548,7 +522,7 @@ export function renderSankey(ctx: AppContext): void {
       lineHeight,
       width: labelWidth,
       overflow: "truncate",
-      formatter: (params: SankeyLabelParams): string => `${nameLines(params.data._meta.label).join("\n")}\n{value|${formatBillions(params.data._meta.value)}}`,
+      formatter: (params: SankeyLabelParams): string => `${params.data._meta.label}\n{value|${formatBillions(params.data._meta.value)}}`,
       rich: { value: chartNumber(theme, true, theme.sankey.note) }
     });
     const itemStyleFor = (item: SankeyItem): EChartsItemStyle =>
@@ -571,9 +545,9 @@ export function renderSankey(ctx: AppContext): void {
           // del resto del sito (prima 15px e 12px di raggio, gli unici).
           position: "inside",
           ...chartName(theme, true, theme.onDark),
-          lineHeight: compact ? 14 : 16,
+          lineHeight: 16,
           backgroundColor: theme.surfaceDark,
-          padding: compact ? [6, 8] : [10, 14],
+          padding: [10, 14],
           borderRadius: theme.chart.radius,
           // Il numero al centro è il massimo fra entrate previste e spese autorizzate, cioè
           // tutto quello che attraversa il conto: ripetere qui il nome del grafico lo faceva
@@ -619,11 +593,8 @@ export function renderSankey(ctx: AppContext): void {
       {
         animation: false,
         // "Da dove arrivano / dove vanno" al presente faceva credere a soldi già incassati e
-        // già usciti: sono previsioni definitive di competenza. Sul telefono le tre scritte
-        // non stanno affiancate, e quella centrale ripete il nodo che le sta sotto.
-        graphic: compact
-          ? [columnTitle(t`Entrate previste`, "left"), columnTitle(t`Spese autorizzate`, "right")]
-          : [columnTitle(t`Entrate previste`, "left"), columnTitle(t`Conto dello Stato`, "center"), columnTitle(t`Spese autorizzate`, "right")],
+        // già usciti: sono previsioni definitive di competenza.
+        graphic: [columnTitle(t`Entrate previste`, "left"), columnTitle(t`Conto dello Stato`, "center"), columnTitle(t`Spese autorizzate`, "right")],
         tooltip: {
           ...chartTooltip(theme, "item"),
           formatter: (params: SankeyDataParams): string => {
@@ -634,12 +605,12 @@ export function renderSankey(ctx: AppContext): void {
         series: [
           {
             type: "sankey",
-            left: compact ? 98 : 190,
-            right: compact ? 104 : 200,
+            left: 190,
+            right: 200,
             top: 20,
             bottom: 10,
-            nodeWidth: compact ? 12 : 18,
-            nodeGap: compact ? 10 : 16,
+            nodeWidth: 18,
+            nodeGap: 16,
             nodeAlign: "justify",
             // Zero iterazioni di layout: i nodi restano nell'ordine dei dati
             // (entrate sopra, "da finanziare" in fondo), come nel sankey originale.
@@ -735,7 +706,7 @@ export function renderSankey(ctx: AppContext): void {
 
   // Sotto il diagramma, al posto delle tre tessere che ripetevano le cifre della frase in cima,
   // la sola cosa che il diagramma non dice: che cos'è «Da finanziare». Sul telefono la stessa
-  // frase chiude l'elenco, e questa riga compare solo con il flusso completo aperto (styles.css).
+  // frase chiude l'elenco, e questa riga compare solo su schermo largo (styles.css).
   const flowNote = document.querySelector("[data-account-flow-note]");
   if (flowNote) flowNote.innerHTML = balanceNote(values);
   if (state.accountDetail) renderAccountDetail(ctx, state.accountDetail);
@@ -1070,11 +1041,11 @@ function openAccountDetail(ctx: AppContext, id: AccountDetailId, childCode: stri
 }
 
 // Il dettaglio di una sotto-voce torna al livello sopra solo se il lettore l'ha attraversato, cioè
-// quando ci è arrivato dal diagramma (sul computer, o sul telefono a flusso aperto). Sul telefono,
+// quando ci è arrivato dal diagramma, cioè sul computer. Sul telefono,
 // dall'elenco, una riga di spesa apre direttamente la sua voce: il livello sopra (spesa corrente o
 // in conto capitale) l'elenco non lo mostra, e tornarci voleva due tocchi per chiudere.
 function detailStepsBack(ctx: AppContext): boolean {
-  return ctx.state.accountChild !== null && !(compactSankeyQuery.matches && !ctx.state.accountFlowOpen);
+  return ctx.state.accountChild !== null && !compactSankeyQuery.matches;
 }
 
 export function closeAccountDetail(ctx: AppContext): void {

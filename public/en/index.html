@@ -171,18 +171,21 @@
             <h2>Where does the money come from, and where does it go?</h2>
             <p data-account-answer>In 2025 the State budget authorised €941.6bn of spending against €754.6bn of expected revenue.</p>
           </div>
-          <div class="sankey-toolbar">
-            <div><span class="live-dot"></span><strong id="account-edition">Final accounts …</strong></div>
-            <div class="sankey-toolbar-actions">
-              <label class="sankey-year" for="account-year"><span>Year</span><select id="account-year"></select></label>
-              <div class="view-switch value-switch" id="value-mode-switch" role="group" aria-label="Adjust the values for inflation">
-                <button type="button" class="active" data-value-mode="nominal" aria-pressed="true">As published</button>
-                <button type="button" data-value-mode="real" aria-pressed="false">In today’s euros</button>
+          <details class="account-options">
+            <summary>Change year or values</summary>
+            <div class="sankey-toolbar">
+              <div><span class="live-dot"></span><strong id="account-edition">Final accounts …</strong></div>
+              <div class="sankey-toolbar-actions">
+                <label class="sankey-year" for="account-year"><span>Year</span><select id="account-year"></select></label>
+                <div class="view-switch value-switch" id="value-mode-switch" role="group" aria-label="Adjust the values for inflation">
+                  <button type="button" class="active" data-value-mode="nominal" aria-pressed="true">As published</button>
+                  <button type="button" data-value-mode="real" aria-pressed="false">In today’s euros</button>
+                </div>
+                <span class="sankey-hint">Open a flow to see the detail · billions of euros</span>
               </div>
-              <span class="sankey-hint">Open a flow to see the detail · billions of euros</span>
-              <button id="sankey-back" type="button" hidden>← Back</button>
             </div>
-          </div>
+          </details>
+          <button class="sankey-back" id="sankey-back" type="button" hidden>← Back</button>
           <div class="inflation-panel" id="inflation-panel" hidden>
             <button class="inflation-panel-close" id="inflation-panel-close" type="button" aria-label="Close the explanation">×</button>
             <div class="inflation-note-copy">
@@ -194,7 +197,6 @@
             <div class="inflation-note-demo" id="inflation-example" aria-label="Example of an inflation adjustment"></div>
           </div>
           <div class="account-ledger" data-account-ledger></div>
-          <button class="account-flow-toggle" type="button" data-flow-toggle aria-controls="account-flow-visual" aria-expanded="false">See the full flow</button>
           <div class="sankey-scroll account-flow-visual" id="account-flow-visual">
             <div id="account-sankey" class="sankey-echart" role="img" aria-label="Flow from the State’s revenue to its spending"></div>
           </div>
@@ -218,19 +220,22 @@
       </section>
 
       <section class="trend-section" id="andamento">
-        <div class="history-panel">
-          <div class="history-copy">
-            <p class="eyebrow"><span></span> A closer look</p>
-            <h3>One figure, many years.</h3>
-            <p id="history-explanation"></p>
-            <label for="history-measure"><span>Choose the figure</span><select id="history-measure"></select></label>
-            <p class="history-summary-note" id="history-summary"></p>
+        <details class="page-detail" id="history-more">
+          <summary>More: the full series</summary>
+          <div class="history-panel">
+            <div class="history-copy">
+              <p class="eyebrow"><span></span> A closer look</p>
+              <h3>One figure, many years.</h3>
+              <p id="history-explanation"></p>
+              <label for="history-measure"><span>Choose the figure</span><select id="history-measure"></select></label>
+              <p class="history-summary-note" id="history-summary"></p>
+            </div>
+            <div class="history-visual">
+              <div id="history-chart" class="analysis-echart history-echart" role="img" aria-label="Historical trend of the State account"></div>
+            </div>
+            <div class="history-comparison" id="history-comparison"></div>
           </div>
-          <div class="history-visual">
-            <div id="history-chart" class="analysis-echart history-echart" role="img" aria-label="Historical trend of the State account"></div>
-          </div>
-          <div class="history-comparison" id="history-comparison"></div>
-        </div>
+        </details>
       </section>
 
     </main>

@@ -1734,7 +1734,6 @@ export interface AppState {
   displaySeries: readonly StateAccountRow[];
   valueMode: ValueMode;
   accountYear: number | null;
-  accountFlowOpen: boolean;
   analysisYear: number | null;
   driverCompareYear: number | null;
   inflationPanelDismissed: boolean;

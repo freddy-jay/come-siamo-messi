@@ -57,6 +57,7 @@ try {
     assert.equal(await page.locator("[data-ledger-row]").count(), 4);
     assert.equal(await page.locator('[data-ledger-row][data-account-id="financingGap"]').count(), 0);
     const before = await page.locator("[data-account-ledger]").innerText();
+    await page.locator(".account-options > summary").click();
     await page.locator("#account-year").selectOption("2020");
     assert.notEqual(await page.locator("[data-account-ledger]").innerText(), before);
     const nominal = await page.locator("[data-ledger-bar]").first().evaluate(readFirstSeriesValue);
@@ -69,10 +70,8 @@ try {
     assert.ok(await page.locator("#sankey-detail").isVisible());
     await page.waitForFunction(sankeyDetailReachedTop);
     await page.locator("#detail-close").click();
-    await page.locator("[data-flow-toggle]").click();
-    assert.ok(await page.locator("#account-sankey svg").isVisible());
-    assert.equal(await page.locator("[data-account-ledger]").isVisible(), false);
-    await page.locator("[data-flow-toggle]").click();
+    // Il pulsante «Apri il flusso completo» non c'è più (D38): sul telefono il conto è il solo elenco.
+    assert.equal(await page.locator("#account-sankey").isVisible(), false);
     for (const width of [320, 390]) {
       await page.setViewportSize({ width, height: 844 });
       assert.ok(await page.locator("[data-account-ledger]").isVisible());
@@ -87,7 +86,7 @@ try {
     assert.deepEqual(errors, []);
     await page.close();
   }
-  console.log("Mobile accounts passed: IT/EN ledger, year, drilldown, full-flow toggle, 320/390 and unchanged 820/1280 desktop.");
+  console.log("Mobile accounts passed: IT/EN ledger, year, drilldown, no diagram on the phone, 320/390 and unchanged 820/1280 desktop.");
 } finally {
   await browser.close();
 }

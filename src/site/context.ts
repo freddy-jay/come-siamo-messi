@@ -74,7 +74,6 @@ export function createAppState(): AppState {
     displaySeries: [],
     valueMode: "nominal",
     accountYear: null,
-    accountFlowOpen: false,
     analysisYear: null,
     driverCompareYear: null,
     inflationPanelDismissed: true,
