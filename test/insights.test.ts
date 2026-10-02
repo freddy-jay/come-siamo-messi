@@ -202,19 +202,18 @@ void test("dichiaranti fino a 20.000 euro: le classi MEF sotto la soglia, con i 
   assert.ok(insight.caption.includes("calcolo del portale"));
 });
 
-void test("il 10% più ricco: la quota del primo e dell'ultimo periodo della serie", () => {
+void test("il 10% più ricco: la quota pubblicata dalla Banca d'Italia (top10Share), primo e ultimo periodo", () => {
   const data = wealth();
-  const top = must(
-    data.groups.find(group => group.key === "d10"),
-    "fascia d10"
-  );
-  const published = top.years.filter(item => item.shareOfNetWealth !== null);
+  const published = data.series.filter(row => row.top10Share !== null);
   const figures = must(wealthFigures(data), "cifre della ricchezza");
-  assert.deepEqual(figures.first, { year: must(published[0], "primo anno").year, share: must(published[0], "primo anno").shareOfNetWealth });
-  assert.deepEqual(figures.latest, { year: must(published.at(-1), "ultimo anno").year, share: must(published.at(-1), "ultimo anno").shareOfNetWealth });
+  assert.deepEqual(figures.first, { year: must(published[0], "primo anno").year, share: must(published[0], "primo anno").top10Share });
+  assert.deepEqual(figures.latest, { year: must(published.at(-1), "ultimo anno").year, share: must(published.at(-1), "ultimo anno").top10Share });
+  // Il 2012 pubblicato è 53,0: la quota ricalcolata dai totali delle fasce direbbe 52,9.
+  const shares = new Map(figures.points.map(point => [point.year, point.share]));
+  for (const row of data.series) assert.equal(shares.get(row.year), row.top10Share, `quota del ${row.year}`);
   const insight = must(wealthInsight(it, IT, data), "scheda della ricchezza");
   assert.ok(insight.title.includes(`${oneDecimal(figures.latest.share)}%`) && insight.title.includes(`${oneDecimal(figures.first.share)}%`), insight.title);
-  assert.ok(insight.method.some(paragraph => paragraph.includes("calcolato dal portale")));
+  assert.ok(insight.caption.includes("come la pubblica la Banca d’Italia"));
   if (insight.chart.kind !== "lines") assert.fail("la quota nel tempo è una linea");
   assert.equal(insight.chart.zeroBased, true, "una quota parte da zero");
 });
@@ -268,6 +267,6 @@ void test("la pagina mostra tre schede e mette le altre quattro dietro un dettag
       `${file}: le sette schede, nell'ordine del modello`
     );
     assert.equal(cards.filter(card => card.at < more).length, 3, `${file}: tre schede in vista (D38)`);
-    assert.equal((html.match(/class="insight-open" href="\/(?:en\/)?[a-z-]+"/g) ?? []).length, 7, `${file}: ogni scheda porta alla sua pagina`);
+    assert.equal((html.match(/class="insight-open" href="\/(?:en\/)?[a-z-]+(?:#[\w-]+)?"/g) ?? []).length, 7, `${file}: ogni scheda porta alla sua pagina`);
   }
 });

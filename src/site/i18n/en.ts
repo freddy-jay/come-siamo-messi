@@ -2053,8 +2053,8 @@ export const EN: Readonly<Record<string, string>> = {
     "The data for this card is not available right now. Try reloading the page.",
   "Per esempio che nel {0} il bilancio dello Stato ha autorizzato più spesa per gli interessi sul debito ({1}) che per scuola e università insieme ({2}).":
     "For example, that in {0} the State budget authorised more spending on interest on the debt ({1}) than on schools and universities combined ({2}).",
-  "Interessi sul debito: {0} autorizzati nel {1}, più che per scuola e università insieme":
-    "Interest on the debt: {0} authorised in {1}, more than for schools and universities combined",
+  "Interessi sul debito: {0} nel {1}, più di quanto lo Stato autorizza per scuola e università":
+    "Interest on the debt: {0} in {1}, more than the State authorises for schools and universities",
   "Spese autorizzate nel rendiconto {0} dello Stato, non pagamenti. Scuola e università sono le missioni 022 e 023, sommate dal portale.":
     "Spending authorised in the State’s {0} final accounts, not payments. Schools and universities are missions 022 and 023, added up by the portal.",
   "Spese autorizzate dal bilancio dello Stato nel {0}: interessi sul debito {1}, scuola e università {2}.":
@@ -2093,10 +2093,10 @@ export const EN: Readonly<Record<string, string>> = {
   "il {0} debito pubblico più alto": "the {0} highest public debt",
   " (a pari merito)": " (tied)",
   "{0} ({1}°)": "{0} (no. {1})",
-  "Media UE-27": "EU-27 average",
+  "UE-27 nel complesso": "EU-27 as a whole",
   "L’Italia ha {0} dell’UE{1}: {2}{3} del PIL nel {4}": "Italy has {0} in the EU{1}: {2}{3} of GDP in {4}",
-  "Debito pubblico in % del PIL a fine {0}: i cinque valori più alti fra i {1} Stati UE e la media UE-27. Più alto vuol dire solo più debito.":
-    "Public debt as a % of GDP at the end of {0}: the five highest values among the {1} EU states and the EU-27 average. Higher only means more debt.",
+  "Debito pubblico in % del PIL a fine {0}: i cinque valori più alti fra i {1} Stati UE e la UE-27 nel complesso. Più alto vuol dire solo più debito.":
+    "Public debt as a % of GDP at the end of {0}: the five highest values among the {1} EU states and the EU-27 as a whole. Higher only means more debt.",
   "Debito pubblico in % del PIL nel {0}: {1}. La classifica intera è nei dettagli.":
     "Public debt as a % of GDP in {0}: {1}. The full ranking is in the details.",
   "Debito lordo consolidato delle amministrazioni pubbliche in rapporto al PIL, come lo pubblica Eurostat per la procedura sui disavanzi eccessivi, a fine anno.":
@@ -2107,7 +2107,7 @@ export const EN: Readonly<Record<string, string>> = {
     "Public debt as a % of GDP, {0}, highest first. The position in brackets is a portal calculation.",
   Stato: "State",
   "{0} ({1}°, pari merito)": "{0} (no. {1}, tied)",
-  "Nel {0} lavoravano {1} persone per ogni pensionato": "In {0} there were {1} people in work for every pensioner",
+  "Nel {0} c’erano {1} occupati fra 15 e 64 anni per ogni pensionato": "In {0} there were {1} people in work aged 15 to 64 for every pensioner",
   "Occupati da 15 a 64 anni e persone con almeno una pensione, {0}. Rapporto: calcolo del portale; chi ha una pensione e lavora prima dei 65 anni conta in tutti e due.":
     "People in work aged 15 to 64 and people with at least one pension, {0}. Ratio: portal calculation; a pensioner who works before 65 counts in both.",
   "Nel {0}: occupati da 15 a 64 anni {1}, pensionati {2}.": "In {0}: people in work aged 15 to 64 {1}, pensioners {2}.",
@@ -2129,18 +2129,21 @@ export const EN: Readonly<Record<string, string>> = {
     "The MEF does not publish some cells with few taxpayers: the share is computed on both possible extremes and rounded to the whole number, which is the same for both.",
   "MEF, Dipartimento delle Finanze, statistiche sulle dichiarazioni": "MEF, Department of Finance, tax return statistics",
   "classi di reddito per età": "income bands by age",
+  "note di metodo del MEF": "MEF method notes",
+  "La quota conta il reddito complessivo IRPEF dichiarato. Secondo il MEF chi ha soltanto redditi del regime forfetario finisce nella classe più bassa, perché quel reddito non entra nel reddito complessivo: alcuni dichiaranti delle classi basse hanno quindi anche altri redditi.":
+    "The share counts declared IRPEF total income. According to the MEF, people whose only income is under the flat-rate scheme fall into the lowest band, because that income is not part of total income: some filers in the low bands therefore have other income too.",
   "Il 10% più ricco delle famiglie ha {0}{1} della ricchezza netta: nel {2} era {3}{4}":
     "The richest 10% of households hold {0}{1} of net wealth: in {2} it was {3}{4}",
-  "Quota del 10% di famiglie più ricche sulla ricchezza netta totale (case, risparmi e imprese, meno i debiti). Il {0} si ferma al {1}° trimestre.":
-    "Share of total net wealth (homes, savings and businesses, minus debts) held by the richest 10% of households. {0} stops at quarter {1}.",
-  "Quota del 10% di famiglie più ricche sulla ricchezza netta totale (case, risparmi e imprese, meno i debiti).":
-    "Share of total net wealth (homes, savings and businesses, minus debts) held by the richest 10% of households.",
+  "Quota del 10% di famiglie più ricche sulla ricchezza netta totale (case, risparmi e imprese, meno i debiti), come la pubblica la Banca d’Italia. Il {0} si ferma al {1}° trimestre.":
+    "Share of total net wealth (homes, savings and businesses, minus debts) held by the richest 10% of households, as Banca d’Italia publishes it. {0} stops at quarter {1}.",
+  "Quota del 10% di famiglie più ricche sulla ricchezza netta totale (case, risparmi e imprese, meno i debiti), come la pubblica la Banca d’Italia.":
+    "Share of total net wealth (homes, savings and businesses, minus debts) held by the richest 10% of households, as Banca d’Italia publishes it.",
   "Quota della ricchezza netta del 10% di famiglie più ricche dal {0} al {1}: dal {2} al {3}. I valori sono nei dettagli.":
     "Share of net wealth held by the richest 10% of households from {0} to {1}: from {2} to {3}. The values are in the details.",
   "Conti distributivi sulla ricchezza della Banca d’Italia: la ricchezza delle famiglie dei conti nazionali divisa per fasce, con l’indagine europea sui bilanci delle famiglie. La fonte li classifica come statistiche sperimentali.":
     "Banca d’Italia’s distributional wealth accounts: household wealth from the national accounts split into groups, using the European household finance survey. The source classifies them as experimental statistics.",
-  "Per ogni anno l’ultimo trimestre pubblicato: il quarto, tranne l’anno più recente se la serie si ferma prima. La quota è il rapporto fra la ricchezza netta della fascia e quella di tutte le famiglie, calcolato dal portale sui totali pubblicati.":
-    "For each year the last published quarter: the fourth, except the latest year if the series stops earlier. The share is the ratio between the group’s net wealth and that of all households, calculated by the portal on the published totals.",
+  "Per ogni anno l’ultimo trimestre pubblicato: il quarto, tranne l’anno più recente se la serie si ferma prima. La quota è quella che la Banca d’Italia pubblica per il 10% di famiglie più ricche (indicatore T10), non un calcolo del portale.":
+    "For each year the last published quarter: the fourth, except the latest year if the series stops earlier. The share is the one Banca d’Italia publishes for the richest 10% of households (indicator T10), not a portal calculation.",
   "Quota del 10% più ricco sulla ricchezza netta delle famiglie, dal periodo più recente.":
     "Share of household net wealth held by the richest 10%, most recent period first.",
   "Banca d’Italia, conti distributivi sulla ricchezza": "Banca d’Italia, distributional wealth accounts",

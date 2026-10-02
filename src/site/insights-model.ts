@@ -198,7 +198,7 @@ export function interestInsight(t: Translate, locale: string, data: StateAccount
   const updated = data.source.datasets.find(item => item.role === "spending-deep")?.updated ?? data.source.retrievedAt;
   return {
     id: "interest",
-    title: t`Interessi sul debito: ${amount(figures.interest)} autorizzati nel ${figures.year}, più che per scuola e università insieme`,
+    title: t`Interessi sul debito: ${amount(figures.interest)} nel ${figures.year}, più di quanto lo Stato autorizza per scuola e università`,
     caption: t`Spese autorizzate nel rendiconto ${figures.year} dello Stato, non pagamenti. Scuola e università sono le missioni 022 e 023, sommate dal portale.`,
     ariaLabel: t`Spese autorizzate dal bilancio dello Stato nel ${figures.year}: interessi sul debito ${amount(figures.interest)}, scuola e università ${amount(figures.education)}.`,
     chart: {
@@ -405,11 +405,12 @@ export function debtRankInsight(t: Translate, locale: string, wire: EuropeWireSn
     figure: percentOne(locale, row.value),
     role: row.geo === "IT" ? "answer" : "context"
   }));
-  if (figures.eu !== null) bars.push({ key: "EU27_2020", label: t`Media UE-27`, value: figures.eu, figure: percentOne(locale, figures.eu), role: "context" });
+  if (figures.eu !== null)
+    bars.push({ key: "EU27_2020", label: t`UE-27 nel complesso`, value: figures.eu, figure: percentOne(locale, figures.eu), role: "context" });
   return {
     id: "debtRank",
     title: t`L’Italia ha ${position} dell’UE${tie}: ${article}${percentOne(locale, figures.value)} del PIL nel ${figures.year}`,
-    caption: t`Debito pubblico in % del PIL a fine ${figures.year}: i cinque valori più alti fra i ${figures.count} Stati UE e la media UE-27. Più alto vuol dire solo più debito.`,
+    caption: t`Debito pubblico in % del PIL a fine ${figures.year}: i cinque valori più alti fra i ${figures.count} Stati UE e la UE-27 nel complesso. Più alto vuol dire solo più debito.`,
     ariaLabel: t`Debito pubblico in % del PIL nel ${figures.year}: ${bars.map(bar => `${bar.label} ${bar.figure}`).join(", ")}. La classifica intera è nei dettagli.`,
     chart: { kind: "bars", bars, scale: Math.max(...bars.map(bar => bar.value)) },
     method: [
@@ -421,7 +422,7 @@ export function debtRankInsight(t: Translate, locale: string, wire: EuropeWireSn
       head: [t`Stato`, t`% del PIL`],
       rows: [
         ...rows.map(row => [row.tied ? t`${name(row.geo)} (${row.rank}°, pari merito)` : t`${name(row.geo)} (${row.rank}°)`, percentOne(locale, row.value)]),
-        ...(figures.eu === null ? [] : [[t`Media UE-27`, percentOne(locale, figures.eu)]])
+        ...(figures.eu === null ? [] : [[t`UE-27 nel complesso`, percentOne(locale, figures.eu)]])
       ]
     },
     source: { label: "Eurostat", links: [{ code: dataset.code, url: dataset.apiUrl }], date: t`aggiornato il ${longDate(locale, dataset.updated)}` }
@@ -454,7 +455,7 @@ export function workersInsight(t: Translate, locale: string, data: PensionsSnaps
   const ratio = workersRatioFormat(locale).format(figures.ratio);
   return {
     id: "workers",
-    title: t`Nel ${figures.year} lavoravano ${ratio} persone per ogni pensionato`,
+    title: t`Nel ${figures.year} c’erano ${ratio} occupati fra 15 e 64 anni per ogni pensionato`,
     caption: t`Occupati da 15 a 64 anni e persone con almeno una pensione, ${figures.year}. Rapporto: calcolo del portale; chi ha una pensione e lavora prima dei 65 anni conta in tutti e due.`,
     ariaLabel: t`Nel ${figures.year}: occupati da 15 a 64 anni ${people(figures.employed)}, pensionati ${people(figures.pensioners)}.`,
     chart: {
@@ -462,7 +463,7 @@ export function workersInsight(t: Translate, locale: string, data: PensionsSnaps
       scale: Math.max(figures.employed, figures.pensioners),
       bars: [
         { key: "employed", label: t`Occupati da 15 a 64 anni`, value: figures.employed, figure: people(figures.employed), role: "answer" },
-        { key: "pensioners", label: t`Pensionati`, value: figures.pensioners, figure: people(figures.pensioners), role: "answer" }
+        { key: "pensioners", label: t`Pensionati`, value: figures.pensioners, figure: people(figures.pensioners), role: "context" }
       ]
     },
     method: [
@@ -525,12 +526,16 @@ export function incomeInsight(t: Translate, locale: string, data: IncomeSnapshot
     },
     method: [
       t`Reddito complessivo dichiarato ai fini IRPEF, con la cedolare secca; senza i redditi dei regimi forfetario e di vantaggio (quadro LM), come nei dati del MEF. Contano anche le dichiarazioni con reddito zero o negativo. Entro la soglia: ${personRound(t, money, figures.under[0])} su ${personRound(t, money, figures.total)}.`,
+      t`La quota conta il reddito complessivo IRPEF dichiarato. Secondo il MEF chi ha soltanto redditi del regime forfetario finisce nella classe più bassa, perché quel reddito non entra nel reddito complessivo: alcuni dichiaranti delle classi basse hanno quindi anche altri redditi.`,
       t`Il MEF non pubblica alcune celle con pochi contribuenti: la quota è calcolata sui due estremi possibili e arrotondata all’intero, che per tutti e due è lo stesso.`
     ],
     table: null,
     source: {
       label: t`MEF, Dipartimento delle Finanze, statistiche sulle dichiarazioni`,
-      links: [{ code: t`classi di reddito per età`, url: data.sources.catalog }],
+      links: [
+        { code: t`classi di reddito per età`, url: data.sources.catalog },
+        { code: t`note di metodo del MEF`, url: data.sources.methodology }
+      ],
       date: t`aggiornato il ${longDate(locale, data.sourceUpdatedAt)}`
     }
   };
@@ -544,9 +549,9 @@ export interface WealthFigures {
 }
 
 export function wealthFigures(data: WealthSnapshot): WealthFigures | null {
-  const top = data.groups.find(group => group.key === "d10");
-  if (!top) return null;
-  const points = top.years.map(item => ({ year: item.year, share: item.shareOfNetWealth }));
+  // La quota pubblicata dalla Banca d'Italia (indicatore T10 dei conti distributivi), non quella
+  // ricalcolata dai totali delle fasce: le due differiscono di un decimo in alcuni anni (2012).
+  const points = data.series.map(row => ({ year: row.year, share: row.top10Share }));
   const published = points.filter((point): point is { year: number; share: number } => point.share !== null && Number.isFinite(point.share));
   const first = published[0],
     latest = published.at(-1);
@@ -564,8 +569,8 @@ export function wealthInsight(t: Translate, locale: string, data: WealthSnapshot
     id: "wealth",
     title: t`Il 10% più ricco delle famiglie ha ${article(figures.latest.share)}${percentOne(locale, figures.latest.share)} della ricchezza netta: nel ${figures.first.year} era ${article(figures.first.share)}${percentOne(locale, figures.first.share)}`,
     caption: partial
-      ? t`Quota del 10% di famiglie più ricche sulla ricchezza netta totale (case, risparmi e imprese, meno i debiti). Il ${figures.latest.year} si ferma al ${String(quarter)}° trimestre.`
-      : t`Quota del 10% di famiglie più ricche sulla ricchezza netta totale (case, risparmi e imprese, meno i debiti).`,
+      ? t`Quota del 10% di famiglie più ricche sulla ricchezza netta totale (case, risparmi e imprese, meno i debiti), come la pubblica la Banca d’Italia. Il ${figures.latest.year} si ferma al ${String(quarter)}° trimestre.`
+      : t`Quota del 10% di famiglie più ricche sulla ricchezza netta totale (case, risparmi e imprese, meno i debiti), come la pubblica la Banca d’Italia.`,
     ariaLabel: t`Quota della ricchezza netta del 10% di famiglie più ricche dal ${figures.first.year} al ${figures.latest.year}: dal ${percentOne(locale, figures.first.share)} al ${percentOne(locale, figures.latest.share)}. I valori sono nei dettagli.`,
     chart: {
       kind: "lines",
@@ -587,7 +592,7 @@ export function wealthInsight(t: Translate, locale: string, data: WealthSnapshot
     },
     method: [
       t`Conti distributivi sulla ricchezza della Banca d’Italia: la ricchezza delle famiglie dei conti nazionali divisa per fasce, con l’indagine europea sui bilanci delle famiglie. La fonte li classifica come statistiche sperimentali.`,
-      t`Per ogni anno l’ultimo trimestre pubblicato: il quarto, tranne l’anno più recente se la serie si ferma prima. La quota è il rapporto fra la ricchezza netta della fascia e quella di tutte le famiglie, calcolato dal portale sui totali pubblicati.`
+      t`Per ogni anno l’ultimo trimestre pubblicato: il quarto, tranne l’anno più recente se la serie si ferma prima. La quota è quella che la Banca d’Italia pubblica per il 10% di famiglie più ricche (indicatore T10), non un calcolo del portale.`
     ],
     table: {
       caption: t`Quota del 10% più ricco sulla ricchezza netta delle famiglie, dal periodo più recente.`,
