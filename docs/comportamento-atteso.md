@@ -261,7 +261,7 @@ Valgono per le serie storiche con la scelta dell'anno: home («Un dato, tanti an
 - **DEB-14.** Nella scheda «Chi possiede il debito pubblico italiano?» toccare una barra, o il suo pulsante sotto il grafico → la cifra grande diventa la voce scelta, con gli euro nella nota: «<voce>, <anno> · <p>% · <X> mld € su <T> mld €» [#39]. (selettore: `#debt-holders [data-stage-key]`)
 - **DEB-15.** Con una voce scelta, cambiare anno → la voce resta quella scelta [#39].
 - **DEB-16.** Aprire «In che forma è il debito…» e «Con quale durata…» → le schede si disegnano all'apertura e funzionano come DEB-14 e DEB-15 [#39].
-- **DEB-17.** Aprire `?scene=holders&anno=2021&voce=householdsOther` → la pagina scorre ai detentori (a circa 96 px dal bordo) con il 2021 e quella voce scelta [#39]. Aprire `?scene=maturity&…` → si apre il dettaglio della durata e la pagina ci scorre [#39].
+- **DEB-17.** Aprire `?scene=holders&anno=2021&voce=householdsOther` → la pagina scorre ai detentori (a circa 96 px dal bordo) con il 2021 e quella voce scelta [#39]. Aprire `?scene=maturity&…` → si apre il dettaglio della durata e la pagina ci scorre [#39]. Vale anche quando la libreria dei grafici arriva dopo i dati (D33): il test la ritarda di 800 ms. DIFETTO NOTO (riepilogo).
 - **DEB-18.** Premere «Condividi» su una scheda e aprire l'indirizzo in una pagina nuova → SITO-58 e SITO-59 [#39]. La scheda degli interessi ha «Condividi» (da confermare).
 - **DEB-19.** Su una pagina appena aperta premere EN → nessun parametro nell'indirizzo, niente `?scene=stock&misura=gdpShare`, e la pagina inglese resta in cima [integrazione 0faf054].
 - **DEB-20.** Nel riquadro europeo → lo stesso confronto di /europa senza il menu «Che cosa confrontiamo»: si scelgono anno e misura, la classifica si apre intera, la serie storica ha i suoi paesi; valgono EUR-06…EUR-14 [#40]. (selettore: `[data-europe="debt"]`)
@@ -281,7 +281,7 @@ Valgono per le serie storiche con la scelta dell'anno: home («Un dato, tanti an
 - **PEN-01.** Aprire la pagina → l'`h1` è «Quanto costano le pensioni e chi le paga?» [#35].
 - **PEN-02.** Leggere la prima frase → «Nel <anno> in Italia le pensioni sono costate <X> mld €.», ultimo anno pubblicato da Eurostat, sempre come pubblicata (con lo snapshot della #36: 2024, 350,4 mld €) [#35; #36]. (selettore: `#pensioni-intro-answer`)
 - **PEN-03.** Subito dopo → ESSPROS spiegato fra parentesi (le statistiche europee sulla protezione sociale) e la frase che nel bilancio dello Stato ne passa solo una parte [#35; rev. #24].
-- **PEN-04.** Prima schermata a 390×844 → il grafico della spesa tutto intero (misurato fra circa 555 e 810 px); prima della frase nessun comando, e nessun pulsante in tutta la prima schermata [#35; #36].
+- **PEN-04.** Prima schermata a 390×844 → il grafico della spesa tutto intero (misurato fra circa 555 e 810 px); prima della frase nessun comando, e nessun pulsante in tutta la prima schermata [#35; #36]. DIFETTO NOTO (riepilogo).
 - **PEN-05.** Scorrere la pagina → quattro schede sempre aperte, in quest'ordine: la spesa (la prima, senza titolo suo: la sua domanda è l'`h1`), «Da dove arrivano i soldi delle pensioni?», «Quante persone lavorano per ogni pensionato?», «Quanti beneficiari, per tipo di pensione?»; poi due dettagli chiusi, «Le pensioni nel bilancio dello Stato» e «Chi si avvicina alla pensione: le previsioni di popolazione»; in fondo «Continua» e le altre domande del gruppo [#35; #36]. (selettore: `#pensions-playground`, `#pensions-funding`, `#pensions-workers`, `#pensions-pensioners`, `#pension-state-detail`, `#pension-projections`)
 - **PEN-06.** Da 992 px → ogni scheda sta in una colonna sola da 1020 px, centrata: risposta, fila degli anni, grafico, cifre di contorno, interruttore e piede partono tutti dal bordo sinistro del grafico; una scheda su due colonne (risposta e grafico affiancati) è un errore [#35 c.8].
 
@@ -527,7 +527,7 @@ Valgono per le serie storiche con la scelta dell'anno: home («Un dato, tanti an
 ### Controlli
 
 - **RIC-05.** Nella prima scheda toccare una barra o il suo pulsante → la cifra grande diventa la quota di quella fascia; cambiare anno → barre e cifra passano a quell'anno [#39].
-- **RIC-06.** Confrontare la barra del 10% più ricco con la risposta della prima scheda → la stessa quota (le barre si misurano sul patrimonio di tutte le famiglie: 60,6% e 60,6%, non 60,7%) [#39].
+- **RIC-06.** Confrontare la barra del 10% più ricco con la risposta della prima scheda → la stessa quota (le barre si misurano sul patrimonio di tutte le famiglie: 60,6% e 60,6%, non 60,7%) [#39], anche quando la libreria dei grafici arriva dopo la scheda (il test la ritarda di 800 ms). DIFETTO NOTO (riepilogo).
 - **RIC-07.** Scegliere un anno in cui una fascia manca → la fascia che manca non fa diventare le altre un nuovo cento per cento, e la scheda lo dice [#39].
 - **RIC-08.** Guardare «Dove si colloca…» all'apertura → con lo snapshot della #34 le soglie ufficiali dei decili ci sono e la scheda risponde [#34]. Il campo parte dal patrimonio mediano, scritto col punto delle migliaia («178.262») (da confermare); il pulsante «Usa il patrimonio mediano (<X> €)» scrive la mediana nel campo e la scheda risponde [README DS: il pulsante dice che cosa succede]. (selettore: `#wealth-amount`, `#wealth-median`)
 - **RIC-09.** Scrivere un patrimonio fra due soglie (per esempio 500.000 €) → la posizione, detta con «circa» ed etichettata come stima del portale sulle soglie della Banca d'Italia [CLAUDE.md; #39]. (selettore: `#wealth-placement-headline`)
@@ -539,7 +539,7 @@ Valgono per le serie storiche con la scelta dell'anno: home («Un dato, tanti an
 - **RIC-15.** Aprire «Altre 5 domande sulla ricchezza» → le cinque schede si disegnano all'apertura, in quest'ordine: «Com'è cambiata nel tempo?», «Quanto è lontana la cima?», «E se le case valessero di più?», «Chi fatica a pagare la casa?», «Quanto c'è su conti e depositi?» [#39].
 - **RIC-16.** In «Com'è cambiata nel tempo?» cambiare misura (mediana, media, totale) sotto il grafico → la serie cambia; con «Rivalutato a oggi» scelto la serie è rivalutata [#39]. «la famiglia di mezzo» e «media» portano al vocabolario [integrazione 903cd4a].
 - **RIC-17.** In «E se le case valessero di più?» cambiare il rincaro (10, 20, 30%) → la simulazione cambia ed è detta simulazione del portale [#39; pagina].
-- **RIC-18.** Aprire `/ricchezza?scene=conti&misura=d10&anno=2020` o `?scene=quanto&misura=total&anno=2015` → il dettaglio si apre e la pagina porta alla scheda (a circa 96 px dal bordo), con misura e anno scelti [#39].
+- **RIC-18.** Aprire `/ricchezza?scene=conti&misura=d10&anno=2020` o `?scene=quanto&misura=total&anno=2015` → il dettaglio si apre e la pagina porta alla scheda (a circa 96 px dal bordo), con misura e anno scelti [#39]. DIFETTO NOTO (riepilogo).
 - **RIC-19.** Su una pagina appena aperta premere EN → nessun parametro nell'indirizzo (niente `?scene=distribuzione&anno=…&voce=d10`) e la pagina inglese resta in cima [integrazione 0faf054; #39].
 - **RIC-20.** Premere «Condividi» su una scheda → SITO-58 e SITO-59 [#39].
 
@@ -547,7 +547,7 @@ Valgono per le serie storiche con la scelta dell'anno: home («Un dato, tanti an
 
 - **RIC-21.** «Qui puoi vedere…» nella frase in cima [#39].
 - **RIC-22.** Più di tre domande in vista fuori dal dettaglio «Altre 5 domande» [#39; rev. #24].
-- **RIC-23.** La barra del 10% più ricco con una quota diversa dalla risposta della prima scheda [#39; D29].
+- **RIC-23.** La barra del 10% più ricco con una quota diversa dalla risposta della prima scheda, a ogni larghezza e nei due temi, anche con i grafici in ritardo [#39; D29]. DIFETTO NOTO (riepilogo).
 - **RIC-24.** Il comando «Come pubblicato / Rivalutato a oggi» in cima, il mazzo o l'esploratore «Una domanda alla volta» [#39].
 - **RIC-25.** Una posizione precisa sotto la prima soglia o sopra l'ultima, o una posizione senza «circa» fra due soglie [CLAUDE.md; AGENTS.md p.3].
 - **RIC-26.** «mediana» o «media» senza la spiegazione fra parentesi la prima volta [AGENTS.md p.4].
@@ -725,6 +725,11 @@ Comportamenti che le fonti scritte non stabiliscono (visti solo nel codice, o no
 
 ### Difetti noti (fallimenti attesi)
 
+- SITO-08: `/regioni`: a 820 e 1280 px l'etichetta finale del grafico della storia («+52,5 mld €») esce di 3–5 px dal grafico e il «€» è tagliato; a 390 px in inglese i titoli lunghi delle guide CPT in «Method and limits» non vanno a capo e allargano le schede oltre il bordo (471 px in 356) [#40].
+- DEB-17: `?scene=holders&…` e `?scene=maturity&…` a 1280 px: la scheda si ferma a circa 216 px dal bordo invece di 96, perché lo scorrimento parte una volta sola prima che i grafici sopra prendano la loro altezza (lo scheletro riserva 60 px in meno per grafico) [#39].
+- PEN-04: a 390×844 il grafico della spesa finisce a 855 px, oltre la prima schermata: l'occhiello sopra il titolo (D9) ha spinto giù la scheda di circa 40 px [#35]. Il README del design system chiede in prima schermata solo intestazione, occhiello, domanda e l'inizio della risposta: se vale quella regola, il controllo va riscritto, non il sito.
+- RIC-06, RIC-23: quando la libreria dei grafici arriva dopo la scheda, la barra del 10% più ricco dice 60,3% e la risposta 60,4%: il ridisegno in `mountCategoryBars` perde la base pubblicata e rifà le quote sul loro totale (D29) [#39; causa nel ritardo introdotto da #44].
+- RIC-18: `/ricchezza?scene=conti&misura=d10&anno=2020` a 390 px: la scheda si ferma a circa 490 px dal bordo invece di 96, perché lo scorrimento si calcola mentre le schede sopra crescono ancora [#39].
 - SITO-34: spazio semplice, non indivisibile, fra cifra e unità: «+55,4 punti» (`/debito-pubblico`, `/europa`), «30.000 €» e «25.820 €» (`/le-mie-tasse`), «100 €» e «1 €» (`/viaggio-di-un-euro`) [#39; #40; #38; #30].
 
 ### Eccezioni dichiarate

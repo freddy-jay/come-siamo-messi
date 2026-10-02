@@ -28,7 +28,8 @@ import {
   startE2E,
   toConfirm,
   toggleEuroSwitch,
-  euroSwitchChecked
+  euroSwitchChecked,
+  knownDefect
 } from "./harness.ts";
 import type { Lang } from "./harness.ts";
 import { E2EError, PROJECT_ROOT } from "./services.ts";
@@ -234,7 +235,9 @@ check(run, "PEN-03", "dopo la frase c'è ESSPROS spiegato fra parentesi e quella
   assert.ok(afterAnswer.includes("Nel bilancio dello Stato ne passa solo una parte."));
 });
 
-check(run, "PEN-04", "a 390×844 il grafico della spesa sta tutto intero e non c'è nessun pulsante nella prima schermata", async ({ open }) => {
+// DIFETTO NOTO [#35]: con l'occhiello sopra il titolo (D9) la scheda scende di circa 40 px e il grafico
+// della spesa finisce a 855 px, oltre la prima schermata di 844.
+knownDefect(run, "PEN-04", "a 390×844 il grafico della spesa sta tutto intero e non c'è nessun pulsante nella prima schermata", async ({ open }) => {
   const page = await open("/pensioni", { width: 390, height: 844 });
   await scrollToTop(page);
   const chart = must(await sliderOf(card(page, "spend")).boundingBox(), "grafico della spesa");
@@ -1468,14 +1471,14 @@ check(run, "LAV-04", "il titolo della scheda dice che cosa mostra il grafico, e 
   assert.ok((await page.locator("#occupati").count()) > 0, "la parola «occupati» esiste nel vocabolario");
 });
 
-toConfirm(run, "LAV-04", "«occupati» porta al vocabolario da «Metodo e limiti», nel piede della scheda", async ({ open, observe }) => {
+// LAV-04 non è più da confermare: il documento dice dove sta il collegamento (in «Metodo e limiti»).
+check(run, "LAV-04", "«occupati» porta al vocabolario da «Metodo e limiti», nel piede della scheda", async ({ open }) => {
   const page = await open("/lavoro");
   const host = await page
     .locator('a.term-link[href="/vocabolario#occupati"]')
     .first()
     .evaluate(node => node.closest("details")?.querySelector("summary")?.textContent.trim() ?? "");
-  observe("dettaglio che porta il collegamento", host);
-  assert.equal(host, "Metodo e limiti");
+  assert.equal(host, "Metodo e limiti", "il dettaglio che porta il collegamento");
 });
 
 check(

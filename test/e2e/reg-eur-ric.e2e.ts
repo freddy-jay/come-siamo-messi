@@ -21,7 +21,10 @@ import {
   toConfirm,
   waitForData,
   toggleEuroSwitch,
-  euroSwitchChecked
+  euroSwitchChecked,
+  knownDefect,
+  delayRequests,
+  isEchartsScript
 } from "./harness.ts";
 import { decodeEuropeSnapshot } from "../../src/site/europe-wire.ts";
 import { E2EError } from "./services.ts";
@@ -1686,15 +1689,25 @@ check(
 
 // La risposta della prima scheda porta la quota del 10% più ricco: la frase in cima dice la mediana
 // e le quote non le ripete (D27), quindi il confronto è fra la barra e la risposta della scheda.
-check(run, "RIC-06", "la barra del 10% più ricco e la risposta della prima scheda dicono la stessa quota, quella pubblicata", async ({ open }) => {
-  const page = await open("/ricchezza");
-  const topText = `${italian(WEALTH_TOP, 1)}%`;
-  assert.equal(plain(await page.locator("#wealth-playground [data-playground-answer] b").innerText()), topText);
-  const aria = plain((await page.locator("#wealth-playground .stage-echart").getAttribute("aria-label")) ?? "");
-  assert.ok(aria.includes(`10% più ricco ${topText}`), aria);
-  const labels = (await textsOf(page.locator("#wealth-playground .stage-echart svg text"))).map(plain);
-  assert.ok(labels.includes(topText), `l'etichetta della barra dice ${topText}: ${labels.join(" | ")}`);
-});
+// DIFETTO NOTO [#39; causa in #44]: quando la libreria dei grafici arriva dopo la scheda, mountCategoryBars
+// (src/site/app/charts.ts) ridisegna senza la base pubblicata e rifà le quote sul loro totale (100,1):
+// la barra dice 60,3% e la risposta 60,4% (D29). La libreria in ritardo rende il difetto ripetibile.
+knownDefect(
+  run,
+  "RIC-06",
+  "la barra del 10% più ricco e la risposta della prima scheda dicono la stessa quota, quella pubblicata, anche con i grafici in ritardo",
+  async ({ open }) => {
+    const page = await open("/ricchezza", { prepare: target => delayRequests(target, isEchartsScript, 800) });
+    // Le barre arrivano con la libreria in ritardo: si leggono dopo che sono disegnate.
+    await page.locator("#wealth-playground .stage-echart svg text").first().waitFor();
+    const topText = `${italian(WEALTH_TOP, 1)}%`;
+    assert.equal(plain(await page.locator("#wealth-playground [data-playground-answer] b").innerText()), topText);
+    const aria = plain((await page.locator("#wealth-playground .stage-echart").getAttribute("aria-label")) ?? "");
+    assert.ok(aria.includes(`10% più ricco ${topText}`), aria);
+    const labels = (await textsOf(page.locator("#wealth-playground .stage-echart svg text"))).map(plain);
+    assert.ok(labels.includes(topText), `l'etichetta della barra dice ${topText}: ${labels.join(" | ")}`);
+  }
+);
 
 // Un anno in cui una fascia manca: se lo snapshot non ne ha, se ne toglie uno dalla risposta che la pagina riceve.
 check(run, "RIC-07", "se una fascia manca in un anno le altre non diventano un nuovo cento per cento e la scheda lo dice", async ({ open }) => {
@@ -2017,7 +2030,9 @@ const SCENE_PROBES: readonly SceneProbe[] = [
   { path: "/ricchezza?scene=quanto&misura=total&anno=2015", card: "#wealth-quanto", expectText: /Totale.*2015|2015/ }
 ];
 
-check(run, "RIC-18", "un indirizzo con ?scene=…&misura=…&anno=… apre il dettaglio e porta alla scheda, con misura e anno scelti", async ({ open }) => {
+// DIFETTO NOTO [#39]: con ?scene=conti a 390 px lo scorrimento si calcola mentre le schede sopra crescono
+// ancora, e la scheda si ferma a circa 490 px dal bordo invece di 96.
+knownDefect(run, "RIC-18", "un indirizzo con ?scene=…&misura=…&anno=… apre il dettaglio e porta alla scheda, con misura e anno scelti", async ({ open }) => {
   for (const probe of SCENE_PROBES) {
     const page = await open(probe.path);
     await settleScroll(page);
@@ -2090,20 +2105,27 @@ check(run, "RIC-22", "fuori dal dettaglio «Altre 5 domande» le domande in vist
   }
 });
 
-check(run, "RIC-23", "la barra del 10% più ricco non ha una quota diversa dalla risposta della scheda, a ogni larghezza e nei due temi", async ({ open }) => {
-  for (const width of WIDTHS) {
-    for (const theme of ["light", "dark"] as const) {
-      const page = await open("/ricchezza", { width, height: HEIGHTS[width], theme });
-      const labels = (await textsOf(page.locator("#wealth-playground .stage-echart svg text"))).map(plain);
-      assert.equal(
-        plain(await page.locator("#wealth-playground [data-playground-answer] b").innerText()),
-        `${italian(WEALTH_TOP, 1)}%`,
-        `${width} ${theme}: la risposta`
-      );
-      assert.ok(labels.includes(`${italian(WEALTH_TOP, 1)}%`), `${width} ${theme}: ${labels.join(" | ")}`);
+// DIFETTO NOTO [#39; causa in #44]: lo stesso di RIC-06, a ogni larghezza e nei due temi.
+knownDefect(
+  run,
+  "RIC-23",
+  "la barra del 10% più ricco non ha una quota diversa dalla risposta della scheda, a ogni larghezza e nei due temi, anche con i grafici in ritardo",
+  async ({ open }) => {
+    for (const width of WIDTHS) {
+      for (const theme of ["light", "dark"] as const) {
+        const page = await open("/ricchezza", { width, height: HEIGHTS[width], theme, prepare: target => delayRequests(target, isEchartsScript, 800) });
+        await page.locator("#wealth-playground .stage-echart svg text").first().waitFor();
+        const labels = (await textsOf(page.locator("#wealth-playground .stage-echart svg text"))).map(plain);
+        assert.equal(
+          plain(await page.locator("#wealth-playground [data-playground-answer] b").innerText()),
+          `${italian(WEALTH_TOP, 1)}%`,
+          `${width} ${theme}: la risposta`
+        );
+        assert.ok(labels.includes(`${italian(WEALTH_TOP, 1)}%`), `${width} ${theme}: ${labels.join(" | ")}`);
+      }
     }
   }
-});
+);
 
 check(run, "RIC-24", "in cima non c'è «Come pubblicato / Rivalutato a oggi», né il mazzo né «Una domanda alla volta»", async ({ open }) => {
   const page = await open("/ricchezza");

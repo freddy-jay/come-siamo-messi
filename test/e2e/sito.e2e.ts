@@ -27,9 +27,10 @@ import {
   waitForData,
   type Lang,
   type SitePage,
-  type Theme
+  type Theme,
+  knownDefect
 } from "./harness.ts";
-import { chartReports, clippedBoxes, perturbAllSnapshots } from "./sito-support.ts";
+import { chartReports, checkHealthyCell, clippedBoxes, perturbAllSnapshots } from "./sito-support.ts";
 import { PROJECT_ROOT } from "./services.ts";
 
 const run = await startE2E();
@@ -198,9 +199,19 @@ async function labelFindings(page: Page, entry: SitePage, width: number): Promis
   return findings.filter(item => !(entry.path === "/" && width === 390 && `${item.where}${item.text}`.includes("sankey")));
 }
 
+// DIFETTI NOTI di SITO-08 su /regioni [#40]: a 820 e 1280 px l'etichetta finale del grafico della storia
+// («+52,5 mld €») esce di 3–5 px dal grafico e il «€» è tagliato; a 390 px in inglese i titoli lunghi delle
+// guide CPT in «Method and limits» non vanno a capo e allargano le schede oltre il bordo.
+const LABEL_DEFECTS: readonly { readonly path: string; readonly lang: Lang; readonly width: number }[] = [
+  { path: "/regioni", lang: "it", width: 820 },
+  { path: "/regioni", lang: "it", width: 1280 },
+  { path: "/regioni", lang: "en", width: 390 }
+];
+
 for (const lang of ALL_LANGS) {
   for (const entry of SITE_PAGES) {
     for (const cell of CELLS) {
+      const defective = LABEL_DEFECTS.some(item => item.path === entry.path && item.lang === lang && item.width === cell.width);
       const title = `${entry.path} (${lang}) a ${cell.label}: nessuna etichetta tagliata nei grafici e nessun testo tagliato nelle scatole`;
       const body = async ({ open }: { readonly open: (path: string, options?: Parameters<typeof openPage>[2]) => Promise<Page> }): Promise<void> => {
         const page = await open(entry.path, { lang, theme: cell.theme, ...sizeFor(cell.width) });
@@ -210,7 +221,8 @@ for (const lang of ALL_LANGS) {
           []
         );
       };
-      check(run, "SITO-08", title, body);
+      if (defective) knownDefect(run, "SITO-08", title, body);
+      else checkHealthyCell(run, "SITO-08", title, body);
     }
   }
 }

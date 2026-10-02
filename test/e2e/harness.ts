@@ -1026,6 +1026,23 @@ export async function routeSnapshot<Name extends SnapshotName>(
   });
 }
 
+// Le richieste che corrispondono arrivano con un ritardo fisso. Serve a rendere ripetibile un
+// difetto che dipende dall'ordine di arrivo (la libreria dei grafici dopo i dati, D33/D35): senza,
+// lo stesso controllo passa o fallisce secondo la velocità della macchina. Va dentro prepare.
+export async function delayRequests(page: Page, matches: (url: URL) => boolean, milliseconds: number): Promise<void> {
+  await page.route(matches, async route => {
+    await new Promise<void>(resolve => {
+      setTimeout(resolve, milliseconds);
+    });
+    await route.continue();
+  });
+}
+
+// La libreria dei grafici, vendorizzata (src/site/echarts.ts, ECHARTS_SRC).
+export function isEchartsScript(url: URL): boolean {
+  return url.pathname === "/vendor/echarts.min.js";
+}
+
 // La richiesta di /data/<name>.json fallisce come un errore di rete (HOME-16, VOC-15). La console
 // della pagina registrerà quel fallimento.
 export async function blockSnapshot(page: Page, name: SnapshotName): Promise<void> {
