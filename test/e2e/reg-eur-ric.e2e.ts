@@ -996,7 +996,66 @@ function percent(value: number): string {
 const EUR_DEBT_YEAR = latestFullYear("debt", "PC_GDP");
 const EUR_DEBT = italyRank("debt", "PC_GDP", EUR_DEBT_YEAR);
 const EUR_DEBT_EU = must(europeValue("debt", "PC_GDP", "EU27_2020", EUR_DEBT_YEAR), "debito UE-27");
-const ORDINALS: Readonly<Record<number, string>> = { 2: "secondo" };
+
+// La frase d'apertura (66c326a7) è la risposta della prima scheda, «Dove spendiamo più e meno degli altri?»:
+// dove l'Italia spende più e dove meno della UE-27, in punti di PIL, sull'ultimo anno in cui l'Italia e la
+// UE-27 hanno tutte e dieci le voci COFOG. Lo scarto è Italia meno UE-27 sulle cifre a un decimale.
+const SPENDING_FUNCTIONS = ["GF01", "GF02", "GF03", "GF04", "GF05", "GF06", "GF07", "GF08", "GF09", "GF10"] as const;
+type SpendingFunction = (typeof SPENDING_FUNCTIONS)[number];
+
+const SPENDING_NAMES: Readonly<Record<SpendingFunction, string>> = {
+  GF01: "servizi pubblici generali",
+  GF02: "difesa",
+  GF03: "ordine pubblico e sicurezza",
+  GF04: "affari economici",
+  GF05: "protezione dell’ambiente",
+  GF06: "abitazioni e servizi collettivi",
+  GF07: "sanità",
+  GF08: "cultura, ricreazione e religione",
+  GF09: "istruzione",
+  GF10: "protezione sociale"
+};
+
+const tenths = (value: number): number => Math.round(value * 10) / 10;
+
+interface LeadSentence {
+  readonly answer: string;
+  readonly context: string;
+}
+
+// «sanità e istruzione», «a, b e c»: i nomi delle voci a pari scarto.
+function joinNames(names: readonly string[]): string {
+  const last = names.at(-1);
+  if (last === undefined || names.length === 1) return names.join("");
+  return `${names.slice(0, -1).join(", ")} e ${last}`;
+}
+
+// La risposta dell'apertura, ricalcolata qui da europe.json senza il codice del sito.
+function expectedLead(): LeadSentence {
+  const complete = Object.keys(europe.series.GF01?.PC_GDP?.["IT"] ?? {})
+    .map(Number)
+    .filter(year => SPENDING_FUNCTIONS.every(fn => europeValue(fn, "PC_GDP", "IT", year) !== null && europeValue(fn, "PC_GDP", "EU27_2020", year) !== null))
+    .sort((a, b) => a - b);
+  const year = must(complete.at(-1), "un anno con tutte e dieci le voci");
+  const gaps = SPENDING_FUNCTIONS.map(fn => ({
+    fn,
+    gap: tenths(tenths(must(europeValue(fn, "PC_GDP", "IT", year), `${fn} Italia`)) - tenths(must(europeValue(fn, "PC_GDP", "EU27_2020", year), `${fn} UE-27`)))
+  })).sort((a, b) => b.gap - a.gap || SPENDING_FUNCTIONS.indexOf(a.fn) - SPENDING_FUNCTIONS.indexOf(b.fn));
+  const top = Math.max(...gaps.map(row => row.gap));
+  const bottom = Math.min(...gaps.map(row => row.gap));
+  assert.ok(top > 0 && bottom < 0, "serve uno scarto positivo e uno negativo per la frase intera");
+  const part = (gap: number, wording: string, unit: string): string => {
+    const functions = gaps.filter(row => row.gap === gap).map(row => row.fn);
+    const each = functions.length > 1 ? " ciascuna" : "";
+    return `${wording} ${joinNames(functions.map(fn => SPENDING_NAMES[fn]))} (${signed(gap, 1)} ${unit}${each})`;
+  };
+  return {
+    answer: `Nel ${year} l’Italia spende più della UE-27 ${part(top, "soprattutto in", "punti percentuali di PIL")} e ${part(bottom, "meno soprattutto in", "punti")}.`,
+    context: "Scarti in punti di PIL: calcolo del portale su dati Eurostat. Più sotto, la classifica dei 27 Stati a partire dal debito pubblico."
+  };
+}
+
+const EUR_LEAD = expectedLead();
 
 check(run, "EUR-01", "l'h1 è la domanda, con l'occhiello della fonte sopra, in italiano e in inglese", async ({ open }) => {
   for (const lang of ["it", "en"] as const) {
@@ -1013,19 +1072,25 @@ check(run, "EUR-01", "l'h1 è la domanda, con l'occhiello della fonte sopra, in 
   }
 });
 
-check(run, "EUR-02", "la prima frase è la risposta in grassetto, con il PIL sciolto la prima volta, scritta dai dati già nell'HTML", async ({ open }) => {
+check(run, "EUR-02", "la prima frase è la risposta in grassetto (dove spendiamo più e meno della UE-27), scritta dai dati già nell'HTML", async ({ open }) => {
   const page = await open("/europa");
   const lead = plain(await page.locator("[data-europe-lead]").innerText());
-  const ordinal = must(ORDINALS[EUR_DEBT.rank], `la posizione ${EUR_DEBT.rank} non è nel test: aggiungila a ORDINALS`);
-  const sentence = `Nel ${EUR_DEBT_YEAR} il debito pubblico italiano vale il ${percent(EUR_DEBT.value)} del prodotto interno lordo (PIL): il ${ordinal} valore più alto tra i ${EUR_DEBT.count} Stati UE (il più alto: ${countryName(EUR_DEBT.topGeo)}).`;
-  assert.ok(lead.startsWith(sentence), `attesa «${sentence}», letta «${lead}»`);
-  assert.ok(lead.includes(`UE-27 nel complesso: ${percent(EUR_DEBT_EU)}`), lead);
-  assert.equal(plain(await page.locator("[data-europe-lead] b").innerText()), sentence, "la risposta è in grassetto");
-  // La risposta è già nell'HTML (D33), scritta dallo snapshot: la stessa frase che la pagina
-  // mostra dopo il caricamento, non un testo di riserva rimasto indietro.
+  assert.ok(lead.startsWith(EUR_LEAD.answer), `attesa «${EUR_LEAD.answer}», letta «${lead}»`);
+  assert.ok(lead.includes(EUR_LEAD.context), `manca «${EUR_LEAD.context}»: ${lead}`);
+  assert.equal(plain(await page.locator("[data-europe-lead] b").innerText()), EUR_LEAD.answer, "la risposta è in grassetto");
+  // La risposta è già nell'HTML (D33), scritta dallo snapshot (npm run build:leads): la stessa frase
+  // che la pagina mostra, non un testo di riserva rimasto indietro.
   const staticHtml = await readFile(new URL("../../public/europa.html", import.meta.url), "utf8");
   const prerendered = must(/<b data-lead="europe">([^<]*)<\/b>/.exec(staticHtml)?.[1], "la risposta nell'HTML statico");
-  assert.equal(plain(prerendered), sentence, "la frase dell'HTML statico è quella dei dati");
+  assert.equal(plain(prerendered), EUR_LEAD.answer, "la frase dell'HTML statico è quella dei dati");
+});
+
+// Il PIL si scioglie la prima volta che compare (AGENTS.md p.4; DEB-03, CRE-02). Era parte di EUR-02: a sé,
+// perché il resto della frase non dipende da lei.
+check(run, "EUR-02", "la prima volta che compare, il PIL è sciolto («prodotto interno lordo»)", async ({ open }) => {
+  const page = await open("/europa");
+  const lead = plain(await page.locator("[data-europe-lead]").innerText());
+  assert.match(lead, /prodotto interno lordo/, `il PIL non è sciolto nella frase d'apertura: ${lead}`);
 });
 
 // La scheda della classifica su /europa e i suoi dettagli (D38): lì stanno anno, misura e tabella.
@@ -1111,35 +1176,56 @@ async function pickMetric(page: Page, value: string): Promise<void> {
   await settle(page);
 }
 
-check(run, "EUR-05", "cambiare «Voce» porta classifica, frase in cima e serie storica alla voce scelta", async ({ open }) => {
-  const page = await open("/europa");
-  const options = await metricOptions(page);
-  assert.equal(plain(await page.locator(`${EUR_RANKING} .playground-controls .field-box > span`).innerText()), "Voce");
-  assert.equal(options.length, 13);
-  let previousLead = plain(await page.locator("[data-europe-lead]").innerText());
-  for (const option of options) {
-    if (option.value === "debt") continue;
-    await pickMetric(page, option.value);
-    assert.ok(isEurMetric(option.value), option.value);
-    const year = Number(await page.locator('select[data-control="year"]').inputValue());
-    const expected = italyRank(option.value, "PC_GDP", year);
+// La posizione scritta sulla riga dell'Italia nelle barre («2», «11=»), letta come numero.
+async function italyPositionInBars(page: Page): Promise<number> {
+  const measure = await measureBars(page);
+  const italyLabel = must(
+    rowLabels(measure).find(label => label.text === "Italia"),
+    "il nome dell'Italia nelle barre"
+  );
+  const position = must(
+    positionLabels(measure).find(label => Math.abs(label.top - italyLabel.top) < 4),
+    "la posizione sulla riga dell'Italia"
+  );
+  return Number.parseInt(position.text, 10);
+}
+
+check(
+  run,
+  "EUR-05",
+  "cambiare «Voce» porta classifica e serie storica alla voce scelta; la frase in cima, che non dipende dalla voce, resta",
+  async ({ open }) => {
+    const page = await open("/europa");
+    const options = await metricOptions(page);
+    assert.equal(plain(await page.locator(`${EUR_RANKING} .playground-controls .field-box > span`).innerText()), "Voce");
+    assert.equal(options.length, 13);
+    // Dal 66c326a7 la frase in cima è la risposta della prima scheda (spesa per funzione) e non segue la
+    // voce della classifica: la scrive npm run build:leads e la pagina non la riscrive.
     const lead = plain(await page.locator("[data-europe-lead]").innerText());
-    assert.notEqual(lead, previousLead, `${option.label}: la frase cambia`);
-    previousLead = lead;
-    assert.ok(lead.includes(percent(expected.value)), `${option.label}: la frase dice ${percent(expected.value)}: ${lead}`);
-    // D38: la cifra dell'Italia sta sulla sua barra e nella tabella dei dettagli; la didascalia nomina la voce.
-    const barTexts = (await textsOf(page.locator(`${EUR_RANKING} [data-bars] svg text`))).map(withoutFlag);
-    assert.ok(barTexts.includes(percent(expected.value)), `${option.label}: la barra dell'Italia dice ${percent(expected.value)}: ${barTexts.join(" | ")}`);
-    assert.equal(await italyCell(page), percent(expected.value), `${option.label}: la riga dell'Italia nella tabella`);
-    assert.ok(plain(await page.locator("[data-ranking-caption]").innerText()).startsWith(option.label), `${option.label}: la classifica`);
-    // Il titolo della scheda storica è una domanda («Com'è cambiato dal 2000?», D38): la voce la nomina
-    // la didascalia sotto il grafico, che si legge anche con la serie chiusa.
-    assert.ok(
-      plain(await page.locator("[data-history-caption]").evaluate(element => element.textContent)).startsWith(option.label),
-      `${option.label}: la serie storica`
-    );
+    assert.ok(lead.startsWith(EUR_LEAD.answer), `la frase d'apertura: ${lead}`);
+    for (const option of options) {
+      if (option.value === "debt") continue;
+      await pickMetric(page, option.value);
+      assert.ok(isEurMetric(option.value), option.value);
+      const year = Number(await page.locator('select[data-control="year"]').inputValue());
+      const expected = italyRank(option.value, "PC_GDP", year);
+      assert.equal(plain(await page.locator("[data-europe-lead]").innerText()), lead, `${option.label}: la frase in cima non cambia con la voce`);
+      // Senza la frase che diceva «il secondo valore più alto», la posizione dell'Italia la dicono le barre.
+      assert.equal(await italyPositionInBars(page), expected.rank, `${option.label}: la posizione dell'Italia sulla sua riga`);
+      // D38: la cifra dell'Italia sta sulla sua barra e nella tabella dei dettagli; la didascalia nomina la voce.
+      const barTexts = (await textsOf(page.locator(`${EUR_RANKING} [data-bars] svg text`))).map(withoutFlag);
+      assert.ok(barTexts.includes(percent(expected.value)), `${option.label}: la barra dell'Italia dice ${percent(expected.value)}: ${barTexts.join(" | ")}`);
+      assert.equal(await italyCell(page), percent(expected.value), `${option.label}: la riga dell'Italia nella tabella`);
+      assert.ok(plain(await page.locator("[data-ranking-caption]").innerText()).startsWith(option.label), `${option.label}: la classifica`);
+      // Il titolo della scheda storica è una domanda («Com'è cambiato dal 2000?», D38): la voce la nomina
+      // la didascalia sotto il grafico, che si legge anche con la serie chiusa.
+      assert.ok(
+        plain(await page.locator("[data-history-caption]").evaluate(element => element.textContent)).startsWith(option.label),
+        `${option.label}: la serie storica`
+      );
+    }
   }
-});
+);
 
 check(run, "EUR-06", "cambiare «Anno» (nei dettagli) porta la classifica a quell'anno", async ({ open }) => {
   const page = await open("/europa");
@@ -1149,7 +1235,8 @@ check(run, "EUR-06", "cambiare «Anno» (nei dettagli) porta la classifica a que
   const expected = italyRank("debt", "PC_GDP", 2020);
   assert.equal(await italyCell(page), percent(expected.value));
   assert.match(plain(await page.locator("[data-ranking-caption]").innerText()), /, 2020: /);
-  assert.match(plain(await page.locator("[data-europe-lead]").innerText()), /^Nel 2020 /);
+  // La frase in cima non dipende dall'anno della classifica (66c326a7): resta l'anno della spesa per funzione.
+  assert.ok(plain(await page.locator("[data-europe-lead]").innerText()).startsWith(EUR_LEAD.answer), "la frase in cima resta quella dei dati");
   // Una voce che non ha l'anno scelto: la pagina passa all'ultimo anno comune.
   await page.locator('select[data-control="year"]').selectOption("2025");
   await pickMetric(page, "pensions");
@@ -1167,14 +1254,16 @@ toConfirm(run, "EUR-06", "il passaggio all'ultimo anno comune dice quale anno e 
   assert.match(announcement, /Anno aggiornato da 2025 a \d{4}: è l’ultimo anno comune disponibile per questa selezione\./);
 });
 
-check(run, "EUR-07", "le pillole della misura (nei dettagli) cambiano classifica e frase; la scelta ha aria-pressed", async ({ open }) => {
+check(run, "EUR-07", "le pillole della misura (nei dettagli) cambiano classifica e didascalia; la scelta ha aria-pressed", async ({ open }) => {
   const page = await open("/europa");
   await pickMetric(page, "GF07");
   await openRankingDetails(page);
   const year = Number(await page.locator('select[data-control="year"]').inputValue());
   const pressed = async (unit: string): Promise<string | null> => page.locator(`[data-europe-unit="${unit}"]`).getAttribute("aria-pressed");
   assert.equal(await pressed("gdp"), "true");
+  // La frase in cima (spesa per funzione, 66c326a7) non segue la misura della classifica: resta uguale.
   const lead = plain(await page.locator("[data-europe-lead]").innerText());
+  assert.ok(lead.startsWith(EUR_LEAD.answer), `la frase d'apertura: ${lead}`);
   await page.locator('[data-europe-unit="spending"]').click();
   await settle(page);
   assert.equal(await pressed("spending"), "true");
@@ -1182,12 +1271,12 @@ check(run, "EUR-07", "le pillole della misura (nei dettagli) cambiano classifica
   const expected = italyRank("GF07", "PC_TOT", year);
   assert.equal(await italyCell(page), percent(expected.value));
   assert.match(plain(await page.locator("[data-ranking-caption]").innerText()), /% della spesa pubblica totale/);
-  assert.notEqual(plain(await page.locator("[data-europe-lead]").innerText()), lead);
+  assert.equal(plain(await page.locator("[data-europe-lead]").innerText()), lead, "la frase in cima non cambia con la misura");
   await page.locator('[data-europe-unit="perCapita"]').click();
   await settle(page);
   assert.equal(await pressed("perCapita"), "true");
   assert.match(plain(await page.locator("[data-ranking-caption]").innerText()), /Euro per abitante/);
-  assert.match(plain(await page.locator("[data-europe-lead]").innerText()), /per abitante/);
+  assert.equal(plain(await page.locator("[data-europe-lead]").innerText()), lead, "e nemmeno con gli euro per abitante");
   assert.match(plain(await page.locator("[data-ranking-caption]").innerText()), /calcolo del portale/);
 });
 
@@ -1354,7 +1443,7 @@ check(run, "EUR-18", "il nome dell'Italia ha lo stesso peso degli altri paesi, a
 check(
   run,
   "EUR-10",
-  "la linea tratteggiata è etichettata UE-27; il valore UE-27 sta nella frase in cima e nella tabella, la scheda non lo ripete sotto le barre",
+  "la linea tratteggiata è etichettata UE-27; il valore UE-27 sta solo nella didascalia della tabella (nei dettagli), la scheda non lo ripete sotto le barre",
   async ({ open }) => {
     const page = await open("/europa");
     const measure = await measureBars(page);
@@ -1363,7 +1452,11 @@ check(
       measure.labels.some(label => label.text === "UE-27"),
       "la linea è etichettata UE-27"
     );
-    assert.ok(plain(await page.locator("[data-europe-lead]").innerText()).includes(`UE-27 nel complesso: ${percent(EUR_DEBT_EU)}`), "la frase in cima");
+    // Dal 66c326a7 la frase in cima parla della spesa per funzione e non cita il debito UE-27.
+    assert.ok(
+      !plain(await page.locator("[data-europe-lead]").innerText()).includes(percent(EUR_DEBT_EU)),
+      "la frase in cima non ripete il valore della classifica"
+    );
     const caption = plain(await page.locator("[data-ranking-caption]").innerText());
     assert.ok(!caption.includes(italian(EUR_DEBT_EU, 1)), `la didascalia non ripete la cifra: ${caption}`);
     assert.equal(await page.locator("[data-benchmark]").count(), 0, "niente riga dello scarto");
@@ -1634,7 +1727,10 @@ check(run, "EUR-19", "la pillola della quota sulla spesa non si vede per debito,
   }
 });
 
-check(run, "EUR-20", "il valore UE-27 non compare tre volte nella prima schermata", async ({ open }) => {
+// Dal 66c326a7 la prima schermata a 390 px è la frase d'apertura e la scheda della spesa per funzione: la
+// classifica sta più sotto e il valore UE-27 del debito non è nella frase. Il controllo guarda quindi tutto
+// ciò che si vede della pagina (dettagli chiusi) e non chiede più che il valore compaia almeno una volta.
+check(run, "EUR-20", "il valore UE-27 della classifica non compare tre volte fra ciò che si vede della pagina", async ({ open }) => {
   for (const lang of ["it", "en"] as const) {
     const page = await open("/europa", { ...FIRST_SCREEN, lang });
     await scrollToTop(page);
@@ -1648,7 +1744,7 @@ check(run, "EUR-20", "il valore UE-27 non compare tre volte nella prima schermat
           const range = document.createRange();
           range.selectNodeContents(node);
           const rect = range.getBoundingClientRect();
-          if (rect.height === 0 || rect.top >= window.innerHeight) continue;
+          if (rect.height === 0) continue;
           const text = (node.textContent ?? "").replaceAll(" ", " ");
           found += text.split(target).length - 1;
         }
@@ -1656,7 +1752,7 @@ check(run, "EUR-20", "il valore UE-27 non compare tre volte nella prima schermat
       },
       lang === "it" ? percent(EUR_DEBT_EU) : `${EUR_DEBT_EU.toFixed(1)}%`
     );
-    assert.ok(count >= 1 && count <= 2, `${lang}: il valore UE-27 compare ${count} volte nella prima schermata`);
+    assert.ok(count <= 2, `${lang}: il valore UE-27 compare ${count} volte fra ciò che si vede della pagina`);
   }
 });
 

@@ -1016,7 +1016,7 @@ for (const lang of ALL_LANGS) {
     async ({ open }) => {
       const prefix = lang === "en" ? "/en" : "";
       const expectedGroups = [
-        ["/#conti", "/previsto-e-speso", "/debito-pubblico", "/pensioni", "/lavoro", "/in-un-grafico"],
+        ["/in-un-grafico", "/#conti", "/previsto-e-speso", "/debito-pubblico", "/pensioni", "/lavoro"],
         ["/le-mie-tasse", "/viaggio-di-un-euro", "/redditi", "/ricchezza", "/disuguaglianza"],
         ["/regioni", "/europa", "/crescita", "/pressione-fiscale"]
         // L'ancora della home in inglese è /en#conti, senza barra (trailingSlash: false, src/site/app/i18n.ts).

@@ -300,8 +300,8 @@ for (const lang of LANG_LIST) {
       const expected = must(inequalityLead(TRANSLATE[lang], LOCALE[lang], inequality), "frase d'apertura");
       const head =
         lang === "it"
-          ? `Nel ${parts.year} l’indice di Gini del reddito in Italia è ${parts.italy}:`
-          : `In ${parts.year} Italy’s income Gini index is ${parts.italy}:`;
+          ? `Nel ${parts.year} (redditi del ${parts.year - 1}) l’indice di Gini dell’Italia è ${parts.italy}:`
+          : `In ${parts.year} (${parts.year - 1} incomes) Italy’s Gini index is ${parts.italy}:`;
       assert.ok(expected.startsWith(head), `la frase dice «${expected}», lo snapshot «${head}»`);
       if (parts.sign !== 0) assert.ok(expected.includes(`(${parts.union})`), `e cita l'UE-27: ${parts.union}`);
       const word =

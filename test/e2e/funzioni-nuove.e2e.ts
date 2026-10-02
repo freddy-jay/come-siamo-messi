@@ -780,7 +780,8 @@ function chartNotesIn(): readonly ChartReading[] {
   const library: unknown = Reflect.get(window, "echarts");
   const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
   const list = (value: unknown): readonly unknown[] => (Array.isArray(value) ? value : []);
-  const pattern = / in (un anno|un trimestre|one year|one quarter)$/;
+  // La nota di /crescita è corta («T2 2020: −12,5%»): niente «in un trimestre», lo dice il nome del grafico.
+  const pattern = / in (un anno|un trimestre|one year|one quarter)$|^[TQ][1-4] \d{4}: \S+%$/;
   const readings: ChartReading[] = [];
   for (const node of document.querySelectorAll("[_echarts_instance_]")) {
     const instance: unknown =
@@ -891,7 +892,7 @@ const growthNote = ((): ExpectedNote => {
   }
   const key = best === null ? undefined : comeVa.gdp.quarters[best.index];
   if (best === null || key === undefined) throw new E2EError("come-va.json: il PIL dell'Italia non scende mai fra due trimestri");
-  return { year: Number(key.slice(0, 4)), text: `${quarterName(key)}: ${sign(best.change)}${italian(Math.abs(best.change), 1)}% in un trimestre` };
+  return { year: Number(key.slice(0, 4)), text: `${quarterName(key)}: ${sign(best.change)}${italian(Math.abs(best.change), 1)}%` };
 })();
 
 // Una nota in italiano sta nel testo uguale all'atteso; in inglese si controlla la forma e l'anno (le parole sono tradotte).
@@ -910,7 +911,7 @@ function assertOneNote(
   if (lang === "it") assert.equal(text, plain(expected.text), `${where}: il testo della nota`);
   else
     assert.ok(
-      text.includes(String(expected.year)) && / in one (year|quarter)$/.test(text),
+      text.includes(String(expected.year)) && (/ in one (year|quarter)$/.test(text) || /^Q[1-4] \d{4}: \S+%$/.test(text)),
       `${where}: la nota inglese dice l'anno ${expected.year}: «${text}»`
     );
   assert.equal(
@@ -1019,13 +1020,13 @@ for (const lang of ["it", "en"] as const) {
     async ({ open }) => {
       const page = await open("/lavoro", { lang, width: 1280, height: 800 });
       await openAllDetails(page);
-      // La didascalia di /lavoro dice «variazione e nota sul grafico sono calcoli del portale», in una frase sola.
+      // La didascalia di /lavoro, su due righe, dice «variazione e nota: calcolo del portale» (66c326a7).
       assertOneNote(
         await pageNotes(page),
         labourNote,
         lang,
         "/lavoro",
-        lang === "it" ? /nota sul grafico sono calcoli del portale/ : /note on the chart are portal calculations/
+        lang === "it" ? /variazione e nota: calcolo del portale/ : /change and note: portal calculations/
       );
       for (const series of ["unemployed", "inactive"] as const) {
         await page.locator(`button[data-series="${series}"]`).click();
