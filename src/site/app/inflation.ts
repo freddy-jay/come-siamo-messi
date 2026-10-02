@@ -35,12 +35,18 @@ export function inflationFactor(ctx: AppContext, year: number): number {
 // dicono (inflationCoverageNote), e le differenze si fanno solo fra anni con la stessa base
 // (samePriceBasis). Questo è il primo anno coperto, per le frasi che lo devono nominare.
 export function inflationCoverageStartYear(ctx: AppContext): number | null {
+  return inflationIndexYears(ctx)[0] ?? null;
+}
+
+// Gli anni che l'indice ISTAT copre, in ordine: il primo e l'ultimo servono alle frasi che dicono
+// perché un anno resta come pubblicato.
+function inflationIndexYears(ctx: AppContext): readonly number[] {
   const index = ctx.state.inflationIndex;
-  if (!index) return null;
-  const years = Object.keys(index)
+  if (!index) return [];
+  return Object.keys(index)
     .map(Number)
-    .filter(year => Number.isFinite(year));
-  return years.length ? Math.min(...years) : null;
+    .filter(year => Number.isFinite(year))
+    .sort((a, b) => a - b);
 }
 
 // Due anni hanno la stessa base di prezzo quando sono tutti e due rivalutati o tutti e due
@@ -85,9 +91,18 @@ export function amountDisclosure(ctx: AppContext, year: number, nominal: number 
   // volta nella scheda (risposta, grafico, nota; D27 ne vuole al più due). Lo si dice a parole.
   if (ctx.state.valueMode === "real" && realFactor(ctx, year) === 1)
     return t`È anche la cifra come pubblicata: il ${year} è l’anno base della rivalutazione, che non la cambia.`;
+  // Un anno che l'indice non copre resta come pubblicato, quindi la cifra sopra è già quella della
+  // fonte: la nota dice il fatto e non la ripete (D27).
+  if (ctx.state.valueMode === "real" && realFactor(ctx, year) === null) {
+    const years = inflationIndexYears(ctx);
+    const first = years[0];
+    const last = years.at(-1);
+    return first === undefined || last === undefined
+      ? t`Il ${year} non si può rivalutare: la cifra resta come pubblicata.`
+      : t`Il ${year} non si può rivalutare: l’indice ISTAT dei prezzi va dal ${first} al ${last}, quindi la cifra resta come pubblicata.`;
+  }
   const published = derived ? t`Calcolo del portale, senza rivalutazione: ${formatValue(nominal)}.` : t`Come pubblicato: ${formatValue(nominal)}.`;
   if (ctx.state.valueMode !== "real") return published;
-  if (realFactor(ctx, year) === null) return `${published} ${t`L’indice ISTAT dei prezzi non copre il ${year}: questo valore resta come pubblicato.`}`;
   return `${published} ${t`Rivalutazione del portale con l’indice ISTAT dei prezzi, in euro del ${ctx.state.inflationBaseYear}.`}`;
 }
 
