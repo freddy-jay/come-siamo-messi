@@ -171,28 +171,42 @@ function renderSpendingExecutionScene(ctx: AppContext, analyses: ExecutionSnapsh
   const realization = data.definitive ? (data.paidCompetence / data.definitive) * 100 : null;
   // La differenza fra le due cifre come le stampa la tappa del percorso, così la sottrazione torna.
   const unspent = asShownCompact(data.definitive) - asShownCompact(data.paidCompetence);
+  const changeShare = data.initial ? (data.variations / data.initial) * 100 : null;
   return {
     title: t`Lo Stato ha speso quanto aveva previsto?`,
     lead: t`Seguiamo i soldi dal piano di inizio anno fino ai pagamenti effettivi.`,
     controls: budgetControls({ rows, year: row.year, categories, isSpesa: true, selection }),
-    // Ogni tappa porta una nota vera: il ripiego "passaggio successivo" descriveva la
-    // freccia e non la cifra sopra, e "dato osservato" sulla sola ultima casella faceva
-    // sembrare previsioni anche le altre.
-    stage: flowMarkup([
-      { label: t`Previsione iniziale`, value: formatCompactMoney(data.initial), note: t`votata dal Parlamento` },
-      {
-        label: t`Variazioni`,
-        value: formatCompactMoney(data.variations, { signed: true }),
-        note: data.variations >= 0 ? t`aggiunte durante l’anno` : t`riduzioni durante l’anno`
-      },
-      { label: t`Previsione definitiva`, value: formatCompactMoney(data.definitive), note: t`dopo le variazioni in corso d’anno` },
-      { label: t`Pagato nell’anno`, value: formatCompactMoney(data.paidCompetence), note: t`uscito davvero dalle casse`, accent: true }
-    ]),
+    caption: t`Legge di bilancio e variazioni in corso d’anno, dal rendiconto MEF; la percentuale è un calcolo del portale.`,
+    // «Le previsioni erano corrette?»: quanto il piano votato a inizio anno è cambiato strada facendo
+    // (D38, una cifra e un grafico). Previsione definitiva e pagato, che la frase d'apertura e la
+    // prima scheda dicono già, stanno nei dettagli: la pagina non li stampa una terza volta.
+    stage: flowMarkup(
+      [
+        { label: t`Previsione iniziale`, value: formatCompactMoney(data.initial), note: t`votata dal Parlamento` },
+        {
+          label: t`Variazioni`,
+          value: formatCompactMoney(data.variations, { signed: true }),
+          note: data.variations >= 0 ? t`aggiunte durante l’anno` : t`riduzioni durante l’anno`,
+          accent: true
+        }
+      ],
+      { sum: true }
+    ),
     readout:
+      metric(
+        t`Variazioni sulla legge di bilancio · ${row.year}`,
+        changeShare !== null && Number.isFinite(changeShare) ? `${changeShare > 0 ? "+" : ""}${decimalFormatter.format(changeShare)}%` : t`n.d.`,
+        t`variazioni in corso d’anno divise per la previsione iniziale su ${scopeLabel}: calcolo del portale`
+      ) +
+      metric(
+        t`Previsione definitiva · ${row.year}`,
+        formatCompactMoney(data.definitive),
+        t`previsione iniziale più variazioni: il tetto di spesa di fine anno`
+      ) +
       metric(
         t`Quota pagata · ${row.year}`,
         realization !== null && Number.isFinite(realization) ? `${decimalFormatter.format(realization)}%` : t`n.d.`,
-        t`pagato diviso previsione definitiva su ${scopeLabel}: calcolo del portale`
+        t`pagato nell’anno (${formatCompactMoney(data.paidCompetence)}) diviso previsione definitiva: calcolo del portale`
       ) +
       metric(
         t`Rimasto sulla carta · ${row.year}`,

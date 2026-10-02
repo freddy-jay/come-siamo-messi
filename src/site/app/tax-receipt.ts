@@ -24,6 +24,22 @@ const euroFormatter = euroFormat(LOCALE_TAG);
 // schermate dalla risposta. Da 1200px il modulo sta accanto allo scontrino e le righe partono
 // tutte aperte: chiuse, lasciavano la colonna dello scontrino più corta di metà di quella accanto.
 const RECEIPT_OPEN_LINES = 5;
+const RECEIPT_OPEN_LINES_PHONE = 4;
+const RECEIPT_WIDE = "(min-width: 768px)";
+
+// La testa della scheda dello scontrino sta fuori dallo scontrino (D38: domanda, risposta, poi la
+// fila dei comandi): l'etichetta, la tua IRPEF e la didascalia, scritte nell'HTML da build-leads per
+// il reddito di partenza. Si riscrivono solo se cambiano, così la pagina non si muove.
+function writeReceiptHead(label: string, total: string, note: string): void {
+  for (const [selector, text] of [
+    ['[data-lead="tax-receipt-label"]', label],
+    ["#tax-total", total],
+    ["#tax-caption", note]
+  ] as const) {
+    const node = document.querySelector(selector);
+    if (node !== null && node.textContent !== text) node.textContent = text;
+  }
+}
 const RECEIPT_SIDE_BY_SIDE = "(min-width: 1200px)";
 
 // Divide un importo in euro interi fra dei pesi, e le parti sommano esattamente all'importo: ognuna
@@ -167,7 +183,11 @@ export function renderTaxReceipt(ctx: AppContext): void {
   // bisogno di riaprirlo: prima lo riapriva a ogni cifra anche dopo che il lettore l'aveva chiuso.
   // La testa dello scontrino è la stessa che build-leads scrive nell'HTML per il reddito di partenza.
   const head = taxReceiptFigure(t, LOCALE_TAG, row.year, income, manual ? whole : null);
-  const folded = lines.slice(RECEIPT_OPEN_LINES);
+  writeReceiptHead(head.label, euroFormatter.format(whole), head.note);
+  // Sul telefono quattro righe aperte invece di cinque: i nomi lunghi vanno su due righe, e la scheda
+  // deve stare in poco più di mezzo schermo (D38).
+  const openLines = window.matchMedia(RECEIPT_WIDE).matches ? RECEIPT_OPEN_LINES : RECEIPT_OPEN_LINES_PHONE;
+  const folded = lines.slice(openLines);
   const showAll = ctx.state.taxReceiptExpanded ?? window.matchMedia(RECEIPT_SIDE_BY_SIDE).matches;
   const renderLine = (item: ReceiptLine): string => {
     const open = ctx.state.taxFocus === item.code;
@@ -219,8 +239,7 @@ export function renderTaxReceipt(ctx: AppContext): void {
     <p class="tax-receipt-empty">${escapeHtml(emptyReceipt)}</p>
   `
       : `
-    <header><h2 class="visually-hidden">${t`Il tuo scontrino`}</h2><p>${escapeHtml(head.label)}</p><b>${euroFormatter.format(whole)}</b><small>${escapeHtml(head.note)}</small></header>
-    <ul>${lines.slice(0, RECEIPT_OPEN_LINES).map(renderLine).join("")}</ul>
+    <ul>${lines.slice(0, openLines).map(renderLine).join("")}</ul>
     ${
       folded.length
         ? `<details class="tax-receipt-more"${showAll ? " open" : ""}><summary>${folded.length === 1 ? t`Un’altra riga dello scontrino` : t`Altre ${folded.length} righe dello scontrino`}</summary><ul>${folded.map(renderLine).join("")}</ul></details>`
@@ -365,6 +384,14 @@ export function renderTaxReceipt(ctx: AppContext): void {
 // precaricato da page-start.ts): le altre pagine non scaricano lo scontrino.
 export function bindTaxReceipt(ctx: AppContext): void {
   const { elements, state } = ctx;
+  // «Cambia il reddito» è un dettaglio chiuso: il collegamento in cima alla pagina (#tax-change) lo apre.
+  const change = document.getElementById("tax-change");
+  if (change instanceof HTMLDetailsElement) {
+    if (window.location.hash === "#tax-change") change.open = true;
+    document.addEventListener("click", event => {
+      if (event.target instanceof Element && event.target.closest('a[href$="#tax-change"]')) change.open = true;
+    });
+  }
   must(elements.taxForm, "#tax-form").addEventListener("submit", event => {
     event.preventDefault();
   });

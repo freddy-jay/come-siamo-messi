@@ -172,11 +172,10 @@ export function taxReceiptFigure(
   income: number = DEFAULT_TAX_INCOME,
   manualAmount: number | null = null
 ): CardFigure {
-  const note = manualAmount === null ? t`stima del portale, divisa come la spesa dello Stato` : t`l’importo scritto da te, diviso come la spesa dello Stato`;
   return {
-    label: t`La tua IRPEF, voce per voce · calcolo del portale sul rendiconto ${year}`,
+    label: manualAmount === null ? t`La tua IRPEF stimata, sul rendiconto ${year}` : t`L’IRPEF scritta da te, sul rendiconto ${year}`,
     value: euroFormat(locale).format(Math.round(manualAmount ?? estimateIrpef(income))),
-    note: `${note} · ${t`tocca una voce per capire che cosa contiene`}`
+    note: t`Divisa come la spesa dello Stato: calcolo del portale. Tocca una voce per vedere che cosa contiene.`
   };
 }
 
@@ -341,6 +340,13 @@ function bandFigure(t: Translate, formatters: MoneyFormatters, band: IncomeBand)
   return tidyLabel(band.label);
 }
 
+// /redditi: la risposta della scheda della tabella (D38), la classe MEF del contribuente a metà
+// classifica con il suo nome ufficiale, la stessa del carosello della home.
+export function incomeCardFigure(t: Translate, formatters: MoneyFormatters, data: IncomeSnapshot): CardFigure | null {
+  const answer = incomeCardAnswer(t, formatters, data);
+  return answer === null ? null : { label: t`${data.taxYear}, la classe del contribuente a metà classifica`, value: answer.value, note: "" };
+}
+
 export function incomeCardAnswer(t: Translate, formatters: MoneyFormatters, data: IncomeSnapshot): CardAnswer | null {
   const median = medianBandIndex(bandCounts(data));
   const band = median === null ? undefined : data.bands[median];
@@ -369,7 +375,7 @@ export interface EuroJourneyLead {
 
 export function euroJourneyLead(t: Translate, { goods }: EuroJourneyLeadInput): EuroJourneyLead {
   return {
-    answer: t`${goods}.`,
+    answer: t`${goods}\u00a0euro su 100.`,
     detail: t`Gli altri ${100 - goods} se ne vanno in quattro tappe.`
   };
 }

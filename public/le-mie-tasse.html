@@ -25,9 +25,9 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=237">
-    <link rel="stylesheet" href="/styles.css?v=237">
-    <script type="module" src="/app.js?v=237"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=245">
+    <link rel="stylesheet" href="/styles.css?v=245">
+    <script type="module" src="/app.js?v=245"></script>
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -99,40 +99,39 @@
           <!-- La frase-risposta per il reddito di partenza (30.000 €) sta già qui: la prima la scrive
                scripts/build-leads.ts, la seconda è la copia di riserva che test/tax-answer.test.ts
                confronta con lo scontrino. tax-receipt.js le riscrive se il lettore cambia il reddito. -->
-          <p><span id="tax-answer"><b data-lead="taxes">Con un reddito di 30.000 € paghi circa 7.100 € di IRPEF (stima del portale).</b> <span>Divisa come la spesa dello Stato, la voce più grande è “Soldi a Regioni e Comuni (dentro c’è la sanità)”: il 16,4%, cioè 1.162 €.</span></span> <a href="#tax-form">Cambia il reddito ↓</a> · <a href="#tax-boundary">Fonte e metodo ↓</a></p>
+          <p><span id="tax-answer"><b data-lead="taxes">Con un reddito di 30.000 € paghi circa 7.100 € di IRPEF (stima del portale).</b> <span>Divisa come la spesa dello Stato, la voce più grande è “Soldi a Regioni e Comuni (dentro c’è la sanità)”: il 16,4%, cioè 1.162 €.</span></span> <a href="#tax-change">Cambia il reddito ↓</a> · <a href="#tax-boundary">Fonte e metodo ↓</a></p>
         </div>
         <div class="tax-receipt-layout">
-          <!-- Lo scontrino viene prima del modulo: la pagina risponde subito con il reddito di
-               esempio e i campi per cambiarlo vengono dopo il fatto. Testo di riserva: la card
-               ha bordo, sfondo e altezza minima, così finché app.js e state-account.json non
-               arrivano il lettore vede che sta caricando e la pagina non si allunga di colpo
-               sotto il dito. L'aria-live non sta qui: copriva tutte e tredici le voci e il
-               lettore di schermo le rileggeva a ogni cifra digitata. Annuncia solo il totale,
-               in #tax-live. -->
+          <!-- La scheda dello scontrino (D38): la domanda, la tua IRPEF (scritta nell'HTML da build-leads),
+               «Cambia il reddito» come unica fila di comandi, le righe, una didascalia e un solo «Dettagli».
+               L'aria-live non sta qui: annuncia solo il totale, in #tax-live. -->
           <div class="tax-receipt-column">
-            <div class="tax-receipt-card">
-              <div class="tax-receipt" id="tax-receipt"><header><h2 class="visually-hidden">Il tuo scontrino</h2><p data-lead="tax-receipt-label">La tua IRPEF, voce per voce · calcolo del portale sul rendiconto 2025</p><b data-lead="tax-receipt-value">7.100 €</b><small data-lead="tax-receipt-note">stima del portale, divisa come la spesa dello Stato · tocca una voce per capire che cosa contiene</small></header><ul class="tax-receipt-skeleton" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ul><p class="tax-receipt-skeleton-more" aria-hidden="true"></p><p class="visually-hidden">Stiamo caricando le righe dello scontrino…</p></div>
+            <article class="tax-receipt-card" aria-labelledby="tax-card-title">
+              <header class="tax-receipt-head"><h2 id="tax-card-title">Dove vanno le tue tasse?</h2><div class="playground-answer"><div><span data-lead="tax-receipt-label">La tua IRPEF stimata, sul rendiconto 2025</span><b id="tax-total" data-lead="tax-receipt-value">7.100 €</b></div></div></header>
+              <details class="card-choose tax-change" id="tax-change">
+                <summary>Cambia il reddito</summary>
+                <form class="tax-inputs" id="tax-form">
+                  <label for="tax-income" class="field-box">
+                    <span>Reddito imponibile annuo</span>
+                    <div class="field-number"><input type="number" id="tax-income" min="0" max="10000000" step="500" value="30000" inputmode="numeric"><b>€</b></div>
+                  </label>
+                  <p class="tax-field-note">Esempio: 30.000&nbsp;€. Scrivi il tuo reddito imponibile.</p>
+                  <button type="button" class="tax-average" id="tax-average">Usa il reddito medio dichiarato (25.820&nbsp;€)</button>
+                  <label for="tax-amount" class="field-box">
+                    <span>IRPEF stimata: puoi correggerla</span>
+                    <div class="field-number"><input type="number" id="tax-amount" min="0" max="10000000" step="50" inputmode="numeric"><b>€</b></div>
+                  </label>
+                  <p class="tax-inputs-note" id="tax-note"></p>
+                </form>
+              </details>
+              <div class="tax-receipt" id="tax-receipt"><ul class="tax-receipt-skeleton" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ul><p class="tax-receipt-skeleton-more" aria-hidden="true"></p><p class="visually-hidden">Stiamo caricando le righe dello scontrino…</p></div>
+              <p class="card-caption" id="tax-caption" data-lead="tax-receipt-note">Divisa come la spesa dello Stato: calcolo del portale. Tocca una voce per vedere che cosa contiene.</p>
               <details class="card-details" id="tax-details">
                 <summary>Dettagli, metodo e fonte</summary>
                 <div class="card-details-body"><p class="tax-borrowed" id="tax-borrowed" hidden></p><div class="card-table" id="tax-table" tabindex="0" role="region" aria-label="Tabella dello scontrino: euro e quota di ogni voce"></div><div class="tax-boundary" id="tax-boundary"></div></div>
               </details>
-            </div>
+            </article>
           </div>
-          <form class="tax-inputs" id="tax-form">
-            <label for="tax-income" class="field-box">
-              <span>Reddito imponibile annuo</span>
-              <div class="field-number"><input type="number" id="tax-income" min="0" max="10000000" step="500" value="30000" inputmode="numeric"><b>€</b></div>
-            </label>
-            <p class="tax-field-note">Esempio: 30.000&nbsp;€. Scrivi il tuo reddito imponibile.</p>
-            <button type="button" class="tax-average" id="tax-average">Usa il reddito medio dichiarato (25.820&nbsp;€)</button>
-            <label for="tax-amount" class="field-box">
-              <span>IRPEF stimata: puoi correggerla</span>
-              <div class="field-number"><input type="number" id="tax-amount" min="0" max="10000000" step="50" inputmode="numeric"><b>€</b></div>
-            </label>
-            <p class="tax-inputs-note" id="tax-note"></p>
-          </form>
-          <!-- Fuori dal form: su mobile la colonna diventa una sola e i contributi restano dopo
-               scontrino e modulo. -->
           <div class="tax-contrib" id="tax-contrib"></div>
         </div>
         <p class="visually-hidden" id="tax-live" role="status" aria-live="polite"></p>

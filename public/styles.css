@@ -1588,10 +1588,9 @@ i.mix-financial { background: var(--stack-3); }
 .tax-receipt-layout {
   display: grid; gap: 20px 48px; align-items: start;
   grid-template-columns: .64fr .36fr;
-  grid-template-areas: "scontrino input" "scontrino contributi";
+  grid-template-areas: "scontrino contributi";
   align-content: start;
 }
-.tax-inputs { grid-area: input; }
 .tax-receipt-column { grid-area: scontrino; min-width: 0; }
 .tax-contrib { grid-area: contributi; }
 .tax-inputs { display: flex; flex-direction: column; gap: 16px; }
@@ -1612,7 +1611,16 @@ i.mix-financial { background: var(--stack-3); }
 .tax-borrowed[hidden] { display: none; }
 /* La scheda dello scontrino: lo scontrino e, sotto, l'unico «Dettagli, metodo e fonte». */
 .tax-receipt-card { border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); box-shadow: var(--elevation-medium); overflow: hidden; }
-.tax-receipt { padding: 24px 24px 12px; }
+.tax-receipt { margin: 0 24px; padding: 0 0 8px; border-top: 2px solid var(--ink); }
+/* La testa della scheda (D38): la domanda in title-2, la tua IRPEF; poi «Cambia il reddito», l'unica
+   fila di comandi, con i tre campi dentro. */
+.tax-receipt-head { padding: 24px 24px 4px; }
+.tax-receipt-head h2 { margin: 0 0 8px; }
+.tax-receipt-head .playground-answer { margin: 0; }
+.tax-change { margin: 0 24px 8px; }
+.tax-change .tax-inputs { padding: 4px 0 16px; }
+.tax-receipt-card > .card-caption { padding-inline: 24px; }
+.tax-receipt-card > .card-details > :is(summary, .card-details-body) { padding-inline: 24px; }
 .tax-receipt-card .tax-boundary { margin: 0; }
 .tax-receipt-card .card-table th[scope="row"] { font-weight: 400; }
 /* La sagoma delle righe, finché state-account.json non arriva: la testa dello scontrino è già
@@ -1622,6 +1630,9 @@ i.mix-financial { background: var(--stack-3); }
 .tax-receipt-skeleton li { height: 63px; border-bottom: 1px solid var(--line); }
 .tax-receipt-skeleton li::before { content: ""; display: block; height: 20px; margin-top: 12px; border-radius: var(--radius); background: var(--track-fill); }
 .tax-receipt-skeleton li:nth-child(n+6) { display: none; }
+@media (max-width: 767px) {
+  .tax-receipt-skeleton li:nth-child(5) { display: none; }
+}
 .tax-receipt-skeleton-more { height: 45px; margin: 0; }
 @media (min-width: 1200px) {
   .tax-receipt-skeleton li:nth-child(n+6) { display: block; }
@@ -1630,10 +1641,6 @@ i.mix-financial { background: var(--stack-3); }
 @media (max-width: 767px) {
   .tax-receipt-skeleton li { height: 72px; }
 }
-.tax-receipt header { padding-bottom: 16px; border-bottom: 2px solid var(--ink); }
-.tax-receipt header p { margin: 0; color: var(--primary); font-size: 14px; font-weight: 700; }
-.tax-receipt header b { display: block; margin-top: 8px; color: var(--primary); font-family: var(--font-display); font-size: clamp(32px, 4vw, 48px); letter-spacing: var(--tracking-narrow); line-height: 1; }
-.tax-receipt header small { color: var(--muted); font-size: 12px; }
 .tax-receipt ul { margin: 0; padding: 8px 0 0; list-style: none; }
 /* Separatore pieno a un pixel: il tratteggio si confondeva con la barra e insieme
    formavano un'unica striscia da 4px. */
@@ -1717,17 +1724,13 @@ i.mix-financial { background: var(--stack-3); }
 /* Le due tappe delle schede leggere stanno nella colonna della scheda, non a tutta larghezza. */
 .execution-summary .flow-steps { width: min(100%, 640px); }
 .playground-light > .playground-stage:has(> .flow-steps) { padding-bottom: 16px; }
-/* Sul telefono le tappe della scheda leggera sono più basse: quattro tappe una sotto l'altra
-   portavano «Voce per voce» oltre lo schermo. */
+/* Sul telefono le tappe della scheda leggera sono più basse, e restano una sotto l'altra. */
 @media (max-width: 767px) {
   .playground-light .flow-steps { gap: 20px; }
   .playground-light .flow-step { padding: 12px 16px; }
-  /* Quattro tappe vanno su due righe da due, nell'ordine di lettura: a sinistra e a destra, poi
-     sotto. La freccia dopo la seconda tappa non c'è: la riga sotto continua da sinistra. */
-  .playground-light .flow-steps:has(> :nth-child(4)) { grid-template-columns: 1fr 1fr; gap: 12px 28px; }
-  .playground-light .flow-steps:has(> :nth-child(4)) > .flow-step:nth-child(odd)::after { content: "→"; inset: 50% -22px auto auto; transform: translateY(-50%); }
-  .playground-light .flow-steps:has(> :nth-child(4)) > .flow-step:nth-child(2)::after { content: none; }
 }
+/* Tappe che si sommano (iniziale + variazioni): fra l'una e l'altra un «+» invece della freccia. */
+.flow-steps.is-sum > .flow-step:not(:last-child)::after { content: "+"; }
 /* Le altre domande dello stesso gruppo, schede-link in fondo alle pagine (.related-questions). */
 .next-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
 .next-grid a { display: block; padding: 20px 24px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); color: inherit; text-decoration: none; transition: transform .18s, border-color .18s, box-shadow .18s; }
@@ -1929,7 +1932,7 @@ dialog h3 { margin-top: 32px; }
   .explorer-intro { grid-template-columns: 1fr; gap: 16px; }
   /* Stessa ragione per lo scontrino: a due colonne su tablet non ci sta né la ricevuta
      né il riquadro dei contributi. */
-  .tax-receipt-layout { grid-template-columns: 1fr; grid-template-areas: "scontrino" "input" "contributi"; gap: 24px; }
+  .tax-receipt-layout { grid-template-columns: 1fr; grid-template-areas: "scontrino" "contributi"; gap: 24px; }
   footer { flex-wrap: wrap; }
   .theme-strip { grid-template-columns: repeat(3, 1fr); }
   .theme-pill:nth-child(3) { border-right: 0; }
@@ -2034,9 +2037,12 @@ dialog h3 { margin-top: 32px; }
   .accounts-section, .analysis-section, .catalog-section, .atlas-section, .coverage-section, .method-section, .connections-section, .taxes-section { padding: var(--section-pad) 16px; }
   /* Spazi stretti sul telefono perché la cifra che risponde alla domanda (la spesa fatta
      a tuo nome) entri nel primo schermo da 844px invece di restare tagliata sulla piega. */
-  .tax-receipt-layout { grid-template-columns: 1fr; grid-template-areas: "scontrino" "input" "contributi"; gap: 20px; }
+  .tax-receipt-layout { grid-template-columns: 1fr; grid-template-areas: "scontrino" "contributi"; gap: 20px; }
   .tax-inputs { position: static; gap: 12px; }
-  .tax-receipt { padding: 16px 20px 16px; }
+  .tax-receipt { margin-inline: 16px; }
+  .tax-receipt-head { padding: 16px 16px 4px; }
+  .tax-change { margin-inline: 16px; }
+  .tax-receipt-card > .card-caption, .tax-receipt-card > .card-details > :is(summary, .card-details-body) { padding-inline: 16px; }
   .tax-receipt-empty { min-height: 440px; }
   .tax-facts-grid { columns: 1; }
   .next-grid { grid-template-columns: 1fr; }
@@ -2395,7 +2401,6 @@ dialog h3 { margin-top: 32px; }
 .income-load-error a { color: var(--primary); font-weight: 700; white-space: nowrap; }
 .income-lead-fallback { display: block; margin-top: 8px; font-size: 14px; color: var(--error-ink); }
 .income-input-error { color: var(--error-ink); }
-.income-empty { border: 1px dashed var(--line-strong); border-radius: var(--radius); padding: 24px; color: var(--muted); text-align: center; }
 .income-result-card { background: var(--surface-dark); color: var(--on-dark); border-radius: var(--radius); padding: 32px; margin-top: 24px; }
 .income-result-card .eyebrow { color: var(--on-dark-accent); }
 .income-result-card h3 strong { display: block; margin: 8px 0; color: var(--on-dark-accent); font: 700 var(--type-hero-figure)/1 var(--font-display); letter-spacing: var(--tracking-narrow); }
@@ -2421,15 +2426,6 @@ dialog h3 { margin-top: 32px; }
 .income-help-details { margin: 8px 0 0; }
 .income-help-details > summary { width: fit-content; min-height: 44px; padding: 10px 0; color: var(--primary); font-weight: 600; cursor: pointer; }
 .income-help-details > .income-note { max-width: var(--measure); margin: 0 0 8px; }
-.income-method { border-top: 1px solid var(--line); padding-top: 32px; }
-.income-method-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 32px; margin-top: 24px; }
-.income-method-grid p, .income-method details p { color: var(--muted); margin: 0; }
-.income-method details { margin: 24px 0; padding: 20px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.income-method summary { min-height: 44px; padding: 10px 0; cursor: pointer; font-weight: 650; }
-.income-method details p { margin-top: 16px; }
-/* .income-method details p (0,2,1) batte .supporting-details > p (0,2,0): senza questa
-   riga le quattro schede del metodo prendevano 16px sopra e zero sotto, al contrario. */
-.income-method .supporting-details > p { margin: 0 0 12px; }
 .income-sources { font-size: 14px; }
 .income-sources p { color: var(--muted); }
 .income-sources a { display: inline-flex; align-items: center; min-height: 44px; margin: 0 24px 0 0; text-underline-offset: 4px; }
@@ -2474,7 +2470,7 @@ dialog h3 { margin-top: 32px; }
   .income-overview { padding: 16px 8px 4px; }
   .income-overview-tools { font-size: 14px; }
   .income-overview-tools .button { padding: 8px 12px; }
-  .income-form, .income-method-grid { grid-template-columns: 1fr; }
+  .income-form { grid-template-columns: 1fr; }
   .income-form .button { width: 100%; }
   .income-result-card { padding: 24px 24px 0; }
   .income-result-card > .card-details { margin-inline: -24px; }
@@ -2980,10 +2976,6 @@ i.mix-financial { background: var(--accent); }
    la infila sotto all'interruttore perde contro .supporting-details, dichiarato dopo. */
 .supporting-details.value-switch-note { margin: -12px 0 24px; }
 .analysis-card .supporting-details .analysis-boundary { margin: 0; padding: 0 0 16px; border: 0; background: transparent; }
-/* .income-method details (riga 1911) dà a ogni <details> di questa sezione 20px di
-   spaziatura e i due bordi: sulle quattro schede del metodo, che ora sono disclosure in
-   griglia, rimetterebbe le scatoline che questa pagina ha appena tolto. */
-.income-method-grid > .supporting-details { margin: 0; padding: 0; border: 0; }
 @media (max-width: 767px) {
   .europe-panel { padding: 12px 8px; }
   .europe-panel > .europe-head { margin: -12px -8px 12px; padding: 12px 8px; }

@@ -62,6 +62,12 @@ function isValueNode(node: HTMLElement): node is ValueNode {
   return "value" in node;
 }
 
+// Un <details>, riconosciuto dalla sua proprietà open: nei test il documento è finto e non ha le
+// classi del DOM.
+function isDetails(node: Element): node is HTMLDetailsElement {
+  return "open" in node;
+}
+
 function isAmountNode(node: HTMLElement): node is AmountNode {
   return "valueAsNumber" in node;
 }
@@ -169,13 +175,14 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
     [35000, 50000],
     [50000, 75000],
     [75000, 100000],
-    [100000, 200000],
-    [200000, null]
+    // Oltre 100 mila una fascia sola: sono meno di 2 contribuenti su 100, e la tabella sul telefono
+    // sta così in poco più di mezzo schermo (D38). Le 34 classi MEF sono nei dettagli.
+    [100000, null]
   ] as const;
   const broadBands: readonly BandRow[] = [
     { label: "≤ 0\u00a0€", indices: [0, 1, 2] },
     ...broadRanges.map(([lower, upper]) => ({
-      label: upper === null ? t`oltre ${money(200000)}` : t`${lower / 1000}–${upper / 1000}\u00a0mila\u00a0€`,
+      label: upper === null ? t`oltre ${money(lower)}` : t`${lower / 1000}–${upper / 1000}\u00a0mila\u00a0€`,
       indices: data.bands.flatMap((band, i) =>
         band.lower !== null && band.lower >= lower && band.upper !== 0 && (upper === null || (band.upper !== null && band.upper <= upper)) ? [i] : []
       )
@@ -346,7 +353,7 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
         .join("") +
       "</tr></tfoot></table>";
     // La legenda dichiara i due estremi della scala di colore: senza, il lettore non può
-    // sapere che cosa significa il blu più scuro, e il massimo cambia fra 9 fasce e 34 classi.
+    // sapere che cosa significa il blu più scuro, e il massimo cambia fra 8 fasce e 34 classi.
     tableRoot.setAttribute("aria-busy", "false");
     tableRoot.setAttribute("data-income-mobile-cohort", distributionCohort);
     detail.setAttribute("aria-pressed", String(detailed));
@@ -354,7 +361,7 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
     // Il contenitore .income-axes è il genitore diretto; il guard serve al finto DOM dei test.
     const axes: MaybeClassed | null = tableRoot.parentElement;
     if (axes?.classList) axes.classList.toggle("is-detailed", detailed);
-    detail.textContent = detailed ? t`Torna alle 9 fasce` : t`Mostra tutte le 34 classi MEF`;
+    detail.textContent = detailed ? t`Torna alle 8 fasce` : t`Mostra tutte le 34 classi MEF`;
   }
 
   tableRoot.addEventListener("click", event => {
@@ -446,6 +453,11 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
       </article>`;
   }
 
+  // Fonte e metodo stanno nel «Dettagli» della tabella (D38): il collegamento in cima alla pagina lo apre.
+  const methodDetails = document.getElementById("fonti-redditi");
+  document.querySelector('a[href="#fonti-redditi"]')?.addEventListener("click", () => {
+    if (methodDetails && isDetails(methodDetails)) methodDetails.open = true;
+  });
   renderLead();
   renderTable();
   const controls: readonly ControlNode[] = [distributionAge, detail, amount, age, pageNode("income-submit")];

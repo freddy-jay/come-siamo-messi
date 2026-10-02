@@ -24,9 +24,9 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=237">
-    <link rel="stylesheet" href="/styles.css?v=237">
-    <script type="module" src="/app.js?v=237"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=245">
+    <link rel="stylesheet" href="/styles.css?v=245">
+    <script type="module" src="/app.js?v=245"></script>
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/euro-journey.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -101,7 +101,7 @@
             <h1>Di 100 euro del tuo lavoro, quanti arrivano nel carrello?</h1>
           </div>
           <!-- La frase la scrive scripts/build-leads.ts dallo snapshot (npm run build:leads); app.js la riscrive solo se lo snapshot arrivato dice altro. -->
-          <p data-euro-lead><b data-lead="euro-journey">45.</b> <span data-lead="euro-journey-detail">Gli altri 55 se ne vanno in quattro tappe.</span></p>
+          <p data-euro-lead><b data-lead="euro-journey">45 euro su 100.</b> <span data-lead="euro-journey-detail">Gli altri 55 se ne vanno in quattro tappe.</span></p>
         </div>
         <div id="viaggio" data-euro-journey aria-busy="true"><p class="visually-hidden">Caricamento dei dati Eurostat…</p>
           <article class="analysis-playground playground-split playground-light" id="journey-coins" aria-labelledby="journey-coins-title">
@@ -113,7 +113,7 @@
               <li class="journey-step" data-step="consumption"><span class="journey-step-name">IVA e accise</span><b class="journey-step-count" data-lead="coins-step-consumption">−8</b><span class="journey-step-dots" aria-hidden="true" data-lead="coins-dots-consumption">●●●●●●●●</span></li>
               <li class="journey-step" data-step="goods"><span class="journey-step-name">Nel carrello</span><b class="journey-step-count" data-lead="coins-step-goods">45</b><span class="journey-step-dots" aria-hidden="true" data-lead="coins-dots-goods">●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●</span></li>
             </ol></div>
-            <p class="card-caption"><span data-lead="coins-range">Stipendio basso 52 · alto 39 su 100.</span> Ogni pallino è un euro; calcolo del portale su dati Eurostat.</p>
+            <p class="card-caption"><span data-lead="coins-range">Stipendio basso: 52 su 100. Stipendio alto: 39.</span> Ogni pallino è un euro; calcolo del portale su dati Eurostat.</p>
             <details class="card-details" id="journey-coins-details"><summary>Dettagli, metodo e fonte</summary><div class="card-details-body" data-coins-details></div></details>
           </article>
           <article class="analysis-playground playground-split playground-light" id="journey-carts" aria-labelledby="journey-carts-title">

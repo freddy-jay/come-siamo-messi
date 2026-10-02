@@ -160,7 +160,7 @@ void test("la pagina delle tasse espone lo scontrino e le sue avvertenze", async
 // titolo era «Dove finiscono le mie tasse?», sul telefono tre comandi stavano fra il titolo e la
 // cifra che risponde, e il totale era la spesa a tuo nome (IRPEF più prestito), che non tornava
 // con la frase.
-void test("il titolo di /le-mie-tasse è la domanda del menu, e lo scontrino viene prima del modulo", async () => {
+void test("il titolo di /le-mie-tasse è la domanda del menu, e la scheda dello scontrino apre con la cifra", async () => {
   const question = "Dove vanno le mie tasse?";
   const nav = await readFile(new URL("../src/site/app/nav.ts", import.meta.url), "utf8");
   assert.match(nav, new RegExp(`href: "/le-mie-tasse",[\\s\\S]{0,160}question: t\`${question.replace(/[?]/g, "\\?")}\``), "la domanda è quella di NAV_LINKS");
@@ -170,13 +170,18 @@ void test("il titolo di /le-mie-tasse è la domanda del menu, e lo scontrino vie
   ] as const) {
     const html = await readFile(new URL(page, import.meta.url), "utf8");
     assert.equal(/<h1[^>]*>([^<]*)<\/h1>/.exec(html)?.[1], title, `${page}: il titolo è la domanda del menu`);
-    const order = ['id="tax-answer"', 'id="tax-receipt"', 'id="tax-borrowed"', 'id="tax-form"', 'id="tax-contrib"'].map(id => html.indexOf(id));
-    assert.ok(!order.includes(-1), `${page}: risposta, scontrino, riga del prestito, modulo e contributi ci sono tutti`);
+    // La scheda dello scontrino (D38): la tua IRPEF in testa, poi «Cambia il reddito» (i tre campi,
+    // chiusi), poi le righe e nei dettagli la riga del prestito; i contributi dopo la scheda.
+    const order = ['id="tax-answer"', 'id="tax-total"', 'id="tax-change"', 'id="tax-form"', 'id="tax-receipt"', 'id="tax-borrowed"', 'id="tax-contrib"'].map(
+      id => html.indexOf(id)
+    );
+    assert.ok(!order.includes(-1), `${page}: risposta, cifra, comandi, scontrino, riga del prestito e contributi ci sono tutti`);
     assert.deepEqual(
       order,
       [...order].sort((left, right) => left - right),
-      `${page}: la risposta, poi lo scontrino e la riga del prestito, poi il modulo`
+      `${page}: la risposta, la cifra, «Cambia il reddito», lo scontrino e la riga del prestito, poi i contributi`
     );
+    assert.match(html, /<details class="card-choose tax-change" id="tax-change">/, `${page}: i tre campi stanno dietro «Cambia il reddito»`);
   }
   // La frase dice la stima come stima, e della voce più grande dà quota ed euro, gli stessi della
   // prima riga. Il totale in grande è la tua IRPEF: la parte presa in prestito sta in una riga sua,
@@ -192,7 +197,7 @@ void test("il titolo di /le-mie-tasse è la domanda del menu, e lo scontrino vie
     receipt,
     /la voce più grande è “[^`]*”: \$\{numberArticle\(largestShare\)\}\$\{decimalFormatter\.format\(largestShare\)\}%, cioè \$\{euroFormatter\.format\(largest\.euros\)\}\./
   );
-  assert.match(receipt, /<header>[\s\S]*?<b>\$\{euroFormatter\.format\(whole\)\}<\/b>[\s\S]*?<\/header>/, "il totale dello scontrino è la tua IRPEF");
+  assert.match(receipt, /writeReceiptHead\(head\.label, euroFormatter\.format\(whole\), head\.note\)/, "il totale dello scontrino è la tua IRPEF");
   assert.match(receipt, /<b>\$\{euroFormatter\.format\(item\.euros\)\}<\/b>/, "ogni riga mostra la sua parte della tua IRPEF");
   assert.match(receipt, /le spese autorizzate a tuo nome superano la tua IRPEF di circa \$\{euroFormatter\.format\(borrowed\)\} \(calcolo del portale\)\./);
 });
