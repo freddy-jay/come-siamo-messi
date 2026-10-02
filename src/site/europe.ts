@@ -216,12 +216,14 @@ export function mountEuropeComparison(root: HTMLElement, wire: EuropeWireSnapsho
   // misura, l'anno) nei menu nuovi. Appesi al contenitore, escono dal DOM con lui.
   const host = document.createElement("div");
   root.replaceChildren(host);
+  // La classifica è una scheda del sito (D26): la testa ha la domanda e, sotto, la risposta in
+  // primary; prima la risposta stava fuori, in un riquadro tinto con la riga laterale, l'ultimo
+  // rimasto nel sito.
   host.innerHTML = `
-    <div class="europe-answer" data-answer data-output></div>
     <p class="europe-announcement" role="status" data-announcement></p>
     <div class="europe-visuals"><section class="europe-panel europe-ranking" id="${escapeHtml(panelId)}-classifica">
+        <header class="playground-head europe-head" data-output><div><h2 data-heading></h2><div class="europe-answer" data-answer></div></div></header>
         <div data-output>
-          <div class="europe-chart-heading"><h2 data-heading></h2></div>
           <p class="europe-chart-hint" data-ranking-subject></p>
           <p class="europe-chart-hint" data-ranking-note></p>
           <p class="europe-chart-hint europe-benchmark" data-benchmark></p>

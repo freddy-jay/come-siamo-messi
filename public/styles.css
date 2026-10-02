@@ -909,14 +909,14 @@ html.nav-locked { overflow: hidden; }
 .explorer-intro :is(h2, h3), .history-copy h3, .income-page h2, .vocabulary-group h2, .vocabulary-method h2 {
   font: 700 var(--type-title-1)/1.02 var(--font-display); letter-spacing: var(--tracking-narrow); text-wrap: balance;
 }
-.analysis-card :is(h2, h3), .driver-head h3, .playground-head :is(h2, h3), .detail-copy h3, dialog h2, .account-head h2, .income-page .income-overview h2 {
+.analysis-card :is(h2, h3), .driver-head h3, .playground-head :is(h2, h3), .europe-history-panel > summary, .detail-copy h3, dialog h2, .account-head h2, .income-page .income-overview h2 {
   font: 700 var(--type-title-2)/1.1 var(--font-display); letter-spacing: var(--tracking-narrow); text-wrap: balance;
 }
 .question-slide h2, .inflation-panel :is(h2, h3), .tax-facts-grid h3, .atlas-card h3, .connection-card h3, .vocabulary-entry h3 {
   font: 700 var(--type-title-3)/1.15 var(--font-display); letter-spacing: var(--tracking-short); text-wrap: balance;
 }
 .next-grid h3, .tax-contrib h2, .detail-breakdown h4, .dataset-card h3, .empty-state h3, dialog h3,
-.europe-chart-heading h2, .europe-history-panel > summary, .page-detail > summary, .income-row-panel-head h3,
+.page-detail > summary, .income-row-panel-head h3,
 .account-ledger-group h3, .next-chapter a {
   font: 700 var(--type-title-4)/1.2 var(--font-display); letter-spacing: var(--tracking-short); text-wrap: balance;
 }
@@ -2023,21 +2023,21 @@ dialog h3 { margin-top: 32px; }
 .europe-country-picker label { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; }
 .europe-country-picker input { width: 20px; height: 20px; accent-color: var(--primary); }
 
-/* Il riquadro della risposta sta in colonna unica fino ai 1000px: sul telefono due colonnine da
-   115px spezzavano l'etichetta accanto al numero. Il numero è il protagonista, la posizione in
-   classifica è un dato di contorno: sotto i 1000px il numero era solo il 13% più grande della
-   classifica e l'occhio prendeva prima la classifica. */
-.europe-answer { display: grid; grid-template-columns: 1fr; gap: 16px; margin: 16px 0; padding: 16px; background: var(--surface-soft); border-left: var(--callout-rule) solid var(--primary); border-radius: 0 var(--radius) var(--radius) 0; }
+/* La classifica è una scheda del sito (D26): la testa (.playground-head) porta la domanda e la
+   risposta, separata dal resto da un filo che va da bordo a bordo; il margine negativo annulla
+   quello del pannello. Il riquadro tinto con la riga laterale (il vecchio AnswerCard) non c'è più. */
+.europe-panel > .europe-head { margin: -16px -16px 16px; padding: 16px; align-items: start; }
+.europe-head > div { flex: 1; min-width: 0; }
+/* La risposta sta in colonna unica fino ai 992px: sul telefono due colonnine da 115px spezzavano
+   l'etichetta accanto al numero. Il numero è il protagonista, la posizione in classifica è un dato
+   di contorno. */
+.europe-answer { display: grid; grid-template-columns: 1fr; gap: 16px; margin: 16px 0 0; }
 .europe-result-main > span, .europe-result-context > span { display: block; font-size: 14px; color: var(--muted); }
 /* Il numero grande è la risposta, primaria come ogni risposta del sito: qui il colore dice
    "risposta", non "Italia". L'azzurro dell'Italia sta nelle linee, nelle barre e nelle pastiglie. */
 .europe-result-main > strong { display: block; color: var(--primary); font-family: var(--font-display); font-size: var(--type-answer); line-height: 1.1; margin: 8px 0; }
 .europe-result-context > strong { display: block; color: var(--ink); font-size: 20px; line-height: 1.2; margin: 4px 0; }
 .europe-result-note { grid-column: 1 / -1; font-size: 14px; color: var(--muted); margin: 0; }
-.europe-chart-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-/* Il titolo sta nei primi 44px della riga, alla stessa altezza del titolo della scheda accanto;
-   il campo dell'anno, più alto, scende sotto. */
-.europe-chart-heading h2 { min-height: 44px; margin: 0; display: flex; align-items: center; }
 /* Il trattino della frase è il campione della linea di riferimento nel grafico: stesso grigio
    degli aggregati (AGGREGATE_COLOR in europe-model.js), altrimenti la frase promette una linea
    blu che nel grafico non c'è più. */
@@ -2057,6 +2057,7 @@ dialog h3 { margin-top: 32px; }
    tabelle) la classifica restava vuota per quasi metà della sua altezza (935px a 1280px). */
 @media (min-width: 992px) {
   .europe-answer { grid-template-columns: 1fr 2fr; }
+  .europe-panel > .europe-head { margin: -24px -24px 24px; padding: 24px 24px 16px; }
 }
 
 /* --- pagina Europa (e riquadro europeo dentro /debito-pubblico): correzioni della critica --- */
@@ -2475,7 +2476,6 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
    debito-pubblico.html) è la struttura che europe.js disegna, una riga di testo per riga, con la
    risposta e le barre nel colore delle sagome. */
 [data-europe][aria-busy="true"] :is(.europe-answer, .europe-bars, .europe-history) {
-  border-left-color: transparent;
   background: linear-gradient(100deg, var(--track-fill) 30%, var(--grid) 50%, var(--track-fill) 70%);
   background-size: 300% 100%;
   animation: skeleton-sweep 1.5s linear infinite;
@@ -2754,6 +2754,7 @@ i.mix-financial { background: var(--accent); }
 .income-method-grid > .supporting-details { margin: 0; padding: 0; border: 0; }
 @media (max-width: 767px) {
   .europe-panel { padding: 12px 8px; }
+  .europe-panel > .europe-head { margin: -12px -8px 12px; padding: 12px 8px; }
   .playground-head { gap: 16px; }
 }
 
