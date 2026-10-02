@@ -1406,6 +1406,9 @@ a.term-link { padding-block: 12px; }
 :is(.playground-split, .europe-panel) > .playground-foot > .card-boundary { flex: 1 1 100%; margin: 0; color: var(--ink-secondary); font-size: 14px; line-height: 1.5; }
 /* «apri la serie ↗» non si spezza: la freccia da sola a capo non dice più che cosa apre. */
 .playground-split > .playground-foot a { white-space: nowrap; }
+/* Dentro «Metodo e limiti» i link sono titoli di documenti, lunghi: vanno a capo. Con la regola qui
+   sopra, a 390px in inglese i titoli delle guide CPT su /regioni allargavano la scheda a 464px. */
+.playground-split > .playground-foot .card-method a { white-space: normal; overflow-wrap: anywhere; }
 /* Il grafico non va oltre i 1020px (.stage-echart): da 768px tutta la scheda tiene quella colonna,
    così risposta, fila degli anni, grafico, cifre di contorno, interruttore e piede partono dallo
    stesso bordo sinistro. Prima la fila degli anni delle barre e il piede stavano sul bordo della
