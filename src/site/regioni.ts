@@ -516,14 +516,14 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
     const revenue = years.map((_, k) => billions(must(region.revenue.total[k], `entrate di ${region.code} all'indice ${k}`)));
     const spending = years.map((_, k) => billions(must(region.spending.total[k], `spese di ${region.code} all'indice ${k}`)));
     const theme = siteTheme();
-    el(historyCard.article, "[data-title]").textContent = t`${region.name}: com’è cambiato dal ${firstYear}?`;
+    el(historyCard.article, "[data-title]").textContent = t`${region.name} dal ${firstYear}`;
     const value = residual(region, index);
     // La risposta è il residuo dell'anno scelto (D38: il grafico disegna solo quello). Entrate e
     // spese, da cui esce il residuo, stanno nei dettagli.
     figures(
       historyCard,
       {
-        label: t`${year}, residuo fiscale: ${value >= 0 ? t`versa più di quanto riceve` : t`riceve più di quanto versa`}`,
+        label: t`Residuo ${year}: ${value >= 0 ? t`versa più di quanto riceve` : t`riceve più di quanto versa`}`,
         value: mld(value, true),
         note: ""
       },
@@ -540,7 +540,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
         }
       ]
     );
-    historyCard.caption.textContent = t`Residuo per anno, in miliardi di euro dell’anno: calcolo del portale sui CPT. Tocca un anno per sceglierlo.`;
+    historyCard.caption.textContent = t`Residuo per anno, miliardi di euro dell’anno, calcolo del portale sui CPT. Tocca un anno.`;
     historyCard.notes.innerHTML = `<p class="chart-note">${escapeHtml(inflationSentence())}</p>`;
     historyCard.chart.setAttribute("aria-label", t`${region.name}: residuo fiscale dal ${firstYear} al ${lastYear}. I valori sono nella tabella.`);
     // L'etichetta del punto attivo non deve mai finire sul segmento che entra nel punto:

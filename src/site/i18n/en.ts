@@ -1178,9 +1178,9 @@ export const EN: Readonly<Record<string, string>> = {
   "Quali territori versano più di quanto ricevono?": "Which territories pay in more than they receive?",
   "Di più: com’è cambiato ogni territorio dal {0}": "More: how each territory has changed since {0}",
   "Altre domande sulle regioni": "Other questions about the regions",
-  "{0}, residuo fiscale: {1}": "{0} residual: {1}",
-  "Residuo per anno, in miliardi di euro dell’anno: calcolo del portale sui CPT. Tocca un anno per sceglierlo.":
-    "Residual by year, € bn of each year: portal calculation on CPT data. Tap a year to choose it.",
+  "Residuo {0}: {1}": "{0} residual: {1}",
+  "Residuo per anno, miliardi di euro dell’anno, calcolo del portale sui CPT. Tocca un anno.":
+    "Residual by year, € bn of each year, portal calculation on CPT data. Tap a year.",
   "Solo il bilancio dello Stato, {0}, come lo pubblica BDAP: non la spesa pubblica totale, quindi non si confronta con il residuo.":
     "Only the State budget, {0}, as published by BDAP: not total public spending, so it cannot be compared with the residual.",
   "Le regioni grandi spendono di più perché hanno più abitanti.": "Large regions spend more because they have more inhabitants.",
@@ -1188,7 +1188,7 @@ export const EN: Readonly<Record<string, string>> = {
   "per vedere com’è cambiata dal {0}.": "to see how it has changed since {0}.",
   Residuo: "Residual",
   "{0} su {1}": "{0} of {1}",
-  "{0}: com’è cambiato dal {1}?": "{0}: how has it changed since {1}?",
+  "{0} dal {1}": "{0} since {1}",
   "Entrate pubbliche nella regione": "Public revenue in the region",
   "{0}, settore PA consolidato": "{0}, consolidated general government",
   "Spese pubbliche nella regione": "Public spending in the region",
