@@ -48,6 +48,8 @@ const PAGE_MODULE_ALLOWANCE: Readonly<Record<string, number>> = {
   "/app/catalog.js": 5 * KB,
   "/app/debt.js": 7 * KB,
   "/app/execution.js": 2 * KB,
+  // /disuguaglianza (2 ottobre 2026): app/inequality.js con inequality-model.js, 6,4 KB.
+  "/app/inequality.js": 7 * KB,
   "/app/pensions-workers.js": 11 * KB,
   "/app/tax-receipt.js": 6 * KB,
   "/app/wealth.js": 16 * KB,

@@ -147,6 +147,15 @@ export const NAV_LINKS = [
     label: t`Ricchezza`,
     question: t`Quanto sono ricche le famiglie italiane?`,
     blurb: t`Patrimonio per decili e dove ti collochi, con i conti distributivi della Banca d’Italia.`
+  },
+  {
+    // Accanto a redditi e ricchezza: chi si chiede dove si colloca chiede anche quanto sono lontani
+    // gli altri. Il confronto europeo c'è, ma la domanda della pagina è sull'Italia.
+    href: "/disuguaglianza",
+    group: "tu",
+    label: t`Disuguaglianza`,
+    question: t`Quanto è diseguale l’Italia?`,
+    blurb: t`Indice di Gini del reddito e persone a rischio di povertà, Italia contro l’Unione europea e i 27 Stati. Dati Eurostat (EU-SILC).`
   }
 ] as const satisfies readonly NavLink[];
 

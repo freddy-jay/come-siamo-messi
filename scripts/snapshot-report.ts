@@ -22,6 +22,7 @@ import {
   isExecutionSnapshot,
   isEuropeWireSnapshot,
   isHouseholdsSnapshot,
+  isInequalitySnapshot,
   isIncomeSnapshot,
   isInflationSnapshot,
   isPensionsSnapshot,
@@ -56,7 +57,8 @@ export const SNAPSHOT_FILES = [
   "come-va.json",
   "euro-journey.json",
   "territorial-accounts.json",
-  "state-spending-regions.json"
+  "state-spending-regions.json",
+  "inequality.json"
 ] as const;
 
 export type SnapshotFile = (typeof SNAPSHOT_FILES)[number];
@@ -215,6 +217,14 @@ export function summarizeSnapshot(file: SnapshotFile, value: unknown): SnapshotS
     case "state-spending-regions.json": {
       if (!isStateSpendingRegionsSnapshot(value)) throw shapeError(file);
       return { file, acquiredAt: value.source.retrievedAt, period: `${value.years[0] ?? "n.d."}-${value.years.at(-1) ?? "n.d."}` };
+    }
+    case "inequality.json": {
+      if (!isInequalitySnapshot(value)) throw shapeError(file);
+      return {
+        file,
+        acquiredAt: value.source.retrievedAt,
+        period: `Gini ${value.coverage.giniStartYear}-${value.coverage.giniLatestYear}, rischio di povertà ${value.coverage.povertyStartYear}-${value.coverage.povertyLatestYear}`
+      };
     }
     default:
       return assertNever(file, "snapshot");

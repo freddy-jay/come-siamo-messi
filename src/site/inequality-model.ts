@@ -4,7 +4,6 @@
 // nell'HTML, e i test in Node. Le frasi prendono t e la lingua da chi chiama, come in
 // pensions-model.ts. Ogni calcolo del portale (la differenza con l'UE-27, la posizione) sta qui,
 // una volta sola, e la pagina lo dichiara accanto alla cifra.
-import { countryName } from "./europe-lead.ts";
 import type { CardFigure } from "./leads.ts";
 import { MINUS, numberFormat, type NumberFormat } from "./text.ts";
 import type { InequalityPoint, InequalitySnapshot, Translate } from "./types.ts";
@@ -78,12 +77,12 @@ export function rankingYears(data: InequalitySnapshot): readonly number[] {
   return data.gini.italy.map(point => point.year);
 }
 
-// La classifica breve della scheda: i primi tre, l'Italia con lo Stato prima e quello dopo, e
-// l'ultimo, nell'ordine vero; dove la classifica salta delle righe, una riga «…» dice quante.
+// La classifica breve della scheda: i primi tre, l'Italia e l'ultimo, nell'ordine vero (con
+// around > 0 anche gli Stati accanto all'Italia: a 390px la scheda supererebbe i 675px di D38); dove la classifica salta delle righe, una riga «…» dice quante.
 // La classifica intera sta nella tabella dei dettagli.
 export type RankingLine = { readonly kind: "row"; readonly row: InequalityRankedRow } | { readonly kind: "gap"; readonly count: number };
 
-export function shortRanking(rows: readonly InequalityRankedRow[], top = 3, around = 1): readonly RankingLine[] {
+export function shortRanking(rows: readonly InequalityRankedRow[], top = 3, around = 0): readonly RankingLine[] {
   const italy = rows.findIndex(row => row.geo === ITALY);
   const keep = new Set<number>();
   for (let index = 0; index < Math.min(top, rows.length); index += 1) keep.add(index);
@@ -100,9 +99,11 @@ export function shortRanking(rows: readonly InequalityRankedRow[], top = 3, arou
   return lines;
 }
 
-// Il nome dello Stato nella lingua della pagina (EL è la Grecia), come su /europa.
+// Il nome dello Stato nella lingua della pagina, come su /europa (countryName in europe-lead.ts):
+// EL è il codice Eurostat della Grecia, GR quello ISO che il browser conosce. Scritto qui per non
+// portare sulla pagina il modello europeo intero per una riga.
 export function stateName(locale: string, geo: string): string {
-  return countryName(locale, geo);
+  return new Intl.DisplayNames([locale], { type: "region" }).of(geo === "EL" ? "GR" : geo) ?? geo;
 }
 
 // --- le risposte delle schede --------------------------------------------------------------------
@@ -152,11 +153,14 @@ export function rankCardFigure(t: Translate, data: InequalitySnapshot): CardFigu
   return year === undefined ? null : rankFigure(t, giniRanking(data, year));
 }
 
-// La differenza dell'Italia dall'UE-27 detta in parole, con il segno vero (− U+2212): «1,8 punti
-// sopra l'UE-27». Calcolo del portale, dalle cifre mostrate.
-export function gapText(t: Translate, format: NumberFormat, gap: number): string {
-  if (gap === 0) return t`uguale all’UE-27`;
-  return gap > 0 ? t`${format.format(gap)} punti sopra l’UE-27` : t`${format.format(Math.abs(gap))} punti sotto l’UE-27`;
+// La didascalia della classifica: che cosa vuol dire primo, e chi ha fatto le posizioni.
+export function rankingCaption(t: Translate, year: number): string {
+  return t`Indice di Gini ${year}: primo è lo Stato con i redditi più diseguali, non il peggiore. Posizioni: calcolo del portale.`;
+}
+
+export function rankingCardCaption(t: Translate, data: InequalitySnapshot): string | null {
+  const year = rankingYears(data).at(-1);
+  return year === undefined ? null : rankingCaption(t, year);
 }
 
 // La differenza con il segno, per la tabella e la riga di lettura: «+1,8 punti», «−0,4 punti».

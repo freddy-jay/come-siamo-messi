@@ -19,6 +19,7 @@ import {
   pointAt,
   povertyFigure,
   rankFigure,
+  rankingCaption,
   rankingYears,
   shortRanking,
   signedPoints,
@@ -253,7 +254,7 @@ function rankingStage(data: InequalitySnapshot, year: number): string {
       return `<li><div class="bar-row inequality-row${isItaly ? " is-italy" : ""}"><span class="bar-row-name"><span class="inequality-rank">${escapeHtml(rank)}</span> ${escapeHtml(stateName(LOCALE_TAG, row.geo))}</span><span class="bar-row-figure">${escapeHtml(valueFormat.format(row.value))}${note ? ` <small>${escapeHtml(note)}</small>` : ""}</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar" style="width:${width.toFixed(2)}%"></span></span></div></li>`;
     })
     .join("");
-  const label = t`Indice di Gini ${year}, dal più alto al più basso: i primi tre, l’Italia con lo Stato prima e quello dopo, l’ultimo. La classifica intera è nella tabella in «Dettagli, metodo e fonte».`;
+  const label = t`Indice di Gini ${year}, dal più alto al più basso: i primi tre, l’Italia e l’ultimo. La classifica intera è nella tabella in «Dettagli, metodo e fonte».`;
   return `<ol class="bar-rows inequality-ranking" aria-label="${escapeHtml(label)}">${lines}</ol>`;
 }
 
@@ -295,11 +296,11 @@ function renderEuropeScene(ctx: AppContext): SceneView {
         t`indice di Gini dello stesso anno, come lo pubblica Eurostat`
       ) +
       rankingTable(data, year),
-    caption: t`Indice di Gini ${year}: primo è lo Stato con i redditi più diseguali, non il peggiore. Posizioni: calcolo del portale.`,
+    caption: rankingCaption(t, year),
     boundary: t`La posizione dice solo chi ha l’indice più alto: fra Stati vicini le differenze sono di pochi decimi.`,
     method: [
       t`Le posizioni sono un calcolo del portale sugli indici di Gini pubblicati da Eurostat per i 27 Stati dell’Unione nello stesso anno, dal più alto al più basso. Due Stati con la stessa cifra a un decimale hanno la stessa posizione, segnata con «=».`,
-      t`La classifica breve mostra i primi tre, l’Italia con lo Stato prima e quello dopo e l’ultimo; la classifica intera è nella tabella.`,
+      t`La classifica breve mostra i primi tre, l’Italia e l’ultimo; la classifica intera è nella tabella.`,
       incomeYearNote(year),
       flagged.length
         ? t`Le note di Eurostat accanto alle cifre: ${flagged.map(row => `${stateName(LOCALE_TAG, row.geo)} (${flagWords(row.flag)})`).join(", ")}.`

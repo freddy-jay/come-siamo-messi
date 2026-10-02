@@ -72,6 +72,7 @@ import {
   isEuropeWireSnapshot,
   isExecutionSnapshot,
   isIncomeSnapshot,
+  isInequalitySnapshot,
   isPensionsSnapshot,
   isStateAccountSnapshot,
   isTerritorialAccountsSnapshot,
@@ -79,6 +80,7 @@ import {
 } from "../src/site/types.ts";
 import { decodeEuropeSnapshot } from "../src/site/europe-wire.ts";
 import { pensionsWorkersCardFigure } from "../src/site/pensions-model.ts";
+import { giniCardFigure, inequalityLead, povertyCardFigure, rankCardFigure, rankingCardCaption } from "../src/site/inequality-model.ts";
 import { defaultEuropeChoice, europeLead, europeRankingCaption } from "../src/site/europe-lead.ts";
 import { regionsLead, residualAnswer, residualCaption } from "../src/site/regioni-model.ts";
 import { pageLanguage, sitePages, type PageLanguage } from "./build-preloads.ts";
@@ -247,7 +249,13 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   ...lightCardLeads("tax-card", ({ t, locale }) => taxFigures(t, locale, snapshot("come-va.json", isComeVaSnapshot)).answer),
   "tax-caption": ({ t }) => taxCaption(t, snapshot("come-va.json", isComeVaSnapshot)),
   // /europa e /debito-pubblico: la didascalia della classifica, sotto le barre della sagoma.
-  "europe-caption": ({ t }) => europeCaptionFor(t)
+  "europe-caption": ({ t }) => europeCaptionFor(t),
+  // /disuguaglianza: la frase d'apertura, le risposte delle tre schede leggere e la didascalia della classifica.
+  inequality: ({ t, locale }) => inequalityLead(t, locale, snapshot("inequality.json", isInequalitySnapshot)),
+  ...lightCardLeads("inequality-gini-card", ({ t, locale }) => giniCardFigure(t, locale, snapshot("inequality.json", isInequalitySnapshot))),
+  ...lightCardLeads("inequality-poverty-card", ({ t, locale }) => povertyCardFigure(t, locale, snapshot("inequality.json", isInequalitySnapshot))),
+  ...lightCardLeads("inequality-europe-card", ({ t }) => rankCardFigure(t, snapshot("inequality.json", isInequalitySnapshot))),
+  "inequality-europe-caption": ({ t }) => rankingCardCaption(t, snapshot("inequality.json", isInequalitySnapshot))
 };
 
 function regionsLeadFor(t: Translate, locale: string): ReturnType<typeof regionsLead> {
