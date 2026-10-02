@@ -51,6 +51,7 @@
 !/public/app.js
 !/public/budget-path.js
 !/public/budget-totals.js
+!/public/chart-notes.js
 !/public/chart-theme.js
 !/public/context.js
 !/public/errors.js

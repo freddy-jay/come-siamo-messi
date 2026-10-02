@@ -41,7 +41,7 @@ type PartialExpenditureRow = Omit<PensionExpenditureRow, "total"> & {
 };
 
 function closeEnough(left: number, right: number): boolean {
-  // Eurostat pubblica i valori arrotondati al milione di euro (MIO_EUR): dopo la
+  // Eurostat pubblica i valori arrotondati al milione di euro (MIO_NAC): dopo la
   // conversione in euro, la somma delle componenti può discostarsi dal totale per
   // arrotondamento di origine, non per un errore di ricostruzione.
   return Math.abs(left - right) <= Math.max(2_000_000, Math.abs(left) * 1e-6);
@@ -49,9 +49,9 @@ function closeEnough(left: number, right: number): boolean {
 
 const SAMPLE_CSV = [
   "DATAFLOW,LAST UPDATE,freq,spdepb,spdepm,unit,geo,TIME_PERIOD,OBS_VALUE,OBS_FLAG,CONF_STATUS",
-  "ESTAT:SPR_EXP_PENS(1.0),30/07/26 23:00:00,A,TOTAL,TOTAL,MIO_EUR,IT,2021,298337,p,",
-  "ESTAT:SPR_EXP_PENS(1.0),30/07/26 23:00:00,A,TOTAL,TOTAL,MIO_EUR,IT,2022,309254,p,",
-  "ESTAT:SPR_EXP_PENS(1.0),30/07/26 23:00:00,A,TOTAL,TOTAL,MIO_EUR,IT,2023,,,"
+  "ESTAT:SPR_EXP_PENS(1.0),30/07/26 23:00:00,A,TOTAL,TOTAL,MIO_NAC,IT,2021,298337,p,",
+  "ESTAT:SPR_EXP_PENS(1.0),30/07/26 23:00:00,A,TOTAL,TOTAL,MIO_NAC,IT,2022,309254,p,",
+  "ESTAT:SPR_EXP_PENS(1.0),30/07/26 23:00:00,A,TOTAL,TOTAL,MIO_NAC,IT,2023,,,"
 ].join("\n");
 
 void test("parseEurostatCsv (condivisa con households) legge le serie ESSPROS", () => {
@@ -261,7 +261,8 @@ void test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP
   const expenditureRows: readonly PartialExpenditureRow[] = data.expenditure;
   for (const row of expenditureRows) {
     if (row.total == null) continue;
-    assert.ok(row.total > 100_000_000_000 && row.total < 1_000_000_000_000, `Spesa pensionistica fuori scala nel ${row.year}: ${row.total}`);
+    // In MIO_NAC (lire al cambio fisso) il 1990 vale circa 90 mld: la soglia bassa è 50 mld, non più 100.
+    assert.ok(row.total > 50_000_000_000 && row.total < 1_000_000_000_000, `Spesa pensionistica fuori scala nel ${row.year}: ${row.total}`);
   }
 
   const observedCohorts = data.cohorts.filter(row => !row.projected);

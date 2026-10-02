@@ -52,7 +52,11 @@ import {
   pensionsCardFigure,
   pensionsFundingCardFigure,
   pensionsLead,
+  perResidentLine,
+  perResidentMethod,
   revenueCardFigure,
+  type SpendingPerResident,
+  spendingPerResident,
   taxesLead,
   taxReceiptFigure,
   translator,
@@ -186,7 +190,9 @@ export const LEADS: Readonly<Record<string, Lead>> = {
     pensionsFundingCardFigure(t, moneyFormatters(locale), snapshot("pensions.json", isPensionsSnapshot))
   ),
   // La home: la risposta della scheda del conto (D38), etichetta, cifra e nota.
-  ...cardLeads("account-card", ({ t, locale }) => accountLatestCardFigure(t, moneyFormatters(locale), snapshot("state-account.json", isStateAccountSnapshot))),
+  ...lightCardLeads("account-card", ({ t, locale }) =>
+    accountLatestCardFigure(t, moneyFormatters(locale), snapshot("state-account.json", isStateAccountSnapshot))
+  ),
   // /debito-pubblico: le risposte delle tre schede leggere (D38).
   ...lightCardLeads("debt-card", ({ t, locale }) => debtCardFigure(t, moneyFormatters(locale), snapshot("debt.json", isDebtSnapshot))),
   ...lightCardLeads("debt-interest-card", ({ t, locale }) =>
@@ -257,11 +263,37 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   "europe-spending-caption": ({ t }) => {
     const comparison = europeSpendingFor();
     return comparison === null ? null : spendingCaption(t, comparison);
+  },
+  // La home: la spesa per abitante sotto la risposta del conto, e il suo metodo nei dettagli.
+  "account-per-head": ({ t, locale }) => {
+    const figure = perResidentFor();
+    return figure === null ? null : perResidentLine(t, moneyFormatters(locale), figure);
+  },
+  "account-per-head-method": ({ t, locale }) => {
+    const figure = perResidentFor();
+    const dates = populationDates(locale);
+    return figure === null || dates === null ? null : perResidentMethod(t, moneyFormatters(locale), figure, dates.updated, dates.read);
   }
 };
 
 function europeSpendingFor(): ReturnType<typeof spendingComparison> {
   return spendingComparison(decodeEuropeSnapshot(snapshot("europe.json", isEuropeWireSnapshot)));
+}
+
+// Le spese autorizzate dell'ultimo anno (state-account.json) e i residenti al 1° gennaio dello stesso
+// anno (europe.json, Eurostat demo_pjan).
+function perResidentFor(): SpendingPerResident | null {
+  const europe = decodeEuropeSnapshot(snapshot("europe.json", isEuropeWireSnapshot));
+  return spendingPerResident(snapshot("state-account.json", isStateAccountSnapshot), year => europe.series.populationJanuary?.NR?.["IT"]?.[String(year)]);
+}
+
+// La versione Eurostat della serie della popolazione e il giorno in cui il portale l'ha letta
+// (retrievedAt di europe.json), all'ora di Roma.
+function populationDates(locale: string): { readonly updated: string; readonly read: string } | null {
+  const source = decodeEuropeSnapshot(snapshot("europe.json", isEuropeWireSnapshot)).source;
+  const dataset = source.datasets.find(item => item.id === "populationJanuary");
+  const format = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "Europe/Rome" });
+  return dataset === undefined ? null : { updated: format.format(new Date(dataset.updated)), read: format.format(new Date(source.retrievedAt)) };
 }
 
 function regionsLeadFor(t: Translate, locale: string): ReturnType<typeof regionsLead> {

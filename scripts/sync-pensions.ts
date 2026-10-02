@@ -110,15 +110,21 @@ export type PensionSeriesByMeasure = Readonly<Record<string, readonly EurostatOb
 // - employed è lfsi_emp_a, gli occupati da 15 a 64 anni in migliaia (THS_PER): la serie annuale
 //   gemella di lfsi_emp_q, che /lavoro usa per gli stessi occupati trimestre per trimestre
 //   (scripts/sync-come-va.ts), con le interruzioni di serie principali già corrette da Eurostat.
+//
+// Gli importi (spesa ed entrate) sono in MIO_NAC, milioni di moneta nazionale: per l'Italia euro, con
+// gli anni della lira convertiti al cambio fisso per tutti gli anni (metadati ESSPROS, spr_esms,
+// sezione 4 «Unit of measure»). La serie MIO_EUR converte invece gli anni prima dell'euro in ECU al
+// cambio di ogni anno: fra il 1990 e il 1998 saliva e scendeva con la lira (nel 1993 e nel 1995 calava)
+// e disegnava come spesa quello che era cambio. Dal 1999 le due serie coincidono.
 export const SOURCE_DATASETS = [
-  { id: "expenditureTotal", code: "spr_exp_pens", key: "A.TOTAL.TOTAL.MIO_EUR.IT", label: "Spesa pensionistica, totale" },
-  { id: "expenditureOldAge", code: "spr_exp_pens", key: "A.OLD.TOTAL.MIO_EUR.IT", label: "Spesa pensionistica, vecchiaia" },
-  { id: "expenditureSurvivors", code: "spr_exp_pens", key: "A.SRV.TOTAL.MIO_EUR.IT", label: "Spesa pensionistica, superstiti" },
-  { id: "expenditureDisability", code: "spr_exp_pens", key: "A.DIS.TOTAL.MIO_EUR.IT", label: "Spesa pensionistica, invalidità" },
-  { id: "receiptsTotal", code: "spr_rec_sumt", key: "A.TOTAL.MIO_EUR.IT", label: "Entrate della protezione sociale, totale" },
-  { id: "receiptsContributions", code: "spr_rec_sumt", key: "A.SCO.MIO_EUR.IT", label: "Entrate della protezione sociale, contributi sociali" },
-  { id: "receiptsGeneralGovernment", code: "spr_rec_sumt", key: "A.GOV_GEN.MIO_EUR.IT", label: "Entrate della protezione sociale, fiscalità generale" },
-  { id: "receiptsOther", code: "spr_rec_sumt", key: "A.REC_OTH.MIO_EUR.IT", label: "Entrate della protezione sociale, altre entrate" },
+  { id: "expenditureTotal", code: "spr_exp_pens", key: "A.TOTAL.TOTAL.MIO_NAC.IT", label: "Spesa pensionistica, totale" },
+  { id: "expenditureOldAge", code: "spr_exp_pens", key: "A.OLD.TOTAL.MIO_NAC.IT", label: "Spesa pensionistica, vecchiaia" },
+  { id: "expenditureSurvivors", code: "spr_exp_pens", key: "A.SRV.TOTAL.MIO_NAC.IT", label: "Spesa pensionistica, superstiti" },
+  { id: "expenditureDisability", code: "spr_exp_pens", key: "A.DIS.TOTAL.MIO_NAC.IT", label: "Spesa pensionistica, invalidità" },
+  { id: "receiptsTotal", code: "spr_rec_sumt", key: "A.TOTAL.MIO_NAC.IT", label: "Entrate della protezione sociale, totale" },
+  { id: "receiptsContributions", code: "spr_rec_sumt", key: "A.SCO.MIO_NAC.IT", label: "Entrate della protezione sociale, contributi sociali" },
+  { id: "receiptsGeneralGovernment", code: "spr_rec_sumt", key: "A.GOV_GEN.MIO_NAC.IT", label: "Entrate della protezione sociale, fiscalità generale" },
+  { id: "receiptsOther", code: "spr_rec_sumt", key: "A.REC_OTH.MIO_NAC.IT", label: "Entrate della protezione sociale, altre entrate" },
   { id: "beneficiariesOldAge", code: "spr_pns_ben", key: "A.TOTAL.TOTAL.OLD.T.PER.IT", label: "Beneficiari di pensione, vecchiaia" },
   { id: "beneficiariesSurvivors", code: "spr_pns_ben", key: "A.TOTAL.TOTAL.SRV.T.PER.IT", label: "Beneficiari di pensione, superstiti" },
   { id: "beneficiariesDisability", code: "spr_pns_ben", key: "A.TOTAL.TOTAL.DIS.T.PER.IT", label: "Beneficiari di pensione, invalidità" },
@@ -159,7 +165,7 @@ interface SeriesScaleOptions {
   readonly scale?: number;
 }
 
-// scale: le serie in MIO_EUR vanno portate in euro; beneficiari e popolazione sono già
+// scale: le serie in milioni (MIO_NAC) vanno portate in euro; beneficiari e popolazione sono già
 // conteggi di persone e restano come sono.
 function seriesToRows(rows: readonly EurostatObservation[], { scale = 1 }: SeriesScaleOptions = {}): SeriesByYear {
   return Object.fromEntries(
