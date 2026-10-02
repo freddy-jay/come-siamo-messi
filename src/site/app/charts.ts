@@ -93,6 +93,23 @@ export interface TimeLineOptions {
   readonly pointLabel?: ((value: number) => string) | undefined;
   readonly tableFormat?: ((value: number) => string) | undefined;
   readonly valueLabel?: string | undefined;
+  // Una serie di contesto accanto a quella della scheda (D38: «il contesto in grigio»), per esempio
+  // l'UE-27 accanto all'Italia su /disuguaglianza: tratteggiata in grigio e sottile, con il nome in
+  // fondo alla linea, nel tooltip e in una colonna della tabella dei dettagli. Non si sceglie e non
+  // entra nel confronto fra due anni. seriesName è il nome della serie principale in fondo alla sua
+  // linea: con due linee sulla tela ognuna dice chi è, senza una legenda.
+  readonly reference?: TimeLineReference | undefined;
+  readonly seriesName?: string | undefined;
+  // Un indice (il Gini, da 0 a 100): fra due anni la differenza si dice in punti, come per le
+  // quote, ma senza chiamarlo «quota».
+  readonly index?: boolean | undefined;
+}
+
+// La serie di contesto di una TimeLine: il nome scritto sulla tela e i suoi anni. Gli anni che la
+// serie principale non ha restano fuori dalla tela.
+export interface TimeLineReference {
+  readonly name: string;
+  readonly points: readonly TimeLinePoint[];
 }
 
 // Quello che serve a compareSummary: le informazioni che cambiano il testo.
@@ -100,6 +117,7 @@ export interface CompareSummaryOptions {
   readonly formatValue: (value: number) => string;
   readonly money: boolean;
   readonly share: boolean;
+  readonly index: boolean;
   readonly missingNote: ((year: number) => string) | null;
 }
 
@@ -113,6 +131,7 @@ interface TimeLineBinding {
   readonly formatValue: (value: number) => string;
   readonly money: boolean;
   readonly share: boolean;
+  readonly index: boolean;
   readonly missingNote: ((year: number) => string) | null;
   readonly dark: boolean;
 }
@@ -191,7 +210,7 @@ function compareSummary(
   points: readonly TimeLinePoint[],
   fromIndex: number,
   toIndex: number,
-  { formatValue, money, share, missingNote }: CompareSummaryOptions
+  { formatValue, money, share, index, missingNote }: CompareSummaryOptions
 ): string | null {
   const [start, end] = fromIndex <= toIndex ? [points[fromIndex], points[toIndex]] : [points[toIndex], points[fromIndex]];
   if (!start || !end) return null;
@@ -212,6 +231,12 @@ function compareSummary(
   const projectedNote = points.slice(Math.min(fromIndex, toIndex), Math.max(fromIndex, toIndex) + 1).some(item => item.projected)
     ? `<small>${t`Nell’intervallo scelto ci sono anni di previsione, non solo dati osservati.`}</small>`
     : "";
+  if (index) {
+    return (
+      `<b>${start.year} → ${end.year}</b><span>${escapeHtml(t`${sign}${decimalFormatter.format(delta)}\u00a0punti`)}</span>` +
+      `<small>${t`L’indice passa da ${escapeHtml(formatValue(start.value))} a ${escapeHtml(formatValue(end.value))}: la differenza è in punti dell’indice, calcolo del portale.`}</small>`
+    );
+  }
   if (share) {
     return (
       `<b>${start.year} → ${end.year}</b><span>${escapeHtml(t`${sign}${decimalFormatter.format(delta)}\u00a0punti`)}</span>` +
@@ -287,16 +312,28 @@ function createComparePanel(ctx: AppContext, container: HTMLElement, tools: HTML
 // La tabella dei valori di una serie, dal più recente: «n.d.» dove l'anno non ha un dato, e la nota
 // dove l'anno resta in euro come pubblicati con la rivalutazione accesa. Una tabella vera (intestazioni
 // di colonna), così lo screen reader legge anno e valore insieme.
-function valuesTable(points: readonly TimeLinePoint[], valueLabel: string, format: (value: number) => string, uncovered: (year: number) => boolean): string {
+function valuesTable(
+  points: readonly TimeLinePoint[],
+  valueLabel: string,
+  format: (value: number) => string,
+  uncovered: (year: number) => boolean,
+  reference: TimeLineReference | null = null
+): string {
+  const referenceCell = (year: number): string => {
+    if (!reference) return "";
+    const value = reference.points.find(point => point.year === year)?.value;
+    return `<td>${isFiniteValue(value) ? escapeHtml(format(value)) : t`n.d.`}</td>`;
+  };
   const rows = [...points]
     .reverse()
     .map(point => {
       const value = isFiniteValue(point.value) ? escapeHtml(format(point.value)) : t`n.d.`;
       const notes = [uncovered(point.year) ? t`come pubblicato` : "", point.projected ? t`previsione` : ""].filter(Boolean).join(", ");
-      return `<tr><th scope="row">${point.year}</th><td>${value}${notes ? ` <small>${escapeHtml(notes)}</small>` : ""}</td></tr>`;
+      return `<tr><th scope="row">${point.year}</th><td>${value}${notes ? ` <small>${escapeHtml(notes)}</small>` : ""}</td>${referenceCell(point.year)}</tr>`;
     })
     .join("");
-  return `<table><caption>${t`Tutti i valori, dal più recente`}</caption><thead><tr><th scope="col">${t`Anno`}</th><th scope="col">${escapeHtml(valueLabel)}</th></tr></thead><tbody>${rows}</tbody></table>`;
+  const referenceHead = reference ? `<th scope="col">${escapeHtml(reference.name)}</th>` : "";
+  return `<table><caption>${t`Tutti i valori, dal più recente`}</caption><thead><tr><th scope="col">${t`Anno`}</th><th scope="col">${escapeHtml(valueLabel)}</th>${referenceHead}</tr></thead><tbody>${rows}</tbody></table>`;
 }
 
 export function renderEchartsTimeLine(
@@ -320,7 +357,10 @@ export function renderEchartsTimeLine(
     missingNote = null,
     pointLabel = formatValue,
     tableFormat = formatValue,
-    valueLabel = t`Valore`
+    valueLabel = t`Valore`,
+    reference = null,
+    seriesName = null,
+    index = false
   } = options;
   if (!container) return;
   const library = echartsLibrary();
@@ -352,7 +392,15 @@ export function renderEchartsTimeLine(
   // Cambiando misura o scena la serie non è più la stessa: un confronto ereditato
   // punterebbe ad anni che non ci sono più.
   const signature = years.join(",");
-  const binding: TimeLineBinding = { years, selectedYear, onSelectYear, points, formatValue, money, share, missingNote, dark };
+  const binding: TimeLineBinding = { years, selectedYear, onSelectYear, points, formatValue, money, share, index, missingNote, dark };
+  // La serie di contesto sugli anni della serie principale: un anno che non ha resta un buco.
+  const referenceValue = (year: number): number | null => {
+    const value = reference?.points.find(point => point.year === year)?.value;
+    return isFiniteValue(value) ? value : null;
+  };
+  // Lo spazio a destra della tela per i nomi in fondo alle linee: c'è solo quando ci sono i nomi.
+  const endNames = [seriesName, reference?.name].filter((name): name is string => typeof name === "string" && name !== "");
+  const endRoom = endNames.length ? Math.max(...endNames.map(name => name.length)) * 7 + 14 : 0;
   // La chiave del confronto nell'URL: quella che la scheda dichiara sul palco
   // (data-chart-state-key), altrimenti l'id del grafico o del suo palco, più la scena.
   const stageNode = container.parentElement;
@@ -444,7 +492,7 @@ export function renderEchartsTimeLine(
   };
   chart.setOption({
     animation: false,
-    grid: chartGrid(theme),
+    grid: endRoom ? chartGrid(theme, { right: endRoom }) : chartGrid(theme),
     tooltip: {
       ...chartTooltip(theme, "axis", dark),
       formatter: (params: readonly EChartsAxisTooltipParams[]): string => {
@@ -454,7 +502,12 @@ export function renderEchartsTimeLine(
         if (!head) return "";
         const point = points[head.dataIndex];
         if (!point || !isFiniteValue(point.value)) return t`${head.axisValue}: dato non disponibile`;
-        return `${head.axisValue}: ${formatValue(point.value)}${uncovered(point.year) ? `<br>${uncoveredNote}` : ""}${point.projected ? `<br>${t`previsione, non dato osservato`}` : ""}${point.flag ? `<br>${breakLabel}` : ""}`;
+        const shownReference = referenceValue(point.year);
+        const referenceRow = reference
+          ? `<br>${escapeHtml(reference.name)}: ${shownReference === null ? t`dato non disponibile` : formatValue(shownReference)}`
+          : "";
+        const named = seriesName ? `${escapeHtml(seriesName)}: ` : "";
+        return `${head.axisValue}: ${named}${formatValue(point.value)}${referenceRow}${uncovered(point.year) ? `<br>${uncoveredNote}` : ""}${point.projected ? `<br>${t`previsione, non dato osservato`}` : ""}${point.flag ? `<br>${breakLabel}` : ""}`;
       }
     },
     xAxis: {
@@ -486,6 +539,9 @@ export function renderEchartsTimeLine(
         })),
         lineStyle: chartLine(theme, palette.line),
         areaStyle: zeroBased ? { color: palette.area } : undefined,
+        z: 3,
+        endLabel: seriesName ? { show: true, distance: 6, formatter: seriesName, ...chartName(theme, true), ...textHalo(theme) } : undefined,
+        labelLayout: seriesName ? { moveOverlap: "shiftY" } : undefined,
         markLine: breakLines.length
           ? {
               silent: true,
@@ -514,6 +570,22 @@ export function renderEchartsTimeLine(
           itemStyle: item.year === selectedYear ? selectedPoint(theme, dark) : { color: palette.line }
         })),
         lineStyle: chartLine(theme, palette.line, "series", "dashed")
+      },
+      {
+        // La serie di contesto (UE-27): grigia, tratteggiata, sottile, sotto la principale. Sempre
+        // presente, anche vuota, come la serie qui sopra: togliendola la tela si svuota da sé.
+        id: "timeline-reference",
+        type: "line",
+        silent: true,
+        showSymbol: false,
+        connectNulls: false,
+        z: 2,
+        data: reference ? years.map(year => referenceValue(year)) : [],
+        lineStyle: chartLine(theme, theme.aggregateGrey, "peer", "dashed"),
+        endLabel: reference
+          ? { show: true, distance: 6, formatter: reference.name, ...chartName(theme, false, theme.aggregateGrey), ...textHalo(theme) }
+          : undefined,
+        labelLayout: reference ? { moveOverlap: "shiftY" } : undefined
       }
     ]
   });
@@ -538,7 +610,7 @@ export function renderEchartsTimeLine(
   // La tabella dei valori, anno per anno dal più recente: nei dettagli della scheda leggera, dove la
   // annuncia anche il nome del grafico per lo screen reader.
   if (tools) {
-    const table = valuesTable(points, valueLabel, tableFormat, uncovered);
+    const table = valuesTable(points, valueLabel, tableFormat, uncovered, reference);
     if (table !== chartState.table) {
       chartState.table = table;
       const host = tools.querySelector(":scope > .card-table") ?? tools.appendChild(document.createElement("div"));

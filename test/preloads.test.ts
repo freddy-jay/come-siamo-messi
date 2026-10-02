@@ -44,6 +44,7 @@ const SOURCES: Readonly<Record<MainPageId | SideFeatureId, { readonly file: stri
   pensions: { file: "src/site/app.ts", fn: "initializePensions" },
   debt: { file: "src/site/app.ts", fn: "initializeDebt" },
   wealth: { file: "src/site/app.ts", fn: "initializeWealth" },
+  inequality: { file: "src/site/app.ts", fn: "initializeInequality" },
   execution: { file: "src/site/app.ts", fn: "initializeExecution" },
   analysis: { file: "src/site/app.ts", fn: "initializeAnalysis" },
   taxes: { file: "src/site/app.ts", fn: "initializeTaxes" },

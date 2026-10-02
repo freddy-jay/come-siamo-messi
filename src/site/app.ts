@@ -32,6 +32,7 @@ import {
   isEuropeWireSnapshot,
   isExecutionSnapshot,
   isHouseholdsSnapshot,
+  isInequalitySnapshot,
   isInflationSnapshot,
   isPensionsSnapshot,
   isStateAccountSnapshot,
@@ -145,6 +146,8 @@ function repaintPage(context: AppContext): void {
   // sono dei colori, non dei numeri. Lo scontrino delle tasse si ridisegna dal suo modulo
   // (initializeTaxes), che le altre pagine non caricano.
   if (elements.wealthPlacement) context.playgrounds.get("wealthLocator")?.render();
+  // /disuguaglianza: le tre schede esistono solo lì (initializeInequality); il tema ne cambia i colori.
+  context.playgrounds.get("inequality")?.render();
 }
 
 function bindEvents(context: AppContext): void {
@@ -327,6 +330,7 @@ function bindEvents(context: AppContext): void {
   context.playgrounds.get("debt")?.bind();
   context.playgrounds.get("wealth")?.bind();
   context.playgrounds.get("wealthLocator")?.bind();
+  context.playgrounds.get("inequality")?.bind();
   // Le schede-missione (pensioni e interessi) sono gestite da ECharts:
   // click, trascinamento e tooltip arrivano dagli eventi della libreria.
 }
@@ -634,6 +638,27 @@ async function initializeWealth(context: AppContext): Promise<void> {
   }
 }
 
+// /disuguaglianza: come per la ricchezza, i dati partono, il modulo della pagina arriva con
+// import() (solo qui: page-start.ts lo precarica solo su questa pagina) e le tre schede nascono prima
+// dei dati. Niente euro in pagina, quindi niente indice dei prezzi e niente interruttore.
+async function initializeInequality(context: AppContext): Promise<void> {
+  const { state } = context;
+  try {
+    const data = fetchJson("/data/inequality.json", isInequalitySnapshot);
+    const { createInequalityPlayground, inequalityScenes, renderInequalityExplorer, restoreInequalityLocation } = await import("./app/inequality.ts");
+    context.playgrounds.set("inequality", createInequalityPlayground(context));
+    state.inequality = await data;
+    const requestedScene = new URLSearchParams(window.location.search).get("scene");
+    const scene = inequalityScenes.find(item => item.id === requestedScene);
+    if (scene) state.inequalitySceneId = scene.id;
+    bindEvents(context);
+    renderInequalityExplorer(context);
+    restoreInequalityLocation();
+  } finally {
+    releaseWaitingCards();
+  }
+}
+
 // Pagina "Che cosa vuol dire?": il vocabolario ha un modulo suo, caricato solo qui come quelli
 // di redditi e regioni. Menu e tasti condivisi vivono in bindEvents; i dati degli esempi il
 // modulo li chiede da sé, e solo quando il lettore apre un esempio: la pagina si apre senza
@@ -669,6 +694,9 @@ async function initialize(context: AppContext): Promise<void> {
         break;
       case "wealth":
         await initializeWealth(context);
+        break;
+      case "inequality":
+        await initializeInequality(context);
         break;
       case "execution":
         await initializeExecution(context);

@@ -59,12 +59,15 @@ export type DebtSceneId = "stock" | "interest" | "instruments" | "holders" | "ma
 
 export type WealthSceneId = "quanto" | "composizione" | "distribuzione" | "distanza" | "scenario" | "gradino" | "conti";
 
+// Le tre schede di /disuguaglianza: l'indice di Gini nel tempo, il rischio di povertà, la classifica UE.
+export type InequalitySceneId = "gini" | "poverty" | "europe";
+
 export type ExplorerId = "budget" | "taxes" | "rigidity" | "governments" | "households" | "works" | "territories" | "health";
 
 // Le scene che salvano le loro scelte in explorerSelections: quelle del mazzo di Analisi.
 export type ExplorerSelectionId = ExplorerId;
 
-export type PlaygroundId = "analysis" | "pensions" | "debt" | "wealth" | "wealthLocator";
+export type PlaygroundId = "analysis" | "pensions" | "debt" | "wealth" | "wealthLocator" | "inequality";
 
 // Le scelte di una scena: le chiavi sono i data-control del suo markup, i valori
 // arrivano dai controlli (stringhe) o dai valori di partenza (numeri, oppure null
@@ -1823,6 +1826,10 @@ export interface AppState {
   wealthSceneId: WealthSceneId;
   wealthSelections: Partial<Record<WealthSceneId, SceneSelection>>;
   wealthAmountTouched: boolean;
+  // Solo su /disuguaglianza: lo snapshot EU-SILC, la scheda che l'URL racconta e le scelte delle tre schede.
+  inequality: InequalitySnapshot | null;
+  inequalitySceneId: InequalitySceneId;
+  inequalitySelections: Partial<Record<InequalitySceneId, SceneSelection>>;
   historyMeasure: AccountMeasure;
   accountDetail: AccountDetailId | null;
   accountChild: AccountChild | null;
