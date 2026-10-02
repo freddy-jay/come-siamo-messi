@@ -1469,6 +1469,10 @@ a.term-link { padding-block: 12px; }
    una cosa sola. */
 .playground-light > .playground-head { padding-bottom: 4px; border-bottom: 0; }
 .playground-light > .playground-stage { min-height: 0; padding-block: 12px 0; }
+/* Le pillole sopra un elenco per voci (la simulazione delle case su /ricchezza) stanno a ridosso della
+   risposta: la scheda entra in un telefono (D38). */
+.playground-light > .playground-stage:has(> .stage-units) { padding-top: 4px; }
+.playground-light > .playground-stage > .stage-units { margin: 0 0 4px; }
 .card-caption { margin: 0; padding: 8px 24px 16px; color: var(--ink-secondary); font-size: 14px; line-height: 1.5; text-wrap: pretty; }
 .card-caption:empty { display: none; }
 .card-details { border-top: 1px solid var(--line); background: var(--card); }

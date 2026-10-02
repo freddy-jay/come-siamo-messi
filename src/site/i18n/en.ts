@@ -826,10 +826,6 @@ export const EN: Readonly<Record<string, string>> = {
   "distanza fra il patrimonio medio delle due fasce": "gap between the average wealth of the two groups",
   "In proporzione": "In proportion",
   "la misura ufficiale di concentrazione nello stesso anno": "the official measure of concentration in the same year",
-  "Rincaro simulato": "Simulated price rise",
-  "Case a +10%": "Homes up 10%",
-  "Case a +20%": "Homes up 20%",
-  "Case a +30%": "Homes up 30%",
   "Le quote": "The shares",
   "la fetta del totale in mano al 10% più ricco scenderebbe un po’: in proporzione guadagna meno delle altre fasce":
     "the slice of the total held by the richest 10% would fall slightly: in proportion, it gains less than the other groups",
@@ -849,7 +845,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Fonte: Eurostat, EU-SILC": "Source: Eurostat, EU-SILC",
   "Quota di persone con costi della casa oltre il 40% del reddito, dal {0} al {1}: {2}":
     "Share of people with housing costs over 40% of income, from {0} to {1}: {2}",
-  "{0} con costi della casa oltre il 40% del reddito disponibile": "{0} with housing costs over 40% of disposable income",
   "Il divario": "The gap",
   "Fonte: Eurostat, EU-SILC, dati trasmessi dall’Italia tramite ISTAT": "Source: Eurostat, EU-SILC, data transmitted by Italy via ISTAT",
   "100\u00a0€": "€100",
@@ -1573,8 +1568,6 @@ export const EN: Readonly<Record<string, string>> = {
   "{0}, calcolo del portale": "{0}, calculated by this site",
   "Nel {0} la media è {1} volte la mediana (rapporto calcolato dal portale): i patrimoni grandi tirano su la media.":
     "In {0} the average is {1} times the median (a ratio calculated by this site): large fortunes pull the average up.",
-  "delle attività medie di una famiglia della fascia: {0} su {1}": "of the average assets of a household in the group: {0} out of {1}",
-  "delle attività delle famiglie: {0} su {1}": "of household assets: {0} out of {1}",
   "attività meno {0} di mutui e altri debiti": "assets minus {0} of mortgages and other debts",
   "Per il {0} la ripartizione per fasce è incompleta: non ricalcoliamo le quote sulle sole fasce disponibili.":
     "For {0} the breakdown by group is incomplete: we do not recalculate the shares on the groups that are available.",
@@ -1968,11 +1961,24 @@ export const EN: Readonly<Record<string, string>> = {
     "Interest the State budget authorises each year (BDAP): final appropriation, not payments. Central government only.",
   "Quanto è grande il debito?": "How big is the debt?",
   "Quanto possiede la famiglia di mezzo?": "How much does the middle household own?",
-  "+{0} · +{1}%": "+{0} · +{1}%",
-  "Quanto guadagnerebbe la famiglia media di ogni fascia nel {0}, con le case a +{1}%: guadagno in euro e in percentuale del patrimonio che ha già":
-    "How much the average household of each group would gain in {0}, with homes up {1}%: gain in euros and as a percentage of the wealth it already has",
-  "Simulazione del portale: per ogni fascia il guadagno in euro e quanto vale sul patrimonio che ha già. Barre sulla scala del rincaro a +30%.":
-    "Portal simulation: for each group, the gain in euros and what it is worth on the wealth it already has. Bars on the scale of a 30% rise.",
+  "Rincaro simulato delle case": "Simulated rise in home values",
+  "{0}, {1}: guadagno con le case a +{2}%": "{0}, {1}: gain with homes up {2}%",
+  "Simulazione del portale, in euro per famiglia media.": "Portal simulation, in euros per average household.",
+  "Si muove solo il valore delle case: affitti, mutui, altri prezzi e comportamenti restano quelli dell’ultimo anno. Le barre stanno sulla scala del rincaro a +30%.":
+    "Only home values move: rents, mortgages, other prices and behaviour stay as in the latest year. The bars are on the scale of a 30% rise.",
+  "{0}, {1}: quota delle attività": "{0}, {1}: share of assets",
+  "Attività medie della fascia": "Average assets of the group",
+  "Attività delle famiglie": "Household assets",
+  "Le quattro voci più grandi; le altre nei dettagli. Quote: calcolo del portale.":
+    "The four largest items; the others in the details. Shares: portal calculation.",
+  "Quanto guadagnerebbe in euro la famiglia media di ogni fascia nel {0}, con le case a +{1}%":
+    "How much the average household of each group would gain in euros in {0}, with homes up {1}%",
+  "Sul patrimonio che ha già": "On the wealth it already has",
+  "il guadagno diviso per il patrimonio netto medio della fascia, calcolo del portale":
+    "the gain divided by the group’s average net wealth, portal calculation",
+  "{0}, oltre il 40% del reddito per la casa": "{0}, over 40% of income on housing",
+  "Eurostat: costi per abitare (affitto, mutuo, utenze), non il prezzo per comprare casa.":
+    "Eurostat: costs of housing (rent, mortgage, utilities), not the price of buying a home.",
   "Mediana e media: l’esempio con i numeri nel vocabolario": "Median and average: the worked example in the glossary",
   "Quanto ne ha il 10% più ricco?": "How much do the richest 10% hold?",
   "Patrimonio della famiglia di mezzo (mediana) dal {0} al {1}": "Wealth of the middle household (median), {0} to {1}",
@@ -2014,7 +2020,6 @@ export const EN: Readonly<Record<string, string>> = {
   "{0}, debito in % del PIL": "{0}, debt as a % of GDP",
   "{0}, spesa per interessi nel bilancio dello Stato": "{0}, interest spending in the State budget",
   "{0}, {1}: il gruppo più grande": "{0}, {1}: the largest group",
-  "guadagno della famiglia media della fascia": "gain for the average household of the group",
   primo: "first",
   secondo: "second",
   terzo: "third",
@@ -2083,8 +2088,6 @@ export const EN: Readonly<Record<string, string>> = {
     "It is the “Deposits” item in the financial accounts. Bonds, funds, shares and insurance policies aren’t included: they’re counted separately, and by group you can see them in «What is this wealth made of?» by choosing who to look at. The average hides big gaps: a household in the richest 10% holds many times more in accounts than a household in the less wealthy half. A “least wealthy 10%” doesn’t exist in this data: the source publishes the bottom of the ranking as the less wealthy half, as a single block. {0}",
   "Gini e distanza in euro misurano cose diverse: se tutti i patrimoni raddoppiassero, il Gini resterebbe fermo e la distanza raddoppierebbe.":
     "The Gini index and the euro gap measure different things: if all wealth doubled, the Gini would stay put and the gap would double.",
-  "Si muove solo il valore delle case: affitti, mutui, altri prezzi e comportamenti restano quelli dell’ultimo anno.":
-    "Only the value of homes moves: rents, mortgages, other prices and behaviour stay as they were in the latest year.",
   "È una simulazione del portale, non un dato pubblicato, fatta sull’ultimo anno disponibile. Chi ha quasi tutto in case guadagna pochi euro ma tanto in proporzione; chi ha molto altro guadagna molti euro ma pochi punti. Per questo un rincaro allarga le distanze in euro mentre avvicina le quote: lo stesso risultato trovato dal Tesoro della Nuova Zelanda, da cui viene l'idea. La percentuale è calcolata sul patrimonio netto, cioè dopo aver tolto mutui e altri debiti: per la metà meno ricca la casa da sola vale già più di tutto il patrimonio netto della fascia, quindi quel numero misura anche quanto la fascia è indebitata. Nella domanda «Com'è fatta questa ricchezza?» lo stesso rapporto è calcolato sulle attività totali, e viene più basso. E le fasce non distinguono chi la casa la possiede da chi è in affitto: per chi non possiede nulla, ogni rincaro allontana il primo gradino della scala.":
     "This is a portal simulation, not published data, run on the latest available year. Those with almost everything in homes gain few euros but a lot in proportion; those with much else besides gain many euros but few points. That’s why a price rise widens the gap in euros while narrowing the shares: the same result found by the New Zealand Treasury, where the idea comes from. The percentage is calculated on net wealth, that is once mortgages and other debts have been taken out: for the less wealthy half the home alone is already worth more than the whole net wealth of the group, so that number also measures how indebted the group is. In the question «What is this wealth made of?» the same ratio is calculated on total assets, and comes out lower. And the groups don’t distinguish homeowners from renters: for those who own nothing, every price rise pushes the first rung of the ladder further away.",
   "La curva conta quanto si spende per abitare (affitto, interessi del mutuo, utenze), non il prezzo per comprare casa.":
