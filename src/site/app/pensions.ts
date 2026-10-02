@@ -39,7 +39,7 @@ import { pensionsLead } from "../leads.ts";
 import { appendAmountDisclosure, inflationCoverageStartYear, inflationFactor, realFactor, revaluedValueNote, samePriceBasis } from "./inflation.ts";
 import { cardToScrollTo, type SceneUrlValues } from "./chart-state.ts";
 import { sharePage } from "./nav.ts";
-import { type PlaygroundScene, controlSelect, metric, mountPlayground, mountUnitSwitch, unavailableScene } from "./playground.ts";
+import { type PlaygroundScene, controlSelect, holdCardInView, metric, mountPlayground, mountUnitSwitch, unavailableScene } from "./playground.ts";
 import { shareOf, unitView } from "./state.ts";
 
 // Lo snapshot di pensions.json omette la colonna dell'anno quando Eurostat non pubblica
@@ -919,9 +919,7 @@ export function restorePensionLocation(): void {
   if (!target) return;
   const details = target.closest("details");
   if (details instanceof HTMLDetailsElement) details.open = true;
-  requestAnimationFrame(() => {
-    target.scrollIntoView({ block: "start" });
-  });
+  holdCardInView(target);
 }
 
 // sceneId ridisegna una scheda sola. Non la rende la scheda dell'URL: qui arriva anche il puntatore

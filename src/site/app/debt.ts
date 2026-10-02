@@ -36,7 +36,7 @@ import {
 } from "./format.ts";
 import { LANG, t } from "./i18n.ts";
 import { inflationFactor, samePriceBasis, withRevaluedNote } from "./inflation.ts";
-import { type PlaygroundScene, metric, mountPlayground, stageSwitch, unavailableScene } from "./playground.ts";
+import { type PlaygroundScene, holdCardInView, metric, mountPlayground, stageSwitch, unavailableScene } from "./playground.ts";
 import { shareOf, unitViewFor } from "./state.ts";
 
 // Le voci di ogni scomposizione, come chiavi delle righe dello snapshot: servono sia a
@@ -811,10 +811,11 @@ export function restoreDebtLocation(): void {
   });
   const target = id === null ? null : document.getElementById(id);
   if (!target) return;
+  // La scheda resta agganciata in cima finché le schede sopra di lei finiscono di crescere
+  // (holdCardInView): con un solo scorrimento, a 1280px i detentori e le scadenze si fermavano a
+  // 216px dal bordo invece di 96.
   const scroll = (): void => {
-    requestAnimationFrame(() => {
-      target.scrollIntoView({ block: "start" });
-    });
+    holdCardInView(target);
   };
   // Il dettaglio disegna la sua scheda quando si apre (l'ascoltatore di bind, registrato prima):
   // si scorre dopo, quando la scheda ha già la sua altezza.
