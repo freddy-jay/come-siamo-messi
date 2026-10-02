@@ -2052,9 +2052,9 @@ export const EN: Readonly<Record<string, string>> = {
   "L’anno è quello dell’indagine. Secondo la scheda di metadati EU-SILC di Eurostat (ilc_sieusilc, punto 5), i redditi si riferiscono all’anno solare precedente: il {0} descrive i redditi del {1}.":
     "The year is the survey year. According to Eurostat’s EU-SILC metadata (ilc_sieusilc, section 5), incomes refer to the previous calendar year: {0} describes incomes in {1}.",
   "Eurostat segnala un’interruzione di serie per {0} nel {1}.": "Eurostat flags a break in series for {0} in {1}.",
-  "UE-27 nel suo insieme": "EU-27 as a whole",
   "Eurostat non pubblica il dato dell’UE-27 per il {0}": "Eurostat does not publish the EU-27 figure for {0}",
-  "stesso anno, come lo pubblica Eurostat": "same year, as published by Eurostat",
+  "stesso anno: media dei valori nazionali pesata per la popolazione, come la pubblica Eurostat":
+    "same year: population-weighted average of the national figures, as published by Eurostat",
   "Differenza dall’UE-27": "Difference from the EU-27",
   "manca uno dei due valori": "one of the two values is missing",
   "Italia meno UE-27, calcolo del portale sulle cifre mostrate": "Italy minus EU-27, a portal calculation on the figures shown",
@@ -2067,8 +2067,8 @@ export const EN: Readonly<Record<string, string>> = {
     "The Gini index measures how far income deviates from a perfectly equal split between people: 0 means everyone has the same income, 100 means one person has all the income.",
   "Eurostat lo calcola sul reddito disponibile equivalente: tutti i redditi della famiglia (lavoro, investimenti, prestazioni sociali), meno imposte e contributi, divisi per il numero dei componenti pesati per età con la scala OCSE modificata. Così una famiglia di quattro persone si confronta con una persona sola.":
     "Eurostat computes it on equivalised disposable income: all household income (work, investments, social benefits), minus taxes and contributions, divided by the number of members weighted by age with the modified OECD scale. That way a family of four can be compared with a person living alone.",
-  "In questi dati la serie dell’Italia parte dal {0}. La differenza dall’UE-27 è un calcolo del portale, fatto sulle cifre mostrate con un decimale. L’UE-27 non è la media dei 27 indici: è l’indice calcolato su tutti i residenti dell’Unione insieme.":
-    "In these data Italy’s series starts in {0}. The difference from the EU-27 is a portal calculation, made on the figures shown to one decimal. The EU-27 is not the average of the 27 indices: it is the index computed on all residents of the Union together.",
+  "In questi dati la serie dell’Italia parte dal {0}. La differenza dall’UE-27 è un calcolo del portale, fatto sulle cifre mostrate con un decimale. Secondo la scheda di metadati EU-SILC di Eurostat (ilc_sieusilc, punto 18.5), il dato dell’UE-27 è la media dei valori nazionali pesata per la popolazione, non un indice calcolato su tutti i residenti dell’Unione insieme.":
+    "In these data Italy’s series starts in {0}. The difference from the EU-27 is a portal calculation, made on the figures shown to one decimal. According to Eurostat’s EU-SILC metadata (ilc_sieusilc, section 18.5), the EU-27 figure is the population-weighted average of the national figures, not an index computed on all residents of the Union together.",
   "l’UE-27": "the EU-27",
   "l’Italia": "Italy",
   "Questo è l’indice di Gini del reddito. La pagina «Ricchezza» mostra quello del patrimonio, calcolato dalla Banca d’Italia: misura un’altra cosa, e i due numeri non si confrontano.":
@@ -2097,9 +2097,10 @@ export const EN: Readonly<Record<string, string>> = {
   "Indice di Gini {0}, dal più alto al più basso": "Gini index {0}, from highest to lowest",
   Stato: "Country",
   Indice: "Index",
-  "indice di Gini dello stesso anno, come lo pubblica Eurostat": "Gini index for the same year, as published by Eurostat",
-  "La posizione dice solo chi ha l’indice più alto: fra Stati vicini le differenze sono di pochi decimi.":
-    "The position only says who has the higher index: between neighbouring countries the differences are a few tenths.",
+  "indice di Gini dello stesso anno: media dei valori nazionali pesata per la popolazione, come la pubblica Eurostat":
+    "Gini index for the same year: population-weighted average of the national figures, as published by Eurostat",
+  "La posizione dice solo chi ha l’indice più alto, non di quanto: la tabella nei dettagli mostra quanto sono vicini gli Stati accanto all’Italia.":
+    "The position only says who has the higher index, not by how much: the table in the details shows how close the countries next to Italy are.",
   "Le posizioni sono un calcolo del portale sugli indici di Gini pubblicati da Eurostat per i 27 Stati dell’Unione nello stesso anno, dal più alto al più basso. Due Stati con la stessa cifra a un decimale hanno la stessa posizione, segnata con «=».":
     "The positions are a portal calculation on the Gini indices published by Eurostat for the 27 EU countries in the same year, from highest to lowest. Two countries with the same figure to one decimal share a position, marked with “=”.",
   "La classifica breve mostra i primi tre, l’Italia e l’ultimo; la classifica intera è nella tabella.":
@@ -2117,8 +2118,8 @@ export const EN: Readonly<Record<string, string>> = {
   "{0}, posizione dell’Italia per indice di Gini": "{0}, Italy’s position by Gini index",
   "Indice di Gini {0}: primo è lo Stato con i redditi più diseguali, non il peggiore. Posizioni: calcolo del portale.":
     "Gini index {0}: first is the country with the most unequal incomes, not the worst. Positions: a portal calculation.",
-  "più alto che nell’Unione europea nel suo insieme ({0})": "higher than in the EU as a whole ({0})",
-  "più basso che nell’Unione europea nel suo insieme ({0})": "lower than in the EU as a whole ({0})",
-  "uguale a quello dell’Unione europea nel suo insieme": "the same as in the EU as a whole",
+  "più alto del dato dell’UE-27 ({0})": "higher than the EU-27 figure ({0})",
+  "più basso del dato dell’UE-27 ({0})": "lower than the EU-27 figure ({0})",
+  "uguale al dato dell’UE-27": "the same as the EU-27 figure",
   "Nel {0} l’indice di Gini del reddito in Italia è {1}: {2}.": "In {0} Italy’s income Gini index is {1}: {2}."
 };

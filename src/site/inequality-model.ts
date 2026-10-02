@@ -182,9 +182,9 @@ export function inequalityLead(t: Translate, locale: string, data: InequalitySna
   const gap = gapPoints(italy.value, union.value);
   const comparison =
     gap > 0
-      ? t`più alto che nell’Unione europea nel suo insieme (${format.format(union.value)})`
+      ? t`più alto del dato dell’UE-27 (${format.format(union.value)})`
       : gap < 0
-        ? t`più basso che nell’Unione europea nel suo insieme (${format.format(union.value)})`
-        : t`uguale a quello dell’Unione europea nel suo insieme`;
+        ? t`più basso del dato dell’UE-27 (${format.format(union.value)})`
+        : t`uguale al dato dell’UE-27`;
   return t`Nel ${year} l’indice di Gini del reddito in Italia è ${format.format(italy.value)}: ${comparison}.`;
 }

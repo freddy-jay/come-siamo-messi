@@ -97,9 +97,11 @@ function comparisonReadout(answer: string, union: number | null, italy: number |
   return (
     answer +
     metric(
-      t`UE-27 nel suo insieme`,
+      t`UE-27`,
       unionText,
-      union === null ? t`Eurostat non pubblica il dato dell’UE-27 per il ${year}` : t`stesso anno, come lo pubblica Eurostat`
+      union === null
+        ? t`Eurostat non pubblica il dato dell’UE-27 per il ${year}`
+        : t`stesso anno: media dei valori nazionali pesata per la popolazione, come la pubblica Eurostat`
     ) +
     metric(
       t`Differenza dall’UE-27`,
@@ -163,7 +165,7 @@ function renderGiniScene(ctx: AppContext): SceneView {
       t`L’indice di Gini misura quanto il reddito si scosta da una divisione perfettamente uguale fra le persone: 0 vuol dire che tutti hanno lo stesso reddito, 100 che una sola persona ha tutto il reddito.`,
       t`Eurostat lo calcola sul reddito disponibile equivalente: tutti i redditi della famiglia (lavoro, investimenti, prestazioni sociali), meno imposte e contributi, divisi per il numero dei componenti pesati per età con la scala OCSE modificata. Così una famiglia di quattro persone si confronta con una persona sola.`,
       incomeYearNote(year),
-      t`In questi dati la serie dell’Italia parte dal ${first.year}. La differenza dall’UE-27 è un calcolo del portale, fatto sulle cifre mostrate con un decimale. L’UE-27 non è la media dei 27 indici: è l’indice calcolato su tutti i residenti dell’Unione insieme.`,
+      t`In questi dati la serie dell’Italia parte dal ${first.year}. La differenza dall’UE-27 è un calcolo del portale, fatto sulle cifre mostrate con un decimale. Secondo la scheda di metadati EU-SILC di Eurostat (ilc_sieusilc, punto 18.5), il dato dell’UE-27 è la media dei valori nazionali pesata per la popolazione, non un indice calcolato su tutti i residenti dell’Unione insieme.`,
       breakSentence(data.gini.eu27, t`l’UE-27`),
       breakSentence(italy, t`l’Italia`),
       t`Questo è l’indice di Gini del reddito. La pagina «Ricchezza» mostra quello del patrimonio, calcolato dalla Banca d’Italia: misura un’altra cosa, e i due numeri non si confrontano.`
@@ -291,13 +293,13 @@ function renderEuropeScene(ctx: AppContext): SceneView {
     readout:
       metricFigure(rankFigure(t, ranking)) +
       metric(
-        t`UE-27 nel suo insieme`,
+        t`UE-27`,
         union === null ? null : valueFormat.format(union.value),
-        t`indice di Gini dello stesso anno, come lo pubblica Eurostat`
+        t`indice di Gini dello stesso anno: media dei valori nazionali pesata per la popolazione, come la pubblica Eurostat`
       ) +
       rankingTable(data, year),
     caption: rankingCaption(t, year),
-    boundary: t`La posizione dice solo chi ha l’indice più alto: fra Stati vicini le differenze sono di pochi decimi.`,
+    boundary: t`La posizione dice solo chi ha l’indice più alto, non di quanto: la tabella nei dettagli mostra quanto sono vicini gli Stati accanto all’Italia.`,
     method: [
       t`Le posizioni sono un calcolo del portale sugli indici di Gini pubblicati da Eurostat per i 27 Stati dell’Unione nello stesso anno, dal più alto al più basso. Due Stati con la stessa cifra a un decimale hanno la stessa posizione, segnata con «=».`,
       t`La classifica breve mostra i primi tre, l’Italia e l’ultimo; la classifica intera è nella tabella.`,
