@@ -1258,7 +1258,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Nello stesso periodo la media UE-27 {0}.": "Over the same period the EU-27 average {0}.",
   "La media UE-27, fino al {0}, {1}.": "The EU-27 average, up to {0}, {1}.",
   "{0}, con il {1},": "{0}, under the {1},",
-  "il PIL italiano {0}.": "Italian GDP {0}.",
+  "il PIL italiano (prodotto interno lordo: il valore di tutto ciò che il paese produce) {0}.":
+    "Italian GDP (gross domestic product: the value of everything the country produces) {0}.",
   "Quanto pesano tasse e contributi sul PIL?": "How much do taxes and contributions weigh on GDP?",
   "{0}\u00a0punti percentuali in più": "{0}\u00a0percentage points more",
   "{0}\u00a0punti percentuali in meno": "{0}\u00a0percentage points less",

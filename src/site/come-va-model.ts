@@ -279,7 +279,11 @@ export function growthLead(t: Translate, locale: string, snapshot: ComeVaSnapsho
     : eu.end === it.end
       ? t`Nello stesso periodo la media UE-27 ${grewF(eu.value)}.`
       : t`La media UE-27, fino al ${words.periodLabel(must(periods[eu.end], "ultimo periodo UE"))}, ${grewF(eu.value)}.`;
-  return { intro: `${intro.charAt(0).toLocaleUpperCase(locale)}${intro.slice(1)}`, answer: t`il PIL italiano ${grew(it.value)}.`, more };
+  return {
+    intro: `${intro.charAt(0).toLocaleUpperCase(locale)}${intro.slice(1)}`,
+    answer: t`il PIL italiano (prodotto interno lordo: il valore di tutto ciò che il paese produce) ${grew(it.value)}.`,
+    more
+  };
 }
 
 // /pressione-fiscale: da quanto a quanto è passata la pressione fiscale durante il governo, in
