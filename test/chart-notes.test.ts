@@ -11,12 +11,13 @@ import {
   pensionsSpendNote,
   quarterlyFall
 } from "../src/site/chart-notes.ts";
-import { moneyFormatters, translator } from "../src/site/leads.ts";
+import { moneyFormatters, perResidentLine, perResidentMethod, spendingPerResident, translator } from "../src/site/leads.ts";
 import { EN } from "../src/site/i18n/en.ts";
 import { comeVaWords, quarterPeriod } from "../src/site/come-va-model.ts";
-import { type SnapshotGuard, isComeVaSnapshot, isDebtSnapshot, isPensionsSnapshot } from "../src/site/types.ts";
+import { decodeEuropeSnapshot } from "../src/site/europe-wire.ts";
+import { type SnapshotGuard, isComeVaSnapshot, isDebtSnapshot, isEuropeWireSnapshot, isPensionsSnapshot, isStateAccountSnapshot } from "../src/site/types.ts";
 
-// Le note sui salti (src/site/chart-notes.ts): ogni cifra
+// Le note sui salti (src/site/chart-notes.ts) e la spesa per abitante della home (leads.ts): ogni cifra
 // si ricalcola qui dallo snapshot, per un'altra strada (un ciclo sulle righe, non la funzione del
 // sito), e si confronta con quella che il sito scrive.
 const IT = translator({});
@@ -140,4 +141,34 @@ void test("le note hanno la traduzione inglese con le stesse cifre", () => {
   assert.ok(english !== null);
   assert.match(english.text, /in one quarter$/);
   assert.equal(chartNoteCaption(ENGLISH), "Note on the chart: a portal calculation.");
+});
+
+void test("la spesa per abitante della home: spese autorizzate e residenti al 1° gennaio dello stesso anno", () => {
+  const account = snapshot("state-account.json", isStateAccountSnapshot);
+  const europe = decodeEuropeSnapshot(snapshot("europe.json", isEuropeWireSnapshot));
+  const population = (year: number): { readonly value: number | null; readonly flag: string } | undefined =>
+    europe.series.populationJanuary?.NR?.["IT"]?.[String(year)];
+  const figure = spendingPerResident(account, population);
+  assert.ok(figure !== null, "la spesa per abitante deve esserci per l'ultimo anno del conto");
+  const row = account.series.at(-1);
+  assert.ok(row !== undefined);
+  // Stesso anno per i due ingressi, e la popolazione senza segnalazioni della fonte.
+  assert.equal(figure.year, row.year);
+  const residents = population(row.year);
+  assert.ok(residents?.value != null && residents.flag === "");
+  assert.equal(figure.population, residents.value);
+  assert.equal(figure.perResident, Math.round(row.actual.finalSpending / residents.value / 10) * 10);
+  assert.equal(figure.perResident % 10, 0);
+  const line = perResidentLine(IT, money, figure);
+  assert.match(line, /spese autorizzate per abitante · calcolo del portale$/);
+  assert.match(perResidentMethod(IT, money, figure, "14 agosto 2026"), /demo_pjan/);
+  // Una popolazione segnalata (provvisoria, interruzione di serie) o mancante: niente riga.
+  assert.equal(
+    spendingPerResident(account, () => ({ value: 59_000_000, flag: "p" })),
+    null
+  );
+  assert.equal(
+    spendingPerResident(account, () => undefined),
+    null
+  );
 });

@@ -416,6 +416,14 @@ function renderAccountAnswer(ctx: AppContext, selected: StateAccountRow): void {
     const part = node.querySelector(`[data-lead="${name}"]`);
     if (part && part.textContent !== text) part.textContent = text;
   }
+  // La spesa per abitante (scripts/build-leads.ts, spendingPerResident in leads.ts) è calcolata
+  // sull'ultimo anno e in euro come pubblicati: con un altro anno o con «Rivalutato a oggi» la riga
+  // direbbe una cifra di un'altra base, quindi si nasconde.
+  const perResident = node.querySelector("[data-lead='account-per-head']");
+  if (perResident instanceof HTMLElement) {
+    const latestYear = ctx.state.accounts?.series.at(-1)?.year;
+    perResident.hidden = selected.year !== latestYear || ctx.state.valueMode === "real";
+  }
 }
 
 // ---------------------------------------------------------------------------

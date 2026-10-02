@@ -2042,7 +2042,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Entrate della protezione sociale nel {0}: quota sul totale (calcolo del portale) e importo di ogni voce":
     "Social protection revenue in {0}: share of the total (a portal calculation) and amount of each item",
   // L'anatomia condivisa delle schede: fila degli anni, confronto, interruttore degli euro di oggi, piede.
-  // Le note sui salti delle serie (src/site/chart-notes.ts).
+  // Le note sui salti delle serie (src/site/chart-notes.ts) e la spesa per abitante della home.
   "Nota sul grafico: calcolo del portale.": "Note on the chart: a portal calculation.",
   "{0}: {1} in un anno": "{0}: {1} in one year",
   "Nota sul grafico: dal {0} al {1} la spesa sale di {2}, la variazione più ampia fra due anni dal {3}, l’anno dell’euro (calcolo del portale, euro come pubblicati).":
@@ -2062,5 +2062,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Nota sul grafico: dal {0} al {1} il PIL dell’Italia scende {2}{3}%, il calo più forte fra due trimestri della serie (calcolo del portale).":
     "Note on the chart: from {0} to {1} Italy’s GDP falls by {2}{3}%, the sharpest fall between two quarters in the series (a portal calculation).",
   "Tocca una fascia per scegliere il governo; variazione e nota sul grafico sono calcoli del portale.":
-    "Tap a band to choose the government; the change and the note on the chart are portal calculations."
+    "Tap a band to choose the government; the change and the note on the chart are portal calculations.",
+  "circa {0}\u00a0€ di spese autorizzate per abitante · calcolo del portale": "about €{0} of authorised spending per resident · a portal calculation",
+  "Spesa per abitante, calcolo del portale: le spese autorizzate del {0} (la cifra in cima, previsione definitiva) divise per {1} residenti in Italia al 1° gennaio {2} (Eurostat, demo_pjan, aggiornato il {3}), arrotondate alle decine di euro. La riga compare solo sul {4} e con «Come pubblicato».":
+    "Spending per resident, a portal calculation: authorised spending for {0} (the figure at the top, final appropriations) divided by {1} residents of Italy on 1 January {2} (Eurostat, demo_pjan, updated on {3}), rounded to the nearest ten euros. The line appears only for {4} and with “As published”."
 };

@@ -52,7 +52,11 @@ import {
   pensionsCardFigure,
   pensionsFundingCardFigure,
   pensionsLead,
+  perResidentLine,
+  perResidentMethod,
   revenueCardFigure,
+  type SpendingPerResident,
+  spendingPerResident,
   taxesLead,
   taxReceiptFigure,
   translator,
@@ -247,8 +251,31 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   ...lightCardLeads("tax-card", ({ t, locale }) => taxFigures(t, locale, snapshot("come-va.json", isComeVaSnapshot)).answer),
   "tax-caption": ({ t }) => taxCaption(t, snapshot("come-va.json", isComeVaSnapshot)),
   // /europa e /debito-pubblico: la didascalia della classifica, sotto le barre della sagoma.
-  "europe-caption": ({ t }) => europeCaptionFor(t)
+  "europe-caption": ({ t }) => europeCaptionFor(t),
+  // La home: la spesa per abitante sotto la risposta del conto, e il suo metodo nei dettagli.
+  "account-per-head": ({ t, locale }) => {
+    const figure = perResidentFor();
+    return figure === null ? null : perResidentLine(t, moneyFormatters(locale), figure);
+  },
+  "account-per-head-method": ({ t, locale }) => {
+    const figure = perResidentFor();
+    const updated = populationUpdated(locale);
+    return figure === null || updated === null ? null : perResidentMethod(t, moneyFormatters(locale), figure, updated);
+  }
 };
+
+// Le spese autorizzate dell'ultimo anno (state-account.json) e i residenti al 1° gennaio dello stesso
+// anno (europe.json, Eurostat demo_pjan).
+function perResidentFor(): SpendingPerResident | null {
+  const europe = decodeEuropeSnapshot(snapshot("europe.json", isEuropeWireSnapshot));
+  return spendingPerResident(snapshot("state-account.json", isStateAccountSnapshot), year => europe.series.populationJanuary?.NR?.["IT"]?.[String(year)]);
+}
+
+// Il giorno in cui Eurostat ha aggiornato la serie della popolazione, all'ora di Roma.
+function populationUpdated(locale: string): string | null {
+  const dataset = decodeEuropeSnapshot(snapshot("europe.json", isEuropeWireSnapshot)).source.datasets.find(item => item.id === "populationJanuary");
+  return dataset === undefined ? null : new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "Europe/Rome" }).format(new Date(dataset.updated));
+}
 
 function regionsLeadFor(t: Translate, locale: string): ReturnType<typeof regionsLead> {
   const accounts = snapshot("territorial-accounts.json", isTerritorialAccountsSnapshot);
