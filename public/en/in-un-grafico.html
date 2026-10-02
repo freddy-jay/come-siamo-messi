@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0066cc" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
+    <meta name="description" content="Seven facts about Italy’s public accounts, one per chart: interest on the debt, growth, debt in Europe, pensioners, income, wealth and regions, with official data.">
+    <link rel="canonical" href="https://www.comesiamomessi.it/en/in-un-grafico">
+    <link rel="alternate" hreflang="it" href="https://www.comesiamomessi.it/in-un-grafico">
+    <link rel="alternate" hreflang="en" href="https://www.comesiamomessi.it/en/in-un-grafico">
+    <link rel="alternate" hreflang="x-default" href="https://www.comesiamomessi.it/in-un-grafico">
+    <meta property="og:site_name" content="Come siamo messi?">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Italy’s public accounts in one chart, one fact at a time · Come siamo messi?">
+    <meta property="og:description" content="Seven facts about Italy’s public accounts, one per chart: interest on the debt, growth, debt in Europe, pensioners, income, wealth and regions, with official data.">
+    <meta property="og:url" content="https://www.comesiamomessi.it/en/in-un-grafico">
+    <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
+    <meta property="og:image:width" content="2400">
+    <meta property="og:image:height" content="1260">
+    <meta property="og:image:alt" content="Come siamo messi? Follow the public money: the State accounts with data from the Ministry of Economy and Finance (MEF), ISTAT, Eurostat and Banca d’Italia">
+    <meta name="twitter:card" content="summary_large_image">
+    <title>Italy’s public accounts in one chart, one fact at a time · Come siamo messi?</title>
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=255">
+    <link rel="stylesheet" href="/styles.css?v=255">
+    <script type="module" src="/app.js?v=255"></script>
+    <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
+    <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
+    <link rel="preload" href="/data/come-va.json" as="fetch" crossorigin>
+    <link rel="preload" href="/data/europe-debt.json" as="fetch" crossorigin>
+    <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/titillium-web-latin-600.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
+    <link rel="preload" href="/fonts/roboto-mono-latin-400.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
+    <link rel="modulepreload" href="/app/analyses.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/budget.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/chart-controls.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/chart-state.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/charts.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/format.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/home.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/i18n.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/inflation-note.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/inflation.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/nav.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/playground.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/questions.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/state.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/theme-switch.js" fetchpriority="low">
+    <link rel="modulepreload" href="/breakdown.js" fetchpriority="low">
+    <link rel="modulepreload" href="/budget-totals.js" fetchpriority="low">
+    <link rel="modulepreload" href="/chart-frame.js" fetchpriority="low">
+    <link rel="modulepreload" href="/chart-theme.js" fetchpriority="low">
+    <link rel="modulepreload" href="/context.js" fetchpriority="low">
+    <link rel="modulepreload" href="/echarts.js" fetchpriority="low">
+    <link rel="modulepreload" href="/errors.js" fetchpriority="low">
+    <link rel="modulepreload" href="/europe-lead.js" fetchpriority="low">
+    <link rel="modulepreload" href="/europe-model.js" fetchpriority="low">
+    <link rel="modulepreload" href="/europe-wire.js" fetchpriority="low">
+    <link rel="modulepreload" href="/glossary.js" fetchpriority="low">
+    <link rel="modulepreload" href="/i18n/en.js" fetchpriority="low">
+    <link rel="modulepreload" href="/in-un-grafico.js" fetchpriority="low">
+    <link rel="modulepreload" href="/income-model.js" fetchpriority="low">
+    <link rel="modulepreload" href="/insights-model.js" fetchpriority="low">
+    <link rel="modulepreload" href="/irpef.js" fetchpriority="low">
+    <link rel="modulepreload" href="/leads.js" fetchpriority="low">
+    <link rel="modulepreload" href="/page-start.js" fetchpriority="low">
+    <link rel="modulepreload" href="/pensions-model.js" fetchpriority="low">
+    <link rel="modulepreload" href="/regioni-model.js" fetchpriority="low">
+    <link rel="modulepreload" href="/text.js" fetchpriority="low">
+    <link rel="modulepreload" href="/theme.js" fetchpriority="low">
+    <link rel="modulepreload" href="/types.js" fetchpriority="low">
+    <!-- precarichi:fine -->
+    <script>
+      window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    </script>
+    <script defer src="/_vercel/insights/script.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#contenuto">Skip to content</a>
+    <header class="site-header" data-source="mef">
+      <a class="brand" href="/en"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
+      <nav aria-label="Main navigation">
+        <a href="/en#conti">The accounts</a>
+        <a href="/en/previsto-e-speso">Planned vs spent</a>
+        <a href="/en/le-mie-tasse">My taxes</a>
+        <a href="/en/viaggio-di-un-euro">The journey of a euro</a>
+        <a href="/en/pensioni">Pensions</a>
+        <a href="/en/debito-pubblico">Public debt</a>
+        <a href="/en/ricchezza">Wealth</a>
+        <a href="/en/regioni">Regions</a>
+        <a href="/en/europa">Europe</a><a href="/en/lavoro">Jobs</a><a href="/en/crescita">Growth</a><a href="/en/pressione-fiscale">Tax burden</a>
+        <a href="/en/in-un-grafico">In one chart</a>
+        <a href="/en/redditi">Income</a>
+        <a href="/in-un-grafico" hreflang="it" lang="it">Italiano</a>
+      </nav>
+    </header>
+
+    <main id="contenuto">
+      <section class="analysis-section" id="in-un-grafico" data-insights>
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow"><span></span> MEF · Eurostat · Banca d’Italia · CPT</p>
+            <h1 id="insights-title">What do the accounts say, in one chart?</h1>
+          </div>
+          <p><b data-lead="insights">For example, that in 2025 the State budget authorised more spending on interest on the debt (€104.8bn) than on schools and universities combined (€69.9bn).</b> Below, this and six other facts, one per chart: each one leads to the page that explains it in full.</p>
+        </div>
+
+        <article class="analysis-playground playground-split playground-light insight-card" id="insight-interest" data-insight="interest" data-skeleton="list" data-skeleton-bars="2" aria-labelledby="insight-interest-title" aria-busy="true">
+          <header class="playground-head"><div><h2 id="insight-interest-title" data-lead="insight-interest-title">Interest on the debt: €104.8bn authorised in 2025, more than for schools and universities combined</h2></div></header>
+          <div class="playground-stage" data-insight-stage></div>
+          <p class="card-caption"><span data-insight-caption data-lead="insight-interest-caption">Spending authorised in the State’s 2025 final accounts, not payments. Schools and universities are missions 022 and 023, added up by the portal.</span><a class="insight-open" href="/en/debito-pubblico">Open the page<span class="visually-hidden"> Public debt</span>&nbsp;→</a></p>
+          <details class="card-details">
+            <summary>Details, method and source</summary>
+            <div class="card-details-body" data-insight-body></div>
+          </details>
+        </article>
+
+        <article class="analysis-playground playground-split playground-light insight-card" id="insight-growth" data-insight="growth" data-skeleton aria-labelledby="insight-growth-title" aria-busy="true">
+          <header class="playground-head"><div><h2 id="insight-growth-title" data-lead="insight-growth-title">Since 2000 Italy’s GDP has grown by 12.3%, the EU’s by 44.2%</h2></div></header>
+          <div class="playground-stage" data-insight-stage></div>
+          <p class="card-caption"><span data-insight-caption data-lead="insight-growth-caption">GDP in volume (net of price changes), Q1 2000 = 100: a portal calculation on the Eurostat index, up to Q2 2026. The EU-27 is dashed.</span><a class="insight-open" href="/en/crescita">Open the page<span class="visually-hidden"> Growth</span>&nbsp;→</a></p>
+          <details class="card-details">
+            <summary>Details, method and source</summary>
+            <div class="card-details-body" data-insight-body></div>
+          </details>
+        </article>
+
+        <article class="analysis-playground playground-split playground-light insight-card" id="insight-debtRank" data-insight="debtRank" data-skeleton="list" data-skeleton-bars="6" aria-labelledby="insight-debtRank-title" aria-busy="true">
+          <header class="playground-head"><div><h2 id="insight-debtRank-title" data-lead="insight-debtRank-title">Italy has the second highest public debt in the EU: 137.1% of GDP in 2025</h2></div></header>
+          <div class="playground-stage" data-insight-stage></div>
+          <p class="card-caption"><span data-insight-caption data-lead="insight-debtRank-caption">Public debt as a % of GDP at the end of 2025: the five highest values among the 27 EU states and the EU-27 average. Higher only means more debt.</span><a class="insight-open" href="/en/europa">Open the page<span class="visually-hidden"> Europe</span>&nbsp;→</a></p>
+          <details class="card-details">
+            <summary>Details, method and source</summary>
+            <div class="card-details-body" data-insight-body></div>
+          </details>
+        </article>
+
+        <details class="page-detail" id="insights-more" data-insights-more>
+          <summary>Four more facts: pensioners, income, wealth and regions</summary>
+          <article class="analysis-playground playground-split playground-light insight-card" id="insight-workers" data-insight="workers" data-skeleton="list" data-skeleton-bars="2" aria-labelledby="insight-workers-title" aria-busy="true">
+            <header class="playground-head"><div><h2 id="insight-workers-title" data-lead="insight-workers-title">In 2024 there were 1.46 people in work for every pensioner</h2></div></header>
+            <div class="playground-stage" data-insight-stage></div>
+            <p class="card-caption"><span data-insight-caption data-lead="insight-workers-caption">People in work aged 15 to 64 (yearly average) and people with at least one pension, 2024. Ratio: portal calculation; a pensioner who works counts in both.</span><a class="insight-open" href="/en/pensioni">Open the page<span class="visually-hidden"> Pensions</span>&nbsp;→</a></p>
+            <details class="card-details">
+              <summary>Details, method and source</summary>
+              <div class="card-details-body" data-insight-body></div>
+            </details>
+          </article>
+
+          <article class="analysis-playground playground-split playground-light insight-card" id="insight-income" data-insight="income" data-skeleton="list" data-skeleton-bars="2" aria-labelledby="insight-income-title" aria-busy="true">
+            <header class="playground-head"><div><h2 id="insight-income-title" data-lead="insight-income-title">In 2024, 47% of those who declared an income stayed within €20,000</h2></div></header>
+            <div class="playground-stage" data-insight-stage></div>
+            <p class="card-caption"><span data-insight-caption data-lead="insight-income-caption">People by total declared income, tax year 2024. Shares: portal calculation on MEF data; flat-rate scheme income excluded.</span><a class="insight-open" href="/en/redditi">Open the page<span class="visually-hidden"> Income</span>&nbsp;→</a></p>
+            <details class="card-details">
+              <summary>Details, method and source</summary>
+              <div class="card-details-body" data-insight-body></div>
+            </details>
+          </article>
+
+          <article class="analysis-playground playground-split playground-light insight-card" id="insight-wealth" data-insight="wealth" data-skeleton aria-labelledby="insight-wealth-title" aria-busy="true">
+            <header class="playground-head"><div><h2 id="insight-wealth-title" data-lead="insight-wealth-title">The richest 10% of households hold 60.4% of net wealth: in 2010 it was 52.0%</h2></div></header>
+            <div class="playground-stage" data-insight-stage></div>
+            <p class="card-caption"><span data-insight-caption data-lead="insight-wealth-caption">Share of total net wealth (homes, savings and businesses, minus debts) held by the richest 10% of households. 2026 stops at quarter 1.</span><a class="insight-open" href="/en/ricchezza">Open the page<span class="visually-hidden"> Wealth</span>&nbsp;→</a></p>
+            <details class="card-details">
+              <summary>Details, method and source</summary>
+              <div class="card-details-body" data-insight-body></div>
+            </details>
+          </article>
+
+          <article class="analysis-playground playground-split playground-light insight-card" id="insight-regions" data-insight="regions" data-skeleton aria-labelledby="insight-regions-title" aria-busy="true">
+            <header class="playground-head"><div><h2 id="insight-regions-title" data-lead="insight-regions-title">In 2023, 9 territories out of 21 paid in more than they received</h2></div></header>
+            <div class="playground-stage" data-insight-stage></div>
+            <p class="card-caption"><span data-insight-caption data-lead="insight-regions-caption">Public revenue minus spending by territory, 2023, billions of euros: portal calculation on the CPT. Lazio also includes the spending of the ministries in Rome.</span><a class="insight-open" href="/en/regioni">Open the page<span class="visually-hidden"> Regions</span>&nbsp;→</a></p>
+            <details class="card-details">
+              <summary>Details, method and source</summary>
+              <div class="card-details-body" data-insight-body></div>
+            </details>
+          </article>
+        </details>
+        <p class="next-chapter"><a href="/en#conti">Continue: where the State’s money comes from and where it goes&nbsp;→</a></p>
+      </section>
+    </main>
+
+    <footer data-footer>
+      <p>The facts come from the State budget published by BDAP (the MEF open-data portal), from Eurostat, from the MEF Department of Finance, from Banca d’Italia and from the Conti Pubblici Territoriali (territorial public accounts) of the Presidency of the Council of Ministers. Sums, shares, rankings and ratios are portal calculations, and each card says so.</p>
+      <nav class="footer-links" data-static-links>
+        <a href="/en/vocabolario">Glossary</a>
+        <a href="/en/catalogo">Data catalogue</a>
+        <a href="/en/catalogo#atlante">Atlas of the systems</a>
+        <a href="/en/catalogo#copertura">Which questions the data can answer</a>
+      </nav>
+    </footer>
+    <div class="toast" id="error-toast" role="alert" hidden>We couldn’t load the data for this page.</div>
+  </body>
+</html>

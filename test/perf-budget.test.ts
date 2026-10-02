@@ -54,6 +54,10 @@ const PAGE_MODULE_ALLOWANCE: Readonly<Record<string, number>> = {
   "/come-va.js": 16 * KB,
   "/euro-journey.js": 17 * KB,
   "/europe.js": 14 * KB,
+  // /in-un-grafico: il modulo della pagina con il modello delle sette schede e i modelli che riusa
+  // (classifica europea, residuo delle regioni, occupati per pensionato, cornice dei grafici):
+  // 15,1 KB il 2 ottobre 2026.
+  "/in-un-grafico.js": 16 * KB,
   "/redditi.js": 5 * KB,
   "/regioni.js": 11 * KB,
   "/vocabolario.js": 10 * KB
