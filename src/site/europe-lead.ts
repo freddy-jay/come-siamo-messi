@@ -128,13 +128,12 @@ export function europeUnitNames(t: Translate): Record<EuropeDisplayUnit, string>
   return { gdp: t`% del PIL`, spending: t`% della spesa pubblica totale`, perCapita: t`Euro per abitante` };
 }
 
-// La riga sotto la classifica (D38): che cosa è messo in fila, in che ordine, che cos'è il
-// tratteggio e, per gli euro per abitante, che il conto è del portale. La scrivono europe.ts a ogni
+// La riga sotto la classifica (D38): che cosa è messo in fila e in che ordine (la linea tratteggiata
+// porta scritto «UE-27») e, per gli euro per abitante, che il conto è del portale. La scrivono europe.ts a ogni
 // scelta e scripts/build-leads.ts nell'HTML per la prima resa.
 export function europeRankingCaption(t: Translate, choice: EuropeLeadChoice): string {
   return [
     t`${europeMetricNames(t)[choice.metric]}, ${europeUnitNames(t)[choice.unit]}, ${choice.year}: dal valore più alto al più basso, non dal migliore al peggiore.`,
-    t`Il tratteggio è la UE-27, Italia inclusa.`,
     choice.unit === "perCapita" ? t`Per abitante: calcolo del portale.` : ""
   ]
     .filter(Boolean)

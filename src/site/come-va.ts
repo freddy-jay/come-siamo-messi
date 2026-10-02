@@ -659,7 +659,21 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       writeGovernment(id);
       render();
     };
-    if (chart) bindTap(chart, setGovernment);
+    // Su un tocco il tooltip restava sulla linea dopo la scelta, mentre la risposta sopra il grafico
+    // dice già il governo toccato: col dito (non col mouse, che lo usa per leggere) lo si chiude.
+    let touched = false;
+    chartNode.addEventListener("pointerdown", event => {
+      touched = event.pointerType !== "mouse";
+    });
+    if (chart)
+      bindTap(chart, id => {
+        setGovernment(id);
+        // Dopo il giro corrente: il tooltip di ECharts si apre sullo stesso tocco, dopo questo gestore.
+        if (touched)
+          setTimeout(() => {
+            chart.dispatchAction({ type: "hideTip" });
+          }, 0);
+      });
     // Da tastiera il grafico è un cursore sui governi (D38: il governo si sceglie sul grafico, la
     // strada da tastiera resta): frecce per il precedente e il seguente, Inizio e Fine per gli estremi.
     chartNode.addEventListener("keydown", event => {

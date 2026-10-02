@@ -2102,10 +2102,10 @@ dialog h3 { margin-top: 32px; }
 .europe-controls { max-width: 720px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .europe-announcement { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
 .europe-announcement:empty { display: none; }
-/* La classifica breve (cinque paesi) più una riga di buco «… altri N paesi …» e i margini del
-   grafico, come li misura europe.js (righe × --chart-row + 55): la sagoma ha già l'altezza delle
-   barre che arrivano con la voce di partenza, il debito. */
-.europe-bars { height: calc(6 * var(--chart-row) + 55px); width: 100%; }
+/* La classifica breve (cinque paesi), le righe di buco «… altri N paesi …» e l'ultimo paese, più i
+   margini del grafico, come li misura europe.js (righe × --chart-row + 55): con la voce di partenza,
+   il debito, sono otto righe, e la sagoma ha già l'altezza delle barre che arrivano. */
+.europe-bars { height: calc(8 * var(--chart-row) + 55px); width: 100%; }
 .europe-history { height: 320px; width: 100%; }
 .europe-details-output { display: grid; gap: 8px; min-width: 0; }
 .europe-details-output > p { margin: 0; }
